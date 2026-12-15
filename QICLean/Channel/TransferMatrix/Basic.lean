@@ -585,10 +585,6 @@ theorem Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
     _ = S⁻¹ * (S * S) * S⁻¹ := by rw [hSinv_herm, hS_sq]
     _ = 1 := by simp [Matrix.mul_assoc, hSinv_mul, hSmul_inv]
 
-@[deprecated (since := "2026-06-23")] alias
-  Matrix.conjTranspose_inv_cfc_sqrt_mul_self_of_posDef :=
-    Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
-
 /-! #### Making positive maps trace preserving (Wolf Chapter 3)
 
 Wolf, *Quantum Channels & Operations*, Chapter 3, Lemma (Making positive maps

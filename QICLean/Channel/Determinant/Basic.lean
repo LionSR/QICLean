@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Hermitian.CornerCompression
 import QICLean.Channel.Basic
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -21,9 +22,6 @@ interface used in Wolf's determinant-rigidity argument.
 
 ## Main definitions
 
-* `ChannelDeterminant.Internal.MatrixAlg`,
-  `ChannelDeterminant.Internal.MatrixEnd` — shared internal models for the
-  ambient matrix algebra and its endomorphisms.
 * `ChannelDeterminant.Internal.MatrixBasisIndex`,
   `ChannelDeterminant.Internal.matrixSpaceBasis` — shared internal linear-algebra
   framework for the standard matrix basis.
@@ -57,12 +55,6 @@ variable {d : ℕ}
 
 namespace ChannelDeterminant
 namespace Internal
-
-/-- The ambient matrix algebra `M_d(ℂ)`. -/
-abbrev MatrixAlg (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
-
-/-- Endomorphisms of `M_d(ℂ)`. -/
-abbrev MatrixEnd (d : ℕ) := MatrixAlg d →ₗ[ℂ] MatrixAlg d
 
 /-- Index type for the standard basis of `M_d(ℂ)`.
 

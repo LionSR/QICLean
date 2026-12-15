@@ -31,7 +31,7 @@ $A$, annihilates the full state.
 * `Matrix.mulVec_submatrix_support` — support transport under reindexing by a
   bijection: the kernel inclusion $\ker \sigma \subseteq \ker \rho$ is preserved
   after reindexing rows and columns of both matrices by the inverse bijection.
-* `Matrix.traceLeftA_lift_trace` — the partial-trace adjoint identity
+* `Matrix.partialTraceLeft_lift_trace` — the partial-trace adjoint identity
   $\operatorname{tr}((\mathbf 1_A \otimes M) \rho)
   = \operatorname{tr}(M \operatorname{tr}_A \rho)$ for a matrix $M$ on a general
   retained factor lifted by the identity on $A$, and `Matrix.traceA_ABC_lift_trace`,
@@ -156,70 +156,10 @@ section RetainedFactor
 
 variable {dA : ℕ} {R : Type*} [Fintype R] [DecidableEq R]
 
-/-- Partial trace over the first factor $A$ of $A \otimes R$, the retained factor
-of the tripartite splitting. The marginal `traceA_ABC` is the special case
-$R = B \otimes C$. -/
-noncomputable def traceLeftA (ρ : Matrix (Fin dA × R) (Fin dA × R) ℂ) : Matrix R R ℂ :=
-  fun i j => ∑ a : Fin dA, ρ (a, i) (a, j)
-
 /-- The identity-on-$A$ lift $\mathbf 1_A \otimes M$ of a matrix on the retained
 factor. The lift `liftA` is the special case $R = B \otimes C$. -/
 noncomputable def liftLeftA (M : Matrix R R ℂ) : Matrix (Fin dA × R) (Fin dA × R) ℂ :=
   (1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ M
-
-omit [Fintype R] [DecidableEq R] in
-/-- The partial trace over the first factor of a positive definite matrix is
-positive definite, being a nonempty sum of positive definite principal
-submatrices. -/
-theorem traceLeftA_posDef [NeZero dA] {ρ : Matrix (Fin dA × R) (Fin dA × R) ℂ} (hρ : ρ.PosDef) :
-    (traceLeftA ρ).PosDef := by
-  have hblock : ∀ a : Fin dA, (ρ.submatrix (fun r : R => (a, r)) (fun r => (a, r))).PosDef :=
-    fun a => hρ.submatrix (fun i j h => (Prod.ext_iff.mp h).2)
-  have heq : traceLeftA ρ = ∑ a : Fin dA, ρ.submatrix (fun r : R => (a, r)) (fun r => (a, r)) := by
-    ext i j; simp only [traceLeftA, Matrix.sum_apply, Matrix.submatrix_apply]
-  rw [heq]
-  exact Matrix.posDef_sum Finset.univ_nonempty fun a _ => hblock a
-
-omit [Fintype R] [DecidableEq R] in
-/-- The partial trace over the first factor of a positive semidefinite matrix is
-positive semidefinite, being a sum of positive semidefinite principal
-submatrices. -/
-theorem traceLeftA_posSemidef {ρ : Matrix (Fin dA × R) (Fin dA × R) ℂ} (hρ : ρ.PosSemidef) :
-    (traceLeftA ρ).PosSemidef := by
-  have hblock : ∀ a : Fin dA, (ρ.submatrix (fun r : R => (a, r)) (fun r => (a, r))).PosSemidef :=
-    fun a => hρ.submatrix _
-  have heq : traceLeftA ρ = ∑ a : Fin dA, ρ.submatrix (fun r : R => (a, r)) (fun r => (a, r)) := by
-    ext i j; simp only [traceLeftA, Matrix.sum_apply, Matrix.submatrix_apply]
-  rw [heq]
-  exact Matrix.posSemidef_sum _ fun a _ => hblock a
-
-/-- The partial trace over the second factor of a positive definite matrix is
-positive definite, being a nonempty sum of positive definite principal
-submatrices. -/
-theorem traceRight_posDef {D : ℕ} [NeZero D]
-    {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : ρ.PosDef) :
-    (Matrix.traceRight ρ).PosDef := by
-  have hblock : ∀ b : Fin D, (ρ.submatrix (fun i => (i, b)) (fun i => (i, b))).PosDef :=
-    fun b => hρ.submatrix (fun i j h => (Prod.ext_iff.mp h).1)
-  have heq : Matrix.traceRight ρ
-      = ∑ b : Fin D, ρ.submatrix (fun i => (i, b)) (fun i => (i, b)) := by
-    ext i j; simp only [Matrix.traceRight_apply, Matrix.sum_apply, Matrix.submatrix_apply]
-  rw [heq]
-  exact Matrix.posDef_sum Finset.univ_nonempty fun b _ => hblock b
-
-/-- The partial trace over the second factor of a positive semidefinite matrix is
-positive semidefinite, being a sum of positive semidefinite principal
-submatrices. -/
-theorem traceRight_posSemidef {D : ℕ}
-    {ρ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ} (hρ : ρ.PosSemidef) :
-    (Matrix.traceRight ρ).PosSemidef := by
-  have hblock : ∀ b : Fin D, (ρ.submatrix (fun i => (i, b)) (fun i => (i, b))).PosSemidef :=
-    fun b => hρ.submatrix _
-  have heq : Matrix.traceRight ρ
-      = ∑ b : Fin D, ρ.submatrix (fun i => (i, b)) (fun i => (i, b)) := by
-    ext i j; simp only [Matrix.traceRight_apply, Matrix.sum_apply, Matrix.submatrix_apply]
-  rw [heq]
-  exact Matrix.posSemidef_sum _ fun b _ => hblock b
 
 omit [DecidableEq R] in
 /-- **Partial-trace adjoint identity.** The trace of an identity-on-$A$ lift
@@ -227,22 +167,11 @@ against a matrix equals the trace of the matrix against the partial trace over t
 first factor: $\operatorname{tr}((\mathbf 1_A \otimes M) \rho)
 = \operatorname{tr}(M \operatorname{tr}_A \rho)$. The marginal version
 `traceA_ABC_lift_trace` is the special case $R = B \otimes C$. -/
-theorem traceLeftA_lift_trace (M : Matrix R R ℂ) (ρ : Matrix (Fin dA × R) (Fin dA × R) ℂ) :
-    (liftLeftA (dA := dA) M * ρ).trace = (M * traceLeftA ρ).trace := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    liftLeftA, kroneckerMap_apply, Matrix.one_apply, traceLeftA, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hL : ∀ a : Fin dA, (∑ a₂, ∑ j, (if a = a₂ then (1 : ℂ) else 0) * M i j * ρ (a₂, j) (a, i))
-      = ∑ j, M i j * ρ (a, j) (a, i) := by
-    intro a
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_eq_single a]
-    · simp
-    · intro a₂ _ hne; simp [Ne.symm hne]
-    · intro h; exact absurd (Finset.mem_univ a) h
-  rw [Finset.sum_congr rfl fun a _ => hL a, Finset.sum_comm]
+theorem partialTraceLeft_lift_trace (M : Matrix R R ℂ)
+    (ρ : Matrix (Fin dA × R) (Fin dA × R) ℂ) :
+    (liftLeftA (dA := dA) M * ρ).trace = (M * Matrix.partialTraceLeft ρ).trace := by
+  rw [Matrix.trace_mul_comm, liftLeftA, ← Matrix.trace_partialTraceLeft_mul,
+    Matrix.trace_mul_comm]
 
 end RetainedFactor
 
@@ -310,13 +239,13 @@ against a tripartite matrix equals the trace of the matrix against the
 $A$-partial trace:
 $\operatorname{tr}((\mathbf 1_A \otimes M) \rho_{ABC})
 = \operatorname{tr}(M \operatorname{tr}_A \rho_{ABC})$. The special case
-$R = B \otimes C$ of `traceLeftA_lift_trace`, with which `liftA` and
+$R = B \otimes C$ of `partialTraceLeft_lift_trace`, with which `liftA` and
 `traceA_ABC` agree definitionally. -/
 theorem traceA_ABC_lift_trace
     (M : Matrix (Fin dB × Fin dC) (Fin dB × Fin dC) ℂ)
     (ρ : Matrix (Fin dA × Fin dB × Fin dC) (Fin dA × Fin dB × Fin dC) ℂ) :
     (liftA (dA := dA) M * ρ).trace = (M * traceA_ABC ρ).trace :=
-  traceLeftA_lift_trace (R := Fin dB × Fin dC) M ρ
+  partialTraceLeft_lift_trace (R := Fin dB × Fin dC) M ρ
 
 /-- **Marginal support lemma.**
 

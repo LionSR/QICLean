@@ -52,13 +52,15 @@ used by the Choi--Jamio\l{}kowski correspondence.
 \end{definition}
 
 \begin{definition}[Tensor product of a map with identity]\label{def:tensor_map_id}
-    \lean{Matrix.tensorMapId}
+    \lean{Matrix.tensorMapId, Matrix.tensorMapIdLM}
     \leanok
-    Given a linear map $T : \MN{D} \to \MN{D}$,
-    the \emph{tensor extension} $T \otimes \id$ acts on bipartite matrices
-    $X \in \MN{D \times D}$ by applying $T$ to each ``slice'':
+    Given a linear map $T : \MN{D_{\rm in}} \to \MN{D_{\rm out}}$ and an
+    auxiliary dimension $k$, the \emph{tensor extension} (or $k$-fold blockwise
+    ampliation) $T \otimes \id_k$, also written $T^{(k)}$, acts on bipartite
+    matrices $X \in \MN{D_{\rm in} \times k}$ by applying $T$ to each
+    ``slice'':
     \begin{align}
-        (T \otimes \id)(X)_{(i_1,i_2),(j_1,j_2)}
+        (T \otimes \id_k)(X)_{(i_1,i_2),(j_1,j_2)}
         &= (T(X^{(i_2,j_2)}))_{i_1 j_1},
         \label{eq:representations_tensor_map_id}
     \end{align}

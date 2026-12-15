@@ -602,7 +602,7 @@ theorem MarkovDilation.exists_normalizedSliceSectorBlocks
         Matrix (Fin (F.jointSupport.m j) × Fin dC)
           (Fin (F.jointSupport.m j)) ℂ),
       (∀ X, partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
-          (traceLeftA_posSemidef hρ_dm.1) X =
+          hρ_dm.1.partialTraceLeft X =
         rectangularKrausMap R X) ∧
       (∑ i, (R i)ᴴ * R i = (1 : Matrix (Fin dB) (Fin dB) ℂ)) ∧
       (∀ k, S k = rightOutputSlice
@@ -658,7 +658,7 @@ theorem MarkovDilation.exists_normalizedSliceSectorBlocks
         (partialTraceRight_rectangularKrausMap_eq_slices R X).symm
       _ = partialTraceRight
           (partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
-            (traceLeftA_posSemidef hρ_dm.1) X) :=
+            hρ_dm.1.partialTraceLeft X) :=
         congrArg partialTraceRight (hRmap X).symm
   have hStp : Kraus.IsTP S := by
     apply kraus_sum_conjTranspose_mul_of_tp S

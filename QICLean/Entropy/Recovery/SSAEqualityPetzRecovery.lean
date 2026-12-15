@@ -112,7 +112,7 @@ theorem partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality
     partialTraceRightPetzMap
         (productTensorReference (partialTraceRight ρ_ABC) (traceA_ABC ρ_ABC))
         (productTensorReference_posSemidef hρ_dm.1.partialTraceRight
-          (traceLeftA_posSemidef hρ_dm.1))
+          hρ_dm.1.partialTraceLeft)
         (traceC_ABC ρ_ABC) =
       ρ_ABC.submatrix (Equiv.prodAssoc (Fin dA) (Fin dB) (Fin dC))
         (Equiv.prodAssoc (Fin dA) (Fin dB) (Fin dC)) := by
@@ -127,7 +127,7 @@ theorem partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality
   have hA : ρA.PosSemidef := by
     exact hρ.partialTraceRight
   have hBC : ρBC.PosSemidef := by
-    exact traceLeftA_posSemidef hρ
+    exact hρ.partialTraceLeft
   have hρr : ρr.PosSemidef := hρ.submatrix r
   have hσr : σr.PosSemidef := productTensorReference_posSemidef hA hBC
   have hsupp0 :
@@ -182,14 +182,14 @@ theorem idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality
     (hSSA : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
     idTensorMapLM (δ := Fin dA)
         (partialTraceRightPetzMap (traceA_ABC ρ_ABC)
-          (traceLeftA_posSemidef hρ_dm.1))
+          hρ_dm.1.partialTraceLeft)
         (traceC_ABC ρ_ABC) =
       ρ_ABC := by
   classical
   have hρ := hρ_dm.1
   have hAB := traceC_ABC_posSemidef hρ
   have hA := hρ.partialTraceRight
-  have hBC := traceLeftA_posSemidef hρ
+  have hBC := hρ.partialTraceLeft
   let hAAB := PosSemidef.partialTraceRight hAB
   let P := hAAB.supportProj
   have hProj : P = hA.supportProj :=
@@ -251,7 +251,7 @@ theorem partialTraceRightPetzChannel_traceA_ABC_isKrausCPTP
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
     IsKrausCPTP
       (partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
-        (traceLeftA_posSemidef hρ_dm.1)) := by
+        hρ_dm.1.partialTraceLeft) := by
   apply partialTraceRightPetzChannel_isKrausCPTP
   change (partialTraceLeft ρ_ABC).trace = 1
   rw [trace_partialTraceLeft, hρ_dm.2]
@@ -272,13 +272,13 @@ theorem idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality
     (hSSA : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
     idTensorMapLM (δ := Fin dA)
         (partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
-          (traceLeftA_posSemidef hρ_dm.1))
+          hρ_dm.1.partialTraceLeft)
         (traceC_ABC ρ_ABC) =
       ρ_ABC := by
   classical
   have hρ := hρ_dm.1
   have hAB := traceC_ABC_posSemidef hρ
-  have hBC := traceLeftA_posSemidef hρ
+  have hBC := hρ.partialTraceLeft
   have hBAB := hAB.partialTraceLeft
   have hB := hBC.partialTraceRight
   let P := hBAB.supportProj

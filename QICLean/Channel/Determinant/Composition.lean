@@ -37,8 +37,6 @@ open scoped Matrix ComplexOrder MatrixOrder
 
 variable {d : ℕ}
 
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
-
 /-- Wolf Equation (6.22): the channel determinant is multiplicative under
 composition.  Lean's `T₁.comp T₂` has the same order as Wolf's `T₁ T₂`.
 

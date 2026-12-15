@@ -157,7 +157,7 @@ the trace-pairing-adjoint ampliation on the maximally entangled vector of the
 
 Here `P*` is the trace-pairing adjoint (`Matrix.traceAdjointMap`). The identity moves `P`
 across the trace pairing of its `id_{d'}`-ampliation (`Matrix.trace_traceAdjointMap_mul`,
-together with `nPositiveAmpliation_traceAdjointMap`) and reads the result as the quadratic
+together with `tensorMapIdLM_traceAdjointMap`) and reads the result as the quadratic
 form of `(P* ⊗ id_{d'})(ρ)` on `Ω_{d'}`. This is Wolf, Chapter 3,
 Equation (3.14), lines 262--265, with the factor order of Equation (3.13). -/
 theorem trace_choiMatrix_mul_eq_omegaVec_quadraticForm_traceAdjointMap
@@ -173,12 +173,10 @@ theorem trace_choiMatrix_mul_eq_omegaVec_quadraticForm_traceAdjointMap
   -- Move `P` onto its trace-pairing adjoint across the ampliation trace pairing.
   have h2 : (ρ * tensorMapId P (omegaProj d')).trace =
       (tensorMapId (Matrix.traceAdjointMap P) ρ * omegaProj d').trace := by
-    rw [tensorMapId_eq_nPositiveAmpliation P (omegaProj d'),
-      show tensorMapId (Matrix.traceAdjointMap P) ρ =
-          nPositiveAmpliation d' (Matrix.traceAdjointMap P) ρ from
-        tensorMapId_eq_nPositiveAmpliation _ _,
-      nPositiveAmpliation_traceAdjointMap,
-      Matrix.trace_traceAdjointMap_mul (nPositiveAmpliation d' P) ρ (omegaProj d'),
+    change (ρ * Matrix.tensorMapIdLM (δ := Fin d') P (omegaProj d')).trace =
+      (Matrix.tensorMapIdLM (δ := Fin d') (Matrix.traceAdjointMap P) ρ * omegaProj d').trace
+    rw [tensorMapIdLM_traceAdjointMap,
+      Matrix.trace_traceAdjointMap_mul (Matrix.tensorMapIdLM (δ := Fin d') P) ρ (omegaProj d'),
       Matrix.trace_mul_comm]
   -- `tr(Y |Ω⟩⟨Ω|) = ⟨Ω| Y |Ω⟩`.
   rw [h1, h2, omegaProj, trace_mul_vecMulVec_eq_dotProduct]
