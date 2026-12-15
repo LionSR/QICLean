@@ -141,6 +141,7 @@ private theorem cutSchmidtRank_mulVec_le_of_decomp {X Y : S → Type}
   rw [hcoeff]
   exact rank_sum_mul_mul_transpose_le P Q C
 
+omit [Fintype S] in
 /-- A product across the cut `(A, Aᶜ)` has Schmidt rank at most `1`. -/
 theorem cutSchmidtRank_factor_le_one {X : S → Type} [∀ s, Fintype (X s)] (A : Finset S)
     (u : RegionConfig X A → ℂ) (v : ComplConfig X A → ℂ) :
@@ -830,15 +831,14 @@ Source: arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8. -/
 theorem Circuit.cutSchmidtRank_portRing_le {d : ℕ} (hd : 1 ≤ d)
     {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N)) :
     {X Z : Fin N × Fin W → Type} → [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
-    [∀ s, Fintype (Z s)] →
+    [∀ s, Finite (Z s)] →
     (c : Circuit (Geometry.portRing N W) KrausGate X Z) →
     c.IsDimBounded Dᶜ d →
     ∀ (p : c.Index) (ψ : Config X → ℂ),
       cutRank (S₀ ×ˢ Finset.univ) (c.kraus KrausGate.ev p *ᵥ ψ) ≤
         (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
           cutRank (S₀ ×ˢ Finset.univ) ψ
-  | _, _, i₁, _, i₂, Circuit.done _, _ => by
-    obtain rfl : i₁ = i₂ := Subsingleton.elim _ _
+  | _, _, _, _, _, Circuit.done _, _ => by
     intro p ψ
     rw [Circuit.kraus_done, Matrix.one_mulVec]
     change cutRank (S₀ ×ˢ Finset.univ) ψ ≤
@@ -943,7 +943,7 @@ theorem Circuit.cutSchmidtRank_env_lower_bound_of_portRing {d : ℕ} (hd : 1 ≤
     {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N))
     {X Z E F : Fin N × Fin W → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)] [∀ s, Fintype (F s)]
+    [∀ s, Finite (Z s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)] [∀ s, Finite (F s)]
     (e₀ : ∀ s, E s)
     (c : Circuit (Geometry.portRing N W) KrausGate (fun s ↦ X s × E s) (fun s ↦ Z s × F s))
     (hc : c.Forall KrausGate.ev KrausFamily.IsUnitary) (hdim : c.IsDimBounded Dᶜ d)
@@ -956,6 +956,8 @@ theorem Circuit.cutSchmidtRank_env_lower_bound_of_portRing {d : ℕ} (hd : 1 ≤
       (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
         cutRank (S₀ ×ˢ Finset.univ) η := by
   classical
+  let _ : ∀ s, Fintype (Z s) := fun s ↦ Fintype.ofFinite (Z s)
+  let _ : ∀ s, Fintype (F s) := fun s ↦ Fintype.ofFinite (F s)
   obtain ⟨u⟩ := Circuit.nonempty_unique_index KrausGate.ev (hc.mono fun _ hK ↦ hK.1)
   let _ : Unique (c.krausFamily KrausGate.ev).Index := u
   have hp : p = default := u.uniq p

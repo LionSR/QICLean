@@ -63,6 +63,7 @@ private noncomputable def ungroupAX
     Matrix (A × (X × B)) (A × (X × B)) ℂ :=
   Matrix.reindexAlgEquiv ℂ ℂ (Equiv.prodAssoc A X B) ρ
 
+omit [DecidableEq A] [DecidableEq X] [DecidableEq B] in
 /-- Reassociation preserves positive semidefiniteness. -/
 private theorem groupAX_posSemidef
     {ρ : Matrix (A × (X × B)) (A × (X × B)) ℂ} (hρ : ρ.PosSemidef) :
@@ -71,6 +72,7 @@ private theorem groupAX_posSemidef
     Equiv.symm_symm, Matrix.posSemidef_submatrix_equiv] using
       hρ.submatrix (Equiv.prodAssoc A X B)
 
+omit [DecidableEq A] [DecidableEq X] [DecidableEq B] in
 /-- Reassociation preserves Hermiticity. -/
 theorem groupAX_isHermitian
     {ρ : Matrix (A × (X × B)) (A × (X × B)) ℂ} (hρ : ρ.IsHermitian) :
@@ -78,11 +80,13 @@ theorem groupAX_isHermitian
   simpa only [groupAX, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply,
     Equiv.symm_symm] using hρ.submatrix (Equiv.prodAssoc A X B)
 
+omit [DecidableEq A] [DecidableEq X] [DecidableEq B] in
 @[simp]
 private theorem ungroupAX_groupAX (ρ : Matrix (A × (X × B)) (A × (X × B)) ℂ) :
     ungroupAX (groupAX ρ) = ρ := by
   simp [groupAX, ungroupAX]
 
+omit [DecidableEq A] [DecidableEq X] [DecidableEq B] in
 /-- Reassociation preserves matrix multiplication. -/
 private theorem ungroupAX_mul
     (M N : Matrix ((A × X) × B) ((A × X) × B) ℂ) :
@@ -338,16 +342,16 @@ theorem isObservableDecorrelated_iff
     let KB : Matrix B B ℂ := imaginaryPart OB
     have hHA : HA.IsHermitian := by
       rw [Matrix.IsHermitian]
-      exact (realPart OA).2
+      exact (realPart OA).property
     have hKA : KA.IsHermitian := by
       rw [Matrix.IsHermitian]
-      exact (imaginaryPart OA).2
+      exact (imaginaryPart OA).property
     have hHB : HB.IsHermitian := by
       rw [Matrix.IsHermitian]
-      exact (realPart OB).2
+      exact (realPart OB).property
     have hKB : KB.IsHermitian := by
       rw [Matrix.IsHermitian]
-      exact (imaginaryPart OB).2
+      exact (imaginaryPart OB).property
     have hOA : OA = HA + Complex.I • KA :=
       (realPart_add_I_smul_imaginaryPart OA).symm
     have hOB : OB = HB + Complex.I • KB :=
@@ -645,22 +649,29 @@ theorem range_mul_eq_inter
       LinearMap.range (Matrix.toLin' S) ⊓
         LinearMap.range (Matrix.toLin' T) := by
   have hS : IsIdempotentElem (Matrix.toLin' S) := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hSidem]
+    rw [IsIdempotentElem, Module.End.mul_eq_comp]
+    change Matrix.mulVecLin S ∘ₗ Matrix.mulVecLin S = Matrix.mulVecLin S
+    rw [← Matrix.mulVecLin_mul, hSidem]
   have hT : IsIdempotentElem (Matrix.toLin' T) := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hTidem]
+    rw [IsIdempotentElem, Module.End.mul_eq_comp]
+    change Matrix.mulVecLin T ∘ₗ Matrix.mulVecLin T = Matrix.mulVecLin T
+    rw [← Matrix.mulVecLin_mul, hTidem]
   ext v
   constructor
   · rintro ⟨w, rfl⟩
-    rw [Matrix.toLin'_mul, LinearMap.comp_apply]
+    change Matrix.mulVecLin (S * T) w ∈ _
+    rw [Matrix.mulVecLin_mul, LinearMap.comp_apply]
     refine Submodule.mem_inf.mpr ⟨⟨_, rfl⟩, ?_⟩
     refine ⟨Matrix.toLin' S w, ?_⟩
-    simpa only [Matrix.toLin'_mul, LinearMap.comp_apply] using
-      congrArg (fun M : Matrix I I ℂ ↦ Matrix.toLin' M w) hcomm.symm
+    change Matrix.mulVecLin T (Matrix.mulVecLin S w) = _
+    simpa only [Matrix.mulVecLin_mul, LinearMap.comp_apply] using
+      congrArg (fun M : Matrix I I ℂ ↦ Matrix.mulVecLin M w) hcomm.symm
   · intro hv
     rw [Submodule.mem_inf] at hv
     refine ⟨v, ?_⟩
-    rw [Matrix.toLin'_mul, LinearMap.comp_apply,
-      (LinearMap.IsIdempotentElem.mem_range_iff hT).mp hv.2,
-      (LinearMap.IsIdempotentElem.mem_range_iff hS).mp hv.1]
+    have hTv : Matrix.mulVecLin T v = v := (LinearMap.IsIdempotentElem.mem_range_iff hT).mp hv.2
+    have hSv : Matrix.mulVecLin S v = v := (LinearMap.IsIdempotentElem.mem_range_iff hS).mp hv.1
+    change Matrix.mulVecLin (S * T) v = v
+    rw [Matrix.mulVecLin_mul, LinearMap.comp_apply, hTv, hSv]
 
 end TripartiteDecorrelation

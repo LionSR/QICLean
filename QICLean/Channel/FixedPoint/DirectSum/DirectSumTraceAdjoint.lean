@@ -225,9 +225,7 @@ theorem IsKrausDirectSumMap.directSumTraceAdjointMap
       (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsKrausDirectSumMap T) :
     IsKrausDirectSumMap (Matrix.directSumTraceAdjointMap T) := by
-  rw [IsKrausDirectSumMap]
-  change IsKrausCP (directSumExtension (Matrix.directSumTraceAdjointMap T))
-  rw [← traceAdjointMap_directSumExtension]
+  rw [IsKrausDirectSumMap, ← traceAdjointMap_directSumExtension]
   exact IsKrausCP.traceAdjointMap (S := directSumExtension T) hT
 
 end Matrix
