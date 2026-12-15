@@ -24,23 +24,19 @@ The transfer of the product equals the composition of the successive site transf
 open Matrix
 open scoped BigOperators
 
-namespace Matrix
+namespace Kraus
 
 /-- Relabeling the input and output of a rectangular Kraus family by equal dimensions
 preserves its channel property. No ambient-space extension is involved. -/
-theorem isChannel_rectangularKrausMap_finCast {d a b a' b' : ℕ}
+theorem isChannel_mapLM_finCast {d a b a' b' : ℕ}
     (ha : a = a') (hb : b = b')
     (A : Fin d → Matrix (Fin a') (Fin b') ℂ)
-    (hA : IsChannel (rectangularKrausMap A)) :
-    IsChannel (rectangularKrausMap
+    (hA : IsChannel (Kraus.mapLM A)) :
+    IsChannel (Kraus.mapLM
       (fun i => (A i).submatrix (Fin.cast ha) (Fin.cast hb))) := by
   subst a'
   subst b'
   exact hA
-
-end Matrix
-
-namespace Kraus
 
 namespace Chain
 
@@ -125,7 +121,7 @@ noncomputable def transfer : {n : ℕ} → (α : ℕ → Type u) → (β : ℕ �
     (Matrix (β n) (β n) ℂ →ₗ[ℂ] Matrix (β 0) (β 0) ℂ)
   | 0, _, _, _, _, _ => LinearMap.id
   | _n + 1, α, β, _, _, A =>
-      (Matrix.rectangularKrausMap (A ⟨0, Nat.succ_pos _⟩)).comp
+      (Kraus.mapLM (A ⟨0, Nat.succ_pos _⟩)).comp
         (transfer (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => A i.succ))
 
 /-- The ordered chain transfer map expands as a Kraus sum over all chain configurations. -/
@@ -138,7 +134,7 @@ theorem transfer_apply {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
   | zero => simp [transfer, eval, Finset.univ_unique]
   | succ n ih =>
     rw [transfer, LinearMap.comp_apply, ih]
-    simp only [map_sum, Matrix.rectangularKrausMap, LinearMap.coe_mk, AddHom.coe_mk]
+    simp only [map_sum, Kraus.mapLM_apply, Kraus.map_apply]
     rw [Finset.sum_comm, ← (Fin.consEquiv (fun i : Fin (n + 1) => α i.val)).sum_comp,
       Fintype.sum_prod_type]
     congr 1
@@ -451,17 +447,17 @@ theorem eval_constBond_eq_finProd {n : ℕ} (α : ℕ → Type u) {γ : Type v}
   rw [eval_constBond_eq_prod_ofFn, Fin.prod_eq_prod_map_finRange, ← List.ofFn_eq_map]
 
 /-- The rectangular Kraus map of the chain product equals the chain transfer map. -/
-theorem rectangularKrausMap_eval {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
+theorem mapLM_eval {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
     [∀ i, Fintype (α i)] [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
     (A : ∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ) :
-    Matrix.rectangularKrausMap (eval α β A) = transfer α β A := by
+    Kraus.mapLM (eval α β A) = transfer α β A := by
   ext1 X
   exact (transfer_apply α β A X).symm
 
 /-- For a constant bond space `γ`, the chain transfer map is the ordered product of the
 site transfer maps in `Module.End`. -/
 theorem transfer_constBond_eq_prod_ofFn {n : ℕ} (α : ℕ → Type u) {γ : Type v}
-    [∀ i, Fintype (α i)] [Fintype γ] [DecidableEq γ]
+    [∀ i, Fintype (α i)] [Fintype γ]
     (A : ∀ i : Fin n, α i.val → Matrix γ γ ℂ) :
     transfer α (fun _ => γ) A = (List.ofFn fun i => Kraus.mapLM (A i)).prod := by
   induction n generalizing α with
@@ -486,7 +482,7 @@ theorem eval_row_isometry {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
     | succ n ih =>
       rw [transfer, LinearMap.comp_apply,
         ih (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => A i.succ) (fun i => hA i.succ)]
-      simp only [Matrix.rectangularKrausMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_one]
+      simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.mul_one]
       exact hA ⟨0, Nat.succ_pos n⟩
   simpa [Matrix.mul_one] using (transfer_apply α β A 1).symm.trans htr
 
@@ -497,7 +493,7 @@ theorem transfer_eq_channelInterval {n : ℕ} (α : ℕ → Type u) [∀ i, Fint
     (A : ∀ i : Fin n, α i.val → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ)
     (E : ∀ i, Matrix (Fin (b (i + 1))) (Fin (b (i + 1))) ℂ →ₗ[ℂ]
       Matrix (Fin (b i)) (Fin (b i)) ℂ)
-    (hE : ∀ i : Fin n, E i.val = Matrix.rectangularKrausMap (A i)) :
+    (hE : ∀ i : Fin n, E i.val = Kraus.mapLM (A i)) :
     transfer α (fun i => Fin (b i)) A = Matrix.channelInterval E 0 n (Nat.zero_le n) := by
   induction n generalizing α b with
   | zero => simp [transfer]

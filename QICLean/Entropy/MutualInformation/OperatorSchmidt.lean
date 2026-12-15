@@ -7,7 +7,7 @@ import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 import QICLean.Entropy.Renyi.SupportCompressedEntropy
 import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.Entropy.MutualInformation.Basic
+import QICLean.Entropy.VonNeumann.Entropy
 
 /-!
 # Mutual information and operator-Schmidt rank
@@ -44,7 +44,7 @@ the statement remains valid for all empty-index cases allowed by its hypotheses.
 theorem mutualInformation_le_log_operatorSchmidtRank
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : ρ.PosSemidef ∧ ρ.trace = 1) :
-    Entropy.mutualInformation ρ hρ.1.isHermitian ≤
+    _root_.mutualInformation ρ hρ.1.isHermitian ≤
       Real.log (Matrix.operatorSchmidtRank ρ) := by
   let ω := Matrix.partialTraceRight ρ ⊗ₖ Matrix.partialTraceLeft ρ
   have hω : ω.PosSemidef := hρ.1.partialTraceRight.kronecker hρ.1.partialTraceLeft
@@ -81,7 +81,7 @@ theorem mutualInformation_le_log_operatorSchmidtRank
       _ = Real.log (TNLean.sandwichedRenyiTwoTrace ρ ω) := congrArg Real.log
         (TNLean.sandwichedRenyiTwoTrace_submatrix_equiv hω e)
   have hMI :
-      Entropy.mutualInformation ρ hρ.1.isHermitian = quantumRelativeEntropy ρ ω := by
+      _root_.mutualInformation ρ hρ.1.isHermitian = quantumRelativeEntropy ρ ω := by
     dsimp only [ω]
     symm
     exact quantumRelativeEntropy_product_marginals hρ.1

@@ -130,10 +130,9 @@ across the chapter boundary.
 \begin{definition}[Transfer map]\label{def:transfer_map}
     \lean{Kraus.mapLM}
     \leanok
-    The \emph{transfer map} associated to a family~$A=\{A^i\}_{i\in I}$ of
-    matrices on~$\C^n$, indexed by a finite set~$I$, is the
-    finite Kraus map of that family; the notation $\E_A$ abbreviates the
-    linear map $\MN{n} \to \MN{n}$ defined by
+    The \emph{Kraus} (or \emph{transfer}) \emph{map} associated to a finite family
+    $A=\{A^i\}_{i\in I}$ of rectangular matrices $A^i\in\C^{m\times n}$ (with $n$ finite)
+    is the linear map $\E_A\colon\MN{n}\to\MN{m}$ defined by
     \begin{align}
         \E_A(X)
         &= \sum_{i\in I} A^i X (A^i)^\dagger.
@@ -252,8 +251,9 @@ across the chapter boundary.
     \lean{Kraus.isChannel_mapLM}
     \leanok
     \uses{def:transfer_map, def:channel}
-    If $\sum_i(A^i)^\dagger A^i=\Id$, then the transfer map
-    $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
+    Let $\{A^i\}_{i\in I}$ be a finite family of rectangular matrices
+    $A^i\in\C^{m\times n}$. If $\sum_i(A^i)^\dagger A^i=\Id_n$, then the Kraus
+    map $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
 \end{theorem}
 
 \begin{proof}\leanok\uses{thm:kraus_map_cp}

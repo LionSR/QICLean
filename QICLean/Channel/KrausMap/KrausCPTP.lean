@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import Mathlib.Data.Matrix.PEquiv
@@ -34,10 +34,6 @@ finite dimensions.
 * `Matrix.equivReindexMap_isChannel`: reindexing by an equivalence is a quantum
   channel. The map `Matrix.equivReindexMap` itself is defined in
   `QICLean.Algebra.Matrix.MatrixReindex`.
-* `Matrix.rectangularKrausMap_isChannel`: any finite Kraus family resolving
-  the identity defines a quantum channel.
-* `Matrix.rectangularKrausMap_isCPMap`: any finite rectangular Kraus family
-  defines a completely positive map.
 * `Matrix.controlledKrausMap_sameBlock_apply`: the action on each diagonal
   summand of an orthogonally controlled Kraus map.
 * `Matrix.controlledKrausMap_apply_of_ne`: the vanishing of its off-diagonal
@@ -56,7 +52,7 @@ finite dimensions.
 * `Matrix.preparationMap_isCPMap`: adjoining a positive semidefinite matrix is
   completely positive.
 * `Matrix.preparationKraus`: the explicit Kraus family for state preparation.
-* `Matrix.rectangularKrausMap_preparationKraus_eq`: the Kraus action of state
+* `Matrix.mapLM_preparationKraus_eq`: the Kraus action of state
   preparation.
 -/
 
@@ -254,64 +250,6 @@ theorem equivReindexMap_isChannel {α β : Type*} [Fintype α] [Fintype β] (e :
 
 /-! ### Orthogonally controlled direct sums -/
 
-/-- For a finite family of rectangular matrices $A_i$ with row set $\beta$
-and finite column set $\alpha$, the associated Kraus map is
-
-$$
-\Phi_A(X)=\sum_i A_i X A_i^\dagger.
-$$
-
-It maps square matrices indexed by $\alpha$ to square matrices indexed by
-$\beta$. -/
-noncomputable def rectangularKrausMap
-    {κ α β : Type*} [Fintype κ] [Fintype α]
-    (A : κ → Matrix β α ℂ) :
-    Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ where
-  toFun X := ∑ i, A i * X * (A i)ᴴ
-  map_add' X Y := by
-    simp_rw [Matrix.mul_add, Matrix.add_mul]
-    exact Finset.sum_add_distrib
-  map_smul' c X := by
-    simp only [RingHom.id_apply]
-    rw [Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Matrix.mul_smul, Matrix.smul_mul]
-
-/-- Relabeling a finite Kraus family along an equivalence does not change its
-rectangular Kraus map. -/
-theorem rectangularKrausMap_equiv
-    {κ κ' α β : Type*} [Fintype κ] [Fintype κ'] [Fintype α]
-    (e : κ ≃ κ') (A : κ → Matrix β α ℂ) :
-    rectangularKrausMap (fun j : κ' => A (e.symm j)) = rectangularKrausMap A := by
-  apply LinearMap.ext
-  intro X
-  exact Equiv.sum_comp e.symm (fun i : κ => A i * X * (A i)ᴴ)
-
-/-- A finite rectangular Kraus family resolving the identity defines a
-quantum channel. -/
-theorem rectangularKrausMap_isChannel
-    {κ α β : Type*} [Fintype κ] [Fintype α] [DecidableEq α]
-    [Fintype β] (A : κ → Matrix β α ℂ)
-    (hA : ∑ i, (A i)ᴴ * A i = (1 : Matrix α α ℂ)) :
-    IsChannel (rectangularKrausMap A) := by
-  rw [isChannel_iff_exists_kraus_normalized]
-  let e := Fintype.equivFin κ
-  refine ⟨Fintype.card κ, fun i => A (e.symm i), ?_, ?_⟩
-  · intro X
-    exact DFunLike.congr_fun (rectangularKrausMap_equiv e A).symm X
-  · exact (e.symm.sum_comp fun i => (A i)ᴴ * A i).trans hA
-
-/-- Every finite rectangular Kraus family defines a completely positive map;
-no resolution-of-identity condition is required. -/
-theorem rectangularKrausMap_isCPMap
-    {κ α β : Type*} [Fintype κ] [Fintype α] (A : κ → Matrix β α ℂ) :
-    IsCPMap (rectangularKrausMap A) := by
-  let e := Fintype.equivFin κ
-  refine ⟨Fintype.card κ, fun i ↦ A (e.symm i), ?_⟩
-  intro X
-  exact DFunLike.congr_fun (rectangularKrausMap_equiv e A).symm X
-
 section ControlledDirectSum
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -335,7 +273,7 @@ noncomputable def controlledKrausMap (r : ι → ℕ)
     (A : (i : ι) → Fin (r i) → Matrix (β i) (α i) ℂ) :
     Matrix (Σ i, α i) (Σ i, α i) ℂ →ₗ[ℂ]
       Matrix (Σ i, β i) (Σ i, β i) ℂ :=
-  rectangularKrausMap fun p : Σ i, Fin (r i) ↦
+  Kraus.mapLM fun p : Σ i, Fin (r i) ↦
     singleBlock p.1 (A p.1 p.2)
 
 omit [∀ i, DecidableEq (α i)] [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)] in
@@ -386,7 +324,7 @@ theorem controlledKrausMap_sameBlock_apply (r : ι → ℕ)
     (A : (i : ι) → Fin (r i) → Matrix (β i) (α i) ℂ)
     (X : Matrix (Σ i, α i) (Σ i, α i) ℂ) (i : ι) (b c : β i) :
     controlledKrausMap r A X ⟨i, b⟩ ⟨i, c⟩ =
-      rectangularKrausMap (A i) (X.submatrix (Sigma.mk i) (Sigma.mk i)) b c := by
+      Kraus.mapLM (A i) (X.submatrix (Sigma.mk i) (Sigma.mk i)) b c := by
   classical
   change (∑ p : Σ i, Fin (r i), singleBlock p.1 (A p.1 p.2) * X *
       (singleBlock p.1 (A p.1 p.2))ᴴ) ⟨i, b⟩ ⟨i, c⟩ =
@@ -447,7 +385,7 @@ theorem controlledKrausMap_isChannel (r : ι → ℕ)
     (A : (i : ι) → Fin (r i) → Matrix (β i) (α i) ℂ)
     (htp : ∀ i, ∑ j, (A i j)ᴴ * A i j = (1 : Matrix (α i) (α i) ℂ)) :
     IsChannel (controlledKrausMap r A) := by
-  apply rectangularKrausMap_isChannel
+  apply Kraus.isChannel_mapLM
   change (∑ p : Σ i, Fin (r i),
     (singleBlock p.1 (A p.1 p.2))ᴴ * singleBlock p.1 (A p.1 p.2)) = 1
   rw [Fintype.sum_sigma]
@@ -560,7 +498,7 @@ lemma partialTraceRightLM_isChannel
     IsChannel (partialTraceRightLM (α := α) (β := β)) := by
   classical
   have hmap :
-      rectangularKrausMap (partialTraceRightKraus (α := α) (β := β)) =
+      Kraus.mapLM (partialTraceRightKraus (α := α) (β := β)) =
         partialTraceRightLM := by
     apply LinearMap.ext
     intro X
@@ -573,7 +511,7 @@ lemma partialTraceRightLM_isChannel
     exact Finset.sum_congr rfl fun k _ =>
       partialTraceRightKraus_mul_conjTranspose_apply X k i j
   rw [← hmap]
-  apply rectangularKrausMap_isChannel
+  apply Kraus.isChannel_mapLM
   ext p q
   by_cases hpq : p = q
   · subst q
@@ -601,10 +539,10 @@ private noncomputable def chosenKraus
     Fin (chosenKrausRank hS) → Matrix β α ℂ :=
   hS.exists_kraus_normalized.choose_spec.choose
 
-private theorem rectangularKrausMap_chosenKraus_eq
+private theorem mapLM_chosenKraus_eq
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsChannel S) :
-    rectangularKrausMap (chosenKraus hS) = S := by
+    Kraus.mapLM (chosenKraus hS) = S := by
   apply LinearMap.ext
   intro X
   exact (hS.exists_kraus_normalized.choose_spec.choose_spec.1 X).symm
@@ -646,7 +584,7 @@ theorem controlledPartialTraceRightLM_sameBlock_apply
           (fun p : α i × β i => Sigma.mk i p)) a b := by
   classical
   rw [controlledPartialTraceRightLM, controlledKrausMap_sameBlock_apply,
-    rectangularKrausMap_chosenKraus_eq]
+    mapLM_chosenKraus_eq]
   rfl
 
 /-- The controlled dependent partial trace is a quantum channel. -/
@@ -718,10 +656,10 @@ private theorem preparationKraus_conjTranspose_mul_apply
 
 /-- Summing the rectangular Kraus action of the square-root columns of a
 positive-semidefinite matrix gives the corresponding state-preparation map. -/
-theorem rectangularKrausMap_preparationKraus_eq
+theorem mapLM_preparationKraus_eq
     {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
-    rectangularKrausMap (fun j : β => preparationKraus (α := α) ρ hρ j) =
+    Kraus.mapLM (fun j : β => preparationKraus (α := α) ρ hρ j) =
       preparationMap ρ := by
   classical
   let R := hρ.isHermitian.cfc Real.sqrt
@@ -745,8 +683,8 @@ theorem preparationMap_isCPMap
     {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
     IsCPMap (preparationMap (α := α) ρ) := by
-  rw [← rectangularKrausMap_preparationKraus_eq ρ hρ]
-  exact rectangularKrausMap_isCPMap _
+  rw [← mapLM_preparationKraus_eq ρ hρ]
+  exact Kraus.isCPMap_mapLM _
 
 private theorem preparationKraus_sum_conjTranspose_mul
     {α β : Type*} [Fintype α] [DecidableEq α]
@@ -797,8 +735,8 @@ lemma preparationMap_isChannel
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef)
     (hρtr : ρ.trace = 1) : IsChannel (Matrix.preparationMap (α := α) ρ) := by
-  rw [← rectangularKrausMap_preparationKraus_eq ρ hρ]
-  exact rectangularKrausMap_isChannel _
+  rw [← mapLM_preparationKraus_eq ρ hρ]
+  exact Kraus.isChannel_mapLM _
     (preparationKraus_sum_conjTranspose_mul ρ hρ hρtr)
 
 end Matrix

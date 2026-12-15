@@ -101,7 +101,7 @@ omit [Fintype Aout] [Fintype Bout] in
 /-- Complete positivity does not require any normalization hypothesis. -/
 theorem isCPMap_map (S : SeparableOperation A B Aout Bout) :
     IsCPMap S.map :=
-  Matrix.rectangularKrausMap_isCPMap S.toKrausFamily.op
+  Kraus.isCPMap_mapLM S.toKrausFamily.op
 
 variable [DecidableEq A] [DecidableEq B]
 

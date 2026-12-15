@@ -38,15 +38,6 @@ decomposition, and mutual information. These statements are cited from the
 standard entropy literature and supply the entropy-theoretic input for the
 later MPDO arguments.
 
-\begin{definition}[Entropy formulation of mutual information]\label{def:entropy_mutual_information}
-    \lean{Entropy.mutualInformation}
-    \leanok
-    \uses{def:von_neumann_entropy}
-    This formulation has the same value
-    $I(A{:}B) = S(\rho_A) + S(\rho_B) - S(\rho_{AB})$
-    as in Definition~\ref{def:mutual_information}.
-\end{definition}
-
 \begin{theorem}[Subadditivity from trivial-middle SSA]\label{thm:entropy_subadditivity_trivial_B}
     \lean{Entropy.subadditivity_ssa_trivial_B}
     \leanok
@@ -102,7 +93,7 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
     \label{thm:mutual_information_monotone_tripartite}
     \lean{Entropy.mutualInformation_monotone_tripartite}
     \leanok
-    \uses{def:entropy_mutual_information, def:von_neumann_entropy,
+    \uses{def:mutual_information, def:von_neumann_entropy,
         def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC,
         thm:strong_subadditivity}
     For any tripartite density matrix $\rho_{ABC}$ on
@@ -132,7 +123,7 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
     \label{thm:mutual_information_le_log_dim_add_log_dim}
     \lean{Entropy.mutualInformation_le_log_dim_add_log_dim}
     \leanok
-    \uses{def:entropy_mutual_information, thm:entropy_le_log_dim,
+    \uses{def:mutual_information, thm:entropy_le_log_dim,
         thm:entropy_nonneg_finite_index}
     For a bipartite density matrix $\rho_{AB}$ on
     $\C^{d_A} \otimes \C^{d_B}$ with $d_A, d_B \ge 1$

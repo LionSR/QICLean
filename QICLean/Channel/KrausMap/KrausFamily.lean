@@ -11,7 +11,7 @@ import QICLean.Channel.KrausMap.KrausAction
 
 A finite Kraus family from `ℂ^α` to `ℂ^β` is a finite family of matrices `K_i : ℂ^α → ℂ^β`
 indexed by a type of its own. No normalization is imposed. The family determines the map
-`ρ ↦ ∑ᵢ Kᵢ ρ Kᵢᴴ`, which is `rectangularKrausMap`, and its effect `E = ∑ᵢ Kᵢᴴ Kᵢ`. The family is
+`ρ ↦ ∑ᵢ Kᵢ ρ Kᵢᴴ` (`Kraus.mapLM`), and its effect `E = ∑ᵢ Kᵢᴴ Kᵢ`. The family is
 trace-preserving when `E = 1` and trace-nonincreasing when `E ≤ 1`; a single operator is a
 contraction exactly when it is trace-nonincreasing, and it is unitary when `VᴴV = 1` and
 `VVᴴ = 1`.
@@ -80,7 +80,7 @@ variable [Fintype α] [Fintype β]
 
 /-- The map `ρ ↦ ∑ᵢ Kᵢ ρ Kᵢᴴ` of a Kraus family. -/
 noncomputable def map (K : KrausFamily α β) : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ :=
-  rectangularKrausMap K.op
+  Kraus.mapLM K.op
 
 omit [Fintype β] in
 theorem map_apply (K : KrausFamily α β) (ρ : Matrix α α ℂ) :
@@ -162,7 +162,7 @@ theorem isUnitary_single {V : Matrix α α ℂ} (hV : V ∈ Matrix.unitaryGroup 
 /-- A trace-preserving Kraus family is a quantum channel. -/
 theorem isChannel_map {K : KrausFamily α β} (h : K.IsTP) :
     IsChannel K.map :=
-  Matrix.rectangularKrausMap_isChannel K.op h
+  Kraus.isChannel_mapLM K.op h
 
 omit [DecidableEq α] in
 /-- The map of a family and the map of its adjoint family are dual for the trace pairing:

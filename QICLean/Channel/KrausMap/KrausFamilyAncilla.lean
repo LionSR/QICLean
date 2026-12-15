@@ -154,13 +154,13 @@ theorem IsTP.isChannel_sum_comp {K : KrausFamily α β} (hK : K.IsTP)
   classical
   choose r A hA hnorm using fun i ↦ (hS i).exists_kraus_normalized
   let B (p : Σ i : K.Index, Fin (r i)) : Matrix γ α ℂ := A p.1 p.2 * K.op p.1
-  have hmap : ∑ i, S i ∘ₗ singleKrausMap (K.op i) = rectangularKrausMap B := by
+  have hmap : ∑ i, S i ∘ₗ singleKrausMap (K.op i) = Kraus.mapLM B := by
     refine LinearMap.ext fun ρ ↦ ?_
     simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply]
     change ∑ i, S i (K.op i * ρ * (K.op i)ᴴ) = ∑ p, B p * ρ * (B p)ᴴ
     simp only [hA, Fintype.sum_sigma, B, conjTranspose_mul, Matrix.mul_assoc]
   rw [hmap]
-  refine rectangularKrausMap_isChannel B ?_
+  refine Kraus.isChannel_mapLM B ?_
   calc ∑ p, (B p)ᴴ * B p = ∑ i, (K.op i)ᴴ * (∑ j, (A i j)ᴴ * A i j) * K.op i := by
         simp only [B, Fintype.sum_sigma, conjTranspose_mul, Matrix.mul_sum, Matrix.sum_mul,
           Matrix.mul_assoc]
