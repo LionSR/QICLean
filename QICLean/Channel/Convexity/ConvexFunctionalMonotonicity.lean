@@ -107,7 +107,7 @@ theorem weyl_average_eq_partialTraceRight {S C : Type} [Fintype S] [DecidableEq 
   let : NeZero (Fintype.card C) := ⟨Fintype.card_ne_zero⟩
   rw [Fintype.sum_prod_type, ← Complex.coe_smul, ← Complex.coe_smul]
   simp only [Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
-  exact complementaryWeylTwirl_eq_partialTraceRight_kronecker e hζ M
+  exact sum_kronecker_one_reindexedWeyl_conj e hζ M
 
 include hF
 

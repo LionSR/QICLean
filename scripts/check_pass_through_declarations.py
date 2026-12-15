@@ -274,31 +274,10 @@ def pass_throughs(sources: Mapping[str, str]) -> dict[str, str]:
 # Existing pass-throughs only, by full declaration name.  Never add an entry:
 # use the original declaration at the call site.
 PASS_THROUGH: frozenset[str] = frozenset({
-    "Entropy.QuantumMarkovDecomposition",
-    "Entropy.inner_toEuclideanLin_eq_trace",
-    "Entropy.strongSubadditivity",
-    "Kraus.cumulativeSpan_eq_top",
-    "Kraus.eigenvalue_norm_le_one",
-    "Kraus.eigenvalue_norm_le_one₂",
-    "Kraus.gaugeTensor",
-    "Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero",
-    "Kraus.spectralRadius_mixedTransfer_le_one",
-    "Kraus.spectralRadius_mixedTransfer₂_le_one",
     "Kraus.transferMap",
-    "Kraus.transferMap_isCPMap",
-    "Kraus.wordSpan_mono_succ_of_one_mem_wordSpan_one",
-    "Matrix.complementaryWeylTwirl_eq_partialTraceRight_kronecker",
-    "Matrix.gram_conj_eq_conjTranspose_of_dressed_adjoint",
-    "Matrix.gram_conj_eq_gram_conj_of_dressed_adjoint",
     "Matrix.traceLeft",
     "Matrix.traceLeft_kronecker",
-    "Matrix.traceNorm_eq_re_trace_sqrt",
     "Matrix.traceRight",
-    "Matrix.trace_directSumDiagonalEmbedding",
-    "TripartiteDecorrelation.marginalXB",
-    "TwoSidedIdeal.ringEquiv_pi_simple_permutes_blockIdeals",
-    "kraus_same_map_of_unitary_combination",
-    "unitInterval_eq_of_lowerSemicontinuous_nat_mul_eq",
 })
 
 

@@ -40,19 +40,13 @@ namespace Entropy
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-omit [DecidableEq α] [DecidableEq β] in
-/-- An expectation is the trace against the pure-state matrix. -/
-theorem inner_toEuclideanLin_eq_trace {m : Type*} [Fintype m] [DecidableEq m]
-    (Y : Matrix m m ℂ) (ψ : EuclideanSpace ℂ m) :
-    ⟪ψ, toEuclideanLin Y ψ⟫_ℂ = (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) * Y).trace :=
-  Matrix.inner_toEuclideanLin_eq_trace Y ψ
-
 /-- The squared norm of `(L ⊗ 1) Ψ` is `Re Tr (ρ L* L)` for the marginal `ρ` of `Ψ`. -/
 theorem norm_kronecker_one_apply_sq (L : Matrix α α ℂ) (Ψ : EuclideanSpace ℂ (α × β)) :
     ‖toEuclideanLin (L ⊗ₖ (1 : Matrix β β ℂ)) Ψ‖ ^ 2 =
       (partialTraceRight (vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) *
         (Lᴴ * L)).trace.re := by
-  rw [@norm_sq_eq_re_inner ℂ, trace_partialTraceRight_mul, ← inner_toEuclideanLin_eq_trace,
+  rw [@norm_sq_eq_re_inner ℂ, trace_partialTraceRight_mul,
+    ← Matrix.inner_toEuclideanLin_eq_trace,
     ← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
     ← toEuclideanLin_mul_apply, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
     Matrix.one_mul]

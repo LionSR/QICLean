@@ -410,7 +410,7 @@ theorem mem_commutant_of_mem_adjointKernel_of_hasFaithfulStationaryState
       Matrix.trace_zero]
   -- Step 5: L*(A†A) = 0
   have hLAA : F.toAdjointLinearMap (Aᴴ * A) = 0 :=
-    Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd hρ_pd htr
+    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd hρ_pd htr
   -- Step 6: Each [A, Lⱼ] = 0
   have hcomm_sum_zero : ∑ j : Fin F.r,
       (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) = 0 := by
@@ -426,7 +426,7 @@ theorem mem_commutant_of_mem_adjointKernel_of_hasFaithfulStationaryState
     rw [trace_mul_toAdjointLinearMap_eq_trace_toLinearMap_mul, hρ_ker, Matrix.zero_mul,
       Matrix.trace_zero]
   have hLAAstar : F.toAdjointLinearMap (A * Aᴴ) = 0 :=
-    Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd' hρ_pd htr'
+    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd' hρ_pd htr'
   have hcomm_sum_zero' : ∑ j : Fin F.r,
       (Aᴴ * F.L j - F.L j * Aᴴ)ᴴ * (Aᴴ * F.L j - F.L j * Aᴴ) = 0 := by
     rw [← hid', hLAAstar]

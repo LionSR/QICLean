@@ -21,7 +21,7 @@ development is the specialization `d = d'`.
 * `kraus_sum_conjTranspose_mul_of_tp` — TP ⟹ `∑ᵢ Kᵢ†Kᵢ = 𝟙`
 * `kraus_tp_of_sum_conjTranspose_mul` — `∑ᵢ Kᵢ†Kᵢ = 𝟙` ⟹ TP
 * `kraus_sum_mul_conjTranspose_of_unital` — unital ⟹ `∑ᵢ Kᵢ Kᵢ† = 𝟙`
-* `kraus_same_map_of_unitary_combination` — unitary freedom (sufficient direction)
+* `kraus_same_map_of_isometry_combination` — unitary/isometry freedom (sufficient direction)
 
 ## Design notes
 
@@ -157,22 +157,7 @@ theorem kraus_same_map_of_isometry_combination
           simp_rw [hW_entry]; simp
     _ = ∑ l, K' l * X * (K' l)ᴴ := by simp
 
-/-- **Theorem 2.1 item 4 (unitary freedom, sufficient direction)**:
-If `U` is unitary (`Uᴴ U = 1`) and `Kⱼ = ∑ₗ Uⱼₗ K'ₗ`, then `{Kⱼ}` and
-`{K'ₗ}` define the same map: `∑ⱼ Kⱼ X Kⱼ† = ∑ₗ K'ₗ X K'ₗ†`. -/
-theorem kraus_same_map_of_unitary_combination
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (K : ι → Matrix (Fin d') (Fin d) ℂ)
-    (K' : ι → Matrix (Fin d') (Fin d) ℂ)
-    (U : Matrix ι ι ℂ)
-    (hU : Uᴴ * U = 1)
-    (hK : ∀ j, K j = ∑ l, U j l • K' l) :
-    ∀ X : Matrix (Fin d) (Fin d) ℂ,
-      ∑ j, K j * X * (K j)ᴴ =
-      ∑ l, K' l * X * (K' l)ᴴ := by
-  simpa using kraus_same_map_of_isometry_combination K K' U hU hK
-
-/-- Convenience formulation of `kraus_same_map_of_unitary_combination` with a bundled
+/-- Convenience formulation of `kraus_same_map_of_isometry_combination` with a bundled
 unitary witness. This formulation is intended for use by the future converse direction:
 once a unitary witness is constructed (typically from Choi data), map equality follows
 immediately. -/
@@ -185,7 +170,7 @@ theorem kraus_same_map_of_unitaryGroup_combination
     ∀ X : Matrix (Fin d) (Fin d) ℂ,
       ∑ j : Fin r, K j * X * (K j)ᴴ =
       ∑ l : Fin r, K' l * X * (K' l)ᴴ :=
-  kraus_same_map_of_unitary_combination K K' (U : Matrix (Fin r) (Fin r) ℂ)
+  kraus_same_map_of_isometry_combination K K' (U : Matrix (Fin r) (Fin r) ℂ)
     (Matrix.mem_unitaryGroup_iff'.mp U.prop) hK
 
 /-- Existentially formulated sufficient direction for Kraus unitary freedom:

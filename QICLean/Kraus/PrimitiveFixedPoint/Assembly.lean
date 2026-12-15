@@ -94,7 +94,7 @@ theorem posSemidef_fixedPoint_isPosDef_of_irreducible
     (hρ_psd : ρ.PosSemidef) (hρ_ne : ρ ≠ 0)
     (hρ_fix : transferMap A ρ = ρ) :
     ρ.PosDef :=
-  posDef_of_posSemidef_fixedPoint_irreducible_cp _ (transferMap_isCPMap A)
+  posDef_of_posSemidef_fixedPoint_irreducible_cp _ (isCPMap_mapLM A)
     hIrr ρ hρ_psd hρ_ne hρ_fix
 
 /-- **Positive definiteness from injectivity** (Wolf Theorem 6.3(2)--(3)):
@@ -166,7 +166,7 @@ theorem posSemidef_fixedPoint_unique_of_irreducible
     (hρ_fix : transferMap A ρ = ρ)
     (hσ_fix : transferMap A σ = σ) :
     ∃ c : ℂ, σ = c • ρ :=
-  posSemidef_fixedPoint_unique_of_irreducible_cp _ (transferMap_isCPMap A) hIrr
+  posSemidef_fixedPoint_unique_of_irreducible_cp _ (isCPMap_mapLM A) hIrr
     ρ σ hρ_psd hρ_ne hσ_psd hρ_fix hσ_fix
 
 /-- **Uniqueness** (Wolf Theorem 6.3(2), non-degeneracy): any PSD fixed point

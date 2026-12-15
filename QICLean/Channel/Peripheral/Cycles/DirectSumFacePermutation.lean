@@ -173,7 +173,7 @@ theorem IsPositiveDirectSumMap.mapsTo_directSumDensityMatrices
     {T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
       (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)}
     (hT : IsPositiveDirectSumMap T)
-    (hTP : IsTracePreservingBetweenDirectSums T) :
+    (hTP : IsTracePreservingDirectSumMap T) :
     Set.MapsTo T (directSumDensityMatrices d) (directSumDensityMatrices e) := by
   intro A hA
   exact ⟨hT A hA.1, (hTP A).trans hA.2⟩
@@ -189,8 +189,8 @@ theorem mapsTo_extremePoints_directSumDensityMatrices_of_mutualInverse
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ)}
     (hT : IsPositiveDirectSumMap T)
     (hS : IsPositiveDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id)
     (hTS : T.comp S = LinearMap.id) :
     Set.MapsTo T
@@ -448,8 +448,8 @@ theorem exists_directSumFacePermutation_of_mutualInverse
       (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ)}
     (hT : IsPositiveDirectSumMap T)
     (hS : IsPositiveDirectSumMap S)
-    (hTTP : IsTracePreservingBetweenDirectSums T)
-    (hSTP : IsTracePreservingBetweenDirectSums S)
+    (hTTP : IsTracePreservingDirectSumMap T)
+    (hSTP : IsTracePreservingDirectSumMap S)
     (hST : S.comp T = LinearMap.id)
     (hTS : T.comp S = LinearMap.id) :
     Nonempty (DirectSumFacePermutation T S) := by

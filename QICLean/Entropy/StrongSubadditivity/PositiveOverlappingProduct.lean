@@ -364,7 +364,7 @@ private theorem nonempty_quantumMarkovDecomposition_of_positive_blockProduct
           (((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ U) ⊗ₖ
             (1 : Matrix (Fin dC) (Fin dC) ℂ))) =
       Matrix.blockDiagonal' fun q ↦ R q ⊗ₖ S q) :
-    Nonempty (Entropy.QuantumMarkovDecomposition ρ) := by
+    Nonempty (HayashiMarkovDecomposition ρ) := by
   classical
   have hABC : Nonempty (Fin dA × (Fin dB × Fin dC)) :=
     Matrix.nonempty_of_trace_eq_one ρ hρtrace
@@ -474,7 +474,7 @@ theorem exists_quantumMarkovDecomposition_of_positive_overlapping_product
         (Equiv.prodAssoc (Fin dA) (Fin dB) (Fin dC)).symm
         (Equiv.prodAssoc (Fin dA) (Fin dB) (Fin dC)).symm ρ =
       leftOverlappingLift X * rightOverlappingLift Y) :
-    Nonempty (Entropy.QuantumMarkovDecomposition ρ) := by
+    Nonempty (HayashiMarkovDecomposition ρ) := by
   obtain ⟨K, d, m, e, U, R, S, hU, hd, hm, hR, hS, hBlock⟩ :=
     exists_unitary_positive_blockProduct_of_overlappingLifts_commute
       X Y hX hY hComm

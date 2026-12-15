@@ -7,7 +7,7 @@ import QICLean.Channel.Schmidt.Rank
 import QICLean.Circuit.Compile.PortCode
 import QICLean.Circuit.Geometry.Port
 import QICLean.Circuit.Geometry.Ring
-import QICLean.ManyBody.Sites.Config
+import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
 # Entanglement capacity of physical-port circuits
@@ -31,14 +31,13 @@ it by at most `d ^ (2 * ringBoundaryCount N S₀)`. Consequently, any depth-`T` 
 
 In particular, if a `portRing` unitary dilation maps `ψ ⊗ e₀` to `φ ⊗ η` with `φ` a product state
 across `S₀ ×ˢ univ`, then the input entanglement forces
-`cutSchmidtRank (S₀ ×ˢ univ) ψ ≤ d ^ (2 * b * c.depth) * cutSchmidtRank (S₀ ×ˢ univ) η`
+`cutRank (S₀ ×ˢ univ) ψ ≤ d ^ (2 * b * c.depth) * cutRank (S₀ ×ˢ univ) η`
 (`Circuit.cutSchmidtRank_env_lower_bound_of_portRing`), obstructing site-factorization of the
 final environment whenever the input Schmidt rank exceeds `d ^ (2 * b * c.depth)` (and in
 particular for any entangled input at depth `0`).
 
 ## Main definitions
 
-* `QuantumCircuit.cutSchmidtRank` — the Schmidt rank of a many-body vector across a region `A`.
 * `QuantumCircuit.ringBoundaryCount` — the number of ring bonds crossing a subset `S₀ ⊆ Fin N`.
 
 ## Main results
@@ -69,11 +68,6 @@ section CutRank
 
 variable {S : Type} [Fintype S] [DecidableEq S]
 set_option linter.unusedFintypeInType false
-
-/-- The Schmidt rank of a many-body vector `ψ : Config X → ℂ` across the bipartition `(A, Aᶜ)`. -/
-noncomputable def cutSchmidtRank {X : S → Type} [∀ s, Fintype (X s)]
-    (A : Finset S) (ψ : Config X → ℂ) : ℕ :=
-  Matrix.schmidtRank (fun p : RegionConfig X A × ComplConfig X A ↦ ψ ((cutEquiv X A).symm p))
 
 /-- Rectangular sum-of-products rank bound: a sum over `ι` of terms `P t * C * (Q t)ᵀ` has rank
 at most `|ι| * C.rank`. -/
@@ -110,7 +104,7 @@ private theorem cutSchmidtRank_mulVec_le_of_decomp {X Y : S → Type}
       M ((cutEquiv Y A).symm (yA, yC)) ((cutEquiv X A).symm (xA, xC)) =
         ∑ t : ι, P t yA xA * Q t yC xC)
     (ψ : Config X → ℂ) :
-    cutSchmidtRank A (M *ᵥ ψ) ≤ Fintype.card ι * cutSchmidtRank A ψ := by
+    cutRank A (M *ᵥ ψ) ≤ Fintype.card ι * cutRank A ψ := by
   let C : Matrix (RegionConfig X A) (ComplConfig X A) ℂ :=
     Matrix.schmidtCoeffMatrix (fun p ↦ ψ ((cutEquiv X A).symm p))
   have hcoeff : Matrix.schmidtCoeffMatrix (fun p : RegionConfig Y A × ComplConfig Y A ↦
@@ -142,7 +136,8 @@ private theorem cutSchmidtRank_mulVec_le_of_decomp {X Y : S → Type}
     refine Finset.sum_congr rfl fun xC _ ↦ ?_
     rw [Finset.sum_mul]
     rfl
-  change (Matrix.schmidtCoeffMatrix _).rank ≤ Fintype.card ι * C.rank
+  change (Matrix.schmidtCoeffMatrix (fun p ↦ (M *ᵥ ψ) ((cutEquiv Y A).symm p))).rank ≤
+    Fintype.card ι * C.rank
   rw [hcoeff]
   exact rank_sum_mul_mul_transpose_le P Q C
 
@@ -150,7 +145,7 @@ omit [Fintype S] in
 /-- A product across the cut `(A, Aᶜ)` has Schmidt rank at most `1`. -/
 theorem cutSchmidtRank_factor_le_one {X : S → Type} [∀ s, Fintype (X s)] (A : Finset S)
     (u : RegionConfig X A → ℂ) (v : ComplConfig X A → ℂ) :
-    cutSchmidtRank A (fun x ↦ u (fun s ↦ x s.val) * v (fun s ↦ x s.val)) ≤ 1 := by
+    cutRank A (fun x ↦ u (fun s ↦ x s.val) * v (fun s ↦ x s.val)) ≤ 1 := by
   have heq : (fun p : RegionConfig X A × ComplConfig X A ↦
       u (fun s ↦ (cutEquiv X A).symm p s.val) * v (fun s ↦ (cutEquiv X A).symm p s.val)) =
       fun p ↦ u p.1 * v p.2 := by
@@ -158,13 +153,15 @@ theorem cutSchmidtRank_factor_le_one {X : S → Type} [∀ s, Fintype (X s)] (A 
     congr 1
     · congr 1; funext s; exact cutEquiv_symm_apply_mem a b s.property
     · congr 1; funext s; exact cutEquiv_symm_apply_not_mem a b s.property
-  rw [cutSchmidtRank, heq]
+  change Matrix.schmidtRank (fun p : RegionConfig X A × ComplConfig X A ↦
+      u (fun s ↦ (cutEquiv X A).symm p s.val) * v (fun s ↦ (cutEquiv X A).symm p s.val)) ≤ 1
+  rw [heq]
   exact Matrix.schmidtRank_product_le_one u v
 
 /-- A sitewise product vector has Schmidt rank at most `1` across every cut. -/
 theorem cutSchmidtRank_piProduct_le_one {X : S → Type} [∀ s, Fintype (X s)] (A : Finset S)
     (v : ∀ s : S, X s → ℂ) :
-    cutSchmidtRank A (fun x ↦ ∏ s : S, v s (x s)) ≤ 1 := by
+    cutRank A (fun x ↦ ∏ s : S, v s (x s)) ≤ 1 := by
   have hprod : (fun x : Config X ↦ ∏ s : S, v s (x s)) =
       fun x ↦ (∏ s : {s // s ∈ A}, v s.val (x s.val)) *
         (∏ s : {s // s ∉ A}, v s.val (x s.val)) := by
@@ -178,8 +175,8 @@ theorem cutSchmidtRank_piProduct_le_one {X : S → Type} [∀ s, Fintype (X s)] 
 cut `A`. -/
 theorem cutSchmidtRank_le_tensor {X E : S → Type} [∀ s, Fintype (X s)] [∀ s, Fintype (E s)]
     (A : Finset S) (ψ : Config X → ℂ) (η : Config E → ℂ) (hη : η ≠ 0) :
-    cutSchmidtRank A ψ ≤
-      cutSchmidtRank (X := fun s ↦ X s × E s) A
+    cutRank A ψ ≤
+      cutRank (X := fun s ↦ X s × E s) A
         (fun w ↦ ψ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) := by
   classical
   have hex : ∃ e : Config E, η e ≠ 0 := by
@@ -228,12 +225,12 @@ theorem cutSchmidtRank_le_tensor {X E : S → Type} [∀ s, Fintype (X s)] [∀ 
   exact (Matrix.rank_mul_le_left (L * M) R).trans (Matrix.rank_mul_le_right L M)
 
 /-- Tensoring a vector `η` with a vector `φ` of Schmidt rank at most `1` across `A` does not
-increase the Schmidt rank beyond `cutSchmidtRank A η`. -/
+increase the Schmidt rank beyond `cutRank A η`. -/
 theorem cutSchmidtRank_tensor_le_of_le_one {Z F : S → Type}
     [∀ s, Fintype (Z s)] [∀ s, Fintype (F s)] (A : Finset S)
-    (φ : Config Z → ℂ) (hφ : cutSchmidtRank A φ ≤ 1) (η : Config F → ℂ) :
-    cutSchmidtRank (X := fun s ↦ Z s × F s) A
-      (fun w ↦ φ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) ≤ cutSchmidtRank A η := by
+    (φ : Config Z → ℂ) (hφ : cutRank A φ ≤ 1) (η : Config F → ℂ) :
+    cutRank (X := fun s ↦ Z s × F s) A
+      (fun w ↦ φ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) ≤ cutRank A η := by
   classical
   let Cφ : Matrix (RegionConfig Z A) (ComplConfig Z A) ℂ :=
     Matrix.schmidtCoeffMatrix (fun p ↦ φ ((cutEquiv Z A).symm p))
@@ -273,7 +270,9 @@ theorem cutSchmidtRank_tensor_le_of_le_one {Z F : S → Type}
     simp only [Matrix.schmidtCoeffMatrix_apply, Matrix.mul_apply, L, R, Matrix.of_apply]
     rw [hfst, hsnd, hφval, hηval, Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ by ring
-  change (Matrix.schmidtCoeffMatrix _).rank ≤ Cη.rank
+  change (Matrix.schmidtCoeffMatrix (fun p ↦
+      φ (fun s ↦ ((cutEquiv (fun s ↦ Z s × F s) A).symm p s).1) *
+        η (fun s ↦ ((cutEquiv (fun s ↦ Z s × F s) A).symm p s).2))).rank ≤ Cη.rank
   rw [hfac]
   refine (Matrix.rank_mul_le_left L R).trans ?_
   simpa only [Fintype.card_fin] using Matrix.rank_le_card_width L
@@ -282,8 +281,8 @@ theorem cutSchmidtRank_tensor_le_of_le_one {Z F : S → Type}
 theorem cutSchmidtRank_basisInclusion_eq {X Y : S → Type} [∀ s, Fintype (X s)]
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     (A : Finset S) (e : ∀ s, X s ↪ Y s) (ψ : Config X → ℂ) :
-    cutSchmidtRank A (basisInclusion (Function.Embedding.piCongrRight e) *ᵥ ψ) =
-      cutSchmidtRank A ψ := by
+    cutRank A (basisInclusion (Function.Embedding.piCongrRight e) *ᵥ ψ) =
+      cutRank A ψ := by
   classical
   let fA : RegionConfig X A ↪ RegionConfig Y A :=
     { toFun := fun xA s ↦ e s.val (xA s)
@@ -392,10 +391,10 @@ theorem Layer.cutSchmidtRank_mulVec_le (ev : Interpretation G)
     {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     (L : Layer Γ G X Y) (i : L.Index) (A : Finset S) (ψ : Config X → ℂ) :
-    cutSchmidtRank A (L.kraus ev i *ᵥ ψ) ≤
+    cutRank A (L.kraus ev i *ᵥ ψ) ≤
       (∏ s ∈ layerCrossingLeft L A, Nat.card (Y s)) *
         (∏ s ∈ layerCrossingLeft L A, Nat.card (X s)) *
-          cutSchmidtRank A ψ := by
+          cutRank A ψ := by
   let Cin : Finset Γ.Cell := L.cells.filter fun b ↦ Γ.cell b ⊆ A
   let Cout : Finset Γ.Cell := L.cells.filter fun b ↦ ¬ Γ.cell b ⊆ A ∧ Disjoint (Γ.cell b) A
   let Ccross : Finset Γ.Cell := layerCrossingCells L A
@@ -634,10 +633,10 @@ theorem Layer.cutSchmidtRank_conjTranspose_mulVec_le (ev : Interpretation G)
     {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     (L : Layer Γ G X Y) (i : L.Index) (A : Finset S) (ψ : Config Y → ℂ) :
-    cutSchmidtRank A ((L.kraus ev i)ᴴ *ᵥ ψ) ≤
+    cutRank A ((L.kraus ev i)ᴴ *ᵥ ψ) ≤
       (∏ s ∈ layerCrossingLeft L A, Nat.card (X s)) *
         (∏ s ∈ layerCrossingLeft L A, Nat.card (Y s)) *
-          cutSchmidtRank A ψ := by
+          cutRank A ψ := by
   let L' : Layer Γ KrausGate Y X :=
     { cells := L.cells
       pairwiseDisjoint := L.pairwiseDisjoint
@@ -832,19 +831,18 @@ Source: arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8. -/
 theorem Circuit.cutSchmidtRank_portRing_le {d : ℕ} (hd : 1 ≤ d)
     {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N)) :
     {X Z : Fin N × Fin W → Type} → [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
-    [∀ s, Fintype (Z s)] →
+    [∀ s, Finite (Z s)] →
     (c : Circuit (Geometry.portRing N W) KrausGate X Z) →
     c.IsDimBounded Dᶜ d →
     ∀ (p : c.Index) (ψ : Config X → ℂ),
-      cutSchmidtRank (S₀ ×ˢ Finset.univ) (c.kraus KrausGate.ev p *ᵥ ψ) ≤
+      cutRank (S₀ ×ˢ Finset.univ) (c.kraus KrausGate.ev p *ᵥ ψ) ≤
         (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
-          cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ
-  | _, _, i₁, _, i₂, Circuit.done _, _ => by
-    obtain rfl : i₁ = i₂ := Subsingleton.elim _ _
+          cutRank (S₀ ×ˢ Finset.univ) ψ
+  | _, _, _, _, _, Circuit.done _, _ => by
     intro p ψ
     rw [Circuit.kraus_done, Matrix.one_mulVec]
-    change cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ ≤
-      (d ^ (2 * ringBoundaryCount N S₀)) ^ 0 * cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ
+    change cutRank (S₀ ×ˢ Finset.univ) ψ ≤
+      (d ^ (2 * ringBoundaryCount N S₀)) ^ 0 * cutRank (S₀ ×ˢ Finset.univ) ψ
     rw [pow_zero, one_mul]
   | _, _, _, _, _, Circuit.step L next, hdim => by
     rintro ⟨i, q⟩ ψ
@@ -860,19 +858,19 @@ theorem Circuit.cutSchmidtRank_portRing_le {d : ℕ} (hd : 1 ≤ d)
       Finset.le_sup (f := fun j ↦ (next j).depth) (Finset.mem_univ i)
     have hbase : 1 ≤ d ^ (2 * ringBoundaryCount N S₀) := Nat.one_le_pow _ _ hd
     calc
-      cutSchmidtRank (S₀ ×ˢ Finset.univ)
+      cutRank (S₀ ×ˢ Finset.univ)
           ((next i).kraus KrausGate.ev q *ᵥ (L.kraus KrausGate.ev i *ᵥ ψ))
         ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ (next i).depth *
-            cutSchmidtRank (S₀ ×ˢ Finset.univ) (L.kraus KrausGate.ev i *ᵥ ψ) := hstep
+            cutRank (S₀ ×ˢ Finset.univ) (L.kraus KrausGate.ev i *ᵥ ψ) := hstep
       _ ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ (next i).depth *
             ((d ^ (2 * ringBoundaryCount N S₀)) ^ L.depth *
-              cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ) :=
+              cutRank (S₀ ×ˢ Finset.univ) ψ) :=
           Nat.mul_le_mul_left _ (hlayer.trans (Nat.mul_le_mul_right _ hLdim))
       _ = (d ^ (2 * ringBoundaryCount N S₀)) ^ (L.depth + (next i).depth) *
-            cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ := by
+            cutRank (S₀ ×ˢ Finset.univ) ψ := by
           rw [← Nat.mul_assoc, ← pow_add, Nat.add_comm]
       _ ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ (Circuit.step L next).depth *
-            cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ := by
+            cutRank (S₀ ×ˢ Finset.univ) ψ := by
           refine Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hbase ?_)
           rw [Circuit.depth_step]
           exact Nat.add_le_add_left hdp _
@@ -886,15 +884,15 @@ theorem Circuit.cutSchmidtRank_portRing_conjTranspose_le {d : ℕ} (hd : 1 ≤ d
     (c : Circuit (Geometry.portRing N W) KrausGate X Z) →
     c.IsDimBounded Dᶜ d →
     ∀ (p : c.Index) (ψ : Config Z → ℂ),
-      cutSchmidtRank (S₀ ×ˢ Finset.univ) ((c.kraus KrausGate.ev p)ᴴ *ᵥ ψ) ≤
+      cutRank (S₀ ×ˢ Finset.univ) ((c.kraus KrausGate.ev p)ᴴ *ᵥ ψ) ≤
         (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
-          cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ
+          cutRank (S₀ ×ˢ Finset.univ) ψ
   | _, _, i₁, _, i₂, Circuit.done _, _ => by
     obtain rfl : i₁ = i₂ := Subsingleton.elim _ _
     intro p ψ
     rw [Circuit.kraus_done, Matrix.conjTranspose_one, Matrix.one_mulVec]
-    change cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ ≤
-      (d ^ (2 * ringBoundaryCount N S₀)) ^ 0 * cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ
+    change cutRank (S₀ ×ˢ Finset.univ) ψ ≤
+      (d ^ (2 * ringBoundaryCount N S₀)) ^ 0 * cutRank (S₀ ×ˢ Finset.univ) ψ
     rw [pow_zero, one_mul]
   | _, _, _, _, _, Circuit.step (Y := Y) L next, hdim => by
     rintro ⟨i, q⟩ ψ
@@ -912,20 +910,20 @@ theorem Circuit.cutSchmidtRank_portRing_conjTranspose_le {d : ℕ} (hd : 1 ≤ d
       Finset.le_sup (f := fun j ↦ (next j).depth) (Finset.mem_univ i)
     have hbase : 1 ≤ d ^ (2 * ringBoundaryCount N S₀) := Nat.one_le_pow _ _ hd
     calc
-      cutSchmidtRank (S₀ ×ˢ Finset.univ)
+      cutRank (S₀ ×ˢ Finset.univ)
           ((L.kraus KrausGate.ev i)ᴴ *ᵥ (((next i).kraus KrausGate.ev q)ᴴ *ᵥ ψ))
         ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ L.depth *
-            cutSchmidtRank (S₀ ×ˢ Finset.univ) (((next i).kraus KrausGate.ev q)ᴴ *ᵥ ψ) :=
+            cutRank (S₀ ×ˢ Finset.univ) (((next i).kraus KrausGate.ev q)ᴴ *ᵥ ψ) :=
           hlayer.trans (Nat.mul_le_mul_right _ hLdim)
       _ ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ L.depth *
             ((d ^ (2 * ringBoundaryCount N S₀)) ^ (next i).depth *
-              cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ) :=
+              cutRank (S₀ ×ˢ Finset.univ) ψ) :=
           Nat.mul_le_mul_left _ hstep
       _ = (d ^ (2 * ringBoundaryCount N S₀)) ^ (L.depth + (next i).depth) *
-            cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ := by
+            cutRank (S₀ ×ˢ Finset.univ) ψ := by
           rw [← Nat.mul_assoc, ← pow_add]
       _ ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ (Circuit.step L next).depth *
-            cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ := by
+            cutRank (S₀ ×ˢ Finset.univ) ψ := by
           refine Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hbase ?_)
           rw [Circuit.depth_step]
           exact Nat.add_le_add_left hdp _
@@ -934,8 +932,8 @@ theorem Circuit.cutSchmidtRank_portRing_conjTranspose_le {d : ℕ} (hd : 1 ≤ d
 `Geometry.portRing N W` (with port wires outside `D` of dimension at most `d ≥ 1`) sends
 `ψ ⊗ e₀` to `φ ⊗ η` where `φ` has Schmidt rank at most `1` across `S₀ ×ˢ univ` (for instance, a
 sitewise product state), then
-`cutSchmidtRank (S₀ ×ˢ univ) ψ ≤ (d ^ (2 * b)) ^ c.depth * cutSchmidtRank (S₀ ×ˢ univ) η`
-where `b = ringBoundaryCount N S₀`. Whenever `cutSchmidtRank (S₀ ×ˢ univ) ψ > (d ^ (2 * b)) ^ T`
+`cutRank (S₀ ×ˢ univ) ψ ≤ (d ^ (2 * b)) ^ c.depth * cutRank (S₀ ×ˢ univ) η`
+where `b = ringBoundaryCount N S₀`. Whenever `cutRank (S₀ ×ˢ univ) ψ > (d ^ (2 * b)) ^ T`
 (and in particular for any entangled input when `c.depth = 0`), the discarded environment `η`
 must have Schmidt rank at least `2` across `S₀ ×ˢ univ` and cannot factor across the cut.
 
@@ -945,19 +943,21 @@ theorem Circuit.cutSchmidtRank_env_lower_bound_of_portRing {d : ℕ} (hd : 1 ≤
     {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N))
     {X Z E F : Fin N × Fin W → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)] [∀ s, Fintype (F s)]
+    [∀ s, Finite (Z s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)] [∀ s, Finite (F s)]
     (e₀ : ∀ s, E s)
     (c : Circuit (Geometry.portRing N W) KrausGate (fun s ↦ X s × E s) (fun s ↦ Z s × F s))
     (hc : c.Forall KrausGate.ev KrausFamily.IsUnitary) (hdim : c.IsDimBounded Dᶜ d)
     (p : c.Index) (ψ : Config X → ℂ) (φ : Config Z → ℂ) (η : Config F → ℂ)
-    (hφ : cutSchmidtRank (S₀ ×ˢ Finset.univ) φ ≤ 1)
+    (hφ : cutRank (S₀ ×ˢ Finset.univ) φ ≤ 1)
     (hvec : (c.kraus KrausGate.ev p *ᵥ fun w ↦
         if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0) =
       fun w ↦ φ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) :
-    cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ ≤
+    cutRank (S₀ ×ˢ Finset.univ) ψ ≤
       (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
-        cutSchmidtRank (S₀ ×ˢ Finset.univ) η := by
+        cutRank (S₀ ×ˢ Finset.univ) η := by
   classical
+  let _ : ∀ s, Fintype (Z s) := fun s ↦ Fintype.ofFinite (Z s)
+  let _ : ∀ s, Fintype (F s) := fun s ↦ Fintype.ofFinite (F s)
   obtain ⟨u⟩ := Circuit.nonempty_unique_index KrausGate.ev (hc.mono fun _ hK ↦ hK.1)
   let _ : Unique (c.krausFamily KrausGate.ev).Index := u
   have hp : p = default := u.uniq p
@@ -980,19 +980,19 @@ theorem Circuit.cutSchmidtRank_env_lower_bound_of_portRing {d : ℕ} (hd : 1 ≤
         (fun w ↦ φ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) := by
     rw [← hvec, Matrix.mulVec_mulVec, hUU, Matrix.one_mulVec, hprep]
   calc
-    cutSchmidtRank (S₀ ×ˢ Finset.univ) ψ
-      ≤ cutSchmidtRank (X := fun s ↦ X s × E s) (S₀ ×ˢ Finset.univ)
+    cutRank (S₀ ×ˢ Finset.univ) ψ
+      ≤ cutRank (X := fun s ↦ X s × E s) (S₀ ×ˢ Finset.univ)
           (fun w ↦ ψ (fun s ↦ (w s).1) * δ (fun s ↦ (w s).2)) :=
         cutSchmidtRank_le_tensor (S₀ ×ˢ Finset.univ) ψ δ hδ
-    _ = cutSchmidtRank (S₀ ×ˢ Finset.univ)
+    _ = cutRank (S₀ ×ˢ Finset.univ)
           ((c.kraus KrausGate.ev default)ᴴ *ᵥ
             (fun w ↦ φ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2))) := by rw [hback]
     _ ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
-          cutSchmidtRank (X := fun s ↦ Z s × F s) (S₀ ×ˢ Finset.univ)
+          cutRank (X := fun s ↦ Z s × F s) (S₀ ×ˢ Finset.univ)
             (fun w ↦ φ (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) :=
         c.cutSchmidtRank_portRing_conjTranspose_le hd hportD S₀ hdim default _
     _ ≤ (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth *
-          cutSchmidtRank (S₀ ×ˢ Finset.univ) η :=
+          cutRank (S₀ ×ˢ Finset.univ) η :=
         Nat.mul_le_mul_left _ (cutSchmidtRank_tensor_le_of_le_one (S₀ ×ˢ Finset.univ) φ hφ η)
 
 end PortRingCapacity

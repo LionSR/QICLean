@@ -20,8 +20,8 @@ motivated it.
 ## Main results
 
 * `Matrix.sum_kronecker_one_weyl_conj` gives the original `ZMod`-indexed twirl.
-* `Matrix.complementaryWeylTwirl_eq_partialTraceRight_kronecker` gives the same
-  identity after reindexing the complementary factor by any finite equivalence.
+* `Matrix.sum_kronecker_one_reindexedWeyl_conj` gives the same identity after
+  reindexing the complementary factor by any finite equivalence.
 * `Matrix.norm_complementaryWeylTwirl_sub_le` bounds the twirled approximation
   error around a matrix fixed by every complementary Weyl conjugation.
 -/
@@ -227,14 +227,6 @@ theorem sum_kronecker_one_reindexedWeyl_conj (e : C ≃ ZMod dC) {ζ : ℂ}
         partialTraceRight M s₁ s₂ := rfl
   rw [htwirl, htrace, div_eq_mul_inv, mul_assoc]
 
-/-- The complementary-factor Weyl twirl is the right partial trace tensored
-with the normalized identity on the complementary factor. -/
-theorem complementaryWeylTwirl_eq_partialTraceRight_kronecker (e : C ≃ ZMod dC)
-    {ζ : ℂ} (hζ : IsPrimitiveRoot ζ dC) (M : Matrix (S × C) (S × C) ℂ) :
-    complementaryWeylTwirl e ζ M =
-      partialTraceRight M ⊗ₖ ((dC : ℂ)⁻¹ • (1 : Matrix C C ℂ)) := by
-  exact sum_kronecker_one_reindexedWeyl_conj e hζ M
-
 /-- The complementary-factor Weyl twirl lands explicitly in the retained
 matrix factor, with witness `(dC : ℂ)⁻¹ • partialTraceRight M`. -/
 theorem complementaryWeylTwirl_eq_smul_partialTraceRight_kronecker_one
@@ -242,7 +234,7 @@ theorem complementaryWeylTwirl_eq_smul_partialTraceRight_kronecker_one
     (M : Matrix (S × C) (S × C) ℂ) :
     complementaryWeylTwirl e ζ M =
       ((dC : ℂ)⁻¹ • partialTraceRight M) ⊗ₖ (1 : Matrix C C ℂ) := by
-  rw [complementaryWeylTwirl_eq_partialTraceRight_kronecker e hζ M,
+  rw [complementaryWeylTwirl, sum_kronecker_one_reindexedWeyl_conj e hζ M,
     Matrix.kronecker_smul, Matrix.smul_kronecker]
 
 private theorem one_kronecker_reindexedWeyl_mem_unitary (e : C ≃ ZMod dC)

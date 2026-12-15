@@ -185,7 +185,7 @@ theorem mutualInformation_monotone_tripartite
             (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
         + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian) :=
-    Entropy.strongSubadditivity ρ_ABC hρ_dm
+    strong_subadditivity_general ρ_ABC hρ_dm
   have h_rhoB_eq :=
     traceLeft_traceC_ABC_eq_traceAC_ABC (dA := dA) (dB := dB) (dC := dC) ρ_ABC
   have h_rhoB_entropy :

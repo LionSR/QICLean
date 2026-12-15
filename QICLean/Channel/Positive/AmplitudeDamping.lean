@@ -132,7 +132,9 @@ private theorem centeredQubit_square (a : ℝ) (z : ℂ) :
 
 private theorem traceNorm_centeredQubit (a : ℝ) (z : ℂ) :
     traceNorm (centeredQubit a z) = 2 * Real.sqrt (a ^ 2 + Complex.normSq z) := by
-  rw [traceNorm_eq_re_trace_sqrt, (centeredQubit_isHermitian a z).eq, centeredQubit_square,
+  rw [traceNorm_eq_re_trace_abs]
+  change (CFC.sqrt ((centeredQubit a z)ᴴ * centeredQubit a z)).trace.re = _
+  rw [(centeredQubit_isHermitian a z).eq, centeredQubit_square,
     PosSemidef.one.sqrt_smul (add_nonneg (sq_nonneg a) (Complex.normSq_nonneg z))]
   have hone : CFC.sqrt (1 : M₂) = 1 := by
     apply (CFC.sqrt_eq_iff (1 : M₂) 1 (by simp) (by simp)).2

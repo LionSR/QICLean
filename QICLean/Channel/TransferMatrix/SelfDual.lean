@@ -290,7 +290,7 @@ theorem exists_hermitian_kraus_of_self_dual {r : ℕ}
   have hAB : ∀ X : Matrix (Fin D) (Fin D) ℂ,
       ∑ p : Fin r × Bool, B p * X * (B p)ᴴ =
         ∑ q : Fin r × Bool, A q * X * (A q)ᴴ :=
-    kraus_same_map_of_unitary_combination B A U hUunit fun p => rfl
+    kraus_same_map_of_isometry_combination B A U hUunit fun p => rfl
   have hAT : ∀ X : Matrix (Fin D) (Fin D) ℂ,
       ∑ q : Fin r × Bool, A q * X * (A q)ᴴ = T X := by
     intro X

@@ -120,19 +120,6 @@ theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_bound [NeZero D]
 
 /-! ### Nonzero trace product exists -/
 
-
-/-- **Lemma 1** (arXiv:0909.5347), part (a):
-Assuming some exact word span is full (eventually full word span), the cumulative span
-T_n must reach ⊤ = M_D(ℂ) by step D².
-
-Paper: "If E_A is primitive, then T_{D²−d+1}(K) = M_D(ℂ)."
-We use the coarser bound D² instead of D²−d+1. -/
-theorem cumulativeSpan_eq_top [NeZero D]
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
-    (hN : wordSpan K N = ⊤) :
-    cumulativeSpan K (D ^ 2) = ⊤ :=
-  cumulativeSpan_eq_top_of_wordSpan_eq_top_bound K hN
-
 /-- **Lemma 1** (arXiv:0909.5347), main statement:
 Assuming some exact word span is full, there exists a word `w` of length ≤ D² such
 that `tr(Kraus.evalWord K w) ≠ 0`.
@@ -149,7 +136,7 @@ theorem exists_nonzero_trace_word [NeZero D]
     ∃ w : List ι,
       w.length ≤ D ^ 2 ∧ Matrix.trace (Kraus.evalWord K w) ≠ 0 :=
   exists_nonzero_trace_word_of_cumulativeSpan_eq_top K
-    (cumulativeSpan_eq_top K hN)
+    (cumulativeSpan_eq_top_of_wordSpan_eq_top_bound K hN)
 
 /-! ### Sharp bound: D² − dim(S₁) + 1
 

@@ -76,14 +76,6 @@ theorem wordSpan_mono_of_one_mem_wordSpan
   rw [wordSpan_add]
   exact hmul
 
-/-- If the identity belongs to the one-letter span, each word span is contained
-in its successor. -/
-theorem wordSpan_mono_succ_of_one_mem_wordSpan_one
-    (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K 1) :
-    ∀ n, wordSpan K n ≤ wordSpan K (n + 1) :=
-  wordSpan_mono_of_one_mem_wordSpan K hone
-
 /-- If the identity belongs to the one-letter span, exact word spans are
 monotone in their length. -/
 theorem wordSpan_mono'_of_one_mem_wordSpan_one
@@ -101,7 +93,7 @@ theorem wordSpan_mono'_of_one_mem_wordSpan_one
     calc
       wordSpan K n ≤ wordSpan K (n + k) := ih
       _ ≤ wordSpan K (n + k + 1) :=
-        wordSpan_mono_succ_of_one_mem_wordSpan_one K hone _
+        wordSpan_mono_of_one_mem_wordSpan K hone _
       _ = wordSpan K (n + (k + 1)) := by ring_nf
 
 /-- If a Kraus family is unital and its length-`n` word span is full, then its

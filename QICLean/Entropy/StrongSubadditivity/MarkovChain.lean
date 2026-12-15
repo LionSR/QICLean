@@ -385,12 +385,9 @@ The forward implication is proved in
 
 ## Main declarations
 
-* `Entropy.QuantumMarkovDecomposition` — abbreviation for
-  `_root_.HayashiMarkovDecomposition`.
-* `Entropy.ssaEquality_iff_exists_quantumMarkovDecomposition` — the proved
-  equivalence `_root_.hayashi_ssa_equality_characterization`.
 * `Entropy.exists_quantumMarkovDecomposition_of_ssaEquality` — forward
-  direction.
+  direction (returning `_root_.HayashiMarkovDecomposition`, from
+  `_root_.hayashi_ssa_equality_characterization`).
 * `Entropy.isSSAEquality_of_quantumMarkovDecomposition` — reverse direction.
 * `Entropy.exists_quantumMarkovDecomposition_rightMarginalAlong` — tracing
   part of the right subsystem preserves the decomposition.
@@ -402,8 +399,8 @@ The forward implication is proved in
   equality", JMP 43, 4358 (2002)
 * Hayden, Jozsa, Petz, Winter, Commun. Math. Phys. 246, 359--374 (2004)
 * arXiv:1606.00608 Appendix C (the downstream application)
-* Blueprint `def:entropy_quantum_markov_decomposition`,
-  `thm:entropy_ssa_equality_quantum_markov`
+* Blueprint `def:hayashi_markov_decomposition`,
+  `thm:hayashi_ssa_equality_characterization`
 -/
 
 section SSAEqualityCharacterization
@@ -421,8 +418,8 @@ characterization under its established public names.
 
 * Strong subadditivity is **no longer axiomatized**: it is proved as
   `strong_subadditivity_general` in
-  `TNLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
-  concavity, and applied under the name `Entropy.strongSubadditivity`.
+  `QICLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
+  concavity.
 * The Hayashi equality characterization is fully proved. The forward
   implication is `Matrix.hayashi_ssa_equality_characterization_forward` in
   `TNLean.Analysis.EntropyMarkovForward` and is provided below under its
@@ -505,30 +502,6 @@ section MarkovChain
 
 variable {dA dB dC : ℕ}
 
-/-- Namespace abbreviation for the quantum-Markov-chain decomposition witness
-associated to equality in strong subadditivity.
-
-Source: blueprint `def:entropy_quantum_markov_decomposition`. -/
-abbrev QuantumMarkovDecomposition
-    (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
-      (Fin dA × Fin dB × Fin dC) ℂ) : Type :=
-  HayashiMarkovDecomposition ρ_ABC
-
-/-- Equality in strong subadditivity is equivalent to the existence of a
-quantum-Markov-chain decomposition on the middle subsystem.
-
-This is the namespace form of the proved theorem
-`_root_.hayashi_ssa_equality_characterization`.
-
-Source: blueprint `thm:entropy_ssa_equality_quantum_markov`. -/
-theorem ssaEquality_iff_exists_quantumMarkovDecomposition
-    (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
-      (Fin dA × Fin dB × Fin dC) ℂ)
-    (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    IsSSAEquality ρ_ABC hρ_dm.1.isHermitian
-      ↔ Nonempty (QuantumMarkovDecomposition ρ_ABC) :=
-  _root_.hayashi_ssa_equality_characterization ρ_ABC hρ_dm
-
 /-- Forward direction of the Hayashi SSA-equality characterization: an
 SSA-equality state admits a quantum-Markov-chain decomposition. -/
 theorem exists_quantumMarkovDecomposition_of_ssaEquality
@@ -536,8 +509,8 @@ theorem exists_quantumMarkovDecomposition_of_ssaEquality
       (Fin dA × Fin dB × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
     (hEq : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
-    Nonempty (QuantumMarkovDecomposition ρ_ABC) :=
-  (ssaEquality_iff_exists_quantumMarkovDecomposition ρ_ABC hρ_dm).mp hEq
+    Nonempty (HayashiMarkovDecomposition ρ_ABC) :=
+  (_root_.hayashi_ssa_equality_characterization ρ_ABC hρ_dm).mp hEq
 
 /-- Reverse direction of the Hayashi SSA-equality characterization: a
 quantum-Markov-chain decomposition forces equality in strong subadditivity.
@@ -547,7 +520,7 @@ theorem isSSAEquality_of_quantumMarkovDecomposition
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
-    (hMarkov : Nonempty (QuantumMarkovDecomposition ρ_ABC)) :
+    (hMarkov : Nonempty (HayashiMarkovDecomposition ρ_ABC)) :
     IsSSAEquality ρ_ABC hρ_dm.1.isHermitian :=
   _root_.hayashi_ssa_equality_characterization_reverse ρ_ABC hρ_dm hMarkov
 
@@ -573,8 +546,8 @@ theorem exists_quantumMarkovDecomposition_rightMarginalAlong
     (eC : Fin dC ≃ Fin dC' × γ)
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
-    (hMarkov : Nonempty (QuantumMarkovDecomposition ρ_ABC)) :
-    Nonempty (QuantumMarkovDecomposition (rightMarginalAlong eC ρ_ABC)) := by
+    (hMarkov : Nonempty (HayashiMarkovDecomposition ρ_ABC)) :
+    Nonempty (HayashiMarkovDecomposition (rightMarginalAlong eC ρ_ABC)) := by
   obtain ⟨H⟩ := hMarkov
   refine ⟨{
     m := H.m

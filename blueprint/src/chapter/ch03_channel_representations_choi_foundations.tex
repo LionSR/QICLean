@@ -160,31 +160,6 @@ matrix $\tau=(T\otimes\id)\ketbra{\Omega}{\Omega}$ on the doubled space.
     which is the corresponding entry of the stated sum of outer products.
 \end{proof}
 
-Unitary changes of Kraus operators preserve the corresponding completely
-positive map.
-
-\begin{theorem}[Unitary freedom in Kraus operators]\label{thm:kraus_same_map_of_unitary_combination}
-    \lean{kraus_same_map_of_unitary_combination}
-    \leanok
-    \uses{def:cp_map}
-    Let $U$ be a unitary $r \times r$ matrix ($U^\dagger U = \Id$)
-    and suppose $K_j = \sum_\ell U_{j\ell} \tilde{K}_\ell$.
-    Then $\{K_j\}$ and $\{\tilde{K}_\ell\}$ define the same Kraus map:
-    for every $X \in \MN{D}$,
-    \begin{align}
-        \sum_j K_j X K_j^\dagger
-        &= \sum_\ell \tilde{K}_\ell X \tilde{K}_\ell^\dagger.
-        \notag
-    \end{align}
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Substitute the combination formula, expand the triple sum over
-    $j,\ell,\ell'$, swap summation order, and use the entry-wise form
-    of $U^\dagger U = \Id$ to collapse to $\ell = \ell'$ diagonal terms.
-\end{proof}
-
 \begin{theorem}[Rectangular Kraus freedom]\label{thm:kraus_rectangular_freedom}
     \lean{kraus_rectangular_freedom}
     \leanok

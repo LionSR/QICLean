@@ -40,8 +40,7 @@ and the resulting duality bound hold for square matrices over any finite index.
   $\|O\| \le 1$, then $\operatorname{Re}\operatorname{tr}\sqrt{A^\dagger A} \le \epsilon$.
 * `Matrix.l2_opNorm_unitary_le_one` — a unitary matrix has operator norm at most
   one.
-* `Matrix.traceNorm_eq_re_trace_sqrt`,
-  `Matrix.trace_sqrt_conjTranspose_mul_self_eq_traceNorm` — the trace norm as
+* `Matrix.trace_sqrt_conjTranspose_mul_self_eq_traceNorm` — the trace norm as
   $\operatorname{tr}\sqrt{A^\dagger A}$.
 * `Matrix.exists_mem_unitaryGroup_trace_conjTranspose_mul_eq` — attainment:
   a unitary $U$ with $\operatorname{tr}[A^\dagger U] = \|A\|_1$.
@@ -150,7 +149,7 @@ theorem norm_trace_conjTranspose_mul_unitary_le (A : Matrix (Fin D) (Fin D) ℂ)
   have hH : (Aᴴ * A).PosSemidef := posSemidef_conjTranspose_mul_self A
   set V : Matrix (Fin D) (Fin D) ℂ :=
     (hH.isHermitian.eigenvectorUnitary : Matrix (Fin D) (Fin D) ℂ) with hVdef
-  have hVmem : V ∈ unitaryGroup (Fin D) ℂ := hH.isHermitian.eigenvectorUnitary.2
+  have hVmem : V ∈ unitaryGroup (Fin D) ℂ := hH.isHermitian.eigenvectorUnitary.property
   have hVV : V * Vᴴ = 1 := by
     have := mem_unitaryGroup_iff.mp hVmem
     rwa [star_eq_conjTranspose] at this
@@ -205,17 +204,17 @@ polar decomposition. -/
 theorem exists_mem_unitaryGroup_trace_conjTranspose_mul_eq_trace_sqrt (A : Matrix n n ℂ) :
     ∃ U ∈ unitaryGroup n ℂ, (Aᴴ * U).trace = (CFC.sqrt (Aᴴ * A)).trace := by
   obtain ⟨U, hA, -⟩ := exists_unitary_polar_correction A
-  refine ⟨U, U.2, ?_⟩
+  refine ⟨U, U.property, ?_⟩
   have hS : (CFC.sqrt (Aᴴ * A))ᴴ = CFC.sqrt (Aᴴ * A) :=
     (CFC.sqrt_nonneg (Aᴴ * A)).isSelfAdjoint.star_eq
-  have hUU : (U : Matrix n n ℂ)ᴴ * U = 1 := Unitary.star_mul_self_of_mem U.2
+  have hUU : (U : Matrix n n ℂ)ᴴ * U = 1 := Unitary.star_mul_self_of_mem U.property
   conv_lhs => rw [hA]
   rw [conjTranspose_mul, hS, Matrix.mul_assoc, hUU, Matrix.mul_one]
 
 /-- **Trace-norm duality for any finite index.** If $\lvert\operatorname{tr}(OA)\rvert \le \epsilon$
 for every matrix $O$ of operator norm at most one, then
 $\operatorname{Re}\operatorname{tr}\sqrt{A^\dagger A} \le \epsilon$. For `Fin D` the left side is
-the trace norm (`Matrix.traceNorm_eq_re_trace_sqrt`). The operator $O = U^\dagger$, with $U$ the
+the trace norm (`Matrix.traceNorm_eq_re_trace_abs`). The operator $O = U^\dagger$, with $U$ the
 unitary factor of the polar decomposition $A = U\sqrt{A^\dagger A}$, attains the bound.
 
 Wolf Thm "Variational ways to p-norms";
@@ -224,28 +223,23 @@ theorem re_trace_sqrt_conjTranspose_mul_self_le_of_forall_norm_trace_mul_le {A :
     {ε : ℝ} (h : ∀ O : Matrix n n ℂ, ‖O‖ ≤ 1 → ‖(O * A).trace‖ ≤ ε) :
     (CFC.sqrt (Aᴴ * A)).trace.re ≤ ε := by
   obtain ⟨U, hA, -⟩ := exists_unitary_polar_correction A
-  have hUU : star (U : Matrix n n ℂ) * U = 1 := Unitary.star_mul_self_of_mem U.2
+  have hUU : star (U : Matrix n n ℂ) * U = 1 := Unitary.star_mul_self_of_mem U.property
   have hO : star (U : Matrix n n ℂ) * A = CFC.sqrt (Aᴴ * A) := by
     conv_lhs => rw [hA]
     rw [← Matrix.mul_assoc, hUU, Matrix.one_mul]
   calc (CFC.sqrt (Aᴴ * A)).trace.re ≤ ‖(CFC.sqrt (Aᴴ * A)).trace‖ := Complex.re_le_norm _
     _ = ‖(star (U : Matrix n n ℂ) * A).trace‖ := by rw [hO]
-    _ ≤ ε := h _ (l2_opNorm_unitary_le_one (Unitary.star_mem U.2))
+    _ ≤ ε := h _ (l2_opNorm_unitary_le_one (Unitary.star_mem U.property))
 
 end AnyIndex
-
-/-- The trace norm is the real part of $\operatorname{tr}\sqrt{A^\dagger A}$. -/
-theorem traceNorm_eq_re_trace_sqrt (A : Matrix (Fin D) (Fin D) ℂ) :
-    traceNorm A = (CFC.sqrt (Aᴴ * A)).trace.re :=
-  traceNorm_eq_re_trace_abs A
 
 /-- The trace of $\sqrt{A^\dagger A}$ is real and equals the trace norm. -/
 theorem trace_sqrt_conjTranspose_mul_self_eq_traceNorm (A : Matrix (Fin D) (Fin D) ℂ) :
     (CFC.sqrt (Aᴴ * A)).trace = (traceNorm A : ℂ) := by
   have h := (Complex.nonneg_iff.mp
     (PosSemidef.trace_nonneg (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (Aᴴ * A))))).2
-  rw [traceNorm_eq_re_trace_sqrt]
-  exact Complex.ext (by simp) (by simp [← h])
+  rw [traceNorm_eq_re_trace_abs]
+  exact Complex.ext (by rfl) (by simp [← h])
 
 /-- **Attainment in Wolf's Eq. (8.11)**: some unitary $U$ realizes
 $\operatorname{tr}[A^\dagger U] = \|A\|_1$. This is the `Fin D` case of

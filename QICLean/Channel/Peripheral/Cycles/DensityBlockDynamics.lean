@@ -244,7 +244,7 @@ theorem densityBlockDynamics_isTracePreservingBetweenDirectSums
       densityBlockWithZeroEmbedding e e₀ U hU sigma
           (densityBlockDynamics e e₀ U hU sigma A X) =
         A (densityBlockWithZeroEmbedding e e₀ U hU sigma X)) :
-    IsTracePreservingBetweenDirectSums
+    IsTracePreservingDirectSumMap
       (densityBlockDynamics e e₀ U hU sigma A) := by
   intro X
   calc
@@ -313,8 +313,8 @@ theorem exists_peripheralDensityBlockDynamics
          Tbar.comp Sbar = LinearMap.id ∧
          Matrix.IsPositiveDirectSumMap Tbar ∧
          Matrix.IsPositiveDirectSumMap Sbar ∧
-         Matrix.IsTracePreservingBetweenDirectSums Tbar ∧
-         Matrix.IsTracePreservingBetweenDirectSums Sbar) := by
+         Matrix.IsTracePreservingDirectSumMap Tbar ∧
+         Matrix.IsTracePreservingDirectSumMap Sbar) := by
   have hPPos : IsPositiveMap T.peripheralProjection :=
     hPos.peripheralProjection_isPositiveMap hTP
   have hPTP : IsTracePreservingMap T.peripheralProjection :=

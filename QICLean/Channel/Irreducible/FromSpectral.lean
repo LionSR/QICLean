@@ -167,7 +167,7 @@ theorem hasSpectralProperties_of_irreducible_cp
   have htr_ne : Matrix.trace (σ * ρ) ≠ 0 := by
     intro htr_zero
     exact hρ_ne
-      (Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hρ_pd.posSemidef hσ_pd htr_zero)
+      (Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hρ_pd.posSemidef hσ_pd htr_zero)
   have hscalar : (r : ℂ) * Matrix.trace (σ * ρ) = (t : ℂ) * Matrix.trace (σ * ρ) := by
     calc
       (r : ℂ) * Matrix.trace (σ * ρ)

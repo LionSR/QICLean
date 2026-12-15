@@ -190,20 +190,6 @@ across the chapter boundary.
 
 \section{Transfer maps}
 
-\begin{theorem}[Transfer map is CP]\label{thm:transfer_cp}
-    \lean{Kraus.transferMap_isCPMap}
-    \leanok
-    \uses{def:transfer_map, def:cp_map}
-    The transfer map $\E_A(X)=\sum_i A^iX(A^i)^\dagger$
-    is completely positive.
-\end{theorem}
-
-\begin{proof}\leanok
-    It is already written in the Kraus form
-    (\ref{eq:channel_kraus_representation}), with Kraus operators
-    $\{A^i\}$.
-\end{proof}
-
 \begin{theorem}[Trace adjointness of a Kraus map]
     \label{thm:trace_mul_kraus_map_adjoint}
     \lean{Kraus.trace_mul_mapLM_adjoint}
@@ -270,8 +256,8 @@ across the chapter boundary.
     $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
 \end{theorem}
 
-\begin{proof}\leanok\uses{thm:transfer_cp}
-    Complete positivity is Theorem~\ref{thm:transfer_cp}. Trace preservation
+\begin{proof}\leanok\uses{thm:kraus_map_cp}
+    Complete positivity is Theorem~\ref{thm:kraus_map_cp}. Trace preservation
     follows by cyclicity and the normalization hypothesis:
     \begin{align}
         \tr(\E_A(X))
