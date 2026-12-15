@@ -29,20 +29,20 @@ section RegionTraceNorm
 namespace Entropy
 
 /-- Regional reduction contracts the full trace-norm error of pure-state matrices. -/
-theorem rectangularTraceNorm_regionState_sub_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem traceNorm_regionState_sub_le {V : Type*} [Fintype V] [DecidableEq V]
     {n : V → ℕ} (ψ φ : EuclideanSpace ℂ (∀ v, Fin (n v))) (R : Finset V) :
-    Matrix.rectangularTraceNorm (ManyBody.regionState ψ R - ManyBody.regionState φ R) ≤
-      Matrix.rectangularTraceNorm
+    Matrix.traceNorm (ManyBody.regionState ψ R - ManyBody.regionState φ R) ≤
+      Matrix.traceNorm
         (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) := by
   rw [ManyBody.regionState_eq_partialTraceRight_cutVector,
     ManyBody.regionState_eq_partialTraceRight_cutVector]
   let e := ManyBody.cutEquiv (fun v ↦ Fin (n v)) R
-  have hcontract := Matrix.rectangularTraceNorm_partialTraceRight_le
+  have hcontract := Matrix.traceNorm_partialTraceRight_le
     (Matrix.reindex e e (Matrix.euclideanOuterProduct ψ ψ -
       Matrix.euclideanOuterProduct φ φ))
-  rw [Matrix.rectangularTraceNorm_reindex, Matrix.reindex_apply,
+  rw [Matrix.traceNorm_reindex, Matrix.reindex_apply,
     Matrix.submatrix_sub] at hcontract
-  change Matrix.rectangularTraceNorm (Matrix.partialTraceRightLM
+  change Matrix.traceNorm (Matrix.partialTraceRightLM
     ((Matrix.euclideanOuterProduct ψ ψ).submatrix e.symm e.symm -
       (Matrix.euclideanOuterProduct φ φ).submatrix e.symm e.symm)) ≤ _ at hcontract
   rw [map_sub] at hcontract
@@ -76,19 +76,19 @@ theorem sum_descEigenvalue_regionState_tail_le_half_pure_trace_error
     (ψ φ : EuclideanSpace ℂ (∀ v, Fin (n v))) (hψ : ‖ψ‖ = 1)
     (R : Finset V) {D : ℕ} (hrank : (ManyBody.regionState φ R).rank ≤ D)
     {δ : ℝ} (hδ : δ < 1)
-    (herror : Matrix.rectangularTraceNorm
+    (herror : Matrix.traceNorm
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) ≤ δ) :
     ∑ i ∈ Finset.Ico D (Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) R)),
       (ManyBody.regionState_posSemidef R ψ).isHermitian.descEigenvalue i ≤ δ / 2 := by
   have hn : ‖ManyBody.cutVector R ψ‖ = 1 := (norm_cutVector R ψ).trans hψ
-  have he : Matrix.rectangularTraceNorm
+  have he : Matrix.traceNorm
       (Matrix.euclideanOuterProduct (ManyBody.cutVector R ψ) (ManyBody.cutVector R ψ) -
         Matrix.euclideanOuterProduct (ManyBody.cutVector R φ) (ManyBody.cutVector R φ)) ≤ δ := by
-    change Matrix.rectangularTraceNorm
+    change Matrix.traceNorm
         (Matrix.reindex (ManyBody.cutEquiv (fun v ↦ Fin (n v)) R)
         (ManyBody.cutEquiv (fun v ↦ Fin (n v)) R)
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ)) ≤ δ
-    simpa only [Matrix.rectangularTraceNorm_reindex] using herror
+    simpa only [Matrix.traceNorm_reindex] using herror
   rw [ManyBody.regionState_eq_partialTraceRight_cutVector] at hrank
   convert Matrix.sum_descEigenvalue_tail_le_half_pure_trace_error
     (ManyBody.cutVector R ψ) (ManyBody.cutVector R φ) hn hrank hδ he using 3

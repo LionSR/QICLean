@@ -105,14 +105,14 @@ variable [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Bound the actual error by the nuclear errors of its nonempty-position terms;
 the matrices may be rectangular, non-Hermitian and nonpositive. -/
-theorem rectangularTraceNorm_sourceContraction_sub_le
+theorem traceNorm_sourceContraction_sub_le
     (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
     (X E : (p : P) → Matrix (R p) (C p) ℂ) :
-    rectangularTraceNorm (sourceContraction coeff (E + X) - sourceContraction coeff X) ≤
+    traceNorm (sourceContraction coeff (E + X) - sourceContraction coeff X) ≤
       ∑ S ∈ (Finset.univ : Finset (Finset P)).erase ∅,
-        rectangularTraceNorm (sourceContraction coeff (S.piecewise E X)) := by
+        traceNorm (sourceContraction coeff (S.piecewise E X)) := by
   rw [sourceContraction_sub]
-  exact rectangularTraceNorm_sum_le _ _
+  exact traceNorm_sum_le _ _
 
 end Matrix
 

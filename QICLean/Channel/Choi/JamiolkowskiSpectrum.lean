@@ -328,7 +328,7 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
   obtain ⟨hq, hcontr⟩ := traceNorm_map_le_of_smul_one_le_choiMatrix htr hc
   exact subperipheralModulus_le_of_traceNorm_contracts
     (fun _ hX => hCP.isPositiveMap.map_isHermitian hX)
-    htr hq (by simpa only [rectangularTraceNorm_square] using hcontr)
+    htr hq hcontr
 
 /-- The Choi matrix of a map with a Kraus representation is positive
 semidefinite, in every input dimension. -/

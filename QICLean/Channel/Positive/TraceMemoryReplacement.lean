@@ -91,12 +91,10 @@ theorem exists_unit_dyad_inducedTraceNorm_eq [Nonempty (Fin a)]
     ∃ (u v : EuclideanSpace ℂ (Fin a)), ‖u‖ = 1 ∧ ‖v‖ = 1 ∧
       inducedTraceNorm T = traceNorm (T (euclideanOuterProduct u v)) := by
   obtain ⟨u, v, hu, hv, hopt⟩ := exists_unit_dyad_traceNorm_bound T
-  have hn : traceNorm (euclideanOuterProduct u v) = 1 := by
-    simpa only [rectangularTraceNorm_square] using
-      rectangularTraceNorm_euclideanOuterProduct_of_unit u v hu hv
+  have hn : traceNorm (euclideanOuterProduct u v) = 1 :=
+    traceNorm_euclideanOuterProduct_of_unit u v hu hv
   refine ⟨u, v, hu, hv, le_antisymm ?_ ?_⟩
-  · exact inducedTraceNorm_le T (traceNorm_nonneg _) (by
-      simpa only [rectangularTraceNorm_square] using hopt)
+  · exact inducedTraceNorm_le T (traceNorm_nonneg _) hopt
   · simpa only [hn, mul_one] using traceNorm_map_le_inducedTraceNorm T
       (euclideanOuterProduct u v)
 
@@ -110,9 +108,6 @@ theorem inducedTraceNorm_add_le (S T : Mat a →ₗ[ℂ] Mat b) :
   exact (traceNorm_add_le (S X) (T X)).trans
     (add_le_add (traceNorm_map_le_inducedTraceNorm S X)
       (traceNorm_map_le_inducedTraceNorm T X))
-
-private theorem norm_trace_le_traceNorm (X : Mat a) : ‖X.trace‖ ≤ traceNorm X := by
-  simpa only [rectangularTraceNorm_square] using norm_trace_le_rectangularTraceNorm X
 
 /-- Any replacement map vanishes on the traceless subspace, where subtracting
 it cannot reduce the trace-memory coefficient. -/
@@ -164,11 +159,11 @@ theorem inducedTraceNorm_sub_tracePrepare_le_four_mul_traceMemoryCoefficient
   let H := matrixHermitianPart X
   let K := matrixHermitianPart (-Complex.I • X)
   have heq : X = H + Complex.I • K := eq_matrixHermitianPart_add_I_smul X
-  have hH : traceNorm H ≤ traceNorm X := by
-    simpa only [rectangularTraceNorm_square] using rectangularTraceNorm_matrixHermitianPart_le X
+  have hH : traceNorm H ≤ traceNorm X :=
+    traceNorm_matrixHermitianPart_le X
   have hK : traceNorm K ≤ traceNorm X := by
-    simpa only [rectangularTraceNorm_square, traceNorm_smul, norm_neg, Complex.norm_I, one_mul]
-      using rectangularTraceNorm_matrixHermitianPart_le (-Complex.I • X)
+    simpa only [traceNorm_smul, norm_neg, Complex.norm_I, one_mul]
+      using traceNorm_matrixHermitianPart_le (-Complex.I • X)
   calc
     traceNorm (R X) = traceNorm (R H + Complex.I • R K) := by
       rw [← R.map_smul, ← R.map_add, ← heq]

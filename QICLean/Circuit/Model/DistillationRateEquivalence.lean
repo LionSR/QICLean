@@ -109,7 +109,7 @@ private theorem isAchievableDistillationRate_inv_four_mul_of_prep
     exact (Nat.le_div_iff_mul_le hM).mpr hn
   have herr_comp :
       Tendsto (fun n : ℕ ↦
-        ENNReal.ofReal (Matrix.rectangularTraceNorm
+        ENNReal.ofReal (Matrix.traceNorm
           (Λ (n / M) (bipartiteCopies (n / M) τ) -
             bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * ((n / M : ℕ) : ℝ))))))
         atTop (𝓝 0) := by
@@ -184,16 +184,16 @@ private theorem isAchievableDistillationRate_inv_four_mul_of_prep
     (forall_isTP_bipartiteReindexCircuit _ _).comp _
       (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le)
   have hcontract :
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           ((D.toSeparableOperation KrausGate.ev).map (bipartiteCopies n ρ) -
             bellPairTarget (n / (4 * M))) ≤
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           (Λ q (bipartiteCopies q τ) -
             bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)))) := by
     dsimp only [D]
     rw [toSeparableOperation_map_comp, hD_mid, ← hpost_target, ← map_sub]
     exact ((cCastOut.comp cKeep).isTP_toSeparableOperation KrausGate.ev
-      hpost_TP).rectangularTraceNorm_map_le _
+      hpost_TP).traceNorm_map_le _
   have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC ρ
     (n := n) (k := n / (4 * M)) (isBipartiteFiniteRoundLOCC_toSeparableOperation D hDTP)
   exact hmin.trans (ENNReal.ofReal_le_ofReal hcontract)
@@ -240,13 +240,13 @@ theorem distillableEntanglement_pos_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDi
     change ((C.toSeparableOperation KrausGate.ev).toKrausFamily.map (bipartiteCopies M ρ)).trace = 1
     rw [KrausFamily.trace_map htp, trace_bipartiteCopies_eq_one M hρtr]
   have hov : 99 / 100 ≤ Matrix.maxEntangledOverlap 2 τ := by
-    have hge := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide) τ
+    have hge := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide) τ
     have hτ_eq : τ = Φ (bipartiteCopies M ρ) := by
       dsimp only [τ]
       rw [hCmap]
     rw [hτ_eq] at hge
     rw [← hτ_eq] at hge
-    have hnorm : Matrix.rectangularTraceNorm (τ - Matrix.omegaProj 2) < 1 / 100 := by
+    have hnorm : Matrix.traceNorm (τ - Matrix.omegaProj 2) < 1 / 100 := by
       rwa [hτ_eq]
     linarith
   have hτ_rate := isAchievableDistillationRate_half_of_maxEntangledOverlap_ge hτ_psd hτ_tr hov

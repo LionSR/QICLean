@@ -27,12 +27,12 @@ namespace Matrix
 
 /-- Dimension-free block Cauchy--Schwarz with arbitrary square filters.
 No positivity or invertibility of the filters is required. -/
-theorem rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef
+theorem traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef
     {β : Type*} [Fintype β] [DecidableEq β]
     {G₁₁ G₁₂ G₂₁ G₂₂ : Matrix β β ℂ}
     (h : (fromBlocks G₁₁ G₁₂ G₂₁ G₂₂).PosSemidef)
     (A B : Matrix β β ℂ) :
-    rectangularTraceNorm (A * G₁₂ * Bᴴ) ≤
+    traceNorm (A * G₁₂ * Bᴴ) ≤
       Real.sqrt ((A * G₁₁ * Aᴴ).trace.re * (B * G₂₂ * Bᴴ).trace.re) := by
   have h21 : G₂₁ = G₁₂ᴴ := by
     ext i j
@@ -49,17 +49,17 @@ theorem rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef
   have ha : 0 ≤ (A * G₁₁ * Aᴴ).trace.re :=
     (Complex.nonneg_iff.mp (hc.submatrix Sum.inl |>.trace_nonneg)).1
   simpa only [← Real.sqrt_mul ha] using
-    rectangularTraceNorm_le_sqrt_trace_of_fromBlocks_posSemidef hc
+    traceNorm_le_sqrt_trace_of_fromBlocks_posSemidef hc
 
 /-- The positive-filter formulation of block Cauchy--Schwarz, with the
 populations written as traces against the filters themselves. This includes
 zero filters and singular diagonal blocks. -/
-theorem rectangularTraceNorm_sqrt_sandwich_le_sqrt_of_fromBlocks_posSemidef
+theorem traceNorm_sqrt_sandwich_le_sqrt_of_fromBlocks_posSemidef
     {β : Type*} [Fintype β] [DecidableEq β]
     {G₁₁ G₁₂ G₂₁ G₂₂ X Y : Matrix β β ℂ}
     (h : (fromBlocks G₁₁ G₁₂ G₂₁ G₂₂).PosSemidef)
     (hX : X.PosSemidef) (hY : Y.PosSemidef) :
-    rectangularTraceNorm (CFC.sqrt X * G₁₂ * CFC.sqrt Y) ≤
+    traceNorm (CFC.sqrt X * G₁₂ * CFC.sqrt Y) ≤
       Real.sqrt ((X * G₁₁).trace.re * (Y * G₂₂).trace.re) := by
   have hx : (CFC.sqrt X)ᴴ = CFC.sqrt X :=
     (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg X)).isHermitian.eq
@@ -70,24 +70,24 @@ theorem rectangularTraceNorm_sqrt_sandwich_le_sqrt_of_fromBlocks_posSemidef
     rw [trace_mul_comm (CFC.sqrt D * G), ← Matrix.mul_assoc,
       CFC.sqrt_mul_sqrt_self D hD.nonneg]
   simpa only [hx, hy, htrace X G₁₁ hX, htrace Y G₂₂ hY] using
-    rectangularTraceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef h
+    traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef h
       (CFC.sqrt X) (CFC.sqrt Y)
 
 /-- Transfer a fourth-power coherence inequality through nonnegative
 rescaling of the underlying operator. The zero scale is included, so this
 also applies to subnormalized and zero states without division by trace. -/
-theorem rectangularTraceNorm_sandwich_pow_four_le_of_smul
+theorem traceNorm_sandwich_pow_four_le_of_smul
     {β : Type*} [Fintype β] [DecidableEq β]
     (R T₀₀ T₀₁ T₁₀ T₁₁ : Matrix β β ℂ) {c : ℝ} (hc : 0 ≤ c)
-    (h : rectangularTraceNorm (T₀₀ * R * T₁₁ᴴ) ^ 4 ≤
+    (h : traceNorm (T₀₀ * R * T₁₁ᴴ) ^ 4 ≤
       (T₀₀ * R * T₀₀ᴴ).trace.re * (T₀₁ * R * T₀₁ᴴ).trace.re *
         (T₁₀ * R * T₁₀ᴴ).trace.re * (T₁₁ * R * T₁₁ᴴ).trace.re) :
-    rectangularTraceNorm (T₀₀ * ((c : ℂ) • R) * T₁₁ᴴ) ^ 4 ≤
+    traceNorm (T₀₀ * ((c : ℂ) • R) * T₁₁ᴴ) ^ 4 ≤
       (T₀₀ * ((c : ℂ) • R) * T₀₀ᴴ).trace.re *
         (T₀₁ * ((c : ℂ) • R) * T₀₁ᴴ).trace.re *
         (T₁₀ * ((c : ℂ) • R) * T₁₀ᴴ).trace.re *
         (T₁₁ * ((c : ℂ) • R) * T₁₁ᴴ).trace.re := by
-  simp only [Matrix.mul_smul, Matrix.smul_mul, rectangularTraceNorm_smul,
+  simp only [Matrix.mul_smul, Matrix.smul_mul, traceNorm_smul,
     Complex.norm_real, Real.norm_of_nonneg hc, Matrix.trace_smul,
     smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, mul_pow]

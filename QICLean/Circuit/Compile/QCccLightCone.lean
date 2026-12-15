@@ -257,20 +257,20 @@ theorem IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing
 private theorem norm_trace_mul_mul_sub_le_of_exact_factorization {n : Type*}
     [Fintype n] [DecidableEq n] {σ σ' A B : Matrix n n ℂ} {c ε : ℝ}
     (hexact : (σ' * (A * B)).trace = (σ' * A).trace * (σ' * B).trace)
-    (hσ' : rectangularTraceNorm σ' ≤ c) (herr : rectangularTraceNorm (σ' - σ) ≤ ε) :
+    (hσ' : traceNorm σ' ≤ c) (herr : traceNorm (σ' - σ) ≤ ε) :
     ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
       ε * ‖A‖ * ‖B‖ * (1 + 2 * c + ε) := by
   set D := σ - σ'
-  have hD : rectangularTraceNorm D ≤ ε := by
+  have hD : traceNorm D ≤ ε := by
     have hneg : D = (-1 : ℂ) • (σ' - σ) := by simp [D]
-    rw [hneg, rectangularTraceNorm_smul, norm_neg, norm_one, one_mul]; exact herr
-  have hε : 0 ≤ ε := (rectangularTraceNorm_nonneg _).trans hD
-  have hc : 0 ≤ c := (rectangularTraceNorm_nonneg _).trans hσ'
+    rw [hneg, traceNorm_smul, norm_neg, norm_one, one_mul]; exact herr
+  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hD
+  have hc : 0 ≤ c := (traceNorm_nonneg _).trans hσ'
   have hsplit (M : Matrix n n ℂ) : (σ * M).trace = (σ' * M).trace + (D * M).trace := by
     rw [← trace_add, ← Matrix.add_mul, add_sub_cancel]
-  have hbound (Y M : Matrix n n ℂ) {r : ℝ} (hY : rectangularTraceNorm Y ≤ r) :
+  have hbound (Y M : Matrix n n ℂ) {r : ℝ} (hY : traceNorm Y ≤ r) :
       ‖(Y * M).trace‖ ≤ ‖M‖ * r :=
-    (norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm Y M).trans
+    (norm_trace_mul_le_l2_opNorm_mul_traceNorm Y M).trans
       (mul_le_mul_of_nonneg_left hY (norm_nonneg M))
   have hid : (σ * (A * B)).trace - (σ * A).trace * (σ * B).trace =
       (D * (A * B)).trace - (σ' * A).trace * (D * B).trace -
@@ -303,12 +303,12 @@ theorem IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_sitePro
     {A B : Matrix (Config Z) (Config Z) ℂ} (hA : A ∈ supportedOperators Z (siteCut R W))
     (hB : B ∈ supportedOperators Z (siteCut R' W)) :
     ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
-      ε * ‖A‖ * ‖B‖ * (1 + 2 * rectangularTraceNorm
+      ε * ‖A‖ * ‖B‖ * (1 + 2 * traceNorm
         (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst X) (piKronecker τ₀)) + ε) :=
   let ⟨_, hΦ, herr⟩ := h
   norm_trace_mul_mul_sub_le_of_exact_factorization
     (hΦ.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing hτ₀ hRR' hA hB)
-    (hΦ.rectangularTraceNorm_map_le _) herr
+    (hΦ.traceNorm_map_le _) herr
 
 /-- **Approximate correlation factorization on `portRing` from a wire-product input.** -/
 theorem IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing {ε : ℝ}
@@ -319,11 +319,11 @@ theorem IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRin
     {A B : Matrix (Config Z) (Config Z) ℂ} (hA : A ∈ supportedOperators Z (siteCut R W))
     (hB : B ∈ supportedOperators Z (siteCut R' W)) :
     ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
-      ε * ‖A‖ * ‖B‖ * (1 + 2 * rectangularTraceNorm (piKronecker σ₀) + ε) :=
+      ε * ‖A‖ * ‖B‖ * (1 + 2 * traceNorm (piKronecker σ₀) + ε) :=
   let ⟨_, hΦ, herr⟩ := h
   norm_trace_mul_mul_sub_le_of_exact_factorization
     (hΦ.trace_mul_mul_eq_of_isGraphSeparated_portRing hσ₀ hRR' hA hB)
-    (hΦ.rectangularTraceNorm_map_le _) herr
+    (hΦ.traceNorm_map_le _) herr
 
 end PortRingProtocol
 
@@ -488,13 +488,13 @@ theorem IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSepara
     {ε : ℝ} (h : IsMeasurementFreeQCccProtocol (Geometry.portRing N W) D B k ℓ Φ)
     {σ₀ : (s : Fin N × Fin W) → Matrix (X s) (X s) ℂ} (hσ₀ : ∀ s, (σ₀ s).trace = 1)
     {σ : Matrix (Config Z) (Config Z) ℂ}
-    (herr : rectangularTraceNorm (Φ (piKronecker σ₀) - σ) ≤ ε)
+    (herr : traceNorm (Φ (piKronecker σ₀) - σ) ≤ ε)
     {R R' : Finset (Fin N)}
     (hRR' : IsGraphSeparated (SimpleGraph.cycleGraph N) R R' (2 * (k * ℓ)))
     {A B' : Matrix (Config Z) (Config Z) ℂ} (hA : A ∈ supportedOperators Z (siteCut R W))
     (hB : B' ∈ supportedOperators Z (siteCut R' W)) :
     ‖(σ * (A * B')).trace - (σ * A).trace * (σ * B').trace‖ ≤
-      ε * ‖A‖ * ‖B'‖ * (1 + 2 * rectangularTraceNorm (piKronecker σ₀) + ε) :=
+      ε * ‖A‖ * ‖B'‖ * (1 + 2 * traceNorm (piKronecker σ₀) + ε) :=
   IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing hσ₀
     ⟨Φ, h.isProtocol, herr⟩ hRR' hA hB
 
@@ -506,14 +506,14 @@ theorem norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing
     {ε : ℝ} (h : IsMeasurementFreeQCccProtocol (Geometry.portRing N W) D B k ℓ Φ)
     {τ₀ : (i : Fin N) → Matrix (blockSystem Prod.fst X i) (blockSystem Prod.fst X i) ℂ}
     (hτ₀ : ∀ i, (τ₀ i).trace = 1) {σ : Matrix (Config Z) (Config Z) ℂ}
-    (herr : rectangularTraceNorm
+    (herr : traceNorm
       (Φ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst X) (piKronecker τ₀)) - σ) ≤ ε)
     {R R' : Finset (Fin N)}
     (hRR' : IsGraphSeparated (SimpleGraph.cycleGraph N) R R' (2 * (k * ℓ)))
     {A B' : Matrix (Config Z) (Config Z) ℂ} (hA : A ∈ supportedOperators Z (siteCut R W))
     (hB : B' ∈ supportedOperators Z (siteCut R' W)) :
     ‖(σ * (A * B')).trace - (σ * A).trace * (σ * B').trace‖ ≤
-      ε * ‖A‖ * ‖B'‖ * (1 + 2 * rectangularTraceNorm
+      ε * ‖A‖ * ‖B'‖ * (1 + 2 * traceNorm
         (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst X) (piKronecker τ₀)) + ε) :=
   IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing hτ₀
     ⟨Φ, h.isProtocol, herr⟩ hRR' hA hB

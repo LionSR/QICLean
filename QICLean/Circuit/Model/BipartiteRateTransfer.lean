@@ -225,7 +225,7 @@ theorem isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC
         ⟨forall_isTP_bipartiteOnsiteLayer (isTP_constPrepKraus _ _ _)
           (isTP_constPrepKraus _ _ _), fun _ ↦ trivial⟩, ?_⟩
   have hzero : ∀ n : ℕ,
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (((C n).toSeparableOperation KrausGate.ev).map (bipartiteCopies n ρ) -
           bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n))) = 0 := by
     intro n
@@ -246,39 +246,39 @@ theorem isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC
         intro i; exact Fin.elim0 (h0 ▸ i)
       rw [hemp, Finset.prod_empty]
       simp
-    rw [hEq, sub_self, Matrix.rectangularTraceNorm_zero]
+    rw [hEq, sub_self, Matrix.traceNorm_zero]
   simp_rw [hzero]
   exact tendsto_const_nhds
 
-private theorem rectangularTraceNorm_bipartiteTensor_sub_le
+private theorem traceNorm_bipartiteTensor_sub_le
     {A B C D : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
     {X₁ Y₁ : Matrix (A × B) (A × B) ℂ} {X₂ Y₂ : Matrix (C × D) (C × D) ℂ}
     (hX₁ : X₁.PosSemidef) (hX₁tr : X₁.trace = 1) (hY₂ : Y₂.PosSemidef) (hY₂tr : Y₂.trace = 1) :
-    Matrix.rectangularTraceNorm (bipartiteTensor X₁ X₂ - bipartiteTensor Y₁ Y₂) ≤
-      Matrix.rectangularTraceNorm (X₁ - Y₁) + Matrix.rectangularTraceNorm (X₂ - Y₂) := by
+    Matrix.traceNorm (bipartiteTensor X₁ X₂ - bipartiteTensor Y₁ Y₂) ≤
+      Matrix.traceNorm (X₁ - Y₁) + Matrix.traceNorm (X₂ - Y₂) := by
   have hsplit : bipartiteTensor X₁ X₂ - bipartiteTensor Y₁ Y₂ =
       bipartiteTensor X₁ (X₂ - Y₂) + bipartiteTensor (X₁ - Y₁) Y₂ := by
     ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
     simp [bipartiteTensor_apply]; ring
   have hnorm_bt : ∀ (U : Matrix (A × B) (A × B) ℂ) (V : Matrix (C × D) (C × D) ℂ),
-      Matrix.rectangularTraceNorm (bipartiteTensor U V) =
-        Matrix.rectangularTraceNorm U * Matrix.rectangularTraceNorm V := fun U V ↦ by
+      Matrix.traceNorm (bipartiteTensor U V) =
+        Matrix.traceNorm U * Matrix.traceNorm V := fun U V ↦ by
     have hre : bipartiteTensor U V =
         Matrix.reindex (bipartiteTensorEquiv A B C D).symm (bipartiteTensorEquiv A B C D).symm
           (U ⊗ₖ V) := by
       rw [bipartiteTensor_eq_submatrix_kronecker]; rfl
-    rw [hre, Matrix.rectangularTraceNorm_reindex, Matrix.rectangularTraceNorm_kronecker]
-  have htrX₁ : Matrix.rectangularTraceNorm X₁ = 1 := by
-    rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef hX₁, hX₁tr, Complex.one_re]
-  have htrY₂ : Matrix.rectangularTraceNorm Y₂ = 1 := by
-    rw [Matrix.rectangularTraceNorm_eq_re_trace_of_posSemidef hY₂, hY₂tr, Complex.one_re]
+    rw [hre, Matrix.traceNorm_reindex, Matrix.traceNorm_kronecker]
+  have htrX₁ : Matrix.traceNorm X₁ = 1 := by
+    rw [Matrix.traceNorm_eq_re_trace_of_posSemidef hX₁, hX₁tr, Complex.one_re]
+  have htrY₂ : Matrix.traceNorm Y₂ = 1 := by
+    rw [Matrix.traceNorm_eq_re_trace_of_posSemidef hY₂, hY₂tr, Complex.one_re]
   rw [hsplit]
-  calc Matrix.rectangularTraceNorm (bipartiteTensor X₁ (X₂ - Y₂) + bipartiteTensor (X₁ - Y₁) Y₂)
-      ≤ Matrix.rectangularTraceNorm (bipartiteTensor X₁ (X₂ - Y₂)) +
-          Matrix.rectangularTraceNorm (bipartiteTensor (X₁ - Y₁) Y₂) :=
-        Matrix.rectangularTraceNorm_add_le _ _
-    _ = Matrix.rectangularTraceNorm (X₁ - Y₁) + Matrix.rectangularTraceNorm (X₂ - Y₂) := by
+  calc Matrix.traceNorm (bipartiteTensor X₁ (X₂ - Y₂) + bipartiteTensor (X₁ - Y₁) Y₂)
+      ≤ Matrix.traceNorm (bipartiteTensor X₁ (X₂ - Y₂)) +
+          Matrix.traceNorm (bipartiteTensor (X₁ - Y₁) Y₂) :=
+        Matrix.traceNorm_add_le _ _
+    _ = Matrix.traceNorm (X₁ - Y₁) + Matrix.traceNorm (X₂ - Y₂) := by
         rw [hnorm_bt, hnorm_bt, htrX₁, htrY₂, one_mul, mul_one, add_comm]
 
 /-- **Parallel tensor-product rate transfer under finite-round LOCC.**
@@ -300,9 +300,9 @@ theorem isAchievableDistillationRate_bipartiteTensor_of_lt_add
   have hsum_tend :
       Tendsto (fun n : ℕ ↦
         ENNReal.ofReal
-          (Matrix.rectangularTraceNorm
+          (Matrix.traceNorm
             (Λ₁ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r₁ : ℝ) * n))) +
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (Λ₂ n (bipartiteCopies n σ) - bellPairTarget (Nat.floor ((r₂ : ℝ) * n)))))
         atTop (𝓝 0) := by
     have hadd := hΛ₁err.add hΛ₂err
@@ -422,12 +422,12 @@ theorem isAchievableDistillationRate_bipartiteTensor_of_lt_add
   have hbell₂_tr : (bellPairTarget k₂).trace = 1 :=
     trace_bipartiteCopies_eq_one k₂ (Matrix.trace_omegaProj (d := 2) (by decide))
   have hcontract :
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           ((Dcirc.toSeparableOperation KrausGate.ev).map
               (bipartiteCopies n (bipartiteTensor ρ σ)) - bellPairTarget k) ≤
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           (Λ₁ n (bipartiteCopies n ρ) - bellPairTarget k₁) +
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           (Λ₂ n (bipartiteCopies n σ) - bellPairTarget k₂) := by
     have hD_eq :
         (Dcirc.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (bipartiteTensor ρ σ)) =
@@ -438,8 +438,8 @@ theorem isAchievableDistillationRate_bipartiteTensor_of_lt_add
         ← toSeparableOperation_map_comp]
     rw [hD_eq, ← hpost_target, ← map_sub]
     exact (((cJoin.comp cKeep).isTP_toSeparableOperation KrausGate.ev
-      hpostTP).rectangularTraceNorm_map_le _).trans
-      (rectangularTraceNorm_bipartiteTensor_sub_le hΛ₁_psd hΛ₁_tr hbell₂_psd hbell₂_tr)
+      hpostTP).traceNorm_map_le _).trans
+      (traceNorm_bipartiteTensor_sub_le hΛ₁_psd hΛ₁_tr hbell₂_psd hbell₂_tr)
   have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC (bipartiteTensor ρ σ)
     (n := n) (k := k) (isBipartiteFiniteRoundLOCC_toSeparableOperation Dcirc hDTP)
   exact hmin.trans (ENNReal.ofReal_le_ofReal hcontract)
@@ -507,7 +507,7 @@ theorem isAchievableDistillationRate_one_isBipartiteFiniteRoundLOCC_omegaProj_tw
       isBipartiteFiniteRoundLOCC_toSeparableOperation (C n)
         (forall_isTP_bipartiteReindexCircuit (e n) (e n)), ?_⟩
   have hzero : ∀ n : ℕ,
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (((C n).toSeparableOperation KrausGate.ev).map (bipartiteCopies n (Matrix.omegaProj 2)) -
           bellPairTarget (Nat.floor (((1 : ℝ≥0) : ℝ) * n))) = 0 := by
     intro n
@@ -523,7 +523,7 @@ theorem isAchievableDistillationRate_one_isBipartiteFiniteRoundLOCC_omegaProj_tw
       change Matrix.omegaProj 2 (xA (f i), xB (f i)) (yA (f i), yB (f i)) =
         Matrix.omegaProj 2 (xA (f i), xB (f i)) (yA (f i), yB (f i))
       rfl
-    rw [hEq, sub_self, Matrix.rectangularTraceNorm_zero]
+    rw [hEq, sub_self, Matrix.traceNorm_zero]
   simp_rw [hzero]
   exact tendsto_const_nhds
 

@@ -99,10 +99,10 @@ theorem IsHermitian.isGreatest_re_trace_effect_posPart {H : Matrix n n ℂ}
 /-- The positive-part trace is half the nuclear norm plus half the trace. -/
 theorem IsHermitian.re_trace_posPart_eq_half_traceNorm_add_trace {H : Matrix n n ℂ}
     (hH : H.IsHermitian) :
-    (H⁺).trace.re = (H.rectangularTraceNorm + H.trace.re) / 2 := by
+    (H⁺).trace.re = (H.traceNorm + H.trace.re) / 2 := by
   have h := congrArg (fun X : Matrix n n ℂ ↦ X.trace.re) (CFC.posPart_sub_negPart H hH)
   simp only [trace_sub, Complex.sub_re] at h
-  rw [hH.rectangularTraceNorm_eq_re_trace_posPart_add_negPart]
+  rw [hH.traceNorm_eq_re_trace_posPart_add_negPart]
   linarith
 
 /-- The attainable total trace payoffs of a finite family of independent
@@ -151,9 +151,9 @@ requiring each block to be traceless. -/
 theorem isGreatest_sum_trace_effect_traceNorm {H : ι → Matrix n n ℂ}
     (hH : ∀ i, (H i).IsHermitian) :
     IsGreatest (traceEffectPayoffs H)
-      (((∑ i, (H i).rectangularTraceNorm) + ∑ i, (H i).trace.re) / 2) := by
+      (((∑ i, (H i).traceNorm) + ∑ i, (H i).trace.re) / 2) := by
   have heq : (∑ i, ((H i)⁺).trace.re) =
-      (((∑ i, (H i).rectangularTraceNorm) + ∑ i, (H i).trace.re) / 2) := by
+      (((∑ i, (H i).traceNorm) + ∑ i, (H i).trace.re) / 2) := by
     simp_rw [(fun i ↦ (hH i).re_trace_posPart_eq_half_traceNorm_add_trace),
       ← Finset.sum_div, Finset.sum_add_distrib]
   rw [← heq]
@@ -210,19 +210,19 @@ width the sum of nuclear norms. This applies to empty families as well. -/
 theorem traceEffectPayoffs_eq_Icc_traceNorm {H : ι → Matrix n n ℂ}
     (hH : ∀ i, (H i).IsHermitian) :
     traceEffectPayoffs H =
-      Set.Icc (((∑ i, (H i).trace.re) - ∑ i, (H i).rectangularTraceNorm) / 2)
-        (((∑ i, (H i).trace.re) + ∑ i, (H i).rectangularTraceNorm) / 2) := by
+      Set.Icc (((∑ i, (H i).trace.re) - ∑ i, (H i).traceNorm) / 2)
+        (((∑ i, (H i).trace.re) + ∑ i, (H i).traceNorm) / 2) := by
   have hneg (i) : -((H i)⁻).trace.re =
-      ((H i).trace.re - (H i).rectangularTraceNorm) / 2 := by
+      ((H i).trace.re - (H i).traceNorm) / 2 := by
     have hp := (hH i).re_trace_posPart_eq_half_traceNorm_add_trace
-    have hn := (hH i).rectangularTraceNorm_eq_re_trace_posPart_add_negPart
+    have hn := (hH i).traceNorm_eq_re_trace_posPart_add_negPart
     linarith
   have hmin : -(∑ i, ((H i)⁻).trace.re) =
-      (((∑ i, (H i).trace.re) - ∑ i, (H i).rectangularTraceNorm) / 2) := by
+      (((∑ i, (H i).trace.re) - ∑ i, (H i).traceNorm) / 2) := by
     rw [← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib, Finset.sum_div]
     exact Finset.sum_congr rfl fun i _ ↦ hneg i
   have hmax : (∑ i, ((H i)⁺).trace.re) =
-      (((∑ i, (H i).trace.re) + ∑ i, (H i).rectangularTraceNorm) / 2) := by
+      (((∑ i, (H i).trace.re) + ∑ i, (H i).traceNorm) / 2) := by
     rw [← Finset.sum_add_distrib, Finset.sum_div]
     exact Finset.sum_congr rfl fun i _ ↦ by
       rw [(hH i).re_trace_posPart_eq_half_traceNorm_add_trace, add_comm]

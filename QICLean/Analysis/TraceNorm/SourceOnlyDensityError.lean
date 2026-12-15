@@ -106,15 +106,15 @@ variable [DecidableEq P]
 
 /-- For two actual contraction chains, the common physical readout has
 density error bounded by twice the operator error of their prefixes. -/
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_prefix
+theorem traceNorm_sourceOnlyReadoutDensity_sub_le_prefix
     (G H : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ)
     (hG : ∀ t, ‖G t‖ ≤ 1) (hH : ∀ t, ‖H t‖ ≤ 1)
     (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm (sourceOnlyReadoutDensity H ψ n K -
+    traceNorm (sourceOnlyReadoutDensity H ψ n K -
       sourceOnlyReadoutDensity G ψ n K) ≤
       2 * ‖contractionPrefix H n - contractionPrefix G n‖ := by
-  have hdensity := rectangularTraceNorm_partialTraceRight_pure_density_sub_le_two
+  have hdensity := traceNorm_partialTraceRight_pure_density_sub_le_two
     (sourceOnlyReadoutVector H ψ n K) (sourceOnlyReadoutVector G ψ n K)
     (sourceOnlyReadoutVector_norm_le_one H ψ n K hH hψ hK)
     (sourceOnlyReadoutVector_norm_le_one G ψ n K hG hψ hK)
@@ -124,27 +124,27 @@ theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_prefix
 /-- The actual physical density error is at most twice the sum of per-gate
 operator errors. Exact private stages contribute zero. Source: Theorem 5.2,
 `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_sum
+theorem traceNorm_sourceOnlyReadoutDensity_sub_le_sum
     (G H : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ)
     (hG : ∀ t, ‖G t‖ ≤ 1) (hH : ∀ t, ‖H t‖ ≤ 1)
     (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm (sourceOnlyReadoutDensity H ψ n K -
+    traceNorm (sourceOnlyReadoutDensity H ψ n K -
       sourceOnlyReadoutDensity G ψ n K) ≤
       2 * ∑ t ∈ Finset.range n, ‖H t - G t‖ := by
-  exact (rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_prefix G H ψ n K
+  exact (traceNorm_sourceOnlyReadoutDensity_sub_le_prefix G H ψ n K
     hG hH hψ hK).trans (mul_le_mul_of_nonneg_left
       (contractionPrefix_sub_norm_le H G hH hG n) (by norm_num))
 
 /-- The actual rescaled chain has physical density error at most `4 n δ`.
 All gates share the prescribed changing memory types and the final readout is
 common. Source: Theorem 5.2, `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le
+theorem traceNorm_sourceOnlyReadoutDensity_sub_le
     (G A : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ)
     (δ : ℝ) (hδ : 0 ≤ δ) (hG : ∀ t, ‖G t‖ ≤ 1)
     (herror : ∀ t, ‖A t - G t‖ ≤ δ) (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (sourceOnlyReadoutDensity (rescaledGateChain A δ) ψ n K -
         sourceOnlyReadoutDensity G ψ n K) ≤ 4 * n * δ := by
   have hscale := fun t ↦ NormedSpace.rescale_approximation (G t) (A t) δ hδ
@@ -154,23 +154,23 @@ theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le
       n * (2 * δ) :=
     contractionPrefix_sub_norm_le_uniform (rescaledGateChain A δ) G hH hG (2 * δ)
       (fun t ↦ (hscale t).2) n
-  exact (rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_prefix
+  exact (traceNorm_sourceOnlyReadoutDensity_sub_le_prefix
     G (rescaledGateChain A δ) ψ n K hG hH hψ hK).trans
     ((mul_le_mul_of_nonneg_left hchain (by norm_num)).trans_eq (by ring))
 
 /-- For a positive number of approximated stages, the noncircular choice
 `δ = ε / (8 n)` gives physical density error at most `ε / 2`.
 Source: Theorem 5.2, `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_half
+theorem traceNorm_sourceOnlyReadoutDensity_sub_le_half
     (G A : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ)
     (ε : ℝ) (hε : 0 ≤ ε) (hn : 0 < n) (hG : ∀ t, ‖G t‖ ≤ 1)
     (herror : ∀ t, ‖A t - G t‖ ≤ ε / (8 * n)) (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (sourceOnlyReadoutDensity (rescaledGateChain A (ε / (8 * n))) ψ n K -
         sourceOnlyReadoutDensity G ψ n K) ≤ ε / 2 := by
   have hδ : 0 ≤ ε / (8 * n) := div_nonneg hε (by positivity)
-  have h := rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le G A ψ n K
+  have h := traceNorm_sourceOnlyReadoutDensity_sub_le G A ψ n K
     (ε / (8 * n)) hδ hG herror hψ hK
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   convert h using 1
@@ -181,12 +181,12 @@ theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_half
 stages contribute no error, so the density budget counts only `S.card`.
 The set may include stages beyond the prefix; those stages have no effect.
 Source: Theorem 5.2, `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le
+theorem traceNorm_sourceOnlyReadoutDensity_marked_sub_le
     (G A : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ)
     (S : Finset ℕ) (δ : ℝ) (hδ : 0 ≤ δ) (hG : ∀ t, ‖G t‖ ≤ 1)
     (herror : ∀ t ∈ S, ‖A t - G t‖ ≤ δ) (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (sourceOnlyReadoutDensity (markedRescaledGateChain G A S δ) ψ n K -
         sourceOnlyReadoutDensity G ψ n K) ≤ 4 * S.card * δ := by
   have hscale := fun t ht ↦ NormedSpace.rescale_approximation (G t) (A t) δ hδ
@@ -206,7 +206,7 @@ theorem rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le
     simp only [markedRescaledGateChain, ht, ↓reduceIte]
   have hchain := contractionPrefix_sub_norm_le_supported
     (markedRescaledGateChain G A S δ) G hH hG S (2 * δ) (by positivity) herr hexact n
-  exact (rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_prefix
+  exact (traceNorm_sourceOnlyReadoutDensity_sub_le_prefix
     G (markedRescaledGateChain G A S δ) ψ n K hG hH hψ hK).trans
     ((mul_le_mul_of_nonneg_left hchain (by norm_num)).trans_eq (by ring))
 
@@ -214,18 +214,18 @@ theorem rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le
 nonprivate occurrences gives the paper's `ε / 2` density budget. Unmarked
 private stages stay exact. Source: Theorem 5.2,
 `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le_half
+theorem traceNorm_sourceOnlyReadoutDensity_marked_sub_le_half
     (G A : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ)
     (S : Finset ℕ) (ε : ℝ) (hε : 0 ≤ ε) (hS : 0 < S.card) (hG : ∀ t, ‖G t‖ ≤ 1)
     (herror : ∀ t ∈ S, ‖A t - G t‖ ≤ ε / (8 * S.card))
     (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (sourceOnlyReadoutDensity
         (markedRescaledGateChain G A S (ε / (8 * S.card))) ψ n K -
         sourceOnlyReadoutDensity G ψ n K) ≤ ε / 2 := by
   have hδ : 0 ≤ ε / (8 * S.card) := div_nonneg hε (by positivity)
-  have h := rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le G A ψ n K S
+  have h := traceNorm_sourceOnlyReadoutDensity_marked_sub_le G A ψ n K S
     (ε / (8 * S.card)) hδ hG herror hψ hK
   have hS' : (S.card : ℝ) ≠ 0 := by exact_mod_cast hS.ne'
   convert h using 1
@@ -235,16 +235,16 @@ theorem rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le_half
 /-- With no marked nonprivate gates, the actual density error is exactly
 zero, regardless of the number of retained exact private stages. -/
 @[simp]
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_marked_empty
+theorem traceNorm_sourceOnlyReadoutDensity_marked_empty
     (G A : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ) (δ : ℝ) :
-    rectangularTraceNorm
+    traceNorm
       (sourceOnlyReadoutDensity (markedRescaledGateChain G A ∅ δ) ψ n K -
         sourceOnlyReadoutDensity G ψ n K) = 0 := by
   have heq : markedRescaledGateChain G A ∅ δ = G := by
     funext t
     simp only [markedRescaledGateChain, Finset.notMem_empty, ↓reduceIte]
-  rw [heq, sub_self, rectangularTraceNorm_zero]
+  rw [heq, sub_self, traceNorm_zero]
 
 omit [Fintype P] [DecidableEq P] in
 /-- A zero-stage chain has the same actual physical density for any two gate
@@ -259,11 +259,11 @@ theorem sourceOnlyReadoutDensity_zero
 
 /-- The exact zero-stage density error has nuclear norm zero. -/
 @[simp]
-theorem rectangularTraceNorm_sourceOnlyReadoutDensity_sub_zero
+theorem traceNorm_sourceOnlyReadoutDensity_sub_zero
     (G H : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (ψ : EuclideanSpace ℂ (D 0)) (K : Matrix (P × E) (D 0) ℂ) :
-    rectangularTraceNorm
+    traceNorm
       (sourceOnlyReadoutDensity G ψ 0 K - sourceOnlyReadoutDensity H ψ 0 K) = 0 := by
-  rw [sourceOnlyReadoutDensity_zero G H, sub_self, rectangularTraceNorm_zero]
+  rw [sourceOnlyReadoutDensity_zero G H, sub_self, traceNorm_zero]
 
 end Matrix

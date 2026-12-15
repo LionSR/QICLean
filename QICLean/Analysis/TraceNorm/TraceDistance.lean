@@ -92,8 +92,9 @@ def traceDistance (ρ σ : Matrix n n ℂ) : ℝ :=
 theorem traceDistance_nonneg (ρ σ : Matrix n n ℂ) : 0 ≤ traceDistance ρ σ :=
   div_nonneg (RCLike.nonneg_iff.mp (abs_posSemidef (ρ - σ)).trace_nonneg).1 (by norm_num)
 
-/-- On `Fin D` the trace distance is half the trace norm of the difference. -/
-theorem traceDistance_eq_traceNorm {D : ℕ} (ρ σ : Matrix (Fin D) (Fin D) ℂ) :
+/-- The trace distance is half the trace norm of the difference, for square
+matrices on any finite index set. -/
+theorem traceDistance_eq_traceNorm (ρ σ : Matrix n n ℂ) :
     traceDistance ρ σ = traceNorm (ρ - σ) / 2 := by
   rw [traceDistance, traceNorm_eq_re_trace_abs]
 

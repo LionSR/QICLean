@@ -40,7 +40,7 @@ inclusion between the two relations is established. Documented in
 
 ## Main results
 
-* `QuantumCircuit.IsProtocol.rectangularTraceNorm_map_le` — a protocol contracts the trace norm.
+* `QuantumCircuit.IsProtocol.traceNorm_map_le` — a protocol contracts the trace norm.
 * `QuantumCircuit.IsApproxConversion.trans` — composition adds depths and errors.
 * `QuantumCircuit.isApproxConversion_zero_iff` — conversion with error `0` is exact.
 * `QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le` — correlations between regions
@@ -51,7 +51,7 @@ The declarations restate `TNLean/Circuit/Channel/ApproximateConversion.lean` and
 `TNLean/Circuit/Channel/AsymptoticConversion.lean` at commit
 `75fc22288234ef66239cb4c2fa0b22914cfa5c6b` (Apache-2.0). The changes: the protocols are those of
 any geometry instead of a chain, and the families those of any family of geometries; the trace
-norm is `rectangularTraceNorm` on the configurations instead of `chainTraceNorm`; the contraction
+norm is `traceNorm` on the configurations instead of `chainTraceNorm`; the contraction
 of the trace norm holds for every input, so composition and the equivalence need no Hermitian
 inputs.
 
@@ -69,17 +69,17 @@ variable {S : Type} [Fintype S] [DecidableEq S]
 
 /-- Composing two approximate conversions adds their trace-norm errors whenever the second map
 is trace-norm contractive. -/
-theorem rectangularTraceNorm_comp_sub_le {α β γ : Type*}
+theorem traceNorm_comp_sub_le {α β γ : Type*}
     [Fintype β] [Fintype γ] [DecidableEq β] [DecidableEq γ]
     {Φ₁ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {Φ₂ : Matrix β β ℂ →ₗ[ℂ] Matrix γ γ ℂ}
     {ρ : Matrix α α ℂ} {σ : Matrix β β ℂ} {τ : Matrix γ γ ℂ} {ε₁ ε₂ : ℝ}
-    (hΦ₂ : ∀ A, rectangularTraceNorm (Φ₂ A) ≤ rectangularTraceNorm A)
-    (h₁ : rectangularTraceNorm (Φ₁ ρ - σ) ≤ ε₁)
-    (h₂ : rectangularTraceNorm (Φ₂ σ - τ) ≤ ε₂) :
-    rectangularTraceNorm ((Φ₂ ∘ₗ Φ₁) ρ - τ) ≤ ε₁ + ε₂ := by
+    (hΦ₂ : ∀ A, traceNorm (Φ₂ A) ≤ traceNorm A)
+    (h₁ : traceNorm (Φ₁ ρ - σ) ≤ ε₁)
+    (h₂ : traceNorm (Φ₂ σ - τ) ≤ ε₂) :
+    traceNorm ((Φ₂ ∘ₗ Φ₁) ρ - τ) ≤ ε₁ + ε₂ := by
   have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by rw [map_sub]; abel
   rw [LinearMap.comp_apply, h]
-  exact (rectangularTraceNorm_add_le _ _).trans (add_le_add ((hΦ₂ _).trans h₁) h₂)
+  exact (traceNorm_add_le _ _).trans (add_le_add ((hΦ₂ _).trans h₁) h₂)
 
 /-- Generic approximate conversion: some channel `Φ` in class `P` sends `ρ` within trace norm `ε`
 of `σ`. -/
@@ -87,7 +87,7 @@ def IsApproxConversionBy {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, Decid
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     (P : (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop)
     (ε : ℝ) (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, P Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+  ∃ Φ, P Φ ∧ traceNorm (Φ ρ - σ) ≤ ε
 
 /-- Composition of approximate conversions for any composable, trace-norm-contractive channel
 classes. -/
@@ -101,12 +101,12 @@ theorem IsApproxConversionBy.trans {X Y Z : S → Type}
     {ε₁ ε₂ : ℝ} {ρ : Matrix (Config X) (Config X) ℂ}
     {σ : Matrix (Config Y) (Config Y) ℂ} {τ : Matrix (Config Z) (Config Z) ℂ}
     (hcomp : ∀ {Φ₁ Φ₂}, P₁ Φ₁ → P₂ Φ₂ → P₁₂ (Φ₂ ∘ₗ Φ₁))
-    (hcont : ∀ {Φ₂}, P₂ Φ₂ → ∀ A, rectangularTraceNorm (Φ₂ A) ≤ rectangularTraceNorm A)
+    (hcont : ∀ {Φ₂}, P₂ Φ₂ → ∀ A, traceNorm (Φ₂ A) ≤ traceNorm A)
     (h₁ : IsApproxConversionBy P₁ ε₁ ρ σ) (h₂ : IsApproxConversionBy P₂ ε₂ σ τ) :
     IsApproxConversionBy P₁₂ (ε₁ + ε₂) ρ τ :=
   let ⟨Φ₁, hΦ₁, herr₁⟩ := h₁
   let ⟨Φ₂, hΦ₂, herr₂⟩ := h₂
-  ⟨Φ₂ ∘ₗ Φ₁, hcomp hΦ₁ hΦ₂, rectangularTraceNorm_comp_sub_le (hcont hΦ₂) herr₁ herr₂⟩
+  ⟨Φ₂ ∘ₗ Φ₁, hcomp hΦ₁ hΦ₂, traceNorm_comp_sub_le (hcont hΦ₂) herr₁ herr₂⟩
 
 /-- Generic polylogarithmic-depth asymptotic family: errors tend to `0` at depths eventually at
 most `C (1 + log (N + 1))^k`. -/
@@ -176,24 +176,24 @@ def IsApproxConversion (T : ℕ) (ε : ℝ) (ρ : Matrix (Config X) (Config X) �
 variable {Γ}
 
 /-- A protocol contracts the trace norm of every matrix. -/
-theorem IsProtocol.rectangularTraceNorm_map_le {T : ℕ}
+theorem IsProtocol.traceNorm_map_le {T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsProtocol Γ T Φ) (A : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm (Φ A) ≤ rectangularTraceNorm A := by
+    traceNorm (Φ A) ≤ traceNorm A := by
   obtain ⟨c, hc, -, rfl, -⟩ := h
-  exact (c.isTP_krausFamily KrausGate.ev hc).rectangularTraceNorm_map_le A
+  exact (c.isTP_krausFamily KrausGate.ev hc).traceNorm_map_le A
 
 /-- An exact conversion is a conversion with error `0`. -/
 theorem IsConversion.isApproxConversion {T : ℕ} {ρ : Matrix (Config X) (Config X) ℂ}
     {σ : Matrix (Config Z) (Config Z) ℂ} (h : IsConversion Γ T ρ σ) :
     IsApproxConversion Γ T 0 ρ σ := by
   obtain ⟨Φ, hΦ, rfl⟩ := h
-  exact ⟨Φ, hΦ, by simp [rectangularTraceNorm_zero]⟩
+  exact ⟨Φ, hΦ, by simp [traceNorm_zero]⟩
 
 /-- Every matrix is converted into itself in depth `0` with error `0`. -/
 theorem IsApproxConversion.refl (ρ : Matrix (Config X) (Config X) ℂ) :
     IsApproxConversion Γ 0 0 ρ ρ :=
-  ⟨LinearMap.id, .id, by simp [rectangularTraceNorm_zero]⟩
+  ⟨LinearMap.id, .id, by simp [traceNorm_zero]⟩
 
 /-- Larger bounds on the depth and the error keep a conversion. -/
 theorem IsApproxConversion.mono {T T' : ℕ} {ε ε' : ℝ} {ρ : Matrix (Config X) (Config X) ℂ}
@@ -208,15 +208,15 @@ theorem IsApproxConversion.trans {T₁ T₂ : ℕ} {ε₁ ε₂ : ℝ} {ρ : Mat
     {σ : Matrix (Config Y) (Config Y) ℂ} {τ : Matrix (Config Z) (Config Z) ℂ}
     (h₁ : IsApproxConversion Γ T₁ ε₁ ρ σ) (h₂ : IsApproxConversion Γ T₂ ε₂ σ τ) :
     IsApproxConversion Γ (T₁ + T₂) (ε₁ + ε₂) ρ τ :=
-  IsApproxConversionBy.trans IsProtocol.comp IsProtocol.rectangularTraceNorm_map_le h₁ h₂
+  IsApproxConversionBy.trans IsProtocol.comp IsProtocol.traceNorm_map_le h₁ h₂
 
 /-- A conversion with error `0` is exact. -/
 theorem isApproxConversion_zero_iff {T : ℕ} {ρ : Matrix (Config X) (Config X) ℂ}
     {σ : Matrix (Config Z) (Config Z) ℂ} :
     IsApproxConversion Γ T 0 ρ σ ↔ IsConversion Γ T ρ σ := by
   refine ⟨fun ⟨Φ, hΦ, herr⟩ ↦ ⟨Φ, hΦ, sub_eq_zero.mp ?_⟩, IsConversion.isApproxConversion⟩
-  exact (rectangularTraceNorm_eq_zero_iff _).mp
-    (le_antisymm herr (rectangularTraceNorm_nonneg _))
+  exact (traceNorm_eq_zero_iff _).mp
+    (le_antisymm herr (traceNorm_nonneg _))
 
 omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
 /-- **Approximate factorization of correlations.** On a geometry whose cells have positive
@@ -241,26 +241,26 @@ theorem IsApproxConversion.norm_trace_mul_mul_sub_le [Fintype Γ.Cell]
     {A B : Matrix (Config Z) (Config Z) ℂ} (hA : A ∈ supportedOperators Z R)
     (hB : B ∈ supportedOperators Z R') :
     ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
-      ε * ‖A‖ * ‖B‖ * (1 + 2 * rectangularTraceNorm (piKronecker σ₀) + ε) := by
+      ε * ‖A‖ * ‖B‖ * (1 + 2 * traceNorm (piKronecker σ₀) + ε) := by
   obtain ⟨Φ, hΦ, herr⟩ := h
   set σ' := Φ (piKronecker σ₀)
-  set c := rectangularTraceNorm (piKronecker σ₀)
+  set c := traceNorm (piKronecker σ₀)
   have hexact : (σ' * (A * B)).trace = (σ' * A).trace * (σ' * B).trace :=
     IsConversion.trace_mul_mul_eq hpos hσ₀ ⟨Φ, hΦ, rfl⟩ hRR' hA hB
   set D := σ - σ'
-  have hD : rectangularTraceNorm D ≤ ε := by
+  have hD : traceNorm D ≤ ε := by
     have hneg : D = (-1 : ℂ) • (σ' - σ) := by simp [D]
-    rw [hneg, rectangularTraceNorm_smul, norm_neg, norm_one, one_mul]
+    rw [hneg, traceNorm_smul, norm_neg, norm_one, one_mul]
     exact herr
-  have hε : 0 ≤ ε := (rectangularTraceNorm_nonneg _).trans hD
-  have hσ' : rectangularTraceNorm σ' ≤ c := hΦ.rectangularTraceNorm_map_le _
-  have hc : 0 ≤ c := rectangularTraceNorm_nonneg _
+  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hD
+  have hσ' : traceNorm σ' ≤ c := hΦ.traceNorm_map_le _
+  have hc : 0 ≤ c := traceNorm_nonneg _
   have hsplit (M : Matrix (Config Z) (Config Z) ℂ) :
       (σ * M).trace = (σ' * M).trace + (D * M).trace := by
     rw [← trace_add, ← Matrix.add_mul, add_sub_cancel]
-  have hbound (Y M : Matrix (Config Z) (Config Z) ℂ) {r : ℝ} (hY : rectangularTraceNorm Y ≤ r) :
+  have hbound (Y M : Matrix (Config Z) (Config Z) ℂ) {r : ℝ} (hY : traceNorm Y ≤ r) :
       ‖(Y * M).trace‖ ≤ ‖M‖ * r :=
-    (norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm Y M).trans
+    (norm_trace_mul_le_l2_opNorm_mul_traceNorm Y M).trans
       (mul_le_mul_of_nonneg_left hY (norm_nonneg M))
   have hid : (σ * (A * B)).trace - (σ * A).trace * (σ * B).trace =
       (D * (A * B)).trace - (σ' * A).trace * (D * B).trace -
@@ -380,7 +380,7 @@ theorem IsBoundedApproxConversion.refl {B : ℕ}
     (hX : ∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B)
     (ρ : Matrix (Config X) (Config X) ℂ) :
     IsBoundedApproxConversion Γ B 0 0 ρ ρ :=
-  ⟨LinearMap.id, IsBoundedProtocol.id hX, by simp [rectangularTraceNorm_zero]⟩
+  ⟨LinearMap.id, IsBoundedProtocol.id hX, by simp [traceNorm_zero]⟩
 
 /-- Larger dimension, depth, and error bounds keep a bounded approximate conversion. -/
 theorem IsBoundedApproxConversion.mono {B B' T T' : ℕ} {ε ε' : ℝ}
@@ -401,7 +401,7 @@ theorem IsBoundedApproxConversion.trans {B₁ B₂ T₁ T₂ : ℕ} {ε₁ ε₂
     IsBoundedApproxConversion Γ (max B₁ B₂) (T₁ + T₂) (ε₁ + ε₂) ρ τ :=
   IsApproxConversionBy.trans
     (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono_bound (le_max_left B₁ B₂)).comp (hΦ₂.mono_bound (le_max_right B₁ B₂)))
-    (fun hΦ₂ ↦ hΦ₂.isProtocol.rectangularTraceNorm_map_le) h₁ h₂
+    (fun hΦ₂ ↦ hΦ₂.isProtocol.traceNorm_map_le) h₁ h₂
 
 end BoundedApproximate
 

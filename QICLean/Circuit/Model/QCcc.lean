@@ -37,7 +37,7 @@ count required by the source's phase relation:
    `QCcc` blocks of per-block depth at most `ℓ`. Composing `k₁` blocks of depth `ℓ₁` with `k₂`
    blocks of depth `ℓ₂` gives `k₁ + k₂` blocks of depth `max ℓ₁ ℓ₂` (`IsQCccProtocol.comp`),
    embeds into `IsAdaptiveProtocol Γ (k * ℓ) Φ` (`IsQCccProtocol.isAdaptiveProtocol`), and
-   contracts the trace norm (`IsQCccProtocol.rectangularTraceNorm_map_le`).
+   contracts the trace norm (`IsQCccProtocol.traceNorm_map_le`).
 4. **Asymptotic `QCcc` phase equivalence (`IsQCccAsymptoticConversion`,
    `IsQCccPhaseEquivalent`):** quantifies the block count `k` **before** the system size `N`
    and requires per-block depth `ℓ ≤ C * (1 + log (N + 1)) ^ p` with vanishing trace-norm error,
@@ -64,7 +64,7 @@ count required by the source's phase relation:
 * `QuantumCircuit.IsQCccBlock.isAdaptiveProtocol`,
   `QuantumCircuit.IsQCccProtocol.isAdaptiveProtocol` — embedding into adaptive protocols.
 * `QuantumCircuit.IsQCccProtocol.comp`, `QuantumCircuit.IsQCccProtocol.mono`,
-  `QuantumCircuit.IsQCccProtocol.rectangularTraceNorm_map_le` — composition and contractivity.
+  `QuantumCircuit.IsQCccProtocol.traceNorm_map_le` — composition and contractivity.
 * `QuantumCircuit.IsQCccAsymptoticConversion.trans`,
   `QuantumCircuit.isQCccPhaseEquivalent_equivalence` — transitivity and equivalence relation.
 
@@ -402,14 +402,14 @@ theorem IsQCccProtocol.isKrausCPTP {B k ℓ : ℕ} {X Z : S → Type}
   h.isAdaptiveProtocol.isKrausCPTP
 
 /-- Every `QCcc` protocol contracts the trace norm of every matrix. -/
-theorem IsQCccProtocol.rectangularTraceNorm_map_le {B k ℓ : ℕ} {X Z : S → Type}
+theorem IsQCccProtocol.traceNorm_map_le {B k ℓ : ℕ} {X Z : S → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsQCccProtocol Γ D B k ℓ Φ) (A : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm (Φ A) ≤ rectangularTraceNorm A := by
+    traceNorm (Φ A) ≤ traceNorm A := by
   obtain ⟨c, hc, -, rfl⟩ := h.isAdaptiveProtocol
-  exact (c.isTP_krausFamily KrausGate.ev hc).rectangularTraceNorm_map_le A
+  exact (c.isTP_krausFamily KrausGate.ev hc).traceNorm_map_le A
 
 end QCccBlocks
 
@@ -432,7 +432,7 @@ theorem IsQCccApproxConversion.refl {Γ : Geometry S} {D : Finset S} {B : ℕ}
     {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     (ρ : Matrix (Config X) (Config X) ℂ) :
     IsQCccApproxConversion Γ D B 0 0 0 ρ ρ :=
-  ⟨LinearMap.id, IsQCccProtocol.zero 0, by simp [rectangularTraceNorm_zero]⟩
+  ⟨LinearMap.id, IsQCccProtocol.zero 0, by simp [traceNorm_zero]⟩
 
 /-- Composition of approximate `QCcc` conversions adds block counts and errors and takes the
 maximum of the per-block depths. -/
@@ -446,7 +446,7 @@ theorem IsQCccApproxConversion.trans {Γ : Geometry S} {D : Finset S} {B k₁ k�
     (h₁ : IsQCccApproxConversion Γ D B k₁ ℓ₁ ε₁ ρ σ)
     (h₂ : IsQCccApproxConversion Γ D B k₂ ℓ₂ ε₂ σ τ) :
     IsQCccApproxConversion Γ D B (k₁ + k₂) (max ℓ₁ ℓ₂) (ε₁ + ε₂) ρ τ :=
-  IsApproxConversionBy.trans IsQCccProtocol.comp IsQCccProtocol.rectangularTraceNorm_map_le h₁ h₂
+  IsApproxConversionBy.trans IsQCccProtocol.comp IsQCccProtocol.traceNorm_map_le h₁ h₂
 
 variable {V : ℕ → Type} [∀ N, Fintype (V N)] [∀ N, DecidableEq (V N)]
   (G : ∀ N, Geometry (V N)) (D : ∀ N, Finset (V N)) (B : ℕ)

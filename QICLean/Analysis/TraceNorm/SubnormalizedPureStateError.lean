@@ -64,10 +64,10 @@ theorem trace_euclideanOuterProduct_conjTranspose_mul
 /-- Dimension-independent rank-one nuclear bound for independent ket and bra
 spaces. Source: the pure-density estimate preceding
 `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_euclideanOuterProduct_le
+theorem traceNorm_euclideanOuterProduct_le
     (u : EuclideanSpace ℂ m) (v : EuclideanSpace ℂ n) :
-    rectangularTraceNorm (euclideanOuterProduct u v) ≤ ‖u‖ * ‖v‖ := by
-  apply rectangularTraceNorm_le_of_forall_contraction
+    traceNorm (euclideanOuterProduct u v) ≤ ‖u‖ * ‖v‖ := by
+  apply traceNorm_le_of_forall_contraction
   intro U hU
   rw [trace_euclideanOuterProduct_conjTranspose_mul]
   have hv := U.l2_opNorm_mulVec v
@@ -92,23 +92,23 @@ theorem euclideanOuterProduct_self_sub
 /-- Absolute trace-norm error between arbitrary, possibly subnormalized pure
 densities. No lower bound on either vector norm is required. Source:
 Theorem 5.2, `04-compression.tex:218–222`. -/
-theorem rectangularTraceNorm_pure_density_sub_le
+theorem traceNorm_pure_density_sub_le
     (v w : EuclideanSpace ℂ n) :
-    rectangularTraceNorm (euclideanOuterProduct v v - euclideanOuterProduct w w) ≤
+    traceNorm (euclideanOuterProduct v v - euclideanOuterProduct w w) ≤
       (‖v‖ + ‖w‖) * ‖v - w‖ := by
   rw [euclideanOuterProduct_self_sub]
-  exact (rectangularTraceNorm_add_le _ _).trans
-    ((add_le_add (rectangularTraceNorm_euclideanOuterProduct_le (v - w) v)
-      (rectangularTraceNorm_euclideanOuterProduct_le w (v - w))).trans_eq (by ring))
+  exact (traceNorm_add_le _ _).trans
+    ((add_le_add (traceNorm_euclideanOuterProduct_le (v - w) v)
+      (traceNorm_euclideanOuterProduct_le w (v - w))).trans_eq (by ring))
 
 /-- Two vectors of norm at most one have absolute density error at most twice
 their vector error. Source: Theorem 5.2,
 `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_pure_density_sub_le_two
+theorem traceNorm_pure_density_sub_le_two
     (v w : EuclideanSpace ℂ n) (hv : ‖v‖ ≤ 1) (hw : ‖w‖ ≤ 1) :
-    rectangularTraceNorm (euclideanOuterProduct v v - euclideanOuterProduct w w) ≤
+    traceNorm (euclideanOuterProduct v v - euclideanOuterProduct w w) ≤
       2 * ‖v - w‖ := by
-  exact (rectangularTraceNorm_pure_density_sub_le v w).trans
+  exact (traceNorm_pure_density_sub_le v w).trans
     (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg (v - w)))
 
 variable {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
@@ -116,28 +116,28 @@ variable {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
 /-- Discarding any finite register preserves the absolute pure-density error
 estimate, without a factor depending on its dimension. Source: Theorem 5.2,
 `04-compression.tex:223–227`. -/
-theorem rectangularTraceNorm_partialTraceRight_pure_density_sub_le
+theorem traceNorm_partialTraceRight_pure_density_sub_le
     (v w : EuclideanSpace ℂ (a × b)) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct v v) -
         partialTraceRight (euclideanOuterProduct w w)) ≤ (‖v‖ + ‖w‖) * ‖v - w‖ := by
   classical
-  change rectangularTraceNorm
+  change traceNorm
     (partialTraceRightLM (euclideanOuterProduct v v) -
       partialTraceRightLM (euclideanOuterProduct w w)) ≤ _
   rw [← map_sub partialTraceRightLM]
-  exact (rectangularTraceNorm_partialTraceRight_le _).trans
-    (rectangularTraceNorm_pure_density_sub_le v w)
+  exact (traceNorm_partialTraceRight_le _).trans
+    (traceNorm_pure_density_sub_le v w)
 
 /-- The physical density error after discarding an owned register is at most
 twice the vector error for subnormalized vectors. Source: Theorem 5.2,
 `eq:compression-effect-circuit-error`. -/
-theorem rectangularTraceNorm_partialTraceRight_pure_density_sub_le_two
+theorem traceNorm_partialTraceRight_pure_density_sub_le_two
     (v w : EuclideanSpace ℂ (a × b)) (hv : ‖v‖ ≤ 1) (hw : ‖w‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct v v) -
         partialTraceRight (euclideanOuterProduct w w)) ≤ 2 * ‖v - w‖ := by
-  exact (rectangularTraceNorm_partialTraceRight_pure_density_sub_le v w).trans
+  exact (traceNorm_partialTraceRight_pure_density_sub_le v w).trans
     (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg (v - w)))
 
 end Matrix

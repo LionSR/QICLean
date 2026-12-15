@@ -27,15 +27,15 @@ namespace Matrix
 open Classical in
 /-- Isometric changes of physical and discarded coordinates preserve the
 trace norm after the discarded factor is traced out. -/
-theorem rectangularTraceNorm_partialTraceRight_isometries
+theorem traceNorm_partialTraceRight_isometries
     {X Y d e : Type} [Fintype X] [Fintype Y] [Fintype d] [Fintype e]
     (U : Matrix Y X ℂ) (V : Matrix e d ℂ)
     (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)
     (M : Matrix (X × d) (X × d) ℂ) :
-    rectangularTraceNorm (partialTraceRight ((U ⊗ₖ V) * M * (U ⊗ₖ V)ᴴ)) =
-      rectangularTraceNorm (partialTraceRight M) := by
+    traceNorm (partialTraceRight ((U ⊗ₖ V) * M * (U ⊗ₖ V)ᴴ)) =
+      traceNorm (partialTraceRight M) := by
   rw [partialTraceRight_kronecker_conj_of_right_isometry U V hV]
-  exact rectangularTraceNorm_isometry_sandwich _ U U hU hU
+  exact traceNorm_isometry_sandwich _ U U hU hU
 
 end Matrix
 
@@ -81,17 +81,17 @@ theorem tensorProduct_rankOne_basisChange (z t : E ⊗[ℂ] F) :
 open Classical in
 /-- The physical trace norm of a finite mixed-vector operator is independent
 of both its physical and its discarded orthonormal bases. -/
-theorem rectangularTraceNorm_partialTrace_sum_rankOne_basis_eq
+theorem traceNorm_partialTrace_sum_rankOne_basis_eq
     {I : Type} [Fintype I] (c : I → ℂ) (z t : I → E ⊗[ℂ] F) :
-    Matrix.rectangularTraceNorm (Matrix.partialTraceRight
+    Matrix.traceNorm (Matrix.partialTraceRight
       (∑ i, c i • Matrix.vecMulVec ((bY.tensorProduct be).repr (z i)).ofLp
         (fun j ↦ conj ((bY.tensorProduct be).repr (t i) j)))) =
-      Matrix.rectangularTraceNorm (Matrix.partialTraceRight
+      Matrix.traceNorm (Matrix.partialTraceRight
         (∑ i, c i • Matrix.vecMulVec ((bX.tensorProduct bd).repr (z i)).ofLp
           (fun j ↦ conj ((bX.tensorProduct bd).repr (t i) j)))) := by
   let U := bY.toBasis.toMatrix bX
   let V := be.toBasis.toMatrix bd
-  have h := Matrix.rectangularTraceNorm_partialTraceRight_isometries U V
+  have h := Matrix.traceNorm_partialTraceRight_isometries U V
     (bY.toMatrix_orthonormalBasis_conjTranspose_mul_self bX)
     (be.toMatrix_orthonormalBasis_conjTranspose_mul_self bd)
     (∑ i, c i • Matrix.vecMulVec ((bX.tensorProduct bd).repr (z i)).ofLp

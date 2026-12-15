@@ -73,17 +73,17 @@ open Classical in
 Source: Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex:403--538`.
 Pair integrability from the actual Gaussian law supplies the required measurability; no
 independent measurable-coefficient or finite-dimensional rank assumption is added. -/
-theorem integrable_rectangularTraceNorm_gaussianSourceError (k : ℕ)
+theorem integrable_traceNorm_gaussianSourceError (k : ℕ)
     (lam : (s : S) → A s → ℝ) (mu : (s : S) → C s → ℝ)
     (tau : T → ℝ) (tau' : U → ℝ)
     (O : Matrix ((((s : S) → C s × C s) × U)) ((((s : S) → A s × A s) × T)) ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
-    Integrable (fun ω ↦ Matrix.rectangularTraceNorm
+    Integrable (fun ω ↦ Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O
         (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)))
       (independentDensityLaw k A C) := by
-  exact ProbabilityTheory.integrable_rectangularTraceNorm_halfWeightedBlockCombination tau tau' O
+  exact ProbabilityTheory.integrable_traceNorm_halfWeightedBlockCombination tau tau' O
     (fun b ω ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)
     (integrable_source_coefficient_pair k lam mu) htau htau' htausum htau'sum
 
@@ -117,7 +117,7 @@ Source: Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex:403--538`.
 The full free-input map is only assumed contractive. All probability supports may differ,
 zero Schmidt weights are allowed, and the block transpose is ordinary full transpose.
 There are no covariance, moment, or measurability hypotheses at this endpoint. -/
-theorem integral_rectangularTraceNorm_gaussianSourceError_le (k : ℕ) (hk : 0 < k)
+theorem integral_traceNorm_gaussianSourceError_le (k : ℕ) (hk : 0 < k)
     (lam : (s : S) → A s → ℝ) (mu : (s : S) → C s → ℝ)
     (hlam : ∀ s a, 0 ≤ lam s a) (hmu : ∀ s c, 0 ≤ mu s c)
     (hlamsum : ∀ s, ∑ a, lam s a = 1) (hmusum : ∀ s, ∑ c, mu s c = 1)
@@ -125,11 +125,11 @@ theorem integral_rectangularTraceNorm_gaussianSourceError_le (k : ℕ) (hk : 0 <
     (O : Matrix ((((s : S) → C s × C s) × U)) ((((s : S) → A s × A s) × T)) ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) (hO : ‖O‖ ≤ 1) :
-    (∫ ω, Matrix.rectangularTraceNorm
+    (∫ ω, Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O
         (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω))
       ∂independentDensityLaw k A C) ≤ (k : ℝ) ^ (-(Fintype.card S : ℝ) / 2) := by
-  have h := ProbabilityTheory.integral_rectangularTraceNorm_halfWeightedBlockCombination_le
+  have h := ProbabilityTheory.integral_traceNorm_halfWeightedBlockCombination_le
     (pairedProductProbability lam) (pairedProductProbability mu) tau tau' O
     (fun b ω ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)
     ((k : ℝ) ^ (-(Fintype.card S : ℝ)))

@@ -22,7 +22,7 @@ This module formalizes the operational distillability equivalence of:
 Combining the constructive postselected finite-round LOCC purification protocol of
 `QICLean.Circuit.Model.LOCCRecurrence` with an adaptive repeat-until-success circuit on
 `Circuit (Geometry.sites Bool) KrausGate`, the pure-target Fuchs–van de Graaf bound
-(`Matrix.rectangularTraceNorm_sub_omegaProj_le_two_sqrt`), and topological closure
+(`Matrix.traceNorm_sub_omegaProj_le_two_sqrt`), and topological closure
 (`IsBipartiteLOCCClosure`, `IsSeparableTPChannelClosure`), we prove that for every bipartite
 density matrix, finite-copy distillability (`QuantumInfo.IsFiniteCopyDistillable`) is equivalent
 to operational distillability (`QuantumCircuit.IsOperationallyDistillable`) across all four
@@ -566,7 +566,7 @@ private theorem exists_twoQubit_finiteRoundLOCC_traceNorm_lt_of_isFiniteCopyDist
         (C : Circuit (Geometry.sites Bool) KrausGate
           (bipartiteBasis (Fin M → A) (Fin M → B)) (bipartiteBasis (Fin 2) (Fin 2))),
         C.Forall KrausGate.ev KrausFamily.IsTP ∧
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           ((C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ) -
             Matrix.omegaProj 2) < ε := by
   obtain ⟨N, hN_dist⟩ := hdist
@@ -630,7 +630,7 @@ private theorem exists_twoQubit_finiteRoundLOCC_traceNorm_lt_of_isFiniteCopyDist
   have hsqrt_le : Real.sqrt (1 - Matrix.maxEntangledOverlap 2 out) ≤ δ := by
     rw [← Real.sqrt_sq hδ_pos.le]
     exact Real.sqrt_le_sqrt h1sub_lt.le
-  have hfvg := Matrix.rectangularTraceNorm_sub_omegaProj_le_two_sqrt (d := 2) (by decide)
+  have hfvg := Matrix.traceNorm_sub_omegaProj_le_two_sqrt (d := 2) (by decide)
     hout_psd hout_tr
   linarith
 
@@ -712,11 +712,11 @@ theorem isOperationallyDistillable_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDis
     ext ⟨xA, xB⟩ ⟨yA, yB⟩
     simp
   have hC1_err :
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           (((C.comp R1).toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ) -
             bellPairTarget 1) < ε := by
     rw [toSeparableOperation_map_comp, ← hR1_omega, ← map_sub]
-    have hle := (R1.isTP_toSeparableOperation KrausGate.ev hR1TP).rectangularTraceNorm_map_le
+    have hle := (R1.isTP_toSeparableOperation KrausGate.ev hR1TP).traceNorm_map_le
       ((C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ) - Matrix.omegaProj 2)
     exact hle.trans_lt herr
   refine ⟨M, hM, ?_⟩
@@ -739,12 +739,12 @@ theorem isOperationallyDistillable_iff_isFiniteCopyDistillable_of_sandwiched
     obtain ⟨N, hN, hlt⟩ := h (1 / 2) (by norm_num)
     rw [minDistillationError, sInf_lt_iff] at hlt
     rcases hlt with ⟨_, ⟨Φ, hP, rfl⟩, herr_en⟩
-    have herr : Matrix.rectangularTraceNorm (Φ (bipartiteCopies N ρ) - bellPairTarget 1) < 1 / 2 :=
+    have herr : Matrix.traceNorm (Φ (bipartiteCopies N ρ) - bellPairTarget 1) < 1 / 2 :=
       (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mp herr_en
     let D := keepFirstBellPair (le_refl 1)
     have hD_err :=
-      rectangularTraceNorm_keepFirstBellPair_sub_omegaProj_le (le_refl 1) (Φ (bipartiteCopies N ρ))
-    have hge := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+      traceNorm_keepFirstBellPair_sub_omegaProj_le (le_refl 1) (Φ (bipartiteCopies N ρ))
+    have hge := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
       (D.map (Φ (bipartiteCopies N ρ)))
     exact isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ.1 hρtr hN
       (isSeparableTPChannelClosure_comp_separableOperation (hhi hP) (isTP_keepFirstBellPair _))
@@ -768,7 +768,7 @@ theorem isOperationallyDistillable_iff_exists_twoQubit_traceNorm_lt_of_sandwiche
       ∀ ε : ℝ, 0 < ε →
         ∃ (N : ℕ) (_ : 0 < N)
           (Φ : BipartiteSuperoperator (Fin N → A) (Fin N → B) (Fin 2) (Fin 2)),
-          P Φ ∧ Matrix.rectangularTraceNorm (Φ (bipartiteCopies N ρ) - Matrix.omegaProj 2) < ε := by
+          P Φ ∧ Matrix.traceNorm (Φ (bipartiteCopies N ρ) - Matrix.omegaProj 2) < ε := by
   constructor
   · intro h ε hε
     have hfin :=
@@ -779,7 +779,7 @@ theorem isOperationallyDistillable_iff_exists_twoQubit_traceNorm_lt_of_sandwiche
       hlo (isBipartiteFiniteRoundLOCC_toSeparableOperation C hCTP), herr⟩
   · intro h
     obtain ⟨N, hN, Φ, hP, herr⟩ := h (1 / 2) (by norm_num)
-    have hge := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+    have hge := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
       (Φ (bipartiteCopies N ρ))
     exact (isOperationallyDistillable_iff_isFiniteCopyDistillable_of_sandwiched
       hlo hhi hρ hρtr).mpr
@@ -808,7 +808,7 @@ theorem isOperationallyDistillable_iff_forall_maxEntangledOverlap_gt_of_sandwich
         hlo hhi hρ hρtr).mp h
     obtain ⟨N, hN, Φ, hP, herr⟩ := h2 (1 - c) (sub_pos.mpr hc)
     have hge :=
-      Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+      Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
         (Φ (bipartiteCopies N ρ))
     exact ⟨N, hN, Φ, hP, by linarith⟩
   · intro h
@@ -904,7 +904,7 @@ theorem distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable
   rw [distillableEntanglement_eq_zero_iff]
   rintro r hr ⟨Λ, hP_ev, herr⟩
   have hsmall : ∀ᶠ n : ℕ in atTop,
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < 1 / 4 :=
     herr.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))
   have hr_pos : (0 : ℝ) < (r : ℝ) := NNReal.coe_pos.mpr hr
@@ -923,9 +923,9 @@ theorem distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable
   obtain ⟨n, hPn, hε, hk, hn⟩ := (hP_ev.and (hsmall.and (hfloor_ge.and hpos_n))).exists
   let D := keepFirstBellPair hk
   have hD_err :=
-    rectangularTraceNorm_keepFirstBellPair_sub_omegaProj_le hk (Λ n (bipartiteCopies n ρ))
+    traceNorm_keepFirstBellPair_sub_omegaProj_le hk (Λ n (bipartiteCopies n ρ))
   have hov_ge : 3 / 4 < Matrix.maxEntangledOverlap 2 (D.map (Λ n (bipartiteCopies n ρ))) := by
-    have h1 := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+    have h1 := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
       (D.map (Λ n (bipartiteCopies n ρ)))
     linarith
   have hdist : IsFiniteCopyDistillable ρ :=

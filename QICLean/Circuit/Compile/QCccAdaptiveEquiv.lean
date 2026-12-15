@@ -410,7 +410,7 @@ theorem IsOrderedBoundedAdaptiveAsymptoticConversion.refl
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
     IsOrderedBoundedAdaptiveAsymptoticConversion ρ ρ :=
   ⟨B, 0, IsPolylogAsymptoticBy.refl <| hX.mono fun N hXN ↦
-    ⟨LinearMap.id, .zero (IsBoundedProtocol.id hXN), by simp [rectangularTraceNorm_zero]⟩⟩
+    ⟨LinearMap.id, .zero (IsBoundedProtocol.id hXN), by simp [traceNorm_zero]⟩⟩
 
 theorem IsOrderedBoundedAdaptiveAsymptoticConversion.trans
     {ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ}
@@ -425,7 +425,7 @@ theorem IsOrderedBoundedAdaptiveAsymptoticConversion.trans
     IsApproxConversionBy.trans
       (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
         (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl))
-      (fun hΦ₂ ↦ hΦ₂.isAdaptiveProtocol.rectangularTraceNorm_map_le) h₁ h₂⟩
+      (fun hΦ₂ ↦ hΦ₂.isAdaptiveProtocol.traceNorm_map_le) h₁ h₂⟩
 
 end OrderedAsymptotic
 

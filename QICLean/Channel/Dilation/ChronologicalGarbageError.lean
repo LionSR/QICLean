@@ -117,7 +117,7 @@ variable [Fintype P] [DecidableEq P]
 need approximate their ideal appended-vector gates. The marked set may contain
 stages beyond `n`; they merely weaken the bound. Source: Theorem 5.2,
 `eq:compression-effect-circuit-error`, `04-compression.tex:199–229`. -/
-theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le
+theorem traceNorm_chronologicalGarbageDensity_marked_sub_le
     (G : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (A : (t : ℕ) → Matrix (D (t + 1) × B t) (D t) ℂ)
     (γ : (t : ℕ) → EuclideanSpace ℂ (B t)) (hγ : ∀ t, ‖γ t‖ = 1)
@@ -125,7 +125,7 @@ theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le
     (S : Finset ℕ) (δ : ℝ) (hδ : 0 ≤ δ) (hG : ∀ t, ‖G t‖ ≤ 1)
     (herror : ∀ t ∈ S, ‖A t - prepMatrix (Equiv.prodComm _ _) (γ t) * G t‖ ≤ δ)
     (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (chronologicalGarbageDensity (markedChronologicalGarbageChain G A γ S δ) γ ψ n K -
         sourceOnlyReadoutDensity G ψ n K) ≤ 4 * S.card * δ := by
   classical
@@ -139,18 +139,18 @@ theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le
   have herr : ∀ t ∈ S,
       ‖chronologicalReplacementChain A t - chronologicalGarbageChain G γ t‖ ≤ δ :=
     fun t ht ↦ (chronologicalReplacementChain_sub_norm_le A G γ t).trans (herror t ht)
-  have hbound := rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le
+  have hbound := traceNorm_sourceOnlyReadoutDensity_marked_sub_le
     (D := fun t ↦ D t × garbageInventory B t)
     (chronologicalGarbageChain G γ) (chronologicalReplacementChain A) ψ' n K' S δ hδ
     (chronologicalGarbageChain_norm_le_one G γ hG hγ) herr hψ' hK'
   rw [← chronologicalGarbageDensity_ideal G γ hγ ψ n K]
-  change rectangularTraceNorm (partialTraceRightLM _ - partialTraceRightLM _) ≤ _
+  change traceNorm (partialTraceRightLM _ - partialTraceRightLM _) ≤ _
   rw [← map_sub partialTraceRightLM]
-  exact (rectangularTraceNorm_partialTraceRight_le _).trans hbound
+  exact (traceNorm_partialTraceRight_le _).trans hbound
 
 /-- The paper's approximation scale `ε / (8 |S|)` gives the actual physical
 density budget `ε / 2`, counting only marked occurrences. -/
-theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le_half
+theorem traceNorm_chronologicalGarbageDensity_marked_sub_le_half
     (G : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (A : (t : ℕ) → Matrix (D (t + 1) × B t) (D t) ℂ)
     (γ : (t : ℕ) → EuclideanSpace ℂ (B t)) (hγ : ∀ t, ‖γ t‖ = 1)
@@ -158,12 +158,12 @@ theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le_half
     (S : Finset ℕ) (ε : ℝ) (hε : 0 ≤ ε) (hS : 0 < S.card) (hG : ∀ t, ‖G t‖ ≤ 1)
     (herror : ∀ t ∈ S, ‖A t - prepMatrix (Equiv.prodComm _ _) (γ t) * G t‖ ≤ ε / (8 * S.card))
     (hψ : ‖ψ‖ ≤ 1) (hK : ‖K‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (chronologicalGarbageDensity
         (markedChronologicalGarbageChain G A γ S (ε / (8 * S.card))) γ ψ n K -
         sourceOnlyReadoutDensity G ψ n K) ≤ ε / 2 := by
   have hδ : 0 ≤ ε / (8 * S.card) := div_nonneg hε (by positivity)
-  have h := rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le G A γ hγ ψ n K S
+  have h := traceNorm_chronologicalGarbageDensity_marked_sub_le G A γ hγ ψ n K S
     (ε / (8 * S.card)) hδ hG herror hψ hK
   have hS' : (S.card : ℝ) ≠ 0 := by exact_mod_cast hS.ne'
   convert h using 1
@@ -173,14 +173,14 @@ theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le_half
 /-- Empty marked set has zero absolute error against the original physical
 density; no contraction or input normalization hypothesis is needed. -/
 @[simp]
-theorem rectangularTraceNorm_chronologicalGarbageDensity_marked_empty
+theorem traceNorm_chronologicalGarbageDensity_marked_empty
     (G : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (A : (t : ℕ) → Matrix (D (t + 1) × B t) (D t) ℂ)
     (γ : (t : ℕ) → EuclideanSpace ℂ (B t)) (hγ : ∀ t, ‖γ t‖ = 1)
     (ψ : EuclideanSpace ℂ (D 0)) (n : ℕ) (K : Matrix (P × E) (D n) ℂ) (δ : ℝ) :
-    rectangularTraceNorm
+    traceNorm
       (chronologicalGarbageDensity (markedChronologicalGarbageChain G A γ ∅ δ) γ ψ n K -
         sourceOnlyReadoutDensity G ψ n K) = 0 := by
-  rw [chronologicalGarbageDensity_marked_empty G A γ hγ, sub_self, rectangularTraceNorm_zero]
+  rw [chronologicalGarbageDensity_marked_empty G A γ hγ, sub_self, traceNorm_zero]
 
 end Matrix

@@ -520,20 +520,20 @@ theorem exists_rational_coordinate_map_with_boundary_trace_allowance
     (Z : Matrix ((a × s) × b) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (A : Matrix (Fin n) (Fin n) ℂ) (X P N : Matrix (s × b) (s × b) ℂ)
     {ω ζ : ℝ} (hω : 0 < ω) (hA : ∀ i j, ‖A i j‖ ≤ 1)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ ζ) :
     let r := Fintype.card (s × b)
     let θ := rationalCoordinateMapTraceTolerance (Fintype.card a) n r ω
     ∃ Q : Matrix ((a × s) × b) (Fin n) ℂ,
       Matrix.HasRationalEntriesOfHeight (rationalBoundedMatrixGridHeight 1 θ) Q ∧
-      rectangularTraceNorm ((compressedBoundaryLM Q A - X) - (P - N)) ≤ ζ + ω := by
+      traceNorm ((compressedBoundaryLM Q A - X) - (P - N)) ≤ ζ + ω := by
   dsimp only
   let r := Fintype.card (s × b)
   let θ := rationalCoordinateMapTraceTolerance (Fintype.card a) n r ω
   have hθ : 0 < θ := rationalCoordinateMapTraceTolerance_pos _ _ _ hω
   obtain ⟨Q, hQrat, hclose⟩ := exists_rational_isometry_approximation hθ Z hZ
   refine ⟨Q, hQrat, ?_⟩
-  apply (compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation
+  apply (compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
     Z Q A X P N zero_le_one zero_le_one hθ.le
       (norm_apply_le_one_of_conjTranspose_mul_self_eq_one Z hZ) hA hclose hresidual).trans
   have hbound := rationalCoordinateMapTraceTolerance_boundary_error_le

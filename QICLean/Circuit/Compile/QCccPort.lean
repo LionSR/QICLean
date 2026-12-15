@@ -120,7 +120,7 @@ theorem exists_portRing_isQCccAsymptoticConversion_of_uniform_bound
     (hconv : ∃ (p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
       ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
         ∃ Φ, IsBoundedProtocol (Geometry.ring N) B T Φ ∧
-          rectangularTraceNorm (Φ (ρ N) - σ N) ≤ ε N) :
+          traceNorm (Φ (ρ N) - σ N) ≤ ε N) :
     let enc (N : ℕ) :
         Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
           Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
@@ -154,8 +154,8 @@ theorem exists_portRing_isQCccAsymptoticConversion_of_uniform_bound
         simpa only [LinearMap.comp_apply, enc] using LinearMap.congr_fun hm (ρ N)
       rw [hcomm, ← map_sub]
     rw [hstep]
-    have hnorm : rectangularTraceNorm (enc N (Φ (ρ N) - σ N)) ≤
-        rectangularTraceNorm (Φ (ρ N) - σ N) := by
+    have hnorm : traceNorm (enc N (Φ (ρ N) - σ N)) ≤
+        traceNorm (Φ (ρ N) - σ N) := by
       let emb : Config (Qudits (Fin N) d) ↪ Config (Qudits (Fin N × Fin (2 * k + 1)) d) :=
         (Function.Embedding.piCongrRight (portWireEmbedding N k d)).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding
@@ -171,7 +171,7 @@ theorem exists_portRing_isQCccAsymptoticConversion_of_uniform_bound
         rw [hbi, Matrix.conjTranspose_mul]
         simp only [Matrix.mul_assoc]
       rw [henc_eq]
-      exact (KrausFamily.isTP_embed emb).rectangularTraceNorm_map_le _
+      exact (KrausFamily.isTP_embed emb).traceNorm_map_le _
     exact hnorm.trans herr
 
 /-- **Bounded-base asymptotic conversion embeds into physical-port `QCcc` asymptotic conversion.**

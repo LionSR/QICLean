@@ -115,7 +115,7 @@ theorem exists_sourceSample_lifetime_error_le (e : ∀ p, Y p ≃ Fin (d p) × G
       ∃ ω : SourceGaussianSamples w k,
         let ψ : EuclideanSpace ℂ (Config X) :=
           Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1)
-        rectangularTraceNorm
+        traceNorm
           (physicalSourceReplacedDensity w
               (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω) (partyReadout e)
               (euclideanOuterProduct ψ ψ) -
@@ -270,7 +270,7 @@ theorem exists_sourceSample_original_error_le
         (E s ξ)ᴴ * E s ξ = 1 ∧ (F s ξ)ᴴ * F s ξ = 1 ∧
         schmidtFrameVector (lam s ξ) (E s ξ) (F s ξ) = (R.sourceVectorAt s ξ).ofLp) ∧
       ∃ ω : SourceCircuit.SourceGaussianSamples R k,
-        rectangularTraceNorm
+        traceNorm
           (SourceCircuit.physicalSourceReplacedDensity R
               (fun s ξ ζ ↦ SourceCircuit.sampledSourceMatrix R k lam E F s ξ ζ ω) K
               (euclideanOuterProduct ψ ψ) -
@@ -294,11 +294,11 @@ theorem exists_sourceSample_original_error_le
     (w.participationCount_replacement_le (sourceGateBudget_pos hε M) hb hlifetime)
     (w.sum_norm_branchCoefficient_replacement_le (sourceGateBudget_pos hε M) hb) hphysical ε hε
     hεone p₀ hp₀ rfl
-  have hhalf := w.rectangularTraceNorm_sourceOnly_density_sub_le_half_of_count_le hε hb hcount
+  have hhalf := w.traceNorm_sourceOnly_density_sub_le_half_of_count_le hε hb hcount
     (physicalReadout d V) (norm_physicalReadout_le_one d V) ψ
     (norm_toLp_productVector_eq_one φ hφ).le
   refine ⟨lam, E, F, hframes, ω, ?_⟩
-  have hω' : rectangularTraceNorm
+  have hω' : traceNorm
       (SourceCircuit.physicalSourceReplacedDensity R
           (fun s ξ ζ ↦ SourceCircuit.sampledSourceMatrix R k lam E F s ξ ζ ω) (partyReadout e)
           (euclideanOuterProduct ψ ψ) -
@@ -334,11 +334,11 @@ theorem exists_sourceSample_original_error_le
     exact (SourceCircuit.physicalDensity_pure_input R K ψ).symm
   rw [h1]
   calc
-    _ = rectangularTraceNorm ((_ - SourceCircuit.physicalDensity R (partyReadout e)
+    _ = traceNorm ((_ - SourceCircuit.physicalDensity R (partyReadout e)
           (euclideanOuterProduct ψ ψ)) + (w.replacementPhysicalDensity
             (sourceGateBudget_pos hε M) hb (physicalReadout d V) ψ - _)) := by
       rw [h2, sub_add_sub_cancel]
-    _ ≤ _ := rectangularTraceNorm_add_le _ _
+    _ ≤ _ := traceNorm_add_le _ _
     _ ≤ ε / 4 + ε / 2 := add_le_add hω' hhalf
     _ = 3 * ε / 4 := by ring
 
@@ -392,7 +392,7 @@ theorem exists_sourceSample_approximate_error_le
         (E s ξ)ᴴ * E s ξ = 1 ∧ (F s ξ)ᴴ * F s ξ = 1 ∧
         schmidtFrameVector (lam s ξ) (E s ξ) (F s ξ) = (R.sourceVectorAt s ξ).ofLp) ∧
       ∃ ω : SourceCircuit.SourceGaussianSamples R k,
-        rectangularTraceNorm
+        traceNorm
           (SourceCircuit.physicalSourceReplacedDensity R
               (fun s ξ ζ ↦ SourceCircuit.sampledSourceMatrix R k lam E F s ξ ζ ω) K
               (euclideanOuterProduct ψ ψ) -
@@ -406,17 +406,17 @@ theorem exists_sourceSample_approximate_error_le
   obtain ⟨lam, E, F, hframes, ω, hω⟩ := W.exists_sourceSample_original_error_le φ hφ d V B D hB
     hD (w.isExpansionBounded_rescaledOriginal _ G happrox hb) hcountW hlifetimeW hphysical ε hε
     hεone
-  have hquarter := w.rectangularTraceNorm_rescaledOriginal_density_sub_le_budget G (half_pos hε)
+  have hquarter := w.traceNorm_rescaledOriginal_density_sub_le_budget G (half_pos hε)
     hcount happrox (physicalReadout d V) (norm_physicalReadout_le_one d V) ψ
     (norm_toLp_productVector_eq_one φ hφ).le
   refine ⟨lam, E, F, hframes, ω, ?_⟩
   calc
-    _ = rectangularTraceNorm ((_ - W.physicalDensity (physicalReadout d V) ψ) +
+    _ = traceNorm ((_ - W.physicalDensity (physicalReadout d V) ψ) +
           (W.physicalDensity (physicalReadout d V) ψ - _)) :=
-      congrArg rectangularTraceNorm (sub_add_sub_cancel _ _ _).symm
-    _ ≤ rectangularTraceNorm (_ - W.physicalDensity (physicalReadout d V) ψ) +
-          rectangularTraceNorm (W.physicalDensity (physicalReadout d V) ψ - _) :=
-      rectangularTraceNorm_add_le _ _
+      congrArg traceNorm (sub_add_sub_cancel _ _ _).symm
+    _ ≤ traceNorm (_ - W.physicalDensity (physicalReadout d V) ψ) +
+          traceNorm (W.physicalDensity (physicalReadout d V) ψ - _) :=
+      traceNorm_add_le _ _
     _ ≤ 3 * ε / 4 + ε / 2 / 2 := add_le_add hω hquarter
     _ = ε := by ring
 

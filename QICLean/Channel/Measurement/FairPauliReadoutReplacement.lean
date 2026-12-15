@@ -370,13 +370,13 @@ private theorem readoutDifference_trace (ζ : Matrix (Fin 4) (Fin 4) ℂ) :
 every replacement matrix. The block-diagonal signed-Pauli test cancels
 the replacement term even for non-Hermitian centers. -/
 theorem randomXZ_bell_replacement_lower (ζ : Matrix (Fin 4) (Fin 4) ℂ) :
-    1 ≤ rectangularTraceNorm
+    1 ≤ traceNorm
       (tensorMapId (effectReadoutMap randomXZ.ops) (omegaProj 2) -
         tensorMapId (tracePrepareMap (α := Fin 2) ζ) (omegaProj 2)) := by
-  change 1 ≤ rectangularTraceNorm (readoutDifference ζ)
-  rw [← rectangularTraceNorm_reindex (Equiv.prodComm _ _) (Equiv.prodComm _ _)]
-  change 1 ≤ rectangularTraceNorm (flipOutcome (readoutDifference ζ))
-  rw [← rectangularTraceNorm_reindex jointIndex jointIndex, rectangularTraceNorm_square]
+  change 1 ≤ traceNorm (readoutDifference ζ)
+  rw [← traceNorm_reindex (Equiv.prodComm _ _) (Equiv.prodComm _ _)]
+  change 1 ≤ traceNorm (flipOutcome (readoutDifference ζ))
+  rw [← traceNorm_reindex jointIndex jointIndex]
   have h := norm_trace_conjTranspose_mul_unitary_le (reindex jointIndex jointIndex
     (flipOutcome (readoutDifference ζ))) reindex_readoutSign_unitary
   change ‖(reindex jointIndex jointIndex (flipOutcome (readoutDifference ζ))ᴴ *
@@ -417,23 +417,22 @@ private theorem one_add_posSemidef {A : M₂} (hA : A.IsHermitian) (hAA : A * A 
 theorem randomXZ_reference_uniform_le {k : ℕ}
     {ρ : Matrix (Fin 2 × Fin k) (Fin 2 × Fin k) ℂ}
     (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId (effectReadoutMap randomXZ.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap randomXZ.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin 2) randomXZCenter) ρ) ≤ 1 := by
   rw [randomXZ_joint_sub_uniform]
-  refine (rectangularTraceNorm_sum_le _ _).trans ?_
+  refine (traceNorm_sum_le _ _).trans ?_
   calc
     _ ≤ ∑ _ : Fin 4, (4⁻¹ : ℝ) := by
       apply Finset.sum_le_sum
       intro i _
-      have h := rectangularTraceNorm_conditionalSlice_le_of_order hρ (s := 1)
+      have h := traceNorm_conditionalSlice_le_of_order hρ (s := 1)
         (by simpa using one_add_posSemidef (signedPauli_hermitian i) (signedPauli_square i))
         (by
           rw [Complex.ofReal_one, one_smul, sub_eq_add_neg]
           exact one_add_posSemidef (signedPauli_hermitian i).neg
             (by rw [neg_mul_neg, signedPauli_square]))
       rw [ht, Complex.one_re, one_mul] at h
-      rw [rectangularTraceNorm_square] at h
-      rw [rectangularTraceNorm_smul, rectangularTraceNorm_single_kronecker]
+      rw [traceNorm_smul, traceNorm_single_kronecker]
       norm_num
       linarith
     _ = _ := by norm_num
@@ -441,7 +440,7 @@ theorem randomXZ_reference_uniform_le {k : ℕ}
 /-- The Bell witness incurs error exactly one for the same uniform center
 that minimizes ordinary replacement error. -/
 theorem randomXZ_bell_uniform_error :
-    rectangularTraceNorm
+    traceNorm
       (tensorMapId (effectReadoutMap randomXZ.ops) (omegaProj 2) -
         tensorMapId (tracePrepareMap (α := Fin 2) randomXZCenter) (omegaProj 2)) = 1 :=
   le_antisymm (randomXZ_reference_uniform_le
@@ -454,7 +453,7 @@ theorem randomXZ_isLeast_referenceReplacementBound :
     IsLeast {C : ℝ | ∃ ζ : Matrix (Fin 4) (Fin 4) ℂ,
       ∀ (k : ℕ) (ρ : Matrix (Fin 2 × Fin k) (Fin 2 × Fin k) ℂ),
         ρ.PosSemidef → ρ.trace = 1 →
-          rectangularTraceNorm (tensorMapId (effectReadoutMap randomXZ.ops) ρ -
+          traceNorm (tensorMapId (effectReadoutMap randomXZ.ops) ρ -
             tensorMapId (tracePrepareMap (α := Fin 2) ζ) ρ) ≤ C} 1 := by
   refine ⟨⟨randomXZCenter, fun _ _ hρ ht ↦ randomXZ_reference_uniform_le hρ ht⟩, ?_⟩
   rintro C ⟨ζ, hζ⟩
@@ -465,7 +464,7 @@ theorem randomXZ_isLeast_referenceReplacementBound :
 a two-dimensional reference, regardless of the choice of replacement. -/
 theorem randomXZ_reference_strict_gap (ζ : Matrix (Fin 4) (Fin 4) ℂ) :
     ∃ Ω : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ,
-      Ω.PosSemidef ∧ Ω.trace = 1 ∧ (Real.sqrt 2)⁻¹ < rectangularTraceNorm
+      Ω.PosSemidef ∧ Ω.trace = 1 ∧ (Real.sqrt 2)⁻¹ < traceNorm
         (tensorMapId (effectReadoutMap randomXZ.ops) Ω -
           tensorMapId (tracePrepareMap (α := Fin 2) ζ) Ω) := by
   refine ⟨omegaProj 2, posSemidef_vecMulVec_self_star _, trace_omegaProj (by decide), ?_⟩

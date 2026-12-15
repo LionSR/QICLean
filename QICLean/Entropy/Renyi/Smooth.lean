@@ -33,7 +33,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 Source: arXiv:0705.0292v2, `paper_v2.tex`, lines 543–545. -/
 def smoothRenyiEntropyValues (ρ : Matrix ι ι ℂ) (α ε : ℝ) : Set ℝ :=
   {s | ∃ (σ : Matrix ι ι ℂ) (hσ : σ.PosSemidef),
-    σ.trace = 1 ∧ rectangularTraceNorm (ρ - σ) ≤ ε ∧
+    σ.trace = 1 ∧ traceNorm (ρ - σ) ≤ ε ∧
       renyiEntropy σ hσ.isHermitian α = s}
 
 /-- Infimal smoothed Rényi entropy in the full trace norm. The minimum notation
@@ -56,7 +56,7 @@ theorem exists_densityMatrix_renyiEntropy_lt {ρ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (α : ℝ) {ε T : ℝ}
     (hε : 0 ≤ ε) (hT : smoothRenyiEntropy ρ α ε < T) :
     ∃ (σ : Matrix ι ι ℂ) (hσ : σ.PosSemidef),
-      σ.trace = 1 ∧ rectangularTraceNorm (ρ - σ) ≤ ε ∧
+      σ.trace = 1 ∧ traceNorm (ρ - σ) ≤ ε ∧
         renyiEntropy σ hσ.isHermitian α < T := by
   obtain ⟨s, ⟨σ, hσ, htrσ, hclose, heq⟩, hs⟩ :=
     exists_lt_of_csInf_lt

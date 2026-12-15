@@ -45,19 +45,19 @@ theorem tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft
 
 /-- A joint density input gives a lifted replacement of exactly the
 trace norm of its proposed output, even for an arbitrary complex center. -/
-theorem rectangularTraceNorm_tensorMapId_tracePrepareMap (ζ : Mat b)
+theorem traceNorm_tensorMapId_tracePrepareMap (ζ : Mat b)
     {ρ : Joint a k} (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ) =
+    traceNorm (tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ) =
       traceNorm ζ := by
-  rw [tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft, rectangularTraceNorm_kronecker,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hρ.partialTraceLeft, trace_partialTraceLeft,
-    ht, Complex.one_re, mul_one, rectangularTraceNorm_square]
+  rw [tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft, traceNorm_kronecker,
+    traceNorm_eq_re_trace_of_posSemidef hρ.partialTraceLeft, trace_partialTraceLeft,
+    ht, Complex.one_re, mul_one]
 
 /-- Difference of two proposed replacement maps on any density input
 has exactly the trace norm of the difference of the centers. -/
-theorem rectangularTraceNorm_tensorMapId_tracePrepareMap_sub (ζ η : Mat b)
+theorem traceNorm_tensorMapId_tracePrepareMap_sub (ζ η : Mat b)
     {ρ : Joint a k} (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ -
+    traceNorm (tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ -
       tensorMapId (tracePrepareMap (α := Fin a) η) ρ) = traceNorm (ζ - η) := by
   have he : tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ -
       tensorMapId (tracePrepareMap (α := Fin a) η) ρ =
@@ -65,11 +65,11 @@ theorem rectangularTraceNorm_tensorMapId_tracePrepareMap_sub (ζ η : Mat b)
     simp only [tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft]
     ext ⟨i, r⟩ ⟨j, s⟩
     simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
-  rw [he, rectangularTraceNorm_tensorMapId_tracePrepareMap _ hρ ht]
+  rw [he, traceNorm_tensorMapId_tracePrepareMap _ hρ ht]
 
 /-- The trace-norm error of one constant replacement on a joint input. -/
 def jointReplacementError (T : Mat a →ₗ[ℂ] Mat b) (ζ : Mat b) (ρ : Joint a k) : ℝ :=
-  rectangularTraceNorm (tensorMapId T ρ -
+  traceNorm (tensorMapId T ρ -
     tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ)
 
 /-- Joint replacement error can grow by at most the trace-norm movement
@@ -81,17 +81,17 @@ theorem jointReplacementError_le_add_traceNorm_sub
   let A := tensorMapId T ρ
   let B := tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ
   let C := tensorMapId (tracePrepareMap (α := Fin a) η) ρ
-  have hn : rectangularTraceNorm (C - B) = traceNorm (η - ζ) :=
-    rectangularTraceNorm_tensorMapId_tracePrepareMap_sub η ζ hρ ht
-  change rectangularTraceNorm (A - B) ≤ rectangularTraceNorm (A - C) + traceNorm (η - ζ)
+  have hn : traceNorm (C - B) = traceNorm (η - ζ) :=
+    traceNorm_tensorMapId_tracePrepareMap_sub η ζ hρ ht
+  change traceNorm (A - B) ≤ traceNorm (A - C) + traceNorm (η - ζ)
   rw [show A - B = (A - C) + (C - B) by abel, ← hn]
-  exact rectangularTraceNorm_add_le _ _
+  exact traceNorm_add_le _ _
 
-private theorem rectangularTraceNorm_tensorMapId_channel (T : Mat a →ₗ[ℂ] Mat b)
+private theorem traceNorm_tensorMapId_channel (T : Mat a →ₗ[ℂ] Mat b)
     (hT : IsKrausCPTP T) {ρ : Joint a k} (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId T ρ) = 1 := by
+    traceNorm (tensorMapId T ρ) = 1 := by
   have hL : IsKrausCPTP (tensorMapIdLM (δ := Fin k) T) := tensorMapIdLM_isKrausCPTP hT
-  exact (rectangularTraceNorm_eq_re_trace_of_posSemidef (hL.map_posSemidef hρ)).trans
+  exact (traceNorm_eq_re_trace_of_posSemidef (hL.map_posSemidef hρ)).trans
     (by rw [hL.trace_map, ht, Complex.one_re])
 
 /-- For a channel all joint replacement errors lie between the norm of
@@ -104,20 +104,20 @@ theorem jointReplacementError_bounds (T : Mat a →ₗ[ℂ] Mat b)
       jointReplacementError T ζ ρ ≤ 1 + traceNorm ζ := by
   let A := tensorMapId T ρ
   let B := tensorMapId (tracePrepareMap (α := Fin a) ζ) ρ
-  have hA : rectangularTraceNorm A = 1 := rectangularTraceNorm_tensorMapId_channel T hT hρ ht
-  have hB : rectangularTraceNorm B = traceNorm ζ :=
-    rectangularTraceNorm_tensorMapId_tracePrepareMap ζ hρ ht
-  have hnB : rectangularTraceNorm (-B) = traceNorm ζ := by
-    rw [← neg_one_smul ℂ B, rectangularTraceNorm_smul, norm_neg, norm_one, one_mul, hB]
-  change traceNorm ζ - 1 ≤ rectangularTraceNorm (A - B) ∧
-    rectangularTraceNorm (A - B) ≤ 1 + traceNorm ζ
+  have hA : traceNorm A = 1 := traceNorm_tensorMapId_channel T hT hρ ht
+  have hB : traceNorm B = traceNorm ζ :=
+    traceNorm_tensorMapId_tracePrepareMap ζ hρ ht
+  have hnB : traceNorm (-B) = traceNorm ζ := by
+    rw [← neg_one_smul ℂ B, traceNorm_smul, norm_neg, norm_one, one_mul, hB]
+  change traceNorm ζ - 1 ≤ traceNorm (A - B) ∧
+    traceNorm (A - B) ≤ 1 + traceNorm ζ
   constructor
-  · have h := rectangularTraceNorm_add_le (A - B) (-A)
+  · have h := traceNorm_add_le (A - B) (-A)
     rw [show A - B + -A = -B by abel, hnB, ← neg_one_smul ℂ A,
-      rectangularTraceNorm_smul, norm_neg, norm_one, one_mul, hA] at h
+      traceNorm_smul, norm_neg, norm_one, one_mul, hA] at h
     linarith
   · rw [sub_eq_add_neg, ← hA, ← hnB]
-    exact rectangularTraceNorm_add_le _ _
+    exact traceNorm_add_le _ _
 
 /-- The joint objective is convex in the replacement center. -/
 theorem jointReplacementError_convexOn (T : Mat a →ₗ[ℂ] Mat b) (ρ : Joint a k) :
@@ -127,8 +127,8 @@ theorem jointReplacementError_convexOn (T : Mat a →ₗ[ℂ] Mat b) (ρ : Joint
   let R := partialTraceLeft ρ
   let Y := tensorMapId T ρ
   simp only [jointReplacementError, tensorMapId_tracePrepareMap_eq_kronecker_partialTraceLeft]
-  change rectangularTraceNorm (Y - (s • ζ + t • η) ⊗ₖ R) ≤
-    s * rectangularTraceNorm (Y - ζ ⊗ₖ R) + t * rectangularTraceNorm (Y - η ⊗ₖ R)
+  change traceNorm (Y - (s • ζ + t • η) ⊗ₖ R) ≤
+    s * traceNorm (Y - ζ ⊗ₖ R) + t * traceNorm (Y - η ⊗ₖ R)
   have he : Y - (s • ζ + t • η) ⊗ₖ R =
       (s : ℂ) • (Y - ζ ⊗ₖ R) + (t : ℂ) • (Y - η ⊗ₖ R) := by
     have hc : (s : ℂ) + (t : ℂ) = 1 := by exact_mod_cast hst
@@ -137,8 +137,8 @@ theorem jointReplacementError_convexOn (T : Mat a →ₗ[ℂ] Mat b) (ρ : Joint
       Complex.real_smul, smul_eq_mul]
     linear_combination -Y (i, r) (j, l) * hc
   rw [he]
-  refine (rectangularTraceNorm_add_le _ _).trans ?_
-  rw [rectangularTraceNorm_smul, rectangularTraceNorm_smul,
+  refine (traceNorm_add_le _ _).trans ?_
+  rw [traceNorm_smul, traceNorm_smul,
     Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hs, Real.norm_of_nonneg ht]
 
 /-- The errors realized by joint density inputs in all finite reference dimensions. -/
@@ -335,9 +335,9 @@ theorem finiteReferenceReplacementRadius_tracePrepareMap (ha : 0 < a)
   apply le_antisymm
   · apply (finiteReferenceReplacementRadius_le_iff ha _ hT ζ _).2
     intro k' ρ' hρ' ht'
-    exact (rectangularTraceNorm_tensorMapId_tracePrepareMap_sub σ ζ hρ' ht').le
+    exact (traceNorm_tensorMapId_tracePrepareMap_sub σ ζ hρ' ht').le
   · have hh := jointReplacementError_le_finiteReferenceReplacementRadius _ hT ζ hρ ht
-    rwa [jointReplacementError, rectangularTraceNorm_tensorMapId_tracePrepareMap_sub σ ζ hρ ht]
+    rwa [jointReplacementError, traceNorm_tensorMapId_tracePrepareMap_sub σ ζ hρ ht]
       at hh
 
 end Matrix

@@ -790,14 +790,14 @@ def IsBoundedAdaptiveApproxConversion (N B K T : ℕ) (ε : ℝ)
   IsApproxConversionBy (IsBoundedAdaptiveProtocol N B K T) ε ρ σ
 
 /-- An adaptive protocol contracts the trace norm of every matrix. -/
-theorem IsAdaptiveProtocol.rectangularTraceNorm_map_le {S : Type} [Fintype S] [DecidableEq S]
+theorem IsAdaptiveProtocol.traceNorm_map_le {S : Type} [Fintype S] [DecidableEq S]
     {Γ : Geometry S} {T : ℕ} {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsAdaptiveProtocol Γ T Φ) (A : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm (Φ A) ≤ rectangularTraceNorm A := by
+    traceNorm (Φ A) ≤ traceNorm A := by
   obtain ⟨c, hc, -, rfl⟩ := h
-  exact (c.isTP_krausFamily KrausGate.ev hc).rectangularTraceNorm_map_le A
+  exact (c.isTP_krausFamily KrausGate.ev hc).traceNorm_map_le A
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversion on the ring.** Both `B` and `K` are
 quantified strictly before `N`, matching arXiv:2103.13367, paragraph "Phases of matter". -/
@@ -827,7 +827,7 @@ theorem IsBoundedAdaptiveAsymptoticConversion.trans
     IsApproxConversionBy.trans
       (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
         (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl))
-      (fun hΦ₂ ↦ hΦ₂.isAdaptiveProtocol.rectangularTraceNorm_map_le) h₁ h₂⟩
+      (fun hΦ₂ ↦ hΦ₂.isAdaptiveProtocol.traceNorm_map_le) h₁ h₂⟩
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversions compile to `portRing` on the
 original physical ports.** Both `B` (hence `k = ⌈log_d B⌉`) and `K` are independent of `N`,
@@ -843,7 +843,7 @@ theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero 
         (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
         IsPortAdaptiveProtocol N (Nat.clog d B) d (nonPortWires N (2 * Nat.clog d B + 1)) K
           (2 * Nat.clog d B * T) Φ' ∧
-        rectangularTraceNorm
+        traceNorm
           (Φ' ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
               ((encodeCircuit (Geometry.ring N)
@@ -865,7 +865,7 @@ theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero 
   have hact := LinearMap.congr_fun hm (ρ N)
   simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
   rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
-    ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _
+    ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _
       (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
   exact herr
 

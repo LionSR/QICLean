@@ -99,7 +99,7 @@ theorem exists_leading_eigenvector_of_gluing (W : Matrix r b ℂ) (hW : Wᴴ * W
     (x : (a × s) × b → ℂ)
     (hopt : (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
       (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (hw : (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
         (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *
@@ -204,7 +204,7 @@ theorem leading_eigenvector_bounds_of_gluing (W : Matrix r b ℂ) (hW : Wᴴ * W
     (x : (a × s) × b → ℂ)
     (hopt : (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
       (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (hw : (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
         (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *
@@ -251,7 +251,7 @@ theorem exists_leading_eigenvector_of_gluing_with_objective_slack
     (x : (a × s) × b → ℂ)
     (hopt : (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
       (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (hw : (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
         (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *
@@ -347,7 +347,7 @@ theorem maxEigenvalue_lower_bound_of_gluing_with_objective_slack
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) (x : (a × s) × b → ℂ)
     (hopt : (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
       (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (hw : (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
         (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *

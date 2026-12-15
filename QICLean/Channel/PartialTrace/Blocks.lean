@@ -33,25 +33,25 @@ theorem eq_sum_single_kronecker_submatrix {X Y m n : Type}
 
 open Classical in
 /-- The full trace norm is bounded by the sum of the affected physical block norms. -/
-theorem rectangularTraceNorm_le_sum_submatrix {X Y m n : Type}
+theorem traceNorm_le_sum_submatrix {X Y m n : Type}
     [Fintype X] [Fintype Y] [Fintype m] [Fintype n]
     (M : Matrix (X × m) (Y × n) ℂ) :
-    rectangularTraceNorm M ≤ ∑ x, ∑ y,
-      rectangularTraceNorm (M.submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j))) := by
+    traceNorm M ≤ ∑ x, ∑ y,
+      traceNorm (M.submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j))) := by
   classical
   calc
-    _ = rectangularTraceNorm (∑ x, ∑ y,
+    _ = traceNorm (∑ x, ∑ y,
         single x y 1 ⊗ₖ M.submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j))) :=
-      congrArg rectangularTraceNorm (eq_sum_single_kronecker_submatrix M)
-    _ ≤ ∑ x, rectangularTraceNorm (∑ y,
+      congrArg traceNorm (eq_sum_single_kronecker_submatrix M)
+    _ ≤ ∑ x, traceNorm (∑ y,
         single x y 1 ⊗ₖ M.submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j))) :=
-      rectangularTraceNorm_sum_le _ _
+      traceNorm_sum_le _ _
     _ ≤ _ := Finset.sum_le_sum fun x _ ↦ by
-      apply (rectangularTraceNorm_sum_le Finset.univ (fun y ↦
+      apply (traceNorm_sum_le Finset.univ (fun y ↦
         single x y 1 ⊗ₖ M.submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j)))).trans
       apply Finset.sum_le_sum
       intro y _
-      exact le_of_eq (rectangularTraceNorm_single_kronecker x y _)
+      exact le_of_eq (traceNorm_single_kronecker x y _)
 
 /-- Fixing independent physical ket and bra indices commutes with tracing
 the retained discarded registers. -/
@@ -65,23 +65,23 @@ theorem submatrix_partialTraceRight {X Y d : Type} [Fintype d]
 
 open Classical in
 /-- Integrable block norms control the expected full physical trace norm. -/
-theorem integral_rectangularTraceNorm_le_sum_submatrix
+theorem integral_traceNorm_le_sum_submatrix
     {Ω X Y m n : Type} [MeasurableSpace Ω] {μ : Measure Ω}
     [Fintype X] [Fintype Y] [Fintype m] [Fintype n]
     (M : Ω → Matrix (X × m) (Y × n) ℂ)
-    (hblock : ∀ x y, Integrable (fun ω ↦ rectangularTraceNorm
+    (hblock : ∀ x y, Integrable (fun ω ↦ traceNorm
       ((M ω).submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j)))) μ) :
-    (∫ ω, rectangularTraceNorm (M ω) ∂μ) ≤ ∑ x, ∑ y,
-      ∫ ω, rectangularTraceNorm
+    (∫ ω, traceNorm (M ω) ∂μ) ≤ ∑ x, ∑ y,
+      ∫ ω, traceNorm
         ((M ω).submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j))) ∂μ := by
   have hs := integrable_finsetSum Finset.univ fun x _ ↦
     integrable_finsetSum Finset.univ fun y _ ↦ hblock x y
   calc
-    _ ≤ ∫ ω, ∑ x, ∑ y, rectangularTraceNorm
+    _ ≤ ∫ ω, ∑ x, ∑ y, traceNorm
         ((M ω).submatrix (fun i ↦ (x, i)) (fun j ↦ (y, j))) ∂μ :=
       integral_mono_of_nonneg (Filter.Eventually.of_forall fun ω ↦
-        rectangularTraceNorm_nonneg (M ω)) hs
-          (Filter.Eventually.of_forall fun ω ↦ rectangularTraceNorm_le_sum_submatrix (M ω))
+        traceNorm_nonneg (M ω)) hs
+          (Filter.Eventually.of_forall fun ω ↦ traceNorm_le_sum_submatrix (M ω))
     _ = _ := by
       rw [integral_finsetSum _ (fun x _ ↦
         integrable_finsetSum Finset.univ fun y _ ↦ hblock x y)]

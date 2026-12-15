@@ -94,7 +94,7 @@ theorem Circuit.exists_unit_product_approx (e₀ : ∀ s, E s)
     (hc : c.Forall KrausGate.ev KrausFamily.IsUnitary)
     (ψ : EuclideanSpace ℂ (Config X)) (φ : EuclideanSpace ℂ (Config Z))
     (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (((traceCircuit Γ Z F).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
           (prepareCircuit Γ e₀).map KrausGate.ev)
         (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
@@ -156,7 +156,7 @@ theorem IsUnitaryDilation.exists_unit_product_approx {D : Finset S} {B T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsUnitaryDilation Γ D B T Φ) (ψ : EuclideanSpace ℂ (Config X))
     (φ : EuclideanSpace ℂ (Config Z)) (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
     ∃ (E F : S → Type) (_ : ∀ s, Fintype (E s)) (_ : ∀ s, DecidableEq (E s))
@@ -220,12 +220,12 @@ theorem Circuit.exists_unit_product_branches (e₀ : ∀ s, E s)
       ∀ f : Config F, K f *ᵥ WithLp.ofLp ψ = η f • WithLp.ofLp φ := by
   obtain ⟨u⟩ := Circuit.nonempty_unique_index KrausGate.ev (hc.mono fun _ hK ↦ hK.1)
   let _ : Unique (c.krausFamily KrausGate.ev).Index := u
-  have herror : rectangularTraceNorm
+  have herror : traceNorm
       (((traceCircuit Γ Z F).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
           (prepareCircuit Γ e₀).map KrausGate.ev)
         (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ 0 := by
-    rw [hexact, sub_self, rectangularTraceNorm_zero]
+    rw [hexact, sub_self, traceNorm_zero]
   obtain ⟨η, hη, hdist⟩ := c.exists_unit_product_approx e₀ hc ψ φ hψ hφ herror default
   rw [mul_zero, Real.sqrt_zero] at hdist
   have hvec :

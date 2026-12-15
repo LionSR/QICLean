@@ -34,7 +34,7 @@ variable {a b d n r : ℕ}
 /-- The uniform replacement error bound over joint states with reference dimension `r`. -/
 def ReferenceReplacementBound (r : ℕ) (T : Mat a →ₗ[ℂ] Mat b) (ζ : Mat b) (C : ℝ) : Prop :=
   ∀ X : Joint a r, X.PosSemidef → X.trace = 1 →
-    rectangularTraceNorm (tensorMapId T X - tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C
+    traceNorm (tensorMapId T X - tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C
 
 /-- Preprocessing by a channel preserves a uniform reference replacement bound. -/
 theorem ReferenceReplacementBound.comp_krausCPTP
@@ -144,8 +144,8 @@ theorem traceNorm_sub_replacement_le_of_referenceReplacementBound [NeZero r]
     show T P ⊗ₖ R - ζ ⊗ₖ R = (T P - ζ) ⊗ₖ R from by
       ext x y
       simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul],
-    rectangularTraceNorm_kronecker, rectangularTraceNorm_square,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hR.1, hR.2, Complex.one_re, mul_one] at hh
+    traceNorm_kronecker,
+    traceNorm_eq_re_trace_of_posSemidef hR.1, hR.2, Complex.one_re, mul_one] at hh
   exact hh
 
 /-- A measure-and-prepare map with commuting Hermitian effects has the same

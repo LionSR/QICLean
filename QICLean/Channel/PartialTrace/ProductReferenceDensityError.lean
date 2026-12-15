@@ -43,10 +43,10 @@ theorem partialTraceRight_tensorVector_eq_smul
 /-- A subnormalized private factor contributes at most its lost squared norm
 to the physical density error. Source: `eq:reference-junk` and
 `eq:protocol-density`. -/
-theorem rectangularTraceNorm_product_reference_sub_le
+theorem traceNorm_product_reference_sub_le
     (Ω : EuclideanSpace ℂ a) (Ξ : EuclideanSpace ℂ b)
     (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct
         (euclideanTensorVector Ω Ξ) (euclideanTensorVector Ω Ξ)) -
         euclideanOuterProduct Ω Ω) ≤ 1 - ‖Ξ‖ ^ 2 := by
@@ -63,71 +63,71 @@ theorem rectangularTraceNorm_product_reference_sub_le
         ((‖Ξ‖ : ℂ) ^ 2 - 1) • euclideanOuterProduct Ω Ω := by
     rw [sub_smul, one_smul]
   rw [partialTraceRight_tensorVector_eq_smul, hdiff,
-    rectangularTraceNorm_smul, hscalar]
-  have hρ : rectangularTraceNorm (euclideanOuterProduct Ω Ω) ≤ 1 := by
-    simpa only [hΩ, one_mul] using rectangularTraceNorm_euclideanOuterProduct_le Ω Ω
+    traceNorm_smul, hscalar]
+  have hρ : traceNorm (euclideanOuterProduct Ω Ω) ≤ 1 := by
+    simpa only [hΩ, one_mul] using traceNorm_euclideanOuterProduct_le Ω Ω
   exact (mul_le_mul_of_nonneg_left hρ (by linarith)).trans_eq (mul_one _)
 
 /-- Exact private-norm-loss form of the density estimate. The error is
 absolute: there is no division by a success amplitude or dependence on the
 private dimension. Source: §8.1, `eq:protocol-density`. -/
-theorem rectangularTraceNorm_partialTraceRight_sub_product_reference_le
+theorem traceNorm_partialTraceRight_sub_product_reference_le
     (Ψ : EuclideanSpace ℂ (a × b)) (Ω : EuclideanSpace ℂ a)
     (Ξ : EuclideanSpace ℂ b) (hΨ : ‖Ψ‖ ≤ 1) (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct Ψ Ψ) - euclideanOuterProduct Ω Ω) ≤
         2 * ‖Ψ - euclideanTensorVector Ω Ξ‖ + (1 - ‖Ξ‖ ^ 2) := by
   have href : ‖euclideanTensorVector Ω Ξ‖ ≤ 1 := by
     simpa only [norm_euclideanTensorVector, hΩ, one_mul] using hΞ
   calc
-    _ = rectangularTraceNorm
+    _ = traceNorm
         ((partialTraceRight (euclideanOuterProduct Ψ Ψ) -
           partialTraceRight (euclideanOuterProduct
             (euclideanTensorVector Ω Ξ) (euclideanTensorVector Ω Ξ))) +
           (partialTraceRight (euclideanOuterProduct
             (euclideanTensorVector Ω Ξ) (euclideanTensorVector Ω Ξ)) -
             euclideanOuterProduct Ω Ω)) := by rw [sub_add_sub_cancel]
-    _ ≤ _ := (rectangularTraceNorm_add_le _ _).trans
+    _ ≤ _ := (traceNorm_add_le _ _).trans
       (add_le_add
-        (rectangularTraceNorm_partialTraceRight_pure_density_sub_le_two
+        (traceNorm_partialTraceRight_pure_density_sub_le_two
           Ψ (euclideanTensorVector Ω Ξ) hΨ href)
-        (rectangularTraceNorm_product_reference_sub_le Ω Ξ hΩ hΞ))
+        (traceNorm_product_reference_sub_le Ω Ξ hΩ hΞ))
 
 /-- If `Ψ` is within `ε` of a unit physical vector tensored with a private
 vector of norm in `[1 - δ, 1]`, its physical density error is at most
 `2ε + 2δ`. The hypotheses imply nonnegative error budgets; no condition
 `δ ≤ 1` is needed. Source: §8.1, `eq:protocol-density`. -/
-theorem rectangularTraceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
+theorem traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
     (Ψ : EuclideanSpace ℂ (a × b)) (Ω : EuclideanSpace ℂ a)
     (Ξ : EuclideanSpace ℂ b) (hΨ : ‖Ψ‖ ≤ 1) (hΩ : ‖Ω‖ = 1)
     (hΞ : ‖Ξ‖ ≤ 1) {ε δ : ℝ}
     (herror : ‖Ψ - euclideanTensorVector Ω Ξ‖ ≤ ε) (hlower : 1 - δ ≤ ‖Ξ‖) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct Ψ Ψ) - euclideanOuterProduct Ω Ω) ≤
         2 * ε + 2 * δ := by
-  refine (rectangularTraceNorm_partialTraceRight_sub_product_reference_le
+  refine (traceNorm_partialTraceRight_sub_product_reference_le
     Ψ Ω Ξ hΨ hΩ hΞ).trans ?_
   nlinarith [sq_nonneg (‖Ξ‖ - 1)]
 
 /-- An arbitrary compressed operator adds only its own absolute error to the
 product-reference density estimate. Positivity and Hermiticity of `σ` are
 not assumed. Source: `eq:protocol-density` and `eq:compressed-density`. -/
-theorem rectangularTraceNorm_sub_pure_le_of_product_reference
+theorem traceNorm_sub_pure_le_of_product_reference
     (σ : Matrix a a ℂ) (Ψ : EuclideanSpace ℂ (a × b))
     (Ω : EuclideanSpace ℂ a) (Ξ : EuclideanSpace ℂ b)
     (hΨ : ‖Ψ‖ ≤ 1) (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ ≤ 1) {ε δ κ : ℝ}
     (herror : ‖Ψ - euclideanTensorVector Ω Ξ‖ ≤ ε) (hlower : 1 - δ ≤ ‖Ξ‖)
-    (hcompression : rectangularTraceNorm
+    (hcompression : traceNorm
       (σ - partialTraceRight (euclideanOuterProduct Ψ Ψ)) ≤ κ) :
-    rectangularTraceNorm (σ - euclideanOuterProduct Ω Ω) ≤ κ + 2 * ε + 2 * δ := by
+    traceNorm (σ - euclideanOuterProduct Ω Ω) ≤ κ + 2 * ε + 2 * δ := by
   calc
-    _ = rectangularTraceNorm
+    _ = traceNorm
         ((σ - partialTraceRight (euclideanOuterProduct Ψ Ψ)) +
           (partialTraceRight (euclideanOuterProduct Ψ Ψ) -
             euclideanOuterProduct Ω Ω)) := by rw [sub_add_sub_cancel]
-    _ ≤ κ + (2 * ε + 2 * δ) := (rectangularTraceNorm_add_le _ _).trans
+    _ ≤ κ + (2 * ε + 2 * δ) := (traceNorm_add_le _ _).trans
       (add_le_add hcompression
-        (rectangularTraceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
+        (traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
           Ψ Ω Ξ hΨ hΩ hΞ herror hlower))
     _ = _ := by ring
 

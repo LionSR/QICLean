@@ -123,8 +123,8 @@ theorem integrable_actualGaussianBranch_and_integral_le (w : SourceCircuit X Y)
     let ψ : EuclideanSpace ℂ (Config X) := Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1)
     let M := fun ω : SourceGaussianSamples w k ↦ partialTraceRight
       (K * gaussianSchmidtBranchDensity (correctedMask w S) w S k lam E F ω ψ ψ ξ ζ * Kᴴ)
-    Integrable (fun ω ↦ rectangularTraceNorm (M ω)) (sourceGaussianLaw w k) ∧
-      (∫ ω, rectangularTraceNorm (M ω) ∂sourceGaussianLaw w k) ≤
+    Integrable (fun ω ↦ traceNorm (M ω)) (sourceGaussianLaw w k) ∧
+      (∫ ω, traceNorm (M ω) ∂sourceGaussianLaw w k) ≤
         (Fintype.card (RegionConfig (fun p ↦ Fin (d p)) A) : ℝ) ^ 2 *
           (k : ℝ) ^ (-(S.card : ℝ) / 2) := by
   intro A K ψ M
@@ -145,18 +145,18 @@ theorem integrable_actualGaussianBranch_and_integral_le (w : SourceCircuit X Y)
   let KE : Matrix (ComplConfig (fun p ↦ Fin (d p)) A × ComplConfig G A)
       (ComplConfig (affectedSides (fun p ↦ decide (p ∈ A)) Y) {true}) ℂ :=
     (exteriorSidePartyEquiv A e).symm.toPEquiv.toMatrix
-  let ξ₀ := fun s : S ↦ choiceAt (correctedMask w S) w ξ s.1.1
-    (isTouched_of_source_endpoint (correctedMask w S) w s.1 (hS s.1 s.2))
-  let ζ₀ := fun s : S ↦ choiceAt (correctedMask w S) w ζ s.1.1
-    (isTouched_of_source_endpoint (correctedMask w S) w s.1 (hS s.1 s.2))
+  let ξ₀ := fun s : S ↦ choiceAt (correctedMask w S) w ξ s.val.1
+    (isTouched_of_source_endpoint (correctedMask w S) w s.val (hS s.val s.property))
+  let ζ₀ := fun s : S ↦ choiceAt (correctedMask w S) w ζ s.val.1
+    (isTouched_of_source_endpoint (correctedMask w S) w s.val (hS s.val s.property))
   let coeff := fun (u : CorrectedSchmidtCoordinates w S × CorrectedSchmidtCoordinates w S)
       (ω : SourceGaussianSamples w k) ↦
-    ∏ s : S, sourceCorrection k (lam s.1 (ξ₀ s)) (lam s.1 (ζ₀ s))
-      (ω s.1 (ξ₀ s, ζ₀ s)) (u.1 s) (u.2 s)
+    ∏ s : S, sourceCorrection k (lam s.val (ξ₀ s)) (lam s.val (ζ₀ s))
+      (ω s.val (ξ₀ s, ζ₀ s)) (u.1 s) (u.2 s)
   let N := fun ω ↦ Word.separatedPhysicalDensity KA c c' FI FI' tau tau' KE d' d'' Gr Gr'
     (fun u ↦ coeff u ω)
-  have hN : Integrable (fun ω ↦ rectangularTraceNorm (N ω)) (sourceGaussianLaw w k) ∧
-      (∫ ω, rectangularTraceNorm (N ω) ∂sourceGaussianLaw w k) ≤
+  have hN : Integrable (fun ω ↦ traceNorm (N ω)) (sourceGaussianLaw w k) ∧
+      (∫ ω, traceNorm (N ω) ∂sourceGaussianLaw w k) ≤
         (Fintype.card (RegionConfig (fun p ↦ Fin (d p)) A) : ℝ) ^ 2 *
           (k : ℝ) ^ (-(S.card : ℝ) / 2) :=
     integrable_gaussianSeparatedPhysicalDensity_and_integral_le w k hk S ξ₀ ζ₀ lam hnonneg hmass

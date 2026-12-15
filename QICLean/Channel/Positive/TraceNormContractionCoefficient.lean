@@ -119,7 +119,7 @@ theorem traceNorm_sum_product_smul_le
   calc
     traceNorm (∑ x, (l x.1 * m x.2 : ℂ) • A x)
         ≤ ∑ x : Fin D × Fin D, traceNorm ((l x.1 * m x.2 : ℂ) • A x) :=
-      traceNorm_sum_le _
+      traceNorm_sum_le _ _
     _ = ∑ x : Fin D × Fin D, l x.1 * m x.2 * traceNorm (A x) := by
       refine Finset.sum_congr rfl fun x _ ↦ ?_
       rw [traceNorm_smul, norm_mul, Complex.norm_real, Complex.norm_real,
@@ -209,7 +209,7 @@ theorem traceNorm_linearMap_le_sum_entry
     _ = traceNorm (∑ x : Fin D × Fin D,
         T (A x.1 x.2 • Matrix.single x.1 x.2 1)) := by rw [map_sum]
     _ ≤ ∑ x : Fin D × Fin D,
-        traceNorm (T (A x.1 x.2 • Matrix.single x.1 x.2 1)) := traceNorm_sum_le _
+        traceNorm (T (A x.1 x.2 • Matrix.single x.1 x.2 1)) := traceNorm_sum_le _ _
     _ = ∑ x : Fin D × Fin D,
         ‖A x.1 x.2‖ * traceNorm (T (Matrix.single x.1 x.2 1)) := by
       refine Finset.sum_congr rfl fun x _ ↦ ?_

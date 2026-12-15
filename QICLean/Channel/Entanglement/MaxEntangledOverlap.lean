@@ -41,11 +41,11 @@ and from half the trace norm `Matrix.traceDistance`.
 * `Matrix.maxEntangledOverlap_sum_le_sum_trace_re_div_of_isPPT`: unnormalized
   finite-sum cap for PPT families.
 * `Matrix.abs_maxEntangledOverlap_sub_le`:
-  `|maxEntangledOverlap d σ - maxEntangledOverlap d τ| ≤ rectangularTraceNorm (σ - τ)`.
+  `|maxEntangledOverlap d σ - maxEntangledOverlap d τ| ≤ traceNorm (σ - τ)`.
 * `Matrix.abs_one_sub_maxEntangledOverlap_le`:
-  `|1 - maxEntangledOverlap d σ| ≤ rectangularTraceNorm (σ - omegaProj d)` for `d > 0`.
-* `Matrix.one_sub_one_div_le_rectangularTraceNorm_sub_omegaProj_of_isPPT`:
-  `1 - 1 / d ≤ rectangularTraceNorm (σ - omegaProj d)` for any normalized PPT
+  `|1 - maxEntangledOverlap d σ| ≤ traceNorm (σ - omegaProj d)` for `d > 0`.
+* `Matrix.one_sub_one_div_le_traceNorm_sub_omegaProj_of_isPPT`:
+  `1 - 1 / d ≤ traceNorm (σ - omegaProj d)` for any normalized PPT
   matrix and `d > 0`.
 * `Matrix.continuous_maxEntangledOverlap`: continuity of the overlap functional.
 -/
@@ -236,55 +236,55 @@ theorem maxEntangledOverlap_sum_le_sum_trace_re_div_of_isPPT {ι : Type*} {d : �
 
 /-- **Overlap Lipschitz bound in the full trace norm.** For arbitrary bipartite matrices `σ, τ`,
 the difference of their maximally entangled overlaps is bounded by
-`rectangularTraceNorm (σ - τ)`. -/
+`traceNorm (σ - τ)`. -/
 theorem abs_maxEntangledOverlap_sub_le (d : ℕ)
     (σ τ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    |maxEntangledOverlap d σ - maxEntangledOverlap d τ| ≤ rectangularTraceNorm (σ - τ) := by
+    |maxEntangledOverlap d σ - maxEntangledOverlap d τ| ≤ traceNorm (σ - τ) := by
   rw [← maxEntangledOverlap_sub, maxEntangledOverlap]
   calc
     |((omegaProj d * (σ - τ)).trace).re| ≤ ‖(omegaProj d * (σ - τ)).trace‖ :=
       Complex.abs_re_le_norm _
     _ = ‖((σ - τ) * omegaProj d).trace‖ := by rw [Matrix.trace_mul_comm]
-    _ ≤ ‖omegaProj d‖ * rectangularTraceNorm (σ - τ) :=
-      norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (σ - τ) (omegaProj d)
-    _ ≤ 1 * rectangularTraceNorm (σ - τ) :=
-      mul_le_mul_of_nonneg_right (l2_opNorm_omegaProj_le_one d) (rectangularTraceNorm_nonneg _)
-    _ = rectangularTraceNorm (σ - τ) := one_mul _
+    _ ≤ ‖omegaProj d‖ * traceNorm (σ - τ) :=
+      norm_trace_mul_le_l2_opNorm_mul_traceNorm (σ - τ) (omegaProj d)
+    _ ≤ 1 * traceNorm (σ - τ) :=
+      mul_le_mul_of_nonneg_right (l2_opNorm_omegaProj_le_one d) (traceNorm_nonneg _)
+    _ = traceNorm (σ - τ) := one_mul _
 
 /-- For `d > 0`, the overlap deficit `|1 - maxEntangledOverlap d σ|` is bounded by the full
-trace norm `rectangularTraceNorm (σ - omegaProj d)`. -/
+trace norm `traceNorm (σ - omegaProj d)`. -/
 theorem abs_one_sub_maxEntangledOverlap_le {d : ℕ} (hd : 0 < d)
     (σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    |1 - maxEntangledOverlap d σ| ≤ rectangularTraceNorm (σ - omegaProj d) := by
+    |1 - maxEntangledOverlap d σ| ≤ traceNorm (σ - omegaProj d) := by
   have h := abs_maxEntangledOverlap_sub_le d σ (omegaProj d)
   rw [maxEntangledOverlap_omegaProj hd, abs_sub_comm] at h
   exact h
 
-/-- For `d > 0`, `1 - rectangularTraceNorm (σ - omegaProj d) ≤ maxEntangledOverlap d σ`. -/
-theorem one_sub_rectangularTraceNorm_le_maxEntangledOverlap {d : ℕ} (hd : 0 < d)
+/-- For `d > 0`, `1 - traceNorm (σ - omegaProj d) ≤ maxEntangledOverlap d σ`. -/
+theorem one_sub_traceNorm_le_maxEntangledOverlap {d : ℕ} (hd : 0 < d)
     (σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    1 - rectangularTraceNorm (σ - omegaProj d) ≤ maxEntangledOverlap d σ := by
+    1 - traceNorm (σ - omegaProj d) ≤ maxEntangledOverlap d σ := by
   have h := (abs_le.mp (abs_one_sub_maxEntangledOverlap_le hd σ)).2
   linarith
 
 /-- **PPT trace-norm gap from the maximally entangled state.** Any normalized PPT matrix
 on `ℂ^d ⊗ ℂ^d` with `d > 0` is separated from `|Ω_d⟩⟨Ω_d|` in full trace norm by at least
 `1 - 1 / d`. -/
-theorem one_sub_one_div_le_rectangularTraceNorm_sub_omegaProj_of_isPPT {d : ℕ} (hd : 0 < d)
+theorem one_sub_one_div_le_traceNorm_sub_omegaProj_of_isPPT {d : ℕ} (hd : 0 < d)
     {σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hσ : σ.IsPPT) (htr : σ.trace = 1) :
-    1 - 1 / (d : ℝ) ≤ rectangularTraceNorm (σ - omegaProj d) := by
+    1 - 1 / (d : ℝ) ≤ traceNorm (σ - omegaProj d) := by
   have h1 := maxEntangledOverlap_le_one_div_of_isPPT hd hσ htr
-  have h2 := one_sub_rectangularTraceNorm_le_maxEntangledOverlap hd σ
+  have h2 := one_sub_traceNorm_le_maxEntangledOverlap hd σ
   linarith
 
 /-- **Pure-target Fuchs–van de Graaf upper bound for the maximally entangled state.**
 For every positive semidefinite trace-one bipartite state `σ` on `ℂ^d ⊗ ℂ^d` (`d > 0`),
 
-  `rectangularTraceNorm (σ - omegaProj d) ≤ 2 * Real.sqrt (1 - maxEntangledOverlap d σ)`. -/
-theorem rectangularTraceNorm_sub_omegaProj_le_two_sqrt {d : ℕ} (hd : 0 < d)
+  `traceNorm (σ - omegaProj d) ≤ 2 * Real.sqrt (1 - maxEntangledOverlap d σ)`. -/
+theorem traceNorm_sub_omegaProj_le_two_sqrt {d : ℕ} (hd : 0 < d)
     {σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
-    rectangularTraceNorm (σ - omegaProj d) ≤
+    traceNorm (σ - omegaProj d) ≤
       2 * Real.sqrt (1 - maxEntangledOverlap d σ) := by
   classical
   let hH := hσ.isHermitian
@@ -354,19 +354,19 @@ theorem rectangularTraceNorm_sub_omegaProj_le_two_sqrt {d : ℕ} (hd : 0 < d)
       ← Finset.sum_smul]
     have hsumC : (∑ i, (μ i : ℂ)) = 1 := by exact_mod_cast hsum_μ
     rw [hsumC, one_smul]
-  have htri : rectangularTraceNorm (σ - omegaProj d) ≤
-      ∑ i, μ i * rectangularTraceNorm
+  have htri : traceNorm (σ - omegaProj d) ≤
+      ∑ i, μ i * traceNorm
         (vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) - omegaProj d) := by
     rw [hdiff]
-    refine (rectangularTraceNorm_sum_smul_le Finset.univ (fun i ↦ (μ i : ℂ)) _).trans ?_
+    refine (traceNorm_sum_smul_le Finset.univ (fun i ↦ (μ i : ℂ)) _).trans ?_
     refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [Complex.norm_real, Real.norm_of_nonneg (hμ_nonneg i)]
   have hpure : ∀ i,
-      rectangularTraceNorm
+      traceNorm
           (vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) - omegaProj d) =
         2 * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) := by
     intro i
-    rw [rectangularTraceNorm_eq_re_trace_abs, hω_proj]
+    rw [traceNorm_eq_re_trace_abs, hω_proj]
     have h1 := re_trace_abs_vecMulVec_sub_smul_eq (b i) ω (b.orthonormal.1 i) hω_norm 1 zero_le_one
     simp only [one_smul, sub_self, zero_pow two_ne_zero, zero_add, one_mul] at h1
     rw [h1, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
@@ -424,7 +424,7 @@ theorem rectangularTraceNorm_sub_omegaProj_le_two_sqrt {d : ℕ} (hd : 0 < d)
       Real.sqrt (1 - maxEntangledOverlap d σ) :=
     Real.le_sqrt_of_sq_le hcs
   calc
-    rectangularTraceNorm (σ - omegaProj d)
+    traceNorm (σ - omegaProj d)
       ≤ ∑ i, μ i * (2 * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2)) := by
           simpa only [hpure] using htri
     _ = 2 * ∑ i, μ i * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) := by

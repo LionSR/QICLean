@@ -46,10 +46,10 @@ private theorem conditionalSlice_one_eq_partialTraceLeft (ρ : BiMat a r) :
 /-- If a tested Hermitian observable is between `-s I` and `s I`, its conditional
 slice against a positive bipartite input has trace norm at most `s tr ρ`.
 This holds for singular marginals and for unnormalized inputs. -/
-theorem rectangularTraceNorm_conditionalSlice_le_of_order {ρ : BiMat a r} {F : Mat a}
+theorem traceNorm_conditionalSlice_le_of_order {ρ : BiMat a r} {F : Mat a}
     (hρ : ρ.PosSemidef) {s : ℝ} (hlo : ((s : ℂ) • 1 + F).PosSemidef)
     (hhi : ((s : ℂ) • 1 - F).PosSemidef) :
-    rectangularTraceNorm (conditionalSlice ρ F) ≤ s * ρ.trace.re := by
+    traceNorm (conditionalSlice ρ F) ≤ s * ρ.trace.re := by
   let L := conditionalSliceLM ρ
   let P := (1 / 2 : ℂ) • L ((s : ℂ) • 1 + F)
   let N := (1 / 2 : ℂ) • L ((s : ℂ) • 1 - F)
@@ -76,7 +76,7 @@ theorem rectangularTraceNorm_conditionalSlice_le_of_order {ρ : BiMat a r} {F : 
     change (L F).IsHermitian
     rw [← hd]
     exact hP.isHermitian.sub hN.isHermitian
-  apply (hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub hH _).2
+  apply (hermitian_traceNorm_le_iff_exists_posSemidef_sub hH _).2
   refine ⟨P, N, hP, hN, hd.symm, le_of_eq ?_⟩
   have htr := congrArg (fun X : Mat r ↦ X.trace.re) hs
   simpa only [trace_add, Complex.add_re, trace_smul, smul_eq_mul, Complex.mul_re,
@@ -129,30 +129,30 @@ preparation separation. No channel normalization is needed for this estimate. -/
 theorem binaryMeasurePrepare_reference_mixture_upper [Nonempty (Fin a)] {E : Mat a}
     (hE : E.IsHermitian) (A B : Mat b) (c : ℝ) {ρ : BiMat a r}
     (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
-    rectangularTraceNorm (tensorMapId (binaryMeasurePrepare E A B) ρ -
+    traceNorm (tensorMapId (binaryMeasurePrepare E A B) ρ -
       tensorMapId (tracePrepareMap (α := Fin a)
         (((1 - c : ℝ) : ℂ) • A + (c : ℂ) • B)) ρ) ≤
       max (c - minEigenvalue hE) (maxEigenvalue hE - c) * traceNorm (B - A) := by
   obtain ⟨hlo, hhi⟩ := centeredEffect_posSemidef_bounds hE c
-  have hy := rectangularTraceNorm_conditionalSlice_le_of_order hρ hlo hhi
+  have hy := traceNorm_conditionalSlice_le_of_order hρ hlo hhi
   rw [ht, Complex.one_re, mul_one] at hy
-  rw [tensorMapId_binaryMeasurePrepare_sub_mixture, rectangularTraceNorm_kronecker,
-    rectangularTraceNorm_square, mul_comm (traceNorm _)]
+  rw [tensorMapId_binaryMeasurePrepare_sub_mixture, traceNorm_kronecker,
+    mul_comm (traceNorm _)]
   exact mul_le_mul_of_nonneg_right hy (traceNorm_nonneg _)
 
 private theorem reference_error_product_input {E : Mat a} (A B D : Mat b)
     (P : Mat a) (hP : P ∈ densityMatrices a) (R : Mat r) (hR : R ∈ densityMatrices r) :
-    rectangularTraceNorm (tensorMapId (binaryMeasurePrepare E A B) (P ⊗ₖ R) -
+    traceNorm (tensorMapId (binaryMeasurePrepare E A B) (P ⊗ₖ R) -
       tensorMapId (tracePrepareMap (α := Fin a) D) (P ⊗ₖ R)) =
         traceNorm (binaryMeasurePrepare E A B P - D) := by
   rw [tensorMapId_kronecker, tensorMapId_kronecker, tracePrepareMap_apply, hP.2, one_smul]
-  change rectangularTraceNorm ((binaryMeasurePrepare E A B P) ⊗ₖ R - D ⊗ₖ R) = _
+  change traceNorm ((binaryMeasurePrepare E A B P) ⊗ₖ R - D ⊗ₖ R) = _
   rw [show (binaryMeasurePrepare E A B P) ⊗ₖ R - D ⊗ₖ R =
       (binaryMeasurePrepare E A B P - D) ⊗ₖ R by
         ext ⟨i, k⟩ ⟨j, l⟩
         simp [kroneckerMap_apply, sub_mul],
-    rectangularTraceNorm_kronecker, rectangularTraceNorm_square,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hR.1, hR.2, Complex.one_re, mul_one]
+    traceNorm_kronecker,
+    traceNorm_eq_re_trace_of_posSemidef hR.1, hR.2, Complex.one_re, mul_one]
 
 /-- The bound for any fixed mixture parameter is attained by a product density input
 for every nonzero reference dimension. Its first factor can be chosen at an extreme
@@ -162,7 +162,7 @@ theorem binaryMeasurePrepare_reference_mixture_attains [Nonempty (Fin a)]
     ∃ P ∈ densityMatrices a, ∃ R ∈ densityMatrices r,
       ((E * P).trace.re = minEigenvalue hE.isHermitian ∨
         (E * P).trace.re = maxEigenvalue hE.isHermitian) ∧
-      rectangularTraceNorm (tensorMapId (binaryMeasurePrepare E A B) (P ⊗ₖ R) -
+      traceNorm (tensorMapId (binaryMeasurePrepare E A B) (P ⊗ₖ R) -
         tensorMapId (tracePrepareMap (α := Fin a)
           (((1 - c : ℝ) : ℂ) • A + (c : ℂ) • B)) (P ⊗ₖ R)) =
         max (c - minEigenvalue hE.isHermitian) (maxEigenvalue hE.isHermitian - c) *
@@ -212,11 +212,11 @@ theorem binaryMeasurePrepare_reference_midpoint_minimax [Nonempty (Fin a)]
     C ∈ densityMatrices b ∧
       IsLeast {q : ℝ | ∃ D : Mat b, ∀ (k : ℕ) (ρ : BiMat a k),
         ρ.PosSemidef → ρ.trace = 1 →
-        rectangularTraceNorm (tensorMapId T ρ -
+        traceNorm (tensorMapId T ρ -
           tensorMapId (tracePrepareMap (α := Fin a) D) ρ) ≤ q}
         (traceMemoryCoefficient T) ∧
       ∀ (k : ℕ) (ρ : BiMat a k), ρ.PosSemidef → ρ.trace = 1 →
-        rectangularTraceNorm (tensorMapId T ρ -
+        traceNorm (tensorMapId T ρ -
           tensorMapId (tracePrepareMap (α := Fin a) C) ρ) ≤ traceMemoryCoefficient T := by
   dsimp only
   let m := minEigenvalue hE.isHermitian
@@ -226,7 +226,7 @@ theorem binaryMeasurePrepare_reference_midpoint_minimax [Nonempty (Fin a)]
   let T := binaryMeasurePrepare E A B
   obtain ⟨hC, hleast, _⟩ := binaryMeasurePrepare_midpoint_minimax hE hEc hA hB
   have hup (k : ℕ) (ρ : BiMat a k) (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
-      rectangularTraceNorm (tensorMapId T ρ -
+      traceNorm (tensorMapId T ρ -
         tensorMapId (tracePrepareMap (α := Fin a) C) ρ) ≤ traceMemoryCoefficient T := by
     refine (binaryMeasurePrepare_reference_mixture_upper hE.isHermitian A B c hρ ht).trans_eq ?_
     change max (c - m) (M - c) * traceNorm (B - A) = traceMemoryCoefficient T

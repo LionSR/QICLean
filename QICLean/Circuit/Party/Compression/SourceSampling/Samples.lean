@@ -43,7 +43,7 @@ the pair of cardinalities of these two bases, as in `Matrix.exists_schmidtFrames
 * `QuantumCircuit.Party.SourceCircuit.sampledSourceMatrix_eq_endpoint_average`.
 * `QuantumCircuit.Party.SourceCircuit.sourceGaussianCorrection_eq_kroneckerSandwich`.
 * `QuantumCircuit.Party.SourceCircuit.physical_sampledSourceMatrix_sub_eq_sum`,
-  `QuantumCircuit.Party.SourceCircuit.rectangularTraceNorm_physical_sampledSourceMatrix_sub_le`.
+  `QuantumCircuit.Party.SourceCircuit.traceNorm_physical_sampledSourceMatrix_sub_le`.
 
 ## References
 
@@ -205,17 +205,17 @@ open Classical in
 the nonempty physical corrected terms**, with no factor depending on the discarded factor.
 Source: Theorem 5.2, `eq:compression-total-error`, `04-compression.tex`, lines 338–383 and
 540–551. -/
-theorem rectangularTraceNorm_physical_sampledSourceMatrix_sub_le [Fintype Phys] [DecidableEq Phys]
+theorem traceNorm_physical_sampledSourceMatrix_sub_le [Fintype Phys] [DecidableEq Phys]
     (K : Matrix (Phys × Env) (Config Y) ℂ) (ρ : Matrix (Config X) (Config X) ℂ)
     (ω : SourceGaussianSamples w k) :
-    rectangularTraceNorm
+    traceNorm
         (physicalSourceReplacedDensity w (fun e ξ ζ ↦ sampledSourceMatrix w k lam E F e ξ ζ ω) K ρ -
           physicalDensity w K ρ) ≤
       ∑ S ∈ (Finset.univ : Finset (Finset w.sourceLocations)).erase ∅,
-        rectangularTraceNorm
+        traceNorm
           (physicalCorrectedSourceTerm w S (sourceGaussianCorrection w k lam E F ω) K ρ) := by
   rw [physical_sampledSourceMatrix_sub_eq_sum]
-  exact rectangularTraceNorm_sum_le _ _
+  exact traceNorm_sum_le _ _
 
 end SourceCircuit
 

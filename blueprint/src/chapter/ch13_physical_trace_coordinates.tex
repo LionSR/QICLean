@@ -4,11 +4,11 @@
 We record the coordinate and integrability facts used to estimate physical
 output operators in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
 \texttt{04-compression.tex}, lines 383--549. The matrices need not be positive
-or self-adjoint. All norms denoted by $\|\cdot\|_1$ are rectangular trace norms.
+or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
 
 \begin{theorem}[Isometric coordinates and the reduced trace norm]
     \label{thm:physical_trace_isometries}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_isometries}
+    \lean{Matrix.traceNorm_partialTraceRight_isometries}
     \leanok
     Let $X,Y,D,E$ be finite index sets and let
     $U:\C^X\to\C^Y$ and $V:\C^D\to\C^E$ satisfy
@@ -34,7 +34,7 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are rectangular trace norms.
     \label{thm:physical_trace_basis_independence}
     \lean{OrthonormalBasis.tensorProduct_basisChange}
     \lean{OrthonormalBasis.tensorProduct_rankOne_basisChange}
-    \lean{OrthonormalBasis.rectangularTraceNorm_partialTrace_sum_rankOne_basis_eq}
+    \lean{OrthonormalBasis.traceNorm_partialTrace_sum_rankOne_basis_eq}
     \leanok
     \uses{thm:physical_trace_isometries}
     Let $\mathcal H,\mathcal K$ be complex inner-product spaces with finite
@@ -71,7 +71,7 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are rectangular trace norms.
 \begin{theorem}[Reconstruction from rectangular blocks]
     \label{thm:physical_trace_block_reconstruction}
     \lean{Matrix.eq_sum_single_kronecker_submatrix}
-    \lean{Matrix.rectangularTraceNorm_le_sum_submatrix}
+    \lean{Matrix.traceNorm_le_sum_submatrix}
     \leanok
     Let $M$ have rows indexed by $X\times I$ and columns indexed by
     $Y\times J$, where $X,Y$ are finite. Put
@@ -116,7 +116,7 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are rectangular trace norms.
 
 \begin{theorem}[An averaged block bound]
     \label{thm:physical_trace_integral_blocks}
-    \lean{Matrix.integral_rectangularTraceNorm_le_sum_submatrix}
+    \lean{Matrix.integral_traceNorm_le_sum_submatrix}
     \leanok
     \uses{thm:physical_trace_block_reconstruction}
     Let $(\Omega,\mu)$ be a measure space and let
@@ -144,8 +144,8 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are rectangular trace norms.
 
 \begin{theorem}[Integrability of finite matrix combinations]
     \label{thm:physical_trace_matrix_integrability}
-    \lean{ProbabilityTheory.integrable_rectangularTraceNorm_sum}
-    \lean{ProbabilityTheory.integrable_rectangularTraceNorm_sum_of_memLp_two}
+    \lean{ProbabilityTheory.integrable_traceNorm_sum}
+    \lean{ProbabilityTheory.integrable_traceNorm_sum_of_memLp_two}
     \leanok
     Let $\mu$ be a finite measure, let $J$ be finite, and fix finite
     rectangular complex matrices $A_j$. Suppose the scalar functions

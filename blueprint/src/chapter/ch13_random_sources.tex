@@ -175,19 +175,15 @@ Hilbert--Schmidt square.
 
 \subsection{Rectangular trace-norm comparisons}
 
-\begin{theorem}[Attained duality for the rectangular trace norm]
+\begin{theorem}[Attained contraction duality for the trace norm]
     \label{thm:random_trace_duality}
-    \lean{Matrix.rectangularTraceNorm}
-    \lean{Matrix.rectangularTraceNorm_square}
-    \lean{Matrix.rectangularTraceNorm_eq_sum_sqrt_eigenvalues}
-    \lean{Matrix.norm_trace_conjTranspose_mul_le_rectangularTraceNorm}
+    \lean{Matrix.norm_trace_conjTranspose_mul_le_traceNorm}
     \lean{Matrix.exists_contraction_trace_conjTranspose_mul_eq}
     \leanok
-    For a complex rectangular matrix $A$, let $\lVert A\rVert_1$ be the sum
-    of its singular values. Equivalently,
-    $\lVert A\rVert_1=\sum_j\sqrt{\lambda_j(A^\dagger A)}$; for square
-    matrices this is the trace norm. Every rectangular contraction $U$
-    of the same size satisfies
+    \uses{def:trace_norm, lem:trace_norm_sqrt_matrix_eigenvalues}
+    For any finite rectangular complex matrix $A$ with trace norm
+    $\lVert A\rVert_1$ (Definition~\ref{def:trace_norm}), every rectangular
+    contraction $U$ of the same size satisfies
     $|\tr(A^\dagger U)|\leq\lVert A\rVert_1$, and some such $U$ satisfies
     $\tr(A^\dagger U)=\lVert A\rVert_1$.
     This is the trace-norm duality used in
@@ -208,7 +204,7 @@ Hilbert--Schmidt square.
 
 \begin{theorem}[H\"older bound for the rectangular trace norm]
     \label{thm:random_trace_holder}
-    \lean{Matrix.rectangularTraceNorm_mul_transpose_le}
+    \lean{Matrix.traceNorm_mul_transpose_le}
     \leanok
     \uses{thm:random_trace_duality}
     For complex matrices $A$ of size $m\times p$ and $B$ of size $n\times p$,
@@ -260,7 +256,7 @@ Hilbert--Schmidt square.
 
 \begin{theorem}[Two-weight quarter-power comparisons]
     \label{thm:random_quarter_weights}
-    \lean{Matrix.rectangularTraceNorm_halfWeighted_le}
+    \lean{Matrix.traceNorm_halfWeighted_le}
     \lean{Matrix.frobeniusNormSq_rpow_quarter_mul_le_one}
     \leanok
     For nonnegative diagonal probability matrices $\tau,\widetilde\tau$
@@ -301,9 +297,9 @@ Hilbert--Schmidt square.
 \begin{theorem}[Exterior contractions and discarded registers]
     \label{thm:random_exterior_contraction}
     \lean{Matrix.trace_partialTraceRight_conjTranspose_mul}
-    \lean{Matrix.rectangularTraceNorm_mul_conjTranspose_le}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_le}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le}
+    \lean{Matrix.traceNorm_mul_conjTranspose_le}
+    \lean{Matrix.traceNorm_partialTraceRight_le}
+    \lean{Matrix.traceNorm_partialTraceRight_mul_conjTranspose_le}
     \leanok
     Let $Z$ be an arbitrary rectangular matrix. Let $K$ and
     $\widetilde K$ be contractions from its respective output and input
@@ -332,7 +328,7 @@ Hilbert--Schmidt square.
 
 \begin{lemma}[Trace-norm contraction under completely positive maps]
     \label{lem:random_kraus_trace_norm_contraction}
-    \lean{KrausFamily.IsTP.rectangularTraceNorm_map_le}
+    \lean{KrausFamily.IsTP.traceNorm_map_le}
     \leanok
     \uses{def:kraus_family, thm:random_exterior_contraction}
     Let $(K_\omega)_\omega$ be a finite Kraus family with
@@ -541,7 +537,7 @@ Hilbert--Schmidt square.
 
 \begin{lemma}[Partial trace over the left factor contracts trace norm]
     \label{lem:partial_trace_left_trace_norm_contraction}
-    \lean{Matrix.rectangularTraceNorm_partialTraceLeft_le}
+    \lean{Matrix.traceNorm_partialTraceLeft_le}
     \leanok
     \uses{thm:random_trace_duality}
     For any complex matrix $X$ on a bipartite product space

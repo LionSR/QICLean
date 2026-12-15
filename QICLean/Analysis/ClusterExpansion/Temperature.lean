@@ -689,12 +689,12 @@ theorem norm_trace_sub_le_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε :
   calc ‖σ.trace - ρ.trace‖ = ‖(ρ - σ).trace‖ := by
         rw [← norm_neg, neg_sub, Matrix.trace_sub]
     _ = ‖((ρ - σ) * 1).trace‖ := by rw [Matrix.mul_one]
-    _ ≤ ‖(1 : Matrix n n ℂ)‖ * rectangularTraceNorm (ρ - σ) :=
-        norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (ρ - σ) 1
-    _ ≤ 1 * rectangularTraceNorm (ρ - σ) :=
-        mul_le_mul_of_nonneg_right h1 (rectangularTraceNorm_nonneg _)
+    _ ≤ ‖(1 : Matrix n n ℂ)‖ * traceNorm (ρ - σ) :=
+        norm_trace_mul_le_l2_opNorm_mul_traceNorm (ρ - σ) 1
+    _ ≤ 1 * traceNorm (ρ - σ) :=
+        mul_le_mul_of_nonneg_right h1 (traceNorm_nonneg _)
     _ = (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re := by
-        rw [one_mul, rectangularTraceNorm_eq_re_trace_abs]; rfl
+        rw [one_mul, traceNorm_eq_re_trace_abs]; rfl
     _ ≤ ε * ρ.trace.re := h
 
 -- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
@@ -762,27 +762,27 @@ theorem re_trace_sqrt_normalized_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
       field_simp [hρne, hσne]
     rw [← hc, smul_sub, sub_smul]
     abel
-  have htrσ : rectangularTraceNorm σ = σ.trace.re := by
-    rw [rectangularTraceNorm_eq_re_trace_abs, CFC.abs_of_nonneg σ hσ.nonneg]
+  have htrσ : traceNorm σ = σ.trace.re := by
+    rw [traceNorm_eq_re_trace_abs, CFC.abs_of_nonneg σ hσ.nonneg]
   have hdiff_tr : ‖σ.trace - ρ.trace‖ ≤ ε * ρ.trace.re :=
     norm_trace_sub_le_of_re_trace_sqrt_sub_le h
   have htn : (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ)ᴴ *
       (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ))).trace.re =
-      rectangularTraceNorm (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ) := by
-    rw [rectangularTraceNorm_eq_re_trace_abs]; rfl
+      traceNorm (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ) := by
+    rw [traceNorm_eq_re_trace_abs]; rfl
   rw [htn, hsplit]
-  calc rectangularTraceNorm
+  calc traceNorm
         (ρ.trace⁻¹ • (ρ - σ) + ((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ)
-      ≤ rectangularTraceNorm (ρ.trace⁻¹ • (ρ - σ)) +
-          rectangularTraceNorm (((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ) :=
-        rectangularTraceNorm_add_le _ _
-    _ = ‖ρ.trace⁻¹‖ * rectangularTraceNorm (ρ - σ) +
-          ‖(σ.trace - ρ.trace) / (ρ.trace * σ.trace)‖ * rectangularTraceNorm σ := by
-        rw [rectangularTraceNorm_smul, rectangularTraceNorm_smul]
+      ≤ traceNorm (ρ.trace⁻¹ • (ρ - σ)) +
+          traceNorm (((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ) :=
+        traceNorm_add_le _ _
+    _ = ‖ρ.trace⁻¹‖ * traceNorm (ρ - σ) +
+          ‖(σ.trace - ρ.trace) / (ρ.trace * σ.trace)‖ * traceNorm σ := by
+        rw [traceNorm_smul, traceNorm_smul]
     _ = ρ.trace.re⁻¹ * (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re +
           (‖σ.trace - ρ.trace‖ / (ρ.trace.re * σ.trace.re)) * σ.trace.re := by
         rw [norm_inv, norm_div, norm_mul, hρnorm, hσnorm, htrσ,
-          rectangularTraceNorm_eq_re_trace_abs]
+          traceNorm_eq_re_trace_abs]
         rfl
     _ ≤ ρ.trace.re⁻¹ * (ε * ρ.trace.re) +
           ((ε * ρ.trace.re) / (ρ.trace.re * σ.trace.re)) * σ.trace.re := by
