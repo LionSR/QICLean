@@ -426,21 +426,27 @@ support projection.
 
 \begin{proof}
     \leanok
-    \uses{thm:maximalSupport_of_maximalRank}
+    \uses{thm:maximalSupport_of_maximalRank, def:support_inverse_square_root,
+        thm:support_inverse_square_root_tensor_product}
     By Theorem~\ref{thm:maximalSupport_of_maximalRank}, every fixed point
     $X$ of $T$ is supported on the corner $Q\MN{D}Q$, i.e., $QXQ=X$ where
-    $Q$ is the support projection of $\rho$. Let $\rho^{+-1/2}$ be the
-    functional-calculus inverse square root of $\rho$ extended by zero on
-    $\ker(\rho)$, which satisfies $Q\rho^{+-1/2}=\rho^{+-1/2}=\rho^{+-1/2}Q$
-    and $\sqrt{\rho}\,\rho^{+-1/2}=Q=\rho^{+-1/2}\sqrt{\rho}$. Setting
+    $Q$ is the support projection of $\rho$. Let
+    $\rho^{-1/2}_{\mathrm{supp}}$ be the support inverse square root of
+    $\rho$ (Definition~\ref{def:support_inverse_square_root}), which is
+    corner-supported ($Q\rho^{-1/2}_{\mathrm{supp}}=\rho^{-1/2}_{\mathrm{supp}}
+    =\rho^{-1/2}_{\mathrm{supp}}Q$) and satisfies the cancellation identity
+    (\ref{eq:entropy_support_sqrt_cancellation}),
+    $\sqrt{\rho}\,\rho^{-1/2}_{\mathrm{supp}}
+    =\rho^{-1/2}_{\mathrm{supp}}\sqrt{\rho}=Q$. Setting
     \begin{align}
-        Y & = \rho^{+-1/2}\,X\,\rho^{+-1/2}
+        Y & = \rho^{-1/2}_{\mathrm{supp}}\,X\,\rho^{-1/2}_{\mathrm{supp}}
         \notag
     \end{align}
     directly in $\MN{D}$ gives a corner-supported matrix ($QYQ=Y$) with
     \begin{align}
         \sqrt{\rho}\,Y\,\sqrt{\rho}
-          & = (\sqrt{\rho}\,\rho^{+-1/2})\,X\,(\rho^{+-1/2}\sqrt{\rho})
+          & = (\sqrt{\rho}\,\rho^{-1/2}_{\mathrm{supp}})\,X\,
+              (\rho^{-1/2}_{\mathrm{supp}}\sqrt{\rho})
           = QXQ = X.
         \notag
     \end{align}
