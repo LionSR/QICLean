@@ -43,7 +43,7 @@ variable {ι ι' n : Type*} [Fintype ι] [Fintype ι'] [Fintype n] [DecidableEq 
 /-- Relabelling the index set of a finite family by a bijection does not change its
 transfer map. -/
 theorem transferMap_reindexPhysical_equiv (e : ι' ≃ ι) (A : ι → Matrix n n ℂ) :
-    transferMap (reindexPhysical e A) = transferMap A := by
+    mapLM (reindexPhysical e A) = mapLM A := by
   ext X : 1
   simp only [transferMap_apply, reindexPhysical]
   exact e.sum_comp fun i => A i * X * (A i)ᴴ

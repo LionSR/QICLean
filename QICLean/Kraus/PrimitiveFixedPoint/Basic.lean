@@ -267,17 +267,17 @@ theorem Kraus.HasComplementaryFixedPointGap.transferMap_pow_tendsto_fixedPointPr
     [NeZero D] {A : ι → Matrix (Fin D) (Fin D) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-    Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
+    Tendsto (fun n : ℕ => Φ ((Kraus.mapLM A) ^ n)) atTop
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
   have hlim : Tendsto (fun n : ℕ => Φ (fixedPointProj ρ hP.trace_ne_zero) +
-      (Φ (Kraus.transferMap A - fixedPointProj ρ hP.trace_ne_zero)) ^ n) atTop
+      (Φ (Kraus.mapLM A - fixedPointProj ρ hP.trace_ne_zero)) ^ n) atTop
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) + 0)) :=
     tendsto_const_nhds.add hP.complement_pow_tendsto_zero
   simp only [add_zero] at hlim
   apply hlim.congr'
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-  rw [pow_eq_fixedPointProj_add_compl_pow (Kraus.transferMap A) hP.trace_ne_zero
+  rw [pow_eq_fixedPointProj_add_compl_pow (Kraus.mapLM A) hP.trace_ne_zero
     (Kraus.isTracePreservingMap_mapLM_of_isTP A hP.norm) hP.fixedPoint_is_fixed hn,
     map_add, map_pow]
 

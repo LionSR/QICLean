@@ -112,8 +112,8 @@ theorem mem_multiplicativeDomain_of_mem_fixedPoints
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : adjointMap K ρ = ρ)
     {X : Mat} (hX : X ∈ fixedPoints K) :
     X ∈ SchwarzMap.multiplicativeDomain (mapLM K) := by
-  let h_unitalKS : KadisonSchwarz.IsUnitalKraus K :=
-    by simpa [IsUnital, KadisonSchwarz.IsUnitalKraus] using h_unital
+  let h_unitalKS : Kraus.IsUnital K :=
+    by simpa [IsUnital, Kraus.IsUnital] using h_unital
   have hS : IsSchwarzMap (mapLM K) := KadisonSchwarz.krausMap_isSchwarzMap K h_unitalKS
   rw [SchwarzMap.mem_multiplicativeDomain_iff (mapLM K) hS X]
   have hXeq : map K X = X := hX

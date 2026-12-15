@@ -39,7 +39,7 @@ by the abstract positive-map simplicity theorem (Wolf Theorem 6.6). -/
 theorem fixed_eq_scalar_of_irreducible_unital
     {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (hIrr : IsIrreducibleMap (mapLM K))
     (X : MatrixAlg D)
     (hfix : mapLM K X = X) :
@@ -56,7 +56,7 @@ the faithful stationary weight is now derived internally. -/
 theorem exists_peripheral_unitary_of_irreducible_schwarz
     {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (mapLM K))
@@ -76,7 +76,7 @@ multiplicative-domain theorem (Wolf Theorem 6.6(3)). -/
 theorem map_powers_of_peripheral_unitary
     {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     {γ : ℂ}
@@ -98,7 +98,7 @@ by the abstract Schwarz theorem (Wolf Theorem 6.6(4)). -/
 theorem exists_normalized_peripheral_unitary_of_irreducible_schwarz
     {ι : Type*} [Fintype ι] {D m : ℕ} [NeZero D] [NeZero m]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (mapLM K))
@@ -149,7 +149,7 @@ with a positive-definite adjoint fixed point assumed explicitly. See
 theorem exists_cyclic_decomposition_of_irreducible_schwarz
     {ι : Type*} [Fintype ι] {D m : ℕ} [NeZero D] [NeZero m]
     (K : ι → MatrixAlg D)
-    (hUnital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (hUnital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : MatrixAlg D) (hρ : ρ.PosDef)
     (hρfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K))

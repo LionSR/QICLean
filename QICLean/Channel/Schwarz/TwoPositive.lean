@@ -651,7 +651,7 @@ theorem Is2PositiveMap.isPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n
 
 /-- A linear map is **unital** if `E(I) = I`.
 
-This is intentionally separate from `KadisonSchwarz.IsUnitalKraus` (which
+This is intentionally separate from `Kraus.IsUnital` (which
 requires `∑ Kᵢ Kᵢ† = I` for a Kraus family): `IsUnitalMap` applies to any
 linear map without requiring a Kraus decomposition, which is the right
 generality for 2-positive maps that may not be CP.
@@ -754,14 +754,14 @@ condition is exactly unitality of the associated linear map. -/
 theorem kadison_schwarz_from_2positive
     {d D : ℕ}
     (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (h_unital : KadisonSchwarz.IsUnitalKraus K)
+    (h_unital : Kraus.IsUnital K)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    (KadisonSchwarz.krausMap K (Xᴴ * X) -
-      (KadisonSchwarz.krausMap K X)ᴴ * KadisonSchwarz.krausMap K X).PosSemidef := by
+    (Kraus.map K (Xᴴ * X) -
+      (Kraus.map K X)ᴴ * Kraus.map K X).PosSemidef := by
   let E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ := Kraus.mapLM K
   have hCP : IsCPMap E := ⟨d, K, fun _ => rfl⟩
   have hUnital : KadisonSchwarz.IsUnitalMap E := by
-    simpa [E, KadisonSchwarz.IsUnitalMap, Kraus.map, KadisonSchwarz.IsUnitalKraus,
+    simpa [E, KadisonSchwarz.IsUnitalMap, Kraus.map, Kraus.IsUnital,
       Matrix.mul_one] using h_unital
-  simpa [E, Kraus.map, KadisonSchwarz.krausMap] using
+  simpa [E, Kraus.map] using
     kadison_schwarz_2positive E hCP.is2PositiveMap hUnital X

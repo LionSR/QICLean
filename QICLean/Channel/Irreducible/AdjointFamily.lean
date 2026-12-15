@@ -116,10 +116,7 @@ variable {d D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-- The trace-pairing adjoint of a finite Kraus map is the Kraus map of the
-conjugate-transposed family.
-
-Since `Kraus.transferMap` is a reducible alias for `Kraus.mapLM`, this theorem
-also applies directly to transfer maps without a compatibility wrapper. -/
+conjugate-transposed family. -/
 theorem traceAdjointMap_mapLM_eq_mapLM_conjTranspose {ι : Type*} [Fintype ι] (K : ι → Mat) :
     Matrix.traceAdjointMap (mapLM K) = mapLM fun i => (K i)ᴴ := by
   have hAdjoint : Matrix.traceAdjointMap (mapLM K) = adjointMapLM K := by

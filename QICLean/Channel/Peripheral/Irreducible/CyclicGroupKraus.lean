@@ -34,7 +34,7 @@ adjoint-weight arguments are retained for downstream compatibility. -/
 theorem peripheralEigenvalues_mul_mem_of_irreducible_unital_of_adjoint_fixedPoint
     [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (h_unital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (h_unital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (hfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K)) :
@@ -57,7 +57,7 @@ Wolf's source-general result with all four clauses and the order bound is
 retained for downstream compatibility. -/
 theorem peripheralEigenvalues_eq_range_primitiveRoot [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (h_unital : KadisonSchwarz.IsUnitalKraus (ι := ι) (D := D) K)
+    (h_unital : Kraus.IsUnital (ι := ι) (n := Fin D) K)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (hfix : Kraus.adjointMap K ρ = ρ)
     (hIrr : IsIrreducibleMap (Kraus.mapLM K)) :

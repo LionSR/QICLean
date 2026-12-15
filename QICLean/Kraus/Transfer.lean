@@ -24,10 +24,9 @@ import QICLean.Channel.Basic
 /-!
 # Transfer maps of finite Kraus families
 
-This file defines the transfer operator `transferMap` associated to a finite
-Kraus family. It proves the basic properties needed later: the evaluation formula, gauge
-covariance, and preservation of positive semidefiniteness. These results connect
-the family-level definitions to channel-theoretic arguments.
+This file proves basic properties of the finite-family transfer operator `Kraus.mapLM`:
+the evaluation formula, gauge covariance, and preservation of positive semidefiniteness.
+These results connect the family-level definitions to channel-theoretic arguments.
 
 It also contains the following results.
 
@@ -53,23 +52,16 @@ namespace Kraus
 
 variable {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
 
-/-- The transfer operator associated to a finite Kraus family `A`:
-$$E_A(X) = \sum_i A_i X A_i^{\dagger}.$$
-
-It is the Kraus map `Kraus.mapLM` of the family. -/
-noncomputable abbrev transferMap (A : ι → Matrix n n ℂ) : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ :=
-  mapLM A
-
 @[kraus_transfer]
 lemma transferMap_apply (A : ι → Matrix n n ℂ) (X : Matrix n n ℂ) :
-    transferMap A X = ∑ i, A i * X * (A i)ᴴ := by
+    mapLM A X = ∑ i, A i * X * (A i)ᴴ := by
   rw [mapLM_apply, map_apply]
 
 /-- Gauge covariance of the transfer map. -/
 lemma transferMap_gauge_conj (A : ι → Matrix n n ℂ) (X : GL n ℂ) (Y : Matrix n n ℂ) :
-    transferMap (fun i => (X : Matrix n n ℂ) * A i * (X⁻¹ : Matrix n n ℂ)) Y
+    mapLM (fun i => (X : Matrix n n ℂ) * A i * (X⁻¹ : Matrix n n ℂ)) Y
       = (X : Matrix n n ℂ)
-          * transferMap A ((X⁻¹ : Matrix n n ℂ) * Y * ((X⁻¹ : Matrix n n ℂ)ᴴ))
+          * mapLM A ((X⁻¹ : Matrix n n ℂ) * Y * ((X⁻¹ : Matrix n n ℂ)ᴴ))
           * (X : Matrix n n ℂ)ᴴ := by
   classical
   simp [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
@@ -79,7 +71,7 @@ lemma transferMap_gauge_conj (A : ι → Matrix n n ℂ) (X : GL n ℂ) (Y : Mat
 This is a local family-specific auxiliary lemma; later chapters subsume it under the
 abstract completely-positive / positive-map framework. -/
 lemma transferMap_pos (A : ι → Matrix n n ℂ) {X : Matrix n n ℂ}
-    (hX : X.PosSemidef) : (transferMap A X).PosSemidef := by
+    (hX : X.PosSemidef) : (mapLM A X).PosSemidef := by
   classical
   simpa [transferMap_apply] using
     Matrix.posSemidef_sum (s := Finset.univ) (x := fun i => A i * X * (A i)ᴴ) (by
@@ -308,12 +300,12 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752. -/
 theorem exists_posSemidef_trace_pair_of_transferMatrix_eq_vecMulVec
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (ρ Φ : Fin D × Fin D → ℂ)
-    (hE : transferMatrix (transferMap A) = Matrix.vecMulVec ρ Φ)
+    (hE : transferMatrix (mapLM A) = Matrix.vecMulVec ρ Φ)
     (hpair : Φ ⬝ᵥ ρ = 1) :
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
-      ∀ X, transferMap A X = Matrix.trace (L * X) • R := by
+      ∀ X, mapLM A X = Matrix.trace (L * X) • R := by
   classical
-  set T := transferMap A with hTdef
+  set T := mapLM A with hTdef
   have hvec : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).vec = (Φ ⬝ᵥ X.vec) • ρ := by
     intro X
     rw [← transferMatrix_mulVec_eq, hE, Matrix.vecMulVec_mulVec]
@@ -411,17 +403,17 @@ each Kraus operator `Aᵢ` maps `Im(P)` into `Im(P)`, i.e., `(1 - P) * Aᵢ * P 
 private lemma invariance_implies_complement_zero (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (P : Matrix (Fin D) (Fin D) ℂ)
     (hProj : IsOrthogonalProjection P)
-    (hInv : ∀ X, P * transferMap A (P * X * P) * P =
-                  transferMap A (P * X * P)) :
+    (hInv : ∀ X, P * mapLM A (P * X * P) * P =
+                  mapLM A (P * X * P)) :
     ∀ i : ι, (1 - P) * A i * P = 0 := by
   have h1P : (1 - P) * P = 0 := IsIdempotentElem.one_sub_mul_self hProj.2
   -- (1-P)*E(PXP) = 0 for all X
-  have h_vanish : ∀ X, (1 - P) * transferMap A (P * X * P) = 0 := by
+  have h_vanish : ∀ X, (1 - P) * mapLM A (P * X * P) = 0 := by
     intro X
     rw [← hInv X, show (1 - P) * (P * _ * P) = ((1 - P) * P) * _ * P from by noncomm_ring,
       h1P]; noncomm_ring
   -- Specialise to X = 1
-  have h_EP : (1 - P) * transferMap A P = 0 := by
+  have h_EP : (1 - P) * mapLM A P = 0 := by
     have := h_vanish 1; rwa [mul_one, hProj.2] at this
   -- ∑ᵢ Bᵢ * Bᵢᴴ = 0 where Bᵢ = (1-P)*Aᵢ*P
   have hPH := hProj.1.eq
@@ -437,7 +429,7 @@ private lemma invariance_implies_complement_zero (A : ι → Matrix (Fin D) (Fin
           (1 - P) * A i * (P * P) * (A i)ᴴ * (1 - P) from by noncomm_ring,
         hProj.2]; noncomm_ring
     simp_rw [key, ← Finset.sum_mul, ← Finset.mul_sum]
-    rw [show ∑ i, A i * P * (A i)ᴴ = transferMap A P from by
+    rw [show ∑ i, A i * P * (A i)ᴴ = mapLM A P from by
       rw [transferMap_apply], h_EP, zero_mul]
   exact Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero _ h_sum_zero
 
@@ -454,7 +446,7 @@ Since the `{Aᵢ}` span all of `M_D(ℂ)`, the linear map `M ↦ (1-P)MP` vanish
 on all matrices. Testing with single-entry matrices forces either `P = 0` or `P = 1`. -/
 theorem injective_implies_irreducibleCP (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (hA : IsInjective A) :
-    IsIrreducibleMap (transferMap A) := by
+    IsIrreducibleMap (mapLM A) := by
   intro P hProj hInv
   have h_on_A := invariance_implies_complement_zero A P hProj hInv
   have h_all : ∀ M : Matrix (Fin D) (Fin D) ℂ, (1 - P) * M * P = 0 := by

@@ -273,9 +273,7 @@ def pass_throughs(sources: Mapping[str, str]) -> dict[str, str]:
 
 # Existing pass-throughs only, by full declaration name.  Never add an entry:
 # use the original declaration at the call site.
-PASS_THROUGH: frozenset[str] = frozenset({
-    "Kraus.transferMap",
-})
+PASS_THROUGH: frozenset[str] = frozenset({})
 
 
 def check_pass_throughs(

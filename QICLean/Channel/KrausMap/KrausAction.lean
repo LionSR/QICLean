@@ -17,6 +17,8 @@ linear-map versions, and the unitality and trace-preservation conditions on the 
 * `Kraus.map`, `Kraus.mapLM`: the Kraus map of a family.
 * `Kraus.adjointMap`, `Kraus.adjointMapLM`: its adjoint for the trace pairing.
 * `Kraus.IsUnital`, `Kraus.IsTP`: the conditions `∑ᵢ Kᵢ Kᵢ† = 1` and `∑ᵢ Kᵢ† Kᵢ = 1`.
+* `Kraus.trace_map_of_isTP`, `Kraus.isUnital_conjTranspose`: trace preservation and
+  adjoint unitality of trace-preserving Kraus families.
 * `Kraus.trace_mul_map_eq_trace_adjointMap_mul`: `tr(ρ · E(X)) = tr(E†(ρ) · X)`.
 -/
 
@@ -122,6 +124,21 @@ theorem trace_mul_map_eq_trace_adjointMap_mul
             simpa using (Matrix.trace_mul_cycle (ρ * K i) X (K i)ᴴ)
     _ = Matrix.trace ((K i)ᴴ * (ρ * (K i * X))) := by
             simp [Matrix.mul_assoc]
+
+/-- A trace-preserving Kraus family preserves the matrix trace. -/
+theorem trace_map_of_isTP (K : ι → Matrix n n ℂ) (h_tp : IsTP K) (X : Matrix n n ℂ) :
+    Matrix.trace (map K X) = Matrix.trace X := by
+  simp only [map, Matrix.trace_sum]
+  conv_lhs => arg 2; ext i; rw [Matrix.trace_mul_cycle]
+  rw [← Matrix.trace_sum, ← Finset.sum_mul, show ∑ i : ι, (K i)ᴴ * K i = 1 from h_tp,
+    Matrix.one_mul]
+
+/-- The conjugate-transposed operators of a trace-preserving family form a unital family. -/
+theorem isUnital_conjTranspose {K : ι → Matrix n n ℂ} (h : IsTP K) :
+    IsUnital (fun i => (K i)ᴴ) := by
+  change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
+  simp only [Matrix.conjTranspose_conjTranspose]
+  exact h
 
 attribute [simp] map_apply adjointMap_apply
 

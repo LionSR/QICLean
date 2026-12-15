@@ -32,12 +32,11 @@ namespace KadisonSchwarz
 variable {ι : Type*} [Fintype ι] {D : ℕ}
 
 /-- The adjoint Kraus map commutes with `conjTranspose`. -/
-@[simp]
 theorem krausAdjointMap_conjTranspose
     (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    krausAdjointMap K Xᴴ = (krausAdjointMap K X)ᴴ := by
-  simp only [krausAdjointMap, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
+    Kraus.adjointMap K Xᴴ = (Kraus.adjointMap K X)ᴴ := by
+  simp only [Kraus.adjointMap, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 /-- Kadison–Schwarz for adjoint Kraus maps, restricted to normal inputs.
@@ -51,8 +50,8 @@ theorem kadison_schwarz_normal_cp
     (h_tp : Kraus.IsTP K)
     (A : Matrix (Fin D) (Fin D) ℂ)
     (_hNormal : Aᴴ * A = A * Aᴴ) :
-    (krausAdjointMap K (Aᴴ * A) - krausAdjointMap K Aᴴ * krausAdjointMap K A).PosSemidef := by
-  simpa using kadison_schwarz_adjoint K h_tp A
+    (Kraus.adjointMap K (Aᴴ * A) - Kraus.adjointMap K Aᴴ * Kraus.adjointMap K A).PosSemidef := by
+  simpa only [krausAdjointMap_conjTranspose] using kadison_schwarz_adjoint K h_tp A
 
 /-- Loewner-order reformulation of `kadison_schwarz_normal_cp`. -/
 theorem kadison_schwarz_normal_cp_le
@@ -60,7 +59,7 @@ theorem kadison_schwarz_normal_cp_le
     (h_tp : Kraus.IsTP K)
     (A : Matrix (Fin D) (Fin D) ℂ)
     (hNormal : Aᴴ * A = A * Aᴴ) :
-    krausAdjointMap K Aᴴ * krausAdjointMap K A ≤ krausAdjointMap K (Aᴴ * A) := by
+    Kraus.adjointMap K Aᴴ * Kraus.adjointMap K A ≤ Kraus.adjointMap K (Aᴴ * A) := by
   rw [Matrix.le_iff]
   exact kadison_schwarz_normal_cp K h_tp A hNormal
 

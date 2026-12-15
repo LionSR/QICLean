@@ -352,7 +352,7 @@ theorem schwarz_inequality_subnormal_operator
 
 /-- Linear-map formulation for the canonical adjoint Kraus map.
 
-This bundles `KadisonSchwarz.krausAdjointMap` from `KadisonSchwarz.lean` as a
+This bundles `Kraus.adjointMap` from `KadisonSchwarz.lean` as a
 linear map. It is convenient for reusing the generic positivity/monotonicity
 interface from `PositiveMapProperties`.
 
@@ -360,13 +360,13 @@ Note: `TNLean.Channel.Semigroup.Generator` contains an older duplicate
 formula with the same name; inside `namespace KadisonSchwarz`, this formulation
 intentionally uses the canonical Schwarz-side definition. -/
 noncomputable def krausAdjointMapLinear (K : ι → Mat) : Mat →ₗ[ℂ] Mat where
-  toFun := krausAdjointMap K
+  toFun := Kraus.adjointMap K
   map_add' := by
     intro X Y
-    simp [krausAdjointMap, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
+    simp [Kraus.adjointMap, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
   map_smul' := by
     intro c X
-    simp [krausAdjointMap, Finset.smul_sum, Matrix.mul_assoc]
+    simp [Kraus.adjointMap, Finset.smul_sum, Matrix.mul_assoc]
 
 /-- The adjoint Kraus map is positive. -/
 private lemma krausAdjointMapLinear_isPositiveMap (K : ι → Mat) :
@@ -425,30 +425,30 @@ theorem kadison_schwarz_commuting_dominant_cp_of_two_sided_bound
     (A Dom : Mat)
     (hDomLeft : Aᴴ * A ≤ Dom)
     (hDomRight : A * Aᴴ ≤ Dom) :
-    krausAdjointMap K (Aᴴ) * krausAdjointMap K A ≤ krausAdjointMap K Dom ∧
-      krausAdjointMap K A * krausAdjointMap K (Aᴴ) ≤ krausAdjointMap K Dom := by
+    Kraus.adjointMap K (Aᴴ) * Kraus.adjointMap K A ≤ Kraus.adjointMap K Dom ∧
+      Kraus.adjointMap K A * Kraus.adjointMap K (Aᴴ) ≤ Kraus.adjointMap K Dom := by
   let T : Mat →ₗ[ℂ] Mat := krausAdjointMapLinear (ι := ι) (D := D) K
   have hPosT : IsPositiveMap T := krausAdjointMapLinear_isPositiveMap (ι := ι) (D := D) K
-  have hKSLeft' : (krausAdjointMap K A)ᴴ * krausAdjointMap K A ≤
-      krausAdjointMap K (Aᴴ * A) := by
+  have hKSLeft' : (Kraus.adjointMap K A)ᴴ * Kraus.adjointMap K A ≤
+      Kraus.adjointMap K (Aᴴ * A) := by
     rw [Matrix.le_iff]
     exact kadison_schwarz_adjoint K h_tp A
-  have hKSLeft : krausAdjointMap K (Aᴴ) * krausAdjointMap K A ≤
-      krausAdjointMap K (Aᴴ * A) := by
+  have hKSLeft : Kraus.adjointMap K (Aᴴ) * Kraus.adjointMap K A ≤
+      Kraus.adjointMap K (Aᴴ * A) := by
     simpa only [krausAdjointMap_conjTranspose] using hKSLeft'
-  have hDomLeftMap : krausAdjointMap K (Aᴴ * A) ≤ krausAdjointMap K Dom := by
+  have hDomLeftMap : Kraus.adjointMap K (Aᴴ * A) ≤ Kraus.adjointMap K Dom := by
     change T (Aᴴ * A) ≤ T Dom
     exact hPosT.map_le_map hDomLeft
-  have hKSRight' : (krausAdjointMap K (Aᴴ))ᴴ * krausAdjointMap K (Aᴴ) ≤
-      krausAdjointMap K (A * Aᴴ) := by
+  have hKSRight' : (Kraus.adjointMap K (Aᴴ))ᴴ * Kraus.adjointMap K (Aᴴ) ≤
+      Kraus.adjointMap K (A * Aᴴ) := by
     simpa only [krausAdjointMap_conjTranspose, conjTranspose_conjTranspose] using
-      (show (krausAdjointMap K (Aᴴ))ᴴ * krausAdjointMap K (Aᴴ) ≤
-          krausAdjointMap K ((Aᴴ)ᴴ * Aᴴ) from by
+      (show (Kraus.adjointMap K (Aᴴ))ᴴ * Kraus.adjointMap K (Aᴴ) ≤
+          Kraus.adjointMap K ((Aᴴ)ᴴ * Aᴴ) from by
         rw [Matrix.le_iff]; exact kadison_schwarz_adjoint K h_tp (Aᴴ))
-  have hKSRight : krausAdjointMap K A * krausAdjointMap K (Aᴴ) ≤
-      krausAdjointMap K (A * Aᴴ) := by
+  have hKSRight : Kraus.adjointMap K A * Kraus.adjointMap K (Aᴴ) ≤
+      Kraus.adjointMap K (A * Aᴴ) := by
     simpa only [krausAdjointMap_conjTranspose, conjTranspose_conjTranspose] using hKSRight'
-  have hDomRightMap : krausAdjointMap K (A * Aᴴ) ≤ krausAdjointMap K Dom := by
+  have hDomRightMap : Kraus.adjointMap K (A * Aᴴ) ≤ Kraus.adjointMap K Dom := by
     change T (A * Aᴴ) ≤ T Dom
     exact hPosT.map_le_map hDomRight
   refine ⟨hKSLeft.trans hDomLeftMap, hKSRight.trans hDomRightMap⟩
@@ -464,8 +464,8 @@ theorem kadison_schwarz_commuting_dominant_cp
     (hDomPos : Dom.PosSemidef)
     (hComm : Commute Dom A)
     (hDom : Aᴴ * A ≤ Dom) :
-    krausAdjointMap K (Aᴴ) * krausAdjointMap K A ≤ krausAdjointMap K Dom ∧
-      krausAdjointMap K A * krausAdjointMap K (Aᴴ) ≤ krausAdjointMap K Dom := by
+    Kraus.adjointMap K (Aᴴ) * Kraus.adjointMap K A ≤ Kraus.adjointMap K Dom ∧
+      Kraus.adjointMap K A * Kraus.adjointMap K (Aᴴ) ≤ Kraus.adjointMap K Dom := by
   have hDomRight : A * Aᴴ ≤ Dom :=
     commuting_dominant_right_bound (A := A) (Dom := Dom) hDomPos hComm hDom
   simpa using

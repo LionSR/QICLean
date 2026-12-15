@@ -8,14 +8,14 @@ Kraus map of the same matrix family, so these results apply directly to transfer
 maps.
 
 \begin{definition}[Kraus map]\label{def:kraus_map}
-    \lean{KadisonSchwarz.krausMap}
+    \lean{Kraus.map}
     \leanok
     \uses{def:cp_map}
-    Given operators $\{K_i\}_{i=0}^{d-1}$ with $K_i \in \MN{D}$,
-    the \emph{Kraus map} is
+    Given a finite family of operators $\{K_i\}_{i \in I}$ with
+    $K_i \in \MN{n}$, the \emph{Kraus map} is
     \begin{align}
         E(X)
-        &= \sum_{i=0}^{d-1} K_i X K_i^\dagger.
+        &= \sum_{i \in I} K_i X K_i^\dagger.
         \label{eq:schwarz_kraus_map}
     \end{align}
     A linear map is completely positive
@@ -24,13 +24,13 @@ maps.
 \end{definition}
 
 \begin{definition}[Adjoint Kraus map]\label{def:kraus_adjoint_map}
-    \lean{KadisonSchwarz.krausAdjointMap}
+    \lean{Kraus.adjointMap}
     \leanok
     \uses{def:kraus_map}
     The \emph{adjoint Kraus map} is
     \begin{align}
         E^*(X)
-        &= \sum_{i=0}^{d-1} K_i^\dagger X K_i.
+        &= \sum_{i \in I} K_i^\dagger X K_i.
         \label{eq:schwarz_kraus_adjoint}
     \end{align}
     When the $\{K_i\}$ are the matrices of an MPS tensor~$A$,
@@ -39,11 +39,11 @@ maps.
 \end{definition}
 
 \begin{definition}[Unital Kraus map]\label{def:unital_kraus}
-    \lean{KadisonSchwarz.IsUnitalKraus}
+    \lean{Kraus.IsUnital}
     \leanok
     \uses{def:kraus_map}
     A Kraus map is \emph{unital} if
-    $\sum_{i=0}^{d-1} K_i K_i^\dagger = \Id$.
+    $\sum_{i \in I} K_i K_i^\dagger = \Id$.
     Equivalently, $E(\Id) = \Id$.
 \end{definition}
 

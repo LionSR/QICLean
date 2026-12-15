@@ -463,7 +463,7 @@ site transfer maps in `Module.End`. -/
 theorem transfer_constBond_eq_prod_ofFn {n : ℕ} (α : ℕ → Type u) {γ : Type v}
     [∀ i, Fintype (α i)] [Fintype γ] [DecidableEq γ]
     (A : ∀ i : Fin n, α i.val → Matrix γ γ ℂ) :
-    transfer α (fun _ => γ) A = (List.ofFn fun i => Kraus.transferMap (A i)).prod := by
+    transfer α (fun _ => γ) A = (List.ofFn fun i => Kraus.mapLM (A i)).prod := by
   induction n generalizing α with
   | zero =>
     rw [transfer, List.ofFn_zero, List.prod_nil]
