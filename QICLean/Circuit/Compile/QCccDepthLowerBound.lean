@@ -230,13 +230,13 @@ private theorem sum_sq_inner_bell_columns_le {B : ℕ} {α β : Type}
 /-- **Branchwise Bell-state overlap bound from cut Schmidt rank.** Let `N ≥ 2`, `W ≥ 1`, `B ≥ 1`,
 `d ≥ 1`, let `b` be a sitewise embedding of `Fin B` into the wire registers of each site on
 `Fin N × Fin W`, and let `φ'` be the encoded `B`-dimensional Bell pair `J_b |Φ_B⟩`. Then every
-vector `w` on `Fin N × Fin W` with `cutRank (siteCut (prefixSites N 1) W) w ≤ R` satisfies
+vector `w` on `Fin N × Fin W` with `cutRank (siteCut (interval N 0 1) W) w ≤ R` satisfies
 `|⟨φ', w⟩|² ≤ (R / B) * ‖w‖²`. -/
 theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
     [NeZero W] [NeZero B] [NeZero d] (hN : 2 ≤ N)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (w : Config (Qudits (Fin N × Fin W) d) → ℂ)
-    (hR : cutRank (siteCut (prefixSites N 1) W) w ≤ R) :
+    (hR : cutRank (siteCut (interval N 0 1) W) w ≤ R) :
     ‖@inner ℂ _ _
       (WithLp.toLp 2 (basisInclusion ((Function.Embedding.piCongrRight b).trans
         (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) *ᵥ
@@ -246,7 +246,7 @@ theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
         ‖(WithLp.toLp 2 w : EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)))‖ ^ 2 := by
   classical
   have hBpos : (0 : ℝ) < B := Nat.cast_pos.mpr (NeZero.pos B)
-  let A := siteCut (prefixSites N 1) W
+  let A := siteCut (interval N 0 1) W
   let embB := (Function.Embedding.piCongrRight b).trans
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
   let φ' : Config (Qudits (Fin N × Fin W) d) → ℂ := basisInclusion embB *ᵥ bellState N B hN
@@ -282,11 +282,11 @@ theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
       embB (cfg k) = (cutEquiv (Qudits (Fin N × Fin W) d) A).symm (rowB k, colB k) := by
     funext s
     by_cases hs : s ∈ A
-    · have hs0 : s.1.val = 0 := by rw [mem_siteCut, mem_prefixSites] at hs; omega
+    · have hs0 : s.1.val = 0 := by rw [mem_siteCut, mem_interval_zero_iff] at hs; omega
       rw [cutEquiv_symm_apply_mem (rowB k) (colB k) hs]
       change b s.1 (if s.1.val < 2 then k else 0) ⟨s, _⟩ = b s.1 k ⟨s, _⟩
       rw [ite_eq_left (by omega)]
-    · have hs0 : s.1.val ≠ 0 := by rw [mem_siteCut, mem_prefixSites] at hs; omega
+    · have hs0 : s.1.val ≠ 0 := by rw [mem_siteCut, mem_interval_zero_iff] at hs; omega
       rw [cutEquiv_symm_apply_not_mem (rowB k) (colB k) hs]
       change b s.1 (if s.1.val < 2 then k else 0) ⟨s, _⟩ =
         b s.1 (if s.1.val = 1 then k else 0) ⟨s, _⟩
@@ -542,7 +542,7 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [
       (c.map KrausGate.ev (portEncodedPure a (Pi.single 0 1)) -
         portEncodedPure b (bellState N B hN)) ≤ ε)
     (hcut : ∀ p : c.Index,
-      cutRank (siteCut (prefixSites N 1) W)
+      cutRank (siteCut (interval N 0 1) W)
         (c.kraus KrausGate.ev p *ᵥ
           (basisInclusion ((Function.Embedding.piCongrRight a).trans
             (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) *ᵥ
@@ -626,7 +626,7 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [
 
 private theorem cutRank_basisInclusion_single_le_one {N W d : ℕ} [NeZero W] [NeZero d]
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) :
-    cutRank (siteCut (prefixSites N 1) W)
+    cutRank (siteCut (interval N 0 1) W)
       (basisInclusion ((Function.Embedding.piCongrRight a).trans
         (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) *ᵥ
           Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) ≤ 1 := by
@@ -663,7 +663,6 @@ theorem IsQCccProtocol.bellState_approx_bound_portRing {N W B d k ℓ : ℕ}
     hdim.mono (Finset.subset_compl_iff_disjoint_left.mpr hD) le_rfl
   exact_mod_cast bellState_approx_bound_of_circuit hN c hcTP a b herr (R := d ^ (4 * k * ℓ))
     fun p ↦ by
-      rw [← interval_zero_eq_prefixSites N 1]
       calc
         cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev p *ᵥ _)
           ≤ d ^ (4 * c.depth) * cutRank (siteCut (interval N 0 1) W) _ :=
@@ -671,7 +670,7 @@ theorem IsQCccProtocol.bellState_approx_bound_portRing {N W B d k ℓ : ℕ}
         _ ≤ d ^ (4 * k * ℓ) * 1 := by
             refine Nat.mul_le_mul (Nat.pow_le_pow_right NeZero.one_le ?_) ?_
             · rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 4 hdepth
-            · rw [interval_zero_eq_prefixSites]; exact cutRank_basisInclusion_single_le_one a
+            · exact cutRank_basisInclusion_single_le_one a
         _ = d ^ (4 * k * ℓ) := Nat.mul_one _
 
 /-- **Approximate multi-block `QCcc` depth lower bound on `portChain`:**
@@ -698,8 +697,8 @@ theorem IsQCccProtocol.bellState_approx_bound_portChain {N W B d k ℓ : ℕ}
   exact_mod_cast bellState_approx_bound_of_circuit hN c hcTP a b herr (R := d ^ (2 * k * ℓ))
     fun p ↦ by
       calc
-        cutRank (siteCut (prefixSites N 1) W) (c.kraus KrausGate.ev p *ᵥ _)
-          ≤ d ^ (2 * c.depth) * cutRank (siteCut (prefixSites N 1) W) _ :=
+        cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev p *ᵥ _)
+          ≤ d ^ (2 * c.depth) * cutRank (siteCut (interval N 0 1) W) _ :=
             c.cutRank_kraus_mulVec_le_portChain KrausGate.ev hdim_port 1 p _
         _ ≤ d ^ (2 * k * ℓ) * 1 := by
             refine Nat.mul_le_mul (Nat.pow_le_pow_right NeZero.one_le ?_)

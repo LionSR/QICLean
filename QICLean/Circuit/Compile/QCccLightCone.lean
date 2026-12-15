@@ -80,10 +80,6 @@ private theorem disjoint_siteCut {N W : ℕ} {R R' : Finset (Fin N)} (h : Disjoi
   Finset.disjoint_left.mpr fun _ hw₁ hw₂ ↦
     Finset.disjoint_left.mp h (mem_siteCut.mp hw₁) (mem_siteCut.mp hw₂)
 
-private theorem siteCut_eq_blockPreimage {N W : ℕ} (R : Finset (Fin N)) :
-    siteCut R W = blockPreimage (Prod.fst : Fin N × Fin W → Fin N) R := by
-  ext w; simp [siteCut, blockPreimage]
-
 /-- **Site-cut backward light cone of a layer on `portRing`.** Whole-site cells `inl i` have cost
 `0` and remain in `{i} ×ˢ univ`, while neighbouring port-pair cells `inr i` have cost `1` and
 expand the site cut by one step in `SimpleGraph.cycleGraph N`.
@@ -204,7 +200,6 @@ private theorem reindex_symm_mem_supportedOperators_of_siteCut {U : Finset (Fin 
     {M : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X (siteCut U W)) :
     (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst X)).symm M ∈
       supportedOperators (blockSystem Prod.fst X) U := by
-  rw [siteCut_eq_blockPreimage] at hM
   obtain ⟨K, rfl⟩ := exists_eq_place_of_mem_supportedOperators hM
   let eReg := blockRegionConfigEquiv Prod.fst X U
   have hrew : reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst X)

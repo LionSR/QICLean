@@ -100,16 +100,16 @@ theorem norm_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
 
 /-- The Bell state `bellState N B hN` has exact cut Schmidt rank `B` across `{0}`. -/
 theorem cutRank_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
-    cutRank (prefixSites N 1) (bellState N B hN) = B := by
+    cutRank (interval N 0 1) (bellState N B hN) = B := by
   refine le_antisymm ?_ ?_
-  · have hcard : (prefixSites N 1).card = 1 := by
-      rw [show prefixSites N 1 = {⟨0, by omega⟩} by ext i; simp [Fin.ext_iff],
+  · have hcard : (interval N 0 1).card = 1 := by
+      rw [show interval N 0 1 = {⟨0, by omega⟩} by ext i; simp [Fin.ext_iff],
         Finset.card_singleton]
-    simpa [Qudits, hcard] using cutRank_le_prod_card (D := prefixSites N 1) (bellState N B hN)
-  · let rEmb : Fin B → RegionConfig (Qudits (Fin N) B) (prefixSites N 1) := fun b _ ↦ b
-    let cEmb : Fin B → ComplConfig (Qudits (Fin N) B) (prefixSites N 1) :=
+    simpa [Qudits, hcard] using cutRank_le_prod_card (D := interval N 0 1) (bellState N B hN)
+  · let rEmb : Fin B → RegionConfig (Qudits (Fin N) B) (interval N 0 1) := fun b _ ↦ b
+    let cEmb : Fin B → ComplConfig (Qudits (Fin N) B) (interval N 0 1) :=
       fun b v ↦ if v.val.val = 1 then b else 0
-    have hsub : (cutMatrix (prefixSites N 1) (bellState N B hN)).submatrix rEmb cEmb =
+    have hsub : (cutMatrix (interval N 0 1) (bellState N B hN)).submatrix rEmb cEmb =
         ((Real.sqrt (B : ℝ) : ℂ))⁻¹ • (1 : Matrix (Fin B) (Fin B) ℂ) := by
       ext a b
       simp only [submatrix_apply, cutMatrix_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
@@ -513,11 +513,11 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] 
           bellState N B hN σ)
     {Ω : Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s) → ℂ}
     {η : EuclideanSpace ℂ (Config F)} (hη_norm : ‖η‖ = 1)
-    (hΩ_rank : cutRank (siteCut (prefixSites N 1) W) Ω ≤ R) {ε : ℝ}
+    (hΩ_rank : cutRank (siteCut (interval N 0 1) W) Ω ≤ R) {ε : ℝ}
     (happrox_sq : ∑ w : Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s),
       ‖Ω w - φ' (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2 ≤ 2 * ε) :
     (1 - 2 * ε) * (B : ℝ) ≤ (R : ℝ) := by
-  let A := siteCut (prefixSites N 1) W
+  let A := siteCut (interval N 0 1) W
   let embB := (Function.Embedding.piCongrRight b).trans
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
   let rowMap : Fin B × RegionConfig F A ↪
@@ -566,11 +566,11 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] 
       rw [hp]; change ((cutEquiv _ A).symm (rowMap p.1, colMap p.2) s).1 =
         b s.1 (σ_ij s.1) ⟨s, by simp⟩
       by_cases hs : s ∈ A
-      · have hs0 : s.1.val = 0 := by rw [mem_siteCut, mem_prefixSites] at hs; omega
+      · have hs0 : s.1.val = 0 := by rw [mem_siteCut, mem_interval_zero_iff] at hs; omega
         rw [cutEquiv_symm_apply_mem (rowMap p.1) (colMap p.2) hs]
         change b s.1 p.1.1 ⟨s, _⟩ = b s.1 (if s.1.val = 0 then p.1.1 else _) ⟨s, _⟩
         rw [ite_eq_left hs0]
-      · have hs0 : s.1.val ≠ 0 := by rw [mem_siteCut, mem_prefixSites] at hs; omega
+      · have hs0 : s.1.val ≠ 0 := by rw [mem_siteCut, mem_interval_zero_iff] at hs; omega
         rw [cutEquiv_symm_apply_not_mem (rowMap p.1) (colMap p.2) hs]
         change b s.1 (if s.1.val = 1 then p.2.1 else 0) ⟨s, _⟩ =
           b s.1 (if s.1.val = 0 then p.1.1 else if s.1.val = 1 then p.2.1 else 0) ⟨s, _⟩
@@ -615,8 +615,8 @@ private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [Ne
         (fun s ↦ Qudits (Fin N × Fin W) d s × F s)),
       c.IsDimBounded Dᶜ d → c.depth ≤ T →
       ∀ (p : c.Index) (v : Config (fun s ↦ Qudits (Fin N × Fin W) d s × E s) → ℂ),
-        cutRank (siteCut (prefixSites N 1) W) (c.kraus KrausGate.ev p *ᵥ v) ≤
-          R * cutRank (siteCut (prefixSites N 1) W) v) :
+        cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev p *ᵥ v) ≤
+          R * cutRank (siteCut (interval N 0 1) W) v) :
     (1 - 2 * ε) * (B : ℝ) ≤ (R : ℝ) := by
   let embA := (Function.Embedding.piCongrRight a).trans
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
@@ -664,8 +664,8 @@ private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [Ne
       · rw [ite_eq_left h2, ite_eq_right h1, ite_eq_right fun h ↦ h1 (hc.mpr h).2]
     · rw [ite_eq_right h2, ite_eq_right fun h ↦ h2 (hc.mpr h).1]
   have hΩ_rank :
-      cutRank (siteCut (prefixSites N 1) W) (c.kraus KrausGate.ev u.default *ᵥ vIn) ≤ R := by
-    have h1 := cutRank_single_le_one (siteCut (prefixSites N 1) W) (fun s ↦ (embA 0 s, e₀ s))
+      cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev u.default *ᵥ vIn) ≤ R := by
+    have h1 := cutRank_single_le_one (siteCut (interval N 0 1) W) (fun s ↦ (embA 0 s, e₀ s))
     rw [← hvIn_eq] at h1
     exact (hcut c hB' hd u.default vIn).trans (by simpa using Nat.mul_le_mul_left R h1)
   have hφ'_eval (σ : Config (Qudits (Fin N) B)) :
@@ -697,7 +697,6 @@ theorem IsUnitaryDilation.bellState_approx_bound_portRing {N W B d T : ℕ}
     (1 - 2 * ε) * (B : ℝ) ≤ (d : ℝ) ^ (4 * T) := by
   exact_mod_cast bellState_approx_bound_of_cutRank hN hΦ' a b herr (R := d ^ (4 * T))
     fun c hB' hd p v ↦ by
-      rw [← interval_zero_eq_prefixSites N 1]
       exact (c.cutRank_kraus_mulVec_le_portRing KrausGate.ev
           (hB'.mono (Finset.subset_compl_iff_disjoint_left.mpr hD) le_rfl) 0 1 p v).trans
         (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right NeZero.one_le (by omega)))

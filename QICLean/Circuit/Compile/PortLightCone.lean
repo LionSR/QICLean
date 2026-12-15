@@ -8,6 +8,7 @@ import QICLean.Circuit.Core.Circuit
 import QICLean.Circuit.Core.Cost
 import QICLean.Circuit.Core.Dimension
 import QICLean.Circuit.Geometry.Port
+import QICLean.ManyBody.Sites.Block
 import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.ManyBody.Sites.Lattice.Chain
 
@@ -27,8 +28,8 @@ rank at most `d ^ (2 * T)` across any prefix cut of `portChain` (one boundary cu
 ## Main definitions
 
 * `QuantumCircuit.Geometry.portChain` — open chain with port wire `0` and `W` wires per site.
-* `QuantumCircuit.portWires`, `QuantumCircuit.siteCut`, `QuantumCircuit.prefixSites` —
-  physical port wires and site-aligned cuts (using `ManyBody.interval` for intervals).
+* `QuantumCircuit.portWires`, `QuantumCircuit.siteCut` — physical port wires and site-aligned
+  cuts (using `ManyBody.blockPreimage` and `ManyBody.interval`).
 * `QuantumCircuit.Layer.crossingLeftSites` — cut sites belonging to crossing cells of a layer.
 
 ## Main results
@@ -90,22 +91,14 @@ def portWires (N W : ℕ) [NeZero W] : Finset (Fin N × Fin W) :=
   Finset.univ.filter fun w ↦ w.2 = 0
 
 /-- The wire cut consisting of all wires (port and onsite ancillas) of the sites in `I`. -/
-def siteCut {N : ℕ} (I : Finset (Fin N)) (W : ℕ) : Finset (Fin N × Fin W) := I ×ˢ Finset.univ
-
-/-- The prefix `{i : Fin N | i < m}` of sites. -/
-def prefixSites (N m : ℕ) : Finset (Fin N) := Finset.univ.filter fun i ↦ i.val < m
+abbrev siteCut {N : ℕ} (I : Finset (Fin N)) (W : ℕ) : Finset (Fin N × Fin W) :=
+  blockPreimage Prod.fst I
 
 @[simp] theorem mem_portWires {N W : ℕ} [NeZero W] {w : Fin N × Fin W} :
     w ∈ portWires N W ↔ w.2 = 0 := by simp [portWires]
 
 @[simp] theorem mem_siteCut {N W : ℕ} {I : Finset (Fin N)} {w : Fin N × Fin W} :
     w ∈ siteCut I W ↔ w.1 ∈ I := by simp [siteCut]
-
-@[simp] theorem mem_prefixSites {N m : ℕ} {i : Fin N} :
-    i ∈ prefixSites N m ↔ i.val < m := by simp [prefixSites]
-
-theorem interval_zero_eq_prefixSites (N m : ℕ) : interval N 0 m = prefixSites N m := by
-  ext i; simp [interval, prefixSites]
 
 /-! ### Rectangular Kronecker decompositions and cut-rank growth -/
 
@@ -396,9 +389,9 @@ private theorem crossingLeftSites_card_of_cost_pos {Γ : Geometry (Fin N × Fin 
 
 private theorem crossingLeftSites_portChain_subset {X Y : Fin N × Fin W → Type}
     (L : Layer (Geometry.portChain N W) G X Y) (m : ℕ) :
-    L.crossingLeftSites (siteCut (prefixSites N m) W) ⊆ portWires N W ∧
-      (L.crossingLeftSites (siteCut (prefixSites N m) W)).card ≤ 1 * L.depth := by
-  set A := siteCut (prefixSites N m) W
+    L.crossingLeftSites (siteCut (interval N 0 m) W) ⊆ portWires N W ∧
+      (L.crossingLeftSites (siteCut (interval N 0 m) W)).card ≤ 1 * L.depth := by
+  set A := siteCut (interval N 0 m) W
   have hsub : ∀ b : (Geometry.portChain N W).Cell,
       ((Geometry.portChain N W).cell b ∩ A).Nonempty →
       ((Geometry.portChain N W).cell b \ A).Nonempty →
@@ -407,7 +400,7 @@ private theorem crossingLeftSites_portChain_subset {X Y : Fin N × Fin W → Typ
     rintro (i | j) h1 h2
     · exact (not_cross_wholeSite i h1 h2).elim
     · rcases portPair_inter_siteCut h1 h2 with ⟨hp, hq, heq⟩ | ⟨hp, hq, _⟩ <;>
-        simp only [mem_prefixSites] at hp hq
+        simp only [mem_interval_zero_iff] at hp hq
       · exact ⟨j, rfl, by omega, heq⟩
       · omega
   refine ⟨fun w hw ↦ ?_, crossingLeftSites_card_of_cost_pos L A 1
@@ -545,11 +538,11 @@ theorem Circuit.cutRank_kraus_mulVec_le_portChain (ev : Interpretation G)
     {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Finite (Z s)] (c : Circuit (Geometry.portChain N W) G X Z)
     (hdim : c.IsDimBounded (portWires N W) d) (m : ℕ) (p : c.Index) (ψ : Config X → ℂ) :
-    cutRank (siteCut (prefixSites N m) W) (c.kraus ev p *ᵥ ψ) ≤
-      d ^ (2 * c.depth) * cutRank (siteCut (prefixSites N m) W) ψ := by
+    cutRank (siteCut (interval N 0 m) W) (c.kraus ev p *ᵥ ψ) ≤
+      d ^ (2 * c.depth) * cutRank (siteCut (interval N 0 m) W) ψ := by
   let (s : Fin N × Fin W) : Fintype (Z s) := Fintype.ofFinite (Z s)
   simpa using cutRank_mulVec_le_of_hasRectSchmidtDecomp
-    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (prefixSites N m) W) 1
+    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (interval N 0 m) W) 1
       (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p) ψ
 
 /-- **Cut Schmidt-rank light cone on `portRing`:** depth-`T` fixed-physical-qudit circuits with
@@ -572,11 +565,11 @@ theorem Circuit.operatorSchmidtRank_kraus_le_portChain (ev : Interpretation G)
     (c : Circuit (Geometry.portChain N W) G X X) (hdim : c.IsDimBounded (portWires N W) d)
     (m : ℕ) (p : c.Index) :
     Matrix.operatorSchmidtRank
-        (reindex (cutEquiv X (siteCut (prefixSites N m) W))
-          (cutEquiv X (siteCut (prefixSites N m) W)) (c.kraus ev p)) ≤
+        (reindex (cutEquiv X (siteCut (interval N 0 m) W))
+          (cutEquiv X (siteCut (interval N 0 m) W)) (c.kraus ev p)) ≤
       d ^ (2 * c.depth) := by
   simpa using Matrix.operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (prefixSites N m) W) 1
+    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (interval N 0 m) W) 1
       (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p)
 
 /-- **Cut operator Schmidt-rank light cone on `portRing`.** -/
