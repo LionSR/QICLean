@@ -4031,7 +4031,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:qubit_amplitude_damping}
     \lean{Matrix.amplitudeDampingKraus,Matrix.amplitudeDamping}
     \leanok
-    \uses{def:mpdo_rectangular_kraus_map}
+    \uses{def:transfer_map}
     Write $r=\sqrt{1-\gamma}$ for the survival amplitude and
     $\mathcal A_r$ for the map with Kraus matrices
     \begin{align}
@@ -4058,7 +4058,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpdo_rectangular_kraus_map_cptp}
+    \uses{thm:transfer_channel}
     Direct matrix multiplication gives
     $K_0^\dagger K_0+K_1^\dagger K_1=I$ and the entrywise action.
     Substituting $\mathcal A_s$ into $\mathcal A_r$ gives

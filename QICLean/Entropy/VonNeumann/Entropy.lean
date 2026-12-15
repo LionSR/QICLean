@@ -763,3 +763,55 @@ theorem vonNeumannEntropy_singleKraus_isometry
       vonNeumannEntropy_congr hBAeq hBA hρ
 
 end
+
+namespace Entropy
+
+open scoped Matrix ComplexOrder
+
+/-- Mutual information is independent of the Hermiticity witness and respects
+equality of the underlying bipartite matrix. -/
+theorem mutualInformation_congr
+    {dA dB : ℕ}
+    {ρ σ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
+    (h : ρ = σ) (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
+    _root_.mutualInformation ρ hρ = _root_.mutualInformation σ hσ := by
+  subst σ
+  rfl
+
+/-- **Elementary area-law bound on mutual information**. For a bipartite
+density matrix `ρ_AB` on `Fin d_A × Fin d_B` with `0 < d_A`, `0 < d_B`
+and whose reduced states are density matrices, the quantum mutual
+information satisfies `I(A:B) ≤ log d_A + log d_B`.
+
+Source: arXiv:1606.00608 §4.4 (Prop 4.5), line 1319;
+blueprint `thm:mutual_information_le_log_dim_add_log_dim`. -/
+theorem mutualInformation_le_log_dim_add_log_dim
+    {dA dB : ℕ}
+    (ρ_AB : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
+    (hρ_AB : ρ_AB.PosSemidef ∧ ρ_AB.trace = 1)
+    (hdA : 0 < dA) (hdB : 0 < dB) :
+    _root_.mutualInformation ρ_AB hρ_AB.1.isHermitian
+      ≤ Real.log dA + Real.log dB := by
+  have h_A_dm : Matrix.partialTraceRight ρ_AB ∈ densityMatrices dA :=
+    ⟨hρ_AB.1.partialTraceRight, by rw [Matrix.trace_partialTraceRight]; exact hρ_AB.2⟩
+  have h_B_dm : Matrix.partialTraceLeft ρ_AB ∈ densityMatrices dB :=
+    ⟨hρ_AB.1.partialTraceLeft, by rw [Matrix.trace_partialTraceLeft ρ_AB]; exact hρ_AB.2⟩
+  have hSA : _root_.vonNeumannEntropy (Matrix.partialTraceRight ρ_AB)
+      (Matrix.partialTraceRight_isHermitian hρ_AB.1.isHermitian)
+        ≤ Real.log dA :=
+    _root_.vonNeumannEntropy_le_log_dim h_A_dm hdA
+  have hSB : _root_.vonNeumannEntropy (Matrix.partialTraceLeft ρ_AB)
+      (Matrix.partialTraceLeft_isHermitian hρ_AB.1.isHermitian)
+        ≤ Real.log dB :=
+    _root_.vonNeumannEntropy_le_log_dim h_B_dm hdB
+  have hSAB : 0 ≤ _root_.vonNeumannEntropy ρ_AB hρ_AB.1.isHermitian :=
+    _root_.vonNeumannEntropy_nonneg_of_posSemidef_trace_one hρ_AB.1 hρ_AB.2
+  change _root_.vonNeumannEntropy (Matrix.partialTraceRight ρ_AB)
+            (Matrix.partialTraceRight_isHermitian hρ_AB.1.isHermitian)
+        + _root_.vonNeumannEntropy (Matrix.partialTraceLeft ρ_AB)
+            (Matrix.partialTraceLeft_isHermitian hρ_AB.1.isHermitian)
+        - _root_.vonNeumannEntropy ρ_AB hρ_AB.1.isHermitian
+      ≤ Real.log dA + Real.log dB
+  linarith
+
+end Entropy

@@ -134,7 +134,7 @@ theorem isKrausDirectSumMap_piMap
     · rw [directSumExtension_apply, directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_ne _ _ _ hij,
         controlledKrausMap_apply_of_ne _ _ _ hij]]
-  exact rectangularKrausMap_isCPMap _
+  exact Kraus.isCPMap_mapLM _
 
 end PiMap
 

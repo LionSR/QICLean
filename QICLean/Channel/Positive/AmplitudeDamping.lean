@@ -34,7 +34,7 @@ def amplitudeDampingKraus (r : ℝ) : Fin 2 → M₂ :=
 
 /-- Qubit amplitude damping with survival amplitude `r`. -/
 def amplitudeDamping (r : ℝ) : Module.End ℂ M₂ :=
-  rectangularKrausMap (amplitudeDampingKraus r)
+  Kraus.mapLM (amplitudeDampingKraus r)
 
 private theorem amplitudeDamping_cast_sq {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
     (↑(Real.sqrt (1 - r ^ 2)) : ℂ) * ↑(Real.sqrt (1 - r ^ 2)) = 1 - (r : ℂ) ^ 2 := by
@@ -45,7 +45,7 @@ private theorem amplitudeDamping_cast_sq {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤
 and completely positive. -/
 theorem amplitudeDamping_isChannel {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
     IsChannel (amplitudeDamping r) := by
-  apply rectangularKrausMap_isChannel
+  apply Kraus.isChannel_mapLM
   have hs := amplitudeDamping_cast_sq hr hr₁
   ext i j
   fin_cases i <;> fin_cases j <;>

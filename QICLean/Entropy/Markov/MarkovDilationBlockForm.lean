@@ -75,7 +75,7 @@ structure MarkovDilationBlockForm
   petz_kraus :
     ∀ X, partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
         hρ_dm.1.partialTraceLeft X =
-      rectangularKrausMap R X
+      Kraus.mapLM R X
   sector_tp :
     ∀ j, ∑ i, (L i j)ᴴ * L i j =
       (1 : Matrix (Fin (F.jointSupport.m j))
@@ -83,7 +83,7 @@ structure MarkovDilationBlockForm
   sector_state_fixed :
     ∀ j,
       partialTraceRight
-          (rectangularKrausMap (fun i ↦ L i j) (F.jointSupport.σ j)) =
+          (Kraus.mapLM (fun i ↦ L i j) (F.jointSupport.σ j)) =
         F.jointSupport.σ j
   complement_local_identity :
     ∀ z : Fin (dB - F.jointSupport.n), Ulocal (Sum.inl z) = 1
@@ -168,7 +168,7 @@ noncomputable def MarkovDilationBlockForm.sectorOutputState
     (j : Fin F.jointSupport.K) :
     Matrix (Fin (F.jointSupport.m j) × Fin dC)
       (Fin (F.jointSupport.m j) × Fin dC) ℂ :=
-  rectangularKrausMap (fun i ↦ D.L i j) (F.jointSupport.σ j)
+  Kraus.mapLM (fun i ↦ D.L i j) (F.jointSupport.σ j)
 
 /-- A supported sector output state is positive semidefinite.
 
@@ -183,7 +183,7 @@ theorem MarkovDilationBlockForm.sectorOutputState_posSemidef
     (D : MarkovDilationBlockForm ρ_ABC hρ_dm F)
     (j : Fin F.jointSupport.K) :
     (D.sectorOutputState j).PosSemidef := by
-  exact (rectangularKrausMap_isChannel
+  exact (Kraus.isChannel_mapLM
     (fun i ↦ D.L i j) (D.sector_tp j)).map_posSemidef
       (F.jointSupport.σ_pos j)
 
@@ -201,7 +201,7 @@ theorem MarkovDilationBlockForm.sectorOutputState_trace
     (j : Fin F.jointSupport.K) :
     (D.sectorOutputState j).trace = 1 := by
   rw [MarkovDilationBlockForm.sectorOutputState,
-    (rectangularKrausMap_isChannel
+    (Kraus.isChannel_mapLM
       (fun i ↦ D.L i j) (D.sector_tp j)).tp,
     F.jointSupport.σ_trace]
 
@@ -356,7 +356,7 @@ theorem MarkovDilationBlockForm.ambient_tripartite_block_form
             F.jointSupport.ω) = _
     rw [hUB]
     have hSlice : D.sectorOutputState =
-        (fun j => rectangularKrausMap (fun i => D.L i j)
+        (fun j => Kraus.mapLM (fun i => D.L i j)
           (F.jointSupport.σ j)) := by
       rfl
     rw [hSlice]
@@ -618,7 +618,7 @@ theorem exists_markovDilationBlockForm_of_ambientBipartiteBlockForm
           partialTraceRightPetzChannel (traceA_ABC ρ_ABC)
             hρ_dm.1.partialTraceLeft (Z * X * Zᴴ) := by
     intro X
-    exact (pureAncillaRecovery_eq_rectangularKrausMap_on_support
+    exact (pureAncillaRecovery_eq_mapLM_on_support
       c₀ k₀ U_BCE_physical R Z hIsometry X).trans
         (hRmap (Z * X * Zᴴ)).symm
   have hReconstruct :

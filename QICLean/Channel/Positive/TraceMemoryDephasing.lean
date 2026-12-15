@@ -27,7 +27,7 @@ namespace Matrix
 /-- Pinching by the two projections `D` and `1 - D`. -/
 def binaryPinchMap {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix ι ι ℂ) :
     Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ :=
-  rectangularKrausMap (fun b : Bool => if b then D else 1 - D)
+  Kraus.mapLM (fun b : Bool => if b then D else 1 - D)
 
 /-- Pinching by a Hermitian projection has the indicated two-term action. -/
 theorem binaryPinchMap_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -42,7 +42,7 @@ theorem binaryPinchMap_isChannel {ι : Type*} [Fintype ι] [DecidableEq ι]
     IsChannel (binaryPinchMap D) := by
   let Q : Bool → Matrix ι ι ℂ := fun b => if b then D else 1 - D
   obtain ⟨hQh, hQQ, hsum⟩ := binaryProjectionFamily_complete D hD hDD
-  apply rectangularKrausMap_isChannel Q
+  apply Kraus.isChannel_mapLM Q
   calc
     (∑ b, (Q b)ᴴ * Q b) = ∑ b, Q b := by
       apply Finset.sum_congr rfl

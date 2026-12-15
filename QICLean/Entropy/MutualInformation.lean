@@ -8,7 +8,6 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Entropy.MutualInformation
 
-import QICLean.Entropy.MutualInformation.Basic
 import QICLean.Entropy.MutualInformation.EffectMutualInformation
 import QICLean.Entropy.MutualInformation.OperatorSchmidt
 import QICLean.Entropy.MutualInformation.PhysicalBuffer

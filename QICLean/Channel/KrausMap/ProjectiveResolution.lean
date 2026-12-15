@@ -36,11 +36,11 @@ theorem isCPMap_sum_comp_singleKrausMap
   choose r A hA using hS
   let B : (Σ i, Fin (r i)) → Matrix β α ℂ :=
     fun p ↦ A p.1 p.2 * P p.1
-  rw [← show Matrix.rectangularKrausMap B =
+  rw [← show Kraus.mapLM B =
       ∑ i, S i ∘ₗ singleKrausMap (P i) by
     apply LinearMap.ext
     intro X
-    simp only [Matrix.rectangularKrausMap, LinearMap.sum_apply,
+    simp only [LinearMap.sum_apply,
       LinearMap.comp_apply, singleKrausMap_apply]
     change (∑ p : Σ i, Fin (r i), B p * X * (B p)ᴴ) =
       ∑ i, S i (P i * X * (P i)ᴴ)
@@ -51,7 +51,7 @@ theorem isCPMap_sum_comp_singleKrausMap
     apply Finset.sum_congr rfl
     intro a _
     simp only [B, Matrix.conjTranspose_mul, Matrix.mul_assoc]]
-  exact Matrix.rectangularKrausMap_isCPMap B
+  exact Kraus.isCPMap_mapLM B
 
 /-- The projector-controlled sum of trace-preserving completely positive maps
 preserves precisely the trace selected by the sum of the projections. The

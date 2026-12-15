@@ -193,22 +193,6 @@ end AdjointFixedPoints
 
 section Wolf612613
 
-/-- **Wolf Theorem 6.12** stated as a `*`-subalgebra, with the prompt's naming
-convention. -/
-noncomputable def fixedPoints_starSubalgebra
-    (K : ι → Mat) (h_tp : IsTP K)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : map K ρ = ρ) :
-    StarSubalgebra ℂ Mat :=
-  adjointFixedPointsStarSubalgebra (K := K) h_tp hρ hρ_fix
-
-@[simp] theorem mem_fixedPoints_starSubalgebra
-    (K : ι → Mat) (h_tp : IsTP K)
-    {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : map K ρ = ρ)
-    (X : Mat) :
-    X ∈ fixedPoints_starSubalgebra (K := K) h_tp hρ hρ_fix ↔
-      X ∈ adjointFixedPoints K := by
-  simp [fixedPoints_starSubalgebra]
-
 /-- **Wolf Theorem 6.13** with the prompt's naming convention.
 
 If `X` and `Xᴴ * X` are fixed by the Heisenberg-picture adjoint map `adjointMap K`,

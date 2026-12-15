@@ -60,7 +60,7 @@ theorem partialTrace_freshEnvironmentInput {η : Type*}
     [Fintype η] [DecidableEq η] (U : Matrix (α × η) (α × η) ℂ)
     (a : η) (X : Matrix α α ℂ) :
     partialTraceRight (U * freshEnvironmentInput a X * Uᴴ) =
-      rectangularKrausMap (environmentKraus U a) X := by
+      Kraus.mapLM (environmentKraus U a) X := by
   rw [freshEnvironmentInput_eq_kronecker]
   change partialTraceRight (_ * _ * _) =
     ∑ b, environmentKraus U a b * X * (environmentKraus U a b)ᴴ
@@ -80,13 +80,13 @@ theorem exists_freshEnvironment_unitary
     (K : Fin r → Matrix α α ℂ) (hK : ∑ j, (K j)ᴴ * K j = 1) (a : Fin r) :
     ∃ U : Matrix.unitaryGroup (α × Fin r) ℂ,
       ∀ X : Matrix α α ℂ,
-        rectangularKrausMap K X = partialTraceRight
+        Kraus.mapLM K X = partialTraceRight
           ((U : Matrix (α × Fin r) (α × Fin r) ℂ) * freshEnvironmentInput a X * Uᴴ) := by
   have hV : (stinespringV K)ᴴ * stinespringV K = 1 := by
     rw [stinespringV_conjTranspose_mul, hK]
   obtain ⟨U, hU⟩ := exists_unitary_mul_fixedEnvEmbedding_eq a (stinespringV K) hV
   refine ⟨U, fun X => ?_⟩
-  have hrep : rectangularKrausMap K X =
+  have hrep : Kraus.mapLM K X =
       partialTraceRight (stinespringV K * X * (stinespringV K)ᴴ) := by
     ext i j
     exact stinespring_schrodinger_representation K X i j
@@ -101,7 +101,7 @@ theorem exists_freshEnvironment_unitary_map
     (K : Fin r → Matrix α α ℂ) (hK : ∑ j, (K j)ᴴ * K j = 1) (a : Fin r) :
     ∃ U : Matrix.unitaryGroup (α × Fin r) ℂ,
       partialTraceRightLM ∘ₗ singleKrausMap (U : Matrix (α × Fin r) (α × Fin r) ℂ) ∘ₗ
-        freshEnvironmentInput a = rectangularKrausMap K := by
+        freshEnvironmentInput a = Kraus.mapLM K := by
   obtain ⟨U, hU⟩ := exists_freshEnvironment_unitary K hK a
   refine ⟨U, LinearMap.ext fun X => ?_⟩
   exact (hU X).symm

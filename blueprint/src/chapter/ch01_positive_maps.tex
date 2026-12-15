@@ -1260,19 +1260,6 @@ them across the chapter boundary.
     $(A_iB_j)^\dagger=B_j^\dagger A_i^\dagger$.
 \end{proof}
 
-\begin{definition}[Rectangular Kraus map]
-    \label{def:mpdo_rectangular_kraus_map}
-    \lean{Matrix.rectangularKrausMap}
-    \leanok
-    Let $I$ be a finite index set, let $J$ be an arbitrary index set, and let
-    $(A_a\in\C^{J\times I})_a$ be a finite family of matrices. Its
-    rectangular Kraus map is
-    \begin{align}
-        \Phi_A(X)&=\sum_a A_aXA_a^\dagger.
-        \notag
-    \end{align}
-\end{definition}
-
 \begin{definition}[Finite Kraus family]
     \label{def:kraus_family}
     \lean{KrausFamily, KrausFamily.map, KrausFamily.map_apply, KrausFamily.effect,
@@ -1281,7 +1268,7 @@ them across the chapter boundary.
         KrausFamily.single, KrausFamily.single_op, KrausFamily.effect_single,
         KrausFamily.map_single}
     \leanok
-    \uses{def:mpdo_rectangular_kraus_map, def:tp_kraus}
+    \uses{def:transfer_map, def:tp_kraus}
     A finite Kraus family from $\C^I$ to $\C^J$ is a finite set $\Omega$ of
     outcomes together with matrices $(K_\omega\in\C^{J\times I})_{\omega\in\Omega}$,
     with no normalization imposed \cite[Theorem~2.1]{Wolf2012Quantum}. Its map is
@@ -1396,40 +1383,11 @@ them across the chapter boundary.
     $\sum_f(1\otimes\ket f)(1\otimes\bra f)=1$.
 \end{proof}
 
-\begin{theorem}[Rectangular Kraus resolution]
-    \label{thm:mpdo_rectangular_kraus_map_cptp}
-    \lean{Matrix.rectangularKrausMap_isChannel}
-    \leanok
-    \uses{def:channel, def:mpdo_rectangular_kraus_map}
-    Let $(A_a:H\to K)_a$ be a finite family of rectangular operators. If
-    $\sum_a A_a^\dagger A_a=I_H$, then
-    $X\mapsto\sum_a A_aXA_a^\dagger$ is trace-preserving and completely
-    positive.
-\end{theorem}
-\begin{proof}\leanok
-    The displayed family is already a Kraus representation, and the assumed
-    identity is precisely its trace-preserving normalization.
-\end{proof}
-
-\begin{lemma}[A rectangular Kraus family is completely positive]
-    \label{lem:mpdo_rectangular_kraus_map_cp}
-    \lean{Matrix.rectangularKrausMap_isCPMap}
-    \leanok
-    \uses{def:cp_map, def:mpdo_rectangular_kraus_map}
-    Every finite rectangular Kraus family defines a completely positive map,
-    without a resolution-of-identity assumption.
-\end{lemma}
-
-\begin{proof}\leanok
-    Enumerate the given finite Kraus family. Its sum is the required
-    representation of the map.
-\end{proof}
-
 \begin{theorem}[Relabeling a rectangular Kraus family]
     \label{thm:mpdo_rectangular_kraus_map_equiv}
-    \lean{Matrix.rectangularKrausMap_equiv}
+    \lean{Kraus.mapLM_equiv}
     \leanok
-    \uses{def:mpdo_rectangular_kraus_map}
+    \uses{def:transfer_map}
     If $e:I\simeq I'$ and $A'_b=A_{e^{-1}(b)}$, then
     $\Phi_{A'}=\Phi_A$.
 \end{theorem}
@@ -1444,7 +1402,7 @@ them across the chapter boundary.
     \label{def:mpdo_controlled_kraus_map}
     \lean{Matrix.controlledKrausMap}
     \leanok
-    \uses{def:mpdo_rectangular_kraus_map}
+    \uses{def:transfer_map}
     Let $H=\bigoplus_k H_k$ and $K=\bigoplus_k K_k$. For each $k$, let
     $(A_{k,a}:H_k\to K_k)_a$ be a finite family of operators, and let
     $\widetilde A_{k,a}:H\to K$ agree with $A_{k,a}$ on $H_k$ and vanish on
@@ -1465,7 +1423,7 @@ them across the chapter boundary.
     \lean{Matrix.controlledKrausMap_sameBlock_apply}
     \leanok
     \uses{def:mpdo_controlled_kraus_map,
-      def:mpdo_rectangular_kraus_map}
+      def:transfer_map}
     Let $X_{kk}:H_k\to H_k$ denote the $k$th diagonal block of $X$. Then
     \begin{align}
         \mathcal C(X)_{kk}
@@ -1508,7 +1466,7 @@ them across the chapter boundary.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_rectangular_kraus_map_cptp}
+    \uses{thm:transfer_channel}
     Each embedded operator has support in one summand, and therefore
     \begin{align}
         \sum_{k,a}\widetilde A_{k,a}^\dagger\widetilde A_{k,a}
@@ -1516,7 +1474,7 @@ them across the chapter boundary.
           =\bigoplus_k I_{H_k}=I_H.
         \notag
     \end{align}
-    Apply Theorem~\ref{thm:mpdo_rectangular_kraus_map_cptp} to the combined
+    Apply Theorem~\ref{thm:transfer_channel} to the combined
     rectangular Kraus family $(\widetilde A_{k,a})_{k,a}$.
 \end{proof}
 
@@ -1541,7 +1499,7 @@ them across the chapter boundary.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_rectangular_kraus_map_cptp}
+    \uses{thm:transfer_channel}
     Choose Kraus operators $(A_{s,a})_a$ for $\Phi_s$, and set
     $B_{s,a}=A_{s,a}P_s$. These operators give the displayed map, and
     \begin{align}
@@ -1551,7 +1509,7 @@ them across the chapter boundary.
           =\sum_sP_s=I_H.
         \notag
     \end{align}
-    Apply Theorem~\ref{thm:mpdo_rectangular_kraus_map_cptp}.
+    Apply Theorem~\ref{thm:transfer_channel}.
 \end{proof}
 
 \begin{definition}[Right partial trace]
@@ -1597,7 +1555,7 @@ them across the chapter boundary.
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_rectangular_kraus_map_cptp}
+    \uses{thm:transfer_channel}
     For each basis vector $e_k$ of $B$, define
     $V_k:A\otimes B\to A$ by
     $V_k(e_i\otimes e_\ell)=\delta_{k\ell}e_i$. Then
@@ -1607,7 +1565,7 @@ them across the chapter boundary.
         \sum_k V_k^\dagger V_k&=I_{A\otimes B}.
         \notag
     \end{align}
-    Theorem~\ref{thm:mpdo_rectangular_kraus_map_cptp} applies.
+    Theorem~\ref{thm:transfer_channel} applies.
 \end{proof}
 
 The state-preparation map $\mathcal P_\rho(X)=X\otimes\rho$ from matrices on
@@ -1628,9 +1586,9 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
 
 \begin{theorem}[Kraus action of state preparation]
     \label{thm:mpdo_state_preparation_kraus_action}
-    \lean{Matrix.rectangularKrausMap_preparationKraus_eq}
+    \lean{Matrix.mapLM_preparationKraus_eq}
     \leanok
-    \uses{def:mpdo_rectangular_kraus_map,
+    \uses{def:transfer_map,
       def:mpdo_state_preparation_map,
       def:mpdo_state_preparation_kraus}
     If $\rho\succeq0$ and $A_j(e_a)=e_a\otimes\sqrt\rho\,e_j$, then
@@ -1693,12 +1651,12 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_rectangular_kraus_map_cptp,
+    \uses{thm:transfer_channel,
       thm:mpdo_state_preparation_kraus_action,
       thm:mpdo_state_preparation_kraus_resolution}
     Theorem~\ref{thm:mpdo_state_preparation_kraus_action} identifies the map
     with the rectangular Kraus family $(A_j)_j$, and
     Theorem~\ref{thm:mpdo_state_preparation_kraus_resolution} gives
     $\sum_j A_j^\dagger A_j=I_A$. Apply
-    Theorem~\ref{thm:mpdo_rectangular_kraus_map_cptp}.
+    Theorem~\ref{thm:transfer_channel}.
 \end{proof}

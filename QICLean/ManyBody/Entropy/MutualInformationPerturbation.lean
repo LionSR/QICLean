@@ -95,11 +95,11 @@ theorem abs_regionMutualInformation_sub_le_of_traceDistance
   have h := Entropy.abs_mutualInformation_sub_le_sqrt_fin
     (jointMatrix_posSemidef β ψ X J hXJ) (jointMatrix_posSemidef β η X J hXJ)
     (htr ψ hψ) (htr η hη)
-  have hψI : Entropy.mutualInformation (jointMatrix β ψ X J hXJ)
+  have hψI : _root_.mutualInformation (jointMatrix β ψ X J hXJ)
       (jointMatrix_posSemidef β ψ X J hXJ).isHermitian
           = regionMutualInformation ψ X J :=
     (regionMutualInformation_eq_matrix β ψ X J hXJ).symm
-  have hηI : Entropy.mutualInformation (jointMatrix β η X J hXJ)
+  have hηI : _root_.mutualInformation (jointMatrix β η X J hXJ)
       (jointMatrix_posSemidef β η X J hXJ).isHermitian
           = regionMutualInformation η X J :=
     (regionMutualInformation_eq_matrix β η X J hXJ).symm

@@ -32,10 +32,10 @@ Hilbert--Schmidt induced error from a trace-prepare reference. -/
 theorem norm_linearMapMatrix_sub_tracePrepareMap_finCast {ι : Type*} [Fintype ι] {a' b' : ℕ}
     (ha : a = a') (hb : b = b')
     (A : ι → Matrix (Fin a') (Fin b') ℂ) (σ : Matrix (Fin a') (Fin a') ℂ) :
-    ‖linearMapMatrix (rectangularKrausMap
+    ‖linearMapMatrix (Kraus.mapLM
         (fun i => (A i).submatrix (Fin.cast ha) (Fin.cast hb)) -
       tracePrepareMap (α := Fin b) (σ.submatrix (Fin.cast ha) (Fin.cast ha)))‖ =
-    ‖linearMapMatrix (rectangularKrausMap A - tracePrepareMap (α := Fin b') σ)‖ := by
+    ‖linearMapMatrix (Kraus.mapLM A - tracePrepareMap (α := Fin b') σ)‖ := by
   subst a'
   subst b'
   rfl

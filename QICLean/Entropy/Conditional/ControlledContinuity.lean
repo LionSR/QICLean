@@ -8,7 +8,7 @@ import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.VonNeumann.Entropy
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import QICLean.Entropy.MutualInformation.Basic
+import QICLean.Entropy.VonNeumann.Entropy
 
 /-!
 # Continuity of conditional entropy with a controlled system
@@ -392,7 +392,7 @@ theorem abs_mutualInformation_sub_le_sqrt {ρ σ : Matrix (m × n) (m × n) ℂ}
   rw [abs_le] at hD hC ⊢
   constructor <;> linarith [hD.1, hD.2, hC.1, hC.2]
 
-/-- **Continuity of `Entropy.mutualInformation`** on `Fin dA ⊗ Fin dB`, the
+/-- **Continuity of `mutualInformation`** on `Fin dA ⊗ Fin dB`, the
 square-root form of `abs_mutualInformation_sub_le_sqrt`: the bound
 `8√δ log(e dA)` does not involve `dB`. -/
 theorem abs_mutualInformation_sub_le_sqrt_fin {dA dB : ℕ}

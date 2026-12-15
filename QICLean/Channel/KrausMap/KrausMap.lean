@@ -56,18 +56,20 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 variable {ι : Type*} [Fintype ι]
 
-/-- A finite Kraus family's Schrödinger action is completely positive. -/
-theorem isCPMap_mapLM (K : ι → Mat) : IsCPMap (mapLM K) :=
+/-- A finite rectangular Kraus family's Schrödinger action is completely positive. -/
+theorem isCPMap_mapLM {m n : Type*} [Fintype n] (K : ι → Matrix m n ℂ) :
+    IsCPMap (mapLM K) :=
   ⟨Fintype.card ι, K ∘ (Fintype.equivFin ι).symm, fun X => (mapLM_apply K X).trans
     ((map_apply K X).trans (Fintype.sum_equiv (Fintype.equivFin ι) _ _ fun i => by simp))⟩
 
-/-- A finite Kraus family's Schrödinger action is positive. -/
-theorem isPositiveMap_mapLM (K : ι → Mat) : IsPositiveMap (mapLM K) :=
+/-- A finite rectangular Kraus family's Schrödinger action is positive. -/
+theorem isPositiveMap_mapLM {m n : Type*} [Fintype n] (K : ι → Matrix m n ℂ) :
+    IsPositiveMap (mapLM K) :=
   (isCPMap_mapLM K).isPositiveMap
 
-/-- A finite Kraus family's adjoint (Heisenberg) action is positive. -/
-theorem isPositiveMap_adjointMapLM {n : Type*} [Fintype n] [DecidableEq n]
-    (K : ι → Matrix n n ℂ) : IsPositiveMap (adjointMapLM K) := by
+/-- A finite rectangular Kraus family's adjoint (Heisenberg) action is positive. -/
+theorem isPositiveMap_adjointMapLM {m n : Type*} [Fintype m]
+    (K : ι → Matrix m n ℂ) : IsPositiveMap (adjointMapLM K) := by
   intro X hX
   classical
   change (∑ i, (K i)ᴴ * X * K i).PosSemidef
@@ -76,21 +78,15 @@ theorem isPositiveMap_adjointMapLM {n : Type*} [Fintype n] [DecidableEq n]
       simpa only [Matrix.conjTranspose_conjTranspose] using
         hX.mul_mul_conjTranspose_same (B := (K i)ᴴ))
 
-/-- A trace-preserving finite Kraus family's Schrödinger action preserves the trace. -/
-theorem isTracePreservingMap_mapLM_of_isTP (K : ι → Mat) (h_tp : IsTP K) :
-    IsTracePreservingMap (mapLM K) := by
-  intro X
-  show Matrix.trace (mapLM K X) = Matrix.trace X
-  rw [mapLM_apply]
-  have h1 : Matrix.trace ((1 : Mat) * map K X) = Matrix.trace (adjointMap K 1 * X) :=
-    trace_mul_map_eq_trace_adjointMap_mul K 1 X
-  rw [one_mul] at h1
-  have hadj : adjointMap K 1 = 1 := by
-    simpa [adjointMap, IsTP] using h_tp
-  rw [h1, hadj, one_mul]
+/-- A trace-preserving finite rectangular Kraus family's Schrödinger action preserves the trace. -/
+theorem isTracePreservingMap_mapLM_of_isTP {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (K : ι → Matrix m n ℂ) (h_tp : IsTP K) :
+    IsTracePreservingMap (mapLM K) :=
+  fun X => trace_map_of_isTP K h_tp X
 
-/-- A trace-preserving finite Kraus family defines a quantum channel. -/
-theorem isChannel_mapLM (K : ι → Mat) (h_tp : IsTP K) : IsChannel (mapLM K) :=
+/-- A trace-preserving finite rectangular Kraus family defines a quantum channel. -/
+theorem isChannel_mapLM {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (K : ι → Matrix m n ℂ) (h_tp : IsTP K) : IsChannel (mapLM K) :=
   ⟨isCPMap_mapLM K, isTracePreservingMap_mapLM_of_isTP K h_tp⟩
 
 /-- A finite Kraus map with a nonzero Kraus operator is nonzero. -/

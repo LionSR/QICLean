@@ -674,7 +674,6 @@ second table to the first, and an earlier row whose target was merged names the 
 | `Channel.Gluing.LeadingEigenvectorBounds` | merge into QICLean.Channel.Gluing.LeadingEigenvectorBounds: one choice-independent form of its theorem |
 | `Channel.KrausMap.KrausFamilyDilation` | merge into QICLean.Channel.KrausMap.KrausFamilyEncoding: one theorem (unitary dilation of a TP Kraus family) built from embed/prod |
 | `Channel.KrausMap.KrausFamilyTraceNorm` | merge into QICLean.Channel.KrausMap.KrausFamilyDilation (or KrausFamily): one trace-norm contraction corollary of Channel.RectangularTraceNormContraction for TP families |
-| `Entropy.MutualInformation.Basic` | namespaced alias plus congr; merge into the module defining mutualInformation (QICLean.Entropy.VonNeumann.Entropy, itself an Entropy-layer module) |
 | `Entropy.MutualInformation.EffectMutualInformation` | one theorem (binary relative entropy <= mutual information) plus kernel helper; merge into QICLean.Entropy.Relative.EffectRelativeEntropy (defines binaryRelativeEntropy) |
 | `Entropy.MutualInformation.OperatorSchmidt` | one theorem (I <= log operator-Schmidt rank); merge into QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing, or keep to avoid Channel.MarginalSupportWhitenedChoi import there |
 | `Entropy.MutualInformation.ProductMarginals` | merge into QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing: one identity, relative entropy to product of marginals = mutual information |
