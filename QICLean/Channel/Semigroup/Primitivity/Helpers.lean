@@ -152,10 +152,10 @@ theorem peripheral_card_le_finrank [NeZero D]
   let hfin := peripheralEigenvalues_finite E
   let : Fintype ↥(peripheralEigenvalues E) := Set.Finite.fintype hfin
   let xs : ↥(peripheralEigenvalues E) → Mat :=
-    fun μ => Classical.choose (μ.2.1.exists_hasEigenvector)
+    fun μ => Classical.choose (μ.property.1.exists_hasEigenvector)
   have hxs : ∀ μ : ↥(peripheralEigenvalues E), Module.End.HasEigenvector E (μ : ℂ) (xs μ) := by
     intro μ
-    exact Classical.choose_spec (μ.2.1.exists_hasEigenvector)
+    exact Classical.choose_spec (μ.property.1.exists_hasEigenvector)
   have hlin : LinearIndependent ℂ xs :=
     Module.End.eigenvectors_linearIndependent E (peripheralEigenvalues E) xs hxs
   rw [Set.Finite.card_toFinset hfin]
@@ -195,13 +195,13 @@ theorem bounded_root_of_peripheral_closed_powers [NeZero D]
     exact Fin.ext h
   rcases Nat.lt_or_gt_of_ne hab_ne with hlt | hgt
   · refine ⟨(b : ℕ) - (a : ℕ), Nat.sub_pos_of_lt hlt, ?_, ?_⟩
-    · exact Nat.sub_le _ _ |>.trans (Nat.le_of_lt_succ b.2)
+    · exact Nat.sub_le _ _ |>.trans (Nat.le_of_lt_succ b.isLt)
     · have hμ_ne : μ ≠ 0 := Complex.ne_zero_of_norm_eq_one hμ.2
       exact mul_left_cancel₀ (pow_ne_zero _ hμ_ne) (by
         rw [← pow_add, Nat.add_sub_cancel' hlt.le, mul_one]
         exact hab'.symm)
   · refine ⟨(a : ℕ) - (b : ℕ), Nat.sub_pos_of_lt hgt, ?_, ?_⟩
-    · exact Nat.sub_le _ _ |>.trans (Nat.le_of_lt_succ a.2)
+    · exact Nat.sub_le _ _ |>.trans (Nat.le_of_lt_succ a.isLt)
     · have hμ_ne : μ ≠ 0 := Complex.ne_zero_of_norm_eq_one hμ.2
       exact mul_left_cancel₀ (pow_ne_zero _ hμ_ne) (by
         rw [← pow_add, Nat.add_sub_cancel' hgt.le, mul_one]

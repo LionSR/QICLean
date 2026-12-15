@@ -69,7 +69,7 @@ theorem isIrreducibleFamily_block_of_tp_primitive_irr
   have hCh : IsChannel (mapLM (block A P)) :=
     isChannel_mapLM (block A P) (hTP.block P)
   have hρ_fix_blocked : mapLM (block A P) ρ = ρ := by
-    rw [transferMap_block, Module.End.pow_apply, Function.iterate_fixed hρ.fixedPoint_is_fixed]
+    rw [transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hρ.fixedPoint_is_fixed]
   have huniq : ∀ σ : Matrix (Fin D) (Fin D) ℂ, σ.PosSemidef →
       mapLM (block A P) σ = σ → ∃ c : ℂ, σ = c • ρ := by
     intro σ _ hσ_fix
@@ -93,7 +93,7 @@ theorem isIrreducibleFamily_block_of_tp_primitive_irr
         rfl
       have hPσ : Pρ σ' = 0 := by simp [Pρ, fixedPointProj, htr]
       have hE : (E ^ (P * (k + 1))) σ' = σ' := by
-        rw [pow_mul, Module.End.pow_apply, Function.iterate_fixed hEP]
+        rw [pow_mul, pow_apply_eq_iterate, Function.iterate_fixed hEP]
       rw [hE, hPσ, zero_add] at hdecomp
       exact hdecomp.symm
     -- The powers of `N` tend to zero, so the constant sequence `σ'` tends to zero.
@@ -144,7 +144,7 @@ theorem HasComplementaryFixedPointGap.block {A : ι → Matrix (Fin D) (Fin D) �
   obtain ⟨hTP, hPrim, hIrr⟩ := tp_primitive_irreducible_extra_blocking A
     hP.norm hP.isPrimitive (hP.isIrreducibleFamily_of_posDef hρ) hq
   have hFix : mapLM (Kraus.block A q) ρ = ρ := by
-    rw [transferMap_block, Module.End.pow_apply,
+    rw [transferMap_block, pow_apply_eq_iterate,
       Function.iterate_fixed hP.fixedPoint_is_fixed]
   obtain ⟨_, hGap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel

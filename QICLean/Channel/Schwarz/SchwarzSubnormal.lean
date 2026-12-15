@@ -57,13 +57,13 @@ private lemma contraction_conjTranspose
   change B * star B ≤ 1
   have h' : star B * B ≤ 1 := by simpa [Matrix.star_eq_conjTranspose] using h
   have h_norm_sq : ‖B‖₊ * ‖B‖₊ ≤ 1 := by
-    simpa only [mul_self_le_one_iff, CStarRing.nnnorm_star_mul_self] using
-      (CStarAlgebra.nnnorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg B)).2 h'
+    simpa only [mul_self_le_one_iff, CStarRing.nnNorm_star_mul_self] using
+      (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (star_mul_self_nonneg B)).2 h'
   have h_norm_mul_star : ‖B * star B‖₊ ≤ 1 := by
     rw [show B * star B = star (star B) * star B from by rw [star_star],
-      CStarRing.nnnorm_star_mul_self]
-    simpa only [nnnorm_star, mul_self_le_one_iff] using h_norm_sq
-  exact (CStarAlgebra.nnnorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg B)).1 h_norm_mul_star
+      CStarRing.nnNorm_star_mul_self]
+    simpa only [nnNorm_star, mul_self_le_one_iff] using h_norm_sq
+  exact (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg B)).1 h_norm_mul_star
 
 /-! ### Positive definite case -/
 
@@ -292,7 +292,7 @@ private theorem topLeft_schwarz_of_normal_extension
           (S Nᴴ * S N).submatrix e.symm e.symm).PosSemidef := by
       simpa only [Sf, Nf, ρ, Matrix.conjTranspose_reindex, Matrix.symm_reindexLinearEquiv,
         reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv, LinearMap.coe_comp,
-        LinearEquiv.coe_coe, Function.comp_apply, Matrix.coe_reindexLinearEquiv,
+        LinearEquiv.coe_toLinearMap, Function.comp_apply, Matrix.coe_reindexLinearEquiv,
         Matrix.reindexLinearEquiv_mul, Matrix.submatrix_sub, Equiv.symm_symm,
         submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id] using hLeftf
     simpa only [submatrix_sub, Pi.sub_apply, submatrix_submatrix, Equiv.symm_comp_self,
@@ -308,7 +308,7 @@ private theorem topLeft_schwarz_of_normal_extension
           (S N * S Nᴴ).submatrix e.symm e.symm).PosSemidef := by
       simpa only [Sf, Nf, ρ, Matrix.conjTranspose_reindex, Matrix.symm_reindexLinearEquiv,
         reindex_apply, conjTranspose_submatrix, conjTranspose_conjTranspose,
-        submatrix_mul_equiv, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+        submatrix_mul_equiv, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
         Matrix.coe_reindexLinearEquiv, Matrix.reindexLinearEquiv_mul, Matrix.submatrix_sub,
         Equiv.symm_symm, submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id] using
         hRightf
