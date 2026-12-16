@@ -189,6 +189,16 @@ leanblueprint web   # or: leanblueprint pdf
 - S. Lu, E. Tjoa, J. I. Cirac, *Multi-agent Autoformalization of Tensor Network Theory*, [arXiv:2607.07857](https://arxiv.org/abs/2607.07857) (2026).
 - [Mathlib4](https://github.com/leanprover-community/mathlib4), the Lean 4 mathematics library.
 
+## Citations & Downstream Use
+
+If you use QICLean in your formalization or research, use GitHub's **Cite this repository** button (backed by [`CITATION.cff`](CITATION.cff)) or cite S. Lu, E. Tjoa, and J. I. Cirac ([arXiv:2607.07857](https://arxiv.org/abs/2607.07857)).
+
+- **Axiom Math ([`AxiomMath/AreaLaw2D`](https://github.com/AxiomMath/AreaLaw2D)):** ports 170 of 335 Lean files (48.9k LoC) from QICLean and TNLean (including Schur–Weyl duality, replica, and matrix functional calculus subtrees) with full Apache-2.0 attribution in `NOTICE`.
+- **Conditional information fluctuations ([`certXiv:2612.00093`](https://certxiv.org/abs/certxiv:2612.00093)):** W. Nilsson vendors 50 QICLean modules (including `LiebTraceExponential` and `StrongSubadditivityPosDef`) as a local Lake dependency ([`WillyNilsson/conditional-information-fluctuations`](https://github.com/WillyNilsson/conditional-information-fluctuations)), earning TCB-0 verification on certXiv.
+- **Downstream libraries:** imported as a one-way Lake dependency by [TNLean](https://github.com/LionSR/TNLean), [NPTEnt](https://github.com/LionSR/NPTEnt), [RigorousNN](https://github.com/LionSR/RigorousNN), [LGTLean](https://github.com/LionSR/LGTLean), and [FTQCLean](https://github.com/LionSR/FTQCLean).
+
+See the full impact and source catalog at [sirui-lu.com/projects/qiclean/impact/](https://sirui-lu.com/projects/qiclean/impact/).
+
 ## License
 
 QICLean is released under the Apache License 2.0 (see [`LICENSE`](LICENSE)), matching TNLean's license.
