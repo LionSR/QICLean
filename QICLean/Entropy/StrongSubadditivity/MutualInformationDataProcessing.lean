@@ -8,7 +8,6 @@ import QICLean.Channel.Dilation.Stinespring
 import QICLean.Algebra.Kronecker.TensorMap
 import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.StrongSubadditivity.Basic
-import QICLean.Entropy.VonNeumann.Entropy
 
 /-!
 # Data processing for bipartite mutual information

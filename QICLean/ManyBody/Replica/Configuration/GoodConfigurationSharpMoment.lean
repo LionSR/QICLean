@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
-import QICLean.Analysis.Real.FiniteExponentialRetainedMass
+import QICLean.Analysis.Real.InformationResetScalar
 import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
 import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
 import QICLean.Representation.SchurWeyl.IidSchurSignedMoments

@@ -10,7 +10,6 @@ Authors: QICLean contributors
 
 import QICLean.Channel.Semigroup.Basic
 import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Channel.Semigroup.GeneratorDefs
 import QICLean.Channel.Semigroup.HamiltonianIndependentContractivity
 import QICLean.Channel.Semigroup.Kernel
 import QICLean.Channel.Semigroup.KossakowskiForm

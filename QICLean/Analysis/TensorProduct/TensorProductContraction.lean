@@ -12,7 +12,7 @@ import Mathlib.Analysis.InnerProductSpace.TensorProduct
 Bookkeeping for compositions of contractions between tensor products of complex inner product
 spaces: appending a fixed vector, the canonical reassociation and exchange isometries, and sums
 under `lTensor` and `rTensor`.  The rescaling of an operator close to a contraction is in
-`QICLean.Analysis.Norm.ApproximateContractionRescaling`.
+`QICLean.Analysis.Norm.ExpectationOverlap`.
 
 Mathlib's `ContinuousLinearMap.lTensor` and `ContinuousLinearMap.rTensor` have `add`, `sub` and
 `smul` lemmas but no finite-sum lemma; `ContinuousLinearMap.lTensor_finsetSum` and

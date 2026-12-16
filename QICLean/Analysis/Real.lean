@@ -9,7 +9,6 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Analysis.Real
 
 import QICLean.Analysis.Real.AntitoneDecay
-import QICLean.Analysis.Real.BellOverlapLogBound
 import QICLean.Analysis.Real.BernsteinScalar
 import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
@@ -29,7 +28,6 @@ import QICLean.Analysis.Real.Dirichlet
 import QICLean.Analysis.Real.EulerAngles
 import QICLean.Analysis.Real.ExcitationSubsetCounts
 import QICLean.Analysis.Real.ExplicitThresholds
-import QICLean.Analysis.Real.FiniteExponentialRetainedMass
 import QICLean.Analysis.Real.GammaRatio
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import QICLean.Analysis.Real.HarmonicWeights

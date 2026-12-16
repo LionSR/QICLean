@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Entropy.MutualInformation.PurificationSplitting
+import QICLean.Entropy.MutualInformation.ProductMarginals
 import QICLean.ManyBody.Sites.ThreeRegion.Birth
 
 /-!
@@ -179,34 +179,36 @@ omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 /-- The configurations outside `A` are pairs of configurations on `B \ A` and outside `B`. -/
 private def complEquivOfSubset :
     RegionConfig X (B \ A) × ComplConfig X B ≃ ComplConfig X A where
-  toFun p v := if hB : v.1 ∈ B then p.1 ⟨v, Finset.mem_sdiff.2 ⟨hB, v.2⟩⟩ else p.2 ⟨v, hB⟩
-  invFun c := (fun v ↦ c ⟨v, (Finset.mem_sdiff.1 v.2).2⟩, fun v ↦ c ⟨v, fun h ↦ v.2 (hAB h)⟩)
+  toFun p v :=
+    if hB : v.val ∈ B then p.1 ⟨v, Finset.mem_sdiff.2 ⟨hB, v.property⟩⟩ else p.2 ⟨v, hB⟩
+  invFun c :=
+    (fun v ↦ c ⟨v, (Finset.mem_sdiff.1 v.property).2⟩, fun v ↦ c ⟨v, fun h ↦ v.property (hAB h)⟩)
   left_inv p := by
     obtain ⟨y, z⟩ := p
     refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-    · simp [(Finset.mem_sdiff.1 v.2).1]
-    · simp [v.2]
+    · simp [(Finset.mem_sdiff.1 v.property).1]
+    · simp [v.property]
   right_inv c := by
     funext v
-    by_cases hB : v.1 ∈ B <;> simp [hB]
+    by_cases hB : v.val ∈ B <;> simp [hB]
 
 omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 include hAB in
 /-- The configurations outside `B \ A` are pairs of configurations on `A` and outside `B`. -/
 private def complEquivOfSdiff :
     RegionConfig X A × ComplConfig X B ≃ ComplConfig X (B \ A) where
-  toFun p v := if hA : v.1 ∈ A then p.1 ⟨v, hA⟩ else
-    p.2 ⟨v, fun hB ↦ v.2 (Finset.mem_sdiff.2 ⟨hB, hA⟩)⟩
-  invFun c := (fun v ↦ c ⟨v, fun h ↦ (Finset.mem_sdiff.1 h).2 v.2⟩,
-    fun v ↦ c ⟨v, fun h ↦ v.2 (Finset.mem_sdiff.1 h).1⟩)
+  toFun p v := if hA : v.val ∈ A then p.1 ⟨v, hA⟩ else
+    p.2 ⟨v, fun hB ↦ v.property (Finset.mem_sdiff.2 ⟨hB, hA⟩)⟩
+  invFun c := (fun v ↦ c ⟨v, fun h ↦ (Finset.mem_sdiff.1 h).2 v.property⟩,
+    fun v ↦ c ⟨v, fun h ↦ v.property (Finset.mem_sdiff.1 h).1⟩)
   left_inv p := by
     obtain ⟨x, z⟩ := p
     refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-    · simp [v.2]
-    · simp [show (v : V) ∉ A from fun h ↦ v.2 (hAB h)]
+    · simp [v.property]
+    · simp [show (v : V) ∉ A from fun h ↦ v.property (hAB h)]
   right_inv c := by
     funext v
-    by_cases hA : v.1 ∈ A <;> simp [hA]
+    by_cases hA : v.val ∈ A <;> simp [hA]
 
 omit [Fintype V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 /-- Gluing `x` on `A` with the configuration outside `A` built from `(y, z)` is gluing

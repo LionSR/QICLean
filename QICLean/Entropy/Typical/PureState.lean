@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Entropy.Typical.Density
 import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.MutualInformation.PurificationSplitting
+import QICLean.Entropy.MutualInformation.ProductMarginals
 import QICLean.Entropy.VonNeumann.Bipartite
 import QICLean.Entropy.Typical.TypicalSet
 

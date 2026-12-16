@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Channel.ChoiTypeMap.HaNegativePairing
 import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
-import QICLean.Channel.Positive.DecomposablePPT
+import QICLean.Channel.Positive.PositiveSkolemNoether
 
 /-!
 # Atomicity of Choi-type positive maps

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Spectral.Projection.SpectralCutoff
-import QICLean.Spectral.LowEnergy.StateCount
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -595,7 +595,7 @@ theorem quarter_le_one_sub_inv_pow {h : ℕ} (hh : 2 ≤ h) :
     exact inv_anti₀ (by positivity) (Real.add_one_le_exp _)
   have hpow : Real.exp (-1) ≤ (1 - 1 / ((n : ℝ) + 1)) ^ n := by
     have e : Real.exp (-1) = Real.exp (-(1 / (n : ℝ))) ^ n := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       congr 1
       field_simp
     rw [e]

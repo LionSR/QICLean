@@ -8,7 +8,6 @@ import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.VonNeumann.Entropy
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import QICLean.Entropy.VonNeumann.Entropy
 
 /-!
 # Continuity of conditional entropy with a controlled system

@@ -11,10 +11,8 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Entropy.Cut.CutEnvironment
 import QICLean.ManyBody.Entropy.Cut.RegionRank
 import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.ManyBody.Entropy.Cut.RegionTensorSplitting
 import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
 import QICLean.ManyBody.Entropy.Cut.RegionalRightContraction
 import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import QICLean.ManyBody.Entropy.Cut.RightLocalLift
-import QICLean.ManyBody.Entropy.Cut.SubregionCut
 import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-import QICLean.ManyBody.Subspace.TrimmingInvariance
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingProbability
 

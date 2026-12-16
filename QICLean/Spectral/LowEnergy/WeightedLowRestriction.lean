@@ -9,7 +9,7 @@ import Mathlib.Tactic.Positivity
 import QICLean.Spectral.Filter.EnergyTruncation
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Spectral.Gap.SeparatedQuadraticForms
-import QICLean.Spectral.Filter.ExponentialWeights
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
 import QICLean.Analysis.Projection.WeightedProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Filter.SoftTruncationHardResidual

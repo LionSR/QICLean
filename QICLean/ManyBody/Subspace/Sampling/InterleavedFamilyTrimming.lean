@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.TrimmingInvariance
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 import QICLean.Probability.Measurable.FiniteFamilyImageProjection
 

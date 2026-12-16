@@ -11,6 +11,4 @@ Authors: QICLean contributors
 import QICLean.Entropy.MutualInformation.EffectMutualInformation
 import QICLean.Entropy.MutualInformation.OperatorSchmidt
 import QICLean.Entropy.MutualInformation.PhysicalBuffer
-import QICLean.Entropy.MutualInformation.PhysicalBufferOverlap
 import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.Entropy.MutualInformation.PurificationSplitting

@@ -7,7 +7,7 @@ import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
 import QICLean.ManyBody.Replica.Label.SubsystemTransport
 import QICLean.ManyBody.Replica.Bell.SchmidtBellPhysicalWitness
 import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
-import QICLean.Analysis.Real.BellOverlapLogBound
+import QICLean.Analysis.Real.LogRankRounding
 
 /-!
 # The rough upper bound in enumerated physical coordinates

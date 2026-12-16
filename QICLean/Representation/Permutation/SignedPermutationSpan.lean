@@ -61,13 +61,13 @@ instance instFiniteSignedPermutationSubgroup : Finite (signedPermutationSubgroup
     fun p => Matrix.monomial p.1 (fun i => ((p.2 i : ℤ) : ℂ))
   let : Finite (Set.range f) := (Set.finite_range f).to_subtype
   apply Finite.of_injective (fun g : signedPermutationSubgroup ι =>
-    (⟨(g.1 : Matrix ι ι ℂ), by
-      obtain ⟨σ, φ, h⟩ := g.2
+    (⟨(g.val : Matrix ι ι ℂ), by
+      obtain ⟨σ, φ, h⟩ := g.property
       exact ⟨(σ, φ), h.symm⟩⟩ : Set.range f))
   intro g h he
   apply Subtype.ext
   apply Subtype.ext
-  exact congrArg (fun z : Set.range f => z.1) he
+  exact congrArg (fun z : Set.range f => z.val) he
 
 /-- The defining representation of signed permutation matrices.
 Source: SCP10, Theorem 4.1, finite-group construction in lines 868–882. -/
@@ -77,7 +77,7 @@ def signedPermutationRepresentation : signedPermutationSubgroup ι →* Matrix �
 /-- Every signed permutation matrix is unitary.
 Source: SCP10, Theorem 4.1, finite-group construction in lines 868–882. -/
 theorem signedPermutationRepresentation_mem_unitaryGroup (g : signedPermutationSubgroup ι) :
-    signedPermutationRepresentation ι g ∈ Matrix.unitaryGroup ι ℂ := g.1.2
+    signedPermutationRepresentation ι g ∈ Matrix.unitaryGroup ι ℂ := g.val.property
 
 /-- Signed monomial matrices are exactly the range of the defining representation.
 Source: SCP10, Theorem 4.1, finite-group construction in lines 868–882. -/
@@ -87,7 +87,7 @@ theorem signedPermutationRepresentation_range (M : Matrix ι ι ℂ) :
         M = Matrix.monomial σ (fun i => ((φ i : ℤ) : ℂ)) := by
   constructor
   · rintro ⟨g, rfl⟩
-    exact g.2
+    exact g.property
   · rintro ⟨σ, φ, rfl⟩
     exact ⟨⟨⟨_, Matrix.monomial_mem_unitaryGroup σ _ (fun i => intUnit_phase (φ i))⟩,
       σ, φ, rfl⟩, rfl⟩

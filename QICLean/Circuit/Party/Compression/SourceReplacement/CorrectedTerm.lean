@@ -68,14 +68,14 @@ variable {P : Type} [DecidableEq P] {X Y : P → Type}
 /-- A label of the gate and a pair of basis elements of the slot at every selected position.
 Source: Theorem 5.2, `04-compression.tex`, lines 342–355. -/
 def SourceBasisChoice (w : SourceCircuit X Y) (S : Finset w.sourceLocations) : Type :=
-  ∀ e : S, w.branchLabels e.1.1 × (w.leftBasis e.1 × w.rightBasis e.1)
+  ∀ e : S, w.branchLabels e.val.1 × (w.leftBasis e.val × w.rightBasis e.val)
 
 /-- There are finitely many labels and basis elements at the selected positions. -/
 noncomputable instance instFintypeSourceBasisChoice (w : SourceCircuit X Y)
     (S : Finset w.sourceLocations) : Fintype (SourceBasisChoice w S) := by
   classical
-  exact inferInstanceAs (Fintype (∀ e : S, w.branchLabels e.1.1 ×
-    (w.leftBasis e.1 × w.rightBasis e.1)))
+  exact inferInstanceAs (Fintype (∀ e : S, w.branchLabels e.val.1 ×
+    (w.leftBasis e.val × w.rightBasis e.val)))
 
 open Classical in
 /-- The basis vector at the selected label of a selected position, and zero at the other labels
@@ -90,13 +90,13 @@ noncomputable def labelBasisVectors (w : SourceCircuit X Y) (S : Finset w.source
 /-- A pair of basis elements of the slot at every selected position. Source: Theorem 5.2,
 `04-compression.tex`, lines 351–417. -/
 def SelectedSourceCoordinates (w : SourceCircuit X Y) (S : Finset w.sourceLocations) : Type :=
-  ∀ e : S, w.leftBasis e.1 × w.rightBasis e.1
+  ∀ e : S, w.leftBasis e.val × w.rightBasis e.val
 
 /-- There are finitely many basis elements at the selected positions. -/
 noncomputable instance instFintypeSelectedSourceCoordinates (w : SourceCircuit X Y)
     (S : Finset w.sourceLocations) : Fintype (SelectedSourceCoordinates w S) := by
   classical
-  exact inferInstanceAs (Fintype (∀ e : S, w.leftBasis e.1 × w.rightBasis e.1))
+  exact inferInstanceAs (Fintype (∀ e : S, w.leftBasis e.val × w.rightBasis e.val))
 
 section Slots
 
@@ -109,13 +109,13 @@ open Classical in
 Theorem 5.2, `04-compression.tex`, lines 351–417. -/
 noncomputable def selectedPartialSlots (w : SourceCircuit X Y) (S : Finset w.sourceLocations) :
     Finset (Fin (partialSlots A w).length) :=
-  Finset.univ.filter fun i ↦ (partialSlotEquiv A w i).1 ∈ S
+  Finset.univ.filter fun i ↦ (partialSlotEquiv A w i).val ∈ S
 
 /-- A slot is selected exactly when its position is. Source: Theorem 5.2, `04-compression.tex`,
 lines 351–417. -/
 theorem mem_selectedPartialSlots (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (i : Fin (partialSlots A w).length) :
-    i ∈ selectedPartialSlots A w S ↔ (partialSlotEquiv A w i).1 ∈ S := by
+    i ∈ selectedPartialSlots A w S ↔ (partialSlotEquiv A w i).val ∈ S := by
   classical
   simp [selectedPartialSlots]
 
@@ -124,13 +124,15 @@ Theorem 5.2, `04-compression.tex`, lines 351–417. -/
 noncomputable def selectedPartialSlotEquiv (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true) :
     selectedPartialSlots A w S ≃ S where
-  toFun i := ⟨(partialSlotEquiv A w i.1).1, (mem_selectedPartialSlots A w S i.1).mp i.2⟩
-  invFun e := ⟨(partialSlotEquiv A w).symm ⟨e.1, hS e.1 e.2⟩, by
+  toFun i :=
+    ⟨(partialSlotEquiv A w i.val).val, (mem_selectedPartialSlots A w S i.val).mp i.property⟩
+  invFun e := ⟨(partialSlotEquiv A w).symm ⟨e.val, hS e.val e.property⟩, by
     rw [mem_selectedPartialSlots, Equiv.apply_symm_apply]
-    exact e.2⟩
-  left_inv i := Subtype.ext ((partialSlotEquiv A w).symm_apply_apply i.1)
+    exact e.property⟩
+  left_inv i := Subtype.ext ((partialSlotEquiv A w).symm_apply_apply i.val)
   right_inv e := by
-    have h := congrArg Subtype.val ((partialSlotEquiv A w).apply_symm_apply ⟨e.1, hS e.1 e.2⟩)
+    have h := congrArg Subtype.val
+      ((partialSlotEquiv A w).apply_symm_apply ⟨e.val, hS e.val e.property⟩)
     exact Subtype.ext h
 
 /-- The position of a selected slot. -/
@@ -138,7 +140,7 @@ noncomputable def selectedPartialSlotEquiv (w : SourceCircuit X Y) (S : Finset w
     (S : Finset w.sourceLocations)
     (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true)
     (i : selectedPartialSlots A w S) :
-    (selectedPartialSlotEquiv A w S hS i).1 = (partialSlotEquiv A w i.1).1 :=
+    (selectedPartialSlotEquiv A w S hS i).val = (partialSlotEquiv A w i.val).val :=
   rfl
 
 /-- The basis elements at the selected slots read at the selected positions. Source: Theorem 5.2,
@@ -147,9 +149,10 @@ noncomputable def selectedSourceCoordinateEquiv (w : SourceCircuit X Y)
     (S : Finset w.sourceLocations)
     (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true) :
     (∀ i : selectedPartialSlots A w S,
-      w.leftBasis (partialSlotEquiv A w i.1).1 × w.rightBasis (partialSlotEquiv A w i.1).1) ≃
+      w.leftBasis (partialSlotEquiv A w i.val).val ×
+        w.rightBasis (partialSlotEquiv A w i.val).val) ≃
       SelectedSourceCoordinates w S :=
-  Equiv.piCongrLeft (fun e : S ↦ w.leftBasis e.1 × w.rightBasis e.1)
+  Equiv.piCongrLeft (fun e : S ↦ w.leftBasis e.val × w.rightBasis e.val)
     (selectedPartialSlotEquiv A w S hS)
 
 /-- At the position of a selected slot the reindexed coordinates are those of the slot. Source:
@@ -158,7 +161,7 @@ theorem selectedSourceCoordinateEquiv_apply (w : SourceCircuit X Y)
     (S : Finset w.sourceLocations)
     (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true)
     (u : ∀ i : selectedPartialSlots A w S,
-      w.leftBasis (partialSlotEquiv A w i.1).1 × w.rightBasis (partialSlotEquiv A w i.1).1)
+      w.leftBasis (partialSlotEquiv A w i.val).val × w.rightBasis (partialSlotEquiv A w i.val).val)
     (i : selectedPartialSlots A w S) :
     selectedSourceCoordinateEquiv A w S hS u (selectedPartialSlotEquiv A w S hS i) = u i :=
   Equiv.piCongrLeft_apply_apply _ _ _ _
@@ -183,7 +186,7 @@ noncomputable def correctedSourceTerm (w : SourceCircuit X Y) (S : Finset w.sour
       Matrix (w.leftBasis e × w.rightBasis e) (w.leftBasis e × w.rightBasis e) ℂ)
     (ρ : Matrix (Config X) (Config X) ℂ) : Matrix (Config Y) (Config Y) ℂ :=
   ∑ u : SourceBasisChoice w S, ∑ v : SourceBasisChoice w S,
-    (∏ e : S, E e.1 (u e).1 (v e).1 (u e).2 (v e).2) •
+    (∏ e : S, E e.val (u e).1 (v e).1 (u e).2 (v e).2) •
       (sourceBasisMatrix w S u * ρ * (sourceBasisMatrix w S v)ᴴ)
 
 /-- **The empty corrected set is the density of the circuit.** Source: Theorem 5.2,
@@ -243,7 +246,7 @@ theorem correctedSourceTerm_eq_sum_partial (w : SourceCircuit X Y) (S : Finset w
     correctedSourceTerm w S E ρ =
       ∑ ξ, ∑ ζ, (coefficient A w ξ * conj (coefficient A w ζ)) •
         (∑ u : SourceBasisChoice w S, ∑ v : SourceBasisChoice w S,
-          (∏ e : S, E e.1 (u e).1 (v e).1 (u e).2 (v e).2) •
+          (∏ e : S, E e.val (u e).1 (v e).1 (u e).2 (v e).2) •
             (partialSourceBasisMatrix A w S u ξ * ρ * (partialSourceBasisMatrix A w S v ζ)ᴴ)) := by
   classical
   unfold correctedSourceTerm

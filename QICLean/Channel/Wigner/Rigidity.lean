@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.Wigner.ProjectiveCarrierBridge
-import QICLean.Spectral.Perturbation.HermitianSpectrumPerturbation
+import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 import QICLean.Channel.Wigner.ProjectivePureState
 import QICLean.Channel.Wigner.TwoPureStateCharpoly
 
@@ -89,12 +89,12 @@ noncomputable def pureStateMatrixEquiv :
 /-- The range equivalence sends a ray to its normalized pure-state matrix. -/
 @[simp]
 theorem pureStateMatrixEquiv_val (p : ℙ ℂ (Fin d → ℂ)) :
-    (pureStateMatrixEquiv p).1 = pureStateMatrix p := rfl
+    (pureStateMatrixEquiv p).val = pureStateMatrix p := rfl
 
 /-- The ray corresponding to a matrix in the range realizes that matrix. -/
 @[simp]
 theorem pureStateMatrix_pureStateMatrixEquiv_symm (P : PureStateMatrix d) :
-    pureStateMatrix (pureStateMatrixEquiv.symm P) = P.1 := by
+    pureStateMatrix (pureStateMatrixEquiv.symm P) = P.val := by
   exact congrArg Subtype.val (pureStateMatrixEquiv.apply_symm_apply P)
 
 /-- Wolf's matrix-facing Wigner theorem for normalized pure states.
@@ -106,12 +106,12 @@ theorem wolf_wigner_pureStateMatrix
     (F : PureStateMatrix d → PureStateMatrix d)
     (_hbijective : Function.Bijective F)
     (htransition : ∀ P Q,
-      Matrix.trace ((F P).1 * (F Q).1) = Matrix.trace (P.1 * Q.1)) :
+      Matrix.trace ((F P).val * (F Q).val) = Matrix.trace (P.val * Q.val)) :
     (∃ U : Matrix.unitaryGroup (Fin d) ℂ, ∀ P,
-      (F P).1 = (U : Matrix (Fin d) (Fin d) ℂ) * P.1 *
+      (F P).val = (U : Matrix (Fin d) (Fin d) ℂ) * P.val *
         (U : Matrix (Fin d) (Fin d) ℂ)ᴴ) ∨
     (∃ U : Matrix.unitaryGroup (Fin d) ℂ, ∀ P,
-      (F P).1 = (U : Matrix (Fin d) (Fin d) ℂ) * P.1ᵀ *
+      (F P).val = (U : Matrix (Fin d) (Fin d) ℂ) * P.valᵀ *
         (U : Matrix (Fin d) (Fin d) ℂ)ᴴ) := by
   let e := pureStateMatrixEquiv (d := d)
   let f : ℙ ℂ (Fin d → ℂ) → ℙ ℂ (Fin d → ℂ) := fun p ↦ e.symm (F (e p))
@@ -125,16 +125,16 @@ theorem wolf_wigner_pureStateMatrix
   · exact Or.inl ⟨U, fun P ↦ by
       let p := e.symm P
       calc
-        (F P).1 = pureStateMatrix (f p) := by simp [f, p, e]
+        (F P).val = pureStateMatrix (f p) := by simp [f, p, e]
         _ = pureStateMatrix (unitaryAction U p) := congrArg pureStateMatrix (hU p)
         _ = (U : Matrix (Fin d) (Fin d) ℂ) * pureStateMatrix p *
             (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := pureStateMatrix_unitaryAction U p
-        _ = (U : Matrix (Fin d) (Fin d) ℂ) * P.1 *
+        _ = (U : Matrix (Fin d) (Fin d) ℂ) * P.val *
             (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by simp [p, e]⟩
   · exact Or.inr ⟨U, fun P ↦ by
       let p := e.symm P
       calc
-        (F P).1 = pureStateMatrix (f p) := by simp [f, p, e]
+        (F P).val = pureStateMatrix (f p) := by simp [f, p, e]
         _ = pureStateMatrix (unitaryAction U (coordinateConjugation p)) :=
           congrArg pureStateMatrix (hU p)
         _ = (U : Matrix (Fin d) (Fin d) ℂ) *
@@ -144,7 +144,7 @@ theorem wolf_wigner_pureStateMatrix
         _ = (U : Matrix (Fin d) (Fin d) ℂ) * (pureStateMatrix p)ᵀ *
             (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
           rw [pureStateMatrix_coordinateConjugation]
-        _ = (U : Matrix (Fin d) (Fin d) ℂ) * P.1ᵀ *
+        _ = (U : Matrix (Fin d) (Fin d) ℂ) * P.valᵀ *
             (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by simp [p, e]⟩
 
 end Rigidity

@@ -11,7 +11,7 @@ import QICLean.Algebra.Matrix.KroneckerEmbed
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Algebra.Polynomial.OrderedPolynomialGaps
+import QICLean.Algebra.Word.CoreWordCoefficients
 import Mathlib.Algebra.Polynomial.Eval.Coeff
 import Mathlib.LinearAlgebra.Matrix.Reindex
 

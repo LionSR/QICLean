@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Circuit.Party.Monomial.EffectChain
-import QICLean.Analysis.Norm.ApproximateContractionRescaling
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Elimination of normalized pair effects

@@ -508,7 +508,7 @@ theorem abs_log_card_and_selectedSchmidtEntropy_sub_le
   have hσ :=
     congrArg (fun A : {A : Matrix (ManyBody.RegionConfig β X)
         (ManyBody.RegionConfig β X) ℂ // A.IsHermitian} =>
-      A.2.normalizedSpectralRestriction E)
+      A.property.normalizedSpectralRestriction E)
       (Subtype.ext
         (a1 := ⟨ManyBody.regionState Ωt X, ManyBody.regionState_isHermitian X Ωt⟩)
         (a2 := ⟨Matrix.partialTraceRight (Matrix.vecMulVec ΩX (star ΩX)),

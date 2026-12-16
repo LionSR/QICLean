@@ -9,7 +9,7 @@ import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.LinearAlgebra.Eigenspace.Pi
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
-import QICLean.ManyBody.Sites.SiteAction
+import QICLean.ManyBody.Sites.SupportedUnitary
 import QICLean.ManyBody.Sites.GraphBall
 
 /-!
@@ -274,7 +274,7 @@ theorem iSup_momentumSector {H : Matrix (Config fun _ : V ↦ α) (Config fun _ 
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, hR, ih, pow_succ', toEuclideanLin_apply_eq,
+          rw [pow_succ', mul_apply_eq_comp, hR, ih, pow_succ', toEuclideanLin_apply_eq,
             toEuclideanLin_apply_eq, toEuclideanLin_apply_eq, WithLp.ofLp_toLp, mulVec_mulVec]
       have hRN : R g ^ N = 1 := LinearMap.ext fun v ↦ Subtype.ext <| by
         rw [hRpow, hpow, toEuclideanLin_apply_eq, one_mulVec, WithLp.toLp_ofLp]; rfl
@@ -302,7 +302,7 @@ theorem iSup_momentumSector {H : Matrix (Config fun _ : V ↦ α) (Config fun _ 
     let χ' : G →* ℂ := ⟨⟨χ, hone⟩, hmul⟩
     refine le_trans ?_ (le_iSup _ χ')
     rintro _ ⟨u, hu, rfl⟩
-    refine ⟨u.2, Submodule.mem_iInf _ |>.mpr fun g ↦ mem_eigenspace_iff.mpr ?_⟩
+    refine ⟨u.property, Submodule.mem_iInf _ |>.mpr fun g ↦ mem_eigenspace_iff.mpr ?_⟩
     have := mem_eigenspace_iff.mp (Submodule.mem_iInf _ |>.mp hu g)
     simpa [hR, χ'] using congrArg Subtype.val this
   calc K = (⊤ : Submodule ℂ K).map K.subtype := by simp
@@ -487,7 +487,7 @@ theorem groundTranslationConjugation_pow_compression_of_covariant
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     change groundTranslationConjugation hInv E₀ g
       (groundSpaceCompression H E₀ (M (g ^ k • i))) = _
     rw [groundTranslationConjugation_groundSpaceCompression, ← hcov, pow_succ', mul_smul]

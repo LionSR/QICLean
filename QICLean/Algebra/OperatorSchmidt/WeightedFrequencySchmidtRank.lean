@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Algebra.Word.TwoMarkerWordCoefficients
-import QICLean.Algebra.Polynomial.OrderedPolynomialGaps
+import QICLean.Algebra.Word.CoreWordCoefficients
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import QICLean.Algebra.Word.WordMultiplicity
 import QICLean.Algebra.Word.OneMarkerFullCounts

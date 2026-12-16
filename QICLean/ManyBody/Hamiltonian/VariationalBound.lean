@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Spectral.Eigenvalue.VariationalBound
 import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Sites.SiteAction
+import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
 # A variational lower bound from Gaussian-filtered terms

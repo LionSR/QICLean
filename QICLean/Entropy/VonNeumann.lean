@@ -8,7 +8,6 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Entropy.VonNeumann
 
-import QICLean.Entropy.VonNeumann.AGSPFavorableEntropy
 import QICLean.Entropy.VonNeumann.AGSPPrintedBoundCounterexample
 import QICLean.Entropy.VonNeumann.Bipartite
 import QICLean.Entropy.VonNeumann.Entropy

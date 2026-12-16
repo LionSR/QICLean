@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Spectral.Gap.DoubledSystemGap
 import QICLean.Spectral.Filter.Gaussian.GroundEstimate
-import QICLean.Entropy.MutualInformation.PhysicalBufferOverlap
+import QICLean.Entropy.MutualInformation.EffectMutualInformation
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 import QICLean.Analysis.Parameter.ParameterChoice
 

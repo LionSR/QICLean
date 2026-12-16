@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import QICLean.Algebra.Hermitian.MaximallyMixed
+import QICLean.Algebra.Hermitian.FrameOperator
 import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.Positive.StateMinorization
 import QICLean.Channel.Positive.TraceMemoryRates

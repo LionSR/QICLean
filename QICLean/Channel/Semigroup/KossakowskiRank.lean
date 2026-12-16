@@ -225,7 +225,7 @@ theorem TracelessBasisKossakowskiForm.finrank_lindbladSpan_sqrtLindbladForm
   calc
     Module.finrank ℂ (lindbladSpan K.sqrtLindbladForm) =
         Module.finrank ℂ S := hfinrank
-    _ = B.rank := (Matrix.rank_eq_finrank_span_row B).symm
+    _ = B.rank := Matrix.finrank_span_range_row B
     _ = K.C.rank := by
       rw [hC_factor, Matrix.rank_conjTranspose_mul_self]
 

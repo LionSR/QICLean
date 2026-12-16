@@ -10,7 +10,6 @@ Authors: QICLean contributors
 
 import QICLean.Entropy.StrongSubadditivity.Basic
 import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
-import QICLean.Entropy.StrongSubadditivity.EqualitySeparability
 import QICLean.Entropy.StrongSubadditivity.MarkovChain
 import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
 import QICLean.Entropy.StrongSubadditivity.PositiveOverlappingProduct

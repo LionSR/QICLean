@@ -68,7 +68,7 @@ theorem sum_range_option_elim {M : Type*} [Fintype κ] [AddCommMonoid M]
     ∑ i ∈ Finset.range w.length, (w[i]?).elim 0 g = ∑ x, g x := by
   classical
   rw [Finset.sum_range]
-  have : ∀ i : Fin w.length, (w[i.1]?).elim 0 g = g w[i] := fun i ↦ by simp
+  have : ∀ i : Fin w.length, (w[i.val]?).elim 0 g = g w[i] := fun i ↦ by simp
   simp_rw [this]
   have hm : List.ofFn (fun i : Fin w.length ↦ g w[i]) = w.map g :=
     List.ext_getElem (by simp) fun i _ _ ↦ by simp
@@ -135,7 +135,7 @@ noncomputable def sweepOp (c : SupportColouring Λ R) :
   sweepProd (fun X ↦ 1 - hff.termProj X) (sweepWord c)
 
 theorem termProj_mem (X : AdmissibleSupport Λ R) :
-    hff.termProj X ∈ supportedOperators (fun _ : ↥Λ ↦ Fin q) X.1 :=
+    hff.termProj X ∈ supportedOperators (fun _ : ↥Λ ↦ Fin q) X.val :=
   supportProj_mem_supportedOperators (hff.posSemidef X).isHermitian (h.mem X)
 
 theorem termProj_mulVec (X : AdmissibleSupport Λ R) :
@@ -145,7 +145,7 @@ theorem termProj_mulVec (X : AdmissibleSupport Λ R) :
       (hff.zeroSpace_eq ▸ Submodule.mem_span_singleton_self Ω) X)
 
 theorem factor_mem (X : AdmissibleSupport Λ R) :
-    1 - hff.termProj X ∈ supportedOperators (fun _ : ↥Λ ↦ Fin q) X.1 :=
+    1 - hff.termProj X ∈ supportedOperators (fun _ : ↥Λ ↦ Fin q) X.val :=
   sub_mem (one_mem _) (hff.termProj_mem X)
 
 theorem factor_mulVec (X : AdmissibleSupport Λ R) :
@@ -165,7 +165,7 @@ theorem conjTranspose_factor_mulVec (X : AdmissibleSupport Λ R) :
 theorem sweepOp_mulVec_self
     (c : SupportColouring Λ R) :
     hff.sweepOp c *ᵥ WithLp.ofLp Ω = WithLp.ofLp Ω := by
-  have := retainedProd_mulVec_eq_self (T := fun X : AdmissibleSupport Λ R ↦ X.1)
+  have := retainedProd_mulVec_eq_self (T := fun X : AdmissibleSupport Λ R ↦ X.val)
     hff.factor_mulVec ∅ (sweepWord c)
   -- every factor of the word meets no site of the empty region, so the sweep is the full product
   suffices hs : ∀ l : List (AdmissibleSupport Λ R),
@@ -293,7 +293,7 @@ theorem exists_sweepOp_pow_lightCone
           (L ⊗ₖ (1 : Matrix α α ℂ)) *ᵥ
             (B *ᵥ (fun p : (↥Λ → Fin q) × α ↦ WithLp.ofLp Ω p.1 * ξ p.2)) := by
   set l := (List.replicate t (sweepWord c)).flatten
-  refine ⟨retainedProd (fun X ↦ 1 - hff.termProj X) (fun X : AdmissibleSupport Λ R ↦ X.1) U l,
+  refine ⟨retainedProd (fun X ↦ 1 - hff.termProj X) (fun X : AdmissibleSupport Λ R ↦ X.val) U l,
     supportedOperators_mono (retainedSet_sweepWord_pow_subset c U t)
       (retainedProd_mem_supportedOperators hff.factor_mem U l),
     retainedProd_mulVec_eq_self hff.factor_mulVec U l,
