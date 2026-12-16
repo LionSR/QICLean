@@ -74,8 +74,14 @@ The structural growth theorem \leanid{growth_posDef_of_irreducible}, the
 trace-adjoint theorem \leanid{IsIrreducibleMap.traceAdjointMap}, and the
 spectral-radius theorem
 \leanid{spectralRadius_eq_of_posDef_eigenvector_of_positive} assume only
-positivity. Earlier completely positive specializations have been retired in
-favor of these positive-map declarations.
+positivity. Earlier completely positive specializations and the former
+Kraus-transfer wrapper module
+(\path{QICLean/Kraus/PrimitiveFixedPoint/Assembly.lean}) have been retired onto
+the positive-map declarations in
+\doclink{QICLean/Channel/Irreducible/Growth/KernelDescent},
+\doclink{QICLean/Channel/Irreducible/CollatzWielandt},
+\doclink{QICLean/Channel/Irreducible/Ergodicity}, and
+\doclink{QICLean/Channel/Irreducible/SpectralRadius}.
 
 Here ``non-degenerate'' means that the ordinary eigenspace is
 one-dimensional, exactly as established by the boundary argument at local

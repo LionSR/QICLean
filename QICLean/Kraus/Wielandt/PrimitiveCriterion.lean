@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.Wielandt.Primitivity.StronglyIrreducibleToFullWordSpan
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import Mathlib.Tactic.TFAE
 

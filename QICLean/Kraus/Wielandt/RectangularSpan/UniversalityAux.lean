@@ -9,5 +9,4 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux
 
 import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.NilpIndex
 import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp

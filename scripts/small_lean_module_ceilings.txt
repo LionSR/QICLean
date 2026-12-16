@@ -7,5 +7,5 @@
 Algebra              3
 Analysis             8
 Channel              1
-Kraus                4
+Kraus                1
 ManyBody/Hamiltonian 1

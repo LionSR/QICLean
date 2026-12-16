@@ -5,7 +5,7 @@ bounded linear dynamics and its specialization to positive trace-preserving
 maps: the Ces\`aro averages of the powers converge to a projection onto the
 fixed points. It then establishes elementary fixed-point existence for quantum channels
 and the Perron--Frobenius theory: existence, positive definiteness, and uniqueness
-of fixed points for injective and irreducible transfer maps, canonical
+of fixed points and eigenvectors for irreducible positive maps, canonical
 gauge constructions, and the
 spectral-radius identification of Perron eigenvalues.
 The ergodicity of irreducible channels and the CP-map
@@ -209,7 +209,7 @@ and~\cite{Evans1978Spectral}.
     \begin{align}
         (\Id-Q)E(QXQ)
          & =0,
-        \notag\\
+        \notag                       \\
         (\Id-Q)E(Q)(\Id-Q)
          & =\sum_i M_iM_i^\dagger=0.
         \notag
@@ -269,39 +269,6 @@ and~\cite{Evans1978Spectral}.
     \leanok
     The support is the orthogonal complement of the kernel. Thus full support
     makes the kernel trivial, so $\rho$ is invertible and positive definite.
-\end{proof}
-
-\begin{theorem}[Transfer-map PSD fixed point --- irreducible version]
-    \label{thm:transfer_psd_fp_pd_irred}
-    \lean{Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible}
-    \leanok
-    \uses{def:transfer_map, def:irreducible_cp}
-    Let $A$ be an MPS tensor whose transfer map $\E_A$ is irreducible. If
-    $\rho\geq0$, $\rho\neq0$, and $\E_A(\rho)=\rho$, then $\rho$ is positive
-    definite.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:kraus_map_cp, thm:psd_eigenvector_pd_irred}
-    The transfer map is positive, so Theorem~\ref{thm:psd_eigenvector_pd_irred}
-    applies at eigenvalue~$1$.
-\end{proof}
-
-\begin{theorem}[PSD fixed point is positive definite]
-    \label{thm:psd_fp_pd}
-    \lean{Kraus.posSemidef_fixedPoint_isPosDef}
-    \leanok
-    \uses{def:injective, def:transfer_map}
-    Let $A$ be an injective MPS tensor and let $\rho \ge 0$,
-    $\rho \neq 0$, be a fixed point of $\E_A$. Then $\rho$ is positive
-    definite.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:injective_irreducible, thm:transfer_psd_fp_pd_irred}
-    Injectivity implies irreducibility of the transfer map. Apply
-    Theorem~\ref{thm:transfer_psd_fp_pd_irred}.
 \end{proof}
 
 \begin{theorem}[Orthogonal trace condition]\label{thm:orthogonal_trace_cond}
@@ -397,39 +364,6 @@ and~\cite{Evans1978Spectral}.
     singularity of~$W$. Thus $W=0$, so $H=(c-b)X$.
 \end{proof}
 
-\begin{theorem}[Irreducible fixed-point uniqueness]
-    \label{thm:psd_fp_unique_irred}
-    \lean{Kraus.posSemidef_fixedPoint_unique_of_irreducible}
-    \leanok
-    \uses{def:irreducible_cp, def:transfer_map}
-    Let $A$ be an MPS tensor whose transfer map is irreducible. If
-    $\rho,\sigma\geq0$ are fixed points of $\E_A$ and $\rho\neq0$, then
-    $\sigma=c\rho$ for some $c\in\C$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:transfer_psd_fp_pd_irred, thm:psd_fp_unique_irred_positive}
-    The assumption $\rho\neq 0$ forces $D\ge 1$, and
-    Theorem~\ref{thm:transfer_psd_fp_pd_irred} upgrades $\rho$ to a positive
-    definite fixed point. Theorem~\ref{thm:psd_fp_unique_irred_positive} at
-    eigenvalue~$1$ then yields $\sigma=c\rho$.
-\end{proof}
-
-\begin{theorem}[Uniqueness of PSD fixed point]
-    \label{thm:psd_fp_unique}
-    \lean{Kraus.posSemidef_fixedPoint_unique}
-    \leanok
-    \uses{def:injective, def:transfer_map}
-    Let $A$ be an injective MPS tensor. If $\rho,\sigma\geq0$ are nonzero
-    fixed points of $\E_A$, then $\sigma=c\rho$ for some $c\in\C$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:injective_irreducible, thm:psd_fp_unique_irred}
-    Injectivity implies irreducibility of the transfer map. Apply
-    Theorem~\ref{thm:psd_fp_unique_irred}.
-\end{proof}
-
 \begin{theorem}[Uniqueness of positive eigenvalue for irreducible positive maps]%
     \label{thm:eigenvalue_unique_irred}
     \lean{positive_eigenvalue_eq_perron_of_irreducible_positive}
@@ -457,68 +391,6 @@ and~\cite{Evans1978Spectral}.
     Since $X_0 > 0$ and $Y \ge 0$, $Y \neq 0$, one has $\tr(X_0 Y) > 0$,
     forcing $\lambda = r$. This is
     \cite[Theorem~6.3(3)]{Wolf2012Quantum}, Equation~(6.33).
-\end{proof}
-
-\section{Existence and the Perron--Frobenius theorem}
-
-\begin{theorem}[Existence of PSD fixed point]\label{thm:psd_fp_exists}
-    \lean{Kraus.exists_posSemidef_fixedPoint}
-    \leanok
-    \uses{def:transfer_map}
-    Assume $D \ge 1$. Let $A$ be an MPS tensor with
-    $\sum_i (A^i)^\dagger A^i = \Id$, so that $\E_A$ is
-    trace-preserving.
-    Then there exists $\rho \ge 0$, $\rho \neq 0$,
-    with $\E_A(\rho) = \rho$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:transfer_channel, thm:cesaro_fixedpoint}
-    Under the normalization $\sum_i (A^i)^\dagger A^i = \Id$,
-    the transfer map is a quantum channel
-    (Theorem~\ref{thm:transfer_channel}).
-    The Ces\`aro fixed-point theorem
-    (Theorem~\ref{thm:cesaro_fixedpoint}) then provides the
-    fixed point; injectivity is not needed for this step.
-\end{proof}
-
-\begin{theorem}[Quantum Perron--Frobenius]\label{thm:qpf}
-    \lean{Kraus.quantum_perron_frobenius}
-    \leanok
-    \uses{def:injective, def:transfer_map}
-    Assume $D \ge 1$. Let $A$ be an injective MPS tensor with
-    $\sum_i (A^i)^\dagger A^i = \Id$.
-    Then the transfer map $\E_A$ has a unique positive semidefinite fixed point
-    $\rho$ up to scaling, and $\rho$ is positive definite.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:psd_fp_exists, thm:psd_fp_pd, thm:psd_fp_unique}
-    Combine Theorems~\ref{thm:psd_fp_exists},~\ref{thm:psd_fp_pd},
-    and~\ref{thm:psd_fp_unique}.
-\end{proof}
-
-\begin{theorem}[Quantum Perron--Frobenius for irreducible transfer maps]
-    \label{thm:qpf_irreducible}
-    \lean{Kraus.quantum_perron_frobenius_irreducible}
-    \leanok
-    \uses{def:irreducible_cp, def:transfer_map}
-    Assume $D\ge 1$. Let $A$ be an MPS tensor such that its transfer map is
-    irreducible and $\sum_i (A^i)^\dagger A^i=\Id$, so that $\E_A$ is
-    trace-preserving.
-    Then $\E_A$ has a unique positive definite fixed point, up to scalar
-    multiple.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:psd_fp_exists, thm:transfer_psd_fp_pd_irred,
-        thm:psd_fp_unique_irred}
-    Existence is the channel fixed-point theorem
-    (Theorem~\ref{thm:psd_fp_exists}). Irreducibility upgrades the fixed point
-    to positive definite, and Theorem~\ref{thm:psd_fp_unique_irred} gives
-    uniqueness up to scalar multiple.
 \end{proof}
 
 \section{Right- and left-canonical gauges}
@@ -723,16 +595,16 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Let $T:\MN{D}\to\MN{D}$ be linear. For $X\in\MN{D}$ set
     \begin{align}
         L_T(X)
-        &:=\{a\in\R:T(X)-aX\geq0\},
-        &
+         & :=\{a\in\R:T(X)-aX\geq0\},
+         &
         U_T(X)
-        &:=\{a\in\R:aX-T(X)\geq0\},
-        \label{eq:qpf_cw_sets}\\
+         & :=\{a\in\R:aX-T(X)\geq0\},
+        \label{eq:qpf_cw_sets}        \\
         r_T(X)
-        &:=\sup L_T(X),
-        &
+         & :=\sup L_T(X),
+         &
         \widetilde r_T(X)
-        &:=\inf U_T(X),
+         & :=\inf U_T(X),
         \label{eq:qpf_cw_values}
     \end{align}
     where the suprema and infima in~(\ref{eq:qpf_cw_values}) are taken in
@@ -741,10 +613,10 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     quantities are
     \begin{align}
         r_T
-        &:=\sup_{X\geq0,\,\tr X=1}r_T(X),
-        &
+         & :=\sup_{X\geq0,\,\tr X=1}r_T(X),
+         &
         \widetilde r_T
-        &:=\inf_{X\geq0,\,\tr X=1}\widetilde r_T(X).
+         & :=\inf_{X\geq0,\,\tr X=1}\widetilde r_T(X).
         \label{eq:qpf_cw_global_values}
     \end{align}
     The trace-one condition is Wolf's homogeneous normalization from local
@@ -779,7 +651,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Let $X\geq0$ be nonzero. Then
     \begin{align}
         r_T(X)
-        &\leq\widetilde r_T(X).
+         & \leq\widetilde r_T(X).
         \label{eq:qpf_cw_pointwise_order}
     \end{align}
 \end{theorem}
@@ -801,7 +673,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Let $X\geq0$ be nonzero and suppose $T(X)=aX$ for some $a\in\R$. Then
     \begin{align}
         r_T(X)
-        &=a=\widetilde r_T(X).
+         & =a=\widetilde r_T(X).
         \label{eq:qpf_cw_eigenvector}
     \end{align}
     This is the pointwise equality used at local source lines~649--651.
@@ -831,8 +703,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     leakage vanishes, and trace duality gives
     \begin{align}
         0
-        &=\tr\!\left((\Id-P)T^*(P)\right)
-         =\tr\!\left(P T(\Id-P)\right).
+         & =\tr\!\left((\Id-P)T^*(P)\right)
+        =\tr\!\left(P T(\Id-P)\right).
         \label{eq:qpf_trace_adjoint_leakage}
     \end{align}
     Positivity turns the final scalar equality into the assertion that
@@ -896,7 +768,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Put $S=(\id+T)^{D-1}$ and $R=T(X)-rX\geq0$. The polynomial identity
     \begin{align}
         S\bigl(T-r\id\bigr)(X)
-        &=\bigl(T-r\id\bigr)S(X)
+         & =\bigl(T-r\id\bigr)S(X)
         \tag{6.31}\label{eq:qpf_cw_commutation}
     \end{align}
     is Wolf's Equation~(6.31). Theorem~\ref{thm:growth_pd_irred} gives
@@ -912,7 +784,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     $r$-eigenvector, whence
     \begin{align}
         0<S(W)
-        &=(1+r)^{D-1}W.
+         & =(1+r)^{D-1}W.
         \tag{6.32}\label{eq:qpf_cw_boundary}
     \end{align}
     This is impossible because a positive multiple of a singular matrix is
@@ -928,9 +800,9 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     $T(Y)=\lambda Y$, one then has Wolf's Equation~(6.33):
     \begin{align}
         r\tr(X_0Y)
-        &=\tr\!\left(T^*(X_0)Y\right)
-         =\tr\!\left(X_0T(Y)\right)
-         =\lambda\tr(X_0Y).
+         & =\tr\!\left(T^*(X_0)Y\right)
+        =\tr\!\left(X_0T(Y)\right)
+        =\lambda\tr(X_0Y).
         \tag{6.33}\label{eq:qpf_cw_trace_pairing}
     \end{align}
     Since $\tr(X_0Y)>0$, this gives $\lambda=r$. Pairing $X_0$ instead with
@@ -942,7 +814,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Finally set
     \begin{align}
         T'(A)
-        &=r^{-1}X^{-1/2}T\!\left(X^{1/2}AX^{1/2}\right)X^{-1/2}.
+         & =r^{-1}X^{-1/2}T\!\left(X^{1/2}AX^{1/2}\right)X^{-1/2}.
         \label{eq:qpf_cw_unital_similarity}
     \end{align}
     When $r>0$, this map is positive and unital. Its spectral radius is one by
@@ -1054,12 +926,12 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 \begin{align}
     K_m
     :=\operatorname{span}\left\{
-        \prod_{k=1}^{m}K_{i_k}:i_1,\ldots,i_m
-      \right\},
+    \prod_{k=1}^{m}K_{i_k}:i_1,\ldots,i_m
+    \right\},
     \qquad
     \tau_m
     :=(T^m\otimes\operatorname{id}_D)
-      (\ketbra{\Omega}{\Omega}).
+    (\ketbra{\Omega}{\Omega}).
     \notag
 \end{align}
 
@@ -1092,18 +964,18 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     sufficiently large $m$ is equivalent to the existence of a threshold
     with Wolf's explicit universal quantifier:
     \begin{align}
-        &\bigl(\forall\text{ sufficiently large }m\ \forall\psi\neq0,
-          K_m\ket{\psi}=\C^D\bigr)
-          \Longleftrightarrow
-          \bigl(\exists n\ \forall m\geq n\ \forall\psi\neq0,
-          K_m\ket{\psi}=\C^D\bigr), \notag\\
-        &\bigl(\forall\text{ sufficiently large }m, K_m=\MN{D}\bigr)
-          \Longleftrightarrow
-          \bigl(\exists q\ \forall m\geq q, K_m=\MN{D}\bigr), \notag\\
-        &\bigl(\forall\text{ sufficiently large }m, \tau_m>0\bigr)
-          \Longleftrightarrow
-          \bigl(\exists q\ \forall m\geq q, \tau_m>0\bigr).
-          \notag
+         & \bigl(\forall\text{ sufficiently large }m\ \forall\psi\neq0,
+        K_m\ket{\psi}=\C^D\bigr)
+        \Longleftrightarrow
+        \bigl(\exists n\ \forall m\geq n\ \forall\psi\neq0,
+        K_m\ket{\psi}=\C^D\bigr), \notag                                \\
+         & \bigl(\forall\text{ sufficiently large }m, K_m=\MN{D}\bigr)
+        \Longleftrightarrow
+        \bigl(\exists q\ \forall m\geq q, K_m=\MN{D}\bigr), \notag      \\
+         & \bigl(\forall\text{ sufficiently large }m, \tau_m>0\bigr)
+        \Longleftrightarrow
+        \bigl(\exists q\ \forall m\geq q, \tau_m>0\bigr).
+        \notag
     \end{align}
 \end{theorem}
 
