@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import Mathlib.Algebra.Central.Basic
 import Mathlib.Algebra.DirectSum.Module
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fin.Tuple.Sort
@@ -16,7 +17,6 @@ import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import QICLean.Algebra.StarSubalgebra.Factor
 
 /-!
 # Algebraic structure theorem for abstract finite-dimensional proper ⋆-algebras
@@ -81,6 +81,51 @@ theorem isSemisimpleRing_of_finite (K A : Type*) [Field K] [Ring A] [Algebra K A
     rw [hk] at hpow; exact (Submodule.mem_bot _).mp hpow⟩
 
 end IsProperStar
+
+namespace Matrix
+
+variable {m : Type*} [Fintype m] [DecidableEq m]
+
+/-- Conjugation by an invertible matrix, as an algebra automorphism of the full matrix algebra;
+the inverse is supplied as an explicit second matrix. -/
+def innerAlgEquiv {R K : Matrix m m ℂ} (hRK : R * K = 1) (hKR : K * R = 1) :
+    Matrix m m ℂ ≃ₐ[ℂ] Matrix m m ℂ where
+  toFun X := R * X * K
+  invFun X := K * X * R
+  left_inv X := by
+    change K * (R * X * K) * R = X
+    calc K * (R * X * K) * R = (K * R) * X * (K * R) := by simp [mul_assoc]
+      _ = X := by rw [hKR, one_mul, mul_one]
+  right_inv X := by
+    change R * (K * X * R) * K = X
+    calc R * (K * X * R) * K = (R * K) * X * (R * K) := by simp [mul_assoc]
+      _ = X := by rw [hRK, one_mul, mul_one]
+  map_mul' X Y := by
+    change R * (X * Y) * K = (R * X * K) * (R * Y * K)
+    calc R * (X * Y) * K = R * X * (K * R) * Y * K := by rw [hKR]; simp [mul_assoc]
+      _ = (R * X * K) * (R * Y * K) := by simp [mul_assoc]
+  map_add' X Y := by
+    simp [Matrix.mul_add, Matrix.add_mul]
+  map_smul' r X := by
+    simp only [Matrix.mul_smul, Matrix.smul_mul]
+
+@[simp]
+theorem innerAlgEquiv_apply {R K : Matrix m m ℂ} (hRK : R * K = 1) (hKR : K * R = 1)
+    (X : Matrix m m ℂ) : innerAlgEquiv hRK hKR X = R * X * K := rfl
+
+omit [DecidableEq m] in
+/-- Conjugating the rank-one matrix `v w⋆` by a matrix `H` collapses to the Hermitian form of
+`H` at `v` times the rank-one matrix `w w⋆`. -/
+theorem conjTranspose_vecMulVec_mul_mul_vecMulVec (H : Matrix m m ℂ) (v w : m → ℂ) :
+    (vecMulVec v (star w))ᴴ * H * vecMulVec v (star w) =
+      (star v ⬝ᵥ H *ᵥ v) • vecMulVec w (star w) := by
+  ext s t
+  simp only [Matrix.mul_apply, vecMulVec_apply, conjTranspose_apply, Matrix.smul_apply, smul_eq_mul,
+    Pi.star_apply, star_mul', star_star, dotProduct, mulVec, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ by ring
+
+end Matrix
 
 namespace Matrix.IsHermitian
 
