@@ -29,7 +29,6 @@ import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Algebra.Combinatorics.IntegerHasseGraph
 import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import QICLean.Algebra.Combinatorics.NatSquarePlusOne
 import QICLean.Algebra.Combinatorics.OrderedSetFunction
 import QICLean.Algebra.Combinatorics.OverlapGraph
 import QICLean.Algebra.Combinatorics.PathGraphConnected

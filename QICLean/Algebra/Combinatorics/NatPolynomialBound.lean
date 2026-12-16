@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Init.Irreducible
 import Mathlib.Order.Lattice
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -15,7 +16,12 @@ with natural numbers `P` and `d` chosen before `n`. The class is closed under su
 products, powers and pointwise domination, which is all that assembling the running time of
 an algorithm from the costs of its steps needs.
 
-Moved from TNLean, `TNLean/Algebra/NatPolynomialBound.lean` at commit `49b78ed821` (Apache-2.0).
+This module also records the arithmetic fact `Nat.mul_self_ne_add_one` (`n² ≠ n + 1` in `ℕ`),
+used to rule out rank-one representations of fusion rings whose structure constant equation
+reads `n² = n + 1` (such as the Fibonacci fusion ring `ℤ[τ]/(τ² - τ - 1)`).
+
+Moved from TNLean, `TNLean/Algebra/NatPolynomialBound.lean` and
+`TNLean/Algebra/NatSquarePlusOne.lean` at commit `49b78ed821` (Apache-2.0).
 Changes: the predicate and its lemmas left the namespace `TNLean`.
 -/
 
@@ -75,4 +81,12 @@ theorem exists_one_le {f : ℕ → ℕ} (hf : IsNatPolynomialBounded f) :
   exact ⟨P + 1, d, by omega, fun n hn ↦ (hP n hn).trans (Nat.mul_le_mul_right _ (by omega))⟩
 
 end IsNatPolynomialBounded
+
+/-- **No natural number satisfies `n² = n + 1`.** -/
+theorem Nat.mul_self_ne_add_one (n : ℕ) : n * n ≠ n + 1 := by
+  rcases n with _ | _ | n
+  · decide
+  · decide
+  · intro h
+    nlinarith
 

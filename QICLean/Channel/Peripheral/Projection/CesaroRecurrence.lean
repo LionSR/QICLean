@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Analysis.Real.Dirichlet
-import QICLean.Analysis.Norm.OperatorNormConvergence
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
 import QICLean.Channel.Peripheral.Projection.SpectralProjection
 import Mathlib.Data.Nat.Choose.Bounds
@@ -116,13 +116,13 @@ private theorem pow_apply_eq_sum_choose_smul {f : Module.End ℂ V} {μ : ℂ} {
   have hNl : (N ^ l) x = 0 := by rwa [LinearMap.mem_ker] at hx
   have hvan : ∀ m : ℕ, l ≤ m → (N ^ m) x = 0 := by
     intro m hm
-    rw [← Nat.sub_add_cancel hm, pow_add, Module.End.mul_apply, hNl, map_zero]
+    rw [← Nat.sub_add_cancel hm, pow_add, mul_apply_eq_comp, hNl, map_zero]
   have hscalar : ∀ (k : ℕ) (y : V), ((μ • 1 : Module.End ℂ V) ^ k) y = μ ^ k • y := by
     intro k y
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [pow_succ', Module.End.mul_apply, ih]
+        rw [pow_succ', mul_apply_eq_comp, ih]
         change μ • (μ ^ k • y) = μ ^ (k + 1) • y
         rw [smul_smul, pow_succ']
   calc
@@ -145,13 +145,13 @@ private theorem pow_apply_eq_sum_choose_smul {f : Module.End ℂ V} {μ : ℂ} {
         fun m hm hm' ↦ ?_).symm
       rw [Finset.mem_range] at hm hm'
       have hlm : l ≤ m := Nat.le_of_not_gt hm'
-      simp only [Module.End.mul_apply, Module.End.natCast_apply, hscalar]
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul, hscalar]
       rw [map_smul, map_nsmul, hvan m hlm]
       simp
     _ = ∑ m ∈ Finset.range l,
         ((n.choose m : ℂ) * μ ^ (n - m)) • ((N ^ m) x) := by
       refine Finset.sum_congr rfl fun m _ ↦ ?_
-      simp only [Module.End.mul_apply, Module.End.natCast_apply, hscalar]
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul, hscalar]
       rw [map_smul, map_nsmul, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
       congr 1
       exact mul_comm _ _
@@ -166,7 +166,7 @@ theorem tendsto_pow_apply_zero_of_norm_lt_one {f : Module.End ℂ V} {μ : ℂ}
   rcases eq_or_ne μ 0 with rfl | hμ0
   · -- `μ = 0`: `f ^ l x = (f - 0) ^ l x = 0`, so the sequence is eventually zero.
     refine tendsto_atTop_of_eventually_const (i₀ := l) fun n hn ↦ ?_
-    rw [← Nat.sub_add_cancel hn, pow_add, Module.End.mul_apply]
+    rw [← Nat.sub_add_cancel hn, pow_add, mul_apply_eq_comp]
     have : (f ^ l) x = 0 := by
       have h := hx
       rw [LinearMap.mem_ker] at h
@@ -235,7 +235,7 @@ theorem tendsto_pow_apply_zero_of_mem_nonPeripheralSubspace [FiniteDimensional �
     intro μ hμ
     have hμ' := (f.finite_hasEigenvalue_and_norm_ne_one).mem_toFinset.mp hμ
     exact tendsto_pow_apply_zero_of_mem_maxGenEigenspace_of_norm_lt_one
-      (lt_of_le_of_ne' (hb μ hμ'.1) hμ'.2.symm) (v μ).2
+      (lt_of_le_of_ne' (hb μ hμ'.left) hμ'.right.symm) (v μ).property
   simpa only [map_sum, Finset.sum_const_zero] using
     tendsto_finsetSum _ fun μ hμ ↦ hzero μ hμ
 
@@ -256,7 +256,7 @@ theorem tendsto_pow_apply_self_of_mem_iSup_eigenspace {f : Module.End ℂ V}
   rw [← hv]
   have hterm : ∀ μ ∈ s, Tendsto (fun i : ℕ ↦ (f ^ n i) (v μ : V)) atTop (𝓝 (v μ : V)) := by
     intro μ hμ
-    have hmem : (v μ : V) ∈ f.eigenspace μ := (v μ).2
+    have hmem : (v μ : V) ∈ f.eigenspace μ := (v μ).property
     have hEq : ∀ i : ℕ, (f ^ n i) (v μ : V) = μ ^ n i • (v μ : V) := by
       intro i
       exact Module.End.pow_apply_of_mem_eigenspace hmem (n i)
@@ -288,7 +288,8 @@ theorem norm_le_one_of_hasEigenvalue (hf : f.HasBoundedOrbits) {μ : ℂ}
     intro n
     have hdist := hC ⟨n, rfl⟩ ⟨0, rfl⟩
     have hdist' : ‖(f ^ n) x - x‖ ≤ C := by
-      simpa only [← Module.End.coe_pow, Function.iterate_zero_apply, dist_eq_norm] using hdist
+      simpa only [← FunLike.coe_pow_eq_iterate, Function.iterate_zero_apply, dist_eq_norm] using
+        hdist
     calc
       ‖μ‖ ^ n * ‖x‖ = ‖μ ^ n • x‖ := by rw [norm_smul, norm_pow]
       _ = ‖(f ^ n) x‖ := by rw [hfx]
@@ -408,7 +409,7 @@ theorem peripheralProjection_isPositiveMap
     IsPositiveMap T.peripheralProjection := by
   intro X hX
   obtain ⟨n, -, -, hn⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
-  exact Matrix.posSemidef_is_closed.mem_of_tendsto (hn X)
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto (hn X)
     (Filter.Eventually.of_forall fun i ↦ pow_posSemidef_of_isPositiveMap hPos hX (n i))
 
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
@@ -511,7 +512,7 @@ private theorem eq_zero_of_tendsto_pow_apply_zero_of_recurrent
       induction k with
       | zero => simp
       | succ k ih =>
-          rw [pow_succ', Module.End.mul_apply, ih, hfix]
+          rw [pow_succ', mul_apply_eq_comp, ih, hfix]
     have hlimzero : Tendsto (fun k : ℕ ↦ (f ^ (n * k)) x) atTop (𝓝 0) :=
       hzero.comp (strictMono_id.const_mul hn).tendsto_atTop
     exact hx (tendsto_nhds_unique_of_forall tendsto_const_nhds hlimzero fun k ↦ by
@@ -599,7 +600,7 @@ theorem mem_range_peripheralProjection_iff
       refine ⟨n, hn, ?_⟩
       have hcomm : T.peripheralProjection ((T ^ n) X) =
           (T ^ n) (T.peripheralProjection X) := by
-        simpa only [Module.End.mul_apply] using LinearMap.congr_fun
+        simpa only [mul_apply_eq_comp] using LinearMap.congr_fun
           (T.commute_peripheralProjection.pow_right n).eq X
       have hEq : (T ^ n) Y - Y =
           ((T ^ n) X - X) - T.peripheralProjection ((T ^ n) X - X) := by
@@ -684,7 +685,7 @@ theorem peripheralProjection_comp_meanErgodicProjection
     induction m with
     | zero => simp
     | succ m ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, hfixed]
+        rw [pow_succ', mul_apply_eq_comp, ih, hfixed]
   exact tendsto_nhds_unique (hn (P X)) <|
     (tendsto_const_nhds.congr' <| Filter.Eventually.of_forall fun i ↦ (hpow (n i)).symm)
 

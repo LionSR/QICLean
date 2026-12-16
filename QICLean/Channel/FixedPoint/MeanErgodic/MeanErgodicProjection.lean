@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.Projection.MeanErgodic
-import QICLean.Analysis.Norm.OperatorNormConvergence
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.Basic
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import Mathlib.Analysis.Matrix.Order
@@ -190,7 +190,7 @@ theorem IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded
   intro Y hY
   obtain ⟨n, rfl⟩ := hY
   change ‖T^[n] X‖ ≤ ‖(2 : ℂ)⁻¹‖ * (C₁ + C₂)
-  rw [hdecomp, ← Module.End.coe_pow]
+  rw [hdecomp, ← FunLike.coe_pow_eq_iterate]
   simp only [map_smul, map_sub]
   rw [norm_smul]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
@@ -198,7 +198,7 @@ theorem IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded
     ‖(T ^ n) H₁ - Complex.I • (T ^ n) H₂‖ ≤
         ‖(T ^ n) H₁‖ + ‖Complex.I • (T ^ n) H₂‖ := norm_sub_le _ _
     _ = ‖T^[n] H₁‖ + ‖T^[n] H₂‖ := by
-      simp only [norm_smul, Complex.norm_I, one_mul, Module.End.coe_pow]
+      simp only [norm_smul, Complex.norm_I, one_mul, FunLike.coe_pow_eq_iterate]
     _ ≤ C₁ + C₂ := add_le_add (hC₁ _ ⟨n, rfl⟩) (hC₂ _ ⟨n, rfl⟩)
 
 /-- A positive trace-nonincreasing matrix endomorphism has bounded forward
@@ -273,7 +273,7 @@ theorem IsPositiveMap.meanErgodicProjection_isPositiveMap
     intro n
     rw [birkhoffAverage, birkhoffSum]
     exact (Matrix.posSemidef_sum _ fun k _ ↦ hiter_pos k).smul (by positivity)
-  exact Matrix.posSemidef_is_closed.mem_of_tendsto
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto
     (hbounded.tendsto_birkhoffAverage_meanErgodicProjection X)
     (Filter.Eventually.of_forall havg_pos)
 
@@ -394,7 +394,7 @@ theorem IsCPMap.meanErgodicProjection_isCPMap
       S N X = birkhoffAverage ℂ T _root_.id N X := by
     intro N X
     simp only [hSdef, birkhoffAverage, birkhoffSum, LinearMap.smul_apply,
-      LinearMap.coe_sum, Finset.sum_apply, Module.End.pow_apply, id_eq]
+      LinearMap.coe_sum, Finset.sum_apply, pow_apply_eq_iterate, id_eq]
     push_cast
     rfl
   refine IsCPMap.of_tendsto_toCLM hScp
