@@ -8,11 +8,9 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Channel.Peripheral.Cycles
 
-import QICLean.Channel.Peripheral.Cycles.Cycles
 import QICLean.Channel.Peripheral.Cycles.DensityBlockCoordinates
 import QICLean.Channel.Peripheral.Cycles.DensityBlockDynamics
 import QICLean.Channel.Peripheral.Cycles.DensityBlockFacePermutation
 import QICLean.Channel.Peripheral.Cycles.DensityBlockSchwarz
 import QICLean.Channel.Peripheral.Cycles.DirectSumFacePermutation
 import QICLean.Channel.Peripheral.Cycles.MatchedBlockEndomorphism
-import QICLean.Channel.Peripheral.Cycles.MultiCycleDecomposition

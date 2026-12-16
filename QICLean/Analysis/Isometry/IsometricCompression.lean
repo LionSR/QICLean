@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import QICLean.Analysis.Logarithm.LogCompression
 
 /-!
 # Rectangular isometric embeddings
@@ -216,7 +215,8 @@ theorem PosDef.compression_of_projection_intertwine
   have hB : B.PosDef := by
     rw [hcompression]
     exact hN.conjTranspose_mul_mul_same
-      (ConditionalMovement.QuantumSSA.isometry_mulVec_injective Z hZ)
+      (Function.LeftInverse.injective (g := Zᴴ.mulVec) fun x ↦ by
+        simp only [Matrix.mulVec_mulVec, hZ, Matrix.one_mulVec])
   have hNZ : N * Z = Z * B := by
     calc
       N * Z = (P * N) * Z := by

@@ -371,7 +371,8 @@ theorem conditionalMovement_norm_le_explicit :
   calc ‖(WithLp.toLp 2 (coefficientVector (S1 * (((1 : Matrix X X ℂ) ⊗ₖ RP) * reshuffle D))) :
         EuclideanSpace ℂ ((X × P) × (U × F)))‖
       = ‖LocalMove.flattenCLM
-          (S1 * tensorRightHom RP * reshuffle (T1 * tensorRightHom RU * C))‖ := by
+          (S1 * Matrix.rightKroneckerEmbed RP *
+            reshuffle (T1 * Matrix.rightKroneckerEmbed RU * C))‖ := by
         rw [Matrix.mul_assoc S1, Matrix.mul_assoc T1]; rfl
     _ ≤ _ := hh
     _ = _ := by congr 1; ring

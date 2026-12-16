@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Logarithm.LogCompression
+import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Entropy.Conditional.SingularInterpolation
 
 /-!
@@ -40,8 +40,8 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
 
 theorem reshuffle_local_rotate (C : Matrix (X × Y) (P × F) ℂ)
     (U : Matrix Y Y ℂ) (V : Matrix P P ℂ) :
-    reshuffle (tensorRightHom (m := X) U * C * tensorLeftHom (n := F) V.transpose) =
-      tensorRightHom (m := X) V * reshuffle C * tensorLeftHom (n := F) U.transpose := by
+    reshuffle (rightKroneckerEmbed (m := X) U * C * leftKroneckerEmbed (n := F) V.transpose) =
+      rightKroneckerEmbed (m := X) V * reshuffle C * leftKroneckerEmbed (n := F) U.transpose := by
   change reshuffle (((1 : Matrix X X ℂ) ⊗ₖ U) * C * (V.transpose ⊗ₖ (1 : Matrix F F ℂ))) =
     ((1 : Matrix X X ℂ) ⊗ₖ V) * reshuffle C * (U.transpose ⊗ₖ (1 : Matrix F F ℂ))
   ext i j
@@ -62,22 +62,26 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
 def tensorRightUnitary (U : unitary (Matrix n n ℂ)) :
     unitary (Matrix (m × n) (m × n) ℂ) :=
-  ⟨tensorRightHom (U : Matrix n n ℂ), by
+  ⟨rightKroneckerEmbed (U : Matrix n n ℂ), by
     apply (Unitary.mem_iff).mpr
     constructor
-    · change star (tensorRightHom (U : Matrix n n ℂ)) * tensorRightHom (U : Matrix n n ℂ) = 1
+    · change star (rightKroneckerEmbed (U : Matrix n n ℂ)) *
+        rightKroneckerEmbed (U : Matrix n n ℂ) = 1
       rw [← map_star, ← map_mul, Unitary.coe_star_mul_self, map_one]
-    · change tensorRightHom (U : Matrix n n ℂ) * star (tensorRightHom (U : Matrix n n ℂ)) = 1
+    · change rightKroneckerEmbed (U : Matrix n n ℂ) *
+        star (rightKroneckerEmbed (U : Matrix n n ℂ)) = 1
       rw [← map_star, ← map_mul, Unitary.mul_star_self_of_mem U.property, map_one]⟩
 
 def tensorLeftUnitary (U : unitary (Matrix m m ℂ)) :
     unitary (Matrix (m × n) (m × n) ℂ) :=
-  ⟨tensorLeftHom (U : Matrix m m ℂ), by
+  ⟨leftKroneckerEmbed (U : Matrix m m ℂ), by
     apply (Unitary.mem_iff).mpr
     constructor
-    · change star (tensorLeftHom (U : Matrix m m ℂ)) * tensorLeftHom (U : Matrix m m ℂ) = 1
+    · change star (leftKroneckerEmbed (U : Matrix m m ℂ)) *
+        leftKroneckerEmbed (U : Matrix m m ℂ) = 1
       rw [← map_star, ← map_mul, Unitary.coe_star_mul_self, map_one]
-    · change tensorLeftHom (U : Matrix m m ℂ) * star (tensorLeftHom (U : Matrix m m ℂ)) = 1
+    · change leftKroneckerEmbed (U : Matrix m m ℂ) *
+        star (leftKroneckerEmbed (U : Matrix m m ℂ)) = 1
       rw [← map_star, ← map_mul, Unitary.mul_star_self_of_mem U.property, map_one]⟩
 
 def transposeUnitary (U : unitary (Matrix m m ℂ)) : unitary (Matrix m m ℂ) :=
@@ -94,16 +98,17 @@ def transposeUnitary (U : unitary (Matrix m m ℂ)) : unitary (Matrix m m ℂ) :
         Matrix.conjTranspose_transpose, Matrix.transpose_conjTranspose] using h⟩
 
 theorem ptrL_rotate (A : Matrix (m × n) (m × n) ℂ) (U : Matrix n n ℂ) :
-    partialTraceLeft (tensorRightHom U * A * tensorRightHom U.conjTranspose) =
+    partialTraceLeft (rightKroneckerEmbed U * A * rightKroneckerEmbed U.conjTranspose) =
       U * partialTraceLeft A * U.conjTranspose := by
   apply Matrix.ext_iff_trace_mul_right.mpr
   intro B
   rw [trace_partialTraceLeft_mul]
   calc
-    _ = (A * tensorRightHom (U.conjTranspose * B * U)).trace := by
-      change (tensorRightHom U * A * tensorRightHom U.conjTranspose * tensorRightHom B).trace = _
+    _ = (A * rightKroneckerEmbed (U.conjTranspose * B * U)).trace := by
+      change (rightKroneckerEmbed U * A * rightKroneckerEmbed U.conjTranspose *
+        rightKroneckerEmbed B).trace = _
       simp only [map_mul, Matrix.mul_assoc]
-      rw [Matrix.trace_mul_comm (tensorRightHom U)]
+      rw [Matrix.trace_mul_comm (rightKroneckerEmbed U)]
       simp only [Matrix.mul_assoc]
     _ = (partialTraceLeft A * (U.conjTranspose * B * U)).trace :=
       (trace_partialTraceLeft_mul _ A).symm
@@ -178,7 +183,8 @@ theorem power_left_unitary (U V : unitary (Matrix m m ℂ)) (r : m → ℝ) (z :
   simp only [power, spectralHom_apply, Submonoid.coe_mul, star_mul, Matrix.mul_assoc]
 
 theorem tensorRight_diagonal (f : n → ℂ) :
-    tensorRightHom (m := m) (Matrix.diagonal f) = Matrix.diagonal (fun i : m × n => f i.2) := by
+    rightKroneckerEmbed (m := m) (Matrix.diagonal f) =
+      Matrix.diagonal (fun i : m × n => f i.2) := by
   ext i j
   rcases i with ⟨i, i'⟩
   rcases j with ⟨j, j'⟩
@@ -187,7 +193,8 @@ theorem tensorRight_diagonal (f : n → ℂ) :
     Matrix.diagonal, h, h']
 
 theorem tensorRight_power (U : unitary (Matrix n n ℂ)) (r : n → ℝ) (z : ℂ) :
-    power (tensorRightUnitary (m := m) U) (fun i => r i.2) z = tensorRightHom (power U r z) := by
+    power (tensorRightUnitary (m := m) U) (fun i => r i.2) z =
+      rightKroneckerEmbed (power U r z) := by
   simp only [power, spectralHom_apply, map_mul, map_star]
   rw [tensorRight_diagonal]
   rfl
@@ -306,13 +313,14 @@ variable {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
 @[simp] theorem tensorRightUnitary_star (U : unitary (Matrix n n ℂ)) :
     tensorRightUnitary (m := m) (star U) = star (tensorRightUnitary (m := m) U) := by
   apply Subtype.ext
-  change tensorRightHom (star (U : Matrix n n ℂ)) = star (tensorRightHom (U : Matrix n n ℂ))
+  change rightKroneckerEmbed (star (U : Matrix n n ℂ)) =
+    star (rightKroneckerEmbed (U : Matrix n n ℂ))
   exact map_star _ _
 
 @[simp] theorem tensorLeftUnitary_star (U : unitary (Matrix m m ℂ)) :
     tensorLeftUnitary (n := n) (star U) = star (tensorLeftUnitary (n := n) U) := by
   apply Subtype.ext
-  exact map_star tensorLeftHom (U : Matrix m m ℂ)
+  exact map_star leftKroneckerEmbed (U : Matrix m m ℂ)
 
 @[simp] theorem transposeUnitary_star (U : unitary (Matrix m m ℂ)) :
     transposeUnitary (star U) = star (transposeUnitary U) := by
@@ -372,10 +380,10 @@ theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
     (a l : ℝ) (ha : 0 < a) (hl : 1 ≤ l)
     (hl' : Real.log (Fintype.card X : ℝ) ≤ l) (hsmall : a * l ≤ 1 / 8) :
     ‖flattenCLM (cfc (fun t : ℝ => Real.rpow t (a / 2)) σ *
-      tensorRightHom (cfc (fun t : ℝ => Real.rpow t (-a / 2))
+      rightKroneckerEmbed (cfc (fun t : ℝ => Real.rpow t (-a / 2))
         (partialTraceLeft (reshuffle C * (reshuffle C).conjTranspose))) *
       reshuffle (cfc (fun t : ℝ => Real.rpow t (a / 2)) τ *
-        tensorRightHom (cfc (fun t : ℝ => Real.rpow t (-a / 2))
+        rightKroneckerEmbed (cfc (fun t : ℝ => Real.rpow t (-a / 2))
           (partialTraceLeft (C * C.conjTranspose))) * C))‖ ≤
       Real.exp (-a * (Entropy.conditionalEntropy (C * C.conjTranspose)
             (isHermitian_mul_conjTranspose_self C) +

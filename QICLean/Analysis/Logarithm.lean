@@ -9,4 +9,3 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Analysis.Logarithm
 
 import QICLean.Analysis.Logarithm.InversePowerLogJensen
-import QICLean.Analysis.Logarithm.LogCompression

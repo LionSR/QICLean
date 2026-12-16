@@ -88,8 +88,7 @@ theorem conditional_relative_log_moments
   have hrot : Matrix.partialTraceLeft A =
       (hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose * σ *
         (hσ.eigenvectorUnitary : Matrix U U ℂ) := by
-    simpa only [A, V, StarAlgHom.coe_mk,
-      ConditionalMovement.QuantumSSA.tensorRightHom,
+    simpa only [A, V, Matrix.rightKroneckerEmbed_apply,
       Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
       Matrix.conjTranspose_conjTranspose] using
       ConditionalMovement.QuantumSSA.ptrL_rotate ρ
@@ -436,7 +435,7 @@ theorem conditional_schatten_log_le
       star (Vunit : Matrix (X × U) (X × U) ℂ) := by
     have hexponent : -(2 * a) / 2 = -a := by ring
     calc
-      E = ConditionalMovement.QuantumSSA.tensorRightHom (m := X)
+      E = Matrix.rightKroneckerEmbed (m := X)
           (ConditionalMovement.SupportedCurve.power hσ.isHermitian.eigenvectorUnitary r
             ((-(2 * a) / 2 : ℝ) : ℂ)) := by
         rw [hexponent, ConditionalMovement.SupportedCurve.power_real_eq_cfc
