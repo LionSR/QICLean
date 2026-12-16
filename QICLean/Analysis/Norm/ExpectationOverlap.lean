@@ -7,6 +7,7 @@ Authors: QICLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.InnerProductSpace.Symmetric
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Expectations in two overlapping unit vectors
@@ -21,7 +22,9 @@ Supplemental Material, "Proof of Theorem 1" (eqs. (auxdp), (auxdp3), (inequax)).
 Moved from TNLean, `TNLean/Algebra/ExpectationOverlap.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: docstrings only.
 
-Also includes the merged declarations for: Rescaling an approximate contraction.
+Also includes rescaling estimates for an approximate contraction and the squared triangle
+inequality `norm_sub_sq_le_two_mul_add` (used when comparing changing spectral targets in
+AKLV, arXiv:1301.1162v1, Lemma `l:5`, lines 1025--1052).
 
 Moved from `QICLean.Analysis.TensorProduct.TensorProductContraction`, which was moved from
 TNLean, `TNLean/Algebra/TensorProductContraction.lean` at commit `49b78ed821` (Apache-2.0).
@@ -117,7 +120,7 @@ theorem norm_le_one_add_of_norm_sub_le {A B : E} {δ : ℝ} (hB : ‖B‖ ≤ 1)
 theorem norm_inv_one_add_smul_le_one {A : E} {δ : ℝ} (hδ : 0 ≤ δ) (hA : ‖A‖ ≤ 1 + δ) :
     ‖(((1 + δ)⁻¹ : ℝ) : ℂ) • A‖ ≤ 1 := by
   have hpos : 0 < 1 + δ := by linarith
-  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hpos)]
+  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos)]
   calc (1 + δ)⁻¹ * ‖A‖ ≤ (1 + δ)⁻¹ * (1 + δ) := by gcongr
     _ = 1 := inv_mul_cancel₀ hpos.ne'
 
@@ -146,3 +149,9 @@ theorem norm_inv_one_add_smul_sub_le {A B : E} {δ : ℝ} (hδ : 0 ≤ δ) (hB :
 end Rescaling
 
 end ApproximateContractionRescalingSection
+
+/-- The squared triangle inequality with factor two. -/
+theorem norm_sub_sq_le_two_mul_add {F : Type*} [SeminormedAddCommGroup F]
+    (x y z : F) : ‖x - z‖ ^ 2 ≤ 2 * (‖x - y‖ ^ 2 + ‖y - z‖ ^ 2) := by
+  exact (pow_le_pow_left₀ (norm_nonneg _)
+    (norm_sub_le_norm_sub_add_norm_sub x y z) 2).trans add_sq_le

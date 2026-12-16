@@ -3,7 +3,7 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.OperatorNormConvergence
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Channel.Basic
 import Mathlib.LinearAlgebra.Trace
@@ -97,7 +97,7 @@ local notation "N" => E - P
 /-- The fixed-point projection is idempotent as an endomorphism: `P * P = P`. -/
 theorem fixedPointProj_mul_self : P * P = P := by
   ext X
-  simp [Module.End.mul_apply, fixedPointProj_idempotent]
+  simp [fixedPointProj_idempotent]
 
 /-- For `P := fixedPointProj ρ` and `N := E - P`, we have `E^(n+1) = P + N^(n+1)`.
 
@@ -115,13 +115,13 @@ theorem pow_succ_eq_fixedPointProj_add_compl_pow
         ext X
         have hPE : P (E X) = P X := by
           simp [fixedPointProj, hTP X]
-        simp [Module.End.mul_apply, hPE, fixedPointProj_idempotent]
+        simp [hPE, fixedPointProj_idempotent]
       have hNpowP : N ^ (n + 1) * P = 0 :=
         have hNP : N * P = 0 := by
           ext X
           have hEP : E (P X) = P X := by
             simp [fixedPointProj, hρ]
-          simp [Module.End.mul_apply, hEP, fixedPointProj_idempotent]
+          simp [hEP, fixedPointProj_idempotent]
         by
           simp only [pow_succ, mul_assoc, hNP, mul_zero]
       -- Rewrite E^(n+2) = (P + N^(n+1)) * E, then substitute E = P + N on the right factor.
@@ -167,7 +167,7 @@ theorem trace_pow_tendsto_one_of_spectralRadius_compl_lt_one
     Tendsto (fun n ↦ (LinearMap.trace ℂ V) (E ^ n)) atTop (𝓝 (1 : ℂ)) := by
   classical
   let : FiniteDimensional ℂ V := by infer_instance
-  let : CompleteSpace V := FiniteDimensional.complete ℂ V
+  let : CompleteSpace V := FiniteDimensional.completeSpace ℂ V
   let : Nontrivial V := by infer_instance
   let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
   let : NormedAddCommGroup (V →L[ℂ] V) := ContinuousLinearMap.toNormedAddCommGroup
@@ -176,7 +176,7 @@ theorem trace_pow_tendsto_one_of_spectralRadius_compl_lt_one
   let : NormedSpace ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedSpace
   let : NormedAlgebra ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedAlgebra
   have : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
-  have hComplete : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.complete ℂ (V →L[ℂ] V)
+  have hComplete : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.completeSpace ℂ (V →L[ℂ] V)
   let : CompleteSpace (V →L[ℂ] V) := hComplete
   let P : V →ₗ[ℂ] V := fixedPointProj (D := D) ρ htr
   let N : V →ₗ[ℂ] V := E - P

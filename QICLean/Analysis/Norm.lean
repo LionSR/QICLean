@@ -16,7 +16,6 @@ import QICLean.Analysis.Norm.CStarMatrixKronecker
 import QICLean.Analysis.Norm.ContractionChain
 import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.Norm.HermitianPartNorm
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import QICLean.Analysis.Norm.KroneckerNormExact
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
@@ -26,13 +25,9 @@ import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Norm.NormedRingTelescoping
-import QICLean.Analysis.Norm.OperatorNormConvergence
-import QICLean.Analysis.Norm.OrderedIdempotentTracePerturbation
 import QICLean.Analysis.Norm.PiKroneckerNorm
 import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Analysis.Norm.SchattenNorm
-import QICLean.Analysis.Norm.SquaredTriangle
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Analysis.Norm.WeightedSupertrace

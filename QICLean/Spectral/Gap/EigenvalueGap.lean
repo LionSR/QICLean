@@ -7,7 +7,7 @@ import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.Normed.Group.Basic
-import QICLean.Analysis.Topology.CompactUniformBounds
+import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.Spectral.Perturbation.KernelGapPerturbation
 import Mathlib.Analysis.InnerProductSpace.Orthogonal
 import Mathlib.Analysis.Normed.Module.FiniteDimension

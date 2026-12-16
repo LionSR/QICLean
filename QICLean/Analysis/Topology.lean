@@ -8,11 +8,8 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Analysis.Topology
 
-import QICLean.Analysis.Topology.CompactUniformBounds
 import QICLean.Analysis.Topology.ContinuousEigenline
 import QICLean.Analysis.Topology.ContinuousIdempotentFrames
-import QICLean.Analysis.Topology.ConvexWeightsCompactness
-import QICLean.Analysis.Topology.GramMatrixLI
 import QICLean.Analysis.Topology.KroneckerLocalSection
 import QICLean.Analysis.Topology.MatrixGroupJoined
 import QICLean.Analysis.Topology.MatrixRankClosed

@@ -11,7 +11,6 @@ Authors: QICLean contributors
 import QICLean.Algebra.Module.BipartiteSumUniqueness
 import QICLean.Algebra.Module.CommonFixedSubmodule
 import QICLean.Algebra.Module.CoveringMatching
-import QICLean.Algebra.Module.DirectSumBlockDiagonal
 import QICLean.Algebra.Module.FinSpanOfFinrank
 import QICLean.Algebra.Module.QuadraticFormRadical
 import QICLean.Algebra.Module.Subquotient

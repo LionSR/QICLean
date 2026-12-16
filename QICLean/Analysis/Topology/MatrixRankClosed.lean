@@ -5,18 +5,31 @@ Authors: TNLean contributors
 -/
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Instances.Matrix
+import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Topology.Order.Basic
 import Mathlib.Topology.Semicontinuity.Basic
+import Mathlib.Topology.Separation.Basic
+import Mathlib.Topology.Sequences
 import Mathlib.Topology.UnitInterval
 
 /-!
-# Closedness of bounded-rank matrices
+# Closedness of bounded-rank matrices and compactness criteria
 
 The set of complex matrices of rank at most `k` is closed in the topology of entrywise
-convergence, so matrix rank is lower semicontinuous.
+convergence, so matrix rank is lower semicontinuous. This module also collects related
+compactness and convergence criteria on finite-dimensional and compact parameter spaces:
+uniform local-to-global bounds on compact sets, uniform upper bounds from convergence along
+all selections, compactness of finite convex weights, and eventual linear independence from
+Gram-matrix convergence.
 
 ## Main results
 
@@ -25,11 +38,22 @@ convergence, so matrix rank is lower semicontinuous.
 * `Matrix.lowerSemicontinuous_rank`: matrix rank over `ℂ` is lower semicontinuous.
 * `isLocallyConstant_pair_of_lowerSemicontinuous_nat_mul_eq`: two lower-semicontinuous
   natural-valued functions with fixed positive product are locally constant.
+* `IsCompact.exists_uniform_pos_nat_bounds`: a positive constant and a threshold, valid
+  locally at every point of a compact set, chosen uniformly.
+* `Filter.eventually_forall_le_of_tendsto_all_selections`: uniform upper bounds from
+  convergence along all selections.
+* `exists_convex_weights_subsequence`, `exists_convex_weights_of_approximate_evaluations`:
+  compactness of finite convex weights.
+* `Matrix.eventually_linearIndependent_of_gram_tendsto_nondegenerate`,
+  `Matrix.eventually_linearIndependent_of_gram_tendsto_id`: eventual linear independence
+  from Gram-matrix convergence.
 
 The closedness result underlies the compactness of the set of states of Schmidt number
-at most `r` (Wolf, *Quantum Channels & Operations*, Proposition 3.3). The final two
+at most `r` (Wolf, *Quantum Channels & Operations*, Proposition 3.3). The locally-constant
 results isolate the topological argument in arXiv:1703.09188, lines 813–817.
 -/
+
+section MatrixRankClosed
 
 open Filter Matrix Module Submodule Set
 open scoped Topology
@@ -93,7 +117,7 @@ theorem isLocallyConstant_pair_of_lowerSemicontinuous_nat_mul_eq
     (hc : 0 < c) (hmul : ∀ x, r x * l x = c) :
     IsLocallyConstant r ∧ IsLocallyConstant l := by
   have hpair : IsLocallyConstant fun x => (r x, l x) :=
-    (IsLocallyConstant.iff_eventually_eq _).2 fun x => by
+    (IsLocallyConstant.iff_eventually_eq _).mpr fun x => by
       have hr_pos : 0 < r x := Nat.pos_of_mul_pos_right (hmul x ▸ hc)
       have hl_pos : 0 < l x := Nat.pos_of_mul_pos_left (hmul x ▸ hc)
       have hr_ge : ∀ᶠ y in 𝓝 x, r x ≤ r y :=
@@ -134,3 +158,174 @@ theorem eq_of_lowerSemicontinuous_nat_mul_eq
     isPreconnected_univ trivial trivial
 
 end FixedPositiveProduct
+
+end MatrixRankClosed
+
+section CompactUniformBounds
+
+open scoped Topology
+
+namespace IsCompact
+
+/-- A positive constant and a natural-number threshold, valid locally at
+every point of a compact set, can be chosen uniformly when the assertion is
+monotone under weakening these bounds. Source: arXiv:1010.3732, Appendix A. -/
+theorem exists_uniform_pos_nat_bounds {X : Type*} [TopologicalSpace X]
+    {S : Set X} (hS : IsCompact S) (P : ℝ → ℕ → X → Prop)
+    (hδ : ∀ {δ δ' : ℝ} {N : ℕ} {x : X}, δ ≤ δ' → P δ' N x → P δ N x)
+    (hN : ∀ {δ : ℝ} {N N' : ℕ} {x : X}, N ≤ N' → P δ N x → P δ N' x)
+    (hlocal : ∀ x ∈ S, ∃ δ : ℝ, 0 < δ ∧
+      ∃ N : ℕ, ∀ᶠ y in 𝓝 x, P δ N y) :
+    ∃ δ : ℝ, 0 < δ ∧ ∃ N : ℕ, ∀ x ∈ S, P δ N x := by
+  let U : { δ : ℝ // 0 < δ } × ℕ → Set X := fun p ↦ interior {y | P p.fst.val p.snd y}
+  have : Nonempty ({ δ : ℝ // 0 < δ } × ℕ) := ⟨(⟨1, zero_lt_one⟩, 0)⟩
+  have hcover : S ⊆ ⋃ p, U p := fun x hx ↦ by
+    obtain ⟨δ, hδpos, N, hnear⟩ := hlocal x hx
+    exact Set.mem_iUnion.mpr ⟨(⟨δ, hδpos⟩, N), mem_interior_iff_mem_nhds.mpr hnear⟩
+  have hdir : Directed (· ⊆ ·) U := fun ⟨⟨δ₁, h₁⟩, N₁⟩ ⟨⟨δ₂, h₂⟩, N₂⟩ ↦
+    ⟨(⟨min δ₁ δ₂, lt_min h₁ h₂⟩, max N₁ N₂),
+      interior_mono fun _ hy ↦ hN (le_max_left _ _) (hδ (min_le_left _ _) hy),
+      interior_mono fun _ hy ↦ hN (le_max_right _ _) (hδ (min_le_right _ _) hy)⟩
+  obtain ⟨⟨⟨δ, hδpos⟩, N⟩, hsub⟩ :=
+    hS.elim_directed_cover U (fun _ ↦ isOpen_interior) hcover hdir
+  exact ⟨δ, hδpos, N, fun x hx ↦ interior_subset (hsub hx)⟩
+
+end IsCompact
+
+end CompactUniformBounds
+
+section UniformSelectionBounds
+
+namespace Filter
+
+/-- Convergence to zero along every choice of the auxiliary parameter gives
+an eventual uniform upper bound. Neither countability of the parameter space
+nor nonnegativity of the family is required. Source: the uniform projection
+comparison in Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii),
+lines 2442--2531; this is the elementary selection implication used there. -/
+theorem eventually_forall_le_of_tendsto_all_selections
+    {ι X : Type*} [Nonempty X] {f : Filter ι}
+    (e : ι → X → ℝ)
+    (h : ∀ x : ι → X, Tendsto (fun i => e i (x i)) f (nhds 0))
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ i in f, ∀ x, e i x ≤ ε := by
+  classical
+  have hChoice : ∀ i, ∃ x, e i x ≤ ε → ∀ y, e i y ≤ ε := by
+    intro i
+    by_cases hi : ∀ y, e i y ≤ ε
+    · exact ⟨Classical.arbitrary X, fun _ => hi⟩
+    · rcases not_forall.mp hi with ⟨x, hx⟩
+      exact ⟨x, fun hle => (hx hle).elim⟩
+  choose x hx using hChoice
+  exact ((h x).eventually (Iio_mem_nhds hε)).mono fun i hi => hx i hi.le
+
+end Filter
+
+end UniformSelectionBounds
+
+section ConvexWeightsCompactness
+
+open Filter
+open scoped Topology
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Eventually bounded nonnegative weights with asymptotic total mass one
+have a subsequence converging to normalized convex weights. -/
+theorem exists_convex_weights_subsequence
+    (w : ℕ → ι → ℝ)
+    (hw : ∀ᶠ n in atTop, ∀ j, 0 ≤ w n j ∧ w n j ≤ 1)
+    (hsum : Tendsto (fun n => ∑ j, w n j) atTop (𝓝 1)) :
+    ∃ p : ι → ℝ, (∀ j, 0 ≤ p j) ∧ (∑ j, p j = 1) ∧
+      ∃ s : ℕ → ℕ, StrictMono s ∧ Tendsto (w ∘ s) atTop (𝓝 p) := by
+  obtain ⟨p, hp, s, hs, hlim⟩ :=
+    (isCompact_Icc : IsCompact (Set.Icc (0 : ι → ℝ) 1)).tendsto_subseq'
+      (hw.mono (fun n hn => ⟨fun j => (hn j).left, fun j => (hn j).right⟩)).frequently
+  refine ⟨p, hp.left, ?_, s, hs, hlim⟩
+  have hsumlim : Tendsto (fun n => ∑ j, w (s n) j) atTop (𝓝 (∑ j, p j)) :=
+    tendsto_finsetSum _ (fun j _ => (continuous_apply j).tendsto p |>.comp hlim)
+  exact tendsto_nhds_unique hsumlim (hsum.comp hs.tendsto_atTop)
+
+/-- Approximation of every test evaluation by the same finite sequence of
+weights yields one exact convex representation for all tests. -/
+theorem exists_convex_weights_of_approximate_evaluations
+    {α : Type*} (f : α → ℂ) (g : ι → α → ℂ) (w : ℕ → ι → ℝ)
+    (hw : ∀ᶠ n in atTop, ∀ j, 0 ≤ w n j ∧ w n j ≤ 1)
+    (hsum : Tendsto (fun n => ∑ j, w n j) atTop (𝓝 1))
+    (heval : ∀ x, Tendsto (fun n => f x - ∑ j, (w n j : ℂ) * g j x)
+      atTop (𝓝 0)) :
+    ∃ p : ι → ℝ, (∀ j, 0 ≤ p j) ∧ (∑ j, p j = 1) ∧
+      ∀ x, f x = ∑ j, (p j : ℂ) * g j x := by
+  obtain ⟨p, hp, hpsum, s, hs, hlim⟩ := exists_convex_weights_subsequence w hw hsum
+  refine ⟨p, hp, hpsum, ?_⟩
+  intro x
+  have hsumlim : Tendsto (fun n => ∑ j, (w (s n) j : ℂ) * g j x) atTop
+      (𝓝 (∑ j, (p j : ℂ) * g j x)) :=
+    tendsto_finsetSum _ (fun j _ =>
+      (Complex.continuous_ofReal.tendsto (p j) |>.comp
+        ((continuous_apply j).tendsto p |>.comp hlim)).mul_const (g j x))
+  exact sub_eq_zero.mp (tendsto_nhds_unique
+    (tendsto_const_nhds.sub hsumlim) ((heval x).comp hs.tendsto_atTop))
+
+end ConvexWeightsCompactness
+
+section GramMatrixLI
+
+open scoped BigOperators InnerProductSpace
+open Filter
+
+namespace Matrix
+
+/--
+**Generalized Gram-matrix criterion**: eventual linear independence from
+Gram-matrix convergence to any matrix with nonzero determinant.
+
+If the Gram matrix entries converge `⟪v i N, v j N⟫_ℂ → L i j` as `N → ∞`
+and `L.det ≠ 0`, then for `N` large enough the Gram matrix is invertible and
+the vectors `{v i N}` are linearly independent.
+-/
+theorem eventually_linearIndependent_of_gram_tendsto_nondegenerate
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    (v : ι → ℕ → V) (L : Matrix ι ι ℂ) (hL : L.det ≠ 0)
+    (h : ∀ i j, Tendsto (fun N => ⟪v i N, v j N⟫_ℂ) atTop (nhds (L i j))) :
+    ∀ᶠ N in atTop, LinearIndependent ℂ (fun i => v i N) := by
+  let G : ℕ → Matrix ι ι ℂ := fun N => Matrix.gram ℂ fun i => v i N
+  have hG : Tendsto G atTop (nhds L) :=
+    tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => by
+      simpa [G] using h i j
+  have hdet : Tendsto (fun N => (G N).det) atTop (nhds L.det) :=
+    ((continuous_id.matrix_det).tendsto L).comp hG
+  have hdet_ne : ∀ᶠ N in atTop, (G N).det ≠ 0 := hdet.eventually_ne hL
+  exact hdet_ne.mono fun N hN =>
+    (Matrix.det_gram_ne_zero_iff_linearIndependent (𝕜 := ℂ) (v := fun i => v i N)).mp hN
+
+/--
+**Convergence form of the eventual-independence criterion**, the limit form in
+which Lemma Lem1 of arXiv:1606.00608 / arXiv:1708.00029 is applied: eventual
+linear independence from Gram-matrix convergence to the identity.
+
+Special case of `eventually_linearIndependent_of_gram_tendsto_nondegenerate`
+where the limit matrix is the identity. For a finite family of vectors
+`v i N` in a complex inner product space, if `⟪v i N, v j N⟫_ℂ → δ_{ij}`,
+then for `N` large enough the vectors are linearly independent.
+
+The source Lem1 (arXiv:1708.00029, labels Lem1/Lem1t) is the uniform-ε statement:
+given g, a single ε > 0 makes any g vectors with |⟪wᵢ, wⱼ⟫| ≤ ε (for i ≠ j)
+and |⟪wᵢ, wᵢ⟫| ≥ 1 − ε linearly independent for every m ≥ g. This declaration
+is the convergence corollary in which that lemma is used, not the uniform-ε
+statement itself.
+-/
+theorem eventually_linearIndependent_of_gram_tendsto_id
+    {ι : Type*} [Finite ι] [DecidableEq ι]
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    (v : ι → ℕ → V)
+    (h : ∀ i j, Tendsto (fun N => ⟪v i N, v j N⟫_ℂ) atTop
+             (nhds (if i = j then (1 : ℂ) else 0))) :
+    ∀ᶠ N in atTop, LinearIndependent ℂ (fun i => v i N) := by
+  cases nonempty_fintype ι
+  exact eventually_linearIndependent_of_gram_tendsto_nondegenerate v 1
+    (by simp) (fun i j => by simpa [Matrix.one_apply] using h i j)
+
+end Matrix
+
+end GramMatrixLI

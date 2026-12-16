@@ -9,7 +9,7 @@ import QICLean.Spectral.Gap.PositiveComparisonGap
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Support.InverseSandwich
 import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Analysis.Topology.CompactUniformBounds
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # The gap above the kernel

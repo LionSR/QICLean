@@ -4,9 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Init.Irreducible
+import Mathlib.Algebra.DirectSum.LinearMap
+import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -20,7 +24,12 @@ A subspace of dimension at most `D` is contained in the span of a family of `D` 
 vectors. Applied to the slices of a bipartite vector, whose span has dimension at most the
 Schmidt rank across the cut, it gives `D` slices, indexed by `Fin D`, that span all of them.
 
-Moved from TNLean, `TNLean/Algebra/FinSpanOfFinrank.lean` at commit `49b78ed821` (Apache-2.0).
+This module also collects split-coordinate block-diagonalization for an internal direct sum
+of invariant subspaces (`LinearMap.toMatrix_ofEquivFun` and
+`exists_linearEquiv_blockDiagonal_of_isInternal`).
+
+Moved from TNLean, `TNLean/Algebra/FinSpanOfFinrank.lean` and
+`TNLean/Algebra/BlockDiagonalGauge.lean` at commit `49b78ed821` (Apache-2.0).
 
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/WordModule/FiniteTraceTest.lean` at commit
 `021ba0bd19` (Apache-2.0).
@@ -183,3 +192,38 @@ theorem Submodule.iSup_map_ofFn_prod_fin_one {M ι : Type*} [NormedAddCommGroup 
 end
 
 end
+
+section DirectSumBlockDiagonal
+
+open scoped Matrix
+
+/-- The matrix of an endomorphism in the basis attached to a coordinate isomorphism `e` is the
+standard matrix of the endomorphism conjugated by `e`. -/
+theorem LinearMap.toMatrix_ofEquivFun {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Fintype ι] [DecidableEq ι] (e : M ≃ₗ[R] (ι → R)) (g : M →ₗ[R] M) :
+    LinearMap.toMatrix (Module.Basis.ofEquivFun e) (Module.Basis.ofEquivFun e) g =
+      LinearMap.toMatrix' (e.conj g) := by
+  ext i j
+  rw [LinearMap.toMatrix_apply, LinearMap.toMatrix'_apply, Module.Basis.ofEquivFun_repr_apply,
+    Module.Basis.coe_ofEquivFun, LinearEquiv.conj_apply_apply]
+
+/-- **Block-diagonal coordinates**. If `V` is the internal direct sum of subspaces `W k`
+preserved by every endomorphism `f i`, then the coordinates assembled from coordinates `ψ k` on
+the summands turn every `f i` into a block-diagonal matrix whose `k`-th diagonal block is the
+matrix of the restriction of `f i` to `W k`. -/
+theorem exists_linearEquiv_blockDiagonal_of_isInternal {K V γ ι : Type*} [Field K]
+    [AddCommGroup V] [Module K V] [Fintype ι] [DecidableEq ι] {W : ι → Submodule K V}
+    (hW : DirectSum.IsInternal W) (n : ι → ℕ) (ψ : ∀ k, W k ≃ₗ[K] (Fin (n k) → K))
+    (f : γ → Module.End K V) (hf : ∀ (i : γ) (k : ι), Set.MapsTo (f i) (W k) (W k)) :
+    ∃ e : V ≃ₗ[K] ((Σ k : ι, Fin (n k)) → K), ∀ i : γ,
+      LinearMap.toMatrix' (e.conj (f i)) =
+        Matrix.blockDiagonal' fun k =>
+          LinearMap.toMatrix' ((ψ k).conj ((f i).restrict (hf i k))) := by
+  classical
+  set b : ∀ k, Module.Basis (Fin (n k)) K (W k) := fun k => Module.Basis.ofEquivFun (ψ k) with hb
+  refine ⟨(hW.collectedBasis b).equivFun, fun i => ?_⟩
+  rw [← LinearMap.toMatrix_ofEquivFun, Module.Basis.ofEquivFun_equivFun,
+    LinearMap.toMatrix_directSum_collectedBasis_eq_blockDiagonal' hW hW b b (hf i)]
+  exact congrArg Matrix.blockDiagonal' (funext fun k => by rw [hb, LinearMap.toMatrix_ofEquivFun])
+
+end DirectSumBlockDiagonal
