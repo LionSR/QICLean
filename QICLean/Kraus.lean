@@ -12,13 +12,11 @@ import QICLean.Kraus.BlockTriangularWord
 import QICLean.Kraus.BlockedConfiguration
 import QICLean.Kraus.Blocking
 import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.ChoiRankSpan
 import QICLean.Kraus.Injectivity
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Kraus.MixedMap
 import QICLean.Kraus.NormalCommutant
 import QICLean.Kraus.PrimitiveFixedPoint
-import QICLean.Kraus.PrimitiveFixedPoint.Assembly
 import QICLean.Kraus.PrimitiveFixedPoint.Basic
 import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral

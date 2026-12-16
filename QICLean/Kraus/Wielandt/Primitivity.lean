@@ -9,6 +9,5 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Kraus.Wielandt.Primitivity
 
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-import QICLean.Kraus.Wielandt.Primitivity.StronglyIrreducibleToFullWordSpan
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive

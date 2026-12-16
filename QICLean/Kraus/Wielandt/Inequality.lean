@@ -8,5 +8,4 @@ Authors: QICLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: QICLean.Kraus.Wielandt.Inequality
 
-import QICLean.Kraus.Wielandt.Inequality.EigenvectorSpreading
 import QICLean.Kraus.Wielandt.Inequality.Shitov
