@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{The Schmidt Number Conjecture for Maps with Positive Partial Transpose:
+Dimension One}
+\author{}
+\date{2026-12-18}
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{The printed statement}
+Conjecture~2.1 of Christandl, M\"uller-Hermes and Wolf
+\cite{Christandl2019Composed} reads: if $T\colon M_d\to M_d$ is completely
+positive and completely copositive, then
+\[
+    \operatorname{SN}(C_T)\le d-1 .
+\]
+The dimension $d$ is not restricted. The Schmidt number of a positive
+bipartite matrix $X$ on $\C^{d_1}\otimes\C^{d_2}$ is defined in Section~2 of
+the source as the minimal $k\in\mathbb N$ such that $X$ is a sum of positive
+multiples of projections onto vectors of Schmidt rank at most $k$, and the
+source notes that $\operatorname{SN}(X)\in\{1,\ldots,\min(d_1,d_2)\}$.
+
+\section{Dimension one}
+For $d=1$ the bound reads $\operatorname{SN}(C_T)\le0$, which no map
+satisfies under the definition of the source. With the definition used in the
+formalization, where the zero matrix has Schmidt number at most~$0$, the
+identity map on $M_1$ is completely positive and completely copositive, and
+its Choi matrix is the $1\times1$ matrix $1$, which is not a sum of
+projections onto vectors of Schmidt rank~$0$. The source states that the
+conjecture is known for $d=2$ and $d=3$ and does not discuss $d=1$. The
+intended range is $d\ge2$.
+
+\section{Formalization}
+The proposition \leanid{QuantumInfo.PPTSchmidtNumberConjecture} in
+\doclink{QICLean/Channel/Entanglement/Conjectures} carries the hypothesis
+$2\le d$. For $d\ge2$ the bound $d-1$ is at least~$1$, so the two conventions
+for the Schmidt number of the zero matrix give the same statement. The
+proposition is a statement only: the conjecture is neither assumed nor proved
+in the library.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

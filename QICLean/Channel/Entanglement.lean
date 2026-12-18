@@ -17,6 +17,7 @@ import QICLean.Channel.Entanglement.ChoiDistillability
 import QICLean.Channel.Entanglement.CoherenceAmplification
 import QICLean.Channel.Entanglement.CoherenceCopies
 import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+import QICLean.Channel.Entanglement.Conjectures
 import QICLean.Channel.Entanglement.DecomposableWitness
 import QICLean.Channel.Entanglement.DistillationNonadditivity
 import QICLean.Channel.Entanglement.DistillationWitness

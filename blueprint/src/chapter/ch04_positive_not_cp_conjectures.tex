@@ -1,0 +1,209 @@
+\section{Conjectures on positive partial transposes}\label{sec:ppt_conjectures}
+
+This section states conjectures from the literature about the notions of this
+chapter. No result of the blueprint depends on any of them. Each statement is
+taken from the passage cited with it, and the remark that follows records how
+the definitions of that passage are matched with the definitions of this
+chapter. The closing subsection records what has been announced about each
+conjecture, with the date on which the record was last checked.
+
+\subsection{Compositions of completely positive and completely copositive maps}
+
+\begin{conjecture}[PPT squared conjecture]
+    \label{conj:ppt_squared}
+    \lean{QuantumInfo.PPTSquaredConjecture}
+    \leanok
+    \uses{def:cp_map, def:decomposable_positive_map, def:entanglement_breaking_map}
+    For every linear map $T\colon\MN{d}\to\MN{d}$ that is completely positive
+    and completely copositive, the square $T\circ T$ is entanglement breaking.
+\end{conjecture}
+
+The conjecture is due to M.~Christandl, who posed it at a workshop of the Banff
+International Research Station in 2012. The statement above is
+\cite[Conjecture~1.1]{Christandl2019Composed}. It carries no trace condition.
+
+\begin{conjecture}[PPT squared conjecture for two maps]
+    \label{conj:ppt_squared_composition}
+    \lean{QuantumInfo.PPTSquaredCompositionConjecture}
+    \leanok
+    \uses{def:cp_map, def:decomposable_positive_map, def:entanglement_breaking_map}
+    For every pair of linear maps $T_1\colon\MN{d_1}\to\MN{d_2}$ and
+    $T_2\colon\MN{d_2}\to\MN{d_3}$ that are both completely positive and
+    completely copositive, the composition $T_2\circ T_1$ is entanglement
+    breaking \cite[Conjecture~4.1]{Christandl2019Composed}.
+\end{conjecture}
+
+\begin{remark}[Definitions of the source]
+    \label{rem:ppt_squared_definitions}
+    The definitions of \cite[Section~1]{Christandl2019Composed} agree with
+    those of this chapter as follows.
+    \begin{enumerate}
+        \item The source calls $T$ completely positive when
+            $\id_n\otimes T$ is positive for every $n$. By Choi's theorem this
+            holds exactly when $T$ has a Kraus representation, which is
+            Definition~\ref{def:cp_map}.
+        \item The source calls $T$ completely copositive when
+            $\vartheta\circ T$ is completely positive, where $\vartheta$ is
+            the transposition. Definition~\ref{def:decomposable_positive_map}
+            asks that $T\circ\vartheta$ be completely positive. The two
+            agree, because $\vartheta\circ S\circ\vartheta$ is completely
+            positive exactly when $S$ is.
+        \item The source calls $T\colon\MN{d_1}\to\MN{d_2}$ entanglement
+            breaking when $(\id_{d_2}\otimes T)(X)$ is separable for every
+            positive semidefinite $X$.
+            Definition~\ref{def:entanglement_breaking_map} asks the same with
+            the map on the first tensor factor and for a reference system of
+            every dimension. Both are equivalent to separability of the Choi
+            matrix of $T$, by
+            Theorem~\ref{thm:entanglement_breaking_separable_choi}.
+    \end{enumerate}
+\end{remark}
+
+\begin{lemma}[The two-map form contains the one-map form]
+    \label{lem:ppt_squared_of_composition}
+    \lean{QuantumInfo.pptSquaredConjecture_of_pptSquaredCompositionConjecture}
+    \leanok
+    \uses{conj:ppt_squared, conj:ppt_squared_composition}
+    Conjecture~\ref{conj:ppt_squared_composition} implies
+    Conjecture~\ref{conj:ppt_squared}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Take $d_1=d_2=d_3=d$ and $T_1=T_2=T$.
+\end{proof}
+
+The source proves the converse as well \cite[Section~4.1]{Christandl2019Composed}:
+if $T_2\circ T_1$ is not entanglement breaking, embed the three spaces into
+$\C^d$ with $d=\max(d_1,d_2,d_3)$ and combine the two extended maps into one
+map on $\MN{2d}$ whose square is not entanglement breaking. This direction is
+not part of the blueprint.
+
+\begin{conjecture}[Schmidt number of states with positive partial transpose]
+    \label{conj:ppt_schmidt_number}
+    \lean{QuantumInfo.PPTSchmidtNumberConjecture}
+    \leanok
+    \uses{def:cp_map, def:decomposable_positive_map, def:has_schmidt_number_le, def:choi_matrix_rect}
+    Let $d\ge2$. If $T\colon\MN{d}\to\MN{d}$ is completely positive and
+    completely copositive, then its Choi matrix has Schmidt number at most
+    $d-1$.
+\end{conjecture}
+
+This is \cite[Conjecture~2.1]{Christandl2019Composed}, attributed there to
+Sanpera, Bru\ss{} and Lewenstein. Under the Choi--Jamio\l{}kowski
+correspondence it says that a positive semidefinite matrix on $\C^d\otimes\C^d$
+with positive partial transpose has Schmidt number at most $d-1$. The source
+records that it holds for $d=2$ and $d=3$, and that it fails for unequal input
+and output dimensions.
+
+\begin{remark}[Dimension one]
+    The source does not restrict $d$, and its Schmidt number takes values in
+    $\{1,\ldots,d\}$. For $d=1$ the bound $d-1=0$ therefore holds for no map,
+    and the conjecture is read for $d\ge2$
+    \cite{gap:cmw19_schmidt_number_conjecture_dimension_one}. For $d\ge2$ the
+    convention for the zero matrix does not matter, since the bound is at
+    least~$1$.
+\end{remark}
+
+\subsection{Undistillable states whose partial transpose is not positive}
+
+By Theorem~\ref{thm:finite_copy_ppt}, a state with positive partial transpose
+is finite-copy undistillable. The conjectures of this subsection concern the
+converse.
+
+\begin{conjecture}[Bound entanglement with a non-positive partial transpose]
+    \label{conj:npt_bound_entanglement}
+    \lean{QuantumInfo.NPTBoundEntanglementConjecture}
+    \leanok
+    \uses{def:is_ppt, def:finite_copy_distillability}
+    There are local dimensions $d,d'$ and a positive semidefinite matrix
+    $\rho$ on $\C^d\otimes\C^{d'}$ whose partial transpose is not positive
+    semidefinite and which is finite-copy undistillable.
+\end{conjecture}
+
+The question whether every state with a non-positive partial transpose is
+distillable goes back to M., P.\ and R.~Horodecki. The conjecture that it is
+not was made independently in \cite[Section~II]{DiVincenzo2000Evidence},
+``we conjecture, as Horodecki et al.\ have previously, that some of these NPT
+states are undistillable'', and in \cite{Dur2000Distillability}.
+Undistillability is taken in the sense of
+Definition~\ref{def:finite_copy_distillability}, which is the criterion of
+\cite[Section~II]{Dur2000Distillability} and is equivalent, for density
+operators, to the absence of a distillation protocol by
+Theorem~\ref{thm:operational_locc_distillability}. The
+statement is not normalized to trace one: both conditions are invariant under
+multiplication by a positive number, and a matrix satisfying them is nonzero.
+
+\begin{conjecture}[Undistillability of two-qutrit Werner states]
+    \label{conj:werner_qutrit_undistillable}
+    \lean{QuantumInfo.WernerQutritUndistillabilityConjecture}
+    \leanok
+    \uses{def:flip_operator, def:finite_copy_distillability}
+    Let $F$ be the flip operator on $\C^3\otimes\C^3$. For every real $\beta$
+    with $0\le\beta\le\tfrac12$, the matrix
+    \begin{align}
+        \Id-\frac{1+\beta}{3}\,F
+        \label{eq:werner_qutrit_family}
+    \end{align}
+    is finite-copy undistillable.
+\end{conjecture}
+
+This is the conjecture of \cite[Section~VI]{Dur2000Distillability}: ``we
+conjecture that for $d=3$ the states $\rho_\alpha$ are non-distillable for
+$\beta\le1/2$, while they have NPPT for $\beta>0$''. The source describes the
+family through its partial transpose,
+$\rho^{T_1}=(Q-\beta P)/(8-\beta)$ with $0\le\beta\le2$, where $P$ is the
+projection onto the maximally entangled vector of $\C^3\otimes\C^3$ and
+$Q=\Id-P$ \cite[Section~III]{Dur2000Distillability}. Since the partial
+transpose of $P$ is $F/3$, the state is the matrix
+in~(\ref{eq:werner_qutrit_family}) divided by $8-\beta$, and the positive
+factor does not affect undistillability. For $\beta>\tfrac12$ the source shows
+that one copy suffices for distillation.
+
+\begin{lemma}[The two-qutrit conjecture contains the existence conjecture]
+    \label{lem:npt_bound_entanglement_of_werner_qutrit}
+    \lean{QuantumInfo.nptBoundEntanglementConjecture_of_wernerQutritUndistillabilityConjecture}
+    \leanok
+    \uses{conj:werner_qutrit_undistillable, conj:npt_bound_entanglement}
+    Conjecture~\ref{conj:werner_qutrit_undistillable} implies
+    Conjecture~\ref{conj:npt_bound_entanglement}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Take $\beta=\tfrac12$, so that the matrix
+    in~(\ref{eq:werner_qutrit_family}) is
+    $\Id-\tfrac12F=\tfrac12\Id+\tfrac12(\Id-F)$. It is positive semidefinite,
+    because $\Id-F$ is. Its partial transpose is $\Id-\tfrac32P$, whose
+    expectation in the vector $\sum_i\ket{ii}$ of squared norm $3$ is
+    $3-\tfrac92=-\tfrac32$. Hence the partial transpose is not positive
+    semidefinite.
+\end{proof}
+
+\subsection{Status}\label{subsec:ppt_conjectures_status}
+
+The following was last checked on 18 December 2026. An announced result is
+recorded as announced: none of the arguments cited in this subsection is part
+of the blueprint, and none has been checked here.
+
+\begin{itemize}
+    \item \emph{Conjectures~\ref{conj:ppt_squared}
+        and~\ref{conj:ppt_squared_composition}.} They hold for $d=3$
+        \cite{Christandl2019Composed}. A counterexample to
+        Conjecture~\ref{conj:ppt_squared_composition} has been announced: a
+        pair of completely positive and completely copositive maps through
+        dimension ten whose composition is not entanglement breaking
+        \cite{OpenAI2026DimensionTen}; see also
+        \cite{CorreiaFaisal2026PPTk}. By the equivalence of
+        \cite[Section~4.1]{Christandl2019Composed} it would refute
+        Conjecture~\ref{conj:ppt_squared} as well.
+    \item \emph{Conjecture~\ref{conj:ppt_schmidt_number}.} It holds for $d=2$
+        and $d=3$ \cite{Christandl2019Composed}. Proofs for $d=4$ have been
+        announced \cite{Lee2026Ququart, Diebra2026SchmidtNumber}. It is open
+        for $d\ge5$.
+    \item \emph{Conjecture~\ref{conj:npt_bound_entanglement}.} A proof has
+        been announced, with undistillable Werner states of non-positive
+        partial transpose in every local dimension $d\ge3$
+        \cite{Faisal2026NPT}.
+    \item \emph{Conjecture~\ref{conj:werner_qutrit_undistillable}.} It is
+        open. The states announced in \cite{Faisal2026NPT} for two qutrits
+        lie near $\beta=0$ and do not cover the interval $0\le\beta\le\tfrac12$.
+\end{itemize}

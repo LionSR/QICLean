@@ -73,12 +73,12 @@ _NAMESPACE_CLOSE_RE = re.compile(r"^\s*end\s+([\w.]+)", re.MULTILINE)
 _TEX_LEAN_RE = re.compile(r"\\lean\{([^}]*)\}", re.DOTALL)
 _TEX_LEANOK_RE = re.compile(r"\\leanok")
 _TEX_ENV_BEGIN_RE = re.compile(
-    r"\\begin\{(definition|theorem|lemma|proposition|corollary|remark|example)\}"
+    r"\\begin\{(definition|theorem|lemma|proposition|corollary|conjecture|remark|example)\}"
     r"(?:\[.*?\])?"
     r"(?:\\label\{([^}]+)\})?"
 )
 _TEX_ENV_END_RE = re.compile(
-    r"\\end\{(definition|theorem|lemma|proposition|corollary|remark|example)\}"
+    r"\\end\{(definition|theorem|lemma|proposition|corollary|conjecture|remark|example)\}"
 )
 _TEX_PROOF_BEGIN_RE = re.compile(r"\\begin\{proof\}")
 _TEX_PROOF_END_RE = re.compile(r"\\end\{proof\}")

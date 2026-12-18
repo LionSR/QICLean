@@ -24,7 +24,8 @@ BLUEPRINT_SRC = ROOT / "blueprint" / "src"
 _PROOF_BEARING_ENV_TYPES: frozenset[str] = frozenset(
     {"theorem", "lemma", "proposition", "corollary"}
 )
-_SKIP_ENV_TYPES: frozenset[str] = frozenset({"remark", "example"})
+# A conjecture is a statement the blueprint does not prove; it is not counted.
+_SKIP_ENV_TYPES: frozenset[str] = frozenset({"remark", "example", "conjecture"})
 
 
 def strip_lean_comments_and_strings(text: str) -> str:
