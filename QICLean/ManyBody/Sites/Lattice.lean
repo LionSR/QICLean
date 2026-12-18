@@ -14,6 +14,7 @@ import QICLean.ManyBody.Sites.Lattice.ChainCut
 import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 import QICLean.ManyBody.Sites.Lattice.Diamond
 import QICLean.ManyBody.Sites.Lattice.Edge
+import QICLean.ManyBody.Sites.Lattice.IntegerBox
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.ManyBody.Sites.Lattice.LabelPaths
 import QICLean.ManyBody.Sites.Lattice.Line

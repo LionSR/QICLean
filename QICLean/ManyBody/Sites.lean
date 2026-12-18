@@ -23,6 +23,7 @@ import QICLean.ManyBody.Sites.Hierarchy
 import QICLean.ManyBody.Sites.Lattice
 import QICLean.ManyBody.Sites.OneMagnon
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.ManyBody.Sites.OrderedNorm
 import QICLean.ManyBody.Sites.PairSwap
 import QICLean.ManyBody.Sites.PairSwapPermutation
 import QICLean.ManyBody.Sites.Partition

@@ -1,0 +1,1820 @@
+\chapter{The global Markov property of quantum Gibbs states}
+\label{chap:global_markov}
+
+This chapter establishes the global Markov property of quantum Gibbs states of
+finite-range local Hamiltonians on finite boxes in $\Z^D$ at all finite
+temperatures, following Kim~\cite{Kim2026GlobalMarkov}. The argument combines
+complex interpolation on the vertical strip $0 < \re z < 1/2$, finite-box
+$\ell^1$ geometry, a projective bilinear ordered norm on operator products,
+Lieb--Robinson-type locality bounds for piecewise-constant local dynamics in
+the ordered norm, and the Markov entropy decomposition of the Helmholtz free
+energy. The main results are the free-energy integral inequality
+(Theorem~\ref{thm:gm_med_gap_sinh_integral}), the accuracy bound for the Markov
+entropy decomposition (Theorem~\ref{thm:gm_med_accuracy}), the conditional
+mutual information bound for arbitrary states
+(Theorem~\ref{thm:gm_cmi_arbitrary}), and exponential decay of conditional
+mutual information in quantum Gibbs states (Theorem~\ref{thm:gm_cmi_gibbs}).
+
+\section{Strip Poisson kernel, Hirschman bound, and monotone Gronwall inequality}
+\label{sec:gm_strip_poisson}
+
+This section collects the complex-analytic and real-analytic estimates on the
+vertical strip $\{z \in \C : 0 < \re z < 1/2\}$ used to convert boundary
+modulus bounds into a derivative estimate at $z = 0$, together with a monotone
+Gronwall inequality proved by Picard iteration.
+
+\begin{theorem}[Hyperbolic-sine integral bounds]
+    \label{thm:gm_sinh_integrals}
+    \lean{Complex.integrable_pi_mul_sq_div_sinh_sq,
+        Complex.integral_pi_mul_sq_div_sinh_sq_le,
+        Complex.integrableOn_tail_pi_mul_abs_div_sinh_sq,
+        Complex.integral_tail_pi_mul_abs_div_sinh_sq_le}
+    \leanok
+    The function $t \mapsto \pi t^2 / \sinh^2(\pi t)$ is integrable on $\R$ and
+    satisfies
+    \begin{align}
+        \int_{-\infty}^{\infty} \frac{\pi t^2}{\sinh^2(\pi t)}\,dt \le 2.
+        \label{eq:gm_sinh_sq_int}
+    \end{align}
+    For every $T \ge 1$, the function $t \mapsto \pi |t| / \sinh^2(\pi t)$ is
+    integrable on $\{t \in \R : |t| > T\}$ and satisfies
+    \begin{align}
+        \int_{|t| > T} \frac{\pi |t|}{\sinh^2(\pi t)}\,dt
+        \le 20\,e^{-T/2}.
+        \label{eq:gm_sinh_tail_int}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Since $u^2 \le \sinh^2 u$ for all $u \in \R$, the integrand
+    $\pi t^2 / \sinh^2(\pi t)$ is bounded above by $1/\pi$ on $[-1, 1]$. For
+    $|t| \ge 1$, $\sinh^2(\pi t) \ge e^{2\pi |t|}/16$, so
+    $\pi t^2 / \sinh^2(\pi t) \le (32/\pi) e^{-\pi |t|}$ and
+    $\pi |t| / \sinh^2(\pi t) \le 16 e^{-\pi |t|}$. Dominated comparison with
+    $e^{-\pi |t|}$ establishes integrability in both cases. Splitting the first
+    integral at $|t| = 1$ yields
+    $2/\pi + 64 e^{-\pi}/\pi^2 \le 2/3 + 8/9 \le 2$, proving
+    (\ref{eq:gm_sinh_sq_int}). Integrating $16 e^{-\pi |t|}$ over $|t| > T$
+    gives $(32/\pi) e^{-\pi T} \le 20 e^{-T/2}$ for $T \ge 1$, proving
+    (\ref{eq:gm_sinh_tail_int}).
+\end{proof}
+
+\begin{definition}[Strip Poisson kernel]
+    \label{def:gm_strip_poisson_kernel}
+    \lean{Complex.stripPoissonKernel, Complex.stripPoissonKernel_pos}
+    \leanok
+    For $x, t \in \R$, the left-edge Poisson kernel on the strip
+    $0 < \re z < 1/2$ is defined by
+    \begin{align}
+        P_x(t) = \frac{\sin(2\pi x)}{\cosh(2\pi t) - \cos(2\pi x)}.
+        \label{eq:gm_strip_poisson_kernel}
+    \end{align}
+    For $0 < x < 1/2$ and every $t \in \R$, we have $\sin(2\pi x) > 0$ and
+    $\cosh(2\pi t) \ge 1 > \cos(2\pi x)$, hence $P_x(t) > 0$.
+\end{definition}
+
+\begin{theorem}[Total mass of the strip Poisson kernel]
+    \label{thm:gm_integral_strip_poisson_kernel}
+    \lean{Complex.integral_stripPoissonKernel}
+    \leanok
+    \uses{def:gm_strip_poisson_kernel}
+    For every $x \in (0, 1/2)$,
+    \begin{align}
+        \int_{-\infty}^{\infty} P_x(t)\,dt = 1 - 2x.
+        \label{eq:gm_strip_poisson_mass}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_strip_poisson_kernel}
+    With $\theta = 2\pi x \in (0, \pi)$, the antiderivative
+    $F(t) = \pi^{-1}\arctan\bigl((e^{2\pi t} - \cos\theta)/\sin\theta\bigr)$
+    satisfies $F'(t) = P_x(t)$ for all $t \in \R$,
+    $\lim_{t \to +\infty} F(t) = 1/2$, and
+    $\lim_{t \to -\infty} F(t) = 2x - 1/2$. Applying the improper fundamental
+    theorem of calculus gives (\ref{eq:gm_strip_poisson_mass}).
+\end{proof}
+
+\begin{theorem}[Hirschman log-modulus inequality on the strip]
+    \label{thm:gm_strip_poisson_log_norm}
+    \lean{Complex.strip_poisson_log_norm_le}
+    \leanok
+    \uses{def:gm_strip_poisson_kernel}
+    Let $f : \C \to \C$ be holomorphic on $\{z : 0 < \re z < 1/2\}$, continuous
+    and bounded on $\{z : 0 \le \re z \le 1/2\}$, and suppose that
+    $|f(1/2 + it)| \le 1$ and $|f(it)| \le e^{g(t)}$ for all $t \in \R$, where
+    $g : \R \to \R$ is continuous, nonnegative, and bounded above. Then for
+    every $x \in (0, 1/2)$,
+    \begin{align}
+        \log |f(x)| \le \int_{-\infty}^{\infty} P_x(t)\,g(t)\,dt.
+        \label{eq:gm_strip_poisson_log_norm}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_strip_poisson_kernel, thm:gm_sinh_integrals,
+        thm:gm_integral_strip_poisson_kernel}
+    If $f(x) = 0$, the left-hand side is $0$ by convention and the right-hand
+    side is nonnegative. Otherwise, define the holomorphic Herglotz transform
+    \begin{align}
+        H_g(z) = \int_{-\infty}^{\infty}
+        \frac{2i\bigl(1 + e^{2\pi i z}\bigr)}
+        {\bigl(e^{2\pi i z} - e^{-2\pi t}\bigr)\bigl(1 + e^{2\pi t}\bigr)}
+        \,g(t)\,dt,
+        \notag
+    \end{align}
+    which is holomorphic on $0 < \re z < 1/2$ by dominated differentiation and
+    satisfies $\re H_g(z) = \int_{-\infty}^{\infty} P_{\re z}(t - \operatorname{Im} z) g(t)\,dt \ge 0$.
+    For each $\delta > 0$, consider the damped holomorphic function
+    $\Phi_\delta(z) = f(z) e^{-H_g(z) + \delta z^2}$ on a slightly narrower
+    closed sub-strip $[\varepsilon, 1/2 - \varepsilon] + i\R$. Choosing
+    $R = 5/4 + \delta^{-1}\log \max(B, 1)$ makes $|\Phi_\delta(z)|$ small for
+    $|\operatorname{Im} z| > R$, while uniform continuity of $f$ and the
+    approximate-identity property of $P_x$ (using
+    Theorem~\ref{thm:gm_sinh_integrals} and
+    Theorem~\ref{thm:gm_integral_strip_poisson_kernel}) control the boundary
+    lines $\re z = \varepsilon$ and $\re z = 1/2 - \varepsilon$ for
+    $|\operatorname{Im} z| \le R$. Hadamard's three-lines theorem yields
+    $|f(x) e^{-H_g(x)}| \le (1 + \delta) e^{5\delta/4}$; letting
+    $\delta \to 0^+$ and taking logarithms gives
+    (\ref{eq:gm_strip_poisson_log_norm}).
+\end{proof}
+
+\begin{theorem}[Boundary derivative bound via the hyperbolic-sine kernel]
+    \label{thm:gm_strip_deriv_sinh_integral}
+    \lean{Complex.integrable_pi_div_sinh_sq_mul,
+        Complex.strip_deriv_le_sinh_integral}
+    \leanok
+    Under the hypotheses of Theorem~\ref{thm:gm_strip_poisson_log_norm}, assume
+    in addition that $f(0) = 1$, $f$ has a complex derivative $d$ at $0$ with
+    $\operatorname{Im} d = 0$, and there exist $C, \delta > 0$ such that
+    $g(t) \le C t^2$ for all $|t| \le \delta$. Then
+    $t \mapsto (\pi / \sinh^2(\pi t)) g(t)$ is integrable on $\R$ and
+    \begin{align}
+        \re d \le \int_{-\infty}^{\infty} \frac{\pi}{\sinh^2(\pi t)}\,g(t)\,dt.
+        \label{eq:gm_strip_deriv_bound}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_sinh_integrals, thm:gm_strip_poisson_log_norm}
+    The local quadratic bound and global boundedness of $g$ imply
+    $g(t) \le \max(C, G/\delta^2) t^2$ for all $t \in \R$, so integrability
+    follows from Theorem~\ref{thm:gm_sinh_integrals}. Dividing
+    (\ref{eq:gm_strip_poisson_log_norm}) by $x > 0$ gives
+    \begin{align}
+        \frac{\log |f(x)|}{x}
+        \le \int_{-\infty}^{\infty} \frac{P_x(t)}{x}\,g(t)\,dt.
+        \notag
+    \end{align}
+    As $x \to 0^+$, the left-hand side converges to
+    $\frac{d}{dx}\big|_{x=0}\frac{1}{2}\log |f(x)|^2 = \re d$. For each
+    $t \ne 0$, the elementary bound $\sin(2\pi x) \le 2\pi x$ and the identity
+    $\cosh(2\pi t) - 1 = 2\sinh^2(\pi t)$ give
+    $0 \le P_x(t)/x \le \pi / \sinh^2(\pi t)$ and
+    $\lim_{x \to 0^+} P_x(t)/x = \pi / \sinh^2(\pi t)$. Passing to the limit by
+    dominated convergence yields (\ref{eq:gm_strip_deriv_bound}).
+\end{proof}
+
+\begin{theorem}[Monotone Gronwall inequality]
+    \label{thm:gm_monotone_gronwall}
+    \lean{Complex.monotone_gronwall_le_exp}
+    \leanok
+    Let $T \ge 0$, let $G : \R \to \R$ be monotone and bounded above on
+    $[0, T]$, and let $\varphi : \R \to \R$ be continuous and nonnegative on
+    $[0, T]$. If
+    \begin{align}
+        G(t) \le 1 + \int_0^t \varphi(s)\,G(s)\,ds
+        \notag
+    \end{align}
+    for all $t \in [0, T]$, then
+    $G(t) \le \exp\bigl(\int_0^t \varphi(s)\,ds\bigr)$ for all $t \in [0, T]$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Write $\Phi(t) = \int_0^t \varphi(s)\,ds$ and
+    $\psi_k(t) = \Phi(t)^k / k!$. Since $\psi_{k+1}'(s) = \varphi(s)\psi_k(s)$
+    on $(0, t)$, induction on $n \in \N$ using the integral inequality yields
+    \begin{align}
+        G(t) \le \sum_{k=0}^{n-1} \psi_k(t) + M\,\psi_n(t)
+        \notag
+    \end{align}
+    for $M = \max(B, 0)$ where $B$ is an upper bound for $G$ on $[0, T]$.
+    Letting $n \to \infty$ gives $G(t) \le e^{\Phi(t)}$.
+\end{proof}
+
+\section{Finite integer boxes, boundaries, and exponential sums}
+\label{sec:gm_integer_box}
+
+To formalize finite lattice spin systems in $D$ spatial dimensions, we work on
+rectangular boxes in $\Z^D$ endowed with the nearest-neighbor ($\ell^1$) graph
+metric, inner boundaries, and exponential-decay sum estimates
+\cite[Sections~2, 4, and~5]{Kim2026GlobalMarkov}.
+
+\begin{definition}[Finite integer box, $\ell^1$ metric, and inner boundary]
+    \label{def:gm_integer_box}
+    \lean{ManyBody.integerBox, ManyBody.l1Dist, ManyBody.boxBoundary,
+        ManyBody.regionDist, ManyBody.siteRegionDist, ManyBody.mem_integerBox,
+        ManyBody.l1Dist_self, ManyBody.l1Dist_comm, ManyBody.l1Dist_eq_zero,
+        ManyBody.l1Dist_triangle, ManyBody.l1Dist_pos_of_ne,
+        ManyBody.mem_boxBoundary, ManyBody.boxBoundary_subset}
+    \leanok
+    Given $D \in \N$ and $a, b : \Fin{D} \to \Z$, the finite integer box is
+    \begin{align}
+        \Lambda = \prod_{k=0}^{D-1} \bigl([a_k, b_k] \cap \Z\bigr) \subseteq \Z^D.
+        \notag
+    \end{align}
+    For $x, y \in \Z^D$, the $\ell^1$ distance is
+    $d_1(x, y) = \sum_{k=0}^{D-1} |x_k - y_k|$, which is symmetric, satisfies
+    the triangle inequality, and vanishes if and only if $x = y$. For a region
+    $A \subseteq \Lambda$, the inner boundary $\partial A \subseteq A$ is the
+    set of sites $x \in A$ having a nearest neighbor $y \in \Lambda \setminus A$
+    with $d_1(x, y) = 1$. For regions $A, C \subseteq \Lambda$ and a site
+    $y \in \Lambda$, the region distance $\operatorname{dist}(A, C)$ and
+    site-to-region distance $\operatorname{dist}(A, y)$ are the minima of
+    $d_1(x, y)$ over $(x, y) \in A \times C$ and $x \in A$, respectively (and
+    $0$ when the relevant set is empty).
+\end{definition}
+
+\begin{theorem}[Region distance and diameter separation]
+    \label{thm:gm_region_dist_props}
+    \lean{ManyBody.regionDist_le, ManyBody.siteRegionDist_le,
+        ManyBody.regionDist_le_siteRegionDist, ManyBody.siteRegionDist_triangle,
+        ManyBody.nonempty_of_regionDist_pos,
+        ManyBody.disjoint_of_diam_lt_regionDist,
+        ManyBody.subset_union_of_diam_lt_regionDist}
+    \leanok
+    \uses{def:gm_integer_box}
+    Let $A, B, C, Z \subseteq \Lambda$ be regions in a finite integer box.
+    \begin{enumerate}
+        \item For every $x \in A$ and $y \in C$,
+        $\operatorname{dist}(A, C) \le \operatorname{dist}(A, y) \le d_1(x, y)$.
+        If $A$ is nonempty, then
+        $\operatorname{dist}(A, y) \le \operatorname{dist}(A, x) + d_1(x, y)$
+        for all $x, y \in \Lambda$.
+        \item If $\operatorname{dist}(A, C) > 0$, then both $A$ and $C$ are
+        nonempty.
+        \item If $Z$ has $\ell^1$-diameter at most $r_H$ and
+        $r_H < \operatorname{dist}(A, C)$, then $Z$ is disjoint from $A$ or
+        disjoint from $C$. In particular, if $A \cup B \cup C = \Lambda$, then
+        $Z \subseteq A \cup B$ or $Z \subseteq B \cup C$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_integer_box}
+    The distance inequalities follow directly from the definition of finite
+    minima and the triangle inequality for $d_1$. If $Z$ met both $A$ and $C$
+    at sites $x \in Z \cap A$ and $y \in Z \cap C$, then
+    $\operatorname{dist}(A, C) \le d_1(x, y) \le r_H$, contradicting
+    $r_H < \operatorname{dist}(A, C)$. When $A \cup B \cup C = \Lambda$,
+    disjointness from $A$ implies $Z \subseteq B \cup C$, and disjointness from
+    $C$ implies $Z \subseteq A \cup B$.
+\end{proof}
+
+\begin{theorem}[Box geodesic boundary theorem]
+    \label{thm:gm_box_boundary_geodesic}
+    \lean{ManyBody.exists_mem_boxBoundary_geodesic,
+        ManyBody.exists_mem_boxBoundary_l1Dist_eq_siteRegionDist,
+        ManyBody.exists_mem_boxBoundary_l1Dist_le,
+        ManyBody.exists_mem_boxBoundary_l1Dist_le_of_crossing}
+    \leanok
+    \uses{def:gm_integer_box}
+    Let $A \subseteq \Lambda$ be a region in a finite integer box.
+    \begin{enumerate}
+        \item For any $x \in A$ and $y \in \Lambda \setminus A$, there exists a
+        boundary site $w \in \partial A$ on an $\ell^1$ geodesic from $x$ to
+        $y$, namely $d_1(x, w) + d_1(w, y) = d_1(x, y)$.
+        \item If $A$ is nonempty and $y \in \Lambda \setminus A$, then there
+        exists $w \in \partial A$ with $d_1(w, y) = \operatorname{dist}(A, y)$.
+        \item If $Z \subseteq \Lambda$ has $\ell^1$-diameter at most $r_H$ and
+        contains sites $x \in A$ and $y \in \Lambda \setminus A$, then there
+        exists $w \in \partial A$ with $d_1(x, w) \le r_H$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_integer_box, thm:gm_region_dist_props}
+    Proceed by induction on $d = d_1(x, y)$. The case $d = 0$ is impossible
+    since $x \in A$ and $y \notin A$. When $d > 0$, choose a coordinate $k$
+    where $x_k \ne y_k$ and step by $\pm 1$ toward $y_k$ to obtain a neighbor
+    $x' \in \Lambda$ with $d_1(x, x') = 1$ and $d_1(x', y) = d - 1$; convexity
+    of the coordinate intervals $[a_k, b_k]$ keeps $x'$ inside $\Lambda$. If
+    $x' \notin A$, then $x \in \partial A$ works; otherwise the induction
+    hypothesis applied to $x'$ yields $w \in \partial A$. For the second
+    assertion, pick $x \in A$ attaining $\operatorname{dist}(A, y)$ and apply
+    the geodesic property; the third assertion follows immediately from
+    $d_1(x, w) \le d_1(x, y) \le r_H$.
+\end{proof}
+
+\begin{theorem}[Ball cardinality and boundary crossing weight bound]
+    \label{thm:gm_ball_card_and_crossing}
+    \lean{ManyBody.card_l1Ball_le, ManyBody.card_subset_le_of_diam_le,
+        ManyBody.sum_weight_crossing_le}
+    \leanok
+    \uses{def:gm_integer_box}
+    Every $\ell^1$ ball of radius $r$ in $\Lambda$, and hence every subset
+    $Z \subseteq \Lambda$ of $\ell^1$-diameter at most $r$, contains at most
+    $(2r + 1)^D$ sites. Consequently, if $(S_i)_{i \in I}$ is a finite family
+    of subsets of $\Lambda$ of $\ell^1$-diameter at most $r_H$ with nonnegative
+    weights $w_i \ge 0$ satisfying
+    $\sum_{i : x \in S_i} w_i \le J$ for every $x \in \Lambda$, then for every
+    region $A \subseteq \Lambda$,
+    \begin{align}
+        \sum_{\substack{i \in I \\ S_i \cap A \ne \emptyset,\; S_i \not\subseteq A}}
+        w_i \le (2 r_H + 1)^D J\,|\partial A|.
+        \label{eq:gm_crossing_weight_sum}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_integer_box, thm:gm_box_boundary_geodesic}
+    Any site $y$ with $d_1(x, y) \le r$ lies in the coordinate cube
+    $\prod_k [x_k - r, x_k + r]$, which has cardinality $(2r + 1)^D$. For each
+    crossing index $i$, Theorem~\ref{thm:gm_box_boundary_geodesic} furnishes a
+    site $x \in S_i \cap A$ within distance $r_H$ of some $u \in \partial A$.
+    Bounding $w_i$ by $\sum_{u \in \partial A}\sum_{x \in B(u, r_H)} \mathbf{1}_{x \in S_i} w_i$
+    and exchanging sums yields (\ref{eq:gm_crossing_weight_sum}).
+\end{proof}
+
+\begin{theorem}[Exponential decay sum bounds on integer boxes]
+    \label{thm:gm_exp_decay_sums}
+    \lean{ManyBody.sum_exp_neg_l1Dist_le,
+        ManyBody.sum_exp_neg_siteRegionDist_add_le,
+        ManyBody.sum_exp_neg_siteRegionDist_le}
+    \leanok
+    \uses{def:gm_integer_box}
+    For every $\alpha > 0$ and $x \in \Lambda$,
+    \begin{align}
+        \sum_{y \in \Lambda} e^{-\alpha\,d_1(x, y)}
+        \le \left(\frac{1 + e^{-\alpha}}{1 - e^{-\alpha}}\right)^D.
+        \label{eq:gm_exp_l1_sum}
+    \end{align}
+    For any nonempty $A \subseteq \Lambda$, any region $C \subseteq \Lambda$
+    disjoint from $A$, and any $\alpha > 0$, $\eta \ge 0$,
+    \begin{align}
+        \sum_{y \in C} e^{-(\eta + \alpha)\operatorname{dist}(A, y)}
+        \le \left(\frac{1 + e^{-\alpha}}{1 - e^{-\alpha}}\right)^D
+        |\partial A|\,e^{-\eta\operatorname{dist}(A, C)}.
+        \label{eq:gm_exp_region_sum}
+    \end{align}
+    In particular, for $r_H \ge 1$ and $\mu = \eta + 1/r_H$, taking
+    $\alpha = 1/r_H$ recovers the decay sum estimate of
+    \cite[Section~4]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_integer_box, thm:gm_region_dist_props,
+        thm:gm_box_boundary_geodesic}
+    Translating $\Lambda$ by $-x$ embeds it into $[-M, M]^D$ for a sufficiently
+    large $M \in \N$. Factoring the exponential across coordinates reduces the
+    sum to the $D$-th power of the one-dimensional geometric sum
+    $\sum_{m = -M}^{M} e^{-\alpha |m|} \le (1 + e^{-\alpha})/(1 - e^{-\alpha})$,
+    proving (\ref{eq:gm_exp_l1_sum}). For (\ref{eq:gm_exp_region_sum}), each
+    $y \in C$ satisfies $\operatorname{dist}(A, y) \ge \operatorname{dist}(A, C)$
+    and, by Theorem~\ref{thm:gm_box_boundary_geodesic}, attains
+    $\operatorname{dist}(A, y) = d_1(w, y)$ at some $w \in \partial A$.
+    Bounding $e^{-\alpha\operatorname{dist}(A, y)}$ by
+    $\sum_{u \in \partial A} e^{-\alpha d_1(u, y)}$, exchanging sums, and
+    applying (\ref{eq:gm_exp_l1_sum}) gives (\ref{eq:gm_exp_region_sum}).
+\end{proof}
+
+\section{Ordered norms, bipartition norms, and on-site unitary expansions}
+\label{sec:gm_ordered_norm}
+
+On a finite system of sites $V$ with local bases $(X_v)_{v \in V}$ and
+supported operator subalgebras $\mc{A}_R$ (Theorem~\ref{thm:sites_supported_subalgebra}),
+the projective bilinear ordered norm measures the minimal product-norm cost of
+expressing an operator as a sum of ordered products from two overlapping or
+disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
+
+\begin{definition}[Ordered product norm, ordered norm, and bipartition norm]
+    \label{def:gm_ordered_norm}
+    \lean{ManyBody.orderedProductNorm, ManyBody.orderedNorm, ManyBody.splitNorm}
+    \leanok
+    \uses{thm:sites_supported_subalgebra}
+    For two regions $R_1, R_2 \subseteq V$ and an operator $M$ on the full
+    configuration space, the ordered product norm is
+    \begin{align}
+        \|M\|_{R_1 : R_2}
+        = \inf\left\{\sum_{j=0}^{n-1} \|L_j\|\,\|R_j\| \;\middle|\;
+        M = \sum_{j=0}^{n-1} L_j R_j,\; L_j \in \mc{A}_{R_1},\;
+        R_j \in \mc{A}_{R_2}\right\},
+        \label{eq:gm_ordered_product_norm}
+    \end{align}
+    where $\|\cdot\|$ is the $\ell^2$ operator norm. For regions
+    $A, B, C \subseteq V$, the three-region ordered norm is
+    $\|M\|_{A:C|B} = \|M\|_{A \cup B : B \cup C}$, and the bipartition norm
+    across $A$ is $\|M\|_{A : A^c}$.
+\end{definition}
+
+\begin{theorem}[Norm axioms, equivalence, and integral convexity]
+    \label{thm:gm_ordered_norm_axioms}
+    \lean{ManyBody.orderedProductNorm_nonneg,
+        ManyBody.orderedProductNorm_conjTranspose,
+        ManyBody.orderedProductNorm_le_of_decomp,
+        ManyBody.orderedProductNorm_mul_le_of_mem,
+        ManyBody.exists_orderedProduct_decomp,
+        ManyBody.orderedProductNorm_le_card_sq_mul_norm,
+        ManyBody.norm_le_orderedProductNorm,
+        ManyBody.orderedProductNorm_zero,
+        ManyBody.orderedProductNorm_one_le,
+        ManyBody.orderedProductNorm_one,
+        ManyBody.orderedProductNorm_add_le,
+        ManyBody.orderedProductNorm_smul,
+        ManyBody.orderedProductNorm_real_smul,
+        ManyBody.orderedProductNorm_neg,
+        ManyBody.orderedProductNorm_sum_le,
+        ManyBody.orderedProductNorm_mono,
+        ManyBody.abs_orderedProductNorm_sub_le,
+        ManyBody.continuous_orderedProductNorm,
+        ManyBody.orderedProductNorm_intervalIntegral_le,
+        ManyBody.orderedProductNorm_intervalIntegral_le_of_continuousOn}
+    \leanok
+    \uses{def:gm_ordered_norm}
+    Let $R_1, R_2 \subseteq V$ be regions.
+    \begin{enumerate}
+        \item For every operator $M$, $\|M\|_{R_1 : R_2} \ge 0$,
+        $\|M^\dagger\|_{R_1 : R_2} = \|M\|_{R_2 : R_1}$, $\|0\|_{R_1 : R_2} = 0$,
+        $\|1\|_{R_1 : R_2} \le 1$ (with equality when every local space $X_v$ is
+        nonempty), and $\|c M\|_{R_1 : R_2} = |c|\,\|M\|_{R_1 : R_2}$ for all
+        $c \in \C$. If $L \in \mc{A}_{R_1}$ and $R \in \mc{A}_{R_2}$, then
+        $\|LR\|_{R_1 : R_2} \le \|L\|\,\|R\|$.
+        \item If $R_1 \cup R_2 = V$, then every operator $M$ admits a finite
+        decomposition of cost at most $|\mathrm{Config}(X)|^2 \|M\|$, and
+        \begin{align}
+            \|M\| \le \|M\|_{R_1 : R_2} \le |\mathrm{Config}(X)|^2 \|M\|.
+            \label{eq:gm_ordered_norm_equiv}
+        \end{align}
+        The norm $\|\cdot\|_{R_1 : R_2}$ satisfies the triangle inequality, is
+        antitone under enlarging $R_1$ or $R_2$, is Lipschitz continuous, and
+        satisfies the integral triangle inequality
+        \begin{align}
+            \left\|\int_a^b f(t)\,dt\right\|_{R_1 : R_2}
+            \le \int_a^b \|f(t)\|_{R_1 : R_2}\,dt
+            \label{eq:gm_ordered_norm_integral}
+        \end{align}
+        for every interval-integrable (in particular, continuous) function $f$
+        on $[a, b]$ with $a \le b$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_ordered_norm}
+    Adjoint symmetry swaps $L_j$ and $R_j$ in (\ref{eq:gm_ordered_product_norm}),
+    and homogeneity scales $L_j$ by $c$. When $R_1 \cup R_2 = V$, expanding $M$
+    in standard matrix units $E_{\sigma\tau}$ and factoring each unit across
+    $R_1$ and $R_2 \setminus R_1$ gives the upper bound in
+    (\ref{eq:gm_ordered_norm_equiv}); the lower bound follows from
+    submultiplicativity of the operator norm. Concatenating near-optimal
+    decompositions yields the triangle inequality, hence Lipschitz continuity
+    by (\ref{eq:gm_ordered_norm_equiv}), and Jensen's inequality for the
+    continuous convex function $\|\cdot\|_{R_1 : R_2}$ yields
+    (\ref{eq:gm_ordered_norm_integral}).
+\end{proof}
+
+\begin{theorem}[Unitary invariance of the ordered product norm]
+    \label{thm:gm_ordered_norm_unitary}
+    \lean{ManyBody.orderedProductNorm_mul_unitary_left,
+        ManyBody.orderedProductNorm_mul_unitary_right,
+        ManyBody.orderedProductNorm_mul_commuting_unitary_left,
+        ManyBody.orderedProductNorm_mul_commuting_unitary_right,
+        ManyBody.orderedProductNorm_mul_onsite_left,
+        ManyBody.orderedProductNorm_mul_onsite_right}
+    \leanok
+    \uses{def:gm_ordered_norm}
+    Let $R_1, R_2 \subseteq V$ and let $U$ be unitary.
+    \begin{enumerate}
+        \item If $U \in \mc{A}_{R_1}$, then $\|UM\|_{R_1 : R_2} = \|M\|_{R_1 : R_2}$;
+        if $U \in \mc{A}_{R_2}$, then $\|MU\|_{R_1 : R_2} = \|M\|_{R_1 : R_2}$.
+        \item If $U \in \mc{A}_{R_1^c} \cap \mc{A}_{R_2}$, then
+        $\|UM\|_{R_1 : R_2} = \|M\|_{R_1 : R_2}$; if
+        $U \in \mc{A}_{R_2^c} \cap \mc{A}_{R_1}$, then
+        $\|MU\|_{R_1 : R_2} = \|M\|_{R_1 : R_2}$.
+        \item If $R_1 \cup R_2 = V$ and $W = \prod_{v \in \ell} u_v$ is any
+        finite product of on-site unitaries $u_v \in \mc{A}_{\{v\}}$, then
+        $\|WM\|_{R_1 : R_2} = \|MW\|_{R_1 : R_2} = \|M\|_{R_1 : R_2}$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_ordered_norm, thm:gm_ordered_norm_axioms}
+    When $U \in \mc{A}_{R_1}$, replacing $L_j$ by $UL_j$ preserves the
+    decomposition cost because $\|U L_j\| = \|L_j\|$; applying the same map
+    with $U^\dagger$ gives equality. When
+    $U \in \mc{A}_{R_1^c} \cap \mc{A}_{R_2}$, $U$ commutes with every
+    $L_j \in \mc{A}_{R_1}$ and is absorbed into $R_j$. Right multiplication
+    follows from adjoint symmetry. For a product of on-site unitaries with
+    $R_1 \cup R_2 = V$, every site lies in $R_1$ or in $R_1^c \cap R_2$, so
+    induction on the list $\ell$ gives the claim.
+\end{proof}
+
+\begin{theorem}[Duality and submultiplicativity for disjoint regions]
+    \label{thm:gm_ordered_norm_duality_submult}
+    \lean{ManyBody.norm_apply_le_orderedProductNorm,
+        ManyBody.orderedProductNorm_mul_le_of_disjoint,
+        ManyBody.splitNorm_mul_le, ManyBody.norm_le_splitNorm,
+        ManyBody.orderedNorm_le_splitNorm}
+    \leanok
+    \uses{def:gm_ordered_norm}
+    Let $R_1, R_2 \subseteq V$ satisfy $R_1 \cup R_2 = V$.
+    \begin{enumerate}
+        \item If $\ell$ is a complex linear functional on operators satisfying
+        $|\ell(LR)| \le \|L\|\,\|R\|$ for all $L \in \mc{A}_{R_1}$ and
+        $R \in \mc{A}_{R_2}$, then $|\ell(M)| \le \|M\|_{R_1 : R_2}$ for every
+        operator $M$.
+        \item If $R_1$ and $R_2$ are disjoint, then
+        $\|MN\|_{R_1 : R_2} \le \|M\|_{R_1 : R_2}\,\|N\|_{R_1 : R_2}$.
+        \item In particular, for any region $A \subseteq V$, the bipartition
+        norm satisfies $\|M\| \le \|M\|_{A : A^c}$,
+        $\|MN\|_{A : A^c} \le \|M\|_{A : A^c}\,\|N\|_{A : A^c}$, and
+        $\|M\|_{A:C|B} \le \|M\|_{A : A^c}$ whenever $A^c \subseteq B \cup C$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_ordered_norm, thm:gm_ordered_norm_axioms}
+    Applying $\ell$ term-by-term to any decomposition $M = \sum_j L_j R_j$
+    yields $|\ell(M)| \le \sum_j \|L_j\|\,\|R_j\|$, and taking the infimum
+    proves the dual bound. When $R_1 \cap R_2 = \emptyset$, every
+    $R_i \in \mc{A}_{R_2}$ commutes with every $L'_j \in \mc{A}_{R_1}$, so
+    multiplying two decompositions $M = \sum_i L_i R_i$ and
+    $N = \sum_j L'_j R'_j$ rearranges into
+    $\sum_{i,j} (L_i L'_j)(R_i R'_j)$ of cost at most the product of costs.
+    Taking infima over both decompositions proves submultiplicativity, and the
+    bipartition inequalities follow by setting $R_1 = A$, $R_2 = A^c$ and
+    using monotonicity from Theorem~\ref{thm:gm_ordered_norm_axioms}.
+\end{proof}
+
+\begin{theorem}[Shift-and-clock on-site unitary expansion]
+    \label{thm:gm_onsite_unitary_expansion}
+    \lean{ManyBody.exists_onsite_unitary_expansion,
+        ManyBody.orderedProductNorm_mul_left_le_of_supported,
+        ManyBody.orderedProductNorm_mul_right_le_of_supported}
+    \leanok
+    \uses{def:gm_ordered_norm}
+    Assume every local space $X_v$ is nonempty. Every operator $M \in \mc{A}_Z$
+    supported on a region $Z \subseteq V$ admits a finite expansion
+    \begin{align}
+        M = \sum_{k=0}^{n-1} c_k \prod_{v \in Z} u_{k, v},
+        \qquad
+        \sum_{k=0}^{n-1} |c_k| \le \left(\prod_{v \in Z} |X_v|^2\right) \|M\|,
+        \label{eq:gm_onsite_expansion}
+    \end{align}
+    where each $u_{k, v} \in \mc{A}_{\{v\}}$ is an on-site unitary.
+    Consequently, whenever $R_1 \cup R_2 = V$, every operator $N$ satisfies
+    \begin{align}
+        \|MN\|_{R_1 : R_2},\; \|NM\|_{R_1 : R_2}
+        \le \left(\prod_{v \in Z} |X_v|^2\right) \|M\|\,\|N\|_{R_1 : R_2}.
+        \label{eq:gm_ordered_norm_local_mul}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary}
+    On each site $v \in Z$ of dimension $d_v = |X_v|$, the Weyl shift-and-clock
+    matrices $W_{a,b}$ ($a, b \in \Fin{d_v}$) form a trace-orthogonal unitary
+    basis with $\tr(W_{a,b}^\dagger W_{a',b'}) = d_v \delta_{a,a'}\delta_{b,b'}$.
+    Their Kronecker products over $Z$ form an orthogonal unitary basis of
+    operators on $Z$ of cardinality $\prod_{v \in Z} d_v^2$. Writing
+    $M = \operatorname{place}_Z(K)$, each expansion coefficient satisfies
+    $|c_\alpha| = |X_Z|^{-1} |\tr(P_\alpha^\dagger K)| \le \|P_\alpha^\dagger K\| = \|K\| = \|M\|$,
+    giving (\ref{eq:gm_onsite_expansion}). Combining (\ref{eq:gm_onsite_expansion})
+    with the triangle inequality (Theorem~\ref{thm:gm_ordered_norm_axioms}) and
+    on-site unitary invariance (Theorem~\ref{thm:gm_ordered_norm_unitary})
+    proves (\ref{eq:gm_ordered_norm_local_mul}).
+\end{proof}
+
+\section{Piecewise-constant local dynamics and ordered locality}
+\label{sec:gm_ordered_locality}
+
+Following~\cite[Section~4]{Kim2026GlobalMarkov}, we study unitary evolutions
+generated by finite piecewise-constant schedules of local Hermitian Hamiltonians
+on a finite box $\Lambda \subseteq \Z^D$. This class is closed under freezing
+evolution at a time $t_1$ and under post-time conjugation by products of
+on-site unitaries, enabling a self-contained Duhamel recursion for the
+difference operator and a short-time Gronwall bound on the ordered norm.
+
+\begin{definition}[Local Hermitian Hamiltonian family]
+    \label{def:gm_local_term_family}
+    \lean{ManyBody.LocalTermFamily, ManyBody.LocalTermFamily.zero,
+        ManyBody.LocalTermFamily.neg, ManyBody.LocalTermFamily.ofInteraction,
+        ManyBody.LocalTermFamily.conj, ManyBody.LocalTermFamily.hamOf,
+        ManyBody.LocalTermFamily.partialHam, ManyBody.LocalTermFamily.totalHam,
+        ManyBody.LocalTermFamily.hamOf_zero, ManyBody.LocalTermFamily.hamOf_neg,
+        ManyBody.LocalTermFamily.totalHam_ofInteraction,
+        ManyBody.LocalTermFamily.hamOf_conj,
+        ManyBody.LocalTermFamily.isHermitian_hamOf,
+        ManyBody.LocalTermFamily.hamOf_mem_supportedOperators,
+        ManyBody.LocalTermFamily.partialHam_mem_supportedOperators,
+        ManyBody.onsiteProd_conj_mem_supportedOperators,
+        ManyBody.onsiteProd_mem_unitaryGroup}
+    \leanok
+    \uses{def:gm_integer_box, def:dynamics_interaction}
+    A local Hamiltonian family $K$ of range $r_H \in \N$ and site norm budget
+    $J \in \R$ on a box $\Lambda \subseteq \Z^D$ assigns to each subset
+    $Z \subseteq \Lambda$ a Hermitian operator $K_Z \in \mc{A}_Z$ such that
+    $K_Z = 0$ whenever $\operatorname{diam}_1(Z) > r_H$ and
+    $\sum_{Z \ni x} \|K_Z\| \le J$ for every $x \in \Lambda$. Any finite
+    Hermitian interaction $\Phi$ with supports of $\ell^1$-diameter at most
+    $r_H$ and site budget $J$ induces a local Hamiltonian family by grouping
+    terms with equal support, preserving the total Hamiltonian. The class of
+    local Hamiltonian families is closed under zero ($J \ge 0$), negation, and
+    conjugation $K_Z \mapsto W^\dagger K_Z W$ by any support-preserving unitary
+    $W$ (in particular, any product of on-site unitaries). For a predicate $p$
+    on subsets of $\Lambda$, the restricted Hamiltonian is
+    $K_p = \sum_{Z : p(Z)} K_Z$, which is Hermitian and supported on $Y$
+    whenever every $Z$ satisfying $p$ is contained in $Y$.
+\end{definition}
+
+\begin{definition}[Piecewise-constant schedules and regional evolutions]
+    \label{def:gm_piecewise_evolution}
+    \lean{ManyBody.LocalStep, ManyBody.stepEvolution, ManyBody.pieceEvolution,
+        ManyBody.activeHam, ManyBody.stepBreakpoints, ManyBody.truncateSteps,
+        ManyBody.conjAfterSteps}
+    \leanok
+    \uses{def:gm_local_term_family}
+    A piecewise-constant schedule $P = [(d_1, K^{(1)}), \ldots, (d_m, K^{(m)})]$
+    consists of finitely many time slices of nonnegative durations $d_j \ge 0$
+    and local Hamiltonian families $K^{(j)}$. For a subset predicate $p$, the
+    single-step evolution is $U_p(K; s) = e^{-i\beta s K_p}$, and the schedule
+    evolution $U_p(P; t)$ composes the step evolutions sequentially along $P$,
+    remaining constant after the total duration $\sum_j d_j$. We write
+    $K_P(s)$ for the active Hamiltonian at time $s$, $\mathcal{B}(P, t_0)$ for
+    the finite set of shifted breakpoint times, $\operatorname{trunc}(P, t_1)$
+    for the schedule frozen after time $t_1$, and
+    $\operatorname{conjAfter}(W, P, r)$ for the schedule obtained by
+    conjugating all Hamiltonians strictly after time $r$ by a support-preserving
+    unitary $W$.
+\end{definition}
+
+\begin{theorem}[Structural properties of piecewise-constant evolutions]
+    \label{thm:gm_piecewise_evolution_props}
+    \lean{ManyBody.stepEvolution_zero, ManyBody.stepEvolution_add,
+        ManyBody.stepEvolution_mem_unitaryGroup,
+        ManyBody.stepEvolution_conjTranspose,
+        ManyBody.stepEvolution_mem_supportedOperators,
+        ManyBody.stepEvolution_conj, ManyBody.pieceEvolution_zero,
+        ManyBody.pieceEvolution_mem_unitaryGroup,
+        ManyBody.pieceEvolution_mem_supportedOperators,
+        ManyBody.continuous_pieceEvolution, ManyBody.pieceEvolution_single,
+        ManyBody.pieceEvolution_truncateSteps, ManyBody.pieceEvolution_map_conj,
+        ManyBody.pieceEvolution_conjAfterSteps_le,
+        ManyBody.pieceEvolution_conjAfterSteps_ge}
+    \leanok
+    \uses{def:gm_piecewise_evolution}
+    For every predicate $p$, $\beta \in \R$, and schedule $P$:
+    \begin{enumerate}
+        \item $U_p(P; 0) = 1$, $U_p(P; t)$ is unitary and continuous in $t$,
+        and $U_p(P; t) \in \mc{A}_Y$ whenever $p(Z)$ implies $Z \subseteq Y$.
+        \item For $0 \le t_1 \le t_2$,
+        $U_p(\operatorname{trunc}(P, t_1); t_2) = U_p(P; t_1)$.
+        \item For any support-preserving unitary $W$ and $0 \le t \le r$,
+        $U_p(\operatorname{conjAfter}(W, P, r); t) = U_p(P; t)$, whereas for
+        $0 \le r \le t$,
+        \begin{align}
+            U_p\bigl(\operatorname{conjAfter}(W, P, r); t\bigr)
+            = W^\dagger U_p(P; t) U_p(P; r)^\dagger W U_p(P; r).
+            \label{eq:gm_conj_after}
+        \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_piecewise_evolution}
+    Unitarity, support containment, continuity, and single-step conjugation
+    follow from the corresponding properties of $e^{-i\beta s K_p}$ by
+    induction on the list $P$. The truncation identity and
+    (\ref{eq:gm_conj_after}) likewise follow by structural induction on $P$,
+    splitting the step containing $t_1$ or $r$ and using the one-parameter
+    group law $U_p(K; s - r) = U_p(K; s) U_p(K; r)^\dagger$.
+\end{proof}
+
+\begin{theorem}[Piecewise differentiation and Fundamental Theorem of Calculus]
+    \label{thm:gm_piecewise_calculus}
+    \lean{ManyBody.mem_stepBreakpoints_shift,
+        ManyBody.le_of_mem_stepBreakpoints,
+        ManyBody.hasDerivAt_stepEvolution,
+        ManyBody.hasDerivAt_stepEvolution_conjTranspose,
+        ManyBody.hasDerivAt_pieceEvolution,
+        ManyBody.hasDerivAt_pieceEvolution_conjTranspose,
+        ManyBody.intervalIntegrable_activeHam_comp,
+        ManyBody.intervalIntegral_eq_sub_of_piecewise_hasDerivAt}
+    \leanok
+    \uses{def:gm_piecewise_evolution}
+    For every $s \notin \mathcal{B}(P, 0)$,
+    \begin{align}
+        \frac{d}{ds} U_p(P; s) &= -i\beta K_P(s)_p\,U_p(P; s), \\
+        \frac{d}{ds} U_p(P; s)^\dagger &= i\beta U_p(P; s)^\dagger\,K_P(s)_p.
+        \notag
+    \end{align}
+    Any function built continuously from $K_P(s)$ and $s$ is interval-integrable
+    on $[0, t]$ ($t \ge 0$). If $F : \R \to E$ is continuous on $[0, t]$,
+    differentiable with derivative $F'(s)$ at every
+    $s \in (0, t) \setminus \mathcal{B}(P, 0)$, and $F'$ is interval-integrable
+    on $[0, t]$, then $\int_0^t F'(s)\,ds = F(t) - F(0)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_piecewise_evolution, thm:gm_piecewise_evolution_props}
+    Away from breakpoints, $U_p(P; \cdot)$ agrees locally with a translated
+    step evolution multiplied on the right by a constant unitary, so the
+    derivatives follow by induction on $P$. Interval integrability and the
+    piecewise Fundamental Theorem of Calculus follow by induction on $P$,
+    splitting $[0, t]$ at the first slice duration whenever it lies strictly
+    inside $(0, t)$.
+\end{proof}
+
+\begin{definition}[Propagator, Heisenberg evolution, and difference operator]
+    \label{def:gm_difference_op}
+    \lean{ManyBody.piecePropagator, ManyBody.pieceHeisenberg,
+        ManyBody.differenceOp, ManyBody.matComm, ManyBody.differenceOp_add,
+        ManyBody.differenceOp_smul, ManyBody.differenceOp_sum,
+        ManyBody.pieceHeisenberg_mul, ManyBody.differenceOp_mul,
+        ManyBody.differenceOp_list_prod}
+    \leanok
+    \uses{def:gm_piecewise_evolution}
+    Given a schedule $P$, write $U(s) = U_{\mathrm{all}}(P; s)$ for the full
+    evolution and $U_Y(s) = U_{Z \subseteq Y}(P; s)$ for the regional evolution
+    on $Y \subseteq \Lambda$. Define the propagator
+    $U(t, s) = U(t) U(s)^\dagger$, the regional Heisenberg evolution
+    $\tau_s^Y(M) = U_Y(s)^\dagger M U_Y(s)$, the commutator
+    $[M, N] = MN - NM$, and Kim's difference operator
+    \cite[Section~4]{Kim2026GlobalMarkov}
+    \begin{align}
+        D_M(s) = M U(s) - U(s)\,\tau_s^{B \cup C}(M).
+        \label{eq:gm_difference_op}
+    \end{align}
+    The map $M \mapsto D_M(s)$ is $\C$-linear, $\tau_s^Y$ is multiplicative,
+    and $D_M(s)$ satisfies the product (Leibniz) rule
+    \begin{align}
+        D_{MN}(s) = M D_N(s) + D_M(s)\,\tau_s^{B \cup C}(N),
+        \label{eq:gm_difference_leibniz}
+    \end{align}
+    and its iterated form for finite products of operators.
+\end{definition}
+
+\begin{theorem}[Exact factorization, Duhamel, and interaction-picture identities]
+    \label{thm:gm_exact_integral_identities}
+    \lean{ManyBody.factorization_integral_eq, ManyBody.duhamel_difference_eq,
+        ManyBody.interactionPicture_integral_eq,
+        ManyBody.picard_gronwall_le_exp}
+    \leanok
+    \uses{def:gm_difference_op}
+    Let $P$ be a schedule of range $r_H$ and site budget $J \ge 0$, and let
+    $t, s \ge 0$.
+    \begin{enumerate}
+        \item If $A \cup B \cup C = \Lambda$ and $r_H < \operatorname{dist}(A, C)$,
+        then with $Q(u) = U_B(u)^\dagger U_{B \cup C}(u)$ and
+        $K_R(u) = \sum_{Z \subseteq B \cup C,\; Z \not\subseteq B} K_P(u)_Z$,
+        \begin{align}
+            U_{A \cup B}(t)^\dagger U(t) Q(t)^\dagger - 1
+            = -i\beta \int_0^t U_{A \cup B}(u)^\dagger
+            D_{K_R(u)}(u)\,Q(u)^\dagger\,du.
+            \label{eq:gm_factorization_integral}
+        \end{align}
+        \item For every operator $M$, with $K_{BC}(r) = K_P(r)_{Z \subseteq B \cup C}$
+        and $K_{\neg BC}(r) = K_P(r)_{Z \not\subseteq B \cup C}$,
+        \begin{align}
+            U(t, s) D_M(s)
+            = -i\beta \int_0^s U(t, r)\Bigl(
+            D_{[M, K_{BC}(r)]}(r) + [M, K_{\neg BC}(r)] U(r)
+            \Bigr)\,dr.
+            \label{eq:gm_duhamel_difference}
+        \end{align}
+        \item For any $A \subseteq \Lambda$, with
+        $U_0(u) = U_A(u) U_{A^c \setminus \{\emptyset\}}(u)$,
+        $W(u) = U_0(u)^\dagger U(u)$, and $K_{\mathrm{cross}}(u)$ the sum of
+        terms meeting both $A$ and $A^c$,
+        \begin{align}
+            W(t) - 1 = -i\beta \int_0^t
+            \bigl(U_0(u)^\dagger K_{\mathrm{cross}}(u) U_0(u)\bigr)\,W(u)\,du.
+            \label{eq:gm_interaction_picture}
+        \end{align}
+        \item If $g : \R \to \R$ is interval-integrable and bounded above on
+        $[0, T]$ ($T \ge 0$), $\varphi$ is continuous and nonnegative on
+        $[0, T]$, and $g(s) \le 1 + \int_0^s \varphi(u) g(u)\,du$ for all
+        $s \in [0, T]$, then $g(T) \le \exp\bigl(\int_0^T \varphi(u)\,du\bigr)$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_region_dist_props, thm:gm_piecewise_calculus,
+        def:gm_difference_op}
+    Each of (\ref{eq:gm_factorization_integral})--(\ref{eq:gm_interaction_picture})
+    is obtained by differentiating the left-hand side away from the breakpoints
+    $\mathcal{B}(P, 0)$ via Theorem~\ref{thm:gm_piecewise_calculus} and
+    integrating over $[0, t]$ or $[0, s]$. For
+    (\ref{eq:gm_factorization_integral}), Theorem~\ref{thm:gm_region_dist_props}
+    ensures that no active term meets both $A$ and $C$, so
+    $K - K_{A \cup B} = K_{B \cup C} - K_B = K_R$. For
+    (\ref{eq:gm_interaction_picture}), $K_{A^c \setminus \{\emptyset\}}$
+    commutes with $U_A(u)^\dagger$ by disjointness of supports. The
+    Picard--Gronwall inequality follows by the same factorial iteration as in
+    Theorem~\ref{thm:gm_monotone_gronwall}.
+\end{proof}
+
+\begin{definition}[Locality constants]
+    \label{def:gm_locality_constants}
+    \lean{ManyBody.localBallCard, ManyBody.localExpansionFactor,
+        ManyBody.localityStepFactor, ManyBody.localityVelocityFactor,
+        ManyBody.localityPrefactor, ManyBody.one_le_localBallCard,
+        ManyBody.one_le_localExpansionFactor,
+        ManyBody.two_le_localityStepFactor,
+        ManyBody.one_le_localityVelocityFactor,
+        ManyBody.one_le_localityPrefactor, ManyBody.localityPrefactor_pos,
+        ManyBody.localityStepFactor_mul_exp_mu_eq, ManyBody.union_AB_BC_eq_univ,
+        ManyBody.prod_card_sq_le_localExpansionFactor,
+        ManyBody.onsiteProd_mem_supportedOperators_of_subset}
+    \leanok
+    \uses{def:gm_integer_box}
+    For $D, d, r_H \in \N$, define the explicit $(D, d, r_H)$-dependent
+    constants
+    \begin{align}
+        V_0 &= (2 r_H + 1)^D, &
+        M_0 &= (\max(d, 1))^{2 V_0}, &
+        a_0 &= 2 V_0 M_0, \notag \\
+        v_0 &= a_0 e^2, &
+        C_0 &= \max\!\left(1,
+        \left(\frac{1 + e^{-1/\max(r_H, 1)}}{1 - e^{-1/\max(r_H, 1)}}\right)^D\right).
+        \label{eq:gm_locality_constants}
+    \end{align}
+    We have $V_0 \ge 1$, $M_0 \ge 1$, $a_0 \ge 2$, $v_0 \ge 1$, and
+    $C_0 \ge 1$. For $r_H \ge 1$, $\beta J > 0$, and
+    $\mu = (2 + \log(1 + (\beta J)^{-1}))/r_H$, the velocity-matching identity
+    $a_0 \beta J e^{\mu r_H} = v_0(1 + \beta J)$ holds. Whenever
+    $|X_v| \le d$ for all $v$ and $\operatorname{diam}_1(Z) \le r_H$, we have
+    $\prod_{v \in Z} |X_v|^2 \le M_0$.
+\end{definition}
+
+\begin{definition}[Ordered-norm supremum over local schedules]
+    \label{def:gm_ordered_locality_sup}
+    \lean{ManyBody.orderedLocalitySup, ManyBody.orderedLocalitySup_bddAbove,
+        ManyBody.orderedNorm_pieceEvolution_le_orderedLocalitySup,
+        ManyBody.orderedLocalitySup_le_card_sq,
+        ManyBody.one_le_orderedLocalitySup,
+        ManyBody.orderedLocalitySup_nonneg,
+        ManyBody.monotoneOn_orderedLocalitySup}
+    \leanok
+    \uses{def:gm_ordered_norm, def:gm_piecewise_evolution}
+    For regions $A, B, C \subseteq \Lambda$ covering $\Lambda$ and parameters
+    $r_H, J, \beta, t$, define~\cite[Section~4]{Kim2026GlobalMarkov}
+    \begin{align}
+        G_{A:C|B}(t)
+        = \sup_{P} \|U_{\mathrm{all}}(P; t)\|_{A:C|B},
+        \label{eq:gm_locality_sup}
+    \end{align}
+    where the supremum runs over all finite piecewise-constant local
+    Hamiltonian schedules $P$ of range $r_H$ and site budget $J$. By
+    Theorem~\ref{thm:gm_ordered_norm_axioms}, $G_{A:C|B}(t)$ is bounded above
+    by $|\mathrm{Config}(X)|^2$ and bounded below by $1$ (when all local spaces
+    are nonempty, using the empty schedule). By the truncation identity of
+    Theorem~\ref{thm:gm_piecewise_evolution_props}, $t \mapsto G_{A:C|B}(t)$ is
+    monotone nondecreasing on $[0, \infty)$.
+\end{definition}
+
+\begin{theorem}[Approximate factorization bound]
+    \label{thm:gm_approx_factorization}
+    \lean{ManyBody.orderedNorm_pieceEvolution_sub_one_le}
+    \leanok
+    \uses{def:gm_ordered_norm, def:gm_difference_op}
+    Let $A \cup B \cup C = \Lambda$ with $r_H < \operatorname{dist}(A, C)$,
+    $J \ge 0$, $\beta \ge 0$, and $t \ge 0$. For every schedule $P$ of range
+    $r_H$ and site budget $J$,
+    \begin{align}
+        \|U(t)\|_{A:C|B}
+        \le 1 + \beta \int_0^t \|D_{K_R(s)}(s)\|_{A:C|B}\,ds.
+        \label{eq:gm_approx_factorization}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary,
+        thm:gm_piecewise_evolution_props, thm:gm_exact_integral_identities}
+    By Theorem~\ref{thm:gm_piecewise_evolution_props},
+    $U_{A \cup B}(s)^\dagger \in \mc{A}_{A \cup B}$ and
+    $Q(s)^\dagger \in \mc{A}_{B \cup C}$ are unitary. Applying
+    Theorem~\ref{thm:gm_ordered_norm_unitary} at time $t$, substituting
+    (\ref{eq:gm_factorization_integral}), applying the triangle and integral
+    triangle inequalities of Theorem~\ref{thm:gm_ordered_norm_axioms}, and
+    removing $U_{A \cup B}(s)^\dagger$ and $Q(s)^\dagger$ inside the integral
+    again by Theorem~\ref{thm:gm_ordered_norm_unitary} yields
+    (\ref{eq:gm_approx_factorization}).
+\end{proof}
+
+\begin{definition}[Duhamel partial-sum polynomial]
+    \label{def:gm_locality_partial_poly}
+    \lean{ManyBody.localityPartialPoly, ManyBody.localityPartialPoly_nonneg,
+        ManyBody.localityPartialPoly_anti_dist,
+        ManyBody.intervalIntegrable_localityPartialPoly,
+        ManyBody.integral_alpha_pow_div_factorial,
+        ManyBody.integral_localityPartialPoly_step}
+    \leanok
+    For $r_H, d_A, N \in \N$ and $\alpha, s \in \R$, define
+    \begin{align}
+        \Pi_{r_H, d_A, \alpha, N}(s)
+        = \sum_{\substack{1 \le n \le N \\ d_A \le n r_H}} \frac{(\alpha s)^n}{n!}
+        + 2\,\frac{(\alpha s)^N}{N!}.
+        \label{eq:gm_partial_poly}
+    \end{align}
+    For $\alpha, s \ge 0$, $\Pi_{r_H, d_A, \alpha, N}(s)$ is nonnegative,
+    antitone in $d_A$, interval-integrable, and satisfies the exact integral
+    recursion
+    \begin{align}
+        \int_0^s \alpha\Bigl(\mathbf{1}_{d_A \le r_H}
+        + \Pi_{r_H, (d_A - r_H)_+, \alpha, N}(r)\Bigr)\,dr
+        = \Pi_{r_H, d_A, \alpha, N+1}(s).
+        \label{eq:gm_partial_poly_step}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[On-site difference-operator bound via $N$-step Duhamel recursion]
+    \label{thm:gm_difference_op_onsite}
+    \lean{ManyBody.orderedNorm_propagator_mul_differenceOp_onsite_le_partialSum,
+        ManyBody.orderedNorm_differenceOp_onsite_le}
+    \leanok
+    \uses{def:gm_locality_constants, def:gm_ordered_locality_sup,
+        def:gm_locality_partial_poly}
+    Assume every local space $X_v$ is nonempty with $|X_v| \le d$, let
+    $A \cup B \cup C = \Lambda$ with $A$ nonempty, and let $J, \beta \ge 0$ and
+    $\alpha = a_0 \beta J$. For every $N \in \N$, every schedule $P$, every
+    $0 \le s \le t$, and every single-site unitary $u \in \mc{A}_{\{x\}}$ at
+    $x \in B \cup C$,
+    \begin{align}
+        \|U(t, s) D_u(s)\|_{A:C|B}
+        \le G_{A:C|B}(t)\,\Pi_{r_H, \operatorname{dist}(A, x), \alpha, N}(s).
+        \label{eq:gm_onsite_partial_sum}
+    \end{align}
+    Consequently, setting $s = t$ and letting $N \to \infty$, for every
+    $\mu \ge 0$,
+    \begin{align}
+        \|D_u(t)\|_{A:C|B}
+        \le G_{A:C|B}(t)\,e^{-\mu \operatorname{dist}(A, x)}
+        \bigl(\exp(\alpha e^{\mu r_H} t) - 1\bigr).
+        \label{eq:gm_onsite_exp_bound}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_region_dist_props, thm:gm_ordered_norm_axioms,
+        thm:gm_ordered_norm_unitary, thm:gm_onsite_unitary_expansion,
+        thm:gm_piecewise_evolution_props, thm:gm_exact_integral_identities,
+        def:gm_locality_constants, def:gm_ordered_locality_sup,
+        def:gm_locality_partial_poly}
+    We prove (\ref{eq:gm_onsite_partial_sum}) by induction on $N$ uniformly
+    over all schedules $P$ and all $0 \le s \le t$. For $N = 0$, the identity
+    $U(t, s) D_u(s) = U(t, s) u U(s) - U(t) \tau_s^{B \cup C}(u)$ expresses the
+    first term as a post-time conjugated evolution via (\ref{eq:gm_conj_after})
+    multiplied by the on-site unitary $u$, while the second term multiplies
+    $U(t)$ on the right by a unitary in $\mc{A}_{B \cup C}$; hence each term
+    has ordered norm at most $G_{A:C|B}(t)$, giving $2 G_{A:C|B}(t)$. For the
+    inductive step $N \to N + 1$, substitute (\ref{eq:gm_duhamel_difference})
+    and expand each commutator $[u, K_Z]$ (for $x \in Z$) in on-site unitaries
+    via Theorem~\ref{thm:gm_onsite_unitary_expansion}. Terms with
+    $Z \subseteq B \cup C$ are expanded by the Leibniz rule
+    (\ref{eq:gm_difference_leibniz}) and bounded by the induction hypothesis
+    with distance at least $(\operatorname{dist}(A, x) - r_H)_+$, while terms
+    with $Z \not\subseteq B \cup C$ vanish unless
+    $\operatorname{dist}(A, x) \le r_H$ and are bounded using
+    (\ref{eq:gm_conj_after}) by $G_{A:C|B}(t)$. Summing via the site budget
+    $J$ and integrating using (\ref{eq:gm_partial_poly_step}) completes the
+    induction. Finally, at $s = t$ we have $U(t, t) = 1$; bounding each term
+    with $\operatorname{dist}(A, x) \le n r_H$ by
+    $e^{-\mu\operatorname{dist}(A, x)} (\alpha e^{\mu r_H} t)^n / n!$ and
+    letting $N \to \infty$ gives (\ref{eq:gm_onsite_exp_bound}).
+\end{proof}
+
+\begin{theorem}[Locality of the difference operator]
+    \label{thm:gm_difference_op_locality}
+    \lean{ManyBody.orderedNorm_differenceOp_le_locality}
+    \leanok
+    \uses{def:gm_locality_constants, def:gm_ordered_locality_sup,
+        def:gm_difference_op}
+    Under the hypotheses of Theorem~\ref{thm:gm_difference_op_onsite}, assume
+    $r_H \ge 1$ and $\beta J > 0$, and put
+    $\mu = (2 + \log(1 + (\beta J)^{-1}))/r_H$ and
+    $v = v_0(1 + \beta J)$. Then for every $t \ge 0$, every subset
+    $Z \subseteq B \cup C$ of $\ell^1$-diameter at most $r_H$, and every
+    $M \in \mc{A}_Z$,
+    \begin{align}
+        \|D_M(t)\|_{A:C|B}
+        \le M_0 V_0\,\|M\|\,G_{A:C|B}(t)\,(v t)\,
+        e^{v t - \mu \operatorname{dist}(A, Z)}.
+        \label{eq:gm_lemma_1}
+    \end{align}
+    This is Lemma~1 of~\cite[Section~4]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_region_dist_props, thm:gm_ball_card_and_crossing,
+        thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary,
+        thm:gm_onsite_unitary_expansion, def:gm_difference_op,
+        def:gm_locality_constants, thm:gm_difference_op_onsite}
+    Expand $M$ into products of on-site unitaries on $Z$ using
+    Theorem~\ref{thm:gm_onsite_unitary_expansion} with total coefficient weight
+    at most $M_0 \|M\|$. For each on-site product, apply the list Leibniz rule
+    from Definition~\ref{def:gm_difference_op}, strip the prefix on-site
+    unitaries and the suffix $\mc{A}_{B \cup C}$-unitaries via
+    Theorem~\ref{thm:gm_ordered_norm_unitary}, and bound each site term with
+    (\ref{eq:gm_onsite_exp_bound}). Using the velocity-matching identity
+    $a_0 \beta J e^{\mu r_H} = v$ from Definition~\ref{def:gm_locality_constants},
+    the bound $e^{vt} - 1 \le (vt)e^{vt}$,
+    $\operatorname{dist}(A, Z) \le \operatorname{dist}(A, y)$, and
+    $|Z| \le V_0$ (Theorem~\ref{thm:gm_ball_card_and_crossing}) gives
+    (\ref{eq:gm_lemma_1}).
+\end{proof}
+
+\begin{theorem}[Short-time and linear-in-time ordered-norm bounds]
+    \label{thm:gm_short_and_linear_bounds}
+    \lean{ManyBody.log_orderedLocalitySup_le_shortTime,
+        ManyBody.log_orderedNorm_pieceEvolution_le_linear}
+    \leanok
+    \uses{def:gm_locality_constants, def:gm_ordered_locality_sup}
+    Assume every local space $X_v$ is nonempty with $|X_v| \le d$, let
+    $A \cup B \cup C = \Lambda$, $J \ge 0$, $\beta \ge 0$, $t \ge 0$, and put
+    $v = v_0(1 + \beta J)$.
+    \begin{enumerate}
+        \item If $r_H \ge 1$, $r_H < \operatorname{dist}(A, C)$, and
+        $\beta J > 0$, then with $\eta = (1 + \log(1 + (\beta J)^{-1}))/r_H$,
+        \begin{align}
+            \log G_{A:C|B}(t)
+            \le C_0 |\partial A|\,(v t)^2 e^{v t - \eta \operatorname{dist}(A, C)}.
+            \label{eq:gm_short_time}
+        \end{align}
+        \item For every schedule $P$ of range $r_H$ and site budget $J$,
+        \begin{align}
+            \log \|U(t)\|_{A:C|B} \le C_0 |\partial A|\,v t.
+            \label{eq:gm_large_time_linear}
+        \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_ball_card_and_crossing, thm:gm_exp_decay_sums,
+        thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary,
+        thm:gm_ordered_norm_duality_submult, thm:gm_onsite_unitary_expansion,
+        thm:gm_exact_integral_identities, def:gm_locality_constants,
+        def:gm_ordered_locality_sup, thm:gm_approx_factorization,
+        thm:gm_difference_op_locality}
+    For (\ref{eq:gm_short_time}), substitute (\ref{eq:gm_lemma_1}) into
+    (\ref{eq:gm_approx_factorization}) for each term $K_Z$ in $K_R(u)$. Every
+    such $Z$ meets $C$ at some site $y \in Z \cap C$ with
+    $\operatorname{dist}(A, y) \le \operatorname{dist}(A, Z) + r_H$, so
+    summing over $Z$ via the site budget $J$ and applying
+    Theorem~\ref{thm:gm_exp_decay_sums} with $\mu = \eta + 1/r_H$ yields the
+    integral inequality
+    $G_{A:C|B}(s) \le 1 + \int_0^s \varphi(u) G_{A:C|B}(u)\,du$ for
+    $\varphi(u) = \frac{1}{2} B_D |\partial A| e^{-\eta\operatorname{dist}(A, C)} v^2 u e^{vu}$.
+    Applying the Picard--Gronwall inequality
+    (Theorem~\ref{thm:gm_exact_integral_identities}) and integrating
+    $\varphi$ gives (\ref{eq:gm_short_time}).
+
+    For (\ref{eq:gm_large_time_linear}), apply the bipartition norm
+    $\|\cdot\|_{A : A^c}$ to the interaction-picture identity
+    (\ref{eq:gm_interaction_picture}). By
+    Theorem~\ref{thm:gm_ordered_norm_duality_submult} and
+    Theorem~\ref{thm:gm_ordered_norm_unitary}, $\|\cdot\|_{A : A^c}$ is
+    submultiplicative and invariant under conjugation by $U_0(u)$, while
+    Theorem~\ref{thm:gm_onsite_unitary_expansion} and
+    Theorem~\ref{thm:gm_ball_card_and_crossing} bound
+    $\|K_{\mathrm{cross}}(u)\|_{A : A^c} \le M_0 V_0 J |\partial A|$.
+    Picard--Gronwall gives
+    $\|U(t)\|_{A:C|B} \le \|U(t)\|_{A : A^c} = \|W(t)\|_{A : A^c} \le \exp(M_0 V_0 \beta J |\partial A| t)$,
+    which implies (\ref{eq:gm_large_time_linear}).
+\end{proof}
+
+\begin{theorem}[Locality of unitary dynamics in the ordered norm]
+    \label{thm:gm_ordered_locality}
+    \lean{ManyBody.exp_neg_I_mul_eq_hermitianUnitaryPath,
+        ManyBody.orderedNorm_exp_le_locality,
+        ManyBody.orderedNorm_hermitianUnitaryPath_le_locality}
+    \leanok
+    \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_ordered_norm,
+        def:gm_locality_constants}
+    Let $\Lambda \subseteq \Z^D$ be a finite integer box with nonempty local
+    spaces of dimension $|X_v| \le d$, let $A \cup B \cup C = \Lambda$ with
+    $1 \le r_H < \operatorname{dist}(A, C)$, and let $\Phi$ be a finite
+    Hermitian interaction with supports of $\ell^1$-diameter at most $r_H$ and
+    site norm budget $J \ge 0$. For $\beta \ge 0$ with $\beta J > 0$, put
+    $v = v_0(1 + \beta J)$ and $\eta = (1 + \log(1 + (\beta J)^{-1}))/r_H$.
+    Then for every real time $t \in \R$,
+    \begin{align}
+        \log \bigl\|e^{-i\beta t H_\Phi}\bigr\|_{A:C|B}
+        \le C_0 |\partial A|
+        \min\!\left(v|t|,\; (v t)^2 e^{v|t| - \eta \operatorname{dist}(A, C)}\right).
+        \label{eq:gm_prop_locality}
+    \end{align}
+    This is Proposition~2 of~\cite[Section~4]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_local_term_family, thm:gm_piecewise_evolution_props,
+        def:gm_ordered_locality_sup, thm:gm_short_and_linear_bounds}
+    Convert $\Phi$ into a local Hamiltonian family $K$ using
+    Definition~\ref{def:gm_local_term_family}, and represent
+    $e^{-i\beta t H_\Phi}$ as the single-step evolution at time $|t|$ of $K$
+    (for $t \ge 0$) or $-K$ (for $t < 0$). Taking the minimum of
+    (\ref{eq:gm_short_time}) and (\ref{eq:gm_large_time_linear}) from
+    Theorem~\ref{thm:gm_short_and_linear_bounds} yields
+    (\ref{eq:gm_prop_locality}).
+\end{proof}
+
+\section{Quantum Gibbs states, Markov entropy decomposition, and strip functional}
+\label{sec:gm_strip_functional}
+
+This section introduces the variational free-energy formulation, the Markov
+entropy decomposition (MED) over consistent marginal pairs, the complex matrix
+powers and tripartition trace identities, and the holomorphic strip function
+used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
+
+\begin{definition}[Tripartitions, local Hamiltonians, Gibbs states, and MED free energy]
+    \label{def:gm_gibbs_and_med}
+    \lean{ManyBody.GlobalMarkov.IsTripartition,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian,
+        ManyBody.GlobalMarkov.IsDensityMatrix,
+        ManyBody.GlobalMarkov.gibbsState,
+        ManyBody.GlobalMarkov.regionEntropyOf,
+        ManyBody.GlobalMarkov.freeEnergy,
+        ManyBody.GlobalMarkov.optimalFreeEnergy,
+        ManyBody.GlobalMarkov.mixedCMI,
+        ManyBody.GlobalMarkov.restrictRight,
+        ManyBody.GlobalMarkov.restrictLeft,
+        ManyBody.GlobalMarkov.regionExpect,
+        ManyBody.GlobalMarkov.IsConsistentMarginals,
+        ManyBody.GlobalMarkov.medFreeEnergy,
+        ManyBody.GlobalMarkov.optimalMedFreeEnergy}
+    \leanok
+    \uses{def:gm_integer_box, def:dynamics_interaction,
+        def:von_neumann_entropy, thm:sites_supported_subalgebra}
+    A tripartition $(A, B, C)$ of a finite site set $V$ consists of pairwise
+    disjoint subsets $A, B, C \subseteq V$ with $A \cup B \cup C = V$. On a
+    finite integer box $\Lambda \subseteq \Z^D$, a local Hamiltonian of range
+    $r_H$ and on-site interaction strength $J$ is an interaction
+    $\Phi$ whose terms are Hermitian, have support $\ell^1$-diameter at most
+    $r_H$, and satisfy $\sum_{i : x \in S_i} \|h_i\| \le J$ for every
+    $x \in \Lambda$. A density matrix is a positive semidefinite operator with
+    unit trace. For a Hermitian Hamiltonian $H$ and $\beta \in \R$, the quantum
+    Gibbs state is $\sigma_\beta(H) = e^{-\beta H} / \tr(e^{-\beta H})$, the
+    Helmholtz free energy of a Hermitian operator $\rho$ is
+    $F(\rho) = \beta \re\tr(\rho H) - S(\rho)$, and the optimal free energy is
+    $F^\star = \inf_{\rho} F(\rho)$ over all density matrices $\rho$. Writing
+    $S(\rho_R)$ for the regional von Neumann entropy on $R \subseteq V$, the
+    conditional mutual information of $\rho$ is
+    \begin{align}
+        I(A : C \mid B)_\rho
+        = S(\rho_{A \cup B}) + S(\rho_{B \cup C}) - S(\rho_B) - S(\rho).
+        \notag
+    \end{align}
+    A pair $(\omega_{AB}, \omega_{BC})$ of density matrices on $A \cup B$ and
+    $B \cup C$ is consistent when their $B$-marginals
+    $\omega_{AB}|_B = \tr_A(\omega_{AB})$ and
+    $\omega_{BC}|_B = \tr_C(\omega_{BC})$ agree (denoted $\omega_B$). Given
+    $H_L \in \mc{A}_{A \cup B}$ and $H_R \in \mc{A}_{B \cup C}$, denoting by
+    $\omega(O) = |\mathrm{Config}_{R^c}|^{-1} \re\tr(\operatorname{place}_R(\omega) O)$
+    the regional expectation on $R$, the MED free energy is
+    \begin{align}
+        F_{A:C|B}(\omega_{AB}, \omega_{BC})
+        = \beta\bigl(\omega_{AB}(H_L) + \omega_{BC}(H_R)\bigr)
+        - \bigl(S(\omega_{AB}) + S(\omega_{BC}) - S(\omega_B)\bigr),
+        \label{eq:gm_med_free_energy}
+    \end{align}
+    and the optimal MED free energy is
+    $F^\star_{A:C|B} = \inf F_{A:C|B}(\omega_{AB}, \omega_{BC})$ over all
+    consistent marginal pairs.
+\end{definition}
+
+\begin{theorem}[Gibbs variational principle]
+    \label{thm:gm_gibbs_variational}
+    \lean{ManyBody.GlobalMarkov.gibbsState_posDef,
+        ManyBody.GlobalMarkov.gibbsState_posSemidef,
+        ManyBody.GlobalMarkov.gibbsState_isHermitian,
+        ManyBody.GlobalMarkov.gibbsState_trace,
+        ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_eq_freeEnergy_add_log,
+        ManyBody.GlobalMarkov.freeEnergy_gibbsState_eq_neg_log,
+        ManyBody.GlobalMarkov.optimalFreeEnergy_eq_neg_log_trace_exp,
+        ManyBody.GlobalMarkov.optimalFreeEnergy_le_freeEnergy,
+        ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_eq_freeEnergy_sub_optimal}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:quantum_relative_entropy}
+    For any Hermitian Hamiltonian $H$ on a nonempty finite space and
+    $\beta \in \R$, the Gibbs state $\sigma = \sigma_\beta(H)$ is positive
+    definite with $\tr(\sigma) = 1$. For every density matrix $\rho$,
+    \begin{align}
+        D(\rho \,\|\, \sigma)
+        = F(\rho) + \log \tr(e^{-\beta H})
+        = F(\rho) - F^\star,
+        \label{eq:gm_gibbs_variational}
+    \end{align}
+    and the minimum free energy is attained at $\sigma$ with
+    $F^\star = F(\sigma) = -\log \tr(e^{-\beta H})$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_gibbs_and_med}
+    Positivity of $e^{-\beta H}$ implies $\sigma > 0$ and $\tr(\sigma) = 1$.
+    Using $\log\sigma = -\beta H - (\log\tr e^{-\beta H})\,1$ in the definition
+    of quantum relative entropy gives
+    $D(\rho \,\|\, \sigma) = F(\rho) + \log\tr(e^{-\beta H})$. Nonnegativity
+    of relative entropy and $D(\sigma \,\|\, \sigma) = 0$ then identify
+    $F^\star = -\log\tr(e^{-\beta H})$ and yield (\ref{eq:gm_gibbs_variational}).
+\end{proof}
+
+\begin{theorem}[Markov entropy decomposition reduction]
+    \label{thm:gm_med_reduction}
+    \lean{ManyBody.GlobalMarkov.regionMatrix_place,
+        ManyBody.GlobalMarkov.trace_mul_place,
+        ManyBody.GlobalMarkov.trace_place_mul_place,
+        ManyBody.GlobalMarkov.trace_place_mul_of_mem_supportedOperators,
+        ManyBody.GlobalMarkov.regionMatrix_isConsistentMarginals,
+        ManyBody.GlobalMarkov.medFreeEnergy_regionMatrix_eq,
+        ManyBody.GlobalMarkov.medFreeEnergy_bddBelow,
+        ManyBody.GlobalMarkov.optimalMedFreeEnergy_le,
+        ManyBody.GlobalMarkov.optimalFreeEnergy_sub_optimalMedFreeEnergy_le_iff,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_le_med_gap}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:quantum_relative_entropy}
+    Assume every local space $X_v$ is nonempty, and let $A, B, C \subseteq V$
+    have $A \cap B = B \cap C = \emptyset$.
+    \begin{enumerate}
+        \item For any density matrix $\rho$, the reduced states
+        $(\rho_{A \cup B}, \rho_{B \cup C})$ form a consistent marginal pair.
+        If $H_L \in \mc{A}_{A \cup B}$, $H_R \in \mc{A}_{B \cup C}$, and
+        $H = H_L + H_R$ is Hermitian, then
+        \begin{align}
+            I(A : C \mid B)_\rho - D(\rho \,\|\, \sigma_\beta(H))
+            = F^\star - F_{A:C|B}(\rho_{A \cup B}, \rho_{B \cup C})
+            \le F^\star - F^\star_{A:C|B}.
+            \label{eq:gm_med_reduction}
+        \end{align}
+        \item The set of MED free energies over consistent pairs is bounded
+        below, so an upper bound $F^\star - F^\star_{A:C|B} \le B_0$ holds if
+        and only if $F^\star - F_{A:C|B}(\omega_{AB}, \omega_{BC}) \le B_0$ for
+        every consistent pair $(\omega_{AB}, \omega_{BC})$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_gibbs_and_med, thm:gm_gibbs_variational}
+    For any $M \in \mc{A}_R$, the normalized full-space trace against
+    $\operatorname{place}_R(\rho_R)$ equals $\tr(\rho M)$. Combining this
+    identity on $A \cup B$ and $B \cup C$ with (\ref{eq:gm_gibbs_variational})
+    and the definition of $I(A : C \mid B)_\rho$ yields the equality in
+    (\ref{eq:gm_med_reduction}). Lower boundedness follows from the norm bounds
+    on $H_L, H_R$ and $0 \le S(\omega) \le \log\dim$, yielding the infimum
+    characterization and the inequality in (\ref{eq:gm_med_reduction}).
+\end{proof}
+
+\begin{theorem}[Product-state decoupling bounds and zero-coupling exactness]
+    \label{thm:gm_decoupling_bounds}
+    \lean{ManyBody.GlobalMarkov.optimalFreeEnergy_sub_medFreeEnergy_le_crossing,
+        ManyBody.GlobalMarkov.mixedCMI_le_relativeEntropy_add_crossing,
+        ManyBody.GlobalMarkov.optimalFreeEnergy_sub_optimalMedFreeEnergy_eq_zero_of_beta_mul_zero}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:dynamics_interaction,
+        def:quantum_relative_entropy}
+    Let $(A, B, C)$ be a tripartition of $V$ with nonempty local spaces, let
+    $\Phi$ be a finite interaction with Hermitian Hamiltonian $H_\Phi$, let
+    $H_L = \sum_{S_i \subseteq A \cup B} h_i$, $H_R = H_\Phi - H_L$, and let
+    $\beta \ge 0$.
+    \begin{enumerate}
+        \item For every consistent pair $(\omega_{AB}, \omega_{BC})$,
+        \begin{align}
+            F^\star - F_{A:C|B}(\omega_{AB}, \omega_{BC})
+            \le 2\beta \sum_{\substack{i \\ S_i \cap A \ne \emptyset,\; S_i \not\subseteq A}}
+            \|h_i\|.
+            \label{eq:gm_decoupling_med}
+        \end{align}
+        \item For every density matrix $\rho$,
+        \begin{align}
+            I(A : C \mid B)_\rho
+            \le D\bigl(\rho \,\|\, \sigma_\beta(H_\Phi)\bigr)
+            + 2\beta \sum_{\substack{i \\ S_i \cap A \ne \emptyset,\; S_i \not\subseteq A}}
+            \|h_i\|.
+            \label{eq:gm_decoupling_cmi}
+        \end{align}
+        \item If $\beta = 0$ or $h_i = 0$ for all $i$, then
+        $F^\star - F^\star_{A:C|B} = 0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_gibbs_variational, thm:gm_med_reduction}
+    For (\ref{eq:gm_decoupling_med}), let $\sigma_A = \tr_B(\omega_{AB})$ and
+    test $F^\star \le F(\tau)$ against the product state
+    $\tau = \sigma_A \otimes \omega_{BC}$. By additivity of entropy on product
+    states and subadditivity $S(\omega_{AB}) \le S(\sigma_A) + S(\omega_B)$,
+    the entropy difference is nonpositive, while every interaction term not
+    crossing $\partial A$ has identical expectation in $\tau$ and in
+    $(\omega_{AB}, \omega_{BC})$; each crossing term contributes at most
+    $2\|h_i\|$. The same construction with
+    $\tau = \rho_A \otimes \rho_{BC}$ yields (\ref{eq:gm_decoupling_cmi}). When
+    $\beta = 0$ or $\Phi = 0$, (\ref{eq:gm_decoupling_med}) gives
+    $F^\star - F^\star_{A:C|B} \le 0$, and testing against the maximally mixed
+    state gives equality.
+\end{proof}
+
+\begin{definition}[Complex matrix powers]
+    \label{def:gm_complex_power}
+    \lean{ManyBody.GlobalMarkov.posDefPow,
+        ManyBody.GlobalMarkov.posDefPow_zero,
+        ManyBody.GlobalMarkov.posDefPow_one,
+        ManyBody.GlobalMarkov.posDefPow_add,
+        ManyBody.GlobalMarkov.posDefPow_neg_one_mul,
+        ManyBody.GlobalMarkov.mul_posDefPow_neg_one,
+        ManyBody.GlobalMarkov.posDefPow_half_mul_half,
+        ManyBody.GlobalMarkov.posDefPow_conjTranspose,
+        ManyBody.GlobalMarkov.posDefPow_real_isHermitian,
+        ManyBody.GlobalMarkov.posDefPow_im_mem_unitaryGroup,
+        ManyBody.GlobalMarkov.commute_log_posDefPow,
+        ManyBody.GlobalMarkov.hasDerivAt_posDefPow_right,
+        ManyBody.GlobalMarkov.hasDerivAt_posDefPow,
+        ManyBody.GlobalMarkov.differentiable_posDefPow,
+        ManyBody.GlobalMarkov.norm_posDefPow_le_on_strip,
+        ManyBody.GlobalMarkov.exp_smul_one,
+        ManyBody.GlobalMarkov.cfc_log_gibbsState,
+        ManyBody.GlobalMarkov.posDefPow_gibbsState_im,
+        ManyBody.GlobalMarkov.place_cfc_log,
+        ManyBody.GlobalMarkov.place_posDefPow}
+    \leanok
+    \uses{def:gm_gibbs_and_med}
+    For a finite complex matrix $M$ and $z \in \C$, define the holomorphic
+    complex power $M^z = \exp(z \log M)$ using the continuous functional
+    calculus logarithm. It forms an entire one-parameter group
+    $M^{z + w} = M^z M^w$ with $M^0 = 1$, $(M^z)^\dagger = M^{\bar{z}}$,
+    $\frac{d}{dz} M^z = (\log M) M^z = M^z \log M$, unitary purely imaginary
+    powers $M^{it}$, and uniform norm boundedness on every vertical strip
+    $a \le \re z \le b$. When $M > 0$, $M^1 = M$, $M^{-1} M = M M^{-1} = 1$,
+    and $M^{1/2} M^{1/2} = M$. For a Hermitian matrix $M$ on a region $R$,
+    placement commutes with $\log$ and complex powers. For the Gibbs state
+    $\sigma = \sigma_\beta(H)$,
+    \begin{align}
+        \sigma^{it}
+        = e^{-it\log\tr(e^{-\beta H})}\,e^{-i\beta t H}.
+        \label{eq:gm_gibbs_im_power}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Hilbert--Schmidt contraction and strip-trace derivative]
+    \label{thm:gm_frob_and_partial_trace}
+    \lean{ManyBody.GlobalMarkov.norm_trace_conjTranspose_mul_le,
+        ManyBody.GlobalMarkov.frobeniusNormSq_conjTranspose,
+        ManyBody.GlobalMarkov.norm_trace_mul_le_sqrt_frobenius,
+        ManyBody.GlobalMarkov.frobeniusNormSq_submatrix_equiv,
+        ManyBody.GlobalMarkov.trace_mul_of_isHermitian_eq_ofReal,
+        ManyBody.GlobalMarkov.trace_mul_cfc_log_eq_neg_vonNeumannEntropy,
+        ManyBody.GlobalMarkov.exp_neg_I_smul_mem_unitaryGroup,
+        ManyBody.GlobalMarkov.norm_trace_le_card_mul_norm,
+        ManyBody.GlobalMarkov.partialTraceLeft_one_kronecker_mul,
+        ManyBody.GlobalMarkov.partialTraceLeft_mul_one_kronecker,
+        ManyBody.GlobalMarkov.partialTraceRight_kronecker_one_mul,
+        ManyBody.GlobalMarkov.partialTraceRight_mul_kronecker_one,
+        ManyBody.GlobalMarkov.trace_partialTraceRight_mul,
+        ManyBody.GlobalMarkov.hasDerivAt_trace_posDefPow_strip,
+        ManyBody.GlobalMarkov.norm_submatrix_equiv,
+        ManyBody.GlobalMarkov.posDefPow_submatrix_equiv,
+        ManyBody.GlobalMarkov.frobeniusNormSq_partialTraceLeft_posDefPow_le,
+        ManyBody.GlobalMarkov.frobeniusNormSq_partialTraceRight_posDefPow_le}
+    \leanok
+    \uses{def:gm_complex_power}
+    Let $\omega > 0$ be a positive definite density matrix on a bipartite
+    product space $\alpha \times \beta$ with reduced states
+    $\omega_\beta = \tr_\alpha(\omega)$ and $\omega_\alpha = \tr_\beta(\omega)$.
+    For every $t \in \R$ and arbitrary operators $L, R$ on $\alpha \times \beta$,
+    \begin{align}
+        \bigl\|\omega_\beta^{-1/2} \tr_\alpha(\omega^{1 - it} L)\bigr\|_F^2
+        &\le \|L\|^2,
+        \label{eq:gm_hs_left} \\
+        \bigl\|\tr_\beta(R \omega^{1 - it}) \omega_\alpha^{-1/2}\bigr\|_F^2
+        &\le \|R\|^2,
+        \label{eq:gm_hs_right}
+    \end{align}
+    where $\|\cdot\|_F$ denotes the Frobenius (Hilbert--Schmidt) norm.
+    In addition, the four-factor trace
+    $w \mapsto \tr(A^{w-1} B^{1-w} C^w D^{1-w})$ is differentiable at $w = 0$
+    with the product-rule derivative obtained from
+    $\frac{d}{dw} M^w = (\log M) M^w$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_complex_power}
+    To prove (\ref{eq:gm_hs_left}), set
+    $P = \omega_\beta^{-1/2} \tr_\alpha(\omega^{1 - it} L)$,
+    $W = \omega^{1/2}(1_\alpha \otimes \omega_\beta^{-1/2} P)$, and
+    $D = \omega^{1/2 - it} L$. Pulling $1_\alpha \otimes (\cdot)$ out of
+    $\tr_\alpha$ gives $\|W\|_F^2 = \|P\|_F^2$ and
+    $\|P\|_F^2 = \re\tr(W^\dagger D)$. By the Frobenius Cauchy--Schwarz
+    inequality, $\|P\|_F^2 \le \|W\|_F \|D\|_F = \|P\|_F \|D\|_F$, whence
+    $\|P\|_F^2 \le \|D\|_F^2 = \tr(\omega L L^\dagger) \le \|L\|^2$. The bound
+    (\ref{eq:gm_hs_right}) is proved symmetrically. The four-factor derivative
+    follows from the product rule and linearity of trace.
+\end{proof}
+
+\begin{definition}[Regional lift embeddings]
+    \label{def:gm_region_lifts}
+    \lean{ManyBody.GlobalMarkov.liftRight, ManyBody.GlobalMarkov.liftLeft,
+        ManyBody.GlobalMarkov.place_B_eq_place_AB,
+        ManyBody.GlobalMarkov.place_B_eq_place_BC,
+        ManyBody.GlobalMarkov.submatrix_liftRight,
+        ManyBody.GlobalMarkov.submatrix_liftLeft}
+    \leanok
+    \uses{thm:sites_supported_subalgebra}
+    For disjoint regions $A, B$ and $B, C$, the lift maps embed an operator $M$
+    on $B$ into $A \cup B$ as $1_A \otimes M$ and into $B \cup C$ as
+    $M \otimes 1_C$ (modulo the canonical coordinate bijections), preserving
+    global placement onto the full system.
+\end{definition}
+
+\begin{theorem}[Tripartition trace factorization]
+    \label{thm:gm_tripartition_trace_factorization}
+    \lean{ManyBody.GlobalMarkov.trace_place_AB_mul_place_BC}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gm_region_lifts}
+    For any tripartition $(A, B, C)$ of $V$ and any operators $X_{AB}$ on
+    $A \cup B$ and $Y_{BC}$ on $B \cup C$,
+    \begin{align}
+        \tr\bigl(\operatorname{place}_{A \cup B}(X_{AB})
+        \operatorname{place}_{B \cup C}(Y_{BC})\bigr)
+        = \tr_B\bigl(\tr_A(X_{AB})\,\tr_C(Y_{BC})\bigr).
+        \label{eq:gm_tripart_trace}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{def:gm_gibbs_and_med}
+    Reindexing the full trace by the tripartition bijection
+    $\mathrm{Config}(X) \simeq \mathrm{Config}_A \times \mathrm{Config}_B \times \mathrm{Config}_C$,
+    the placement Kronecker deltas collapse the off-diagonal sums over $A$ and
+    $C$, leaving
+    $\sum_{a, b, b', c} X_{AB}(a, b; a, b') Y_{BC}(b', c; b, c)$, which equals
+    the right-hand side of (\ref{eq:gm_tripart_trace}).
+\end{proof}
+
+\begin{definition}[Hirschman strip functional]
+    \label{def:gm_strip_functional}
+    \lean{ManyBody.GlobalMarkov.medStripLinear,
+        ManyBody.GlobalMarkov.medStripFun}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gm_complex_power}
+    For a tripartition $(A, B, C)$ and matrices $\omega_{AB}$ on $A \cup B$ and
+    $\omega_{BC}$ on $B \cup C$ with $\omega_B = \tr_A(\omega_{AB})$, define
+    for $z \in \C$ the linear functional
+    \begin{align}
+        \ell_z(Y)
+        = \tr\bigl(\operatorname{place}_B(\omega_B^{z - 1})
+        \operatorname{place}_{A \cup B}(\omega_{AB}^{1 - z})\,Y\,
+        \operatorname{place}_{B \cup C}(\omega_{BC}^{1 - z})\bigr)
+        \label{eq:gm_strip_linear}
+    \end{align}
+    and the holomorphic strip function $f(z) = \ell_z(\sigma_\beta(H)^z)$
+    \cite[Section~3]{Kim2026GlobalMarkov}.
+\end{definition}
+
+\begin{theorem}[Properties and edge bounds of the Hirschman strip function]
+    \label{thm:gm_strip_functional_props}
+    \lean{ManyBody.GlobalMarkov.differentiable_medStripFun,
+        ManyBody.GlobalMarkov.medStripFun_bounded_on_strip,
+        ManyBody.GlobalMarkov.medStripFun_zero,
+        ManyBody.GlobalMarkov.hasDerivAt_medStripFun_zero,
+        ManyBody.GlobalMarkov.norm_medStripFun_half_add_im_le,
+        ManyBody.GlobalMarkov.norm_medStripLinear_im_mul_le,
+        ManyBody.GlobalMarkov.norm_medStripFun_im_le}
+    \leanok
+    \uses{def:gm_strip_functional, def:gm_ordered_norm}
+    Let $(A, B, C)$ be a tripartition of $V$ with nonempty local spaces, let
+    $H_L \in \mc{A}_{A \cup B}$ and $H_R \in \mc{A}_{B \cup C}$ be Hermitian
+    with $H = H_L + H_R$, and let $(\omega_{AB}, \omega_{BC})$ be a consistent
+    pair of positive definite density matrices. Then the strip function
+    $f(z) = \ell_z(\sigma_\beta(H)^z)$ is entire, uniformly bounded on
+    $0 \le \re z \le 1/2$, and satisfies:
+    \begin{enumerate}
+        \item $f(0) = 1$ and $f'(0) = F^\star - F_{A:C|B}(\omega_{AB}, \omega_{BC})$.
+        \item On the right edge, $|f(1/2 + it)| \le 1$ for every $t \in \R$.
+        \item On the left edge, $|\ell_{it}(LR)| \le \|L\|\,\|R\|$ for all
+        $L \in \mc{A}_{A \cup B}$ and $R \in \mc{A}_{B \cup C}$, and hence
+        \begin{align}
+            |f(it)| \le \bigl\|e^{-i\beta t H}\bigr\|_{A:C|B}.
+            \label{eq:gm_strip_left_edge}
+        \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_ordered_norm_duality_submult, thm:gm_gibbs_variational,
+        def:gm_complex_power, thm:gm_frob_and_partial_trace,
+        def:gm_region_lifts, thm:gm_tripartition_trace_factorization,
+        def:gm_strip_functional}
+    Entirety and strip boundedness follow from the corresponding properties of
+    complex powers in Definition~\ref{def:gm_complex_power}. Applying
+    Theorem~\ref{thm:gm_tripartition_trace_factorization} at $z = 0$ simplifies
+    $f(0)$ to $\tr_B(\omega_B^{-1} \omega_B \omega_B) = \tr(\omega_B) = 1$, and
+    evaluating the four derivative terms of
+    Theorem~\ref{thm:gm_frob_and_partial_trace} using
+    $\log \sigma = F^\star \cdot 1 - \beta(H_L + H_R)$ and
+    Theorem~\ref{thm:gm_tripartition_trace_factorization} yields
+    $f'(0) = F^\star - F_{A:C|B}(\omega_{AB}, \omega_{BC})$.
+
+    On the right edge $z = 1/2 + it$, we have $z + \bar{z} = 1$. Writing
+    $f(z) = \tr(M \sigma^z)$ with
+    $M = \operatorname{place}_{B \cup C}(\omega_{BC}^{1-z}) \operatorname{place}_B(\omega_B^{z-1}) \operatorname{place}_{A \cup B}(\omega_{AB}^{1-z})$,
+    direct calculation via
+    Theorem~\ref{thm:gm_tripartition_trace_factorization} gives
+    $\|M\|_F^2 = \|\sigma^z\|_F^2 = 1$, so Frobenius Cauchy--Schwarz yields
+    $|f(1/2 + it)| \le 1$.
+
+    On the left edge $z = it$, for $L \in \mc{A}_{A \cup B}$ and
+    $R \in \mc{A}_{B \cup C}$,
+    Theorem~\ref{thm:gm_tripartition_trace_factorization} rewrites
+    $\ell_{it}(LR) = \tr(\omega_B^{it} P Q)$ with
+    $P = \omega_B^{-1/2}\tr_A(\omega_{AB}^{1-it} L_{\mathrm{loc}})$ and
+    $Q = \tr_C(R_{\mathrm{loc}} \omega_{BC}^{1-it})\omega_B^{-1/2}$. Unitary
+    invariance of the Frobenius norm, Cauchy--Schwarz, and
+    (\ref{eq:gm_hs_left})--(\ref{eq:gm_hs_right}) give
+    $|\ell_{it}(LR)| \le \|L\|\,\|R\|$. Combining this dual bound
+    (Theorem~\ref{thm:gm_ordered_norm_duality_submult}) with
+    (\ref{eq:gm_gibbs_im_power}) yields (\ref{eq:gm_strip_left_edge}).
+\end{proof}
+
+\begin{theorem}[Regularity and quadratic vanishing of the ordered-norm integrand]
+    \label{thm:gm_ordered_norm_integrand_props}
+    \lean{ManyBody.GlobalMarkov.one_le_orderedNorm_exp,
+        ManyBody.GlobalMarkov.log_orderedNorm_exp_nonneg,
+        ManyBody.GlobalMarkov.continuous_log_orderedNorm_exp,
+        ManyBody.GlobalMarkov.log_orderedNorm_exp_bddAbove,
+        ManyBody.GlobalMarkov.log_orderedNorm_exp_quadratic_near_zero}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gm_ordered_norm}
+    Let $(A, B, C)$ be a tripartition of $V$ with nonempty local spaces, and
+    let $H = H_L + H_R$ with Hermitian $H_L \in \mc{A}_{A \cup B}$ and
+    $H_R \in \mc{A}_{B \cup C}$. The function
+    $g(t) = \log \|e^{-i\beta t H}\|_{A:C|B}$ is continuous, nonnegative,
+    bounded above on $\R$, and satisfies $g(t) \le K t^2$ for all $|t| \le 1$
+    for some constant $K > 0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_ordered_norm_axioms}
+    Since $e^{-i\beta t H}$ is unitary, (\ref{eq:gm_ordered_norm_equiv}) gives
+    $1 \le \|e^{-i\beta t H}\|_{A:C|B} \le |\mathrm{Config}(X)|^2$, proving
+    nonnegativity, continuity, and uniform boundedness of $g$. For the
+    quadratic bound near $t = 0$, the Lie product formula gives
+    $\|e^{-i\beta t H_L} e^{-i\beta t H_R} - e^{-i\beta t H}\| \le \frac{1}{2}\beta^2 \|[H_L, H_R]\| t^2$,
+    while $\|e^{-i\beta t H_L} e^{-i\beta t H_R}\|_{A:C|B} \le 1$. Applying
+    (\ref{eq:gm_ordered_norm_equiv}) and $\log(1 + u) \le u$ yields
+    $g(t) \le K t^2$.
+\end{proof}
+
+\begin{definition}[Maximally mixed regularization of a density matrix]
+    \label{def:gm_regularized_state}
+    \lean{ManyBody.GlobalMarkov.regularizedState,
+        ManyBody.GlobalMarkov.regularizedState_zero,
+        ManyBody.GlobalMarkov.regularizedState_posSemidef,
+        ManyBody.GlobalMarkov.regularizedState_posDef,
+        ManyBody.GlobalMarkov.regularizedState_trace,
+        ManyBody.GlobalMarkov.isConsistentMarginals_regularized}
+    \leanok
+    \uses{def:gm_gibbs_and_med}
+    For a matrix $\omega$ on a space of dimension $N$ and $\varepsilon \in \R$,
+    define $\omega_\varepsilon = (1 - \varepsilon)\omega + (\varepsilon / N)\,1$.
+    If $\omega$ is a density matrix, then $\omega_0 = \omega$,
+    $\omega_\varepsilon$ is a density matrix for $\varepsilon \in [0, 1]$, and
+    $\omega_\varepsilon > 0$ for $\varepsilon \in (0, 1)$. Regularization
+    commutes with partial traces and therefore preserves
+    consistency of marginal pairs $(\omega_{AB}, \omega_{BC})$.
+\end{definition}
+
+\begin{theorem}[Reduction of the MED free-energy gap to full-rank pairs]
+    \label{thm:gm_singular_regularization}
+    \lean{ManyBody.GlobalMarkov.tendsto_medFreeEnergy_regularized,
+        ManyBody.GlobalMarkov.optimalFreeEnergy_sub_optimalMedFreeEnergy_le_of_posDef}
+    \leanok
+    \uses{def:gm_regularized_state}
+    For any consistent marginal pair $(\omega_{AB}, \omega_{BC})$,
+    $\lim_{\varepsilon \to 0^+} F_{A:C|B}((\omega_{AB})_\varepsilon, (\omega_{BC})_\varepsilon) = F_{A:C|B}(\omega_{AB}, \omega_{BC})$.
+    Consequently, any uniform upper bound
+    $F^\star - F_{A:C|B}(\omega_{AB}, \omega_{BC}) \le B_0$ established for all
+    positive definite consistent pairs extends to the full MED gap
+    $F^\star - F^\star_{A:C|B} \le B_0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_med_reduction, def:gm_regularized_state}
+    As $\varepsilon \to 0^+$, the regularized density matrices vary
+    continuously with eigenvalues in $[0, 1]$, so both the linear energy terms
+    and the von Neumann entropies in (\ref{eq:gm_med_free_energy}) converge to
+    their values at $\varepsilon = 0$. Taking the limit in the full-rank bound
+    and applying the infimum characterization of
+    Theorem~\ref{thm:gm_med_reduction} gives the claim.
+\end{proof}
+
+\section{Global Markov property of quantum Gibbs states}
+\label{sec:gm_main_theorems}
+
+Combining the complex-analytic strip derivative bound of
+Section~\ref{sec:gm_strip_poisson}, the Hirschman strip functional of
+Section~\ref{sec:gm_strip_functional}, and the ordered-norm locality estimate
+of Section~\ref{sec:gm_ordered_locality} yields Proposition~1 and
+Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
+
+\begin{theorem}[Free-energy gap via the ordered-norm real-time integral]
+    \label{thm:gm_med_gap_sinh_integral}
+    \lean{ManyBody.GlobalMarkov.med_freeEnergy_gap_le_sinh_integral}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gm_ordered_norm}
+    Let $(A, B, C)$ be a tripartition of a finite site set $V$ with nonempty
+    local spaces, let $\beta \in \R$, and let $H_L \in \mc{A}_{A \cup B}$ and
+    $H_R \in \mc{A}_{B \cup C}$ be Hermitian with $H = H_L + H_R$. Then
+    \begin{align}
+        F^\star - F^\star_{A:C|B}
+        \le \int_{-\infty}^{\infty} \frac{\pi}{\sinh^2(\pi t)}
+        \log \bigl\|e^{-i\beta t H}\bigr\|_{A:C|B}\,dt.
+        \label{eq:gm_prop_1}
+    \end{align}
+    This is Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_strip_deriv_sinh_integral, thm:gm_strip_functional_props,
+        thm:gm_ordered_norm_integrand_props, thm:gm_singular_regularization}
+    By Theorem~\ref{thm:gm_singular_regularization}, it suffices to bound
+    $F^\star - F_{A:C|B}(\omega_{AB}, \omega_{BC})$ for positive definite
+    consistent pairs $(\omega_{AB}, \omega_{BC})$. Apply
+    Theorem~\ref{thm:gm_strip_deriv_sinh_integral} to the strip function
+    $f(z) = \ell_z(\sigma_\beta(H)^z)$ and
+    $g(t) = \log \|e^{-i\beta t H}\|_{A:C|B}$, whose analyticity, boundary
+    bounds, derivative at $0$, and regularity hypotheses are supplied by
+    Theorem~\ref{thm:gm_strip_functional_props} and
+    Theorem~\ref{thm:gm_ordered_norm_integrand_props}.
+\end{proof}
+
+\begin{definition}[Universal global Markov constants]
+    \label{def:gm_global_markov_constants}
+    \lean{ManyBody.GlobalMarkov.globalMarkovDecayRate,
+        ManyBody.GlobalMarkov.globalMarkovPrefactor,
+        ManyBody.GlobalMarkov.globalMarkovDecayRate_pos,
+        ManyBody.GlobalMarkov.globalMarkovPrefactor_pos,
+        ManyBody.GlobalMarkov.globalMarkovDecayRate_mul_range_le_one}
+    \leanok
+    \uses{def:gm_locality_constants}
+    In terms of the locality constants $v_0, C_0$ of
+    Definition~\ref{def:gm_locality_constants}, define the positive universal
+    constants depending only on $(D, d, r_H)$:
+    \begin{align}
+        c(D, d, r_H) &= \frac{1}{4 \max(r_H, 1)\,v_0},
+        \notag \\
+        M(D, d, r_H) &= \max\!\left(22 C_0 v_0,\;
+        2(2 r_H + 1)^D e^{1/2}\right).
+        \label{eq:gm_universal_constants}
+    \end{align}
+    When $r_H \ge 1$, we have $c(D, d, r_H) > 0$, $M(D, d, r_H) > 0$, and
+    $c(D, d, r_H)\,r_H \le 1$.
+\end{definition}
+
+\begin{theorem}[Accuracy of the Markov entropy decomposition]
+    \label{thm:gm_med_accuracy}
+    \lean{ManyBody.GlobalMarkov.med_freeEnergy_gap_le_explicit,
+        ManyBody.GlobalMarkov.med_freeEnergy_gap_le}
+    \leanok
+    \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_gibbs_and_med,
+        def:gm_global_markov_constants}
+    For every $D, d \in \N$ and $r_H \ge 1$, the constants $M = M(D, d, r_H) > 0$
+    and $c = c(D, d, r_H) > 0$ of Definition~\ref{def:gm_global_markov_constants}
+    satisfy the following: for every finite box $\Lambda \subseteq \Z^D$ with
+    nonempty local spaces of dimension $|X_v| \le d$, every tripartition
+    $(A, B, C)$ of $\Lambda$ with $\operatorname{dist}(A, C) > r_H$, every
+    finite Hermitian interaction $\Phi$ of $\ell^1$-range at most $r_H$ and
+    site norm budget $J \ge 0$, and every $\beta \ge 0$, letting
+    $H_L = \sum_{S_i \subseteq A \cup B} h_i$ and $H_R = H_\Phi - H_L$,
+    \begin{align}
+        F^\star - F^\star_{A:C|B}
+        \le M (1 + \beta J)\,|\partial A|
+        \left(\frac{\beta J}{1 + \beta J}\right)^{c\,\operatorname{dist}(A, C)}.
+        \label{eq:gm_thm_3}
+    \end{align}
+    This is Theorem~3 of~\cite[Section~5]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_sinh_integrals, thm:gm_region_dist_props,
+        thm:gm_ball_card_and_crossing, thm:gm_ordered_locality,
+        thm:gm_decoupling_bounds, thm:gm_med_gap_sinh_integral,
+        def:gm_global_markov_constants}
+    If $\beta J = 0$, the product-state decoupling bound
+    (\ref{eq:gm_decoupling_med}) and Theorem~\ref{thm:gm_ball_card_and_crossing}
+    give $F^\star - F^\star_{A:C|B} \le 0$. Assume $\beta J > 0$, and set
+    $v = v_0(1 + \beta J)$, $\eta = (1 + \log(1 + (\beta J)^{-1}))/r_H$, and
+    $T = \eta\operatorname{dist}(A, C)/(2v)$. Since
+    $x \log(1 + 1/x) \le 1$ for $x = \beta J > 0$, we have
+    \begin{align}
+        e^{-T/2}
+        = \exp\!\left(-\frac{\eta\operatorname{dist}(A, C)}{4v}\right)
+        \le \left(\frac{\beta J}{1 + \beta J}\right)^{c\,\operatorname{dist}(A, C)}.
+        \label{eq:gm_decay_conversion}
+    \end{align}
+    If $T \ge 1$, split the integral in (\ref{eq:gm_prop_1}) at $|t| = T$. On
+    $|t| \le T$, the short-time branch of (\ref{eq:gm_prop_locality}) and
+    (\ref{eq:gm_sinh_sq_int}) contribute at most
+    $2 C_0 |\partial A| v^2 e^{-vT} \le 2 C_0 |\partial A| v e^{-T/2}$; on
+    $|t| > T$, the linear branch of (\ref{eq:gm_prop_locality}) and
+    (\ref{eq:gm_sinh_tail_int}) contribute at most
+    $20 C_0 |\partial A| v e^{-T/2}$. Adding both pieces and applying
+    (\ref{eq:gm_decay_conversion}) yields (\ref{eq:gm_thm_3}). If $T < 1$, then
+    $1 \le e^{1/2} e^{-T/2}$, so the decoupling bound
+    (\ref{eq:gm_decoupling_med}) together with
+    Theorem~\ref{thm:gm_ball_card_and_crossing} and
+    (\ref{eq:gm_decay_conversion}) again yields (\ref{eq:gm_thm_3}).
+\end{proof}
+
+\begin{theorem}[Conditional mutual information of arbitrary states]
+    \label{thm:gm_cmi_arbitrary}
+    \lean{ManyBody.GlobalMarkov.conditionalMutualInformation_le_relativeEntropy_add_explicit,
+        ManyBody.GlobalMarkov.conditionalMutualInformation_le_relativeEntropy_add}
+    \leanok
+    \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_gibbs_and_med,
+        def:quantum_relative_entropy, def:gm_global_markov_constants}
+    Under the hypotheses of Theorem~\ref{thm:gm_med_accuracy} without requiring
+    $\operatorname{dist}(A, C) > r_H$, every density matrix $\rho$ on $\Lambda$
+    satisfies
+    \begin{align}
+        I(A : C \mid B)_\rho
+        \le D\bigl(\rho \,\|\, \sigma_\beta(H_\Phi)\bigr)
+        + M (1 + \beta J)\,|\partial A|
+        \left(\frac{\beta J}{1 + \beta J}\right)^{c\,\operatorname{dist}(A, C)},
+        \label{eq:gm_thm_2}
+    \end{align}
+    with the same universal constants $M = M(D, d, r_H) > 0$ and
+    $c = c(D, d, r_H) > 0$. This is Theorem~2
+    of~\cite[Section~1]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_region_dist_props, thm:gm_ball_card_and_crossing,
+        thm:gm_med_reduction, thm:gm_decoupling_bounds,
+        def:gm_global_markov_constants, thm:gm_med_accuracy}
+    If $\operatorname{dist}(A, C) > r_H$, then
+    Theorem~\ref{thm:gm_region_dist_props} gives
+    $H_L \in \mc{A}_{A \cup B}$ and $H_R \in \mc{A}_{B \cup C}$, so combining
+    (\ref{eq:gm_med_reduction}) with (\ref{eq:gm_thm_3}) immediately yields
+    (\ref{eq:gm_thm_2}). If $\operatorname{dist}(A, C) \le r_H$, then
+    $c\,\operatorname{dist}(A, C) \le c\,r_H \le 1$, whence
+    $\beta J \le (1 + \beta J)(\beta J / (1 + \beta J))^{c\,\operatorname{dist}(A, C)}$
+    for $\beta J > 0$. Combining this with the decoupling inequality
+    (\ref{eq:gm_decoupling_cmi}) and Theorem~\ref{thm:gm_ball_card_and_crossing}
+    yields (\ref{eq:gm_thm_2}).
+\end{proof}
+
+\begin{theorem}[Decay of conditional mutual information in quantum Gibbs states]
+    \label{thm:gm_cmi_gibbs}
+    \lean{ManyBody.GlobalMarkov.gibbsState_conditionalMutualInformation_le}
+    \leanok
+    \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_gibbs_and_med,
+        def:gm_global_markov_constants}
+    Under the hypotheses of Theorem~\ref{thm:gm_cmi_arbitrary}, the quantum
+    Gibbs state $\sigma = \sigma_\beta(H_\Phi)$ satisfies
+    \begin{align}
+        I(A : C \mid B)_\sigma
+        \le M (1 + \beta J)\,|\partial A|
+        \left(\frac{\beta J}{1 + \beta J}\right)^{c\,\operatorname{dist}(A, C)},
+        \label{eq:gm_thm_1}
+    \end{align}
+    for constants $M, c > 0$ depending only on $(D, d, r_H)$. This is Theorem~1
+    of~\cite[Section~1]{Kim2026GlobalMarkov}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:gm_gibbs_variational, thm:gm_cmi_arbitrary}
+    Substitute $\rho = \sigma_\beta(H_\Phi)$ into (\ref{eq:gm_thm_2}) and use
+    $D(\sigma \,\|\, \sigma) = 0$.
+\end{proof}

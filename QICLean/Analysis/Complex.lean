@@ -9,4 +9,5 @@ Authors: QICLean contributors
 -- Generated aggregator module: QICLean.Analysis.Complex
 
 import QICLean.Analysis.Complex.SkewFromPhases
+import QICLean.Analysis.Complex.StripPoisson
 import QICLean.Analysis.Complex.StripQuadratic
