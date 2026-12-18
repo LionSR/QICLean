@@ -133,7 +133,11 @@ theorem gibbsState_posSemidef [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (h
 
 /-- The Gibbs state of a Hermitian Hamiltonian on a nonempty space is Hermitian. -/
 theorem gibbsState_isHermitian [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
-    (gibbsState β H).IsHermitian := (gibbsState_posDef β hH).isHermitian
+    (gibbsState β H).IsHermitian := by
+  have hneg : (-(β : ℝ) • H).IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hH.eq]
+  have hexp : (NormedSpace.exp (-(β : ℝ) • H)).IsHermitian := hneg.posDef_exp.isHermitian
+  rw [gibbsState, Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hexp.eq]
 
 /-- The Gibbs state of a Hermitian Hamiltonian on a nonempty space has unit trace. -/
 theorem gibbsState_trace [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
