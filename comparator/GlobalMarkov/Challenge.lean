@@ -19,7 +19,8 @@ Audit-ready Lean 4 comparator specification for Isaac H. Kim,
 *Global Markov property of quantum Gibbs states* (`hexagon:2612.03328v1`):
 
 * **Theorem 1** (`thm:cmi`): `ManyBody.GlobalMarkov.gibbsState_conditionalMutualInformation_le`
-* **Theorem 2** (`thm:arbitrary`): `ManyBody.GlobalMarkov.conditionalMutualInformation_le_relativeEntropy_add`
+* **Theorem 2** (`thm:arbitrary`):
+  `ManyBody.GlobalMarkov.conditionalMutualInformation_le_relativeEntropy_add`
 * **Theorem 3** (`thm:med`): `ManyBody.GlobalMarkov.med_freeEnergy_gap_le`
 
 This file imports only pre-existing `QICLean` foundations (`ManyBody.Sites`,
@@ -48,13 +49,13 @@ def l1Dist {D : ℕ} (x y : Fin D → ℤ) : ℕ :=
 sites in `A` having a nearest neighbor in `Λ \ A`. -/
 def boxBoundary {D : ℕ} {a b : Fin D → ℤ}
     (A : Finset (integerBox a b)) : Finset (integerBox a b) :=
-  A.filter fun x ↦ ∃ y : integerBox a b, y ∉ A ∧ l1Dist x.1 y.1 = 1
+  A.filter fun x ↦ ∃ y : integerBox a b, y ∉ A ∧ l1Dist x.val y.val = 1
 
 /-- Graph distance between two regions `A` and `C` (0 if either is empty). -/
 def regionDist {D : ℕ} {a b : Fin D → ℤ}
     (A C : Finset (integerBox a b)) : ℕ :=
   if h : (A ×ˢ C).Nonempty then
-    (A ×ˢ C).inf' h fun p ↦ l1Dist p.1.1 p.2.1
+    (A ×ˢ C).inf' h fun p ↦ l1Dist p.1.val p.2.val
   else 0
 
 namespace GlobalMarkov
@@ -168,7 +169,7 @@ theorem gibbsState_conditionalMutualInformation_le (D d r_H : ℕ) (hr : 1 ≤ r
         (S : ι → Finset (integerBox a b))
         (Φ : Interaction X S)
         (hHerm : ∀ i, (Φ.term i).IsHermitian)
-        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.1 y.1 ≤ r_H)
+        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
         (β J : ℝ) (_hβ : 0 ≤ β) (_hJ : 0 ≤ J)
         (_hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J),
         mixedCMI (gibbsState β Φ.hamiltonian)
@@ -193,7 +194,7 @@ theorem conditionalMutualInformation_le_relativeEntropy_add (D d r_H : ℕ) (hr 
         (S : ι → Finset (integerBox a b))
         (Φ : Interaction X S)
         (_hHerm : ∀ i, (Φ.term i).IsHermitian)
-        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.1 y.1 ≤ r_H)
+        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
         (β J : ℝ) (_hβ : 0 ≤ β) (_hJ : 0 ≤ J)
         (_hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J)
         (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.PosSemidef) (_hρ1 : ρ.trace = 1),
@@ -220,7 +221,7 @@ theorem med_freeEnergy_gap_le (D d r_H : ℕ) (hr : 1 ≤ r_H) :
         (S : ι → Finset (integerBox a b))
         (Φ : Interaction X S)
         (_hHerm : ∀ i, (Φ.term i).IsHermitian)
-        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.1 y.1 ≤ r_H)
+        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
         (β J : ℝ) (_hβ : 0 ≤ β) (_hJ : 0 ≤ J)
         (_hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J),
         let H_L := Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B)
