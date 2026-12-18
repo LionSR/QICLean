@@ -126,20 +126,24 @@ theorem medStripFun_zero [∀ v, Nonempty (X v)] {A B C : Finset V} (hpart : IsT
     (β : ℝ) (H : Matrix (Config X) (Config X) ℂ)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC)
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC)
     (hω_AB : ω_AB.PosDef) (hω_BC : ω_BC.PosDef) :
-    medStripFun (C := C) hpart.1 β H ω_AB ω_BC 0 = 1 := by
+    medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC 0 = 1 := by
   unfold medStripFun medStripLinear; dsimp only
-  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-    (regionUnionEquiv (β := X) hpart.1).symm)
+  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
+  have hcons_eq : ω_B = Matrix.partialTraceRight (ω_BC.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm) := hcons.2.2
   have hω_B : ω_B.PosDef :=
-    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm.injective).partialTraceLeft
+    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm.injective).partialTraceLeft
   rw [zero_sub, sub_zero, posDefPow_zero, posDefPow_one hω_AB, posDefPow_one hω_BC, Matrix.mul_one,
-    place_B_eq_place_AB hpart.1, ← place_mul, trace_place_AB_mul_place_BC hpart,
-    ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
-    submatrix_liftRight, partialTraceLeft_one_kronecker_mul, ← hcons.2.2.2.2,
+    place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
+    ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
+    submatrix_liftRight, partialTraceLeft_one_kronecker_mul, ← hcons_eq,
     posDefPow_neg_one_mul hω_B, Matrix.one_mul, Matrix.trace_partialTraceLeft,
-    Matrix.trace_submatrix_equiv, hcons.2.1]
+    Matrix.trace_submatrix_equiv, hcons.1.2]
 
 private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset V}
     (hpart : IsTripartition A B C) (β : ℝ)
@@ -148,10 +152,11 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
     (hHL_herm : H_L.IsHermitian) (hHR_herm : H_R.IsHermitian)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC)
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC)
     (hω_AB : ω_AB.PosDef) (hω_BC : ω_BC.PosDef) :
-    let ω_B := Matrix.partialTraceLeft (ω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-      (regionUnionEquiv (β := X) hpart.1).symm)
+    let ω_B := Matrix.partialTraceLeft (ω_AB.submatrix
+      (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+      (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
     (place B (CFC.log ω_B * posDefPow ω_B (-1)) * place (A ∪ B) ω_AB *
       place (B ∪ C) ω_BC).trace +
     (place B (posDefPow ω_B (-1)) * place (A ∪ B) (-(CFC.log ω_AB * ω_AB)) *
@@ -161,26 +166,30 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
     (place B (posDefPow ω_B (-1)) * place (A ∪ B) ω_AB *
       place (B ∪ C) (-(CFC.log ω_BC * ω_BC))).trace =
       ((optimalFreeEnergy β (H_L + H_R) -
-        medFreeEnergy β H_L H_R hpart.1 ω_AB ω_BC
+        medFreeEnergy β H_L H_R hpart.disjoint_AB ω_AB ω_BC
           hω_AB.isHermitian hω_BC.isHermitian : ℝ) : ℂ) := by
   dsimp only
-  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-    (regionUnionEquiv (β := X) hpart.1).symm)
+  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
+  have hcons_eq : ω_B = Matrix.partialTraceRight (ω_BC.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm) := hcons.2.2
   have hω_B : ω_B.PosDef :=
-    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm.injective).partialTraceLeft
+    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm.injective).partialTraceLeft
   have hH_herm : (H_L + H_R).IsHermitian := hHL_herm.add hHR_herm
   have hT1 : (place B (CFC.log ω_B * posDefPow ω_B (-1)) * place (A ∪ B) ω_AB *
       place (B ∪ C) ω_BC).trace = -(vonNeumannEntropy ω_B hω_B.isHermitian : ℂ) := by
-    rw [place_B_eq_place_AB hpart.1, ← place_mul, trace_place_AB_mul_place_BC hpart,
-      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
-      submatrix_liftRight, partialTraceLeft_one_kronecker_mul, ← hcons.2.2.2.2,
+    rw [place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
+      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
+      submatrix_liftRight, partialTraceLeft_one_kronecker_mul, ← hcons_eq,
       Matrix.mul_assoc (CFC.log ω_B), posDefPow_neg_one_mul hω_B, Matrix.mul_one,
       Matrix.trace_mul_comm, trace_mul_cfc_log_eq_neg_vonNeumannEntropy hω_B.isHermitian]
   have hT2 : (place B (posDefPow ω_B (-1)) * place (A ∪ B) (-(CFC.log ω_AB * ω_AB)) *
       place (B ∪ C) ω_BC).trace = (vonNeumannEntropy ω_AB hω_AB.isHermitian : ℂ) := by
-    rw [place_B_eq_place_AB hpart.1, ← place_mul, trace_place_AB_mul_place_BC hpart,
-      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
-      submatrix_liftRight, ← hcons.2.2.2.2, Matrix.trace_partialTraceLeft_mul,
+    rw [place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
+      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
+      submatrix_liftRight, ← hcons_eq, Matrix.trace_partialTraceLeft_mul,
       Matrix.trace_mul_cycle, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
       mul_posDefPow_neg_one hω_B, Matrix.one_kronecker_one, Matrix.one_mul,
       Matrix.trace_submatrix_equiv, Matrix.trace_neg, Matrix.trace_mul_comm,
@@ -188,8 +197,8 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
   have hT4 : (place B (posDefPow ω_B (-1)) * place (A ∪ B) ω_AB *
       place (B ∪ C) (-(CFC.log ω_BC * ω_BC))).trace =
       (vonNeumannEntropy ω_BC hω_BC.isHermitian : ℂ) := by
-    rw [place_B_eq_place_AB hpart.1, ← place_mul, trace_place_AB_mul_place_BC hpart,
-      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
+    rw [place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
+      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
       submatrix_liftRight, partialTraceLeft_one_kronecker_mul, posDefPow_neg_one_mul hω_B,
       Matrix.one_mul, Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv,
       Matrix.trace_neg, Matrix.trace_mul_comm,
@@ -204,11 +213,11 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
       place (B ∪ C) ω_BC).trace =
       (((Fintype.card (ComplConfig X (A ∪ B)) : ℂ)⁻¹ *
         (place (A ∪ B) ω_AB * H_L).trace).re : ℂ) := by
-    rw [hKL_eq, place_B_eq_place_AB hpart.1, ← place_mul, ← place_mul,
+    rw [hKL_eq, place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, ← place_mul,
       trace_place_AB_mul_place_BC hpart,
-      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
-      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
-      submatrix_liftRight, ← hcons.2.2.2.2, Matrix.trace_partialTraceLeft_mul,
+      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
+      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
+      submatrix_liftRight, ← hcons_eq, Matrix.trace_partialTraceLeft_mul,
       Matrix.trace_mul_comm _ ((1 : Matrix (RegionConfig X A) (RegionConfig X A) ℂ) ⊗ₖ ω_B),
       ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
       mul_posDefPow_neg_one hω_B, Matrix.one_kronecker_one, Matrix.one_mul,
@@ -219,8 +228,8 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
       (((Fintype.card (ComplConfig X (B ∪ C)) : ℂ)⁻¹ *
         (place (B ∪ C) ω_BC * H_R).trace).re : ℂ) := by
     rw [hKR_eq, Matrix.mul_assoc _ (place (B ∪ C) K_R), ← place_mul,
-      place_B_eq_place_AB hpart.1, ← place_mul, trace_place_AB_mul_place_BC hpart,
-      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
+      place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
+      ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
       submatrix_liftRight, partialTraceLeft_one_kronecker_mul, posDefPow_neg_one_mul hω_B,
       Matrix.one_mul, Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv,
       Matrix.trace_mul_comm, trace_place_mul_place,
@@ -251,7 +260,7 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
       optimalFreeEnergy_eq_neg_log_trace_exp β hH_herm]
     simp only [smul_eq_mul, mul_one, Complex.ofReal_neg]; ring
   rw [hT1, hT2, hT3, hT4]
-  unfold medFreeEnergy; dsimp only; push_cast; ring
+  unfold medFreeEnergy regionExpect restrictRight; push_cast; ring
 
 /-- Exact derivative of `medStripFun` at `z = 0`:
 `f'(0) = F⋆ - F_{A:C|B}(ω_AB, ω_BC)` (Kim, Section 3, Eq. 191). -/
@@ -262,22 +271,24 @@ theorem hasDerivAt_medStripFun_zero [∀ v, Nonempty (X v)] {A B C : Finset V}
     (hHL_herm : H_L.IsHermitian) (hHR_herm : H_R.IsHermitian)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC)
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC)
     (hω_AB : ω_AB.PosDef) (hω_BC : ω_BC.PosDef) :
-    HasDerivAt (medStripFun (C := C) hpart.1 β (H_L + H_R) ω_AB ω_BC)
+    HasDerivAt (medStripFun (C := C) hpart.disjoint_AB β (H_L + H_R) ω_AB ω_BC)
       ((optimalFreeEnergy β (H_L + H_R) -
-        medFreeEnergy β H_L H_R hpart.1 ω_AB ω_BC hω_AB.isHermitian hω_BC.isHermitian : ℝ) : ℂ)
+        medFreeEnergy β H_L H_R hpart.disjoint_AB ω_AB ω_BC
+          hω_AB.isHermitian hω_BC.isHermitian : ℝ) : ℂ)
       0 := by
-  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-    (regionUnionEquiv (β := X) hpart.1).symm)
+  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
   have hω_B : ω_B.PosDef :=
-    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm.injective).partialTraceLeft
+    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm.injective).partialTraceLeft
   have hraw := hasDerivAt_trace_posDefPow_strip (place B ω_B) (place (A ∪ B) ω_AB)
     (gibbsState β (H_L + H_R)) (place (B ∪ C) ω_BC)
   have hfun : (fun w : ℂ ↦ (posDefPow (place B ω_B) (w - 1) *
         posDefPow (place (A ∪ B) ω_AB) (1 - w) * posDefPow (gibbsState β (H_L + H_R)) w *
         posDefPow (place (B ∪ C) ω_BC) (1 - w)).trace) =
-      medStripFun (C := C) hpart.1 β (H_L + H_R) ω_AB ω_BC := by
+      medStripFun (C := C) hpart.disjoint_AB β (H_L + H_R) ω_AB ω_BC := by
     funext w
     simp only [medStripFun, medStripLinear,
       ← place_posDefPow B hω_B.isHermitian, ← place_posDefPow (A ∪ B) hω_AB.isHermitian,
@@ -297,9 +308,9 @@ theorem norm_medStripFun_half_add_im_le [∀ v, Nonempty (X v)] {A B C : Finset 
     (hH : H.IsHermitian)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC)
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC)
     (hω_AB : ω_AB.PosDef) (hω_BC : ω_BC.PosDef) (t : ℝ) :
-    ‖medStripFun (C := C) hpart.1 β H ω_AB ω_BC (1 / 2 + t * Complex.I)‖ ≤ 1 := by
+    ‖medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC (1 / 2 + t * Complex.I)‖ ≤ 1 := by
   set z : ℂ := 1 / 2 + t * Complex.I
   have hzz : z + star z = 1 := by
     simp only [z, map_add, map_mul, Complex.star_def, Complex.conj_ofReal, Complex.conj_I,
@@ -307,14 +318,18 @@ theorem norm_medStripFun_half_add_im_le [∀ v, Nonempty (X v)] {A B C : Finset 
     ring
   have hzz' : (1 - star z) + (1 - z) = 1 := by linear_combination -hzz
   have hzz'' : (1 - z) + (1 - star z) = 1 := by linear_combination -hzz
-  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-    (regionUnionEquiv (β := X) hpart.1).symm)
+  set ω_B := Matrix.partialTraceLeft (ω_AB.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
+  have hcons_eq : ω_B = Matrix.partialTraceRight (ω_BC.submatrix
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm) := hcons.2.2
   have hω_B : ω_B.PosDef :=
-    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm.injective).partialTraceLeft
+    (hω_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm.injective).partialTraceLeft
   set M := place (B ∪ C) (posDefPow ω_BC (1 - z)) * place B (posDefPow ω_B (z - 1)) *
     place (A ∪ B) (posDefPow ω_AB (1 - z))
   set N := posDefPow (gibbsState β H) z
-  have htrace_eq : medStripFun (C := C) hpart.1 β H ω_AB ω_BC z = (M * N).trace := by
+  have htrace_eq : medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC z = (M * N).trace := by
     unfold medStripFun medStripLinear; dsimp only
     rw [Matrix.trace_mul_comm _ (place (B ∪ C) (posDefPow ω_BC (1 - z)))]
     simp only [M, N, Matrix.mul_assoc]; rfl
@@ -339,11 +354,11 @@ theorem norm_medStripFun_half_add_im_le [∀ v, Nonempty (X v)] {A B C : Finset 
             rw [hMH]; simp only [M, ← Matrix.mul_assoc]
             rw [Matrix.trace_mul_comm _ (place (A ∪ B) (posDefPow ω_AB (1 - z)))]
             simp only [Matrix.mul_assoc]
-        _ = (place (A ∪ B) (ω_AB * liftRight hpart.1 (posDefPow ω_B (star z - 1))) *
-              place (B ∪ C) (ω_BC * liftLeft hpart.2.2.1 (posDefPow ω_B (z - 1)))).trace := by
+        _ = (place (A ∪ B) (ω_AB * liftRight hpart.disjoint_AB (posDefPow ω_B (star z - 1))) *
+              place (B ∪ C) (ω_BC * liftLeft hpart.disjoint_BC (posDefPow ω_B (z - 1)))).trace := by
             congr 1
-            rw [place_mul, place_mul, ← place_B_eq_place_AB hpart.1,
-              ← place_B_eq_place_BC hpart.2.2.1]
+            rw [place_mul, place_mul, ← place_B_eq_place_AB hpart.disjoint_AB,
+              ← place_B_eq_place_BC hpart.disjoint_BC]
             simp only [Matrix.mul_assoc]
             rw [← Matrix.mul_assoc (place (A ∪ B) (posDefPow ω_AB (1 - z))),
               ← place_mul, ← posDefPow_add, hzz'', posDefPow_one hω_AB]
@@ -352,17 +367,17 @@ theorem norm_medStripFun_half_add_im_le [∀ v, Nonempty (X v)] {A B C : Finset 
               ← place_mul, ← posDefPow_add, hzz', posDefPow_one hω_BC]
         _ = ((ω_B * posDefPow ω_B (star z - 1)) * (ω_B * posDefPow ω_B (z - 1))).trace := by
             rw [trace_place_AB_mul_place_BC hpart,
-              ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
-              ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.2.2.1).symm,
+              ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
+              ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_BC).symm,
               submatrix_liftRight, submatrix_liftLeft, partialTraceLeft_mul_one_kronecker,
-              partialTraceRight_mul_kronecker_one, ← hcons.2.2.2.2]
+              partialTraceRight_mul_kronecker_one, ← hcons_eq]
         _ = (posDefPow ω_B (star z + z)).trace := by
             nth_rw 1 [← posDefPow_one hω_B]
             nth_rw 3 [← posDefPow_one hω_B]
             rw [← posDefPow_add, ← posDefPow_add, ← posDefPow_add]; congr 2; ring
         _ = 1 := by
             rw [add_comm, hzz, posDefPow_one hω_B, Matrix.trace_partialTraceLeft,
-              Matrix.trace_submatrix_equiv, hcons.2.1]
+              Matrix.trace_submatrix_equiv, hcons.1.2]
     rw [hprod_tr, Complex.one_re]
   rw [htrace_eq]
   calc ‖(M * N).trace‖
@@ -376,17 +391,17 @@ theorem norm_medStripLinear_im_mul_le [∀ v, Nonempty (X v)] {A B C : Finset V}
     (hpart : IsTripartition A B C)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC)
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC)
     (hω_AB : ω_AB.PosDef) (hω_BC : ω_BC.PosDef) (t : ℝ)
     {L R : Matrix (Config X) (Config X) ℂ}
     (hL : L ∈ supportedOperators X (A ∪ B)) (hR : R ∈ supportedOperators X (B ∪ C)) :
-    ‖medStripLinear (C := C) hpart.1 ω_AB ω_BC (t * Complex.I) (L * R)‖ ≤ ‖L‖ * ‖R‖ := by
+    ‖medStripLinear (C := C) hpart.disjoint_AB ω_AB ω_BC (t * Complex.I) (L * R)‖ ≤ ‖L‖ * ‖R‖ := by
   obtain ⟨L_loc, rfl⟩ := exists_eq_place_of_mem_supportedOperators hL
   obtain ⟨R_loc, rfl⟩ := exists_eq_place_of_mem_supportedOperators hR
   rw [norm_place, norm_place]
   set z : ℂ := (t : ℂ) * Complex.I
-  set eAB := (regionUnionEquiv (β := X) hpart.1).symm
-  set eBC := (regionUnionEquiv (β := X) hpart.2.2.1).symm
+  set eAB := (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+  set eBC := (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
   set ω_AB' := ω_AB.submatrix eAB eAB
   set ω_BC' := ω_BC.submatrix eBC eBC
   set L' := L_loc.submatrix eAB eAB
@@ -394,11 +409,11 @@ theorem norm_medStripLinear_im_mul_le [∀ v, Nonempty (X v)] {A B C : Finset V}
   set ω_B := Matrix.partialTraceLeft ω_AB'
   have hω_AB' : ω_AB'.PosDef := hω_AB.submatrix eAB.injective
   have hω_BC' : ω_BC'.PosDef := hω_BC.submatrix eBC.injective
-  have hω_AB'_tr : ω_AB'.trace = 1 := by rw [Matrix.trace_submatrix_equiv, hcons.2.1]
-  have hω_BC'_tr : ω_BC'.trace = 1 := by rw [Matrix.trace_submatrix_equiv, hcons.2.2.2.1]
+  have hω_AB'_tr : ω_AB'.trace = 1 := by rw [Matrix.trace_submatrix_equiv, hcons.1.2]
+  have hω_BC'_tr : ω_BC'.trace = 1 := by rw [Matrix.trace_submatrix_equiv, hcons.2.1.2]
   set P := posDefPow ω_B (-1 / 2) * Matrix.partialTraceLeft (posDefPow ω_AB' (1 - z) * L')
   set Q := Matrix.partialTraceRight (R' * posDefPow ω_BC' (1 - z)) * posDefPow ω_B (-1 / 2)
-  have htrace : medStripLinear (C := C) hpart.1 ω_AB ω_BC z
+  have htrace : medStripLinear (C := C) hpart.disjoint_AB ω_AB ω_BC z
       (place (A ∪ B) L_loc * place (B ∪ C) R_loc) = (posDefPow ω_B z * P * Q).trace := by
     unfold medStripLinear; dsimp only
     have hpowB : posDefPow ω_B (z - 1) =
@@ -413,14 +428,14 @@ theorem norm_medStripLinear_im_mul_le [∀ v, Nonempty (X v)] {A B C : Finset V}
     calc (place B (posDefPow ω_B (z - 1)) * place (A ∪ B) (posDefPow ω_AB (1 - z)) *
             (place (A ∪ B) L_loc * place (B ∪ C) R_loc) *
             place (B ∪ C) (posDefPow ω_BC (1 - z))).trace
-        = (place (A ∪ B) (liftRight hpart.1 (posDefPow ω_B (z - 1)) *
+        = (place (A ∪ B) (liftRight hpart.disjoint_AB (posDefPow ω_B (z - 1)) *
             (posDefPow ω_AB (1 - z) * L_loc)) *
             place (B ∪ C) (R_loc * posDefPow ω_BC (1 - z))).trace := by
-          rw [place_B_eq_place_AB hpart.1]; simp only [place_mul, Matrix.mul_assoc]
+          rw [place_B_eq_place_AB hpart.disjoint_AB]; simp only [place_mul, Matrix.mul_assoc]
       _ = (posDefPow ω_B (z - 1) * Matrix.partialTraceLeft (posDefPow ω_AB' (1 - z) * L') *
             Matrix.partialTraceRight (R' * posDefPow ω_BC' (1 - z))).trace := by
           rw [trace_place_AB_mul_place_BC hpart,
-            ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.1).symm,
+            ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
             submatrix_liftRight, partialTraceLeft_one_kronecker_mul]
           exact congrArg Matrix.trace (congrArg₂ (· * ·)
             (congrArg₂ (· * ·) rfl (congrArg Matrix.partialTraceLeft hsubL))
@@ -433,7 +448,7 @@ theorem norm_medStripLinear_im_mul_le [∀ v, Nonempty (X v)] {A B C : Finset V}
     exact frobeniusNormSq_partialTraceLeft_posDefPow_le hω_AB' hω_AB'_tr L' t
   have hQ_le : Matrix.frobeniusNormSq Q ≤ ‖R_loc‖ ^ 2 := by
     rw [← norm_submatrix_equiv eBC R_loc]
-    have hcons' : ω_B = Matrix.partialTraceRight ω_BC' := hcons.2.2.2.2
+    have hcons' : ω_B = Matrix.partialTraceRight ω_BC' := hcons.2.2
     simpa only [Q, hcons'] using
       frobeniusNormSq_partialTraceRight_posDefPow_le hω_BC' hω_BC'_tr R' t
   rw [htrace]
@@ -450,7 +465,7 @@ theorem norm_medStripLinear_im_mul_le [∀ v, Nonempty (X v)] {A B C : Finset V}
 
 private theorem tripartition_cover {A B C : Finset V} (hpart : IsTripartition A B C) :
     (A ∪ B) ∪ (B ∪ C) = Finset.univ := by
-  rw [← Finset.union_assoc, Finset.union_assoc A B B, Finset.union_self, hpart.2.2.2]
+  rw [← Finset.union_assoc, Finset.union_assoc A B B, Finset.union_self, hpart.union_eq_univ]
 
 /-- **Left-edge bound (`Re z = 0`)**:
 `‖f(i t)‖ ≤ ‖e^{-i β t H}‖_{A:C|B}` (Kim, Section 3, Eq. 191–208). -/
@@ -459,12 +474,12 @@ theorem norm_medStripFun_im_le [∀ v, Nonempty (X v)] {A B C : Finset V}
     (hH : H.IsHermitian)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC)
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC)
     (hω_AB : ω_AB.PosDef) (hω_BC : ω_BC.PosDef) (t : ℝ) :
-    ‖medStripFun (C := C) hpart.1 β H ω_AB ω_BC (t * Complex.I)‖ ≤
+    ‖medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC (t * Complex.I)‖ ≤
       orderedNorm A B C (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • H)) := by
   let ℓ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] ℂ :=
-    { toFun := medStripLinear (C := C) hpart.1 ω_AB ω_BC (t * Complex.I)
+    { toFun := medStripLinear (C := C) hpart.disjoint_AB ω_AB ω_BC (t * Complex.I)
       map_add' := fun Y₁ Y₂ ↦ by
         simp [medStripLinear, Matrix.mul_add, Matrix.add_mul, Matrix.trace_add]
       map_smul' := fun c Y ↦ by
@@ -734,10 +749,11 @@ theorem isConsistentMarginals_regularized [∀ v, Nonempty (X v)] {A B C : Finse
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
     (hcons : IsConsistentMarginals hAB hBC ω_AB ω_BC) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
     IsConsistentMarginals hAB hBC (regularizedState ω_AB ε) (regularizedState ω_BC ε) :=
-  ⟨regularizedState_posSemidef hcons.1 hε0 hε1, regularizedState_trace hcons.2.1 ε,
-    regularizedState_posSemidef hcons.2.2.1 hε0 hε1, regularizedState_trace hcons.2.2.2.1 ε,
-    by rw [partialTraceLeft_regularizedState hAB, partialTraceRight_regularizedState hBC,
-      hcons.2.2.2.2]⟩
+  ⟨⟨regularizedState_posSemidef hcons.1.1 hε0 hε1, regularizedState_trace hcons.1.2 ε⟩,
+    ⟨regularizedState_posSemidef hcons.2.1.1 hε0 hε1, regularizedState_trace hcons.2.1.2 ε⟩, by
+      unfold restrictRight restrictLeft
+      rw [partialTraceLeft_regularizedState hAB, partialTraceRight_regularizedState hBC]
+      exact congrArg (fun M ↦ regularizedState M ε) hcons.2.2⟩
 
 /-- Continuity of `medFreeEnergy` under maximally-mixed regularization as `ε → 0⁺`. -/
 theorem tendsto_medFreeEnergy_regularized [∀ v, Nonempty (X v)] {A B C : Finset V}
@@ -749,11 +765,11 @@ theorem tendsto_medFreeEnergy_regularized [∀ v, Nonempty (X v)] {A B C : Finse
     Filter.Tendsto
       (fun ε : ℝ ↦ medFreeEnergy β H_L H_R hAB
         (regularizedState ω_AB ε) (regularizedState ω_BC ε)
-        (regularizedState_isHermitian hcons.1.isHermitian ε)
-        (regularizedState_isHermitian hcons.2.2.1.isHermitian ε))
+        (regularizedState_isHermitian hcons.1.1.isHermitian ε)
+        (regularizedState_isHermitian hcons.2.1.1.isHermitian ε))
       (𝓝[>] (0 : ℝ))
       (𝓝 (medFreeEnergy β H_L H_R hAB ω_AB ω_BC
-        hcons.1.isHermitian hcons.2.2.1.isHermitian)) := by
+        hcons.1.1.isHermitian hcons.2.1.1.isHermitian)) := by
   have hcont_reg : ∀ {n : Type _} [Fintype n] [DecidableEq n] (ω : Matrix n n ℂ),
       Continuous (regularizedState ω) := fun ω ↦
     ((continuous_const.sub continuous_id).smul continuous_const).add
@@ -777,25 +793,25 @@ theorem tendsto_medFreeEnergy_regularized [∀ v, Nonempty (X v)] {A B C : Finse
       (Matrix.partialTraceLeft ((regularizedState ω_AB ε).submatrix
         (regionUnionEquiv (β := X) hAB).symm (regionUnionEquiv (β := X) hAB).symm))
       (Matrix.partialTraceLeft_isHermitian
-        ((regularizedState_isHermitian hcons.1.isHermitian ε).submatrix _))) (Set.Icc 0 1) :=
-    (hcont_S ((hcons.1.submatrix _).partialTraceLeft)
-      (by rw [Matrix.trace_partialTraceLeft, Matrix.trace_submatrix_equiv, hcons.2.1])).congr
+        ((regularizedState_isHermitian hcons.1.1.isHermitian ε).submatrix _))) (Set.Icc 0 1) :=
+    (hcont_S ((hcons.1.1.submatrix _).partialTraceLeft)
+      (by rw [Matrix.trace_partialTraceLeft, Matrix.trace_submatrix_equiv, hcons.1.2])).congr
       fun ε _ ↦ vonNeumannEntropy_congr (partialTraceLeft_regularizedState hAB ω_AB ε) _ _
   have hcont : ContinuousOn
       (fun ε : ℝ ↦ medFreeEnergy β H_L H_R hAB
         (regularizedState ω_AB ε) (regularizedState ω_BC ε)
-        (regularizedState_isHermitian hcons.1.isHermitian ε)
-        (regularizedState_isHermitian hcons.2.2.1.isHermitian ε))
+        (regularizedState_isHermitian hcons.1.1.isHermitian ε)
+        (regularizedState_isHermitian hcons.2.1.1.isHermitian ε))
       (Set.Icc 0 1) := by
-    unfold medFreeEnergy; dsimp only
+    unfold medFreeEnergy regionExpect restrictRight
     exact ((continuous_const.mul
       ((hcont_E (A ∪ B) ω_AB H_L).add (hcont_E (B ∪ C) ω_BC H_R))).continuousOn).sub
-      (((hcont_S hcons.1 hcons.2.1).add (hcont_S hcons.2.2.1 hcons.2.2.2.1)).sub hS_B)
+      (((hcont_S hcons.1.1 hcons.1.2).add (hcont_S hcons.2.1.1 hcons.2.1.2)).sub hS_B)
   have hval : medFreeEnergy β H_L H_R hAB (regularizedState ω_AB 0) (regularizedState ω_BC 0)
-      (regularizedState_isHermitian hcons.1.isHermitian 0)
-      (regularizedState_isHermitian hcons.2.2.1.isHermitian 0) =
-      medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian := by
-    simp only [medFreeEnergy, regularizedState_zero]
+      (regularizedState_isHermitian hcons.1.1.isHermitian 0)
+      (regularizedState_isHermitian hcons.2.1.1.isHermitian 0) =
+      medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.1.isHermitian hcons.2.1.1.isHermitian := by
+    simp only [medFreeEnergy, regionExpect, restrictRight, regularizedState_zero]
   rw [← hval]
   have hsub : 𝓝[>] (0 : ℝ) ≤ 𝓝[Set.Icc (0 : ℝ) 1] 0 :=
     nhdsWithin_le_iff.mpr (Filter.mem_of_superset (Ioo_mem_nhdsGT zero_lt_one)
@@ -812,25 +828,26 @@ theorem optimalFreeEnergy_sub_optimalMedFreeEnergy_le_of_posDef [∀ v, Nonempty
       (hcons : IsConsistentMarginals hAB hBC ω_AB ω_BC),
       ω_AB.PosDef → ω_BC.PosDef →
       optimalFreeEnergy β (H_L + H_R) -
-        medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian ≤ Bnd) :
+        medFreeEnergy β H_L H_R hAB ω_AB ω_BC
+          hcons.1.1.isHermitian hcons.2.1.1.isHermitian ≤ Bnd) :
     optimalFreeEnergy β (H_L + H_R) - optimalMedFreeEnergy β H_L H_R hAB hBC ≤ Bnd := by
   rw [optimalFreeEnergy_sub_optimalMedFreeEnergy_le_iff]
   intro ω_AB ω_BC hcons
   have htend : Filter.Tendsto
       (fun ε : ℝ ↦ optimalFreeEnergy β (H_L + H_R) - medFreeEnergy β H_L H_R hAB
         (regularizedState ω_AB ε) (regularizedState ω_BC ε)
-        (regularizedState_isHermitian hcons.1.isHermitian ε)
-        (regularizedState_isHermitian hcons.2.2.1.isHermitian ε))
+        (regularizedState_isHermitian hcons.1.1.isHermitian ε)
+        (regularizedState_isHermitian hcons.2.1.1.isHermitian ε))
       (𝓝[>] (0 : ℝ))
       (𝓝 (optimalFreeEnergy β (H_L + H_R) - medFreeEnergy β H_L H_R hAB ω_AB ω_BC
-        hcons.1.isHermitian hcons.2.2.1.isHermitian)) :=
+        hcons.1.1.isHermitian hcons.2.1.1.isHermitian)) :=
     tendsto_const_nhds.sub (tendsto_medFreeEnergy_regularized β H_L H_R hcons)
   refine le_of_tendsto htend ?_
   filter_upwards [Ioo_mem_nhdsGT (zero_lt_one (α := ℝ))] with ε hε
   exact hpd (regularizedState ω_AB ε) (regularizedState ω_BC ε)
     (isConsistentMarginals_regularized hcons hε.1.le hε.2.le)
-    (regularizedState_posDef hcons.1 hε.1 hε.2)
-    (regularizedState_posDef hcons.2.2.1 hε.1 hε.2)
+    (regularizedState_posDef hcons.1.1 hε.1 hε.2)
+    (regularizedState_posDef hcons.2.1.1 hε.1 hε.2)
 
 end SingularRegularization
 

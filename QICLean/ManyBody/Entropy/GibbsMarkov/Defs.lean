@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Sites.RegionMatrix
 import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.ManyBody.Sites.Lattice.IntegerBox
 import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.ManyBody.Dynamics.InteractionOperations
 import QICLean.Entropy.VonNeumann.Entropy
@@ -30,59 +31,103 @@ namespace ManyBody.GlobalMarkov
 
 /-! ### Core definitions -/
 
-/-- A tripartition of the finite site set `V` into pairwise disjoint regions `A, B, C`
-covering all sites. -/
-def IsTripartition {V : Type*} [Fintype V] [DecidableEq V] (A B C : Finset V) : Prop :=
-  Disjoint A B ∧ Disjoint A C ∧ Disjoint B C ∧ A ∪ B ∪ C = Finset.univ
+/-- A partition of a finite site set `V` into three pairwise disjoint regions `A, B, C`. -/
+structure IsTripartition {V : Type*} [Fintype V] [DecidableEq V] (A B C : Finset V) : Prop where
+  disjoint_AB : Disjoint A B
+  disjoint_AC : Disjoint A C
+  disjoint_BC : Disjoint B C
+  union_eq_univ : A ∪ B ∪ C = Finset.univ
 
-/-- The quantum Gibbs state `σ = e^{-β H} / Tr(e^{-β H})` at inverse temperature `β`. -/
+/-- A local Hamiltonian `H = ∑_Z h_Z` on a finite box with self-adjoint terms of diameter
+at most `r_H` and on-site interaction strength `sup_x ∑_{Z ∋ x} ‖h_Z‖ ≤ J` (operator norm). -/
+structure IsLocalHamiltonian {D : ℕ} {a b : Fin D → ℤ}
+    {X : integerBox a b → Type*} [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)]
+    {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
+    (r_H : ℕ) (J : ℝ) (Φ : Interaction X S) : Prop where
+  hermitian : ∀ i, (Φ.term i).IsHermitian
+  diam_le : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H
+  budget_le : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J
+
+/-- A quantum state (density matrix): positive semidefinite with unit trace. -/
+def IsDensityMatrix {α : Type*} [Fintype α] (ρ : Matrix α α ℂ) : Prop :=
+  ρ.PosSemidef ∧ ρ.trace = 1
+
+/-- The quantum Gibbs state `σ = e^{-β H} / Tr(e^{-β H})` at inverse temperature `β`.
+For Hermitian `H`, `e^{-β H}` is positive definite so its trace is real and positive. -/
 noncomputable def gibbsState {α : Type*} [Fintype α] [DecidableEq α]
     (β : ℝ) (H : Matrix α α ℂ) : Matrix α α ℂ :=
-  (NormedSpace.exp (-(β : ℝ) • H)).trace.re⁻¹ • NormedSpace.exp (-(β : ℝ) • H)
+  let E := NormedSpace.exp (-(β : ℝ) • H)
+  E.trace.re⁻¹ • E
 
-/-- The free energy `F(ρ) = β Tr(ρ H) - S(ρ)` of a Hermitian matrix `ρ`. -/
+/-- The Gibbs state of a Hermitian Hamiltonian is Hermitian. -/
+theorem gibbsState_isHermitian {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
+    (gibbsState β H).IsHermitian := by
+  have hneg : (-(β : ℝ) • H).IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hH.eq]
+  have hexp : (NormedSpace.exp (-(β : ℝ) • H)).IsHermitian := hneg.posDef_exp.isHermitian
+  rw [gibbsState, Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hexp.eq]
+
+/-- Regional von Neumann entropy `S(ρ|_R) = -Tr(ρ|_R log ρ|_R)` (natural logarithm). -/
+noncomputable def regionEntropyOf {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+    (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.IsHermitian) (R : Finset V) : ℝ :=
+  vonNeumannEntropy (regionMatrix ρ R)
+    (Matrix.partialTraceRight_isHermitian (hρ.submatrix (cutEquiv X R).symm))
+
+/-- Conditional mutual information `I(A : C | B)_ρ = S(ρ|_{AB}) + S(ρ|_{BC}) - S(ρ|_B) - S(ρ)`. -/
+noncomputable def mixedCMI {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+    (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.IsHermitian) (A B C : Finset V) : ℝ :=
+  regionEntropyOf ρ hρ (A ∪ B) + regionEntropyOf ρ hρ (B ∪ C) -
+    regionEntropyOf ρ hρ B - vonNeumannEntropy ρ hρ
+
+/-- Free energy `F(ρ) = β Tr(ρ H) - S(ρ)` of a Hermitian matrix `ρ`. -/
 noncomputable def freeEnergy {α : Type*} [Fintype α] [DecidableEq α]
     (β : ℝ) (H ρ : Matrix α α ℂ) (hρ : ρ.IsHermitian) : ℝ :=
   β * (ρ * H).trace.re - vonNeumannEntropy ρ hρ
 
-/-- The optimal free energy `F⋆ = inf_{ρ ∈ St} F(ρ)`. -/
+/-- Optimal free energy `F⋆ = inf_{ρ ∈ St} F(ρ)`. -/
 noncomputable def optimalFreeEnergy {α : Type*} [Fintype α] [DecidableEq α]
     (β : ℝ) (H : Matrix α α ℂ) : ℝ :=
-  sInf {x : ℝ | ∃ (ρ : Matrix α α ℂ) (hρ : ρ.PosSemidef),
-    ρ.trace = 1 ∧ x = freeEnergy β H ρ hρ.isHermitian}
+  sInf {x : ℝ | ∃ (ρ : Matrix α α ℂ) (hρ : IsDensityMatrix ρ),
+    x = freeEnergy β H ρ hρ.1.isHermitian}
 
-/-- Conditional mutual information `I(A : C | B)_ρ = S(ρ_{AB}) + S(ρ_{BC}) - S(ρ_B) - S(ρ)`
-for an arbitrary Hermitian matrix `ρ` on a system of sites. -/
-noncomputable def mixedCMI {V : Type*} [Fintype V] [DecidableEq V]
+/-- Marginal `ω_{AB}|_B = Tr_A(ω_{AB})` of an operator on `A ∪ B`. -/
+noncomputable def restrictRight {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] {A B : Finset V} (hAB : Disjoint A B)
+    (ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ) :
+    Matrix (RegionConfig X B) (RegionConfig X B) ℂ :=
+  Matrix.partialTraceLeft
+    (ω_AB.submatrix (regionUnionEquiv (β := X) hAB).symm (regionUnionEquiv (β := X) hAB).symm)
+
+/-- Marginal `ω_{BC}|_B = Tr_C(ω_{BC})` of an operator on `B ∪ C`. -/
+noncomputable def restrictLeft {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] {B C : Finset V} (hBC : Disjoint B C)
+    (ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ) :
+    Matrix (RegionConfig X B) (RegionConfig X B) ℂ :=
+  Matrix.partialTraceRight
+    (ω_BC.submatrix (regionUnionEquiv (β := X) hBC).symm (regionUnionEquiv (β := X) hBC).symm)
+
+/-- Expectation `ω(O) = Tr_R(ω · O_R)` of an operator `O = O_R ⊗ 1_{Rᶜ}` in a regional state
+`ω` on `R`, computed via the product extension `ω ⊗ (1_{Rᶜ} / dim H_{Rᶜ})`. -/
+noncomputable def regionExpect {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-    (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.IsHermitian)
-    (A B C : Finset V) : ℝ :=
-  vonNeumannEntropy (regionMatrix ρ (A ∪ B))
-      (Matrix.partialTraceRight_isHermitian (hρ.submatrix (cutEquiv X (A ∪ B)).symm)) +
-    vonNeumannEntropy (regionMatrix ρ (B ∪ C))
-      (Matrix.partialTraceRight_isHermitian (hρ.submatrix (cutEquiv X (B ∪ C)).symm)) -
-    vonNeumannEntropy (regionMatrix ρ B)
-      (Matrix.partialTraceRight_isHermitian (hρ.submatrix (cutEquiv X B).symm)) -
-    vonNeumannEntropy ρ hρ
+    (R : Finset V) (ω : Matrix (RegionConfig X R) (RegionConfig X R) ℂ)
+    (O : Matrix (Config X) (Config X) ℂ) : ℝ :=
+  ((Fintype.card (ComplConfig X R) : ℂ)⁻¹ * (place R ω * O).trace).re
 
-/-- Consistency of density matrices `ω_AB` on `A ∪ B` and `ω_BC` on `B ∪ C`: both are density
-matrices and their reduced states on `B` agree. -/
+/-- Consistency of density matrices `ω_{AB} ∈ St_{AB}` and `ω_{BC} ∈ St_{BC}`:
+their marginals on `B` agree (`ω_{AB}|_B = ω_{BC}|_B`). -/
 def IsConsistentMarginals {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)]
     {A B C : Finset V} (hAB : Disjoint A B) (hBC : Disjoint B C)
     (ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ)
     (ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ) : Prop :=
-  ω_AB.PosSemidef ∧ ω_AB.trace = 1 ∧
-  ω_BC.PosSemidef ∧ ω_BC.trace = 1 ∧
-  Matrix.partialTraceLeft
-      (ω_AB.submatrix (regionUnionEquiv (β := X) hAB).symm
-        (regionUnionEquiv (β := X) hAB).symm) =
-    Matrix.partialTraceRight
-      (ω_BC.submatrix (regionUnionEquiv (β := X) hBC).symm
-        (regionUnionEquiv (β := X) hBC).symm)
+  IsDensityMatrix ω_AB ∧ IsDensityMatrix ω_BC ∧ restrictRight hAB ω_AB = restrictLeft hBC ω_BC
 
-/-- The Markov entropy decomposition (MED) free energy `F_{A:C|B}(ω_AB, ω_BC)` for a split
-Hamiltonian `H = H_L + H_R` with `H_L ∈ Alg_{AB}` and `H_R ∈ Alg_{BC}`. -/
+/-- Markov entropy decomposition (MED) free energy
+`F_{A:C|B}(ω_{AB}, ω_{BC}) = β (ω_{AB}(H_L) + ω_{BC}(H_R)) - (S(ω_{AB}) + S(ω_{BC}) - S(ω_B))`. -/
 noncomputable def medFreeEnergy {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {A B C : Finset V} (β : ℝ) (H_L H_R : Matrix (Config X) (Config X) ℂ)
@@ -90,19 +135,12 @@ noncomputable def medFreeEnergy {V : Type*} [Fintype V] [DecidableEq V]
     (ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ)
     (ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ)
     (hω_AB : ω_AB.IsHermitian) (hω_BC : ω_BC.IsHermitian) : ℝ :=
-  let ω_B := Matrix.partialTraceLeft
-    (ω_AB.submatrix (regionUnionEquiv (β := X) hAB).symm
-      (regionUnionEquiv (β := X) hAB).symm)
-  let eL := ((Fintype.card (ComplConfig X (A ∪ B)) : ℂ)⁻¹ *
-    (place (A ∪ B) ω_AB * H_L).trace).re
-  let eR := ((Fintype.card (ComplConfig X (B ∪ C)) : ℂ)⁻¹ *
-    (place (B ∪ C) ω_BC * H_R).trace).re
-  β * (eL + eR) -
+  β * (regionExpect (A ∪ B) ω_AB H_L + regionExpect (B ∪ C) ω_BC H_R) -
     (vonNeumannEntropy ω_AB hω_AB + vonNeumannEntropy ω_BC hω_BC -
-      vonNeumannEntropy ω_B
+      vonNeumannEntropy (restrictRight hAB ω_AB)
         (Matrix.partialTraceLeft_isHermitian (hω_AB.submatrix _)))
 
-/-- The optimal MED free energy `F⋆_{A:C|B}` minimized over all consistent marginal pairs. -/
+/-- Optimal MED free energy `F⋆_{A:C|B}` minimized over all consistent pairs `(ω_{AB}, ω_{BC})`. -/
 noncomputable def optimalMedFreeEnergy {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {A B C : Finset V} (β : ℝ) (H_L H_R : Matrix (Config X) (Config X) ℂ)
@@ -110,7 +148,7 @@ noncomputable def optimalMedFreeEnergy {V : Type*} [Fintype V] [DecidableEq V]
   sInf {x : ℝ | ∃ (ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ)
     (ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ)
     (hcons : IsConsistentMarginals hAB hBC ω_AB ω_BC),
-    x = medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian}
+    x = medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.1.isHermitian hcons.2.1.1.isHermitian}
 
 /-! ### Gibbs state and free energy variational principle -/
 
@@ -131,21 +169,14 @@ theorem gibbsState_posDef [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH : 
 theorem gibbsState_posSemidef [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
     (gibbsState β H).PosSemidef := (gibbsState_posDef β hH).posSemidef
 
-/-- The Gibbs state of a Hermitian Hamiltonian on a nonempty space is Hermitian. -/
-theorem gibbsState_isHermitian [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
-    (gibbsState β H).IsHermitian := by
-  have hneg : (-(β : ℝ) • H).IsHermitian := by
-    rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hH.eq]
-  have hexp : (NormedSpace.exp (-(β : ℝ) • H)).IsHermitian := hneg.posDef_exp.isHermitian
-  rw [gibbsState, Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hexp.eq]
-
 /-- The Gibbs state of a Hermitian Hamiltonian on a nonempty space has unit trace. -/
 theorem gibbsState_trace [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
     (gibbsState β H).trace = 1 := by
   set E := NormedSpace.exp (-(β : ℝ) • H)
   have htr := Complex.pos_iff.mp (exp_neg_smul_posDef β hH).trace_pos
   have hE_eq : E.trace = (E.trace.re : ℂ) := Complex.ext rfl htr.2.symm
-  rw [gibbsState, Matrix.trace_smul, Complex.real_smul]
+  dsimp only [gibbsState]
+  rw [Matrix.trace_smul, Complex.real_smul]
   calc ((E.trace.re⁻¹ : ℝ) : ℂ) * E.trace = ((E.trace.re⁻¹ : ℝ) : ℂ) * (E.trace.re : ℂ) := by
         congr 1
     _ = 1 := by rw [← Complex.ofReal_mul, inv_mul_cancel₀ htr.1.ne', Complex.ofReal_one]
@@ -156,7 +187,8 @@ theorem quantumRelativeEntropy_gibbsState_eq_freeEnergy_add_log [Nonempty α]
     quantumRelativeEntropy ρ (gibbsState β H) =
       freeEnergy β H ρ hρ.isHermitian + Real.log (NormedSpace.exp (-(β : ℝ) • H)).trace.re := by
   have hE := exp_neg_smul_posDef β hH
-  rw [gibbsState, quantumRelativeEntropy_smul_right ρ hE
+  dsimp only [gibbsState]
+  rw [quantumRelativeEntropy_smul_right ρ hE
       (inv_pos.mpr (Complex.pos_iff.mp hE.trace_pos).1),
     hρ1, Complex.one_re, mul_one, Real.log_inv, sub_neg_eq_add,
     quantumRelativeEntropy_eq_neg_entropy_sub_trace_mul_log hρ.isHermitian,
@@ -185,11 +217,11 @@ private theorem neg_log_le_freeEnergy [Nonempty α] (β : ℝ) {H ρ : Matrix α
 theorem optimalFreeEnergy_eq_neg_log_trace_exp [Nonempty α] (β : ℝ) {H : Matrix α α ℂ}
     (hH : H.IsHermitian) :
     optimalFreeEnergy β H = -Real.log (NormedSpace.exp (-(β : ℝ) • H)).trace.re := by
-  refine le_antisymm (csInf_le ⟨_, fun _ ⟨_, hρ, hρ1, hx⟩ ↦ hx ▸ neg_log_le_freeEnergy β hH hρ hρ1⟩
-      ⟨gibbsState β H, gibbsState_posSemidef β hH, gibbsState_trace β hH,
+  refine le_antisymm (csInf_le ⟨_, fun _ ⟨_, hρ, hx⟩ ↦ hx ▸ neg_log_le_freeEnergy β hH hρ.1 hρ.2⟩
+      ⟨gibbsState β H, ⟨gibbsState_posSemidef β hH, gibbsState_trace β hH⟩,
         (freeEnergy_gibbsState_eq_neg_log β hH).symm⟩)
-    (le_csInf ⟨_, gibbsState β H, gibbsState_posSemidef β hH, gibbsState_trace β hH, rfl⟩
-      fun _ ⟨_, hρ, hρ1, hx⟩ ↦ hx ▸ neg_log_le_freeEnergy β hH hρ hρ1)
+    (le_csInf ⟨_, gibbsState β H, ⟨gibbsState_posSemidef β hH, gibbsState_trace β hH⟩, rfl⟩
+      fun _ ⟨_, hρ, hx⟩ ↦ hx ▸ neg_log_le_freeEnergy β hH hρ.1 hρ.2)
 
 /-- Every density matrix has free energy at least the optimal free energy. -/
 theorem optimalFreeEnergy_le_freeEnergy [Nonempty α] (β : ℝ) {H ρ : Matrix α α ℂ}
@@ -257,8 +289,9 @@ theorem regionMatrix_isConsistentMarginals {A B C : Finset V}
     (hAB : Disjoint A B) (hBC : Disjoint B C)
     {ρ : Matrix (Config X) (Config X) ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
     IsConsistentMarginals hAB hBC (regionMatrix ρ (A ∪ B)) (regionMatrix ρ (B ∪ C)) :=
-  ⟨regionMatrix_posSemidef X hρ (A ∪ B), by rw [trace_regionMatrix, hρ1],
-    regionMatrix_posSemidef X hρ (B ∪ C), by rw [trace_regionMatrix, hρ1], by
+  ⟨⟨regionMatrix_posSemidef X hρ (A ∪ B), by rw [trace_regionMatrix, hρ1]⟩,
+    ⟨regionMatrix_posSemidef X hρ (B ∪ C), by rw [trace_regionMatrix, hρ1]⟩, by
+      unfold restrictRight restrictLeft
       rw [partialTraceLeft_regionMatrix_union X ρ A B hAB,
         partialTraceRight_regionMatrix_union X ρ B C hBC]⟩
 
@@ -275,7 +308,7 @@ theorem medFreeEnergy_regionMatrix_eq [∀ v, Nonempty (X v)] {A B C : Finset V}
           (regionMatrix_posSemidef X hρ (A ∪ B)).isHermitian
           (regionMatrix_posSemidef X hρ (B ∪ C)).isHermitian := by
   rw [quantumRelativeEntropy_gibbsState_eq_freeEnergy_sub_optimal β hH hρ hρ1]
-  unfold mixedCMI freeEnergy medFreeEnergy; dsimp only
+  unfold mixedCMI regionEntropyOf freeEnergy medFreeEnergy regionExpect restrictRight
   rw [trace_place_mul_of_mem_supportedOperators ρ (A ∪ B) hHL,
     trace_place_mul_of_mem_supportedOperators ρ (B ∪ C) hHR,
     Matrix.mul_add, Matrix.trace_add, Complex.add_re,
@@ -312,19 +345,20 @@ theorem medFreeEnergy_bddBelow [∀ v, Nonempty (X v)] {A B C : Finset V}
     BddBelow {x : ℝ | ∃ (ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ)
       (ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ)
       (hcons : IsConsistentMarginals hAB hBC ω_AB ω_BC),
-      x = medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian} := by
+      x = medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.1.isHermitian hcons.2.1.1.isHermitian} := by
   refine ⟨-(|β| * (‖H_L‖ + ‖H_R‖)) - Real.log (Fintype.card (RegionConfig X (A ∪ B))) -
       Real.log (Fintype.card (RegionConfig X (B ∪ C))), ?_⟩
-  rintro x ⟨ω_AB, ω_BC, hcons, rfl⟩; unfold medFreeEnergy; dsimp only
+  rintro x ⟨ω_AB, ω_BC, hcons, rfl⟩
+  unfold medFreeEnergy regionExpect restrictRight
   have h1 := (abs_le.mp (abs_mul β _ ▸ mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans
-    (add_le_add (abs_re_inv_card_mul_trace_place_mul_le (A ∪ B) hcons.1 hcons.2.1 H_L)
-      (abs_re_inv_card_mul_trace_place_mul_le (B ∪ C) hcons.2.2.1 hcons.2.2.2.1 H_R)))
+    (add_le_add (abs_re_inv_card_mul_trace_place_mul_le (A ∪ B) hcons.1.1 hcons.1.2 H_L)
+      (abs_re_inv_card_mul_trace_place_mul_le (B ∪ C) hcons.2.1.1 hcons.2.1.2 H_R)))
     (abs_nonneg β))).1
-  have hSAB := vonNeumannEntropy_le_log_card hcons.1 hcons.2.1
-  have hSBC := vonNeumannEntropy_le_log_card hcons.2.2.1 hcons.2.2.2.1
+  have hSAB := vonNeumannEntropy_le_log_card hcons.1.1 hcons.1.2
+  have hSBC := vonNeumannEntropy_le_log_card hcons.2.1.1 hcons.2.1.2
   have hSB := vonNeumannEntropy_nonneg_of_posSemidef_trace_one
-    ((hcons.1.submatrix (regionUnionEquiv (β := X) hAB).symm).partialTraceLeft)
-    (by rw [Matrix.trace_partialTraceLeft, Matrix.trace_submatrix_equiv, hcons.2.1])
+    ((hcons.1.1.submatrix (regionUnionEquiv (β := X) hAB).symm).partialTraceLeft)
+    (by rw [Matrix.trace_partialTraceLeft, Matrix.trace_submatrix_equiv, hcons.1.2])
   linarith
 
 private theorem maximallyMixed_posSemidef {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n] :
@@ -345,7 +379,7 @@ theorem optimalMedFreeEnergy_le [∀ v, Nonempty (X v)] {A B C : Finset V}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
     (hcons : IsConsistentMarginals hAB hBC ω_AB ω_BC) :
     optimalMedFreeEnergy β H_L H_R hAB hBC ≤
-      medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian :=
+      medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.1.isHermitian hcons.2.1.1.isHermitian :=
   csInf_le (medFreeEnergy_bddBelow β H_L H_R hAB hBC) ⟨ω_AB, ω_BC, hcons, rfl⟩
 
 /-- Upper bounding `F⋆ - F⋆_{A:C|B}` is equivalent to bounding `F⋆ - F_{A:C|B}(ω_AB, ω_BC)`
@@ -358,7 +392,7 @@ theorem optimalFreeEnergy_sub_optimalMedFreeEnergy_le_iff [∀ v, Nonempty (X v)
         (ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ)
         (hcons : IsConsistentMarginals hAB hBC ω_AB ω_BC),
         optimalFreeEnergy β (H_L + H_R) -
-          medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian ≤
+          medFreeEnergy β H_L H_R hAB ω_AB ω_BC hcons.1.1.isHermitian hcons.2.1.1.isHermitian ≤
           Bnd := by
   refine ⟨fun h _ _ hcons ↦ by linarith [optimalMedFreeEnergy_le β H_L H_R hcons], fun h ↦ ?_⟩
   let ρ₀ : Matrix (Config X) (Config X) ℂ := (Fintype.card (Config X) : ℝ)⁻¹ • 1
@@ -533,29 +567,31 @@ theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
     (hHR : H_R = Φ.hamiltonian - H_L) {β : ℝ} (hβ : 0 ≤ β)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.1 hpart.2.2.1 ω_AB ω_BC) :
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC) :
     optimalFreeEnergy β Φ.hamiltonian -
-      medFreeEnergy β H_L H_R hpart.1 ω_AB ω_BC hcons.1.isHermitian hcons.2.2.1.isHermitian ≤
+      medFreeEnergy β H_L H_R hpart.disjoint_AB ω_AB ω_BC
+        hcons.1.1.isHermitian hcons.2.1.1.isHermitian ≤
       2 * β * ∑ i ∈ Finset.univ.filter
         (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖ := by
-  have hdisj : Disjoint A (B ∪ C) := Finset.disjoint_union_right.mpr ⟨hpart.1, hpart.2.1⟩
-  have hunion : A ∪ (B ∪ C) = Finset.univ := by rw [← Finset.union_assoc, hpart.2.2.2]
-  set ω_AB' := ω_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-    (regionUnionEquiv (β := X) hpart.1).symm
+  have hdisj : Disjoint A (B ∪ C) :=
+    Finset.disjoint_union_right.mpr ⟨hpart.disjoint_AB, hpart.disjoint_AC⟩
+  have hunion : A ∪ (B ∪ C) = Finset.univ := by rw [← Finset.union_assoc, hpart.union_eq_univ]
+  set ω_AB' := ω_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
   set σ_A := Matrix.partialTraceRight ω_AB'
   have hσA_tr : σ_A.trace = 1 := by
-    rw [Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv, hcons.2.1]
+    rw [Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv, hcons.1.2]
   set τ := place A σ_A * place (B ∪ C) ω_BC
   have hτ_psd : τ.PosSemidef :=
-    posSemidef_place_mul_place hdisj hunion (hcons.1.submatrix _).partialTraceRight hcons.2.2.1
+    posSemidef_place_mul_place hdisj hunion (hcons.1.1.submatrix _).partialTraceRight hcons.2.1.1
   have hτ_tr : τ.trace = 1 := by
-    rw [trace_place_mul_place_of_compl hdisj hunion, hσA_tr, hcons.2.2.2.1, mul_one]
+    rw [trace_place_mul_place_of_compl hdisj hunion, hσA_tr, hcons.2.1.2, mul_one]
   have hF_le := optimalFreeEnergy_le_freeEnergy β hH hτ_psd hτ_tr
   have hSτ := vonNeumannEntropy_place_mul_place hdisj hunion
-    (hcons.1.submatrix _).partialTraceRight hcons.2.2.1 hσA_tr hcons.2.2.2.1
-  have hsub := Entropy.subadditivity ω_AB' (hcons.1.submatrix _)
-    (by rw [Matrix.trace_submatrix_equiv, hcons.2.1])
-  rw [vonNeumannEntropy_submatrix_equiv _ _ hcons.1.isHermitian] at hsub
+    (hcons.1.1.submatrix _).partialTraceRight hcons.2.1.1 hσA_tr hcons.2.1.2
+  have hsub := Entropy.subadditivity ω_AB' (hcons.1.1.submatrix _)
+    (by rw [Matrix.trace_submatrix_equiv, hcons.1.2])
+  rw [vonNeumannEntropy_submatrix_equiv _ _ hcons.1.1.isHermitian] at hsub
   let eTerm : ι → ℝ := fun i ↦ if S i ⊆ A ∪ B then
     ((Fintype.card (ComplConfig X (A ∪ B)) : ℂ)⁻¹ * (place (A ∪ B) ω_AB * Φ.term i).trace).re
     else ((Fintype.card (ComplConfig X (B ∪ C)) : ℂ)⁻¹ * (place (B ∪ C) ω_BC * Φ.term i).trace).re
@@ -582,16 +618,18 @@ theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
       · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators
           (supportedOperators_mono hsubA (Φ.mem i))
         simp only [eTerm, ite_eq_left (hsubA.trans Finset.subset_union_left)]
-        rw [hMK, trace_place_union_mul_place_left hpart.1 ω_AB K, trace_mul_place,
-          regionMatrix_place_mul_place_left hdisj hunion σ_A hcons.2.2.2.1]
+        rw [hMK, trace_place_union_mul_place_left hpart.disjoint_AB ω_AB K, trace_mul_place,
+          regionMatrix_place_mul_place_left hdisj hunion σ_A hcons.2.1.2]
       · by_cases hAB_sub : S i ⊆ A ∪ B
         · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators (supportedOperators_mono
             (fun x hx ↦ (Finset.mem_union.mp (hAB_sub hx)).resolve_left (hdisjA x hx)) (Φ.mem i))
           simp only [eTerm, ite_eq_left hAB_sub]
           have hregτB : regionMatrix τ B = Matrix.partialTraceLeft ω_AB' := by
-            rw [← partialTraceRight_regionMatrix_union X τ B C hpart.2.2.1,
-              regionMatrix_place_mul_place_right hdisj hunion hσA_tr ω_BC, ← hcons.2.2.2.2]
-          rw [hMK, trace_place_union_mul_place_right hpart.1 ω_AB K, trace_mul_place, hregτB]
+            rw [← partialTraceRight_regionMatrix_union X τ B C hpart.disjoint_BC,
+              regionMatrix_place_mul_place_right hdisj hunion hσA_tr ω_BC]
+            exact hcons.2.2.symm
+          rw [hMK, trace_place_union_mul_place_right hpart.disjoint_AB ω_AB K, trace_mul_place,
+            hregτB]
         · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators (supportedOperators_mono
             (fun x hx ↦ (Finset.mem_union.mp (hunion.symm ▸ Finset.mem_univ x)).resolve_left
               (hdisjA x hx)) (Φ.mem i))
@@ -601,12 +639,14 @@ theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
     · have h1 := (abs_le.mp (abs_re_trace_mul_le_norm hτ_psd hτ_tr (Φ.term i))).2
       have h2 : -‖Φ.term i‖ ≤ eTerm i := by
         dsimp only [eTerm]; split_ifs
-        · exact (abs_le.mp (abs_re_inv_card_mul_trace_place_mul_le (A ∪ B) hcons.1 hcons.2.1 _)).1
         · exact (abs_le.mp
-            (abs_re_inv_card_mul_trace_place_mul_le (B ∪ C) hcons.2.2.1 hcons.2.2.2.1 _)).1
+            (abs_re_inv_card_mul_trace_place_mul_le (A ∪ B) hcons.1.1 hcons.1.2 _)).1
+        · exact (abs_le.mp
+            (abs_re_inv_card_mul_trace_place_mul_le (B ∪ C) hcons.2.1.1 hcons.2.1.2 _)).1
       linarith
   have hmul := mul_le_mul_of_nonneg_left (hE_med ▸ hdiff_le) hβ
-  rw [← Finset.mul_sum] at hmul; unfold freeEnergy at hF_le; unfold medFreeEnergy; dsimp only
+  rw [← Finset.mul_sum] at hmul; unfold freeEnergy at hF_le
+  unfold medFreeEnergy regionExpect restrictRight
   linarith
 
 /-- **Wolf-type area-law decoupling bound for conditional mutual information.**
@@ -621,8 +661,9 @@ theorem mixedCMI_le_relativeEntropy_add_crossing [∀ v, Nonempty (X v)]
       quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian) +
         2 * β * ∑ i ∈ Finset.univ.filter
           (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖ := by
-  have hdisj : Disjoint A (B ∪ C) := Finset.disjoint_union_right.mpr ⟨hpart.1, hpart.2.1⟩
-  have hunion : A ∪ (B ∪ C) = Finset.univ := by rw [← Finset.union_assoc, hpart.2.2.2]
+  have hdisj : Disjoint A (B ∪ C) :=
+    Finset.disjoint_union_right.mpr ⟨hpart.disjoint_AB, hpart.disjoint_AC⟩
+  have hunion : A ∪ (B ∪ C) = Finset.univ := by rw [← Finset.union_assoc, hpart.union_eq_univ]
   have hρA_tr : (regionMatrix ρ A).trace = 1 := by rw [trace_regionMatrix, hρ1]
   have hρBC_tr : (regionMatrix ρ (B ∪ C)).trace = 1 := by rw [trace_regionMatrix, hρ1]
   set τ := place A (regionMatrix ρ A) * place (B ∪ C) (regionMatrix ρ (B ∪ C))
@@ -635,14 +676,14 @@ theorem mixedCMI_le_relativeEntropy_add_crossing [∀ v, Nonempty (X v)]
   have hSτ := vonNeumannEntropy_place_mul_place hdisj hunion
     (regionMatrix_posSemidef X hρ A) (regionMatrix_posSemidef X hρ (B ∪ C)) hρA_tr hρBC_tr
   have hsub := Entropy.subadditivity
-    ((regionMatrix ρ (A ∪ B)).submatrix (regionUnionEquiv (β := X) hpart.1).symm
-      (regionUnionEquiv (β := X) hpart.1).symm)
+    ((regionMatrix ρ (A ∪ B)).submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+      (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
     ((regionMatrix_posSemidef X hρ (A ∪ B)).submatrix _)
     (by rw [Matrix.trace_submatrix_equiv, trace_regionMatrix, hρ1])
   rw [vonNeumannEntropy_submatrix_equiv _ _ (regionMatrix_posSemidef X hρ (A ∪ B)).isHermitian,
-    vonNeumannEntropy_congr (partialTraceRight_regionMatrix_union X ρ A B hpart.1) _
+    vonNeumannEntropy_congr (partialTraceRight_regionMatrix_union X ρ A B hpart.disjoint_AB) _
       (regionMatrix_posSemidef X hρ A).isHermitian,
-    vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ A B hpart.1) _
+    vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ A B hpart.disjoint_AB) _
       (Matrix.partialTraceRight_isHermitian (hρ.isHermitian.submatrix (cutEquiv X B).symm))] at hsub
   have hdiff_le : (τ * Φ.hamiltonian).trace.re - (ρ * Φ.hamiltonian).trace.re ≤
       ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)),
@@ -663,7 +704,8 @@ theorem mixedCMI_le_relativeEntropy_add_crossing [∀ v, Nonempty (X v)]
       rw [hMK, trace_mul_place, trace_mul_place,
         regionMatrix_place_mul_place_right hdisj hunion hρA_tr (regionMatrix ρ (B ∪ C))]
   have hmul := mul_le_mul_of_nonneg_left hdiff_le hβ
-  rw [← Finset.mul_sum] at hmul; unfold mixedCMI; unfold freeEnergy at hD hF_le; linarith
+  rw [← Finset.mul_sum] at hmul; unfold mixedCMI regionEntropyOf
+  unfold freeEnergy at hD hF_le; linarith
 
 private theorem vonNeumannEntropy_regionMatrix_maximallyMixed [∀ v, Nonempty (X v)] (R : Finset V) :
     vonNeumannEntropy
@@ -700,10 +742,10 @@ theorem optimalFreeEnergy_sub_optimalMedFreeEnergy_eq_zero_of_beta_mul_zero [∀
     (hHL : H_L = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B))
     (hHR : H_R = Φ.hamiltonian - H_L) (β : ℝ) (hzero : β = 0 ∨ ∀ i, Φ.term i = 0) :
     optimalFreeEnergy β Φ.hamiltonian -
-      optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1 = 0 := by
+      optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC = 0 := by
   have hsum : H_L + H_R = Φ.hamiltonian := by rw [hHR]; abel
   suffices h0 : optimalFreeEnergy 0 Φ.hamiltonian -
-      optimalMedFreeEnergy 0 H_L H_R hpart.1 hpart.2.2.1 = 0 by
+      optimalMedFreeEnergy 0 H_L H_R hpart.disjoint_AB hpart.disjoint_BC = 0 by
     rcases hzero with rfl | hΦ
     · exact h0
     · have hH0 : Φ.hamiltonian = 0 := Finset.sum_eq_zero fun i _ ↦ hΦ i
@@ -712,36 +754,37 @@ theorem optimalFreeEnergy_sub_optimalMedFreeEnergy_eq_zero_of_beta_mul_zero [∀
       have hR0 : H_R = 0 := by rw [hHR, hH0, hL0, sub_self]
       rw [show optimalFreeEnergy β Φ.hamiltonian = optimalFreeEnergy 0 Φ.hamiltonian by
             simp [optimalFreeEnergy, freeEnergy, hH0],
-        show optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1 =
-            optimalMedFreeEnergy 0 H_L H_R hpart.1 hpart.2.2.1 by
-            simp [optimalMedFreeEnergy, medFreeEnergy, hL0, hR0], h0]
+        show optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC =
+            optimalMedFreeEnergy 0 H_L H_R hpart.disjoint_AB hpart.disjoint_BC by
+            simp [optimalMedFreeEnergy, medFreeEnergy, regionExpect, hL0, hR0], h0]
   apply le_antisymm
   · rw [← hsum, optimalFreeEnergy_sub_optimalMedFreeEnergy_le_iff, hsum]
     intro _ _ hcons; simpa only [mul_zero, zero_mul] using
       optimalFreeEnergy_sub_medFreeEnergy_le_crossing hpart Φ hH hHL hHR le_rfl hcons
   · let ρ₀ : Matrix (Config X) (Config X) ℂ := (Fintype.card (Config X) : ℝ)⁻¹ • 1
-    have hcons₀ := regionMatrix_isConsistentMarginals (X := X) hpart.1 hpart.2.2.1
+    have hcons₀ := regionMatrix_isConsistentMarginals (X := X) hpart.disjoint_AB hpart.disjoint_BC
       (maximallyMixed_posSemidef (n := Config X)) (maximallyMixed_trace (n := Config X))
     have hmed_le := optimalMedFreeEnergy_le 0 H_L H_R hcons₀
     have hF_eq : optimalFreeEnergy 0 Φ.hamiltonian = -Real.log (Fintype.card (Config X)) := by
       rw [optimalFreeEnergy_eq_neg_log_trace_exp 0 hH, neg_zero, zero_smul, NormedSpace.exp_zero,
         Matrix.trace_one, Complex.natCast_re]
-    have hmed_eq : medFreeEnergy 0 H_L H_R hpart.1 (regionMatrix ρ₀ (A ∪ B))
-        (regionMatrix ρ₀ (B ∪ C)) hcons₀.1.isHermitian hcons₀.2.2.1.isHermitian =
+    have hmed_eq : medFreeEnergy 0 H_L H_R hpart.disjoint_AB (regionMatrix ρ₀ (A ∪ B))
+        (regionMatrix ρ₀ (B ∪ C)) hcons₀.1.1.isHermitian hcons₀.2.1.1.isHermitian =
         -Real.log (Fintype.card (Config X)) := by
-      unfold medFreeEnergy; dsimp only
+      unfold medFreeEnergy regionExpect restrictRight
       have hnz : ∀ R : Finset V, (Fintype.card (RegionConfig X R) : ℝ) ≠ 0 :=
         fun _ ↦ Nat.cast_ne_zero.mpr Fintype.card_ne_zero
       rw [zero_mul, zero_sub,
-        vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ₀ A B hpart.1) _
+        vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ₀ A B hpart.disjoint_AB) _
           (regionMatrix_posSemidef X (maximallyMixed_posSemidef (n := Config X)) B).isHermitian,
         vonNeumannEntropy_regionMatrix_maximallyMixed (A ∪ B),
         vonNeumannEntropy_regionMatrix_maximallyMixed (B ∪ C),
         vonNeumannEntropy_regionMatrix_maximallyMixed B,
-        (Fintype.card_congr (regionUnionEquiv (β := X) hpart.1)).trans (Fintype.card_prod _ _),
+        (Fintype.card_congr (regionUnionEquiv (β := X) hpart.disjoint_AB)).trans
+          (Fintype.card_prod _ _),
         (Fintype.card_congr (bipartitionEquiv (X := X)
-          (Finset.disjoint_union_right.mpr ⟨hpart.1, hpart.2.1⟩)
-          (by rw [← Finset.union_assoc, hpart.2.2.2]))).trans (Fintype.card_prod _ _),
+          (Finset.disjoint_union_right.mpr ⟨hpart.disjoint_AB, hpart.disjoint_AC⟩)
+          (by rw [← Finset.union_assoc, hpart.union_eq_univ]))).trans (Fintype.card_prod _ _),
         Nat.cast_mul, Nat.cast_mul, Real.log_mul (hnz A) (hnz B),
         Real.log_mul (hnz A) (hnz (B ∪ C))]; ring
     linarith

@@ -45,7 +45,7 @@ theorem med_freeEnergy_gap_le_sinh_integral
     (hHL : H_L ∈ supportedOperators X (A ∪ B)) (hHR : H_R ∈ supportedOperators X (B ∪ C))
     (hHL_herm : H_L.IsHermitian) (hHR_herm : H_R.IsHermitian) :
     optimalFreeEnergy β (H_L + H_R) -
-        optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1 ≤
+        optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC ≤
       ∫ t : ℝ, (Real.pi / Real.sinh (Real.pi * t) ^ 2) *
         Real.log (orderedNorm A B C
           (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • (H_L + H_R)))) := by
@@ -53,13 +53,14 @@ theorem med_freeEnergy_gap_le_sinh_integral
   have hH : H.IsHermitian := hHL_herm.add hHR_herm
   let g : ℝ → ℝ := fun t ↦ Real.log (orderedNorm A B C
     (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • H)))
-  refine optimalFreeEnergy_sub_optimalMedFreeEnergy_le_of_posDef β H_L H_R hpart.1 hpart.2.2.1
-    _ fun ω_AB ω_BC hcons hω_AB hω_BC ↦ ?_
+  refine optimalFreeEnergy_sub_optimalMedFreeEnergy_le_of_posDef β H_L H_R
+    hpart.disjoint_AB hpart.disjoint_BC _ fun ω_AB ω_BC hcons hω_AB hω_BC ↦ ?_
   obtain ⟨K, hK, hquad⟩ :=
     log_orderedNorm_exp_quadratic_near_zero hpart β hHL hHR hHL_herm hHR_herm
-  have hdiff := differentiable_medStripFun (C := C) hpart.1 β H ω_AB ω_BC
+  have hdiff := differentiable_medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC
   have hleft : ∀ t : ℝ,
-      ‖medStripFun (C := C) hpart.1 β H ω_AB ω_BC (t * Complex.I)‖ ≤ Real.exp (g t) := by
+      ‖medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC (t * Complex.I)‖ ≤
+        Real.exp (g t) := by
     intro t
     have hpos : 0 < orderedNorm A B C
         (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • H)) :=
@@ -67,11 +68,12 @@ theorem med_freeEnergy_gap_le_sinh_integral
     simpa only [g, Real.exp_log hpos] using
       norm_medStripFun_im_le hpart β hH hcons hω_AB hω_BC t
   have hbound := Complex.strip_deriv_le_sinh_integral
-    (f := medStripFun (C := C) hpart.1 β H ω_AB ω_BC) (g := g)
+    (f := medStripFun (C := C) hpart.disjoint_AB β H ω_AB ω_BC) (g := g)
     (d := ((optimalFreeEnergy β H -
-      medFreeEnergy β H_L H_R hpart.1 ω_AB ω_BC hω_AB.isHermitian hω_BC.isHermitian : ℝ) : ℂ))
+      medFreeEnergy β H_L H_R hpart.disjoint_AB ω_AB ω_BC
+        hω_AB.isHermitian hω_BC.isHermitian : ℝ) : ℂ))
     hdiff.differentiableOn hdiff.continuous.continuousOn
-    (medStripFun_bounded_on_strip (C := C) hpart.1 β H ω_AB ω_BC)
+    (medStripFun_bounded_on_strip (C := C) hpart.disjoint_AB β H ω_AB ω_BC)
     (norm_medStripFun_half_add_im_le hpart β hH hcons hω_AB hω_BC) hleft
     (continuous_log_orderedNorm_exp hpart β hH)
     (log_orderedNorm_exp_nonneg hpart β hH)
@@ -211,7 +213,7 @@ private theorem split_hamiltonian_props
     refine Subalgebra.sum_mem _ fun i hi ↦ ?_
     have hnot : ¬ S i ⊆ A ∪ B := (Finset.mem_filter.mp hi).2
     have hsub : S i ⊆ B ∪ C :=
-      (subset_union_of_diam_lt_regionDist hpart.2.2.2 (hDiam i) hdist).resolve_left hnot
+      (subset_union_of_diam_lt_regionDist hpart.union_eq_univ (hDiam i) hdist).resolve_left hnot
     exact supportedOperators_mono hsub (Φ.mem i)
   have hHL_herm : H_L.IsHermitian := by
     dsimp only [H_L]
@@ -250,7 +252,7 @@ private theorem med_freeEnergy_gap_le_crossing_explicit [∀ x, Nonempty (X x)]
     let H_L := Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B)
     let H_R := Φ.hamiltonian - H_L
     optimalFreeEnergy β Φ.hamiltonian -
-        optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1 ≤
+        optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC ≤
       2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card := by
   intro H_L H_R
   have hsum : H_L + H_R = Φ.hamiltonian := add_sub_cancel H_L Φ.hamiltonian
@@ -313,7 +315,7 @@ private theorem sinh_integral_locality_le [∀ x, Nonempty (X x)]
           (A_coeff * v ^ 2 * Real.exp (-(v * T))) *
             (Real.pi * t ^ 2 / Real.sinh (Real.pi * t) ^ 2) := by
       intro t ht
-      have hloc := (orderedNorm_exp_le_locality hdim hpart.2.2.2 hr hdist Φ hHerm hDiam
+      have hloc := (orderedNorm_exp_le_locality hdim hpart.union_eq_univ hr hdist Φ hHerm hDiam
         hJ hβ hβJ hBudget t).trans
         (mul_le_mul_of_nonneg_left (min_le_right _ _) hA_nn)
       have habs : |t| ≤ T := abs_le.mpr ht
@@ -352,7 +354,7 @@ private theorem sinh_integral_locality_le [∀ x, Nonempty (X x)]
         (Real.pi / Real.sinh (Real.pi * t) ^ 2) * g t ≤
           (A_coeff * v) * (Real.pi * |t| / Real.sinh (Real.pi * t) ^ 2) := by
       intro t _
-      have hloc := (orderedNorm_exp_le_locality hdim hpart.2.2.2 hr hdist Φ hHerm hDiam
+      have hloc := (orderedNorm_exp_le_locality hdim hpart.union_eq_univ hr hdist Φ hHerm hDiam
         hJ hβ hβJ hBudget t).trans
         (mul_le_mul_of_nonneg_left (min_le_left _ _) hA_nn)
       calc (Real.pi / Real.sinh (Real.pi * t) ^ 2) * g t
@@ -386,7 +388,7 @@ theorem med_freeEnergy_gap_le_explicit [∀ x, Nonempty (X x)]
     let H_L := Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B)
     let H_R := Φ.hamiltonian - H_L
     optimalFreeEnergy β Φ.hamiltonian -
-        optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1 ≤
+        optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC ≤
       globalMarkovPrefactor D d r_H * (1 + β * J) * (boxBoundary A).card *
         (β * J / (1 + β * J)) ^ (globalMarkovDecayRate D d r_H * (regionDist A C : ℝ)) := by
   intro H_L H_R
@@ -420,7 +422,7 @@ theorem med_freeEnergy_gap_le_explicit [∀ x, Nonempty (X x)]
         le_max_left _ _
       have hfac_nn : 0 ≤ (1 + β * J) * (boxBoundary A).card := by positivity
       calc optimalFreeEnergy β Φ.hamiltonian -
-              optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1
+              optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC
           ≤ 22 * localityPrefactor D d r_H * localityVelocityFactor D d r_H *
               (1 + β * J) * (boxBoundary A).card * Real.exp (-(T / 2)) := hprop1.trans hloc
         _ ≤ M * (1 + β * J) * (boxBoundary A).card * Real.exp (-(T / 2)) := by
@@ -436,7 +438,7 @@ theorem med_freeEnergy_gap_le_explicit [∀ x, Nonempty (X x)]
         exact Real.one_le_exp (by linarith)
       have hM2 : 2 * ((2 * r_H + 1) ^ D : ℝ) * Real.exp (1 / 2) ≤ M := le_max_right _ _
       calc optimalFreeEnergy β Φ.hamiltonian -
-              optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1
+              optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC
           ≤ 2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card := hcross
         _ ≤ 2 * ((2 * r_H + 1) ^ D : ℝ) * (1 + β * J) * (boxBoundary A).card := by
             have : β * J ≤ 1 + β * J := by linarith
@@ -477,7 +479,7 @@ theorem conditionalMutualInformation_le_relativeEntropy_add_explicit [∀ x, Non
   · have ⟨hsum, hHL_supp, hHR_supp, _, _⟩ :=
       split_hamiltonian_props hpart hdist Φ hHerm hDiam
     have hH : Φ.hamiltonian.IsHermitian := Φ.isHermitian_hamiltonian hHerm
-    have hmed := mixedCMI_sub_relativeEntropy_le_med_gap hpart.1 hpart.2.2.1 β
+    have hmed := mixedCMI_sub_relativeEntropy_le_med_gap hpart.disjoint_AB hpart.disjoint_BC β
       (hsum.symm ▸ hH) hHL_supp hHR_supp hρ hρ1
     rw [hsum] at hmed
     have hgap := med_freeEnergy_gap_le_explicit hdim hpart hr hdist Φ hHerm hDiam hβ hJ hBudget
@@ -526,27 +528,27 @@ theorem med_freeEnergy_gap_le (D d r_H : ℕ) (hr : 1 ≤ r_H) :
       ∀ (a b : Fin D → ℤ)
         (X : integerBox a b → Type)
         [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] [∀ x, Nonempty (X x)]
-        (_hdim : ∀ x, Fintype.card (X x) ≤ d)
         (A B C : Finset (integerBox a b))
-        (hpart : IsTripartition A B C)
-        (_hr_dist : r_H < regionDist A C)
         {ι : Type} [Fintype ι]
         (S : ι → Finset (integerBox a b))
         (Φ : Interaction X S)
-        (_hHerm : ∀ i, (Φ.term i).IsHermitian)
-        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-        (β J : ℝ) (_hβ : 0 ≤ β) (_hJ : 0 ≤ J)
-        (_hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J),
+        (β J : ℝ),
+        (∀ x, Fintype.card (X x) ≤ d) →
+        (hpart : IsTripartition A B C) →
+        r_H < regionDist A C →
+        IsLocalHamiltonian r_H J Φ →
+        0 ≤ β → 0 ≤ J →
         let H_L := Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B)
         let H_R := Φ.hamiltonian - H_L
         optimalFreeEnergy β Φ.hamiltonian -
-          optimalMedFreeEnergy β H_L H_R hpart.1 hpart.2.2.1 ≤
+          optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC ≤
           M * (1 + β * J) * (boxBoundary A).card *
             (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ)) :=
   ⟨globalMarkovPrefactor D d r_H, globalMarkovPrefactor_pos D d r_H,
     globalMarkovDecayRate D d r_H, globalMarkovDecayRate_pos D d r_H,
-    fun _ _ _ _ _ _ hdim _ _ _ hpart hr_dist _ _ _ Φ hHerm hDiam _ _ hβ hJ hBudget ↦
-      med_freeEnergy_gap_le_explicit hdim hpart hr hr_dist Φ hHerm hDiam hβ hJ hBudget⟩
+    fun _ _ _ _ _ _ _ _ _ _ _ _ Φ _ _ hdim hpart hr_dist hH hβ hJ ↦
+      med_freeEnergy_gap_le_explicit hdim hpart hr hr_dist Φ
+        hH.hermitian hH.diam_le hβ hJ hH.budget_le⟩
 
 /-- **Theorem 2** (`thm:arbitrary`, Conditional mutual information of arbitrary states).
 Under the same assumptions and with the same constants `M, c > 0` depending only on `D, d, r_H`,
@@ -557,26 +559,25 @@ theorem conditionalMutualInformation_le_relativeEntropy_add (D d r_H : ℕ) (hr 
       ∀ (a b : Fin D → ℤ)
         (X : integerBox a b → Type)
         [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] [∀ x, Nonempty (X x)]
-        (_hdim : ∀ x, Fintype.card (X x) ≤ d)
         (A B C : Finset (integerBox a b))
-        (_hpart : IsTripartition A B C)
         {ι : Type} [Fintype ι]
         (S : ι → Finset (integerBox a b))
         (Φ : Interaction X S)
-        (_hHerm : ∀ i, (Φ.term i).IsHermitian)
-        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-        (β J : ℝ) (_hβ : 0 ≤ β) (_hJ : 0 ≤ J)
-        (_hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J)
-        (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.PosSemidef) (_hρ1 : ρ.trace = 1),
-        mixedCMI ρ hρ.isHermitian A B C ≤
-          quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian) +
-            M * (1 + β * J) * (boxBoundary A).card *
-              (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ)) :=
+        (β J : ℝ),
+        (∀ x, Fintype.card (X x) ≤ d) →
+        IsTripartition A B C →
+        IsLocalHamiltonian r_H J Φ →
+        0 ≤ β → 0 ≤ J →
+        ∀ (ρ : Matrix (Config X) (Config X) ℂ) (hρ : IsDensityMatrix ρ),
+          mixedCMI ρ hρ.1.isHermitian A B C ≤
+            quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian) +
+              M * (1 + β * J) * (boxBoundary A).card *
+                (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ)) :=
   ⟨globalMarkovPrefactor D d r_H, globalMarkovPrefactor_pos D d r_H,
     globalMarkovDecayRate D d r_H, globalMarkovDecayRate_pos D d r_H,
-    fun _ _ _ _ _ _ hdim _ _ _ hpart _ _ _ Φ hHerm hDiam _ _ hβ hJ hBudget ρ hρ hρ1 ↦
+    fun _ _ _ _ _ _ _ _ _ _ _ _ Φ _ _ hdim hpart hH hβ hJ ρ hρ ↦
       conditionalMutualInformation_le_relativeEntropy_add_explicit
-        hdim hpart hr Φ hHerm hDiam hβ hJ hBudget ρ hρ hρ1⟩
+        hdim hpart hr Φ hH.hermitian hH.diam_le hβ hJ hH.budget_le ρ hρ.1 hρ.2⟩
 
 /-- **Theorem 1** (`thm:cmi`, Decay of conditional mutual information).
 For any finite box `Λ ⊆ ℤ^D`, local Hilbert spaces of dimension at most `d`, tripartition
@@ -589,27 +590,26 @@ theorem gibbsState_conditionalMutualInformation_le (D d r_H : ℕ) (hr : 1 ≤ r
       ∀ (a b : Fin D → ℤ)
         (X : integerBox a b → Type)
         [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] [∀ x, Nonempty (X x)]
-        (_hdim : ∀ x, Fintype.card (X x) ≤ d)
         (A B C : Finset (integerBox a b))
-        (_hpart : IsTripartition A B C)
         {ι : Type} [Fintype ι]
         (S : ι → Finset (integerBox a b))
         (Φ : Interaction X S)
-        (hHerm : ∀ i, (Φ.term i).IsHermitian)
-        (_hDiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-        (β J : ℝ) (_hβ : 0 ≤ β) (_hJ : 0 ≤ J)
-        (_hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J),
+        (β J : ℝ),
+        (∀ x, Fintype.card (X x) ≤ d) →
+        IsTripartition A B C →
+        (hH : IsLocalHamiltonian r_H J Φ) →
+        0 ≤ β → 0 ≤ J →
         mixedCMI (gibbsState β Φ.hamiltonian)
-          (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hHerm)) A B C ≤
+          (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hH.hermitian)) A B C ≤
           M * (1 + β * J) * (boxBoundary A).card *
             (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ)) := by
   refine ⟨globalMarkovPrefactor D d r_H, globalMarkovPrefactor_pos D d r_H,
     globalMarkovDecayRate D d r_H, globalMarkovDecayRate_pos D d r_H,
-    fun a b X _ _ _ hdim A B C hpart ι _ S Φ hHerm hDiam β J hβ hJ hBudget ↦ ?_⟩
-  have hH : Φ.hamiltonian.IsHermitian := Φ.isHermitian_hamiltonian hHerm
+    fun a b X _ _ _ A B C ι _ S Φ β J hdim hpart hH hβ hJ ↦ ?_⟩
+  have hHam : Φ.hamiltonian.IsHermitian := Φ.isHermitian_hamiltonian hH.hermitian
   have h := conditionalMutualInformation_le_relativeEntropy_add_explicit
-    hdim hpart hr Φ hHerm hDiam hβ hJ hBudget
-    (gibbsState β Φ.hamiltonian) (gibbsState_posSemidef β hH) (gibbsState_trace β hH)
+    hdim hpart hr Φ hH.hermitian hH.diam_le hβ hJ hH.budget_le
+    (gibbsState β Φ.hamiltonian) (gibbsState_posSemidef β hHam) (gibbsState_trace β hHam)
   rwa [quantumRelativeEntropy_self, zero_add] at h
 
 end ManyBody.GlobalMarkov

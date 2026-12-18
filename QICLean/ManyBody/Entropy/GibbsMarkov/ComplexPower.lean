@@ -127,7 +127,8 @@ theorem cfc_log_gibbsState [Nonempty α] (β : ℝ) {H : Matrix α α ℂ} (hH :
   have hE_pd : E.PosDef := (hH.smul (IsSelfAdjoint.all (-β))).posDef_exp
   have hZ : 0 < E.trace.re := (Complex.pos_iff.mp hE_pd.trace_pos).1
   have h1 : gibbsState β H = ((E.trace.re⁻¹ : ℝ) • (1 : Matrix α α ℂ)) * E := by
-    rw [gibbsState, Matrix.smul_mul, Matrix.one_mul]
+    dsimp only [gibbsState]
+    rw [Matrix.smul_mul, Matrix.one_mul]
   have hsc_pd : ((E.trace.re⁻¹ : ℝ) • (1 : Matrix α α ℂ)).PosDef :=
     Matrix.PosDef.one.smul (inv_pos.mpr hZ)
   have hcomm : Commute ((E.trace.re⁻¹ : ℝ) • (1 : Matrix α α ℂ)) E :=
@@ -564,7 +565,7 @@ private def tripartEquiv {A B C : Finset V} (hpart : IsTripartition A B C) :
     if hA : v ∈ A then p.1 ⟨v, hA⟩
     else if hB : v ∈ B then p.2.1 ⟨v, hB⟩
     else p.2.2 ⟨v, by
-      have hv : v ∈ A ∪ B ∪ C := hpart.2.2.2.symm ▸ Finset.mem_univ v
+      have hv : v ∈ A ∪ B ∪ C := hpart.union_eq_univ.symm ▸ Finset.mem_univ v
       simp only [Finset.mem_union] at hv
       tauto⟩
   left_inv σ := by funext v; dsimp only; split_ifs <;> rfl
@@ -572,10 +573,10 @@ private def tripartEquiv {A B C : Finset V} (hpart : IsTripartition A B C) :
     rcases p with ⟨a, b, c⟩
     refine Prod.ext (funext fun v ↦ ?_) (Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_))
     · simp [v.property]
-    · have hnotA : v.val ∉ A := fun h ↦ Finset.disjoint_left.mp hpart.1 h v.property
+    · have hnotA : v.val ∉ A := fun h ↦ Finset.disjoint_left.mp hpart.disjoint_AB h v.property
       simp [hnotA, v.property]
-    · have hnotA : v.val ∉ A := fun h ↦ Finset.disjoint_left.mp hpart.2.1 h v.property
-      have hnotB : v.val ∉ B := fun h ↦ Finset.disjoint_left.mp hpart.2.2.1 h v.property
+    · have hnotA : v.val ∉ A := fun h ↦ Finset.disjoint_left.mp hpart.disjoint_AC h v.property
+      have hnotB : v.val ∉ B := fun h ↦ Finset.disjoint_left.mp hpart.disjoint_BC h v.property
       simp [hnotA, hnotB]
 
 /-- Embed a matrix on `B` into `A ∪ B` as `1_A ⊗ M`. -/
@@ -663,16 +664,16 @@ private theorem place_AB_tripartEquiv_symm {A B C : Finset V} (hpart : IsTripart
     place (A ∪ B) M ((tripartEquiv hpart).symm (a, b, c))
         ((tripartEquiv hpart).symm (a', b', c')) =
       if c = c' then
-        M ((regionUnionEquiv (β := X) hpart.1).symm (a, b))
-          ((regionUnionEquiv (β := X) hpart.1).symm (a', b'))
+        M ((regionUnionEquiv (β := X) hpart.disjoint_AB).symm (a, b))
+          ((regionUnionEquiv (β := X) hpart.disjoint_AB).symm (a', b'))
       else 0 := by
   rw [place_apply]
   have hiff : (∀ v ∉ A ∪ B, (tripartEquiv hpart).symm (a, b, c) v =
       (tripartEquiv hpart).symm (a', b', c') v) ↔ c = c' := by
     constructor
     · intro h; funext v
-      have hnotA : v.val ∉ A := fun hv ↦ Finset.disjoint_left.mp hpart.2.1 hv v.property
-      have hnotB : v.val ∉ B := fun hv ↦ Finset.disjoint_left.mp hpart.2.2.1 hv v.property
+      have hnotA : v.val ∉ A := fun hv ↦ Finset.disjoint_left.mp hpart.disjoint_AC hv v.property
+      have hnotB : v.val ∉ B := fun hv ↦ Finset.disjoint_left.mp hpart.disjoint_BC hv v.property
       have h1 := h v.val (by simp [hnotA, hnotB])
       simpa [tripartEquiv, hnotA, hnotB] using h1
     · rintro rfl v hv
@@ -691,30 +692,30 @@ private theorem place_BC_tripartEquiv_symm {A B C : Finset V} (hpart : IsTripart
     place (B ∪ C) M ((tripartEquiv hpart).symm (a, b, c))
         ((tripartEquiv hpart).symm (a', b', c')) =
       if a = a' then
-        M ((regionUnionEquiv (β := X) hpart.2.2.1).symm (b, c))
-          ((regionUnionEquiv (β := X) hpart.2.2.1).symm (b', c'))
+        M ((regionUnionEquiv (β := X) hpart.disjoint_BC).symm (b, c))
+          ((regionUnionEquiv (β := X) hpart.disjoint_BC).symm (b', c'))
       else 0 := by
   rw [place_apply]
   have hiff : (∀ v ∉ B ∪ C, (tripartEquiv hpart).symm (a, b, c) v =
       (tripartEquiv hpart).symm (a', b', c') v) ↔ a = a' := by
     constructor
     · intro h; funext v
-      have hnotB : v.val ∉ B := fun hv ↦ Finset.disjoint_left.mp hpart.1 v.property hv
-      have hnotC : v.val ∉ C := fun hv ↦ Finset.disjoint_left.mp hpart.2.1 v.property hv
+      have hnotB : v.val ∉ B := fun hv ↦ Finset.disjoint_left.mp hpart.disjoint_AB v.property hv
+      have hnotC : v.val ∉ C := fun hv ↦ Finset.disjoint_left.mp hpart.disjoint_AC v.property hv
       have h1 := h v.val (by simp [hnotB, hnotC])
       simpa [tripartEquiv, v.property] using h1
     · rintro rfl v hv
       simp only [Finset.mem_union, not_or] at hv
       have hvA : v ∈ A := by
-        have hu : v ∈ A ∪ B ∪ C := hpart.2.2.2.symm ▸ Finset.mem_univ v
+        have hu : v ∈ A ∪ B ∪ C := hpart.union_eq_univ.symm ▸ Finset.mem_univ v
         simp only [Finset.mem_union] at hu; tauto
       simp [tripartEquiv, hvA]
   refine if_congr hiff ?_ rfl
   congr 1 <;> funext v <;>
     (have hnotA : v.val ∉ A := by
       rcases Finset.mem_union.mp v.property with hvB | hvC
-      · exact fun hvA ↦ Finset.disjoint_left.mp hpart.1 hvA hvB
-      · exact fun hvA ↦ Finset.disjoint_left.mp hpart.2.1 hvA hvC
+      · exact fun hvA ↦ Finset.disjoint_left.mp hpart.disjoint_AB hvA hvB
+      · exact fun hvA ↦ Finset.disjoint_left.mp hpart.disjoint_AC hvA hvC
      by_cases hvB : v.val ∈ B <;> simp [tripartEquiv, regionUnionEquiv, hnotA, hvB])
 
 /-- Core tripartition trace factorization:
@@ -724,14 +725,14 @@ theorem trace_place_AB_mul_place_BC [∀ v, Fintype (X v)] {A B C : Finset V}
     (X_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ)
     (Y_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ) :
     (place (A ∪ B) X_AB * place (B ∪ C) Y_BC).trace =
-      (Matrix.partialTraceLeft (X_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-          (regionUnionEquiv (β := X) hpart.1).symm) *
-        Matrix.partialTraceRight (Y_BC.submatrix (regionUnionEquiv (β := X) hpart.2.2.1).symm
-          (regionUnionEquiv (β := X) hpart.2.2.1).symm)).trace := by
-  set X' := X_AB.submatrix (regionUnionEquiv (β := X) hpart.1).symm
-    (regionUnionEquiv (β := X) hpart.1).symm
-  set Y' := Y_BC.submatrix (regionUnionEquiv (β := X) hpart.2.2.1).symm
-    (regionUnionEquiv (β := X) hpart.2.2.1).symm
+      (Matrix.partialTraceLeft (X_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+          (regionUnionEquiv (β := X) hpart.disjoint_AB).symm) *
+        Matrix.partialTraceRight (Y_BC.submatrix (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
+          (regionUnionEquiv (β := X) hpart.disjoint_BC).symm)).trace := by
+  set X' := X_AB.submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
+  set Y' := Y_BC.submatrix (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
+    (regionUnionEquiv (β := X) hpart.disjoint_BC).symm
   rw [← Matrix.trace_submatrix_equiv (tripartEquiv hpart).symm,
     ← Matrix.submatrix_mul_equiv _ _ _ (tripartEquiv hpart).symm]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.submatrix_apply,

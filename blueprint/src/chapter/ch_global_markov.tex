@@ -1148,24 +1148,38 @@ entropy decomposition (MED) over consistent marginal pairs, the complex matrix
 powers and tripartition trace identities, and the holomorphic strip function
 used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
 
-\begin{definition}[Tripartitions, Gibbs states, and MED free energy]
+\begin{definition}[Tripartitions, local Hamiltonians, Gibbs states, and MED free energy]
     \label{def:gm_gibbs_and_med}
     \lean{ManyBody.GlobalMarkov.IsTripartition,
-        ManyBody.GlobalMarkov.gibbsState, ManyBody.GlobalMarkov.freeEnergy,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian,
+        ManyBody.GlobalMarkov.IsDensityMatrix,
+        ManyBody.GlobalMarkov.gibbsState,
+        ManyBody.GlobalMarkov.regionEntropyOf,
+        ManyBody.GlobalMarkov.freeEnergy,
         ManyBody.GlobalMarkov.optimalFreeEnergy,
         ManyBody.GlobalMarkov.mixedCMI,
+        ManyBody.GlobalMarkov.restrictRight,
+        ManyBody.GlobalMarkov.restrictLeft,
+        ManyBody.GlobalMarkov.regionExpect,
         ManyBody.GlobalMarkov.IsConsistentMarginals,
         ManyBody.GlobalMarkov.medFreeEnergy,
         ManyBody.GlobalMarkov.optimalMedFreeEnergy}
     \leanok
-    \uses{def:von_neumann_entropy, thm:sites_supported_subalgebra}
+    \uses{def:gm_integer_box, def:dynamics_interaction,
+        def:von_neumann_entropy, thm:sites_supported_subalgebra}
     A tripartition $(A, B, C)$ of a finite site set $V$ consists of pairwise
-    disjoint subsets $A, B, C \subseteq V$ with $A \cup B \cup C = V$. For a
-    Hermitian Hamiltonian $H$ and $\beta \in \R$, the quantum Gibbs state is
-    $\sigma_\beta(H) = e^{-\beta H} / \tr(e^{-\beta H})$, the Helmholtz free
-    energy of a Hermitian operator $\rho$ is
+    disjoint subsets $A, B, C \subseteq V$ with $A \cup B \cup C = V$. On a
+    finite integer box $\Lambda \subseteq \Z^D$, a local Hamiltonian of range
+    $r_H$ and on-site interaction strength $J$ is an interaction
+    $\Phi$ whose terms are Hermitian, have support $\ell^1$-diameter at most
+    $r_H$, and satisfy $\sum_{i : x \in S_i} \|h_i\| \le J$ for every
+    $x \in \Lambda$. A density matrix is a positive semidefinite operator with
+    unit trace. For a Hermitian Hamiltonian $H$ and $\beta \in \R$, the quantum
+    Gibbs state is $\sigma_\beta(H) = e^{-\beta H} / \tr(e^{-\beta H})$, the
+    Helmholtz free energy of a Hermitian operator $\rho$ is
     $F(\rho) = \beta \re\tr(\rho H) - S(\rho)$, and the optimal free energy is
-    $F^\star = \inf_{\rho} F(\rho)$ over all density matrices $\rho$. The
+    $F^\star = \inf_{\rho} F(\rho)$ over all density matrices $\rho$. Writing
+    $S(\rho_R)$ for the regional von Neumann entropy on $R \subseteq V$, the
     conditional mutual information of $\rho$ is
     \begin{align}
         I(A : C \mid B)_\rho
@@ -1173,18 +1187,19 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
         \notag
     \end{align}
     A pair $(\omega_{AB}, \omega_{BC})$ of density matrices on $A \cup B$ and
-    $B \cup C$ is consistent when $\tr_A(\omega_{AB}) = \tr_C(\omega_{BC})$
-    (denoted $\omega_B$). Given $H_L \in \mc{A}_{A \cup B}$ and
-    $H_R \in \mc{A}_{B \cup C}$, the MED free energy is
+    $B \cup C$ is consistent when their $B$-marginals
+    $\omega_{AB}|_B = \tr_A(\omega_{AB})$ and
+    $\omega_{BC}|_B = \tr_C(\omega_{BC})$ agree (denoted $\omega_B$). Given
+    $H_L \in \mc{A}_{A \cup B}$ and $H_R \in \mc{A}_{B \cup C}$, denoting by
+    $\omega(O) = |\mathrm{Config}_{R^c}|^{-1} \re\tr(\operatorname{place}_R(\omega) O)$
+    the regional expectation on $R$, the MED free energy is
     \begin{align}
         F_{A:C|B}(\omega_{AB}, \omega_{BC})
-        = \beta\bigl(\tr(\omega_{AB} K_L) + \tr(\omega_{BC} K_R)\bigr)
+        = \beta\bigl(\omega_{AB}(H_L) + \omega_{BC}(H_R)\bigr)
         - \bigl(S(\omega_{AB}) + S(\omega_{BC}) - S(\omega_B)\bigr),
         \label{eq:gm_med_free_energy}
     \end{align}
-    where $H_L = \operatorname{place}_{A \cup B}(K_L)$ and
-    $H_R = \operatorname{place}_{B \cup C}(K_R)$ (expressed in terms of
-    normalized full-space traces), and the optimal MED free energy is
+    and the optimal MED free energy is
     $F^\star_{A:C|B} = \inf F_{A:C|B}(\omega_{AB}, \omega_{BC})$ over all
     consistent marginal pairs.
 \end{definition}
