@@ -1,0 +1,96 @@
+# Open Problems
+
+This file lists conjectures and open problems of quantum information theory
+whose statements use only the notions of this library, together with what the
+library proves about each. It is an entry point for contributors: a problem
+listed as open has no proof in the library, and, as far as the status column
+records, none in the literature.
+
+Problems on tensor networks and on specific many-body models are kept in the
+companion file of TNLean, `docs/open_problems.md` there.
+
+## How to read the status column
+
+Statuses were last reviewed on 19 December 2026.
+
+- **Open**: no proof or refutation is known to the maintainers.
+- **Announced**: a proof or refutation has been made public and has not been
+  checked here. The entry names the announcement.
+- **Proved**: a Lean proof exists. The entry names the library and the
+  declaration.
+
+A status other than "proved" is a report about the literature, not a
+mathematical claim of this repository. Correct an entry by a pull request
+that cites the source.
+
+## How to contribute
+
+- A conjecture is stated once, as a definition `def XConjecture : Prop` whose
+  docstring cites the passage of the source and records every identification
+  between the source's definitions and the library's. It is settled by a
+  theorem proving `XConjecture` or `¬ XConjecture`. No `sorry` and no `axiom`
+  is used to state it.
+- Statements follow the faithfulness rule of `CLAUDE.md`: no hypothesis absent
+  from the source. Where the source leaves a degenerate case undecided, the
+  choice is recorded by a note under `docs/paper-gaps/`.
+- A question such as "which is the optimal bound" has no single formal
+  statement. A contribution states the bound it proves and proves it.
+- A result that rests on a finite computation is accepted when the kernel
+  checks the computation: exact rational or algebraic data, checked by
+  `decide`, `norm_num` or a verified checker, with no `native_decide`.
+- A conjecture settled in a library that depends on this one stays stated
+  here; the entry below names the downstream proof.
+
+## Conjectures stated in the library
+
+All are in `QICLean/Channel/Entanglement/Conjectures.lean`, namespace
+`QuantumInfo`, and in the blueprint section on conjectures on positive
+partial transposes.
+
+| Declaration | Source | Status |
+|---|---|---|
+| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refutation announced: a trace-preserving map on $\mathcal{M}_{21}$ (`openai/math`, manuscript of 27 September 2026, with a Lean statement and proof in that collection). True for $d=3$. The negation is not proved in this library. |
+| `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refutation announced: maps $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ (same manuscript). The negation is not proved in this library. |
+| `PPTSchmidtNumberConjecture` | arXiv:1807.01266, Conjecture 2.1 | True for $d=2,3$. Proofs for $d=4$ announced (arXiv:2612.11228, arXiv:2612.24949). Open for $d\ge5$. |
+| `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_bound_entangled_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. |
+| `WernerQutritUndistillabilityConjecture` | arXiv:quant-ph/9910022, Section VI | Open. The states covered by arXiv:2611.34921 lie near the boundary of the states with positive partial transpose. |
+
+The library proves `PPTSquaredConjecture` from
+`PPTSquaredCompositionConjecture`, and `NPTBoundEntanglementConjecture` from
+`WernerQutritUndistillabilityConjecture`.
+
+## Open problems not yet stated
+
+The notions needed are in the library unless the entry says otherwise.
+
+| Problem | Source | Status |
+|---|---|---|
+| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open; at least $4$. |
+| Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
+| The optimal bound on the least length at which the words of a normal family of $D\times D$ matrices span $\mathcal{M}_D$ | arXiv:quant-ph/0608197, Appendix A; arXiv:1903.09439 | The bound $D^2+2D-3$ is proved (`Kraus.wordSpan_eq_top_of_shitov_bound`). The optimum is open already for $D=2$, where it lies between $3$ and $5$, and for $D=3$, between $7$ and $12$; see the TNLean file. |
+| The optimal bound on the primitivity index of a primitive channel on $\mathcal{M}_D$ | arXiv:1903.09439 | Open; between $D^2-2D+2$ and $2(D-1)^2$ according to the source. |
+| Whether a positive map that is neither completely positive nor completely copositive can have all its tensor powers positive | A. Müller-Hermes, D. Reeb, M. M. Wolf, arXiv:1502.05630 | Open. |
+| Whether every absolutely PPT state on $\mathbb{C}^3\otimes\mathbb{C}^3$ is absolutely separable | S. Arunachalam, N. Johnston, V. Russo, arXiv:1405.5853 | Open. |
+| The number of mutually unbiased bases in $\mathbb{C}^6$ | G. Zauner, 1999; open problem 13 of the IQOQI Vienna list | "At most three" announced with interval-arithmetic certificates (arXiv:2611.06917). The library has no definition of mutually unbiased bases. |
+| The quantum PCP conjecture | D. Aharonov, I. Arad, T. Vidick, arXiv:1309.7495, Section 1.2 | Open. The library has no complexity classes. |
+
+## Problems suited to a finite certificate
+
+Each of the following reduces to a finite computation that the kernel can
+check once the data are exact.
+
+1. `¬ PPTSquaredCompositionConjecture` and `¬ PPTSquaredConjecture`, from the
+   rational maps of the announced counterexamples: positivity of the Choi
+   matrix and of its partial transpose by exact factorizations, and the
+   absence of a product vector in the range of the Choi matrix of the
+   composition.
+2. A completely positive and completely copositive map on $\mathcal{M}_d$,
+   $4\le d\le9$, whose square is not entanglement breaking, given by a
+   rational Choi matrix and an entanglement witness.
+3. Undistillability of further two-qutrit Werner states towards
+   $\beta=\tfrac12$ in `WernerQutritUndistillabilityConjecture`, by exact
+   certificates of the kind used in arXiv:2611.34921.
+4. The optimal word-span length for $D=2$ and $D=3$.
+5. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
+   transpose and Schmidt number five, given by a rational matrix and a
+   witness, which would refute `PPTSchmidtNumberConjecture`.
