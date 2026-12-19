@@ -52,7 +52,7 @@ partial transposes.
 | `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refutation announced: a trace-preserving map on $\mathcal{M}_{21}$ (`openai/math`, manuscript of 27 September 2026, with a Lean statement and proof in that collection). True for $d=3$. The negation is not proved in this library. |
 | `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refutation announced: maps $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ (same manuscript). The negation is not proved in this library. |
 | `PPTSchmidtNumberConjecture` | arXiv:1807.01266, Conjecture 2.1 | True for $d=2,3$. Proofs for $d=4$ announced (arXiv:2612.11228, arXiv:2612.24949). Open for $d\ge5$. |
-| `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_bound_entangled_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. |
+| `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_undistillable_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. NPTEnt is built against an earlier revision of this library. |
 | `WernerQutritUndistillabilityConjecture` | arXiv:quant-ph/9910022, Section VI | Open. The states covered by arXiv:2611.34921 lie near the boundary of the states with positive partial transpose. |
 
 The library proves `PPTSquaredConjecture` from
@@ -77,20 +77,38 @@ The notions needed are in the library unless the entry says otherwise.
 ## Problems suited to a finite certificate
 
 Each of the following reduces to a finite computation that the kernel can
-check once the data are exact.
+check once the data are exact. The library has a checker for positive
+semidefiniteness from exact factorizations
+(`QICLean/Analysis/Order/RationalCertificate.lean`) and a reduction of
+invariant matrices to blocks (`QICLean/Algebra/Matrix/InvariantBlocks.lean`).
 
-1. `¬ PPTSquaredCompositionConjecture` and `¬ PPTSquaredConjecture`, from the
-   rational maps of the announced counterexamples: positivity of the Choi
-   matrix and of its partial transpose by exact factorizations, and the
-   absence of a product vector in the range of the Choi matrix of the
-   composition.
+1. `¬ PPTSquaredCompositionConjecture`, from the maps
+   $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ of the announced
+   counterexample. Complete positivity and complete copositivity follow from
+   explicit Kraus operators. The composition is shown not to be entanglement
+   breaking by twenty product vectors in the kernel of its Choi matrix that
+   are in general position; the general position is the costly part of the
+   published proof.
 2. A completely positive and completely copositive map on $\mathcal{M}_d$,
    $4\le d\le9$, whose square is not entanglement breaking, given by a
    rational Choi matrix and an entanglement witness.
-3. Undistillability of further two-qutrit Werner states towards
-   $\beta=\tfrac12$ in `WernerQutritUndistillabilityConjecture`, by exact
-   certificates of the kind used in arXiv:2611.34921.
+3. Partial results towards `WernerQutritUndistillabilityConjecture`: one-copy
+   and two-copy undistillability at $\beta=\tfrac12$, and undistillability
+   for every number of copies on a larger interval of $\beta$ by exact
+   certificates of the kind used in arXiv:2611.34921. NPTEnt covers
+   $\beta\le 8/5551$.
 4. The optimal word-span length for $D=2$ and $D=3$.
 5. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
    transpose and Schmidt number five, given by a rational matrix and a
    witness, which would refute `PPTSchmidtNumberConjecture`.
+
+## Problems that need no certificate
+
+1. `PPTSquaredCompositionConjecture` from `PPTSquaredConjecture`, the
+   direction of arXiv:1807.01266, Section 4.1, that enlarges the dimension:
+   maps $T_1:\mathcal{M}_{d_1}\to\mathcal{M}_{d_2}$ and
+   $T_2:\mathcal{M}_{d_2}\to\mathcal{M}_{d_3}$ are combined into one map on
+   $\mathcal{M}_{d_1+d_2+d_3}$. With it, one counterexample refutes both
+   statements.
+2. A criterion for a positive semidefinite matrix not to be separable from
+   product vectors in its kernel, as used in item 1 above.
