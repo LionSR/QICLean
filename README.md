@@ -172,6 +172,7 @@ leanblueprint web   # or: leanblueprint pdf
 | Guide | Covers |
 | --- | --- |
 | [`docs/getting_started.md`](docs/getting_started.md) | Installation, first reading path, and entry-point modules |
+| [`docs/open_problems.md`](docs/open_problems.md) | Conjectures stated in the library, open problems with sources and status, and how to contribute |
 | [`docs/library_layers.md`](docs/library_layers.md) | Acyclic layer architecture and module placement rules |
 | [`docs/import_structure.md`](docs/import_structure.md) | Import hierarchy and Archive policy |
 | [`docs/project_conventions.md`](docs/project_conventions.md) · [`CLAUDE.md`](CLAUDE.md) | Local development workflow, cache policy, and style rules |
