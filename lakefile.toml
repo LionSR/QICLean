@@ -49,3 +49,13 @@ name = "lint_style"
 srcDir = "scripts"
 root = "LintStyle"
 supportInterpreter = true
+
+[[lean_lib]]
+name = "GlobalMarkovChallenge"
+srcDir = "comparator/GlobalMarkov"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "GlobalMarkovSolution"
+srcDir = "comparator/GlobalMarkov"
+roots = ["Solution"]
