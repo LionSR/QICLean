@@ -151,15 +151,15 @@ theorem posSemidef_pauliMatrixOfMinkowski_iff (x : MinkowskiSpace) :
       have h₁nonpos : hM.eigenvalues 1 ≤ 0 := by
         by_contra h₁
         have h₁pos : 0 < hM.eigenvalues 1 := lt_of_not_ge h₁
-        nlinarith
-      nlinarith
+        nlinarith only [hx₀, hq, hsum, hprod, h₀neg]
+      linarith
     · by_contra hneg
       have h₁neg : hM.eigenvalues 1 < 0 := lt_of_not_ge hneg
       have h₀nonpos : hM.eigenvalues 0 ≤ 0 := by
         by_contra h₀
         have h₀pos : 0 < hM.eigenvalues 0 := lt_of_not_ge h₀
         nlinarith
-      nlinarith
+      linarith
 
 /-- The real vector space of Hermitian qubit matrices. -/
 abbrev HermitianQubitMatrix := selfAdjoint (Matrix (Fin 2) (Fin 2) ℂ)
@@ -405,7 +405,7 @@ theorem spinorMatrix_zero_zero_pos (X : SL(2, ℂ)) :
     norm_num at hdet
   rcases hentry with h | h | h | h
   all_goals
-    nlinarith [Complex.normSq_pos.mpr h,
+    linarith [Complex.normSq_pos.mpr h,
       Complex.normSq_nonneg (X.val 0 0), Complex.normSq_nonneg (X.val 0 1),
       Complex.normSq_nonneg (X.val 1 0), Complex.normSq_nonneg (X.val 1 1)]
 
@@ -431,7 +431,7 @@ theorem spinorMatrix_preserves_minkowskiForm
   rw [spinorMatrix_preserves_minkowskiQuadratic,
     spinorMatrix_preserves_minkowskiQuadratic,
     spinorMatrix_preserves_minkowskiQuadratic] at hpolar
-  nlinarith [minkowskiForm_polarization x y]
+  linarith [minkowskiForm_polarization x y]
 
 /-- The column-action form of Lorentz metric preservation. -/
 theorem spinorMatrix_transpose_mul_metric_mul (X : SL(2, ℂ)) :

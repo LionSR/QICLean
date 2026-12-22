@@ -159,9 +159,9 @@ private theorem transposeDepolarizing_cp_trace_caps (hDim : 2 ≤ d) (t : ℝ) (
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hDim
   constructor
   · apply le_of_mul_le_mul_left _ (show (0 : ℝ) < d + 1 by linarith)
-    nlinarith only [hpR]
+    linarith only [hpR]
   · apply le_of_mul_le_mul_left _ (show (0 : ℝ) < d - 1 by linarith)
-    nlinarith only [hmR]
+    linarith only [hmR]
 
 private theorem transposeDepolarizing_cp_scalar_minorant [NeZero d]
     (t c : ℝ) (hc : c ≤ a t - |t|) :

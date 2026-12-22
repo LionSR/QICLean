@@ -183,7 +183,7 @@ theorem eigenvalues_le_of_sub_isPositive
     have hnonneg := hST.re_inner_nonneg_left x
     simpa [sub_apply, inner_sub_left] using hnonneg
   have hnormpos : 0 < ‖x‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hx)
-  nlinarith [hSlower.trans (hmiddle.trans hTupper)]
+  nlinarith only [hSlower, hTupper, hmiddle, hnormpos]
 
 end LinearMap.IsSymmetric
 
@@ -309,7 +309,7 @@ theorem eigenvalues₀_le_add_of_norm_domRestrict_low_le
       _ ≤ (ξ * ‖x‖) * ‖x‖ := mul_le_mul_of_nonneg_right hnorm (norm_nonneg x)
       _ = ξ * ‖x‖ ^ 2 := by ring
   have hprod : hH.eigenvalues₀ i * ‖x‖ ^ 2 ≤ (hF.eigenvalues₀ i + ξ) * ‖x‖ ^ 2 := by
-    nlinarith only [hSlower, hTupper, hmiddle]
+    linarith only [hSlower, hTupper, hmiddle]
   exact le_of_mul_le_mul_right hprod (sq_pos_of_pos (norm_pos_iff.mpr hx))
 
 end Matrix.IsHermitian

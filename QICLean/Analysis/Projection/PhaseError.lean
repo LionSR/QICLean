@@ -186,16 +186,16 @@ theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' :
   set a := ‖⟪v, w⟫_𝕜‖
   set b := ‖⟪v', w⟫_𝕜‖
   -- `1 - a² ≤ 2δ` and `1 - b² ≤ 2δ'`, since `a ≥ 1 - δ ≥ 0`.
-  have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith
-  have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith
+  have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith only [hδ0, h]
+  have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith only [hδ0', h']
   have ha1 : a ^ 2 ≤ 1 := by
     have := norm_inner_le_norm (𝕜 := 𝕜) v w
     rw [hv, hw, one_mul] at this
-    nlinarith [norm_nonneg ⟪v, w⟫_𝕜]
+    nlinarith only [hδ1, h, this]
   have hb1 : b ^ 2 ≤ 1 := by
     have := norm_inner_le_norm (𝕜 := 𝕜) v' w
     rw [hv', hw, one_mul] at this
-    nlinarith [norm_nonneg ⟪v', w⟫_𝕜]
+    nlinarith only [hδ1', h', this]
   -- `√((1 - a²)(1 - b²)) ≤ 2 √δ √δ' ≤ δ + δ'`.
   have hsq : √((1 - a ^ 2) * (1 - b ^ 2)) ≤ δ + δ' := by
     calc √((1 - a ^ 2) * (1 - b ^ 2)) ≤ √((2 * δ) * (2 * δ')) :=
@@ -204,10 +204,10 @@ theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' :
           rw [show (2 * δ) * (2 * δ') = 2 ^ 2 * (δ * δ') by ring, Real.sqrt_mul (by positivity),
             Real.sqrt_sq (by norm_num), Real.sqrt_mul hδ0]
       _ ≤ δ + δ' := by
-          nlinarith [sq_nonneg (√δ - √δ'), Real.sq_sqrt hδ0, Real.sq_sqrt hδ0']
+          linarith [sq_nonneg (√δ - √δ'), Real.sq_sqrt hδ0, Real.sq_sqrt hδ0']
   -- `a b ≥ (1 - δ)(1 - δ') ≥ 1 - δ - δ'`.
   have hab : 1 - δ - δ' ≤ a * b := by
-    nlinarith [mul_le_mul h h' (by linarith) (norm_nonneg _), mul_nonneg hδ0 hδ0']
+    linarith [mul_le_mul h h' (by linarith) (norm_nonneg _), mul_nonneg hδ0 hδ0']
   linarith
 
 end OverlapTriangle

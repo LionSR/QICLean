@@ -28,14 +28,14 @@ theorem exists_mem_rationalRealGrid {B M : ℕ} (hM : 0 < M) {t : ℝ}
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM
   obtain ⟨ht1, ht2⟩ := abs_le.mp ht
   set y := (t + B) * M + 1 / 2 with hy
-  have hy0 : 0 ≤ y := by rw [hy]; nlinarith
+  have hy0 : 0 ≤ y := by rw [hy]; nlinarith only [ht1]
   let k := ⌊y⌋₊
   let q : ℚ := -(B : ℚ) + (k : ℚ) / M
   refine ⟨q, ?_, ?_⟩
   · rw [rationalRealGrid, Finset.mem_image]
     refine ⟨k, ?_, rfl⟩
     rw [Finset.mem_range, Nat.lt_succ_iff]
-    have hylt : y < 2 * B * M + 1 := by rw [hy]; nlinarith
+    have hylt : y < 2 * B * M + 1 := by rw [hy]; nlinarith only [ht2]
     have := Nat.floor_lt hy0 |>.mpr (by exact_mod_cast hylt)
     omega
   · have hfl := Nat.floor_le hy0
@@ -49,13 +49,13 @@ theorem exists_mem_rationalRealGrid {B M : ℕ} (hM : 0 < M) {t : ℝ}
         le_div_iff₀ hM']
       dsimp only [k]
       field_simp
-      nlinarith
+      linarith
     · rw [show t - (-(B : ℝ) + (k : ℝ) / M) =
           ((t + B) * M - k) / M by field_simp; ring,
         div_le_iff₀ hM']
       dsimp only [k]
       field_simp
-      nlinarith
+      linarith
 
 /-- A square matrix represented by explicit rational real and imaginary coordinates. -/
 abbrev RationalMatrixCode (ι : Type*) := ι × ι → ℚ × ℚ

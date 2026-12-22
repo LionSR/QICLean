@@ -141,7 +141,7 @@ theorem one_sub_vecMulVec_posSemidef_of_sum_normSq_le_one (v : ι → ℂ)
       have hCS := norm_inner_le_norm (𝕜 := ℂ) V W
       have hsq : ‖⟪V, W⟫_ℂ‖ ^ 2 ≤ (‖V‖ * ‖W‖) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) hCS 2
-      nlinarith [hVVnorm, hsq, norm_nonneg V, norm_nonneg W]
+      nlinarith only [hVVnorm, hsq]
     have hWWreal : ⟪W, W⟫_ℂ = ((‖W‖ ^ 2 : ℝ) : ℂ) := by
       rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ) W]
       norm_cast

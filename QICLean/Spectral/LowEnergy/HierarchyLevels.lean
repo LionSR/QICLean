@@ -173,7 +173,7 @@ theorem hierarchyMajorant_le {e s : ℝ} (he0 : 0 < e) (he1 : e ≤ 1) (hs0 : 0 
       exact mul_le_of_le_one_right hsm0 hs1
     have htt' : t ≤ e ^ (s ^ (m + 1)) := Real.rpow_le_rpow_of_exponent_ge he0 he1 hss
     -- `e + 2 β ≤ (1 + 2 C) t`, and `((1 + 2 C) t)^s ≤ (1 + 2 C) t^s`.
-    have h1 : e + 2 * β ≤ (1 + 2 * C) * t := by nlinarith
+    have h1 : e + 2 * β ≤ (1 + 2 * C) * t := by linarith
     have h2 : (e + 2 * β) ^ s ≤ (1 + 2 * C) * e ^ (s ^ (m + 1)) := by
       calc (e + 2 * β) ^ s ≤ ((1 + 2 * C) * t) ^ s :=
             Real.rpow_le_rpow (by positivity) h1 hs0
@@ -194,7 +194,7 @@ theorem hierarchyMajorant_le {e s : ℝ} (he0 : 0 < e) (he1 : e ≤ 1) (hs0 : 0 
       have e3 : (3 : ℝ) ^ (m + 1) - 1 = 3 * C + 2 := by rw [pow_succ]; ring
       rw [e3]
       have := Real.rpow_pos_of_pos he0 (s ^ (m + 1))
-      nlinarith [mul_nonneg hC hC]
+      nlinarith only [hC, h3', h2']
 
 /-- **The last level for the source's exponent.** For `0 < e ≤ 1`, `h ≥ 2` and
 `s = 1 - 1/h`, the majorant of the last level satisfies `β_h ≤ (3^h - 1) e^{1/4}`, since
@@ -299,7 +299,7 @@ theorem norm_sub_hierarchy_le (P M : ℕ → ℕ → Matrix ι ι ℂ) (c : ℕ 
     have hε : 0 ≤ ε := (norm_nonneg _).trans (hres m k)
     have hmono : (ε + ‖M m k - (c m k : ℂ) • 1‖ * (2 * Real.hierarchyDeficiency ε K x m)) / x m ≤
         (ε + K * (2 * Real.hierarchyDeficiency ε K x m)) / x m :=
-      div_le_div_of_nonneg_right (by nlinarith [hK m k]) (hx m).le
+      div_le_div_of_nonneg_right (by nlinarith only [hD0, hK m k]) (hx m).le
     have hnn : 0 ≤ (ε + ‖M m k - (c m k : ℂ) • 1‖ * (2 * Real.hierarchyDeficiency ε K x m)) / x m :=
       div_nonneg (by positivity) (hx m).le
     rw [Real.hierarchyDeficiency_succ]
@@ -320,7 +320,7 @@ theorem abs_re_inner_sub_re_inner_le (M : Matrix ι ι ℂ) {φ ψ : EuclideanSp
     refine (norm_inner_le_norm _ _).trans ?_
     have := Entropy.norm_toEuclideanLin_le M φ
     rw [hφ, mul_one] at this
-    nlinarith [norm_nonneg (φ - ψ)]
+    nlinarith only [this, norm_nonneg (φ - ψ)]
   have h2 : ‖⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ‖ ≤ ‖M‖ * ‖φ - ψ‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
     rw [hψ, one_mul]
@@ -370,7 +370,7 @@ theorem exists_mem_range_re_inner_le_add {Q : Matrix ι ι ℂ} (hQ : IsStarProj
   refine ⟨φ, hφ, hQφ, hd, fun M ↦ ?_⟩
   have hE := abs_re_inner_sub_re_inner_le M hφ hΨ
   have hM := norm_nonneg M
-  have : 2 * ‖M‖ * ‖φ - Ψ‖ ≤ 4 * ‖M‖ * b := by nlinarith
+  have : 2 * ‖M‖ * ‖φ - Ψ‖ ≤ 4 * ‖M‖ * b := by nlinarith only [hd, hM]
   linarith [le_abs_self ((⟪φ, toEuclideanLin M φ⟫_ℂ).re - (⟪Ψ, toEuclideanLin M Ψ⟫_ℂ).re)]
 
 /-- **Eq. `hchy`.** Let `Q` be an orthogonal projection that moves the unit vector `Ψ` by at most
@@ -393,7 +393,7 @@ theorem exists_mem_range_re_inner_sum_le_add {Q : Matrix ι ι ℂ} (hQ : IsStar
     simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hJ i
   have : 4 * ‖∑ i, Mi i‖ * b ≤ 4 * (N * J) * b := by
     have := mul_le_mul_of_nonneg_right hsum hb0
-    nlinarith
+    linarith
   linarith
 
 /-- Perturbing a unit vector by distance at most `ζ` increases its energy expectation by at most

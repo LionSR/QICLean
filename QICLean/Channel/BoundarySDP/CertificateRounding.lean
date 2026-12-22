@@ -45,16 +45,16 @@ theorem uniformCertificateRoundingMesh_bounds (d : ℕ) {ω : ℝ} (hω : 0 ≤ 
   have hd : 0 ≤ (d : ℝ) := by positivity
   have hdq : (d : ℝ) ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg ((d : ℝ) + 1)]
+    nlinarith only
   have htwodq : 2 * ((d : ℝ) + 1) ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg (d : ℝ)]
+    linarith [sq_nonneg (d : ℝ)]
   have hdsq : (d : ℝ) ^ 2 ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg ((d : ℝ) + 2)]
+    linarith [sq_nonneg ((d : ℝ) + 2)]
   have htwodsqq : 2 * (d : ℝ) ^ 2 ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg ((d : ℝ) + 1)]
+    linarith [sq_nonneg ((d : ℝ) + 1)]
   exact ⟨(mul_le_mul_of_nonneg_right hdq hmesh).trans_eq hscale,
     (mul_le_mul_of_nonneg_right htwodq hmesh).trans_eq hscale,
     (mul_le_mul_of_nonneg_right hdsq hmesh).trans_eq hscale,

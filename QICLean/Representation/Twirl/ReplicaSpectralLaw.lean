@@ -375,7 +375,7 @@ theorem integral_specMeasure_label (hd : 0 < d) {t : ℝ} (ht : 0 < t) {k : ℕ}
     have h3 : (0 : ℝ) ≤ ((d.choose 2 : ℕ) : ℝ) := Nat.cast_nonneg _
     have : (0 : ℝ) < d := by exact_mod_cast hd
     rw [h1]
-    nlinarith
+    nlinarith only [ht, this]
   have hGint : Integrable G (orthant d) := integrable_gammaIntegrand hd ht.le _ (by positivity) hD
   have hpt : ∀ᵐ x ∂(orthant d), (specDensity d t x / Z) •
       (glChar d l (fun i => (((x i / ∑ j, x j) ^ t : ℝ) : ℂ)) /

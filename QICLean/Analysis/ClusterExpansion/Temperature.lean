@@ -104,15 +104,15 @@ theorem evenTemperatureFactors_spec {β β₀ : ℝ} (hβ : 0 < β) (hβ₀ : 0 
     have := Nat.le_ceil ((β / β₀) / 2)
     unfold evenTemperatureFactors
     push_cast
-    nlinarith
+    linarith
   refine ⟨even_two_mul _, hm, ?_, hlo, ?_⟩
   · rw [div_le_iff₀ hmreal]
     have := (div_le_iff₀ hβ₀).mp hlo
-    nlinarith
+    linarith
   · have := Nat.ceil_lt_add_one hhalf.le
     unfold evenTemperatureFactors
     push_cast
-    nlinarith
+    linarith
 
 /-- The canonical factor count is minimal among positive even choices that enter the
 high-temperature regime. Hastings, arXiv:cond-mat/0508554v3, lines 1307–1312. -/
@@ -125,7 +125,7 @@ theorem evenTemperatureFactors_le {β β₀ : ℝ} (hβ₀ : 0 < β₀) {m : ℕ
     apply Nat.ceil_le.mpr
     rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 2), div_le_iff₀ hβ₀]
     push_cast at hbound
-    nlinarith
+    linarith
   unfold evenTemperatureFactors
   omega
 

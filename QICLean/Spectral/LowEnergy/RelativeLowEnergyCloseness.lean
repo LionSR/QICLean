@@ -224,7 +224,7 @@ theorem one_sub_mul_card_le_re_trace {H P : Matrix ι ι ℂ} (hP : IsStarProjec
     have h1 := hgap (φ k)
     rw [hφ.1 k, re_inner_toEuclideanCLM_eq_norm_sq hP] at h1
     have h2 := hE k hks
-    have : ΔE * (1 - θ) ≤ ΔE * ‖T P (φ k)‖ ^ 2 := by nlinarith
+    have : ΔE * (1 - θ) ≤ ΔE * ‖T P (φ k)‖ ^ 2 := by linarith
     exact le_of_mul_le_mul_left this hΔ
   calc (1 - θ) * s.card = ∑ _k ∈ s, (1 - θ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
     _ ≤ ∑ k ∈ s, ‖T P (φ k)‖ ^ 2 := Finset.sum_le_sum hk

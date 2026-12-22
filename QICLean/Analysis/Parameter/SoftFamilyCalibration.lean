@@ -56,7 +56,7 @@ theorem affine_log_le_nat_pow_of_threshold (a b : ℝ) {ε x : ℝ} {p : ℕ}
   have hl := log_le_sub_one_of_pos (zero_lt_one.trans_le hs1)
   rw [log_sqrt (zero_le_one.trans hx)] at hl
   have hc : (|a| + 2 * |b|) / ε ≤ sqrt x := by
-    nlinarith only [h, hs, sqrt_nonneg x, sq_nonneg ((|a| + 2 * |b|) / ε - sqrt x)]
+    nlinarith only [h, hs, sqrt_nonneg x]
   have hcoef := (div_le_iff₀ hε).mp hc
   calc
     a + b * log x ≤ |a| * sqrt x + |b| * (2 * sqrt x) := by
@@ -91,7 +91,7 @@ private theorem soft_family_sqrt_gain {u g H : ℝ}
     _ ≤ u ^ 18 * u ^ 12 := mul_le_mul_of_nonneg_left hbound (pow_nonneg hu _)
     _ = u ^ 30 := by ring
     _ ≤ g * u ^ 32 := hscaled
-    _ ≤ 8 * g * u ^ 32 := by nlinarith only [mul_nonneg hg.le (pow_nonneg hu 32)]
+    _ ≤ 8 * g * u ^ 32 := by linarith only [mul_nonneg hg.le (pow_nonneg hu 32)]
 
 private theorem exp_le_inv_powers_of_log_budget {D M eta x : ℝ} {a b : ℕ}
     (hD : 0 < D) (hM : 0 < M) (heta : 0 < eta)
@@ -127,7 +127,7 @@ private theorem soft_family_budgets_of_log_bound
   have hmp : 0 < (m : ℝ) := by rw [hm]; positivity
   have hcost : (a : ℝ) * log D + (b : ℝ) * log M +
       (200 + g + |log (g / 2000000)|) ≤ u ^ 9 / 64 := by
-    nlinarith only [hbudget, hlogD, mul_nonneg (Nat.cast_nonneg c) hlogM]
+    linarith only [hbudget, hlogD, mul_nonneg (Nat.cast_nonneg c) hlogM]
   have hconstExp : log 96 + (156 + 2 * g) / 8 - log (g / 2000000) ≤
       200 + g + |log (g / 2000000)| := by
     have hlog96 := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 96)
@@ -179,7 +179,7 @@ private theorem soft_family_budgets_of_log_bound
     linarith only [hg]
   have hcostCheby : 12 * log D + (c : ℝ) * log M + log 4 ≤ u ^ 9 / 64 := by
     have hlog4 := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)
-    nlinarith only [hbudget, hlog4, hg, abs_nonneg (log (g / 2000000)),
+    linarith only [hbudget, hlog4, hg, abs_nonneg (log (g / 2000000)),
       mul_nonneg (Nat.cast_nonneg a) hlogD, mul_nonneg (Nat.cast_nonneg b) hlogM]
   have hgain : u ^ 9 ≤ 4 * u ^ 16 * sqrt ((g / 2) / (M + xi + 4 + g)) :=
     soft_family_sqrt_gain hu0.le hg (by positivity) hupper hgu
@@ -264,7 +264,7 @@ theorem softFamilyThreshold_half_sq_le (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
   let z := (1 + w⁻¹) ^ 2
   let K := 64 * (5000000 + 1440 * (q : ℝ))
   have hz : 1 ≤ z := one_le_pow₀ (by linarith only [inv_pos.mpr hw])
-  have hg : w ^ 2 / 2 ≤ 1 := by nlinarith only [mul_nonneg hw.le (sub_nonneg.mpr hw'), hw']
+  have hg : w ^ 2 / 2 ≤ 1 := by linarith only [mul_nonneg hw.le (sub_nonneg.mpr hw'), hw']
   have hlog : |log (w ^ 2 / 2 / 2000000)| ≤ 4000000 * z := by
     rw [abs_of_nonpos (log_nonpos (by positivity) (by linarith only [hg]))]
     rw [← log_inv]
@@ -274,7 +274,7 @@ theorem softFamilyThreshold_half_sq_le (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
     rw [hi]
     have hl := log_le_sub_one_of_pos (by positivity : 0 < 4000000 * (w⁻¹)^2)
     dsimp [z]
-    nlinarith only [hl, inv_pos.mpr hw]
+    linarith only [hl, inv_pos.mpr hw]
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
   have hA := log_le_sub_one_of_pos (zero_lt_one.trans_le hq1)
   have h2 := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
@@ -283,7 +283,7 @@ theorem softFamilyThreshold_half_sq_le (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
   have hKz : K ≤ K * z := le_mul_of_one_le_right hK0 hz
   have hlarge : 1000000 * z ≤ (K * z)^2 := by
     have h := mul_le_mul_of_nonneg_right hK (by linarith only [hz] : 0 ≤ z)
-    nlinarith only [h, hKz, hK, mul_nonneg (show 0 ≤ K*z by positivity)
+    linarith only [h, hKz, hK, mul_nonneg (show 0 ≤ K*z by positivity)
       (show 0 ≤ K*z-1 by linarith only [hKz, hK])]
   have he : exp 1 ≤ 3 := exp_one_lt_three.le
   have hi : 1 / (w ^ 2 / 2) = 2 * (w⁻¹)^2 := by field_simp
@@ -307,7 +307,7 @@ theorem softFamilyThreshold_half_sq_le (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
     dsimp [K]
     have hmul := mul_le_mul_of_nonneg_left hz
       (show 0 ≤ 500000 + 1440*(q:ℝ) by positivity)
-    nlinarith only [hlog, hg, hA, h2, hmul, hz]
+    linarith only [hlog, hg, hA, h2, hmul, hz]
 
 /-- The calibrated scale bounds the logarithmic costs of the dimension and energy budgets. -/
 theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
@@ -347,7 +347,7 @@ theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
   have hgu' : 1 ≤ g * v := by simpa only [v, mul_comm] using (div_le_iff₀ hg).mp hgu
   have hgu2 : 1 ≤ g * v ^ 2 := by
     have hmul := mul_le_mul_of_nonneg_left huv (by positivity : 0 ≤ g * v)
-    nlinarith only [hgu', hmul]
+    linarith only [hgu', hmul]
   obtain ⟨hD, hM, hlogD, hMcoarse⟩ :=
     soft_family_log_bounds hq (le_trans (by decide : 1 ≤ 2) hu)
   have hMb' : 47 + (5 + g) + 90 * log v ≤ v ^ 2 := by
@@ -377,7 +377,7 @@ theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
         v ^ 8 * (((a : ℝ) + 12) * (log 2 + 40 * log (q : ℝ)) +
           (200 + g + |log (g / 2000000)|) +
           (((a : ℝ) + 12) * 666 + 12 * ((b : ℝ) + c)) * log v) := by
-            nlinarith only [hcost, hextend]
+            linarith only [hcost, hextend]
       _ ≤ v ^ 8 * ((1 / 64) * v) :=
         mul_le_mul_of_nonneg_left (by simpa only [pow_one] using hbud) (pow_nonneg hv0.le _)
       _ = v ^ 9 / 64 := by ring
@@ -509,7 +509,7 @@ theorem exists_soft_family_scale_half_sq (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
   have hpos : 0 ≤ K^2*z := mul_nonneg (sq_nonneg _) (by linarith only [hz])
   constructor
   · norm_num
-    nlinarith only [hpos, hz]
-  · nlinarith only [Nat.ceil_lt_add_one hpos, hz]
+    linarith only [hpos, hz]
+  · linarith only [Nat.ceil_lt_add_one hpos, hz]
 
 end Real

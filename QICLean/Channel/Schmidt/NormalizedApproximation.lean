@@ -81,7 +81,7 @@ theorem exists_phase_normalized_of_decomposition
   have hbound : 1 - ‖⟪φ, u⟫_ℂ‖ ^ 2 ≤ ‖v‖ ^ 2 / ‖a‖ ^ 2 := by
     rw [hdef]
     apply div_le_div_of_nonneg_left (sq_nonneg _) (sq_pos_of_pos (norm_pos_iff.mpr ha))
-    nlinarith [sq_nonneg ‖v‖]
+    linarith [sq_nonneg ‖v‖]
   obtain ⟨θ, -, hθ⟩ := exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap
     (by norm_num : (0 : ℝ) < 1) hφ hu
     (by simpa only [one_mul, norm_inner_symm] using hbound)
@@ -136,12 +136,12 @@ theorem exists_normalized_approximation_step
     simp only [Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_smul,
       hφ, hψ, one_pow] at h
     simpa only [a, ← one_add_one_eq_two] using h.trans hclose
-  have ha2 : 1 / 2 ≤ ‖a‖ ^ 2 := by nlinarith [norm_nonneg a]
+  have ha2 : 1 / 2 ≤ ‖a‖ ^ 2 := by nlinarith only [hr, ham]
   have hvnorm : ‖a‖ ^ 2 + ‖v‖ ^ 2 = 1 := by
     have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ)
       (a • φ) v (by simp only [inner_smul_left, hv, mul_zero])
     simpa only [← hdec, norm_smul, hφ, hψ, mul_one, one_pow, pow_two] using h.symm
-  have hvr : ‖v‖ ^ 2 ≤ r := by nlinarith [sq_nonneg (1 - ‖a‖)]
+  have hvr : ‖v‖ ^ 2 ≤ r := by linarith [sq_nonneg (1 - ‖a‖)]
   have hr0 : 0 ≤ r := (sq_nonneg _).trans hclose
   obtain ⟨hKvorth, hKvnorm⟩ :=
     Matrix.perpendicular_shrinking_homogeneous K φ δ hperp v hv
@@ -157,7 +157,7 @@ theorem exists_normalized_approximation_step
   have hb : ‖K v‖ ^ 2 ≤ δ * r :=
     hKvnorm.trans (mul_le_mul_of_nonneg_left hvr hδ)
   have hm := mul_le_mul_of_nonneg_left ha2 (mul_nonneg hδ hr0)
-  nlinarith only [hb, hm]
+  linarith only [hb, hm]
 
 end LinearMap
 
@@ -194,7 +194,7 @@ theorem exists_filtered_approximation_of_overlap
     have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ)
       (a • φ) v (by simp only [inner_smul_left, hv, mul_zero])
     rw [← hdec, hξ] at h
-    nlinarith [sq_nonneg ‖a • φ‖]
+    linarith [sq_nonneg ‖a • φ‖]
   obtain ⟨hKvorth, hKvnorm⟩ := Matrix.perpendicular_shrinking_homogeneous
     (Matrix.toEuclideanLin K) φ δ hperp v hv
   have hKdec : Matrix.toEuclideanLin K ξ = a • φ + Matrix.toEuclideanLin K v := by
@@ -243,7 +243,7 @@ theorem exists_filtered_approximation_of_seven_eighths
     ring
   rw [hexp] at hbudget
   norm_num at herror
-  nlinarith [Real.exp_pos (-x), norm_nonneg (φ - ψ)]
+  nlinarith only [hbudget, herror, Real.exp_pos (-x)]
 
 end Matrix
 

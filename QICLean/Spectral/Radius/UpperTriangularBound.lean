@@ -709,7 +709,7 @@ private lemma wolf_eq_103_of_choose_le (ν : RingSeminorm (Matrix (Fin D) (Fin D
     have h_nonneg_extra : 0 ≤ (((D-1 : ℕ) * C : ℕ) : ℝ)
         * (ν Λ) ^ (n - (D-1)) *
       max (ν N) ((ν N) ^ (D-1)) := by positivity
-    nlinarith
+    linarith
   · have h_Dm1_pos : 1 ≤ D - 1 := by
       contrapose! hIcc_empty
       exact Finset.Icc_eq_empty_of_lt (by omega)
@@ -757,7 +757,7 @@ private lemma wolf_eq_103_of_choose_le (ν : RingSeminorm (Matrix (Fin D) (Fin D
               * max (ν N) ((ν N) ^ (D-1)) := by
           rw [Nat.cast_mul, Nat.cast_sub hD1, Nat.cast_one]
           ring
-    nlinarith
+    linarith
 
 end WolfEq103Sum
 

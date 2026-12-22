@@ -71,7 +71,7 @@ lemma abs_re_dotProduct_mulVec_le {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (v 
       Finset.single_le_sum (f := fun k ↦ ‖v k‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
     have hj : ‖v j‖ ^ 2 ≤ ∑ k : Fin n, ‖v k‖ ^ 2 :=
       Finset.single_le_sum (f := fun k ↦ ‖v k‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)
-    nlinarith [sq_nonneg (‖v i‖ - ‖v j‖)]
+    linarith [sq_nonneg (‖v i‖ - ‖v j‖)]
   calc |(star v ⬝ᵥ M *ᵥ v).re|
       ≤ ‖star v ⬝ᵥ M *ᵥ v‖ := Complex.abs_re_le_norm _
     _ = ‖∑ i : Fin n, ∑ j : Fin n, star (v i) * M i j * v j‖ := by rw [hsum_eq]

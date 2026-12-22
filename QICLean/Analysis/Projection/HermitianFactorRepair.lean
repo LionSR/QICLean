@@ -83,15 +83,15 @@ theorem norm_one_sub_mul_star_mul_le {B P Q : H →L[ℂ] H} {ε : ℝ}
       rwa [norm_star]
     have := norm_sub_norm_le φ (Q y)
     rw [norm_sub_rev] at this
-    nlinarith
+    linarith
   have hpy := norm_sq_eq_norm_sq_add_norm_sq_of_isStarProjection hQ y
   have hsq : ‖(1 - Q) y‖ ^ 2 ≤ (1 - (1 - ε) ^ 2) * ‖x‖ ^ 2 := by
     have h1 : 0 ≤ (1 - ε) * ‖φ‖ := mul_nonneg (by linarith) (norm_nonneg _)
     have h2 : ((1 - ε) * ‖φ‖) ^ 2 ≤ ‖Q y‖ ^ 2 := pow_le_pow_left₀ h1 hQy 2
     have h3 : ‖y‖ ^ 2 ≤ ‖φ‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hyφ 2
     have h4 : ‖φ‖ ^ 2 ≤ ‖x‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hφx 2
-    have hc : 0 ≤ 1 - (1 - ε) ^ 2 := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left h4 hc]
+    have hc : 0 ≤ 1 - (1 - ε) ^ 2 := by nlinarith only [hε, hε0]
+    linarith [mul_le_mul_of_nonneg_left h4 hc]
   have happly : ((1 - Q) * star B * P) x = (1 - Q) y := rfl
   rw [happly, ← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (norm_nonneg x),
     ← Real.sqrt_mul' _ (sq_nonneg _)]

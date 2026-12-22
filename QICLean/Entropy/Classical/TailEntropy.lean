@@ -255,7 +255,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hbound := probabilityEntropy_le_of_geometric_tails p hp hsum hK hD hx0 hx1 (fun n ↦ by
     have h := htail n
     rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]
-    rw [hx, ← Real.exp_nat_mul]
+    rw [hx, ← Real.exp_natCast_mul]
     convert h using 2
     push_cast
     ring)
@@ -503,7 +503,7 @@ theorem renyiEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ) (hp :
     (hxα ▸ hconv) (fun n ↦ by
       have h := htail n
       rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       convert h using 2
       push_cast
       ring)

@@ -138,7 +138,7 @@ theorem exists_trial_filter (T : Finset V) {ξ : EuclideanSpace ℂ (∀ v, Fin 
     rw [Real.negMulLog]
     have := mul_le_mul_of_nonneg_left hlog (le_of_lt hqx)
     have ha2 : 0 ≤ a / 2 := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left this ha2]
+    linarith [mul_le_mul_of_nonneg_left this ha2]
   · rw [← hqx]
     simp
 
@@ -382,7 +382,7 @@ private theorem sum_mul_condEntropy_le_of_norm_comparison (X : Finset V) (T : �
     have h2 := norm_localLift_sq_le_exp hsupp hherm hc₀ hnorm hΩ hΔ heig hgap hf (ha k) (ha2 k) hL
       (hu k hk)
     have hxk : x k ^ 2 = Real.exp (c k) := by
-      simp only [x]; rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      simp only [x]; rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     have : ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ^ 2 ≤ x k ^ 2 := by
       rw [hxk]; exact h2
     exact (pow_le_pow_iff_left₀ (norm_nonneg _) (hx0 k).le two_ne_zero).mp this
@@ -568,7 +568,7 @@ private theorem two_mul_mul_le_one_of_tailRadius {a ϑ B ℓ : ℝ}
     2 * a * ℓ ≤ 1 := by
   let R := Real.sqrt ((1 + ϑ) * B)
   have hB0 : 0 < B := lt_of_lt_of_le zero_lt_one hB
-  have hBR : B ≤ (1 + ϑ) * B := by nlinarith
+  have hBR : B ≤ (1 + ϑ) * B := by nlinarith only [hϑ, hB]
   have hR : 0 < R := Real.sqrt_pos.mpr (hB0.trans_le hBR)
   have hℓR : ℓ ≤ R := Real.le_sqrt_of_sq_le (hℓ.trans hBR)
   have ha0 : 0 < 1 - a := sub_pos.mpr ha1
@@ -580,7 +580,7 @@ private theorem two_mul_mul_le_one_of_tailRadius {a ϑ B ℓ : ℝ}
     calc
       32 * a * ℓ ≤ 32 * a * R :=
         mul_le_mul_of_nonneg_left hℓR (mul_nonneg (by norm_num) ha)
-      _ ≤ 1 - a := by nlinarith only [hscalar]
+      _ ≤ 1 - a := by linarith only [hscalar]
   nlinarith only [hstrong, ha]
 
 /-- The weighted buffered entropy discount with the logarithmic energy budget.

@@ -154,7 +154,7 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
   -- The scale `m'` absorbs the constant: `c exp(-2m'/ξ') ≤ 1`.
   have hcm : c * Real.exp (-(2 * m' / ξ')) ≤ 1 := by
     have : Real.log c ≤ 2 * m' / ξ' := by
-      rw [le_div_iff₀ hξ]; nlinarith
+      rw [le_div_iff₀ hξ]; linarith
     calc c * Real.exp (-(2 * m' / ξ'))
         ≤ Real.exp (2 * m' / ξ') * Real.exp (-(2 * m' / ξ')) := by
           gcongr
@@ -216,7 +216,7 @@ theorem vonNeumannEntropy_le_of_schmidtRank_mixtures (Ψ : m × n → ℂ)
     refine mul_le_mul_of_nonneg_right ?_ hlogD
     linarith [hm'hi, show ξ' / 2 * Real.log c = ξ' * Real.log c / 2 by ring]
   rw [tailEntropyRemainder]
-  nlinarith
+  linarith
 
 end Matrix
 
@@ -280,7 +280,7 @@ theorem renyiEntropy_le_of_schmidtRank_mixtures (Ψ : m × n → ℂ)
   have : (2 * (m' : ℝ) + 2) * Real.log D ≤ (ξ' * Real.log c + 4) * Real.log D := by
     refine mul_le_mul_of_nonneg_right ?_ hlogD
     linarith [hm'hi, show ξ' / 2 * Real.log c = ξ' * Real.log c / 2 by ring]
-  nlinarith
+  linarith
 
 end Matrix
 

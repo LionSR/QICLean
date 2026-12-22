@@ -183,7 +183,7 @@ theorem IsSpecialOrthochronousLorentz.mul {A B : Matrix (Fin 4) (Fin 4) ℝ}
       have e1 : ∑ k : Fin 3, A 0 k.succ ^ 2 = A 0 0 ^ 2 - 1 := by linarith [hrowA]
       have e2 : ∑ k : Fin 3, B k.succ 0 ^ 2 = B 0 0 ^ 2 - 1 := by linarith [hcolB]
       rw [e1, e2]
-      nlinarith [hA0, hB0]
+      linarith [hA0, hB0]
     have habs : |∑ k : Fin 3, A 0 k.succ * B k.succ 0| < A 0 0 * B 0 0 := by
       have h1 : (∑ k : Fin 3, A 0 k.succ * B k.succ 0) ^ 2 < (A 0 0 * B 0 0) ^ 2 :=
         lt_of_le_of_lt hcs hkey

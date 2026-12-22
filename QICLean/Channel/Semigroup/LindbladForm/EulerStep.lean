@@ -638,14 +638,14 @@ private theorem norm_eulerStep_toCLM_le [NeZero D]
         s * (T * ‖(endEquiv (D := D)) (quadMap G)‖) := by
     have hquad_nonneg : 0 ≤ ‖(endEquiv (D := D)) (quadMap G)‖ := norm_nonneg _
     have hs_le : s ^ 2 ≤ s * T := by
-      nlinarith
+      nlinarith only [hs, hT]
     simpa [mul_assoc] using mul_le_mul_of_nonneg_right hs_le hquad_nonneg
   have hlin :
       1 + s * ‖(endEquiv (D := D)) G.toLinearMap‖ +
           s ^ 2 * ‖(endEquiv (D := D)) (quadMap G)‖ ≤
         1 + s * (‖(endEquiv (D := D)) G.toLinearMap‖ +
           T * ‖(endEquiv (D := D)) (quadMap G)‖) := by
-    nlinarith
+    linarith
   calc
     ‖1 + (s : ℂ) • (endEquiv (D := D)) G.toLinearMap + ((s ^ 2 : ℝ) : ℂ) •
         (endEquiv (D := D)) (quadMap G)‖ ≤
@@ -705,18 +705,18 @@ private theorem generatorDecomp_cp_semigroup (G : GeneratorDecomp D) :
         dsimp [C0]
         nlinarith [norm_nonneg Qc, ht]
       have hS_le : ‖S‖ ≤ Real.exp (s * C0) := by
-        have hsmono : s * ‖Lc‖ ≤ s * C0 := by nlinarith [hs_nonneg, hC0_ge]
+        have hsmono : s * ‖Lc‖ ≤ s * C0 := by nlinarith only [hs_nonneg, hC0_ge]
         exact hS_le0.trans <| by gcongr
       have hC0_nonneg : 0 ≤ C0 := by
         dsimp [C0]
-        nlinarith [norm_nonneg Lc, mul_nonneg ht (norm_nonneg Qc)]
+        linarith [norm_nonneg Lc, mul_nonneg ht (norm_nonneg Qc)]
       have hM : 1 ≤ Real.exp (s * C0) :=
         Real.one_le_exp (mul_nonneg hs_nonneg hC0_nonneg)
       have hlocal0 : ‖F - S‖ ≤ s ^ 2 * (‖Lc‖ ^ 2 * Real.exp (s * ‖Lc‖) + ‖Qc‖) := by
         simpa [F, S, s, Lc, Qc] using norm_eulerStep_sub_expSemigroupCLM_le (G := G) hs_nonneg
       have hlocal : ‖F - S‖ ≤ s ^ 2 * C1 := by
         have hexp_le : Real.exp (s * ‖Lc‖) ≤ Real.exp (t * ‖Lc‖) := by
-          have : s * ‖Lc‖ ≤ t * ‖Lc‖ := by nlinarith [hs_le_t, norm_nonneg Lc]
+          have : s * ‖Lc‖ ≤ t * ‖Lc‖ := by nlinarith only [hs_le_t, norm_nonneg Lc]
           gcongr
         have hinside : ‖Lc‖ ^ 2 * Real.exp (s * ‖Lc‖) + ‖Qc‖ ≤ C1 := by
           dsimp [C1]

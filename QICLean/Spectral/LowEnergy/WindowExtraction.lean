@@ -79,7 +79,7 @@ theorem IsCloseTo.map_starProjection_isCloseTo {δ : ℝ} {U G : Submodule 𝕜 
     · have hzero : (1 - δ) * ‖g‖ ^ 2 ≤ 0 := by simpa only [← h0] using hU g hg
       exact hzero.trans (sq_nonneg _)
     · have hle : ‖U.starProjection g‖ ^ 2 ≤ ‖V.starProjection g‖ ^ 2 := by
-        nlinarith only [hcs, hpos]
+        nlinarith only [hcs]
       exact (hU g hg).trans hle
   · -- Every projected vector is captured by the target.
     rintro _ ⟨g, hg, rfl⟩
@@ -102,7 +102,7 @@ theorem IsCloseTo.map_starProjection_isCloseTo {δ : ℝ} {U G : Submodule 𝕜 
         by nlinarith only [hg2, hP0]
       have hfinal : (1 - δ) * ‖U.starProjection g‖ ^ 2 * ‖g‖ ^ 2 ≤
           ‖G.starProjection (U.starProjection g)‖ ^ 2 * ‖g‖ ^ 2 := by
-        nlinarith only [hstep, hcs]
+        linarith only [hstep, hcs]
       exact le_of_mul_le_mul_right hfinal hpos
 
 end Submodule
@@ -227,7 +227,7 @@ theorem low_density_output_accuracy {x A δ : ℝ} (hx : 0 ≤ x) (hA : 0 ≤ A)
   rw [div_le_iff₀ (by linarith)]
   have h1 : (1 + 1 / ρ) * x = x + x / ρ := by ring
   rw [h1]
-  nlinarith
+  linarith
 
 /-- If a subspace `R` is `d`-close to the window `G_c` of a Hermitian matrix `H` at the accuracy
 of `low_density_output_accuracy`, then the Ritz space of `H` compressed to `R` of dimension

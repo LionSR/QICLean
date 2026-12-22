@@ -25,12 +25,12 @@ estimate refines ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1809–1813.
 theorem normalized_filter_error_le {c δ : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
     (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 2) :
     (1 - c) * δ / (1 - δ + (1 - c) * δ) ≤ (1 - c / 2) * δ := by
-  have hd : 0 < 1 - δ + (1 - c) * δ := by nlinarith [mul_nonneg (by linarith : 0 ≤ 1-c) hδ0]
+  have hd : 0 < 1 - δ + (1 - c) * δ := by linarith [mul_nonneg (by linarith : 0 ≤ 1-c) hδ0]
   rw [div_le_iff₀ hd]
   have hh : 0 ≤ c * δ * (1 - 2 * δ + c * δ) := by
     apply mul_nonneg (mul_nonneg hc.le hδ0)
-    nlinarith [mul_nonneg hc.le hδ0]
-  nlinarith
+    linarith [mul_nonneg hc.le hδ0]
+  linarith
 
 /-- A quadratic trimming budget gives a linear error recurrence after normalized
 filtering. This auxiliary estimate controls the repeated operations in ALVV,
@@ -46,10 +46,10 @@ theorem filter_trim_error_le {c δ ε η : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
     calc
       _ ≤ (1 + 4 / c) * (c ^ 2 * η / 40) := mul_le_mul_of_nonneg_left hε hcoef
       _ = c * η * (c + 4) / 40 := by field_simp
-      _ ≤ c * η / 8 := by nlinarith [mul_nonneg hc.le hη]
+      _ ≤ c * η / 8 := by nlinarith only [hc1, mul_nonneg hc.le hη]
   have hscale := mul_le_mul_of_nonneg_left hfilter (by positivity : 0 ≤ 1 + c / 4)
   have hdecrease : (1 + c / 4) * ((1 - c / 2) * δ) ≤ (1 - c / 4) * δ := by
-    nlinarith [mul_nonneg (sq_nonneg c) hδ0]
+    linarith [mul_nonneg (sq_nonneg c) hδ0]
   linarith
 
 /-- A nearby Schmidt-rank reference and the actual collective trimming increment
@@ -66,16 +66,16 @@ theorem reference_filter_trim_error_le {c δ ε ζ η : ℝ}
   have hf := normalized_filter_error_le hc hc1 hδ0 hδ
   have hscale := mul_le_mul_of_nonneg_left hf (sq_nonneg (1 + c / 16))
   have hcoeff : (1 + c / 16) ^ 2 * (1 - c / 2) ≤ 1 - c / 4 := by
-    nlinarith [mul_nonneg (sq_nonneg c) hc.le]
+    nlinarith only [hc, mul_nonneg (sq_nonneg c) hc.le]
   have hfilt : (1 + c / 16) ^ 2 *
       ((1 - c) * δ / (1 - δ + (1 - c) * δ)) ≤ (1 - c / 4) * δ := by
     calc
       _ ≤ (1 + c / 16) ^ 2 * ((1 - c / 2) * δ) := hscale
-      _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_right hcoeff hδ0]
+      _ ≤ _ := by linarith [mul_le_mul_of_nonneg_right hcoeff hδ0]
   have hepsCoeff : (2 + c / 16) * (1 + 16 / c) ≤ 64 / c := by
     apply (mul_le_mul_iff_right₀ hc).mp
     field_simp
-    nlinarith [sq_nonneg (1 - c)]
+    nlinarith only [hc, hc1]
   have heps : (2 + c / 16) * (1 + 16 / c) * ε ≤ c * η / 16 := by
     calc
       _ ≤ (64 / c) * ε := mul_le_mul_of_nonneg_right hepsCoeff hε0
@@ -83,10 +83,10 @@ theorem reference_filter_trim_error_le {c δ ε ζ η : ℝ}
       _ = _ := by field_simp; ring
   have hz : 2 * (1 + c / 16) * ζ ≤ c * η / 16 := by
     calc
-      _ ≤ 3 * ζ := by nlinarith
+      _ ≤ 3 * ζ := by nlinarith only [hc1, hζ0]
       _ ≤ 3 * (c * η / 48) := by gcongr
       _ = _ := by ring
-  nlinarith
+  linarith
 
 /-- Stability and a geometric upper bound for a filter-and-trim recurrence.
 This is an auxiliary numerical estimate for ALVV, arXiv:1602.08828v2,
@@ -103,7 +103,7 @@ theorem filter_trim_iterate_le {c η : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
     | succ n ih =>
       have hs := hstep n ih
       have hh := mul_le_mul_of_nonneg_left ih hq
-      nlinarith [mul_le_mul_of_nonneg_left hη hc.le]
+      linarith [mul_le_mul_of_nonneg_left hη hc.le]
   refine ⟨hinv, ?_⟩
   intro n
   induction n with
@@ -112,7 +112,7 @@ theorem filter_trim_iterate_le {c η : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
     have hs := hstep n (hinv n)
     have hh := mul_le_mul_of_nonneg_left ih hq
     rw [pow_succ]
-    nlinarith
+    linarith
 
 /-- Every positive target error is reached after finitely many stable filter-and-trim
 steps. This auxiliary estimate concerns the recurrence in ALVV,

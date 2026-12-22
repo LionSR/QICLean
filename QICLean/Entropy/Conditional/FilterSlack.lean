@@ -116,7 +116,7 @@ theorem conditional_reshuffle_modulus [Nonempty X] [Nonempty P]
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg
     (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
   have hm := mul_le_mul_of_nonneg_right hs hl
-  nlinarith only [hh, hm, hs']
+  linarith only [hh, hm, hs']
 
 end QuantumSSA
 namespace MatrixInterpolation
@@ -287,7 +287,7 @@ theorem conditional_modular_distance [Nonempty X]
     power T q ((1 / 2 : ℝ) : ℂ)) + 216 * K * (_ + _) + _ at hh
   have he : 24 * (ε / β) = (24 / β) * ε := by ring
   rw [he] at hr
-  nlinarith only [hh, hr, hd, hphase']
+  linarith only [hh, hr, hd, hphase']
 
 end ConditionalCollision
 

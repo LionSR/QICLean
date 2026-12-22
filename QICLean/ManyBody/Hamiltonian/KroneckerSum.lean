@@ -86,8 +86,8 @@ theorem Matrix.IsHermitian.kronecker_add_eq_conj {α β : Type*} [Fintype α] [D
   have hB' : B = V * diagonal (fun j ↦ (hB.eigenvalues j : ℂ)) * Vᴴ := by
     conv_lhs => rw [hB.spectral_theorem]
     rfl
-  have hU : U * Uᴴ = 1 := Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.2
-  have hV : V * Vᴴ = 1 := Unitary.mul_star_self_of_mem hB.eigenvectorUnitary.2
+  have hU : U * Uᴴ = 1 := Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.property
+  have hV : V * Vᴴ = 1 := Unitary.mul_star_self_of_mem hB.eigenvectorUnitary.property
   have hdiag : diagonal (fun p : α × β ↦ ((hA.eigenvalues p.1 + hB.eigenvalues p.2 : ℝ) : ℂ)) =
       diagonal (fun i ↦ (hA.eigenvalues i : ℂ)) ⊗ₖ (1 : Matrix β β ℂ) +
         (1 : Matrix α α ℂ) ⊗ₖ diagonal (fun j ↦ (hB.eigenvalues j : ℂ)) := by
@@ -158,8 +158,8 @@ theorem IsGapped.kronecker_add {A : Matrix α α ℂ} {B : Matrix β β ℂ} (hA
     (hΔ : 0 ≤ Δa ∨ 0 ≤ Δb) :
     IsGapped (A ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ B) (a + b) (min Δa Δb) := by
   rw [hA.kronecker_add_eq_conj hB,
-    isGapped_unitary_conj_iff (kronecker_mem_unitary hA.eigenvectorUnitary.2
-      hB.eigenvectorUnitary.2)]
+    isGapped_unitary_conj_iff (kronecker_mem_unitary hA.eigenvectorUnitary.property
+      hB.eigenvectorUnitary.property)]
   refine (isGapped_diagonal_iff (fun p : α × β ↦ hA.eigenvalues p.1 + hB.eigenvalues p.2)).mpr
     ⟨?_, fun p ↦ ?_⟩
   · obtain ⟨i, hi⟩ := exists_eigenvalue_eq_of_isGapped hA hgA
@@ -186,8 +186,8 @@ theorem groundSpace_kronecker_add_eq_span {A : Matrix α α ℂ} {B : Matrix β 
       Submodule.span ℂ {WithLp.toLp 2 fun p : α × β ↦ u p.1 * v p.2} := by
   set U : Matrix α α ℂ := (hA.eigenvectorUnitary : Matrix α α ℂ)
   set V : Matrix β β ℂ := (hB.eigenvectorUnitary : Matrix β β ℂ)
-  have hUu : U ∈ unitaryGroup α ℂ := hA.eigenvectorUnitary.2
-  have hVu : V ∈ unitaryGroup β ℂ := hB.eigenvectorUnitary.2
+  have hUu : U ∈ unitaryGroup α ℂ := hA.eigenvectorUnitary.property
+  have hVu : V ∈ unitaryGroup β ℂ := hB.eigenvectorUnitary.property
   have hA' : A = U * diagonal (fun i ↦ (hA.eigenvalues i : ℂ)) * Uᴴ := by
     conv_lhs => rw [hA.spectral_theorem]
     rfl
@@ -391,11 +391,11 @@ private theorem exists_gapped_factors_of_gap {HA : Matrix α α ℂ} {HB : Matri
     have e1 : (HA - (a : ℂ) • 1) ⊗ₖ (1 : Matrix β β ℂ) =
         HA ⊗ₖ (1 : Matrix β β ℂ) - (a : ℂ) • 1 := by
       ext ⟨i, j⟩ ⟨k, l⟩
-      by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [one_apply, hik, hjl]
+      by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [hik, hjl]
     have e2 : (1 : Matrix α α ℂ) ⊗ₖ (HB - (b : ℂ) • 1) =
         (1 : Matrix α α ℂ) ⊗ₖ HB - (b : ℂ) • 1 := by
       ext ⟨i, j⟩ ⟨k, l⟩
-      by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [one_apply, hik, hjl]
+      by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [hik, hjl]
     rw [e1, e2, hH]
     push_cast
     rw [add_smul]
@@ -432,7 +432,7 @@ private theorem exists_gapped_factors_of_gap {HA : Matrix α α ℂ} {HB : Matri
     have h := hgψ
     simp only [smul_eq_mul, mul_one] at h
     norm_cast at h
-  have hz1 : 1 ≤ Complex.normSq z := by nlinarith
+  have hz1 : 1 ≤ Complex.normSq z := by nlinarith only [hΔ, hE, hreal]
   -- `ω` is the multiple `conj z • ψ` of the product vector.
   have hdiff : star (ω - star z • ψ) ⬝ᵥ (ω - star z • ψ) = 1 - (Complex.normSq z : ℂ) := by
     rw [star_sub, star_smul, star_star, sub_dotProduct, dotProduct_sub, dotProduct_sub,
@@ -571,7 +571,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 
 /-- Configurations of the system are families of configurations of the single sites. -/
 private def siteConfigEquiv : Config X ≃ ∀ v, RegionConfig X {v} :=
-  Equiv.piCongrRight fun v ↦ (Equiv.piUnique fun w : ({v} : Finset V) ↦ X w.1).symm
+  Equiv.piCongrRight fun v ↦ (Equiv.piUnique fun w : ({v} : Finset V) ↦ X w.val).symm
 
 omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] in
 private theorem siteConfigEquiv_apply (x : Config X) (v : V) :
@@ -768,7 +768,7 @@ theorem exists_isGapped_factors_of_sum_place [Nonempty V]
           rw [← Complex.normSq_eq_norm_sq]
           exact_mod_cast h2
         rw [norm_star]
-        nlinarith [norm_nonneg c]
+        nlinarith only [h3, norm_nonneg c]
       · rw [hsp, Submodule.span_singleton_smul_eq (IsUnit.mk0 _ hcne)]
     · rw [hω v hv]
       exact ⟨hu1 v, hgap v, hsp v⟩

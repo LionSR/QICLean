@@ -158,7 +158,7 @@ theorem abs_spectralKernel_le_exp {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 <
       Real.log_pow, ← Real.exp_log (show (0 : ℝ) < 2 by norm_num), ← Real.exp_add,
       Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
     apply Real.exp_le_exp.mpr
-    nlinarith
+    nlinarith only [hlt, hl2]
   have hTα : T ^ α = δ ^ α * |t| ^ α := Real.mul_rpow hδ.le (abs_nonneg t)
   calc |spectralKernel p δ t| ≤ δ * Real.exp 1 / π * (1 / 2) ^ k := hstep
     _ ≤ δ * Real.exp 1 / π * (2 * Real.exp (-(Real.log 2 * y))) := by gcongr

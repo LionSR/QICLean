@@ -74,6 +74,74 @@ private theorem sum_dyadic_weights (m : ℕ) :
     field_simp
     ring
 
+/-- If `j a` is a scale with `a < R (j a)`, then the weights `1 / (2 ^ (j a + 1) R (j a))` sum to at
+most one: at most `R b` labels have scale `b`. -/
+private theorem sum_rankScaleWeight_le_one {N M : ℕ} (R : ℕ → ℕ) (j : Fin N → ℕ)
+    (hj : ∀ a, j a ≤ M ∧ a.val < R (j a)) (hpos : ∀ i ≤ M, 0 < (R i : ℝ)) :
+    ∑ a, 1 / ((2 : ℝ) ^ (j a + 1) * (R (j a) : ℝ)) ≤ 1 := by
+  classical
+  let w : Fin N → ℝ := fun a ↦
+    1 / ((2 : ℝ) ^ (j a + 1) * (R (j a) : ℝ))
+  let Z : ℝ := ∑ a, w a
+  have hfiber (b : ℕ) (hb : b < M + 1) :
+      (∑ a ∈ Finset.univ.filter (fun a : Fin N ↦ j a = b), w a) ≤
+        1 / (2 : ℝ) ^ (b + 1) := by
+    let F : Finset (Fin N) := Finset.univ.filter (fun a ↦ j a = b)
+    have hcard : F.card ≤ R b := by
+      calc
+        F.card ≤ (Finset.range (R b)).card := by
+          refine Finset.card_le_card_of_injOn Fin.val ?_ ?_
+          · intro a ha
+            have hja : j a = b := (Finset.mem_filter.mp ha).2
+            exact Finset.mem_range.mpr (by simpa only [hja] using (hj a).2)
+          · intro a _ b _ hab
+            exact Fin.ext hab
+        _ = R b := Finset.card_range _
+    have hF : (∑ a ∈ F, w a) =
+        (F.card : ℝ) * (1 / ((2 : ℝ) ^ (b + 1) * (R b : ℝ))) := by
+      calc
+        (∑ a ∈ F, w a) = ∑ _a ∈ F,
+            1 / ((2 : ℝ) ^ (b + 1) * (R b : ℝ)) := by
+          apply Finset.sum_congr rfl
+          intro a ha
+          have hja : j a = b := (Finset.mem_filter.mp ha).2
+          simp only [w, hja]
+        _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
+    change (∑ a ∈ F, w a) ≤ _
+    rw [hF]
+    calc
+      _ ≤ (R b : ℝ) * (1 / ((2 : ℝ) ^ (b + 1) * (R b : ℝ))) :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
+      _ = 1 / (2 : ℝ) ^ (b + 1) := by
+        have hr := (hpos b (by omega)).ne'
+        have htwo : (2 : ℝ) ^ (b + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
+        field_simp
+  have hgroup : Z = ∑ b ∈ Finset.range (M + 1),
+      ∑ a ∈ Finset.univ.filter (fun a : Fin N ↦ j a = b), w a := by
+    calc
+      Z = ∑ a : Fin N, ∑ b ∈ Finset.range (M + 1),
+          if j a = b then w a else 0 := by
+        apply Finset.sum_congr rfl
+        intro a _
+        symm
+        rw [Finset.sum_eq_single (j a)]
+        · simp
+        · intro b _ hb
+          simp [Ne.symm hb]
+        · intro hn
+          exact (hn (Finset.mem_range.mpr (Nat.lt_succ_of_le (hj a).1))).elim
+      _ = ∑ b ∈ Finset.range (M + 1),
+          ∑ a : Fin N, if j a = b then w a else 0 := by
+        rw [Finset.sum_comm]
+      _ = _ := by simp only [Finset.sum_filter]
+  change Z ≤ 1
+  rw [hgroup]
+  calc
+    _ ≤ ∑ b ∈ Finset.range (M + 1), 1 / (2 : ℝ) ^ (b + 1) :=
+      Finset.sum_le_sum fun b hb ↦ hfiber b (Finset.mem_range.mp hb)
+    _ = 1 - 1 / (2 : ℝ) ^ (M + 1) := sum_dyadic_weights M
+    _ ≤ 1 := sub_le_self _ (by positivity)
+
 /-- Entropy from finite rank-tail bounds. The ranks need not be strict, and the
 probability family need not be decreasing. No positivity of the tail majorants
 is assumed: it follows on the relevant indices from the tail inequalities.
@@ -130,64 +198,7 @@ theorem probabilityEntropy_le_of_rankTailBounds
     let a₀ : Fin N := ⟨0, hN⟩
     exact lt_of_lt_of_le (hw a₀)
       (Finset.single_le_sum (fun a _ ↦ (hw a).le) (Finset.mem_univ a₀))
-  have hfiber (b : ℕ) (hb : b < M + 1) :
-      (∑ a ∈ Finset.univ.filter (fun a : Fin N ↦ j a = b), w a) ≤
-        1 / (2 : ℝ) ^ (b + 1) := by
-    let F : Finset (Fin N) := Finset.univ.filter (fun a ↦ j a = b)
-    have hcard : F.card ≤ R b := by
-      calc
-        F.card ≤ (Finset.range (R b)).card := by
-          refine Finset.card_le_card_of_injOn Fin.val ?_ ?_
-          · intro a ha
-            have hja : j a = b := (Finset.mem_filter.mp ha).2
-            exact Finset.mem_range.mpr (by simpa only [hja] using (hj a).2)
-          · intro a _ b _ hab
-            exact Fin.ext hab
-        _ = R b := Finset.card_range _
-    have hF : (∑ a ∈ F, w a) =
-        (F.card : ℝ) * (1 / ((2 : ℝ) ^ (b + 1) * (R b : ℝ))) := by
-      calc
-        (∑ a ∈ F, w a) = ∑ _a ∈ F,
-            1 / ((2 : ℝ) ^ (b + 1) * (R b : ℝ)) := by
-          apply Finset.sum_congr rfl
-          intro a ha
-          have hja : j a = b := (Finset.mem_filter.mp ha).2
-          simp only [w, hja]
-        _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
-    change (∑ a ∈ F, w a) ≤ _
-    rw [hF]
-    calc
-      _ ≤ (R b : ℝ) * (1 / ((2 : ℝ) ^ (b + 1) * (R b : ℝ))) :=
-        mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
-      _ = 1 / (2 : ℝ) ^ (b + 1) := by
-        have hr := (hpos b (by omega)).ne'
-        have htwo : (2 : ℝ) ^ (b + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-        field_simp
-  have hgroup : Z = ∑ b ∈ Finset.range (M + 1),
-      ∑ a ∈ Finset.univ.filter (fun a : Fin N ↦ j a = b), w a := by
-    calc
-      Z = ∑ a : Fin N, ∑ b ∈ Finset.range (M + 1),
-          if j a = b then w a else 0 := by
-        apply Finset.sum_congr rfl
-        intro a _
-        symm
-        rw [Finset.sum_eq_single (j a)]
-        · simp
-        · intro b _ hb
-          simp [Ne.symm hb]
-        · intro hn
-          exact (hn (Finset.mem_range.mpr (Nat.lt_succ_of_le (hj a).1))).elim
-      _ = ∑ b ∈ Finset.range (M + 1),
-          ∑ a : Fin N, if j a = b then w a else 0 := by
-        rw [Finset.sum_comm]
-      _ = _ := by simp only [Finset.sum_filter]
-  have hZ1 : Z ≤ 1 := by
-    rw [hgroup]
-    calc
-      _ ≤ ∑ b ∈ Finset.range (M + 1), 1 / (2 : ℝ) ^ (b + 1) :=
-        Finset.sum_le_sum fun b hb ↦ hfiber b (Finset.mem_range.mp hb)
-      _ = 1 - 1 / (2 : ℝ) ^ (M + 1) := sum_dyadic_weights M
-      _ ≤ 1 := sub_le_self _ (by positivity)
+  have hZ1 : Z ≤ 1 := sum_rankScaleWeight_le_one R j hj hpos
   let q : Fin N → ℝ := fun a ↦ w a / Z
   have hq (a : Fin N) : 0 < q a := div_pos (hw a) hZ
   have hqsum : ∑ a, q a = 1 := by
@@ -491,7 +502,7 @@ theorem probabilityEntropy_le_of_geometricRankTailBounds
     apply (le_div_iff₀ hden).2
     rw [hgeom_product]
     have hn : 0 ≤ θ * θ ^ M := mul_nonneg hθ0 (pow_nonneg hθ0 M)
-    linarith
+    nlinarith
   have hstart :
       Real.log (((D ^ (a + 0)) : ℕ) : ℝ) =
         (a : ℝ) * Real.log (D : ℝ) := by
@@ -593,7 +604,7 @@ private theorem exists_cubic_dyadic_rank_majorant
     rw [hlogbase]
     have hi : 0 ≤ (i : ℝ) := Nat.cast_nonneg i
     dsimp only [u] at hu ⊢
-    nlinarith only [hlog2le, hlogq, hlogg]
+    nlinarith
   have hlogDi (i : ℕ) : log (D i : ℝ) ≤
       K * u ^ 3 * ((i : ℝ) + 1) ^ 3 := by
     calc
@@ -635,7 +646,7 @@ private theorem exists_cubic_dyadic_rank_majorant
         mul_le_mul_of_nonneg_left hi (by positivity : 0 ≤ K * u ^ 3)
     have hfinal := mul_le_mul_of_nonneg_right hcoef
       (by positivity : 0 ≤ ((i : ℝ) + 1) ^ 3)
-    linarith [hlogDi i]
+    nlinarith [hlogDi i]
   have hDpos (j : ℕ) : 0 < (D j : ℝ) := by
     exact_mod_cast (Nat.zero_lt_one.trans_le (hD j))
   have hrpos : 0 < (r : ℝ) := by
@@ -648,7 +659,7 @@ private theorem exists_cubic_dyadic_rank_majorant
       log_mul hrpos.ne' (pow_pos (hDpos 0) _).ne',
       log_mul hrpos.ne' (by positivity), log_pow, log_pow, log_pow]
     push_cast
-    linarith
+    nlinarith
   have hleftpos : 0 < ((r * D 0 ^ 24 * D i ^ 2 : ℕ) : ℝ) := by
     push_cast
     exact mul_pos (mul_pos hrpos (pow_pos (hDpos 0) _)) (pow_pos (hDpos i) _)
@@ -703,7 +714,7 @@ theorem probabilityEntropy_le_of_logarithmic_rank_tail_bounds
         mul_le_mul_of_nonneg_right hBupper hlog2.le
       _ = 26 * K * u ^ 3 + 2 * Real.log 2 := by
         rw [add_mul, div_mul_cancel₀ _ hlog2.ne']
-  linarith only [hraw, hcoefficient]
+  nlinarith only [hraw, hcoefficient]
 
 end Entropy
 

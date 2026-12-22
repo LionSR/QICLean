@@ -252,7 +252,7 @@ theorem exists_supported_gaussian_integral_of_projection_bounds
         ((norm_sub_rev (U t)
           (Matrix.hermitianUnitaryPath H' t * Matrix.hermitianUnitaryPath H (-t))).trans_le
             (hrelative t ht)))).trans ?_
-    nlinarith [mul_le_mul_of_nonneg_left ht (mul_nonneg (norm_nonneg W) hεgen)]
+    linarith [mul_le_mul_of_nonneg_left ht (mul_nonneg (norm_nonneg W) hεgen)]
   let f := fun t : ℝ ↦ regionExpectation Bobs (heisenbergEvolution H' t W) * U t
   have hnorm (t : ℝ) : ‖f t‖ ≤ ‖W‖ :=
     (CStarRing.norm_mul_mem_unitary _ (hunit t)).trans_le
@@ -392,8 +392,8 @@ theorem exists_supported_gaussian_integral_graphNeighborhood
       _ ≤ a * n ^ 2 + d * n ^ 2 * T :=
         add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnsq hd) hT)
       _ ≤ _ := by
-        nlinarith [mul_nonneg hd (sq_nonneg n), mul_nonneg (mul_nonneg ha.le (sq_nonneg n)) hT]
-  nlinarith only [mul_le_mul_of_nonneg_right
+        linarith [mul_nonneg hd (sq_nonneg n), mul_nonneg (mul_nonneg ha.le (sq_nonneg n)) hT]
+  linarith only [mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hscaleT (norm_nonneg W)) (Real.exp_pos (v * T - ℓ / 2)).le]
 
 end Graph

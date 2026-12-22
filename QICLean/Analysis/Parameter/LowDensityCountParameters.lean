@@ -104,7 +104,7 @@ theorem capped_initial_filter_width_bounds (eta v : ℝ)
     by_cases hh : vbar / 6 ≤ 1
     · rw [show g = vbar / 6 from min_eq_left hh]
       have hmul := mul_le_mul_of_nonneg_right hB hbar.le
-      nlinarith only [hbarLower, hmul]
+      linarith only [hbarLower, hmul]
     · rw [show g = 1 from min_eq_right (le_of_not_ge hh)]
       simpa only [one_mul, mul_one] using hveta.trans (le_max_right 12 eta)
   refine ⟨hbar, hbarLower, hg, min_le_right _ _, hratio, ?_⟩
@@ -167,7 +167,7 @@ theorem log_initial_low_density_count_le (C eta v : ℝ) (q : ℕ)
       dsimp only [u, F]
       linarith only [hlogmup, hlogg]
     dsimp only [U]
-    nlinarith only [hsum, hprod]
+    linarith only [hsum, hprod]
   have hucube : u ^ 3 ≤ (F * U) ^ 3 := pow_le_pow_left₀ hu0 hu 3
   let P := 22 * (C + 1) * (6 + 2 * log (C + 1))
   have hP0 : 0 ≤ P := by dsimp only [P]; positivity
@@ -260,7 +260,7 @@ theorem low_density_entropy_cost_le {eta v Kb Cf : ℝ} {q : ℕ}
         linarith only [hlogmup, hlogg]
       _ ≤ F * U := by
         dsimp only [U]
-        nlinarith only [mul_nonneg (sub_nonneg.mpr hF) (add_nonneg hlogq hlogv)]
+        linarith only [mul_nonneg (sub_nonneg.mpr hF) (add_nonneg hlogq hlogv)]
   have hbBase0 : 0 ≤ 1 + log (q : ℝ) + log (1 + 1 / (b / 2)) :=
     add_nonneg (by linarith only [hlogq])
       (log_nonneg (le_add_of_nonneg_right (by positivity)))
@@ -325,12 +325,12 @@ theorem low_density_dyadic_scale_growth {C u g : ℝ}
     norm_num at hh
     linarith
   have hshift : u + (i : ℝ) / 2 ≤ u + i * log 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg i)]
+    linarith [mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg i)]
   have hinc : (i : ℝ) ≤ (u + i * log 2) ^ 2 - u ^ 2 := by
     have hs := pow_le_pow_left₀
       (by linarith [show (0 : ℝ) ≤ (i : ℝ) from Nat.cast_nonneg i] :
         0 ≤ u + (i : ℝ) / 2) hshift 2
-    nlinarith [mul_nonneg (by linarith : 0 ≤ u - 1) (Nat.cast_nonneg i)]
+    nlinarith only [hs, mul_nonneg (by linarith : 0 ≤ u - 1) (Nat.cast_nonneg i)]
   have hcoef : 100 ≤ C / g := (le_div_iff₀ hg).mpr (by linarith)
   have hmul : 64 * (i : ℝ) ≤ (C / g) * ((u + i * log 2) ^ 2 - u ^ 2) :=
     mul_le_mul (by linarith : 64 ≤ C / g) hinc (Nat.cast_nonneg i) (by linarith)
@@ -357,11 +357,11 @@ theorem low_density_dyadic_residual_le {C u g : ℝ}
   have hlog : log (2 : ℝ) ≤ 1 := by
     linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
   have hpow : (2 : ℝ) ^ (4 * i) = exp (((4 * i : ℕ) : ℝ) * log 2) := by
-    rw [exp_nat_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
+    rw [exp_natCast_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
   rw [le_div_iff₀ (pow_pos (by norm_num : (0 : ℝ) < 2) _), hpow,
     ← exp_add, exp_le_exp]
   push_cast
-  nlinarith only [hscale, mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg i)]
+  linarith only [hscale, mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg i)]
 
 end LowDensityDyadicScale
 

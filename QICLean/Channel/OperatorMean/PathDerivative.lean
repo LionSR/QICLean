@@ -138,7 +138,8 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
         (hermitianSet n) (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)) :=
       (hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt
     exact DifferentiableWithinAt.comp
-      (f := fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ))
+      (f := fun x : Matrix n n ℂ × Matrix n n ℂ =>
+        x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ))
       (A, B) hout hmid hmaps
   exact (hs.mul hpow).mul hs
 

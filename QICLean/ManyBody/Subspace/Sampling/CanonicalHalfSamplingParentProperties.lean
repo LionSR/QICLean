@@ -286,7 +286,7 @@ theorem canonicalHalfSamplingParent_joint_probability_of_threshold
   have hfrac0 : (0 : ℝ) ≤ (3 / 100) / (D : ℝ) ^ 2 := by positivity
   have hfrac : (3 / 100 : ℝ) / (D : ℝ) ^ 2 ≤ 1 / 2 :=
     (div_le_iff₀ (by linarith only [hDsq] : (0 : ℝ) < (D : ℝ) ^ 2)).mpr
-      (by nlinarith only [hDsq])
+      (by linarith only [hDsq])
   have hepsilonSmall : epsilon ≤ 1 / 200 := by
     calc
       epsilon ≤ ((3 / 100 : ℝ) / (D : ℝ) ^ 2) ^ 2 / 100 := hepsilon

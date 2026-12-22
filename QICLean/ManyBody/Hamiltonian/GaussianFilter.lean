@@ -221,7 +221,7 @@ theorem norm_sub_starProjection_gaussianFilteredTerm_le {q ΔE : ℝ} (hq : 0 �
         have : 1 ≤ (hH.eigenvalues k - E₀) / ΔE := by
           rw [le_div_iff₀ hΔE]; linarith
         nlinarith
-      nlinarith
+      nlinarith only [hq, h1]
   have hWψ : ‖toEuclideanLin W ψ‖ ≤ ‖W‖ * ‖ψ‖ := by
     rw [← l2_opNorm_toEuclideanCLM]
     exact (toEuclideanCLM (n := n) (𝕜 := ℂ) W).le_opNorm ψ

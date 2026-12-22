@@ -418,7 +418,7 @@ private theorem extremePoints_loewnerSlice_subset :
         have hci := hconc.2 (Set.mem_Ici.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
           (Set.mem_Ici.mpr hxpos.le) (sub_nonneg.mpr htlt.le) htpos.le (by ring)
         simp only [smul_eq_mul, hcomb, hh1, hhalf, mul_one] at hci
-        have hle1 : h x ≤ 1 := by nlinarith
+        have hle1 : h x ≤ 1 := by nlinarith only [htpos, hci]
         have : h x = 1 := le_antisymm hle1 hge1
         rw [this]; field_simp; ring
   · rcases eq_or_lt_of_le hc₀_nonneg with hc₀_zero | hc₀_pos
@@ -533,7 +533,7 @@ private theorem extremePoints_loewnerSlice_subset :
                 have h2 : t * (h t - 1) / (t - 1) = α * h t := by rwa [← mul_div_assoc] at h1
                 have := (div_eq_iff hne1).mp h2
                 linarith
-              have hden : 1 - (1 - α) + (1 - α) * t > 0 := by nlinarith
+              have hden : 1 - (1 - α) + (1 - α) * t > 0 := by nlinarith only [hα_pos, hα_lt, ht0]
               simp only [loewnerElem, ite_eq_right_iff.mpr (fun hle ↦ absurd hle ht0)]
               rw [div_eq_iff hden.ne']
               linarith

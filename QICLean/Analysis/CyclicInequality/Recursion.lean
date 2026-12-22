@@ -130,7 +130,7 @@ theorem polarization_eq_zero_of_quadratic_eq_zero
   · have hs := hA (x + (c / (2 * d)) • y)
     rw [hquad] at hs
     field_simp [ne_of_gt hdpos] at hs
-    nlinarith [sq_nonneg c]
+    nlinarith only [hs]
 
 private theorem coordinatePairing_smul_left (r : ℝ) (x y : ι → ℝ) :
     coordinatePairing (r • x) y = r * coordinatePairing x y := by
@@ -251,7 +251,7 @@ theorem power_recursion_of_two_minimumData
       rw [hqA] at hnonnegA
       rw [hqB] at hnonnegB
       have hkpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
-      have hmzero : m = 0 := by nlinarith
+      have hmzero : m = 0 := by nlinarith only [hnonnegA, hnonnegB, hkpos]
       have hzeroA : minimumQuadraticForm A (v ^ (k + 1)) = 0 := by
         rw [hqA, hmzero]
         ring

@@ -2,11 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-
-These are original integration proofs of the cited mathematical argument. No OpenAI Lean
-proof text is copied or adapted here. The imported Gaussian construction retains its explicit
-source and modification notices in Basic.lean and Covariance.lean.
 -/
 import QICLean.Probability.Gaussian.SourceError
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -27,6 +22,12 @@ fresh samples and corrected-position expansion, `04-compression.tex:338--407,533
 OpenAI/math revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 The branch selector is fixed before sampling. Actual circuit expansion, branch identification,
 and tensor-network assembly remain separate statements.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6). These are original integration proofs of the cited mathematical
+argument. No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction
+retains its explicit source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section

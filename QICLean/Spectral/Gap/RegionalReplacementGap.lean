@@ -453,7 +453,7 @@ theorem collapsedLayer_gap {e o : ℕ → E →L[𝕜] E}
   rw [hx, one_pow] at hDL
   have hden : 0 < γ + (g : ℝ) ^ 2 := by positivity
   apply (div_le_iff₀ (mul_pos (by norm_num) hden)).mpr
-  nlinarith [sq_nonneg (g : ℝ)]
+  nlinarith only [hγ, hDL, hy, hconv]
 
 /-- For `0 < γ ≤ 1` and commutation degree two, `γ / 15 ≤ γ / (3 (γ + 4))`.
 ALVV, arXiv:1602.08828v2, Theorem 5.14(3). -/

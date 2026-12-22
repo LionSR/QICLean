@@ -105,7 +105,7 @@ private theorem projection_union_bound (l : List (Matrix n n ℂ))
     have hnormsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
     simp only [List.map_cons, List.sum_cons, List.prod_cons, mul_assoc]
     rw [Entropy.toEuclideanLin_mul_apply]
-    nlinarith
+    linarith
 
 end Matrix
 
@@ -426,7 +426,7 @@ theorem exists_commonLabelCutoff_bell_vector (hz : 0 < zE)
       rw [@norm_sq_eq_re_inner ℂ, Matrix.inner_productVector,
         inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hb, hφnorm]
       norm_num
-    nlinarith [norm_nonneg (Matrix.productVector b φ₀)]
+    nlinarith only [hn, norm_nonneg (Matrix.productVector b φ₀)]
   · intro σ
     rw [permOp_mulVec]
     funext x

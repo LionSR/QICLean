@@ -129,7 +129,7 @@ theorem not_eventually_linear_sub_le_polylog {a b C : ℝ} (ha : 0 < a) (hC : 0 
   have h3 : (a * K) * (1 / (2 * K) * A) = a * A / 2 := by field_simp [hK.ne']
   have h4 : 2 * (|b| + 1) ≤ A * a := (div_le_iff₀ ha).mp hNb
   have hb_le : b ≤ |b| := le_abs_self b
-  nlinarith
+  nlinarith only [ha, hNA, h1, h2, h3, h4, hb_le]
 
 end Real
 

@@ -30,7 +30,7 @@ private theorem template_scale_nat {Ctpl : ℝ} {n s₀ : ℕ}
   have hscale : (24 : ℝ) * T.pieceCount * (s₀ + 1) ≤ n := by
     calc
       (24 : ℝ) * T.pieceCount * (s₀ + 1) ≤ Ctpl * T.pieceCount * (s₀ + 1) := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr hC)
+        linarith [mul_nonneg (sub_nonneg.mpr hC)
           (show 0 ≤ (T.pieceCount : ℝ) * (s₀ + 1) by positivity)]
       _ ≤ n := T.scale
   exact_mod_cast hscale
@@ -66,7 +66,7 @@ theorem Template.card_mixedDyadicIndices_le {Ctpl : ℝ} {n s₀ : ℕ}
   have h := T.card_mixedDyadicIndices_dilation_pieceCount_le 0 k
   simp only [ambientDilation_zero, Nat.add_zero] at h
   have hn := template_scale_nat T hC
-  nlinarith
+  linarith
 
 /-- At every dyadic scale, integer dilation up to the template scale has
 `O(N₀ + n/u)` mixed squares, written without rounding or division. -/
@@ -76,7 +76,7 @@ theorem Template.card_mixedDyadicIndices_dilation_le {Ctpl : ℝ} {n s₀ : ℕ}
       2 * n + 24 * T.pieceCount * 2 ^ k := by
   have h := T.card_mixedDyadicIndices_dilation_pieceCount_le r k
   have hn := template_scale_nat T hC
-  nlinarith [Nat.mul_le_mul_left (24 * T.pieceCount) hr]
+  linarith [Nat.mul_le_mul_left (24 * T.pieceCount) hr]
 
 /-- The actual shell inherits the mixed-square bound from its two defining
 unions. This includes radius zero and disconnected or overlapping pieces. -/
@@ -88,7 +88,7 @@ theorem Template.card_mixedDyadicIndices_shell_le {Ctpl : ℝ} {n s₀ : ℕ}
   have hc := T.card_mixedDyadicIndices_le hC k
   have h := Nat.mul_le_mul_left (2 ^ k)
     (card_mixedDyadicIndices_sdiff_le (ambientDilation T.points r) T.points k)
-  nlinarith
+  linarith
 
 /-- Below the cap and at sides at most `s₀`, the actual shell partition has
 at most `14*n/u` selected squares. The mixed-parent count is proved above. -/
@@ -104,6 +104,6 @@ theorem Template.card_cappedDyadicPartition_shell_below_cap_le {Ctpl : ℝ} {n s
   have hn := template_scale_nat T hC
   have hsize := Nat.mul_le_mul_left (24 * T.pieceCount) hu
   rw [pow_succ] at hparent
-  nlinarith
+  linarith
 
 end ManyBody

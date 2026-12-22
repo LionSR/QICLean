@@ -402,8 +402,7 @@ theorem norm_sub_inner_smul_le {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1)
     rw [inner_smul_right, inner_eq_zero_symm.1 (inner_sub_inner_smul_eq_zero hη v), mul_zero]
   have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
   rw [sub_add_cancel] at h
-  nlinarith [norm_nonneg (v - ⟪η, v⟫_ℂ • η), norm_nonneg v,
-    sq_nonneg ‖⟪η, v⟫_ℂ • η‖]
+  nlinarith only [h, norm_nonneg v]
 
 /-- **One-effect estimate.** The cyclic insertion map differs from `|η^{⊗ m}⟩⟨η|` by at
 most `m^{-1/2}` in operator norm.

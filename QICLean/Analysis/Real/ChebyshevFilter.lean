@@ -51,7 +51,7 @@ theorem half_exp_sqrt_le_eval_T (n : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     have hrsq : r ^ 2 = (x - 1) / (x + 1) :=
       Real.sq_sqrt (div_nonneg (sub_nonneg.mpr hx) hden.le)
     have hr1 : r < 1 := by
-      nlinarith [(div_lt_one hden).mpr (show x - 1 < x + 1 by linarith)]
+      nlinarith only [hrsq, (div_lt_one hden).mpr (show x - 1 < x + 1 by linarith)]
     have hrmul : r ^ 2 * (x + 1) = x - 1 := (eq_div_iff hden.ne').mp hrsq
     let y := (1 + r) / (1 - r)
     have hypos : 0 < y := div_pos (by linarith) (sub_pos.mpr hr1)
@@ -60,7 +60,7 @@ theorem half_exp_sqrt_le_eval_T (n : ℕ) {x : ℝ} (hx : 1 ≤ x) :
       rw [Real.cosh_log hypos]
       dsimp only [y]
       field_simp [(sub_pos.mpr hr1).ne', (show 0 < 1 + r by linarith).ne']
-      nlinarith only [hrmul]
+      linarith only [hrmul]
     have hlog : Real.log y = Real.arcosh x :=
       (Real.arcosh_cosh (Real.log_nonneg hy1)).symm.trans (congrArg Real.arcosh hcosh)
     have hseries : r ≤ (1 / 2 : ℝ) * Real.log y := by
@@ -72,7 +72,7 @@ theorem half_exp_sqrt_le_eval_T (n : ℕ) {x : ℝ} (hx : 1 ≤ x) :
   have hexp : Real.exp (2 * (n : ℝ) * Real.sqrt ((x - 1) / (x + 1))) ≤
       Real.exp ((n : ℝ) * Real.arcosh x) :=
     Real.exp_le_exp.mpr (by
-      nlinarith only [mul_le_mul_of_nonneg_left hcompare (Nat.cast_nonneg n)])
+      linarith only [mul_le_mul_of_nonneg_left hcompare (Nat.cast_nonneg n)])
   rw [← hT, Real.cosh_eq]
   linarith only [hexp, (Real.exp_pos (-((n : ℝ) * Real.arcosh x))).le]
 
@@ -98,7 +98,7 @@ private theorem sinh_nat_mul_mul_sinh_le (n : ℕ) {s t : ℝ} (hs : 0 ≤ s) (h
     have hcs0 : 0 ≤ Real.cosh s := (Real.cosh_pos s).le
     push_cast
     rw [add_mul, add_mul, one_mul, one_mul, Real.sinh_add, Real.sinh_add]
-    nlinarith [mul_le_mul_of_nonneg_right ih hcs0, mul_le_mul_of_nonneg_left hcs
+    linarith [mul_le_mul_of_nonneg_right ih hcs0, mul_le_mul_of_nonneg_left hcs
       (mul_nonneg hnt hss), mul_le_mul_of_nonneg_right hcn (mul_nonneg hss hst')]
 
 /-- Convexity of `cosh (n s)` against `cosh s`, measured at the right endpoint `t`: in the
@@ -146,7 +146,7 @@ theorem sqrt_mul_eval_T_sub_le (n : ℕ) {y y₀ : ℝ} (hy : 1 ≤ y) (hyy₀ :
   rw [hT y₀ hy₀, hT y hy]
   have hsc := (Real.sinh_lt_cosh (x := n * Real.arcosh y₀)).le
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  nlinarith [mul_le_mul_of_nonneg_left hsc (mul_nonneg hn (sub_nonneg.mpr hyy₀))]
+  linarith [mul_le_mul_of_nonneg_left hsc (mul_nonneg hn (sub_nonneg.mpr hyy₀))]
 
 /-- Tangent-line inequality for `cosh` at the right endpoint `t ≥ s`. Used to bound the source
 polynomial of ALVV, arXiv:1602.08828v2, Definition `def:Cheby-AGSP`, lines 795–801, from
@@ -211,7 +211,7 @@ theorem exists_interval_shrinking_polynomial_one_sub_le (n : ℕ) {a b u : ℝ}
       (eq_div_iff hden.ne').mp (hf_eval a)
     have hf_ratio : (f.eval a - 1) / (f.eval a + 1) = (b - a) / (u - a) :=
       (div_eq_div_iff (show f.eval a + 1 ≠ 0 by linarith) hua.ne').mpr
-        (by nlinarith only [hf_scaled])
+        (by linarith only [hf_scaled])
     let d := (T ℝ (n : ℤ)).eval (f.eval a)
     have hd : 0 < d := lt_of_lt_of_le zero_lt_one (one_le_eval_T_real (n : ℤ) hfa.le)
     let p : ℝ[X] := d⁻¹ • (T ℝ (n : ℤ)).comp f
@@ -392,7 +392,7 @@ theorem eval_T_div_eval_T_le_two_mul_exp {k : ℕ} (hk : 1 ≤ k) {η₀ η₁ u
     have hnum : Real.cosh (k * s) ≤ Real.exp (k * s) := by
       rw [Real.cosh_eq]
       have : Real.exp (-(k * s)) ≤ Real.exp (k * s) :=
-        Real.exp_le_exp.mpr (by nlinarith)
+        Real.exp_le_exp.mpr (by nlinarith only [hs0])
       linarith
     have hden' : Real.exp (k * s₀) / 2 ≤ Real.cosh (k * s₀) := by
       rw [Real.cosh_eq]

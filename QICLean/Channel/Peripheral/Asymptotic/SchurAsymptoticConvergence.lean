@@ -276,8 +276,8 @@ theorem IsPositiveMap.hilbertSchmidtOperatorNorm_le_sqrt_dim
     frobenius_norm_sq_add_smul_I_of_isHermitian hH hK]
   have hH_bound := frobenius_norm_map_le_sqrt_dim_of_isHermitian hPos hTP hH
   have hK_bound := frobenius_norm_map_le_sqrt_dim_of_isHermitian hPos hTP hK
-  nlinarith [norm_nonneg (T H), norm_nonneg (T K), norm_nonneg H, norm_nonneg K,
-    Real.sqrt_nonneg (D : ℝ), Real.sq_sqrt (Nat.cast_nonneg D)]
+  nlinarith only [hH_bound, hK_bound, norm_nonneg (T H), norm_nonneg (T K),
+    Real.sq_sqrt (Nat.cast_nonneg D)]
 
 end FrobeniusNorm
 

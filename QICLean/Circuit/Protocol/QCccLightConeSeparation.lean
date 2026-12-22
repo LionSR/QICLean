@@ -197,7 +197,7 @@ private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) 
   have hab : a * b ≤ 1 := (mul_le_mul_of_nonneg_right ha1 hb0).trans (by linarith)
   have h1 : ε * a * b ≤ ε := by rw [mul_assoc]; exact mul_le_of_le_one_right hε0 hab
   have h2 := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 + 2 * 1 + ε)
-  nlinarith
+  nlinarith only [hε0, hε, h, h2]
 
 end AuxiliaryLemmas
 

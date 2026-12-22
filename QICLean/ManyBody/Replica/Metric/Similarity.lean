@@ -670,7 +670,7 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
   rcases (norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm u)).eq_or_lt with hu0 | hu0
   · rw [← hu0]; positivity
   · have : ‖(EuclideanSpace.equiv _ ℂ).symm u‖ ≤ C * ‖(EuclideanSpace.equiv _ ℂ).symm z‖ := by
-      nlinarith
+      nlinarith only [hsq, hu0]
     exact this.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hz0)
 
 end TensorPower
@@ -888,13 +888,13 @@ theorem exists_replicaMetric_cutoff_norm_bound
       Real.log_nonneg (by exact_mod_cast (Nat.succ_le_iff.mpr l.dim_pos))
     constructor
     · rw [← Real.exp_log (hw l), Real.rpow_def_of_pos hk2]
-      exact Real.exp_le_exp.mpr (by nlinarith [mul_nonneg ht.le hdim])
+      exact Real.exp_le_exp.mpr (by linarith [mul_nonneg ht.le hdim])
     · intro T hT
       calc
         (w l)⁻¹ = Real.exp (-Real.log (w l)) := by
           rw [Real.exp_neg, Real.exp_log (hw l)]
         _ ≤ Real.exp (Real.log ((k : ℝ) + 2) * C + t * T) :=
-          Real.exp_le_exp.mpr (by nlinarith [mul_le_mul_of_nonneg_left hT ht.le])
+          Real.exp_le_exp.mpr (by linarith [mul_le_mul_of_nonneg_left hT ht.le])
         _ = ((k : ℝ) + 2) ^ C * Real.exp (t * T) := by
           rw [Real.exp_add, Real.rpow_def_of_pos hk2]
   constructor

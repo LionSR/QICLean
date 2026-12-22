@@ -238,7 +238,7 @@ theorem metricProjection_norm_sub_le
   by_cases hpq : p = q
   · simp [hpq]
   · have hpq_pos : 0 < ‖p - q‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hpq)
-    nlinarith
+    nlinarith only [hmul, hpq_pos]
 
 theorem metricProjection_lipschitzWith
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

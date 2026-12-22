@@ -133,7 +133,7 @@ theorem neg_mul_le_sub_mul_rpow {c l α : ℝ} (hc : 0 ≤ c) (hl : 0 ≤ l) (h�
     rcases le_total l 1 with h | h
     · have := Real.rpow_le_one hl h hα.le; linarith
     · have := Real.rpow_le_rpow_of_exponent_le h hα1; rw [Real.rpow_one] at this; linarith
-  nlinarith
+  nlinarith only [hc, this]
 
 /-! ### Localization of the filtered operator -/
 
@@ -210,7 +210,7 @@ theorem norm_filterIntegral_sub_map_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ 
         _ ≤ g t := by
             simp only [g]
             have : 0 ≤ ‖A‖ * (2 * K₀ * ε * (1 / (1 + |t|) ^ 2)) := by positivity
-            nlinarith
+            linarith
     · have hft := htail t T hT ht.le
       calc |spectralKernel p δ t| * ‖τ t - L (τ t)‖
           ≤ (K₀ / (1 + |t|) ^ 2 * ε) * (‖A‖ * 2) :=
@@ -222,7 +222,7 @@ theorem norm_filterIntegral_sub_map_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ 
               positivity
             have he : K₀ / (1 + |t|) ^ 2 * ε * (‖A‖ * 2) =
                 ‖A‖ * (2 * K₀ * ε * (1 / (1 + |t|) ^ 2)) := by ring
-            nlinarith
+            linarith
   have hgint : Integrable g :=
     (((integrable_spectralKernel hp hδ).abs.const_mul _).add
       (integrable_inv_one_add_abs_sq.const_mul _)).const_mul _

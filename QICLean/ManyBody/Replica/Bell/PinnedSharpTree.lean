@@ -236,7 +236,7 @@ theorem exists_selectedBellPost_sharp_tree_bounds
     have hdimlog := (mul_le_mul_of_nonneg_right hdim hlog1).trans
       (mul_le_mul_of_nonneg_left hlog12 hd)
     dsimp only [c]
-    nlinarith only [hb, hdimlog]
+    linarith only [hb, hdimlog]
   have hsum : (∑ g, ∑ j, T.weight j *
       Real.log (inner ℂ p (toEuclideanLin (D j g) p)).re) ≤ L := by
     calc

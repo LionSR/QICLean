@@ -85,7 +85,7 @@ theorem sum_min_one_mul_pow_le (A δ : ℝ) (hA : 0 ≤ A)
       have hmul := mul_le_mul_of_nonneg_left hlog (by linarith : 0 ≤ 1 + A)
       rw [mul_sub, mul_inv_cancel₀ (by linarith : 1 + A ≠ 0), mul_one] at hmul
       have hb := mul_le_mul_of_nonneg_right (by linarith : 1 + A ≤ 2) hB
-      nlinarith
+      linarith
     calc
       (∑ i ∈ Finset.range M, min 1 (A * δ ^ i)) ≤
           ∑ i ∈ Finset.range M, A * δ ^ i :=
@@ -116,7 +116,7 @@ theorem sum_min_one_mul_pow_le (A δ : ℝ) (hA : 0 ≤ A)
       apply (log_nonpos_iff (mul_nonneg hA (pow_nonneg hδ0.le a))).mp
       rw [log_mul hApos.ne' (pow_pos hδ0 a).ne', log_pow]
       have hmul := (div_le_iff₀ hx).mp hale
-      nlinarith
+      linarith
     have hmass : (∑ i ∈ Finset.range M, min 1 (A * δ ^ i)) ≤
         (a : ℝ) + 1 / (1 - δ) := by
       by_cases hMa : M ≤ a
@@ -185,7 +185,7 @@ private theorem favorable_geometric_coefficient_le_four_log
       (Real.log 2 + θ * Real.log (D : ℝ)) / (1 - θ) ≤
         2 * Real.log (D : ℝ) := by
     apply (div_le_iff₀ hden).2
-    nlinarith
+    linarith
   change 2 * Real.log (D : ℝ) +
       (Real.log 2 + θ * Real.log (D : ℝ)) / (1 - θ) ≤
     4 * Real.log (D : ℝ)
@@ -382,7 +382,7 @@ private theorem entropy_le_of_actual_product_overlap
   have hμ0 : 0 < μ := norm_pos_iff.mpr ha
   have hμ1 : μ ≤ 1 := by simpa only [hΓ, hφ, mul_one] using norm_inner_le_norm Γ φ
   let A : ℝ := (1 - μ ^ 2) / μ ^ 2
-  have hA : 0 ≤ A := div_nonneg (by nlinarith) (sq_nonneg μ)
+  have hA : 0 ≤ A := div_nonneg (by nlinarith only [hμ0, hμ1]) (sq_nonneg μ)
   have hAeq : 1 + A = 1 / μ ^ 2 := by
     dsimp only [A]
     field_simp [hμ0.ne']
@@ -441,7 +441,7 @@ private theorem entropy_le_of_actual_product_overlap
   rw [vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀]
   change Entropy.probabilityEntropy p ≤ _
   have hrest : 0 ≤ 7 * Real.log (D : ℝ) := by positivity
-  nlinarith only [hraw, hcost, hcomp, hrest]
+  linarith only [hraw, hcost, hcomp, hrest]
 
 /-- A corrected general invariant-line entropy bound, with an explicit additive
 logarithmic rank cost. A unit rank-one vector is precisely a unit product vector.

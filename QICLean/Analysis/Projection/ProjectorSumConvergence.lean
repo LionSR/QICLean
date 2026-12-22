@@ -138,7 +138,7 @@ theorem norm_sum_starProjection_sub_iSup_le
   have h := norm_sum_starProjection_sub_iSup_le_mul V B hdiag hB₁ hpair
   change ‖X - P‖ ≤ δ / (1 - δ)
   apply (le_div_iff₀ (sub_pos.mpr hδ₁)).mpr
-  nlinarith [mul_le_mul_of_nonneg_left hnorm hδ]
+  linarith [mul_le_mul_of_nonneg_left hnorm hδ]
 
 /-- The norm of the sum of block projectors is at most \((1-\delta)^{-1}\).
 This is the consequence of `boundXm` used in Nachtergaele,

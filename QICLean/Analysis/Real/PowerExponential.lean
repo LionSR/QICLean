@@ -186,7 +186,7 @@ theorem translation_half_natDiv_lower_bound (N : ℕ) {q : ℕ} (hq : 0 < q) :
   have hreal : (N : ℝ) ≤ (q : ℝ) * (((N / q : ℕ) : ℝ) + 1) := by exact_mod_cast hnat
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
   apply (div_le_iff₀ (show (0 : ℝ) < 2 * q by positivity)).mpr
-  nlinarith
+  linarith
 
 /-- Exponential decay at half the integer spacing gives decay in system size.
 Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
@@ -225,7 +225,7 @@ theorem translation_exp_floor_decay_le (N : ℕ) {q : ℕ} (hq : 0 < q) {γ : �
       rw [Real.exp_add]; ring
     _ ≤ Real.exp (γ * (2 * ρ + 2)) * Real.exp (-((γ / (2 * q)) * N)) := by
           gcongr
-          nlinarith
+          linarith
 
 /-- The finite-orbit coefficient absorbs a unit coefficient for positive orbit dimension.
 Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
@@ -304,7 +304,7 @@ theorem sqrt_mul_exp_neg_le {δ l : ℝ} (hδ : 0 < δ) (hl : 0 ≤ l) :
   rw [le_div_iff₀ (sqrt_pos.mpr hpos)]
   have hprod : (√l * exp (-(δ * l)) * √(2 * exp 1 * δ)) ^ 2 ≤ 1 := by
     rw [mul_pow, hsq, sq_sqrt hpos.le]; linarith
-  nlinarith [sqrt_nonneg (2 * exp 1 * δ), sq_nonneg (√l * exp (-(δ * l)) * √(2 * exp 1 * δ) - 1)]
+  linarith [sqrt_nonneg (2 * exp 1 * δ), sq_nonneg (√l * exp (-(δ * l)) * √(2 * exp 1 * δ) - 1)]
 
 /-- **Slack in the decay length.** For `ξ > 0`, `ξ' > 6ξ`, `a, b ≥ 0` and `l ≥ 0`, with
 `δ = 1/(6ξ) − 1/ξ'`,
@@ -323,7 +323,7 @@ theorem add_mul_sqrt_mul_exp_le_of_lt {ξ ξ' a b l : ℝ} (hξ : 0 < ξ) (hξ' 
   have hsplit : exp (-(l / (6 * ξ))) = exp (-(l / ξ')) * exp (-(δ * l)) := by
     rw [← exp_add, hδdef]; congr 1; field_simp; ring
   have he : 0 < exp (-(l / ξ')) := exp_pos _
-  have hd1 : exp (-(δ * l)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith)
+  have hd1 : exp (-(δ * l)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith only [hl, hδ])
   have hs := sqrt_mul_exp_neg_le hδ hl
   rw [hsplit]
   calc (a + b * √l) * (exp (-(l / ξ')) * exp (-(δ * l)))
@@ -484,7 +484,7 @@ theorem mul_mul_exp_neg_div_le_of_le {K M q a b ε : ℝ} (hK : 0 < K) (hM : 1 �
   have hlogq : 0 ≤ a * Real.log q := mul_nonneg ha.le (Real.log_nonneg hq)
   have hKm : a * Real.log K ≤ a * max (Real.log K) 0 :=
     mul_le_mul_of_nonneg_left (le_max_left _ _) ha.le
-  nlinarith
+  linarith
 
 /-- A polynomial-exponential error `K N^k exp(-r q)` is at most `ε` at every
 `N ≥ 1`, `0 < ε ≤ 1`, once `q ≥ a log(N/ε) + b`, with
@@ -511,6 +511,6 @@ theorem mul_pow_mul_exp_neg_le_of_le {K r N ε a b q : ℝ} {k : ℕ}
   have hεmul := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans hra) (neg_nonneg.mpr hlε)
   have hrq := mul_le_mul_of_nonneg_left hq hr.le
   rw [Real.log_div hN0.ne' hε.ne'] at hrq
-  nlinarith only [hrb, hNmul, hεmul, hrq]
+  linarith only [hrb, hNmul, hεmul, hrq]
 
 end

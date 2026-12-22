@@ -207,7 +207,7 @@ private theorem timeComponent_pos_of_future_form_two (v : Fin 4 → ℝ)
   intro h0
   have hcalc := Matrix.minkowskiForm_eq v v
   rw [← h0, hform] at hcalc
-  nlinarith only [hcalc, sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
+  linarith only [hcalc, sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
 
 private theorem flipYZ_scale_singular_rows {M : Matrix (Fin 4) (Fin 4) ℝ}
     {s : ℝ} (hs : s ≠ 0)
@@ -411,7 +411,7 @@ private theorem lorentz_nondiagonal_gram_reduction {A : Matrix (Fin 4) (Fin 4) �
       Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
       Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
       Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_symm rNeg rPos, hpp, hmm, hpm]
-    field_simp [ht_pos.ne'] at htinv_sq ⊢; nlinarith only [htinv_sq]
+    field_simp [ht_pos.ne'] at htinv_sq ⊢; linarith only [htinv_sq]
   have h03' : Matrix.minkowskiForm (r' 0) (r' 3) = 2 * a := by
     rw [hr'0, hr'3, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_add_right,
       Matrix.minkowskiForm_add_right, Matrix.minkowskiForm_smul_left,
@@ -448,12 +448,12 @@ private theorem lorentz_nondiagonal_gram_reduction {A : Matrix (Fin 4) (Fin 4) �
   have hu03 : Matrix.minkowskiForm u₀ u₃ = 0 := by
     simp only [u₃, u₀, Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_sub_right,
       Matrix.minkowskiForm_smul_left, h00', h03']
-    field_simp [hs_pos.ne']; nlinarith only [hs_sq]
+    field_simp [hs_pos.ne']; linarith only [hs_sq]
   have hu33 : Matrix.minkowskiForm u₃ u₃ = -1 := by
     simp only [u₃, u₀, Matrix.minkowskiForm_smul_left, Matrix.minkowskiForm_smul_right,
       Matrix.minkowskiForm_sub_left, Matrix.minkowskiForm_sub_right,
       Matrix.minkowskiForm_symm (r' 3) (r' 0), h00', h03', h33']
-    field_simp [hs_pos.ne']; nlinarith only [hs_sq]
+    field_simp [hs_pos.ne']; linarith only [hs_sq]
   have horth_12 (v : Fin 4 → ℝ)
       (hv0 : Matrix.minkowskiForm (r 0) v = 0) (hv3 : Matrix.minkowskiForm (r 3) v = 0) :
       Matrix.minkowskiForm u₀ v = 0 ∧ Matrix.minkowskiForm u₃ v = 0 :=

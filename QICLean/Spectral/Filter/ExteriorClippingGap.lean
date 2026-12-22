@@ -440,7 +440,7 @@ namespace Matrix
 high-energy norm at most `g/32`. Auxiliary scalar estimate for AKLV,
 Theorem 6.1(a). -/
 private theorem high_norm_le_gap_div_thirtyTwo (e g t q E : ℝ)
-    (he : 0 ≤ e) (hg : 0 < g) (hq : 0 ≤ q)
+    (he : 0 ≤ e) (hg : 0 < g) (_hq : 0 ≤ q)
     (hcut : 1024 * (e + g) ≤ t * g ^ 2)
     (hmass : t * q ^ 2 ≤ E) (hE : E ≤ e + g / 2) : q ≤ g / 32 := by
   have hep : 0 < e + g := by linarith

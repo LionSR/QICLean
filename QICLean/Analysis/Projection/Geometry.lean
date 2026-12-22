@@ -134,10 +134,9 @@ theorem re_inner_anticommutator_ge_neg_of_norm_apply_le {P Q : E →ₗ[𝕜] E}
       _ ≤ RCLike.re (⟪P v, P (Q v)⟫_𝕜) := hre_lower
       _ = RCLike.re (⟪P v, Q v⟫_𝕜) := by rw [← hcompress]
   have hamgm : 2 * (‖P v‖ * ‖Q v‖) ≤ ‖P v‖ ^ 2 + ‖Q v‖ ^ 2 := by
-    nlinarith [sq_nonneg (‖P v‖ - ‖Q v‖)]
+    linarith [sq_nonneg (‖P v‖ - ‖Q v‖)]
   rw [hconj, hdiagP, hdiagQ]
-  nlinarith [hcross_lb, hamgm, hc,
-    mul_nonneg (norm_nonneg (P v)) (norm_nonneg (Q v))]
+  nlinarith only [hcross_lb, hamgm, hc]
 
 /-- Pairwise anticommutator upper bound for two symmetric projections.
 
@@ -359,7 +358,7 @@ theorem crossTerm_sum_bound_of_anticommutator_coeffSum {γ : ℝ} (hγle : γ �
       2 * (-(1 - γ) * (∑ i, q i)) = -(1 - γ) * (2 * ∑ i, q i) := by ring
       _ ≤ -(1 - γ) * coeffSum := hCoeffNeg
       _ ≤ 2 * crossSum := hAntiSum
-  nlinarith [htwice]
+  linarith [htwice]
 
 /-- Row- and column-summable anticommutator bounds imply the aggregate
 off-diagonal bound used in the martingale method.

@@ -860,7 +860,8 @@ theorem so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero {D : ℕ} [NeZero D] (ρ 
     ⟨fun g => Circle.toUnits (c g), fun g h => Units.ext <| by
       have hmul := π.map_mul g h
       rw [← hU_eq g, ← hU_eq h, ← hU_eq (g * h), hc g, hc h, hc (g * h), Matrix.smul_mul,
-        Matrix.mul_smul, smul_smul, map_mul, map_mul, Matrix.UnitaryGroup.mul_val, smul_smul] at hmul
+        Matrix.mul_smul, smul_smul, map_mul, map_mul, Matrix.UnitaryGroup.mul_val,
+        smul_smul] at hmul
       have hsc := ProjectiveRepresentation.smul_eq_smul_cancel (Nat.pos_of_ne_zero (NeZero.ne D))
         (Unitary.toUnits (τ (v4SubgroupSO3 g) * τ (v4SubgroupSO3 h))).isUnit hmul
       simpa using (show (ω (g, h) : ℂ) = (c g : ℂ) * (c h : ℂ) * (c (g * h) : ℂ)⁻¹ by

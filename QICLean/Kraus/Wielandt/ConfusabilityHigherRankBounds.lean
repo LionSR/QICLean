@@ -311,11 +311,11 @@ theorem rank_bounds_of_twoShot_ortho_of_rank_ge_four {ι : Type*}
   have hXpos := one_le_rank_of_ne_zero hXne
   have hYpos := one_le_rank_of_ne_zero hYne
   have hX4 : 4 ≤ X.rank := by
-    by_contra hlt; rw [show X.rank - 3 = 0 by omega, zero_mul, mul_zero] at hineq; nlinarith only [hineq,
-      hXpos, hYpos]
+    by_contra hlt; rw [show X.rank - 3 = 0 by omega, zero_mul, mul_zero] at hineq
+    nlinarith only [hineq, hXpos, hYpos]
   have hY4 : 4 ≤ Y.rank := by
-    by_contra hlt; rw [show Y.rank - 3 = 0 by omega, mul_zero, mul_zero] at hineq; nlinarith only [hineq,
-      hYpos, hX4]
+    by_contra hlt; rw [show Y.rank - 3 = 0 by omega, mul_zero, mul_zero] at hineq
+    nlinarith only [hineq, hYpos, hX4]
   have hquad_int : (18 : ℤ) ≤ ((X.rank : ℤ) - 6) * ((Y.rank : ℤ) - 6) := by
     have hz : (X.rank : ℤ) * Y.rank ≤ 2 * (((X.rank : ℤ) - 3) * ((Y.rank : ℤ) - 3)) := by
       zify [show 3 ≤ X.rank by omega, show 3 ≤ Y.rank by omega] at hineq; exact hineq

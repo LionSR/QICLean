@@ -253,7 +253,7 @@ theorem finrank_half_sample_image_le {D q : ℕ} {W : Submodule ℂ M}
       apply (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr
       have hh := Nat.div_mul_le_self q (2 * D ^ 2)
       change s * (2 * D ^ 2) ≤ q at hh
-      nlinarith only [hh]
+      linarith only [hh]
 
 /-- One fixed-original-target Haar event certifies the same actual sampled
 image for every member of a uniformly nearby target family. The sample
@@ -299,7 +299,7 @@ theorem exists_measurable_half_sample_uniform_image_event
   have hq0 : 0 < q := lt_of_lt_of_le
     (by positivity : 0 < 4 * D ^ 2) hq
   have hs1 : 1 ≤ s :=
-    (Nat.le_div_iff_mul_le (by positivity : 0 < 2 * D ^ 2)).mpr (by nlinarith only [hq])
+    (Nat.le_div_iff_mul_le (by positivity : 0 < 2 * D ^ 2)).mpr (by linarith only [hq])
   have hslt : s < q := Nat.div_lt_self hq0 (by
     have : 0 < D ^ 2 := pow_pos (by omega) 2
     omega)
@@ -309,7 +309,7 @@ theorem exists_measurable_half_sample_uniform_image_event
       (div_le_iff₀ (by positivity : (0 : ℝ) < 4 * (D : ℝ) ^ 2)).mp hfloor
     dsimp only [alpha]
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    nlinarith only [hqs]
+    linarith only [hqs]
   have halpha0 : 0 < alpha :=
     lt_of_lt_of_le (by positivity : (0 : ℝ) < (3 / 100) / (D : ℝ) ^ 2) halphaLower
   have halpha1 : alpha ≤ 1 := by
@@ -317,7 +317,7 @@ theorem exists_measurable_half_sample_uniform_image_event
     have hqR : (0 : ℝ) < q := Nat.cast_pos.mpr hq0
     dsimp only [alpha]
     apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith only [hsR, hqR.le]
+    linarith only [hsR, hqR.le]
   have hepsilonAlpha : epsilon ≤ alpha ^ 2 / 100 :=
     hepsilon.trans (div_le_div_of_nonneg_right
       (pow_le_pow_left₀ (by positivity) halphaLower 2) (by norm_num))

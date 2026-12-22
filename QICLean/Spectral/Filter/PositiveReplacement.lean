@@ -158,7 +158,7 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
     have hzero : b k = a • Ω := by
       have : ‖b k - a • Ω‖ ^ 2 ≤ 0 := by rw [hsq]; linarith
       have h0 : ‖b k - a • Ω‖ = 0 := by
-        nlinarith [norm_nonneg (b k - a • Ω)]
+        nlinarith only [ha1, hsq]
       exact sub_eq_zero.mp (norm_eq_zero.mp h0)
     have hu' : u = a • ω := by rw [hu, hzero]; rfl
     rw [hu', star_smul, smul_dotProduct, smul_dotProduct, hωω, ← hc]

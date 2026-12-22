@@ -148,8 +148,9 @@ lemma R_su2Diag_eq_rotZ (θ : ℝ) :
       Fin.mk_one, Fin.isValue, Complex.ofReal_zero, Complex.ofReal_one, Complex.ofReal_neg,
       neg_mul, mul_neg, neg_zero, mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul,
       hexpP, hexpN, hcos, hsin] <;>
-    (ring_nf; (try (simp only [Complex.I_sq, Complex.I_pow_four]; ring_nf));
-      (try linear_combination hpyth))
+    ring_nf <;> simp only [Complex.I_sq, Complex.I_pow_four]
+  all_goals ring_nf
+  linear_combination hpyth
 
 /-- Conjugating the Pauli vector by the cover `su2Xrot β` realizes the rotation by
 `β` about the `x`-axis. -/
@@ -179,8 +180,9 @@ lemma R_su2Xrot_eq_rotX (β : ℝ) :
       Fin.mk_one, Fin.isValue, Complex.ofReal_zero, Complex.ofReal_one, Complex.ofReal_neg,
       neg_mul, mul_neg, neg_zero, mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul,
       hcos, hsin] <;>
-    (ring_nf; (try (simp only [Complex.I_sq, Complex.I_pow_four]; ring_nf));
-      (try linear_combination hpyth))
+    ring_nf <;> simp only [Complex.I_sq, Complex.I_pow_four]
+  all_goals ring_nf
+  linear_combination hpyth
 
 /-! ### Surjectivity of the cover via the Euler-angle factorization -/
 
@@ -345,7 +347,7 @@ rotation of three-space is `spinHalfCoverSO3` of some special unitary.  This is
 the bundled form of `spinHalfCover_surjective_onto_SO3`. -/
 theorem spinHalfCoverSO3_surjective : Function.Surjective spinHalfCoverSO3 := by
   intro M
-  obtain ⟨U, hU, hUM⟩ := spinHalfCover_surjective_onto_SO3 M.1 M.2
+  obtain ⟨U, hU, hUM⟩ := spinHalfCover_surjective_onto_SO3 M.val M.property
   refine ⟨⟨U, hU⟩, ?_⟩
   apply Subtype.ext
   apply Matrix.map_injective Complex.ofReal_injective

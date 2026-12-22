@@ -166,7 +166,7 @@ theorem rank_canonicalHalfSampleTrimMatrix_le
           apply (Nat.le_div_iff_mul_le Nat.zero_lt_two).mpr
           have hh := Nat.div_mul_le_self P.rank (2 * D ^ 2)
           change s * (2 * D ^ 2) ≤ P.rank at hh
-          nlinarith only [hh]
+          linarith only [hh]
     simp only [canonicalHalfSampleTrimMatrix, ite_eq_left hactive]
     rw [Matrix.rank_reindex, rank_projectionMatrix]
     exact (finrank_trimMatrixRange_le_rank e cuts xi k Y).trans hY

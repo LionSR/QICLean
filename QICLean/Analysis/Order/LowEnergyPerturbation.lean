@@ -105,7 +105,7 @@ theorem starProjection_orthogonal_spectralSpanLE (b : OrthonormalBasis n 𝕜 E)
     (spectralSpanLE b a c)ᗮ.starProjection x =
       b.repr.symm (WithLp.toLp 2 fun j => if c < a j then b.repr x j else 0) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   set y := b.repr.symm (WithLp.toLp 2 fun j => if a j ≤ c then b.repr x j else 0)
   have hy : y ∈ spectralSpanLE b a c := by
     rw [mem_spectralSpanLE_iff]
@@ -208,7 +208,7 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
     (hδ : (⌈(c - m) / (2 * h)⌉₊ : ℝ) * (ξ + h) ^ 2 ≤ δ * (c' - c + h) ^ 2) :
     IsCloseTo δ (spectralSpanLE b' a' c') (spectralSpanLE b a c) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   have h2h : 0 < 2 * h := by linarith
   set N := ⌈(c - m) / (2 * h)⌉₊
   set w : n → ℕ := fun j => ⌈(c - a j) / (2 * h)⌉₊ - 1
@@ -246,7 +246,7 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
       rw [le_div_iff₀ h2h] at hlo
       rw [div_le_iff₀ h2h] at hhi
       rw [abs_le]
-      constructor <;> nlinarith
+      constructor <;> linarith
     · exact absurd rfl hj
   have hsum : φ = ∑ v ∈ Finset.range N, ψ v := by
     apply b.repr.injective
@@ -267,7 +267,7 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
   have hwin (v : ℕ) : D * ‖(spectralSpanLE b' a' c')ᗮ.starProjection (ψ v)‖ ≤
       (ξ + h) * ‖ψ v‖ :=
     mul_norm_starProjection_orthogonal_spectralSpanLE_le_of_window b b' a a' hH hH' hpert
-      hh.le hD.le (by simp only [D]; nlinarith [(Nat.cast_nonneg v : (0 : ℝ) ≤ v)]) (hψmem v)
+      hh.le hD.le (by simp only [D]; nlinarith only [hh]) (hψmem v)
       (hsupp v)
   have hnorm : ∑ v ∈ Finset.range N, ‖ψ v‖ ^ 2 ≤ ‖φ‖ ^ 2 := by
     have hψn (v : ℕ) : ‖ψ v‖ ^ 2 = ∑ j, if w j = v then ‖b.repr φ j‖ ^ 2 else 0 := by
@@ -387,7 +387,7 @@ section
 variable {E n : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E] [Fintype n]
 
-local instance : CompleteSpace E := FiniteDimensional.complete ℂ E
+local instance : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
 
 namespace Submodule
 
@@ -455,7 +455,7 @@ theorem Submodule.finrank_le_finrank_of_quadratic_window
       mul_pos (sub_pos.2 hc) (by positivity)
     have h1 := hG w hw.2
     have h2 := hV w hw.1
-    nlinarith
+    linarith
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq V Gᗮ
   rw [hdisj, finrank_bot, add_zero] at hsum
   have hle := Submodule.finrank_le (V ⊔ Gᗮ)
@@ -543,7 +543,7 @@ theorem Matrix.exists_slice_product_energy_le (M : Matrix α α ℂ)
     rw [hleft, hnorm, Finset.mul_sum]
     refine Finset.sum_le_sum fun b' _ ↦ ?_
     have hχ : 0 ≤ ‖χ b'‖ ^ 2 := sq_nonneg _
-    nlinarith
+    nlinarith only [hb]
   rw [hsplit, Complex.add_re]
   linarith
 
