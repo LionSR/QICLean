@@ -7,10 +7,14 @@
 
 - 216 declarations with no reference in QICLean, TNLean, either blueprint or the
   documentation were deleted. None is cited by a `\lean{}` tag.
+- The module `QICLean/Analysis/Order/RationalCertificate.lean`, with 48 declarations on
+  weighted Gram and LDL certificates for rational matrices, was deleted as well. No module
+  imported it, and no other text named it.
 - 75 copies of a helper were merged into one shared declaration each.
 - Unused hypotheses, unused local facts, deprecated names and numeric projections flagged
   by the linters were fixed, and proofs longer than 200 lines were split.
-- Net change in Lean sources: 353 files, +2,032/−5,790 lines, a reduction of 3,758.
+- Net change in Lean sources: 353 files, +2,032/−5,790 lines, a reduction of 3,758, and a further
+  674 lines for the certificate module.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
@@ -181,7 +185,5 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 
 ## Kept although unused
 
-- `QICLean/Analysis/Order/RationalCertificate.lean`: a certificate toolkit, most of it without
-  a user at present.
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and
   Yamagami estimates for Choi-type maps.
