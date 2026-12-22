@@ -11,6 +11,7 @@ import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Entropy.Renyi.VonNeumannBound
+import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Rényi bounds for ordered spectral tails
@@ -160,11 +161,6 @@ end Matrix.IsHermitian
 namespace Matrix.PosSemidef
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ : Matrix ι ι ℂ}
-
-private theorem eigenvalues₀_nonneg (hρ : ρ.PosSemidef) (i : Fin (Fintype.card ι)) :
-    0 ≤ hρ.isHermitian.eigenvalues₀ i := by
-  simpa [Matrix.IsHermitian.eigenvalues] using
-    hρ.eigenvalues_nonneg ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card ι))) i)
 
 /-- Verstraete–Cirac, Lemma 2 (arXiv:cond-mat/0505140v6, lines 335–352),
 with natural logarithms. For a trace-one positive operator the logarithmic power

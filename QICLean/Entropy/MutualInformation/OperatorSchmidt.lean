@@ -372,9 +372,9 @@ theorem sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marg
     exact_mod_cast hp i
   have hqA :
       (diagonal fun i ↦ (p i : ℂ)) ^ (-(1 / 4 : ℝ)) =
-        (diagonalMarginalQuarter p)⁻¹ := by
+        (probabilityQuarter p)⁻¹ := by
     rw [hdiagPD.rpow_neg_quarter_eq_inv_sqrt_sqrt,
-      sqrt_sqrt_diagonal_eq_diagonalMarginalQuarter p hp]
+      sqrt_sqrt_diagonal_eq_probabilityQuarter p hp]
   have hqB :
       (partialTraceLeft ρ') ^ (-(1 / 4 : ℝ)) =
         (CFC.sqrt (CFC.sqrt (partialTraceLeft ρ')))⁻¹ :=
@@ -384,11 +384,11 @@ theorem sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marg
         (diagonal fun i ↦ (p i : ℂ)) ⊗ₖ partialTraceLeft ρ' := by rw [hA']
   have hq :
       (partialTraceRight ρ' ⊗ₖ partialTraceLeft ρ') ^ (-(1 / 4 : ℝ)) =
-        (diagonalMarginalQuarter p)⁻¹ ⊗ₖ
+        (probabilityQuarter p)⁻¹ ⊗ₖ
           (CFC.sqrt (CFC.sqrt (partialTraceLeft ρ')))⁻¹ := by
     rw [href, hdiagPD.posSemidef.rpow_kronecker
       (hB' ▸ hB).posSemidef, hqA, hqB]
-  let W := (diagonalMarginalQuarter p)⁻¹ ⊗ₖ
+  let W := (probabilityQuarter p)⁻¹ ⊗ₖ
     (CFC.sqrt (CFC.sqrt (partialTraceLeft ρ')))⁻¹
   have hW : Wᴴ = W := by
     dsimp only [W]

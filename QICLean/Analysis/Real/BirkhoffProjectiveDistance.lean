@@ -77,6 +77,18 @@ theorem projectiveContractionFactor_ne_top (δ : ℝ≥0∞) :
     projectiveContractionFactor δ ≠ ⊤ := by
   by_cases h : δ = ⊤ <;> simp [projectiveContractionFactor, h]
 
+/-- The projective contraction coefficient is below one at finite diameter. -/
+theorem projectiveContractionFactor_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
+    projectiveContractionFactor δ < 1 := by
+  rw [projectiveContractionFactor, ite_eq_right hδ, ← ENNReal.ofReal_one]
+  exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).2 (Real.tanh_lt_one _)
+
+/-- The real-valued coefficient is below one at finite diameter. -/
+theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
+    (projectiveContractionFactor δ).toReal < 1 := by
+  simpa using (ENNReal.toReal_lt_toReal (projectiveContractionFactor_ne_top δ)
+    ENNReal.one_ne_top).2 (projectiveContractionFactor_lt_one hδ)
+
 /-- The extended projective contraction coefficient is nondecreasing. -/
 theorem projectiveContractionFactor_mono :
     Monotone projectiveContractionFactor := by

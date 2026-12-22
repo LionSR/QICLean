@@ -1,9 +1,7 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-These constructions and proofs are independently written from the manuscript
-and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
-The imported real Gaussian foundation's attribution is recorded in Basic.lean.
+Authors: QICLean contributors
 -/
 import QICLean.Analysis.TensorProduct.ProductSource
 import QICLean.Probability.Gaussian.Covariance
@@ -29,6 +27,14 @@ The matrices themselves (`ProductSource.sourceU`, `ProductSource.sourceV`,
 `Matrix.schmidtOuterProduct`) are functions of the sample point; this module proves their
 expectations. It concerns basis-coordinate source operators. It imposes no sampled
 operator-norm bounds, physical circuit assumptions, or private-dimension bounds.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These constructions and proofs are independently written from the manuscript
+and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
+The imported real Gaussian foundation's attribution is recorded in Basic.lean.
 -/
 
 open MeasureTheory ProbabilityTheory

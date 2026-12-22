@@ -70,6 +70,7 @@ import QICLean.Algebra.Combinatorics.ZModIntCast
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 import QICLean.Algebra.Hermitian.CornerCompression
 import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Hermitian.HermitianDilation
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
@@ -213,6 +214,7 @@ import QICLean.Analysis.Calculus.RectangleSimplePoles
 import QICLean.Analysis.Calculus.SinhRatioDensity
 import QICLean.Analysis.Calculus.SinhRatioFourier
 import QICLean.Analysis.Calculus.SinhRatioShift
+import QICLean.Analysis.Calculus.SpectralCornerRamp
 import QICLean.Analysis.Calculus.Volterra
 import QICLean.Analysis.ClusterExpansion.ClusterPart
 import QICLean.Analysis.ClusterExpansion.Factorization
@@ -1117,6 +1119,7 @@ import QICLean.Circuit.Model.DistillationNonadditivity
 import QICLean.Circuit.Model.DistillationRateEquivalence
 import QICLean.Circuit.Model.FlagSelectionCircuit
 import QICLean.Circuit.Model.FlagSelectionDistillation
+import QICLean.Circuit.Model.FlagSelectionSuperadditivity
 import QICLean.Circuit.Model.HashingDistillation
 import QICLean.Circuit.Model.LOCC
 import QICLean.Circuit.Model.LOCCRecurrence

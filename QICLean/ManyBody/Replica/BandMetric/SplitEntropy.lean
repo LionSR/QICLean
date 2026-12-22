@@ -166,7 +166,7 @@ theorem splitEta_nonneg [DecidableEq H] [∀ h, DecidableEq (C h)] (hD : D.IsAdm
   classical
   unfold splitEta
   exact Finset.sum_nonneg fun g _ =>
-    splitBandEta_nonneg n _ (D.isPartition_leafPart' hD j g) _ θ
+    splitBandEta_nonneg n _ (D.isPartition_leafPart hD j g) _ θ
 
 /-- For admissible transport data with compatible designated supports, the split entropy of
 a term at a terminal leaf is at most `2ℓ` on unit vectors, when `ℓ ≥ 0` bounds the logarithmic

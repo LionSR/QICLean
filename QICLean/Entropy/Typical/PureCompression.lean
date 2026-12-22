@@ -157,8 +157,9 @@ theorem norm_compressedTypicalPureState (hz : 0 < zE) :
   have h := congrArg (fun M : Matrix B B ℂ ↦ M.trace.re)
     (partialTraceLeft_compressedTypicalPureState ψ E)
   simp only [trace_partialTraceLeft, trace_vecMulVec] at h
-  rw [dotProduct_comm, ← norm_toLp_sq, dotProduct_comm, ← norm_toLp_sq,
-    WithLp.toLp_ofLp, WithLp.toLp_ofLp, norm_typicalPureState ψ E hz, one_pow] at h
+  rw [dotProduct_comm, ← EuclideanSpace.norm_toLp_sq_eq_re, dotProduct_comm,
+    ← EuclideanSpace.norm_toLp_sq_eq_re, WithLp.toLp_ofLp, WithLp.toLp_ofLp,
+    norm_typicalPureState ψ E hz, one_pow] at h
   nlinarith [norm_nonneg (compressedTypicalPureState ψ E)]
 
 end Matrix

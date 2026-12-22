@@ -459,7 +459,10 @@ end NilpotentJordanBasis
 
 section ComplexJordanBasis
 
-private theorem iSup_maxGenEigenspace_hasEigenvalue_eq_top {V : Type*}
+/-- The generalized eigenspaces over the eigenvalues already span the whole
+space (over an algebraically closed field, non-eigenvalues contribute trivial
+summands). -/
+theorem _root_.Module.End.iSup_maxGenEigenspace_hasEigenvalue_eq_top {V : Type*}
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (f : Module.End ℂ V) :
     ⨆ μ ∈ {μ | f.HasEigenvalue μ}, f.maxGenEigenspace μ = ⊤ := by

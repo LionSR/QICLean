@@ -255,8 +255,6 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September
 `05-replicas.tex`, Lemma 6.1(2–3), lines 99–115.
 -/
 
-set_option relaxedAutoImplicit false
-
 open scoped ComplexOrder
 
 open Matrix PermutationRepresentation

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import QICLean.Spectral.Jordan.JordanBasis
 
 /-!
 # Peripheral spectral projections — Wolf Equations (6.11)–(6.13)
@@ -84,31 +85,6 @@ finite. -/
 theorem finite_hasEigenvalue_and_norm_ne_one (f : Module.End ℂ V) :
     {μ | f.HasEigenvalue μ ∧ ‖μ‖ ≠ 1}.Finite :=
   f.finite_hasEigenvalue.subset fun _ h ↦ h.1
-
-omit [FiniteDimensional ℂ V] in
-/-- The maximal generalized eigenspace of a non-eigenvalue is trivial. -/
-theorem maxGenEigenspace_eq_bot_of_not_hasEigenvalue {f : Module.End ℂ V} {μ : ℂ}
-    (h : ¬ f.HasEigenvalue μ) : f.maxGenEigenspace μ = ⊥ := by
-  by_contra hne
-  obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff _).mp hne
-  obtain ⟨k, hk⟩ := (f.mem_maxGenEigenspace μ x).mp hx
-  apply h
-  have hgen : f.HasGenEigenvalue μ k := (Submodule.ne_bot_iff _).mpr
-    ⟨x, (Module.End.mem_genEigenspace).mpr ⟨k, le_refl _, LinearMap.mem_ker.mpr hk⟩, hx0⟩
-  exact f.hasEigenvalue_of_hasGenEigenvalue hgen
-
-/-- The generalized eigenspaces over the eigenvalues already span the whole
-space (over an algebraically closed field, non-eigenvalues contribute trivial
-summands). -/
-theorem iSup_maxGenEigenspace_hasEigenvalue_eq_top (f : Module.End ℂ V) :
-    ⨆ μ ∈ {μ | f.HasEigenvalue μ}, f.maxGenEigenspace μ = ⊤ := by
-  apply top_unique
-  rw [← f.iSup_maxGenEigenspace_eq_top]
-  refine iSup_le fun μ ↦ ?_
-  by_cases hμ : f.HasEigenvalue μ
-  · exact le_biSup f.maxGenEigenspace hμ
-  · rw [maxGenEigenspace_eq_bot_of_not_hasEigenvalue hμ]
-    exact bot_le
 
 /-- The peripheral and non-peripheral spectral subspaces are complementary:
 the generalized eigenspaces are independent and span the whole space.  This is

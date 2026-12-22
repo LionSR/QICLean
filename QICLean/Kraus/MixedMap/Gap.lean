@@ -348,20 +348,6 @@ theorem mixedMapLM_pow_tendsto_zero_of_irreducible_TP
 
 end SameDimension
 
-private lemma mul_mul_conjTranspose_ne_zero_of_ne_zero {D : ℕ}
-    (S : Matrix (Fin D) (Fin D) ℂ) (hS : IsUnit S.det)
-    {M : Matrix (Fin D) (Fin D) ℂ} (hM : M ≠ 0) :
-    S * M * Sᴴ ≠ 0 := by
-  have hS_unit : IsUnit S := (Matrix.isUnit_iff_isUnit_det (A := S)).2 hS
-  have hSstar_unit : IsUnit Sᴴ := by
-    simpa only [Matrix.isUnit_conjTranspose, Matrix.star_eq_conjTranspose] using
-      IsUnit.star hS_unit
-  intro h0
-  apply hM
-  apply IsUnit.mul_right_cancel hSstar_unit
-  apply IsUnit.mul_left_cancel hS_unit
-  simpa only [zero_mul, mul_zero, Matrix.mul_assoc] using h0
-
 /-- An irreducible trace-preserving tensor has a nonzero positive fixed point whose
 square-root gauge is invertible. -/
 private lemma exists_posSemidef_fixedPoint_gauge_of_irreducible_TP {D : ℕ}

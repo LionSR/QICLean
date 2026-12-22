@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.Real.RecurrenceAmplification
 import QICLean.Channel.Entanglement.MaxEntangledOverlap
 import QICLean.Channel.Entanglement.SeparableOperationTensor
+import QICLean.Channel.Entanglement.LocalTensorCopies
 
 /-!
 # Explicit finite twirl and two-qubit recurrence amplification
@@ -425,12 +426,6 @@ theorem recurrenceStep_map_isotropicState2 (f : ℝ) :
     push_cast
     ring
 
-private theorem bipartiteCopies_smul_aux {A B : Type} (n : ℕ) (c : ℂ)
-    (R : Matrix (A × B) (A × B) ℂ) :
-    bipartiteCopies n (c • R) = (c ^ n) • bipartiteCopies n R := by
-  ext ⟨xA, xB⟩ ⟨yA, yB⟩
-  simp [bipartiteCopies_apply, Matrix.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
-
 /-- `n`-round binary-tree iteration of `recurrenceStep` on `2 ^ n` copies of `isotropicState2 f`
 produces a strictly positive scalar multiple of `isotropicState2 (qubitRecurrence^[n] f)`. -/
 theorem exists_pos_smul_iterBinary_recurrenceStep (n : ℕ) (f : ℝ) :
@@ -448,7 +443,7 @@ theorem exists_pos_smul_iterBinary_recurrenceStep (n : ℕ) (f : ℝ) :
     refine ⟨s ^ 2 * (2 * qubitRecurrenceDenom (qubitRecurrence^[n] f) / 3),
       mul_pos (sq_pos_of_pos hs) (div_pos (mul_pos two_pos
         (qubitRecurrenceDenom_pos _)) three_pos), ?_⟩
-    rw [SeparableOperation.map_iterBinary_succ, hmap, bipartiteCopies_smul_aux, LinearMap.map_smul,
+    rw [SeparableOperation.map_iterBinary_succ, hmap, bipartiteCopies_smul, LinearMap.map_smul,
       recurrenceStep_map_isotropicState2, smul_smul, Function.iterate_succ_apply']
     congr 1
     push_cast
@@ -477,7 +472,7 @@ theorem exists_pos_smul_recurrenceProtocol
     mul_pos (pow_pos (by linarith) _) hs, ?_⟩
   rw [recurrenceProtocol, SeparableOperation.map_comp,
     SeparableOperation.map_tensorCopies_bipartiteCopies,
-    isotropicTwirl12_map_of_posSemidef hτ htr, bipartiteCopies_smul_aux, LinearMap.map_smul,
+    isotropicTwirl12_map_of_posSemidef hτ htr, bipartiteCopies_smul, LinearMap.map_smul,
     hiter, smul_smul]
   congr 1
   push_cast

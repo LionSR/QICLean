@@ -36,19 +36,19 @@ rather than the physical system. -/
 def referenceHermitianDouble (X : Matrix (a × r) (a × r) ℂ) :
     Matrix (a × (r ⊕ r)) (a × (r ⊕ r)) ℂ :=
   reindex (Equiv.prodSumDistrib a r r).symm (Equiv.prodSumDistrib a r r).symm
-    X.hermitianDouble
+    X.hermitianDilation
 
 /-- Doubling only the reference preserves Hermiticity of the off-diagonal construction. -/
 theorem isHermitian_referenceHermitianDouble (X : Matrix (a × r) (a × r) ℂ) :
     X.referenceHermitianDouble.IsHermitian :=
-  (isHermitian_hermitianDouble X).reindex (Equiv.prodSumDistrib a r r).symm
+  (isHermitian_hermitianDilation X).reindex (Equiv.prodSumDistrib a r r).symm
 
 /-- The factor-of-two identity persists in system-reference coordinates. -/
 theorem traceNorm_referenceHermitianDouble
     [Fintype a] [Fintype r] [DecidableEq a] [DecidableEq r]
     (X : Matrix (a × r) (a × r) ℂ) :
     traceNorm X.referenceHermitianDouble = 2 * traceNorm X := by
-  rw [referenceHermitianDouble, traceNorm_reindex, traceNorm_hermitianDouble]
+  rw [referenceHermitianDouble, traceNorm_reindex, traceNorm_hermitianDilation]
 
 /-- Changing only the reference labels commutes with the amplified linear map. -/
 theorem tensorMapId_reference_reindex

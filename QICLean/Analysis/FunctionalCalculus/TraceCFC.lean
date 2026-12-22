@@ -6,6 +6,8 @@ Authors: TNLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
@@ -237,3 +239,28 @@ end Matrix.IsHermitian
 end
 
 end MatrixCFCIntegral
+
+section TraceExponential
+
+open scoped Matrix.Norms.L2Operator
+
+namespace Matrix
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The trace of the exponential of a Hermitian matrix is the sum of the exponentials of its
+eigenvalues. -/
+theorem IsHermitian.re_trace_exp_eq_sum {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
+    (NormedSpace.exp A).trace.re = ∑ i, Real.exp (hA.eigenvalues i) := by
+  rw [← CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint, hA.cfc_eq]
+  exact hA.trace_cfc_eq_sum_re Real.exp
+
+/-- The trace of the exponential of a Hermitian matrix has nonnegative real part. -/
+theorem IsHermitian.re_trace_exp_nonneg {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
+    0 ≤ (NormedSpace.exp A).trace.re := by
+  rw [hA.re_trace_exp_eq_sum]
+  exact Finset.sum_nonneg fun i _ ↦ (Real.exp_pos _).le
+
+end Matrix
+
+end TraceExponential

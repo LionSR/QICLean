@@ -63,10 +63,6 @@ decomposition with its binomial loss or an excitation-component comparison; thes
 separate assertions.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder
 

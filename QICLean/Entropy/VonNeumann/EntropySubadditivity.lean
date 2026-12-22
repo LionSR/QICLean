@@ -7,6 +7,7 @@ import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Unnormalized entropy: scaling, direct sums and subadditivity
@@ -147,22 +148,6 @@ theorem vonNeumannEntropy_blockDiagonal {m o : Type*} [Fintype m] [DecidableEq m
     (isHermitian_submatrix_equiv e).mp (by rw [hsub]; exact hBlock)
   rw [← vonNeumannEntropy_blockDiagonal' M hM hB', ← vonNeumannEntropy_submatrix_equiv e _ hB']
   exact vonNeumannEntropy_congr hsub.symm _ _
-
-omit [DecidableEq n] in
-/-- Pairing a positive semidefinite matrix against an operator inequality
-preserves it: `B ≤ C ⇒ Re tr (A B) ≤ Re tr (A C)` for `A ≥ 0`. -/
-theorem Matrix.PosSemidef.re_trace_mul_le_re_trace_mul {A B C : Matrix n n ℂ}
-    (hA : A.PosSemidef) (hBC : B ≤ C) : (A * B).trace.re ≤ (A * C).trace.re := by
-  classical
-  have hp := (Matrix.le_iff.mp hBC).conjTranspose_mul_mul_same (CFC.sqrt A)
-  have hh := (RCLike.nonneg_iff.mp hp.trace_nonneg).1
-  have hs : (CFC.sqrt A).conjTranspose = CFC.sqrt A :=
-    (show (CFC.sqrt A).IsHermitian from (CFC.sqrt_nonneg A).isSelfAdjoint).eq
-  rw [hs, Matrix.trace_mul_cycle, CFC.sqrt_mul_sqrt_self A hA.nonneg] at hh
-  simp only [Matrix.mul_sub, Matrix.trace_sub] at hh
-  change 0 ≤ ((A * C).trace - (A * B).trace).re at hh
-  simp only [Complex.sub_re] at hh
-  linarith
 
 open scoped Matrix.Norms.L2Operator in
 /-- Subadditivity of the unnormalized entropy for positive definite summands. -/

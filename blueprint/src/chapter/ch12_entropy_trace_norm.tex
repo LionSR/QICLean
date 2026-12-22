@@ -1216,17 +1216,17 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Off-diagonal Hermitization doubles the trace norm]
     \label{lem:trace_norm_off_diagonal_hermitian_double}
-    \lean{Matrix.hermitianDouble, Matrix.isHermitian_hermitianDouble,
-        Matrix.hermitianDouble_mul_self, Matrix.sqrt_gram_hermitianDouble,
-        Matrix.traceNorm_hermitianDouble}
+    \lean{Matrix.sqrt_gram_hermitianDilation, Matrix.traceNorm_hermitianDilation}
     \leanok
-    For any rectangular complex matrix $X$, put
-    $\mathcal H(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$.
-    It is Hermitian and $\lVert\mathcal H(X)\rVert_1=2\lVert X\rVert_1$,
+    \uses{def:hermitian_dilation}
+    For any rectangular complex matrix $X$, the Hermitian dilation
+    $\mathcal D(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$
+    satisfies $\lVert\mathcal D(X)\rVert_1=2\lVert X\rVert_1$,
     including for unequal dimensions and singular matrices.
 \end{lemma}
 \begin{proof}\leanok
-    The square of $\mathcal H(X)$ has diagonal blocks $XX^*$ and $X^*X$
+    \uses{thm:hermitian_dilation_square}
+    The square of $\mathcal D(X)$ has diagonal blocks $XX^*$ and $X^*X$
     and zero off-diagonal blocks. Its positive square root is the direct
     sum of the positive square roots of these blocks. Taking the trace and
     using invariance of the trace norm under adjoints gives the factor two.
@@ -1273,7 +1273,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The statement does not restrict to an input-sized reference.
 \end{theorem}
 \begin{proof}\leanok
-    Assign the two blocks of $\mathcal H(X)$ to the two copies of the reference.
+    Assign the two blocks of $\mathcal D(X)$ to the two copies of the reference.
     Taking reference slices shows that the amplified map commutes with the
     double: the diagonal slices vanish, and the two off-diagonal slices
     are related by adjoints. Apply the density-to-Hermitian bound on the doubled

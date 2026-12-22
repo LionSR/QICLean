@@ -238,7 +238,7 @@ theorem two_mul_sub_one_le_krausRank_of_isPositivityImproving {ι : Type*} [Fint
 
 /-! ### Low-rank Kraus element bound and universal confusability-span sharpening -/
 
-private lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
+lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
     ∃ P : Mat, P.rank = D - B.rank ∧ ∀ Z : Mat, B * Z = 0 → P * Z = Z := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl (LinearMap.ker B.mulVecLin)
   let π : (Fin D → ℂ) →ₗ[ℂ] (Fin D → ℂ) :=

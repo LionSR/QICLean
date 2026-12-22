@@ -81,7 +81,176 @@ theorem c4_biquad_num_ne_zero {L N : Mat4} {t : Fin 4 → ℝ}
   · exact h02 (ht_inj (Complex.ofReal_injective (sub_eq_zero.mp h)).symm)
   · exact (ht_pos i).ne' (Complex.ofReal_eq_zero.mp h)
 
-set_option linter.longDeclaration false in
+/-- **Diagonal shift of a weighted Gram matrix.** Subtracting \(\lambda P^2\) from \(L\), with
+\(P^2 = \operatorname{diag}(t)\), changes \(L^\dagger P^{-2} L\) by
+\(-\bar\lambda L - \lambda L^\dagger + |\lambda|^2 P^2\). -/
+private theorem sum_star_mul_inv_mul_sub_smul_diagonal (L : Mat4) {t : Fin 4 → ℝ}
+    (ht_ne : ∀ j, t j ≠ 0) (lam : ℂ) (i j : Fin 4) :
+    let Ls : Mat4 := fun a b ↦ L a b - if a = b then lam * (t a : ℂ) else 0
+    ∑ k : Fin 4, star (Ls k i) * (((t k)⁻¹ : ℝ) : ℂ) * Ls k j =
+      (∑ k : Fin 4, star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j) -
+        star lam * L i j - lam * star (L j i) +
+        if i = j then star lam * lam * (t i : ℂ) else 0 := by
+  intro Ls
+  have ht_mul_inv : ∀ j : Fin 4, (t j : ℂ) * (((t j)⁻¹ : ℝ) : ℂ) = 1 := fun j ↦ by
+    rw [← Complex.ofReal_mul, mul_inv_cancel₀ (ht_ne j), Complex.ofReal_one]
+  have hterm : ∀ k : Fin 4, star (Ls k i) * (((t k)⁻¹ : ℝ) : ℂ) * Ls k j =
+      star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j -
+      (if k = i then star lam * L i j else 0) -
+      (if k = j then lam * star (L j i) else 0) +
+      (if k = i ∧ k = j then star lam * lam * (t i : ℂ) else 0) := fun k ↦ by
+    simp only [Ls]
+    by_cases hki : k = i <;> by_cases hkj : k = j
+    · subst hki; subst hkj
+      simp only [↓reduceIte, and_self, star_sub, star_mul]
+      simp only [Complex.star_def, Complex.conj_ofReal]
+      simp only [← Complex.star_def]
+      linear_combination -(star lam * L k k + lam * star (L k k) -
+        star lam * lam * (t k : ℂ)) * ht_mul_inv k
+    · subst hki; simp only [↓reduceIte, hkj, and_false, sub_zero, star_sub, star_mul]
+      simp only [Complex.star_def, Complex.conj_ofReal]
+      simp only [← Complex.star_def]
+      linear_combination -(star lam * L k j) * ht_mul_inv k
+    · subst hkj; simp only [hki, ↓reduceIte, false_and, sub_zero]
+      linear_combination -(lam * star (L k i)) * ht_mul_inv k
+    · simp [hki, hkj]
+  simp_rw [hterm]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq',
+    Finset.mem_univ, ↓reduceIte]
+  have hboth : ∑ k : Fin 4, (if k = i ∧ k = j then star lam * lam * (t i : ℂ) else 0) =
+      if i = j then star lam * lam * (t i : ℂ) else 0 := by
+    by_cases hij : i = j
+    · subst hij; simp
+    · simp [hij, Finset.sum_eq_zero, show ∀ k : Fin 4, ¬(k = i ∧ k = j) from
+        fun k ⟨h1, h2⟩ ↦ hij (h1.symm.trans h2)]
+  rw [hboth]
+
+/-- **Vanishing of the diagonal shifts in Case B1 on \(C_4\).** Suppose \(a(w_0), a(w_2) \neq 0\),
+\(\gamma' \neq 0\) and \(z_{w_0} = 0\). If
+\(\bar z_i L_{ij} + z_j \overline{L_{ji}} = g_L L_{ij} + g_N N_{ij}\) on every ordered edge
+\((i, j)\) of \(C_4\), then \(z = 0\) and \(g_L = g_N = 0\). -/
+private theorem c4_biquad_caseB1_shift_eq_zero {L N : Mat4} {t : Fin 4 → ℝ}
+    (ht_pos : ∀ j, 0 < t j) (ht_inj : Function.Injective t)
+    {w₀ w₁ w₂ w₃ : Fin 4}
+    (h01 : w₀ ≠ w₁) (h02 : w₀ ≠ w₂) (h03 : w₀ ≠ w₃)
+    (h12 : w₁ ≠ w₂) (h13 : w₁ ≠ w₃) (h23 : w₂ ≠ w₃)
+    {β' γ' cL cN gL gN : ℂ} (hγ'_ne : γ' ≠ 0)
+    (ha0 : β' - cL * (t w₀ : ℂ) ≠ 0) (ha2 : β' - cL * (t w₂ : ℂ) ≠ 0)
+    (hR1 : ∀ i j : Fin 4, i ≠ j →
+      (β' - cL * (t j : ℂ)) * L i j + ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') * N i j = 0)
+    (hL_adj : ∀ i j : Fin 4, i ≠ j → star (L j i) = β' * L i j + γ' * N i j)
+    (he01 : L w₀ w₁ ≠ 0 ∨ N w₀ w₁ ≠ 0) (he10 : L w₁ w₀ ≠ 0 ∨ N w₁ w₀ ≠ 0)
+    (he12 : L w₁ w₂ ≠ 0 ∨ N w₁ w₂ ≠ 0) (he21 : L w₂ w₁ ≠ 0 ∨ N w₂ w₁ ≠ 0)
+    (he23 : L w₂ w₃ ≠ 0 ∨ N w₂ w₃ ≠ 0) (he32 : L w₃ w₂ ≠ 0 ∨ N w₃ w₂ ≠ 0)
+    (he30 : L w₃ w₀ ≠ 0 ∨ N w₃ w₀ ≠ 0) (he03 : L w₀ w₃ ≠ 0 ∨ N w₀ w₃ ≠ 0)
+    {z : Fin 4 → ℂ} (hz0 : z w₀ = 0)
+    (hedge : ∀ i j : Fin 4, ((i = w₁ ∨ i = w₃) ∧ (j = w₀ ∨ j = w₂)) ∨
+      ((i = w₀ ∨ i = w₂) ∧ (j = w₁ ∨ j = w₃)) →
+      star (z i) * L i j + z j * star (L j i) = gL * L i j + gN * N i j) :
+    (∀ i, z i = 0) ∧ gL = 0 ∧ gN = 0 := by
+  have htC_ne : ∀ j : Fin 4, (t j : ℂ) ≠ 0 := fun j ↦ Complex.ofReal_ne_zero.mpr (ht_pos j).ne'
+  let a0 : ℂ := β' - cL * (t w₀ : ℂ); let a2 : ℂ := β' - cL * (t w₂ : ℂ)
+  let D : Fin 4 → Fin 4 → ℂ := fun i j ↦ (t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ'
+  let num : Fin 4 → ℂ := fun i ↦ β' * (t i : ℂ) - β' * cN + cL * γ'
+  have hnum1 : num w₁ ≠ 0 :=
+    c4_biquad_num_ne_zero ht_pos ht_inj h02 h01.symm h12 ha0 ha2 hR1 hL_adj he01 he21
+  have hnum3 : num w₃ ≠ 0 :=
+    c4_biquad_num_ne_zero ht_pos ht_inj h02 h03.symm h23.symm ha0 ha2 hR1 hL_adj he03 he23
+  have hN_ne : ∀ i j : Fin 4, i ≠ j → β' - cL * (t j : ℂ) ≠ 0 → (L i j ≠ 0 ∨ N i j ≠ 0) →
+      N i j ≠ 0 := fun i j hij haj he h0 ↦ by
+    have h := hR1 i j hij; rw [h0, mul_zero, add_zero] at h
+    exact he.resolve_right (not_not.mpr h0) ((mul_eq_zero.mp h).resolve_left haj)
+  have hlin : ∀ i : Fin 4, i = w₁ ∨ i = w₃ →
+      -((t w₂ : ℂ) * D i w₀) * z w₂ + ((t w₂ : ℂ) - (t w₀ : ℂ)) * gN = 0 := by
+    intro i hi
+    have hi0 : i ≠ w₀ := by rcases hi with rfl | rfl <;> [exact h01.symm; exact h03.symm]
+    have hi2 : i ≠ w₂ := by rcases hi with rfl | rfl <;> [exact h12; exact h23.symm]
+    have hNi0 : N i w₀ ≠ 0 :=
+      hN_ne i w₀ hi0 ha0 (by rcases hi with rfl | rfl <;> [exact he10; exact he30])
+    have hNi2 : N i w₂ ≠ 0 :=
+      hN_ne i w₂ hi2 ha2 (by rcases hi with rfl | rfl <;> [exact he12; exact he32])
+    have hnumi : num i ≠ 0 := by rcases hi with rfl | rfl <;> [exact hnum1; exact hnum3]
+    have heq0 : (star (z i) - gL) * D i w₀ + gN * a0 = 0 := by
+      have he0 := hedge i w₀ (Or.inl ⟨hi, Or.inl rfl⟩); rw [hz0, zero_mul, add_zero] at he0
+      have hr0 : a0 * L i w₀ + D i w₀ * N i w₀ = 0 := hR1 i w₀ hi0
+      exact (mul_eq_zero.mp (by
+        linear_combination (star (z i) - gL) * hr0 - a0 * he0 :
+          ((star (z i) - gL) * D i w₀ + gN * a0) * N i w₀ = 0)).resolve_right hNi0
+    have heq2 : -(star (z i) - gL) * D i w₂ + z w₂ * (γ' * a2 - β' * D i w₂) - gN * a2 = 0 := by
+      have he2 := hedge i w₂ (Or.inl ⟨hi, Or.inr rfl⟩); rw [hL_adj i w₂ hi2] at he2
+      have hr2 : a2 * L i w₂ + D i w₂ * N i w₂ = 0 := hR1 i w₂ hi2
+      exact (mul_eq_zero.mp (by
+        linear_combination a2 * he2 - (star (z i) - gL + z w₂ * β') * hr2 :
+          (-(star (z i) - gL) * D i w₂ + z w₂ * (γ' * a2 - β' * D i w₂) - gN * a2) * N i w₂ =
+            0)).resolve_right hNi2
+    have hcomb : num i * (-((t w₂ : ℂ) * D i w₀) * z w₂ + ((t w₂ : ℂ) - (t w₀ : ℂ)) * gN) = 0 := by
+      have hid1 : γ' * a2 - β' * D i w₂ = -((t w₂ : ℂ) * num i) := by simp only [a2, D, num]; ring
+      have hid2 : a0 * D i w₂ - a2 * D i w₀ = ((t w₂ : ℂ) - (t w₀ : ℂ)) * num i := by
+        simp only [a0, a2, D, num]; ring
+      linear_combination D i w₂ * heq0 + D i w₀ * heq2 - z w₂ * D i w₀ * hid1 - gN * hid2
+    exact (mul_eq_zero.mp hcomb).resolve_left hnumi
+  have hz2 : z w₂ = 0 := by
+    have hdiff : (t w₂ : ℂ) * (t w₀ : ℂ) * ((t w₃ : ℂ) - (t w₁ : ℂ)) * z w₂ = 0 := by
+      have h1 := hlin w₁ (Or.inl rfl); have h3 := hlin w₃ (Or.inr rfl)
+      have hD : D w₃ w₀ - D w₁ w₀ = ((t w₃ : ℂ) - (t w₁ : ℂ)) * (t w₀ : ℂ) := by simp only [D]; ring
+      linear_combination h1 - h3 + (t w₂ : ℂ) * z w₂ * hD
+    exact (mul_eq_zero.mp hdiff).resolve_left (mul_ne_zero (mul_ne_zero (htC_ne w₂) (htC_ne w₀))
+      (sub_ne_zero.mpr fun h ↦ h13 (ht_inj (Complex.ofReal_injective h)).symm))
+  have hgN : gN = 0 := by
+    have h1 := hlin w₁ (Or.inl rfl); rw [hz2, mul_zero, zero_add] at h1
+    exact (mul_eq_zero.mp h1).resolve_left
+      (sub_ne_zero.mpr fun h ↦ h02 (ht_inj (Complex.ofReal_injective h)).symm)
+  have hrev : ∀ i j : Fin 4, (i = w₁ ∨ i = w₃) → (j = w₀ ∨ j = w₂) →
+      z i * star (D i j) = gL * (t j : ℂ) * star (num i) := by
+    intro i j hi hj
+    have hij : i ≠ j := by
+      rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
+        first | exact h01.symm | exact h12 | exact h03.symm | exact h23.symm
+    have hzj : z j = 0 := by rcases hj with rfl | rfl <;> [exact hz0; exact hz2]
+    have hNij : N i j ≠ 0 := hN_ne i j hij
+      (by rcases hj with rfl | rfl <;> [exact ha0; exact ha2])
+      (by rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
+        first | exact he10 | exact he12 | exact he30 | exact he32)
+    have hge := hedge j i (Or.inr ⟨hj, hi⟩)
+    rw [hzj, star_zero, zero_mul, zero_add, hgN, zero_mul, add_zero] at hge
+    have hR := congrArg star (show (β' - cL * (t j : ℂ)) * L i j + D i j * N i j = 0 from
+      hR1 i j hij)
+    have hA := congrArg star (show (β' - cL * (t j : ℂ)) * star (L j i) =
+        -((t j : ℂ) * num i * N i j) by
+      have h1 := hR1 i j hij; have h2 := hL_adj i j hij
+      have hid : γ' * (β' - cL * (t j : ℂ)) - β' * D i j = -((t j : ℂ) * num i) := by
+        simp only [D, num]; ring
+      linear_combination (β' - cL * (t j : ℂ)) * h2 + β' * h1 + N i j * hid)
+    simp only [star_add, star_mul, star_neg, star_star, star_zero] at hR hA
+    simp only [Complex.star_def, Complex.conj_ofReal] at hR hA
+    simp only [← Complex.star_def] at hR hA
+    exact sub_eq_zero.mp ((mul_eq_zero.mp (by
+      linear_combination -(star (β' - cL * (t j : ℂ)) * hge) + z i * hR - gL * hA :
+        (z i * star (D i j) - gL * (t j : ℂ) * star (num i)) * star (N i j) = 0)).resolve_right
+      (star_ne_zero.mpr hNij))
+  have hz13 : ∀ i : Fin 4, i = w₁ ∨ i = w₃ → z i = 0 := fun i hi ↦ by
+    have h0 := hrev i w₀ hi (Or.inl rfl); have h2 := hrev i w₂ hi (Or.inr rfl)
+    have hmul : z i * (((t w₂ : ℂ) - (t w₀ : ℂ)) * star γ') = 0 := by
+      have hid : (t w₂ : ℂ) * star (D i w₀) - (t w₀ : ℂ) * star (D i w₂) =
+          ((t w₂ : ℂ) - (t w₀ : ℂ)) * star γ' := by
+        simp only [D, star_add, star_sub, star_mul]
+        simp only [Complex.star_def, Complex.conj_ofReal]; ring
+      linear_combination (t w₂ : ℂ) * h0 - (t w₀ : ℂ) * h2 - z i * hid
+    exact (mul_eq_zero.mp hmul).resolve_right (mul_ne_zero
+      (sub_ne_zero.mpr fun h ↦ h02 (ht_inj (Complex.ofReal_injective h)).symm)
+      (star_ne_zero.mpr hγ'_ne))
+  have hgL : gL = 0 := by
+    have h0 := hrev w₁ w₀ (Or.inl rfl) (Or.inl rfl)
+    rw [hz13 w₁ (Or.inl rfl), zero_mul] at h0
+    exact (mul_eq_zero.mp ((mul_eq_zero.mp h0.symm).resolve_right
+      (star_ne_zero.mpr hnum1))).resolve_right (htC_ne w₀)
+  refine ⟨fun i ↦ ?_, hgL, hgN⟩
+  rcases fin4_cases_four h01 h02 h03 h12 h13 h23 i with h | h | h | h
+  · rw [h]; exact hz0
+  · rw [h]; exact hz13 w₁ (Or.inl rfl)
+  · rw [h]; exact hz2
+  · rw [h]; exact hz13 w₃ (Or.inr rfl)
+
 /-- **Diagonal elimination in Case B1 on \(C_4\).** When \(a(w_0), a(w_2) \neq 0\) and
 \(\gamma' \neq 0\), shifting \(L\) to zero its \((w_0, w_0)\) entry forces all four diagonal
 shifts and both \(L, N\) coefficients in \(G_{22} = P^4 + L^\dagger P^{-2} L\) to vanish, so
@@ -133,37 +302,8 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
     have hsum : ∑ k : Fin 4, star (Ls k i) * (((t k)⁻¹ : ℝ) : ℂ) * Ls k j =
         (∑ k : Fin 4, star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j) -
         star lam * L i j - lam * star (L j i) +
-        if i = j then star lam * lam * (t i : ℂ) else 0 := by
-      have hterm : ∀ k : Fin 4, star (Ls k i) * (((t k)⁻¹ : ℝ) : ℂ) * Ls k j =
-          star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j -
-          (if k = i then star lam * L i j else 0) -
-          (if k = j then lam * star (L j i) else 0) +
-          (if k = i ∧ k = j then star lam * lam * (t i : ℂ) else 0) := fun k ↦ by
-        simp only [Ls]
-        by_cases hki : k = i <;> by_cases hkj : k = j
-        · subst hki; subst hkj
-          simp only [↓reduceIte, and_self, star_sub, star_mul]
-          simp only [Complex.star_def, Complex.conj_ofReal]
-          simp only [← Complex.star_def]
-          linear_combination -(star lam * L k k + lam * star (L k k) -
-            star lam * lam * (t k : ℂ)) * ht_mul_inv k
-        · subst hki; simp only [↓reduceIte, hkj, and_false, sub_zero, star_sub, star_mul]
-          simp only [Complex.star_def, Complex.conj_ofReal]
-          simp only [← Complex.star_def]
-          linear_combination -(star lam * L k j) * ht_mul_inv k
-        · subst hkj; simp only [hki, ↓reduceIte, false_and, sub_zero]
-          linear_combination -(lam * star (L k i)) * ht_mul_inv k
-        · simp [hki, hkj]
-      simp_rw [hterm]
-      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq',
-        Finset.mem_univ, ↓reduceIte]
-      have hboth : ∑ k : Fin 4, (if k = i ∧ k = j then star lam * lam * (t i : ℂ) else 0) =
-          if i = j then star lam * lam * (t i : ℂ) else 0 := by
-        by_cases hij : i = j
-        · subst hij; simp
-        · simp [hij, Finset.sum_eq_zero, show ∀ k : Fin 4, ¬(k = i ∧ k = j) from
-            fun k ⟨h1, h2⟩ ↦ hij (h1.symm.trans h2)]
-      rw [hboth]
+        if i = j then star lam * lam * (t i : ℂ) else 0 :=
+      sum_star_mul_inv_mul_sub_smul_diagonal L (fun j ↦ (ht_pos j).ne') lam i j
     rw [hsum]
     have hG := hG22 i j; have hA := hL_adj i j
     by_cases hij : i = j
@@ -200,110 +340,10 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
       simp only [hdiag_r _ _ hij, hdiag_t _ _ hij, hLs_nonedge.1, hLs_nonedge.2.1,
         hLs_nonedge.2.2.1, hLs_nonedge.2.2.2, mul_zero, zero_mul, star_zero, add_zero, zero_add]
         at hG <;> linear_combination hG
-  let a0 : ℂ := β' - cL * (t w₀ : ℂ); let a2 : ℂ := β' - cL * (t w₂ : ℂ)
-  let D : Fin 4 → Fin 4 → ℂ := fun i j ↦ (t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ'
-  let num : Fin 4 → ℂ := fun i ↦ β' * (t i : ℂ) - β' * cN + cL * γ'
-  have hL_adj_off : ∀ a b : Fin 4, a ≠ b → star (L b a) = β' * L a b + γ' * N a b :=
-    fun a b hab ↦ by simpa [hab] using hL_adj a b
-  have hnum1 : num w₁ ≠ 0 :=
-    c4_biquad_num_ne_zero ht_pos ht_inj h02 h01.symm h12 ha0 ha2 hR1 hL_adj_off he01 he21
-  have hnum3 : num w₃ ≠ 0 :=
-    c4_biquad_num_ne_zero ht_pos ht_inj h02 h03.symm h23.symm ha0 ha2 hR1 hL_adj_off he03 he23
-  have hN_ne : ∀ i j : Fin 4, i ≠ j → β' - cL * (t j : ℂ) ≠ 0 → (L i j ≠ 0 ∨ N i j ≠ 0) →
-      N i j ≠ 0 := fun i j hij haj he h0 ↦ by
-    have h := hR1 i j hij; rw [h0, mul_zero, add_zero] at h
-    exact he.resolve_right (not_not.mpr h0) ((mul_eq_zero.mp h).resolve_left haj)
-  have hlin : ∀ i : Fin 4, i = w₁ ∨ i = w₃ →
-      -((t w₂ : ℂ) * D i w₀) * z w₂ + ((t w₂ : ℂ) - (t w₀ : ℂ)) * gN' = 0 := by
-    intro i hi
-    have hi0 : i ≠ w₀ := by rcases hi with rfl | rfl <;> [exact h01.symm; exact h03.symm]
-    have hi2 : i ≠ w₂ := by rcases hi with rfl | rfl <;> [exact h12; exact h23.symm]
-    have hNi0 : N i w₀ ≠ 0 :=
-      hN_ne i w₀ hi0 ha0 (by rcases hi with rfl | rfl <;> [exact he10; exact he30])
-    have hNi2 : N i w₂ ≠ 0 :=
-      hN_ne i w₂ hi2 ha2 (by rcases hi with rfl | rfl <;> [exact he12; exact he32])
-    have hnumi : num i ≠ 0 := by rcases hi with rfl | rfl <;> [exact hnum1; exact hnum3]
-    have heq0 : (star (z i) - gL') * D i w₀ + gN' * a0 = 0 := by
-      have he0 := hedge i w₀ (Or.inl ⟨hi, Or.inl rfl⟩); rw [hz0, zero_mul, add_zero] at he0
-      have hr0 : a0 * L i w₀ + D i w₀ * N i w₀ = 0 := hR1 i w₀ hi0
-      exact (mul_eq_zero.mp (by
-        linear_combination (star (z i) - gL') * hr0 - a0 * he0 :
-          ((star (z i) - gL') * D i w₀ + gN' * a0) * N i w₀ = 0)).resolve_right hNi0
-    have heq2 : -(star (z i) - gL') * D i w₂ + z w₂ * (γ' * a2 - β' * D i w₂) - gN' * a2 = 0 := by
-      have he2 := hedge i w₂ (Or.inl ⟨hi, Or.inr rfl⟩); rw [hL_adj_off i w₂ hi2] at he2
-      have hr2 : a2 * L i w₂ + D i w₂ * N i w₂ = 0 := hR1 i w₂ hi2
-      exact (mul_eq_zero.mp (by
-        linear_combination a2 * he2 - (star (z i) - gL' + z w₂ * β') * hr2 :
-          (-(star (z i) - gL') * D i w₂ + z w₂ * (γ' * a2 - β' * D i w₂) - gN' * a2) * N i w₂ =
-            0)).resolve_right hNi2
-    have hcomb : num i * (-((t w₂ : ℂ) * D i w₀) * z w₂ + ((t w₂ : ℂ) - (t w₀ : ℂ)) * gN') = 0 := by
-      have hid1 : γ' * a2 - β' * D i w₂ = -((t w₂ : ℂ) * num i) := by simp only [a2, D, num]; ring
-      have hid2 : a0 * D i w₂ - a2 * D i w₀ = ((t w₂ : ℂ) - (t w₀ : ℂ)) * num i := by
-        simp only [a0, a2, D, num]; ring
-      linear_combination D i w₂ * heq0 + D i w₀ * heq2 - z w₂ * D i w₀ * hid1 - gN' * hid2
-    exact (mul_eq_zero.mp hcomb).resolve_left hnumi
-  have hz2 : z w₂ = 0 := by
-    have hdiff : (t w₂ : ℂ) * (t w₀ : ℂ) * ((t w₃ : ℂ) - (t w₁ : ℂ)) * z w₂ = 0 := by
-      have h1 := hlin w₁ (Or.inl rfl); have h3 := hlin w₃ (Or.inr rfl)
-      have hD : D w₃ w₀ - D w₁ w₀ = ((t w₃ : ℂ) - (t w₁ : ℂ)) * (t w₀ : ℂ) := by simp only [D]; ring
-      linear_combination h1 - h3 + (t w₂ : ℂ) * z w₂ * hD
-    exact (mul_eq_zero.mp hdiff).resolve_left (mul_ne_zero (mul_ne_zero (htC_ne w₂) (htC_ne w₀))
-      (sub_ne_zero.mpr fun h ↦ h13 (ht_inj (Complex.ofReal_injective h)).symm))
-  have hgN' : gN' = 0 := by
-    have h1 := hlin w₁ (Or.inl rfl); rw [hz2, mul_zero, zero_add] at h1
-    exact (mul_eq_zero.mp h1).resolve_left
-      (sub_ne_zero.mpr fun h ↦ h02 (ht_inj (Complex.ofReal_injective h)).symm)
-  have hrev : ∀ i j : Fin 4, (i = w₁ ∨ i = w₃) → (j = w₀ ∨ j = w₂) →
-      z i * star (D i j) = gL' * (t j : ℂ) * star (num i) := by
-    intro i j hi hj
-    have hij : i ≠ j := by
-      rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
-        first | exact h01.symm | exact h12 | exact h03.symm | exact h23.symm
-    have hzj : z j = 0 := by rcases hj with rfl | rfl <;> [exact hz0; exact hz2]
-    have hNij : N i j ≠ 0 := hN_ne i j hij
-      (by rcases hj with rfl | rfl <;> [exact ha0; exact ha2])
-      (by rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;>
-        first | exact he10 | exact he12 | exact he30 | exact he32)
-    have hge := hedge j i (Or.inr ⟨hj, hi⟩)
-    rw [hzj, star_zero, zero_mul, zero_add, hgN', zero_mul, add_zero] at hge
-    have hR := congrArg star (show (β' - cL * (t j : ℂ)) * L i j + D i j * N i j = 0 from
-      hR1 i j hij)
-    have hA := congrArg star (show (β' - cL * (t j : ℂ)) * star (L j i) =
-        -((t j : ℂ) * num i * N i j) by
-      have h1 := hR1 i j hij; have h2 := hL_adj_off i j hij
-      have hid : γ' * (β' - cL * (t j : ℂ)) - β' * D i j = -((t j : ℂ) * num i) := by
-        simp only [D, num]; ring
-      linear_combination (β' - cL * (t j : ℂ)) * h2 + β' * h1 + N i j * hid)
-    simp only [star_add, star_mul, star_neg, star_star, star_zero] at hR hA
-    simp only [Complex.star_def, Complex.conj_ofReal] at hR hA
-    simp only [← Complex.star_def] at hR hA
-    exact sub_eq_zero.mp ((mul_eq_zero.mp (by
-      linear_combination -(star (β' - cL * (t j : ℂ)) * hge) + z i * hR - gL' * hA :
-        (z i * star (D i j) - gL' * (t j : ℂ) * star (num i)) * star (N i j) = 0)).resolve_right
-      (star_ne_zero.mpr hNij))
-  have hz13 : ∀ i : Fin 4, i = w₁ ∨ i = w₃ → z i = 0 := fun i hi ↦ by
-    have h0 := hrev i w₀ hi (Or.inl rfl); have h2 := hrev i w₂ hi (Or.inr rfl)
-    have hmul : z i * (((t w₂ : ℂ) - (t w₀ : ℂ)) * star γ') = 0 := by
-      have hid : (t w₂ : ℂ) * star (D i w₀) - (t w₀ : ℂ) * star (D i w₂) =
-          ((t w₂ : ℂ) - (t w₀ : ℂ)) * star γ' := by
-        simp only [D, star_add, star_sub, star_mul]
-        simp only [Complex.star_def, Complex.conj_ofReal]; ring
-      linear_combination (t w₂ : ℂ) * h0 - (t w₀ : ℂ) * h2 - z i * hid
-    exact (mul_eq_zero.mp hmul).resolve_right (mul_ne_zero
-      (sub_ne_zero.mpr fun h ↦ h02 (ht_inj (Complex.ofReal_injective h)).symm)
-      (star_ne_zero.mpr hγ'_ne))
-  have hgL' : gL' = 0 := by
-    have h0 := hrev w₁ w₀ (Or.inl rfl) (Or.inl rfl)
-    rw [hz13 w₁ (Or.inl rfl), zero_mul] at h0
-    exact (mul_eq_zero.mp ((mul_eq_zero.mp h0.symm).resolve_right
-      (star_ne_zero.mpr hnum1))).resolve_right (htC_ne w₀)
+  obtain ⟨hz, hgL', hgN'⟩ := c4_biquad_caseB1_shift_eq_zero ht_pos ht_inj h01 h02 h03 h12 h13 h23
+    hγ'_ne ha0 ha2 hR1 (fun a b hab ↦ by simpa [hab] using hL_adj a b)
+    he01 he10 he12 he21 he23 he32 he30 he03 hz0 hedge
   refine ⟨g₀'.re, g₁'.re, fun i ↦ ?_⟩
-  have hzi : z i = 0 := by
-    rcases fin4_cases_four h01 h02 h03 h12 h13 h23 i with h | h | h | h
-    · rw [h]; exact hz0
-    · rw [h]; exact hz13 w₁ (Or.inl rfl)
-    · rw [h]; exact hz2
-    · rw [h]; exact hz13 w₃ (Or.inr rfl)
   have hG := hG22s i i
   simp only [↓reduceIte, hgL', hgN', zero_mul, add_zero] at hG
   have hre := congrArg Complex.re hG
@@ -312,7 +352,7 @@ theorem c4_biquad_caseB1_diag_in_span {L N : Mat4} {t : Fin 4 → ℝ}
     rw [Complex.re_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     by_cases hki : k = i
-    · subst hki; rw [hLs_diag k, hzi, zero_mul]; simp
+    · subst hki; rw [hLs_diag k, hz k, zero_mul]; simp
     · simp only [hki, ↓reduceIte, hLs_off k i hki]
       rw [show star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k i =
         (((t k)⁻¹ : ℝ) : ℂ) * (star (L k i) * L k i) by ring,

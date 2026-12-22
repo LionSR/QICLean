@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.PartialTrace.ConditionalSkewSetup
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The strip bound for the conditional skew function
@@ -35,11 +36,6 @@ open _root_.Matrix
 variable {P₀ P₁ X U F : Type*} [Fintype P₀] [DecidableEq P₀] [Fintype P₁] [DecidableEq P₁]
   [Fintype X] [DecidableEq X] [Fintype U] [DecidableEq U] [Fintype F] [DecidableEq F]
 
-theorem norm_toLp_sq_eq_re' {n : Type*} [Fintype n] (v : n → ℂ) :
-    ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ ^ 2 = (star v ⬝ᵥ v).re := by
-  rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-  rfl
-
 theorem norm_star_dotProduct_le {n : Type*} [Fintype n] (u v : n → ℂ) :
     ‖star u ⬝ᵥ v‖ ≤ ‖(WithLp.toLp 2 u : EuclideanSpace ℂ n)‖ *
       ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
@@ -60,7 +56,8 @@ theorem norm_dotProduct_mulVec_le_of_nonneg_le_one {n : Type*} [Fintype n] [Deci
       ‖(WithLp.toLp 2 w : EuclideanSpace ℂ n)‖ := by
     intro w
     refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-    rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', star_mulVec_dotProduct, mulVec_mulVec, ← hHB]
+    rw [EuclideanSpace.norm_toLp_sq_eq_re, EuclideanSpace.norm_toLp_sq_eq_re,
+      star_mulVec_dotProduct, mulVec_mulVec, ← hHB]
     simpa only [one_mulVec] using Matrix.re_dotProduct_mulVec_le_of_le h1 w
   rw [hHB, ← mulVec_mulVec, ← star_mulVec_dotProduct]
   exact (norm_star_dotProduct_le _ _).trans (mul_le_mul (hBw u) (hBw v) (norm_nonneg _)
@@ -72,7 +69,7 @@ theorem norm_apply_le_one_of_nonneg_le_one {n : Type*} [Finite n] [DecidableEq n
   have h := norm_dotProduct_mulVec_le_of_nonneg_le_one h0 h1 (Pi.single i 1) (Pi.single j 1)
   have hn : ∀ k : n, ‖(WithLp.toLp 2 (Pi.single k (1 : ℂ)) : EuclideanSpace ℂ n)‖ = 1 := by
     intro k
-    have h2 := norm_toLp_sq_eq_re' (Pi.single k (1 : ℂ))
+    have h2 := EuclideanSpace.norm_toLp_sq_eq_re (Pi.single k (1 : ℂ))
     have h3 : star (Pi.single k (1 : ℂ)) ⬝ᵥ Pi.single k 1 = 1 := by
       simp [dotProduct, Pi.single_apply]
     rw [h3, Complex.one_re] at h2
@@ -177,7 +174,7 @@ theorem normSq_liftP_mulVec (A : Matrix (P₀ × P₁) (P₀ × P₁) ℂ) :
     star (liftP (X := X) (U := U) (F := F) A *ᵥ θ) ⬝ᵥ (liftP A *ᵥ θ) =
       (Aᴴ * A * margP θ).trace := by
   rw [star_mulVec_dotProduct, mulVec_mulVec, conjTranspose_liftP, liftP_mul,
-    dotProduct_mulVec_eq_trace', trace_mul_comm, liftP, ← trace_partialTraceRight_mul,
+    ← trace_mul_vecMulVec_star, trace_mul_comm, liftP, ← trace_partialTraceRight_mul,
     trace_mul_comm]
   rfl
 
@@ -186,7 +183,7 @@ theorem normSq_liftY_mulVec (B : Matrix (X × U) (X × U) ℂ) :
     star (liftY (P₀ := P₀) (P₁ := P₁) (F := F) B *ᵥ θ) ⬝ᵥ (liftY B *ᵥ θ) =
       (Bᴴ * B * margY θ).trace := by
   rw [star_mulVec_dotProduct, mulVec_mulVec, conjTranspose_liftY, liftY_mul,
-    dotProduct_mulVec_eq_trace', trace_mul_comm, liftY, ← trace_partialTraceLeft_mul,
+    ← trace_mul_vecMulVec_star, trace_mul_comm, liftY, ← trace_partialTraceLeft_mul,
     ← trace_partialTraceRight_mul, trace_mul_comm]
   rfl
 
@@ -210,7 +207,7 @@ theorem lift_mul_rearrange (a₁ c a₂ : Matrix (P₀ × P₁) (P₀ × P₁) �
 
 theorem norm_toLp_le_one_of_re_le {n : Type*} [Fintype n] {v : n → ℂ}
     (h : (star v ⬝ᵥ v).re ≤ 1) : ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ ≤ 1 := by
-  have h2 := norm_toLp_sq_eq_re' v
+  have h2 := EuclideanSpace.norm_toLp_sq_eq_re v
   have := norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℂ n)
   nlinarith
 

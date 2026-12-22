@@ -78,16 +78,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Local helpers -/
 
-private lemma mul_eq_self_of_idem_range_ts {P Z : Mat} (hPidem : P * P = P)
-    (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
-  ext i j
-  obtain ⟨v, hv⟩ := hcol j
-  have hfix : P *ᵥ Z.col j = Z.col j := by
-    rw [← hv, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hPidem]
-  have h2 : (P * Z) i j = (P *ᵥ Z.col j) i := by
-    rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-  rw [h2, congrFun hfix i]; rfl
-
 /-! ### Engine 3 (left-projected Kraus complement) and slice-refined adjoint kernel -/
 
 /-- **Left-projected Kraus complement bound (all dimensions, without trace preservation).**
@@ -134,7 +124,7 @@ theorem finrank_orth_conjKrausSpan_inf_range_mulLeft_le_of_forall_rank_gt
     have hBhMh : Bᴴ * Mᴴ = 0 := by
       have h := congrArg Matrix.conjTranspose (show M * B = 0 from hMB)
       simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_zero] using h
-    have hPMh : P * Mᴴ = Mᴴ := mul_eq_self_of_idem_range_ts hPidem fun j ↦ by
+    have hPMh : P * Mᴴ = Mᴴ := proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
       rw [hPrange]; change Bᴴ *ᵥ Mᴴ.col j = 0
       rw [← Matrix.mulVec_single_one Mᴴ j, Matrix.mulVec_mulVec, hBhMh, Matrix.zero_mulVec]
     have hMP : M * P = M := by
@@ -170,7 +160,7 @@ private lemma finrank_orth_le_mulLeft_add_min_ker {ι : Type*} [Fintype ι]
     rw [Matrix.finrank_range_mulVecLin] at hrn
     omega
   have hPZ : ∀ Z : Mat, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
-    mul_eq_self_of_idem_range_ts hPidem fun j ↦ by
+    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
       rw [hPrange]; change B *ᵥ Z.col j = 0
       rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, hBZ, Matrix.zero_mulVec]
   let f : W →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict W

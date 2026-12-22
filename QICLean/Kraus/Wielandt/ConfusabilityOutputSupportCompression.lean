@@ -64,7 +64,7 @@ lemma finrank_eq_of_conjLinearEquiv {E F : Type*} [AddCommGroup E] [AddCommGroup
   have h3 := eR.finrank_eq
   rw [Complex.finrank_real_complex] at h1 h2; omega
 
-private lemma twoShot_ortho_swap_os {ι : Type*} (K : ι → Mat) {X Y : Mat}
+lemma twoShot_ortho_swap {ι : Type*} (K : ι → Mat) {X Y : Mat}
     (horth : ∀ P ∈ confusabilitySpan K, ∀ Q ∈ confusabilitySpan K,
       (Yᴴ * P * X * Qᵀ).trace = 0) :
     ∀ P ∈ confusabilitySpan K, ∀ Q ∈ confusabilitySpan K,
@@ -134,7 +134,7 @@ private lemma conjTranspose_mem_orth_twoCopyOutputSupport {ι : Type*} (K : ι �
   | mem _ hx =>
       obtain ⟨A₂, hA₂, B₂, hB₂, rfl⟩ := hx
       have hB2t : (B₂ᵀ)ᴴ = (B₂ᴴ)ᵀ := by ext a b; simp
-      have h1 := twoShot_ortho_swap_os K horth (A₂ᴴ * A₁)
+      have h1 := twoShot_ortho_swap K horth (A₂ᴴ * A₁)
         (conjTranspose_mul_mem_confusabilitySpan K hA₂ hA₁)
         (B₂ᴴ * B₁) (conjTranspose_mul_mem_confusabilitySpan K hB₂ hB₁)
       have h2 : ((B₂ᵀ)ᴴ * (Xᴴ * A₂ᴴ * A₁ * Y * B₁ᵀ)).trace = 0 := by
@@ -171,7 +171,7 @@ theorem twoCopyOutputSupport_properties_of_twoShot_ortho {ι : Type*} [Fintype �
   intro OX OY WX WY
   have hOX_WY : ∀ M ∈ OX, Mᴴ ∈ WY := fun _ ↦ conjTranspose_mem_orth_twoCopyOutputSupport K horth
   have hOY_WX : ∀ M ∈ OY, Mᴴ ∈ WX := fun _ ↦
-    conjTranspose_mem_orth_twoCopyOutputSupport K (twoShot_ortho_swap_os K horth)
+    conjTranspose_mem_orth_twoCopyOutputSupport K (twoShot_ortho_swap K horth)
   let OXh : Submodule ℂ Mat :=
     { carrier := {N | Nᴴ ∈ OX}, zero_mem' := by simp
       add_mem' := fun h1 h2 ↦ by
@@ -523,7 +523,7 @@ private lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_of_eq_eight {ι : 
             congrArg Matrix.conjTranspose (show Bᴴ * A = 0 from hBhA))
   rw [hgran, hfin_conj] at hgrn; omega
 
-private lemma exists_rank_four_mem_wordSpan_one_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
+lemma exists_rank_four_mem_wordSpan_one_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
     (K : ι → Matrix (Fin 8) (Fin 8) ℂ) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
     ∃ B ∈ wordSpan K 1, B.rank = 4 := by

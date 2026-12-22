@@ -1,6 +1,5 @@
 /-
-Copyright (c) 2023 Amelia Livingston. All rights reserved.
-Copyright (c) 2026 QICLean contributors. All rights reserved.
+Copyright (c) 2023 Amelia Livingston, 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston, Joël Riou, QICLean contributors
 -/
@@ -224,7 +223,6 @@ open ShortComplex
 
 variable (A)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The third short complex in tuple coordinates is Mathlib's third short complex. -/
 @[simps! hom inv]
 def isoShortComplexH3 :
@@ -260,7 +258,6 @@ abbrev H3 := groupCohomology A 3
 def H3π : ↧(cocycles₃ A) ⟶ H3 A :=
   (isoCocycles₃ A).inv ≫ π A 3
 
-set_option backward.isDefEq.respectTransparency false in
 instance : Epi (H3π A) := inferInstanceAs <| Epi (_ ≫ _)
 
 variable {A}
@@ -362,7 +359,6 @@ theorem cocyclesMap_comp_isoCocycles₃_hom {A : Rep k H} (f : G →* H) (φ : R
   rw [← cochainsMap_f_3_comp_cochainsIso₃ f φ]
   simp [cocyclesMap, iCocycles]
 
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem H3π_comp_map {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
     H3π A ≫ map f φ 3 = mapCocycles₃ f φ ≫ H3π B := by

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
+import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
 
 /-!
 # Ky Fan eigenvalue maximum principle and Lidskii's inequalities
@@ -316,53 +317,6 @@ theorem IsHermitian.vectorPrefix_decreasingSort_eigenvalues_add_le
 
 /-! ### Singular values and prefix sums of Hermitian matrices -/
 
-private lemma sum_subset_le_vectorPrefix (v : Fin d → ℝ) {S : Finset (Fin d)} :
-    ∑ i ∈ S, v i ≤ TNLean.vectorPrefix (TNLean.decreasingSort v) S.card := by
-  let σ := TNLean.decreasingPerm v
-  let T : Finset (Fin d) := S.image σ.symm
-  have hTcard : T.card = S.card := Finset.card_image_of_injective S σ.symm.injective
-  have hsum : ∑ i ∈ S, v i = ∑ j ∈ T, TNLean.decreasingSort v j := by
-    rw [Finset.sum_image (fun a _ b _ h ↦ σ.symm.injective h)]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp [TNLean.decreasingSort, σ]
-  rw [hsum, ← hTcard]
-  let k := T.card
-  let e : Fin k ↪o Fin d := T.orderEmbOfFin rfl
-  have hTmap : Finset.univ.map e.toEmbedding = T := by
-    ext j
-    simp only [Finset.mem_map, Finset.mem_univ, true_and, RelEmbedding.coe_toEmbedding]
-    constructor
-    · rintro ⟨r, rfl⟩; exact Finset.orderEmbOfFin_mem T rfl r
-    · intro hj
-      have hr := Finset.range_orderEmbOfFin T rfl
-      have : j ∈ Set.range e := by rw [hr]; exact hj
-      exact this
-  conv_lhs => rw [← hTmap, Finset.sum_map]
-  have hhk : k ≤ d := by simpa [k] using (Finset.card_le_univ T)
-  have hpref : TNLean.vectorPrefix (TNLean.decreasingSort v) k =
-      ∑ r : Fin k, TNLean.decreasingSort v ⟨r.val, lt_of_lt_of_le r.isLt hhk⟩ := by
-    simp only [TNLean.vectorPrefix]
-    refine (Finset.sum_nbij (fun r : Fin k ↦ (⟨r.val, lt_of_lt_of_le r.isLt hhk⟩ : Fin d))
-      (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.isLt⟩)
-      (fun a _ b _ h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h))
-      (fun j hj ↦ ?_) (fun _ _ ↦ rfl)).symm
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-    exact ⟨⟨j.val, hj⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
-  rw [show T.card = k from rfl, hpref]
-  refine Finset.sum_le_sum fun r _ ↦ ?_
-  have hge : ∀ (n : ℕ) (hn : n < k), n ≤ (e ⟨n, hn⟩).val := fun n ↦ by
-    induction n with
-    | zero => intro _; exact Nat.zero_le _
-    | succ n ih =>
-      intro hn
-      have hlt : (e ⟨n, Nat.lt_of_succ_lt hn⟩).val < (e ⟨n + 1, hn⟩).val :=
-        e.strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self n))
-      have := ih (Nat.lt_of_succ_lt hn)
-      omega
-  exact TNLean.antitone_decreasingSort v
-    (show (⟨r.val, lt_of_lt_of_le r.isLt hhk⟩ : Fin d) ≤ e r from
-    hge r.val r.isLt)
-
 private lemma exists_subset_sum_eq_vectorPrefix_abs (v : Fin d → ℝ) {k : ℕ} (hk : k ≤ d) :
     ∃ S : Finset (Fin d), S.card = k ∧
       TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |v i|)) k = ∑ i ∈ S, |v i| := by
@@ -487,7 +441,7 @@ private lemma sum_prefix_add_sum_suffix_le_abs (u : Fin d → ℝ) {p q : ℕ} (
           (Finset.sum_le_sum fun i _ ↦ neg_le_abs _)
     _ = ∑ i ∈ S₁ ∪ S₂, |u i| := (Finset.sum_union hdisj).symm
     _ ≤ TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |u i|)) (S₁ ∪ S₂).card :=
-        sum_subset_le_vectorPrefix (fun i ↦ |u i|)
+        TNLean.sum_le_vectorPrefix_decreasingSort (fun i ↦ |u i|) _
     _ = TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |u i|)) (p + q) := by
         rw [Finset.card_union_of_disjoint hdisj, hcard₁, hcard₂]
 
@@ -530,7 +484,7 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
         abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)
   have hpart₁ : ∑ i ∈ S₁, lamAB i ≤
       ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < S₁.card), (lamA i - lamB i.rev) := by
-    have h1 := sum_subset_le_vectorPrefix lamAB (S := S₁)
+    have h1 := TNLean.sum_le_vectorPrefix_decreasingSort lamAB (S := S₁)
     rw [TNLean.decreasingSort_eq_self (TNLean.antitone_decreasingSort hAB.eigenvalues)] at h1
     have h2 : TNLean.vectorPrefix lamAB S₁.card ≤
         TNLean.vectorPrefix lamA S₁.card +
@@ -545,7 +499,7 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
     rw [decreasingSort_eigenvalues_neg hB i, sub_eq_add_neg]
   have hpart₂ : ∑ i ∈ S₂, (-lamAB i) ≤
       ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card), (-(lamA j.rev - lamB j)) := by
-    have h1 := sum_subset_le_vectorPrefix (fun i ↦ -lamAB i) (S := S₂)
+    have h1 := TNLean.sum_le_vectorPrefix_decreasingSort (fun i ↦ -lamAB i) (S := S₂)
     have hsort : TNLean.decreasingSort (fun i ↦ -lamAB i) =
         TNLean.decreasingSort hAB.neg.eigenvalues := by
       have hcomp : (fun i : Fin d ↦ -lamAB i) =
@@ -834,7 +788,7 @@ theorem IsUnitarilyInvariantNorm.diagonal_sub_decreasingSort_le
     _ ≤ (∑ i ∈ T₁, |lamAB i|) + (∑ i ∈ T₂, |lamAB i|) := add_le_add hCp_le hCm_le
     _ = ∑ i ∈ T₁ ∪ T₂, |lamAB i| := (Finset.sum_union hTdisj).symm
     _ ≤ TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |lamAB i|)) (T₁ ∪ T₂).card :=
-        sum_subset_le_vectorPrefix (fun i ↦ |lamAB i|)
+        TNLean.sum_le_vectorPrefix_decreasingSort (fun i ↦ |lamAB i|) _
     _ = TNLean.vectorPrefix (TNLean.decreasingSort (fun i ↦ |lamAB i|)) k := by
         rw [Finset.card_union_of_disjoint hTdisj, hTcard₁, hTcard₂, hcard]
 

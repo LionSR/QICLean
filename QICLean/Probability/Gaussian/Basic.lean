@@ -1,5 +1,28 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+import Mathlib.Probability.Distributions.Gaussian.Multivariate
+import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.TensorProduct.ProductSource
+
+/-!
+# Circular complex Gaussian coordinates
+
+The canonical finite family consists of independent real Gaussian coordinates,
+paired as `(x + I * y) / sqrt 2`. This is the normalization in
+*Polynomial PEPS approximation of gapped square-grid ground states*,
+`04-compression.tex:279–340`, equations `compression-random-source` and
+`compression-gaussian-covariance`.
+
+The real fourth-moment polarization used below is adapted from the upstream
+proofs listed under Provenance below. The scalar MGF derivative proof and the
+complex-coordinate construction are new.
+
+## Provenance
+
 Assisted-by: OpenAI Codex (GPT-6).
 
 This file includes modified proof material from openai/math, commit
@@ -14,25 +37,6 @@ renamed declarations and namespaces, removed unrelated imports and material,
 proved the scalar fourth moment directly from Mathlib's Gaussian MGF,
 and added complex linear combinations and circular-complex coordinates.
 The covariance results in Covariance.lean are new proofs.
--/
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Gaussian.Fernique
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic
-import QICLean.Analysis.TensorProduct.ProductSource
-
-/-!
-# Circular complex Gaussian coordinates
-
-The canonical finite family consists of independent real Gaussian coordinates,
-paired as `(x + I * y) / sqrt 2`. This is the normalization in
-*Polynomial PEPS approximation of gapped square-grid ground states*,
-`04-compression.tex:279–340`, equations `compression-random-source` and
-`compression-gaussian-covariance`.
-
-The real fourth-moment polarization used below is adapted from the upstream
-proofs listed in the file notice. The scalar MGF derivative proof and the
-complex-coordinate construction are new.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -164,7 +168,7 @@ theorem norm_four_eq_inner_self_sq (v : E) : ‖v‖ ^ 4 = ⟪v, v⟫ ^ 2 := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, real_inner_self_eq_norm_sq]
 
 /-- Real Isserlis formula. It applies to coincident coordinates as well as distinct ones.
-Adapted from `OAI.ClassicalGaussian.field_wick_four` at the commit in the file notice. -/
+Adapted from `OAI.ClassicalGaussian.field_wick_four` at the commit given in the module docstring. -/
 theorem integral_realField_four_eq_pairings (a b c d : E) :
     (∫ x, realField a x * realField b x * (realField c x * realField d x)
       ∂stdGaussian E) =

@@ -7,6 +7,7 @@ import QICLean.Entropy.Surprisal.GapSurprisal
 import QICLean.Algebra.PartialTrace
 import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # Marginal moment and tail bounds under a global spectral gap
@@ -52,15 +53,11 @@ section Unitary
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-theorem norm_one_matrix_le : ‖(1 : Matrix m m ℂ)‖ ≤ 1 := by
-  rw [← l2_opNorm_toEuclideanCLM, map_one]
-  exact ContinuousLinearMap.norm_id_le
-
 theorem norm_le_one_of_conjTranspose_mul_self {V : Matrix m m ℂ} (hV : Vᴴ * V = 1) :
     ‖V‖ ≤ 1 := by
   have h := l2_opNorm_conjTranspose_mul_self V
   rw [hV] at h
-  nlinarith [norm_nonneg V, norm_one_matrix_le (m := m)]
+  nlinarith [norm_nonneg V, Matrix.l2_opNorm_one_le (m := m)]
 
 theorem norm_mul_mul_conjTranspose_le {V : Matrix m m ℂ} (hV : Vᴴ * V = 1)
     (X : Matrix m m ℂ) : ‖V * X * Vᴴ‖ ≤ ‖X‖ := by

@@ -363,7 +363,7 @@ theorem tensorMapId_posSemidef_of_hasSchmidtRankLE [NeZero d] {n : ℕ}
     exact ChoiJamiolkowski.tensorMapIdLM_rankOne_eq_rightCompression T X
   rw [hcomp]
   -- Positivity via the Choi quadratic form on Schmidt-rank-≤n vectors.
-  refine posSemidef_of_dotProduct_mulVec_nonneg_complex ?_
+  refine posSemidef_of_forall_star_dotProduct_mulVec_nonneg ?_
   intro η
   rw [ChoiJamiolkowski.rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular]
   have hrank :

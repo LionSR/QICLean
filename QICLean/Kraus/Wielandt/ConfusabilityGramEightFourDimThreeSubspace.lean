@@ -73,25 +73,12 @@ private theorem exists_real_hermitian_coordinates {D M G : Mat4}
     (hDt_h : Dᴴ = D) (hMh : Mᴴ = M) (hli_IDM : LinearIndependent ℂ ![(1 : Mat4), D, M])
     (hGh : Gᴴ = G) (hG : ∃ d₀ d₁ d₂ : ℂ, G = d₀ • (1 : Mat4) + d₁ • D + d₂ • M) :
     ∃ c₀ c₁ c₂ : ℝ, G = (c₀ : ℂ) • (1 : Mat4) + (c₁ : ℂ) • D + (c₂ : ℂ) • M := by
-  obtain ⟨d₀, d₁, d₂, hEq⟩ := hG
-  have hstar : star d₀ • (1 : Mat4) + star d₁ • D + star d₂ • M =
-      d₀ • (1 : Mat4) + d₁ • D + d₂ • M := by
-    calc star d₀ • (1 : Mat4) + star d₁ • D + star d₂ • M
-        = (d₀ • (1 : Mat4) + d₁ • D + d₂ • M)ᴴ := by
-          simp [conjTranspose_add, conjTranspose_smul, hDt_h, hMh]
-      _ = G := by rw [← hEq, hGh]
-      _ = d₀ • (1 : Mat4) + d₁ • D + d₂ • M := hEq
-  have hdiff : (star d₀ - d₀) • (1 : Mat4) + (star d₁ - d₁) • D + (star d₂ - d₂) • M = 0 := by
-    have := sub_eq_zero.mpr hstar; rw [← this]; module
-  have hc := Fintype.linearIndependent_iff.mp hli_IDM
-    ![star d₀ - d₀, star d₁ - d₁, star d₂ - d₂]
-    (by simpa [Fin.sum_univ_three, add_assoc] using hdiff)
-  have hreal : ∀ z : ℂ, star z - z = 0 → ((z.re : ℝ) : ℂ) = z := fun z hz ↦ by
-    have h1 : (starRingEnd ℂ) z = z := sub_eq_zero.mp hz
-    exact Complex.ext (by simp) (by
-      have h2 := congrArg Complex.im h1; rw [Complex.conj_im] at h2; simp; linarith)
-  refine ⟨d₀.re, d₁.re, d₂.re, ?_⟩
-  rw [hreal _ (hc 0), hreal _ (hc 1), hreal _ (hc 2), hEq]
+  obtain ⟨d₀, d₁, d₂, rfl⟩ := hG
+  obtain ⟨r, hr⟩ := exists_real_coeff_of_conjTranspose_eq
+    (B := ![(1 : Mat4), D, M]) (by simp [Fin.forall_fin_succ, hDt_h, hMh]) hli_IDM
+    ((Submodule.mem_span_range_iff_exists_fun ℂ).mpr
+      ⟨![d₀, d₁, d₂], by simp [Fin.sum_univ_three]⟩) hGh
+  exact ⟨r 0, r 1, r 2, by simpa [Fin.sum_univ_three] using hr⟩
 
 private theorem stackMat4_subtract_basis {U V U' V' P : Mat4} {u₀ v₁ : ℂ}
     (hU_eq : U = U' + u₀ • (1 : Mat4)) (hV_eq : V = V' + v₁ • P) :

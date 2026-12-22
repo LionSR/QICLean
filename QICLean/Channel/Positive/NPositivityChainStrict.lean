@@ -5,6 +5,7 @@ Authors: Sirui Lu
 -/
 import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Channel.Schwarz.ChoiCompression
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The map `T_η` and strictness of the n-positivity chain
@@ -204,15 +205,6 @@ theorem omega_kyFanNorm_eq [NeZero D] {k : ℕ} (hk : k < D) :
     · rw [hmat]; push_cast; rfl
   rw [hkfn, IsHermitian.kyFanNorm_smul_one ((D : ℝ)⁻¹) hcard]
   rw [div_eq_mul_inv]
-
-/-- The real part of the self inner product `star ψ ⬝ᵥ ψ` is the sum of the
-squared moduli of the entries; in particular it is nonnegative. -/
-theorem dotProduct_star_self_re {ι : Type*} [Fintype ι] (ψ : ι → ℂ) :
-    (star ψ ⬝ᵥ ψ).re = ∑ p, ‖ψ p‖ ^ 2 := by
-  rw [dotProduct, Complex.re_sum]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [Pi.star_apply, Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
-    Complex.ofReal_re, Complex.normSq_eq_norm_sq]
 
 /-- The self inner product `star ψ ⬝ᵥ ψ` is a nonnegative real number. -/
 theorem dotProduct_star_self_ofReal {ι : Type*} [Fintype ι] (ψ : ι → ℂ) :

@@ -231,6 +231,22 @@ theorem toEuclideanLin_toPEquiv_toMatrix_single {α β : Type*} [Fintype α] [De
     PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
     PiLp.single_apply, Equiv.symm_apply_eq]
 
+/-- The real part of a Hermitian form, written as an inner product or as a dot product. -/
+theorem re_inner_toEuclideanLin_eq_dotProduct {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (p : EuclideanSpace ℂ n) :
+    (inner ℂ p (toEuclideanLin A p)).re =
+      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
+
+/-- The real part of the self inner product `star ψ ⬝ᵥ ψ` is the sum of the
+squared moduli of the entries; in particular it is nonnegative. -/
+theorem dotProduct_star_self_re {ι : Type*} [Fintype ι] (ψ : ι → ℂ) :
+    (star ψ ⬝ᵥ ψ).re = ∑ p, ‖ψ p‖ ^ 2 := by
+  rw [dotProduct, Complex.re_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [Pi.star_apply, Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
+    Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
 end Matrix
 
 namespace EuclideanSpace
@@ -255,6 +271,18 @@ theorem star_dotProduct_self_eq_one_of_norm_eq_one {v : EuclideanSpace ℂ ι} (
   rw [EuclideanSpace.inner_eq_star_dotProduct, hv] at h
   rw [dotProduct_comm]
   simpa using h
+
+/-- The vectors of the eigenbasis of a Hermitian matrix satisfy `star v ⬝ᵥ v = 1`. -/
+theorem _root_.Matrix.IsHermitian.star_eigenvectorBasis_dotProduct_self [DecidableEq ι]
+    {A : Matrix ι ι ℂ} (hA : A.IsHermitian) (i : ι) :
+    star (⇑(hA.eigenvectorBasis i)) ⬝ᵥ ⇑(hA.eigenvectorBasis i) = 1 :=
+  star_dotProduct_self_eq_one_of_norm_eq_one (hA.eigenvectorBasis.orthonormal.1 i)
+
+/-- The squared Euclidean norm of a coordinate vector is `Re (star v ⬝ᵥ v)`. -/
+theorem norm_toLp_sq_eq_re {ι : Type*} [Fintype ι] (v : ι → ℂ) :
+    ‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ ^ 2 = (star v ⬝ᵥ v).re := by
+  rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
+  rfl
 
 end EuclideanSpace
 

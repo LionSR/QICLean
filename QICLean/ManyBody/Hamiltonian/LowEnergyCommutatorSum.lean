@@ -156,8 +156,6 @@ private theorem gaussian_error_prefactor (a w b n g c e : ℝ) :
 
 include ha hHerm hDiam hCard hBudget
 
-set_option maxHeartbeats 400000 in
--- The explicit Gaussian prefactor comparison expands several nested products and real casts.
 omit ha in
 /-- The exponential low-energy commutator estimate for arbitrary separated local
 observables. The observable support cardinality `vObs` is independent of the generator

@@ -122,10 +122,6 @@ theorem sum_countP_lt {k : ℕ} (s : Multiset ℕ) (hs : ∀ x ∈ s, x ≤ k) :
     rw [sum_boole, Nat.cast_id, Fin.card_filter_val_lt]
     exact min_eq_right (hs a (Multiset.mem_cons_self a s))
 
-theorem le_of_mem_parts {k : ℕ} (p : Nat.Partition k) {x : ℕ} (hx : x ∈ p.parts) : x ≤ k := by
-  rw [← p.parts_sum]
-  exact Multiset.le_sum_of_mem hx
-
 /-- The conjugate vector `i ↦ #{parts > i}` of a partition of `k`. -/
 def conjVec {k : ℕ} (p : Nat.Partition k) (i : Fin k) : ℕ :=
   p.parts.countP fun x => (i : ℕ) < x
@@ -135,7 +131,7 @@ theorem conjVec_mem_padded {k : ℕ} (p : Nat.Partition k) : conjVec p ∈ padde
   refine ⟨fun i j hij => countP_le_countP_of_imp (fun x hx => ?_) _, ?_⟩
   · exact lt_of_le_of_lt (Fin.le_def.mp hij) hx
   · unfold conjVec
-    rw [sum_countP_lt _ fun x hx => le_of_mem_parts p hx, p.parts_sum]
+    rw [sum_countP_lt _ fun x hx => Nat.Partition.le_of_mem_parts hx, p.parts_sum]
 
 theorem conjVec_injective {k : ℕ} : Function.Injective (conjVec (k := k)) := by
   intro p p' h
@@ -146,8 +142,8 @@ theorem conjVec_injective {k : ℕ} : Function.Injective (conjVec (k := k)) := b
     by_cases hvk : v - 1 < k
     · exact congrFun h ⟨v - 1, hvk⟩
     · rw [Multiset.countP_eq_zero.mpr, Multiset.countP_eq_zero.mpr]
-      · intro x hx; have := le_of_mem_parts p' hx; omega
-      · intro x hx; have := le_of_mem_parts p hx; omega
+      · intro x hx; have := Nat.Partition.le_of_mem_parts hx; omega
+      · intro x hx; have := Nat.Partition.le_of_mem_parts hx; omega
   refine Nat.Partition.ext (multiset_eq_of_countP_le fun v => ?_)
   rcases Nat.eq_zero_or_pos v with rfl | hv
   · have e1 : ∀ q : Nat.Partition k, q.parts.countP (0 ≤ ·) = q.parts.countP (1 ≤ ·) :=

@@ -22,10 +22,6 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open QuantumCircuit Matrix
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 

@@ -69,44 +69,6 @@ private lemma hasKShotZeroErrorBit_two_of_ortho_tp {ι : Type*} [Fintype ι]
   exact (twoShot_trace_eq (fun x ↦ Y (x 0) (x 1)) (fun x ↦ X (x 0) (x 1)) (M 0) (M 1)).symm.trans
     (horth (M 0) (hM 0) (M 1) (hM 1))
 
-private lemma twoShot_ortho_swap_tp {ι : Type*} (K : ι → Mat) {X Y : Mat}
-    (horth : ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K, (Yᴴ * A * X * Bᵀ).trace = 0) :
-    ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K, (Xᴴ * A * Y * Bᵀ).trace = 0 := by
-  intro A hA B hB
-  have h0 := horth Aᴴ (conjTranspose_mem_confusabilitySpan K hA)
-    Bᴴ (conjTranspose_mem_confusabilitySpan K hB)
-  have hBt : ((Bᴴ)ᵀ)ᴴ = Bᵀ := by ext a b; simp
-  rw [show (Xᴴ * A * Y * Bᵀ).trace = star ((Yᴴ * Aᴴ * X * (Bᴴ)ᵀ).trace) by
-    rw [← trace_conjTranspose, trace_mul_comm (Xᴴ * A * Y) Bᵀ]
-    simp only [conjTranspose_mul, conjTranspose_conjTranspose, hBt, mul_assoc], h0, star_zero]
-
-private lemma twoShot_dim_sum_slices_tp {ι : Type*} (K : ι → Mat) {X Y : Mat}
-    (horth : ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K, (Yᴴ * A * X * Bᵀ).trace = 0) :
-    let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
-    X.rank * Y.rank ≤
-      Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) +
-      Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) := by
-  intro W; set S := confusabilitySpan K
-  let Φ := (LinearMap.mulLeft ℂ Yᴴ).comp (LinearMap.mulRight ℂ X)
-  have hsum := finrank_map_add_finrank_inf_range_eq S X Y; dsimp only at hsum
-  let transEquiv := Matrix.transposeLinearEquiv (Fin D) (Fin D) ℂ ℂ
-  have hW₁_le : (S.map Φ).map transEquiv.toLinearMap ≤
-      (W ⊓ LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) := by
-    rintro _ ⟨_, ⟨A, hA, rfl⟩, rfl⟩; refine ⟨?_, Aᵀ, ?_⟩
-    · change (Φ A)ᵀ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal S
-      rw [LinearMap.BilinForm.mem_orthogonal_iff]; intro B hB; rw [Matrix.traceBilinForm_apply]
-      rw [show (B * (Φ A)ᵀ).trace = (Φ A * Bᵀ).trace by
-        rw [← trace_transpose, transpose_mul, transpose_transpose]]
-      change (Yᴴ * (A * X) * Bᵀ).trace = 0; rw [← mul_assoc Yᴴ A X]; exact horth A hA B hB
-    · change Xᵀ * Aᵀ * (Yᵀ)ᴴ = (Yᴴ * (A * X))ᵀ
-      rw [show (Yᵀ)ᴴ = (Yᴴ)ᵀ by ext a b; simp, ← transpose_mul, ← transpose_mul]
-  have hW₁_fin := (LinearEquiv.finrank_map_eq transEquiv (S.map Φ)).symm.trans_le
-    (Submodule.finrank_mono hW₁_le)
-  rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul X Yᴴ] at hsum
-  change Module.finrank ℂ (S.map Φ) +
-    Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) =
-    X.rank * Y.rank at hsum; omega
-
 private def mulVecEquiv_of_rank_eq_dim_tp {X : Mat} (hXD : X.rank = D) :
     (Fin D → ℂ) ≃ₗ[ℂ] (Fin D → ℂ) :=
   LinearEquiv.ofBijective X.mulVecLin
@@ -247,7 +209,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
       False := fun X Y hXne hYne hXY horth ↦ by
     obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
     obtain ⟨_, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
-    have hsum := twoShot_dim_sum_slices_tp K horth; dsimp only at hsum
+    have hsum := twoShot_dim_sum_slices K horth; dsimp only at hsum
     have h1le : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
         LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) ≤ 31 :=
       (Submodule.finrank_mono inf_le_left).trans hW31
@@ -285,7 +247,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
   intro hbit; obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   rcases le_total X.rank Y.rank with hXY | hYX
   · exact hcore X Y hXne hYne hXY horth
-  · exact hcore Y X hYne hXne hYX (twoShot_ortho_swap_tp K horth)
+  · exact hcore Y X hYne hXne hYX (twoShot_ortho_swap K horth)
 
 /-- **Two-shot codimension-\(31\) closure for \(D \le 15\) (Engine H1, without trace
 preservation).** -/
@@ -347,25 +309,6 @@ theorem not_hasKShotZeroErrorBit_two_pow_of_codim_le_thirtyOne_of_rank_gt_sub_se
 
 /-! ### \(D = 8\) two-shot output-support bounds and left-projection rigidity -/
 
-private lemma exists_rank_four_mem_wordSpan_one_tp {ι : Type*} [Fintype ι]
-    (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
-    (hbit : HasKShotZeroErrorBit 2 (mapLM K)) : ∃ B ∈ wordSpan K 1, B.rank = 4 := by
-  have hex3 :
-      ∃ Z ∈ (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K), Z.rank = 3 := by
-    by_contra hall; push Not at hall
-    exact not_hasKShotZeroErrorBit_two_of_rank_ge_four_of_le_ten (by omega) K (fun Z hZ hZne ↦ by
-      have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hZne
-        ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ); have := hall Z hZ; omega) hbit
-  obtain ⟨Z₀, hZ₀, hZ₀3⟩ := hex3
-  obtain ⟨B, hB, hBne, _, hBle⟩ :=
-    exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three K hPI hZ₀ hZ₀3
-  have hgt3 : 4 ≤ B.rank := by
-    by_contra h; exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three
-      (le_refl 8) K hPI hB hBne (by omega) hbit
-  have hne5 : B.rank ≠ 5 := fun h5 ↦
-    not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five K hPI hB h5 hbit
-  exact ⟨B, hB, by omega⟩
-
 private lemma finrank_orth_twoCopyOutputSupport_le_thirtyThree_tp {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     {X Y : Mat8} (hXne : X ≠ 0) (hYne : Y ≠ 0)
@@ -374,7 +317,7 @@ private lemma finrank_orth_twoCopyOutputSupport_le_thirtyThree_tp {ι : Type*} [
       ((Matrix.traceBilinForm (Fin 8)).orthogonal (twoCopyOutputSupport K X)) ≤ 33 := by
   have hbit := hasKShotZeroErrorBit_two_of_ortho_tp K hXne hYne horth
   obtain ⟨hX8, _⟩ := rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI hXne hYne horth
-  obtain ⟨B, hB, hB4⟩ := exists_rank_four_mem_wordSpan_one_tp K hPI hbit
+  obtain ⟨B, hB, hB4⟩ := exists_rank_four_mem_wordSpan_one_of_twoShot_eq_eight K hPI hbit
   have hWX3 := (twoCopyOutputSupport_properties_of_twoShot_ortho K hPI hXne hYne horth).2.2.2.1
   have h := finrank_sub_twoCopyOrth_le_tp K hPI
     ((Matrix.traceBilinForm (Fin 8)).orthogonal (twoCopyOutputSupport K X))
@@ -395,7 +338,7 @@ theorem finrank_orth_twoCopyOutputSupport_bounds_of_twoShot_eq_eight {ι : Type*
       33 := by
   have hX33 := finrank_orth_twoCopyOutputSupport_le_thirtyThree_tp K hPI hXne hYne horth
   have hY33 := finrank_orth_twoCopyOutputSupport_le_thirtyThree_tp K hPI hYne hXne
-    (twoShot_ortho_swap_tp K horth)
+    (twoShot_ortho_swap K horth)
   have h64 := (twoCopyOutputSupport_properties_of_twoShot_ortho K hPI hXne hYne horth).2.2.1
   omega
 

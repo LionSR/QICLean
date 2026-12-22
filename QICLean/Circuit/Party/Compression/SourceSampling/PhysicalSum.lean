@@ -138,8 +138,6 @@ private theorem endpointAverage_constWeight {n : ℕ} {J V : Type} [Fintype J]
     (∑ a : Fin n → J, (∏ _i : Fin n, c) • f a) = c ^ n • ∑ a, f a := by
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, Finset.smul_sum]
 
-set_option maxHeartbeats 500000 in
--- Matching the sampled factors with the dependent slot bases takes additional elaboration.
 /-- The sampled column contraction with product readout and local partial
 traces, at one ket and one bra branch, in the bases of the affected parties. Source:
 Theorem 5.2, `04-compression.tex`, lines 565–588. -/

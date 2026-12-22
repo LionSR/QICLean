@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import Mathlib.LinearAlgebra.Projection
-import Mathlib.Tactic
 import QICLean.Kraus.Word
 
 /-!

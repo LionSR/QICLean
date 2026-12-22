@@ -7,6 +7,8 @@ import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import Mathlib.Data.Matrix.Block
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Hermitian.HermitianDilation
 
 /-!
 # Off-diagonal Hermitization and trace norms
@@ -31,46 +33,14 @@ namespace Matrix
 
 variable {m n o p : Type*} [Fintype m] [Fintype n] [Fintype o] [Fintype p]
 
-omit [Fintype m] [Fintype n] in
-/-- Put a matrix in the upper-right block and its adjoint in the lower-left
-block. The diagonal blocks vanish, also for unequal block sizes. -/
-def hermitianDouble (A : Matrix m n ℂ) : Matrix (m ⊕ n) (m ⊕ n) ℂ :=
-  fromBlocks 0 A Aᴴ 0
-
-omit [Fintype m] [Fintype n] in
-/-- The off-diagonal double is Hermitian. -/
-theorem isHermitian_hermitianDouble (A : Matrix m n ℂ) : A.hermitianDouble.IsHermitian := by
-  simp [IsHermitian, hermitianDouble, fromBlocks_conjTranspose]
-
-/-- Squaring the Hermitian double produces the two Gram matrices. -/
-theorem hermitianDouble_mul_self (A : Matrix m n ℂ) :
-    A.hermitianDouble * A.hermitianDouble = fromBlocks (A * Aᴴ) 0 0 (Aᴴ * A) := by
-  simp [hermitianDouble, fromBlocks_multiply]
-
-private theorem posSemidef_diagonalBlocks_of_square {i j : Type*} [Finite i] [Finite j]
-    {P : Matrix i i ℂ} {Q : Matrix j j ℂ}
-    (hP : P.PosSemidef) (hQ : Q.PosSemidef) :
-    (fromBlocks P 0 0 Q).PosSemidef := by
-  classical
-  let := Fintype.ofFinite i
-  let := Fintype.ofFinite j
-  let R := fromBlocks (CFC.sqrt P) 0 0 (CFC.sqrt Q)
-  have heq : Rᴴ * R = fromBlocks P 0 0 Q := by
-    have hPs : (CFC.sqrt P).PosSemidef := nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg P)
-    have hQs : (CFC.sqrt Q).PosSemidef := nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg Q)
-    simp [R, fromBlocks_conjTranspose, fromBlocks_multiply,
-      hPs.isHermitian.eq, hQs.isHermitian.eq,
-      CFC.sqrt_mul_sqrt_self P hP.nonneg, CFC.sqrt_mul_sqrt_self Q hQ.nonneg]
-  exact heq ▸ posSemidef_conjTranspose_mul_self R
-
 open scoped Classical in
-/-- The positive Gram square root of the double is assembled from the two
+/-- The positive Gram square root of the Hermitian dilation is assembled from the two
 positive Gram square roots of the input. -/
-theorem sqrt_gram_hermitianDouble (A : Matrix m n ℂ) :
-    CFC.sqrt (A.hermitianDoubleᴴ * A.hermitianDouble) =
+theorem sqrt_gram_hermitianDilation (A : Matrix m n ℂ) :
+    CFC.sqrt (A.hermitianDilationᴴ * A.hermitianDilation) =
       fromBlocks (CFC.sqrt (A * Aᴴ)) 0 0 (CFC.sqrt (Aᴴ * A)) := by
   classical
-  rw [(isHermitian_hermitianDouble A).eq, hermitianDouble_mul_self]
+  rw [(isHermitian_hermitianDilation A).eq, hermitianDilation_mul_self]
   apply CFC.sqrt_unique
   · have hL : (A * Aᴴ).PosSemidef := posSemidef_self_mul_conjTranspose A
     have hR : (Aᴴ * A).PosSemidef := posSemidef_conjTranspose_mul_self A
@@ -80,14 +50,14 @@ theorem sqrt_gram_hermitianDouble (A : Matrix m n ℂ) :
       nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (A * Aᴴ))
     have hR : (CFC.sqrt (Aᴴ * A)).PosSemidef :=
       nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (Aᴴ * A))
-    exact (posSemidef_diagonalBlocks_of_square hL hR).nonneg
+    exact (PosSemidef.fromBlocks_diag hL hR).nonneg
 
-/-- The Hermitian double has exactly twice the nuclear norm, with no rank,
+/-- The Hermitian dilation has exactly twice the nuclear norm, with no rank,
 shape or nonzero hypothesis. -/
-theorem traceNorm_hermitianDouble [DecidableEq m] [DecidableEq n]
+theorem traceNorm_hermitianDilation [DecidableEq m] [DecidableEq n]
     (A : Matrix m n ℂ) :
-    traceNorm A.hermitianDouble = 2 * traceNorm A := by
-  rw [traceNorm_eq_re_trace_sqrt_gram, sqrt_gram_hermitianDouble]
+    traceNorm A.hermitianDilation = 2 * traceNorm A := by
+  rw [traceNorm_eq_re_trace_sqrt_gram, sqrt_gram_hermitianDilation]
   have htrace (P : Matrix m m ℂ) (Q : Matrix n n ℂ) :
       (fromBlocks P 0 0 Q).trace = P.trace + Q.trace := by
     simp [Matrix.trace, Matrix.diag, Fintype.sum_sum_type]

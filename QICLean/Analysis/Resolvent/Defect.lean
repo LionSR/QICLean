@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The resolvent defect of a compression
@@ -56,11 +57,6 @@ omit [DecidableEq n] [DecidableEq m] in
 theorem star_mulVec_dotProduct (W : Matrix n m ℂ) (x : m → ℂ) (y : n → ℂ) :
     star (W *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (Wᴴ *ᵥ y) := by
   rw [star_mulVec, ← dotProduct_mulVec]
-
-omit [DecidableEq n] in
-theorem star_mulVec_dotProduct_of_isHermitian {H : Matrix n n ℂ} (hH : H.IsHermitian)
-    (x y : n → ℂ) : star (H *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (H *ᵥ y) := by
-  rw [star_mulVec_dotProduct, hH.eq]
 
 /-- The data of a resolvent compression: positive definite `A = U_A diag(λ) U_A*` and
 `B = U_B diag(μ) U_B*`, an isometry `V` with `V* A V = B`, and a vector `b₀`.
@@ -179,11 +175,11 @@ theorem discrepancy_quadratic {v : ℝ} (hv : 0 ≤ v) :
   have hVV : R.Vᴴ *ᵥ (R.V *ᵥ R.b0) = R.b0 := by rw [mulVec_mulVec, R.isometry, one_mulVec]
   have hVVy : R.Vᴴ *ᵥ (R.V *ᵥ y) = y := by rw [mulVec_mulVec, R.isometry, one_mulVec]
   have hy : star y ⬝ᵥ R.b0 = star R.b0 ⬝ᵥ y :=
-    star_mulVec_dotProduct_of_isHermitian (R.resB_isHermitian v) _ _
+    IsHermitian.star_mulVec_dotProduct (R.resB_isHermitian v) _ _
   have t1 : star (R.resA v *ᵥ R.a0) ⬝ᵥ R.a0 = star R.a0 ⬝ᵥ (R.resA v *ᵥ R.a0) :=
-    star_mulVec_dotProduct_of_isHermitian (R.resA_isHermitian v) _ _
+    IsHermitian.star_mulVec_dotProduct (R.resA_isHermitian v) _ _
   have t2 : star (R.resA v *ᵥ R.a0) ⬝ᵥ (M *ᵥ (R.V *ᵥ y)) = star R.b0 ⬝ᵥ y := by
-    rw [← star_mulVec_dotProduct_of_isHermitian hM, e1, a0, star_mulVec_dotProduct, hVVy]
+    rw [← IsHermitian.star_mulVec_dotProduct hM, e1, a0, star_mulVec_dotProduct, hVVy]
   have t3 : star (R.V *ᵥ y) ⬝ᵥ R.a0 = star R.b0 ⬝ᵥ y := by
     rw [a0, star_mulVec_dotProduct, hVV, hy]
   have t4 : star (R.V *ᵥ y) ⬝ᵥ (M *ᵥ (R.V *ᵥ y)) = star R.b0 ⬝ᵥ y := by

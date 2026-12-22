@@ -199,9 +199,165 @@ theorem biquadratic_graph_connected_of_normalForm {T : Submodule ℂ Mat4}
       | smul _ _ _ h1 => simp [h1]
     exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using hvj _ hmem)
 
+/-! ### The Gram span in normal form -/
+
+/-- **The Gram span in normal form.** If a \(4\)-dimensional Gram span \(T\) comes from a space
+containing \(\binom{I}{0}\), \(\binom{0}{P}\), \(\binom{P^2}{P^{-1} L}\) and
+\(\binom{N}{P^{-1}}\), with \(I, P^2, L, N\) linearly independent, then
+\(T = \operatorname{span}_{\mathbb{C}}\{I, P^2, L, N\}\). -/
+lemma gramSpan_eq_span_of_normalForm {Ksub : Submodule ℂ Mat84}
+    (hT4 : Module.finrank ℂ
+      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
+    {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) {L N : Mat4}
+    (hA₀ : stackMat4 1 0 ∈ Ksub)
+    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hB₂ : stackMat4 (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
+      (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
+    (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
+    (hli : LinearIndependent ℂ ![(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N]) :
+    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B} =
+      Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N} : Set Mat4) := by
+  let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
+  let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
+  let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
+  let T : Submodule ℂ Mat4 := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
+  have hP_adj : Pᴴ = P := diagonal_conjTranspose_ofReal p
+  have hPP : P * P = Dt := by simp only [P, Dt, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
+  have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 1 0, hA₀,
+    by rw [stackMat4_conjTranspose_mul]; simp⟩
+  have hDtT : Dt ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 0 P, hA₁,
+    by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, hPP]⟩
+  have hLT : L ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 Dt (Pinv * L), hB₂,
+    by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, ← Matrix.mul_assoc,
+      show P * Pinv = 1 by rw [show P * Pinv = Pinv * P by ext i j; by_cases h : i = j <;>
+        simp [P, Pinv, h, mul_comm]]; exact hPinvP]⟩
+  have hNT : N ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 N Pinv, hB₃,
+    by rw [stackMat4_conjTranspose_mul]; simp⟩
+  have hrange : ({(1 : Mat4), Dt, L, N} : Set Mat4) = Set.range ![(1 : Mat4), Dt, L, N] := by
+    simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
+  have hle : Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) ≤ T := by
+    rw [Submodule.span_le]; rintro X (rfl | rfl | rfl | rfl); exacts [h1T, hDtT, hLT, hNT]
+  have hdimS : Module.finrank ℂ (Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4)) = 4 := by
+    rw [hrange, finrank_span_eq_card hli, Fintype.card_fin]
+  exact (Submodule.eq_of_le_of_finrank_eq hle (hdimS.trans hT4.symm)).symm
+
+/-- An element of the span of four matrices is a linear combination of them. -/
+private lemma exists_coeff_of_mem_span_four {A B C D X : Mat4}
+    (hX : X ∈ Submodule.span ℂ ({A, B, C, D} : Set Mat4)) :
+    ∃ c₀ c₁ c₂ c₃ : ℂ, X = c₀ • A + c₁ • B + c₂ • C + c₃ • D := by
+  simp only [Submodule.mem_span_insert, Submodule.mem_span_singleton] at hX
+  obtain ⟨c₀, _, ⟨c₁, _, ⟨c₂, _, ⟨c₃, rfl⟩, rfl⟩, rfl⟩, rfl⟩ := hX
+  exact ⟨c₀, c₁, c₂, c₃, by simp only [add_assoc]⟩
+
+/-- A Gram span \(\operatorname{span}\{A^\dagger B : A, B \in K\}\) is closed under adjoints. -/
+lemma conjTranspose_mem_gramSpan {Ksub : Submodule ℂ Mat84} {X : Mat4}
+    (hX : X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) :
+    Xᴴ ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B} := by
+  induction hX using Submodule.span_induction with
+  | mem _ hx =>
+      obtain ⟨A, hA, B, hB, rfl⟩ := hx
+      exact Submodule.subset_span ⟨B, hB, A, hA, by
+        rw [Matrix.conjTranspose_mul, conjTranspose_conjTranspose]⟩
+  | zero => rw [conjTranspose_zero]; exact Submodule.zero_mem _
+  | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact Submodule.add_mem _ h1 h2
+  | smul _ _ _ h1 => rw [conjTranspose_smul]; exact Submodule.smul_mem _ _ h1
+
+/-- The entries of \(c_0 I + c_1 \operatorname{diag}(t) + c_2 L + c_3 N\). -/
+private lemma apply_of_eq_add_diagonal {X L N : Mat4} {t : Fin 4 → ℝ} {c₀ c₁ c₂ c₃ : ℂ}
+    (h : X = c₀ • (1 : Mat4) + c₁ • diagonal (fun j ↦ (t j : ℂ)) + c₂ • L + c₃ • N)
+    (i j : Fin 4) :
+    X i j = (if i = j then c₀ + c₁ * (t i : ℂ) else 0) + c₂ * L i j + c₃ * N i j := by
+  rw [h]
+  by_cases hij : i = j
+  · subst hij; simp
+  · simp [hij]
+
+/-! ### Entrywise relations of the normal form -/
+
+/-- **Entrywise form of the \((2, 2)\) Gram block.** The entries of
+\(P^4 + L^\dagger P^{-2} L = g_0 I + g_1 P^2 + g_L L + g_N N\), with
+\(P^2 = \operatorname{diag}(t)\). -/
+private lemma gram_two_two_apply {L N : Mat4} {t : Fin 4 → ℝ} {g₀ g₁ gL gN : ℂ}
+    (h : diagonal (fun j ↦ (t j : ℂ)) * diagonal (fun j ↦ (t j : ℂ)) +
+        Lᴴ * (diagonal (fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)) * L) =
+      g₀ • (1 : Mat4) + g₁ • diagonal (fun j ↦ (t j : ℂ)) + gL • L + gN • N) (i j : Fin 4) :
+    (if i = j then (t i : ℂ) ^ 2 else 0) +
+        ∑ k : Fin 4, star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j =
+      (if i = j then g₀ + g₁ * (t i : ℂ) else 0) + gL * L i j + gN * N i j := by
+  rw [← apply_of_eq_add_diagonal h i j, Matrix.add_apply, diagonal_mul_diagonal, Matrix.mul_apply]
+  simp only [Matrix.conjTranspose_apply, diagonal_mul, diagonal_apply, sq, mul_assoc]
+
+/-- **Orthogonality of the columns of \(N\) at a non-edge.** If \(N^\dagger N + S\), with \(S\)
+diagonal, lies in \(\operatorname{span}\{I, P^2, L, N\}\), and \(L_{ac} = N_{ac} = N_{ca} = 0\)
+for some \(a \neq c\), then \(\overline{N_{ba}} N_{bc} + \overline{N_{da}} N_{dc} = 0\) for the
+two remaining indices \(b, d\). -/
+private lemma gram_three_three_nonedge {L N : Mat4} {t s : Fin 4 → ℝ} {c₀ c₁ c₂ c₃ : ℂ}
+    (h : Nᴴ * N + diagonal (fun j ↦ (s j : ℂ)) =
+      c₀ • (1 : Mat4) + c₁ • diagonal (fun j ↦ (t j : ℂ)) + c₂ • L + c₃ • N)
+    {a b c d : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
+    (hLac : L a c = 0) (hNac : N a c = 0) (hNca : N c a = 0) :
+    star (N b a) * N b c + star (N d a) * N d c = 0 := by
+  have h0 := apply_of_eq_add_diagonal h a c
+  simp only [Matrix.add_apply, diagonal_apply_ne _ hac, add_zero, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, hac, ↓reduceIte, hLac, hNac, mul_zero] at h0
+  rw [fin4_sum_cyc hab hac had hbc hbd hcd, hNac, hNca, mul_zero, star_zero, zero_mul,
+    zero_add, add_zero] at h0
+  linear_combination h0
+
+/-- **Linear relations between \(L_{ij}\) and \(N_{ij}\).** The \((2, 3)\) Gram block
+\(P^2 N + L^\dagger P^{-2} = a_0 I + a_1 P^2 + c_L L + c_N N\) and its adjoint give, for
+\(i \neq j\), two homogeneous linear equations for \((L_{ij}, N_{ij})\). -/
+private lemma biquadratic_relations_of_normalForm {L N : Mat4} {t : Fin 4 → ℝ}
+    (ht_pos : ∀ j, 0 < t j) {μ₀ μ₁ β' γ' ν₀ ν₁ β γ a₀ a₁ cL cN : ℂ}
+    (hL_adj : Lᴴ = μ₀ • (1 : Mat4) + μ₁ • diagonal (fun j ↦ (t j : ℂ)) + β' • L + γ' • N)
+    (hN_adj : Nᴴ = ν₀ • (1 : Mat4) + ν₁ • diagonal (fun j ↦ (t j : ℂ)) + β • L + γ • N)
+    (hG23 : diagonal (fun j ↦ (t j : ℂ)) * N + Lᴴ * diagonal (fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)) =
+      a₀ • (1 : Mat4) + a₁ • diagonal (fun j ↦ (t j : ℂ)) + cL • L + cN • N)
+    {i j : Fin 4} (hij : i ≠ j) :
+    (β' - cL * (t j : ℂ)) * L i j + ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') * N i j = 0 ∧
+      (1 + β * (t i : ℂ) * (t j : ℂ) - (star cL * β' + star cN * β) * (t i : ℂ)) * L i j +
+        (γ * (t i : ℂ) * (t j : ℂ) - (star cL * γ' + star cN * γ) * (t i : ℂ)) * N i j = 0 := by
+  have hA := apply_of_eq_add_diagonal hL_adj i j
+  have hB := apply_of_eq_add_diagonal hN_adj i j
+  have ht : ∀ k, (t k : ℂ) * (((t k)⁻¹ : ℝ) : ℂ) = 1 := fun k ↦ by
+    rw [← Complex.ofReal_mul, mul_inv_cancel₀ (ht_pos k).ne', Complex.ofReal_one]
+  have h1 := apply_of_eq_add_diagonal hG23 i j
+  have h2 := congrArg star (apply_of_eq_add_diagonal hG23 j i)
+  simp only [Matrix.add_apply, diagonal_mul, mul_diagonal, Matrix.conjTranspose_apply, hij,
+    hij.symm, ↓reduceIte, zero_add, star_add, star_mul, star_star] at hA hB h1 h2
+  simp only [Complex.star_def, Complex.conj_ofReal] at h2
+  simp only [← Complex.star_def] at h2
+  rw [hA] at h1 h2
+  rw [hB] at h2
+  constructor
+  · linear_combination (t j : ℂ) * h1 - (β' * L i j + γ' * N i j) * ht j
+  · linear_combination (t i : ℂ) * h2 - L i j * ht i
+
+/-- **Vanishing of the biquadratic determinant.** If two homogeneous linear equations with
+coefficient matrix \(R(x, y)\) have a nonzero solution \((\ell, n)\), then
+\(M(x, y) = \det R(x, y) = 0\). -/
+private lemma biquadEval_eq_zero_of_relations {β β' γ γ' cL cN dL dN x y l n : ℂ}
+    (h1 : (β' - cL * y) * l + (x * y - cN * y + γ') * n = 0)
+    (h2 : (1 + β * x * y - dL * x) * l + (γ * x * y - dN * x) * n = 0)
+    (hln : l ≠ 0 ∨ n ≠ 0) :
+    biquadEval (mkBiquadCoeff (-β) dL (cN * β - cL * γ)
+      ((β' * γ - γ' * β) - 1 + (cL * dN - cN * dL)) (γ' * dL - β' * dN) cN (-γ')) x y = 0 := by
+  have hdet : biquadEval (mkBiquadCoeff (-β) dL (cN * β - cL * γ)
+      ((β' * γ - γ' * β) - 1 + (cL * dN - cN * dL)) (γ' * dL - β' * dN) cN (-γ')) x y =
+      (β' - cL * y) * (γ * x * y - dN * x) -
+        (x * y - cN * y + γ') * (1 + β * x * y - dL * x) := by
+    simp only [biquadEval, mkBiquadCoeff]; ring
+  rw [hdet]
+  rcases hln with hl | hn
+  · refine (mul_eq_zero.mp ?_).resolve_right hl
+    linear_combination (γ * x * y - dN * x) * h1 - (x * y - cN * y + γ') * h2
+  · refine (mul_eq_zero.mp ?_).resolve_right hn
+    linear_combination (β' - cL * y) * h2 - (1 + β * x * y - dL * x) * h1
+
 /-! ### Non-degenerate closure and degenerate \(4\text{B-}0\text{a}\) reduction -/
 
-set_option linter.longDeclaration false in
 /-- **Non-degenerate \(4\text{B-}0\text{a}\) biquadratic closure.** In the normalized
 \(4\text{B-}0\text{a}\) configuration with basis \(\{I_4, P^2, L, N\}\) of the \(4\)-dimensional
 rank-\(\ge 3\) Gram span \(T\), the \((2, 2)\)-biquadratic determinant
@@ -233,7 +389,6 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
       -β ≠ 0 ∨ dL ≠ 0 ∨ cN * β - cL * γ ≠ 0 ∨
         (β' * γ - γ' * β) - 1 + (cL * dN - cN * dL) ≠ 0 ∨
         γ' * dL - β' * dN ≠ 0 ∨ cN ≠ 0 ∨ -γ' ≠ 0) : False := by
-  let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
   let t : Fin 4 → ℝ := fun j ↦ p j ^ 2
   let Dt : Mat4 := diagonal fun j ↦ (t j : ℂ)
@@ -249,45 +404,12 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
     rcases mul_eq_zero.mp h1 with h2 | h2
     · exact hp_inj (sub_eq_zero.mp h2)
     · linarith [hp_pos i, hp_pos j]
-  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
-  have hP_adj : Pᴴ = P := diagonal_conjTranspose_ofReal p
   have hPinv_adj : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
   have hDt_adj : Dtᴴ = Dt := diagonal_conjTranspose_ofReal t
-  have hDtinv_adj : Dtinvᴴ = Dtinv := diagonal_conjTranspose_ofReal fun j ↦ (t j)⁻¹
-  have hPP : P * P = Dt := by simp only [P, Dt, t, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
   have hPinvPinv : Pinv * Pinv = Dtinv := by
     simp only [Pinv, Dtinv, t, diagonal_mul_diagonal, sq, Complex.ofReal_mul, mul_inv]
-  have hT_eq : T = Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) := by
-    have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 1 0, hA₀,
-      by rw [stackMat4_conjTranspose_mul]; simp⟩
-    have hDtT : Dt ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 0 P, hA₁,
-      by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, hPP]⟩
-    have hLT : L ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 Dt (Pinv * L), hB₂,
-      by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, ← Matrix.mul_assoc,
-        show P * Pinv = 1 by rw [show P * Pinv = Pinv * P by ext i j; by_cases h : i = j <;>
-          simp [P, Pinv, h, mul_comm]]; exact hPinvP]⟩
-    have hNT : N ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 N Pinv, hB₃,
-      by rw [stackMat4_conjTranspose_mul]; simp⟩
-    have hle : Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) ≤ T := by
-      rw [Submodule.span_le]; rintro X (rfl | rfl | rfl | rfl); exacts [h1T, hDtT, hLT, hNT]
-    have hdimS : Module.finrank ℂ (Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4)) = 4 := by
-      rw [show ({(1 : Mat4), Dt, L, N} : Set Mat4) = Set.range ![(1 : Mat4), Dt, L, N] by
-        ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range,
-          Fin.exists_fin_succ, Matrix.cons_val_zero, Matrix.cons_val_succ, IsEmpty.exists_iff,
-          or_false]
-        exact ⟨fun h ↦ by rcases h with rfl | rfl | rfl | rfl <;> simp,
-          fun h ↦ by rcases h with rfl | rfl | rfl | rfl <;> simp⟩,
-        finrank_span_eq_card hli, Fintype.card_fin]
-    exact (Submodule.eq_of_le_of_finrank_eq hle (hdimS.trans hT4.symm)).symm
-  have hT_adj : ∀ X ∈ T, Xᴴ ∈ T := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨A, hA, B, hB, rfl⟩ := hx
-        exact Submodule.subset_span ⟨B, hB, A, hA, by
-          rw [Matrix.conjTranspose_mul, conjTranspose_conjTranspose]⟩
-    | zero => rw [conjTranspose_zero]; exact T.zero_mem
-    | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-    | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+  have hT_eq : T = Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) :=
+    gramSpan_eq_span_of_normalForm hT4 hp_pos hA₀ hA₁ hB₂ hB₃ hli
   have hG22_mem : Dt * Dt + Lᴴ * (Dtinv * L) ∈
       Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) := by
     rw [← hT_eq]
@@ -300,91 +422,20 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
       rw [stackMat4_conjTranspose_mul, hPinv_adj, hPinvPinv]⟩
   have hJ := inv_conj_ids_of_four_li hDt_adj hli hL_adj hN_adj
   have hL_adj_e : ∀ i j : Fin 4,
-      star (L j i) = (if i = j then μ₀ + μ₁ * (t i : ℂ) else 0) + β' * L i j + γ' * N i j := by
-    intro i j
-    have h := congrFun (congrFun hL_adj i) j
-    by_cases hij : i = j
-    · subst hij; simp only [Dt, Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.smul_apply,
-        one_apply_eq, diagonal_apply_eq, smul_eq_mul, mul_one, ↓reduceIte] at h ⊢
-      linear_combination h
-    · simp only [Dt, Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.smul_apply,
-        one_apply_ne hij, diagonal_apply_ne _ hij, smul_eq_mul, mul_zero, zero_add, hij,
-        ↓reduceIte] at h ⊢
-      exact h
-  have hN_adj_e : ∀ i j : Fin 4,
-      star (N j i) = (if i = j then ν₀ + ν₁ * (t i : ℂ) else 0) + β * L i j + γ * N i j := by
-    intro i j
-    have h := congrFun (congrFun hN_adj i) j
-    by_cases hij : i = j
-    · subst hij; simp only [Dt, Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.smul_apply,
-        one_apply_eq, diagonal_apply_eq, smul_eq_mul, mul_one, ↓reduceIte] at h ⊢
-      linear_combination h
-    · simp only [Dt, Matrix.conjTranspose_apply, Matrix.add_apply, Matrix.smul_apply,
-        one_apply_ne hij, diagonal_apply_ne _ hij, smul_eq_mul, mul_zero, zero_add, hij,
-        ↓reduceIte] at h ⊢
-      exact h
+      star (L j i) = (if i = j then μ₀ + μ₁ * (t i : ℂ) else 0) + β' * L i j + γ' * N i j :=
+    apply_of_eq_add_diagonal hL_adj
   obtain ⟨hirr, hsym, hconn⟩ :=
-    biquadratic_graph_connected_of_normalForm hT4 hT_adj hTno2 hT_eq hL_adj hN_adj
+    biquadratic_graph_connected_of_normalForm hT4 (fun _ ↦ conjTranspose_mem_gramSpan) hTno2
+      hT_eq hL_adj hN_adj
   let adj : Fin 4 → Fin 4 → Prop := fun i j ↦ i ≠ j ∧ (L i j ≠ 0 ∨ N i j ≠ 0)
   let dL : ℂ := star cL * β' + star cN * β
   let dN : ℂ := star cL * γ' + star cN * γ
-  have hG32 : Nᴴ * Dt + Dtinv * L =
-      (star a₀ + star cL * μ₀ + star cN * ν₀) • (1 : Mat4) +
-      (star a₁ + star cL * μ₁ + star cN * ν₁) • Dt + dL • L + dN • N := by
-    have h := congrArg Matrix.conjTranspose hG23
-    simp only [conjTranspose_add, conjTranspose_mul, conjTranspose_smul, conjTranspose_one,
-      hDt_adj, hDtinv_adj, conjTranspose_conjTranspose] at h
-    rw [h, hL_adj, hN_adj]
-    ext i j
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, dL, dN]; ring
-  have hR1 : ∀ i j : Fin 4, i ≠ j →
-      (β' - cL * (t j : ℂ)) * L i j + ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') * N i j = 0 :=
-    fun i j hij ↦ by
-      have h := congrFun (congrFun hG23 i) j
-      simp only [Dt, Dtinv, Matrix.add_apply, diagonal_mul, mul_diagonal, Matrix.smul_apply,
-        one_apply_ne hij, diagonal_apply_ne _ hij, smul_eq_mul, mul_zero, zero_add,
-        Matrix.conjTranspose_apply] at h
-      have hA := hL_adj_e i j; simp only [hij, ↓reduceIte, zero_add] at hA
-      rw [hA] at h
-      have ht : (t j : ℂ) * (((t j)⁻¹ : ℝ) : ℂ) = 1 := by
-        rw [← Complex.ofReal_mul, mul_inv_cancel₀ (ht_pos j).ne', Complex.ofReal_one]
-      linear_combination (t j : ℂ) * h - (β' * L i j + γ' * N i j) * ht
-  have hR2 : ∀ i j : Fin 4, i ≠ j →
-      (1 + β * (t i : ℂ) * (t j : ℂ) - dL * (t i : ℂ)) * L i j +
-        (γ * (t i : ℂ) * (t j : ℂ) - dN * (t i : ℂ)) * N i j = 0 := fun i j hij ↦ by
-    have h := congrFun (congrFun hG32 i) j
-    simp only [Dt, Dtinv, Matrix.add_apply, diagonal_mul, mul_diagonal, Matrix.smul_apply,
-      one_apply_ne hij, diagonal_apply_ne _ hij, smul_eq_mul, mul_zero, zero_add,
-      Matrix.conjTranspose_apply] at h
-    have hA := hN_adj_e i j; simp only [hij, ↓reduceIte, zero_add] at hA
-    rw [hA] at h
-    have ht : (t i : ℂ) * (((t i)⁻¹ : ℝ) : ℂ) = 1 := by
-      rw [← Complex.ofReal_mul, mul_inv_cancel₀ (ht_pos i).ne', Complex.ofReal_one]
-    linear_combination (t i : ℂ) * h - L i j * ht
+  have hR := fun (i j : Fin 4) (hij : i ≠ j) ↦
+    biquadratic_relations_of_normalForm ht_pos hL_adj hN_adj hG23 hij
   let c : Fin 3 → Fin 3 → ℂ := mkBiquadCoeff (-β) dL (cN * β - cL * γ)
     ((β' * γ - γ' * β) - 1 + (cL * dN - cN * dL)) (γ' * dL - β' * dN) cN (-γ')
-  have hbiquad : ∀ i j : Fin 4, adj i j →
-      biquadEval c (t i : ℂ) (t j : ℂ) = 0 := fun i j ⟨hij, he⟩ ↦ by
-    have h1 := hR1 i j hij; have h2 := hR2 i j hij
-    have hdet : biquadEval c (t i : ℂ) (t j : ℂ) =
-        (β' - cL * (t j : ℂ)) * (γ * (t i : ℂ) * (t j : ℂ) - dN * (t i : ℂ)) -
-        ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') *
-          (1 + β * (t i : ℂ) * (t j : ℂ) - dL * (t i : ℂ)) := by
-      simp only [biquadEval, c, mkBiquadCoeff]; ring
-    rw [hdet]
-    rcases he with hL | hN
-    · exact (mul_eq_zero.mp (by
-        linear_combination (γ * (t i : ℂ) * (t j : ℂ) - dN * (t i : ℂ)) * h1 -
-          ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') * h2 :
-          ((β' - cL * (t j : ℂ)) * (γ * (t i : ℂ) * (t j : ℂ) - dN * (t i : ℂ)) -
-            ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') *
-              (1 + β * (t i : ℂ) * (t j : ℂ) - dL * (t i : ℂ))) * L i j = 0)).resolve_right hL
-    · exact (mul_eq_zero.mp (by
-        linear_combination (β' - cL * (t j : ℂ)) * h2 -
-          (1 + β * (t i : ℂ) * (t j : ℂ) - dL * (t i : ℂ)) * h1 :
-          ((β' - cL * (t j : ℂ)) * (γ * (t i : ℂ) * (t j : ℂ) - dN * (t i : ℂ)) -
-            ((t i : ℂ) * (t j : ℂ) - cN * (t j : ℂ) + γ') *
-              (1 + β * (t i : ℂ) * (t j : ℂ) - dL * (t i : ℂ))) * N i j = 0)).resolve_right hN
+  have hbiquad : ∀ i j : Fin 4, adj i j → biquadEval c (t i : ℂ) (t j : ℂ) = 0 :=
+    fun i j ⟨hij, he⟩ ↦ biquadEval_eq_zero_of_relations (hR i j hij).1 (hR i j hij).2 he
   rcases fin4_connected_deg1_or_c4_or_diamond hirr hsym hconn with
     ⟨v₀, v₁, v₂, v₃, h01, h02, h03, h12, h13, h23, _, e12, n02, n03⟩ |
     ⟨v₀, v₁, v₂, v₃, h01, h02, h03, h12, h13, h23, e01, e12, e23, e30, n02, n13⟩ |
@@ -415,66 +466,17 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
         (L v₁ v₃ = 0 ∧ N v₁ v₃ = 0) ∧ (L v₃ v₁ = 0 ∧ N v₃ v₁ = 0) :=
       ⟨hne_pair _ _ h02 n02, hne_pair _ _ h02.symm (fun h ↦ n02 (hsym _ _ h)),
        hne_pair _ _ h13 n13, hne_pair _ _ h13.symm (fun h ↦ n13 (hsym _ _ h))⟩
-    obtain ⟨g₀, g₁, gL, gN, hG22_eq⟩ : ∃ g₀ g₁ gL gN : ℂ,
-        Dt * Dt + Lᴴ * (Dtinv * L) = g₀ • (1 : Mat4) + g₁ • Dt + gL • L + gN • N := by
-      have h : Dt * Dt + Lᴴ * (Dtinv * L) ∈
-          Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, L, N]) := by
-        convert hG22_mem using 2
-        ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range,
-          Fin.exists_fin_succ, Matrix.cons_val_zero, Matrix.cons_val_succ, IsEmpty.exists_iff,
-          or_false]
-        exact ⟨fun h ↦ by rcases h with rfl | rfl | rfl | rfl <;> simp,
-          fun h ↦ by rcases h with rfl | rfl | rfl | rfl <;> simp⟩
-      rw [Submodule.mem_span_range_iff_exists_fun] at h
-      obtain ⟨cf, hcf⟩ := h
-      exact ⟨cf 0, cf 1, cf 2, cf 3, by simpa [Fin.sum_univ_four, add_assoc] using hcf.symm⟩
-    have hG22_e : ∀ i j : Fin 4,
-        (if i = j then (t i : ℂ) ^ 2 else 0) +
-          ∑ k : Fin 4, star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j =
-        (if i = j then g₀ + g₁ * (t i : ℂ) else 0) + gL * L i j + gN * N i j := fun i j ↦ by
-      have h := congrFun (congrFun hG22_eq i) j
-      rw [Matrix.add_apply, diagonal_mul_diagonal, Matrix.mul_apply] at h
-      simp only [Dt, Dtinv, Matrix.add_apply, Matrix.conjTranspose_apply, diagonal_mul,
-        Matrix.smul_apply, smul_eq_mul] at h
-      have hsum : ∑ k : Fin 4, star (L k i) * ((((t k)⁻¹ : ℝ) : ℂ) * L k j) =
-          ∑ k : Fin 4, star (L k i) * (((t k)⁻¹ : ℝ) : ℂ) * L k j :=
-        Finset.sum_congr rfl fun k _ ↦ by ring
-      rw [hsum] at h
-      by_cases hij : i = j
-      · subst hij; simp only [diagonal_apply_eq, one_apply_eq, mul_one, ↓reduceIte, sq] at h ⊢
-        linear_combination h
-      · simp only [diagonal_apply_ne _ hij, one_apply_ne hij, mul_zero, zero_add, hij, ↓reduceIte]
-          at h ⊢
-        exact h
-    have hG33_nonedge : ∀ a b c d : Fin 4, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
-        L a c = 0 ∧ N a c = 0 → N c a = 0 →
-        star (N b a) * N b c + star (N d a) * N d c = 0 := fun a b c d hab hac had hbc hbd hcd
-        ⟨hLac, hNac⟩ hNca ↦ by
-      have h0 : (Nᴴ * N + Dtinv) a c = 0 := by
-        have hvan : ∀ X ∈ Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4), X a c = 0 := by
-          intro X hX
-          induction hX using Submodule.span_induction with
-          | mem _ hx =>
-              rcases hx with rfl | rfl | rfl | rfl
-              · exact one_apply_ne hac
-              · exact diagonal_apply_ne _ hac
-              · exact hLac
-              · exact hNac
-          | zero => simp
-          | add _ _ _ _ h1 h2 => simp [h1, h2]
-          | smul _ _ _ h1 => simp [h1]
-        exact hvan _ hG33_mem
-      simp only [Dtinv, Matrix.add_apply, diagonal_apply_ne _ hac, add_zero, Matrix.mul_apply,
-        Matrix.conjTranspose_apply] at h0
-      rw [fin4_sum_cyc hab hac had hbc hbd hcd, hNac, hNca, mul_zero, star_zero, zero_mul,
-        zero_add, add_zero] at h0
-      linear_combination h0
+    obtain ⟨g₀, g₁, gL, gN, hG22_eq⟩ := exists_coeff_of_mem_span_four hG22_mem
+    obtain ⟨e₀, e₁, eL, eN, hG33_eq⟩ := exists_coeff_of_mem_span_four hG33_mem
     exact not_c4_biquadratic ht_pos ht_inj h01 h02 h03 h12 h13 h23 hκ_ne hJ rfl
-      hk22 hk21 hk12 hk11 hk10 hk01 hk00 hR1 hL_adj_e hG22_e hnonedge
+      hk22 hk21 hk12 hk11 hk10 hk01 hk00 (fun i j hij ↦ (hR i j hij).1) hL_adj_e
+      (gram_two_two_apply hG22_eq) hnonedge
       e01.2 (hsym _ _ e01).2 e12.2 (hsym _ _ e12).2 e23.2 (hsym _ _ e23).2
       e30.2 (hsym _ _ e30).2
-      (hG33_nonedge v₀ v₁ v₂ v₃ h01 h02 h03 h12 h13 h23 hnonedge.1 hnonedge.2.1.2)
-      (hG33_nonedge v₁ v₀ v₃ v₂ h01.symm h13 h12 h03 h02 h23.symm hnonedge.2.2.1 hnonedge.2.2.2.2)
+      (gram_three_three_nonedge hG33_eq h01 h02 h03 h12 h13 h23
+        hnonedge.1.1 hnonedge.1.2 hnonedge.2.1.2)
+      (gram_three_three_nonedge hG33_eq h01.symm h13 h12 h03 h02 h23.symm
+        hnonedge.2.2.1.1 hnonedge.2.2.1.2 hnonedge.2.2.2.2)
   · have hzero := biquad_eq_zero_of_diamond (c := c) rfl rfl ht_inj
       (fun j ↦ (ht_pos j).ne') h01 h02 h03 h12 h13 h23
       (hbiquad _ _ e01) (hbiquad _ _ (hsym _ _ e12)) (hbiquad _ _ (hsym _ _ e13))
@@ -525,32 +527,14 @@ theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   let T : Submodule ℂ Mat4 := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
   have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
-  have hP_adj : Pᴴ = P := diagonal_conjTranspose_ofReal p
   have hPinv_adj : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
   have hDt_adj : Dtᴴ = Dt := diagonal_conjTranspose_ofReal fun j ↦ p j ^ 2
-  have hPP : P * P = Dt := by simp only [P, Dt, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
   have hPinvPinv : Pinv * Pinv = Dtinv := by
     simp only [Pinv, Dtinv, diagonal_mul_diagonal, sq, Complex.ofReal_mul, mul_inv]
-  have hT_eq : T = Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, L, N]) := by
-    have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 1 0, hA₀,
-      by rw [stackMat4_conjTranspose_mul]; simp⟩
-    have hDtT : Dt ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 0 P, hA₁,
-      by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, hPP]⟩
-    have hLT : L ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 Dt (Pinv * L), hB₂,
-      by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, ← Matrix.mul_assoc,
-        show P * Pinv = 1 by rw [show P * Pinv = Pinv * P by ext i j; by_cases h : i = j <;>
-          simp [P, Pinv, h, mul_comm]]; exact hPinvP]⟩
-    have hNT : N ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 N Pinv, hB₃,
-      by rw [stackMat4_conjTranspose_mul]; simp⟩
-    have hle : Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, L, N]) ≤ T := by
-      rw [Submodule.span_le]; rintro X ⟨i, rfl⟩; fin_cases i; exacts [h1T, hDtT, hLT, hNT]
-    have hdimS : Module.finrank ℂ (Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, L, N])) = 4 := by
-      rw [finrank_span_eq_card hliT, Fintype.card_fin]
-    exact (Submodule.eq_of_le_of_finrank_eq hle (hdimS.trans hT4.symm)).symm
-  have hexp : ∀ X ∈ T, ∃ c₀ c₁ c₂ c₃ : ℂ, X = c₀ • (1 : Mat4) + c₁ • Dt + c₂ • L + c₃ • N := by
-    intro X hX; rw [hT_eq, Submodule.mem_span_range_iff_exists_fun] at hX
-    obtain ⟨cf, hcf⟩ := hX
-    exact ⟨cf 0, cf 1, cf 2, cf 3, by simpa [Fin.sum_univ_four, add_assoc] using hcf.symm⟩
+  have hT_eq : T = Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) :=
+    gramSpan_eq_span_of_normalForm hT4 hp_pos hA₀ hA₁ hB₂ hB₃ hliT
+  have hexp : ∀ X ∈ T, ∃ c₀ c₁ c₂ c₃ : ℂ, X = c₀ • (1 : Mat4) + c₁ • Dt + c₂ • L + c₃ • N :=
+    fun X hX ↦ exists_coeff_of_mem_span_four (hT_eq ▸ hX)
   obtain ⟨μ₀, μ₁, β', γ', hL_adj⟩ := hexp Lᴴ (Submodule.subset_span
     ⟨stackMat4 Dt (Pinv * L), hB₂, stackMat4 0 P, hA₁, by
       rw [stackMat4_conjTranspose_mul, Matrix.conjTranspose_mul, hPinv_adj, Matrix.mul_assoc,

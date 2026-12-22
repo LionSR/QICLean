@@ -89,30 +89,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Shared private helpers -/
 
-private lemma exists_proj_onto_ker (B : Mat) :
-    ∃ P : Mat, P.rank = D - B.rank ∧ ∀ Z : Mat, B * Z = 0 → P * Z = Z := by
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (LinearMap.ker B.mulVecLin)
-  let π := (LinearMap.ker B.mulVecLin).subtype.comp (Submodule.projectionOnto _ _ hC)
-  let P : Mat := LinearMap.toMatrix' π
-  have hP_fix : ∀ v ∈ LinearMap.ker B.mulVecLin, P *ᵥ v = v := fun v hv ↦ by
-    change (LinearMap.toMatrix' π) *ᵥ (⟨v, hv⟩ : LinearMap.ker B.mulVecLin) = v
-    simp [π, Submodule.projectionOnto_apply_left hC ⟨v, hv⟩]
-  have hP_range : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin :=
-    le_antisymm (by rintro _ ⟨v, rfl⟩; simp [P, π])
-      fun v hv ↦ ⟨v, hP_fix v hv⟩
-  have hP_rank : P.rank = D - B.rank := by
-    rw [← Matrix.finrank_range_mulVecLin P, ← Matrix.finrank_range_mulVecLin B]
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn; rw [hP_range]; omega
-  refine ⟨P, hP_rank, fun Z hBZ ↦ ?_⟩
-  ext i j
-  have hcol : Z.col j ∈ LinearMap.ker B.mulVecLin := by
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, ← Matrix.mulVec_single_one Z j,
-      Matrix.mulVec_mulVec, hBZ, Matrix.zero_mulVec]
-  have h2 : (P * Z) i j = (P *ᵥ Z.col j) i := by
-    rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-  rw [h2, congrFun (hP_fix (Z.col j) hcol) i]; rfl
-
 /-! ### Theorem A: Sylvester-inertia Kraus-rank ceiling -/
 
 private lemma krausRank_le_mul_sub_of_weighted_norm_sq_zero {ι : Type*} (K : ι → Mat)
@@ -389,7 +365,7 @@ theorem exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three {ι : Type*} [
   have hker5 : 5 ≤ Module.finrank ℂ (LinearMap.ker g) := by
     change krausRank K - (D - 1) * (3 - 1) ≤ Module.finrank ℂ (LinearMap.ker g) at hker
     omega
-  obtain ⟨Q, hQrank, hQZ⟩ := exists_proj_onto_ker Zᵀ
+  obtain ⟨Q, hQrank, hQZ⟩ := exists_proj_onto_ker_mulVecLin Zᵀ
   have hQTrank : Qᵀ.rank = D - 3 := by
     rw [Matrix.rank_transpose, hQrank, Matrix.rank_transpose, hZ3]
   let Ksub : Submodule ℂ Mat := (LinearMap.ker g).map (wordSpan K 1).subtype
@@ -440,7 +416,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := (1 : Mat)) (t := 1)
       hrange_le hrange_rank
     rwa [rank_one_mat] at h
-  obtain ⟨P, hPrank, hPZ⟩ := exists_proj_onto_ker B
+  obtain ⟨P, hPrank, hPZ⟩ := exists_proj_onto_ker_mulVecLin B
   let KB : Submodule ℂ Mat := (LinearMap.ker f).map W.subtype
   have hKB_fin : Module.finrank ℂ KB = Module.finrank ℂ (LinearMap.ker f) :=
     Submodule.finrank_map_subtype_eq W (LinearMap.ker f)

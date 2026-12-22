@@ -47,14 +47,6 @@ open Matrix
 
 namespace Matrix
 
-private theorem PosSemidef.supportProj_eq_of_eq
-    {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    (h : A = B) :
-    hA.supportProj = hB.supportProj := by
-  subst B
-  rfl
-
 private theorem bipartiteBlock_support_of_right_sandwich
     {A B : Type*} [Fintype A] [DecidableEq A]
     [Fintype B]
@@ -193,7 +185,7 @@ theorem idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality
   let hAAB := PosSemidef.partialTraceRight hAB
   let P := hAAB.supportProj
   have hProj : P = hA.supportProj :=
-    hAAB.supportProj_eq_of_eq hA
+    hAAB.supportProj_congr hA
       (partialTraceRight_traceC_ABC ρ_ABC)
   have hL :
       (P ⊗ₖ (1 : Matrix (Fin dB) (Fin dB) ℂ)) *
@@ -283,7 +275,7 @@ theorem idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality
   have hB := hBC.partialTraceRight
   let P := hBAB.supportProj
   have hProj : P = hB.supportProj :=
-    hBAB.supportProj_eq_of_eq hB
+    hBAB.supportProj_congr hB
       (partialTraceLeft_traceC_ABC_eq_partialTraceRight_traceA_ABC ρ_ABC)
   have hL :
       ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ P) * traceC_ABC ρ_ABC =

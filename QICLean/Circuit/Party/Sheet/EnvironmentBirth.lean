@@ -45,13 +45,6 @@ private def environmentBirthInputEquiv :
     ((Equiv.refl A).prodCongr (birthEnvironmentEquiv hTE hTP hU)) |>.trans
     ((Equiv.prodAssoc A VEnv (A × U)).symm.trans (teuShuffle A VEnv (A × U)))
 
-include hTP in
-/-- At a party other than `P∘` and `Q∘` the basis after the birth is that before it. -/
-private theorem environmentBirth_eq_outside {r : P} (hrQ : r ≠ Q) (hrP : r ≠ P₀) :
-    (S').system q r = Z r :=
-  (system_eq_of_owner_iff S (S.changeOwner_owner_eq_iff_of_ne hTP hrQ hrP)).trans
-    (addPair_of_ne hQP _ _ hrQ hrP).symm
-
 /-- The local matrices of a birth, with the central party's environmental basis
 left untouched. -/
 noncomputable def environmentBirthFamily
@@ -65,7 +58,7 @@ noncomputable def environmentBirthFamily
       (reindex (birthEnvironmentEquivAfter hTE hQP hU).symm
         (environmentBirthInputEquiv hTE hTP hU hQP).symm
         ((1 : Matrix VEnv VEnv ℂ) ⊗ₖ birthPartyMatrix σ.V σ.s))
-  else (Equiv.cast (environmentBirth_eq_outside hTP hQP hrQ hrP)).toPEquiv.toMatrix
+  else (Equiv.cast (birth_system_eq hTP hQP hrQ hrP)).toPEquiv.toMatrix
 
 /-- The birth word for distinct parties prepares one pair source and then
 applies the local matrices. -/
@@ -104,7 +97,7 @@ theorem usesOnly_environmentBirthWord
       Set.mem_singleton_iff] at hr ⊢
     tauto
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hr
-    refine ⟨environmentBirth_eq_outside hTP hQP hr.2 hr.1, fun y x ↦ ?_⟩
+    refine ⟨birth_system_eq hTP hQP hr.2 hr.1, fun y x ↦ ?_⟩
     rw [environmentBirthFamily, dite_eq_right hr.2, dite_eq_right hr.1]
     simp [PEquiv.toMatrix_apply]
 

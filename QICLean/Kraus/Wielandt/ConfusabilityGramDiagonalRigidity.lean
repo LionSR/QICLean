@@ -313,78 +313,204 @@ private lemma nonscalar_reflection_contra_gd {H : Mat3} {p : Fin 3 → ℝ} (hp 
         push_cast at hC ⊢; linear_combination hC
       · simp [hij, P2]
 
-set_option linter.longDeclaration false in
-/-- **Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
-If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
-\(I_3\), \(P^2\), \(U\), \(P V\), and \(U^\dagger U + V^\dagger V\) for a non-scalar positive
-diagonal matrix \(P = \operatorname{diag}(p_0, p_1, p_2)\), then \(U\) and \(P^{-1} V\) share a
-common eigenvector in \(\mathbb{C}^3\). -/
-theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule ℂ Mat3}
-    (hT3 : Module.finrank ℂ T ≤ 3) (hTadj : ∀ X ∈ T, Xᴴ ∈ T)
-    {p : Fin 3 → ℝ} (hp : ∀ j, 0 < p j) (hPnon : ∃ i j : Fin 3, p i ≠ p j) {U V : Mat3}
-    (hI : (1 : Mat3) ∈ T) (hP2 : diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) ∈ T)
-    (hU : U ∈ T) (hPV : diagonal (fun j ↦ (p j : ℂ)) * V ∈ T)
-    (hquad : Uᴴ * U + Vᴴ * V ∈ T) :
-    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ (∃ μ : ℂ, U *ᵥ v = μ • v) ∧
-      (∃ ν : ℂ, (diagonal (fun j ↦ ((p j)⁻¹ : ℂ)) * V) *ᵥ v = ν • v) := by
+/-- A real polynomial of degree at most \(2\) vanishing at three distinct points is zero. -/
+private lemma quadratic_coeff_eq_zero_of_three_roots {t : Fin 3 → ℝ}
+    (ht_inj : ∀ i j : Fin 3, i ≠ j → t i ≠ t j) {α β γ : ℝ}
+    (hq : ∀ j : Fin 3, α * t j ^ 2 + γ * t j + β = 0) : α = 0 ∧ γ = 0 ∧ β = 0 := by
+  have h0 := hq 0; have h1 := hq 1; have h2 := hq 2
+  have h01 : α * (t 1 + t 0) + γ = 0 :=
+    (mul_eq_zero.mp (by nlinarith : (t 1 - t 0) * (α * (t 1 + t 0) + γ) = 0)).resolve_left
+      (sub_ne_zero.mpr (ht_inj 1 0 (by decide)))
+  have h02 : α * (t 2 + t 0) + γ = 0 :=
+    (mul_eq_zero.mp (by nlinarith : (t 2 - t 0) * (α * (t 2 + t 0) + γ) = 0)).resolve_left
+      (sub_ne_zero.mpr (ht_inj 2 0 (by decide)))
+  have hα : α = 0 := (mul_eq_zero.mp (by linarith : α * (t 2 - t 1) = 0)).resolve_right
+    (sub_ne_zero.mpr (ht_inj 2 1 (by decide)))
+  have hγ : γ = 0 := by rw [hα, zero_mul, zero_add] at h01; exact h01
+  exact ⟨hα, hγ, by rw [hα, hγ] at h0; linarith⟩
+
+/-- **Completing the square in the Gram relation.** Let \(H\) be Hermitian and
+\(\Theta = \operatorname{diag}(t)\). If
+\((u_1 \Theta + u_2 H)^\dagger (u_1 \Theta + u_2 H) +
+(v_0 + v_2 H)^\dagger \Theta^{-1} (v_0 + v_2 H) = r_0 + r_1 \Theta + r_2 H\), then
+\((H + Z)^\dagger D (H + Z)\) is diagonal, where \(D = |u_2|^2 + |v_2|^2 \Theta^{-1}\) and
+\(D Z = u_1 \bar u_2 \Theta + v_0 \bar v_2 \Theta^{-1} - r_2 / 2\). -/
+private lemma conj_diag_mul_eq_diag_of_gram_relation {H : Mat3} (hHh : Hᴴ = H) {t : Fin 3 → ℝ}
+    {u₁ u₂ v₀ v₂ : ℂ} {r₀ r₁ r₂ : ℝ}
+    (hd_ne : ∀ j, ‖u₂‖ ^ 2 + ‖v₂‖ ^ 2 * (t j)⁻¹ ≠ 0)
+    (hstar : (u₁ • diagonal (fun j ↦ (t j : ℂ)) + u₂ • H)ᴴ *
+          (u₁ • diagonal (fun j ↦ (t j : ℂ)) + u₂ • H) +
+        (v₀ • (1 : Mat3) + v₂ • H)ᴴ * diagonal (fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)) *
+          (v₀ • (1 : Mat3) + v₂ • H) =
+      (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • diagonal (fun j ↦ (t j : ℂ)) + (r₂ : ℂ) • H) :
+    let d : Fin 3 → ℝ := fun j ↦ ‖u₂‖ ^ 2 + ‖v₂‖ ^ 2 * (t j)⁻¹
+    let z : Fin 3 → ℂ := fun j ↦
+      (u₁ * star u₂ * (t j : ℂ) + v₀ * star v₂ * (((t j)⁻¹ : ℝ) : ℂ) - ((r₂ / 2 : ℝ) : ℂ)) /
+        (d j : ℂ)
+    (H + diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * (H + diagonal z) =
+      diagonal fun j ↦ ((r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹ +
+        d j * ‖z j‖ ^ 2 : ℝ) : ℂ) := by
+  intro d z
+  let P2 : Mat3 := diagonal fun j ↦ (t j : ℂ)
+  let Pinv2 : Mat3 := diagonal fun j ↦ (((t j)⁻¹ : ℝ) : ℂ)
+  let s₁ : ℝ := ‖u₂‖ ^ 2; let s₂ : ℝ := ‖v₂‖ ^ 2
+  change (u₁ • P2 + u₂ • H)ᴴ * (u₁ • P2 + u₂ • H) +
+    (v₀ • (1 : Mat3) + v₂ • H)ᴴ * Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) =
+      (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • P2 + (r₂ : ℂ) • H at hstar
+  have hP2h : P2ᴴ = P2 := diagonal_conjTranspose_ofReal t
+  have hPinv2h : Pinv2ᴴ = Pinv2 := diagonal_conjTranspose_ofReal (fun j ↦ (t j)⁻¹)
+  have hD0_eq : diagonal (fun j ↦ (d j : ℂ)) = (s₁ : ℂ) • (1 : Mat3) + (s₂ : ℂ) • Pinv2 := by
+    ext i j; by_cases hij : i = j
+    · subst hij; simp [d, s₁, s₂, Pinv2]
+    · simp [hij, Pinv2]
+  have hDZ_eq : diagonal (fun j ↦ (d j : ℂ)) * diagonal z =
+      (u₁ * star u₂) • P2 + (v₀ * star v₂) • Pinv2 - ((r₂ / 2 : ℝ) : ℂ) • (1 : Mat3) := by
+    rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
+    · subst hij
+      simp [z, mul_div_cancel₀ _ (by exact_mod_cast hd_ne i : (d i : ℂ) ≠ 0),
+        P2, Pinv2]
+    · simp [hij, P2, Pinv2]
+  have hZhD_eq : (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) =
+      (star u₁ * u₂) • P2 + (star v₀ * v₂) • Pinv2 - ((r₂ / 2 : ℝ) : ℂ) • (1 : Mat3) := by
+    have := congrArg conjTranspose hDZ_eq
+    rw [conjTranspose_mul, diagonal_conjTranspose_ofReal d] at this
+    simpa [conjTranspose_sub, conjTranspose_add, conjTranspose_smul, hP2h, hPinv2h,
+      mul_comm] using this
+  have hZhDZ : (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * diagonal z =
+      diagonal (fun j ↦ ((d j * ‖z j‖ ^ 2 : ℝ) : ℂ)) := by
+    rw [diagonal_conjTranspose, diagonal_mul_diagonal, diagonal_mul_diagonal]
+    ext i j; by_cases hij : i = j
+    · subst hij; simp only [diagonal_apply_eq, Pi.star_apply, Complex.star_def,
+        Complex.ofReal_mul, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj]; ring
+    · simp [hij]
+  have hU2 : (u₁ • P2 + u₂ • H)ᴴ * (u₁ • P2 + u₂ • H) =
+      ((‖u₁‖ ^ 2 : ℝ) : ℂ) • (P2 * P2) + (s₁ : ℂ) • (H * H) +
+      (star u₁ * u₂) • (P2 * H) + (u₁ * star u₂) • (H * P2) := by
+    ext i j
+    simp only [conjTranspose_add, conjTranspose_smul, hP2h, hHh, add_mul, mul_add,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, s₁,
+      ← star_mul_self_eq_norm_sq]
+    ring
+  have hV2 : (v₀ • (1 : Mat3) + v₂ • H)ᴴ * Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) =
+      ((‖v₀‖ ^ 2 : ℝ) : ℂ) • Pinv2 + (s₂ : ℂ) • (H * Pinv2 * H) +
+      (star v₀ * v₂) • (Pinv2 * H) + (v₀ * star v₂) • (H * Pinv2) := by
+    ext i j
+    simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_one, hHh, add_mul, mul_add,
+      Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, Matrix.add_apply, Matrix.smul_apply,
+      smul_eq_mul, s₂, ← star_mul_self_eq_norm_sq]
+    ring
+  rw [show (H + diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * (H + diagonal z) =
+      H * diagonal (fun j ↦ (d j : ℂ)) * H +
+      H * (diagonal (fun j ↦ (d j : ℂ)) * diagonal z) +
+      ((diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ))) * H +
+      (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * diagonal z by
+    simp only [conjTranspose_add, hHh, add_mul, mul_add, mul_assoc]; abel,
+    hZhDZ, hDZ_eq, hZhD_eq, hD0_eq]
+  rw [hU2, hV2] at hstar
+  ext i j; have hs := congrFun (congrFun hstar i) j
+  by_cases hij : i = j
+  · subst hij
+    simp only [mul_add, add_mul, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one,
+      one_mul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply_eq,
+      diagonal_apply_eq, P2, Pinv2, diagonal_mul_diagonal, smul_eq_mul,
+      Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow,
+      Complex.ofReal_inv, Complex.ofReal_div, Complex.ofReal_ofNat] at hs ⊢
+    linear_combination hs
+  · simp only [mul_add, add_mul, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one,
+      one_mul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply_ne hij,
+      diagonal_apply_ne _ hij, P2, Pinv2, diagonal_mul_diagonal, smul_eq_mul,
+      Complex.ofReal_div, Complex.ofReal_ofNat] at hs ⊢
+    linear_combination hs
+
+/-- **Coefficient identities from constant modulus.** With \(d(t) = |u_2|^2 + |v_2|^2 t^{-1}\) and
+\(d(t) z(t) = u_1 \bar u_2 t + v_0 \bar v_2 t^{-1} - r_2 / 2\), where \(u_1 \bar u_2\) and
+\(v_0 \bar v_2\) are real, suppose
+\(d(t) (r_0 + r_1 t - |u_1|^2 t^2 - |v_0|^2 t^{-1} + d(t) |z(t)|^2) = \rho^2\)
+at three distinct positive points. Then the coefficients of the resulting quadratic polynomial
+in \(t\) vanish. -/
+private lemma gram_coefficients_of_three_points {t : Fin 3 → ℝ} (ht_pos : ∀ j, 0 < t j)
+    (ht_inj : ∀ i j : Fin 3, i ≠ j → t i ≠ t j) {u₁ u₂ v₀ v₂ : ℂ} {r₀ r₁ r₂ ρ : ℝ}
+    (hd_pos : ∀ j, 0 < ‖u₂‖ ^ 2 + ‖v₂‖ ^ 2 * (t j)⁻¹)
+    (hu12_im : (u₁ * star u₂).im = 0) (hv02_im : (v₀ * star v₂).im = 0)
+    (hρ : ∀ j, (‖u₂‖ ^ 2 + ‖v₂‖ ^ 2 * (t j)⁻¹) *
+      (r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹ +
+        (‖u₂‖ ^ 2 + ‖v₂‖ ^ 2 * (t j)⁻¹) *
+          ‖(u₁ * star u₂ * (t j : ℂ) + v₀ * star v₂ * (((t j)⁻¹ : ℝ) : ℂ) - ((r₂ / 2 : ℝ) : ℂ)) /
+            ((‖u₂‖ ^ 2 + ‖v₂‖ ^ 2 * (t j)⁻¹ : ℝ) : ℂ)‖ ^ 2) = ρ ^ 2) :
+    ‖u₂‖ ^ 2 * r₁ - ‖v₂‖ ^ 2 * ‖u₁‖ ^ 2 - r₂ * (u₁ * star u₂).re = 0 ∧
+      ‖u₂‖ ^ 2 * r₀ + ‖v₂‖ ^ 2 * r₁ + 2 * (u₁ * star u₂).re * (v₀ * star v₂).re +
+        r₂ ^ 2 / 4 - ρ ^ 2 = 0 ∧
+      ‖v₂‖ ^ 2 * r₀ - ‖u₂‖ ^ 2 * ‖v₀‖ ^ 2 - r₂ * (v₀ * star v₂).re = 0 := by
+  let s₁ : ℝ := ‖u₂‖ ^ 2; let s₂ : ℝ := ‖v₂‖ ^ 2
+  let d : Fin 3 → ℝ := fun j ↦ s₁ + s₂ * (t j)⁻¹
+  let dz : Fin 3 → ℂ := fun j ↦ u₁ * star u₂ * (t j : ℂ) + v₀ * star v₂ * (((t j)⁻¹ : ℝ) : ℂ) -
+    ((r₂ / 2 : ℝ) : ℂ)
+  let z : Fin 3 → ℂ := fun j ↦ dz j / (d j : ℂ)
+  let a₁ : ℝ := (u₁ * star u₂).re; let b₀ : ℝ := (v₀ * star v₂).re
+  have hre_sq : ∀ (x y : ℂ), (x * star y).im = 0 → (x * star y).re ^ 2 = ‖x‖ ^ 2 * ‖y‖ ^ 2 :=
+    fun x y him ↦ by
+      have : ‖x * star y‖ ^ 2 = (x * star y).re ^ 2 := by
+        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, him]; ring
+      rw [norm_mul, norm_star, mul_pow] at this; exact this.symm
+  have ha₁_sq : a₁ ^ 2 = ‖u₁‖ ^ 2 * s₁ := hre_sq u₁ u₂ hu12_im
+  have hb₀_sq : b₀ ^ 2 = ‖v₀‖ ^ 2 * s₂ := hre_sq v₀ v₂ hv02_im
+  have hdz_norm : ∀ j : Fin 3, d j * (d j * ‖z j‖ ^ 2) = (a₁ * t j + b₀ * (t j)⁻¹ - r₂ / 2) ^ 2 :=
+    fun j ↦ by
+      have h1 : d j * (d j * ‖z j‖ ^ 2) = ‖dz j‖ ^ 2 := by
+        simp only [z, norm_div, div_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+        field_simp [show d j ≠ 0 from (hd_pos j).ne']
+      have hdz_im0 : (dz j).im = 0 := by
+        have him : (dz j).im = (u₁ * star u₂).im * t j + (v₀ * star v₂).im * (t j)⁻¹ := by
+          simp [dz]
+        rw [him, hu12_im, hv02_im, zero_mul, zero_mul, add_zero]
+      have hdz_re : (dz j).re = a₁ * t j + b₀ * (t j)⁻¹ - r₂ / 2 := by simp [dz, a₁, b₀]
+      rw [h1, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hdz_im0, hdz_re]; ring
+  let cA : ℝ := s₁ * r₁ - s₂ * ‖u₁‖ ^ 2 - r₂ * a₁
+  let cB : ℝ := s₁ * r₀ + s₂ * r₁ + 2 * a₁ * b₀ + r₂ ^ 2 / 4 - ρ ^ 2
+  let cC : ℝ := s₂ * r₀ - s₁ * ‖v₀‖ ^ 2 - r₂ * b₀
+  refine quadratic_coeff_eq_zero_of_three_roots ht_inj (α := cA) (β := cC) (γ := cB) fun j ↦ ?_
+  have h1 : d j * (r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹ +
+      d j * ‖z j‖ ^ 2) = ρ ^ 2 := hρ j
+  have htj : t j ≠ 0 := (ht_pos j).ne'
+  have h4 : (s₁ + s₂ * (t j)⁻¹) * (r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹) +
+      (a₁ * t j + b₀ * (t j)⁻¹ - r₂ / 2) ^ 2 = ρ ^ 2 := by
+    simp only [d] at h1; linear_combination h1 - hdz_norm j
+  generalize t j = x at htj h4 ⊢
+  field_simp [htj] at h4
+  have hmul : 4 * x * (cA * x ^ 2 + cB * x + cC) = 0 := by
+    simp only [cA, cB, cC]
+    linear_combination h4 - 4 * x ^ 4 * ha₁_sq - 4 * hb₀_sq
+  exact (mul_eq_zero.mp hmul).resolve_left (mul_ne_zero (by norm_num) htj)
+
+/-- **Common eigenvector in Hermitian normal form.** Let \(H\) be Hermitian and
+\(P = \operatorname{diag}(p) > 0\) of size \(3\). If
+\((u_1 P^2 + u_2 H)^\dagger (u_1 P^2 + u_2 H) +
+(v_0 + v_2 H)^\dagger P^{-2} (v_0 + v_2 H) = r_0 + r_1 P^2 + r_2 H\) with \(r_i\) real, then
+\(u_1 P^2 + u_2 H\) and \(P^{-2} (v_0 + v_2 H)\) have a common eigenvector. -/
+private lemma exists_common_eigenvector_of_gram_relation {H : Mat3} (hHh : Hᴴ = H)
+    {p : Fin 3 → ℝ} (hp : ∀ j, 0 < p j) {u₁ u₂ v₀ v₂ : ℂ} {r₀ r₁ r₂ : ℝ}
+    (hstar : (u₁ • diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) + u₂ • H)ᴴ *
+          (u₁ • diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) + u₂ • H) +
+        (v₀ • (1 : Mat3) + v₂ • H)ᴴ * diagonal (fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)) *
+          (v₀ • (1 : Mat3) + v₂ • H) =
+      (r₀ : ℂ) • (1 : Mat3) + (r₁ : ℂ) • diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) + (r₂ : ℂ) • H) :
+    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧
+      (∃ μ : ℂ, (u₁ • diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) + u₂ • H) *ᵥ v = μ • v) ∧
+      (∃ ν : ℂ, (diagonal (fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)) * (v₀ • (1 : Mat3) + v₂ • H)) *ᵥ v =
+        ν • v) := by
   by_contra hno
-  let P : Mat3 := diagonal fun j ↦ (p j : ℂ)
-  let Pinv : Mat3 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
   let P2 : Mat3 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
   let Pinv2 : Mat3 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
-  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal (fun j ↦ (hp j).ne')
-  have hP2_eq : P * P = P2 := by rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
-  have hPinv2_eq : Pinv * Pinv = Pinv2 := by
-    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
-  obtain ⟨H, hHh, hTH_span, hT_span⟩ := nonscalar_span_hermitian_gd hT3 hTadj hp hPnon hI hP2
-  obtain ⟨u₀, u₁, u₂, hUeq⟩ := hT_span U hU
-  obtain ⟨v₀, v₁, v₂, hPVeq⟩ := hT_span (P * V) hPV
   let U' : Mat3 := u₁ • P2 + u₂ • H
-  let V' : Mat3 := Pinv * (v₀ • (1 : Mat3) + v₂ • H)
-  have hU'eq : U' = U - u₀ • (1 : Mat3) := by simp only [U', P2, hUeq]; abel
-  have hV'eq : V' = V - v₁ • P := by
-    have h1 : P * V - v₁ • P2 = v₀ • (1 : Mat3) + v₂ • H := by simp only [P2, hPVeq]; abel
-    calc V' = Pinv * (P * V - v₁ • P2) := by rw [h1]
-      _ = (Pinv * P) * V - v₁ • ((Pinv * P) * P) := by
-            rw [mul_sub, ← mul_assoc, Matrix.mul_smul, ← hP2_eq, ← mul_assoc]
-      _ = V - v₁ • P := by rw [hPinvP, one_mul, one_mul]
+  let W : Mat3 := v₀ • (1 : Mat3) + v₂ • H
   have hno' : ∀ v : Fin 3 → ℂ, v ≠ 0 → ¬ ((∃ μ : ℂ, U' *ᵥ v = μ • v) ∧
-      (∃ ν : ℂ, (Pinv * V') *ᵥ v = ν • v)) := fun v hv ⟨⟨μ, hμ⟩, ⟨ν, hν⟩⟩ ↦ hno ⟨v, hv,
-    ⟨μ + u₀, by
-      rw [show U = U' + u₀ • (1 : Mat3) by rw [hU'eq]; abel,
-        add_mulVec, hμ, smul_mulVec, one_mulVec, add_smul]⟩,
-    ⟨ν + v₁, by
-      have hPinv_eq : (diagonal fun j ↦ ((p j)⁻¹ : ℂ)) = Pinv := by
-        congr 1; funext j; exact (Complex.ofReal_inv (p j)).symm
-      rw [show (diagonal fun j ↦ ((p j)⁻¹ : ℂ)) * V = Pinv * V' + v₁ • (1 : Mat3) by
-            rw [hPinv_eq, hV'eq, mul_sub, Matrix.mul_smul, hPinvP]; abel,
-        add_mulVec, hν, smul_mulVec, one_mulVec, add_smul]⟩⟩
-  have hquad'_TH : U'ᴴ * U' + V'ᴴ * V' ∈ hermitianSlice T := by
-    have hPh : Pᴴ = P := diagonal_conjTranspose_ofReal p
-    have hV'hV' : V'ᴴ * V' = Vᴴ * V - star v₁ • (P * V) - v₁ • (P * V)ᴴ +
-        (star v₁ * v₁) • P2 := by
-      simp only [hV'eq, conjTranspose_sub, conjTranspose_smul, hPh, sub_mul, mul_sub,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul, hP2_eq, conjTranspose_mul,
-        mul_comm v₁ (star v₁)]; abel
-    have hU'hU' : U'ᴴ * U' = Uᴴ * U - star u₀ • U - u₀ • Uᴴ + (star u₀ * u₀) • (1 : Mat3) := by
-      simp only [hU'eq, conjTranspose_sub, conjTranspose_smul, conjTranspose_one, sub_mul, mul_sub,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul, one_mul, mul_one,
-        mul_comm u₀ (star u₀)]; abel
-    refine ⟨?_, by simp [conjTranspose_add, conjTranspose_mul]⟩
-    rw [hU'hU', hV'hV', show (Uᴴ * U - star u₀ • U - u₀ • Uᴴ + (star u₀ * u₀) • (1 : Mat3)) +
-        (Vᴴ * V - star v₁ • (P * V) - v₁ • (P * V)ᴴ + (star v₁ * v₁) • P2) =
-        (Uᴴ * U + Vᴴ * V) - star u₀ • U - u₀ • Uᴴ - star v₁ • (P * V) - v₁ • (P * V)ᴴ +
-        (star u₀ * u₀) • (1 : Mat3) + (star v₁ * v₁) • P2 by abel]
-    exact T.add_mem (T.add_mem (T.sub_mem (T.sub_mem (T.sub_mem (T.sub_mem hquad
-      (T.smul_mem _ hU)) (T.smul_mem _ (hTadj U hU))) (T.smul_mem _ hPV))
-      (T.smul_mem _ (hTadj _ hPV))) (T.smul_mem _ hI)) (T.smul_mem _ hP2)
-  obtain ⟨r₀, r₁, r₂, hstar⟩ := hTH_span _ hquad'_TH
+      (∃ ν : ℂ, (Pinv2 * W) *ᵥ v = ν • v)) := fun v hv h ↦ hno ⟨v, hv, h⟩
   have hnot_both0 : ¬ (u₂ = 0 ∧ v₂ = 0) := fun ⟨hu2, hv2⟩ ↦ hno' (Pi.single (0 : Fin 3) (1 : ℂ))
     (fun h0 ↦ (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 0))
     ⟨⟨u₁ * ((p 0 ^ 2 : ℝ) : ℂ), by
         ext i; simp [U', hu2, P2]; by_cases hi : i = 0 <;> simp [hi]⟩,
      ⟨v₀ * (((p 0 ^ 2)⁻¹ : ℝ) : ℂ), by
-        rw [show Pinv * V' = v₀ • Pinv2 by simp [V', hv2, hPinv2_eq]]
+        rw [show Pinv2 * W = v₀ • Pinv2 by simp [W, hv2]]
         ext i; simp [Pinv2]; by_cases hi : i = 0 <;> simp [hi]⟩⟩
   let t : Fin 3 → ℝ := fun j ↦ p j ^ 2
   have ht_pos : ∀ j, 0 < t j := fun j ↦ sq_pos_of_pos (hp j)
@@ -403,72 +529,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
   let lam : Fin 3 → ℂ := fun j ↦
     ((r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹ + d j * ‖z j‖ ^ 2 : ℝ) : ℂ)
   have hKeq : (H + diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * (H + diagonal z) =
-      diagonal lam := by
-    have hP2h : P2ᴴ = P2 := diagonal_conjTranspose_ofReal t
-    have hPinvh : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal (fun j ↦ (p j)⁻¹)
-    have hPinv2h : Pinv2ᴴ = Pinv2 := diagonal_conjTranspose_ofReal (fun j ↦ (t j)⁻¹)
-    have hD0_eq : diagonal (fun j ↦ (d j : ℂ)) = (s₁ : ℂ) • (1 : Mat3) + (s₂ : ℂ) • Pinv2 := by
-      ext i j; by_cases hij : i = j
-      · subst hij; simp [d, Pinv2, t]
-      · simp [hij, Pinv2]
-    have hDZ_eq : diagonal (fun j ↦ (d j : ℂ)) * diagonal z =
-        (u₁ * star u₂) • P2 + (v₀ * star v₂) • Pinv2 - ((r₂ / 2 : ℝ) : ℂ) • (1 : Mat3) := by
-      rw [diagonal_mul_diagonal]; ext i j; by_cases hij : i = j
-      · subst hij
-        simp [z, dz, mul_div_cancel₀ _ (by exact_mod_cast (hd_pos i).ne' : (d i : ℂ) ≠ 0),
-          P2, Pinv2, t]
-      · simp [hij, P2, Pinv2]
-    have hZhD_eq : (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) =
-        (star u₁ * u₂) • P2 + (star v₀ * v₂) • Pinv2 - ((r₂ / 2 : ℝ) : ℂ) • (1 : Mat3) := by
-      have := congrArg conjTranspose hDZ_eq
-      rw [conjTranspose_mul, diagonal_conjTranspose_ofReal d] at this
-      simpa [conjTranspose_sub, conjTranspose_add, conjTranspose_smul, hP2h, hPinv2h,
-        mul_comm] using this
-    have hZhDZ : (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * diagonal z =
-        diagonal (fun j ↦ ((d j * ‖z j‖ ^ 2 : ℝ) : ℂ)) := by
-      rw [diagonal_conjTranspose, diagonal_mul_diagonal, diagonal_mul_diagonal]
-      ext i j; by_cases hij : i = j
-      · subst hij; simp only [diagonal_apply_eq, Pi.star_apply, Complex.star_def,
-          Complex.ofReal_mul, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj]; ring
-      · simp [hij]
-    have hU2 : U'ᴴ * U' = ((‖u₁‖ ^ 2 : ℝ) : ℂ) • (P2 * P2) + (s₁ : ℂ) • (H * H) +
-        (star u₁ * u₂) • (P2 * H) + (u₁ * star u₂) • (H * P2) := by
-      ext i j
-      simp only [U', conjTranspose_add, conjTranspose_smul, hP2h, hHh, add_mul, mul_add,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, s₁,
-        ← star_mul_self_eq_norm_sq]
-      ring
-    have hV2 : V'ᴴ * V' = ((‖v₀‖ ^ 2 : ℝ) : ℂ) • Pinv2 + (s₂ : ℂ) • (H * Pinv2 * H) +
-        (star v₀ * v₂) • (Pinv2 * H) + (v₀ * star v₂) • (H * Pinv2) := by
-      rw [show V'ᴴ * V' = (v₀ • (1 : Mat3) + v₂ • H)ᴴ * Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) by
-        simp only [V', conjTranspose_mul, hPinvh, mul_assoc, ← mul_assoc Pinv Pinv, hPinv2_eq]]
-      ext i j
-      simp only [conjTranspose_add, conjTranspose_smul, conjTranspose_one, hHh, add_mul, mul_add,
-        Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, Matrix.add_apply, Matrix.smul_apply,
-        smul_eq_mul, s₂, ← star_mul_self_eq_norm_sq]
-      ring
-    rw [show (H + diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * (H + diagonal z) =
-        H * diagonal (fun j ↦ (d j : ℂ)) * H +
-        H * (diagonal (fun j ↦ (d j : ℂ)) * diagonal z) +
-        ((diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ))) * H +
-        (diagonal z)ᴴ * diagonal (fun j ↦ (d j : ℂ)) * diagonal z by
-      simp only [conjTranspose_add, hHh, add_mul, mul_add, mul_assoc]; abel,
-      hZhDZ, hDZ_eq, hZhD_eq, hD0_eq]
-    rw [hU2, hV2] at hstar
-    ext i j; have hs := congrFun (congrFun hstar i) j
-    by_cases hij : i = j
-    · subst hij
-      simp only [mul_add, add_mul, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one,
-        one_mul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply_eq,
-        diagonal_apply_eq, P2, Pinv2, diagonal_mul_diagonal, lam, t, smul_eq_mul,
-        Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow,
-        Complex.ofReal_inv, Complex.ofReal_div, Complex.ofReal_ofNat] at hs ⊢
-      linear_combination hs
-    · simp only [mul_add, add_mul, mul_sub, sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one,
-        one_mul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply_ne hij,
-        diagonal_apply_ne _ hij, P2, Pinv2, diagonal_mul_diagonal, smul_eq_mul,
-        Complex.ofReal_div, Complex.ofReal_ofNat] at hs ⊢
-      linear_combination hs
+      diagonal lam := conj_diag_mul_eq_diag_of_gram_relation hHh (fun j ↦ (hd_pos j).ne') hstar
   have hcontra_diag_eig : ∀ (v : Fin 3 → ℂ) (a : Fin 3) (μH : ℂ), v ≠ 0 → H *ᵥ v = μH • v →
       P2 *ᵥ v = (t a : ℂ) • v → Pinv2 *ᵥ v = (((t a)⁻¹ : ℝ) : ℂ) • v → False :=
     fun v a μH hvne hHv hP2v hPinv2v ↦ hno' v hvne
@@ -476,10 +537,9 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
           rw [show U' = u₁ • P2 + u₂ • H from rfl, add_mulVec, smul_mulVec, smul_mulVec,
             hP2v, hHv, smul_smul, smul_smul, ← add_smul]⟩,
        ⟨(((t a)⁻¹ : ℝ) : ℂ) * (v₀ + v₂ * μH), by
-          rw [show Pinv * V' = Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) by
-            simp only [V', ← mul_assoc, hPinv2_eq],
-            ← mulVec_mulVec, add_mulVec, smul_mulVec, one_mulVec, smul_mulVec, hHv,
-            smul_smul, ← add_smul, mulVec_smul, hPinv2v, smul_smul, mul_comm]⟩⟩
+          rw [show W = v₀ • (1 : Mat3) + v₂ • H from rfl, ← mulVec_mulVec, add_mulVec,
+            smul_mulVec, one_mulVec, smul_mulVec, hHv, smul_smul, ← add_smul, mulVec_smul, hPinv2v,
+            smul_smul, mul_comm]⟩⟩
   have hp_inj : ∀ i j : Fin 3, i ≠ j → p i ≠ p j := fun i j hij hpij ↦ by
     have htij : t i = t j := by simp [t, hpij]
     have hdij : d i = d j := by simp [d, htij]
@@ -519,21 +579,8 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
       (u₁ * star u₂).im * t j + (v₀ * star v₂).im * (t j)⁻¹ := fun j ↦ by
     have hmul : (d j : ℂ) * z j = dz j := mul_div_cancel₀ _ (by exact_mod_cast (hd_pos j).ne')
     simpa [dz] using congrArg Complex.im hmul
-  have hquad_roots : ∀ α β γ : ℝ,
-      (∀ j : Fin 3, α * t j ^ 2 + γ * t j + β = 0) → α = 0 ∧ γ = 0 ∧ β = 0 := fun α β γ hq ↦ by
-    have h0 := hq 0; have h1 := hq 1; have h2 := hq 2
-    have h01 : α * (t 1 + t 0) + γ = 0 :=
-      (mul_eq_zero.mp (by nlinarith : (t 1 - t 0) * (α * (t 1 + t 0) + γ) = 0)).resolve_left
-        (sub_ne_zero.mpr (ht_inj 1 0 (by decide)))
-    have h02 : α * (t 2 + t 0) + γ = 0 :=
-      (mul_eq_zero.mp (by nlinarith : (t 2 - t 0) * (α * (t 2 + t 0) + γ) = 0)).resolve_left
-        (sub_ne_zero.mpr (ht_inj 2 0 (by decide)))
-    have hα : α = 0 := (mul_eq_zero.mp (by linarith : α * (t 2 - t 1) = 0)).resolve_right
-      (sub_ne_zero.mpr (ht_inj 2 1 (by decide)))
-    have hγ : γ = 0 := by rw [hα, zero_mul, zero_add] at h01; exact h01
-    exact ⟨hα, hγ, by rw [hα, hγ] at h0; linarith⟩
-  have ⟨hu12_im, _, hv02_im⟩ := hquad_roots (u₁ * star u₂).im (v₀ * star v₂).im
-    (-(d 0 * (z 0).im)) fun j ↦ by
+  have ⟨hu12_im, _, hv02_im⟩ := quadratic_coeff_eq_zero_of_three_roots ht_inj
+    (α := (u₁ * star u₂).im) (β := (v₀ * star v₂).im) (γ := -(d 0 * (z 0).im)) fun j ↦ by
       have hc : d j * (z j).im = d 0 * (z 0).im := by
         fin_cases j; exacts [rfl, him_eq.1.symm, him_eq.2.symm.trans him_eq.1.symm]
       have hj := hdz_im j; rw [hc] at hj
@@ -544,68 +591,100 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
     exact (mul_eq_zero.mp hj).resolve_left (hd_pos j).ne'
   obtain ⟨ρ, ε, w, _, hε, hdlam, hw_norm, hKform⟩ :=
     exists_eq_diag_add_rankOne_of_conj_diag_mul_eq_diag hHh hd_pos hKeq hoff hzim
-  let a₁ : ℝ := (u₁ * star u₂).re; let b₀ : ℝ := (v₀ * star v₂).re
-  have hre_sq : ∀ (x y : ℂ), (x * star y).im = 0 → (x * star y).re ^ 2 = ‖x‖ ^ 2 * ‖y‖ ^ 2 :=
-    fun x y him ↦ by
-      have : ‖x * star y‖ ^ 2 = (x * star y).re ^ 2 := by
-        rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, him]; ring
-      rw [norm_mul, norm_star, mul_pow] at this; exact this.symm
-  have ha₁_sq : a₁ ^ 2 = ‖u₁‖ ^ 2 * s₁ := hre_sq u₁ u₂ hu12_im
-  have hb₀_sq : b₀ ^ 2 = ‖v₀‖ ^ 2 * s₂ := hre_sq v₀ v₂ hv02_im
-  have hdz_norm : ∀ j : Fin 3, d j * (d j * ‖z j‖ ^ 2) = (a₁ * t j + b₀ * (t j)⁻¹ - r₂ / 2) ^ 2 :=
-    fun j ↦ by
-      have h1 : d j * (d j * ‖z j‖ ^ 2) = ‖dz j‖ ^ 2 := by
-        simp only [z, norm_div, div_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-        field_simp [(hd_pos j).ne']
-      have hdz_im0 : (dz j).im = 0 := by
-        have hm : (d j : ℂ) * z j = dz j :=
-          mul_div_cancel₀ _ (by exact_mod_cast (hd_pos j).ne')
-        rw [← hm]; simp [hzim j]
-      have hdz_re : (dz j).re = a₁ * t j + b₀ * (t j)⁻¹ - r₂ / 2 := by simp [dz, a₁, b₀]
-      rw [h1, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply, hdz_im0, hdz_re]; ring
-  let cA : ℝ := s₁ * r₁ - s₂ * ‖u₁‖ ^ 2 - r₂ * a₁
-  let cB : ℝ := s₁ * r₀ + s₂ * r₁ + 2 * a₁ * b₀ + r₂ ^ 2 / 4 - ρ ^ 2
-  let cC : ℝ := s₂ * r₀ - s₁ * ‖v₀‖ ^ 2 - r₂ * b₀
-  have ⟨hcA, hcB, hcC⟩ := hquad_roots cA cC cB fun j ↦ by
-    have h1 : d j * (r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹ +
-        d j * ‖z j‖ ^ 2) = ρ ^ 2 := by
-      have := hdlam j; simp only [lam] at this; exact_mod_cast this
-    have htj : t j ≠ 0 := (ht_pos j).ne'
-    have h4 : (s₁ + s₂ * (t j)⁻¹) * (r₀ + r₁ * t j - ‖u₁‖ ^ 2 * t j ^ 2 - ‖v₀‖ ^ 2 * (t j)⁻¹) +
-        (a₁ * t j + b₀ * (t j)⁻¹ - r₂ / 2) ^ 2 = ρ ^ 2 := by
-      simp only [d] at h1; linear_combination h1 - hdz_norm j
-    generalize t j = x at htj h4 ⊢
-    field_simp [htj] at h4
-    have hmul : 4 * x * (cA * x ^ 2 + cB * x + cC) = 0 := by
-      simp only [cA, cB, cC]
-      linear_combination h4 - 4 * x ^ 4 * ha₁_sq - 4 * hb₀_sq
-    exact (mul_eq_zero.mp hmul).resolve_left (mul_ne_zero (by norm_num) htj)
+  obtain ⟨hcA, hcB, hcC⟩ := gram_coefficients_of_three_points ht_pos ht_inj hd_pos hu12_im hv02_im
+    fun j ↦ by have := hdlam j; simp only [lam] at this; exact_mod_cast this
   by_cases hu2 : u₂ = 0
   · have hv2 : v₂ ≠ 0 := fun h ↦ hnot_both0 ⟨hu2, h⟩
     have hu1 : u₁ = 0 := by
-      have hs1 : s₁ = 0 := by simp [s₁, hu2]
-      have ha1 : a₁ = 0 := by simp [a₁, hu2]
-      simp only [cA, hs1, ha1] at hcA
+      simp only [hu2, norm_zero, star_zero, mul_zero, Complex.zero_re] at hcA
       exact norm_eq_zero.mp (sq_eq_zero_iff.mp
         (by nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hv2)]))
-    obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue (Pinv * V').mulVecLin
+    obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue (Pinv2 * W).mulVecLin
     obtain ⟨v, hveig⟩ := hν.exists_hasEigenvector
     exact hno' v hveig.2 ⟨⟨0, by simp [U', hu1, hu2]⟩, ⟨ν, hveig.apply_eq_smul⟩⟩
   · by_cases hv2 : v₂ = 0
     · have hv0 : v₀ = 0 := by
-        have hs2 : s₂ = 0 := by simp [s₂, hv2]
-        have hb0 : b₀ = 0 := by simp [b₀, hv2]
-        simp only [cC, hs2, hb0] at hcC
+        simp only [hv2, norm_zero, star_zero, mul_zero, Complex.zero_re] at hcC
         exact norm_eq_zero.mp (sq_eq_zero_iff.mp
           (by nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hu2)]))
       obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue U'.mulVecLin
       obtain ⟨v, hveig⟩ := hμ.exists_hasEigenvector
-      exact hno' v hveig.2 ⟨⟨μ, hveig.apply_eq_smul⟩, ⟨0, by simp [V', hv0, hv2]⟩⟩
+      exact hno' v hveig.2 ⟨⟨μ, hveig.apply_eq_smul⟩, ⟨0, by simp [W, hv0, hv2]⟩⟩
     · obtain ⟨x, hxne, hUx, hVx⟩ := nonscalar_reflection_contra_gd hp hu2 hv2 hu12_im hv02_im hε
         hd_pos hcA hcB hcC hw_norm hKform
-      exact hno' x hxne ⟨hUx, by
-        rwa [show Pinv * V' = Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) by
-          simp only [V', ← mul_assoc, hPinv2_eq]]⟩
+      exact hno' x hxne ⟨hUx, hVx⟩
+
+/-- **Non-scalar \(3\)-dimensional Gram-span common-eigenvector theorem.**
+If a self-adjoint subspace \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
+\(I_3\), \(P^2\), \(U\), \(P V\), and \(U^\dagger U + V^\dagger V\) for a non-scalar positive
+diagonal matrix \(P = \operatorname{diag}(p_0, p_1, p_2)\), then \(U\) and \(P^{-1} V\) share a
+common eigenvector in \(\mathbb{C}^3\). -/
+theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule ℂ Mat3}
+    (hT3 : Module.finrank ℂ T ≤ 3) (hTadj : ∀ X ∈ T, Xᴴ ∈ T)
+    {p : Fin 3 → ℝ} (hp : ∀ j, 0 < p j) (hPnon : ∃ i j : Fin 3, p i ≠ p j) {U V : Mat3}
+    (hI : (1 : Mat3) ∈ T) (hP2 : diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) ∈ T)
+    (hU : U ∈ T) (hPV : diagonal (fun j ↦ (p j : ℂ)) * V ∈ T)
+    (hquad : Uᴴ * U + Vᴴ * V ∈ T) :
+    ∃ v : Fin 3 → ℂ, v ≠ 0 ∧ (∃ μ : ℂ, U *ᵥ v = μ • v) ∧
+      (∃ ν : ℂ, (diagonal (fun j ↦ ((p j)⁻¹ : ℂ)) * V) *ᵥ v = ν • v) := by
+  let P : Mat3 := diagonal fun j ↦ (p j : ℂ)
+  let Pinv : Mat3 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
+  let P2 : Mat3 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
+  let Pinv2 : Mat3 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
+  have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal (fun j ↦ (hp j).ne')
+  have hP2_eq : P * P = P2 := by rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
+  have hPinv2_eq : Pinv * Pinv = Pinv2 := by
+    rw [diagonal_mul_diagonal_ofReal]; congr 1; funext j; simp [sq]
+  obtain ⟨H, hHh, hTH_span, hT_span⟩ := nonscalar_span_hermitian_gd hT3 hTadj hp hPnon hI hP2
+  obtain ⟨u₀, u₁, u₂, hUeq⟩ := hT_span U hU
+  obtain ⟨v₀, v₁, v₂, hPVeq⟩ := hT_span (P * V) hPV
+  let U' : Mat3 := u₁ • P2 + u₂ • H
+  let V' : Mat3 := Pinv * (v₀ • (1 : Mat3) + v₂ • H)
+  have hU'eq : U' = U - u₀ • (1 : Mat3) := by simp only [U', P2, hUeq]; abel
+  have hV'eq : V' = V - v₁ • P := by
+    have h1 : P * V - v₁ • P2 = v₀ • (1 : Mat3) + v₂ • H := by simp only [P2, hPVeq]; abel
+    calc V' = Pinv * (P * V - v₁ • P2) := by rw [h1]
+      _ = (Pinv * P) * V - v₁ • ((Pinv * P) * P) := by
+            rw [mul_sub, ← mul_assoc, Matrix.mul_smul, ← hP2_eq, ← mul_assoc]
+      _ = V - v₁ • P := by rw [hPinvP, one_mul, one_mul]
+  have hquad'_TH : U'ᴴ * U' + V'ᴴ * V' ∈ hermitianSlice T := by
+    have hPh : Pᴴ = P := diagonal_conjTranspose_ofReal p
+    have hV'hV' : V'ᴴ * V' = Vᴴ * V - star v₁ • (P * V) - v₁ • (P * V)ᴴ +
+        (star v₁ * v₁) • P2 := by
+      simp only [hV'eq, conjTranspose_sub, conjTranspose_smul, hPh, sub_mul, mul_sub,
+        Matrix.smul_mul, Matrix.mul_smul, smul_smul, hP2_eq, conjTranspose_mul,
+        mul_comm v₁ (star v₁)]; abel
+    have hU'hU' : U'ᴴ * U' = Uᴴ * U - star u₀ • U - u₀ • Uᴴ + (star u₀ * u₀) • (1 : Mat3) := by
+      simp only [hU'eq, conjTranspose_sub, conjTranspose_smul, conjTranspose_one, sub_mul, mul_sub,
+        Matrix.smul_mul, Matrix.mul_smul, smul_smul, one_mul, mul_one,
+        mul_comm u₀ (star u₀)]; abel
+    refine ⟨?_, by simp [conjTranspose_add, conjTranspose_mul]⟩
+    rw [hU'hU', hV'hV', show (Uᴴ * U - star u₀ • U - u₀ • Uᴴ + (star u₀ * u₀) • (1 : Mat3)) +
+        (Vᴴ * V - star v₁ • (P * V) - v₁ • (P * V)ᴴ + (star v₁ * v₁) • P2) =
+        (Uᴴ * U + Vᴴ * V) - star u₀ • U - u₀ • Uᴴ - star v₁ • (P * V) - v₁ • (P * V)ᴴ +
+        (star u₀ * u₀) • (1 : Mat3) + (star v₁ * v₁) • P2 by abel]
+    exact T.add_mem (T.add_mem (T.sub_mem (T.sub_mem (T.sub_mem (T.sub_mem hquad
+      (T.smul_mem _ hU)) (T.smul_mem _ (hTadj U hU))) (T.smul_mem _ hPV))
+      (T.smul_mem _ (hTadj _ hPV))) (T.smul_mem _ hI)) (T.smul_mem _ hP2)
+  obtain ⟨r₀, r₁, r₂, hstar⟩ := hTH_span _ hquad'_TH
+  have hV'sq : V'ᴴ * V' = (v₀ • (1 : Mat3) + v₂ • H)ᴴ * Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) := by
+    have hPinvh : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal (fun j ↦ (p j)⁻¹)
+    simp only [V', conjTranspose_mul, hPinvh, mul_assoc, ← mul_assoc Pinv Pinv, hPinv2_eq]
+  rw [hV'sq] at hstar
+  obtain ⟨v, hv, ⟨μ, hμ⟩, ν, hν⟩ := exists_common_eigenvector_of_gram_relation hHh hp hstar
+  change U' *ᵥ v = μ • v at hμ
+  rw [show Pinv2 * (v₀ • (1 : Mat3) + v₂ • H) = Pinv * V' by
+    simp only [V', ← mul_assoc, hPinv2_eq]] at hν
+  exact ⟨v, hv,
+    ⟨μ + u₀, by
+      rw [show U = U' + u₀ • (1 : Mat3) by rw [hU'eq]; abel,
+        add_mulVec, hμ, smul_mulVec, one_mulVec, add_smul]⟩,
+    ⟨ν + v₁, by
+      have hPinv_eq : (diagonal fun j ↦ ((p j)⁻¹ : ℂ)) = Pinv := by
+        congr 1; funext j; exact (Complex.ofReal_inv (p j)).symm
+      rw [show (diagonal fun j ↦ ((p j)⁻¹ : ℂ)) * V = Pinv * V' + v₁ • (1 : Mat3) by
+            rw [hPinv_eq, hV'eq, mul_sub, Matrix.mul_smul, hPinvP]; abel,
+        add_mulVec, hν, smul_mulVec, one_mulVec, add_smul]⟩⟩
 
 end Kraus
 

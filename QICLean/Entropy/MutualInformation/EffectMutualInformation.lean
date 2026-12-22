@@ -233,8 +233,9 @@ theorem exp_neg_half_le_re_overlap_of_norm_sub_le
   have hnonneg : 0 ≤ 2 * (1 - Real.exp (-(b / 2))) := by linarith
   have hsq : ‖(WithLp.toLp 2 (χ - φ) : EuclideanSpace ℂ ι)‖ ^ 2 =
       2 * (1 - (star φ ⬝ᵥ χ).re) := by
-    rw [WithLp.toLp_sub, @norm_sub_sq ℂ, norm_toLp_sq, norm_toLp_sq, hχ, hφ,
-      inner_re_symm, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
+    rw [WithLp.toLp_sub, @norm_sub_sq ℂ, EuclideanSpace.norm_toLp_sq_eq_re,
+      EuclideanSpace.norm_toLp_sq_eq_re, hχ, hφ, inner_re_symm,
+      EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
     change 1 - 2 * (star φ ⬝ᵥ χ).re + 1 = 2 * (1 - (star φ ⬝ᵥ χ).re)
     ring
   have hsqle := pow_le_pow_left₀ (norm_nonneg _) hclose 2

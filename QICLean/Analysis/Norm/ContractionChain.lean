@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic
 
 /-!
 # Changing-domain contraction chains and gate rescaling

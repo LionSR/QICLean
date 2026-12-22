@@ -230,11 +230,6 @@ variable {ι : Type*} {D : ℕ}
 
 /-! ### Part 1: One-letter words -/
 
-/-- Each generator `K j` lies in `wordSpan K 1`. -/
-private lemma gen_mem_wordSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (j : ι) :
-    K j ∈ wordSpan K 1 :=
-  Submodule.subset_span ⟨fun _ => j, evalWord_ofFn_one_eq K (fun _ => j)⟩
-
 /-! ### Part 2: rectSpan right-expansion -/
 
 /-- **Right-expansion of rectSpan**: `rectSpan P K (n+1)` is the supremum
@@ -271,7 +266,7 @@ theorem rectSpan_succ_eq_iSup_mulRight
     change (LinearMap.mulLeft ℂ P) M * K j ∈ _
     rw [LinearMap.mulLeft_apply, Matrix.mul_assoc]
     exact Submodule.mem_map.mpr ⟨M * K j,
-      (wordSpan_mul_le K n 1) (Submodule.mul_mem_mul hM (gen_mem_wordSpan_one K j)),
+      (wordSpan_mul_le K n 1) (Submodule.mul_mem_mul hM (apply_mem_wordSpan_one K j)),
       rfl⟩
 
 /-! ### Part 3: Permanence of finrank stabilization -/

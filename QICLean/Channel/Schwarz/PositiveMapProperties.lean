@@ -8,6 +8,7 @@ import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Order and spectral interval properties of positive maps
@@ -127,29 +128,6 @@ theorem IsPositiveMap.map_mul_eq_zero_of_map_projection_eq_zero
     _ = (T (P * Aᴴ))ᴴ := hT.map_conjTranspose (P * Aᴴ)
     _ = 0 := by rw [hT.map_projection_mul_eq_zero hP hP2 hTP Aᴴ,
       Matrix.conjTranspose_zero]
-
-/-- A block diagonal matrix with PSD diagonal blocks is PSD. -/
-theorem Matrix.PosSemidef.fromBlocks_diag
-    {m o : Type*} [Finite m] [Finite o]
-    {A : Matrix m m ℂ} {B : Matrix o o ℂ}
-    (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (Matrix.fromBlocks A 0 0 B : Matrix (m ⊕ o) (m ⊕ o) ℂ).PosSemidef := by
-  classical
-  let := Fintype.ofFinite m
-  let := Fintype.ofFinite o
-  obtain ⟨CA, hCA⟩ := CStarAlgebra.nonneg_iff_eq_mul_star_self.mp
-    ((Matrix.nonneg_iff_posSemidef).mpr hA)
-  obtain ⟨CB, hCB⟩ := CStarAlgebra.nonneg_iff_eq_mul_star_self.mp
-    ((Matrix.nonneg_iff_posSemidef).mpr hB)
-  have hCA' : A = CA * CAᴴ := by
-    simpa [Matrix.star_eq_conjTranspose] using hCA
-  have hCB' : B = CB * CBᴴ := by
-    simpa [Matrix.star_eq_conjTranspose] using hCB
-  let C : Matrix (m ⊕ o) (m ⊕ o) ℂ := Matrix.fromBlocks CA 0 0 CB
-  have hC : Matrix.fromBlocks A 0 0 B = C * Cᴴ := by
-    simp [C, hCA', hCB', Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
-  rw [hC]
-  exact Matrix.posSemidef_self_mul_conjTranspose C
 
 /-- If `T` is positive and subunital, then it preserves order intervals `[a • 1, b • 1]`
 whenever `0 ∈ [a,b]`. -/

@@ -12,9 +12,10 @@
   imported it, and no other text named it.
 - 75 copies of a helper were merged into one shared declaration each.
 - Unused hypotheses, unused local facts, deprecated names and numeric projections flagged
-  by the linters were fixed, and proofs longer than 200 lines were split.
-- Net change in Lean sources: 353 files, +2,032/−5,790 lines, a reduction of 3,758, and a further
-  674 lines for the certificate module.
+  by the linters were fixed.
+- A second pass removed 87 further copies and 100 option lines, split the 21 proofs that switched
+  off `linter.longDeclaration`, and gave every module a standard copyright header.
+- Net change in Lean sources: 541 files, +7,723/−13,826 lines, a reduction of 6,103.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
@@ -182,6 +183,34 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 | `tensorPowMatrix_one` | `tensorPowMatrix_one_dc` (`ConfusabilityDualCompression`) |
 | `twoShot_dim_sum_slices` | `twoShot_dim_sum_slices_gs` (`ConfusabilityGrassmannSlice`) |
 | `two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight` | `two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen` (`ConfusabilityTwoShotEightFifteenLock`) |
+
+## Second pass
+
+- **Copies.** 87 further declarations restated a definition or lemma of the library or of Mathlib.
+  Where no common import held the original, one copy moved to a module below all its users:
+  `Algebra/Matrix/MatrixAux.lean`, `Analysis/Norm/MatrixToEuclidean.lean`,
+  `Analysis/TraceNorm/JordanSupport.lean`, `Analysis/FunctionalCalculus/TraceCFC.lean`,
+  `Spectral/Jordan/JordanBasis.lean` or `Channel/Choi/RectangularChoi.lean`. The eight copies of
+  the lemmas on one on-site layer of a bipartite circuit are now in
+  `Circuit/Model/BipartiteCircuit.lean`. Two lemmas lost their last use this way and were deleted.
+- **Definitions under two names.** These pairs had the same body, and the first name is gone:
+  `embedMatrix` and `coordinateInclusion`; `hermitianDouble` and `hermitianDilation`, now in
+  `Algebra/Hermitian/HermitianDilation.lean`; `kroneckerRamp` and `spectralCornerRamp`, now in
+  `Analysis/Calculus/SpectralCornerRamp.lean`; `diagonalMarginalPurification` and `schmidtVector`;
+  `diagonalMarginalQuarter` and `probabilityQuarter`; `twoCount` and `twoMarkerCoefficient`;
+  `rightMiddleSlice` and `bipartiteSlice`; `singleSiteOutcome` and
+  `singleSiteMeasureLayerIndexEquiv`, now in `Circuit/Model/QCcc.lean`.
+- **Long proofs.** The 21 proofs above 200 lines of code that carried
+  `set_option linter.longDeclaration false` are divided into private lemmas and the option is
+  gone. `Circuit/Model/FlagSelectionDistillation.lean` passed the limit on module length and was
+  divided; its second half is `Circuit/Model/FlagSelectionSuperadditivity.lean`.
+- **Options.** 67 lines in 17 modules of `ManyBody/` set options that the package configuration
+  already sets. 12 overrides of heartbeats, instance size or transparency were no longer needed.
+- **Imports.** 13 modules no longer import all of `Mathlib.Tactic`.
+- **Headers.** 41 modules lacked an `Authors:` line and 15 had a header the header linter rejects.
+  All now have the standard header. Statements about the origin of a file, such as the list of
+  proofs adapted from openai/math in `Probability/Gaussian/Basic.lean`, moved unchanged into a
+  Provenance section of the module docstring.
 
 ## Kept although unused
 

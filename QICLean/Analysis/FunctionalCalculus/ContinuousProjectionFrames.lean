@@ -13,6 +13,7 @@ import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.Calculus.SpectralCornerRamp
 
 /-!
 # Continuous separated spectral corners
@@ -36,32 +37,6 @@ section
 open scoped Matrix Matrix.Norms.L2Operator Topology
 
 namespace Matrix
-
-/-- A continuous ramp which selects the high spectral component outside
-the interval between two cutoffs. Source context: arXiv:1010.3732,
-Appendix C, lines 2653–2717. -/
-noncomputable def spectralCornerRamp (a b x : ℝ) : ℝ := min 1 (max 0 ((x - a) / (b - a)))
-
-/-- Continuity of the cutoff ramp. Source context: arXiv:1010.3732,
-Appendix C, lines 2653–2717. -/
-theorem continuous_spectralCornerRamp (a b : ℝ) : Continuous (spectralCornerRamp a b) :=
-  continuous_const.min (continuous_const.max ((continuous_id.sub continuous_const).div_const _))
-
-/-- The cutoff ramp vanishes below its lower cutoff. Source context:
-arXiv:1010.3732, Appendix C, lines 2653–2717. -/
-theorem spectralCornerRamp_eq_zero_of_le {a b x : ℝ} (hab : a < b) (hx : x ≤ a) :
-    spectralCornerRamp a b x = 0 := by
-  have hratio : (x - a) / (b - a) ≤ 0 :=
-    div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hx) (sub_nonneg.mpr hab.le)
-  simp only [spectralCornerRamp, max_eq_left hratio, min_eq_right zero_le_one]
-
-/-- The cutoff ramp equals one above its upper cutoff. Source context:
-arXiv:1010.3732, Appendix C, lines 2653–2717. -/
-theorem spectralCornerRamp_eq_one_of_le {a b x : ℝ} (hab : a < b) (hx : b ≤ x) :
-    spectralCornerRamp a b x = 1 := by
-  have hratio : 1 ≤ (x - a) / (b - a) :=
-    (le_div_iff₀ (sub_pos.mpr hab)).mpr (by linarith)
-  simp only [spectralCornerRamp, max_eq_right (zero_le_one.trans hratio), min_eq_left hratio]
 
 /-- The spectral corner selected by a separated pair of cutoffs.
 Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/

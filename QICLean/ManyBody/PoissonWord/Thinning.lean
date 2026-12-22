@@ -43,10 +43,6 @@ Independently formalized from the manuscript; no upstream Lean text is reused.
 
 section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open QuantumCircuit Matrix MeasureTheory
 open scoped NNReal Matrix.Norms.L2Operator
 
@@ -149,10 +145,6 @@ end ManyBody
 end
 
 section
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open QuantumCircuit SpectralFilter Matrix MeasureTheory
 open scoped BigOperators ENNReal NNReal Matrix.Norms.L2Operator MatrixOrder ComplexOrder

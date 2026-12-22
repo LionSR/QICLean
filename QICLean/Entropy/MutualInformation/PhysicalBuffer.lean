@@ -108,10 +108,10 @@ theorem physicalBuffer_ground_pair
   have hΩsum : ∑ i, ‖Ω i‖ ^ 2 = 1 := by
     calc
       _ = ‖WithLp.toLp 2 Ω‖ ^ 2 := (EuclideanSpace.norm_sq_eq _).symm
-      _ = 1 := by rw [norm_toLp_sq, hΩ]; rfl
+      _ = 1 := by rw [EuclideanSpace.norm_toLp_sq_eq_re, hΩ]; rfl
   have hψ : ‖WithLp.toLp 2 ψ‖ = 1 := by
     have hs : ‖WithLp.toLp 2 ψ‖ ^ 2 = 1 := by
-      rw [norm_toLp_sq, star_doubledRegroup_dotProduct, hΩ]
+      rw [EuclideanSpace.norm_toLp_sq_eq_re, star_doubledRegroup_dotProduct, hΩ]
       norm_num
     nlinarith [norm_nonneg (WithLp.toLp 2 ψ)]
   have hKψ : K *ᵥ ψ = ((2 * E₀ : ℝ) : ℂ) • ψ := by

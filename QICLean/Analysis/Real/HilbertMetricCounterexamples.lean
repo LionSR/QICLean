@@ -286,9 +286,8 @@ theorem pointwise_strictContraction_not_continuous_at_zero
       · exact interior_subset (hT z hz hz₀)
     have hdiam : C.projectiveDiameter C T < ⊤ :=
       projectiveDiameter_lt_top_of_strictlyPositive hC hx₀ (hne x₀ hx₀) hT
-    have hfac_lt : projectiveContractionFactor (C.projectiveDiameter C T) < 1 := by
-      rw [projectiveContractionFactor, ite_eq_right hdiam.ne, ← ENNReal.ofReal_one]
-      exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).2 (Real.tanh_lt_one _)
+    have hfac_lt : projectiveContractionFactor (C.projectiveDiameter C T) < 1 :=
+      projectiveContractionFactor_lt_one hdiam.ne
     have hcontr_D : C.projectiveEDist (T x) (T y) < C.projectiveEDist x y := by
       calc
         C.projectiveEDist (T x) (T y)
@@ -364,7 +363,89 @@ private theorem mem_interior_nonnegOrthant3_iff (x : Fin 3 → ℝ) :
   rw [heq, interior_pi_set Set.finite_univ]
   simp
 
-set_option linter.longDeclaration false in
+/-- The points `(1, 1, c)` and `(1, 2, c)` of the nonnegative orthant with `0 ≤ c` have
+Hilbert projective distance `log 2`, whether they lie on a boundary face or in the interior. -/
+private theorem projectiveEDist_nonnegOrthant3_eq_log_two {c : ℝ} (hc : 0 ≤ c) :
+    nonnegOrthant3.projectiveEDist ![1, 1, c] ![1, 2, c] = ENNReal.ofReal (Real.log 2) := by
+  let a : Fin 3 → ℝ := ![1, 1, c]
+  let b : Fin 3 → ℝ := ![1, 2, c]
+  have haC : a ∈ nonnegOrthant3 :=
+    (mem_nonnegOrthant3_iff a).2 fun i => by fin_cases i <;> simp [a, hc]
+  have hbC : b ∈ nonnegOrthant3 :=
+    (mem_nonnegOrthant3_iff b).2 fun i => by fin_cases i <;> simp [b, hc]
+  have ha₀ : a ≠ 0 := fun h => by have := congrFun h 0; norm_num [a] at this
+  have hb₀ : b ≠ 0 := fun h => by have := congrFun h 0; norm_num [b] at this
+  have hab : nonnegOrthant3.lowerRatio a b = 1 / 2 := by
+    apply le_antisymm
+    · refine csSup_le ⟨0, le_rfl, by simpa using haC⟩ ?_
+      rintro t ⟨_, ht⟩
+      have h := (mem_nonnegOrthant3_iff _).1 ht 1
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_one,
+        Matrix.cons_val_zero, a, b] at h
+      linarith
+    · refine le_csSup (lowerRatio_bddAbove_of_salient nonnegOrthant3_salient hbC hb₀)
+        ⟨by norm_num, (mem_nonnegOrthant3_iff _).2 fun i => ?_⟩
+      fin_cases i <;> norm_num [a, b]
+      linarith
+  have hba : nonnegOrthant3.lowerRatio b a = 1 := by
+    apply le_antisymm
+    · refine csSup_le ⟨0, le_rfl, by simpa using hbC⟩ ?_
+      rintro t ⟨_, ht⟩
+      have h := (mem_nonnegOrthant3_iff _).1 ht 0
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, a, b] at h
+      linarith
+    · refine le_csSup (lowerRatio_bddAbove_of_salient nonnegOrthant3_salient haC ha₀)
+        ⟨by norm_num, (mem_nonnegOrthant3_iff _).2 fun i => ?_⟩
+      fin_cases i <;> norm_num [a, b]
+  change nonnegOrthant3.projectiveEDist a b = _
+  rw [projectiveEDist_eq_ofReal ha₀ hb₀ (by rw [hab]; norm_num) (by rw [hba]; norm_num),
+    finiteProjectiveDistance, hab, hba]
+  simp [Real.log_inv]
+
+/-- A finite projective diameter with vanishing Birkhoff contraction factor is zero. -/
+private theorem eq_zero_of_projectiveContractionFactor_eq_zero {δ : ℝ≥0∞} (hδ : δ ≠ ⊤)
+    (h : projectiveContractionFactor δ = 0) : δ = 0 := by
+  rw [projectiveContractionFactor, ite_eq_right hδ, ENNReal.ofReal_eq_zero,
+    Real.tanh_eq_sinh_div_cosh] at h
+  by_contra hne
+  have hpos : 0 < δ.toReal := ENNReal.toReal_pos hne hδ
+  have hsinh : 0 < Real.sinh (δ.toReal / 4) := by
+    rw [Real.sinh_eq]
+    linarith [Real.exp_lt_exp.2 (by linarith : -(δ.toReal / 4) < δ.toReal / 4)]
+  exact (div_pos hsinh (Real.cosh_pos _)).not_ge h
+
+/-- A strictly positive linear map of a closed salient cone contracts Hilbert's projective
+metric by Birkhoff's factor on all nonzero points of the cone, including pairs at infinite
+distance. -/
+private theorem projectiveEDist_map_le_factor_mul_of_strictlyPositive
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {C : ProperCone ℝ E} (hC : (C : ConvexCone ℝ E).Salient)
+    {u₀ : E} (hu₀ : u₀ ∈ interior (C : Set E)) (hu₀ne : u₀ ≠ 0)
+    {T : E →ₗ[ℝ] E} (hT : ∀ z ∈ C, z ≠ 0 → T z ∈ interior (C : Set E))
+    {x y : E} (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0) :
+    C.projectiveEDist (T x) (T y) ≤
+      projectiveContractionFactor (C.projectiveDiameter C T) * C.projectiveEDist x y := by
+  have hTcone : ∀ z ∈ C, T z ∈ C := fun z hz => by
+    by_cases hz₀ : z = 0
+    · rw [hz₀, map_zero]
+      exact C.zero_mem
+    · exact interior_subset (hT z hz hz₀)
+  by_cases hfin : C.projectiveEDist x y = ⊤
+  · by_cases hk0 : projectiveContractionFactor (C.projectiveDiameter C T) = 0
+    · have hdiam0 := eq_zero_of_projectiveContractionFactor_eq_zero
+        (projectiveDiameter_lt_top_of_strictlyPositive hC hu₀ hu₀ne hT).ne hk0
+      have hT₀ : ∀ z ∈ C, z ≠ 0 → T z ≠ 0 := fun z hz hz₀ h0 =>
+        hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ hT z hz hz₀) u₀)
+      have hle := projectiveEDist_map_le_diameter_of_cone hC
+        (T := T.toContinuousLinearMap) hTcone hu₀ hx hy (hT₀ x hx hx₀) (hT₀ y hy hy₀)
+      change C.projectiveEDist (T x) (T y) ≤ C.projectiveDiameter C T at hle
+      rw [hdiam0] at hle
+      exact hle.trans zero_le
+    · rw [hfin, ENNReal.mul_top hk0]
+      exact le_top
+  · exact projectiveEDist_map_le_diameter_factor_of_cone_finite hC hC
+      (T := T.toContinuousLinearMap) hTcone hu₀ hx hx₀ hy hy₀ hfin
+
 open Classical in
 /-- Counterexample 2 to the boundary reading of Wolf Theorem 8.19
 (`docs/paper-gaps/wolf_thm819_uniqueness_boundary_and_contraction_gap.tex`):
@@ -446,22 +527,10 @@ theorem boundary_uniformContraction_not_function_of_projectiveEDist :
     have hdiam : C.projectiveDiameter C T < ⊤ :=
       projectiveDiameter_lt_top_of_strictlyPositive nonnegOrthant3_salient hu₀ hu₀ne hT
     let k := projectiveContractionFactor (C.projectiveDiameter C T)
-    have hk1 : k < 1 := by
-      dsimp only [k]
-      rw [projectiveContractionFactor, ite_eq_right hdiam.ne, ← ENNReal.ofReal_one]
-      exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).2 (Real.tanh_lt_one _)
+    have hk1 : k < 1 := projectiveContractionFactor_lt_one hdiam.ne
     refine ⟨k, hk1, fun x hx hx₀ y hy hy₀ => ?_⟩
-    have hTx : T x ∈ interior (C : Set (Fin 3 → ℝ)) := hT x hx hx₀
-    have hTy : T y ∈ interior (C : Set (Fin 3 → ℝ)) := hT y hy hy₀
-    have hD'T : D' (T x) (T y) = C.projectiveEDist (T x) (T y) := by
-      dsimp only [D']
-      exact ite_eq_left ⟨hTx, hTy⟩
-    rw [hD'T]
-    have hTcone : ∀ z ∈ C, T z ∈ C := fun z hz => by
-      by_cases hz₀ : z = 0
-      · rw [hz₀, map_zero]
-        exact (mem_nonnegOrthant3_iff 0).2 fun _ => le_rfl
-      · exact interior_subset (hT z hz hz₀)
+    have hD'T : D' (T x) (T y) = C.projectiveEDist (T x) (T y) :=
+      ite_eq_left ⟨hT x hx hx₀, hT y hy hy₀⟩
     have hDleD' : C.projectiveEDist x y ≤ D' x y := by
       by_cases hxi : x ∈ interior (C : Set (Fin 3 → ℝ)) <;>
         by_cases hyi : y ∈ interior (C : Set (Fin 3 → ℝ))
@@ -472,47 +541,12 @@ theorem boundary_uniformContraction_not_function_of_projectiveEDist :
         calc
           C.projectiveEDist x y = 1 * C.projectiveEDist x y := (one_mul _).symm
           _ ≤ 2 * C.projectiveEDist x y := by gcongr; norm_num
-    by_cases hfin : C.projectiveEDist x y = ⊤
-    · have hD'top : D' x y = ⊤ := top_unique (hfin ▸ hDleD')
-      rw [hD'top]
-      by_cases hk0 : k = 0
-      · have hdiam0 : C.projectiveDiameter C T = 0 := by
-          dsimp only [k] at hk0
-          rw [projectiveContractionFactor, ite_eq_right hdiam.ne] at hk0
-          have htanh : Real.tanh ((C.projectiveDiameter C T).toReal / 4) ≤ 0 :=
-            ENNReal.ofReal_eq_zero.1 hk0
-          have hnn : 0 ≤ (C.projectiveDiameter C T).toReal / 4 := by positivity
-          have h0 : (C.projectiveDiameter C T).toReal / 4 = 0 := by
-            by_contra hne
-            have hpos : 0 < (C.projectiveDiameter C T).toReal / 4 :=
-              lt_of_le_of_ne hnn (Ne.symm hne)
-            have hsinh : 0 < Real.sinh ((C.projectiveDiameter C T).toReal / 4) := by
-              rw [Real.sinh_eq]
-              have hexp := Real.exp_lt_exp.2 (by linarith :
-                -((C.projectiveDiameter C T).toReal / 4) < (C.projectiveDiameter C T).toReal / 4)
-              linarith
-            have htpos : 0 < Real.tanh ((C.projectiveDiameter C T).toReal / 4) := by
-              rw [Real.tanh_eq_sinh_div_cosh]
-              exact div_pos hsinh (Real.cosh_pos _)
-            linarith
-          have hto0 : (C.projectiveDiameter C T).toReal = 0 := by linarith
-          exact (ENNReal.toReal_eq_zero_iff _).1 hto0 |>.resolve_right hdiam.ne
-        have hTx₀ : T x ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior
-          nonnegOrthant3_salient (h0 ▸ hTx) u₀)
-        have hTy₀ : T y ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior
-          nonnegOrthant3_salient (h0 ▸ hTy) u₀)
-        have hle := projectiveEDist_map_le_diameter_of_cone nonnegOrthant3_salient
-          (T := T.toContinuousLinearMap) hTcone hu₀ hx hy hTx₀ hTy₀
-        change C.projectiveEDist (T x) (T y) ≤ C.projectiveDiameter C T at hle
-        rw [hdiam0, nonpos_iff_eq_zero] at hle
-        simp [hle]
-      · rw [ENNReal.mul_top hk0]
-        exact le_top
-    · calc
-        C.projectiveEDist (T x) (T y) ≤ k * C.projectiveEDist x y :=
-          projectiveEDist_map_le_diameter_factor_of_cone_finite nonnegOrthant3_salient
-            nonnegOrthant3_salient (T := T.toContinuousLinearMap) hTcone hu₀ hx hx₀ hy hy₀ hfin
-        _ ≤ k * D' x y := by gcongr
+    rw [hD'T]
+    calc
+      C.projectiveEDist (T x) (T y) ≤ k * C.projectiveEDist x y :=
+        projectiveEDist_map_le_factor_mul_of_strictlyPositive nonnegOrthant3_salient
+          hu₀ hu₀ne hT hx hx₀ hy hy₀
+      _ ≤ k * D' x y := by gcongr
   · rintro ⟨f, hf⟩
     let a₁ : Fin 3 → ℝ := ![1, 1, 1]
     let b₁ : Fin 3 → ℝ := ![1, 2, 1]
@@ -534,56 +568,10 @@ theorem boundary_uniformContraction_not_function_of_projectiveEDist :
       rw [mem_interior_nonnegOrthant3_iff]; intro h; have := h 2; norm_num [a₂] at this
     have hb₂ni : b₂ ∉ interior (C : Set (Fin 3 → ℝ)) := by
       rw [mem_interior_nonnegOrthant3_iff]; intro h; have := h 2; norm_num [b₂] at this
-    have hlr_a₁b₁ : C.lowerRatio a₁ b₁ = 1 / 2 := by
-      apply le_antisymm
-      · refine csSup_le ⟨0, le_rfl, by simpa using ha₁C⟩ ?_
-        rintro t ⟨_, ht⟩
-        have h := (mem_nonnegOrthant3_iff _).1 ht 1
-        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_one,
-          Matrix.cons_val_zero, a₁, b₁] at h
-        linarith
-      · refine le_csSup (lowerRatio_bddAbove_of_salient nonnegOrthant3_salient hb₁C hb₁₀)
-          ⟨by norm_num, (mem_nonnegOrthant3_iff _).2 fun i => ?_⟩
-        fin_cases i <;> norm_num [a₁, b₁]
-    have hlr_b₁a₁ : C.lowerRatio b₁ a₁ = 1 := by
-      apply le_antisymm
-      · refine csSup_le ⟨0, le_rfl, by simpa using hb₁C⟩ ?_
-        rintro t ⟨_, ht⟩
-        have h := (mem_nonnegOrthant3_iff _).1 ht 0
-        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, a₁, b₁] at h
-        linarith
-      · refine le_csSup (lowerRatio_bddAbove_of_salient nonnegOrthant3_salient ha₁C ha₁₀)
-          ⟨by norm_num, (mem_nonnegOrthant3_iff _).2 fun i => ?_⟩
-        fin_cases i <;> norm_num [a₁, b₁]
-    have hlr_a₂b₂ : C.lowerRatio a₂ b₂ = 1 / 2 := by
-      apply le_antisymm
-      · refine csSup_le ⟨0, le_rfl, by simpa using ha₂C⟩ ?_
-        rintro t ⟨_, ht⟩
-        have h := (mem_nonnegOrthant3_iff _).1 ht 1
-        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_one,
-          Matrix.cons_val_zero, a₂, b₂] at h
-        linarith
-      · refine le_csSup (lowerRatio_bddAbove_of_salient nonnegOrthant3_salient hb₂C hb₂₀)
-          ⟨by norm_num, (mem_nonnegOrthant3_iff _).2 fun i => ?_⟩
-        fin_cases i <;> norm_num [a₂, b₂]
-    have hlr_b₂a₂ : C.lowerRatio b₂ a₂ = 1 := by
-      apply le_antisymm
-      · refine csSup_le ⟨0, le_rfl, by simpa using hb₂C⟩ ?_
-        rintro t ⟨_, ht⟩
-        have h := (mem_nonnegOrthant3_iff _).1 ht 0
-        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, a₂, b₂] at h
-        linarith
-      · refine le_csSup (lowerRatio_bddAbove_of_salient nonnegOrthant3_salient ha₂C ha₂₀)
-          ⟨by norm_num, (mem_nonnegOrthant3_iff _).2 fun i => ?_⟩
-        fin_cases i <;> norm_num [a₂, b₂]
-    have hD₁ : C.projectiveEDist a₁ b₁ = ENNReal.ofReal (Real.log 2) := by
-      rw [projectiveEDist_eq_ofReal ha₁₀ hb₁₀ (by rw [hlr_a₁b₁]; norm_num)
-        (by rw [hlr_b₁a₁]; norm_num), finiteProjectiveDistance, hlr_a₁b₁, hlr_b₁a₁]
-      simp [Real.log_inv]
-    have hD₂ : C.projectiveEDist a₂ b₂ = ENNReal.ofReal (Real.log 2) := by
-      rw [projectiveEDist_eq_ofReal ha₂₀ hb₂₀ (by rw [hlr_a₂b₂]; norm_num)
-        (by rw [hlr_b₂a₂]; norm_num), finiteProjectiveDistance, hlr_a₂b₂, hlr_b₂a₂]
-      simp [Real.log_inv]
+    have hD₁ : C.projectiveEDist a₁ b₁ = ENNReal.ofReal (Real.log 2) :=
+      projectiveEDist_nonnegOrthant3_eq_log_two zero_le_one
+    have hD₂ : C.projectiveEDist a₂ b₂ = ENNReal.ofReal (Real.log 2) :=
+      projectiveEDist_nonnegOrthant3_eq_log_two le_rfl
     have h1 := hf a₁ ha₁C ha₁₀ b₁ hb₁C hb₁₀
     have h2 := hf a₂ ha₂C ha₂₀ b₂ hb₂C hb₂₀
     dsimp only [D'] at h1 h2

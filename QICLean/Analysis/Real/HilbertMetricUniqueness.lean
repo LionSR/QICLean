@@ -59,21 +59,13 @@ variable {C : ProperCone ℝ E} (D' : C.InteriorProjectiveMetric)
 theorem edist_self {x : E} (hx : x ∈ interior (C : Set E)) : D'.edist x x = 0 :=
   (D'.eq_zero_iff hx hx).2 ⟨1, zero_lt_one, by simp⟩
 
-private theorem pos_smul_mem_interior {x : E} (hx : x ∈ interior (C : Set E))
-    {a : ℝ} (ha : 0 < a) : a • x ∈ interior (C : Set E) := by
-  have hsub : (a • ·) '' (C : Set E) ⊆ (C : Set E) := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact C.smul_mem hu ha.le
-  refine interior_maximal (hsub.trans' (image_mono interior_subset)) ?_ ⟨x, hx, rfl⟩
-  exact (Homeomorph.smulOfNeZero a ha.ne').isOpenMap _ isOpen_interior
-
 /-- Positive rescaling of either interior argument preserves a projective metric. -/
 theorem edist_pos_smul_pos_smul {x y : E}
     (hx : x ∈ interior (C : Set E)) (hy : y ∈ interior (C : Set E))
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     D'.edist (a • x) (b • y) = D'.edist x y := by
-  have hax := pos_smul_mem_interior hx ha
-  have hby := pos_smul_mem_interior hy hb
+  have hax := cone_pos_smul_mem_interior hx ha
+  have hby := cone_pos_smul_mem_interior hy hb
   have h₁ : D'.edist (a • x) x = 0 := (D'.eq_zero_iff hax hx).2 ⟨a, ha, rfl⟩
   have h₂ : D'.edist (b • y) y = 0 := (D'.eq_zero_iff hby hy).2 ⟨b, hb, rfl⟩
   have h₁' : D'.edist x (a • x) = 0 := (D'.symm hx hax).trans h₁
@@ -296,7 +288,150 @@ private theorem projectiveEDist_ne_top_of_mem_interior
     ⟨lowerRatio_pos_of_mem_interior hC hu (interior_subset hv) hv₀,
      lowerRatio_pos_of_mem_interior hC hv (interior_subset hu) hu₀⟩
 
-set_option linter.longDeclaration false in
+omit [FiniteDimensional ℝ E] in
+/-- Hilbert's metric is additive along segments: two interior points at distance `s + t` have an
+interior point at distance `s` from the first and `t` from the second. -/
+private theorem exists_mem_interior_projectiveEDist_eq_add
+    (hC : (C : ConvexCone ℝ E).Salient) {u v : E}
+    (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E))
+    (hu₀ : u ≠ 0) (hv₀ : v ≠ 0) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
+    (huv : C.projectiveEDist u v = ENNReal.ofReal (s + t)) :
+    ∃ z ∈ interior (C : Set E),
+      C.projectiveEDist u z = ENNReal.ofReal s ∧ C.projectiveEDist z v = ENNReal.ofReal t := by
+  rcases hs.eq_or_lt with rfl | hs
+  · exact ⟨u, hu, by simp [projectiveEDist_self hC (interior_subset hu)], by simpa using huv⟩
+  rcases ht.eq_or_lt with rfl | ht
+  · exact ⟨v, hv, by simpa using huv, by simp [projectiveEDist_self hC (interior_subset hv)]⟩
+  obtain ⟨huv_eq, huv_nn⟩ :=
+    projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hu hv hu₀ hv₀
+  have hfin_uv : C.finiteProjectiveDistance u v = s + t := by
+    rwa [huv_eq, ENNReal.ofReal_eq_ofReal_iff huv_nn (add_pos hs ht).le] at huv
+  obtain ⟨r, _, hz, hzv, huz⟩ := exists_mem_interior_projectiveSegment_at_distance hC hu hv
+    hu₀ hv₀ ht (by linarith)
+  have hz₀ : u + r • v ≠ 0 := fun hz0 ↦ hu₀ (eq_zero_of_zero_mem_interior hC (hz0 ▸ hz) u)
+  refine ⟨u + r • v, hz, ?_, ?_⟩
+  · rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hu hz hu₀ hz₀).1, huz, hfin_uv,
+      add_sub_cancel_right]
+  · rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hz hv hz₀ hv₀).1, hzv]
+
+/-- If every strictly positive linear map contracts the projective metric `D'` by a factor below
+one, then `D'` takes arbitrarily small values on interior pairs which are not proportional: apply
+the powers of an injective strictly positive map to one such pair. -/
+private theorem exists_projectiveEDist_ne_zero_edist_lt
+    (hC : (C : ConvexCone ℝ E).Salient) (D' : C.InteriorProjectiveMetric)
+    (hcontr : ∀ T : E →ₗ[ℝ] E, (∀ z ∈ C, z ≠ 0 → T z ∈ interior (C : Set E)) →
+      ∃ k : ℝ≥0∞, k < 1 ∧ ∀ x ∈ interior (C : Set E), ∀ y ∈ interior (C : Set E),
+        D'.edist (T x) (T y) ≤ k * D'.edist x y)
+    {x₀ y₀ : E} (hx₀ : x₀ ∈ interior (C : Set E)) (hy₀ : y₀ ∈ interior (C : Set E))
+    (hnp : ¬ ∃ t : ℝ, 0 < t ∧ x₀ = t • y₀) (hfin : D'.edist x₀ y₀ ≠ ⊤)
+    {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ u ∈ interior (C : Set E), ∃ v ∈ interior (C : Set E),
+      C.projectiveEDist u v ≠ 0 ∧ D'.edist u v < ε := by
+  have hne : ∀ z ∈ interior (C : Set E), z ≠ 0 :=
+    fun z hz ↦ ne_zero_of_mem_interior_of_exists_nonprop hC hnp hz
+  obtain ⟨T, hTinj, hTpos⟩ := exists_injective_strictlyPositive_linearMap hC hx₀ (hne x₀ hx₀)
+  obtain ⟨k, hk1, hk⟩ := hcontr T hTpos
+  have hT : MapsTo T (interior (C : Set E)) (interior (C : Set E)) := fun z hz ↦
+    hTpos z (interior_subset hz) (hne z hz)
+  have hbound : ∀ n, D'.edist (T^[n] x₀) (T^[n] y₀) ≤ k ^ n * D'.edist x₀ y₀ := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ', mul_assoc]
+      exact (hk _ (hT.iterate n hx₀) _ (hT.iterate n hy₀)).trans (by gcongr)
+  have hlim : Tendsto (fun n : ℕ ↦ k ^ n * D'.edist x₀ y₀) atTop (𝓝 0) := by
+    simpa using ENNReal.Tendsto.mul_const (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hk1)
+      (Or.inr hfin)
+  obtain ⟨n, hn⟩ := (hlim.eventually_lt_const hε).exists
+  have hu := hT.iterate n hx₀
+  have hv := hT.iterate n hy₀
+  refine ⟨_, hu, _, hv, fun hz ↦ ?_, (hbound n).trans_lt hn⟩
+  obtain ⟨t, ht, heq⟩ := (projectiveEDist_eq_zero_iff_exists_pos_smul hC
+    (interior_subset hu) (interior_subset hv) (hne _ hu) (hne _ hv)).1 hz
+  refine hnp ⟨t, ht, hTinj.iterate n ?_⟩
+  rw [heq, ← pow_apply_eq_iterate, ← pow_apply_eq_iterate, map_smul]
+
+omit [FiniteDimensional ℝ E] in
+/-- Let `D'` be a projective metric which increases strictly with Hilbert's metric `D` and takes
+arbitrarily small values on pairs with `D ≠ 0`. Then `D(u, v) ≤ D(x, y)` implies
+`D'(u, v) ≤ D'(x, y)`; in particular `D'(u, v)` depends only on `D(u, v)`. -/
+private theorem edist_le_of_projectiveEDist_le
+    (hC : (C : ConvexCone ℝ E).Salient) (D' : C.InteriorProjectiveMetric)
+    (hne : ∀ z ∈ interior (C : Set E), z ≠ 0)
+    (hlt : ∀ u ∈ interior (C : Set E), ∀ v ∈ interior (C : Set E),
+      ∀ x ∈ interior (C : Set E), ∀ y ∈ interior (C : Set E),
+        C.projectiveEDist u v < C.projectiveEDist x y → D'.edist u v < D'.edist x y)
+    (hsmall : ∀ ε : ℝ≥0∞, 0 < ε → ∃ u ∈ interior (C : Set E), ∃ v ∈ interior (C : Set E),
+      C.projectiveEDist u v ≠ 0 ∧ D'.edist u v < ε)
+    {u v x y : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E))
+    (hx : x ∈ interior (C : Set E)) (hy : y ∈ interior (C : Set E))
+    (h : C.projectiveEDist u v ≤ C.projectiveEDist x y) :
+    D'.edist u v ≤ D'.edist x y := by
+  rcases h.lt_or_eq with h | h
+  · exact (hlt u hu v hv x hx y hy h).le
+  by_cases h0 : C.projectiveEDist u v = 0
+  · rw [(D'.eq_zero_iff hu hv).2 ((projectiveEDist_eq_zero_iff_exists_pos_smul hC
+      (interior_subset hu) (interior_subset hv) (hne u hu) (hne v hv)).1 h0)]
+    exact zero_le
+  have hfin : ∀ a ∈ interior (C : Set E), ∀ b ∈ interior (C : Set E),
+      C.projectiveEDist a b ≠ ⊤ := fun a ha b hb ↦
+    projectiveEDist_ne_top_of_mem_interior hC ha hb (hne a ha) (hne b hb)
+  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
+  obtain ⟨a, ha, b, hb, hab0, habε⟩ := hsmall ε (by exact_mod_cast hε)
+  set t := (C.projectiveEDist u v).toReal
+  set r := (C.projectiveEDist a b).toReal
+  have ht : 0 < t := ENNReal.toReal_pos h0 (hfin u hu v hv)
+  have hr : 0 < r := ENNReal.toReal_pos hab0 (hfin a ha b hb)
+  have huv : C.projectiveEDist u v = ENNReal.ofReal t :=
+    (ENNReal.ofReal_toReal (hfin u hu v hv)).symm
+  have hab : C.projectiveEDist a b = ENNReal.ofReal r :=
+    (ENNReal.ofReal_toReal (hfin a ha b hb)).symm
+  have hδ : 0 < min t r / 2 := half_pos (lt_min ht hr)
+  have hδt : min t r / 2 < t := (half_lt_self (lt_min ht hr)).trans_le (min_le_left _ _)
+  have hδr : min t r / 2 < r := (half_lt_self (lt_min ht hr)).trans_le (min_le_right _ _)
+  obtain ⟨z, hz, huz, hzv⟩ := exists_mem_interior_projectiveEDist_eq_add hC hu hv (hne u hu)
+    (hne v hv) (sub_nonneg.mpr hδt.le) hδ.le (by rw [huv, sub_add_cancel])
+  refine (D'.triangle hu hz hv).trans (add_le_add (hlt u hu z hz x hx y hy ?_).le
+    ((hlt z hz v hv a ha b hb ?_).trans habε).le)
+  · rw [huz, ← h, huv]
+    exact (ENNReal.ofReal_lt_ofReal_iff ht).2 (sub_lt_self t hδ)
+  · rw [hzv, hab]
+    exact (ENNReal.ofReal_lt_ofReal_iff hr).2 hδr
+
+/-- A nondecreasing function on `ℝ` which is subadditive on `[0, ∞)`, takes arbitrarily small values
+on `(0, ∞)`, and is the identity on `(-∞, 0]` is continuous. -/
+private theorem continuous_of_monotone_of_subadditive {f : ℝ → ℝ} (hf : Monotone f)
+    (hneg : ∀ t ≤ 0, f t = t) (hsub : ∀ s ≥ 0, ∀ t ≥ 0, f (s + t) ≤ f s + f t)
+    (hsmall : ∀ ε > 0, ∃ δ > 0, f δ < ε) : Continuous f := by
+  have h0 : f 0 = 0 := hneg 0 le_rfl
+  have hinc : ∀ a b, a ≤ b → f b - f a ≤ f (b - a) + (b - a) := by
+    intro a b hab
+    have hnn : 0 ≤ f (b - a) := h0 ▸ hf (sub_nonneg.mpr hab)
+    rcases le_total 0 a with ha | ha
+    · have h := hsub a ha (b - a) (sub_nonneg.mpr hab)
+      rw [add_sub_cancel] at h
+      linarith
+    · rw [hneg a ha]
+      rcases le_total 0 b with hb | hb
+      · linarith [hf (show b ≤ b - a by linarith)]
+      · rw [hneg b hb]
+        linarith
+  have hdist : ∀ a b, |f b - f a| ≤ f |b - a| + |b - a| := by
+    intro a b
+    rcases le_total a b with hab | hab
+    · rw [abs_of_nonneg (sub_nonneg.mpr (hf hab)), abs_of_nonneg (sub_nonneg.mpr hab)]
+      exact hinc a b hab
+    · rw [abs_sub_comm, abs_sub_comm b, abs_of_nonneg (sub_nonneg.mpr (hf hab)),
+        abs_of_nonneg (sub_nonneg.mpr hab)]
+      exact hinc b a hab
+  rw [Metric.continuous_iff]
+  intro a ε hε
+  obtain ⟨δ, hδ, hδf⟩ := hsmall (ε / 2) (half_pos hε)
+  refine ⟨min δ (ε / 2), lt_min hδ (half_pos hε), fun b hab ↦ ?_⟩
+  rw [Real.dist_eq] at hab ⊢
+  linarith [hdist a b, hf (hab.trans_le (min_le_left _ _)).le, hab.trans_le (min_le_right _ _)]
+
 /-- **Wolf Theorem 8.19 (Uniqueness of Hilbert's projective metric), first part**:
 on the interior of a proper cone in a finite-dimensional real normed space, if
 every strictly positive linear map is a uniform strict contraction for an
@@ -322,293 +457,76 @@ theorem exists_continuous_strictMono_edist_eq_projectiveEDist
     have hD_fin : ∀ u ∈ interior (C : Set E), ∀ v ∈ interior (C : Set E),
         C.projectiveEDist u v ≠ ⊤ := fun u hu v hv =>
       projectiveEDist_ne_top_of_mem_interior hC hu hv (hne u hu) (hne v hv)
+    have hlt : ∀ u ∈ interior (C : Set E), ∀ v ∈ interior (C : Set E),
+        ∀ x ∈ interior (C : Set E), ∀ y ∈ interior (C : Set E),
+          C.projectiveEDist u v < C.projectiveEDist x y → D'.edist u v < D'.edist x y :=
+      fun u hu v hv x hx y hy => edist_lt_of_projectiveEDist_lt hC D' hcontr hu hv hx hy
+    have hpair : ∀ t : ℝ, 0 ≤ t → ∃ u ∈ interior (C : Set E), ∃ v ∈ interior (C : Set E),
+        C.projectiveEDist u v = ENNReal.ofReal t := fun t ht =>
+      exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp ht
     have hD'_fin : ∀ u ∈ interior (C : Set E), ∀ v ∈ interior (C : Set E),
         D'.edist u v ≠ ⊤ := by
       intro u hu v hv
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp
-        (d := (C.projectiveEDist u v).toReal + 1) (by positivity)
-      have hlt : C.projectiveEDist u v < C.projectiveEDist x y := by
-        rw [hxy]
-        conv_lhs => rw [← ENNReal.ofReal_toReal (hD_fin u hu v hv)]
-        exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (by linarith)
-      exact (edist_lt_of_projectiveEDist_lt hC D' hcontr hu hv hx hy hlt).ne_top
-    let d' (u v : E) : ℝ := (D'.edist u v).toReal
-    have hd'_ofReal {u v : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E)) :
-        ENNReal.ofReal (d' u v) = D'.edist u v :=
-      ENNReal.ofReal_toReal (hD'_fin u hu v hv)
-    have hd'_lt {u v x y : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E))
-        (hx : x ∈ interior (C : Set E)) (hy : y ∈ interior (C : Set E))
-        (hlt : C.projectiveEDist u v < C.projectiveEDist x y) :
-        d' u v < d' x y :=
-      (ENNReal.toReal_lt_toReal (hD'_fin u hu v hv) (hD'_fin x hx y hy)).2
-        (edist_lt_of_projectiveEDist_lt hC D' hcontr hu hv hx hy hlt)
-    have hd'_tri {u v w : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E))
-        (hw : w ∈ interior (C : Set E)) :
-        d' u w ≤ d' u v + d' v w := by
-      have h := D'.triangle hu hv hw
-      rw [← hd'_ofReal hu hw, ← hd'_ofReal hu hv, ← hd'_ofReal hv hw,
-        ← ENNReal.ofReal_add ENNReal.toReal_nonneg ENNReal.toReal_nonneg] at h
-      exact (ENNReal.ofReal_le_ofReal_iff
-        (add_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)).1 h
-    let Splus (t : ℝ) : Set ℝ :=
-      {r | ∃ u ∈ interior (C : Set E), ∃ v ∈ interior (C : Set E),
-        ENNReal.ofReal t < C.projectiveEDist u v ∧ r = d' u v}
-    let Sminus (t : ℝ) : Set ℝ :=
-      {r | ∃ u ∈ interior (C : Set E), ∃ v ∈ interior (C : Set E),
-        C.projectiveEDist u v < ENNReal.ofReal t ∧ r = d' u v}
-    let fPlus (t : ℝ) : ℝ := sInf (Splus t)
-    let fMinus (t : ℝ) : ℝ := sSup (Sminus t)
-    have hSplus_nonempty (t : ℝ) (ht : 0 ≤ t) : (Splus t).Nonempty := by
-      obtain ⟨u, hu, v, hv, huv⟩ := exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp
-        (d := t + 1) (by linarith)
-      refine ⟨d' u v, u, hu, v, hv, ?_, rfl⟩
-      rw [huv]
-      exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith)
-    have hSplus_bddBelow (t : ℝ) : BddBelow (Splus t) :=
-      ⟨0, fun _ hr => by rcases hr with ⟨_, _, _, _, _, rfl⟩; exact ENNReal.toReal_nonneg⟩
-    have hSminus_nonempty (t : ℝ) (ht : 0 < t) : (Sminus t).Nonempty :=
-      ⟨d' y₀ y₀, y₀, hy₀, y₀, hy₀, by
-        rw [projectiveEDist_self hC (interior_subset hy₀)]
-        exact ENNReal.ofReal_pos.2 ht, rfl⟩
-    have hSminus_bddAbove (t : ℝ) (ht : 0 ≤ t) : BddAbove (Sminus t) := by
-      obtain ⟨u, hu, v, hv, huv⟩ :=
-        exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp ht
-      refine ⟨d' u v, fun _ hr => ?_⟩
-      rcases hr with ⟨a, ha, b, hb, hab, rfl⟩
-      exact (hd'_lt ha hb hu hv (hab.trans_eq huv.symm)).le
-    have hfPlus_zero : fPlus 0 = 0 := by
-      apply le_antisymm _ (Real.sInf_nonneg fun _ hr => by
-        rcases hr with ⟨_, _, _, _, _, rfl⟩; exact ENNReal.toReal_nonneg)
-      by_contra! hpos
-      obtain ⟨T, hTinj, hTpos⟩ :=
-        exists_injective_strictlyPositive_linearMap hC hx₀ (hne x₀ hx₀)
-      obtain ⟨k, hk1, hk_le, _⟩ := hcontr T hTpos
-      have hk_ne_top : k ≠ ⊤ := hk1.ne_top
-      have hk_real_lt : k.toReal < 1 := by
-        simpa using (ENNReal.toReal_lt_toReal hk_ne_top ENNReal.one_ne_top).2 hk1
-      have hTDpos {a b : E} (ha : a ∈ interior (C : Set E)) (hb : b ∈ interior (C : Set E))
-          (hab : ENNReal.ofReal 0 < C.projectiveEDist a b) :
-          ENNReal.ofReal 0 < C.projectiveEDist (T a) (T b) := by
-        have hTa := hTpos a (interior_subset ha) (hne a ha)
-        have hTb := hTpos b (interior_subset hb) (hne b hb)
-        rw [ENNReal.ofReal_zero, pos_iff_ne_zero] at hab ⊢
-        intro hz
-        obtain ⟨t, ht, heq⟩ := (projectiveEDist_eq_zero_iff_exists_pos_smul hC
-          (interior_subset hTa) (interior_subset hTb) (hne _ hTa) (hne _ hTb)).1 hz
-        exact hab ((projectiveEDist_eq_zero_iff_exists_pos_smul hC (interior_subset ha)
-          (interior_subset hb) (hne a ha) (hne b hb)).2
-            ⟨t, ht, hTinj (by simpa [map_smul] using heq)⟩)
-      rcases ENNReal.toReal_nonneg (a := k) |>.eq_or_lt with hk0 | hk_pos
-      · have hx₀y₀_pos : ENNReal.ofReal 0 < C.projectiveEDist x₀ y₀ := by
-          rw [ENNReal.ofReal_zero, pos_iff_ne_zero]
-          exact fun hz => hnp ((projectiveEDist_eq_zero_iff_exists_pos_smul hC
-            (interior_subset hx₀) (interior_subset hy₀) (hne x₀ hx₀) (hne y₀ hy₀)).1 hz)
-        have hTd0 : d' (T x₀) (T y₀) = 0 := by
-          have h := hk_le x₀ hx₀ y₀ hy₀
-          have hk_eq0 : k = 0 :=
-            (ENNReal.toReal_eq_zero_iff k).1 hk0.symm |>.resolve_right hk_ne_top
-          rw [hk_eq0, zero_mul, nonpos_iff_eq_zero] at h
-          simp [d', h]
-        have hle : fPlus 0 ≤ d' (T x₀) (T y₀) := csInf_le (hSplus_bddBelow 0)
-          ⟨T x₀, hTpos x₀ (interior_subset hx₀) (hne x₀ hx₀),
-           T y₀, hTpos y₀ (interior_subset hy₀) (hne y₀ hy₀), hTDpos hx₀ hy₀ hx₀y₀_pos, rfl⟩
-        linarith
-      · have hlt : fPlus 0 < fPlus 0 / k.toReal := (lt_div_iff₀ hk_pos).2 (by nlinarith)
-        obtain ⟨r, ⟨a, ha, b, hb, hab, rfl⟩, hrlt⟩ :=
-          (csInf_lt_iff (hSplus_bddBelow 0) (hSplus_nonempty 0 le_rfl)).1 hlt
-        have hle1 : fPlus 0 ≤ d' (T a) (T b) := csInf_le (hSplus_bddBelow 0)
-          ⟨T a, hTpos a (interior_subset ha) (hne a ha),
-           T b, hTpos b (interior_subset hb) (hne b hb), hTDpos ha hb hab, rfl⟩
-        have hle2 : d' (T a) (T b) ≤ k.toReal * d' a b := by
-          rw [← ENNReal.toReal_mul]
-          exact ENNReal.toReal_mono (ENNReal.mul_ne_top hk_ne_top (hD'_fin a ha b hb))
-            (hk_le a ha b hb)
-        have hle3 : k.toReal * d' a b < fPlus 0 :=
-          (mul_lt_mul_of_pos_left hrlt hk_pos).trans_eq (mul_div_cancel₀ _ hk_pos.ne')
-        linarith
-    have hfPlus_le_fMinus (t : ℝ) (ht : 0 < t) : fPlus t ≤ fMinus t := by
-      refine le_of_forall_pos_le_add fun ε hε => ?_
-      have hε' : fPlus 0 < ε := by rwa [hfPlus_zero]
-      obtain ⟨_, ⟨w₁, hw₁, w₂, hw₂, hwpos, rfl⟩, hwlt⟩ :=
-        (csInf_lt_iff (hSplus_bddBelow 0) (hSplus_nonempty 0 le_rfl)).1 hε'
-      have hw_real_pos : 0 < (C.projectiveEDist w₁ w₂).toReal := by
-        rw [ENNReal.ofReal_zero] at hwpos
-        exact ENNReal.toReal_pos hwpos.ne' (hD_fin w₁ hw₁ w₂ hw₂)
-      let δ := min (t / 2) ((C.projectiveEDist w₁ w₂).toReal / 2)
-      have hδpos : 0 < δ := lt_min (half_pos ht) (half_pos hw_real_pos)
-      have hδt : δ ≤ t / 2 := min_le_left _ _
-      have hδw : δ < (C.projectiveEDist w₁ w₂).toReal :=
-        (min_le_right _ _).trans_lt (half_lt_self hw_real_pos)
-      obtain ⟨u, hu, v, hv, huv⟩ := exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp
-        (d := t + δ / 2) (by linarith)
-      obtain ⟨huv_eq, huv_nn⟩ :=
-        projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hu hv (hne u hu) (hne v hv)
-      have hfin_uv : C.finiteProjectiveDistance u v = t + δ / 2 := by
-        have h := congrArg ENNReal.toReal huv
-        rwa [huv_eq, ENNReal.toReal_ofReal huv_nn, ENNReal.toReal_ofReal (by linarith)] at h
-      obtain ⟨s, _, hz, hzv, huz⟩ := exists_mem_interior_projectiveSegment_at_distance hC hu hv
-        (hne u hu) (hne v hv) hδpos (by linarith)
-      let z := u + s • v
-      have hD_zv : C.projectiveEDist z v = ENNReal.ofReal δ := by
-        rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hz hv (hne z hz)
-          (hne v hv)).1, hzv]
-      have hD_uz : C.projectiveEDist u z = ENNReal.ofReal (t - δ / 2) := by
-        rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hu hz (hne u hu)
-          (hne z hz)).1, huz, hfin_uv]
-        congr 1
-        ring
-      have h1 : fPlus t ≤ d' u v := csInf_le (hSplus_bddBelow t) ⟨u, hu, v, hv, by
-        rw [huv]
-        exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith), rfl⟩
-      have h2 : d' u z ≤ fMinus t := le_csSup (hSminus_bddAbove t ht.le) ⟨u, hu, z, hz, by
-        rw [hD_uz]
-        exact (ENNReal.ofReal_lt_ofReal_iff ht).2 (by linarith), rfl⟩
-      have h3 : d' z v < ε := by
-        have hlt_zw : C.projectiveEDist z v < C.projectiveEDist w₁ w₂ := by
-          rw [hD_zv, ← ENNReal.ofReal_toReal (hD_fin w₁ hw₁ w₂ hw₂)]
-          exact (ENNReal.ofReal_lt_ofReal_iff hw_real_pos).2 hδw
-        exact (hd'_lt hz hv hw₁ hw₂ hlt_zw).trans hwlt
-      linarith [hd'_tri hu hz hv]
-    have hd'_eq_fPlus {u v : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E))
-        {t : ℝ} (ht : 0 < t) (huv : C.projectiveEDist u v = ENNReal.ofReal t) :
-        d' u v = fPlus t := by
-      have hge : fMinus t ≤ d' u v :=
-        csSup_le (hSminus_nonempty t ht) fun r ⟨a, ha, b, hb, hab, hr⟩ =>
-          hr ▸ (hd'_lt ha hb hu hv (hab.trans_eq huv.symm)).le
-      have hle : d' u v ≤ fPlus t :=
-        le_csInf (hSplus_nonempty t ht.le) fun r ⟨a, ha, b, hb, hab, hr⟩ =>
-          hr ▸ (hd'_lt hu hv ha hb (huv.trans_lt hab)).le
-      linarith [hfPlus_le_fMinus t ht]
-    let f (t : ℝ) : ℝ := if 0 < t then fPlus t else t
-    have hf_zero : f 0 = 0 := by simp [f]
-    have hf_eq : ∀ u ∈ interior (C : Set E), ∀ v ∈ interior (C : Set E),
-        D'.edist u v = ENNReal.ofReal (f (C.projectiveEDist u v).toReal) := by
-      intro u hu v hv
-      rw [← hd'_ofReal hu hv]
-      congr 1
-      rcases ENNReal.toReal_nonneg (a := C.projectiveEDist u v) |>.eq_or_lt with h0 | hpos
-      · have hD0 : C.projectiveEDist u v = 0 :=
-          (ENNReal.toReal_eq_zero_iff _).1 h0.symm |>.resolve_right (hD_fin u hu v hv)
-        have hprop := (projectiveEDist_eq_zero_iff_exists_pos_smul hC (interior_subset hu)
-          (interior_subset hv) (hne u hu) (hne v hv)).1 hD0
-        have hD'0 : D'.edist u v = 0 := (D'.eq_zero_iff hu hv).2 hprop
-        rw [← h0, hf_zero]
-        simp [d', hD'0]
-      · simp only [f, ite_eq_left hpos]
-        exact hd'_eq_fPlus hu hv hpos (ENNReal.ofReal_toReal (hD_fin u hu v hv)).symm
-    have hf_pos {t : ℝ} (ht : 0 < t) : 0 < f t := by
-      obtain ⟨u, hu, v, hv, huv⟩ :=
-        exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp ht.le
-      have hval : f t = d' u v := by
-        simp only [f, ite_eq_left ht]
-        exact (hd'_eq_fPlus hu hv ht huv).symm
-      rw [hval]
-      have hDne : C.projectiveEDist u v ≠ 0 := by
-        rw [huv]
-        exact (ENNReal.ofReal_pos.2 ht).ne'
-      have hD'ne : D'.edist u v ≠ 0 := fun h0 =>
-        hDne ((projectiveEDist_eq_zero_iff_exists_pos_smul hC (interior_subset hu)
-          (interior_subset hv) (hne u hu) (hne v hv)).2 ((D'.eq_zero_iff hu hv).1 h0))
-      exact ENNReal.toReal_pos hD'ne (hD'_fin u hu v hv)
+      obtain ⟨x, hx, y, hy, hxy⟩ := hpair ((C.projectiveEDist u v).toReal + 1) (by positivity)
+      refine (hlt u hu v hv x hx y hy ?_).ne_top
+      rw [hxy, ENNReal.lt_ofReal_iff_toReal_lt (hD_fin u hu v hv)]
+      exact lt_add_one _
+    have hsmall : ∀ ε : ℝ≥0∞, 0 < ε → ∃ u ∈ interior (C : Set E), ∃ v ∈ interior (C : Set E),
+        C.projectiveEDist u v ≠ 0 ∧ D'.edist u v < ε := fun ε hε =>
+      exists_projectiveEDist_ne_zero_edist_lt hC D'
+        (fun T hT => (hcontr T hT).imp fun _ hk => ⟨hk.1, hk.2.1⟩) hx₀ hy₀ hnp
+        (hD'_fin x₀ hx₀ y₀ hy₀) hε
+    choose! a ha b hb hab using hpair
+    let f (t : ℝ) : ℝ := if 0 ≤ t then (D'.edist (a t) (b t)).toReal else t
+    have hf {u v : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E)) {t : ℝ}
+        (ht : 0 ≤ t) (huv : C.projectiveEDist u v = ENNReal.ofReal t) :
+        f t = (D'.edist u v).toReal := by
+      have hle := (hab t ht).trans huv.symm
+      simp only [f, ite_eq_left ht]
+      exact congrArg ENNReal.toReal (le_antisymm
+        (edist_le_of_projectiveEDist_le hC D' hne hlt hsmall (ha t ht) (hb t ht) hu hv hle.le)
+        (edist_le_of_projectiveEDist_le hC D' hne hlt hsmall hu hv (ha t ht) (hb t ht) hle.ge))
+    have hf_neg : ∀ t ≤ 0, f t = t := by
+      intro t ht
+      rcases ht.eq_or_lt with rfl | ht
+      · rw [hf hy₀ hy₀ le_rfl (by simp [projectiveEDist_self hC (interior_subset hy₀)]),
+          D'.edist_self hy₀, ENNReal.toReal_zero]
+      · simp [f, ht.not_ge]
     have hf_strictMono : StrictMono f := by
       intro s t hst
-      by_cases ht : 0 < t
-      · by_cases hs : 0 < s
-        · obtain ⟨u, hu, v, hv, huv⟩ :=
-            exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp hs.le
-          obtain ⟨x, hx, y, hy, hxy⟩ :=
-            exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp ht.le
-          simp only [f, ite_eq_left hs, ite_eq_left ht]
-          rw [← hd'_eq_fPlus hu hv hs huv, ← hd'_eq_fPlus hx hy ht hxy]
-          exact hd'_lt hu hv hx hy (by rw [huv, hxy]; exact (ENNReal.ofReal_lt_ofReal_iff ht).2 hst)
-        · have hs' : f s = s := by simp [f, hs]
-          rw [hs']
-          exact (le_of_not_gt hs).trans_lt (hf_pos ht)
-      · have hs : ¬ 0 < s := fun h => ht (h.trans hst)
-        simpa [f, hs, ht] using hst
+      rcases le_or_gt t 0 with ht | ht
+      · rwa [hf_neg s (hst.le.trans ht), hf_neg t ht]
+      rcases lt_or_ge s 0 with hs | hs
+      · rw [hf_neg s hs.le, hf (ha t ht.le) (hb t ht.le) ht.le (hab t ht.le)]
+        exact hs.trans_le ENNReal.toReal_nonneg
+      · rw [hf (ha s hs) (hb s hs) hs (hab s hs), hf (ha t ht.le) (hb t ht.le) ht.le (hab t ht.le)]
+        refine (ENNReal.toReal_lt_toReal (hD'_fin _ (ha s hs) _ (hb s hs))
+          (hD'_fin _ (ha t ht.le) _ (hb t ht.le))).2
+          (hlt _ (ha s hs) _ (hb s hs) _ (ha t ht.le) _ (hb t ht.le) ?_)
+        rw [hab s hs, hab t ht.le]
+        exact (ENNReal.ofReal_lt_ofReal_iff ht).2 hst
     have hf_subadd : ∀ s ≥ 0, ∀ t ≥ 0, f (s + t) ≤ f s + f t := by
       intro s hs t ht
-      rcases hs.eq_or_lt with rfl | hspos
-      · simp [hf_zero]
-      rcases ht.eq_or_lt with rfl | htpos
-      · simp [hf_zero]
-      obtain ⟨u, hu, v, hv, huv⟩ :=
-        exists_mem_interior_finiteProjectiveDistance_eq hC hx₀ hy₀ hnp
-          (add_nonneg hspos.le htpos.le)
-      obtain ⟨huv_eq, huv_nn⟩ :=
-        projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hu hv (hne u hu) (hne v hv)
-      have hfin_uv : C.finiteProjectiveDistance u v = s + t := by
-        have h := congrArg ENNReal.toReal huv
-        rwa [huv_eq, ENNReal.toReal_ofReal huv_nn,
-          ENNReal.toReal_ofReal (add_nonneg hspos.le htpos.le)] at h
-      obtain ⟨r, _, hz, hzv, huz⟩ := exists_mem_interior_projectiveSegment_at_distance hC hu hv
-        (hne u hu) (hne v hv) htpos (by linarith)
-      let z := u + r • v
-      have hD_zv : C.projectiveEDist z v = ENNReal.ofReal t := by
-        rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hz hv (hne z hz)
-          (hne v hv)).1, hzv]
-      have hD_uz : C.projectiveEDist u z = ENNReal.ofReal s := by
-        rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hu hz (hne u hu)
-          (hne z hz)).1, huz, hfin_uv]
-        congr 1
-        ring
-      simp only [f, ite_eq_left (add_pos hspos htpos), ite_eq_left hspos, ite_eq_left htpos]
-      rw [← hd'_eq_fPlus hu hv (add_pos hspos htpos) huv,
-        ← hd'_eq_fPlus hu hz hspos hD_uz, ← hd'_eq_fPlus hz hv htpos hD_zv]
-      exact hd'_tri hu hz hv
-    have hf_small : ∀ ε > 0, ∃ δ > 0, ∀ t, 0 ≤ t → t < δ → f t < ε := by
-      intro ε hε
-      have hε' : fPlus 0 < ε := by rwa [hfPlus_zero]
-      obtain ⟨_, ⟨w₁, hw₁, w₂, hw₂, hwpos, rfl⟩, hwlt⟩ :=
-        (csInf_lt_iff (hSplus_bddBelow 0) (hSplus_nonempty 0 le_rfl)).1 hε'
-      rw [ENNReal.ofReal_zero] at hwpos
-      let δ := (C.projectiveEDist w₁ w₂).toReal
-      have hδ : 0 < δ := ENNReal.toReal_pos hwpos.ne' (hD_fin w₁ hw₁ w₂ hw₂)
-      refine ⟨δ, hδ, fun t _ htδ => ?_⟩
-      have hfw : f δ = d' w₁ w₂ := by
-        simp only [f, ite_eq_left hδ]
-        exact (hd'_eq_fPlus hw₁ hw₂ hδ (ENNReal.ofReal_toReal (hD_fin w₁ hw₁ w₂ hw₂)).symm).symm
-      exact (hf_strictMono htδ).trans (hfw ▸ hwlt)
-    have hf_cont : Continuous f := by
-      rw [Metric.continuous_iff]
-      intro a ε hε
-      obtain ⟨δ, hδ, hδf⟩ := hf_small (ε / 2) (half_pos hε)
-      have hlip_le {x y : ℝ} (hx : 0 ≤ x) (hle : x ≤ y) (hxy : y - x < δ) :
-          f y - f x < ε / 2 := by
-        have h2 : f y ≤ f x + f (y - x) := by
-          simpa only [add_sub_cancel] using hf_subadd x hx (y - x) (sub_nonneg.mpr hle)
-        exact (by linarith : f y - f x ≤ f (y - x)).trans_lt (hδf _ (sub_nonneg.mpr hle) hxy)
-      refine ⟨min δ (ε / 2), lt_min hδ (half_pos hε), fun b hab => ?_⟩
-      rw [Real.dist_eq] at hab ⊢
-      have hltδ : |b - a| < δ := hab.trans_le (min_le_left _ _)
-      have hltε : |b - a| < ε / 2 := hab.trans_le (min_le_right _ _)
-      by_cases ha : 0 ≤ a
-      · by_cases hb : 0 ≤ b
-        · rcases le_total a b with hle | hle
-          · rw [abs_of_nonneg (sub_nonneg.mpr (hf_strictMono.monotone hle))]
-            exact (hlip_le ha hle (by rwa [abs_of_nonneg (sub_nonneg.mpr hle)] at hltδ)).trans
-              (half_lt_self hε)
-          · rw [abs_of_nonpos (sub_nonpos.mpr (hf_strictMono.monotone hle)), neg_sub]
-            exact (hlip_le hb hle (by
-              rwa [abs_of_nonpos (sub_nonpos.mpr hle), neg_sub] at hltδ)).trans (half_lt_self hε)
-        · push Not at hb
-          have hfb : f b = b := by simp [f, not_lt.mpr hb.le]
-          have hba_abs : |b - a| = a - b := by rw [abs_of_nonpos (by linarith)]; ring
-          have hfa_lt : f a < ε / 2 := hδf a ha (by linarith)
-          have hfa_nn : 0 ≤ f a := hf_zero ▸ hf_strictMono.monotone ha
-          rw [hfb, abs_of_nonpos (by linarith : b - f a ≤ 0)]; linarith
-      · push Not at ha
-        by_cases hb : 0 ≤ b
-        · have hfa : f a = a := by simp [f, not_lt.mpr ha.le]
-          have hba_abs : |b - a| = b - a := abs_of_nonneg (by linarith)
-          have hfb_lt : f b < ε / 2 := hδf b hb (by linarith)
-          have hfb_nn : 0 ≤ f b := hf_zero ▸ hf_strictMono.monotone hb
-          rw [hfa, abs_of_nonneg (by linarith : 0 ≤ f b - a)]; linarith
-        · push Not at hb
-          rw [show f a = a by simp [f, not_lt.mpr ha.le],
-            show f b = b by simp [f, not_lt.mpr hb.le]]
-          exact hltε.trans (half_lt_self hε)
-    exact ⟨f, hf_cont, hf_strictMono, hf_zero, hf_subadd, hf_eq⟩
+      have hu := ha (s + t) (add_nonneg hs ht)
+      have hv := hb (s + t) (add_nonneg hs ht)
+      have huv := hab (s + t) (add_nonneg hs ht)
+      obtain ⟨z, hz, huz, hzv⟩ := exists_mem_interior_projectiveEDist_eq_add hC hu hv
+        (hne _ hu) (hne _ hv) hs ht huv
+      rw [hf hu hv (add_nonneg hs ht) huv, hf hu hz hs huz, hf hz hv ht hzv,
+        ← ENNReal.toReal_add (hD'_fin _ hu _ hz) (hD'_fin _ hz _ hv)]
+      exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hD'_fin _ hu _ hz, hD'_fin _ hz _ hv⟩)
+        (D'.triangle hu hz hv)
+    have hf_edist {u v : E} (hu : u ∈ interior (C : Set E)) (hv : v ∈ interior (C : Set E)) :
+        f (C.projectiveEDist u v).toReal = (D'.edist u v).toReal :=
+      hf hu hv ENNReal.toReal_nonneg (ENNReal.ofReal_toReal (hD_fin u hu v hv)).symm
+    refine ⟨f, continuous_of_monotone_of_subadditive hf_strictMono.monotone hf_neg hf_subadd ?_,
+      hf_strictMono, hf_neg 0 le_rfl, hf_subadd, fun x hx y hy => ?_⟩
+    · intro ε hε
+      obtain ⟨u, hu, v, hv, huv, hlt_ε⟩ := hsmall (ENNReal.ofReal ε) (ENNReal.ofReal_pos.2 hε)
+      refine ⟨_, ENNReal.toReal_pos huv (hD_fin u hu v hv), ?_⟩
+      rw [hf_edist hu hv]
+      exact (ENNReal.lt_ofReal_iff_toReal_lt (hD'_fin u hu v hv)).1 hlt_ε
+    · rw [hf_edist hx hy, ENNReal.ofReal_toReal (hD'_fin x hx y hy)]
   · push Not at htwo
     refine ⟨id, continuous_id, strictMono_id, rfl, fun _ _ _ _ => le_rfl, ?_⟩
     intro x hx y hy
@@ -760,27 +678,9 @@ private theorem exists_subdivision_step_ge
     rcases m with _ | m
     · refine ⟨a, ha, b, hb, by simpa using hab, by simp⟩
     · have hm1 : 0 < m + 1 := Nat.succ_pos m
-      obtain ⟨hab_eq, hab_nn⟩ :=
-        projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC ha hb ha₀ hb₀
-      have hfin_ab : C.finiteProjectiveDistance a b = ((m + 2 : ℕ) : ℝ) * δ := by
-        have h := congrArg ENNReal.toReal hab
-        rwa [hab_eq, ENNReal.toReal_ofReal hab_nn, ENNReal.toReal_ofReal (by positivity)] at h
-      have hδlt : δ < C.finiteProjectiveDistance a b := by
-        rw [hfin_ab]
-        have h2 : (1 : ℝ) < ((m + 2 : ℕ) : ℝ) := by exact_mod_cast Nat.one_lt_succ_succ m
-        nlinarith
-      obtain ⟨s, _, hz, hzb, haz⟩ :=
-        exists_mem_interior_projectiveSegment_at_distance hC ha hb ha₀ hb₀ hδ hδlt
-      let z := a + s • b
+      obtain ⟨z, hz, hD_az, hD_zb⟩ := exists_mem_interior_projectiveEDist_eq_add hC ha hb ha₀ hb₀
+        (s := ((m + 1 : ℕ) : ℝ) * δ) (by positivity) hδ.le (by rw [hab]; congr 1; push_cast; ring)
       have hz₀ : z ≠ 0 := fun hz0 => ha₀ (eq_zero_of_zero_mem_interior hC (hz0 ▸ hz) a)
-      have hD_az : C.projectiveEDist a z = ENNReal.ofReal (((m + 1 : ℕ) : ℝ) * δ) := by
-        rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC ha hz ha₀ hz₀).1,
-          haz, hfin_ab]
-        congr 1
-        push_cast
-        ring
-      have hD_zb : C.projectiveEDist z b = ENNReal.ofReal δ := by
-        rw [(projectiveEDist_eq_ofReal_of_finiteProjectiveDistance hC hz hb hz₀ hb₀).1, hzb]
       obtain ⟨u₁, hu₁, v₁, hv₁, huv₁, hstep₁⟩ := ih hm1 ha hz ha₀ hz₀ hD_az
       have hTa := hT a (interior_subset ha) ha₀
       have hTb := hT b (interior_subset hb) hb₀

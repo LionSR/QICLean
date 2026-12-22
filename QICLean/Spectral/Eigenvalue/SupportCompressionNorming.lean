@@ -8,6 +8,7 @@ import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FieldSimp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Compressing an eigenvalue condition to the support of a density matrix
@@ -163,18 +164,6 @@ theorem support_frame_lift_unit_vector (U : Matrix n k ℂ) (hU : Uᴴ * U = 1)
     fun B ↦ star_dotProduct_compression_mulVec U B w.ofLp, fun H c h ↦ ?_⟩
   change H *ᵥ (U *ᵥ w.ofLp) = c • (U *ᵥ w.ofLp)
   rw [mulVec_mulVec, h, smul_mulVec]
-
-omit [DecidableEq n] [DecidableEq k] in
-/-- A trace-one positive matrix has a nonempty rank index, including
-when nonemptiness was not assumed for the original index. -/
-theorem density_support_rank_pos {ρ : Matrix n n ℂ}
-    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) : 0 < ρ.rank := by
-  classical
-  obtain ⟨D, _, _, hD, _, _, _, _, _⟩ := exists_density_support_compression hρ htr
-  by_contra! h
-  let _ : IsEmpty (Fin ρ.rank) := ⟨fun i ↦ (Nat.not_lt_zero i.val) (i.isLt.trans_le h)⟩
-  have hz : D.trace = 0 := by simp [Matrix.trace]
-  exact zero_ne_one (hz.symm.trans hD)
 
 /-- A unit vector in the top Gram eigenspace is norming, also for
 rectangular matrices. -/

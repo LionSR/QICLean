@@ -2,7 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex
 -/
 import QICLean.Analysis.Real.SampleCount
 import Mathlib.MeasureTheory.Integral.Average
@@ -24,6 +23,10 @@ distributed construction, or network-dimension conclusion of Theorem 5.2.
 
 The Lean proofs in this file are newly written from the mathematical argument and Mathlib.
 No OpenAI Lean source is copied or adapted.
+
+## Provenance
+
+Assisted-by: OpenAI Codex.
 -/
 
 noncomputable section

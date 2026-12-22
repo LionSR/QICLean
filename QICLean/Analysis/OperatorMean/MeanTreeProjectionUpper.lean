@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Analysis.Logarithm.InversePowerLogJensen
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A terminal-weighted upper bound in a supplied projection sector
@@ -69,13 +70,6 @@ theorem PosSemidef.re_dotProduct_projection_mulVec_le
   rw [hP.isSelfAdjoint.isHermitian.star_mulVec_dotProduct,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   exact sub_nonneg.mp hreal
-
-/-- The real part of a Hermitian form, written as an inner product or as a dot product. -/
-theorem re_inner_toEuclideanLin_eq_dotProduct (A : Matrix n n ℂ)
-    (p : EuclideanSpace ℂ n) :
-    (inner ℂ p (toEuclideanLin A p)).re =
-      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
 
 private theorem re_inner_normalized (A : Matrix n n ℂ) (v : EuclideanSpace ℂ n) :
     (inner ℂ ((‖v‖⁻¹ : ℂ) • v) (toEuclideanLin A ((‖v‖⁻¹ : ℂ) • v))).re =

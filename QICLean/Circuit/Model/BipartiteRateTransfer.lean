@@ -58,23 +58,6 @@ namespace QuantumCircuit
 
 section CopyCombinators
 
-theorem toSeparableOperation_map_discardRightBipartiteCircuit {A B C D : Type}
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
-    (σ : Matrix (A × B) (A × B) ℂ) (τ : Matrix (C × D) (C × D) ℂ) :
-    ((discardRightBipartiteCircuit A B C D).toSeparableOperation KrausGate.ev).map
-        (bipartiteTensor σ τ) = τ.trace • σ := by
-  rw [discardRightBipartiteCircuit, toSeparableOperation_map_bipartiteOnsiteLayer]
-  ext ⟨a, b⟩ ⟨a', b'⟩
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace, Matrix.diag,
-    Fintype.sum_prod_type, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-  rw [Matrix.kronecker_singleCol_sandwich_apply _ _ (fun x ↦ (x, c)) (fun y ↦ (y, d))
-    (fun _ ↦ 1) (fun _ ↦ 1)
-    (fun x p ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])
-    (fun y q ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])]
-  simp [bipartiteTensor_apply]; ring
-
 /-- Equivalence splitting `Fin (k + rem) → X` into prefix and suffix copy tuples. -/
 def splitAddCopiesEquiv (k rem : ℕ) (X : Type) :
     (Fin (k + rem) → X) ≃ (Fin k → X) × (Fin rem → X) where

@@ -262,14 +262,6 @@ theorem two_level_imrelphase_of_flips
 
 /-! ### Reconstruction: from the Gram datum to the identity / conjugation -/
 
-/-- Real part of a product with a real scalar on the right: `(z · r).re = z.re · r`. -/
-lemma mul_ofReal_re (z : ℂ) (r : ℝ) : (z * (r : ℂ)).re = z.re * r := by
-  rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
-
-/-- Imaginary part of a product with a real scalar on the right: `(z · r).im = z.im · r`. -/
-lemma mul_ofReal_im (z : ℂ) (r : ℝ) : (z * (r : ℂ)).im = z.im * r := by
-  rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add]
-
 /-- **Reconstruction (unitary branch).** A `TransProbPreserving` map `g` fixing
 every basis ray, every real two-level ray `mk (b i + b j)`, and every complex
 two-level ray `mk (b i + I • b j)` is the **identity on rays**:
@@ -328,8 +320,8 @@ theorem eq_id_of_fixes_all_two_level
       have hrec := (div_eq_div_iff hDφ hDψ).mp hre
       have himc := (div_eq_div_iff hDφ hDψ).mp him
       apply Complex.ext
-      · rw [mul_ofReal_re, mul_ofReal_re]; exact hrec
-      · rw [mul_ofReal_im, mul_ofReal_im]; exact himc
+      · rw [Complex.re_mul_ofReal, Complex.re_mul_ofReal]; exact hrec
+      · rw [Complex.im_mul_ofReal, Complex.im_mul_ofReal]; exact himc
   -- `d_{i₁} ≠ 0`
   have hd1 : b.repr φ i₁ ≠ 0 := by
     have hm := coord_modulus_of_fixes_basis hg b hfixb hψ i₁
@@ -470,8 +462,8 @@ theorem eq_bconj_of_flips_complex
       have hrec := (div_eq_div_iff hDφ hDψ).mp hre
       have himc := (div_eq_div_iff hDφ hDψ).mp him
       apply Complex.ext
-      · rw [mul_ofReal_re, mul_ofReal_re, Complex.conj_re]; exact hrec
-      · rw [mul_ofReal_im, mul_ofReal_im, Complex.conj_im]; exact himc
+      · rw [Complex.re_mul_ofReal, Complex.re_mul_ofReal, Complex.conj_re]; exact hrec
+      · rw [Complex.im_mul_ofReal, Complex.im_mul_ofReal, Complex.conj_im]; exact himc
   have hd1 : b.repr φ i₁ ≠ 0 := by
     have hm := coord_modulus_of_fixes_basis hg b hfixb hψ i₁
     rw [← hφ_def] at hm
@@ -606,7 +598,7 @@ theorem diagReducedMap_complex_probe
               ring,
           RCLike.conj_mul]
       norm_cast
-    rw [hr, mul_ofReal_re] at hRe
+    rw [hr, Complex.re_mul_ofReal] at hRe
     have hpos : (0 : ℝ) < ‖b.repr φ i₀‖ ^ 2 := pow_pos (norm_pos_iff.mpr ha) 2
     exact (mul_eq_zero.mp hRe).resolve_right (ne_of_gt hpos)
   -- the reconstruction of `mk w`'s image and the ± dichotomy
@@ -788,7 +780,7 @@ theorem diagReducedMap_complex_probe_general
       rw [show (starRingEnd ℂ) (b.repr φ i) * (ε * b.repr φ i)
             = ε * ((starRingEnd ℂ) (b.repr φ i) * b.repr φ i) from by ring, RCLike.conj_mul]
       norm_cast
-    rw [hr, mul_ofReal_re] at hRe
+    rw [hr, Complex.re_mul_ofReal] at hRe
     have hpos : (0 : ℝ) < ‖b.repr φ i‖ ^ 2 := pow_pos (norm_pos_iff.mpr ha) 2
     exact (mul_eq_zero.mp hRe).resolve_right (ne_of_gt hpos)
   have hgw : diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)
@@ -838,8 +830,8 @@ theorem diagReducedMap_gram_of_fixed
   have hrec := (div_eq_div_iff hDφ hDψ).mp hre
   have himc := (div_eq_div_iff hDφ hDψ).mp him
   apply Complex.ext
-  · rw [mul_ofReal_re, mul_ofReal_re]; exact hrec
-  · rw [mul_ofReal_im, mul_ofReal_im]; exact himc
+  · rw [Complex.re_mul_ofReal, Complex.re_mul_ofReal]; exact hrec
+  · rw [Complex.im_mul_ofReal, Complex.im_mul_ofReal]; exact himc
 
 /-- Gram datum for a flipped complex ray. -/
 theorem diagReducedMap_gram_of_flips
@@ -869,8 +861,8 @@ theorem diagReducedMap_gram_of_flips
   have hrec := (div_eq_div_iff hDφ hDψ).mp hre
   have himc := (div_eq_div_iff hDφ hDψ).mp him
   apply Complex.ext
-  · rw [mul_ofReal_re, mul_ofReal_re, Complex.conj_re]; exact hrec
-  · rw [mul_ofReal_im, mul_ofReal_im, Complex.conj_im]; exact himc
+  · rw [Complex.re_mul_ofReal, Complex.re_mul_ofReal, Complex.conj_re]; exact hrec
+  · rw [Complex.im_mul_ofReal, Complex.im_mul_ofReal, Complex.conj_im]; exact himc
 
 /-- Gram datum on the diagonal (moduli). -/
 theorem diagReducedMap_gram_diag

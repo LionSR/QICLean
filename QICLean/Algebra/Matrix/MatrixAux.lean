@@ -89,6 +89,21 @@ theorem star_dotProduct_mulVec {m n : Type*} [Fintype m] [Fintype n]
     star x ⬝ᵥ (A *ᵥ y) = star (Aᴴ *ᵥ x) ⬝ᵥ y := by
   rw [star_mulVec, conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
 
+/-- A Hermitian matrix in the complex span of linearly independent Hermitian matrices is a real
+linear combination of them. -/
+theorem exists_real_coeff_of_conjTranspose_eq {ι n : Type*} [Fintype ι]
+    {B : ι → Matrix n n ℂ} (hB : ∀ k, (B k)ᴴ = B k) (hli : LinearIndependent ℂ B)
+    {X : Matrix n n ℂ} (hX : X ∈ Submodule.span ℂ (Set.range B)) (hXh : Xᴴ = X) :
+    ∃ r : ι → ℝ, X = ∑ k, (r k : ℂ) • B k := by
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hX
+  have hc_adj : ∑ k, star (c k) • B k = X := by
+    rw [← hXh, ← hc, conjTranspose_sum]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [conjTranspose_smul, hB]
+  have hzero := Fintype.linearIndependent_iff.mp hli (fun k ↦ star (c k) - c k) (by
+    simp only [sub_smul, Finset.sum_sub_distrib, hc_adj, hc, sub_self])
+  refine ⟨fun k ↦ (c k).re, hc.symm.trans (Finset.sum_congr rfl fun k _ ↦ ?_)⟩
+  rw [Complex.conj_eq_iff_re.mp (sub_eq_zero.mp (hzero k))]
+
 /-! ## Euclidean norms and the L² operator norm -/
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -109,6 +124,37 @@ theorem l2_opNorm_le_of_forall {m n : Type*} [Fintype m] [Fintype n] [DecidableE
   rw [l2_opNorm_def]
   refine ContinuousLinearMap.opNorm_le_bound _ hr fun x ↦ ?_
   exact h x.ofLp
+
+/-- The modulus of an entry is at most the operator norm. -/
+theorem l2_opNorm_entry_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m n ℂ) (i : m) (j : n) : ‖A i j‖ ≤ ‖A‖ := by
+  have h1 := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
+  have hsing : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ = 1 := by simp
+  rw [hsing, mul_one] at h1
+  have h2 : A i j = ((EuclideanSpace.equiv m ℂ).symm
+      (A *ᵥ (EuclideanSpace.single j (1 : ℂ)).ofLp)) i := by
+    simp only [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp, mulVec, dotProduct]
+    rw [Finset.sum_eq_single j (fun k _ hk ↦ by simp [EuclideanSpace.single, hk]) (by simp)]; simp
+  rw [h2]; exact (PiLp.norm_apply_le _ i).trans h1
+
+/-- The squared Euclidean mass of one column is bounded by the squared L² operator norm. -/
+theorem sum_column_norm_sq_le_norm_sq {α : Type*} [Fintype α] [DecidableEq α]
+    (A : Matrix α α ℂ) (j : α) :
+    (∑ i, ‖A i j‖ ^ 2) ≤ ‖A‖ ^ 2 := by
+  have h := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
+  change ‖(EuclideanSpace.equiv α ℂ).symm (A *ᵥ Pi.single j 1)‖ ≤
+    ‖A‖ * ‖EuclideanSpace.single j (1 : ℂ)‖ at h
+  have h' : ‖(EuclideanSpace.equiv α ℂ).symm (A.col j)‖ ≤ ‖A‖ := by
+    simpa using h
+  simpa [EuclideanSpace.norm_sq_eq, col_apply] using
+    pow_le_pow_left₀ (norm_nonneg _) h' 2
+
+/-- The trace of a matrix is at most its operator norm times the size of the matrix. -/
+theorem norm_trace_le_card_mul_norm {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) :
+    ‖A.trace‖ ≤ (Fintype.card n : ℝ) * ‖A‖ :=
+  (norm_sum_le _ _).trans <|
+    (Finset.sum_le_sum fun i _ ↦ l2_opNorm_entry_le A i i).trans_eq (by simp)
 
 /-- The quadratic form of `Kᴴ * K` is bounded by the squared L² operator norm
 of `K` times the self-pairing. -/
@@ -197,6 +243,11 @@ theorem faithfulDensity_trace (α : Type*) [Fintype α] [DecidableEq α]
     [Nonempty α] : (faithfulDensity α).trace = 1 := by
   rw [faithfulDensity, Matrix.trace_smul, Matrix.trace_one, smul_eq_mul]
   exact inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero)
+
+/-- The pairing of `A` with `|v⟩⟨v|` is the quadratic form of `A` at `v`. -/
+lemma trace_mul_vecMulVec_star {ι : Type*} [Fintype ι] (A : Matrix ι ι ℂ) (v : ι → ℂ) :
+    (A * vecMulVec v (star v)).trace = star v ⬝ᵥ (A *ᵥ v) := by
+  rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
 
 /-- A finite index space carrying a matrix of trace one is nonempty. -/
 lemma nonempty_of_trace_eq_one {α : Type*} [Fintype α]
@@ -501,6 +552,33 @@ theorem PosSemidef.trace_mul_pos_of_ne_zero_of_posDef
   exact hA.trace_mul_pos_of_posSemidef_of_ne_zero hB hB_ne
 
 end PosSemidefTrace
+
+/-- A block diagonal matrix with positive semidefinite diagonal blocks is positive
+semidefinite. -/
+lemma PosSemidef.fromBlocks_diag {m n : Type*} [Finite m] [Finite n]
+    {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
+    (fromBlocks A 0 0 B).PosSemidef := by
+  let := Fintype.ofFinite m
+  let := Fintype.ofFinite n
+  have hh : (fromBlocks A 0 0 B).IsHermitian := by
+    simp [IsHermitian, fromBlocks_conjTranspose, hA.isHermitian.eq, hB.isHermitian.eq]
+  refine PosSemidef.of_dotProduct_mulVec_nonneg hh fun v ↦ ?_
+  have hEq : star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) =
+      star (v ∘ Sum.inl) ⬝ᵥ (A *ᵥ (v ∘ Sum.inl)) +
+        star (v ∘ Sum.inr) ⬝ᵥ (B *ᵥ (v ∘ Sum.inr)) := by
+    simp only [dotProduct, Matrix.mulVec, Fintype.sum_sum_type, fromBlocks_apply₁₁,
+      fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply,
+      zero_mul, Finset.sum_const_zero, add_zero, zero_add, Pi.star_apply, Function.comp_apply]
+  rw [hEq]
+  exact add_nonneg (hA.dotProduct_mulVec_nonneg _) (hB.dotProduct_mulVec_nonneg _)
+
+/-- A positive semidefinite matrix of trace one has positive rank. -/
+lemma PosSemidef.rank_pos_of_trace_one {n : Type*} [Fintype n] {ρ : Matrix n n ℂ}
+    (_hρ : ρ.PosSemidef) (htr : ρ.trace = 1) : 0 < ρ.rank := by
+  refine Nat.pos_of_ne_zero fun h ↦ zero_ne_one (α := ℂ) ?_
+  rw [← finrank_span_range_col, Submodule.finrank_eq_zero, Submodule.span_eq_bot] at h
+  rw [← htr, trace]
+  exact (Finset.sum_eq_zero fun i _ ↦ congrFun (h _ ⟨i, rfl⟩) i).symm
 
 section SumSquaresZero
 

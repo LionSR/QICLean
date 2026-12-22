@@ -74,27 +74,6 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Auxiliary two-shot orthogonality and left-kernel squeeze lemmas -/
 
-/-- A two-shot zero-error bit in dimension eight forces the confusability span to avoid ranks
-one and two. -/
-lemma two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
-    (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
-    (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
-    ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := by
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-  have hne : ∀ f : (Fin 2 → Fin 8) → ℂ, f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-    fun f hf h0 ↦ hf <| funext fun x ↦ by
-      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]; exact congrFun (congrFun h0 _) _
-  let X : Mat8 := Matrix.of fun c d ↦ ψ ![c, d]
-  let Y : Mat8 := Matrix.of fun a b ↦ φ ![a, b]
-  have hXY : ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
-      (Yᴴ * A * X * Bᵀ).trace = 0 := fun A hA B hB ↦
-    (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] fun j ↦ by fin_cases j <;> simpa)
-  obtain ⟨hX8, hY8⟩ :=
-    rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI (hne ψ hψ) (hne φ hφ) hXY
-  exact fun A hA hAne ↦ Nat.lt_of_lt_of_le (by decide)
-    (three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot K hPI hX8 hY8 hXY hA hAne)
-
 private lemma ker_mulLeft_conjTranspose_eq_proj_fifteen {B P' : Mat8}
     (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :

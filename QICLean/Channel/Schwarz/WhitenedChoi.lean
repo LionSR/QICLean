@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Schwarz.SupportedMarginalChannel
 import QICLean.Channel.Schwarz.WeightedHilbertSchmidt
+import QICLean.Channel.Choi.RectangularChoi
+import QICLean.Analysis.TraceNorm.WeightedRectangular
 
 /-!
 # Whitened bipartite operators as Choi matrices
@@ -109,17 +111,12 @@ theorem rectangularChoi_singleKrausMap_comp_comp
       dsimp only [f]
       ring
 
-/-- The positive fourth root of a diagonal marginal, written entrywise in its
-eigenbasis. -/
-noncomputable def diagonalMarginalQuarter (p : α → ℝ) : Matrix α α ℂ :=
-  diagonal fun i ↦ (Real.sqrt (Real.sqrt (p i)) : ℂ)
-
 /-- The iterated functional-calculus square root of a faithful diagonal
 marginal agrees with its entrywise positive fourth root. -/
-theorem sqrt_sqrt_diagonal_eq_diagonalMarginalQuarter
+theorem sqrt_sqrt_diagonal_eq_probabilityQuarter
     (p : α → ℝ) (hp : ∀ i, 0 < p i) :
     CFC.sqrt (CFC.sqrt (diagonal fun i ↦ (p i : ℂ))) =
-      diagonalMarginalQuarter p := by
+      probabilityQuarter p := by
   have hdiag : (diagonal fun i ↦ (p i : ℂ)).PosSemidef :=
     PosSemidef.diagonal fun i ↦
       (RCLike.ofReal_nonneg (K := ℂ)).2 (le_of_lt (hp i))
@@ -155,39 +152,19 @@ theorem supportedMarginalInputScaling_eq_singleKrausMap
       simp [singleKrausMap_apply, marginalInvSqrtDiagonal, Matrix.mul_apply,
         Matrix.diagonal_apply]
 
-omit [DecidableEq β] in
-/-- The Choi matrix of the operator-Schmidt reshaping is the original
-bipartite matrix in the natural input--output ordering. -/
-theorem rectangularChoi_operatorSchmidtMap
-    (ρ : Matrix (α × β) (α × β) ℂ) :
-    rectangularChoi (operatorSchmidtMap ρ) = ρ := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rw [rectangularChoi_apply, operatorSchmidtMap_apply]
-  simp only [Matrix.sum_apply, Matrix.smul_apply]
-  rw [Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single i]
-  · rw [Finset.sum_eq_single j]
-    · simp [operatorBlock]
-    · intro k _ hkj
-      simp [Matrix.single, Ne.symm hkj]
-    · simp
-  · intro k _ hki
-    simp [Matrix.single, Ne.symm hki]
-  · simp
-
 /-- One inverse-square-root factor cancels one diagonal fourth-root factor. -/
-theorem marginalInvSqrtDiagonal_mul_diagonalMarginalQuarter
+theorem marginalInvSqrtDiagonal_mul_probabilityQuarter
     (p : α → ℝ) (hp : ∀ i, 0 < p i) :
-    marginalInvSqrtDiagonal p * diagonalMarginalQuarter p =
-      (diagonalMarginalQuarter p)⁻¹ := by
+    marginalInvSqrtDiagonal p * probabilityQuarter p =
+      (probabilityQuarter p)⁻¹ := by
   have hq (i : α) : (Real.sqrt (Real.sqrt (p i)) : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt (Real.sqrt_pos.2 (Real.sqrt_pos.2 (hp i)))
-  have hqdet : (diagonalMarginalQuarter p).det ≠ 0 := by
-    rw [diagonalMarginalQuarter, Matrix.det_diagonal]
+  have hqdet : (probabilityQuarter p).det ≠ 0 := by
+    rw [probabilityQuarter, Matrix.det_diagonal]
     exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ hq i
-  have hprod : marginalInvSqrtDiagonal p * diagonalMarginalQuarter p *
-      diagonalMarginalQuarter p = 1 := by
-    rw [marginalInvSqrtDiagonal, diagonalMarginalQuarter,
+  have hprod : marginalInvSqrtDiagonal p * probabilityQuarter p *
+      probabilityQuarter p = 1 := by
+    rw [marginalInvSqrtDiagonal, probabilityQuarter,
       Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
     ext i j
     by_cases hij : i = j
@@ -204,14 +181,14 @@ theorem marginalInvSqrtDiagonal_mul_diagonalMarginalQuarter
       simp [hq i]
     · simp [hij]
   calc
-    marginalInvSqrtDiagonal p * diagonalMarginalQuarter p =
-        (marginalInvSqrtDiagonal p * diagonalMarginalQuarter p) *
-          (diagonalMarginalQuarter p * (diagonalMarginalQuarter p)⁻¹) := by
+    marginalInvSqrtDiagonal p * probabilityQuarter p =
+        (marginalInvSqrtDiagonal p * probabilityQuarter p) *
+          (probabilityQuarter p * (probabilityQuarter p)⁻¹) := by
       rw [Matrix.mul_nonsing_inv _ (Ne.isUnit hqdet), Matrix.mul_one]
-    _ = (marginalInvSqrtDiagonal p * diagonalMarginalQuarter p *
-          diagonalMarginalQuarter p) * (diagonalMarginalQuarter p)⁻¹ := by
+    _ = (marginalInvSqrtDiagonal p * probabilityQuarter p *
+          probabilityQuarter p) * (probabilityQuarter p)⁻¹ := by
       noncomm_ring
-    _ = (diagonalMarginalQuarter p)⁻¹ := by rw [hprod, Matrix.one_mul]
+    _ = (probabilityQuarter p)⁻¹ := by rw [hprod, Matrix.one_mul]
 
 /-- The raw same-factor congruence used for order-two whitening in an
 eigenbasis of the first marginal.
@@ -226,7 +203,7 @@ noncomputable def supportedMarginalWhitenedState
     (ρ : Matrix (α × β) (α × β) ℂ) (p : α → ℝ) (τ : Matrix β β ℂ) :
     Matrix (α × β) (α × β) ℂ :=
   singleKrausMap
-    ((diagonalMarginalQuarter p)⁻¹ ⊗ₖ
+    ((probabilityQuarter p)⁻¹ ⊗ₖ
       (CFC.sqrt (CFC.sqrt τ))⁻¹) ρ
 
 /-- The raw congruence defining `supportedMarginalWhitenedState` preserves
@@ -260,13 +237,13 @@ theorem supportedMarginalWhitenedState_eq_rectangularChoi
   let qσ := CFC.sqrt (CFC.sqrt σ)
   let qτ := CFC.sqrt (CFC.sqrt τ)
   let D := marginalInvSqrtDiagonal p
-  have hqσ : qσ = diagonalMarginalQuarter p := by
-    exact sqrt_sqrt_diagonal_eq_diagonalMarginalQuarter p hp
+  have hqσ : qσ = probabilityQuarter p := by
+    exact sqrt_sqrt_diagonal_eq_probabilityQuarter p hp
   have hscaling : supportedMarginalInputScaling p = singleKrausMap D := by
     exact supportedMarginalInputScaling_eq_singleKrausMap p
-  have hDq : D * qσ = (diagonalMarginalQuarter p)⁻¹ := by
+  have hDq : D * qσ = (probabilityQuarter p)⁻¹ := by
     rw [hqσ]
-    exact marginalInvSqrtDiagonal_mul_diagonalMarginalQuarter p hp
+    exact marginalInvSqrtDiagonal_mul_probabilityQuarter p hp
   have hL : weightedHilbertSchmidtMap (supportedMarginalMap ρ p) σ τ =
       (singleKrausMap qτ⁻¹).comp
         ((operatorSchmidtMap ρ).comp (singleKrausMap (D * qσ))) := by
@@ -277,11 +254,11 @@ theorem supportedMarginalWhitenedState_eq_rectangularChoi
     rw [← DFunLike.congr_fun (singleKrausMap_comp D qσ) X]
     rfl
   have htranspose :
-      ((diagonalMarginalQuarter p)⁻¹).transpose =
-        (diagonalMarginalQuarter p)⁻¹ := by
+      ((probabilityQuarter p)⁻¹).transpose =
+        (probabilityQuarter p)⁻¹ := by
     rw [Matrix.transpose_nonsing_inv]
     congr 1
-    simp [diagonalMarginalQuarter]
+    simp [probabilityQuarter]
   rw [show (diagonal fun i ↦ (p i : ℂ)) = σ from rfl, hL]
   rw [rectangularChoi_singleKrausMap_comp_comp,
     rectangularChoi_operatorSchmidtMap, hDq, htranspose]

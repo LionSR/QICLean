@@ -2,11 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-
-These are original integration proofs of the cited mathematical argument. No OpenAI Lean
-proof text is copied or adapted here. The imported Gaussian construction retains its explicit
-source and modification notices in Basic.lean and Covariance.lean.
 -/
 import QICLean.Probability.Gaussian.GlobalBranchLaw
 import QICLean.Probability.Gaussian.ProductSource
@@ -29,6 +24,14 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*, The
 The coefficient array and deterministic branch selector are supplied data. No norm bound or
 identification with an actual distributed circuit or tensor network is asserted here.
 Positive sample count is essential to the centered-source entry identity.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These are original integration proofs of the cited mathematical argument. No OpenAI Lean
+proof text is copied or adapted here. The imported Gaussian construction retains its explicit
+source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section

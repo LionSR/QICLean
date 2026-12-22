@@ -5,6 +5,8 @@ Authors: QICLean contributors
 -/
 import QICLean.Entropy.Conditional.MarginalPhaseLimit
 import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The marginal-phase comparison for arbitrary states
@@ -337,15 +339,6 @@ section Purification
 
 variable {P : Type*} [Fintype P] [DecidableEq P]
 
-theorem dotProduct_mulVec_eq_trace {n : Type*} [Fintype n] (M : Matrix n n ℂ) (θ : n → ℂ) :
-    star θ ⬝ᵥ (M *ᵥ θ) = (M * vecMulVec θ (star θ)).trace := by
-  rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
-
-theorem norm_toLp_sq_eq_re {n : Type*} [Fintype n] (v : n → ℂ) :
-    ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ ^ 2 = (star v ⬝ᵥ v).re := by
-  rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-  rfl
-
 omit [DecidableEq P] in
 private theorem trace_cfc_sqrt_filter {S : Type*} [Fintype S] [DecidableEq S]
     {ρ : Matrix S S ℂ} (hρ : ρ.PosSemidef) (T : Matrix S S ℂ) :
@@ -372,12 +365,12 @@ theorem norm_kronecker_one_mulVec {S : Type*} [Fintype S] [DecidableEq S]
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
   have hleft : ‖(WithLp.toLp 2 ((T ⊗ₖ (1 : Matrix P P ℂ)) *ᵥ θ) :
       EuclideanSpace ℂ (S × P))‖ ^ 2 = (ρ * (Tᴴ * T)).trace.re := by
-    rw [norm_toLp_sq_eq_re, star_mulVec_dotProduct, mulVec_mulVec,
-      dotProduct_mulVec_eq_trace, conjTranspose_kronecker, conjTranspose_one,
+    rw [EuclideanSpace.norm_toLp_sq_eq_re, star_mulVec_dotProduct, mulVec_mulVec,
+      ← trace_mul_vecMulVec_star, conjTranspose_kronecker, conjTranspose_one,
       ← mul_kronecker_mul, Matrix.one_mul, trace_mul_comm, ← trace_partialTraceRight_mul]
   have hright : ‖(WithLp.toLp 2 (vec (T * cfc Real.sqrt ρ)) :
       EuclideanSpace ℂ (S × S))‖ ^ 2 = (ρ * (Tᴴ * T)).trace.re := by
-    rw [norm_toLp_sq_eq_re, star_vec_dotProduct_vec, trace_cfc_sqrt_filter hρ T]
+    rw [EuclideanSpace.norm_toLp_sq_eq_re, star_vec_dotProduct_vec, trace_cfc_sqrt_filter hρ T]
   exact hleft.trans hright.symm
 
 /-- **Marginal-phase comparison** (area-law manuscript, Lemma 5.2,

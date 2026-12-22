@@ -122,14 +122,6 @@ theorem posDef_sqrt_mul_mul_sqrt_add_kerProj {h X : Matrix n n ℂ} (hh : h.PosS
   apply mulVec_injective_iff_isUnit.mpr (isUnit_sqrt_add_kerProj hh)
   rw [add_mulVec, hTz, hPz, add_zero, mulVec_zero]
 
-omit [DecidableEq n] in
-/-- Conjugating a positive definite matrix by a positive definite matrix. -/
-theorem posDef_mul_mul_of_posDef {X Y : Matrix n n ℂ} (hX : X.PosDef) (hY : Y.PosDef) :
-    (X * Y * X).PosDef := by
-  classical
-  have h := (Matrix.IsUnit.posDef_star_left_conjugate_iff (x := Y) hX.isUnit).mpr hY
-  rwa [star_eq_conjTranspose, hX.isHermitian.eq] at h
-
 /-- `Y^* Z = A^{-1/2} h A^{1/2}` for every positive definite `B`
 (`06-transport.tex` lines 625--630). -/
 theorem auxY_conjTranspose_mul_auxZ {A B h : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef)
@@ -214,9 +206,9 @@ theorem exists_auxBlock {A h : Matrix n n ℂ} (hA : A.PosDef) (hh : h.PosSemide
     have hU : U.PosDef := posDef_sqrt_mul_mul_sqrt_add_kerProj hh hai
     have hV : V.PosDef := posDef_sqrt_mul_mul_sqrt_add_kerProj hh haa
     set C := U ^ (1 / 2 : ℝ) * V * U ^ (1 / 2 : ℝ)
-    have hC : C.PosDef := posDef_mul_mul_of_posDef (hU.rpow _) hV
+    have hC : C.PosDef := PosDef.conj_posDef (hU.rpow _) hV
     set B := U ^ (-(1 / 2) : ℝ) * C ^ (1 / 2 : ℝ) * U ^ (-(1 / 2) : ℝ) with hBdef
-    have hB : B.PosDef := posDef_mul_mul_of_posDef (hU.rpow _) (hC.rpow _)
+    have hB : B.PosDef := PosDef.conj_posDef (hU.rpow _) (hC.rpow _)
     have hUU : U ^ (-(1 / 2) : ℝ) * U * U ^ (-(1 / 2) : ℝ) = 1 := by
       have : U ^ (-(1 / 2) : ℝ) * U = U ^ (1 / 2 : ℝ) := by
         nth_rw 2 [← hU.rpow_one]; rw [hU.rpow_mul_rpow]; norm_num

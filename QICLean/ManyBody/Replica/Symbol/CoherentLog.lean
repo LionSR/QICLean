@@ -34,13 +34,6 @@ namespace TensorPower
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
-/-- The coherent-state vector `U e_a` is continuous in `U`. -/
-theorem continuous_coherentVec (a : Ω) :
-    Continuous fun U : unitaryGroup Ω ℂ => (U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1 := by
-  refine continuous_pi fun x => ?_
-  simp only [mulVec, dotProduct]
-  exact continuous_finsetSum _ fun y _ => (continuous_unitary_apply Ω _ _).mul continuous_const
-
 omit [Fintype Ω] [DecidableEq Ω] in
 /-- The coherent projector `P_{θ,k}` depends continuously on `θ`. -/
 theorem continuous_coherentProj {X : Type*} [TopologicalSpace X] (k : ℕ) {θ : X → Ω → ℂ}
@@ -53,8 +46,9 @@ theorem continuous_coherentProj {X : Type*} [TopologicalSpace X] (k : ℕ) {θ :
 theorem integrable_smul_coherentProj (k : ℕ) (a : Ω) {f : (Ω → ℂ) → ℝ} (hf : Continuous f) :
     Integrable (fun U : unitaryGroup Ω ℂ => (f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) : ℂ) •
       coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)) (unitaryHaar Ω) :=
-  ((Complex.continuous_ofReal.comp (hf.comp (continuous_coherentVec a))).smul
-    (continuous_coherentProj k (continuous_coherentVec a))).integrable_of_hasCompactSupport
+  ((Complex.continuous_ofReal.comp (hf.comp (continuous_unitary_mulVec_single a))).smul
+    (continuous_coherentProj k
+      (continuous_unitary_mulVec_single a))).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
 
 /-- The letter counts of a word of length `k`. -/
@@ -104,15 +98,6 @@ theorem symDim_le (k : ℕ) : symDim Ω k ≤ (k + 1) ^ Fintype.card Ω := by
     _ ≤ Fintype.card (Ω → Fin (k + 1)) := Fintype.card_subtype_le _
     _ = (k + 1) ^ Fintype.card Ω := by simp
 
-/-- The symmetric projector is idempotent. -/
-theorem symProj_mul_self (k : ℕ) :
-    symProj (copyPerm Ω k) * symProj (copyPerm Ω k) = symProj (copyPerm Ω k) := by
-  nth_rewrite 1 [symProj]
-  rw [smul_mul_assoc, Finset.sum_mul]
-  simp_rw [permOp_mul_symProj]
-  rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
-    inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_smul]
-
 /-- `Tr Π_k = D_k`. -/
 theorem trace_symProj (k : ℕ) : (symProj (copyPerm Ω k)).trace = symDim Ω k := by
   have hR : LinearMap.range (Matrix.toLin' (symProj (copyPerm Ω k))) =
@@ -123,7 +108,7 @@ theorem trace_symProj (k : ℕ) : (symProj (copyPerm Ω k)).trace = symDim Ω k 
         symProj_mulVec_mem _ v)
     · intro v hv
       exact ⟨v, show symProj (copyPerm Ω k) *ᵥ v = v from symProj_mulVec_of_mem _ hv⟩
-  rw [trace_eq_finrank_range_of_mul_self (symProj_mul_self k), hR]
+  rw [trace_eq_finrank_range_of_mul_self (symProj_mul_symProj k), hR]
 
 /-- `D_k ≥ 1`: the product vector `e_a^{⊗k}` is symmetric and nonzero. -/
 theorem symDim_pos (k : ℕ) (a : Ω) : 0 < symDim Ω k := by
@@ -184,8 +169,9 @@ theorem integrable_realCoherentIntegral_integrand (k : ℕ) (a : Ω)
     (ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) {g : (Ω → ℂ) → ℝ} (hg : Continuous g) :
     Integrable (fun U : unitaryGroup Ω ℂ => g ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) *
       (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace.re) (unitaryHaar Ω) :=
-  ((hg.comp (continuous_coherentVec a)).mul (Complex.continuous_re.comp
-    ((continuous_const.mul (continuous_coherentProj k (continuous_coherentVec a))).matrix_trace))
+  ((hg.comp (continuous_unitary_mulVec_single a)).mul (Complex.continuous_re.comp
+    ((continuous_const.mul
+      (continuous_coherentProj k (continuous_unitary_mulVec_single a))).matrix_trace))
     ).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 /-- The coherent integral against a state on `𝒮_k` is affine in the integrand. -/
@@ -564,7 +550,7 @@ theorem coherentAverage_logKernel_le {f : (Ω → ℂ) → ℝ} (hf : Continuous
     coherentAverage k a (fun θ => logKernel s (f θ)) ≤
       symProj (copyPerm Ω k) * cfc (logKernel s) Y * symProj (copyPerm Ω k) := by
   set P := symProj (copyPerm Ω k) with hPdef
-  have hPP : P * P = P := symProj_mul_self k
+  have hPP : P * P = P := symProj_mul_symProj k
   have hPh : P.IsHermitian := isHermitian_symProj (k := k)
   set R := resolvent Y s with hRdef
   set B := Y + s • (1 : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) with hBdef
@@ -606,7 +592,7 @@ theorem exists_bounds_coherentVec {f : (Ω → ℂ) → ℝ} (hf : Continuous f)
     ∃ lo hi : ℝ, 0 < lo ∧ ∀ U : unitaryGroup Ω ℂ,
       lo ≤ f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) ∧
         f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) ≤ hi := by
-  have hc := hf.comp (continuous_coherentVec a)
+  have hc := hf.comp (continuous_unitary_mulVec_single a)
   obtain ⟨U₀, -, hmin⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty hc.continuousOn
   obtain ⟨U₁, -, hmax⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hc.continuousOn
   exact ⟨_, _, hpos _, fun U => ⟨hmin (Set.mem_univ U), hmax (Set.mem_univ U)⟩⟩
@@ -620,7 +606,7 @@ theorem coherentAverage_log_eq_integral {f : (Ω → ℂ) → ℝ} (hf : Continu
         ∫ s in Ioi 0, coherentAverage k a (fun θ => logKernel s (f θ)) := by
   set μ := unitaryHaar Ω
   set θ : unitaryGroup Ω ℂ → Ω → ℂ := fun U => (U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1 with hθdef
-  have hcθ : Continuous θ := continuous_coherentVec a
+  have hcθ : Continuous θ := continuous_unitary_mulVec_single a
   obtain ⟨lo, hi, hlo, hb⟩ := exists_bounds_coherentVec a hf hpos
   have hhi : 0 < hi := hlo.trans_le ((hb 1).1.trans (hb 1).2)
   have hPc : Continuous fun U => coherentProj k (θ U) := continuous_coherentProj k hcθ
@@ -658,25 +644,25 @@ theorem coherentAverage_log_eq_integral {f : (Ω → ℂ) → ℝ} (hf : Continu
 /-- The projector `Π` is positive semidefinite. -/
 theorem posSemidef_symProj : (symProj (copyPerm Ω k)).PosSemidef := by
   have h := posSemidef_conjTranspose_mul_self (symProj (copyPerm Ω k))
-  rwa [(isHermitian_symProj (k := k)).eq, symProj_mul_self] at h
+  rwa [(isHermitian_symProj (k := k)).eq, symProj_mul_symProj] at h
 
 /-- The complementary projector `1 - Π` is positive semidefinite. -/
 theorem posSemidef_one_sub_symProj : (1 - symProj (copyPerm Ω k)).PosSemidef := by
   have h := posSemidef_conjTranspose_mul_self (1 - symProj (copyPerm Ω k))
   rwa [conjTranspose_sub, conjTranspose_one, (isHermitian_symProj (k := k)).eq, sub_mul, mul_sub,
-    mul_sub, one_mul, mul_one, one_mul, symProj_mul_self, sub_self, sub_zero] at h
+    mul_sub, one_mul, mul_one, one_mul, symProj_mul_symProj, sub_self, sub_zero] at h
 
 theorem mul_coherentAverage_add_smul_symProj {f : (Ω → ℂ) → ℝ} (hf : Continuous f) (c : ℝ) :
     (coherentAverage k a f + c • (1 - symProj (copyPerm Ω k))) * symProj (copyPerm Ω k) =
       coherentAverage k a f := by
   rw [add_mul, coherentAverage_mul_symProj k a hf, smul_mul_assoc, sub_mul, one_mul,
-    symProj_mul_self, sub_self, smul_zero, add_zero]
+    symProj_mul_symProj, sub_self, smul_zero, add_zero]
 
 theorem symProj_mul_coherentAverage_add_smul {f : (Ω → ℂ) → ℝ} (hf : Continuous f) (c : ℝ) :
     symProj (copyPerm Ω k) * (coherentAverage k a f + c • (1 - symProj (copyPerm Ω k))) =
       coherentAverage k a f := by
   rw [mul_add, symProj_mul_coherentAverage k a hf, mul_smul_comm, mul_sub, mul_one,
-    symProj_mul_self, sub_self, smul_zero, add_zero]
+    symProj_mul_symProj, sub_self, smul_zero, add_zero]
 
 /-- `𝒬_k(f) + c (1 - Π)` is positive definite for continuous `f > 0` and `c > 0`. -/
 theorem posDef_coherentAverage_add_smul {f : (Ω → ℂ) → ℝ} (hf : Continuous f)
@@ -782,7 +768,7 @@ theorem realCoherentIntegral_sub_log_le_re_trace_mul_log {k : ℕ} (a : Ω)
   set Y := Q + ((D : ℝ) * ε) • (1 - P)
   have hY : Y.PosDef := posDef_coherentAverage_add_smul k a hfe (fun _ => Real.exp_pos _) hc
   have hPh : P.IsHermitian := isHermitian_symProj (k := k)
-  have hPP : P * P = P := symProj_mul_self k
+  have hPP : P * P = P := symProj_mul_symProj k
   have hXP : X * P = P * X := by
     simp only [hPdef, symProj, mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul]
     congr 1
