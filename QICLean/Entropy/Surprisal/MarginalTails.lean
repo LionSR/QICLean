@@ -57,7 +57,7 @@ theorem norm_le_one_of_conjTranspose_mul_self {V : Matrix m m ℂ} (hV : Vᴴ * 
     ‖V‖ ≤ 1 := by
   have h := l2_opNorm_conjTranspose_mul_self V
   rw [hV] at h
-  nlinarith [norm_nonneg V, Matrix.l2_opNorm_one_le (m := m)]
+  nlinarith [norm_nonneg V, Matrix.l2_opNorm_one_le (n := m)]
 
 theorem norm_mul_mul_conjTranspose_le {V : Matrix m m ℂ} (hV : Vᴴ * V = 1)
     (X : Matrix m m ℂ) : ‖V * X * Vᴴ‖ ≤ ‖X‖ := by
