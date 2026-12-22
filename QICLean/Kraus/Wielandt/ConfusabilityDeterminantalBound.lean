@@ -742,7 +742,7 @@ theorem rank_bounds_of_twoShot_ortho {ι : Type*} [Fintype ι]
       exact hineq
     have ha' : (a : ℤ) = (X.rank : ℤ) - 4 := by omega
     have hb' : (b : ℤ) = (Y.rank : ℤ) - 4 := by omega
-    zify; rw [ha', hb']; nlinarith
+    zify; rw [ha', hb']; linarith
   have hmax : 7 ≤ max X.rank Y.rank := by
     by_contra hlt
     have hm6 : max X.rank Y.rank ≤ 6 := by omega
@@ -754,17 +754,17 @@ theorem rank_bounds_of_twoShot_ortho {ι : Type*} [Fintype ι]
     by_contra hlt
     have hsq : (a + b) ^ 2 ≤ 5 ^ 2 := Nat.pow_le_pow_left (by omega) 2
     have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by
-      zify; nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
+      zify; linarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
     omega
   have hprod : 48 ≤ X.rank * Y.rank := by
     have h48 : 48 ≤ (a + 4) * (b + 4) := by
       rcases (show a = 1 ∨ a = 2 ∨ 3 ≤ a by omega) with ha1 | ha2 | ha3
-      · rw [ha1] at hquad ⊢; nlinarith
-      · rw [ha2] at hquad ⊢; nlinarith
+      · rw [ha1] at hquad ⊢; linarith
+      · rw [ha2] at hquad ⊢; linarith
       · rcases (show b = 1 ∨ b = 2 ∨ 3 ≤ b by omega) with hb1 | hb2 | hb3
-        · rw [hb1] at hquad ⊢; nlinarith
-        · rw [hb2] at hquad ⊢; nlinarith
-        · nlinarith
+        · rw [hb1] at hquad ⊢; linarith
+        · rw [hb2] at hquad ⊢; linarith
+        · linarith
     have hx : a + 4 = X.rank := by omega
     have hy : b + 4 = Y.rank := by omega
     rwa [hx, hy] at h48

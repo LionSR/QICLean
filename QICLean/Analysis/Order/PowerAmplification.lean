@@ -125,7 +125,7 @@ theorem pow_four_le_of_rescaled_four_term_bound
         have hfrac : a / (2 * a + 1) < 1 := by
           rw [div_lt_one (by linarith)]
           linarith
-        nlinarith
+        nlinarith only [hkpos, hfrac]
       linarith
     have hk_eq : k = 0 := le_antisymm hk0 hk
     simp [hk_eq]
@@ -161,12 +161,12 @@ theorem pow_four_le_of_rescaled_four_term_bound
         have h1 : (r * a) ^ 2 = g ^ 2 := by
           rw [mul_pow, Real.sq_sqrt (div_nonneg hb_pos.le ha_pos.le), hg2]
           field_simp [ne_of_gt ha_pos]
-        nlinarith [mul_pos hr_pos ha_pos, hg_pos]
+        nlinarith only [h1, mul_pos hr_pos ha_pos, hg_pos]
       have hrb : r⁻¹ * b = g := by
         have h1 : (r⁻¹ * b) ^ 2 = g ^ 2 := by
           rw [mul_pow, inv_pow, Real.sq_sqrt (div_nonneg hb_pos.le ha_pos.le), hg2]
           field_simp [ne_of_gt ha_pos, ne_of_gt hb_pos]
-        nlinarith [mul_pos (inv_pos.mpr hr_pos) hb_pos, hg_pos]
+        nlinarith only [h1, mul_pos (inv_pos.mpr hr_pos) hb_pos, hg_pos]
       rw [hp00_01, hp10_11, hp01_10, ← mul_pow, hra, ← inv_pow, ← mul_pow, hrb] at hstep
       have hht : h ^ t ≤ g ^ t := pow_le_pow_left₀ hh_pos.le hhg t
       linarith
@@ -178,7 +178,7 @@ theorem pow_four_le_of_rescaled_four_term_bound
       have hkh : k * h ≤ g ^ 2 := by
         rw [hgh]
         exact mul_le_mul_of_nonneg_right hdiag hh_pos.le
-      nlinarith
+      nlinarith only [hg_pos, hhg, hkh]
   calc
     k ^ 4 ≤ g ^ 4 := pow_le_pow_left₀ hk hkg 4
     _ = p00 * p01 * p10 * p11 := hg4
@@ -190,11 +190,11 @@ theorem le_half_sqrt_sum_mul_sum_of_pow_four_le
     (hk : 0 ≤ k) (hp00 : 0 ≤ p00) (hp01 : 0 ≤ p01) (hp10 : 0 ≤ p10) (hp11 : 0 ≤ p11)
     (h4 : k ^ 4 ≤ p00 * p01 * p10 * p11) :
     k ≤ (1 / 2 : ℝ) * Real.sqrt ((p00 + p11) * (p01 + p10)) := by
-  have hs : 4 * (p00 * p11) ≤ (p00 + p11) ^ 2 := by nlinarith [sq_nonneg (p00 - p11)]
-  have hr : 4 * (p01 * p10) ≤ (p01 + p10) ^ 2 := by nlinarith [sq_nonneg (p01 - p10)]
+  have hs : 4 * (p00 * p11) ≤ (p00 + p11) ^ 2 := by linarith [sq_nonneg (p00 - p11)]
+  have hr : 4 * (p01 * p10) ≤ (p01 + p10) ^ 2 := by linarith [sq_nonneg (p01 - p10)]
   have hprod : 16 * (p00 * p01 * p10 * p11) ≤ ((p00 + p11) * (p01 + p10)) ^ 2 := by
     have hmul := mul_le_mul hs hr (by positivity) (sq_nonneg _)
-    nlinarith
+    linarith
   have h16 : (2 * k) ^ 4 ≤ ((p00 + p11) * (p01 + p10)) ^ 2 := by
     calc
       (2 * k) ^ 4 = 16 * k ^ 4 := by ring
@@ -202,8 +202,7 @@ theorem le_half_sqrt_sum_mul_sum_of_pow_four_le
       _ ≤ ((p00 + p11) * (p01 + p10)) ^ 2 := hprod
   have hsq : (2 * k) ^ 2 ≤ (p00 + p11) * (p01 + p10) := by
     have hnonneg : 0 ≤ (p00 + p11) * (p01 + p10) := by positivity
-    nlinarith [sq_nonneg ((2 * k) ^ 2 - (p00 + p11) * (p01 + p10)),
-      show ((2 * k) ^ 2) ^ 2 = (2 * k) ^ 4 by ring]
+    nlinarith only [h4, hprod, hnonneg]
   have h2k : 2 * k ≤ Real.sqrt ((p00 + p11) * (p01 + p10)) := by
     rw [Real.le_sqrt (by linarith) (by positivity)]
     exact hsq
@@ -220,7 +219,7 @@ theorem two_mul_sqrt_mul_le_weighted_sum {s r : ℝ} (hs : 0 ≤ s) (hr : 0 ≤ 
   have hβ : 0 ≤ Real.sqrt 2 + 1 := by linarith
   have hαβ : (Real.sqrt 2 - 1) * (Real.sqrt 2 + 1) = 1 := by
     have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-    nlinarith
+    linarith
   have hsq := sq_nonneg (Real.sqrt (Real.sqrt 2 - 1) * Real.sqrt s -
     Real.sqrt (Real.sqrt 2 + 1) * Real.sqrt r)
   have hexp :
@@ -242,7 +241,7 @@ theorem two_mul_sqrt_mul_le_weighted_sum {s r : ℝ} (hs : 0 ≤ s) (hr : 0 ≤ 
       rw [mul_pow, Real.sq_sqrt hα, Real.sq_sqrt hs]
     have h2 : (Real.sqrt (Real.sqrt 2 + 1) * Real.sqrt r) ^ 2 = (Real.sqrt 2 + 1) * r := by
       rw [mul_pow, Real.sq_sqrt hβ, Real.sq_sqrt hr]
-    nlinarith
+    linarith
   linarith
 
 /-- **Linear Bell-overlap cap from weighted AM-GM:**

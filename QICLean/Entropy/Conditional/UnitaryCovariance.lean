@@ -425,12 +425,14 @@ theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
   have hr : ∀ i, 0 ≤ r i := hA.eigenvalues_nonneg
   have hp : ∀ i, 0 ≤ p i := hB.eigenvalues_nonneg
   have hrsum : ∑ i, r i = 1 := by
-    have htr : A.trace.re = ∑ i, r i := by simpa [cfc_id' ℝ A] using hA.isHermitian.re_trace_cfc id
+    have htr : A.trace.re = ∑ i, r i := by
+      rw [hA.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]
     change (partialTraceLeft (C * C.conjTranspose)).trace.re = 1
     rw [trace_partialTraceLeft, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hC]
   have hpsum : ∑ i, p i = 1 := by
-    have htr : B.trace.re = ∑ i, p i := by simpa [cfc_id' ℝ B] using hB.isHermitian.re_trace_cfc id
+    have htr : B.trace.re = ∑ i, p i := by
+      rw [hB.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]
     change (partialTraceLeft (reshuffle C * (reshuffle C).conjTranspose)).trace.re = 1
     rw [trace_partialTraceLeft, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose,
@@ -446,10 +448,12 @@ theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
   let s := hσ.isHermitian.eigenvalues
   let v := hτ.isHermitian.eigenvalues
   have hstr : ∑ i, s i ≤ 1 := by
-    have htr : σ.trace.re = ∑ i, s i := by simpa [cfc_id' ℝ σ] using hσ.isHermitian.re_trace_cfc id
+    have htr : σ.trace.re = ∑ i, s i := by
+      rw [hσ.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]; exact hσtr
   have hvtr : ∑ i, v i ≤ 1 := by
-    have htr : τ.trace.re = ∑ i, v i := by simpa [cfc_id' ℝ τ] using hτ.isHermitian.re_trace_cfc id
+    have htr : τ.trace.re = ∑ i, v i := by
+      rw [hτ.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]; exact hτtr
   have hh := one_copy_move_unitary_image W r hr hW hrsum p hp hpsum hP
     (star TP * S) s hσ.eigenvalues_nonneg hstr (star TY * V) v hτ.eigenvalues_nonneg hvtr

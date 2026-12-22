@@ -132,8 +132,10 @@ theorem five_le_finrank_mul_rankTwo_pair_of_fullSpan_six_three
   have hM₁ne : M₁ ≠ 0 := fun h0 ↦ bL.ne_zero 1 (Subtype.ext h0)
   have hM_comb_ne : ∀ μ : ℂ, M₀ + μ • M₁ ≠ 0 := fun μ h0 ↦ by
     have hsub : bL 0 + μ • bL 1 = 0 := Subtype.ext h0
-    have h1 := congrArg (fun z ↦ bL.repr z 0) hsub
-    simp [bL.repr_self] at h1
+    have h1 : bL.repr (bL 0 + μ • bL 1) 0 = bL.repr 0 0 := by rw [hsub]
+    rw [LinearEquiv.map_add, LinearEquiv.map_smul, bL.repr_self, bL.repr_self,
+      LinearEquiv.map_zero] at h1
+    simp at h1
   let Ψ : (Ksub × Ksub) →ₗ[ℂ] P₁ :=
     { toFun := fun p ↦ ⟨p.1.val * M₀ + p.2.val * M₁, P₁.add_mem
         (Submodule.subset_span ⟨p.1.val, p.1.property, M₀, hM₀L, rfl⟩)
@@ -277,7 +279,7 @@ theorem five_le_finrank_mul_rankTwo_pair_of_fullSpan_six_three
     have hspan_K : Submodule.span ℂ ({A₁.val, B₁, B₂.val} : Set Ksub) = ⊤ :=
       Submodule.eq_top_of_finrank_eq (by
         have hrg : Set.range ![A₁.val, B₁, B₂.val] = ({A₁.val, B₁, B₂.val} : Set Ksub) := by
-          ext x; simp; tauto
+          simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
         rw [← hrg, finrank_span_eq_card hli, Fintype.card_fin, hK3])
     have hA₁ne : A₁.val.val ≠ 0 := fun h0 ↦ hA₁_ne_zero (Subtype.ext (Subtype.ext h0))
     have hB₁ne' : B₁.val ≠ 0 := fun h0 ↦ hB₁ne (Subtype.ext h0)
@@ -463,7 +465,8 @@ private lemma ten_le_finrank_product_of_four_dimensional_evaluation_span
     have hi : ∀ v : Fin 3 → ℂ, ∑ j' : Fin 2, c (i, j') * (bA j').val v = 0 := fun v ↦
       Fintype.linearIndependent_iff.mp bQ.linearIndependent _ (hval v) i
     have hlin : ∑ j' : Fin 2, c (i, j') • bA j' = 0 := Subtype.ext <| LinearMap.ext fun v ↦ by
-      simpa [smul_eq_mul] using hi v
+      simp only [Submodule.coe_sum, Submodule.coe_smul, LinearMap.sum_apply]
+      exact hi v
     exact Fintype.linearIndependent_iff.mp bA.linearIndependent (fun j' ↦ c (i, j')) hlin j
   have hran_ge4 : 4 ≤ Module.finrank ℂ (LinearMap.range πStar) := by
     have := hf_li.fintype_card_le_finrank

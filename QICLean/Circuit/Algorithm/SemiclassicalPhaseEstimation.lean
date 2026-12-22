@@ -654,7 +654,9 @@ private theorem qftInvMeasureReadout_bijective :
     ((qftInv t m).compIndexEquiv _).trans ((Equiv.uniqueProd _ _).trans
       ((Equiv.sigmaEquivProd (measureLayer t m).Index Unit).trans
         ((Equiv.prodPUnit _).trans (measuredEquiv.trans (encode t)))))
-  exact (show qftInvMeasureReadout t m = e from rfl) ▸ e.bijective
+  have he : qftInvMeasureReadout t m = e := funext fun _ ↦ rfl
+  rw [he]
+  exact e.bijective
 
 private theorem semiclassicalReadout_bijective :
     Function.Bijective (semiclassicalReadout t m) := by

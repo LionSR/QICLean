@@ -283,10 +283,15 @@ theorem bellPauli_mulVec_bellVec (c b : BellBit) :
     (bellPauli c ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) *ᵥ bellVec b =
       zSign (b.1 && c.2) • bellVec (bellBitAdd b c) := by
   rcases c with ⟨cu, cv⟩; rcases b with ⟨bu, bv⟩
-  cases cu <;> cases cv <;> cases bu <;> cases bv <;>
-    ext ⟨i, k⟩ <;> fin_cases i <;> fin_cases k <;>
-    simp [bellPauli, bellVec, bellBitAdd, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
-      Fin.sum_univ_two, Matrix.kroneckerMap_apply]
+  ext ⟨i, k⟩
+  have hentry : ((bellPauli (cu, cv) ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) *ᵥ bellVec (bu, bv)) (i, k)
+      = bellPauli (cu, cv) i 0 * bellVec (bu, bv) (0, k) +
+        bellPauli (cu, cv) i 1 * bellVec (bu, bv) (1, k) := by
+    simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
+  have hnot (a : Bool) : zSign (!a) = -zSign a := by cases a <;> simp
+  rw [hentry, Pi.smul_apply, smul_eq_mul]
+  cases cv <;> cases bv <;> cases bu <;> fin_cases i <;> fin_cases k <;>
+    simp [bellPauli, bellVec, bellBitAdd, hnot, mul_comm]
 
 theorem pauliTensor_mulVec_bellTensorVec {m : ℕ} (c x : Fin m → BellBit) :
     (pauliTensor c ⊗ₖ (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ)) *ᵥ bellTensorVec x =
@@ -376,14 +381,24 @@ theorem extractClifford_conjTranspose_mul_self (s : BellBit) :
 theorem extractClifford_mulVec_bellVec (s b : BellBit) :
     (extractClifford s ⊗ₖ (extractClifford s).map star) *ᵥ bellVec b =
       cliffordPhase s b • bellVec (cliffordAction s b) := by
-  have hcube : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ ^ 3 = (2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by
-    rw [pow_succ, pow_two, inv_sqrt_two_mul_self]
   rcases s with ⟨su, sv⟩; rcases b with ⟨u, v⟩
-  cases su <;> cases sv <;> cases u <;> cases v <;>
-    ext ⟨i, j⟩ <;> fin_cases i <;> fin_cases j <;>
-    simp [extractClifford, cliffordPhase, cliffordAction, bellVec, Matrix.mulVec, dotProduct,
-      Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.kroneckerMap_apply] <;>
-    ring_nf <;> simp [hcube, Complex.I_sq] <;> ring
+  cases su
+  · cases sv <;> simp [extractClifford, cliffordPhase, cliffordAction, Matrix.map_one]
+  -- The two nontrivial matrices are `√2⁻¹ • M`, and their two normalizations combine to `1/2`.
+  have hscale (M : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
+      (((((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • M) ⊗ₖ ((((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • M).map star)) *ᵥ
+          bellVec (u, v)) (i, j) =
+        (2 : ℂ)⁻¹ * ∑ k, ∑ l, M i k * star (M j l) * bellVec (u, v) (k, l) := by
+    rw [← inv_sqrt_two_mul_self]
+    simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
+      Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, star_mul', Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+    simp
+    ring
+  cases sv <;> ext ⟨i, j⟩ <;> simp only [extractClifford] <;> rw [hscale] <;>
+    simp only [Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul] <;>
+    cases u <;> cases v <;> fin_cases i <;> fin_cases j <;>
+    simp [cliffordPhase, cliffordAction, bellVec] <;> ring
 
 /-- Tensor product of `extractClifford (s j)` across `n` qubits. -/
 noncomputable def cliffordTensor {n : ℕ} (s : Fin n → BellBit) :

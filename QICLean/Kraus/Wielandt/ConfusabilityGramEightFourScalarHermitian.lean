@@ -63,7 +63,7 @@ private theorem exists_zero_of_real_cubic {f : ℝ → ℝ} {a c₂ c₁ c₀ : 
     linarith
   have hR2pos : 0 < R ^ 2 := sq_pos_of_pos (by linarith)
   have hRle2 : R ≤ R ^ 2 := by nlinarith
-  have h1le2 : (1 : ℝ) ≤ R ^ 2 := by nlinarith
+  have h1le2 : (1 : ℝ) ≤ R ^ 2 := by linarith
   have hrem : ∀ s : ℝ, |s| = R → |c₂ * s ^ 2 + c₁ * s + c₀| < |a| * R ^ 3 := by
     intro s hs
     have had : 0 < |a| := abs_pos.mpr ha
@@ -77,7 +77,7 @@ private theorem exists_zero_of_real_cubic {f : ℝ → ℝ} {a c₂ c₁ c₀ : 
           (abs_add_le _ _).trans (by linarith [abs_add_le (c₂ * s ^ 2) (c₁ * s)])
       _ = |c₂| * R ^ 2 + |c₁| * R + |c₀| := by rw [abs_mul, abs_mul, hsq, hs]
       _ ≤ (|c₂| + |c₁| + |c₀|) * R ^ 2 := by
-          nlinarith [abs_nonneg c₂, abs_nonneg c₁, abs_nonneg c₀]
+          nlinarith only [hR1, hRle2, abs_nonneg c₁, abs_nonneg c₀]
       _ < |a| * R ^ 3 := by have := mul_lt_mul_of_pos_right hstrict hR2pos; linarith
   have hR_pos := hrem R (abs_of_pos (by linarith))
   have hR_neg := hrem (-R) (by rw [abs_neg, abs_of_pos (by linarith)])
@@ -391,9 +391,9 @@ private lemma exists_hermitian_comb_of_pauli {T : Submodule ℂ Mat4} {L M N : M
     have h0 := sq_nonneg (u₀ 0); have h1 := sq_nonneg (u₀ 1); have h2 := sq_nonneg (u₀ 2)
     exact hu₀ne (funext fun k ↦ by
       fin_cases k
-      · change u₀ 0 = 0; exact sq_eq_zero_iff.mp (by nlinarith)
-      · change u₀ 1 = 0; exact sq_eq_zero_iff.mp (by nlinarith)
-      · change u₀ 2 = 0; exact sq_eq_zero_iff.mp (by nlinarith))
+      · change u₀ 0 = 0; exact sq_eq_zero_iff.mp (by linarith)
+      · change u₀ 1 = 0; exact sq_eq_zero_iff.mp (by linarith)
+      · change u₀ 2 = 0; exact sq_eq_zero_iff.mp (by linarith))
   let nu : ℝ := Real.sqrt (u₀ 0 ^ 2 + u₀ 1 ^ 2 + u₀ 2 ^ 2)
   have hnu : 0 < nu := Real.sqrt_pos.mpr hu₀_pos
   let u : Fin 3 → ℝ := fun k ↦ u₀ k / nu

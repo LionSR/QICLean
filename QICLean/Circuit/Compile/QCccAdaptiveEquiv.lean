@@ -96,7 +96,7 @@ def singleSiteMeasureLayerIndexEquiv {Y : S → Type} [∀ s, Fintype (Y s)]
       have : Subsingleton (((singleSiteMeasureLayer (Y := Y) Γ s₀).onsite ⟨s, hs⟩).Index) := by
         change Subsingleton (KrausFamily.Index
           (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1))
-        simp only [h, ↓reduceIte]; exact inferInstanceAs (Subsingleton PUnit)
+        simp only [h, ↓reduceIte]; exact instSubsingletonPUnit
       exact Subsingleton.elim _ _
   right_inv y := by simp only [↓reduceDIte]; exact cast_cast _ _ _
 

@@ -433,7 +433,7 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
     have hg11_pos : 0 < g₁₁ := by
       by_contra h0; push Not at h0
       have hg11_0 : g₁₁ = 0 := le_antisymm h0 (by positivity)
-      simp only [Δ, hg11_0, zero_mul] at hΔ_pos; nlinarith [sq_nonneg g₁₂]
+      simp only [Δ, hg11_0, zero_mul] at hΔ_pos; linarith [sq_nonneg g₁₂]
     let r₁ : ℝ := Real.sqrt g₁₁; let r₂ : ℝ := Real.sqrt (Δ / g₁₁); let t : ℝ := g₁₂ / r₁
     have hr1_pos : 0 < r₁ := Real.sqrt_pos.mpr hg11_pos
     have hr2_pos : 0 < r₂ := Real.sqrt_pos.mpr (div_pos hΔ_pos hg11_pos)
@@ -448,7 +448,7 @@ theorem exists_common_eigenvector_of_scalar_gramSpan_le_three {T : Submodule ℂ
     let s' : ℝ := s / (r₁ * r₂)
     have hs'_lt : |s'| < 1 := by
       rw [abs_lt]; constructor <;>
-        nlinarith [sq_abs s', show s' ^ 2 < 1 by
+        nlinarith only [show s' ^ 2 < 1 by
           rw [show s' ^ 2 = s ^ 2 / Δ by rw [div_pow, hr1r2_sq], div_lt_one hΔ_pos]; exact hΔ_gt]
     let c₁ : ℝ := d₁ / r₁; let c₂ : ℝ := (d₂ - c₁ * t) / r₂
     have hK_eq : K₁ * K₁ + K₂ * K₂ + ((s' : ℂ) * Complex.I) • (K₁ * K₂ - K₂ * K₁) =

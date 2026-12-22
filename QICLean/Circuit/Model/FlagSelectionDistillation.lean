@@ -196,7 +196,7 @@ private theorem uniform_flag01_tail_le {M : ℕ} (hM : 0 < M) {c : ℝ} (hc : c 
       simp only [g, Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, nsmul_eq_mul]
     have hneg : (M : ℝ) * (1 / 4 - c) < -(∑ j : Fin M, g (b j)) := by linarith
-    nlinarith [mul_pos hMpos hδ]
+    nlinarith only [hlt, hsum_g, mul_pos hMpos hδ]
   have hsum_le : (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c)) ^ 2 ≤
       (M : ℝ) * (3 / 16 : ℝ) * (4 : ℝ) ^ M := by
     calc (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c)) ^ 2
@@ -209,7 +209,7 @@ private theorem uniform_flag01_tail_le {M : ℕ} (hM : 0 < M) {c : ℝ} (hc : c 
   rw [div_le_div_iff₀ h4pos (mul_pos hMpos (sq_pos_of_pos hδ))]
   have hmul : (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c) ^ 2) * (M : ℝ) =
       (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c)) ^ 2 := by ring
-  nlinarith
+  nlinarith only [hMpos, hsum_le]
 
 /-- Single-pair post-measurement branch matrix for outcomes `bA, bB` on
 `bipartiteCopies 2 (flaggedHalf ρ σ)`. -/
@@ -422,7 +422,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     omega
   have h2M_le : M * 2 ≤ n := Nat.div_mul_le_self n 2
   have hm_le_M : m ≤ M := by
-    have : c * (M : ℝ) ≤ (M : ℝ) := by nlinarith
+    have : c * (M : ℝ) ≤ (M : ℝ) := by nlinarith only [hc_lt]
     exact Nat.floor_le_of_le this
   have hk_le_km : k ≤ km := by
     have hNbig : (2 + (r : ℝ) * (1 + c)) / ((r : ℝ) * (c / 2) - (r' : ℝ)) < (n : ℝ) :=
@@ -440,7 +440,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     have hkm_gt : (r : ℝ) * (m : ℝ) - 1 < (km : ℝ) := by
       have := Nat.lt_floor_add_one ((r : ℝ) * (m : ℝ)); linarith
     have hrm_gt : (r : ℝ) * (c * ((n : ℝ) / 2 - 1) - 1) < (r : ℝ) * (m : ℝ) :=
-      mul_lt_mul_of_pos_left (by nlinarith) hrpos
+      mul_lt_mul_of_pos_left (by nlinarith only [hc_pos, hMge, hmge]) hrpos
     have hlt : (k : ℝ) < (km : ℝ) := by linarith
     exact_mod_cast hlt.le
   obtain ⟨Ψ, hLOCC, hΨeq⟩ := hPm

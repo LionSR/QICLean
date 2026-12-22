@@ -37,7 +37,7 @@ theorem two_mul_sub_one_lt_two_mul_sq {q : ℕ} (hq : 1 ≤ q) : 2 * q - 1 < 2 *
 /-- For `q ≥ 1`, `4 * q - 3 < 2 * q ^ 2`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
 theorem four_mul_sub_three_lt_two_mul_sq {q : ℕ} (hq : 1 ≤ q) : 4 * q - 3 < 2 * q ^ 2 := by
-  zify [show 3 ≤ 4 * q by omega]; nlinarith [sq_nonneg ((q : ℤ) - 1)]
+  zify [show 3 ≤ 4 * q by omega]; linarith [sq_nonneg ((q : ℤ) - 1)]
 
 /-- For `q ≥ 1` and `T ≥ 1`, `max (2 * (q - 1)) (q * T + (q - 1)) = q * T + (q - 1)` is at most
 `(2 * q - 1) * T < 2 * q ^ 2 * T`
@@ -200,9 +200,9 @@ private noncomputable def reblockChainPair (W : V → Type) [∀ v, Fintype (W v
     let rF := reblockLayerCirc W (f n) (f (n + 1)) h.choose h.choose_spec.1 hm
     let rB := reblockLayerCirc W (f (n + 1)) (f n) h.choose h.choose_spec.1 fun v ↦
       (hm v).imp Eq.symm fun ⟨c, hc, h1, h2⟩ ↦ ⟨c, hc, h2, h1⟩
-    ((fwd.comp rF).weaken le_rfl (by nlinarith [h.choose_spec.2.1]) (fun _ b ↦
+    ((fwd.comp rF).weaken le_rfl (by linarith [h.choose_spec.2.1]) (fun _ b ↦
       ⟨fun t ht ↦ b t (by omega), b n (by omega), b (n + 1) le_rfl⟩) (Equiv.ext fun _ ↦ by simp),
-      (rB.comp bwd).weaken (by omega) (by nlinarith [h.choose_spec.2.1]) (fun _ b ↦
+      (rB.comp bwd).weaken (by omega) (by linarith [h.choose_spec.2.1]) (fun _ b ↦
       ⟨⟨b (n + 1) le_rfl, b n (by omega)⟩, fun t ht ↦ b t (by omega)⟩) (Equiv.ext fun _ ↦ by simp))
 end Reblock
 
@@ -780,7 +780,7 @@ theorem IsBoundedProtocol.unblock_portRing_of_code {k d B T : ℕ} [NeZero d] (h
           (encodeCircuit (Geometry.ring (M * q)) b).map KrausGate.ev ∘ₗ
           ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z)).toLinearMap ∘ₗ Φ ∘ₗ
             (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm).toLinearMap) :=
-  (h.unblock_ring hM hq).exists_portRing_of_code (by nlinarith) hB a b D hD
+  (h.unblock_ring hM hq).exists_portRing_of_code (by nlinarith only [hM, hq]) hB a b D hD
 end WithDecEq
 
 /-- **Unblocking an exact conversion on the ring.** If the `q`-blocked state `ρ` converts into the

@@ -250,7 +250,7 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
     have hceil := (Nat.ceil_lt_add_one (by positivity : 0 ≤ 100 * (D : ℝ) ^ 12 / (c * rho))).le
     have hpower : (1 : ℝ) ≤ Z ^ PN := one_le_pow₀ hZ
     dsimp only [CN]
-    nlinarith only [hceil, hNcost, hpower]
+    linarith only [hceil, hNcost, hpower]
   have hcount : (count : ℝ) ≤ CM * Z ^ PM := by
     change ((D ^ 6 * s ^ 3 : ℕ) : ℝ) ≤ _
     push_cast

@@ -82,13 +82,13 @@ theorem not_exists_two_pos_of_gram_eq {A B : Matrix (Fin 4) (Fin 4) ℝ}
       minkowskiForm_symm v' u', huv'] at h1
     have h2 : minkowskiForm (α • u' + β • v') v' = 0 := by rw [h, minkowskiForm_zero_left]
     rw [minkowskiForm_add_left, minkowskiForm_smul_left, minkowskiForm_smul_left, huv'] at h2
-    exact ⟨by nlinarith, by nlinarith⟩
+    exact ⟨by nlinarith only [huu', h1], by nlinarith⟩
   exact not_exists_two_dim_nonneg hli fun α β ↦ by
     rw [minkowskiForm_add_left, minkowskiForm_add_right, minkowskiForm_add_right,
       minkowskiForm_smul_left, minkowskiForm_smul_right, minkowskiForm_smul_left,
       minkowskiForm_smul_right, minkowskiForm_smul_left, minkowskiForm_smul_right,
       minkowskiForm_smul_left, minkowskiForm_smul_right, minkowskiForm_symm v' u', huv']
-    nlinarith [sq_nonneg α, sq_nonneg β]
+    nlinarith only [huu', hvv', sq_nonneg α, sq_nonneg β]
 
 private theorem isMinkowskiSelfAdjoint_metric_mul_gram (R : Matrix (Fin 4) (Fin 4) ℝ) :
     IsMinkowskiSelfAdjoint (minkowskiMetric * (R * minkowskiMetric * R.transpose)) := by
@@ -157,7 +157,7 @@ private theorem lorentz_transpose_preserves_futureCone {K : Matrix (Fin 4) (Fin 
   have hK_sp : K 1 0 ^ 2 + K 2 0 ^ 2 + K 3 0 ^ 2 ≤ K 0 0 ^ 2 := by linarith
   have hcs : (K 1 0 * v 1 + K 2 0 * v 2 + K 3 0 * v 3) ^ 2 ≤
       (K 1 0 ^ 2 + K 2 0 ^ 2 + K 3 0 ^ 2) * (v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2) := by
-    nlinarith [sq_nonneg (K 1 0 * v 2 - K 2 0 * v 1), sq_nonneg (K 1 0 * v 3 - K 3 0 * v 1),
+    linarith [sq_nonneg (K 1 0 * v 2 - K 2 0 * v 1), sq_nonneg (K 1 0 * v 3 - K 3 0 * v 1),
       sq_nonneg (K 2 0 * v 3 - K 3 0 * v 2)]
   have hbound : (K 1 0 * v 1 + K 2 0 * v 2 + K 3 0 * v 3) ^ 2 ≤ (K 0 0 * v 0) ^ 2 := by
     calc (K 1 0 * v 1 + K 2 0 * v 2 + K 3 0 * v 3) ^ 2
@@ -245,7 +245,7 @@ private theorem orthochronous_sign_choice {K : Matrix (Fin 4) (Fin 4) ℝ}
       Fin.sum_univ_four, Fin.isValue, Fin.reduceEq, ↓reduceIte, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
       Matrix.tail_cons] at h00
-    nlinarith [sq_nonneg (K 0 1), sq_nonneg (K 0 2), sq_nonneg (K 0 3)]
+    linarith [sq_nonneg (K 0 1), sq_nonneg (K 0 2), sq_nonneg (K 0 3)]
   have h00_ne : K 0 0 ≠ 0 := by intro h0; rw [h0] at h00_sq; norm_num at h00_sq
   rcases lt_or_gt_of_ne h00_ne with hneg | hpos
   · refine ⟨-K, ?_, ?_, fun G ↦ ?_⟩
@@ -546,12 +546,12 @@ private theorem gram_case_realJordanTwo {R X : Matrix (Fin 4) (Fin 4) ℝ}
         rw [minkowskiForm_eq]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-        nlinarith)
+        linarith)
     rw [hBquad, hs_pos] at h
     simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at h
     have hat : a * t = -1 := mul_div_cancel₀ (-1) hlt.ne
-    nlinarith
+    linarith
   have hd₂_le : d₂ ≤ a := by
     by_contra hlt; push Not at hlt
     let t : ℝ := 1 / (d₂ - a) + 1
@@ -571,7 +571,7 @@ private theorem gram_case_realJordanTwo {R X : Matrix (Fin 4) (Fin 4) ℝ}
     have ht_gt : 1 < t := by
       have : 0 < 1 / (d₂ - a) := div_pos zero_lt_one (sub_pos.mpr hlt)
       linarith
-    nlinarith
+    nlinarith only [hlt, h, hdt]
   have hd₃_le : d₃ ≤ a := by
     by_contra hlt; push Not at hlt
     let t : ℝ := 1 / (d₃ - a) + 1
@@ -591,7 +591,7 @@ private theorem gram_case_realJordanTwo {R X : Matrix (Fin 4) (Fin 4) ℝ}
     have ht_gt : 1 < t := by
       have : 0 < 1 / (d₃ - a) := div_pos zero_lt_one (sub_pos.mpr hlt)
       linarith
-    nlinarith
+    nlinarith only [hlt, h, hdt]
   have hAB : (K * R) * minkowskiMetric * (K * R).transpose = B := by
     calc (K * R) * minkowskiMetric * (K * R).transpose
         = K * (R * minkowskiMetric * R.transpose) * K.transpose := by

@@ -491,7 +491,7 @@ theorem probabilityEntropy_le_of_geometricRankTailBounds
     apply (le_div_iff₀ hden).2
     rw [hgeom_product]
     have hn : 0 ≤ θ * θ ^ M := mul_nonneg hθ0 (pow_nonneg hθ0 M)
-    nlinarith
+    linarith
   have hstart :
       Real.log (((D ^ (a + 0)) : ℕ) : ℝ) =
         (a : ℝ) * Real.log (D : ℝ) := by
@@ -593,7 +593,7 @@ private theorem exists_cubic_dyadic_rank_majorant
     rw [hlogbase]
     have hi : 0 ≤ (i : ℝ) := Nat.cast_nonneg i
     dsimp only [u] at hu ⊢
-    nlinarith
+    nlinarith only [hlog2le, hlogq, hlogg]
   have hlogDi (i : ℕ) : log (D i : ℝ) ≤
       K * u ^ 3 * ((i : ℝ) + 1) ^ 3 := by
     calc
@@ -635,7 +635,7 @@ private theorem exists_cubic_dyadic_rank_majorant
         mul_le_mul_of_nonneg_left hi (by positivity : 0 ≤ K * u ^ 3)
     have hfinal := mul_le_mul_of_nonneg_right hcoef
       (by positivity : 0 ≤ ((i : ℝ) + 1) ^ 3)
-    nlinarith [hlogDi i]
+    linarith [hlogDi i]
   have hDpos (j : ℕ) : 0 < (D j : ℝ) := by
     exact_mod_cast (Nat.zero_lt_one.trans_le (hD j))
   have hrpos : 0 < (r : ℝ) := by
@@ -648,7 +648,7 @@ private theorem exists_cubic_dyadic_rank_majorant
       log_mul hrpos.ne' (pow_pos (hDpos 0) _).ne',
       log_mul hrpos.ne' (by positivity), log_pow, log_pow, log_pow]
     push_cast
-    nlinarith
+    linarith
   have hleftpos : 0 < ((r * D 0 ^ 24 * D i ^ 2 : ℕ) : ℝ) := by
     push_cast
     exact mul_pos (mul_pos hrpos (pow_pos (hDpos 0) _)) (pow_pos (hDpos i) _)
@@ -703,7 +703,7 @@ theorem probabilityEntropy_le_of_logarithmic_rank_tail_bounds
         mul_le_mul_of_nonneg_right hBupper hlog2.le
       _ = 26 * K * u ^ 3 + 2 * Real.log 2 := by
         rw [add_mul, div_mul_cancel₀ _ hlog2.ne']
-  nlinarith only [hraw, hcoefficient]
+  linarith only [hraw, hcoefficient]
 
 end Entropy
 

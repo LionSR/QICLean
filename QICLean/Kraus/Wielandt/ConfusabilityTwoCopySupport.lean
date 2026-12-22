@@ -216,7 +216,7 @@ theorem exists_mem_wordSpan_one_mul_proj_rank_le {ι : Type*} [Fintype ι]
   have hL_ge : D + m - 1 ≤ Module.finrank ℂ L := by
     have hsum : m * D ≤ Module.finrank ℂ L + Module.finrank ℂ (LinearMap.ker ev) := by omega
     zify [hm, show 1 ≤ D by omega, show 1 ≤ D + m by omega] at hker_le hsum ⊢
-    nlinarith
+    linarith
   by_contra hall; push Not at hall
   have hL_rank : ∀ M ∈ L, M ≠ 0 → r < M.rank := by
     rintro _ ⟨B, hB, rfl⟩ hne
@@ -418,7 +418,7 @@ theorem twoCopySupport_rank_bounds {ι : Type*} [Fintype ι]
   have hquad : 2 ≤ (M.rank - 2) * (Y.rank - 2) := by
     zify [show 1 ≤ M.rank by omega, show 1 ≤ Y.rank by omega, show 2 ≤ M.rank by omega,
       show 2 ≤ Y.rank by omega] at hineq ⊢
-    nlinarith
+    linarith
   have hmax : 4 ≤ max M.rank Y.rank := by
     by_contra hlt
     have hm3 : max M.rank Y.rank ≤ 3 := by omega

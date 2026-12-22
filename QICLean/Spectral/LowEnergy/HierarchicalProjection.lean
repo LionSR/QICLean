@@ -169,7 +169,7 @@ theorem norm_sub_mul_sq_le_of_isStarProjection {P : Matrix ι ι ℂ} (hP : IsSt
   rw [hsplit, ← sq_abs, abs_norm, sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
     horth]
   have := pow_le_pow_left₀ (norm_nonneg _) hcontr 2
-  nlinarith
+  linarith
 
 end Projection
 
@@ -203,7 +203,7 @@ theorem norm_inv_norm_smul_toEuclideanLin_sub_sq_le {Q : Matrix ι ι ℂ}
         Complex.conj_re, hre]
       field_simp
     rw [norm_sub_sq (𝕜 := ℂ), RCLike.re_to_complex, hu, hinner, hψ]
-    nlinarith
+    nlinarith only [hsplit, ht0]
 
 /-- **The normalized image under two projections**, arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 686–689. If `P`, `P'` are commuting orthogonal projections that each move the unit
@@ -221,7 +221,7 @@ theorem norm_inv_norm_smul_toEuclideanLin_mul_sub_le_two_mul {P P' : Matrix ι �
   have h3 := pow_le_pow_left₀ (norm_nonneg _) h 2
   have h4 := pow_le_pow_left₀ (norm_nonneg _) h' 2
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp ?_
-  nlinarith
+  linarith
 
 /-- **Nested projections.** Let `P ≤ Q` be orthogonal projections, `P Q = P`, let `ψ` be a unit
 vector and `ψ' = Q ψ / ‖Q ψ‖`. Then
@@ -261,9 +261,9 @@ theorem norm_sub_sq_le_of_mul_eq {P Q : Matrix ι ι ℂ} (hP : IsStarProjection
     have hPv : ‖toEuclideanLin P ψ‖ = ‖v‖ * ‖toEuclideanLin P u‖ := by
       rw [hPψ, hPvu, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_norm]
     rw [hPv] at hsP
-    have hs1 : ‖toEuclideanLin P u‖ ^ 2 ≤ 1 := by nlinarith [sq_nonneg ‖u - toEuclideanLin P u‖]
-    have ht1 : ‖v‖ ^ 2 ≤ 1 := by nlinarith [sq_nonneg ‖ψ - v‖]
-    nlinarith [mul_nonneg (sub_nonneg.mpr hs1) (sub_nonneg.mpr ht1)]
+    have hs1 : ‖toEuclideanLin P u‖ ^ 2 ≤ 1 := by linarith [sq_nonneg ‖u - toEuclideanLin P u‖]
+    have ht1 : ‖v‖ ^ 2 ≤ 1 := by linarith [sq_nonneg ‖ψ - v‖]
+    linarith [mul_nonneg (sub_nonneg.mpr hs1) (sub_nonneg.mpr ht1)]
 
 end Normalization
 
@@ -556,8 +556,8 @@ theorem levelDeficiency_le {ε a s : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (ha 
     have hb := levelDeficiency_nonneg hε0.le ha s m
     have hstep : ε + a * levelDeficiency ε a s m ≤
         (1 + a * ∑ j ∈ Finset.range m, a ^ j) * ε ^ (s ^ m) := by
-      nlinarith [mul_le_mul_of_nonneg_left ih ha]
-    have hC1 : 1 ≤ 1 + a * ∑ j ∈ Finset.range m, a ^ j := by nlinarith
+      linarith [mul_le_mul_of_nonneg_left ih ha]
+    have hC1 : 1 ≤ 1 + a * ∑ j ∈ Finset.range m, a ^ j := by nlinarith only [ha, hC]
     rw [levelDeficiency_succ, hsum]
     calc (ε + a * levelDeficiency ε a s m) ^ s
         ≤ ((1 + a * ∑ j ∈ Finset.range m, a ^ j) * ε ^ (s ^ m)) ^ s :=
@@ -608,7 +608,7 @@ theorem quarter_le_one_sub_inv_pow {h : ℕ} (hh : 2 ≤ h) :
       one_div_le_one_div_of_le (by norm_num) (by linarith)
     linarith
   rw [pow_succ]
-  nlinarith [hexp.trans hpow]
+  nlinarith only [hpow, hexp, hlast]
 
 /-- **The bound after `h` levels**, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 705–707:
 with `s = 1 - 1/h`, `b_h ≤ (2ʰ - 1) ε^{(1 - 1/h)^h}`. For `N = 2ʰ` sites this is below

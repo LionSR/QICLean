@@ -135,18 +135,18 @@ private lemma succShot_rank_arith {x y w : ℕ} (hxpos : 1 ≤ x) (hypos : 1 ≤
   have hx3 : 3 ≤ x := by
     by_contra hlt
     rw [show x - 2 = 0 by omega, zero_mul, add_zero] at hineq
-    zify [hxpos, hypos] at hineq; nlinarith
+    zify [hxpos, hypos] at hineq; linarith
   have hy3 : 3 ≤ y := by
     by_contra hlt
     rw [show y - 2 = 0 by omega, mul_zero, add_zero] at hineq
-    zify [hxpos, hypos] at hineq; nlinarith
+    zify [hxpos, hypos] at hineq; linarith
   set a : ℕ := x - 3; set b : ℕ := y - 3
   have hquad : 4 ≤ a * b := by
     zify [show 1 ≤ x by omega, show 1 ≤ y by omega, show 2 ≤ x by omega,
       show 2 ≤ y by omega] at hineq
     have ha' : (a : ℤ) = (x : ℤ) - 3 := by omega
     have hb' : (b : ℤ) = (y : ℤ) - 3 := by omega
-    zify; rw [ha', hb']; nlinarith
+    zify; rw [ha', hb']; linarith
   have hmax : 5 ≤ max x y := by
     by_contra hlt
     have hm4 : max x y ≤ 4 := by omega
@@ -156,12 +156,12 @@ private lemma succShot_rank_arith {x y w : ℕ} (hxpos : 1 ≤ x) (hypos : 1 ≤
   have hsum : 10 ≤ x + y := by
     by_contra hlt
     have hsq : (a + b) ^ 2 ≤ 3 ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by zify; nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
+    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by zify; linarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
     omega
   have hw9 : 9 ≤ w := by
     zify [hxpos, hypos] at hcod
     have hsumz : (10 : ℤ) ≤ (x : ℤ) + (y : ℤ) := by exact_mod_cast hsum
-    exact_mod_cast (show (9 : ℤ) ≤ (w : ℤ) by nlinarith)
+    exact_mod_cast (show (9 : ℤ) ≤ (w : ℤ) by linarith)
   exact ⟨hmax, hw9⟩
 
 /-! ### Block-diagonal and twin-block regularized vanishing -/

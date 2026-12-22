@@ -636,7 +636,7 @@ theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule 
     have hj := congrFun (congrFun hdiag j) j; have h0 := congrFun (congrFun hdiag 0) 0
     simp only [diagonal_apply_eq, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one] at hj h0
     have hsq : p j ^ 2 = p 0 ^ 2 := by exact_mod_cast hj.trans h0.symm
-    nlinarith [hp_pos j, hp_pos 0]
+    nlinarith only [hsq, hp_pos j, hp_pos 0]
   have hA₁'' : stackMat4 0 1 ∈ K' := by
     have hEq : ((p 0 : ℂ)⁻¹) • stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) = stackMat4 0 1 := by
       have hp0 : (p 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hp_pos 0).ne'

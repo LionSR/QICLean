@@ -234,9 +234,9 @@ private theorem friedrichs_anticommutator_reduced
     · have hSpos : 0 < S := lt_of_le_of_ne hS (Ne.symm hS0)
       have hsq : S ^ 2 ≤ ‖x + y‖ ^ 2 * ‖v‖ ^ 2 := by
         dsimp [S]
-        nlinarith
+        nlinarith only [hinnerNorm]
       dsimp [S] at hSpos ⊢
-      nlinarith
+      nlinarith only [hsumNorm, hSpos, hsq]
   have hav : RCLike.re (⟪a, v⟫_ℂ) = ‖a‖ ^ 2 := by
     change RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) = ‖Uᗮ.starProjection v‖ ^ 2
     exact Uᗮ.re_inner_starProjection_eq_normSq v
@@ -249,7 +249,7 @@ private theorem friedrichs_anticommutator_reduced
   change ‖v‖ ^ 2 = ‖y‖ ^ 2 + ‖b‖ ^ 2 at hpythV
   have hdiagLower :
       (1 - η) * ‖v‖ ^ 2 ≤ ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
-    nlinarith [hsumProj]
+    linarith [hsumProj]
   let e := a + b
   have hev : RCLike.re (⟪e, v⟫_ℂ) = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
     dsimp [e]
@@ -269,12 +269,12 @@ private theorem friedrichs_anticommutator_reduced
       simp [a, b, e]
     · have hvpos : 0 < ‖v‖ := lt_of_le_of_ne hvNorm (Ne.symm hv0)
       have hQsq : (‖a‖ ^ 2 + ‖b‖ ^ 2) ^ 2 ≤ ‖e‖ ^ 2 * ‖v‖ ^ 2 := by
-        nlinarith
+        nlinarith only [hinnerE]
       have hcQ := mul_le_mul_of_nonneg_left hdiagLower hQ
       have hmul :
           ((1 - η) * (‖a‖ ^ 2 + ‖b‖ ^ 2)) * ‖v‖ ^ 2 ≤
             ‖e‖ ^ 2 * ‖v‖ ^ 2 := by
-        nlinarith
+        linarith
       exact (mul_le_mul_iff_of_pos_right (sq_pos_of_pos hvpos)).mp hmul
   have hconj : RCLike.re (⟪b, a⟫_ℂ) = RCLike.re (⟪a, b⟫_ℂ) := by
     rw [← inner_conj_symm a b, RCLike.conj_re]
@@ -285,7 +285,7 @@ private theorem friedrichs_anticommutator_reduced
   rw [hconj]
   have heExpand : ‖e‖ ^ 2 = ‖a‖ ^ 2 + 2 * RCLike.re (⟪a, b⟫_ℂ) + ‖b‖ ^ 2 := by
     exact norm_add_sq a b
-  nlinarith [heSq]
+  linarith [heSq]
 
 private theorem friedrichs_anticommutator_of_le_one
     (U V : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η) (hηle : η ≤ 1)

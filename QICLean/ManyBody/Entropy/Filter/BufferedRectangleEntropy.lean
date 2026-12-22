@@ -93,9 +93,9 @@ theorem cutLogBudget_le_card {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ 
     have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1 : ℝ) ≤
         (q : ℝ) ^ (1 + 2 * R * (R + 1)) := by
       exact_mod_cast supportDim_le hq X
-    have he : 1 ≤ Real.exp 1 := by nlinarith [Real.add_one_le_exp (1 : ℝ)]
+    have he : 1 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
     have hl : 0 ≤ Real.log (Real.exp 1 * Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1) :=
-      Real.log_nonneg (by nlinarith)
+      Real.log_nonneg (by nlinarith only [h1, he])
     simp only [Function.comp_apply]
     have := Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left h2 (Real.exp_pos 1).le)
     exact pow_le_pow_left₀ hl this 2
@@ -185,7 +185,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   have hm1 : 1 ≤ m := by
     refine (Nat.le_div_iff_mul_le hD).mpr ?_
     have : D ≤ Cpad - 1 := by omega
-    nlinarith
+    nlinarith only [hr, this]
   have hmD : m * D ≤ (Cpad - 1) * r := Nat.div_mul_le_self _ _
   have hdle : ∀ j < m, d j ≤ Cpad * r := by
     intro j hj
@@ -270,7 +270,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
       (sq_nonneg (Real.log (Real.exp 1 * (q : ℝ) ^ v)))
     have hKL := mul_nonneg hK (sq_nonneg (Real.log (Real.exp 1 * (q : ℝ) ^ v)))
     simp only [K', bufferBudgetConst]
-    nlinarith [hc1 j]
+    linarith [hc1 j]
   -- the hypotheses of the finite-dimensional discount
   have hT : ∀ i j, i ≤ j → T i ⊆ T j := by
     intro i j hij
@@ -344,7 +344,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
     have hnum : 0 ≤ 4 * K * ((q : ℝ) ^ (2 * v) * J) := by positivity
     have h1 : 32 * K * (q : ℝ) ^ (2 * v) * J ≤ Zmin * Δ := (div_le_iff₀ hΔ).mp hZE
     rw [mul_div_assoc', div_le_div_iff₀ hZpos two_pos]
-    nlinarith
+    nlinarith only [hΔ, hZ, h1]
   have hu : ∀ j < m, a j / (1 - a j) ≤ Entropy.tailRadius (J / Δ)
       (Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
         (Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ S)) := fun j hj ↦ by
@@ -393,7 +393,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
     have hlog2 : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
     have : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
     have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    nlinarith
+    nlinarith only [hmr, hlog2]
   -- conclusion
   have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hE1 : 0 ≤ 1024 * Real.exp 1 * (J / Δ) * K' := by positivity
@@ -526,6 +526,6 @@ theorem cutLogBudget_stripInterval_le_mul {q w : ℕ} (hq : 1 ≤ q) (hw : 1 ≤
   have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw
   refine (ManyBody.cutLogBudget_stripInterval_le hq L w R a b).trans ?_
   simp only [stripBudgetConst, Nat.cast_mul]
-  nlinarith
+  linarith
 
 end ManyBody

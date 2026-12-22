@@ -105,7 +105,7 @@ def su2HomeomorphSphere3 : SU(2) ≃ₜ Sphere3 where
       have hsq : ‖x‖ ^ 2 = 1 := by
         rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_four]
         simpa [x] using (su2_entry_relations U).2.2
-      nlinarith [norm_nonneg x]⟩
+      nlinarith only [hsq, norm_nonneg x]⟩
   invFun v :=
     ⟨!![(v.val 0 : ℂ) + (v.val 1 : ℂ) * Complex.I, -(v.val 2 : ℂ) + (v.val 3 : ℂ) * Complex.I;
         (v.val 2 : ℂ) + (v.val 3 : ℂ) * Complex.I, (v.val 0 : ℂ) - (v.val 1 : ℂ) * Complex.I], by
@@ -115,8 +115,8 @@ def su2HomeomorphSphere3 : SU(2) ≃ₜ Sphere3 where
       rw [Matrix.mem_specialUnitaryGroup_iff]
       refine ⟨(Matrix.mem_unitaryGroup_iff').mpr ?_, ?_⟩
       · ext i j; fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;>
-          simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply] <;> nlinarith [hsq]
-      · rw [Matrix.det_fin_two_of]; refine Complex.ext ?_ ?_ <;> simp <;> nlinarith [hsq]⟩
+          simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply] <;> linarith [hsq]
+      · rw [Matrix.det_fin_two_of]; refine Complex.ext ?_ ?_ <;> simp <;> linarith [hsq]⟩
   left_inv U := by
     obtain ⟨h11, h01, _⟩ := su2_entry_relations U; apply Subtype.ext; ext i j
     fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;> simp [h01, h11]
@@ -217,7 +217,7 @@ private lemma exists_homotopic_in_planes :
         rw [show W q - (γ q.2 : Euc4) = (q.1 : ℝ) • (v q.2 - (γ q.2 : Euc4)) by
           simp only [W, sub_smul, one_smul, smul_sub]; abel, norm_smul,
             Real.norm_of_nonneg q.1.prop.1]
-        nlinarith [hv_dist q.2, q.1.property.2, norm_nonneg (v q.2 - (γ q.2 : Euc4))]
+        nlinarith only [hv_dist q.2, q.1.property.2, norm_nonneg (v q.2 - (γ q.2 : Euc4))]
       rw [h0, zero_sub, norm_neg, mem_sphere_zero_iff_norm.mp (γ q.2).property] at hlt; linarith
     have hv_pos (t : unitInterval) : 0 < ‖v t‖ := by simpa [W] using hW_pos (1, t)
     refine ⟨⟨⟨fun t => normSphere3 (v t) (hv_pos t), continuous_normSphere3 (by fun_prop) hv_pos⟩,

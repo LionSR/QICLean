@@ -117,11 +117,11 @@ theorem phaseError_mul_exp_le {R : ℝ} (hR : 0 ≤ R) (hR1 : R ≤ 1) (u : ℝ)
     exact mul_le_mul hs hs (abs_nonneg _) (Real.exp_pos _).le
   have he1 : Real.exp (Real.pi * |u|) * Real.exp (-u ^ 2) ≤ Real.exp (Real.pi ^ 2) := by
     rw [← Real.exp_add]; apply Real.exp_le_exp.2
-    nlinarith [sq_nonneg (|u| - Real.pi / 2), sq_abs u, Real.pi_pos]
+    nlinarith only [sq_abs u]
   have he2 : Real.exp (2 * (Real.pi * |u|)) * Real.exp (-u ^ 2) ≤ Real.exp (Real.pi ^ 2) := by
     rw [← Real.exp_add]; apply Real.exp_le_exp.2
-    nlinarith [sq_nonneg (|u| - Real.pi), sq_abs u]
-  have hR2 : R ^ 2 ≤ R := by nlinarith
+    linarith [sq_nonneg (|u| - Real.pi), sq_abs u]
+  have hR2 : R ^ 2 ≤ R := by nlinarith only [hR, hR1]
   have hE := Real.exp_pos (-u ^ 2)
   calc (4 * |Real.sinh (Real.pi * u)| * R + 4 * Real.sinh (Real.pi * u) ^ 2 * R ^ 2) *
         Real.exp (-u ^ 2)
@@ -287,7 +287,7 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
           _ = 2 := by norm_num
       calc ‖f (u * I) - p‖ * Real.exp (-u ^ 2) ≤ 2 * 1 := by
             gcongr
-            exact Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg u])
+            exact Real.exp_le_one_iff.2 (by linarith [sq_nonneg u])
         _ ≤ K1 := by linarith
   -- the line `Re z = b` and the strip bound
   have hFstrip : ∀ z : ℂ, |z.re| ≤ b → ‖F z‖ ≤ K1 := by
@@ -295,14 +295,14 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
     have h1 := hnarrow z hz
     have hz2 : z.re ^ 2 - z.im ^ 2 ≤ 1 / 64 := by
       have : z.re ^ 2 ≤ b ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hz 2
-      have : b ^ 2 ≤ 1 / 64 := by nlinarith
-      nlinarith [sq_nonneg z.im]
+      have : b ^ 2 ≤ 1 / 64 := by nlinarith only [hb0, hb8]
+      linarith [sq_nonneg z.im]
     have hexp : Real.exp (z.re ^ 2 - z.im ^ 2) ≤ Real.exp 1 :=
       Real.exp_le_exp.2 (hz2.trans (by norm_num))
     have hE1 : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
     have hE2 : Real.exp 1 * Real.exp 1 ≤ Real.exp (Real.pi ^ 2) := by
       rw [← Real.exp_add]; apply Real.exp_le_exp.2
-      nlinarith [Real.two_le_pi]
+      nlinarith only [Real.two_le_pi]
     calc ‖F z‖ = ‖f z - p‖ * Real.exp (z.re ^ 2 - z.im ^ 2) := by
           simp only [F, norm_mul, hnormexp]
       _ ≤ (Real.exp 1 + 1) * Real.exp 1 := by
@@ -311,7 +311,7 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
             _ ≤ Real.exp 1 + 1 := by
               gcongr
               rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp]; exact hp1
-      _ ≤ K1 := by simp only [K1]; nlinarith
+      _ ≤ K1 := by simp only [K1]; nlinarith only [hE1, hE2]
   -- three lines on `0 ≤ Re z ≤ b`
   have hthree : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ b / 2 → ‖F z‖ ≤ K1 * √m' := by
     intro z hz0 hz1
@@ -368,7 +368,7 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
       have : -(z ^ 2).re ≤ ‖z‖ ^ 2 := by
         have := abs_re_le_norm (z ^ 2); rw [norm_pow] at this
         linarith [neg_abs_le (z ^ 2).re]
-      have : ‖z‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg z]
+      have : ‖z‖ ^ 2 ≤ 1 := by nlinarith only [hb8, hzn, norm_nonneg z]
       simp only [neg_re]; linarith
     calc ‖F z‖ * Real.exp (-(z ^ 2)).re ≤ (K1 * √m') * Real.exp 1 :=
           mul_le_mul (hthree' z hre) hexp (Real.exp_pos _).le (by positivity)
@@ -410,7 +410,7 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
             rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt hp0.le]; ring
       have hbound : ‖(p : ℂ) + t * D‖ ≤ p + 8 * Real.pi ^ 2 * t ^ 2 * R ^ 2 := by
         rw [← pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero, hsq]
-        nlinarith [sq_nonneg (8 * Real.pi ^ 2 * t ^ 2 * R ^ 2)]
+        linarith [sq_nonneg (8 * Real.pi ^ 2 * t ^ 2 * R ^ 2)]
       linarith
   -- assemble
   have hRe : (f t).re = p + Rm.re := by rw [hft]; simp [hReD]

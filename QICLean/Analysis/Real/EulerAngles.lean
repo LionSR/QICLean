@@ -190,7 +190,7 @@ lemma exists_cos_sin {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) :
     ∃ θ : ℝ, Real.cos θ = c ∧ Real.sin θ = s := by
   have hn : ‖(⟨c, s⟩ : ℂ)‖ = 1 := by
     rw [Complex.norm_def, Complex.normSq_mk,
-      show c * c + s * s = 1 by nlinarith only [h]]
+      show c * c + s * s = 1 by linarith only [h]]
     simp
   have hz : (⟨c, s⟩ : ℂ) ≠ 0 := Complex.ne_zero_of_norm_eq_one hn
   exact ⟨Complex.arg (⟨c, s⟩ : ℂ), by rw [Complex.cos_arg hz, hn]; simp,
@@ -252,7 +252,7 @@ lemma so3_euler_decomp (M : Matrix (Fin 3) (Fin 3) ℝ)
   have hc22 : M 0 2 * M 0 2 + M 1 2 * M 1 2 + M 2 2 * M 2 2 = 1 := by
     have := col 2 2; rwa [ite_eq_left rfl] at this
   have hbound : M 2 2 ^ 2 ≤ 1 := by
-    nlinarith only [hr22, sq_nonneg (M 2 0), sq_nonneg (M 2 1)]
+    linarith only [hr22, sq_nonneg (M 2 0), sq_nonneg (M 2 1)]
   set sβ := Real.sqrt (1 - M 2 2 ^ 2) with hsβdef
   have hsβsq : sβ ^ 2 = 1 - M 2 2 ^ 2 := by
     rw [hsβdef, Real.sq_sqrt (by nlinarith only [hbound])]
@@ -265,9 +265,9 @@ lemma so3_euler_decomp (M : Matrix (Fin 3) (Fin 3) ℝ)
       rw [this] at hsβsq
       linarith only [hsβsq]
     have hz20 : M 2 0 = 0 := by
-      nlinarith only [hr22, h22sq, sq_nonneg (M 2 0), sq_nonneg (M 2 1)]
+      nlinarith only [hr22, h22sq]
     have hz21 : M 2 1 = 0 := by
-      nlinarith only [hr22, h22sq, sq_nonneg (M 2 0), sq_nonneg (M 2 1)]
+      nlinarith only [hr22, h22sq]
     have hz02 : M 0 2 = 0 := by
       nlinarith only [hc22, h22sq, sq_nonneg (M 0 2), sq_nonneg (M 1 2)]
     have hz12 : M 1 2 = 0 := by
@@ -277,7 +277,7 @@ lemma so3_euler_decomp (M : Matrix (Fin 3) (Fin 3) ℝ)
       rw [ite_eq_left rfl] at this
       nlinarith only [this, hz20]
     obtain ⟨α, hcosα, hsinα⟩ :=
-      exists_cos_sin (c := M 0 0) (s := M 1 0) (by nlinarith only [hcol0])
+      exists_cos_sin (c := M 0 0) (s := M 1 0) (by linarith only [hcol0])
     refine ⟨α, β, 0, ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -295,10 +295,10 @@ lemma so3_euler_decomp (M : Matrix (Fin 3) (Fin 3) ℝ)
   · have hsβne : sβ ≠ 0 := hs
     obtain ⟨α, hcosα, hsinα⟩ := exists_cos_sin (c := -M 1 2 / sβ) (s := M 0 2 / sβ) (by
       rw [div_pow, div_pow, ← add_div, div_eq_one_iff_eq (pow_ne_zero 2 hsβne)]
-      nlinarith only [hc22, hsβsq])
+      linarith only [hc22, hsβsq])
     obtain ⟨γ, hcosγ, hsinγ⟩ := exists_cos_sin (c := M 2 1 / sβ) (s := M 2 0 / sβ) (by
       rw [div_pow, div_pow, ← add_div, div_eq_one_iff_eq (pow_ne_zero 2 hsβne)]
-      nlinarith only [hr22, hsβsq])
+      linarith only [hr22, hsβsq])
     refine ⟨α, β, γ, ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -314,7 +314,7 @@ lemma so3_euler_decomp (M : Matrix (Fin 3) (Fin 3) ℝ)
         | linear_combination M 0 1 * hsβsq + cof10 - M 2 2 * cof01
         | linear_combination M 1 0 * hsβsq + cof01 - M 2 2 * cof10
         | linear_combination M 1 1 * hsβsq + cof11 + M 2 2 * cof00
-        | nlinarith only [hsβsq, hr22, hc22]
+        | linarith only [hsβsq, hr22, hc22]
 
 /-! ### The spin-½ cover is onto `SO(3)` -/
 

@@ -513,7 +513,7 @@ private theorem poissonKernel_integral_le_nevanlinna_im {F : ℂ → ℂ} {a b :
     have hden_eq : ε ^ 2 + (x - y) ^ 2 = (y - x) ^ 2 + ε ^ 2 := by ring
     rw [hden_eq]
     refine div_le_div_of_nonneg_right ?_ (by positivity)
-    nlinarith [sq_nonneg y]
+    nlinarith only [hε]
   have hstep2 : ∫ y in Set.Ioo c d, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ ≤
       ∫ y : ℝ, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ :=
     setIntegral_le_integral hint_all (Eventually.of_forall fun y ↦ by positivity)
@@ -856,7 +856,7 @@ theorem not_hasStrictPickContinuation_const (c : ℝ) :
     have h2y : 0 < 2 - y := by linarith
     have h1y : 0 < 1 - y := by linarith
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), div_le_iff₀ (by positivity)]
-    nlinarith
+    nlinarith only [hy_le]
   have hae := (integral_eq_zero_iff_of_nonneg_ae
     ((ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ by
       have hy' : y ≤ 0 := hy

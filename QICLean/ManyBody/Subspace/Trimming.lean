@@ -185,7 +185,7 @@ theorem norm_leftApply_le_of_isHermitian_idem {P : Matrix m m ℂ} (hPh : P.IsHe
     (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
   rcases eq_or_lt_of_le (norm_nonneg (leftApply P x)) with h0 | hpos
   · rw [← h0]; exact norm_nonneg _
-  · nlinarith
+  · nlinarith only [h, h2, hpos]
 
 end Matrix
 
@@ -595,7 +595,7 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
           have hsq : (∑ j ∈ Finset.range m, ‖leftApply (trimDiff D ξ u j) t‖) ^ 2 ≤
               (√m * ‖t‖) ^ 2 := by
             rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
-            nlinarith
+            nlinarith only [hcs, horth]
           exact (pow_le_pow_iff_left₀ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
             (by positivity) two_ne_zero).mp hsq
       _ = ε * ‖w‖ * ‖t‖ := by
@@ -619,14 +619,14 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
     (trimProj_props (u := u) hD hξ σ₀ m).1 (trimProj_props (u := u) hD hξ σ₀ m).2.1 w
   have hP : ‖w‖ * (‖w‖ - ε * ‖t‖) ≤ ‖w‖ * ‖K'.starProjection t‖ := by
     have := hxt.trans (hxP.trans (mul_le_mul_of_nonneg_right hxw (norm_nonneg _)))
-    nlinarith
+    linarith
   have hPn := norm_nonneg (K'.starProjection t)
   have hwn := norm_nonneg w
   have htn := norm_nonneg t
   -- conclude
   rcases eq_or_lt_of_le hwn with hw0 | hwpos
   · rw [← hw0] at hδw
-    nlinarith [sq_nonneg ‖t‖]
+    nlinarith only [hε0, hδw]
   · have hge : ‖w‖ - ε * ‖t‖ ≤ ‖K'.starProjection t‖ := le_of_mul_le_mul_left hP hwpos
     rcases le_or_gt (ε * ‖t‖) ‖w‖ with hle | hlt
     · have h2 : (‖w‖ - ε * ‖t‖) ^ 2 ≤ ‖K'.starProjection t‖ ^ 2 :=
@@ -635,14 +635,14 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
         mul_le_mul_of_nonneg_left hwle (mul_nonneg hε0 htn)
       calc (1 - (δ + 2 * ε)) * ‖t‖ ^ 2 = (1 - δ) * ‖t‖ ^ 2 - 2 * (ε * ‖t‖ * ‖t‖) := by ring
         _ ≤ ‖w‖ ^ 2 - 2 * (ε * ‖t‖ * ‖w‖) + (ε * ‖t‖) ^ 2 := by
-            nlinarith [sq_nonneg (ε * ‖t‖)]
+            linarith [sq_nonneg (ε * ‖t‖)]
         _ = (‖w‖ - ε * ‖t‖) ^ 2 := by ring
         _ ≤ _ := h2
     · have h1 : ‖w‖ * ‖w‖ ≤ ‖w‖ * ‖t‖ := mul_le_mul_of_nonneg_left hwle hwn
       have h2 : ‖w‖ * ‖t‖ ≤ ε * ‖t‖ * ‖t‖ := mul_le_mul_of_nonneg_right hlt.le htn
       have h3 : 0 ≤ ε * ‖t‖ * ‖t‖ := by positivity
       calc (1 - (δ + 2 * ε)) * ‖t‖ ^ 2 = (1 - δ) * ‖t‖ ^ 2 - 2 * (ε * ‖t‖ * ‖t‖) := by ring
-        _ ≤ ‖w‖ * ‖w‖ - 2 * (ε * ‖t‖ * ‖t‖) := by nlinarith
+        _ ≤ ‖w‖ * ‖w‖ - 2 * (ε * ‖t‖ * ‖t‖) := by linarith
         _ ≤ 0 := by linarith
         _ ≤ _ := sq_nonneg _
 
