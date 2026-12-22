@@ -7,6 +7,10 @@ generated ancestor imports both that module and the uncovered descendant
 frontier.  This handles legacy file/directory name collisions without renames.
 
 ``QICLean/Archive`` is intentionally outside the production library manifest.
+
+A generated aggregator may end with a hand-written module docstring
+(``/-! ... -/``) after its imports, such as the description of a model that a
+directory of worked examples carries.  Regeneration keeps that docstring.
 """
 
 from __future__ import annotations
@@ -37,15 +41,21 @@ GENERATED_NOTICE = (
     "-- Import architecture: docs/import_structure.md.\n"
 )
 EXCLUDED_TOP_LEVEL_DIRECTORIES = frozenset({"Archive"})
-# Narrow, reviewable exceptions to the rule that handwritten imports do not count
-# toward generated manifest coverage. Each generated aggregator may delegate the
-# listed production modules to a directly imported handwritten sub-aggregator.
-#
-# Extraction note: TNLean's sole entry (MPS.ParentHamiltonian.Martingale) does
-# not apply — MPS/ParentHamiltonian stayed in TNLean and was not extracted
-# into QICLean. Empty until QICLean develops its own handwritten
-# sub-aggregators needing this exception.
-HANDWRITTEN_IMPORT_OWNERSHIP: dict[str, dict[str, frozenset[str]]] = {}
+
+
+MODULE_DOC_RE = re.compile(r"(?s)\n(/-!.*-/)\n*\Z")
+
+
+def kept_module_doc(path: Path) -> str:
+    """Return the trailing module docstring of an existing aggregator, with a blank line."""
+    try:
+        content = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+    if GENERATED_MARKER_RE.search(content[:1024]) is None:
+        return ""
+    match = MODULE_DOC_RE.search(content)
+    return f"\n{match.group(1)}\n" if match else ""
 
 
 def generated_notice(module: str) -> str:
@@ -88,20 +98,45 @@ def is_generated(path: Path, source_root: Path) -> bool:
     return provenance is not None and provenance.group(1) == expected_module
 
 
+def malformed_generated_aggregators(repository_root: Path) -> list[str]:
+    """Reject malformed files claiming the generated module at their own path.
+
+    Keep ``is_generated`` strict: a file containing declarations must never be
+    silently overwritten as an import aggregator.
+    """
+    source_root = repository_root / "QICLean"
+    problems: list[str] = []
+    paths = [repository_root / "QICLean.lean", *source_root.rglob("*.lean")]
+    for path in sorted(paths):
+        expected_module = aggregator_module_at_path(path, source_root)
+        if expected_module is None or not path.exists():
+            continue
+        content = path.read_text(encoding="utf-8")
+        prefix = content[:1024]
+        provenance = GENERATED_PROVENANCE_RE.search(prefix)
+        if (
+            GENERATED_MARKER_RE.search(prefix) is None
+            or provenance is None
+            or provenance.group(1) != expected_module
+        ):
+            continue
+        # An empty repository has a canonical root aggregator with no imports.
+        if (
+            path == repository_root / "QICLean.lean"
+            and content == f"{generated_notice(expected_module)}\n"
+        ):
+            continue
+        _, error = pure_import_modules(content)
+        if error is not None:
+            problems.append(
+                f"malformed generated aggregator: {path.relative_to(repository_root)}: {error}"
+            )
+    return problems
+
+
 def module_name(path: Path, repository_root: Path) -> str:
     """Convert a repository-relative Lean source path to its module name."""
     return ".".join(path.relative_to(repository_root).with_suffix("").parts)
-
-
-def delegated_modules(aggregator: str, direct_imports: set[str]) -> set[str]:
-    """Return modules explicitly owned by directly imported handwritten aggregators."""
-    ownership = HANDWRITTEN_IMPORT_OWNERSHIP.get(aggregator, {})
-    return {
-        module
-        for owner, modules in ownership.items()
-        if owner in direct_imports
-        for module in modules
-    }
 
 
 def is_excluded(path: Path, source_root: Path) -> bool:
@@ -187,9 +222,8 @@ def build_expected_files(repository_root: Path) -> tuple[dict[Path, str], list[P
         imports.discard(target)
         target_module = module_name(target, repository_root)
         names = {module_name(path, repository_root) for path in imports}
-        names -= delegated_modules(target_module, names)
         body = "".join(f"import {name}\n" for name in sorted(names))
-        expected[target] = f"{generated_notice(target_module)}\n{body}"
+        expected[target] = f"{generated_notice(target_module)}\n{body}{kept_module_doc(target)}"
 
     return expected, sources
 
@@ -205,9 +239,8 @@ def check_manifest_coverage(
 ) -> list[str]:
     """Return sources absent from the generated hierarchical frontier.
 
-    Only generated aggregator imports are traversed.  Imports in handwritten
-    modules deliberately do not count: incidental reachability must not hide a
-    missing explicit entry in the generated manifest.
+    Only generated aggregator imports are traversed; handwritten reachability
+    remains incidental and never counts toward coverage.
     """
     generated_imports = {
         module_name(path, repository_root): imported_modules(content)
@@ -227,7 +260,6 @@ def check_manifest_coverage(
             continue
         visited_aggregators.add(current)
         direct_imports = generated_imports.get(current, set())
-        represented.update(delegated_modules(current, direct_imports) & production_modules)
         for imported in direct_imports:
             if imported in production_modules:
                 represented.add(imported)
@@ -238,6 +270,11 @@ def check_manifest_coverage(
 
 def update(repository_root: Path, check: bool) -> int:
     """Write expected aggregators, or check that the working tree has them exactly."""
+    malformed = malformed_generated_aggregators(repository_root)
+    if malformed:
+        for problem in malformed:
+            print(problem)
+        return 1
     expected, sources = build_expected_files(repository_root)
     source_root = repository_root / "QICLean"
     root_aggregator = repository_root / "QICLean.lean"

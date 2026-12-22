@@ -1,49 +1,33 @@
 #!/usr/bin/env python3
-"""Enforce the QICLean library layers and shrinking import debt.
+"""Enforce the QICLean library layers.
 
-Ported from TNLean; see docs/library_layers.md for the single-system layers and
-docs/import_structure.md for ownership, allowed imports, source revision, scope
-and commands. Comments are removed before parsing imports;
-import-only aggregators are expanded recursively. New and stale recorded entries
-fail; --base-ref compares with the merge base, --base-revision with an exact commit.
+See docs/library_layers.md for the single-system layers and docs/import_structure.md
+for the many-body and circuit layers.  Comments are removed before parsing imports, and
+import-only aggregators are expanded recursively.
 
 The order of the subdirectories inside each layer is read from
-scripts/library_sublayers.json (docs/library_layers.md, "Order inside each
-layer"); an import between two subdirectories of one layer that the table does
-not allow is recorded in SUBLAYER_DEBT, which may only shrink. The same file
-orders the subdirectories inside some subdirectories of a layer (its "inside"
-tables). The recorded entries of a base revision are read under the moves of
-scripts/library_layers_module_map.txt, so a moved module keeps its entries.
+scripts/library_sublayers.json (docs/library_layers.md, "Order inside each layer").  The
+same file orders the subdirectories inside some subdirectories of a layer (its "inside"
+tables).  Two directories must not import each other, a module outside ``Examples``
+must not import one inside, and every module reaches ``INIT_MODULE``.
 """
 
 # Adapted from LionSR/TNLean scripts/check_import_layers.py at
 # 7e8438a32f1f0435e3acec579a89656de1b3f07b (Apache-2.0).
-# Changes: QICLean layer ownership and debt baselines; see docs/import_structure.md.
+# Changes: QICLean layers and the order of their subdirectories.
 
 from __future__ import annotations
 
 import argparse
-import ast
-import functools
 import json
-import re
 import subprocess
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
-from lean_import_syntax import strip_lean_comments
+from lean_import_syntax import read_header
 
 PRODUCTION_ROOT = "QICLean/"
 ARCHIVE_ROOT = "QICLean/Archive/"
-CHECKER_PATH = "scripts/check_import_layers.py"
-# An import command with the modifiers Lean accepts: ``import M``,
-# ``public import M``, ``meta import M``, ``public meta import M``, ``import all M``.
-# Lean identifiers also permit Unicode and guillemet-escaped components.
-MODULE_SEGMENT = r"(?:[^\W\d][\w']*|«[^»\n]+»)"
-MODULE_NAME = rf"{MODULE_SEGMENT}(?:\.{MODULE_SEGMENT})*"
-IMPORT_COMMAND_RE = re.compile(
-    rf"(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?({MODULE_NAME})(?![\w'.«])"
-)
 
 
 # First matching prefix owns a module; specific circuit layers precede Circuit.
@@ -82,14 +66,6 @@ LAYERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("representation", ("QICLean.Representation",)),
 )
 
-# The layers designed for the many-body and circuit libraries, where no
-# forwarding declaration is admitted (see check_pass_through_declarations.py).
-# The many-body layers of regional entropy, subspaces and replicas hold modules
-# moved from the single-system directories and keep their recorded forwarders.
-NEW_LAYERS = frozenset({
-    "sites", "dynamics", "hamiltonian", "gate", "circuit", "party", "algorithm", "model",
-    "compile", "protocol", "simulation", "party_probability", "poisson_word"
-})
 # Matrices of one system, maps between matrix algebras, and the systems of one or two
 # parties that the many-body layers build on.
 MATRIX = frozenset({"algebra", "analysis", "spectral"})
@@ -136,7 +112,6 @@ ALLOWED = {layer: allowed | {"init"} for layer, allowed in ALLOWED.items()}
 ALLOWED["init"] = frozenset()
 # Every module imports this one, directly or through another QICLean module.
 INIT_MODULE = "QICLean.Init.Irreducible"
-DEBT: frozenset[str] = frozenset({})
 # The order of the subdirectories inside each layer: a module-name prefix (a layer, or a
 # part of one such as QICLean.Circuit without its own layers) maps each subdirectory, and
 # TOP_LEVEL for the modules directly below the prefix, to the subdirectories it may import
@@ -147,17 +122,7 @@ DEBT: frozenset[str] = frozenset({})
 SUBLAYERS_PATH = Path(__file__).resolve().parent / "library_sublayers.json"
 TOP_LEVEL = "(top)"
 INSIDE_KEY = "inside"
-# The module map of scripts/apply_library_layers.py. A recorded entry of the base revision
-# is read under the moves of this map, so that moving a module renames its entries and
-# does not add one.
-MODULE_MAP_PATH = Path(__file__).resolve().parent / "library_layers_module_map.txt"
-# Existing imports against that order, as "importing module -> imported module". Never
-# add an entry: move the module to the subdirectory of its objects, or move the shared
-# declaration down.
-SUBLAYER_DEBT: frozenset[str] = frozenset({})
 DEEP_ROOTS: frozenset[str] = frozenset({"ManyBody", "Circuit"})
-MUTUAL_DIRECTORIES: frozenset[str] = frozenset({})
-EXAMPLES_IMPORTS: frozenset[str] = frozenset({})
 
 
 def layer_of(module: str) -> str | None:
@@ -167,32 +132,6 @@ def layer_of(module: str) -> str | None:
             if module == prefix or module.startswith(prefix + "."):
                 return name
     return None
-
-
-@functools.cache
-def parse_module(source: str) -> tuple[tuple[str, ...], bool]:
-    """Return the imported modules of a source and whether it is import-only.
-
-    Comments and literal contents are removed first. Lexical errors fail closed
-    rather than silently turning off enforcement for the affected module.
-    The result is cached, since each check of this script reads every module.
-    """
-    uncommented, error = strip_lean_comments(source, mask_strings=True)
-    if error is not None:
-        raise ValueError(error)
-    # Imports are header commands, not lines. Lean permits line breaks inside
-    # an import and multiple import commands on one line. Never scan commands
-    # or string contents after the header for apparent imports.
-    remaining = uncommented.lstrip()
-    for keyword in ("module", "prelude"):
-        match = re.match(rf"{keyword}\b", remaining)
-        if match:
-            remaining = remaining[match.end():].lstrip()
-    imports: list[str] = []
-    while match := IMPORT_COMMAND_RE.match(remaining):
-        imports.append(match.group(1).replace("«", "").replace("»", ""))
-        remaining = remaining[match.end():].lstrip()
-    return tuple(imports), bool(imports) and not remaining
 
 
 def resolved_imports(sources: Mapping[str, str]) -> dict[str, set[str]]:
@@ -205,9 +144,10 @@ def resolved_imports(sources: Mapping[str, str]) -> dict[str, set[str]]:
     parsed = {}
     for module, source in sources.items():
         try:
-            parsed[module] = parse_module(source)
+            imports, rest = read_header(source)
         except ValueError as error:
             raise ValueError(f"{module}: {error}") from error
+        parsed[module] = imports, bool(imports) and not rest
 
     def reexports(module: str, seen: frozenset[str]) -> set[str]:
         imports, import_only = parsed.get(module, ((), False))
@@ -392,23 +332,6 @@ def sublayer_violations(
     return found
 
 
-def rename_entry(entry: str, renames: Mapping[str, str]) -> str:
-    """Rename both modules of a recorded ``"A -> B"`` along the module map."""
-    if " -> " not in entry:
-        return entry
-    first, second = entry.split(" -> ", 1)
-    return f"{renames.get(first, first)} -> {renames.get(second, second)}"
-
-
-def module_renames(path: Path = MODULE_MAP_PATH) -> dict[str, str]:
-    """Every old module name of the module map and the module that now holds it."""
-    if not path.is_file():
-        return {}
-    from apply_library_layers import read_map
-
-    return read_map(path).renames
-
-
 def in_examples(module: str) -> bool:
     """Whether a module lies in a directory named ``Examples``."""
     return "Examples" in module.split(".")[1:-1]
@@ -444,284 +367,40 @@ def tracked_sources(root: Path) -> dict[str, str]:
     return sources
 
 
-def record_from_source(source: str, name: str) -> frozenset[str] | None:
-    """Read the recorded set ``name`` from one revision of a checker.
-
-    ``None`` means that the revision does not define ``name``.
-    """
-    tree = ast.parse(source)
-    for statement in tree.body:
-        if not isinstance(statement, (ast.Assign, ast.AnnAssign)):
-            continue
-        targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
-        if not any(isinstance(target, ast.Name) and target.id == name for target in targets):
-            continue
-        value = statement.value
-        if (
-            not isinstance(value, ast.Call)
-            or not isinstance(value.func, ast.Name)
-            or value.func.id != "frozenset"
-            or len(value.args) > 1
-            or value.keywords
-        ):
-            raise ValueError(f"{name} must be a literal frozenset")
-        if not value.args:
-            return frozenset()
-        parsed = ast.literal_eval(value.args[0])
-        if not isinstance(parsed, (set, dict)) or not all(isinstance(e, str) for e in parsed):
-            raise ValueError(f"{name} must contain only literal strings")
-        return frozenset(parsed)
-    return None
-
-
-def debt_from_source(source: str) -> frozenset[str]:
-    """Read ``DEBT`` from one revision of this checker."""
-    debt = record_from_source(source, "DEBT")
-    if debt is None:
-        raise ValueError("DEBT assignment not found")
-    return debt
-
-
-def records_at_merge_base(
-    root: Path, base_ref: str, checker_path: str, names: Iterable[str]
-) -> dict[str, frozenset[str] | None]:
-    """Return the recorded sets ``names`` of a checker at the merge base with ``base_ref``.
-
-    A value is ``None`` only while the set is first introduced: the checker, or
-    the set in it, is absent from the base revision.
-    """
-    names = tuple(names)
-    merge_base = subprocess.run(
-        ["git", "-C", str(root), "merge-base", "HEAD", base_ref],
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    if merge_base.returncode != 0:
-        raise ValueError(f"cannot find merge base with {base_ref}: {merge_base.stderr.strip()}")
-    base_commit = merge_base.stdout.strip()
-    return records_at_revision(root, base_commit, checker_path, names)
-
-
-def records_at_revision(
-    root: Path, revision: str, checker_path: str, names: Iterable[str]
-) -> dict[str, frozenset[str] | None]:
-    """Read the exact CI base, including the previous tip of a force-pushed branch."""
-    names = tuple(names)
-    commit = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "--verify", f"{revision}^{{commit}}"],
-        capture_output=True, text=True,
-    )
-    if commit.returncode:
-        raise ValueError(f"cannot resolve base revision {revision}: {commit.stderr.strip()}")
-    base_commit = commit.stdout.strip()
-    result = subprocess.run(
-        ["git", "-C", str(root), "show", f"{base_commit}:{checker_path}"],
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    if result.returncode != 0:
-        if "does not exist in" in result.stderr or "exists on disk, but not in" in result.stderr:
-            return dict.fromkeys(names)
-        raise ValueError(
-            f"cannot read checker at base revision {base_commit}: {result.stderr.strip()}"
-        )
-    return {name: record_from_source(result.stdout, name) for name in names}
-
-
-def ratchet_errors(
-    current: frozenset[str],
-    recorded: frozenset[str],
-    base: frozenset[str] | None,
-    *,
-    new: str,
-    stale: str,
-    added: str,
-    describe: Callable[[str], str] = str,
+def policy_errors(
+    sources: Mapping[str, str],
+    tables: Mapping[str, Mapping[str, frozenset[str]]],
+    inner: Mapping[str, Mapping[str, frozenset[str]]],
 ) -> list[str]:
-    """Compare what the tree has with a recorded set that may only shrink.
-
-    An entry of ``current`` that is not recorded gives the message ``new``, a
-    recorded entry that is not current gives ``stale``, and, when the set at
-    the base revision is known, a recorded entry absent from it gives ``added``.
-    """
-    errors = [f"{new}: {describe(entry)}" for entry in sorted(current - recorded)]
-    errors += [f"{stale}: {entry}" for entry in sorted(recorded - current)]
-    if base is not None:
-        errors += [f"{added}: {entry}" for entry in sorted(recorded - base)]
+    """Return one message for each violated rule; an empty list means the tree passes."""
+    errors = [f"Import points outside the allowed layers: {entry}"
+              for entry in sorted(violations(sources))]
+    errors += [f"Directories import each other: {pair} (by {forward} and {backward})"
+               for pair, (forward, backward) in sorted(mutual_directories(sources).items())]
+    errors += [f"Module outside Examples imports a worked example: {entry}"
+               for entry in sorted(examples_imports(sources))]
+    errors += [f"Import between subdirectories of one layer against their order: {entry}"
+               for entry in sorted(sublayer_violations(sources, tables, inner))]
+    errors += [f"{module} imports no QICLean module; import {INIT_MODULE}"
+               for module in sorted(missing_init(sources))]
     return errors
 
 
-def check_layers(
-    sources: Mapping[str, str],
-    debt: frozenset[str] = DEBT,
-    base_debt: frozenset[str] | None = None,
-) -> list[str]:
-    """Return the error messages of the layer check; an empty list means it passes."""
-    return ratchet_errors(
-        frozenset(violations(sources)),
-        debt,
-        base_debt,
-        new="Import points outside the allowed layers",
-        stale="Repaired import still listed in DEBT; remove it",
-        added="Entry added to DEBT; this set may only shrink",
-    )
-
-
-def check_mutual_directories(
-    sources: Mapping[str, str],
-    recorded: frozenset[str] = MUTUAL_DIRECTORIES,
-    base: frozenset[str] | None = None,
-) -> list[str]:
-    """Return the error messages of the check on directories that import each other."""
-    current = mutual_directories(sources)
-
-    def describe(pair: str) -> str:
-        forward, backward = current[pair]
-        return f"{pair} (by {forward} and {backward})"
-
-    return ratchet_errors(
-        frozenset(current),
-        recorded,
-        base,
-        new="Directories import each other",
-        stale=(
-            "Directories no longer import each other but are listed in "
-            "MUTUAL_DIRECTORIES; remove the pair"
-        ),
-        added="Pair added to MUTUAL_DIRECTORIES; this set may only shrink",
-        describe=describe,
-    )
-
-
-def check_examples_imports(
-    sources: Mapping[str, str],
-    recorded: frozenset[str] = EXAMPLES_IMPORTS,
-    base: frozenset[str] | None = None,
-) -> list[str]:
-    """Return the error messages of the check on imports of ``Examples`` modules."""
-    return ratchet_errors(
-        frozenset(examples_imports(sources)),
-        recorded,
-        base,
-        new="Module outside Examples imports a worked example",
-        stale="Removed import still listed in EXAMPLES_IMPORTS; remove it",
-        added="Entry added to EXAMPLES_IMPORTS; this set may only shrink",
-    )
-
-
-def check_sublayers(
-    sources: Mapping[str, str],
-    tables: Mapping[str, Mapping[str, frozenset[str]]],
-    recorded: frozenset[str] = SUBLAYER_DEBT,
-    base: frozenset[str] | None = None,
-    inner: Mapping[str, Mapping[str, frozenset[str]]] | None = None,
-) -> list[str]:
-    """Return the error messages of the check on the order inside each layer."""
-    return ratchet_errors(
-        frozenset(sublayer_violations(sources, tables, inner)),
-        recorded,
-        base,
-        new="Import between subdirectories of one layer against their order",
-        stale="Repaired import still listed in SUBLAYER_DEBT; remove it",
-        added="Entry added to SUBLAYER_DEBT; this set may only shrink",
-    )
-
-
-RECORDS: tuple[str, ...] = ("DEBT", "MUTUAL_DIRECTORIES", "EXAMPLES_IMPORTS", "SUBLAYER_DEBT")
-
-
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Reject upward imports, new mutually importing directories, "
-        "and new imports of worked examples by library modules."
-    )
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=Path("."))
-    base_options = parser.add_mutually_exclusive_group()
-    base_options.add_argument("--base-revision", help="exact revision fixing the recorded entries (CI)")
-    base_options.add_argument(
-        "--base-ref",
-        help="ref whose merge base with HEAD fixes the recorded entries that may remain",
-    )
-    parser.add_argument(
-        "--print-debt", action="store_true", help="print the current layer violations and exit"
-    )
-    parser.add_argument(
-        "--print-mutual-directories",
-        action="store_true",
-        help="print the current pairs of directories that import each other and exit",
-    )
-    parser.add_argument(
-        "--print-examples-imports",
-        action="store_true",
-        help="print the current imports of worked examples by library modules and exit",
-    )
-    parser.add_argument(
-        "--print-sublayer-debt",
-        action="store_true",
-        help="print the current imports against the order inside each layer and exit",
-    )
-    args = parser.parse_args()
-    root = args.root.resolve()
-
-    sources = tracked_sources(root)
-    tables = load_sublayers(root / "scripts" / SUBLAYERS_PATH.name)
-    inner = load_inner_orders(root / "scripts" / SUBLAYERS_PATH.name)
-    printed: Iterable[str] | None = None
-    if args.print_sublayer_debt:
-        printed = sublayer_violations(sources, tables, inner)
-    elif args.print_debt:
-        printed = violations(sources)
-    elif args.print_mutual_directories:
-        printed = mutual_directories(sources)
-    elif args.print_examples_imports:
-        printed = examples_imports(sources)
-    if printed is not None:
-        for entry in sorted(printed):
-            print(f'        "{entry}",')
-        return 0
-
-    base: dict[str, frozenset[str] | None] = dict.fromkeys(RECORDS)
-    if args.base_ref is not None or args.base_revision is not None:
-        try:
-            read_base = records_at_revision if args.base_revision else records_at_merge_base
-            revision = args.base_revision or args.base_ref
-            base = read_base(root, revision, CHECKER_PATH, RECORDS)
-            renames = module_renames(root / "scripts" / MODULE_MAP_PATH.name)
-        except (SyntaxError, ValueError) as error:
-            print(f"::error title=Import layer check failed::{error}")
-            return 1
-        base = {name: None if entries is None else
-                frozenset(rename_entry(entry, renames) for entry in entries)
-                for name, entries in base.items()}
-
-    errors = check_layers(sources, DEBT, base["DEBT"])
-    errors += check_mutual_directories(sources, MUTUAL_DIRECTORIES, base["MUTUAL_DIRECTORIES"])
-    errors += check_examples_imports(sources, EXAMPLES_IMPORTS, base["EXAMPLES_IMPORTS"])
-    errors += check_sublayers(sources, tables, SUBLAYER_DEBT, base["SUBLAYER_DEBT"], inner)
-    errors += [f"{module} imports no QICLean module; import {INIT_MODULE}"
-               for module in sorted(missing_init(sources))]
+    root = parser.parse_args().root.resolve()
+    table = root / "scripts" / SUBLAYERS_PATH.name
+    errors = policy_errors(tracked_sources(root), load_sublayers(table), load_inner_orders(table))
     for message in errors:
         print(f"::error title=Import layer policy::{message}")
     if errors:
         print(
-            "A lower layer must not import a higher one, two directories must not "
-            "import each other, a subdirectory must not import a sibling above it in "
-            "the order of its layer, a module outside Examples must not import a "
-            "worked example, and the recorded sets may only shrink. Move the shared "
-            "declaration to a module both sides may import; see "
+            "Move the shared declaration to a module both sides may import; see "
             "docs/import_structure.md and docs/library_layers.md."
         )
         return 1
-    print(
-        f"Import layers respected ({len(DEBT)} recorded violations, "
-        f"{len(MUTUAL_DIRECTORIES)} recorded pairs of directories that import each "
-        f"other, {len(EXAMPLES_IMPORTS)} recorded imports of worked examples and "
-        f"{len(SUBLAYER_DEBT)} recorded imports against the order inside a layer remain)."
-    )
+    print("Import layers respected.")
     return 0
 
 
