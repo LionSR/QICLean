@@ -1,18 +1,8 @@
 name: Blueprint
 
-# Adapted from TNLean's blueprint.yml: omits the TNLean-specific split PDF.
-# Pinned tenkz rendering and event audits run within the existing job. Otherwise
-# unchanged: same leanblueprint build, same error/warning gating, same
-# paper-gap reference check, same generated-page reader-facing check, same
-# Pages deploy handoff. Beyond TNLean's version, this push path also builds
-# and packages the paper-gap note PDFs: the blueprint bibliography links to
-# them, so a deploy that published the links without the PDFs would leave
-# them dangling until the next scheduled docgen run.
-
-# It no longer runs on every push to main: nightly.yml calls it once a night,
-# as the blueprint half of the integration pipeline (pull requests check the
-# blueprint sources only), and it can be dispatched by hand for an immediate
-# publication.
+# Builds the print volume, the paper-gap PDFs and the web pages, and publishes
+# the site from main. nightly.yml calls it once a night; dispatch it by hand
+# for an immediate publication.
 
 on:
   workflow_call:
@@ -81,9 +71,7 @@ jobs:
         run: texra-blueprint bbl
 
       # The bibliography links every paper-gap note to its published PDF, so
-      # the same deploy that publishes the links must also publish the PDFs;
-      # the weekly docgen run alone would leave links to freshly added notes
-      # dangling until it next succeeds.
+      # the same deploy that publishes the links must also publish the PDFs.
       - name: Build paper-gap PDFs
         run: texra-blueprint --root . paper-gaps build
 

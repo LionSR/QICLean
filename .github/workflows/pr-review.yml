@@ -1,15 +1,8 @@
 name: PR Review
 
-# Model-backed pull-request review, chained after CI instead of racing it.
-# Ported from TNLean's pr-review.yml (LionSR/TNLean). Reviewing on PR CI
-# completion spends review effort on code that at least compiles; the
-# code-review and prose-review jobs share the run and delegate setup and
-# provider wiring to _claude-agent-job.yml. The gate also skips
-# `[claude|codex]-(auto|review)-fix` commits, so the behaviour stays correct
-# if an auto-fix loop is ported later.
-#
-# Note: marking a draft PR ready for review does not by itself start a
-# review — push a commit or re-run PR CI to request one.
+# One model review of a pull request, after its CI passes: effort goes to code
+# that at least compiles. Marking a draft ready does not start a review; push
+# a commit or re-run PR CI. CLAUDE_REVIEW_ENABLED=false turns this off.
 
 on:
   workflow_run:
@@ -18,13 +11,10 @@ on:
 
 concurrency:
   group: pr-review-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  # Shared gate: review only successful pull-request CI runs from this
-  # repository, and skip bot auto-fix commits to avoid the
-  # review → fix → review ping-pong cascade.
-  gate:
+  review:
     if: |
       vars.CLAUDE_REVIEW_ENABLED != 'false' &&
       github.event.workflow_run.event == 'pull_request' &&
@@ -32,97 +22,52 @@ jobs:
       github.event.workflow_run.pull_requests[0] &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    outputs:
-      skip: ${{ steps.bot-check.outputs.skip }}
-      pr_number: ${{ github.event.workflow_run.pull_requests[0].number }}
-      head_sha: ${{ github.event.workflow_run.head_sha }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+      issues: write
+      id-token: write
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_OPUS_MODEL: ${{ vars.CLAUDE_OPUS_MODEL }}
     steps:
-      - name: Check if head commit is a bot auto-fix
-        id: bot-check
-        uses: actions/github-script@v9
+      - name: Checkout the pull request
+        uses: actions/checkout@v6
         with:
-          script: |
-            // Skip review for auto-fix bot commits: the auto-fix workflow
-            // re-triggers review after its fixes, but we only want to review
-            // human-authored pushes and the final bot-fix result (detected
-            // by iteration cap).
-            const { data: commit } = await github.rest.repos.getCommit({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: context.payload.workflow_run.head_sha
-            });
-            const msg = commit.commit.message;
-            const isBot = /^\[(claude|codex)-(auto|review)-fix\]/.test(msg);
-            core.setOutput('skip', isBot ? 'true' : 'false');
-            if (isBot) core.notice(`Skipping review for bot-fix commit: ${msg.split('\n')[0]}`);
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
 
-  code-review:
-    name: code-review-${{ matrix.provider }}
-    needs: gate
-    strategy:
-      fail-fast: false
-      matrix:
-        provider: ${{ fromJson(vars.CLAUDE_CODE_REVIEW_PROVIDERS || format('["{0}"]', vars.CLAUDE_CODE_PROVIDER || 'anthropic')) }}
-    if: "!cancelled() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'"
-    permissions:
-      contents: read
-      pull-requests: write
-      actions: read
-      issues: write
-      id-token: write
-    uses: ./.github/workflows/_claude-agent-job.yml
-    with:
-      provider: ${{ matrix.provider }}
-      check-provider-token: true
-      checkout-ref: ${{ needs.gate.outputs.head_sha }}
-      trusted-ref: ${{ github.event.repository.default_branch }}
-      setup-lean: true
-      model-tier: sonnet
-      claude-sonnet-model: claude-sonnet-5
-      allowed-tools-env: >
-        Read,Glob,Grep,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh api graphql:*),Bash(lake build),Bash(lake exe cache get),Bash(lake update),Bash(lake env),Bash(lean *),Bash(elan *),Bash(grep *),mcp__github__*
-      plugin-marketplaces: |
-        https://github.com/anthropics/claude-code.git
-        https://github.com/leanprover/skills.git
-        https://github.com/texra-ai/texra-lean-skills.git
-      plugins: |
-        code-review@claude-code-plugins
-        lean@leanprover
-        texra-lean-skills@texra-lean-skills
-      system-prompt-file: .trusted-actions/.github/prompts/claude-code-review-system-prompt.md
-      claude-prompt-file: .trusted-actions/.github/prompts/claude-code-review-prompt.md
-      claude-prompt-context: |
-        PR number: ${{ needs.gate.outputs.pr_number }}
-        Repository: ${{ github.repository }}
-        Repository owner: ${{ github.repository_owner }}
-        Repository name: ${{ github.event.repository.name }}
-        Review this Lean 4 pull request: ${{ github.repository }}/pull/${{ needs.gate.outputs.pr_number }}
-        Review provider: ${{ matrix.provider }}
-        Trigger event: PR CI completed (${{ github.event.workflow_run.conclusion }})
-    secrets: inherit
+      # The prompt and the tool list come from main, not from the pull request.
+      - name: Checkout the review instructions
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .trusted
+          sparse-checkout: .github
+          persist-credentials: false
 
-  prose-review:
-    needs: gate
-    if: "!cancelled() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'"
-    permissions:
-      contents: read
-      pull-requests: write
-      actions: read
-      issues: write
-      id-token: write
-    uses: ./.github/workflows/_claude-agent-job.yml
-    with:
-      checkout-ref: ${{ needs.gate.outputs.head_sha }}
-      trusted-ref: ${{ github.event.repository.default_branch }}
-      model-tier: sonnet
-      allowed-tools-preset: blueprint-prose-review
-      allowed-tools-preset-map-file: .trusted-actions/.github/allowed-tools.json
-      system-prompt-file: .trusted-actions/.github/prompts/blueprint-prose-review-system-prompt.md
-      claude-prompt-file: .trusted-actions/.github/prompts/blueprint-prose-review-prompt.md
-      claude-prompt-context: |
-        PR number: ${{ needs.gate.outputs.pr_number }}
-        Repository: ${{ github.repository }}
-        Repository owner: ${{ github.repository_owner }}
-        Repository name: ${{ github.event.repository.name }}
-        Event: PR CI completed (${{ github.event.workflow_run.conclusion }})
-    secrets: inherit
+      - name: Set up Lean
+        uses: texra-ai/lean-env-action@v1
+        with:
+          # Per-run lake caches would evict the main build cache.
+          use-github-cache: false
+
+      - name: Review
+        uses: LionSR/agent-ci-actions@v1
+        with:
+          model-tier: opus
+          allowed-bots: 'claude,chatgpt-codex-connector,cursor[bot],cursor,copilot-pull-request-reviewer'
+          plugin_marketplaces: |
+            https://github.com/leanprover/skills.git
+            https://github.com/texra-ai/texra-lean-skills.git
+          plugins: |
+            lean@leanprover
+            texra-lean-skills@texra-lean-skills
+          allowed_tools_preset: review
+          allowed_tools_preset_map_file: .trusted/.github/allowed-tools.json
+          claude-prompt-file: .trusted/.github/prompts/review.md
+          claude-prompt-context: |
+            Pull request: ${{ github.repository }}/pull/${{ github.event.workflow_run.pull_requests[0].number }}
+            Commit: ${{ github.event.workflow_run.head_sha }}

@@ -41,7 +41,6 @@ import tenkz_pic
 
 _PLACEHOLDER_WORKFLOWS = (
     _REPO_ROOT / ".github/workflows/blueprint.yml",
-    _REPO_ROOT / ".github/workflows/docgen.yml",
 )
 
 # Kernel-surface benchmark bodies (the spec's B1 and B8 subjects respelled
