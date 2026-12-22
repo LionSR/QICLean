@@ -158,8 +158,8 @@ before working in that area:
 
 - Search Mathlib (`.lake/packages/mathlib/Mathlib/`, `exact?`, `rw?`) and this library
   before proving a lemma from scratch.
-- The ledger at the end of this file and `docs/tactic_patterns.md` list the shared
-  lemmas that replace proof patterns already met; use them.
+- The ledger at the end of this file lists the shared lemmas that replace proof patterns
+  already met; use them.
 - When the same block turns up a third time, state it once as a lemma (a simp set or a
   tactic only if no lemma does it), rewrite the call sites, and add it to the ledger.
 
