@@ -108,7 +108,7 @@ theorem trace_symProj (k : ℕ) : (symProj (copyPerm Ω k)).trace = symDim Ω k 
         symProj_mulVec_mem _ v)
     · intro v hv
       exact ⟨v, show symProj (copyPerm Ω k) *ᵥ v = v from symProj_mulVec_of_mem _ hv⟩
-  rw [trace_eq_finrank_range_of_mul_self (symProj_mul_symProj k), hR]
+  rw [trace_eq_finrank_range_of_mul_self (symProj_mul_symProj), hR]
 
 /-- `D_k ≥ 1`: the product vector `e_a^{⊗k}` is symmetric and nonzero. -/
 theorem symDim_pos (k : ℕ) (a : Ω) : 0 < symDim Ω k := by
@@ -550,7 +550,7 @@ theorem coherentAverage_logKernel_le {f : (Ω → ℂ) → ℝ} (hf : Continuous
     coherentAverage k a (fun θ => logKernel s (f θ)) ≤
       symProj (copyPerm Ω k) * cfc (logKernel s) Y * symProj (copyPerm Ω k) := by
   set P := symProj (copyPerm Ω k) with hPdef
-  have hPP : P * P = P := symProj_mul_symProj k
+  have hPP : P * P = P := symProj_mul_symProj
   have hPh : P.IsHermitian := isHermitian_symProj (k := k)
   set R := resolvent Y s with hRdef
   set B := Y + s • (1 : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) with hBdef
@@ -768,7 +768,7 @@ theorem realCoherentIntegral_sub_log_le_re_trace_mul_log {k : ℕ} (a : Ω)
   set Y := Q + ((D : ℝ) * ε) • (1 - P)
   have hY : Y.PosDef := posDef_coherentAverage_add_smul k a hfe (fun _ => Real.exp_pos _) hc
   have hPh : P.IsHermitian := isHermitian_symProj (k := k)
-  have hPP : P * P = P := symProj_mul_symProj k
+  have hPP : P * P = P := symProj_mul_symProj
   have hXP : X * P = P * X := by
     simp only [hPdef, symProj, mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul]
     congr 1

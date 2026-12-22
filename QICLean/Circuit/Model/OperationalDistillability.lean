@@ -215,12 +215,11 @@ private theorem toSeparableOperation_map_prepareZeroFromEmpty {A B : Type}
       zeroTwoQubitState := by
   rw [prepareZeroFromEmpty, toSeparableOperation_map_bipartiteOnsiteLayer]
   refine (Fintype.sum_unique (ι := Unit) _).trans ((Fintype.sum_unique (ι := Unit) _).trans ?_)
+  have hcopy (u v) : bipartiteCopies 0 ρ u v = 1 := by simp [bipartiteCopies_apply]
   ext ⟨i, j⟩ ⟨k, l⟩
-  simp only [Matrix.mul_apply, Fintype.sum_unique, bipartiteCopies_apply, Finset.univ_eq_empty,
-    Finset.prod_empty, mul_one]
-  simp only [Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, zeroTwoQubitState,
-    KrausFamily.reindex, KrausFamily.prepare, KrausFamily.single, Matrix.submatrix_apply,
-    Matrix.single_apply, Prod.mk.injEq]
+  simp only [Matrix.mul_apply, hcopy, mul_one, Matrix.conjTranspose_apply,
+    Matrix.kroneckerMap_apply, zeroTwoQubitState, KrausFamily.reindex, KrausFamily.prepare,
+    KrausFamily.single, Matrix.submatrix_apply, Matrix.single_apply, Prod.mk.injEq]
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp
 
 private def splitFirstBlockEquiv (R M : ℕ) (X : Type) :

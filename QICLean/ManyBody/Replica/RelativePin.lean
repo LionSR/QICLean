@@ -74,13 +74,14 @@ theorem trace_vecMulVec_star_eq {ι : Type*} [Fintype ι] (u : ι → ℂ) :
 theorem trace_frameMarginalP (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalP h θ).trace = 1 := by
   rw [frameMarginalP, trace_partialTraceLeft, movementMarginalXP, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, norm_toLp_comp_equiv, frameVector, norm_toLp_comp_equiv]
+    trace_vecMulVec_star_eq, EuclideanSpace.norm_toLp_comp_equiv, frameVector,
+    EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 theorem trace_frameMarginalY (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalY h θ).trace = 1 := by
   rw [frameMarginalY, trace_partialTraceLeft, movementMarginalXU, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, frameVector, norm_toLp_comp_equiv]
+    trace_vecMulVec_star_eq, frameVector, EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 end Entropy

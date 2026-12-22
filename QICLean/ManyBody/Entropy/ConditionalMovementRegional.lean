@@ -457,7 +457,7 @@ theorem regionalMovement_norm_le_explicit :
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) F))) := WithLp.toLp 2 (frameVector h θ)
   have hθ' : ‖θ'‖ = 1 := by
     rw [← hθ]
-    exact norm_toLp_comp_equiv (frameEquiv h).symm θ.ofLp
+    exact EuclideanSpace.norm_toLp_comp_equiv (frameEquiv h).symm θ.ofLp
   have hσ' := (posSemidef_submatrix_equiv (unionEquivXP h).symm).mpr hσ
   have hτ' := (posSemidef_submatrix_equiv (unionEquivXY h).symm).mpr hτ
   have key := conditionalMovement_norm_le_explicit θ' hθ'
@@ -473,7 +473,7 @@ theorem regionalMovement_norm_le_explicit :
     congr 2
     funext v
     simp
-  rw [hvec, norm_toLp_comp_equiv] at key
+  rw [hvec, EuclideanSpace.norm_toLp_comp_equiv] at key
   exact key
 
 /-- **Lemma 5.1 for local lifts** (`04-conditional.tex`, lines 118–135, in the form used in
