@@ -11,9 +11,9 @@ import QICLean.Circuit.Model.FlagSelectionCircuit
 /-!
 # Parallel finite-round LOCC distillation rate transfer
 
-This module builds reusable bipartite finite-round LOCC combinators
-(`discardRightBipartiteCircuit`, `keepPrefixCopiesCircuit`) and proves parallel
-rate transfer under `IsBipartiteFiniteRoundLOCC`:
+This module builds the finite-round LOCC circuit `keepPrefixCopiesCircuit`, which
+keeps some of the copies of a state, and proves parallel rate transfer under
+`IsBipartiteFiniteRoundLOCC`:
 
 * `QuantumCircuit.isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC`
   — rate `0` is achievable for every unit-trace bipartite state under
@@ -31,8 +31,6 @@ rate transfer under `IsBipartiteFiniteRoundLOCC`:
 
 ## Main definitions
 
-* `QuantumCircuit.discardRightBipartiteCircuit` — trace-preserving local
-  partial-trace circuit discarding right-hand registers `C` and `D`.
 * `QuantumCircuit.splitAddCopiesEquiv` — equivalence splitting `Fin (k + rem) → X`
   into `(Fin k → X) × (Fin rem → X)`.
 * `QuantumCircuit.keepPrefixCopiesCircuit` — finite-round LOCC circuit keeping
@@ -40,12 +38,10 @@ rate transfer under `IsBipartiteFiniteRoundLOCC`:
 
 ## Main results
 
-* `QuantumCircuit.forall_isTP_discardRightBipartiteCircuit`,
-  `QuantumCircuit.toSeparableOperation_map_discardRightBipartiteCircuit`,
+* `QuantumCircuit.toSeparableOperation_map_discardRightBipartiteCircuit`,
   `QuantumCircuit.forall_isTP_keepPrefixCopiesCircuit`,
-  `QuantumCircuit.toSeparableOperation_map_keepPrefixCopiesCircuit`,
-  `QuantumCircuit.toSeparableOperation_map_bipartiteTensorRight` — trace
-  preservation and channel identities for bipartite copy-management circuits.
+  `QuantumCircuit.toSeparableOperation_map_keepPrefixCopiesCircuit` — trace
+  preservation and channel identities for the circuits discarding registers or copies.
 * `QuantumCircuit.isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC`,
   `QuantumCircuit.isAchievableDistillationRate_bipartiteTensor_of_lt_add`,
   `QuantumCircuit.add_le_distillableEntanglement_bipartiteTensor` — general

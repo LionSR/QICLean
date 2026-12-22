@@ -10,9 +10,24 @@
 - 75 copies of a helper were merged into one shared declaration each.
 - Unused hypotheses, unused local facts, deprecated names and numeric projections flagged
   by the linters were fixed, and proofs longer than 200 lines were split.
-- No surviving theorem gained a hypothesis.
+- Net change in Lean sources: 353 files, +2,033/−5,790 lines, a reduction of 3,757.
 
 Results with independent content that merely lack a user were kept; see the last section.
+
+## Weakened hypotheses
+
+The statements of all surviving declarations were compared with the previous ones: none
+gained a hypothesis. These lost one that the proof never used:
+
+- `stationaryCornerAdjointFixed_mul` no longer assumes trace preservation.
+- `fixedPoint_eq_trace_smul_of_irreducible_channel` no longer assumes `V ≠ 0`; the blueprint
+  statement was changed to match.
+- `localRootChannel_commutator_of_forall_commute` and `localRootChannel_commutator` no longer
+  assume `0 ≤ k` and `k ≤ 1`.
+- `isCPMap_of_krausMapLM` no longer assumes decidable equality on `n`.
+
+`quadraticForm_sum_projections_of_cyclic_knabe` keeps its unused positivity hypothesis on the
+numerator, because the statement is quoted from the literature and TNLean passes the argument.
 
 ## Removed files
 

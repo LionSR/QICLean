@@ -59,14 +59,14 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 namespace IsPositiveMap
 
 /-- Multiplication closure for the support-corner fixed points of the trace
-adjoint of a positive trace-preserving map whose trace adjoint is Schwarz.
+adjoint of a positive map whose trace adjoint is Schwarz. Trace preservation, which
+Wolf assumes, is not needed for this step.
 
 The proof is the support-compression route in Wolf Corollary 6.6: the
 compressed map has a positive-definite stationary point, so Wolf Theorem 6.12
 applies to its trace adjoint. Source: local Wolf TeX, lines 1423--1437. -/
 theorem stationaryCornerAdjointFixed_mul
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
-    (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     {Y₁ Y₂ : Mat}
@@ -279,7 +279,7 @@ noncomputable def stationaryCornerAdjointFixedPointsStarSubalgebra
         obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.property
         rw [Matrix.mul_assoc, hR, hL]
       exact stationaryCornerAdjointFixed_mul
-        hT hTP hSchwarz hρ hρfix hXmem hYmem hX hY
+        hT hSchwarz hρ hρfix hXmem hYmem hX hY
     algebraMap_mem' := by
       intro c
       change Q * Matrix.traceAdjointMap T (c • Q) * Q = c • Q

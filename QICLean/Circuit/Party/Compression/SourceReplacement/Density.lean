@@ -164,9 +164,6 @@ theorem sourceReplacedDensity_piecewise (w : SourceCircuit X Y) (S : Finset w.so
     simp [h', Finset.piecewise_eq_of_notMem _ _ _ hi, exactSourceMatrix]
     rfl
 
-omit [Fintype P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
-  [∀ p, DecidableEq (Y p)] in
-
 open Classical in
 /-- **The corrected-subset identity**: the density with corrected source operators differs from
 the density of the circuit by the sum of the corrected terms of the nonempty sets of positions;

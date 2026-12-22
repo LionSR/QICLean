@@ -88,8 +88,7 @@ theorem fixedPoint_eq_trace_smul_of_irreducible_channel
     (hσ_mem : σ ∈ densityMatrices D)
     (hσ_fix : E σ = σ)
     {V : Mat}
-    (hV_fix : E V = V)
-    (hV_ne : V ≠ 0) :
+    (hV_fix : E V = V) :
     V = Matrix.trace V • σ := by
   have hW_fix : E (V - (Matrix.trace V) • σ) = V - (Matrix.trace V) • σ := by
     rw [map_sub, map_smul, hV_fix, hσ_fix]

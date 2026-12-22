@@ -49,7 +49,7 @@ theorem siteOscillation_localRootChannel_le_of_notMem (K : Finset ι)
     intro z hz
     rw [Finset.mem_singleton.mp hz]
     exact Finset.mem_compl.mpr hy
-  rw [localRootChannel_commutator K hk₀ hk₁ hUK B]
+  rw [localRootChannel_commutator K hUK B]
   exact (norm_localRootChannel_le K hk₀ hk₁ _).trans
     (norm_commutator_le_siteOscillation y B hU hunitary)
 

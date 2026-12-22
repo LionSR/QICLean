@@ -145,7 +145,7 @@ theorem localRootChannel_eq_self_of_forall_commute (K : Finset ι)
 /-- The local channel intertwines commutators with any operator in the physical
 regional commutant, with spectators (`09-amplification.tex`, lines 122–127). -/
 theorem localRootChannel_commutator_of_forall_commute (K : Finset ι)
-    {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
+    {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     {A : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ}
     (hA : ∀ C ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) K,
       Commute (C ⊗ₖ (1 : Matrix Aux Aux ℂ)) A)
@@ -172,14 +172,14 @@ theorem localRootChannel_commutator_of_forall_commute (K : Finset ι)
 local channel. In particular this applies to every on-site unitary outside `K`
 (`09-amplification.tex`, lines 122–127). -/
 theorem localRootChannel_commutator [NeZero q] (K : Finset ι)
-    {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
+    {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     {U : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hU : U ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) Kᶜ)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     (U ⊗ₖ (1 : Matrix Aux Aux ℂ)) * localRootChannel K k B -
         localRootChannel K k B * (U ⊗ₖ 1) =
       localRootChannel K k ((U ⊗ₖ 1) * B - B * (U ⊗ₖ 1)) := by
-  apply localRootChannel_commutator_of_forall_commute K hk₀ hk₁
+  apply localRootChannel_commutator_of_forall_commute K
   intro C hC
   change (C ⊗ₖ 1) * (U ⊗ₖ 1) = (U ⊗ₖ 1) * (C ⊗ₖ 1)
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,

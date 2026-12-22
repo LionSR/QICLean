@@ -380,7 +380,7 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
     (hcomm : ∀ d : ℕ, R ≤ d → d + R ≤ N → ∀ i : ZMod N, ∀ v : E,
       h i (h ((i + (d : ZMod N))) v) = h ((i + (d : ZMod N))) (h i v))
     {γ δ : ℝ} (hδ : δ = (m * γ - (R - 1) ^ 2) / (m - R + 1))
-    (hnum : (R - 1) ^ 2 < m * γ)
+    (_hnum : (R - 1) ^ 2 < m * γ)
     (hgap : ∀ s : ZMod N, ∀ v : E,
       γ * RCLike.re ⟪cyclicWindowSum h m s v, v⟫_𝕜 ≤
         RCLike.re ⟪cyclicWindowSum h m s v, cyclicWindowSum h m s v⟫_𝕜)

@@ -46,7 +46,6 @@ on the remaining \(D = 6, r = 12\) frontier; see `docs/paper-gaps/spwc10_zero_er
 ## Main results
 
 * `Kraus.rank_sub_le_add`
-* `Kraus.finrank_orth_conjKrausSpan_inf_range_mulLeft_eq`
 * `Kraus.exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank`
 * `Kraus.finrank_ker_inf_ker_le_one_of_succShot_eq_six_of_twelve_le_krausRank`
 * `Kraus.kerMulLeft_inf_eq_bot_of_succShot_eq_six_of_twelve_le_krausRank`
