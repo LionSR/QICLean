@@ -19,11 +19,6 @@ weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
 [[require]]
-name = "Gametheory"
-git = "https://github.com/LionSR/Brouwer.git"
-rev = "4e1855b570c86d410a93fba6a9cc3b90284041aa"
-
-[[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.0-rc2"

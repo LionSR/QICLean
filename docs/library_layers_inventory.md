@@ -715,6 +715,7 @@ left to a separate change.
 - `QICLean/Algebra/Polynomial/ScalarPowerSumIdentity.lean`
 - `QICLean/Analysis/Convexity/ConvexHullCompact.lean`
 - `QICLean/Analysis/CyclicInequality/CyclicReciprocal.lean`
+- `QICLean/Analysis/FixedPoint/BrouwerEuclidean.lean`
 - `QICLean/Analysis/FixedPoint/BrouwerProduct.lean`
 - `QICLean/Analysis/FunctionalCalculus/SpectralKronecker.lean`
 - `QICLean/Analysis/Logarithm/LogCompression.lean`

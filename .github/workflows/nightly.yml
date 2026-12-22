@@ -37,7 +37,6 @@ jobs:
         with:
           path: |
             .lake/build
-            .lake/packages/Gametheory/.lake/build
             .lake/packages/checkdecls/.lake/build
           key: ${{ steps.setup.outputs.cache-key }}
 
