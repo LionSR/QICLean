@@ -127,8 +127,7 @@ was merged into `Spectral/Gap/EigenvalueGap`, which states the gap above a kerne
 quadratic and norm form, and `Spectral/Gap/GroundProjection` into
 `Spectral/Filter/Gaussian/SpectralGap`, which proves the ground-or-excited dichotomy it uses; this
 removed one import against the order inside `Spectral`. `Analysis/Resolvent/PhaseGap` stays: its
-phase gap is the vector `A^z a₀ - V B^z b₀` of a resolvent compression, not a spectral gap. The
-module map records the moves.
+phase gap is the vector `A^z a₀ - V B^z b₀` of a resolvent compression, not a spectral gap.
 
 ## Directories
 
@@ -260,37 +259,6 @@ Before the move: `Algebra` 172 modules (164 at the top level), `Analysis` 604
 `Topology` 4, `QPF` 4. After it, no directory of these layers has more than 17
 modules at its top level.
 
-## The module map
-
-`scripts/library_layers_module_map.txt` lists 1,211 moves of modules, 119
-merges of one-lemma modules into the module of their object, and the 52 modules
-of these directories that stay. Its entries for the files of `QICLeanTest` were
-removed with that directory on 2026-11-27. `scripts/apply_library_layers.py`
-applies it with `git mv`, appends the merged modules, and rewrites the module
-names and paths in `QICLean`, `scripts`, `blueprint`, `docs` and the workflows. It is
-idempotent, and it leaves alone, and reports, a module of these directories
-that the map does not know, so it can be applied again after another branch is
-merged:
-
-```sh
-python3 scripts/apply_library_layers.py            # this repository
-python3 scripts/generate_import_aggregators.py     # then the aggregators
-python3 scripts/apply_library_layers.py --downstream ../TNLean   # a dependent
-```
-
-The downstream mode rewrites every reference in the tracked text files of the
-dependent repository and then lists each `import QICLean.…` that names no module
-of this checkout.
-
-Later sections of the map divide `Channel/FixedPoint` (43 moves) and `Channel/Peripheral` (45
-moves) into subdirectories by object. The import-only module
-`Channel.Peripheral.CyclicDecomposition` was deleted; its six modules are now in
-`Channel/Peripheral/Irreducible`, whose aggregator replaces it. The import ratchet reads the recorded entries of its base revision under the moves of
-the map, so that moving a module renames its entries instead of adding new ones.
-The last section of the map moves 43 modules and records two removed modules of
-`Channel/PerronFrobenius` as merged into `Channel/Irreducible/KrausSetup`; these are the
-repairs of the last imports against the order inside a layer (below).
-
 ## How the modules were placed
 
 Each module was read by its statements (a script over the declaration
@@ -352,13 +320,13 @@ Each disappeared because the modules carrying the upward edges moved:
 | Channel ↔ Kraus | 13 from Channel | the Wielandt modules of Channel moved to Kraus/Wielandt |
 | Entropy ↔ Representation | 7 from Entropy | the regional Schur-label modules moved to ManyBody/Replica |
 
-`MUTUAL_DIRECTORIES` is now empty.
+No two directories import each other now, and the check rejects a new pair.
 
 ## Order inside each layer
 
 Inside a layer the subdirectories are ordered: a subdirectory imports only the ones before it.
 The table is `scripts/library_sublayers.json`; `scripts/check_import_layers.py` reads it, and an
-import against the order is an entry of `SUBLAYER_DEBT`, which may only shrink. "(top)" stands
+import against the order fails. "(top)" stands
 for the modules directly below the layer.
 
 The order was fixed by listing the subdirectories of each layer from the objects that need no
@@ -378,7 +346,7 @@ it is repaired by moving the module or the lemma, never by changing the order to
 | `Probability` | Measurable < Measure < Concentration < (top) < Gaussian < Haar < PoissonWord < Sampling | 0 |
 | `Representation` | Partition < Permutation < TensorPower < YoungSubgroup < Character < Replica < SchurWeyl < Twirl < Coherent < Bell < (top) | 0 |
 
-No import is recorded; `SUBLAYER_DEBT` is empty. `ManyBody` and `Circuit` keep the orders of
+`ManyBody` and `Circuit` keep the orders of
 `docs/many_body_circuit_architecture.md`, which the same script checks.
 
 ### How the last imports against the order were repaired
@@ -438,7 +406,7 @@ singular value decomposition, self-duality and detailed balance, got the subdire
 A subdirectory of a layer that is divided by object orders its own subdirectories in the same
 way. The orders are the tables under "inside" in `scripts/library_sublayers.json`. The script
 checks them between two modules of that subdirectory, in addition to the order of the layer,
-and an import against them would be an entry of `SUBLAYER_DEBT`.
+and an import against them fails.
 
 | Subdirectory | Order | Imports against the order |
 |---|---|---|
@@ -457,9 +425,9 @@ positivity and trace facts to `Channel/Basic`, and the Schwarz inequality to
 ## Enforcement
 
 `scripts/check_import_layers.py` assigns every module of these directories to
-its layer and rejects an import outside the table above; its `DEBT` record is
-empty and may only shrink, and so is `MUTUAL_DIRECTORIES`.
-`scripts/test_architecture_policies.py` tests the chain, the many-body layers
+its layer and rejects an import outside the table above, and a pair of
+directories that import each other. There are no recorded exceptions.
+`scripts/test_check_import_layers.py` tests the chain, the many-body layers
 and the siblings. A new module goes into the lowest layer whose objects state
 it; a module that needs one lemma of a higher layer is split instead of placed
 higher.

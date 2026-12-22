@@ -42,16 +42,16 @@ lake exe cache get
 # Only after the cache fetch succeeds:
 lake build
 lake env lean QICLean/Path/To/File.lean
-```
-# Check for sorrys/axioms in changed files
-rg -n "sorry|axiom" QICLean/Path/To/File.lean || true
 
-# Blueprint validation (requires leanblueprint; run after lake build succeeds)
-cd blueprint && leanblueprint checkdecls
+# Source policies: generated aggregators, import layers, file lengths, no fixtures
+scripts/check_policies.sh
+# After adding, moving or deleting a module
+python3 scripts/generate_import_aggregators.py
 
-# Blueprint web/PDF generation
-cd blueprint && leanblueprint web
-cd blueprint && leanblueprint pdf
+# Blueprint (requires leanblueprint; run after lake build succeeds)
+(cd blueprint && leanblueprint checkdecls)
+(cd blueprint && leanblueprint web)
+(cd blueprint && leanblueprint pdf)
 ```
 
 QICLean's Mathlib pin moves in **lockstep** with TNLean's: QICLean upgrades
@@ -142,13 +142,6 @@ before working in that area:
 | [`docs/project_conventions.md`](docs/project_conventions.md) | QICLean-local addenda to the shared conventions |
 | [`docs/blueprint_style_guide.md`](docs/blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, notation table, `\uses` rules, blueprint build commands |
 | [`docs/UPGRADE_RUNBOOK.md`](docs/UPGRADE_RUNBOOK.md) | The two-repo Mathlib upgrade procedure and lockstep invariants with TNLean |
-| `docs/implementation/` | Issue-linked integration and acceptance plans (none open at present); retain assumptions and open work until the linked issue closes, then remove the plan after moving any lasting guidance to the relevant documentation |
-
-The remaining TNLean convention docs (`CONTRIBUTING.md`, `glossary.md`,
-`pr_review_management.md`, `ci-automation.md`, `lake_build_cache.md`,
-`tactic_development.md`, `tactic_patterns.md`) were not carried into this
-extraction; port them individually if QICLean develops a need for the
-process they describe.
 
 ### Quick Reference (from the docs above)
 
@@ -162,41 +155,18 @@ process they describe.
 - **Blueprint prose**: Pure mathematics only — no Lean identifiers in text, no software jargon (see banned terms list in blueprint style guide)
 - **Paper references**: Cite theorem numbers in docstrings (e.g., "Wolf Thm 6.3", "arXiv:1606.00608 Appendix A")
 - **Adapted code**: Apache-2.0 code adapted from another repository carries a source notice in its module docstring or header naming the upstream file, the commit, and the changes; no separate attribution files are kept
-- **Mathematical renames**: When renaming a declaration whose old name encodes misleading terminology (banned vocabulary in the lean-conventions prose_style reference, §2), skip the `@[deprecated] alias` and state the reason in the PR body (see `docs/CONTRIBUTING.md` §Mathematical-language renames).
+- **Mathematical renames**: When renaming a declaration whose old name encodes misleading terminology (banned vocabulary in the lean-conventions prose_style reference, §2), skip the `@[deprecated] alias` and state the reason in the PR body.
 
 ## Workflow
 
-### Mathlib Scouting
+### Before writing a proof
 
-When writing new proofs or closing sorrys, scout Mathlib first:
-- Use `exact?`, `apply?`, `rw?`, `simp?` tactics
-- Grep Mathlib source: `.lake/packages/mathlib/Mathlib/` for related definitions/theorems
-- Reuse Mathlib lemmas rather than reproving from scratch
-- Not needed for cosmetic fixes, docstrings, imports, or renaming
-
-### Tactic Self-Improvement Loop
-
-Proof text must grow sublinearly with mathematical content: a tactic pattern
-paid for three times gets abstracted, not copied a fourth time. The full
-process is in `docs/tactic_development.md`; the pattern ledger is
-`docs/tactic_patterns.md`. In every proof-writing session:
-
-1. **Consult** the ledger's promoted section first and use existing custom
-   tactics/simp sets where they apply — hand-writing a pattern that has a
-   promoted tactic is a review-blocking style issue.
-2. **Detect** repetition while writing, and in proof-heavy PRs run:
-
-   ```bash
-   python3 scripts/tactic_pattern_scan.py
-   ```
-
-3. **Record** noticed repetition as a candidate entry in the ledger — in the
-   same PR; recording is cheap and needs no design decision.
-4. **Promote** when a pattern hits ≥ 3 occurrences across ≥ 2 files (rule of
-   three): prefer a lemma, then a simp set, then `@[grind]` annotations +
-   `grind` for goal-closing patterns, then a macro, then an elab tactic
-   (weakest mechanism that removes the duplication). Refactor the known call
-   sites and update the ledger entry.
+- Search Mathlib (`.lake/packages/mathlib/Mathlib/`, `exact?`, `rw?`) and this library
+  before proving a lemma from scratch.
+- The ledger at the end of this file and `docs/tactic_patterns.md` list the shared
+  lemmas that replace proof patterns already met; use them.
+- When the same block turns up a third time, state it once as a lemma (a simp set or a
+  tactic only if no lemma does it), rewrite the call sites, and add it to the ledger.
 
 ### Blueprint Updates
 

@@ -160,12 +160,6 @@ convention documents:
 | [`docs/blueprint_style_guide.md`](blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, `\uses` rules |
 | [`docs/UPGRADE_RUNBOOK.md`](UPGRADE_RUNBOOK.md) | The two-repository Mathlib upgrade procedure with TNLean |
 
-The remaining TNLean convention documents (`CONTRIBUTING.md`,
-`glossary.md`, `pr_review_management.md`, `ci-automation.md`,
-`lake_build_cache.md`, `tactic_development.md`, `tactic_patterns.md`)
-were not carried into this extraction; see [`../CLAUDE.md`](../CLAUDE.md)
-if one of them turns out to be needed.
-
 **PR titles** follow `type(scope): description`, with `type` one of
 `feat`, `fix`, `refactor`, `doc`, `style`, `ci`, `chore`, and `scope` a
 shortened module path with the `QICLean/` prefix dropped — for example
@@ -174,34 +168,31 @@ shortened module path with the `QICLean/` prefix dropped — for example
 **What CI runs**, under `.github/workflows/`:
 
 - `pr-ci.yml` — the light pipeline on every pull request: builds the Lean
-  modules the pull request changes (within a 15-minute budget) and elaborates
-  them strictly, runs the text-based style linter, checks that their
-  compilation times stay under the limit, enforces the module-length,
-  numbered-sequel-file, small-module and import-layer policies, rejects Lean
-  test fixtures under `QICLeanTest/` or `scripts/Tests/` (see
-  `docs/project_conventions.md`), checks that the generated
-  `QICLean.lean` aggregator is complete, and lints the blueprint sources
-  (prose patterns, `chktex`, paper-gap references, declaration tags). It does
+  modules the pull request changes, elaborates them with warnings as errors
+  (`scripts/ci_lean_checks.py`, within a 25-minute budget), checks that each
+  compiles in under 50 seconds, runs the text-based style linter and the
+  source policies (`scripts/check_policies.sh`: generated aggregators, import
+  layers, at most 1000 lines per file, no Lean test fixtures), and lints the
+  blueprint sources (`chktex`, paper-gap references, declaration tags). It does
   not build the modules that import the changed ones, and it compiles no TeX.
 - `nightly.yml` — the integration pipeline, once a night on `main`: the root
-  `lake build`, the strict check of the files changed since the last passing
-  night (selected by `scripts/ci_lean_checks.py`, so new modules need no
-  workflow edit), the compiled blueprint declaration check, the whole-repository
-  policies, and the blueprint build. A scheduled run on a commit that already
-  passed is skipped. Its build of `main` is the only writer of the Lean build
-  cache that pull requests restore.
+  `lake build`, the compiled blueprint declaration check, the source policies,
+  and the blueprint build. A scheduled run on a commit that already passed is
+  skipped. Its build of `main` is the only writer of the Lean build cache that
+  pull requests restore.
 - `nightly-fix.yml` — the agent loop behind the nightly run. When the run
   fails, the agent repairs the failure on the `nightly-fix` branch; the
   workflow pushes, opens a pull request, and dispatches `nightly.yml` on that
   branch. A failed verification starts another round; a passed one shows as
   a check on the pull request, which a person reviews and merges. Setting
   the repository variable `CLAUDE_AUTO_FIX_ENABLED` to `false` turns it off.
-- `blueprint.yml` — compiles the blueprint (web and PDF) and deploys it from
-  `main`; called by `nightly.yml`, or dispatched by hand for an immediate
+- `blueprint.yml` — compiles the blueprint (web and PDF), refreshes the README
+  status badges, and deploys the site from `main`; called by `nightly.yml`, or dispatched by hand for an immediate
   publication.
-- `docgen.yml` — a weekly (and manually triggerable) full API-documentation
-  build, which also refreshes the README status badges (sorry/axiom counts,
-  Lean/Mathlib versions, and blueprint `\leanok` coverage).
+- `docgen.yml` — the weekly (and manually triggerable) API-documentation build.
+- `pr-review.yml` — one model review of a pull request once its CI passes;
+  instructions in `.github/prompts/review.md`.
+- `issue-automation.yml` — progress notes on tracking issues.
 - `update.yml` — a manually triggered dependency-update check.
 - `create-release.yml` — creates a release when the version changes.
 
