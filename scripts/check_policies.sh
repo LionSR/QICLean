@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# The source-level policies of the library, for CI and local use. Every check runs; the
+# script fails if one of them does. With --fix it first rewrites the root import file.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+status=0
+fail() { echo "::error::$1"; status=1; }
+
+# QICLean.lean imports every module outside Archive.
+root="$(sed '/^import /,$d' QICLean.lean
+  find QICLean -name '*.lean' -not -path 'QICLean/Archive/*' |
+    sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/import /' | LC_ALL=C sort)"
+[ "${1:-}" != --fix ] || printf '%s\n' "$root" > QICLean.lean
+diff QICLean.lean <(printf '%s\n' "$root") ||
+  fail "QICLean.lean does not import every module; run scripts/check_policies.sh --fix"
+
+python3 scripts/check_import_layers.py || status=1
+
+long="$(find QICLean -name '*.lean' -exec awk 'FNR == 1001 { print FILENAME }' {} +)"
+[ -z "$long" ] || fail "Split these modules by mathematical content (limit 1000 lines): ${long//$'\n'/ }"
+
+exit $status

@@ -27,39 +27,34 @@ QICLean states its Kraus-family theory on that type directly, for an arbitrary
 index type and finite basis. Do not add matrix-product-state vocabulary or new
 compatibility wrappers here.
 
-## Build Commands and Mathlib Cache Policy
+## Build Commands
 
-**Canonical cache rule:** never rebuild Mathlib from source in a fresh, cloned,
-or cache-cleared worktree. After adding or updating a Mathlib dependency, fetch
-its prebuilt artifacts **before** any `lake build` or local Lean check:
+Never build Mathlib from source: run `lake exe cache get` before the first build and after every
+dependency update.
 
 ```bash
-# Fetch pre-built Mathlib artifacts after a Mathlib/toolchain/dependency update.
-# Do this before `lake build` or `lake env lean`; otherwise Mathlib can rebuild
-# from source and take hours.
 lake exe cache get
+lake build                                 # everything
+lake build QICLean.Path.To.File            # one module, with the linters
+lake env lean QICLean/Path/To/File.lean    # fast elaboration, without the package options
 
-# Only after the cache fetch succeeds:
-lake build
-lake env lean QICLean/Path/To/File.lean
-```
-# Check for sorrys/axioms in changed files
-rg -n "sorry|axiom" QICLean/Path/To/File.lean || true
+# Source policies: root import file, import layers, file lengths.
+# --fix updates QICLean.lean after adding, moving or deleting a module.
+scripts/check_policies.sh [--fix]
 
-# Blueprint validation (requires leanblueprint; run after lake build succeeds)
-cd blueprint && leanblueprint checkdecls
+# Do the declarations cited in the blueprint exist?
+python3 scripts/blueprint_decls.py
 
-# Blueprint web/PDF generation
-cd blueprint && leanblueprint web
-cd blueprint && leanblueprint pdf
+# Blueprint; after pip install leanblueprint 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
+python3 scripts/fetch_tenkz.py
+(cd blueprint && leanblueprint web && leanblueprint pdf)
 ```
 
 QICLean's Mathlib pin moves in **lockstep** with TNLean's: QICLean upgrades
 first, tags a release, and only then does TNLean copy the new
 `lean-toolchain` byte-for-byte and bump its `QICLean` and `mathlib`
 lake-manifest revisions in the same PR. See
-[`docs/UPGRADE_RUNBOOK.md`](docs/UPGRADE_RUNBOOK.md) for the full procedure
-and the invariants a CI guard checks on both sides.
+[`docs/UPGRADE_RUNBOOK.md`](docs/UPGRADE_RUNBOOK.md).
 
 ## Lean Toolchain & Dependencies
 
@@ -81,7 +76,7 @@ and the invariants a CI guard checks on both sides.
 The source lives in `QICLean/` and is organized into layers checked by
 `scripts/check_import_layers.py`: the single-system layers of
 `docs/library_layers.md` form a chain below the many-body and circuit layers of
-`docs/import_structure.md` (`QICLean.lean` is generated).
+`docs/import_structure.md`.
 
 | Layer | Modules | Content |
 |-------|---------|---------|
@@ -142,13 +137,6 @@ before working in that area:
 | [`docs/project_conventions.md`](docs/project_conventions.md) | QICLean-local addenda to the shared conventions |
 | [`docs/blueprint_style_guide.md`](docs/blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, notation table, `\uses` rules, blueprint build commands |
 | [`docs/UPGRADE_RUNBOOK.md`](docs/UPGRADE_RUNBOOK.md) | The two-repo Mathlib upgrade procedure and lockstep invariants with TNLean |
-| `docs/implementation/` | Issue-linked integration and acceptance plans (none open at present); retain assumptions and open work until the linked issue closes, then remove the plan after moving any lasting guidance to the relevant documentation |
-
-The remaining TNLean convention docs (`CONTRIBUTING.md`, `glossary.md`,
-`pr_review_management.md`, `ci-automation.md`, `lake_build_cache.md`,
-`tactic_development.md`, `tactic_patterns.md`) were not carried into this
-extraction; port them individually if QICLean develops a need for the
-process they describe.
 
 ### Quick Reference (from the docs above)
 
@@ -162,41 +150,18 @@ process they describe.
 - **Blueprint prose**: Pure mathematics only — no Lean identifiers in text, no software jargon (see banned terms list in blueprint style guide)
 - **Paper references**: Cite theorem numbers in docstrings (e.g., "Wolf Thm 6.3", "arXiv:1606.00608 Appendix A")
 - **Adapted code**: Apache-2.0 code adapted from another repository carries a source notice in its module docstring or header naming the upstream file, the commit, and the changes; no separate attribution files are kept
-- **Mathematical renames**: When renaming a declaration whose old name encodes misleading terminology (banned vocabulary in the lean-conventions prose_style reference, §2), skip the `@[deprecated] alias` and state the reason in the PR body (see `docs/CONTRIBUTING.md` §Mathematical-language renames).
+- **Mathematical renames**: When renaming a declaration whose old name encodes misleading terminology (banned vocabulary in the lean-conventions prose_style reference, §2), skip the `@[deprecated] alias` and state the reason in the PR body.
 
 ## Workflow
 
-### Mathlib Scouting
+### Before writing a proof
 
-When writing new proofs or closing sorrys, scout Mathlib first:
-- Use `exact?`, `apply?`, `rw?`, `simp?` tactics
-- Grep Mathlib source: `.lake/packages/mathlib/Mathlib/` for related definitions/theorems
-- Reuse Mathlib lemmas rather than reproving from scratch
-- Not needed for cosmetic fixes, docstrings, imports, or renaming
-
-### Tactic Self-Improvement Loop
-
-Proof text must grow sublinearly with mathematical content: a tactic pattern
-paid for three times gets abstracted, not copied a fourth time. The full
-process is in `docs/tactic_development.md`; the pattern ledger is
-`docs/tactic_patterns.md`. In every proof-writing session:
-
-1. **Consult** the ledger's promoted section first and use existing custom
-   tactics/simp sets where they apply — hand-writing a pattern that has a
-   promoted tactic is a review-blocking style issue.
-2. **Detect** repetition while writing, and in proof-heavy PRs run:
-
-   ```bash
-   python3 scripts/tactic_pattern_scan.py
-   ```
-
-3. **Record** noticed repetition as a candidate entry in the ledger — in the
-   same PR; recording is cheap and needs no design decision.
-4. **Promote** when a pattern hits ≥ 3 occurrences across ≥ 2 files (rule of
-   three): prefer a lemma, then a simp set, then `@[grind]` annotations +
-   `grind` for goal-closing patterns, then a macro, then an elab tactic
-   (weakest mechanism that removes the duplication). Refactor the known call
-   sites and update the ledger entry.
+- Search Mathlib (`.lake/packages/mathlib/Mathlib/`, `exact?`, `rw?`) and this library
+  before proving a lemma from scratch.
+- The ledger at the end of this file lists the shared lemmas that replace proof patterns
+  already met; use them.
+- When the same block turns up a third time, state it once as a lemma (a simp set or a
+  tactic only if no lemma does it), rewrite the call sites, and add it to the ledger.
 
 ### Blueprint Updates
 
@@ -204,7 +169,7 @@ When adding or completing (removing sorry from) theorems/lemmas:
 1. Update the corresponding entry in `blueprint/src/chapter/*.tex`
 2. Add `\lean{DeclarationName}` and `\leanok` tags for new results
 3. Add `\leanok` to `\begin{proof}` for newly proven results
-4. Validate with `lake build` then `leanblueprint checkdecls`
+4. Validate with `python3 scripts/blueprint_decls.py`
 
 ### General Rules
 
@@ -214,8 +179,7 @@ When adding or completing (removing sorry from) theorems/lemmas:
 - If a mathematical result looks wrong or suspiciously general, check the LaTeX sources in
   `Notes/` for the original theorems (QICLean's copy of Wolf's lecture notes; see
   `docs/paper-gaps/README.md`)
-- Do not write Lean test fixtures: no `QICLeanTest/` or `scripts/Tests/` files (CI rejects
-  them) and no per-theorem `#print axioms` / `#guard_msgs` files. Run `#print axioms` locally
+- Do not write Lean test fixtures: no `QICLeanTest/` or `scripts/Tests/` files and no per-theorem `#print axioms` / `#guard_msgs` files. Run `#print axioms` locally
   while proving if needed, then delete it; see `docs/project_conventions.md`
 
 ### Faithfulness rule

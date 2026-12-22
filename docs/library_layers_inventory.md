@@ -1,10 +1,10 @@
 # Library layers: inventory
 
-Generated with the module map `scripts/library_layers_module_map.txt` from the per-module
-classification behind `docs/library_layers.md`. Module names omit the prefix `QICLean.`;
+Generated on 2026-11-21 from the per-module classification behind `docs/library_layers.md`. Module names omit the prefix `QICLean.`;
 the first column is the name after the reorganization.
-Modules merged after the reorganization keep their former names in the other tables; the
-module map gives the module that now holds them.
+Modules merged after the reorganization keep their former names in the other tables. The
+module map (`scripts/library_layers_module_map.txt`), which gives the module that now holds
+each of them, was removed once applied and remains in the history of commit `9589aff`.
 
 ## Modules placed by their imports, not by their statements
 
@@ -705,8 +705,7 @@ second table to the first, and an earlier row whose target was merged names the 
 | `Spectral.Projection.ProjectionIntertwiner` | merge into QICLean.Spectral.Projection.ShiftedDensityTruncation (defines spectralProjectionGE); imports Entropy.ConditionalMovement.LogCompression only for cfc_intertwine, which belongs in Analysis/FunctionalCalculus |
 ## Modules that fail the strict check at the base revision
 
-Moving a module makes `scripts/ci_lean_checks.py strict` elaborate it again with
-warnings as errors and `autoImplicit` off. These modules fail that check with the same
+Moving a module makes CI compile it again, with warnings as errors. These modules fail that check with the same
 errors at the base revision: single-letter variables bound automatically, deprecated
 Mathlib names, and hypotheses the statement does not use. The move changes none of them
 beyond import lines and module references (the last one is a target of a merge whose

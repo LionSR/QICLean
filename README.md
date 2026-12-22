@@ -118,12 +118,7 @@ QICLean is organized into strict acyclic layers enforced by `scripts/check_impor
 | [`QICLean/Circuit`](QICLean/Circuit) | Unitary gates, Kraus and measurement circuits, geometry placement, QFT, phase estimation, and channel protocols. |
 | [`blueprint/`](blueprint), [`docs/`](docs) | Companion mathematical blueprint, layer architecture, getting-started guide, and paper-gap notes (`docs/paper-gaps/`). |
 
-The top-level file `QICLean.lean` and directory aggregators are generated. After adding, moving, or removing a production `.lean` file, regenerate and verify them with:
-
-```bash
-python3 scripts/generate_import_aggregators.py
-python3 scripts/generate_import_aggregators.py --check
-```
+`QICLean.lean` imports every module. After adding, moving, or removing a `.lean` file, run `scripts/check_policies.sh --fix` to update it.
 
 ## Building and using QICLean
 

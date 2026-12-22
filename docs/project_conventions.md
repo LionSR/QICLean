@@ -87,8 +87,7 @@ from the one declaration name that still carried it.
 Do not write Lean test fixtures: no `QICLeanTest/` directory, no standalone
 Lean files under `scripts/Tests/`, no per-theorem `#print axioms` files pinned
 with `#guard_msgs`, and no example files whose only purpose is to show that a
-theorem's hypotheses can hold together. The module-policy job in `pr-ci.yml`
-rejects any file under `QICLeanTest/` or `scripts/Tests/`. Check a new
+theorem's hypotheses can hold together. Check a new
 theorem's axioms locally with `#print axioms` while writing it, and delete the
 command before committing. A worked example that is itself mathematics belongs
 in the library with a blueprint entry. A 2026-11-27 cleanup deleted 425
