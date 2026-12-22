@@ -25,7 +25,7 @@ kernel.
 Adapted from TNLean, `TNLean/Wielandt/Shitov/Quadratic.lean` and
 `TNLean/Wielandt/Shitov.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0); combined into one
-module so the directory aggregator can be generated automatically.
+module.
 -/
 
 namespace Wielandt

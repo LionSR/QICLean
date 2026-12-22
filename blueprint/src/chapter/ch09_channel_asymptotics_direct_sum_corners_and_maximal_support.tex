@@ -13,7 +13,7 @@ the ambient fixed-point space a zero-block representation.
     \label{thm:cornerFixedPoints_block_form}
     \lean{IsPositiveMap.stationaryCornerAdjointFixedPoints_blockDiagonal_iff}
     \leanok
-    \uses{def:support_proj, def:positive_map, def:trace_preserving_map,
+    \uses{def:support_proj, def:positive_map, def:trace_preserving,
         def:abstract_schwarz_inequality}
     Let $T:\MN{D}\to\MN{D}$ be a positive trace-preserving linear map whose
     trace-pairing adjoint $T^*$ satisfies the Schwarz inequality, let
@@ -45,16 +45,25 @@ the ambient fixed-point space a zero-block representation.
 
 \begin{proof}
     \leanok
-    \uses{thm:stationary_support_compression_properties,
+    \uses{thm:stationarySupport_restriction,
         thm:fixedPointsStarSubalgebra,
         thm:starSubalgebra_unitary_block_diagonal_iff}
     Choose a support isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
     $VV^\dagger=Q$, and compress $T$ to
     $T'(X)=V^\dagger T(VXV^\dagger)V$ on $\MN{r}$. By
-    Theorem~\ref{thm:stationary_support_compression_properties}, $T'$ is
-    positive and trace preserving with positive definite fixed point
-    $\sigma=V^\dagger\rho V$, and its trace adjoint $E=(T')^*$ is positive,
-    unital, and satisfies the Schwarz inequality. Hence $\Fix(E)$ is a
+    Theorem~\ref{thm:stationarySupport_restriction},
+    $VT'(X)V^\dagger=T(VXV^\dagger)$, so $T'$ is positive and trace
+    preserving, and $\sigma=V^\dagger\rho V$ is a positive definite fixed
+    point of $T'$. Its trace adjoint $E(A)=V^\dagger T^*(VAV^\dagger)V$ is
+    therefore positive and unital. With $B=VAV^\dagger$, the Schwarz
+    inequality for $T^*$ and $VV^\dagger\preceq\Id$ give
+    \begin{align}
+        E(A^\dagger A)-E(A^\dagger)E(A)
+         & \succeq V^\dagger\bigl(T^*(B^\dagger B)
+        -T^*(B^\dagger)T^*(B)\bigr)V\succeq0.
+        \notag
+    \end{align}
+    Hence $\Fix(E)$ is a
     unital $*$-subalgebra by Theorem~\ref{thm:fixedPointsStarSubalgebra},
     and Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
     unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with

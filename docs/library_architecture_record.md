@@ -21,9 +21,7 @@ pull request that closes #1183, after its module moves; they change with every
 later move, and the scripts below reproduce them.
 
 - `scripts/check_import_layers.py` checks the layers, the pairs of directories
-  that import each other, and the order inside each layer, and prints the
-  recorded entries with `--print-debt` and `--print-sublayer-debt`.
-- `scripts/generate_import_aggregators.py --check` checks the aggregators.
+  that import each other, and the order inside each layer.
 
 The historical counts of #1053 (the imports between directories before the
 layers existed) and of `docs/library_layers_inventory.md` (the classification
@@ -73,18 +71,15 @@ of `ManyBody` imports `Circuit`.
 
 There are none, at any of the three levels the check sees.
 
-- Between layers, the recorded violations (`DEBT`) are empty.
-- Between directories, the recorded pairs that import each other
-  (`MUTUAL_DIRECTORIES`) are empty. The base revision of the layers recorded
+- Between layers, no import points upward.
+- No two directories import each other. The base revision of the layers recorded
   eight pairs; `docs/library_layers.md`, "Directories that imported each other",
   says how each was removed.
-- Inside a layer, the recorded imports against the order of its subdirectories
-  (`SUBLAYER_DEBT`) are empty. There were 108 when the order was fixed; #1217
+- Inside a layer, no import goes against the order of its subdirectories. There were 108 when the order was fixed; #1217
   repaired 83 of them, and #1183 the last 25 (`docs/library_layers.md`, "How the
   last imports against the order were repaired").
 
-So the graph of directories is acyclic. Each of the three records may only
-shrink, so a new cycle fails the check.
+So the graph of directories is acyclic, and a new cycle fails the check.
 
 ## Declarations that can still move down
 
@@ -108,9 +103,8 @@ One measurable family remains.
 
 ## Cleanup batches
 
-Each batch is bounded, moves no statement, and is applied through
-`scripts/library_layers_module_map.txt`, so that a dependent library follows the
-moves by `scripts/apply_library_layers.py --downstream`. Before a batch starts,
+Each batch is bounded, moves no statement, and is followed by the matching
+change of the module names in TNLean. Before a batch starts,
 its owner checks the open pull requests that touch the same directories; the
 lanes moving many-body material into QICLean own `ManyBody` and `Circuit` while
 they run.
@@ -126,7 +120,7 @@ they run.
 3. **The top level of `Kraus`.** Its 15 modules are words and word spans,
    blocking, the transfer map of a family, injectivity and primitivity; they go
    into subdirectories by these objects, with an order in
-   `scripts/library_sublayers.json`.
+   the table `BELOW` of `scripts/check_import_layers.py`.
 4. **Modules filed above their objects.** The inventory lists are read again
    against this revision, and each confirmed module is split or moved, one layer
    per pull request.
@@ -150,16 +144,15 @@ A split would cost a second package. TNLean would pin two libraries, which have
 to move to a new Mathlib together. Each would need its own build and cache in
 CI, and every pin move would be a pair of pull requests. The boundary is also
 not settled yet. The many-body lanes are still moving modules into `ManyBody`,
-and this month's module map moves modules of `ManyBody/Sites` (product states
+and November's moves touch modules of `ManyBody/Sites` (product states
 and placements). In TNLean, 367 of 5,420 Lean files import `ManyBody` or
 `Circuit`, so every such move is also a change in TNLean.
 
 The separation is reconsidered when all of the following hold:
 
-1. the three records of `scripts/check_import_layers.py` have stayed empty, and
-   no module of `ManyBody` or `Circuit` has moved down into a single-system
+1. no module of `ManyBody` or `Circuit` has moved down into a single-system
    layer, for two consecutive pin moves of TNLean;
-2. the module map has had no entry for `ManyBody` or `Circuit` for two
+2. no module of `ManyBody` or `Circuit` has been renamed for two
    consecutive pin moves, so that consumers no longer follow moves;
 3. batches 1, 2 and 5 above are done, so that the split does not move files
    twice;
@@ -167,5 +160,4 @@ The separation is reconsidered when all of the following hold:
    importing tensor networks, which is the reason a separate package would serve.
 
 If the criteria hold and the library is split, the package takes `ManyBody` and
-`Circuit` with their tests and keeps the module names, so that the module map
-needs no entry. Until then, nothing is named or created for it.
+`Circuit` with their tests and keeps the module names. Until then, nothing is named or created for it.

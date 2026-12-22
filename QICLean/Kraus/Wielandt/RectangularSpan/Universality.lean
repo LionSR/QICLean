@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
 import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
