@@ -10,7 +10,6 @@ import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Star.BigOperators
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 /-!
 # Covariance of products over independent source slots

@@ -18,7 +18,6 @@ The covariance results in Covariance.lean are new proofs.
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic
 import QICLean.Analysis.TensorProduct.ProductSource
 
 /-!

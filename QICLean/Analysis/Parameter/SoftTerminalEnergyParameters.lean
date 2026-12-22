@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
 
 /-!
 # Energy budgets for a calibrated terminal family image

@@ -8,7 +8,6 @@ import Mathlib.Analysis.Matrix.Normed
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Probability.Moments.Variance
-import Mathlib.Tactic
 
 /-!
 # Matrix second moments from diagonal coefficient covariance

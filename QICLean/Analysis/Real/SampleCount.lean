@@ -8,7 +8,6 @@ import QICLean.Init.Irreducible
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
 
 /-!
 # Binomial error sums and an explicit sample count

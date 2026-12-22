@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Convex.Slope
 import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
 
 /-!
 # Finite piecewise-linear representations of convex and concave functions on `[0, ∞)`

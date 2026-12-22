@@ -7,7 +7,6 @@ import QICLean.Init.Irreducible
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic
 
 /-!
 # One sampling size for all polynomially bounded parent spaces

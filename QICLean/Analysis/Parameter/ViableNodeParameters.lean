@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Data.Nat.Log
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 /-!
 # Scalar scales for a powered viable-space step

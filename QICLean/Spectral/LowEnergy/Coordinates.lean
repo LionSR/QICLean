@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fin.Basic
-import Mathlib.Tactic
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
