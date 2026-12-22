@@ -33,10 +33,17 @@ lines~1143--1151.}
 
 \section{Resolution}
 
-The vendored Gametheory library, LionSR/Brouwer, proves the Brouwer fixed-point
-theorem for the standard simplex $\Delta^n$.\footnote{Formal declaration:
-\leanid{Brouwer}.}
-QICLean extends that theorem to products of simplices, closed cubes, compact
+QICLean proves that a bounded uniformly continuous self-map of a
+finite-dimensional real inner product space has a fixed
+point.\footnote{Formal declaration:
+\leanid{Brouwer.exists\_fixedPoint\_of\_uniformContinuous} in
+\doclink{QICLean/Analysis/FixedPoint/BrouwerEuclidean}.}
+The proof is the volume argument of Milnor and Rogers: if a continuously
+differentiable map $g$ vanishes on the sphere bounding a ball $B$, then
+$\int_B\det(1+t\,g'(x))\,dx$ is a polynomial in $t$ that equals the volume of
+$B$ for small $t>0$, hence also at $t=1$; a map into the sphere has a singular
+derivative and cannot be the identity on the sphere. The theorem is then
+extended to closed cubes, compact
 retracts of finite-dimensional real normed spaces, and arbitrary nonempty
 compact convex subsets.\footnote{Formal declarations:
 \leanid{exists\_fixedPoint\_closedCube} in

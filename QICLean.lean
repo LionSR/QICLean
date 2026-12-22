@@ -265,6 +265,7 @@ import QICLean.Analysis.FilterFunction.Decay
 import QICLean.Analysis.FilterFunction.Inversion
 import QICLean.Analysis.FilterFunction.Kernel
 import QICLean.Analysis.FilterFunction.Profile
+import QICLean.Analysis.FixedPoint.BrouwerEuclidean
 import QICLean.Analysis.FixedPoint.BrouwerProduct
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 import QICLean.Analysis.FixedPoint.DensityRetract
