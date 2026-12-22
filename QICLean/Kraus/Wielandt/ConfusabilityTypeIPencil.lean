@@ -76,8 +76,7 @@ lemma bot_zero_of_typeI_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
   exact Finset.sum_eq_zero fun k _ ↦ by rw [hUX a k, zero_mul]
 
 /-- For rank-three Hermitian \(P'\) and \(P_C\), the slice of \((S_1(K)^\dagger)^\perp\) and the
-  compressed
-Kraus span have dimensions adding up to nine. -/
+compressed Kraus span have dimensions adding up to nine. -/
 lemma finrank_orth_inf_range_rectTwoSidedMul_eq {ι : Type*} (K : ι → Mat6)
     {P' PC : Mat6} (hP'h : P'ᴴ = P') (hP'3 : P'.rank = 3)
     (hPCh : PCᴴ = PC) (hPC3 : PC.rank = 3) :
