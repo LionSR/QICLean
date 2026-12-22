@@ -10,7 +10,7 @@
 - 75 copies of a helper were merged into one shared declaration each.
 - Unused hypotheses, unused local facts, deprecated names and numeric projections flagged
   by the linters were fixed, and proofs longer than 200 lines were split.
-- Net change in Lean sources: 353 files, +2,033/−5,790 lines, a reduction of 3,757.
+- Net change in Lean sources: 353 files, +2,032/−5,790 lines, a reduction of 3,758.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
