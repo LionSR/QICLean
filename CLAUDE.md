@@ -27,39 +27,34 @@ QICLean states its Kraus-family theory on that type directly, for an arbitrary
 index type and finite basis. Do not add matrix-product-state vocabulary or new
 compatibility wrappers here.
 
-## Build Commands and Mathlib Cache Policy
+## Build Commands
 
-**Canonical cache rule:** never rebuild Mathlib from source in a fresh, cloned,
-or cache-cleared worktree. After adding or updating a Mathlib dependency, fetch
-its prebuilt artifacts **before** any `lake build` or local Lean check:
+Never build Mathlib from source: run `lake exe cache get` before the first build and after every
+dependency update.
 
 ```bash
-# Fetch pre-built Mathlib artifacts after a Mathlib/toolchain/dependency update.
-# Do this before `lake build` or `lake env lean`; otherwise Mathlib can rebuild
-# from source and take hours.
 lake exe cache get
+lake build                                 # everything
+lake build QICLean.Path.To.File            # one module, with the linters
+lake env lean QICLean/Path/To/File.lean    # fast elaboration, without the package options
 
-# Only after the cache fetch succeeds:
-lake build
-lake env lean QICLean/Path/To/File.lean
+# Source policies: root import file, import layers, file lengths.
+# --fix updates QICLean.lean after adding, moving or deleting a module.
+scripts/check_policies.sh [--fix]
 
-# Source policies: generated aggregators, import layers, file lengths, no fixtures
-scripts/check_policies.sh
-# After adding, moving or deleting a module
-python3 scripts/generate_import_aggregators.py
+# Do the declarations cited in the blueprint exist?
+python3 scripts/blueprint_decls.py
 
-# Blueprint (requires leanblueprint; run after lake build succeeds)
-(cd blueprint && leanblueprint checkdecls)
-(cd blueprint && leanblueprint web)
-(cd blueprint && leanblueprint pdf)
+# Blueprint; after pip install leanblueprint 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
+python3 scripts/fetch_tenkz.py
+(cd blueprint && leanblueprint web && leanblueprint pdf)
 ```
 
 QICLean's Mathlib pin moves in **lockstep** with TNLean's: QICLean upgrades
 first, tags a release, and only then does TNLean copy the new
 `lean-toolchain` byte-for-byte and bump its `QICLean` and `mathlib`
 lake-manifest revisions in the same PR. See
-[`docs/UPGRADE_RUNBOOK.md`](docs/UPGRADE_RUNBOOK.md) for the full procedure
-and the invariants a CI guard checks on both sides.
+[`docs/UPGRADE_RUNBOOK.md`](docs/UPGRADE_RUNBOOK.md).
 
 ## Lean Toolchain & Dependencies
 
@@ -81,7 +76,7 @@ and the invariants a CI guard checks on both sides.
 The source lives in `QICLean/` and is organized into layers checked by
 `scripts/check_import_layers.py`: the single-system layers of
 `docs/library_layers.md` form a chain below the many-body and circuit layers of
-`docs/import_structure.md` (`QICLean.lean` is generated).
+`docs/import_structure.md`.
 
 | Layer | Modules | Content |
 |-------|---------|---------|
@@ -174,7 +169,7 @@ When adding or completing (removing sorry from) theorems/lemmas:
 1. Update the corresponding entry in `blueprint/src/chapter/*.tex`
 2. Add `\lean{DeclarationName}` and `\leanok` tags for new results
 3. Add `\leanok` to `\begin{proof}` for newly proven results
-4. Validate with `lake build` then `leanblueprint checkdecls`
+4. Validate with `python3 scripts/blueprint_decls.py`
 
 ### General Rules
 
@@ -184,8 +179,7 @@ When adding or completing (removing sorry from) theorems/lemmas:
 - If a mathematical result looks wrong or suspiciously general, check the LaTeX sources in
   `Notes/` for the original theorems (QICLean's copy of Wolf's lecture notes; see
   `docs/paper-gaps/README.md`)
-- Do not write Lean test fixtures: no `QICLeanTest/` or `scripts/Tests/` files (CI rejects
-  them) and no per-theorem `#print axioms` / `#guard_msgs` files. Run `#print axioms` locally
+- Do not write Lean test fixtures: no `QICLeanTest/` or `scripts/Tests/` files and no per-theorem `#print axioms` / `#guard_msgs` files. Run `#print axioms` locally
   while proving if needed, then delete it; see `docs/project_conventions.md`
 
 ### Faithfulness rule

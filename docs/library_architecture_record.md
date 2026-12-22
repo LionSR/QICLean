@@ -22,7 +22,6 @@ later move, and the scripts below reproduce them.
 
 - `scripts/check_import_layers.py` checks the layers, the pairs of directories
   that import each other, and the order inside each layer.
-- `scripts/generate_import_aggregators.py --check` checks the aggregators.
 
 The historical counts of #1053 (the imports between directories before the
 layers existed) and of `docs/library_layers_inventory.md` (the classification
@@ -121,7 +120,7 @@ they run.
 3. **The top level of `Kraus`.** Its 15 modules are words and word spans,
    blocking, the transfer map of a family, injectivity and primitivity; they go
    into subdirectories by these objects, with an order in
-   `scripts/library_sublayers.json`.
+   the table `BELOW` of `scripts/check_import_layers.py`.
 4. **Modules filed above their objects.** The inventory lists are read again
    against this revision, and each confirmed module is split or moved, one layer
    per pull request.

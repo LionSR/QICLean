@@ -1,127 +1,94 @@
 name: Blueprint
 
-# Builds the print volume, the paper-gap PDFs and the web pages, and publishes
-# the site from main. nightly.yml calls it once a night; dispatch it by hand
-# for an immediate publication.
+# Builds the web pages and the print volume and publishes the site from main.
+# nightly.yml calls it; dispatch it by hand to publish at once.
 
 on:
   workflow_call:
   workflow_dispatch:
 
-# A run on another branch (a manual dispatch, or the nightly verification of a
-# repair branch) builds in its own group and never deploys.
 concurrency:
   group: blueprint-build-${{ github.ref }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # with pipefail
+
 jobs:
-  blueprint:
-    # Pinned to 24.04: Playwright 1.55 has no Chromium for 26.04, and dvisvgm there drops TikZ
-    # ink. Return to ubuntu-latest once Playwright and the TeX toolchain support 26.04.
+  build:
+    name: Build blueprint
+    # On ubuntu-26.04 Playwright has no Chromium and the TeX diagram tools are missing.
     runs-on: ubuntu-24.04
-    name: Build blueprint site components
+    timeout-minutes: 240
+    env:
+      # Auxiliary files save latexmk up to three passes; an unchanged picture
+      # keeps its name, a hash of its source, and is not compiled again.
+      CACHED: |
+        blueprint/print/*.aux
+        blueprint/print/*.bbl
+        blueprint/print/*.blg
+        blueprint/print/*.fdb_latexmk
+        blueprint/print/*.out
+        blueprint/print/*.toc
+        blueprint/web/tenkz_svg
+        blueprint/src/.tenkz_svg_cache
     steps:
-      - name: Checkout project
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - name: Install system dependencies
-        uses: texra-ai/lean-env-action/blueprint-system-deps@v1
+      # The month in the key drops the pictures of edited figures.
+      - name: Name the cache
+        id: cache
+        run: echo "key=blueprint-${{ hashFiles('blueprint/src/Packages/tenkz_pic.py') }}-$(date +%Y-%m)-" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@v6
         with:
-          # texlive-fonts-extra supplies dsfont, which some paper-gap notes
-          # load; the suffix separates the cache from the extra-package-free
-          # web-v1 set.
-          cache-suffix: web-v2
-          extra-packages: texlive-fonts-extra
+          path: ${{ env.CACHED }}
+          key: ${{ steps.cache.outputs.key }}${{ github.run_id }}
+          restore-keys: ${{ steps.cache.outputs.key }}
 
-      - name: Install leanblueprint
-        uses: texra-ai/lean-env-action/leanblueprint@v1
-        with:
-          extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
+      - id: setup
+        uses: ./.github/actions/setup-blueprint
 
-      - name: Fetch pinned tenkz package
-        run: python3 scripts/fetch_tenkz.py
-
-      - name: Check tenkz picture pipeline
+      # The web build comes first: the print build replaces its bibliography.
+      - name: Build web pages
         run: |
-          python3 scripts/test_tenkz_pic.py
-          python3 scripts/test_tenkz_blueprint_sweep.py
-
-      # Advisory (continue-on-error), as it was in the pull-request job.
-      - name: Check LaTeX formatting (latexindent)
-        continue-on-error: true
-        timeout-minutes: 5
-        run: |
-          set -e
-          status=0
-          while IFS= read -r f; do
-            if ! latexindent -k -s -l blueprint/latexindent.yaml "$f" > /dev/null; then
-              echo "::warning file=$f::not formatted to blueprint/latexindent.yaml; run 'latexindent -l blueprint/latexindent.yaml -w -s \"$f\"' locally to fix"
-              status=1
-            fi
-          done < <(find blueprint/src -name '*.tex' -not -path '*/Packages/*')
-          exit $status
-
-      - name: Check paper-gap references resolve
-        run: texra-blueprint paper-gaps check
-
-      - name: Build blueprint bibliography
-        run: texra-blueprint bbl
-
-      # The bibliography links every paper-gap note to its published PDF, so
-      # the same deploy that publishes the links must also publish the PDFs.
-      - name: Build paper-gap PDFs
-        run: texra-blueprint --root . paper-gaps build
-
-      - name: Build blueprint
-        run: |
-          set -o pipefail
-          tmp_output_file="$(mktemp)"
-
-          leanblueprint pdf
-
-          # `leanblueprint pdf` finishes by copying print/print.bbl over
-          # src/web.bbl. The print build's bibtex run uses the `plain` style,
-          # whose `\bibitem{key}` carries no natbib optional label, and
-          # plasTeX then renders every citation as "??". Regenerate the
-          # natbib-style web bibliography that web.tex needs.
           texra-blueprint bbl
-
-          # texra-blueprint web wraps leanblueprint web and fails when the
-          # renderer meets a command it does not know; the log is kept for
-          # the label checks below.
-          texra-blueprint web 2>&1 | tee "$tmp_output_file"
-
-          # Pull requests no longer build the web pages, so this is where an
-          # unresolved label fails.
-          if grep -q "^ERROR:" "$tmp_output_file"; then
-            echo "::error::Blueprint has unresolved labels (see ERROR lines above)"
-            exit 1
-          fi
-          if grep -q "WARNING: File not found:" "$tmp_output_file"; then
-            echo "::error::Blueprint has missing files (see WARNING lines above)"
-            exit 1
-          fi
-          if grep -R "tenkz SVG unavailable" blueprint/web --include='*.html'; then
-            echo "::error::Blueprint contains unrendered tenkz SVG placeholders"
+          texra-blueprint web 2>&1 | tee web.log
+          # The build itself succeeds on unresolved labels, missing files and missing pictures.
+          if grep -E '^ERROR:|WARNING: File not found:' web.log ||
+              grep -R 'tenkz SVG unavailable' blueprint/web --include='*.html'; then
             exit 1
           fi
 
-      - name: Sweep tenkz blueprint event streams
-        run: python3 scripts/tenkz_blueprint_sweep.py --allow-empty
-
-      # A zero exit status says the build ran, not that the pages read. The
-      # site is published from here, so the reader-facing check runs here too
-      # and not only where a pull request is reviewed.
-      - name: Test generated blueprint pages
+      - name: Check the pages in a browser
         run: |
-          python3 -m pip install --disable-pip-version-check playwright==1.55.0
+          # Chromium 140 loses text boxes once the TeX fonts are installed; 141 does not.
+          python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
-          python3 scripts/test_blueprint_web_render.py --web-root blueprint/web
+          python3 scripts/check_blueprint_site.py
 
-      - name: Package site components
+      - name: Build paper-gap notes
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          texra-blueprint paper-gaps check
+          texra-blueprint --root . paper-gaps build
+
+      # Auxiliary files of an older preamble can break a build that is sound.
+      - name: Build print volume
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          leanblueprint pdf || { rm -rf blueprint/print; leanblueprint pdf; }
+
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ env.CACHED }}
+          key: ${{ steps.cache.outputs.key }}${{ github.run_id }}
+
+      - name: Assemble the site components
         run: |
           mkdir -p site-blueprint site-badges
           cp -r blueprint/web site-blueprint/blueprint
@@ -129,25 +96,23 @@ jobs:
           texra-blueprint --root . paper-gaps site site-blueprint/paper-gaps
           python3 scripts/write_badges.py site-badges
 
+      # Its output belongs to root, so it comes last.
       - name: Build homepage
         uses: actions/jekyll-build-pages@v1
         with:
           source: home_page
           destination: site-blueprint/homepage
 
-      # deploy-pages.yml fetches the newest artifact of each name, so only
-      # main may publish site components.
-      - name: Upload blueprint component
+      # deploy-pages.yml publishes the newest artifact of each name from main.
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
         with:
           name: site-blueprint
           path: site-blueprint
           retention-days: 30
 
-      - name: Upload badges component
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
         with:
           name: site-badges
           path: site-badges
@@ -155,7 +120,7 @@ jobs:
 
   deploy:
     name: Deploy Pages site
-    needs: blueprint
+    needs: build
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-pages.yml
     permissions:

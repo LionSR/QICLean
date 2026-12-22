@@ -132,7 +132,7 @@ phase gap is the vector `A^z a₀ - V B^z b₀` of a resolvent compression, not 
 ## Directories
 
 Counts are modules with declarations, read from the tree after the repair of the imports against
-the order inside a layer (#1183); aggregators are generated.
+the order inside a layer (#1183).
 
 | Directory | Modules | Holds |
 |---|---|---|
@@ -325,8 +325,7 @@ No two directories import each other now, and the check rejects a new pair.
 ## Order inside each layer
 
 Inside a layer the subdirectories are ordered: a subdirectory imports only the ones before it.
-The table is `scripts/library_sublayers.json`; `scripts/check_import_layers.py` reads it, and an
-import against the order fails. "(top)" stands
+The table is `BELOW` in `scripts/check_import_layers.py`, and an import against the order fails. "(top)" stands
 for the modules directly below the layer.
 
 The order was fixed by listing the subdirectories of each layer from the objects that need no
@@ -404,7 +403,7 @@ singular value decomposition, self-duality and detailed balance, got the subdire
 ### Order inside a subdirectory
 
 A subdirectory of a layer that is divided by object orders its own subdirectories in the same
-way. The orders are the tables under "inside" in `scripts/library_sublayers.json`. The script
+way. The script
 checks them between two modules of that subdirectory, in addition to the order of the layer,
 and an import against them fails.
 
@@ -427,7 +426,6 @@ positivity and trace facts to `Channel/Basic`, and the Schwarz inequality to
 `scripts/check_import_layers.py` assigns every module of these directories to
 its layer and rejects an import outside the table above, and a pair of
 directories that import each other. There are no recorded exceptions.
-`scripts/test_check_import_layers.py` tests the chain, the many-body layers
-and the siblings. A new module goes into the lowest layer whose objects state
+A new module goes into the lowest layer whose objects state
 it; a module that needs one lemma of a higher layer is split instead of placed
 higher.

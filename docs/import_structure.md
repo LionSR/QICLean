@@ -55,12 +55,11 @@ architecture's statement-based ownership rule; the sibling relationship between
 circuit primitives and Hamiltonians remains unchanged. Only the specific
 `Circuit/Simulation` prefix gains those imports. Core, ordinary Circuit,
 Algorithm, Party, Model, Compile, Protocol, Sites, Dynamics and Hamiltonian
-cannot import Simulation, either directly or through an aggregator. Simulation
+cannot import Simulation. Simulation
 cannot import Algorithm, Party, Model, Compile or Protocol. Low-level matrix
 product-formula results stay in Analysis, and generic circuit construction stays
 in Circuit. The integration layer introduces no
-alternative interaction, support or evolution definitions. No debt exception is
-added for this layer; regression tests enforce both allowed and forbidden edges.
+alternative interaction, support or evolution definitions.
 
 Matrix foundations means `Algebra`, `Analysis`, `Spectral`; single-system
 channels means `Channel`, `Kraus`. `Sites`, `Dynamics` and `Hamiltonian` may
@@ -75,15 +74,8 @@ QICLean targets are rejected from these new layers. Imports of external
 dependencies such as Mathlib are outside this local layer check. The
 repository rule that QICLean never depends on TNLean still applies.
 
-The check expands import-only aggregators recursively, including `QICLean.lean`.
-Aggregators themselves have no declarations and do not contribute dependency
-edges. This measures direct dependencies after aggregator expansion, not all
-transitive dependencies of ordinary modules. Only the import header of a module is
-read, so nothing in its body counts as an import; an unterminated comment there fails
-with a module diagnostic instead of silently dropping that module.
-
-Every module of a layer is now checked as an importer, including the
-single-system layers of `docs/library_layers.md`.
+`scripts/check_import_layers.py` holds this order in its table `BELOW`, together with the
+single-system layers of `docs/library_layers.md`, and checks the imports of every module.
 
 ## Directories, examples and exceptions
 
@@ -99,24 +91,4 @@ caller uses the original name. A module holds one coherent interface, and a modu
 of one or two declarations is merged into the module of its object. Review enforces
 both.
 
-## Running and maintaining the checks
-
-```sh
-PYTHONPATH=scripts python3 scripts/test_check_import_layers.py
-scripts/check_policies.sh    # this check, the generated aggregators, and file lengths
-```
-
-Stage new Lean files before checking: the scan covers Git-tracked sources outside
-`Archive`. PR CI runs these commands, and the nightly run (`nightly.yml`) checks the merged
-tree again.
-
-## Tracking parents
-
-The issue automation queries each native parent's `repository.nameWithOwner`
-and updates only parents in this repository, comparing names case-insensitively.
-A remote parent (or one without repository identity) is logged and skipped,
-because the workflow's `GITHUB_TOKEN` is repository-scoped. Its number must never
-be interpreted as a QICLean issue number. Merged-PR progress on the local child
-still occurs. Tests execute the actual inline workflow script with mocked API
-calls for issue closed/reopened and PR opened/merged events; they never post
-comments or mutate GitHub.
+`scripts/check_policies.sh` runs this check in pull requests and in the nightly run.

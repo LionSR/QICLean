@@ -167,34 +167,21 @@ shortened module path with the `QICLean/` prefix dropped — for example
 
 **What CI runs**, under `.github/workflows/`:
 
-- `pr-ci.yml` — the light pipeline on every pull request: builds the Lean
-  modules the pull request changes, elaborates them with warnings as errors
-  (`scripts/ci_lean_checks.py`, within a 25-minute budget), checks that each
-  compiles in under 50 seconds, runs the text-based style linter and the
-  source policies (`scripts/check_policies.sh`: generated aggregators, import
-  layers, at most 1000 lines per file, no Lean test fixtures), and lints the
-  blueprint sources (`chktex`, paper-gap references, declaration tags). It does
-  not build the modules that import the changed ones, and it compiles no TeX.
-- `nightly.yml` — the integration pipeline, once a night on `main`: the root
-  `lake build`, the compiled blueprint declaration check, the source policies,
-  and the blueprint build. A scheduled run on a commit that already passed is
-  skipped. Its build of `main` is the only writer of the Lean build cache that
-  pull requests restore.
-- `nightly-fix.yml` — the agent loop behind the nightly run. When the run
-  fails, the agent repairs the failure on the `nightly-fix` branch; the
-  workflow pushes, opens a pull request, and dispatches `nightly.yml` on that
-  branch. A failed verification starts another round; a passed one shows as
-  a check on the pull request, which a person reviews and merges. Setting
-  the repository variable `CLAUDE_AUTO_FIX_ENABLED` to `false` turns it off.
-- `blueprint.yml` — compiles the blueprint (web and PDF), refreshes the README
-  status badges, and deploys the site from `main`; called by `nightly.yml`, or dispatched by hand for an immediate
-  publication.
-- `docgen.yml` — the weekly (and manually triggerable) API-documentation build.
-- `pr-review.yml` — one model review of a pull request once its CI passes;
-  instructions in `.github/prompts/review.md`.
-- `issue-automation.yml` — progress notes on tracking issues.
-- `update.yml` — a manually triggered dependency-update check.
-- `create-release.yml` — creates a release when the version changes.
+- `pr-ci.yml`, on every pull request: the source policies (`scripts/check_policies.sh`: the root
+  import file, the import layers, at most 1000 lines per file), the declarations cited in the
+  blueprint (`scripts/blueprint_decls.py`), and the changed modules, which must compile without a
+  warning and in less than 50 seconds each (`scripts/build_changed.sh`, stopped after 25
+  minutes). It neither rebuilds the modules that import the changed ones nor compiles TeX.
+- `pr-review.yml`: one model review once PR CI passes (`.github/prompts/review.md`).
+- `nightly.yml`: the full build, `checkdecls` for the cited declarations, and `blueprint.yml`,
+  which publishes the site from `main`. Its build of `main` is the only writer of the Lean build
+  cache. `gh workflow run nightly.yml --ref <branch>` runs it on a branch.
+- `nightly-fix.yml`: when the nightly run fails on `main`, the agent makes one repair and the
+  workflow opens a pull request for it. It fails when a person is needed.
+  `CLAUDE_AUTO_FIX_ENABLED=false` turns it off.
+- `docgen.yml`: the API documentation, weekly.
+- `update.yml`, `create-release.yml`, `release-archive.yml`: upgrades and releases; see
+  [`docs/UPGRADE_RUNBOOK.md`](UPGRADE_RUNBOOK.md).
 
 ## Troubleshooting
 
