@@ -323,9 +323,7 @@ theorem regionOp_coarsen {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, Decid
   ext z z'
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, PartyCircuit.regionOp,
     piKronecker_apply]
-  rw [Finset.prod_congr rfl fun b _ ↦
-    congrFun (congrFun (partyOp_coarsen f w hw b.val) (z b)) (z' b)]
-  simp only [PartyCircuit.regionOp, piKronecker_apply]
+  simp only [partyOp_coarsen f w hw, PartyCircuit.regionOp, piKronecker_apply]
   rw [← Fintype.prod_sigma (fun s : (Σ b : {b // b ∈ R}, {v // v ∈ blockPreimage f {b.val}}) ↦
     w.partyOp s.2.val (z s.1 s.2) (z' s.1 s.2))]
   exact (Fintype.prod_equiv e _ _ fun _ ↦ rfl).symm
@@ -404,10 +402,10 @@ theorem partyOp_onCell (D : Finset P) {X Y : P → Type} [∀ p, Fintype (X p)]
     PartyCircuit.regionOp, piKronecker_apply]
   by_cases hp : p ∈ D
   · have hk : (⟨p, hp⟩ : ↥D) ∈ blockPreimage (Subtype.val : ↥D → P) {p} := by simp
+    have hsingle (k : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) : k = ⟨⟨p, hp⟩, hk⟩ :=
+      Subtype.ext (Subtype.ext ((mem_blockPreimage_singleton Subtype.val).mp k.property))
     rw [dite_eq_left hp, ite_eq_left (funext fun h ↦ (h hp).elim), one_mul,
-      Fintype.prod_eq_single (⟨⟨p, hp⟩, hk⟩ : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}})
-        fun k hk' ↦ absurd (Subtype.ext (Subtype.ext
-          ((mem_blockPreimage_singleton Subtype.val).mp k.property))) hk']
+      Fintype.prod_eq_single _ fun k hk' ↦ absurd (hsingle k) hk']
     rfl
   · rw [dite_eq_right hp, Finset.prod_eq_one
       fun (k : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) _ ↦

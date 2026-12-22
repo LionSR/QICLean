@@ -108,14 +108,17 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
       (hermitianSet n ×ˢ hermitianSet n) (A, B) := by
   have hfst : MapsTo (Prod.fst : Matrix n n ℂ × Matrix n n ℂ → _) (hermitianSet n ×ˢ hermitianSet n)
       (hermitianSet n) := fun x hx => hx.1
+  have hroot : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ => X ^ (1 / 2 : ℝ))
+      (hermitianSet n) A :=
+    (hasFDerivWithinAt_rpow_Icc hA ⟨by norm_num, by norm_num⟩).differentiableWithinAt
   have hs : DifferentiableWithinAt ℂ (fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (1 / 2 : ℝ))
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
-    ((hasFDerivWithinAt_rpow_Icc hA ⟨by norm_num, by norm_num⟩).differentiableWithinAt).comp
-      (A, B) differentiableWithinAt_fst hfst
+    DifferentiableWithinAt.comp (f := Prod.fst) (A, B) hroot differentiableWithinAt_fst hfst
   have hsi : DifferentiableWithinAt ℂ
       (fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (-(1 / 2) : ℝ))
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
-    (differentiableWithinAt_rpow_neg_half hA).comp (A, B) differentiableWithinAt_fst hfst
+    DifferentiableWithinAt.comp (f := Prod.fst) (A, B) (differentiableWithinAt_rpow_neg_half hA)
+      differentiableWithinAt_fst hfst
   have hmid : DifferentiableWithinAt ℂ
       (fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ))
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
@@ -134,7 +137,9 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
     have hout : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ ↦ X ^ r)
         (hermitianSet n) (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)) :=
       (hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt
-    exact hout.comp (A, B) hmid hmaps
+    exact DifferentiableWithinAt.comp
+      (f := fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ))
+      (A, B) hout hmid hmaps
   exact (hs.mul hpow).mul hs
 
 /-- **Joint derivative of the weighted geometric mean** within the Hermitian matrices: the sum
@@ -152,14 +157,14 @@ theorem hasFDerivWithinAt_geomMean_prod {A B : Matrix n n ℂ} (hA : A.PosDef) (
       (hermitianSet n) A := by
     have hm : MapsTo (fun X : Matrix n n ℂ => (X, B)) (hermitianSet n)
         (hermitianSet n ×ˢ hermitianSet n) := fun X hX => ⟨hX, hB.isHermitian⟩
-    have h := hF.comp A ((hasFDerivAt_prodMk_left (𝕜 := ℂ) A B).hasFDerivWithinAt) hm
-    exact h
+    exact HasFDerivWithinAt.comp (f := fun X => (X, B)) A hF
+      (hasFDerivAt_prodMk_left (𝕜 := ℂ) A B).hasFDerivWithinAt hm
   have hr' : HasFDerivWithinAt (fun Y => geomMean r A Y)
       (F'.comp (ContinuousLinearMap.inr ℂ _ _)) (hermitianSet n) B := by
     have hm : MapsTo (fun Y : Matrix n n ℂ => (A, Y)) (hermitianSet n)
         (hermitianSet n ×ˢ hermitianSet n) := fun Y hY => ⟨hA.isHermitian, hY⟩
-    have h := hF.comp B ((hasFDerivAt_prodMk_right (𝕜 := ℂ) A B).hasFDerivWithinAt) hm
-    exact h
+    exact HasFDerivWithinAt.comp (f := fun Y => (A, Y)) B hF
+      (hasFDerivAt_prodMk_right (𝕜 := ℂ) A B).hasFDerivWithinAt hm
   have el := (uniqueDiffWithinAt_hermitianSet hA.isHermitian).eq hl
     (hasFDerivWithinAt_geomMean_left hA hB hr)
   have er := (uniqueDiffWithinAt_hermitianSet hB.isHermitian).eq hr'
@@ -180,7 +185,8 @@ theorem hasDerivAt_geomMean_of_hasDerivAt {L R : ℝ → Matrix n n ℂ} {L' R' 
       (geomMeanDerivLeft r (L p) (R p) L' + geomMeanDerivRight r (L p) (R p) R') p := by
   have hm : MapsTo (fun q => (L q, R q)) univ (hermitianSet n ×ˢ hermitianSet n) :=
     fun q _ => ⟨hLh q, hRh q⟩
-  have h := ((hasFDerivWithinAt_geomMean_prod hLp hRp hr).restrictScalars ℝ).comp_hasDerivWithinAt p
+  have h := HasFDerivWithinAt.comp_hasDerivWithinAt (f := fun q => (L q, R q)) p
+    ((hasFDerivWithinAt_geomMean_prod hLp hRp hr).restrictScalars ℝ)
     (hL.prodMk hR).hasDerivWithinAt hm
   rw [hasDerivWithinAt_univ] at h
   convert h using 1 <;> simp [Function.comp_def]
