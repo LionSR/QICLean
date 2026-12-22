@@ -131,12 +131,6 @@ end Expectation
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-omit [Fintype ι] [DecidableEq ι] in
-/-- The two constant binary configurations differ on a nonempty set of sites. -/
-private theorem const_zero_ne_one [Nonempty ι] :
-    (fun _ : ι ↦ (0 : Fin 2)) ≠ fun _ ↦ 1 :=
-  fun h ↦ zero_ne_one (congrFun h (Classical.arbitrary ι))
-
 /-- The expectation in `a|0…0⟩ + b|1…1⟩` of an operator leaving a site unobserved. -/
 private theorem dotProduct_ghzState_two_mulVec {S : Finset ι} (a b : ℂ)
     {A : Matrix (ι → Fin 2) (ι → Fin 2) ℂ} (hA : A ∈ supportedOperators (fun _ : ι ↦ Fin 2) S)

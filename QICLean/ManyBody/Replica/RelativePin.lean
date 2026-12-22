@@ -209,7 +209,6 @@ theorem relativePin_explicit :
     have hYx : Y ⊆ x ∪ Y := Finset.subset_union_right
     have hPxY : Disjoint P (x ∪ Y) := Finset.disjoint_union_right.mpr ⟨h.Px, h.PY⟩
     have hYPx : Disjoint Y (P ∪ x) := Finset.disjoint_union_right.mpr ⟨h.PY.symm, h.xY.symm⟩
-    have hWp := replicaMetric_inv_eq (n := n) ht0.le k P
     have hWy := replicaMetric_inv_eq (n := n) ht0.le k Y
     have LWa := isLabelFunctionOn_replicaMetric (ι := fun v => Fin (n v)) (k := k) t (P ∪ x)
     have LWb := isLabelFunctionOn_replicaMetric (ι := fun v => Fin (n v)) (k := k) t (x ∪ Y)

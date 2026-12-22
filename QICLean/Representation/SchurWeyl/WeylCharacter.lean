@@ -67,7 +67,7 @@ theorem multSpace_ne_bot_iff_hasRows (l : IrrepLabel (Equiv.Perm (Fin k))) :
     · rfl
   · intro h i hi
     have := h i hi
-    simpa [labelPart, i.2] using this
+    simpa [labelPart, i.isLt] using this
 
 theorem unitOp_eq_zero_of_not_hasRows {l : IrrepLabel (Equiv.Perm (Fin k))}
     (hl : ¬HasRows q l) : unitOp q l = 0 := by
@@ -214,7 +214,7 @@ theorem exists_part_eq {p : Fin q → ℕ} (hp : Antitone p) (hsum : ∑ a, p a 
     · exact (hzero ⟨a, haq⟩ (not_lt.mp hak)).symm
     · rfl
   refine ⟨l, fun a ha => by rw [hpart, dite_eq_right (not_lt.mpr ha)], funext fun a => ?_⟩
-  simp only [part, hpart, a.2, dite_eq_left]
+  simp only [part, hpart, a.isLt, dite_eq_left]
 
 /-! ### Vertical strips -/
 

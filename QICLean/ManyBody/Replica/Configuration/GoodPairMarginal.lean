@@ -106,7 +106,7 @@ noncomputable def replicaGoodPairMarginal
 
 /-- Exchange the exterior physical regions while preserving the independent middle region.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 23, 103–110 and 524–549. -/
-private def physicalRegionExchange (Q Y V : Type*) : Q × (Y × V) ≃ V × (Y × Q) where
+def physicalRegionExchange (Q Y V : Type*) : Q × (Y × V) ≃ V × (Y × Q) where
   toFun x := (x.2.2, (x.2.1, x.1))
   invFun x := (x.2.2, (x.2.1, x.1))
   left_inv _ := rfl

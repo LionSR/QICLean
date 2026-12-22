@@ -74,7 +74,9 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Auxiliary two-shot orthogonality and left-kernel squeeze lemmas -/
 
-private lemma two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen {ι : Type*} [Fintype ι]
+/-- A two-shot zero-error bit in dimension eight forces the confusability span to avoid ranks
+one and two. -/
+lemma two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
     ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := by
@@ -285,7 +287,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
         have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
           ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1); omega)
     rw [hP4] at h; omega
-  have hS2 := two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen K hPI hbit
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hQ_ge12 : 12 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) := by
     have h := finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt K hS2
       (show Qᴴ = Q by simp [Q, hPh])
@@ -668,7 +670,7 @@ theorem
     refine ⟨Aᴴ * C, ⟨conjTranspose_mul_mem_confusabilitySpan K hA.1 hC.1, Aᴴ * C, by
       change Q * (Aᴴ * C) * Q = Aᴴ * C; rw [← mul_assoc, hQAh, mul_assoc, hCQ]⟩, ?_⟩
     change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ); simp [conjTranspose_mul, Matrix.mul_assoc]
-  have hS2 := two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen K hPI hbit
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hTno2 : ∀ X ∈ T, X ≠ 0 → 3 ≤ X.rank := fun X hXT hXne ↦ by
     obtain ⟨Y, ⟨hYS, Z, hZY⟩, rfl⟩ := hT_le hXT
     have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]

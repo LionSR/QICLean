@@ -57,7 +57,7 @@ exactly `2^k`, rather than its coordinate diameter `2^k - 1`. -/
 entropy interface; no ambient sites outside the domain are added. -/
 theorem rectRegion_latticeDyadicRect {Λ : Finset (ℤ × ℤ)}
     (A : Finset ↥Λ) (k : ℕ) (z : ℤ × ℤ) :
-    rectRegion A (latticeDyadicRect k z) = A.filter (fun x ↦ x.1 ∈ latticeDyadicCell k z) := by
+    rectRegion A (latticeDyadicRect k z) = A.filter (fun x ↦ x.val ∈ latticeDyadicCell k z) := by
   simp only [rectRegion, toFinset_latticeDyadicRect]
 
 end ManyBody

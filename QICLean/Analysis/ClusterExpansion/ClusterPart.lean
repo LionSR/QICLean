@@ -202,7 +202,7 @@ theorem exp_card_add_card_mul_le {h : κ → Matrix ι ι ℂ} {B C : Finset κ}
     (hJ : ∀ k ∈ B ∪ C, ‖h k‖ ≤ J) {β : ℝ} (hβ : 0 ≤ β) {S : ℝ}
     (hS : (C.card + B.card : ℝ) ≤ S * C.card) :
     Real.exp ((C.card + B.card) * J * β) ≤ Real.exp (S * J * β) ^ C.card := by
-  rw [← Real.exp_nat_mul, Real.exp_le_exp]
+  rw [← Real.exp_natCast_mul, Real.exp_le_exp]
   rcases (B ∪ C).eq_empty_or_nonempty with hBC | ⟨k, hk⟩
   · obtain ⟨hB, hC⟩ := Finset.union_eq_empty.mp hBC
     simp [hB, hC]

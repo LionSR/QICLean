@@ -40,6 +40,33 @@ private theorem interleaved_output_cost_identity
   simp only [pow_add, pow_mul, mul_pow]
   ring
 
+/-- The common refinement bond `max (r² B₁ N) (r² B₂)` is bounded by a single monomial in `Z`. -/
+private theorem common_radius_bond_le {r B₁ B₂ N P P' : ℕ} {Z C C' : ℝ} (hZ : 1 ≤ Z) (hC : 0 ≤ C)
+    (hC' : 1 ≤ C') (hr : (r : ℝ) ≤ Z) (hB₁ : (B₁ : ℝ) ≤ C * Z ^ P) (hB₂ : (B₂ : ℝ) ≤ C * Z ^ P)
+    (hN : (N : ℝ) ≤ C' * Z ^ P') :
+    ((max (r ^ 2 * B₁ * N) (r ^ 2 * B₂) : ℕ) : ℝ) ≤ (C * C') * Z ^ (P + 2 + P') := by
+  have hbound (B : ℕ) (hB : (B : ℝ) ≤ C * Z ^ P) :
+      ((r ^ 2 * B : ℕ) : ℝ) ≤ C * Z ^ (P + 2) := by
+    push_cast
+    calc
+      _ ≤ Z ^ 2 * (C * Z ^ P) := by gcongr
+      _ = _ := by
+        rw [mul_comm (Z ^ 2) (C * Z ^ P)]
+        simpa only [one_mul, mul_one] using monomial_product_identity C 1 Z P 2
+  rw [Nat.cast_max]
+  refine max_le ?_ ?_
+  · rw [Nat.cast_mul]
+    calc
+      _ ≤ (C * Z ^ (P + 2)) * (C' * Z ^ P') :=
+        mul_le_mul (hbound B₁ hB₁) hN (Nat.cast_nonneg _) (by positivity)
+      _ = _ := monomial_product_identity C C' Z (P + 2) P'
+  · calc
+      _ ≤ C * Z ^ (P + 2) := hbound B₂ hB₂
+      _ ≤ (C * Z ^ (P + 2)) * (C' * Z ^ P') :=
+        le_mul_of_one_le_right (by positivity)
+          (one_le_mul_of_one_le_of_one_le hC' (one_le_pow₀ hZ))
+      _ = _ := monomial_product_identity C C' Z (P + 2) P'
+
 /-- Fixed physical and logarithmic-count parameters control the complete
 actual common-radius refinement bond by one uniform polynomial. The count
 and sample may vary with length, subject to their honest logarithmic bounds.
@@ -212,32 +239,8 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
     hX hRefProfile.2 hlogRef'
   have hBt' : (Btree : ℝ) ≤ CB * Z ^ PB := by simpa only [PB, ← pow_mul] using hBt
   have hBr' : (B : ℝ) ≤ CB * Z ^ PB := by simpa only [PB, ← pow_mul] using hBr
-  have hbound (B' : ℕ) (hB' : (B' : ℝ) ≤ CB * Z ^ PB) :
-      ((r ^ 2 * B' : ℕ) : ℝ) ≤ CB * Z ^ (PB + 2) := by
-    push_cast
-    calc
-      _ ≤ Z ^ 2 * (CB * Z ^ PB) := by gcongr
-      _ = _ := by
-        rw [mul_comm (Z ^ 2) (CB * Z ^ PB)]
-        simpa only [one_mul, mul_one] using monomial_product_identity CB 1 Z PB 2
-  have hTreeCost : ((r ^ 2 * Btree * Nat.ceil (1 / a) : ℕ) : ℝ) ≤
-      Ccommon * Z ^ Pcommon := by
-    rw [Nat.cast_mul]
-    calc
-      _ ≤ (CB * Z ^ (PB + 2)) * (CNtree * Z ^ Ptree) :=
-        mul_le_mul (hbound Btree hBt') hNtree (Nat.cast_nonneg _) (by positivity)
-      _ = _ := monomial_product_identity CB CNtree Z (PB + 2) Ptree
-  have hRefCost : ((r ^ 2 * B : ℕ) : ℝ) ≤ Ccommon * Z ^ Pcommon := by
-    calc
-      _ ≤ CB * Z ^ (PB + 2) := hbound B hBr'
-      _ ≤ (CB * Z ^ (PB + 2)) * (CNtree * Z ^ Ptree) :=
-        le_mul_of_one_le_right (by positivity)
-          (one_le_mul_of_one_le_of_one_le hCNtree (one_le_pow₀ hZ))
-      _ = _ := monomial_product_identity CB CNtree Z (PB + 2) Ptree
-  have hcommon : (common : ℝ) ≤ Ccommon * Z ^ Pcommon := by
-    dsimp only [common]
-    rw [Nat.cast_max]
-    exact max_le hTreeCost hRefCost
+  have hcommon : (common : ℝ) ≤ Ccommon * Z ^ Pcommon :=
+    common_radius_bond_le hZ (exp_nonneg _) hCNtree hrZ hBt' hBr' hNtree
   have hNcost : 100 * (D : ℝ) ^ 12 / (c * rho) ≤ 100 * CD ^ 12 * Kc * Z ^ PN := by
     calc
       _ = 100 * (D : ℝ) ^ 12 * (1 / (c * rho)) := by ring

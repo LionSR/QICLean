@@ -65,10 +65,10 @@ theorem mem_rectangularDomain {p : ℤ × ℤ} :
     ext <;> simp <;> omega
 
 /-- The column coordinate of a site of the rectangle. -/
-def stripColumn (x : ↥(rectangularDomain L w)) : ℕ := x.1.1.toNat
+def stripColumn (x : ↥(rectangularDomain L w)) : ℕ := x.val.1.toNat
 
 /-- The row coordinate of a site of the rectangle. -/
-def stripRow (x : ↥(rectangularDomain L w)) : ℕ := x.1.2.toNat
+def stripRow (x : ↥(rectangularDomain L w)) : ℕ := x.val.2.toNat
 
 /-- The sites of the columns `a, …, b - 1` of the rectangle. -/
 def stripInterval (L w a b : ℕ) : Finset ↥(rectangularDomain L w) :=
@@ -86,8 +86,8 @@ theorem card_stripInterval_le (L w a b : ℕ) :
   have hinj : Function.Injective (fun x : ↥(rectangularDomain L w) ↦
       (stripColumn x, stripRow x)) := by
     intro x y h
-    have hx := mem_rectangularDomain.mp x.2
-    have hy := mem_rectangularDomain.mp y.2
+    have hx := mem_rectangularDomain.mp x.property
+    have hy := mem_rectangularDomain.mp y.property
     have h₁ := congrArg Prod.fst h
     have h₂ := congrArg Prod.snd h
     apply Subtype.ext
@@ -100,7 +100,7 @@ theorem card_stripInterval_le (L w a b : ℕ) :
         intro x hx
         have hx' := mem_stripInterval.mp hx
         have hrow : stripRow x < w := by
-          have := mem_rectangularDomain.mp x.2
+          have := mem_rectangularDomain.mp x.property
           simp only [stripRow]
           omega
         exact Finset.mem_product.mpr
@@ -128,12 +128,12 @@ theorem card_stripInterval_enlargement_sdiff_le (L w a b d : ℕ) :
 
 /-- Two sites of a support of range `R` lie at most `R` columns apart. -/
 theorem stripColumn_le_add_range (X : AdmissibleSupport (rectangularDomain L w) R)
-    {x y : ↥(rectangularDomain L w)} (hx : x ∈ X.1) (hy : y ∈ X.1) :
+    {x y : ↥(rectangularDomain L w)} (hx : x ∈ X.val) (hy : y ∈ X.val) :
     stripColumn y ≤ stripColumn x + R := by
-  obtain ⟨p, hp⟩ := X.2.2 x hx y hy
+  obtain ⟨p, hp⟩ := X.property.2 x hx y hy
   have hd := supDist_le_of_walk p hp
-  have hx' := mem_rectangularDomain.mp x.2
-  have hy' := mem_rectangularDomain.mp y.2
+  have hx' := mem_rectangularDomain.mp x.property
+  have hy' := mem_rectangularDomain.mp y.property
   simp only [supDist] at hd
   simp only [stripColumn]
   omega
@@ -142,9 +142,9 @@ theorem stripColumn_le_add_range (X : AdmissibleSupport (rectangularDomain L w) 
 inside of the cuts. -/
 theorem crossingSupport_meets_stripBand {a b : ℕ}
     (X : AdmissibleSupport (rectangularDomain L w) R)
-    (hX : X ∈ crossingTerms (fun Y : AdmissibleSupport (rectangularDomain L w) R ↦ Y.1)
+    (hX : X ∈ crossingTerms (fun Y : AdmissibleSupport (rectangularDomain L w) R ↦ Y.val)
       (stripInterval L w a b)) :
-    ∃ x ∈ stripInterval L w a (a + R) ∪ stripInterval L w (b - R) b, x ∈ X.1 := by
+    ∃ x ∈ stripInterval L w a (a + R) ∪ stripInterval L w (b - R) b, x ∈ X.val := by
   classical
   simp only [crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
   obtain ⟨⟨x, hx, hxA⟩, y, hy, hyA⟩ := hX
@@ -160,7 +160,7 @@ def stripCrossConst (R : ℕ) : ℕ := 2 * R * 2 ^ (2 * R * (R + 1))
 
 /-- At most `2R 2^{2R(R+1)} w` supports of range `R` cross any column interval. -/
 theorem card_crossingTerms_stripInterval_le (L w R a b : ℕ) :
-    (crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1)
+    (crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val)
       (stripInterval L w a b)).card ≤ stripCrossConst R * w := by
   classical
   let band := stripInterval L w a (a + R) ∪ stripInterval L w (b - R) b
@@ -192,14 +192,14 @@ theorem stripInterval_mono {a b c d : ℕ} (hca : c ≤ a) (hbd : b ≤ d) :
 `[a - (i + 1) R, b + (i + 1) R)`. -/
 theorem strip_single_splitting {a b : ℕ}
     (X : AdmissibleSupport (rectangularDomain L w) R) {i j : ℕ}
-    (hi : (∃ x ∈ X.1, x ∈ stripInterval L w (a - (i + 1) * R) (b + (i + 1) * R)) ∧
-      ∃ x ∈ X.1, x ∉ stripInterval L w (a - (i + 1) * R) (b + (i + 1) * R))
-    (hj : (∃ x ∈ X.1, x ∈ stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R)) ∧
-      ∃ x ∈ X.1, x ∉ stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R)) : i = j := by
+    (hi : (∃ x ∈ X.val, x ∈ stripInterval L w (a - (i + 1) * R) (b + (i + 1) * R)) ∧
+      ∃ x ∈ X.val, x ∉ stripInterval L w (a - (i + 1) * R) (b + (i + 1) * R))
+    (hj : (∃ x ∈ X.val, x ∈ stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R)) ∧
+      ∃ x ∈ X.val, x ∉ stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R)) : i = j := by
   have hnot {k l : ℕ} (hkl : k < l)
-      (hk : ∃ x ∈ X.1,
+      (hk : ∃ x ∈ X.val,
         x ∈ stripInterval L w (a - (k + 1) * R) (b + (k + 1) * R))
-      (hl : ∃ x ∈ X.1,
+      (hl : ∃ x ∈ X.val,
         x ∉ stripInterval L w (a - (l + 1) * R) (b + (l + 1) * R)) : False := by
     obtain ⟨x, hxX, hx⟩ := hk
     obtain ⟨y, hyX, hy⟩ := hl
@@ -221,13 +221,13 @@ theorem card_crossingTerms_stripPrefix_le {c : ℕ}
     (A : Finset ↥(rectangularDomain L w))
     (hleft : stripInterval L w 0 c ⊆ A)
     (hright : A ⊆ stripInterval L w 0 (c + 1)) :
-    (crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) A).card ≤
+    (crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) A).card ≤
       ((R + 1) * 2 ^ (2 * R * (R + 1))) * w := by
   classical
   let band := stripInterval L w (c - R) (c + 1)
   have hmeet (X : AdmissibleSupport (rectangularDomain L w) R)
-      (hX : X ∈ crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) A) :
-      ∃ x ∈ band, x ∈ X.1 := by
+      (hX : X ∈ crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) A) :
+      ∃ x ∈ band, x ∈ X.val := by
     simp only [crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
     obtain ⟨⟨x, hx, hxA⟩, y, hy, hyA⟩ := hX
     have hxcol := mem_stripInterval.mp (hright hxA)

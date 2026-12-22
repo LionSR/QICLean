@@ -129,7 +129,7 @@ theorem coord_modulus_of_fixes_basis
   have hgp_coord : transProb gp (srcPoint b i)
       = ‖b.repr gp.rep i‖ ^ 2 / ‖gp.rep‖ ^ 2 := by
     conv_lhs => rw [← Projectivization.mk_rep gp]
-    exact transProb_srcPoint b gp.rep_nonzero i
+    exact transProb_srcPoint b gp.rep_ne_zero i
   rw [← hgp_coord, key]
 
 /-- **Two-level relative-phase constraint (general).** Let `g` be
@@ -171,9 +171,9 @@ theorem two_level_relphase_of_fixes
   have hLHS : transProb q (Projectivization.mk ℂ (b i₀ + b i) (add_basis_ne_zero b hij))
       = ‖b.repr q.rep i₀ + b.repr q.rep i‖ ^ 2 / (‖q.rep‖ ^ 2 * 2) := by
     conv_lhs => rw [← q.mk_rep]
-    exact transProb_two_level b q.rep_nonzero hij
+    exact transProb_two_level b q.rep_ne_zero hij
   rw [hLHS] at hA
-  have hDφ : ‖q.rep‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr q.rep_nonzero)
+  have hDφ : ‖q.rep‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr q.rep_ne_zero)
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   have hcross := (div_eq_div_iff (mul_ne_zero hDφ (by norm_num : (2 : ℝ) ≠ 0))
     (mul_ne_zero hDψ (by norm_num : (2 : ℝ) ≠ 0))).mp hA
@@ -419,7 +419,7 @@ theorem diagReducedMap_fixes_three_level
   have hwzero : ∀ k, k ≠ i₀ → k ≠ i → k ≠ j → b.repr w k = 0 := by
     intro k hk0 hki hkj; rw [hwk k, ite_eq_right hk0, ite_eq_right hki, ite_eq_right hkj]; ring
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)).rep with hφ_def
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hφpos : (0 : ℝ) < ‖φ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hφne) 2
   have hden : ‖φ‖ ^ 2 ≠ 0 := ne_of_gt hφpos
   have hcm : ∀ k, ‖b.repr φ k‖ ^ 2 / ‖φ‖ ^ 2 = ‖b.repr w k‖ ^ 2 / ‖w‖ ^ 2 := by
@@ -532,7 +532,7 @@ theorem diagReducedMap_fixes_two_level_general
   have hwzero : ∀ k, k ≠ i → k ≠ j → b.repr w k = 0 := by
     intro k hki hkj; rw [hwk k, ite_eq_right hki, ite_eq_right hkj]; ring
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)).rep with hφ_def
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hφpos : (0 : ℝ) < ‖φ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hφne) 2
   have hden : ‖φ‖ ^ 2 ≠ 0 := ne_of_gt hφpos
   have hcm : ∀ k, ‖b.repr φ k‖ ^ 2 / ‖φ‖ ^ 2 = ‖b.repr w k‖ ^ 2 / ‖w‖ ^ 2 := by

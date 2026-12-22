@@ -65,7 +65,7 @@ variable {Λ : Finset (ℤ × ℤ)} [siteOrder : LinearOrder ↥Λ]
 noncomputable def nearestNeighborSupport :
     ↥Λ ⊕ Edge (planeDomainGraph Λ) → Finset ↥Λ := by
   classical
-  exact Sum.elim (fun v ↦ {v}) (fun e ↦ {e.1.1, e.1.2})
+  exact Sum.elim (fun v ↦ {v}) (fun e ↦ {e.val.1, e.val.2})
 
 /-- The combined interaction list has no crossing on-site terms. -/
 theorem inl_not_mem_crossingTerms (A : Finset ↥Λ)
@@ -82,25 +82,25 @@ theorem inl_not_mem_crossingTerms (A : Finset ↥Λ)
 theorem inr_mem_crossingTerms_iff (A : Finset ↥Λ)
     (e : Edge (planeDomainGraph Λ)) :
     Sum.inr e ∈ ManyBody.crossingTerms nearestNeighborSupport A ↔
-      s(e.1.1, e.1.2) ∈ edgeBoundary (planeDomainGraph Λ) A := by
+      s(e.val.1, e.val.2) ∈ edgeBoundary (planeDomainGraph Λ) A := by
   classical
   constructor
   · intro h
     have h' := h
     simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at h'
-    change (∃ v ∈ ({e.1.1, e.1.2} : Finset ↥Λ), v ∈ A) ∧
-      (∃ v ∈ ({e.1.1, e.1.2} : Finset ↥Λ), v ∉ A) at h'
+    change (∃ v ∈ ({e.val.1, e.val.2} : Finset ↥Λ), v ∈ A) ∧
+      (∃ v ∈ ({e.val.1, e.val.2} : Finset ↥Λ), v ∉ A) at h'
     obtain ⟨⟨x, hx, hxA⟩, y, hy, hyA⟩ := h'
     rw [ManyBody.mk_mem_edgeBoundary_iff]
-    refine ⟨e.2.2, ?_⟩
+    refine ⟨e.property.2, ?_⟩
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
       first | exact absurd hxA hyA | exact Or.inl ⟨hxA, hyA⟩ | exact Or.inr ⟨hxA, hyA⟩
   · intro h
     obtain ⟨x, hxA, y, hyA, hxy⟩ := (ManyBody.mem_edgeBoundary.mp h).2
     simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
-    change (∃ v ∈ ({e.1.1, e.1.2} : Finset ↥Λ), v ∈ A) ∧
-      (∃ v ∈ ({e.1.1, e.1.2} : Finset ↥Λ), v ∉ A)
+    change (∃ v ∈ ({e.val.1, e.val.2} : Finset ↥Λ), v ∈ A) ∧
+      (∃ v ∈ ({e.val.1, e.val.2} : Finset ↥Λ), v ∉ A)
     rcases Sym2.eq_iff.mp hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       exact ⟨⟨_, by simp, hxA⟩, _, by simp, hyA⟩
 
@@ -124,7 +124,7 @@ theorem card_crossingTerms_nearestNeighbor
       (edgeBoundary (planeDomainGraph Λ) A).card := by
   classical
   let f : ↥Λ ⊕ Edge (planeDomainGraph Λ) → Sym2 ↥Λ :=
-    Sum.elim (fun v ↦ s(v, v)) (fun e ↦ s(e.1.1, e.1.2))
+    Sum.elim (fun v ↦ s(v, v)) (fun e ↦ s(e.val.1, e.val.2))
   apply Finset.card_bij (fun i _ ↦ f i)
   · intro i hi
     cases i with
@@ -142,15 +142,15 @@ theorem card_crossingTerms_nearestNeighbor
         have h := Sym2.eq_iff.mp hik
         rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
         · exact Prod.ext h₁ h₂
-        · have he := e.2.1
+        · have he := e.property.1
           rw [h₁, h₂] at he
-          exact False.elim (@lt_asymm ↥Λ siteOrder.toPreorder _ _ d.2.1 he)
+          exact False.elim (@lt_asymm ↥Λ siteOrder.toPreorder _ _ d.property.1 he)
   · intro b hb
     obtain ⟨x, y⟩ := b
     have hxy : (planeDomainGraph Λ).Adj x y :=
       (ManyBody.mem_edgeBoundary.mp hb).1
     let e := ManyBody.Edge.ofAdj hxy
-    have he : s(e.1.1, e.1.2) = s(x, y) := by
+    have he : s(e.val.1, e.val.2) = s(x, y) := by
       rcases ManyBody.Edge.ofAdj_endpoints hxy with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
       · exact congrArg₂ (fun x y ↦ s(x, y)) h₁ h₂
       · exact (congrArg₂ (fun x y ↦ s(x, y)) h₁ h₂).trans Sym2.eq_swap

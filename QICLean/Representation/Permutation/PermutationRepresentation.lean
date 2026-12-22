@@ -61,9 +61,6 @@ theorem invStar_single (g : G) (c : ℂ) : invStar (single g c) = single g⁻¹ 
     simp [coeff_single, Ne.symm hh]
   · simp
 
-theorem invStar_add (a b : MonoidAlgebra ℂ G) : invStar (a + b) = invStar a + invStar b := by
-  simp [invStar, Finset.sum_add_distrib, single_add]
-
 theorem coeff_invStar (a : MonoidAlgebra ℂ G) (g : G) :
     (invStar a).coeff g = star (a.coeff g⁻¹) := by
   classical

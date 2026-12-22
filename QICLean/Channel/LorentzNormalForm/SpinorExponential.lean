@@ -320,16 +320,6 @@ def rapidityMinkowski (n : Fin 3 → ℝ) (t : ℝ) : MinkowskiSpace :=
     rapidityMinkowski n t k.succ = Real.sinh t * n k := by
   simp [rapidityMinkowski]
 
-/-- Rapidity coordinates lie on the unit hyperboloid. -/
-theorem minkowskiQuadratic_rapidityMinkowski (n : Fin 3 → ℝ)
-    (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
-    minkowskiQuadratic (rapidityMinkowski n t) = 1 := by
-  rw [minkowskiQuadratic_eq_sub_sum]
-  simp only [rapidityMinkowski_zero, rapidityMinkowski_succ, mul_pow,
-    ← Finset.mul_sum]
-  rw [hn, mul_one]
-  exact Real.cosh_sq_sub_sinh_sq t
-
 /-- The Lorentz exponential `exp(t n·B)` is the canonical boost with rapidity
 `t` and unit spatial axis `n`. -/
 theorem lorentzBoost_rapidityMinkowski_eq_exp (n : Fin 3 → ℝ)

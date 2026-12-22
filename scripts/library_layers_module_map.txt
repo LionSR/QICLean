@@ -1068,7 +1068,6 @@ QICLean.Entropy.ThreeWayCut QICLean.ManyBody.Entropy.Cut.ThreeWayCut
 QICLean.Entropy.TwoFamilies QICLean.ManyBody.Entropy.TwoFamilies
 QICLean.Entropy.TypicalMarginalMass QICLean.ManyBody.Entropy.Typical.TypicalMarginalMass
 QICLean.Entropy.MutualInformationBasic QICLean.Entropy.MutualInformation.Basic
-QICLean.Entropy.VonNeumann QICLean.Entropy.VonNeumann.Aliases
 QICLean.Entropy.ViableSampling.ViableSubspaceEntropy QICLean.ManyBody.Entropy.ViableSubspaceEntropy
 QICLean.Entropy.ZeroEntropy QICLean.ManyBody.Entropy.ZeroEntropy
 

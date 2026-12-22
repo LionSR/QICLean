@@ -52,7 +52,7 @@ def overlapDegreeBound (R : ℕ) : ℕ := (1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * 
 
 /-- The overlap graph of the supports of range `R`. -/
 abbrev supportOverlapGraph (Λ : Finset (ℤ × ℤ)) (R : ℕ) : SimpleGraph (AdmissibleSupport Λ R) :=
-  overlapGraph fun X : AdmissibleSupport Λ R ↦ X.1
+  overlapGraph fun X : AdmissibleSupport Λ R ↦ X.val
 
 instance (Λ : Finset (ℤ × ℤ)) (R : ℕ) : DecidableRel (supportOverlapGraph Λ R).Adj :=
   inferInstanceAs (DecidableRel (overlapGraph _).Adj)
@@ -63,8 +63,8 @@ TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Set
 theorem degree_overlapGraph_le (X : AdmissibleSupport Λ R) :
     (supportOverlapGraph Λ R).degree X ≤ overlapDegreeBound R := by
   rw [← card_neighborFinset_eq_degree]
-  refine (card_le_card_mul_of_forall_exists_mem (N := X.1) fun Y hY ↦ ?_).trans
-    (Nat.mul_le_mul_right _ X.2.card_le)
+  refine (card_le_card_mul_of_forall_exists_mem (N := X.val) fun Y hY ↦ ?_).trans
+    (Nat.mul_le_mul_right _ X.property.card_le)
   rw [mem_neighborFinset, overlapGraph_adj] at hY
   obtain ⟨v, hv⟩ := hY.2
   exact ⟨v, (Finset.mem_inter.mp hv).1, (Finset.mem_inter.mp hv).2⟩
@@ -109,7 +109,7 @@ theorem nodup_sweepWord (c : SupportColouring Λ R) :
 theorem pairwise_disjoint_colorLayer
     (c : SupportColouring Λ R)
     (i : Fin (overlapDegreeBound R + 1)) :
-    (colorLayer c i).Pairwise fun X Y ↦ Disjoint X.1 Y.1 :=
+    (colorLayer c i).Pairwise fun X Y ↦ Disjoint X.val Y.val :=
   (Finset.nodup_toList _).pairwise_of_forall_ne fun X hX Y hY hXY ↦ by
     simp only [Finset.mem_toList, Finset.mem_filter] at hX hY
     exact c.disjoint_of_overlapGraph hXY (hX.2.trans hY.2.symm)
@@ -118,17 +118,17 @@ theorem pairwise_disjoint_colorLayer
 theorem retainedSet_colorLayer_subset
     (c : SupportColouring Λ R)
     (i : Fin (overlapDegreeBound R + 1)) (U : Finset ↥Λ) :
-    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.1) U (colorLayer c i) ⊆
+    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.val) U (colorLayer c i) ⊆
       graphNeighborhood (planeDomainGraph Λ) U R :=
   retainedSet_subset_of_pairwise_disjoint subset_graphNeighborhood
     (pairwise_disjoint_colorLayer c i) fun X _ hXU ↦
-      subset_graphNeighborhood_of_isAdmissibleSupport X.2 hXU
+      subset_graphNeighborhood_of_isAdmissibleSupport X.property hXU
 
 /-- A word of `m` layers moves the light cone by at most `R m`. -/
 theorem retainedSet_flatten_subset
     (c : SupportColouring Λ R)
     (Ls : List (Fin (overlapDegreeBound R + 1))) (U : Finset ↥Λ) :
-    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.1) U (Ls.map (colorLayer c)).flatten ⊆
+    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.val) U (Ls.map (colorLayer c)).flatten ⊆
       graphNeighborhood (planeDomainGraph Λ) U (R * Ls.length) := by
   induction Ls generalizing U with
   | nil => exact subset_graphNeighborhood
@@ -142,7 +142,7 @@ theorem retainedSet_flatten_subset
 theorem retainedSet_sweepWord_subset
     (c : SupportColouring Λ R)
     (U : Finset ↥Λ) :
-    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.1) U (sweepWord c) ⊆
+    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.val) U (sweepWord c) ⊆
       graphNeighborhood (planeDomainGraph Λ) U (R * (overlapDegreeBound R + 1)) := by
   have h := retainedSet_flatten_subset c (List.ofFn id) U
   rwa [List.map_ofFn, Function.comp_id, List.length_ofFn] at h
@@ -154,7 +154,7 @@ the perturbed vector": "a physical product `L_t` supported on `N_{χ R t}(S₀)`
 theorem retainedSet_sweepWord_pow_subset
     (c : SupportColouring Λ R)
     (U : Finset ↥Λ) (t : ℕ) :
-    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.1) U (List.replicate t (sweepWord c)).flatten ⊆
+    retainedSet (fun X : AdmissibleSupport Λ R ↦ X.val) U (List.replicate t (sweepWord c)).flatten ⊆
       graphNeighborhood (planeDomainGraph Λ) U (R * (overlapDegreeBound R + 1) * t) := by
   induction t generalizing U with
   | zero => exact subset_graphNeighborhood

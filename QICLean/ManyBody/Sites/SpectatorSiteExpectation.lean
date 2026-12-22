@@ -110,9 +110,10 @@ omit [Fintype ι] [DecidableEq ι] [Fintype Aux] [DecidableEq Aux] in
 spectator. -/
 def spectatorComplEquiv (K : Finset ι) :
     {i // i ∉ K} ≃ {o : Option ι // o ∉ Finset.insertNone K} where
-  toFun i := ⟨some i.1, fun h ↦ i.2 (Finset.some_mem_insertNone.mp h)⟩
-  invFun o := ⟨o.1.get (Option.ne_none_iff_isSome.mp fun h ↦ o.2 (h ▸ Finset.none_mem_insertNone)),
-    fun h ↦ o.2 (by
+  toFun i := ⟨some i.val, fun h ↦ i.property (Finset.some_mem_insertNone.mp h)⟩
+  invFun o := ⟨o.val.get (Option.ne_none_iff_isSome.mp fun h ↦
+    o.property (h ▸ Finset.none_mem_insertNone)),
+    fun h ↦ o.property (by
       obtain ⟨o, ho⟩ := o
       cases o with
       | none => exact Finset.none_mem_insertNone
@@ -147,7 +148,7 @@ theorem spectatorSiteExpectation_apply (K : Finset ι)
   let φ : ComplConfig (spectatorBasis (ι := ι) q Aux) (Finset.insertNone K) ≃
       ComplConfig (fun _ : ι ↦ Fin q) K :=
     (Equiv.piCongrLeft (fun o : {o : Option ι // o ∉ Finset.insertNone K} ↦
-      spectatorBasis q Aux o.1) (spectatorComplEquiv K)).symm.trans
+      spectatorBasis q Aux o.val) (spectatorComplEquiv K)).symm.trans
       (Equiv.piCongrRight fun _ ↦ Equiv.ulift)
   have hφ (y) (i : {i // i ∉ K}) : φ y i = (y (spectatorComplEquiv K i)).down := rfl
   have hcard : Fintype.card (ComplConfig (spectatorBasis (ι := ι) q Aux) (Finset.insertNone K)) =

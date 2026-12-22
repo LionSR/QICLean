@@ -221,8 +221,8 @@ theorem eventually_forall_convexComb {p : unitInterval → Prop}
   have hdist : dist (Set.Icc.convexComb t₀ t s) t₀ ≤ dist t t₀ := by
     change |(1 - (s : ℝ)) * (t₀ : ℝ) + s * t - t₀| ≤ |(t : ℝ) - t₀|
     rw [show (1 - (s : ℝ)) * (t₀ : ℝ) + s * t - t₀ =
-      (s : ℝ) * (t - t₀) by ring, abs_mul, abs_of_nonneg s.2.1]
-    exact mul_le_of_le_one_left (abs_nonneg _) s.2.2
+      (s : ℝ) * (t - t₀) by ring, abs_mul, abs_of_nonneg s.property.1]
+    exact mul_le_of_le_one_left (abs_nonneg _) s.property.2
   exact hdist.trans_lt ht
 
 end Set.Icc

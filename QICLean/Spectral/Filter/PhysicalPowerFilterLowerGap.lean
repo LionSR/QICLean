@@ -342,7 +342,7 @@ theorem power_filter_exp_spec_of_posSemidef_terms
       qStar ^ m ≤ Real.exp (-(Δ / (N - E0))) ^ m :=
         pow_le_pow_left₀ hq0 hqexp m
       _ = Real.exp (-(m : ℝ) * Δ / (N - E0)) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         ring
   have herrExp : ‖K - P‖ ≤ Real.exp (-(m : ℝ) * Δ / (N - E0)) :=

@@ -312,8 +312,8 @@ theorem eomKyePairing_choiTypeMap_eq_coordinate_sums
       ((d : ℂ) - (n : ℂ)) * ∑ i : ZMod d, A (i, i) (i, i) -
         ∑ i : ZMod d, ∑ j : ZMod d, A (i, i) (j, j) +
           ∑ k : Fin n, ∑ i : ZMod d,
-            A (i, i - ((k.1 + 1 : ℕ) : ZMod d))
-              (i, i - ((k.1 + 1 : ℕ) : ZMod d)) := by
+            A (i, i - ((k.val + 1 : ℕ) : ZMod d))
+              (i, i - ((k.val + 1 : ℕ) : ZMod d)) := by
   classical
   have hslice (a b i j : ZMod d) :
       bipartiteSlice (tensorFactorSwap A) a b i j = A (a, i) (b, j) :=
@@ -337,12 +337,12 @@ theorem eomKyePairing_choiTypeMap_eq_coordinate_sums
   have hshift :
       (∑ x : ZMod d, ∑ y : ZMod d, ∑ k : Fin n,
           if x = y then
-            A (x, x - ((k.1 + 1 : ℕ) : ZMod d))
-              (y, x - ((k.1 + 1 : ℕ) : ZMod d))
+            A (x, x - ((k.val + 1 : ℕ) : ZMod d))
+              (y, x - ((k.val + 1 : ℕ) : ZMod d))
           else 0) =
         ∑ k : Fin n, ∑ x : ZMod d,
-          A (x, x - ((k.1 + 1 : ℕ) : ZMod d))
-            (x, x - ((k.1 + 1 : ℕ) : ZMod d)) := by
+          A (x, x - ((k.val + 1 : ℕ) : ZMod d))
+            (x, x - ((k.val + 1 : ℕ) : ZMod d)) := by
     simp only [Nat.cast_add, Nat.cast_one, Finset.sum_ite_irrel,
       Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     exact Finset.sum_comm
@@ -482,9 +482,9 @@ theorem eomKyePairing_haAGamma_choiTypeMap
   | zero => omega
   | succ m =>
     have hshift (k : Fin (m + 1)) (i : ZMod d) :
-        haAGammaCyclic d γ (i, i - ((k.1 + 1 : ℕ) : ZMod d))
-            (i, i - ((k.1 + 1 : ℕ) : ZMod d)) =
-          if k.1 + 1 = 1 then
+        haAGammaCyclic d γ (i, i - ((k.val + 1 : ℕ) : ZMod d))
+            (i, i - ((k.val + 1 : ℕ) : ZMod d)) =
+          if k.val + 1 = 1 then
             (d : ℂ)⁻¹ * ((γ : ℂ) ^ 2 + (d - 1 : ℕ))
           else 1 :=
       haAGammaCyclic_shifted_diag_entry hd γ (by omega) (by omega) i

@@ -531,4 +531,35 @@ theorem branchMap_bipartiteTensorRight {A B Aout Bout C D : Type}
     simp [Ne.symm hxC]
   · simp
 
+/-- Channel action of `bipartiteTensorRight c C D` on a party-grouped tensor product. -/
+theorem toSeparableOperation_map_bipartiteTensorRight {A B Aout Bout C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (c : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis A B) (bipartiteBasis Aout Bout))
+    (ρ : Matrix (A × B) (A × B) ℂ) (σ : Matrix (C × D) (C × D) ℂ) :
+    ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).map (bipartiteTensor ρ σ) =
+      bipartiteTensor ((c.toSeparableOperation KrausGate.ev).map ρ) σ := by
+  rw [SeparableOperation.map_apply]
+  have hsum :
+      (∑ r : ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).Index,
+        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).left r ⊗ₖ
+          ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).right r) *
+          bipartiteTensor ρ σ *
+        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).left r ⊗ₖ
+          ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).right r)ᴴ) =
+      ∑ r : (bipartiteTensorRight c C D).Index,
+        bipartiteTensor
+          ((c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) false ⊗ₖ
+            c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) true) * ρ *
+          (c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) false ⊗ₖ
+            c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) true)ᴴ) σ :=
+    Finset.sum_congr rfl fun r _ ↦ branchMap_bipartiteTensorRight c r ρ σ
+  rw [hsum, ← (bipartiteTensorRightIndexEquiv c C D).symm.sum_comp]
+  simp only [Equiv.apply_symm_apply]
+  ext ⟨⟨a', c'⟩, ⟨b', d'⟩⟩ ⟨⟨a'', c''⟩, ⟨b'', d''⟩⟩
+  simp only [Matrix.sum_apply, bipartiteTensor_apply, SeparableOperation.map_apply, Finset.sum_mul]
+  rfl
+
 end QuantumCircuit

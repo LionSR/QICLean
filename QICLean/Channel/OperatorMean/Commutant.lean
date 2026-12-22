@@ -106,9 +106,9 @@ theorem derivLabel_mul_right (hA : ∀ i, (A i).PosDef) {Z : Matrix n n ℂ}
     simp only [derivLabel, _root_.add_apply, ContinuousLinearMap.comp_apply, ihl, ihr,
       Matrix.add_mul]
     rw [geomMeanDerivLeft_mul_right (posDef_eval hA l) (posDef_eval hA r)
-        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.2,
+        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.property,
       geomMeanDerivRight_mul_right (posDef_eval hA l) (posDef_eval hA r)
-        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.2]
+        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.property]
 
 /-- **The leaf map is a right module map over the commutant of the inputs**:
 `Φ_j(X Z) = Φ_j(X) Z`. -/

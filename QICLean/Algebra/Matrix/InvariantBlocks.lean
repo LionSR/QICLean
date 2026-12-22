@@ -168,15 +168,6 @@ theorem submatrix_sigmaFiberEquiv_eq_blockDiagonal'
       exact hkl
     simp [Matrix.blockDiagonal'_apply_ne _ _ _ hkl, hsupp a.val b.val hne]
 
-/-- Reindexing a fiber-supported matrix by `(Equiv.sigmaFiberEquiv key).symm` yields
-the dependent block-diagonal matrix of its fiber blocks. -/
-theorem reindex_sigmaFiberEquiv_symm_eq_blockDiagonal'
-    [DecidableEq κ] [Zero R] (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0) :
-    Matrix.reindex (Equiv.sigmaFiberEquiv key).symm (Equiv.sigmaFiberEquiv key).symm M =
-      Matrix.blockDiagonal' (fiberBlock key M) := by
-  simpa [Matrix.reindex_apply] using submatrix_sigmaFiberEquiv_eq_blockDiagonal' key M hsupp
-
 /-- A matrix supported inside the fibers of a finite key map is positive semidefinite
 iff every fiber block is positive semidefinite. -/
 theorem posSemidef_iff_forall_fiberBlock

@@ -59,10 +59,10 @@ theorem piKronecker_update_one_mulVec_apply [∀ v, Fintype (κ v)] [∀ v, Deci
     (piKronecker (Function.update (fun w ↦ (1 : Matrix (κ w) (κ w) ℂ)) v P) *ᵥ ψ) τ =
       ∑ s : κ v, P (τ v) s * ψ (Function.update τ v s) := by
   let e := Equiv.piSplitAt v κ
-  have hcoeff (s : κ v) (β : (w : {w : ν // w ≠ v}) → κ w.1) :
+  have hcoeff (s : κ v) (β : (w : {w : ν // w ≠ v}) → κ w.val) :
       (∏ w, (Function.update (fun w ↦ (1 : Matrix (κ w) (κ w) ℂ)) v P w)
         (τ w) (e.symm (s, β) w)) =
-        P (τ v) s * if (fun w : {w : ν // w ≠ v} ↦ τ w.1) = β then 1 else 0 := by
+        P (τ v) s * if (fun w : {w : ν // w ≠ v} ↦ τ w.val) = β then 1 else 0 := by
     rw [Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_univ v)]
     have hfirst : (Function.update (fun w ↦ (1 : Matrix (κ w) (κ w) ℂ)) v P v)
         (τ v) (e.symm (s, β) v) = P (τ v) s := by
@@ -72,15 +72,15 @@ theorem piKronecker_update_one_mulVec_apply [∀ v, Fintype (κ v)] [∀ v, Deci
     rw [Finset.prod_subtype (Finset.univ \ {v}) (p := fun w ↦ w ≠ v) (F := inferInstance)
       (fun w ↦ by simp)]
     have hout (w : {w : ν // w ≠ v}) :
-        (Function.update (fun w ↦ (1 : Matrix (κ w) (κ w) ℂ)) v P w.1)
-          (τ w.1) (e.symm (s, β) w.1) = if τ w.1 = β w then 1 else 0 := by
-      simp [e, Equiv.piSplitAt, w.2, Matrix.one_apply]
+        (Function.update (fun w ↦ (1 : Matrix (κ w) (κ w) ℂ)) v P w.val)
+          (τ w.val) (e.symm (s, β) w.val) = if τ w.val = β w then 1 else 0 := by
+      simp [e, Equiv.piSplitAt, w.property, Matrix.one_apply]
     simp only [hout, Fintype.prod_boole, ← funext_iff]
   rw [piKronecker_mulVec_apply, ← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   simp only [hcoeff]
-  rw [Finset.sum_eq_single (fun w : {w : ν // w ≠ v} ↦ τ w.1)]
-  · have hcfg : e.symm (s, fun w : {w : ν // w ≠ v} ↦ τ w.1) = Function.update τ v s := by
+  rw [Finset.sum_eq_single (fun w : {w : ν // w ≠ v} ↦ τ w.val)]
+  · have hcfg : e.symm (s, fun w : {w : ν // w ≠ v} ↦ τ w.val) = Function.update τ v s := by
       funext w
       by_cases h : w = v
       · subst w
@@ -236,7 +236,7 @@ theorem eq_of_piKronecker_const_mulVec_comp_perm {α β : Type*} [Fintype α] [F
   have hLF : L * F = 1 := by
     calc
       L * F = LinearMap.toMatrix' l * LinearMap.toMatrix' (Matrix.toLin' F) := by
-        rw [LinearMap.toMatrix'_toLin']
+        rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
       _ = LinearMap.toMatrix' (l ∘ₗ Matrix.toLin' F) :=
         (LinearMap.toMatrix'_comp l (Matrix.toLin' F)).symm
       _ = 1 := by rw [Matrix.toLin'_apply', hl, LinearMap.toMatrix'_id]

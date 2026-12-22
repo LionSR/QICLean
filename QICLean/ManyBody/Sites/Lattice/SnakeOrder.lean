@@ -113,11 +113,6 @@ noncomputable def snakePrefix (L w k : ℕ) : Finset ↥(rectangularDomain L w) 
     v ∈ snakePrefix L w k ↔ ((snakeEquiv L w).symm v).val < k := by
   simp only [snakePrefix, Finset.mem_map_equiv, Finset.mem_filter, Finset.mem_univ, true_and]
 
-/-- The site of position `i` lies in the prefix of length `k` exactly when `i < k`. -/
-theorem snakeEquiv_mem_snakePrefix {L w k : ℕ} {i : Fin (L * w)} :
-    snakeEquiv L w i ∈ snakePrefix L w k ↔ i.val < k := by
-  simp
-
 /-- A prefix of the snake order contains every column before the one it ends in. -/
 theorem stripInterval_subset_snakePrefix {L w k : ℕ} (_hw : 1 ≤ w) :
     stripInterval L w 0 (k / w) ⊆ snakePrefix L w k := by

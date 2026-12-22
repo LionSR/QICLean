@@ -154,7 +154,7 @@ lemma rep_mk_eq_smul {v : E} (hv : v ≠ 0) :
     ∃ a : ℂˣ, (Projectivization.mk ℂ v hv).rep = a • v := by
   obtain ⟨a, ha⟩ :=
     (Projectivization.mk_eq_mk_iff ℂ (Projectivization.mk ℂ v hv).rep v
-      (Projectivization.rep_nonzero _) hv).mp (by rw [Projectivization.mk_rep])
+      (Projectivization.rep_ne_zero _) hv).mp (by rw [Projectivization.mk_rep])
   exact ⟨a, ha.symm⟩
 
 /-- **Well-definedness rewriter.** For arbitrary nonzero representatives
@@ -223,8 +223,8 @@ theorem transProb_smul_unitary
     transProb (U • p) (U • q) = transProb p q := by
   -- Reduce both points to `mk` of their canonical reps.
   conv_lhs => rw [← p.mk_rep, ← q.mk_rep]
-  rw [smul_mk_eq_mk_toEuclideanLin U p.rep_nonzero,
-      smul_mk_eq_mk_toEuclideanLin U q.rep_nonzero,
+  rw [smul_mk_eq_mk_toEuclideanLin U p.rep_ne_zero,
+      smul_mk_eq_mk_toEuclideanLin U q.rep_ne_zero,
       transProb_mk]
   -- Now `transProbVec (U p.rep) (U q.rep) = transProb p q` by unitary
   -- preservation of inner products and norms.
@@ -248,8 +248,8 @@ the representatives to be parallel, hence the same projective point. -/
 theorem transProb_eq_one_iff (p q : ℙ ℂ (EuclideanSpace ℂ (Fin N))) :
     transProb p q = 1 ↔ p = q := by
   unfold transProb transProbVec
-  have hp : p.rep ≠ 0 := p.rep_nonzero
-  have hq : q.rep ≠ 0 := q.rep_nonzero
+  have hp : p.rep ≠ 0 := p.rep_ne_zero
+  have hq : q.rep ≠ 0 := q.rep_ne_zero
   have hpn : (0:ℝ) < ‖p.rep‖ := norm_pos_iff.mpr hp
   have hqn : (0:ℝ) < ‖q.rep‖ := norm_pos_iff.mpr hq
   have hden : (0:ℝ) < ‖p.rep‖ ^ 2 * ‖q.rep‖ ^ 2 := by positivity
@@ -282,8 +282,8 @@ numerator does, i.e. iff `‖⟪p.rep, q.rep⟫‖ = 0`. -/
 theorem transProb_eq_zero_iff (p q : ℙ ℂ (EuclideanSpace ℂ (Fin N))) :
     transProb p q = 0 ↔ (inner ℂ p.rep q.rep : ℂ) = 0 := by
   unfold transProb transProbVec
-  have hp : p.rep ≠ 0 := p.rep_nonzero
-  have hq : q.rep ≠ 0 := q.rep_nonzero
+  have hp : p.rep ≠ 0 := p.rep_ne_zero
+  have hq : q.rep ≠ 0 := q.rep_ne_zero
   have hden : ‖p.rep‖ ^ 2 * ‖q.rep‖ ^ 2 ≠ 0 := by positivity
   rw [div_eq_zero_iff]
   simp only [hden, or_false, pow_eq_zero_iff (n := 2) (by norm_num), norm_eq_zero]

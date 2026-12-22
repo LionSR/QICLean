@@ -141,12 +141,6 @@ theorem haCyclicSucc_ne (hd : 3 ≤ d) (i : Fin d) : haCyclicSucc i ≠ i := by
       Nat.mod_eq_of_lt (by omega : 1 < d), hieq, Nat.mod_self] at hv
     omega
 
-private theorem haCyclicSucc_injective : Function.Injective (haCyclicSucc : Fin d → Fin d) := by
-  intro i j h
-  apply (ZMod.finEquiv d).injective
-  have hz := congrArg (ZMod.finEquiv d) h
-  simpa [haCyclicSucc] using hz
-
 private theorem haCyclicSucc_twice_ne (hd : 3 ≤ d) (i : Fin d) :
     haCyclicSucc (haCyclicSucc i) ≠ i := by
   intro h

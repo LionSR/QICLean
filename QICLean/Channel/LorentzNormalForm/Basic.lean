@@ -61,13 +61,6 @@ structure SLFiltering (D : ℕ) where
   /-- SL-filterings are CP. -/
   cp : IsCPMap map
 
-/-- The matrix `S` of an SL-filtering is invertible (follows from `det_eq_one`). -/
-lemma SLFiltering.S_isUnit {D : ℕ} (Φ : SLFiltering D) : IsUnit Φ.S := by
-  have h : Φ.S.det = 1 := Φ.det_eq_one
-  have hdet : IsUnit (Φ.S.det) := by rw [h]; exact isUnit_one
-  -- In a CommRing, a matrix is invertible iff its determinant is a unit.
-  refine (Matrix.isUnit_iff_isUnit_det Φ.S).mpr hdet
-
 /-- The identity map is an SL-filtering (S = 1). -/
 noncomputable def SLFiltering.id (D : ℕ) : SLFiltering D where
   S := 1

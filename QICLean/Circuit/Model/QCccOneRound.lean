@@ -379,7 +379,6 @@ private theorem liftUnitCircuit_spec :
             (hnext (liftUnitLayerIdx L i)).2.2.1.le.trans
               (Finset.le_sup (f := fun j : L.Index ↦ (next j).depth) (Finset.mem_univ _))
         · exact Finset.sup_le fun i _ ↦ by
-            have hi : liftUnitLayerIdx L i = i := rfl
             rw [← (hnext i).2.2.1]
             exact Finset.le_sup
               (f := fun j : (liftUnitLayer L).Index ↦

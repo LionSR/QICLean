@@ -75,13 +75,6 @@ theorem kronecker_one_mulVec_coefficientVector [DecidableEq β] (T : Matrix γ �
   simp [coefficientVector, mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply,
     Matrix.mul_apply, Fintype.sum_prod_type]
 
-omit [Fintype α] [Fintype β] [Fintype γ] in
-theorem coefficientVector_eq_zero_iff (C : Matrix α β ℂ) :
-    coefficientVector C = 0 ↔ C = 0 := by
-  constructor
-  · intro h; ext i j; exact congrFun h (i, j)
-  · rintro rfl; rfl
-
 end Coefficients
 
 section Kernel

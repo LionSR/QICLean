@@ -37,13 +37,13 @@ noncomputable def closedSquareSample (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ)
     Finset ↥Λ := by
   classical
   exact Finset.univ.filter fun x ↦
-    |(x.1.1 : ℝ) - c.1| ≤ r ∧ |(x.1.2 : ℝ) - c.2| ≤ r
+    |(x.val.1 : ℝ) - c.1| ≤ r ∧ |(x.val.2 : ℝ) - c.2| ≤ r
 
 /-- Both coordinate inequalities include equality on the square boundary. -/
 @[simp] theorem mem_closedSquareSample {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ} {r : ℝ}
     {x : ↥Λ} :
     x ∈ closedSquareSample Λ c r ↔
-      |(x.1.1 : ℝ) - c.1| ≤ r ∧ |(x.1.2 : ℝ) - c.2| ≤ r := by
+      |(x.val.1 : ℝ) - c.1| ≤ r ∧ |(x.val.2 : ℝ) - c.2| ≤ r := by
   classical
   simp [closedSquareSample]
 
@@ -58,8 +58,8 @@ theorem closedSquareSample_mono (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ)
 theorem mem_closedSquareSample_iff_int {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ} {r : ℝ}
     {x : ↥Λ} :
     x ∈ closedSquareSample Λ c r ↔
-      x.1.1 ∈ Finset.Icc ⌈c.1 - r⌉ ⌊c.1 + r⌋ ∧
-        x.1.2 ∈ Finset.Icc ⌈c.2 - r⌉ ⌊c.2 + r⌋ := by
+      x.val.1 ∈ Finset.Icc ⌈c.1 - r⌉ ⌊c.1 + r⌋ ∧
+        x.val.2 ∈ Finset.Icc ⌈c.2 - r⌉ ⌊c.2 + r⌋ := by
   simp only [mem_closedSquareSample, abs_le, Finset.mem_Icc, Int.ceil_le, Int.le_floor]
   constructor <;> rintro ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩⟩ <;> constructor <;> constructor <;> linarith
 
@@ -71,19 +71,19 @@ private def rectangleBoundaryEdges (a b : ℤ × ℤ) : Finset (Sym2 (ℤ × ℤ
 
 private theorem mem_rectangleBoundaryEdges {Λ : Finset (ℤ × ℤ)}
     {a b : ℤ × ℤ} {x y : ↥Λ} (hxy : (planeDomainGraph Λ).Adj x y)
-    (hx : x.1.1 ∈ Finset.Icc a.1 b.1 ∧ x.1.2 ∈ Finset.Icc a.2 b.2)
-    (hy : ¬(y.1.1 ∈ Finset.Icc a.1 b.1 ∧ y.1.2 ∈ Finset.Icc a.2 b.2)) :
-    s(x.1, y.1) ∈ rectangleBoundaryEdges a b := by
+    (hx : x.val.1 ∈ Finset.Icc a.1 b.1 ∧ x.val.2 ∈ Finset.Icc a.2 b.2)
+    (hy : ¬(y.val.1 ∈ Finset.Icc a.1 b.1 ∧ y.val.2 ∈ Finset.Icc a.2 b.2)) :
+    s(x.val, y.val) ∈ rectangleBoundaryEdges a b := by
   simp only [Finset.mem_Icc] at hx hy
   simp only [rectangleBoundaryEdges, Finset.mem_union, Finset.mem_image]
   rcases hxy with ⟨h₂, h₁ | h₁⟩ | ⟨h₁, h₂ | h₂⟩
-  · refine Or.inl (Or.inl (Or.inr ⟨x.1.2, Finset.mem_Icc.mpr hx.2, ?_⟩))
+  · refine Or.inl (Or.inl (Or.inr ⟨x.val.2, Finset.mem_Icc.mpr hx.2, ?_⟩))
     exact Sym2.eq_iff.mpr (Or.inl ⟨by ext <;> omega, by ext <;> omega⟩)
-  · refine Or.inl (Or.inl (Or.inl ⟨x.1.2, Finset.mem_Icc.mpr hx.2, ?_⟩))
+  · refine Or.inl (Or.inl (Or.inl ⟨x.val.2, Finset.mem_Icc.mpr hx.2, ?_⟩))
     exact Sym2.eq_iff.mpr (Or.inl ⟨by ext <;> omega, by ext <;> omega⟩)
-  · refine Or.inr ⟨x.1.1, Finset.mem_Icc.mpr hx.1, ?_⟩
+  · refine Or.inr ⟨x.val.1, Finset.mem_Icc.mpr hx.1, ?_⟩
     exact Sym2.eq_iff.mpr (Or.inl ⟨by ext <;> omega, by ext <;> omega⟩)
-  · refine Or.inl (Or.inr ⟨x.1.1, Finset.mem_Icc.mpr hx.1, ?_⟩)
+  · refine Or.inl (Or.inr ⟨x.val.1, Finset.mem_Icc.mpr hx.1, ?_⟩)
     exact Sym2.eq_iff.mpr (Or.inl ⟨by ext <;> omega, by ext <;> omega⟩)
 
 private theorem card_rectangleBoundaryEdges_le (a b : ℤ × ℤ) :
@@ -152,14 +152,14 @@ noncomputable def squareRadius (c : ℝ × ℝ) (x : ℤ × ℤ) : ℝ :=
 /-- A closed square includes precisely the sites at radial distance at most its radius. -/
 theorem mem_closedSquareSample_iff_radius {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ}
     {r : ℝ} {x : ↥Λ} :
-    x ∈ closedSquareSample Λ c r ↔ squareRadius c x.1 ≤ r := by
+    x ∈ closedSquareSample Λ c r ↔ squareRadius c x.val ≤ r := by
   simp [squareRadius]
 
 /-- The two coordinate displacements of nearest neighbors are at most one. -/
 theorem abs_coordinate_sub_le_one_of_adj {Λ : Finset (ℤ × ℤ)} {x y : ↥Λ}
     (hxy : (planeDomainGraph Λ).Adj x y) :
-    |(x.1.1 : ℝ) - y.1.1| ≤ 1 ∧ |(x.1.2 : ℝ) - y.1.2| ≤ 1 := by
-  have hi : |x.1.1 - y.1.1| ≤ (1 : ℤ) ∧ |x.1.2 - y.1.2| ≤ (1 : ℤ) := by
+    |(x.val.1 : ℝ) - y.val.1| ≤ 1 ∧ |(x.val.2 : ℝ) - y.val.2| ≤ 1 := by
+  have hi : |x.val.1 - y.val.1| ≤ (1 : ℤ) ∧ |x.val.2 - y.val.2| ≤ (1 : ℤ) := by
     simp only [abs_le]
     rcases hxy with ⟨h₂, h₁ | h₁⟩ | ⟨h₁, h₂ | h₂⟩ <;> omega
   exact_mod_cast hi
@@ -171,17 +171,17 @@ theorem mem_closedSquareSample_of_adj {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ
   have hd := abs_coordinate_sub_le_one_of_adj hxy.symm
   rw [mem_closedSquareSample] at hx ⊢
   constructor
-  · linarith [abs_sub_le (y.1.1 : ℝ) x.1.1 c.1]
-  · linarith [abs_sub_le (y.1.2 : ℝ) x.1.2 c.2]
+  · linarith [abs_sub_le (y.val.1 : ℝ) x.val.1 c.1]
+  · linarith [abs_sub_le (y.val.2 : ℝ) x.val.2 c.2]
 
 /-- Radial distances of nearest neighbors differ by at most one.
 Source: polynomial-PEPS `03-patches.tex`, lines 215–217. -/
 theorem abs_squareRadius_sub_le_one_of_adj {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ}
     {x y : ↥Λ} (hxy : (planeDomainGraph Λ).Adj x y) :
-    |squareRadius c x.1 - squareRadius c y.1| ≤ 1 := by
-  have hx : x ∈ closedSquareSample Λ c (squareRadius c x.1) :=
+    |squareRadius c x.val - squareRadius c y.val| ≤ 1 := by
+  have hx : x ∈ closedSquareSample Λ c (squareRadius c x.val) :=
     mem_closedSquareSample_iff_radius.mpr le_rfl
-  have hy : y ∈ closedSquareSample Λ c (squareRadius c y.1) :=
+  have hy : y ∈ closedSquareSample Λ c (squareRadius c y.val) :=
     mem_closedSquareSample_iff_radius.mpr le_rfl
   have h₁ := mem_closedSquareSample_iff_radius.mp (mem_closedSquareSample_of_adj hxy hx)
   have h₂ := mem_closedSquareSample_iff_radius.mp (mem_closedSquareSample_of_adj hxy.symm hy)
@@ -193,8 +193,8 @@ Source: polynomial-PEPS `03-patches.tex`, lines 218–223. -/
 theorem mem_edgeBoundary_closedSquareSample_iff {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ}
     {r : ℝ} {x y : ↥Λ} (hxy : (planeDomainGraph Λ).Adj x y) :
     s(x, y) ∈ edgeBoundary (planeDomainGraph Λ) (closedSquareSample Λ c r) ↔
-      min (squareRadius c x.1) (squareRadius c y.1) ≤ r ∧
-        r < max (squareRadius c x.1) (squareRadius c y.1) := by
+      min (squareRadius c x.val) (squareRadius c y.val) ≤ r ∧
+        r < max (squareRadius c x.val) (squareRadius c y.val) := by
   rw [ManyBody.mk_mem_edgeBoundary_iff, and_iff_right hxy]
   simp only [mem_closedSquareSample_iff_radius, not_le, min_le_iff, lt_max_iff]
   grind

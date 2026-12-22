@@ -65,21 +65,21 @@ theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule �
     (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
     (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
     IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   rw [isCloseTo_iff]
   intro t ht
   -- A preimage `r ∈ T` of `t` under `K`.
   obtain ⟨r, hrT, hKr⟩ : ∃ r ∈ T, K r = t := by
-    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.2
+    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.property
     have hinj : Function.Injective f := by
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro x hx
       have h0 : K x = 0 := congrArg Subtype.val hx
-      have := hlow x x.2
+      have := hlow x x.property
       rw [h0, norm_zero] at this
       exact Subtype.ext (norm_le_zero_iff.mp this)
     obtain ⟨x, hx⟩ := LinearMap.injective_iff_surjective.mp hinj ⟨t, ht⟩
-    exact ⟨x, x.2, congrArg Subtype.val hx⟩
+    exact ⟨x, x.property, congrArg Subtype.val hx⟩
   have hr : ‖r‖ ≤ ‖t‖ := hKr ▸ hlow r hrT
   obtain ⟨u, hu, hPu, hun⟩ := h.exists_mem_starProjection_eq hδ (hT hrT)
   have h1δ : 0 < 1 - δ := by linarith
@@ -177,22 +177,22 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
     (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
     (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
     IsCloseTo (Δ * δ / (1 - δ + Δ * δ)) (U.map K.toLinearMap) T := by
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   have hc : 0 < 1 - δ := by linarith
   have hd : 0 < 1 - δ + Δ * δ := by positivity
   rw [isCloseTo_iff]
   intro t ht
   obtain ⟨r, hrT, hKr⟩ : ∃ r ∈ T, K r = t := by
-    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.2
+    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.property
     have hinj : Function.Injective f := by
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro x hx
       have h0 : K x = 0 := congrArg Subtype.val hx
-      have := hlow x x.2
+      have := hlow x x.property
       rw [h0, norm_zero] at this
       exact Subtype.ext (norm_le_zero_iff.mp this)
     obtain ⟨x, hx⟩ := LinearMap.injective_iff_surjective.mp hinj ⟨t, ht⟩
-    exact ⟨x, x.2, congrArg Subtype.val hx⟩
+    exact ⟨x, x.property, congrArg Subtype.val hx⟩
   have hr : ‖r‖ ≤ ‖t‖ := hKr ▸ hlow r hrT
   obtain ⟨u, hu, hPu, _, hun⟩ :=
     h.exists_mem_starProjection_eq_and_norm_sq_le hδ (hT hrT)

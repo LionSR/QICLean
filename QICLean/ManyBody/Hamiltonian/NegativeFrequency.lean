@@ -882,7 +882,6 @@ theorem norm_centered_ground_correlation_le_gaussian
       (2 * Real.exp (-q / 2) * ‖A‖ * ‖B‖ +
         kernel h⁻¹ 0 * (C * v * Real.exp (v * T) +
           (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ))))) * ‖ψ‖ ^ 2 := by
-  have hψ : ψ ∈ groundSpace H E₀ := hline ▸ Submodule.mem_span_singleton_self ψ
   let h := (q / Δ ^ 2).toNNReal
   let K := kernel h⁻¹ 0 * (C * v * Real.exp (v * T) +
     (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ))))

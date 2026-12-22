@@ -352,20 +352,6 @@ theorem commute_labelObservable_first {m : ℕ} (Q : Finset V)
   rw [← labelObservable_eq_groupAlgebraRep] at h
   simpa only [permOp_apply, MonoidHom.comp_apply] using h.symm
 
-omit [∀ v, NeZero (n v)] in
-/-- Label observables of the first copies of disjoint subsystems commute with those of all
-copies. -/
-theorem commute_labelObservable_first_of_disjoint {m : ℕ} {Q Q' : Finset V} (h : Disjoint Q Q')
-    (f : IrrepLabel (Equiv.Perm (Fin (m + 1))) → ℝ) (f' : IrrepLabel (Equiv.Perm (Fin m)) → ℝ) :
-    Commute (labelObservable (subsystemPerm (m + 1) (fun v => Fin (n v)) Q) f)
-      (labelObservable ((subsystemPerm (m + 1) (fun v => Fin (n v)) Q').comp
-        (firstCopies m)) f') :=
-  commute_labelObservable_of_commute _ _
-    (fun g g' => by
-      simpa only [MonoidHom.comp_apply] using
-        commute_subsystemPerm_of_disjoint (m + 1) (fun v => Fin (n v)) h g (firstCopies m g'))
-    f f'
-
 /-- **Conjugation of a product on the last copy** (`05-replicas.tex`, lines 668–683): for `b`
 supported on `Y` and `a` supported on `P`, with `P, Y` disjoint,
 `W_Y^{-1} W_P (b a)^{(k)} W_P^{-1} W_Y = (R_Y^{-1} b^{(k)} R_Y)(R_P a^{(k)} R_P^{-1})`. -/
@@ -399,10 +385,6 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hVPi : VP⁻¹ = labelObservable ((subsystemPerm (m + 1) (fun v => Fin (n v)) P).comp
       (firstCopies m)) fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ :=
     labelObservable_inv _ hw'
-  have hVYi : VY⁻¹ = labelObservable ((subsystemPerm (m + 1) (fun v => Fin (n v)) Y).comp
-      (firstCopies m)) fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ :=
-    labelObservable_inv _ hw'
-  -- Invertibility.
   have hVP1 : VP⁻¹ * VP = 1 := labelObservable_inv_mul_self _ hw'
   have hVY1 : VY * VY⁻¹ = 1 := labelObservable_mul_inv_self _ hw'
   have hVP2 : VP * VP⁻¹ = 1 := labelObservable_mul_inv_self _ hw'
@@ -410,8 +392,6 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hWY1 : WY⁻¹ * WY = 1 := labelObservable_inv_mul_self _ hw
   -- Commutations.
   have c1 : Commute WP b' := commute_labelObservable_siteOp_of_disjoint hb hPY _ _
-  have c1' : Commute WP⁻¹ b' := by
-    rw [hWPi]; exact commute_labelObservable_siteOp_of_disjoint hb hPY _ _
   have c2 : Commute WY a' := commute_labelObservable_siteOp_of_disjoint ha hPY.symm _ _
   have c3 : Commute WY WP := commute_labelObservable_of_commute _ _
     (commute_subsystemPerm_of_disjoint (m + 1) _ hPY.symm) _ _

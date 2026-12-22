@@ -131,43 +131,11 @@ open Matrix
 
 variable {ι : Type*} {D : ℕ}
 
-/-- **The D-th power of a Kraus operator lies in wordSpan K D.**
-
-The matrix `(K i₀)^D` equals `Kraus.evalWord K [i₀, …, i₀]` (D copies), which is a
-word of length `D`. Hence it lies in `wordSpan K D` by definition.
-
-This is the "power membership" ingredient needed by
-`vecMulVec_mem_wordSpan_of_rectSpan_eq_range`. -/
-theorem pow_mem_wordSpan (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) :
-    (K i₀) ^ D ∈ wordSpan K D := by
-  have h := evalWord_mem_wordSpan K (List.replicate D i₀)
-  rwa [Kraus.evalWord_replicate, List.length_replicate] at h
-
 /-- **More general power membership**: `(K i₀)^k ∈ wordSpan K k` for any `k`. -/
 theorem pow_mem_wordSpan' (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (k : ℕ) :
     (K i₀) ^ k ∈ wordSpan K k := by
   have h := evalWord_mem_wordSpan K (List.replicate k i₀)
   rwa [Kraus.evalWord_replicate, List.length_replicate] at h
-
-/-- **Eigenvector lies in the range of the D-th power.**
-
-If `K i₀ *ᵥ φ = μ • φ` with `μ ≠ 0`, then
-`φ ∈ LinearMap.range (Matrix.toLin' ((K i₀) ^ D))`.
-
-**Proof**: iterating the eigenvalue equation gives `(K i₀)^D *ᵥ φ = μ^D • φ`.
-Since `μ^D ≠ 0`, we can write `φ = (μ⁻¹)^D • ((K i₀)^D *ᵥ φ)`, showing that
-`φ` is in the range of `toLin' ((K i₀)^D)`. -/
-theorem eigenvector_mem_range_toLin_pow
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
-    {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
-    (heig : K i₀ *ᵥ φ = μ • φ) :
-    φ ∈ LinearMap.range (Matrix.toLin' ((K i₀) ^ D)) := by
-  have hpow : (K i₀ ^ D) *ᵥ φ = (μ ^ D) • φ :=
-    Matrix.pow_mulVec_eq_smul_of_mulVec_eq_smul (K i₀) φ μ heig D
-  rw [LinearMap.mem_range]
-  refine ⟨(μ⁻¹ ^ D) • φ, ?_⟩
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul, hpow, smul_smul,
-      ← mul_pow, inv_mul_cancel₀ hμ, one_pow, one_smul]
 
 /-- **More general version**: eigenvector lies in the range of any power `k`. -/
 theorem eigenvector_mem_range_toLin_pow'
@@ -181,36 +149,6 @@ theorem eigenvector_mem_range_toLin_pow'
   refine ⟨(μ⁻¹ ^ k) • φ, ?_⟩
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul, hpow, smul_smul,
       ← mul_pow, inv_mul_cancel₀ hμ, one_pow, one_smul]
-
-/-! ### Combining eigenvector range data with rectangular span universality -/
-
-/-- **Eigenvector rank-one matrices land in `wordSpan` via stabilized `rectSpan`.**
-
-This combines the two ingredients (`pow_mem_wordSpan` and `eigenvector_mem_range_toLin_pow`)
-together with the `rectSpan` universality:
-
-Given:
-- `K i₀ *ᵥ φ = μ • φ` with `μ ≠ 0` (eigenvector condition)
-- `rectSpan ((K i₀)^D) K n = range(mulLeft ((K i₀)^D))` (stabilization)
-
-Concludes: `∀ ψ, vecMulVec φ ψ ∈ wordSpan K (D + n)`.
-
-This is the exact content of the paper's Lemma 2(b) argument (arXiv:0909.5347):
-once the one-sided rectangular span stabilizes, every rank-one matrix `|φ⟩⟨ψ|`
-with `φ` an eigenvector of `K i₀` lands in `wordSpan K (D + n)`. -/
-theorem vecMulVec_eigenvector_mem_wordSpan
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) {n : ℕ}
-    {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
-    (heig : K i₀ *ᵥ φ = μ • φ)
-    (hstab : rectSpan ((K i₀) ^ D) K n =
-             LinearMap.range (LinearMap.mulLeft ℂ ((K i₀) ^ D)))
-    (ψ : Fin D → ℂ) :
-    vecMulVec φ ψ ∈ wordSpan K (D + n) := by
-  exact vecMulVec_mem_wordSpan_of_rectSpan_eq_range K i₀
-    (pow_mem_wordSpan K i₀)
-    hstab
-    (eigenvector_mem_range_toLin_pow K i₀ hμ heig)
-    ψ
 
 end EigenvectorIngredients
 

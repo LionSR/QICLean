@@ -135,13 +135,6 @@ theorem commute_symBandMetric_of_commute {t : ℝ} {k : ℕ} {π : PYF V}
     (hAX : Commute (bandMetric n t k π) X) : Commute (symBandMetric n t k π) X :=
   commute_proj_mul_add_one_sub (commute_symProj_of_forall_commute_permOp hX) hAX
 
-/-- The product of two extended band metrics is the extension of the product. -/
-theorem symBandMetric_mul (t : ℝ) (k : ℕ) (π π' : PYF V) :
-    symBandMetric n t k π * symBandMetric n t k π' =
-      symProj (copyPerm (∀ v, Fin (n v)) k) * (bandMetric n t k π * bandMetric n t k π') +
-        (1 - symProj (copyPerm (∀ v, Fin (n v)) k)) :=
-  proj_mul_add_one_sub_mul symProj_mul_symProj (commute_symProj_bandMetric t k π)
-
 /-- Two band metrics commute on `𝒮_k` exactly when their extensions commute. -/
 theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
     Commute (symBandMetric n t k π) (symBandMetric n t k π') ↔
@@ -176,17 +169,6 @@ theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
         (bandMetric n t k π * bandMetric n t k π' - bandMetric n t k π' * bandMetric n t k π) :=
       (hPA.mul_right hPB).sub_right (hPB.mul_right hPA)
     rw [← sub_eq_zero, ← Matrix.mul_sub, hc.eq, hz]
-
-/-- Whitening one extended band metric by another extends the whitened band metrics. -/
-theorem whiten_symBandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : π.IsPartition) {t : ℝ}
-    (ht : 0 ≤ t) (k : ℕ) (π' : PYF V) :
-    symBandMetric n t k π ^ (-(1 / 2) : ℝ) * symBandMetric n t k π' *
-        symBandMetric n t k π ^ (-(1 / 2) : ℝ) =
-      symProj (copyPerm (∀ v, Fin (n v)) k) *
-          (bandMetric n t k π ^ (-(1 / 2) : ℝ) * bandMetric n t k π' *
-            bandMetric n t k π ^ (-(1 / 2) : ℝ)) + (1 - symProj (copyPerm (∀ v, Fin (n v)) k)) :=
-  (posDef_bandMetric hπ ht k).whiten_proj_mul_add_one_sub isHermitian_symProj
-    symProj_mul_symProj (commute_symProj_bandMetric t k π) (commute_symProj_bandMetric t k π')
 
 /-- **Transfer of the relative coherent pin to the extended metrics.** A lower bound
 `Q ≤ A^{-1/2} A' A^{-1/2}` by a matrix `Q` supported on `𝒮_k` (`Π Q Π = Q`) also holds for the

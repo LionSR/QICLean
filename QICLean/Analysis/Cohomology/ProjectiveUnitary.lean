@@ -435,7 +435,7 @@ theorem ProjectiveRepresentation.exists_local_continuous_unitary_compression
   have hJ : Continuous fun t : S => Matrix.polarIso (P t * J₀) :=
     continuousOn_iff_continuous_domRestrict.mp hcont
   have h := (hJ.matrix_conjTranspose.matrix_mul
-    ((hρ g).comp continuous_subtype_val)).matrix_mul hJ
+    ((hρ g).comp continuous_subtypeVal)).matrix_mul hJ
   exact h.congr (fun t => (hσ t g).symm)
 
 /-- A continuous projective matrix family of positive fixed dimension has

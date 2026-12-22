@@ -138,7 +138,7 @@ theorem IsNilpotent.mul_eq_zero_and_mul_eq_zero_of_commute_of_finrank_range_eq_o
   have hmaps : Set.MapsTo N S.range S.range := by
     rintro _ ⟨x, rfl⟩
     refine ⟨N x, ?_⟩
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcomm.eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm.eq]
   let R : Module.End ℂ S.range := N.restrict hmaps
   have hRnil : IsNilpotent R := Module.End.isNilpotent.restrict hmaps hN
   obtain ⟨a, ha, -⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hrank R

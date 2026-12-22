@@ -153,11 +153,6 @@ theorem partialTraceLeft_sum {ι : Type*} (s : Finset ι) (X : ι → Matrix (m 
     partialTraceLeft (∑ j ∈ s, X j) = ∑ j ∈ s, partialTraceLeft (X j) := by
   ext; simp only [partialTraceLeft_apply, Matrix.sum_apply]; exact Finset.sum_comm
 
-omit [DecidableEq m] [DecidableEq n] [Fintype m] in
-theorem partialTraceRight_sum {ι : Type*} (s : Finset ι) (X : ι → Matrix (m × n) (m × n) ℂ) :
-    partialTraceRight (∑ j ∈ s, X j) = ∑ j ∈ s, partialTraceRight (X j) := by
-  ext; simp only [partialTraceRight_apply, Matrix.sum_apply]; exact Finset.sum_comm
-
 /-- The conditional entropy is homogeneous: `S(D|E)_{tA} = t S(D|E)_A`. -/
 theorem conditionalEntropy_real_smul (t : ℝ) {A : Matrix (m × n) (m × n) ℂ}
     (hA : A.IsHermitian) (htA : (t • A).IsHermitian) :

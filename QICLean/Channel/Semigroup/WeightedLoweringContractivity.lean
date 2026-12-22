@@ -206,14 +206,6 @@ theorem ground_ne_zero (n : ℕ) : ground n ≠ 0 := by
   have := congrFun h 0
   simp [ground] at this
 
-/-- Every nonzero subspace invariant under a weighted lowering operator with nonzero edge
-weights contains the ground basis vector. -/
-theorem ground_mem_invariant {n : ℕ} (w : Fin n → ℂ) (hw : ∀ i : Fin n, w i ≠ 0)
-    (W : Submodule ℂ (Fin (n + 1) → ℂ)) (hW : W.map (operator w) ≤ W)
-    (hW0 : W ≠ ⊥) : ground n ∈ W :=
-  mem_invariant_of_pow_eq_zero_of_ker_eq_span (operator w) (ground n) W hW hW0
-    (operator_pow_dimension_eq_zero w) (ker_operator w hw)
-
 /-- Two nonzero invariant subspaces of a weighted lowering operator with nonzero edge weights
 cannot be disjoint.  In particular, there are no two nonzero orthogonal invariant subspaces. -/
 theorem not_disjoint_invariant {n : ℕ} (w : Fin n → ℂ) (hw : ∀ i : Fin n, w i ≠ 0)

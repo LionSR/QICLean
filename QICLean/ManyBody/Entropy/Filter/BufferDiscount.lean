@@ -382,7 +382,7 @@ private theorem sum_mul_condEntropy_le_of_norm_comparison (X : Finset V) (T : �
     have h2 := norm_localLift_sq_le_exp hsupp hherm hc₀ hnorm hΩ hΔ heig hgap hf (ha k) (ha2 k) hL
       (hu k hk)
     have hxk : x k ^ 2 = Real.exp (c k) := by
-      simp only [x]; rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
+      simp only [x]; rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
     have : ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ^ 2 ≤ x k ^ 2 := by
       rw [hxk]; exact h2
     exact (pow_le_pow_iff_left₀ (norm_nonneg _) (hx0 k).le two_ne_zero).mp this

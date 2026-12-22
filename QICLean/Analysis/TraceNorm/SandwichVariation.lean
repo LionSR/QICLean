@@ -225,7 +225,6 @@ theorem exists_normalized_hermitian_sandwich_strictly_above_identity [Nonempty n
   let s := (B * B).trace.re
   let c := (Real.sqrt s)⁻¹
   have hs : 0 < s := htr
-  have hc : 0 < c := inv_pos.mpr (Real.sqrt_pos.mpr hs)
   have hc2 : c * c = s⁻¹ := by
     simpa only [c, ← mul_inv] using congrArg Inv.inv (Real.mul_self_sqrt hs.le)
   have htrace : (B * B).trace = (s : ℂ) := by

@@ -14,9 +14,9 @@ This module develops the one-sided rectangular-span growth argument used in
 Wielandt Lemma 2(b) (arXiv:0909.5347) for any power `(K i₀) ^ m` at or above the
 nilpotent index `Wielandt.nilpIndex (Matrix.toLin' (K i₀))`. Left multiplication
 by `K i₀` induces an injective step map on the rectangular spans attached to
-`(K i₀) ^ m`, so the finrank sequence is monotone. Specializing to `m = D` and
-to `m = Wielandt.nilpIndex (Matrix.toLin' (K i₀))` supplies both the dimension-th
-power and sharp nilpotent-index growth lemmas from one unified proof.
+`(K i₀) ^ m`, so the finrank sequence is monotone. Specializing to
+`m = Wielandt.nilpIndex (Matrix.toLin' (K i₀))` supplies the sharp nilpotent-index
+growth lemmas.
 -/
 
 open scoped Matrix
@@ -32,11 +32,6 @@ variable {ι : Type*} {D : ℕ}
 namespace RectSpanGrowth
 
 variable (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
-
-private theorem nilpIndex_toLin'_le_dim :
-    Wielandt.nilpIndex (Matrix.toLin' (K i₀)) ≤ D := by
-  simpa [Module.finrank_fin_fun] using
-    Wielandt.nilpIndex_le_finrank (Matrix.toLin' (K i₀))
 
 private theorem range_mulLeft_pow_eq_dim
     (M : Matrix (Fin D) (Fin D) ℂ) {m : ℕ}
@@ -117,46 +112,6 @@ theorem rectSpanPowLeftStep_surjective_of_finrank_eq {m : ℕ}
     FiniteDimensional.finiteDimensional_submodule _
   exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfin).mp
     (rectSpanPowLeftStep_injective K i₀ hm n)
-
-/-! ### Specialization to the dimension-th power `(K i₀) ^ D` -/
-
-/-- Left multiplication by `K i₀` sends the rectangular span associated with
-`(K i₀) ^ D` at length `n` into the span at length `n + 1`. -/
-theorem mulLeft_mem_rectSpan_pow_succ
-    (n : ℕ) {X : Matrix (Fin D) (Fin D) ℂ}
-    (hX : X ∈ rectSpan ((K i₀) ^ D) K n) :
-    (K i₀) * X ∈ rectSpan ((K i₀) ^ D) K (n + 1) :=
-  mulLeft_mem_rectSpan_pow_succ_of_exp K i₀ D n hX
-
-/-- Left multiplication by `K i₀` as a linear map between consecutive
-rectangular spans associated with `(K i₀) ^ D`. -/
-noncomputable def rectSpanLeftStep (n : ℕ) :
-    (rectSpan ((K i₀) ^ D) K n) →ₗ[ℂ]
-      (rectSpan ((K i₀) ^ D) K (n + 1)) :=
-  rectSpanPowLeftStep K i₀ D n
-
-/-- The left-step map is injective on every rectangular span associated with
-`(K i₀) ^ D`. This is the injectivity step in the proof of Lemma 2(b) of
-arXiv:0909.5347. -/
-theorem rectSpanLeftStep_injective (n : ℕ) :
-    Function.Injective (rectSpanLeftStep K i₀ n) :=
-  rectSpanPowLeftStep_injective K i₀ (nilpIndex_toLin'_le_dim K i₀) n
-
-/-- Finrank is non-decreasing along the rectangular spans associated with
-`(K i₀) ^ D`. This is the monotonicity step in the proof of Lemma 2(b) of
-arXiv:0909.5347. -/
-theorem rectSpan_finrank_mono (n : ℕ) :
-    finrank ℂ (rectSpan ((K i₀) ^ D) K n) ≤
-      finrank ℂ (rectSpan ((K i₀) ^ D) K (n + 1)) :=
-  rectSpan_pow_finrank_mono K i₀ (nilpIndex_toLin'_le_dim K i₀) n
-
-/-- The left-step map is surjective when consecutive rectangular spans have the
-same finrank. -/
-theorem rectSpanLeftStep_surjective_of_finrank_eq (n : ℕ)
-    (hfin : finrank ℂ (rectSpan ((K i₀) ^ D) K n) =
-            finrank ℂ (rectSpan ((K i₀) ^ D) K (n + 1))) :
-    Function.Surjective (rectSpanLeftStep K i₀ n) :=
-  rectSpanPowLeftStep_surjective_of_finrank_eq K i₀ (nilpIndex_toLin'_le_dim K i₀) n hfin
 
 end RectSpanGrowth
 

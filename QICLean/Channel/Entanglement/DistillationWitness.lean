@@ -114,15 +114,6 @@ theorem partialTransposeRight_product_sandwich {dA dB dA' dB' : ℕ}
     _ = ∑ a, ∑ d, ∑ c, ∑ b,
           A i c * star (B j b) * τ (c, d) (a, b) * (B l d * star (A k a)) := rfl
 
-/-- On `ℂ² ⊗ ℂ²`, `Ω₂^{T_B} = (1 / 2) • F₂`. -/
-theorem partialTransposeRight_omegaProj_two :
-    partialTransposeRight (Matrix.omegaProj 2) = (2 : ℂ)⁻¹ • Matrix.swapMatrix 2 := by
-  rw [Matrix.partialTransposeRight_eq_transpose_partialTransposeLeft,
-    Matrix.partialTransposeLeft_omegaProj, Matrix.transpose_smul]
-  congr 1
-  ext ⟨i, j⟩ ⟨k, l⟩
-  simp [Matrix.transpose_apply, Matrix.swapMatrix_apply, and_comm, eq_comm]
-
 /-- For every two-qubit matrix `τ`,
 `tr(Ω₂^{T_B} τ) = ⟨Ω₂ | τ^{T_B} | Ω₂⟩`. -/
 theorem trace_partialTransposeRight_omegaProj_two_mul

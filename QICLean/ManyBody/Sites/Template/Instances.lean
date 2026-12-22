@@ -192,8 +192,8 @@ theorem Template.isSeparated_ofIntRect_of_isSafe {Ctpl : ℝ} {n s₀ : ℕ} (Q 
     Sym2.mem_toFinset] at hz
   obtain ⟨w, ⟨e, he, hw⟩, rfl⟩ := hz
   have hfar := hsafe e he w hw x hx
-  rw [← cast_supDist x w.1]
-  have : 4 * D₀ * s₀ < supDist x w.1 := lt_of_le_of_lt hD hfar
+  rw [← cast_supDist x w.val]
+  have : 4 * D₀ * s₀ < supDist x w.val := lt_of_le_of_lt hD hfar
   exact_mod_cast this
 
 /-! ### Unions of templates -/
@@ -275,8 +275,8 @@ noncomputable def Template.omitEmpty {Ctpl : ℝ} {n s₀ : ℕ} (T : Template C
     rw [T.cover, Finset.mem_biUnion] at hx
     obtain ⟨i, -, hi⟩ := hx
     exact Fintype.card_pos_iff.mpr ⟨⟨i, x, hi⟩⟩
-  polygon k := T.polygon ((Fintype.equivFin T.NonemptyPiece).symm k).1
-  sample k := T.sample ((Fintype.equivFin T.NonemptyPiece).symm k).1
+  polygon k := T.polygon ((Fintype.equivFin T.NonemptyPiece).symm k).val
+  sample k := T.sample ((Fintype.equivFin T.NonemptyPiece).symm k).val
   mem_sample k := T.mem_sample _
   piece_diameter k := T.piece_diameter _
   points := T.points
@@ -306,7 +306,7 @@ theorem Template.points_omitEmpty {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl
 theorem Template.sample_omitEmpty_nonempty {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀)
     (hC : 0 ≤ Ctpl) (k : Fin (T.omitEmpty hC).pieceCount) :
     ((T.omitEmpty hC).sample k).Nonempty :=
-  ((Fintype.equivFin T.NonemptyPiece).symm k).2
+  ((Fintype.equivFin T.NonemptyPiece).symm k).property
 
 /-- Omission never increases the number of pieces. -/
 theorem Template.pieceCount_omitEmpty_le {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀)

@@ -65,7 +65,7 @@ def subquotMap (A B : Submodule R M) (f : M →ₗ[R] M) (hA : ∀ x ∈ A, f x 
 @[simp] lemma subquotMap_mk (A B : Submodule R M) (f : M →ₗ[R] M) (hA : ∀ x ∈ A, f x ∈ A)
     (hB : ∀ x ∈ B, f x ∈ B) (x : B) :
     subquotMap A B f hA hB (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨f x, hB x x.2⟩ := rfl
+      Submodule.Quotient.mk ⟨f x, hB x x.property⟩ := rfl
 
 /-- Rewriting the two submodules of a subquotient. -/
 def subquotCongr {A A' B B' : Submodule R M} (hA : A = A') (hB : B = B') :
@@ -78,7 +78,7 @@ noncomputable def subquotMapEquiv (K : Submodule R M) (A B : Submodule R K) :
     subquot A B ≃ₗ[R] subquot (A.map K.subtype) (B.map K.subtype) :=
   Submodule.Quotient.equiv _ _ (Submodule.equivMapOfInjective K.subtype K.subtype_injective B) (by
     ext ⟨y, hy⟩
-    simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_coe,
+    simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
       Submodule.subtype_apply, Subtype.ext_iff, Submodule.coe_equivMapOfInjective_apply]
     constructor
     · rintro ⟨x, hxA, hxe⟩
@@ -180,19 +180,66 @@ theorem finrank_eq_sum_of_flag {K V : Type*} [Field K] [AddCommGroup V] [Module 
   rw [htop, finrank_top, hlast] at hkey
   simpa using hkey
 
-/-- The indices at most `k` are `k` together with the indices below `k`. -/
-private lemma filter_le_eq_insert_filter_lt {r : ℕ} (k : Fin r) :
-    Finset.univ.filter (fun l : Fin r => l ≤ k) =
-      insert k (Finset.univ.filter (fun l : Fin r => l < k)) := by
-  ext l
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-  constructor
-  · intro h; rcases lt_or_eq_of_le h with h' | h'
-    · exact Or.inr h'
-    · exact Or.inl h'
-  · rintro (rfl | h)
-    · exact le_refl _
-    · exact h.le
+/-- If the terms past `k` vanish, a sum splits into the terms below `k` and the term at `k`. -/
+private lemma sum_eq_sum_lt_add {r : ℕ} {V : Type*} [AddCommMonoid V] (g : Fin r → V) (k : Fin r)
+    (h : ∀ l, k < l → g l = 0) :
+    ∑ l, g l = (∑ l ∈ Finset.univ.filter (fun l : Fin r => l < k), g l) + g k := by
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun l => l < k)]
+  congr 1
+  refine Finset.sum_eq_single_of_mem k (by simp) fun l hl hlk => h l ?_
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hl
+  exact lt_of_le_of_ne hl (Ne.symm hlk)
+
+/-- The flag member after index `k` lies in the flag member at any later index. -/
+private lemma flag_succ_le_castSucc {V : Type*} [AddCommGroup V] [Module ℂ V] {r : ℕ}
+    {H : Fin (r + 1) → Submodule ℂ V} (hmono : Monotone H) {k l : Fin r} (hkl : k < l) :
+    H k.succ ≤ H l.castSucc :=
+  hmono (Fin.succ_le_castSucc_iff.mpr hkl)
+
+/-- Coordinates built from sections `σ k` of the flag quotient maps detect the flag: if the vector
+`∑ k, σ k (ψ k)⁻¹ (x k)` lies in the flag member `H p`, then every block of `x` past `p`
+vanishes. -/
+private lemma flagCoord_eq_zero_of_mem {V : Type*} [AddCommGroup V] [Module ℂ V] {r : ℕ}
+    {H : Fin (r + 1) → Submodule ℂ V} (hmono : Monotone H) {n : Fin r → ℕ}
+    (ψ : ∀ k, Submodule.subquot (H k.castSucc) (H k.succ) ≃ₗ[ℂ] (Fin (n k) → ℂ))
+    (σ : ∀ k, Submodule.subquot (H k.castSucc) (H k.succ) →ₗ[ℂ] H k.succ)
+    (hσ : ∀ k (x : Submodule.subquot (H k.castSucc) (H k.succ)),
+      Submodule.Quotient.mk (σ k x) = x)
+    (p : Fin (r + 1)) (x : (Σ k : Fin r, Fin (n k)) → ℂ)
+    (hx : ∑ k : Fin r, ((σ k ((ψ k).symm (fun j => x ⟨k, j⟩)) : H k.succ) : V) ∈ H p) :
+    ∀ m : Fin r, p ≤ m.castSucc → ∀ j, x ⟨m, j⟩ = 0 := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨m0, hm0, j0, hj0⟩ := hcon
+  set S : Finset (Fin r) :=
+    Finset.univ.filter (fun m => p ≤ m.castSucc ∧ (fun j => x ⟨m, j⟩) ≠ 0) with hSdef
+  have hSne : S.Nonempty := by
+    refine ⟨m0, ?_⟩
+    simp only [hSdef, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨hm0, fun h => hj0 (congrFun h j0)⟩
+  set l0 := S.max' hSne with hl0
+  have hl0p : p ≤ l0.castSucc ∧ (fun j => x ⟨l0, j⟩) ≠ 0 := by
+    simpa [hSdef] using S.max'_mem hSne
+  have hzero_above : ∀ m : Fin r, l0 < m → (fun j => x ⟨m, j⟩) = 0 := by
+    intro m hm
+    by_contra hne
+    have hmS : m ∈ S := by
+      simp only [hSdef, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨le_trans hl0p.1 (Fin.castSucc_lt_castSucc_iff.mpr hm).le, hne⟩
+    exact absurd (S.le_max' m hmS) (not_le.mpr hm)
+  rw [sum_eq_sum_lt_add _ l0 fun m hm => by rw [hzero_above m hm]; simp] at hx
+  have hsum_lt_mem : (∑ m ∈ Finset.univ.filter (fun m : Fin r => m < l0),
+      ((σ m ((ψ m).symm (fun j => x ⟨m, j⟩)) : H m.succ) : V)) ∈ H l0.castSucc :=
+    Submodule.sum_mem _ fun m hm =>
+      flag_succ_le_castSucc hmono (Finset.mem_filter.mp hm).2 (σ m _).property
+  have hmem := (Submodule.add_mem_iff_right _ hsum_lt_mem).mp (hmono hl0p.1 hx)
+  have hzero : Submodule.Quotient.mk (σ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩))) =
+      (0 : Submodule.subquot (H l0.castSucc) (H l0.succ)) := by
+    rw [Submodule.Quotient.mk_eq_zero]
+    exact hmem
+  rw [hσ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩))] at hzero
+  exact hl0p.2 (by simpa using congrArg (ψ l0) hzero)
 
 /-- **Composition-series triangular form** (Lemma 7.6 of the TNLean note on asymmetric
 compressions). If `H` is an increasing flag of subspaces from `⊥` to `⊤` of a
@@ -234,84 +281,15 @@ theorem exists_linearEquiv_blockTriangular_of_flag {ι : Type*} {V : Type*} [Add
   have hterm_apply : ∀ k x, term k x = (σ k ((ψ k).symm (fun j => x ⟨k, j⟩)) : V) := by
     intro k x; rfl
   have hterm_mem : ∀ k x, term k x ∈ H k.succ := by
-    intro k x; rw [hterm_apply]; exact (σ k _).2
-  have hmono_succ : ∀ k l : Fin r, k < l → H k.succ ≤ H l.castSucc := by
-    intro k l hkl
-    apply hmono
-    rw [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc]
-    have := Fin.lt_def.mp hkl
-    omega
-  -- General triangularity lemma: if `Φ x` lies in a flag member `H p`, then every block of `x`
-  -- past `p` vanishes. Specializing `p` recovers injectivity of `Φ` (`p = 0`), the block-support
-  -- half of the flag-coordinate formula (`p = k.succ`), and the flag-visibility clause
-  -- (`p = k.castSucc`).
+    intro k x; rw [hterm_apply]; exact (σ k _).property
+  have hmono_succ : ∀ k l : Fin r, k < l → H k.succ ≤ H l.castSucc := fun _ _ hkl =>
+    flag_succ_le_castSucc hmono hkl
+  -- If `Φ x` lies in a flag member `H p`, then every block of `x` past `p` vanishes. Specializing
+  -- `p` recovers injectivity of `Φ` (`p = 0`), the block-support half of the flag-coordinate
+  -- formula (`p = k.succ`), and the flag-visibility clause (`p = k.castSucc`).
   have general : ∀ (p : Fin (r + 1)) (x : (Σ k : Fin r, Fin (n k)) → ℂ), Φ x ∈ H p →
-      ∀ m : Fin r, p ≤ m.castSucc → ∀ j, x ⟨m, j⟩ = 0 := by
-    intro p x hx
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨m0, hm0, j0, hj0⟩ := hcon
-    set S : Finset (Fin r) :=
-      Finset.univ.filter (fun m => p ≤ m.castSucc ∧ (fun j => x ⟨m, j⟩) ≠ 0) with hSdef
-    have hSne : S.Nonempty := by
-      refine ⟨m0, ?_⟩
-      simp only [hSdef, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hm0, fun h => hj0 (congrFun h j0)⟩
-    set l0 := S.max' hSne with hl0
-    have hl0S : l0 ∈ S := S.max'_mem hSne
-    have hl0p : p ≤ l0.castSucc ∧ (fun j => x ⟨l0, j⟩) ≠ 0 := by
-      simpa [hSdef] using hl0S
-    have hmax : ∀ m ∈ S, m ≤ l0 := fun m hm => S.le_max' m hm
-    have hzero_above : ∀ m : Fin r, l0 < m → (fun j => x ⟨m, j⟩) = 0 := by
-      intro m hm
-      by_contra hne
-      have hmS : m ∈ S := by
-        simp only [hSdef, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨le_trans hl0p.1 (Fin.castSucc_lt_castSucc_iff.mpr hm).le, hne⟩
-      exact absurd (hmax m hmS) (not_le.mpr hm)
-    have hins := filter_le_eq_insert_filter_lt l0
-    have hnotmem : l0 ∉ Finset.univ.filter (fun m : Fin r => m < l0) := by simp
-    have hsplit : Φ x = (∑ m ∈ Finset.univ.filter (fun m : Fin r => m < l0), term m x) +
-        term l0 x := by
-      rw [hΦ_apply, ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun m => m ≤ l0)
-        (fun m => term m x), hins, Finset.sum_insert hnotmem]
-      have h2 : ∑ m ∈ Finset.univ.filter (fun m : Fin r => ¬ m ≤ l0), term m x = 0 := by
-        apply Finset.sum_eq_zero
-        intro m hm
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_le] at hm
-        rw [hterm_apply, hzero_above m hm]
-        simp
-      rw [h2, add_zero]
-      abel
-    have hsum_lt_mem :
-        (∑ m ∈ Finset.univ.filter (fun m : Fin r => m < l0), term m x) ∈ H l0.castSucc := by
-      apply Submodule.sum_mem
-      intro m hm
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm
-      exact hmono_succ m l0 hm (hterm_mem m x)
-    have hΦx_mem : Φ x ∈ H l0.castSucc := hmono hl0p.1 hx
-    have hterm_l0_mem : term l0 x ∈ H l0.castSucc := by
-      have heq2 : term l0 x =
-          Φ x - ∑ m ∈ Finset.univ.filter (fun m : Fin r => m < l0), term m x := by
-        rw [hsplit]; abel
-      rw [heq2]
-      exact Submodule.sub_mem _ hΦx_mem hsum_lt_mem
-    have heq : term l0 x = (σ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩)) : V) := hterm_apply l0 x
-    have hmem : σ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩)) ∈
-        (H l0.castSucc).comap (H l0.succ).subtype := by
-      rw [Submodule.mem_comap]
-      change ↑(σ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩))) ∈ H l0.castSucc
-      rw [← heq]
-      exact hterm_l0_mem
-    have hzero : Submodule.Quotient.mk (σ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩))) =
-        (0 : Submodule.subquot (H l0.castSucc) (H l0.succ)) := by
-      rw [Submodule.Quotient.mk_eq_zero]
-      exact hmem
-    rw [hσ l0 ((ψ l0).symm (fun j => x ⟨l0, j⟩))] at hzero
-    have hxzero : (fun j => x ⟨l0, j⟩) = 0 := by
-      have h2 := congrArg (ψ l0) hzero
-      simpa using h2
-    exact hl0p.2 hxzero
+      ∀ m : Fin r, p ≤ m.castSucc → ∀ j, x ⟨m, j⟩ = 0 := fun p x hx =>
+    flagCoord_eq_zero_of_mem hmono ψ σ hσ p x (by simpa only [hΦ_apply, hterm_apply] using hx)
   have hinj : Function.Injective Φ := by
     have hker : LinearMap.ker Φ = ⊥ := by
       rw [Submodule.eq_bot_iff]
@@ -364,28 +342,19 @@ theorem exists_linearEquiv_blockTriangular_of_flag {ι : Type*} {V : Type*} [Add
     intro k v j
     have hzero_above : ∀ l : Fin r, k < l → ∀ j', e (v : V) ⟨l, j'⟩ = 0 := by
       intro l hkl j'
-      have hp : Φ (e (v : V)) ∈ H k.succ := by rw [hΦe]; exact v.2
+      have hp : Φ (e (v : V)) ∈ H k.succ := by rw [hΦe]; exact v.property
       refine general k.succ (e (v : V)) hp l ?_ j'
       rw [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc]
       have := Fin.lt_def.mp hkl
       omega
-    have hins := filter_le_eq_insert_filter_lt k
-    have hnotmem : k ∉ Finset.univ.filter (fun l : Fin r => l < k) := by simp
     have hsplit : Φ (e (v : V)) =
         (∑ l ∈ Finset.univ.filter (fun l : Fin r => l < k), term l (e (v : V))) +
           term k (e (v : V)) := by
-      rw [hΦ_apply, ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun l => l ≤ k)
-        (fun l => term l (e (v : V))), hins, Finset.sum_insert hnotmem]
-      have h2 : ∑ l ∈ Finset.univ.filter (fun l : Fin r => ¬ l ≤ k), term l (e (v : V)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro l hl
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_le] at hl
-        rw [hterm_apply]
-        have hz : (fun j' => e (v : V) ⟨l, j'⟩) = 0 := funext (hzero_above l hl)
-        rw [hz]
-        simp
-      rw [h2, add_zero]
-      abel
+      rw [hΦ_apply]
+      refine sum_eq_sum_lt_add _ k fun l hl => ?_
+      have hz : (fun j' => e (v : V) ⟨l, j'⟩) = 0 := funext (hzero_above l hl)
+      rw [hterm_apply, hz]
+      simp
     have hsum_lt_mem :
         (∑ l ∈ Finset.univ.filter (fun l : Fin r => l < k), term l (e (v : V))) ∈
           H k.castSucc := by
@@ -496,7 +465,7 @@ noncomputable def subquotEquivOfSupEq {K U P Q : Submodule R M} (hUQ : U ≤ Q) 
   have hf : Function.Surjective f := by
     intro y
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-    obtain ⟨p, hp, u, hu, hpu⟩ := Submodule.mem_sup.1 (hsup.symm ▸ y.2 : (y : M) ∈ P ⊔ U)
+    obtain ⟨p, hp, u, hu, hpu⟩ := Submodule.mem_sup.1 (hsup.symm ▸ y.property : (y : M) ∈ P ⊔ U)
     refine ⟨⟨u, hu⟩, (Submodule.Quotient.eq _).2 ?_⟩
     rw [Submodule.mem_comap, Submodule.subtype_apply, Submodule.coe_sub,
       Submodule.coe_inclusion, ← hpu, sub_add_cancel_right]
@@ -506,7 +475,7 @@ noncomputable def subquotEquivOfSupEq {K U P Q : Submodule R M} (hUQ : U ≤ Q) 
     rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
       Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, Submodule.mem_comap,
       Submodule.subtype_apply, Submodule.subtype_apply, Submodule.coe_inclusion, ← hinf]
-    exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
+    exact ⟨fun h => ⟨x.property, h⟩, fun h => h.2⟩
   (Submodule.quotEquivOfEq _ _ hker.symm).trans (f.quotKerEquivOfSurjective hf)
 
 /-- The isomorphism `U / K ≅ Q / P` of the step lemma (blueprint `lem:asym_uniq_step`, *One step
@@ -538,10 +507,10 @@ theorem exists_subquotEquiv_of_covBy_of_lt {P₁ Q₁ P₂ Q₂ : Submodule R M}
     (h₂ : P₂ ⋖ Q₂) (h : P₁ ⊔ Q₁ ⊓ P₂ < P₁ ⊔ Q₁ ⊓ Q₂) :
     (∃ e : subquot (P₁ ⊓ Q₂) (Q₁ ⊓ Q₂) ≃ₗ[R] subquot P₁ Q₁,
       ∀ x : ↥(Q₁ ⊓ Q₂), e (Submodule.Quotient.mk x) =
-        Submodule.Quotient.mk ⟨x.1, (Submodule.mem_inf.1 x.2).1⟩) ∧
+        Submodule.Quotient.mk ⟨x.val, (Submodule.mem_inf.1 x.property).1⟩) ∧
     (∃ e : subquot (P₁ ⊓ Q₂) (Q₁ ⊓ Q₂) ≃ₗ[R] subquot P₂ Q₂,
       ∀ x : ↥(Q₁ ⊓ Q₂), e (Submodule.Quotient.mk x) =
-        Submodule.Quotient.mk ⟨x.1, (Submodule.mem_inf.1 x.2).2⟩) :=
+        Submodule.Quotient.mk ⟨x.val, (Submodule.mem_inf.1 x.property).2⟩) :=
   ⟨⟨subquotInfEquivOfLt h₁ h, fun _ => rfl⟩, ⟨subquotInfEquivOfLt' h₁ h₂ h, fun _ => rfl⟩⟩
 
 end Submodule

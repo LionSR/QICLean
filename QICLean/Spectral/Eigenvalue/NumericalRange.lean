@@ -63,10 +63,6 @@ private lemma vectorExpectation_smul_vector (A : Matrix (Fin d) (Fin d) ℂ)
   simp [vectorExpectation, expectationPair_smul_left, expectationPair_smul_right,
     mul_left_comm, mul_assoc]
 
-private lemma vectorExpectation_zero (A : Matrix (Fin d) (Fin d) ℂ) :
-    vectorExpectation A 0 = 0 := by
-  simp [vectorExpectation, expectationPair]
-
 private lemma vectorExpectation_one (u : Fin d → ℂ) :
     vectorExpectation (1 : Matrix (Fin d) (Fin d) ℂ) u = star u ⬝ᵥ u := by
   simp [vectorExpectation, expectationPair]

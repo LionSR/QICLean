@@ -88,9 +88,6 @@ theorem stationaryCornerAdjointFixed_mul
     Matrix.traceAdjointMap T'
   have hT'pos : IsPositiveMap T' :=
     stationarySupportCompression_isPositiveMap hT V
-  have hT'tp : IsTracePreservingMap T' :=
-    stationarySupportCompression_isTracePreservingMap
-      hT hTP hρ hρfix V hV hVrange
   have hEpos : IsPositiveMap E := hT'pos.traceAdjointMap
   have hESchwarz : IsSchwarzMap E := by
     simpa only [E, T'] using

@@ -281,18 +281,18 @@ theorem reindex_pairSwapOp_eq_submatrix :
       tSwapW (RegionConfig X A) (RegionConfig X (B \ A)) (ComplConfig X B) := by
     refine Equiv.ext fun w ↦ ?_
     obtain ⟨⟨⟨x₁, y₁⟩, z₁⟩, ⟨⟨x₂, y₂⟩, z₂⟩⟩ := w
-    have hM : ∀ v : {v // v ∈ B \ A}, (v : V) ∉ A := fun v ↦ (Finset.mem_sdiff.1 v.2).2
-    have hU : ∀ v : {v // v ∉ B}, (v : V) ∉ A := fun v hv ↦ v.2 (hAB hv)
+    have hM : ∀ v : {v // v ∈ B \ A}, (v : V) ∉ A := fun v ↦ (Finset.mem_sdiff.1 v.property).2
+    have hU : ∀ v : {v // v ∉ B}, (v : V) ∉ A := fun v hv ↦ v.property (hAB hv)
     refine Prod.ext (Prod.ext (Prod.ext ?_ ?_) ?_) (Prod.ext (Prod.ext ?_ ?_) ?_) <;>
       funext v <;> simp only [Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.prodCongr_symm,
         Prod.map_fst, Prod.map_snd, threeCutEquiv_apply_fst_fst, threeCutEquiv_apply_fst_snd,
         threeCutEquiv_apply_snd, permCongr_pairSwap_apply, tSwapW]
-    · simp only [v.2, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.2
-    · simp only [hM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.2
-    · simp only [hU v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_not_mem hAB v.2
-    · simp only [v.2, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.2
-    · simp only [hM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.2
-    · simp only [hU v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_not_mem hAB v.2
+    · simp only [v.property, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.property
+    · simp only [hM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.property
+    · simp only [hU v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_not_mem hAB v.property
+    · simp only [v.property, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.property
+    · simp only [hM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.property
+    · simp only [hU v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_not_mem hAB v.property
   have hsub := toMatrix_toPEquiv_submatrix
     ((Equiv.arrowProdEquivProdArrow V X X).permCongr (pairSwap A)) (threeCutEquiv₂ hAB).symm
       (threeCutEquiv₂ hAB).symm
@@ -399,9 +399,9 @@ theorem reindex_pairSwapOp_eq_submatrix_of_subset {R : Finset V} (hR : R ⊆ B�
           (Equiv.prodProdProdComm _ _ _ _) (Equiv.prodProdProdComm _ _ _ _)).submatrix
         (threeCutEquiv₂ hAB) (threeCutEquiv₂ hAB) := by
   have hRA : ∀ v : {v // v ∈ A}, (v : V) ∉ R := fun v hv ↦
-    Finset.mem_compl.mp (hR hv) (hAB v.2)
+    Finset.mem_compl.mp (hR hv) (hAB v.property)
   have hRM : ∀ v : {v // v ∈ B \ A}, (v : V) ∉ R := fun v hv ↦
-    Finset.mem_compl.mp (hR hv) (Finset.mem_sdiff.1 v.2).1
+    Finset.mem_compl.mp (hR hv) (Finset.mem_sdiff.1 v.property).1
   have he : (threeCutEquiv₂ hAB).symm.trans
       (((Equiv.arrowProdEquivProdArrow V X X).permCongr (pairSwap R)).trans
         (threeCutEquiv₂ hAB)) =
@@ -415,14 +415,14 @@ theorem reindex_pairSwapOp_eq_submatrix_of_subset {R : Finset V} (hR : R ⊆ B�
         Prod.map_fst, Prod.map_snd, threeCutEquiv_apply_fst_fst, threeCutEquiv_apply_fst_snd,
         threeCutEquiv_apply_snd, permCongr_pairSwap_apply, Equiv.coe_fn_mk, partSwap,
         Equiv.prodProdProdComm, Equiv.coe_fn_symm_mk, Equiv.refl_apply]
-    · simp only [hRA v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.2
-    · simp only [hRM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.2
+    · simp only [hRA v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.property
+    · simp only [hRM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.property
     · by_cases hv : (v : V) ∈ R <;> simp only [hv, ↓reduceIte] <;>
-        exact threeCutEquiv_symm_apply_of_not_mem hAB v.2
-    · simp only [hRA v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.2
-    · simp only [hRM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.2
+        exact threeCutEquiv_symm_apply_of_not_mem hAB v.property
+    · simp only [hRA v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem hAB v.property
+    · simp only [hRM v, ↓reduceIte]; exact threeCutEquiv_symm_apply_of_mem_sdiff hAB v.property
     · by_cases hv : (v : V) ∈ R <;> simp only [hv, ↓reduceIte] <;>
-        exact threeCutEquiv_symm_apply_of_not_mem hAB v.2
+        exact threeCutEquiv_symm_apply_of_not_mem hAB v.property
   have key : ((((Equiv.arrowProdEquivProdArrow V X X).permCongr
       (pairSwap R)).toPEquiv.toMatrix : Matrix _ _ ℂ)).submatrix (threeCutEquiv₂ hAB).symm
       (threeCutEquiv₂ hAB).symm =

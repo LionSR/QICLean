@@ -157,12 +157,6 @@ def sourceVectorAt : {X Y : P → Type} → (w : SourceCircuit X Y) → (e : w.s
     | ⟨Sum.inl g, i⟩ => sourceVectorAt c ⟨g, i⟩
     | ⟨Sum.inr g, i⟩ => sourceVectorAt c' ⟨g, i⟩
 
-/-- The vector at a position of one gate is the vector of the gate at its slot. -/
-theorem sourceVectorAt_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (e : sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) (ξ : g.ι) :
-    sourceVectorAt (PartyCircuit.gate D hY g : SourceCircuit X Y) e ξ = g.gate.vector ξ e.2 :=
-  rfl
-
 /-- A position of the first part of a composition keeps its vectors. -/
 @[simp] theorem sourceVectorAt_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (g : w.gateLocations) (i : Fin (w.slotCount g)) (ξ : w.branchLabels g) :
@@ -250,14 +244,6 @@ def sourceAt : {X Y : P → Type} → (w : SourceCircuit X Y) → Choices A w �
     (ξ : Choices A (PartyCircuit.comp w w')) (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
     sourceAt A (PartyCircuit.comp w w') ξ ⟨Sum.inr g, i⟩ = sourceAt A w' ξ.2 ⟨g, i⟩ :=
   rfl
-
-/-- An untouched gate keeps no source. -/
-theorem sourceAt_gate_of_not_isTouched (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : PreparedGate D X Y) (h : ¬ PreparedGate.IsTouched A D)
-    (ξ : Choices A (PartyCircuit.gate D hY g : SourceCircuit X Y))
-    (e : sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) :
-    sourceAt A (PartyCircuit.gate D hY g : SourceCircuit X Y) ξ e = none :=
-  dite_eq_right h
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- **The kept source is the pair source of the position with the vector of the chosen label**,

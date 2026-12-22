@@ -325,16 +325,6 @@ section ReplacementRules
 variable {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) {X Y Z : P → Type} [∀ p, Fintype (X p)]
   [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The replacement of the empty circuit adds the trivial auxiliary factor. -/
-theorem replacement_done
-    (hw : (PartyCircuit.done X : EffectCircuit X X).IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed)
-    (hb : IsExpansionBounded r S (PartyCircuit.done X : EffectCircuit X X)) :
-    replacement hδ (PartyCircuit.done X : EffectCircuit X X) hw hb =
-      PartyCircuit.relabel fun s ↦ Equiv.punitProd (X s) :=
-  rfl
-
 /-- The replacement of one gate: its prepared gate, then the relabelling that reads its stacks as
 its auxiliary factor. -/
 theorem replacement_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y)
@@ -344,25 +334,6 @@ theorem replacement_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Weigh
     replacement hδ (PartyCircuit.gate D hY g : EffectCircuit X Y) hw hb =
       (PartyCircuit.gate D (gateOutSystem_of_notMem _ hY g) (gatePrepared hδ g hw hb)).comp
         (PartyCircuit.relabel (gateRelabelEquiv (stackLength r S δ) g)) :=
-  rfl
-
-/-- The replacement of a local operation is the operation, then the trivial auxiliary factor. -/
-theorem replacement_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (A : Matrix (Y p) (X p) ℂ)
-    (hw : (PartyCircuit.localOp p hY A : EffectCircuit X Y).IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed)
-    (hb : IsExpansionBounded r S (PartyCircuit.localOp p hY A : EffectCircuit X Y)) :
-    replacement hδ (PartyCircuit.localOp p hY A : EffectCircuit X Y) hw hb =
-      (PartyCircuit.localOp p hY A).comp (PartyCircuit.relabel fun s ↦ Equiv.punitProd (Y s)) :=
-  rfl
-
-/-- The replacement of local operations at every party is the operations, then the trivial auxiliary
-factor. -/
-theorem replacement_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ)
-    (hw : (PartyCircuit.localOps A : EffectCircuit X Y).IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed)
-    (hb : IsExpansionBounded r S (PartyCircuit.localOps A : EffectCircuit X Y)) :
-    replacement hδ (PartyCircuit.localOps A : EffectCircuit X Y) hw hb =
-      (PartyCircuit.localOps A).comp (PartyCircuit.relabel fun s ↦ Equiv.punitProd (Y s)) :=
   rfl
 
 /-- The replacement of a composition: the first replacement, then the second beside the auxiliary

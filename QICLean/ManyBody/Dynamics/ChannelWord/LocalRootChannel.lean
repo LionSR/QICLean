@@ -152,10 +152,6 @@ theorem localRootChannel_commutator_of_forall_commute (K : Finset ι)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     A * localRootChannel K k B - localRootChannel K k B * A =
       localRootChannel K k (A * B - B * A) := by
-  have hl₀ := Matrix.nonneg_iff_posSemidef.mpr (ManyBody.posSemidef_regionExpectation (D := K)
-      (Matrix.nonneg_iff_posSemidef.mp hk₀))
-  have hl₁ := (ManyBody.regionExpectation_mono (D := K) hk₁).trans_eq
-      ManyBody.regionExpectation_one
   have hlK := ManyBody.regionExpectation_mem_supportedOperators K k
   have hG := hA _ (ManyBody.sqrt_mem_supportedOperators
       (sub_mem

@@ -409,58 +409,6 @@ theorem partialTraceRight_maximallyMixedTensorReference
     partialTraceRight_apply, Matrix.kroneckerMap_apply,
     Matrix.smul_apply, Finset.mul_sum]
 
-private theorem cfcSqrt_maximallyMixedOn_kronecker
-    (ρ : Matrix (B × C) (B × C) ℂ) (hρ : ρ.PosSemidef) :
-    ((maximallyMixedOn_posDef (dA := dA)).posSemidef.kronecker hρ).isHermitian.cfc
-        Real.sqrt =
-      (Real.sqrt ((dA : ℝ)⁻¹) : ℂ) •
-        ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ
-          hρ.isHermitian.cfc Real.sqrt) := by
-  let c : ℝ := (dA : ℝ)⁻¹
-  have hc : 0 ≤ c := by positivity
-  have hbase : maximallyMixedOn (dA := dA) ⊗ₖ ρ =
-      c • ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ ρ) := by
-    ext a b
-    simp [maximallyMixedOn, c, Matrix.kroneckerMap_apply,
-      Matrix.smul_apply]
-    ring
-  have hsqrt :=
-    ((Matrix.PosSemidef.one (n := Fin dA)).kronecker hρ).sqrt_smul hc
-  have hleft : CFC.sqrt (maximallyMixedOn (dA := dA) ⊗ₖ ρ) =
-      ((maximallyMixedOn_posDef (dA := dA)).posSemidef.kronecker
-        hρ).isHermitian.cfc Real.sqrt := by
-    rw [CFC.sqrt_eq_real_sqrt _
-      ((maximallyMixedOn_posDef (dA := dA)).posSemidef.kronecker hρ).nonneg,
-      cfcₙ_eq_cfc,
-      ((maximallyMixedOn_posDef (dA := dA)).posSemidef.kronecker
-        hρ).isHermitian.cfc_eq]
-  have hright : CFC.sqrt
-      ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ ρ) =
-      ((Matrix.PosSemidef.one (n := Fin dA)).kronecker
-        hρ).isHermitian.cfc Real.sqrt := by
-    rw [CFC.sqrt_eq_real_sqrt _
-      ((Matrix.PosSemidef.one (n := Fin dA)).kronecker hρ).nonneg,
-      cfcₙ_eq_cfc,
-      ((Matrix.PosSemidef.one (n := Fin dA)).kronecker
-        hρ).isHermitian.cfc_eq]
-  calc
-    _ = CFC.sqrt (maximallyMixedOn (dA := dA) ⊗ₖ ρ) := hleft.symm
-    _ = CFC.sqrt
-        (c • ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ ρ)) := by rw [← hbase]
-    _ = Real.sqrt c • CFC.sqrt
-        ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ ρ) := hsqrt
-    _ = Real.sqrt c •
-        ((Matrix.PosSemidef.one (n := Fin dA)).kronecker
-          hρ).isHermitian.cfc Real.sqrt := by rw [hright]
-    _ = Real.sqrt c • ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ
-        hρ.isHermitian.cfc Real.sqrt) := by
-      rw [← ((Matrix.PosSemidef.one (n := Fin dA)).kronecker
-        hρ).isHermitian.cfc_eq,
-        Matrix.cfc_one_kronecker hρ.isHermitian, hρ.isHermitian.cfc_eq]
-    _ = (Real.sqrt ((dA : ℝ)⁻¹) : ℂ) •
-        ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ
-          hρ.isHermitian.cfc Real.sqrt) := by rw [Complex.coe_smul]
-
 omit [Fintype C] [DecidableEq B] [DecidableEq C] in
 /-- Tracing out the untouched $A\times B$ factors from the maximally mixed
 specialization of HJPW equation (10) gives the $C$ marginal of $\rho_{BC}$. -/

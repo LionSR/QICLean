@@ -171,40 +171,6 @@ theorem exists_common_root_of_two_monic_quadratics (a₁ b₁ c₁ d₁ e₁ a�
     obtain ⟨x₀, h1, h2⟩ := exists_common_root_monic_quad_1d a₁ c₁ a₂ c₂ (hR_coeff4 ▸ hc4_zero)
     exact ⟨x₀, 1, 0, Or.inr (Or.inl one_ne_zero), by simpa using h1, by simpa using h2⟩
 
-private lemma exists_two_block_ker_vec {M : Mat4} {u w : Fin 4} (huw : u ≠ w)
-    (hcol : ∀ k : Fin 4, k ≠ u → k ≠ w → M k u = 0 ∧ M k w = 0)
-    (hdet : M u u * M w w - M u w * M w u = 0) :
-    ∃ v : Fin 4 → ℂ, v ≠ 0 ∧ M *ᵥ v = 0 ∧ ∀ k : Fin 4, k ≠ u → k ≠ w → v k = 0 := by
-  have hmk : ∀ α β : ℂ, (α ≠ 0 ∨ β ≠ 0) →
-      M u u * α + M u w * β = 0 → M w u * α + M w w * β = 0 →
-      ∃ v : Fin 4 → ℂ, v ≠ 0 ∧ M *ᵥ v = 0 ∧ ∀ k : Fin 4, k ≠ u → k ≠ w → v k = 0 := by
-    intro α β hab hu0 hw0
-    let v : Fin 4 → ℂ := α • Pi.single u (1 : ℂ) + β • Pi.single w (1 : ℂ)
-    refine ⟨v, fun h0 ↦ ?_, ?_, fun k hku hkw ↦ by
-      simp [v, Pi.single_eq_of_ne hku, Pi.single_eq_of_ne hkw]⟩
-    · rcases hab with hα | hβ
-      · exact hα (by simpa [v, huw] using congrFun h0 u)
-      · exact hβ (by simpa [v, huw.symm] using congrFun h0 w)
-    · ext k
-      have hk : (M *ᵥ v) k = α * M k u + β * M k w := by simp [v, mulVec_add, mulVec_smul]
-      rw [hk, Pi.zero_apply]
-      by_cases hku : k = u
-      · subst hku; linear_combination hu0
-      · by_cases hkw : k = w
-        · subst hkw; linear_combination hw0
-        · rw [(hcol k hku hkw).1, (hcol k hku hkw).2]; ring
-  by_cases h1 : M u w ≠ 0 ∨ M u u ≠ 0
-  · exact hmk (M u w) (-M u u)
-      (by rcases h1 with h | h; exacts [Or.inl h, Or.inr (neg_ne_zero.mpr h)])
-      (by ring) (by linear_combination -hdet)
-  · push Not at h1
-    by_cases h2 : M w w ≠ 0 ∨ M w u ≠ 0
-    · exact hmk (M w w) (-M w u)
-        (by rcases h2 with h | h; exacts [Or.inl h, Or.inr (neg_ne_zero.mpr h)])
-        (by rw [h1.1, h1.2]; ring) (by ring)
-    · push Not at h2
-      exact hmk 1 0 (Or.inl one_ne_zero) (by rw [h1.2]; ring) (by rw [h2.2]; ring)
-
 /-- **Two-block rank drop for three linearly independent matrices in \(M_4(\mathbb{C})\).** If
 \(I_4, A, B \in M_4(\mathbb{C})\) are linearly independent and both \(A\) and \(B\) are
 block-diagonal on a common \(2 + 2\) partition \(\{a, b\} \sqcup \{c, d\}\), then
@@ -263,13 +229,13 @@ theorem exists_rank_le_two_of_two_blockDiag_two_two {A B : Mat4}
       simp only [M, a₂, b₂, c₂, d₂, e₂, Matrix.add_apply, Matrix.smul_apply, one_apply_eq,
         one_apply_ne hcd, one_apply_ne hcd.symm, smul_eq_mul]; ring
     rw [h2, hdet2]
-  obtain ⟨v₁, hv₁ne, hv₁ker, hv₁supp⟩ := exists_two_block_ker_vec hab (fun k hka hkb ↦ by
+  obtain ⟨v₁, hv₁ne, hv₁ker, hv₁supp⟩ := exists_block_ker_vec hab (fun k hka hkb ↦ by
     have hkcd : k = c ∨ k = d := by rcases hfin4 k with rfl | rfl | h | h <;> tauto
     exact ⟨by simp [M, one_apply_ne hka, hA k a (Or.inr ⟨hkcd, Or.inl rfl⟩),
         hB k a (Or.inr ⟨hkcd, Or.inl rfl⟩)],
       by simp [M, one_apply_ne hkb, hA k b (Or.inr ⟨hkcd, Or.inr rfl⟩),
         hB k b (Or.inr ⟨hkcd, Or.inr rfl⟩)]⟩) hMdet1
-  obtain ⟨v₂, hv₂ne, hv₂ker, hv₂supp⟩ := exists_two_block_ker_vec hcd (fun k hkc hkd ↦ by
+  obtain ⟨v₂, hv₂ne, hv₂ker, hv₂supp⟩ := exists_block_ker_vec hcd (fun k hkc hkd ↦ by
     have hkab : k = a ∨ k = b := by rcases hfin4 k with h | h | rfl | rfl <;> tauto
     exact ⟨by simp [M, one_apply_ne hkc, hA k c (Or.inl ⟨hkab, Or.inl rfl⟩),
         hB k c (Or.inl ⟨hkab, Or.inl rfl⟩)],

@@ -88,7 +88,7 @@ theorem posSemidef_tensorPow {ρ : Matrix Ω Ω ℂ} (hρ : ρ.PosSemidef) :
 theorem tensorPow_rpow {ρ : Matrix Ω Ω ℂ} (hρ : ρ.PosSemidef) {t : ℝ} (ht : 0 ≤ t) :
     tensorPow (k := k) (ρ ^ t) = (tensorPow (k := k) ρ) ^ t := by
   set U := (hρ.isHermitian.eigenvectorUnitary : Matrix Ω Ω ℂ)
-  have hU : U ∈ unitaryGroup Ω ℂ := hρ.isHermitian.eigenvectorUnitary.2
+  have hU : U ∈ unitaryGroup Ω ℂ := hρ.isHermitian.eigenvectorUnitary.property
   set ev := hρ.isHermitian.eigenvalues
   have hD : (diagonal fun x : Fin k → Ω => ((∏ j, ev (x j) : ℝ) : ℂ)).PosSemidef :=
     PosSemidef.diagonal fun x =>

@@ -75,11 +75,8 @@ TEXT_SUFFIXES = frozenset({
     ".lean", ".md", ".tex", ".py", ".txt", ".toml", ".yml", ".yaml", ".json", ".sh", ".cjs",
     ".bib", ".cfg",
 })
-# Files that must keep the old names: this map, and the map of an earlier one-time migration,
-# whose entries record what it rewrote.
-SELF_FILES = frozenset({
-    "scripts/library_layers_module_map.txt", "scripts/migrate_region_vocabulary_modules.txt",
-})
+# The map itself must keep the old names.
+SELF_FILES = frozenset({"scripts/library_layers_module_map.txt"})
 # Directories whose top level the map sorts completely; an unknown module there is reported.
 REORGANIZED = ("Algebra", "Analysis", "Spectral", "Channel", "Kraus", "Entropy", "Probability",
                "Representation", "Topology", "QPF")

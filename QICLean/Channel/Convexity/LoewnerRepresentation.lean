@@ -47,8 +47,8 @@ theorem mapClusterPt_eq_of_tendsto {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] [T2Space β] {u : ℕ → α} {a : α} {g : α → β} {c : β}
     (hcl : MapClusterPt a atTop u) (hg : Continuous g)
     (htend : Tendsto (fun k ↦ g (u k)) atTop (𝓝 c)) : g a = c := by
-  have hcl_g : MapClusterPt (g a) atTop (g ∘ u) := hcl.continuousAt_comp hg.continuousAt
-  have hnb : (𝓝 (g a) ⊓ Filter.map (g ∘ u) atTop).NeBot := hcl_g.clusterPt.neBot
+  have : (𝓝 (g a) ⊓ Filter.map (g ∘ u) atTop).NeBot :=
+    (hcl.continuousAt_comp hg.continuousAt).clusterPt.neBot
   have h1 : Tendsto id (𝓝 (g a) ⊓ Filter.map (g ∘ u) atTop) (𝓝 (g a)) :=
     tendsto_id.mono_left inf_le_left
   have h2 : Tendsto id (𝓝 (g a) ⊓ Filter.map (g ∘ u) atTop) (𝓝 c) :=

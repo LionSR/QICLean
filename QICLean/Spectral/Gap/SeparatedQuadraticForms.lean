@@ -28,9 +28,9 @@ variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-local instance : CompleteSpace E := FiniteDimensional.complete ℂ E
+local instance : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
 
-local instance : CompleteSpace F := FiniteDimensional.complete ℂ F
+local instance : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
 
 /-- A nonzero rectangular operator has a unit vector attaining its norm and
 satisfying the top eigenvector equation for its Gram operator. Nontriviality

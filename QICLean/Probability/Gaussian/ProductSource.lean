@@ -182,7 +182,7 @@ theorem integrable_sampledSource (k : ℕ) (hk : 0 < k)
       (law (Fin k × (A × C))) :=
     (show Continuous (Matrix.of (m := A × A) (n := C × C) (α := ℂ)) from
       continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_enorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
+  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
 
 theorem integrable_sourceCorrection (k : ℕ) (hk : 0 < k)
     (lam : A → ℝ) (mu : C → ℝ) (hlam : ∀ a, 0 ≤ lam a) (hmu : ∀ c, 0 ≤ mu c) :

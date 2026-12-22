@@ -123,17 +123,6 @@ theorem opA_add_mul_resA {v : ℝ} (hv : 0 ≤ v) : (R.opA + (v : ℂ) • 1) * 
   push_cast
   field_simp
 
-theorem resB_mul_opB_add {v : ℝ} (hv : 0 ≤ v) : R.resB v * (R.opB + (v : ℂ) • 1) = 1 := by
-  rw [opB, ← spectralFun_const R.UB (v : ℂ), ← spectralFun_add, resB, spectralFun_mul,
-    ← spectralFun_one R.UB]
-  congr 1
-  funext k
-  have : ((R.mu k : ℂ) + v) ≠ 0 := by
-    exact_mod_cast (add_pos_of_pos_of_nonneg (R.mu_pos k) hv).ne'
-  simp only [Pi.mul_apply, Pi.add_apply]
-  push_cast
-  field_simp
-
 theorem compress_add (v : ℝ) : R.Vᴴ * (R.opA + (v : ℂ) • 1) * R.V = R.opB + (v : ℂ) • 1 := by
   rw [Matrix.mul_add, Matrix.add_mul, opA, R.compress, opB, Matrix.mul_smul, Matrix.mul_one,
     Matrix.smul_mul, R.isometry]
@@ -146,12 +135,6 @@ theorem resA_isHermitian (v : ℝ) : (R.resA v).IsHermitian := by
 
 theorem resB_isHermitian (v : ℝ) : (R.resB v).IsHermitian := by
   rw [IsHermitian, resB, conjTranspose_spectralFun]
-  congr 1
-  funext k
-  simp
-
-theorem opA_isHermitian : R.opA.IsHermitian := by
-  rw [IsHermitian, opA, conjTranspose_spectralFun]
   congr 1
   funext k
   simp

@@ -191,12 +191,6 @@ theorem Matrix.rectangularChoi_injective :
     Function.Injective (Matrix.rectangularChoi (α := α) (β := β)) :=
   Matrix.rectangularChoiLinearEquiv.injective
 
-/-- Two rectangular linear maps are equal iff their unnormalized Choi matrices are equal. -/
-theorem Matrix.rectangularChoi_eq_iff
-    {Φ Ψ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} :
-    Matrix.rectangularChoi Φ = Matrix.rectangularChoi Ψ ↔ Φ = Ψ :=
-  Matrix.rectangularChoi_injective.eq_iff
-
 /-- Every bipartite matrix `Q` on `α × β` is the unnormalized rectangular Choi matrix of
 a unique linear map `S : M_α(ℂ) →ₗ[ℂ] M_β(ℂ)`, namely `Matrix.operatorSchmidtMap Q`. -/
 theorem Matrix.existsUnique_rectangularChoi_eq
@@ -305,15 +299,6 @@ theorem Matrix.conjTranspose_conjVecTensorId_mul_mul
     · simp
   simp_rw [hinner]
   rw [Finset.sum_comm]
-
-/-- Compressing `rectangularChoi Φ` by `bar z ⊗ I_β` and `bar u ⊗ I_β` recovers
-`Φ(|z⟩⟨u|)`. -/
-theorem Matrix.conjTranspose_conjVecTensorId_mul_rectangularChoi_mul
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (z u : α → ℂ) :
-    (Matrix.conjVecTensorId β z)ᴴ * Matrix.rectangularChoi Φ * Matrix.conjVecTensorId β u =
-      Φ (Matrix.vecMulVec z (star u)) := by
-  rw [Matrix.conjTranspose_conjVecTensorId_mul_mul, Matrix.operatorSchmidtMap_rectangularChoi]
 
 /-- For any complex matrix `A`, `Aᴴ * A = 0` iff `A = 0`. -/
 private theorem conjTranspose_mul_self_eq_zero_iff

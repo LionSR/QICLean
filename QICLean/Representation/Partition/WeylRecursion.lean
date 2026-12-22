@@ -91,7 +91,7 @@ theorem weylFormula_zero : weylFormula (0 : Fin q → ℕ) = 1 := by
   simp only [shiftedPart, Pi.zero_apply, zero_add]
   have e : ∀ a : ℕ, a < q → ((q - 1 - a : ℕ) : ℝ) = q - 1 - a := fun a ha => by
     rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
-  rw [e _ ij.1.2, e _ ij.2.2]
+  rw [e _ ij.1.isLt, e _ ij.2.isLt]
   ring
 
 theorem weylFormula_eq_zero_of_shiftedPart_eq (p : Fin q → ℕ) {a b : Fin q} (hab : a < b)

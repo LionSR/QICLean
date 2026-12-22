@@ -157,7 +157,7 @@ theorem integral_norm_iteratedDeriv_cutoffC_le {p : ℕ} (hp : 1 ≤ p) {δ : �
       ≤ ∫ ω, (Icc (-δ) δ).indicator (fun _ => M) ω := by
         refine integral_mono (integrable_iteratedDeriv_cutoffC hp hδ n).norm ?_ hle
         exact (integrableOn_const (s := Icc (-δ) δ) (C := M) measure_Icc_lt_top.ne
-          enorm_ne_top).integrable_indicator measurableSet_Icc
+          eNorm_ne_top).integrable_indicator measurableSet_Icc
     _ = 2 * δ * M := by
         rw [integral_indicator_const _ measurableSet_Icc, Real.volume_real_Icc, smul_eq_mul]
         rw [max_eq_left (by linarith)]; ring

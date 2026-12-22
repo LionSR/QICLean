@@ -47,7 +47,7 @@ noncomputable def boundaryEndpoints (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ
 Source: Lemma 9.4, final proof paragraph, and the definition of `Z`. -/
 theorem mem_boundaryEndpoints_of_mem_edgeBoundary {Λ : Finset (ℤ × ℤ)}
     {A : Finset ↥Λ} {e : Sym2 ↥Λ} (he : e ∈ edgeBoundary (planeDomainGraph Λ) A)
-    {x : ↥Λ} (hx : x ∈ e) : x.1 ∈ boundaryEndpoints Λ A := by
+    {x : ↥Λ} (hx : x ∈ e) : x.val ∈ boundaryEndpoints Λ A := by
   classical
   exact Finset.mem_image.mpr
     ⟨x, Finset.mem_biUnion.mpr ⟨e, he, by simpa using hx⟩, rfl⟩

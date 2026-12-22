@@ -32,7 +32,7 @@ Definition `d:close`, lines 469–474. -/
 theorem isClosed_setOf_compressed_posSemidef {n : Type*} [Fintype n]
     (Q : Matrix n n ℂ) (delta : ℝ) :
     IsClosed {P : Matrix n n ℂ | (Q * P * Q - ((1 - delta : ℝ) : ℂ) • Q).PosSemidef} := by
-  exact posSemidef_is_closed.preimage (by fun_prop)
+  exact isClosed_setOfPred_posSemidef.preimage (by fun_prop)
 
 end Matrix
 
@@ -79,6 +79,6 @@ theorem isClosed_setOf_isCloseTo_projectionRange (delta : ℝ)
       isCloseTo_iff_compressed_posSemidef delta
         (LinearMap.range (Matrix.toEuclideanLin P.val)) T
   rw [hset]
-  exact (Matrix.isClosed_setOf_compressed_posSemidef Q delta).preimage continuous_subtype_val
+  exact (Matrix.isClosed_setOf_compressed_posSemidef Q delta).preimage continuous_subtypeVal
 
 end Submodule

@@ -91,7 +91,7 @@ theorem mem_of_forall_comm {T : Matrix n n ℂ}
     simpa only [OrthonormalBasis.coe_toBasis, LinearMap.coe_mk, AddHom.coe_mk,
       S.euclideanSpace_smul_def, f] using hi
   have hTr : T = (r : Matrix n n ℂ) := Matrix.toEuclideanLin.injective heq
-  exact hTr ▸ r.2
+  exact hTr ▸ r.property
 
 section RowTransport
 

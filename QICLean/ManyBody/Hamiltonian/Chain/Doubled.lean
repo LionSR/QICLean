@@ -176,25 +176,25 @@ theorem ChainInteraction.partialSwap_term_difference_spec
       (if b then (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ⊗ₖ h.term X
         else h.term X ⊗ₖ (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))
     let K := F * T * Fᴴ - T
-    IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.1 ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
+    IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.val ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
   classical
   let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
   let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
   let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
   have hterm := h.mem X
-  have hone := one_mem (supportedOperators (fun _ ↦ Fin q) X.1)
+  have hone := one_mem (supportedOperators (fun _ ↦ Fin q) X.val)
   have hF : ‖F‖ ≤ 1 := by
     simpa only [F, Matrix.l2_opNorm_reindex_equiv] using
       norm_pairSwapOp_le_one (X := fun _ : Fin L ↦ Fin q) D
   have hgeneral (U V : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-      (hU : U ∈ supportedOperators (fun _ ↦ Fin q) X.1)
-      (hV : V ∈ supportedOperators (fun _ ↦ Fin q) X.1)
+      (hU : U ∈ supportedOperators (fun _ ↦ Fin q) X.val)
+      (hV : V ∈ supportedOperators (fun _ ↦ Fin q) X.val)
       (hUVherm : (U ⊗ₖ V).IsHermitian) (hUVnorm : ‖U ⊗ₖ V‖ ≤ J) :
       let T := Matrix.reindex e e (U ⊗ₖ V)
       let K := F * T * Fᴴ - T
-      IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.1 ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
+      IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.val ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
     have hT : Matrix.reindex e e (U ⊗ₖ V) ∈
-        supportedOperators (fun _ ↦ Fin (q * q)) X.1 := by
+        supportedOperators (fun _ ↦ Fin (q * q)) X.val := by
       have h := reindex_siteConfigurationEquiv_mem_supportedOperators
         (Equiv.refl (Fin L)) (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv)
         (fun _ ↦ Iff.rfl) (reindex_kronecker_mem_supportedOperators hU hV)
@@ -205,7 +205,7 @@ theorem ChainInteraction.partialSwap_term_difference_spec
     -- in the coordinates pairing the two copies of every site, `F` is the exchange of the
     -- copies on `D`, which keeps the support of the paired product `U ⊗ V`
     have hFT : F * Matrix.reindex e e (U ⊗ₖ V) * Fᴴ ∈
-        supportedOperators (fun _ ↦ Fin (q * q)) X.1 := by
+        supportedOperators (fun _ ↦ Fin (q * q)) X.val := by
       have h := reindex_siteConfigurationEquiv_mem_supportedOperators
         (Equiv.refl (Fin L)) (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv)
         (fun _ ↦ Iff.rfl) (pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
@@ -221,7 +221,7 @@ theorem ChainInteraction.partialSwap_term_difference_spec
         Matrix.submatrix_mul_equiv]
       rfl
     refine ⟨(Subalgebra.toSubmodule
-        (supportedOperators (fun _ ↦ Fin (q * q)) X.1).toSubalgebra).sub_mem hFT hT,
+        (supportedOperators (fun _ ↦ Fin (q * q)) X.val).toSubalgebra).sub_mem hFT hT,
       ?_, ?_⟩
     · have hTherm := hUVherm.reindex e
       exact (Matrix.isHermitian_mul_mul_conjTranspose F hTherm).sub hTherm
@@ -252,7 +252,7 @@ theorem ChainInteraction.partialSwap_difference_eq_sum_crossing
     let T (X : ChainSupport L R) (b : Bool) := Matrix.reindex e e
       (if b then (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ⊗ₖ h.term X
         else h.term X ⊗ₖ (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))
-    let C := crossingTerms (fun X : ChainSupport L R ↦ X.1) D
+    let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
     (F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian =
       ∑ X ∈ C, ∑ b : Bool, (F * T X b * Fᴴ - T X b)) ∧
       C.card * 2 ≤ chainCrossConst R * (boundaryEdges L D).card := by
@@ -263,7 +263,7 @@ theorem ChainInteraction.partialSwap_difference_eq_sum_crossing
   let T (X : ChainSupport L R) (b : Bool) := Matrix.reindex e e
     (if b then (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ⊗ₖ h.term X
       else h.term X ⊗ₖ (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))
-  let C := crossingTerms (fun X : ChainSupport L R ↦ X.1) D
+  let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
   change (F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian =
     ∑ X ∈ C, ∑ b : Bool, (F * T X b * Fᴴ - T X b)) ∧
       C.card * 2 ≤ chainCrossConst R * (boundaryEdges L D).card
@@ -280,10 +280,10 @@ theorem ChainInteraction.partialSwap_difference_eq_sum_crossing
       Matrix (Fin L → Fin (q * q)) (Fin L → Fin (q * q)) ℂ :=
     LinearMap.mulLeftRight ℂ (F, Fᴴ) - LinearMap.id
   have hcancel (X : ChainSupport L R) (hX : X ∉ C) : δ (∑ b : Bool, T X b) = 0 := by
-    have hnot : ¬ ((∃ v ∈ X.1, v ∈ D) ∧ ∃ v ∈ X.1, v ∉ D) := by
+    have hnot : ¬ ((∃ v ∈ X.val, v ∈ D) ∧ ∃ v ∈ X.val, v ∉ D) := by
       simpa only [C, crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
         using hX
-    have hside : X.1 ⊆ D ∨ Disjoint X.1 D := by
+    have hside : X.val ⊆ D ∨ Disjoint X.val D := by
       rcases not_and_or.mp hnot with hi | ho
       · exact Or.inr (Finset.disjoint_left.mpr (fun x hx hxD ↦ hi ⟨x, hx, hxD⟩))
       · exact Or.inl (by
@@ -333,8 +333,8 @@ theorem ChainInteraction.partialSwap_boundary_spec
     let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
     let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
     let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-    let C := crossingTerms (fun X : ChainSupport L R ↦ X.1) D
-    let Z := C.biUnion (fun X ↦ X.1)
+    let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
+    let Z := C.biUnion (fun X ↦ X.val)
     let K := F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian
     IsSupportedOn (X := fun _ ↦ Fin (q * q)) K Z ∧
       (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
@@ -343,8 +343,8 @@ theorem ChainInteraction.partialSwap_boundary_spec
   let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
   let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
   let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-  let C := crossingTerms (fun X : ChainSupport L R ↦ X.1) D
-  let Z := C.biUnion (fun X ↦ X.1)
+  let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
+  let Z := C.biUnion (fun X ↦ X.val)
   let K := F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian
   change IsSupportedOn (X := fun _ ↦ Fin (q * q)) K Z ∧
     (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
@@ -352,10 +352,10 @@ theorem ChainInteraction.partialSwap_boundary_spec
   have hzone : ∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R := by
     intro x hx
     obtain ⟨X, hXC, hxX⟩ := Finset.mem_biUnion.mp hx
-    have hsplit : (∃ v ∈ X.1, v ∈ D) ∧ ∃ v ∈ X.1, v ∉ D := by
+    have hsplit : (∃ v ∈ X.val, v ∈ D) ∧ ∃ v ∈ X.val, v ∉ D := by
       simpa only [C, crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
         using hXC
-    obtain ⟨p, hp, hwin⟩ := X.2.exists_boundary_window_of_split hsplit
+    obtain ⟨p, hp, hwin⟩ := X.property.exists_boundary_window_of_split hsplit
     refine ⟨p, hp, ?_⟩
     have hxwin := mem_interval.mp (hwin hxX)
     simp only [Nat.dist]
@@ -373,7 +373,7 @@ theorem ChainInteraction.partialSwap_boundary_spec
     apply sum_mem
     intro b _
     apply supportedOperators_mono
-      (Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem (fun X ↦ X.1) hXC))
+      (Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem (fun X ↦ X.val) hXC))
     exact (h.partialSwap_term_difference_spec hh hhJ D X b).1
   have hnorm : ‖K‖ ≤ (C.card : ℝ) * (2 * (2 * J)) := by
     rw [hsum]
@@ -417,7 +417,7 @@ variable {Λ : Finset ℤ} {q R : ℕ} {J : ℝ}
 
 private theorem norm_bound_nonneg_of_support (h : DomainInteraction Λ q R)
     (hhJ : ∀ X, ‖h.term X‖ ≤ J) (X : DomainSupport Λ R) : 0 ≤ J :=
-  h.norm_bound_nonneg hhJ (Classical.choose X.2.1)
+  h.norm_bound_nonneg hhJ (Classical.choose X.property.1)
 
 /-- On a finite domain, for the term `T` of one copy with support `X`, the difference
 `F T Fᴴ - T` is Hermitian, supported on `X` and of norm at most `2J`. -/
@@ -432,15 +432,15 @@ theorem DomainInteraction.partialSwap_term_difference_spec
       (if b then (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ) ⊗ₖ h.term X
         else h.term X ⊗ₖ (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ))
     let K := F * T * Fᴴ - T
-    IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.1 ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
+    IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.val ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
   have hterm : (h.extend DomainSupport.toChainSupport
-      DomainSupport.toChainSupport_injective (fun Y ↦ Y.1)
+      DomainSupport.toChainSupport_injective (fun Y ↦ Y.val)
         fun _ ↦ subset_rfl).term X.toChainSupport = h.term X :=
     DomainSupport.toChainSupport_injective.extend_apply _ _ _
   have hs :=
     ChainInteraction.partialSwap_term_difference_spec
       (h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective
-        (fun Y ↦ Y.1) fun _ ↦ subset_rfl)
+        (fun Y ↦ Y.val) fun _ ↦ subset_rfl)
       (Interaction.isHermitian_extend_term hh)
       (Interaction.norm_extend_term_le (norm_bound_nonneg_of_support h hhJ X) hhJ)
       D X.toChainSupport b
@@ -457,7 +457,7 @@ theorem DomainInteraction.partialSwap_difference_eq_sum_crossing
     let T (X : DomainSupport Λ R) (b : Bool) := Matrix.reindex e e
       (if b then (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ) ⊗ₖ h.term X
         else h.term X ⊗ₖ (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ))
-    let C := crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D
+    let C := crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D
     (F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian =
       ∑ X ∈ C, ∑ b : Bool, (F * T X b * Fᴴ - T X b)) ∧
       C.card * 2 ≤ chainCrossConst R * Λ.card := by
@@ -468,12 +468,12 @@ theorem DomainInteraction.partialSwap_difference_eq_sum_crossing
   let T (X : DomainSupport Λ R) (b : Bool) := Matrix.reindex e e
     (if b then (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ) ⊗ₖ h.term X
       else h.term X ⊗ₖ (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ))
-  let C := crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D
+  let C := crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D
   let δ : Matrix (Fin Λ.card → Fin (q * q)) (Fin Λ.card → Fin (q * q)) ℂ →ₗ[ℂ]
       Matrix (Fin Λ.card → Fin (q * q)) (Fin Λ.card → Fin (q * q)) ℂ :=
     LinearMap.mulLeftRight ℂ (F, Fᴴ) - LinearMap.id
   have hcancel (X : DomainSupport Λ R) (hX : X ∉ C) : δ (h.doubledFin.term X) = 0 := by
-    have hside : X.1 ⊆ D ∨ Disjoint X.1 D := by
+    have hside : X.val ⊆ D ∨ Disjoint X.val D := by
       simp only [C, crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
       simp only [Finset.disjoint_left]
       grind

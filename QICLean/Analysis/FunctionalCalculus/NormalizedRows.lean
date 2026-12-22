@@ -118,17 +118,6 @@ lemma rows_norm_le (W : Matrix ι κ ℂ) (p : ι → ℝ) (hp : ∀ i, 0 ≤ p 
   rw [hc] at hnorm
   nlinarith [norm_nonneg (rows W p)]
 
-theorem effective_norm_le (W : Matrix ι κ ℂ) (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i)
-    (hW : W * W.conjTranspose = diagonal (fun i => (p i : ℂ))) (B : Matrix κ κ ℂ) :
-    ‖rows W p * B * (rows W p).conjTranspose‖ ≤ ‖B‖ := by
-  have hK := rows_norm_le W p hp hW
-  calc
-    _ ≤ (‖rows W p‖ * ‖B‖) * ‖(rows W p).conjTranspose‖ :=
-      (Matrix.l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right
-        (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
-    _ ≤ (1 * ‖B‖) * 1 := by rw [l2_opNorm_conjTranspose]; gcongr
-    _ = _ := by ring
-
 end NormalizedRows
 namespace MatrixInterpolation
 open scoped BigOperators Matrix.Norms.L2Operator ComplexOrder

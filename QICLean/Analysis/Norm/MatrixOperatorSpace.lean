@@ -115,8 +115,7 @@ theorem tendsto_of_tendsto_apply_of_finiteDimensional {S : ℕ → E →L[ℂ] E
     rw [hΦ]
     exact b.constr_basis (M' := E) ℂ w i
   let e := LinearEquiv.ofBijective Φ.toLinearMap ⟨hinj, hsurj⟩
-  -- Both directions are continuous in finite dimension.
-  have hfwd : Continuous e := Φ.toLinearMap.continuous_of_finiteDimensional
+  -- The inverse is continuous in finite dimension.
   have hbwd : Continuous e.symm := e.symm.toLinearMap.continuous_of_finiteDimensional
   -- Convergence of the evaluations, then transport back.
   have hEval : Tendsto (fun n : ℕ ↦ e (S n)) atTop (𝓝 (e P)) := by

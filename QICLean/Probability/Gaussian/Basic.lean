@@ -51,20 +51,20 @@ theorem integral_standard_real_fourth :
   have h0 (t : ℝ) : HasDerivAt f (t * f t) t := by
     convert (((hasDerivAt_id t).fun_pow 2).div_const 2).exp using 1 <;>
       dsimp [f]
-    all_goals ring
+    ring
   have h1 (t : ℝ) : HasDerivAt (fun t ↦ t * f t) ((1 + t ^ 2) * f t) t := by
     convert (hasDerivAt_id t).fun_mul (h0 t) using 1 <;> dsimp
-    all_goals ring
+    ring
   have h2 (t : ℝ) : HasDerivAt (fun t ↦ (1 + t ^ 2) * f t)
       ((3 * t + t ^ 3) * f t) t := by
     convert ((hasDerivAt_const t 1).fun_add ((hasDerivAt_id t).fun_pow 2)).fun_mul (h0 t)
       using 1 <;> dsimp
-    all_goals ring
+    ring
   have h3 (t : ℝ) : HasDerivAt (fun t ↦ (3 * t + t ^ 3) * f t)
       ((3 + 6 * t ^ 2 + t ^ 4) * f t) t := by
     convert (((hasDerivAt_id t).const_mul 3).fun_add ((hasDerivAt_id t).fun_pow 3)).fun_mul
       (h0 t) using 1 <;> dsimp
-    all_goals ring
+    ring
   have d0 : deriv f = fun t ↦ t * f t := funext fun t ↦ (h0 t).deriv
   have d1 : deriv (fun t ↦ t * f t) = fun t ↦ (1 + t ^ 2) * f t :=
     funext fun t ↦ (h1 t).deriv
@@ -113,7 +113,7 @@ theorem realField_law (a : E) :
   congr 1
   simp only [innerSL_apply_norm]
   apply NNReal.coe_injective
-  simp only [Real.coe_toNNReal', NNReal.coe_pow, coe_nnnorm,
+  simp only [Real.coe_toNNReal', NNReal.coe_pow, coe_nnNorm,
     sup_eq_left.mpr (sq_nonneg ‖a‖)]
 
 theorem integral_realField_fourth (a : E) :

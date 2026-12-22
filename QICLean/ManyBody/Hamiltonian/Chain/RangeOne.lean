@@ -147,7 +147,7 @@ theorem ChainInteraction.isSupportedOn_partialHamiltonian_not_subset
     (h : ChainInteraction L q 1) (k : ℕ) :
     IsSupportedOn (X := fun _ ↦ Fin q)
       (h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦
-        ¬ X.1 ⊆ interval L 0 k))
+        ¬ X.val ⊆ interval L 0 k))
       (interval L 0 (k - 1))ᶜ := by
   change _ ∈ supportedOperators _ _
   refine h.partialHamiltonian_mem_supportedOperators fun X hX ↦ ?_
@@ -155,7 +155,7 @@ theorem ChainInteraction.isSupportedOn_partialHamiltonian_not_subset
   obtain ⟨y, hy, hyA⟩ := Finset.not_subset.mp hX'
   have hyk : k ≤ y.val := by simpa [mem_interval, not_lt] using hyA
   intro x hx
-  have hxk : k - 1 ≤ x.val := Nat.sub_le_iff_le_add.mpr (hyk.trans (X.2.2 x hx y hy))
+  have hxk : k - 1 ≤ x.val := Nat.sub_le_iff_le_add.mpr (hyk.trans (X.property.2 x hx y hy))
   simpa [mem_interval, not_lt] using hxk
 
 /-- The sum of the interactions not wholly inside the first `k` sites has norm at most `2L`
@@ -163,9 +163,9 @@ when every term has norm at most one. -/
 theorem ChainInteraction.norm_partialHamiltonian_not_subset_le
     (h : ChainInteraction L q 1) (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (k : ℕ) :
     ‖h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦
-        ¬ X.1 ⊆ interval L 0 k)‖ ≤ 2 * (L : ℝ) := by
+        ¬ X.val ⊆ interval L 0 k)‖ ≤ 2 * (L : ℝ) := by
   classical
-  set U := Finset.univ.filter (fun X : ChainSupport L 1 ↦ ¬ X.1 ⊆ interval L 0 k)
+  set U := Finset.univ.filter (fun X : ChainSupport L 1 ↦ ¬ X.val ⊆ interval L 0 k)
   have hcard : U.card ≤ 2 * L :=
     (Finset.card_le_univ U).trans (card_chainSupport_range_one_le L)
   calc
@@ -184,10 +184,10 @@ theorem ChainInteraction.exists_gluing_decomposition_of_range_one
       IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k) ∧
       IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ ∧
       ‖B‖ ≤ 2 * (L : ℝ) :=
-  ⟨h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k),
-    h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬ X.1 ⊆ interval L 0 k),
+  ⟨h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k),
+    h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬ X.val ⊆ interval L 0 k),
     (h.partialHamiltonian_filter_add_filter_not fun X : ChainSupport L 1 ↦
-      X.1 ⊆ interval L 0 k).symm,
+      X.val ⊆ interval L 0 k).symm,
     h.partialHamiltonian_mem_supportedOperators fun _ hX ↦ (Finset.mem_filter.mp hX).2,
     h.isSupportedOn_partialHamiltonian_not_subset k,
     h.norm_partialHamiltonian_not_subset_le hhJ k⟩
@@ -210,15 +210,15 @@ theorem ChainInteraction.exists_cut_decomposition_of_range_one {L q : ℕ}
       K.PosSemidef ∧ (1 - K).PosSemidef := by
   classical
   let A := interval L 0 k
-  let S := Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ A
-  let U := Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬X.1 ⊆ A
-  let T := U.filter fun X ↦ X.1 ⊆ Aᶜ
-  let C := U.filter fun X ↦ ¬X.1 ⊆ Aᶜ
+  let S := Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ A
+  let U := Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬X.val ⊆ A
+  let T := U.filter fun X ↦ X.val ⊆ Aᶜ
+  let C := U.filter fun X ↦ ¬X.val ⊆ Aᶜ
   have hcross (X : ChainSupport L 1) (hXC : X ∈ C) :
-      X.1 = interval L (k - 1) (k + 1) := by
+      X.val = interval L (k - 1) (k + 1) := by
     have hnotL := (Finset.mem_filter.mp (Finset.mem_filter.mp hXC).1).2
     have hnotR := (Finset.mem_filter.mp hXC).2
-    apply X.2.eq_interval_of_splits_of_range_one
+    apply X.property.eq_interval_of_splits_of_range_one
     constructor
     · obtain ⟨x, hx, hxA⟩ := Finset.not_subset.mp hnotR
       exact ⟨x, hx, by simpa [A, mem_interval] using hxA⟩
@@ -241,9 +241,9 @@ theorem ChainInteraction.exists_cut_decomposition_of_range_one {L q : ℕ}
   refine ⟨HL, HR, K, ?_, ?_, ?_, hK, hK1⟩
   · have hSU : h.hamiltonian = HL + ∑ X ∈ U, h.term X :=
       (Finset.sum_filter_add_sum_filter_not Finset.univ
-        (fun X : ChainSupport L 1 ↦ X.1 ⊆ A) h.term).symm
+        (fun X : ChainSupport L 1 ↦ X.val ⊆ A) h.term).symm
     have hTC : (∑ X ∈ U, h.term X) = HR + K :=
-      (Finset.sum_filter_add_sum_filter_not U (fun X ↦ X.1 ⊆ Aᶜ) h.term).symm
+      (Finset.sum_filter_add_sum_filter_not U (fun X ↦ X.val ⊆ Aᶜ) h.term).symm
     rw [hSU, hTC, add_assoc]
   · change _ ∈ supportedOperators _ _
     exact sum_mem fun X hX ↦ IsSupportedOn.mono (h.mem X) (Finset.mem_filter.mp hX).2

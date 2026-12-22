@@ -306,21 +306,13 @@ private theorem norm_excitation_reindex {A' K K' : Type*}
   simp only [Equiv.symm_symm, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
   exact norm_reindex _ _
 
-/-- Exchange the exterior physical coordinates while preserving the middle one.
-OpenAI area-law manuscript, `07-comparators.tex`, lines 23, 103–110 and 524–549. -/
-private def physicalExchange (Q Y V : Type*) : Q × (Y × V) ≃ V × (Y × Q) where
-  toFun x := (x.2.2, (x.2.1, x.1))
-  invFun x := (x.2.2, (x.2.1, x.1))
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 /-- The literal exterior-region exchange preserves the one-copy ground norm.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 524–549. -/
 private theorem norm_physicalExchange {Q Y V : Type*}
     [Fintype Q] [Fintype Y] [Fintype V] (Ω : Q × (Y × V) → ℂ) :
     ‖WithLp.toLp 2 (fun x : V × (Y × Q) => Ω (x.2.2, (x.2.1, x.1)))‖ =
       ‖WithLp.toLp 2 Ω‖ := by
-  exact norm_reindex (physicalExchange Q Y V) Ω
+  exact norm_reindex (physicalRegionExchange Q Y V) Ω
 
 /-- Original simultaneous copy fixedness implies fixedness after exchanging both
 exterior physical and auxiliary coordinates. The middle physical coordinates
@@ -409,8 +401,8 @@ theorem replicaGoodPairMarginal_exp_mergeDeficits_le {Q Y V C R : Type*}
           (1 : Matrix ((Fin k → R) × (Fin k → C)) ((Fin k → R) × (Fin k → C)) ℂ)) *ᵥ
           (fun x => u ((fun i => ((x.1 i).2.2, ((x.1 i).2.1, (x.1 i).1))),
             (x.2.2, x.2.1))))‖ = ‖WithLp.toLp 2 w‖ := by
-      simpa [physicalExchange, Equiv.arrowCongr, Function.comp_def, Prod.map, Prod.swap] using
-        norm_excitation_reindex (physicalExchange Q Y V)
+      simpa [physicalRegionExchange, Equiv.arrowCongr, Function.comp_def, Prod.map, Prod.swap] using
+        norm_excitation_reindex (physicalRegionExchange Q Y V)
           (Equiv.prodComm (Fin k → C) (Fin k → R)) Ω k B u
     simpa only [hnorm, TensorPower.pairMergeDeficit, m] using hlocal
   exact ⟨hQC, hVR⟩

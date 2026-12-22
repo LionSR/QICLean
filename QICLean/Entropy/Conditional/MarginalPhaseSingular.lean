@@ -116,10 +116,6 @@ theorem tendsto_affF (c t : ℝ) :
   simpa [affF] using h
 
 omit [DecidableEq X] [DecidableEq U] [DecidableEq F] in
-theorem affF_zero (c ε : ℝ) : affF X U F c ε 0 = ε / Fintype.card (X × (U × F)) * c := by
-  simp [affF]
-
-omit [DecidableEq X] [DecidableEq U] [DecidableEq F] in
 theorem affF_pos [Nonempty X] [Nonempty U] [Nonempty F] {c ε t : ℝ} (hc : 0 < c) (h0 : 0 < ε)
     (h1 : ε ≤ 1) (ht : 0 ≤ t) : 0 < affF X U F c ε t := by
   unfold affF
@@ -143,13 +139,6 @@ end Limits
 section Main
 
 variable {ρ : Matrix (X × (U × F)) (X × (U × F)) ℂ} (hρ : ρ.PosSemidef)
-
-theorem cfcC_hatFun_eq_spectralFun {n : Type*} [Fintype n] [DecidableEq n] {M : Matrix n n ℂ}
-    (hM : M.IsHermitian) (v : ℝ) (z : ℂ) (hz : z = (v : ℂ) * Complex.I) :
-    spectralFun hM.eigenvectorUnitary
-        (fun k => if hM.eigenvalues k = 0 then 1 else ((hM.eigenvalues k : ℝ) : ℂ) ^ z) =
-      cfcC M (hatFun v) := by
-  rw [cfcC_eq_spectralFun hM, hz]; rfl
 
 theorem cfc_sqrt_eq_rpow {n : Type*} [Fintype n] [DecidableEq n] {M : Matrix n n ℂ}
     (hM : M.IsHermitian) :

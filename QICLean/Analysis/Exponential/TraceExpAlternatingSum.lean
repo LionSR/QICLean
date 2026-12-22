@@ -491,9 +491,6 @@ private theorem hasDerivAt_mul_exp_mul_exp (M N K K' : Matrix ι ι ℂ) (a u : 
 private noncomputable def traceCLM : Matrix ι ι ℂ →L[ℝ] ℂ :=
   ((traceLinearMap ι ℂ ℂ).restrictScalars ℝ).toContinuousLinearMap
 
-omit [DecidableEq ι] in
-private theorem traceCLM_apply (A : Matrix ι ι ℂ) : traceCLM A = A.trace := rfl
-
 variable {S : Finset κ} {h : κ → Matrix ι ι ℂ} {home : κ → τ}
 
 /-- The bound for all lists of factors, at the level of the index set `S`; the exponent of the

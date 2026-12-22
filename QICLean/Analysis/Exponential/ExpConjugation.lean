@@ -91,7 +91,7 @@ private theorem hasSum_prod_range_div_factorial_mul_pow (r : ℝ) {x : ℝ} (hx 
     HasSum (fun m : ℕ ↦ (∏ j ∈ Finset.range m, (r + j)) / m.factorial * x ^ m)
       ((1 - x) ^ (-r)) := by
   have h := (one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero r).hasSum (y := x)
-    (by simpa [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm, ← NNReal.coe_lt_coe]
+    (by simpa [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm, ← NNReal.coe_lt_coe]
       using hx)
   simp only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add] at h
   rw [rpow_neg (by linarith [(abs_lt.mp hx).2]), ← one_div]

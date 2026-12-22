@@ -77,7 +77,7 @@ instance instFintypeSourceLocations (w : SourceCircuit X Y) : Fintype w.sourceLo
 def endpoints : {X Y : P → Type} → (w : SourceCircuit X Y) → w.sourceLocations → P × P
   | _, _, PartyCircuit.done _ => fun e ↦ Empty.elim e.1
   | _, _, PartyCircuit.gate _ _ g => fun e ↦
-    ((g.gate.slots.get e.2).left.1, (g.gate.slots.get e.2).right.1)
+    ((g.gate.slots.get e.2).left.val, (g.gate.slots.get e.2).right.val)
   | _, _, PartyCircuit.localOp _ _ _ => fun e ↦ Empty.elim e.1
   | _, _, PartyCircuit.localOps _ => fun e ↦ Empty.elim e.1
   | _, _, PartyCircuit.comp c c' => fun
@@ -91,7 +91,7 @@ theorem endpoints_mem_participants : {X Y : P → Type} → (w : SourceCircuit X
       (w.endpoints e).1 ∈ w.participants e.1 ∧ (w.endpoints e).2 ∈ w.participants e.1
   | _, _, PartyCircuit.done _, e => Empty.elim e.1
   | _, _, PartyCircuit.gate _ _ g, e =>
-    ⟨(g.gate.slots.get e.2).left.2, (g.gate.slots.get e.2).right.2⟩
+    ⟨(g.gate.slots.get e.2).left.property, (g.gate.slots.get e.2).right.property⟩
   | _, _, PartyCircuit.localOp _ _ _, e => Empty.elim e.1
   | _, _, PartyCircuit.localOps _, e => Empty.elim e.1
   | _, _, PartyCircuit.comp c c', e => match e with
@@ -202,13 +202,6 @@ omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
     (g : w'.gateLocations) : slotCount (PartyCircuit.comp w w') (Sum.inr g) = w'.slotCount g :=
   rfl
 
-/-- The endpoints of a source position of one gate are the endpoints of its slot. -/
-theorem endpoints_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (e : sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) :
-    endpoints (PartyCircuit.gate D hY g : SourceCircuit X Y) e =
-      ((g.gate.slots.get e.2).left.1, (g.gate.slots.get e.2).right.1) :=
-  rfl
-
 /-- A source position of the first part of a composition keeps its endpoints. -/
 @[simp] theorem endpoints_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (g : w.gateLocations) (i : Fin (w.slotCount g)) :
@@ -237,24 +230,6 @@ theorem endpoints_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Prepare
 @[simp] theorem branchLabels_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (g : w'.gateLocations) :
     branchLabels (PartyCircuit.comp w w') (Sum.inr g) = w'.branchLabels g :=
-  rfl
-
-/-- The coefficient of a branch label of one gate is the coefficient of the gate. -/
-theorem branchCoefficient_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : PreparedGate D X Y) (o : Unit) :
-    branchCoefficient (PartyCircuit.gate D hY g : SourceCircuit X Y) o = g.coeff :=
-  rfl
-
-/-- A gate occurrence of the first part of a composition keeps its coefficients. -/
-theorem branchCoefficient_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) :
-    branchCoefficient (PartyCircuit.comp w w') (Sum.inl g) = w.branchCoefficient g :=
-  rfl
-
-/-- A gate occurrence of the second part of a composition keeps its coefficients. -/
-theorem branchCoefficient_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) :
-    branchCoefficient (PartyCircuit.comp w w') (Sum.inr g) = w'.branchCoefficient g :=
   rfl
 
 /-- The occurrence predicate is exactly the gate condition used by the partial monomial choices.
@@ -290,64 +265,6 @@ theorem participants_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
   | _, _, _, _, PartyCircuit.comp c c', g => match g with
     | Sum.inl g => participants_frame c g
     | Sum.inr g => participants_frame c' g
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the number of slots of every occurrence. -/
-theorem slotCount_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (w : SourceCircuit X Y) →
-    (g : (w.frame W).gateLocations) →
-      (w.frame W).slotCount g = w.slotCount (gateLocationsFrameEquiv W w g)
-  | _, _, _, _, PartyCircuit.done _, g => Empty.elim g
-  | _, _, _, _, PartyCircuit.gate _ _ _, _ => rfl
-  | _, _, _, _, PartyCircuit.localOp _ _ _, g => Empty.elim g
-  | _, _, _, _, PartyCircuit.localOps _, g => Empty.elim g
-  | _, _, _, _, PartyCircuit.comp c c', g => match g with
-    | Sum.inl g => slotCount_frame c g
-    | Sum.inr g => slotCount_frame c' g
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the endpoints of every source position. -/
-theorem endpoints_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (w : SourceCircuit X Y) →
-    (g : (w.frame W).gateLocations) → (i : Fin ((w.frame W).slotCount g)) →
-      (w.frame W).endpoints ⟨g, i⟩ =
-        w.endpoints ⟨gateLocationsFrameEquiv W w g, Fin.cast (slotCount_frame W w g) i⟩
-  | _, _, _, _, PartyCircuit.done _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, PartyCircuit.localOp _ _ _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.localOps _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.comp c c', g, i => match g, i with
-    | Sum.inl g, i => endpoints_frame c g i
-    | Sum.inr g, i => endpoints_frame c' g i
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the branch labels of every occurrence. -/
-theorem branchLabels_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (w : SourceCircuit X Y) →
-    (g : (w.frame W).gateLocations) →
-      (w.frame W).branchLabels g = w.branchLabels (gateLocationsFrameEquiv W w g)
-  | _, _, _, _, PartyCircuit.done _, g => Empty.elim g
-  | _, _, _, _, PartyCircuit.gate _ _ _, _ => rfl
-  | _, _, _, _, PartyCircuit.localOp _ _ _, g => Empty.elim g
-  | _, _, _, _, PartyCircuit.localOps _, g => Empty.elim g
-  | _, _, _, _, PartyCircuit.comp c c', g => match g with
-    | Sum.inl g => branchLabels_frame c g
-    | Sum.inr g => branchLabels_frame c' g
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the branch coefficients of every occurrence. -/
-theorem branchCoefficient_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (w : SourceCircuit X Y) →
-    (g : (w.frame W).gateLocations) → (ξ : (w.frame W).branchLabels g) →
-      (w.frame W).branchCoefficient g ξ =
-        w.branchCoefficient (gateLocationsFrameEquiv W w g) (cast (branchLabels_frame W w g) ξ)
-  | _, _, _, _, PartyCircuit.done _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, PartyCircuit.localOp _ _ _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.localOps _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.comp c c', g, ξ => match g, ξ with
-    | Sum.inl g, ξ => branchCoefficient_frame c g ξ
-    | Sum.inr g, ξ => branchCoefficient_frame c' g ξ
 
 end Frame
 
@@ -434,18 +351,6 @@ def sourceDims (w : SourceCircuit X Y) (e : w.sourceLocations) : ℕ × ℕ :=
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-/-- The basis at the first endpoint of a source position of one gate is its slot basis. -/
-theorem leftBasis_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (e : sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) :
-    leftBasis (PartyCircuit.gate D hY g : SourceCircuit X Y) e = g.gate.bases.left e.2 :=
-  rfl
-
-/-- The basis at the second endpoint of a source position of one gate is its slot basis. -/
-theorem rightBasis_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (e : sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) :
-    rightBasis (PartyCircuit.gate D hY g : SourceCircuit X Y) e = g.gate.bases.right e.2 :=
-  rfl
-
 /-- A source position of the first part of a composition keeps its first basis. -/
 @[simp] theorem leftBasis_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (g : w.gateLocations) (i : Fin (w.slotCount g)) :
@@ -470,13 +375,6 @@ theorem rightBasis_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Prepar
     rightBasis (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ = w'.rightBasis ⟨g, i⟩ :=
   rfl
 
-/-- The dimensions at a source position of one gate are those of its slot bases. -/
-theorem sourceDims_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (i : Fin g.gate.slots.length) :
-    sourceDims (PartyCircuit.gate D hY g : SourceCircuit X Y) ⟨(), i⟩ =
-      (Fintype.card (g.gate.bases.left i), Fintype.card (g.gate.bases.right i)) :=
-  rfl
-
 /-- A source position of the first part of a composition keeps its dimensions. -/
 @[simp] theorem sourceDims_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (g : w.gateLocations) (i : Fin (w.slotCount g)) :
@@ -488,55 +386,6 @@ theorem sourceDims_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Prepar
     (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
     sourceDims (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ = w'.sourceDims ⟨g, i⟩ :=
   rfl
-
-/-! #### Framing -/
-
-section Frame
-
-variable (W : P → Type) [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the basis at the first endpoint of every source position. -/
-theorem leftBasis_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (w : SourceCircuit X Y) →
-    (g : (w.frame W).gateLocations) → (i : Fin ((w.frame W).slotCount g)) →
-      (w.frame W).leftBasis ⟨g, i⟩ =
-        w.leftBasis ⟨gateLocationsFrameEquiv W w g, Fin.cast (slotCount_frame W w g) i⟩
-  | _, _, _, _, PartyCircuit.done _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, PartyCircuit.localOp _ _ _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.localOps _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.comp c c', g, i => match g, i with
-    | Sum.inl g, i => leftBasis_frame c g i
-    | Sum.inr g, i => leftBasis_frame c' g i
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the basis at the second endpoint of every source position. -/
-theorem rightBasis_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (w : SourceCircuit X Y) →
-    (g : (w.frame W).gateLocations) → (i : Fin ((w.frame W).slotCount g)) →
-      (w.frame W).rightBasis ⟨g, i⟩ =
-        w.rightBasis ⟨gateLocationsFrameEquiv W w g, Fin.cast (slotCount_frame W w g) i⟩
-  | _, _, _, _, PartyCircuit.done _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, PartyCircuit.localOp _ _ _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.localOps _, g, _ => Empty.elim g
-  | _, _, _, _, PartyCircuit.comp c c', g, i => match g, i with
-    | Sum.inl g, i => rightBasis_frame c g i
-    | Sum.inr g, i => rightBasis_frame c' g i
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Framing keeps the dimensions at every source position. -/
-theorem sourceDims_frame [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] (w : SourceCircuit X Y)
-    (g : (w.frame W).gateLocations) (i : Fin ((w.frame W).slotCount g)) :
-    (w.frame W).sourceDims ⟨g, i⟩ =
-      w.sourceDims ⟨gateLocationsFrameEquiv W w g, Fin.cast (slotCount_frame W w g) i⟩ :=
-  Prod.ext (@Fintype.card_congr' _ _ (instFintypeLeftBasis _ _) (instFintypeLeftBasis _ _)
-      (leftBasis_frame W w g i))
-    (@Fintype.card_congr' _ _ (instFintypeRightBasis _ _) (instFintypeRightBasis _ _)
-      (rightBasis_frame W w g i))
-
-end Frame
 
 end SourceCircuit
 

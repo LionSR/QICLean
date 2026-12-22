@@ -384,7 +384,7 @@ theorem sum_derivLabel_congr {M : J → Matrix m m ℂ} (hM : ∀ j, (M j).PosDe
   | node p l r ihl ihr =>
     simp only [derivLabel, _root_.add_apply, ContinuousLinearMap.comp_apply,
       Finset.sum_add_distrib, ← map_sum, ihl, ihr, eval_node]
-    exact geomMeanDeriv_congr (posDef_eval hM l) (posDef_eval hM r) p.2 X
+    exact geomMeanDeriv_congr (posDef_eval hM l) (posDef_eval hM r) p.property X
 
 open MeanTree in
 theorem sum_derivLabel_commutator {M : J → Matrix m m ℂ} (hM : ∀ j, (M j).PosDef)

@@ -80,19 +80,11 @@ theorem transportThreshold_pos : 0 < transportThreshold := by
 theorem transportEntropyConst_eq : transportEntropyConst = 200000 := by
   norm_num [transportEntropyConst, relativePinConst, conditionalMovementConst]
 
-/-- The entropy exponent of the transport estimate is `2`. -/
-theorem transportEntropyExponent_eq : transportEntropyExponent = 2 := by
-  norm_num [transportEntropyExponent]
-
 /-- The energy constant of the transport estimate is `3 skewConst`. -/
 theorem transportEnergyConst_eq :
     transportEnergyConst = 3 * Entropy.ConditionalSkew.skewConst := by
   rw [transportEnergyConst, splitSkewConst, max_eq_left (by linarith [skewConst_nonneg])]
   ring
-
-/-- The energy exponent of the transport estimate is `4`. -/
-theorem transportEnergyExponent_eq : transportEnergyExponent = 4 := by
-  norm_num [transportEnergyExponent]
 
 /-- **Proposition 7.4 at the named universal constants** (area-law paper, `prop:transport`,
 `06-transport.tex` lines 377--434): the conclusion of `transport` with threshold

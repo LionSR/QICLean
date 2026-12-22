@@ -232,7 +232,7 @@ theorem tendsto_forwardDenominator
   unfold forwardDenominator
   exact (tendsto_const_nhds.mul ((tendsto_pi_nhds.1 hx) i)).add
     (tendsto_finsetSum Finset.univ fun k _ ↦
-      (tendsto_pi_nhds.1 hx) (i + ((k.1 + 1 : ℕ) : ZMod N)))
+      (tendsto_pi_nhds.1 hx) (i + ((k.val + 1 : ℕ) : ZMod N)))
 
 omit [NeZero N] in
 /-- A nonsingular cyclic summand is continuous under coordinatewise

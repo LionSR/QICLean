@@ -84,7 +84,7 @@ theorem continuous_cfc_closedThresholdRamp (a : ℝ) (k : ℕ) :
     Continuous (fun A : {A : Matrix n n ℂ // A.IsHermitian} ↦
       cfc (Real.closedThresholdRamp a k) A.val) := by
   exact Continuous.cfc_of_mem_nhdsSet (s := Set.univ) (Real.closedThresholdRamp a k)
-    (by simp) continuous_subtype_val (fun A ↦ A.property.isSelfAdjoint)
+    (by simp) continuous_subtypeVal (fun A ↦ A.property.isSelfAdjoint)
     (Real.continuous_closedThresholdRamp a k).continuousOn
 
 /-- The existing closed spectral cutoff is Borel measurable on finite
@@ -159,7 +159,7 @@ theorem measurable_supportProj_hermitian :
     funext A
     exact A.property.supportProj_eq_one_sub_spectralProjectionGE_mul
   rw [heq]
-  exact measurable_const.sub ((measurable_spectralProjectionGE 0).comp measurable_subtype_coe |>.mul
-    ((measurable_spectralProjectionGE 0).comp measurable_subtype_coe.neg))
+  exact measurable_const.sub ((measurable_spectralProjectionGE 0).comp measurable_subtypeVal |>.mul
+    ((measurable_spectralProjectionGE 0).comp measurable_subtypeVal.neg))
 
 end Matrix

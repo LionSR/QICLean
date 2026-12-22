@@ -74,14 +74,6 @@ def choiceAt : {X Y : P → Type} → (w : SourceCircuit X Y) → Choices A w �
 
 variable {X Y Z : P → Type}
 
-/-- At a gate, the selected label is the label chosen at the gate. -/
-theorem choiceAt_gate [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (ξ : Choices A (PartyCircuit.gate D hY g : SourceCircuit X Y)) (o : Unit)
-    (h : IsTouched A (PartyCircuit.gate D hY g : SourceCircuit X Y) o) :
-    choiceAt A (PartyCircuit.gate D hY g : SourceCircuit X Y) ξ o h = choiceLabel A hY g h ξ :=
-  rfl
-
 /-- An occurrence of the first part of a composition keeps its selected label. -/
 @[simp] theorem choiceAt_comp_inl [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
     (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
@@ -212,9 +204,9 @@ instance instFintypeNonemptyGateLocations (w : SourceCircuit X Y) :
 nonempty cell; no label is requested at an empty cell. Source: `04-compression.tex`,
 lines 351–381 and 565–573. -/
 def allChoicesNonemptyLabelsEquiv (w : SourceCircuit X Y) :
-    Choices (fun _ ↦ true) w ≃ ((g : w.nonemptyGateLocations) → w.branchLabels g.1) :=
+    Choices (fun _ ↦ true) w ≃ ((g : w.nonemptyGateLocations) → w.branchLabels g.val) :=
   (choicesTouchedLabelsEquiv (fun _ ↦ true) w).trans
-    { toFun := fun ξ g ↦ ξ g.1 ((isTouched_all_iff w g.1).mpr g.2)
+    { toFun := fun ξ g ↦ ξ g.val ((isTouched_all_iff w g.val).mpr g.property)
       invFun := fun ξ g hg ↦ ξ ⟨g, (isTouched_all_iff w g).mp hg⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
@@ -224,19 +216,19 @@ lines 351–381. -/
 theorem allChoicesNonemptyLabelsEquiv_apply (w : SourceCircuit X Y)
     (ξ : Choices (fun _ ↦ true) w) (g : w.nonemptyGateLocations) :
     allChoicesNonemptyLabelsEquiv w ξ g =
-      choiceAt (fun _ ↦ true) w ξ g.1 ((isTouched_all_iff w g.1).mpr g.2) :=
+      choiceAt (fun _ ↦ true) w ξ g.val ((isTouched_all_iff w g.val).mpr g.property) :=
   rfl
 
 /-- A chosen party of the cell of an occurrence with a nonempty cell. Source: Theorem 5.2,
 `04-compression.tex`, lines 565–579. -/
 noncomputable def sourceGateRoot (w : SourceCircuit X Y) (g : w.nonemptyGateLocations) : P :=
-  g.2.choose
+  g.property.choose
 
 /-- The chosen party lies in the cell of the occurrence. Source: Theorem 5.2,
 `04-compression.tex`, lines 565–579. -/
 theorem sourceGateRoot_mem (w : SourceCircuit X Y) (g : w.nonemptyGateLocations) :
-    sourceGateRoot w g ∈ w.participants g.1 :=
-  g.2.choose_spec
+    sourceGateRoot w g ∈ w.participants g.val :=
+  g.property.choose_spec
 
 end SourceCircuit
 

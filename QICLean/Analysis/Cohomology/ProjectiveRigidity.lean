@@ -140,7 +140,7 @@ private theorem exists_fixed_hermitian_near_unitary_orbit
     rintro _ ⟨A, hA, rfl⟩
     exact Submodule.mem_map.mpr ⟨A, hHerm A hA, rfl⟩
   have hhull : closedConvexHull ℝ (e '' O) ⊆ H :=
-    closedConvexHull_min hsub H.convex H.closed_of_finiteDimensional
+    closedConvexHull_min hsub H.convex H.isClosed_of_finiteDimensional
   obtain ⟨v, hv, hfix, hdist⟩ := exists_common_fixedPoint_in_closedConvexHull
     (fun i => unitaryConjugationFrobeniusIsometry (U i) (hU i))
     (e '' O) (hne.image e) (by

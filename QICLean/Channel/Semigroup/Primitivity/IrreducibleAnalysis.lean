@@ -91,10 +91,6 @@ theorem fixedPoint_eq_trace_smul_of_irreducible_channel
     (hV_fix : E V = V)
     (hV_ne : V ≠ 0) :
     V = Matrix.trace V • σ := by
-  have hV_tr_ne : Matrix.trace V ≠ 0 := by
-    intro htr
-    exact hV_ne (hE_ch.pos.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
-      hE_ch.tp hE_irr V hV_fix htr)
   have hW_fix : E (V - (Matrix.trace V) • σ) = V - (Matrix.trace V) • σ := by
     rw [map_sub, map_smul, hV_fix, hσ_fix]
   have hW_tr : Matrix.trace (V - (Matrix.trace V) • σ) = 0 := by

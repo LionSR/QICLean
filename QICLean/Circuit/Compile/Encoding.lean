@@ -115,7 +115,7 @@ theorem map_decodeCircuit_comp_map_encodeCircuit (e : ∀ s, X s ↪ Y s) (x₀ 
   have hconj : ∀ i, L.kraus KrausGate.ev i * (P * ρ * Pᴴ) * (L.kraus KrausGate.ev i)ᴴ =
       (L.kraus KrausGate.ev i * P) * ρ * (L.kraus KrausGate.ev i * P)ᴴ := fun i ↦ by
     simp only [conjTranspose_mul, Matrix.mul_assoc]
-  let i₁ : L.Index := (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ Sum.inl ())
+  let i₁ : L.Index := (fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ Sum.inl ())
   rw [LinearMap.comp_apply, map_encodeCircuit, ← piKronecker_basisInclusion, decodeCircuit,
     Circuit.ofLayer, Circuit.map_step, LinearMap.id_apply]
   simp only [Circuit.map_done, LinearMap.id_apply]
@@ -127,10 +127,11 @@ theorem map_decodeCircuit_comp_map_encodeCircuit (e : ∀ s, X s ↪ Y s) (x₀ 
         i.2 ⟨s, by simp [L, Layer.ofOnsite]⟩ = (Sum.inr b : Unit ⊕ {c // c ∉ Set.range (e s)}) := by
       by_contra h
       push Not at h
-      refine hi (Prod.ext (funext fun b ↦ absurd b.2 (Finset.notMem_empty _)) (funext fun s ↦ ?_))
+      refine hi (Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
+        (funext fun s ↦ ?_))
       cases h' : i.2 s with
       | inl u => rfl
-      | inr b => exact absurd h' (h s.1 b)
+      | inr b => exact absurd h' (h s.val b)
     have h0 : L.kraus KrausGate.ev i * P = 0 := by
       rw [hK]
       ext y x
@@ -331,9 +332,9 @@ theorem exists_encoded_of_isDimBounded {B q : ℕ} (hB : B ≤ q) :
     have : ∀ s, Nonempty (X s) := fun s ↦ (Nat.card_pos_iff.mp (hdim s (Finset.mem_univ s)).1).1
     let x₀ : ∀ s, X s := fun _ ↦ Classical.arbitrary _
     refine ⟨(decodeCircuit Γ e x₀).comp (encodeCircuit Γ f),
-      Forall.comp _ ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
+      Forall.comp _ ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
         fun s ↦ KrausFamily.isTP_decode (e s) (x₀ s)⟩, fun _ ↦ trivial⟩
-        ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ KrausFamily.isTP_embed (f s)⟩,
+        ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ KrausFamily.isTP_embed (f s)⟩,
           fun _ ↦ trivial⟩,
       fun _ ↦ (isUnbranched_ofLayer _).comp (isUnbranched_ofLayer _),
       Nat.le_zero.mp ((depth_comp _ _).trans ?_), ?_⟩

@@ -189,7 +189,7 @@ theorem interleaved_inverse_accuracy_identities (D s : ℝ) (hD : 0 < D) (hs : 0
       1 / tau = (1073741824 / 9 : ℝ) * D ^ 24 * s ^ 10 := by
   intro a tau
   constructor <;> dsimp only [a, tau] <;> field_simp
-  all_goals ring
+  ring
 
 /-- Polynomial count and sample bounds control the actual clipping accuracy
 and the ceiling used to select one common refinement radius. The exponents

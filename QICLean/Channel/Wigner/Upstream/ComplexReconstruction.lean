@@ -157,9 +157,9 @@ theorem two_level_imrelphase_of_fixes
         (Projectivization.mk ℂ (b i + Complex.I • b j) (Iadd_basis_ne_zero b hij))
       = ‖b.repr q.rep i - Complex.I * b.repr q.rep j‖ ^ 2 / (‖q.rep‖ ^ 2 * 2) := by
     conv_lhs => rw [← q.mk_rep]
-    exact transProb_two_level_I b q.rep_nonzero hij
+    exact transProb_two_level_I b q.rep_ne_zero hij
   rw [hLHS] at hA
-  have hDφ : ‖q.rep‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr q.rep_nonzero)
+  have hDφ : ‖q.rep‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr q.rep_ne_zero)
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   have hcross := (div_eq_div_iff (mul_ne_zero hDφ (by norm_num : (2 : ℝ) ≠ 0))
     (mul_ne_zero hDψ (by norm_num : (2 : ℝ) ≠ 0))).mp hA
@@ -248,9 +248,9 @@ theorem two_level_imrelphase_of_flips
         (Projectivization.mk ℂ (b i - Complex.I • b j) (subI_basis_ne_zero b hij))
       = ‖b.repr q.rep i + Complex.I * b.repr q.rep j‖ ^ 2 / (‖q.rep‖ ^ 2 * 2) := by
     conv_lhs => rw [← q.mk_rep]
-    exact transProb_two_level_negI b q.rep_nonzero hij
+    exact transProb_two_level_negI b q.rep_ne_zero hij
   rw [hLHS] at hA
-  have hDφ : ‖q.rep‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr q.rep_nonzero)
+  have hDφ : ‖q.rep‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr q.rep_ne_zero)
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   have hcross := (div_eq_div_iff (mul_ne_zero hDφ (by norm_num : (2 : ℝ) ≠ 0))
     (mul_ne_zero hDψ (by norm_num : (2 : ℝ) ≠ 0))).mp hA
@@ -295,7 +295,7 @@ theorem eq_id_of_fixes_all_two_level
     {ψ : EuclideanSpace ℂ (Fin N)} (hψ : ψ ≠ 0) :
     g (Projectivization.mk ℂ ψ hψ) = Projectivization.mk ℂ ψ hψ := by
   set φ := (g (Projectivization.mk ℂ ψ hψ)).rep with hφ_def
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hDφ : ‖φ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hφne)
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   -- reference index with nonzero source coordinate
@@ -348,11 +348,6 @@ theorem eq_id_of_fixes_all_two_level
     intro j
     rw [hlam, div_mul_eq_mul_div, eq_div_iff hden']
     linear_combination (key j)
-  have hlamne : lam ≠ 0 := by
-    rw [hlam]
-    apply div_ne_zero
-    · exact mul_ne_zero (by simpa using hi₁) (by exact_mod_cast hDφ)
-    · exact hden'
   have hφlam : φ = lam • ψ := by
     rw [← b.sum_repr φ, ← b.sum_repr ψ, Finset.smul_sum]
     refine Finset.sum_congr rfl (fun j _ => ?_)
@@ -440,7 +435,7 @@ theorem eq_bconj_of_flips_complex
     g (Projectivization.mk ℂ ψ hψ)
       = Projectivization.mk ℂ (bConjVec b ψ) (bConjVec_ne_zero b hψ) := by
   set φ := (g (Projectivization.mk ℂ ψ hψ)).rep with hφ_def
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hDφ : ‖φ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hφne)
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   obtain ⟨i₁, hi₁⟩ : ∃ i₁, b.repr ψ i₁ ≠ 0 := by
@@ -498,9 +493,6 @@ theorem eq_bconj_of_flips_complex
       rwa [map_mul, Complex.conj_conj] at this
     rw [hmu, div_mul_eq_mul_div, eq_div_iff hden']
     linear_combination hk
-  have hmune : mu ≠ 0 := by
-    rw [hmu]
-    exact div_ne_zero (mul_ne_zero hi₁ (by exact_mod_cast hDφ)) hden'
   have hφmu : φ = mu • bConjVec b ψ := by
     rw [← b.sum_repr φ]
     unfold bConjVec
@@ -561,7 +553,7 @@ theorem diagReducedMap_complex_probe
         orthonormal_iff_ite.mp b.orthonormal k i₀, ite_eq_right hk0,
         orthonormal_iff_ite.mp b.orthonormal k i, ite_eq_right hki, mul_zero, add_zero]
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)).rep with hφ
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hφpos : (0 : ℝ) < ‖φ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hφne) 2
   have hden : ‖φ‖ ^ 2 ≠ 0 := ne_of_gt hφpos
   have hcm : ∀ k, ‖b.repr φ k‖ ^ 2 / ‖φ‖ ^ 2 = ‖b.repr w k‖ ^ 2 / ‖w‖ ^ 2 := by
@@ -748,7 +740,7 @@ theorem diagReducedMap_complex_probe_general
         orthonormal_iff_ite.mp b.orthonormal k i, ite_eq_right hki,
         orthonormal_iff_ite.mp b.orthonormal k j, ite_eq_right hkj, mul_zero, add_zero]
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)).rep with hφ
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hφpos : (0 : ℝ) < ‖φ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hφne) 2
   have hden : ‖φ‖ ^ 2 ≠ 0 := ne_of_gt hφpos
   have hcm : ∀ k, ‖b.repr φ k‖ ^ 2 / ‖φ‖ ^ 2 = ‖b.repr w k‖ ^ 2 / ‖w‖ ^ 2 := by
@@ -841,7 +833,7 @@ theorem diagReducedMap_gram_of_fixed
   have him := two_level_imrelphase_of_fixes hg b hfixb hij hfixI hψ
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ ψ hψ)).rep with hφ
   have hDφ : ‖φ‖ ^ 2 ≠ 0 :=
-    pow_ne_zero 2 (norm_ne_zero_iff.mpr (Projectivization.rep_nonzero _))
+    pow_ne_zero 2 (norm_ne_zero_iff.mpr (Projectivization.rep_ne_zero _))
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   have hrec := (div_eq_div_iff hDφ hDψ).mp hre
   have himc := (div_eq_div_iff hDφ hDψ).mp him
@@ -872,7 +864,7 @@ theorem diagReducedMap_gram_of_flips
   have him := two_level_imrelphase_of_flips hg b hfixb hij hflipI hψ
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ ψ hψ)).rep with hφ
   have hDφ : ‖φ‖ ^ 2 ≠ 0 :=
-    pow_ne_zero 2 (norm_ne_zero_iff.mpr (Projectivization.rep_nonzero _))
+    pow_ne_zero 2 (norm_ne_zero_iff.mpr (Projectivization.rep_ne_zero _))
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   have hrec := (div_eq_div_iff hDφ hDψ).mp hre
   have himc := (div_eq_div_iff hDφ hDψ).mp him
@@ -898,7 +890,7 @@ theorem diagReducedMap_gram_diag
   have hm := coord_modulus_of_fixes_basis hg b hfixb hψ i
   set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ ψ hψ)).rep with hφ
   have hDφ : ‖φ‖ ^ 2 ≠ 0 :=
-    pow_ne_zero 2 (norm_ne_zero_iff.mpr (Projectivization.rep_nonzero _))
+    pow_ne_zero 2 (norm_ne_zero_iff.mpr (Projectivization.rep_ne_zero _))
   have hDψ : ‖ψ‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hψ)
   have hmc := (div_eq_div_iff hDφ hDψ).mp hm
   have e1 :

@@ -140,7 +140,7 @@ theorem reducedMap_two_level_normal_form
   set φ := (reducedMap hf b
       (Projectivization.mk ℂ (b i₀ + b i) (add_basis_ne_zero b hij))).rep
     with hφ_def
-  have hφne : φ ≠ 0 := Projectivization.rep_nonzero _
+  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
   have hφpos : (0 : ℝ) < ‖φ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hφne) 2
   have hmodj : ∀ j, ‖b.repr φ j‖ ^ 2 / ‖φ‖ ^ 2
       = ‖b.repr (b i₀ + b i) j‖ ^ 2

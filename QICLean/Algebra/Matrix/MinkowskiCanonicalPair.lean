@@ -110,80 +110,6 @@ theorem signedSipMatrix_mul_self (ε : GLRSign) (n : ℕ) :
     nlinarith [GLRSign.toReal_sq ε]
   rw [← mul_smul, hε, one_smul]
 
-/-- Every signed sip block is invertible; it is its own inverse. -/
-theorem signedSipMatrix_isUnit (ε : GLRSign) (n : ℕ) : IsUnit (signedSipMatrix ε n) :=
-  IsUnit.of_mul_eq_one _ (signedSipMatrix_mul_self ε n)
-
-/-- An explicit change of basis diagonalizing the two-dimensional sip quadratic form. -/
-def sipBasisTwo : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, -1]
-
-/-- An explicit change of basis diagonalizing the three-dimensional sip quadratic form. -/
-def sipBasisThree : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 1; 0, 1, 0; 1, 0, -1]
-
-/-- An explicit change of basis diagonalizing the four-dimensional sip quadratic form. -/
-def sipBasisFour : Matrix (Fin 4) (Fin 4) ℝ :=
-  !![1, 0, 1, 0; 0, 1, 0, 1; 0, 1, 0, -1; 1, 0, -1, 0]
-
-/-- The explicit two-dimensional sip-diagonalizing basis is invertible. -/
-theorem sipBasisTwo_isUnit : IsUnit sipBasisTwo := by
-  rw [isUnit_iff_exists_inv]
-  refine ⟨(2 : ℝ)⁻¹ • sipBasisTwo, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisTwo, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
-
-/-- The explicit three-dimensional sip-diagonalizing basis is invertible. -/
-theorem sipBasisThree_isUnit : IsUnit sipBasisThree := by
-  rw [isUnit_iff_exists_inv]
-  refine ⟨!![(2 : ℝ)⁻¹, 0, (2 : ℝ)⁻¹; 0, 1, 0;
-      (2 : ℝ)⁻¹, 0, -(2 : ℝ)⁻¹], ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisThree, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
-
-/-- The explicit four-dimensional sip-diagonalizing basis is invertible. -/
-theorem sipBasisFour_isUnit : IsUnit sipBasisFour := by
-  rw [isUnit_iff_exists_inv]
-  refine ⟨(2 : ℝ)⁻¹ • sipBasisFour.transpose, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisFour, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
-
-/-- The two-dimensional sip matrix has one positive and one negative square after congruence. -/
-theorem sipBasisTwo_congr :
-    sipBasisTwo.transpose * sipMatrix 2 ℝ * sipBasisTwo = diagonal ![2, -2] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisTwo, sipMatrix, finReversePerm, Matrix.mul_apply,
-      Fin.sum_univ_two, Fin.rev] <;> norm_num
-
-/-- The three-dimensional sip matrix has two positive and one negative square after congruence. -/
-theorem sipBasisThree_congr :
-    sipBasisThree.transpose * sipMatrix 3 ℝ * sipBasisThree = diagonal ![2, 1, -2] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisThree, sipMatrix, finReversePerm, Matrix.mul_apply,
-      Fin.sum_univ_three, Fin.rev] <;> norm_num
-
-/-- The negative three-dimensional sip matrix has one positive and two negative squares after
-congruence. -/
-theorem sipBasisThree_negative_congr :
-    sipBasisThree.transpose * signedSipMatrix .negative 3 * sipBasisThree =
-      diagonal ![-2, -1, 2] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisThree, signedSipMatrix, sipMatrix, finReversePerm, Matrix.mul_apply,
-      Fin.sum_univ_three, Fin.rev] <;> norm_num
-
-/-- The four-dimensional sip matrix has two positive and two negative squares after congruence. -/
-theorem sipBasisFour_congr :
-    sipBasisFour.transpose * sipMatrix 4 ℝ * sipBasisFour = diagonal ![2, 2, -2, -2] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sipBasisFour, sipMatrix, finReversePerm, Matrix.mul_apply,
-      Fin.sum_univ_four, Fin.rev] <;> norm_num
-
-
 /-! ## Real blocks for non-real conjugate eigenvalues -/
 
 /-- The real `2 × 2` block representing the conjugate eigenvalues `a ± τ i`.
@@ -192,15 +118,6 @@ This is the block displayed in GLR Example 5.2 immediately before Theorem 5.3. T
 `τ` is nonzero when the eigenvalues are genuinely non-real; the definition is total because its
 algebraic identities do not require that hypothesis. -/
 def realConjugatePairBlock (a τ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![a, τ; -τ, a]
-
-/-- The basic realification block is selfadjoint for the unsigned two-dimensional sip metric. -/
-theorem sipMatrix_two_mul_realConjugatePairBlock (a τ : ℝ) :
-    sipMatrix 2 ℝ * realConjugatePairBlock a τ =
-      (realConjugatePairBlock a τ).transpose * sipMatrix 2 ℝ := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [sipMatrix, finReversePerm, realConjugatePairBlock, Matrix.mul_apply,
-      Fin.sum_univ_two, Fin.rev]
 
 /-- Reversing the row coordinate of the basic realification block is equivalent to reversing its
 column coordinate after transposition. -/
@@ -400,10 +317,6 @@ theorem minkowskiMetric_mul_self : minkowskiMetric * minkowskiMetric = 1 := by
   fin_cases i <;> fin_cases j <;>
     simp [minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_four]
 
-/-- The four-dimensional Minkowski metric is invertible and is its own inverse. -/
-theorem minkowskiMetric_isUnit : IsUnit minkowskiMetric :=
-  IsUnit.of_mul_eq_one _ minkowskiMetric_mul_self
-
 /-- A real matrix is selfadjoint for a symmetric metric `H` when `Aᵀ H = H A`.
 
 This fixes the transpose orientation used in GLR Section 5.1 and in the proof of VDDM
@@ -414,12 +327,6 @@ def IsSelfAdjointFor {n : Type*} [Fintype n] (H A : Matrix n n ℝ) : Prop :=
 /-- Four-dimensional selfadjointness for the Minkowski metric of inertia `(1, 3)`. -/
 def IsMinkowskiSelfAdjoint (A : Matrix (Fin 4) (Fin 4) ℝ) : Prop :=
   IsSelfAdjointFor minkowskiMetric A
-
-/-- The equation `Aᵀ M = M A` is equivalently symmetry of `M A`. -/
-theorem isMinkowskiSelfAdjoint_iff_mul_transpose_eq (A : Matrix (Fin 4) (Fin 4) ℝ) :
-    IsMinkowskiSelfAdjoint A ↔ (minkowskiMetric * A).transpose = minkowskiMetric * A := by
-  simp only [IsMinkowskiSelfAdjoint, IsSelfAdjointFor, Matrix.transpose_mul,
-    minkowskiMetric_transpose]
 
 /-! ## Source-indexed four-dimensional block patterns -/
 
@@ -436,17 +343,5 @@ inductive GLRFourDimensionalPattern where
   | realJordanTwoAndTwoRealSingletons
   | realJordanThreeAndRealSingleton
   deriving DecidableEq
-
-/-- Real dimensions of the blocks in each VDDM four-dimensional pattern. -/
-def GLRFourDimensionalPattern.blockDimensions : GLRFourDimensionalPattern → List ℕ
-  | .fourRealSingletons => [1, 1, 1, 1]
-  | .conjugatePairAndTwoRealSingletons => [2, 1, 1]
-  | .realJordanTwoAndTwoRealSingletons => [2, 1, 1]
-  | .realJordanThreeAndRealSingleton => [3, 1]
-
-/-- Every source-listed block pattern has total real dimension four. -/
-theorem GLRFourDimensionalPattern.sum_blockDimensions (p : GLRFourDimensionalPattern) :
-    p.blockDimensions.sum = 4 := by
-  cases p <;> rfl
 
 end Matrix

@@ -553,9 +553,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
     rw [← hCastC]
     refine (div_le_iff₀' hc).2 ?_
     linarith
-  have _hδpos : 0 < δ := by
-    rw [hδ]
-    exact div_pos (sub_pos.mpr hnum) (by rw [← hCastC]; exact hc)
   rw [hδ, div_mul_eq_mul_div]
   exact hDiv
 

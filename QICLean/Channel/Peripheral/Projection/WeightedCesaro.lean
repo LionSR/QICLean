@@ -113,7 +113,7 @@ theorem tendsto_weightedCesaroMean_apply_self_of_mem_iSup_eigenspace
       refine Finset.sum_congr rfl fun n _ ↦ ?_
       rw [Finset.sum_smul]
       refine Finset.sum_congr rfl fun μ _ ↦ ?_
-      rw [smul_pow, LinearMap.smul_apply, Module.End.pow_apply_of_mem_eigenspace (v lam).2,
+      rw [smul_pow, LinearMap.smul_apply, Module.End.pow_apply_of_mem_eigenspace (v lam).property,
         smul_smul, ← mul_pow]
     have hlim :=
       (WeightedCesaro.tendsto_cesaro_phase_sum hs hlam).one_smul_const (v lam : V)

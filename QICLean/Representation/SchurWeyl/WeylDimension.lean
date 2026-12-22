@@ -174,7 +174,7 @@ theorem multiplicity_eq_weylFormula : ∀ {k : ℕ} (l : IrrepLabel (Equiv.Perm 
       intro h0
       have : multSpace q l ≠ ⊥ := (multSpace_ne_bot_iff l).mpr fun i hi => by
         have := hrows i hi
-        simpa [labelPart, i.2] using this
+        simpa [labelPart, i.isLt] using this
       exact this (Submodule.finrank_eq_zero.mp h0)
     rw [hd, one_mul] at hle
     have : multiplicity (copyPerm (Fin q) 0) l = 1 := by omega

@@ -71,14 +71,6 @@ Area-law manuscript, Lemma 3.1, `eq:initial-tail-probability`. -/
 noncomputable def surprisalTail (p : ι → ℝ) (S w : ℝ) : ℝ :=
   ∑ i, if w < |-Real.log (p i) - S| then p i else 0
 
-/-- For a nonnegative weight, `p e^{-u log p}` is `p ^ (1 - u)` away from `u = 1`. -/
-theorem mul_exp_neg_log_eq_rpow {p u : ℝ} (hp : 0 ≤ p) (hu : u ≠ 1) :
-    p * Real.exp (u * -Real.log p) = p ^ (1 - u) := by
-  rcases hp.eq_or_lt with rfl | hp
-  · simp [Real.zero_rpow (sub_ne_zero.mpr (Ne.symm hu))]
-  · rw [Real.rpow_def_of_pos hp, ← Real.exp_log hp, ← Real.exp_add, Real.log_exp]
-    ring_nf
-
 /-- For nonnegative weights and every `u`, the moment is the sum of `p i ^ (1 - u)` over the
 positive weights: with only positive eigenvalues retained, `Tr ρ^{1-u}` is the moment of the
 surprisal. Area-law manuscript, `07-comparators.tex`, lines 77–83. -/

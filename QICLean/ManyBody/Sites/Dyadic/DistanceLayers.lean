@@ -49,7 +49,10 @@ theorem dyadicCell_dist_le (o : ℝ × ℝ) (k : ℕ) (u v : ℤ × ℤ) (C : �
     (by exact_mod_cast huv.1) hx.1 hy.1,
     interval_dist_le (pow_nonneg (by norm_num) k)
       (by exact_mod_cast huv.2) hx.2 hy.2⟩
-private theorem exists_dist_le_of_mem_closure_dyadicNeighborhood
+/-- Every point in a closed dyadic neighborhood has an endpoint at distance
+at most \((C+1)2^k\). Source: area-law Section 11,
+`geometry:layer-distance`, lines 160–177 and 179–191. -/
+theorem dyadicNeighborhood_exists_dist_le
     (o : ℝ × ℝ) (k : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ) (x : ℝ × ℝ)
     (hx : x ∈ closure (dyadicNeighborhood o k Z C)) :
     ∃ z ∈ Z, dist x (integerPoint z) ≤ ((C : ℝ) + 1) * (2 : ℝ) ^ k := by
@@ -74,7 +77,7 @@ theorem dyadicLayer_exists_dist_le (o : ℝ × ℝ) (k : ℕ)
   have hx' : x ∈ closure (dyadicNeighborhood o (k + 1) Z C) :=
     closure_mono Set.sdiff_subset hx
   obtain ⟨z, hz, hd⟩ :=
-    exists_dist_le_of_mem_closure_dyadicNeighborhood o (k + 1) Z C x hx'
+    dyadicNeighborhood_exists_dist_le o (k + 1) Z C x hx'
   refine ⟨z, hz, ?_⟩
   simpa only [pow_succ, mul_comm, mul_left_comm, mul_assoc] using hd
 
@@ -193,25 +196,6 @@ end DistanceLayers
 open ManyBody (ambientDilation)
 
 namespace ManyBody
-
-/-- Every point in a closed dyadic neighborhood has an endpoint at distance
-at most \((C+1)2^k\). Source: area-law Section 11,
-`geometry:layer-distance`, lines 160–177 and 179–191. -/
-theorem dyadicNeighborhood_exists_dist_le (o : ℝ × ℝ) (k : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ) (x : ℝ × ℝ)
-    (hx : x ∈ closure (dyadicNeighborhood o k Z C)) :
-    ∃ z ∈ Z, dist x (integerPoint z) ≤ ((C : ℝ) + 1) * (2 : ℝ) ^ k := by
-  rw [dyadicNeighborhood, Finset.closure_biUnion] at hx
-  obtain ⟨u, hu, hxu⟩ := Set.mem_iUnion₂.mp hx
-  simp only [ambientDilation, Finset.mem_biUnion, Finset.product_eq_sprod,
-    Finset.mem_product, Finset.mem_Icc] at hu
-  obtain ⟨v, hv, huv⟩ := hu
-  obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hv
-  refine ⟨z, hz,
-    dyadicCell_dist_le o k u (dyadicCellIndex o k (integerPoint z)) C x (integerPoint z) hxu ?_ ?_⟩
-  · exact subset_closure ((mem_dyadicCell_iff o k _ (integerPoint z)).mpr rfl)
-  · simp only [abs_le, integerPoint]
-    constructor <;> constructor <;> omega
 
 /-- The closed initial neighborhood is separated from every later closed layer
 by at least the excess dilation radius times its cell side. Source: area-law

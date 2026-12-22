@@ -32,7 +32,7 @@ crossing edges. Source: Lemma 9.4, final proof paragraph. -/
 theorem edgeBoundary_filter_image_subset_ambientBoundary
     (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (U : Finset (ℤ × ℤ))
     (hU : Disjoint U (boundaryEndpoints Λ A)) :
-    (edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.1 ∈ U)).image
+    (edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ U)).image
         (Sym2.map Subtype.val) ⊆ ambientBoundary U := by
   classical
   intro e he
@@ -45,18 +45,18 @@ theorem edgeBoundary_filter_image_subset_ambientBoundary
       ManyBody.mem_edgeBoundary.mpr ⟨hedge, p, hpA, q, hn, rfl⟩
     exact Finset.disjoint_left.mp hU hpU
       (mem_boundaryEndpoints_of_mem_edgeBoundary hcut (by simp))
-  have hqU : q.1 ∉ U := fun h ↦ hq (Finset.mem_filter.mpr ⟨hqA, h⟩)
+  have hqU : q.val ∉ U := fun h ↦ hq (Finset.mem_filter.mpr ⟨hqA, h⟩)
   have hadj : (planeDomainGraph Λ).Adj p q := by
     simpa only [SimpleGraph.mem_edgeSet] using hedge
   exact mem_ambientBoundary_iff.mpr
-    ⟨p.1, hpU, q.1, hqU, mem_latticeNeighbors_iff.mpr hadj, rfl⟩
+    ⟨p.val, hpU, q.val, hqU, mem_latticeNeighbors_iff.mpr hadj, rfl⟩
 
 /-- The ambient comparison counts unordered physical edges once, even for
 empty or disconnected domains. Source: Lemma 9.4, physical boundary estimate. -/
 theorem card_edgeBoundary_filter_le_ambientBoundary
     (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (U : Finset (ℤ × ℤ))
     (hU : Disjoint U (boundaryEndpoints Λ A)) :
-    (edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.1 ∈ U)).card ≤
+    (edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ U)).card ≤
       (ambientBoundary U).card := by
   classical
   have h := Finset.card_le_card
@@ -91,7 +91,7 @@ theorem template_cut_boundary_card_le {Ctpl D₀ : ℝ} {n s₀ : ℕ}
     (hsep : T.IsSeparated D₀ (boundaryEndpoints Λ A)) (hD : 1 ≤ D₀)
     (j : ℕ) (hj : j ≤ s₀) :
     (edgeBoundary (planeDomainGraph Λ)
-      (A.filter fun x ↦ x.1 ∈ ambientDilation T.points j)).card ≤ 4 * n :=
+      (A.filter fun x ↦ x.val ∈ ambientDilation T.points j)).card ≤ 4 * n :=
   (card_edgeBoundary_filter_le_ambientBoundary Λ A _
     (hsep.disjoint_ambientDilation hD j hj)).trans (template_boundary_card_le T hC j hj)
 
@@ -101,7 +101,7 @@ theorem template_core_boundary_card_le {Ctpl D₀ : ℝ} {n s₀ : ℕ}
     (T : Template Ctpl n s₀) (hC : 24 ≤ Ctpl)
     (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
     (hsep : T.IsSeparated D₀ (boundaryEndpoints Λ A)) (hD : 1 ≤ D₀) :
-    (edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.1 ∈ T.points)).card ≤ 4 * n := by
+    (edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card ≤ 4 * n := by
   simpa only [ambientDilation_zero] using
     template_cut_boundary_card_le T hC Λ A hsep hD 0 (Nat.zero_le s₀)
 
@@ -113,7 +113,7 @@ theorem template_shell_cut_boundary_card_le {Ctpl D₀ : ℝ} {n s₀ : ℕ}
     (hsep : T.IsSeparated D₀ (boundaryEndpoints Λ A)) (hD : 1 ≤ D₀)
     (j : ℕ) (hj : j ≤ s₀) :
     (edgeBoundary (planeDomainGraph Λ)
-      (A.filter fun x ↦ x.1 ∈ ambientDilation T.points j \ T.points)).card ≤ 8 * n :=
+      (A.filter fun x ↦ x.val ∈ ambientDilation T.points j \ T.points)).card ≤ 8 * n :=
   (card_edgeBoundary_filter_le_ambientBoundary Λ A _
     ((hsep.disjoint_ambientDilation hD j hj).mono_left Finset.sdiff_subset)).trans
       (template_shell_boundary_card_le T hC j hj)

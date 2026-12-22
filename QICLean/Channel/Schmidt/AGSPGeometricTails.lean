@@ -54,10 +54,10 @@ theorem inner_pow_eq_zero_and_norm_sq_le
     ⟪Γ, (A ^ r) v⟫_ℂ = 0 ∧ ‖(A ^ r) v‖ ^ 2 ≤ θ ^ r * ‖v‖ ^ 2 := by
   induction r with
   | zero =>
-    simpa only [pow_zero, Module.End.one_apply, one_mul] using
+    simpa only [pow_zero, one_apply_eq_self, one_mul] using
       And.intro hv (le_rfl : ‖v‖ ^ 2 ≤ ‖v‖ ^ 2)
   | succ r ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     refine ⟨(hperp _ ih.1).1, (hperp _ ih.1).2.trans ?_⟩
     simpa only [pow_succ', mul_assoc] using mul_le_mul_of_nonneg_left ih.2 hθ
 
@@ -187,7 +187,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
   obtain ⟨hzorth, hznorm⟩ := LinearMap.inner_pow_eq_zero_and_norm_sq_le A Γ hθpos.le
     (perpendicular_shrinking_homogeneous A Γ θ hperpθ) v hv r
   have hfixpow : (A ^ r) Γ = Γ := by
-    simpa only [Module.End.pow_apply] using Function.iterate_fixed hfix r
+    simpa only [pow_apply_eq_iterate] using Function.iterate_fixed hfix r
   have hχdecomp : χ = a • Γ + z := by
     dsimp only [χ, z]
     rw [hdecomp, map_add, map_smul, hfixpow]
@@ -296,7 +296,7 @@ theorem sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap
   obtain ⟨hzorth, hznorm⟩ := LinearMap.inner_pow_eq_zero_and_norm_sq_le A Γ hδ
     (perpendicular_shrinking_homogeneous A Γ δ hperp) v hv j
   have hfixpow : (A ^ j) Γ = Γ := by
-    simpa only [Module.End.pow_apply] using Function.iterate_fixed hfix j
+    simpa only [pow_apply_eq_iterate] using Function.iterate_fixed hfix j
   have hχdecomp : χ = a • Γ + z := by
     dsimp only [χ, z]
     rw [hdecomp, map_add, map_smul, hfixpow]

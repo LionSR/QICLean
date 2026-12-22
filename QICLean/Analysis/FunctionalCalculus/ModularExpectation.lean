@@ -286,7 +286,7 @@ theorem sum_norm_inner_unitRow_sq_le (hs : ∀ j, 0 ≤ s j)
     intro i j
     rw [inner_unitRow hs hΘ]
     by_cases h : i = j
-    · subst h; simp [i.2]
+    · subst h; simp [i.property]
     · simp [h, Subtype.ext_iff.not.mp h]
   have hzero : ∀ k, s k = 0 → unitRow Θ s k = 0 := fun k hk ↦ by simp [unitRow, hk]
   calc ∑ k, ‖⟪unitRow Θ s k, v⟫_ℂ‖ ^ 2

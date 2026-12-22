@@ -92,7 +92,6 @@ theorem norm_starProjection_mul_gaussianFilteredTerm_mul_one_sub_le {q ΔE : ℝ
     ‖(groundSpace H E₀).starProjection *
         toEuclideanCLM (n := n) (𝕜 := ℂ) (gaussianFilteredTerm q ΔE H W) *
         (1 - (groundSpace H E₀).starProjection)‖ ≤ ‖W‖ * Real.exp (-q / 2) := by
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   set P := (groundSpace H E₀).starProjection
   have hP : star P = P := (isSelfAdjoint_starProjection _).star_eq
   have hstar : star (toEuclideanCLM (n := n) (𝕜 := ℂ) (gaussianFilteredTerm q ΔE H W)) =
@@ -242,7 +241,6 @@ theorem norm_groundCompression_commutator_le_graphNeighborhood (Kg : ℝ) (kg : 
             2 * ‖W‖ * Real.exp (-(τ * ΔE) ^ 2 / (2 * q))) +
         2 * ‖W‖ * ‖B‖ * Real.exp (-q / 2) := by
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   exact
   (norm_groundCompression_commutator_le hq hΔE hH hgap W B).trans <| add_le_add_left
     (norm_commutator_gaussianFilteredTerm_le_of_disjoint G Φ hHerm R hDiam vR

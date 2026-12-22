@@ -45,21 +45,6 @@ theorem norm_comp_le_one {E F G : Type*} [SeminormedAddCommGroup E] [NormedSpace
     {f : F →L[ℂ] G} {g : E →L[ℂ] F} (hf : ‖f‖ ≤ 1) (hg : ‖g‖ ≤ 1) : ‖f ∘L g‖ ≤ 1 :=
   (opNorm_comp_le f g).trans <| by nlinarith [norm_nonneg f, norm_nonneg g]
 
-/-- Composing with a contraction on the left does not increase the norm. -/
-theorem norm_comp_le_of_norm_le_one {E F G : Type*} [SeminormedAddCommGroup E]
-    [NormedSpace ℂ E] [SeminormedAddCommGroup F] [NormedSpace ℂ F] [SeminormedAddCommGroup G]
-    [NormedSpace ℂ G] {f : F →L[ℂ] G} (g : E →L[ℂ] F) (hf : ‖f‖ ≤ 1) : ‖f ∘L g‖ ≤ ‖g‖ :=
-  (opNorm_comp_le f g).trans (mul_le_of_le_one_left (norm_nonneg _) hf)
-
-/-- Composition with a fixed map commutes with a weighted list sum. -/
-theorem comp_listSum {E F G : Type*} [SeminormedAddCommGroup E] [NormedSpace ℂ E]
-    [SeminormedAddCommGroup F] [NormedSpace ℂ F] [SeminormedAddCommGroup G] [NormedSpace ℂ G]
-    (A : F →L[ℂ] G) (l : List (ℂ × (E →L[ℂ] F))) :
-    A ∘L (l.map fun q => q.1 • q.2).sum = (l.map fun q => q.1 • (A ∘L q.2)).sum := by
-  induction l with
-  | nil => simp
-  | cons q l ih => simp [comp_add, ih]
-
 variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [NormedAddCommGroup G] [InnerProductSpace ℂ G]
 
@@ -76,17 +61,6 @@ theorem appendRight_apply (v : F) (x : E) : appendRight v x = x ⊗ₜ[ℂ] v :=
 
 @[simp]
 theorem appendLeft_apply (v : F) (x : E) : appendLeft (E := E) v x = v ⊗ₜ[ℂ] x := rfl
-
-theorem norm_appendRight_le (v : F) : ‖appendRight (E := E) v‖ ≤ ‖v‖ :=
-  opNorm_le_bound _ (norm_nonneg _) fun x => by
-    rw [appendRight_apply, TensorProduct.norm_tmul, mul_comm]
-
-theorem norm_appendLeft_le (v : F) : ‖appendLeft (E := E) v‖ ≤ ‖v‖ :=
-  opNorm_le_bound _ (norm_nonneg _) fun x => by
-    rw [appendLeft_apply, TensorProduct.norm_tmul]
-
-theorem norm_appendRight_one_le : ‖appendRight (E := E) (1 : ℂ)‖ ≤ 1 :=
-  (norm_appendRight_le _).trans norm_one.le
 
 theorem lTensor_finsetSum {ι : Type*} (s : Finset ι) (f : ι → E →L[ℂ] F) :
     (∑ i ∈ s, f i).lTensor G = ∑ i ∈ s, (f i).lTensor G := by
@@ -126,11 +100,5 @@ theorem leftCommL_tmul (x : E) (y : F) (z : G) :
 theorem assocL_tmul (x : E) (y : F) (z : G) :
     assocL E F G ((x ⊗ₜ[ℂ] y) ⊗ₜ[ℂ] z) = x ⊗ₜ[ℂ] (y ⊗ₜ[ℂ] z) := by
   simp [assocL]
-
-theorem norm_leftCommL_le : ‖leftCommL E F G‖ ≤ 1 :=
-  LinearIsometry.norm_toContinuousLinearMap_le _
-
-theorem norm_assocL_le : ‖assocL E F G‖ ≤ 1 :=
-  LinearIsometry.norm_toContinuousLinearMap_le _
 
 end ContinuousLinearMap

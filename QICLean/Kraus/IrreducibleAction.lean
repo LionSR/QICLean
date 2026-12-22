@@ -167,7 +167,7 @@ lemma isIrreducibleFamily_of_isIrreducibleAction
         K i * P - P * (K i * P) = (1 - P) * K i * P := by noncomm_ring
         _ = 0 := hinv i
     refine ⟨(K i * P).mulVec u, ?_⟩
-    simp only [V, f, Matrix.toLin'_apply] at hu ⊢
+    simp only [V, f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hu ⊢
     rw [Matrix.mulVec_mulVec, ← hAP, ← Matrix.mulVec_mulVec, hu]
   rcases hIrr W hW_inv with hW | hW
   · -- `W = ⊥`: the range is trivial, hence `P = 0`.
@@ -177,7 +177,7 @@ lemma isIrreducibleFamily_of_isIrreducibleAction
         simpa [W] using hW
       exact (LinearMap.range_eq_bot).1 this
     have hP0 := congrArg LinearMap.toMatrix' hf0
-    simpa [f, LinearMap.toMatrix'_toLin'] using hP0
+    simpa [f, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using hP0
   · -- `W = ⊤`: the range is all of `V`, hence `P = 1`.
     apply hne1
     have hsurj : Function.Surjective f := by
@@ -190,13 +190,10 @@ lemma isIrreducibleFamily_of_isIrreducibleAction
       rcases hsurj v with ⟨u, rfl⟩
       -- Simplify the goal and unfold `f`.
       simp only [f, LinearMap.id_apply]
-      have hmul :
-          (Matrix.toLin' P) ((Matrix.toLin' P) u) = (Matrix.toLin' (P * P)) u :=
-        (Matrix.toLin'_mul_apply P P u).symm
-      rw [horth.2] at hmul
-      exact hmul
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+        Matrix.mulVec_mulVec, horth.2]
     have hP1 := congrArg LinearMap.toMatrix' hfid
-    simpa [V, f, LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_id] using hP1
+    simpa [V, f, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, LinearMap.toMatrix'_id] using hP1
 
 /-- A finite matrix family acts irreducibly if and only if it has no nontrivial invariant
 orthogonal projection. -/

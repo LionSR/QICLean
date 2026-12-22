@@ -69,7 +69,7 @@ def restrictCell (g : SourceGate D X Y) :
   cell_eq := by
     ext x
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    have hx : x.1 ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ x.2
+    have hx : x.val ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ x.property
     rw [Finset.mem_insert, Finset.mem_singleton] at hx
     exact hx.imp Subtype.ext Subtype.ext
   leftEquiv := g.leftEquiv
@@ -99,7 +99,7 @@ def restrictCell (g : PairEffectGate D X Y) :
   cell_eq := by
     ext x
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    have hx : x.1 ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ x.2
+    have hx : x.val ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ x.property
     rw [Finset.mem_insert, Finset.mem_singleton] at hx
     exact hx.imp Subtype.ext Subtype.ext
   leftEquiv := g.leftEquiv

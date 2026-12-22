@@ -82,10 +82,11 @@ theorem dim_le_mul_dim_of_compatible (hcomm : ∀ g h, Commute (φQ g) (φE h))
   have hVinv : ∀ g, ∀ y ∈ V, permOp φQE g *ᵥ y ∈ V := by
     rintro g _ ⟨y, hy, rfl⟩
     refine ⟨permOp φQE g *ᵥ y, hWinv g y hy, ?_⟩
-    simp only [toLin'_apply, mulVec_mulVec, (commute_labelProj_permOp φQE ν g).eq]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec,
+      (commute_labelProj_permOp φQE ν g).eq]
   have hVν : ∀ y ∈ V, labelProj φQE ν *ᵥ y = y := by
     rintro _ ⟨y, -, rfl⟩
-    rw [toLin'_apply, mulVec_mulVec, labelProj_mul_self]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
   have hVne : V ≠ ⊥ := by
     intro hbot
     have hmem : labelProj φQE ν *ᵥ
@@ -249,10 +250,11 @@ theorem dim_le_mul_dim_of_compatible' (hcomm : ∀ g h, Commute (φQ g) (φE h))
   have hVinv : ∀ σ, ∀ y ∈ V, permOp (pairAction φQE φE) σ *ᵥ y ∈ V := by
     rintro σ _ ⟨y, hy, rfl⟩
     refine ⟨permOp (pairAction φQE φE) σ *ᵥ y, hWinv σ y hy, ?_⟩
-    simp only [toLin'_apply, mulVec_mulVec, (commute_labelProj_permOp (pairAction φQE φE) l σ).eq]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec,
+      (commute_labelProj_permOp (pairAction φQE φE) l σ).eq]
   have hVl : ∀ y ∈ V, labelProj (pairAction φQE φE) l *ᵥ y = y := by
     rintro _ ⟨y, -, rfl⟩
-    rw [toLin'_apply, mulVec_mulVec, labelProj_mul_self]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
   have hVne : V ≠ ⊥ := by
     intro hbot
     have hmem : labelProj (pairAction φQE φE) l *ᵥ f (j, b) ∈ V :=

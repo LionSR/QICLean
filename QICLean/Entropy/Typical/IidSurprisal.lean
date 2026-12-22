@@ -71,7 +71,7 @@ theorem PosSemidef.re_trace_piKronecker_mul_cfc_surprisal (hρ : ρ.PosSemidef)
   let U := hρ.isHermitian.eigenvectorUnitary
   let Uk : unitary (Matrix (Fin k → n) (Fin k → n) ℂ) :=
     ⟨piKronecker (fun _ : Fin k ↦ (U : Matrix n n ℂ)),
-      piKronecker_mem_unitaryGroup fun _ : Fin k ↦ U.2⟩
+      piKronecker_mem_unitaryGroup fun _ : Fin k ↦ U.property⟩
   let q : (Fin k → n) → ℝ := fun x ↦ ∏ j, hρ.isHermitian.eigenvalues (x j)
   have hconj : piKronecker (fun _ : Fin k ↦ ρ) =
       (Uk : Matrix (Fin k → n) (Fin k → n) ℂ) * diagonal (fun x ↦ (q x : ℂ)) *
@@ -354,7 +354,7 @@ theorem exists_surprisal_upper_tail_pi_le_exp {p : n → ℝ}
     linarith
   let v : NNReal := (‖M‖₊ / 2) ^ 2
   have hv : 0 < v := by
-    exact pow_pos (div_pos (nnnorm_pos.mpr hM.ne') (by norm_num)) 2
+    exact pow_pos (div_pos (nnNorm_pos.mpr hM.ne') (by norm_num)) 2
   have hvR : 0 < (v : ℝ) := by exact_mod_cast hv
   refine ⟨(2 * (v : ℝ))⁻¹, inv_pos.mpr (mul_pos (by norm_num) hvR), ?_⟩
   intro k hk

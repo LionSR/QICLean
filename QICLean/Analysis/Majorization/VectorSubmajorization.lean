@@ -49,9 +49,6 @@ every column sum is at most one. -/
 def IsDoublySubstochastic (M : Matrix (Fin d) (Fin d) ℝ) : Prop :=
   (∀ i j, 0 ≤ M i j) ∧ (∀ i, ∑ j, M i j ≤ 1) ∧ ∀ j, ∑ i, M i j ≤ 1
 
-theorem VectorMajorized.vectorSubmajorized {x y : Fin d → ℝ} (h : VectorMajorized x y) :
-    VectorSubmajorized x y := h.1
-
 /-- Adding one more coordinate to a prefix sum. -/
 theorem vectorPrefix_add_one (v : Fin d → ℝ) {k : ℕ} (hk : k < d) :
     vectorPrefix v (k + 1) = vectorPrefix v k + v ⟨k, hk⟩ := by

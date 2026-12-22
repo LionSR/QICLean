@@ -346,7 +346,7 @@ theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one
   intro X hX
   obtain ⟨k, hk⟩ := (T.mem_maxGenEigenspace μ X).mp hX
   have h := hPos.peripheral_Jordan_trivial_of_tracePreserving hTP μ hμ k X hk
-  rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+  rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at h
   exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp h)
 
 /-- **Wolf Equation (6.65) for positive trace-preserving maps**: the

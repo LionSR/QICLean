@@ -155,14 +155,6 @@ theorem partialTransposeLeft_bipartiteCopies_posSemidef {A B : Type} [Finite A] 
   rw [partialTransposeLeft_bipartiteCopies]
   exact bipartiteCopies_posSemidef N hρ
 
-/-- For a Hermitian matrix `M`, `Re ⟨ψ | M | ψ⟩ < 0` is equivalent to `⟨ψ | M | ψ⟩ < 0` in the
-complex partial order. -/
-theorem quadForm_re_neg_iff_complexOrder_neg [Fintype X]
-    {M : Matrix X X ℂ} (hM : M.IsHermitian) (ψ : X → ℂ) :
-    (star ψ ⬝ᵥ M *ᵥ ψ).re < 0 ↔ star ψ ⬝ᵥ M *ᵥ ψ < 0 := by
-  rw [Complex.lt_def]
-  simp [quadForm_im_eq_zero_of_isHermitian hM ψ]
-
 /-- For a Hermitian matrix `M`, `¬ M.PosSemidef` is equivalent to the existence of a vector
 `ψ` with `Re ⟨ψ | M | ψ⟩ < 0`. -/
 theorem not_posSemidef_iff_exists_quadForm_re_neg [Fintype X]
@@ -652,16 +644,6 @@ theorem isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable
     IsFiniteCopyUndistillable ρ ↔ ¬ IsFiniteCopyDistillable ρ := by
   simp [IsFiniteCopyUndistillable, IsFiniteCopyDistillable,
     isNUndistillable_iff_not_isNDistillable]
-
-/-- Quantifying over all `N : ℕ` is equivalent to quantifying over all positive `N > 0`. -/
-theorem isFiniteCopyUndistillable_iff_forall_pos (ρ : Matrix (A × B) (A × B) ℂ) :
-    IsFiniteCopyUndistillable ρ ↔ ∀ N : ℕ, 0 < N → IsNUndistillable N ρ := by
-  constructor
-  · intro h N _; exact h N
-  · intro h N
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · exact isNUndistillable_zero ρ
-    · exact h N hN
 
 /-- Normalization independence for `IsNDistillable`: a witness may always be chosen unit-norm. -/
 theorem isNDistillable_iff_unit_witness (N : ℕ) (ρ : Matrix (A × B) (A × B) ℂ) :

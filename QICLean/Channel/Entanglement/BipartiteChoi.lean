@@ -114,13 +114,6 @@ theorem trace_bipartiteTensor {A B C D : Type*} [Fintype A] [Fintype B] [Fintype
   rw [bipartiteTensor_eq_submatrix_kronecker,
     Matrix.trace_submatrix_equiv (bipartiteTensorEquiv A B C D), Matrix.trace_kronecker]
 
-theorem partialTransposeLeft_bipartiteTensor {A B C D : Type*}
-    (O : Matrix (A × B) (A × B) ℂ) (X : Matrix (C × D) (C × D) ℂ) :
-    Matrix.partialTransposeLeft (bipartiteTensor O X) =
-      bipartiteTensor (Matrix.partialTransposeLeft O) (Matrix.partialTransposeLeft X) := by
-  ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
-  rfl
-
 /-- The rectangular operator-Schmidt map of a party-grouped tensor product of Choi matrices
 acts factorwise on Kronecker products. -/
 theorem operatorSchmidtMap_bipartiteTensor {A B C D : Type*}

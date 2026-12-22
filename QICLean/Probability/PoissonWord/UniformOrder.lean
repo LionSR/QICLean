@@ -81,7 +81,7 @@ theorem countsThenUniform_eq_measure (t : ℝ≥0) : countsThenUniform (ι := ι
   intro w
   rw [countsThenUniform, Measure.sum_apply _ (measurableSet_singleton w),
     tsum_eq_single (countVector w)]
-  · rw [Measure.smul_apply, smul_eq_mul, Measure.pi_singleton,
+  · rw [smul_apply, smul_eq_mul, Measure.pi_singleton,
       ← measure_countEvent_eq_prod]
     have hw : {w} ⊆ countEvent (countVector w) := Set.singleton_subset_iff.mpr rfl
     by_cases h : measure ι t (countEvent (countVector w)) = 0
@@ -96,7 +96,7 @@ theorem countsThenUniform_eq_measure (t : ℝ≥0) : countsThenUniform (ι := ι
     have hz : ProbabilityTheory.uniformOn (countEvent n) {w} = 0 :=
       (ProbabilityTheory.uniformOn_eq_zero_iff (finite_countEvent n)).mpr
         (Set.inter_singleton_eq_empty.mpr hw)
-    simp [Measure.smul_apply, hz]
+    simp [hz]
 
 /-- The count-and-order sampler is a probability measure at every nonnegative time. -/
 instance instIsProbabilityMeasureCountsThenUniform (t : ℝ≥0) :

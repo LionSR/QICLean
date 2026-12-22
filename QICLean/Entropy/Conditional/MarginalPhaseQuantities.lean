@@ -142,7 +142,6 @@ theorem compression_invQuadA_le :
     refine spectralFun_leftRight_mul _ _ hρ.1.eigenvalues (sigmaFEig hUF)
       (fun t => ((t⁻¹ : ℝ) : ℂ)) (fun a => ((a ^ (1 : ℝ) : ℝ) : ℂ)) (fun b => ((b⁻¹ : ℝ) : ℂ))
       fun k j => ?_
-    have hk := hρ.eigenvalues_pos k
     rw [Real.rpow_one, Real.rpow_neg_one, mul_inv, inv_inv, Complex.ofReal_mul]
   have hform : (compression hρ).invQuadA = (Sinv * cfc (fun t : ℝ => t ^ (2 : ℝ)) ρ).trace.re := by
     rw [ResolventCompression.invQuadA]

@@ -130,7 +130,8 @@ lemma rank_horizStack3_pair {u v : ℂ} (huv : u ≠ 0 ∨ v ≠ 0) (M : Mat3) :
   rw [← Matrix.finrank_range_mulVecLin (horizStack3 (u • M) (v • M)),
     ← Matrix.finrank_range_mulVecLin M, hran]
 
-private lemma isUnit_of_forall_mulVec_eq_zero {M : Mat6}
+/-- A \(6 \times 6\) complex matrix with trivial kernel is invertible. -/
+lemma isUnit_of_forall_mulVec_eq_zero {M : Mat6}
     (hinj : ∀ v : Fin 6 → ℂ, M *ᵥ v = 0 → v = 0) : IsUnit M := by
   rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   intro hdet

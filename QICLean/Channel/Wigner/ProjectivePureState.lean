@@ -185,7 +185,7 @@ theorem trace_pureStateMatrix_mul_pureStateMatrix
     pureStateMatrix_eq_normalizedPureStateMatrix_rep]
   simpa only [transitionProbability] using
     trace_normalizedPureStateMatrix_mul_normalizedPureStateMatrix
-      p.rep q.rep p.rep_nonzero q.rep_nonzero
+      p.rep q.rep p.rep_ne_zero q.rep_ne_zero
 
 /-- The transition probability evaluated on arbitrary nonzero representatives.
 This is the representative-invariance formula underlying the projective
@@ -221,7 +221,7 @@ theorem pureStateMatrix_injective :
     simpa only [pureStateMatrix_eq_normalizedPureStateMatrix_rep] using hpq.symm
   have hfix : normalizedPureStateMatrix q.rep *ᵥ p.rep = p.rep := by
     rw [hmatrix]
-    exact normalizedPureStateMatrix_mulVec_self p.rep p.rep_nonzero
+    exact normalizedPureStateMatrix_mulVec_self p.rep p.rep_ne_zero
   ext i
   have hi := congrFun hfix i
   simpa only [normalizedPureStateMatrix, Matrix.smul_mulVec, Matrix.vecMulVec_mulVec,

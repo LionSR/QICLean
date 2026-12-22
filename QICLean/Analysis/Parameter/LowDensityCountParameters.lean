@@ -357,7 +357,7 @@ theorem low_density_dyadic_residual_le {C u g : ℝ}
   have hlog : log (2 : ℝ) ≤ 1 := by
     linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
   have hpow : (2 : ℝ) ^ (4 * i) = exp (((4 * i : ℕ) : ℝ) * log 2) := by
-    rw [exp_nat_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
+    rw [Real.exp_natCast_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
   rw [le_div_iff₀ (pow_pos (by norm_num : (0 : ℝ) < 2) _), hpow,
     ← exp_add, exp_le_exp]
   push_cast

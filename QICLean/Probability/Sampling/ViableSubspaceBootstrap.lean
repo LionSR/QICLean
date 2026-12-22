@@ -415,7 +415,7 @@ theorem bootstrapFailure_le_exp_neg_of_ge_mul_pow (D r q : ℕ)
   have hexp : (21 * (D : ℝ)) ^ (2 * r) * (q : ℝ) * Real.exp (-(s / 16)) =
       Real.exp (((2 * r : ℕ) : ℝ) * Real.log (21 * (D : ℝ)) +
         Real.log (q : ℝ) - s / 16) := by
-    rw [sub_eq_add_neg, Real.exp_add, Real.exp_add, Real.exp_nat_mul,
+    rw [sub_eq_add_neg, Real.exp_add, Real.exp_add, Real.exp_natCast_mul,
       Real.exp_log (mul_pos (by norm_num : (0 : ℝ) < 21) hDR), Real.exp_log hqR]
   change net ^ (2 * r) * (q : ℝ) * Real.exp (-(s / 16)) ≤ _
   calc
@@ -695,7 +695,7 @@ theorem exists_bootstrapFailure_polynomial_threshold
       rw [neg_div]
       linarith only [hbudget, neg_le_abs (Real.log eta)]
     _ = eta / X ^ a := by
-      rw [Real.exp_sub, Real.exp_log heta, Real.exp_nat_mul, Real.exp_log hX0]
+      rw [Real.exp_sub, Real.exp_log heta, Real.exp_natCast_mul, Real.exp_log hX0]
 
 end Submodule
 

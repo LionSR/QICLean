@@ -92,10 +92,6 @@ theorem monomial_nonneg (u : Fin d → ℝ) (b : ℝ) {x : Fin d → ℝ} (hx : 
     0 ≤ orthMono u b x :=
   prod_nonneg fun i _ => mul_nonneg (rpow_nonneg (hx i).le _) (exp_pos _).le
 
-theorem measurable_monomial (u : Fin d → ℝ) (b : ℝ) : Measurable (orthMono u b) := by
-  change Measurable (fun x : Fin d → ℝ => ∏ i, x i ^ u i * exp (-b * x i))
-  fun_prop
-
 /-- **Monomial integrals with a radial weight**: for `0 < a < D = d + ∑ u`,
 `∫ ∏ x_i^{u_i} (∑ x)^{-a} e^{-∑ x} = ∏ Γ(1 + u_i) · Γ(D - a)/Γ(D)`. -/
 theorem integrable_and_integral_monomial_mul_rpow_sum (hd : 0 < d) (u : Fin d → ℝ)
@@ -508,8 +504,8 @@ theorem cast_delta (i : Fin d) : ((delta d i : ℕ) : ℝ) = (d - 1 - i : ℕ) :
 theorem vand_delta :
     vand (fun i => ((delta d i : ℕ) : ℝ)) = ∏ ij ∈ rowPairs d, ((ij.2 : ℝ) - ij.1) := by
   refine prod_congr rfl fun ij _ => ?_
-  have h1 := ij.1.2
-  have h2 := ij.2.2
+  have h1 := ij.1.isLt
+  have h2 := ij.2.isLt
   have e : delta d ij.1 + ij.1 = delta d ij.2 + ij.2 := by
     simp only [shiftedPart, Pi.zero_apply, zero_add]
     omega
@@ -527,7 +523,7 @@ theorem weylFormula_eq_alternant_div (p : Fin d → ℕ) :
       have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
       exact_mod_cast h''
     simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-    exact Fin.ext (by have := i.2; have := j.2; omega)
+    exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
   have hne := alternant_delta_ne_zero hinj
   rw [eq_div_iff hne, alternant_delta_eq_vand, alternant_delta_eq_vand, vand_delta,
     weylFormula_eq_vand]
@@ -573,7 +569,7 @@ theorem replicaWeight_eq_gammaIntegral (hd : 0 < d) {t : ℝ} (ht : 0 < t) {p : 
       have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
       exact_mod_cast h''
     simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-    exact Fin.ext (by have := i.2; have := j.2; omega)
+    exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
   have hL := alternant_delta_ne_zero hinjL
   have hδ := alternant_delta_ne_zero hinjD
   have hG : ∀ i : Fin d, 0 < Gamma (1 + t * ((delta d i : ℕ) : ℝ)) := fun i =>

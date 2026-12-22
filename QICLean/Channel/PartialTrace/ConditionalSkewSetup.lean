@@ -151,13 +151,6 @@ end Lifts
 
 section Support
 
-theorem suppPowFun_zero_add_ker (t : ℝ) :
-    suppPowFun 0 t + (if t = 0 then 1 else 0) = 1 := by
-  unfold suppPowFun; split_ifs <;> simp
-
-theorem ker_mul_id (t : ℝ) : (if t = 0 then (1 : ℂ) else 0) * (t : ℂ) = 0 := by
-  split_ifs with h <;> simp [h]
-
 theorem dotProduct_mulVec_eq_trace' {n : Type*} [Fintype n] (M : Matrix n n ℂ) (v : n → ℂ) :
     star v ⬝ᵥ (M *ᵥ v) = (M * vecMulVec v (star v)).trace := by
   rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]

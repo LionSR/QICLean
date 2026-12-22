@@ -189,7 +189,7 @@ theorem exists_adapted_orthonormalBasis :
     · -- The multiplicity is positive because the same-type class is nonempty.
       rw [hmcard]
       exact (Set.ncard_pos hfin).mpr ⟨p₀, hp₀⟩
-  choose d m f hd hm hrow hon hspan hact using fun c : ↥C => key c.1 c.2
+  choose d m f hd hm hrow hon hspan hact using fun c : ↥C => key c.val c.property
   -- The concatenated family over the sigma type of all components.
   have hmem : ∀ (c : ↥C) (p : Fin (m c) × Fin (d c)),
       f c p ∈ (c : Submodule ℂ (EuclideanSpace ℂ n)) := fun c p =>
@@ -201,7 +201,7 @@ theorem exists_adapted_orthonormalBasis :
     rintro ⟨c, p⟩ ⟨c', p'⟩
     rcases eq_or_ne c c' with rfl | hcc
     · simpa [Sigma.mk.inj_iff] using orthonormal_iff_ite.mp (hon c) p p'
-    · have h0 := (hCpair c.2 c'.2 fun h => hcc (Subtype.ext h)).inner_eq
+    · have h0 := (hCpair c.property c'.property fun h => hcc (Subtype.ext h)).inner_eq
         (hmem c p) (hmem c' p')
       simpa [Sigma.mk.inj_iff, hcc] using h0
   -- The concatenated family spans: the components span their suprema, which sup to the top.
@@ -240,7 +240,7 @@ theorem exists_adapted_orthonormalBasis :
   · -- Rows in distinct components span subspaces of different types.
     intro k k' hkk i i'
     rw [hspanrow k i, hspanrow k' i']
-    exact hCcross (σ k).1 (σ k).2 (σ k').1 (σ k').2
+    exact hCcross (σ k).val (σ k).property (σ k').val (σ k').property
       (fun h => hkk (σ.injective (Subtype.ext h))) _ (hrow (σ k) i).1 (hrow (σ k) i).2
       _ (hrow (σ k') i').1 (hrow (σ k') i').2
   · -- The action of the subalgebra in the transported basis.

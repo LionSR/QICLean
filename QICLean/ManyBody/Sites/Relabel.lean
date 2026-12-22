@@ -42,7 +42,7 @@ def regionConfigurationEquiv (D : Finset V) (D' : Finset V') (e : V ≃ V')
     (hD : ∀ v, v ∈ D ↔ e v ∈ D')
     (f : ∀ v, X v ≃ X' (e v)) :
     RegionConfig X D ≃ RegionConfig X' D' :=
-  (e.subtypeEquiv hD).piCongr (fun v ↦ f v.1)
+  (e.subtypeEquiv hD).piCongr (fun v ↦ f v.val)
 
 /-- The induced configuration bijection on the complementary region. -/
 def complementConfigurationEquiv (D : Finset V) (D' : Finset V') (e : V ≃ V')
@@ -50,7 +50,7 @@ def complementConfigurationEquiv (D : Finset V) (D' : Finset V') (e : V ≃ V')
     (f : ∀ v, X v ≃ X' (e v)) :
     ((v : {v // v ∉ D}) → X v) ≃
       ((v : {v // v ∉ D'}) → X' v) :=
-  (e.subtypeEquiv (fun v ↦ not_congr (hD v))).piCongr (fun v ↦ f v.1)
+  (e.subtypeEquiv (fun v ↦ not_congr (hD v))).piCongr (fun v ↦ f v.val)
 
 /-- A vector expressed in the transported configuration basis. -/
 noncomputable def relabelVector (e : V ≃ V')
@@ -396,15 +396,6 @@ theorem sitePermOp_mem_supportedOperators {π : Equiv.Perm V} {D : Finset V}
       · rw [h₂ v hv, congrFun h v, Function.comp_apply, Function.comp_apply,
           h₁ _ (hD v hv)]
       · rw [Function.comp_apply, hπ v hv, ← h₃ v hv]
-
-/-- The region expectation commutes with conjugation by the site-permutation operator. -/
-theorem sitePermOp_mul_mul_conjTranspose_regionExpectation (π : Equiv.Perm V) (D : Finset V)
-    (A : Matrix (Config fun _ : V ↦ α) (Config fun _ : V ↦ α) ℂ) :
-    sitePermOp π * regionExpectation D A * (sitePermOp π)ᴴ =
-      regionExpectation (D.image π) (sitePermOp π * A * (sitePermOp π)ᴴ) := by
-  rw [sitePermOp_mul_mul_conjTranspose, sitePermOp_mul_mul_conjTranspose]
-  exact reindex_siteConfigurationEquiv_regionExpectation π _
-    (fun v ↦ by simp [π.injective.eq_iff]) A
 
 end SitePermutation
 

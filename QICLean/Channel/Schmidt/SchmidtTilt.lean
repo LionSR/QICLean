@@ -159,7 +159,7 @@ omit [DecidableEq α] in
 theorem tiltWeight_sq_mul (hp : ∀ j, 0 ≤ p j) (hs : ∑ j, p j = 1) (u : ℝ) (j : α) :
     tiltWeight p u j ^ 2 * p j = tiltSchmidt p u j := by
   have hM := surprisalMoment_pos hp hs u
-  rw [tiltWeight, tiltSchmidt, div_pow, Real.sq_sqrt hM.le, ← Real.exp_nat_mul]
+  rw [tiltWeight, tiltSchmidt, div_pow, Real.sq_sqrt hM.le, ← Real.exp_natCast_mul]
   push_cast
   ring_nf
 

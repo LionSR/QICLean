@@ -64,7 +64,7 @@ theorem neighbor_mem_ambientDilation_succ {S : Finset (ℤ × ℤ)} {r : ℕ}
 /-- The finite-domain representative of an ambient region in its one-step dilation. -/
 def ambientBoundaryRegion (S : Finset (ℤ × ℤ)) :
     Finset ↥(ambientDilation S 1) :=
-  Finset.univ.filter fun p ↦ p.1 ∈ S
+  Finset.univ.filter fun p ↦ p.val ∈ S
 
 /-- The actual unordered nearest-neighbor boundary in the infinite lattice,
 computed in a finite enclosure containing every crossing edge.
@@ -93,7 +93,7 @@ theorem mem_ambientBoundary_iff {S : Finset (ℤ × ℤ)} {e : Sym2 (ℤ × ℤ)
     simp only [ambientBoundaryRegion, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
     have hadj : (planeDomainGraph (ambientDilation S 1)).Adj p q := by
       simpa only [SimpleGraph.mem_edgeSet] using hf
-    exact ⟨p.1, hp, q.1, hq, mem_latticeNeighbors_iff.mpr hadj, rfl⟩
+    exact ⟨p.val, hp, q.val, hq, mem_latticeNeighbors_iff.mpr hadj, rfl⟩
   · rintro ⟨p, hp, q, hq, hpq, rfl⟩
     have hpD : p ∈ ambientDilation S 1 :=
       mem_ambientDilation_iff.mpr ⟨p, hp, by omega⟩

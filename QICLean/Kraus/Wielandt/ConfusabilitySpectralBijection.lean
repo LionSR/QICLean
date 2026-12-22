@@ -588,7 +588,6 @@ theorem not_blockCopy_le_orthogonal_confusabilitySpan_of_eq_six {ι : Type*} [Fi
     ext i j; fin_cases i <;> fin_cases j <;> simp [Z0, E00, vecMulVec_apply]
   have hZne : U * Z0 * Uᴴ ≠ 0 := fun h0 ↦ by
     have hZ00 : Z0 = 0 := by
-      have hUUh : U * Uᴴ = 1 := mul_eq_one_comm.mp hU
       have := congrArg (fun X ↦ Uᴴ * X * U) h0
       simpa only [mul_assoc, ← mul_assoc Uᴴ U, hU, one_mul, mul_one, mul_zero,
         zero_mul] using this

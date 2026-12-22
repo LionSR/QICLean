@@ -292,7 +292,7 @@ theorem IsCloseTo.map_starProjection_energy_le {δ A : ℝ} {U G : Submodule �
     intro g hg
     apply Subtype.ext
     by_contra hne
-    exact (h.starProjection_ne_zero hδ g.2 hne) hg
+    exact (h.starProjection_ne_zero hδ g.property hne) hg
   have hupper (v : E) : RCLike.re ⟪H v, v⟫_𝕜 ≤ A * ‖v‖ ^ 2 :=
     H.re_inner_apply_le_mul_norm_sq hA v
   have hrange : f.range = G.map U.starProjection.toLinearMap := by
@@ -307,16 +307,16 @@ theorem IsCloseTo.map_starProjection_energy_le {δ A : ℝ} {U G : Submodule �
     exact U.starProjection_apply_mem g
   · rintro x ⟨g, rfl⟩
     change RCLike.re ⟪H (U.starProjection g), U.starProjection g⟫_𝕜 ≤ _
-    have hlow := hv g g.2
+    have hlow := hv g g.property
     have hdist : ‖U.starProjection (g : E) - g‖ ^ 2 ≤ δ * ‖(g : E)‖ ^ 2 := by
-      simpa only [norm_sub_rev] using h.norm_sub_starProjection_sq_le g.2
+      simpa only [norm_sub_rev] using h.norm_sub_starProjection_sq_le g.property
     have hdiff : ‖U.starProjection (g : E) - g‖ ^ 2 ≤
         δ / (1 - δ) * ‖U.starProjection (g : E)‖ ^ 2 := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
       have hh := mul_le_mul_of_nonneg_right hdist hc.le
       have hl := mul_le_mul_of_nonneg_left hlow hδ0
       nlinarith
-    have hzero : H (g : E) = 0 := hG g g.2
+    have hzero : H (g : E) = 0 := hG g g.property
     have hcross : ⟪H (U.starProjection g), (g : E)⟫_𝕜 = 0 := by
       calc
         _ = ⟪U.starProjection g, H (g : E)⟫_𝕜 := hH _ _

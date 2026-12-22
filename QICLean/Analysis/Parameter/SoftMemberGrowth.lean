@@ -76,7 +76,7 @@ theorem soft_error_log_budget {D M g : ℝ} (hD : 0 < D) (hM : 0 < M) (hg : 0 < 
 
 private theorem soft_cluster_base_lt_one : 2 * (exp (1 / 3 : ℝ) - 1) < 1 := by
   have h : exp (1 / 3 : ℝ) ^ 3 < 3 := by
-    rw [← exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     norm_num
     exact exp_one_lt_three
   by_contra! hbad
