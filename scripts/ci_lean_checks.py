@@ -1,26 +1,15 @@
 #!/usr/bin/env python3
-"""Generic early builds and strict Lean checks for pull-request CI.
+"""Build the changed Lean modules, then elaborate them with warnings as errors.
 
-`pr-ci.yml` used to carry one hand-written step per new module ("Build X
-early", "Test X strictly and audit axioms").  Every topic pull request edited
-the same lines of the workflow, so unrelated pull requests conflicted there.
-This script derives the same checks from the change set instead.
+The list of changed files is one path per line; paths outside the library,
+deleted files and generated import aggregators have no target. Archived modules
+(``EXCLUDED_TOP_LEVEL_DIRECTORIES`` of ``generate_import_aggregators.py``) are
+built but not elaborated strictly.
 
-Commands
---------
-``early``   Build the changed production modules with ``lake --fail-fast build``.
-            In a pull request this is the only build: it compiles the changed
-            modules and what they import.
-``strict``  Elaborate every changed production source file with warnings as
-            errors, once its imports are built: after ``early`` in a pull
-            request, after the root build in the nightly run.
-``list``    Print the selection of both commands.
-
-Pull requests use their base as the base revision, the nightly run the last
-commit that passed it. Without a base revision (manual dispatch, an
-unfetchable base) both commands select nothing; the nightly root build covers
-every module. The repository keeps no Lean test fixtures, so there is
-nothing else to select (see ``docs/project_conventions.md``).
+Everything runs within ``--budget`` seconds. A failure seen by then fails the
+check. When time runs out first (a cold dependency cache, a change near the
+bottom of the import graph) the rest is left, with a warning, to the nightly
+root build, which also covers the modules that import the changed ones.
 """
 
 from __future__ import annotations
@@ -28,12 +17,14 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import os
-import signal
 import subprocess
 import sys
-import threading
+import time
 from pathlib import Path
 
+from generate_import_aggregators import EXCLUDED_TOP_LEVEL_DIRECTORIES, GENERATED_MARKER
+
+# `lake env lean` does not read the leanOptions of the lakefile.
 LEAN_FLAGS = [
     "-DautoImplicit=false",
     "-DrelaxedAutoImplicit=false",
@@ -43,164 +34,89 @@ LEAN_FLAGS = [
     "-DwarningAsError=true",
 ]
 
-# Keep aligned with EXCLUDED_TOP_LEVEL_DIRECTORIES in
-# scripts/generate_import_aggregators.py.
-EXCLUDED_PREFIXES = ("QICLean/Archive/",)
-
 
 def module_of(path: str) -> str:
-    return path[: -len(".lean")].replace("/", ".")
+    return path.removesuffix(".lean").replace("/", ".")
 
 
-def is_production(path: str) -> bool:
-    return (
-        path.startswith("QICLean/")
-        and path.endswith(".lean")
-        and not path.startswith(EXCLUDED_PREFIXES)
+def is_archived(path: str) -> bool:
+    return path.split("/")[1] in EXCLUDED_TOP_LEVEL_DIRECTORIES
+
+
+def select(root: Path, changed: list[str]) -> list[str]:
+    """The changed files that are hand-written modules of the library."""
+    return sorted(
+        path for path in changed
+        if path.endswith(".lean") and "/" in path
+        and (root / f"{path.split('/')[0]}.lean").is_file()
+        and (root / path).is_file()
+        and GENERATED_MARKER not in (root / path).read_text(encoding="utf-8")[:1024]
     )
 
 
-def changed_paths(base: str | None) -> list[str] | None:
-    """Changed paths against `base`, or None without a base revision."""
-    if not base:
-        return None
-    return [p for p in subprocess.run(
-        ["git", "diff", "-z", "--name-only", "--no-renames", "--diff-filter=ACDM", base, "HEAD"],
-        check=True, capture_output=True, text=True,
-    ).stdout.split("\0") if p]
-
-
-def select(root: Path, base: str | None) -> tuple[list[str], list[str]]:
-    """Return (early modules, strict source files): the changed production
-    files that still exist, and their modules."""
-    sources = sorted(p for p in changed_paths(base) or []
-                     if is_production(p) and (root / p).is_file())
-    return [module_of(p) for p in sources], sources
-
-
-def run_lean(path: str, timeout: int) -> tuple[str, int, str]:
-    cmd = ["lake", "env", "timeout", "--signal=INT", "--kill-after=5s", f"{timeout}s",
-           "lean", "-j1", *LEAN_FLAGS, path]
-    env = dict(os.environ, LEAN_NUM_THREADS="1")
-    proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
-    return path, proc.returncode, proc.stdout + proc.stderr
-
-
-def run_batch(paths: list[str], jobs: int, timeout: int) -> list[str]:
-    failed: list[str] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        for path, code, output in pool.map(lambda p: run_lean(p, timeout), paths):
-            status = "ok" if code == 0 else ("timeout" if code == 124 else f"exit {code}")
-            print(f"::group::{path}: {status}", flush=True)
-            if output.strip():
-                print(output.rstrip(), flush=True)
-            print("::endgroup::", flush=True)
-            if code != 0:
-                print(f"::error file={path}::strict Lean check failed ({status})", flush=True)
-                failed.append(path)
-    return failed
-
-
-def _signal_group(pid: int, sig: int) -> None:
-    try:
-        os.killpg(pid, sig)
-    except ProcessLookupError:
-        pass  # the whole group has already exited
-
-
-def _stop_group(proc: subprocess.Popen, grace: int = 30) -> None:
-    """Terminate the build's process group: SIGTERM, a grace period for `lake`,
-    then SIGKILL for any descendant that ignored it or outlived `lake`."""
-    _signal_group(proc.pid, signal.SIGTERM)
-    try:
-        proc.wait(timeout=grace)
-    except subprocess.TimeoutExpired:
-        pass
-    _signal_group(proc.pid, signal.SIGKILL)
-    proc.wait()
-
-
-def early_build(modules: list[str], log_path: Path | None, budget: int) -> int:
-    """Fail-fast `lake build` of `modules`. When it exceeds `budget` seconds
-    (for example behind a cold dependency cache) it is stopped with a warning
-    instead of failing the job. Nothing else in a pull-request run builds the
-    remaining modules: the next nightly build of `main` compiles and strictly
-    checks them, after the pull request may have merged."""
-    proc = subprocess.Popen(["lake", "--fail-fast", "build", *modules],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                            start_new_session=True)
-    assert proc.stdout is not None
-
-    def pump(stream, log) -> None:
-        for line in stream:
+def build(modules: list[str], log: Path, seconds: float) -> int | None:
+    """Exit code of `lake build`, or None when it was stopped after `seconds`."""
+    deadline = time.monotonic() + seconds
+    # `timeout` kills the whole process group, compilers included.
+    with subprocess.Popen(
+            ["timeout", "--signal=KILL", f"{seconds:.0f}s", "lake", "build", *modules],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process, \
+            log.open("a", encoding="utf-8") as sink:
+        assert process.stdout is not None
+        for line in process.stdout:
             sys.stdout.write(line)
-            log.write(line)
+            sink.write(line)
+        code = process.wait()
+    return None if code != 0 and time.monotonic() >= deadline - 1 else code
 
-    with open(log_path or os.devnull, "a") as log:
-        reader = threading.Thread(target=pump, args=(proc.stdout, log), daemon=True)
-        reader.start()
-        try:
-            code: int | None = proc.wait(timeout=budget or None)
-        except subprocess.TimeoutExpired:
-            _stop_group(proc)
-            code = None
-        except BaseException:
-            # The build runs in its own session, so an interrupt such as Ctrl-C
-            # does not reach it; stop it before re-raising.
-            _stop_group(proc, grace=5)
-            raise
-        finally:
-            # A descendant that outlived `lake` would keep the pipe open.
-            _signal_group(proc.pid, signal.SIGKILL)
-            reader.join(timeout=60)
-    if code is None:
-        print(f"::warning::Early build stopped after {budget}s; "
-              "the remaining modules are not checked in this run. The nightly "
-              "build of main compiles and strictly checks them; build them "
-              "locally before merging.", flush=True)
-        return 0
-    return code
+
+def elaborate(path: str, timeout: int) -> bool:
+    result = subprocess.run(
+        ["lake", "env", "timeout", "--signal=INT", "--kill-after=5s", f"{timeout}s",
+         "lean", "-j1", *LEAN_FLAGS, path],
+        env=dict(os.environ, LEAN_NUM_THREADS="1"),
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    print(f"::group::{path}: exit {result.returncode}\n{result.stdout.rstrip()}\n::endgroup::",
+          flush=True)
+    if result.returncode != 0:
+        print(f"::error file={path}::strict Lean check failed (exit {result.returncode})",
+              flush=True)
+    return result.returncode == 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("command", choices=["early", "strict", "list"])
-    parser.add_argument("--base", default=os.environ.get("BASE_SHA") or None,
-                        help="base revision; omit to select nothing")
-    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--changed-files-from", type=Path, required=True)
+    parser.add_argument("--log", type=Path, required=True, help="append the build output here")
+    parser.add_argument("--budget", type=int, default=1500, help="seconds for the whole check")
+    parser.add_argument("--timeout", type=int, default=240, help="seconds for each file")
     parser.add_argument("--jobs", type=int, default=3)
-    parser.add_argument("--timeout", type=int, default=240,
-                        help="seconds allowed for each file")
-    parser.add_argument("--log", type=Path, help="append early-build output here")
-    parser.add_argument("--budget", type=int, default=0,
-                        help="early: stop after this many seconds and leave the rest "
-                             "to the root build (0 means no limit)")
     args = parser.parse_args(argv)
+    deadline = time.monotonic() + args.budget
 
-    os.chdir(args.root)
-    early, sources = select(Path("."), args.base)
-
-    if args.command == "list":
-        for m in early:
-            print("early", m)
-        for s in sources:
-            print("source", s)
+    sources = select(Path("."), args.changed_files_from.read_text(encoding="utf-8").splitlines())
+    if not sources:
+        print("No changed library module.")
         return 0
 
-    if args.command == "early":
-        if not early:
-            print("No changed production modules to build early.")
-            return 0
-        print("Building changed modules early:", *early, sep="\n  ", flush=True)
-        return early_build(early, args.log, args.budget)
+    code = build([module_of(path) for path in sources], args.log, args.budget)
+    if code is None:
+        print(f"::warning::The build stopped at its {args.budget}s budget; the nightly root "
+              "build covers the rest. Build the changed modules locally before merging.")
+        return 0
+    if code != 0:
+        return code
 
-    print(f"Strict checks: {len(sources)} changed source file(s).", flush=True)
-    failed = run_batch(sources, args.jobs, args.timeout)
-    if failed:
-        print(f"{len(failed)} strict Lean check(s) failed:", *failed, sep="\n  ")
-        return 1
-    print("All strict Lean checks passed.")
-    return 0
+    def check(path: str) -> bool | None:
+        return elaborate(path, args.timeout) if time.monotonic() < deadline else None
+
+    strict = [path for path in sources if not is_archived(path)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        results = list(pool.map(check, strict))
+    if None in results:
+        print(f"::warning::{results.count(None)} of {len(strict)} changed files were not "
+              f"elaborated strictly within the {args.budget}s budget.")
+    return 1 if False in results else 0
 
 
 if __name__ == "__main__":

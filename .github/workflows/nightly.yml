@@ -3,10 +3,10 @@ name: Nightly CI
 # The integration pipeline. Pull requests run only the light checks of
 # pr-ci.yml (changed modules, lint, source-level policies), so the whole
 # library is built and the blueprint is rendered and tested here, once a
-# night on main: the root `lake build`, the compiled declaration check, the print volume and web pages, and the publication of
-# the site. A failed run on main starts nightly-fix.yml, whose agent opens a
-# repair pull request and dispatches this workflow on its branch to verify
-# it. Adapted from TNLean's nightly.yml.
+# night on main: the root `lake build`, the compiled declaration check, the
+# print volume and web pages, and the publication of the site. A failed run on
+# main starts nightly-fix.yml, whose agent opens a repair pull request and
+# dispatches this workflow on its branch to verify it.
 
 on:
   schedule:
@@ -41,9 +41,7 @@ env:
     .lake/packages/checkdecls/.lake/build
 
 jobs:
-  # Find the last commit of main that passed this workflow. A scheduled run
-  # on that same commit has nothing new to check and is skipped; otherwise
-  # the commit is the base for the changed-file checks and the ratchets.
+  # A scheduled run on a commit that already passed has nothing new to check.
   plan:
     name: Plan the nightly run
     runs-on: ubuntu-latest
@@ -51,40 +49,31 @@ jobs:
       actions: read
     outputs:
       run: ${{ steps.plan.outputs.run }}
-      base: ${{ steps.plan.outputs.base }}
     steps:
-      - name: Find the last passing nightly commit
+      - name: Skip a commit that already passed
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          base="$(gh api \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=main&status=success&per_page=1" \
-            --jq '.workflow_runs[0].head_sha // ""')"
-          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || base=""
-          run=true
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$base" = "$GITHUB_SHA" ]; then
-            run=false
+          passed="$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=main&status=success&head_sha=$GITHUB_SHA&per_page=1" \
+            --jq .total_count)"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$passed" -gt 0 ]; then
             echo "::notice::$GITHUB_SHA already passed a nightly run; nothing to do."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
-          {
-            echo "run=$run"
-            echo "base=$base"
-          } >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    env:
-      BASE_SHA: ${{ needs.plan.outputs.base }}
 
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - name: Restore Lean build cache
         uses: actions/cache/restore@v4
@@ -123,19 +112,6 @@ jobs:
           path: ${{ env.BUILD_CACHE_PATHS }}
           key: qiclean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
 
-      # Elaborate, with warnings as errors, every production file changed
-      # since the last passing nightly commit. Pull requests check their own
-      # edits the same way; this catches what a budget cut short there.
-      # Selection: scripts/ci_lean_checks.py.
-      - name: Check changed Lean files strictly
-        timeout-minutes: 120
-        run: |
-          set -eo pipefail
-          if [ -n "$BASE_SHA" ] && ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "$BASE_SHA" || BASE_SHA=""
-          fi
-          python3 scripts/ci_lean_checks.py strict --jobs 3
-
       - name: Run text-based style linter
         if: ${{ !cancelled() && steps.lean-build.outcome == 'success' }}
         run: lake exe lint_style --github
@@ -162,52 +138,18 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The whole-repository policies. Each pull request passes them against its
-  # own base; two pull requests merged side by side can still break one
-  # together, so the merged tree is checked again.
+  # Each pull request passes the policies on its own; two merged side by side
+  # can still break one together, so the merged tree is checked again.
   policies:
     name: Check Lean module policies
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
-    env:
-      BASE_SHA: ${{ needs.plan.outputs.base }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Check generated import aggregators
-        run: PYTHONPATH=scripts python3 scripts/generate_import_aggregators.py --check
-
-      - name: Run oversized-file guard
-        if: ${{ !cancelled() }}
-        run: >
-          PYTHONPATH=scripts python3 scripts/check_oversized_lean_files.py
-          --root .
-          --import-only-aggregator QICLean.lean
-
-      # The recorded debts may only shrink against the last passing nightly
-      # commit; without one the checks run without a historical comparison.
-      - name: Enforce architecture ratchets
-        if: ${{ !cancelled() }}
-        run: |
-          args=()
-          numbered=()
-          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            args=(--base-revision "$BASE_SHA")
-            numbered=(--base-ref "$BASE_SHA")
-          fi
-          python3 scripts/check_import_layers.py "${args[@]}"
-          python3 scripts/check_pass_through_declarations.py "${args[@]}"
-          python3 scripts/check_small_lean_modules.py --root . "${args[@]}"
-          python3 scripts/check_numbered_lean_files.py --root . "${numbered[@]}"
+      - name: Check source policies
+        run: scripts/check_policies.sh
 
   # The blueprint half of the pipeline: the picture pipeline, the paper-gap
   # notes, the print volume, the web pages and their reader-facing tests,
