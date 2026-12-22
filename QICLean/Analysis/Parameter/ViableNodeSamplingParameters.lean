@@ -43,7 +43,7 @@ lemma viable_node_sample_size_log_bound {r : ℕ} {A : ℝ}
   have hlower : 4096 * (r : ℝ) * A ≤ s := Nat.le_ceil _
   have hupper : (s : ℝ) ≤ 4097 * (r : ℝ) * A := by
     have hceil := (Nat.ceil_lt_add_one (by positivity : 0 ≤ 4096 * (r : ℝ) * A)).le
-    nlinarith only [hceil, hrA]
+    linarith only [hceil, hrA]
   refine ⟨hs, hlower, hupper, ?_⟩
   have hlog4097 : log (4097 : ℝ) ≤ 13 := by
     calc
@@ -84,7 +84,7 @@ lemma viable_node_sampling_failure_le_exp {D r s Q : ℕ}
     ring
   have hrootprod : (1 / 4 : ℝ) ≤ sqrt x * sqrt (Q : ℝ) := by
     rw [← sqrt_mul hx.le, hprod]
-    exact le_sqrt_of_sq_le (by nlinarith only [hsR])
+    exact le_sqrt_of_sq_le (by linarith only [hsR])
   have hratio : 2 / sqrt x ≤ 8 * sqrt (Q : ℝ) := by
     apply (div_le_iff₀ hroot).mpr
     nlinarith only [hrootprod]
@@ -184,6 +184,6 @@ lemma viable_node_uniform_sampling_size {D r : ℕ} (hD : 2 ≤ D) (hr : 1 ≤ r
       (by positivity : 0 ≤ 32 * (r : ℝ))
     have hlogsscale := mul_le_mul_of_nonneg_left hlogs
       (by positivity : 0 ≤ 12 * (r : ℝ))
-    nlinarith only [hlower, hlogDscale, hlogsscale]
+    linarith only [hlower, hlogDscale, hlogsscale]
 
 end Real

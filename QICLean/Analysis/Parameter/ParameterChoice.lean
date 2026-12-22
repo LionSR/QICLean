@@ -81,7 +81,7 @@ private theorem exp_neg_mul_log_scale_le {c r b L : ℝ} (hr : 0 ≤ r)
     mul_le_mul_of_nonneg_right (by linarith) hlog
   rw [Real.rpow_def_of_pos hLpos, ← Real.exp_add]
   apply Real.exp_le_exp.mpr
-  nlinarith
+  linarith
 
 /-- Any positive constants meeting the manuscript's two numerical conditions
 give both Gaussian error bounds at every `b ≥ 0` and `L ≥ 1`; see

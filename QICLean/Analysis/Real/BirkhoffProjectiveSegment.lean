@@ -223,7 +223,7 @@ theorem exists_projectiveSegment_at_finiteProjectiveDistance
   have hden : 0 < 1 + t * n := by positivity
   have hq : (m + t) * (n / (1 + t * n)) = q := by
     rw [← mul_div_assoc, div_eq_iff hden.ne']
-    nlinarith only [htq]
+    linarith only [htq]
   obtain ⟨hzy, _, _, hyz⟩ := lowerRatios_projectiveSegment hC hx hy hx₀ hy₀ ht
   have hd' : C.finiteProjectiveDistance (x + t • y) y = d := by
     dsimp only [finiteProjectiveDistance]

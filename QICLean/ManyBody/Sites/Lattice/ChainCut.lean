@@ -62,31 +62,31 @@ namespace ChainSupport
 
 /-- At most `2^{|W|}` supports lie in a set of sites `W`. -/
 theorem card_filter_subset_le (W : Finset (Fin L)) :
-    (Finset.univ.filter fun X : ChainSupport L R ↦ X.1 ⊆ W).card ≤ 2 ^ W.card := by
+    (Finset.univ.filter fun X : ChainSupport L R ↦ X.val ⊆ W).card ≤ 2 ^ W.card := by
   rw [← Finset.card_powerset]
-  exact Finset.card_le_card_of_injOn (fun X ↦ X.1)
+  exact Finset.card_le_card_of_injOn (fun X ↦ X.val)
     (fun X hX ↦ Finset.mem_powerset.mpr (Finset.mem_filter.mp hX).2)
     (fun X _ Y _ h ↦ Subtype.ext h)
 
 /-- At most `2^n` supports lie in a set of at most `n` sites. -/
 theorem card_filter_subset_le_pow_of_card_le {W : Finset (Fin L)} {n : ℕ}
     (hW : W.card ≤ n) :
-    (Finset.univ.filter fun X : ChainSupport L R ↦ X.1 ⊆ W).card ≤ 2 ^ n :=
+    (Finset.univ.filter fun X : ChainSupport L R ↦ X.val ⊆ W).card ≤ 2 ^ n :=
   (card_filter_subset_le W).trans (Nat.pow_le_pow_right (by norm_num) hW)
 
 /-- At most `2^{2R+1}` supports of range `R` contain a given site.
 Hastings, arXiv:0705.2024v4, `law16.tex`, lines 88–91 (finite range). -/
 theorem card_filter_mem_le (x : Fin L) :
-    (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.1).card ≤ 2 ^ (2 * R + 1) := by
+    (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.val).card ≤ 2 ^ (2 * R + 1) := by
   classical
   let W := interval L (x.val - R) (x.val + R + 1)
-  have hcover : (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.1) ⊆
-      Finset.univ.filter (fun X : ChainSupport L R ↦ X.1 ⊆ W) := by
+  have hcover : (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.val) ⊆
+      Finset.univ.filter (fun X : ChainSupport L R ↦ X.val ⊆ W) := by
     intro X hX
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun y hy ↦ ?_⟩
     have hx := (Finset.mem_filter.mp hX).2
-    have hxy := X.2.2 x hx y hy
-    have hyx := X.2.2 y hy x hx
+    have hxy := X.property.2 x hx y hy
+    have hyx := X.property.2 y hy x hx
     rw [mem_interval]
     omega
   exact (Finset.card_le_card hcover).trans
@@ -95,37 +95,37 @@ theorem card_filter_mem_le (x : Fin L) :
 /-- At most `(R + 1) 2^{2R+1}` supports of range `R` meet a given support: each of its at most
 `R + 1` sites lies in at most `2^{2R+1}` supports. -/
 theorem card_filter_not_disjoint_le (S : Finset (ChainSupport L R)) (X : ChainSupport L R) :
-    (S.filter fun Y ↦ ¬Disjoint Y.1 X.1).card ≤ (R + 1) * 2 ^ (2 * R + 1) := by
+    (S.filter fun Y ↦ ¬Disjoint Y.val X.val).card ≤ (R + 1) * 2 ^ (2 * R + 1) := by
   classical
-  have hcover : S.filter (fun Y ↦ ¬Disjoint Y.1 X.1) ⊆
-      X.1.biUnion fun x ↦ Finset.univ.filter fun Y : ChainSupport L R ↦ x ∈ Y.1 := by
+  have hcover : S.filter (fun Y ↦ ¬Disjoint Y.val X.val) ⊆
+      X.val.biUnion fun x ↦ Finset.univ.filter fun Y : ChainSupport L R ↦ x ∈ Y.val := by
     intro Y hY
     obtain ⟨x, hxY, hxX⟩ := Finset.not_disjoint_iff.mp (Finset.mem_filter.mp hY).2
     exact Finset.mem_biUnion.mpr ⟨x, hxX, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxY⟩⟩
-  calc (S.filter fun Y ↦ ¬Disjoint Y.1 X.1).card
-      ≤ ∑ x ∈ X.1, (Finset.univ.filter fun Y : ChainSupport L R ↦ x ∈ Y.1).card :=
+  calc (S.filter fun Y ↦ ¬Disjoint Y.val X.val).card
+      ≤ ∑ x ∈ X.val, (Finset.univ.filter fun Y : ChainSupport L R ↦ x ∈ Y.val).card :=
         (Finset.card_le_card hcover).trans Finset.card_biUnion_le
-    _ ≤ X.1.card * 2 ^ (2 * R + 1) := by
-        simpa using Finset.sum_le_card_nsmul X.1 _ _ fun x _ ↦ card_filter_mem_le x
-    _ ≤ (R + 1) * 2 ^ (2 * R + 1) := Nat.mul_le_mul_right _ X.2.card_le
+    _ ≤ X.val.card * 2 ^ (2 * R + 1) := by
+        simpa using Finset.sum_le_card_nsmul X.val _ _ fun x _ ↦ card_filter_mem_le x
+    _ ≤ (R + 1) * 2 ^ (2 * R + 1) := Nat.mul_le_mul_right _ X.property.card_le
 
 /-- The dimension of a support of range `R` is at most `q^{R + 1}`. -/
 theorem supportDim_le (hq : 1 ≤ q) (X : ChainSupport L R) :
-    Entropy.supportDim (fun _ : Fin L ↦ q) X.1 ≤ q ^ (R + 1) := by
+    Entropy.supportDim (fun _ : Fin L ↦ q) X.val ≤ q ^ (R + 1) := by
   rw [Entropy.supportDim, Finset.prod_const]
-  exact Nat.pow_le_pow_right hq X.2.card_le
+  exact Nat.pow_le_pow_right hq X.property.card_le
 
 /-- The logarithmic size `log² (e d_X)` of a support of range `R` is at most
 `log² (e q^{R + 1})`. -/
 theorem log_sq_supportDim_le (hq : 1 ≤ q) (X : ChainSupport L R) :
-    Real.log (Real.exp 1 * (Entropy.supportDim (fun _ : Fin L ↦ q) X.1 : ℝ)) ^ 2 ≤
+    Real.log (Real.exp 1 * (Entropy.supportDim (fun _ : Fin L ↦ q) X.val : ℝ)) ^ 2 ≤
       Real.log (Real.exp 1 * (q : ℝ) ^ (R + 1)) ^ 2 := by
-  have h1 : (1 : ℝ) ≤ Entropy.supportDim (fun _ : Fin L ↦ q) X.1 := by
-    exact_mod_cast one_le_supportDim_const hq X.1
-  have h2 : (Entropy.supportDim (fun _ : Fin L ↦ q) X.1 : ℝ) ≤ (q : ℝ) ^ (R + 1) := by
+  have h1 : (1 : ℝ) ≤ Entropy.supportDim (fun _ : Fin L ↦ q) X.val := by
+    exact_mod_cast one_le_supportDim_const hq X.val
+  have h2 : (Entropy.supportDim (fun _ : Fin L ↦ q) X.val : ℝ) ≤ (q : ℝ) ^ (R + 1) := by
     exact_mod_cast supportDim_le hq X
   have := Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left h2 (Real.exp_pos 1).le)
-  have h0 : 0 ≤ Real.log (Real.exp 1 * (Entropy.supportDim (fun _ : Fin L ↦ q) X.1 : ℝ)) :=
+  have h0 : 0 ≤ Real.log (Real.exp 1 * (Entropy.supportDim (fun _ : Fin L ↦ q) X.val : ℝ)) :=
     Real.log_nonneg (by nlinarith [Real.add_one_le_exp (1 : ℝ)])
   exact pow_le_pow_left₀ h0 this 2
 
@@ -142,16 +142,16 @@ def chainCrossConst (R : ℕ) : ℕ := 2 * 2 ^ (2 * R)
 /-- **Split supports of an interval.** At most `N_R` supports of range `R` are split by any
 interval of the chain. -/
 theorem card_crossingTerms_interval_le (a b : ℕ) :
-    (crossingTerms (fun X : ChainSupport L R ↦ X.1) (interval L a b)).card ≤
+    (crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L a b)).card ≤
       chainCrossConst R := by
   classical
-  have hcover : crossingTerms (fun X : ChainSupport L R ↦ X.1) (interval L a b) ⊆
-      (Finset.univ.filter fun X : ChainSupport L R ↦ X.1 ⊆ interval L (a - R) (a + R)) ∪
-        Finset.univ.filter fun X : ChainSupport L R ↦ X.1 ⊆ interval L (b - R) (b + R) := by
+  have hcover : crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L a b) ⊆
+      (Finset.univ.filter fun X : ChainSupport L R ↦ X.val ⊆ interval L (a - R) (a + R)) ∪
+        Finset.univ.filter fun X : ChainSupport L R ↦ X.val ⊆ interval L (b - R) (b + R) := by
     intro X hX
     simp only [crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact X.2.subset_window_of_splits hX
+    exact X.property.subset_window_of_splits hX
   have hW : ∀ c : ℕ, (interval L (c - R) (c + R)).card ≤ 2 * R := fun c ↦
     (card_interval_le _ _).trans (by omega)
   calc _ ≤ _ := Finset.card_le_card hcover
@@ -185,7 +185,7 @@ theorem chainBudgetConst_le_mul_log_sq (hq : 2 ≤ q) :
   rw [div_mul_eq_mul_div, le_div_iff₀ (sq_pos_of_pos (Real.log_pos (by norm_num)))]
   have hcross : Real.log 2 * (1 + (R + 1 : ℕ) * Real.log (q : ℝ)) ≤
       Real.log (q : ℝ) * (1 + (R + 1 : ℕ) * Real.log 2) := by
-    nlinarith only [ht]
+    linarith only [ht]
   have hc : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have ht0 : 0 ≤ Real.log (q : ℝ) := hc.trans ht
   have hs := pow_le_pow_left₀ (by positivity :
@@ -202,10 +202,10 @@ theorem chainBudgetConst_le_mul_log_sq (hq : 2 ≤ q) :
 /-- **The cut budget of an interval is bounded by a constant.** The cut budget
 `ℬ = 1 + ∑_{i ∈ I×} log² (e d_i)` at an interval is at most `B_R`. -/
 theorem cutLogBudget_interval_le (hq : 1 ≤ q) (a b : ℕ) :
-    cutLogBudget (fun X : ChainSupport L R ↦ X.1) (fun _ ↦ q) (interval L a b) ≤
+    cutLogBudget (fun X : ChainSupport L R ↦ X.val) (fun _ ↦ q) (interval L a b) ≤
       chainBudgetConst q R := by
-  refine (cutLogBudget_const_le hq fun X _ ↦ X.2.card_le).trans ?_
-  have hcard : ((crossingTerms (fun X : ChainSupport L R ↦ X.1) (interval L a b)).card : ℝ) ≤
+  refine (cutLogBudget_const_le hq fun X _ ↦ X.property.card_le).trans ?_
+  have hcard : ((crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L a b)).card : ℝ) ≤
       chainCrossConst R := by
     exact_mod_cast card_crossingTerms_interval_le a b
   rw [chainBudgetConst]
@@ -305,14 +305,14 @@ theorem exists_interval_subset_boundaryEdges_sdiff_ssubset {A : Finset (Fin L)}
     ⟨_, Finset.min'_mem _ (hne.image _),
       fun v hv ↦ Finset.min'_le _ _ (Finset.mem_image_of_mem _ hv)⟩
   obtain ⟨a₀, ha₀A, ha₀⟩ := Finset.mem_image.mp hlmem
-  have ha₀L := a₀.2
+  have ha₀L := a₀.isLt
   -- `g` is the least position `≥ l` that is not the position of a site of `A`.
   have hex : ∃ p, l ≤ p ∧ ¬ ∃ v ∈ A, v.val = p :=
-    ⟨L, by omega, fun ⟨v, _, hv⟩ ↦ by have := v.2; omega⟩
+    ⟨L, by omega, fun ⟨v, _, hv⟩ ↦ by have := v.isLt; omega⟩
   obtain ⟨g, ⟨hlg, hgA⟩, hgL, hgmin⟩ : ∃ g, (l ≤ g ∧ ¬ ∃ v ∈ A, v.val = g) ∧ g ≤ L ∧
       ∀ p, l ≤ p → p < g → ∃ v ∈ A, v.val = p :=
     ⟨Nat.find hex, Nat.find_spec hex,
-      Nat.find_min' hex ⟨by omega, fun ⟨v, _, hv⟩ ↦ by have := v.2; omega⟩,
+      Nat.find_min' hex ⟨by omega, fun ⟨v, _, hv⟩ ↦ by have := v.isLt; omega⟩,
       fun p hlp hpg ↦ by
         by_contra h
         exact Nat.find_min hex hpg ⟨hlp, h⟩⟩
@@ -354,7 +354,7 @@ theorem exists_interval_subset_boundaryEdges_sdiff_ssubset {A : Finset (Fin L)}
         apply hA
         rw [Finset.eq_univ_iff_forall]
         intro v
-        exact hIA (mem_interval.mpr ⟨by omega, by have := v.2; omega⟩)
+        exact hIA (mem_interval.mpr ⟨by omega, by have := v.isLt; omega⟩)
       refine ⟨l - 1, ?_, ?_⟩
       · rw [mem_boundaryEdges]
         refine ⟨by omega, fun h ↦ ?_⟩
@@ -389,16 +389,16 @@ theorem exists_interval_subset_boundaryEdges_sdiff_ssubset {A : Finset (Fin L)}
 /-- The number of supports of range `R` crossing a region is at most `2^{2R}` times the number
 of its boundary edges. The region need not be an interval. -/
 theorem card_crossingTerms_le_mul_card_boundaryEdges (L R : ℕ) (D : Finset (Fin L)) :
-    (crossingTerms (fun X : ChainSupport L R ↦ X.1) D).card ≤
+    (crossingTerms (fun X : ChainSupport L R ↦ X.val) D).card ≤
       2 ^ (2 * R) * (boundaryEdges L D).card := by
   classical
   let W (p : ℕ) := interval L (p + 1 - R) (p + 1 + R)
-  let F (p : ℕ) := Finset.univ.filter (fun X : ChainSupport L R ↦ X.1 ⊆ W p)
-  have hcover : crossingTerms (fun X : ChainSupport L R ↦ X.1) D ⊆
+  let F (p : ℕ) := Finset.univ.filter (fun X : ChainSupport L R ↦ X.val ⊆ W p)
+  have hcover : crossingTerms (fun X : ChainSupport L R ↦ X.val) D ⊆
       (boundaryEdges L D).biUnion F := by
     intro X hX
     simp only [crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
-    obtain ⟨p, hp, hsub⟩ := X.2.exists_boundary_window_of_split hX
+    obtain ⟨p, hp, hsub⟩ := X.property.exists_boundary_window_of_split hX
     exact Finset.mem_biUnion.mpr ⟨p, hp, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub⟩⟩
   have hcard (p : ℕ) : (F p).card ≤ 2 ^ (2 * R) :=
     card_filter_subset_le_pow_of_card_le
@@ -461,9 +461,10 @@ theorem card_filter_mem_bond_le_two (s : Finset (Fin (L - 1))) (x : Fin L) :
 /-- A range-one support is the interval starting at its least site, with length equal to its
 cardinality, which is one or two. -/
 private theorem chainSupport_range_one_eq_interval (X : ChainSupport L 1) :
-    X.1 = interval L (X.1.min' X.2.1).val ((X.1.min' X.2.1).val + X.1.card) := by
+    X.val = interval L (X.val.min' X.property.1).val
+      ((X.val.min' X.property.1).val + X.val.card) := by
   classical
-  by_cases hone : X.1.card = 1
+  by_cases hone : X.val.card = 1
   · obtain ⟨x, hx⟩ := Finset.card_eq_one.mp hone
     simp only [hx, Finset.min'_singleton, Finset.card_singleton]
     ext i
@@ -473,20 +474,20 @@ private theorem chainSupport_range_one_eq_interval (X : ChainSupport L 1) :
       omega
     · intro hi
       exact Fin.ext (by omega)
-  · have htwo : X.1.card = 2 := by
-      have := X.2.card_le
-      have := X.2.1.card_pos
+  · have htwo : X.val.card = 2 := by
+      have := X.property.card_le
+      have := X.property.1.card_pos
       omega
-    obtain ⟨a, ha, hXa⟩ := X.2.exists_eq_interval_of_card_eq htwo
-    have haX : (⟨a, by omega⟩ : Fin L) ∈ X.1 := by
+    obtain ⟨a, ha, hXa⟩ := X.property.exists_eq_interval_of_card_eq htwo
+    have haX : (⟨a, by omega⟩ : Fin L) ∈ X.val := by
       rw [hXa]
       simp only [mem_interval]
       omega
-    have hmX := X.1.min'_mem X.2.1
-    have hmval : (X.1.min' X.2.1).val = a := by
+    have hmX := X.val.min'_mem X.property.1
+    have hmval : (X.val.min' X.property.1).val = a := by
       have hlow := (mem_interval.mp ((Finset.ext_iff.mp hXa _).mp hmX)).1
-      have hupp := Finset.min'_le X.1 _ haX
-      change (X.1.min' X.2.1).val ≤ a at hupp
+      have hupp := Finset.min'_le X.val _ haX
+      change (X.val.min' X.property.1).val ≤ a at hupp
       omega
     simpa only [hmval, htwo, Nat.add_assoc] using hXa
 
@@ -494,16 +495,16 @@ private theorem chainSupport_range_one_eq_interval (X : ChainSupport L 1) :
 theorem card_chainSupport_range_one_le (L : ℕ) : Fintype.card (ChainSupport L 1) ≤ 2 * L := by
   classical
   let f : ChainSupport L 1 → Fin L × Fin 2 := fun X ↦
-    (X.1.min' X.2.1, ⟨X.1.card - 1, by have := X.2.card_le; omega⟩)
+    (X.val.min' X.property.1, ⟨X.val.card - 1, by have := X.property.card_le; omega⟩)
   have hf : Function.Injective f := by
     intro X Y h
     have hm := congrArg Prod.fst h
     have hc := congrArg (fun p ↦ p.2.val) h
-    change X.1.min' X.2.1 = Y.1.min' Y.2.1 at hm
-    change X.1.card - 1 = Y.1.card - 1 at hc
-    have hcard : X.1.card = Y.1.card := by
-      have := X.2.1.card_pos
-      have := Y.2.1.card_pos
+    change X.val.min' X.property.1 = Y.val.min' Y.property.1 at hm
+    change X.val.card - 1 = Y.val.card - 1 at hc
+    have hcard : X.val.card = Y.val.card := by
+      have := X.property.1.card_pos
+      have := Y.property.1.card_pos
       omega
     apply Subtype.ext
     rw [chainSupport_range_one_eq_interval X, chainSupport_range_one_eq_interval Y, hm, hcard]

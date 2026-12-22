@@ -63,7 +63,7 @@ theorem finite_window_envelope_le {M R xi w : ℝ}
       (R + M + xi + 1) / (2 * xi) + 1 :=
     (Nat.ceil_lt_add_one (by positivity : 0 ≤ (R + M + xi + 1) / (2 * xi))).le
   have hxiSq : xi ^ 2 ≤ xi := by
-    nlinarith only [mul_le_mul_of_nonneg_left hxi1 hxi.le]
+    linarith only [mul_le_mul_of_nonneg_left hxi1 hxi.le]
   have hnum : (⌈(R + M + xi + 1) / (2 * xi)⌉₊ : ℝ) * (2 * xi) ^ 2 ≤
       2 * xi * (R + M + 4) := by
     calc
@@ -72,7 +72,7 @@ theorem finite_window_envelope_le {M R xi w : ℝ}
       _ = 2 * xi * (R + M + 1) + 6 * xi ^ 2 := by
         field_simp [hxi.ne']
         ring
-      _ ≤ 2 * xi * (R + M + 4) := by nlinarith only [hxiSq]
+      _ ≤ 2 * xi * (R + M + 4) := by linarith only [hxiSq]
   have hden : w ^ 2 ≤ (w + xi) ^ 2 :=
     pow_le_pow_left₀ hw.le (le_add_of_nonneg_right hxi.le) 2
   exact (div_le_div_of_nonneg_right hnum (sq_pos_of_pos (add_pos hw hxi)).le).trans
@@ -91,7 +91,7 @@ theorem finite_window_envelope_le_half_of_precision {M R xi w beta : ℝ}
     (le_div_iff₀ (by positivity : 0 < 4 * (R + M + 4))).mp hbudget
   refine (finite_window_envelope_le hM hR hxi hxi1 hw).trans ?_
   apply (div_le_iff₀ (sq_pos_of_pos hw)).mpr
-  nlinarith only [hbudget']
+  linarith only [hbudget']
 
 /-- A positive precision can be chosen before the actual norm and cutoff.
 The same ceiling controls every finite window in the prescribed range.
@@ -162,7 +162,7 @@ lemma spectral_window_count_bound (eta xi : ℝ) (heta : 0 ≤ eta)
       mul_le_mul_of_nonneg_right hc (sq_nonneg _)
     _ = 2 * eta * xi + 4 * xi ^ 2 := by field_simp; ring
     _ ≤ 2 * (eta + 2) * xi := by
-      nlinarith only [mul_nonneg hxi.le (sub_nonneg.mpr hxi1)]
+      linarith only [mul_nonneg hxi.le (sub_nonneg.mpr hxi1)]
 
 /-- The common scalar counting budget for a centered lower energy at most
 four. Auxiliary to ALVV, arXiv:1602.08828v2, `lem:hard-trunc`,
@@ -178,7 +178,7 @@ lemma spectral_window_budget_bound
     _ ≤ 2 * (E0 + eta + 2) * xi :=
       spectral_window_count_bound (E0 + eta) xi (add_nonneg hE0 heta) hxi hxi1
     _ ≤ 2 * (6 + eta) * xi := by
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hE04) hxi.le]
+      linarith only [mul_nonneg (sub_nonneg.mpr hE04) hxi.le]
     _ ≤ delta * w ^ 2 := hsmall
     _ ≤ delta * (w + xi) ^ 2 := by gcongr; linarith only [hxi]
 

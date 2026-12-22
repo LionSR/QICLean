@@ -318,7 +318,7 @@ theorem stripProduct_left (U V : unitary (Matrix ι ι ℂ))
     ‖stripProduct U V p r s t z‖ ≤ 1 := by
   have hs := norm_power_imaginary U p ((s : ℂ) * z) (by simp [hz])
   have ht := norm_power_imaginary V r ((t : ℂ) * z) (by simp [hz])
-  exact (norm_mul_le _ _).trans (by nlinarith only [mul_le_mul hs ht (norm_nonneg _) zero_le_one])
+  exact (norm_mul_le _ _).trans (by linarith only [mul_le_mul hs ht (norm_nonneg _) zero_le_one])
 
 theorem stripProduct_right (U V : unitary (Matrix ι ι ℂ))
     (p r : ι → ℝ) (s t : ℝ) (z : ℂ) (hz : z.re = 1) :
@@ -347,7 +347,7 @@ theorem norm_power_strip (U : unitary (Matrix ι ι ℂ)) (p : ι → ℝ)
       apply Real.exp_le_exp.mpr
       have hh := mul_le_mul_of_nonneg_right (le_abs_self (s * Real.log (p i))) hz0
       have ht := mul_le_mul_of_nonneg_left hz1 (abs_nonneg (s * Real.log (p i)))
-      nlinarith only [hh, ht]
+      linarith only [hh, ht]
   apply (NonUnitalStarAlgHom.norm_apply_le (SpectralCurve.spectralHom U) _).trans
   apply (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg (fun i hi => Real.exp_nonneg _))).mpr
   intro i

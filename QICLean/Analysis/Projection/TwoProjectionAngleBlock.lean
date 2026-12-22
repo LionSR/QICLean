@@ -154,7 +154,7 @@ theorem exists_orthonormal_angle_block {P Q : E →ₗ[ℂ] E}
     angleDefect_block hP hQ hxP hxnorm hxEig
   have hdNorm : ‖d‖ = a := by
     have hda : ‖d‖ ^ 2 = a ^ 2 := by simpa [d, haSq] using hdNormSq
-    nlinarith [norm_nonneg d]
+    nlinarith only [hapos, haSq, hdNormSq, norm_nonneg d]
   refine ⟨((a⁻¹ : ℝ) : ℂ) • d, ?_, ?_, ?_, ?_, ?_⟩
   · rw [map_smul, hdP, smul_zero]
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_of_pos hapos,

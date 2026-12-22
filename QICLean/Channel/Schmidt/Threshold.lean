@@ -95,7 +95,7 @@ theorem norm_inner_le_of_posSemidef_smul_one_sub_leftMarginal {c : ℝ} (hc : 0 
     simp only [Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re,
       Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero] at hre
     have hk : (C.rank : ℝ) ≤ k := by exact_mod_cast hψ
-    nlinarith
+    nlinarith only [hc, hre, hk]
   calc ‖inner ℂ φ ψ‖ = ‖inner ℂ (leftApply R φ) ψ‖ := by rw [hswap]
     _ ≤ ‖leftApply R φ‖ * ‖ψ‖ := norm_inner_le_norm _ _
     _ ≤ √(c * k) * ‖ψ‖ := by

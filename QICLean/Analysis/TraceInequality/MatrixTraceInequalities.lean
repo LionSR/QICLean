@@ -172,9 +172,9 @@ theorem IsHermitian.posSemidef_of_trace_re_nonneg_of_card_sub_one_mul_trace_sq_r
     dsimp [total, rest]
     exact (Finset.add_sum_erase Finset.univ lam (Finset.mem_univ i)).symm
   have htotal_lt_rest : total < rest := by
-    nlinarith
+    linarith
   have htotal_sq_lt_rest_sq : total ^ 2 < rest ^ 2 := by
-    nlinarith
+    nlinarith only [htrace_nonneg, htrace, hi_neg, hsplit]
   have hcauchy :
       rest ^ 2 ≤ ((Finset.univ.erase i).card : ℝ) *
         ∑ j ∈ Finset.univ.erase i, lam j ^ 2 := by

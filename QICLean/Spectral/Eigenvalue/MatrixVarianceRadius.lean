@@ -176,7 +176,7 @@ theorem rightEnergy_centered_le_rightVariance_of_maximizer (A : Mat) {ρ : Mat}
   have ht' : t ≤ 1 := (div_le_iff₀ hden).mpr (by linarith)
   have hrelation : t * (2 * (a + b)) = a := div_mul_cancel₀ _ hden.ne'
   have htb : t * b < a := by
-    nlinarith only [hrelation, mul_pos ht ha, mul_nonneg ht.le hb]
+    linarith only [hrelation, mul_pos ht ha, mul_nonneg ht.le hb]
   have hlt : 0 < t * (a - t * b) := mul_pos ht (sub_pos.mpr htb)
   have hq := hmax ((1 - t) • ρ + t • σ) (density_mix hρ hσ ht.le ht')
   rw [rightVariance_density_mix_centered A hρ hσ ht.le ht'] at hq
@@ -276,11 +276,11 @@ theorem existsUnique_min_rightVariance_scalar (hd : 0 < d) (A : Mat) :
   · have hb := hs z
     rw [← heq] at hb
     exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-      (by nlinarith [sq_nonneg ‖(A * ρ).trace - z‖])
+      (by linarith [sq_nonneg ‖(A * ρ).trace - z‖])
   · have hb := hs z
     rw [← heq] at hb
     have hu := pow_le_pow_left₀ (norm_nonneg _) (hz (A * ρ).trace) 2
-    have hzero : ‖(A * ρ).trace - z‖ = 0 := by nlinarith [norm_nonneg ((A * ρ).trace - z)]
+    have hzero : ‖(A * ρ).trace - z‖ = 0 := by nlinarith only [hb, hu]
     exact (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
 
 end Matrix

@@ -262,7 +262,7 @@ theorem apply_projection_eq_one_of_le_of_apply_eq_zero
   have hqzero : f (1 - p) = 0 := by
     apply Complex.ext
     · change (f (1 - p)).re = 0
-      nlinarith [(Complex.nonneg_iff.mp hq).1]
+      nlinarith only [hκ, hreal, (Complex.nonneg_iff.mp hq).1]
     · exact (Complex.nonneg_iff.mp hq).2.symm
   exact (sub_eq_zero.mp (by simpa only [map_sub, hf1] using hqzero)).symm
 

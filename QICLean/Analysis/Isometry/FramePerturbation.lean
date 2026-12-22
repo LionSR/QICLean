@@ -49,7 +49,7 @@ theorem l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one {m n : Type*}
     rw [← Matrix.diagonal_one, Matrix.l2_opNorm_diagonal]
     exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ => by simp
   have h2 : ‖L‖ * ‖L‖ ≤ 1 := by rw [← Matrix.l2_opNorm_conjTranspose_mul_self, h]; exact h1
-  nlinarith [norm_nonneg L]
+  nlinarith only [h2]
 
 /-- Composition of rectangular operator-norm contractions is a contraction.
 This packages the repeated pullback estimate in trace-norm duality. -/

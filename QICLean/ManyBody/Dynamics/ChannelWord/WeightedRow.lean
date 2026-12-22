@@ -305,7 +305,7 @@ theorem sum_graphChannelEventKernel_mul_exp_le
         simp [mul_comm]
       _ ≤ v l := by
         dsimp [v]
-        nlinarith [hball (a i) l, Real.exp_pos (-(b / 2 * (l : ℝ) ^ α))]
+        nlinarith only [hball (a i) l, Real.exp_pos (-(b / 2 * (l : ℝ) ^ α))]
   have hanchors (l : ℕ) :
       ((Finset.univ.filter fun i : κ => y ∈ ManyBody.graphBall G (a i) l).card : ℝ) ≤
         μ * K * ((l : ℝ) + 1) ^ 2 := by

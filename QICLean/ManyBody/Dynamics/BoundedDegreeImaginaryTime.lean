@@ -258,7 +258,7 @@ theorem norm_commutator_iterate_le_weighted (Φ : Interaction X T) (s : Finset �
   have hR : ∑ i ∈ E, ‖Φ.term i‖ ≤ g * k := by
     refine (Finset.sum_filter_not_disjoint_le T (fun i ↦ norm_nonneg _) hg S₀).trans ?_
     have : (S₀.card : ℝ) ≤ k := by exact_mod_cast hS₀
-    nlinarith
+    nlinarith only [hg0, this]
   refine (norm_commutator_iterate_le_prod Φ s hpos hk hg hg0 E hE m).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg O))
   have hprod : ∏ j ∈ Finset.range m, (g * k + j * (g * k)) =

@@ -143,11 +143,12 @@ theorem integral_pi_mul_sq_div_sinh_sq_le : ∫ t : ℝ, π * t ^ 2 / Real.sinh 
       (by rw [integral_const_mul, integral_tail_exp_neg_mul_abs Real.pi_pos (by norm_num),
             mul_one]; ring)
   have hpi3 : (3 : ℝ) < π := Real.pi_gt_three; have h1 : Real.exp (-π) ≤ 1 / 8 := by
-    have h := Real.sum_le_exp_of_nonneg Real.pi_pos.le 3
-    simp [Finset.sum_range_succ, Nat.factorial] at h
-    rw [Real.exp_neg, one_div]; exact inv_anti₀ (by norm_num) (by nlinarith)
+    have h : 1 + π + π ^ 2 / 2 ≤ Real.exp π := by
+      simpa [Finset.sum_range_succ, Nat.factorial] using
+        Real.sum_le_exp_of_nonneg Real.pi_pos.le 3
+    rw [Real.exp_neg, one_div]; exact inv_anti₀ (by norm_num) (by nlinarith only [hpi3, h])
   have htail2 : 64 * Real.exp (-π) / π ^ 2 ≤ 8 / 9 :=
-    (show 64 * Real.exp (-π) / π ^ 2 ≤ 64 * (1 / 8) / 9 by gcongr; nlinarith).trans_eq
+    (show 64 * Real.exp (-π) / π ^ 2 ≤ 64 * (1 / 8) / 9 by gcongr; nlinarith only [hpi3]).trans_eq
       (by norm_num)
   linarith [show 2 / π ≤ 2 / 3 by gcongr]
 
@@ -236,7 +237,7 @@ private lemma stripHolomorphicKernel_re {z : ℂ} (hz0 : 0 < z.re) (hz1 : z.re <
         dsimp [r, s]; rw [← Real.exp_add, ← Real.exp_add, sq, ← Real.exp_add]; congr 1; ring
       have h2 : r * s * Real.exp (-(2 * π * (t - z.im))) = s ^ 2 := by
         dsimp [r, s]; rw [← Real.exp_add, ← Real.exp_add, sq, ← Real.exp_add]; congr 1; ring
-      rw [Real.cosh_eq]; nlinarith [Real.cos_sq_add_sin_sq θ]]
+      rw [Real.cosh_eq]; nlinarith only [h1, h2, Real.cos_sq_add_sin_sq θ]]
   have hr : r ≠ 0 := (Real.exp_pos _).ne'; have hs : s ≠ 0 := (Real.exp_pos _).ne'
   dsimp only [stripPoissonKernel, r, θ]
   field_simp [hr, hs, (cosh_sub_cos_pos hz0 hz1 (t - z.im)).ne']
@@ -365,7 +366,7 @@ theorem integral_stripPoissonKernel {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1 / 2) :
     rw [show 1 + ((E - Real.cos θ) / Real.sin θ) ^ 2 =
         2 * E * (Real.cosh (2 * π * t) - Real.cos θ) / Real.sin θ ^ 2 by
       rw [Real.cosh_eq, Real.exp_neg]; field_simp [hsin.ne', hE.ne']
-      nlinarith [Real.sin_sq_add_cos_sq θ]]
+      nlinarith only [hE, Real.sin_sq_add_cos_sq θ]]
     dsimp only [stripPoissonKernel, θ]
     field_simp [hsin.ne', hE.ne', (cosh_sub_cos_pos hx0 hx1 t).ne', Real.pi_pos.ne']
   have htop : Tendsto F atTop (𝓝 (1 / 2)) := by
@@ -383,7 +384,7 @@ theorem integral_stripPoissonKernel {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1 / 2) :
       rw [show (0 - Real.cos θ) / Real.sin θ = Real.tan (θ - π / 2) by
         rw [Real.tan_eq_sin_div_cos, show θ - π / 2 = -(π / 2 - θ) by ring,
           Real.sin_neg, Real.cos_neg, Real.sin_pi_div_two_sub, Real.cos_pi_div_two_sub]; ring]
-      exact Real.arctan_tan (by dsimp [θ]; nlinarith [Real.pi_pos])
+      exact Real.arctan_tan (by dsimp [θ]; nlinarith only [hx0, Real.pi_pos])
         (by dsimp [θ]; nlinarith [Real.pi_pos]),
       show (1 / π) * (θ - π / 2) = 2 * x - 1 / 2 by dsimp [θ]; field_simp [Real.pi_pos.ne']] at h
   linarith [MeasureTheory.integral_of_hasDerivAt_of_tendsto hderiv
@@ -495,8 +496,9 @@ private lemma stripPoisson_left_edge_approx {g : ℝ → ℝ} (hg_cont : Continu
         exact (abs_le.mpr hs).trans_lt (by dsimp [δ]; linarith [min_le_left δ₀ 1]))
     rw [Real.dist_eq] at hc; linarith [neg_abs_le (g (s + y) - g y)]
   have h1 : g y * (1 - A) ≤ η / 2 := (mul_le_mul (hg_bdd y) h1mA (sub_nonneg.mpr hA_le1) hG0).trans
-    (by rw [mul_div_assoc', div_le_div_iff₀ (by linarith) (by norm_num)]; nlinarith)
-  nlinarith [setIntegral_le_integral hint_prod (s := Set.Icc (-δ) δ)
+    (by rw [mul_div_assoc', div_le_div_iff₀ (by linarith) (by norm_num)]; linarith)
+  nlinarith only [hη, hA_le1, hlow, h1,
+    setIntegral_le_integral hint_prod (s := Set.Icc (-δ) δ)
     (ae_of_all _ fun s ↦ mul_nonneg (stripPoissonKernel_pos hx0 hx1 s).le (hg_nonneg _))]
 
 private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B G x δ : ℝ}
@@ -516,7 +518,7 @@ private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B 
   have hR_ge1 : 1 ≤ R := by dsimp [R]; linarith [div_nonneg (Real.log_nonneg hB₁_ge1) hδ.le]
   have hR_damp : B₁ * Real.exp (δ / 4 - δ * R ^ 2) ≤ 1 := by
     have h1 := mul_le_mul_of_nonneg_left
-      (show 1 / 4 + Real.log B₁ / δ ≤ R ^ 2 by dsimp [R] at hR_ge1 ⊢; nlinarith) hδ.le
+      (show 1 / 4 + Real.log B₁ / δ ≤ R ^ 2 by dsimp [R] at hR_ge1 ⊢; nlinarith only) hδ.le
     rw [show δ * (1 / 4 + Real.log B₁ / δ) = δ / 4 + Real.log B₁ by field_simp [hδ.ne']] at h1
     exact (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith :
       δ / 4 - δ * R ^ 2 ≤ -Real.log B₁)) (by linarith)).trans_eq
@@ -545,7 +547,7 @@ private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B 
   have hdamp_strip : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 / 2 →
       ‖exp ((δ : ℂ) * z ^ 2)‖ ≤ Real.exp (δ / 4) := fun z h0 h1 ↦ by
     rw [hdamp_norm]; exact Real.exp_le_exp.mpr
-      (by nlinarith [sq_nonneg z.im, hδ, show z.re ^ 2 ≤ 1 / 4 by nlinarith])
+      (by nlinarith only [hδ, show z.re ^ 2 ≤ 1 / 4 by nlinarith])
   have hF_bd : ∀ z : ℂ, 0 < z.re → z.re < 1 / 2 → ‖F z‖ ≤ B₁ := fun z hz0 hz1 ↦ by
     dsimp [F]; rw [norm_mul, Complex.norm_exp, neg_re]
     exact (mul_le_mul ((hB z hz0.le hz1.le).trans (le_max_left B 1))

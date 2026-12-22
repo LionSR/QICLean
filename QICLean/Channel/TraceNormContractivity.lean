@@ -218,7 +218,7 @@ theorem traceNorm_map_le_of_positive_of_scaledTrace {c : ℝ}
     rwa [map_neg, CFC.posPart_neg, CFC.posPart_neg] at h
   rw [hX.traceNorm_eq_re_trace_posPart_add_negPart,
     hH.traceNorm_eq_re_trace_posPart_add_negPart]
-  nlinarith
+  linarith
 
 /-! ### Quantum Doeblin theorem (Wolf Theorem 8.17) -/
 

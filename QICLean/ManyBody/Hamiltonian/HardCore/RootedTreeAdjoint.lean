@@ -130,7 +130,7 @@ theorem incidenceMatrix_adjoint_norm_ge (a : ℝ) (y : Edge b L → ℂ) :
   calc
     _ ≤ ‖J‖ - ‖(a : ℂ) • P‖ := by
       rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, hJ]
-      nlinarith [mul_le_mul_of_nonneg_left hP (abs_nonneg a)]
+      linarith [mul_le_mul_of_nonneg_left hP (abs_nonneg a)]
     _ ≤ ‖J - (a : ℂ) • P‖ := norm_sub_norm_le _ _
 
 /-- For the Hastings tree the adjoint is bounded below by `7/8`. -/

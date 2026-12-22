@@ -172,7 +172,7 @@ theorem hsSquare_add_three (A B C : Matrix ι ι ℂ) :
       linarith only [norm_add_le (a + b) c, norm_add_le a b]
     have h2 : ‖a + b + c‖ ^ 2 ≤ (‖a‖ + ‖b‖ + ‖c‖) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) h 2
-    nlinarith only [h2, sq_nonneg (‖a‖ - ‖b‖), sq_nonneg (‖a‖ - ‖c‖), sq_nonneg (‖b‖ - ‖c‖)]
+    linarith only [h2, sq_nonneg (‖a‖ - ‖b‖), sq_nonneg (‖a‖ - ‖c‖), sq_nonneg (‖b‖ - ‖c‖)]
   calc
     _ ≤ ∑ i, ∑ j, 3 * (‖A i j‖ ^ 2 + ‖B i j‖ ^ 2 + ‖C i j‖ ^ 2) := by
       apply Finset.sum_le_sum
@@ -185,7 +185,7 @@ theorem hsSquare_unitary_sub (U V : unitary (Matrix ι ι ℂ)) (A : Matrix ι �
     hsSquare (((U : Matrix ι ι ℂ) - (V : Matrix ι ι ℂ)) * A) ≤ 4 * hsSquare A := by
   have hh (a b : ℂ) : ‖a - b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
     have h := pow_le_pow_left₀ (norm_nonneg (a - b)) (norm_sub_le a b) 2
-    nlinarith only [h, sq_nonneg (‖a‖ - ‖b‖)]
+    linarith only [h, sq_nonneg (‖a‖ - ‖b‖)]
   have hg : hsSquare (((U : Matrix ι ι ℂ) - (V : Matrix ι ι ℂ)) * A) ≤
       2 * (hsSquare ((U : Matrix ι ι ℂ) * A) + hsSquare ((V : Matrix ι ι ℂ) * A)) := by
     rw [sub_mul]
@@ -227,7 +227,7 @@ theorem phase_transfer (U V W : unitary (Matrix ι ι ℂ)) (p q s : ι → ℝ)
   change hsSquare ((B - A) * T) ≤ _ at hthird
   change hsSquare ((C - A) * R) ≤ _
   rw [he]
-  nlinarith only [hin, hfirst, hsecond, hthird]
+  linarith only [hin, hfirst, hsecond, hthird]
 
 end MatrixInterpolation
 

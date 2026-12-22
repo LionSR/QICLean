@@ -93,7 +93,7 @@ theorem le_scaleRecurrenceConst_mul_rpow (hF : Monotone F) (hM : 2 ≤ M)
     have hMj : 0 ≤ K / (lam - M) * (M : ℝ) ^ j := by positivity
     have hF1 := (le_abs_self (F 1)).trans hB
     have hlj : 0 ≤ lam ^ j := by positivity
-    nlinarith
+    nlinarith only [h, hMj, hF1, hlj]
   -- `λ^j = (M^j)^e`
   have hrpow (j : ℕ) : lam ^ j = ((M : ℝ) ^ j) ^ e := by
     rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul (by positivity),

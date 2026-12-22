@@ -103,7 +103,7 @@ theorem abs_profileDeriv_le_mul_abs {p : ℕ} (hp : 1 ≤ p) (n : ℕ) (u : ℝ)
   · have hw := one_sub_sq_pos hu
     rw [abs_of_pos hw]
     calc (1 - u ^ 2) ^ (p * (n + 1) - n) ≤ (1 - u ^ 2) ^ 1 :=
-          pow_le_pow_of_le_one hw.le (by nlinarith [sq_nonneg u]) (by omega)
+          pow_le_pow_of_le_one hw.le (by linarith [sq_nonneg u]) (by omega)
       _ = 1 - u ^ 2 := pow_one _
   · exact abs_nonneg _
 
@@ -254,7 +254,7 @@ theorem spectralCutoff_le_one (p : ℕ) {δ : ℝ} (hδ : 0 < δ) (ω : ℝ) :
   split_ifs with h
   · have hu : |ω / δ| < 1 := by rwa [abs_div, abs_of_pos hδ, div_lt_one hδ]
     have hw := one_sub_sq_pos hu
-    have hw1 : (1 - (ω / δ) ^ 2) ^ p ≤ 1 := pow_le_one₀ hw.le (by nlinarith [sq_nonneg (ω / δ)])
+    have hw1 : (1 - (ω / δ) ^ 2) ^ p ≤ 1 := pow_le_one₀ hw.le (by linarith [sq_nonneg (ω / δ)])
     have hpos : 0 < (1 - (ω / δ) ^ 2) ^ p := by positivity
     have : 1 ≤ ((1 - (ω / δ) ^ 2) ^ p)⁻¹ := by rw [le_inv_comm₀ one_pos hpos, inv_one]; exact hw1
     rw [← Real.exp_add]
@@ -288,7 +288,7 @@ theorem abs_iteratedDeriv_spectralCutoff_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} 
   split_ifs with hu
   · have hw := one_sub_sq_pos hu
     calc derivConst p n k * (1 - (δ⁻¹ * ω) ^ 2) ^ (p * k - n) ≤ derivConst p n k * 1 := by
-          gcongr; exact pow_le_one₀ hw.le (by nlinarith [sq_nonneg (δ⁻¹ * ω)])
+          gcongr; exact pow_le_one₀ hw.le (by linarith [sq_nonneg (δ⁻¹ * ω)])
       _ = derivConst p n k := mul_one _
   · simpa using hc
 

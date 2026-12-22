@@ -55,7 +55,7 @@ TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem amplificationRounds_le (r : ℕ) : amplificationRounds r ≤ r := by
   rw [amplificationRounds, Nat.ceil_le]
   have h := mul_le_mul_of_nonneg_right Real.pi_le_four (Nat.cast_nonneg r : 0 ≤ (r : ℝ))
-  nlinarith
+  linarith
 
 /-- The exact-amplification angle is positive.
 Source: Section 5 of
@@ -86,7 +86,7 @@ theorem amplificationAngle_le_inv (r : ℕ) (hr : 0 < r) :
   unfold amplificationAngle
   rw [← one_div (r : ℝ)]
   apply (div_le_div_iff₀ (by positivity) hr₀).mpr
-  nlinarith
+  linarith
 
 /-- The chosen success amplitude is positive and at most the original
 amplitude `1 / r`.

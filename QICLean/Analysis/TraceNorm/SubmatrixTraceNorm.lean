@@ -94,7 +94,7 @@ theorem traceNorm_submatrix_le_half_trace_sum
   refine (traceNorm_submatrix_le_sqrt_trace hP f g).trans ?_
   have hff := Complex.nonneg_iff.mp (hP.submatrix f).trace_nonneg
   have hgg := Complex.nonneg_iff.mp (hP.submatrix g).trace_nonneg
-  nlinarith [Real.sq_sqrt hff.1, Real.sq_sqrt hgg.1,
+  linarith [Real.sq_sqrt hff.1, Real.sq_sqrt hgg.1,
     sq_nonneg (Real.sqrt (P.submatrix f f).trace.re - Real.sqrt (P.submatrix g g).trace.re)]
 
 /-- A rectangular matrix unit has nuclear norm one, also when the row and

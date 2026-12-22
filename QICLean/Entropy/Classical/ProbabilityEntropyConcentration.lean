@@ -88,6 +88,6 @@ theorem probabilityEntropy_le_log_card_add_tail {Z : Type*} [Fintype Z]
   have hsecond := mul_le_mul_of_nonneg_left hlogc ht
   have hthird := mul_le_mul_of_nonneg_right hε (Real.log_natCast_nonneg (Fintype.card Z))
   have hbinary := Real.binEntropy_le_log_two (p := ∑ z ∈ sᶜ, p z)
-  nlinarith only [hbound, hfirst, hsecond, hthird, hbinary]
+  linarith only [hbound, hfirst, hsecond, hthird, hbinary]
 
 end Entropy

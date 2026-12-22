@@ -179,7 +179,7 @@ theorem PosSemidef.trace_re_eq_one_iff_isRankOneOrthogonalProjection
       have hi := congrFun
         (Fintype.sum_eq_zero_iff_of_nonneg hterm_nonneg |>.mp hsum_term) i
       have hi' : lam i * (1 - lam i) = 0 := by simpa using hi
-      nlinarith
+      linarith
     have hidem : P * P = P := by
       let U := hP.isHermitian.eigenvectorUnitary
       let Δ : Matrix (Fin D) (Fin D) ℂ :=

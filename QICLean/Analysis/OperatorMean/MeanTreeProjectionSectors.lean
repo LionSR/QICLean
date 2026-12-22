@@ -268,7 +268,7 @@ theorem re_dotProduct_log_eval_ge_of_projection_mass {P : Matrix n n ℂ}
   change 0 ≤ (star v ⬝ᵥ (CFC.log (T.eval A) *ᵥ v)).re -
     (Real.log b * (1 - (star v ⬝ᵥ (P *ᵥ v)).re) +
       ell * (star v ⬝ᵥ (P *ᵥ v)).re) at hreal
-  nlinarith only [hreal, hmass']
+  linarith only [hreal, hmass']
 
 end Matrix.MeanTree
 end

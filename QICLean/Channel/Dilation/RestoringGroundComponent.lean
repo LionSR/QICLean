@@ -325,6 +325,6 @@ theorem restoringGroundComponent_norm_le_one [DecidableEq Z]
   have h := restoringGroundComponent_trace_chain E p hp sBlank xBlank hs hx Ω hΩ
     hQ hρQ hT hdiag
   have hsq := h.1.trans (h.2.1.trans h.2.2)
-  nlinarith [norm_nonneg (restoringGroundComponent E p sBlank xBlank Q T Ω)]
+  nlinarith only [hsq]
 
 end Entropy

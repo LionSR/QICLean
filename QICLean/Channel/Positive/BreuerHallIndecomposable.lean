@@ -615,7 +615,7 @@ theorem not_posSemidef_tensorMapId_breuerHallMap_witness (hd : 2 < d)
   have hd' : (2 : ℝ) < d := by exact_mod_cast hd
   have hpos : (0 : ℝ) < (d - 2) * d :=
     mul_pos (sub_pos.mpr hd') (lt_trans two_pos hd')
-  nlinarith
+  linarith
 
 /-- **Wolf Chapter 3, Example 3.1 (indecomposability).** For an antisymmetric unitary `U`
 in dimension `d > 2`, the Breuer-Hall map is not decomposable: the witness state

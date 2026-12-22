@@ -143,7 +143,7 @@ private theorem orderedNorm_propagator_mul_differenceOp_comm_BC_term
         calc ‖u * K.term Z - K.term Z * u‖
             ≤ ‖u * K.term Z‖ + ‖K.term Z * u‖ := norm_sub_le _ _
           _ ≤ ‖u‖ * ‖K.term Z‖ + ‖K.term Z‖ * ‖u‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-          _ ≤ 1 * ‖K.term Z‖ + ‖K.term Z‖ * 1 := by nlinarith [norm_nonneg (K.term Z)]
+          _ ≤ 1 * ‖K.term Z‖ + ‖K.term Z‖ * 1 := by nlinarith only [hu1, norm_nonneg (K.term Z)]
           _ = 2 * ‖K.term Z‖ := by ring
       obtain ⟨n, c, w, hw_s, hw_u, heq, hcsum⟩ := exists_onsite_unitary_expansion Z hcomm_s
       have hcsum' : ∑ k, ‖c k‖ ≤ 2 * localExpansionFactor D d r_H * ‖K.term Z‖ := by
@@ -385,7 +385,8 @@ private theorem orderedNorm_propagator_mul_differenceOp_comm_A_term
             have hM0 : (0 : ℝ) ≤ localExpansionFactor D d r_H := by
               linarith [one_le_localExpansionFactor D d r_H]
             have hfac : 2 * localExpansionFactor D d r_H ≤
-                2 * (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H := by nlinarith
+                2 * (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H := by
+                  nlinarith only [hV1, hM0]
             exact mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_right hfac (norm_nonneg _)) hG_nonneg
     · have h0 : K.term Z = 0 := K.zero_of_not_diam Z hdiam
@@ -538,7 +539,8 @@ theorem orderedNorm_propagator_mul_differenceOp_onsite_le_partialSum
             have h1 : S_BC * localityPartialPoly r_H (siteRegionDist A x - r_H) α N r +
                 S_A * (if siteRegionDist A x ≤ r_H then (1 : ℝ) else 0) ≤
                 (S_BC + S_A) * ((if siteRegionDist A x ≤ r_H then (1 : ℝ) else 0) +
-                  localityPartialPoly r_H (siteRegionDist A x - r_H) α N r) := by nlinarith
+                  localityPartialPoly r_H (siteRegionDist A x - r_H) α N r) := by
+                    nlinarith only [hS_BC_nn, hS_A_nn, hc0_nn, hP_nn]
             have h2 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hstep_nn hG_nonneg)
             linarith
         _ ≤ localityStepFactor D d r_H * J * G_t *
@@ -619,7 +621,7 @@ theorem orderedNorm_differenceOp_onsite_le
         have h1 : (1 : ℝ) ≤ Real.exp (-(μ * (siteRegionDist A x : ℝ))) *
             (Real.exp (μ * (r_H : ℝ))) ^ n := by
           rw [← Real.exp_natCast_mul, ← Real.exp_add]
-          exact Real.one_le_exp (by nlinarith)
+          exact Real.one_le_exp (by nlinarith only [hμ, hdn])
         have hpow : (α * Real.exp (μ * (r_H : ℝ)) * t) ^ n =
             (Real.exp (μ * (r_H : ℝ))) ^ n * (α * t) ^ n := by
           rw [show α * Real.exp (μ * (r_H : ℝ)) * t = Real.exp (μ * (r_H : ℝ)) * (α * t) by ring,

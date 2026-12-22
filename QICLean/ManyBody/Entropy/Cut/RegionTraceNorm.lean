@@ -70,7 +70,7 @@ private theorem tail_le_one_sub_normSq_inner {m n : Type*}
   · have hi := norm_inner_le_norm (𝕜 := ℂ) ψ φ
     rw [hψ, hφ, one_mul] at hi
     simp only [Finset.Ico_eq_empty_of_le (Nat.le_of_not_gt hD), Finset.sum_empty]
-    nlinarith [norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
+    nlinarith only [hi, norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
 
 /-- Full trace error strictly below one controls the missing normalized squared
 overlap, even for an unnormalized approximant. This follows from the optimized
@@ -96,7 +96,7 @@ theorem one_sub_normalized_overlap_le_half_pure_trace_error {n : Type*} [Fintype
     apply (div_le_one (pow_pos (norm_pos_iff.mpr hφ0) 2)).mpr
     have hi := norm_inner_le_norm (𝕜 := ℂ) ψ φ
     rw [hψ, one_mul] at hi
-    nlinarith [norm_nonneg φ, norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
+    nlinarith only [hi, norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
   exact Real.one_sub_le_half_error_of_optimizedPureTraceError_le hf hδ (hopt.trans herror)
 
 /-- A rank bound on the approximating pure vector's marginal gives a discarded

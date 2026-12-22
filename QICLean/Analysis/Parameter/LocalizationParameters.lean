@@ -67,7 +67,7 @@ private theorem one_add_mul_le_exp {T B : ℝ} (hT : 0 ≤ T) (hB : 0 ≤ B) :
   have hBexp : B ≤ Real.exp B := by linarith [Real.add_one_le_exp B]
   have hmul := mul_le_mul_of_nonneg_left hBexp hT
   have hone := Real.one_le_exp hB
-  nlinarith
+  linarith
 
 /-- Any coefficient satisfying the explicit numerical condition absorbs the
 localization error in `02-information.tex`, `lem:reset`, lines 546–554.
@@ -90,13 +90,13 @@ theorem localization_error_bound_of_parameter_constant {T₀ v μ r K b L C : �
     mul_le_mul_of_nonneg_left (Nat.le_ceil (K * B)) hμ
   have hcoefB := mul_le_mul_of_nonneg_right hcoef hB
   have hdecay : v * T₀ * B - μ * (ℓ : ℝ) ≤ -(15 + r) * B := by
-    nlinarith
+    linarith
   have hexponent :
       4 * Real.log L + B + (v * T₀ * B - μ * (ℓ : ℝ)) ≤
         -10 * b + Real.log L * (-r) := by
     have hrb := mul_nonneg hr hb
     dsimp [B] at hdecay ⊢
-    nlinarith
+    linarith
   have hlinear := one_add_mul_le_exp hT₀ hB
   have hpow : L ^ (4 : ℕ) = Real.exp (4 * Real.log L) := by
     simpa only [Nat.cast_ofNat, Real.exp_log hLpos] using (Real.exp_natCast_mul 4 (Real.log L)).symm

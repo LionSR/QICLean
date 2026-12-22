@@ -26,7 +26,7 @@ theorem close_target_positive_energy_le_nine_quarters {A rho tau : ℝ}
     (1 + 1 / (16 : ℝ)) * (2 + rho) + (1 + 16) * A * tau ≤ 9 / 4 := by
   have hmul : tau * (1024 * (A + 1)) ≤ 1 :=
     (le_div_iff₀ (by positivity : 0 < 1024 * (A + 1))).mp hsmall
-  nlinarith only [hrho, hmul, htau]
+  linarith only [hrho, hmul, htau]
 
 /-- The actual projected target remains below regional energy three
 when its initial bound is nine quarters. Scalar auxiliary to ALVV,
@@ -39,7 +39,7 @@ theorem projected_nine_quarters_energy_le_three {A delta : ℝ}
   refine ⟨hdelta1, (div_le_iff₀ (by linarith only [hdelta1] : 0 < 1 - delta)).mpr ?_⟩
   have hmul : delta * (100 * (A + 1)) ≤ 1 :=
     (le_div_iff₀ (by positivity : 0 < 100 * (A + 1))).mp hsmall
-  nlinarith only [hmul, hdelta]
+  linarith only [hmul, hdelta]
 
 end Real
 

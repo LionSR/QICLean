@@ -265,12 +265,12 @@ theorem template_layer_card_le {Ctpl : ℝ} {n s₀ : ℕ}
   have hscale : (24 : ℝ) * T.pieceCount * (s₀ + 1) ≤ n := by
     calc
       (24 : ℝ) * T.pieceCount * (s₀ + 1) ≤ Ctpl * T.pieceCount * (s₀ + 1) := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr hC)
+        linarith [mul_nonneg (sub_nonneg.mpr hC)
           (show 0 ≤ (T.pieceCount : ℝ) * (s₀ + 1) by positivity)]
       _ ≤ n := T.scale
   have hn : T.pieceCount * (24 * (s₀ + 1)) ≤ n := by
     have hn' : 24 * T.pieceCount * (s₀ + 1) ≤ n := by exact_mod_cast hscale
-    nlinarith
+    linarith
   rw [T.cover]
   calc
     (ambientDilation (Finset.univ.biUnion T.sample) j \

@@ -88,7 +88,7 @@ theorem forall_hasEigenvalue_of_scaled_comparison [FiniteDimensional ℂ E]
   simp only [LinearMap.sub_apply, LinearMap.smul_apply, inner_sub_right, inner_smul_right,
     map_sub, RCLike.re_to_complex, Complex.re_ofReal_mul, sub_nonneg] at hOv
   rw [div_mul_eq_mul_div, div_le_iff₀ hm]
-  nlinarith [mul_le_mul_of_nonneg_left hPv hκ.le]
+  linarith [mul_le_mul_of_nonneg_left hPv hκ.le]
 
 /-- **A gap transfers through a two-sided positive comparison, eigenvalue form.** If
 `a P ≤ b Q ≤ c P` for positive operators with `a, b, c > 0` and every eigenvalue of `P` other

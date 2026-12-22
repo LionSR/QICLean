@@ -106,7 +106,7 @@ lemma viable_node_sample_overlap_lower {D s Q : ℕ} (hD : 2 ≤ D) (hs : 1 ≤ 
   have hdelta' : 3 / 4 ≤ 1 - delta := by linarith only [hdelta]
   have hprod := mul_le_mul_of_nonneg_right hdelta'
     (show 0 ≤ A * (min s Q : ℕ) by positivity)
-  nlinarith only [hratio, hprod]
+  linarith only [hratio, hprod]
 
 /-- The powered suppression compensates the actual sample-or-full overlap
 at the stable polynomial dimension scale. Supporting ALVV,

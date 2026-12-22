@@ -168,7 +168,7 @@ theorem PosSemidef.exists_unitary_diagonal_clipped_of_forall_density
       lam ≤ ∑ i, p i := Finset.sum_le_sum fun i _ ↦ by
         have := hgp i
         have := mul_nonneg (hg i) hb.le
-        nlinarith
+        linarith
       _ = 1 := hp1
   refine ⟨U, s, p, lam, hU, hU', hxs, hρp, hlampos, hlamle, ?_⟩
   intro i
@@ -176,7 +176,7 @@ theorem PosSemidef.exists_unitary_diagonal_clipped_of_forall_density
   · have hgi : g i * b = p i := by simpa only [hi, zero_add] using hgp i
     have hpi : p i / lam ≤ b := (div_le_iff₀ hlampos).mpr (by
       have := mul_le_mul_of_nonneg_right (hgle i) hb.le
-      nlinarith)
+      linarith)
     rw [hi, zero_add, max_eq_right hpi]
   · have hgi : g i = lam := mul_left_cancel₀ hi (hcomp i)
     have hpi : p i / lam = s i + b := (div_eq_iff hlampos.ne').mpr (by

@@ -321,7 +321,7 @@ theorem exists_uniform_truncated_ground_estimate {Δ r : ℝ}
       2 * Real.exp (-T ^ 2 / (2 * (h : ℝ))) ≤
         3 * Real.exp (-10 * b) * L ^ (-r) := by
     rw [hh]
-    nlinarith only [hscalar.2.2.1, hscalar.2.2.2]
+    linarith only [hscalar.2.2.1, hscalar.2.2.2]
   have hnonneg : 0 ≤ Real.exp (-(h : ℝ) * Δ ^ 2 / 2) +
       2 * Real.exp (-T ^ 2 / (2 * (h : ℝ))) := by positivity
   have hbound := (mul_le_of_le_one_right hnonneg hW).trans hsum

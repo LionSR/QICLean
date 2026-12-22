@@ -101,7 +101,7 @@ theorem exists_unit_purification_copy
   have hnorm := trace_euclideanOuterProduct_self u
   rw [← trace_partialTraceRight, hm, ht] at hnorm
   have hn : (1 : ℝ) = ‖u‖ ^ 2 := by exact_mod_cast hnorm
-  exact ⟨u, by nlinarith [norm_nonneg u], hm⟩
+  exact ⟨u, by nlinarith only [hn, norm_nonneg u], hm⟩
 
 /-- A pointwise bound on normalized pure inputs extends to all density inputs
 for the difference of the two sandwich maps. -/
@@ -201,7 +201,7 @@ theorem exists_density_overlap_eq_zero_of_sandwichOutputTraceDistance_eq_one
   have hu := hupper r X hX ht
   rw [h, Real.le_sqrt' zero_lt_one] at hu
   refine ⟨ρ, hρ, norm_eq_zero.mp ?_⟩
-  nlinarith [norm_nonneg (Vᴴ * W * ρ).trace]
+  nlinarith only [hu]
 
 /-- A vanishing density overlap is sufficient for distance one, attained by
 a pure joint input with a reference of the system dimension. -/

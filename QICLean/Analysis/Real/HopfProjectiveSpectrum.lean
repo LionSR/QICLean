@@ -148,9 +148,9 @@ theorem sqrt_sq_add_sq_le_diameter_factor_of_eigenpair
   have hbound : BddAbove (Set.range f) := by
     refine ⟨C.orderOscillation c a + C.orderOscillation c b, ?_⟩
     rintro _ ⟨z, rfl⟩
-    have h₁ : |z.val.1| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.prop, sq_nonneg z.val.2])
+    have h₁ : |z.val.1| ≤ 1 := abs_le_of_sq_le_sq (by linarith only [z.prop, sq_nonneg z.val.2])
       zero_le_one
-    have h₂ : |z.val.2| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.prop, sq_nonneg z.val.1])
+    have h₂ : |z.val.2| ≤ 1 := abs_le_of_sq_le_sq (by linarith only [z.prop, sq_nonneg z.val.1])
       zero_le_one
     calc
       f z ≤ C.orderOscillation c (z.val.1 • a) + C.orderOscillation c (z.val.2 • b) :=

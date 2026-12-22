@@ -159,7 +159,7 @@ omit [DecidableEq α] in
 theorem tiltWeight_sq_mul (hp : ∀ j, 0 ≤ p j) (hs : ∑ j, p j = 1) (u : ℝ) (j : α) :
     tiltWeight p u j ^ 2 * p j = tiltSchmidt p u j := by
   have hM := surprisalMoment_pos hp hs u
-  rw [tiltWeight, tiltSchmidt, div_pow, Real.sq_sqrt hM.le, ← Real.exp_nat_mul]
+  rw [tiltWeight, tiltSchmidt, div_pow, Real.sq_sqrt hM.le, ← Real.exp_natCast_mul]
   push_cast
   ring_nf
 
@@ -200,7 +200,7 @@ theorem norm_tilt (hp : ∀ j, 0 ≤ p j) (hs : ∑ j, p j = 1)
     rw [schmidtRow_tilt_inner hp hs hrow, ite_eq_left_of_eq_true _ _ (eq_self _)] at h4
     simpa using h4.symm
   rw [h3] at h2
-  nlinarith [norm_nonneg (tilt Ψ p u)]
+  nlinarith only [h2, norm_nonneg (tilt Ψ p u)]
 
 omit [DecidableEq β] in
 /-- The overlap `⟨Ψ, Θ⟩ = M(u/2) / √M(u)`.

@@ -161,7 +161,7 @@ theorem integral_Ioi_kernel_le {h : ℝ≥0} (hh : h ≠ 0) {T : ℝ} (hT : 0 �
         rw [kernel_eq, kernel_eq, mul_left_comm, ← Real.exp_add]
         gcongr
         rw [← add_div, div_le_div_iff_of_pos_right (by positivity)]
-        nlinarith [mul_nonneg hs hT]
+        linarith [mul_nonneg hs hT]
     _ = Real.exp (-T ^ 2 / (2 * h)) / 2 := by
         rw [integral_const_mul, integral_Ioi_zero_kernel hh]
         ring

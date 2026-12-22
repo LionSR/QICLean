@@ -271,7 +271,7 @@ theorem exists_pure_tensorMapId_density_max [NeZero d]
     · intro h
       change ((‖v‖ : ℝ) : ℂ) ^ 2 = 1 at h
       have hh' : ‖v‖ ^ 2 = 1 := by exact_mod_cast h
-      nlinarith [norm_nonneg v]
+      nlinarith only [hh', norm_nonneg v]
     · intro h
       simp [h]
   obtain ⟨v, hv, hmax⟩ :=

@@ -249,7 +249,7 @@ theorem one_sub_stateMinorizationMass_comp_le
     (comp_stateMinorant hTtr hS hτ hB hC)
   rw [trace_add, Complex.add_re, hStr, trace_smul, smul_eq_mul, Complex.re_ofReal_mul,
     hBmass, hCmass] at hbound
-  nlinarith only [hbound]
+  linarith only [hbound]
 
 /-- A diagonal matrix unit with entry `1` is a pure coordinate density matrix. -/
 theorem single_mem_densityMatrices {d : ℕ} (i : Fin d) :

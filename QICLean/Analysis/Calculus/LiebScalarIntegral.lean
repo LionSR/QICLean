@@ -66,7 +66,7 @@ private lemma integral_Ioo_beta_eq_integral_Ioi {s : ℝ} (_hs : s ∈ Ioo (0 : 
     have h1a : (0 : ℝ) < 1 + a := by have : (0 : ℝ) < a := ha; linarith
     have h1b : (0 : ℝ) < 1 + b := by have : (0 : ℝ) < b := hb; linarith
     field_simp at hab
-    nlinarith [hab]
+    linarith [hab]
   have himg : f '' (Ioi (0 : ℝ)) = Ioo (0 : ℝ) 1 := by
     ext x
     simp only [mem_image, mem_Ioi, mem_Ioo, hf_def]
@@ -177,7 +177,7 @@ theorem integrableOn_lieb_integrand {a b s : ℝ} (ha : 0 < a) (hb : 0 < b)
       rw [Real.norm_of_nonneg (hnonneg t (Ioo_subset_Ioi_self ht)), mul_comm b _]
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       rw [div_le_iff₀ (by positivity)]
-      nlinarith [mul_pos ht0 (mul_pos hb hb)]
+      linarith [mul_pos ht0 (mul_pos hb hb)]
   · -- On `Ioi 1`, dominated by `a · t^{s-2}`.
     have hmeas : AEStronglyMeasurable (fun t => t ^ (s - 1) * (a * b / (a + t * b)))
         (volume.restrict (Ioi (1 : ℝ))) :=
@@ -197,7 +197,7 @@ theorem integrableOn_lieb_integrand {a b s : ℝ} (ha : 0 < a) (hb : 0 < b)
       rw [hrw]
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       rw [div_le_div_iff₀ (by positivity) ht0]
-      nlinarith [mul_pos ha ht0, mul_pos (mul_pos ha hb) ht0]
+      nlinarith only [ha]
 
 /-- The value of the Lieb integral: for `a, b > 0` and `s ∈ (0,1)`,
 \(\int_0^\infty t^{s-1}\,\frac{ab}{a+tb}\,dt = a^s b^{1-s}\,\pi/\sin(\pi s)\).

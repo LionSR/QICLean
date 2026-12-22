@@ -126,7 +126,7 @@ theorem card_ancestry_time_window_le {n r j : ℕ} (hn : 0 < n) (hr : 0 < r)
     (recentChargeTimes k (4 * n * (r * j + 1))).card ≤ 9 * n * r * j := by
   have h := card_recentChargeTimes_le k (4 * n * (r * j + 1))
   have hrj : 1 ≤ r * j := Nat.mul_pos hr hj
-  have hnprod : n ≤ n * (r * j) := by nlinarith
-  nlinarith
+  have hnprod : n ≤ n * (r * j) := by nlinarith only [hrj]
+  linarith
 
 end ManyBody

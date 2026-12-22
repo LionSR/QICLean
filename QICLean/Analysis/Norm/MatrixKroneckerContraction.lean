@@ -70,7 +70,7 @@ omit [DecidableEq m'] [DecidableEq n'] in
 theorem l2_opNorm_kronecker_le_one {A : Matrix m' m ℂ} {B : Matrix n' n ℂ} (hA : ‖A‖ ≤ 1)
     (hB : ‖B‖ ≤ 1) : ‖A ⊗ₖ B‖ ≤ 1 := by
   rw [l2_opNorm_kronecker]
-  nlinarith [norm_nonneg A, norm_nonneg B]
+  nlinarith only [hA, hB, norm_nonneg B]
 
 omit [DecidableEq m] in
 /-- The matrix of a bijection of coordinates is a contraction. -/

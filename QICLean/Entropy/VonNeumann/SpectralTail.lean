@@ -83,7 +83,7 @@ theorem PosSemidef.trace_complement_spectralProjectionGE_le_entropy
     · simp [← hz]
     · have hlog := Real.log_le_log hp (le_of_lt (lt_of_not_ge hi))
       dsimp [Real.negMulLog]
-      nlinarith [mul_le_mul_of_nonneg_left hlog hi0]
+      linarith [mul_le_mul_of_nonneg_left hlog hi0]
 
 /-- At cutoff `exp(-c M)`, an entropy bound by positive `M` gives rank at most
 `exp(c M)` and excluded mass at most `1/c`, for any positive `c`. -/
@@ -149,7 +149,7 @@ theorem PosSemidef.spectralProjectionGE_one_of_entropy_nonpos
       have hl := Real.log_neg hp (lt_of_not_ge hi)
       have := mul_neg_of_pos_of_neg hp hl
       simp only [Real.negMulLog] at hterm
-      nlinarith
+      linarith
 
 /-- The manuscript's constant-tail estimate for a fixed original-state projector.
 The hypothesis is the **full** trace norm distance, not half trace distance.

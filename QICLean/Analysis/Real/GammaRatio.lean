@@ -99,7 +99,7 @@ theorem rpow_sub_le_Gamma_add_div_Gamma (hx : 1 ≤ x) (hs0 : 0 ≤ s) (hs1 : s 
     simpa using rpow_le_rpow_of_exponent_le hx hs1
   rw [hpow, div_div_eq_mul_div, le_div_iff₀ hxs]
   -- `(x^s - s)(x + s) ≤ x x^s ≤ x (x + s)^s`.
-  nlinarith [mul_le_mul_of_nonneg_left hxs_pow hx0.le]
+  nlinarith only [hs0, hxpow_le, mul_le_mul_of_nonneg_left hxs_pow hx0.le]
 
 end Real
 
@@ -156,7 +156,7 @@ private theorem injOn_betaSub : InjOn betaSub (Ioi (0 : ℝ)) := by
   have h1a : (0 : ℝ) < 1 + a := by have : (0 : ℝ) < a := ha; linarith
   have h1b : (0 : ℝ) < 1 + b := by have : (0 : ℝ) < b := hb; linarith
   field_simp at hab
-  nlinarith [hab]
+  linarith [hab]
 
 private theorem image_betaSub : betaSub '' (Ioi (0 : ℝ)) = Ioo (0 : ℝ) 1 := by
   ext x

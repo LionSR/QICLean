@@ -148,9 +148,9 @@ theorem norm_sqrt_sub_sqrt_le_div {a b : A} (ha : 0 ≤ a) {c : ℝ} (hc : 0 < c
       calc s * s ≤ s * Real.sqrt c := mul_le_mul_of_nonneg_left hsc' hs
         _ = ε := hss
     refine norm_le_of_neg_algebraMap_le_of_le_algebraMap hs ?_
-      (sqrt_sub_sqrt_le_algebraMap_of_le ha hb hc.le hcb hs (by nlinarith))
+      (sqrt_sub_sqrt_le_algebraMap_of_le ha hb hc.le hcb hs (by nlinarith only [hε, hss]))
     rw [neg_le, neg_sub]
-    exact sqrt_sub_sqrt_le_algebraMap_of_le' ha hb hc.le hcb hs hsc' (by nlinarith)
+    exact sqrt_sub_sqrt_le_algebraMap_of_le' ha hb hc.le hcb hs hsc' (by linarith)
   · refine (CFC.norm_sqrt_sub_sqrt_le ha hb).trans ?_
     rw [le_div_iff₀ hsc]
     calc Real.sqrt ε * Real.sqrt c ≤ Real.sqrt ε * Real.sqrt ε :=

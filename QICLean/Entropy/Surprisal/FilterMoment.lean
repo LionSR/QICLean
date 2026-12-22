@@ -159,7 +159,7 @@ theorem rpow_one_sub_le_exp_of_log_le {M S K a : ℝ} (hM : 0 < M) (hK : 0 ≤ K
   have hfrac : 512 * K * a ^ 2 / (1 - a) ≤ 1024 * K * a ^ 2 := by
     rw [div_le_iff₀ h1a]
     have : 0 ≤ K * a ^ 2 := by positivity
-    nlinarith
+    nlinarith only [ha2, this]
   linarith
 
 variable {ι : Type*} [Fintype ι] {h : ι → Matrix (α × β) (α × β) ℂ} {c₀ : ℝ}
