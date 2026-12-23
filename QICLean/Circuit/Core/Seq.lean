@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
-import QICLean.Circuit.Core.Cost
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Cost
 
 /-!
 # Sequences of layers
@@ -42,6 +44,8 @@ cannot hold.
 * `QuantumCircuit.Layer.kraus_adjoint`, `QuantumCircuit.Circuit.kraus_seqAdjoint` — the Kraus
   operators of the adjoints.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

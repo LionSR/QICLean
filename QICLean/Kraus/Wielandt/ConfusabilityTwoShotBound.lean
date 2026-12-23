@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Rank-avoiding matrix subspace bounds and two-shot zero-error vanishing
@@ -79,6 +81,8 @@ open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

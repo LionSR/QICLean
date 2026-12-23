@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import QICLean.Analysis.FixedPoint.BrouwerProduct
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import QICLean.Analysis.FixedPoint.BrouwerProduct
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Fixed points on compact convex sets
@@ -38,6 +40,8 @@ It is therefore a continuous retraction, so
 * `fixedPoint_of_compact_retract_fin`, `fixedPoint_of_compact_retract`: fixed points on compact
   retracts of finite-dimensional real normed spaces.
 -/
+
+@[expose] public section
 
 section CompactRetractFixedPoint
 
@@ -167,7 +171,7 @@ open scoped RealInnerProductSpace Topology
 
 namespace CompactConvex
 
-private theorem exists_metricProjection
+theorem exists_metricProjection
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (K : Set E) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) (x : E) :
     ∃ p ∈ K, IsMinOn (fun z : E => ‖x - z‖ ^ 2) K p := by

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Eigenspace.Zero
-import Mathlib.RingTheory.Nilpotent.Basic
-import Mathlib.LinearAlgebra.Charpoly.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.RingTheory.Nilpotent.Basic
+public import Mathlib.LinearAlgebra.Charpoly.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Fitting Decomposition for Linear Endomorphisms
@@ -37,6 +39,8 @@ proof (arXiv:0909.5347, Lemma 2(b)).
 * [Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt's inequality*]
   (arXiv:0909.5347), Lemma 2(b)
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

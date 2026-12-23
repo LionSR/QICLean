@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Uniform blocks and disjoint boundary buffers on a chain
@@ -17,6 +19,8 @@ These are the explicit support layouts used in the two-layer decomposition of Os
 arXiv:quant-ph/0508031v2, Figure 2, and the propagator approximation in Huang,
 arXiv:1406.6355v6, Section 5.4, Lemma 19.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

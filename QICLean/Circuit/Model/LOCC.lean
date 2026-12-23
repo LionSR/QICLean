@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.SeparableOperation
-import QICLean.Circuit.Model.Protocol
-import QICLean.Circuit.Model.Measurement
-import QICLean.ManyBody.Sites.RegionUnion
+module
+
+public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Finite-round LOCC and branchwise product-Kraus factorization
@@ -61,6 +63,8 @@ infinite-round LOCC is made here.
 * `QuantumCircuit.IsFiniteRoundLOCC.exists_separableOperation` — every bipartite finite-round
   LOCC channel is realized (up to `boolConfigEquiv`) by a trace-preserving `SeparableOperation`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexOrder MatrixOrder

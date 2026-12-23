@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.PermutationCovariance
-import QICLean.Representation.Replica.ExcitationCompression
-import QICLean.Representation.Permutation.TrivialLabel
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Representation.Replica.PermutationCovariance
+public import QICLean.Representation.Replica.ExcitationCompression
+public import QICLean.Representation.Permutation.TrivialLabel
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # The low-defect projection in the two original auxiliary sectors
@@ -22,6 +24,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 421–456, `comparator:defect-mass`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open TensorPower PermutationRepresentation

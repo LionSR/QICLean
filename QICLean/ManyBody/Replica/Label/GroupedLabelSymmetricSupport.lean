@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.YoungSubgroup.GroupedCopies
-import QICLean.Representation.Permutation.MergeExponential
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Representation.Permutation.TrivialLabel
-import QICLean.Representation.TensorPower.SchurLabelCommutation
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.Representation.Permutation.MergeExponential
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Representation.Permutation.TrivialLabel
+public import QICLean.Representation.TensorPower.SchurLabelCommutation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Signed subgroup labels on the simultaneous symmetric subspace
@@ -37,6 +39,8 @@ It also contains the following results.
 * `TensorPower.spectralProjectionGE_labelDeficit_mul_symProj_of_partition`: nonnegative label
   support for a partition of arbitrary finite factors.
 -/
+
+@[expose] public section
 
 section GroupedLabelSymmetricSupport
 

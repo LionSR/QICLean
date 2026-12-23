@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Defs
+module
+
+public import QICLean.ManyBody.Sites.Template.Defs
 
 /-!
 # Inverse images of ordered two-family partitions
@@ -19,6 +21,8 @@ states*, proof of Lemma 3.2, `02-information.tex`, lines 197–222, revision
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace ManyBody.OrderedTwoFamilyPartition
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.Unitary
+module
+
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Unitary circuits inside a region, in series and in parallel
@@ -51,6 +53,8 @@ has depth `0`; one-site unitaries are onsite families, which must be `1` outside
 * `QuantumCircuit.IsUnitaryCircuitOn.par`, `QuantumCircuit.IsUnitaryCircuitOn.finset_noncommProd`,
   `QuantumCircuit.IsUnitaryCircuitOn.list_prod` — circuits in parallel.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

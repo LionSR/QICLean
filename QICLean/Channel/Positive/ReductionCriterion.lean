@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Positive.NPositivityChainStrict
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Channel.Positive.Examples
+module
+
+public import QICLean.Channel.Positive.NPositivityChainStrict
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.Positive.Examples
 
 /-!
 # Wolf's reduction criterion
@@ -89,6 +91,8 @@ file.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Example 3.1, equation (3.18)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

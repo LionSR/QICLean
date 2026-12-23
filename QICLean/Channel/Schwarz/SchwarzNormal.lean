@@ -3,8 +3,10 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
+module
+
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
 
 /-!
 # Schwarz inequality for normal operators
@@ -22,6 +24,8 @@ operators and states the abstract positive-map version of Wolf Proposition 5.1.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 5.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

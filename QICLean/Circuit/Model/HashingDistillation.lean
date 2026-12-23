@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Circuit.Model.BellHashing
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Circuit.Model.BellHashing
 
 /-!
 # Positive-rate finite-round LOCC hashing distillation (BDSW 1996)
@@ -39,6 +41,8 @@ The proof combines:
   operationally achievable under `IsBipartiteFiniteRoundLOCC` for every two-qubit density matrix
   with Bell overlap at least `99 / 100`.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal

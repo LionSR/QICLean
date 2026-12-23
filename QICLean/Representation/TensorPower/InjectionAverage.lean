@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.Action
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.Representation.TensorPower.Action
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Injection averages of fixed-copy operators
@@ -37,6 +39,8 @@ for every `j`, `Tr[(σ ⊗ G) U(π_ι)] = Tr[σ G_ι]`: this is the partial-trac
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 712–737.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset
 open scoped Kronecker Matrix.Norms.L2Operator

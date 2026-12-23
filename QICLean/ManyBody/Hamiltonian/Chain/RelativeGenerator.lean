@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-import QICLean.ManyBody.Hamiltonian.Chain.Doubled
+module
+
+public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+public import QICLean.ManyBody.Hamiltonian.Chain.Doubled
 
 /-!
 # Localization and Gaussian averaging for the relative evolution on a chain
@@ -22,6 +24,8 @@ the corresponding statements on finite graphs.
 
 Source: TNLean one-dimensional note, `part2a_mps_information.tex`, lines 380–402.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory ProbabilityTheory
 open scoped Kronecker Matrix.Norms.L2Operator NNReal

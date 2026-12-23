@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+module
+
+public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Recovering commutation from a regularized filter
@@ -22,6 +24,8 @@ The proof implementation is retained from QICLean pull request 607. Its original
 proofs were independently written from the manuscript and Mathlib; no upstream
 OpenAI Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

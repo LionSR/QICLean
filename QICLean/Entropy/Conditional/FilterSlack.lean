@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.ConditionalPhase
-import QICLean.Entropy.Conditional.ControlledContinuity
-import QICLean.Entropy.Conditional.ModularDistance
+module
+
+public import QICLean.Entropy.Conditional.ConditionalPhase
+public import QICLean.Entropy.Conditional.ControlledContinuity
+public import QICLean.Entropy.Conditional.ModularDistance
 
 /-!
 # Reshuffling and the optimizer deficit
@@ -31,6 +33,8 @@ arguments are replaced by one application of
 `ConditionalCollision.conditional_gramMoment_bounds`. Apart from these local instance changes,
 the remaining proof arguments are unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

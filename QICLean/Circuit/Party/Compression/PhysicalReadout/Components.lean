@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Physical components of the outputs of words
@@ -39,6 +41,8 @@ frames.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 419–478 and `eq:compression-exterior-contraction`, lines 445–462.
 -/
+
+@[expose] public section
 
 noncomputable section
 

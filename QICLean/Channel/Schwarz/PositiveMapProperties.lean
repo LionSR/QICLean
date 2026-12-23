@@ -3,12 +3,14 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Order and spectral interval properties of positive maps
@@ -26,6 +28,8 @@ of Schwarz inequalities:
 The spectrum theorem is stated for `spectrum ℝ A`, which is the natural spectrum
 for Hermitian complex matrices in Mathlib.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator TNOperatorSpace
 open Matrix

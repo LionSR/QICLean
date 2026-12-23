@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+module
+
+public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
 
 /-!
 # Distributed constructions
@@ -49,6 +51,8 @@ themselves keep their gates on the empty cell.
   lines 17–43, 137–153, 565–578 and 590–598; Remark 5.3 (`rem:compression-retained-norm`),
   lines 602–611; `01-preliminaries.tex`, lines 5–7.
 -/
+
+@[expose] public section
 
 noncomputable section
 

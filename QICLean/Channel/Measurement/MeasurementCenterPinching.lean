@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
-import QICLean.Channel.POVM.ProjectiveDiameter
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+module
+
+public import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Real diagonal replacement centers for finite measurement readout
@@ -16,6 +18,8 @@ holds for each joint input separately and therefore works uniformly over
 reference dimensions. It preserves any prescribed real trace and sends
 density centers to diagonal density centers.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix

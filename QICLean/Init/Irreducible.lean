@@ -3,20 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.NonUnital
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import QICLean.Init.EmptyIndex
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.NonUnital
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import QICLean.Init.EmptyIndex
+public meta import Lean.Elab.Command
+import all Mathlib.Basic.Real.Basic
 
 /-!
 # Irreducible definitions whose bodies Mathlib no longer hides
 
 Since v4.37, Mathlib defines these with `@[no_expose] def` instead of
 `irreducible_def`. The attribute `no_expose` hides the body of a definition only from files
-that use the module system. QICLean does not use it (`allowNonModules = true` in the
-lakefile), so these definitions became ordinary definitions here. The unifier then unfolds
-them, and elaboration exhausts the recursion depth or the heartbeat budget.
+that use the module system. Every module of QICLean uses it, but TNLean does not, so there
+these definitions are ordinary definitions. The unifier then unfolds them, and elaboration
+exhausts the recursion depth or the heartbeat budget.
 
-This module makes irreducible again the definitions for which that happens in QICLean:
+This module makes irreducible again the definitions for which that happens in TNLean:
 
 * the continuous functional calculus `cfc` and its non-unital version `cfcₙ`;
 * the eigenvalues and the eigenbasis of a symmetric operator,
@@ -28,7 +32,7 @@ This module makes irreducible again the definitions for which that happens in QI
 A reducibility attribute set on an imported declaration is kept in the environment of every
 module that imports this one. Every QICLean module imports this module, directly or through
 another QICLean module (`docs/import_structure.md`), and so also reaches
-`QICLean.Init.EmptyIndex`. Remove it when QICLean adopts the module system.
+`QICLean.Init.EmptyIndex`. Remove it when TNLean adopts the module system.
 -/
 
 set_option allowUnsafeReducibility true in

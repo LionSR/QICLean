@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Schmidt.Trimming
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.Schmidt.Trimming
 
 /-!
 # The energy of a trimmed vector
@@ -58,6 +60,8 @@ with `2 √δ` in place of `2 √δ'` (line 355).  The formalized bound keeps
   `0 ≤ Hᵢ ≤ 1`, line 283; Lemma `claim:overlap`, lines 307–317; Lemma `l:2`,
   lines 347–359; the isometry `U_v` and the left state, lines 409–417.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker InnerProductSpace ComplexOrder
 

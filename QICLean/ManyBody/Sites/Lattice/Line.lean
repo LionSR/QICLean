@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.Lattice.ChainCut
-import QICLean.ManyBody.Sites.GraphBall
-import QICLean.Algebra.Combinatorics.IntegerHasseGraph
-import QICLean.Algebra.Combinatorics.GraphDistanceTransport
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Interval.Set.OrdConnected
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Lattice.ChainCut
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.Algebra.Combinatorics.IntegerHasseGraph
+public import QICLean.Algebra.Combinatorics.GraphDistanceTransport
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
 # Finite domains of the integers
@@ -56,6 +58,8 @@ Changes: namespace `ManyBody` in place of `TNLean.MPS.AreaLaw`; `domainGraph` is
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
   global gap*, `part0_preamble.tex`, the setting and `eq:ham`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

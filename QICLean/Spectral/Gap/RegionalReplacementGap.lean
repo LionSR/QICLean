@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.DetectabilityLemma
-import QICLean.Spectral.Gap.WeightedPositiveKernel
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import QICLean.Analysis.Projection.DetectabilityLemma
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Regional replacement and detectability gap comparison for projection families
@@ -36,6 +39,8 @@ norms in the detectability inequalities.
 Moved from TNLean, `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/{FrustrationFree,
 FrustrationFreeGap,FrustrationFreeThreeRegion}.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

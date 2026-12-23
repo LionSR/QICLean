@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Circuit.Core.LayerDual
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Circuit.Core.LayerDual
 
 /-!
 # Circuits
@@ -51,6 +53,8 @@ every branch is `comp`, and `done` is its identity.
 * `QuantumCircuit.Circuit.step_eq_ofLayer_comp`, `QuantumCircuit.Circuit.dual_step_of_forall_eq`
   — a step whose continuations agree.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.Analysis.Support.Power
-import QICLean.Analysis.Resolvent.Defect
-import QICLean.Algebra.PartialTrace
-import QICLean.Channel.PartialTrace.MarginalPhaseSetup
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Analysis.Order.ProjectionQuadraticBound
+public import QICLean.Analysis.Support.Power
+public import QICLean.Analysis.Resolvent.Defect
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The scalar function of the conditional skew estimate
@@ -32,6 +34,8 @@ facts that the support projections fix `θ`.
 * Two-dimensional area-law manuscript (September 24, 2026), Lemma 5.3 (`lem:skew`),
   `04-conditional.tex`, lines 487–507.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

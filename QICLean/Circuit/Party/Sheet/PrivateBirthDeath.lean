@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.BirthDeath
+module
+
+public import QICLean.Circuit.Party.Sheet.BirthDeath
 
 /-!
 # Births and deaths of a sheet at one party
@@ -36,6 +38,8 @@ is self-adjoint its operator is `𝐁` as well (`Sheet.op_privateDeathChain`).
 * Polynomial-PEPS manuscript (September 24, 2026), proof of Lemma 6.5 `lem:birth`,
   `05-frames.tex`, lines 420–426 (the canonical map) and 445–446 (the two owners agree).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fin.Tuple.Basic
-import QICLean.Kraus.Word
-import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
-import QICLean.Spectral.Jordan.FittingRange
-import QICLean.Kraus.WordSpan
-import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-import QICLean.Algebra.Matrix.MatrixMulRange
-import QICLean.Kraus.Blocking
-import QICLean.Kraus.Wielandt.RankOne.BoundedWord
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import QICLean.Kraus.Word
+public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+public import QICLean.Spectral.Jordan.FittingRange
+public import QICLean.Kraus.WordSpan
+public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+public import QICLean.Algebra.Matrix.MatrixMulRange
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
 
 /-!
 # Rank-one construction for finite matrix families
@@ -28,6 +30,8 @@ It also contains the following results.
 * `Kraus.pow_single_mem_wordSpan`, `Kraus.exists_rankOne_mem_wordSpan_block`: full rank-one
   extraction for finite matrix families.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

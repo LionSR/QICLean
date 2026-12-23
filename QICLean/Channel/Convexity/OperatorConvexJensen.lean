@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.InvariantBlocks
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Channel.Basic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import QICLean.Algebra.Matrix.InvariantBlocks
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Channel.Basic
 
 /-!
 # General operator convexity and positive-map Jensen inequalities
@@ -35,6 +38,8 @@ of Wolf's *Quantum Channels & Operations*, Section 5.4:
 Shared spectral-dilation and block-diagonal lemmas are exported for the companion module
 `QICLean.Channel.Convexity.OperatorMonotoneJensen`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

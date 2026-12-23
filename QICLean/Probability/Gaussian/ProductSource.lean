@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TensorProduct.ProductSource
-import QICLean.Probability.Gaussian.Covariance
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.MeasureTheory.SpecificCodomains.Pi
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import QICLean.Analysis.TensorProduct.ProductSource
+public import QICLean.Probability.Gaussian.Covariance
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Product-operator replacement of a Schmidt density source
@@ -36,6 +38,8 @@ These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 The imported real Gaussian foundation's attribution is recorded in Basic.lean.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

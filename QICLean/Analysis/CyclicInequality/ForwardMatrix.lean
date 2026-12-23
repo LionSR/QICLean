@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.LinearAlgebra.Matrix.Circulant
-import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-import QICLean.Analysis.CyclicInequality.Yamagami
+module
+
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.LinearAlgebra.Matrix.Circulant
+public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
+public import QICLean.Analysis.CyclicInequality.Yamagami
 
 /-!
 # Yamagami's forward cyclic matrix
@@ -23,6 +25,8 @@ for the discrete Fourier transform and its finite Parseval identity.  Mathlib
 provides DFT inversion on `ZMod`, but currently provides neither of these two
 forms directly.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ZMod
 open AddChar Nowosad

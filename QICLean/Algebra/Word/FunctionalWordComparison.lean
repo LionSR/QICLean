@@ -3,17 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.Module.Projective
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Sum.Basic
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Sum.Basic
 
 /-!
 # Word values of a functional under two spanning letter families
@@ -33,6 +34,8 @@ Moved from TNLean, `TNLean/Algebra/FunctionalWordComparison.lean` at commit `49b
 
 Also includes the merged declarations for: Tagged interleavings of two words.
 -/
+
+@[expose] public section
 
 section FunctionalWordComparisonSection
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausAction
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Closure properties of completely positive maps
@@ -30,13 +32,14 @@ closed set, by the Choi–Jamiołkowski characterization.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 7][Wolf2012Quantum]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset
 
 noncomputable section
 
-private abbrev LM (D : ℕ) :=
-  Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ
+local notation "LM" D:max => Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ
 
 section GenericCPClosure
 
@@ -113,7 +116,7 @@ open ChoiRectangular (choiMatrix choiMatrix_apply)
 
 variable {D : ℕ}
 
-private noncomputable def choiLinearOnCLM :
+noncomputable def choiLinearOnCLM :
     MatrixCLM (Fin D) →ₗ[ℂ] Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ where
   toFun := fun T => choiMatrix T.toLinearMap
   map_add' T S := by

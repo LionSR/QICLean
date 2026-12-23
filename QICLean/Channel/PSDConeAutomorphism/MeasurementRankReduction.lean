@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.LowEnergy.Basis.Construction
+module
+
+public import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.LowEnergy.Basis.Construction
 
 /-!
 # Rank reduction under real-linear measurement constraints
@@ -17,6 +19,8 @@ kernel direction meets the boundary of the positive cone at a feasible matrix of
 rank. Minimizing the rank over the feasible slice therefore bounds the squared rank by one plus
 the real dimension of the measurement space.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

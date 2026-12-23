@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Gaussian filters under finite reindexing
@@ -24,6 +26,8 @@ This is the generic coordinate-transport step for the Gaussian-filter passage
 of `peps-02-information-adc7f124.tex`, lines 426–452. Regional tensor-network
 coordinate identifications are separate downstream results.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix ProbabilityTheory
 open scoped Matrix Matrix.Norms.L2Operator NNReal

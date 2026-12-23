@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcComplex
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcComplex
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.MeanInequalities
 
 /-!
 # Complex powers vanishing on the kernel
@@ -34,6 +36,8 @@ analyticity in `z`, and the sandwich bound
   `04-conditional.tex`, lines 14–25 (the notation `ρ^{[z]}`) and lines 523–529 (the
   sandwich bound).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

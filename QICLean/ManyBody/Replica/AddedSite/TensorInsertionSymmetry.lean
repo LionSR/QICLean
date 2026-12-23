@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.AddedSite.TensorInsertion
+module
+
+public import QICLean.ManyBody.Replica.AddedSite.TensorInsertion
 
 /-!
 # Symmetry under a literal added-site insertion
@@ -21,6 +23,8 @@ vector is required, and zero copies and empty coordinate sets are allowed.
   `07-comparators.tex`, lines 283–308, at manuscript revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u v
 

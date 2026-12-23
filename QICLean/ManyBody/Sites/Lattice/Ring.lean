@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Data.Int.Interval
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Neighbourhoods and separation on the ring
@@ -60,6 +62,8 @@ characterization. `preimage_graphNeighborhood_cycleGraph_subset` is
 * `ManyBody.chainWindow_trans_ringWindow` — consecutive sites inside a window of the ring form a
   window of the ring.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

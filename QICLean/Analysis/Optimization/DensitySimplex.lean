@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Filter.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Filter.Basic
 
 /-!
 # Necessary conditions for a regularized density simplex
@@ -40,6 +42,8 @@ text is reused.
 * `Entropy.deriv_nonpos_of_le_right`, `Entropy.eq_max_div_of_floor_optimal`: the floor-constrained
   optimality condition.
 -/
+
+@[expose] public section
 
 section DensitySimplex
 

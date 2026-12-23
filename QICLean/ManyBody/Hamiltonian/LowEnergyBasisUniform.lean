@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
-import QICLean.Spectral.LowEnergy.Basis.Recursive
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
+module
+
+public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
 
 /-!
 # A uniform ground-space basis
@@ -22,6 +24,8 @@ system size.
 Moved from TNLean (`e113e005`): the Hamiltonian part of
 `TNLean/Lattice/LowEnergyBasisUniformGeneral.lean`. Changes as in `LowEnergyCommutator`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

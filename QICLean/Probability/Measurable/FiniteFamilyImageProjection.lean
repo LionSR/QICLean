@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+module
+
+public import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # The actual projection onto a finite family image
@@ -15,6 +17,8 @@ with the ordinary subspace construction used by interleaved collective
 trimming. Source: ALVV, arXiv:1602.08828v2, Lemma `l:er`, lines 597–622,
 and Figure `fig:merge-prime`, lines 1668–1670.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator ComplexOrder

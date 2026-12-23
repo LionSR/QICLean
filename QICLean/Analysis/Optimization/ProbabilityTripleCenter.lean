@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Optimal absolute-sum centers of probability triples
@@ -19,6 +21,8 @@ Attained coordinate extrema determine the diameter and both minimax
 radii. Requiring the center to have mass one changes the answer:
 the clipped box of feasible centers must meet the probability simplex.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -33,7 +37,7 @@ def IsProbability (q : Fin 3 → ℝ) : Prop :=
 /-- The unhalved absolute-sum distance between two triples. -/
 def error (q p : Fin 3 → ℝ) : ℝ := ∑ i, |q i - p i|
 
-private def largest (x : Fin 3 → ℝ) : ℝ := max (x 0) (max (x 1) (x 2))
+def largest (x : Fin 3 → ℝ) : ℝ := max (x 0) (max (x 1) (x 2))
 
 private theorem largest_le_iff (x : Fin 3 → ℝ) {r : ℝ} :
     largest x ≤ r ↔ ∀ i, x i ≤ r := by

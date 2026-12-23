@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Analysis.Isometry.UnitaryKronecker
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Scalar relations from entrywise conjugates of unitary matrices
@@ -49,6 +51,8 @@ merged into one file.
 Moved from TNLean, `TNLean/MPS/MPU/StandardForm/ConjugationSymmetry.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Matrix
 

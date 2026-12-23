@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixGramConjugation
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Kraus.Injectivity
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.Module.Submodule.Range
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramConjugation
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Kraus.Injectivity
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.Module.Submodule.Range
+public import Mathlib.Data.Matrix.Basis
 
 /-!
 # Commutant rigidity for normal finite Kraus families
@@ -25,6 +27,8 @@ The theorem docstrings retain source notes for applications to gauge rigidity.
 Moved from TNLean, `TNLean/MPS/Tensor/Words/OneSidedInverse.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

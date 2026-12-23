@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
-import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
+public import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
 
 /-!
 # Type I pencil slice dimension and intersection invariants at \(D = 6\)
@@ -47,6 +49,8 @@ frontiers; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
 -/
+
+@[expose] public section
 
 noncomputable section
 

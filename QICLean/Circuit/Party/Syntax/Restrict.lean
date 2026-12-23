@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Coarsen
+module
+
+public import QICLean.Circuit.Party.Syntax.Coarsen
 
 /-!
 # Words acting inside a set of parties
@@ -31,6 +33,8 @@ The restriction keeps allowedness and the sources.
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 32–35 (words
   using a set of parties).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

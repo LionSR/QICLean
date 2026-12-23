@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Group.Arithmetic
-import Mathlib.MeasureTheory.Measure.CompleteLattice
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Group.Arithmetic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
 
 /-!
 # Measurable trace-memory coefficients and intrinsic ergodic block criterion
@@ -24,6 +27,8 @@ characterizing almost-sure forward and pullback trace-memory loss.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Sections 4.1--4.2 (arXiv:2605.00157).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius NNReal Topology

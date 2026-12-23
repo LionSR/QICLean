@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.LinearCombination
-import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+module
+
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.LinearCombination
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Inversion cochains of a scalar three-cocycle
@@ -28,6 +30,8 @@ with trivial action on `ℂˣ`.
 * `ScalarCohomology.hat₃_eq_mul_d₂₃_Xi`: `hat₃ ω = ω * d₂₃ (Xi ω)`.
 * `ScalarCohomology.Xi_eq_hat_mul_d₁₂_sigma`: `Xi ω = hat (Xi ω) * d₁₂ (sigma ω)`.
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 

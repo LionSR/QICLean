@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Kraus.Word
-import Mathlib.Algebra.Ring.Idempotent
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Kraus.Word
+public import Mathlib.Algebra.Ring.Idempotent
 
 /-!
 # Projection-triangular word traces
@@ -14,6 +16,8 @@ For a finite family of square matrices that is block upper triangular with respe
 orthogonal projection, replacing every matrix by its two diagonal compressions preserves the
 trace of every evaluated word.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

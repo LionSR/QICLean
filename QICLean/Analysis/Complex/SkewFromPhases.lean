@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Complex.StripQuadratic
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.Calculus.Deriv.Star
+module
+
+public import QICLean.Analysis.Complex.StripQuadratic
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Departure from the positive axis from phase control
@@ -28,6 +30,8 @@ the imaginary axis stay close to `p = f 0 ≥ 0`:
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.3
   (`lem:skew`), `04-conditional.tex`, lines 562–600.
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 open scoped ComplexConjugate

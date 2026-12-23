@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
-import QICLean.ManyBody.Replica.EtaForms
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
+public import QICLean.ManyBody.Replica.EtaForms
 
 /-!
 # The skew bound at a split leaf
@@ -42,6 +44,8 @@ The proofs are written from the paper; no Lean source was adapted.
   constants, with `C = splitSkewConst`.
 * `TensorPower.ReplicaTransport.splitSkewBound` — `SplitSkewBound` holds.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Kronecker
 open Matrix Set Filter Topology MeasureTheory PermutationRepresentation Entropy

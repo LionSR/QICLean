@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # The zero-error dichotomy for channels with a full-rank fixed point
@@ -43,6 +45,8 @@ maps every nonzero positive input to a full-rank output, so no two outputs are o
   vanishing for `n ≥ i(A)` are established in `QICLean/Kraus/Wielandt/ZeroErrorCapacity.lean`;
   see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Cone.InnerDual
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Data.EReal.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.Cone.InnerDual
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Data.EReal.Basic
 
 /-!
 # Conic programs and corrected Slater duality
@@ -28,6 +30,8 @@ Wolf's claim at lines 72--78 is false without a finiteness or opposite-feasibili
 theorems below restore the missing hypothesis: primal strict feasibility together with a finite
 primal value gives dual attainment and equality of values, and the dual statement is analogous.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Lie.Engel
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Lie.Engel
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Nil subalgebras of finite-dimensional endomorphism algebras
@@ -27,6 +29,8 @@ sharpness example is asserted here.
 For `List.prod`, factors are multiplied from left to right.  Since multiplication in
 `Module.End K V` is composition, the rightmost factor acts first.
 -/
+
+@[expose] public section
 
 open Module
 

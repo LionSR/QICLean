@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.ThreeRegion.Birth
-import QICLean.ManyBody.Sites.PairSwapPermutation
+module
+
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+public import QICLean.ManyBody.Sites.PairSwapPermutation
 
 /-!
 # Exchanging two copies of a system and the buffer correction
@@ -56,6 +58,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open EuclideanSpace (vecKron)

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Measurable.FiniteFrameMeasurable
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import QICLean.Probability.Measurable.FiniteFrameMeasurable
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Borel orthonormal frames for finite matrix ranges
@@ -20,6 +22,8 @@ the varying input spaces in ALVV, arXiv:1602.08828v2, `l:rs`, lines 530–558,
 rather than a joint adaptive sampling theorem.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator
 
@@ -29,7 +33,7 @@ namespace Matrix
 
 variable {d r : ℕ}
 
-private def euclideanColumns (A : Matrix (Fin d) (Fin d) ℂ) :
+def euclideanColumns (A : Matrix (Fin d) (Fin d) ℂ) :
     Fin d → EuclideanSpace ℂ (Fin d) :=
   fun i ↦ toEuclideanCLM (n := Fin d) (𝕜 := ℂ) A (EuclideanSpace.basisFun (Fin d) ℂ i)
 

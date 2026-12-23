@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Basic
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Tactic.Module
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Tactic.Module
 
 /-!
 # Quantum Dynamical Semigroups — Definitions and Proposition 7.1
@@ -47,6 +49,8 @@ the commutation lemma is named `Commute.expSemigroup_right`.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1,
   Proposition 7.1][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators NNReal NormedSpace
 open Matrix Finset NormedSpace

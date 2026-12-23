@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.Data.Matrix.Block
-import QICLean.Kraus.Word
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.Data.Matrix.Block
+public import QICLean.Kraus.Word
 
 /-!
 # Block-triangular word products and coordinate embeddings
@@ -51,6 +53,8 @@ Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Compression/LongWords.lean`,
 `TNLean/MPS/FundamentalTheorem/Compression/SplitUniqueness.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

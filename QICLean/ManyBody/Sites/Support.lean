@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Config
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Analysis.Projection.DetectabilityLemma
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Analysis.Projection.DetectabilityLemma
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Operators supported on a region
@@ -50,6 +52,8 @@ and every operator is supported on every region.
 decidability assumptions that the algebra structure of the matrices needs. It is the carrier
 of the subalgebra and has no interface of its own.
 -/
+
+@[expose] public section
 
 section Support
 
@@ -98,7 +102,7 @@ variable [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, DecidableEq 
   {D : Finset V} {A B : Matrix (Config X) (Config X) ℂ}
 
 omit [DecidableEq V] [∀ v, Fintype (X v)] in
-private theorem isSupportedOn_one (D : Finset V) :
+theorem isSupportedOn_one (D : Finset V) :
     IsSupportedOn (1 : Matrix (Config X) (Config X) ℂ) D := by
   refine ⟨fun σ τ ⟨v, _, hne⟩ ↦ one_apply_ne fun h ↦ hne (congrFun h v),
     fun σ τ σ' τ' h1 h2 h3 h4 ↦ ?_⟩

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Entropy.MutualInformation.PhysicalBuffer
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
-import QICLean.Analysis.Exponential.MatrixFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.Entropy.MutualInformation.PhysicalBuffer
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+public import QICLean.Analysis.Exponential.MatrixFilter
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Gaussian-filtered terms of a gapped Hamiltonian
@@ -64,6 +66,8 @@ at commit `e113e005`, and `TNLean/Lattice/GaussianFilteredCommutatorSeries.lean`
 power `r` at order `2r`, not to the printed power `2r`; see
 `docs/paper-gaps/hastings05_gaussian_series_coefficients.tex`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal

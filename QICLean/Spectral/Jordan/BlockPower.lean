@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Nat.Choose.Sum
-import Lean.Elab.Tactic.Omega
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Nat.Choose.Sum
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Jordan block: powers, nilpotent shift, and the two-sided norm estimate
@@ -56,6 +58,8 @@ Source: Wolf (2012), Chapter 8, Eq. (8.104), lines 1197--1215.
 * `l2_opNorm_jordanBlock_pow_le` -- right inequality of Wolf Eq. (8.104).
 * `l2_opNorm_jordanBlock_pow_bounds` -- Wolf Eq. (8.104).
 -/
+
+@[expose] public section
 
 namespace Matrix
 

@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Algebra.Module.NatInt
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NoncommRing
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Algebra.Module.NatInt
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NoncommRing
 
 /-!
 # Newton correction of approximate idempotents
@@ -46,6 +48,8 @@ the two files are merged.
 
 Moved from TNLean, `TNLean/MPS/RFP/FlowLimit.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 /-- The Newton idempotent correction squares the old defect. -/
 theorem idempotent_newton_defect {A : Type*} [Ring A] (x : A) :

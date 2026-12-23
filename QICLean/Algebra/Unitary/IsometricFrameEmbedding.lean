@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Embedding a space while replacing its occupied frame
@@ -36,6 +38,8 @@ Moved from TNLean, `TNLean/Algebra/IsometricFrameEmbedding.lean` and
 Moved from TNLean, `TNLean/MPS/MPDO/Vertical/VerticalCoisometry.lean`,
 `TNLean/MPS/Preparation/BlockSum/DiagonalPolar.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

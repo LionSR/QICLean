@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Entropy.Typical.BellPinPowers
+module
+
+public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+public import QICLean.Entropy.Typical.BellPinPowers
 
 /-!
 # The selected Bell insertion in witness coordinates
@@ -23,6 +25,8 @@ hypothesis is imposed.
   and 332–354, `comparator:bell-pin` and `comparator:rough-overlap`,
   at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation TensorPower
 open scoped BigOperators Matrix Kronecker

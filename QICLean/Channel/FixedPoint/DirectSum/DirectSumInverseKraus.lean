@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 
 /-!
 # Inverse completely positive maps between matrix direct sums
@@ -21,6 +23,8 @@ Wolf--Perez-Garcia, *The inverse eigenvalue problem for quantum channels*,
 arXiv:1005.4545, Theorem 8, source lines 306--324. No permutation or dimension
 matching of summands is asserted here.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 

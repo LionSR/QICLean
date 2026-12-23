@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
 
 /-!
 # The Hastings tree Hamiltonian and its high particle sectors
@@ -34,6 +36,8 @@ Source: Sections 2 and 3 of `docs/paper-gaps/hastings05_tree_basis_counterexampl
 * `ManyBody.HardCore.RootedTree.hastingsHamiltonian_mulVec_vacuum` — the vacuum is a zero-energy
   state.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder InnerProductSpace

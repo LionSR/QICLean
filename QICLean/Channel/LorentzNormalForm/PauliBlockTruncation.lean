@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.QubitNormalForm
-import QICLean.Channel.Positive.Examples
-import QICLean.Channel.Semigroup.CPClosure
+module
+
+public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import QICLean.Channel.Positive.Examples
+public import QICLean.Channel.Semigroup.CPClosure
 
 /-!
 # Pauli-block truncation of qubit maps
@@ -22,6 +24,8 @@ Pauli transfer matrix.  Positivity and complete positivity are preserved.
   Proposition 2.10, lines 984--998. Only the forward implications actually
   proved in lines 992--998 are formalized here.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset
@@ -66,7 +70,7 @@ private theorem pauliTimeReversal_pauli (i : Fin 4) :
       pauliTimeReversalDiagonal i • pauliMatrices i := by
   by_cases hi : i = 0
   · subst i
-    simp [pauliTimeReversalDiagonal]
+    simpa [pauliTimeReversalDiagonal] using pauliTimeReversal_pauli_zero
   · simp [pauliTimeReversalDiagonal, hi, pauliTimeReversal_pauli_ne_zero i hi]
 
 private theorem trace_pauli_mul_pauliTimeReversal (i : Fin 4) (X : QubitMatrix) :

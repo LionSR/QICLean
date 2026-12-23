@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
-import QICLean.ManyBody.Dynamics.MetricGraph
+module
+
+public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
+public import QICLean.ManyBody.Dynamics.MetricGraph
 
 /-!
 # Local index ranges of the truncated cluster expansion
@@ -32,6 +34,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/ClusterExpansion/LocalIndexCount
 the terms are those of `Φ : Interaction X T`, the local dimension `q` is the size of `X i`
 at each site, and `[NeZero q]` is `[∀ v, Nonempty (X v)]`.
 -/
+
+@[expose] public section
 
 universe u
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.Branching
+module
+
+public import QICLean.Representation.Character.Branching
 
 /-!
 # Traces of permutation representations and the character projection
@@ -27,6 +29,8 @@ multiplicities of the Schur labels.
 * `IrrepLabel.card_mul_coeff_centralIdem` — `|G| e_λ(g) = d_λ tr W_λ(g⁻¹)`.
 * `PermutationRepresentation.characterSum_eq` — the character projection.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 

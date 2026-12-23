@@ -3,7 +3,7 @@ version = "0.1.0"
 keywords = ["math"]
 # The default target builds the whole QICLean library.
 defaultTargets = ["QICLean"]
-# QICLean uses legacy imports while Mathlib supplies module-system dependencies.
+# Every module of the library uses the module system. The two files under `comparator/` do not.
 allowNonModules = true
 
 # A dependent project downloads the compiled library when it requires a tagged commit whose

@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
-import Mathlib.Topology.Order.DenselyOrdered
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.Constructions.SumProd
-import Mathlib.Analysis.Convex.Basic
-import Mathlib.LinearAlgebra.AffineSpace.Midpoint
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Order.Interval.Set.Disjoint
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+public import Mathlib.Topology.Order.DenselyOrdered
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Order.Interval.Set.Disjoint
 
 /-!
 # Closures of dyadic cells and layers
@@ -27,6 +29,8 @@ September 24, 2026, Section 11, `prop:two-families` and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

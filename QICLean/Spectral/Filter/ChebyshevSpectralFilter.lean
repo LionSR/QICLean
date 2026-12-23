@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ChebyshevFilter
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
+module
+
+public import QICLean.Analysis.Real.ChebyshevFilter
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
 
 /-!
 # Hermitian Chebyshev filters and isolated-energy projections
@@ -32,6 +34,8 @@ It also contains the following results.
 * `Matrix.IsHermitian.exists_chebyshev_ground_filter`: a Chebyshev filter from a unit ground vector
   and a global gap.
 -/
+
+@[expose] public section
 
 section ChebyshevSpectralFilter
 

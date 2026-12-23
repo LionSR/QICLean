@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MinkowskiForm
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Channel.LorentzNormalForm.Basic
-import QICLean.Channel.LorentzNormalForm.QubitNormalForm
-import Mathlib.Algebra.Star.Module
-import Mathlib.GroupTheory.Abelianization.Defs
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiForm
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Channel.LorentzNormalForm.Basic
+public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import Mathlib.Algebra.Star.Module
+public import Mathlib.GroupTheory.Abelianization.Defs
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 /-!
 # The spinor action on qubit Pauli coordinates
@@ -29,6 +31,8 @@ conjugating matrix is unitary.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Equations (2.41)--(2.44)]
 * `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 1037--1081
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset
@@ -280,7 +284,7 @@ noncomputable def pauliMinkowskiEquiv :
 
 /-! ### Hermitian congruence and the spinor action -/
 
-private abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
+abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
   (X⁻¹ : SL(2, ℂ)).val
 
 /-- Congruence by `X ∈ SL(2,ℂ)` as a real-linear equivalence of Hermitian

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Semigroup.LindbladForm
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Semigroup.LindbladForm
 
 /-!
 # Kossakowski Matrix Form — Wolf Theorem 7.1, Equation (7.23)
@@ -29,6 +31,8 @@ generator (Wolf Equation 7.23) and proves its equivalence with the Lindblad form
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1.2, Theorem 7.1, Equation 7.23]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix
@@ -127,7 +131,7 @@ def TracelessBasisKossakowskiForm.toKossakowskiForm
   C_posSemidef := K.C_posSemidef
 
 /-- A single summand in the dissipative part of a Kossakowski form. -/
-private def kossakowskiTerm (K : KossakowskiForm D) (k l : Fin K.n)
+def kossakowskiTerm (K : KossakowskiForm D) (k l : Fin K.n)
     (ρ : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   K.C l k • (
     (K.F k * ρ * (K.F l)ᴴ - (K.F l)ᴴ * K.F k * ρ) +
@@ -148,7 +152,7 @@ private lemma kossakowskiTerm_smul (K : KossakowskiForm D)
   rw [mul_comm]
 
 /-- The dissipative part of a Kossakowski form. -/
-private def kossakowskiDissipator (K : KossakowskiForm D)
+def kossakowskiDissipator (K : KossakowskiForm D)
     (ρ : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   (1 / 2 : ℂ) • ∑ k : Fin K.n, ∑ l : Fin K.n, kossakowskiTerm K k l ρ
 

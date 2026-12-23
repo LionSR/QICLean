@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Analysis.Real.SoftTruncation
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Soft truncation with an approximate energy origin
@@ -22,6 +24,8 @@ It also contains the following results.
 * `Matrix.PosSemidef.softTruncation_hard_bounds`, `Matrix.PosSemidef.cfc_softTruncation_le_scalar`:
   comparing soft and hard spectral truncation.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

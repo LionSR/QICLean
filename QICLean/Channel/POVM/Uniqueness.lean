@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Channel.POVM.Basic
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Channel.POVM.Basic
 
 /-!
 # Uniqueness properties of concrete Naimark dilations
@@ -28,6 +30,8 @@ This file continues `QICLean.Channel.POVM.Basic`.
 
 - [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 open Matrix Finset BigOperators

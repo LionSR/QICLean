@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
+public import QICLean.Algebra.Kronecker.TensorMap
 
 /-!
 # Sharp separation between density and arbitrary inputs
@@ -16,6 +18,8 @@ every nonempty finite reference. Both bounds are attained by product inputs.
 This gives a concrete counterexample to removing the adjoint-preserving
 hypothesis in the density-input reduction.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

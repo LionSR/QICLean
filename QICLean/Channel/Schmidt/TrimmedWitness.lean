@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.TrimmingEnergy
+module
+
+public import QICLean.Channel.Schmidt.TrimmingEnergy
 
 /-!
 # A trimmed low-energy witness on a subspace of the left factor
@@ -40,6 +42,8 @@ This is Lemma `l:within` of Landau, Vazirani and Vidick.
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, Lemma `l:within`,
   lines 509–515.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder InnerProductSpace
 

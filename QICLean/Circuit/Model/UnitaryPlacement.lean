@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Geometry.Hom
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.UnitaryRegion
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Sites.Subregion
+module
+
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Geometry.Hom
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Moving unitary circuits between sites
@@ -66,6 +68,8 @@ images of neighbouring pairs.
   `QuantumCircuit.IsGateProduct.place_pathGraph` — an open chain placed on consecutive sites of
   a ring or of a longer open chain.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -317,7 +321,7 @@ private theorem mem_cell_iff {c : Δ.Cell} {b : Γ.Cell} (hc : h.cellMap c = b) 
   exact (Finset.mem_map' e.toEmbedding).symm
 
 /-- The gate of a relabelled layer on the image `b` of the cell `c`. -/
-private def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t)))
+def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t)))
     {b : Γ.Cell} (c : L.cells) (hc : h.cellMap c.val = b) : KrausGate (Γ.cell b) Y Y :=
   (L.gate c).reindex
     (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (mem_cell_iff h hc)
@@ -327,7 +331,7 @@ private def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y
 
 /-- The onsite family of a relabelled layer at the image of the site `t`: that of the layer, or
 the identity at a site met by a cell. -/
-private def relabelOnsite (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t))) (t : T) :
+def relabelOnsite (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t))) (t : T) :
     KrausFamily (Y (e t)) (Y (e t)) :=
   if ht : t ∈ L.cells.biUnion Δ.cell then KrausFamily.single 1 else L.onsite ⟨t, ht⟩
 

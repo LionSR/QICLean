@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.RingTheory.MatrixAlgebra
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Data.Matrix.PEquiv
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Analysis.Complex.Order
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.RingTheory.MatrixAlgebra
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Data.Matrix.PEquiv
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Analysis.Complex.Order
 
 /-!
 # Unital Kronecker homomorphisms of complex matrix algebras
@@ -37,6 +39,8 @@ Moved from TNLean, `TNLean/MPS/Operator/Product/MatrixUnitRegister.lean`,
 `TNLean/MPS/FundamentalTheorem/FixedLength/QuadraticReconstruction.lean`,
 `TNLean/MPS/Operator/Product/OperatorProduct.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Kronecker
 

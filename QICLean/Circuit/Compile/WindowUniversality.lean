@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Compile.GateSubstitution
-import QICLean.Circuit.Model.UnitaryPlacement
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Circuit.Compile.ChainUniversality
+public import QICLean.Circuit.Compile.GateSubstitution
+public import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Gates on windows through neighbouring gates
@@ -37,6 +39,8 @@ finite basis `α` with at least two elements; the constant is explicit, `12 (|α
 * `QuantumCircuit.IsGateProduct.window_of_mem_supportedOperators` — a unitary supported on a
   window is one gate on it.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

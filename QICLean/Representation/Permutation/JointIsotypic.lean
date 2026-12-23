@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.IsotypicDimension
+module
 
-import Mathlib.LinearAlgebra.Dimension.Constructions
+public import QICLean.Representation.Permutation.IsotypicDimension
+
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Irreducible blocks and joint isotypic components
@@ -34,6 +36,8 @@ lines 105–123, proof lines 183–221).
   `ι : H →* G`, and `PermutationRepresentation.groupAlgebraRep_comp` — the group-algebra
   representation of `φ ∘ ι` is that of `φ` after `restrictHom ι`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Module
 

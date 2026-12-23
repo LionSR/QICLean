@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Haar.UnitaryHaar
-import QICLean.Probability.Gaussian.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Probability.Haar.UnitaryHaar
+public import QICLean.Probability.Gaussian.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Projection of a unit vector onto a Haar-random coordinate subspace
@@ -41,6 +43,8 @@ under left multiplication, and the event is invariant under nonzero scalings.
   `Submodule.starProjection_randomSubspace_eq_sum_rankOne` — the random subspace is the span of
   the rotated basis vectors, and its projection is their rank-one sum.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped ENNReal

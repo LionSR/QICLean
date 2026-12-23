@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.Basic
 
 /-!
 # Support invariance for Kraus maps
@@ -29,6 +31,8 @@ channel layer. They specialize directly to MPS transfer maps.
 * `Kraus.invariantCompression_of_supportProj_fixed_by_cpMap`: invariant support
   compression for a completely positive map.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

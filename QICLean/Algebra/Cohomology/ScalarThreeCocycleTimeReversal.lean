@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import QICLean.Algebra.Cohomology.LSymbol
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Time reversal and real scalar three-cocycles
@@ -35,6 +37,8 @@ subsection `sec:TRS`, lines 865--958, derives from an antiunitary time-reversal 
 
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, Section 4.3, lines 865--958.
 -/
+
+@[expose] public section
 
 open Complex ScalarCohomology
 

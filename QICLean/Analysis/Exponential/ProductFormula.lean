@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import QICLean.Init.Irreducible
 
 /-!
 # Product formulas in a Banach algebra
@@ -60,6 +63,8 @@ The one-step estimates for two elements, `norm_exp_mul_exp_sub_exp_add_le` and
   order.
 * `norm_exp_le_real_exp_norm` — `‖exp x‖ ≤ exp ‖x‖`.
 -/
+
+@[expose] public section
 
 open NormedSpace Set
 

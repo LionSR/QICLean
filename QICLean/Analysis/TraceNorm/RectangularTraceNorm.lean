@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import QICLean.Analysis.Isometry.FramePerturbation
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Topology.Order.OrderClosed
+module
+
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Contraction duality and triangle inequality for the trace norm
@@ -26,6 +28,8 @@ ground states*, Theorem 5.2, `04-compression.tex:454–538`. These are original
 proofs and generalizations of QICLean's square variational argument; no OpenAI
 Lean code is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder InnerProductSpace
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryRates
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import QICLean.Channel.Positive.TraceMemoryRates
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # Trace-memory loss from recurrent good blocks
@@ -17,6 +19,8 @@ This is the almost-sure memory-loss part of the good-block criterion in
 Pathirana (arXiv:2605.00157, Section 4.2). No rate in elapsed time or
 Lyapunov exponent is asserted here.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal Topology

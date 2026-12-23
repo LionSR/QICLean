@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Changing-domain contraction chains and gate rescaling
@@ -16,6 +18,8 @@ estimates for Theorem 5.2 of the September 24, 2026 polynomial-PEPS preprint,
 `eq:compression-effect-circuit-error`, at OpenAI/math revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

@@ -3,29 +3,31 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
-import QICLean.Circuit.Core.Circuit
-import QICLean.Circuit.Core.Coarsen
-import QICLean.Circuit.Core.CoarsenCircuit
-import QICLean.Circuit.Core.Cost
-import QICLean.Circuit.Core.Dimension
-import QICLean.Circuit.Core.GateSum
-import QICLean.Circuit.Core.Layer
-import QICLean.Circuit.Core.LayerDual
-import QICLean.Circuit.Core.LightCone
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Core.Map
-import QICLean.Circuit.Core.MapLayersOn
-import QICLean.Circuit.Core.Oracle
-import QICLean.Circuit.Core.Outcome
-import QICLean.Circuit.Core.Parallel
-import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Core.Seq
-import QICLean.Circuit.Core.SingleBranch
-import QICLean.Circuit.Core.SiteControlled
-import QICLean.Circuit.Core.TensorRight
-import QICLean.Circuit.Core.Update
-import QICLean.ManyBody.Sites.Block
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Circuit
+public import QICLean.Circuit.Core.Coarsen
+public import QICLean.Circuit.Core.CoarsenCircuit
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Core.GateSum
+public import QICLean.Circuit.Core.Layer
+public import QICLean.Circuit.Core.LayerDual
+public import QICLean.Circuit.Core.LightCone
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Core.Map
+public import QICLean.Circuit.Core.MapLayersOn
+public import QICLean.Circuit.Core.Oracle
+public import QICLean.Circuit.Core.Outcome
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Core.Seq
+public import QICLean.Circuit.Core.SingleBranch
+public import QICLean.Circuit.Core.SiteControlled
+public import QICLean.Circuit.Core.TensorRight
+public import QICLean.Circuit.Core.Update
+public import QICLean.ManyBody.Sites.Block
 
 /-!
 # Protocols
@@ -84,6 +86,8 @@ the light-cone statements take positivity of the costs of the cells for the ring
 `1`; `IsBlockedLocalChannelConversion` and `IsBondChannelPreparedInDepth` are not carried (the
 blocked state is written out, and the second is a conversion of a product input).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder

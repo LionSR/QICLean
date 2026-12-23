@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenRightKernel
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenRightKernel
 
 /-!
 # \(D = 6, r = 12\) exact \(S_0\)-block lock and dual left-kernel symmetry
@@ -48,6 +50,8 @@ dual left-kernel symmetry on the remaining \(D = 6, r = 12\) frontier; see
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
 -/
+
+@[expose] public section
 
 noncomputable section
 

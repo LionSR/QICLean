@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Sites.Lattice.Line
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Sites.Lattice.Line
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # Regional entropies on the chain
@@ -45,6 +47,8 @@ dimension `q`.
 Moved from TNLean, `TNLean/MPS/AreaLaw/Entropy/ComponentReduction.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Matrix.Norms.L2Operator

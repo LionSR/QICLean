@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.SuperoperatorResolvent
-import QICLean.Channel.Convexity.OperatorPerspective
+module
+
+public import QICLean.Analysis.Order.SuperoperatorResolvent
+public import QICLean.Channel.Convexity.OperatorPerspective
 
 /-!
 # Counterexamples to the printed domains in Wolf Chapter 5
@@ -24,6 +26,8 @@ Wolf's *Quantum Channels & Operations*, Chapter 5:
 
 See `docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

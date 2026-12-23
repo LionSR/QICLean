@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Abel
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Abel
 
 /-!
 # Weighted projections and their range restrictions
@@ -22,6 +24,8 @@ order and operator norms give the corresponding bounds on these restrictions.
 These are supporting results for ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines873–886, and the proof of `t:ais`, lines1010–1024.
 -/
+
+@[expose] public section
 
 section
 

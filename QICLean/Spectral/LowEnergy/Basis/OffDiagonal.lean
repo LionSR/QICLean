@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # Off-diagonal parts in an eigenbasis
@@ -28,6 +30,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasis.lean`,
 `LowEnergyBasisSimpleSpectrum.lean`, and the off-diagonal section of
 `LowEnergyCommutator.lean`. Changes: namespace `LowEnergyBasis`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

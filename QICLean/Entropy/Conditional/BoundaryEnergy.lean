@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.Purification
+module
+
+public import QICLean.Entropy.Conditional.Purification
 
 /-!
 # Boundary estimates of the movement interpolation
@@ -28,6 +30,8 @@ positivity and entropy upper-bound argument is replaced by an application of
 `ConditionalCollision.conditional_gramMoment_bounds`; its lower-bound conclusion is unused.
 The remaining calculations are unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

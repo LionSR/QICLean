@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.NumberTheory.Zsqrtd.ToReal
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.NumberTheory.Zsqrtd.ToReal
 
 /-!
 # Entrywise images of matrices over a ring embedded in the complex numbers
@@ -40,6 +42,8 @@ Changes: the declarations live in the namespace `Matrix` instead of `MPSTensor`,
 
 Moved from TNLean, `TNLean/MPS/Examples/Rings/Zsqrt2Ring.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

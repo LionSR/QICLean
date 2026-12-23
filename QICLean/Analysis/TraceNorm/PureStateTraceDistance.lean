@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Trace distance of two pure states
@@ -36,6 +38,8 @@ identities `P Q P = s P` and `Q P Q = s Q` give `(P - Q)³ = (1 - s) (P - Q)`, s
   minus their squared overlap." The proof here is written from the paper.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section WeightedPureStateTraceNorm
 

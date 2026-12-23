@@ -3,16 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.Entropy.Renyi.SandwichedRenyiTwo
-import QICLean.Analysis.Support.Compression
-import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Schwarz.WhitenedChoi
+public import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.MutualInformation.ProductMarginals
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import QICLean.Entropy.Renyi.SandwichedRenyiTwo
+public import QICLean.Analysis.Support.Compression
+public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Schwarz.WhitenedChoi
 
 /-!
 # Mutual information and operator-Schmidt rank
@@ -31,6 +32,8 @@ uses the whitened Choi estimate for that functional.
 Also includes the merged declarations for:
 Entropy functionals compressed to the reference support.
 -/
+
+@[expose] public section
 
 section SupportCompressedEntropySection
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-import QICLean.Analysis.Exponential.MatrixBernsteinInputs
-import Mathlib.Data.Nat.Choose.Sum
+module
+
+public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+public import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # The finite heat expansion of soft truncation
@@ -14,6 +16,8 @@ The defining polynomial is expanded into the actual heat functions at times from
 `m / t`. This is the finite algebra underlying ALVV, arXiv:1602.08828v2,
 `lem:exp-approx-eff`, lines 1262–1268. The identity term and the scale factor are retained.
 -/
+
+@[expose] public section
 
 open Finset
 

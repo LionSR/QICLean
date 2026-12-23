@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.Projection.PosSemidefSupport
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Hermitian lifts of rectangular intertwiners
@@ -13,6 +15,8 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 The supporting algebra below does not require injectivity or full support.
 The support-inverse specialization uses continuous functional calculus.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.L2Operator
 

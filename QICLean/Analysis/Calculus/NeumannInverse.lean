@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Ring.Units
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Normed.Ring.Units
 
 /-!
 # A quantitative Neumann inverse bound
@@ -13,6 +15,8 @@ This file records quantitative Neumann bounds, both around the identity and arou
 arbitrary invertible base point.  The latter estimates control the inverse and its displacement
 under a relatively small perturbation.
 -/
+
+@[expose] public section
 
 namespace NormedRing
 

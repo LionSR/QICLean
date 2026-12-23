@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.AntitoneDecay
-import QICLean.Channel.Positive.TraceMemoryStationaryUniqueness
+module
+
+public import QICLean.Analysis.Real.AntitoneDecay
+public import QICLean.Channel.Positive.TraceMemoryStationaryUniqueness
 
 /-!
 # Forward and pullback decay in stationary environments
@@ -16,6 +18,8 @@ on a finite measure space a forward decay hypothesis suffices for both
 asymptotic replacements and uniqueness of the measurable stationary state.
 Neither ergodicity nor an inverse shift is required.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius Topology

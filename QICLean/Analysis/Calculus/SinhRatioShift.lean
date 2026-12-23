@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Calculus.SinhRatioFourier
+module
+
+public import QICLean.Analysis.Calculus.SinhRatioFourier
 
 /-!
 # Shifted Fourier densities of the hyperbolic-sine ratio
@@ -29,6 +31,8 @@ have the Fourier densities `q_±(u) = ± m_{s/2}(u ± is/2)`.
   `build/sections/06-transport.tex`, Lemma 7.3 (`transport:fourier`), lines 200--211 and
   228--232. The proofs are written independently from the paper.
 -/
+
+@[expose] public section
 
 open Real Filter Topology MeasureTheory Set
 open scoped Interval

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PhysicalReadout.Components
-import QICLean.Analysis.TraceNorm.WeightedBlockCombination
-import QICLean.Channel.PartialTrace.Blocks
+module
+
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.Components
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+public import QICLean.Channel.PartialTrace.Blocks
 
 /-!
 # The separated two-word form of a corrected source term
@@ -49,6 +51,8 @@ Schmidt spaces may differ.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 409–480, `eq:compression-exterior-input`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

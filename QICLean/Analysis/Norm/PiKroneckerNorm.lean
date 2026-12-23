@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.KroneckerNormExact
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import QICLean.Analysis.Norm.KroneckerNormExact
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The operator norm of a Kronecker product of a finite family
@@ -19,6 +21,8 @@ of contractions is a contraction.
 * `Matrix.l2_opNorm_piKronecker`: exact norm formula.
 * `Matrix.l2_opNorm_piKronecker_le`, `Matrix.l2_opNorm_piKronecker_le_one`: norm bounds.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 

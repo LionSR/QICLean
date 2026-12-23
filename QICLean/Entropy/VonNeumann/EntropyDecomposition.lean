@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Data.Matrix.Block
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Data.Matrix.Block
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Decomposition lemmas for the von Neumann entropy
@@ -68,6 +70,8 @@ multiplicativity `Real.negMulLog_mul`.
 Moved from TNLean, `TNLean/MPS/Operator/DensityOperator/AreaLaw.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix Finset Real Polynomial

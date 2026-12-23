@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
-import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.Analysis.Real.OptimizedPureTraceError
-import QICLean.ManyBody.Entropy.RegionEntropy
+module
+
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Trace-norm contraction and half-error spectral tails of regional pure-state reductions
@@ -34,6 +36,8 @@ combining Schuch–Wolf–Verstraete–Cirac, arXiv:0705.0292v2, lines 160–173
 * `Entropy.sum_descEigenvalue_regionState_tail_le_half_pure_trace_error`: half-error spectral tails
   of regional reductions.
 -/
+
+@[expose] public section
 
 section PureApproximationSpectralTail
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu, QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Channel.Basic
-import QICLean.Spectral.Radius.SubperipheralSpectrum
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Channel.Basic
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
 
 /-!
 # Complex spectral bounds from traceless Hermitian contraction
@@ -16,6 +18,8 @@ traceless complex matrices under iteration, with the same exponential
 rate and a factor of two. This yields the common eigenvector argument
 behind Wolf's Choi lower bound (8.87) and its projective-diameter analogue.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix

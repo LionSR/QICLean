@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Representation.TensorPower.SchurLabelCommutation
-import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
-import QICLean.Entropy.Typical.BellPinPowers
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.TensorPower.SchurLabelCommutation
+public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
+public import QICLean.Entropy.Typical.BellPinPowers
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
 
 /-! # A common Schur cutoff on the symmetric subspace
 
@@ -29,6 +31,8 @@ subsequent comparison with inverse-polynomial mass are separate inputs.
 * OpenAI area-law manuscript, `comparator:rough-overlap`,
   `07-comparators.tex`, lines 332–354.
 -/
+
+@[expose] public section
 
 section CommonSchurCutoffs
 

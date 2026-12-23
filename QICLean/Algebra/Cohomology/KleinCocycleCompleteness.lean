@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Algebra.Cohomology.KleinCocycleTable
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Algebra.Cohomology.KleinCocycleTable
 
 /-!
 # The eight three-cocycle classes of the Klein four-group
@@ -46,12 +48,14 @@ The cocycle equation determines all remaining entries from the three signs.
   `ZMod 2 × ZMod 2 × ZMod 2`.
 -/
 
+@[expose] public section
+
 namespace ScalarCohomology
 
 open CategoryTheory groupCohomology
 
 /-- The Klein four-group `ℤ₂ × ℤ₂`, written multiplicatively. -/
-abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
+local notation "K4" => Multiplicative (ZMod 2 × ZMod 2)
 
 local notation "ka" => (Multiplicative.ofAdd (1, 0) : K4)
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : K4)

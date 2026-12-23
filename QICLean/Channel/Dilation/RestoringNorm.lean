@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.FiniteKroneckerOrder
-import QICLean.Analysis.Isometry.RestoringOperators
-import QICLean.Algebra.PartialTrace
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+module
+
+public import QICLean.Analysis.Order.FiniteKroneckerOrder
+public import QICLean.Analysis.Isometry.RestoringOperators
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Operator norm bounds for singular restoration
@@ -24,6 +26,8 @@ September 24, 2026, `09-amplification.tex`, lines 374–397.
 <https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/build/sections/09-amplification.tex>
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator

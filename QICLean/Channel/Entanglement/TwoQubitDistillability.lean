@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.FiniteCopyDistillability
-import QICLean.Channel.Entanglement.MaxEntangledOverlap
-import QICLean.Channel.Entanglement.QubitRecurrence
+module
+
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+public import QICLean.Channel.Entanglement.QubitRecurrence
 
 /-!
 # Two-qubit NPT filtering and the finite-copy uniform-cap obstruction
@@ -26,6 +28,8 @@ fixed `c < 1`. Consequently a uniform homogeneous Bell-overlap cap for all finit
 product-Kraus operations on all positive copy numbers implies
 `QuantumInfo.IsFiniteCopyUndistillable`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

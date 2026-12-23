@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.ChoiTypeMap.HaNegativePairing
-import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
-import QICLean.Channel.Positive.PositiveSkolemNoether
+module
+
+public import QICLean.Channel.ChoiTypeMap.HaNegativePairing
+public import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
+public import QICLean.Channel.Positive.PositiveSkolemNoether
 
 /-!
 # Atomicity of Choi-type positive maps
@@ -66,6 +68,8 @@ full parameter range \(d \ge 3\), \(1 \le n \le d - 2\).
 * [M. Wolf, *Quantum Channels & Operations*, Example 3.1, Equation (3.20)]
   [Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

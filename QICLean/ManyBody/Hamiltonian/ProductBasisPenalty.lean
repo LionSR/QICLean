@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Onsite penalties selecting a basis configuration
@@ -38,6 +40,8 @@ onsite matrices are placed at their sites with `ManyBody.placeAt`.
   product ancillas, an auxiliary reduction rather than an additional hypothesis on the
   interaction.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

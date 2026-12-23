@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 
 /-!
 # Trace-nonincreasing maps on finite sums of matrix algebras
@@ -26,6 +28,8 @@ It also contains the following results.
   `IsPositiveMap.tracePreserving_of_traceNonincreasing_of_fixed_product_span`: trace preservation
   from fixed product generators.
 -/
+
+@[expose] public section
 
 section TraceNonincreasingProductSpan
 

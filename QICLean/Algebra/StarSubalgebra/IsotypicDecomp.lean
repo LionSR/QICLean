@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.Isotypic
-import QICLean.Algebra.StarSubalgebra.IntertwinerIsometry
+module
+
+public import QICLean.Algebra.StarSubalgebra.Isotypic
+public import QICLean.Algebra.StarSubalgebra.IntertwinerIsometry
 
 /-!
 # Isotypic-component decomposition for a star-subalgebra of complex matrices
@@ -38,6 +40,8 @@ family, the components span the whole space.
   `StarSubalgebra.exists_isotypic_tensor_factorization`: tensor factorization of the isotypic
   components of a star-subalgebra.
 -/
+
+@[expose] public section
 
 section IsotypicDecomp
 

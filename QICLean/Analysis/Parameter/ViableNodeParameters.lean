@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Nat.Log
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Scalar scales for a powered viable-space step
@@ -16,6 +18,8 @@ reduction steps of ALVV, arXiv:1602.08828v2, Lemma `l:er`, lines 597–622,
 and the degenerate-ground-space analysis, lines 1777–1817.
 They do not construct a recursively selected family or assert a runtime.
 -/
+
+@[expose] public section
 
 namespace Nat
 

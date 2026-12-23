@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.RealOccupation
+module
+
+public import QICLean.Probability.PoissonWord.RealOccupation
 
 /-!
 # The bounded real Poisson word jump formula
@@ -18,6 +20,8 @@ This is the finite-alphabet probability input to the Poisson jump formula in
 upper bound below permits a nonnegative increment majorant. It does not
 construct a clock process or supply spatial propagation or a Gronwall estimate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators NNReal

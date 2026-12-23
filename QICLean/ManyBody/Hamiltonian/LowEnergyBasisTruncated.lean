@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
-import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+module
+
+public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 
 /-!
 # A ground-space basis for the truncated terms
@@ -27,6 +29,8 @@ recorded in `docs/paper-gaps/hastings05_two_dim_ground_basis.tex`.
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisTruncatedUniform.lean` and the
 ground-space part of `LowEnergyBasisPerturbation.lean`. Changes as in `LowEnergyCommutator`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

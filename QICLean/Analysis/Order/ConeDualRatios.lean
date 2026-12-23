@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConeNormBound
-import Mathlib.Analysis.Convex.Cone.Dual
+module
+
+public import QICLean.Analysis.Order.ConeNormBound
+public import Mathlib.Analysis.Convex.Cone.Dual
 
 /-!
 # Dual characterizations of projective order scales
@@ -16,6 +18,8 @@ Separation still detects an infinite upper scale at the boundary: a
 positive functional that vanishes on the denominator can be added to
 one that is strictly positive there.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ENNReal Topology

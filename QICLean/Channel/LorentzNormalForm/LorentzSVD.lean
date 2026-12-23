@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.LorentzFrame
+module
+
+public import QICLean.Channel.LorentzNormalForm.LorentzFrame
 
 /-!
 # Lorentz singular value decomposition of qubit Pauli transfer matrices
@@ -39,6 +41,8 @@ positive scaling into one of three exact real transfer matrices: diagonal, non-d
 * Verstraete, Verschelde, *On Quantum Channels*, arXiv:quant-ph/0202124v2, Theorem 8.
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4, Proposition 2.11.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset

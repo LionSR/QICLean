@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+module
+
+public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 
 /-!
 # Cyclic shift of the Kraus operators across the cyclic projections
@@ -44,6 +46,8 @@ identity and the gauged family is unital.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex

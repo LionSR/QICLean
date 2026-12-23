@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Representation.Permutation.PermutationRepresentation
-import QICLean.Representation.TensorPower.Action
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Representation.Permutation.IsotypicDimension
-import QICLean.Representation.Permutation.MergeDimensions
-import QICLean.Representation.TensorPower.MergeMoment
-import QICLean.Representation.TensorPower.SchurLabelCommutation
-import QICLean.Entropy.Surprisal.MarginalTails
-import Mathlib.Data.Finset.SymmDiff
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import QICLean.Representation.TensorPower.Action
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Representation.Permutation.IsotypicDimension
+public import QICLean.Representation.Permutation.MergeDimensions
+public import QICLean.Representation.TensorPower.MergeMoment
+public import QICLean.Representation.TensorPower.SchurLabelCommutation
+public import QICLean.Entropy.Surprisal.MarginalTails
+public import Mathlib.Data.Finset.SymmDiff
 
 /-!
 # Regional copy permutations in split coordinates
@@ -48,6 +50,8 @@ It also contains the following results.
   `comparator:rough-overlap`; copy actions are defined in `05-replicas.tex`,
   lines 14–27.
 -/
+
+@[expose] public section
 
 section SubsystemLabelCoordinates
 

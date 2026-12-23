@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Probability.Gaussian.Basic
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Probability.Gaussian.Basic
 
 /-!
 # Centered circular complex Gaussian covariance
@@ -21,6 +23,8 @@ Assisted-by: OpenAI Codex (GPT-6).
 The proofs in this file are new. The imported real Gaussian foundation contains
 modified openai/math proof material documented in Basic.lean.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

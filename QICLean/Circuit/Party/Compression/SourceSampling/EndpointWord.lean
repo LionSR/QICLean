@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
-import QICLean.Circuit.Party.Monomial.Stack
-import QICLean.Circuit.Party.Syntax.CoarsenLocal
+module
+
+public import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
+public import QICLean.Circuit.Party.Monomial.Stack
+public import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # Products of local operators on source endpoints
@@ -38,6 +40,8 @@ Source: polynomial-PEPS, Theorem 5.2, `04-compression.tex`, lines 279–340 and 
 Adapted from TNLean, `TNLean/Lattice/Compression/EndpointOperatorWord.lean` at
 `2417e0a2e4d8a1dc2db0a14e0c9cae4ca735829e`, using the configuration bases of slots.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker
@@ -169,6 +173,7 @@ theorem op_endpointWord (Z : P → Type) [∀ p, Fintype (Z p)] [∀ p, Decidabl
     erw [PartyCircuit.op_liftPair _ _ _ _ SourceGate.isCompatible_frame]
     change reindex _ _ (_ ⊗ₖ (endpointWord Z R B.tail (fun i ↦ L i.succ)
       (fun i ↦ M i.succ)).op) * _ = _
+    rw [← coe_reindexLinearEquiv ℂ ℂ]
     erw [reindexLinearEquiv_mul ℂ ℂ, ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
     erw [ih, coe_reindexLinearEquiv]
     ext y x

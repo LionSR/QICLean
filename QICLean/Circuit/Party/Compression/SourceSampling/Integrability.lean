@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceSampling.Law
-import QICLean.Circuit.Party.Compression.SourceSampling.SchmidtCoordinates
-import QICLean.Analysis.Real.SampleCount
-import Mathlib.MeasureTheory.Integral.Average
+module
+
+public import QICLean.Circuit.Party.Compression.SourceSampling.Law
+public import QICLean.Circuit.Party.Compression.SourceSampling.SchmidtCoordinates
+public import QICLean.Analysis.Real.SampleCount
+public import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Integrable errors of the sampled sources and the choice of one sample
@@ -49,6 +51,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceGaussianMoments.lean`,
 physical output is read through a readout matrix `K`; the old count `sourceSamplingCount N Q ε`
 is `binomialSampleCount (max 1 N) Q ε` (`QICLean.Analysis.Real.SampleCount`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix ManyBody ProductSource QICLean.ComplexGaussian
 open scoped ComplexConjugate

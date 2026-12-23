@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceInequality.TraceHolderSchatten
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import Mathlib.Analysis.MeanInequalities
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+module
+
+public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+public import Mathlib.Analysis.MeanInequalities
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Variational characterizations of Schatten norms
@@ -39,6 +41,8 @@ For `d = 1` and `P = t ≥ 0` the supremum of `tx − x^q/q` over `x ≥ 0` is `
   `Notes/WolfNoteTexSource/ch08_distance_measures.tex`: Schatten norms, lines 65--69;
   Equation (8.6), lines 144--148; Theorem "Variational ways to `p`-norms", lines 178--194.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace
 

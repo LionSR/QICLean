@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.VectorSubmajorization
-import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import Mathlib.Analysis.Convex.Jensen
+module
+
+public import QICLean.Analysis.Majorization.VectorSubmajorization
+public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import Mathlib.Analysis.Convex.Jensen
 
 /-!
 # Unitarily invariant norms and Ky Fan dominance
@@ -43,6 +45,8 @@ which bounds `N B = N (diag s(B))` by `N (diag z)`.
   lines 54--61; Ky Fan norms, lines 70--74; Theorem "Unitarily invariant norms", item 5
   (Ky Fan dominance), lines 133--134.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators ComplexOrder

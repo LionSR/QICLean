@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.PathDerivative
-import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
-import QICLean.Analysis.Order.ProjectionQuadraticBound
+module
+
+public import QICLean.Channel.OperatorMean.PathDerivative
+public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+public import QICLean.Analysis.Order.ProjectionQuadraticBound
 
 /-!
 # The derivative of the filtered norm
@@ -33,6 +35,8 @@ It also contains the following results.
   `Matrix.Transport.log_filteredNormSq_le_of_rpow_floor`: filtered-norm bounds from scalar metric
   floors.
 -/
+
+@[expose] public section
 
 section NormDerivative
 

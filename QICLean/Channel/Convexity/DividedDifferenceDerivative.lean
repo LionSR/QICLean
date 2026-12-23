@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Normed.Group.Tannery
-import QICLean.Channel.Convexity.FourierDividedDiff
-import QICLean.Channel.Convexity.OperatorConvexJensen
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Channel.Convexity.FourierDividedDiff
+public import QICLean.Channel.Convexity.OperatorConvexJensen
 
 /-!
 # Loewner matrix positivity and Kraus's theorem
@@ -39,6 +43,8 @@ proof of Loewner's theorem:
 * F. Kraus, *Über konvexe Matrixfunktionen*, Math. Z. 41 (1936), 18–42.
 * R. Bhatia, *Matrix Analysis*, Springer (1997), Chapter V.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric NormedSpace Real Set Topology
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

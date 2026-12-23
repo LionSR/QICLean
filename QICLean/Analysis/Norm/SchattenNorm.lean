@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.SingularValues
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
 
 /-!
 # Schatten one-norm of a finite complex matrix
@@ -46,6 +48,8 @@ Chapter 8, Section 8.1, printed pp. 131–132: Schatten `p`-norm definition and
 `‖A‖₁ = tr |A|` terminology. The implementation uses
 `LinearMap.singularValues` from Mathlib.
 -/
+
+@[expose] public section
 
 noncomputable section
 

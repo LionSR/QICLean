@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
-import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
-import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
-import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
+public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+public import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
+public import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
+public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 
 /-!
 # An explicit sharp lower norm bound in the original physical coordinates
@@ -24,6 +26,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 550--651, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u v
 

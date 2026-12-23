@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.GammaRatio
-import QICLean.Representation.Partition.HookFormula
+module
+
+public import QICLean.Analysis.Real.GammaRatio
+public import QICLean.Representation.Partition.HookFormula
 
 /-!
 # The common replica label function
@@ -39,6 +41,8 @@ The proof is written from the paper; no Lean source was adapted.
 * `Partition.replicaWeight_update_succ` — the exact marked ratio.
 * `Partition.exists_abs_log_replicaWeight_add_le` — the entropy asymptotics.
 -/
+
+@[expose] public section
 
 open Real Finset
 

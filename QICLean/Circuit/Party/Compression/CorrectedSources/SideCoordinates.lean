@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.InputVectors
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.InputVectors
 
 /-!
 # Coordinates of the free source slots on the two sides of the affected parties
@@ -40,6 +42,8 @@ the exterior.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 342–364 and 409–434.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

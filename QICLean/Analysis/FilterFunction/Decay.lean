@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Kernel
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.FilterFunction.Kernel
 
 /-!
 # Stretched-exponential decay of the spectral-filter kernel
@@ -23,6 +26,8 @@ paper's `m = ⌊η |t|^{p/(p+1)}⌋` we integrate by parts `m = p k` times with
 `k = ⌊κ_p (δ |t|)^α⌋`, which keeps all exponents integral until the last step; bounded `t`
 is covered by the case `k = 0`, so one formula holds for every `t`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Real
 open scoped Nat

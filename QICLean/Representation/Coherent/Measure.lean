@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.HusimiIdentity
-import QICLean.Analysis.TraceInequality.TraceMulBound
+module
+
+public import QICLean.Representation.Coherent.HusimiIdentity
+public import QICLean.Analysis.TraceInequality.TraceMulBound
 
 /-!
 # The coherent measure of a symmetric density matrix
@@ -35,6 +37,8 @@ the image of the Haar measure under `U ↦ U e_a`, and `coherentIntegral a σ φ
   section file `05-replicas.tex`, lines 596–606 and 719–727.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset MeasureTheory
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

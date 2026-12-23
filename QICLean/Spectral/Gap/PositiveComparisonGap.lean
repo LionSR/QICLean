@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import QICLean.Spectral.Gap.EigenvalueGap
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Gap transfer through positive comparisons and support projections
@@ -29,6 +31,8 @@ TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Comparison/OpenRangeComparison.lean` a
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Spectator/BoundedProjectionDeformation.lean`
 at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 

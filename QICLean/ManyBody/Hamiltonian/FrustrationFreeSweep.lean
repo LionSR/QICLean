@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Sites.Lattice.SupportColouring
-import QICLean.Analysis.Projection.SweepContraction
-import QICLean.ManyBody.Sites.Twirl
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Sites.Lattice.SupportColouring
+public import QICLean.Analysis.Projection.SweepContraction
+public import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # The sweep of a frustration-free Hamiltonian
@@ -44,6 +46,8 @@ The note writes the factors as `(1 - h_X/J)^{1/2}`; the range projections are us
   November 18, 2026, TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   "Contraction in one sweep" and "Exact localization on the perturbed vector".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped InnerProductSpace ComplexOrder MatrixOrder Kronecker

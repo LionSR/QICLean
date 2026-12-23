@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Analysis.Order.PosSemidefCommute
-import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # A trace estimate for positive regulators
@@ -28,6 +30,8 @@ are derived in `Entropy.patch_stationarity`; the rank and tail bounds remain
 explicit hypotheses. See `docs/paper-gaps/oai26_peps_patch_stationarity_gap.tex`.
 The proofs are original; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 

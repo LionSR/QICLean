@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.SupportedDecomposition
-import QICLean.Spectral.LowEnergy.Coordinates
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+public import QICLean.Entropy.Surprisal.MarginalTails
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.SupportedDecomposition
+public import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Upper bounds for the gap of an open chain
@@ -52,6 +54,8 @@ in particular a unique ground vector, has `γ ≤ 1`.
 * I. Arad, Z. Landau, U. Vazirani and T. Vidick, arXiv:1602.08828v2, Assumption (DG),
   lines 275–279, and the normalization `0 ≤ h_i ≤ 1`, lines 267 and 806.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator ComplexOrder MatrixOrder

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Word
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Transfer
+module
 
-import Mathlib.Data.Fin.Tuple.Basic
+public import QICLean.Kraus.Word
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Transfer
+
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Physical blocking of finite Kraus families
@@ -35,6 +37,8 @@ family with the $L$-th power of the transfer map.
   blocking.
 * `Kraus.evalWord_replicate` evaluates a constant word as a matrix power.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

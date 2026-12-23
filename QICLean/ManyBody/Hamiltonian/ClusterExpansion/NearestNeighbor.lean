@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.ClusterExpansion.Path
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.Analysis.ClusterExpansion.Path
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # The cluster expansion of a nearest-neighbour chain
@@ -41,6 +43,8 @@ basis types and are stated as membership in `supportedOperators` (renamed from
 `isSupportedOn_retained_…`); the rank statements are on `Fin q` sites and state the cut
 through `ManyBody.cutEquiv`.
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph Matrix _root_.ClusterExpansion
 

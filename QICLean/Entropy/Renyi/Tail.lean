@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Order.Interval.Finset.Fin
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.PosDef
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Entropy.Renyi.VonNeumannBound
-import QICLean.Analysis.Order.WeylMonotonicity
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Order.Interval.Finset.Fin
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Matrix.PosDef
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Rényi bounds for ordered spectral tails
@@ -30,6 +32,8 @@ It also contains the following results.
   `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm`: Rényi lower
   bounds for low-rank approximation.
 -/
+
+@[expose] public section
 
 section Tail
 

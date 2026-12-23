@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Bounded
+module
+
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # Lorentz normal form: infimum attainment and the AM–GM optimality lemmas
@@ -37,6 +39,8 @@ partial trace saturates the trace–determinant AM–GM bound, hence is scalar.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker Matrix.Norms.Frobenius
 open Matrix Finset

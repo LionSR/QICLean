@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.ManyBody.Replica.Bell.SchmidtBellPhysicalWitness
-import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
-import QICLean.Analysis.Real.LogRankRounding
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellPhysicalWitness
+public import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
+public import QICLean.Analysis.Real.LogRankRounding
 
 /-!
 # The rough upper bound in enumerated physical coordinates
@@ -29,6 +31,8 @@ It also contains the following results.
   240--254, 283--308 and 332--381, manuscript revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Filter Topology Matrix PermutationRepresentation TensorPower
 open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder symmDiff

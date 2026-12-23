@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Algebra.PartialTrace
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 
 /-!
 # Physical trace norm in different orthonormal coordinates
@@ -18,6 +20,8 @@ for each corrected source set while estimating the same physical operator.
 
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 383–549.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped TensorProduct Matrix Kronecker ComplexConjugate

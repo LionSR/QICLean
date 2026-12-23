@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
 /-!
 # Preparatory maps for a retraction onto the density matrices
@@ -12,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 This file begins the explicit retraction route toward Brouwer fixed points on
 `densityMatrices D` by constructing the Hermitian trace-one recentering map.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix

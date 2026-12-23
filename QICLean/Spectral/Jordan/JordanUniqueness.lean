@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.Spectral.Jordan.JordanBasis
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+module
+
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.Spectral.Jordan.JordanBasis
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
 # Uniqueness of complex Jordan normal form, norm invariance, and block dimensions
@@ -59,6 +61,8 @@ From uniqueness we deduce:
   Equation (8.108), lines 1247--1254
   (`Notes/WolfNoteTexSource/ch08_distance_measures.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

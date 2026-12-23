@@ -18,15 +18,27 @@ import them. `QICLean.Init.Irreducible` makes irreducible again the Mathlib
 definitions that Mathlib #45063 changed from `irreducible_def` to `@[no_expose] def`: the
 functional calculus `cfc` and `cfcₙ`, the eigenvalues and eigenbasis of a symmetric operator,
 and the arithmetic and order of `ℝ`.
-`no_expose` hides a body only from files that use the module system, which QICLean does not
-yet. Every module imports `QICLean.Init.Irreducible`, directly or through another QICLean
-module, so a module that imports no other QICLean module must import it;
-`scripts/check_import_layers.py` checks this. Remove the module when QICLean adopts the
-module system.
+`no_expose` hides a body only from files that use the module system. Every module of QICLean
+does, but the files of TNLean do not yet. Every module imports `QICLean.Init.Irreducible`,
+directly or through another QICLean module, so a module that imports no other QICLean module
+must import it; `scripts/check_import_layers.py` checks this. When TNLean adopts the module
+system, this module can go, and `QICLean.Init.EmptyIndex` takes its place in the rule.
 
 `QICLean.Init.EmptyIndex`, which `Init.Irreducible` imports, adds a simplification procedure to
 the default simp set: a side condition `IsEmpty α` is decided by instances alone. Mathlib's lemmas
 on empty index types otherwise start a long search for `Nonempty α` at every sum.
+
+## The module system
+
+Every file of the library begins, after the copyright comment, with `module`, then `public import`
+lines, the module docstring, and `@[expose] public section`. Three rules follow from this:
+
+* Statements, and the bodies of definitions, may not mention a `private` declaration. Proofs may.
+  When only a proof inside the body of a definition uses a private lemma, write it `by exact …`.
+* `@[no_expose]` on a definition hides its body from the importing modules. An edit of such a body
+  does not rebuild them.
+* An edit of a proof or of a docstring rebuilds only the module itself. An edit of a statement or
+  of the body of an exposed definition rebuilds every module that imports it.
 
 ## New layers
 

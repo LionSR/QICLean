@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # Partitioning a rectangle into chunks
@@ -29,6 +31,8 @@ safe rectangle are safe.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect IsSafe)
 

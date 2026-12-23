@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Bipartite partial transpose and the PPT property
@@ -65,6 +67,8 @@ separability. Preservation by product-Kraus operations is developed in
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Example 3.1, equations (3.16)--(3.17)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Multilinear.Basic
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import Mathlib.LinearAlgebra.Multilinear.Basic
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Corrected-position expansion of a finite source contraction
@@ -22,6 +24,8 @@ obligations. No norm bound on that array is assumed or asserted here.
 Mathematical source: polynomial PEPS manuscript, September 24, 2026, Theorem 5.2,
 the corrected-position expansion in Section 5. No upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

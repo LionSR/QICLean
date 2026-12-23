@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Channel.Positive.BreuerHallMap
-import QICLean.Channel.Positive.PositiveSkolemNoether
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Channel.Positive.BreuerHallMap
+public import QICLean.Channel.Positive.PositiveSkolemNoether
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # Indecomposability of the Breuer-Hall map
@@ -85,6 +87,8 @@ which is trivially decomposable. See
 * [H.-P. Breuer, *Optimal entanglement criterion for mixed quantum states*,
   Phys. Rev. Lett. 97, 080501 (2006), arXiv:quant-ph/0605036]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix Finset

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import QICLean.Algebra.Matrix.MonomialMatrix
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import Mathlib.Algebra.Group.Int.Units
-import Mathlib.Algebra.GroupWithZero.Units.Fintype
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import Mathlib.Algebra.Group.Int.Units
+public import Mathlib.Algebra.GroupWithZero.Units.Fintype
 
 /-!
 # Finite signed permutation representations spanning matrix algebras
@@ -21,6 +23,8 @@ matrix size for the construction in SCP10, Theorem 4.1
 Moved from TNLean, `TNLean/Algebra/SignedPermutationSpan.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the namespace `TNLean` becomes `Matrix`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix

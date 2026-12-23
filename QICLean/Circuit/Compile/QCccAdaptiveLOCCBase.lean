@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveEquiv
-import QICLean.Circuit.Core.Qudit
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Sitewise product-LOCC channels and qubit no-information-gain primitives
@@ -34,6 +36,8 @@ Provides the algebraic primitives and channel class underlying `QCccAdaptiveObst
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker

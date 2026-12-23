@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.Growth.KernelDescent
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Irreducible.Growth.KernelDescent
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Exponential condition for irreducible positive maps
@@ -45,6 +47,8 @@ The proof strategy is:
 
 irreducible, positive map, exponential, quantum dynamical semigroup
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Finset

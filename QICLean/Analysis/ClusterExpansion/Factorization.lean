@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Combinatorics.Enumerative.InclusionExclusion
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import QICLean.Analysis.ClusterExpansion.Truncation
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+public import QICLean.Analysis.ClusterExpansion.Truncation
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 
 /-!
 # The cluster expansion as a sum of products over clusters
@@ -72,6 +74,8 @@ graph commute, are statements about operators on sites and are not part of this 
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, Phys. Rev. B 73 (2006) 085115,
   arXiv:cond-mat/0508554v3, Section IV, lines 1090–1114 and 1256–1279.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Function

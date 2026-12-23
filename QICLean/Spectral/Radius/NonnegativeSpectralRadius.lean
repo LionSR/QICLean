@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Normed.Algebra.Spectrum
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 
 /-!
 # Spectral radius of a nonnegative real matrix
@@ -45,6 +47,8 @@ taken over `ℂ` (Mathlib's `spectralRadius`):
 Moved from TNLean, `TNLean/Algebra/NonnegativeMatrixSpectralRadius.lean` at commit
 `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ENNReal NNReal
 

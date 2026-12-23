@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+module
+
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # Uniqueness of the polar decomposition
@@ -41,6 +43,8 @@ Moved from TNLean, `TNLean/MPS/Tensor/Physical/PolarUniqueness.lean`,
 `TNLean/MPS/Preparation/Polar/OrthogonalSumPolar.lean`,
 `TNLean/MPS/Tensor/Physical/SupportedPolar.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

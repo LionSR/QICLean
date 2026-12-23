@@ -7,9 +7,9 @@ status=0
 fail() { echo "::error::$1"; status=1; }
 
 # QICLean.lean imports every module outside Archive.
-root="$(sed '/^import /,$d' QICLean.lean
+root="$(sed '/^public import /,$d' QICLean.lean
   find QICLean -name '*.lean' -not -path 'QICLean/Archive/*' |
-    sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/import /' | LC_ALL=C sort)"
+    sed -e 's/\.lean$//' -e 's|/|.|g' -e 's/^/public import /' | LC_ALL=C sort)"
 [ "${1:-}" != --fix ] || printf '%s\n' "$root" > QICLean.lean
 diff QICLean.lean <(printf '%s\n' "$root") ||
   fail "QICLean.lean does not import every module; run scripts/check_policies.sh --fix"

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.OperationalDistillability
+module
+
+public import QICLean.Circuit.Model.OperationalDistillability
 
 /-!
 # Rate-level criteria for strict superadditivity
@@ -16,6 +18,8 @@ Positivity of distillable entanglement is equivalent to the existence of a posit
 achievable rate. The final criterion is conditional on such a rate for a joint state;
 it supplies neither a rate bridge from finite-copy distillability nor a flag protocol.
 -/
+
+@[expose] public section
 
 open Matrix QuantumInfo
 open scoped ENNReal NNReal ComplexOrder

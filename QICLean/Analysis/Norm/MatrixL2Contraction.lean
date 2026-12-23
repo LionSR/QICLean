@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.Norm.RootChannel
+module
+
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Contractions in the `L²` operator norm
@@ -29,6 +31,8 @@ contraction, and products of contractions are contractions.
 
 Moved from TNLean, `TNLean/Algebra/MatrixL2Contraction.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator InnerProductSpace
 

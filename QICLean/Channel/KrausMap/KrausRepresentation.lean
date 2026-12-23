@@ -3,7 +3,9 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.Basic
 
 /-!
 # Kraus representation theorem (Wolf Section 2.1, Theorem 2.1)
@@ -37,6 +39,8 @@ maps between matrix algebras of possibly different dimensions.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset BigOperators

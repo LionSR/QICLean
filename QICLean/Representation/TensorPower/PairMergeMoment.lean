@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.MergeMoment
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.Representation.TensorPower.MergeMoment
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Merge moments on paired copy spaces
@@ -33,6 +35,9 @@ and the exponential deficit interpretation are additional assertions.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
+
 /-
 Source: September 24, 2026.
 Independently formalized; no upstream Lean proof text reused.
@@ -93,7 +98,7 @@ open Matrix PermutationRepresentation
 open scoped ComplexOrder
 namespace TensorPower
 
-private def productPermAction {G X Y : Type*} [Group G]
+def productPermAction {G X Y : Type*} [Group G]
     (φ : G →* Equiv.Perm X) (ψ : G →* Equiv.Perm Y) : G →* Equiv.Perm (X × Y) where
   toFun σ := Equiv.prodCongr (φ σ) (ψ σ)
   map_one' := by ext <;> simp

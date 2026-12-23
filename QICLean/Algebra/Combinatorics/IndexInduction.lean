@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Data.Nat.Order.Lemmas
-import Mathlib.Data.List.Rotate
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Function.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Data.Nat.Order.Lemmas
+public import Mathlib.Data.List.Rotate
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Induction on finite cyclic indices and on natural-number intervals
@@ -32,6 +34,8 @@ Moved from TNLean, `TNLean/MPS/Operator/DensityOperator/AreaLaw.lean` at commit 
 (Apache-2.0).
 * `Nat.exists_dependent_sequence`: sequences with prescribed successive relations.
 -/
+
+@[expose] public section
 
 section IndexInduction
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Basic
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Channel.Dilation.Stinespring
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Algebra.Unitary.MatrixGramUnitary
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Channel.Dilation.Stinespring
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # POVMs, instruments, and the Naimark dilation (Wolf Section 2.1, Theorem 2.6 / Neumark)
@@ -53,6 +55,8 @@ larger (dilated) Hilbert space via an isometry (Wolf Eq. (2.16)).
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.6
   (Neumark's theorem) and Chapter 8, Eq. (8.56)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section Basic
 

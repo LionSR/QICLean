@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.Defect
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.KroneckerEmbed
+module
+
+public import QICLean.Representation.Replica.Defect
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Exact excitation sectors of physical replicas
@@ -25,6 +27,8 @@ metric comparisons are separate steps of the source argument.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

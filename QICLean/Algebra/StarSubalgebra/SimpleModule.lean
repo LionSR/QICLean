@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
-import QICLean.Algebra.StarSubalgebra.Semisimple
+module
+
+public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+public import QICLean.Algebra.StarSubalgebra.Semisimple
 
 /-!
 # Irreducible invariant subspaces as simple modules over the subalgebra
@@ -39,6 +41,8 @@ predicates.
 * `StarSubalgebra.isSemisimpleModule_euclideanSpace` -- Euclidean space is a semisimple
   module over the subalgebra.
 -/
+
+@[expose] public section
 
 namespace StarSubalgebra
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Approximation
-import QICLean.Circuit.Party.Original.Density
+module
+
+public import QICLean.Circuit.Party.Original.Approximation
+public import QICLean.Circuit.Party.Original.Density
 
 /-!
 # Physical density error of approximate gate expansions
@@ -40,6 +42,8 @@ exponent `n + ⌈p⌉ + ⌈16 C⌉` works for every `L ≥ 2`, and it lies below
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–175 and 590–598, and the absolute-error convention after the proof.
 -/
+
+@[expose] public section
 
 noncomputable section
 

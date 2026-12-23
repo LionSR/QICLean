@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Sites.Config
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Lattice.Rectangle
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.HermitianPart
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Analysis.Norm.L2OpNormReindex
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Lattice.Rectangle
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.HermitianPart
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Rectangular interactions as range-one interactions on the integer rectangle
@@ -37,6 +39,8 @@ square-grid ground states*, `eq:model` and `eq:global-gap`, September 24, 2026.
 Immutable source revision: `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex rectangularDomain rectangleSiteEquiv)
 

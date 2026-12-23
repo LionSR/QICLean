@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.PolynomialFilterCounts
-import QICLean.Analysis.Real.LogPowerAbsorption
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import QICLean.Analysis.Parameter.PolynomialFilterCounts
+public import QICLean.Analysis.Real.LogPowerAbsorption
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Polynomial filter parameters
@@ -47,6 +49,8 @@ local Hamiltonian.
 * `Nat.collar_card_le_square_at_square_degree`,
   `Nat.collar_card_le_square_of_larger_count_base`: the collar count within the square family bound.
 -/
+
+@[expose] public section
 
 open Filter
 

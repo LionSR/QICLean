@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Order.Filter.Basic
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+module
+
+public import Mathlib.Order.Filter.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 
 /-!
 # Scalar 2-cocycles and Mathlib's `H²(G, ℂˣ)`
@@ -56,6 +58,8 @@ Moved from TNLean, `TNLean/Algebra/CocycleCohomology.lean` at commit `49b78ed821
 * Franco-Rubio, Bochniak, Cirac, *Symmetry defects and gauging for quantum states
   with matrix product unitary symmetries*, arXiv:2502.20257, lines 1927--1931
 -/
+
+@[expose] public section
 
 variable {G : Type} [Group G]
 variable {D : ℕ}
@@ -326,4 +330,3 @@ theorem ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one {ω : ScalarCocycle G}
     simpa only [div_one] using (H2π_eq_zero_iff_isMulCoboundary₂ hω).mp H
   rw [ScalarCocycle.commPhase_eq_of_isMulCoboundary₂_div hB hgh,
     ScalarCocycle.commPhase_one]
-

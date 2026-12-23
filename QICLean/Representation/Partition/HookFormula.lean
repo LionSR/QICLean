@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # The hook-type dimension formula and its entropy asymptotics
@@ -28,6 +30,8 @@ identification of this number with the dimension of the irreducible representati
 * `Partition.shiftedPart`, `Partition.hookFormula`.
 * `Partition.abs_log_hookFormula_sub_le` — the entropy asymptotics.
 -/
+
+@[expose] public section
 
 open Real Finset
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import QICLean.Algebra.Combinatorics.ConnectedSetCount
-import QICLean.Analysis.ClusterExpansion.Truncation
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import QICLean.Algebra.Combinatorics.ConnectedSetCount
+public import QICLean.Analysis.ClusterExpansion.Truncation
 
 /-!
 # Hastings' percolation bound
@@ -77,6 +79,8 @@ interaction range" (line 1250).
 * `ClusterExpansion.exists_percolation_temperature`: some `β₀ > 0` gives `xy ≤ 1/2` for every
   `0 ≤ β ≤ β₀` (line 1244).
 -/
+
+@[expose] public section
 
 open Finset Real
 

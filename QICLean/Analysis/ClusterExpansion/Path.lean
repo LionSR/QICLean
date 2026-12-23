@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Order.SuccPred.Archimedean
-import QICLean.Algebra.Combinatorics.PathGraphConnected
-import QICLean.Algebra.Combinatorics.FinsetEnumeration
-import QICLean.Analysis.ClusterExpansion.Factorization
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Order.SuccPred.Archimedean
+public import QICLean.Algebra.Combinatorics.PathGraphConnected
+public import QICLean.Algebra.Combinatorics.FinsetEnumeration
+public import QICLean.Analysis.ClusterExpansion.Factorization
 
 /-!
 # The cluster expansion on a path of terms
@@ -42,6 +44,8 @@ These are auxiliary geometric results for the interaction-label expansion relate
 arXiv:1602.08828v2, `thm:cluster-approx`, source lines 1935–1968. The cutoff here counts interaction
 labels, rather than the induced physical-site support in the printed statement.
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph
 

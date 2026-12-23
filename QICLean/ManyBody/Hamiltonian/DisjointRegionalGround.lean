@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-import QICLean.Analysis.Order.WeylMonotonicity
-import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
-import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Sites.Cut
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
+public import QICLean.Analysis.Order.WeylMonotonicity
+public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Common ground vectors on disjoint regions
@@ -48,6 +50,8 @@ on a system of sites with nonempty basis types (in place of `Fin q` at every sit
   `local_alg_arxiv_v2.tex`, lines 873–886, Corollary `c:goodagsphardtrunc`, lines 979–1005,
   and Theorem `t:ais`, lines 1010–1024.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator

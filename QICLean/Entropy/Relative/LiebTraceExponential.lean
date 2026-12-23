@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Relative.KleinInequality
-import QICLean.Entropy.Relative.SupportIntegral
-import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+module
+
+public import QICLean.Entropy.Relative.KleinInequality
+public import QICLean.Entropy.Relative.SupportIntegral
+public import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Lieb's concavity theorem for the trace exponential
@@ -39,6 +41,8 @@ convex combination of the two maximizers yields concavity without taking a supre
 * J. A. Tropp, *From joint convexity of quantum relative entropy to a concavity theorem of
   Lieb*, Proc. Amer. Math. Soc. 140 (2012) 1757–1760.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 

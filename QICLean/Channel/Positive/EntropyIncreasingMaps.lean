@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Jensen
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.Majorization.DensityMatrixMajorization
-import QICLean.Channel.Basic
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Analysis.Majorization.DensityMatrixMajorization
+public import QICLean.Channel.Basic
 
 /-!
 # Entropy increasing positive maps and doubly stochastic majorization
@@ -23,6 +25,8 @@ Corollary 8.1 (Entropy increasing maps, Eq. (8.22)).
   preservation plus unitality, density-matrix majorization `ρ ≻ T(ρ)`, and convex trace decrease
   `tr f(T(ρ)) ≤ tr f(ρ)` on `M_d(ℂ)`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder MatrixOrder
 open Matrix

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
-import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
+public import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
 
 /-!
 # The one-particle restriction of the hard-core lift
@@ -15,6 +17,8 @@ quadratic lift of a coefficient matrix acts by that coefficient matrix.
 
 Source: Section 2 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Real scalar shifts of quadratic forms
@@ -15,6 +17,8 @@ is used when changing between an actual Hamiltonian and its centered
 regional operator in ALVV, arXiv:1602.08828v2, Definition `def:soft-trunc`,
 lines 1178–1185, and the energy estimate at line 1807.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

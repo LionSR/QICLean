@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.AddPair
-import QICLean.Circuit.Party.Syntax.PartyCircuit
-import QICLean.Circuit.Core.GateSum
+module
+
+public import QICLean.Circuit.Party.Syntax.AddPair
+public import QICLean.Circuit.Party.Syntax.PartyCircuit
+public import QICLean.Circuit.Core.GateSum
 
 /-!
 # Pair sources and pair effects
@@ -57,6 +59,8 @@ pair effect is its adjoint (`PairEffectGate.op_gate`).
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–36 (gates),
   32–35 (pair sources and effects), 53–70 (Lemma 5.1).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

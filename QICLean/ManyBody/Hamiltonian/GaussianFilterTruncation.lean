@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Integral
-import QICLean.Analysis.Real.PowerExponential
-import QICLean.ManyBody.Dynamics.GraphGrowth
-import QICLean.ManyBody.Dynamics.TruncatedEvolution
-import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+module
+
+public import Mathlib.Analysis.Convex.Integral
+public import QICLean.Analysis.Real.PowerExponential
+public import QICLean.ManyBody.Dynamics.GraphGrowth
+public import QICLean.ManyBody.Dynamics.TruncatedEvolution
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # Gaussian-filtered terms under truncated dynamics
@@ -57,6 +59,8 @@ family of terms with supports on `ι → Fin d`, with `[∀ v, Nonempty (X v)]` 
 `[NeZero d]`; the time cutoff is written `τ`; the comparison `norm_conj_sub_conj_le` of two
 Heisenberg evolutions is replaced by `ManyBody.norm_heisenbergEvolution_sub_le_of_commutator_bound`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Nat

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.ChannelWord.LocalOscillation
-import Mathlib.Analysis.MeanInequalitiesPow
-import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalOscillation
+public import Mathlib.Analysis.MeanInequalitiesPow
+public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 
 /-!
 # Stretched-exponential bounds for actual local-channel shells
@@ -34,6 +36,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 section
 

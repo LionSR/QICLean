@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import Mathlib.Combinatorics.SimpleGraph.Density
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Sites.Cut
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import Mathlib.Combinatorics.SimpleGraph.Density
+public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.Cut
 
 /-!
 # Integer rectangles and nested contours around a cut
@@ -53,6 +55,8 @@ The sup-norm distance `ManyBody.supDist` is defined in
   the definitions before Lemma 3.2 and the proof of Lemma 3.2 (`lem:initial-buffer`),
   `02-initial.tex`, lines 220–239 and 263–293, `eq:initial-contour-budget`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

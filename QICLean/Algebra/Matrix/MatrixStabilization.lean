@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import QICLean.Algebra.PerronFrobenius.RankOne
-import Mathlib.Algebra.Ring.Idempotent
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import QICLean.Algebra.PerronFrobenius.RankOne
+public import Mathlib.Algebra.Ring.Idempotent
 
 /-!
 # Stabilized rank-one matrix powers
@@ -25,6 +27,8 @@ power and records the resulting normalized rank-one projector.
 * `Matrix.StabilizedRankOneData.power_eq_vec_mul_vec_of_fixed` identifies the
   stabilized projector using any normalized fixed pair.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Polynomial

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.Primitivity.MainTheorem
-import QICLean.Channel.Semigroup.RelaxationConditions
+module
+
+public import QICLean.Channel.Semigroup.Primitivity.MainTheorem
+public import QICLean.Channel.Semigroup.RelaxationConditions
 
 /-!
 # Wolf Corollary 7.2 — Necessary conditions for relaxation
@@ -13,6 +15,8 @@ This file packages the three algebraic criteria of Wolf, Corollary 7.2, with
 the faithful stationary state and global relaxation conclusion obtained from
 Propositions 7.5 and 7.6.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset Module

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
-import QICLean.Analysis.Real.BirkhoffSegmentScales
-import QICLean.Analysis.Support.ProjectiveUpperScale
+module
+
+public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+public import QICLean.Analysis.Real.BirkhoffSegmentScales
+public import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # The matrix formula for Hilbert's projective distance
@@ -15,6 +17,8 @@ computes their projective distance from two operator norms when their
 supports coincide. Unequal supports give infinite distance; the proof
 uses the attained lower scales of the real Hermitian cone.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator ENNReal
 

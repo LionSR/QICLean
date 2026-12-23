@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.OperatorNormFrobenius
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Channel.Choi.OperatorNormFrobenius
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # A finite net for the trace-norm unit ball
@@ -38,6 +40,8 @@ polynomial in `1/η` for fixed `B` and `d`. Documented in
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, Lemma
   `l:constantbondapprox`, lines 451–460.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

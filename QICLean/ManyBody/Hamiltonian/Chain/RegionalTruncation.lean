@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Projection.ExponentialDrop
-import QICLean.Algebra.Combinatorics.FinSum
-import Mathlib.Tactic.FinCases
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Spectral.Projection.ExponentialDrop
+public import QICLean.Algebra.Combinatorics.FinSum
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Spectral tails and truncation on a chain
@@ -26,6 +28,8 @@ Sources in `TNLean/MPS/AreaLaw/Spectral/`: `SpectralTail.lean`, `GroundStateTail
 `RegionalTruncationResidual.lean` and `TwoBlockTruncation.lean`. The lemmas are collected under
 `ManyBody.BondInteraction`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

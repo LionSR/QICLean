@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Determinant.PositiveExtremality
-import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-import QICLean.Channel.Wigner.RankPreservation
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Determinant.PositiveExtremality
+public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+public import QICLean.Channel.Wigner.RankPreservation
 
 /-!
 # Determinant saturation and positive invertible maps
@@ -58,6 +60,8 @@ transposition is the identity in dimension one.
 
 quantum channel, positive map, determinant, recurrence, Wigner theorem, inverse
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

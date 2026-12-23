@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.BlockDiagonal
-import QICLean.Channel.Measurement.InformationallyCompleteEffects
-import QICLean.Channel.POVM.ProjectiveDiameter
-import QICLean.Channel.Positive.MeasurePrepareBinary
+module
+
+public import QICLean.Analysis.TraceNorm.BlockDiagonal
+public import QICLean.Channel.Measurement.InformationallyCompleteEffects
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.MeasurePrepareBinary
 
 /-!
 # Finite-reference error for signed measurement readouts
@@ -21,6 +23,8 @@ See Puchała, Pawela, Krawiec and Kukulski, arXiv:1804.05856, equation (9).
 The bounds here are stated separately for each finite reference and apply
 to Hermitian families without requiring a normalization of their sum.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

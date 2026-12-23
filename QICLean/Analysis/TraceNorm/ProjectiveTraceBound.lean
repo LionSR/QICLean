@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Trace distance from two-sided matrix order
@@ -18,6 +20,8 @@ and its remark, arXiv:1102.5170.
 
 The scales need not be optimal and the matrices need not be invertible.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

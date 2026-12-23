@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Sym.Card
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.Antidiag.Pi
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Sym.Card
 
 /-!
 # Decorated crossing words, two-marker coefficients, and cardinality bounds
@@ -34,6 +36,8 @@ and square-rank count) and `TNLean/Algebra/TwoMarkerMiddleIndexCardinality.lean`
 at commit `3929edf5ee` (Apache-2.0). Changes: merged into `QICLean.Algebra.Word`
 and placed in `namespace WordMultiplicity`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

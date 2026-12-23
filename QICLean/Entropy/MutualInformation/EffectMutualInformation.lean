@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Entropy.Relative.EffectRelativeEntropy
-import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.Analysis.Isometry.CompressedPartialSwap
-import QICLean.Channel.Schmidt.ProductOverlapPurity
+public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import QICLean.Entropy.MutualInformation.ProductMarginals
+public import QICLean.Analysis.Isometry.CompressedPartialSwap
+public import QICLean.Channel.Schmidt.ProductOverlapPurity
 
 /-!
 # Mutual information bounded below by one effect operator
@@ -41,6 +42,8 @@ Also includes the merged declarations for: A controlled overlap on the original 
   `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   The proofs here are written from the paper.
 -/
+
+@[expose] public section
 
 section EffectMutualInformationSection
 

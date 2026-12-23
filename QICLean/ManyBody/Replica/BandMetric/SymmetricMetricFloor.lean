@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Channel.OperatorMean.NormDerivative
-import QICLean.ManyBody.Replica.BandMetric.Energy
+module
+
+public import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
+public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Channel.OperatorMean.NormDerivative
+public import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Uniform floors for symmetric band metrics and their mean trees
@@ -33,6 +35,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September
 `transport:band-metric`, lines 251–258, and `transport:means`, lines 40–62;
 `07-comparators.tex`, lines 603–621.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder

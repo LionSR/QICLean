@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Classical.ProbabilityEntropy
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import QICLean.Entropy.Classical.ProbabilityEntropy
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Normalizing a typical part of a finite spectrum
@@ -25,6 +27,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap* (September 24,
 
 Independently formalized from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FieldSimp
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.FieldSimp
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Compressing an eigenvalue condition to the support of a density matrix
@@ -29,6 +31,8 @@ constructs a rectangular Kraus family of cardinality at most `max A.rank B.rank`
 coupling a Hermitian prepared matrix to positive output and effect matrices of
 compatible positive total mass via compact spectral isometries (Wolf, Section 2.1).
 -/
+
+@[expose] public section
 
 noncomputable section
 

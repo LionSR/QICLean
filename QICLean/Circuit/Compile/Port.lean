@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Dilation
-import QICLean.Circuit.Compile.PermGate
-import QICLean.Circuit.Compile.UnblockPortRouting
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Geometry.Ring
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Compile.PermGate
+public import QICLean.Circuit.Compile.UnblockPortRouting
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # Compiling ring protocols to physical ports
@@ -47,6 +49,8 @@ dilated with environments at the wires of a set meeting every site (`Circuit.isU
 The permutation gates are those of `Compile/PermGate`.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -63,7 +67,7 @@ section Routing
 variable {N k : ℕ}
 
 /-- The data wire carried by a wire of a site, if any. -/
-private def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
+def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
   if h : 1 ≤ u.val ∧ u.val < 1 + k then some ⟨u.val - 1, by omega⟩ else none
 
 private theorem dataIndex_dataWire (t : Fin k) : dataIndex (dataWire t) = some t := by

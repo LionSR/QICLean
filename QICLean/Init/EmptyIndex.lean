@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.IsEmpty.Basic
+module
+
+public import Mathlib.Basic.IsEmpty.Basic
+public meta import Mathlib.Lean.Meta.Simp
 
 /-!
 # Empty index types as side conditions of `simp`
@@ -21,6 +24,8 @@ side conditions, and only when `simp` cannot simplify `α` itself: with `h : r =
 rules, `Fin r` is still found to be empty. For a proposition `p`, the condition `IsEmpty p` is
 still simplified to `¬p`. A goal or a hypothesis `IsEmpty α` is simplified as before.
 -/
+
+@[expose] public section
 
 open Lean Meta Simp in
 /-- As a side condition of `simp`, `IsEmpty α` is decided by instances alone once `α` is in simp

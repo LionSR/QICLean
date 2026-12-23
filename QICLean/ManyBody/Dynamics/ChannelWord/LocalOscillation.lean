@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 
 /-!
 # Finite local-channel oscillation increments
@@ -22,6 +24,8 @@ This is the finite-radius calculation underlying
 limit, or deterministic propagation estimate is assumed.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open QuantumCircuit Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder

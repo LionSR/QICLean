@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.StarOperator
+module
+
+public import QICLean.Representation.SchurWeyl.StarOperator
 
 /-!
 # The fixed-point sum of the copy permutations
@@ -25,6 +27,8 @@ of the area-law paper (*A two-dimensional area law from a global spectral gap*,
 * `TensorPower.fixCount q τ`, `TensorPower.fixSum q k`.
 * `TensorPower.fixSum_succ` — `Z_{m+1} = (q + X_{m+1}) Z_m`.
 -/
+
+@[expose] public section
 
 open Finset PermutationRepresentation MonoidAlgebra
 

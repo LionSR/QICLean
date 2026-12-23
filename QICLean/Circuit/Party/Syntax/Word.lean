@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Gates
-import QICLean.Circuit.Party.Syntax.Relabel
-import QICLean.Circuit.Party.Syntax.UsesOnly
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import QICLean.Circuit.Party.Syntax.Gates
+public import QICLean.Circuit.Party.Syntax.Relabel
+public import QICLean.Circuit.Party.Syntax.UsesOnly
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Source-only words
@@ -68,6 +70,8 @@ The sources of the monomials of a gate (`Monomial.sources`) and their pair effec
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 32–35 (allowed
   monomials without pair effects), 53–70 (Lemma 5.1, source-only expansions and sources).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

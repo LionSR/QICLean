@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Gram conjugation identities for complex matrices
@@ -13,6 +15,8 @@ This file collects algebraic identities relating dressed matrix conjugations,
 Gram matrices, relative Gram ratios, and unitary normalization.  The results
 are stated for arbitrary finite complex matrix algebras.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

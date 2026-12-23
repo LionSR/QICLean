@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Two-level unitaries
@@ -30,6 +32,8 @@ and its lemmas, from the section on two-level targets of
 `TNLean/Circuit/Gates/ControlledProducts.lean`, at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexConjugate

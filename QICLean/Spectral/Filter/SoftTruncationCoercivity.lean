@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+module
+
+public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 
 /-!
 # Centered soft truncation and high-energy projections
@@ -19,6 +21,8 @@ They do not assert a physical spectral comparison. In the later physical
 application with scale equal to order, the condition
 `m / 2 ≥ 17 + eta + alpha` is retained explicitly.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 

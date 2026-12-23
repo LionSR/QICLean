@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
 
 /-!
 # Commutators of a chain Hamiltonian with the parts of its three-way splitting
@@ -48,6 +50,8 @@ the later estimates change. Documented in `docs/paper-gaps/hastings07_commutator
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `law16.tex`, appendix, line 794.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

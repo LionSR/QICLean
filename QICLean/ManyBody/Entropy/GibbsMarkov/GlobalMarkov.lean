@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Calculus.MonotoneGronwall
-import QICLean.Analysis.Complex.StripPoisson
-import QICLean.Analysis.Real.SinhIntegral
-import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
-import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
-import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
-import QICLean.ManyBody.Sites.Lattice.IntegerBox
-import QICLean.ManyBody.Sites.OrderedNorm
+module
+
+public import QICLean.Analysis.Calculus.MonotoneGronwall
+public import QICLean.Analysis.Complex.StripPoisson
+public import QICLean.Analysis.Real.SinhIntegral
+public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
+public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
+public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
+public import QICLean.ManyBody.Sites.Lattice.IntegerBox
+public import QICLean.ManyBody.Sites.OrderedNorm
 
 /-!
 # Global Markov property of quantum Gibbs states
@@ -27,6 +29,8 @@ locality bound (`ManyBody.orderedNorm_exp_le_locality`) to prove the main result
   `ManyBody.GlobalMarkov.conditionalMutualInformation_le_relativeEntropy_add`
 * **Theorem 1** (`thm:cmi`): `ManyBody.GlobalMarkov.gibbsState_conditionalMutualInformation_le`
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker

@@ -3,8 +3,10 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Choi–Jamiolkowski isomorphism (Wolf Section 2.1, Proposition 2.1)
@@ -40,6 +42,8 @@ indexed by `Fin D × Fin D`, matching the formalization in
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 2.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

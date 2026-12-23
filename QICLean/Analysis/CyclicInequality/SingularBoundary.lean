@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Order.LiminfLimsup
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Lean.Elab.Tactic.Omega
+module
+
+public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Order.LiminfLimsup
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Yamagami's singular-boundary estimate
@@ -41,6 +43,8 @@ positive theorem or the regular-boundary induction.
 * S. Yamagami, *Cyclic inequalities*, Proc. Amer. Math. Soc. 118 (1993),
   521--527, especially the singular-boundary paragraph on pp. 524--525.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Topology
 open Filter Finset

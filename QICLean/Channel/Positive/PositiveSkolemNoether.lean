@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Positive automorphisms of complex matrix algebras
@@ -32,6 +33,8 @@ Skolem--Noether then realizes it as conjugation by a unitary matrix.
 Also includes the merged declarations for:
 Decomposable positive maps preserve positivity on PPT states.
 -/
+
+@[expose] public section
 
 section PositiveSkolemNoetherSection
 

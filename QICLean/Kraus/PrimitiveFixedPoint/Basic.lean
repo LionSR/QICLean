@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.Analysis.Normed.Operator.CompleteCodomain
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Kraus.Transfer
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import QICLean.Channel.Schwarz.Basic
+public import Mathlib.Analysis.Normed.Operator.CompleteCodomain
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Transfer
 
 /-!
 # Primitive fixed points of finite Kraus families
@@ -44,6 +46,8 @@ Moved from TNLean, `TNLean/MPS/Transfer/Primitivity/PrimitiveFixedPoint.lean`,
 `TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalObservableInsertion.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix

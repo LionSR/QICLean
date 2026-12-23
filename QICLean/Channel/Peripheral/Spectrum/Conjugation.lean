@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import QICLean.Algebra.Matrix.MatrixCongruence
-import QICLean.Channel.Irreducible.KrausGauge
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import QICLean.Algebra.Matrix.MatrixCongruence
+public import QICLean.Channel.Irreducible.KrausGauge
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 
 /-!
 # Conjugation and spectrum
@@ -32,6 +34,8 @@ eigenvalues and primitivity.
 * `Kraus.isPrimitive_mapLM_tpGauge_iff`: positive-definite TP gauging preserves
   primitivity.
 -/
+
+@[expose] public section
 
 namespace Module.End
 

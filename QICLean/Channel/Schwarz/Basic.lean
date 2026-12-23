@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausAction
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!
 # CP Schwarz / Multiplicative-domain formalization for Kraus maps
@@ -23,6 +25,8 @@ operator, where we need a *weighted* Kadison–Schwarz equality:
 The weighted variant replaces the usual TP (trace-preserving) assumption by the
 existence of a positive definite fixed point of the adjoint map.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 

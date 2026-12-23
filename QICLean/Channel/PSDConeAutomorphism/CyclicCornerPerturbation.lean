@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Ring.Basic
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import Mathlib.Algebra.Ring.Basic
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Exact power preservation and corner perturbations
@@ -24,6 +26,8 @@ Adapted and consolidated from TNLean:
 * `TNLean/Algebra/AnnihilatingPowerPerturbation.lean` at commit `fafb429332` (Apache-2.0)
 * `TNLean/Algebra/CyclicCornerPerturbation.lean` at commit `fafb429332` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

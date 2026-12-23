@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Stationarity
-import QICLean.Analysis.Optimization.DensitySimplex
-import QICLean.Analysis.Real.LogClipping
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Optimization.DensitySimplex
+public import QICLean.Analysis.Real.LogClipping
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Clipping of a stationary filter
@@ -35,6 +38,8 @@ optimality condition.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder ComplexConjugate Matrix.Norms.L2Operator

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
 
 /-!
 # Substituted source vectors
@@ -41,6 +43,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceCircuitSubstitution.lean`
 `a05f5d6d0a` (Apache-2.0). Changes: the operators are matrices; the frame and swap cases are
 gone.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

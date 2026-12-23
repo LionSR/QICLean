@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Approximate projectors
@@ -49,6 +51,8 @@ Estimates for operators that approximate an orthogonal projection in operator no
   `law16.tex`: Lemma 1, lines 246–267; proof of Lemma 2, lines 317–331, eq. `hg`; Lemma 3,
   lines 627–692; note added, lines 916–925 (the displayed bound at lines 919–920).
 -/
+
+@[expose] public section
 
 section MatrixToEuclideanRankOne
 

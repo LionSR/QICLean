@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Sequential port-SWAP lower bound for gathering and scattering two adjacent blocks
@@ -25,6 +27,8 @@ pinpointing the exact off-by-one local fix to the `< 2q²` sequential swap-to-on
 Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`, line 289
 (see `docs/paper-gaps/psc21_local_channel_phase_scope.tex`).
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

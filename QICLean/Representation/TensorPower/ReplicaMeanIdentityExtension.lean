@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Representation.TensorPower.SiteOperators
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import QICLean.Representation.TensorPower.SiteOperators
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Identity extensions of replica means
@@ -22,6 +24,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are algebraic identities; the operator need not be Hermitian.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker
 

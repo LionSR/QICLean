@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Non-scalar \(3\)-dimensional Gram-span rigidity in \(M_3(\mathbb{C})\)
@@ -39,6 +41,8 @@ common-eigenvector theorem consumed by `ConfusabilityGramCompression.lean` for t
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

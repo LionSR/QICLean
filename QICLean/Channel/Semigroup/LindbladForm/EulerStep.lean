@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Analysis.Exponential.ProductFormula
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Channel.Choi.Jamiolkowski
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Semigroup.LindbladForm.Basic
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Analysis.Exponential.ProductFormula
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Choi.Jamiolkowski
 
 /-!
 # Lindblad Form — Euler Step Approximation (Wolf Proposition 7.3)
@@ -30,6 +32,8 @@ Euler product approximation.
   characterization of the Lindblad form by the projected Choi matrix and conditional complete
   positivity (Wolf Proposition 7.2).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Classical.TailEntropy
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Entropy.Renyi.FlatDensityEntropy
+module
+
+public import QICLean.Entropy.Classical.TailEntropy
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # Entropy from overlaps with mixtures of bounded Schmidt rank
@@ -41,6 +43,8 @@ Lemma 1, and the constant is `c = 2 C₁(ξ)² / P`.
   in descending order.
 * `Matrix.renyiEntropy_le_of_schmidtRank_mixtures`: the Rényi bound.
 -/
+
+@[expose] public section
 
 namespace Entropy
 

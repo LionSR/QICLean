@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.BlockDiagonalNorm
-import QICLean.Spectral.Jordan.BlockComparison
+module
+
+public import QICLean.Analysis.Norm.BlockDiagonalNorm
+public import QICLean.Spectral.Jordan.BlockComparison
 
 /-!
 # Finite sums of genuine Jordan blocks
@@ -21,6 +23,8 @@ of `Notes/WolfNoteTexSource/ch08_distance_measures.tex`. No Jordan
 decomposition for an arbitrary matrix or minimizing similarity is assumed
 or constructed here.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Filter

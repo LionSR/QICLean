@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Derivative
+module
+
+public import QICLean.Channel.OperatorMean.Derivative
 
 /-!
 # Transport-state expectations as derivatives of the filtered norm
@@ -27,6 +29,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `Matrix.Transport.leafPerturbation` — the path `A_j^{1/2} e^{δ Q} A_j^{1/2}`.
 * `Matrix.Transport.hasDerivAt_neg_log_filteredNormSq_leafPerturbation` — the derivative.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set Filter Topology MeasureTheory

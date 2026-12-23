@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
-import QICLean.Channel.Peripheral.Cycles.DensityBlockCoordinates
-import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
+public import QICLean.Channel.Peripheral.Cycles.DensityBlockCoordinates
+public import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
 
 /-!
 # Dynamics in Wolf's density-block coordinates
@@ -37,6 +39,8 @@ classification, or the later unitary/transpose alternative.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 1637--1659.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Kronecker
 

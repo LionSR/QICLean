@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.PairGate
+module
+
+public import QICLean.Circuit.Party.Original.PairGate
 
 /-!
 # Allowed monomials as original circuits
@@ -38,6 +40,8 @@ source, `06-geometry.tex`, lines 574–583).
   (allowed monomials), 143–147 (pair-source bound) and 199–208 (original circuits);
   `06-geometry.tex`, lines 574–583.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

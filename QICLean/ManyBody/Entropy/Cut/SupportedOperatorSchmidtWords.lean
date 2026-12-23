@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
 # Operator Schmidt rank of ordered local products
@@ -31,6 +32,8 @@ positive-contraction example are recorded in
 
 Also includes the merged declarations for: Tensor coordinates of two disjoint regions.
 -/
+
+@[expose] public section
 
 section SupportedOperatorSchmidtWordsSection
 

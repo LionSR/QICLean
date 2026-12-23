@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausGauge
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.MixedMap.Basic
+module
 
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Data.Matrix.Block
+public import QICLean.Channel.KrausMap.KrausGauge
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Kraus.MixedMap.Basic
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Gauge rigidity for finite matrix families
@@ -20,6 +22,8 @@ matrix families. This is the common argument in Wolf Theorem 6.6 on peripheral s
 irreducible Schwarz maps and Pérez-García et al. (2007), Lemma 5, on mixed-transfer-operator
 gaps. The resulting intertwining also produces fixed points by matrix congruence.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator MatrixOrder ComplexOrder BigOperators
 

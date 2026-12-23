@@ -3,21 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Gluing.CompressedBoundary
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.TraceInequality.TraceCompression
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Channel.Choi.TraceNormNet
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Gershgorin
-import Mathlib.Data.NNRat.Floor
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.Data.Nat.Log
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
 
+public import QICLean.Channel.Gluing.CompressedBoundary
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.TraceInequality.TraceCompression
+public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Channel.Choi.TraceNormNet
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Gershgorin
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.Data.Nat.Log
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Semidefinite boundary constraints and matrix perturbation bounds
@@ -28,6 +29,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/Basic.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator

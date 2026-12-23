@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Occupation
-import QICLean.Probability.PoissonWord.Partition
+module
+
+public import QICLean.Probability.PoissonWord.Occupation
+public import QICLean.Probability.PoissonWord.Partition
 
 /-!
 # Integrable real occupation of Poissonized prefixes
@@ -23,6 +25,8 @@ It also contains the following results.
 
 * `PoissonWord.integral_norm_sub_retained_le`: expected norm of omissions in chronological products.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

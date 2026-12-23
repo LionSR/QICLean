@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The numerical entropy estimate for an ordered decomposition
@@ -63,6 +65,8 @@ of Theorem 1.1, `10-geometry.tex`, lines 815–852, immutable revision
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section
 

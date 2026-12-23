@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.JointIsotypic
-import QICLean.Representation.Permutation.IsotypicDimension
+module
+
+public import QICLean.Representation.Permutation.JointIsotypic
+public import QICLean.Representation.Permutation.IsotypicDimension
 
 /-!
 # Restriction of irreducible labels to a subgroup
@@ -31,6 +33,8 @@ and 237–249):
 * `PermutationRepresentation.trace_mul_groupAlgebraRep_mul_labelProj`.
 * `PermutationRepresentation.groupAlgebraRep_mul_labelProj_eq_zero_iff`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Finset PermutationRepresentation
 

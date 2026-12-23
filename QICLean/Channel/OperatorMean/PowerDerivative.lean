@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.Calculus.NeumannInverse
-import QICLean.Analysis.Resolvent.FunctionalCalculus
-import QICLean.Channel.Positive.NPositiveIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.ParametricIntegral
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Calculus.NeumannInverse
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.Resolvent.FunctionalCalculus
+public import QICLean.Channel.Positive.NPositiveIntegral
 
 /-!
 # The Fréchet derivative of a real power of a positive definite matrix
@@ -55,6 +59,8 @@ The integral normalization `κ_p` is Mathlib's: it is the reciprocal of
 * E. A. Carlen, *Trace inequalities and quantum entropies: an introductory
   course*, Lemma 2.8.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open MeasureTheory Set Filter Topology

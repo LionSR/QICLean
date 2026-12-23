@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.RCLike.Lemmas
-import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+module
+
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.Normed.Group.Quotient
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.RCLike.Lemmas
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 
 /-!
 # Bases from commutators
@@ -33,6 +35,8 @@ Moved from TNLean (`e113e005`): the site-free parts of
 `TNLean/Lattice/LowEnergyBasisConstruction.lean` and `LowEnergyBasisTwoDimensional.lean`.
 Changes: namespace `LowEnergyBasis`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

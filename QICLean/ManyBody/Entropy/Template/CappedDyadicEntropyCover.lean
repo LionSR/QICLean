@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
+module
+
+public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
 
 /-!
 # Entropy subadditivity on the actual capped dyadic partition
@@ -22,6 +24,8 @@ The existing manuscript proofs are extracted from TemplateBoxEntropy.lean,
 with the weighted-cover lemma made public for rectangle shells.
 This auxiliary lemma assumes a pointwise safe-box bound and does not derive it.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

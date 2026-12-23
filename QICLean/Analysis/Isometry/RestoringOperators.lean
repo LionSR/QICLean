@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Tactic.Common
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Tactic.Common
+public import Mathlib.Tactic.Ring
 
 /-!
 # Finite-matrix restoring and column operators
@@ -33,6 +35,8 @@ of its second ancillary system, including coordinates with zero probability.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder

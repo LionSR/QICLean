@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Tactic.LinearCombination
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The spin-`½` double cover `SU(2) → SO(3)` — algebraic core
@@ -42,6 +44,8 @@ trigonometric functions and identities, are proved in
 
 * RMP review (arXiv:2011.12127) around line 1159 (`A^i = σ^i`, on-site `SO(3)`)
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset
@@ -472,7 +476,8 @@ special unitary `U` (arXiv:2011.12127, around line 1159). -/
 noncomputable def spinHalfCoverSO3 :
     Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.specialOrthogonalGroup (Fin 3) ℝ where
   toFun A :=
-    ⟨pauliConjAdReal (A : Matrix (Fin 2) (Fin 2) ℂ) A.property, pauliConjAdReal_mem _ A.property⟩
+    ⟨pauliConjAdReal (A : Matrix (Fin 2) (Fin 2) ℂ) A.property,
+      by exact pauliConjAdReal_mem _ A.property⟩
   map_one' := by
     ext i j
     simp only [Submonoid.coe_one]

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.BlockDiagonal
-import QICLean.Representation.Character.Delta
-import Mathlib.Analysis.Normed.Lp.Matrix
-import Mathlib.Analysis.InnerProductSpace.Trace
+module
+
+public import QICLean.Algebra.StarSubalgebra.BlockDiagonal
+public import QICLean.Representation.Character.Delta
+public import Mathlib.Analysis.Normed.Lp.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Unitary group representations, their generated star algebras, and their blocks
@@ -40,6 +42,8 @@ Changes: the two modules are merged.
   `Representation.exists_unitary_character_matrix_blocks`: the orthonormal irreducible block
   decomposition of a unitary representation of a finite group, with its multiplicities.
 -/
+
+@[expose] public section
 
 open scoped Matrix Pointwise
 namespace Subrepresentation

@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
 
 /-!
 # Locality of dynamics in the ordered norm (Kim, Section 4, Proposition 2)
@@ -20,6 +23,8 @@ submultiplicative bipartition norm `ManyBody.splitNorm` to prove **Proposition 2
 * `ManyBody.orderedNorm_exp_le_locality` — **Proposition 2 (`prop:locality`)** for all `t : ℝ`,
 * `ManyBody.orderedNorm_hermitianUnitaryPath_le_locality` — `Matrix.hermitianUnitaryPath` form.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory NormedSpace Filter
 open scoped Matrix Matrix.Norms.L2Operator BigOperators Topology

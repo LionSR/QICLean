@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!
 # Closure properties for positive, trace-preserving, and Schwarz maps
@@ -16,6 +18,8 @@ that trace-pairing adjoints commute with powers and pointwise limits.
 The Schwarz results are orientation-specific: applying them to a map and to
 its trace-pairing adjoint requires two separate Schwarz hypotheses.
 -/
+
+@[expose] public section
 
 open Filter Matrix
 open scoped Topology TNOperatorSpace Matrix ComplexOrder MatrixOrder

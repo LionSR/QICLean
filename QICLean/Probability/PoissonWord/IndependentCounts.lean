@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordCounts
-import Mathlib.Probability.Independence.Basic
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordCounts
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # Independent Poisson counts of a finite random word
@@ -18,6 +20,8 @@ This is the fixed-time count characterization in the amplification source,
 `09-amplification.tex`, lines 49–54 and 237–253. It does not construct event
 times, independent increments, or an identification of sample paths.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal Nat

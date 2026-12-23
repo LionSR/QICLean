@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # Rectangular Choi matrices and a Hilbert--Schmidt rank estimate
@@ -41,6 +43,8 @@ The argument is independent of positivity and channel normalization.
 - `Matrix.rectangularChoi_frobenius_parseval_matrix_units`
 - `Matrix.rectangularChoi_frobenius_sq_le_finrank_range`
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate ComplexOrder Matrix.Norms.Frobenius
 

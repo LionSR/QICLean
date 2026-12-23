@@ -3,18 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
-import QICLean.Spectral.Filter.ShiftedPowerDerivative
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Kraus.Word
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-import Mathlib.Order.Bounds.Defs
-import Mathlib.Topology.MetricSpace.Lipschitz
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Kraus.Word
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+public import QICLean.Spectral.Filter.ShiftedPowerDerivative
 
 /-!
 # Radius derivative of the ordered regularized patch output
@@ -36,6 +39,8 @@ It also contains the following results.
   `ManyBody.absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg`: regularity of
   the original logarithmic patch minimum.
 -/
+
+@[expose] public section
 
 section MinimumEnvelope
 

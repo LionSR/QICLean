@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.ContractionWordDecay
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Spectral.Gap.ContractionWordDecay
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Contraction-word decay with finite spectators
@@ -19,6 +21,8 @@ manuscript, `09-amplification.tex`, lines 237–253, source revision
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. It does not identify a word law
 with independent clocks or assert locality of the products.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace MatrixOrder ComplexOrder Kronecker
 

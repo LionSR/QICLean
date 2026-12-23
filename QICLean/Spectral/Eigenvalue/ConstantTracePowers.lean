@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Trace
-import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Trace
+public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 
 /-!
 # Matrices whose positive trace powers are constant
@@ -39,6 +41,8 @@ files are merged.
 * `LinearMap.isNilpotent_of_forall_trace_pow_eq_zero`: an endomorphism of a finite-dimensional
   complex vector space with `trace (f ^ k) = 0` for every `k > 0` is nilpotent.
 -/
+
+@[expose] public section
 
 open Polynomial
 

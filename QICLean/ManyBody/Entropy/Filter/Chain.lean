@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
 
 /-!
 # Nested products of filters
@@ -25,6 +27,8 @@ factor.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

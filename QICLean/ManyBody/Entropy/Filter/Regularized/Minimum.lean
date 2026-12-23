@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import Mathlib.Topology.Order.Compact
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import QICLean.ManyBody.Sites.Cylinder.Cylinder
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import QICLean.ManyBody.Sites.Placement.RegionPlacement
+public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.ManyBody.Sites.Cylinder.Cylinder
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Minimum norm of regularized regional filters
@@ -43,6 +45,8 @@ It also contains the following results.
   `ManyBody.continuous_log_regularizedPatchMinimum_exp_neg`: continuity of the regularized patch
   minimum.
 -/
+
+@[expose] public section
 
 section RegularizedPatchMinimum
 

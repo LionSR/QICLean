@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Rows
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 
 /-!
 # Strict clearance of dyadic cells in separated templates
@@ -21,6 +23,8 @@ September 24, 2026, Lemma 9.4, `08-scanner.tex`, lines 650–655.
 Revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation edgeBoundary mem_ambientDilation_iff planeDomainGraph)
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.RelativePinCompensator
-import QICLean.ManyBody.Replica.Metric.RelativePinAlgebra
-import QICLean.Representation.TensorPower.MergeMoment
-import QICLean.ManyBody.Entropy.Filter.Stationarity
+module
+
+public import QICLean.ManyBody.Replica.RelativePinCompensator
+public import QICLean.ManyBody.Replica.Metric.RelativePinAlgebra
+public import QICLean.Representation.TensorPower.MergeMoment
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
 
 /-!
 # Label functions commute with tensor powers of local operators
@@ -27,6 +29,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.commute_labelObservable_tensorPow_of_subset`,
   `TensorPower.commute_labelObservable_tensorPow_of_disjoint`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Entropy
 open scoped Kronecker MatrixOrder ComplexOrder

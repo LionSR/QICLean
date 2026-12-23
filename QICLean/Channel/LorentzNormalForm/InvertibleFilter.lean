@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.LorentzNormalForm.Basic
-import QICLean.Channel.KrausMap.SingleKrausPositivity
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.KrausMap.SingleKrausPositivity
+public import QICLean.Channel.LorentzNormalForm.Basic
 
 /-!
 # Invertible Kraus-rank-one filtering operations
@@ -39,6 +42,8 @@ positive map is a positive real number.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4,
   Equation (2.35) and Proposition 2.11][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

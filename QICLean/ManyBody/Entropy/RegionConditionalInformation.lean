@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Algebra.Combinatorics.OrderedSetFunction
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Algebra.Combinatorics.OrderedSetFunction
 
 /-!
 # Conditional mutual information of finite-product states
@@ -19,6 +21,8 @@ These generic entropy identities support the conditional-cell argument in
 OpenAI's *Polynomial PEPS approximation of gapped square-grid ground states*
 (September 24, 2026), Section 3. Proofs are independently written.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

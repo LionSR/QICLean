@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Finite integer boxes `Λ ⊆ ℤ^D`, `ℓ¹` geometry, and exponential decay sums
@@ -47,6 +49,8 @@ region-to-region distance `ManyBody.regionDist`, and site-to-region distance
 * Isaac H. Kim, *Global Markov property of quantum Gibbs states* (`hexagon:2612.03328v1`),
   Sections 2, 4 (Eqs. 359–361), and 5.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

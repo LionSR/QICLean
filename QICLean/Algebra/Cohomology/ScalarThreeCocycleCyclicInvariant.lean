@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbol
+module
+
+public import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # The cyclic gauge invariant of a scalar three-cocycle
@@ -43,6 +45,8 @@ differential identity `d₂₃ F = constCochain ω` (arXiv:2502.20257, `eq:omega
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, lines 740--745.
 * Garre-Rubio, Schuch, arXiv:2405.00439, `eq:Lsignrel`, lines 895--1017.
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 

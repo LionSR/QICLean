@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Polynomial moments and tails of stretched exponentials
@@ -25,6 +27,8 @@ or assert the full amplification theorem.
 * `Real.eventually_iid_tail_error_le_half`: an eventual numerical threshold for independent-copy
   tails.
 -/
+
+@[expose] public section
 
 section StretchedExponentialSummability
 

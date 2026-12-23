@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.InjectionAverage
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import Mathlib.Data.Fin.Tuple.Embedding
+module
+
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import Mathlib.Data.Fintype.CardEmbedding
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Representation.TensorPower.InjectionAverage
 
 /-!
 # Products of injection averages
@@ -35,6 +38,8 @@ copies, and `G_ι H_κ = (G ⊗ H)_{ι ⊔ κ}`. Here the constant is `C_{m,n} =
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 749–775.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped Kronecker Matrix.Norms.L2Operator

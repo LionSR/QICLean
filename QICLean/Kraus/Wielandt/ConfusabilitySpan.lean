@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 
 /-!
 # Confusability span and regularized zero-error capacity vanishing
@@ -75,6 +77,8 @@ non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) op
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

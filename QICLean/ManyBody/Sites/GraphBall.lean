@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Group.Action.TypeTags
-import QICLean.Algebra.Combinatorics.ZModDisplacement
-import Mathlib.Combinatorics.SimpleGraph.Circulant
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Basic.Real.Basic
-import Mathlib.Order.SuccPred.ENat
-import Mathlib.Basic.Real.ENatENNReal
-import Mathlib.Topology.EMetricSpace.Defs
-import QICLean.ManyBody.Sites.Cut
+module
+
+public import Mathlib.Algebra.Group.Action.TypeTags
+public import QICLean.Algebra.Combinatorics.ZModDisplacement
+public import Mathlib.Combinatorics.SimpleGraph.Circulant
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.SuccPred.ENat
+public import Mathlib.Basic.Real.ENatENNReal
+public import Mathlib.Topology.EMetricSpace.Defs
+public import QICLean.ManyBody.Sites.Cut
 
 /-!
 # Graph balls and neighbourhoods as regions
@@ -73,6 +75,8 @@ in the plane domain graph; the distance to a region is renamed `setEdist`.
 * `ManyBody.reset_graphNeighborhood_disjoint_cores` — neighbourhoods of crossing supports avoid
   interior cores.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

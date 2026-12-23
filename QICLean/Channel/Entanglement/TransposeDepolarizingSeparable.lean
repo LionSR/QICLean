@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.EntanglementBreaking
-import QICLean.Channel.Positive.TransposeDepolarizingReference
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import QICLean.Channel.Entanglement.EntanglementBreaking
+public import QICLean.Channel.Positive.TransposeDepolarizingReference
+public import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Finite separability certificate for the symmetric Werner–Holevo channel
@@ -17,6 +19,8 @@ assertion at the symmetric endpoint in Pandey, Paulsen, Prakash and Rahaman,
 Theorem II.9, and preserves the reference-replacement obstruction even among
 entanglement-breaking channels.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped BigOperators ComplexOrder Kronecker Topology
@@ -31,7 +35,7 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 local notation "Joint" => Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ
 local notation "Phase" => Fin d → Fin 4
 
-private def fourthPhase (u : Fin 4) : ℂ := ![1, Complex.I, -1, -Complex.I] u
+def fourthPhase (u : Fin 4) : ℂ := ![1, Complex.I, -1, -Complex.I] u
 
 private theorem fourthPhase_add_one (u : Fin 4) :
     fourthPhase (u + 1) = Complex.I * fourthPhase u := by

@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.TensorProduct.Map
-import Mathlib.RingTheory.MatrixAlgebra
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
+module
+
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.TensorProduct.Map
+public import Mathlib.RingTheory.MatrixAlgebra
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
 
 /-!
 # Bipartite support algebras
@@ -54,6 +56,8 @@ star-algebra development in `QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
 Moved from TNLean, `TNLean/QCA/StarSubalgebra/BipartiteSupportAlgebra.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section BipartiteSupportAlgebra
 

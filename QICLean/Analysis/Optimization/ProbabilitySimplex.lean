@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Topology.Algebra.Module.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Topology.Algebra.Module.Basic
 
 /-!
 # The probability simplex in real coordinates
@@ -15,6 +17,8 @@ a compact convex set in the unit cube that contains every coordinate vertex. Thi
 weights of Mathlib's `StdSimplex ℝ ι`; minimax and enclosing-radius arguments need it as a set of
 functions, with the topology and the linear structure of `ι → ℝ`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

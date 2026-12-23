@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.OwnerMap
-import QICLean.Circuit.Party.Syntax.Local
+module
+
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Words read on blocks of parties
@@ -40,6 +42,8 @@ system (`Word.op_coarsen`); its sources are those mapped by `SourceInventory.map
   lines 383–448 (the affected and exterior systems), lines 409–417 (internal source
   preparations).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
@@ -234,7 +238,7 @@ variable (f : P → Q)
 
 omit [DecidableEq P] in
 /-- A cell inside one block lies in the preimage of that block. -/
-private theorem subset_blockPreimage {D : Finset P} {b : Q} (hD : ∀ s ∈ D, f s = b) :
+theorem subset_blockPreimage {D : Finset P} {b : Q} (hD : ∀ s ∈ D, f s = b) :
     D ⊆ blockPreimage f {b} :=
   fun s hs ↦ by simpa using hD s hs
 
@@ -249,7 +253,7 @@ private theorem forall_mem_cell {D : Finset P} {X Y : P → Type} (g : SourceGat
 
 omit [DecidableEq P] in
 /-- Two systems agreeing outside a cell inside the block `b` agree outside that block. -/
-private theorem eq_of_notMem_blockPreimage {D : Finset P} {X Y : P → Type} {b : Q}
+theorem eq_of_notMem_blockPreimage {D : Finset P} {X Y : P → Type} {b : Q}
     (hD : ∀ s ∈ D, f s = b) (hY : ∀ s ∉ D, Y s = X s) :
     ∀ v ∉ blockPreimage f {b}, Y v = X v :=
   fun v hv ↦ hY v fun hvD ↦ hv (subset_blockPreimage f hD hvD)

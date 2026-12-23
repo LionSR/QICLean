@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.PairMergeMoment
-import QICLean.Representation.Permutation.MergeExponential
-import QICLean.Analysis.Exponential.KroneckerExponential
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
 
+public import QICLean.Representation.TensorPower.PairMergeMoment
+public import QICLean.Representation.Permutation.MergeExponential
+public import QICLean.Analysis.Exponential.KroneckerExponential
+public import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # The two merge deficits on a common copy space
@@ -33,6 +34,9 @@ exponential trace is not asserted to factor into two marginal traces.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
+
 /-
 Source: September 24, 2026.
 Independently formalized; no upstream Lean proof text reused.

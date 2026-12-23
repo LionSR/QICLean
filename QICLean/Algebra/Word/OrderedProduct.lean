@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.List.OfFn
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Ordered products indexed by finite initial segments
@@ -37,6 +39,8 @@ files are merged.
 * `Fin.prod_mul_mul_eq`: `(E R₀)(E R₁) ⋯ (E R_{m-1}) E = E (R₀ E) ⋯ (R_{m-1} E)`.
 * `Fintype.sum_fin_succ_pi`: splitting a configuration sum at the first site.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

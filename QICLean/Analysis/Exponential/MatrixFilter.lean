@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Inversion
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Analysis.FilterFunction.Inversion
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Spectral filtering of a finite matrix
@@ -30,6 +32,8 @@ the corresponding matrix element of `h_i` multiplied by `χ(E - E₀)`." The pro
 from the paper, deriving the multiplier from the scalar Fourier inversion of
 `QICLean.Analysis.FilterFunction.Inversion`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex
 open scoped Matrix Matrix.Norms.L2Operator

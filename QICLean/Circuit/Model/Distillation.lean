@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteCopies
-import QICLean.Channel.Entanglement.MaxEntangledOverlap
-import QICLean.Circuit.Model.LOCC
+module
+
+public import QICLean.Channel.Entanglement.BipartiteCopies
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+public import QICLean.Circuit.Model.LOCC
 
 /-!
 # Operational entanglement distillation rates and uniform Bell-overlap obstruction
@@ -73,6 +75,8 @@ zero-distillation criterion.
   `QuantumCircuit.one_le_distillableEntanglement_omegaProj_two` — non-vacuity checks showing
   rate `0` is achievable for any unit-trace state and rate `1` is achievable for `omegaProj 2`.
 -/
+
+@[expose] public section
 
 open Filter Matrix QuantumInfo Topology
 open scoped BigOperators ComplexOrder Kronecker NNReal ENNReal

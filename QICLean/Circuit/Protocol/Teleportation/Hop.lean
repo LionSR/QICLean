@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Core.SiteControlled
-import QICLean.Circuit.Model.Measurement
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Core.SiteControlled
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # One teleportation hop for qudits
@@ -70,6 +72,8 @@ the frame.
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 2 ("Fixed points in 1D": an ancilla is
   teleported through entangled pairs between neighbouring sites, "which can be done via LOCC").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

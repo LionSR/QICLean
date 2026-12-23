@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
+module
+
+public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 
 /-!
 # Exact integral identities for ordered-norm locality
@@ -18,6 +20,8 @@ Isaac H. Kim (*Global Markov property of quantum Gibbs states*, `hexagon:2612.03
 * `ManyBody.interactionPicture_integral_eq` — interaction-picture identity across `A : Aᶜ`
   (Section 4, lines 374–381).
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory NormedSpace Filter
 open scoped Matrix Matrix.Norms.L2Operator BigOperators Topology

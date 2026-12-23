@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Analysis.Exponential.UnitaryEvolution
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.Analysis.Exponential.UnitaryEvolution
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Finite Gaussian quadrature of a Hermitian propagator
@@ -35,6 +37,8 @@ no derivative of the Gaussian density is needed.
 * `GaussianFilter.norm_gaussianIntertwiner_sub_unitary_timeMesh_sum_le`: the quadrature of the
   Gaussian spectral filter.
 -/
+
+@[expose] public section
 
 section
 

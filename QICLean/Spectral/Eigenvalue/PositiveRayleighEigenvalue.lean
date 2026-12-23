@@ -3,13 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Order.Interval.Finset.Fin
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Small positive eigenvalues from a Rayleigh bound
@@ -35,6 +36,8 @@ keeps the energy and removes the squared norm of the projection onto the kernel.
 
 Also includes the merged declarations for: Low Rayleigh–Ritz subspaces.
 -/
+
+@[expose] public section
 
 section PositiveRayleighEigenvalueSection
 

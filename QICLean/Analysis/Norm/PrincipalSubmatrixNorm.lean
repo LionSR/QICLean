@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors, QICLean contributors
 -/
+module
 
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.Norm.MatrixToEuclidean
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The operator norm of a principal submatrix
@@ -17,6 +19,8 @@ and column index spaces are included.
 
 Also includes the merged declarations for: Minimum gain of rectangular Kronecker products.
 -/
+
+@[expose] public section
 
 section PrincipalSubmatrixNormSection
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import QICLean.Algebra.Matrix.MonomialMatrix
-import QICLean.Algebra.Unitary.UnitaryFactorizationComparison
-import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.Unitary.UnitaryFactorizationComparison
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 
 /-!
 # Local Gauss operators of a finite group
@@ -55,6 +57,9 @@ Moved from TNLean, `TNLean/Algebra/GaussRepresentation.lean`,
 commit `49b78ed821` (Apache-2.0). Changes: the three modules are merged into one, and
 the namespace `TNLean.Algebra` becomes `GaussLaw`.
 -/
+
+@[expose] public section
+
 noncomputable section
 
 namespace GaussLaw

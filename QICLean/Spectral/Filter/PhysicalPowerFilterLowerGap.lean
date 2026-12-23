@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.GroundSpaceAffineFilter
-import Mathlib.Algebra.Order.Floor.Semiring
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
+module
+
+public import QICLean.Spectral.Filter.GroundSpaceAffineFilter
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
 
 /-!
 # Physical spectral powers from a lower bound on the gap
@@ -48,6 +50,8 @@ chain, with the number of terms in place of the number of sites less one.
   `Matrix.norm_power_filter_sub_ground_le_of_log_threshold`: spectral powers of a sum of positive
   contractions.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace
 

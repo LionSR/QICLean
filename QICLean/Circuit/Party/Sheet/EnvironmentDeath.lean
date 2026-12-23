@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.EnvironmentBirth
+module
+
+public import QICLean.Circuit.Party.Sheet.EnvironmentBirth
 
 /-!
 # Death with a prescribed environment
@@ -14,6 +16,8 @@ is Hermitian, so the two circuits have the same operator in site coordinates.
 
 Source: polynomial-PEPS, Lemma 6.5, `05-frames.tex`, lines 439–444.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MarginalPhaseApprox
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import QICLean.Entropy.Conditional.MarginalPhaseApprox
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Limits of spectral functions and of the phase rate
@@ -30,6 +32,8 @@ the marginal-phase comparison.
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 456–478.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix ComplexOrder

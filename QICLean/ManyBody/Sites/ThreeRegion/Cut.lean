@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.SupportedDecomposition
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import QICLean.ManyBody.Sites.SupportedDecomposition
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # Three regions of a system of sites
@@ -63,6 +65,8 @@ Empty regions, empty basis types and zero local dimension are included throughou
 * Polynomial-PEPS manuscript (September 24, 2026), §6.4, `05-frames.tex`, lines 352–394: the
   partition of a set of sites into `T`, `E` and `U = Λ ∖ (T ∪ E)`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator

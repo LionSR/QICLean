@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
+module
+
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 
 /-!
 # Stability of a global gap under a small perturbation
@@ -38,6 +40,8 @@ vector `ψ ⊥ Ω₀`, a combination of `ψ` and `Ω₀` orthogonal to `Ω` has 
   lines 487–505. The proof here is written from the paper.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section GapPerturbation
 

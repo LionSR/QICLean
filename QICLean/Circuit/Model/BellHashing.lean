@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BellBasis
-import QICLean.Circuit.Model.LOCCRecurrence
+module
+
+public import QICLean.Channel.Entanglement.BellBasis
+public import QICLean.Circuit.Model.LOCCRecurrence
 
 /-!
 # One-way bilateral Bell hashing circuits (BDSW 1996)
@@ -38,6 +40,8 @@ together with the exact combinatorial collision bound `≤ 2 ^ (-r)` averaged ov
 * `QuantumCircuit.card_hash_collision_le` — combinatorial averaging bound showing that at most
   a `2 ^ (-r)` fraction of schedules collide two strings with distinct residual states.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody QuantumInfo
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

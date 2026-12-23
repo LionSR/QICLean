@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.PowerDerivative
-import QICLean.Analysis.OperatorMean.WeightedGeometricMean
+module
+
+public import QICLean.Channel.OperatorMean.PowerDerivative
+public import QICLean.Analysis.OperatorMean.WeightedGeometricMean
 
 /-!
 # Derivatives of the weighted geometric mean and normalized derivative maps
@@ -52,6 +54,8 @@ It is completely positive and unital.
   136--144 and proof lines 157--169. The proofs are written independently from the
   paper.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Set Filter Topology

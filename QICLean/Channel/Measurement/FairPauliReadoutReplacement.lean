@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Channel.POVM.TraceMemory
-import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Channel.POVM.TraceMemory
+public import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Replacement error for the randomly chosen Pauli X or Z measurement
@@ -28,6 +30,8 @@ Information*, Section 2.3. The trace-norm test is applied to this explicit
 example, not to an arbitrary pair of POVMs.
 -/
 
+@[expose] public section
+
 open Matrix SpinCover
 open scoped BigOperators ComplexOrder Kronecker Matrix
 
@@ -39,7 +43,7 @@ local notation "M₂" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "X" => pauli 0
 local notation "Z" => pauli 2
 
-private def signedPauli : Fin 4 → M₂
+def signedPauli : Fin 4 → M₂
   | 0 => X
   | 1 => -X
   | 2 => Z

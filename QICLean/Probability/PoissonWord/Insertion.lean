@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordMarked
-import QICLean.Probability.PoissonWord.InsertionWeight
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordMarked
+public import QICLean.Probability.PoissonWord.InsertionWeight
 
 /-!
 # Insertion into Poissonized finite words
@@ -19,6 +21,8 @@ This is the finite-word probability identity for the rate/time integration in
 `09-amplification.tex`, lines 203–209. It neither constructs independent clock
 paths nor proves the separate propagation or spatial-omission estimate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal

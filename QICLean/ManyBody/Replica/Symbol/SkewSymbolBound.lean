@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.Entropy.Conditional.SkewPhase
-import QICLean.ManyBody.Replica.Symbol.MarkedSimilaritySymbol
-import QICLean.Entropy.VonNeumann.EntropySubadditivity
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RegionSplit
+public import QICLean.Entropy.Conditional.SkewPhase
+public import QICLean.ManyBody.Replica.Symbol.MarkedSimilaritySymbol
+public import QICLean.Entropy.VonNeumann.EntropySubadditivity
 
 /-!
 # The skew bound of Lemma 6.4
@@ -31,6 +33,8 @@ Lemma 6.4 of the area-law paper (*A two-dimensional area law from a global spect
   `05-replicas.tex`, lines 640–660 and 838–843.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix Entropy Entropy.ConditionalSkew PermutationRepresentation MeasureTheory
 open scoped Kronecker ComplexOrder MatrixOrder

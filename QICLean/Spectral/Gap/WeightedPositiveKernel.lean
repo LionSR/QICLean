@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Positive
-import QICLean.Spectral.Gap.EigenvalueGap
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Weighted sums of positive operators
@@ -36,6 +39,8 @@ repository, so the citation is by arXiv identifier and lemma label.
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Spectator/BoundedProjectionDeformation.lean` at
 commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

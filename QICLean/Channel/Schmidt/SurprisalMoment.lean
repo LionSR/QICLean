@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
 # Moment-generating functions of surprisal and their tails
@@ -52,6 +54,8 @@ weights at every `u`, its derivative is computed without a case split, and
 declarations are renamed. The tail estimate `surprisalTail_le` is written
 independently from the manuscript.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped BigOperators

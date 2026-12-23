@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Sharp operator-norm bound for the Hermitian Sylvester map
@@ -21,6 +23,8 @@ This is the finite Hermitian case of the norm problem in Stampfli,
 inputs. It does not assert the nonnormal case of that theorem.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -29,7 +33,7 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
-private theorem norm_sylvester_apply_le (A : Matrix m m ℂ) (B : Matrix n n ℂ)
+theorem norm_sylvester_apply_le (A : Matrix m m ℂ) (B : Matrix n n ℂ)
     (X : Matrix m n ℂ) : ‖A * X - X * B‖ ≤ (‖A‖ + ‖B‖) * ‖X‖ := by
   calc
     ‖A * X - X * B‖ ≤ ‖A * X‖ + ‖X * B‖ := norm_sub_le _ _

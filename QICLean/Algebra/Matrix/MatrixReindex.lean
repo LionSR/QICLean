@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Algebra.Module.Equiv.Basic
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Reindexing complex matrix star algebras
@@ -43,6 +45,8 @@ moved from TNLean, `TNLean/MPS/AreaLaw/Spectral/TwoWindowPolynomialRank.lean` at
 * `Matrix.reindex_mul_mul_conjTranspose`: reindexed sandwich products.
 * `Matrix.reindex_sum_word_products`: reindexing commutes with sums of ordered word products.
 -/
+
+@[expose] public section
 
 section MatrixReindex
 

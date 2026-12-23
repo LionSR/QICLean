@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.Analysis.Exponential.HermitianProductFormula
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Sites.Product.ProductForm
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.Analysis.Exponential.HermitianProductFormula
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.Product.ProductForm
 
 /-!
 # The doubled interaction conjugated by the exchange of two copies
@@ -34,6 +35,8 @@ sites are relabelled by the identity and the paired labels along `finProdFinEqui
 
 Also includes the merged declarations for: Product formulas for an interaction.
 -/
+
+@[expose] public section
 
 section SwappedDoubledInteractionSection
 

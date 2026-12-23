@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.OverlapMatrix
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.OverlapMatrix
 
 /-!
 # Sums of block ground-space projectors
@@ -27,6 +29,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/BoundaryMap/BlockProjectorSum.l
 `TNLean/MPS/ParentHamiltonian/BulkObservable/BlockObservableSectorDecomposition.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section BlockProjectorSum
 

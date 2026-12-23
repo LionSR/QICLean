@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Birkhoff
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.Order.Rearrangement
-import Mathlib.Analysis.LocallyConvex.Separation
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.Birkhoff
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.Order.Rearrangement
+public import Mathlib.Analysis.LocallyConvex.Separation
 
 /-!
 # Majorization of real vectors
@@ -21,6 +23,8 @@ Vectors have arbitrary real entries. Sorting preserves multiplicities.
 The orthostochastic characterization in clause 3 is in
 `QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

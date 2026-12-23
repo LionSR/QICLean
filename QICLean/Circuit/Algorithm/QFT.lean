@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Core.Parallel
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # The quantum Fourier transform
@@ -50,6 +52,8 @@ of `QFTParallel.lean` applies the same gates in linear depth. The qubit circuit 
 * `QuantumCircuit.Qubit.kraus_qft`, `QuantumCircuit.Qubit.gateCount_qft`,
   `QuantumCircuit.Qubit.depth_qft_le` — the case `d = 2`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 

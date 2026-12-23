@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Tactic.NoncommRing
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # A unitary dilation of a partial isometry
@@ -34,6 +36,8 @@ Moved from TNLean, `TNLean/MPS/MPU/Circuit/Merging/BalancedIntervalDilation.lean
 * `Matrix.exists_mem_unitaryGroup_apply_embedding_eq`: extending an isometry to a unitary along a
   placement of basis vectors.
 -/
+
+@[expose] public section
 
 section PartialIsometryDilation
 

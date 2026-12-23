@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import Mathlib.Analysis.CStarAlgebra.Projection
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.CStarAlgebra.Projection
 
 /-!
 # Corners and compression maps for complex matrices
@@ -31,6 +33,8 @@ orthogonal projection in a full complex matrix algebra.
 Moved from TNLean, `TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/FixedAdjoint.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex
@@ -761,7 +765,7 @@ This is the projector analog of the isometry `φ` already constructed inside
 The public interface is exposed through the `noncomputable def`s `cornerRank` and
 `cornerSubmoduleMatrixLinearEquiv` together with the companion lemma
 `cornerRank_eq_trace`. -/
-private lemma exists_cornerSubmodule_matrixLinearEquiv_aux {D : ℕ}
+lemma exists_cornerSubmodule_matrixLinearEquiv_aux {D : ℕ}
     (P : MatrixAlg D) (hP : IsOrthogonalProjection P) :
     ∃ (n : ℕ) (_ : Matrix (Fin n) (Fin n) ℂ ≃ₗ[ℂ] cornerSubmodule P),
       (n : ℂ) = Matrix.trace P := by

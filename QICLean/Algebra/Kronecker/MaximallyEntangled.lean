@@ -3,18 +3,20 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Ring.Idempotent
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.Algebra.Ring.Idempotent
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Maximally entangled state and SWAP operator
@@ -51,6 +53,8 @@ as needed for the Choi–Jamiolkowski isomorphism (Wolf Chapter 2).
 Moved from TNLean, `TNLean/MPS/Examples/Shift/SwapPath.lean`,
 `TNLean/MPS/Examples/Shift/ShiftTildeSymmetricPhases.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix Finset BigOperators

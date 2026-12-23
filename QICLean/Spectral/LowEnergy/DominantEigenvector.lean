@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+public import QICLean.Analysis.Projection.DetectabilityLemma
 
 /-!
 # A dominant low-energy eigenvector of a low-energy density matrix
@@ -45,6 +47,8 @@ The largest-eigenvalue and residual statements are moved from TNLean,
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, proof of Lemma `l:leading`,
   lines 497–502.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder InnerProductSpace
 

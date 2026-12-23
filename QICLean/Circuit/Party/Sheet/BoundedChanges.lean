@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.EnvironmentDeath
-import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+module
+
+public import QICLean.Circuit.Party.Sheet.EnvironmentDeath
+public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Births, deaths and exchanges of sheets for given splitting data
@@ -58,6 +60,9 @@ existence of splitting data of error at most `L^{-p}`,
 * One-dimensional note, Lemmas `lem:birth` and `lem:exchange`, `part2b_mps_protocol.tex`,
   lines 70–155.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Channel.KrausMap.SupportCompletion
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+module
+
+public import QICLean.Analysis.Order.ProjectionQuadraticBound
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Completely positive interpolation and the condition number
@@ -54,6 +56,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Lemma before Eq. (8.93) and its proof, Eqs. (8.93)–(8.95);
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1045–1072.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

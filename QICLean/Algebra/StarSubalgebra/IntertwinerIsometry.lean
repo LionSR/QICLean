@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.Isotypic
+module
+
+public import QICLean.Algebra.StarSubalgebra.Isotypic
 
 /-!
 # Intertwiners on irreducible pieces are isometries up to a nonnegative scale
@@ -31,6 +33,8 @@ product of the images. Pairing a nonzero source vector with itself shows the sca
 nonnegative real, since it equals the squared norm of the image divided by the squared norm
 of the vector.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace ComplexConjugate
 

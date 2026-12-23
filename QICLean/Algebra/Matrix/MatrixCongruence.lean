@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!
 # Invertible congruences of complex matrix spaces
@@ -20,6 +22,8 @@ Moved from TNLean, `TNLean/MPS/Operator/Periodic/BondSimilarity.lean`,
 `TNLean/MPS/MPDO/Vertical/ReflectedMarkedChain.lean`, `TNLean/MPS/MPDO/Purification/Symmetry.lean`
 at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

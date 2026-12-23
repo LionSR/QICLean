@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import QICLean.Channel.OperatorMean.Defs
 
 /-!
 # Derivatives of weighted geometric means along paths
@@ -20,6 +23,8 @@ Helpers for the exact derivative of the area-law paper, Proposition 7.4
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Set Filter Topology NormedSpace

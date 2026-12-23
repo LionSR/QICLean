@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-import QICLean.Analysis.OperatorMean.MeanTreeLogFloorExp
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.Order.FloorPin
-import QICLean.Analysis.Logarithm.InversePowerLogJensen
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+public import QICLean.Analysis.OperatorMean.MeanTreeLogFloorExp
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.Order.FloorPin
+public import QICLean.Analysis.Logarithm.InversePowerLogJensen
 
 /-!
 # Weighted means on two complementary projection ranges
@@ -43,6 +45,8 @@ It also contains the following results.
   `comparator:tree-log-lower`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section MeanTreeProjectionSectors
 

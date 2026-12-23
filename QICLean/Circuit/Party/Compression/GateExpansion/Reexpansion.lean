@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Approximation
+module
+
+public import QICLean.Circuit.Party.Original.Approximation
 
 /-!
 # Changing the gate expansions of a fixed chronology
@@ -38,6 +40,8 @@ function of the gate alone, while here the new expansion is chosen per occurrenc
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 21–30, 53–57, 137–142, 199–202 and 590–598.
 -/
+
+@[expose] public section
 
 noncomputable section
 

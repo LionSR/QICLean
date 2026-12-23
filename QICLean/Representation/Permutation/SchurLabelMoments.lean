@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 
 /-!
 # Centered Schur-label moments from supported surprisal moments
@@ -34,6 +36,8 @@ It also contains the following results.
   `TensorPower.log_centered_labelEntropy_moments_uniform`: quantitative transfer of centered
   surprisal moments to Schur labels.
 -/
+
+@[expose] public section
 
 section SchurLabelMoments
 

@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
-import QICLean.Channel.Schmidt.Trimming
-import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
+public import QICLean.Channel.Schmidt.Trimming
+public import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
 
 /-!
 # One stable step of filtering and collective trimming
@@ -28,6 +29,8 @@ the proved increment `2 ξ √(m b)`; see
 Also includes the merged declarations for:
 Collective trimming is independent of the orthonormal basis.
 -/
+
+@[expose] public section
 
 section ReferenceFilterTrimmingSection
 

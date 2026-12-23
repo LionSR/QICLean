@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
-import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
-import QICLean.Channel.Wigner.ProjectivePureState
-import Mathlib.Analysis.Normed.Module.Connected
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
+public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
+public import QICLean.Channel.Wigner.ProjectivePureState
+public import Mathlib.Analysis.Normed.Module.Connected
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
 
 /-!
 # Permutation of pure-state faces in finite matrix direct sums
@@ -28,6 +30,8 @@ It also contains the following results.
 * `Matrix.isPathConnected_unitVectors`, `Matrix.isConnected_pureStateProj_image`: connected rank-one
   pure-state faces.
 -/
+
+@[expose] public section
 
 section PureStateFace
 

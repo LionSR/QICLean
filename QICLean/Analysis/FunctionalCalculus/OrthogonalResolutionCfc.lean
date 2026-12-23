@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Functional calculus on an orthogonal resolution
@@ -28,6 +30,8 @@ range of `g` by a polynomial and uses that the spectrum of `A` lies in that rang
 * `Matrix.IsHermitian.l2_opNorm_cfc_sub_aeval_le` — `‖φ(A) - p(A)‖ ≤ M` when `|φ - p| ≤ M` at
   every eigenvalue.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 

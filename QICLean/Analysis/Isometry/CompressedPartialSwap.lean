@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.FramePerturbation
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Partial swaps compressed to the original buffer
@@ -24,6 +26,8 @@ reference register, preserves the exact complex overlap.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   The proofs here are written from the paper.
 -/
+
+@[expose] public section
 
 /-
 Original proofs for OpenAI, *A two-dimensional area law from a global spectral gap*,

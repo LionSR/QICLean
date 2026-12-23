@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
 # The weighted geometric mean of positive definite matrices
@@ -57,6 +59,8 @@ the source defines the mean; no extension to singular inputs is used.
 * F. Kubo and T. Ando, *Means of positive linear operators*, Math. Ann. 246
   (1980).
 -/
+
+@[expose] public section
 
 section WeightedGeometricMean
 

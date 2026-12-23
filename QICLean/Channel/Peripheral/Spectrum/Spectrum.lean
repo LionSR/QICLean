@@ -3,18 +3,20 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.RingTheory.RootsOfUnity.Basic
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.Algebra.GCDMonoid.Finset
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
-import QICLean.Channel.TransferMatrix.Basic
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.RingTheory.RootsOfUnity.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+public import QICLean.Channel.TransferMatrix.Basic
 
 /-!
 # Peripheral spectrum of quantum channels
@@ -59,6 +61,8 @@ the eigenvalues on the unit circle.
   Theorem 6.7 (primitive maps)][Wolf2012QChannels]
 * [arXiv:2011.12127, Section IV — peripheral spectrum structure]
 -/
+
+@[expose] public section
 
 section Spectrum
 

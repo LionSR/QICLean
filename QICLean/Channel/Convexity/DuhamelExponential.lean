@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Duhamel identities for unitary matrix exponential paths
@@ -34,6 +37,8 @@ exponential paths `Matrix.hermitianUnitaryPath` together with first divided diff
 * F. Kraus, *Über konvexe Matrixfunktionen*, Math. Z. 41 (1936), 18–42.
 * R. Bhatia, *Matrix Analysis*, Springer (1997), Chapter V.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric NormedSpace Real Set Topology
 open scoped Matrix Matrix.Norms.L2Operator

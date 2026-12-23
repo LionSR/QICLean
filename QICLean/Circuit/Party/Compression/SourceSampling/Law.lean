@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceSampling.Samples
-import QICLean.Probability.Gaussian.GlobalBranchLaw
-import QICLean.Probability.Gaussian.ProductSourceTransport
-import QICLean.Probability.Concentration.WeightedSourceError
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+public import QICLean.Probability.Concentration.WeightedSourceError
+public import QICLean.Probability.Gaussian.GlobalBranchLaw
+public import QICLean.Probability.Gaussian.ProductSourceTransport
 
 /-!
 # The Gaussian law of the sources of a source circuit
@@ -54,6 +57,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceGaussianLaw.lean` (the la
 `GaussianSourceIntegrability.lean` (Apache-2.0). Changes: the frames have the slot bases as rows
 and represent the source vectors themselves.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix ProductSource QICLean.ComplexGaussian
 open scoped ComplexConjugate Matrix.Norms.Elementwise

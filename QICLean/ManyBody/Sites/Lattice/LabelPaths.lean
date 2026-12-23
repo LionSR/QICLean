@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Sites.Lattice.Diamond
-import Mathlib.Data.List.Chain
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Union
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.Lattice.Diamond
+public import Mathlib.Data.List.Chain
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Union
 
 /-!
 # Counting spatial charge-label paths
@@ -21,6 +23,8 @@ Repeated labels at a common anchor remain distinct choices.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 291–321, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_le_diamond_of_edist_le latticeL1Distance planeDomainGraph)
 

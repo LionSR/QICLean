@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Span.Defs
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic.FieldSimp
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Submodules of matrices containing every matrix unit
@@ -27,6 +28,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixSingleSpan.lean` at commit `49b78ed821`
 
 Also includes the merged declarations for: Exact completion of a seed-kernel constraint.
 -/
+
+@[expose] public section
 
 section MatrixSingleSpanSection
 

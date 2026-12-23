@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Asymptotic.AsymptoticStateConvergence
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
+module
+
+public import QICLean.Channel.Peripheral.Asymptotic.AsymptoticStateConvergence
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # The converse comparison for convergence towards asymptotic states
@@ -37,6 +39,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
 Proposition "Convergence towards asymptotic states", Equations (8.112)--(8.117);
 local source `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1319--1364.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder
 

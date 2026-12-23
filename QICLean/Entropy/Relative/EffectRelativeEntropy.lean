@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.InformationTheory.KullbackLeibler.KLFun
+module
+
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.InformationTheory.KullbackLeibler.KLFun
 
 /-!
 # Relative entropy bounded below by one effect operator
@@ -57,6 +59,8 @@ the binary relative entropy with the convention $0 \ln(0/0) = 0$.
 M. B. Hastings, "An area law for one-dimensional quantum systems",
 arXiv:0705.2024v4, lines 463--477 (Lindblad--Uhlmann step).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix Real InformationTheory

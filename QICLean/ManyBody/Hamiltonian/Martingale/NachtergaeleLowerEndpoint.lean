@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 
 /-!
 # The lower endpoint in Nachtergaele's Theorem 2.1(i)
@@ -67,6 +69,8 @@ The source defect and the repair are recorded in
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/NachtergaeleLowerEndpoint.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.ManyBody.Sites.Lattice.RingDistance
-import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+module
+
+public import QICLean.ManyBody.Dynamics.GraphPropagation
+public import QICLean.ManyBody.Sites.Lattice.RingDistance
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 
 /-!
 # Lieb–Robinson bound and Gaussian filters for translation-invariant interactions on the ring
@@ -53,6 +55,8 @@ type in place of `Fin d`.
 * Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.F, lines 929–953, where these estimates
   enter the argument from a physical gap.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

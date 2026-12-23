@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Resolvent.Defect
-import QICLean.Analysis.Resolvent.Mellin
+module
+
+public import QICLean.Analysis.Resolvent.Defect
+public import QICLean.Analysis.Resolvent.Mellin
 
 /-!
 # The integral of the resolvent defect
@@ -28,6 +30,8 @@ write `pₖ = |(U_A* a₀)ₖ|²` and `qⱼ = |(U_B* b₀)ⱼ|²`.  Then
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 380–408.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix ComplexOrder

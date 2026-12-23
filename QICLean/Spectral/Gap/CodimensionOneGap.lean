@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Perturbation.GapPerturbation
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.Spectral.Perturbation.GapPerturbation
+public import QICLean.Analysis.Projection.DetectabilityLemma
 
 /-!
 # A spectral gap from a lower bound on one orthogonal complement
@@ -28,6 +30,8 @@ Theorem 6.1(b).
 * `ContinuousLinearMap.norm_orthogonal_component_le_residual`,
   `ContinuousLinearMap.exists_phase_sq_distance_le_residual`: the phase alignment.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 

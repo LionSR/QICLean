@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Channel.Irreducible.InvariantProjection
-import Mathlib.Analysis.Matrix.Hermitian
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Irreducible actions of finite matrix families
@@ -13,6 +15,8 @@ import Mathlib.Analysis.Matrix.Hermitian
 A finite family of complex square matrices has no nontrivial invariant submodule if and only if
 it has no nontrivial invariant orthogonal projection.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

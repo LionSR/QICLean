@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Matrix.Block
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.Complex.Order
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.Complex.Order
 
 /-!
 # Dependent block-diagonal matrices
@@ -34,6 +36,8 @@ label map.
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Compression/MultiBlockDirectSum.lean`,
 `TNLean/MPS/MPDO/Fusion/BNTFusionIsometries.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

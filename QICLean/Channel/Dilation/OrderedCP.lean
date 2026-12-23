@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.Dilation.Stinespring
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.Dilation.Stinespring
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Analysis.Order.ProjectionQuadraticBound
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Ordered completely positive maps (Wolf Section 2.1, Theorem 2.3)
@@ -49,6 +51,8 @@ concatenating Kraus families is retained as a canonical square corollary.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset BigOperators

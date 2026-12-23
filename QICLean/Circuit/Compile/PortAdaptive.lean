@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Model.Measurement
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # Bounded adaptive QCcc protocols compiled to physical ports
@@ -35,6 +37,8 @@ block count `K` (independent of `N`) and explicit quantum intersite depth overhe
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC", "Phases of matter") and Supplement, Prop. 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology
 open scoped BigOperators

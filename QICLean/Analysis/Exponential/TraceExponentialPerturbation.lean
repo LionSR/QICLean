@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.Analysis.Order.WeylMonotonicity
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.Analysis.Order.WeylMonotonicity
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Trace exponentials and Hermitian perturbations
@@ -51,6 +53,8 @@ For positive dimension the partition function is strictly positive.
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, Phys. Rev. B 73, 085115 (2006),
   arXiv:cond-mat/0508554v3, Section IV, equation `ddb`, lines 1141–1175.
 -/
+
+@[expose] public section
 
 section TraceExponentialPerturbation
 

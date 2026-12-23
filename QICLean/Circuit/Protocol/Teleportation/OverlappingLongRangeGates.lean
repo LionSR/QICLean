@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.RingArcScheduling
-import QICLean.Circuit.Protocol.Teleportation.BridgedChains
+module
+
+public import QICLean.Circuit.Geometry.RingArcScheduling
+public import QICLean.Circuit.Protocol.Teleportation.BridgedChains
 
 /-!
 # Overlapping and crossing long-range gates in constant depth
@@ -64,6 +66,8 @@ most `9k` when no stretch wraps past `0`
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -446,27 +450,27 @@ noncomputable def localLayer :
       h.mono g.cell_near_subset_physSpan g'.cell_near_subset_physSpan)
     fun g _ ↦ g.localGate_mem_supportedOperators
 
-private theorem forall_isUnitary_thereLayerOne :
+theorem forall_isUnitary_thereLayerOne :
     (thereLayerOne (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦ h.gate₁_mem_unitaryGroup
 
-private theorem forall_isUnitary_thereLayerTwoShifted :
+theorem forall_isUnitary_thereLayerTwoShifted :
     (thereLayerTwoShifted (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦
     Submonoid.mul_mem _ (Submonoid.mul_mem _ (sitePermOp_mem_unitary _) h.gate₂_mem_unitaryGroup)
       (Unitary.star_mem (sitePermOp_mem_unitary _))
 
-private theorem forall_isUnitary_backLayerOneShifted :
+theorem forall_isUnitary_backLayerOneShifted :
     (backLayerOneShifted (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦
     Submonoid.mul_mem _ (Submonoid.mul_mem _ (sitePermOp_mem_unitary _) h.gate₁_mem_unitaryGroup)
       (Unitary.star_mem (sitePermOp_mem_unitary _))
 
-private theorem forall_isUnitary_backLayerTwo :
+theorem forall_isUnitary_backLayerTwo :
     (backLayerTwo (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦ h.gate₂_mem_unitaryGroup
 
-private theorem forall_isUnitary_localLayer :
+theorem forall_isUnitary_localLayer :
     (localLayer (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun g _ ↦ g.localGate_mem_unitaryGroup
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.Density
-import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.Entropy.VonNeumann.Bipartite
-import QICLean.Entropy.Typical.TypicalSet
+module
+
+public import QICLean.Entropy.Typical.Density
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Entropy.MutualInformation.ProductMarginals
+public import QICLean.Entropy.VonNeumann.Bipartite
+public import QICLean.Entropy.Typical.TypicalSet
 
 /-!
 # Typical spectral restrictions of bipartite pure states
@@ -26,6 +28,8 @@ Independently formalized from the manuscript; no upstream Lean proof text reused
 * `Matrix.PosSemidef.typicalSet_normalizedSpectralRestriction_bounds`,
   `Matrix.typicalPureState_typicalSet_bounds`: typical spectral states from a surprisal tail.
 -/
+
+@[expose] public section
 
 section PureState
 

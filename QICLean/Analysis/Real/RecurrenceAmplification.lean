@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Ring.Archimedean
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Ring.Archimedean
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Finite amplification of the two-qubit recurrence map
@@ -35,6 +37,8 @@ governs two-qubit isotropic recurrence purification (Bennett et al. 1996; Horode
 * `QuantumInfo.exists_iterate_qubitRecurrence_gt` — for every `f ∈ (1/2, 1]` and `c < 1`,
   there exists `n : ℕ` with `c < qubitRecurrence^[n] f`.
 -/
+
+@[expose] public section
 
 namespace QuantumInfo
 

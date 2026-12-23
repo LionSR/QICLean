@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Dilation.OrderedCP
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Channel.Dilation.OrderedCP
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # Radon–Nikodym theorem for CP maps and open-system representation
@@ -63,6 +65,8 @@ evolution on a system-plus-environment.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorems 2.4, 2.5]
   [Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset BigOperators

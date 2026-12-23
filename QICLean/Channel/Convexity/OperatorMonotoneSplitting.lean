@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
-import QICLean.Channel.Convexity.IntegralJensen
-import QICLean.Channel.Convexity.OperatorMonotoneDual
+module
+
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
+public import QICLean.Channel.Convexity.IntegralJensen
+public import QICLean.Channel.Convexity.OperatorMonotoneDual
 
 /-!
 # Smooth mollification and Hansen's splitting lemma for operator-monotone functions
@@ -38,6 +40,8 @@ Krein--Milman proof of Loewner's theorem:
 * F. Hansen, *The fast track to Löwner's theorem*, Linear Algebra Appl. 438 (2013), 4557–4571.
 * M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 5.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric NormedSpace Real Set Topology
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Convolution ContDiff

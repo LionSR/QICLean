@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Polynomial.NewtonGirard
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import QICLean.Algebra.Polynomial.NewtonGirard
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
 
 /-!
 # Trace-Power Lemma: All Positive Traces Equal to One
@@ -69,6 +71,8 @@ Newton--Girard lemma `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
 trace, characteristic polynomial, Newton-Girard, matrix product unitary,
 transfer matrix
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Polynomial Finset Matrix

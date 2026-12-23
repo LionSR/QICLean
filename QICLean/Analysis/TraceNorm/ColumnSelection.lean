@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+module
+
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # A nonzero column close to a pure state
@@ -44,6 +46,8 @@ of `ι` is needed.
   (September 24, 2026), Lemma 8.1 (`lem:columns`), `07-assembly.tex`, lines 67–94
   (statement lines 67–78, proof lines 79–94).
 -/
+
+@[expose] public section
 
 noncomputable section
 

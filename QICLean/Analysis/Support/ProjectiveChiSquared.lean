@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.ProjectiveUpperScale
+module
+
+public import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # The half-parameter quantum chi-squared divergence
@@ -13,6 +15,8 @@ Wolf, *Quantum Channels & Operations*, Eq. (8.32). Its upper bound in
 Eq. (8.78) follows by testing the operator-norm bound for the normalized
 matrix against the first state.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator ENNReal
 

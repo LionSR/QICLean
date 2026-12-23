@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryPullback
+module
+
+public import QICLean.Channel.Positive.TraceMemoryPullback
 
 /-!
 # Deterministic trace-memory rates
@@ -16,6 +18,8 @@ the full intervals give a power bound with exponent `n / M`.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Propositions 3.7 and 3.9 and Equation (3.2).
 -/
+
+@[expose] public section
 
 open Filter
 open scoped BigOperators Topology
