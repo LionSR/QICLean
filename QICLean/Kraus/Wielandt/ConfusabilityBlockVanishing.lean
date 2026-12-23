@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
 
 /-!
@@ -555,14 +556,9 @@ theorem not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six
     (hcomm : ∀ Z : Matrix (Fin 6) (Fin 6) ℂ,
       (∀ X ∈ confusabilitySpan K, (X * Z).trace = 0) → C * Z = Z * C) :
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
-  obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue C.mulVecLin
+  obtain ⟨v, hv, μ, hμ⟩ := Matrix.exists_mulVec_eq_smul C
   let E : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker (C.mulVecLin - μ • LinearMap.id)
-  have hEbot : E ≠ ⊥ := by
-    obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector; intro hbot
-    have hvmem : v ∈ E := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply,
-        hv.apply_eq_smul, sub_self]
-    rw [hbot, Submodule.mem_bot] at hvmem; exact hv.2 hvmem
+  have hEbot : E ≠ ⊥ := (Submodule.ne_bot_iff E).mpr ⟨v, by simp [E, hμ], hv⟩
   have hEtop : E ≠ ⊤ := by
     intro htop; apply hCnonscalar μ; ext a b
     have hb : Pi.single b (1 : ℂ) ∈ E := htop ▸ Submodule.mem_top

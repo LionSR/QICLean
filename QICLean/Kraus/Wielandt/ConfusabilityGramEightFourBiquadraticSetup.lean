@@ -375,10 +375,8 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
   have hα₁_ne : α₁ ≠ 0 := fun h0 ↦ by
     rw [h0, zero_smul, add_zero] at hα_eq
     let V' : Mat4 := a₂ • V₂ + a₃ • V₃
-    obtain ⟨lam, hlam⟩ := Module.End.exists_eigenvalue (Pinv * V').mulVecLin
-    obtain ⟨v, hveig⟩ := hlam.exists_hasEigenvector
+    obtain ⟨v, hv0, lam, h1⟩ := (Pinv * V').exists_mulVec_eq_smul
     have hVv : (V' - lam • P) *ᵥ v = 0 := by
-      have h1 : (Pinv * V') *ᵥ v = lam • v := hveig.apply_eq_smul
       have h2 := congrArg (P *ᵥ ·) h1
       rw [mulVec_mulVec, ← Matrix.mul_assoc, hPPinv, Matrix.one_mul, mulVec_smul] at h2
       rw [sub_mulVec, smul_mulVec, h2, sub_self]
@@ -392,7 +390,7 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     exact kill_rank_four hrank
       (heq ▸ Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem _ hA₀) (Ksub.smul_mem _ hA₁))
         (Ksub.smul_mem _ hA₂)) (Ksub.smul_mem _ hA₃))
-      (heq ▸ hcomb_ne _ _ _ _ ha_ne) hveig.2 (zero_mulVec v) hVv
+      (heq ▸ hcomb_ne _ _ _ _ ha_ne) hv0 (zero_mulVec v) hVv
   have hβ₀_ne : β₀ ≠ 0 := fun h0 ↦ by
     rw [h0, zero_smul, zero_add] at hβ_eq
     have hV' : b₂ • V₂ + b₃ • V₃ = β₁ • P := by
@@ -402,10 +400,8 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
             rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, ← hβ_eq]
         _ = β₁ • P := by rw [Matrix.mul_smul, hPinvDt]
     let U' : Mat4 := b₂ • U₂ + b₃ • U₃
-    obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue U'.mulVecLin
-    obtain ⟨v, hveig⟩ := hμ.exists_hasEigenvector
+    obtain ⟨v, hv0, μ, hv⟩ := U'.exists_mulVec_eq_smul
     have hUv : (U' - μ • (1 : Mat4)) *ᵥ v = 0 := by
-      have hv : U' *ᵥ v = μ • v := hveig.apply_eq_smul
       rw [sub_mulVec, hv, smul_mulVec, one_mulVec, sub_self]
     have heq : fromRows (U' - μ • 1) 0 =
         (-μ) • fromRows 1 0 + (-β₁) • fromRows 0 P +
@@ -417,7 +413,7 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     exact kill_rank_four hrank
       (heq ▸ Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem _ hA₀) (Ksub.smul_mem _ hA₁))
         (Ksub.smul_mem _ hA₂)) (Ksub.smul_mem _ hA₃))
-      (heq ▸ hcomb_ne _ _ _ _ hb_ne) hveig.2 hUv (zero_mulVec v)
+      (heq ▸ hcomb_ne _ _ _ _ hb_ne) hv0 hUv (zero_mulVec v)
   let L : Mat4 := P * (α₁⁻¹ • (a₂ • V₂ + a₃ • V₃))
   let N : Mat4 := β₀⁻¹ • (b₂ • U₂ + b₃ • U₃)
   have hB₂_eq : fromRows Dt (Pinv * L) =

@@ -789,15 +789,8 @@ theorem exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul {p q r s t 
     calc P * (PL * (A * C * B) * RR) * R
         = (P * (PL * A)) * C * (B * (RR * R)) := by simp only [Matrix.mul_assoc]
       _ = A * C * B := by rw [hP, hB]
-  have hfinj : Function.Injective (f.domRestrict U) := by
-    rw [injective_iff_map_eq_zero]
-    rintro ⟨Z, hZU⟩ h0
-    apply Subtype.ext; simp only [Submodule.coe_zero]
-    rw [← hrec Z hZU, show f Z = 0 from h0, Matrix.mul_zero, Matrix.zero_mul]
-  refine ⟨U.map f, ?_, ?_⟩
-  · have hrange : LinearMap.range (f.domRestrict U) = U.map f := by
-      ext N; simp [Submodule.mem_map]
-    rw [← hrange, LinearMap.finrank_range_of_inj hfinj]
+  refine ⟨U.map f, finrank_map_of_forall_eq_zero f U fun Z hZU h0 ↦ ?_, ?_⟩
+  · rw [← hrec Z hZU, h0, Matrix.mul_zero, Matrix.zero_mul]
   · rintro _ ⟨Z, hZU, rfl⟩ hne
     have hZne : Z ≠ 0 := fun h0 ↦ hne (by simp [h0])
     have hle : Z.rank ≤ (f Z).rank := by

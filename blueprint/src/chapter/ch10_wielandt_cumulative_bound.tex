@@ -5832,6 +5832,8 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         Kraus.topHalf36Lin,
         Kraus.horizStack3PairLin,
         Kraus.horizStack3PairLin_inj,
+        Kraus.finrank_horizStack3_sup,
+        Kraus.mem_horizStack3_sup_iff,
         Kraus.rank_horizStack3_pair,
         Kraus.rank_mul_of_isUnit,
         Kraus.rank_topHalf36_of_bot_eq_zero}
@@ -5853,8 +5855,8 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{theorem}[Adapted Type~I coordinates and $D=6$ pencil slice invariants]
     \label{thm:confusability_typeI_pencil_invariants}
     \lean{Kraus.exists_typeI_adapted_basis,
+        Kraus.finrank_comap_horizStack3PairLin_add_le,
         Kraus.typeIPencil_slice_finrank_and_grassmann,
-
         Kraus.finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank}
     \leanok
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,

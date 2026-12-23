@@ -214,70 +214,6 @@ private theorem typeI_coordinate_annihilation_iff {Q' Uout Sin X : Mat6}
         rw [hi', hbot ⟨i.val - 3, by omega⟩, hbot ⟨i.val - 3, by omega⟩, Matrix.zero_apply]; ring
     · simp [hj]
 
-private theorem typeI_slice_grassmann (VP : Submodule ℂ Mat36) :
-    let Vpair : ℂ → ℂ → Submodule ℂ Mat3 := fun u v ↦ VP.comap (horizStack3PairLin u v)
-    Module.finrank ℂ (Vpair 1 1) + Module.finrank ℂ (Vpair 1 0) +
-      Module.finrank ℂ (Vpair 0 1) ≤
-      Module.finrank ℂ VP + Module.finrank ℂ (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3) := by
-  intro Vpair
-  let W₁₀ : Submodule ℂ Mat36 := (Vpair 1 0).map (horizStack3PairLin 1 0)
-  let W₀₁ : Submodule ℂ Mat36 := (Vpair 0 1).map (horizStack3PairLin 0 1)
-  let W₁ : Submodule ℂ Mat36 := (Vpair 1 1).map (horizStack3PairLin 1 1)
-  have hW₁₀_dim : Module.finrank ℂ W₁₀ = Module.finrank ℂ (Vpair 1 0) := by
-    rw [show W₁₀ = LinearMap.range ((horizStack3PairLin 1 0).domRestrict (Vpair 1 0)) by
-      ext Y; simp [W₁₀], LinearMap.finrank_range_of_inj
-      (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-  have hW₀₁_dim : Module.finrank ℂ W₀₁ = Module.finrank ℂ (Vpair 0 1) := by
-    rw [show W₀₁ = LinearMap.range ((horizStack3PairLin 0 1).domRestrict (Vpair 0 1)) by
-      ext Y; simp [W₀₁], LinearMap.finrank_range_of_inj
-      (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inr one_ne_zero) h))]
-  have hW₁_dim : Module.finrank ℂ W₁ = Module.finrank ℂ (Vpair 1 1) := by
-    rw [show W₁ = LinearMap.range ((horizStack3PairLin 1 1).domRestrict (Vpair 1 1)) by
-      ext Y; simp [W₁], LinearMap.finrank_range_of_inj
-      (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-  have hdisj0 : W₁₀ ⊓ W₀₁ = ⊥ := by
-    rw [eq_bot_iff]; rintro Y ⟨⟨A, _, rfl⟩, ⟨B, _, hAB⟩⟩; rw [Submodule.mem_bot]
-    have hA : A = 0 := Matrix.ext fun i j ↦ by
-      have h1 := congrFun (congrFun hAB i) ⟨j.val, by omega⟩
-      simpa [horizStack3PairLin, horizStack3, j.isLt] using h1.symm
-    rw [hA, map_zero]
-  have hleVP : W₁ ⊔ (W₁₀ ⊔ W₀₁) ≤ VP := sup_le
-    (by rintro _ ⟨M, hM, rfl⟩; exact hM)
-    (sup_le (by rintro _ ⟨M, hM, rfl⟩; exact hM) (by rintro _ ⟨M, hM, rfl⟩; exact hM))
-  have hinter_eq : W₁ ⊓ (W₁₀ ⊔ W₀₁) =
-      (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) := by
-    ext Y; constructor
-    · rintro ⟨⟨M, _, rfl⟩, hsup⟩
-      rcases Submodule.mem_sup.mp hsup with ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, hEq⟩
-      have hMA : M = A := Matrix.ext fun i j ↦ by
-        have h1 := congrFun (congrFun hEq i) ⟨j.val, by omega⟩
-        simpa [horizStack3PairLin, horizStack3, j.isLt] using h1.symm
-      have hMB : M = B := Matrix.ext fun i j ↦ by
-        have h1 := congrFun (congrFun hEq i) ⟨j.val + 3, by omega⟩
-        simpa [horizStack3PairLin, horizStack3, show ¬ (j.val + 3 < 3) by omega] using h1.symm
-      exact ⟨M, ⟨hMA ▸ hA, hMB ▸ hB⟩, rfl⟩
-    · rintro ⟨M, ⟨hM10, hM01⟩, rfl⟩
-      have hsum : horizStack3PairLin 1 1 M =
-          horizStack3PairLin 1 0 M + horizStack3PairLin 0 1 M := by
-        ext i j; by_cases h : j.val < 3 <;> simp [horizStack3PairLin, horizStack3, h]
-      refine ⟨⟨M, ?_, rfl⟩, Submodule.mem_sup.mpr
-        ⟨_, ⟨M, hM10, rfl⟩, _, ⟨M, hM01, rfl⟩, hsum.symm⟩⟩
-      change horizStack3PairLin 1 1 M ∈ VP
-      rw [hsum]; exact VP.add_mem hM10 hM01
-  have hinter_dim : Module.finrank ℂ (W₁ ⊓ (W₁₀ ⊔ W₀₁) : Submodule ℂ Mat36) =
-      Module.finrank ℂ (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3) := by
-    rw [hinter_eq,
-      show (Vpair 1 0 ⊓ Vpair 0 1 : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) =
-        LinearMap.range ((horizStack3PairLin 1 1).domRestrict (Vpair 1 0 ⊓ Vpair 0 1)) by
-          ext Y; simp,
-      LinearMap.finrank_range_of_inj
-        (fun a b h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-  have hgr1 := Submodule.finrank_sup_add_finrank_inf_eq W₁₀ W₀₁
-  rw [hdisj0, finrank_bot, add_zero] at hgr1
-  have hgr2 := Submodule.finrank_sup_add_finrank_inf_eq W₁ (W₁₀ ⊔ W₀₁)
-  have hle := Submodule.finrank_mono hleVP
-  omega
-
 /-- **Slice identification for a matrix pencil in adapted coordinates.** Let the coordinates
 \((U_{\mathrm{out}}, S_{\mathrm{in}})\) carry \(C_1, C_2\) to matrices \(B_1, B_2\) in the top half,
 and let \(R(u, v)\) be the space of top halves annihilated by
@@ -337,11 +273,8 @@ theorem pencil_slice_finrank {ι : Type*} [Fintype ι]
       Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ (1 - Q')) :
         Submodule ℂ Mat6) := by
     rw [← hker_eq_ran]
-    have hinj : Function.Injective (Φ.domRestrict (V ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q'))) :=
-      (injective_iff_map_eq_zero _).mpr fun ⟨X, hX⟩ h0 ↦ Subtype.ext <|
-        hΦ_inj X 0 hX.2 (mul_zero Q') (by simpa using h0)
-    rw [show VP = LinearMap.range (Φ.domRestrict (V ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q'))) by
-      ext Y; simp [VP], LinearMap.finrank_range_of_inj hinj]
+    exact finrank_map_of_forall_eq_zero Φ _ fun X hX h0 ↦
+      hΦ_inj X 0 hX.2 (mul_zero Q') (by simpa using h0)
   have hVP_no1 : ∀ Y ∈ VP, Y ≠ 0 → 2 ≤ Y.rank := by
     rintro Y ⟨X, ⟨hXV, hQ'X⟩, rfl⟩ hne
     have hXne : X ≠ 0 := fun h0 ↦ hne (by rw [h0, map_zero])
@@ -471,7 +404,7 @@ theorem typeIPencil_slice_finrank_and_grassmann {ι : Type*} [Fintype ι]
     hUbot fun X hX u v huv ↦ (typeI_coordinate_annihilation_iff hQ'h hUbot hX huv).trans
       (exists_congr fun _ ↦ eq_comm)
   refine ⟨hdim, fun u v huv PC hPCh hPCidem hPCrange ↦ ?_, fun u v huv M hM hMne ↦ ?_,
-    typeI_slice_grassmann VP⟩
+    finrank_comap_horizStack3PairLin_add_le VP⟩
   · rw [← hslice u v huv PC hPCh hPCidem hPCrange, inf_comm, ← Submodule.map_comap_eq]
     exact (Submodule.equivMapOfInjective _ (horizStack3PairLin_inj huv) _).finrank_eq
   · have hYne : horizStack3 (u • M) (v • M) ≠ 0 := fun h0 ↦
