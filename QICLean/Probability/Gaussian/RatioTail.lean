@@ -185,7 +185,7 @@ private theorem ratioTail_exponent_le {s q : ℝ} (hs : 0 ≤ s) (hsq : s ≤ q)
     ring
   rw [h1, h2, mul_div_assoc', mul_div_assoc', div_add_div _ _ h6.ne' h4.ne',
     div_le_iff₀ (by positivity)]
-  nlinarith [mul_pos hs hq, mul_pos (mul_pos hs hq) hq, mul_nonneg hs.le (sub_nonneg.2 hsq),
+  nlinarith only [mul_pos (mul_pos hs hq) hq,
     mul_nonneg (mul_nonneg hs.le hs.le) (sub_nonneg.2 hsq)]
 
 /-- **Lower tail of a complex Gaussian coordinate ratio.** For independent standard circular

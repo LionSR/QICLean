@@ -101,8 +101,7 @@ private lemma eq_card_div_smul_one_of_trace_equalities
     rw [hr] at htrace
     simp at htrace
     have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-    apply (eq_div_iff hdR.ne').2
-    nlinarith
+    exact (eq_div_iff hdR.ne').2 (by linarith)
   simpa [hrval] using hr
 
 private lemma offDiag_overlap_eq_of_cauchySchwarz_eq
@@ -148,8 +147,9 @@ private lemma offDiag_overlap_eq_of_cauchySchwarz_eq
         exact hconst kl hkl (i, j) hijmem
       _ = _ := by simp
   rw [offDiag_card_fin] at hsumconst
+  rw [hsumconst] at hT_eq
   apply (eq_div_iff (by positivity : ((n : ℝ) - 1) * d ≠ 0)).2
-  nlinarith
+  exact mul_left_cancel₀ (by positivity : (n : ℝ) ≠ 0) (by linear_combination hT_eq)
 
 private lemma sicPOVM_bound_eq_of_offDiag_overlap_eq
     (P : Fin n → Matrix (Fin d) (Fin d) ℂ) (hn : 2 ≤ n) (hd : 0 < d)
@@ -212,9 +212,7 @@ theorem sicPOVM_offDiag_overlap_sq_bound
   have htrace_sq := hQpsd.isHermitian.trace_re_sq_le_card_mul_trace_sq_re
   have hTlower : (n : ℝ) * ((n : ℝ) - d) ≤ (d : ℝ) * T := by
     rw [hQsq] at htrace_sq
-    have hn0 : (0 : ℝ) ≤ n := by positivity
-    have htrace0 : 0 ≤ Q.trace.re := le_trans hn0 htraceQ
-    nlinarith
+    linarith [pow_le_pow_left₀ (Nat.cast_nonneg n) htraceQ 2]
   have hT0 : 0 ≤ T := by
     apply Finset.sum_nonneg
     intro ij hij
@@ -230,14 +228,14 @@ theorem sicPOVM_offDiag_overlap_sq_bound
     have hdn' : (d : ℝ) ≤ n := by exact_mod_cast hdn
     positivity
   have hsquared :
-      ((n : ℝ) * ((n : ℝ) - d)) ^ 2 ≤ ((d : ℝ) * T) ^ 2 := by
-    nlinarith
+      ((n : ℝ) * ((n : ℝ) - d)) ^ 2 ≤ ((d : ℝ) * T) ^ 2 :=
+    pow_le_pow_left₀ hnum0 hTlower 2
   have hpoly :
       (n : ℝ) * ((n : ℝ) - d) ^ 2 ≤
         ((n : ℝ) - 1) * (d : ℝ) ^ 2 * S := by
     have hnpos : (0 : ℝ) < n := by positivity
-    have hd0 : (0 : ℝ) ≤ d := by positivity
-    nlinarith
+    refine le_of_mul_le_mul_left ?_ hnpos
+    linarith [mul_le_mul_of_nonneg_left hcs (sq_nonneg (d : ℝ))]
   rw [div_le_iff₀]
   · simpa [mul_assoc, mul_left_comm, mul_comm] using hpoly
   · have hn' : (1 : ℝ) < n := by exact_mod_cast hn
@@ -290,7 +288,7 @@ theorem sicPOVM_offDiag_overlap_sq_eq_iff
   have htrace_sq := hQpsd.isHermitian.trace_re_sq_le_card_mul_trace_sq_re
   have hTlower : (n : ℝ) * ((n : ℝ) - d) ≤ (d : ℝ) * T := by
     rw [hQsq] at htrace_sq
-    nlinarith
+    linarith [pow_le_pow_left₀ hn0.le htraceQ 2]
   have hT0 : 0 ≤ T := by
     apply Finset.sum_nonneg
     intro ij hij
@@ -302,6 +300,7 @@ theorem sicPOVM_offDiag_overlap_sq_eq_iff
       (f := fun ij ↦ (P ij.1 * P ij.2).trace.re)
     rw [offDiag_card_fin] at h
     simpa [T, S, mul_assoc] using h
+  have hnum0 : 0 ≤ (n : ℝ) * ((n : ℝ) - d) := by positivity
   constructor
   · intro heq
     have heqpoly :
@@ -310,13 +309,12 @@ theorem sicPOVM_offDiag_overlap_sq_eq_iff
       rw [div_eq_iff hden.ne'] at heq
       simpa [S, mul_assoc, mul_left_comm, mul_comm] using heq
     have hsquared :
-        ((n : ℝ) * ((n : ℝ) - d)) ^ 2 ≤ ((d : ℝ) * T) ^ 2 := by
-      have hnum0 : 0 ≤ (n : ℝ) * ((n : ℝ) - d) := by positivity
-      nlinarith
+        ((n : ℝ) * ((n : ℝ) - d)) ^ 2 ≤ ((d : ℝ) * T) ^ 2 :=
+      pow_le_pow_left₀ hnum0 hTlower 2
     have heqpoly' :
         ((n : ℝ) * ((n : ℝ) - d)) ^ 2 =
           (d : ℝ) ^ 2 * ((n : ℝ) * ((n : ℝ) - 1) * S) := by
-      nlinarith [heqpoly]
+      linear_combination (n : ℝ) * heqpoly
     have hreverse : ((d : ℝ) * T) ^ 2 ≤
         ((n : ℝ) * ((n : ℝ) - d)) ^ 2 := by
       have hscaled := mul_le_mul_of_nonneg_left hcs (sq_nonneg (d : ℝ))
@@ -325,18 +323,18 @@ theorem sicPOVM_offDiag_overlap_sq_eq_iff
     have hsquaresEq :
         ((d : ℝ) * T) ^ 2 = ((n : ℝ) * ((n : ℝ) - d)) ^ 2 :=
       le_antisymm hreverse hsquared
-    have hcsEq : T ^ 2 = (n : ℝ) * ((n : ℝ) - 1) * S := by
-      nlinarith [heqpoly']
-    have hT_eq : (d : ℝ) * T = (n : ℝ) * ((n : ℝ) - d) := by
-      have hnum0 : 0 ≤ (n : ℝ) * ((n : ℝ) - d) := by positivity
-      nlinarith [hsquaresEq]
+    have hcsEq : T ^ 2 = (n : ℝ) * ((n : ℝ) - 1) * S :=
+      mul_left_cancel₀ (pow_pos hdR 2).ne' (by linear_combination hsquaresEq + heqpoly')
+    have hT_eq : (d : ℝ) * T = (n : ℝ) * ((n : ℝ) - d) :=
+      (pow_left_inj₀ (mul_nonneg hdR.le hT0) hnum0 two_ne_zero).mp hsquaresEq
     have htraceQeq : Q.trace.re = n := by
       rw [hQsq] at htrace_sq
-      nlinarith
+      exact le_antisymm ((pow_le_pow_iff_left₀ (hn0.le.trans htraceQ) hn0.le two_ne_zero).mp
+        (by linarith)) htraceQ
     have htraceSqEq :
         Q.trace.re ^ 2 = (d : ℝ) * (Q ^ 2).trace.re := by
-      rw [hQsq]
-      nlinarith
+      rw [hQsq, htraceQeq]
+      linear_combination -hT_eq
     have hsumtrace : ∑ i, (P i).trace.re = n := by
       rw [sum_trace_re_eq_trace_sum_re P]
       exact htraceQeq
@@ -444,7 +442,8 @@ theorem sicPOVM_linearIndependent_of_overlap_bound_eq
       simpa using this.symm
     dsimp [a] at haone
     rw [div_eq_one_iff_eq (by positivity : ((n : ℝ) - 1) * d ≠ 0)] at haone
-    nlinarith
+    have hzero : (n : ℝ) * (d - 1) = 0 := by linear_combination -haone
+    exact (mul_pos (zero_lt_one.trans hnR) (sub_pos.2 hdR)).ne' hzero
   exact (mul_eq_zero.mp hcoeff).resolve_left ha_ne
 
 /-- A singleton family containing a matrix of unit purity is linearly

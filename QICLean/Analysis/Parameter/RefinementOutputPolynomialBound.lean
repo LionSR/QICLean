@@ -33,7 +33,7 @@ theorem reference_accuracy_log_profile_bounds
   have hrl1 : 1 ≤ r * l := one_le_mul_of_one_le_of_one_le hr hl
   have harg : 1 ≤ 32 * r * l / epsilon := by
     apply (le_div_iff₀ hepsilon).mpr
-    nlinarith only [hrl1, hepsilon1]
+    linarith only [hrl1, hepsilon1]
   have hupper : 32 * r * l / epsilon ≤ 32 * K * Z ^ 5 := by
     calc
       _ = 32 * (r * l) * (1 / epsilon) := by ring
@@ -142,7 +142,7 @@ private theorem refinement_cost_tail
       (1 + log (D : ℝ) + log 2) * (r : ℝ) := by
     have hlogr := log_le_sub_one_of_pos (by linarith only [hrR] : (0 : ℝ) < r)
     have hfix := mul_le_mul_of_nonneg_left hrR (add_nonneg hlogD hlog2)
-    nlinarith only [hlogr, hfix]
+    linarith only [hlogr, hfix]
   have hCs : 0 ≤ 4097 * (1 + log (D : ℝ) + log 2) := by positivity
   have hs2 : (s : ℝ) ≤ 4097 * (1 + log (D : ℝ) + log 2) * (r : ℝ) ^ 2 := by
     calc

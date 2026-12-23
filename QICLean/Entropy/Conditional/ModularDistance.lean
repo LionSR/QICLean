@@ -51,7 +51,7 @@ theorem hsEnergy_add_two (A B : Matrix ι κ ℂ) :
     frobeniusNormSq (A + B) ≤ 2 * (frobeniusNormSq A + frobeniusNormSq B) := by
   have hh (a b : ℂ) : ‖a + b‖ ^ 2 ≤ 2 * (‖a‖ ^ 2 + ‖b‖ ^ 2) := by
     have h := pow_le_pow_left₀ (norm_nonneg (a + b)) (norm_add_le a b) 2
-    nlinarith only [h, sq_nonneg (‖a‖ - ‖b‖)]
+    linarith only [h, sq_nonneg (‖a‖ - ‖b‖)]
   simp only [frobeniusNormSq_eq_sum_norm_sq]
   calc
     _ ≤ ∑ i, ∑ j, 2 * (‖A i j‖ ^ 2 + ‖B i j‖ ^ 2) := by
@@ -158,7 +158,7 @@ theorem modular_state_distance (C : Matrix ι κ ℂ)
   change frobeniusNormSq (A * (E : Matrix ι ι ℂ) * C - C) ≤ _
   rw [Matrix.mul_assoc]
   change frobeniusNormSq (A * D - C) ≤ _
-  nlinarith only [hsum, hphase]
+  linarith only [hsum, hphase]
 
 end MatrixInterpolation
 

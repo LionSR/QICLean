@@ -166,7 +166,7 @@ theorem linearIndependent_projector : LinearIndependent ℂ S.projector := by
     have hdR : (0 : ℝ) < d := by exact_mod_cast S.dim_pos
     have hinv : ((d : ℝ) + 1)⁻¹ < 1 := by
       rw [inv_lt_one₀ (by positivity)]
-      nlinarith
+      linarith
     linarith
   exact (mul_eq_zero.mp hcoeff).resolve_left ha_ne
 

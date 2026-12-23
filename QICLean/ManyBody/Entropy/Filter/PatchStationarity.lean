@@ -244,7 +244,7 @@ theorem PosSemidef.le_trace_smul_add_smul_one_of_forall_density {x ρ : Matrix k
     have : lam = ρ.trace.re - b * G.trace.re := by
       rw [hlam, hx', Matrix.mul_sub, hρGK, Matrix.mul_smul, Matrix.mul_one, trace_sub,
         trace_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul]
-    nlinarith
+    nlinarith only [hb, hGtr, this]
   rw [Matrix.le_iff]
   have h := hlamK.add (hK.posSemidef.smul (sub_nonneg.mpr hlam_le))
   convert h using 1
@@ -451,7 +451,7 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
   rw [hM, Matrix.mul_smul, trace_smul, Complex.smul_re, smul_eq_mul, hhdef, Matrix.mul_sub,
     Matrix.mul_sub, trace_sub, Complex.sub_re] at h0
   simp only [← Matrix.mul_assoc] at h0
-  nlinarith
+  nlinarith only [ha, hr, h0]
 
 /-- `IsDescendingChain` grows by a filter at the inner end. -/
 theorem isDescendingChain_append_singleton {φ : EuclideanSpace ℂ (∀ v, Fin (n v))}

@@ -220,7 +220,7 @@ private theorem rpow_mul_sq_le_rpowIntegrand {p c t : ℝ} (hc : 0 < c) (ht : 0 
       field_simp; ring
     rw [h1, inv_pow, ← one_div]
     apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
+    nlinarith only [hc, ht]
   rw [Real.rpowIntegrand₀₁]
   calc t ^ p * (2 * (t + c)⁻¹) ^ 2 = 4 * (t ^ p * ((t + c)⁻¹) ^ 2) := by ring
     _ ≤ 4 * (t ^ p * (1 / c * (t⁻¹ - (t + c)⁻¹))) := by gcongr

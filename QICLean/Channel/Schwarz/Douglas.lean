@@ -200,7 +200,7 @@ theorem le_norm_sq_mul_of_factorization (A B C : Mat) (hA : A = B * C) :
     rw [Complex.nonneg_iff]
     constructor
     · rw [h_re]
-      nlinarith [h_norm_bound, (Complex.nonneg_iff.mp hy_nonneg).1,
+      linarith [h_norm_bound, (Complex.nonneg_iff.mp hy_nonneg).1,
         (Complex.nonneg_iff.mp hz_nonneg).1]
     · rw [h_im]
   exact Matrix.PosSemidef.of_dotProduct_mulVec_nonneg h_herm h_nonneg
@@ -397,7 +397,7 @@ theorem norm_pinv_mul_B_le_one (B : Mat) : ‖pinv B * B‖ ≤ 1 := by
       ‖(EuclideanSpace.equiv (Fin D) ℂ).symm x‖ ^ 2 :=
     re_star_dotProduct_self_eq_norm_sq x
   rw [h_norm_sq_Px, h_norm_sq_x] at h_bound
-  nlinarith [norm_nonneg ((EuclideanSpace.equiv (Fin D) ℂ).symm x)]
+  nlinarith only [h_bound, norm_nonneg ((EuclideanSpace.equiv (Fin D) ℂ).symm x)]
 
 /-! ### Norm minimality of the pseudoinverse factorization -/
 

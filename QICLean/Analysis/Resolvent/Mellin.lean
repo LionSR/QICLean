@@ -130,7 +130,7 @@ theorem integral_cpow_div_add {l : ℝ} (hl : 0 < l) {z : ℂ} (h1 : -1 < z.re) 
     have h1t : (1 - t) ≠ 0 := by linarith [ht.2]
     simp only [f] at hst
     field_simp at hst
-    nlinarith [hl]
+    linarith [hl]
   have hsub := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hderiv hinj
     (fun v : ℝ => (v : ℂ) ^ z / ((l : ℂ) + v))
   rw [image_mul_div_one_sub_Ioo hl] at hsub

@@ -128,7 +128,7 @@ theorem opposite_entropy_absorbed [Nonempty X] [Nonempty P]
   have henergy4 : energy ≤ 4 := unitary_distance_four (coefficient W) hC K
   have habs := LocalMove.entropy_loss_absorption β l (1 + (t / β) ^ 2) d energy
     (Real.log (Fintype.card X : ℝ)) hβ.le hβ1.le hl
-    (by nlinarith only [sq_nonneg (t / β)]) hd henergy0 henergy4 hl' he'
+    (by linarith only [sq_nonneg (t / β)]) hd henergy0 henergy4 hl' he'
   have hcont := conditional_reshuffle_modulus (coefficient W) hC K energy (le_refl _)
   have hx := mul_le_mul_of_nonneg_left hcont hβ.le
   exact hx.trans habs

@@ -403,7 +403,7 @@ theorem log_regularizedPatchMinimum_exp_neg_le_of_regulator_trace
     simpa only [Real.log_exp] using hl
   have hκ : 0 ≤ κ := Finset.sum_nonneg (fun j _ ↦ ha0 j)
   change g R ≤ κ / 2 * (Rstart + R / 4)
-  nlinarith [mul_nonneg hκ hstart]
+  linarith [mul_nonneg hκ hstart]
 
 /-- The original-marginal entropy and full trace-norm distance estimates imply
 the source growth bound for the same actual minimum. These two estimates are

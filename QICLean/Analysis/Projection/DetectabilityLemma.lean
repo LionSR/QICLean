@@ -104,7 +104,7 @@ theorem IsStarProjection.norm_sq_eq (hp : IsStarProjection p) (x : E) :
 theorem IsStarProjection.norm_apply_le (hp : IsStarProjection p) (x : E) :
     ‖p x‖ ≤ ‖x‖ := by
   have h := IsStarProjection.norm_sq_eq hp x
-  exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg x) (by nlinarith [sq_nonneg ‖x - p x‖])
+  exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg x) (by linarith [sq_nonneg ‖x - p x‖])
 
 end StarProjection
 
@@ -362,10 +362,9 @@ theorem IsStarProjection.one_sub_three_mul_le_norm_sq_apply_apply {P P' : E →L
     refine (RCLike.re_le_norm _).trans ((norm_inner_le_norm _ _).trans ?_)
     rw [hx, one_mul]
   have hsq : ‖u‖ * ‖w‖ ≤ (‖u‖ ^ 2 + ‖w‖ ^ 2) / 2 := by
-    nlinarith [sq_nonneg (‖u‖ - ‖w‖)]
+    linarith [sq_nonneg (‖u‖ - ‖w‖)]
   have h1 : 1 - 3 / 2 * (‖u‖ ^ 2 + ‖w‖ ^ 2) ≤ ‖P (P' x)‖ := by linarith
-  nlinarith [norm_nonneg (P (P' x)), sq_nonneg (‖u‖ ^ 2 + ‖w‖ ^ 2), sq_nonneg ‖u‖,
-    sq_nonneg ‖w‖]
+  nlinarith only [hre, hle, hsq]
 
 /-- **Converse of the detectability lemma** (arXiv:1602.08828v2, Lemma `lem:dl-converse`, for
 every unit vector and with the constant `3`). Let `h` and `h'` be two families of pairwise

@@ -161,7 +161,7 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
     rcases eq_or_lt_of_le ha_nonneg with ha0 | hapos
     · have h0 := hquad (d.re + 1)
       rw [← ha0] at h0
-      nlinarith [sq_nonneg ‖b‖]
+      nlinarith only [ha_nonneg, hd_nonneg, h0]
     · have h0 := hquad (‖b‖ ^ 2 / a.re)
       have hmul : a.re * ((‖b‖ ^ 2 / a.re) ^ 2 * a.re -
           2 * (‖b‖ ^ 2 / a.re) * ‖b‖ ^ 2 + ‖b‖ ^ 2 * d.re) =
@@ -172,9 +172,9 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
         rw [← hmul]
         exact mul_nonneg hapos.le h0
       by_cases hb0 : ‖b‖ = 0
-      · rw [hb0]; nlinarith
+      · rw [hb0]; nlinarith only [ha_nonneg, hd_nonneg]
       · have hbpos : 0 < ‖b‖ ^ 2 := sq_pos_of_ne_zero hb0
-        nlinarith
+        nlinarith only [hprod, hbpos]
   exact (Real.le_sqrt (norm_nonneg b) (mul_nonneg ha_nonneg hd_nonneg)).mpr hsq
 
 /-- Specialization of `Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef` to a single

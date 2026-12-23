@@ -165,7 +165,7 @@ private theorem norm_sum_sq_ge_of_uniform_overlap (v : ι → E) {ε : ℝ}
   have hCS : (∑ i, ‖v i‖) ^ 2 ≤ (Fintype.card ι : ℝ) * ∑ i, ‖v i‖ ^ 2 := by
     simpa using Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset ι)
       (fun _ ↦ (1 : ℝ)) (fun i ↦ ‖v i‖)
-  nlinarith [mul_le_mul_of_nonneg_left hCS hε]
+  linarith [mul_le_mul_of_nonneg_left hCS hε]
 
 omit [DecidableEq ι] in
 /-- The uniform-overlap conclusion of Nachtergaele, arXiv:cond-mat/9410110,
@@ -187,7 +187,7 @@ theorem iSup_overlap_bound_of_uniform (U : Submodule ℂ E)
   have hcoefSq : (ε * Real.sqrt (Fintype.card ι)) ^ 2 ≤
       1 - ε * ((Fintype.card ι : ℝ) - 1) := by
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg (Fintype.card ι))]
-    nlinarith [mul_le_mul_of_nonneg_left hεcard hε]
+    linarith [mul_le_mul_of_nonneg_left hεcard hε]
   refine ⟨(div_le_one₀ (Real.sqrt_pos.mpr (sub_pos.mpr hβ))).mpr
     (Real.le_sqrt_of_sq_le hcoefSq), ?_⟩
   let a : EuclideanSpace ℝ ι := WithLp.toLp 2 fun _ ↦ ε
@@ -327,11 +327,11 @@ theorem iSupIndep_of_overlapMatrix (V : ι → Submodule ℂ E) (B : Matrix ι �
   have hSumNonneg : 0 ≤ ∑ j, ‖w j‖ ^ 2 :=
     Finset.sum_nonneg fun j _ => sq_nonneg _
   have hSumZero : ∑ j, ‖w j‖ ^ 2 = 0 := by
-    nlinarith [sub_pos.mpr hB]
+    nlinarith only [hB, hLower, hSumNonneg]
   have hiBound : ‖w i‖ ^ 2 ≤ ∑ j, ‖w j‖ ^ 2 :=
     Finset.single_le_sum (fun j _ => sq_nonneg ‖w j‖) (Finset.mem_univ i)
   rw [hSumZero] at hiBound
-  have hiZero : ‖w i‖ = 0 := by nlinarith [norm_nonneg (w i)]
+  have hiZero : ‖w i‖ = 0 := by nlinarith only [hiBound]
   simpa [w, hi] using norm_eq_zero.mp hiZero
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -400,7 +400,7 @@ theorem exists_norm_le_preimage_of_mem_iSup_of_lower_gram
   have hvNorm (i : ι) : ‖(v i : F)‖ ≤ 2 * ‖x‖ := by
     have hi : ‖(v i : F)‖ ^ 2 ≤ ∑ j, ‖(v j : F)‖ ^ 2 :=
       Finset.single_le_sum (fun j _ => sq_nonneg ‖(v j : F)‖) (Finset.mem_univ i)
-    nlinarith [norm_nonneg (v i : F), norm_nonneg x]
+    nlinarith only [hGram, hi, norm_nonneg x]
   choose u hu hNorm using fun i => hLift i (v i) (v i).property
   refine ⟨∑ i, u i, ?_, ?_⟩
   · simpa only [map_sum, hu] using hv

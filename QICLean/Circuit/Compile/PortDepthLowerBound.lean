@@ -95,7 +95,8 @@ theorem norm_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
     simp_rw [hterm]
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       mul_inv_cancel₀ hBpos.ne']
-  nlinarith [norm_nonneg (WithLp.toLp 2 (bellState N B hN) :
+  nlinarith only [hsq,
+    norm_nonneg (WithLp.toLp 2 (bellState N B hN) :
     EuclideanSpace ℂ (Config (Qudits (Fin N) B)))]
 
 /-- The Bell state `bellState N B hN` has exact cut Schmidt rank `B` across `{0}`. -/
@@ -755,7 +756,7 @@ private theorem not_polylog_of_approx_bound {d c : ℕ} [NeZero d] (hd : 2 ≤ d
   have hpow_le : (d : ℝ) ^ (N - 1) ≤ (d : ℝ) ^ (c * T) := by
     have hstep : (d : ℝ) ^ (N - 1) ≤ (1 / 2 : ℝ) * (d : ℝ) ^ N := by
       conv_rhs => rw [show N = (N - 1) + 1 by omega, pow_succ]
-      nlinarith [pow_nonneg (show (0 : ℝ) ≤ d by positivity) (N - 1)]
+      nlinarith only [hd_ge2, pow_nonneg (show (0 : ℝ) ≤ d by positivity) (N - 1)]
     exact hstep.trans ((by push_cast; gcongr; linarith :
       (1 / 2 : ℝ) * (d : ℝ) ^ N ≤ (1 - 2 * ε N) * ((d ^ N : ℕ) : ℝ)).trans
         (hbound N hN2 T (ε N) hP))

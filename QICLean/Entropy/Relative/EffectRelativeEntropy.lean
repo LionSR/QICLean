@@ -155,9 +155,9 @@ theorem binaryRelativeEntropy_le_of_le_right {a b b' : ℝ} (hb0 : 0 < b) (hbb' 
     ring
   have hq₁ : 1 ≤ a / b' := (one_le_div hb'0).mpr hb'a
   have hq₂ : (1 - a) / (1 - b') ≤ 1 := (div_le_one h1b').mpr (by linarith)
-  have hr₁ : a / b' * (b - b') ≤ b - b' := by nlinarith
+  have hr₁ : a / b' * (b - b') ≤ b - b' := by nlinarith only [hbb', hq₁]
   have hr₂ : (1 - a) / (1 - b') * (b' - b) ≤ b' - b := by
-    nlinarith [div_nonneg (sub_nonneg.mpr ha1) h1b'.le]
+    nlinarith only [hbb', hq₂]
   linarith
 
 /-- **Lowering the first argument and raising the second.** For $0 < x \le b < 1$ and

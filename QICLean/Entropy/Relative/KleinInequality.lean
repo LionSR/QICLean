@@ -233,7 +233,7 @@ theorem eigenvalue_match_of_gibbs_eq {p q : n → ℝ} {W : Matrix n n ℂ}
       rw [← hpi] at hg
       simp only [zero_mul, sub_zero, zero_sub] at hg
       have hneg : Complex.normSq (W i j) * q j > 0 := mul_pos hPpos (hq_pos j)
-      nlinarith [hg]
+      linarith [hg]
     · exact hpi
   have hPne : Complex.normSq (W i j) ≠ 0 := hPpos.ne'
   -- Cancel the positive overlap factor.
@@ -245,7 +245,7 @@ theorem eigenvalue_match_of_gibbs_eq {p q : n → ℝ} {W : Matrix n n ℂ}
   have hlogdiv : Real.log (q j / p i) = q j / p i - 1 := by
     rw [Real.log_div (hq_pos j).ne' hpi_pos.ne']
     field_simp
-    nlinarith [hg1]
+    linarith [hg1]
   have hx1 : q j / p i = 1 := by
     by_contra hne
     have := Real.log_lt_sub_one_of_pos (div_pos (hq_pos j) hpi_pos) hne

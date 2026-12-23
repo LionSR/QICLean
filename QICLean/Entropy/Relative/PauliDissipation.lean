@@ -365,7 +365,7 @@ theorem q3_exp_threshold_of_logarithmic_time
       _ ≤ γstar * t := mul_le_mul_of_nonneg_left ht hγstar.le
   have harg : -(γstar / 2) * t ≤
       -(2 * p + 1) * Real.log n - Real.log (2 * Real.log 2) := by
-    nlinarith
+    linarith
   rw [Real.rpow_def_of_pos hn]
   calc
     Real.exp (-(γstar / 2) * t) ≤

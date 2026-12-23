@@ -245,7 +245,7 @@ theorem exists_groundVector_overlap_of_exp_norm_bound {H M : Matrix n n ℂ}
   obtain ⟨e, φ, hφ, heig, hmin, hgap, θ, hminθ, hphase⟩ :=
     exists_groundVector_overlap_of_norm_sub_le hH hΩ hgs hspan hΔ hM hHM
   have hsmall : 2 * (B * Real.exp (-(β * ℓ))) ≤ Δ / 2 := by
-    nlinarith [min_le_right η 1]
+    nlinarith only [hΔ, herr, min_le_right η 1]
   have hnonzero : ⟪Ω, φ⟫_ℂ ≠ 0 := by
     intro hz
     rw [hz, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero, mul_one] at hgap
@@ -253,7 +253,7 @@ theorem exists_groundVector_overlap_of_exp_norm_bound {H M : Matrix n n ℂ}
   refine ⟨e, φ, hφ, heig, hmin, hnonzero, θ, hminθ, hphase.trans ?_⟩
   apply le_trans _ (min_le_left η 1)
   apply (div_le_iff₀ hΔ).mpr
-  nlinarith
+  linarith
 
 
 /-- An exponential approximation gives a ground vector with nonzero projection onto
@@ -278,9 +278,9 @@ theorem exists_groundVector_projection_of_exp_norm_bound {H M : Matrix n n ℂ}
   obtain ⟨e, φ, hφ, heig, hmin, hmass, hnonzero⟩ :=
     exists_groundVector_projected_mass_of_norm_sub_le hΩ hHΩ hgap hM hHM
   have hsmall : 2 * (B * Real.exp (-(β * ℓ))) < Δ := by
-    nlinarith [min_le_right η 1]
+    nlinarith only [hΔ, herr, min_le_right η 1]
   refine ⟨e, φ, hφ, heig, hmin, hnonzero hsmall, ?_⟩
   apply (mul_le_mul_iff_right₀ hΔ).mp
-  nlinarith [min_le_left η 1]
+  nlinarith only [hΔ, hη, herr, hmass, min_le_left η 1]
 
 end ManyBody

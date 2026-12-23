@@ -529,7 +529,7 @@ theorem norm_skewFun_imag_sub_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ
   have hs : Real.sinh (Real.pi * u) ^ 2 = s ^ 2 := (sq_abs _).symm
   rw [hs]
   have hp := Real.sqrt_nonneg ((star θ ⬝ᵥ (liftH (P₁ := P₁) (U := U) (F := F) h *ᵥ θ)).re)
-  nlinarith [mul_le_mul_of_nonneg_left hE hp, mul_le_mul hE hE hE0 (le_trans hE0 hE)]
+  linarith [mul_le_mul_of_nonneg_left hE hp, mul_le_mul hE hE hE0 (le_trans hE0 hE)]
 
 end Skew
 
@@ -586,8 +586,8 @@ theorem phaseRate_le {D ℓ η : ℝ} (hD : 1 ≤ D) (hDℓ : Real.log (Real.exp
           _ ≤ 2 * ℓ * √√η := by
               gcongr
               rw [Real.sqrt_le_left (by linarith)]
-              nlinarith
-      nlinarith [Real.sqrt_nonneg √η]
+              nlinarith only [hDℓ, hL]
+      nlinarith only [hDℓ, hL, h0, hηs, hss, h3]
     · push Not at h1
       rw [min_eq_left h1.le, div_one, Real.sqrt_one, Real.sqrt_one, mul_one]
       have h3 : √(η * Real.log (Real.exp 1 * D)) ≤ 3 / 2 * ℓ := by
@@ -646,7 +646,7 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
   have hP0 : (1 : ℝ) ≤ Fintype.card P₀ := by exact_mod_cast Fintype.card_pos_iff.2 ⟨p0⟩
   have hX1 : (1 : ℝ) ≤ Fintype.card X := by exact_mod_cast Fintype.card_pos_iff.2 ⟨x0⟩
   have hXd : (Fintype.card X : ℝ) ≤ d := by
-    rw [hd, Fintype.card_prod, Nat.cast_mul]; nlinarith
+    rw [hd, Fintype.card_prod, Nat.cast_mul]; nlinarith only [hP0]
   have hd1 : 1 ≤ d := hX1.trans hXd
   have hℓ1 : 1 ≤ ℓ := one_le_log_exp_mul hd1
   have hlogX : Real.log (Real.exp 1 * Fintype.card X) ≤ ℓ :=
@@ -673,7 +673,7 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
     (norm_skewFun_imag_sub_le hθ hh0 hh1) (t := a / 2)
     (by
       rw [abs_of_pos (by positivity), le_div_iff₀ (by positivity)]
-      nlinarith)
+      linarith)
   refine main.trans ?_
   -- the rate estimates
   set μ := min 1 η with hμ
@@ -694,15 +694,15 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
     exact Real.rpow_le_rpow hμ0 (min_le_right _ _) (by norm_num)
   have hR2 : R ^ 2 ≤ 9 * ℓ ^ 2 * r := by
     have : R ^ 2 ≤ (3 * ℓ * q) ^ 2 := pow_le_pow_left₀ hR0 hR 2
-    have hq2 : q ^ 2 ≤ r := by nlinarith
-    nlinarith
+    have hq2 : q ^ 2 ≤ r := by nlinarith only [hℓ1, hR0, hR, hq1, hqr]
+    nlinarith only [this, hq2]
   have hsq : √(min 1 R) ≤ 2 * ℓ * r := by
     calc √(min 1 R) ≤ √(3 * ℓ * q) := Real.sqrt_le_sqrt ((min_le_right _ _).trans hR)
       _ = √(3 * ℓ) * r := Real.sqrt_mul (by linarith) _
       _ ≤ 2 * ℓ * r := by
           gcongr
           rw [Real.sqrt_le_left (by linarith)]
-          nlinarith
+          nlinarith only [hℓ1]
   have hE : 0 ≤ Real.exp (Real.pi ^ 2 + 1) := (Real.exp_pos _).le
   have hℓ2 : ℓ ^ 2 ≤ ℓ ^ 4 := pow_le_pow_right₀ hℓ1 (by norm_num)
   have hℓ3 : ℓ ^ 3 ≤ ℓ ^ 4 := pow_le_pow_right₀ hℓ1 (by norm_num)
@@ -712,7 +712,7 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
     have := mul_le_mul_of_nonneg_left hR2 (by positivity : (0 : ℝ) ≤ 8 * Real.pi ^ 2)
     have h9 : 9 * ℓ ^ 2 * r ≤ 9 * ℓ ^ 4 * η ^ (1 / 8 : ℝ) := by
       gcongr
-    nlinarith
+    nlinarith only [this, h9]
   have hB : 12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √(min 1 R) ≤
       24576 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 4 * η ^ (1 / 8 : ℝ) := by
     have h1 : ℓ ^ 2 * √(min 1 R) ≤ 2 * ℓ ^ 4 * η ^ (1 / 8 : ℝ) := by

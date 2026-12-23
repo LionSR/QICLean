@@ -34,7 +34,7 @@ lemma exp_neg_mul_rpow_le_of_le_add {a α x d z : ℝ}
     (rpow_le_rpow hx hxdz hα).trans (rpow_add_le_add_rpow hd hz hα hα₁)
   rw [← exp_add]
   apply exp_le_exp.mpr
-  nlinarith [mul_le_mul_of_nonneg_left hpow ha]
+  linarith [mul_le_mul_of_nonneg_left hpow ha]
 
 end Real
 

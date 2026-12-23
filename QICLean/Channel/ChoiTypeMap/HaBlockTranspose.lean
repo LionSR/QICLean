@@ -400,8 +400,8 @@ private theorem haCyclicProjectorSum_apply_forward_diag (hd : 3 ≤ d)
       ((d : ℝ)⁻¹ : ℝ) * ((γ : ℂ) ^ 2 + (d - 1 : ℕ)) := by
   rw [haCyclicProjectorSum_apply_eq_single_forward hd]
   have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by nlinarith
-  have hdm1 : 0 ≤ (d : ℝ) - 1 := by nlinarith
+  have hdpos : 0 < (d : ℝ) := by linarith
+  have hdm1 : 0 ≤ (d : ℝ) - 1 := by linarith
   have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
   have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
   have hm1sq : (Real.sqrt ((d : ℝ) - 1)) ^ 2 = (d : ℝ) - 1 :=
@@ -415,7 +415,7 @@ private theorem haCyclicProjectorSum_apply_forward_diag (hd : 3 ≤ d)
     rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
     field_simp
     ring_nf at hdsq hm1sq ⊢
-    nlinarith
+    nlinarith only [hdsq, hm1sq]
   simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne, pow_two] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
@@ -426,11 +426,11 @@ private theorem haCyclicProjectorSum_apply_reverse_diag (hd : 3 ≤ d)
       ((d : ℝ)⁻¹ : ℝ) * (((γ : ℂ)⁻¹) ^ 2 + (d - 1 : ℕ)) := by
   rw [haCyclicProjectorSum_apply_eq_single_reverse hd]
   have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by nlinarith
+  have hdpos : 0 < (d : ℝ) := by linarith
   have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
   have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
   have hm1sq : (Real.sqrt (-1 + (d : ℝ))) ^ 2 = -1 + (d : ℝ) := by
-    convert Real.sq_sqrt (show 0 ≤ -1 + (d : ℝ) by nlinarith)
+    convert Real.sq_sqrt (show 0 ≤ -1 + (d : ℝ) by linarith)
   have hne := haCyclicSucc_ne hd i
   have hscalar :
       γ⁻¹ * (Real.sqrt d)⁻¹ * (γ⁻¹ * (Real.sqrt d)⁻¹) +
@@ -451,8 +451,8 @@ private theorem haCyclicProjectorSum_apply_forward_reverse (hd : 3 ≤ d)
     haCyclicProjectorSum d γ (haCyclicSucc i, i) (i, haCyclicSucc i) = 1 := by
   rw [haCyclicProjectorSum_apply_eq_single_forward hd]
   have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by nlinarith
-  have hdm1 : 0 ≤ (d : ℝ) - 1 := by nlinarith
+  have hdpos : 0 < (d : ℝ) := by linarith
+  have hdm1 : 0 ≤ (d : ℝ) - 1 := by linarith
   have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
   have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
   have hm1sq : (Real.sqrt ((d : ℝ) - 1)) ^ 2 = (d : ℝ) - 1 :=
@@ -464,7 +464,7 @@ private theorem haCyclicProjectorSum_apply_forward_reverse (hd : 3 ≤ d)
             (Real.sqrt ((d : ℝ) - 1) / Real.sqrt d) = 1 := by
     field_simp
     ring_nf at hdsq hm1sq ⊢
-    nlinarith
+    linarith
   simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
@@ -474,8 +474,8 @@ private theorem haCyclicProjectorSum_apply_reverse_forward (hd : 3 ≤ d)
     haCyclicProjectorSum d γ (i, haCyclicSucc i) (haCyclicSucc i, i) = 1 := by
   rw [haCyclicProjectorSum_apply_eq_single_reverse hd]
   have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by nlinarith
-  have hdm1 : 0 ≤ (d : ℝ) - 1 := by nlinarith
+  have hdpos : 0 < (d : ℝ) := by linarith
+  have hdm1 : 0 ≤ (d : ℝ) - 1 := by linarith
   have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
   have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
   have hm1sq : (Real.sqrt ((d : ℝ) - 1)) ^ 2 = (d : ℝ) - 1 :=
@@ -487,7 +487,7 @@ private theorem haCyclicProjectorSum_apply_reverse_forward (hd : 3 ≤ d)
             (Real.sqrt ((d : ℝ) - 1) / Real.sqrt d) = 1 := by
     field_simp
     ring_nf at hdsq hm1sq ⊢
-    nlinarith
+    linarith
   simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
     haUVector, haVVector, haTensorBasis, hne] using
       congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar

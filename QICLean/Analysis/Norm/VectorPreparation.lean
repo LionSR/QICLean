@@ -135,7 +135,7 @@ theorem norm_prepMatrix_le (e : m ≃ α × n) (v : EuclideanSpace ℂ α) :
   have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := norm_one_le_one
   by_contra hlt
   have hlt' := mul_lt_mul'' (not_le.mp hlt) (not_le.mp hlt) (norm_nonneg v) (norm_nonneg v)
-  nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg ‖v‖)]
+  linarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg ‖v‖)]
 
 /-- A preparation of `v` on a nonempty basis has operator norm `‖v‖`. -/
 theorem norm_prepMatrix [Nonempty n] (e : m ≃ α × n) (v : EuclideanSpace ℂ α) :

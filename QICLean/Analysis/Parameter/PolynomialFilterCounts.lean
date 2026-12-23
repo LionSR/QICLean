@@ -236,7 +236,7 @@ theorem exists_dyadic_polynomial_filter_count_ge (C v : ℝ) (m N : ℕ)
     dsimp only [w]
     rw [← mul_div_assoc, div_le_iff₀ (by positivity : (0 : ℝ) < 6 * 2 ^ j)]
     have h := (div_le_iff₀ (by positivity : (0 : ℝ) < 6 * C)).mp hratio
-    nlinarith only [h]
+    linarith only [h]
   have hNdiv : (N : ℝ) ≤ C / g := (le_div_iff₀ hg).mpr
     ((mul_le_mul_of_nonneg_left hgw (Nat.cast_nonneg N)).trans hNw)
   have hscale : C / g ≤ C * u ^ 2 / g :=
@@ -354,13 +354,13 @@ theorem polynomial_filter_count_bounds (A : ℝ) (d : ℕ) (g : ℝ)
     have hmul := mul_le_mul_of_nonneg_left hbase
       (show 0 ≤ 22 * (ell : ℝ) by positivity)
     push_cast
-    nlinarith only [hmul]
+    linarith only [hmul]
   refine ⟨hellLower, hellUpper, hellA, hDpos, hlogD, ?_⟩
   have hmul := mul_le_mul_of_nonneg_right hellUpper
     (show 0 ≤ 22 * cA * u by positivity)
   calc
     log (D : ℝ) ≤ 22 * (ell : ℝ) * cA * u := hlogD
-    _ ≤ 22 * ((A + 1) * u ^ 2 / g) * cA * u := by nlinarith only [hmul]
+    _ ≤ 22 * ((A + 1) * u ^ 2 / g) * cA * u := by linarith only [hmul]
     _ = 22 * (A + 1) * cA / g * u ^ 3 := by ring
 
 end Real

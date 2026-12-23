@@ -56,7 +56,7 @@ theorem log_linear_scale_le_sixteenth_power {U w : ℝ}
   have hroot : 1 ≤ w ^ (1 / 16 : ℝ) := by
     simpa only [rpow_zero] using
       rpow_le_rpow_of_exponent_le hw (by norm_num : (0 : ℝ) ≤ 1 / 16)
-  nlinarith only [hlog,
+  linarith only [hlog,
     mul_nonneg (by linarith only [hU] : 0 ≤ U + 1) (sub_nonneg.mpr hroot)]
 
 /-- The two logarithmic terms in the actual interleaved count bound are
@@ -156,7 +156,7 @@ theorem interleaved_count_sample_polynomial_bounds (K : ℝ) (hK : 0 ≤ K)
   have hD0 : (0 : ℝ) < D := by exact_mod_cast (show 0 < D by omega)
   have hlog : log (D : ℝ) ≤ K + (2 * K) * log Z := by
     have hb := mul_le_mul_of_nonneg_left hwLog hK
-    nlinarith only [hlogD, hb]
+    linarith only [hlogD, hb]
   constructor
   · calc
       (D : ℝ) = exp (log (D : ℝ)) := (exp_log hD0).symm
@@ -169,7 +169,7 @@ theorem interleaved_count_sample_polynomial_bounds (K : ℝ) (hK : 0 ≤ K)
   · have hinner : log (D : ℝ) + (1 + log r + 2 * log l) ≤
         (K + 1) * (2 * Z) := by
       have hb := mul_le_mul_of_nonneg_left hwZ (by linarith only [hK] : 0 ≤ K + 1)
-      nlinarith only [hlogD, hb]
+      linarith only [hlogD, hb]
     calc
       (s : ℝ) ≤ 4097 * r * (log (D : ℝ) + (1 + log r + 2 * log l)) := hs
       _ ≤ 4097 * Z * ((K + 1) * (2 * Z)) := by
@@ -189,7 +189,7 @@ theorem interleaved_inverse_accuracy_identities (D s : ℝ) (hD : 0 < D) (hs : 0
       1 / tau = (1073741824 / 9 : ℝ) * D ^ 24 * s ^ 10 := by
   intro a tau
   constructor <;> dsimp only [a, tau] <;> field_simp
-  all_goals ring
+  ring
 
 /-- Polynomial count and sample bounds control the actual clipping accuracy
 and the ceiling used to select one common refinement radius. The exponents
@@ -242,7 +242,7 @@ theorem interleaved_inverse_cost_polynomial_bounds
       (le_add_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)) (pow_nonneg hZ0 _))
   · have hceil := (Nat.ceil_lt_add_one (one_div_nonneg.mpr ha.le)).le
     have hpower : (1 : ℝ) ≤ Z ^ (12 * p + 10) := one_le_pow₀ hZ
-    nlinarith only [hceil, haBound, hpower]
+    linarith only [hceil, haBound, hpower]
 
 end InterleavedPolynomialCosts
 

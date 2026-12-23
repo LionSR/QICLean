@@ -96,9 +96,9 @@ theorem mul_norm_le_norm_inner_of_norm_sub_le {E : Type*} [NormedAddCommGroup E]
     exact h0.trans (norm_nonneg _)
   · have hq : 2 * η ≤ 2 * η / c * ‖x‖ := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
-      nlinarith [mul_le_mul_of_nonneg_left hcx hη]
+      linarith [mul_le_mul_of_nonneg_left hcx hη]
     have hq2 : 0 ≤ 2 * η / c * η := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hy ht.le, mul_nonneg hε hη]
+    linarith [mul_le_mul_of_nonneg_left hy ht.le, mul_nonneg hε hη]
 
 end ExpectationOverlapSection
 

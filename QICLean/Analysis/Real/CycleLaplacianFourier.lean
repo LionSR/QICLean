@@ -65,7 +65,7 @@ theorem cycleFourierGap_pos {N : ℕ} (hN : 2 ≤ N) : 0 < cycleFourierGap N := 
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hNpos : (0 : ℝ) < N := lt_of_lt_of_le zero_lt_two hN'
   have hθle : 2 * Real.pi / N ≤ Real.pi :=
-    (div_le_iff₀ hNpos).2 (by nlinarith [mul_le_mul_of_nonneg_left hN' Real.pi_pos.le])
+    (div_le_iff₀ hNpos).2 (by linarith [mul_le_mul_of_nonneg_left hN' Real.pi_pos.le])
   have hθpos : 0 < 2 * Real.pi / N := div_pos Real.two_pi_pos hNpos
   simpa only [cycleFourierGap, Real.cos_zero] using
     sub_pos.mpr (Real.cos_lt_cos_of_nonneg_of_le_pi (x := 0) le_rfl hθle hθpos)

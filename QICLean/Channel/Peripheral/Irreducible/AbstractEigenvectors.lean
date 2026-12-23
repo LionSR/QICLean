@@ -530,7 +530,7 @@ theorem exists_normalized_peripheral_unitary [NeZero D]
     have h : (starRingEnd ℂ) α * α = 1 := by rwa [starRingEnd_apply]
     exact_mod_cast Complex.conj_mul' α ▸ h
   have hα_norm : ‖α‖ = 1 := by
-    nlinarith [norm_nonneg α]
+    nlinarith only [hα_sq, norm_nonneg α]
   set β : ℂ := α⁻¹ ^ (m⁻¹ : ℂ)
   have hβm : β ^ m = α⁻¹ := by
     simpa [β] using (Complex.cpow_nat_inv_pow (α⁻¹) (NeZero.ne m))

@@ -284,11 +284,11 @@ private theorem minkowski_chain_middle_neg {x y z : Fin 4 → ℝ}
       have h1 : minkowskiForm (α • (x₂ + z) + β • y) y = 0 := by rw [h, minkowskiForm_zero_left]
       rw [minkowskiForm_add_left, minkowskiForm_smul_left, minkowskiForm_add_left,
         minkowskiForm_smul_left, hx2y, minkowskiForm_symm z y, hyz] at h1
-      have hβ : β = 0 := by nlinarith
+      have hβ : β = 0 := by nlinarith only [hgt, h1]
       rw [hβ, zero_smul, add_zero] at h
       have h2 : minkowskiForm (α • (x₂ + z)) z = 0 := by rw [h, minkowskiForm_zero_left]
       rw [minkowskiForm_smul_left, minkowskiForm_add_left, hx2z, hzz] at h2
-      exact ⟨by nlinarith, hβ⟩
+      exact ⟨by nlinarith only [hgt, h2], hβ⟩
     exact not_exists_two_dim_nonneg hli2 fun α β ↦ by
       have hpos : minkowskiForm (x₂ + z) (x₂ + z) = 2 * minkowskiForm y y := by
         rw [minkowskiForm_add_left x₂ z (x₂ + z), minkowskiForm_add_right x₂ x₂ z,
@@ -302,7 +302,7 @@ private theorem minkowski_chain_middle_neg {x y z : Fin 4 → ℝ}
         minkowskiForm_smul_right, minkowskiForm_smul_left, minkowskiForm_smul_right,
         minkowskiForm_smul_left, minkowskiForm_smul_right, minkowskiForm_symm y (x₂ + z),
         hpos, horth]
-      nlinarith [sq_nonneg α, sq_nonneg β]
+      nlinarith only [hgt, sq_nonneg α, sq_nonneg β]
 
 private theorem exists_minkowskiCanonicalPair_of_jordanThree_chain
     {C : Matrix (Fin 4) (Fin 4) ℝ} (hC : IsMinkowskiSelfAdjoint C)
@@ -456,12 +456,12 @@ theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (F
   have hg02 : minkowskiForm v₀ v₂ = -1 := by
     simp only [hv0_eq, v₂, minkowskiForm_smul_left, minkowskiForm_smul_right,
       minkowskiForm_symm z x₂, hx2z]
-    nlinarith [hs_sq]
+    linarith [hs_sq]
   have hg11 : minkowskiForm v₁ v₁ = -1 := by
     simp only [hv1_eq, minkowskiForm_smul_left, minkowskiForm_smul_right,
       minkowskiForm_add_left, minkowskiForm_add_right, minkowskiForm_symm z y, hyz, hzz]
     have : minkowskiForm y y = -α := by ring
-    rw [this]; nlinarith [hs_sq]
+    rw [this]; linarith [hs_sq]
   have hg12 : minkowskiForm v₁ v₂ = 0 := by
     simp only [hv1_eq, v₂, minkowskiForm_smul_right,
       minkowskiForm_symm _ x₂, hx2_Nx2, mul_zero]
@@ -552,7 +552,7 @@ theorem exists_minkowskiCanonicalPair_of_nilpotent_order2 {C : Matrix (Fin 4) (F
         minkowskiForm_smul_right ε.toReal v₁ v₁,
         minkowskiForm_symm v₁ v₀, hg00, hg11, hg01]
       have hsq : ε.toReal ^ 2 = 1 := ε.toReal_sq
-      nlinarith
+      linarith
     have horth : minkowskiForm (v₀ + ε.toReal • v₁) w = 0 := by
       rw [minkowskiForm_add_left v₀ (ε.toReal • v₁) w, minkowskiForm_smul_left, h0, h1]; ring
     exact minkowskiForm_neg_of_orth_timelike htl horth hne
@@ -562,7 +562,7 @@ theorem exists_minkowskiCanonicalPair_of_nilpotent_order2 {C : Matrix (Fin 4) (F
       rw [isUnit_iff_isUnit_det, det_fin_two]
       simp only [of_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
         hg00, hg11, hg01, minkowskiForm_symm v₁ v₀, zero_mul, zero_sub]
-      rw [show -(ε.toReal * ε.toReal) = -1 by nlinarith [ε.toReal_sq]]
+      rw [show -(ε.toReal * ε.toReal) = -1 by linarith [ε.toReal_sq]]
       norm_num
     exact finrank_minkowskiOrth_of_gram_isUnit ![v₀, v₁] hG
   obtain ⟨e, d, heW, hCe, heorth⟩ := exists_neg_orthonormal_eigenbasis hC hW_inv hW_neg hW_dim

@@ -146,7 +146,7 @@ private theorem isHermitian_idem_diag_mem_unitInterval {n : Type*} [Fintype n]
     have hnormsq : Complex.normSq (Q i i) = (Q i i).re ^ 2 := by
       rw [Complex.normSq_apply, him]; ring
     rw [hnormsq] at hsingle
-    nlinarith [hsingle, hpos]
+    nlinarith only [hsingle]
 
 namespace Matrix.IsHermitian
 
@@ -188,7 +188,7 @@ theorem sum_descEigenvalue_card (hA : A.IsHermitian) :
       = ∑ j : Fin (Fintype.card n), hA.eigenvalues₀ j := by
     rw [Finset.sum_range fun i => hA.descEigenvalue i]
     refine Finset.sum_congr rfl fun j _ => ?_
-    simp [descEigenvalue, j.2]
+    simp [descEigenvalue, j.isLt]
   have h₂ : ∑ j : Fin (Fintype.card n), hA.eigenvalues₀ j = ∑ i, hA.eigenvalues i := by
     unfold Matrix.IsHermitian.eigenvalues
     rw [Equiv.sum_comp (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card n))).symm
@@ -237,7 +237,7 @@ theorem kyFanNorm_eq_sum_fin (hA : A.IsHermitian) (k : ℕ) :
       · rename_i h
         symm
         refine Finset.sum_eq_zero fun x _ => ?_
-        have hxm : (x : ℕ) ≠ m := fun hc => h (hc ▸ x.2)
+        have hxm : (x : ℕ) ≠ m := fun hc => h (hc ▸ x.isLt)
         simp [hxm]
 
 /-- **Ky-Fan norm beyond full rank.** Once the index reaches the dimension,
@@ -282,7 +282,7 @@ theorem trace_eigenvectorUnitary_diagonal_mul (hA : A.IsHermitian) (w : n → �
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this
     exact this
   conv_lhs => rw [show A = U * D * star U from hspec]
@@ -495,7 +495,7 @@ theorem conjEigenvectorUnitary_idem (hA : A.IsHermitian) {P : Matrix n n ℂ}
   intro Q
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
   have hU : U * star U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff] at this
     exact this
   change (star U * P * U) * (star U * P * U) = star U * P * U
@@ -509,7 +509,7 @@ theorem conjEigenvectorUnitary_trace (hA : A.IsHermitian) (P : Matrix n n ℂ) :
       (hA.eigenvectorUnitary : Matrix n n ℂ)) = Matrix.trace P := by
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
   have hU : U * star U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff] at this; exact this
   rw [Matrix.trace_mul_cycle (star U) P U, hU, Matrix.one_mul]
 

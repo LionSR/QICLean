@@ -119,7 +119,7 @@ theorem gramCertificateMesh_error_le
       gcongr
     _ = gramCertificateMesh ι C ζ *
         ((Fintype.card ι : ℝ) * (2 * √C + 1)) := by ring
-    _ ≤ ζ := by nlinarith
+    _ ≤ ζ := by nlinarith only [hζ, hmesh, hidentity]
 
 /-- The canonical Gram coordinate-grid order is positive. -/
 theorem gramCertificateGridOrder_pos
@@ -151,13 +151,13 @@ theorem exists_mem_gramCertificateGrid
   have hmesh : 0 < gramCertificateMesh ι C ζ := gramCertificateMesh_pos hζ
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC.le, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC.le, Real.sqrt_nonneg C]
   have hratio : √C / gramCertificateMesh ι C ζ ≤ M := by
     exact Nat.le_ceil _
   have hround : √C / M ≤ gramCertificateMesh ι C ζ := by
     rw [div_le_iff₀ hMreal]
     have := (div_le_iff₀ hmesh).mp hratio
-    nlinarith
+    linarith
   obtain ⟨Q, hQ, hclose⟩ :=
     exists_mem_complexMatrixGrid hM (Real.sqrt_pos.2 hC) R hentry
   refine ⟨Q, hQ, fun i j ↦ ?_⟩
@@ -678,14 +678,14 @@ theorem exists_density_traceNorm_sub_le_of_neg_le_minEigenvalue
     rw [abs_of_nonpos]
     · ring
     · apply sub_nonpos.mpr
-      nlinarith [mul_nonneg (Nat.cast_nonneg (Fintype.card n)) hε]
+      linarith [mul_nonneg (Nat.cast_nonneg (Fintype.card n)) hε]
   refine ⟨A₀, hA₀, hA₀trace, ?_⟩
   calc
     traceNorm (A₀ - A) =
         traceNorm ((A₀ - B) + (B - A)) := by congr 1; abel
     _ ≤ traceNorm (A₀ - B) + traceNorm (B - A) :=
       traceNorm_add_le _ _
-    _ ≤ 2 * Fintype.card n * ε := by rw [hA₀B, hBA]; nlinarith
+    _ ≤ 2 * Fintype.card n * ε := by rw [hA₀B, hBA]; linarith
 
 /-- A Hermitian matrix with trace defect at most `κ` and least eigenvalue at least
 `-ε` can be repaired to an exact density within trace-norm distance

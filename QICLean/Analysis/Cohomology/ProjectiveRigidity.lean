@@ -61,7 +61,7 @@ private theorem exists_common_fixedPoint_of_closed_convex_isometries
   have hzero : ‖v - f i v‖ ^ 2 ≤ 0 := by
     rw [norm_sub_sq_real, hnorm]
     linarith
-  have heq : v - f i v = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg (v - f i v)])
+  have heq : v - f i v = 0 := norm_eq_zero.mp (by nlinarith only [hzero])
   exact (sub_eq_zero.mp heq).symm
 
 /-- An invariant orbit contained in a closed ball has a common fixed point in that ball. -/
@@ -140,7 +140,7 @@ private theorem exists_fixed_hermitian_near_unitary_orbit
     rintro _ ⟨A, hA, rfl⟩
     exact Submodule.mem_map.mpr ⟨A, hHerm A hA, rfl⟩
   have hhull : closedConvexHull ℝ (e '' O) ⊆ H :=
-    closedConvexHull_min hsub H.convex H.closed_of_finiteDimensional
+    closedConvexHull_min hsub H.convex H.isClosed_of_finiteDimensional
   obtain ⟨v, hv, hfix, hdist⟩ := exists_common_fixedPoint_in_closedConvexHull
     (fun i => unitaryConjugationFrobeniusIsometry (U i) (hU i))
     (e '' O) (hne.image e) (by

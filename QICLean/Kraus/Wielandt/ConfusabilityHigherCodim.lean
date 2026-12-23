@@ -828,7 +828,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_seven {ι : Type*} [Fintype ι]
   have hW₂_le : Module.finrank ℂ W₂ ≤ Module.finrank ℂ W :=
     Submodule.finrank_mono inf_le_left
   by_cases h4 : 4 ≤ X.rank ∧ 4 ≤ Y.rank
-  · have hmul16 : 16 ≤ X.rank * Y.rank := by nlinarith
+  · have hmul16 : 16 ≤ X.rank * Y.rank := by nlinarith only [h4]
     omega
   · have hrank3 : X.rank = 3 ∨ Y.rank = 3 := by omega
     have hW_adj : ∀ Z ∈ W, Zᴴ ∈ W := fun Z hZ ↦
@@ -865,7 +865,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_seven {ι : Type*} [Fintype ι]
       hWT_fin ▸ two_mul_finrank_le_of_no_nonzero_hermitian hW₁_le_WT hWT_adj hW₁_noH
     have h2W₂ : 2 * Module.finrank ℂ W₂ ≤ Module.finrank ℂ W :=
       two_mul_finrank_le_of_no_nonzero_hermitian inf_le_left hW_adj hW₂_noH
-    have hmul9 : 9 ≤ X.rank * Y.rank := by nlinarith
+    have hmul9 : 9 ≤ X.rank * Y.rank := by nlinarith only [hX_ge3, hY_ge3]
     omega
 
 /-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_codim_le_seven`: if \(E_K^n\) is

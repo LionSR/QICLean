@@ -267,7 +267,7 @@ theorem sum_convex_measurement_le {d m : ℕ} (P : Fin m → Matrix (Fin d) (Fin
           have : (d : ℝ) ≤ m := by exact_mod_cast hdm
           linarith
         rcases hf0 with h | h
-        · nlinarith
+        · nlinarith only [hmd, h]
         · simp [h]
 
 end Matrix

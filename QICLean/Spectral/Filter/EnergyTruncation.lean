@@ -63,7 +63,7 @@ theorem mul_one_sub_pow_le_inv_add_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
       (Nat.le_of_lt_succ (Finset.mem_range.mp hi)))
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] at hsum
   have hgeom := geom_sum_mul_neg (1 - x) (tau + 1)
-  nlinarith only [mul_le_mul_of_nonneg_left hsum hx0, hgeom,
+  linarith only [mul_le_mul_of_nonneg_left hsum hx0, hgeom,
     pow_nonneg (sub_nonneg.mpr hx1) (tau + 1)]
 
 /-- The energy-weighted squared power is controlled by the lowest excitation energy once
@@ -77,7 +77,7 @@ theorem energy_mul_one_sub_div_pow_le {A gamma s : ℝ} (hA : 0 < A)
     (div_nonneg (hgamma.le.trans hgs) hA.le) ((div_le_one hA).mpr hsA) tau
   have hcoef : A * (1 / ((tau : ℝ) + 1)) ≤ gamma := by
     rw [mul_one_div]
-    exact (div_le_iff₀ (by positivity)).mpr (by nlinarith only [hbudget])
+    exact (div_le_iff₀ (by positivity)).mpr (by linarith only [hbudget])
   have hbase : 0 ≤ 1 - s / A := sub_nonneg.mpr ((div_le_one hA).mpr hsA)
   have hmono : (1 - s / A) ^ tau ≤ (1 - gamma / A) ^ tau :=
     pow_le_pow_left₀ hbase

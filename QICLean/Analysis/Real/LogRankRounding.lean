@@ -130,7 +130,7 @@ theorem neg_log_div_le_of_bell_overlap_bound (d K k : ℕ) (hd : 0 < d) (hk : 1 
   refine ⟨hr, (div_le_iff₀ (Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk))).2 ?_⟩
   rw [bellOverlapRemainder, add_mul,
     div_mul_cancel₀ _ (ne_of_gt (Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)))]
-  nlinarith only [hlog, hdim, hpoly]
+  linarith only [hlog, hdim, hpoly]
 
 /-- For fixed dimensions and polynomial degree, the logarithmic overlap error
 vanishes as the replica count tends to infinity. No sign condition on the fixed
@@ -208,7 +208,7 @@ private theorem sharp_bell_log_error_le (d G k : ℕ) (C s : ℝ)
     rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
     ring
   rw [hlog4]
-  nlinarith only [hfirst, hsecond, hthird, hfourth, hlog2]
+  linarith only [hfirst, hsecond, hthird, hfourth, hlog2]
 
 /-- The sharp sector estimate gives the physical negative-log rate with the
 original entropy sum and exact selected-mass costs. Positivity of the squared
@@ -251,7 +251,7 @@ theorem neg_log_div_le_of_sharp_bell_bound (d G k : ℕ) (hd : 0 < d) (hk : 1 �
   have hkpos : (0 : ℝ) < k := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)
   refine ⟨hr, (div_le_iff₀ hkpos).2 ?_⟩
   rw [bellOverlapRemainder, add_mul, div_mul_cancel₀ _ hkpos.ne']
-  nlinarith only [hlog, hcost, herr]
+  linarith only [hlog, hcost, herr]
 
 end Real
 

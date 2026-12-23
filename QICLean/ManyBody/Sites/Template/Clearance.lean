@@ -85,7 +85,7 @@ theorem Template.IsSeparated.side_lt_dist_of_mem_ambientDilation
   have hs : (0 : ℝ) < s₀ := by exact_mod_cast T.s₀_pos
   have hmul := mul_le_mul_of_nonneg_left hu' (by linarith : 0 ≤ D₀)
   have hscale := mul_le_mul_of_nonneg_right hD hs.le
-  nlinarith
+  linarith
 
 /-- Every site of a contained dyadic cell has the strict integer clearance
 required at every endpoint of a physical crossing edge.
@@ -97,13 +97,13 @@ theorem Template.IsSeparated.dyadicCell_clearance
     (hj : j ≤ s₀) (hk : 2 ^ k ≤ s₀) {c : ℤ × ℤ}
     (hcell : latticeDyadicCell k c ⊆ ambientDilation T.points j) :
     ∀ e ∈ edgeBoundary (planeDomainGraph Λ) A, ∀ z ∈ e, ∀ p ∈ latticeDyadicCell k c,
-      D₀ * 2 ^ k < max (p.1 - z.1.1).natAbs (p.2 - z.1.2).natAbs := by
+      D₀ * 2 ^ k < max (p.1 - z.val.1).natAbs (p.2 - z.val.2).natAbs := by
   intro e he z hz p hp
   have h := hsep.side_lt_dist_of_mem_ambientDilation
     (by exact_mod_cast hD) hj hk (hcell hp)
     (mem_boundaryEndpoints_of_mem_edgeBoundary he hz)
   have hcast : ((D₀ * 2 ^ k : ℕ) : ℝ) <
-      ((max (p.1 - z.1.1).natAbs (p.2 - z.1.2).natAbs : ℕ) : ℝ) := by
+      ((max (p.1 - z.val.1).natAbs (p.2 - z.val.2).natAbs : ℕ) : ℝ) := by
     simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_max,
       Nat.cast_natAbs, Int.cast_abs, Int.cast_sub] using h
   exact_mod_cast hcast

@@ -93,13 +93,13 @@ theorem commutator_time_window_exp_bounds {v Δ l : ℝ} (hv : 0 < v) (hΔ : 0 <
   refine ⟨Real.exp_le_exp.mpr ?_, Real.exp_le_exp.mpr ?_, Real.exp_le_exp.mpr ?_⟩
   · change v * τ - l / 2 ≤ -(γ * l)
     rw [hvT]
-    nlinarith
+    nlinarith only [hl, hγ4]
   · change -(τ * Δ) ^ 2 / (2 * q) ≤ -(γ * l)
     rw [neg_div, hqT, hq8]
-    nlinarith
+    nlinarith only [hl, hγ8]
   · change -q / 2 ≤ -(γ * l)
     rw [neg_div, hq8]
-    nlinarith
+    nlinarith only [hl, hγ8]
 
 /-- Absorb a linear prefactor into half the smaller exponential decay rate.
 Hastings, arXiv:cond-mat/0508554v3, eq. `facld`, lines 322–349. -/
@@ -111,9 +111,9 @@ private lemma gaussian_truncation_bound_le_exp {a γ A w l : ℝ}
   intro δ
   have hδ : 0 < δ := lt_min ha hγ
   have hfirst : Real.exp (-(a * l) / 2) ≤ Real.exp (-(δ / 2) * l) :=
-    Real.exp_le_exp.mpr (by nlinarith [min_le_left a γ])
+    Real.exp_le_exp.mpr (by nlinarith only [hl, min_le_left a γ])
   have hsecond : Real.exp (-(γ * l)) ≤ Real.exp (-(δ * l)) :=
-    Real.exp_le_exp.mpr (by nlinarith [min_le_right a γ])
+    Real.exp_le_exp.mpr (by nlinarith only [hl, min_le_right a γ])
   have hlinear : l * Real.exp (-(δ * l)) ≤
       (1 / (Real.exp 1 * (δ / 2))) * Real.exp (-(δ / 2) * l) := by
     simpa only [pow_one, Nat.cast_one, add_halves, neg_mul] using
@@ -123,7 +123,7 @@ private lemma gaussian_truncation_bound_le_exp {a γ A w l : ℝ}
       ≤ 3 * w * Real.exp (-(δ / 2) * l) + A * w * (l * Real.exp (-(δ * l))) := by
         have h1 := mul_le_mul_of_nonneg_left hfirst (show 0 ≤ 3 * w by positivity)
         have h2 := mul_le_mul_of_nonneg_left hsecond (show 0 ≤ A * w * l by positivity)
-        nlinarith
+        linarith
     _ ≤ 3 * w * Real.exp (-(δ / 2) * l) + A * w *
         ((1 / (Real.exp 1 * (δ / 2))) * Real.exp (-(δ / 2) * l)) := by gcongr
     _ = _ := by ring
@@ -162,10 +162,10 @@ private theorem facld_bound_le_exp {ΔE c₁ μ v B w J N Kg : ℝ} (kg l R : �
   have hδL1 : δ * L ≤ c₁ * ΔE * L := mul_le_mul_of_nonneg_right (min_le_left _ _) hL
   have hδL2 : δ * L ≤ (μ - c₁ * v) * L := mul_le_mul_of_nonneg_right (min_le_right _ _) hL
   have h1 : Real.exp (-(c₁ * L * ΔE) / 2) ≤ Real.exp (-(δ / 2) * L) :=
-    Real.exp_le_exp.2 (by nlinarith)
+    Real.exp_le_exp.2 (by linarith)
   have h2 : Real.exp (v * (c₁ * L) - μ * m) ≤ Real.exp (3 * μ * R) * Real.exp (-δ * L) := by
     rw [← Real.exp_add]
-    exact Real.exp_le_exp.2 (by nlinarith [mul_le_mul_of_nonneg_left hm hμ])
+    exact Real.exp_le_exp.2 (by linarith [mul_le_mul_of_nonneg_left hm hμ])
   have hpoly := Real.add_one_pow_mul_le_mul_exp (half_pos hδ) kg hL
   have h3 : N * (c₁ * L) * (Real.exp (3 * μ * R) * Real.exp (-δ * L)) ≤
       Kg * c₁ * Real.exp (3 * μ * R) * P * Real.exp (-(δ / 2) * L) := by
@@ -178,7 +178,7 @@ private theorem facld_bound_le_exp {ΔE c₁ μ v B w J N Kg : ℝ} (kg l R : �
     rw [hsplit]
     have := mul_le_mul_of_nonneg_right hNL
       (by positivity : 0 ≤ c₁ * Real.exp (3 * μ * R) * Real.exp (-δ * L))
-    nlinarith
+    linarith
   have hBwJ : 0 ≤ B * w * J := by positivity
   calc 3 * w * Real.exp (-(c₁ * L * ΔE) / 2) +
         B * w * J * N * (c₁ * L) * Real.exp (v * (c₁ * L) - μ * m)
@@ -186,7 +186,7 @@ private theorem facld_bound_le_exp {ΔE c₁ μ v B w J N Kg : ℝ} (kg l R : �
           B * w * J * (N * (c₁ * L) * (Real.exp (3 * μ * R) * Real.exp (-δ * L))) := by
         have hNc : 0 ≤ B * w * J * N * (c₁ * L) := by positivity
         have := mul_le_mul_of_nonneg_left h2 hNc
-        nlinarith
+        nlinarith only [hw, h1, this]
     _ ≤ 3 * w * Real.exp (-(δ / 2) * L) +
           B * w * J * (Kg * c₁ * Real.exp (3 * μ * R) * P * Real.exp (-(δ / 2) * L)) := by
         gcongr
@@ -331,7 +331,7 @@ theorem exists_metric_truncated_filter_budget {R J Δ : ℝ} (hR : 0 < R)
   let γ : ℝ := (1 / 2) / R - v * c₁
   have hγ : 0 < γ := by
     have hr : 0 < R * c₁ := mul_pos hR hc₁
-    have hvc : v * c₁ * R < (1 / 2 : ℝ) := by nlinarith only [hc, hr]
+    have hvc : v * c₁ * R < (1 / 2 : ℝ) := by linarith only [hc, hr]
     have := (lt_div_iff₀ hR).mpr hvc
     dsimp [γ]
     linarith only [this]

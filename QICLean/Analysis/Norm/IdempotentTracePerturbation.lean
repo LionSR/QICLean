@@ -444,12 +444,12 @@ theorem norm_trace_prod_add_sub_le_of_le (he : IsIdempotentElem e) (Z : ℕ → 
   have hz0 : 0 ≤ z := (norm_nonneg _).trans (h₁ 0)
   have h1z : 1 / 2 ≤ 1 - z := by linarith
   have hk : z * z / (1 - z) ≤ 2 * z ^ 2 := by
-    rw [div_le_iff₀ (by linarith)]; nlinarith
+    rw [div_le_iff₀ (by linarith)]; nlinarith only [h1z]
   have hk0 : 0 ≤ z * z / (1 - z) := div_nonneg (by positivity) (by linarith)
   have hB : z * z / (1 - z) ^ 2 ≤ 4 * z ^ 2 := by
-    have h14 : 1 / 4 ≤ (1 - z) ^ 2 := by nlinarith
+    have h14 : 1 / 4 ≤ (1 - z) ^ 2 := by nlinarith only [h1z]
     rw [div_le_iff₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left h14 (sq_nonneg z)]
+    linarith [mul_le_mul_of_nonneg_left h14 (sq_nonneg z)]
   set y := (M : ℝ) * (2 * z ^ 2)
   have hy : 0 ≤ y := by positivity
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
@@ -475,16 +475,16 @@ theorem norm_trace_prod_add_sub_le_of_le (he : IsIdempotentElem e) (Z : ℕ → 
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           linarith
       _ ≤ 2 * (y * Real.exp y) := by
-          have : 4 * z ^ 2 ≤ 2 * y := by simp only [y]; nlinarith
-          nlinarith [Real.exp_pos y]
+          have : 4 * z ^ 2 ≤ 2 * y := by simp only [y]; nlinarith only [hM1]
+          nlinarith only [this, Real.exp_pos y]
   have hc : z ^ M ≤ y * Real.exp y := by
-    have : z ^ 2 ≤ y := by simp only [y]; nlinarith
-    nlinarith [Real.exp_pos y]
+    have : z ^ 2 ≤ y := by simp only [y]; nlinarith only [hM1]
+    nlinarith only [hzM, hexp1, this]
   have hfin : ‖e‖ * ((1 + z * z / (1 - z)) ^ M - 1) +
       ‖1 - e‖ * (z * z / (1 - z) ^ 2 * ((1 + z * z / (1 - z)) ^ M - z ^ M) + z ^ M) ≤
       (‖e‖ + 3 * ‖1 - e‖) * (y * Real.exp y) := by
     have := mul_le_mul_of_nonneg_left (add_le_add hb hc) (norm_nonneg (1 - e))
-    nlinarith
+    linarith
   calc K * (‖e‖ * ((1 + z * z / (1 - z)) ^ M - 1) +
         ‖1 - e‖ * (z * z / (1 - z) ^ 2 * ((1 + z * z / (1 - z)) ^ M - z ^ M) + z ^ M))
       ≤ K * ((‖e‖ + 3 * ‖1 - e‖) * (y * Real.exp y)) := by gcongr
@@ -568,11 +568,11 @@ theorem exists_norm_trace_prod_sub_one_le_sq {A : Type*} [NormedRing A] [NormedA
   have hδy : δ ^ 2 ≤ y := le_mul_of_one_le_left (sq_nonneg _) hM
   have hy4 : 4 * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by
     simp only [C]; linarith) hy0) hsmall
-  have hδ1 : δ ≤ 1 := by nlinarith
+  have hδ1 : δ ≤ 1 := by nlinarith only [hδy, hy4]
   have hα0 : ∀ j, 3 / 4 ≤ ‖α j‖ := fun j => by
     have h := norm_sub_norm_le (1 : ℂ) (α j)
     rw [norm_one] at h
-    nlinarith [hα j]
+    linarith [hα j]
   have hαne : ∀ j, α j ≠ 0 := fun j => by
     intro h
     have := hα0 j
@@ -593,7 +593,7 @@ theorem exists_norm_trace_prod_sub_one_le_sq {A : Type*} [NormedRing A] [NormedA
     have h1 : ‖(T j - e) + (1 - α j) • e‖ ≤ δ + δ * ‖e‖ := by
       refine (norm_add_le _ _).trans (add_le_add (hT j) ?_)
       rw [norm_smul]
-      exact mul_le_mul_of_nonneg_right ((hα j).trans (by nlinarith)) (norm_nonneg _)
+      exact mul_le_mul_of_nonneg_right ((hα j).trans (by nlinarith only [hδ0, hδ1])) (norm_nonneg _)
     have h2 : ‖α j‖⁻¹ ≤ 2 := by
       rw [inv_le_comm₀ (by linarith [hα0 j]) (by norm_num)]
       linarith [hα0 j]
@@ -639,7 +639,8 @@ theorem exists_norm_trace_prod_sub_one_le_sq {A : Type*} [NormedRing A] [NormedA
     rw [hprod, map_smul, smul_eq_mul]
     ring
   have hC1 : 1 ≤ C := by simp only [C]; linarith
-  have hexp : Real.exp y ≤ Real.exp (C * y) := Real.exp_le_exp.mpr (by nlinarith)
+  have hexp : Real.exp y ≤ Real.exp (C * y) := Real.exp_le_exp.mpr (by nlinarith only [hzc, hC0,
+    hδy])
   have hexp' : Real.exp (2 * zc * y) ≤ Real.exp (C * y) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by simp only [C]; linarith) hy0)
   rw [hsplit]

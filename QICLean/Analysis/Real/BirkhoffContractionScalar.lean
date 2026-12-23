@@ -37,7 +37,7 @@ private theorem birkhoff_derivative_bound_squares (a b x : ℝ) (ha : 0 < a)
     field_simp
     ring
   rw [he, div_le_div_iff₀ (mul_pos hb' ha') (add_pos hb ha)]
-  nlinarith only [mul_nonneg (sub_nonneg.mpr hab) (sq_nonneg (1 - a * b * x))]
+  linarith only [mul_nonneg (sub_nonneg.mpr hab) (sq_nonneg (1 - a * b * x))]
 
 /-- For positive ordered endpoints the logistic derivative difference is uniformly bounded
 by the sharp square-root ratio. -/
@@ -49,7 +49,7 @@ theorem birkhoff_logistic_derivative_bounds {α β x : ℝ} (hα : 0 < α) (hα�
   have hβ := hα.trans_le hαβ
   refine ⟨?_, ?_⟩
   · rw [sub_nonneg, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hαβ) hx]
+    linarith only [mul_nonneg (sub_nonneg.mpr hαβ) hx]
   · have h := birkhoff_derivative_bound_squares (√α) (√β) x
       (Real.sqrt_pos.2 hα) (Real.sqrt_le_sqrt hαβ) hx
     rwa [Real.sq_sqrt hα.le, Real.sq_sqrt hβ.le] at h
@@ -150,7 +150,7 @@ theorem birkhoff_tanh_quarter_mono : Monotone (fun d : ℝ ↦ tanh (d / 4)) := 
     exact exp_le_exp.mpr (by linarith)
   simp only
   rw [tanh_eq, tanh_eq, div_le_div_iff₀ (by positivity) (by positivity)]
-  nlinarith only [h]
+  linarith only [h]
 
 /-- The scalar bound in the form of the two cone comparison endpoints. -/
 theorem birkhoff_endpoint_log_ratio_le {α β m M Δ : ℝ}

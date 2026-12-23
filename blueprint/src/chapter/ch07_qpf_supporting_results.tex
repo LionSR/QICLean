@@ -69,6 +69,7 @@ convex domain and the limit argument used for channel fixed points.
     \label{thm:brouwer_compact_retract}
     \lean{fixedPoint_of_compact_retract, fixedPoint_of_compact_retract_fin}
     \lean{exists_fixedPoint_closedCube, exists_fixedPoint_unitCube}
+    \lean{Brouwer.exists_fixedPoint_of_uniformContinuous}
     \leanok
     Let $K$ be a compact subset of a finite-dimensional real normed space
     $E$. If there is a continuous retraction $r\colon E\to K$, then every
@@ -77,8 +78,18 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{proof}
     \leanok
-    Brouwer's theorem for finite products of simplices transfers to closed
-    cubes. After choosing linear coordinates on $E$, apply the fixed-point
+    A bounded uniformly continuous self-map $f$ of a Euclidean space has a
+    fixed point. Otherwise a smooth approximation $h$ of $f$ has no fixed
+    point either, and multiplying $h$ by a cutoff function $\chi$ and
+    normalizing $x-\chi(x)h(x)$ to norm $R$ gives a smooth map $x+g(x)$ of
+    constant norm $R$ with $g=0$ on the sphere of radius $R$. Let $B$ be the
+    ball of radius $R$. For small $t>0$ the map $x\mapsto x+t\,g(x)$ is a
+    bijection of $B$ onto itself, so that $\int_B\det(\Id+t\,g'(x))\,dx$ is
+    the volume of $B$. The integral is a polynomial in $t$, hence it has this
+    value at $t=1$ too, where the integrand vanishes because $x+g(x)$ has
+    constant norm; this is a contradiction. Composition with the
+    coordinatewise projection onto a closed cube transfers the theorem to
+    closed cubes. After choosing linear coordinates on $E$, apply the fixed-point
     theorem on a cube containing $K$ to the composite of the self-map with
     the retraction. The zero-dimensional case is immediate.
 \end{proof}

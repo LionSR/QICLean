@@ -255,7 +255,7 @@ theorem rationalApproxDataBoundaryTotalError_le
   have hthreshold := rationalApproxDataBoundaryThreshold_le_add_mesh
     a n r δ κ ε ρ θZ θX hρ hnonneg
   norm_num only [Rat.cast_mul, Rat.cast_pow, Rat.cast_natCast] at *
-  nlinarith [sq_nonneg (r : ℝ)]
+  nlinarith only [hthreshold]
 
 /-- The canonical input height of approximation codes is bounded by the corresponding
 three grid heights and the exact heights of the two rational shifts. -/

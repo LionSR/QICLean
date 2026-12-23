@@ -197,7 +197,7 @@ theorem goldenSigmaReal_quartic : goldenSigmaReal ^ 4 + goldenSigmaReal ^ 2 - 1 
     Real.sq_sqrt (by linarith)
   have h4 : goldenSigmaReal ^ 4 = (goldenSigmaReal ^ 2) ^ 2 := by ring
   rw [h4, hsq]
-  nlinarith [h5]
+  linarith [h5]
 
 /-- `σ² = (√5 - 1)/2` is the inverse of the golden ratio. -/
 theorem goldenSigmaReal_sq : goldenSigmaReal ^ 2 = Real.goldenRatio⁻¹ := by

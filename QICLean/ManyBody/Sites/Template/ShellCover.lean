@@ -66,7 +66,7 @@ theorem Template.card_cappedDyadicPartition_shell_at_cap_le {Ctpl : ℝ} {n s₀
   have harea : 2 ^ K * (2 ^ K *
       ((cappedDyadicPartition (ambientDilation T.points j \ T.points) K).filter
         (fun c ↦ c.1 = K)).card) ≤ 2 ^ K * (2 * n) := by
-    nlinarith [Nat.mul_le_mul_left n hj, Nat.mul_le_mul_left n (Nat.le_of_lt hcap)]
+    linarith [Nat.mul_le_mul_left n hj, Nat.mul_le_mul_left n (Nat.le_of_lt hcap)]
   exact Nat.le_of_mul_le_mul_left harea (by positivity)
 
 /-- The weighted actual shell partition bound. The exponent need only be positive

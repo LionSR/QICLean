@@ -67,7 +67,7 @@ theorem refined_young (x y b : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     congr 2
     ring
   rw [he] at ham
-  nlinarith [Real.sq_sqrt hx, Real.sq_sqrt hy]
+  nlinarith only [hb, ham, Real.sq_sqrt hx, Real.sq_sqrt hy]
 
 theorem weighted_root_stability {ι κ : Type*} [Fintype ι] [Fintype κ]
     (p : ι → ℝ) (q : κ → ℝ) (u : κ → ι → ℝ)

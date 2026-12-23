@@ -86,7 +86,7 @@ theorem exists_isViable_nested_randomSubspace_finrank_le_half
       IsViable (3 / 200) image Gminus := by
   intro Q s alpha hfailure herror Coord
   have hden : 0 < 2 * D ^ 2 := by positivity
-  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by nlinarith)
+  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by linarith)
   have hsQ : s ≤ Q := (Nat.div_le_self p (2 * D ^ 2)).trans hpW
   have hQpos : (0 : ℝ) < Q := by
     exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one (hs1.trans hsQ))
@@ -120,7 +120,7 @@ theorem exists_isViable_nested_randomSubspace_finrank_le_half
       simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ hmaps i))
   have hdiv : s * (2 * D ^ 2) ≤ p := Nat.div_mul_le_self p (2 * D ^ 2)
   have hhalf : D ^ 2 * s ≤ p / 2 :=
-    (Nat.le_div_iff_mul_le (by norm_num)).mpr (by nlinarith only [hdiv])
+    (Nat.le_div_iff_mul_le (by norm_num)).mpr (by linarith only [hdiv])
   exact ⟨U, hs1, halpha, randomSubspace_le (stdOrthonormalBasis ℂ W) Coord U,
     hsampledim, hsample, himagedim.trans hhalf, hresult,
     hresult.of_le (by linarith only [herror])⟩
@@ -182,7 +182,7 @@ theorem nested_sampling_natural_conditions {D Dnext r p Q t : ℕ} {Delta : ℝ}
         simpa only [one_mul] using hb
       _ ≤ p := hbad.le
   have hden : 0 < 2 * D ^ 2 := by positivity
-  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by nlinarith only [hp4])
+  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by linarith only [hp4])
   have hpn : 0 < p := lt_of_le_of_lt (Nat.zero_le _) hbad
   have hQn : 0 < Q := hpn.trans_le hpQ
   have hQ0 : (0 : ℝ) < Q := Nat.cast_pos.mpr hQn
@@ -196,7 +196,7 @@ theorem nested_sampling_natural_conditions {D Dnext r p Q t : ℕ} {Delta : ℝ}
   have hps : (p : ℝ) ≤ 4 * (D : ℝ) ^ 2 * (s : ℝ) := by
     have hb := (div_le_iff₀ (by positivity : 0 < 4 * (D : ℝ) ^ 2)).mp hfloor
     change (p : ℝ) ≤ (s : ℝ) * (4 * (D : ℝ) ^ 2) at hb
-    nlinarith only [hb]
+    linarith only [hb]
   have hbadR : (r : ℝ) * (D : ℝ) ^ 3 < p := by exact_mod_cast hbad
   have hupperR : (Q : ℝ) ≤ (r : ℝ) * (Dnext : ℝ) ^ 3 := by exact_mod_cast hupper
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr

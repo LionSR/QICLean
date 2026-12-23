@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Calculus.MonotoneGronwall
 import QICLean.Analysis.Complex.StripPoisson
+import QICLean.Analysis.Real.SinhIntegral
 import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
@@ -116,7 +118,7 @@ theorem globalMarkovDecayRate_mul_range_le_one (D d : ℕ) {r_H : ℕ} (hr : 1 �
   have hr_pos : (0 : ℝ) < (r_H : ℝ) := by exact_mod_cast hr
   have hv0 : 1 ≤ localityVelocityFactor D d r_H := one_le_localityVelocityFactor D d r_H
   rw [hmax, div_mul_eq_mul_div, one_mul, div_le_one (by positivity)]
-  nlinarith
+  nlinarith only [hv0]
 
 private theorem exp_neg_eta_div_four_v_le (D d : ℕ) {r_H : ℕ} (hr : 1 ≤ r_H)
     {x : ℝ} (hx : 0 < x) (r : ℕ) :
@@ -289,7 +291,7 @@ private theorem sinh_integral_locality_le [∀ x, Nonempty (X x)]
     (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • Φ.hamiltonian)))
   have hH : Φ.hamiltonian.IsHermitian := Φ.isHermitian_hamiltonian hHerm
   have hv0_ge1 : 1 ≤ v₀ := one_le_localityVelocityFactor D d r_H
-  have hv_ge1 : 1 ≤ v := by dsimp only [v]; nlinarith
+  have hv_ge1 : 1 ≤ v := by dsimp only [v]; nlinarith only [hβJ, hv0_ge1]
   have hv_pos : 0 < v := lt_of_lt_of_le zero_lt_one hv_ge1
   have hA_nn : 0 ≤ A_coeff := mul_nonneg (localityPrefactor_pos D d r_H).le (Nat.cast_nonneg _)
   have ⟨hsum, hHL_supp, hHR_supp, hHL_herm, hHR_herm⟩ :=
@@ -320,7 +322,7 @@ private theorem sinh_integral_locality_le [∀ x, Nonempty (X x)]
         (mul_le_mul_of_nonneg_left (min_le_right _ _) hA_nn)
       have habs : |t| ≤ T := abs_le.mpr ht
       have hexp : Real.exp (v * |t| - η * (regionDist A C : ℝ)) ≤ Real.exp (-(v * T)) :=
-        Real.exp_le_exp.mpr (by nlinarith)
+        Real.exp_le_exp.mpr (by nlinarith only [hv_ge1, h2vT, habs])
       have hgt : g t ≤ A_coeff * v ^ 2 * Real.exp (-(v * T)) * t ^ 2 := by
         calc g t
             ≤ A_coeff * ((v * t) ^ 2 * Real.exp (v * |t| - η * (regionDist A C : ℝ))) := hloc

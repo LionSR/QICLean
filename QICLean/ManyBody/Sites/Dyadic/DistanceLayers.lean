@@ -34,7 +34,7 @@ private theorem interval_dist_le {o r u v C x y : ℝ} (hr : 0 ≤ r)
     |x - y| ≤ (C + 1) * r := by
   obtain ⟨hlo, hhi⟩ := abs_le.mp huv
   rw [abs_le]
-  constructor <;> nlinarith [mul_le_mul_of_nonneg_left hlo hr,
+  constructor <;> linarith [mul_le_mul_of_nonneg_left hlo hr,
     mul_le_mul_of_nonneg_left hhi hr]
 /-- Nearby closed dyadic cells have sup distance at most the index radius plus one cell width.
 Source: area-law Section 11, `geometry:layer-distance`, lines 184–191. -/
@@ -89,7 +89,7 @@ private theorem interval_dist_lower (o r : ℝ) (hr : 0 < r) (u v : ℤ) (C : �
     have hgap' : (C : ℝ) + 1 ≤ (v : ℝ) - (u : ℝ) := by exact_mod_cast hgap
     calc
       (C : ℝ) * r ≤ y - x := by
-        nlinarith [mul_le_mul_of_nonneg_left hgap' hr.le]
+        linarith [mul_le_mul_of_nonneg_left hgap' hr.le]
       _ ≤ |x - y| := by simpa [abs_sub_comm] using le_abs_self (y - x)
   · have hgap : (C : ℤ) + 1 ≤ u - v := by
       rw [abs_of_nonneg (by omega : 0 ≤ u - v)] at hfar
@@ -97,7 +97,7 @@ private theorem interval_dist_lower (o r : ℝ) (hr : 0 < r) (u v : ℤ) (C : �
     have hgap' : (C : ℝ) + 1 ≤ (u : ℝ) - (v : ℝ) := by exact_mod_cast hgap
     calc
       (C : ℝ) * r ≤ x - y := by
-        nlinarith [mul_le_mul_of_nonneg_left hgap' hr.le]
+        linarith [mul_le_mul_of_nonneg_left hgap' hr.le]
       _ ≤ |x - y| := le_abs_self _
 
 /-- Closed dyadic cells separated by more than the dilation radius in one
@@ -185,7 +185,7 @@ theorem dyadicLayer_dist_nonadjacent (o : ℝ × ℝ) (k h : ℕ)
       4 * (2 : ℝ) ^ k = (2 : ℝ) ^ (k + 2) := by ring
       _ ≤ (2 : ℝ) ^ h := pow_le_pow_right₀ (by norm_num) hkh
   have hsep := dyadicLayer_dist_separation o k h Z C x y hx hy
-  nlinarith [mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (C : ℝ) + 1)]
+  linarith [mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ (C : ℝ) + 1)]
 end ManyBody
 
 end DistanceLayers
@@ -230,7 +230,7 @@ theorem dyadicNeighborhood_dist_later_layer (o : ℝ × ℝ)
       _ ≤ (2 : ℝ) ^ k := pow_le_pow_right₀ (by norm_num) hk
   have ht : dist y (integerPoint z) ≤ dist x y + dist x (integerPoint z) := by
     simpa only [dist_comm y x] using dist_triangle y x (integerPoint z)
-  nlinarith [mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg C : (0 : ℝ) ≤ C)]
+  linarith [mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg C : (0 : ℝ) ≤ C)]
 
 /-- A closed layer at or above the lower index can share a point with the
 closed dummy neighborhood only at that index. Source: area-law Section 11,

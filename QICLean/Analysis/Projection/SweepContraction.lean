@@ -115,7 +115,7 @@ theorem norm_sq_complementProd_le_of_gap {m d : ℕ} (hh : ∀ k < m, IsStarProj
     rw [hD]
     linarith
   have hd0 : (0 : ℝ) ≤ 2 * d + 1 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hmass hd0]
+  linarith [mul_le_mul_of_nonneg_left hmass hd0]
 
 open scoped Classical in
 /-- **Repeated sweeps contract geometrically.** Under the hypotheses of

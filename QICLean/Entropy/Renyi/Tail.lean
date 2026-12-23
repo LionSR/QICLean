@@ -61,7 +61,7 @@ private theorem log_tail_le_of_cutoff {a d t h m : ℝ}
     (Real.log m - (1 - a) * Real.log (d / (1 - a))) / a by field_simp]
   apply (le_div_iff₀ ha).2
   rw [Real.log_div hd.ne' hb.ne']
-  nlinarith only [hl, hla]
+  linarith only [hl, hla]
 
 /-- Verstraete–Cirac, Lemma 2: the logarithmic tail estimate for a finite decreasing
 family of nonnegative weights. Normalization is unnecessary for this power-sum form. -/

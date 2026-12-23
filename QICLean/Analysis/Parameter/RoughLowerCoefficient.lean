@@ -49,7 +49,7 @@ theorem rough_lower_coefficient_three (S D h delta tau a : ℝ)
         (delta / tau) * max 0 (2 * S)) := by
   have haInv : 2 ≤ 1 / a := (le_div_iff₀ ha).2 (by linarith only [haHalf])
   simp only [div_eq_mul_inv, one_mul] at haInv ⊢
-  nlinarith only [mul_nonneg htau.le hD,
+  linarith only [mul_nonneg htau.le hD,
     mul_nonneg (by linarith only [haInv] : 0 ≤ 4 * a⁻¹ - 6) hh,
     mul_nonneg (mul_nonneg hdelta (inv_nonneg.mpr htau.le))
       (le_max_left 0 (2 * S))]
@@ -73,7 +73,7 @@ theorem rough_lower_coefficient_four_div (K a k S L h δ τ r Nlog : ℝ) (hK : 
       2 * S - τ * (L + L) - (3 + 1 / a) * h - δ / τ * (2 * S) := by
     have hδS : 0 ≤ δ / τ * S := mul_nonneg (div_nonneg hδ hτ.le) hS
     have : (3 + 1 / a) * h = 3 * h + h / a := by ring
-    nlinarith [mul_nonneg hτ.le hL]
+    linarith [mul_nonneg hτ.le hL]
   have hcoef : 0 ≤ 2 * (1 / 4) * (a * K) := by positivity
   have hmul := mul_le_mul_of_nonneg_left hcore hcoef
   have hexpand : (2 * (1 / 4) * (a * K) * (2 * S - 4 * (τ * L + h / a) - 4 * (δ / τ) * S) -
@@ -85,7 +85,7 @@ theorem rough_lower_coefficient_four_div (K a k S L h δ τ r Nlog : ℝ) (hK : 
       ((2 * S - τ * (L + L) - (3 + 1 / a) * h) - δ / τ * (2 * S)) - r) =
       2 * (1 / 4) * (a * K) * (2 * S - τ * (L + L) - (3 + 1 / a) * h - δ / τ * (2 * S)) * k -
         K / 2 * r := by ring
-  nlinarith [mul_le_mul_of_nonneg_right hmul hk.le]
+  linarith [mul_le_mul_of_nonneg_right hmul hk.le]
 
 /-- The explicit sharp lower estimate, summed over the `K` bands and divided by the number `k`
 of copies, gives the sharp lower comparison with a constant `C' ≥ 4` that also dominates the
@@ -123,16 +123,17 @@ theorem sharp_lower_coefficient_div {K : ℕ} (a k S L τ h δ gm C₀ B C' r Nl
     rw [hX0, hD0, max_eq_right (by linarith), show 1 / (2 * (a / 2)) = 1 / a by ring]
     have hδτ : 0 ≤ δ / τ := div_nonneg hδ hτ.le
     have h1 : δ / τ * (2 * S + gm) ≤ C' * (δ / τ) * (S + gm) := by
-      have h0 : 2 * S + gm ≤ C' * (S + gm) := by nlinarith
+      have h0 : 2 * S + gm ≤ C' * (S + gm) := by nlinarith only [hS, hgm, hC'4]
       calc δ / τ * (2 * S + gm) ≤ δ / τ * (C' * (S + gm)) :=
             mul_le_mul_of_nonneg_left h0 hδτ
         _ = C' * (δ / τ) * (S + gm) := by ring
-    have h2 : τ * (L + L) ≤ C' * (τ * L) := by nlinarith [mul_nonneg hτ.le hL]
+    have h2 : τ * (L + L) ≤ C' * (τ * L) := by nlinarith only [hC'4, mul_nonneg hτ.le hL]
     have h3 : (3 + 1 / a) * h ≤ C' * (h / a) := by
       have : (3 + 1 / a) * h = 3 * h + h / a := by ring
-      nlinarith [div_nonneg hh ha.le]
-    have h4 : 50 * (C₀ * B) * (a / 2) ≤ C' * (a * B) := by nlinarith [mul_nonneg ha.le hB]
-    nlinarith
+      nlinarith only [hh, hC'4, hha, this]
+    have h4 : 50 * (C₀ * B) * (a / 2) ≤ C' * (a * B) := by
+      nlinarith only [hC'0, mul_nonneg ha.le hB]
+    linarith
   rw [le_div_iff₀ hk]
   have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
   have hcoef : 0 ≤ 2 * (1 / 4) * (a * K) * k := by positivity

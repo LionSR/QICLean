@@ -76,7 +76,7 @@ theorem roundedPeriodicEdge_internal_centre {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN
     rw [hval] at hlo
     constructor
     · exact hlo
-    · nlinarith
+    · linarith
   · have hval : (0 : ℕ) = (j : ℕ) := congrArg Fin.val he
     omega
 
@@ -91,10 +91,10 @@ theorem roundedPeriodicEdge_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 0 < N
   obtain ⟨hlo, hhi⟩ := roundedPeriodicEdge_internal_centre hℓ hN i hj he
   have hzlo : ℓ ≤ (i : ℕ) := by
     have hm := Nat.mul_le_mul_right (2 * ℓ) (show 1 ≤ (j : ℕ) by omega)
-    nlinarith
+    linarith
   have hzhi : (i : ℕ) + ℓ < M := by
     have hm := Nat.mul_le_mul_right (2 * ℓ) (show (j : ℕ) + 1 ≤ N by omega)
-    nlinarith
+    linarith
   have hd : Nat.dist (i : ℕ) (v : ℕ) ≤ ℓ := by
     unfold roundedPeriodicDistance at hv
     rw [min_le_iff] at hv
@@ -106,13 +106,13 @@ theorem roundedPeriodicEdge_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 0 < N
       omega
   have hjw : (j : ℕ) * (2 * ℓ) = ((j : ℕ) - 1) * (2 * ℓ) + 2 * ℓ := by
     have : (j : ℕ) - 1 + 1 = (j : ℕ) := by omega
-    nlinarith
+    nlinarith only [this]
   have hxlo : ((j : ℕ) - 1) * (2 * ℓ) ≤ (v : ℕ) := by
     have hd' := Nat.dist_tri_right' (i : ℕ) (v : ℕ)
-    nlinarith
+    linarith
   have hxhi : (v : ℕ) < ((j : ℕ) + 1) * (2 * ℓ) := by
     have hd' := Nat.dist_tri_right (i : ℕ) (v : ℕ)
-    nlinarith
+    linarith
   have hqlo := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mpr hxlo
   have hqhi := (Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * ℓ)).mpr hxhi
   have hqN : (v : ℕ) / (2 * ℓ) ≤ N - 1 := by have := j.isLt; omega
@@ -187,7 +187,7 @@ private theorem roundedPeriodicEdge_zero_centre {M N ℓ : ℕ}
   · right
     have hbound := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mp (Nat.le_of_not_gt hq)
     have hstep : N - 1 + 1 = N := by omega
-    nlinarith
+    nlinarith only [hbound, hstep]
 
 /-- The ball of radius `ℓ` about a site assigned to the boundary `0` meets only the first and the
 last block. -/
@@ -199,7 +199,7 @@ theorem roundedPeriodicEdge_zero_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 
   rcases hcover with hNM | hN1
   · have hc := roundedPeriodicEdge_zero_centre hℓ hN i hj he
     have hstep : N - 1 + 1 = N := by omega
-    have hcM : (N - 1) * (2 * ℓ) + 2 * ℓ ≤ M := by nlinarith
+    have hcM : (N - 1) * (2 * ℓ) + 2 * ℓ ≤ M := by nlinarith only [hNM, hstep]
     have hx := cyclic_end_block_support hcM v.isLt i.isLt hc hv
     rcases hx with hx | hx
     · left

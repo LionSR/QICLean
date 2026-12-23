@@ -125,7 +125,7 @@ theorem exists_int_near_mul_simultaneous (x : Fin m → ℝ) (q : ℕ) (hq1 : 1 
   -- Floor cell index: ⌊q·{n·xₖ}⌋
   let z (n : ℕ) (k : Fin m) : ℤ := ⌊(q : ℝ) * Int.fract ((x k) * (n : ℝ))⌋
   have hz_nonneg (n : ℕ) (k : Fin m) : 0 ≤ z n k :=
-    Int.floor_nonneg.mpr (by nlinarith [Int.fract_nonneg ((x k) * (n : ℝ))])
+    Int.floor_nonneg.mpr (by nlinarith only [Int.fract_nonneg ((x k) * (n : ℝ))])
   have hz_lt (n : ℕ) (k : Fin m) : z n k < (q : ℤ) := by
     dsimp [z]
     have h : (⌊(q : ℝ) * Int.fract ((x k) * (n : ℝ))⌋ : ℝ) < (q : ℝ) := by

@@ -75,7 +75,7 @@ theorem interleaved_output_polynomial_degree_le
   have hp : (p : ℝ) ≤ (2 * CK + 1) * (U ^ 7 / g) := by
     have hceil := (Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 * KD)).le
     change (p : ℝ) ≤ 2 * KD + 1 at hceil
-    nlinarith only [hceil, hcount, hscale7]
+    linarith only [hceil, hcount, hscale7]
   have hraw : K * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u) ≤
       6 * K * (U ^ 3 / g) := by
     calc
@@ -87,7 +87,7 @@ theorem interleaved_output_polynomial_degree_le
     have hceil := (Nat.ceil_lt_add_one
       (by positivity : 0 ≤ K * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u))).le
     change (p0 : ℝ) ≤ K * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u) + 1 at hceil
-    nlinarith only [hceil, hraw, hscale3]
+    linarith only [hceil, hraw, hscale3]
   have hprod : (U ^ 7 / g) * (U ^ 3 / g) = U ^ 10 / g ^ 2 := by ring
   have htail : U ^ 7 / g ≤ U ^ 10 / g ^ 2 := by
     rw [← hprod]
@@ -99,7 +99,7 @@ theorem interleaved_output_polynomial_degree_le
     hp.trans (mul_le_mul_of_nonneg_left htail (by positivity))
   have hfortyThree : 43 ≤ 43 * (U ^ 10 / g ^ 2) := by linarith only [hone]
   have hfirst : 24 * (p : ℝ) + 21 ≤ (24 * (2 * CK + 1) + 21) * (U ^ 7 / g) := by
-    nlinarith only [hp, hscale7]
+    linarith only [hp, hscale7]
   push_cast
   calc
     _ ≤ 10 * ((24 * (2 * CK + 1) + 21) * (U ^ 7 / g)) *

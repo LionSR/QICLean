@@ -138,9 +138,9 @@ private theorem card_choose_le_sum_powersetCard_prod {ι : Type*} [Fintype ι]
   have hcard : s.card = Nat.choose (Fintype.card ι) k := by
     rw [hs_def, Finset.card_powersetCard, Finset.card_univ]
   have hmpos : 0 < s.card := hcard.symm ▸ Nat.choose_pos hk
-  have hnonneg : ∀ t : ↥s, 0 ≤ ∏ j ∈ t.1, y j :=
+  have hnonneg : ∀ t : ↥s, 0 ≤ ∏ j ∈ t.val, y j :=
     fun t => Finset.prod_nonneg fun j _ => (hy j).le
-  have hamgm := pow_card_mul_prod_le_sum_pow' (fun t : ↥s => ∏ j ∈ t.1, y j) hnonneg
+  have hamgm := pow_card_mul_prod_le_sum_pow' (fun t : ↥s => ∏ j ∈ t.val, y j) hnonneg
   simp only [Fintype.card_coe, Finset.univ_eq_attach] at hamgm
   rw [Finset.prod_attach s (fun t => ∏ j ∈ t, y j),
     Finset.sum_attach s (fun t => ∏ j ∈ t, y j),
@@ -479,7 +479,7 @@ theorem choiType_cyclic_reciprocal_one_of_nonneg (hd : 2 ≤ d) (x : ZMod d → 
       have hden : 0 < ((d : ℝ) - 1) * x i + x (i - 1) :=
         add_pos_of_pos_of_nonneg (mul_pos hd1pos hxi) (hx _)
       rw [div_le_div_iff₀ hden hd1pos]
-      nlinarith [hx (i - 1)]
+      linarith [hx (i - 1)]
     calc
       ∑ i, x i / (((d : ℝ) - 1) * x i + x (i - 1)) =
           ∑ i ∈ s, x i / (((d : ℝ) - 1) * x i + x (i - 1)) := by

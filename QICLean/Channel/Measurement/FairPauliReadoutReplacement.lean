@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
 import QICLean.Algebra.SpinCover.Basic
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
@@ -127,8 +128,8 @@ private theorem pauli_sum_square (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) :
     fin_cases i <;> fin_cases j <;> norm_num
   have hx : X * X = 1 := pauli_mul_eq 0 0
   have hz : Z * Z = 1 := pauli_mul_eq 2 2
-  have ha' : (a : ℂ) * (a : ℂ) = 1 := by exact_mod_cast (show a * a = 1 by nlinarith)
-  have hb' : (b : ℂ) * (b : ℂ) = 1 := by exact_mod_cast (show b * b = 1 by nlinarith)
+  have ha' : (a : ℂ) * (a : ℂ) = 1 := by exact_mod_cast (show a * a = 1 by linarith)
+  have hb' : (b : ℂ) * (b : ℂ) = 1 := by exact_mod_cast (show b * b = 1 by linarith)
   simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     hx, hz, hxz, ha', hb']
   module
@@ -147,7 +148,7 @@ private theorem direction_square (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) :
     pauli_sum_square a b ha hb]
   have h : (r⁻¹ * r⁻¹ * 2 : ℝ) = 1 := by
     field_simp [r_pos.ne']
-    nlinarith [r_sq]
+    linarith [r_sq]
   norm_cast
   rw [← mul_assoc, h, one_smul]
 
@@ -170,7 +171,7 @@ private theorem directionalState_mem (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 
 private theorem expectation_le (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
     {ρ : M₂} (hρ : ρ ∈ densityMatrices 2) :
     a * expectation X ρ + b * expectation Z ρ ≤ r := by
-  have hp := (directionalState_mem (-a) (-b) (by nlinarith) (by nlinarith)).1
+  have hp := (directionalState_mem (-a) (-b) (by linarith) (by linarith)).1
   have hn := (Complex.nonneg_iff.mp (hp.trace_mul_nonneg hρ.1)).1
   have hn' : 0 ≤ (2⁻¹ : ℝ) * (1 - (r⁻¹ * (a * expectation X ρ + b * expectation Z ρ))) := by
     have eq : ((2⁻¹ : ℂ) : ℂ) = ((2⁻¹ : ℝ) : ℂ) := by norm_num
@@ -198,7 +199,7 @@ theorem randomXZ_replacement_le {ρ : M₂} (hρ : ρ ∈ densityMatrices 2) :
   rw [randomXZ_error hρ]
   have he : r / 2 = r⁻¹ := by
     field_simp [r_pos.ne']
-    nlinarith [r_sq]
+    linarith [r_sq]
   change _ ≤ r⁻¹
   linarith
 
@@ -471,6 +472,6 @@ theorem randomXZ_reference_strict_gap (ζ : Matrix (Fin 4) (Fin 4) ℂ) :
   apply lt_of_lt_of_le _ (randomXZ_bell_replacement_lower ζ)
   change r⁻¹ < 1
   rw [inv_lt_one₀ r_pos]
-  nlinarith [r_sq, r_pos]
+  nlinarith only [r_sq, r_pos]
 
 end POVM

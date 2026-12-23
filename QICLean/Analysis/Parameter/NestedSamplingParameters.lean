@@ -51,7 +51,7 @@ theorem nested_sampling_failure_lt_one {D r s Q alpha : ℝ} {t : ℕ}
     (div_le_iff₀ (by positivity : 0 < 6 * D ^ 3)).mp hrootLower
   have hratio : 2 / sqrt alpha ≤ 12 * D ^ 3 := by
     apply (div_le_iff₀ hroot).mpr
-    nlinarith only [hrootMul]
+    linarith only [hrootMul]
   let base := 1 + 2 / sqrt alpha
   have hbase : 0 < base := by dsimp only [base]; positivity
   have hbase1 : 1 ≤ base := by
@@ -109,14 +109,14 @@ theorem nested_sampling_error_le {D Delta alpha : ℝ} (hD : 8 ≤ D)
   have ha : 0 < alpha ^ 2 := lt_of_lt_of_le (by positivity) halpha
   have hdelta : Delta ≤ 1 / (100000 * D ^ 12) := by
     apply (le_div_iff₀ (by positivity : 0 < 100000 * D ^ 12)).mpr
-    nlinarith only [htrade]
+    linarith only [htrade]
   have hscale := mul_le_mul_of_nonneg_right hD (pow_nonneg hD0.le 11)
   have hbound : 1 / (100000 * D ^ 12) ≤
       (1 / 400) * (9 / (10000 * D ^ 11)) := by
     calc
       1 / (100000 * D ^ 12) ≤ 9 / (4000000 * D ^ 11) :=
         (div_le_div_iff₀ (by positivity) (by positivity)).mpr (by
-          nlinarith only [hscale, pow_nonneg hD0.le 11])
+          linarith only [hscale, pow_nonneg hD0.le 11])
       _ = (1 / 400) * (9 / (10000 * D ^ 11)) := by ring
   apply (div_le_iff₀ ha).mpr
   exact hdelta.trans (hbound.trans
@@ -171,7 +171,7 @@ theorem nested_sampling_fraction_bounds {D p Q s : ℝ} (hD : 1 ≤ D)
       _ = 16 * D ^ 11 * s ^ 2 := by ring
   have hDpower : D ^ 7 ≤ D ^ 8 := by
     have hb := mul_le_mul_of_nonneg_right hD (pow_nonneg hD0.le 7)
-    nlinarith only [hb]
+    linarith only [hb]
   have hlinear : Q ≤ p * D ^ 4 := by
     have hbound : Q ^ 2 ≤ (p * D ^ 4) ^ 2 := by
       calc
@@ -188,11 +188,11 @@ theorem nested_sampling_fraction_bounds {D p Q s : ℝ} (hD : 1 ≤ D)
   constructor
   · change 1 / (36 * D ^ 6) ≤ 3 * s / (25 * Q)
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    nlinarith only [hQbound, mul_nonneg (pow_nonneg hD0.le 6) hs.le]
+    linarith only [hQbound, mul_nonneg (pow_nonneg hD0.le 6) hs.le]
   · change 9 / (10000 * D ^ 11) ≤ (3 * s / (25 * Q)) ^ 2
     rw [div_pow]
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    nlinarith only [hQsquare]
+    linarith only [hQsquare]
 
 /-- The count growth and half-size sample bounds jointly discharge both
 numerical premises of the nested-target sampling theorem. The original

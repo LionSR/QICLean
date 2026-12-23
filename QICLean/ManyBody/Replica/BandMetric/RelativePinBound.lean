@@ -116,7 +116,7 @@ theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
     linarith [Real.exp_one_lt_d9]
   have hl2 : Real.log ((k : ℝ) + 2) ≤ 2 * Real.log ((k : ℝ) + 1) := by
     rw [← Real.log_rpow (by linarith)]
-    exact Real.log_le_log h2 (by norm_num; nlinarith)
+    exact Real.log_le_log h2 (by norm_num; nlinarith only [hk'])
   have hl2' : 0 ≤ Real.log ((k : ℝ) + 2) := Real.log_nonneg (by linarith)
   rw [Real.log_inv, neg_neg, Real.log_mul hK.ne' (Real.rpow_pos_of_pos h2 N).ne',
     Real.log_rpow h2, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤
@@ -197,7 +197,7 @@ theorem relativePinBoundAt :
       have := mul_nonneg hk this
       linarith
     rw [one_mulVec, one_mul]
-    nlinarith [mul_le_mul_of_nonneg_right hexp (sq_nonneg ‖star (tensorVec k θ) ⬝ᵥ w‖)]
+    linarith [mul_le_mul_of_nonneg_right hexp (sq_nonneg ‖star (tensorVec k θ) ⬝ᵥ w‖)]
   | toP x =>
     have h4 := fourPartition_of_isPartition hπ (x := x) hm
     obtain ⟨K, N, hK, H'⟩ := H h4 ht0 (by linarith) (by rw [← logDim_eq]; exact hsmall)

@@ -315,7 +315,7 @@ theorem PosSemidef.spectralCutoff_mass_ge (hA : A.PosSemidef) {b : ℝ} (hb : 0 
   rw [hn] at hreal
   have htail : 1 - (star v ⬝ᵥ
       (cfc (fun t : ℝ ↦ if t ≤ b then 1 else 0) A *ᵥ v)).re ≤
-      (star v ⬝ᵥ (A *ᵥ v)).re / b := (le_div_iff₀ hb).mpr (by nlinarith)
+      (star v ⬝ᵥ (A *ᵥ v)).re / b := (le_div_iff₀ hb).mpr (by linarith)
   linarith
 
 /-- The closed nonnegative spectral projection of a positive matrix is the

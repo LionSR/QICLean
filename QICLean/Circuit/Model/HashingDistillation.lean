@@ -435,7 +435,7 @@ private theorem exists_hashingCircuit_traceNorm_le {m r : ℕ}
       exact traceNorm_sub_le_two_of_posSemidef
         (bellTensorProj_posSemidef _) (bellTensorProj_posSemidef _)
         (trace_bellTensorProj _) (trace_bellTensorProj _)
-    nlinarith [hw_nonneg x]
+    nlinarith only [h2, hw_nonneg x]
   have hdisj : Disjoint (Finset.univ \ T) badT := by
     rw [Finset.disjoint_left]
     intro x hx1 hx2
@@ -672,12 +672,13 @@ private theorem tailMass_typicalBall_le {n : ℕ} (hn : 1 ≤ n) {f : ℝ}
     have hnot : ¬ (50 * hammingWeight x ≤ n) := by
       simpa [typicalBall] using (Finset.mem_sdiff.mp hx).2
     have hgt : (n : ℝ) < 50 * (hammingWeight x : ℝ) := by exact_mod_cast (not_le.mp hnot)
-    have hdev : (n : ℝ) / 100 ≤ (hammingWeight x : ℝ) - (n : ℝ) * (1 - f) := by nlinarith
+    have hdev : (n : ℝ) / 100 ≤ (hammingWeight x : ℝ) - (n : ℝ) * (1 - f) := by
+      nlinarith only [hf_ge, hgt]
     have hsq : ((n : ℝ) / 100) ^ 2 ≤ ((hammingWeight x : ℝ) - (n : ℝ) * (1 - f)) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hdev 2
     have hw : 0 ≤ ∏ j : Fin n, isoWeight f (x j) :=
       Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)
-    nlinarith
+    nlinarith only [hsq, hw]
   have hsum_le :
       ((n : ℝ) / 100) ^ 2 *
           (∑ x ∈ Finset.univ \ typicalBall n, ∏ j : Fin n, isoWeight f (x j)) ≤
@@ -695,9 +696,9 @@ private theorem tailMass_typicalBall_le {n : ℕ} (hn : 1 ≤ n) {f : ℝ}
             Finset.sum_le_univ_sum_of_nonneg fun x ↦ mul_nonneg
               (Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)) (sq_nonneg _)
   have hrhs : (n : ℝ) * (1 - f) * f ≤ (n : ℝ) / 100 := by
-    have h1 : 0 ≤ (n : ℝ) * (1 - f) := by nlinarith
-    have h2 : (n : ℝ) * (1 - f) * f ≤ (n : ℝ) * (1 - f) * 1 := by nlinarith
-    nlinarith
+    have h1 : 0 ≤ (n : ℝ) * (1 - f) := by nlinarith only [hf_le]
+    have h2 : (n : ℝ) * (1 - f) * f ≤ (n : ℝ) * (1 - f) * 1 := by nlinarith only [hf_le, h1]
+    nlinarith only [hf_ge, h2]
   rw [le_div_iff₀ hn_pos]
   nlinarith
 

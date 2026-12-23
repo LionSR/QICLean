@@ -6,7 +6,6 @@ Authors: QICLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Convex.Slope
 import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
 
 /-!
 # Finite piecewise-linear representations of convex and concave functions on `[0, ∞)`
@@ -59,7 +58,7 @@ theorem ConcaveOn.monotoneOn_of_nonneg {f : ℝ → ℝ}
   set t : ℝ := (f x + 1) / (f x - f y)
   have ht_pos : 0 < t := div_pos (by linarith [hf_nn x hx]) hdiff_pos
   set z : ℝ := x + (1 + t) * (y - x)
-  have hz_gt : y < z := by nlinarith
+  have hz_gt : y < z := by nlinarith only [hxy_lt, ht_pos]
   have hz_nn : 0 ≤ z := le_trans hy hz_gt.le
   set a : ℝ := (z - y) / (z - x)
   set b : ℝ := (y - x) / (z - x)
@@ -84,7 +83,7 @@ theorem ConcaveOn.monotoneOn_of_nonneg {f : ℝ → ℝ}
       apply div_neg_of_neg_of_pos _ hzx_pos
       have : (z - x) * f y - (z - y) * f x = (y - x) * f y - (z - y) * (f x - f y) := by ring
       rw [this, h3]
-      nlinarith [hf_nn y hy]
+      nlinarith only [hlt, hxy_lt]
     linarith
   have hnn : 0 ≤ b * f z := mul_nonneg hb_nn (hf_nn z hz_nn)
   linarith

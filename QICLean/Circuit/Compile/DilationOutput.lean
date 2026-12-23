@@ -160,7 +160,8 @@ theorem exists_unit_product_approx_of_pure_marginal
         EuclideanSpace ℂ (S × E))‖ = 1 := by
     have h := norm_sq_product_vector φ η
     rw [hφ, hη] at h
-    nlinarith [norm_nonneg (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2) :
+    nlinarith only [h,
+      norm_nonneg (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2) :
       EuclideanSpace ℂ (S × E))]
   have hoverlap (η : EuclideanSpace ℂ E) :
       inner ℂ Ω (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2)) = inner ℂ a η :=
@@ -193,7 +194,7 @@ theorem exists_unit_product_approx_of_pure_marginal
     refine ⟨η, hη, Real.le_sqrt_of_sq_le ?_⟩
     rw [@norm_sub_sq ℂ, hΩ, hprod η hη, hoverlap, hinner, RCLike.re_to_complex,
       Complex.ofReal_re]
-    nlinarith [mul_nonneg (norm_nonneg a) (sub_nonneg.mpr hle)]
+    linarith [mul_nonneg (norm_nonneg a) (sub_nonneg.mpr hle)]
 
 end Matrix
 

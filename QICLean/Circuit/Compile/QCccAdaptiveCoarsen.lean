@@ -821,7 +821,7 @@ theorem factorial_le_two_pow_sq (m : ℕ) : m.factorial ≤ 2 ^ (m * m) := by
     calc
       (m + 1) * m.factorial ≤ 2 ^ (m + 1) * 2 ^ (m * m) := Nat.mul_le_mul hlt ih
       _ = 2 ^ ((m + 1) + m * m) := (pow_add 2 _ _).symm
-      _ ≤ 2 ^ ((m + 1) * (m + 1)) := Nat.pow_le_pow_right (by omega) (by nlinarith)
+      _ ≤ 2 ^ ((m + 1) * (m + 1)) := Nat.pow_le_pow_right (by omega) (by linarith)
 
 end Coarsen
 

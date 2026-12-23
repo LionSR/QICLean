@@ -252,7 +252,7 @@ private theorem heisenbergCommutatorNorm_le_of_disjoint_of_nonneg
           dsimp only [w]
           rw [hD]
           simp only [Nat.cast_zero, mul_zero, neg_zero, Real.exp_zero, mul_one]
-          nlinarith [norm_nonneg B]
+          nlinarith only [hCard, norm_nonneg B]
   have hRow : ∀ Z, ∑ j, coeff Z j * w (e j) ≤ (2 * s) * w Z := by
     intro Z
     have hPoint (j : κ) : coeff Z j * w (e j) ≤ (2 * Real.exp (-(μ * D Z.val))) *
@@ -373,7 +373,7 @@ private theorem heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg
     dsimp only [w]
     rw [← Real.exp_add]
     apply Real.exp_le_exp.mpr
-    nlinarith
+    nlinarith only [hμ, hD']
   have hRow : ∀ k, ∑ j, coeff k j * w j ≤ v * w k := by
     intro k
     calc
@@ -675,7 +675,7 @@ theorem heisenbergCommutatorNorm_le_graphDistance_finset
       (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |t| - μ * n) := by
   have hR : Real.exp (μ * R) ≤ Real.exp (2 * μ * R) :=
-    Real.exp_le_exp.mpr (by nlinarith [mul_nonneg hμ (Nat.cast_nonneg R)])
+    Real.exp_le_exp.mpr (by linarith [mul_nonneg hμ (Nat.cast_nonneg R)])
   have hk : 2 * vR * |b₀| * Real.exp (μ * R) * |t| ≤
       2 * vR * |b₀| * Real.exp (2 * μ * R) * |t| := by
     calc
@@ -689,7 +689,7 @@ theorem heisenbergCommutatorNorm_le_graphDistance_finset
     (x := 2 * vR * |b₀| * Real.exp (μ * R) * |t| - μ * n)
     (x' := (2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |t| - μ * n) (by positivity)
     (by nlinarith [abs_nonneg b₀, Real.exp_pos (2 * μ * R)])
-    (by nlinarith [hk, abs_nonneg t])
+    (by linarith [hk, abs_nonneg t])
   simpa only [mul_assoc] using this
 
 /-- The graph-distance commutator bound for an observable supported on any
@@ -744,7 +744,7 @@ theorem heisenbergCommutatorNorm_le_graphDistance_finsets_numeric
       4 * (S.card : ℝ) * ‖B‖ *
         Real.exp ((4 * vR * |b₀| * Real.exp (2 * μ * R)) * |t| - μ * n) := by
   have hR : Real.exp (μ * R) ≤ Real.exp (2 * μ * R) :=
-    Real.exp_le_exp.mpr (by nlinarith [mul_nonneg hμ (Nat.cast_nonneg R)])
+    Real.exp_le_exp.mpr (by linarith [mul_nonneg hμ (Nat.cast_nonneg R)])
   have hk : 2 * vR * |b₀| * Real.exp (μ * R) * |t| ≤
       2 * vR * |b₀| * Real.exp (2 * μ * R) * |t| := by
     calc
@@ -757,7 +757,7 @@ theorem heisenbergCommutatorNorm_le_graphDistance_finsets_numeric
   have := two_mul_exp_le (c := (S.card : ℝ) * ‖B‖) (C := 4)
     (x := 2 * vR * |b₀| * Real.exp (μ * R) * |t| - μ * n)
     (x' := (4 * vR * |b₀| * Real.exp (2 * μ * R)) * |t| - μ * n) (by positivity) (by norm_num)
-    (by nlinarith [hk,
+    (by linarith [hk,
       show 0 ≤ 2 * (vR : ℝ) * |b₀| * Real.exp (2 * μ * R) * |t| by positivity])
   simpa only [mul_assoc] using this
 
@@ -937,7 +937,7 @@ theorem exists_graph_lieb_robinson (R vR : ℕ) (b₀ : ℝ) :
     have h2 : 0 ≤ (vR : ℝ) * Real.exp (2 * R) * |t| := by positivity
     have h3 := abs_nonneg t
     simp only [mul_one]
-    nlinarith
+    nlinarith only [h1, h2, h3]
   simp only [one_mul] at hexp ⊢
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp) (by positivity)
 

@@ -114,7 +114,7 @@ def choiTypeMap (d n : ℕ) [NeZero d] :
   ((d : ℂ) - (n : ℂ)) • diagonalProjection d - LinearMap.id +
     ∑ k : Fin n,
       (diagonalProjection d).comp
-        (conjugationLinearMap (choiTypeShift ((k.1 + 1 : ℕ) : ZMod d)))
+        (conjugationLinearMap (choiTypeShift ((k.val + 1 : ℕ) : ZMod d)))
 
 @[simp]
 theorem choiTypeMap_apply (n : ℕ) (X : Matrix (ZMod d) (ZMod d) ℂ) :
@@ -122,8 +122,8 @@ theorem choiTypeMap_apply (n : ℕ) (X : Matrix (ZMod d) (ZMod d) ℂ) :
       ((d : ℂ) - (n : ℂ)) • diagonalProjection d X - X +
         ∑ k : Fin n,
           diagonalProjection d
-            (choiTypeShift ((k.1 + 1 : ℕ) : ZMod d) * X *
-              (choiTypeShift ((k.1 + 1 : ℕ) : ZMod d))ᴴ) := by
+            (choiTypeShift ((k.val + 1 : ℕ) : ZMod d) * X *
+              (choiTypeShift ((k.val + 1 : ℕ) : ZMod d))ᴴ) := by
   simp [choiTypeMap]
 
 /-- The Choi-type map applied to a rank-one projector is a diagonal matrix minus
@@ -135,8 +135,8 @@ theorem choiTypeMap_vecMulVec
       diagonal (fun i =>
         ((d : ℂ) - (n : ℂ)) * (v i * star (v i)) +
           ∑ k : Fin n,
-            v (i - ((k.1 + 1 : ℕ) : ZMod d)) *
-              star (v (i - ((k.1 + 1 : ℕ) : ZMod d)))) -
+            v (i - ((k.val + 1 : ℕ) : ZMod d)) *
+              star (v (i - ((k.val + 1 : ℕ) : ZMod d)))) -
         vecMulVec v (star v) := by
   rw [choiTypeMap_apply]
   simp_rw [diagonalProjection_conj_choiTypeShift]
@@ -151,7 +151,7 @@ theorem choiTypeMap_vecMulVec
 noncomputable def choiTypeRankOneWeight (d n : ℕ) [NeZero d] (v : ZMod d → ℂ)
     (i : ZMod d) : ℝ :=
   ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 +
-    ∑ k : Fin n, ‖v (i - ((k.1 + 1 : ℕ) : ZMod d))‖ ^ 2
+    ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2
 
 private theorem choiType_cyclic_reciprocal_three_one_amgm
     {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
@@ -187,8 +187,8 @@ theorem choiType_cyclic_reciprocal_three_one_of_nonneg
     {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
     x / (2 * x + z) + y / (2 * y + x) + z / (2 * z + y) ≤ 1 := by
   by_cases hA : x * 2 + z = 0
-  · have hx0 : x = 0 := by nlinarith
-    have hz0 : z = 0 := by nlinarith
+  · have hx0 : x = 0 := by linarith
+    have hz0 : z = 0 := by linarith
     subst x
     subst z
     simp only [mul_zero, add_zero, div_zero, zero_add, zero_div, ge_iff_le]
@@ -200,8 +200,8 @@ theorem choiType_cyclic_reciprocal_three_one_of_nonneg
       field_simp [h2y, hypos.ne']
       linarith
   by_cases hB : 2 * y + x = 0
-  · have hy0 : y = 0 := by nlinarith
-    have hx0 : x = 0 := by nlinarith
+  · have hy0 : y = 0 := by linarith
+    have hx0 : x = 0 := by linarith
     subst y
     subst x
     simp only [mul_zero, zero_add, zero_div, add_zero, div_zero, ge_iff_le]
@@ -213,8 +213,8 @@ theorem choiType_cyclic_reciprocal_three_one_of_nonneg
       field_simp [h2z, hzpos.ne']
       linarith
   by_cases hC : 2 * z + y = 0
-  · have hz0 : z = 0 := by nlinarith
-    have hy0 : y = 0 := by nlinarith
+  · have hz0 : z = 0 := by linarith
+    have hy0 : y = 0 := by linarith
     subst z
     subst y
     simp only [add_zero, mul_zero, zero_add, zero_div, div_zero, ge_iff_le]
@@ -234,7 +234,7 @@ theorem choiType_cyclic_reciprocal_three_one_of_nonneg
   rw [← sub_nonneg]
   field_simp [hApos.ne', hBpos.ne', hCpos.ne']
   have hamgm := choiType_cyclic_reciprocal_three_one_amgm hx hy hz
-  nlinarith [hamgm]
+  linarith [hamgm]
 
 /-- The cyclic reciprocal sum for the Choi rank-one weights when \(d=3\) and
 \(n=1\), written in the three explicit cyclic coordinates. -/
@@ -281,16 +281,16 @@ theorem choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one
     have hfirst_nonneg : 0 ≤ ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 :=
       mul_nonneg hdn_nonneg (sq_nonneg _)
     have hsum_nonneg :
-        0 ≤ ∑ k : Fin n, ‖v (i - ((k.1 + 1 : ℕ) : ZMod d))‖ ^ 2 :=
+        0 ≤ ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2 :=
       Finset.sum_nonneg fun k _ => sq_nonneg _
     have hsum_eq :
         ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 +
-            ∑ k : Fin n, ‖v (i - ((k.1 + 1 : ℕ) : ZMod d))‖ ^ 2 = 0 := by
+            ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2 = 0 := by
       simpa [a, choiTypeRankOneWeight] using hi
     have hfirst_zero : ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 = 0 := by
-      nlinarith
+      linarith
     have hnormsq_zero : ‖v i‖ ^ 2 = 0 := by
-      nlinarith [hfirst_zero, hdn_pos, sq_nonneg (‖v i‖)]
+      nlinarith only [hsum_nonneg, hsum_eq, hdn_pos]
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hnormsq_zero)
   have hdiag :
       (diagonal (fun i => (a i : ℂ)) - vecMulVec v (star v)).PosSemidef :=
@@ -338,8 +338,8 @@ theorem isPositiveMap_of_forall_vecMulVec_posSemidef
   rw [map_sum]
   exact Matrix.posSemidef_sum Finset.univ fun i _ => by
     let w : m → ℂ := fun p =>
-      ((Real.sqrt (hX.1.eigenvalues i.1) : ℂ)) *
-        hX.1.eigenvectorUnitary p i.1
+      ((Real.sqrt (hX.1.eigenvalues i.val) : ℂ)) *
+        hX.1.eigenvectorUnitary p i.val
     convert h w using 2
 
 /-- Positivity of the first Choi map.
@@ -380,7 +380,7 @@ private theorem perm_reciprocal_term_le {T a b : ℝ} (ha : 0 ≤ a)
     rw [hnum]
     positivity
   · rw [div_le_div_iff₀ hpos (by positivity)]
-    nlinarith [mul_nonneg (sq_nonneg (a - b)) (sub_nonneg.2 hpair)]
+    linarith [mul_nonneg (sq_nonneg (a - b)) (sub_nonneg.2 hpair)]
 
 /-- **The permutation reciprocal inequality.**  For nonnegative reals `x` with
 total mass \(T=\sum_j x_j\) and any permutation \(\sigma\),
@@ -454,7 +454,7 @@ theorem perm_reciprocal_sum_le_one {ι : Type*} [Fintype ι] (σ : Equiv.Perm ι
 index of `ZMod d` except `i` itself and `i + 1`. -/
 theorem sum_shift_window_eq_sub_pair (hd : 3 ≤ d) (x : ZMod d → ℝ)
     (i : ZMod d) :
-    ∑ k : Fin (d - 2), x (i - ((k.1 + 1 : ℕ) : ZMod d)) =
+    ∑ k : Fin (d - 2), x (i - ((k.val + 1 : ℕ) : ZMod d)) =
       (∑ j, x j) - (x i + x (i + 1)) := by
   classical
   have hne : i ≠ i + 1 := by
@@ -464,9 +464,9 @@ theorem sum_shift_window_eq_sub_pair (hd : 3 ≤ d) (x : ZMod d → ℝ)
       simpa using this
     rw [eq_comm, ZMod.one_eq_zero_iff] at h1
     omega
-  have hmain : ∑ k : Fin (d - 2), x (i - ((k.1 + 1 : ℕ) : ZMod d)) =
+  have hmain : ∑ k : Fin (d - 2), x (i - ((k.val + 1 : ℕ) : ZMod d)) =
       ∑ c ∈ Finset.univ \ ({i, i + 1} : Finset (ZMod d)), x c := by
-    refine Finset.sum_bij' (fun k _ => i - ((k.1 + 1 : ℕ) : ZMod d))
+    refine Finset.sum_bij' (fun k _ => i - ((k.val + 1 : ℕ) : ZMod d))
       (fun c hc => ⟨(i - c).val - 1, ?_⟩) ?_ ?_ ?_ ?_ ?_
     · -- the inverse lands in `Fin (d - 2)`
       rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at hc
@@ -493,17 +493,17 @@ theorem sum_shift_window_eq_sub_pair (hd : 3 ≤ d) (x : ZMod d → ℝ)
     · -- forward map lands in the complement of the pair
       intro k _
       rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-      have hk : k.1 + 1 < d := by omega
+      have hk : k.val + 1 < d := by omega
       refine ⟨Finset.mem_univ _, ?_⟩
       rintro (h | h)
-      · have hzero : ((k.1 + 1 : ℕ) : ZMod d) = 0 := by
+      · have hzero : ((k.val + 1 : ℕ) : ZMod d) = 0 := by
           have := congrArg (fun t => i - t) h
           simpa using this
         rw [ZMod.natCast_eq_zero_iff] at hzero
         have := Nat.le_of_dvd (by omega) hzero
         omega
-      · have hzero : ((k.1 + 2 : ℕ) : ZMod d) = 0 := by
-          have hstep : ((k.1 + 1 : ℕ) : ZMod d) = -1 := by
+      · have hzero : ((k.val + 2 : ℕ) : ZMod d) = 0 := by
+          have hstep : ((k.val + 1 : ℕ) : ZMod d) = -1 := by
             linear_combination -h
           push_cast at hstep ⊢
           linear_combination hstep
@@ -515,7 +515,7 @@ theorem sum_shift_window_eq_sub_pair (hd : 3 ≤ d) (x : ZMod d → ℝ)
       exact Finset.mem_univ _
     · -- left inverse
       intro k _
-      have hk : k.1 + 1 < d := by omega
+      have hk : k.val + 1 < d := by omega
       apply Fin.ext
       simp only [sub_sub_cancel]
       rw [ZMod.val_cast_of_lt hk]

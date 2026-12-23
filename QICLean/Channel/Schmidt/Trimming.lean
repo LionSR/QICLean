@@ -311,17 +311,17 @@ theorem commute_of_forall_trace_mul_re_le (hρ : ρ.IsHermitian) (hPh : P.IsHerm
         ring
       rw [hexp, div_nonpos_iff] at hle'
       rcases hle' with ⟨_, h⟩ | ⟨h, _⟩
-      · nlinarith [mul_pos ha0 hs0]
+      · linarith [mul_pos ha0 hs0]
       · by_contra hneg
         rw [not_le] at hneg
-        nlinarith [mul_pos ht0 hneg]
+        linarith [mul_pos ht0 hneg]
     have hsmall : t * |a * e - c * b| < a ^ 2 := by
       rw [ht, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-      nlinarith [abs_nonneg (a * e - c * b), sq_pos_of_pos ha0]
+      linarith [abs_nonneg (a * e - c * b), sq_pos_of_pos ha0]
     have hlow : -(t * |a * e - c * b|) ≤ t * (a * e - c * b) := by
       rw [← mul_neg]
       exact mul_le_mul_of_nonneg_left (neg_abs_le _) ht0.le
-    nlinarith [sq_pos_of_pos ha0]
+    linarith [sq_pos_of_pos ha0]
   -- From `P ρ (1 - P) = 0`: `P ρ = P ρ P`, which is Hermitian, so `ρ P = P ρ`.
   have hPρ : P * ρ = P * ρ * P := by
     rw [mul_sub, mul_one, sub_eq_zero] at hX

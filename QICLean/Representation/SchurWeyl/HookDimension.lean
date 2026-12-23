@@ -60,14 +60,14 @@ theorem sum_labelPart (l : IrrepLabel (Equiv.Perm (Fin k))) {N : ℕ} (hN : k �
         (sum_subset (range_subset_range.mpr hN) fun a _ ha =>
           labelPart_of_le l (by simpa using ha)).symm
     _ = ∑ a : Fin k, labelPart l a := (Fin.sum_univ_eq_sum_range _ k).symm
-    _ = ∑ a : Fin k, labelShape l a := sum_congr rfl fun a _ => by simp [labelPart, a.2]
+    _ = ∑ a : Fin k, labelShape l a := sum_congr rfl fun a _ => by simp [labelPart, a.isLt]
     _ = k := hsum
 
 theorem labelPart_injective : Function.Injective (labelPart (k := k)) := by
   intro l l' h
   refine labelShape_injective (funext fun a => ?_)
   have := congrFun h a
-  simpa [labelPart, a.2] using this
+  simpa [labelPart, a.isLt] using this
 
 /-- The partition of a label padded to length `N`. -/
 noncomputable abbrev part (N : ℕ) (l : IrrepLabel (Equiv.Perm (Fin k))) : Fin N → ℕ :=
@@ -308,7 +308,7 @@ theorem dim_eq_hookFormula : ∀ {k : ℕ} (l : IrrepLabel (Equiv.Perm (Fin k)))
       (fun _ _ => Nat.zero_le _) (mem_univ l)
     have hd : l.dim = 1 := by
       have := l.dim_pos
-      nlinarith
+      nlinarith only [hle, this]
     rw [hd]
     simp [Partition.hookFormula, Partition.rowPairs]
   | m + 1, l => by

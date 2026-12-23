@@ -353,20 +353,20 @@ private lemma succShot_slice_rank_stats {ι : Type*} [Fintype ι]
     omega
   have hx3 : 3 ≤ X.rank := by
     by_contra hlt; rw [show X.rank - 2 = 0 by omega, zero_mul, add_zero] at hineq
-    zify [hXpos, hYpos] at hineq; nlinarith
+    zify [hXpos, hYpos] at hineq; linarith
   have hy3 : 3 ≤ Y.rank := by
     by_contra hlt; rw [show Y.rank - 2 = 0 by omega, mul_zero, add_zero] at hineq
-    zify [hXpos, hYpos] at hineq; nlinarith
+    zify [hXpos, hYpos] at hineq; linarith
   have hquad : (4 : ℤ) ≤ ((X.rank : ℤ) - 3) * ((Y.rank : ℤ) - 3) := by
-    zify [hXpos, hYpos, show 2 ≤ X.rank by omega, show 2 ≤ Y.rank by omega] at hineq; nlinarith
-  have hx4 : 4 ≤ X.rank := by by_contra hlt; nlinarith
-  have hy4 : 4 ≤ Y.rank := by by_contra hlt; nlinarith
+    zify [hXpos, hYpos, show 2 ≤ X.rank by omega, show 2 ≤ Y.rank by omega] at hineq; linarith
+  have hx4 : 4 ≤ X.rank := by by_contra hlt; nlinarith only [hx3, hquad, hlt]
+  have hy4 : 4 ≤ Y.rank := by by_contra hlt; nlinarith only [hy3, hquad, hlt]
   have hsum : 10 ≤ X.rank + Y.rank := by
-    by_contra hlt; nlinarith [sq_nonneg ((X.rank : ℤ) - (Y.rank : ℤ))]
-  have hprod : 25 ≤ X.rank * Y.rank := by zify; nlinarith
+    by_contra hlt; nlinarith only [hquad, hy4, hlt, sq_nonneg ((X.rank : ℤ) - (Y.rank : ℤ))]
+  have hprod : 25 ≤ X.rank * Y.rank := by zify; linarith
   have hlin : X.rank + Y.rank - 1 ≤ Module.finrank ℂ W₂ := by
     have hcod : X.rank * Y.rank ≤ (X.rank - 1) * (Y.rank - 1) + Module.finrank ℂ W₂ := by omega
-    zify [hXpos, hYpos, show 1 ≤ X.rank + Y.rank by omega] at hcod ⊢; nlinarith
+    zify [hXpos, hYpos, show 1 ≤ X.rank + Y.rank by omega] at hcod ⊢; linarith
   exact ⟨hx4, hy4, hsum, hprod, hlin, Submodule.finrank_mono inf_le_left⟩
 
 private lemma not_slice_five_five_gs (hD : D ≤ 9) {ι : Type*} [Fintype ι]
@@ -526,7 +526,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour {ι : Type*} [Fintyp
     by_contra h; push Not at h
     have hx7 : 7 ≤ X.rank := by omega
     have hy7 : 7 ≤ Y.rank := by omega
-    nlinarith
+    nlinarith only [hsum, h1, h2, hx7, hy7]
   rcases h6 with hX6 | hY6
   · have hg1 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI Xᵀ Yᵀ
     have hg2 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI X Y
@@ -580,7 +580,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
       LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤ 31 :=
     (Submodule.finrank_mono inf_le_left).trans hW31
   have h62 : X.rank * Y.rank ≤ 62 := by omega
-  have hle7 : X.rank ≤ 7 ∨ Y.rank ≤ 7 := by by_contra h; push Not at h; nlinarith
+  have hle7 : X.rank ≤ 7 ∨ Y.rank ≤ 7 := by by_contra h; push Not at h; nlinarith only [hsum,
+    h1le, h2le, h]
   have hnot56X : ¬ X.rank ≤ 6 := fun hX6 ↦ by
     have hg1 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI Xᵀ Yᵀ
     have hg2 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI X Y

@@ -91,7 +91,7 @@ theorem sum_pow_mul_exp_neg_le (k l : ℕ) (T : Finset ℕ) (hT : ∀ d ∈ T, l
     have hfac : (0 : ℝ) < k ! := by exact_mod_cast Nat.factorial_pos k
     rw [div_pow, div_div, div_le_iff₀ (by positivity)] at h
     have hrd : r ^ d = Real.exp (-(d : ℝ) / 2) := by
-      rw [hr, ← Real.exp_nat_mul]; ring_nf
+      rw [hr, ← Real.exp_natCast_mul]; ring_nf
     rw [hrd, hM]
     calc
       ((d : ℝ) + 1) ^ k * Real.exp (-(d : ℝ)) ≤
@@ -113,7 +113,7 @@ theorem sum_pow_mul_exp_neg_le (k l : ℕ) (T : Finset ℕ) (hT : ∀ d ∈ T, l
       mul_le_mul_of_nonneg_left (geom_sum_Ico_le_of_lt_one hr0 hr1) hM0
     _ ≤ M * (Real.exp (-(l : ℝ) / 2) / (1 - r)) := by
       have hrl : r ^ (l + 1) ≤ Real.exp (-(l : ℝ) / 2) := by
-        rw [hr, ← Real.exp_nat_mul]
+        rw [hr, ← Real.exp_natCast_mul]
         apply Real.exp_le_exp.mpr
         push_cast
         linarith
@@ -217,7 +217,7 @@ private theorem norm_heisenberg_commutator_le_graph_kernel_sum
       (G.edist z y).toNat hn t
     simp only [one_mul, mul_one, sub_eq_add_neg, Real.exp_add] at hLR
     simp only [sub_eq_add_neg]
-    nlinarith only [hLR, mul_le_mul_of_nonneg_left hWeight
+    linarith only [hLR, mul_le_mul_of_nonneg_left hWeight
       (show 0 ≤ (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) * ‖A‖ * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * |t|) by positivity)]
   · have hNo (x : V) (hx : x ∈ S) : G.edist x y = ⊤ :=
@@ -502,10 +502,10 @@ theorem norm_heisenberg_sub_regionExpectation_pathGraph_le
     (X : κ → ChainSupport L R)
     (h : κ → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
     (hHerm : ∀ k, (h k).IsHermitian)
-    (hSupport : ∀ k, IsSupportedOn (X := fun _ ↦ Fin q) (h k) (X k).1)
+    (hSupport : ∀ k, IsSupportedOn (X := fun _ ↦ Fin q) (h k) (X k).val)
     (b₀ : ℝ)
     (hBudget : ∀ x : Fin L,
-      ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ (X k).1), ‖h k‖ ≤ b₀)
+      ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ (X k).val), ‖h k‖ ≤ b₀)
     (S : Finset (Fin L))
     {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hA : IsSupportedOn (X := fun _ ↦ Fin q) A S)
@@ -518,8 +518,8 @@ theorem norm_heisenberg_sub_regionExpectation_pathGraph_le
           Real.exp ((2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1) * |t| - ℓ / 2) :=
   norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two
     (SimpleGraph.pathGraph L)
-    (⟨h, hSupport⟩ : Interaction (fun _ : Fin L ↦ Fin q) fun k ↦ (X k).1)
-    hHerm R (fun k ↦ ChainSupport.edist_le (X k)) (fun k ↦ (X k).2.card_le)
+    (⟨h, hSupport⟩ : Interaction (fun _ : Fin L ↦ Fin q) fun k ↦ (X k).val)
+    hHerm R (fun k ↦ ChainSupport.edist_le (X k)) (fun k ↦ (X k).property.card_le)
     (SimpleGraph.pathGraph_card_sphere_le_two L) b₀ hBudget S hA ℓ t
 
 section Graph

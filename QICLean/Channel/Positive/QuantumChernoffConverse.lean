@@ -277,7 +277,7 @@ theorem spectral_proj_error_ge_half_sum_min {k : Type*} [Fintype k] [DecidableEq
       2 * (‖A i j‖ ^ 2 + ‖B i j‖ ^ 2) := by
     rw [← hAB i j]
     have htri : ‖A i j + B i j‖ ≤ ‖A i j‖ + ‖B i j‖ := norm_add_le _ _
-    nlinarith [sq_nonneg (‖A i j‖ - ‖B i j‖), norm_nonneg (A i j + B i j)]
+    nlinarith only [htri, sq_nonneg (‖A i j‖ - ‖B i j‖), norm_nonneg (A i j + B i j)]
   have hmin_eq :
       min (ev₁ i * ‖((U : Matrix k k ℂ)ᴴ * (V : Matrix k k ℂ)) i j‖ ^ 2)
           (ev₂ j * ‖((U : Matrix k k ℂ)ᴴ * (V : Matrix k k ℂ)) i j‖ ^ 2) =

@@ -643,7 +643,7 @@ theorem not_nonscalar_gramSpan_le_three_of_eq_eight_four {T' : Submodule ℂ Mat
   let t : Fin 4 → ℝ := fun j ↦ p j ^ 2
   have ht_pos : ∀ j, 0 < t j := fun j ↦ sq_pos_of_pos (hp_pos j)
   have ht_inj : Function.Injective t := fun i j hij ↦
-    hp_inj (by nlinarith [hp_pos i, hp_pos j])
+    hp_inj (by nlinarith only [hij, hp_pos i, hp_pos j])
   obtain ⟨H, hHT', hHh, hT'_span⟩ :=
     exists_hermitian_spanning_with_diagonal hT'_dim hT'_adj ht_inj hI_T' hP2_T'
   obtain ⟨a₂, b₂, c₂, hU₂_eq⟩ := hT'_span U₂ hU₂_T'

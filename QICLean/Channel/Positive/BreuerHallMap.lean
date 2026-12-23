@@ -87,11 +87,11 @@ theorem orthogonal_two_inner_normSq_le {x y : E} (hxy : ⟪x, y⟫_ℂ = 0)
       rw [hyg, norm_mul, Complex.norm_real, Real.norm_of_nonneg hs0]
     rw [hnorm] at hCS
     have hsq : (s * ‖⟪y, w⟫_ℂ‖) ^ 2 ≤ (‖y‖ * ‖g‖) ^ 2 := pow_le_pow_left₀ (by positivity) hCS 2
-    nlinarith [hsq]
+    linarith [hsq]
   rcases eq_or_lt_of_le hs0 with hs00 | hspos
   · have hxnorm : ‖x‖ = 0 := by
       have hx2 : ‖x‖ ^ 2 = 0 := by rw [← hs, ← hs00]
-      nlinarith [norm_nonneg x]
+      nlinarith only [hs00]
     have hx0 : x = 0 := norm_eq_zero.mp hxnorm
     have hy0 : y = 0 := norm_eq_zero.mp (le_antisymm (by rw [hxnorm] at hyx; exact hyx)
       (norm_nonneg _))
@@ -101,10 +101,10 @@ theorem orthogonal_two_inner_normSq_le {x y : E} (hxy : ⟪x, y⟫_ℂ = 0)
     have hyg2 : s ^ 2 * ‖⟪y, w⟫_ℂ‖ ^ 2 ≤ s * ‖g‖ ^ 2 := by
       have hys : ‖y‖ ^ 2 ≤ s := by rw [hs]; exact pow_le_pow_left₀ (norm_nonneg _) hyx 2
       calc s ^ 2 * ‖⟪y, w⟫_ℂ‖ ^ 2 ≤ ‖y‖ ^ 2 * ‖g‖ ^ 2 := hCSy
-        _ ≤ s * ‖g‖ ^ 2 := by nlinarith [hgnonneg]
+        _ ≤ s * ‖g‖ ^ 2 := by nlinarith only [hys]
     rw [hgnorm] at hyg2
     have hkey : s ^ 2 * ‖⟪y, w⟫_ℂ‖ ^ 2 ≤ s ^ 2 * (s * ‖w‖ ^ 2 - ‖⟪x, w⟫_ℂ‖ ^ 2) := by
-      nlinarith [hyg2]
+      linarith [hyg2]
     have hb : ‖⟪y, w⟫_ℂ‖ ^ 2 ≤ s * ‖w‖ ^ 2 - ‖⟪x, w⟫_ℂ‖ ^ 2 :=
       le_of_mul_le_mul_left hkey (by positivity)
     linarith
@@ -207,7 +207,7 @@ theorem breuerHallMap_vecMulVec_posSemidef (U : Matrix (Fin d) (Fin d) ℂ)
       rw [hV, ← inner_self_eq_norm_sq (𝕜 := ℂ), EuclideanSpace.inner_toLp_toLp]
       rfl
     have hsq : ‖P‖ ^ 2 ≤ ‖V‖ ^ 2 := by rw [hnP, hnV]; exact hre
-    nlinarith [norm_nonneg P, norm_nonneg V, hsq]
+    nlinarith only [hre, hnP, hnV, norm_nonneg V]
   -- now show PSD via the quadratic form
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
   · -- Hermitian

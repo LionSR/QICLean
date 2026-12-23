@@ -102,12 +102,12 @@ theorem exists_symmetric_unitary_squareRoot
     have hz_norm_sq : ‖z‖ * ‖z‖ = 1 := by
       have h := congrArg norm (Unitary.mem_iff_star_mul_self.mp hz_unitary)
       simpa [norm_mul] using h
-    have hz_norm : ‖z‖ = 1 := by nlinarith [norm_nonneg z]
+    have hz_norm : ‖z‖ = 1 := by nlinarith only [hz_norm_sq, norm_nonneg z]
     have hsqrt_norm_sq : ‖Complex.sqrt z‖ * ‖Complex.sqrt z‖ = 1 := by
       have h := congrArg norm (hsqrt_sq z)
       simpa [norm_mul, hz_norm] using h
     have hsqrt_norm : ‖Complex.sqrt z‖ = 1 := by
-      nlinarith [norm_nonneg (Complex.sqrt z)]
+      nlinarith only [hsqrt_norm_sq, norm_nonneg (Complex.sqrt z)]
     rw [RCLike.star_def, ← Complex.normSq_eq_conj_mul_self,
       Complex.normSq_eq_norm_sq, hsqrt_norm]
     norm_num

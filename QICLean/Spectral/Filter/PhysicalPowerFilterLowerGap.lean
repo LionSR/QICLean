@@ -342,7 +342,7 @@ theorem power_filter_exp_spec_of_posSemidef_terms
       qStar ^ m ≤ Real.exp (-(Δ / (N - E0))) ^ m :=
         pow_le_pow_left₀ hq0 hqexp m
       _ = Real.exp (-(m : ℝ) * Δ / (N - E0)) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         ring
   have herrExp : ‖K - P‖ ≤ Real.exp (-(m : ℝ) * Δ / (N - E0)) :=
@@ -412,7 +412,7 @@ theorem norm_power_filter_sub_ground_le_of_lower_gap_log_threshold
       (div_le_iff₀ hΔ).mp (by simpa only [div_mul_eq_mul_div] using hm)
     rw [one_div, Real.log_inv] at hscaled
     apply (div_le_iff₀ ha).2
-    nlinarith
+    linarith
   exact herr.trans hexp
 
 /-- A concrete natural power achieving every positive requested error.

@@ -2,13 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex
 -/
 import QICLean.Init.Irreducible
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
 
 /-!
 # Binomial error sums and an explicit sample count
@@ -41,6 +39,10 @@ No OpenAI Lean source is copied or adapted.
   (September 24, 2026), Theorem 5.2, `eq:compression-total-error`,
   `eq:compression-polynomial-bounds` and the sample choice, `04-compression.tex`,
   lines 174–175, 269–277, 364–369 and 540–567.
+
+## Provenance
+
+Assisted-by: OpenAI Codex.
 -/
 
 noncomputable section
@@ -113,7 +115,7 @@ theorem Real.one_add_pow_sub_one_le_div_four (N : ℕ) (a ε : ℝ) (hN : 0 < N)
   have hNreal : 0 < (N : ℝ) := by exact_mod_cast hN
   have hmul : (N : ℝ) * a ≤ ε / 8 := by
     have h := (le_div_iff₀ (by positivity : 0 < (8 : ℝ) * N)).mp hsmall
-    nlinarith
+    linarith
   calc
     (1 + a) ^ N - 1 ≤ Real.exp ((N : ℝ) * a) - 1 :=
       Real.one_add_pow_sub_one_le_exp_sub_one N a ha
@@ -133,7 +135,7 @@ theorem Real.div_sqrt_le_of_sq_le (N k : ℕ) (Q ε : ℝ) (hN : 0 < N) (hk : 0 
   have hmul := (div_le_iff₀ hε).mp hsqrt
   rw [div_mul_eq_mul_div]
   apply (le_div_iff₀ (by positivity : 0 < (8 : ℝ) * N)).mpr
-  nlinarith
+  linarith
 
 /-- Any positive integer sample count above the required square gives quarter accuracy.
 Source: Theorem 5.2, `eq:compression-total-error` and sample choice,
@@ -230,7 +232,7 @@ theorem binomialSampleCount_lt_of_power_bounds (N : ℕ) (Q ε L : ℝ) (C_N C_Q
         ring
   have hLp : 1 ≤ L ^ (2 * (n + q + p)) := one_le_pow₀ hL
   have hk := (binomialSampleCount_bounds (max 1 N) Q ε).2.2
-  nlinarith
+  linarith
 
 /-- At inverse-power accuracy `ε = L⁻ᵖ` the exponent of the sample count is twice the sum of
 the exponents of the number of sources, the cost bound and the accuracy.

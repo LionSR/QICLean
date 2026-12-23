@@ -13,7 +13,6 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 /-!
 # Error and common-threshold parameters for physical refinement
@@ -54,7 +53,7 @@ theorem viable_refinement_error_parameters {A gamma eta : ℝ}
   have hrhoEta : rho ≤ eta / 2 := by
     apply (div_le_iff₀ hden).mpr
     have hscaled := mul_le_mul_of_nonneg_left hgammaA heta.le
-    nlinarith [mul_nonneg (sq_nonneg eta) hgamma.le]
+    linarith [mul_nonneg (sq_nonneg eta) hgamma.le]
   have hp : c * rho ≤ eta / 2 := by
     have hcontract : c * rho ≤ rho := by
       simpa only [one_mul] using mul_le_mul_of_nonneg_right hc1 hrho.le
@@ -67,10 +66,10 @@ theorem viable_refinement_error_parameters {A gamma eta : ℝ}
     exact hcontract.trans hrho1.le
   have hepsilonSmall : epsilon ≤ 1 / 10000 := by
     dsimp only [epsilon]
-    nlinarith only [hprod]
+    linarith only [hprod]
   have hepsilonBudget : epsilon ≤ c ^ 2 * rho / 1024 := by
     dsimp only [epsilon]
-    nlinarith [mul_nonneg (sq_nonneg c) hrho.le]
+    linarith [mul_nonneg (sq_nonneg c) hrho.le]
   have hcomplement : 1 - rho = 2 * A / (2 * A + eta * gamma) := by
     dsimp only [rho]
     field_simp [hden.ne']
@@ -104,7 +103,7 @@ private theorem inv_radius_mul_sqrt_le
     _ ≤ 1 / (1000 * (N : ℝ)) := by
       apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
       have hbBR : (b : ℝ) ≤ B := by exact_mod_cast hbB
-      nlinarith [mul_le_mul_of_nonneg_right hbBR
+      linarith [mul_le_mul_of_nonneg_right hbBR
         (show 0 ≤ 1000 * (N : ℝ) by positivity)]
 
 /-- One explicit positive threshold works below the tree threshold,
@@ -152,7 +151,7 @@ theorem viable_refinement_radius_parameters
     (div_le_iff₀ hp).mp hceil
   have hbudget : 1 / (1000 * (N : ℝ)) ≤ p / (100000 * (Dfilter : ℝ) ^ 12) := by
     apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-    nlinarith [mul_le_mul_of_nonneg_left hscale (by norm_num : (0 : ℝ) ≤ 1000)]
+    linarith [mul_le_mul_of_nonneg_left hscale (by norm_num : (0 : ℝ) ≤ 1000)]
   have hcuts : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by
     exact_mod_cast ((Nat.sub_le L 1).trans (Nat.le_succ L))
   have hreference := inv_radius_mul_sqrt_le (L := L) hb
@@ -160,13 +159,13 @@ theorem viable_refinement_radius_parameters
     (mul_le_mul_of_nonneg_right hcuts (sq_nonneg (b : ℝ)))
   have hbudgetFinal : p / (100000 * (Dfilter : ℝ) ^ 12) ≤ p / 48 := by
     apply (div_le_div_iff₀ (by positivity) (by norm_num)).mpr
-    nlinarith [mul_le_mul_of_nonneg_left hpow hp.le]
+    linarith [mul_le_mul_of_nonneg_left hpow hp.le]
   have hrbR : (r : ℝ) ≤ b := by exact_mod_cast hrb
   have hpaperRoot : (L : ℝ) * (r : ℝ) * (b : ℝ) ≤ ((L : ℝ) + 1) * (b : ℝ) ^ 2 := by
     calc
       _ ≤ (L : ℝ) * (b : ℝ) * (b : ℝ) := mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hrbR (Nat.cast_nonneg L)) (Nat.cast_nonneg b)
-      _ ≤ _ := by nlinarith [sq_nonneg (b : ℝ)]
+      _ ≤ _ := by linarith [sq_nonneg (b : ℝ)]
   have hpaper := inv_radius_mul_sqrt_le (L := L) hb
     (show b ≤ Dcommon from Nat.le_max_right Dtree b) hN hpaperRoot
   have heta : 0 < eta := by linarith
@@ -177,7 +176,7 @@ theorem viable_refinement_radius_parameters
         div_le_div_of_nonneg_right hpEta (by positivity)
       _ < _ := by
         apply (div_lt_div_iff₀ (by positivity) (by positivity)).mpr
-        nlinarith [mul_pos heta hpow0]
+        linarith [mul_pos heta hpow0]
   refine ⟨hN, hDN, hxi, hxiTree, hreference.trans (hbudget.trans hbudgetFinal), ?_⟩
   simpa only [xi, mul_comm] using hpaper.trans_lt hstrict
 
@@ -258,7 +257,7 @@ lemma viable_node_trimming_rank_bound {L D count rank : ℕ} (hD : 1 ≤ D)
     simpa only [hxi, one_div_mul_eq_div] using hbound
   have hrank := (div_le_iff₀ hden).mp hquot
   have hrankR : (rank : ℝ) ≤ (1000000 : ℝ) * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * count := by
-    nlinarith only [hrank]
+    linarith only [hrank]
   exact_mod_cast hrankR
 
 end Real

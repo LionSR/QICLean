@@ -234,7 +234,7 @@ theorem template_card_le {Ctpl : ℝ} {n s₀ : ℕ}
   have hscale : (T.pieceCount : ℝ) * (s₀ + 1) ≤ n := by
     calc
       (T.pieceCount : ℝ) * (s₀ + 1) ≤ Ctpl * T.pieceCount * (s₀ + 1) := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr hC)
+        linarith [mul_nonneg (sub_nonneg.mpr hC)
           (show 0 ≤ (T.pieceCount : ℝ) * (s₀ + 1) by positivity)]
       _ ≤ n := T.scale
   have hn : T.pieceCount * (s₀ + 1) ≤ n := by exact_mod_cast hscale
@@ -243,8 +243,8 @@ theorem template_card_le {Ctpl : ℝ} {n s₀ : ℕ}
     T.points.card ≤ T.pieceCount * (2 * s₀ + 1) ^ 2 := hcard
     _ ≤ T.pieceCount * (9 * (s₀ + 1) * s₀) := by
       gcongr
-      nlinarith
-    _ ≤ 9 * n * s₀ := by nlinarith [Nat.mul_le_mul_right (9 * s₀) hn]
+      nlinarith only [hs]
+    _ ≤ 9 * n * s₀ := by linarith [Nat.mul_le_mul_right (9 * s₀) hn]
 
 /-- Rounding an affine lower endpoint commutes with every integer row shift,
 including negative coordinates. -/

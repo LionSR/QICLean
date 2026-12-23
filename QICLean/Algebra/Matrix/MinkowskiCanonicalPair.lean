@@ -107,7 +107,7 @@ theorem signedSipMatrix_mul_self (ε : GLRSign) (n : ℕ) :
     signedSipMatrix ε n * signedSipMatrix ε n = 1 := by
   rw [signedSipMatrix, Matrix.smul_mul, Matrix.mul_smul, sipMatrix_mul_self]
   have hε : ε.toReal * ε.toReal = 1 := by
-    nlinarith [GLRSign.toReal_sq ε]
+    linarith [GLRSign.toReal_sq ε]
   rw [← mul_smul, hε, one_smul]
 
 /-- Every signed sip block is invertible; it is its own inverse. -/

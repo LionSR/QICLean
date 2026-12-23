@@ -528,7 +528,7 @@ theorem exists_gaussianFrequencyClusteringRate
       _ = -κ * ℓ := by ring
   have hquarter : Real.exp (-ℓ / 4) ≤ Real.exp (-κ * ℓ) := by
     apply Real.exp_le_exp.mpr
-    nlinarith [mul_le_mul_of_nonneg_right hκquarter hℓpos.le]
+    linarith [mul_le_mul_of_nonneg_right hκquarter hℓpos.le]
   have hlinear : ℓ ≤ 4 * Real.exp (ℓ / 4) := by
     have hexp := Real.add_one_le_exp (ℓ / 4)
     linarith
@@ -562,7 +562,7 @@ theorem exists_gaussianFrequencyClusteringRate
     _ ≤ C * (m + 1) * Real.exp (-κ * ℓ) := by
       apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
       dsimp only [C]
-      nlinarith [mul_nonneg hc hv.le, mul_nonneg (mul_nonneg hc hv.le) hm]
+      linarith [mul_nonneg hc hv.le, mul_nonneg (mul_nonneg hc hv.le) hm]
 
 end GaussianFilter
 

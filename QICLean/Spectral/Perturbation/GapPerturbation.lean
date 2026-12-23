@@ -162,7 +162,7 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
       have : g * (1 - ‖β‖ ^ 2) ≤ g / 2 := hover.trans (by linarith)
       by_contra hlt
       push Not at hlt
-      nlinarith
+      nlinarith only [hg, hε, hover, hlt]
     set φ := (-α) • Ω₀ + β • ψ with hφ
     have hw : ⟪Ω₀, β • ψ⟫_ℂ = 0 := by rw [inner_smul_right, hψ, mul_zero]
     have hφΩ : ⟪Ω, φ⟫_ℂ = 0 := by
@@ -186,7 +186,7 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
     have hαe : ‖α‖ ^ 2 * e ≤ ‖α‖ ^ 2 * (g - ε) :=
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     have hkey : ‖β‖ ^ 2 * ((g - ε) * ‖ψ‖ ^ 2) ≤ ‖β‖ ^ 2 * re ⟪ψ, B ψ⟫_ℂ := by
-      nlinarith
+      nlinarith only [hg, hε, hφn, hφB, h1, h2, hαe]
     exact le_of_mul_le_mul_left hkey (by linarith)
   refine ⟨e, Ω₀, hΩ₀, heig, he0, heε, fun ψ => ?_, hover⟩
   -- Split `ψ` along `Ω₀`.
@@ -206,7 +206,7 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
     ring
   have hwB := horth w hw
   rw [hq, hn]
-  nlinarith [sq_nonneg ‖w‖]
+  nlinarith only [hε, heε, hwB]
 
 end Core
 
@@ -355,7 +355,7 @@ theorem re_inner_sub_eigenvalue_le_of_overlap (hB : (B : E →ₗ[ℂ] E).IsSymm
     (⟪v, B v⟫_ℂ).re - e ≤ 2 * M * δ := by
   have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
   have hdefect : 1 - ‖⟪Ω, v⟫_ℂ‖ ^ 2 ≤ 2 * δ := by
-    nlinarith only [hover, sq_nonneg (1 - ‖⟪Ω, v⟫_ℂ‖)]
+    linarith only [hover, sq_nonneg (1 - ‖⟪Ω, v⟫_ℂ‖)]
   calc (⟪v, B v⟫_ℂ).re - e ≤ M * (1 - ‖⟪Ω, v⟫_ℂ‖ ^ 2) :=
       hB.re_inner_sub_eigenvalue_le_of_norm_sub_le hΩ hv heig hM
     _ ≤ M * (2 * δ) := mul_le_mul_of_nonneg_left hdefect hM0

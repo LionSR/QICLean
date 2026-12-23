@@ -84,7 +84,7 @@ lemma exists_unit_sqrt {β' : ℂ} (hβ' : star β' * β' = 1) :
         _ = star (ω ^ 2) * (ω ^ 2) := by rw [star_pow]; ring
         _ = 1 := by rw [hωsq, hβ']
     exact_mod_cast hC
-  have hn2 : ‖ω‖ ^ 2 = 1 := by nlinarith [sq_nonneg (‖ω‖ ^ 2 - 1), sq_nonneg ‖ω‖]
+  have hn2 : ‖ω‖ ^ 2 = 1 := by nlinarith only [hsq1]
   have hn1 : ‖ω‖ = 1 := by nlinarith [norm_nonneg ω]
   exact ⟨ω, hn1, by rw [hmul, hn2, Complex.ofReal_one], hωsq⟩
 

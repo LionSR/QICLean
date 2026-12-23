@@ -2,11 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-
-These are original integration proofs of the cited mathematical argument. No OpenAI Lean
-proof text is copied or adapted here. The imported Gaussian construction retains its explicit
-source and modification notices in Basic.lean and Covariance.lean.
 -/
 import QICLean.Probability.Gaussian.SourceError
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -27,6 +22,12 @@ fresh samples and corrected-position expansion, `04-compression.tex:338--407,533
 OpenAI/math revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 The branch selector is fixed before sampling. Actual circuit expansion, branch identification,
 and tensor-network assembly remain separate statements.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6). These are original integration proofs of the cited mathematical
+argument. No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction
+retains its explicit source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section
@@ -128,6 +129,7 @@ theorem integrable_selectedBranchDensityCoefficient (k : ℕ) (S : Finset P)
     (l : (p : S) → C p (σ p) × C p (σ p)) :
     Integrable (selectedBranchDensityCoefficient k S σ lam mu i l) (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := independentDensityCoefficient k lam mu i l)
     (integrable_independentDensityCoefficient k lam mu i l)
 
 open Classical in
@@ -141,6 +143,8 @@ theorem integrable_selectedBranchDensityCoefficient_mul_conj (k : ℕ) (S : Fins
     Integrable (fun ω ↦ selectedBranchDensityCoefficient k S σ lam mu i l ω *
       star (selectedBranchDensityCoefficient k S σ lam mu i' l' ω)) (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := fun ω ↦ independentDensityCoefficient k lam mu i l ω *
+      star (independentDensityCoefficient k lam mu i' l' ω))
     (integrable_independentDensityCoefficient_mul_conj k lam mu i i' l l')
 
 open Classical in
@@ -205,6 +209,8 @@ theorem integrable_traceNorm_selectedBranchSourceError (k : ℕ) (S : Finset P)
         (fun b ↦ selectedBranchDensityCoefficient k S σ lam mu b.1 b.2 ω)))
       (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := fun ω ↦ Matrix.traceNorm (Matrix.halfWeightedBlockCombination tau tau' O
+      (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)))
     (integrable_traceNorm_gaussianSourceError k lam mu tau tau' O
       htau htau' htausum htau'sum)
 

@@ -178,7 +178,7 @@ omit [Fintype V] in
 /-- A finite distance to a region is attained at a site of the region. -/
 theorem exists_mem_edist_eq_setEdist (hx : setEdist G S x ≠ ⊤) :
     ∃ y ∈ S, G.edist x y = setEdist G S x := by
-  have hne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun h ↦ hx (by simp [h])
+  have hne : S.Nonempty := Finset.ne_empty_iff_nonempty.mp fun h ↦ hx (by simp [h])
   obtain ⟨y, hy, he⟩ := Finset.exists_mem_eq_inf S hne fun y ↦ G.edist x y
   exact ⟨y, hy, he.symm⟩
 
@@ -534,7 +534,7 @@ theorem edist_pow_mul_ge_of_near {V Γ : Type*} [Group Γ] [MulAction Γ V]
     {k : ℕ} (hk : 1 ≤ k) (hkm : k ≤ m) :
     ((L / 2 : ℕ) : ℕ∞) ≤ G.edist x (e ^ (k * L) • y) := by
   have hkL : L ≤ k * L := Nat.le_mul_of_pos_left L hk
-  have hkn : k * L + L ≤ n := by nlinarith [Nat.mul_le_mul_right L hkm]
+  have hkn : k * L + L ≤ n := by linarith [Nat.mul_le_mul_right L hkm]
   have hc := natAbs_valMinAbs_add_ge_of_near hL hkL hkn (π y - π x) hnear
   have hd := SimpleGraph.natAbs_valMinAbs_sub_le_edist (by decide : 0 < (1 : ℕ))
     π hπ x (e ^ (k * L) • y)

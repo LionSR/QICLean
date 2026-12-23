@@ -415,13 +415,13 @@ private lemma not_lt_of_forall_pos_sq_inv_sq_nonneg {a b : ℝ} (ha : 0 ≤ a)
   by_cases ha0 : a = 0
   · have h2 := h 2 (by norm_num)
     norm_num [ha0] at h2
-    nlinarith
+    linarith
   · have hapos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
     let s : ℝ := (1 + b / a) / 2
     have hspos : 0 < s := by
       dsimp [s]
       field_simp [ha0]
-      nlinarith
+      linarith
     have hs1 : 1 < s := by
       dsimp [s]
       field_simp [ha0]
@@ -429,7 +429,7 @@ private lemma not_lt_of_forall_pos_sq_inv_sq_nonneg {a b : ℝ} (ha : 0 ≤ a)
     have hslt : a * s < b := by
       dsimp [s]
       field_simp [ha0]
-      nlinarith
+      linarith
     let y : ℝ := Real.sqrt s
     have hypos : 0 < y := Real.sqrt_pos.mpr hspos
     have hy2 : y ^ 2 = s := by
@@ -443,7 +443,7 @@ private lemma not_lt_of_forall_pos_sq_inv_sq_nonneg {a b : ℝ} (ha : 0 ≤ a)
     have hneg : (s - 1) * a + (s⁻¹ - 1) * b < 0 := by
       have hmulneg : s * ((s - 1) * a + (s⁻¹ - 1) * b) < 0 := by
         field_simp [hsne]
-        nlinarith [hspos, hs1, hslt]
+        nlinarith only [hs1, hslt]
       exact neg_of_mul_neg_right hmulneg (le_of_lt hspos)
     exact not_le_of_gt hneg hy
 
@@ -529,7 +529,7 @@ private lemma offdiag_re_eq_zero_of_filtering_min {R : Matrix n n ℂ} (hR : R.P
       simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, pow_two]
       ring
   have hb := linear_coeff_eq_zero_of_forall_quadratic_nonneg hdiag_nonneg hquad
-  nlinarith
+  linarith
 
 private lemma offdiag_im_eq_zero_of_filtering_min {R : Matrix n n ℂ} (hR : R.PosSemidef)
     (hmin : ∀ A : Matrix n n ℂ, A.det = 1 →
@@ -555,7 +555,7 @@ private lemma offdiag_im_eq_zero_of_filtering_min {R : Matrix n n ℂ} (hR : R.P
       simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, pow_two]
       ring
   have hb := linear_coeff_eq_zero_of_forall_quadratic_nonneg hdiag_nonneg hquad
-  nlinarith
+  linarith
 
 private lemma diag_re_eq_of_filtering_min {R : Matrix n n ℂ} (hR : R.PosSemidef)
     (hmin : ∀ A : Matrix n n ℂ, A.det = 1 →

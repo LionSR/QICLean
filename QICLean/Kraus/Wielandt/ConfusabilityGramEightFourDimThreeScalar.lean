@@ -695,7 +695,7 @@ private theorem not_hermitian_gram_pencil
       Complex.mul_im]; ring
   have hdetRe_pos : 0 < g₁₁ * g₂₂ - a ^ 2 := by
     have hpos : 0 < ‖α₁ * β₂ - α₂ * β₁‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hdet_ne)
-    nlinarith [hlagrange, sq_nonneg b]
+    linarith [hlagrange, sq_nonneg b]
   let r₁ : ℝ := Real.sqrt g₁₁
   have hr₁_pos : 0 < r₁ := Real.sqrt_pos.mpr hg₁₁_pos
   have hr₁_sq : r₁ ^ 2 = g₁₁ := Real.sq_sqrt hg₁₁_pos.le

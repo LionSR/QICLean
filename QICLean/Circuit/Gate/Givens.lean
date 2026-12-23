@@ -437,7 +437,7 @@ theorem isTwoLevelWord_of_fixesOutside :
       rw [hXW, hYZ, ← Matrix.mul_assoc, Finset.card_insert_of_notMem haT]
       have hlamspec : IsSpecialTwo (diagTwo lam) := Or.inr ⟨lam, hlamn, rfl⟩
       refine ((hW.conjTranspose.mul (IsTwoLevelWord.single hab hlamspec)).mul hZw).mono ?_
-      nlinarith
+      linarith
 
 /-- **Givens decomposition of a special unitary.** Every unitary `X` on `ℂ^ι` with
 `det X = 1` is a product of at most `3 (card ι)²` two-level rotations and phases. -/

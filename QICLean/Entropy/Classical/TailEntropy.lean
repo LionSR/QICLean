@@ -73,7 +73,7 @@ theorem probabilityEntropy_le_sum_mul_neg_log {Z : Type*} [Fintype Z] (p w : Z �
       have := mul_le_mul_of_nonneg_left hlog h.le
       have he : p z * (w z / p z - 1) = w z - p z := by field_simp
       rw [Real.negMulLog]
-      nlinarith
+      linarith
   have := Finset.sum_le_sum fun z (_ : z ∈ (univ : Finset Z)) ↦ hpt z
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hsum] at this
   rw [probabilityEntropy]
@@ -105,7 +105,7 @@ theorem probabilityEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → �
   have h1x : 0 < 1 - x := by linarith
   have hlogx : Real.log x < 0 := Real.log_neg hx0 hx1
   have hlogD : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
-  have hD2 : (3 : ℝ) ≤ (D : ℝ) ^ 2 - 1 := by nlinarith
+  have hD2 : (3 : ℝ) ≤ (D : ℝ) ^ 2 - 1 := by nlinarith only [hDr]
   have hlogD2 : 0 ≤ Real.log ((D : ℝ) ^ 2 - 1) := Real.log_nonneg (by linarith)
   have hγ0 : ∀ i, 0 ≤ γ i := by
     intro i; simp only [hγ]; split_ifs <;> linarith
@@ -255,7 +255,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hbound := probabilityEntropy_le_of_geometric_tails p hp hsum hK hD hx0 hx1 (fun n ↦ by
     have h := htail n
     rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]
-    rw [hx, ← Real.exp_nat_mul]
+    rw [hx, ← Real.exp_natCast_mul]
     convert h using 2
     push_cast
     ring)
@@ -263,16 +263,16 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hlogx : Real.log x = -(2 / ξ') := by rw [hx, Real.log_exp]
   have hDr : (2 : ℝ) ≤ D := by exact_mod_cast hD
   have hlogD : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
-  have hlogD2 : 0 ≤ Real.log ((D : ℝ) ^ 2 - 1) := Real.log_nonneg (by nlinarith)
+  have hlogD2 : 0 ≤ Real.log ((D : ℝ) ^ 2 - 1) := Real.log_nonneg (by nlinarith only [hDr])
   -- `x / (1 - x) = 1 / (e^{2/ξ'} - 1) ≤ ξ'/2`, since `e^y - 1 ≥ y`.
   have hratio : x / (1 - x) ≤ ξ' / 2 := by
     have he : Real.exp (2 / ξ') * x = 1 := by
       rw [hx, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
     have hey := Real.add_one_le_exp (2 / ξ')
     rw [div_le_iff₀ h1x]
-    have : 2 / ξ' * x ≤ 1 - x := by nlinarith
+    have : 2 / ξ' * x ≤ 1 - x := by nlinarith only [hx0, he, hey]
     have hξ2 : ξ' / 2 * (2 / ξ') = 1 := by field_simp
-    nlinarith
+    nlinarith only [hξ, hx0, this, hξ2]
   have hlogK : Real.log (k * D ^ (2 * (m + 1)) : ℕ) =
       Real.log k + (2 * m + 2) * Real.log D := by
     push_cast
@@ -287,7 +287,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hterm1 : x ^ 2 * (2 * Real.log D) / (1 - x) ≤ ξ' * Real.log D := by
     have : x ^ 2 / (1 - x) ≤ ξ' / 2 := by
       calc x ^ 2 / (1 - x) ≤ x / (1 - x) := by
-            gcongr; nlinarith
+            gcongr; nlinarith only [hx0, hx1]
         _ ≤ ξ' / 2 := hratio
     have := mul_le_mul_of_nonneg_right this (by positivity : 0 ≤ 2 * Real.log D)
     calc x ^ 2 * (2 * Real.log D) / (1 - x) = x ^ 2 / (1 - x) * (2 * Real.log D) := by ring
@@ -299,7 +299,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
     calc 2 / ξ' * (x / (1 - x)) ≤ 2 / ξ' * (ξ' / 2) := by gcongr
       _ = 1 := by field_simp
   have hterm3 : x * Real.log ((D : ℝ) ^ 2 - 1) ≤ Real.log ((D : ℝ) ^ 2 - 1) := by
-    nlinarith
+    nlinarith only [hx1, hlogD2]
   rw [hlogK, hlogx] at hbound
   have hsplit : x * (Real.log ((D : ℝ) ^ 2 - 1) - -(2 / ξ')) +
       x ^ 2 * (2 * Real.log D - -(2 / ξ')) / (1 - x) =
@@ -503,7 +503,7 @@ theorem renyiEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ) (hp :
     (hxα ▸ hconv) (fun n ↦ by
       have h := htail n
       rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       convert h using 2
       push_cast
       ring)

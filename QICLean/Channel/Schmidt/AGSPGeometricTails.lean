@@ -54,10 +54,10 @@ theorem inner_pow_eq_zero_and_norm_sq_le
     ⟪Γ, (A ^ r) v⟫_ℂ = 0 ∧ ‖(A ^ r) v‖ ^ 2 ≤ θ ^ r * ‖v‖ ^ 2 := by
   induction r with
   | zero =>
-    simpa only [pow_zero, Module.End.one_apply, one_mul] using
+    simpa only [pow_zero, one_apply_eq_self, one_mul] using
       And.intro hv (le_rfl : ‖v‖ ^ 2 ≤ ‖v‖ ^ 2)
   | succ r ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     refine ⟨(hperp _ ih.1).1, (hperp _ ih.1).2.trans ?_⟩
     simpa only [pow_succ', mul_assoc] using mul_le_mul_of_nonneg_left ih.2 hθ
 
@@ -101,7 +101,7 @@ theorem one_sub_kyFanNorm_le_of_orthogonal_decomposition
     simpa only [hoverlap, hnorm] using normSq_inner_le_kyFanNorm_mul_normSq Γ χ hk hrank
   apply (le_div_iff₀ (pow_pos (norm_pos_iff.mpr ha) 2)).2
   have hlast := mul_le_mul_of_nonneg_right hFle (sq_nonneg ‖v‖)
-  nlinarith only [hbound, hlast]
+  linarith only [hbound, hlast]
 
 open Classical in
 /-- The descending Schmidt probabilities of the original fixed unit vector have
@@ -148,7 +148,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
   have hθpos : 0 < θ := by dsimp [θ]; positivity
   have hδ : δ ≤ θ := by
     apply (le_div_iff₀ (by positivity : 0 < 2 * (D : ℝ))).2
-    nlinarith only [htradeoff]
+    linarith only [htradeoff]
   have hperpθ : ∀ ψ : EuclideanSpace ℂ (m × n),
       ‖ψ‖ = 1 → ⟪Γ, ψ⟫_ℂ = 0 →
         ⟪Γ, Matrix.toEuclideanLin K ψ⟫_ℂ = 0 ∧
@@ -179,7 +179,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
       (𝕜 := ℂ) (a • Γ) v (by simp only [inner_smul_left, hv, mul_zero])
     have hn : 1 = ‖a • Γ‖ ^ 2 + ‖v‖ ^ 2 := by
       simpa only [← hdecomp, hφunit, one_pow, pow_two, one_mul] using hpyth
-    nlinarith only [hn, sq_nonneg ‖a • Γ‖]
+    linarith only [hn, sq_nonneg ‖a • Γ‖]
   let A : Module.End ℂ (EuclideanSpace ℂ (m × n)) := toEuclideanLin K
   let r : ℕ := 2 + i
   let χ := (A ^ r) φ
@@ -187,7 +187,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
   obtain ⟨hzorth, hznorm⟩ := LinearMap.inner_pow_eq_zero_and_norm_sq_le A Γ hθpos.le
     (perpendicular_shrinking_homogeneous A Γ θ hperpθ) v hv r
   have hfixpow : (A ^ r) Γ = Γ := by
-    simpa only [Module.End.pow_apply] using Function.iterate_fixed hfix r
+    simpa only [pow_apply_eq_iterate] using Function.iterate_fixed hfix r
   have hχdecomp : χ = a • Γ + z := by
     dsimp only [χ, z]
     rw [hdecomp, map_add, map_smul, hfixpow]
@@ -288,7 +288,7 @@ theorem sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap
     have hpyth := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
       (𝕜 := ℂ) (a • Γ) v (by simp only [inner_smul_left, hv, mul_zero])
     rw [← hdecomp, hφ, norm_smul, hΓ, mul_one] at hpyth
-    nlinarith
+    linarith
   have hnonneg : 0 ≤ 1 - ‖a‖ ^ 2 := by rw [← hvnorm]; positivity
   let A : Module.End ℂ (EuclideanSpace ℂ (m × n)) := toEuclideanLin K
   let χ := (A ^ j) φ
@@ -296,7 +296,7 @@ theorem sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap
   obtain ⟨hzorth, hznorm⟩ := LinearMap.inner_pow_eq_zero_and_norm_sq_le A Γ hδ
     (perpendicular_shrinking_homogeneous A Γ δ hperp) v hv j
   have hfixpow : (A ^ j) Γ = Γ := by
-    simpa only [Module.End.pow_apply] using Function.iterate_fixed hfix j
+    simpa only [pow_apply_eq_iterate] using Function.iterate_fixed hfix j
   have hχdecomp : χ = a • Γ + z := by
     dsimp only [χ, z]
     rw [hdecomp, map_add, map_smul, hfixpow]

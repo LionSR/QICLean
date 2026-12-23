@@ -119,7 +119,7 @@ theorem IsPolylogAsymptoticBy.trans_add {Q₁ Q₂ Q : ℕ → ℕ → ℝ → P
   have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
     le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
   push_cast
-  nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left k₁ k₂)) hC₁,
+  linarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left k₁ k₂)) hC₁,
     mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_right k₁ k₂)) hC₂]
 
 /-- Composition of polylogarithmic asymptotic conversions when depths take their maximum and

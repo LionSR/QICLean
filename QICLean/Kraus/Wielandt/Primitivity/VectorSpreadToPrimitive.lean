@@ -442,7 +442,7 @@ private theorem norm_tracePairBilin_le [NeZero D]
                   (Matrix.single p.fst p.snd (1 : ℂ))
                 have hsing := linftyOp_norm_single_le p.fst p.snd
                 have hΦx : ‖Φ (Matrix.single p.fst p.snd (1 : ℂ))‖ ≤ ‖Φ‖ :=
-                  le_trans hop (by nlinarith [norm_nonneg Φ])
+                  le_trans hop (by nlinarith only [hsing, norm_nonneg Φ])
                 exact le_trans
                   (mul_le_mul_of_nonneg_right
                     (mul_le_mul_of_nonneg_left hΦx (norm_nonneg _))

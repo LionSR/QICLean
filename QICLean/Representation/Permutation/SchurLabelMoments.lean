@@ -310,7 +310,7 @@ theorem log_centered_labelEntropy_moments_le (hρ : ρ.PosSemidef) (htr : ρ.tra
   have hsmall : 2 * u ≤ 1 := by linarith [min_le_right c₀ (1 : ℝ)]
   have hdouble : 2 * u ≤ c₀ / Real.sqrt ℬ := by
     apply (le_div_iff₀ hsqrtpos).mpr
-    nlinarith [min_le_left c₀ (1 : ℝ)]
+    linarith [min_le_left c₀ (1 : ℝ)]
   have hplusrange : |u| ≤ c₀ / Real.sqrt ℬ := by
     rw [abs_of_nonneg hu]
     linarith
@@ -386,7 +386,7 @@ theorem log_centered_labelEntropy_moments_uniform
       Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k])
     have hpoly : 0 ≤ ((Fintype.card Ω : ℝ) ^ 2 / 2) * Real.log ((k : ℝ) + 1) :=
       mul_nonneg (by positivity) hlog
-    nlinarith
+    linarith
   · simpa only [abs_of_nonpos (le_of_lt (lt_of_not_ge ht0)), Complex.ofReal_neg,
       neg_neg, neg_sq] using hminus
 

@@ -41,7 +41,7 @@ variable {m n m' n' : Type*} [Fintype m] [Fintype n] [Fintype m'] [Fintype n'] [
 theorem l2_opNorm_le_one_of_conjTranspose_mul_self_le_one {A : Matrix m n ℂ}
     (h : ‖Aᴴ * A‖ ≤ 1) : ‖A‖ ≤ 1 := by
   rw [l2_opNorm_conjTranspose_mul_self] at h
-  nlinarith [norm_nonneg A]
+  nlinarith only [h]
 
 /-- An isometry `Aᴴ A = 1` is a contraction. -/
 theorem IsIsometry.l2_opNorm_le_one {A : Matrix m n ℂ} (hA : A.IsIsometry) : ‖A‖ ≤ 1 :=
@@ -149,7 +149,7 @@ theorem l2_opNorm_schmidtDiagonal_le_one {κ : Type*} [Fintype κ] [DecidableEq 
       _ ≤ ∑ α, ‖⟪ψ α, v⟫_ℂ‖ ^ 2 := by
           refine Finset.sum_le_sum fun α _ ↦ ?_
           have : ‖O α‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) (hO α)
-          nlinarith [sq_nonneg ‖⟪ψ α, v⟫_ℂ‖]
+          nlinarith only [this]
       _ ≤ ‖v‖ ^ 2 := Orthonormal.sum_inner_products_le v hψ
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq
 

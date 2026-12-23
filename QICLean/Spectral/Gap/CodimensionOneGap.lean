@@ -118,7 +118,7 @@ theorem exists_ground_gap_of_orthogonal_lower {E : Type*}
     have hα : ‖α‖ ^ 2 * e' ≤ ‖α‖ ^ 2 * a :=
       mul_le_mul_of_nonneg_left (he'e.trans hea.le) (sq_nonneg _)
     have hkey : ‖β‖ ^ 2 * (a * ‖x‖ ^ 2) ≤ ‖β‖ ^ 2 * (⟪x, K x⟫_ℂ).re := by
-      nlinarith
+      linarith
     exact le_of_mul_le_mul_left hkey (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hβ))
   refine ⟨e', φ, hφ, heig, he'0, he'e, ?_, hφorth⟩
   intro x
@@ -140,7 +140,7 @@ theorem exists_ground_gap_of_orthogonal_lower {E : Type*}
   have hlow := hφorth w hw
   rw [hn, hq]
   change (a - e') * (‖α‖ ^ 2 + ‖w‖ ^ 2 - ‖α‖ ^ 2) ≤ _
-  nlinarith
+  linarith
 end
 
 end
@@ -184,7 +184,7 @@ theorem norm_orthogonal_component_le_residual {E : Type*}
     have hselfw : (⟪w, w⟫_ℂ).re = ‖w‖ ^ 2 := by
       simpa only [RCLike.re_to_complex] using inner_self_eq_norm_sq (𝕜 := ℂ) w
     rw [inner_sub_right, inner_smul_right, Complex.sub_re, re_ofReal_mul, hselfw]
-    nlinarith
+    linarith
   have hupper : (⟪w, K w - (e : ℂ) • w⟫_ℂ).re ≤
       ‖w‖ * ‖K z - (e : ℂ) • z‖ := by
     calc
@@ -199,9 +199,9 @@ theorem norm_orthogonal_component_le_residual {E : Type*}
     exact div_nonneg (norm_nonneg _) hden.le
   apply (le_div_iff₀ hden).mpr
   have hmul : ‖w‖ * ((a - e) * ‖w‖) ≤ ‖w‖ * ‖K z - (e : ℂ) • z‖ := by
-    nlinarith
+    linarith
   have h := le_of_mul_le_mul_left hmul (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hw0))
-  nlinarith
+  linarith
 
 /-- An approximate eigenvector and its distance to a unit target give a
 phase-aligned squared-distance estimate for the actual ground vector.

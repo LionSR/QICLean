@@ -236,7 +236,7 @@ theorem chebyshev_tail_le {R : α → ℝ}
       have : (N : ℝ) * μ ≤ (N : ℝ) * m := mul_le_mul_of_nonneg_left hμ hNpos.le
       linarith
     have hsq : ((N : ℝ) * ε) ^ 2 ≤ (∑ t : Fin N, g (ω t)) ^ 2 := by
-      nlinarith [mul_pos hNpos hε]
+      nlinarith only [hneg, mul_pos hNpos hε]
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_left hsq (Finset.prod_nonneg fun t _ ↦ hR0 (ω t))
   have hsum : ((N : ℝ) * ε) ^ 2 * ∑ ω ∈ bad, ∏ t : Fin N, R (ω t) ≤
@@ -252,7 +252,7 @@ theorem chebyshev_tail_le {R : α → ℝ}
   rw [le_div_iff₀ (mul_pos hNpos (sq_pos_of_pos hε))]
   have hmul : (∑ ω ∈ bad, ∏ t : Fin N, R (ω t)) * ((N : ℝ) * ε ^ 2) * (N : ℝ) =
       ((N : ℝ) * ε) ^ 2 * ∑ ω ∈ bad, ∏ t : Fin N, R (ω t) := by ring
-  nlinarith
+  nlinarith only [hNpos, hsum]
 
 /-- The logarithmic ratio of `p` to the tilted weight `p ^ s r ^ (1 - s) / q`. -/
 private theorem log_div_tilt_left {p r q s : ℝ} (hp : 0 < p) (hr : 0 < r) (hq : 0 < q) :

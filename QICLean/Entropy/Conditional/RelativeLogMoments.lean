@@ -279,10 +279,10 @@ theorem conditional_relative_log_mgf_le
       (∑ v, w v * Real.exp (-L v)) ≤ Real.exp (Real.log (Fintype.card X : ℝ)) := by
     simpa only [Real.exp_log (lt_of_lt_of_le zero_lt_one hD)] using And.intro hpos hneg
   have hpar : |b| ≤ (1 : ℝ) / 2 ∧ |b| * Real.log (Fintype.card X : ℝ) ≤ 1 := by
-    constructor <;> nlinarith only [hsmall, abs_nonneg b, mul_nonneg (abs_nonneg b) hl]
+    constructor <;> linarith only [hsmall, abs_nonneg b, mul_nonneg (abs_nonneg b) hl]
   have hcoef : 3 * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32) ≤
       (256 * Real.exp 1 + 512) * (1 + Real.log (Fintype.card X : ℝ)) ^ 2 := by
-    nlinarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
+    linarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
       mul_nonneg (Real.exp_nonneg 1) hl,
       mul_nonneg (Real.exp_nonneg 1) (sq_nonneg (Real.log (Fintype.card X : ℝ)))]
   have htilt : (∑ v, w v * ((L v) ^ 2 * Real.exp (|b * L v|))) ≤
@@ -293,7 +293,7 @@ theorem conditional_relative_log_mgf_le
         hpar.1 hpar.2).trans (show
           16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32 ≤
             (256 * Real.exp 1 + 512) * (1 + Real.log (Fintype.card X : ℝ)) ^ 2 from by
-          nlinarith only [hcoef,
+          linarith only [hcoef,
             mul_nonneg (Real.exp_nonneg 1) (sq_nonneg (Real.log (Fintype.card X : ℝ)))])
   have hmgf : (∑ v, w v * Real.exp (b * L v)) ≤
       Real.exp (b * (∑ v, w v * L v) +
@@ -316,7 +316,7 @@ theorem conditional_relative_log_mgf_le
   refine ⟨(Real.log_le_iff_le_exp hMpos).2
     (hmgf.trans (Real.exp_le_exp.mpr ?_)), htilt⟩
   rw [hmean]
-  nlinarith only [mul_le_mul_of_nonneg_left hcoef (sq_nonneg b)]
+  linarith only [mul_le_mul_of_nonneg_left hcoef (sq_nonneg b)]
 
 /-- The conditional Schatten quantity formed with the actual completed marginal
 is positive and has the logarithmic entropy bound. The numerical constants are
@@ -415,7 +415,7 @@ theorem conditional_schatten_log_le
   have hsmall' : (2 * a / (1 - 2 * a)) * Real.log (Fintype.card X : ℝ) ≤ 1 := by
     rw [div_mul_eq_mul_div]
     apply (div_le_iff₀ (show 0 < 1 - 2 * a by linarith only [ha8])).mpr
-    nlinarith only [hsmall]
+    linarith only [hsmall]
   let hA : (ConditionalMovement.ConditionalCollision.density W).IsHermitian :=
     (ConditionalMovement.ConditionalCollision.density_pos W).isHermitian
   let P := ConditionalMovement.SupportedCurve.power hA.eigenvectorUnitary hA.eigenvalues
@@ -480,10 +480,10 @@ theorem conditional_schatten_log_le
     simpa only [hZeq] using Real.rpow_pos_of_pos hG (1 - 2 * a)
   have hcoef : 3 * (2 * a) ^ 2 / (1 - 2 * a) ≤ 16 * a ^ 2 :=
     (div_le_iff₀ (show 0 < 1 - 2 * a by linarith only [ha8])).mpr
-      (by nlinarith only [mul_nonneg (sq_nonneg a) (sub_nonneg.mpr ha8)])
+      (by linarith only [mul_nonneg (sq_nonneg a) (sub_nonneg.mpr ha8)])
   have hHle : 16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32 ≤
       (16 * Real.exp 1 + 32) * (1 + Real.log (Fintype.card X : ℝ)) ^ 2 := by
-    nlinarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
+    linarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
       mul_nonneg (Real.exp_nonneg 1) hl]
   have hrem : 3 * (2 * a) ^ 2 / (1 - 2 * a) *
       (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32) ≤

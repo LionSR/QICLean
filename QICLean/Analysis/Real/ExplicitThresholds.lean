@@ -156,7 +156,7 @@ theorem log_pow_le_rpow_div_logPowRate_pow {a x : ℝ} (ha : 0 < a) (hx : 1 ≤ 
   have hexp : logPowRate a k * k ≤ a / 2 := by
     unfold logPowRate
     rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith
+    linarith
   calc log x ^ k ≤ (x ^ logPowRate a k / logPowRate a k) ^ k :=
         pow_le_pow_left₀ (log_nonneg hx) hlog k
     _ = x ^ (logPowRate a k * k) / logPowRate a k ^ k := by

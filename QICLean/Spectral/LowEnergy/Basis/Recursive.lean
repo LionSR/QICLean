@@ -162,7 +162,7 @@ theorem graphDecayKernel_mul_le (G : SimpleGraph V) {γ : ℝ} (hγ : 0 ≤ γ) 
   simp only [graphDecayKernel, hij, hjl, hil, ↓reduceIte]
   rw [← Real.exp_add]
   apply Real.exp_le_exp.mpr
-  nlinarith [mul_le_mul_of_nonneg_left hreal hγ]
+  linarith [mul_le_mul_of_nonneg_left hreal hγ]
 
 /-- Taking square roots `n` times divides the graph exponential rate by `2^n`.
 Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708, with the

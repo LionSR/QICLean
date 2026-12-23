@@ -102,7 +102,7 @@ lemma sq_div_two_le_bernsteinFactor {R θ : ℝ} (hR : 0 < R) (hθ : 0 ≤ θ) :
   unfold bernsteinFactor
   rw [le_div_iff₀ (by positivity)]
   have := sq_div_two_le_exp_sub_sub_one (mul_nonneg hθ hR.le)
-  nlinarith
+  linarith
 
 /-- **Scalar Bernstein bound.** For `R > 0`, `θ ≥ 0` and `x ≤ R`,
 `e^{θx} ≤ 1 + θx + g(θ) x²` with `g(θ) = (e^{θR} - θR - 1) / R²`. This is the scalar
@@ -113,7 +113,7 @@ theorem exp_mul_le_one_add_add_bernsteinFactor_mul_sq {R θ x : ℝ} (hR : 0 < R
   rcases lt_or_ge x 0 with hneg | hpos
   · have h1 := exp_le_one_add_add_sq_div_two_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hθ hneg.le)
     have h2 := sq_div_two_le_bernsteinFactor hR hθ
-    nlinarith [sq_nonneg x]
+    nlinarith only [h1, h2]
   · set s := x / R with hs
     have hs0 : 0 ≤ s := div_nonneg hpos hR.le
     have hs1 : s ≤ 1 := (div_le_one hR).mpr hx
@@ -176,9 +176,9 @@ theorem neg_mul_add_bernsteinFactor_mul_le {R σsq t : ℝ} (hR : 0 < R) (hσ : 
     simp only [mul_zero, add_zero]
     rw [hθ, hD, neg_le_neg_iff, zero_add]
     field_simp
-    nlinarith
+    linarith
   · have hθR : θ * R < 3 := by
-      rw [hθ, div_mul_eq_mul_div, div_lt_iff₀ hDpos]; nlinarith
+      rw [hθ, div_mul_eq_mul_div, div_lt_iff₀ hDpos]; linarith
     have hg := bernsteinFactor_le hR hθ0 hθR
     have h1 : 1 - θ * R / 3 = σsq / D := by rw [hθ, hD]; field_simp; ring
     rw [h1] at hg

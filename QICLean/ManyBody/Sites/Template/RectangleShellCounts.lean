@@ -82,7 +82,7 @@ theorem quotient_interval_card (a b u : ℤ) (hu : 0 < u) (hab : a ≤ b) :
   rw [Int.card_Icc, Int.toNat_of_nonneg (by omega)]
   have ha := Int.lt_ediv_add_one_mul_self a hu
   have hb := Int.ediv_mul_le b (ne_of_gt hu)
-  nlinarith
+  linarith
 
 end ManyBody
 
@@ -165,7 +165,7 @@ theorem _root_.ManyBody.IntRect.card_mixedDyadicIndices_toFinset_le (Q : IntRect
   have hy := ManyBody.quotient_interval_card Q.y₀ Q.y₁ u hu Q.hy
   have hfinal : u * ((ManyBody.mixedDyadicIndices Q.toFinset k).card : ℤ) ≤
       4 * (Q.size : ℤ) + 8 * u := by
-    nlinarith only [hm, hx, hy, Q.width_le_size, Q.height_le_size]
+    linarith only [hm, hx, hy, Q.width_le_size, Q.height_le_size]
   dsimp only [u] at hfinal
   exact_mod_cast hfinal
 
@@ -211,7 +211,7 @@ theorem _root_.ManyBody.IntRect.card_cappedDyadicPartition_shell_at_cap_le
   have hbound : 2 ^ K * (2 ^ K * ((ManyBody.cappedDyadicPartition
       ((Q.dilate j).toFinset \ Q.toFinset) K).filter (fun c ↦ c.1 = K)).card) ≤
       2 ^ K * (24 * Q.size) := by
-    nlinarith only [hcap, harea12, hLbudget]
+    linarith only [hcap, harea12, hLbudget]
   exact Nat.le_of_mul_le_mul_left hbound (by positivity)
 
 /-- The side budget below the cap for the actual partition of a rectangle shell.
@@ -231,12 +231,12 @@ theorem _root_.ManyBody.IntRect.card_cappedDyadicPartition_shell_below_cap_le
   have hdiffWeighted := Nat.mul_le_mul_left (2 ^ (k + 1)) hdiff
   have hparents : 2 ^ (k + 1) * (ManyBody.mixedDyadicIndices
       ((Q.dilate j).toFinset \ Q.toFinset) (k + 1)).card ≤ 32 * Q.size := by
-    nlinarith only [hdiffWeighted, houter, hinner, hj, hscale]
+    linarith only [hdiffWeighted, houter, hinner, hj, hscale]
   have hchildren := ManyBody.card_cappedDyadicPartition_below_cap_le
     ((Q.dilate j).toFinset \ Q.toFinset) K k hk
   rw [pow_succ] at hparents
   have hweightedChildren := Nat.mul_le_mul_left (2 ^ k) hchildren
-  nlinarith only [hweightedChildren, hparents]
+  linarith only [hweightedChildren, hparents]
 
 end ManyBody
 

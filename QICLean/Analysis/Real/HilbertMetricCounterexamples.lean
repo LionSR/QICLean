@@ -178,7 +178,7 @@ theorem projectiveDiameter_lt_top_of_strictlyPositive
     have hle12 : m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖) ≤ M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       have hsq : m₀ * m₀ ≤ M₀ * M₀ := mul_le_mul hM₀ hM₀ hm₀.le hM₀pos.le
-      nlinarith [mul_pos hnx hny]
+      nlinarith only [hsq, mul_pos hnx hny]
     have hfin := finiteProjectiveDistance_le_of_sandwich hC (interior_subset hTx)
       (interior_subset hTy) hTx₀ hTy₀ h1pos hle12 hlo_xy hhi_xy
     have hratio : (M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖)) /

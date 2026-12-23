@@ -53,7 +53,8 @@ theorem cosh_two_pi_mul_add_cos_eq_zero {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 /
     (h0 : 0 ≤ w.im) (h1 : w.im ≤ 1)
     (hψ : cosh (2 * Real.pi * w) + Real.cos (2 * Real.pi * s) = 0) :
     w = ((1 / 2 - s : ℝ) : ℂ) * I ∨ w = ((1 / 2 + s : ℝ) : ℂ) * I := by
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π :=
+    ⟨by nlinarith only [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have hsθ : 0 < Real.sin (2 * π * s) := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
   have hw : (2 * Real.pi * w : ℂ) = ((2 * π * w.re : ℝ) : ℂ) + ((2 * π * w.im : ℝ) : ℂ) * I := by
     conv_lhs => rw [← re_add_im w]
@@ -106,13 +107,13 @@ theorem cosh_two_pi_mul_add_cos_eq_zero {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 /
     have hc2 : Real.cos (2 * π * w.im) ^ 2 = 1 := by
       have := Real.sin_sq_add_cos_sq (2 * π * w.im); rw [hsin] at this; linarith
     have hcθ : Real.cos (2 * π * s) ^ 2 < 1 := by
-      have := Real.sin_sq_add_cos_sq (2 * π * s); nlinarith
+      have := Real.sin_sq_add_cos_sq (2 * π * s); nlinarith only [hsθ, this]
     have hch : 1 ≤ Real.cosh (2 * π * w.re) := Real.one_le_cosh _
     have : (Real.cosh (2 * π * w.re) * Real.cos (2 * π * w.im)) ^ 2 =
         Real.cos (2 * π * s) ^ 2 := by rw [show Real.cosh (2 * π * w.re) *
           Real.cos (2 * π * w.im) = -Real.cos (2 * π * s) by linarith]; ring
     rw [mul_pow, hc2, mul_one] at this
-    nlinarith
+    nlinarith only [hcθ, hch, this]
 
 /-- **Local form of a simple pole.** If `φ` and `ψ` are entire, `ψ p = 0` and
 `ψ'(p) ≠ 0`, then `φ/ψ - (φ(p)/ψ'(p)) (w - p)⁻¹` agrees near `p` (away from `p`) with a
@@ -229,7 +230,7 @@ noncomputable def residueCoeff (s z : ℝ) (p : ℂ) : ℂ :=
 theorem two_pi_I_mul_residues {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) (z : ℝ) :
     2 * Real.pi * I * (residueCoeff s z (pole₁ s) + residueCoeff s z (pole₂ s)) =
       cexp (-((1 / 2 - s : ℝ) * z)) - cexp (-((1 / 2 + s : ℝ) * z)) := by
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have hS : (Real.sin (2 * Real.pi * s) : ℂ) ≠ 0 := by
     exact_mod_cast (sin_pos_of_pos_of_lt_pi hθ.1 hθ.2).ne'
   have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast pi_ne_zero
@@ -263,7 +264,7 @@ theorem rectBoundaryIntegral_fourierIntegrand {s : ℝ} (hs : s ∈ Ioo (0 : ℝ
     rectBoundaryIntegral (fourierIntegrand s z) (-(R : ℂ)) (R + I) =
       cexp (-((1 / 2 - s : ℝ) * z)) - cexp (-((1 / 2 + s : ℝ) * z)) := by
   have hne := pole₁_ne_pole₂ hs
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have hS : (Real.sin (2 * Real.pi * s) : ℂ) ≠ 0 := by
     exact_mod_cast (sin_pos_of_pos_of_lt_pi hθ.1 hθ.2).ne'
   have hp₁im : (pole₁ s).im = 1 / 2 - s := by simp [pole₁]
@@ -384,7 +385,7 @@ theorem abs_sinh_le_norm_cosh (a b : ℝ) : |Real.sinh a| ≤ ‖cosh ((a : ℂ)
     add_im, mul_im, zero_add, add_zero]
   have h1 := Real.cosh_sq a
   have h2 := Real.sin_sq_add_cos_sq b
-  nlinarith [sq_nonneg (Real.cos b), sq_nonneg (Real.sinh a)]
+  nlinarith only [h1, h2]
 
 /-- The density is periodic with period `i`. -/
 theorem densityDenom_add_I (s : ℝ) (w : ℂ) : densityDenom s (w + I) = densityDenom s w := by

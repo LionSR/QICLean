@@ -79,7 +79,7 @@ private theorem norm_sub_sq_of_unit_left {a c : ℂ} (ha : ‖a‖ = 1) :
   rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
   simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
     Complex.conj_re, Complex.conj_im] at *
-  nlinarith
+  linarith
 
 private theorem sum_mul_re_conj_mul_eq (v : ι → ℂ) {p : ι → ℝ} {z c : ℂ}
     (hp : ∑ i, p i • v i = z) :
@@ -166,7 +166,7 @@ theorem exists_unit_phase_smallest_enclosing_disk [Finite ι] [Nonempty ι] {v :
       (one_sub_norm_sq_add_displacement_le_of_unit_enclosing_disk hv hz hc)
   · have hh := one_sub_norm_sq_add_displacement_le_of_unit_enclosing_disk hv hz hc
     rw [Real.sq_sqrt hnonneg] at hh
-    have hh' : ‖c - z‖ = 0 := by nlinarith [sq_nonneg ‖c - z‖]
+    have hh' : ‖c - z‖ = 0 := by nlinarith only [hh]
     exact sub_eq_zero.mp (norm_eq_zero.mp hh')
 
 private theorem sum_mul_im_conj_mul_eq (v : ι → ℂ) {p : ι → ℝ} {z c : ℂ}
@@ -265,7 +265,7 @@ private theorem half_chord_sq_eq_of_unit {a b : ℂ}
   have h := parallelogram_law_with_norm ℂ a b
   rw [ha, hb] at h
   rw [norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
-  nlinarith
+  linarith
 
 omit [Fintype ι] in
 /-- When zero is outside the hull, the enclosing radius is half the
@@ -293,7 +293,7 @@ theorem exists_longest_chord_of_unit_convexHull_minimum [Finite ι] {v : ι → 
     have hnorm := hmin hm
     have hnormSq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
     have hkl := half_chord_sq_eq_of_unit (hv k) (hv l)
-    nlinarith [norm_nonneg (v k - v l), norm_nonneg (v i - v j)]
+    nlinarith only [hij_sq, hnormSq, hkl, norm_nonneg (v i - v j)]
 
 omit [Fintype ι] in
 /-- The smallest enclosing radius of finitely many unit phases equals one

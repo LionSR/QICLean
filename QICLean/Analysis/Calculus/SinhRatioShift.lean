@@ -43,13 +43,13 @@ theorem cos_mul_cosh_le_norm_densityDenom (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) {w 
     (hw : |w.im| ≤ s / 2) :
     Real.cos (π * s) * Real.cosh (2 * π * w.re) ≤ ‖densityDenom (s / 2) w‖ := by
   have hcpos : 0 < Real.cos (π * s) := Real.cos_pos_of_mem_Ioo
-    ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+    ⟨by nlinarith only [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
   have hw' : (2 * (Real.pi : ℂ) * w) = ((2 * π * w.re : ℝ) : ℂ) + ((2 * π * w.im : ℝ) : ℂ) * I := by
     conv_lhs => rw [← re_add_im w]
     push_cast; ring
   have hcosb : Real.cos (π * s) ≤ Real.cos (2 * π * w.im) := by
     rw [← Real.cos_abs (2 * π * w.im), abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * π)]
-    refine Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (by nlinarith [pi_pos, hs.2]) ?_
+    refine Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (by nlinarith only [pi_pos, hs.2]) ?_
     nlinarith [pi_pos]
   have hre : (densityDenom (s / 2) w).re =
       Real.cosh (2 * π * w.re) * Real.cos (2 * π * w.im) + Real.cos (π * s) := by
@@ -58,7 +58,7 @@ theorem cos_mul_cosh_le_norm_densityDenom (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) {w 
     ring_nf
   calc Real.cos (π * s) * Real.cosh (2 * π * w.re)
       ≤ Real.cosh (2 * π * w.re) * Real.cos (2 * π * w.im) + Real.cos (π * s) := by
-        nlinarith [Real.one_le_cosh (2 * π * w.re)]
+        nlinarith only [hcpos, hcosb, Real.one_le_cosh (2 * π * w.re)]
     _ = (densityDenom (s / 2) w).re := hre.symm
     _ ≤ ‖densityDenom (s / 2) w‖ := re_le_norm _
 
@@ -68,7 +68,7 @@ theorem norm_sinhRatioDensity_half_le (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) {w : �
     ‖sinhRatioDensity (s / 2) w‖ ≤
       Real.sin (π * s) / Real.cos (π * s) * Real.sinhRatioDensity (1 / 4) w.re := by
   have hcpos : 0 < Real.cos (π * s) := Real.cos_pos_of_mem_Ioo
-    ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+    ⟨by nlinarith only [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
   have hspos : 0 < Real.sin (π * s) :=
     Real.sin_pos_of_pos_of_lt_pi (by nlinarith [pi_pos, hs.1]) (by nlinarith [pi_pos, hs.2])
   have hm : Real.sinhRatioDensity (1 / 4) w.re = (Real.cosh (2 * π * w.re))⁻¹ := by
@@ -168,7 +168,7 @@ theorem integral_exp_mul_sinhRatioDensity_shift (hs : s ∈ Ioo (0 : ℝ) (1 / 2
           rw [← Real.cosh_abs, abs_mul, abs_of_pos h2π, abs_mul, hτ, one_mul]
         rw [hc]
         have := Real.self_le_sinh_iff.mpr (by positivity : (0 : ℝ) ≤ 2 * π * |R|)
-        nlinarith [Real.sinh_lt_cosh (2 * π * |R|), le_abs_self R]
+        nlinarith only [h2π, this, Real.sinh_lt_cosh (2 * π * |R|), le_abs_self R]
       have h2 : Tendsto (fun R : ℝ ↦ Real.sinhRatioDensity (1 / 4) (τ * R)) atTop (𝓝 0) := by
         have : (fun R : ℝ ↦ Real.sinhRatioDensity (1 / 4) (τ * R)) =
             fun R ↦ (Real.cosh (2 * π * (τ * R)))⁻¹ := by

@@ -208,6 +208,7 @@ import QICLean.Analysis.Calculus.LiebScalarIntegral
 import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 import QICLean.Analysis.Calculus.MatrixFrameDeriv
 import QICLean.Analysis.Calculus.MatrixLinearODE
+import QICLean.Analysis.Calculus.MonotoneGronwall
 import QICLean.Analysis.Calculus.NeumannInverse
 import QICLean.Analysis.Calculus.RectangleSimplePoles
 import QICLean.Analysis.Calculus.SinhRatioDensity
@@ -265,6 +266,7 @@ import QICLean.Analysis.FilterFunction.Decay
 import QICLean.Analysis.FilterFunction.Inversion
 import QICLean.Analysis.FilterFunction.Kernel
 import QICLean.Analysis.FilterFunction.Profile
+import QICLean.Analysis.FixedPoint.BrouwerEuclidean
 import QICLean.Analysis.FixedPoint.BrouwerProduct
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 import QICLean.Analysis.FixedPoint.DensityRetract
@@ -501,6 +503,7 @@ import QICLean.Analysis.Real.RecurrenceAmplification
 import QICLean.Analysis.Real.RenyiSlack
 import QICLean.Analysis.Real.SampleCount
 import QICLean.Analysis.Real.ScaleRecurrence
+import QICLean.Analysis.Real.SinhIntegral
 import QICLean.Analysis.Real.SoftTruncation
 import QICLean.Analysis.Real.StretchedBallKernel
 import QICLean.Analysis.Real.StretchedExponentialSummability

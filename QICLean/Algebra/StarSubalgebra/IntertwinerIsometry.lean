@@ -171,7 +171,7 @@ theorem exists_pos_smul_inner_of_intertwiner_ne_zero
   have hvalℝ : ‖f x₀‖ ^ 2 = c * ‖x₀‖ ^ 2 := by exact_mod_cast hval
   have hfpos : (0 : ℝ) < ‖f x₀‖ ^ 2 := by positivity
   have hxpos : (0 : ℝ) < ‖x₀‖ ^ 2 := by positivity
-  nlinarith [hvalℝ, hfpos, hxpos]
+  nlinarith only [hvalℝ, hfpos]
 
 end StarSubalgebra
 

@@ -625,7 +625,7 @@ theorem log_orderedNorm_exp_quadratic_near_zero [∀ v, Nonempty (X v)] {A B C :
       ≤ Real.log (1 + K₀ * t ^ 2) := Real.log_le_log hpos hU_ord
     _ ≤ (1 + K₀ * t ^ 2) - 1 := Real.log_le_sub_one_of_pos (by positivity)
     _ = K₀ * t ^ 2 := by ring
-    _ ≤ (K₀ + 1) * t ^ 2 := by nlinarith [sq_nonneg t]
+    _ ≤ (K₀ + 1) * t ^ 2 := by linarith [sq_nonneg t]
 
 end IntegrandProperties
 

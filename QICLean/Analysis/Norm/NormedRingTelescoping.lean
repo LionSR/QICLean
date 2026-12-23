@@ -214,10 +214,10 @@ arXiv:2307.01696, eq. (S9) and Lemma 1'(i), into their `O((N/q) e^{-γ q/ξ})` f
 theorem le_mul_of_le_mul_exp_of_le {C B v y : ℝ} (hC : 0 ≤ C) (hB : 0 ≤ B) (hy : 0 ≤ y)
     (h₁ : v ≤ C * y * Real.exp (C * y)) (h₂ : v ≤ B) : v ≤ (C * Real.exp C + B) * y := by
   rcases le_or_gt y 1 with hy1 | hy1
-  · have hexp : Real.exp (C * y) ≤ Real.exp C := Real.exp_le_exp.2 (by nlinarith)
+  · have hexp : Real.exp (C * y) ≤ Real.exp C := Real.exp_le_exp.2 (by nlinarith only [hC, hy1])
     calc v ≤ C * y * Real.exp (C * y) := h₁
       _ ≤ C * y * Real.exp C := by gcongr
-      _ ≤ (C * Real.exp C + B) * y := by nlinarith [Real.exp_pos C]
+      _ ≤ (C * Real.exp C + B) * y := by nlinarith only [hB, hy]
   · have : 0 ≤ C * Real.exp C * y := by positivity
     nlinarith
 
@@ -346,7 +346,7 @@ theorem tendsto_norm_comp_three_sub_zero_of_bounds
   refine squeeze_zero' (Filter.Eventually.of_forall fun i => norm_nonneg _) ?_ hUpper
   filter_upwards [hBound] with i hi
   refine (norm_comp_three_sub_le (A i) (a i) (B i) (b i) (C i) (c i)).trans ?_
-  nlinarith [mul_le_mul_of_nonneg_left hi.1 (norm_nonneg (A i - a i)),
+  linarith [mul_le_mul_of_nonneg_left hi.1 (norm_nonneg (A i - a i)),
     mul_le_mul_of_nonneg_left hi.2.1 (norm_nonneg (B i - b i)),
     mul_le_mul_of_nonneg_right hi.2.2 (norm_nonneg (C i - c i))]
 end ContinuousLinearMap

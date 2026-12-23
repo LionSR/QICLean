@@ -148,10 +148,10 @@ theorem eq_or_eq_or_eq_of_re_eq_of_normSq_eq (x y z : ℂ) (hxy : x.re = y.re) (
     (hxzN : Complex.normSq x = Complex.normSq z) : x = y ∨ x = z ∨ y = z := by
   have him : x.im ^ 2 = y.im ^ 2 := by
     simp only [Complex.normSq_apply, hxy] at hxyN
-    nlinarith
+    linarith
   have himz : x.im ^ 2 = z.im ^ 2 := by
     simp only [Complex.normSq_apply, hxz] at hxzN
-    nlinarith
+    linarith
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp him with h | h <;>
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp himz with h' | h' <;>
     simp_all [Complex.ext_iff]
@@ -183,7 +183,7 @@ theorem eq_zero_or_eq_zero_of_three_unit_affine_values (a b u v w : ℂ)
       (star_injective.ne huv) (star_injective.ne huw) (star_injective.ne hvw)
     all_goals
       simp only [mul_assoc, Complex.star_def]
-      nlinarith
+      linarith
   simpa using mul_eq_zero.mp hlin
 
 /-- For a unit-modulus factorization `a i + b i * t j`, either every row has only one
@@ -278,7 +278,7 @@ lemma exists_window_le_norm_sum_mul_pow {K : ℕ} {μ : Fin K → ℂ}
     simpa [dist_eq_norm] using this
   have hWb' : ‖a‖ / ((C : ℝ) + 1) ≤ ‖W b‖ := by
     rw [div_le_iff₀ (by positivity)]
-    nlinarith [norm_nonneg (W b), NNReal.coe_nonneg C]
+    linarith [norm_nonneg (W b), NNReal.coe_nonneg C]
   by_contra hcon
   simp only [not_exists, not_le] at hcon
   have hlt : ‖W b‖ < ‖a‖ / ((C : ℝ) + 1) := by

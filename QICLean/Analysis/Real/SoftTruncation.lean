@@ -223,7 +223,7 @@ lemma softTruncation_remainder_le_exp (m : ℕ) (hm : 0 < m)
   have hmR : 0 < (m : ℝ) := Nat.cast_pos.mpr hm
   have hw (s : ℝ) (hs : 0 < s) (z : ℝ) : z ≤ (1 / s) * exp (s * z) := by
     rw [one_div_mul_eq_div, le_div_iff₀ hs]
-    nlinarith [Real.add_one_le_exp (s * z)]
+    linarith [Real.add_one_le_exp (s * z)]
   by_cases hxm : x ≤ (m : ℝ)
   · have hr : 1 - exp (-(x / (m : ℝ))) ≤ exp (-theta / 2) := by
       have hs := Real.exp_le_exp.mpr (neg_le_neg ((div_le_one hmR).mpr hxm))
@@ -244,7 +244,7 @@ lemma softTruncation_remainder_le_exp (m : ℕ) (hm : 0 < m)
     rw [div_div_eq_mul_div, one_mul]
     apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
       (div_nonneg (by norm_num) htheta.le)
-    nlinarith [mul_le_mul_of_nonneg_left (lt_of_not_ge hxm).le htheta.le]
+    linarith [mul_le_mul_of_nonneg_left (lt_of_not_ge hxm).le htheta.le]
 
 /-- Soft truncation is increasing on the nonnegative half-line. This follows
 term by term from the finite series in ALVV, arXiv:1602.08828v2,

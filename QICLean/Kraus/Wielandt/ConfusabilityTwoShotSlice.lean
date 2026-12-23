@@ -459,7 +459,7 @@ private lemma slice_bound_of_rank_six (hD : D ≤ 12) {ι : Type*} [Fintype ι]
   rw [hX6, Nat.sub_sub] at hle
   zify [hBXpos, show 1 ≤ Y.rank by omega, hY2, show (B * X).rank + 2 ≤ 6 by omega,
     show 3 ≤ 3 * Y.rank by omega] at hle ⊢
-  nlinarith
+  linarith
 
 private lemma slice_bound_of_rank_seven_seven (hD : D ≤ 12) {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {X Y : Mat}
@@ -520,7 +520,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_twentySeven (hD : 
   have h54 : X.rank * Y.rank ≤ 54 := by omega
   have hnot5X : X.rank ≠ 5 := fun h5 ↦ by rw [h5] at hineq h54; omega
   have hnot5Y : Y.rank ≠ 5 := fun h5 ↦ by rw [h5] at hineq h54; omega
-  have hlt8 : X.rank ≤ 7 ∨ Y.rank ≤ 7 := by by_contra h; push Not at h; nlinarith
+  have hlt8 : X.rank ≤ 7 ∨ Y.rank ≤ 7 := by by_contra h; push Not at h; nlinarith only [hsum, h1,
+    h2, h]
   have hcases : (X.rank = 6 ∧ 2 ≤ Y.rank) ∨ (Y.rank = 6 ∧ 2 ≤ X.rank) ∨
       (X.rank = 7 ∧ Y.rank = 7) := by
     rcases hlt8 with hx7 | hy7

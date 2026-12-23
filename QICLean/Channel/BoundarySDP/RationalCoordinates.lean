@@ -205,7 +205,7 @@ theorem rationalPositiveTolerance_le {t : ℝ} (ht : 0 < t) :
   have hrecip : 1 / (M : ℝ) ≤ t := by
     rw [div_le_iff₀ hM]
     have := (div_le_iff₀ ht).mp hMt
-    nlinarith
+    linarith
   simpa only [rationalPositiveTolerance, M, Rat.cast_div, Rat.cast_one,
     Rat.cast_natCast] using hrecip
 

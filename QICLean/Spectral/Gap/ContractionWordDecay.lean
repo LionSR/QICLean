@@ -93,7 +93,7 @@ theorem sum_norm_sq_sqrt_one_sub_le (k : ι → Matrix n n ℂ)
   have hsum : (⟪v, toEuclideanLin (∑ i, k i) v⟫_ℂ).re =
       ∑ i, (⟪v, toEuclideanLin (k i) v⟫_ℂ).re := by simp [inner_sum]
   rw [hsum] at hg
-  nlinarith
+  linarith
 
 /-- A gap larger than the number of terms forces the entire excited sector to vanish.
 Thus no upper bound on the gap need be imposed in the final decay assertion. -/

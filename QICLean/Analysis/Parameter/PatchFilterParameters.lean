@@ -141,8 +141,8 @@ theorem regularizedPatchRadiusExponent_bounds
   have hA : 0 ≤ A := by dsimp [A]; positivity
   have hquot : 0 ≤ 2 * p / κ := div_nonneg (by positivity) hκ.le
   have hR₀ : R₀ = 4 / 3 * (A + 1 + 2 * p / κ) := rfl
-  have hpos : 0 < R₀ := by rw [hR₀]; nlinarith
-  have hdom : A ≤ R₀ := by rw [hR₀]; nlinarith
+  have hpos : 0 < R₀ := by rw [hR₀]; linarith
+  have hdom : A ≤ R₀ := by rw [hR₀]; linarith
   refine ⟨hpos, hbase.trans (mul_le_mul_of_nonneg_right hdom hlogL), ?_⟩
   calc
     _ ≤ κ / 2 * (A * Real.log L + Real.log L - 3 * (R₀ * Real.log L) / 4) :=
@@ -163,7 +163,7 @@ theorem mul_rpow_le_succ_rpow_of_le_log {B₀ L α : ℝ} {m : ℕ}
   have hcoef : B₀ / 2 * Real.log L + 1 ≤ (1 + B₀ / 2) * L := by
     have h := mul_le_mul_of_nonneg_left (Real.log_le_self hLpos.le)
       (show 0 ≤ B₀ / 2 by positivity)
-    nlinarith
+    linarith
   calc
     _ ≤ (B₀ / 2 * Real.log L + 1) * L ^ α :=
       mul_le_mul_of_nonneg_right hm (Real.rpow_nonneg hLpos.le α)

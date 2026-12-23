@@ -425,7 +425,7 @@ theorem maximalSchmidtOverlap_eq_kyFanNorm_top (φ : m × n → ℂ)
           = star ψ ⬝ᵥ ψ := by
         rw [EuclideanSpace.inner_eq_star_dotProduct]; exact dotProduct_comm _ _
       rw [hii, hψ]; simp
-    nlinarith [norm_nonneg (WithLp.toLp 2 ψ : EuclideanSpace ℂ (m × n)), h2]
+    nlinarith only [norm_nonneg (WithLp.toLp 2 ψ : EuclideanSpace ℂ (m × n)), h2]
   refine ⟨⟨φ, hφ, schmidtRank_le_left φ, by rw [hφ, norm_one, one_pow]⟩, ?_⟩
   rintro r ⟨ψ, hψnorm, _, rfl⟩
   have hcs : ‖star φ ⬝ᵥ ψ‖ ≤ 1 := by

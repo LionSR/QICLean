@@ -79,7 +79,7 @@ lemma frobenius_norm_pureStateProj_sub_eq_sqrt_two
   change ‖P - Q‖ = Real.sqrt 2
   have hsqrt_sq : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   have hsqrt_nonneg : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
-  nlinarith [norm_nonneg (P - Q)]
+  nlinarith only [hsq, hsqrt_sq, hsqrt_nonneg, norm_nonneg (P - Q)]
 
 /-- The orthogonal-pure-state supremum in Wolf Lemma 8.3 is bounded by the
 Hilbert--Schmidt operator norm with the exact `√d √2` constant used in

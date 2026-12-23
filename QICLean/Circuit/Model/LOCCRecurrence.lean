@@ -390,7 +390,7 @@ private theorem one_sub_scaled_filter_posSemidef {A : Type} [Fintype A] [Decidab
   rw [hexp, Complex.sub_re, ← Complex.ofReal_inv, Complex.re_ofReal_mul]
   have hbound : s⁻¹ * (star v ⬝ᵥ (Kᴴ * K) *ᵥ v).re ≤ (star v ⬝ᵥ v).re := by
     rw [inv_mul_le_iff₀ hs_pos]
-    nlinarith
+    linarith
   linarith
 
 private noncomputable abbrev localFilterKrausFamily {A : Type} [Fintype A] [DecidableEq A]

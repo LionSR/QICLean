@@ -90,7 +90,7 @@ private theorem abs_opConvexKernel_le {x s : ℝ} (hx : 0 ≤ x) (hs : 0 ≤ s) 
         _ = s * x + 1 := by rw [abs_of_nonneg (mul_nonneg hs hxpos.le), abs_one]
     have hmul : x * |s * x - 1| ≤ x * (s * x + 1) :=
       mul_le_mul_of_nonneg_left habs hxpos.le
-    nlinarith [sq_nonneg x]
+    nlinarith only [hx, hs, hmul]
 
 private theorem isOperatorConvexOn_const_mul {I : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
     (hf : IsOperatorConvexOn I f) (hc : 0 ≤ c) :
@@ -716,11 +716,11 @@ theorem not_wolf_thm58_finite_measure_rpow_three_halves :
         measurableSet_Ioi fun y hy ↦ by
           have hy' : 0 < y := hy
           rw [div_le_iff₀ (by linarith)]
-          nlinarith [sq_nonneg x]
+          nlinarith only [hx]
       simpa [setIntegral_const, smul_eq_mul, measureReal_def, M] using hmono
     have hfx := hrep x hx.le
     rw [ha, zero_add] at hfx
-    exact ⟨by nlinarith [sq_nonneg x], by nlinarith⟩
+    exact ⟨by nlinarith [sq_nonneg x], by linarith⟩
   have hdiv_bounds : ∀ x > 0, b ≤ x ^ (1 / 2 : ℝ) ∧ x ^ (1 / 2 : ℝ) ≤ b + (c + M) * x := by
     intro x hx
     have hpow : x ^ (3 / 2 : ℝ) = x * x ^ (1 / 2 : ℝ) := by
@@ -728,7 +728,7 @@ theorem not_wolf_thm58_finite_measure_rpow_three_halves :
       rw [← Real.rpow_add hx]; norm_num
     have ⟨h1, h2⟩ := hbounds x hx
     rw [hpow] at h1 h2
-    exact ⟨by nlinarith, by nlinarith⟩
+    exact ⟨by nlinarith only [hx, h1], by nlinarith⟩
   have hb0 : b = 0 := by
     have hlim_half : Tendsto (fun x : ℝ ↦ x ^ (1 / 2 : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
       have hcont : Continuous (fun x : ℝ ↦ x ^ (1 / 2 : ℝ)) :=

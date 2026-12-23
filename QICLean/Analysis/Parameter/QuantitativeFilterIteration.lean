@@ -93,9 +93,9 @@ theorem word_filter_error_ceil_log_le {delta Delta eta : ℝ}
         filter_trim_contraction_pow_le_exp le_rfl n
       _ ≤ eta / 4 := hexp
   have hs : (1 / 4 : ℝ) ≤ (1 - delta) ^ 2 := by
-    nlinarith only [hdelta, sq_nonneg (1 / 2 - delta)]
+    linarith only [hdelta, sq_nonneg (1 / 2 - delta)]
   apply (div_le_iff₀ (by linarith only [hs] : 0 < (1 - delta) ^ 2)).mpr
-  nlinarith only [hpow, mul_le_mul_of_nonneg_left hs heta0.le]
+  linarith only [hpow, mul_le_mul_of_nonneg_left hs heta0.le]
 
 end Real
 

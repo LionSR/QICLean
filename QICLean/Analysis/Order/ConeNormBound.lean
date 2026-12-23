@@ -254,7 +254,7 @@ theorem norm_sub_le_lowerRatio_sqrt (ha : a ∈ C) (hb : b ∈ C)
   have hs := Real.sq_sqrt (mul_nonneg hx hy)
   have hp := Real.sqrt_nonneg (C.lowerRatio b a * ‖a‖ * (C.lowerRatio a b * ‖b‖))
   have hd := sq_nonneg (C.lowerRatio b a * ‖a‖ - C.lowerRatio a b * ‖b‖)
-  nlinarith
+  nlinarith only [h, hx, hy, hs, hd]
 
 /-- A logarithmic rewrite of the square-root bound in Wolf Eq. (8.69).
 The identification with Hilbert's projective metric in Wolf Eq. (8.67) is

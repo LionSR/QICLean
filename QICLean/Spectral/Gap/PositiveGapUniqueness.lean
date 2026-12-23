@@ -97,7 +97,7 @@ theorem PosSemidef.eq_inner_smul_of_gap {H : Matrix n n ℂ} {E₀ Δ : ℝ}
     simp only [RCLike.re_to_complex, Complex.ofReal_re]
     ring
   have hzero : ‖ψ - ⟪Ω, ψ⟫_ℂ • Ω‖ = 0 := by
-    nlinarith [norm_nonneg (ψ - ⟪Ω, ψ⟫_ℂ • Ω)]
+    nlinarith only [hdiff, hsq]
   exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
 
 /-- With a unit ground eigenvector, a strictly positive global gap identifies the

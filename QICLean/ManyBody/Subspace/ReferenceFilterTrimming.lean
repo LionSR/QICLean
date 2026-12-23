@@ -60,7 +60,7 @@ theorem isCloseTo_prodExt_trimSubspace_after_filter
     Submodule.IsCloseTo ((1 - c / 4) * δ + c * η / 8)
       (Submodule.prodExt (trimSubspace D ξ (fun i ↦ (bS i : _)) m) β) T := by
   have hΔ : 0 ≤ 1 - c := by linarith
-  have hd : 0 < 1 - δ + (1 - c) * δ := by nlinarith [mul_nonneg hΔ hδ0]
+  have hd : 0 < 1 - δ + (1 - c) * δ := by linarith [mul_nonneg hΔ hδ0]
   have hF : 0 ≤ (1 - c) * δ / (1 - δ + (1 - c) * δ) := by positivity
   have hf := (hU.map_of_contract_sharp K hδ0 (by linarith) hΔ hKT hKTo hlow hhigh).mono himage
   have ht := isCloseTo_prodExt_trimSubspace_of_reference_weighted hD hξ hF hε0

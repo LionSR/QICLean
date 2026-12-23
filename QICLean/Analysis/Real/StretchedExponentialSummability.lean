@@ -134,7 +134,7 @@ theorem one_add_pow_mul_exp_neg_rpow_le {b α : ℝ} (hb : 0 < b) (hα : 0 < α)
   rcases le_total u 1 with h1 | h1
   · have : (u + 1) ^ k ≤ 2 ^ k := pow_le_pow_left₀ (by linarith) (by linarith) k
     have he1 : Real.exp (-(b * u ^ α)) ≤ 1 :=
-      Real.exp_le_one_iff.mpr (by have := Real.rpow_nonneg hu α; nlinarith)
+      Real.exp_le_one_iff.mpr (by have := Real.rpow_nonneg hu α; nlinarith only [hb, this])
     calc (u + 1) ^ k * Real.exp (-(b * u ^ α)) ≤ 2 ^ k * 1 :=
           mul_le_mul this he1 he.le (by positivity)
       _ ≤ 2 ^ k * max 1 (m ! / b ^ m) := by gcongr; exact le_max_left _ _
@@ -207,7 +207,7 @@ theorem sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (r₀ N : ℕ) :
         Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) * Real.exp (-(c / 2 * (u : ℝ) ^ α)) := by
       rw [← Real.exp_add]
       refine Real.exp_le_exp.mpr ?_
-      nlinarith
+      nlinarith only [hc, hmax]
     have hdu : (d : ℝ) + 1 ≤ 2 * ((u : ℝ) + 1) := by
       have : d ≤ 2 * u + 1 := by omega
       have : (d : ℝ) ≤ 2 * u + 1 := by exact_mod_cast this

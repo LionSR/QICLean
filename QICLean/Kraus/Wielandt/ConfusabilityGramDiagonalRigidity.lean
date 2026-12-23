@@ -139,7 +139,7 @@ private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module
       exact_mod_cast ha
     have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination hdiag i - hdiag j :
       c 1 * (p i ^ 2 - p j ^ 2) = 0)).resolve_right
-        (sub_ne_zero.mpr (fun h ↦ hij (by nlinarith [hp i, hp j])))
+        (sub_ne_zero.mpr (fun h ↦ hij (by nlinarith only [h, hp i, hp j])))
     have hc0 : c 0 = 0 := by have hi := hdiag i; rw [hc1] at hi; linarith
     fin_cases t; exacts [hc0, hc1]
   let S2 : Submodule ℝ TH := Submodule.span ℝ {⟨1, hI_TH⟩, ⟨P2, hP2_TH⟩}
@@ -499,7 +499,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
       (hdiag_v (fun a ↦ (t a : ℂ)) (by exact_mod_cast htij))
       (hdiag_v (fun a ↦ (((t a)⁻¹ : ℝ) : ℂ)) (by exact_mod_cast congrArg Inv.inv htij))
   have ht_inj : ∀ i j : Fin 3, i ≠ j → t i ≠ t j := fun i j hij h ↦
-    hp_inj i j hij (by nlinarith [hp i, hp j])
+    hp_inj i j hij (by nlinarith only [h, hp i, hp j])
   have hoff : ∀ i j : Fin 3, i ≠ j → H i j ≠ 0 := fun i j hij h0 ↦ by
     obtain ⟨a, _, hHa⟩ := exists_std_eigenvector_of_entry_zero_of_conj_diag_mul_eq_diag
       hHh hd_pos hKeq hij h0
@@ -523,10 +523,10 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
       (∀ j : Fin 3, α * t j ^ 2 + γ * t j + β = 0) → α = 0 ∧ γ = 0 ∧ β = 0 := fun α β γ hq ↦ by
     have h0 := hq 0; have h1 := hq 1; have h2 := hq 2
     have h01 : α * (t 1 + t 0) + γ = 0 :=
-      (mul_eq_zero.mp (by nlinarith : (t 1 - t 0) * (α * (t 1 + t 0) + γ) = 0)).resolve_left
+      (mul_eq_zero.mp (by linarith : (t 1 - t 0) * (α * (t 1 + t 0) + γ) = 0)).resolve_left
         (sub_ne_zero.mpr (ht_inj 1 0 (by decide)))
     have h02 : α * (t 2 + t 0) + γ = 0 :=
-      (mul_eq_zero.mp (by nlinarith : (t 2 - t 0) * (α * (t 2 + t 0) + γ) = 0)).resolve_left
+      (mul_eq_zero.mp (by linarith : (t 2 - t 0) * (α * (t 2 + t 0) + γ) = 0)).resolve_left
         (sub_ne_zero.mpr (ht_inj 2 0 (by decide)))
     have hα : α = 0 := (mul_eq_zero.mp (by linarith : α * (t 2 - t 1) = 0)).resolve_right
       (sub_ne_zero.mpr (ht_inj 2 1 (by decide)))
@@ -587,7 +587,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
       have ha1 : a₁ = 0 := by simp [a₁, hu2]
       simp only [cA, hs1, ha1] at hcA
       exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-        (by nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hv2)]))
+        (by nlinarith only [hcA, sq_pos_of_pos (norm_pos_iff.mpr hv2)]))
     obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue (Pinv * V').mulVecLin
     obtain ⟨v, hveig⟩ := hν.exists_hasEigenvector
     exact hno' v hveig.2 ⟨⟨0, by simp [U', hu1, hu2]⟩, ⟨ν, hveig.apply_eq_smul⟩⟩
@@ -597,7 +597,7 @@ theorem exists_common_eigenvector_of_nonscalar_gramSpan_le_three {T : Submodule 
         have hb0 : b₀ = 0 := by simp [b₀, hv2]
         simp only [cC, hs2, hb0] at hcC
         exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-          (by nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hu2)]))
+          (by nlinarith only [hcC, sq_pos_of_pos (norm_pos_iff.mpr hu2)]))
       obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue U'.mulVecLin
       obtain ⟨v, hveig⟩ := hμ.exists_hasEigenvector
       exact hno' v hveig.2 ⟨⟨μ, hveig.apply_eq_smul⟩, ⟨0, by simp [V', hv0, hv2]⟩⟩

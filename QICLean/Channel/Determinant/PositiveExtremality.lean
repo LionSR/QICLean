@@ -273,7 +273,7 @@ theorem channelDet_transpose_norm_eq_one :
   have hnorm : ‖channelDet R‖ * ‖channelDet R‖ = 1 := by
     rw [← norm_mul, hmul, norm_one]
   change ‖channelDet R‖ = 1
-  nlinarith [norm_nonneg (channelDet R)]
+  nlinarith only [hnorm, norm_nonneg (channelDet R)]
 
 /-- The transpose-conjugation branch in Wolf Theorem 6.1(2) saturates the
 determinant-modulus bound. -/
@@ -386,8 +386,7 @@ theorem channelDet_norm_eq_one_of_inverseOfBijective_isPositiveMap
     channelDet_norm_le_one_of_positive_tracePreserving hPos hTP
   have hInvLe : ‖channelDet (inverseOfBijective T hT)‖ ≤ 1 :=
     channelDet_norm_le_one_of_positive_tracePreserving hInvPos hInvTP
-  nlinarith [norm_nonneg (channelDet T),
-    norm_nonneg (channelDet (inverseOfBijective T hT))]
+  nlinarith only [hnormMul, hTle, hInvLe, norm_nonneg (channelDet T)]
 
 private theorem unitaryChannel_comp_inv
     (U : Matrix.unitaryGroup (Fin d) ℂ) :

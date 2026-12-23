@@ -447,7 +447,7 @@ theorem not_c4_hermitian_middle_of_eq_eight_four {L₁ N₁ : Mat4} {m : Fin 4 �
     have hre := congrArg Complex.re hγ_norm
     simp only [Complex.zero_re, Complex.add_re, Complex.one_re, Complex.star_def, Complex.mul_re,
       Complex.conj_re, Complex.conj_im, hβim, neg_zero, mul_zero, sub_zero] at hre
-    nlinarith [sq_nonneg β.re]
+    linarith [sq_nonneg β.re]
   have hβ'_eq : β' = -star γ := mul_left_cancel₀ hγ_ne (by
     linear_combination hγβ'_eq + hγ_norm + β * hβ_real)
   have hre_cL_ne : cL.re ≠ 0 := by
@@ -479,7 +479,7 @@ theorem not_c4_hermitian_middle_of_eq_eight_four {L₁ N₁ : Mat4} {m : Fin 4 �
     rw [hLHS, hRHS] at hre_eq
     have hm0R : m v₀ ≠ 0 := by exact_mod_cast hm0_ne
     intro hre0; rw [hre0] at hre_eq
-    nlinarith [sq_nonneg β.re, sq_nonneg cL.im, sq_pos_of_ne_zero hm0R, sq_nonneg (m v₁)]
+    nlinarith only [hre_eq, sq_pos_of_ne_zero hm0R]
   have hkill_pair := c4_hermitian_middle_opposite_pair_contradiction
     hadj_def hadj_sym hG23_off hnonedge_gram hβ_real hre_cL_ne
   by_cases hden0 : γ * (m v₀ : ℂ) - cN ≠ 0 ∧ -(γ * (m v₀ : ℂ)) - cN ≠ 0

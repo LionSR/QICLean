@@ -174,7 +174,7 @@ theorem sum_weight_meeting_graphBall_le {κ : Type*} [Fintype κ]
   have hb := sum_weight_meeting_le_card_mul_budget X w hw B hBudget K t ht
   have hc := (Finset.card_le_card hK).trans (card_graphBall_le G D hD x (l + C))
   have heq : Real.exp (Real.log (D + 1) * l) = (D + 1 : ℝ) ^ l := by
-    rw [mul_comm (Real.log (D + 1)), Real.exp_nat_mul, Real.exp_log (by positivity)]
+    rw [mul_comm (Real.log (D + 1)), Real.exp_natCast_mul, Real.exp_log (by positivity)]
   rw [heq]
   calc ∑ k ∈ t, w k ≤ (K.card : ℝ) * B := hb
     _ ≤ (D + 1 : ℝ) ^ (l + C) * B :=
@@ -260,7 +260,7 @@ theorem le_anchorDecay_of_separated_exp {z C A B γ : ℝ} (hγ : 0 < γ) (hC : 
       have hAB : 0 ≤ A * B := mul_nonneg hA hB
       have hCAB : 0 ≤ C * A * B := by positivity
       calc z ≤ 2 * A * B := htriv
-        _ ≤ C * A * B * 1 := by nlinarith [mul_le_mul_of_nonneg_right hC hAB]
+        _ ≤ C * A * B * 1 := by linarith [mul_le_mul_of_nonneg_right hC hAB]
         _ ≤ C * A * B * (Real.exp (γ * (2 * R + 1)) * Real.exp (-(γ * D))) :=
           mul_le_mul_of_nonneg_left hexp hCAB
         _ = _ := by ring
@@ -291,8 +291,8 @@ theorem sum_exp_neg_edist_le_degree (G : SimpleGraph ι) [DecidableRel G.Adj]
     exact_mod_cast (Finset.card_le_card hsub).trans (card_graphBall_le G D hD x n)
   have hgeom (n : ℕ) : (D + 1 : ℝ) ^ n * Real.exp (-(μ * n)) = q ^ n := by
     have hpow : (D + 1 : ℝ) ^ n = Real.exp (Real.log (D + 1) * n) := by
-      rw [mul_comm (Real.log (D + 1)), Real.exp_nat_mul, Real.exp_log (by positivity)]
-    rw [hpow, ← Real.exp_add, ← Real.exp_nat_mul]
+      rw [mul_comm (Real.log (D + 1)), Real.exp_natCast_mul, Real.exp_log (by positivity)]
+    rw [hpow, ← Real.exp_add, ← Real.exp_natCast_mul]
     congr 1
     ring
   have heq : ∑ y, (if G.edist x y = ⊤ then 0 else Real.exp (-(μ * (r y : ℝ)))) =

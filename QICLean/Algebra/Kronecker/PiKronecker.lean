@@ -526,10 +526,20 @@ theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
   funext k
   simp only [Finset.mem_singleton, Finset.mem_Icc, Fin.le_def, Fin.ext_iff]
   simp only [Fin.lt_def] at h₀ h₁ h₂ h₃ h₄
+  have hXX : σX * σX = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZZ : σZ * σZ = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hXZ : σX * σZ = -(σZ * σX) := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hXh : σXᴴ = σX := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZh : σZᴴ = σZ := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZZ' (A : Matrix (Fin 2) (Fin 2) ℂ) : σZ * (σZ * A) = A := by
+    rw [← Matrix.mul_assoc, hZZ, Matrix.one_mul]
+  have hXZ' (A : Matrix (Fin 2) (Fin 2) ℂ) : σX * (σZ * A) = -(σZ * (σX * A)) := by
+    rw [← Matrix.mul_assoc, hXZ, Matrix.neg_mul, Matrix.mul_assoc]
   split_ifs <;> first
     | omega
-    | (ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two])
+    | simp only [conjTranspose_mul, conjTranspose_one, hXh, hZh, Matrix.mul_assoc, Matrix.mul_one,
+        Matrix.one_mul, Matrix.mul_neg, Matrix.neg_mul, neg_neg, hXX, hZZ, hXZ, hZZ', hXZ',
+        neg_one_smul]
 
 /-- The six-factor finite-group detector of the explicit dressed interval family
 has expectation `-1` on every normalized state. Source context:

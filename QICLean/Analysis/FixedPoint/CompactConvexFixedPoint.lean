@@ -44,8 +44,8 @@ section CompactRetractFixedPoint
 /-!
 ## Fixed points on compact retracts of finite-dimensional real normed spaces
 
-This file derives a retract-based fixed-point theorem from the vendored Brouwer
-fixed-point theorem on finite products of simplices.
+This file derives a retract-based fixed-point theorem from Brouwer's
+fixed-point theorem on closed cubes.
 
 The main result is `fixedPoint_of_compact_retract`: if a compact set `K` in a
 finite-dimensional real normed space is the image of a continuous retraction of
@@ -238,7 +238,7 @@ theorem metricProjection_norm_sub_le
   by_cases hpq : p = q
   · simp [hpq]
   · have hpq_pos : 0 < ‖p - q‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hpq)
-    nlinarith
+    nlinarith only [hmul, hpq_pos]
 
 theorem metricProjection_lipschitzWith
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

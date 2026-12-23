@@ -337,7 +337,7 @@ theorem nsq_nonneg' [Fintype m] (y : m → ℂ) : 0 ≤ (star y ⬝ᵥ y).re := 
   simp only [dotProduct, Pi.star_apply, Complex.re_sum]
   exact Finset.sum_nonneg fun i _ => by
     rw [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]
-    nlinarith [sq_nonneg (y i).re, sq_nonneg (y i).im]
+    linarith [sq_nonneg (y i).re, sq_nonneg (y i).im]
 
 omit [DecidableEq m] in
 /-- `Re(q ⟨p, g⟩) ≤ |q| (c/2 ‖p‖² + ‖g‖²/(2c))` for `c > 0`. -/
@@ -358,10 +358,10 @@ theorem re_mul_dotProduct_le (q : ℂ) (p g : m → ℂ) {c : ℝ} (hc : 0 < c) 
       gcongr
       have key : c / 2 * ‖p i‖ ^ 2 + 1 / (2 * c) * ‖g i‖ ^ 2 - ‖p i‖ * ‖g i‖ =
           (c * ‖p i‖ - ‖g i‖) ^ 2 / (2 * c) := by field_simp; ring
-      nlinarith [key, div_nonneg (sq_nonneg (c * ‖p i‖ - ‖g i‖)) (by positivity : (0 : ℝ) ≤ 2 * c)]
+      linarith [key, div_nonneg (sq_nonneg (c * ‖p i‖ - ‖g i‖)) (by positivity : (0 : ℝ) ≤ 2 * c)]
 
 /-- The closing scalar step of the transported-square estimate. -/
-theorem le_of_forall_pos_le_aux {N A W S' : ℝ} (hN : 0 ≤ N) (hA0 : 0 ≤ A)
+theorem le_of_forall_pos_le_aux {N A W S' : ℝ} (_hN : 0 ≤ N) (hA0 : 0 ≤ A)
     (hA : A ≤ 1 / 2 / √2) (hW : 0 ≤ W) (hS0 : 0 ≤ S')
     (h : ∀ c : ℝ, 0 < c → N ≤ c / 2 * N * (A * W) + 1 / (2 * c) * (S' / √2)) :
     N ≤ 1 / 4 * W * S' := by
@@ -377,8 +377,8 @@ theorem le_of_forall_pos_le_aux {N A W S' : ℝ} (hN : 0 ≤ N) (hA0 : 0 ≤ A)
       have e : 1 / (2 * ((S' / √2 + 1) / N)) * (S' / √2) =
           N * (S' / √2) / (2 * (S' / √2 + 1)) := by field_simp
       rw [e, le_div_iff₀ (by positivity)] at this
-      nlinarith
-    nlinarith
+      nlinarith only [ha, hpos, this]
+    nlinarith only [hW, hS0, hN0]
   · have hP0 : P ≠ 0 := hAW.ne'
     have := h (1 / P) (by positivity)
     have e1 : 1 / P / 2 * N * P = N / 2 := by field_simp
@@ -463,7 +463,7 @@ theorem nsq_conj_sub_le {J : Type*} (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
             have hNy : (star y ⬝ᵥ y).re = N := rfl
             rw [hNy] at h1
             have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (2 * c))
-            nlinarith [h1, h3]
+            linarith [h1, h3]
         _ = c / 2 * N * A + 1 / (2 * c) * ∫ u, ‖qDensity sign u‖ * t j u := by
             rw [integral_add ((integrable_qDensity sign).norm.const_mul _)
               ((hint_qt j).const_mul _), integral_const_mul, integral_const_mul]
