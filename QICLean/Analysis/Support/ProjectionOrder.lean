@@ -36,21 +36,6 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
 
-/-- The existing spectral support projection is the indicator of the nonzero
-spectrum applied to the same Hermitian matrix. ALVV, arXiv:1602.08828v2,
-Section 6.1, lines 1457–1460. -/
-theorem IsHermitian.supportProj_eq_cfc (hA : A.IsHermitian) :
-    hA.supportProj = cfc (fun x : ℝ ↦ if x ≠ 0 then 1 else 0) A := by
-  rw [hA.cfc_eq]
-  unfold Matrix.IsHermitian.supportProj Matrix.IsHermitian.cfc
-  rw [Unitary.conjStarAlgAut_apply]
-  congr 2
-  ext i j
-  by_cases hij : i = j
-  · subst j
-    by_cases hi : hA.eigenvalues i = 0 <;> simp [hi]
-  · simp [Matrix.diagonal_apply_ne _ hij]
-
 /-- The spectral support projection is a star projection on any finite index
 space. ALVV, arXiv:1602.08828v2, Section 6.1, lines 1457–1460. -/
 theorem IsHermitian.isStarProjection_supportProj (hA : A.IsHermitian) :

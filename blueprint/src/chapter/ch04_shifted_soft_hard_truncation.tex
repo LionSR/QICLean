@@ -93,30 +93,6 @@ complementary Hamiltonian; they are not subtracted from this threshold.
     (\ref{eq:soft_truncation_centered_coercivity}).
 \end{proof}
 
-\begin{lemma}[A cutoff satisfying the reverse-weight inequalities]
-    \label{thm:soft_truncation_reverse_cutoff}
-    \lean{Real.softTruncation_reverse_cutoff_bounds}
-    \leanok
-    For an integer $m\ge0$, put $\alpha=(m/2)2^{-m}$. Let
-    $-\alpha\le E\le2$, $\eta\ge0$, and $0\le C\le4$. Suppose
-    \begin{align}
-        m/2\ge17+\eta+\alpha,
-        \label{eq:soft_truncation_reverse_scale}
-    \end{align}
-    and set $u=E+\alpha+\eta+C+1$. Then
-    \begin{align*}
-        0\le u              & \le m/2-10,         & u & \le7+\eta+\alpha, \\
-        C                   & <u-(E+\alpha+\eta), &
-        u-(E+\alpha+\eta)-C & =1.
-    \end{align*}
-\end{lemma}
-\begin{proof}\leanok
-    The lower bounds on $E+\alpha$, $\eta$ and $C$ give $u\ge0$.
-    The upper bounds on $E$ and $C$ give $u\le7+\eta+\alpha$;
-    (\ref{eq:soft_truncation_reverse_scale}) then gives $u\le m/2-10$.
-    Cancellation gives the last identity and hence the strict inequality.
-\end{proof}
-
 \begin{lemma}[Exponential weights from their high-energy restriction]
     \label{lem:exponential_weight_high_restriction}
     \lean{Matrix.norm_exp_domRestrict_le_of_high_restriction}

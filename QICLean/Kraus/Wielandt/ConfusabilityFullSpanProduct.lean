@@ -27,9 +27,7 @@ preservation):
    \(\dim_{\mathbb{C}} K_B \le 3\), and \(\dim_{\mathbb{C}} W \le 11\) whenever
    \(\dim_{\mathbb{C}} K_P = 3\) and \(\dim_{\mathbb{C}}(Q W Q) \ge 5\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the full-span bilinear product
-engine used to collapse \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \ge 12\) at
-\(D = 6, \operatorname{krausRank}(K^{[n]}) \ge 12\); see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References

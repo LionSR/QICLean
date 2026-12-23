@@ -33,9 +33,7 @@ applications:
      element, and \(\dim_{\mathbb{C}} S(K)^\perp \le 5\) at \(D = 5\) when
      \(\operatorname{krausRank}(K) \ge 11\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** together with
-`ConfusabilityBilinearProduct.lean`, this module closes all-shot and regularized zero-error
-capacity at \(D = 6\) whenever \(\operatorname{krausRank}(K^{[n]}) \ge 14\); see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
@@ -44,6 +42,7 @@ capacity at \(D = 6\) whenever \(\operatorname{krausRank}(K^{[n]}) \ge 14\); see
   `Kraus.finrank_range_projCompress_le`,
   `Kraus.finrank_orth_conjKrausSpan_inf_range_mulRight_eq`,
   `Kraus.finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleven_le_finrank`,
+  `Kraus.finrank_eq_projCompress_filtration`,
   `Kraus.finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration`,
   `finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_rank_eq_two_of_fourteen_le_krausRank`.
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_three_of_eq_five_of_exists_rank_one`,
@@ -69,8 +68,6 @@ namespace Kraus
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-! ### Shared local helpers -/
 
 /-! ### Engine 4: Kernel-block compression \(q(Z) = Q Z Q\) -/
 
@@ -322,35 +319,32 @@ theorem finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleve
     (U := WP) (fun Z hZ ↦ ⟨Z, by change P * Z * P = Z; rw [hZ.2.1, hZ.2.2]⟩) hno3
   rw [hP4] at hle; exact hle
 
-/-- **Two-step kernel-compression filtration on \(S(K)^\perp\) (all dimensions, without trace
-preservation).** For an orthogonal projection \(P\) onto \(\ker B\) (\(B \in S_1(K)\)) with
-complement \(Q = 1 - P\), filtering \(W = S(K)^\perp\) by \(Z \mapsto Q Z Q\) and \(Z \mapsto Q Z\)
-splits \(\dim_{\mathbb{C}} W\) into the compressed block \(\{Q Z Q\}\), the off-diagonal image
-\(U' \subseteq \operatorname{ran}(C \mapsto Q C P)\) avoiding rank \(1\), and
-\(K_B = \{Z \in W : B Z = 0\}\), with bilinear products \(A M\) (\(A P = 0, M \in U'\)) landing
-in \((S_1(K)^\dagger)^\perp \cap \operatorname{ran}(C \mapsto C P)\). -/
-theorem finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    {B P : Mat} (hB : B ∈ wordSpan K 1) (hPh : Pᴴ = P) (hPidem : P * P = P)
+/-- **Two-step filtration along the kernel of a matrix.** Let `W` be a space of matrices closed
+under adjoints, `P` the orthogonal projection onto `ker B` and `Q = 1 - P`. Filtering `W` by
+`Z ↦ Q Z Q` and `Z ↦ Q Z` splits its dimension into those of `{Q Z Q}`, of the off-diagonal image
+`U'` and of `K_B = {Z ∈ W : B Z = 0}`, and the adjoint of `K_B` maps to `U'` with kernel in the
+elements of `W` supported on `P`. -/
+theorem finrank_eq_projCompress_filtration {W : Submodule ℂ Mat} (hW : ∀ M ∈ W, Mᴴ ∈ W)
+    {B P : Mat} (hPh : Pᴴ = P) (hPidem : P * P = P)
     (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
-    let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
-    let V := (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K)
     let Q := 1 - P
     let f₁ : W →ₗ[ℂ] Mat := (rectTwoSidedMul Q Q).domRestrict W
     let W₀ : Submodule ℂ Mat := (LinearMap.ker f₁).map W.subtype
     let U' : Submodule ℂ Mat := W₀.map (LinearMap.mulLeft ℂ Q)
     let KB : Submodule ℂ Mat := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
+    Q.rank = B.rank ∧ (∀ Z : Mat, Q * Z = 0 ↔ B * Z = 0) ∧
     Module.finrank ℂ W =
       Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + Module.finrank ℂ U' + Module.finrank ℂ KB ∧
-    U' ≤ LinearMap.range (rectTwoSidedMul Q P) ∧
-    (∀ M ∈ U', M ≠ 0 → 2 ≤ M.rank) ∧
-    Module.finrank ℂ U' ≤ (B.rank - 1) * (P.rank - 1) ∧
-    Module.finrank ℂ KB ≤ (B.rank - 1) * (P.rank - 1) +
-      Module.finrank ℂ (projSupportedSubmodule W P) ∧
-    (P.rank ≤ 3 → Module.finrank ℂ KB ≤ Module.finrank ℂ U') ∧
-    (∀ A ∈ wordSpan K 1, A * P = 0 → ∀ M ∈ U',
-      A * M ∈ (V ⊓ LinearMap.range (LinearMap.mulRight ℂ P) : Submodule ℂ Mat)) := by
-  intro W V Q f₁ W₀ U' KB
+    Module.finrank ℂ KB ≤ Module.finrank ℂ U' + Module.finrank ℂ (projSupportedSubmodule W P) := by
+  intro Q f₁ W₀ U' KB
+  have hQrank : Q.rank = B.rank := by
+    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
+    rw [Module.finrank_pi, Fintype.card_fin] at hrn
+    have hPrank : P.rank = Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
+      rw [← Matrix.finrank_range_mulVecLin, hPrange]
+    have h1 := rank_one_sub_idem hPidem
+    rw [Matrix.finrank_range_mulVecLin] at hrn
+    change Q.rank = D - P.rank at h1; omega
   have hBP : B * P = 0 := by
     ext i j
     have hcol : P.col j ∈ LinearMap.ker B.mulVecLin := hPrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
@@ -400,6 +394,79 @@ theorem finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration {ι : Ty
       Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) +
         Module.finrank ℂ U' + Module.finrank ℂ KB := by
     rw [hran₁] at hrn₁; rw [hran₂] at hrn₂; omega
+  let KBadj : Submodule ℂ Mat :=
+    { carrier := {Z | Z ∈ W ∧ Z * Bᴴ = 0}
+      add_mem' := fun h1 h2 ↦ ⟨W.add_mem h1.1 h2.1, by rw [Matrix.add_mul, h1.2, h2.2, add_zero]⟩
+      zero_mem' := ⟨W.zero_mem, by simp⟩
+      smul_mem' := fun c _ hZ ↦ ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
+  have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
+    finrank_eq_of_conjTranspose_iff
+      (fun M hM ↦ ⟨hW M hM.1, by
+        rw [← Matrix.conjTranspose_mul, show B * M = 0 from hM.2, Matrix.conjTranspose_zero]⟩)
+      (fun M hM ↦ ⟨hW M hM.1, by
+        change B * Mᴴ = 0
+        simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hM.2⟩)
+  have hZP : ∀ Z ∈ KBadj, Z * P = Z := fun Z hZ ↦ by
+    have hBZh : B * Zᴴ = 0 := by
+      simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hZ.2
+    have hQZh : Q * Zᴴ = 0 := (hQB_iff Zᴴ).mpr hBZh
+    have hPZh : P * Zᴴ = Zᴴ := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZh)).symm
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hPh] using
+      congrArg Matrix.conjTranspose hPZh
+  let gQ : KBadj →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Q).domRestrict KBadj
+  have hrngQ := LinearMap.finrank_range_add_finrank_ker gQ
+  have hgQ_ran : Module.finrank ℂ (LinearMap.range gQ) ≤ Module.finrank ℂ U' := by
+    refine Submodule.finrank_mono ?_
+    rintro _ ⟨⟨Z, hZ⟩, rfl⟩
+    have hZQ : Z * Q = 0 := by simp [Q, Matrix.mul_sub, hZP Z hZ]
+    exact ⟨Z, (hW₀_mem Z).mpr ⟨hZ.1, by rw [Matrix.mul_assoc, hZQ, Matrix.mul_zero]⟩, rfl⟩
+  have hgQ_ker :
+      Module.finrank ℂ (LinearMap.ker gQ) ≤ Module.finrank ℂ (projSupportedSubmodule W P) := by
+    rw [← Submodule.finrank_map_subtype_eq KBadj (LinearMap.ker gQ)]
+    refine Submodule.finrank_mono ?_
+    rintro _ ⟨⟨Z, hZ⟩, hQZ, rfl⟩
+    have hQZ' : Q * Z = 0 := hQZ
+    have hPZ : P * Z = Z := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZ')).symm
+    exact ⟨hZ.1, hPZ, hZP Z hZ⟩
+  exact ⟨hQrank, hQB_iff, hsum_dim, by omega⟩
+
+/-- **Two-step kernel-compression filtration on \(S(K)^\perp\) (all dimensions, without trace
+preservation).** For an orthogonal projection \(P\) onto \(\ker B\) (\(B \in S_1(K)\)) with
+complement \(Q = 1 - P\), filtering \(W = S(K)^\perp\) by \(Z \mapsto Q Z Q\) and \(Z \mapsto Q Z\)
+splits \(\dim_{\mathbb{C}} W\) into the compressed block \(\{Q Z Q\}\), the off-diagonal image
+\(U' \subseteq \operatorname{ran}(C \mapsto Q C P)\) avoiding rank \(1\), and
+\(K_B = \{Z \in W : B Z = 0\}\), with bilinear products \(A M\) (\(A P = 0, M \in U'\)) landing
+in \((S_1(K)^\dagger)^\perp \cap \operatorname{ran}(C \mapsto C P)\). -/
+theorem finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
+    {B P : Mat} (hB : B ∈ wordSpan K 1) (hPh : Pᴴ = P) (hPidem : P * P = P)
+    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
+    let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
+    let V := (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K)
+    let Q := 1 - P
+    let f₁ : W →ₗ[ℂ] Mat := (rectTwoSidedMul Q Q).domRestrict W
+    let W₀ : Submodule ℂ Mat := (LinearMap.ker f₁).map W.subtype
+    let U' : Submodule ℂ Mat := W₀.map (LinearMap.mulLeft ℂ Q)
+    let KB : Submodule ℂ Mat := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
+    Module.finrank ℂ W =
+      Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + Module.finrank ℂ U' + Module.finrank ℂ KB ∧
+    U' ≤ LinearMap.range (rectTwoSidedMul Q P) ∧
+    (∀ M ∈ U', M ≠ 0 → 2 ≤ M.rank) ∧
+    Module.finrank ℂ U' ≤ (B.rank - 1) * (P.rank - 1) ∧
+    Module.finrank ℂ KB ≤ (B.rank - 1) * (P.rank - 1) +
+      Module.finrank ℂ (projSupportedSubmodule W P) ∧
+    (P.rank ≤ 3 → Module.finrank ℂ KB ≤ Module.finrank ℂ U') ∧
+    (∀ A ∈ wordSpan K 1, A * P = 0 → ∀ M ∈ U',
+      A * M ∈ (V ⊓ LinearMap.range (LinearMap.mulRight ℂ P) : Submodule ℂ Mat)) := by
+  intro W V Q f₁ W₀ U' KB
+  obtain ⟨hQrank, hQB_iff, hsum_dim, hKB⟩ := finrank_eq_projCompress_filtration
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hPh hPidem hPrange
+  have hBP : B * P = 0 := (hQB_iff P).mp (by simp [Matrix.sub_mul, hPidem])
+  have hW₀_mem : ∀ Z, Z ∈ W₀ ↔ Z ∈ W ∧ Q * Z * Q = 0 := fun Z ↦ by
+    simp only [W₀, Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
+      Submodule.coe_subtype, f₁, rectTwoSidedMul, LinearMap.coe_mk, AddHom.coe_mk]
+    exact ⟨by rintro ⟨⟨Z, hZW⟩, hQZQ, rfl⟩; exact ⟨hZW, hQZQ⟩,
+      fun ⟨hZW, hQZQ⟩ ↦ ⟨⟨Z, hZW⟩, hQZQ, rfl⟩⟩
   have hQZ_eq_QZP : ∀ Z ∈ W₀, Q * Z = Q * Z * P := fun Z hZ ↦ by
     have hQZQ : Q * Z * Q = 0 := ((hW₀_mem Z).mp hZ).2
     have h1 : Q * Z * (Q + P) = Q * Z := by simp [Q]
@@ -412,83 +479,18 @@ theorem finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration {ι : Ty
     have hgt := one_lt_rank_of_mem_orth_conjKrausSpan K hPI
       (mul_mem_orth_conjKrausSpan K hB ((hW₀_mem Z).mp hZ).1) hBZne
     have hle : (B * Z).rank ≤ (Q * Z).rank := by
+      have hBQ : B * Q = B := by simp [Q, Matrix.mul_sub, hBP]
       rw [← hBQ, Matrix.mul_assoc]; exact Matrix.rank_mul_le_right B (Q * Z)
     change 2 ≤ (Q * Z).rank; omega
   have hU'_bound : Module.finrank ℂ U' ≤ (B.rank - 1) * (P.rank - 1) := by
-    let gB : W₀ →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict W₀
-    have hgBrn := LinearMap.finrank_range_add_finrank_ker gB
-    have hker_eq : LinearMap.ker gB = LinearMap.ker f₂ := by
-      ext ⟨Z, hZ⟩; simp only [LinearMap.mem_ker, LinearMap.domRestrict_apply, gB, f₂,
-        LinearMap.mulLeft_apply]; exact (hQB_iff Z).symm
-    have hU'_eq : Module.finrank ℂ U' = Module.finrank ℂ (LinearMap.range gB) := by
-      rw [hker_eq] at hgBrn; rw [hran₂] at hrn₂; omega
-    rw [hU'_eq]
-    refine finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := P) (t := 1) ?_ ?_
-    · rintro _ ⟨⟨Z, hZ⟩, rfl⟩
-      refine ⟨Z, ?_⟩; change B * Z * P = B * Z
-      rw [← hBQ, Matrix.mul_assoc B Q Z, Matrix.mul_assoc B (Q * Z) P, ← hQZ_eq_QZP Z hZ]
-    · rintro _ ⟨⟨Z, hZ⟩, rfl⟩ hne
-      exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI
-        (mul_mem_orth_conjKrausSpan K hB ((hW₀_mem Z).mp hZ).1) hne
-  let KBadj : Submodule ℂ Mat :=
-    { carrier := {Z | Z ∈ W ∧ Z * Bᴴ = 0}
-      add_mem' := fun h1 h2 ↦ ⟨W.add_mem h1.1 h2.1, by rw [Matrix.add_mul, h1.2, h2.2, add_zero]⟩
-      zero_mem' := ⟨W.zero_mem, by simp⟩
-      smul_mem' := fun c _ hZ ↦ ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
-  have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        rw [← Matrix.conjTranspose_mul, show B * M = 0 from hM.2, Matrix.conjTranspose_zero]⟩)
-      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        change B * Mᴴ = 0
-        simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hM.2⟩)
-  have hZP : ∀ Z ∈ KBadj, Z * P = Z := fun Z hZ ↦ by
-    have hBZh : B * Zᴴ = 0 := by
-      simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hZ.2
-    have hQZh : Q * Zᴴ = 0 := (hQB_iff Zᴴ).mpr hBZh
-    have hPZh : P * Zᴴ = Zᴴ := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZh)).symm
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hPh] using
-      congrArg Matrix.conjTranspose hPZh
-  have hKB_bound :
-      Module.finrank ℂ KB ≤ (B.rank - 1) * (P.rank - 1) +
-        Module.finrank ℂ (projSupportedSubmodule W P) := by
-    let f' : KBadj →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict KBadj
-    have hrn' := LinearMap.finrank_range_add_finrank_ker f'
-    have hran' : Module.finrank ℂ (LinearMap.range f') ≤ (B.rank - 1) * (P.rank - 1) :=
-      finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := P) (t := 1)
-        (by
-          rintro _ ⟨⟨Z, hZ⟩, rfl⟩
-          exact ⟨Z, by simp [f', rectTwoSidedMul, Matrix.mul_assoc, hZP Z hZ]⟩)
-        (by
-          rintro _ ⟨⟨Z, hZ⟩, rfl⟩ hne
-          exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI
-            (mul_mem_orth_conjKrausSpan K hB hZ.1) hne)
-    have hker' : Module.finrank ℂ (LinearMap.ker f') ≤
-        Module.finrank ℂ (projSupportedSubmodule W P) := by
-      rw [← Submodule.finrank_map_subtype_eq KBadj (LinearMap.ker f')]
-      refine Submodule.finrank_mono ?_
-      rintro _ ⟨⟨Z, hZ⟩, hBZ, rfl⟩
-      have hQZ : Q * Z = 0 := (hQB_iff Z).mpr hBZ
-      have hPZ : P * Z = Z := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZ)).symm
-      exact ⟨hZ.1, hPZ, hZP Z hZ⟩
-    omega
+    rw [← hQrank]
+    exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul hU'_le hU'_rank
+  have hKB_bound : Module.finrank ℂ KB ≤ (B.rank - 1) * (P.rank - 1) +
+      Module.finrank ℂ (projSupportedSubmodule W P) :=
+    hKB.trans (Nat.add_le_add_right hU'_bound _)
   have hKB_le_U' : P.rank ≤ 3 → Module.finrank ℂ KB ≤ Module.finrank ℂ U' := fun hP3 ↦ by
     have hWP0 := finrank_projSupportedSubmodule_eq_zero_of_rank_le_three K hPI hPh hP3
-    let gQ : KBadj →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Q).domRestrict KBadj
-    have hgQ_inj : Function.Injective gQ := by
-      rw [injective_iff_map_eq_zero]; rintro ⟨Z, hZ⟩ hQZ
-      apply Subtype.ext; dsimp only
-      have hQZ' : Q * Z = 0 := hQZ
-      have hPZ : P * Z = Z := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZ')).symm
-      have hmem : Z ∈ projSupportedSubmodule W P := ⟨hZ.1, hPZ, hZP Z hZ⟩
-      have hbot : projSupportedSubmodule W P = ⊥ := Submodule.finrank_eq_zero.mp hWP0
-      exact (Submodule.mem_bot ℂ).mp (hbot ▸ hmem)
-    have hgQ_le : LinearMap.range gQ ≤ U' := by
-      rintro _ ⟨⟨Z, hZ⟩, rfl⟩
-      have hZQ : Z * Q = 0 := by simp [Q, Matrix.mul_sub, hZP Z hZ]
-      exact ⟨Z, (hW₀_mem Z).mpr ⟨hZ.1, by rw [Matrix.mul_assoc, hZQ, Matrix.mul_zero]⟩, rfl⟩
-    rw [← hKBadj_fin, ← LinearMap.finrank_range_of_inj hgQ_inj]
-    exact Submodule.finrank_mono hgQ_le
+    exact hKB.trans_eq (by rw [hWP0, add_zero])
   have hprod_mem : ∀ A ∈ wordSpan K 1, A * P = 0 → ∀ M ∈ U',
       A * M ∈ (V ⊓ LinearMap.range (LinearMap.mulRight ℂ P) : Submodule ℂ Mat) := by
     rintro A hA hAP _ ⟨Z, hZ, rfl⟩

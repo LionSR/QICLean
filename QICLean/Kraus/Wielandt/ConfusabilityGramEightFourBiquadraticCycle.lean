@@ -28,9 +28,8 @@ cosine bound, and interlacing/nested ordering exclusion for the non-degenerate
    out all nested orderings, forcing \(\{t_{v_0}, t_{v_2}\}\) and \(\{t_{v_1}, t_{v_3}\}\) to be
    separated.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the Case B2 closure and Case B1
-pinning / ordering exclusion on \(C_4\) for the non-degenerate \(4\text{B-}0\text{a}\) \((8, 4)\)
-Gram-span branch; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

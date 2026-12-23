@@ -1430,7 +1430,6 @@ import QICLean.Kraus.Wielandt.ConfusabilityHigherRankBounds
 import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
-import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
 import QICLean.Kraus.Wielandt.ConfusabilityOutputSupportCompression
 import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
@@ -1444,7 +1443,6 @@ import QICLean.Kraus.Wielandt.ConfusabilitySixDimTwelveBlockLock
 import QICLean.Kraus.Wielandt.ConfusabilitySpan
 import QICLean.Kraus.Wielandt.ConfusabilitySpectralBijection
 import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
-import QICLean.Kraus.Wielandt.ConfusabilityTwoShotBound
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightExact
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightFifteenLock
 import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightUniversalLock

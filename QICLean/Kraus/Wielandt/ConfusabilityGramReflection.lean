@@ -27,9 +27,7 @@ positive weights \(d_0, d_1, d_2 > 0\) (\(D_0 = \operatorname{diag}(d)\)), and d
    all \(j\) and \(H + \operatorname{diag}(z) = -\varepsilon \rho D_0^{-1} +
    2 \varepsilon \rho w w^\dagger\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the \(M_3(\mathbb{C})\) weighted
-Gram reflection lemmas consumed by `ConfusabilityGramDiagonalRigidity.lean` and
-`ConfusabilityGramCompression.lean` for the \(D = 6, r \ge 12\) collapse; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

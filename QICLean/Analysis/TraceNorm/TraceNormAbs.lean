@@ -161,31 +161,6 @@ theorem abs_unitary_mul {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
     rw [CFC.abs_mul_abs, star_mul, mul_assoc, ← mul_assoc (star U), hUU, one_mul]
   exact CFC.sqrt_unique hsq (CFC.abs_nonneg A)
 
-omit [Fintype m] in
-/-- Right multiplication by a unitary conjugates the absolute value:
-$\lvert AV\rvert = V^\dagger\lvert A\rvert V$. -/
-theorem abs_mul_unitary {V : Matrix n n ℂ} (hV : V ∈ unitaryGroup n ℂ)
-    (A : Matrix n n ℂ) :
-    CFC.abs (A * V) = Vᴴ * CFC.abs A * V := by
-  rw [← star_eq_conjTranspose]
-  have hVV : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have hb : (0 : Matrix n n ℂ) ≤ star V * CFC.abs A * V := by
-    have := (abs_posSemidef A).conjTranspose_mul_mul_same V
-    rw [star_eq_conjTranspose]
-    exact this.nonneg
-  have hsq : (star V * CFC.abs A * V) * (star V * CFC.abs A * V) = star (A * V) * (A * V) := by
-    calc (star V * CFC.abs A * V) * (star V * CFC.abs A * V)
-        = star V * CFC.abs A * (V * star V) * CFC.abs A * V := by
-          simp only [mul_assoc]
-      _ = star V * (CFC.abs A * CFC.abs A) * V := by
-          rw [hVV]
-          simp only [mul_one, mul_assoc]
-      _ = star V * (star A * A) * V := by rw [CFC.abs_mul_abs]
-      _ = star (A * V) * (A * V) := by
-          rw [star_mul]
-          simp only [mul_assoc]
-  exact CFC.sqrt_unique hsq hb
-
 /-- The trace norm is invariant under left multiplication by a unitary.
 
 Wolf §8.1; Notes/WolfNoteTexSource/ch08_distance_measures.tex lines 54–58. -/

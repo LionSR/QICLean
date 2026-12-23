@@ -21,9 +21,8 @@ theorem:
    \(T \subseteq M_3(\mathbb{C})\) of dimension at most \(3\) contains
    \(I_3, U, V, U^\dagger U + V^\dagger V\), then \(U\) and \(V\) share a common eigenvector.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the scalar \(M_3(\mathbb{C})\)
-common-eigenvector theorem consumed by `ConfusabilityGramCompression.lean` for the
-\(D = 6, r \ge 12\) collapse; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

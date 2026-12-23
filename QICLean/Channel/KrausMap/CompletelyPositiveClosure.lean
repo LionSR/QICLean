@@ -19,7 +19,6 @@ closed set, by the Choi–Jamiołkowski characterization.
 ## Main results
 
 * `isCPMap_of_krausMapLM` — finite-indexed square Kraus maps are CP
-* `isCPMap_smul_id_nonneg` — nonnegative multiples of the identity map are CP
 * `IsCPMap.pow` — CP maps are closed under powers
 * `Finset.isCPMap_sum` — finite sums of CP maps are CP
 * `isClosed_setOf_isCPMap` — in fixed finite dimension, CP maps form a closed set
@@ -59,21 +58,6 @@ theorem isCPMap_of_krausMapLM {ι : Type*} [Fintype ι]
           (fun j : ι => K j * X * (K j)ᴴ)
           (fun i : Fin (Fintype.card ι) => K (e.symm i) * X * (K (e.symm i))ᴴ)
           (fun j => by simp))
-
-/-- A nonnegative scalar multiple of the identity map is completely positive. -/
-theorem isCPMap_smul_id_nonneg {c : ℝ}
-    (hc : 0 ≤ c) :
-    IsCPMap (((c : ℂ) •
-      (LinearMap.id : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ))) := by
-  classical
-  refine ⟨1, fun _ => (Real.sqrt c : ℝ) • (1 : Matrix n n ℂ), ?_⟩
-  intro X
-  ext i j
-  have hsqR : Real.sqrt c * Real.sqrt c = c := by
-    nlinarith [Real.sq_sqrt hc]
-  have hsqC : (c : ℂ) = (Real.sqrt c : ℂ) * (Real.sqrt c : ℂ) := by
-    exact_mod_cast hsqR.symm
-  simp [LinearMap.smul_apply, hsqC, mul_assoc]
 
 /-- Completely positive maps are closed under powers. -/
 theorem IsCPMap.pow

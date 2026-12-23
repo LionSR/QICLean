@@ -33,9 +33,8 @@ Proof outline:
   remainder (display `transport:symbol-cost`, lines 736--748);
 * `exists_trace_skewSquare_le_of_splitSkewBoundAt`, `exists_energy_le_of_splitSkewBoundAt` —
   the symbol cost and the energy estimate with constants given by those of Lemma 6.4;
-* `transport_of_relativePinBoundAt_of_splitSkewBoundAt`,
-  `transport_of_relativePin_of_splitSkewBound` — Proposition 7.4 (`prop:transport`) assembling
-  the derivative, entropy-gain, and energy estimates.
+* `transport_of_relativePinBoundAt_of_splitSkewBoundAt` — Proposition 7.4 (`prop:transport`)
+  assembling the derivative, entropy-gain, and energy estimates.
 * `Matrix.Transport.re_star_dotProduct_mulVec_le_energy` (generic block argument) per
   term, then summation over `i` using `M^s v = pre / N` and `Hbar pre = E₀ pre`
   (lines 750--766).
@@ -438,31 +437,6 @@ theorem exists_trace_skewSquare_le_of_splitSkewBoundAt {c Csym esym : ℝ}
     exact (le_abs_self _).trans (Finset.single_le_sum (f := fun x => |r x k|)
       (fun x _ => abs_nonneg _) (Finset.mem_univ (i, j)))
 
-/-- **Symbol cost at the split leaves** (`06-transport.tex`, display
-`transport:symbol-cost`, lines 736--748): one remainder `r_k → 0` serves all split
-term--leaf pairs, uniformly over density matrices on `𝒮_k`. The split case of Lemma 6.4 of
-the source enters as the hypothesis `SplitSkewBound`. -/
-theorem exists_trace_skewSquare_le_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Csym esym : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧ (∀ k, 0 ≤ r k) ∧
-          ∀ (k : ℕ) (i : ι), ∀ j ∈ D.splitLeaves E i,
-            ∀ ρ : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ,
-            ρ.PosSemidef → ρ.trace = 1 → symProj (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ →
-            (ρ * Transport.skewSquare (D.input n (a / 2) k j)
-                (copyMean n k (E.term i))).trace.re ≤
-              Csym * a ^ 2 * ℓ ^ esym * realCoherentIntegral k (base n) ρ (fun θ =>
-                D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ)) + r k := by
-  obtain ⟨_, _, _, hc, h⟩ := hskew
-  exact ⟨_, _, _, lt_min hc (by norm_num), exists_trace_skewSquare_le_of_splitSkewBoundAt h⟩
-
 section ContinuousSplitEta
 
 omit [∀ v, NeZero (n v)] [Fintype H] [DecidableEq H] [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)]
@@ -652,31 +626,6 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
       rw [hκ]
       linarith
 
-/-- **Energy estimate** (area-law paper, Proposition 7.4, display `transport:energy`,
-`06-transport.tex` lines 417--426 and 588--766). The split weight `W_i(p)` enters twice;
-the remainder is uniform in `p`, in `pre` and in the replica state; support dimensions
-enter the coefficient only through `ℓ`. The split case of Lemma 6.4 of the source enters as
-the hypothesis `SplitSkewBound`. -/
-theorem exists_energy_le_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Cen een : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
-            ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-              let v := Transport.filteredVector (D.rootPath n (a / 2) k p) pre
-              (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-                2 * E₀ + Cen * a ^ 2 * ℓ ^ een * D.energyError E (a / 2) k pre p + r k := by
-  obtain ⟨_, _, _, hc, h⟩ := hskew
-  exact ⟨_, _, _, lt_min hc (by norm_num), exists_energy_le_of_splitSkewBoundAt h⟩
-
 end TransportData
 
 end TensorPower.ReplicaTransport
@@ -835,42 +784,6 @@ theorem transport_of_relativePinBoundAt_of_splitSkewBoundAt {c₁ Cpin epin c₂
   refine ⟨β, r, hβ, hr, fun k pre hpre hne p hp => ⟨?_, hent k pre hpre hne p hp,
     fun E₀ hE => hen k pre hpre hne p hp E₀ hE⟩⟩
   exact D.hasDerivAt_exactDerivative hD (by positivity) (hcomm k) hne hp
-
-/-- **Proposition 7.4, entropy and energy transport** (area-law paper, `prop:transport`,
-`06-transport.tex` lines 377--434), assuming the relative coherent pin of Lemma 6.3 and the
-split-leaf skew bound of Lemma 6.4 in the forms `RelativePinBound` and `SplitSkewBound`.
-Both are proved (`relativePinBound`, `splitSkewBound`), and `transport` states the
-proposition without them. The hypothesis `D.CrossBandCommute` is the
-source's cross-band commutation on `𝒮_k` (`06-transport.tex` lines 273--276). -/
-theorem transport_of_relativePin_of_splitSkewBound (hpin : RelativePinBound.{u})
-    (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ h c g, logDim n (D.move h c g).subsystem ≤ ℓ) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ β r : ℕ → ℝ, (β =O[atTop] fun k : ℕ => Real.log (k + 1)) ∧ Tendsto r atTop (𝓝 0) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
-              HasDerivAt
-                (fun q => -Real.log (Transport.filteredNormSq (D.rootPath n (a / 2) k q) pre))
-                (D.exactDerivative n (a / 2) k pre p) p ∧
-              (k : ℝ) * a * D.entropyGain n (a / 2) k pre p -
-                  Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
-                D.exactDerivative n (a / 2) k pre p ∧
-              ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-                let v := Transport.filteredVector (D.rootPath n (a / 2) k p) pre
-                (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-                  2 * E₀ + Cen * a ^ 2 * ℓ ^ een * D.energyError E (a / 2) k pre p + r k := by
-  obtain ⟨_, _, _, hc₁, hpin⟩ := hpin
-  obtain ⟨_, _, _, hc₂, hskew⟩ := hskew
-  exact ⟨_, _, _, _, _, lt_min (lt_min hc₁ (by norm_num)) (lt_min hc₂ (by norm_num)),
-    transport_of_relativePinBoundAt_of_splitSkewBoundAt hpin hskew⟩
 
 end TensorPower.ReplicaTransport
 

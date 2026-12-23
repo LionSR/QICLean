@@ -275,51 +275,6 @@
     give the corresponding equalities for $T^{-1}$, which yield surjectivity.
 \end{proof}
 
-\begin{theorem}[Simple-summand matching for inverse CPTP maps]%
-    \label{thm:direct_sum_inverse_cptp_block_matching}
-    \lean{Matrix.exists_blockEquiv_dim_eq_of_mutual_inverse_kraus_direct_sum_maps}
-    \leanok
-    \uses{thm:direct_sum_inverse_cptp_star_equiv, thm:dim_preserved}
-    Let $\{D_i\}_{i\in I}$ and $\{E_j\}_{j\in J}$ be positive integers, and
-    set
-    \begin{align}
-        \mathcal A
-         & =\prod_{i\in I}\MN{D_i},
-         &
-        \mathcal B
-         & =\prod_{j\in J}\MN{E_j}.
-        \notag
-    \end{align}
-    If $T:\mathcal A\to\mathcal B$ and
-    $S:\mathcal B\to\mathcal A$ are mutually inverse completely positive
-    trace-preserving maps, let $\Phi:\mathcal A\simeq\mathcal B$ be the
-    star-algebra isomorphism obtained from their trace adjoints. Write $I_i$
-    and $J_j$ for the block ideals of $\mathcal A$ and $\mathcal B$,
-    respectively. Then there is an equivalence $\sigma:I\simeq J$ such that,
-    for every $i\in I$,
-    \begin{align}
-        \Phi(I_i)
-         & =J_{\sigma(i)},
-         &
-        D_i
-         & =E_{\sigma(i)}.
-        \label{eq:spectral_ds_block_matching}
-    \end{align}
-    This is the simple-summand matching conclusion used in
-    \cite[Appendix~C.4, line~1997]{Cirac2016MPDO_arXiv}; the unitary action
-    within the paired summands is a separate conclusion.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:direct_sum_inverse_cptp_star_equiv, thm:dim_preserved}
-    Theorem~\ref{thm:direct_sum_inverse_cptp_star_equiv} gives the
-    star-algebra isomorphism $\Phi:\mathcal A\simeq\mathcal B$. Applying
-    Theorem~\ref{thm:dim_preserved} to $\Phi$ gives the equivalence $\sigma$,
-    the matched block ideals, and the dimension equalities in
-    (\ref{eq:spectral_ds_block_matching}).
-\end{proof}
-
 The abstract Skolem--Noether theorem below is a generic matrix-algebra fact,
 with no tensor-network content; it is relocated here from the single-block
 Fundamental Theorem chapter, whose conjugation argument for equal
@@ -655,76 +610,6 @@ structure. The next theorem corrects such an isomorphism, by a conjugation
 (\ref{eq:scalar_centre_conjugation}), into one that also intertwines the
 adjoints.
 
-\begin{theorem}[Adjoint-preserving correction of an isomorphism onto a matrix
-        algebra]%
-    \label{thm:starSubalgebra_starAlgEquiv_of_algEquiv_matrix}
-    \lean{StarSubalgebra.exists_starAlgEquiv_of_algEquiv_matrix}
-    \lean{Matrix.star_dotProduct_conjTranspose_mulVec}
-    \lean{Matrix.conjTranspose_vecMulVec_mul_mul_vecMulVec}
-    \leanok
-    \uses{def:matrix_innerAlgEquiv}
-    Let $S$ be a $*$-subalgebra of $\MD$ and let $\varphi:S\to\MN{m}$, with
-    $m\geq1$, be an isomorphism of $\C$-algebras. Then $S$ and $\MN{m}$ are
-    isomorphic as $*$-algebras.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{def:matrix_innerAlgEquiv, thm:skolem_noether}
-    Transporting the adjoint of $S$ through $\varphi$ gives the map
-    $Z\mapsto\varphi\bigl(\varphi^{-1}(Z)^\dagger\bigr)^\dagger$, a
-    $\C$-algebra automorphism of $\MN{m}$. By
-    Theorem~\ref{thm:skolem_noether} it is conjugation by an invertible $X$;
-    with $H=X^\dagger$ and $K=(X^{-1})^\dagger$, so that $HK=KH=\Id$,
-    \begin{align}
-        \varphi(y^\dagger)
-         & =K\,\varphi(y)^\dagger H,
-        \qquad y\in S.
-        \label{eq:scalar_centre_transported_adjoint}
-    \end{align}
-    Applying (\ref{eq:scalar_centre_transported_adjoint}) twice gives
-    $Z=KH^\dagger ZK^\dagger H$ for every $Z\in\MN{m}$, so $KH^\dagger$
-    commutes with every matrix and is therefore a scalar $c_0$, that is,
-    $H^\dagger=c_0H$.
-
-    Fix a coordinate vector $w$, put $W=ww^\dagger$ and
-    $c=\tr\varphi^{-1}(KW)$. For $v\neq0$ set $Y=vw^\dagger$ and
-    $y=\varphi^{-1}(Y)$. Then $y\neq0$, and
-    (\ref{eq:scalar_centre_transported_adjoint}) together with
-    \begin{align}
-        Y^\dagger HY
-         & =(v^\dagger Hv)\,W
-        \label{eq:scalar_centre_rank_one_sandwich}
-    \end{align}
-    gives $y^\dagger y=(v^\dagger Hv)\,\varphi^{-1}(KW)$ and hence
-    \begin{align}
-        \tr(y^\dagger y)
-         & =(v^\dagger Hv)\,c
-           >0.
-        \label{eq:scalar_centre_positive_pairing}
-    \end{align}
-    So $c\neq0$, and $v^\dagger Hv\neq0$ for every $v\neq0$. Conjugating the
-    Hermitian form of $H$ turns $H$ into $H^\dagger$, so
-    $\overline{v^\dagger Hv}=c_0\,v^\dagger Hv$; combined with the reality of
-    the left side of (\ref{eq:scalar_centre_positive_pairing}) this gives
-    $\overline{c}\,c_0=c$, which says that $cH$ is Hermitian. By
-    (\ref{eq:scalar_centre_positive_pairing}) its Hermitian form is positive
-    on nonzero vectors, so $cH$ is positive definite.
-
-    Replacing $H$ by $cH$ and $K$ by $c^{-1}K$ preserves
-    (\ref{eq:scalar_centre_transported_adjoint}) and the relations
-    $HK=KH=\Id$. Write $cH=R^\dagger R$ with $R$ invertible. Then
-    $K=R^{-1}(R^{-1})^\dagger$, and substituting into
-    (\ref{eq:scalar_centre_transported_adjoint}) gives
-    \begin{align}
-        R\,\varphi(y^\dagger)\,R^{-1}
-         & =\bigl(R\,\varphi(y)\,R^{-1}\bigr)^\dagger.
-        \label{eq:scalar_centre_corrected_isomorphism}
-    \end{align}
-    So the conjugated isomorphism $y\mapsto R\,\varphi(y)\,R^{-1}$ preserves
-    adjoints.
-\end{proof}
-
 \begin{theorem}[A $*$-subalgebra with scalar centre is simple]%
     \label{thm:starSubalgebra_isSimpleRing_of_isCentral}
     \lean{StarSubalgebra.isSimpleRing_of_isCentral}
@@ -759,12 +644,12 @@ adjoints.
 \begin{proof}
     \leanok
     \uses{thm:starSubalgebra_isSimpleRing_of_isCentral,
-        thm:starSubalgebra_starAlgEquiv_of_algEquiv_matrix}
+        thm:abstract_star_upgrade_matrix}
     By Theorem~\ref{thm:starSubalgebra_isSimpleRing_of_isCentral} the ring $S$
     is simple, so the Wedderburn theorem for simple algebras over the
     algebraically closed field $\C$ gives $r\geq1$ and an isomorphism of
     $\C$-algebras $S\cong\MN{r}$. It preserves adjoints after the correction
-    of Theorem~\ref{thm:starSubalgebra_starAlgEquiv_of_algEquiv_matrix}.
+    of Theorem~\ref{thm:abstract_star_upgrade_matrix}.
 \end{proof}
 
 \begin{lemma}[Dimension of a subalgebra presented as a full matrix algebra]%

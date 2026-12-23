@@ -26,8 +26,7 @@ Develops the algebraic engines closing the \(\dim_{\mathbb{C}} T \le 3\) regime 
    \((\alpha U_2 + \beta U_3, \alpha P^{-1} V_2 + \beta P^{-1} V_3)\) admits a common
    eigenvector.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the quotient and matching-graph
-rigidity theorems for the \((8, 4)\) Gram-span obstruction; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

@@ -76,7 +76,7 @@ theorem one_le_log_add_exp_one {S : ℝ} (hS : 0 ≤ S) : 1 ≤ Real.log (S + Re
 
 /-- The depth constant `(|log log S_*| + 1) / (-log ρ) + 1` of a power-contracting
 recursion with exponent `ρ` and stopping scale `S_*`. Auxiliary to the explicit
-constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `10-geometry.tex`, lines 670–675. -/
 def iterateDepthConstant (ρ Sstar : ℝ) : ℝ :=
   (|Real.log (Real.log Sstar)| + 1) / -Real.log ρ + 1
@@ -151,7 +151,7 @@ theorem exists_iterate_depth_bound
 /-- The generation-count constant `max ((b + 2) ^ (C₁ + 1)) (C₁ log (b + 2))` of a
 power-contracting recursion with branching bound `b`, where
 `C₁ = iterateDepthConstant ρ S_*`. Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `10-geometry.tex`, lines 676–682. -/
 def iterateGenerationCountConstant (ρ Sstar b : ℝ) : ℝ :=
   max ((b + 2) ^ (iterateDepthConstant ρ Sstar + 1))

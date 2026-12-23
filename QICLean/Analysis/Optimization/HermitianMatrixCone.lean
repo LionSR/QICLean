@@ -398,7 +398,7 @@ private lemma eval_det_one_add_X_smul (M : Matrix n n ℂ) (z : ℂ) :
 /-- The directional determinant derivative at the identity.
 
 This is the first derivative identity used in
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem hasDerivAt_det_one_add_smul (M : Matrix n n ℂ) :
     HasDerivAt (fun z : ℂ => (1 + z • M).det) M.trace 0 := by
   convert (Polynomial.hasDerivAt
@@ -414,7 +414,7 @@ private lemma det_add_smul_eq (P H : Matrix n n ℂ) (hP : IsUnit P.det) (z : �
 
 /-- Jacobi's directional determinant formula at a nonsingular complex matrix.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem hasDerivAt_det_add_smul (P H : Matrix n n ℂ) (hP : IsUnit P.det) :
     HasDerivAt (fun z : ℂ => (P + z • H).det)
       (P.det * (P⁻¹ * H).trace) 0 := by
@@ -424,7 +424,7 @@ theorem hasDerivAt_det_add_smul (P H : Matrix n n ℂ) (hP : IsUnit P.det) :
 omit [DecidableEq n] in
 /-- The trace pairing of two Hermitian matrices is real.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem IsHermitian.star_trace_mul_eq {A B : Matrix n n ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     star (A * B).trace = (A * B).trace := by
@@ -432,7 +432,7 @@ theorem IsHermitian.star_trace_mul_eq {A B : Matrix n n ℂ}
 
 /-- A local determinant maximum in a Hermitian direction has zero inverse-trace pairing.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem trace_nonsing_inv_mul_eq_zero_of_isLocalMax_det
     (P H : Matrix n n ℂ) (hP : P.IsHermitian) (hdet : IsUnit P.det)
     (hH : H.IsHermitian)
@@ -453,7 +453,7 @@ open SemidefiniteProgram.HermitianMatrix
 omit [Fintype n] [DecidableEq n] in variable [Finite n] in
 /-- Positive definiteness persists under sufficiently small real Hermitian perturbations.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem PosDef.eventually_posDef_add_real_smul {P H : Matrix n n ℂ}
     (hP : P.PosDef) (hH : H.IsHermitian) :
     ∀ᶠ t : ℝ in 𝓝 0, (P + (t : ℂ) • H).PosDef := by
@@ -476,7 +476,7 @@ theorem PosDef.eventually_posDef_add_real_smul {P H : Matrix n n ℂ}
 /-- A positive-definite determinant maximizer on the positive-semidefinite part of a real
 Hermitian affine slice annihilates every affine tangent direction under the inverse-trace pairing.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem PosDef.trace_nonsing_inv_mul_sub_eq_zero_of_isMaxOn_det
     {P : Matrix n n ℂ} (hP : P.PosDef)
     (C : AffineSubspace ℝ (Matrix n n ℂ)) (hPC : P ∈ C)

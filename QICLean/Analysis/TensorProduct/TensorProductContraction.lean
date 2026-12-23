@@ -10,24 +10,15 @@ import Mathlib.Analysis.InnerProductSpace.TensorProduct
 # Contractions and tensor products of inner product spaces
 
 Bookkeeping for compositions of contractions between tensor products of complex inner product
-spaces: appending a fixed vector, the canonical reassociation and exchange isometries, and sums
-under `lTensor` and `rTensor`.  The rescaling of an operator close to a contraction is in
+spaces: appending a fixed vector and the canonical reassociation and exchange isometries.
+The rescaling of an operator close to a contraction is in
 `QICLean.Analysis.Norm.ExpectationOverlap`.
-
-Mathlib's `ContinuousLinearMap.lTensor` and `ContinuousLinearMap.rTensor` have `add`, `sub` and
-`smul` lemmas but no finite-sum lemma; `ContinuousLinearMap.lTensor_finsetSum` and
-`ContinuousLinearMap.rTensor_finsetSum` fill that gap.
 
 ## Main definitions
 
 * `ContinuousLinearMap.appendRight`, `ContinuousLinearMap.appendLeft` : `x ↦ x ⊗ v`, `x ↦ v ⊗ x`.
 * `ContinuousLinearMap.leftCommL` : `E ⊗ (F ⊗ G) → F ⊗ (E ⊗ G)`.
 * `ContinuousLinearMap.assocL` : `(E ⊗ F) ⊗ G → E ⊗ (F ⊗ G)`.
-
-## Main results
-
-* `ContinuousLinearMap.norm_comp_le_one` : a composition of contractions is a contraction.
-* `ContinuousLinearMap.lTensor_finsetSum`, `ContinuousLinearMap.rTensor_finsetSum`.
 
 Moved from TNLean, `TNLean/Algebra/TensorProductContraction.lean` at commit
 `49b78ed821` (Apache-2.0).
@@ -38,12 +29,6 @@ noncomputable section
 open scoped TensorProduct
 
 namespace ContinuousLinearMap
-
-/-- A composition of contractions is a contraction. -/
-theorem norm_comp_le_one {E F G : Type*} [SeminormedAddCommGroup E] [NormedSpace ℂ E]
-    [SeminormedAddCommGroup F] [NormedSpace ℂ F] [SeminormedAddCommGroup G] [NormedSpace ℂ G]
-    {f : F →L[ℂ] G} {g : E →L[ℂ] F} (hf : ‖f‖ ≤ 1) (hg : ‖g‖ ≤ 1) : ‖f ∘L g‖ ≤ 1 :=
-  (opNorm_comp_le f g).trans <| by nlinarith [norm_nonneg f, norm_nonneg g]
 
 variable {E F G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [NormedAddCommGroup G] [InnerProductSpace ℂ G]
@@ -61,14 +46,6 @@ theorem appendRight_apply (v : F) (x : E) : appendRight v x = x ⊗ₜ[ℂ] v :=
 
 @[simp]
 theorem appendLeft_apply (v : F) (x : E) : appendLeft (E := E) v x = v ⊗ₜ[ℂ] x := rfl
-
-theorem lTensor_finsetSum {ι : Type*} (s : Finset ι) (f : ι → E →L[ℂ] F) :
-    (∑ i ∈ s, f i).lTensor G = ∑ i ∈ s, (f i).lTensor G := by
-  induction s using Finset.cons_induction <;> simp_all
-
-theorem rTensor_finsetSum {ι : Type*} (s : Finset ι) (f : ι → E →L[ℂ] F) :
-    (∑ i ∈ s, f i).rTensor G = ∑ i ∈ s, (f i).rTensor G := by
-  induction s using Finset.cons_induction <;> simp_all
 
 variable (E F G) in
 /-- The isometry `E ⊗ (F ⊗ G) ≅ F ⊗ (E ⊗ G)` exchanging the first two factors. -/

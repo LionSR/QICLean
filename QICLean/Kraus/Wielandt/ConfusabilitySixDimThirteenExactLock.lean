@@ -18,7 +18,7 @@ Builds on `ConfusabilitySixDimThirteenLeftKernel` (\(d_- \le 2\) closure) to eli
    \(\dim \mathcal{A}_{12} \ge 3\), \(\dim \mathcal{B}^\dagger = 4\), and
    \(\dim \mathcal{D}_{11} = 2\), producing a rank-\(2\) element contradicting
    `not_rank_two_bilinear_orth_of_finrank_ge_seven` (\(3 + 4 = 7\)), and yielding
-   \(C_0(E_K) = 0\) (and its blocked-power form).
+   \(C_0(E_K) = 0\).
 2. **Exact \(D = 6, \dim W = 13\) left-kernel lock and Type II witness
    (`Kraus.exactLeftKernelLock_of_hasKShot_eq_six_of_thirteen_le_codim`):** locks
    \(\dim K_B = 3\), \(\dim(B W) = 10\) (\(B W = V \cap \operatorname{ran}(Z \mapsto B Z)\)),
@@ -29,15 +29,15 @@ Builds on `ConfusabilitySixDimThirteenLeftKernel` (\(d_- \le 2\) closure) to eli
    \(\dim(Q_C W Q_C) = 7\), \(\dim S_0(C) = 5\), \(\dim \mathcal{A}_{21}(C) = 3\), and
    \(\dim \mathcal{A}_{12}(C) = 2\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes \(\dim K_B \ge 4\) and freezes
-the left-kernel structure on the \(D = 6, r = 11, \dim W = 13\) frontier; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft`
 * `Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft`
-  (and blocked-power `_pow` form)
 * `Kraus.exactLeftKernelLock_of_hasKShot_eq_six_of_thirteen_le_codim`
 
 ## References
@@ -55,8 +55,6 @@ namespace Kraus
 
 local notation "Mat36" => Matrix (Fin 3) (Fin 6) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
-
-/-! ### Auxiliary rank-drop and two-sided duality lemmas -/
 
 /-! ### Closure of \(\dim K_B \ge 4\) at \(D = 6, \dim W \ge 13\) -/
 
@@ -312,12 +310,8 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMu
     exact two_le_rank_mulRight_of_eq_six_of_kerMulLeft_ne_bot K hPI hPidem hP3 hPrange hKBne
       hD.1 (hEq ▸ hne)
   obtain ⟨M₀, hM₀D₁₁, hM₀ne, hM₀le2⟩ :=
-    exists_rank_le_two_in_rect (S := D₁₁) hPidem hP3 hP'3 hD₁₁_ge2
-      (by rintro _ ⟨D, _, rfl⟩; change P' * D * P * (1 - P) = 0
-          rw [mul_assoc (P' * D), show P * (1 - P) = 0 by simp [mul_sub, hPidem], mul_zero])
-      (by rintro _ ⟨D, _, rfl⟩ _ ⟨v, rfl⟩
-          exact ⟨(D * P) *ᵥ v, by
-            change P' *ᵥ ((D * P) *ᵥ v) = (P' * D * P) *ᵥ v; simp [mulVec_mulVec, mul_assoc]⟩)
+    exists_rank_le_of_lt_finrank_of_le_range_rectTwoSidedMul (A := P') (B := P) (t := 2)
+      (U := D₁₁) (fun _ ⟨D, _, hEq⟩ ↦ ⟨D, hEq⟩) (by rw [hP'3, hP3]; omega)
   have hM₀_rk2 : M₀.rank = 2 := by have := hD₁₁_no1 M₀ hM₀D₁₁ hM₀ne; omega
   obtain ⟨D₀, hD₀KQ', hM₀_eq⟩ := hM₀D₁₁
   refine not_rank_two_bilinear_orth_of_finrank_ge_seven (A₂₁ := A₁₂) (Bblk := BblkAdj)
@@ -361,22 +355,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_fo
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := fun ⟨_, _, hbit⟩ ↦
   not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft
     K hPI hW13 hB hB3 hKB4 hbit
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hW13 : 13 ≤ Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan (block K n))))
-    {B : Mat6} (hB : B ∈ wordSpan (block K n) 1) (hB3 : B.rank = 3)
-    (hKB4 : 4 ≤ Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan (block K n)) ⊓
-        LinearMap.ker (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat6)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft
-    (block K n) hPI hW13 hB hB3 hKB4
 
 /-! ### Exact \(D = 6, \dim W = 13\) left-kernel lock and Type II witness -/
 

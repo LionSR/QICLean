@@ -360,7 +360,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The block operator that records the complementary sectors `P` and `1 - P`
 in a flag. Source: the sector encoder in Section 3 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 def twoSectorEncoder (P : Matrix n n ℂ) : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
   fromBlocks P (1 - P) (1 - P) P
 
@@ -394,7 +394,7 @@ def zeroFlagProjection : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
 after which the record is erased. The zero lower-left block states that the
 final flag is zero for every input in the zero-flag sector.
 Source: the coherent merging identity in Section 3 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem twoSectorEncoder_merge (P X₀ X₁ : Matrix n n ℂ) (hP : IsIdempotentElem P)
     (h₀ : Commute P X₀) (h₁ : Commute P X₁) :
     twoSectorEncoder P * fromBlocks X₀ 0 0 X₁ * twoSectorEncoder P * zeroFlagProjection =
@@ -437,7 +437,7 @@ theorem flagHadamard_mul_diagonal_mul (A B : Matrix n n ℂ) :
 For a Hermitian involution, `isStarProjection_half_one_add` makes this a
 unitary recording of its positive and negative eigenspaces.
 Source: `E_c` in Section 3 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem flagHadamard_mul_controlled_mul (R : Matrix n n ℂ) :
     flagHadamard * fromBlocks 1 0 0 R * flagHadamard =
       twoSectorEncoder ((1 / 2 : ℂ) • (1 + R)) := by
@@ -459,7 +459,7 @@ theorem diagonal_mul_twoSectorEncoder (B R : Matrix n n ℂ) :
 erasure and the final factor use the two blocks `B` and `C`.
 This is the cancellation that reduces the seven-call construction to six
 child calls in Section 3 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. The equality itself does
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. The equality itself does
 not require the relative operator to be a Hermitian involution. -/
 theorem diagonal_mul_twoSectorEncoder_of_mem_unitaryGroup (B C : Matrix n n ℂ)
     (hB : B ∈ unitaryGroup n ℂ) :
@@ -481,7 +481,7 @@ theorem one_kronecker_commute_kronecker_one (P : Matrix n n ℂ) (X : Matrix m m
 operations on the first factor, and erase the flag. The resulting physical
 operator is `X₀ ⊗ P + X₁ ⊗ (1 - P)` and the auxiliary flag is zero.
 Source: the two-sector merging step in Section 3 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem twoSectorEncoder_merge_kronecker (P : Matrix n n ℂ) (X₀ X₁ : Matrix m m ℂ)
     (hP : IsIdempotentElem P) :
     twoSectorEncoder ((1 : Matrix m m ℂ) ⊗ₖ P) *

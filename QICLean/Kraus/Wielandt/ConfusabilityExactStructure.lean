@@ -15,7 +15,7 @@ full-span bilinear bounds:
    satisfies \(\dim_{\mathbb{C}} S(K)^\perp \le 12\) and \(\dim_{\mathbb{C}} S(K) \ge 24\).
 2. **Regularized zero-error closure for \(\dim_{\mathbb{C}} S(K)^\perp \ge 12\) at
    \(D = 6, r \ge 12\):** eliminates the entire \(\dim_{\mathbb{C}} S(K)^\perp \ge 12\)
-   regime under \(C_0(E_K) > 0\) (and for powers \(E_K^n\)).
+   regime under \(C_0(E_K) > 0\).
 3. **Rank-\(2\) left-projection forcing at \(D = 6\) (all Kraus ranks):** under a \(k\)-shot
    zero-error bit, any rank-\(3\) orthogonal projection \(P'\) with
    \(K_{1 - P'}^{\mathrm{left}} \neq \{0\}\) forces \(\operatorname{rank}(P' A) \ge 2\) for all
@@ -31,9 +31,10 @@ full-span bilinear bounds:
    \(2 \le \dim_{\mathbb{C}} K_{P'}^{\mathrm{left}},
    \dim_{\mathbb{C}} K_{1 - P'}^{\mathrm{left}} \le 4\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes \(\dim_{\mathbb{C}} S(K^{[n]})^\perp
-\ge 12\) and freezes all \(D = 6, r \ge 12\) invariants to exact integers; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
@@ -137,17 +138,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_twelve_le_kr
           have := hex3 Z hZ; omega
         omega
 
-/-- **Unconditional \(D = 6, r \ge 12\) confusability-span lower bound (without trace
-preservation).** For every positivity-improving finite Kraus family \(K\) on \(M_6(\mathbb{C})\)
-with \(\operatorname{krausRank}(K) \ge 12\), \(\dim_{\mathbb{C}} S(K) \ge 24\). -/
-theorem twentyFour_le_finrank_confusabilitySpan_of_eq_six_of_twelve_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) (hPI : IsPositivityImproving (mapLM K))
-    (hr : 12 ≤ krausRank K) :
-    24 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have h12 := finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_twelve_le_krausRank
-    K hPI hr
-  have := finrank_orthogonal_confusabilitySpan_add_finrank K; omega
-
 /-- **Regularized zero-error closure for \(\dim_{\mathbb{C}} S(K)^\perp \ge 12\) at
 \(D = 6, r \ge 12\) (without trace preservation).** If \(E_K\) is positivity-improving on
 \(M_6(\mathbb{C})\), \(\operatorname{krausRank}(K) \ge 12\), and
@@ -180,18 +170,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_
       K hPI hr hst.2.1 hB hst.2.2.2.2.1 hPh hPidem hPrange hst.2.2.2.2.2.1
       hst.2.2.2.2.2.2.1).2.2.2
   omega
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_twelve_le_codim`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank_of_twelve_le_codim
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 12 ≤ krausRank (block K n))
-    (hW12 : 12 ≤ Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan (block K n)))) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_twelve_le_codim
-    (block K n) hPI hr hW12
 
 /-! ### Left-projection rank-\(2\) forcing and \(\dim K_{1 - P'}^{\mathrm{left}} = 1\) closure -/
 
@@ -303,22 +281,6 @@ theorem
   have hge2' := sub_ten_le_finrank_leftKernel_of_hasKShot_eq_six
     K hPI hbit hQ'h hQ'idem hQ'3 hKP'ne
   omega
-
-/-- Blocked-power form of the positive rank-\(3\) left-kernel closure at \(D = 6, r \ge 12\). -/
-theorem
-  not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank_of_pos_leftKernel_le_one
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 12 ≤ krausRank (block K n))
-    {Q' : Mat6} (hQ'h : Q'ᴴ = Q') (hQ'idem : Q' * Q' = Q') (hQ'3 : Q'.rank = 3)
-    (hKne : (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q') :
-      Submodule ℂ Mat6) ≠ ⊥)
-    (hKle1 : Module.finrank ℂ (wordSpan (block K n) 1 ⊓
-      LinearMap.ker (LinearMap.mulLeft ℂ Q') : Submodule ℂ Mat6) ≤ 1) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact
-    not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_pos_leftKernel_le_one
-      (block K n) hPI hr hQ'h hQ'idem hQ'3 hKne hKle1
 
 /-! ### Direct-sum splitting of the off-diagonal compression kernel and \(D = 6, r \ge 12\) lock -/
 

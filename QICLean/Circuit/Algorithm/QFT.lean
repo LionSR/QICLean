@@ -47,8 +47,7 @@ of `QFTParallel.lean` applies the same gates in linear depth. The qubit circuit 
 * `QuantumCircuit.Qudit.forall_isUnitary_qft`, `QuantumCircuit.Qudit.gateCount_qft`.
 * `QuantumCircuit.Qudit.dft_apply`, `QuantumCircuit.Qudit.dft_mem_unitaryGroup` — its entries,
   and its unitarity, from that of `Qudit.fourier (d ^ n)`.
-* `QuantumCircuit.Qubit.kraus_qft`, `QuantumCircuit.Qubit.gateCount_qft`,
-  `QuantumCircuit.Qubit.depth_qft_le` — the case `d = 2`.
+* `QuantumCircuit.Qubit.kraus_qft` — the case `d = 2`.
 -/
 
 open Matrix ManyBody Complex
@@ -767,12 +766,6 @@ theorem dft_mem_unitaryGroup (n : ℕ) : dft n ∈ unitaryGroup (Config (Qudits 
 
 theorem kraus_qft (n : ℕ) (p : (qft n).Index) : (qft n).kraus KrausGate.ev p = dft n :=
   Qudit.kraus_qft 2 n p
-
-theorem gateCount_qft (n : ℕ) : (qft n).gateCount = n * (n + 1) / 2 + n / 2 :=
-  Qudit.gateCount_qft 2 n
-
-theorem depth_qft_le (n : ℕ) : (qft n).depth ≤ n * (n + 1) / 2 + n / 2 :=
-  Qudit.depth_qft_le 2 n
 
 end Qubit
 

@@ -17,9 +17,10 @@ Develops **Engine G** (without trace preservation) for a positivity-improving Kr
    \(\dim(B W) \le 7\), plus the \(D = 6, r = 12\) structural lock and \(\dim U' \le 2\),
    \(\dim K_{P'}^{\mathrm{left}} \le 1\) closures.
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes codimension-\(\le 10\) capacity when
-\(S_1(K^{[n]})\) avoids rank \(\le D - 5\) and locks \(D = 6, r = 12\); see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
@@ -224,18 +225,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_ten_of_rank_gt_sub_five
     (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan K) + 10) :
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := fun ⟨k, _, hbit⟩ ↦
   not_hasKShotZeroErrorBit_of_codim_le_ten_of_rank_gt_sub_five K hPI hno hcodim k hbit
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_codim_le_ten_of_rank_gt_sub_five`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_codim_le_ten_of_rank_gt_sub_five
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hno : ∀ A ∈ wordSpan (block K n) 1, A ≠ 0 → D - 5 < A.rank)
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 10) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_codim_le_ten_of_rank_gt_sub_five
-    (block K n) hPI hno hcodim
 
 /-! ### Unconditional full-rank \((6, 6)\) forcing at \(D = 6\) -/
 
@@ -448,18 +437,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel {ι
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := fun ⟨k, _, hbit⟩ ↦
   not_hasKShotZeroErrorBit_of_eq_six_of_four_le_rightKernel K hPI hPh hPidem hP3 hKP4 k hbit
 
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_four_le_rightKernel
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {P : Mat6} (hPh : Pᴴ = P) (hPidem : P * P = P) (hP3 : P.rank = 3)
-    (hKP4 : 4 ≤ Module.finrank ℂ
-      (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel
-    (block K n) hPI hPh hPidem hP3 hKP4
-
 /-- **Complete \(D = 6\) all-shot closure for \(\dim(B W) \le 7\) (Engine G5b, without trace
 preservation).** -/
 theorem not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven {ι : Type*} [Fintype ι]
@@ -487,16 +464,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven {ι : 
     (hBW7 : Module.finrank ℂ (((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)).map
       (LinearMap.mulLeft ℂ B)) ≤ 7) : ¬ HasRegularizedZeroErrorCapacity (mapLM K) :=
   fun ⟨k, _, hbit⟩ ↦ not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven K hPI hB3 hBW7 k hbit
-
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_mulLeft_le_seven
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) {B : Mat6} (hB3 : B.rank = 3)
-    (hBW7 : Module.finrank ℂ (((Matrix.traceBilinForm (Fin 6)).orthogonal
-      (confusabilitySpan (block K n))).map (LinearMap.mulLeft ℂ B)) ≤ 7) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven (block K n) hPI hB3 hBW7
 
 /-! ### Sharp \(D = 6, r = 12\) structural lock and closures -/
 
@@ -703,24 +670,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_
     hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP'h hP'idem hP'range
   dsimp only at hst hU'2; omega
 
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 12 ≤ krausRank (block K n))
-    {Z₀ B P : Mat6}
-    (hZ₀ : Z₀ ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan (block K n)))
-    (hZ₀3 : Z₀.rank = 3) (hB : B ∈ wordSpan (block K n) 1) (hBne : B ≠ 0) (hBZ₀ : B * Z₀ = 0)
-    (hPh : Pᴴ = P) (hPidem : P * P = P)
-    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
-    (hU'2 : let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan (block K n))
-      let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
-      Module.finrank ℂ (W₀.map (LinearMap.mulLeft ℂ (1 - P))) ≤ 2) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_offDiag_le_two
-    (block K n) hPI hr hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hU'2
-
 /-- **\(D = 6, r \ge 12\) regularized closure for \(\dim K_{P'}^{\mathrm{left}} \le 1\) (without
 trace preservation).** -/
 theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one
@@ -739,22 +688,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_
         LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat6) :=
     Submodule.finrank_mono fun _ ⟨Z, hZW, hEq⟩ ↦ hEq ▸ ⟨mul_mem_orth_conjKrausSpan K hB hZW, Z, rfl⟩
   exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven K hPI hB3 (by omega)
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one`. -/
-theorem
-    not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one
-    {ι : Type*} [Fintype ι] (K : ι → Mat6) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 12 ≤ krausRank (block K n))
-    {B P' : Mat6} (hB : B ∈ wordSpan (block K n) 1) (hB3 : B.rank = 3)
-    (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
-    (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin)
-    (hK1 : Module.finrank ℂ
-      (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) ≤ 1) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_leftKernel_le_one
-    (block K n) hPI hr hB hB3 hP'h hP'idem hP'range hK1
 
 end Kraus
 

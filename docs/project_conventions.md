@@ -57,28 +57,10 @@ runs into the heartbeat limit.
 
 ## Proof integrity (PROOF_INTEGRITY)
 
-### Sanctioned-axiom history
+### No axioms
 
 There are no sanctioned axiom declarations in this repository; any new
-`axiom` declaration is a blocker. Historically,
-`hayashi_ssa_equality_characterization_forward` in
-`QICLean/Axioms/Entropy.lean` was sanctioned for issue #632 / gate #236. It is
-now the theorem `Matrix.hayashi_ssa_equality_characterization_forward`, proved in
-`QICLean/Entropy/StrongSubadditivity/MarkovChain.lean`. The reverse direction is proved in
-`QICLean/Entropy/StrongSubadditivity/EntropyMarkovReverse.lean`, and the biconditional combines
-the two proved implications.
-
-`QICLean/Channel/Convexity/LiebConcavity.lean` (formerly
-`QICLean/Axioms/OperatorConvexity.lean`) declares no axioms: the operator
-Jensen inequalities for the concave real power, convex real power, and
-logarithm (`posMap_rpow_concave_jensen`, `posMap_rpow_convex_jensen`,
-`posMap_log_concave_jensen`) and Lieb's concavity theorem
-(`lieb_concavity_posDef`) are all proved there. The former
-`trace_rpow_concave_axiom` / `trace_rpow_convex_axiom` were discharged
-earlier; see `QICLean/Analysis/Convexity/OperatorConvexity.lean`. The `QICLean/Axioms/`
-directory held only proved theorems and was dissolved: its four modules
-were relocated to their subject homes and the `_axiom` suffix was dropped
-from the one declaration name that still carried it.
+`axiom` declaration is a blocker.
 
 ### No test fixtures
 
@@ -88,10 +70,7 @@ with `#guard_msgs`, and no example files whose only purpose is to show that a
 theorem's hypotheses can hold together. Check a new
 theorem's axioms locally with `#print axioms` while writing it, and delete the
 command before committing. A worked example that is itself mathematics belongs
-in the library with a blueprint entry. A 2026-11-27 cleanup deleted 425
-fixture files (about 24,700 lines): the 411 files of `QICLeanTest/`, the 13
-files of `scripts/Tests/` and one standalone axiom check in `scripts/`; 331 of
-them checked axioms.
+in the library with a blueprint entry.
 
 ## Prose (prose_style)
 

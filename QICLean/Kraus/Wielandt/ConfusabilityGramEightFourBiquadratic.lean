@@ -31,10 +31,8 @@ for the \((8, 4)\) Gram-span problem at \(D = 8, r \ge 16\):
    \(L^\dagger - \beta' L, N^\dagger - \overline{\beta'} N, P^2 N + L^\dagger P^{-2} \in
    \operatorname{span}_{\mathbb{C}}\{I_4, P^2\}\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** completes the
-non-degenerate \(M(x, y) \not\equiv 0\) sub-branch of the \(4\text{B-}0\text{a}\) two-shot
-obstruction at \(D = 8, r \ge 16\), reducing \(4\text{B-}0\text{a}\) to the degenerate branch
-\(M \equiv 0\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

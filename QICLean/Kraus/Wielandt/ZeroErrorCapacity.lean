@@ -19,20 +19,11 @@ regularized (tensor-power) zero-error classical capacity vanishing for all \(n \
 
 **Scope restriction (regularized capacity in the intermediate window):** in
 `Kraus.regularizedZeroError_dichotomy_eventually`, regularized zero-error vanishing is
-proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. In
-`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean`,
-`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean`,
-`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean`, and
-`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean`, regularized vanishing is extended
-unconditionally across \(q(E) \le n < i(K)\) for all \(D \le 5\) and for every confusability
-span of dimension at least \(D^2 - 8\) in every dimension (including the three-Pauli witness at
-\(n = 1 = q(E) < 2 = i(K)\)), while two-shot vanishing holds unconditionally for all \(D \le 7\)
-and \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) for
-\(D \ge 3\); the remaining open scope restriction is strictly \(D \ge 6\) with
-\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (and non-commuting \(S(K^{[n]})^\perp\) of
-dimension at least \(9\), with \(k = 2\) open only for \(D \ge 8\) and
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\)). See
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. The modules
+`QICLean/Kraus/Wielandt/Confusability*.lean` extend this to the window \(q(E) \le n < i(K)\):
+unconditionally for \(D \le 5\)
+(`Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five`), and for \(D \ge 6\)
+only under further hypotheses. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
 

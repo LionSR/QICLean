@@ -26,9 +26,8 @@ of the \((8, 4), \dim_{\mathbb{C}} T = 4\) Gram-span obstruction:
    \(Q_1(t_{u_2}) |a(u_0)|^2 = Q_1(t_{u_0}) |a(u_2)|^2\), automatically forcing
    \(a(u_0) \neq 0\) and \(a(u_2) \neq 0\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies diagonal elimination and the
-denominator-ratio identity on \(C_4\) for the non-degenerate \(4\text{B-}0\text{a}\) \((8, 4)\)
-Gram-span branch; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

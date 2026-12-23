@@ -49,7 +49,6 @@ No continuity in the interpolation parameter is asserted.
 * `TensorPower.ReplicaTransport.TransportData.entropyGain_eq_sum_oldFourierCoherentIntegral`
 * `TensorPower.ReplicaTransport.TransportData.entropyGain_nonneg`
 * `TensorPower.ReplicaTransport.TransportData.intervalIntegrable_entropyGain`
-* `TensorPower.ReplicaTransport.TransportData.choiceEntropySymbol_le_of_logDim_move_le`
 * `TensorPower.ReplicaTransport.TransportData.intervalIntegrable_sum_oldFourierCoherentIntegral`
 
 ## References
@@ -515,25 +514,5 @@ theorem intervalIntegrable_entropyGain {n : V → ℕ} [∀ v, NeZero (n v)] [Fi
   convert hsum using 1
   ext p
   simp only [↓reduceIte, D.entropyGain_eq_sum_oldFourierCoherentIntegral n t k pre p]
-
-/-- The choice-averaged move entropy is at most `2Kℓ` on unit vectors when every move has
-logarithmic dimension at most `ℓ`: each of the `K` bands contributes one probability average
-of move entropies (`08-scanner.tex`, lines 434–440). -/
-theorem choiceEntropySymbol_le_of_logDim_move_le (n : V → ℕ) [∀ v, NeZero (n v)]
-    [∀ h, Fintype (C h)] (D : TransportData V K H C) (hD : D.IsAdmissible) {ℓ : ℝ}
-    (hmove : ∀ h c g, logDim n (D.move h c g).subsystem ≤ ℓ) (h : H)
-    (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (hθ : ‖θ‖ = 1) :
-    D.choiceEntropySymbol n h (fun x => θ x) ≤ K * (2 * ℓ) := by
-  classical
-  unfold choiceEntropySymbol
-  calc
-    _ ≤ ∑ _g : Fin K, ∑ c, (D.choiceTree h).weight c * (2 * ℓ) := by
-      refine Finset.sum_le_sum fun g _ => Finset.sum_le_sum fun c _ => ?_
-      refine mul_le_mul_of_nonneg_left ?_ ((D.choiceTree h).weight_nonneg c)
-      exact (moveEta_le_two_mul_logDim n _ (hD.old_isPartition h g) _
-        (hD.move_isValid h c g) θ hθ).trans
-        (mul_le_mul_of_nonneg_left (hmove h c g) (by norm_num))
-    _ = K * (2 * ℓ) := by
-      simp [← Finset.sum_mul, (D.choiceTree h).sum_weight]
 
 end TensorPower.ReplicaTransport.TransportData

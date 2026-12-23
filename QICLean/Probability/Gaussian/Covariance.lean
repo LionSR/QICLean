@@ -100,13 +100,6 @@ theorem integral_coordinate_mul_conj (a b : ι) :
   exact (integral_linearField_mul _ _ _ _).trans (pairing_coordinate_conj a b)
 
 omit [DecidableEq ι] in
-/-- Circular coordinates have vanishing bilinear covariance. -/
-theorem integral_coordinate_mul (a b : ι) :
-    (∫ x, complexCoordinate a x * complexCoordinate b x ∂law ι) = 0 := by
-  simp_rw [complexCoordinate_eq_linearField]
-  exact (integral_linearField_mul _ _ _ _).trans (pairing_coordinate a b)
-
-omit [DecidableEq ι] in
 theorem memLp_coordinate_mul_conj (a b : ι) :
     MemLp (fun x ↦ complexCoordinate a x * conj (complexCoordinate b x)) 2 (law ι) := by
   simp_rw [conj_coordinate, complexCoordinate_eq_linearField]
@@ -136,33 +129,6 @@ theorem integral_coordinate_four_eq_pairings (a b c d : ι) :
   rw [integral_linearField_four, pairing_coordinate_conj, pairing_conj_coordinate,
     pairing_coordinate_conj, pairing_conj_coordinate, pairing_coordinate]
   simp
-
-omit [DecidableEq ι] in
-/-- Unit second moment of a standard circular complex Gaussian. -/
-theorem integral_coordinate_norm_sq (a : ι) :
-    (∫ x, ‖complexCoordinate a x‖ ^ 2 ∂law ι) = 1 := by
-  classical
-  have h := integral_coordinate_mul_conj a a
-  simp only [Complex.mul_conj', ← Complex.ofReal_pow, integral_complex_ofReal, delta, ite_true] at h
-  exact_mod_cast h
-
-omit [DecidableEq ι] in
-/-- The fourth moment is `2`, including the coincident-index case needed for centering.
-Source: `04-compression.tex:328–334`. -/
-theorem integral_coordinate_norm_four (a : ι) :
-    (∫ x, ‖complexCoordinate a x‖ ^ 4 ∂law ι) = 2 := by
-  classical
-  have h := integral_coordinate_four_eq_pairings a a a a
-  have he (x : Sample ι) : (complexCoordinate a x * conj (complexCoordinate a x)) *
-      conj (complexCoordinate a x * conj (complexCoordinate a x)) =
-        ((‖complexCoordinate a x‖ ^ 4 : ℝ) : ℂ) := by
-    simp only [Complex.mul_conj', map_pow, Complex.conj_ofReal]
-    push_cast
-    ring
-  simp_rw [he] at h
-  rw [integral_complex_ofReal] at h
-  norm_num [delta] at h
-  exact_mod_cast h
 
 /-- The centered coefficient of a single random source. Source:
 `04-compression.tex:311–324`, equation `compression-gaussian-covariance`. -/

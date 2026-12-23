@@ -378,8 +378,8 @@ section CPPrimitive
 
 /-! ## Injectivity implies irreducibility of the transfer map
 
-The general definitions (`IsOrthogonalProjection`, `IsIrreducibleMap`,
-`HasUniqueFixedPoint`) are stated in `QICLean.Channel.Irreducible.Basic`. The
+The general definitions (`IsOrthogonalProjection`, `IsIrreducibleMap`)
+are stated in `QICLean.Channel.Irreducible.Basic`. The
 supporting sum-of-squares matrix lemma
 `Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero` is stated in `QICLean.Algebra.Matrix.MatrixAux`.
 

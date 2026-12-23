@@ -29,9 +29,8 @@ the \((8, 4)\) Gram-span lower bound from \(\dim_{\mathbb{C}} K \ge 4\) to
    constant rank \(4\) on \(K \setminus \{0\}\), whose Gram span \(T\) avoids ranks
    \(1\) and \(2\), satisfies \(\dim_{\mathbb{C}} T \ge 4\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** establishes the strengthened
-\(\dim_{\mathbb{C}} K \ge 3 \implies \dim_{\mathbb{C}} T \ge 4\) Gram-span lower bound at
-\((8, 4)\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

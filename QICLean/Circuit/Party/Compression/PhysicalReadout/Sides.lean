@@ -32,8 +32,6 @@ physical configuration and the configuration of its discarded registers
 ## Main results
 
 * `QuantumCircuit.Party.card_affectedSides_true`, `QuantumCircuit.Party.card_affectedSides_false`.
-* `QuantumCircuit.Party.norm_affectedSideReadout_le_one`,
-  `QuantumCircuit.Party.toEuclideanLin_affectedSideReadout_apply` and the exterior forms.
 
 ## References
 
@@ -135,21 +133,6 @@ def exteriorSideReadout (A : Finset P) :
     Matrix (ComplConfig (fun p ↦ Fin (d p)) A × ComplConfig V A)
       (ComplConfig (affectedSides (fun p ↦ decide (p ∈ A)) (physicalSystem d V)) {true}) ℂ :=
   (exteriorSideReadoutEquiv d V A).symm.toPEquiv.toMatrix
-
-/-- The affected side readout is a contraction. -/
-theorem norm_affectedSideReadout_le_one (A : Finset P) : ‖affectedSideReadout d V A‖ ≤ 1 :=
-  l2_opNorm_toMatrix_toPEquiv_le _
-
-/-- The affected side readout reads a vector at the side configuration of the physical and
-discarded configurations. -/
-theorem toEuclideanLin_affectedSideReadout_apply (A : Finset P)
-    (x : EuclideanSpace ℂ
-      (RegionConfig (affectedSides (fun p ↦ decide (p ∈ A)) (physicalSystem d V)) {true}))
-    (s : RegionConfig (fun p ↦ Fin (d p)) A) (i : RegionConfig V A) :
-    Matrix.toEuclideanLin (affectedSideReadout d V A) x (s, i) =
-      x ((affectedSideReadoutEquiv d V A).symm (s, i)) := by
-  change (affectedSideReadout d V A *ᵥ x.ofLp) (s, i) = _
-  simp only [affectedSideReadout, PEquiv.toMatrix_toPEquiv_mulVec, Function.comp_apply]
 
 end Readout
 

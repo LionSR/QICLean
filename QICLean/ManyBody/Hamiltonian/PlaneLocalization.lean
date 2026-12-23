@@ -407,16 +407,6 @@ theorem doubledHamiltonian_isHermitian {n : Type*} [DecidableEq n]
   simp only [Matrix.IsHermitian, doubledHamiltonian, Matrix.conjTranspose_add,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, hA.eq]
 
-/-- The doubling map is additive. -/
-private theorem doubledHamiltonian_sum {n ι : Type*} [DecidableEq n]
-    (s : Finset ι) (f : ι → Matrix n n ℂ) :
-    doubledHamiltonian (∑ i ∈ s, f i) = ∑ i ∈ s, doubledHamiltonian (f i) := by
-  let D : Matrix n n ℂ →ₗ[ℂ] Matrix (n × n) (n × n) ℂ :=
-    (Matrix.kroneckerBilinear (R := ℂ)).flip (1 : Matrix n n ℂ) +
-      Matrix.kroneckerBilinear (R := ℂ) (1 : Matrix n n ℂ)
-  change D (∑ i ∈ s, f i) = ∑ i ∈ s, D (f i)
-  exact map_sum D f s
-
 /-- **Only the crossing supports contribute to the partial-swap perturbation.** The difference
 between the doubled Hamiltonian and its conjugate by the swap on `A` is the sum of the
 corresponding differences for the terms whose support crosses `A`.
@@ -427,37 +417,8 @@ theorem pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing (h : PlaneIntera
     let F := reindex pr pr (ManyBody.pairSwapOp A)
     F * doubledHamiltonian h.hamiltonian * Fᴴ - doubledHamiltonian h.hamiltonian =
       ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A,
-        (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) := by
-  classical
-  intro pr F
-  have hcancel (X : AdmissibleSupport Λ R)
-      (hX : X ∉ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A) :
-      F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X) = 0 := by
-    have hX : X.val ⊆ A ∨ Disjoint X.val A := by
-      simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
-        not_exists, not_not] at hX
-      by_cases hXA : ∃ v ∈ X.val, v ∈ A
-      · exact Or.inl fun v hv ↦ hX hXA v hv
-      · push Not at hXA
-        exact Or.inr (Finset.disjoint_left.mpr hXA)
-    -- on paired sites the exchange on `A` fixes a doubled term supported inside or outside `A`
-    have hfix : ManyBody.pairSwapOp A * reindex pr.symm pr.symm (doubledHamiltonian (h.term X)) *
-        (ManyBody.pairSwapOp A)ᴴ = reindex pr.symm pr.symm (doubledHamiltonian (h.term X)) :=
-      hX.elim (fun hs ↦ ManyBody.pairSwapOp_conj_doubled_of_subset hs (h.mem X))
-        (fun hs ↦ ManyBody.pairSwapOp_mul_mul_conjTranspose_of_disjoint hs
-          (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators (h.mem X)))
-    have hY : doubledHamiltonian (h.term X) =
-        reindex pr pr (reindex pr.symm pr.symm (doubledHamiltonian (h.term X))) := by
-      rw [← reindex_symm, Equiv.apply_symm_apply]
-    rw [sub_eq_zero, hY]
-    conv_rhs => rw [← hfix]
-    simp only [F, reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
-  have hsum : F * doubledHamiltonian h.hamiltonian * Fᴴ - doubledHamiltonian h.hamiltonian =
-      ∑ X, (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) := by
-    rw [ManyBody.Interaction.hamiltonian, doubledHamiltonian_sum, Finset.mul_sum, Finset.sum_mul,
-      ← Finset.sum_sub_distrib]
-  rw [hsum]
-  exact (Finset.sum_subset (Finset.subset_univ _) fun X _ hX ↦ hcancel X hX).symm
+        (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) :=
+  Interaction.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing h A
 
 end ManyBody.PlaneInteraction
 end

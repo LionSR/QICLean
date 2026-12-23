@@ -267,18 +267,6 @@ theorem doublySubstochastic_isPolytope :
   refine ⟨finite_isPartialPermutation.toFinset, by simp, ?_⟩
   simpa using (doublySubstochastic_eq_convexHull_isPartialPermutation (n := n))
 
-/-- The doubly substochastic convex-hull equality in Wolf, Theorem 8.6. -/
-theorem wolf_birkhoff_doublySubstochastic_convexHull {d : ℕ} :
-    doublySubstochastic (Fin d) =
-      convexHull ℝ {M : Matrix (Fin d) (Fin d) ℝ | IsPartialPermutation M} :=
-  doublySubstochastic_eq_convexHull_isPartialPermutation
-
-/-- The doubly substochastic extreme-point equality in Wolf, Theorem 8.6. -/
-theorem wolf_birkhoff_extremePoints_doublySubstochastic {d : ℕ} :
-    Set.extremePoints ℝ (doublySubstochastic (Fin d)) =
-      {M : Matrix (Fin d) (Fin d) ℝ | IsPartialPermutation M} :=
-  extremePoints_doublySubstochastic
-
 end DoublySubstochastic
 
 section Birkhoff
@@ -304,7 +292,7 @@ The set of `d × d` doubly stochastic matrices over `ℝ` equals the convex
 hull of the `d × d` permutation matrices.
 
 The doubly-substochastic counterpart is
-`wolf_birkhoff_doublySubstochastic_convexHull`.
+`doublySubstochastic_eq_convexHull_isPartialPermutation`.
 -/
 theorem wolf_birkhoff_doublyStochastic_convexHull {d : ℕ} :
     (doublyStochastic ℝ (Fin d) : Set (Matrix (Fin d) (Fin d) ℝ)) =
@@ -318,7 +306,7 @@ The extreme points of the set of `d × d` doubly stochastic matrices over
 `ℝ` are exactly the `d × d` permutation matrices.
 
 The doubly-substochastic counterpart is
-`wolf_birkhoff_extremePoints_doublySubstochastic`.
+`extremePoints_doublySubstochastic`.
 -/
 theorem wolf_birkhoff_extremePoints_doublyStochastic {d : ℕ} :
     Set.extremePoints ℝ ((doublyStochastic ℝ (Fin d) : Set (Matrix (Fin d) (Fin d) ℝ))) =

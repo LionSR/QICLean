@@ -155,17 +155,14 @@ end LorentzNormalFormQubit
 /-
 ## Connection to transfer-matrix normal forms (Wolf Section 2.4)
 
-The results above are stated at the level of CP maps. The corresponding
-transfer-matrix formulation is obtained by applying `transferMatrix` to both
-sides; Wolf Section 2.4, lines 1000–1010, gives the qubit Pauli-transfer version
-of the unitary action. The general complex singular value decompositions
-`Matrix.svd_of_isUnit` and `transferMatrix_svd_of_isUnit` concern invertible
-matrices and arbitrary unitary factors; they do not imply the Lorentz normal
-form and do not cover the singular channels in Wolf Proposition 2.11. A proof
-of the latter must use the restricted `SO(3)` action on the Pauli block, the
-Lorentz action induced by invertible filters, and the complete-positivity
-classification from Wolf Propositions 2.9 and 2.11.
+The results above are stated at the level of CP maps. The corresponding transfer-matrix formulation
+is obtained by applying `transferMatrix` to both sides; Wolf Section 2.4, lines 1000–1010, gives the
+qubit Pauli-transfer version of the unitary action. The general complex singular value decomposition
+`Matrix.svd_of_isUnit` concerns invertible matrices and arbitrary unitary factors; it does not imply
+the Lorentz normal form and does not cover the singular channels in Wolf Proposition 2.11. A proof
+of the latter must use the restricted `SO(3)` action on the Pauli block, the Lorentz action induced
+by invertible filters, and the complete-positivity classification from Wolf Propositions 2.9 and
+2.11.
 -/
-
 
 end Wolf

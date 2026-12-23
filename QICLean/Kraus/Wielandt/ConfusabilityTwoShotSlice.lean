@@ -11,7 +11,7 @@ import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
 For a finite Kraus family \(K = (K_i)_{i \in \iota}\) on \(M_D(\mathbb{C})\) whose map \(E_K\) is
 positivity-improving (without assuming trace preservation), this file develops two further
 algebraic engines on top of `ConfusabilityAsymmetricSlice.lean` and applies them to \(D = 6\)
-codimension bounds and two-shot zero-error capacity in dimensions \(D \le 12\):
+codimension bounds and two-shot zero-error capacity in dimensions \(D \le 9\):
 
 1. **Engine 3 (Left-projected Kraus complement):** applying two-sided rank-nullity to the
    conjugate Kraus span \(S_1(K)^\dagger\) gives
@@ -23,37 +23,32 @@ codimension bounds and two-shot zero-error capacity in dimensions \(D \le 12\):
    ceiling by the exact supported slice \(\dim_{\mathbb{C}} W_P\) of the orthogonal projection
    \(P\) onto \(\ker B\) sharpens \(D = 6\) rank-\(4\) slices to \(\dim_{\mathbb{C}} W_P \le 3\),
    yielding \(\dim_{\mathbb{C}} S(K)^\perp \le 11\) when \(S_1(K)\) has a nonzero rank-\(\le 2\)
-   element and \(\dim_{\mathbb{C}} S(K)^\perp \le 13\) when \(\operatorname{krausRank}(K) \ge 13\).
-3. **Two-shot closures for \(D \le 12\), \(D = 8\), and \(D = 9\):** applying the rectangular
+   element.
+3. **Two-shot closures for \(D = 8\) and \(D = 9\):** applying the rectangular
    asymmetric slice bound to both two-shot summands \(W_1, W_2\) closes:
-   * two-shot vanishing through codimension \(27\) for all \(D \le 12\);
    * full-rank forcing \(\operatorname{rank}(X) = \operatorname{rank}(Y) = 8\) and
      codimension-\(31\) two-shot vanishing at \(D = 8\);
-   * two-shot vanishing for \(D \le 8\) when \(S_1(K)\) has a nonzero matrix of rank at most
-     \(3\), at \(D = 8\) when \(S_1(K)\) has a rank-\(5\) matrix or
-     \(\operatorname{krausRank}(K) \ge 18\), and for \(D \le 9\) when \(S_1(K)\) has a rank-\(2\)
-     matrix.
+   * two-shot vanishing for \(D \le 8\) when \(S_1(K)\) has a nonzero matrix of rank at most \(3\),
+     at \(D = 8\) when \(S_1(K)\) has a rank-\(5\) matrix, and for \(D \le 9\) when \(S_1(K)\) has a
+     rank-\(2\) matrix.
 
-**Scope restriction (general dimension \(D \ge 6\)):** the remaining open two-shot window at
-\(D = 8\) is narrowed to \(15 \le \operatorname{krausRank}(K^{[n]}) \le 17\),
-\(32 \le \dim_{\mathbb{C}} S(K^{[n]})^\perp \le 34\), a rank-\(3\) element in
-\(S(K^{[n]})^\perp\), and \(S_1(K^{[n]})\) avoiding ranks \(1, 2, 3, 5\); see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.finrank_orth_conjKrausSpan_inf_range_mulLeft_le_of_forall_rank_gt`,
   `Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel_projSlice`,
   `Kraus.finrank_projSupportedSubmodule_le_three_of_eq_six_of_rank_eq_four`,
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_le_two`,
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_thirteen_le_krausRank`.
-* `Kraus.not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_twentySeven` (and `_pow`),
-  `Kraus.rank_eq_eight_of_twoShot_ortho_of_eq_eight`,
-  `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne` (and `_pow`),
-  `Kraus.not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three` (and `_pow`),
-  `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five` (and `_pow`),
-  `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_eighteen_le_krausRank` (and `_pow`),
-  `Kraus.not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two` (and `_pow`).
+  `Kraus.finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_le_two`.
+* `Kraus.rank_eq_eight_of_twoShot_ortho_of_eq_eight`,
+  `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne`,
+  `Kraus.not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three`,
+  `Kraus.four_le_rank_of_mem_wordSpan_one_of_twoShot`,
+  `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five`,
+  `Kraus.not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two`.
 
 ## References
 
@@ -75,8 +70,6 @@ namespace Kraus
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-! ### Local helpers -/
 
 /-! ### Engine 3 (left-projected Kraus complement) and slice-refined adjoint kernel -/
 
@@ -295,48 +288,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_
       K hPI hA hPh hPidem hPrange
     rw [hAeq2] at hle; omega
 
-/-- **Codimension at most \(13\) at \(D = 6\) for \(\operatorname{krausRank}(K) \ge 13\) (without
-trace preservation).** -/
-theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_thirteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 13 ≤ krausRank K) :
-    Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) ≤ 13 := by
-  by_cases hex2 : ∃ A ∈ wordSpan K 1, A ≠ 0 ∧ A.rank ≤ 2
-  · obtain ⟨A, hA, hAne, hA2⟩ := hex2
-    exact (finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_le_two
-      K hPI hA hAne hA2).trans (by omega)
-  · push Not at hex2
-    by_cases hex3 :
-        ∃ Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K), Z.rank = 3
-    · obtain ⟨Z, hZ, hZ3⟩ := hex3
-      obtain ⟨B, hB, hBne, _, hBle⟩ :=
-        exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three K hPI hZ hZ3
-      have hB3 : B.rank = 3 := by have := hex2 B hB hBne; omega
-      obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
-        exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
-      have hP3 : P.rank = 3 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
-        rw [← Matrix.finrank_range_mulVecLin B] at hB3; omega
-      have hWP0 := finrank_projSupportedSubmodule_eq_zero_of_rank_le_three K hPI hPh (by omega)
-      have hV := finrank_orth_conjKrausSpan_inf_range_mulLeft_le_of_forall_rank_gt
-        K (t := 2) (fun A hA hAne ↦ hex2 A hA hAne) B
-      have hmain := finrank_orth_le_mulLeft_add_min_ker K hPI hB hPh hPidem hPrange
-      dsimp only at hmain
-      have hmin := min_le_right ((6 - B.rank - 2) * (6 - 2))
-        ((B.rank - 1) * (6 - B.rank - 1) + Module.finrank ℂ
-          (projSupportedSubmodule
-            ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) P))
-      rw [hB3] at hV hmain hmin; rw [hWP0] at hmain hmin; omega
-    · push Not at hex3
-      have hle := finrank_le_mul_sub_of_forall_rank_gt (m := 6) (n := 6) (r := 3)
-        ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) fun Z hZ hZne ↦ by
-          have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hZne
-            ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ)
-          have hne := hex3 Z hZ; omega
-      omega
-
 /-! ### Two-shot \(D \le 12\), \(D = 8\), and \(D = 9\) closures -/
 
 lemma twoShot_dim_sum_slices {ι : Type*} (K : ι → Mat) {X Y : Mat}
@@ -444,56 +395,6 @@ private lemma not_twoShot_ortho_of_rank_six_or_seven_seven (hD : D ≤ 12) {ι :
     have h2 := slice_bound_of_rank_seven_seven hD K hPI hX7 hY7
     rw [hX7, hY7] at hsum; omega
 
-/-- **Two-shot zero-error vanishing through codimension \(27\) for \(D \le 12\) (without trace
-preservation).** -/
-theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_twentySeven (hD : D ≤ 12)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan K) + 27) :
-    ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
-  intro hbit
-  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
-  obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
-  obtain ⟨hineq, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
-  have hsum := twoShot_dim_sum_slices K horth
-  dsimp only at hsum
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-  have hW27 : Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤ 27 := by omega
-  have h1 : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) ≤ 27 :=
-    (Submodule.finrank_mono inf_le_left).trans hW27
-  have h2 : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤ 27 :=
-    (Submodule.finrank_mono inf_le_left).trans hW27
-  have h54 : X.rank * Y.rank ≤ 54 := by omega
-  have hnot5X : X.rank ≠ 5 := fun h5 ↦ by rw [h5] at hineq h54; omega
-  have hnot5Y : Y.rank ≠ 5 := fun h5 ↦ by rw [h5] at hineq h54; omega
-  have hlt8 : X.rank ≤ 7 ∨ Y.rank ≤ 7 := by by_contra h; push Not at h; nlinarith only [hsum, h1,
-    h2, h]
-  have hcases : (X.rank = 6 ∧ 2 ≤ Y.rank) ∨ (Y.rank = 6 ∧ 2 ≤ X.rank) ∨
-      (X.rank = 7 ∧ Y.rank = 7) := by
-    rcases hlt8 with hx7 | hy7
-    · rcases (show X.rank = 6 ∨ X.rank = 7 by omega) with h6 | h7
-      · exact Or.inl ⟨h6, by omega⟩
-      · rw [h7] at h54; rcases (show Y.rank = 6 ∨ Y.rank = 7 by omega) with hy6 | hy7'
-        · exact Or.inr (Or.inl ⟨hy6, by omega⟩)
-        · exact Or.inr (Or.inr ⟨h7, hy7'⟩)
-    · rcases (show Y.rank = 6 ∨ Y.rank = 7 by omega) with h6 | h7
-      · exact Or.inr (Or.inl ⟨h6, by omega⟩)
-      · rw [h7] at h54; rcases (show X.rank = 6 ∨ X.rank = 7 by omega) with hx6 | hx7'
-        · exact Or.inl ⟨hx6, by omega⟩
-        · exact Or.inr (Or.inr ⟨hx7', h7⟩)
-  exact not_twoShot_ortho_of_rank_six_or_seven_seven hD K hPI horth hcases
-
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_twentySeven`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_twelve_of_codim_le_twentySeven (hD : D ≤ 12)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 27) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_twentySeven hD (block K n) hPI hcodim
-
 /-- **Full-rank forcing for two-shot witnesses at \(D = 8\) (without trace preservation).**
 Every nonzero two-shot orthogonal pair \(X, Y \in M_8(\mathbb{C})\) for a positivity-improving
 Kraus family on \(M_8(\mathbb{C})\) is invertible: \(\operatorname{rank}(X) = 8\) and
@@ -504,8 +405,7 @@ theorem rank_eq_eight_of_twoShot_ortho_of_eq_eight {ι : Type*} [Fintype ι]
     (horth : ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
       (Yᴴ * A * X * Bᵀ).trace = 0) :
     X.rank = 8 ∧ Y.rank = 8 := by
-  obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
-  obtain ⟨hineq, _, _, _⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
+  obtain ⟨hX5, hY5, hineq, _⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
   have hXle : X.rank ≤ 8 := Matrix.rank_le_height X
   have hYle : Y.rank ≤ 8 := Matrix.rank_le_height Y
   have h78 : ∀ P Q : Matrix (Fin 8) (Fin 8) ℂ, P.rank = 7 → Q.rank = 8 →
@@ -559,15 +459,6 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne
     (Submodule.finrank_mono inf_le_left).trans hW31
   rw [hX8, hY8] at hsum; omega
 
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_codim_le_thirtyOne
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 8) (Fin 8) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : 8 ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 31) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne (block K n) hPI hcodim
-
 /-- **Two-shot zero-error closure for \(D \le 8\) from a rank-at-most-three Kraus operator
 (without trace preservation).** -/
 theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three (hD : D ≤ 8)
@@ -595,15 +486,15 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three (hD : D
       have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
       exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega)
 
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_eight_of_exists_rank_le_three (hD : D ≤ 8)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {A : Mat} (hA : A ∈ wordSpan (block K n) 1) (hAne : A ≠ 0) (hA3 : A.rank ≤ 3) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three hD
-    (block K n) hPI hA hAne hA3
+/-- Under a two-shot zero-error bit in dimension \(D \le 8\), every nonzero element of
+\(S_1(K)\) has rank at least four. -/
+theorem four_le_rank_of_mem_wordSpan_one_of_twoShot (hD : D ≤ 8)
+    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
+    (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
+    ∀ A ∈ wordSpan K 1, A ≠ 0 → 4 ≤ A.rank := fun A hA hAne ↦ by
+  by_contra h
+  exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three hD K hPI hA hAne
+    (by omega) hbit
 
 /-- **Two-shot zero-error closure at \(D = 8\) from a rank-five Kraus operator (without trace
 preservation).** -/
@@ -632,55 +523,6 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five
     have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega)
 
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_exists_rank_five
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 8) (Fin 8) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {A : Matrix (Fin 8) (Fin 8) ℂ} (hA : A ∈ wordSpan (block K n) 1) (hA5 : A.rank = 5) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_exists_rank_five (block K n) hPI hA hA5
-
-/-- **Two-shot zero-error closure at \(D = 8\) for \(\operatorname{krausRank}(K) \ge 18\) (without
-trace preservation).** -/
-theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_eighteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 8) (Fin 8) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 18 ≤ krausRank K) :
-    ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
-  by_cases hex3 : ∃ B ∈ wordSpan K 1, B ≠ 0 ∧ B.rank ≤ 3
-  · obtain ⟨B, hB, hBne, hB3⟩ := hex3
-    exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three
-      (le_refl 8) K hPI hB hBne hB3
-  · push Not at hex3
-    have hex4 : ∃ B ∈ wordSpan K 1, B ≠ 0 ∧ B.rank ≤ 4 := by
-      by_contra hall; push Not at hall
-      have hle := finrank_le_mul_sub_of_forall_rank_gt (m := 8) (n := 8) (r := 4)
-        (wordSpan K 1) hall
-      change krausRank K ≤ (8 - 4) * (8 - 4) at hle; omega
-    obtain ⟨B, hB, hBne, hBle⟩ := hex4
-    have hB4 : B.rank = 4 := by have := hex3 B hB hBne; omega
-    obtain ⟨P, hPh, hPidem, _, hPrange⟩ :=
-      exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
-    have hmain := finrank_orth_le_mulLeft_add_min_ker K hPI hB hPh hPidem hPrange
-    dsimp only at hmain
-    have hV := finrank_orth_conjKrausSpan_inf_range_mulLeft_le_of_forall_rank_gt
-      K (t := 3) (fun A hA hAne ↦ hex3 A hA hAne) B
-    have hmin := min_le_left ((8 - B.rank - 2) * (8 - 2))
-      ((B.rank - 1) * (8 - B.rank - 1) + Module.finrank ℂ
-        (projSupportedSubmodule
-          ((Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)) P))
-    rw [hB4] at hV hmain hmin
-    have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-    exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_codim_le_thirtyOne K hPI (by omega)
-
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_eq_eight_of_eighteen_le_krausRank`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_eighteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 8) (Fin 8) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 18 ≤ krausRank (block K n)) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_eighteen_le_krausRank (block K n) hPI hr
-
 /-- **Two-shot zero-error closure for \(D \le 9\) from a rank-two Kraus operator (without trace
 preservation).** -/
 theorem not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two (hD : D ≤ 9)
@@ -699,18 +541,9 @@ theorem not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two (hD : D �
       mul_eq_zero_of_twoShot_ortho_of_rank_le_two K hPI hXne hYne horth hA (by omega)
     have hXle7 : X.rank ≤ 7 := by have := rank_add_le_of_mul_eq_zero hAX; omega
     have hYle7 : Y.rank ≤ 7 := by have := rank_add_le_of_mul_eq_zero hAY; omega
-    obtain ⟨_, _, hsum14, _⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
+    obtain ⟨_, _, _, _, hsum14, _⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
     exact not_twoShot_ortho_of_rank_six_or_seven_seven (by omega) K hPI horth
       (Or.inr (Or.inr ⟨by omega, by omega⟩))
-
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_nine_of_exists_rank_eq_two (hD : D ≤ 9)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {A : Mat} (hA : A ∈ wordSpan (block K n) 1) (hA2 : A.rank = 2) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two hD (block K n) hPI hA hA2
 
 end Kraus
 

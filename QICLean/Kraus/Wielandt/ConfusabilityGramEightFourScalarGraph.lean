@@ -29,8 +29,7 @@ scalar \((8, 4)\) branch:
    off-diagonal relation into \((L_1^\dagger L_1)_{w_0 w_2} = (N_1^\dagger N_1)_{w_0 w_2} = 0\)
    forces an edge weight to vanish, contradiction.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the \(P_4\) and \(C_4\)
-support-graph eliminations for the complete scalar \((8, 4)\) Gram-span closure; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

@@ -31,9 +31,8 @@ Establishes the algebraic tools for strengthening the \((8, 4)\) Gram-span lower
    \([I_4; 0], [0; I_4], [U; V]\) can have a Gram span \(T\) of dimension at most \(3\) avoiding
    ranks \(1\) and \(2\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes the scalar branch of the
-\(\dim_{\mathbb{C}} K \ge 3, \dim_{\mathbb{C}} T \le 3\) Gram-span obstruction at \((8, 4)\);
-see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

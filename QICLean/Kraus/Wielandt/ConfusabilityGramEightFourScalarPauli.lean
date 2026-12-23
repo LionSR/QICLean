@@ -24,8 +24,8 @@ constant-rank-\(4\) subspace \(K \subseteq M_{8 \times 4}(\mathbb{C})\) in the s
    and avoids ranks \(1\) and \(2\) contains linearly independent
    \([I_4; 0], [0; I_4], [M; N], [L; M]\) with traceless linearly independent \(L, M, N \in T\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the traceless Pauli normalization
-for the scalar \((8, 4)\) Gram-span closure; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

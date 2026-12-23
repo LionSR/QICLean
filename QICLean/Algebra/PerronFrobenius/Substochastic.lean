@@ -36,8 +36,6 @@ need not have sum below one.
 * `Matrix.pow_apply_le_pow_apply_of_nonneg_of_le`: entrywise domination is
   preserved by matrix powers.
 * `Matrix.pow_hadamard_self_apply_le_sq_pow_apply`: the entrywise power estimate.
-* `Matrix.IsPrimitive.hadamard_self`: the Hadamard square of a primitive
-  nonnegative matrix is primitive.
 * `Matrix.exists_hadamard_self_pow_sum_row_lt_one`: some positive power has all
   row sums strictly below one.
 * `Matrix.hadamard_self_pow_tendsto_zero`: all powers converge to zero.
@@ -101,52 +99,6 @@ theorem pow_hadamard_self_apply_le_sq_pow_apply
       _ ≤ (∑ x, (P ^ k) i x * P x j) ^ 2 :=
         Finset.sum_sq_le_sq_sum_of_nonneg fun x _ ↦
           mul_nonneg (Matrix.pow_apply_nonneg hP k i x) (hP x j)
-
-/-- The powers of `P ⊙ P` and `P` have the same positive support when `P`
-is nonnegative. -/
-theorem pow_hadamard_self_apply_pos_iff
-    {P : Matrix n n ℝ} (hP : ∀ i j, 0 ≤ P i j) (k : ℕ) (i j : n) :
-    0 < ((P ⊙ P) ^ k) i j ↔ 0 < (P ^ k) i j := by
-  induction k generalizing i j with
-  | zero => simp
-  | succ k ih =>
-    rw [show (P ⊙ P) ^ (k + 1) = (P ⊙ P) ^ k * (P ⊙ P) by rw [pow_succ],
-      show P ^ (k + 1) = P ^ k * P by rw [pow_succ]]
-    simp only [Matrix.mul_apply, Matrix.hadamard_apply]
-    constructor
-    · intro h
-      obtain ⟨x, hxmem, hx⟩ := (Finset.sum_pos_iff_of_nonneg (fun x _ ↦
-        mul_nonneg (Matrix.pow_apply_nonneg
-          (fun a b ↦ mul_nonneg (hP a b) (hP a b)) k i x)
-          (mul_self_nonneg (P x j)))).1 h
-      have hxH : 0 < ((P ⊙ P) ^ k) i x :=
-        pos_of_mul_pos_left hx (mul_self_nonneg (P x j))
-      have hxP : 0 < P x j := lt_of_le_of_ne (hP x j) (mul_self_pos.mp
-        (pos_of_mul_pos_right hx (Matrix.pow_apply_nonneg
-          (fun a b ↦ mul_nonneg (hP a b) (hP a b)) k i x))).symm
-      exact (Finset.sum_pos_iff_of_nonneg (fun x _ ↦
-        mul_nonneg (Matrix.pow_apply_nonneg hP k i x) (hP x j))).2
-        ⟨x, hxmem, mul_pos ((ih i x).1 hxH) hxP⟩
-    · intro h
-      obtain ⟨x, hxmem, hx⟩ := (Finset.sum_pos_iff_of_nonneg (fun x _ ↦
-        mul_nonneg (Matrix.pow_apply_nonneg hP k i x) (hP x j))).1 h
-      have hxPk : 0 < (P ^ k) i x :=
-        pos_of_mul_pos_left hx (hP x j)
-      have hxP : 0 < P x j :=
-        pos_of_mul_pos_right hx (Matrix.pow_apply_nonneg hP k i x)
-      exact (Finset.sum_pos_iff_of_nonneg (fun x _ ↦
-        mul_nonneg (Matrix.pow_apply_nonneg
-          (fun a b ↦ mul_nonneg (hP a b) (hP a b)) k i x)
-          (mul_self_nonneg (P x j)))).2
-        ⟨x, hxmem, mul_pos ((ih i x).2 hxPk) (mul_pos hxP hxP)⟩
-
-/-- The Hadamard square of a primitive nonnegative real matrix is primitive. -/
-theorem IsPrimitive.hadamard_self {P : Matrix n n ℝ}
-    (hP : P.IsPrimitive) : (P ⊙ P).IsPrimitive := by
-  refine ⟨fun i j ↦ mul_nonneg (hP.nonneg i j) (hP.nonneg i j), ?_⟩
-  obtain ⟨k, hk, hpos⟩ := hP.exists_pos_pow
-  exact ⟨k, hk, fun i j ↦
-    (pow_hadamard_self_apply_pos_iff hP.nonneg k i j).2 (hpos i j)⟩
 
 /-- Let `P` be primitive and row-stochastic on a finite index set with at least
 two elements. Some positive power of `P ⊙ P` has every row sum strictly below

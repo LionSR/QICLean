@@ -28,9 +28,7 @@ Hermitian-\(X_a\) restriction of `ConfusabilityGramEightFourPauli`):
    matrices \(A_0, A_1\) (\(A_0^\dagger A_1 = 0\)) with proportional Gram matrices
    \(A_1^\dagger A_1 = c \, A_0^\dagger A_0\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** completely closes the scalar
-\(P = \lambda I_4\) branch of the \((8, 4), \dim_{\mathbb{C}} T \le 4\) Gram-span obstruction
-(corresponding to the \(D = 8, r \ge 16\) two-shot boundary); see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

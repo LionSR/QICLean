@@ -33,8 +33,7 @@ frontier (without assuming trace preservation):
    every linearly independent pair \(C_1, C_2 \in K_{Q'}^{\mathrm{left}}\) to be pure Type I
    (\(\ker C_1 \cap \ker C_2 = \{0\}\)) when \(d_- = 2\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** locks the \(S_0\)-block dimensions and
-dual left-kernel symmetry on the remaining \(D = 6, r = 12\) frontier; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
@@ -203,13 +202,9 @@ theorem finrank_s0_eq_six_of_succShot_eq_six_of_twelve_le_krausRank
     change Module.finrank ℂ A₂₁ + 3 = Module.finrank ℂ S₀ at hA₂₁_sum
     change Module.finrank ℂ Bblk = 3 at hBblk_3
     by_contra hne6
-    obtain ⟨M₀, hM₀C₂₂, hM₀ne, hM₀le2⟩ := exists_rank_le_two_in_rect (S := C₂₂) hQidem hQ3 hQ'3
-      (by omega)
-      (by rintro _ ⟨C, _, rfl⟩; change Q' * C * Q * (1 - Q) = 0
-          rw [mul_assoc (Q' * C), show Q * (1 - Q) = 0 by simp [mul_sub, hQidem], mul_zero])
-      (by rintro _ ⟨C, _, rfl⟩ _ ⟨v, rfl⟩
-          exact ⟨(C * Q) *ᵥ v, by
-            change Q' *ᵥ ((C * Q) *ᵥ v) = (Q' * C * Q) *ᵥ v; simp [mulVec_mulVec, mul_assoc]⟩)
+    obtain ⟨M₀, hM₀C₂₂, hM₀ne, hM₀le2⟩ :=
+      exists_rank_le_of_lt_finrank_of_le_range_rectTwoSidedMul (A := Q') (B := Q) (t := 2)
+        (U := C₂₂) (fun _ ⟨C, _, hEq⟩ ↦ ⟨C, hEq⟩) (by rw [hQ'3, hQ3]; omega)
     have hM₀_rk2 : M₀.rank = 2 := by have := hC₂₂_no1 M₀ hM₀C₂₂ hM₀ne; omega
     obtain ⟨C₀, hC₀KP, hM₀_eq⟩ := hM₀C₂₂
     exact not_rank_two_bilinear_orth_of_finrank_ge_seven (A₂₁ := A₂₁) (Bblk := Bblk)
@@ -495,12 +490,9 @@ private lemma dPlus_eq_two_of_dMinus_eq_two {ι : Type*} [Fintype ι]
     rw [h1P'] at hD₁₁_sum
     change Module.finrank ℂ D₁₁ + 1 = Module.finrank ℂ KQ' at hD₁₁_sum
     change 2 ≤ Module.finrank ℂ KQ' at hKQ'2; omega
-  obtain ⟨M₀, hM₀D₁₁, hM₀ne, hM₀le2⟩ := exists_rank_le_two_in_rect hPidem hP3 hP'3 hD₁₁_ge2
-    (by rintro _ ⟨D, _, rfl⟩; change P' * D * P * (1 - P) = 0
-        rw [mul_assoc (P' * D), show P * (1 - P) = 0 by simp [mul_sub, hPidem], mul_zero])
-    (by rintro _ ⟨D, _, rfl⟩ _ ⟨v, rfl⟩
-        exact ⟨(D * P) *ᵥ v, by
-          change P' *ᵥ ((D * P) *ᵥ v) = (P' * D * P) *ᵥ v; simp [mulVec_mulVec, mul_assoc]⟩)
+  obtain ⟨M₀, hM₀D₁₁, hM₀ne, hM₀le2⟩ :=
+    exists_rank_le_of_lt_finrank_of_le_range_rectTwoSidedMul (A := P') (B := P) (t := 2)
+      (U := D₁₁) (fun _ ⟨D, _, hEq⟩ ↦ ⟨D, hEq⟩) (by rw [hP'3, hP3]; omega)
   have hM₀_rk2 : M₀.rank = 2 := by
     have := hD₁₁_no1 M₀ (by rw [h1P']; exact hM₀D₁₁) hM₀ne; omega
   obtain ⟨D, hDKQ', hM₀_eq⟩ := hM₀D₁₁

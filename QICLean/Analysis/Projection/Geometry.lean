@@ -398,24 +398,8 @@ theorem crossTerm_sum_bound_of_anticommutator_rowCol {γ : ℝ} (hγle : γ ≤ 
             rw [← Finset.sum_mul]
       _ ≤ 1 * q j := mul_le_mul_of_nonneg_right (hCol j) (hq_nonneg j)
       _ = q j := by ring
-  have hColSwap : colPart = ∑ j, ∑ i ∈ Finset.univ.erase j, c i j * q j := by
-    let f : ι → ι → ℝ := fun i j => c i j * q j
-    have hsplit₁ := sum_sum_eq_diag_add_offdiag (fun i j => f i j)
-    have hsplit₂ := sum_sum_eq_diag_add_offdiag (fun j i => f i j)
-    have htotal : (∑ i, ∑ j, f i j) = ∑ j, ∑ i, f i j := by
-      rw [Finset.sum_comm]
-    have hadd :
-        (∑ i, f i i) + (∑ i, ∑ j ∈ Finset.univ.erase i, f i j) =
-          (∑ i, f i i) + (∑ j, ∑ i ∈ Finset.univ.erase j, f i j) := by
-      calc
-        (∑ i, f i i) + (∑ i, ∑ j ∈ Finset.univ.erase i, f i j) =
-            ∑ i, ∑ j, f i j := hsplit₁.symm
-        _ = ∑ j, ∑ i, f i j := htotal
-        _ = (∑ j, f j j) + (∑ j, ∑ i ∈ Finset.univ.erase j, f i j) := hsplit₂
-        _ = (∑ i, f i i) + (∑ j, ∑ i ∈ Finset.univ.erase j, f i j) := rfl
-    change (∑ i, ∑ j ∈ Finset.univ.erase i, f i j) =
-      ∑ j, ∑ i ∈ Finset.univ.erase j, f i j
-    exact add_left_cancel hadd
+  have hColSwap : colPart = ∑ j, ∑ i ∈ Finset.univ.erase j, c i j * q j :=
+    Finset.sum_comm' (by simp [ne_comm])
   calc
     (∑ i, ∑ j ∈ Finset.univ.erase i, c i j * (q i + q j)) =
         rowPart + colPart := by
@@ -448,6 +432,22 @@ private theorem indicator_row_sum_le_one_of_card_le (overlaps : ι → ι → Pr
   have hmne : (m : ℝ) ≠ 0 := ne_of_gt hmpos
   simpa [hmne] using hmul
 
+/-- A lower bound for the sum of the off-diagonal terms of a finite family of symmetric
+projections at one vector gives `H² ≥ γ H` for their sum there, as a quadratic form. -/
+private theorem quadraticForm_sum_projections_of_offdiag_sum {γ : ℝ}
+    (P : ι → E →ₗ[ℂ] E) (hP : ∀ i, (P i).IsSymmetricProjection) (v : E)
+    (hCross : -(1 - γ) * (∑ i, RCLike.re (⟪P i v, v⟫_ℂ)) ≤
+      ∑ i, ∑ j ∈ Finset.univ.erase i, RCLike.re (⟪P i v, P j v⟫_ℂ)) :
+    γ * (⟪(∑ i, P i) v, v⟫_ℂ).re ≤ (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := by
+  have hDiag : (∑ i, RCLike.re (⟪P i v, P i v⟫_ℂ)) = ∑ i, RCLike.re (⟪P i v, v⟫_ℂ) :=
+    Finset.sum_congr rfl fun i _ ↦ (hP i).re_inner_apply_apply_self v
+  have hHq := re_inner_sum_apply_left P v
+  have hHH := re_inner_sum_apply_apply P v
+  rw [sum_sum_eq_diag_add_offdiag fun i j ↦ RCLike.re (⟪P i v, P j v⟫_ℂ), hDiag] at hHH
+  simp only [RCLike.re_to_complex] at hCross hHq hHH ⊢
+  rw [hHq, hHH]
+  linarith
+
 /-- If the ordered off-diagonal terms of a finite family of symmetric
 projections satisfy a row-summable cross-term bound, then the sum satisfies
 `H² ≥ γ H` as a quadratic form.
@@ -471,30 +471,9 @@ theorem quadraticForm_sum_projections_of_ordered_rowSum {γ : ℝ} (hγle : γ �
   let cross : ι → ι → ℝ := fun i j => RCLike.re (⟪P i v, P j v⟫_ℂ)
   have hq_nonneg : ∀ i, 0 ≤ q i :=
     fun i => (hP i).isPositive.re_inner_nonneg_left v
-  have hCrossSum : -(1 - γ) * (∑ i, q i) ≤
-      ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-    crossTerm_sum_bound_of_ordered_rowSum hγle q cross c hq_nonneg hRow
-      (fun i j hj => by simpa [q, cross] using hCross i j hj v)
-  have hDiag : (∑ i, cross i i) = ∑ i, q i := by
-    refine Finset.sum_congr rfl ?_
-    intro i _
-    exact (hP i).re_inner_apply_apply_self v
-  have hSplit := sum_sum_eq_diag_add_offdiag (fun i j => cross i j)
-  have hHq : (⟪(∑ i, P i) v, v⟫_ℂ).re = ∑ i, q i := by
-    change RCLike.re (⟪(∑ i, P i) v, v⟫_ℂ) = ∑ i, q i
-    simpa [q] using re_inner_sum_apply_left P v
-  have hHH : (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j := by
-    change RCLike.re (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ) =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j
-    rw [re_inner_sum_apply_apply P v, hSplit, hDiag]
-  calc
-    γ * (⟪(∑ i, P i) v, v⟫_ℂ).re
-        = γ * (∑ i, q i) := by rw [hHq]
-    _ = (∑ i, q i) + (-(1 - γ) * (∑ i, q i)) := by ring
-    _ ≤ (∑ i, q i) + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-        add_le_add le_rfl hCrossSum
-    _ = (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := hHH.symm
+  exact quadraticForm_sum_projections_of_offdiag_sum P hP v
+    (crossTerm_sum_bound_of_ordered_rowSum hγle q cross c hq_nonneg hRow
+      fun i j hj => by simpa [q, cross] using hCross i j hj v)
 
 /-- If the anticommutator forms of a finite family of symmetric projections
 satisfy row- and column-summable bounds, then the sum satisfies
@@ -523,31 +502,9 @@ theorem quadraticForm_sum_projections_of_anticommutator_rowCol {γ : ℝ} (hγle
   have hCrossSymm : ∀ i j, cross j i = cross i j := by
     intro i j
     simpa [cross] using (inner_re_symm (𝕜 := ℂ) (P i v) (P j v)).symm
-  have hCrossSum : -(1 - γ) * (∑ i, q i) ≤
-      ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-    crossTerm_sum_bound_of_anticommutator_rowCol hγle q cross c hq_nonneg
-      hRow hCol hCrossSymm (fun i j hj => by
-        simpa [q, cross] using hAnti i j hj v)
-  have hDiag : (∑ i, cross i i) = ∑ i, q i := by
-    refine Finset.sum_congr rfl ?_
-    intro i _
-    exact (hP i).re_inner_apply_apply_self v
-  have hSplit := sum_sum_eq_diag_add_offdiag (fun i j => cross i j)
-  have hHq : (⟪(∑ i, P i) v, v⟫_ℂ).re = ∑ i, q i := by
-    change RCLike.re (⟪(∑ i, P i) v, v⟫_ℂ) = ∑ i, q i
-    simpa [q] using re_inner_sum_apply_left P v
-  have hHH : (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j := by
-    change RCLike.re (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ) =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j
-    rw [re_inner_sum_apply_apply P v, hSplit, hDiag]
-  calc
-    γ * (⟪(∑ i, P i) v, v⟫_ℂ).re
-        = γ * (∑ i, q i) := by rw [hHq]
-    _ = (∑ i, q i) + (-(1 - γ) * (∑ i, q i)) := by ring
-    _ ≤ (∑ i, q i) + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-        add_le_add le_rfl hCrossSum
-    _ = (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := hHH.symm
+  exact quadraticForm_sum_projections_of_offdiag_sum P hP v
+    (crossTerm_sum_bound_of_anticommutator_rowCol hγle q cross c hq_nonneg
+      hRow hCol hCrossSymm fun i j hj => by simpa [q, cross] using hAnti i j hj v)
 
 /-- Finite-overlap anticommutator reduction for symmetric projections.
 

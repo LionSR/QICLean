@@ -20,7 +20,6 @@ properties are imported from `QICLean.Algebra.Hermitian.OrthogonalProjection`.
 ## Main definitions
 
 * `IsIrreducibleMap`: a linear map with no non-trivial invariant projection
-* `HasUniqueFixedPoint`: unique PSD fixed point (up to scalar), which is positive definite
 
 ## References
 
@@ -55,20 +54,6 @@ def IsIrreducibleMap (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) 
     P = 0 ∨ P = 1
 
 /-! ### Unique fixed point property -/
-
-/-- `E` has `ρ` as its unique PSD fixed point (up to scalar multiples), and `ρ` is
-positive definite. This is the conclusion of the quantum Perron–Frobenius theorem
-(Wolf Theorem 6.3, items 2–3: non-degenerate spectral-radius eigenvalue with
-strictly positive eigenvector). -/
-structure HasUniqueFixedPoint [DecidableEq (Fin D)]
-    (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) : Prop where
-  /-- `ρ` is a fixed point of `E`. -/
-  fixed : E ρ = ρ
-  /-- `ρ` is positive definite. -/
-  pos_def : ρ.PosDef
-  /-- Any PSD fixed point is a scalar multiple of `ρ`. -/
-  unique : ∀ σ : Matrix (Fin D) (Fin D) ℂ, σ.PosSemidef → E σ = σ → ∃ c : ℂ, σ = c • ρ
 
 /-- If `(1 - P) * M * P = 0` for all matrices `M`, then `P = 0` or `P = 1`.
 This is the final step: an invariant subspace of every matrix must be trivial. -/

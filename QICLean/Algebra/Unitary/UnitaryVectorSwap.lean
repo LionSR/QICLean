@@ -125,7 +125,7 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 omit [Fintype m] [DecidableEq n] in
 /-- The difference of orthogonal isometries has input Gram matrix twice the
 identity. Source: the completion proof in Section 6 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem gram_sub_of_orthogonal_isometries (J V : Matrix n m ℂ)
     (hJ : Jᴴ * J = 1) (hV : Vᴴ * V = 1) (hJV : Jᴴ * V = 0) :
     (V - J)ᴴ * (V - J) = (2 : ℂ) • (1 : Matrix m m ℂ) := by
@@ -137,12 +137,12 @@ theorem gram_sub_of_orthogonal_isometries (J V : Matrix n m ℂ)
   module
 
 /-- The reflection exchanging two orthogonal isometric images. Source:
-Section 6 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+Section 6 of TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 def orthogonalIsometrySwap (J V : Matrix n m ℂ) : Matrix n n ℂ :=
   1 - (V - J) * (V - J)ᴴ
 
 /-- Orthogonal isometries admit this explicit unitary exchange. Source:
-Section 6 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+Section 6 of TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem orthogonalIsometrySwap_mem_unitaryGroup (J V : Matrix n m ℂ)
     (hJ : Jᴴ * J = 1) (hV : Vᴴ * V = 1) (hJV : Jᴴ * V = 0) :
     orthogonalIsometrySwap J V ∈ unitaryGroup n ℂ := by
@@ -165,7 +165,7 @@ theorem orthogonalIsometrySwap_mem_unitaryGroup (J V : Matrix n m ℂ)
 /-- The exchange sends the reference isometry to the other isometry.
 Only the reference Gram identity is needed for this action.
 Source: Section 6 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem orthogonalIsometrySwap_mul_left (J V : Matrix n m ℂ)
     (hJ : Jᴴ * J = 1) (hJV : Jᴴ * V = 0) :
     orthogonalIsometrySwap J V * J = V := by
@@ -179,7 +179,7 @@ theorem orthogonalIsometrySwap_mul_left (J V : Matrix n m ℂ)
 /-- The exchange sends the second isometry back to the reference.
 Only the second Gram identity is needed for this action.
 Source: Section 6 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem orthogonalIsometrySwap_mul_right (J V : Matrix n m ℂ)
     (hV : Vᴴ * V = 1) (hJV : Jᴴ * V = 0) :
     orthogonalIsometrySwap J V * V = J := by

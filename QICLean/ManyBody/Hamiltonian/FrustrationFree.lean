@@ -44,9 +44,7 @@ complement.
 * `ManyBody.Interaction.zeroSpace_eq_groundSpace` — for positive semidefinite terms the zero
   space is the kernel of the Hamiltonian.
 * `ManyBody.Interaction.zeroVector_tfae` — for positive semidefinite terms, the readings of
-  zero energy of a vector are equivalent;
-  `ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff_mem_zeroSpace` is the case of terms
-  positive in the matrix order.
+  zero energy of a vector are equivalent.
 * `ManyBody.Interaction.mem_ker_toEuclideanLin_hamiltonian_iff` — for positive semidefinite
   terms, the kernel of the Hamiltonian is the common kernel of the operators of the terms.
 * `ManyBody.Interaction.isGapped_hamiltonian_zero_iff_inner` — the gap of a positive interaction
@@ -301,13 +299,6 @@ theorem zeroVector_tfae {Φ : Interaction X T} (hΦ : ∀ i, (Φ.term i).PosSemi
   tfae_have 4 ↔ 5 := Iff.rfl
   tfae_have 4 ↔ 6 := by rw [groundSpace_zero, LinearMap.mem_ker]
   tfae_finish
-
-/-- **Zero energy for positive terms in the matrix order.** For terms `0 ≤ hᵢ`, the Hamiltonian
-annihilates `Ω` exactly when `Ω` lies in the zero space. -/
-theorem hamiltonian_mulVec_eq_zero_iff_mem_zeroSpace {Φ : Interaction X T}
-    (h0 : ∀ i, 0 ≤ Φ.term i) {Ω : EuclideanSpace ℂ (Config X)} :
-    Φ.hamiltonian *ᵥ WithLp.ofLp Ω = 0 ↔ Ω ∈ Φ.zeroSpace :=
-  (mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero fun i ↦ nonneg_iff_posSemidef.mp (h0 i)).symm
 
 /-- For positive semidefinite terms, the Hamiltonian of an interaction annihilates a vector
 exactly when the operator of every term does. -/

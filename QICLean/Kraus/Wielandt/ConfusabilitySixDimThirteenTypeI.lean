@@ -37,9 +37,8 @@ for \((u, v) \neq (0, 0)\):
    (`Kraus.not_typeI_nine_dim_slices_eq_four_of_dagClosed`):** combines the Grassmann inequality
    \(3 \le \dim I \le 4\) with Subcases A and B.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the pure \(M_{3 \times 6}
-(\mathbb{C})\) Type I pencil obstruction closing \(d_- = 2\) on the \(D = 6, \dim W = 13\)
-frontier; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

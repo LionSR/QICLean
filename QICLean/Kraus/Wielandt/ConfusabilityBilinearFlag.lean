@@ -24,13 +24,12 @@ For complex matrix subspaces and positivity-improving finite Kraus families \(K\
    \(\dim_{\mathbb{C}}\{Q Z Q : Z \in S(K)^\perp\} \le 6\).
 4. **Complete \(D = 6, \operatorname{krausRank}(K) \ge 13\) closure (Theorem D5):** proves
    \(\dim_{\mathbb{C}} S(K)^\perp \le 11\), \(\dim_{\mathbb{C}} S(K) \ge 25\), and
-   \(C_0(E_K) = 0\) (and for \(E_K^n\)) unconditionally at \(D = 6, r \ge 13\).
+   \(C_0(E_K) = 0\) unconditionally at \(D = 6, r \ge 13\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes \(D = 6\) for
-\(\operatorname{krausRank}(K^{[n]}) \ge 13\), slashing the remaining \(D = 6\) window to
-\(\operatorname{krausRank}(K^{[n]}) \in \{11, 12\}\), \(S_1(K^{[n]})\) avoiding ranks \(1, 2\),
-and \(11 \le \dim_{\mathbb{C}} S(K^{[n]})^\perp \le 14\); see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
@@ -728,15 +727,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_thirteen_le_
     exact (finrank_orth_le_ten_of_eq_six_r13_no_le2 K hPI hr fun A hA hAne ↦ by
       have := hle2 A hA hAne; omega).trans (by omega)
 
-/-- **Confusability span at least \(25\) at \(D = 6, r \ge 13\) (without trace preservation).** -/
-theorem twentyFive_le_finrank_confusabilitySpan_of_eq_six_of_thirteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 13 ≤ krausRank K) :
-    25 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have h11 := finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_thirteen_le_krausRank
-    K hPI hr
-  have := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
-
 /-- **Unconditional all-shot zero-error closure at \(D = 6, r \ge 13\) (no TP).** -/
 theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_krausRank
     {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
@@ -758,15 +748,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_krausRank
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_krausRank K hPI hr k hbit
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_krausRank`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_thirteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 13 ≤ krausRank (block K n)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_krausRank (block K n) hPI hr
 
 end Kraus
 

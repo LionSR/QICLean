@@ -69,15 +69,6 @@ noncomputable def SLFiltering.id (D : ℕ) : SLFiltering D where
   map_eq := rfl
   cp := singleKrausMap_isCPMap (1 : Matrix (Fin D) (Fin D) ℂ)
 
-/-- Composition of two SL-filterings is an SL-filtering. -/
-noncomputable def SLFiltering.comp {D : ℕ} (Φ Ψ : SLFiltering D) : SLFiltering D where
-  S := Φ.S * Ψ.S
-  det_eq_one := by
-    rw [Matrix.det_mul, Φ.det_eq_one, Ψ.det_eq_one, one_mul]
-  map := singleKrausMap (Φ.S * Ψ.S)
-  map_eq := rfl
-  cp := singleKrausMap_isCPMap (Φ.S * Ψ.S)
-
 end FilteringOperations
 
 /-! ### Shared Kronecker-conjugation and partial-trace lemmas -/

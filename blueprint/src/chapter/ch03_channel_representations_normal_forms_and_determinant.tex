@@ -121,22 +121,6 @@ Section~\ref{sec:lorentz_normal_form}.
     Thus $U$ is unitary and the stated decomposition holds.
 \end{proof}
 
-\begin{theorem}[SVD representation of a transfer matrix]
-    \label{thm:transferMatrix_svd_of_isUnit}
-    \lean{transferMatrix_svd_of_isUnit}\leanok
-    \uses{thm:svd_of_isUnit}
-    Every invertible transfer matrix $\widehat{T}$ of a linear super-operator
-    $T : \MN{D} \to \MN{D}$ admits a singular value decomposition
-    $\widehat{T}=U\diag(\sigma)V^{\dagger}$ with $U,V$
-    unitary on $\C^{D}\otimes\C^{D}$ and $\sigma_i>0$.
-\end{theorem}
-
-\begin{proof}\leanok
-    Direct specialisation of Theorem~\ref{thm:svd_of_isUnit} to the index type
-    $\{0,\ldots,D-1\}\times\{0,\ldots,D-1\}$ used by the transfer-matrix
-    representation.
-\end{proof}
-
 \begin{remark}[Sorted / unique singular values]
     Theorem~\ref{thm:svd_of_isUnit} produces the singular values as an
     unordered family, without the usual convention that $\sigma_i$ are sorted

@@ -34,8 +34,8 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   partial trace
 * `Matrix.partialTraceLeft_apply`: elementwise formula for the general left
   partial trace
-* `Matrix.partialTraceRightLM`, `Matrix.partialTraceLeftLM`: the general partial
-  traces as complex linear maps
+* `Matrix.partialTraceRightLM`: the general right partial trace as a complex
+  linear map
 * `Matrix.trace_partialTraceRight`: the full trace is preserved by the general
   right partial trace
 * `Matrix.trace_partialTraceLeft`: the full trace is preserved by the general
@@ -326,13 +326,6 @@ multiplication. -/
 theorem partialTraceLeft_smul (c : ℂ) (X : Matrix (α × β) (α × β) ℂ) :
     partialTraceLeft (c • X) = c • partialTraceLeft X := by
   ext i j; simp [partialTraceLeft_apply, Finset.mul_sum]
-
-/-- The partial trace over the first factor as a complex linear map. -/
-noncomputable def partialTraceLeftLM {α β : Type*} [Fintype α] :
-    Matrix (α × β) (α × β) ℂ →ₗ[ℂ] Matrix β β ℂ where
-  toFun := partialTraceLeft
-  map_add' := partialTraceLeft_add
-  map_smul' := partialTraceLeft_smul
 
 /-- The partial trace of the identity over the first factor is the cardinality
 of the traced factor times the identity on the retained factor:

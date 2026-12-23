@@ -169,7 +169,6 @@ section PointwiseInvariantCompression
 
 open scoped Matrix
 
-
 namespace Matrix
 
 /-- Conjugation descends through an invariant isometric corner without
@@ -206,24 +205,7 @@ open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
 
 open Filter Topology
 
-
 namespace Set.Icc
-
-/-- A property holding near a point of the unit interval holds along every
-sufficiently short affine subinterval issuing from that point. -/
-theorem eventually_forall_convexComb {p : unitInterval → Prop}
-    (t₀ : unitInterval) (hp : ∀ᶠ t in 𝓝 t₀, p t) :
-    ∀ᶠ t in 𝓝 t₀, ∀ s : unitInterval, p (Set.Icc.convexComb t₀ t s) := by
-  obtain ⟨ε, hε, hpε⟩ := Metric.eventually_nhds_iff.mp hp
-  filter_upwards [Metric.ball_mem_nhds t₀ hε] with t ht
-  intro s
-  apply hpε
-  have hdist : dist (Set.Icc.convexComb t₀ t s) t₀ ≤ dist t t₀ := by
-    change |(1 - (s : ℝ)) * (t₀ : ℝ) + s * t - t₀| ≤ |(t : ℝ) - t₀|
-    rw [show (1 - (s : ℝ)) * (t₀ : ℝ) + s * t - t₀ =
-      (s : ℝ) * (t - t₀) by ring, abs_mul, abs_of_nonneg s.property.1]
-    exact mul_le_of_le_one_left (abs_nonneg _) s.property.2
-  exact hdist.trans_lt ht
 
 end Set.Icc
 

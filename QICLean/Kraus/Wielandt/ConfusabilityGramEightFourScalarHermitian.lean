@@ -24,8 +24,7 @@ the exact Gram span \(T\):
    \(u \in \mathbb{R}^3\) for which \(M' = \zeta (u_1 X_1 + u_2 X_2 + u_3 X_3)\) is Hermitian,
    realized by left multiplication with \(Q_8 \in U(8)\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the Hermitian middle-block
-reduction for the scalar \((8, 4)\) Gram-span closure; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

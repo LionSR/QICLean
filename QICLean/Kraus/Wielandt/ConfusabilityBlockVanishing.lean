@@ -29,24 +29,19 @@ positivity-improving (without assuming trace preservation), this file proves:
    unitarily diagonalizable and commuting \(S(K)^\perp\) in every dimension without assuming trace
    preservation.
 
-**Scope restriction (general dimension \(D \ge 6\)):** this module closes all reducible and
-nontrivial-commutant cases at \(D = 6\), all block-diagonal cases meeting the twin/size/slice
-conditions, and all commuting \(S(K^{[n]})^\perp\) without trace preservation. Irreducible
-non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\) in dimensions \(D \ge 6\) remains
-open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.not_hasKShotZeroErrorBit_of_blockDiag_orth_confusabilitySpan`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_blockDiag_orth_confusabilitySpan`.
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan`.
 * `Kraus.not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_invariant_subspace_eq_six`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_nontrivial_commutant_eq_six`.
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six`.
 * `Kraus.not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_of_isPositivityImproving`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImproving`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_commute_orth_of_isPositivityImproving`.
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImproving`.
 
 ## References
 
@@ -416,31 +411,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_blockDiag_orth_confusabilitySpan K hPI U blk hdiag hblk k hbit
 
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_blockDiag_orth_confusabilitySpan
-    {ι β : Type*} [Fintype ι] [DecidableEq β]
-    (K : ι → Mat) {n : ℕ} (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (U : Matrix.unitaryGroup (Fin D) ℂ) (blk : Fin D → β)
-    (hdiag : ∀ Z : Mat, (∀ X ∈ confusabilitySpan (block K n), (X * Z).trace = 0) →
-      ∀ a b : Fin D, blk a ≠ blk b → ((U : Mat)ᴴ * Z * (U : Mat)) a b = 0)
-    (hblk : ∀ r : β,
-      (∃ r' : β, r' ≠ r ∧
-        ∃ σ : {a : Fin D // blk a = r} ≃ {a : Fin D // blk a = r'},
-          ∀ Z : Mat, (∀ X ∈ confusabilitySpan (block K n), (X * Z).trace = 0) →
-            ∀ a b : {a : Fin D // blk a = r},
-              ((U : Mat)ᴴ * Z * (U : Mat)) (σ a).val (σ b).val =
-                ((U : Mat)ᴴ * Z * (U : Mat)) a.val b.val) ∨
-      (Finset.univ.filter fun a : Fin D ↦ blk a = r).card ≤ 4 ∨
-      Module.finrank ℂ (projSupportedSubmodule
-        ((Matrix.traceBilinForm (Fin D)).orthogonal
-          (confusabilitySpan fun i ↦ block K n i * (U : Mat)))
-        (blockProj blk r)) ≤ 8) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_blockDiag_orth_confusabilitySpan
-    (block K n) hPI U blk hdiag hblk
-
 /-! ### Complete reducible / nontrivial-commutant closure at \(D = 6\) -/
 
 /-- **Complete invariant-subspace closure at \(D = 6\) (without trace preservation).**
@@ -619,34 +589,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six
     _ = Z *ᵥ (C *ᵥ v) := by rw [← Matrix.mulVec_mulVec]
     _ = μ • (Z *ᵥ v) := by rw [hv, Matrix.mulVec_smul]
 
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_invariant_subspace_eq_six
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (E : Submodule ℂ (Fin 6 → ℂ)) (hEbot : E ≠ ⊥) (hEtop : E ≠ ⊤)
-    (hinv : ∀ Z : Matrix (Fin 6) (Fin 6) ℂ,
-      (∀ X ∈ confusabilitySpan (block K n), (X * Z).trace = 0) →
-      ∀ v ∈ E, Z *ᵥ v ∈ E) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_invariant_subspace_eq_six
-    (block K n) hPI E hEbot hEtop hinv
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_nontrivial_commutant_eq_six
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {C : Matrix (Fin 6) (Fin 6) ℂ}
-    (hCnonscalar : ∀ c : ℂ, C ≠ c • (1 : Matrix (Fin 6) (Fin 6) ℂ))
-    (hcomm : ∀ Z : Matrix (Fin 6) (Fin 6) ℂ,
-      (∀ X ∈ confusabilitySpan (block K n), (X * Z).trace = 0) → C * Z = Z * C) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_nontrivial_commutant_eq_six
-    (block K n) hPI hCnonscalar hcomm
-
 /-! ### Trace-preservation-free simultaneously diagonalizable and commuting vanishing -/
 
 /-- **Simultaneously unitarily diagonalizable \(S(K)^\perp\) vanishing without trace preservation
@@ -699,20 +641,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImpro
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.add_apply,
     Matrix.smul_apply, smul_eq_mul, hU H₁ hH₁F a b hab, hU H₂ hH₂F a b hab, mul_zero,
     add_zero]
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImproving`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_commute_orth_of_isPositivityImproving
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcomm : ∀ Z₁ Z₂ : Mat, Z₁.IsHermitian → Z₂.IsHermitian →
-      (∀ X ∈ confusabilitySpan (block K n), (X * Z₁).trace = 0) →
-      (∀ X ∈ confusabilitySpan (block K n), (X * Z₂).trace = 0) →
-      Z₁ * Z₂ = Z₂ * Z₁) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImproving
-    (block K n) hPI hcomm
 
 end Kraus
 

@@ -24,9 +24,8 @@ the non-scalar branch of the \(3\)-dimensional Gram-span common-eigenvector theo
    \(P = \operatorname{diag}(p_0, p_1, p_2)\), then \(U\) and \(P^{-1} V\) share a common
    eigenvector in \(\mathbb{C}^3\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the non-scalar \(M_3(\mathbb{C})\)
-common-eigenvector theorem consumed by `ConfusabilityGramCompression.lean` for the
-\(D = 6, r \ge 12\) collapse; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

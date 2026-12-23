@@ -39,15 +39,10 @@ left multiplication by a low-rank Kraus operator:
    eigenvalue, and every nonzero Hermitian \(Z \in S(K)^\perp\) has
    \(\operatorname{rank}(Z) \ge 4\), without assuming trace preservation.
 
-**Scope restriction (general dimension \(D \ge 6\)):** the theorems proved here close all-shot and
-regularized zero-error vanishing unconditionally for all \(D \le 5\) (including the regularized
-dichotomy at \(q(E)\) for \(1 \le D \le 5\)) and close two-shot zero-error vanishing
-unconditionally for all \(D \le 7\) (without trace preservation), while universally sharpening the
-codimension ceiling to \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 -
-\lfloor\sqrt{2D - 2}\rfloor\) for \(D \ge 3\). Multi-shot vanishing for \(k \ge 3\) when
-\(D \ge 6\) with non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), together with
-\(k = 2\) when \(D \ge 8\) and \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains
-open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
@@ -55,21 +50,18 @@ open; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
   \(\operatorname{krausRank}(K) \ge 2D - 1\) without trace preservation.
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_of_mem_wordSpan_one`: rank-nullity upper bound
   from any \(B \in S_1(K)\).
-* `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt`,
-  `Kraus.four_mul_sub_five_add_sqrt_le_finrank_confusabilitySpan`: universal sharpened bounds
-  \(\dim_{\mathbb{C}} S(K)^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) and
-  \(\dim_{\mathbb{C}} S(K) \ge 4D - 5 + \lfloor\sqrt{2D - 2}\rfloor\) for \(D \ge 3\).
-* `Kraus.confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three'`: full confusability span
+* `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt`: the universal bound
+  \(\dim_{\mathbb{C}} S(K)^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) for
+  \(D \ge 3\).
+* `Kraus.confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three`: full confusability span
   for \(D \le 3\) without trace preservation.
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_eight_of_le_five`,
   `Kraus.not_hasKShotZeroErrorBit_of_le_five`,
   `Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_five`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_five`,
-  `Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five`: unconditional
-  all-shot vanishing and regularized dichotomy at \(q(E)\) for \(D \le 5\).
+  `Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five`: unconditional all-shot
+  vanishing and regularized dichotomy at \(q(E)\) for \(D \le 5\).
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_twentyThree_of_le_seven`,
-  `Kraus.not_hasKShotZeroErrorBit_two_of_le_seven`,
-  `Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_seven`: unconditional two-shot vanishing for
+  `Kraus.not_hasKShotZeroErrorBit_two_of_le_seven`: unconditional two-shot vanishing for
   \(D \le 7\).
 * `Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan_of_isPositivityImproving`,
   `Kraus.four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving`:
@@ -382,27 +374,12 @@ theorem finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt (hD : 3 ≤ 
     linarith
   exact hbound.trans halg
 
-/-- **Universal sharpened lower bound on \(\dim_{\mathbb{C}} S(K)\) for \(D \ge 3\)
-(without trace preservation).** For any positivity-improving finite Kraus family \(K\) on
-\(M_D(\mathbb{C})\) with \(D \ge 3\),
-\(\dim_{\mathbb{C}} S(K) \ge 4D - 5 + \lfloor\sqrt{2D - 2}\rfloor\). -/
-theorem four_mul_sub_five_add_sqrt_le_finrank_confusabilitySpan (hD : 3 ≤ D)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
-    4 * D - 5 + Nat.sqrt (2 * D - 2) ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  set s : ℕ := Nat.sqrt (2 * D - 2)
-  have horth := finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt hD K hPI
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-  have hs_le_rhs : s ≤ (D - 2) ^ 2 + 1 := (sqrt_two_mul_sub_two_le hD).2
-  have hid : ((D - 2) ^ 2 + 1 - s) + (4 * D - 5 + s) = D ^ 2 := by
-    zify [show 2 ≤ D by omega, show 5 ≤ 4 * D by omega, hs_le_rhs]; ring
-  omega
-
 /-! ### Unconditional \(D \le 3\), \(D \le 5\), and two-shot \(D \le 7\) vanishing -/
 
 /-- **Full confusability span for \(D \le 3\) without trace preservation.** Every
 positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with \(D \le 3\) has full
 confusability span \(S(K) = M_D(\mathbb{C})\). -/
-theorem confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three' (hD : D ≤ 3)
+theorem confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three (hD : D ≤ 3)
     {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
     confusabilitySpan K = ⊤ := by
   have horth0 :
@@ -461,16 +438,35 @@ theorem not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_five 
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_le_five hD K hPI k hbit
 
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_five`: if \(D \le 5\) and
-\(E_K^n\) is positivity-improving (without assuming trace preservation), then
-\(C_0(E_K^n) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_five (hD : D ≤ 5)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_five hD (block K n) hPI
+open Classical in
+/-- **Parameterized regularized zero-error dichotomy at the exact positivity-improving index
+\(q(E)\).** For a trace-preserving finite Kraus family of Kraus rank
+\(r = \dim_{\mathbb{C}} S_1(K)\) (`Module.finrank ℂ (wordSpan K 1)`) on \(M_D(\mathbb{C})\)
+whose channel \(E\) has a full-rank fixed point, whenever every positivity-improving power \(E^n\)
+has zero regularized zero-error classical capacity, either every power \(E^n\) has nonzero
+regularized zero-error capacity, or \(E\) is irreducible and primitive with
+\(q(E) \le i(K) \le (D^2 - r + 1) D^2\), \(E^{q(E)}\) is positivity-improving, and every power
+\(E^n\) with \(n \ge q(E)\) satisfies \(C_0(E^n) = 0\). -/
+theorem regularizedZeroError_dichotomy_positivityImprovingIndex_of
+    [NeZero D] {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hTP : IsTP K)
+    {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ)
+    (hvanish : ∀ n : ℕ, IsPositivityImproving ((mapLM K) ^ n) →
+      ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) :
+    (∀ n : ℕ, HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) ∨
+      (IsIrreducibleMap (mapLM K) ∧
+        IsPrimitive (mapLM K) ∧
+        IsPositivityImproving ((mapLM K) ^ positivityImprovingIndex (mapLM K)) ∧
+        positivityImprovingIndex (mapLM K) ≤ wielandtIndex K ∧
+        wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
+        ∀ n ≥ positivityImprovingIndex (mapLM K),
+          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) := by
+  rcases zeroError_dichotomy_positivityImprovingIndex K hTP hρ hρfix with
+    hbit | ⟨hIrr, hPrim, hPIq, hqle, hile, _⟩
+  · exact Or.inl fun n ↦ hasRegularizedZeroErrorCapacity_of_hasOneShotZeroErrorBit (hbit n)
+  · refine Or.inr ⟨hIrr, hPrim, hPIq, hqle, hile, fun n hn ↦ ?_⟩
+    have hCh : IsChannel (mapLM K) := isChannel_mapLM K hTP
+    exact hvanish n (hPIq.pow_of_ge hCh.pos hCh.tp hn)
 
 open Classical in
 /-- **Unconditional regularized zero-error dichotomy at the exact positivity-improving index
@@ -494,8 +490,10 @@ theorem regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five
         wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
         ∀ n ≥ positivityImprovingIndex (mapLM K),
           ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) :=
-  regularizedZeroError_dichotomy_positivityImprovingIndex_of K hTP hρ hρfix fun _ hPIn ↦
-    not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_five hD K hPIn
+  regularizedZeroError_dichotomy_positivityImprovingIndex_of K hTP hρ hρfix fun n hPIn ↦ by
+    rw [← transferMap_block K n] at hPIn ⊢
+    exact not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_five hD (block K n)
+      hPIn
 
 /-- **Codimension at most 23 for all \(D \le 7\) (without trace preservation).** Every
 positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with \(D \le 7\) satisfies
@@ -520,16 +518,6 @@ theorem not_hasKShotZeroErrorBit_two_of_le_seven (hD : D ≤ 7)
   have horth := finrank_orthogonal_confusabilitySpan_le_twentyThree_of_le_seven hD K hPI
   have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_codim_le_twentyThree K hPI (by omega)
-
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_seven`: if \(D \le 7\) and \(E_K^n\)
-is positivity-improving (without assuming trace preservation), then \(E_K^n\) transmits no
-two-shot zero-error bit. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_seven (hD : D ≤ 7)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_seven hD (block K n) hPI
 
 /-! ### Hermitian spectral and rank-four obstructions without trace preservation -/
 
@@ -572,7 +560,7 @@ private lemma exists_neg_of_pos_of_weighted_spread_zero {ι : Type*} [Fintype ι
       ⟨r₀, Finset.mem_univ r₀, by rw [hc, hnorm1, mul_one]; exact hr₀⟩
   linarith [hquad c]
 
-private lemma not_card_pos_eq_one_of_weighted_spread_zero' {ι : Type*} [Fintype ι]
+private lemma not_card_pos_eq_one_of_weighted_spread_zero {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
     (e : Fin D → Fin D → ℂ)
     (horth_e : ∀ r s : Fin D, dotProduct (star (e r)) (e s) = if r = s then 1 else 0)
@@ -709,8 +697,8 @@ theorem card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan_of_isPositivityImp
     (Finset.univ.filter fun r : Fin D ↦ 0 < hZ.eigenvalues r).card ≠ 1 ∧
       (Finset.univ.filter fun r : Fin D ↦ hZ.eigenvalues r < 0).card ≠ 1 := by
   obtain ⟨horth_e, hquad⟩ := weighted_spread_zero_of_orth_confusabilitySpan K hZ hZorth
-  refine ⟨not_card_pos_eq_one_of_weighted_spread_zero' K hPI _ horth_e hZ.eigenvalues hquad, ?_⟩
-  have hneg := not_card_pos_eq_one_of_weighted_spread_zero' K hPI _ horth_e
+  refine ⟨not_card_pos_eq_one_of_weighted_spread_zero K hPI _ horth_e hZ.eigenvalues hquad, ?_⟩
+  have hneg := not_card_pos_eq_one_of_weighted_spread_zero K hPI _ horth_e
     (fun r ↦ -hZ.eigenvalues r)
     (fun c ↦ by simp only [neg_mul, Finset.sum_neg_distrib, neg_eq_zero]; exact hquad c)
   simpa only [Left.neg_pos_iff] using hneg

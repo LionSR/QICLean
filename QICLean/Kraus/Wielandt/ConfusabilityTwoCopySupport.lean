@@ -31,12 +31,10 @@ families of results:
      \((X, Y)\) on both sides (\(A X = X A^T = A Y = Y A^T = 0\)), closing two-shot zero-error
      vanishing for \(D \le 8\) whenever \(S_1(K)\) contains a nonzero matrix of rank at most \(2\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** the results here prove full-rank two-copy
-outputs on all Schmidt-rank-\(\le 2\) pure states in every dimension and close two-shot vanishing
-for \(D \le 8\) whenever \(S_1(K^{[n]})\) contains a nonzero matrix of rank \(\le 2\). Two-shot
-vanishing for \(D \ge 8\) when \(S_1(K^{[n]})\) avoids rank \(\le 2\) and
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\) remains open; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
 
@@ -47,11 +45,9 @@ vanishing for \(D \ge 8\) when \(S_1(K^{[n]})\) avoids rank \(\le 2\) and
 * `Kraus.exists_mem_wordSpan_one_mul_proj_rank_le`,
   `Kraus.finrank_projSupportedSubmodule_le_of_mem_wordSpan_one`,
   `Kraus.finrank_projSupportedSubmodule_le_eight_of_rank_eq_five`.
-* `Kraus.twoCopySupport_rank_bounds`,
-  `Kraus.posDef_tensorPow_two_of_rank_le_two`,
+* `Kraus.twoCopySupport_rank_bounds`, `Kraus.posDef_tensorPow_two_of_rank_le_two`,
   `Kraus.mul_eq_zero_of_twoShot_ortho_of_rank_le_two`,
-  `Kraus.not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two`,
-  `Kraus.not_hasKShotZeroErrorBit_two_pow_of_le_eight_of_exists_rank_le_two`.
+  `Kraus.not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two`.
 
 ## References
 
@@ -733,20 +729,9 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
           simpa only [Matrix.finrank_range_mulVecLin] using Submodule.finrank_mono hle
         rw [Matrix.finrank_range_mulVecLin] at hrn
         omega
-      have hmax7 := (rank_bounds_of_twoShot_ortho K hPI hXne hYne horth).2.1
+      have hmax7 := (rank_bounds_of_twoShot_ortho K hPI hXne hYne horth).2.2.2.1
       have hmax6 : max X.rank Y.rank ≤ 6 := max_le (hle_of_mul X hAX) (hle_of_mul Y hAY)
       omega
-
-/-- Blocked-power form of
-`not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_eight_of_exists_rank_le_two (hD : D ≤ 8)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {A : Mat} (hA : A ∈ wordSpan (block K n) 1) (hAne : A ≠ 0) (hArank : A.rank ≤ 2) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two hD (block K n) hPI
-    hA hAne hArank
 
 end Kraus
 

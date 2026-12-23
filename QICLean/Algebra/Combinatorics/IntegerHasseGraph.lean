@@ -26,8 +26,8 @@ No finiteness or nonemptiness assumption on the set is required.
 * `SimpleGraph.ConnectedComponent.nonempty_pathGraph_iso_hasse_int_induce_finset`
   identifies each component of a finite domain with the path on its number of vertices.
 
-This is the geometric ingredient of the reduction to connected components in the
-one-dimensional area-law note of TNLean, `docs/notes/one_dimensional_note/part1_arealaw.tex`,
+This is the geometric ingredient of the reduction to connected components in the one-dimensional
+area-law note of TNLean, `gapped-2d-notes/one_dimensional_area_law_and_mps/part1_arealaw.tex`,
 lines 71–80; the induced nearest-neighbor graph is specified in `part0_preamble.tex:191–199`.
 
 Moved from TNLean, `TNLean/Algebra/IntegerHasseGraph.lean` at commit `49b78ed821` (Apache-2.0).

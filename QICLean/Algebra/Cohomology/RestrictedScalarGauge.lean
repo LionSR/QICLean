@@ -250,22 +250,6 @@ theorem isNormalized₂_gauge (κ : RestrictedScalarGauge G X)
         groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ) κ.action) :=
   hF.gauge κ.fusion.isInverseNormalized.1 κ.action_one
 
-/-- Restricted scalar gauges transport `d₂₃ F = constCochain ω` along the
-three-coboundary of the fusion gauge. -/
-theorem d₂₃_gauge (κ : RestrictedScalarGauge G X)
-    {F : G × G → PermutationCochains.representation G X ℂˣ} {ω : G × G × G → ℂˣ}
-    (hF : groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ) F =
-      PermutationCochains.constCochain (G := G) (X := X) ω) :
-    groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ)
-        (F + PermutationCochains.constCochain (G := G) (X := X) κ.fusion.beta -
-          groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ) κ.action) =
-      PermutationCochains.constCochain (G := G) (X := X)
-        ((fun p ↦ ((scalarRepresentationEquiv G).symm
-          (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
-            (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (κ.fusion.beta q))) p)).toMul) *
-          ω) :=
-  PermutationCochains.d₂₃_add_constCochain_sub_d₁₂ hF κ.fusion.beta κ.action
-
 /-- Successive restricted scalar gauges compose via group multiplication. -/
 theorem gauge_mul (κ₁ κ₂ : RestrictedScalarGauge G X)
     (F : G × G → PermutationCochains.representation G X ℂˣ) :

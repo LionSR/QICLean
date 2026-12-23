@@ -24,7 +24,7 @@ import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
   occurrence (`numGates_castSystems`, `nonprivateCount_castSystems`,
   `participation_castSystems`, `participationCount_castSystems`, `gates_castSystems`,
   `castSystemsLocationsEquiv`), and the operator of a stage is the operator of its circuit read
-  along the identification of the configurations (`op_castSystems`, `op_chainStep_succ_of_lt`).
+  along the identification of the configurations (`op_castSystems`).
 
 Original circuits beside spectator factors are in `Original/Frame`.
 
@@ -45,7 +45,7 @@ Original circuits beside spectator factors are in `Original/Frame`.
   `gateCount_castSystems`, `nonprivateCount_castSystems`, `participation_castSystems`,
   `participationCount_castSystems`, `gates_castSystems`, `participants_castSystemsLocationsEquiv`
   — the stage boundaries.
-* `QuantumCircuit.Party.OriginalCircuit.chainStep_induction`, `op_chainStep_succ_of_lt`,
+* `QuantumCircuit.Party.OriginalCircuit.chainStep_induction`,
   `toEuclideanLin_op_chainStep_succ_of_gt`,
   `QuantumCircuit.Party.OriginalCircuit.norm_chainStep_op_sub_le`.
 
@@ -64,7 +64,6 @@ namespace QuantumCircuit.Party
 variable {P : Type} [DecidableEq P]
 
 namespace OriginalCircuit
-
 
 /-! ### Relabellings and identifications of systems
 
@@ -415,16 +414,6 @@ theorem chainStep_succ_of_gt {t : ℕ} (h : n < t) :
       (done Z).castSystems (chainSystem_succ_of_lt h).symm
         (chainSystem_succ_of_lt (h.trans (Nat.lt_succ_self t))).symm := by
   rw [chainStep, dite_eq_right (by omega), dite_eq_right (by omega)]
-
-/-- A middle stage is the middle circuit, its operator read along the identifications of its
-systems. -/
-theorem op_chainStep_succ_of_lt [Fintype P] {t : ℕ} (h : t < n) :
-    (chainStep c₀ c e (t + 1)).op =
-      reindex (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_le (A := A) (Z := Z) h).symm s))
-        (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_le (A := A) (Z := Z) h.le).symm s)) (c t).op := by
-  rw [chainStep_succ_of_lt c₀ c e h, op_castSystems]
 
 end Equations
 

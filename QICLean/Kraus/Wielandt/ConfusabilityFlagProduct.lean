@@ -32,9 +32,8 @@ For a positivity-improving finite Kraus family \(K = (K_i)_{i \in \iota}\) on \(
    obeys \(\dim_{\mathbb{C}}\{A \in S_1(K) : A P = 0\} \le 3\) and
    \(\dim_{\mathbb{C}}\{A \in S_1(K) : P A = 0\} \le 3\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** these structural obstructions govern the
-remaining \(D = 6, r \in \{11, 12\}\) frontier and arbitrary-dimension flag geometry of
-\(S(K)^\perp\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

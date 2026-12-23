@@ -243,12 +243,6 @@ theorem mem_adjointKernel_of_mem_commutant (F : LindbladForm D) {A : Mat}
     exact adjointDissipator_eq_zero_of_commute (hL j).1 (hL j).2
   simp only [hHterm, hsum, zero_add]
 
-/-- Wolf Theorem 7.2, easy direction as a set inclusion. -/
-theorem commutant_subset_adjointKernel (F : LindbladForm D) :
-    F.commutant ⊆ F.adjointKernel := by
-  intro A hA
-  exact F.mem_adjointKernel_of_mem_commutant hA
-
 /-- `κ + κ† = Σⱼ Lⱼ†Lⱼ` for the generator decomposition of a Lindblad form.
 This follows from `κ = iH + ½S` and `κ† = −iH + ½S` with `S = Σⱼ Lⱼ†Lⱼ`. -/
 private theorem κ_add_conjTranspose_κ (F : LindbladForm D) :

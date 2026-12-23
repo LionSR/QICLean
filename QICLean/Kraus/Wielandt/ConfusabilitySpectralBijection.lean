@@ -29,8 +29,7 @@ Develops the spectral-bijection consequences of the rank-\(4\) \((2, 2)\)-inerti
    ranks):** orthogonal nonzero column blocks \(E_+, E_- \in M_{6 \times 2}(\mathbb{C})\) cannot
    satisfy \((A E_-)^\dagger (B E_-) = (A E_+)^\dagger (B E_+)\) for all \(A, B \in S_1(K)\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** establishes the spectral-bijection
-block-kernel and block-copy obstructions on the \(D = 6, r = 12\) frontier; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

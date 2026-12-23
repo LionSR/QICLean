@@ -33,9 +33,8 @@ proves that the leading coupling coefficient \(g_3\) is nonzero:
    connectivity yields a vertex of degree at least \(2\), forcing \(1 + g_3 h_2 = 0\) and hence
    \(g_3 \neq 0\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the Hermitian normal form and
-coupling nonvanishing for the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch of the \((8, 4)\)
-Gram-span obstruction; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

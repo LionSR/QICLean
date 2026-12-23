@@ -233,15 +233,6 @@ theorem insertAt_self (η : EuclideanSpace ℂ ι) (k : κ) :
   rw [insertAt_apply, Function.update_eq_self_iff.2 rfl]
   rfl
 
-/-- Insertion at the first of `n + 1` positions prepares `n` copies of `η` next to the
-input. -/
-theorem insertAt_zero {n : ℕ} (η v : EuclideanSpace ℂ ι) :
-    insertAt η (0 : Fin (n + 1)) v = piTensor (Fin.cons v fun _ => η) := by
-  rw [insertAt_apply]
-  congr 1
-  ext j : 1
-  refine Fin.cases ?_ (fun i => ?_) j <;> simp
-
 /-- Two insertions into copies of a unit vector `η`: at equal positions the inner product is
 that of the inserted vectors, and at different positions it factors through `η`. -/
 theorem inner_insertAt_insertAt {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1) (j k : κ)

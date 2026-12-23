@@ -21,8 +21,7 @@ Develops the spectral-inertia consequences of positivity improvement (without tr
    \(C_0(E_K) > 0\), the exact structural lock produces an explicit rank-\(4\) Hermitian
    \(H \in S(K)^\perp\) of exact inertia \((2, 2)\) together with its spectral bijections.
 
-**Scope restriction (general dimension \(D \ge 6\)):** exhibits the rank-\(4\) \((2, 2)\)
-Hermitian witness and spectral bijections on the remaining \(D = 6, r = 12\) frontier; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References

@@ -177,36 +177,6 @@ theorem isTracePreservingBetweenDirectSums_of_unitary_block_implementers
     _ = ∑ i, (X i).trace :=
       Finset.sum_congr rfl fun i _ ↦ hSingle i (X i)
 
-/-- Mutually inverse completely positive trace-preserving maps between two
-finite products of nonzero full matrix algebras match their simple summands
-and the corresponding matrix dimensions.
-
-This is the simple-summand matching conclusion in arXiv:1606.00608,
-Appendix C.4, line 1997, following Wolf--Perez-Garcia,
-arXiv:1005.4545, Theorem 8, source lines 322--324.
-
-**Scope restriction (simple summands):** This theorem does not construct the
-unitary action within each paired summand. The unitary strengthening is stated
-separately below. -/
-theorem exists_blockEquiv_dim_eq_of_mutual_inverse_kraus_direct_sum_maps
-    [Fintype ι] [Fintype κ]
-    (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ))
-    (S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
-      (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
-    (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingDirectSumMap T)
-    (hSTP : IsTracePreservingDirectSumMap S)
-    (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
-    let E := (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
-    ∃ σ : ι ≃ κ,
-      (∀ i, E.toRingEquiv.mapTwoSidedIdeal
-        (TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (d k)) (Fin (d k)) ℂ) i) =
-          TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (e k)) (Fin (e k)) ℂ) (σ i)) ∧
-      ∀ i, d i = e (σ i) := by
-  exact exists_blockEquiv_dim_eq_of_starAlgEquiv_pi_matrix
-    (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
-
 /-- The trace-adjoint star-algebra equivalence associated with mutually inverse
 completely positive trace-preserving maps acts by unitary conjugation on its
 matched simple matrix summands.

@@ -23,8 +23,7 @@ Completes the elementary algebraic closure of the \(C_4\) support case for the n
 3. **Full \(C_4\) closure (`Kraus.not_c4_biquadratic`):** combines Case B2, Case B1 pinning and
    ordering exclusion, and all separated vertex permutations to rule out \(C_4\) completely.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the separated Case B1 and complete
-\(C_4\) closure for the non-degenerate \(4\text{B-}0\text{a}\) \((8, 4)\) Gram-span branch; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

@@ -7,41 +7,27 @@ import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
 import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
 
 /-!
-# Elementary \((8, 4)\) Gram-span reduction, orthogonal pairs, and \(M_4(\mathbb{C})\) rigidity
+# Block stacking and \(M_4(\mathbb{C})\) rigidity for the \((8, 4)\) Gram-span problem
 
-Strengthens the \(D = 8, r \ge 16\) two-shot \((8, 4)\) Gram-span reduction with the
-rank-\(\ge 3\) constraint on nonzero Gram-span elements and establishes the structural
-foundations for \((8, 4)\) Gram-span rigidity:
+Establishes the structural foundations for \((8, 4)\) Gram-span rigidity:
 
 1. **Vertical block stacking:** `stackMat4 U V` builds
    \(\begin{pmatrix} U \\ V \end{pmatrix} \in M_{8 \times 4}(\mathbb{C})\) with Gram product
    \(U_1^\dagger U_2 + V_1^\dagger V_2\).
-2. **Rank-\(\ge 3\) \((8, 4)\) two-shot Gram-span reduction:** under
-   `HasKShotZeroErrorBit 2 (mapLM K)` at \(D = 8, r \ge 16\), the \(4\)-dimensional full-span
-   constant-rank-\(4\) subspace \(K_{\mathrm{rect}} \subseteq M_{8 \times 4}(\mathbb{C})\)
-   has Gram span \(T \subseteq M_4(\mathbb{C})\) of dimension at most \(4\) whose every
-   nonzero element has rank at least \(3\).
-3. **General orthogonal-pair extraction:** whenever a complex matrix subspace
-   \(K \subseteq M_{m \times n}(\mathbb{C})\) has \(\dim K \ge 2\) and
-   \(\dim \operatorname{GramSpan}(K) \le \dim K\), there exist nonzero \(A_0, A_1 \in K\)
-   with \(A_0^\dagger A_1 = 0\).
-4. **Irreducibility and strict diagonal distinctness in \(M_4(\mathbb{C})\):** every
+2. **Irreducibility and strict diagonal distinctness in \(M_4(\mathbb{C})\):** every
    self-adjoint subspace \(T \subseteq M_4(\mathbb{C})\) of dimension at least \(4\) avoiding
    ranks \(1\) and \(2\) has no proper nontrivial invariant subspace; if \(T\) avoids ranks
    \(1, 2\) and contains \(I_4\) and a non-scalar positive diagonal \(P^2\), then all four
    diagonal entries of \(P\) are pairwise distinct.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the strengthened \((8, 4)\)
-reduction and structural \(M_4(\mathbb{C})\) rigidity theorems for the \(D = 8, r = 16\)
-two-shot frontier; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.stackMat4`
 * `Kraus.stackMat4_conjTranspose_mul`
 * `Kraus.stackMat4_mulVec_eq_zero_iff`
-* `Kraus.exists_fullSpan_gramSpan_le_four_rank_ge_three_of_twoShot_eq_eight_of_sixteen_le_krausRank`
-* `Kraus.exists_orthogonal_pair_of_gramSpan_le_finrank`
 * `Kraus.irreducible_of_four_dim_rank_ge_three_of_eq_four`
 * `Kraus.distinct_diag_of_nonscalar_gramSpan_rank_ge_three`
 
@@ -132,157 +118,6 @@ lemma stackMat4_mulVec_eq_zero_iff (U V : Mat4) (v : Fin 4 → ℂ) :
     · simpa [mulVec, dotProduct, stackMat4, hi] using congrFun hV ⟨i.val - 4, by omega⟩
 
 /-! ### Rank-\(\ge 3\) \((8, 4)\) two-shot Gram-span reduction -/
-
-/-- **Rank-\(\ge 3\) \((8, 4)\) Gram-span reduction for \(D = 8, r \ge 16\) two-shot channels
-(without trace preservation).** Under `HasKShotZeroErrorBit 2 (mapLM K)` at \(D = 8, r \ge 16\),
-any rank-\(4\) operator \(B \in S_1(K)\) with orthogonal projection \(P\) onto \(\ker B\) produces
-a \(4\)-dimensional full-span constant-rank-\(4\) subspace
-\(K_{\mathrm{rect}} \subseteq M_{8 \times 4}(\mathbb{C})\) whose Gram span
-\(T \subseteq M_4(\mathbb{C})\) has dimension at most \(4\) and satisfies
-\(\operatorname{rank}(M) \ge 3\) for every nonzero \(M \in T\). -/
-theorem exists_fullSpan_gramSpan_le_four_rank_ge_three_of_twoShot_eq_eight_of_sixteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
-    (hr : 16 ≤ krausRank K) (hbit : HasKShotZeroErrorBit 2 (mapLM K))
-    {B P : Mat8} (hB : B ∈ wordSpan K 1) (hB4 : B.rank = 4)
-    (hPh : Pᴴ = P) (hPidem : P * P = P)
-    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
-    ∃ Krect : Submodule ℂ Mat84,
-      Module.finrank ℂ Krect = 4 ∧
-      (∀ A ∈ Krect, A ≠ 0 → A.rank = 4) ∧
-      Submodule.span ℂ
-        {w : Fin 8 → ℂ | ∃ A ∈ Krect, ∃ v : Fin 4 → ℂ, w = A *ᵥ v} = ⊤ ∧
-      Module.finrank ℂ (Submodule.span ℂ
-        {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C}) ≤ 4 ∧
-      (∀ M ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Krect, ∃ C ∈ Krect, X = Aᴴ * C},
-        M ≠ 0 → 3 ≤ M.rank) := by
-  obtain ⟨VQ, Krect, hVQ_ran, hdim, hrank, hfull, hgram_le, hTle4⟩ :=
-    exists_basisColMatrix_gramSpan_le_twoShot_eq_eight_of_sixteen_le_krausRank
-      K hPI hr hbit hB hB4 hPh hPidem hPrange
-  set Q : Mat8 := 1 - P
-  have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
-  have hconf_ge3 : ∀ Y ∈ confusabilitySpan K, Y ≠ 0 → 3 ≤ Y.rank := by
-    obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-      (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-    have hne : ∀ f : (Fin 2 → Fin 8) → ℂ,
-        f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-      fun f hf h0 ↦ hf <| funext fun x ↦ by
-        rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]
-        exact congrFun (congrFun h0 _) _
-    have horth' : ∀ A ∈ confusabilitySpan K, ∀ C ∈ confusabilitySpan K,
-        ((Matrix.of fun a b ↦ φ ![a, b])ᴴ * A *
-          (Matrix.of fun c d ↦ ψ ![c, d]) * Cᵀ).trace = 0 :=
-      fun A hA C hC ↦ (twoShot_trace_eq φ ψ A C).trans (horth ![A, C] fun j ↦ by
-        fin_cases j <;> simpa)
-    obtain ⟨hX8, hY8⟩ := rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI
-      (hne ψ hψ) (hne φ hφ) horth'
-    exact fun Y hY hYne ↦ three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot
-      K hPI hX8 hY8 horth' hY hYne
-  refine ⟨Krect, hdim, hrank, hfull, hTle4, ?_⟩
-  · intro M hM hMne
-    obtain ⟨Y, ⟨hYconf, Z, hZ⟩, rfl⟩ := hgram_le hM
-    have hYQ : Y * Q = Y := by
-      rw [← hZ]; change Q * Z * Q * Q = Q * Z * Q; rw [mul_assoc, hQidem]
-    have hQY : Q * Y = Y := by
-      rw [← hZ]; change Q * (Q * Z * Q) = Q * Z * Q; rw [← mul_assoc, ← mul_assoc, hQidem]
-    have hYne : Y ≠ 0 := fun h0 ↦ hMne (by change VQᴴ * Y * VQ = 0; rw [h0, Matrix.mul_zero,
-      Matrix.zero_mul])
-    have hVQhinj : ∀ w ∈ LinearMap.range Q.mulVecLin, VQᴴ *ᵥ w = 0 → w = 0 :=
-      fun w hw h0 ↦ by
-        obtain ⟨c, hc⟩ := hVQ_ran.symm ▸ hw
-        refine eq_zero_of_dotProduct_star_self_zero ?_
-        calc dotProduct (star w) w = dotProduct (star (VQ *ᵥ c)) w := by rw [← hc]; rfl
-          _ = dotProduct (star c) (VQᴴ *ᵥ w) := by rw [star_mulVec, dotProduct_mulVec]
-          _ = 0 := by rw [h0, dotProduct_zero]
-    have hYVran : LinearMap.range (Y * VQ).mulVecLin = LinearMap.range Y.mulVecLin := by
-      refine le_antisymm
-        (by rintro _ ⟨c, rfl⟩; exact ⟨VQ *ᵥ c, by simp [mulVec_mulVec]⟩) ?_
-      rintro _ ⟨v, rfl⟩
-      obtain ⟨c, hc⟩ : Q *ᵥ v ∈ LinearMap.range VQ.mulVecLin :=
-        hVQ_ran.symm ▸ ⟨v, rfl⟩
-      exact ⟨c, by change (Y * VQ) *ᵥ c = Y *ᵥ v
-                   rw [← mulVec_mulVec, show VQ *ᵥ c = Q *ᵥ v from hc, mulVec_mulVec, hYQ]⟩
-    have hMran : LinearMap.range (VQᴴ * Y * VQ).mulVecLin =
-        (LinearMap.range Y.mulVecLin).map VQᴴ.mulVecLin := by
-      rw [Matrix.mul_assoc, ← hYVran]; ext y
-      exact ⟨by rintro ⟨c, rfl⟩
-                exact ⟨(Y * VQ) *ᵥ c, ⟨c, rfl⟩, by simp [mulVec_mulVec]⟩,
-        by rintro ⟨_, ⟨c, rfl⟩, rfl⟩; exact ⟨c, by simp [mulVec_mulVec]⟩⟩
-    have hYleQ : LinearMap.range Y.mulVecLin ≤ LinearMap.range Q.mulVecLin := by
-      rintro _ ⟨v, rfl⟩; exact ⟨Y *ᵥ v, by simp [mulVec_mulVec, hQY]⟩
-    have hMrk : (VQᴴ * Y * VQ).rank = Y.rank := by
-      rw [← Matrix.finrank_range_mulVecLin (VQᴴ * Y * VQ), hMran,
-        show (LinearMap.range Y.mulVecLin).map VQᴴ.mulVecLin =
-            LinearMap.range (VQᴴ.mulVecLin.domRestrict (LinearMap.range Y.mulVecLin)) by
-              ext y; simp,
-          LinearMap.finrank_range_of_inj (by
-            refine (injective_iff_map_eq_zero _).mpr fun ⟨w, hw⟩ h0 ↦ Subtype.ext ?_
-            exact hVQhinj w (hYleQ hw) h0), Matrix.finrank_range_mulVecLin Y]
-    change 3 ≤ (VQᴴ * Y * VQ).rank; rw [hMrk]; exact hconf_ge3 Y hYconf hYne
-
-/-! ### General orthogonal-pair extraction -/
-
-/-- **General orthogonal-pair extraction.** For any complex matrix subspace
-\(K \subseteq M_{m \times n}(\mathbb{C})\) with \(\dim_{\mathbb{C}} K \ge 2\) whose Gram span
-\(T = \operatorname{span}_{\mathbb{C}}\{A^\dagger B : A, B \in K\}\) satisfies
-\(\dim_{\mathbb{C}} T \le \dim_{\mathbb{C}} K\), there exist nonzero \(A_0, A_1 \in K\) with
-\(A_0^\dagger A_1 = 0\). -/
-theorem exists_orthogonal_pair_of_gramSpan_le_finrank {m n : ℕ}
-    {Ksub : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
-    (hdim : 2 ≤ Module.finrank ℂ Ksub)
-    (hgram : Module.finrank ℂ
-      (Submodule.span ℂ
-        {X : Matrix (Fin n) (Fin n) ℂ | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤
-        Module.finrank ℂ Ksub) :
-    ∃ A₀ ∈ Ksub, ∃ A₁ ∈ Ksub, A₀ ≠ 0 ∧ A₁ ≠ 0 ∧ A₀ᴴ * A₁ = 0 := by
-  set T : Submodule ℂ (Matrix (Fin n) (Fin n) ℂ) :=
-    Submodule.span ℂ {X | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
-  let bK := Module.finBasis ℂ Ksub
-  let i0 : Fin (Module.finrank ℂ Ksub) := ⟨0, by omega⟩
-  let i1 : Fin (Module.finrank ℂ Ksub) := ⟨1, by omega⟩
-  have h01 : i0 ≠ i1 := fun h ↦ by
-    have := congrArg Fin.val h; dsimp only [i0, i1] at this; omega
-  let X := (bK i0).val; let Y := (bK i1).val
-  have hXne : X ≠ 0 := fun h0 ↦ bK.ne_zero i0 (Subtype.ext h0)
-  let φX : Ksub →ₗ[ℂ] T :=
-    { toFun := fun Z ↦ ⟨Xᴴ * Z.val,
-        Submodule.subset_span ⟨X, (bK i0).property, Z.val, Z.property, rfl⟩⟩
-      map_add' := fun _ _ ↦ Subtype.ext (Matrix.mul_add _ _ _)
-      map_smul' := fun _ _ ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
-  let φY : Ksub →ₗ[ℂ] T :=
-    { toFun := fun Z ↦ ⟨Yᴴ * Z.val,
-        Submodule.subset_span ⟨Y, (bK i1).property, Z.val, Z.property, rfl⟩⟩
-      map_add' := fun _ _ ↦ Subtype.ext (Matrix.mul_add _ _ _)
-      map_smul' := fun _ _ ↦ Subtype.ext (Matrix.mul_smul _ _ _) }
-  by_cases hker : LinearMap.ker φX = ⊥
-  · have hinjX := LinearMap.ker_eq_bot.mp hker
-    have hsurjX : Function.Surjective φX := LinearMap.range_eq_top.mp
-      (Submodule.eq_top_of_finrank_eq (by
-        have h1 := Submodule.finrank_le (LinearMap.range φX)
-        rw [LinearMap.finrank_range_of_inj hinjX] at h1 ⊢; omega))
-    let eX : Ksub ≃ₗ[ℂ] T := LinearEquiv.ofBijective φX ⟨hinjX, hsurjX⟩
-    have : Nontrivial Ksub := (Module.finrank_pos_iff (R := ℂ)).mp (by omega)
-    obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (eX.symm.toLinearMap.comp φY)
-    obtain ⟨⟨Z, hZ⟩, hZeig⟩ := hμ.exists_hasEigenvector
-    have hYZ : Yᴴ * Z = μ • (Xᴴ * Z) := by
-      have h1 := congrArg eX hZeig.apply_eq_smul
-      rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, eX.apply_symm_apply, eX.map_smul]
-        at h1
-      exact congrArg Subtype.val h1
-    let A₀ := Y - star μ • X
-    have hA₀ne : A₀ ≠ 0 := fun h0 ↦ by
-      have hsub : bK i1 - star μ • bK i0 = 0 := Subtype.ext h0
-      have hr := congrArg (fun x ↦ bK.repr x i1) hsub
-      simp only [map_sub, LinearEquiv.map_smul, map_zero, Finsupp.coe_sub, Finsupp.coe_smul,
-        Finsupp.coe_zero, Pi.sub_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul, bK.repr_self,
-        Finsupp.single_eq_same, Finsupp.single_eq_of_ne h01.symm, mul_zero, sub_zero] at hr
-      exact one_ne_zero hr
-    refine ⟨A₀, Ksub.sub_mem (bK i1).property (Ksub.smul_mem _ (bK i0).property), Z, hZ, hA₀ne,
-      fun h0 ↦ hZeig.2 (Subtype.ext h0), ?_⟩
-    rw [conjTranspose_sub, conjTranspose_smul, star_star, Matrix.sub_mul, Matrix.smul_mul,
-      hYZ, sub_self]
-  · obtain ⟨⟨Z, hZ⟩, hXZ, hZne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
-    exact ⟨X, (bK i0).property, Z, hZ, hXne, fun h0 ↦ hZne (Subtype.ext h0),
-      congrArg Subtype.val hXZ⟩
 
 /-! ### Irreducibility and strict diagonal distinctness in \(M_4(\mathbb{C})\) -/
 

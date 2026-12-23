@@ -6,13 +6,12 @@ Authors: QICLean contributors
 import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 
 /-!
-# Eigenvalue bilinear product bound and complete \(D = 6, r \ge 14\) zero-error closure
+# Eigenvalue bilinear product bound and codimension bounds at \(D = 6\) and \(D = 5\)
 
 For a finite Kraus family \(K = (K_i)_{i \in \iota}\) on \(M_D(\mathbb{C})\) whose map \(E_K\) is
 positivity-improving (without assuming trace preservation), this file develops **Engine 5** (the
-eigenvalue bilinear product lower bound) and uses it to close all-shot and regularized zero-error
-capacity unconditionally at \(D = 6\) for every \(\operatorname{krausRank}(K) \ge 14\), together
-with a sharpened \(D = 5, \operatorname{krausRank}(K) \ge 12\) codimension bound:
+eigenvalue bilinear product lower bound) and uses it to bound \(\dim_{\mathbb{C}} S(K)^\perp\) at
+\(D = 6, \operatorname{krausRank}(K) \ge 14\) and at \(D = 5, \operatorname{krausRank}(K) \ge 12\):
 
 1. **Eigenvalue bilinear vector-span bound:** if \(K_{\mathrm{sub}} \subseteq M_D(\mathbb{C})\)
    has dimension \(k \ge 1\) and every nonzero \(A \in K_{\mathrm{sub}}\) is injective on a
@@ -26,18 +25,14 @@ with a sharpened \(D = 5, \operatorname{krausRank}(K) \ge 12\) codimension bound
    \(U \subseteq \operatorname{ran}(C \mapsto Q C P)\) of dimension at least \(3\) whose nonzero
    elements have rank at least \(2\),
    \(\dim_{\mathbb{C}}\operatorname{span}_{\mathbb{C}}\{A M : A \in K_P, M \in U\} \ge 2k + 1\).
-3. **Complete \(D = 6, \operatorname{krausRank}(K) \ge 14\) closure:** coupling Engine 5 with
+3. **The case \(D = 6, \operatorname{krausRank}(K) \ge 14\):** coupling Engine 5 with
    Engine 4 proves \(\dim_{\mathbb{C}} S(K)^\perp \le 8\) in the rank-\(\ge 3\) Kraus branch when
    \(S(K)^\perp\) contains a rank-\(3\) element, hence unconditionally
-   \(\dim_{\mathbb{C}} S(K)^\perp \le 10\), \(\dim_{\mathbb{C}} S(K) \ge 26\), and
-   \(C_0(E_K) = 0\) (and likewise for every positivity-improving power \(E_K^n\) with
-   \(\operatorname{krausRank}(K^{[n]}) \ge 14\)).
+   \(\dim_{\mathbb{C}} S(K)^\perp \le 10\).
 4. **Sharpened \(D = 5, \operatorname{krausRank}(K) \ge 12\) bound:** the same rank-\(2\)
    bilinear argument gives \(\dim_{\mathbb{C}} S(K)^\perp \le 4\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** this module closes \(D = 6\) completely for
-\(\operatorname{krausRank}(K^{[n]}) \ge 14\), leaving only
-\(11 \le \operatorname{krausRank}(K^{[n]}) \le 13\) open at \(D = 6\); see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
@@ -47,10 +42,7 @@ with a sharpened \(D = 5, \operatorname{krausRank}(K) \ge 12\) codimension bound
 * In `Kraus`:
 `finrank_orthogonal_confusabilitySpan_le_eight_of_eq_six_of_fourteen_le_krausRank_of_rank_ge_three`
   (rank-\(\ge 3\) Kraus branch),
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_krausRank`,
-  `Kraus.twentySix_le_finrank_confusabilitySpan_of_eq_six_of_fourteen_le_krausRank`,
-  `Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_fourteen_le_krausRank`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_krausRank` (and `_pow`).
+  `Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_krausRank`.
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_krausRank`.
 
 ## References
@@ -571,44 +563,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_kra
               ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ)
             have hne := hex3 Z hZ; omega
         omega
-
-/-- **Confusability span at least \(26\) at \(D = 6\) for all \(\operatorname{krausRank}(K) \ge
-14\) (without trace preservation).** -/
-theorem twentySix_le_finrank_confusabilitySpan_of_eq_six_of_fourteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 14 ≤ krausRank K) :
-    26 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have h10 := finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_krausRank
-    K hPI hr
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
-
-/-- **Unconditional all-shot zero-error closure at \(D = 6\) for all
-\(\operatorname{krausRank}(K) \ge 14\) (without trace preservation).** -/
-theorem not_hasKShotZeroErrorBit_of_eq_six_of_fourteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 14 ≤ krausRank K) (k : ℕ) :
-    ¬ HasKShotZeroErrorBit k (mapLM K) := by
-  have h26 := twentySix_le_finrank_confusabilitySpan_of_eq_six_of_fourteen_le_krausRank K hPI hr
-  exact not_hasKShotZeroErrorBit_of_eq_six_of_codim_le_ten_of_thirteen_le_krausRank
-    K hPI (by omega) (by omega) k
-
-/-- **Unconditional regularized zero-error closure at \(D = 6\) for all
-\(\operatorname{krausRank}(K) \ge 14\) (without trace preservation).** -/
-theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 14 ≤ krausRank K) :
-    ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
-  rintro ⟨k, _, hbit⟩
-  exact not_hasKShotZeroErrorBit_of_eq_six_of_fourteen_le_krausRank K hPI hr k hbit
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_krausRank`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_fourteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 14 ≤ krausRank (block K n)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_fourteen_le_krausRank (block K n) hPI hr
 
 /-! ### Sharpened \(D = 5, r \ge 12\) bound -/
 

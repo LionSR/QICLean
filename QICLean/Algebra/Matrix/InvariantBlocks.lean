@@ -10,12 +10,11 @@ import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-# Block and orbit positive-semidefiniteness reduction
+# Block positive-semidefiniteness reduction
 
 This file provides elementary, ring-polymorphic reduction lemmas for proving
 positive semidefiniteness of a finite matrix that decomposes into blocks along
-the fibers of a key map and whose fiber blocks are transported by explicit
-equivalences to a smaller family of canonical representative matrices.
+the fibers of a key map.
 
 ## Main results
 
@@ -29,13 +28,6 @@ equivalences to a smaller family of canonical representative matrices.
   `Equiv.sigmaFiberEquiv key`.
 - `Matrix.posSemidef_iff_forall_fiberBlock`: positive semidefiniteness of a
   fiber-supported matrix is equivalent to positive semidefiniteness of every fiber block.
-- `Matrix.posSemidef_of_fiber_transport`: if every fiber block of a fiber-supported
-  matrix is transported by an explicit equivalence to a positive-semidefinite
-  representative matrix, the global matrix is positive semidefinite.
-- `Matrix.posSemidef_of_global_orbit_transport`: specialization where fiber
-  equivalences are induced by global index permutations preserving the matrix.
-- `Matrix.posSemidef_of_mul_blockDiagonal'_conjTranspose`: positive semidefiniteness
-  from an explicit block-diagonal congruence `V * blockDiagonal' B * Vᴴ`.
 -/
 
 open scoped Matrix BigOperators
@@ -181,47 +173,6 @@ theorem posSemidef_iff_forall_fiberBlock
     submatrix_sigmaFiberEquiv_eq_blockDiagonal' key M hsupp,
     posSemidef_blockDiagonal'_iff]
 
-/-- If `M` vanishes outside the fibers of `key : α → κ` and each fiber block is
-transported entrywise by an explicit equivalence `transport k` to a representative
-matrix `rep (repIdx k)`, then `M` is positive semidefinite iff every reached
-representative matrix is positive semidefinite. -/
-theorem posSemidef_iff_forall_fiber_transport
-    {τ : Type*} [Finite α] [Finite κ]
-    [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0)
-    (repIdx : κ → τ) (repDim : τ → Type*)
-    (rep : ∀ t, Matrix (repDim t) (repDim t) R)
-    (transport : ∀ k : κ, {i : α // key i = k} ≃ repDim (repIdx k))
-    (htransport : ∀ k (a b : {i : α // key i = k}),
-      M a.val b.val = rep (repIdx k) (transport k a) (transport k b)) :
-    M.PosSemidef ↔ ∀ k : κ, (rep (repIdx k)).PosSemidef := by
-  rw [posSemidef_iff_forall_fiberBlock key M hsupp]
-  refine forall_congr' fun k ↦ ?_
-  have hblk : fiberBlock key M k = (rep (repIdx k)).submatrix (transport k) (transport k) := by
-    ext a b
-    exact htransport k a b
-  rw [hblk, Matrix.posSemidef_submatrix_equiv]
-
-/-- Generic block/orbit PSD reduction: if `M` has entries only inside fibers of a
-finite key map `key : α → κ` and each fiber is transported by an explicit equivalence
-to one of a family of positive-semidefinite representative matrices `rep t`, then `M`
-is positive semidefinite globally. -/
-theorem posSemidef_of_fiber_transport
-    {τ : Type*} [Finite α] [Finite κ]
-    [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0)
-    (repIdx : κ → τ) (repDim : τ → Type*)
-    (rep : ∀ t, Matrix (repDim t) (repDim t) R)
-    (transport : ∀ k : κ, {i : α // key i = k} ≃ repDim (repIdx k))
-    (htransport : ∀ k (a b : {i : α // key i = k}),
-      M a.val b.val = rep (repIdx k) (transport k a) (transport k b))
-    (hrep : ∀ t : τ, (rep t).PosSemidef) :
-    M.PosSemidef :=
-  (posSemidef_iff_forall_fiber_transport key M hsupp repIdx repDim rep transport htransport).mpr
-    fun k ↦ hrep (repIdx k)
-
 /-- Restrict a global index equivalence `g : α ≃ α` to an equivalence between two
 fibers of `key : α → κ`. -/
 def fiberEquivOfGlobalEquiv (key : α → κ) {k k' : κ} (g : α ≃ α)
@@ -238,45 +189,9 @@ theorem fiberEquivOfGlobalEquiv_apply (key : α → κ) {k k' : κ} (g : α ≃ 
     (fiberEquivOfGlobalEquiv key g hg a).val = g a.val :=
   rfl
 
-/-- Orbit PSD reduction from global index symmetries: if `M` is supported inside
-fibers of `key : α → κ`, each fiber `k` is mapped onto a canonical fiber
-`canonKey (repIdx k)` by a global equivalence `g k : α ≃ α` that preserves the
-entries of `M` on that fiber, and each canonical fiber block is positive
-semidefinite, then `M` is positive semidefinite. -/
-theorem posSemidef_of_global_orbit_transport
-    {τ : Type*} [Finite α] [Finite κ]
-    [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0)
-    (repIdx : κ → τ) (canonKey : τ → κ)
-    (g : κ → (α ≃ α))
-    (hg_fiber : ∀ k i, key (g k i) = canonKey (repIdx k) ↔ key i = k)
-    (hg_inv : ∀ k i j, key i = k → key j = k → M i j = M (g k i) (g k j))
-    (hrep : ∀ t : τ, (fiberBlock key M (canonKey t)).PosSemidef) :
-    M.PosSemidef := by
-  refine posSemidef_of_fiber_transport key M hsupp repIdx
-    (fun t ↦ {i : α // key i = canonKey t})
-    (fun t ↦ fiberBlock key M (canonKey t))
-    (fun k ↦ fiberEquivOfGlobalEquiv key (g k) (hg_fiber k))
-    (fun k a b ↦ ?_) hrep
-  exact hg_inv k a.val b.val a.property b.property
-
 end FiberBlocks
 
 section Congruence
-
-/-- If a matrix factors as a congruence `V * blockDiagonal' B * Vᴴ` of a finite
-dependent block-diagonal matrix whose blocks are positive semidefinite, then it is
-positive semidefinite. -/
-theorem posSemidef_of_mul_blockDiagonal'_conjTranspose
-    {ι n R : Type*} [Fintype ι] [DecidableEq ι] [Finite n]
-    {m : ι → Type*} [∀ k, Fintype (m k)]
-    [CommRing R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (B : ∀ k, Matrix (m k) (m k) R)
-    (V : Matrix n (Σ k, m k) R)
-    (hB : ∀ k, (B k).PosSemidef) :
-    (V * Matrix.blockDiagonal' B * Vᴴ).PosSemidef :=
-  ((posSemidef_blockDiagonal'_iff B).mpr hB).mul_mul_conjTranspose_same V
 
 end Congruence
 

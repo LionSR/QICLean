@@ -28,8 +28,7 @@ constant-rank-\(4\) Gram-span obstruction:
    representation of \(\mathfrak{su}(2)\), in every case yielding a common eigenvector that
    contradicts constant rank \(4\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes the Hermitian Pauli-tensor
-scalar branch of the \((8, 4)\) Gram-span obstruction; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

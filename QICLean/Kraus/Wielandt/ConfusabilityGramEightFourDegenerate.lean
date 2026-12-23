@@ -38,9 +38,8 @@ branch (\(M \equiv 0\)) completely and retire the entire \(4\mathrm{B}\)-\(0\mat
    \(\dim_{\mathbb{C}} T = 4\), pairwise distinct positive eigenvalues of \(P\), a non-scalar
    quotient pencil, and \(\dim S_U = 2 \vee \dim S_V = 2\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** completely closes the
-\(4\mathrm{B}\)-\(0\mathrm{a}\) (\(\dim S_U \le 1 \wedge \dim S_V \le 1\)) branch of the
-\((8, 4)\) Gram-span obstruction; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

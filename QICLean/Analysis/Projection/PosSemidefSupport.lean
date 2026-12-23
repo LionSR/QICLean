@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Algebra.Hermitian.OrthogonalProjection
@@ -22,6 +23,8 @@ are specializations of that construction.
   `Matrix.IsHermitian.mul_supportProj_self`: absorption on both sides.
 * `Matrix.IsHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le`: right
   absorption under kernel inclusion.
+* `Matrix.IsHermitian.supportProj_eq_cfc`: the support projection as the indicator function of the
+  nonzero spectrum.
 * `Matrix.PosSemidef.supportProj`: the positive-semidefinite specialization.
 * `Matrix.PosSemidef.isOrthogonalProjection_supportProj`: orthogonality of the
   positive-semidefinite support projection.
@@ -277,6 +280,21 @@ theorem supportProj_mulVec_eq_zero_of_mulVec_eq_zero (hA : A.IsHermitian)
   have hfac : hA.supportProj = Wᴴ * A := by
     simpa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq, hA.eq] using hWstar
   rw [hfac, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
+
+/-- The spectral support projection is the indicator of the nonzero
+spectrum applied to the same Hermitian matrix. ALVV, arXiv:1602.08828v2,
+Section 6.1, lines 1457–1460. -/
+theorem supportProj_eq_cfc (hA : A.IsHermitian) :
+    hA.supportProj = cfc (fun x : ℝ ↦ if x ≠ 0 then 1 else 0) A := by
+  rw [hA.cfc_eq]
+  unfold Matrix.IsHermitian.supportProj Matrix.IsHermitian.cfc
+  rw [Unitary.conjStarAlgAut_apply]
+  congr 2
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    by_cases hi : hA.eigenvalues i = 0 <;> simp [hi]
+  · simp [Matrix.diagonal_apply_ne _ hij]
 
 end Matrix.IsHermitian
 

@@ -65,51 +65,11 @@ theorem vecMulVec_mem_range_mulLeft_of_mem_range_toLin
       LinearMap.mulLeft_apply, mul_vecMulVec] using
     LinearMap.mem_range_self (LinearMap.mulLeft ℂ P) (vecMulVec v ψ)
 
-/-- **Rank-one universality from stabilized rectangular span.**
-
-From a vector `φ` lying in `LinearMap.range (Matrix.toLin' ((K i₀)^D))`, once
-the rectangular span `rectSpan ((K i₀)^D) K n` has stabilized to
-`LinearMap.range (LinearMap.mulLeft ℂ ((K i₀)^D))`, we get:
-
-  `∀ ψ, vecMulVec φ ψ ∈ rectSpan ((K i₀)^D) K n`
-
-This is the formal content of the paper's argument (arXiv:0909.5347, Lemma 2(b)):
-the one-sided rectangular span captures all rank-one matrices `|φ⟩⟨ψ|` once
-`φ` comes from the range of the Fitting projection `(K i₀)^D`. -/
-theorem vecMulVec_mem_rectSpan_of_mem_range_of_rectSpan_eq_range
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) {n : ℕ}
-    {φ : Fin D → ℂ}
-    (hφ : φ ∈ LinearMap.range (Matrix.toLin' ((K i₀) ^ D)))
-    (heq : rectSpan ((K i₀) ^ D) K n =
-           LinearMap.range (LinearMap.mulLeft ℂ ((K i₀) ^ D))) :
-    ∀ ψ : Fin D → ℂ, vecMulVec φ ψ ∈ rectSpan ((K i₀) ^ D) K n := by
-  intro ψ
-  rw [heq]
-  exact vecMulVec_mem_range_mulLeft_of_mem_range_toLin ((K i₀) ^ D) hφ ψ
-
-/-- **Rank-one in `wordSpan` from stabilized `rectSpan`.**
-
-If `(K i₀)^D ∈ wordSpan K m` and `rectSpan ((K i₀)^D) K n = range(mulLeft ((K i₀)^D))`,
-then for `φ ∈ range(toLin' ((K i₀)^D))`, every rank-one `vecMulVec φ ψ` lies in
-`wordSpan K (m + n)`. -/
-theorem vecMulVec_mem_wordSpan_of_rectSpan_eq_range
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) {m n : ℕ}
-    (hPmem : (K i₀) ^ D ∈ wordSpan K m)
-    (heq : rectSpan ((K i₀) ^ D) K n =
-           LinearMap.range (LinearMap.mulLeft ℂ ((K i₀) ^ D)))
-    {φ : Fin D → ℂ}
-    (hφ : φ ∈ LinearMap.range (Matrix.toLin' ((K i₀) ^ D)))
-    (ψ : Fin D → ℂ) :
-    vecMulVec φ ψ ∈ wordSpan K (m + n) := by
-  have hmem : vecMulVec φ ψ ∈ rectSpan ((K i₀) ^ D) K n :=
-    vecMulVec_mem_rectSpan_of_mem_range_of_rectSpan_eq_range K i₀ hφ heq ψ
-  exact rectSpan_le_wordSpan K ((K i₀) ^ D) hPmem hmem
-
 end RankOneUniversality
 
 /-! ## Section 8d: Eigenvector ingredients for rank-one universality
 
-The rank-one universality theorem `vecMulVec_mem_wordSpan_of_rectSpan_eq_range` requires
+The transfer of rank-one matrices from a stabilized rectangular span to a word span requires
 two ingredients from the paper's eigenvector setting:
 
 1. **Power membership**: `(K i₀)^D ∈ wordSpan K D` — because the repeated word

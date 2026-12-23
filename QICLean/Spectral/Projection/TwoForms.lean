@@ -349,25 +349,6 @@ theorem one_sub_twoFormSplitProj_eq {E₀ E₁ : Matrix ι ι ℂ}
   rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul,
     (hE₀.add hE₁).supportWhitening_mul_supportWhiteningInv]
 
-/-- The oblique splitting operator `R₀` is idempotent: `R₀ * R₀ = R₀`. -/
-theorem twoFormSplitProj_mul_self {E₀ E₁ : Matrix ι ι ℂ}
-    (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :
-    twoFormSplitProj hE₀ hE₁ * twoFormSplitProj hE₀ hE₁ = twoFormSplitProj hE₀ hE₁ := by
-  dsimp only [twoFormSplitProj]
-  generalize hNdef : (hE₀.add hE₁).supportWhitening = N
-  generalize hMdef : (hE₀.add hE₁).supportWhiteningInv = M
-  have hN : N.IsHermitian := hNdef ▸ (hE₀.add hE₁).supportWhitening_isHermitian
-  have hMN : M * N = 1 := hNdef ▸ hMdef ▸ (hE₀.add hE₁).supportWhiteningInv_mul_supportWhitening
-  have hE₀' : (N * E₀ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₀ hN
-  have hE₁' : (N * E₁ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₁ hN
-  have hD : (N * E₀ * N - N * E₁ * N).IsHermitian := hE₀'.isHermitian.sub hE₁'.isHermitian
-  set P := spectralProjectionGE (N * E₀ * N - N * E₁ * N) 0
-  have hP2 : P * P = P := (hD.isStarProjection_spectralProjectionGE 0).isIdempotentElem
-  calc
-    (N * P * M) * (N * P * M) = N * P * ((M * N) * P) * M := by simp only [Matrix.mul_assoc]
-    _ = N * (P * P) * M := by rw [hMN, Matrix.one_mul]; simp only [Matrix.mul_assoc]
-    _ = N * P * M := by rw [hP2]
-
 /-- Operator-level cross-form vanishing `(1 - R₀)ᴴ * E₀ * R₀ = 0`. -/
 theorem one_sub_twoFormSplitProj_conjTranspose_mul_left_mul
     {E₀ E₁ : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :

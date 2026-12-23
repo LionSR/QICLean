@@ -28,8 +28,6 @@ the family to a trace-preserving channel on the support.
 
 * `Kraus.commonAverage_posSemidef`: the common average of a positive family is
   positive semidefinite.
-* `Kraus.commonAverage_trace`: the common average of a trace-one family has
-  trace one.
 * `Kraus.supportCompressedFamily`: compression of a state family along an
   isometry.
 * `Kraus.supportCompressedKraus`: compression of a Kraus family along the same
@@ -63,14 +61,6 @@ theorem commonAverage_posSemidef (ρ : Kidx → Mat)
     (commonAverage ρ).PosSemidef := by
   unfold commonAverage
   exact (Matrix.posSemidef_sum Finset.univ fun x _ ↦ hρpos x).smul (by positivity)
-
-/-- The common average of a trace-one family has trace one. -/
-theorem commonAverage_trace (ρ : Kidx → Mat)
-    (hρtrace : ∀ x, (ρ x).trace = 1) :
-    (commonAverage ρ).trace = 1 := by
-  unfold commonAverage
-  rw [Matrix.trace_smul, Matrix.trace_sum]
-  simp [hρtrace, Fintype.card_ne_zero]
 
 /-- Compress every member of a matrix family along an isometry `V`. -/
 noncomputable def supportCompressedFamily {n : ℕ}

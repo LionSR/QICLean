@@ -33,9 +33,7 @@ constant-rank-\(4\) Gram-span obstruction and locks the remaining non-scalar fro
    \([I_4; 0], [0; P], [U_2; V_2], [U_3; V_3]\) with strictly positive pairwise distinct
    eigenvalues of \(P\), and have a non-scalar quotient pencil.
 
-**Scope restriction (general dimension \(D \ge 6\)):** establishes the unconditional non-scalar
-decoupled-reflection closure, scalar-pencil closure, and surviving-frontier characterization for
-the \((8, 4), \dim_{\mathbb{C}} T \le 4\) Gram-span obstruction; see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results

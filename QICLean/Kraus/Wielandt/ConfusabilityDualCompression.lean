@@ -38,10 +38,10 @@ all-shot and regularized zero-error closure:
    identical Kraus rank, confusability-span dimension, complement dimension, and \(k\)-shot
    zero-error transmission for every \(k \in \mathbb{N}\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** this module closes \(D = 6\) completely
-whenever \(S_1(K^{[n]})\) contains a nonzero matrix of rank at most \(2\) and establishes that
-the trace-preservation hypothesis carries no obstruction for positivity-improving zero-error
-capacity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
@@ -50,7 +50,7 @@ capacity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
   `Kraus.finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt`,
   `Kraus.finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt`.
 * `Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two` (and `_pow`).
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two`.
 * `Kraus.exists_isTracePreserving_same_zeroError_of_isPositivityImproving`.
 
 ## References
@@ -148,6 +148,23 @@ theorem three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot {ι : Type*} 
   rw [Matrix.rank_transpose, hrank] at h3
   exact h3
 
+/-- **Duality count for compressions.** For Hermitian \(Q \in M_D(\mathbb{C})\) and
+\(W = S(K)^\perp\),
+\(\dim_{\mathbb{C}}(Q W Q) + \dim_{\mathbb{C}}(S(K) \cap Q M_D(\mathbb{C}) Q) =
+\operatorname{rank}(Q)^2\). -/
+theorem finrank_projCompress_add_finrank_confusabilitySpan_inf {ι : Type*} (K : ι → Mat)
+    {Q : Mat} (hQh : Qᴴ = Q) :
+    Module.finrank ℂ (((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)).map
+        (rectTwoSidedMul Q Q)) +
+      Module.finrank ℂ (confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q) :
+        Submodule ℂ Mat) = Q.rank ^ 2 := by
+  have hsum := finrank_map_add_finrank_inf_range_eq
+    ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) Q Q
+  dsimp only at hsum
+  rwa [hQh, LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
+    traceBilinForm_isRefl (confusabilitySpan K), mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q,
+    ← sq] at hsum
+
 /-- **Dual compression lower bound on \(Q W Q\).** If every nonzero matrix in \(S(K)\) has rank
 strictly exceeding \(s\) and \(Q \in M_D(\mathbb{C})\) is Hermitian, then
 \(\operatorname{rank}(Q)^2 \le \dim_{\mathbb{C}}(Q W Q) + (\operatorname{rank}(Q) - s)_+^2\),
@@ -159,21 +176,15 @@ theorem finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt {ι : Type*} 
     Q.rank ^ 2 ≤
       Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + (Q.rank - s) ^ 2 := by
   intro W
-  have hsum := finrank_map_add_finrank_inf_range_eq W Q Q
-  dsimp only at hsum
-  have horthW : (Matrix.traceBilinForm (Fin D)).orthogonal W = confusabilitySpan K :=
-    LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
-      traceBilinForm_isRefl (confusabilitySpan K)
-  have hmul_eq : (LinearMap.mulLeft ℂ Q).comp (LinearMap.mulRight ℂ Q) =
-      rectTwoSidedMul Q Q := mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q
-  rw [hQh, horthW, hmul_eq] at hsum
+  have hsum := finrank_projCompress_add_finrank_confusabilitySpan_inf K hQh
+  change Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + _ = _ at hsum
   have hle : Module.finrank ℂ
       (confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q) : Submodule ℂ Mat) ≤
       (Q.rank - s) ^ 2 := by
     rw [sq]
     exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := Q) (B := Q) (t := s)
       inf_le_right fun A hA hne ↦ hS A hA.1 hne
-  rw [sq]; omega
+  omega
 
 /-- **Master inverted compression filtration inequality.** If every nonzero matrix in \(S(K)\) has
 rank strictly exceeding \(s\) and \(P \in M_D(\mathbb{C})\) is the orthogonal projection onto
@@ -190,39 +201,10 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
       2 * Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ B)) +
         Module.finrank ℂ (projSupportedSubmodule W P) + (B.rank - s) ^ 2 := by
   intro W
+  obtain ⟨hQrank, -, hsum, hKB⟩ := finrank_eq_projCompress_filtration (W := W)
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hPh hPidem hPrange
   set Q : Mat := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
-  have hQrank : Q.rank = B.rank := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    have hPrank : P.rank = Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
-      rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    have h1 := rank_one_sub_idem hPidem
-    rw [Matrix.finrank_range_mulVecLin] at hrn
-    change Q.rank = D - P.rank at h1; omega
-  have hBP : B * P = 0 := by
-    ext i j
-    have hcol : P.col j ∈ LinearMap.ker B.mulVecLin := hPrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-    have h2 : (B * P) i j = (B *ᵥ P.col j) i := by
-      rw [← Matrix.mulVec_single_one P j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-    rw [h2, show B *ᵥ P.col j = 0 from hcol]; rfl
-  have hBQ : B * Q = B := by simp [Q, Matrix.mul_sub, hBP]
-  have hQB_iff : ∀ Z : Mat, Q * Z = 0 ↔ B * Z = 0 := fun Z ↦ by
-    constructor
-    · intro hQZ; rw [← hBQ, Matrix.mul_assoc, hQZ, Matrix.mul_zero]
-    · intro hBZ
-      have hPZ : P * Z = Z := by
-        ext i j
-        have hcol : Z.col j ∈ LinearMap.range P.mulVecLin := by
-          rw [hPrange]; change B *ᵥ Z.col j = 0
-          rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, hBZ, Matrix.zero_mulVec]
-        obtain ⟨v, hv⟩ := hcol
-        have hfix : P *ᵥ Z.col j = Z.col j := by
-          rw [← hv, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hPidem]
-        have h2 : (P * Z) i j = (P *ᵥ Z.col j) i := by
-          rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-        rw [h2, congrFun hfix i]; rfl
-      simp [Q, Matrix.sub_mul, hPZ]
   let fB : W →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict W
   have hrnB := LinearMap.finrank_range_add_finrank_ker fB
   have hranB : LinearMap.range fB = W.map (LinearMap.mulLeft ℂ B) := by ext M; simp [fB]
@@ -234,69 +216,11 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
       fun ⟨hZW, hBZ⟩ ↦ ⟨⟨Z, hZW⟩, hBZ, rfl⟩⟩
   have hkerB_fin : Module.finrank ℂ (LinearMap.ker fB) = Module.finrank ℂ KB := by
     rw [← Submodule.finrank_map_subtype_eq W (LinearMap.ker fB), hkerB]
-  let f₁ : W →ₗ[ℂ] Mat := (rectTwoSidedMul Q Q).domRestrict W
-  have hrn₁ := LinearMap.finrank_range_add_finrank_ker f₁
-  have hran₁ : LinearMap.range f₁ = W.map (rectTwoSidedMul Q Q) := by ext M; simp [f₁]
-  let W₀ : Submodule ℂ Mat := (LinearMap.ker f₁).map W.subtype
-  have hW₀_fin : Module.finrank ℂ W₀ = Module.finrank ℂ (LinearMap.ker f₁) :=
-    Submodule.finrank_map_subtype_eq W (LinearMap.ker f₁)
-  have hW₀_mem : ∀ Z, Z ∈ W₀ ↔ Z ∈ W ∧ Q * Z * Q = 0 := fun Z ↦ by
-    simp only [W₀, Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-      Submodule.coe_subtype, f₁, rectTwoSidedMul, LinearMap.coe_mk, AddHom.coe_mk]
-    exact ⟨by rintro ⟨⟨Z, hZW⟩, hQZQ, rfl⟩; exact ⟨hZW, hQZQ⟩,
-      fun ⟨hZW, hQZQ⟩ ↦ ⟨⟨Z, hZW⟩, hQZQ, rfl⟩⟩
-  let f₂ : W₀ →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Q).domRestrict W₀
-  let U' : Submodule ℂ Mat := W₀.map (LinearMap.mulLeft ℂ Q)
-  have hrn₂ := LinearMap.finrank_range_add_finrank_ker f₂
-  have hran₂ : LinearMap.range f₂ = U' := by ext M; simp [f₂, U']
-  have hker₂ : (LinearMap.ker f₂).map W₀.subtype = KB := by
-    ext Z; simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-      Submodule.coe_subtype, f₂, LinearMap.mulLeft_apply, KB, Submodule.mem_inf]
-    constructor
-    · rintro ⟨⟨Z, hZ₀⟩, hQZ, rfl⟩; exact ⟨((hW₀_mem Z).mp hZ₀).1, (hQB_iff Z).mp hQZ⟩
-    · rintro ⟨hZW, hBZ⟩
-      have hQZ : Q * Z = 0 := (hQB_iff Z).mpr hBZ
-      exact ⟨⟨Z, (hW₀_mem Z).mpr ⟨hZW, by rw [hQZ, Matrix.zero_mul]⟩⟩, hQZ, rfl⟩
-  have hker₂_fin : Module.finrank ℂ (LinearMap.ker f₂) = Module.finrank ℂ KB := by
-    rw [← Submodule.finrank_map_subtype_eq W₀ (LinearMap.ker f₂), hker₂]
-  let KBadj : Submodule ℂ Mat :=
-    { carrier := {Z | Z ∈ W ∧ Z * Bᴴ = 0}
-      add_mem' := fun h1 h2 ↦ ⟨W.add_mem h1.1 h2.1, by rw [Matrix.add_mul, h1.2, h2.2, add_zero]⟩
-      zero_mem' := ⟨W.zero_mem, by simp⟩
-      smul_mem' := fun c _ hZ ↦ ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
-  have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        rw [← Matrix.conjTranspose_mul, show B * M = 0 from hM.2, Matrix.conjTranspose_zero]⟩)
-      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        change B * Mᴴ = 0
-        simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hM.2⟩)
-  have hZP : ∀ Z ∈ KBadj, Z * P = Z := fun Z hZ ↦ by
-    have hBZh : B * Zᴴ = 0 := by
-      simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hZ.2
-    have hQZh : Q * Zᴴ = 0 := (hQB_iff Zᴴ).mpr hBZh
-    have hPZh : P * Zᴴ = Zᴴ := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZh)).symm
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hPh] using
-      congrArg Matrix.conjTranspose hPZh
-  let gQ : KBadj →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Q).domRestrict KBadj
-  have hrngQ := LinearMap.finrank_range_add_finrank_ker gQ
-  have hgQ_ran : Module.finrank ℂ (LinearMap.range gQ) ≤ Module.finrank ℂ U' := by
-    refine Submodule.finrank_mono ?_
-    rintro _ ⟨⟨Z, hZ⟩, rfl⟩
-    have hZQ : Z * Q = 0 := by simp [Q, Matrix.mul_sub, hZP Z hZ]
-    exact ⟨Z, (hW₀_mem Z).mpr ⟨hZ.1, by rw [Matrix.mul_assoc, hZQ, Matrix.mul_zero]⟩, rfl⟩
-  have hgQ_ker :
-      Module.finrank ℂ (LinearMap.ker gQ) ≤ Module.finrank ℂ (projSupportedSubmodule W P) := by
-    rw [← Submodule.finrank_map_subtype_eq KBadj (LinearMap.ker gQ)]
-    refine Submodule.finrank_mono ?_
-    rintro _ ⟨⟨Z, hZ⟩, hQZ, rfl⟩
-    have hQZ' : Q * Z = 0 := hQZ
-    have hPZ : P * Z = Z := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZ')).symm
-    exact ⟨hZ.1, hPZ, hZP Z hZ⟩
   have hdual := finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt K hS hQh
   change Q.rank ^ 2 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + (Q.rank - s) ^ 2 at hdual
   rw [hQrank] at hdual
-  rw [hranB] at hrnB; rw [hran₁] at hrn₁; rw [hran₂] at hrn₂
+  rw [hranB] at hrnB
+  simp only [KB] at hkerB_fin
   omega
 
 /-! ### Theorem B3: Complete \(D = 6\) rank-\(\le 2\) Kraus closure (all \(r\), no TP) -/
@@ -366,17 +290,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two K hPI hA hAne hA2 k hbit
-
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_exists_rank_le_two
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {A : Matrix (Fin 6) (Fin 6) ℂ} (hA : A ∈ wordSpan (block K n) 1) (hAne : A ≠ 0)
-    (hA2 : A.rank ≤ 2) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two
-    (block K n) hPI hA hAne hA2
 
 /-! ### Engine E: Gauge equivalence to trace preservation -/
 

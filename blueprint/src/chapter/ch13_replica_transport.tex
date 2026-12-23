@@ -183,11 +183,8 @@ which gives the proposition without hypotheses beyond those of the source.
 
 \begin{theorem}[Entropy and energy transport, assuming Lemmas 6.3 and 6.4]
     \label{thm:replica_transport_conditional}
-    \lean{TensorPower.ReplicaTransport.transport_of_relativePin_of_splitSkewBound,
-      TensorPower.ReplicaTransport.transport_of_relativePinBoundAt_of_splitSkewBoundAt,
-      TensorPower.ReplicaTransport.TransportData.exists_entropyGain_le_exactDerivative_of_relativePin,
+    \lean{TensorPower.ReplicaTransport.transport_of_relativePinBoundAt_of_splitSkewBoundAt,
       TensorPower.ReplicaTransport.TransportData.exists_entropyGain_le_exactDerivative_of_relativePinBoundAt,
-      TensorPower.ReplicaTransport.TransportData.exists_energy_le_of_splitSkewBound,
       TensorPower.ReplicaTransport.TransportData.exists_energy_le_of_splitSkewBoundAt,
       TensorPower.ReplicaTransport.TransportData.smul_coherentProj_le_bandRelRatio,
       TensorPower.ReplicaTransport.TransportData.cfc_log_relRatio_eq_sum}
@@ -235,9 +232,7 @@ which gives the proposition without hypotheses beyond those of the source.
     \lean{Matrix.smul_vecMulVec_le_of_forall,
       TensorPower.ReplicaTransport.fourPartition_of_isPartition,
       TensorPower.ReplicaTransport.isBigO_neg_log_inv_poly,
-      TensorPower.ReplicaTransport.relativePinBound,
       TensorPower.ReplicaTransport.relativePinBoundAt,
-      TensorPower.ReplicaTransport.transport_of_splitSkewBound,
       TensorPower.ReplicaTransport.transport_of_splitSkewBoundAt}
     \leanok
     \uses{thm:replica_transport_conditional, thm:relative_pin, lem:movement_eta_regional}
@@ -308,7 +303,6 @@ which gives the proposition without hypotheses beyond those of the source.
       TensorPower.mul_skewOperator_eq_mul_skewSquare,
       TensorPower.ReplicaTransport.exists_tendsto_zero_forall_le,
       TensorPower.ReplicaTransport.eventually_re_trace_skewSquare_le,
-      TensorPower.ReplicaTransport.splitSkewBound,
       TensorPower.ReplicaTransport.splitSkewConst,
       TensorPower.ReplicaTransport.splitSkewBoundAt}
     \leanok

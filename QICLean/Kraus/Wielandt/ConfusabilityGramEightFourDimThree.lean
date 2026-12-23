@@ -27,9 +27,8 @@ non-scalar decoupled-reflection \(\dim_{\mathbb{C}} T = 4\) branch:
    of three \(\mathbb{R}\)-linearly independent Hermitian matrices in a real subspace of
    dimension at most \(3\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** closes \(\dim T \le 3\) and the
-connected-component-\(\ge 3\) non-scalar decoupled-reflection branch of the \((8, 4)\)
-Gram-span obstruction; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

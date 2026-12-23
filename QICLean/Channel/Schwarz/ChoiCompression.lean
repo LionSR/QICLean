@@ -68,10 +68,6 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
 
-namespace Matrix
-
-end Matrix
-
 namespace Submodule
 
 /-- A finite-dimensional subspace of dimension at most `r` lies in one of dimension

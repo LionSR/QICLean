@@ -40,12 +40,12 @@ Wolf's *Quantum Channels & Operations: Guided Tour*:
   outer products into rank-one self-outer-products.
 * `WolfProps.exists_eq_smul_id_of_maps_rankOne_to_span` — a linear map preserving
   every rank-one self-outer-product ray is a scalar multiple of the identity.
-* `WolfProps.linearMap_eq_id_of_fixes_rankOne` — Proposition 2.3: a linear map
-  fixing every `vecMulVec v (star v)`, in particular a quantum channel fixing every
-  pure-state projector, is the identity.
 * `WolfProps.linearMap_eq_of_eq_on_rankOne` — two linear maps from a full matrix
   algebra into any complex module that agree on every `vecMulVec v (star v)`
   are equal.
+* `WolfProps.linearMap_eq_id_of_fixes_rankOne` — Proposition 2.3: a linear map
+  fixing every `vecMulVec v (star v)`, in particular a quantum channel fixing every
+  pure-state projector, is the identity.
 * `WolfProps.pureEnsembleDensity_eq_of_isometric_mixing` — Proposition 2.4
   (sufficient direction): isometric mixing preserves the density operator.
 * `WolfProps.exists_isometric_mixing_of_pureEnsembleDensity_eq` — Proposition 2.4
@@ -321,29 +321,6 @@ section Prop23
 
 variable (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
 
-/-- **Proposition 2.3 (Wolf), linear-algebra form**: a linear map fixing every
-rank-one self-outer-product `vecMulVec v (star v)` is the identity map.
-
-This captures "no information without disturbance" at the algebra level:
-the rank-one self-outer-products span `M_D(ℂ)` over `ℂ`, so a linear map
-agreeing with the identity on this spanning set equals the identity. -/
-theorem linearMap_eq_id_of_fixes_rankOne
-    (hT : ∀ v : Fin D → ℂ, T (Matrix.vecMulVec v (star v)) =
-                                    Matrix.vecMulVec v (star v)) :
-    T = LinearMap.id := by
-  obtain ⟨c, hc⟩ := exists_eq_smul_id_of_maps_rankOne_to_span (D := D) T fun v ↦
-    ⟨1, by simpa using hT v⟩
-  by_cases hD : D = 0
-  · subst D
-    exact Subsingleton.elim _ _
-  let i₀ : Fin D := ⟨0, Nat.pos_of_ne_zero hD⟩
-  have hfix := hT (Pi.single i₀ (1 : ℂ))
-  rw [hc] at hfix
-  have hii := congrFun (congrFun hfix i₀) i₀
-  have hc_one : c = 1 := by
-    simpa [Matrix.vecMulVec_apply, Pi.star_apply, i₀] using hii
-  simpa [hc_one] using hc
-
 /-- Two complex-linear maps from a full matrix algebra into an arbitrary complex module
 are equal if they agree on every rank-one self-outer-product `vecMulVec v (star v)`.
 
@@ -382,6 +359,18 @@ theorem linearMap_eq_of_eq_on_rankOne
       ext p q
       simp [Matrix.single_apply]
     rw [hsingle, map_smul, map_smul, houter]
+
+/-- **Proposition 2.3 (Wolf), linear-algebra form**: a linear map fixing every
+rank-one self-outer-product `vecMulVec v (star v)` is the identity map.
+
+This captures "no information without disturbance" at the algebra level:
+the rank-one self-outer-products span `M_D(ℂ)` over `ℂ`, so a linear map
+agreeing with the identity on this spanning set equals the identity. -/
+theorem linearMap_eq_id_of_fixes_rankOne
+    (hT : ∀ v : Fin D → ℂ, T (Matrix.vecMulVec v (star v)) =
+                                    Matrix.vecMulVec v (star v)) :
+    T = LinearMap.id :=
+  linearMap_eq_of_eq_on_rankOne T LinearMap.id hT
 
 end Prop23
 

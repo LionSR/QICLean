@@ -59,12 +59,6 @@ theorem subperipheralSpectrum_finite (T : Module.End ℂ V) :
   intro z hz
   exact hz.1
 
-/-- Spectral form of Wolf's definition in finite dimension. -/
-theorem mem_subperipheralSpectrum_iff_mem_spectrum (T : Module.End ℂ V) {z : ℂ} :
-    z ∈ T.subperipheralSpectrum ↔ z ∈ spectrum ℂ T ∧ ‖z‖ < 1 := by
-  simp only [subperipheralSpectrum, Set.mem_ofPred_eq,
-    Module.End.hasEigenvalue_iff_mem_spectrum]
-
 /-- When the subperipheral spectrum is nonempty, some eigenvalue realizes
 Wolf's largest modulus `μ`. -/
 theorem exists_norm_eq_subperipheralModulus (T : Module.End ℂ V)
@@ -113,22 +107,6 @@ theorem subperipheralModulus_le_one (T : Module.End ℂ V) :
   · rw [T.subperipheralModulus_eq_zero_of_empty
       (Set.not_nonempty_iff_eq_empty.mp hT)]
     exact zero_le_one
-
-/-- Exact qualification of the `μ = 0` case: the subperipheral spectrum is
-empty or contains only the zero eigenvalue. -/
-theorem subperipheralModulus_eq_zero_iff (T : Module.End ℂ V) :
-    T.subperipheralModulus = 0 ↔ ∀ z ∈ T.subperipheralSpectrum, z = 0 := by
-  constructor
-  · intro hμ z hz
-    have hle := T.norm_le_subperipheralModulus hz
-    rw [hμ] at hle
-    exact norm_eq_zero.mp (le_antisymm hle (norm_nonneg z))
-  · intro hzero
-    by_cases hT : T.subperipheralSpectrum.Nonempty
-    · obtain ⟨z, hz, hnorm⟩ := T.exists_norm_eq_subperipheralModulus hT
-      rw [← hnorm, hzero z hz, norm_zero]
-    · exact T.subperipheralModulus_eq_zero_of_empty
-        (Set.not_nonempty_iff_eq_empty.mp hT)
 
 omit [FiniteDimensional ℂ V] in
 /-- Strict positivity of `μ` implies that the subperipheral spectrum is

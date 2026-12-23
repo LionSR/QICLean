@@ -29,41 +29,32 @@ bounds linking \(r = \operatorname{krausRank}(K) = \dim_{\mathbb{C}} S_1(K)\) an
      \(\dim_{\mathbb{C}} W \le (b - 1)(D - 1) + \min\bigl((D - b - 2)(D - 2),\;
      (b - 1)(D - b - 1) + \mathbf{1}_{4 \le D - b}(D - b - 2)^2\bigr)\).
    * At \(D = 4\), every nonzero \(Z \in W\) has rank \(4\), forcing
-     \(\dim_{\mathbb{C}} W \le 1\) and \(\dim_{\mathbb{C}} S(K) \ge 15\).
+     \(\dim_{\mathbb{C}} W \le 1\).
    * At \(D = 5\), splitting on rank-three elements in \(W\) gives
-     \(\dim_{\mathbb{C}} W \le 6\) and \(\dim_{\mathbb{C}} S(K) \ge 19\).
-   * When \(D \ge 4\) and \(r \ge 2D + 3\), \(\dim_{\mathbb{C}} W \le (D - 2)^2 - 3\), and at
-     \(D = 6\) with \(r \ge 15\) the adjoint-kernel bound sharpens this to
-     \(\dim_{\mathbb{C}} W \le 12\).
+     \(\dim_{\mathbb{C}} W \le 6\).
+   * When \(D \ge 4\) and \(r \ge 2D + 3\), \(\dim_{\mathbb{C}} W \le (D - 2)^2 - 3\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** this module closes \(r > D(D - 2)\) in all
-dimensions, sharpens \(\dim_{\mathbb{C}} S(K^{[n]})^\perp\) to \(\le 1\) at \(D = 4\),
-\(\le 6\) at \(D = 5\), and \(\le 12\) at \(D = 6\) when \(r \ge 15\). Multi-shot vanishing for
-\(k \ge 3\) when \(D \ge 6\) with irreducible non-commuting \(S(K^{[n]})^\perp\) of dimension at
-least \(9\) and \(r \le D(D - 2)\), together with \(k = 2\) when \(D \ge 8\) and
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.krausRank_le_mul_sub_max_inertia_of_isHermitian_orth`,
   `Kraus.krausRank_le_mul_sub_two_of_confusabilitySpan_ne_top`,
   `Kraus.confusabilitySpan_eq_top_of_mul_sub_two_lt_krausRank`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_mul_sub_two_lt_krausRank`:
-  Sylvester-inertia ceiling and full-span / capacity-vanishing corollaries.
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank`: Sylvester-inertia ceiling
+  and full-span / capacity-vanishing corollaries.
 * `Kraus.finrank_ker_mulRight_wordSpan_one_ge`,
   `Kraus.exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three`,
   `Kraus.exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three`:
   right-multiplication kernel bound and rank-three annihilator extraction.
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel`: adjoint-kernel refinement.
 * `Kraus.rank_eq_four_of_mem_orthogonal_confusabilitySpan_of_eq_four`,
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_one_of_le_four`,
-  `Kraus.fifteen_le_finrank_confusabilitySpan_of_eq_four`: sharp \(D = 4\) bounds.
-* `Kraus.finrank_orthogonal_confusabilitySpan_le_six_of_le_five`,
-  `Kraus.nineteen_le_finrank_confusabilitySpan_of_eq_five`: sharpened \(D = 5\) bounds.
-* `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRank_ge`,
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_fifteen_le_krausRank`:
+  `Kraus.finrank_orthogonal_confusabilitySpan_le_one_of_le_four`: sharp \(D = 4\) bounds.
+* `Kraus.finrank_orthogonal_confusabilitySpan_le_six_of_le_five`: sharpened \(D = 5\) bounds.
+* `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRank_ge`:
   high-Kraus-rank (\(r \ge 2D + 3\)) codimension sharpening.
 
 ## References
@@ -86,8 +77,6 @@ namespace Kraus
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-! ### Shared private helpers -/
 
 /-! ### Theorem A: Sylvester-inertia Kraus-rank ceiling -/
 
@@ -278,17 +267,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank {ι : Ty
   not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top K
     (confusabilitySpan_eq_top_of_mul_sub_two_lt_krausRank K hPI hr)
 
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank`: if
-\(E_K^n\) is positivity-improving and \(\operatorname{krausRank}(K^{[n]}) > D(D - 2)\), then
-\(C_0(E_K^n) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_mul_sub_two_lt_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hr : D * (D - 2) < krausRank (block K n)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank (block K n) hPI hr
-
 /-! ### Theorem B: Right-multiplication kernel, adjoint-kernel bound, and sharp \(D = 4, 5\) -/
 
 /-- **Right-multiplication kernel bound in \(S_1(K)\) (all dimensions, without trace
@@ -354,7 +332,7 @@ theorem exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three {ι : Type*} [
     ∃ B ∈ wordSpan K 1, B ≠ 0 ∧ B * Z = 0 ∧ B.rank ≤ D - 4 := by
   have hD4 : 4 ≤ D := by
     by_contra hlt
-    have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three' (by omega) K hPI
+    have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three (by omega) K hPI
     have hZ0 : Z = 0 := (Matrix.trace_mul_right_eq_zero_iff Z).mp fun X ↦ by
       rw [Matrix.trace_mul_comm]
       exact (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ X (htop ▸ Submodule.mem_top)
@@ -576,7 +554,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_one_of_le_four (hD : D ≤ 4)
     Module.finrank ℂ
       ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤ 1 := by
   by_cases hD3 : D ≤ 3
-  · have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three' hD3 K hPI
+  · have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three hD3 K hPI
     have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     have hfin : Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
       rw [htop, finrank_top, Module.finrank_matrix]; simp [sq]
@@ -589,17 +567,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_one_of_le_four (hD : D ≤ 4)
         rw [rank_eq_four_of_mem_orthogonal_confusabilitySpan_of_eq_four K hPI hZ hZne]
         omega
     simpa using h
-
-/-- **Exact sharp confusability-span lower bound at \(D = 4\) (without trace preservation).**
-Every positivity-improving finite Kraus family \(K\) on \(M_4(\mathbb{C})\) satisfies
-\(\dim_{\mathbb{C}} S(K) \ge 15\). -/
-theorem fifteen_le_finrank_confusabilitySpan_of_eq_four
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 4) (Fin 4) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) :
-    15 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have horth := finrank_orthogonal_confusabilitySpan_le_one_of_le_four (le_refl 4) K hPI
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-  omega
 
 private lemma finrank_orth_le_sub_three_sq_of_no_rank_three {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
@@ -636,16 +603,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_six_of_le_five (hD : D ≤ 5)
     · push Not at hex3
       exact (finrank_orth_le_sub_three_sq_of_no_rank_three K hPI hex3).trans (by norm_num)
 
-/-- **Sharpened confusability-span lower bound at \(D = 5\) (without trace preservation).**
-Every positivity-improving finite Kraus family \(K\) on \(M_5(\mathbb{C})\) satisfies
-\(\dim_{\mathbb{C}} S(K) \ge 19\). -/
-theorem nineteen_le_finrank_confusabilitySpan_of_eq_five
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) :
-    19 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have horth := finrank_orthogonal_confusabilitySpan_le_six_of_le_five (le_refl 5) K hPI
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
-
 /-- **High-Kraus-rank (\(r \ge 2D + 3\)) codimension sharpening (without trace preservation).**
 For \(D \ge 4\) and any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with
 \(\operatorname{krausRank}(K) \ge 2D + 3\),
@@ -676,27 +633,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRan
     have halg : (D - 3) * (D - 3) ≤ (D - 2) ^ 2 - 3 := by
       zify [show 3 ≤ D by omega, show 2 ≤ D by omega, hsq]; linarith
     exact h.trans halg
-
-/-- **Sharpened \(D = 6\) codimension ceiling for \(\operatorname{krausRank}(K) \ge 15\)
-(without trace preservation).** If \(E_K\) is positivity-improving on \(M_6(\mathbb{C})\) and
-\(\operatorname{krausRank}(K) \ge 15\), then \(\dim_{\mathbb{C}} S(K)^\perp \le 12\). -/
-theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_fifteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 15 ≤ krausRank K) :
-    Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) ≤ 12 := by
-  by_cases hex3 :
-      ∃ Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K), Z.rank = 3
-  · obtain ⟨Z, hZ, hZ3⟩ := hex3
-    obtain ⟨B, hB, hBne, _, hBrank_le⟩ :=
-      exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three K hPI (by omega) hZ hZ3
-    have hBpos := one_le_rank_of_ne_zero hBne
-    have hWle := finrank_orthogonal_confusabilitySpan_le_adjoint_kernel K hPI hB
-    rcases (show B.rank = 1 ∨ B.rank = 2 by omega) with hB1 | hB2
-    · rw [hB1] at hWle; norm_num at hWle; omega
-    · rw [hB2] at hWle; norm_num at hWle; omega
-  · push Not at hex3
-    exact (finrank_orth_le_sub_three_sq_of_no_rank_three K hPI hex3).trans (by norm_num)
 
 end Kraus
 

@@ -26,9 +26,8 @@ commutator reduction that close the non-scalar master equation in the
    \(2 + 2\) block rank drop, and the exact perfect-square factorization \(B_0 = r_0^2\) in
    the vanishing case closes the non-scalar weighted master equation.
 
-**Scope restriction (general dimension \(D \ge 6\)):** establishes the non-scalar weighted-master
-obstruction for the \(\dim_{\mathbb{C}} K \ge 3, \dim_{\mathbb{C}} T \le 3\) Gram-span
-bound at \((8, 4)\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

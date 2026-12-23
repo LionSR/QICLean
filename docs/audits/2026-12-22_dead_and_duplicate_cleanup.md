@@ -17,7 +17,10 @@
   off `linter.longDeclaration`, and gave every module a standard copyright header.
 - A third pass emptied the namespace `TNLean`, removed second names of the same theorem and
   the import cycles between directories, and corrected stale references.
-- Net change in Lean sources: 761 files, +8,851/−15,884 lines, a reduction of 7,033.
+- A fourth pass removed 118 further unused declarations and 117 results of the search for zero-error
+  capacity that later theorems contain.
+- Net change in Lean sources: 761 files, +8,851/−15,884 lines in the first three passes, and 156
+  files, +581/−5,761 lines in the fourth: a reduction of 12,213 lines.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
@@ -324,6 +327,32 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 - **Layer document.** `docs/library_layers.md` listed module counts of November, of which nine in
   ten were out of date, and the history of the reorganization. It now describes the present
   directories only.
+
+## Fourth pass
+
+- **Unused auxiliary results.** 118 further declarations without a user in QICLean or TNLean were
+  deleted. About 25 of them were weaker than a theorem that is kept, for instance the Birkhoff
+  corollaries for doubly substochastic matrices, the singular value decomposition of an invertible
+  transfer matrix, and `Matrix.exists_starAlgEquiv_of_algEquiv_matrix`. The existential forms
+  `RelativePinBound` and `SplitSkewBound` of two hypotheses of the replica transport theorem are
+  gone with the theorems stated for them; the theorems with explicit constants are kept.
+- **Zero-error capacity.** The modules `Kraus/Wielandt/Confusability*` recorded each stage of the
+  search for the regularized form of Theorem 2 of arXiv:0909.5347. 117 declarations are gone:
+  - the forms for a power \(E^n\) of a positivity-improving map, which are the theorem for the
+    blocked family \(K^{[n]}\), by `Kraus.transferMap_block`;
+  - bounds on \(\dim S(K)\) that restate the bound on \(\dim S(K)^\perp\);
+  - results for codimension 7, 9, 12 and 27, for \(D \le 3\), \(D \le 4\) and \(D \le 6\), and
+    for Kraus rank 14 and 18, which later theorems of the same modules contain.
+
+  `Kraus.rank_bounds_of_twoShot_ortho` now also gives rank at least five for both witnesses, and
+  is proved from the determinantal bound alone. The elementary dimension bounds that preceded the
+  determinantal bound are gone. The remaining contents of `ConfusabilityLowDim` and
+  `ConfusabilityTwoShotBound` moved to `ConfusabilityKrausRankBound` and
+  `ConfusabilityDeterminantalBound`.
+  Each module docstring listed the progress of the whole search; it now states what the module
+  proves. The paper-gap note `spwc10_zero_error_capacity` is reduced from 2,488 to 126 lines: the
+  source statement, what is proved, the open window, and the known restrictions on it. The
+  blueprint keeps the proofs.
 
 ## Kept although unused
 

@@ -26,9 +26,8 @@ branch of the \((8, 4), \dim_{\mathbb{C}} T = 4\) Gram-span problem:
    every connected \(4\)-vertex support graph containing a degree-\(1\) vertex (\(P_4\), star
    \(K_{1,3}\), and paw) via coordinate rank drops and the non-edge entries of \(G_{22}, G_{33}\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the normal-form reduction and
-degree-\(1\) support elimination for the \(4\text{B-}0\text{a}\) \((8, 4)\) Gram-span branch;
-see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

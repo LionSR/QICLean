@@ -31,9 +31,8 @@ Provides the elementary Hermitian matrix-polynomial tools used to close the dege
    quadratic yields a root \(x_1 \in \mathbb{C}\) and nonzero eigenvector \(w\) of \(M\) with
    \(M w = x_1 w\) and \(a x_1^2 + b x_1 + c_0 = 0\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the Hermitian quartic singularity
-and quadratic eigenvector tools for closing the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\)
-branch at \((8, 4)\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

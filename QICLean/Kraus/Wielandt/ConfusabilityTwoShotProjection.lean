@@ -17,8 +17,10 @@ Develops **Engine H** (without trace preservation) for a positivity-improving Kr
    \(\dim K_{P'} = \dim K_{1 - P'} = 4\), closures for \(1 \le \dim K_{Q'} \le 2\) (all \(r\)) and
    \(\le 3\) (\(r \ge 16\)), and \(\dim(R_F W_X Q_F) \le 12\) when \(\dim K_F \ge 4\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** upgrades two-shot codimension-\(31\)
-vanishing and locks \(D = 8\) projections; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
@@ -182,19 +184,6 @@ private lemma finrank_sub_twoCopyOrth_le_tp {ι : Type*} [Fintype ι]
 
 /-! ### Two-shot codimension-31 upgrades (\(D \le 15\) and arbitrary \(D\)) -/
 
-/-- **Rank-\(7\) slice ceiling for \(D \le 15\) (Engine H1, without trace preservation).** -/
-theorem finrank_projSupportedSubmodule_le_twentyFour_of_le_fifteen_of_rank_eq_seven (hD : D ≤ 15)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    {P : Mat} (hP7 : P.rank = 7) :
-    Module.finrank ℂ (projSupportedSubmodule
-      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P) ≤ 24 := by
-  have h7D : 7 ≤ D := hP7 ▸ rank_le_height P
-  obtain ⟨B, hB, hBPne, hBPle⟩ := exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := 5)
-    (by omega) (by rw [hP7]; omega)
-  have hBPpos := one_le_rank_of_ne_zero hBPne
-  have hle := finrank_projSupportedSubmodule_le_of_mem_wordSpan_one K hPI P hB
-  rw [hP7] at hle; omega
-
 private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {ι : Type*}
     [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
     (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan K) + 31)
@@ -207,8 +196,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
   have hcore : ∀ X Y : Mat, X ≠ 0 → Y ≠ 0 → X.rank ≤ Y.rank →
       (∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K, (Yᴴ * A * X * Bᵀ).trace = 0) →
       False := fun X Y hXne hYne hXY horth ↦ by
-    obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
-    obtain ⟨_, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
+    obtain ⟨hX5, hY5, _, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
     have hsum := twoShot_dim_sum_slices K horth; dsimp only at hsum
     have h1le : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
         LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) ≤ 31 :=
@@ -259,15 +247,6 @@ theorem not_hasKShotZeroErrorBit_two_of_le_fifteen_of_codim_le_thirtyOne (hD : D
     exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := 5)
       (by have : 7 ≤ D := hP7 ▸ rank_le_height P; omega) (by rw [hP7]; omega)
 
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_fifteen_of_codim_le_thirtyOne`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_fifteen_of_codim_le_thirtyOne (hD : D ≤ 15)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 31) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_fifteen_of_codim_le_thirtyOne hD (block K n) hPI hcodim
-
 /-- **Arbitrary-\(D\) two-shot codimension-\(31\) closure avoiding rank \(\le D - 7\) (Engine H2,
 without trace preservation).** -/
 theorem not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank_gt_sub_seven
@@ -294,18 +273,6 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank_gt_sub_seven
         (by rintro _ ⟨⟨A, hA⟩, rfl⟩ hne; exact hall A hA hne)
       rw [LinearMap.finrank_range_of_inj hg_inj, Matrix.rank_one, Fintype.card_fin, hP7] at h
       change krausRank K ≤ _ at h; omega
-
-/-- Blocked-power form of
-`not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank_gt_sub_seven`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_codim_le_thirtyOne_of_rank_gt_sub_seven
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hno : ∀ A ∈ wordSpan (block K n) 1, A ≠ 0 → D - 7 < A.rank)
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 31) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank_gt_sub_seven
-    (block K n) hPI hno hcodim
 
 /-! ### \(D = 8\) two-shot output-support bounds and left-projection rigidity -/
 
@@ -355,9 +322,7 @@ theorem two_lt_rank_mul_wordSpan_one_of_twoShot_eq_eight {ι : Type*} [Fintype �
   have hWX31 :=
     (finrank_orth_twoCopyOutputSupport_bounds_of_twoShot_eq_eight K hPI hXne hYne horth).1
   have hWX3 := (twoCopyOutputSupport_properties_of_twoShot_ortho K hPI hXne hYne horth).2.2.2.1
-  have hno3 : ∀ A ∈ wordSpan K 1, A ≠ 0 → 4 ≤ A.rank := fun A hA hAne ↦ by
-    by_contra h; exact not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three
-      (le_refl 8) K hPI hA hAne (by omega) hbit
+  have hno3 := four_le_rank_of_mem_wordSpan_one_of_twoShot (le_refl 8) K hPI hbit
   set QF : Mat8 := 1 - P'; set RF : Mat8 := QFᵀ; set PFt : Mat8 := P'ᵀ
   obtain ⟨hQFh, _, _, _, hRFidem, hRF4⟩ :
       QFᴴ = QF ∧ QF * QF = QF ∧ QF.rank = 4 ∧ RFᴴ = RF ∧ RF * RF = RF ∧ RF.rank = 4 :=
@@ -504,20 +469,6 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_pos_leftKernel_le_two
   have := sub_twelve_le_finrank_leftKernel_of_twoShot_eq_eight K hPI hbit hQ'h hQ'idem hQ'4 hKne
   have := two_mul_sub_one_le_krausRank_of_isPositivityImproving K hPI; omega
 
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_eq_eight_of_pos_leftKernel_le_two`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_pos_leftKernel_le_two
-    {ι : Type*} [Fintype ι] (K : ι → Mat8) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {Q' : Mat8} (hQ'h : Q'ᴴ = Q') (hQ'idem : Q' * Q' = Q') (hQ'4 : Q'.rank = 4)
-    (hKne : (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q') :
-      Submodule ℂ Mat8) ≠ ⊥)
-    (hK2 : Module.finrank ℂ
-      (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q') : Submodule ℂ Mat8) ≤ 2) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_eq_eight_of_pos_leftKernel_le_two
-    (block K n) hPI hQ'h hQ'idem hQ'4 hKne hK2
-
 /-- **\(D = 8, r \ge 16\) two-shot closure for \(1 \le \dim K_{Q'} \le 3\) (without trace
 preservation).** -/
 theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_pos_leftKernel_le_three
@@ -530,23 +481,6 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_pos_
     ¬ HasKShotZeroErrorBit 2 (mapLM K) := fun hbit ↦ by
   have := sub_twelve_le_finrank_leftKernel_of_twoShot_eq_eight K hPI hbit hQ'h hQ'idem hQ'4 hKne
   omega
-
-/-- Blocked-power form of
-`not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_pos_leftKernel_le_three`. -/
-theorem
-    not_hasKShotZeroErrorBit_two_pow_of_eq_eight_of_sixteen_le_krausRank_of_pos_leftKernel_le_three
-    {ι : Type*} [Fintype ι] (K : ι → Mat8) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) (hr : 16 ≤ krausRank (block K n))
-    {Q' : Mat8} (hQ'h : Q'ᴴ = Q') (hQ'idem : Q' * Q' = Q') (hQ'4 : Q'.rank = 4)
-    (hKne : (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q') :
-      Submodule ℂ Mat8) ≠ ⊥)
-    (hK3 : Module.finrank ℂ
-      (wordSpan (block K n) 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q') : Submodule ℂ Mat8) ≤ 3) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact
-    not_hasKShotZeroErrorBit_two_of_eq_eight_of_sixteen_le_krausRank_of_pos_leftKernel_le_three
-      (block K n) hPI hr hQ'h hQ'idem hQ'4 hKne hK3
 
 /-! ### Bilinear output-compression ceiling at \(\dim_{\mathbb{C}} K_F \ge 4\) -/
 

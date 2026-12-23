@@ -453,12 +453,10 @@ theorem IsCPMap.exists_radon_nikodym
   -- Convert L to Heisenberg orientation.
   let Lh : Fin s → Matrix (Fin D) (Fin D) ℂ := fun j => (L j)ᴴ
   let K : Fin (r₁ + s) → Matrix (Fin D) (Fin D) ℂ := Fin.append K₁ Lh
-  refine ⟨r₁ + s, K, Matrix.blockDiagTopProj r₁ s, Matrix.blockDiagBotProj r₁ s,
-    Matrix.blockDiagTopProj_posSemidef r₁ s,
-    Matrix.blockDiagBotProj_posSemidef r₁ s,
-    Matrix.blockDiagTopProj_add_blockDiagBotProj r₁ s, ?_, ?_⟩
-  · -- T₁(A) = V†(A ⊗ P_top)V.
-    intro A
+  -- T₁(A) = V†(A ⊗ P_top)V.
+  have hT₁_kron (A : Matrix (Fin D) (Fin D) ℂ) : T₁ A =
+      (stinespringV K)ᴴ * Matrix.kroneckerMap (· * ·) A (Matrix.blockDiagTopProj r₁ s) *
+        stinespringV K := by
     -- Use the Kronecker identity: A ⊗ P_top = (𝟙 ⊗ C)ᴴ (A ⊗ 𝟙)(𝟙 ⊗ C).
     rw [Matrix.blockDiagTopProj,
         ← Matrix.kroneckerMap_conjTranspose_mul_kroneckerMap A
@@ -487,100 +485,74 @@ theorem IsCPMap.exists_radon_nikodym
         stinespringV K₁ =
         (stinespringV K₁)ᴴ * stinespringPi (r := r₁) A * stinespringV K₁ := rfl
     rw [this, ← hK₁]
-  · -- T₂(A) = V†(A ⊗ P_bot)V.
-    -- Strategy: decompose P_bot = CᴴC where C is the "bottom-block rows" matrix.
-    -- Easier: use the identity A ⊗ P_bot = A ⊗ 𝟙 - A ⊗ P_top, so
-    -- V†(A ⊗ P_bot)V = V†(A ⊗ 𝟙)V - V†(A ⊗ P_top)V = T(A) - T₁(A) = T₂(A).
+  refine ⟨r₁ + s, K, Matrix.blockDiagTopProj r₁ s, Matrix.blockDiagBotProj r₁ s,
+    Matrix.blockDiagTopProj_posSemidef r₁ s,
+    Matrix.blockDiagBotProj_posSemidef r₁ s,
+    Matrix.blockDiagTopProj_add_blockDiagBotProj r₁ s, hT₁_kron, fun A ↦ ?_⟩
+  -- T₂(A) = V†(A ⊗ P_bot)V.
+  -- Strategy: decompose P_bot = CᴴC where C is the "bottom-block rows" matrix.
+  -- Easier: use the identity A ⊗ P_bot = A ⊗ 𝟙 - A ⊗ P_top, so
+  -- V†(A ⊗ P_bot)V = V†(A ⊗ 𝟙)V - V†(A ⊗ P_top)V = T(A) - T₁(A) = T₂(A).
+  have hT_decomp : ∀ A, T₁ A + T₂ A =
+      (stinespringV K)ᴴ * stinespringPi (r := r₁ + s) A * stinespringV K := by
     intro A
-    have hT_decomp : ∀ A, T₁ A + T₂ A =
-        (stinespringV K)ᴴ * stinespringPi (r := r₁ + s) A * stinespringV K := by
-      intro A
-      have hK₁_kraus : T₁ A = ∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i) := by
-        rw [hK₁]
-        exact stinespring_dual_representation (K := K₁) (A := A)
-      rw [hK₁_kraus, hL]
-      have hLsum : ∑ j : Fin s, L j * A * (L j)ᴴ =
-          ∑ j : Fin s, (Lh j)ᴴ * A * (Lh j) := by
-        refine Finset.sum_congr rfl ?_
-        intro j _; simp [Lh]
-      rw [hLsum]
-      have hSplit : ∑ j : Fin (r₁ + s), (K j)ᴴ * A * (K j) =
-          (∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i)) +
-          (∑ j : Fin s, (Lh j)ᴴ * A * (Lh j)) := by
-        rw [Fin.sum_univ_add]
-        refine congrArg₂ (· + ·) (Finset.sum_congr rfl ?_) (Finset.sum_congr rfl ?_)
-        · intro i _
-          rw [show K (Fin.castAdd s i) = K₁ i by simp [K, Fin.append_left]]
-        · intro j _
-          rw [show K (Fin.natAdd r₁ j) = Lh j by simp [K, Fin.append_right]]
-      rw [← hSplit]
-      exact (stinespring_dual_representation (K := K) (A := A)).symm
-    have hT₁_kron : T₁ A =
+    have hK₁_kraus : T₁ A = ∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i) := by
+      rw [hK₁]
+      exact stinespring_dual_representation (K := K₁) (A := A)
+    rw [hK₁_kraus, hL]
+    have hLsum : ∑ j : Fin s, L j * A * (L j)ᴴ =
+        ∑ j : Fin s, (Lh j)ᴴ * A * (Lh j) := by
+      refine Finset.sum_congr rfl ?_
+      intro j _; simp [Lh]
+    rw [hLsum]
+    have hSplit : ∑ j : Fin (r₁ + s), (K j)ᴴ * A * (K j) =
+        (∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i)) +
+        (∑ j : Fin s, (Lh j)ᴴ * A * (Lh j)) := by
+      rw [Fin.sum_univ_add]
+      refine congrArg₂ (· + ·) (Finset.sum_congr rfl ?_) (Finset.sum_congr rfl ?_)
+      · intro i _
+        rw [show K (Fin.castAdd s i) = K₁ i by simp [K, Fin.append_left]]
+      · intro j _
+        rw [show K (Fin.natAdd r₁ j) = Lh j by simp [K, Fin.append_right]]
+    rw [← hSplit]
+    exact (stinespring_dual_representation (K := K) (A := A)).symm
+  -- Now T₂(A) = (T₁+T₂)(A) - T₁(A), and decompose the Kronecker product.
+  have h_bot_decomp :
+      Matrix.kroneckerMap (· * ·) A
+        (Matrix.blockDiagBotProj r₁ s) =
+      Matrix.kroneckerMap (· * ·) A
+        (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) -
+      Matrix.kroneckerMap (· * ·) A
+        (Matrix.blockDiagTopProj r₁ s) := by
+    rw [Matrix.blockDiagBotProj]
+    ext ⟨i, j⟩ ⟨i', j'⟩
+    simp [Matrix.kroneckerMap, Matrix.sub_apply, mul_sub]
+  calc T₂ A
+      = (T₁ A + T₂ A) - T₁ A := by abel
+    _ = (stinespringV K)ᴴ *
+          stinespringPi (r := r₁ + s) A *
+          stinespringV K - T₁ A := by rw [hT_decomp]
+    _ = (stinespringV K)ᴴ *
+          Matrix.kroneckerMap (· * ·) A
+            (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) *
+          stinespringV K -
         (stinespringV K)ᴴ *
           Matrix.kroneckerMap (· * ·) A
             (Matrix.blockDiagTopProj r₁ s) *
           stinespringV K := by
-      rw [Matrix.blockDiagTopProj,
-          ← Matrix.kroneckerMap_conjTranspose_mul_kroneckerMap A
-            (Matrix.blockTopRows r₁ s)]
-      rw [show (stinespringV K)ᴴ *
-          ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-              (Matrix.blockTopRows r₁ s))ᴴ *
-            Matrix.kroneckerMap (· * ·) A
-              (1 : Matrix (Fin r₁) (Fin r₁) ℂ) *
-            Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-              (Matrix.blockTopRows r₁ s)) *
-          stinespringV K =
-        ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-              (Matrix.blockTopRows r₁ s)) * stinespringV K)ᴴ *
-          Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r₁) (Fin r₁) ℂ) *
-          ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-              (Matrix.blockTopRows r₁ s)) * stinespringV K) from by
-        rw [Matrix.conjTranspose_mul]
-        simp only [Matrix.mul_assoc]]
-      rw [← stinespringV_eq_kronecker_blockTopRows_mul_append K₁ Lh]
-      have : (stinespringV K₁)ᴴ *
-          Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r₁) (Fin r₁) ℂ) *
-          stinespringV K₁ =
-          (stinespringV K₁)ᴴ * stinespringPi (r := r₁) A * stinespringV K₁ := rfl
-      rw [this, ← hK₁]
-    -- Now T₂(A) = (T₁+T₂)(A) - T₁(A), and decompose the Kronecker product.
-    have h_bot_decomp :
-        Matrix.kroneckerMap (· * ·) A
-          (Matrix.blockDiagBotProj r₁ s) =
-        Matrix.kroneckerMap (· * ·) A
-          (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) -
-        Matrix.kroneckerMap (· * ·) A
-          (Matrix.blockDiagTopProj r₁ s) := by
-      rw [Matrix.blockDiagBotProj]
-      ext ⟨i, j⟩ ⟨i', j'⟩
-      simp [Matrix.kroneckerMap, Matrix.sub_apply, mul_sub]
-    calc T₂ A
-        = (T₁ A + T₂ A) - T₁ A := by abel
-      _ = (stinespringV K)ᴴ *
-            stinespringPi (r := r₁ + s) A *
-            stinespringV K - T₁ A := by rw [hT_decomp]
-      _ = (stinespringV K)ᴴ *
-            Matrix.kroneckerMap (· * ·) A
-              (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) *
-            stinespringV K -
-          (stinespringV K)ᴴ *
-            Matrix.kroneckerMap (· * ·) A
-              (Matrix.blockDiagTopProj r₁ s) *
-            stinespringV K := by
-          rw [hT₁_kron]
-          rfl
-      _ = (stinespringV K)ᴴ *
-            (Matrix.kroneckerMap (· * ·) A
-              (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) -
-             Matrix.kroneckerMap (· * ·) A
-              (Matrix.blockDiagTopProj r₁ s)) *
-            stinespringV K := by
-          rw [Matrix.mul_sub, Matrix.sub_mul]
-      _ = (stinespringV K)ᴴ *
-            Matrix.kroneckerMap (· * ·) A
-              (Matrix.blockDiagBotProj r₁ s) *
-            stinespringV K := by rw [← h_bot_decomp]
+        rw [hT₁_kron]
+        rfl
+    _ = (stinespringV K)ᴴ *
+          (Matrix.kroneckerMap (· * ·) A
+            (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) -
+           Matrix.kroneckerMap (· * ·) A
+            (Matrix.blockDiagTopProj r₁ s)) *
+          stinespringV K := by
+        rw [Matrix.mul_sub, Matrix.sub_mul]
+    _ = (stinespringV K)ᴴ *
+          Matrix.kroneckerMap (· * ·) A
+            (Matrix.blockDiagBotProj r₁ s) *
+          stinespringV K := by rw [← h_bot_decomp]
 
 /-! ### Wolf Theorem 2.5 (open-system representation) -/
 

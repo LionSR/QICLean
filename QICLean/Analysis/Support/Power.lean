@@ -23,7 +23,6 @@ analyticity in `z`, and the sandwich bound
 
 ## Main results
 
-* `Matrix.supportCPow_mul_supportCPow`, `Matrix.conjTranspose_supportCPow`.
 * `Matrix.differentiable_supportCPow`.
 * `Matrix.supportCPow_eq_cfcC`: the power as a complex function of the matrix.
 * `Matrix.re_trace_supportCPow_sandwich_le`.
@@ -48,27 +47,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
 def supportCPow (hA : A.IsHermitian) (z : ℂ) : Matrix n n ℂ :=
   spectralFun hA.eigenvectorUnitary
     (fun k => if hA.eigenvalues k = 0 then 0 else ((hA.eigenvalues k : ℝ) : ℂ) ^ z)
-
-theorem supportCPow_mul_supportCPow (hA : A.IsHermitian) (z w : ℂ) :
-    supportCPow hA z * supportCPow hA w = supportCPow hA (z + w) := by
-  rw [supportCPow, supportCPow, supportCPow, spectralFun_mul]
-  congr 1; funext k
-  by_cases h : hA.eigenvalues k = 0
-  · simp [h]
-  · simp only [Pi.mul_apply, h, ite_false]
-    rw [Complex.cpow_add _ _ (Complex.ofReal_ne_zero.2 h)]
-
-theorem conjTranspose_supportCPow (hA : A.PosSemidef) (z : ℂ) :
-    (supportCPow hA.1 z)ᴴ = supportCPow hA.1 (starRingEnd ℂ z) := by
-  rw [supportCPow, conjTranspose_spectralFun, supportCPow]
-  congr 1; funext k
-  by_cases h : hA.1.eigenvalues k = 0
-  · simp [h]
-  · simp only [Pi.star_apply, h, ite_false, RCLike.star_def]
-    have hpos : 0 < hA.1.eigenvalues k := lt_of_le_of_ne (hA.eigenvalues_nonneg k) (Ne.symm h)
-    rw [Complex.cpow_conj _ _
-        (by rw [Complex.arg_ofReal_of_nonneg hpos.le]; exact Real.pi_ne_zero.symm),
-      Complex.conj_ofReal]
 
 theorem spectralFun_apply (U : unitary (Matrix n n ℂ)) (f : n → ℂ) (i j : n) :
     spectralFun U f i j = ∑ k, (U : Matrix n n ℂ) i k * f k * star (U : Matrix n n ℂ) k j := by

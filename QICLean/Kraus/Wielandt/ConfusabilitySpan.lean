@@ -21,30 +21,14 @@ Two density matrices on \((\mathbb{C}^D)^{\otimes k}\) have orthogonal outputs u
 \(\langle \varphi \mid (N_0 \otimes \cdots \otimes N_{k-1}) \mid \psi \rangle = 0\) for every
 tuple \(N_0, \dots, N_{k-1} \in S(K)\).
 
-Using this characterization, this file proves:
-1. Full confusability span \(S(K) = M_D(\mathbb{C})\) forces \(C_0(E_K) = 0\), resolving the
-   three-Pauli strict-separation witness at \(n = 1 = q(E) < 2 = i(K)\).
-2. Codimension-at-most-one confusability span (\(\dim_{\mathbb{C}} S(K) \ge D^2 - 1\) for a
-   trace-preserving family) forces \(C_0(E_K) = 0\) for every dimension \(D\), via unitary
-   diagonalization of the orthogonal complement and a combinatorial minimum-agreement argument.
+Using this characterization, this file proves that full confusability span
+\(S(K) = M_D(\mathbb{C})\) forces \(C_0(E_K) = 0\), resolving the three-Pauli strict-separation
+witness at \(n = 1 = q(E) < 2 = i(K)\).
 
-The companion file `QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` derives the rank-one
-spectral obstruction in \(S(K)^\perp\) for positivity-improving channels and the resulting
-unconditional \(D \le 3\) regularized dichotomy at \(q(E)\).
-
-**Scope restriction (general dimension \(D \ge 6\)):** the general-dimension vanishing criterion
-established here covers \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 1\) (alongside \(n \ge i(K)\)),
-`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` covers all \(D \le 3\) unconditionally,
-`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean` extends all-shot and regularized
-vanishing to \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\) in every dimension, and
-`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean` closes all-shot and regularized
-vanishing unconditionally for all \(D \le 5\) and two-shot vanishing unconditionally for all
-\(D \le 7\) (with \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 -
-\lfloor\sqrt{2D - 2}\rfloor\) for \(D \ge 3\)). Regularized vanishing in the intermediate window
-\(q(E) \le n < i(K)\) when \(D \ge 6\) and \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with
-non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) open only for
-\(D \ge 8\) with \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\)) remains open; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
 
@@ -63,8 +47,6 @@ non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) op
 * `Kraus.not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top`,
   `Kraus.threePauliKraus_not_hasRegularizedZeroErrorCapacity`: full confusability-span vanishing
   and resolution of the three-Pauli witness at \(n = 1 = q(E) < 2 = i(K)\).
-* `Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_one`: codimension-at-most-one
-  regularized vanishing in every dimension.
 
 ## References
 
@@ -421,15 +403,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top {ι : Ty
     (fun _ _ _ ↦ hspan ▸ Submodule.mem_top) hφ hψ
   exact hne (horth N hNS)
 
-/-- If the length-\(n\) blocked Kraus family has full confusability span, then \(E_K^n\) has
-zero regularized zero-error capacity. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_confusabilitySpan_eq_top
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hspan : confusabilitySpan (block K n) = ⊤) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n]
-  exact not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top (block K n) hspan
-
 /-! ### Three-Pauli regularized zero-error resolution -/
 
 private lemma threePauliKraus_conjTranspose (i : Fin 3) :
@@ -486,90 +459,6 @@ theorem hasKShotZeroErrorBit_rightMul_unitary {ι : Type*} [Fintype ι]
   refine ⟨Ukᴴ * ρ₀ * Uk, Ukᴴ * ρ₁ * Uk, h0p.conjTranspose_mul_mul_same Uk,
     htr ρ₀ ▸ h0t, h1p.conjTranspose_mul_mul_same Uk, htr ρ₁ ▸ h1t, ?_⟩
   rw [hmap ρ₀, hmap ρ₁]; exact horth
-
-/-- **Codimension-at-most-one regularized zero-error vanishing (all dimensions).**
-If a trace-preserving Kraus family \(K\) on \(M_D(\mathbb{C})\) has confusability span of
-dimension at least \(D^2 - 1\), then \(E_K\) has zero regularized zero-error classical capacity:
-\(C_0(E_K) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_one {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hTP : IsTP K)
-    (hdim : D ^ 2 - 1 ≤ Module.finrank ℂ (confusabilitySpan K)) :
-    ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
-  let B := Matrix.traceBilinForm (Fin D)
-  let W := confusabilitySpan K
-  have hNondeg : B.Nondegenerate := Matrix.traceBilinForm_nondegenerate
-  have hRefl : B.IsRefl := traceBilinForm_isRefl
-  have hfinOrth : Module.finrank ℂ (B.orthogonal W) ≤ 1 := by
-    have h1 := LinearMap.BilinForm.finrank_orthogonal hNondeg W
-    have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-    dsimp only [W] at h1 ⊢; omega
-  have hgen : ∃ H : Mat, H.IsHermitian ∧ B.orthogonal W ≤ ℂ ∙ H := by
-    by_cases hbot : B.orthogonal W = ⊥
-    · exact ⟨0, Matrix.isHermitian_zero, hbot ▸ bot_le⟩
-    · obtain ⟨Z, hZmem, hZne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-      obtain ⟨H, hHmem, hHH, hHne⟩ :=
-        exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan K hZmem hZne
-      have hle : ℂ ∙ H ≤ B.orthogonal W :=
-        Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hHmem)
-      have hfinH : Module.finrank ℂ (ℂ ∙ H) = 1 := finrank_span_singleton (K := ℂ) hHne
-      exact ⟨H, hHH, (Submodule.eq_of_le_of_finrank_le hle (hfinH.symm ▸ hfinOrth)).symm.le⟩
-  obtain ⟨H, hH, hleH⟩ := hgen
-  let U : Matrix.unitaryGroup (Fin D) ℂ := hH.eigenvectorUnitary
-  let Um : Mat := U
-  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
-  let KU : ι → Mat := fun i ↦ K i * Um
-  have hTPU : IsTP KU := by
-    unfold IsTP
-    calc ∑ i : ι, (KU i)ᴴ * KU i = Umᴴ * (∑ i : ι, (K i)ᴴ * K i) * Um := by
-          simp only [KU, Matrix.conjTranspose_mul, Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hTP, Matrix.mul_one, hUhU]
-  have hconj_mem : ∀ X ∈ W, Umᴴ * X * Um ∈ confusabilitySpan KU := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨⟨i, j⟩, rfl⟩ := hx
-        have heq : Umᴴ * confusabilityKraus K (i, j) * Um = confusabilityKraus KU (i, j) := by
-          simp [confusabilityKraus, KU, Matrix.mul_assoc]
-        exact heq ▸ Submodule.subset_span ⟨(i, j), rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul c _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-  have hdiagH : Umᴴ * H * Um = Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) := by
-    have h1 := congrArg (fun M ↦ Umᴴ * M * Um) (show H =
-      Um * Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Umᴴ by
-        simpa only [Um, U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
-          hH.spectral_theorem)
-    simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUhU,
-      Matrix.one_mul, Matrix.mul_one] using h1
-  have hoffU : ∀ a b : Fin D, a ≠ b →
-      Matrix.single a b (1 : ℂ) ∈ confusabilitySpan KU := by
-    intro a b hab
-    have hmemW : Um * Matrix.single a b (1 : ℂ) * Umᴴ ∈ W := by
-      rw [← LinearMap.BilinForm.orthogonal_orthogonal hNondeg hRefl W,
-        LinearMap.BilinForm.mem_orthogonal_iff]
-      intro Z hZ
-      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp (hleH hZ)
-      rw [Matrix.traceBilinForm_apply, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      have htr0 : (H * (Um * Matrix.single a b (1 : ℂ) * Umᴴ)).trace = 0 := by
-        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_comm]
-        simp only [Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc Umᴴ H, ← Matrix.mul_assoc (Umᴴ * H), hdiagH,
-          Matrix.trace_mul_single, MulOpposite.op_one, one_smul,
-          Matrix.diagonal_apply_ne _ hab.symm]
-      rw [htr0, mul_zero]
-    have hrec : Umᴴ * (Um * Matrix.single a b (1 : ℂ) * Umᴴ) * Um =
-        Matrix.single a b (1 : ℂ) := by
-      simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUhU,
-        Matrix.one_mul, Matrix.mul_one]
-    exact hrec ▸ hconj_mem _ hmemW
-  rintro ⟨k, _, hbit⟩
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow KU k).mp
-      (hasKShotZeroErrorBit_rightMul_unitary K U k hbit)
-  obtain ⟨N, hNS, hne⟩ := exists_tensorPow_dotProduct_ne_zero_of_one_mem_of_offDiag_mem
-    (one_mem_confusabilitySpan_of_isTP KU hTPU) hoffU hφ hψ
-  exact hne (horth N hNS)
 
 /-! ### Shared rank, trace-orthogonality, and multi-shot reshaping helpers -/
 
