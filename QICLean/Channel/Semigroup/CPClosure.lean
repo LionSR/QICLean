@@ -160,25 +160,32 @@ def GeneratorDecomp.isTraceConstraint (G : GeneratorDecomp D) : Prop :=
     (∀ ρ, G.φ ρ = ∑ i, K i * ρ * (K i)ᴴ) ∧
     (∑ i : Fin r, (K i)ᴴ * K i = G.κ + G.κᴴ)
 
-/-- When the trace constraint holds, the generator is trace-annihilating. -/
-theorem GeneratorDecomp.traceAnnihilating_of_traceConstraint
-    (G : GeneratorDecomp D) (hG : G.isTraceConstraint) :
-    IsTraceAnnihilating G.toLinearMap := by
-  obtain ⟨r, K, hK_rep, hK_norm⟩ := hG
-  intro ρ
-  simp only [GeneratorDecomp.toLinearMap_apply]
-  rw [trace_sub, trace_sub, hK_rep]
-  rw [trace_sum]
-  -- tr(Kᵢ ρ Kᵢ†) = tr(Kᵢ† Kᵢ ρ) by cyclic property
-  have htrace_cycle :
-      ∀ i : Fin r, trace (K i * ρ * (K i)ᴴ) = trace ((K i)ᴴ * K i * ρ) := by
-    intro i
-    rw [Matrix.trace_mul_cycle, Matrix.mul_assoc]
-  simp_rw [htrace_cycle]
-  rw [← trace_sum, ← Finset.sum_mul, hK_norm]
-  -- tr((κ + κ†) ρ) - tr(κ ρ) - tr(ρ κ†) = 0
-  rw [Matrix.add_mul, Matrix.trace_add, Matrix.trace_mul_comm G.κᴴ ρ]
-  ring
+/-- The map `ρ ↦ ∑ᵢ Kᵢ ρ Kᵢ† - κ ρ - ρ κ†` annihilates the trace exactly when
+`∑ᵢ Kᵢ† Kᵢ = κ + κ†`. -/
+theorem forall_trace_kraus_sub_drift_eq_zero_iff {r : ℕ}
+    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (κ : Matrix (Fin D) (Fin D) ℂ) :
+    (∀ ρ, trace (∑ i, K i * ρ * (K i)ᴴ - κ * ρ - ρ * κᴴ) = 0) ↔
+      ∑ i, (K i)ᴴ * K i = κ + κᴴ := by
+  have htrace (ρ : Matrix (Fin D) (Fin D) ℂ) :
+      trace (∑ i, K i * ρ * (K i)ᴴ - κ * ρ - ρ * κᴴ) =
+        trace ((∑ i, (K i)ᴴ * K i - (κ + κᴴ)) * ρ) := by
+    simp only [sub_mul, add_mul, Finset.sum_mul, trace_sub, trace_add, trace_sum,
+      trace_mul_cycle (K _) ρ, trace_mul_comm ρ κᴴ, sub_sub]
+  simp only [htrace, ← sub_eq_zero (a := ∑ i, (K i)ᴴ * K i), Matrix.ext_iff_trace_mul_right,
+    Matrix.zero_mul, trace_zero]
+
+/-- A generator decomposition satisfies the trace constraint exactly when its generator is
+trace-annihilating. -/
+theorem GeneratorDecomp.isTraceConstraint_iff_isTraceAnnihilating (G : GeneratorDecomp D) :
+    G.isTraceConstraint ↔ IsTraceAnnihilating G.toLinearMap := by
+  have hiff {r : ℕ} {K : Fin r → Matrix (Fin D) (Fin D) ℂ}
+      (hK : ∀ ρ, G.φ ρ = ∑ i, K i * ρ * (K i)ᴴ) :
+      IsTraceAnnihilating G.toLinearMap ↔ ∑ i, (K i)ᴴ * K i = G.κ + G.κᴴ := by
+    rw [← forall_trace_kraus_sub_drift_eq_zero_iff]
+    simp only [IsTraceAnnihilating, GeneratorDecomp.toLinearMap_apply, hK]
+  refine ⟨fun ⟨_, _, hK, hκ⟩ ↦ (hiff hK).2 hκ, fun h ↦ ?_⟩
+  obtain ⟨r, K, hK⟩ := G.φ_cp
+  exact ⟨r, K, hK, (hiff hK).1 h⟩
 
 end -- noncomputable section
 

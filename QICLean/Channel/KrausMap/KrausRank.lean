@@ -150,36 +150,6 @@ theorem rank_le_card_of_eq_sum_vecMulVec {r : ℕ}
 
 end RankBounds
 
-/-- The Choi matrix of a Kraus map is a sum of rank-one outer products
-(Wolf, Theorem 2.1, proof, Equation (2.9):
-`τ = ∑ⱼ |ψⱼ⟩⟨ψⱼ|` with `|ψⱼ⟩ = (Kⱼ ⊗ 𝟙)|Ω⟩`). -/
-theorem choiMatrix_eq_sum_vecMulVec_of_kraus {r : ℕ}
-    (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hT : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ) :
-    ChoiRectangular.choiMatrix T =
-      ∑ j : Fin r,
-        Matrix.vecMulVec
-          (fun p : Fin d' × Fin d => ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) * K j p.1 p.2)
-          (star fun p : Fin d' × Fin d => ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) * K j p.1 p.2) := by
-  classical
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [ChoiRectangular.choiMatrix_apply, hT,
-    MaximallyEntangled.omegaSlice_eq_single (d := d) i₂ j₂,
-    Matrix.sum_apply i₁ j₁, Matrix.sum_apply (i₁, i₂) (j₁, j₂)]
-  change ∑ x : Fin r,
-      (K x * Matrix.single i₂ j₂ (c * star c) * (K x)ᴴ) i₁ j₁ =
-    ∑ x : Fin r,
-      Matrix.vecMulVec (fun p : Fin d' × Fin d => c * K x p.1 p.2)
-        (star (fun p : Fin d' × Fin d => c * K x p.1 p.2)) (i₁, i₂) (j₁, j₂)
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  simpa [Matrix.vecMulVec_apply] using
-    congrArg (fun M => M i₁ j₁)
-      (Matrix.mul_single_mul_conjTranspose_eq_vecMulVec
-        (K := K x) (c := c) i₂ j₂)
-
 /-- The square Choi matrix of `Kraus.mapLM K` is the normalized sum of the outer
 products of the vectorized Kraus operators. This specializes
 `choiMatrix_eq_sum_vecMulVec_of_kraus` without changing its output-input orientation. -/

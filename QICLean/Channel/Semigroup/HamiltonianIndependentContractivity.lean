@@ -10,17 +10,14 @@ import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
 /-!
 # Algebraic companion to the Hamiltonian-independent contractivity conjecture
 
-This file kernel-checks algebraic and finite-dimensional pieces surrounding the
-conjecture posed by Wolff--Malz--Trivedi, arXiv:2602.16067v1, Section "Outlook
-and open questions", lines 853--855 of the source.  It does **not** formalize or
-claim the full analytic Hamiltonian-independent contractivity conjecture.
+This file proves an algebraic statement related to the conjecture posed by
+Wolff--Malz--Trivedi, arXiv:2602.16067v1, Section "Outlook and open questions",
+lines 853--855 of the source.  It does **not** formalize or claim the full analytic
+Hamiltonian-independent contractivity conjecture.
 
 The invariant-subspace statements below formalize the Outlook observation on
 source line 855: full adjoint-free jump algebra generation makes every frozen
-driven Lindbladian irreducible.  The explicit four-dimensional computation is
-relevant to the trace-norm right-derivative formula of Proposition 19 (source
-lines 615--635): full generation does not by itself make every instantaneous
-witness strictly decreasing.
+driven Lindbladian irreducible.
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
@@ -42,14 +39,10 @@ theorem full_jump_algebra_projection_eq_zero_or_one
     (P : Mat) (hP : IsOrthogonalProjection P)
     (hInv : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0) :
     P = 0 ∨ P = 1 := by
-  have hAdjoin : ∀ A : Mat, A ∈ Algebra.adjoin ℂ (Set.range F.L) →
-      (1 - P) * A * P = 0 := by
-    apply lower_left_block_vanishes_on_adjoin hP
-    rintro A ⟨j, rfl⟩
-    exact hInv j
-  apply proj_zero_or_one_of_sandwich P
-  intro A
-  exact hAdjoin A (hGen ▸ Algebra.mem_top)
+  refine proj_zero_or_one_of_sandwich P fun A ↦
+    lower_left_block_vanishes_on_adjoin hP _ ?_ A (hGen ▸ Algebra.mem_top)
+  rintro _ ⟨j, rfl⟩
+  exact hInv j
 
 /-- Full generation by the jumps alone excludes a block-upper-triangular
 Lindblad decomposition for every choice of the frozen Hamiltonian encoded in
@@ -62,23 +55,5 @@ theorem full_jump_algebra_implies_no_blockUpperTriangular
   apply top_unique
   rw [← hGen]
   exact Algebra.adjoin_mono Set.subset_union_left
-
-namespace HICFourDimensionalExample
-
-abbrev Mat4 := Matrix (Fin 4) (Fin 4) ℂ
-
-/-- The standard matrix unit $E_{ij}$, with zero-based Lean indices. -/
-def e (i j : Fin 4) : Mat4 := Matrix.single i j 1
-
-/-- $A=E_{21}+E_{32}+E_{14}$ in one-based mathematical notation. -/
-def A : Mat4 := e 1 0 + e 2 1 + e 0 3
-
-/-- $B=E_{43}$ in one-based mathematical notation. -/
-def B : Mat4 := e 3 2
-
-/-- The traceless Hermitian witness $x=E_{11}-E_{33}$. -/
-def x : Mat4 := e 0 0 - e 2 2
-
-end HICFourDimensionalExample
 
 end

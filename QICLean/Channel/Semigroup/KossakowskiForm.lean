@@ -112,63 +112,20 @@ def TracelessBasisKossakowskiForm.toKossakowskiForm
   H_hermitian := K.H_hermitian
   C_posSemidef := K.C_posSemidef
 
-/-- A single summand in the dissipative part of a Kossakowski form. -/
-private def kossakowskiTerm (K : KossakowskiForm D) (k l : Fin K.n)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
-  K.C l k • (
-    (K.F k * ρ * (K.F l)ᴴ - (K.F l)ᴴ * K.F k * ρ) +
-    (K.F k * ρ * (K.F l)ᴴ - ρ * (K.F l)ᴴ * K.F k))
-
-private lemma kossakowskiTerm_add (K : KossakowskiForm D)
-    (k l : Fin K.n) (ρ σ : Matrix (Fin D) (Fin D) ℂ) :
-    kossakowskiTerm K k l (ρ + σ) =
-      kossakowskiTerm K k l ρ + kossakowskiTerm K k l σ := by
-  simp only [kossakowskiTerm, mul_add, add_mul, smul_add, smul_sub]
-  abel
-
-private lemma kossakowskiTerm_smul (K : KossakowskiForm D)
-    (k l : Fin K.n) (c : ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ) :
-    kossakowskiTerm K k l (c • ρ) = c • kossakowskiTerm K k l ρ := by
-  simp only [kossakowskiTerm, mul_smul_comm, smul_mul_assoc, smul_add,
-    smul_sub, smul_smul]
-  rw [mul_comm]
-
-/-- The dissipative part of a Kossakowski form. -/
-private def kossakowskiDissipator (K : KossakowskiForm D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
-  (1 / 2 : ℂ) • ∑ k : Fin K.n, ∑ l : Fin K.n, kossakowskiTerm K k l ρ
-
-private lemma kossakowskiDissipator_add (K : KossakowskiForm D)
-    (ρ σ : Matrix (Fin D) (Fin D) ℂ) :
-    kossakowskiDissipator K (ρ + σ) =
-      kossakowskiDissipator K ρ + kossakowskiDissipator K σ := by
-  simp_rw [kossakowskiDissipator, kossakowskiTerm_add, Finset.sum_add_distrib]
-  rw [smul_add]
-
-private lemma kossakowskiDissipator_smul (K : KossakowskiForm D)
-    (c : ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ) :
-    kossakowskiDissipator K (c • ρ) = c • kossakowskiDissipator K ρ := by
-  simp_rw [kossakowskiDissipator, kossakowskiTerm_smul, ← Finset.smul_sum]
-  rw [smul_smul, smul_smul]
-  congr 1
-  ring
-
 /-- The linear map defined by a Kossakowski form. -/
 def KossakowskiForm.toLinearMap (K : KossakowskiForm D) :
     Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
   toFun ρ :=
     Complex.I • (ρ * K.H - K.H * ρ) +
-      kossakowskiDissipator K ρ
+      (1 / 2 : ℂ) • ∑ k : Fin K.n, ∑ l : Fin K.n, K.C l k • (
+        (K.F k * ρ * (K.F l)ᴴ - (K.F l)ᴴ * K.F k * ρ) +
+        (K.F k * ρ * (K.F l)ᴴ - ρ * (K.F l)ᴴ * K.F k))
   map_add' ρ σ := by
-    simp only [kossakowskiDissipator_add, mul_add, add_mul, smul_add, smul_sub]
+    simp only [mul_add, add_mul, add_sub_add_comm, smul_add, Finset.sum_add_distrib]
     abel
   map_smul' c ρ := by
-    simp only [RingHom.id_apply, kossakowskiDissipator_smul, mul_smul_comm,
-      smul_mul_assoc, smul_sub]
-    rw [smul_add, smul_sub]
-    simp only [smul_smul]
-    congr 1
-    congr 1 <;> ring_nf
+    simp only [RingHom.id_apply, mul_smul_comm, smul_mul_assoc, ← smul_sub, ← smul_add,
+      smul_comm _ c, ← Finset.smul_sum]
 
 /-- The linear map in Wolf's basis-level Kossakowski form (Equation (7.23)). -/
 def TracelessBasisKossakowskiForm.toLinearMap
@@ -206,27 +163,11 @@ theorem TracelessBasisKossakowskiForm.sqrtLindbladForm_hasTracelessKraus
 
 /-- Wolf's positive-semidefinite factorization of the Kossakowski matrix:
 `C = (sqrt C)† * sqrt C`. -/
-theorem TracelessBasisKossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt
-    (K : TracelessBasisKossakowskiForm D) :
+theorem KossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt (K : KossakowskiForm D) :
     K.C = (CFC.sqrt K.C)ᴴ * CFC.sqrt K.C := by
   rw [Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self K.C K.C_posSemidef.nonneg]
 
 /-! ### Auxiliary lemmas for Kossakowski ↔ Lindblad conversion -/
-
-/-- The dissipator equals ½ of the Kossakowski commutator sum
-(for a single operator). This connects the two forms. -/
-private lemma dissipator_eq_half_kossakowski
-    (Lop ρ : Matrix (Fin D) (Fin D) ℂ) :
-    dissipator Lop ρ = (1/2 : ℂ) • (
-      (Lop * ρ * Lopᴴ - Lopᴴ * Lop * ρ) +
-      (Lop * ρ * Lopᴴ - ρ * Lopᴴ * Lop)) := by
-  simp only [dissipator]
-  -- Align parenthesization: ρ*(L†*L) = ρ*L†*L
-  rw [show ρ * (Lopᴴ * Lop) = ρ * Lopᴴ * Lop from
-    (mul_assoc ρ Lopᴴ Lop).symm]
-  -- Both sides now use left-associative products.
-  -- This is a ℂ-module identity: a-(1/2)b-(1/2)c = (1/2)((a-b)+(a-c))
-  module
 
 /-- Bilinear sum identity: `Σⱼ (Σₖ B_{jk}•Fₖ) * M * (Σₖ B_{jk}•Fₖ)†`
 equals `Σₖₗ (B†B)_{lk} • (Fₖ * M * Fₗ†)`. Used in Kossakowski ↔ Lindblad. -/
@@ -269,39 +210,24 @@ theorem KossakowskiForm.toLinearMap_eq_lindblad_of_factor
     K.toLinearMap =
       (LindbladForm.mk r K.H (fun j ↦ ∑ k, B j k • K.F k) K.H_hermitian).toLinearMap := by
   ext1 ρ
-  simp only [KossakowskiForm.toLinearMap, LindbladForm.toLinearMap,
-    kossakowskiDissipator, kossakowskiTerm, LinearMap.coe_mk, AddHom.coe_mk]
-  congr 1
-  simp_rw [dissipator_eq_half_kossakowski]
-  rw [← Finset.smul_sum]
-  congr 1
-  have hLML : ∀ N : Matrix (Fin D) (Fin D) ℂ,
-      ∑ j : Fin r, (∑ k, B j k • K.F k) * N * (∑ k, B j k • K.F k)ᴴ =
-      ∑ k, ∑ l, K.C l k • (K.F k * N * (K.F l)ᴴ) :=
-    fun N ↦ by
-      rw [kraus_sum_eq_double_sum]
-      simp_rw [hB]
-  have hLtL : ∑ j : Fin r, (∑ k, B j k • K.F k)ᴴ * (∑ k, B j k • K.F k) =
-      ∑ k, ∑ l, K.C l k • ((K.F l)ᴴ * K.F k) := by
-    rw [adj_kraus_sum_eq_double_sum, Finset.sum_comm]
-    simp_rw [hB]
-  symm
-  simp_rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  simp_rw [hLML]
-  rw [← Finset.sum_mul]
-  simp_rw [mul_assoc ρ]
-  rw [← Finset.mul_sum]
-  rw [hLtL]
-  simp_rw [Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm]
-  simp_rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
-    ← smul_sub, ← smul_add]
+  have hφ := kraus_sum_eq_double_sum B K.F ρ
+  have hκ := adj_kraus_sum_eq_double_sum B K.F
+  rw [← hB, Finset.sum_comm] at hκ
+  rw [← hB] at hφ
+  refine congrArg (Complex.I • (ρ * K.H - K.H * ρ) + ·) ?_
+  simp only [dissipator, Finset.sum_sub_distrib, ← Finset.smul_sum, ← Finset.sum_mul,
+    ← Finset.mul_sum, hφ, hκ]
+  simp only [smul_add, smul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_mul,
+    Finset.mul_sum, smul_mul_assoc, mul_smul_comm, mul_assoc]
+  module
 
 /-- The basis-level Kossakowski form and its square-root Lindblad form define
 the same generator. -/
 theorem TracelessBasisKossakowskiForm.toLinearMap_eq_sqrtLindbladForm
     (K : TracelessBasisKossakowskiForm D) :
     K.toLinearMap = K.sqrtLindbladForm.toLinearMap :=
-  K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor _ K.C_eq_conjTranspose_sqrt_mul_sqrt
+  K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor _
+    K.toKossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt
 
 /-- The Kossakowski form is equivalent to the Lindblad form:
 diagonalizing `C = M†M` converts between the two.
@@ -312,8 +238,7 @@ theorem kossakowski_iff_lindblad
     (∃ F : LindbladForm D, L = F.toLinearMap) := by
   constructor
   · rintro ⟨K, rfl⟩
-    exact ⟨_, K.toLinearMap_eq_lindblad_of_factor (CFC.sqrt K.C)
-      (by rw [Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self K.C K.C_posSemidef.nonneg])⟩
+    exact ⟨_, K.toLinearMap_eq_lindblad_of_factor _ K.C_eq_conjTranspose_sqrt_mul_sqrt⟩
   · rintro ⟨F, rfl⟩
     refine ⟨⟨F.r, F.H, F.L, 1, F.H_hermitian, Matrix.PosSemidef.one⟩, ?_⟩
     rw [KossakowskiForm.toLinearMap_eq_lindblad_of_factor (r := F.r) _ 1

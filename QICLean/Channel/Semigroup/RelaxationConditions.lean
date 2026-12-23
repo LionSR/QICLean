@@ -185,9 +185,8 @@ theorem large_kossakowski_rank_implies_no_blockUpperTriangular
     (hRank : kossakowskiRank F.toLinearMap + D ≥ D ^ 2 + 1) :
     ¬ HasBlockUpperTriangularLindblad F.toLinearMap := by
   intro ⟨P, G, hP_nt, hL_eq, hBlock, _hκ_block⟩
-  have : NeZero D := ⟨by rintro rfl; exact hP_nt.2.1 (Subsingleton.elim _ _)⟩
-  obtain ⟨G', hG', htrace, hV⟩ := G.exists_traceless_in_submodule (blockUpperTriangularSubspace P)
-    (mem_blockUpperTriangularSubspace_iff.2
+  obtain ⟨G', hG', htrace, hV, -⟩ := G.exists_traceless_in_submodule
+    (blockUpperTriangularSubspace P) (mem_blockUpperTriangularSubspace_iff.2
       (by rw [Matrix.mul_one, IsIdempotentElem.one_sub_mul_self hP_nt.1.2]))
     fun j ↦ mem_blockUpperTriangularSubspace_iff.2 (hBlock j)
   obtain ⟨G'', hG'', hr⟩ := G'.exists_equivalent_rank_le_finrank

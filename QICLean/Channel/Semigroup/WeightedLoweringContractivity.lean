@@ -216,13 +216,6 @@ theorem not_disjoint_invariant {n : ℕ} (w : Fin n → ℂ) (hw : ∀ i : Fin n
     (ground_ne_zero n) hW₁ hW₂ hW₁0 hW₂0 (operator_pow_dimension_eq_zero w)
     (ker_operator w hw)
 
-/-- Two subspaces of the coordinate space are orthogonal for the standard Hermitian inner
-product when every vector in the first is orthogonal to every vector in the second.  This
-coordinate definition avoids imposing an unrelated norm topology on the algebraic function
-space used above. -/
-def AreOrthogonal {n : ℕ} (W₁ W₂ : Submodule ℂ (Fin (n + 1) → ℂ)) : Prop :=
-  ∀ x ∈ W₁, ∀ y ∈ W₂, ∑ i, star (x i) * y i = 0
-
 end WeightedLowering
 
 end

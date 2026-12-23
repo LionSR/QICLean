@@ -28,7 +28,6 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 * `dysonTerm_continuous` — continuity of each Dyson iterate in the time parameter
 * `norm_dysonRemainder_le` — factorial norm bound on the Dyson partial-sum remainder
 * `dyson_series_eq` — **Equation 7.13** (Dyson–Phillips series = perturbed semigroup)
-* `tsum_dysonTerm_eq` — tsum form of the Dyson series identity
 
 ## References
 
@@ -202,16 +201,6 @@ noncomputable def dysonTerm
       ∫ s in Set.Icc 0 t,
         expSemigroupCLM L (t - s) * (L' - L) * dysonTerm L L' s n := rfl
 
-/-- Summability criterion for Dyson terms from a factorial majorant.
-This states the M-test step independently of the inductive norm proof. -/
-lemma summable_dysonTerm_of_factorial_bound
-    (L L' : MatrixCLM (Fin D)) {t M : ℝ}
-    (hbound : ∀ n, ‖dysonTerm L L' t n‖ ≤ M * ((t * ‖L' - L‖ * M) ^ n / ↑(n.factorial))) :
-    Summable (fun n => dysonTerm L L' t n) := by
-  refine Summable.of_norm_bounded ?_ hbound
-  simpa [mul_div_assoc, mul_comm, mul_left_comm, mul_assoc] using
-    (Real.summable_pow_div_factorial (t * ‖L' - L‖ * M)).mul_left M
-
 /-- Factorial norm bound for Dyson–Phillips iterates (Wolf Equation 7.13 estimate).
 For `s ∈ [0, t]` and `M = sup_{u ∈ [0,t]} ‖exp(uL)‖`:
 `‖T'ⁿ(s)‖ ≤ M · (s · ‖Δ‖ · M)ⁿ / n!`. -/
@@ -232,19 +221,11 @@ theorem norm_dysonTerm_le (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) (n
       (fun u hu ↦ norm_expSemigroup_le_biSup L ht ⟨hu.1, hu.2.trans hs.2⟩)
       fun u hu ↦ ih ⟨hu.1, hu.2.trans hs.2⟩
 
-/-- Factorial norm bound specialised to `s = t`. -/
-theorem norm_dysonTerm_le_at (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
-    ‖dysonTerm L L' t n‖ ≤
-      (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖) *
-      ((t * ‖L' - L‖ * (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖)) ^ n /
-        ↑(n.factorial)) :=
-  norm_dysonTerm_le L L' ht n (Set.right_mem_Icc.mpr ht)
-
 /-- The Dyson–Phillips series `∑ₙ T'ⁿ(t)` converges in operator norm. -/
 theorem summable_dysonTerm (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) :
     Summable (fun n => dysonTerm L L' t n) :=
-  summable_dysonTerm_of_factorial_bound L L'
-    (fun n => norm_dysonTerm_le_at L L' ht n)
+  .of_norm_bounded ((Real.summable_pow_div_factorial _).mul_left _)
+    fun n ↦ norm_dysonTerm_le L L' ht n (Set.right_mem_Icc.2 ht)
 
 /-! ## Continuity of Dyson iterates -/
 
@@ -350,10 +331,5 @@ theorem dyson_series_eq (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) :
     (tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _) (fun N ↦ ?_) hlim))
   rw [norm_sub_rev]
   exact norm_dysonRemainder_le L L' ht N (Set.right_mem_Icc.2 ht)
-
-/-- The tsum of the Dyson–Phillips series equals the perturbed semigroup. -/
-theorem tsum_dysonTerm_eq (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) :
-    ∑' n, dysonTerm L L' t n = expSemigroupCLM L' t :=
-  (dyson_series_eq L L' ht).tsum_eq
 
 end -- noncomputable section

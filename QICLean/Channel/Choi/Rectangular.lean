@@ -320,6 +320,36 @@ theorem trace_pairing [NeZero d]
 
 section CPCorrespondence
 
+/-- The Choi matrix of a Kraus map is a sum of rank-one outer products
+(Wolf, Theorem 2.1, proof, Equation (2.9):
+`τ = ∑ⱼ |ψⱼ⟩⟨ψⱼ|` with `|ψⱼ⟩ = (Kⱼ ⊗ 𝟙)|Ω⟩`). -/
+theorem _root_.Channel.choiMatrix_eq_sum_vecMulVec_of_kraus {r : ℕ}
+    (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
+    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
+    (hT : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ) :
+    choiMatrix T =
+      ∑ j : Fin r,
+        Matrix.vecMulVec
+          (fun p : Fin d' × Fin d => ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) * K j p.1 p.2)
+          (star fun p : Fin d' × Fin d => ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) * K j p.1 p.2) := by
+  classical
+  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  rw [choiMatrix_apply, hT,
+    MaximallyEntangled.omegaSlice_eq_single (d := d) i₂ j₂,
+    Matrix.sum_apply i₁ j₁, Matrix.sum_apply (i₁, i₂) (j₁, j₂)]
+  change ∑ x : Fin r,
+      (K x * Matrix.single i₂ j₂ (c * star c) * (K x)ᴴ) i₁ j₁ =
+    ∑ x : Fin r,
+      Matrix.vecMulVec (fun p : Fin d' × Fin d => c * K x p.1 p.2)
+        (star (fun p : Fin d' × Fin d => c * K x p.1 p.2)) (i₁, i₂) (j₁, j₂)
+  refine Finset.sum_congr rfl ?_
+  intro x _
+  simpa [Matrix.vecMulVec_apply] using
+    congrArg (fun M => M i₁ j₁)
+      (Matrix.mul_single_mul_conjTranspose_eq_vecMulVec
+        (K := K x) (c := c) i₂ j₂)
+
 /-- **Easy direction of the complete-positivity clause** (Wolf, Proposition
 2.1): the Choi matrix of a map in rectangular Kraus form
 `T(X) = Σⱼ Kⱼ X Kⱼ†` is a sum of rank-one outer products, hence positive
@@ -329,31 +359,8 @@ theorem choiMatrix_of_kraus_posSemidef {r : ℕ}
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hT : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ) :
     (choiMatrix T).PosSemidef := by
-  classical
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
-  have hchoi : choiMatrix T = ∑ j : Fin r,
-      Matrix.vecMulVec (fun p : Fin d' × Fin d => c * K j p.1 p.2)
-        (star (fun p : Fin d' × Fin d => c * K j p.1 p.2)) := by
-    ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    rw [choiMatrix_apply, hT, MaximallyEntangled.omegaSlice_eq_single (d := d) i₂ j₂,
-      Matrix.sum_apply i₁ j₁, Matrix.sum_apply (i₁, i₂) (j₁, j₂)]
-    change ∑ x : Fin r,
-        (K x * Matrix.single i₂ j₂ (c * star c) * (K x)ᴴ) i₁ j₁ =
-      ∑ x : Fin r,
-        Matrix.vecMulVec (fun p : Fin d' × Fin d => c * K x p.1 p.2)
-          (star (fun p : Fin d' × Fin d => c * K x p.1 p.2)) (i₁, i₂) (j₁, j₂)
-    refine Finset.sum_congr rfl ?_
-    intro x _
-    simpa [Matrix.vecMulVec_apply] using congrArg (fun M => M i₁ j₁)
-      (Matrix.mul_single_mul_conjTranspose_eq_vecMulVec (K := K x) (c := c) i₂ j₂)
-  rw [hchoi]
-  refine Matrix.posSemidef_sum (s := Finset.univ)
-    (x := fun i =>
-      Matrix.vecMulVec (fun p : Fin d' × Fin d => c * K i p.1 p.2)
-        (star (fun p : Fin d' × Fin d => c * K i p.1 p.2))) ?_
-  intro i _
-  simpa using Matrix.posSemidef_vecMulVec_self_star
-    (fun p : Fin d' × Fin d => c * K i p.1 p.2)
+  rw [Channel.choiMatrix_eq_sum_vecMulVec_of_kraus K T hT]
+  exact Matrix.posSemidef_sum _ fun i _ ↦ Matrix.posSemidef_vecMulVec_self_star _
 
 /-- The Kraus family reconstructed from a Choi-matrix decomposition into
 rank-one outer products: writing `τ = Σₘ |ψₘ⟩⟨ψₘ|`, Wolf's Equation (1.13)
