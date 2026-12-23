@@ -1358,6 +1358,7 @@ import QICLean.Entropy.VonNeumann.EntropySubadditivity
 import QICLean.Entropy.VonNeumann.LeadingWeights
 import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 import QICLean.Entropy.VonNeumann.SpectralTail
+import QICLean.Init.EmptyIndex
 import QICLean.Init.Irreducible
 import QICLean.Kraus.BlockTriangularWord
 import QICLean.Kraus.BlockedConfiguration

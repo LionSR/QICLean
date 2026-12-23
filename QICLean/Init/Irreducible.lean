@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.NonUnital
 import Mathlib.Analysis.InnerProductSpace.Spectrum
+import QICLean.Init.EmptyIndex
 
 /-!
 # Irreducible definitions whose bodies Mathlib no longer hides
@@ -26,8 +27,8 @@ This module makes irreducible again the definitions for which that happens in QI
 
 A reducibility attribute set on an imported declaration is kept in the environment of every
 module that imports this one. Every QICLean module imports this module, directly or through
-another QICLean module (`docs/import_structure.md`). Remove it when QICLean adopts the module
-system.
+another QICLean module (`docs/import_structure.md`), and so also reaches
+`QICLean.Init.EmptyIndex`. Remove it when QICLean adopts the module system.
 -/
 
 set_option allowUnsafeReducibility true in
