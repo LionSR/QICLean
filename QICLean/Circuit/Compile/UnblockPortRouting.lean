@@ -151,10 +151,11 @@ def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
     (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     PermCirc N q d (if C.Nonempty then 1 else 0) C.card (portPermOf C hC) :=
   PermCirc.ofLayer (Layer.ofCells _ (pairwiseDisjoint_inr hring) fun b ↦
-      permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.property))
+      permGate (portPermOf (q := q) C hC) _ (by exact portPermOf_mem (q := q) C hC b b.property))
     (Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun b ↦
-      isUnitary_permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.property))
-    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inr hring) _ (portPermOf_mem C hC)
+      isUnitary_permGate (portPermOf (q := q) C hC) _
+        (by exact portPermOf_mem (q := q) C hC b b.property))
+    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inr hring) _ (by exact portPermOf_mem C hC)
       (by
         rintro ⟨j, u⟩ hv
         have hm : ∀ k ∈ C, (j, u) ∉ (Geometry.portRing N (2 * q + 1)).cell (inrCell k) :=
@@ -442,7 +443,7 @@ def gatherRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fi
       (∀ (j : Fin M) (r : Fin q), π (blockSite M q j r, dataWire r) =
         if j ∈ A then (anchor M q hq dir j, dataWire r) else (blockSite M q j r, dataWire r)) :=
   let g := gatherPrefixRec hq d A dir (q - 1) le_rfl
-  ⟨g.1, g.2.1.weaken (sum_range_gather q).le (by rw [sum_range_gather]) rfl, fun j r ↦ by
+  ⟨g.1, g.2.1.weaken (by exact (sum_range_gather q).le) (by rw [sum_range_gather]) rfl, fun j r ↦ by
     rw [g.2.2 j r]; by_cases hj : j ∈ A
     · rw [ite_eq_left hj]; by_cases hlt : ∃ k < q - 1, r = flipFin q hq (dir j) k
       · rw [ite_eq_left ⟨hj, hlt⟩]
@@ -526,9 +527,10 @@ def boundaryPrefixRec (hM : 2 ≤ M) (hq : 1 ≤ q) (d : ℕ) [NeZero d] (C : Fi
       if s ∈ (C.image (finRotate M)).image (leftSite M q hq) then Equiv.swap 0 (scratchWire r₀)
       else Equiv.refl _
     let portS := portSwapCirc (q := q) d (C.image (rightSite M q hq))
-      (pairwiseDisjoint_rightSite hM hq hring) (rightSite_rot_notMem hM hq hring)
+      (by exact pairwiseDisjoint_rightSite hM hq hring) (by exact rightSite_rot_notMem hM hq hring)
     let stP := sitePermOf σOut *
-      (portPermOf (q := q) (C.image (rightSite M q hq)) (rightSite_rot_notMem hM hq hring) *
+      (portPermOf (q := q) (C.image (rightSite M q hq))
+          (by exact rightSite_rot_notMem hM hq hring) *
         sitePermOf σIn)
     have hfix (u : Fin (M * q)) (w : Fin (2 * q + 1)) (h0 : w ≠ 0)
         (h1 : u ∈ C.image (rightSite M q hq) → w ≠ dataWire r₀) (h2 : w ≠ scratchWire r₀) :

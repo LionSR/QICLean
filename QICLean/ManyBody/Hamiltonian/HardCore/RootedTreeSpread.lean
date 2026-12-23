@@ -66,7 +66,7 @@ private theorem square_zero_diagonal_hermitian {A : Matrix (Fin 2) (Fin 2) ℂ}
 noncomputable def localTermSpectralSpread (v : Site 256 L) : ℝ :=
   LowEnergyBasis.twoDimensionalSpectralSpread
     (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) (compressGround L (localTerm v)))
-    ((isHermitian_compressGround_localTerm v).isSelfAdjoint.map
+    (by exact (isHermitian_compressGround_localTerm v).isSelfAdjoint.map
       (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))) finrank_euclideanSpace_fin
 
 /-- The spread is twice the modulus of the off-diagonal entry in the vacuum/mode basis. -/

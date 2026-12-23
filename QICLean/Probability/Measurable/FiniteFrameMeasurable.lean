@@ -155,7 +155,7 @@ Gram–Schmidt vectors of a rank-r finite generating family. -/
 noncomputable def finiteOrthonormalFrame
     (f : {f : Fin n → E // Module.finrank 𝕜 (Submodule.span 𝕜 (Set.range f)) = r}) :
     Fin r → E :=
-  frameOfCount 𝕜 ⟨f.val, (card_nonzeroGSIndices 𝕜 f.val).trans f.property⟩
+  frameOfCount 𝕜 ⟨f.val, by exact (card_nonzeroGSIndices 𝕜 f.val).trans f.property⟩
 
 /-- The selected frame is orthonormal, including rank zero. -/
 theorem orthonormal_finiteOrthonormalFrame

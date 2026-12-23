@@ -60,7 +60,7 @@ system `X` agreeing with `Y` there, and its block along the inclusion of `D`. -/
 def cellEquiv (X Y : P → Type) (hY : ∀ s ∉ D, Y s = X s) (p : P) :
     Y p ≃ (p ∉ D → X p) × blockSystem (Subtype.val : ↥D → P) (fun s ↦ Y s) p where
   toFun y := (fun h ↦ cast (hY p h) y,
-    fun w ↦ cast (congrArg Y (val_eq_of_mem_block D w).symm) y)
+    fun w ↦ cast (congrArg Y (by exact (val_eq_of_mem_block D w).symm)) y)
   invFun z := if h : p ∈ D then z.2 ⟨⟨p, h⟩, mem_block D h⟩ else cast (hY p h).symm (z.1 h)
   left_inv y := by
     by_cases h : p ∈ D <;> simp [h]

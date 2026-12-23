@@ -350,14 +350,14 @@ the permutation `u ↦ u - u_k e_{k+1}` of its configurations. -/
 def firstShiftEquiv (k : Fin (M * 2)) :
     Equiv.Perm (RegionConfig (fun _ : Fin (M * 2) ↦ β) ((Geometry.ring (M * 2)).cell k)) :=
   addEquiv ⟨_, mem_cell_right k⟩ ⟨k, mem_cell_left k⟩
-    (fun h ↦ finRotate_ne k (congrArg Subtype.val h)) Neg.neg
+    (by exact fun h ↦ finRotate_ne k (congrArg Subtype.val h)) Neg.neg
 
 /-- The controlled shift `|a⟩|k⟩ ↦ |a - k⟩|k⟩` of the second layer on the cell `{k, k + 1}`, as
 the permutation `u ↦ u + u_{k+1} e_k` of its configurations. -/
 def secondShiftEquiv (k : Fin (M * 2)) :
     Equiv.Perm (RegionConfig (fun _ : Fin (M * 2) ↦ β) ((Geometry.ring (M * 2)).cell k)) :=
   addEquiv ⟨k, mem_cell_left k⟩ ⟨_, mem_cell_right k⟩
-    (fun h ↦ finRotate_ne k (congrArg Subtype.val h).symm) id
+    (by exact fun h ↦ finRotate_ne k (congrArg Subtype.val h).symm) id
 
 /-- The first layer of controlled shifts. -/
 noncomputable def firstLayer :

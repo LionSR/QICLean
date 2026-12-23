@@ -59,7 +59,7 @@ obtained by normalized Gram–Schmidt on its columns. -/
 def rangeOrthonormalFrame (A : {A : Matrix (Fin d) (Fin d) ℂ // A.rank = r}) :
     Fin r → EuclideanSpace ℂ (Fin d) :=
   InnerProductSpace.finiteOrthonormalFrame ℂ
-    ⟨euclideanColumns A.val, (finrank_span_euclideanColumns A.val).trans A.property⟩
+    ⟨euclideanColumns A.val, by exact (finrank_span_euclideanColumns A.val).trans A.property⟩
 
 /-- The selected matrix-range frame is orthonormal, including rank zero. -/
 theorem orthonormal_rangeOrthonormalFrame

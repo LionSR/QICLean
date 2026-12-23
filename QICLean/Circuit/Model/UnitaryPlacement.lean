@@ -145,12 +145,12 @@ def place (D : Finset S) (L : Layer (Γ.restrict D) KrausGate (fun s ↦ X s.val
     Layer Γ KrausGate X X where
   cells := L.cells.map (Γ.restrictHom D).cellMap
   pairwiseDisjoint := (Γ.restrictHom D).pairwiseDisjoint_map L.pairwiseDisjoint
-  gate b := (L.gate ⟨⟨b.val, cell_subset_of_mem_map b.property⟩,
-    mem_cells_of_mem_map b.property⟩).reindex
-    (subregionConfigEquiv (cell_subset_of_mem_map b.property))
-    (subregionConfigEquiv (cell_subset_of_mem_map b.property))
+  gate b := (L.gate ⟨⟨b.val, by exact cell_subset_of_mem_map b.property⟩,
+    by exact mem_cells_of_mem_map b.property⟩).reindex
+    (subregionConfigEquiv (by exact cell_subset_of_mem_map b.property))
+    (subregionConfigEquiv (by exact cell_subset_of_mem_map b.property))
   onsite s := if h : s.val ∈ D then
-      L.onsite ⟨⟨s.val, h⟩, fun hs ↦ s.property ((mem_biUnion_place_iff h).mpr hs)⟩
+      L.onsite ⟨⟨s.val, h⟩, fun hs ↦ s.property (by exact (mem_biUnion_place_iff h).mpr hs)⟩
     else KrausFamily.single 1
 
 omit [Fintype S] in
@@ -324,9 +324,9 @@ private theorem mem_cell_iff {c : Δ.Cell} {b : Γ.Cell} (hc : h.cellMap c = b) 
 def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t)))
     {b : Γ.Cell} (c : L.cells) (hc : h.cellMap c.val = b) : KrausGate (Γ.cell b) Y Y :=
   (L.gate c).reindex
-    (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (mem_cell_iff h hc)
+    (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (by exact mem_cell_iff h hc)
       fun _ ↦ Equiv.refl _).symm
-    (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (mem_cell_iff h hc)
+    (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (by exact mem_cell_iff h hc)
       fun _ ↦ Equiv.refl _).symm
 
 /-- The onsite family of a relabelled layer at the image of the site `t`: that of the layer, or

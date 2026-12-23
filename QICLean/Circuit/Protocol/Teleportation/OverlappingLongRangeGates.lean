@@ -370,7 +370,7 @@ variable [NeZero d]
 noncomputable def thereLayerOne :
     Layer (Geometry.ring (3 * M)) KrausGate (Qudits (Fin (3 * M)) d) (Qudits (Fin (3 * M)) d) :=
   Layer.ofList (gs.flatMap there) (fun h ↦ h.e) (fun h ↦ h.gate₁ (d := d))
-    (pairwise_disjoint_there_cells hgs).1 fun h hh ↦ by
+    (by exact (pairwise_disjoint_there_cells hgs).1) fun h hh ↦ by
       obtain ⟨g, _, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_thereAux.mp hhg
       have hcell : ({g.fwdMid j, g.fwdDst j} : Finset (Fin (3 * M))) =
@@ -385,7 +385,7 @@ noncomputable def thereLayerTwoShifted :
   Layer.ofList (gs.flatMap there) (fun h ↦ h.e - 1)
     (fun h ↦ sitePermOp (α := Fin d) (bridgePerm gs) * h.gate₂ (d := d) *
       (sitePermOp (α := Fin d) (bridgePerm gs))ᴴ)
-    (pairwise_disjoint_there_cells hgs).2 fun h hh ↦ by
+    (by exact (pairwise_disjoint_there_cells hgs).2) fun h hh ↦ by
       obtain ⟨g, hg, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_thereAux.mp hhg
       have hsupp := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (α := Fin d)
@@ -410,7 +410,7 @@ noncomputable def backLayerOneShifted :
   Layer.ofList (gs.flatMap back) (fun h ↦ h.e - 1)
     (fun h ↦ sitePermOp (α := Fin d) (bridgePerm gs) * h.gate₁ (d := d) *
       (sitePermOp (α := Fin d) (bridgePerm gs))ᴴ)
-    (pairwise_disjoint_back_cells hgs).2 fun h hh ↦ by
+    (by exact (pairwise_disjoint_back_cells hgs).2) fun h hh ↦ by
       obtain ⟨g, hg, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_backAux.mp hhg
       have hsupp := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (α := Fin d)
@@ -433,7 +433,7 @@ noncomputable def backLayerOneShifted :
 noncomputable def backLayerTwo :
     Layer (Geometry.ring (3 * M)) KrausGate (Qudits (Fin (3 * M)) d) (Qudits (Fin (3 * M)) d) :=
   Layer.ofList (gs.flatMap back) (fun h ↦ h.e) (fun h ↦ h.gate₂ (d := d))
-    (pairwise_disjoint_back_cells hgs).1 fun h hh ↦ by
+    (by exact (pairwise_disjoint_back_cells hgs).1) fun h hh ↦ by
       obtain ⟨g, _, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_backAux.mp hhg
       have hcell : ({g.fwdDst j, g.fwdMid j} : Finset (Fin (3 * M))) =

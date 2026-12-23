@@ -104,7 +104,7 @@ theorem pairwiseDisjoint_toFinset :
 
 /-- The member of the list whose cell is `b`. -/
 noncomputable def index (b : (l.map key).toFinset) : ι :=
-  (exists_of_mem_cells l key b.property).choose
+  (List.mem_map.mp (List.mem_toFinset.mp b.property)).choose
 
 omit [Fintype S] [DecidableEq S] in
 private theorem index_mem (b : (l.map key).toFinset) : index l key b ∈ l :=
@@ -122,7 +122,8 @@ private theorem mem_supportedOperators_index (b : (l.map key).toFinset) :
 /-- The matrix on the cell `b` whose placement is the gate of the list on `b`. -/
 noncomputable def cellMatrix (b : (l.map key).toFinset) :
     Matrix (RegionConfig X (Γ.cell b)) (RegionConfig X (Γ.cell b)) ℂ :=
-  (exists_eq_place_of_mem_supportedOperators (mem_supportedOperators_index l key G hG b)).choose
+  (exists_eq_place_of_mem_supportedOperators
+    (by exact mem_supportedOperators_index l key G hG b)).choose
 
 private theorem place_cellMatrix (b : (l.map key).toFinset) :
     ManyBody.place (Γ.cell b) (cellMatrix l key G hG b) = G (index l key b) :=
