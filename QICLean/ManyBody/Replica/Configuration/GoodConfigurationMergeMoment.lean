@@ -472,9 +472,6 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
 
-local instance goodConfigurationMergeMoment_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
-
 /-- The paired merge exponential has the same trace pairing in the full
 good-copy density and its actual common good-pair marginal. No symmetry
 or normalization is needed for this identity, and the parameter is any
@@ -553,9 +550,7 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
 
-local instance goodIndividualMerge_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
-
+-- Instance search for the nested products below exceeds the default size limit otherwise.
 local instance goodIndividualMerge_decidableEqCopies (j : Fin 5) :
     DecidableEq (Fin Bᶜ.card → ι j) := Fintype.decidablePiFintype
 

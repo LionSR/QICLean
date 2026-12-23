@@ -35,7 +35,7 @@ Documented in `docs/paper-gaps/wolf_ch8_submajorization_nonnegative.tex`.
 open Finset Matrix
 open scoped BigOperators
 
-namespace TNLean
+namespace Majorization
 
 variable {d : ℕ}
 
@@ -275,4 +275,4 @@ theorem vectorSubmajorized_iff_exists_doublySubstochastic {x y : Fin d → ℝ} 
       _ ≤ ∑ j, f (y j) := Finset.sum_le_sum fun j _ ↦ by
           nlinarith [hcol j, hf0 j, Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ hM0 i j]
 
-end TNLean
+end Majorization

@@ -84,15 +84,15 @@ theorem eigenvalues_mul_normSq_eq_zero_of_ker_le {ρ σ : Matrix n n ℂ}
           (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 := by
   set g : ℝ → ℝ := fun x => if x = 0 then 1 else 0
   have hzero : (ρ * hσ.cfc g).trace.re = 0 := by
-    rw [TNLean.Klein.re_trace_mul_cfc_eq_diag_sum hσ g]
+    rw [KleinInequality.re_trace_mul_cfc_eq_diag_sum hσ g]
     refine Finset.sum_eq_zero fun k _ => ?_
     by_cases hk : hσ.eigenvalues k = 0
     · have hker : ρ *ᵥ ⇑(hσ.eigenvectorBasis k) = 0 := by
         apply hsupp
         rw [hσ.mulVec_eigenvectorBasis k, hk, zero_smul]
-      rw [TNLean.Klein.diag_weight_eq_zero_of_kernel hσ k hker, Complex.zero_re, zero_mul]
+      rw [KleinInequality.diag_weight_eq_zero_of_kernel hσ k hker, Complex.zero_re, zero_mul]
     · simp [g, hk]
-  rw [TNLean.Klein.re_trace_mul_cfc_eq_double_sum hρ.isHermitian hσ g] at hzero
+  rw [KleinInequality.re_trace_mul_cfc_eq_double_sum hρ.isHermitian hσ g] at hzero
   have hnonneg : ∀ i' j', 0 ≤ hρ.isHermitian.eigenvalues i' * g (hσ.eigenvalues j') *
       Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
         (hσ.eigenvectorUnitary : Matrix n n ℂ)) i' j') := fun i' j' => by

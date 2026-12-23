@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.BandMetric.Energy
 import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.Representation.Coherent.SphereMeasure
 
 /-!
 # The entropy of a split of a designated support

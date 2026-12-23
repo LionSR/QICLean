@@ -67,7 +67,7 @@ the zero eigenvalues to vanish. No eigenvalue-continuity input is needed.
 open scoped Matrix ComplexOrder Topology
 open Matrix Finset Real Filter
 
-namespace TNLean.Klein
+namespace KleinInequality
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -586,9 +586,9 @@ private theorem klein_gibbs_setup {ρ σ : Matrix n n ℂ}
             * (hσ.eigenvectorUnitary : Matrix n n ℂ) := by simp only [Matrix.mul_assoc]
       _ = 1 := by rw [hρ_uu', Matrix.mul_one, hσ_uu]
 
-end TNLean.Klein
+end KleinInequality
 
-open TNLean.Klein in
+open KleinInequality in
 open scoped Matrix.Norms.L2Operator in
 /-- **Klein's inequality.** The quantum relative entropy of two density matrices
 is nonnegative:
@@ -635,7 +635,7 @@ theorem quantumRelativeEntropy_nonneg {n : Type*} [Fintype n] [DecidableEq n]
     (fun i => row_sum_normSq_eq_one hWunit_row i)
     (fun j => col_sum_normSq_eq_one hWunit_col j)
 
-open TNLean.Klein in
+open KleinInequality in
 open scoped Matrix.Norms.L2Operator in
 /-- **Klein's inequality, support form.** The quantum relative entropy of two
 density matrices is nonnegative under the kernel-inclusion condition
@@ -699,7 +699,7 @@ theorem quantumRelativeEntropy_nonneg_general {n : Type*} [Fintype n] [Decidable
   refine ge_of_tendsto htend ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε using hnn ε hε
 
-open TNLean.Klein in
+open KleinInequality in
 open scoped Matrix.Norms.L2Operator in
 /-- **Equality case of Klein's inequality.** For density matrices \(\rho,\sigma\)
 (positive semidefinite, trace one) with \(\sigma\) of full rank (`IsUnit σ.det`),

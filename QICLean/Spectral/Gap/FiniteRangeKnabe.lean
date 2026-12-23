@@ -38,7 +38,7 @@ The nearest-neighbor threshold `γ > 1 / m` goes back to Knabe, J. Stat. Phys.
 Pérez-García et al., arXiv:quant-ph/0608197, lines 1483-1489, and in
 Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, lines 2194-2197
 (paragraph "The Knabe bound").  The finite-range coefficient above is a
-TNLean derivation obtained by running Knabe's window argument with a general
+project derivation obtained by running Knabe's window argument with a general
 range; it is recorded in the note
 `https://sirui-lu.com/TNLean/paper-gaps/knabe88_finite_range_coefficient.pdf`, is not stated in any of
 the cited sources, and is not attributed to any of them.
@@ -370,7 +370,7 @@ The nearest-neighbor threshold `γ > 1 / m` goes back to Knabe, J. Stat. Phys.
 52, 627 (1988); it is stated in this form in Pérez-García et al.,
 arXiv:quant-ph/0608197, lines 1483-1489, and Cirac--Perez-Garcia--Schuch--
 Verstraete, arXiv:2011.12127, lines 2194-2197.  The finite-range coefficient
-is a TNLean derivation obtained by running Knabe's window argument with a
+is a project derivation obtained by running Knabe's window argument with a
 general range; see the paper-gap note
 `https://sirui-lu.com/TNLean/paper-gaps/knabe88_finite_range_coefficient.pdf`. -/
 theorem quadraticForm_sum_projections_of_cyclic_knabe

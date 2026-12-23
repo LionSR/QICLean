@@ -31,7 +31,7 @@ private def probabilities (P : Mat d) : Fin n → ℝ :=
   fun i ↦ (E.ops i * P).trace.re
 
 private theorem probabilities_mem {P : Mat d} (hP : P ∈ densityMatrices d) :
-    E.probabilities P ∈ ProbabilitySimplex.vectors := by
+    E.probabilities P ∈ probabilitySimplex _ := by
   exact ⟨fun i ↦ (Complex.nonneg_iff.mp ((E.posSemidef i).trace_mul_nonneg hP.1)).1,
     E.sum_effectReadout_probabilities hP⟩
 
@@ -43,7 +43,7 @@ private theorem traceNorm_readout_sub_diagonal_eq_l1 {P : Mat d} (hP : P ∈ den
   change traceNorm (diagonal (fun i ↦ ((E.probabilities P i : ℂ) - (p i : ℂ)))) = _
   simp only [← Complex.ofReal_sub, traceNorm_diagonal_ofReal, ProbabilitySimplex.l1Distance]
 
-private theorem diagonal_mem_density {p : Fin n → ℝ} (hp : p ∈ ProbabilitySimplex.vectors) :
+private theorem diagonal_mem_density {p : Fin n → ℝ} (hp : p ∈ probabilitySimplex _) :
     diagonal (fun i ↦ (p i : ℂ)) ∈ densityMatrices n := by
   refine ⟨PosSemidef.diagonal fun i ↦ Complex.nonneg_iff.mpr ⟨hp.1 i, rfl⟩, ?_⟩
   rw [trace_diagonal, ← Complex.ofReal_sum, hp.2, Complex.ofReal_one]
@@ -59,7 +59,7 @@ theorem exists_diagonal_density_center_of_diameter [Nonempty (Fin n)]
         traceNorm (effectReadoutMap E.ops P - diagonal (fun i ↦ (p i : ℂ))) ≤
           (1 - 1 / (n : ℝ)) * D := by
   let S := E.probabilities '' densityMatrices d
-  have hs : S ⊆ ProbabilitySimplex.vectors := by
+  have hs : S ⊆ probabilitySimplex _ := by
     rintro _ ⟨P, hP, rfl⟩
     exact E.probabilities_mem hP
   obtain ⟨p, hp, hclose⟩ := ProbabilitySimplex.exists_probability_jung_center hs hD (by

@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Analysis.Complex.Basic
@@ -102,13 +102,6 @@ theorem integral_normSq_sum_eq_sum [DecidableEq ι]
       simp_rw [integral_mul_const, hcov]
       simp [ite_mul, Complex.mul_conj]
 
-private lemma frobenius_norm_sq_eq_sum_normSq
-    {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℂ) :
-    ‖A‖ ^ 2 = ∑ r, ∑ c, Complex.normSq (A r c) := by
-  simp only [Matrix.frobenius_norm_def, Real.rpow_two, ← Real.sqrt_eq_rpow]
-  rw [Real.sq_sqrt (by positivity)]
-  simp only [Complex.normSq_eq_norm_sq]
-
 /-- Pairwise coefficient integrability suffices for integrability of the
 Hilbert–Schmidt square of a finite rectangular matrix combination. -/
 theorem integrable_frobenius_norm_sq_sum
@@ -125,7 +118,7 @@ theorem integrable_frobenius_norm_sq_sum
     integrable_finsetSum _ fun r _ => integrable_finsetSum _ fun c _ => hentry r c
   convert hsum using 1
   funext ω
-  simp only [frobenius_norm_sq_eq_sum_normSq, Matrix.sum_apply,
+  simp only [Matrix.frobenius_norm_sq_eq_sum, ← Complex.normSq_eq_norm_sq, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul]
 
 /-- Diagonal coefficient covariance gives the exact Hilbert–Schmidt second
@@ -145,7 +138,7 @@ theorem integral_frobenius_norm_sq_sum_eq_sum
   have hentry (r : m) (c : n) : Integrable
       (fun ω => Complex.normSq (∑ i, z i ω * A i r c)) μ :=
     integrable_normSq_sum z hz (fun i => A i r c)
-  simp only [frobenius_norm_sq_eq_sum_normSq, Matrix.sum_apply,
+  simp only [Matrix.frobenius_norm_sq_eq_sum, ← Complex.normSq_eq_norm_sq, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul]
   calc
     (∫ ω, ∑ r, ∑ c, Complex.normSq (∑ i, z i ω * A i r c) ∂μ) =

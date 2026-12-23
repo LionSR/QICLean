@@ -279,8 +279,6 @@ theorem H3π_circle_eq_iff_toUnits {G : Type} [Group G]
 
 /-! ### Classification of `H³(ℤ₂ × ℤ₂, U(1))` -/
 
-private abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
-
 local notation "ka" => (Multiplicative.ofAdd (1, 0) : K4)
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : K4)
 local notation "kc" => (Multiplicative.ofAdd (1, 1) : K4)

@@ -64,9 +64,6 @@ theorem groupedConfigurationEquiv_subsystemPerm
 
 variable [Fintype V] [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
 
-local instance groupedConfigurationTransport_decidableEqConfig (n : ℕ) :
-    DecidableEq (Config n ι) := Fintype.decidablePiFintype
-
 /-- A first-subgroup label observable is the corresponding observable on
 the first group of copies, tensored with the identity on the second.
 Source: `07-comparators.tex`, lines 454–560. -/

@@ -104,15 +104,6 @@ theorem regionalFiveFactorCopyEquiv_subsystemPerm
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
-local instance regionalReplicaMetric_originalConfigDecidableEq (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β C) R)) :=
-  Fintype.decidablePiFintype
-
-local instance regionalReplicaMetric_groupedConfigDecidableEq
-    (Q Y : Finset V) (k : ℕ) :
-    DecidableEq (Config k (regionalFiveFactorSpace β C R Q Y)) :=
-  Fintype.decidablePiFintype
-
 /-- Every finite group-algebra element transports under the actual regional
 grouping. Source: `07-comparators.tex`, lines 421--456. -/
 theorem groupAlgebraRep_submatrix_regionalFiveFactorCopyEquiv

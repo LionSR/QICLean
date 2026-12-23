@@ -4875,32 +4875,25 @@ Theorem~\ref{thm:trace_norm_abs}.
     point in all the balls. If $S$ is empty, choose any point in $K$.
 \end{proof}
 
-\begin{definition}[Finite probability vectors and absolute-sum distance]
+\begin{definition}[Absolute-sum distance]
     \label{def:probability_simplex_jung_distance}
-    \lean{ProbabilitySimplex.vectors,ProbabilitySimplex.l1Distance}
+    \lean{ProbabilitySimplex.l1Distance}
     \leanok
-    A probability vector has nonnegative coordinates of total mass one.
     The unhalved $\ell^1$ distance between two real vectors $p,q$ is
     $\sum_i|p_i-q_i|$.
 \end{definition}
 
-\begin{lemma}[Geometry of the probability simplex and $\ell^1$ distance]
+\begin{lemma}[The $\ell^1$ distance on probability vectors]
     \label{lem:probability_simplex_jung_properties}
-    \lean{ProbabilitySimplex.convex_vectors,ProbabilitySimplex.le_one_of_mem,
-        ProbabilitySimplex.isCompact_vectors,ProbabilitySimplex.vertex_mem,
-        ProbabilitySimplex.l1Distance_comm,ProbabilitySimplex.l1Distance_triangle,
+    \lean{ProbabilitySimplex.l1Distance_comm,ProbabilitySimplex.l1Distance_triangle,
         ProbabilitySimplex.l1Distance_le_two}
     \leanok
-    \uses{def:probability_simplex_jung_distance}
-    The probability vectors form a compact convex subset of the coordinate
-    unit cube $[0,1]^n$ containing every coordinate vertex. The unhalved
-    distance $\sum_i|p_i-q_i|$ is symmetric, satisfies the triangle inequality
-    on all real vectors, and is at most two on probability vectors.
+    \uses{def:probability_simplex,def:probability_simplex_jung_distance}
+    The unhalved distance is symmetric, satisfies the triangle inequality on
+    all real vectors, and is at most two on probability vectors.
 \end{lemma}
 \begin{proof}\leanok
-    Nonnegativity and the affine constraint $\sum_i p_i=1$ cut out a closed
-    convex subset of the compact cube $[0,1]^n$, and each basis vector lies
-    in it. Symmetry and the triangle inequality follow coordinatewise from
+    Symmetry and the triangle inequality follow coordinatewise from
     $|a-b|=|b-a|$ and $|a-c|\le|a-b|+|b-c|$; on probability vectors
     $\sum_i|p_i-q_i|\le\sum_i(p_i+q_i)=2$.
 \end{proof}
@@ -4919,7 +4912,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     diameter two and unrestricted radius one.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:jung_radius_convex_constraint,def:probability_simplex_jung_distance,
+    \uses{thm:jung_radius_convex_constraint,lem:probability_simplex_geometry,
+        def:probability_simplex_jung_distance,
         lem:probability_simplex_jung_properties}
     Equip the coordinate space with its $\ell^1$ norm. Differences of
     probabilities lie in the kernel of the surjective summation map,

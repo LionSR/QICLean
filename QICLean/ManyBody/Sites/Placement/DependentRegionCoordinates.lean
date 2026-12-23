@@ -30,8 +30,6 @@ remain in `Entropy.Filter.Regularized.Marginal`; no optimization or commutation 
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, `03-patches.tex`, lines 68–99, commit
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-* `QICLean.Channel.FiniteProduct` and `QICLean.Entropy.LocalLift` for the
-  canonical partial traces and regional operators.
 -/
 
 section

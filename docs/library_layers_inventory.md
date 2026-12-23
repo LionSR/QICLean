@@ -743,7 +743,7 @@ left to a separate change.
 - `QICLean/Entropy/Relative/MarginalPhaseSupport.lean`
 - `QICLean/Entropy/VonNeumann/ConditionalContinuity.lean`
 - `QICLean/ManyBody/Replica/Metric/GroupedInverse.lean`
-- `QICLean/ManyBody/Replica/Symbol/CoherentLog.lean`
+- `QICLean/Representation/Coherent/CoherentLog.lean`
 - `QICLean/Representation/SchurWeyl/SchurSectorMass.lean`
 - `QICLean/Spectral/Jordan/FittingRange.lean`
 - `QICLean/Spectral/Projection/KernelCompletion.lean`

@@ -55,35 +55,6 @@ theorem isInjective_conjugate {D : ℕ}
     IsInjective (gaugeFamily S T) :=
   Matrix.span_range_gauge_eq_top T hT.span_eq_top S hS
 
-/-- Shared block-KS core: transporting a modulus-one mixed-transfer eigenvector to canonical
-gauges produces Kraus-level intertwining relations for the gauged tensors. -/
-theorem gauged_intertwining_core
-    (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
-    (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
-    (SA : Matrix (Fin D₁) (Fin D₁) ℂ) (SB : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (ρA : Matrix (Fin D₁) (Fin D₁) ℂ) (ρB : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)
-    (hSA_mul : SA * SAᴴ = ρA) (hSB_mul : SB * SBᴴ = ρB)
-    (hρA_fix : mapLM A ρA = ρA)
-    (hρB_fix : mapLM B ρB = ρB)
-    (hA_norm : ∑ i : ι, (A i)ᴴ * A i = 1)
-    (hB_norm : ∑ i : ι, (B i)ᴴ * B i = 1)
-    (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
-    (hFX : mixedMapLM A B X = μ • X)
-    (hμ : ‖μ‖ = 1) (hX : X ≠ 0) :
-    (∑ i : ι, gaugeFamily SA A i * (gaugeFamily SA A i)ᴴ = 1) ∧
-      (∑ i : ι, gaugeFamily SB B i * (gaugeFamily SB B i)ᴴ = 1) ∧
-      gaugeMixedEigenvector SA SB X ≠ 0 ∧
-      (∀ i : ι,
-        gaugeMixedEigenvector SA SB X * (gaugeFamily SB B i)ᴴ =
-          μ • ((gaugeFamily SA A i)ᴴ * gaugeMixedEigenvector SA SB X)) ∧
-      (∀ i : ι,
-        gaugeFamily SA A i * gaugeMixedEigenvector SA SB X =
-          μ • gaugeMixedEigenvector SA SB X * gaugeFamily SB B i) := by
-  simpa only [Kraus.IsUnital] using
-    Kraus.gauged_intertwining_of_mixedMapLM_eigenvector A B SA SB ρA ρB
-      hSA_det hSB_det hSA_mul hSB_mul hρA_fix hρB_fix hA_norm hB_norm X μ hFX hμ hX
-
 omit [Fintype ι] in
 /-- Generic square gauge construction: once the gauged intertwiner is invertible, it upgrades to
 gauge-phase equivalence for the original tensors. -/

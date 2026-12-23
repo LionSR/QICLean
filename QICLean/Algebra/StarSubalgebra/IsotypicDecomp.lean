@@ -196,9 +196,9 @@ $\mathbf{1}_{m} \otimes B$ with $B$ a $d \times d$ matrix.
 The adapted bases realize the action of the subalgebra on each isotypic component as
 matrix-times-identity blocks. The global change of basis, which concatenates the adapted bases
 of the components into a single unitary matrix conjugating every member of the subalgebra to
-the block-diagonal form, is carried out in `TNLean.Algebra.StarSubalgebraBlockDiagonal`. The
+the block-diagonal form, is carried out in `QICLean.Algebra.StarSubalgebra.BlockDiagonal`. The
 reverse inclusion, that every choice of blocks is attained by a member of the subalgebra, is
-proved in `TNLean.Algebra.StarSubalgebraBlockForm`.
+proved in `QICLean.Algebra.StarSubalgebra.BlockForm`.
 -/
 
 open scoped InnerProductSpace

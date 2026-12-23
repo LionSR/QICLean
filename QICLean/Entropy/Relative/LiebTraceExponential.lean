@@ -195,7 +195,7 @@ theorem concaveOn_re_trace_exp_add_log {H : Matrix n n ℂ} (hH : H.IsHermitian)
   have hX : (a • X₁ + b • X₂).PosDef := convex_setOf_posDef hX₁ hX₂ ha hb hab
   -- Joint convexity of relative entropy at the two maximizers.
   have hjoint :=
-    (TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index (N := n)).right
+    (RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index (N := n)).right
       (x := (X₁, A₁)) (y := (X₂, A₂)) ⟨hX₁, hA₁⟩ ⟨hX₂, hA₂⟩ ha hb hab
   simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hjoint
   -- The variational inequality at the convex combination.

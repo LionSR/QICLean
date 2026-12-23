@@ -49,7 +49,7 @@ the commutation lemma is named `Commute.expSemigroup_right`.
 -/
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators NNReal NormedSpace
-open Matrix Finset NormedSpace TNLean
+open Matrix Finset NormedSpace
 
 attribute [local instance]
   TNOperatorSpace.instIsScalarTowerRealComplexMatrixCLM

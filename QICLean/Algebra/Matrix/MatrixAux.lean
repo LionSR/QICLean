@@ -332,23 +332,17 @@ theorem trace_conjTranspose_mul_self_re_eq_sum_norm_sq
   simpa only [RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
     neg_mul, sub_neg_eq_add] using hstar_mul_re (A i j)
 
+/-- The squared Frobenius (Hilbert--Schmidt) norm is the sum of the squared moduli of the
+entries. -/
+theorem frobenius_norm_sq_eq_sum (A : Matrix m n ℂ) : ‖A‖ ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
+  simp only [frobenius_norm_def, Real.rpow_two]
+  rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (by positivity)]
+
 /-- The real trace of `Aᴴ * A` is the square of the Frobenius norm. -/
 theorem trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq
     (A : Matrix m n ℂ) :
     (trace (Aᴴ * A)).re = ‖A‖ ^ 2 := by
-  rw [trace_conjTranspose_mul_self_re_eq_sum_norm_sq]
-  rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow, Real.sq_sqrt]
-  · calc
-      ∑ j : n, ∑ i : m, ‖A i j‖ ^ 2 =
-          ∑ j : n, ∑ i : m, ‖A i j‖ ^ (2 : ℝ) := by
-            refine Finset.sum_congr rfl ?_
-            intro j _
-            refine Finset.sum_congr rfl ?_
-            intro i _
-            exact (Real.rpow_natCast (‖A i j‖) 2).symm
-      _ = ∑ i : m, ∑ j : n, ‖A i j‖ ^ (2 : ℝ) := by
-            rw [Finset.sum_comm]
-  · positivity
+  rw [trace_conjTranspose_mul_self_re_eq_sum_norm_sq, frobenius_norm_sq_eq_sum, Finset.sum_comm]
 
 end FrobeniusTrace
 

@@ -147,12 +147,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 
-local instance regionalAuxiliaryLabels_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance regionalAuxiliaryLabels_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
-
 /-- The two original auxiliary-site projections in the fixed physical-copy
 coordinates. Source: `07-comparators.tex`, `comparator:defect-mass`,
 lines 421--443. -/

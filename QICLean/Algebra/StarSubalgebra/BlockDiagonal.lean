@@ -39,7 +39,7 @@ block that Theorem 6.14 reserves for the complement of the support.
 Both results state the containment direction: every member of the subalgebra takes the
 block-diagonal form in the adapted coordinates. The reverse inclusion, that every choice of
 blocks $(B_k)_k$ arises from a member of the subalgebra, is proved by a double-commutant
-argument in `TNLean.Algebra.StarSubalgebraBlockForm`, whose statement combines both
+argument in `QICLean.Algebra.StarSubalgebra.BlockForm`, whose statement combines both
 directions into the equality of Theorem 6.14.
 -/
 
@@ -150,7 +150,7 @@ components, combining `StarSubalgebra.exists_orthogonal_isotypic_decomposition` 
 adapted-basis form of the block decomposition behind *Quantum Channels & Operations*
 (Wolf 2012), Theorem 6.14, in the unital case (no zero block). Only the containment direction
 is stated here; the reverse inclusion is `StarSubalgebra.exists_unitary_conj_blockDiagonal_iff`
-in `TNLean.Algebra.StarSubalgebraBlockForm`. -/
+in `QICLean.Algebra.StarSubalgebra.BlockForm`. -/
 theorem exists_adapted_orthonormalBasis :
     ∃ (K : ℕ) (d m : Fin K → ℕ)
       (b : OrthonormalBasis ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ (EuclideanSpace ℂ n)),

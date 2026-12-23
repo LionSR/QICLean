@@ -25,7 +25,7 @@ development is the specialization `d = d'`.
 
 ## Design notes
 
-In the current TNLean codebase, `IsCPMap` is *defined* as the existence of a
+In QICLean, `IsCPMap` is *defined* as the existence of a
 Kraus representation. The Choi–Jamiolkowski isomorphism
 (`ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef`) provides the equivalence with
 positivity of the Choi matrix.

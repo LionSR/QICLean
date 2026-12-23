@@ -3,9 +3,8 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 import Mathlib.Analysis.Convex.Quasiconvex
-import Mathlib.Analysis.Convex.StdSimplex
 import Mathlib.Topology.Sion
 
 /-!
@@ -18,7 +17,6 @@ saddle point certified against every pure strategy. This is the finite minimax t
 [von Neumann](https://doi.org/10.1007/BF01448847).
 -/
 
-open Convexity
 open scoped BigOperators
 
 noncomputable section
@@ -26,29 +24,6 @@ noncomputable section
 namespace FiniteGame
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-
-private def probabilityVectors (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
-  {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}
-
-private theorem isCompact_probabilityVectors : IsCompact (probabilityVectors ι) := by
-  have heq : probabilityVectors ι = Set.range (fun p : StdSimplex ℝ ι ↦ ⇑p.weights) := by
-    rw [StdSimplex.range_toFun_comp_weights]
-    ext p
-    simp [probabilityVectors]
-  rw [heq]
-  exact isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous
-
-private theorem convex_probabilityVectors : Convex ℝ (probabilityVectors ι) := by
-  intro p hp q hq a b ha hb hab
-  refine ⟨fun i ↦ add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i)), ?_⟩
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-    ← Finset.mul_sum, hp.2, hq.2, mul_one, hab]
-
-private theorem single_mem_probabilityVectors [DecidableEq ι] (i : ι) :
-    Pi.single i 1 ∈ probabilityVectors ι := by
-  refine ⟨fun j ↦ ?_, by simp⟩
-  simp only [Pi.single_apply]
-  split <;> norm_num
 
 private def bilinearPayoff (A : ι → κ → ℝ) (p : ι → ℝ) (q : κ → ℝ) : ℝ :=
   ∑ i, p i * ∑ j, q j * A i j
@@ -64,14 +39,14 @@ private theorem continuous_bilinearPayoff_right (A : ι → κ → ℝ) (p : ι 
   fun_prop
 
 private theorem convexOn_bilinearPayoff_left (A : ι → κ → ℝ) (q : κ → ℝ) :
-    ConvexOn ℝ (probabilityVectors ι) (fun p ↦ bilinearPayoff A p q) := by
-  refine ⟨convex_probabilityVectors, fun p _ p' _ a b _ _ _ ↦ le_of_eq ?_⟩
+    ConvexOn ℝ (probabilitySimplex ι) (fun p ↦ bilinearPayoff A p q) := by
+  refine ⟨convex_probabilitySimplex, fun p _ p' _ a b _ _ _ ↦ le_of_eq ?_⟩
   simp only [bilinearPayoff, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul,
     Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
 
 private theorem concaveOn_bilinearPayoff_right (A : ι → κ → ℝ) (p : ι → ℝ) :
-    ConcaveOn ℝ (probabilityVectors κ) (fun q ↦ bilinearPayoff A p q) := by
-  refine ⟨convex_probabilityVectors, fun q _ q' _ a b _ _ _ ↦ le_of_eq ?_⟩
+    ConcaveOn ℝ (probabilitySimplex κ) (fun q ↦ bilinearPayoff A p q) := by
+  refine ⟨convex_probabilitySimplex, fun q _ q' _ a b _ _ _ ↦ le_of_eq ?_⟩
   simp only [bilinearPayoff, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul,
     Finset.sum_add_distrib, mul_add]
   congr 1 <;> rw [Finset.mul_sum] <;>
@@ -89,23 +64,23 @@ theorem exists_probability_saddle [Nonempty ι] [Nonempty κ] (A : ι → κ →
       (∀ j, (∑ i, p i * A i j) ≤ v) ∧
       (∀ i, v ≤ ∑ j, q j * A i j) := by
   classical
-  have hneI : (probabilityVectors ι).Nonempty :=
-    ⟨Pi.single (Classical.choice ‹Nonempty ι›) 1, single_mem_probabilityVectors _⟩
-  have hneK : (probabilityVectors κ).Nonempty :=
-    ⟨Pi.single (Classical.choice ‹Nonempty κ›) 1, single_mem_probabilityVectors _⟩
+  have hneI : (probabilitySimplex ι).Nonempty :=
+    ⟨Pi.single (Classical.choice ‹Nonempty ι›) 1, single_mem_probabilitySimplex _⟩
+  have hneK : (probabilitySimplex κ).Nonempty :=
+    ⟨Pi.single (Classical.choice ‹Nonempty κ›) 1, single_mem_probabilitySimplex _⟩
   obtain ⟨p, hp, q, hq, hsp⟩ := Sion.exists_isSaddlePointOn
-    hneI convex_probabilityVectors isCompact_probabilityVectors
+    hneI convex_probabilitySimplex isCompact_probabilitySimplex
     (fun y _ ↦ (continuous_bilinearPayoff_left A y).lowerSemicontinuous.lowerSemicontinuousOn _)
     (fun y _ ↦ (convexOn_bilinearPayoff_left A y).quasiconvexOn)
-    convex_probabilityVectors hneK isCompact_probabilityVectors
+    convex_probabilitySimplex hneK isCompact_probabilitySimplex
     (fun x _ ↦ (continuous_bilinearPayoff_right A x).upperSemicontinuous.upperSemicontinuousOn _)
     (fun x _ ↦ (concaveOn_bilinearPayoff_right A x).quasiconcaveOn)
   refine ⟨p, q, bilinearPayoff A p q, hp.1, hp.2, hq.1, hq.2, ?_, ?_⟩
   · intro j
-    have h := hsp p hp (Pi.single j 1) (single_mem_probabilityVectors j)
+    have h := hsp p hp (Pi.single j 1) (single_mem_probabilitySimplex j)
     simpa [bilinearPayoff, Pi.single_apply] using h
   · intro i
-    have h := hsp (Pi.single i 1) (single_mem_probabilityVectors i) q hq
+    have h := hsp (Pi.single i 1) (single_mem_probabilitySimplex i) q hq
     simpa [bilinearPayoff, Pi.single_apply] using h
 
 /-- Weak duality for finite games: a column player's guaranteed payoff cannot

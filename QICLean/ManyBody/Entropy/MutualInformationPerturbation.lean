@@ -114,7 +114,7 @@ theorem abs_regionMutualInformation_sub_le_of_traceDistance
   have hlog : 0 ≤ Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) :=
     Real.log_nonneg (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-        (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+        (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hψ (D := X))))))
   exact h.trans (by gcongr)
 
@@ -133,7 +133,7 @@ theorem regionMutualInformation_le_of_norm_sub_le {ψ η : EuclideanSpace ℂ ((
   have hlog : 0 ≤ Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) :=
     Real.log_nonneg (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-        (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+        (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hψ (D := X))))))
   have hdist := traceDistance_vecMulVec_le_norm_sub hψ hη
   exact (le_abs_self _).trans (h.trans (by gcongr))
@@ -175,7 +175,7 @@ private theorem one_le_card_configuration {φ : EuclideanSpace ℂ ((v : V) → 
     (hφ : ‖φ‖ = 1) (X : Finset V) : (1 : ℝ) ≤ Fintype.card (RegionConfig β X) := by
   classical
   exact Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-    (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+    (Matrix.nonempty_of_trace_eq_one _
         (trace_regionState_eq_one hφ (D := X))))
 
 /-- The scale `8 √C₁ (1 + C₂) n^(2-K/4)` of the comparison, from `‖U φ - η‖ ≤ C₁ n^(-K/2)`
@@ -308,7 +308,7 @@ theorem abs_regionEntropy_sub_le_sqrt_traceDistance
     (Real.log_nonneg (one_le_mul_of_one_le_of_one_le
       (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-        (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+        (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hΩ (D := R))))))))
 
 end ManyBody
@@ -410,7 +410,7 @@ theorem abs_regionEntropy_sub_le_sqrt_traceDistance_card
   have hdim :
       (Fintype.card (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) A) : ℝ) ≠ 0 :=
     (Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr
-      (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
         (ManyBody.trace_regionState_eq_one hΩ (D := A))))).ne'
   rw [Real.log_mul (Real.exp_ne_zero 1) hdim] at h
   simpa [Nat.cast_pow, Real.log_pow] using h

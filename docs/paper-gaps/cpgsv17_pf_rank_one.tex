@@ -150,9 +150,11 @@ $b_3=0$, contradicting $T_{2,3}=2/3$. Thus the universal matrix implication
 is false for finite entrywise nonnegative real matrices.
 \footnote{The formal counterexample is
 \path{TNLean/Archive/PerronFrobeniusRankOneCounterexample.lean}, especially
-\leanid{counterexample} and
-\leanid{counterexample_with_rectangular_pairing}. It is also summarized in
-\path{docs/counterexamples.md:19--27}.}
+\leanid{TNLean.Archive.PerronFrobeniusRankOneCounterexample.%
+counterexample} and
+\leanid{TNLean.Archive.PerronFrobeniusRankOneCounterexample.%
+counterexample_with_rectangular_pairing}. It is also summarized in TNLean's
+\path{docs/counterexamples.md}.}
 
 The matrix in Eq.~\ref{eq:cpgsv17_counterexample_matrix} has the decomposition
 \begin{align}
@@ -296,7 +298,7 @@ and hence
 \end{align}
 \footnote{\sloppy Formal declaration:
 {\scriptsize\leanid{Matrix.trace_pow_eq_trace_of_rectangular_idempotent}} in
-\doclink{TNLean/Algebra/PerronFrobenius/RankOne}.}
+\doclink{QICLean/Algebra/PerronFrobenius/RankOne}.}
 
 The exact sufficient conclusion is transparent. If the inverse-map
 construction gave
@@ -345,7 +347,7 @@ Ref.~\cite{Cirac2016MPDO_arXiv}.\footnote{\sloppy The formal statements are
 {\scriptsize\leanid{Matrix.mul_self_eq_self_of_pairing_idempotent}},
 {\scriptsize\leanid{Matrix.mul_self_eq_self_of_pairing_idempotent_dual}}, and
 {\scriptsize\leanid{Matrix.hasRankOneFactorization_of_pairing_idempotent}} in
-\doclink{TNLean/Algebra/PerronFrobenius/RankOne}, added in \ghpr{3685}.}
+\doclink{QICLean/Algebra/PerronFrobenius/RankOne}, added in \tnlpr{3685}.}
 
 The linear-independence hypothesis is a scope restriction relative to the
 source. Lemma~C.5 neither assumes nor derives it. The construction preceding
@@ -397,13 +399,13 @@ operator side.
 {\scriptsize\leanid{MPOTensor.SectorPairingData.pairing_sq_eq_pairing_cube}}
 and
 {\scriptsize\leanid{MPOTensor.SectorPairingData.tracePowersConstant}} in
-\doclink{TNLean/MPS/MPDO/SimpleLocalStructure}, resting on the general matrix
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Operator/Simple/SimpleLocalStructure.html}{\path{TNLean/MPS/Operator/Simple/SimpleLocalStructure}}, resting on the general matrix
 statements
 {\scriptsize\leanid{Matrix.pow_two_eq_pow_three_of_pairing_idempotent}},
 {\scriptsize\leanid{Matrix.trace_eq_trace_sq_of_pairing_idempotent}},
 {\scriptsize\leanid{Matrix.pow_eq_pow_two_of_pow_two_eq_pow_three}}, and
 {\scriptsize\leanid{Matrix.tracePowersConstant_of_pairing_idempotent}} in
-\doclink{TNLean/Algebra/PerronFrobenius/RankOne}, added for \ghissue{3714}.}
+\doclink{QICLean/Algebra/PerronFrobenius/RankOne}, added for \tnlissue{3714}.}
 
 If the vectors $(l_k)_k$ are also linearly independent, then the coefficient
 map $L$ is injective and
@@ -428,7 +430,7 @@ carrying these vectors suffices to derive their linear independence.
 {\scriptsize\leanid{MPOTensor.sal_zcl_implies_rank_one_T_of_pairing_idempotent}},
 and
 {\scriptsize\leanid{MPOTensor.sal_zcl_implies_rank_one_T_of_sector_supports}}
-in \doclink{TNLean/MPS/MPDO/SimpleLocalStructure}.}
+in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Operator/Simple/SimpleLocalStructure.html}{\path{TNLean/MPS/Operator/Simple/SimpleLocalStructure}}.}
 
 The inverse-map construction has been connected to this argument without
 additional hypotheses. The closed tensors $(l_k)_k$ and $(r_k)_k$ are
@@ -464,7 +466,7 @@ then prove
 \footnote{\sloppy Formal declarations:
 {\scriptsize\leanid{MPOTensor.closedSectorTraceMatrix_apply}} and
 {\scriptsize\leanid{MPOTensor.closedSectorTraceMatrix_normalized_relations}}
-in \doclink{TNLean/MPS/MPDO/SectorPairingTransfer}.}
+in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/PhysicalSector/SectorPairingTransfer.html}{\path{TNLean/MPS/MPDO/PhysicalSector/SectorPairingTransfer}}.}
 
 The normalized identities can also be placed on the same real trace matrix
 for which the strong-area-law argument proves primitivity. After discarding
@@ -496,7 +498,7 @@ complexification of $T^*$. The same scalar $\lambda>0$ therefore gives
 {\scriptsize\leanid{MPOTensor.exists_rephased_inverseMap_activeSectorTraceMatrix_normalized_relations}},
 and
 {\scriptsize\leanid{MPOTensor.exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL}}
-in \doclink{TNLean/MPS/MPDO/InverseMapActiveSectorZCL}.}
+in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/PhysicalSector/ActiveSectorTraceMatrixZCL.html}{\path{TNLean/MPS/MPDO/PhysicalSector/ActiveSectorTraceMatrixZCL}}.}
 
 Write $\mathcal B_{\mathcal K}$ for the physical-trace transfer of
 $\mathcal K$. If SAL is accompanied by the paper's literal identity
@@ -510,7 +512,7 @@ $\mathcal B_{\mathcal K}\neq 0$. Thus literal ZCL implies source ZCL, and the
 same primitive active trace matrix and normalized relations follow without
 additional hypotheses. This specialization is formalized by
 \leanid{MPOTensor.exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL}
-in \doclink{TNLean/MPS/MPDO/InverseMapActiveSectorZCL}.
+in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/PhysicalSector/ActiveSectorTraceMatrixZCL.html}{\path{TNLean/MPS/MPDO/PhysicalSector/ActiveSectorTraceMatrixZCL}}.
 
 This conclusion is the scale-invariant consequence of the displayed operator
 identity. It does not imply that the normalized trace matrix is idempotent or
@@ -723,7 +725,7 @@ neighboring operators, primitivity, trace normalization, and the source
 zero-correlation-length rectangular identity can all hold without the missing
 vanishing.
 \footnote{The formal tensor and combined counterexample theorem are in
-\doclink{TNLean/MPS/MPDO/ActiveSectorSpanningCounterexample}; see
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Examples/SpanningSectors/ActiveSectorSpanningCounterexample.html}{\path{TNLean/MPS/Examples/SpanningSectors/ActiveSectorSpanningCounterexample}}; see
 {\scriptsize\leanid{MPOTensor.ActiveSectorSpanningCounterexample.virtual_spanning_does_not_force_rectangular_remainder_zero}}.}
 
 Let $T:=QL$. The induced finite-chain state is the classical cyclic law
@@ -791,7 +793,7 @@ It does not refute Lemma~C.5 under its complete standing hypotheses
 source lines 1374--1381, where $\mathcal K$ is assumed to be an injective
 normal tensor. The raw witness is not transfer-normalized, while its normal
 representative loses the literal ZCL identity. This normalization
-qualification corrects the earlier verdict tracked in \ghissue{4270}.
+qualification corrects the earlier verdict tracked in \tnlissue{4270}.
 
 \section{Renormalization maps and the global normalization boundary}
 \label{sec:cpgsv17_global_normalization}
@@ -927,7 +929,7 @@ statements are proved by
 \leanid{MPOTensor.ActiveSectorSpanningCounterexample.tensor_isRFPViaTS},
 \leanid{MPOTensor.ActiveSectorSpanningCounterexample.%
 blockTwo_tensor_isRFPViaTS}, and the general blocking theorem
-\leanid{MPOTensor.IsRFPViaTS.blockTwo}.
+\leanid{MPOTensor.IsRFPViaTS.blockOp}.
 
 \subsection{Pair-preserving two-to-four-site maps}
 \label{sec:cpgsv17_pair_preserving_maps}
@@ -1055,7 +1057,7 @@ Hence $A^{[2]}$ is not a renormalization fixed point. This is proved by
 \leanid{MPOTensor.ActiveSectorSpanningCounterexample.%
 blockTwo_normalizedTensor_not_isRFPViaTS}.
 \footnote{The source-hypothesis and normalization-sensitive obstruction are
-tracked in \ghissue{5388}.}
+tracked in \tnlissue{5388}.}
 
 There are two distinct zero-correlation-length statements. TNLean's
 \leanid{MPOTensor.IsSourceZCL} interpretation is scale-invariant: it asks for
@@ -1103,10 +1105,9 @@ then $T$ has an outer-product factorization
         &= ab^{\top}.
     \label{eq:cpgsv17_psd_route_factorization}
 \end{align}
-\footnote{The formal statements are
-\leanid{Matrix.PosSemidef.trace_powers_constant_implies_rank_one} and
-\leanid{Matrix.primitive_trace_powers_constant_implies_rank_one_of_posSemidef}
-in \path{TNLean/Algebra/PerronFrobenius/RankOne.lean}.}
+\footnote{The formal statement is
+\leanid{Matrix.PosSemidef.trace_powers_constant_implies_rank_one}
+in \path{QICLean/Algebra/PerronFrobenius/RankOne.lean}.}
 Primitivity is not needed for this corrected matrix theorem once positive
 semidefiniteness and trace normalization are assumed.
 
@@ -1206,7 +1207,7 @@ positive-semidefinite reformulation for the rank-one conclusion is
 {\scriptsize\leanid{MPOTensor.sal_zcl_implies_rank_one_T_of_posSemidef}}. The
 corresponding blueprint entries have labels
 \texttt{\detokenize{thm:mpdo\_explicit\_eta\_trace\_matrix\_nonneg}} and
-\texttt{\detokenize{thm:psd\_trace\_powers\_rank\_one\_t}} in
+\texttt{\detokenize{thm:psd\_trace\_powers\_rank\_one\_t}} in TNLean's
 \path{blueprint/src/chapter/ch21_mpdo_rfp_simple_local_primitivity.tex}.}
 
 \section{Audit of the inverse-map provenance}
@@ -1376,7 +1377,7 @@ The formal statements are
 \leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.trace_physTraceTransfer_pow_eq_one},
 and
 \leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.trace_mpo_eq_one}
-in \path{TNLean/MPS/MPDO/NeighboringTraceObstruction.lean}.
+in \path{TNLean/MPS/MPDO/PhysicalSector/NeighboringTraceObstruction.lean}.
 
 Three consequences follow. First, the normalization $\tr(T)=1$ invoked at
 source line 1498 of Ref.~\cite{Cirac2016MPDO_arXiv} is a constraint on the
@@ -1485,9 +1486,9 @@ simple-canonical form through
 first descends to every weighted canonical block through
 \leanid{MPOTensor.weighted_basis_physTraceTransfer_sq_of_literal_ZCL}, and then
 to every absorbed BNT representative through
-\leanid{MPOTensor.commonWeightAbsorbedBasisMPOTensor_physTraceTransfer_sq_of_literal_ZCL}.
+\leanid{MPOTensor.commonWeightAbsorbedBasis_physTraceTransfer_sq_of_literal_ZCL}.
 Together with the projector, positivity, and entropy arguments,
-\leanid{MPOTensor.commonWeightAbsorbedBasisMPOTensor_caseII_properties_of_literal_ZCL}
+\leanid{MPOTensor.commonWeightAbsorbedBasis_caseII_properties_of_literal_ZCL}
 gives, for every $s$,
 \begin{align}
     \mathcal K_s
@@ -1540,7 +1541,7 @@ the asserted all-sector conclusion or the literal implication
 
 That implication is separately refuted by the one-representative, two-copy
 construction in
-\path{TNLean/MPS/MPDO/Theorem49RepeatedCopyCounterexample.lean},
+\path{TNLean/MPS/Examples/MPDOCounterexamples/Theorem49RepeatedCopyCounterexample.lean},
 \leanid{MPOTensor.CaseIIAbsorptionCounterexample.%
 printed_theorem49_iv_to_v_is_false}. Its raw copy weights are $1$ and $1/2$.
 The theorem packages the exact BNT canonical assembly and global unit-weight
@@ -1626,7 +1627,7 @@ sector labels is not valid: cross-BNT neighboring operators vanish by support
 orthogonality, while a single global rank-one equation
 $\tr(\eta_{k,h})=a_kb_h$ would generally make cross terms nonzero. The
 construction instead uses the outer support projectors to control a direct sum
-of channel pairs. This all-sector assembly is formalized in \ghissue{6632},
+of channel pairs. This all-sector assembly is formalized in \tnlissue{6632},
 separately from the refuted raw (iv)$\Rightarrow$(v) reading.
 
 The arbitrary-boundary part of this construction is formalized by
@@ -1661,13 +1662,13 @@ is an orthogonal projection, and both relevant closures lie in its first-site
 corner. The projector-controlled active maps are completely positive and
 preserve the trace selected by $Q$. Measuring $\Id-Q$ and preparing a fixed
 density matrix therefore completes each active map to a channel, while the
-complementary term vanishes on the closures. This resolves \ghissue{6807}
+complementary term vanishes on the closures. This resolves \tnlissue{6807}
 without asserting that the active Markov projection is the ambient identity.
 Thus the outer-sector channel combination is complete whenever the required
 representativewise factorizations are supplied. The source-context assertion
 that SAL and ZCL always supply them is refuted in
 Section~\ref{sec:cpgsv17_caseii_resolution}. The direct sector-mixing problem
-formerly separated as \ghissue{6793} is a project-derived alternative, not another step asserted or used by
+formerly separated as \tnlissue{6793} is a project-derived alternative, not another step asserted or used by
 Appendix C.2 of Ref.~\cite{Cirac2016MPDO_arXiv}.
 
 The composition from supplied factorization data is complete end to end.
@@ -1870,9 +1871,9 @@ formalized by
 \leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.%
 blockTwo_isRFPViaTS}. Combining those supplied channel pairs through the
 orthogonal outer physical sectors then gives (ii)$\Rightarrow$(v); that
-combination is formalized in \ghissue{6632}, and its trace-preserving
-completion outside the active support resolves \ghissue{6807}. The
-project-derived direct sector-mixing alternative in \ghissue{6793} is retired
+combination is formalized in \tnlissue{6632}, and its trace-preserving
+completion outside the active support resolves \tnlissue{6807}. The
+project-derived direct sector-mixing alternative in \tnlissue{6793} is retired
 in favor of this source route.
 
 \subsection{Resolution of the Case-II source-context assertion (2026-08-29)}

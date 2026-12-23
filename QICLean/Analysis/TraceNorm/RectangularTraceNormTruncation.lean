@@ -49,12 +49,6 @@ namespace Matrix
 
 variable {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
 
-/-- The squared Frobenius (Hilbert--Schmidt) norm is the sum of the squared moduli of the
-entries. -/
-theorem frobenius_norm_sq_eq_sum (M : Matrix α β ℂ) : ‖M‖ ^ 2 = ∑ a, ∑ b, ‖M a b‖ ^ 2 := by
-  simp only [frobenius_norm_def, Real.rpow_two]
-  rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (by positivity)]
-
 /-- Reindexing rows and columns by equivalences does not change the Frobenius norm. -/
 theorem frobenius_norm_submatrix_equiv {α' β' : Type*} [Fintype α'] [Fintype β']
     (M : Matrix α β ℂ) (e₁ : α' ≃ α) (e₂ : β' ≃ β) : ‖M.submatrix e₁ e₂‖ = ‖M‖ := by

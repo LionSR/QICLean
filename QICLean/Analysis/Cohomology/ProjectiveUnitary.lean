@@ -492,34 +492,3 @@ def conjugate (ρ : ProjectiveRepresentation (D := D) ω) (Y : GL (Fin D) ℂ) :
 end ProjectiveRepresentation
 
 end
-
-section
-
-open scoped Matrix Matrix.Norms.L2Operator ScalarCohomology
-
-/-- A factor system of a unitary projective representation has unit modulus.
-Source: arXiv:1010.3732, Section II.F.2, lines 886--896, the unitary virtual
-representations in the fixed-point symmetry. -/
-theorem ProjectiveRepresentation.norm_factorSystem
-    {G : Type} [Group G] {D : ℕ} [NeZero D] {ω : ScalarCocycle G}
-    (ρ : ProjectiveRepresentation (D := D) ω)
-    (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (g h : G) : ‖(ω (g, h) : ℂ)‖ = 1 := by
-  have hp := CStarRing.norm_of_mem_unitary
-    ((Matrix.unitaryGroup (Fin D) ℂ).mul_mem (hρ g) (hρ h))
-  rwa [ρ.map_mul, norm_smul, CStarRing.norm_of_mem_unitary (hρ (g * h)),
-    mul_one] at hp
-
-/-- The factor system of a unitary virtual action equals its pointwise unit
-phase. Source: arXiv:1010.3732, Section II.F.2, lines 886--896. -/
-theorem ProjectiveRepresentation.circlePhaseInclusion_eq
-    {G : Type} [Group G] {D : ℕ} [NeZero D] {ω : ScalarCocycle G}
-    (ρ : ProjectiveRepresentation (D := D) ω)
-    (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ) :
-    ω.circlePhaseInclusion = ω := by
-  funext ⟨g, h⟩
-  apply Units.ext
-  change (ω (g, h) : ℂ) / ‖(ω (g, h) : ℂ)‖ = (ω (g, h) : ℂ)
-  simp only [ρ.norm_factorSystem hρ, Complex.ofReal_one, div_one]
-
-end

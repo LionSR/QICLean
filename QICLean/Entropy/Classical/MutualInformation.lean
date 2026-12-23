@@ -638,7 +638,7 @@ matrix rank.
 
 This is Theorem 4.1 of arXiv:1704.06507. The source uses base-two logarithms and states
 the equivalent inequality $2^{I(X:Y)}\leq\operatorname{rank}_{\mathbb{R}}P$; the present
-statement uses the natural logarithm, as does the entropy theory in TNLean. -/
+statement uses the natural logarithm, as does the entropy theory in QICLean. -/
 theorem classicalMutualInformation_le_log_rank
     (P : Matrix X Y ℝ) (hP : P.IsJointDistribution) :
     classicalMutualInformation P ≤ Real.log P.rank := by

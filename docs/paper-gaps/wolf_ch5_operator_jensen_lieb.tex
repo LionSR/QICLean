@@ -68,12 +68,7 @@ For a positive unital map $T$ and $A>0$, it proves
     \label{eq:wolf_ch5_operator_jensen_lieb_log_concave_jensen}
 \end{align}
 These are the operator-valued Jensen inequalities associated with Wolf's
-Corollary~5.2 \cite[Corollary~5.2]{Wolf2012Quantum}.\footnote{Map-facing
-interfaces:
-\leanid{IsPositiveMap.rpow_concave_jensen},
-\leanid{IsPositiveMap.rpow_convex_jensen}, and
-\leanid{IsPositiveMap.log_concave_jensen} in
-\doclink{QICLean/Channel/Schwarz/OperatorConvexity}.}
+Corollary~5.2 \cite[Corollary~5.2]{Wolf2012Quantum}.
 
 Equation~\ref{eq:wolf_ch5_operator_jensen_lieb_rpow_concave_jensen} expresses
 operator concavity of $x\mapsto x^p$ for $p\in[0,1]$.
@@ -189,7 +184,7 @@ In dimension one, choose $0<c<1$, define $T_c(x)=cx$, and set $A=1$. Then
 Consequently,
 Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_printed_subunital_logarithm} would
 assert $0\leq\log c$, a contradiction. The corrected declaration
-\leanid{IsPositiveMap.log_concave_jensen} assumes
+\leanid{posMap_log_concave_jensen} assumes
 \begin{align}
     T(\Id)&=\Id
     \label{eq:wolf_ch5_operator_jensen_lieb_corrected_logarithm_unitality}

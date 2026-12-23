@@ -7,7 +7,7 @@ import QICLean.Channel.OperatorMean.EnergyBlock
 import QICLean.ManyBody.Replica.BandMetric.Prerequisites
 import QICLean.ManyBody.Replica.BandMetric.States
 import QICLean.ManyBody.Replica.BandMetric.EntropyGain
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.Representation.Coherent.SphereMeasure
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween

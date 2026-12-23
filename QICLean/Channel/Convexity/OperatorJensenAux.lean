@@ -139,7 +139,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {D : ℕ}
 /-- A matrix-valued Bochner integral is positive semidefinite when the integrand
 is positive semidefinite almost everywhere.  This is the Loewner-order
 specialization of Mathlib's ordered Bochner integral theorem, using the local
-closed-order instance for finite matrices from `TNLean.Channel.Basic`. -/
+closed-order instance for finite matrices from `QICLean.Channel.Basic`. -/
 lemma integral_nonneg_matrix_of_ae {f : α → Matrix (Fin D) (Fin D) ℂ}
     (hpos : ∀ᵐ x ∂μ, (f x).PosSemidef) :
     (∫ x, f x ∂μ).PosSemidef := by

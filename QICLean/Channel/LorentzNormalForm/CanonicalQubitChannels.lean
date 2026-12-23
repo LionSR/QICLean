@@ -50,9 +50,6 @@ noncomputable section
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
-
 /-! ## The diagonal (bistochastic) representative -/
 
 /-- The four candidate Bell-diagonal weights obtained by inverting the Pauli action of

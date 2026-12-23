@@ -71,6 +71,12 @@ one of three canonical forms (Wolf Proposition 2.11):
 
 section LorentzNormalFormQubit
 
+/-- The complex `2 × 2` matrices, the operators on one qubit. -/
+abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
+
+/-- The linear maps on the operators of one qubit. -/
+abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
+
 /-- The four Pauli matrices as 2×2 complex matrices, indexed by `Fin 4`:
 `σ₀ = [[1,0],[0,1]]`, `σ₁ = [[0,1],[1,0]]`, `σ₂ = [[0,-I],[I,0]]`,
 `σ₃ = [[1,0],[0,-1]]`. -/

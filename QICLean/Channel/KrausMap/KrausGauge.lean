@@ -40,7 +40,7 @@ section GaugeConjugation
 The general trace-preserving normalisation: conjugating a Kraus family by an
 invertible gauge whose Gram matrix is a fixed point of the conjugate-transposed
 Kraus map yields a trace-preserving family. The `ρ^{1/2}` specialization lives
-in `TNLean.Channel.KrausGauge`.
+in `QICLean.Channel.Irreducible.KrausGauge`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators

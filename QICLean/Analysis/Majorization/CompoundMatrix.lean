@@ -43,7 +43,7 @@ invariant norm on `M_d(ℂ)`.
   dominance implies dominance in every unitarily invariant norm.
 -/
 
-open Finset
+open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 noncomputable section
@@ -393,8 +393,8 @@ over `k`-element subsets. -/
 private lemma prod_le_prod_decreasingSort {x : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i) {k : ℕ}
     (hk : k ≤ d) (I : CompoundIndex d k) :
     ∏ r : Fin k, x (compoundEmb I r) ≤
-      ∏ r : Fin k, TNLean.decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
-  let σ := TNLean.decreasingPerm x
+      ∏ r : Fin k, decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
+  let σ := decreasingPerm x
   have hinj : Function.Injective (fun r : Fin k ↦ σ.symm (compoundEmb I r)) :=
     σ.symm.injective.comp (compoundEmb I).injective
   let S : Finset (Fin d) := Finset.univ.image (fun r : Fin k ↦ σ.symm (compoundEmb I r))
@@ -402,15 +402,15 @@ private lemma prod_le_prod_decreasingSort {x : Fin d → ℝ} (hx : ∀ i, 0 ≤
     rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
   let J : CompoundIndex d k := ⟨S, hS⟩
   have hprod_eq : ∏ r : Fin k, x (compoundEmb I r) =
-      ∏ r : Fin k, TNLean.decreasingSort x (compoundEmb J r) := by
+      ∏ r : Fin k, decreasingSort x (compoundEmb J r) := by
     calc ∏ r : Fin k, x (compoundEmb I r)
-        = ∏ i ∈ S, TNLean.decreasingSort x i := by
+        = ∏ i ∈ S, decreasingSort x i := by
             rw [Finset.prod_image (fun a _ b _ h ↦ hinj h)]
             refine Finset.prod_congr rfl fun r _ ↦ ?_
-            simp [TNLean.decreasingSort, σ]
-      _ = ∏ i ∈ Finset.univ.map (compoundEmb J).toEmbedding, TNLean.decreasingSort x i := by
+            simp [decreasingSort, σ]
+      _ = ∏ i ∈ Finset.univ.map (compoundEmb J).toEmbedding, decreasingSort x i := by
             rw [compoundEmb_map_univ J]
-      _ = ∏ r : Fin k, TNLean.decreasingSort x (compoundEmb J r) := by
+      _ = ∏ r : Fin k, decreasingSort x (compoundEmb J r) := by
             rw [Finset.prod_map]; rfl
   rw [hprod_eq]
   refine Finset.prod_le_prod₀ (fun r _ ↦ hx _) fun r _ ↦ ?_
@@ -423,14 +423,14 @@ private lemma prod_le_prod_decreasingSort {x : Fin d → ℝ} (hx : ∀ i, 0 ≤
         (compoundEmb J).strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self n))
       have := ih (Nat.lt_of_succ_lt hn)
       omega
-  exact TNLean.antitone_decreasingSort x (show (⟨r.val, lt_of_lt_of_le r.isLt hk⟩ : Fin d) ≤
+  exact antitone_decreasingSort x (show (⟨r.val, lt_of_lt_of_le r.isLt hk⟩ : Fin d) ≤
     compoundEmb J r from hge r.val r.isLt)
 
 /-- The operator norm of `compoundMatrix k A` equals the product of the `k` largest singular
 values of `A`. -/
 theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk : k ≤ d) :
     ‖compoundMatrix k A‖ =
-      ∏ r : Fin k, TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
+      ∏ r : Fin k, decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
   obtain ⟨U, hU, V, hV, hA⟩ := exists_unitary_mul_diagonal_singularValues_mul A
   have hnorm_eq : ‖compoundMatrix k A‖ =
       ‖diagonal (fun I : CompoundIndex d k ↦
@@ -441,7 +441,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
       CStarRing.norm_mem_unitary_mul _ (compoundMatrix_mem_unitaryGroup k hU)]
   rw [hnorm_eq, l2_opNorm_diagonal]
   have hnonneg : 0 ≤ ∏ r : Fin k,
-      TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ :=
+      decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ :=
     Finset.prod_nonneg fun r _ ↦ singularValues_nonneg A _
   apply le_antisymm
   · rw [pi_norm_le_iff_of_nonneg hnonneg]
@@ -453,7 +453,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
         rw [Complex.norm_real, Real.norm_of_nonneg (singularValues_nonneg A _)]
     rw [h1]
     exact prod_le_prod_decreasingSort (singularValues_nonneg A) hk I
-  · let σ := TNLean.decreasingPerm (singularValues A)
+  · let σ := decreasingPerm (singularValues A)
     have hinj : Function.Injective (fun r : Fin k ↦ σ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :=
       fun a b h ↦ Fin.ext (by simpa using congrArg Fin.val (σ.injective h))
     let S : Finset (Fin d) :=
@@ -462,7 +462,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
       rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
     let I0 : CompoundIndex d k := ⟨S, hS⟩
     have hprodI0 : ∏ r : Fin k, singularValues A (compoundEmb I0 r) =
-        ∏ r : Fin k, TNLean.decreasingSort (singularValues A)
+        ∏ r : Fin k, decreasingSort (singularValues A)
             ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
       calc ∏ r : Fin k, singularValues A (compoundEmb I0 r)
           = ∏ i ∈ Finset.univ.map (compoundEmb I0).toEmbedding, singularValues A i := by
@@ -471,7 +471,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
         _ = ∏ r : Fin k, singularValues A (σ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) := by
               rw [Finset.prod_image fun a _ b _ h ↦ hinj h]
         _ = ∏ r : Fin k,
-              TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := rfl
+              decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := rfl
     have hle := norm_le_pi_norm
       (fun I : CompoundIndex d k ↦ ∏ r : Fin k, (singularValues A (compoundEmb I r) : ℂ)) I0
     rw [norm_prod] at hle
@@ -484,8 +484,8 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
 /-! ### Weak log-majorization implies weak submajorization -/
 
 private lemma vectorPrefix_eq_sum_fin (v : Fin d → ℝ) {m : ℕ} (hm : m ≤ d) :
-    TNLean.vectorPrefix v m = ∑ r : Fin m, v ⟨r.val, lt_of_lt_of_le r.isLt hm⟩ := by
-  simp only [TNLean.vectorPrefix]
+    vectorPrefix v m = ∑ r : Fin m, v ⟨r.val, lt_of_lt_of_le r.isLt hm⟩ := by
+  simp only [vectorPrefix]
   refine (Finset.sum_nbij (fun r : Fin m ↦ (⟨r.val, lt_of_lt_of_le r.isLt hm⟩ : Fin d))
     (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.isLt⟩)
     (fun a _ b _ h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h))
@@ -498,16 +498,16 @@ if `∏_{i < k} x↓_i ≤ ∏_{i < k} y↓_i` for all `k ≤ d`, then `x ≺_w 
 theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
     (hx : ∀ i, 0 ≤ x i) (hy : ∀ i, 0 ≤ y i)
     (hprod : ∀ k (hk : k ≤ d),
-      ∏ r : Fin k, TNLean.decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
-        ∏ r : Fin k, TNLean.decreasingSort y ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :
-    TNLean.VectorSubmajorized x y := by
+      ∏ r : Fin k, decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
+        ∏ r : Fin k, decreasingSort y ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :
+    VectorSubmajorized x y := by
   intro k hk
-  set xd := TNLean.decreasingSort x
-  set yd := TNLean.decreasingSort y
+  set xd := decreasingSort x
+  set yd := decreasingSort y
   have hxd_nn : ∀ i, 0 ≤ xd i := fun i ↦ hx _
   have hyd_nn : ∀ i, 0 ≤ yd i := fun i ↦ hy _
-  have hxd_anti : Antitone xd := TNLean.antitone_decreasingSort x
-  have hyd_anti : Antitone yd := TNLean.antitone_decreasingSort y
+  have hxd_anti : Antitone xd := antitone_decreasingSort x
+  have hyd_anti : Antitone yd := antitone_decreasingSort y
   suffices hpos_prefix : ∀ m (hm : m ≤ k),
       (∀ r : Fin m, 0 < xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩) →
       ∑ r : Fin m, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ ≤
@@ -533,10 +533,10 @@ theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
           simpa [S] using hnot
         exact lt_of_le_of_ne (hxd_nn _) hne.symm
       have hsub := hpos_prefix r0.val r0.isLt.le hpos
-      have hL : TNLean.vectorPrefix xd k =
+      have hL : vectorPrefix xd k =
           ∑ r : Fin r0.val, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ := by
         rw [← vectorPrefix_eq_sum_fin xd (le_trans r0.isLt.le hk)]
-        simp only [TNLean.vectorPrefix]
+        simp only [vectorPrefix]
         symm
         refine Finset.sum_subset (fun i hi ↦ ?_) fun i hi hnot ↦ ?_
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
@@ -545,9 +545,9 @@ theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
           exact le_antisymm (hr0_zero ▸ hxd_anti (show (⟨r0.val, _⟩ : Fin d) ≤ i from hnot))
             (hxd_nn i)
       have hR : ∑ r : Fin r0.val, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ ≤
-          TNLean.vectorPrefix yd k := by
+          vectorPrefix yd k := by
         rw [← vectorPrefix_eq_sum_fin yd (le_trans r0.isLt.le hk)]
-        simp only [TNLean.vectorPrefix]
+        simp only [vectorPrefix]
         refine Finset.sum_le_sum_of_subset_of_nonneg (fun i hi ↦ ?_) (fun i _ _ ↦ hyd_nn i)
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
         exact lt_trans hi r0.isLt
@@ -573,9 +573,9 @@ theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
     Real.log_le_log (hpos b) (hxd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
   have hv_anti : Antitone v := fun a b hab ↦
     Real.log_le_log (hyd_pos b) (hyd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
-  have huv : TNLean.VectorSubmajorized u v := by
+  have huv : VectorSubmajorized u v := by
     intro j hj
-    rw [TNLean.decreasingSort_eq_self hu_anti, TNLean.decreasingSort_eq_self hv_anti,
+    rw [decreasingSort_eq_self hu_anti, decreasingSort_eq_self hv_anti,
       vectorPrefix_eq_sum_fin u hj, vectorPrefix_eq_sum_fin v hj]
     have hlogL : ∑ r : Fin j, u ⟨r.val, lt_of_lt_of_le r.isLt hj⟩ =
         Real.log (∏ r : Fin j, xd ⟨r.val, lt_of_lt_of_le r.isLt (le_trans hj (le_trans hm hk))⟩) :=
@@ -588,7 +588,7 @@ theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
       (Finset.prod_pos fun r _ ↦ hpos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩)
       (hprod j (le_trans hj (le_trans hm hk)))
   obtain ⟨z, hz, hle⟩ := huv.exists_majorized_ge
-  have hexp := TNLean.sum_le_of_le_of_vectorMajorized hz hle Real.exp_monotone convexOn_exp
+  have hexp := sum_le_of_le_of_vectorMajorized hz hle Real.exp_monotone convexOn_exp
   have hL : ∑ r : Fin m, Real.exp (u r) =
       ∑ r : Fin m, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ :=
     Finset.sum_congr rfl fun r _ ↦ Real.exp_log (hpos r)

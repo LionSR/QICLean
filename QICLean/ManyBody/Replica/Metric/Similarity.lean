@@ -100,50 +100,6 @@ theorem _root_.ManyBody.IsSupportedOn.exists_sum_mul
 
 end Entropy
 
-namespace PermutationRepresentation
-
-variable {G H X : Type*} [Group G] [Fintype G] [Group H] [Fintype H] [Fintype X]
-  [DecidableEq X]
-
-/-- Label observables of pointwise-commuting actions commute. -/
-theorem commute_labelObservable_of_commute (φ : G →* Equiv.Perm X) (ψ : H →* Equiv.Perm X)
-    (h : ∀ g g', Commute (φ g) (ψ g')) (f : IrrepLabel G → ℝ) (f' : IrrepLabel H → ℝ) :
-    Commute (labelObservable φ f) (labelObservable ψ f') := by
-  rw [labelObservable_eq_groupAlgebraRep, labelObservable_eq_groupAlgebraRep]
-  exact commute_groupAlgebraRep_of_commute φ ψ h _ _
-
-theorem labelObservable_mul_inv {φ : G →* Equiv.Perm X} {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : labelObservable φ f * labelObservable φ (fun l => (f l)⁻¹) = 1 := by
-  rw [labelObservable_eq_hom, labelObservable_eq_hom, ← map_mul,
-    ← map_one (isOrthogonalResolution_labelProj φ).hom]
-  congr 1
-  ext l
-  simp [hf l]
-
-theorem labelObservable_inv_mul' {φ : G →* Equiv.Perm X} {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : labelObservable φ (fun l => (f l)⁻¹) * labelObservable φ f = 1 := by
-  rw [labelObservable_eq_hom, labelObservable_eq_hom, ← map_mul,
-    ← map_one (isOrthogonalResolution_labelProj φ).hom]
-  congr 1
-  ext l
-  simp [hf l]
-
-/-- The inverse of a label observable with nonzero values is the label observable of the
-reciprocal. -/
-theorem labelObservable_inv (φ : G →* Equiv.Perm X) {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : (labelObservable φ f)⁻¹ = labelObservable φ fun l => (f l)⁻¹ :=
-  Matrix.inv_eq_left_inv (labelObservable_inv_mul' hf)
-
-theorem labelObservable_mul_inv_self (φ : G →* Equiv.Perm X) {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : labelObservable φ f * (labelObservable φ f)⁻¹ = 1 := by
-  rw [labelObservable_inv φ hf]; exact labelObservable_mul_inv hf
-
-theorem labelObservable_inv_mul_self (φ : G →* Equiv.Perm X) {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : (labelObservable φ f)⁻¹ * labelObservable φ f = 1 := by
-  rw [labelObservable_inv φ hf]; exact labelObservable_inv_mul' hf
-
-end PermutationRepresentation
-
 namespace TensorPower
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (n : V → ℕ)

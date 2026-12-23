@@ -169,9 +169,10 @@ shortened module path with the `QICLean/` prefix dropped — for example
 
 - `pr-ci.yml`, on every pull request: the source policies (`scripts/check_policies.sh`: the root
   import file, the import layers, at most 1000 lines per file), the declarations cited in the
-  blueprint (`scripts/blueprint_decls.py`), and the changed modules, which must compile without a
-  warning and in less than 50 seconds each (`scripts/build_changed.sh`, stopped after 25
-  minutes). It neither rebuilds the modules that import the changed ones nor compiles TeX.
+  blueprint and the paper-gap notes (`scripts/blueprint_decls.py`), and the changed modules, which
+  must compile without a warning and in less than 50 seconds each (`scripts/build_changed.sh`,
+  stopped after 25 minutes). It neither rebuilds the modules that import the changed ones nor
+  compiles TeX.
 - `pr-review.yml`: one model review once PR CI passes (`.github/prompts/review.md`).
 - `nightly.yml`: the full build, `checkdecls` for the cited declarations, and `blueprint.yml`,
   which publishes the site from `main`. Its build of `main` is the only writer of the Lean build

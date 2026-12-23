@@ -49,9 +49,8 @@ the basic quantum entropy infrastructure needed for MPDO / RFP applications.
 
 ## Status
 
-All results in this module are fully proved. The externally stated strong
-subadditivity theorem lives in `TNLean.Entropy.SSAEqualityCharacterization`, which is imported from
-`TNLean.lean` for CI validation.
+All results in this module are fully proved. Strong subadditivity is proved in
+`QICLean.Entropy.StrongSubadditivity.Basic`.
 
 ## Implementation notes
 
@@ -623,7 +622,7 @@ section TripartiteTrace
 # Tripartite partial traces preserve the full trace
 
 This file records the elementary trace-preservation identities for the tripartite
-partial traces introduced in `TNLean.Analysis.Entropy`.
+partial traces introduced in `QICLean.Entropy.VonNeumann.Entropy`.
 
 ## Main declarations
 

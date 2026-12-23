@@ -3,10 +3,10 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.StdSimplex
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
@@ -36,8 +36,6 @@ open Set FiniteDimensional Module
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-namespace TNLean
-
 /-- The barycentric map sending a weight vector `w` on the standard simplex and a
 family `g` of points to the convex combination `∑ i, w i • g i`. -/
 private noncomputable def baryMap (N : ℕ) (p : (Fin N → ℝ) × (Fin N → E)) : E :=
@@ -47,21 +45,6 @@ omit [FiniteDimensional ℝ E] in
 private theorem continuous_baryMap (N : ℕ) : Continuous (baryMap (E := E) N) := by
   unfold baryMap
   fun_prop
-
-/-- The probability vectors on a finite type form a closed set. -/
-theorem isClosed_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
-    IsClosed {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  simp only [Set.ofPred_and, Set.ofPred_forall]
-  exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
-    (isClosed_eq (by fun_prop) continuous_const)
-
-/-- The probability vectors on a finite type form a compact set. -/
-theorem isCompact_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
-    IsCompact {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset
-    isClosed_setOf_nonneg_sum_eq_one ?_
-  rintro w ⟨h0, h1⟩
-  exact ⟨h0, fun i ↦ (Finset.single_le_sum (fun j _ ↦ h0 j) (Finset.mem_univ i)).trans_eq h1⟩
 
 /-- **The convex hull of a compact set is compact** in a finite-dimensional real
 normed space.
@@ -79,12 +62,12 @@ theorem IsCompact.convexHull {s : Set E} (hs : IsCompact s) :
   set N : ℕ := finrank ℝ E + 1 with hN
   -- The compact domain: simplex weights paired with families of points in `s`.
   set K : Set ((Fin N → ℝ) × (Fin N → E)) :=
-    {w : Fin N → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} ×ˢ {g : Fin N → E | ∀ i, g i ∈ s} with hK
+    probabilitySimplex (Fin N) ×ˢ {g : Fin N → E | ∀ i, g i ∈ s} with hK
   have hKpi : {g : Fin N → E | ∀ i, g i ∈ s} = univ.pi (fun _ : Fin N => s) := by
     ext g; simp
   have hKcompact : IsCompact K := by
     rw [hK]
-    refine isCompact_setOf_nonneg_sum_eq_one.prod ?_
+    refine isCompact_probabilitySimplex.prod ?_
     rw [hKpi]
     exact isCompact_univ_pi fun _ => hs
   -- It suffices to identify the convex hull with the image of `K`.
@@ -140,4 +123,3 @@ theorem IsCompact.convexHull {s : Set E} (hs : IsCompact s) :
     rintro x ⟨⟨w, g⟩, ⟨hw, hg⟩, rfl⟩
     exact mem_convexHull_of_exists_fintype w g hw.1 hw.2 hg rfl
 
-end TNLean

@@ -47,9 +47,6 @@ noncomputable section
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
-
 /-! ### Explicit `SO⁺(1, 3)` elements -/
 
 theorem lorentz_conj_metric_isSpecialOrthochronousLorentz {L : Matrix (Fin 4) (Fin 4) ℝ}

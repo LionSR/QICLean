@@ -16,12 +16,12 @@ primitive real matrix `T` satisfying `T² = T³`, and the induced diagonal conju
 Case-I singleton-sector route:
 the paper's own citation-based step from primitivity and constant positive-power traces to
 a rank-one factorization is not valid in general (a counterexample is recorded in
-`QICLean/Archive/PerronFrobeniusRankOneCounterexample.lean` and
+TNLean, `TNLean/Archive/PerronFrobeniusRankOneCounterexample.lean`, and
 `docs/paper-gaps/cpgsv17_pf_rank_one.tex`); this file supplies the correct Perron-vector
 ingredient consumed by `trace_pow_similarity_diagonal`
-(`QICLean/MPS/MPDO/LemmaC5CaseI.lean`) for the corrected, source-faithful replacement
-argument, which instead exploits the tensor's normality hypothesis through the
-asymptotic overlap route.
+(TNLean, `TNLean/MPS/MPDO/CyclicActiveSector/LemmaC5CaseI.lean`) for the corrected,
+source-faithful replacement argument, which instead exploits the tensor's normality
+hypothesis through the asymptotic overlap route.
 
 The construction is elementary: `T² = T³` and primitivity already give (via
 `IsPrimitive.exists_pos_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three`) a positive rank-one

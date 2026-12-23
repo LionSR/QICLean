@@ -26,7 +26,7 @@ Chapter 7, Proposition 7.5, lines 279--280.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
-open Matrix Finset NormedSpace TNLean
+open Matrix Finset NormedSpace
 
 noncomputable section
 

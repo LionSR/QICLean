@@ -7,7 +7,7 @@ import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
 import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
 import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
 import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 import QICLean.Analysis.Parameter.RoughLowerCoefficient
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -28,8 +28,7 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 
 It also contains the following results.
 
-* `Matrix.regionalRoughLowerThree_decidableEqConfig`,
-  `Matrix.exists_replicaMetric_symProj_bandProduct_rough_lower_norm_three`: the rough lower
+* `Matrix.exists_replicaMetric_symProj_bandProduct_rough_lower_norm_three`: the rough lower
   comparison at fixed total band weight.
 -/
 
@@ -49,12 +48,6 @@ variable [∀ x, Fintype (β x)] [∀ x, DecidableEq (β x)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
-
-local instance regionalRoughLowerNorm_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance regionalRoughLowerNorm_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
 
 variable [∀ x, Nonempty (β x)] [Nonempty C] [Nonempty R]
 
@@ -285,9 +278,6 @@ variable (β : V → Type) [∀ x, Fintype (β x)] [∀ x, DecidableEq (β x)]
 variable [∀ x, Nonempty (β x)] (d : ℕ) [NeZero d]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β (Fin d)) (Fin d)
-
-local instance regionalRoughLowerThree_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
 
 /-- The rough lower estimate with coefficient three and total band weight
 four, on the same normalized inverse-power vector as the explicit estimate.

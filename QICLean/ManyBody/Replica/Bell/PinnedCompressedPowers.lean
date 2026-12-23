@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
 import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
@@ -22,8 +22,7 @@ original full family.
 
 ## Main results
 
-* `TensorPower.bellCompressedInverseNormConfigDecidableEq`,
-  `TensorPower.exists_replicaMetric_compressed_bell_inverse_norm_bound`: inverse powers in the
+* `TensorPower.exists_replicaMetric_compressed_bell_inverse_norm_bound`: inverse powers in the
   supplied symmetric coordinates.
 
 ## References
@@ -53,9 +52,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 local notation "ιe" => ManyBody.compressedSiteSpace β X R
-
-local instance bellPinnedCompressedPowersConfigDecidableEq (k : ℕ) : DecidableEq (Config k ι₀) :=
-  Fintype.decidablePiFintype
 
 /-- The ordered product of the actual compressed band means is positive
 and its real powers intertwine with the exterior product through the Bell
@@ -193,9 +189,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 local notation "ιe" => ManyBody.compressedSiteSpace β X R
-
-local instance bellCompressedInverseNormConfigDecidableEq (k : ℕ) : DecidableEq (Config k ι₀) :=
-  Fintype.decidablePiFintype
 
 /-- The cutoff inverse-norm estimate in the same supplied symmetric
 coordinates as the lower bound. The original full-family weights are

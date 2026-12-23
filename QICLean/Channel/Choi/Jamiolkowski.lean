@@ -28,7 +28,7 @@ rectangular CP decomposition (`ChoiRectangular.exists_four_isCPMap_complexCombin
 
 ## Design notes
 
-The existing TNLean definition `IsCPMap` uses the Kraus representation as
+The definition `IsCPMap` uses the Kraus representation as
 the *definition* of complete positivity. This file shows this is equivalent
 to positivity of the Choi matrix, via an explicit eigendecomposition.
 

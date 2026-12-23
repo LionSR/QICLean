@@ -80,20 +80,18 @@ theorem norm_apply_le_one_of_nonneg_le_one {n : Type*} [Finite n] [DecidableEq n
   rw [he, hn, hn, one_mul] at h
   exact h
 
-/-- The matrix unit `|a⟩⟨b| ⊗ I_{P₁}` on `P`. -/
+/-- The matrix unit `|a⟩⟨b| ⊗ I_{P₁}` on `P`; with `X` and `U` in place of `P₀` and `P₁`, the matrix
+unit `|x⟩⟨x'| ⊗ I_U` on `Y`. -/
 def unitP (a b : P₀) : Matrix (P₀ × P₁) (P₀ × P₁) ℂ := single a b 1 ⊗ₖ (1 : Matrix P₁ P₁ ℂ)
-
-/-- The matrix unit `|x⟩⟨x'| ⊗ I_U` on `Y`. -/
-def unitY (x x' : X) : Matrix (X × U) (X × U) ℂ := single x x' 1 ⊗ₖ (1 : Matrix U U ℂ)
 
 /-- Expansion of `h ⊗ I` in matrix units of `P₀ x`. -/
 theorem liftH_eq_sum (h : Matrix (P₀ × X) (P₀ × X) ℂ) :
     liftH (P₁ := P₁) (U := U) (F := F) h =
-      ∑ i, ∑ j, h i j • (liftP (unitP (P₁ := P₁) i.1 j.1) * liftY (unitY (U := U) i.2 j.2)) := by
+      ∑ i, ∑ j, h i j • (liftP (unitP (P₁ := P₁) i.1 j.1) * liftY (unitP (P₁ := U) i.2 j.2)) := by
   ext q q'
   obtain ⟨⟨p₀, p₁⟩, ⟨⟨x, u⟩, f⟩⟩ := q
   obtain ⟨⟨p₀', p₁'⟩, ⟨⟨x', u'⟩, f'⟩⟩ := q'
-  simp only [liftH, liftP, liftY, unitP, unitY, ← mul_kronecker_mul, Matrix.one_mul,
+  simp only [liftH, liftP, liftY, unitP, ← mul_kronecker_mul, Matrix.one_mul,
     Matrix.mul_one, submatrix_apply, regroup, kroneckerMap_apply, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul, single_apply, Matrix.one_apply, Fintype.sum_prod_type]
   simp only [ite_and, mul_ite, mul_one, mul_zero,
@@ -249,19 +247,10 @@ theorem unitP_contraction (a b : P₀) :
   rw [conjTranspose_single, star_one] at h ⊢
   exact kronecker_one_le_one h
 
-theorem unitY_contraction (x x' : X) :
-    unitY (U := U) x x' * (unitY x x')ᴴ ≤ 1 ∧ (unitY (U := U) x x')ᴴ * unitY x x' ≤ 1 := by
-  simp only [unitY, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
-    Matrix.one_mul]
-  refine ⟨kronecker_one_le_one (single_mul_conjTranspose_le_one x x'), ?_⟩
-  have h := single_mul_conjTranspose_le_one (n := X) x' x
-  rw [conjTranspose_single, star_one] at h ⊢
-  exact kronecker_one_le_one h
-
 theorem skewFun_eq_sum (h : Matrix (P₀ × X) (P₀ × X) ℂ) (z : ℂ) :
     skewFun θ h z = ∑ i, ∑ j, h i j * (star θ ⬝ᵥ
       ((liftP (cfcC (margP θ) (suppPowFun z) * unitP i.1 j.1 * cfcC (margP θ) (suppPowFun (-z))) *
-        liftY (cfcC (margY θ) (suppPowFun (-z)) * unitY i.2 j.2 *
+        liftY (cfcC (margY θ) (suppPowFun (-z)) * unitP i.2 j.2 *
           cfcC (margY θ) (suppPowFun z))) *ᵥ θ)) := by
   rw [skewFun, liftH_eq_sum]
   simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, sum_mulVec,
@@ -282,7 +271,7 @@ theorem norm_skewFun_le_of_strip (hθ : star θ ⬝ᵥ θ = 1) {h : Matrix (P₀
           rw [norm_mul, ← one_mul (1 : ℝ)]
           exact mul_le_mul (norm_apply_le_one_of_nonneg_le_one hh0 hh1 i j)
             (norm_skew_term_le θ hθ (unitP_contraction i.1 j.1).1 (unitP_contraction i.1 j.1).2
-              (unitY_contraction i.2 j.2).1 (unitY_contraction i.2 j.2).2 hw0 hw1)
+              (unitP_contraction i.2 j.2).1 (unitP_contraction i.2 j.2).2 hw0 hw1)
             (norm_nonneg _) zero_le_one
       _ = (Fintype.card (P₀ × X) : ℝ) ^ 2 := by simp [sq]
   rcases le_total 0 z.re with h0 | h0

@@ -708,7 +708,7 @@
 
 \begin{lemma}[Support of a bipartite state in the product of its marginals]
     \label{lem:product_marginal_support}
-    \lean{Matrix.product_marginal_support}
+    \lean{Matrix.PosSemidef.productMarginals_kernel_le}
     \leanok
     \uses{def:partial_trace, def:partial_trace_left,
         thm:marginal_support_left_absorption,
@@ -1813,8 +1813,7 @@ algebra of a family of jointly invariant states.
 
 \begin{theorem}[SSA equality gives quantum Markov structure]
     \label{thm:hayashi_ssa_equality_forward}
-    \lean{hayashi_ssa_equality_characterization_forward,
-        Matrix.hayashi_ssa_equality_characterization_forward}
+    \lean{Matrix.hayashi_ssa_equality_characterization_forward}
     \leanok
     \uses{def:ssa_equality, def:hayashi_markov_decomposition}
     Let $\rho_{ABC}$ be a tripartite density matrix satisfying

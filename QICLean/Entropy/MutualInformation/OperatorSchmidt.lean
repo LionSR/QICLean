@@ -67,7 +67,7 @@ theorem PosSemidef.eq_expansion_compression_of_kernel_le_of_mul_conjTranspose_eq
 
 end Matrix
 
-namespace TNLean
+namespace Entropy
 
 noncomputable section
 
@@ -267,7 +267,7 @@ theorem quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace
 
 end
 
-end TNLean
+end Entropy
 
 end SupportCompressedEntropy
 
@@ -283,7 +283,7 @@ The support coordinate spaces may both be zero-dimensional.
 
 ### Main declaration
 
-* `TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank`
+* `Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank`
   is the arbitrary-support whitened Choi estimate.
 -/
 
@@ -299,7 +299,7 @@ that basis change.
 
 ## Main declaration
 
-* `TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marginals_posDef`
+* `Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marginals_posDef`
   bounds the order-two sandwiched trace by ordinary operator-Schmidt rank when
   both marginals are positive definite.
 -/
@@ -309,7 +309,7 @@ open Matrix
 
 noncomputable section
 
-namespace TNLean
+namespace Entropy
 
 variable {α β : Type*} [Fintype α] [DecidableEq α]
   [Fintype β] [DecidableEq β]
@@ -445,7 +445,7 @@ theorem sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marg
     _ ≤ Matrix.operatorSchmidtRank ρ' := hbound
     _ = Matrix.operatorSchmidtRank ρ := by exact_mod_cast hOSR
 
-end TNLean
+end Entropy
 end
 
 end FaithfulMarginalWhitenedChoi
@@ -455,7 +455,7 @@ open Matrix
 
 noncomputable section
 
-namespace TNLean
+namespace Entropy
 
 variable {dA dB : ℕ}
 
@@ -524,7 +524,7 @@ theorem sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank
         ρc hρc hMarginals.1 hMarginals.2
     _ = Matrix.operatorSchmidtRank ρ := by exact_mod_cast hOSR
 
-end TNLean
+end Entropy
 
 end
 
@@ -578,29 +578,29 @@ theorem mutualInformation_le_log_operatorSchmidtRank
   have hker' : ∀ v : Fin (dA * dB) → ℂ, ω' *ᵥ v = 0 → ρ' *ᵥ v = 0 := by
     simpa only [ρ', ω'] using Matrix.mulVec_submatrix_support e hker
   have hrelative' :
-      quantumRelativeEntropy ρ' ω' ≤ Real.log (TNLean.sandwichedRenyiTwoTrace ρ' ω') :=
-    TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace
+      quantumRelativeEntropy ρ' ω' ≤ Real.log (Entropy.sandwichedRenyiTwoTrace ρ' ω') :=
+    Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace
       hρ' hω' hρtr' hωtr' hker'
   have hrelative :
-      quantumRelativeEntropy ρ ω ≤ Real.log (TNLean.sandwichedRenyiTwoTrace ρ ω) := by
+      quantumRelativeEntropy ρ ω ≤ Real.log (Entropy.sandwichedRenyiTwoTrace ρ ω) := by
     calc
       quantumRelativeEntropy ρ ω = quantumRelativeEntropy ρ' ω' :=
         (Matrix.quantumRelativeEntropy_submatrix_equiv
           hρ.1.isHermitian hω.isHermitian e).symm
-      _ ≤ Real.log (TNLean.sandwichedRenyiTwoTrace ρ' ω') := hrelative'
-      _ = Real.log (TNLean.sandwichedRenyiTwoTrace ρ ω) := congrArg Real.log
-        (TNLean.sandwichedRenyiTwoTrace_submatrix_equiv hω e)
+      _ ≤ Real.log (Entropy.sandwichedRenyiTwoTrace ρ' ω') := hrelative'
+      _ = Real.log (Entropy.sandwichedRenyiTwoTrace ρ ω) := congrArg Real.log
+        (Entropy.sandwichedRenyiTwoTrace_submatrix_equiv hω e)
   have hMI :
       _root_.mutualInformation ρ hρ.1.isHermitian = quantumRelativeEntropy ρ ω := by
     dsimp only [ω]
     symm
     exact quantumRelativeEntropy_product_marginals hρ.1
   rw [hMI]
-  let q := TNLean.sandwichedRenyiTwoTrace ρ ω
-  have hqnonneg : 0 ≤ q := TNLean.sandwichedRenyiTwoTrace_nonneg hρ.1 hω
+  let q := Entropy.sandwichedRenyiTwoTrace ρ ω
+  have hqnonneg : 0 ≤ q := Entropy.sandwichedRenyiTwoTrace_nonneg hρ.1 hω
   have hqle : q ≤ Matrix.operatorSchmidtRank ρ := by
     simpa only [q, ω] using
-      TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank
+      Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank
         ρ hρ.1
   have hρne : ρ ≠ 0 := by
     intro hzero

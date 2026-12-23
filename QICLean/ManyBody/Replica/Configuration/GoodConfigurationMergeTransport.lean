@@ -89,9 +89,7 @@ private theorem secondPair_intertwine (j : Fin 3)
 
 variable [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 
-local instance goodConfigurationMerge_decidableEqConfig :
-    DecidableEq (Config m ι) := Fintype.decidablePiFintype
-
+-- Instance search for the nested products below exceeds the default size limit otherwise.
 local instance goodConfigurationMerge_decidableEqCopies (j : Fin 5) :
     DecidableEq (Fin m → ι j) := Fintype.decidablePiFintype
 

@@ -751,7 +751,7 @@ theorem supportRelativeEntropyLeftRightIntegrand_eq_spectral
       hA.isHermitian.eigenvectorUnitary.prop, Matrix.one_mul]
     exact Unitary.coe_star_mul_self hB.isHermitian.eigenvectorUnitary
   have hcol (j : n) : ∑ i, P i j = 1 :=
-    TNLean.Klein.col_sum_normSq_eq_one hWcol j
+    KleinInequality.col_sum_normSq_eq_one hWcol j
   have htrace : (Matrix.trace B).re = ∑ i, ∑ j, β j * P i j := by
     have htr : (Matrix.trace B).re = ∑ j, β j := by
       rw [hB.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]

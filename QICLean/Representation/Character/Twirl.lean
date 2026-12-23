@@ -59,9 +59,7 @@ variable {G : Type u} [Group G] [Fintype G]
 variable {V : Type v} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
 variable (ρ : Representation ℂ G V)
 
-/-- The order of a finite group is invertible in `ℂ`. -/
-noncomputable local instance invertibleFintypeCardComplex' : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.2 Fintype.card_pos.ne')
+attribute [local instance] invertibleFintypeCardComplex
 
 omit [FiniteDimensional ℂ V] in
 /-- The character projector of a class function commutes with the representation:

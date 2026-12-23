@@ -13,7 +13,7 @@ This module is adapted from
 `zblore/csd-lean4` at commit
 `55ac6758832291c8b0fb94d78e10dc47b1cb8a06`, under the Apache License 2.0.
 The upstream single source file was split mechanically at semantic section
-boundaries, preserving declaration order, to satisfy TNLean's module-size policy.
+boundaries, preserving declaration order, to satisfy the module-size policy.
 Ordinary imports and public declarations replace the upstream module-system commands.
 Further adaptations are limited to formatting, explicit qualification, documentation, and
 style-linter compliance. Declaration order, theorem statements, and proof structure are

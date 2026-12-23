@@ -20,7 +20,7 @@ The trace criterion uses the actual functional calculus for every convex real fu
 
 open Matrix Finset
 
-namespace TNLean
+namespace Majorization
 
 variable {d : ℕ}
 
@@ -73,7 +73,7 @@ private theorem permUnitary_conj_diagonal (τ : Equiv.Perm (Fin d)) (x : Fin d �
   ext i j
   simp [submatrix_apply, diagonal_apply, Equiv.Perm.inv_def, τ.injective.eq_iff]
 
-end TNLean
+end Majorization
 
 namespace Matrix.IsHermitian
 
@@ -82,21 +82,21 @@ variable {d : ℕ} {ρ σ : Matrix (Fin d) (Fin d) ℂ}
 /-- `ρ` majorizes `σ` when the actual decreasing eigenvalue vectors satisfy Wolf Eq. (8.16).
 The eigenvalues are sorted by `VectorMajorized`, preserving every multiplicity. -/
 def Majorizes (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) : Prop :=
-  TNLean.VectorMajorized hσ.eigenvalues hρ.eigenvalues
+  Majorization.VectorMajorized hσ.eigenvalues hρ.eigenvalues
 
 /-- Wolf Theorem 8.7, clauses 1 and 2, in the stronger Hermitian form.
 Finite spectra allow every function on the real line in the functional calculus. -/
 theorem majorizes_iff_trace_convex (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
     hρ.Majorizes hσ ↔ ∀ f : ℝ → ℝ, ConvexOn ℝ Set.univ f →
       (cfc f σ).trace.re ≤ (cfc f ρ).trace.re := by
-  rw [Majorizes, TNLean.vectorMajorized_iff_sum_convex_le]
+  rw [Majorizes, Majorization.vectorMajorized_iff_sum_convex_le]
   simp only [hρ.cfc_eq, hσ.cfc_eq, ← RCLike.re_eq_complex_re,
     trace_cfc_eq_sum_re]
 
 /-- Wolf Theorem 8.7, implication 1 to 3: the finite unitary mixture is constructed
 from Birkhoff coefficients and the two actual eigenvector bases. -/
 theorem Majorizes.isRandomUnitaryImage {hρ : ρ.IsHermitian} {hσ : σ.IsHermitian}
-    (h : hρ.Majorizes hσ) : TNLean.IsRandomUnitaryImage ρ σ := by
+    (h : hρ.Majorizes hσ) : Majorization.IsRandomUnitaryImage ρ σ := by
   classical
   obtain ⟨M, hM, heig⟩ := h.exists_doublyStochastic
   obtain ⟨p, hp, htotal, hperm⟩ := exists_eq_sum_perm_of_mem_doublyStochastic hM
@@ -117,8 +117,8 @@ theorem Majorizes.isRandomUnitaryImage {hρ : ρ.IsHermitian} {hσ : σ.IsHermit
         Complex.ofReal_sum, Complex.ofReal_mul] using hi
     · simp [Matrix.sum_apply, Matrix.smul_apply, hij]
   let U (τ : Equiv.Perm (Fin d)) : Matrix.unitaryGroup (Fin d) ℂ :=
-    hσ.eigenvectorUnitary * TNLean.permUnitary τ * star hρ.eigenvectorUnitary
-  apply TNLean.randomUnitaryImage_of_fintype p U hp htotal
+    hσ.eigenvectorUnitary * Majorization.permUnitary τ * star hρ.eigenvectorUnitary
+  apply Majorization.randomUnitaryImage_of_fintype p U hp htotal
   change σ = ∑ τ, (p τ : ℂ) • Unitary.conjStarAlgAut ℂ _ (U τ) ρ
   calc
     σ = Unitary.conjStarAlgAut ℂ _ hσ.eigenvectorUnitary
@@ -129,12 +129,12 @@ theorem Majorizes.isRandomUnitaryImage {hρ : ρ.IsHermitian} {hσ : σ.IsHermit
       apply sum_congr rfl
       intro τ _
       congr 1
-      rw [← TNLean.permUnitary_conj_diagonal τ hρ.eigenvalues,
+      rw [← Majorization.permUnitary_conj_diagonal τ hρ.eigenvalues,
         ← Unitary.conjStarAlgAut_mul_apply]
       have hr := congrArg (Unitary.conjStarAlgAut ℂ _ (U τ)) hρ.spectral_theorem
       rw [← Unitary.conjStarAlgAut_mul_apply] at hr
       have hu : U τ * hρ.eigenvectorUnitary =
-          hσ.eigenvectorUnitary * TNLean.permUnitary τ := by
+          hσ.eigenvectorUnitary * Majorization.permUnitary τ := by
         simp [U, mul_assoc]
       rw [hu] at hr
       exact hr.symm
@@ -142,7 +142,7 @@ theorem Majorizes.isRandomUnitaryImage {hρ : ρ.IsHermitian} {hσ : σ.IsHermit
 /-- Wolf Theorem 8.7, implication 3 to 1. Diagonalizing the actual mixture
 produces the stochastic matrix whose entries are the weighted squared unitary entries. -/
 theorem majorizes_of_randomUnitaryImage (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian)
-    (hmix : TNLean.IsRandomUnitaryImage ρ σ) : hρ.Majorizes hσ := by
+    (hmix : Majorization.IsRandomUnitaryImage ρ σ) : hρ.Majorizes hσ := by
   classical
   obtain ⟨k, p, U, hp, htotal, heq⟩ := hmix
   let W (i : Fin k) : Matrix.unitaryGroup (Fin d) ℂ :=
@@ -175,8 +175,8 @@ theorem majorizes_of_randomUnitaryImage (hρ : ρ.IsHermitian) (hσ : σ.IsHermi
   let M : Matrix (Fin d) (Fin d) ℝ := ∑ i, p i • S i
   have hM : M ∈ doublyStochastic ℝ (Fin d) :=
     convex_doublyStochastic.sum_mem (fun i _ => hp i) htotal
-      (fun i _ => TNLean.unitary_normSq_mem_doublyStochastic (W i))
-  apply (TNLean.vectorMajorized_iff_exists_doublyStochastic _ _).mpr
+      (fun i _ => Majorization.unitary_normSq_mem_doublyStochastic (W i))
+  apply (Majorization.vectorMajorized_iff_exists_doublyStochastic _ _).mpr
   refine ⟨M, hM, ?_⟩
   have hentry (i : Fin k) (a : Fin d) :
       (Unitary.conjStarAlgAut ℂ _ (W i)
@@ -200,7 +200,7 @@ theorem majorizes_of_randomUnitaryImage (hρ : ρ.IsHermitian) (hσ : σ.IsHermi
 
 /-- Wolf Theorem 8.7, clauses 1 and 3, for arbitrary Hermitian matrices. -/
 theorem majorizes_iff_randomUnitaryImage (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
-    hρ.Majorizes hσ ↔ TNLean.IsRandomUnitaryImage ρ σ :=
+    hρ.Majorizes hσ ↔ Majorization.IsRandomUnitaryImage ρ σ :=
   ⟨Majorizes.isRandomUnitaryImage, hρ.majorizes_of_randomUnitaryImage hσ⟩
 
 end Matrix.IsHermitian

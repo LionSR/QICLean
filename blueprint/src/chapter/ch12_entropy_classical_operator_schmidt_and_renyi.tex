@@ -776,28 +776,6 @@
     $V_B^\dagger V_B=1$ identify the twice-transformed operator with $X$.
 \end{proof}
 
-\begin{theorem}[Support of a bipartite positive operator]
-    \label{thm:product_marginals_kernel}
-    \lean{Matrix.PosSemidef.productMarginals_kernel_le}
-    \leanok
-    Let $\rho_{AB}\succeq0$, with marginals $\rho_A$ and $\rho_B$. Then
-    \begin{align}
-        \ker(\rho_A\otimes\rho_B) & \subseteq\ker\rho_{AB}.
-        \notag
-    \end{align}
-    Equivalently, the support of $\rho_{AB}$ is contained in
-    $\supp(\rho_A)\otimes\supp(\rho_B)$. This remains valid when either
-    factor has dimension zero.
-\end{theorem}
-
-\begin{proof}\leanok
-    Let $P_A$ and $P_B$ be the support projections of the marginals. The two
-    right-absorption identities give
-    $\rho_{AB}(P_A\otimes P_B)=\rho_{AB}$. The support projection of
-    $\rho_A\otimes\rho_B$ is $P_A\otimes P_B$. Therefore every vector
-    annihilated by $\rho_A\otimes\rho_B$ is annihilated by $\rho_{AB}$.
-\end{proof}
-
 \begin{theorem}[Rank bound from the two marginals]
     \label{thm:rank_product_marginals}
     \lean{Matrix.PosSemidef.rank_le_rank_partialTraceRight_mul_rank_partialTraceLeft}
@@ -811,7 +789,7 @@
     No trace normalization is required, and either factor may have dimension zero.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:product_marginals_kernel}
+    \uses{lem:product_marginal_support}
     The kernel inclusion gives
     $\dim\ker(\rho_A\otimes\rho_B)\le\dim\ker\rho_{AB}$.
     By rank-nullity on the common ambient space,
@@ -1060,7 +1038,7 @@
 
 \begin{theorem}[Relative entropy under support compression]
     \label{thm:relative_entropy_support_compression}
-    \lean{TNLean.quantumRelativeEntropy_support_compression}
+    \lean{Entropy.quantumRelativeEntropy_support_compression}
     \leanok
     Let $\rho,\omega\in\MN{D}$ be positive semidefinite with
     $\ker\omega\subseteq\ker\rho$. Let $V:\C^k\to\C^D$ satisfy
@@ -1196,7 +1174,7 @@
 
 \begin{definition}[Order-two sandwiched trace functional]
     \label{def:sandwiched_renyi_two_trace}
-    \lean{TNLean.sandwichedRenyiTwoTrace}
+    \lean{Entropy.sandwichedRenyiTwoTrace}
     \leanok
     For square matrices $\rho$ and $\omega$ of the same size, define
     \begin{align}
@@ -1214,7 +1192,7 @@
 
 \begin{theorem}[Nonnegativity of the order-two functional]
     \label{thm:sandwiched_renyi_two_nonneg}
-    \lean{TNLean.sandwichedRenyiTwoTrace_nonneg}
+    \lean{Entropy.sandwichedRenyiTwoTrace_nonneg}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     If $\rho\succeq0$ and $\omega\succeq0$, then
@@ -1230,7 +1208,7 @@
 
 \begin{theorem}[Faithful cyclic form of the order-two functional]
     \label{thm:sandwiched_renyi_two_weighted}
-    \lean{TNLean.sandwichedRenyiTwoTrace_eq_weighted}
+    \lean{Entropy.sandwichedRenyiTwoTrace_eq_weighted}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     If $\omega\succ0$, then, for every square matrix $\rho$ of the same size,
@@ -1250,7 +1228,7 @@
 
 \begin{theorem}[Relative entropy bounded by the faithful order-two functional]
     \label{thm:relative_entropy_q2_posdef}
-    \lean{TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef}
+    \lean{Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho,\omega\in\MN{D}$ satisfy $\rho\succeq0$, $\omega\succ0$, and
@@ -1323,7 +1301,7 @@
 
 \begin{theorem}[Order-two sandwiched functional under support compression]
     \label{thm:sandwiched_renyi_two_support_compression}
-    \lean{TNLean.sandwichedRenyiTwoTrace_support_compression}
+    \lean{Entropy.sandwichedRenyiTwoTrace_support_compression}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho,\omega\in\MN{D}$ be positive semidefinite with
@@ -1346,7 +1324,7 @@
 
 \begin{theorem}[Reduction of the singular order-two comparison to the faithful case]
     \label{thm:relative_entropy_q2_faithful_reduction}
-    \lean{TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful}
+    \lean{Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho,\omega\in\MN{D}$ be positive semidefinite matrices of trace one
@@ -1381,7 +1359,7 @@
 
 \begin{theorem}[Relative entropy bounded by the support-restricted order-two functional]
     \label{thm:relative_entropy_q2_support}
-    \lean{TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace}
+    \lean{Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho,\omega\in\MN{D}$ be positive semidefinite matrices of trace one.
@@ -1542,7 +1520,7 @@
 
 \begin{theorem}[Unitary invariance of the order-two functional]
     \label{thm:sandwiched_renyi_two_unitary_invariance}
-    \lean{TNLean.sandwichedRenyiTwoTrace_conj_unitary}
+    \lean{Entropy.sandwichedRenyiTwoTrace_conj_unitary}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\omega\succeq0$, let $\rho$ be a square matrix of the same size, and
@@ -1564,7 +1542,7 @@
 
 \begin{theorem}[Reindexing invariance of the order-two functional]
     \label{thm:sandwiched_renyi_two_submatrix_equiv}
-    \lean{TNLean.sandwichedRenyiTwoTrace_submatrix_equiv}
+    \lean{Entropy.sandwichedRenyiTwoTrace_submatrix_equiv}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho$ be a square matrix and let $\omega\succeq0$ have the same finite
@@ -1585,7 +1563,7 @@
 
 \begin{theorem}[Faithful marginal whitening bound]
     \label{thm:sandwiched_renyi_two_osr_faithful}
-    \lean{TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marginals_posDef}
+    \lean{Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marginals_posDef}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho_{AB}\succeq0$ have positive definite marginals $\rho_A$ and
@@ -1618,7 +1596,7 @@
 
 \begin{theorem}[Marginal-support whitening bound]
     \label{thm:sandwiched_renyi_two_osr_support}
-    \lean{TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank}
+    \lean{Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank}
     \leanok
     \uses{def:sandwiched_renyi_two_trace}
     Let $\rho_{AB}\succeq0$ be any finite-dimensional bipartite operator. Then
@@ -1633,7 +1611,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:sandwiched_renyi_two_osr_faithful, thm:sandwiched_renyi_two_support_compression, thm:product_marginals_kernel, thm:operator_schmidt_rank_marginal_support_compression, thm:faithful_marginals_support_compression}
+    \uses{thm:sandwiched_renyi_two_osr_faithful, thm:sandwiched_renyi_two_support_compression, lem:product_marginal_support, thm:operator_schmidt_rank_marginal_support_compression, thm:faithful_marginals_support_compression}
     Compress both factors simultaneously to the supports of $\rho_A$ and
     $\rho_B$. The compressed marginals are positive definite by
     Theorem~\ref{thm:faithful_marginals_support_compression}, even when a
@@ -1664,7 +1642,7 @@ logarithmic divergence, or a comparison with relative entropy.
 
 \begin{definition}[Total sandwiched R\'enyi trace]
     \label{def:sandwiched_renyi_trace}
-    \lean{TNLean.sandwichedRenyiTrace}
+    \lean{Entropy.sandwichedRenyiTrace}
     \leanok
     For square complex matrices $\rho$ and $\omega$ and every $\alpha\in\R$,
     set
@@ -1688,7 +1666,7 @@ logarithmic divergence, or a comparison with relative entropy.
 
 \begin{theorem}[Nonnegativity on the faithful domain]
     \label{thm:sandwiched_renyi_trace_nonneg}
-    \lean{TNLean.sandwichedRenyiTrace_nonneg}
+    \lean{Entropy.sandwichedRenyiTrace_nonneg}
     \leanok
     \uses{def:sandwiched_renyi_trace}
     If $\rho\geq0$ and $\omega>0$, then, for every $\alpha\in\R$,
@@ -1707,7 +1685,7 @@ logarithmic divergence, or a comparison with relative entropy.
 
 \begin{theorem}[Order-one sandwiched trace]
     \label{thm:sandwiched_renyi_trace_one}
-    \lean{TNLean.sandwichedRenyiTrace_one}
+    \lean{Entropy.sandwichedRenyiTrace_one}
     \leanok
     \uses{def:sandwiched_renyi_trace}
     If $\rho\geq0$ and $\omega>0$, then
@@ -1726,7 +1704,7 @@ logarithmic divergence, or a comparison with relative entropy.
 
 \begin{theorem}[Order-two sandwiched trace]
     \label{thm:sandwiched_renyi_trace_two}
-    \lean{TNLean.sandwichedRenyiTrace_two}
+    \lean{Entropy.sandwichedRenyiTrace_two}
     \leanok
     \uses{def:sandwiched_renyi_trace, def:sandwiched_renyi_two_trace}
     If $\rho\geq0$ and $\omega>0$, then
@@ -1759,9 +1737,9 @@ logarithmic divergence, or a comparison with relative entropy.
     operator-Schmidt rank is the ordinary operator-Schmidt rank.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:product_marginals_kernel, thm:sandwiched_renyi_two_submatrix_equiv, thm:relative_entropy_q2_support, thm:sandwiched_renyi_two_nonneg, thm:sandwiched_renyi_two_osr_support, thm:operator_schmidt_rank_pos}
+    \uses{lem:product_marginal_support, thm:sandwiched_renyi_two_submatrix_equiv, thm:relative_entropy_q2_support, thm:sandwiched_renyi_two_nonneg, thm:sandwiched_renyi_two_osr_support, thm:operator_schmidt_rank_pos}
     Set $\omega=\rho_A\otimes\rho_B$. The marginals are positive semidefinite,
-    $\tr\omega=1$, and Theorem~\ref{thm:product_marginals_kernel} gives
+    $\tr\omega=1$, and Lemma~\ref{lem:product_marginal_support} gives
     $\ker\omega\subseteq\ker\rho_{AB}$. Reindex the product basis by a single
     finite coordinate set. Lemma~\ref{lem:relative_entropy_submatrix_equiv} and
     Theorem~\ref{thm:sandwiched_renyi_two_submatrix_equiv} preserve the two

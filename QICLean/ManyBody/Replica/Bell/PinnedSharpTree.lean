@@ -34,34 +34,6 @@ noncomputable section
 
 namespace TensorPower
 
-local instance sharpTreeRegionDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) : DecidableEq (ManyBody.RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance sharpTreeSiteDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (f : Option (Option V)) :
-    DecidableEq (addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) := by
-  cases f with
-  | none => exact (inferInstance : DecidableEq (Fin E.card))
-  | some f =>
-    cases f with
-    | none => exact (inferInstance : DecidableEq E)
-    | some v => exact (inferInstance : DecidableEq (β v))
-
-local instance sharpTreeConfigDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card))) := by
-  let instCopy : DecidableEq ((f : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) :=
-    @Fintype.decidablePiFintype _ _ (sharpTreeSiteDecidableEq β X E) inferInstance
-  exact @Fintype.decidablePiFintype _ _ (fun _ ↦ instCopy) inferInstance
-
 variable {V : Type} [Fintype V] [DecidableEq V]
   (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 

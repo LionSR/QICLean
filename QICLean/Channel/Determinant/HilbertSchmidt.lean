@@ -335,12 +335,9 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
         (Td (Matrix.stdBasis ℂ (Fin d) (Fin d) ij))ᴴ := by
   let e : Fin d × Fin d → MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d)
   set L : Fin r → MatrixAlg d := fun i => (K i)ᴴ with hL_def
-  have hTd_kraus : ∀ X, Td X = Kraus.map L X := by
-    intro X
+  have hTd_kraus : ∀ X, Td X = Kraus.map L X := fun X => by
     simp only [Kraus.map, hL_def, hTd, conjTranspose_conjTranspose]
-  have hL_unital : Kraus.IsUnital L := by
-    change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
-    simp only [conjTranspose_conjTranspose, hK_tp]
+  have hL_unital : Kraus.IsUnital L := Kraus.isUnital_conjTranspose hK_tp
   have hdet_Td : ‖channelDet Td‖ = 1 :=
     heisenberg_dual_det_eq_one (d := d) hdet K hK Td hTd
   have hgap_psd : ∀ ij : Fin d × Fin d,
@@ -420,15 +417,10 @@ private theorem heisenberg_dual_basis_commute [NeZero d]
     ∀ (ij : Fin d × Fin d) (a : Fin r),
       Matrix.stdBasis ℂ (Fin d) (Fin d) ij * K a =
         K a * Td (Matrix.stdBasis ℂ (Fin d) (Fin d) ij) := by
-  -- TODO(reorganize/513): factor out the shared `L`/`hTd_kraus`/`hL_unital` setup
-  -- instead of reconstructing it here and in `heisenberg_dual_ks_eq_stdBasis`.
   set L : Fin r → MatrixAlg d := fun i => (K i)ᴴ with hL_def
-  have hTd_kraus : ∀ X, Td X = Kraus.map L X := by
-    intro X
+  have hTd_kraus : ∀ X, Td X = Kraus.map L X := fun X => by
     simp only [Kraus.map, hL_def, hTd, conjTranspose_conjTranspose]
-  have hL_unital : Kraus.IsUnital L := by
-    change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
-    simp only [conjTranspose_conjTranspose, hK_tp]
+  have hL_unital : Kraus.IsUnital L := Kraus.isUnital_conjTranspose hK_tp
   intro ij
   let e : MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d) ij
   let es : MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d) (ij.2, ij.1)

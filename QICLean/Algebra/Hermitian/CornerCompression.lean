@@ -810,9 +810,7 @@ variable {D m : ℕ}
 /-- If a finite family of orthogonal projections sums to the identity, then
 distinct projections are orthogonal: `P i * P j = 0` for `i ≠ j`.
 
-This is the `Pairwise` packaging of
-`orthogonalProjection_mul_eq_zero_of_sum_eq_one` from
-`TNLean/Channel/Irreducible/Basic.lean`. -/
+This is `orthogonalProjection_mul_eq_zero_of_sum_eq_one`, stated with `Pairwise`. -/
 theorem pairwise_mul_zero_of_orthogonalProjection_sum_one
     (P : Fin m → MatrixAlg D)
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))

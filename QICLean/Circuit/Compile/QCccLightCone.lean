@@ -28,7 +28,7 @@ exactly (and up to `ε ‖A‖ ‖B‖ (1 + 2‖ρ‖₁ + ε)` under trace-norm
 (`piKronecker`) and site-product (`reindexAlgEquiv ... (piKronecker ...)`) unit-trace inputs.
 
 The second half of the module provides the two single-block `QCcc` structural tools used in
-`QICLean.Circuit.Compile.QCccLightConeSeparation` to refute correlation factorization in the
+`QICLean.Circuit.Protocol.QCccLightConeSeparation` to refute correlation factorization in the
 presence of classical feedforward and to establish strict `QCcc` vs. non-adaptive phase
 separation:
 

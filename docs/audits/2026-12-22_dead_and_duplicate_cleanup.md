@@ -15,7 +15,9 @@
   by the linters were fixed.
 - A second pass removed 87 further copies and 100 option lines, split the 21 proofs that switched
   off `linter.longDeclaration`, and gave every module a standard copyright header.
-- Net change in Lean sources: 542 files, +7,733/−13,835 lines, a reduction of 6,102.
+- A third pass emptied the namespace `TNLean`, removed second names of the same theorem and
+  the import cycles between directories, and corrected stale references.
+- Net change in Lean sources: 709 files, +8,686/−15,519 lines, a reduction of 6,833.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
@@ -215,6 +217,74 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
   All now have the standard header. Statements about the origin of a file, such as the list of
   proofs adapted from openai/math in `Probability/Gaussian/Basic.lean`, moved unchanged into a
   Provenance section of the module docstring.
+
+## Third pass
+
+- **The `TNLean` namespace.** 142 declarations were still in the namespace `TNLean`, left from
+  the extraction of this library. TNLean's Lean sources use none of them. They moved as follows:
+  the five modules on vector majorization and doubly substochastic matrices to `Majorization`;
+  `TNLean.Klein` to `KleinInequality`; `TNLean.RelativeEntropyConvexity` to
+  `RelativeEntropyConvexity`; the sandwiched Rényi traces and `RelativeModularHalfMoment` to
+  `Entropy`; `trace_rpow_concave` and `trace_rpow_convex` to `Matrix`; `MatrixCLM` and
+  `IsCompact.convexHull` to the root.
+- **Copies found by comparing statements.** `Matrix.frobenius_norm_sq_eq_sum`, proved in five
+  modules, is in `Algebra/Matrix/MatrixAux.lean`. The probability simplex, defined in five modules,
+  is `probabilitySimplex` in `Analysis/Optimization/ProbabilitySimplex.lean`. `Wolf.QubitMatrix`
+  and `Wolf.QubitMap` are stated once, in `Channel/LorentzNormalForm/QubitNormalForm.lean`.
+- **Second names of a theorem.** These are gone, with the surviving name on the right:
+
+  | Removed | Kept |
+  |---------|------|
+  | `hayashi_ssa_equality_characterization_forward` (root), `Entropy.exists_quantumMarkovDecomposition_of_ssaEquality` | `Matrix.hayashi_ssa_equality_characterization_forward` |
+  | `Entropy.isSSAEquality_of_quantumMarkovDecomposition` | `hayashi_ssa_equality_characterization_reverse` |
+  | `Matrix.product_marginal_support`, `mulVec_eq_zero_of_kronecker_marginals_mulVec_eq_zero` | `Matrix.PosSemidef.productMarginals_kernel_le` |
+  | `Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one` | `Matrix.nonempty_of_trace_eq_one` |
+  | `ProjectiveRepresentation.norm_factorSystem` | `ProjectiveRepresentation.norm_factor_eq_one_of_unitary` |
+  | `ProjectiveRepresentation.circlePhaseInclusion_eq` | `ProjectiveRepresentation.circlePhaseInclusion_eq_of_unitary` |
+  | `Entropy.ConditionalSkew.unitY`, `Entropy.ConditionalSkew.unitY_contraction` | `unitP` and its lemma |
+
+- **Further unused declarations.** `Entropy.abs_re_inner_sub_conj_localLift_le` and
+  `Entropy.abs_re_inner_sub_chain_conj_le` (`ManyBody/Entropy/Filter/ChainEnergy`),
+  `Kraus.gauged_intertwining_core` (`Kraus/MixedMap/GaugeConstruction`) and
+  `Matrix.posSemidef_of_kernel_lift`. The first two were cited by one blueprint lemma that nothing
+  used; it is gone as well.
+- **Local instances.** About 85 local `DecidableEq` instances on configuration spaces in
+  `ManyBody/Replica` and `Representation/Replica` restated what instance search finds. The few
+  that remain are on nested products where the search exceeds its size limit.
+- **References.** Module docstrings named about 55 modules by their path before the extraction or
+  before a later move; they now name the present module. Notes on the origin of a file keep the
+  old path, since it refers to TNLean at the stated commit.
+- **Paper-gap notes.** `scripts/blueprint_decls.py` now also checks the declarations that
+  `docs/paper-gaps/*.tex` cite; TNLean's script already did. About twenty notes cited declarations
+  or modules under former names and were corrected. Issue and pull-request numbers of TNLean linked
+  to this repository; they now link to TNLean. `cpsv16_unit_weight_rfp_scale_tension` and
+  `cpsv16_zcl_canonical_form_normalization` still called the implication (ii)⇒(iv) of Theorem 4.9 of
+  arXiv:1606.00608 open, although `cpgsv17_pf_rank_one` records its counterexample; the three notes
+  now agree.
+- **Import cycles between directories.** The import check kept a list of five directories whose
+  subdirectories imported each other in a cycle: `Circuit/Party`, `Circuit/Party/Compression`,
+  `ManyBody/Entropy`, `ManyBody/Replica` and `ManyBody/Sites`. The list is gone, and a cycle is now
+  an error in every directory. These modules moved:
+
+  | From | To |
+  |------|----|
+  | `Circuit/Party/Original/Basic` | `Circuit/Party/Syntax/OriginalCircuit` |
+  | `Circuit/Party/Compression/SourceSampling/Approximation` | `Circuit/Party/Compression/SamplingTheorem` |
+  | `ManyBody/Sites/Dyadic/DistanceLayers` | `ManyBody/Sites/Template/DistanceLayers` |
+  | `ManyBody/Entropy/Typical/PlaneMarginalTails` | `ManyBody/Entropy/Filter/PlaneMarginalTails` |
+  | `ManyBody/Replica/Metric/RegionalReplicaMetric`, `…/RegionalReplicaMetricRegions` | `ManyBody/Replica/Configuration/…` |
+  | `ManyBody/Replica/Symbol/CoherentLog` | `Representation/Coherent/CoherentLog` |
+  | `ManyBody/Replica/Symbol/CoherentMeasure` | `Representation/Coherent/SphereMeasure` |
+
+  Seven lemmas on label observables moved from `ManyBody/Replica/Metric` to
+  `Representation/Permutation`, and `symDim` and `realCoherentIntegral` to
+  `Representation/Coherent/Measure`: none of them mentions sites. `Channel/Semigroup/LindbladForm/
+  TraceBridge` is now `TracePreservation`.
+- **Comments on the origin of a notion.** About twenty modules called notions of this library
+  TNLean's. They now name the module that defines the notion.
+- **Layer document.** `docs/library_layers.md` listed module counts of November, of which nine in
+  ten were out of date, and the history of the reorganization. It now describes the present
+  directories only.
 
 ## Kept although unused
 

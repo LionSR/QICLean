@@ -22,9 +22,9 @@ Its kernel consists exactly of scalar matrices, so the maximally mixed qubit
 state spans the kernel and is fixed by the exponential semigroup.
 
 The final theorem is deliberately assumption-driven. Its `hDecay` hypothesis
-is the CMLSI/relative-entropy-decay input which is not yet available in TNLean,
+is the CMLSI/relative-entropy-decay input which is not yet available in QICLean,
 and `hPinsker` is the quantum Pinsker input. The distance itself is the matrix
-Schatten one-norm, rather than TNLean's ambient operator norm.
+Schatten one-norm, rather than the ambient operator norm.
 
 ## References
 

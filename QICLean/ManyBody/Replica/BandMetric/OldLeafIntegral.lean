@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
 import QICLean.ManyBody.Replica.BandMetric.Energy
 import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.Representation.Coherent.SphereMeasure
 import QICLean.Channel.OperatorMean.ErrorFourier
 
 /-!

@@ -72,7 +72,8 @@ Define the doubled-index completely positive transfer map by
     &=\sum_{i,j}M^{ij}X(M^{ij})^\ast.
     \label{eq:zcl_doubled_transfer_definition}
 \end{align}
-The older Lean definition \leanid{MPOTensor.IsZCL} instead requires
+The predicate \leanid{MPSTensor.IsTransferIdempotent}, applied to $M$ as a
+tensor on the doubled physical index, instead requires
 \begin{align}
     \mathcal E_M\circ\mathcal E_M
     &=\mathcal E_M.
@@ -82,14 +83,14 @@ This is literal idempotence of the doubled-index completely positive transfer
 map, not the transfer drawn in Definition~4.2 of
 Ref.~\cite{Cirac2016MPDO_arXiv}. The source first contracts the two physical
 legs and then squares $\mathcal T_M$ from
-Eq.~(\ref{eq:zcl_physical_trace_transfer}). Thus the older predicate is not
+Eq.~(\ref{eq:zcl_physical_trace_transfer}). Thus this predicate is not
 merely an unnormalized version of the source condition; it concerns a
 different transfer object. Even up to scalar normalization, idempotence of
 $\mathcal E_M$ classifies tensors through the doubled-index MPS transfer rather
 than through the MPDO ZCL diagram.
 
 \paragraph{Classification: resolved definition drift.}
-The older formal predicate records doubled-index CP-transfer idempotence,
+An earlier formal definition of ZCL was doubled-index CP-transfer idempotence,
 whereas the source definition uses the physical-trace transfer. The source
 definition is now formalized by
 \leanid{MPOTensor.IsPhysicalTraceIdempotent}, whose equation characterization
@@ -104,7 +105,7 @@ scale-invariant up-to-scalar relation. It is distinct from both the paper's
 literal diagram and the doubled-index predicate.
 
 The development witnesses this deviation through
-\leanid{MPOTensor.exists_isLocalPurificationRFP_not_isZCL}. Take
+\leanid{MPOTensor.exists_isPRFP_not_isTransferIdempotent}. Take
 $d=d_K=2$, $D'=D=1$, and
 \begin{align}
     A
@@ -155,34 +156,29 @@ satisfies
     &\ne\mathcal E_M.
     \label{eq:zcl_maximally_mixed_doubled_failure}
 \end{align}
-Thus literal \leanid{MPOTensor.IsZCL} fails. The witness exposes the wrong
+Thus the doubled-index idempotence fails. The witness exposes the wrong
 transfer object, not merely a missing scalar normalization.
 
-\section{Consequence and elimination plan}
+\section{Consequence}
 
 The source implication
 $\mathrm{PRFP}\Rightarrow\mathrm{ZCL}$ at
 \path{Papers/1606.00608/MPDO-22-12-17-2.tex:777} in
-Ref.~\cite{Cirac2016MPDO_arXiv} cannot be represented by
-\leanid{MPOTensor.IsZCL}: the source implication controls $\mathcal T_M$,
-whereas that predicate controls $\mathcal E_M$. After this definition drift is
-repaired, the printed implication to literal physical-trace idempotence is
-itself refuted by
-\leanid{MPOTensor.exists_isPRFP_isMPDO_physTraceTransfer_ne_zero_not_isPhysicalTraceIdempotent}.
-Its witness satisfies global PRFP and MPDO positivity with
-\begin{align}
-    \mathcal T_M
-    &\ne0,
-    \label{eq:zcl_prfp_witness_nonzero_transfer}\\
-    \mathcal T_M^2
-    &\ne\mathcal T_M.
-    \label{eq:zcl_prfp_witness_not_idempotent}
-\end{align}
-The stronger failure of the scale-invariant relation remains a separate
-project result.
+Ref.~\cite{Cirac2016MPDO_arXiv} cannot be represented by doubled-index
+idempotence: the source implication controls $\mathcal T_M$, whereas that
+condition controls $\mathcal E_M$. With the one-site purification of source
+lines~744--747 as part of the definition of PRFP, the literal implication
+$\mathcal T_M^2=\mathcal T_M$ is
+\leanid{MPOTensor.IsPRFP.isPhysicalTraceIdempotent}, and the equivalence of
+clauses (i) and (ii) of Theorem~4.4 is
+\leanid{MPOTensor.isPRFP_iff_isLPDO_and_physTraceTransfer_sq}. Equality of the
+generated density operators alone does not suffice: the implication
+(iii)$\Rightarrow$(ii) is refuted by
+\leanid{MPOTensor.exists_isLPDO_mpo_eq_productProjector_not_isPhysicalTraceIdempotent},
+as explained in the TNLean note
+\url{https://sirui-lu.com/TNLean/paper-gaps/cpsv16_purification_rfp_definition.pdf}.
 
-Two normalization conventions remain useful for corrected restricted
-theorems:
+Two normalization conventions are used in the theorems below:
 \begin{enumerate}
     \item The source ZCL transfer uses
     $\mathcal T_M=\sum_iM^{ii}$ and allows scalar normalization at the level of
@@ -209,8 +205,8 @@ The source definition and the scale-invariant relation are now both
 formalized. The declaration
 \leanid{MPOTensor.IsPhysicalTraceIdempotent} records the literal fixed-tensor
 diagram, \leanid{MPOTensor.IsSourceZCL} records the nonzero up-to-scalar
-relation, and \leanid{MPOTensor.IsZCL} retains the doubled-index CP-transfer
-condition. These predicates must remain distinct.
+relation, and \leanid{MPSTensor.IsTransferIdempotent} records the doubled-index
+CP-transfer condition. These predicates must remain distinct.
 
 For the renormalization condition in Definition~4.1 of
 Ref.~\cite{Cirac2016MPDO_arXiv}, Proposition~\texttt{propsimple} is now proved
@@ -231,13 +227,13 @@ The horizontal source-facing specialization uses
 \leanid{MPOTensor.isSAL_of_isRFPViaTS}. The corresponding
 \leanid{MPOTensor.IsSourceZCL} conjunction is again only a convenience result.
 Positivity alone admits the zero tensor, so the trace condition cannot be
-omitted. The printed global PRFP equivalence is refuted; the local-purification
-equivalences remain valid only under their stated tensor-level restriction.
+omitted.
 
 In Theorem~4.9 of Ref.~\cite{Cirac2016MPDO_arXiv}, the literal implication
 (iv)$\Rightarrow$(v) is refuted by the unequal repeated-copy example described
-below. The source route (ii)$\Rightarrow$(v) remains unproved after the
-ZCL-derived common-weight reduction.
+below. The source route (ii)$\Rightarrow$(iv)$\Rightarrow$(v) also breaks at
+its first step, as explained in
+\path{docs/paper-gaps/cpgsv17_pf_rank_one.tex}.
 
 \paragraph{Amendment for the fixed-tensor implication in Theorem~4.9.}
 The first convention is scale invariant at the level of the generated state
@@ -318,9 +314,9 @@ representative. The maximally mixed witness has $\mathcal T_M=1$ and is
 therefore classified as ZCL by the source transfer, whereas the doubled-index
 condition excludes it.
 
-\paragraph{The correction is to ZCL, not to the doubled-index ZCL predicate.}
+\paragraph{The correction is to ZCL, not to doubled-index idempotence.}
 The doubled-index transfer map $\mathcal E_M$ remains the object used by
-\leanid{MPOTensor.IsZCL} and by the transfer-map formulation of the fusion and
+\leanid{MPSTensor.IsTransferIdempotent} and by the transfer-map formulation of the fusion and
 algebra statements. It must not be identified with the source ZCL diagram.
 Literal physical-trace idempotence implies normalized ZCL only together with
 $\mathcal T_M\ne0$, or an equivalent generated-MPDO nondegeneracy assumption.
@@ -358,7 +354,7 @@ Nondegeneracy of the trace pairing yields
 Eq.~(\ref{eq:zcl_literal_physical_idempotence}). Together with
 $\mathcal T_M\ne0$, this implies
 \leanid{MPOTensor.IsSourceZCL}. The explicit nonzero hypothesis is necessary
-because the bare predicate \leanid{IsRFPViaTS} omits the source's standing
+because the bare predicate \leanid{MPOTensor.IsRFPViaTS} omits the source's standing
 canonical-form and normalized-MPDO assumptions.
 
 \paragraph{Effect on the purification witness.}
@@ -390,11 +386,11 @@ Definition~4.2 conclusion
 follows directly from Definition~4.1 in
 \leanid{MPOTensor.physTraceTransfer_sq_of_isRFPViaTS}. The broader
 scale-invariant relation is recorded by \leanid{MPOTensor.IsSourceZCL}, while
-\leanid{MPOTensor.IsZCL} concerns a different doubled-index transfer and is
-not used as the source's ZCL clause. The doubled-index results in
-\path{FusionIsometries.lean}, \path{AlgebraStructure.lean}, and
-\path{CommutingFormBridge.lean} survive only as separately scoped conditional
-helpers. None is a relocated proof of Theorem~4.9.
+\leanid{MPSTensor.IsTransferIdempotent} concerns a different doubled-index
+transfer and is not used as the source's ZCL clause. The doubled-index results in
+\path{TNLean/MPS/MPDO/RFP/FusionIsometries.lean} and
+\path{TNLean/MPS/MPDO/RFP/AlgebraStructure.lean} are separately scoped
+conditional statements. None is a relocated proof of Theorem~4.9.
 
 The normal Case-I structural conclusion is proved by
 \leanid{MPOTensor.exists_physicalSectorFactorization_rank_one_coefficients_of_isSAL_of_literal_ZCL}.
@@ -405,27 +401,31 @@ Ref.~\cite{Cirac2016MPDO_arXiv} twice, as observed at source
 lines~1821--1825, and transports them back to the original physical
 coordinates.
 
-The remaining obligations belong to the stronger route from condition~(ii) of
-Theorem~4.9 in Ref.~\cite{Cirac2016MPDO_arXiv}. First, the Case-II argument
-needs a replacement for the false claim that coefficient absorption preserves
-normality. This is the \emph{missing statement} in the
-(ii)$\Rightarrow$(iv) node and is analyzed in
+The route from condition~(ii) of Theorem~4.9 in
+Ref.~\cite{Cirac2016MPDO_arXiv} has the following status. The Case-II argument
+claims that coefficient absorption preserves normality. This claim is false,
+and so is its conclusion that every absorbed representative has the structure
+of condition~(iv):
+\leanid{MPOTensor.NeighboringTraceObstructionAmbientCounterexample.%
+printed_theorem49_ii_to_iv_is_false}. The analysis is in
 \path{docs/paper-gaps/cpgsv17_pf_rank_one.tex}.
 
-Second, the Case-II argument at lines~1646--1665 of
-Ref.~\cite{Cirac2016MPDO_arXiv} uses literal ZCL to make repeated-copy weights
+The other steps of the argument hold. Lines~1646--1665 of
+Ref.~\cite{Cirac2016MPDO_arXiv} use literal ZCL to make repeated-copy weights
 independent of the copy label and absorb their common value. Lemma~C.10 is
 linked exactly by
 \leanid{MPOTensor.weight_copy_independent_of_isPhysicalTraceIdempotent}, with
 its simple-canonical existential form supplied by
 \leanid{MPOTensor.IsSimpleCanonicalForm.exists_weight_copy_independent_of_isPhysicalTraceIdempotent}.
 Both results follow directly from the literal weighted-block equation. The
-older \leanid{IsSourceZCL} declarations remain separate scale-invariant
-generalizations and are no longer used as source nodes. After this
-normalization, the Proposition~C.7 channel pairs must still be combined,
-using the mutually orthogonal outer physical supports, into a single pair of
-trace-preserving completely positive maps. This is the \emph{missing
-statement} in the (ii)$\Rightarrow$(v) node.
+older \leanid{MPOTensor.IsSourceZCL} declarations remain separate scale-invariant
+generalizations and are no longer used as source nodes. When the factorizations
+of condition~(iv) are supplied as a hypothesis, the Proposition~C.7 channel
+pairs combine, through the mutually orthogonal outer physical supports, into a
+single pair of trace-preserving completely positive maps:
+\leanid{MPOTensor.%
+blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports}.
+Whether (ii)$\Rightarrow$(v) holds by another argument is not decided.
 
 By contrast, the raw implication (iv)$\Rightarrow$(v) is not a remaining
 assembly problem. It is a refuted \emph{unfaithful statement}, and treating
@@ -433,8 +433,7 @@ the one-factorization result as though outer-sector assembly would prove it is
 \emph{proof-path drift}. The hidden use of ZCL through
 \texttt{lemmus} in the proof of \texttt{prop3to4} in
 Ref.~\cite{Cirac2016MPDO_arXiv} is a separate instance of the same proof-path
-drift. The former doubled-index theorem was removed rather than renamed. None
-of the surviving gaps is a doubled-index bridge or a change of terminology.
+drift. The former doubled-index theorem was removed rather than renamed.
 
 \bibliographystyle{alpha}
 \bibliography{references}

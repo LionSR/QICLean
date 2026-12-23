@@ -24,7 +24,7 @@ dimension conventions are documented in
 `docs/paper-gaps/wolf_theorem67_positive_iterates.tex`.
 -/
 
-open Filter Matrix TNLean
+open Filter Matrix
 open scoped Topology Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 
 noncomputable section

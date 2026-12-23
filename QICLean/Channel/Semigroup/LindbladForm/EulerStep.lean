@@ -275,7 +275,7 @@ end ChoiCCP
 
 section EulerStep
 
-open Matrix TNLean
+open Matrix
 
 attribute [local instance 1001]
   Matrix.linftyOpNormedAddCommGroup

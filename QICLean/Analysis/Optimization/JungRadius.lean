@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 import Mathlib.Analysis.Convex.Radon
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.Normed.Module.Convex
@@ -156,40 +156,6 @@ namespace ProbabilitySimplex
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The nonnegative real functions with total mass one. -/
-def vectors : Set (ι → ℝ) :=
-  {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}
-
-/-- The probability vectors form a convex set. -/
-theorem convex_vectors : Convex ℝ (vectors (ι := ι)) := by
-  intro p hp q hq a b ha hb hab
-  refine ⟨fun i ↦ add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i)), ?_⟩
-  change (∑ i, (a * p i + b * q i)) = 1
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hp.2, hq.2, mul_one, mul_one]
-  exact hab
-
-/-- Probability vectors stay in the coordinate unit cube. -/
-theorem le_one_of_mem {p : ι → ℝ} (hp : p ∈ vectors) (i : ι) : p i ≤ 1 := by
-  rw [← hp.2]
-  exact Finset.single_le_sum (fun j _ ↦ hp.1 j) (Finset.mem_univ _)
-
-/-- The probability vectors form a compact set in the ordinary function space. -/
-theorem isCompact_vectors : IsCompact (vectors (ι := ι)) := by
-  apply IsCompact.of_isClosed_subset (isCompact_Icc (α := ι → ℝ) (a := 0) (b := 1)) _ _
-  · have hh : vectors (ι := ι) = (⋂ i, {p : ι → ℝ | 0 ≤ p i}) ∩
-        {p : ι → ℝ | ∑ i, p i = 1} := by
-      ext p
-      simp only [vectors, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
-    rw [hh]
-    exact (isClosed_iInter fun _ ↦ isClosed_le continuous_const (continuous_apply _)).inter
-      (isClosed_eq (by fun_prop) continuous_const)
-  · intro p hp
-    exact ⟨hp.1, fun i ↦ le_one_of_mem hp i⟩
-
-/-- A coordinate vertex is a probability vector. -/
-theorem vertex_mem [DecidableEq ι] (i : ι) : Pi.single i 1 ∈ vectors (ι := ι) := by
-  exact ⟨fun j ↦ by by_cases h : j = i <;> simp [h], by simp⟩
-
 /-- The unhalved absolute-sum distance on finite probability vectors. -/
 def l1Distance (p q : ι → ℝ) : ℝ := ∑ i, |p i - q i|
 
@@ -240,26 +206,26 @@ private theorem dist_toLp_one (p q : ι → ℝ) :
 unhalved absolute-sum distance at most (1-1/n) times any diameter bound,
 where n is the positive number of outcomes. -/
 theorem exists_probability_jung_center [Nonempty ι] {s : Set (ι → ℝ)} {D : ℝ}
-    (hs : s ⊆ vectors (ι := ι)) (hD : 0 ≤ D)
+    (hs : s ⊆ probabilitySimplex ι) (hD : 0 ≤ D)
     (hdiam : ∀ p ∈ s, ∀ q ∈ s, l1Distance p q ≤ D) :
-    ∃ c ∈ vectors (ι := ι), ∀ p ∈ s, l1Distance c p ≤ (1 - 1 / Fintype.card ι) * D := by
+    ∃ c ∈ probabilitySimplex ι, ∀ p ∈ s, l1Distance c p ≤ (1 - 1 / Fintype.card ι) * D := by
   classical
   let e := PiLp.continuousLinearEquiv 1 ℝ (fun _ : ι ↦ ℝ)
-  let K := e ⁻¹' vectors (ι := ι)
+  let K := e ⁻¹' probabilitySimplex ι
   let S := e ⁻¹' s
-  have hK : Convex ℝ K := (convex_vectors (ι := ι)).linear_preimage e.toLinearMap
+  have hK : Convex ℝ K := convex_probabilitySimplex.linear_preimage e.toLinearMap
   have hcomp : IsCompact K := e.toHomeomorph.isClosedEmbedding.isCompact_preimage
-    (isCompact_vectors (ι := ι))
+    isCompact_probabilitySimplex
   have hne : K.Nonempty := by
     let i : ι := Classical.arbitrary ι
     exact ⟨e.symm (Pi.single i 1), by
-      change e (e.symm _) ∈ vectors (ι := ι)
-      simpa only [e.apply_symm_apply] using (vertex_mem i)⟩
+      change e (e.symm _) ∈ probabilitySimplex ι
+      simpa only [e.apply_symm_apply] using (single_mem_probabilitySimplex i)⟩
   have hsub : S ⊆ K := preimage_mono hs
   have hker : ∀ p ∈ K, ∀ q ∈ K, p - q ∈ (totalMass (ι := ι)).ker := by
     intro p hp q hq
-    have hp' : totalMass p = 1 := (show e p ∈ vectors (ι := ι) from hp).2
-    have hq' : totalMass q = 1 := (show e q ∈ vectors (ι := ι) from hq).2
+    have hp' : totalMass p = 1 := (show e p ∈ probabilitySimplex ι from hp).2
+    have hq' : totalMass q = 1 := (show e q ∈ probabilitySimplex ι from hq).2
     rw [LinearMap.mem_ker, map_sub, hp', hq', sub_self]
   have hmetric (p q : L1 ι) : dist p q = l1Distance (e p) (e q) := dist_toLp_one (e p) (e q)
   have hdiam' : ∀ p ∈ S, ∀ q ∈ S, dist p q ≤ D := by
@@ -281,7 +247,8 @@ theorem exists_probability_jung_center [Nonempty ι] {s : Set (ι → ℝ)} {D :
 
 /-- The unhalved absolute-sum distance of two probability vectors
 is at most two. -/
-theorem l1Distance_le_two {p q : ι → ℝ} (hp : p ∈ vectors) (hq : q ∈ vectors) :
+theorem l1Distance_le_two {p q : ι → ℝ} (hp : p ∈ probabilitySimplex ι)
+    (hq : q ∈ probabilitySimplex ι) :
     l1Distance p q ≤ 2 := by
   calc
     _ ≤ ∑ i, (p i + q i) := Finset.sum_le_sum fun i _ ↦ by
@@ -290,7 +257,7 @@ theorem l1Distance_le_two {p q : ι → ℝ} (hp : p ∈ vectors) (hq : q ∈ ve
 
 /-- The distance from p to the coordinate vertex i is twice the mass away
 from coordinate i. -/
-theorem l1Distance_vertex [DecidableEq ι] {p : ι → ℝ} (hp : p ∈ vectors) (i : ι) :
+theorem l1Distance_vertex [DecidableEq ι] {p : ι → ℝ} (hp : p ∈ probabilitySimplex ι) (i : ι) :
     l1Distance p (Pi.single i 1) = 2 * (1 - p i) := by
   let e : ι → ℝ := Pi.single i 1
   change l1Distance p e = _
@@ -298,7 +265,7 @@ theorem l1Distance_vertex [DecidableEq ι] {p : ι → ℝ} (hp : p ∈ vectors)
   have hi : i ∈ (Finset.univ : Finset ι) := Finset.mem_univ _
   have hx : |p i - e i| = 1 - p i := by
     have hval : e i = 1 := by simp [e]
-    rw [hval, abs_of_nonpos (sub_nonpos.mpr (le_one_of_mem hp i))]
+    rw [hval, abs_of_nonpos (sub_nonpos.mpr (le_one_of_mem_probabilitySimplex hp i))]
     ring
   have hsum : (∑ j ∈ t, p j) + p i = 1 := (Finset.sum_erase_add _ p hi).trans hp.2
   have ht : (∑ j ∈ t, |p j - e j|) = ∑ j ∈ t, p j := by
@@ -313,7 +280,7 @@ theorem l1Distance_vertex [DecidableEq ι] {p : ι → ℝ} (hp : p ∈ vectors)
 
 /-- At least one coordinate of any probability vector has no more mass
 than the uniform probability. -/
-theorem exists_coordinate_le_uniform [Nonempty ι] {p : ι → ℝ} (hp : p ∈ vectors) :
+theorem exists_coordinate_le_uniform [Nonempty ι] {p : ι → ℝ} (hp : p ∈ probabilitySimplex ι) :
     ∃ i, p i ≤ 1 / Fintype.card ι := by
   classical
   by_contra! h
@@ -327,11 +294,11 @@ theorem exists_coordinate_le_uniform [Nonempty ι] {p : ι → ℝ} (hp : p ∈ 
 2(1-1/n). For at least two outcomes their diameter is two, so this family
 certifies sharpness of the simplex Jung factor. -/
 theorem isLeast_vertex_radius [Nonempty ι] [DecidableEq ι] :
-    IsLeast {r : ℝ | ∃ c ∈ vectors (ι := ι), ∀ i, l1Distance c (Pi.single i 1) ≤ r}
+    IsLeast {r : ℝ | ∃ c ∈ probabilitySimplex ι, ∀ i, l1Distance c (Pi.single i 1) ≤ r}
       (2 * (1 - 1 / Fintype.card ι)) := by
   let c : ι → ℝ := fun _ ↦ 1 / Fintype.card ι
   have hn : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
-  have hc : c ∈ vectors := by
+  have hc : c ∈ probabilitySimplex ι := by
     refine ⟨fun _ ↦ div_nonneg zero_le_one hn.le, ?_⟩
     simp [c, nsmul_eq_mul, hn.ne']
   constructor
@@ -345,7 +312,7 @@ theorem isLeast_vertex_radius [Nonempty ι] [DecidableEq ι] :
 /-- Two distinct vertices are at unhalved absolute-sum distance two. -/
 theorem l1Distance_distinct_vertices [DecidableEq ι] {i j : ι} (hij : i ≠ j) :
     l1Distance (Pi.single i 1) (Pi.single j 1) = 2 := by
-  rw [l1Distance_vertex (vertex_mem i) j, Pi.single_eq_of_ne hij.symm]
+  rw [l1Distance_vertex (single_mem_probabilitySimplex i) j, Pi.single_eq_of_ne hij.symm]
   norm_num
 
 /-- With at least two outcomes, the coordinate vertices have ambient
@@ -356,7 +323,7 @@ theorem isLeast_unrestricted_vertex_radius [Nontrivial ι] [DecidableEq ι] :
   constructor
   · refine ⟨0, fun i ↦ ?_⟩
     rw [l1Distance_comm]
-    have hp := vertex_mem (ι := ι) i
+    have hp := single_mem_probabilitySimplex (ι := ι) i
     unfold l1Distance
     simpa only [Pi.zero_apply, sub_zero, abs_of_nonneg (hp.1 _)] using hp.2.le
   · rintro r ⟨c, hc⟩

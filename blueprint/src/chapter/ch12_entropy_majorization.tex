@@ -9,8 +9,8 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Birkhoff (doubly-stochastic part)]
     \label{thm:birkhoff_doubly_stochastic}
-    \lean{TNLean.wolf_birkhoff_doublyStochastic_convexHull}
-    \lean{TNLean.wolf_birkhoff_extremePoints_doublyStochastic}
+    \lean{Majorization.wolf_birkhoff_doublyStochastic_convexHull}
+    \lean{Majorization.wolf_birkhoff_extremePoints_doublyStochastic}
     \leanok
     The set of doubly stochastic matrices in $M_d(\R)$ is the convex
     hull of the $d\times d$ permutation matrices, and its extreme
@@ -47,7 +47,7 @@ stochastic and doubly substochastic matrices.
 
 \begin{definition}[Doubly substochastic matrices and partial permutations]
     \label{def:doubly_substochastic}
-    \lean{TNLean.doublySubstochastic, TNLean.IsPartialPermutation}
+    \lean{Majorization.doublySubstochastic, Majorization.IsPartialPermutation}
     \leanok
     A matrix $M\in M_d(\R)$ is doubly substochastic if its entries are
     nonnegative and every row and column sums to at most one. A partial
@@ -57,7 +57,7 @@ stochastic and doubly substochastic matrices.
 
 \begin{lemma}[Convexity and entry bounds]
     \label{lem:doubly_substochastic_bounds}
-    \lean{TNLean.convex_doublySubstochastic, TNLean.doublySubstochastic_entry_le_one}
+    \lean{Majorization.convex_doublySubstochastic, Majorization.doublySubstochastic_entry_le_one}
     \leanok
     The doubly substochastic matrices form a convex set, and every entry
     of such a matrix belongs to $[0,1]$.
@@ -69,8 +69,8 @@ stochastic and doubly substochastic matrices.
 
 \begin{lemma}[Partial permutation matrices]
     \label{lem:partial_permutation_matrices}
-    \lean{TNLean.isPartialPermutation_iff, TNLean.IsPartialPermutation.mem_doublySubstochastic,
-        TNLean.finite_isPartialPermutation}
+    \lean{Majorization.isPartialPermutation_iff, Majorization.IsPartialPermutation.mem_doublySubstochastic,
+        Majorization.finite_isPartialPermutation}
     \leanok
     A matrix is a partial permutation matrix if and only if it is doubly
     substochastic and has entries in $\{0,1\}$. There are finitely many
@@ -85,7 +85,7 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Doubly stochastic completion]
     \label{thm:doubly_substochastic_completion}
-    \lean{TNLean.exists_doublyStochastic_completion}
+    \lean{Majorization.exists_doublyStochastic_completion}
     \leanok
     Every doubly substochastic matrix in $M_d(\R)$ is the upper-left block
     of a doubly stochastic matrix in $M_{2d}(\R)$.
@@ -108,10 +108,10 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Birkhoff for doubly substochastic matrices]
     \label{thm:birkhoff_doubly_substochastic}
-    \lean{TNLean.wolf_birkhoff_doublySubstochastic_convexHull,
-        TNLean.wolf_birkhoff_extremePoints_doublySubstochastic,
-        TNLean.doublySubstochastic_eq_convexHull_isPartialPermutation,
-        TNLean.extremePoints_doublySubstochastic, TNLean.doublySubstochastic_isPolytope}
+    \lean{Majorization.wolf_birkhoff_doublySubstochastic_convexHull,
+        Majorization.wolf_birkhoff_extremePoints_doublySubstochastic,
+        Majorization.doublySubstochastic_eq_convexHull_isPartialPermutation,
+        Majorization.extremePoints_doublySubstochastic, Majorization.doublySubstochastic_isPolytope}
     \leanok
     The doubly substochastic matrices in $M_d(\R)$ form the convex hull
     of the partial permutation matrices. This is a convex polytope, and
@@ -141,11 +141,11 @@ stochastic and doubly substochastic matrices.
 
 \begin{definition}[Decreasing rearrangement and majorization]
     \label{def:vector_majorization}
-    \lean{TNLean.decreasingPerm, TNLean.decreasingSort,
-        TNLean.antitone_decreasingSort, TNLean.decreasingSort_eq_self,
-        TNLean.decreasingSort_comp_perm, TNLean.sum_decreasingSort,
-        TNLean.vectorPrefix, TNLean.vectorPrefix_zero, TNLean.vectorPrefix_dim,
-        TNLean.VectorMajorized}
+    \lean{Majorization.decreasingPerm, Majorization.decreasingSort,
+        Majorization.antitone_decreasingSort, Majorization.decreasingSort_eq_self,
+        Majorization.decreasingSort_comp_perm, Majorization.sum_decreasingSort,
+        Majorization.vectorPrefix, Majorization.vectorPrefix_zero, Majorization.vectorPrefix_dim,
+        Majorization.VectorMajorized}
     \leanok
     Let $d\geq 0$ and $x\in\R^d$. Its decreasing rearrangement
     $x^\downarrow$ lists all coordinates in decreasing order, retaining
@@ -164,7 +164,7 @@ stochastic and doubly substochastic matrices.
 
 \begin{lemma}[Permutation invariance]
     \label{lem:vector_majorization_permutations}
-    \lean{TNLean.vectorMajorized_comp_perm_iff}
+    \lean{Majorization.vectorMajorized_comp_perm_iff}
     \leanok
     For permutations $\sigma,\tau$ of the coordinates,
     $x\circ\sigma\prec y\circ\tau$ if and only if $x\prec y$.
@@ -176,7 +176,7 @@ stochastic and doubly substochastic matrices.
 
 \begin{lemma}[Convex hull of permutations]
     \label{lem:vector_majorization_convex_hull}
-    \lean{TNLean.VectorMajorized.mem_convexHull_permutations}
+    \lean{Majorization.VectorMajorized.mem_convexHull_permutations}
     \leanok
     If $x\prec y$, then $x$ belongs to the convex hull of the
     coordinate permutations of $y$.
@@ -199,11 +199,11 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Stochastic and convex characterizations of majorization]
     \label{thm:vector_majorization_equivalences}
-    \lean{TNLean.VectorMajorized.exists_doublyStochastic,
-        TNLean.sum_convex_le_of_doublyStochastic,
-        TNLean.vectorMajorized_of_sum_convex_le,
-        TNLean.vectorMajorized_iff_exists_doublyStochastic,
-        TNLean.vectorMajorized_iff_sum_convex_le}
+    \lean{Majorization.VectorMajorized.exists_doublyStochastic,
+        Majorization.sum_convex_le_of_doublyStochastic,
+        Majorization.vectorMajorized_of_sum_convex_le,
+        Majorization.vectorMajorized_iff_exists_doublyStochastic,
+        Majorization.vectorMajorized_iff_sum_convex_le}
     \leanok
     Let $d\geq 0$ and $x,y\in\R^d$. The following are equivalent:
     \begin{enumerate}
@@ -238,11 +238,11 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[The orthostochastic characterization of majorization]
     \label{thm:vector_majorization_orthostochastic}
-    \lean{TNLean.sum_le_vectorPrefix_decreasingSort,
-        TNLean.planeRotation_mem_orthogonalGroup,
-        TNLean.planeRotation_conj_diagonal,
-        TNLean.VectorMajorized.exists_orthostochastic,
-        TNLean.vectorMajorized_iff_exists_orthostochastic}
+    \lean{Majorization.sum_le_vectorPrefix_decreasingSort,
+        Majorization.planeRotation_mem_orthogonalGroup,
+        Majorization.planeRotation_conj_diagonal,
+        Majorization.VectorMajorized.exists_orthostochastic,
+        Majorization.vectorMajorized_iff_exists_orthostochastic}
     \leanok
     \uses{def:vector_majorization, thm:vector_majorization_equivalences}
     For $x,y\in\R^d$, $x\prec y$ holds exactly when there is a real
@@ -269,13 +269,13 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Submajorization]
     \label{thm:vector_submajorization}
-    \lean{TNLean.VectorSubmajorized,
-        TNLean.IsDoublySubstochastic,
-        TNLean.VectorSubmajorized.exists_majorized_ge,
-        TNLean.sum_le_of_le_of_vectorMajorized,
-        TNLean.vectorSubmajorized_of_sum_monotone_convex_le,
-        TNLean.vectorSubmajorized_tfae,
-        TNLean.vectorSubmajorized_iff_exists_doublySubstochastic}
+    \lean{Majorization.VectorSubmajorized,
+        Majorization.IsDoublySubstochastic,
+        Majorization.VectorSubmajorized.exists_majorized_ge,
+        Majorization.sum_le_of_le_of_vectorMajorized,
+        Majorization.vectorSubmajorized_of_sum_monotone_convex_le,
+        Majorization.vectorSubmajorized_tfae,
+        Majorization.vectorSubmajorized_iff_exists_doublySubstochastic}
     \leanok
     \uses{def:vector_majorization, thm:vector_majorization_equivalences}
     For $x,y\in\R^d$ the following are equivalent: $x\prec_wy$; $x\le z$

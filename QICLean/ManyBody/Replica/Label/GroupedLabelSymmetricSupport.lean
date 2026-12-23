@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 import QICLean.Representation.YoungSubgroup.GroupedCopies
 import QICLean.Representation.Permutation.MergeExponential
-import QICLean.ManyBody.Replica.Metric.Similarity
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
@@ -69,9 +70,6 @@ namespace TensorPower
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
-
-local instance groupedLabelSymmetricSupport_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 omit [Fintype V] [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)] in
 /-- Commuting permutations of copies induce commuting actions on arbitrary

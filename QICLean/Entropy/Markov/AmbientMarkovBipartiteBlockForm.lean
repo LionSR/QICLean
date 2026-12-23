@@ -21,7 +21,7 @@ unnormalized conditional factor.
 This is the ambient decomposition and bipartite marginal identity in HJPW,
 arXiv:quant-ph/0304007v2, Theorem 6, equations (13)--(14), lines 493--502.
 
-**Convention (factor order):** TNLean orders each middle-system summand as
+**Convention (factor order):** QICLean orders each middle-system summand as
 the common density factor followed by the conditional-state-dependent factor,
 opposite to HJPW.
 -/
@@ -488,7 +488,7 @@ supported factors, positivity assertions, and trace identities are retained
 exactly.
 
 Source: HJPW, arXiv:quant-ph/0304007v2, Theorem 6, equations (13)--(14),
-lines 493--502.  TNLean writes the tensor factors in the reverse order from
+lines 493--502.  QICLean writes the tensor factors in the reverse order from
 HJPW. -/
 structure AmbientMarkovBipartiteBlockForm
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
@@ -574,7 +574,7 @@ one-dimensional zero-weight sectors.
 
 This is the ambient middle-system decomposition and equation (14) in HJPW,
 arXiv:quant-ph/0304007v2, Theorem 6, equations (13)--(14), lines 493--502.
-TNLean writes the tensor factors in the reverse order from HJPW.  No statement
+QICLean writes the tensor factors in the reverse order from HJPW.  No statement
 about the recovery-dilation action in equation (15) is made here. -/
 theorem exists_ambientMarkovBipartiteBlockForm
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)

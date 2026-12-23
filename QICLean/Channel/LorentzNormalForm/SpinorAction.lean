@@ -591,9 +591,6 @@ theorem spinorMatrix_isSpecialOrthochronousLorentz (X : SL(2, ℂ)) :
 
 /-! ### The filtered Pauli transfer matrix -/
 
-private abbrev QubitMap :=
-  Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ
-
 /-- The Pauli-basis transfer matrix `T̂` used in Wolf, Equation (2.43). -/
 noncomputable def pauliTransferMatrix (T : QubitMap) :
     Matrix (Fin 4) (Fin 4) ℂ :=

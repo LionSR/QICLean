@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Channel.OperatorMean.Defs
 import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Representation.Coherent.Resolution
+import QICLean.Representation.Coherent.Measure
 import QICLean.ManyBody.Entropy.RegionConditionalInformation
 import QICLean.Probability.Haar.UnitaryHaar
 
@@ -38,25 +38,6 @@ open Matrix MeasureTheory PermutationRepresentation Entropy
 noncomputable section
 
 namespace TensorPower
-
-section Coherent
-
-variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-/-- The dimension `D_k = dim 𝒮_k` of the symmetric subspace. -/
-abbrev symDim (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (k : ℕ) : ℕ :=
-  Module.finrank ℂ (invariantSubspace (copyPerm Ω k))
-
-/-- The coherent integral `∫ f dμ_σ = D_k ∫ f(θ) Tr(σ P_{θ,k}) dθ`, with `θ = U e_a` for
-Haar-distributed unitaries `U` (`06-transport.tex`, display `transport:coherent-measure`,
-lines 364--373). This is the real-valued form, for real integrands, of
-`TensorPower.coherentIntegral`. -/
-def realCoherentIntegral (k : ℕ) (a : Ω) (ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
-    (f : (Ω → ℂ) → ℝ) : ℝ :=
-  (symDim Ω k : ℝ) * ∫ U, f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) *
-    (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace.re ∂(unitaryHaar Ω)
-
-end Coherent
 
 namespace ReplicaTransport
 

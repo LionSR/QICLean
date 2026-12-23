@@ -217,9 +217,7 @@ private theorem physicalSingletonCopies_intertwine (ι : Fin 5 → Type*)
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable (m : ℕ) (j : Fin 3)
 
-local instance goodSingletonMoment_decidableEqConfig :
-    DecidableEq (Config m ι) := Fintype.decidablePiFintype
-
+-- Instance search for the nested products below exceeds the default size limit otherwise.
 local instance goodSingletonMoment_decidableEqCopies (f : Fin 5) :
     DecidableEq (Fin m → ι f) := Fintype.decidablePiFintype
 
@@ -319,9 +317,6 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1
 variable (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance goodSingletonTrace_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 include hΩ
 

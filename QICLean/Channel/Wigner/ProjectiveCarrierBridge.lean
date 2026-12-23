@@ -9,7 +9,7 @@ import QICLean.Channel.Wigner.Upstream.WignerRigidity
 /-!
 # Projective carrier identification for Wigner rigidity
 
-This module identifies rays over `Fin d → ℂ`, used for TNLean's pure-state
+This module identifies rays over `Fin d → ℂ`, used for the pure-state
 matrices, with rays over `EuclideanSpace ℂ (Fin d)`, used by the Wigner rigidity
 theorem adapted from `zblore/csd-lean4` commit
 `55ac6758832291c8b0fb94d78e10dc47b1cb8a06`.
@@ -93,7 +93,7 @@ private theorem transitionProbability_toEuclideanRay_mk
   push_cast at hnormSq hxx hyy ⊢
   rw [hnormSq, hxx, hyy, hxy, hyx]
 
-/-- The upstream real transition probability agrees with TNLean's complex
+/-- The upstream real transition probability agrees with the complex
 transition probability under the carrier identification. -/
 theorem transProb_toEuclideanRay_ofReal_eq (p q : ℙ ℂ (Fin d → ℂ)) :
     ((transProb (toEuclideanRay p) (toEuclideanRay q) : ℝ) : ℂ) =
@@ -104,7 +104,7 @@ theorem transProb_toEuclideanRay_ofReal_eq (p q : ℙ ℂ (Fin d → ℂ)) :
       | h w hw => exact transitionProbability_toEuclideanRay_mk v w hv hw
 
 /-- Carrier identification intertwines the upstream projective unitary action
-with TNLean's finite-coordinate unitary action. -/
+with the finite-coordinate unitary action. -/
 theorem fromEuclideanRay_unitary_smul
     (U : Matrix.unitaryGroup (Fin d) ℂ)
     (p : ℙ ℂ (EuclideanSpace ℂ (Fin d))) :
@@ -116,7 +116,7 @@ theorem fromEuclideanRay_unitary_smul
       rw [unitaryAction, Projectivization.map_mk]
       rfl
 
-/-- Carrier identification intertwines upstream and TNLean coordinate
+/-- Carrier identification intertwines upstream and finite-coordinate
 conjugation. -/
 theorem fromEuclideanRay_conjProj (p : ℙ ℂ (EuclideanSpace ℂ (Fin d))) :
     fromEuclideanRay (conjProj p) = coordinateConjugation (fromEuclideanRay p) := by

@@ -41,13 +41,6 @@ local notation "ι₀" => addedSiteSpace (addedSiteSpace β E) (Fin E.card)
 local notation "ιe" => compressedSiteSpace β X (Fin E.card)
 local notation "L" => Fin k → A × E
 
-local instance schmidtBellCoordinatesConfigurationDecidableEq : DecidableEq
-    (RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance schmidtBellCoordinatesExteriorConfigDecidableEq :
-    DecidableEq (TensorPower.Config k ιe) := Fintype.decidablePiFintype
-
 /-- Separate the actual selected-Bell copies from the retained exterior
 copies. The left selected coordinate E and the right coordinate Fin E.card
 are retained separately.

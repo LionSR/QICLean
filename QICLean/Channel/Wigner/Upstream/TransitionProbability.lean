@@ -57,7 +57,7 @@ Staged as upstream Mathlib material. All declarations live under
 location: `Mathlib/LinearAlgebra/Projectivization/TransitionProbability.lean`.
 
 
-## TNLean adaptation provenance
+## Adaptation provenance
 
 Adapted from `zblore/csd-lean4` at commit
 `55ac6758832291c8b0fb94d78e10dc47b1cb8a06` under the Apache License 2.0.

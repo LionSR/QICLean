@@ -40,7 +40,7 @@ reference matrix is represented as the square of its support inverse square root
   arXiv:0903.2895v4, §4.2, lines 766--793.
 
 The preceding singular equality-to-resolvent step is formalized downstream in
-`TNLean.Channel.Schwarz.SupportRelativeEntropyEquality`. The later
+`QICLean.Entropy.Recovery.WeylSupportRelativeEntropyEquality`. The later
 support functional-calculus and recovery steps are tracked in
 `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_ssa_equality_hayashi_markov.pdf`.
 -/

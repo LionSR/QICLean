@@ -31,7 +31,7 @@ closed set, by the Choi–Jamiołkowski characterization.
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix Finset TNLean
+open Matrix Finset
 
 noncomputable section
 

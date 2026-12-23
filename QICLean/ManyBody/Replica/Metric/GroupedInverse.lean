@@ -245,9 +245,6 @@ namespace TensorPower
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
 
-local instance replicaGroupedInverse_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 private theorem commute_whole_subgroup_labelEntropy
     {H : Type*} [Group H] [Fintype H] (k : ℕ)
     (θ : H →* Equiv.Perm (Fin k)) (S T : Finset V)

@@ -120,9 +120,6 @@ open TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 
-local instance replicaGoodConfigurationExpectation_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- Splitting all copies by the actual good/bad enumeration and tracing
 the bad five-factor configurations gives the existing good density.
 Source: `07-comparators.tex`, lines 520--549. -/

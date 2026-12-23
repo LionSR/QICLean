@@ -15,7 +15,7 @@ block-upper-triangular Lindblad form ((3) → (4)), and vice versa ((4) → (3))
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix Finset TNLean
+open Matrix Finset
 
 attribute [local instance 1001]
   Matrix.linftyOpNormedAddCommGroup

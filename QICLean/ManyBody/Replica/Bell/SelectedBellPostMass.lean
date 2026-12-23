@@ -28,9 +28,6 @@ noncomputable section
 namespace TensorPower
 
 -- Match the finite-Pi decision procedures before both generic and selected states.
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
-
 private theorem norm_label_intertwine_of_isometry
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (J : Matrix m n ℂ) (P : Matrix m m ℂ) (Q : Matrix n n ℂ)

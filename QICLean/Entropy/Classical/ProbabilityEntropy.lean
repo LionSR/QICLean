@@ -13,15 +13,14 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 This file proves that the entropy of a finite probability distribution is at most the logarithm
 of the cardinality of its support. The proof applies Jensen's inequality to the nonzero weights.
 It also proves the classical Gibbs inequality `∑ᵢⱼ pᵢ Pᵢⱼ log qⱼ ≤ ∑ᵢ pᵢ log pᵢ` for a doubly
-stochastic matrix `P` and its equality case (`TNLean.Klein.gibbs_core`,
-`TNLean.Klein.gibbs_core_eq`), the scalar core of Klein's inequality.
+stochastic matrix `P` and its equality case (`KleinInequality.gibbs_core`,
+`KleinInequality.gibbs_core_eq`), the scalar core of Klein's inequality.
 
 ## Implementation notes
 
-This file lies in the lower `Analysis` import layer because `TNLean.Analysis.Entropy` uses the
+This file precedes the von Neumann entropy because `QICLean.Entropy.VonNeumann.Entropy` uses the
 generic Jensen estimate. Its declarations nevertheless use their final mathematical `Entropy`
-namespace. The alias module `TNLean.Entropy.VonNeumann` preserves legacy root-level declarations;
-no parallel root declaration is introduced here.
+namespace.
 -/
 
 open scoped BigOperators
@@ -96,7 +95,7 @@ theorem probabilityEntropy_le_log_card_support
 
 end Entropy
 
-namespace TNLean.Klein
+namespace KleinInequality
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -234,4 +233,4 @@ theorem gibbs_core_eq (p q : n → ℝ) (P : n → n → ℝ)
   simp only [hs_def] at hzij
   linarith [hzij]
 
-end TNLean.Klein
+end KleinInequality

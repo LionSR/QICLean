@@ -507,10 +507,6 @@ Adapted without changes to the theorem from TNLean, `TNLean/Algebra/PermutationM
 commit `d289fdbbf7205860aa3db1454156780bd780e96a`.
 -/
 
-/- Migration note: TNLean retains its original declaration until its QICLean pin includes this
-module. That coordinated update must replace imports of the TNLean module by this module and
-delete the original declaration. The name is preserved by relocation, without an alias. -/
-
 open scoped Matrix
 
 namespace Equiv.Perm

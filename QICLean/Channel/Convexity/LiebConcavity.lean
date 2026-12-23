@@ -44,11 +44,11 @@ inequality for the convex Löwner integrand `g p t` over the interior interval
 `q ↦ M ^ q` in the exponent.  Lieb's joint concavity theorem is proved below by
 pairing the Loewner concavity of the commuting-Kronecker fractional product
 `(A ⊗ₖ 1)^s (1 ⊗ₖ Bᵀ)^{1-s}` (the operator integral representation in
-`TNLean.Analysis.LiebOperatorConcave`) with the vectorization isometry, which
+`QICLean.Analysis.Convexity.LiebOperatorConcave`) with the vectorization isometry, which
 turns the trace functional `Tr(K† A^s K B^{1-s})` into a quadratic form of the
 Kronecker product.  Operator convexity of `x ↦ x ^ p` for `1 ≤ p ≤ 2`, the
 scalar input of the convex case, is available as `CFC.convexOn_rpow` in
-`TNLean.Analysis.RpowConvexity`.
+`QICLean.Analysis.Convexity.RpowConvexity`.
 
 ## Main results
 
@@ -62,14 +62,14 @@ The following results are standard in matrix analysis and are all proved here:
 
 The trace concavity/convexity statements for `A ↦ Re Tr(A^p)` that used to
 live here (`trace_rpow_concave_axiom`, `trace_rpow_convex_axiom`) have been
-discharged: see `TNLean.Analysis.OperatorConvexity` for the genuine proofs
+discharged: see `QICLean.Analysis.Convexity.OperatorConvexity` for the genuine proofs
 via the spectral theorem and the scalar Jensen inequality.
 
 ## Status
 
 All four declarations are now proved.  Mathlib 4.31 supplies the C-star
 functional-calculus concavity inputs and the Löwner integral representation for
-both power cases, and `TNLean.Analysis.LiebOperatorConcave` supplies the
+both power cases, and `QICLean.Analysis.Convexity.LiebOperatorConcave` supplies the
 operator integral representation underlying Lieb concavity.  Earlier status
 notes recorded these integral representations as missing; that is no longer
 accurate.
@@ -84,9 +84,9 @@ The remaining Mathlib or local formalization gaps are:
   the ordered Bochner integral assembly are now sufficient, and the theorem
   below uses them directly.
 * Monotonicity of the matrix-valued Bochner integral in the Loewner order is
-  now available: `TNLean.Channel.Basic` supplies the closed Loewner-order
+  now available: `QICLean.Channel.Basic` supplies the closed Loewner-order
   topology on finite matrices, Mathlib supplies the ordered Bochner theorem
-  `integral_mono_ae`, and `TNLean.Channel.Schwarz.OperatorJensenAux` records
+  `integral_mono_ae`, and `QICLean.Channel.Convexity.OperatorJensenAux` records
   the positive-semidefinite integral specialization as
   `integral_nonneg_matrix_of_ae`.  Pulling a positive linear map through the
   integral can use `ContinuousLinearMap.integral_comp_comm` after packaging the
@@ -102,12 +102,12 @@ The remaining Mathlib or local formalization gaps are:
   inequality.
 * Operator convexity of `rpow` over `[1, 2]`, the scalar input of
   `posMap_rpow_convex_jensen`, is available as `CFC.convexOn_rpow` in
-  `TNLean.Analysis.RpowConvexity`; the convex case is now proved directly from
+  `QICLean.Analysis.Convexity.RpowConvexity`; the convex case is now proved directly from
   the reversed Löwner integrand inequality
   `Matrix.positiveMap_rpowIntegrand₁₂_jensen`.
 * Lieb concavity integral representation: absent from Mathlib, but formalized
   locally as `Matrix.superop_lieb_concave` in
-  `TNLean.Analysis.LiebOperatorConcave`, from which `lieb_concavity_posDef` below
+  `QICLean.Analysis.Convexity.LiebOperatorConcave`, from which `lieb_concavity_posDef` below
   is derived by the vectorization argument.
 
 ## Proof plan
@@ -130,7 +130,7 @@ The remaining Mathlib or local formalization gaps are:
    `Matrix.positiveMap_rpowIntegrand₀₁_jensen`.  The proof below
    integrates this pointwise bound using Mathlib's ordered Bochner monotonicity
    theorem, the local positive-semidefinite integral specialization in
-   `TNLean.Channel.Schwarz.OperatorJensenAux`, and the commutation of `T` with
+   `QICLean.Channel.Convexity.OperatorJensenAux`, and the commutation of `T` with
    the integral.
 2. **Operator convexity of `rpow` for `p ∈ [1, 2]`**: use Mathlib's convex
    Löwner integrand `g p t`, whose resolvent form

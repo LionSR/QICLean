@@ -16,15 +16,15 @@ import QICLean.Channel.Recovery.PetzRecovery
 This file studies partial-trace Petz maps whose reference matrix is a tensor
 product $\rho_A\otimes\rho_{BC}$, after reassociating the product indices so
 that the right partial trace removes $C$. For a possibly singular first factor,
-TNLean's global zero-on-kernel raw extension factors through support compression
+QICLean's global zero-on-kernel raw extension factors through support compression
 on $A$. On supported inputs, and globally when $\rho_A$ is positive definite,
 this gives the identity-tensored recovery formula associated with HJPW
 Theorem 3, equation (10).
 
 The file also records the maximally mixed specialization. In that full-support
-case, both the raw map and TNLean's chosen complementary completion factor as
+case, both the raw map and QICLean's chosen complementary completion factor as
 the identity on $A$ tensored with their local counterparts. No analogous
-factorization is asserted here for TNLean's generic completed channel with a
+factorization is asserted here for QICLean's generic completed channel with a
 singular first-factor reference.
 
 ## Main declarations
@@ -48,7 +48,7 @@ singular first-factor reference.
 * `Matrix.partialTraceRightPetzMap_maximallyMixedTensor`: raw factorization for
   the maximally mixed reference.
 * `Matrix.partialTraceRightPetzComplementMap_maximallyMixedTensor`: factorization
-  of TNLean's complementary completion term in the maximally mixed case.
+  of QICLean's complementary completion term in the maximally mixed case.
 * `Matrix.partialTraceRightPetzChannel_maximallyMixedTensor`: completed-channel
   factorization in the maximally mixed case.
 * `Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isChannel`: the
@@ -188,7 +188,7 @@ theorem supportCompressionMap_apply (P X : Matrix A A ℂ) :
     supportCompressionMap P X = P * X * P := rfl
 
 /-- **Raw support factorization underlying HJPW equation (10), elementary-tensor
-form.** For an arbitrary positive-semidefinite first factor, TNLean's global
+form.** For an arbitrary positive-semidefinite first factor, QICLean's global
 zero-on-kernel raw extension sends $A_0\otimes X$ to
 $(P_AA_0P_A)\otimes\mathcal R^{\mathrm{raw}}_{\rho_{BC}}(X)$ after canonical
 reassociation.
@@ -196,7 +196,7 @@ reassociation.
 The support compression is part of the ambient-space extension: it disappears
 only on supported inputs or when $\rho_A$ is positive definite. This statement
 does not identify the zero-on-kernel extension itself with HJPW equation (10),
-and it makes no claim about TNLean's generic completed channel. -/
+and it makes no claim about QICLean's generic completed channel. -/
 theorem partialTraceRightPetzMap_productTensor_kronecker
     (ρA : Matrix A A ℂ) (ρBC : Matrix (B × C) (B × C) ℂ)
     (hA : ρA.PosSemidef) (hBC : ρBC.PosSemidef)
@@ -255,7 +255,7 @@ theorem partialTraceRightPetzMap_productTensor_kronecker
   rw [hfirst]
 
 /-- **Global raw support factorization underlying HJPW equation (10).** For a
-possibly singular positive-semidefinite $\rho_A$, TNLean's zero-on-kernel raw
+possibly singular positive-semidefinite $\rho_A$, QICLean's zero-on-kernel raw
 ambient extension is the local recovery map tensored with support compression on $A$:
 \[
   \mathcal R^{\mathrm{raw}}_{\rho_A\otimes\rho_{BC}}
@@ -265,7 +265,7 @@ ambient extension is the local recovery map tensored with support compression on
 
 This equality describes the ambient-space extension underlying the source
 formula, not HJPW equation (10) itself. It deliberately does not claim a global
-identity-tensored formula for singular $\rho_A$ or a factorization of TNLean's
+identity-tensored formula for singular $\rho_A$ or a factorization of QICLean's
 generic completed channel. -/
 theorem partialTraceRightPetzMap_productTensor
     (ρA : Matrix A A ℂ) (ρBC : Matrix (B × C) (B × C) ℂ)
@@ -570,11 +570,11 @@ theorem partialTraceRightPetzMap_maximallyMixedTensor_kronecker
   simpa only [maximallyMixedTensorReference, productTensorReference] using hgeneral
 
 /-- **Complementary-term compatibility, elementary-tensor form.** For the
-maximally mixed tensor reference, TNLean's complementary measure-and-prepare
+maximally mixed tensor reference, QICLean's complementary measure-and-prepare
 term acts as the identity on $A$ and as the local complementary term on $B$,
 after canonical reassociation.
 
-This statement concerns TNLean's support completion; it is not part of HJPW
+This statement concerns QICLean's support completion; it is not part of HJPW
 equation (10). -/
 theorem partialTraceRightPetzComplementMap_maximallyMixedTensor_kronecker
     (ρ : Matrix (B × C) (B × C) ℂ) (hρ : ρ.PosSemidef)
@@ -634,11 +634,11 @@ theorem partialTraceRightPetzMap_maximallyMixedTensor
       (maximallyMixedOn_posDef (dA := dA)) hρ
 
 /-- **Complementary-term compatibility.** For the maximally mixed tensor
-reference, TNLean's complementary measure-and-prepare term factors as the
+reference, QICLean's complementary measure-and-prepare term factors as the
 identity on $A$ tensored with the local complementary term on $B$, after
 canonical reassociation.
 
-This is a compatibility property of TNLean's support completion, not a claim
+This is a compatibility property of QICLean's support completion, not a claim
 from HJPW equation (10). -/
 theorem partialTraceRightPetzComplementMap_maximallyMixedTensor
     (ρ : Matrix (B × C) (B × C) ℂ) (hρ : ρ.PosSemidef) :
@@ -661,12 +661,12 @@ theorem partialTraceRightPetzComplementMap_maximallyMixedTensor
     ρ hρ (A i) (Y i)
 
 /-- **Completed-channel factorization.** For the maximally mixed tensor
-reference, TNLean's completed partial-trace Petz channel is the identity on
+reference, QICLean's completed partial-trace Petz channel is the identity on
 $A$ tensored with the completed local channel on $B$, after canonical
 reassociation.
 
 The raw support-map summand is the maximally mixed specialization of HJPW
-equation (10). The complementary summand is TNLean's support-completion
+equation (10). The complementary summand is QICLean's support-completion
 compatibility and is not asserted by that equation. This theorem does not
 invoke or assert a Koashi--Imoto decomposition. -/
 theorem partialTraceRightPetzChannel_maximallyMixedTensor

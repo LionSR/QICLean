@@ -275,7 +275,7 @@ theorem abs_conditionalEntropy_sub_le_sqrt {ρ σ : Matrix (m × n) (m × n) ℂ
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
     |conditionalEntropy ρ hρ.isHermitian - conditionalEntropy σ hσ.isHermitian| ≤
       4 * √(traceDistance ρ σ) * Real.log (exp 1 * Fintype.card m) := by
-  have : Nonempty (m × n) := Matrix.PosSemidef.nonempty_of_trace_eq_one hρ1
+  have : Nonempty (m × n) := Matrix.nonempty_of_trace_eq_one _ hρ1
   have : Nonempty m := ⟨(Classical.arbitrary (m × n)).1⟩
   refine (abs_conditionalEntropy_sub_le hρ hσ hρ1 hσ1).trans
     (winterModulus_le_sqrt (traceDistance_nonneg ρ σ) (traceDistance_le_one hρ hσ hρ1 hσ1) ?_)
@@ -313,7 +313,7 @@ theorem abs_vonNeumannEntropy_sub_le_sqrt {ρ σ : Matrix m m ℂ} (hρ : ρ.Pos
     (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
     |vonNeumannEntropy ρ hρ.isHermitian - vonNeumannEntropy σ hσ.isHermitian| ≤
       4 * √(traceDistance ρ σ) * Real.log (exp 1 * Fintype.card m) := by
-  have : Nonempty m := Matrix.PosSemidef.nonempty_of_trace_eq_one hρ1
+  have : Nonempty m := Matrix.nonempty_of_trace_eq_one _ hρ1
   refine (abs_vonNeumannEntropy_sub_le hρ hσ hρ1 hσ1).trans
     (winterModulus_le_sqrt (traceDistance_nonneg ρ σ) (traceDistance_le_one hρ hσ hρ1 hσ1) ?_)
   exact_mod_cast Fintype.card_pos
@@ -370,7 +370,7 @@ theorem abs_mutualInformation_sub_le_sqrt {ρ σ : Matrix (m × n) (m × n) ℂ}
           vonNeumannEntropy (partialTraceLeft σ) (partialTraceLeft_isHermitian hσ.isHermitian) -
           vonNeumannEntropy σ hσ.isHermitian)| ≤
       8 * √(traceDistance ρ σ) * Real.log (exp 1 * Fintype.card m) := by
-  have : Nonempty (m × n) := Matrix.PosSemidef.nonempty_of_trace_eq_one hρ1
+  have : Nonempty (m × n) := Matrix.nonempty_of_trace_eq_one _ hρ1
   have : Nonempty m := ⟨(Classical.arbitrary (m × n)).1⟩
   have hD := abs_vonNeumannEntropy_sub_le_sqrt hρ.partialTraceRight hσ.partialTraceRight
     (by rw [trace_partialTraceRight, hρ1]) (by rw [trace_partialTraceRight, hσ1])

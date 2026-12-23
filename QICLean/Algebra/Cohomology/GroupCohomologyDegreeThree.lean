@@ -235,7 +235,6 @@ def isoShortComplexH3 :
 def isoCocycles₃ : cocycles A 3 ≅ ↧(cocycles₃ A) :=
   cyclesMapIso' (isoShortComplexH3 A) _ (shortComplexH3 A).moduleCatLeftHomologyData
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem isoCocycles₃_hom_comp_i :
@@ -262,7 +261,6 @@ instance : Epi (H3π A) := inferInstanceAs <| Epi (_ ≫ _)
 
 variable {A}
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- A three-cocycle has zero class exactly when it is a coboundary. -/
 theorem H3π_eq_zero_iff (x : cocycles₃ A) : H3π A x = 0 ↔ ⇑x ∈ coboundaries₃ A := by

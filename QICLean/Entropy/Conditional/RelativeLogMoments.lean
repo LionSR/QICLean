@@ -271,7 +271,7 @@ theorem conditional_relative_log_mgf_le
         conditional_relative_log_moments ρ hρ htr) with ⟨hw, hs, hmean, hpos, hneg⟩
   have hD : 1 ≤ (Fintype.card X : ℝ) := by
     exact_mod_cast Nat.succ_le_of_lt (@Fintype.card_pos X _
-      (Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
         ((Matrix.trace_partialTraceRight ρ).trans htr)))
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg hD
   have hexps :
@@ -406,7 +406,7 @@ theorem conditional_schatten_log_le
       (ConditionalMovement.ConditionalCollision.density_pos W).isHermitian =
       conditionalEntropy ρ hρ.isHermitian :=
     (conditionalEntropy_congr hdensity _ (Matrix.isHermitian_mul_conjTranspose_self D)).trans hSrot
-  let : Nonempty X := Matrix.PosSemidef.nonempty_of_trace_eq_one
+  let : Nonempty X := Matrix.nonempty_of_trace_eq_one _
     ((Matrix.trace_partialTraceRight ρ).trans htr)
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg
     (by exact_mod_cast (Nat.succ_le_of_lt (Fintype.card_pos (α := X))))

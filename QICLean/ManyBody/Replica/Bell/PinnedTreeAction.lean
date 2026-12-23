@@ -207,9 +207,6 @@ local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 local notation "ιe" => ManyBody.compressedSiteSpace β X R
 local notation "B" => ManyBody.RegionConfig β X × C
 
-local instance bellPinnedTreeConfigDecidableEq (k : ℕ) : DecidableEq (Config k ι₀) :=
-  Fintype.decidablePiFintype
-
 /-- Every actual exterior label observable commutes with the Bell-inserted
 symmetric operator. The label function remains arbitrary and unchanged.
 
