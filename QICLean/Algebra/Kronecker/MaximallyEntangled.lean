@@ -34,8 +34,10 @@ as needed for the Choi–Jamiolkowski isomorphism (Wolf Chapter 2).
 ## Main results
 
 * `Matrix.omegaVec_apply`: elementwise formula for `omegaVec`
-* `Matrix.omegaProj_apply`: elementwise formula for `omegaProj`
+* `Matrix.omegaProj_apply`, `Matrix.omegaProj_apply_ite`: elementwise formulas for `omegaProj`
+* `Matrix.bipartiteSlice_omegaProj`: the slices of `|Ω⟩⟨Ω|` are the matrix units divided by `d`
 * `Matrix.swapMatrix_apply`: elementwise formula for `swapMatrix`
+* `Matrix.swapMatrix_mul`, `Matrix.mul_swapMatrix`: multiplication by `F` exchanges labels
 * `Matrix.swapMatrix_mul_self`: `F² = 1`
 * `Matrix.swapMatrix_conjTranspose`: `F† = F`
 * `Matrix.swapMatrix_mem_unitaryGroup`: `F` is unitary
@@ -85,6 +87,42 @@ namespace MaximallyEntangled
 
 variable {d : ℕ}
 
+theorem inv_sqrt_mul_inv_sqrt (d : ℕ) :
+    ((d : ℝ).sqrt : ℂ)⁻¹ * ((d : ℝ).sqrt : ℂ)⁻¹ = (d : ℂ)⁻¹ := by
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt d.cast_nonneg, Complex.ofReal_natCast]
+
+/-- The squared maximally-entangled normalization coefficient is `1 / d`. -/
+theorem omegaCoeff_eq_inv (_hd : 0 < d) :
+    (((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) *
+      star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ))) =
+      1 / (d : ℂ) := by
+  simp [inv_sqrt_mul_inv_sqrt]
+
+end MaximallyEntangled
+
+namespace Matrix
+
+variable {d : ℕ}
+
+/-- The entries of `|Ω⟩⟨Ω|`: `1 / d` at the pairs of diagonal labels and zero elsewhere. -/
+theorem omegaProj_apply_ite (i₁ i₂ j₁ j₂ : Fin d) :
+    omegaProj d (i₁, i₂) (j₁, j₂) = if i₁ = i₂ ∧ j₁ = j₂ then (d : ℂ)⁻¹ else 0 := by
+  by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;>
+    simp [omegaProj_apply, omegaVec_apply, hi, hj, MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
+
+/-- The `(i, j)`-slice of `|Ω⟩⟨Ω|` is the matrix unit `E_{ij}` divided by `d`. This is the identity
+`d |Ω⟩⟨Ω| = F^{T_B}` of Wolf, Example 1.2. -/
+theorem bipartiteSlice_omegaProj (i j : Fin d) :
+    bipartiteSlice (omegaProj d) i j = (d : ℂ)⁻¹ • single i j 1 := by
+  ext a b
+  simp [omegaProj_apply_ite, single_apply, eq_comm]
+
+end Matrix
+
+namespace MaximallyEntangled
+
+variable {d : ℕ}
+
 /-- The `(i₂, j₂)`-slice of `|Ω⟩⟨Ω|` is the corresponding matrix unit,
 scaled by the squared maximally-entangled normalization coefficient. -/
 theorem omegaSlice_eq_single (i₂ j₂ : Fin d) :
@@ -92,29 +130,8 @@ theorem omegaSlice_eq_single (i₂ j₂ : Fin d) :
       Matrix.single i₂ j₂
         (((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) *
           star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ))) := by
-  ext a b
-  simp only [Matrix.bipartiteSlice_apply, Matrix.omegaProj_apply, Matrix.omegaVec_apply,
-    Matrix.single_apply]
-  by_cases ha : a = i₂ <;> by_cases hb : b = j₂
-  · subst ha hb; simp
-  · subst ha; simp [hb, show ¬(j₂ = b) from Ne.symm hb]
-  · subst hb; simp [ha, show ¬(i₂ = a) from Ne.symm ha]
-  · simp [ha, hb, show ¬(i₂ = a) from Ne.symm ha, show ¬(j₂ = b) from Ne.symm hb]
-
-/-- The squared maximally-entangled normalization coefficient is `1 / d`. -/
-theorem omegaCoeff_eq_inv (hd : 0 < d) :
-    (((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) *
-      star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ))) =
-      1 / (d : ℂ) := by
-  have hdr : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  rw [show star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) =
-      1 / ((d : ℝ).sqrt : ℂ) from by simp [Complex.conj_ofReal]]
-  rw [show (1 : ℂ) / ((d : ℝ).sqrt : ℂ) *
-      (1 / ((d : ℝ).sqrt : ℂ)) =
-      1 / (((d : ℝ).sqrt : ℂ) ^ 2) from by ring]
-  rw [show (((d : ℝ).sqrt : ℂ) ^ 2) = (((d : ℝ).sqrt ^ 2 : ℝ) : ℂ) from by push_cast; ring]
-  rw [Real.sq_sqrt hdr.le]
-  simp
+  rw [Matrix.bipartiteSlice_omegaProj, omegaCoeff_eq_inv (Fin.pos i₂), Matrix.smul_single, one_div,
+    smul_eq_mul, mul_one]
 
 end MaximallyEntangled
 
@@ -125,11 +142,8 @@ variable {d : ℕ}
 /-- The entries of `omegaVec` are real, so complex conjugation fixes it. -/
 theorem star_omegaVec :
     star (omegaVec d) = omegaVec d := by
-  funext p
-  rcases p with ⟨i, j⟩
-  by_cases hij : i = j
-  · simp [omegaVec, hij]
-  · simp [omegaVec, hij]
+  ext ⟨i, j⟩
+  by_cases hij : i = j <;> simp [omegaVec, hij]
 
 /-! ### The SWAP operator -/
 
@@ -151,44 +165,29 @@ def finTwoAntisymmVec : Fin 2 × Fin 2 → ℂ :=
     | (1, 0) => -1
     | _ => 0
 
+/-- Multiplication by `F` on the left exchanges the two labels of a row. -/
+theorem swapMatrix_mul {n : Type*} (M : Matrix (Fin d × Fin d) n ℂ) :
+    swapMatrix d * M = M.submatrix Prod.swap id := by
+  ext ⟨i, j⟩ k
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, ite_and]
+
+/-- Multiplication by `F` on the right exchanges the two labels of a column. -/
+theorem mul_swapMatrix {n : Type*} (M : Matrix n (Fin d × Fin d) ℂ) :
+    M * swapMatrix d = M.submatrix id Prod.swap := by
+  ext k ⟨i, j⟩
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, ite_and]
+
 /-- `F² = 1`: the SWAP operator is an involution. -/
 theorem swapMatrix_mul_self :
     swapMatrix d * swapMatrix d = (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  simp only [Matrix.mul_apply, Matrix.one_apply, Prod.mk.injEq, Fintype.sum_prod_type,
-    swapMatrix_apply]
-  -- The double sum ∑_k ∑_l δ(i₁=l)δ(i₂=k)·δ(k=j₂)δ(l=j₁) = δ(i₁=j₁)δ(i₂=j₂)
-  simp_rw [show ∀ k l : Fin d,
-    (if i₁ = l ∧ i₂ = k then (1 : ℂ) else 0) * (if k = j₂ ∧ l = j₁ then 1 else 0) =
-      if i₁ = l ∧ i₂ = k ∧ k = j₂ ∧ l = j₁ then 1 else 0 from
-    fun k l => by split_ifs <;> simp_all]
-  -- Inner sum over l: for each k, picks out l = j₁
-  have step1 : ∀ k : Fin d, ∑ l : Fin d,
-      (if i₁ = l ∧ i₂ = k ∧ k = j₂ ∧ l = j₁ then (1 : ℂ) else 0) =
-      if i₁ = j₁ ∧ i₂ = k ∧ k = j₂ then 1 else 0 := by
-    intro k
-    rw [Finset.sum_eq_single j₁]
-    · simp only [and_true]
-    · intro l _ hl; simp [hl]
-    · simp
-  simp_rw [step1]
-  -- Outer sum over k: picks out k = j₂
-  rw [Finset.sum_eq_single j₂]
-  · simp only [and_true]
-  · intro k _ hk; simp [hk]
-  · simp
+  simp [swapMatrix_mul, Matrix.one_apply, and_comm]
 
 /-- `F` is Hermitian (self-adjoint): `F† = F`. -/
 theorem swapMatrix_conjTranspose :
     (swapMatrix d)ᴴ = swapMatrix d := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  simp only [Matrix.conjTranspose_apply, swapMatrix_apply]
-  rw [show star (if j₁ = i₂ ∧ j₂ = i₁ then (1 : ℂ) else 0) =
-    if j₁ = i₂ ∧ j₂ = i₁ then 1 else 0 from by split_ifs <;> simp]
-  exact ite_congr
-    (propext ⟨fun ⟨a, b⟩ => ⟨b.symm, a.symm⟩,
-             fun ⟨a, b⟩ => ⟨b.symm, a.symm⟩⟩)
-    (fun _ => rfl) (fun _ => rfl)
+  simp [Matrix.conjTranspose_apply, apply_ite, and_comm, eq_comm]
 
 /-- `F` is unitary. -/
 theorem swapMatrix_mem_unitaryGroup : swapMatrix d ∈ unitaryGroup (Fin d × Fin d) ℂ := by
@@ -196,78 +195,40 @@ theorem swapMatrix_mem_unitaryGroup : swapMatrix d ∈ unitaryGroup (Fin d × Fi
 
 /-- `Tr(F) = d`: the SWAP operator has trace equal to the factor dimension. -/
 theorem trace_swapMatrix (d : ℕ) : (Matrix.swapMatrix d).trace = (d : ℂ) := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.swapMatrix_apply, Fintype.sum_prod_type]
-  simp_rw [show ∀ i₁ i₂ : Fin d, (if i₁ = i₂ ∧ i₂ = i₁ then (1 : ℂ) else 0) =
-    (if i₁ = i₂ then (1 : ℂ) else 0) from fun i₁ i₂ => by
-      congr 1; exact propext ⟨fun h => h.1, fun h => ⟨h, h.symm⟩⟩]
-  simp
+  simp [Matrix.trace, Fintype.sum_prod_type, ite_and]
+
+private theorem one_add_posSemidef_of_mul_self {n : Type*} [Fintype n] [DecidableEq n]
+    {F : Matrix n n ℂ} (hF : Fᴴ = F) (hFF : F * F = 1) : (1 + F).PosSemidef := by
+  have h : 1 + F = (2 : ℂ)⁻¹ • ((1 + F)ᴴ * (1 + F)) := by
+    rw [conjTranspose_add, conjTranspose_one, hF, add_mul, mul_add, mul_add, hFF, one_mul, mul_one,
+      one_mul]
+    module
+  rw [h]
+  exact (posSemidef_conjTranspose_mul_self _).smul (by positivity)
 
 /-- `1 + F` is positive semidefinite, where `F` is the SWAP operator: it is twice the
 orthogonal projector onto the symmetric subspace. Its quadratic form at `w` is
 `(1/2) ∑ (i,j), ‖w (i,j) + w (j,i)‖²`. -/
 theorem one_add_swapMatrix_posSemidef (d : ℕ) :
-    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d).PosSemidef := by
-  have hp := posSemidef_conjTranspose_mul_self
-    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d)
-  have he : (1 + swapMatrix d)ᴴ * (1 + swapMatrix d) =
-      (2 : ℂ) • (1 + swapMatrix d) := by
-    rw [conjTranspose_add, conjTranspose_one, swapMatrix_conjTranspose]
-    simp only [add_mul, mul_add, one_mul, mul_one, swapMatrix_mul_self]
-    module
-  rw [he] at hp
-  have h := hp.smul (show (0 : ℂ) ≤ (2 : ℂ)⁻¹ by positivity)
-  simpa only [smul_smul, inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0), one_smul] using h
+    ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) + swapMatrix d).PosSemidef :=
+  one_add_posSemidef_of_mul_self swapMatrix_conjTranspose swapMatrix_mul_self
 
 /-- `1 - F` is positive semidefinite, where `F` is the SWAP operator: it is twice the
 orthogonal projector onto the antisymmetric subspace. -/
 theorem one_sub_swapMatrix_posSemidef (d : ℕ) :
     ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) - swapMatrix d).PosSemidef := by
-  let A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ := 1 - swapMatrix d
-  have hAstar : Aᴴ = A := by
-    simp [A, swapMatrix_conjTranspose]
-  have hAsq : Aᴴ * A = 2 • A := by
-    rw [hAstar]
-    simp only [A, sub_mul, mul_sub, one_mul, mul_one, swapMatrix_mul_self]
-    module
-  have hpsd : (Aᴴ * A).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self A
-  rw [hAsq] at hpsd
-  have hhalf : ((2 : ℂ)⁻¹) • (2 • A) = A := by module
-  change A.PosSemidef
-  rw [← hhalf]
-  exact hpsd.smul (by positivity)
+  rw [sub_eq_add_neg]
+  exact one_add_posSemidef_of_mul_self (by rw [conjTranspose_neg, swapMatrix_conjTranspose])
+    (by rw [neg_mul_neg, swapMatrix_mul_self])
 
 /-- `tr(|Ω⟩⟨Ω|) = 1` when `d > 0`. -/
 theorem trace_omegaProj (hd : 0 < d) :
     (omegaProj d).trace = 1 := by
-  simp only [Matrix.trace, Matrix.diag, omegaProj, vecMulVec_apply, omegaVec,
-    Pi.star_apply, Fintype.sum_prod_type]
-  have hdr : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
-  have hsqrt_pos : (0 : ℝ) < (d : ℝ).sqrt := Real.sqrt_pos.mpr hdr
-  have hsqrt_ne : ((d : ℝ).sqrt : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (ne_of_gt hsqrt_pos)
-  -- Each inner sum: ∑ j, (if i = j then c else 0) * star(if i = j then c else 0)
-  -- simplifies to c * star(c) by picking out j = i
-  have key : ∀ i : Fin d,
-      ∑ j : Fin d, (if i = j then (1 : ℂ) / ((d : ℝ).sqrt : ℂ) else 0) *
-        star (if i = j then (1 : ℂ) / ((d : ℝ).sqrt : ℂ) else 0) =
-      1 / ((d : ℝ).sqrt : ℂ) * star (1 / ((d : ℝ).sqrt : ℂ)) := by
-    intro i
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hji; simp [Ne.symm hji]
-    · simp
-  simp_rw [key]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
-  rw [show star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) = 1 / ((d : ℝ).sqrt : ℂ) from by
-    simp [Complex.conj_ofReal]]
-  have hd_ne : ((d : ℝ) : ℂ) ≠ 0 := by
-    simp only [Complex.ofReal_natCast, ne_eq, Nat.cast_eq_zero]; omega
-  rw [show (1 : ℂ) / ((d : ℝ).sqrt : ℂ) * (1 / ((d : ℝ).sqrt : ℂ)) =
-    1 / ((d : ℝ).sqrt : ℂ) ^ 2 from by ring]
-  rw [show ((d : ℝ).sqrt : ℂ) ^ 2 = (((d : ℝ).sqrt ^ 2 : ℝ) : ℂ) from by push_cast; ring]
-  rw [Real.sq_sqrt hdr.le]
-  rw [nsmul_eq_mul, show (d : ℂ) = ((d : ℝ) : ℂ) from by simp]
-  exact mul_div_cancel₀ _ hd_ne
+  simp [Matrix.trace, Fintype.sum_prod_type, omegaProj_apply_ite, hd.ne']
+
+/-- The maximally entangled projector `|Ω_d⟩⟨Ω_d|` is positive semidefinite. -/
+theorem omegaProj_posSemidef (d : ℕ) : (omegaProj d).PosSemidef :=
+  posSemidef_vecMulVec_self_star _
 
 theorem omegaVec_dotProduct_self (hd : 0 < d) :
     omegaVec d ⬝ᵥ omegaVec d = 1 := by
@@ -277,33 +238,23 @@ theorem omegaProj_conjTranspose :
     (omegaProj d)ᴴ = omegaProj d := by
   simp [omegaProj, Matrix.conjTranspose_vecMulVec, star_omegaVec]
 
-theorem omegaProj_mul_self :
-    omegaProj d * omegaProj d = omegaProj d := by
-  by_cases hd : 0 < d
-  · simpa [omegaProj, star_omegaVec (d := d), omegaVec_dotProduct_self (d := d) hd] using
-      (Matrix.vecMulVec_mul_vecMulVec (u := omegaVec d) (v := omegaVec d)
-        (w := omegaVec d) (x := omegaVec d))
-  · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-    subst hd0
-    exact Subsingleton.elim _ _
-
 theorem omegaProj_mulVec_omegaVec :
     omegaProj d *ᵥ omegaVec d = omegaVec d := by
-  by_cases hd : 0 < d
-  · simpa [omegaProj, star_omegaVec (d := d), omegaVec_dotProduct_self (d := d) hd] using
-      (Matrix.vecMulVec_mulVec (u := omegaVec d) (v := omegaVec d) (w := omegaVec d))
-  · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-    subst hd0
-    exact Subsingleton.elim _ _
+  rcases d.eq_zero_or_pos with rfl | hd
+  · exact Subsingleton.elim _ _
+  · simp [omegaProj, star_omegaVec, vecMulVec_mulVec, omegaVec_dotProduct_self hd]
 
 theorem omegaVec_vecMul_omegaProj :
     omegaVec d ᵥ* omegaProj d = omegaVec d := by
-  by_cases hd : 0 < d
-  · simpa [omegaProj, star_omegaVec (d := d), omegaVec_dotProduct_self (d := d) hd] using
-      (Matrix.vecMul_vecMulVec (u := omegaVec d) (v := omegaVec d) (w := omegaVec d))
-  · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-    subst hd0
-    exact Subsingleton.elim _ _
+  rcases d.eq_zero_or_pos with rfl | hd
+  · exact Subsingleton.elim _ _
+  · simp [omegaProj, star_omegaVec, vecMul_vecMulVec, omegaVec_dotProduct_self hd]
+
+theorem omegaProj_mul_self :
+    omegaProj d * omegaProj d = omegaProj d := by
+  have h := omegaVec_vecMul_omegaProj (d := d)
+  rw [omegaProj, star_omegaVec] at h ⊢
+  rw [vecMulVec_mul, h]
 
 theorem one_sub_omegaProj_mulVec_omegaVec :
     ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) - omegaProj d) *ᵥ omegaVec d = 0 := by
@@ -358,45 +309,10 @@ with the factor order used in arXiv:1703.09188, lines 1608--1610. -/
 theorem trace_swapMatrix_mul_kronecker
     (A B : Matrix (Fin n) (Fin n) ℂ) :
     (swapMatrix n * (A ⊗ₖ B)).trace = (A * B).trace := by
-  classical
-  have hinner (i j k : Fin n) :
-      (∑ l : Fin n, (if i = l ∧ j = k then 1 else 0) * (A k i * B l j)) =
-        if j = k then A k i * B i j else 0 := by
-    by_cases hjk : j = k
-    · subst k
-      simp
-    · simp [hjk]
-  have hmiddle (i j : Fin n) :
-      (∑ k : Fin n, if j = k then A k i * B i j else 0) = A j i * B i j := by
-    rw [Finset.sum_eq_single j]
-    · simp
-    · intro k _ hkj
-      simp [Ne.symm hkj]
-    · simp
-  have hsum :
-      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
-        (if i = l ∧ j = k then 1 else 0) * (A k i * B l j)) =
-      ∑ i : Fin n, ∑ j : Fin n, A i j * B j i := by
-    calc
-      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n,
-          if j = k then A k i * B i j else 0 := by
-        apply Finset.sum_congr rfl
-        intro i _
-        apply Finset.sum_congr rfl
-        intro j _
-        apply Finset.sum_congr rfl
-        intro k _
-        exact hinner i j k
-      _ = ∑ i : Fin n, ∑ j : Fin n, A j i * B i j := by
-        apply Finset.sum_congr rfl
-        intro i _
-        apply Finset.sum_congr rfl
-        intro j _
-        exact hmiddle i j
-      _ = ∑ i : Fin n, ∑ j : Fin n, A i j * B j i := by
-        rw [Finset.sum_comm]
-  simpa only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type,
-    swapMatrix_apply, Matrix.kroneckerMap_apply] using hsum
+  rw [swapMatrix_mul]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type, submatrix_apply,
+    Prod.swap_prod_mk, id, kroneckerMap_apply]
+  exact Finset.sum_comm
 
 /-- For a unitary matrix, contracting the swap matrix with the Kronecker product of the
 matrix and its conjugate transpose gives the matrix dimension. -/
@@ -417,8 +333,7 @@ invariance asserted at lines 1624--1630. -/
 theorem swapMatrix_mul_kronecker (A B : Matrix (Fin n) (Fin n) ℂ) :
     swapMatrix n * (A ⊗ₖ B) = (B ⊗ₖ A) * swapMatrix n := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
-    ite_and, Finset.sum_ite_eq, mul_comm]
+  simp [swapMatrix_mul, mul_swapMatrix, mul_comm]
 
 /-- The swap matrix read from the other side:
 `(A ⊗ B)𝕊 = 𝕊(B ⊗ A)`. -/
@@ -589,9 +504,7 @@ theorem swapMatrix_mul_swapPath (x : ℝ) :
 theorem transpose_swapPath (x : ℝ) : (swapPath d x)ᵀ = swapPath d x := by
   have hS : (swapMatrix d)ᵀ = swapMatrix d := by
     ext ⟨p₁, p₂⟩ ⟨q₁, q₂⟩
-    simp only [transpose_apply, swapMatrix]
-    congr 1
-    exact propext ⟨fun h ↦ ⟨h.2.symm, h.1.symm⟩, fun h ↦ ⟨h.2.symm, h.1.symm⟩⟩
+    simp [and_comm, eq_comm]
   simp only [swapPath, swapAntisymmetricProjection, swapSymmetricProjection, transpose_add,
     transpose_smul, transpose_sub, transpose_one, hS]
 

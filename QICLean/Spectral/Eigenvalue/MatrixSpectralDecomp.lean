@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Init.Irreducible
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.Complex.Module
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
@@ -284,6 +285,8 @@ is collected from orthonormal bases of the nonzero joint eigenspaces.
 ### Main results
 
 * `Matrix.exists_unitary_diagonal_of_commute`.
+* `Matrix.exists_unitary_diagonal_of_commute_conjTranspose`, for families commuting with each
+  other's adjoints; for one matrix, the diagonalization of a normal matrix.
 
 ### References
 
@@ -382,6 +385,36 @@ theorem exists_unitary_diagonal_of_commute {A B : Matrix n n ℂ} (hA : A.IsHerm
     · exact Commute.refl _
   obtain ⟨U, c, hU, hU', hdiag⟩ := exists_unitary_diagonal_of_pairwise_commute F hF hcomm
   exact ⟨U, c false, c true, hU, hU', hdiag false, hdiag true⟩
+
+open scoped ComplexStarModule in
+/-- A finite family of matrices commuting with each other and with each other's adjoints is
+diagonal in a common orthonormal basis. For one matrix this is the diagonalization of a normal
+matrix. -/
+theorem exists_unitary_diagonal_of_commute_conjTranspose {ι : Type*} [Finite ι]
+    (A : ι → Matrix n n ℂ) (hA : ∀ i j, Commute (A i) (A j))
+    (hA' : ∀ i j, Commute (A i) (A j)ᴴ) :
+    ∃ (U : Matrix n n ℂ) (c : ι → n → ℂ), Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
+      ∀ i, A i = U * diagonal (c i) * Uᴴ := by
+  let H (p : ι × Bool) : selfAdjoint (Matrix n n ℂ) := if p.2 then ℜ (A p.1) else ℑ (A p.1)
+  have hcomm {i : ι} {B : Matrix n n ℂ} (h : Commute (A i) B) (h' : Commute (A i)ᴴ B)
+      (b : Bool) : Commute (H (i, b) : Matrix n n ℂ) B := by
+    cases b
+    · change Commute (ℑ (A i) : Matrix n n ℂ) B
+      rw [imaginaryPart_apply_coe]
+      exact ((h.sub_left h').smul_left _).smul_left _
+    · change Commute (ℜ (A i) : Matrix n n ℂ) B
+      rw [realPart_apply_coe]
+      exact (h.add_left h').smul_left _
+  obtain ⟨U, a, hU, hU', h⟩ := exists_unitary_diagonal_of_pairwise_commute
+    (fun p ↦ (H p : Matrix n n ℂ)) (fun p ↦ (H p).property) fun p q ↦
+      hcomm (hcomm (hA q.1 p.1) (hA' p.1 q.1).symm q.2).symm
+        (hcomm (hA' q.1 p.1) (commute_star_star.2 (hA q.1 p.1)) q.2).symm p.2
+  refine ⟨U, fun i k ↦ a (i, true) k + Complex.I * a (i, false) k, hU, hU', fun i ↦ ?_⟩
+  have h1 : (ℜ (A i) : Matrix n n ℂ) = _ := h (i, true)
+  have h2 : (ℑ (A i) : Matrix n n ℂ) = _ := h (i, false)
+  conv_lhs => rw [← realPart_add_I_smul_imaginaryPart (A i), h1, h2]
+  rw [← smul_mul_assoc, ← mul_smul_comm, ← add_mul, ← mul_add, ← diagonal_smul, diagonal_add]
+  rfl
 
 end Matrix
 

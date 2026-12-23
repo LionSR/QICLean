@@ -46,131 +46,61 @@ from an operator system into a commutative $C^*$-algebra
 
 \section{Matrix-algebra formulation}
 
-The ambient objects used for this proposition in Lean are linear
-endomorphisms of $M_D(\mathbb C)$. The predicates \leanid{IsPositiveMap} and
-\leanid{IsCPMap} in \path{QICLean/Channel/Basic.lean} act on full matrix
-algebras, and this proposition specializes to endomorphisms with
-\begin{align}
-    \mathcal A
-        =\mathcal B
-        &=M_D(\mathbb C).
-    \label{eq:wolf_prop16_cp_positivity_commutative_side_fixed_ambient_algebras}
-\end{align}
-A literal requirement that the ambient codomain in
-Eq.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_fixed_ambient_algebras}
-be commutative would force
-\begin{align}
-    D&\leq1.
-    \label{eq:wolf_prop16_cp_positivity_commutative_side_commutative_matrix_dimension}
-\end{align}
-That specialization is narrower than the argument in Proposition~1.6 and does
-not express the useful matrix-algebra case.
-
-The formalization instead isolates the range property used by Wolf's proof.
-For a linear map $T:M_D(\mathbb C)\to M_D(\mathbb C)$, the predicate
-\leanid{PositiveOnAbelian.HasCommutingRange T} means
+The predicates \leanid{IsPositiveMap} and \leanid{IsCPMap} concern linear maps
+$T:M_D(\mathbb C)\to M_{D'}(\mathbb C)$ between full matrix algebras. A literal
+requirement that one of these algebras be commutative would force $D\leq1$ or
+$D'\leq1$, which is narrower than Wolf's argument. The formalization instead
+isolates the property that the argument uses: the predicate
+\leanid{PositiveOnAbelian.HasCommutingRange T}, defined in
+\path{QICLean/Channel/Schwarz/PositiveOnAbelian.lean}, means
 \begin{align}
     \forall X,Y,\qquad
     \operatorname{Commute}(T(X))(T(Y)).
     \label{eq:wolf_prop16_cp_positivity_commutative_side_commuting_range}
 \end{align}
-It is defined in
-\path{QICLean/Channel/Schwarz/PositiveOnAbelian/CompletePositivity.lean}.
-A pairwise-commuting range generates a commutative subalgebra of
-$M_D(\mathbb C)$. Thus
-Eq.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_commuting_range} says
-that $T$ maps into a commutative matrix subalgebra, which is exactly the
-codomain property used by Wolf's proof and by his operator-system
-generalization \cite[Proposition~1.6]{Wolf2012Quantum}.
+The range of a positive map is closed under the adjoint, so
+Eq.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_commuting_range} says that
+$T$ maps into a commutative $*$-subalgebra of $M_{D'}(\mathbb C)$. This is the
+codomain property used by Wolf's proof and by the operator-system generalization in
+the remark after it. It holds whenever the codomain is commutative, and for $D'>1$
+it is strictly weaker than commutativity of $M_{D'}(\mathbb C)$.
 
-\section{Formalized codomain argument}
+\section{Formalized statements}
 
 The declaration
 \leanid{PositiveOnAbelian.isCPMap_of_isPositiveMap_of_hasCommutingRange}
-proves that positivity and a commuting range imply complete positivity:
-\begin{align}
-    T\text{ is positive}
-    \quad\text{and}\quad
-    \forall X,Y,\,
-    \operatorname{Commute}(T(X))(T(Y))
-        &\Longrightarrow T\text{ is completely positive}.
-    \label{eq:wolf_prop16_cp_positivity_commutative_side_codomain_theorem}
-\end{align}
-The proof follows Wolf's route. It reduces complete positivity to
-nonnegativity of the block quadratic form associated with the Choi matrix and
-then applies the simultaneous-diagonalization lemma
-\leanid{PositiveOnAbelian.quadraticForm_nonneg_of_isPositiveMap_of_commuting_images}.
-The remaining wrapping gap after that lemma became sorry-free was closed by
-\href{https://github.com/LionSR/TNLean/issues/5468}{TNLean issue \#5468}.
-
-The condition in
-Eq.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_commuting_range} is
-implied by a commutative ambient codomain. For $D>1$, it is strictly weaker
-than commutativity of the full codomain $M_D(\mathbb C)$: a map can have
-commutative range even though the ambient matrix algebra is noncommutative.
-This weakening changes only the ambient presentation, not the source proof,
-because Wolf explicitly observes that the proof needs only a commutative
-target for the image under consideration
-\cite[Proposition~1.6]{Wolf2012Quantum}.
-
-\section{Formalized domain argument}
+proves that a positive map with commuting range is completely positive. As in the
+source, the images of the blocks of a positive block matrix are diagonalized
+simultaneously; this step is
+\leanid{PositiveOnAbelian.tensorMapId_posSemidef_of_commute}, which is applied to the
+Choi matrix.
 
 The declaration
 \leanid{PositiveOnAbelian.isCPMap_of_isPositiveMap_of_hasCommutingRange_adjoint}
-formalizes the commutative-domain case by the duality argument used in the
-source. Let \leanid{Matrix.traceAdjointMap T} denote the adjoint with respect
-to the trace pairing. The proof uses
-\begin{align}
-    T\text{ completely positive}
-        &\Longleftrightarrow
-        \operatorname{Adj}_{\tr}(T)\text{ completely positive},
-    \label{eq:wolf_prop16_cp_positivity_commutative_side_cp_adjoint_equivalence}
-\end{align}
-where $\operatorname{Adj}_{\tr}(T)$ denotes
-\leanid{Matrix.traceAdjointMap T}. When this adjoint has commuting range, the
-codomain theorem in
-Eq.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_codomain_theorem}
-applies to it, and
-Eq.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_cp_adjoint_equivalence}
-then gives complete positivity of $T$.
-
-The declaration
-\leanid{PositiveOnAbelian.isCPMap_of_isPositiveMap_of_commutingRange_or}
-combines the two cases:
+is the commutative-domain case. Let $T^*$ be the adjoint of $T$ for the trace pairing,
+\leanid{Matrix.traceAdjointMap T}. Since $T$ is completely positive exactly when $T^*$
+is, the codomain case for $T^*$ gives the claim. The declaration
+\leanid{PositiveOnAbelian.isCPMap_of_isPositiveMap_of_commutingRange_or} combines the
+two cases:
 \begin{align}
     T\text{ is positive}
     \quad\text{and}\quad
     \bigl(  T\text{ has commuting range}
       \ \text{or}\
-      \operatorname{Adj}_{\tr}(T)\text{ has commuting range}
+      T^*\text{ has commuting range}
     \bigr)
         &\Longrightarrow T\text{ is completely positive}.
     \label{eq:wolf_prop16_cp_positivity_commutative_side_either_side_theorem}
 \end{align}
 
-\section{Relationship to Proposition~1.6}
-
-The range-only formulation is the correct interpretation of Proposition~1.6
-inside a development whose ambient domain and codomain are fixed as full
-matrix algebras. It neither adds a hypothesis absent from Wolf's argument nor
-removes a property used by that argument. Instead, it expresses commutativity
-at the level of the generated image algebra, where simultaneous
-diagonalization occurs.
-
-Consequently,
-Eqs.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_codomain_theorem} and
-\ref{eq:wolf_prop16_cp_positivity_commutative_side_either_side_theorem}
-formalize Proposition~1.6 as Wolf proves and immediately generalizes it
-\cite[Proposition~1.6]{Wolf2012Quantum}. They are not merely corollaries
-obtained by forcing the entire ambient matrix algebra to be commutative.
-
 \section{Classification}
 
-The discrepancy was not mathematical. It concerned how to express a
-commutative domain or codomain inside a fixed full-matrix ambient type. The
-commuting-range formulation resolves that notational and structural
-clarification while preserving the complete-positivity conclusion and the
-source proof.
+The difference between
+Eqs.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_source_statement} and
+\ref{eq:wolf_prop16_cp_positivity_commutative_side_either_side_theorem} is not
+mathematical. It concerns how to express a commutative domain or codomain when the
+ambient algebras are full matrix algebras. The commuting-range formulation adds no
+hypothesis to Wolf's argument and keeps the conclusion and the proof.
 
 \bibliographystyle{alpha}
 \bibliography{references}

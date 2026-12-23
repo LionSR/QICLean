@@ -100,7 +100,7 @@ variable {D : ℕ}
 /-- **Wolf Chapter 3, Example 3.1.** The Choi operator of the reduction map
 `T_n(X) = tr(X) • 1 − n⁻¹ • X` is the reduction witness
 `W_n = D⁻¹ • 1 − n⁻¹ • |Ω⟩⟨Ω|`. -/
-theorem choiMatrix_reductionMap_eq_reductionWitness [NeZero D] (n : ℕ) :
+theorem choiMatrix_reductionMap_eq_reductionWitness (n : ℕ) :
     choiMatrix (Matrix.reductionMap D n) = Matrix.reductionWitness D n := by
   rw [choiMatrix_reductionMap, Matrix.reductionWitness, Complex.ofReal_natCast]
 

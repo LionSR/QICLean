@@ -344,7 +344,6 @@ Only the witness-side input dimension `d'` must be nonzero, as required for
 injectivity and positive surjectivity of the normalized rectangular Choi
 assignment. -/
 theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableWitness
-    [NeZero d']
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     IsDecomposablePositiveMap T ↔
       Matrix.IsDecomposableWitness (choiMatrix (Matrix.traceAdjointMap T)) := by

@@ -78,10 +78,8 @@ theorem isPositivityImproving_iff_densityMatrices {D : ℕ} [NeZero D]
   · intro hE X hX hXne
     have htr : (0 : ℂ) < X.trace :=
       lt_of_le_of_ne hX.trace_nonneg (Ne.symm fun h ↦ hXne (hX.trace_eq_zero_iff.mp h))
-    have hρ : (X.trace)⁻¹ • X ∈ densityMatrices D :=
-      ⟨hX.smul (RCLike.inv_pos_of_pos htr).le,
-        by rw [trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']⟩
-    have hpd : ((X.trace)⁻¹ • E X).PosDef := by simpa only [map_smul] using hE _ hρ
+    have hpd : ((X.trace)⁻¹ • E X).PosDef := by
+      simpa only [map_smul] using hE _ (hX.inv_trace_smul_mem_densityMatrices hXne)
     simpa only [smul_smul, mul_inv_cancel₀ htr.ne', one_smul] using hpd.smul htr
 
 /-- **Persistence of positivity improvement.** If \(E\) is positive and trace-preserving

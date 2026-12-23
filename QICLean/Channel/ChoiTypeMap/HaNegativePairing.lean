@@ -144,42 +144,14 @@ theorem eomKyeJPairing_eq_omegaVec_quadraticForm {d : ℕ} (hd : 0 < d)
     (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     eomKyeJPairing X =
       (d : ℂ) * (star (omegaVec d) ⬝ᵥ (X *ᵥ omegaVec d)) := by
-  classical
-  have hstar (i j : Fin d) :
-      star (if i = j then (1 : ℂ) / ((d : ℝ).sqrt : ℂ) else 0) =
-        if i = j then star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) else 0 := by
-    by_cases hij : i = j <;> simp [hij]
-  rw [eomKyeJPairing]
-  simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Fintype.sum_prod_type,
-    omegaVec_apply]
-  simp_rw [mul_ite, mul_zero]
-  simp_rw [hstar]
-  simp only [one_div, star_inv₀, RCLike.star_def, Complex.conj_ofReal,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul]
-  let c : ℂ := ((d : ℝ).sqrt : ℂ)⁻¹
-  change (∑ i : Fin d, ∑ j : Fin d, X (i, i) (j, j)) =
-    (d : ℂ) * ∑ i : Fin d, c * ∑ j : Fin d, X (i, i) (j, j) * c
-  have hc : c * c = 1 / (d : ℂ) := by
-    dsimp [c]
-    simpa [div_eq_mul_inv, Complex.conj_ofReal] using
-      (MaximallyEntangled.omegaCoeff_eq_inv hd)
-  have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hdc : (d : ℂ) * c * c = 1 := by
-    rw [mul_assoc, hc]
-    field_simp
-  symm
-  calc
-    (d : ℂ) * ∑ i : Fin d, c * ∑ j : Fin d, X (i, i) (j, j) * c =
-        ∑ i : Fin d, (d : ℂ) *
-          (c * ∑ j : Fin d, X (i, i) (j, j) * c) := by
-            rw [Finset.mul_sum]
-    _ = ∑ i : Fin d, ∑ j : Fin d, X (i, i) (j, j) := by
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← Finset.sum_mul]
-      calc
-        (d : ℂ) * (c * ((∑ j : Fin d, X (i, i) (j, j)) * c)) =
-            ((d : ℂ) * c * c) * ∑ j : Fin d, X (i, i) (j, j) := by ring
-        _ = ∑ j : Fin d, X (i, i) (j, j) := by rw [hdc, one_mul]
+  have hc : (d : ℂ) * (((d : ℝ).sqrt : ℂ)⁻¹ * ((d : ℝ).sqrt : ℂ)⁻¹) = 1 := by
+    rw [MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_inv_cancel₀ (Nat.cast_ne_zero.2 hd.ne')]
+  rw [star_omegaVec, eomKyeJPairing]
+  simp only [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, omegaVec_apply, one_div, ite_mul,
+    mul_ite, zero_mul, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  linear_combination -X (i, i) (j, j) * hc
 
 /-- Eom--Kye's factor-swapped pairing identity in the repository's normalized
 maximally entangled convention. -/

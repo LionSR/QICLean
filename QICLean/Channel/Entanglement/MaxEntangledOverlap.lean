@@ -29,9 +29,8 @@ and from half the trace norm `Matrix.traceDistance`.
 
 ## Main results
 
-* `Matrix.isStarProjection_omegaProj`, `Matrix.omegaProj_posSemidef`,
-  `Matrix.l2_opNorm_omegaProj_le_one`: projector, positivity, and contraction
-  properties of `|Ω_d⟩⟨Ω_d|`.
+* `Matrix.isStarProjection_omegaProj`, `Matrix.l2_opNorm_omegaProj_le_one`: projector and
+  contraction properties of `|Ω_d⟩⟨Ω_d|`.
 * `Matrix.maxEntangledOverlap_eq_swap_partialTransposeLeft`: rewriting the
   overlap via partial transpose as `Re tr(F_d σ^{T₁}) / d`.
 * `Matrix.maxEntangledOverlap_le_trace_re_div_of_isPPT`: every PPT matrix `σ`
@@ -63,13 +62,6 @@ for every `d : ℕ` (for `d = 0` it is the unique empty matrix). -/
 theorem isStarProjection_omegaProj (d : ℕ) : IsStarProjection (omegaProj d) := by
   rw [isStarProjection_iff']
   exact ⟨omegaProj_mul_self, by simpa only [star_eq_conjTranspose] using omegaProj_conjTranspose⟩
-
-/-- The maximally entangled projector `|Ω_d⟩⟨Ω_d|` is positive semidefinite. -/
-theorem omegaProj_posSemidef (d : ℕ) : (omegaProj d).PosSemidef := by
-  have h : (omegaProj d)ᴴ * omegaProj d = omegaProj d := by
-    rw [omegaProj_conjTranspose, omegaProj_mul_self]
-  rw [← h]
-  exact posSemidef_conjTranspose_mul_self (omegaProj d)
 
 /-- The complementary projector `1 - |Ω_d⟩⟨Ω_d|` is positive semidefinite. -/
 theorem one_sub_omegaProj_posSemidef (d : ℕ) :

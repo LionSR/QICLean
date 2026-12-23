@@ -40,12 +40,8 @@ section IsotropicStates
 
 /-- Explicit entry formula for `Matrix.omegaProj 2`. -/
 theorem omegaProj_two_apply (i j k l : Fin 2) :
-    Matrix.omegaProj 2 (i, j) (k, l) = if i = j ∧ k = l then (2 : ℂ)⁻¹ else 0 := by
-  have hsq2 : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
-    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  simp only [Matrix.omegaProj_apply, Matrix.omegaVec_apply]
-  by_cases h1 : i = j <;> by_cases h2 : k = l <;> simp [h1, h2, hsq2]
+    Matrix.omegaProj 2 (i, j) (k, l) = if i = j ∧ k = l then (2 : ℂ)⁻¹ else 0 :=
+  Matrix.omegaProj_apply_ite i j k l
 
 /-- Two-qubit isotropic state `ρ_f = f |Ω₂⟩⟨Ω₂| + ((1 - f) / 3) (I - |Ω₂⟩⟨Ω₂|)`. -/
 noncomputable def isotropicState2 (f : ℝ) :

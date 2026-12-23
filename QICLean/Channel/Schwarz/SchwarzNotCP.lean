@@ -215,49 +215,11 @@ theorem wolfExample53_satisfies_schwarz (A : M2) :
     simpa [htranslate] using hB
   simpa [wolfExample53Gap] using hA'
 
-private lemma omegaCoeff_fin2 :
-    (((1 : ℂ) / ((2 : ℝ).sqrt : ℂ)) * star ((1 : ℂ) / ((2 : ℝ).sqrt : ℂ))) =
-      (1 / 2 : ℂ) := by
-  have hstar :
-      star ((1 : ℂ) / ((2 : ℝ).sqrt : ℂ)) = (1 : ℂ) / ((2 : ℝ).sqrt : ℂ) := by
-    simp [Complex.conj_ofReal]
-  rw [hstar]
-  have hne : (((2 : ℝ).sqrt : ℂ)) ≠ 0 := by
-    apply Complex.ofReal_ne_zero.mpr
-    positivity
-  field_simp [hne]
-  have hsqR : ((2 : ℝ).sqrt) ^ 2 = 2 := by
-    simp [Real.sq_sqrt]
-  have hsq : (((2 : ℝ).sqrt : ℂ) ^ 2) = (2 : ℂ) := by
-    exact_mod_cast hsqR
-  simpa using hsq.symm
-
-private lemma omegaSlice_fin2 (i j : Fin 2) :
-    Matrix.bipartiteSlice (Matrix.omegaProj 2) i j = (1 / 2 : ℂ) • Matrix.single i j (1 : ℂ) := by
-  ext a b
-  by_cases ha : a = i <;> by_cases hb : b = j
-  · subst ha; subst hb
-    simp [Matrix.bipartiteSlice, Matrix.omegaProj_apply, Matrix.omegaVec_apply]
-    simpa [one_div, Complex.conj_ofReal] using omegaCoeff_fin2
-  · simp [Matrix.bipartiteSlice, Matrix.omegaProj_apply, Matrix.omegaVec_apply, Matrix.single_apply,
-      ha, hb]
-    simpa [eq_comm] using hb
-  · simp [Matrix.bipartiteSlice, Matrix.omegaProj_apply, Matrix.omegaVec_apply, Matrix.single_apply,
-      ha, hb]
-    simpa [eq_comm] using ha
-  · have hleft : Matrix.bipartiteSlice (Matrix.omegaProj 2) i j a b = 0 := by
-      simp [Matrix.bipartiteSlice, Matrix.omegaProj_apply, Matrix.omegaVec_apply, ha]
-    have hright : ((1 / 2 : ℂ) • Matrix.single i j (1 : ℂ)) a b = 0 := by
-      have hia : ¬ i = a := by
-        simpa [eq_comm] using ha
-      simp [Matrix.smul_apply, hia]
-    exact hleft.trans hright.symm
-
 private lemma wolfExample53_choi_apply (i1 i2 j1 j2 : Fin 2) :
     ChoiRectangular.choiMatrix wolfExample53 (i1, i2) (j1, j2) =
       (1 / 4 : ℂ) * (if i1 = j2 ∧ i2 = j1 then 1 else 0) +
       (1 / 8 : ℂ) * (if i1 = j1 ∧ i2 = j2 then 1 else 0) := by
-  rw [ChoiRectangular.choiMatrix_apply, omegaSlice_fin2]
+  rw [ChoiRectangular.choiMatrix_apply_single]
   fin_cases i1 <;> fin_cases i2 <;> fin_cases j1 <;> fin_cases j2 <;>
     simp [wolfExample53, Matrix.trace] <;> ring
 

@@ -27,7 +27,7 @@ It also contains the following results.
 
 section HermitianExtremalEigenvalues
 
-open scoped Matrix ComplexOrder InnerProductSpace MatrixOrder
+open scoped Matrix ComplexOrder ComplexStarModule InnerProductSpace MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -48,26 +48,10 @@ theorem exists_isHermitian_decomposition (X : Matrix n n ℂ) :
       H₁ = X + Xᴴ ∧ H₂ = Complex.I • (X - Xᴴ) ∧
       H₁.IsHermitian ∧ H₂.IsHermitian ∧
       X = (2⁻¹ : ℂ) • H₁ - ((2⁻¹ : ℂ) * Complex.I) • H₂ := by
-  let H₁ : Matrix n n ℂ := X + Xᴴ
-  let H₂ : Matrix n n ℂ := Complex.I • (X - Xᴴ)
-  have hH₁ : H₁.IsHermitian := by
-    change (X + Xᴴ)ᴴ = X + Xᴴ
-    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose]
-    exact add_comm _ _
-  have hH₂ : H₂.IsHermitian := by
-    change (Complex.I • (X - Xᴴ))ᴴ = Complex.I • (X - Xᴴ)
-    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
-      Matrix.conjTranspose_conjTranspose]
-    rw [show star Complex.I = -Complex.I by simp]
-    rw [neg_smul, ← smul_neg, neg_sub]
-  refine ⟨H₁, H₂, rfl, rfl, hH₁, hH₂, ?_⟩
-  change X = (2⁻¹ : ℂ) • (X + Xᴴ) -
-    ((2⁻¹ : ℂ) * Complex.I) • (Complex.I • (X - Xᴴ))
-  rw [smul_smul,
-    show ((2⁻¹ : ℂ) * Complex.I) * Complex.I = -(2⁻¹ : ℂ) by
-      rw [mul_assoc, Complex.I_mul_I]
-      ring]
-  module
+  refine ⟨_, _, rfl, rfl, isHermitian_add_transpose_self X, ?_, ?_⟩
+  · simp [IsHermitian, ← smul_neg]
+  · simp only [smul_smul, mul_assoc, Complex.I_mul_I]
+    module
 
 omit [Fintype n] [DecidableEq n] in
 /-- **Hermitian and anti-Hermitian parts**: every square complex matrix is
@@ -77,14 +61,8 @@ rescaled so that the witnesses are Wolf's, `H₁ = (τ + τ†)/2` and
 line 144. -/
 theorem exists_isHermitian_eq_add_smul_I (τ : Matrix n n ℂ) :
     ∃ H₁ H₂ : Matrix n n ℂ, H₁.IsHermitian ∧ H₂.IsHermitian ∧
-      τ = H₁ + Complex.I • H₂ := by
-  obtain ⟨H₁, H₂, -, -, hH₁, hH₂, hτ⟩ := exists_isHermitian_decomposition τ
-  have hhalf : IsSelfAdjoint ((2⁻¹ : ℂ)) := by
-    rw [isSelfAdjoint_iff]
-    norm_num
-  refine ⟨(2⁻¹ : ℂ) • H₁, (-2⁻¹ : ℂ) • H₂, hH₁.smul hhalf, hH₂.smul hhalf.neg, ?_⟩
-  rw [hτ]
-  module
+      τ = H₁ + Complex.I • H₂ :=
+  ⟨ℜ τ, ℑ τ, (ℜ τ).property, (ℑ τ).property, (realPart_add_I_smul_imaginaryPart τ).symm⟩
 
 omit [Fintype n] [DecidableEq n] in
 /-- **Jordan decomposition**: a Hermitian matrix is the difference of two

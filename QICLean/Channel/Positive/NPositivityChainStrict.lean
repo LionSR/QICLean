@@ -79,7 +79,7 @@ theorem omegaProj_quadraticForm (ψ : Fin D × Fin D → ℂ) :
 
 /-- The Choi quadratic form of `T_η` in a vector `ψ` is
 `D⁻¹ ‖ψ‖² − η⁻¹ |⟨Ω|ψ⟩|²`. -/
-theorem choiMatrix_reductionMap_quadraticForm [NeZero D] (η : ℝ) (ψ : Fin D × Fin D → ℂ) :
+theorem choiMatrix_reductionMap_quadraticForm (η : ℝ) (ψ : Fin D × Fin D → ℂ) :
     star ψ ⬝ᵥ (ChoiRectangular.choiMatrix (reductionMap D η) *ᵥ ψ)
       = (((D : ℝ)⁻¹ * (star ψ ⬝ᵥ ψ).re
           - η⁻¹ * ‖star (omegaVec D) ⬝ᵥ ψ‖ ^ 2 : ℝ) : ℂ) := by

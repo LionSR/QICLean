@@ -63,24 +63,8 @@ theorem uniqueDiffWithinAt_hermitianSet {A : Matrix n n ℂ} (hA : A.IsHermitian
     rw [add_sub_cancel_left] at this
     exact tangentConeAt_mono_field this
   have hspan : Submodule.span ℂ (tangentConeAt ℂ (hermitianSet n) A) = ⊤ := by
-    refine eq_top_iff.mpr fun M _ => ?_
-    have h1 : ((1 / 2 : ℂ) • (M + Mᴴ)).IsHermitian := by
-      simp [IsHermitian, conjTranspose_smul, add_comm]
-    have h2 : ((-Complex.I / 2) • (M - Mᴴ)).IsHermitian := by
-      simp only [IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
-      ext i j
-      simp [Complex.ext_iff]
-      constructor <;> ring
-    have hM : M = (1 / 2 : ℂ) • (M + Mᴴ) + Complex.I • ((-Complex.I / 2) • (M - Mᴴ)) := by
-      rw [smul_smul]
-      ext i j
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
-      ring_nf
-      rw [Complex.I_sq]
-      ring
-    rw [hM]
-    exact Submodule.add_mem _ (Submodule.subset_span (hT _ h1))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (hT _ h2)))
+    rw [eq_top_iff, ← span_selfAdjoint (A := Matrix n n ℂ)]
+    exact Submodule.span_mono fun H hH ↦ hT H hH
   rw [hspan]
   simp
 

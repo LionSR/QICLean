@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Algebra.Hermitian.CornerCompression
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
@@ -99,10 +100,7 @@ theorem span_psdConeFace_eq_cornerSubmodule_supportProj
     exact ((mem_psdConeFace_iff P A hP).mp hA).2
   · intro A hA
     have hall : A ∈ Submodule.span ℂ {B : MatrixAlg D | B.PosSemidef} := by
-      have htop : Submodule.span ℂ {B : MatrixAlg D | B.PosSemidef} = ⊤ := by
-        simpa only [Matrix.nonneg_iff_posSemidef] using
-          (CStarAlgebra.span_nonneg (A := MatrixAlg D))
-      rw [htop]
+      rw [Matrix.span_posSemidef]
       exact Submodule.mem_top
     have hcompressed :
         hP.supportProj * A * hP.supportProj ∈ Submodule.span ℂ (psdConeFace P) := by

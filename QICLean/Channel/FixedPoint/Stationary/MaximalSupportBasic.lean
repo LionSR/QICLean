@@ -179,33 +179,13 @@ theorem exists_maximalSupport_fixedPoint_of_hasBoundedOrbits
         obtain ⟨hQA, hAQ⟩ := stationaryProj_absorb_of_le_smul
           hρ₀psd hPA A.trace (hbound A hA)
         rw [Matrix.mul_assoc, hAQ, hQA]
-      have hHermitianSupport (H : Matrix (Fin D) (Fin D) ℂ)
-          (hH : H.IsHermitian) (hHfix : T H = H) :
-          hρ₀psd.supportProj * H * hρ₀psd.supportProj = H := by
-        let A : Matrix (Fin D) (Fin D) ℂ := H⁺
-        let B : Matrix (Fin D) (Fin D) ℂ := H⁻
-        have hA : A.PosSemidef :=
-          Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H)
-        have hB : B.PosSemidef :=
-          Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H)
-        have hdecomp : H = A - B := by
-          simpa only [A, B] using
-            (CFC.posPart_sub_negPart H (isSelfAdjoint_iff.mpr hH)).symm
-        rw [← hPfixed H hHfix, hdecomp, P.map_sub, Matrix.mul_sub,
-          Matrix.sub_mul, hsupported A hA, hsupported B hB]
-      obtain ⟨H₁, H₂, hH₁def, hH₂def, hH₁herm, hH₂herm, hXeq⟩ :=
-        Matrix.exists_isHermitian_decomposition X
-      have hXstar : T Xᴴ = Xᴴ := by
-        rw [hT.map_conjTranspose, hXfix]
-      have hH₁fix : T H₁ = H₁ := by
-        rw [hH₁def, T.map_add, hXfix, hXstar]
-      have hH₂fix : T H₂ = H₂ := by
-        rw [hH₂def, T.map_smul, T.map_sub, hXfix, hXstar]
-      have hH₁support := hHermitianSupport H₁ hH₁herm hH₁fix
-      have hH₂support := hHermitianSupport H₂ hH₂herm hH₂fix
-      conv_lhs => rw [hXeq]
-      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_smul, Matrix.smul_mul, hH₁support, hH₂support, ← hXeq]
+      have h : (LinearMap.mulLeft ℂ hρ₀psd.supportProj ∘ₗ
+          LinearMap.mulRight ℂ hρ₀psd.supportProj) ∘ₗ P = P :=
+        Matrix.linearMap_ext_of_posSemidef fun A hA =>
+          (Matrix.mul_assoc _ _ _).symm.trans (hsupported A hA)
+      have hX := LinearMap.congr_fun h X
+      rw [LinearMap.comp_apply, hPfixed X hXfix] at hX
+      exact (Matrix.mul_assoc _ _ _).trans hX
 
 /-- **Maximal support of fixed points.** Let $T$ be a positive trace-preserving
 endomorphism and $T_\infty$ its mean-ergodic projection. Then

@@ -100,66 +100,35 @@ end Matrix
 
 namespace ChoiJamiolkowski
 
-open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_add choiMatrix_smul)
+open ChoiRectangular (choiMatrix choiMatrix_apply_single choiMatrix_add choiMatrix_smul)
 
 variable {D : ℕ}
 
 /-- The Choi matrix of the reduction map
 \(T_\eta(X)=\operatorname{tr}(X)I-\eta^{-1}X\) is
 \(D^{-1}I-\eta^{-1}|\Omega\rangle\langle\Omega|\). -/
-theorem choiMatrix_reductionMap [NeZero D] (η : ℝ) :
+theorem choiMatrix_reductionMap (η : ℝ) :
     choiMatrix (Matrix.reductionMap D η) =
       ((D : ℂ)⁻¹) • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) -
         ((η : ℂ)⁻¹) • Matrix.omegaProj D := by
-  classical
-  have hDpos : (0 : ℝ) < D := by
-    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
-  have hcoeff :
-      (D : ℂ)⁻¹ = (((D : ℝ).sqrt : ℂ)⁻¹ * (((D : ℝ).sqrt : ℂ)⁻¹)) := by
-    rw [← _root_.mul_inv_rev]
-    congr
-    have hsqrt : (D : ℝ) = (D : ℝ).sqrt * (D : ℝ).sqrt := by
-      exact (by
-        nth_rw 1 [← Real.sq_sqrt hDpos.le]
-        ring)
-    exact_mod_cast hsqrt
-  ext x y
-  rcases x with ⟨i, a⟩
-  rcases y with ⟨j, b⟩
+  ext ⟨i, a⟩ ⟨j, b⟩
+  rw [choiMatrix_apply_single]
   by_cases hij : i = j <;> by_cases hab : a = b <;>
-    by_cases hia : i = a <;> by_cases hjb : j = b <;>
-      simp_all [choiMatrix_apply, Matrix.reductionMap, MaximallyEntangled.omegaSlice_eq_single,
-        Matrix.omegaProj_apply, Matrix.omegaVec_apply, eq_comm]
+    simp [Matrix.reductionMap, Matrix.omegaProj_apply_ite, Matrix.single_apply, hij, hab, eq_comm,
+      mul_sub, mul_comm]
 
 /-- The Choi matrix of \(T_1 \circ \mathrm{transpose}\) is the normalized
 antisymmetric-subspace operator \(D^{-1}(1-F)\). -/
-theorem choiMatrix_reductionMap_one_comp_transpose [NeZero D] :
+theorem choiMatrix_reductionMap_one_comp_transpose :
     choiMatrix ((Matrix.reductionMap D 1).comp
       (Matrix.transposeLinearMapComplex (Fin D))) =
       ((D : ℂ)⁻¹) • ((1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) -
         Matrix.swapMatrix D) := by
-  have hDpos : (0 : ℝ) < D := by
-    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)
-  have hcoeff :
-      (D : ℂ)⁻¹ = (((D : ℝ).sqrt : ℂ)⁻¹ * (((D : ℝ).sqrt : ℂ)⁻¹)) := by
-    rw [← _root_.mul_inv_rev]
-    congr
-    have hsqrt : (D : ℝ) = (D : ℝ).sqrt * (D : ℝ).sqrt := by
-      nth_rw 1 [← Real.sq_sqrt hDpos.le]
-      ring
-    exact_mod_cast hsqrt
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [hcoeff]
-  by_cases h₂ : i₂ = j₂
-  · subst j₂
-    simp [choiMatrix_apply, Matrix.reductionMap_one_comp_transpose_apply,
-      MaximallyEntangled.omegaSlice_eq_single, Matrix.swapMatrix_apply, Matrix.trace_single_eq_same,
-      Matrix.one_apply, Matrix.single_apply]
-    split_ifs <;> grind
-  · simp [choiMatrix_apply, Matrix.reductionMap_one_comp_transpose_apply,
-      MaximallyEntangled.omegaSlice_eq_single, Matrix.swapMatrix_apply,
-      Matrix.trace_single_eq_of_ne i₂ j₂ _ h₂, Matrix.one_apply, Matrix.single_apply]
-    split_ifs <;> grind
+  rw [choiMatrix_apply_single, Matrix.reductionMap_one_comp_transpose_apply]
+  by_cases h₂ : i₂ = j₂ <;>
+    simp [Matrix.swapMatrix_apply, h₂, Matrix.one_apply, Matrix.single_apply, eq_comm, and_comm,
+      mul_sub]
 
 end ChoiJamiolkowski
 
@@ -170,7 +139,7 @@ variable {D : ℕ}
 /-- The reduction map \(T_1(X)=\operatorname{tr}(X)I-X\) is completely copositive. Its
 composition with transposition has Choi matrix \(D^{-1}(1-F)\), which is positive
 semidefinite. -/
-theorem reductionMap_one_isCompletelyCopositiveMap [NeZero D] :
+theorem reductionMap_one_isCompletelyCopositiveMap :
     IsCompletelyCopositiveMap (reductionMap D 1) := by
   rw [IsCompletelyCopositiveMap]
   refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).mpr ?_
@@ -180,7 +149,7 @@ theorem reductionMap_one_isCompletelyCopositiveMap [NeZero D] :
   exact (one_sub_swapMatrix_posSemidef D).smul (by positivity)
 
 /-- The reduction map \(T_1\) is decomposable (indeed, completely copositive). -/
-theorem reductionMap_one_isDecomposablePositiveMap [NeZero D] :
+theorem reductionMap_one_isDecomposablePositiveMap :
     IsDecomposablePositiveMap (reductionMap D 1) := by
   refine ⟨0, reductionMap D 1, ?_, reductionMap_one_isCompletelyCopositiveMap, ?_⟩
   · refine ⟨0, Fin.elim0, ?_⟩

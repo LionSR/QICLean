@@ -227,62 +227,21 @@ theorem map_supported_on_support_of_map
       hρ.supportProj * T ρ * hρ.supportProj = T ρ)
     (hXsupport : hρ.supportProj * X * hρ.supportProj = X) :
     hρ.supportProj * T X * hρ.supportProj = T X := by
-  classical
   let Q : Mat := hρ.supportProj
-  have hQproj : IsOrthogonalProjection Q :=
-    hρ.isOrthogonalProjection_supportProj
-  obtain ⟨H₁, H₂, -, -, hH₁herm, hH₂herm, hXherm_decomp⟩ :=
-    Matrix.exists_isHermitian_decomposition X
-  let A₁p : Mat := Q * H₁⁺ * Q
-  let A₁m : Mat := Q * H₁⁻ * Q
-  let A₂p : Mat := Q * H₂⁺ * Q
-  let A₂m : Mat := Q * H₂⁻ * Q
-  have hcorner_psd {B : Mat} (hB : B.PosSemidef) :
-      (Q * B * Q).PosSemidef := by
-    have := hB.conjTranspose_mul_mul_same Q
-    rwa [hQproj.1.eq] at this
-  have hA₁p : A₁p.PosSemidef := hcorner_psd
-    (Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H₁))
-  have hA₁m : A₁m.PosSemidef := hcorner_psd
-    (Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H₁))
-  have hA₂p : A₂p.PosSemidef := hcorner_psd
-    (Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H₂))
-  have hA₂m : A₂m.PosSemidef := hcorner_psd
-    (Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H₂))
-  have hcorner_support (B : Mat) : Q * (Q * B * Q) * Q = Q * B * Q := by
-    rw [show Q * (Q * B * Q) * Q = (Q * Q) * B * (Q * Q) by
-      simp only [Matrix.mul_assoc], hQproj.2]
-  have hA₁ps : Q * A₁p * Q = A₁p := by simpa [A₁p] using hcorner_support H₁⁺
-  have hA₁ms : Q * A₁m * Q = A₁m := by simpa [A₁m] using hcorner_support H₁⁻
-  have hA₂ps : Q * A₂p * Q = A₂p := by simpa [A₂p] using hcorner_support H₂⁺
-  have hA₂ms : Q * A₂m * Q = A₂m := by simpa [A₂m] using hcorner_support H₂⁻
-  have hmap (A : Mat) (hA : A.PosSemidef) (hAs : Q * A * Q = A) :
-      Q * T A * Q = T A := by
-    simpa [Q] using map_posSemidef_supported_on_support_of_map
-      hT hρ hTρsupport hA (by simpa [Q] using hAs)
-  have hmA₁p := hmap A₁p hA₁p hA₁ps
-  have hmA₁m := hmap A₁m hA₁m hA₁ms
-  have hmA₂p := hmap A₂p hA₂p hA₂ps
-  have hmA₂m := hmap A₂m hA₂m hA₂ms
-  have hH₁decomp : H₁ = H₁⁺ - H₁⁻ :=
-    (CFC.posPart_sub_negPart H₁ (isSelfAdjoint_iff.mpr hH₁herm)).symm
-  have hH₂decomp : H₂ = H₂⁺ - H₂⁻ :=
-    (CFC.posPart_sub_negPart H₂ (isSelfAdjoint_iff.mpr hH₂herm)).symm
-  have hXeq :
-      X = (2⁻¹ : ℂ) • (A₁p - A₁m) -
-        ((2⁻¹ : ℂ) * Complex.I) • (A₂p - A₂m) := by
-    calc
-      X = Q * X * Q := by simpa [Q] using hXsupport.symm
-      _ = Q * ((2⁻¹ : ℂ) • H₁ - ((2⁻¹ : ℂ) * Complex.I) • H₂) * Q := by
-        rw [← hXherm_decomp]
-      _ = (2⁻¹ : ℂ) • (A₁p - A₁m) -
-          ((2⁻¹ : ℂ) * Complex.I) • (A₂p - A₂m) := by
-        rw [hH₁decomp, hH₂decomp]
-        simp only [A₁p, A₁m, A₂p, A₂m, Matrix.mul_sub, Matrix.sub_mul,
-          Matrix.mul_smul, Matrix.smul_mul]
-  rw [hXeq, T.map_sub, T.map_smul, T.map_smul, T.map_sub, T.map_sub]
-  simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul]
-  rw [hmA₁p, hmA₁m, hmA₂p, hmA₂m]
+  have hQ : IsOrthogonalProjection Q := hρ.isOrthogonalProjection_supportProj
+  let C : Mat →ₗ[ℂ] Mat := LinearMap.mulLeft ℂ Q ∘ₗ LinearMap.mulRight ℂ Q
+  have hC (B : Mat) : C B = Q * B * Q := (Matrix.mul_assoc Q B Q).symm
+  have h : C ∘ₗ T ∘ₗ C = T ∘ₗ C := Matrix.linearMap_ext_of_posSemidef fun B hB => by
+    have hCB : (C B).PosSemidef := by
+      have := hB.conjTranspose_mul_mul_same Q
+      rwa [hQ.1.eq, ← hC] at this
+    refine (hC _).trans (map_posSemidef_supported_on_support_of_map hT hρ hTρsupport hCB ?_)
+    change Q * C B * Q = C B
+    rw [hC, show Q * (Q * B * Q) * Q = (Q * Q) * B * (Q * Q) by
+      simp only [Matrix.mul_assoc], hQ.2]
+  have hX := LinearMap.congr_fun h X
+  simp only [LinearMap.comp_apply, hC] at hX
+  rwa [show Q * X * Q = X from hXsupport] at hX
 
 /-- If a positive map sends an orthogonal projection `P` into the corner
 `P M_D P`, then it preserves the whole corner.

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Channel.Choi.Rectangular
 import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Rectangular Kraus representation theorem
@@ -24,9 +23,9 @@ lines 229–273, for a linear map `T : M_d(ℂ) → M_{d'}(ℂ)`:
 * **Kraus rank** (`choiRank_isLeast_hasKrausCard_of_isCPMap`,
   `choiRank_le_mul`): the minimal number of Kraus operators is
   `r = rank(τ) ≤ d·d'`, where `τ` is the Choi matrix;
-* **orthogonality** (`exists_kraus_orthogonal_of_isCPMap`): there is a
-  representation with `r = rank(τ)` Hilbert–Schmidt orthogonal Kraus
-  operators (`tr[Kᵢ†Kⱼ] ∝ δᵢⱼ`).
+* **orthogonality** (`exists_kraus_orthogonal_of_isCPMap`, in
+  `QICLean/Channel/KrausMap/KrausRank.lean`): there is a representation with `r = rank(τ)`
+  Hilbert–Schmidt orthogonal Kraus operators (`tr[Kᵢ†Kⱼ] ∝ δᵢⱼ`).
 
 ## Design notes
 
@@ -75,143 +74,6 @@ theorem choiRank_isLeast_hasKrausCard_of_isCPMap
     IsLeast {r : ℕ | Channel.HasKrausCard T r} (Channel.choiRank T) :=
   ⟨Channel.hasKrausCard_choiRank_of_cp hT,
    fun _r hr => Channel.choiRank_le_of_hasKrausCard hr⟩
-
-/-- **Orthogonal minimal Kraus family** (Wolf, Theorem 2.1 item 3): every
-completely positive map admits a representation with `r = rank(τ)`
-Hilbert–Schmidt orthogonal Kraus operators, `tr[Kᵢ†Kⱼ] ∝ δᵢⱼ`; the
-off-diagonal traces vanish and the diagonal traces are nonzero. -/
-theorem exists_kraus_orthogonal_of_isCPMap [NeZero d]
-    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsCPMap T) :
-    ∃ K : Fin (Channel.choiRank T) → Matrix (Fin d') (Fin d) ℂ,
-      (∀ X, T X = ∑ i : Fin (Channel.choiRank T), K i * X * (K i)ᴴ) ∧
-      (∀ i j : Fin (Channel.choiRank T), i ≠ j → ((K i)ᴴ * K j).trace = 0) ∧
-      (∀ i : Fin (Channel.choiRank T), ((K i)ᴴ * K i).trace ≠ 0) := by
-  classical
-  have hdpos : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
-  have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
-  have hτpsd : (choiMatrix T).PosSemidef :=
-    (isCPMap_iff_choiMatrix_posSemidef (T := T)).mp hT
-  let hτ : (choiMatrix T).IsHermitian := hτpsd.1
-  let v : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} → (Fin d' × Fin d) → ℂ :=
-    fun i p => ((Real.sqrt (hτ.eigenvalues i.val) : ℂ)) * hτ.eigenvectorUnitary p i.val
-  have hchoi' : choiMatrix T =
-      ∑ i : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-        Matrix.vecMulVec (v i) (fun p => star (v i p)) := by
-    simpa [hτ, v] using
-      Matrix.PosSemidef.eq_sum_vecMulVec_nonzero_eigs (A := choiMatrix T) hτpsd
-  have hchoi : choiMatrix T =
-      ∑ i : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-        Matrix.vecMulVec (v i) (star (v i)) := by
-    refine hchoi'.trans ?_
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 1
-  have hcard : Fintype.card {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} =
-      Channel.choiRank T := by
-    unfold Channel.choiRank
-    simpa [hτ] using (hτ.rank_eq_card_non_zero_eigs).symm
-  -- The Kraus family reconstructed from the spectral decomposition of `τ`.
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
-  have hstarc : star c = c := by simp [c]
-  have hcc : c * star c = 1 / (d : ℂ) := by
-    simpa [c, hstarc] using MaximallyEntangled.omegaCoeff_eq_inv (d := d) hdpos
-  let Ks : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} →
-      Matrix (Fin d') (Fin d) ℂ :=
-    krausOfChoiDecomp (d := d) v
-  have hKs : ∀ X, T X = ∑ m : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-      Ks m * X * (Ks m)ᴴ :=
-    krausOfChoiDecomp_spec (T := T) v hchoi
-  -- The eigenvector columns are orthonormal.
-  have hon : ∀ m n : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-      ∑ p : Fin d' × Fin d,
-        star (hτ.eigenvectorUnitary p m.val) * hτ.eigenvectorUnitary p n.val =
-          if n = m then 1 else 0 := by
-    intro m n
-    have hu : (hτ.eigenvectorUnitary :
-        Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ)ᴴ *
-          (hτ.eigenvectorUnitary :
-            Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ) = 1 := by
-      simpa [Matrix.star_eq_conjTranspose] using
-        Matrix.UnitaryGroup.star_mul_self hτ.eigenvectorUnitary
-    simpa only [Subtype.ext_iff, eq_comm] using
-      Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-        (hτ.eigenvectorUnitary :
-          Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ) hu m.val n.val
-  -- The Hilbert–Schmidt Gram matrix of the reconstructed family.
-  have hgram : ∀ m n : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-      ((Ks m)ᴴ * Ks n).trace =
-        (d : ℂ) * ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
-          ((Real.sqrt (hτ.eigenvalues n.val) : ℂ)) * (if n = m then 1 else 0) := by
-    intro m n
-    have h1 : ((Ks m)ᴴ * Ks n).trace =
-        ∑ p : Fin d' × Fin d, star (Ks m p.1 p.2) * Ks n p.1 p.2 := by
-      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
-      rw [Finset.sum_comm]
-      exact (Fintype.sum_prod_type
-        (fun p : Fin d' × Fin d => star (Ks m p.1 p.2) * Ks n p.1 p.2)).symm
-    have h2 : ∀ p : Fin d' × Fin d,
-        star (Ks m p.1 p.2) * Ks n p.1 p.2 =
-          (1 / (c * star c)) *
-            (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
-              ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) *
-              (star (hτ.eigenvectorUnitary p m.val) *
-                hτ.eigenvectorUnitary p n.val) := by
-      intro p
-      have hsqrtm : star ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) =
-          ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) := by
-        simp
-      change star (v m p / c) * (v n p / c) = _
-      rw [star_div₀, hstarc, star_mul, hsqrtm]
-      simp only [v]
-      rw [div_eq_mul_inv, div_eq_mul_inv, one_div, mul_inv]
-      ring
-    calc
-      ((Ks m)ᴴ * Ks n).trace
-          = ∑ p : Fin d' × Fin d, star (Ks m p.1 p.2) * Ks n p.1 p.2 := h1
-      _ = ∑ p : Fin d' × Fin d,
-            (1 / (c * star c)) *
-              (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
-                ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) *
-                (star (hτ.eigenvectorUnitary p m.val) *
-                  hτ.eigenvectorUnitary p n.val) :=
-            Finset.sum_congr rfl fun p _ => h2 p
-      _ = (1 / (c * star c)) *
-            (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
-              ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) *
-              (∑ p : Fin d' × Fin d, star (hτ.eigenvectorUnitary p m.val) *
-                hτ.eigenvectorUnitary p n.val) := by
-            rw [Finset.mul_sum]
-      _ = (1 / (c * star c)) *
-            (((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
-              ((Real.sqrt (hτ.eigenvalues n.val) : ℂ))) * (if n = m then 1 else 0) := by
-            rw [hon m n]
-      _ = (d : ℂ) * ((Real.sqrt (hτ.eigenvalues m.val) : ℂ)) *
-            ((Real.sqrt (hτ.eigenvalues n.val) : ℂ)) * (if n = m then 1 else 0) := by
-            rw [hcc, one_div_one_div]
-            ring
-  -- Reindex the subtype-indexed family to `Fin (Channel.choiRank T)`.
-  let e : Fin (Channel.choiRank T) ≃ {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} :=
-    (finCongr hcard).symm.trans (Fintype.equivFin _).symm
-  refine ⟨fun α => Ks (e α), ?_, ?_, ?_⟩
-  · intro X
-    rw [hKs X]
-    exact (e.sum_comp (fun m => Ks m * X * (Ks m)ᴴ)).symm
-  · intro i j hij
-    have hne : e i ≠ e j := fun h => hij (e.injective h)
-    have hg := hgram (e i) (e j)
-    rw [ite_eq_right (show e j ≠ e i from fun h => hne h.symm), mul_zero] at hg
-    exact hg
-  · intro i
-    have hg := hgram (e i) (e i)
-    rw [ite_eq_left rfl, mul_one] at hg
-    rw [hg, mul_assoc]
-    have hlam : (Real.sqrt (hτ.eigenvalues (e i).val) : ℂ) *
-        (Real.sqrt (hτ.eigenvalues (e i).val) : ℂ) =
-          ((hτ.eigenvalues (e i).val : ℝ) : ℂ) := by
-      rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hτpsd.eigenvalues_nonneg _)]
-    rw [hlam]
-    exact mul_ne_zero hdne (Complex.ofReal_ne_zero.mpr (e i).property)
 
 /-! ### Normalization conditions (Wolf, Theorem 2.1 item 1) -/
 

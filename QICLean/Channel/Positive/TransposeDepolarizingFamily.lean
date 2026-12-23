@@ -83,7 +83,7 @@ theorem transposeDepolarizing_lowerEndpoint (hd : 2 ≤ d) :
 
 /-- With the normalized Choi convention, the residual has the swap term
 and the trace-and-prepare subtraction both divided by the input dimension. -/
-theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
+theorem choiMatrix_transposeDepolarizing_sub_tracePrepare
     (t : ℝ) (B : Mat) :
     ChoiRectangular.choiMatrix (transposeDepolarizing d t - tracePrepareMap B) =
       (1 / (d : ℂ)) •
@@ -98,8 +98,7 @@ theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
     ChoiRectangular.choiMatrix_smul, ChoiRectangular.choiMatrix_smul,
     choiMatrix_tracePrepareMap, choiMatrix_tracePrepareMap,
     one_kronecker_one]
-  have h := ChoiJamiolkowski.choiMatrix_transposeLinearMapComplex_eq_swap
-    (Nat.pos_of_ne_zero (NeZero.ne d))
+  have h := ChoiJamiolkowski.choiMatrix_transposeLinearMapComplex_eq_swap (D := d)
   change ChoiRectangular.choiMatrix (transposeLinearMapComplex (Fin d)) = _ at h
   rw [h, smul_sub, smul_add]
   module

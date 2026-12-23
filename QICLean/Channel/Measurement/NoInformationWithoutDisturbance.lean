@@ -95,7 +95,7 @@ theorem exists_nonneg_smul_omegaProj_of_le_omegaProj
 
 If a family of completely positive maps `T α : M_d → M_d` sums to the identity, then
 every component is a nonnegative multiple of the identity. -/
-theorem exists_nonneg_smul_id_of_isCPMap_of_sum_eq_id [NeZero D]
+theorem exists_nonneg_smul_id_of_isCPMap_of_sum_eq_id
     {T : ι → Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hCP : ∀ α, IsCPMap (T α)) (hsum : ∑ α, T α = LinearMap.id) (α : ι) :
     ∃ c : ℝ, 0 ≤ c ∧ T α = (c : ℂ) • LinearMap.id := by
@@ -142,7 +142,7 @@ theorem exists_nonneg_weights_of_isCPMap_of_sum_eq_id [NeZero D]
 For a no-disturbance instrument the probability `tr[T α ρ]` of the outcome `α` is a
 nonnegative constant, the same for every `ρ` of unit trace: the outcome carries no
 information about the input. -/
-theorem exists_nonneg_forall_trace_map_eq_of_isCPMap_of_sum_eq_id [NeZero D]
+theorem exists_nonneg_forall_trace_map_eq_of_isCPMap_of_sum_eq_id
     {T : ι → Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hCP : ∀ α, IsCPMap (T α)) (hsum : ∑ α, T α = LinearMap.id) (α : ι) :
     ∃ c : ℝ, 0 ≤ c ∧
@@ -160,7 +160,7 @@ If the average map of an instrument is the identity, then each outcome probabili
 nonnegative constant, the same for every input of unit trace: the measurement returns no
 information about the input. -/
 theorem Instrument.exists_nonneg_forall_probability_eq_of_total_eq_id
-    {D n : ℕ} [NeZero D] (I : Instrument D n) (hI : I.total = LinearMap.id) (i : Fin n) :
+    {D n : ℕ} (I : Instrument D n) (hI : I.total = LinearMap.id) (i : Fin n) :
     ∃ c : ℝ, 0 ≤ c ∧
       ∀ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.trace = 1 → I.probability i ρ = (c : ℂ) :=
   Channel.exists_nonneg_forall_trace_map_eq_of_isCPMap_of_sum_eq_id I.cp hI i

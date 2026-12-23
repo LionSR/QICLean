@@ -251,13 +251,11 @@ lemma choiMatrixRect_comp_unitaryConj (B : Matrix (Fin d₁) (Fin d₁) ℂ)
           ((1 : Matrix (Fin d₂) (Fin d₂) ℂ) ⊗ₖ Bᵀ)ᴴ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [one_kron_conj_entry Bᵀ (ChoiRectangular.choiMatrix T) i₁ i₂ j₁ j₂,
-    ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, singleKrausMap_apply,
-    MaximallyEntangled.omegaSlice_eq_single, single_conj_spread, map_sum]
-  simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    Matrix.transpose_apply, Matrix.transpose_apply]
+    ChoiRectangular.choiMatrix_apply_single, LinearMap.comp_apply, singleKrausMap_apply,
+    single_conj_spread, map_sum]
+  simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  rw [ChoiRectangular.choiMatrix_apply_single, Matrix.transpose_apply, Matrix.transpose_apply]
   ring
 
 /-- A linear map `T : M_{d₁}(ℂ) → M_{d₂}(ℂ)` between possibly different matrix

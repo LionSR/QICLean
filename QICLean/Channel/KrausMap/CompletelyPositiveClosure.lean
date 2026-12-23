@@ -123,7 +123,7 @@ section CPClosedness
 variable {D : ℕ}
 
 /-- In fixed positive finite dimension, the set of CP continuous endomorphisms is closed. -/
-theorem isClosed_setOf_isCPMap [NeZero D] :
+theorem isClosed_setOf_isCPMap :
     @IsClosed (MatrixCLM (Fin D)) PseudoMetricSpace.toUniformSpace.toTopologicalSpace
       {T : MatrixCLM (Fin D) | IsCPMap T.toLinearMap} := by
   have hset : {T : MatrixCLM (Fin D) | IsCPMap T.toLinearMap}
@@ -136,7 +136,7 @@ theorem isClosed_setOf_isCPMap [NeZero D] :
     ((ChoiJamiolkowski.choiCLM (D := D)).continuous)
 
 /-- A CLM-limit of completely positive maps is completely positive. -/
-theorem IsCPMap.of_tendsto_toCLM [NeZero D]
+theorem IsCPMap.of_tendsto_toCLM
     {E : ℕ → LM D} {F : LM D}
     (hE : ∀ n, IsCPMap (E n))
     (hlim : @Filter.Tendsto ℕ (MatrixCLM (Fin D))

@@ -87,10 +87,9 @@ private theorem MapsPSDConeOnto.surjective
     Function.Surjective T := by
   rw [← LinearMap.range_eq_top]
   apply top_unique
-  rw [← CStarAlgebra.span_nonneg (A := MatrixAlg D)]
-  rw [Submodule.span_le]
+  rw [← Matrix.span_posSemidef, Submodule.span_le]
   intro A hA
-  obtain ⟨X, _hX, hTX⟩ := hT.2 A (Matrix.nonneg_iff_posSemidef.mp hA)
+  obtain ⟨X, _hX, hTX⟩ := hT.2 A hA
   exact ⟨X, hTX⟩
 
 private theorem MapsPSDConeOnto.bijective

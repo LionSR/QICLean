@@ -192,7 +192,6 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/Recovery` | Petz recovery maps |
 | `Channel/Schmidt` | Schmidt decomposition, rank and number of bipartite vectors |
 | `Channel/Schwarz` | Schwarz maps, the Russo–Dye estimate, weighted Hilbert–Schmidt maps, whitened Choi matrices and supported marginal channels |
-| `Channel/Schwarz/PositiveOnAbelian` | positive maps on commutative algebras |
 | `Channel/Semigroup` | one-parameter semigroups of channels and their generators |
 | `Channel/Semigroup/LindbladForm` | generators in Gorini--Kossakowski--Lindblad--Sudarshan form |
 | `Channel/Semigroup/Primitivity` | primitive semigroups |

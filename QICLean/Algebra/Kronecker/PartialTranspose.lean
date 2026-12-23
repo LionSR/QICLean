@@ -420,19 +420,7 @@ is `d⁻¹` times the SWAP operator: `(|Ω_d⟩⟨Ω_d|)^{T₁} = d⁻¹ F_d`.
 Holds for all `d : ℕ`, including `d = 0` where both sides are the unique empty matrix. -/
 theorem partialTransposeLeft_omegaProj (d : ℕ) :
     partialTransposeLeft (omegaProj d) = (d : ℂ)⁻¹ • swapMatrix d := by
-  by_cases hd : 0 < d
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    simp only [partialTransposeLeft_apply, omegaProj_apply, omegaVec_apply,
-      Matrix.smul_apply, swapMatrix_apply, smul_eq_mul]
-    by_cases h1 : i₁ = j₂
-    · by_cases h2 : i₂ = j₁
-      · subst h1 h2
-        simpa [one_div] using MaximallyEntangled.omegaCoeff_eq_inv hd
-      · have h2' : j₁ ≠ i₂ := Ne.symm h2
-        simp [h1, h2, h2']
-    · simp [h1]
-  · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-    subst hd0
-    exact Subsingleton.elim _ _
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  simp [partialTransposeLeft_apply, omegaProj_apply_ite, eq_comm, and_comm]
 
 end Matrix
