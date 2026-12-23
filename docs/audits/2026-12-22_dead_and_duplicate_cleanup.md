@@ -15,7 +15,7 @@
   by the linters were fixed.
 - A second pass removed 87 further copies and 100 option lines, split the 21 proofs that switched
   off `linter.longDeclaration`, and gave every module a standard copyright header.
-- Net change in Lean sources: 541 files, +7,723/−13,826 lines, a reduction of 6,103.
+- Net change in Lean sources: 542 files, +7,733/−13,835 lines, a reduction of 6,102.
 
 Results with independent content that merely lack a user were kept; see the last section.
 

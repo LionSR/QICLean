@@ -146,7 +146,7 @@ theorem re_trace_sandwich_mul_le {n : Type*} [Fintype n] [DecidableEq n] {A : Ma
   have hXR : X * R = supportCPow hA.1 z * c * supportCPow hA.1 (1 / 2 - z) := by
     rw [hcfc, hcfc]
     simp only [X, R, Matrix.mul_assoc, suppPow_mul hA.1]
-    congr 3; ring
+    congr 3; ring_nf
   have h := re_trace_supportCPow_sandwich_le hA htr hc1 hc2 hz0 hz1
   rw [← hXR, conjTranspose_mul, hR] at h
   calc (Xᴴ * X * A).trace.re = (R * Xᴴ * (X * R)).trace.re := by
