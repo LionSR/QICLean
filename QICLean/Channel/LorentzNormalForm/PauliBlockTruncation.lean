@@ -70,7 +70,7 @@ private theorem pauliTimeReversal_pauli (i : Fin 4) :
       pauliTimeReversalDiagonal i • pauliMatrices i := by
   by_cases hi : i = 0
   · subst i
-    simpa [pauliTimeReversalDiagonal] using pauliTimeReversal_pauli_zero
+    simp [pauliTimeReversalDiagonal]
   · simp [pauliTimeReversalDiagonal, hi, pauliTimeReversal_pauli_ne_zero i hi]
 
 private theorem trace_pauli_mul_pauliTimeReversal (i : Fin 4) (X : QubitMatrix) :

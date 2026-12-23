@@ -98,7 +98,7 @@ def geometryHom : (Qubit.geometry t).Hom (geometry t) (siteEmb (Equiv.refl (Fin 
      by
       rintro (a | ⟨⟨a, b⟩, h⟩) (a' | ⟨⟨a', b'⟩, h'⟩) hab <;> simp_all⟩
   cell_cellMap := by
-    rintro (a | ⟨⟨a, b⟩, h⟩) <;> simp <;> rfl
+    rintro (a | ⟨⟨a, b⟩, h⟩) <;> simp
 
 /-! ### The circuit -/
 

@@ -181,7 +181,7 @@ def sitesAndPairsHom {m N : ℕ} (c₁ c₂ : ℕ) (ι : Fin m ↪ Fin N) :
     · rw [ι.injective h]
     · rw [Subtype.ext (Prod.ext (ι.injective h.1) (ι.injective h.2))]⟩
   cell_cellMap := by
-    rintro (p | p) <;> simp <;> rfl
+    rintro (p | p) <;> simp
 
 /-- The sites of the zero register, identified with the region they occupy among the `n + A`
 sites: the selected flags and the first `a` pool sites. -/

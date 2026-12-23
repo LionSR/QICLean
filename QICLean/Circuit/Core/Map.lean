@@ -425,7 +425,8 @@ theorem kraus_mapGate [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, 
   ext y x
   exact congrArg₂ (· * ·) ((prod_mapCells h L _ _ _ _ i.1 y x).trans
       (Fintype.prod_congr _ _ fun b ↦ congrFun (congrFun (hφ _ _) _) _))
-    (Fintype.prod_equiv (Equiv.subtypeEquivRight fun s ↦ by exact not_congr (mem_biUnion_mapGate h L s) :
+    (Fintype.prod_equiv (Equiv.subtypeEquivRight fun s ↦ by
+        exact not_congr (mem_biUnion_mapGate h L s) :
       (L.mapGate h φ).Free ≃ L.Free) _ _ fun _ ↦ rfl)
 
 omit [Fintype S] in
