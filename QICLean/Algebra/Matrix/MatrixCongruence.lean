@@ -100,12 +100,6 @@ end
 
 section
 
-open scoped Matrix BigOperators ComplexOrder
-
-end
-
-section
-
 open scoped Matrix ComplexOrder BigOperators Kronecker
 
 namespace Matrix

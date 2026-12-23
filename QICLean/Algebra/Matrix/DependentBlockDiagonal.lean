@@ -348,15 +348,3 @@ theorem blockDiagonal'_blockDiag'_apply (M : Matrix (Σ i, m i) (Σ i, m i) α)
 end Matrix
 
 end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder Kronecker
-
-open Matrix
-
-namespace Matrix
-
-end Matrix
-
-end

@@ -191,11 +191,3 @@ theorem svd_of_isUnit {M : Matrix n n ℂ} (hM : IsUnit M) :
 end SVD
 
 end Matrix
-
-/-! ### Transfer-matrix specialisation -/
-
-section TransferMatrixSVD
-
-variable {D : ℕ}
-
-end TransferMatrixSVD

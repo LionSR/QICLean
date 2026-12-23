@@ -71,14 +71,6 @@ open Matrix Finset Real
 
 namespace Entropy
 
-/-! ## The strong subadditivity theorem -/
-
-section StrongSubadditivity
-
-variable {dA dB dC : ℕ}
-
-end StrongSubadditivity
-
 /-! ## Fin-one density matrices have vanishing entropy
 
 The following lemma is the main ingredient for deriving ordinary

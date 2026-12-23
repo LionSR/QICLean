@@ -304,13 +304,6 @@ def replacement {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) : {X Y : P → Type} →
       ((SourceCircuit.frame (auxiliary (stackLength r S δ) c) (replacement hδ c' hw.2 hb.2)).comp
         (PartyCircuit.relabel fun _ ↦ Equiv.prodAssoc _ _ _))
 
-section ReplacementRules
-
-variable {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) {X Y Z : P → Type} [∀ p, Fintype (X p)]
-  [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-end ReplacementRules
-
 /-- **The replacement is allowed**: its local operations are contractions (the prepared gates carry
 their bounds). Source: `04-compression.tex`, lines 199–217. -/
 theorem isAllowed_replacement {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) : {X Y : P → Type} →

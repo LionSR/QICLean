@@ -269,10 +269,4 @@ theorem exists_linearEquiv_comp_eq_of_range_eq (A B : Module.End K E)
 
 end LinearMap
 
-namespace Matrix
-
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-
-end Matrix
-
 end EqualRangeRightFactor

@@ -59,13 +59,3 @@ theorem IsHermitian.sandwich_intertwine
   simp only [Matrix.mul_assoc, hstar]
 
 end Matrix
-
-section
-
-open scoped Matrix
-
-namespace Matrix
-
-end Matrix
-
-end

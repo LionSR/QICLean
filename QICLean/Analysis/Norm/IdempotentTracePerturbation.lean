@@ -213,12 +213,6 @@ private theorem norm_self_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → 
             exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hρ1)
               (by positivity)
 
-section ConstantRowBounds
-
-variable {Z : R}
-
-end ConstantRowBounds
-
 private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → R)
     (hZ : ∀ j, e * Z j * e = 0)
     {β β' ζ : ℝ} (hβ : ∀ j, ‖(1 - e) * Z j * e‖ ≤ β) (hβ' : ∀ j, ‖e * Z j * (1 - e)‖ ≤ β')
@@ -304,12 +298,6 @@ private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ �
             have : 0 ≤ s * β * β' / (1 - ζ) ^ 2 * k * (1 + k) ^ M +
                 s * β / (1 - ζ) * β' * ζ ^ M := by positivity
             linarith
-
-section ConstantOneSubRowBounds
-
-variable {Z : R}
-
-end ConstantOneSubRowBounds
 
 /-- A trace splits along a complementary pair of idempotents: `tr x = tr (e x e) + tr (f x f)`
 for `f = 1 - e`. -/

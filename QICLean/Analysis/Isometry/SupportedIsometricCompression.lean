@@ -200,19 +200,3 @@ theorem isometry_compression_conj_of_commute {D r : ℕ}
 end Matrix
 
 end PointwiseInvariantCompression
-
-section LocalInvariantCompression
-
-section
-
-open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
-
-open Filter Topology
-
-namespace Set.Icc
-
-end Set.Icc
-
-end
-
-end LocalInvariantCompression

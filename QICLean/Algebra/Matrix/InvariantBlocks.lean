@@ -195,8 +195,4 @@ theorem fiberEquivOfGlobalEquiv_apply (key : α → κ) {k k' : κ} (g : α ≃ 
 
 end FiberBlocks
 
-section Congruence
-
-end Congruence
-
 end Matrix
