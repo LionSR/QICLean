@@ -55,7 +55,7 @@ namespace ScalarCohomology
 open CategoryTheory groupCohomology
 
 /-- The Klein four-group `ℤ₂ × ℤ₂`, written multiplicatively. -/
-local notation "K4" => Multiplicative (ZMod 2 × ZMod 2)
+abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
 
 local notation "ka" => (Multiplicative.ofAdd (1, 0) : K4)
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : K4)

@@ -485,12 +485,12 @@ handled through the stabilizer cocycles representing it: the quotient of the coc
 equality of classes is identified with `H²(H, ℂˣ)` by `Setoid.quotientKerEquivOfSurjective`. -/
 
 /-- The class in Mathlib's `H²(H, ℂˣ)` of a two-cocycle on the stabilizer. -/
-noncomputable def cocycleClass
+private noncomputable def cocycleClass
     (ψ : {ψ : ScalarCocycle (MulAction.stabilizer G x₀) // groupCohomology.IsMulCocycle₂ ψ}) :
     groupCohomology.H2 (Rep.ofMulDistribMulAction (MulAction.stabilizer G x₀) ℂˣ) :=
   groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂ ψ.property)
 
-theorem cocycleClass_surjective :
+private theorem cocycleClass_surjective :
     Function.Surjective (cocycleClass (G := G) (x₀ := x₀)) := fun a ↦ by
   obtain ⟨ψ, hψ, h⟩ := ScalarCocycle.exists_H2π_eq a
   exact ⟨⟨ψ, hψ⟩, h⟩
@@ -501,7 +501,7 @@ private theorem cocycleClass_eq_iff
   H2π_eq_iff_isMulCoboundary₂_div ψ₁.property ψ₂.property
 
 /-- Stabilizer cocycles modulo equality of classes, identified with `H²(H, ℂˣ)`. -/
-noncomputable def quotientEquivH2 :
+private noncomputable def quotientEquivH2 :
     Quotient (Setoid.ker (cocycleClass (G := G) (x₀ := x₀))) ≃
       groupCohomology.H2 (Rep.ofMulDistribMulAction (MulAction.stabilizer G x₀) ℂˣ) :=
   Setoid.quotientKerEquivOfSurjective _ cocycleClass_surjective
@@ -514,7 +514,7 @@ private theorem quotientEquivH2_symm_cocycleClass
 /-- The bijection from stabilizer cocycles modulo equality of classes onto the solution classes,
 sending the class of `ψ` to the class of `F₀ + L[ψ]`. The public statement is
 `h2EquivSolutionClasses`, on Mathlib's `groupCohomology.H2`. -/
-noncomputable def concreteH2EquivSolutionClasses (K : StabilizerRepresentatives G X x₀)
+private noncomputable def concreteH2EquivSolutionClasses (K : StabilizerRepresentatives G X x₀)
     {ω : G × G × G → ℂˣ} {F₀ : G × G → representation G X ℂˣ}
     (hF₀ : groupCohomology.d₂₃ (representation G X ℂˣ) F₀ = constCochain (G := G) (X := X) ω) :
     Quotient (Setoid.ker (cocycleClass (G := G) (x₀ := x₀))) ≃
@@ -541,7 +541,7 @@ noncomputable def concreteH2EquivSolutionClasses (K : StabilizerRepresentatives 
 /-- The action of a class of stabilizer cocycles on coboundary classes of solutions,
 `[ψ] · [F] = [F + L[ψ]]`, where `L[ψ]` is the induced permutation two-cochain. The public action
 is `solutionAddAction`, of Mathlib's `groupCohomology.H2`. -/
-noncomputable def solutionAction (K : StabilizerRepresentatives G X x₀)
+private noncomputable def solutionAction (K : StabilizerRepresentatives G X x₀)
     {ω : G × G × G → ℂˣ} :
     Quotient (Setoid.ker (cocycleClass (G := G) (x₀ := x₀))) →
       Quotient (solutionSetoid (X := X) ω) → Quotient (solutionSetoid (X := X) ω) :=

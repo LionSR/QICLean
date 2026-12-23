@@ -342,8 +342,8 @@ def par (L₁ L₂ : Layer Γ KrausGate X X) (h₁ : L₁.IsIn R₁) (h₂ : L�
     · exact L₂.pairwiseDisjoint hb hb' hbb'
   gate b := if hb : b.val ∈ L₁.cells then L₁.gate ⟨b.val, hb⟩
     else L₂.gate ⟨b.val, (Finset.mem_union.mp b.property).resolve_left hb⟩
-  onsite s := if s.val ∈ R₁ then L₁.onsite ⟨s.val, not_mem_biUnion_left s.property⟩
-    else L₂.onsite ⟨s.val, not_mem_biUnion_right s.property⟩
+  onsite s := if s.val ∈ R₁ then L₁.onsite ⟨s.val, by exact not_mem_biUnion_left s.property⟩
+    else L₂.onsite ⟨s.val, by exact not_mem_biUnion_right s.property⟩
 
 variable {L₁ L₂ : Layer Γ KrausGate X X}
 

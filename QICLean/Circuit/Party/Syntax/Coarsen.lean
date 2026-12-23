@@ -142,13 +142,13 @@ def coarse (f : P → Q) (g : SourceGate D X Y) (h : f g.left ≠ f g.right) :
   vector := g.vector
   cell_eq := g.image_eq f
   leftEquiv := freshBlockEquiv (by simp)
-    (fun _ hv hve ↦ g.outside _ (notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) hv hve))
+    (fun _ hv hve ↦ g.outside _ (by exact notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) hv hve))
     g.leftEquiv
   rightEquiv := freshBlockEquiv (by simp)
-    (fun _ hv hve ↦ g.outside _ (notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) hv hve))
+    (fun _ hv hve ↦ g.outside _ (by exact notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) hv hve))
     g.rightEquiv
   outside := blockSystem_eq_of_notMem f fun _ hv ↦
-    g.outside _ (notMem_of_notMem_blockPreimage f hv)
+    g.outside _ (by exact notMem_of_notMem_blockPreimage f hv)
 
 /-- Reading a source on blocks keeps its vector and moves its endpoints to their blocks. -/
 @[simp] theorem toPairSource_coarse (f : P → Q) (g : SourceGate D X Y)
@@ -269,9 +269,9 @@ noncomputable def coarsen : {X Y : P → Type} → [∀ p, Fintype (X p)] → [�
     if h : f g.left = f g.right then
       .localOp (f g.left)
         (fun b hb ↦ blockSystem_eq_of_notMem f (D' := {f g.left})
-          (eq_of_notMem_blockPreimage f (forall_mem_cell f g h) hY) b
+          (eq_of_notMem_blockPreimage f (by exact forall_mem_cell f g h) hY) b
           (Finset.notMem_singleton.mpr hb))
-        (subregionPlaceBetween (subset_blockPreimage f (forall_mem_cell f g h)) hY
+        (subregionPlaceBetween (subset_blockPreimage f (by exact forall_mem_cell f g h)) hY
           g.regionMatrix)
     else .gate (D.image f) (g.coarse f h).outside (g.coarse f h)
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ p hY A =>

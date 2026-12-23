@@ -302,8 +302,9 @@ noncomputable def invariantSubquotient_of_finiteWordCompression
     simp [q, Matrix.mulVec_mulVec, hWV]
   · intro i x
     change W *ᵥ (B i *ᵥ x) = A i *ᵥ (W *ᵥ x)
-    exact reachable_q_intertwines
-      (A := A) (B := B) (V := V) (W := W) hWV hshort (by omega) i x x.property
+    exact by
+      exact reachable_q_intertwines
+        (A := A) (B := B) (V := V) (W := W) hWV hshort (by omega) i x x.property
 
 /-- The sharp finite certificate implies compression of every word. -/
 theorem allWordCompression_of_finiteWordCompression
