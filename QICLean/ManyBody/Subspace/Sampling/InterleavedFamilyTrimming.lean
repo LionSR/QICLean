@@ -288,7 +288,7 @@ theorem isCloseTo_prodExt_familyTrimStep_of_reference
     Submodule.IsCloseTo (Delta * delta / (1 - delta + Delta * delta) + a / 16)
       (Submodule.prodExt (familyTrimStep C xi m A U) β) Ttilde := by
   let f := Delta * delta / (1 - delta + Delta * delta)
-  have hden : 0 < 1 - delta + Delta * delta := by nlinarith [mul_nonneg hDelta0 hdelta0]
+  have hden : 0 < 1 - delta + Delta * delta := by linarith [mul_nonneg hDelta0 hdelta0]
   have hf0 : 0 ≤ f := by dsimp only [f]; positivity
   have hf1 : f ≤ 1 := by
     dsimp only [f]

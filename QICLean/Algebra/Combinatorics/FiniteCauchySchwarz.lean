@@ -104,7 +104,7 @@ theorem sq_sum_eq_card_mul_sum_sq_iff :
   · intro h i hi j hj
     have hsum : (∑ i ∈ s, ∑ j ∈ s, (f i - f j) ^ 2) = 0 := by
       rw [sum_pairwise_sq_sub]
-      nlinarith
+      linarith
     have houter : ∀ x ∈ s, 0 ≤ ∑ y ∈ s, (f x - f y) ^ 2 := by
       intro x hx
       exact sum_nonneg fun y hy ↦ sq_nonneg _

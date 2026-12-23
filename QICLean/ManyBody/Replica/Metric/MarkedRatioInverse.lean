@@ -377,7 +377,7 @@ theorem exists_norm_markedRatio_inv_mulVec_le [∀ f, Nonempty (ι f)] {t : ℝ}
         have : (L : ℝ) ≤ (m + 1 : ℕ) + d := by exact_mod_cast hL2
         have : (d : ℝ) ≤ d * (m + 1 : ℕ) := le_mul_of_one_le_right (by positivity)
           (by exact_mod_cast Nat.succ_pos m)
-        nlinarith
+        linarith
       have hrb := (hC₀r (m + 1) L (by omega) hL1 hL2).1
       have hc : ‖((replicaLabelWeight ι t p.2 / replicaLabelWeight ι t p.1 : ℝ) : ℂ)‖ =
           (Partition.replicaRatio d t (m + 1 : ℕ) L)⁻¹ := by
@@ -545,7 +545,7 @@ theorem exists_markedRatio_inv_sub_clipped_sq_le [∀ f, Nonempty (ι f)] {t : �
             push_cast
             ring
           rw [sq_abs, ← hδt]
-          nlinarith [sq_nonneg (r⁻¹ + δ ^ (-t))]
+          linarith [sq_nonneg (r⁻¹ + δ ^ (-t))]
         have h1 := inv_sq_mul_le_rpow hC₀ hx0 hrb
         have h2 : x ^ (1 - 2 * t) ≤ (δ + d / k) ^ (1 - 2 * t) :=
           Real.rpow_le_rpow hx0.le hxlt (by linarith)
@@ -639,7 +639,7 @@ theorem exists_norm_markedRatio_inv_sub_clipped_le [∀ f, Nonempty (ι f)] {t :
       ring
     rw [← hsq]
     have : 0 ≤ Real.sqrt c * δ ^ ((1 - 2 * t) / 2) := by positivity
-    nlinarith
+    nlinarith only [hε, this]
   obtain ⟨K, hK⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds hYsq))
   refine ⟨K, fun m hm Q z hz => ?_⟩
   have hsq := hbound δ hδ m Q z hz

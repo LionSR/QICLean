@@ -112,7 +112,7 @@ theorem defect_le_quadB_div_sq {v : ℝ} (hv : 0 < v) : R.defect v ≤ R.quadB /
     have hμ := R.mu_pos j
     rw [show v⁻¹ - R.mu j / v ^ 2 = (v - R.mu j) / v ^ 2 by field_simp]
     rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ (by linarith)]
-    nlinarith [sq_nonneg (R.mu j)]
+    linarith [sq_nonneg (R.mu j)]
   have h3 := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => h2 j
   have hsum := R.sum_weightA_eq_sum_weightB
   simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum] at h3

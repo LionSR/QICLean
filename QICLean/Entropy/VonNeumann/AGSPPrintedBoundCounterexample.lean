@@ -339,7 +339,7 @@ theorem agspBellOperator_counterexample :
     have hψ₀_norm : ‖ψ₀‖ = 1 := by
       have hsq : ‖ψ₀‖ ^ 2 = 1 := by
         rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]; simp [Fin.sum_univ_two, ψ₀]
-      nlinarith [norm_nonneg ψ₀]
+      nlinarith only [hsq, norm_nonneg ψ₀]
     have hψ₀_ortho : ⟪agspBellVec, ψ₀⟫_ℂ = 0 := by
       rw [PiLp.inner_apply, Fintype.sum_prod_type]; simp [Fin.sum_univ_two, agspBellVec, ψ₀]
     refine ⟨agspBellVec_norm, agspProductVec_norm, schmidtRank_agspProductVec_le_one,

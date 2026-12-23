@@ -425,16 +425,16 @@ theorem Complex.norm_div_sub_div_mul_div_sub_le {Z nXY nX nY a b g : ℂ} {ε M 
     have h2 : ‖g * eZ‖ ≤ M * ε := by
       rw [norm_mul]; exact mul_le_mul hg hZ (norm_nonneg _) hM
     have h3 : ‖eXY * eZ‖ ≤ ε := by
-      rw [norm_mul]; nlinarith [norm_nonneg eXY, norm_nonneg eZ]
+      rw [norm_mul]; nlinarith only [hε, hZ, hXY, norm_nonneg eXY]
     have h4 : ‖a * eY‖ ≤ M * ε := by
       rw [norm_mul]; exact mul_le_mul ha hY (norm_nonneg _) hM
     have h5 : ‖eX * b‖ ≤ M * ε := by
       rw [norm_mul, mul_comm]; exact mul_le_mul hb hX (norm_nonneg _) hM
     have h6 : ‖eX * eY‖ ≤ ε := by
-      rw [norm_mul]; nlinarith [norm_nonneg eX, norm_nonneg eY]
+      rw [norm_mul]; nlinarith only [hε, hX, hY, norm_nonneg eY]
     have h7 : ‖g * eZ ^ 2‖ ≤ M * ε := by
       rw [norm_mul, norm_pow]
-      have : ‖eZ‖ ^ 2 ≤ ε := by nlinarith [norm_nonneg eZ]
+      have : ‖eZ‖ ^ 2 ≤ ε := by nlinarith only [hε, hZ, norm_nonneg eZ]
       exact mul_le_mul hg this (sq_nonneg _) hM
     have htri : ‖eXY + a * b * eZ - g * eZ + eXY * eZ - a * eY - eX * b - eX * eY -
         g * eZ ^ 2‖ ≤ ‖eXY‖ + ‖a * b * eZ‖ + ‖g * eZ‖ + ‖eXY * eZ‖ + ‖a * eY‖ +
@@ -446,11 +446,11 @@ theorem Complex.norm_div_sub_div_mul_div_sub_le {Z nXY nX nY a b g : ℂ} {ε M 
       refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
       refine (norm_sub_le _ _).trans (add_le_add_left ?_ _)
       exact norm_add_le _ _
-    nlinarith
+    linarith
   rw [hkey, norm_div, norm_pow, div_le_iff₀ (pow_pos (by linarith) 2)]
-  have hZ2 : 1 / 4 ≤ ‖Z‖ ^ 2 := by nlinarith
+  have hZ2 : 1 / 4 ≤ ‖Z‖ ^ 2 := by nlinarith only [hZnorm]
   have hpos : 0 ≤ (M + 2) ^ 2 * ε := mul_nonneg (sq_nonneg _) hε0
-  nlinarith
+  nlinarith only [hnum, hZ2, hpos]
 
 /-- The trace of a linear map on `D × D` matrices is bounded by a constant times the
 operator norm of the map, for the `ℓ^∞` operator norm on matrices. This controls the

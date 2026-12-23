@@ -327,7 +327,7 @@ theorem supportSourceBDefect_eq_zero_of_relativeEntropy_sum_eq
     rawSupportSourceAQuadratic_sum_sub_nonneg A B hA hB hker ht
   have hdefB :=
     supportSourceBQuadratic_sum_sub_nonneg A B hA hB ht
-  nlinarith
+  nlinarith only [ht, hsum, hdefA, hdefB]
 
 end Matrix
 

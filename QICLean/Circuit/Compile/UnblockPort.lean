@@ -644,7 +644,7 @@ private theorem exists_port_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q)
   obtain ⟨L₂, hcells₂, hTP₂, hm₂⟩ := L₁.exists_encoded (hTP₁ hL)
     (parkedRegEmb (d := d) hq dL e) (parkedRegEmb (d := d) hq dL f)
   obtain ⟨ΦL, hΦL, hmL⟩ :=
-    Layer.exists_portRing (N := M * q) (k := q) (d := d) (by nlinarith) L₂ hTP₂ D hD
+    Layer.exists_portRing (N := M * q) (k := q) (d := d) (by nlinarith only [hM, hq]) L₂ hTP₂ D hD
   have hd_eq : L₂.depth = L.depth := by
     rw [Layer.depth, Layer.depth, Finset.filter_true_of_mem fun _ _ ↦ Geometry.ring_cost_pos _,
       Finset.filter_true_of_mem fun _ _ ↦ Geometry.ring_cost_pos _, hcells₂, hcells₁]

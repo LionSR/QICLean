@@ -33,14 +33,14 @@ theorem rpow_three_quarters_mul_one_add_log_le {b : ℝ} (hb : 1 ≤ b) :
   have hlog : log b ≤ 4 * b ^ (1 / 4 : ℝ) := by
     have hh := log_le_rpow_div hb0.le (by norm_num : (0 : ℝ) < 1 / 4)
     norm_num at hh
-    nlinarith only [hh]
+    linarith only [hh]
   have hpow : b ^ (3 / 4 : ℝ) ≤ b := by
     simpa only [rpow_one] using rpow_le_rpow_of_exponent_le hb (by norm_num : (3 / 4 : ℝ) ≤ 1)
   have hprod : b ^ (3 / 4 : ℝ) * b ^ (1 / 4 : ℝ) = b := by
     rw [← rpow_add hb0]
     norm_num
   have hscaled := mul_le_mul_of_nonneg_left hlog (rpow_nonneg hb0.le (3 / 4 : ℝ))
-  nlinarith only [hpow, hprod, hscaled]
+  linarith only [hpow, hprod, hscaled]
 
 /-- The logarithmic reference-bond expression is at most linear in its
 accuracy logarithm. Auxiliary to ALVV, arXiv:1602.08828v2, proof of
@@ -63,7 +63,7 @@ arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1817. -/
 theorem le_exp_mul_rpow_of_log_le {B X p b : ℝ} (hB : 0 < B) (hX : 0 < X)
     (h : log B ≤ p * (b + log X)) : B ≤ exp (p * b) * X ^ p := by
   rw [← exp_log hB, rpow_def_of_pos hX, ← exp_add, exp_le_exp]
-  nlinarith only [h]
+  linarith only [h]
 
 /-- The inverse refinement and reference accuracies are explicit polynomial
 expressions in the norm-to-gap ratio and inverse requested error. Auxiliary
@@ -93,7 +93,7 @@ theorem refinement_cost_polynomial_bounds {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤
   have hx3 := pow_nonneg hx 3
   have hx3y := mul_nonneg hx3 hy
   constructor
-  all_goals nlinarith only [hx, hy, hxy, hx2y, hx3, hx3y, sq_nonneg x]
+  all_goals linarith only [hx, hy, hxy, hx2y, hx3, hx3y, sq_nonneg x]
 
 /-- An integer power controls the complete logarithmic reference-bond
 profile. The constant and exponent are independent of the accuracy factor.
@@ -107,7 +107,7 @@ theorem reference_bound_le_nat_power {K a0 a1 b0 B X : ℝ}
   have hb : 1 ≤ b0 + log X := hb0.trans (le_add_of_nonneg_right (log_nonneg hX))
   have hlinear := mul_le_mul_of_nonneg_left (reference_log_bound_le_linear ha0 ha1 hb) hK
   have hlog : log B ≤ (K * (a0 + 5 * a1)) * (b0 + log X) := by
-    nlinarith only [h, hlinear]
+    linarith only [h, hlinear]
   refine (le_exp_mul_rpow_of_log_le hB (by linarith : 0 < X) hlog).trans ?_
   simpa only [rpow_natCast] using mul_le_mul_of_nonneg_left
     (rpow_le_rpow_of_exponent_le hX (Nat.le_ceil (K * (a0 + 5 * a1))))

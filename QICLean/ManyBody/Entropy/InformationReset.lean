@@ -171,9 +171,9 @@ private theorem local_error_le_exp_mul_rpow {Cint v T₀ r b L : ℝ}
   have hround : Kloc * B ≤ (ℓ : ℝ) := Nat.le_ceil _
   have hcoef : v * T₀ + 15 + r ≤ (1 / 4 : ℝ) * Kloc := by dsimp [Kloc]; linarith
   have hreserve : P ≤ (ℓ : ℝ) / 4 := by
-    have hKR : 4 * P ≤ Kloc := by dsimp [Kloc]; nlinarith [mul_pos hv hT₀]
+    have hKR : 4 * P ≤ Kloc := by dsimp [Kloc]; linarith [mul_pos hv hT₀]
     have hKB := mul_le_mul_of_nonneg_left hB hKloc.le
-    nlinarith
+    linarith
   have hbase : Cint * L ^ 4 * (1 + T₀ * B) * Real.exp (v * T₀ * B - (ℓ : ℝ) / 4) ≤ P * ε := by
     have hnum := GaussianFilter.localization_error_bound_of_parameter_constant
       hT₀.le (show 0 ≤ (1 / 4 : ℝ) by norm_num) hr hcoef hb hL1 hCint.le
@@ -276,7 +276,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
   have hsepRadius : (ℓ : ℝ) + R < w := by
     change (ℓ : ℝ) + R < (Kloc + (R : ℝ) + 4) * B
     have hBR := mul_le_mul_of_nonneg_right hB (show 0 ≤ (R : ℝ) + 4 by positivity)
-    nlinarith
+    linarith
   let ε := Real.exp (-10 * b) * (L : ℝ) ^ (-r)
   have hlocalError : Cint * (L : ℝ) ^ 2 * (1 + T₀ * B) *
       Real.exp (v * (T₀ * B) - (ℓ : ℝ) / 2) ≤ ε :=

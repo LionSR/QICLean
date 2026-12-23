@@ -80,7 +80,7 @@ theorem apply_eq_zero_of_re_inner_eq_zero {T : E →ₗ[𝕜] E} (hT : T.IsPosit
     have h := hline (-t)
     have h2 : (2 * (‖T v‖ ^ 2)) * t
         ≤ (t * RCLike.re (⟪T (T v), T v⟫_𝕜)) * t := by
-      nlinarith [mul_nonneg (sq_nonneg t) hc]
+      linarith [mul_nonneg (sq_nonneg t) hc]
     exact le_of_mul_le_mul_right h2 ht
   -- Evaluate at the positive time `‖T v‖ ^ 2 / (re ⟪T (T v), T v⟫ + 1)`.
   have hden : (0 : ℝ) < RCLike.re (⟪T (T v), T v⟫_𝕜) + 1 := by linarith
@@ -89,7 +89,7 @@ theorem apply_eq_zero_of_re_inner_eq_zero {T : E →ₗ[𝕜] E} (hT : T.IsPosit
   have hfrac : ((‖T v‖ ^ 2) / (RCLike.re (⟪T (T v), T v⟫_𝕜) + 1))
       * RCLike.re (⟪T (T v), T v⟫_𝕜) ≤ ‖T v‖ ^ 2 := by
     rw [div_mul_eq_mul_div, div_le_iff₀ hden]
-    nlinarith [sq_nonneg ‖T v‖]
+    linarith [sq_nonneg ‖T v‖]
   linarith
 
 end LinearMap.IsPositive
@@ -332,7 +332,7 @@ theorem forall_hasEigenvalue_adjoint_congruence_of_inverse_bound
     ‖v‖ ≤ ‖v - u‖ := by
       have hsq : ‖v - u‖ ^ 2 = ‖v‖ ^ 2 + ‖u‖ ^ 2 := by
         simpa only [horth, RCLike.zero_re, mul_zero, sub_zero] using norm_sub_sq (𝕜 := ℂ) v u
-      nlinarith [norm_nonneg (v - u), norm_nonneg v, sq_nonneg ‖u‖]
+      nlinarith only [hsq, norm_nonneg (v - u)]
     _ = ‖e.symm w‖ := congrArg norm hdecomp.symm
     _ ≤ C * ‖w‖ := hInverse w
   have hnormSq : ‖v‖ ^ 2 ≤ C ^ 2 * ‖w‖ ^ 2 := by

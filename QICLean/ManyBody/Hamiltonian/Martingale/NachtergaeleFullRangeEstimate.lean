@@ -477,7 +477,7 @@ theorem energy_lower_bound_of_nachtergaele_c1_c3_threshold
           have hb : ‖Q n (G.martingaleDifference n v)‖ ^ 2 ≤ 0 := by
             simpa using hC3point n hn v
           have hnorm : ‖Q n (G.martingaleDifference n v)‖ = 0 := by
-            nlinarith [norm_nonneg (Q n (G.martingaleDifference n v))]
+            nlinarith only [hb]
           exact norm_eq_zero.mp hnorm
         simpa using enpsi_of_c2_c3_zero G Q localHamiltonian N n l hnN v
           hzero hv (hQ n hn) (hcomm n hn) hγ (by norm_num : (0 : ℝ) < 1)

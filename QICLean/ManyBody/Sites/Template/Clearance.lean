@@ -85,7 +85,7 @@ theorem Template.IsSeparated.side_lt_dist_of_mem_ambientDilation
   have hs : (0 : ℝ) < s₀ := by exact_mod_cast T.s₀_pos
   have hmul := mul_le_mul_of_nonneg_left hu' (by linarith : 0 ≤ D₀)
   have hscale := mul_le_mul_of_nonneg_right hD hs.le
-  nlinarith
+  linarith
 
 /-- Every site of a contained dyadic cell has the strict integer clearance
 required at every endpoint of a physical crossing edge.

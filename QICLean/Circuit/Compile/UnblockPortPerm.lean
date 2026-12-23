@@ -36,7 +36,7 @@ namespace QuantumCircuit
 /-- For `q ≥ 1`, `q * (q - 1) < q ^ 2`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
 theorem mul_pred_lt_sq {q : ℕ} (hq : 1 ≤ q) : q * (q - 1) < q ^ 2 := by
-  zify [hq]; nlinarith
+  zify [hq]; linarith
 
 /-- For `q ≥ 1`, `q * (q - 1) + 2 * q = q ^ 2 + q`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/

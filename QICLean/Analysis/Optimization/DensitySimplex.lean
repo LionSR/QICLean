@@ -81,7 +81,7 @@ theorem simplex_ratio_conditions_of_isMinOn
       (sub_mem_posTangentConeAt_of_segment_subset (hconv.segment_subset ⟨hx, hsx⟩ hvtx))
     simp only [hd, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, Pi.single_apply,
       mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hi
-    nlinarith
+    nlinarith only [hc, hi]
   have hgap : ∑ i, (lam - p i / (x i + b)) * x i = 0 := by
     simp [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, hsx, lam]
   have hzero : ∀ i, (lam - p i / (x i + b)) * x i = 0 :=

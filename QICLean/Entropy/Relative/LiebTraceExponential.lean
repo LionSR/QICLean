@@ -107,7 +107,7 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
     have := mul_le_mul_of_nonneg_right hlog ha.le
     rwa [sub_mul, div_mul_cancel₀ _ ha.ne', one_mul] at this
   rw [hD]
-  nlinarith [mul_nonneg ha.le hklein]
+  linarith [mul_nonneg ha.le hklein]
 
 /-- The exponential of a Hermitian matrix is positive definite. -/
 theorem Matrix.IsHermitian.posDef_exp {M : Matrix n n ℂ} (hM : M.IsHermitian) :

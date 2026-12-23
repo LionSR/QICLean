@@ -479,7 +479,7 @@ theorem choiType_cyclic_reciprocal_one_of_nonneg (hd : 2 ≤ d) (x : ZMod d → 
       have hden : 0 < ((d : ℝ) - 1) * x i + x (i - 1) :=
         add_pos_of_pos_of_nonneg (mul_pos hd1pos hxi) (hx _)
       rw [div_le_div_iff₀ hden hd1pos]
-      nlinarith [hx (i - 1)]
+      linarith [hx (i - 1)]
     calc
       ∑ i, x i / (((d : ℝ) - 1) * x i + x (i - 1)) =
           ∑ i ∈ s, x i / (((d : ℝ) - 1) * x i + x (i - 1)) := by

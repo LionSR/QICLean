@@ -441,7 +441,7 @@ theorem re_trace_mul_one_sub_labelCutoff_le (φ : G →* Equiv.Perm X)
         (mul_pos hu' (by exact_mod_cast p.2.dim_pos))
         (mul_dim_le_one_of_ne_zero hρ hinv htr p hp)
       rw [Real.log_mul hu (by exact_mod_cast p.2.dim_pos.ne'), Real.log_one] at hlog
-      split_ifs <;> nlinarith
+      split_ifs <;> linarith
   have heq : (fun p : hρ.isHermitian.eigenvalueSet × IrrepLabel G ↦
       (((p.1 : ℝ) * ((if a < -Real.log p.1 then 1 else 0) -
         (1 - if Real.log p.2.dim ≤ a then 1 else 0)) : ℝ) : ℂ)) =

@@ -79,7 +79,7 @@ theorem lowerRatio_lineMap_ge_param
     rw [map_sub, map_smul, hφb, hφa, smul_eq_mul, mul_one, sub_nonneg] at H
     exact (div_le_iff₀ hd).2 (by
       change (1 - q) + q * s ≤ 1 * ((1 - p) + p * s)
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hpq.le) (sub_nonneg.mpr H)])
+      linarith only [mul_nonneg (sub_nonneg.mpr hpq.le) (sub_nonneg.mpr H)])
   have hu : u ∈ C := lineMap_mem_of_mem_Icc ha hb ⟨hp, hpu⟩
   have hv : v ∈ C := lineMap_mem_of_mem_Icc ha hb ⟨hq₀, hq⟩
   have hφu : φ u = 1 := apply_lineMap_eq_one hφa hφb _
@@ -107,7 +107,7 @@ theorem lowerRatio_lineMap_ge_param
     have he : (1 - q) - t * (1 - p) = -(β * s) := by
       change (1 - q) - t * (1 - p) = -((q - t * p) * s)
       have htd' : t * ((1 - p) + p * s) = (1 - q) + q * s := htd
-      nlinarith only [htd']
+      linarith only [htd']
     have hidentity : v - t • u = β • (b - s • a) := by
       change AffineMap.lineMap a b q - t • AffineMap.lineMap a b p = _
       rw [lineMap_sub_smul_lineMap, smul_sub, smul_smul, he]
@@ -232,7 +232,7 @@ theorem projectiveEDist_lineMap_le_endpoints
   have hfm : Monotone f := by
     intro z w hzw
     dsimp [f]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hzw)
+    linarith only [mul_nonneg (sub_nonneg.mpr hzw)
       (sub_nonneg.mpr (lowerRatio_le_one_of_apply_eq_one hs ha hb hφ hφa hφb))]
   have hgm : Antitone g := by
     intro z w hzw

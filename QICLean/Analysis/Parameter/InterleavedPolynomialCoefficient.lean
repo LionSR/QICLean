@@ -183,7 +183,7 @@ theorem log_interleavedOutputPolynomialCoefficient_le
     have heq : log CB = K * Y * b0 := by dsimp only [CB, Y]; rw [log_exp]
     rw [heq]
     have hb := mul_le_mul_of_nonneg_left hb0 (mul_nonneg hK hY)
-    nlinarith only [hb]
+    linarith only [hb]
   have hlogPoly : log Cpoly ≤ 10000000 * (K + 1) * (Y + 1) * X := by
     have hb := log_one_add_mul_pow_mul_pow_le 1000000 (Ccommon * CN) CM 2 2
       (by norm_num) (one_le_mul_of_one_le_of_one_le hCcommon hCN) hCM
@@ -196,7 +196,7 @@ theorem log_interleavedOutputPolynomialCoefficient_le
     have hKX : 0 ≤ K * X := mul_nonneg hK (by linarith only [hX])
     have hYX : 0 ≤ Y * X := mul_nonneg hY (by linarith only [hX])
     have hKYX : 0 ≤ K * Y * X := mul_nonneg hKY (by linarith only [hX])
-    nlinarith only [hb, hnum, hlogCB, hlogCNtree, hlogCN, hlogCM, hX, hKX, hYX, hKYX]
+    linarith only [hb, hnum, hlogCB, hlogCNtree, hlogCN, hlogCM, hX, hKX, hYX, hKYX]
   have hCpoly1 : 1 ≤ Cpoly := by
     have hn : 0 ≤ 1000000 * (Ccommon * CN) ^ 2 * CM ^ 2 := by positivity
     dsimp only [Cpoly]
@@ -258,7 +258,7 @@ theorem interleaved_log_coefficient_bound_le
   have hsum : 1 + KD + log (1 / g) + log (1 + 1 / gamma) ≤
       (CK + 4) * (U ^ 7 / g) := by
     rw [mul_div_assoc] at hcount
-    nlinarith only [hcount, hlog, hlogJ, hscale7, hUscale7]
+    linarith only [hcount, hlog, hlogJ, hscale7, hUscale7]
   calc
     _ ≤ 10000000 * (K + 1) * (7 * (U ^ 3 / g)) * ((CK + 4) * (U ^ 7 / g)) := by
       apply mul_le_mul

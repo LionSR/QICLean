@@ -60,7 +60,7 @@ theorem Matrix.IsHermitian.eigenvalues_eq_zero_or_inv_of_mul_self_eq_inv_smul
     apply Complex.ofReal_injective
     simpa only [Complex.ofReal_mul, Complex.ofReal_inv] using hscalar
   have hz : hρ.eigenvalues i * (hρ.eigenvalues i - r⁻¹) = 0 := by
-    nlinarith
+    linarith
   rcases mul_eq_zero.mp hz with hz | hz
   · exact Or.inl hz
   · exact Or.inr (sub_eq_zero.mp hz)

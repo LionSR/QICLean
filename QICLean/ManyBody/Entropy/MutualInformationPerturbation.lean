@@ -162,7 +162,7 @@ theorem regionMutualInformation_le_of_supported_unitary {φ η : EuclideanSpace 
     have h := congrArg Matrix.trace (hstate _ subset_rfl)
     rw [trace_regionState, trace_regionState, hφ] at h
     have h' : ‖toEuclideanLin U φ‖ ^ 2 = 1 ^ 2 := by exact_mod_cast h
-    nlinarith [norm_nonneg (toEuclideanLin U φ), sq_nonneg (‖toEuclideanLin U φ‖ - 1)]
+    nlinarith only [h', norm_nonneg (toEuclideanLin U φ)]
   have hMI : regionMutualInformation φ X J = regionMutualInformation
       (toEuclideanLin U φ) X J := by
     simp only [regionMutualInformation, hent X Finset.subset_union_left,
@@ -201,7 +201,7 @@ private theorem mutualInformation_le_rpow_of_supported_unitary
   have hL : Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) ≤
       (1 + C₂) * (n : ℝ) ^ (2 : ℝ) := by
     rw [hlog, Real.rpow_two]
-    nlinarith
+    nlinarith only [hdim, hn1]
   have hsqrt : √δ ≤ √C₁ * (n : ℝ) ^ (-K / 4) := by
     calc √δ ≤ √(C₁ * (n : ℝ) ^ (-K / 2)) := Real.sqrt_le_sqrt hδ
       _ = √C₁ * (n : ℝ) ^ (-K / 4) := by
@@ -241,7 +241,7 @@ theorem regionMutualInformation_le_inv_pow_of_supported_unitary
   have hC₂ : 0 ≤ C₂ := by
     have h0 := (Real.log_nonneg (one_le_card_configuration β hφ X)).trans hdim
     have hn2 : (0 : ℝ) < (n : ℝ) ^ 2 := by positivity
-    nlinarith
+    nlinarith only [h0, hn2]
   have hKr : (4 * ((M : ℝ) + 2)) ≤ K := by exact_mod_cast hK
   have hpow : (n : ℝ) ^ (2 - (K : ℝ) / 4) ≤ ((n : ℝ) ^ M)⁻¹ := by
     rw [← Real.rpow_natCast, ← Real.rpow_neg (by positivity)]

@@ -156,7 +156,7 @@ theorem eq_of_mem_child {a b a' b' : ℕ} (hr : 1 ≤ r) (ha : a < Q.numChunksX 
   rw [mem_child hr ha' hb'] at hp'
   have hr' : (0 : ℤ) < r := by exact_mod_cast hr
   constructor <;> by_contra h <;> rcases Nat.lt_or_gt_of_ne h with h | h <;> zify at h <;>
-    nlinarith
+    nlinarith only [hp, hp', h]
 
 /-- **Neighbors of a padded child.** If a point of the child at `(a', b')` lies in the
 padding `C r` of the child at `(a, b)`, the positions differ by at most `C` along each axis.
@@ -175,18 +175,18 @@ theorem dist_le_of_mem_child_dilate {a b a' b' C : ℕ} (hr : 1 ≤ r) (ha' : a'
     rcases le_total (Q.x₀ + ↑a * ↑r) (min (Q.x₀ + ↑a * ↑r + ↑r - 1) Q.x₁) with h | h
     · rw [max_eq_right h] at hp'
       have := min_le_left (Q.x₀ + ↑a * ↑r + ↑r - 1) Q.x₁
-      nlinarith
+      linarith
     · rw [max_eq_left h] at hp'
-      nlinarith
-  have h2 : (a : ℤ) * r < (a' + C + 1) * r := by nlinarith
+      linarith
+  have h2 : (a : ℤ) * r < (a' + C + 1) * r := by linarith
   have h3 : (b' : ℤ) * r < (b + C + 1) * r := by
     rcases le_total (Q.y₀ + ↑b * ↑r) (min (Q.y₀ + ↑b * ↑r + ↑r - 1) Q.y₁) with h | h
     · rw [max_eq_right h] at hp'
       have := min_le_left (Q.y₀ + ↑b * ↑r + ↑r - 1) Q.y₁
-      nlinarith
+      linarith
     · rw [max_eq_left h] at hp'
-      nlinarith
-  have h4 : (b : ℤ) * r < (b' + C + 1) * r := by nlinarith
+      linarith
+  have h4 : (b : ℤ) * r < (b' + C + 1) * r := by linarith
   have := lt_of_mul_lt_mul_right h1 hr'.le
   have := lt_of_mul_lt_mul_right h2 hr'.le
   have := lt_of_mul_lt_mul_right h3 hr'.le
@@ -222,12 +222,12 @@ theorem child_dilate_subset {a b C : ℕ} (hr : 1 ≤ r) (ha : a + C + 2 ≤ Q.n
     have : max (Q.x₀ + ↑a * ↑r) (min (Q.x₀ + ↑a * ↑r + ↑r - 1) Q.x₁) ≤
         Q.x₀ + ↑a * ↑r + ↑r - 1 := max_le (by linarith [hr1])
           (min_le_left _ _)
-    nlinarith
+    linarith
   · have := hp.2.2.2
     have : max (Q.y₀ + ↑b * ↑r) (min (Q.y₀ + ↑b * ↑r + ↑r - 1) Q.y₁) ≤
         Q.y₀ + ↑b * ↑r + ↑r - 1 := max_le (by linarith [hr1])
           (min_le_left _ _)
-    nlinarith
+    linarith
 
 /-- A subrectangle has no larger size. -/
 theorem size_le_of_subset {Q Q' : IntRect} (h : Q'.toFinset ⊆ Q.toFinset) :

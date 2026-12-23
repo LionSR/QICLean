@@ -113,7 +113,7 @@ theorem physicalBuffer_ground_pair
     have hs : ‖WithLp.toLp 2 ψ‖ ^ 2 = 1 := by
       rw [EuclideanSpace.norm_toLp_sq_eq_re, star_doubledRegroup_dotProduct, hΩ]
       norm_num
-    nlinarith [norm_nonneg (WithLp.toLp 2 ψ)]
+    nlinarith only [hs, norm_nonneg (WithLp.toLp 2 ψ)]
   have hKψ : K *ᵥ ψ = ((2 * E₀ : ℝ) : ℂ) • ψ := by
     change reindex e e (doubledHamiltonian H) *ᵥ (doubledVector Ω ∘ e.symm) = _
     rw [reindex_mulVec, doubledHamiltonian_mulVec heigen]
@@ -311,7 +311,7 @@ theorem physicalBuffer_filter_of_le {Δ r a T₀ : ℝ} (hΔ : 0 < Δ) (hr : 0 �
     have : a * Δ ^ 2 / 2 ≤ 0 := by
       have := sq_nonneg Δ
       have : a ≤ 0 := not_lt.mp h
-      nlinarith
+      nlinarith only [h]
     linarith
   intro R C Q _ _ _ _ _ _ H Ω E₀ b hΩ heigen hgapΩ hb hbound
   obtain ⟨W, z, hWherm, hW, hz, hoverlap, hfilter⟩ :=
@@ -328,7 +328,7 @@ theorem physicalBuffer_filter_of_le {Δ r a T₀ : ℝ} (hΔ : 0 < Δ) (hr : 0 �
       2 * Real.exp (-T ^ 2 / (2 * (h : ℝ))) ≤
         3 * Real.exp (-10 * b) * L ^ (-r) := by
     rw [hh]
-    nlinarith only [hs.2.2.1, hs.2.2.2]
+    linarith only [hs.2.2.1, hs.2.2.2]
   refine ⟨hh, ?_, hs.2.1, hM, hforward.trans hsum, hreverse.trans hsum⟩
   rw [hh]
   exact hs.1

@@ -224,7 +224,7 @@ theorem existsUnique_min_l2_opNorm_sub_scalar [Nonempty n] (A : Matrix n n ℂ) 
   obtain ⟨c, -, -, -, -, hquad⟩ := exists_centered_norming_pair A
   refine ⟨c, fun z ↦ ?_, fun z hz ↦ ?_⟩
   · exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-      (by nlinarith [hquad z, sq_nonneg ‖c - z‖])
+      (by linarith [hquad z, sq_nonneg ‖c - z‖])
   · have hle := pow_le_pow_left₀ (norm_nonneg _) (hz c) 2
     have hzero : ‖c - z‖ = 0 := by nlinarith [hquad z, norm_nonneg (c - z)]
     exact (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
@@ -242,7 +242,7 @@ theorem isMin_l2_opNorm_sub_scalar_iff_exists_centered_norming [Nonempty n]
   · intro hc
     obtain ⟨c₀, v, hv, hvZero, hvNorm, hquad⟩ := exists_centered_norming_pair A
     have hle := pow_le_pow_left₀ (norm_nonneg _) (hc c₀) 2
-    have hzero : ‖c₀ - c‖ = 0 := by nlinarith [hquad c, norm_nonneg (c₀ - c)]
+    have hzero : ‖c₀ - c‖ = 0 := by nlinarith only [hle, hquad c]
     have hceq : c = c₀ := (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
     subst hceq
     exact ⟨v, hv, hvZero, hvNorm⟩

@@ -308,7 +308,7 @@ theorem dim_eq_hookFormula : ∀ {k : ℕ} (l : IrrepLabel (Equiv.Perm (Fin k)))
       (fun _ _ => Nat.zero_le _) (mem_univ l)
     have hd : l.dim = 1 := by
       have := l.dim_pos
-      nlinarith
+      nlinarith only [hle, this]
     rw [hd]
     simp [Partition.hookFormula, Partition.rowPairs]
   | m + 1, l => by

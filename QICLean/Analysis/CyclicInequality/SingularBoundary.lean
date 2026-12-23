@@ -404,7 +404,7 @@ theorem sub_ratio_le_card_ratio
   have hc : 0 < s - (m : ℝ) := sub_pos.mpr hs
   have hspos : 0 < s := lt_of_le_of_lt (Nat.cast_nonneg m) hs
   rw [div_le_div_iff₀ hc hspos, Nat.cast_sub (Nat.le_of_lt hmN)]
-  nlinarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ (m : ℝ))]
+  nlinarith only [hNs]
 
 /-- The singular-boundary limsup is at most the interior value `N / s`.
 This is equation (5) of Yamagami's proof, with the suppressed simultaneous

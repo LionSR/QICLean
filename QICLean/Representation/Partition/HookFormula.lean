@@ -39,7 +39,7 @@ theorem log_factorial_sub_nonneg (n : ℕ) : 0 ≤ log n.factorial - (n * log n 
   · simp
   have h := Stirling.le_log_factorial_stirling hn.ne'
   have h1 : 0 ≤ log n := log_nonneg (by exact_mod_cast hn)
-  have h2 : 0 ≤ log (2 * π) := log_nonneg (by nlinarith [two_le_pi])
+  have h2 : 0 ≤ log (2 * π) := log_nonneg (by linarith [two_le_pi])
   linarith
 
 /-- Stirling upper bound: `log n! ≤ n log n - n + log(n+2) + 1`. -/
@@ -66,7 +66,7 @@ theorem log_factorial_sub_le (n : ℕ) :
   have h4 : 0 ≤ log ((m + 1 : ℕ) : ℝ) :=
     log_nonneg (by push_cast; linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)])
   push_cast at hlog h3 h4 ⊢
-  nlinarith [log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
+  linarith [log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
 
 /-- `(a + s) log (a + s) - a log a ∈ [0, s (log (a + s) + 1)]` for natural numbers. -/
 theorem mul_log_add_sub_bounds (a s : ℕ) :
@@ -77,7 +77,7 @@ theorem mul_log_add_sub_bounds (a s : ℕ) :
     rcases Nat.eq_zero_or_pos s with rfl | hs
     · simp
     have : 0 ≤ log (s : ℝ) := log_nonneg (by exact_mod_cast hs)
-    exact ⟨by positivity, by nlinarith⟩
+    exact ⟨by positivity, by linarith⟩
   have ha' : (0 : ℝ) < a := by exact_mod_cast ha
   have hle : (a : ℝ) ≤ (a + s : ℕ) := by push_cast; linarith [(s.cast_nonneg : (0 : ℝ) ≤ s)]
   have hloga : 0 ≤ log (a : ℝ) := log_nonneg (by exact_mod_cast ha)
@@ -90,9 +90,9 @@ theorem mul_log_add_sub_bounds (a s : ℕ) :
       have := log_le_sub_one_of_pos (x := ((a + s : ℕ) : ℝ) / a) (by positivity)
       have h2 : (a : ℝ) * (((a + s : ℕ) : ℝ) / a - 1) = s := by
         push_cast; field_simp; ring
-      nlinarith
+      nlinarith only [this, h2]
     push_cast at hdiff ⊢
-    nlinarith
+    linarith
 
 end Real
 
@@ -215,7 +215,7 @@ theorem abs_log_hookFormula_sub_le {p : Fin q → ℕ} (hp : Antitone p) :
           _ = q ^ 2 := by simp [sq]
       exact_mod_cast this
     rw [Finset.sum_const, nsmul_eq_mul] at h1
-    nlinarith
+    nlinarith only [hL0, h1, h2]
   have hs : ∀ i, (l i : ℝ) - p i = ((q - 1 - i : ℕ) : ℝ) := fun i => by
     simp only [l, shiftedPart]; push_cast; ring
   have hS0 : 0 ≤ ∑ i, ((l i : ℝ) - p i) :=
@@ -236,7 +236,7 @@ theorem abs_log_hookFormula_sub_le {p : Fin q → ℕ} (hp : Antitone p) :
       exact log_le_log (by exact_mod_cast h0) (by linarith [hlk i])
     rw [hs i]
     constructor
-    · nlinarith [(Nat.cast_nonneg (q - 1 - i) : (0 : ℝ) ≤ (q - 1 - i : ℕ))]
+    · nlinarith only [h2, hlogle]
     · linarith
   have hT0 : ∑ i, ((p i : ℝ) * log (p i) - (l i : ℝ) * log (l i)) ≤ 0 :=
     Finset.sum_nonpos fun i _ => (hT i).2
@@ -261,8 +261,8 @@ theorem abs_log_hookFormula_sub_le {p : Fin q → ℕ} (hp : Antitone p) :
   rw [hid, abs_le]
   have hq : (0 : ℝ) ≤ q := Nat.cast_nonneg _
   constructor
-  · nlinarith
-  · nlinarith
+  · nlinarith only [hL0, hV0, hS1, hT1, hEl1, hEk0]
+  · linarith
 
 end Partition
 
@@ -294,7 +294,7 @@ theorem abs_log_hookFormula_sub_le_mul_log {p : Fin q → ℕ} (hp : Antitone p)
     have h1 : (log ((q : ℝ) + 2) + 1) ≤ (log (q + 2) + 1) / log 2 * log ((k : ℝ) + 2) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hlog2]
       nlinarith
-    nlinarith
+    linarith
   have hc : (0 : ℝ) ≤ q ^ 2 + q + 1 := by positivity
   calc ((q : ℝ) ^ 2 + q + 1) * (log ((k : ℝ) + q + 2) + 1)
       ≤ ((q : ℝ) ^ 2 + q + 1) * (((log (q + 2) + 1) / log 2 + 1) * log ((k : ℝ) + 2)) :=
@@ -324,7 +324,7 @@ theorem weylFormula_le {p : Fin q → ℕ} (hp : Antitone p) :
     have h3 : (0 : ℝ) ≤ shiftedPart p ij.2 := Nat.cast_nonneg _
     refine ⟨div_nonneg (by linarith) (by linarith), ?_⟩
     rw [div_le_iff₀ (by linarith)]
-    nlinarith
+    nlinarith only [hd, h2]
   have hcard : (rowPairs q).card ≤ q ^ 2 := by
     calc (rowPairs q).card ≤ (Finset.univ : Finset (Fin q × Fin q)).card :=
           Finset.card_filter_le _ _

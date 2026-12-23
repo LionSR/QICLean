@@ -155,7 +155,7 @@ noncomputable def Template.ofIntRect {Ctpl : ℝ} {n s₀ : ℕ} (Q : IntRect)
     have hh : ((Q.y₁ + 1 - Q.y₀ : ℤ) : ℝ) ≤ (Q.size : ℤ) := by
       exact_mod_cast Q.height_le_size
     have hs : (Q.size : ℝ) ≤ s₀ := by exact_mod_cast hsize
-    have hsn : (s₀ : ℝ) ≤ n := by nlinarith [show (0 : ℝ) ≤ s₀ from Nat.cast_nonneg _]
+    have hsn : (s₀ : ℝ) ≤ n := by nlinarith only [hC, hn]
     push_cast at hw hh
     have h1 := abs_sub_le_of_mem_Icc (a := (Q.x₀ : ℝ)) (b := Q.x₁) (x := (x.1 : ℝ))
       (y := (y.1 : ℝ)) ⟨by exact_mod_cast hx.1, by exact_mod_cast hx.2.1⟩

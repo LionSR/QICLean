@@ -217,7 +217,7 @@ theorem norm_markedScalarSymbol_sub_le [∀ v, NeZero (n v)] {t δ s : ℝ} (ht0
           2 * (s + s) := by
         gcongr
         · linarith
-      nlinarith [mul_nonneg hc hs0, mul_nonneg (mul_nonneg hc hs0) hdn]
+      nlinarith only [hs1, hd, hc, mul_nonneg hc hs0]
     · refine (hmv _ _).trans ?_
       refine (mul_le_mul (l2_opNorm_regionPow_le_one ht0 Q hθ) ((hmv _ _).trans
         (mul_le_mul_of_nonneg_left (norm_regionPow_neg_mulVec_le ht1 Q hθ) hc))
@@ -472,7 +472,7 @@ theorem hasCoherentSymbol_markedSimilarity {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 
     have h1 : s ≤ ε / ((Kop + Ksym) * S + 1) := min_le_right _ _
     have h2 : s * ((Kop + Ksym) * S + 1) ≤ ε := by
       rwa [le_div_iff₀ (by positivity)] at h1
-    nlinarith [mul_le_mul_of_nonneg_left hK hs0.le, mul_nonneg hs0.le hK0]
+    nlinarith only [hS, hs0, h2, mul_le_mul_of_nonneg_left hK hs0.le]
   set C₂' := max C₂ 0
   set r := (1 - 2 * t) / 2
   have hr : 0 < r := by simp only [r]; linarith
@@ -481,7 +481,7 @@ theorem hasCoherentSymbol_markedSimilarity {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 
   have hδr' : ∀ c, 0 ≤ c → c ≤ C₂' + √dP + √dY + 1 → c * δ ^ r ≤ s := fun c hc0 hc => by
     rw [le_div_iff₀ (by positivity)] at hδr
     have := mul_le_mul hc (le_refl (δ ^ r)) (Real.rpow_nonneg hδ0.le _) (by positivity)
-    nlinarith [Real.rpow_nonneg hδ0.le r]
+    linarith [Real.rpow_nonneg hδ0.le r]
   have hsqrt : ∀ d : ℝ, 0 ≤ d → √d ≤ C₂' + √dP + √dY + 1 → √(d * δ ^ (1 - 2 * t)) ≤ s :=
     fun d hd hdle => by
       have : √(d * δ ^ (1 - 2 * t)) = √d * δ ^ r := by

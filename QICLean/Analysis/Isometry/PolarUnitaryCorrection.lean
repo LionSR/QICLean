@@ -52,8 +52,7 @@ theorem PosSemidef.norm_le_norm_add_toEuclideanCLM
     rw [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toEuclideanCLM, dotProduct_comm]
     exact hP.re_dotProduct_nonneg (WithLp.ofLp x)
   have hsq := norm_add_sq (𝕜 := ℂ) x (L P x)
-  nlinarith [sq_nonneg ‖L P x‖,
-    norm_nonneg x, norm_nonneg (x + L P x)]
+  nlinarith only [hinner, hsq, norm_nonneg (x + L P x)]
 
 /-- The distance between two vectors is bounded by the two residuals of a
 positive-semidefinite operator. -/
@@ -277,7 +276,7 @@ theorem norm_sub_sq_le_of_adjoint_error (R : Matrix ι ι ℂ)
   have hsq : ‖L R φ‖ ^ 2 ≤ (1 + b) ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) hdir 2
   rw [@norm_sub_sq ℂ, hη]
-  nlinarith only [hinner, hφφ, hcs, hsq]
+  linarith only [hinner, hφφ, hcs, hsq]
 
 end SameSpace
 end Matrix

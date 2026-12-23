@@ -79,7 +79,7 @@ theorem one_le_norm_offDiagonalEntry_paulis (U : unitaryGroup (Fin 2) ℂ) :
     linarith)
   have hts : ‖t‖ + ‖s‖ = 1 := by
     simp only [t, s, norm_mul, norm_star, hct, hcs]
-    nlinarith
+    linarith
   have ht : 2 * ‖t‖ ≤ ‖t + s‖ + ‖s - t‖ := by
     have h := norm_sub_le (t + s) (s - t)
     rw [show (t + s) - (s - t) = (2 : ℂ) * t by ring, norm_mul] at h

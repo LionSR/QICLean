@@ -61,7 +61,7 @@ private theorem exists_common_fixedPoint_of_closed_convex_isometries
   have hzero : ‖v - f i v‖ ^ 2 ≤ 0 := by
     rw [norm_sub_sq_real, hnorm]
     linarith
-  have heq : v - f i v = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg (v - f i v)])
+  have heq : v - f i v = 0 := norm_eq_zero.mp (by nlinarith only [hzero])
   exact (sub_eq_zero.mp heq).symm
 
 /-- An invariant orbit contained in a closed ball has a common fixed point in that ball. -/

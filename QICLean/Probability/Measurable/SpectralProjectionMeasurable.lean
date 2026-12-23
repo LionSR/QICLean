@@ -53,7 +53,7 @@ theorem eventually_closedThresholdRamp_eq (a x : ℝ) :
     have hlarge : 1 / (a - x) ≤ (n : ℝ) :=
       (Nat.le_ceil (1 / (a - x))).trans (by exact_mod_cast hn)
     have hmul : 1 ≤ (n : ℝ) * (a - x) := (div_le_iff₀ hpos).mp hlarge
-    have hsmall : 1 + (n : ℝ) * (x - a) ≤ 0 := by nlinarith only [hmul]
+    have hsmall : 1 + (n : ℝ) * (x - a) ≤ 0 := by linarith only [hmul]
     simp only [closedThresholdRamp, ite_eq_right hax]
     rw [max_eq_left ((min_le_right _ _).trans hsmall)]
 

@@ -380,8 +380,8 @@ theorem isNPositiveMap_tEta_iff [NeZero D] {η : ℝ} (hη : 0 < η) {k : ℕ}
     -- Multiply `hval` by `D > 0`: `1 − η⁻¹ k ≥ 0`; then by `η > 0`: `η − k ≥ 0`.
     have hstep : 0 ≤ 1 - η⁻¹ * (k : ℝ) := by
       have := mul_le_mul_of_nonneg_right hval (le_of_lt hDpos)
-      nlinarith [this, hcancelD, hDpos]
-    have hkη : (k : ℝ) ≤ η := by nlinarith [hstep, hη, hcancelη]
+      nlinarith only [hval, hDinv]
+    have hkη : (k : ℝ) ≤ η := by nlinarith only [hstep, hη, hcancelη]
     exact absurd hkη (not_le.mpr hlt)
   · -- `k ≤ η` ⟹ `k`-positive, via the homogeneous overlap bound.
     intro hkη ψ hψrank
@@ -455,7 +455,8 @@ theorem isNPositiveMap_tEta_card_iff [NeZero D] {η : ℝ} (hη : 0 < η) :
               = star (omegaVec D) ⬝ᵥ (omegaVec D) := by
             rw [EuclideanSpace.inner_eq_star_dotProduct]; exact dotProduct_comm _ _
           rw [hii, hΩself]; simp
-        nlinarith [norm_nonneg (WithLp.toLp 2 (omegaVec D) : EuclideanSpace ℂ (Fin D × Fin D)), h2]
+        nlinarith only [norm_nonneg (WithLp.toLp 2 (omegaVec D) : EuclideanSpace ℂ (Fin D × Fin D)),
+          h2]
       have hψn : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Fin D × Fin D))‖ ^ 2 = w := by
         rw [← @inner_self_eq_norm_sq ℂ, hwdef]
         have hii : (inner (𝕜 := ℂ) (WithLp.toLp 2 ψ)
@@ -470,7 +471,7 @@ theorem isNPositiveMap_tEta_card_iff [NeZero D] {η : ℝ} (hη : 0 < η) :
             gcongr; exact norm_inner_le_norm _ _
         _ = w := by rw [hΩn, one_mul, hψn]
     have hinvle : η⁻¹ ≤ (D : ℝ)⁻¹ := by rw [inv_le_inv₀ hη hDpos]; exact hDη
-    nlinarith [hcs, hwnn, hinvle, inv_pos.mpr hη, inv_pos.mpr hDpos]
+    nlinarith only [hcs, hinvle, inv_pos.mpr hη]
 
 /-- **Strictness witness for Wolf's chain (3.3).** For `1 ≤ k` with `k + 1 < D`,
 the map `T_η` with `k ≤ η < k + 1` is `k`-positive but not `(k+1)`-positive. -/

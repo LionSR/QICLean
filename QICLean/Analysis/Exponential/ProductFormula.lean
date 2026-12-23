@@ -230,7 +230,7 @@ theorem norm_mul_exp_sub_exp_mul_sub_smul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
             (mul_nonneg (mul_nonneg (mul_nonneg hM hy0) (by linarith [hu.2])) hc0))
             (mul_le_mul_of_nonneg_left e2 hc0)
       _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s := by
-          nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hM hM) hyc) hu.1,
+          linarith [mul_nonneg (mul_nonneg (mul_nonneg hM hM) hyc) hu.1,
             mul_nonneg (mul_nonneg hM hyc) (sub_nonneg.2 hu.2.le)]
   have h := norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
     (fun u _ ↦ (hH u).hasDerivWithinAt) hbound s ⟨hs.1, le_rfl⟩
@@ -342,8 +342,8 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
       rw [norm_sub_rev]
       exact e2
     rw [hsplit]
-    have hM2 : M ≤ M ^ 3 := by nlinarith
-    have hM3 : M ^ 2 ≤ M ^ 3 := by nlinarith
+    have hM2 : M ≤ M ^ 3 := by nlinarith only [hM1, hT2]
+    have hM3 : M ^ 2 ≤ M ^ 3 := by nlinarith only [hM1]
     have hP : 0 ≤ ‖c‖ * (‖h‖ + ‖y‖) * s ^ 2 := by positivity
     calc _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s ^ 2 * M + M * ((M ^ 2 + M) * ‖h‖ * ‖c‖ * s ^ 2) +
           s * (‖c‖ * (M * ‖h‖ * s)) + s * (M * ‖y‖ * s * ‖c‖) :=
@@ -403,7 +403,7 @@ theorem norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le {x y : 𝔸} {M : ℝ}
   have hY := norm_nonneg y
   have hC := norm_nonneg (x * y - y * x)
   have hM5 : 0 ≤ M ^ 5 := by positivity
-  nlinarith [mul_nonneg (mul_nonneg hM5 hC) hX]
+  linarith [mul_nonneg (mul_nonneg hM5 hC) hX]
 
 end TwoElements
 

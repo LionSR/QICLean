@@ -67,7 +67,7 @@ theorem PosSemidef.exists_upperScale_rayleigh_eq {A B : Matrix m m ℂ}
       have hc := (le_div_iff₀ (by positivity : 0 < |b| + 1)).1 hh
       have hd := mul_le_mul_of_nonneg_left (le_abs_self b) he.le
       dsimp only [e]
-      nlinarith
+      linarith
     have hsub : e • B ≤ R := calc
       e • B ≤ e • (b • (1 : Matrix m m ℂ)) := smul_le_smul_of_nonneg_left hb he.le
       _ = (e * b) • (1 : Matrix m m ℂ) := smul_smul _ _ _
@@ -132,7 +132,7 @@ theorem PosSemidef.isLeast_upperScale_kronecker {A C : Matrix m m ℂ} {B D : Ma
     simp only [smul_eq_mul, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
       ← hc.2, ← hd.2, mul_zero, zero_mul, sub_zero, add_zero] at hle
     apply le_of_mul_le_mul_right ?_ (mul_pos hc.1 hd.1)
-    nlinarith only [hle]
+    linarith only [hle]
 
 /-- The support-normalized norm at a product reference is the product of the
 two individual support-normalized norms. -/

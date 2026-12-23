@@ -55,7 +55,7 @@ private theorem geometric_tail_order_le_affine_log
   have hlogA : log (max 1 ((N : ℝ) ^ 2)) ≤ 2 * log ((N : ℝ) + 1) := by
     calc
       log (max 1 ((N : ℝ) ^ 2)) ≤ log (((N : ℝ) + 1) ^ 2) :=
-        log_le_log hA (max_le (by nlinarith only [hN]) (by nlinarith only [hN]))
+        log_le_log hA (max_le (by nlinarith only [hN]) (by linarith only [hN]))
       _ = 2 * log ((N : ℝ) + 1) := by rw [log_pow]; norm_num
   have hquot : (log (max 1 ((N : ℝ) ^ 2)) - L) / d ≤
       |L| / d + a1 * log ((N : ℝ) + 1) := by
@@ -121,7 +121,7 @@ theorem exists_geometric_order_polynomial_bound
   have hrlinear : (r : ℝ) ≤ (a0 + a1) * X := by
     have h0 := mul_le_mul_of_nonneg_left hX ha0
     have h1 := mul_le_mul_of_nonneg_left hlogXle ha1
-    nlinarith only [hr, h0, h1]
+    linarith only [hr, h0, h1]
   have hrsq : (r : ℝ) ^ 2 ≤ (a0 + a1) ^ 2 * X ^ 2 := by
     simpa only [mul_pow] using pow_le_pow_left₀ (Nat.cast_nonneg r) hrlinear 2
   have hqpow : (q : ℝ) ^ r ≤ exp (a0 * log (q : ℝ)) * X ^ p0 := by
@@ -192,7 +192,7 @@ theorem pow_nat_div_le_two_mul_exp (s n : ℕ) (hs : 0 < s) (ρ : ℝ)
     exact_mod_cast (show n ≤ n / s * s + s by omega)
   have hf : (n : ℝ) / s ≤ (n / s : ℕ) + 1 := by
     apply (div_le_iff₀ hsR).mpr
-    nlinarith
+    linarith
   have hb := mul_le_mul_of_nonneg_left hf ht.le
   have hinv : ρ⁻¹ ≤ 2 := by
     simpa only [one_div] using (one_div_le hρ0 two_pos).mpr hρhalf
@@ -201,7 +201,7 @@ theorem pow_nat_div_le_two_mul_exp (s n : ℕ) (hs : 0 < s) (ρ : ℝ)
     _ ≤ Real.exp (-Real.log ρ + -((-Real.log ρ / s) * n)) := by
         apply Real.exp_le_exp.mpr
         calc (n / s : ℕ) * Real.log ρ = -((-Real.log ρ) * (n / s : ℕ)) := by ring
-          _ ≤ -Real.log ρ - (-Real.log ρ) * ((n : ℝ) / s) := by nlinarith
+          _ ≤ -Real.log ρ - (-Real.log ρ) * ((n : ℝ) / s) := by linarith
           _ = _ := by ring
     _ = ρ⁻¹ * Real.exp (-((-Real.log ρ / s) * n)) := by
         rw [Real.exp_add, Real.exp_neg, Real.exp_log hρ0]

@@ -249,8 +249,9 @@ private theorem finRotate_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) (j : Fin M) :
   have : NeZero M := ⟨by omega⟩; have : NeZero (M * q) := ⟨by nlinarith⟩
   rw [finRotate_apply, finRotate_apply]; apply Fin.ext
   change (j.val * q + (q - 1) + 1 % (M * q)) % (M * q) = (j.val + 1 % M) % M * q + 0
-  rw [Nat.mod_eq_of_lt (by omega : 1 < M), Nat.mod_eq_of_lt (by nlinarith : 1 < M * q), add_zero,
-    show j.val * q + (q - 1) + 1 = (j.val + 1) * q by nlinarith [Nat.sub_add_cancel hq],
+  rw [Nat.mod_eq_of_lt (by omega : 1 < M), Nat.mod_eq_of_lt (by nlinarith only [hM,
+    hq] : 1 < M * q), add_zero,
+    show j.val * q + (q - 1) + 1 = (j.val + 1) * q by linarith [Nat.sub_add_cancel hq],
     Nat.mul_mod_mul_right]
 
 /-- For `M ≥ 2` and `q ≥ 1`, the physical ring cell rooted at the right endpoint of block `j` is the

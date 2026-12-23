@@ -394,20 +394,20 @@ private lemma exists_reshaped_succShot_slice {ι : Type*} [Fintype ι]
     omega
   have hx3 : 3 ≤ X.rank := by
     by_contra hlt; rw [show X.rank - 2 = 0 by omega, zero_mul, add_zero] at hineq
-    zify [hXpos, hYpos] at hineq; nlinarith
+    zify [hXpos, hYpos] at hineq; linarith
   have hy3 : 3 ≤ Y.rank := by
     by_contra hlt; rw [show Y.rank - 2 = 0 by omega, mul_zero, add_zero] at hineq
-    zify [hXpos, hYpos] at hineq; nlinarith
+    zify [hXpos, hYpos] at hineq; linarith
   have hquad : (4 : ℤ) ≤ ((X.rank : ℤ) - 3) * ((Y.rank : ℤ) - 3) := by
-    zify [hXpos, hYpos, show 2 ≤ X.rank by omega, show 2 ≤ Y.rank by omega] at hineq; nlinarith
-  have hx4 : 4 ≤ X.rank := by by_contra hlt; nlinarith
-  have hy4 : 4 ≤ Y.rank := by by_contra hlt; nlinarith
+    zify [hXpos, hYpos, show 2 ≤ X.rank by omega, show 2 ≤ Y.rank by omega] at hineq; linarith
+  have hx4 : 4 ≤ X.rank := by by_contra hlt; nlinarith only [hx3, hquad, hlt]
+  have hy4 : 4 ≤ Y.rank := by by_contra hlt; nlinarith only [hy3, hquad, hlt]
   have hsum : 10 ≤ X.rank + Y.rank := by
-    by_contra hlt; nlinarith [sq_nonneg ((X.rank : ℤ) - (Y.rank : ℤ))]
-  have hprod : 25 ≤ X.rank * Y.rank := by zify; nlinarith
+    by_contra hlt; nlinarith only [hquad, hy4, hlt, sq_nonneg ((X.rank : ℤ) - (Y.rank : ℤ))]
+  have hprod : 25 ≤ X.rank * Y.rank := by zify; linarith
   have hlin : X.rank + Y.rank - 1 ≤ Module.finrank ℂ W₂ := by
     have hcod : X.rank * Y.rank ≤ (X.rank - 1) * (Y.rank - 1) + Module.finrank ℂ W₂ := by omega
-    zify [hXpos, hYpos, show 1 ≤ X.rank + Y.rank by omega] at hcod ⊢; nlinarith
+    zify [hXpos, hYpos, show 1 ≤ X.rank + Y.rank by omega] at hcod ⊢; linarith
   exact ⟨X, Y, hx4, hy4, hsum, hprod, hlin, Submodule.finrank_mono inf_le_left⟩
 
 /-- For \(D \le 9\), no slice of \(S(K)^\perp\) cut out by two rank-five matrices has dimension at
@@ -443,7 +443,7 @@ theorem not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_nine (hD : D ≤ 9)
       have hw9 : Module.finrank ℂ
           ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤ 9 := by omega
       have hsum10 : X.rank + Y.rank = 10 := by omega
-      have hX5 : X.rank = 5 := by nlinarith
+      have hX5 : X.rank = 5 := by nlinarith only [hprod, hsum10]
       have hY5 : Y.rank = 5 := by omega
       exact not_slice_five_five hD K hPI hX5 hY5 (by omega)
 
@@ -554,8 +554,8 @@ private lemma not_hasKShotZeroErrorBit_of_eq_six_of_codim_le_ten_of_mul_rank_le_
           ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) ≤ 10 := by omega
       have hXle6 : X.rank ≤ 6 := Matrix.rank_le_height X
       have hYle6 : Y.rank ≤ 6 := Matrix.rank_le_height Y
-      have hX5' : 5 ≤ X.rank := by nlinarith
-      have hY5' : 5 ≤ Y.rank := by nlinarith
+      have hX5' : 5 ≤ X.rank := by nlinarith only [hprod, hYle6]
+      have hY5' : 5 ≤ Y.rank := by nlinarith only [hprod, hXle6]
       rcases (show (X.rank = 5 ∧ Y.rank = 5) ∨ (X.rank = 5 ∧ Y.rank = 6) ∨
           (X.rank = 6 ∧ Y.rank = 5) by omega) with ⟨hX5, hY5⟩ | ⟨hX5, hY6⟩ | ⟨hX6, hY5⟩
       · exact not_slice_five_five (by omega) K hPI hX5 hY5 (by omega)

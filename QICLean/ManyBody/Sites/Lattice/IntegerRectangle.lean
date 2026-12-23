@@ -222,8 +222,8 @@ has a site in `Q₀^{+d}`, and has a site outside `Q₀^{+d}`. -/
 theorem exists_of_splits_rectRegion (hsafe : IsSafe Λ A D₀ Q) (hR : R < D₀) {Q₀ : IntRect}
     {d : ℕ} (hQ : (Q₀.dilate d).toFinset ⊆ Q.toFinset) {S : Finset ↥Λ}
     (hS : IsAdmissibleSupport Λ R S) (hsplit : Splits (rectRegion A (Q₀.dilate d)) S) :
-    S ⊆ A ∧ (∃ v ∈ S, v.val ∈ (Q₀.dilate d).toFinset) ∧ ∃ w ∈ S, w.val ∉ (Q₀.dilate d).toFinset :=
-      by
+    S ⊆ A ∧ (∃ v ∈ S, v.val ∈ (Q₀.dilate d).toFinset) ∧
+      ∃ w ∈ S, w.val ∉ (Q₀.dilate d).toFinset := by
   obtain ⟨⟨v, hvS, hv⟩, ⟨w, hwS, hw⟩⟩ := hsplit
   rw [mem_rectRegion] at hv hw
   have hSA := subset_of_isSafe hsafe hR hS hvS hv.1 (hQ hv.2)
@@ -276,7 +276,7 @@ theorem card_dilate_sdiff_le (Q : IntRect) {d k : ℕ} (hk : k ≤ d) :
   push_cast
   rw [Int.toNat_of_nonneg (by omega), Int.toNat_of_nonneg (by omega),
     Int.toNat_of_nonneg (by omega), Int.toNat_of_nonneg (by omega)]
-  nlinarith
+  nlinarith only [hw, hh]
 
 /-- At most `μ_R = 2^{v_R - 1}` admissible supports of range `R` contain a given site, with
 `v_R = 1 + 2 R (R + 1)`. Source: `01-preliminaries.tex`, lines 95–102. -/
@@ -366,7 +366,7 @@ theorem card_graphBall_planeDomainGraph_le (x : ↥Λ) (d : ℕ) :
         ManyBody.mem_graphBall.mp hy)
   have h' : ((ManyBody.graphBall (planeDomainGraph Λ) x d).card : ℝ) ≤ 1 + 2 * d * (d + 1) := by
     exact_mod_cast h
-  nlinarith
+  linarith
 
 /-- **Anchor multiplicity**: if every label is anchored inside its support, at most `μ_R`
 labels share an anchor (`03-quasilocal.tex`, lines 30–33). -/

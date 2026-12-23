@@ -57,7 +57,7 @@ private theorem low_cluster_window_bound {γ ξ w v : ℝ}
     apply Nat.ceil_le.mpr
     norm_num only [Nat.cast_ofNat]
     apply (div_le_iff₀ hden).mpr
-    nlinarith
+    linarith
   have hceilR : (⌈w / (2 * (γ / 1000000))⌉₊ : ℝ) ≤ 500001 := by
     exact_mod_cast hceil
   have hsquare : (ξ + γ / 1000000) ^ 2 ≤ (2 * γ / 1000000) ^ 2 := by
@@ -71,7 +71,7 @@ private theorem low_cluster_window_bound {γ ξ w v : ℝ}
         ≤ 500001 * (ξ + γ / 1000000) ^ 2 :=
       mul_le_mul_of_nonneg_right hceilR (sq_nonneg _)
     _ ≤ 500001 * (2 * γ / 1000000) ^ 2 := by gcongr
-    _ ≤ (1 / 200 : ℝ) * (γ / 40) ^ 2 := by nlinarith [sq_nonneg γ]
+    _ ≤ (1 / 200 : ℝ) * (γ / 40) ^ 2 := by linarith [sq_nonneg γ]
     _ ≤ (1 / 200 : ℝ) * (v + γ / 1000000) ^ 2 := by gcongr
 
 namespace Submodule
@@ -266,7 +266,7 @@ private theorem low_cluster_scaled_window_bound {γ ξ w v tau : ℝ}
     apply pow_le_pow_left₀ (by positivity)
     exact hv.trans (le_add_of_nonneg_right (by positivity))
   have hnum : 500001 * (2 * γ / 1000000) ^ 2 ≤
-      (1 / 200 : ℝ) * (γ / 40) ^ 2 := by nlinarith [sq_nonneg γ]
+      (1 / 200 : ℝ) * (γ / 40) ^ 2 := by linarith [sq_nonneg γ]
   calc
     (⌈w / (2 * (tau * γ / 1000000))⌉₊ : ℝ) *
         (ξ + tau * γ / 1000000) ^ 2
@@ -333,7 +333,7 @@ theorem low_spectral_cluster_of_scaled_restricted_residuals
     (∀ j, a' j ≤ e + γ / 10 ∨ e + 9 * γ / 10 ≤ a' j)
   have hξγ : ξ ≤ γ / 1000000 := by
     apply hξτ.trans
-    nlinarith [mul_nonneg (sub_nonneg.mpr htau1) hγ.le]
+    linarith [mul_nonneg (sub_nonneg.mpr htau1) hγ.le]
   have herror : tau / 200 < 1 := by linarith
   have hfloor (j : ι) : e ≤ a j := by
     rcases hspec j with h | h

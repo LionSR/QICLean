@@ -62,8 +62,6 @@ lake-manifest revisions in the same PR. See
   upgrade according to `docs/UPGRADE_RUNBOOK.md`)
 - **Mathlib**: v4.37.0-rc2
 - **checkdecls**: Blueprint declaration checker (PatrickMassot/checkdecls)
-- **Gametheory**: Custom Brouwer fixed-point theorem library (LionSR/Brouwer) — moved here from
-  TNLean, since the quantum Perron-Frobenius existence argument is the only consumer
 
 ### Lean Options (lakefile.toml)
 

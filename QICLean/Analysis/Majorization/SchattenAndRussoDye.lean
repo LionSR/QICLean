@@ -569,7 +569,7 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
       rw [sq, ← CStarRing.norm_star_mul_self, star_eq_conjTranspose]
       exact (CStarAlgebra.norm_le_one_iff_of_nonneg _
         (posSemidef_conjTranspose_mul_self B).nonneg).mpr hB1
-    nlinarith [norm_nonneg B]
+    nlinarith only [hsq]
   have hU' : Uᴴ ∈ unitaryGroup (Fin d) ℂ := by
     simpa [star_eq_conjTranspose] using Unitary.star_mem hU
   have hV' : Vᴴ ∈ unitaryGroup (Fin d) ℂ := by

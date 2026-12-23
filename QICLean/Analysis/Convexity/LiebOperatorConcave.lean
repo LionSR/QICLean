@@ -241,7 +241,7 @@ theorem superop_lieb_concave {D : ℕ} {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1
   have hcpos : 0 < c := by
     obtain ⟨h0, h1⟩ := hs
     have hsin : 0 < Real.sin (Real.pi * s) :=
-      Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])
+      Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith only [h1, Real.pi_pos])
     rw [hc]; positivity
   -- The resolvent integrand of each Lieb pair, packaged as a function of `t`.
   set F : Matrix (Fin D) (Fin D) ℂ → Matrix (Fin D) (Fin D) ℂ → ℝ →

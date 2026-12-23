@@ -560,9 +560,9 @@ private theorem sum_star_rootOfUnity_mul (d : ℕ) [NeZero d] (b b' : Fin d) :
       have hne : (b'.val : ℤ) ≠ (b.val : ℤ) := by exact_mod_cast Ne.symm (Fin.val_ne_of_ne hbb')
       have hm0 : m ≠ 0 := fun hm0 ↦ hne (by rw [hm0, zero_mul] at h3; omega)
       rcases lt_or_gt_of_ne hm0 with hml | hmg
-      · have : m * (d : ℤ) ≤ -(d : ℤ) := by nlinarith
+      · have : m * (d : ℤ) ≤ -(d : ℤ) := by nlinarith only [hml]
         omega
-      · have : (d : ℤ) ≤ m * (d : ℤ) := by nlinarith
+      · have : (d : ℤ) ≤ m * (d : ℤ) := by nlinarith only [hmg]
         omega
     have hgeom : (∑ k : Fin d, r ^ k.val) * (r - 1) = 0 := by
       rw [Fin.sum_univ_eq_sum_range (fun k ↦ r ^ k), geom_sum_mul, hrd, sub_self]

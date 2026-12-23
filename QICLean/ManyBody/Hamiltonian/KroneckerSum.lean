@@ -421,7 +421,7 @@ private theorem exists_gapped_factors_of_gap {HA : Matrix α α ℂ} {HB : Matri
     have h := hgψ
     simp only [smul_eq_mul, mul_one] at h
     norm_cast at h
-  have hz1 : 1 ≤ Complex.normSq z := by nlinarith
+  have hz1 : 1 ≤ Complex.normSq z := by nlinarith only [hΔ, hE, hreal]
   -- `ω` is the multiple `conj z • ψ` of the product vector.
   have hdiff : star (ω - star z • ψ) ⬝ᵥ (ω - star z • ψ) = 1 - (Complex.normSq z : ℂ) := by
     rw [star_sub, star_smul, star_star, sub_dotProduct, dotProduct_sub, dotProduct_sub,
@@ -759,7 +759,7 @@ theorem exists_isGapped_factors_of_sum_place [Nonempty V]
           rw [← Complex.normSq_eq_norm_sq]
           exact_mod_cast h2
         rw [norm_star]
-        nlinarith [norm_nonneg c]
+        nlinarith only [h3, norm_nonneg c]
       · rw [hsp, Submodule.span_singleton_smul_eq (IsUnit.mk0 _ hcne)]
     · rw [hω v hv]
       exact ⟨hu1 v, hgap v, hsp v⟩

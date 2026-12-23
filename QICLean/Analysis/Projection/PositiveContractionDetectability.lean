@@ -107,7 +107,7 @@ theorem norm_cfcSqrt_apply_le (h0 : 0 ≤ A) (h1 : A ≤ 1) (x : E) :
     ‖CFC.sqrt A x‖ ≤ ‖x‖ := by
   have h := norm_sq_cfcSqrt_one_sub h0 h1 x
   exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg x)
-    (by nlinarith [sq_nonneg ‖CFC.sqrt (1 - A) x‖])
+    (by linarith [sq_nonneg ‖CFC.sqrt (1 - A) x‖])
 
 /-- Operator lift of `(1 - √(1 - t))² ≤ t` on `[0, 1]`: for `0 ≤ A ≤ 1`,
 `‖(1 - (1 - A)^{1/2}) x‖ ≤ ‖A^{1/2} x‖`. -/

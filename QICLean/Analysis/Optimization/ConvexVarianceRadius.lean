@@ -128,7 +128,7 @@ theorem sq_dist_mean_le_variance_of_maximizer (x : ι → E) {p : ι → ℝ}
   change (1 - t) * V + t * (1 - t) * D ≤ V at hq
   have hgain := mul_pos ht (sub_pos.mpr (show V < D from h))
   have hs := congrArg (fun y : ℝ => t * y) heq
-  nlinarith only [hgain, hs, hq]
+  linarith only [hgain, hs, hq]
 
 /-- Every nonempty finite family has a maximizing probability distribution. This
 uses no finite-dimensionality or completeness hypothesis on the ambient space. -/
@@ -155,7 +155,7 @@ theorem variance_eq_enclosingSquared_iff (x : ι → E) {p : ι → ℝ}
   constructor
   · intro hv
     have hb := variance_add_sq_dist_le_of_enclosing x hp c hs
-    have hzero : ‖mean x p - c‖ = 0 := by nlinarith [norm_nonneg (mean x p - c)]
+    have hzero : ‖mean x p - c‖ = 0 := by nlinarith only [hv, hb]
     have hm := sub_eq_zero.mp (norm_eq_zero.mp hzero)
     refine ⟨hm, fun i hi => ?_⟩
     have hsum : ∑ j, p j * (s - ‖x j - c‖ ^ 2) = 0 := by

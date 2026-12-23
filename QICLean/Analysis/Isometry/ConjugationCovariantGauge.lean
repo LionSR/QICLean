@@ -520,13 +520,12 @@ lemma symplecticOrthogonalR_aux :
     symplecticOrthogonalR * symplecticOrthogonalRᴴ = 1 ∧
       symplecticOrthogonalRᵀ * (symplecticY ⊗ₖ symplecticY) = symplecticOrthogonalRᴴ ∧
       (symplecticY ⊗ₖ symplecticY) * symplecticOrthogonalRᵀ = symplecticOrthogonalRᴴ := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    fin_cases i₁ <;> fin_cases i₂ <;> fin_cases j₁ <;> fin_cases j₂ <;>
-      norm_num [symplecticOrthogonalR, symplecticY, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
-        Matrix.conjTranspose_apply] <;>
-      ring_nf <;> norm_num [Complex.I_sq, Complex.ext_iff]
+  obtain ⟨hsq, -, -⟩ := symplecticY_kronecker_identities
+  obtain ⟨htr, hct⟩ := symplecticOrthogonalR_transpose_and_conjTranspose
+  refine ⟨mul_eq_one_comm.mp symplecticOrthogonalR_identities.1, ?_, ?_⟩ <;>
+    rw [htr, hct, symplecticOrthogonalR] <;>
+    simp only [smul_mul_assoc, mul_smul_comm, add_mul, mul_add, one_mul, mul_one, hsq] <;>
+    match_scalars <;> ring_nf <;> norm_num [Complex.I_sq] <;> ring
 
 /-- **Reduction of the symplectic matrix `u'` to a real matrix.** If
 `conj(u') = (Σ_ℓ ⊗ Σ_r) u'`, then in the regrouped coordinates

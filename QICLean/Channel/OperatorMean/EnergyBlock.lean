@@ -581,7 +581,7 @@ theorem re_inner_add_add_ge (x e₁ e₂ : n → ℂ) :
   refine Finset.sum_le_sum fun i _ => ?_
   simp only [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.add_re,
     Complex.add_im]
-  nlinarith [sq_nonneg ((x i).re + (e₁ i).re + (e₂ i).re),
+  linarith [sq_nonneg ((x i).re + (e₁ i).re + (e₂ i).re),
     sq_nonneg ((x i).im + (e₁ i).im + (e₂ i).im), sq_nonneg (e₁ i).re, sq_nonneg (e₁ i).im,
     sq_nonneg (e₂ i).re, sq_nonneg (e₂ i).im]
 

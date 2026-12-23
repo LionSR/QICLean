@@ -419,7 +419,7 @@ theorem exists_surprisal_upper_tail_pi_le_exp {p : n → ℝ}
           (k : ℝ) ≤ ∑ j, (X (x j) - H) := by
         rw [hsum]
         intro h
-        nlinarith
+        linarith
       by_cases hx : (k : ℝ) * (H + 1) < -Real.log (∏ j, p (x j))
       · rw [ite_eq_left hx, ite_eq_left (himp hx)]
       · rw [ite_eq_right hx]

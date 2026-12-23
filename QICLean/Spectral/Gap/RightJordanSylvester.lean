@@ -135,7 +135,7 @@ theorem norm_identity : ‖(1 : Matrix (Fin 2) (Fin 2) ℂ)‖ = Real.sqrt 2 := 
   have h : ‖(1 : Matrix (Fin 2) (Fin 2) ℂ)‖ ^ 2 = 2 := by
     rw [norm_sq_fin_two]
     norm_num
-  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2,
+  nlinarith only [h, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2,
     norm_nonneg (1 : Matrix (Fin 2) (Fin 2) ℂ)]
 
 /-- At fixed datum and distance one, the solution norm exceeds any prescribed multiple

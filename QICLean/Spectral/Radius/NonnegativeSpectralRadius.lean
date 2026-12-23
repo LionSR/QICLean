@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
@@ -207,7 +208,7 @@ theorem exists_nonneg_mulVec_eq_spectralRadius_smul [Nonempty ι] {M : Matrix ι
         ← Finset.mul_sum, hx.2.1, hy.2.1, mul_one, hab]
     · rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith [mul_le_mul_of_nonneg_left (hx.2.2 i) ha,
+      linarith [mul_le_mul_of_nonneg_left (hx.2.2 i) ha,
         mul_le_mul_of_nonneg_left (hy.2.2 i) hb]
   -- `f` maps `K` into itself
   have hmaps : Set.MapsTo f K K := by

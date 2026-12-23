@@ -185,7 +185,7 @@ theorem chainBudgetConst_le_mul_log_sq (hq : 2 ≤ q) :
   rw [div_mul_eq_mul_div, le_div_iff₀ (sq_pos_of_pos (Real.log_pos (by norm_num)))]
   have hcross : Real.log 2 * (1 + (R + 1 : ℕ) * Real.log (q : ℝ)) ≤
       Real.log (q : ℝ) * (1 + (R + 1 : ℕ) * Real.log 2) := by
-    nlinarith only [ht]
+    linarith only [ht]
   have hc : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have ht0 : 0 ≤ Real.log (q : ℝ) := hc.trans ht
   have hs := pow_le_pow_left₀ (by positivity :
@@ -461,8 +461,8 @@ theorem card_filter_mem_bond_le_two (s : Finset (Fin (L - 1))) (x : Fin L) :
 /-- A range-one support is the interval starting at its least site, with length equal to its
 cardinality, which is one or two. -/
 private theorem chainSupport_range_one_eq_interval (X : ChainSupport L 1) :
-    X.val = interval L (X.val.min' X.property.1).val ((X.val.min' X.property.1).val + X.val.card) :=
-      by
+    X.val = interval L (X.val.min' X.property.1).val
+      ((X.val.min' X.property.1).val + X.val.card) := by
   classical
   by_cases hone : X.val.card = 1
   · obtain ⟨x, hx⟩ := Finset.card_eq_one.mp hone

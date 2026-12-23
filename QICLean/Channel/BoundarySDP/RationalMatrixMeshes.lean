@@ -125,7 +125,7 @@ theorem rationalBoundedMatrixGridHeight_inv_two_pow_le
   have hU : 1 ≤ U := one_le_pow₀ (by omega)
   have hM : 1 ≤ M := one_le_pow₀ (by omega)
   have hUadd : U + 1 ≤ 2 * U := by omega
-  have hUMadd : 2 * U * M + 1 ≤ 3 * U * M := by nlinarith
+  have hUMadd : 2 * U * M + 1 ≤ 3 * U * M := by nlinarith only [hU, hM]
   have hMadd : M + 1 ≤ 2 * M := by omega
   calc
     2 * (B + 1) * ((2 * B * M + 1) * (M + 1)) ≤
@@ -156,7 +156,7 @@ theorem rationalBoundedMatrixGridHeight_le_two_pow_of_inv_two_pow_le
   have hU : 1 ≤ U := one_le_pow₀ (by omega)
   have hV : 1 ≤ V := one_le_pow₀ (by omega)
   have hUadd : U + 1 ≤ 2 * U := by omega
-  have hUVadd : 2 * U * V + 1 ≤ 3 * U * V := by nlinarith
+  have hUVadd : 2 * U * V + 1 ≤ 3 * U * V := by nlinarith only [hU, hV]
   have hVadd : V + 1 ≤ 2 * V := by omega
   calc
     2 * (B + 1) * ((2 * B * M + 1) * (M + 1)) ≤
@@ -203,7 +203,7 @@ theorem exists_mem_rationalBoundedMatrixGrid
   have hround : 1 / (M : ℝ) ≤ δ := by
     rw [div_le_iff₀ hMreal]
     have := (div_le_iff₀ hδ).mp hratio
-    nlinarith
+    linarith
   obtain ⟨Q, hQ, hclose⟩ := exists_mem_gaussianRationalMatrixGrid hM A hentry
   refine ⟨Q, hQ, fun i j ↦ gaussianRationalMatrixGrid_entry hQ i j,
     fun i j ↦ (hclose i j).trans hround⟩
@@ -350,12 +350,12 @@ theorem PiLp.norm_le_card_mul_of_forall_norm_le
       rw [hcardzero]
       simp only [Nat.cast_zero, zero_mul]
       have hxzero : ‖x‖ ^ 2 = 0 := by simpa using hsq
-      nlinarith
+      nlinarith only [hxzero]
   | inr hι =>
       have hcard1 : (1 : ℝ) ≤ Fintype.card ι := by
         exact_mod_cast Fintype.card_pos
       have hcard_sq : (Fintype.card ι : ℝ) ≤ (Fintype.card ι : ℝ) ^ 2 := by
-        nlinarith
+        nlinarith only [hcard1]
       have hmul : (Fintype.card ι : ℝ) * C ^ 2 ≤
           (Fintype.card ι : ℝ) ^ 2 * C ^ 2 :=
         mul_le_mul_of_nonneg_right hcard_sq (sq_nonneg C)
@@ -427,7 +427,7 @@ theorem rationalCoordinateMapTolerance_boundary_error_le
   have hmain : 3 * (D + 1) * δ ≤ ω := by
     simpa only [mul_comm] using (le_div_iff₀ hden).mp hδq
   dsimp only [D, δ] at hmain hD hδ hδ1 ⊢
-  nlinarith
+  nlinarith only [hω, hδ, hδ1, hmain]
 
 /-- Coordinate-map mesh chosen so that the full boundary trace-norm perturbation,
 rather than merely each entry, is at most `ω`. -/
@@ -484,7 +484,7 @@ theorem rationalCoordinateMapTraceToleranceOfBound_boundary_error_le
   have hmain : 3 * (D + 1) * θ ≤ ω := by
     simpa only [mul_comm] using (le_div_iff₀ hden).mp hθq
   dsimp only [D, θ] at hD hθ hθ1 hmain ⊢
-  nlinarith
+  nlinarith only [hω, hθ, hθ1, hmain]
 
 /-- At every positive allowance, the coordinate isometry may be replaced by rational
 fixed data while enlarging every entrywise boundary residual by at most that allowance.

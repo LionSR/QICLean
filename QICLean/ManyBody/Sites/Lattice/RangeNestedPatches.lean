@@ -142,7 +142,7 @@ theorem rangeNestedPatchRadius_mono (R : ℕ) (u : ℝ) : Monotone (rangeNestedP
   unfold rangeNestedPatchRadius
   have h : (i : ℝ) ≤ j := by exact_mod_cast hij
   have hs : (0 : ℝ) ≤ rangePatchSpacing R := Nat.cast_nonneg _
-  nlinarith
+  nlinarith only [h]
 
 /-- Selected patches are nested, even when clipping makes some of them equal. -/
 theorem rangeNestedPatch_mono (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ) (R : ℕ) (u : ℝ)
@@ -309,7 +309,7 @@ theorem rangeNestedPatch_quadratic_budget {R : ℕ} (hR : 1 ≤ R) (u κ : ℝ) 
   have hu' : u < s * m := by
     rw [div_lt_iff₀ (by linarith)] at hlt
     linarith
-  have hbound : 16 * u + 4 ≤ 18 * s * m := by nlinarith
+  have hbound : 16 * u + 4 ≤ 18 * s * m := by nlinarith only [hm1, hs, hu']
   have hsum : (∑ _j : Fin m, (κ / (m : ℝ)) ^ 2) = κ ^ 2 / (m : ℝ) := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp

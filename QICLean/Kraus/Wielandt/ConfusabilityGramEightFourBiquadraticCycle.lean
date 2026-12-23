@@ -574,7 +574,7 @@ theorem c4_biquad_caseB1_pinned {L N : Mat4} {t : Fin 4 → ℝ}
       have ha13 : β' - cL * (t v₁ : ℂ) ≠ 0 ∧ β' - cL * (t v₃ : ℂ) ≠ 0 := by
         by_cases h0 : β' - cL * (t v₀ : ℂ) = 0
         · exact ⟨fun h1 ↦ huniq v₀ v₁ h01 h0 h1, fun h3 ↦ huniq v₀ v₃ h03 h0 h3⟩
-        · have h2 : β' - cL * (t v₂ : ℂ) = 0 := by tauto
+        · have h2 : β' - cL * (t v₂ : ℂ) = 0 := by_contra fun h2 ↦ ha02 ⟨h0, h2⟩
           exact ⟨fun h1 ↦ huniq v₂ v₁ h12.symm h2 h1, fun h3 ↦ huniq v₂ v₃ h23 h2 h3⟩
       exact hpin_pair v₁ v₀ v₃ v₂ h01.symm h12 h03 h02 h23.symm
         (Or.inr ⟨rfl, rfl, rfl, rfl⟩) ha13.1 ha13.2 he01 he03 hG22_13 hG33_13

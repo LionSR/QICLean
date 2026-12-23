@@ -132,7 +132,7 @@ theorem norm_offDiagonalPart_le {v w : E} (hv : ‖v‖ = 1) (hw : ‖w‖ = 1) 
     exact le_max_right _ _
   have h3 : ‖offDiagonalPart v w B x‖ ^ 2 ≤ (m * ‖x‖) ^ 2 := by
     rw [hsq]
-    nlinarith [sq_nonneg m]
+    nlinarith only [hbessel, h1, h2, sq_nonneg m]
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h3
 
 /-- **The off-diagonal part in an eigenbasis, `o(i) ≤ ‖[P M_i P, P M_j P]‖ / δλ_j`.** Let `A` be

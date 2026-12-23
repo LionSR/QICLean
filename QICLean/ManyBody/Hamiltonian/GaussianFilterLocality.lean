@@ -469,7 +469,7 @@ theorem norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood
     R hDiam vR hCard b₀ hBudget Kg kg hGrowth S hW l t
   refine hLR.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hP)
   have htT : |t| ≤ τ := abs_le.mpr ht
-  nlinarith
+  nlinarith only [hv, htT]
 
 /-- **The approximation `M` of a filtered term on a finite graph.** Let `W` act on `S`, and let
 `K` be the set of sites within graph distance `l` of `S`. There is an operator `M` acting on

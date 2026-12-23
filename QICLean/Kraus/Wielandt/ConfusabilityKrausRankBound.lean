@@ -379,7 +379,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_sqrt (hD : 3 ≤ 
     zify [hBrank_pos, show 1 ≤ D by omega, show B.rank + 2 ≤ D by omega,
       show 2 ≤ D by omega, hs_le_rhs]
     have hBs : (B.rank : ℤ) + (s : ℤ) ≤ (D : ℤ) := by omega
-    nlinarith
+    linarith
   exact hbound.trans halg
 
 /-- **Universal sharpened lower bound on \(\dim_{\mathbb{C}} S(K)\) for \(D \ge 3\)

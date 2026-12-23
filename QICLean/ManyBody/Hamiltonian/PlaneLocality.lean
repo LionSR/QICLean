@@ -79,7 +79,7 @@ theorem card_planeDomainGraph_sphere_le (Λ : Finset (ℤ × ℤ)) (x : ↥Λ) (
   have hreal : ((Finset.univ.filter fun y => (planeDomainGraph Λ).edist x y = d).card : ℝ) ≤
       ((1 + 2 * d * (d + 1) : ℕ) : ℝ) := by exact_mod_cast hcard
   push_cast at hreal
-  nlinarith
+  linarith
 
 end ManyBody
 

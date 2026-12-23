@@ -82,7 +82,7 @@ private theorem power_decay_le_of_log_threshold
     (div_le_iff₀ hΔ).mp (by simpa only [div_mul_eq_mul_div] using hm)
   rw [one_div, Real.log_inv] at hscaled
   apply (div_le_iff₀ ha).2
-  nlinarith
+  linarith
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -338,7 +338,7 @@ theorem IsHermitian.normalized_affine_ground_filter_spec
     rw [hdiff] at hnorm
     have hbound : ‖K x‖ ≤ (1 - c) * ‖x‖ :=
       hnorm.trans (mul_le_mul_of_nonneg_right herr (norm_nonneg x))
-    have hsq : (1 - c) ^ 2 ≤ 1 - c := by nlinarith
+    have hsq : (1 - c) ^ 2 ≤ 1 - c := by nlinarith only [hc, hc1]
     calc
       ‖K x‖ ^ 2 ≤ ((1 - c) * ‖x‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hbound 2
       _ ≤ (1 - c) * ‖x‖ ^ 2 := by

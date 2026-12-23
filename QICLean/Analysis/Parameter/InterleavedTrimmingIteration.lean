@@ -239,14 +239,14 @@ theorem weighted_reference_trim_error_le_filter_add
   intro theta
   have htheta : 0 < theta := by dsimp only [theta]; positivity
   have htheta1 : theta ≤ 1 / 64 := by dsimp only [theta]; linarith
-  have haSq : a ^ 2 ≤ a := by nlinarith
+  have haSq : a ^ 2 ≤ a := by nlinarith only [ha, ha1]
   have hcoef : (1 + theta) ^ 2 ≤ 1 + 129 * a / 4096 := by
     dsimp only [theta]
-    nlinarith
+    linarith
   have hfilter : (1 + theta) ^ 2 * f ≤ f + 129 * a / 4096 := by
     have h := mul_le_mul_of_nonneg_right hcoef hf0
     have h' := mul_nonneg (by positivity : 0 ≤ 129 * a / 4096) (sub_nonneg.mpr hf1)
-    nlinarith
+    linarith
   have hepsilonCoef : (2 + theta) * (1 + 1 / theta) ≤ 128 / a + 4 := by
     have heq : (2 + theta) * (1 + 1 / theta) = 128 / a + 3 + theta := by
       dsimp only [theta]
@@ -332,14 +332,14 @@ theorem interleaved_stopping_parameter_bounds (D s : ℕ) (hD : 2 ≤ D) (hs : 1
   have haSmall : a ≤ 1 / 100 := by
     dsimp only [a]
     apply (div_le_iff₀ (by positivity : 0 < 32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)).mpr
-    nlinarith only [hprod]
+    linarith only [hprod]
   have hDelta : 0 < Delta := by dsimp only [Delta]; positivity
   have hbeta : beta ≤ 1 / (100 * R) := by
     apply sqrt_le_iff.mpr
     refine ⟨by positivity, ?_⟩
     dsimp only [Delta, R]
     field_simp
-    nlinarith only [sq_nonneg ((D : ℝ) ^ 6)]
+    linarith only [sq_nonneg ((D : ℝ) ^ 6)]
   have hbudget : 4 * R * beta ≤ 1 := by
     have hb := (le_div_iff₀ (by positivity : 0 < 100 * R)).mp hbeta
     nlinarith only [hb]
@@ -365,7 +365,7 @@ theorem interleaved_stopping_parameter_bounds (D s : ℕ) (hD : 2 ≤ D) (hs : 1
   have hcross : beta ≤ R ^ (k - 1) * a := by
     have hbetaR : beta * R ≤ 1 / 100 := by
       have hb := (le_div_iff₀ (by positivity : 0 < 100 * R)).mp hbeta
-      nlinarith only [hb]
+      linarith only [hb]
     have hgrowth : R * (R ^ (k - 1) * a) ≥ 3 * (s : ℝ) / 32 := by
       rw [hpred]
       exact hpower
@@ -444,7 +444,7 @@ theorem interleaved_single_base_stopping_bounds (B k s : ℕ) (Delta : ℝ)
     apply (div_le_div_iff₀ (by positivity) (by norm_num)).mpr
     have hprod : (4 : ℝ) ≤ (B : ℝ) ^ (2 * k) * (s : ℝ) := by
       simpa only [mul_one] using mul_le_mul hB2k hsR (by norm_num) (by positivity)
-    nlinarith only [hprod]
+    linarith only [hprod]
   have haSmall : a ≤ 1 / 2 := ha3.trans (by norm_num)
   have hbeta : beta ≤ 1 / (300 * R) := by
     apply sqrt_le_iff.mpr
@@ -458,7 +458,7 @@ theorem interleaved_single_base_stopping_bounds (B k s : ℕ) (Delta : ℝ)
       _ ≤ 1 := by norm_num
   have hbetaR : beta * R ≤ 1 / 300 := by
     have hb := (le_div_iff₀ (by positivity : 0 < 300 * R)).mp hbeta
-    nlinarith only [hb]
+    linarith only [hb]
   have hbudget : 4 * R * beta ≤ 1 := by linarith only [hbetaR]
   have hbetaSmall : beta ≤ 1 / 2400 := hbeta.trans
     (one_div_le_one_div_of_le (by norm_num) (by linarith only [hR8]))
@@ -475,7 +475,7 @@ theorem interleaved_single_base_stopping_bounds (B k s : ℕ) (Delta : ℝ)
   have hpower : (3 / 32 : ℝ) ≤ R ^ k * a := by
     rw [hRk]
     apply (div_le_div_iff₀ (by norm_num) (by positivity)).mpr
-    nlinarith only [hBkR]
+    linarith only [hBkR]
   have hpred : R * (R ^ (k - 1) * a) = R ^ k * a := by
     rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel hk]
   have hcross : beta ≤ R ^ (k - 1) * a := by
@@ -542,7 +542,7 @@ theorem single_base_sample_overlap_lower {B k s Q : ℕ}
   have hratioR : (Q : ℝ) ≤ (B : ℝ) ^ (2 * k) * (s : ℝ) * (min s Q : ℕ) := by
     exact_mod_cast hratio
   apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-  nlinarith only [hratioR]
+  linarith only [hratioR]
 
 end Real
 

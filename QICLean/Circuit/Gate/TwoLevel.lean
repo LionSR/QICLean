@@ -232,7 +232,7 @@ theorem exists_sq_eq_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : ∃ w : ℂ, 
   obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq z two_pos
   refine ⟨w, ?_, by rw [← hw]; ring⟩
   have h : ‖w‖ ^ 2 = 1 := by rw [← norm_pow, hw, hz]
-  nlinarith [norm_nonneg w, sq_nonneg (‖w‖ - 1)]
+  nlinarith only [h, norm_nonneg w]
 
 /-- Every rotation or phase of unit modulus is a group commutator `g₁ g₂ g₁† g₂†` with `g₁`
 again such a matrix and `g₂` unitary. -/

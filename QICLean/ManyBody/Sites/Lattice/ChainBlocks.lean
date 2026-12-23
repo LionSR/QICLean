@@ -69,7 +69,7 @@ theorem mem_chainGridBlock_owner {L w : ℕ} (hw : 0 < w) (x : Fin L) :
   change x.val / w * w ≤ x.val ∧ x.val < (x.val / w + 1) * w
   have hdiv := Nat.div_add_mod x.val w
   have hmod := Nat.mod_lt x.val hw
-  exact ⟨Nat.div_mul_le_self _ _, by nlinarith⟩
+  exact ⟨Nat.div_mul_le_self _ _, by linarith⟩
 
 /-- The finite list of block labels covers the chain. Osborne, Figure 2. -/
 theorem iUnion_chainGridBlock_eq_univ {L w : ℕ} (hw : 0 < w) :
@@ -130,7 +130,7 @@ private theorem chainGridCut_spacing {w j k : ℕ} (hjk : j < k) :
   have hmul := Nat.mul_le_mul_right w (Nat.succ_le_of_lt hjk)
   simp only [Nat.succ_eq_add_one] at hmul
   dsimp only [chainGridCut]
-  nlinarith
+  linarith
 
 /-- Boundary buffers at different grid cuts are disjoint when their full widths do not
 exceed the grid spacing. Osborne, arXiv:quant-ph/0508031v2, Figure 2. -/
@@ -163,7 +163,7 @@ theorem chainGrid_edge_classification {L w i : ℕ} (hw : 0 < w) (hi : i + 1 < L
   have hdiv := Nat.div_add_mod i w
   have hmod := Nat.mod_lt i hw
   have hilower : i / w * w ≤ i := Nat.div_mul_le_self i w
-  have hiupper : i < (i / w + 1) * w := by nlinarith
+  have hiupper : i < (i / w + 1) * w := by linarith
   by_cases hinside : i + 1 < (i / w + 1) * w
   · left
     let j : Fin (L / w + 1) :=

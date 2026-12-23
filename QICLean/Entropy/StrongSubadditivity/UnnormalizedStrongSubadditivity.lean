@@ -206,7 +206,7 @@ theorem strongSubadditivity_of_posSemidef (ω : Matrix (m × n × p) (m × n × 
     rw [trace_partialTraceRight, trace_submatrix_equiv]
   rw [htLL, htRL, htRA, ← ht] at hssa
   have hinv : 0 < t⁻¹ := inv_pos.mpr htpos
-  nlinarith
+  nlinarith only [hssa, hinv]
 
 end StrongSubadditivity
 

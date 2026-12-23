@@ -360,7 +360,7 @@ theorem two_mul_add_one_le_finrank_confusabilitySpan (hD : 3 ≤ D)
     htot ▸ Submodule.finrank_le (confusabilitySpan K)
   have hmul : D * (D - 2) + 2 * D = D * D := by
     have h := Nat.mul_sub_left_distrib D D 2
-    have h2 : 2 * D ≤ D * D := by nlinarith
+    have h2 : 2 * D ≤ D * D := by nlinarith only [hD]
     omega
   have hpos : 1 ≤ D * (D - 2) := Nat.mul_pos (by omega) (by omega)
   omega
@@ -456,15 +456,15 @@ theorem five_le_rank_of_twoShot_ortho {ι : Type*} [Fintype ι]
   have hposY : 1 ≤ X.rank * (Y.rank - 2) := Nat.mul_pos (by omega) (by omega)
   have hmulX : Y.rank * (X.rank - 2) + 2 * Y.rank = X.rank * Y.rank := by
     have h := Nat.mul_sub_left_distrib Y.rank X.rank 2
-    have h2 : 2 * Y.rank ≤ Y.rank * X.rank := by nlinarith
+    have h2 : 2 * Y.rank ≤ Y.rank * X.rank := by nlinarith only [hX_ge3]
     rw [mul_comm Y.rank X.rank] at h h2; omega
   have hmulY : X.rank * (Y.rank - 2) + 2 * X.rank = X.rank * Y.rank := by
     have h := Nat.mul_sub_left_distrib X.rank Y.rank 2
-    have h2 : 2 * X.rank ≤ X.rank * Y.rank := by nlinarith
+    have h2 : 2 * X.rank ≤ X.rank * Y.rank := by nlinarith only [hY_ge3]
     omega
   have hsumX : X.rank * Y.rank + 2 ≤ 2 * (Y.rank * (X.rank - 2)) := by omega
   have hsumY : X.rank * Y.rank + 2 ≤ 2 * (X.rank * (Y.rank - 2)) := by omega
-  constructor <;> nlinarith
+  constructor <;> nlinarith only [hmulX, hsumX, hmulY, hsumY]
 
 /-- **Unconditional two-shot zero-error vanishing for \(D \le 4\) (without trace preservation).**
 Every positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with \(D \le 4\)
@@ -525,7 +525,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_twelve {ι : Type*} [Fintype ι
     (Submodule.finrank_mono hW₁_le_WT).trans_eq (LinearEquiv.finrank_map_eq transEquiv W)
   have hW₂_le : Module.finrank ℂ W₂ ≤ Module.finrank ℂ W :=
     Submodule.finrank_mono inf_le_left
-  have h25 : 25 ≤ X.rank * Y.rank := by nlinarith
+  have h25 : 25 ≤ X.rank * Y.rank := by nlinarith only [hX5, hY5]
   omega
 
 /-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_codim_le_twelve`: if \(E_K^n\) is

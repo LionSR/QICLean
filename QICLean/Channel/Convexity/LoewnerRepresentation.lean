@@ -118,7 +118,7 @@ theorem IsOperatorMonotoneOn.eq_const_of_eq_one_two {f : ℝ → ℝ}
       have hd1 := loewnerElem_denom_pos u.property h2pos
       have hd2 := loewnerElem_denom_pos u.property h1pos
       rw [sub_nonneg, div_le_div_iff₀ hd2 hd1]
-      nlinarith [u.property.1, u.property.2]
+      linarith [u.property.1, u.property.2]
     have hint_diff : Integrable (fun u : Set.Icc (0 : ℝ) 1 ↦
         loewnerElem u.val (2 - a) - loewnerElem u.val (1 - a)) μν :=
       ((continuous_loewnerElem_param _).sub
@@ -174,7 +174,7 @@ private theorem loewner_cutoff_denom_pos {x : ℝ} (hx : 0 < x) (v : Set.Icc (0 
   have hv_nonneg : 0 ≤ min v.val r := le_min v.property.1 hr_pos.le
   have hv_le_r : min v.val r ≤ r := min_le_right _ _
   by_cases hx2 : 2 ≤ x
-  · nlinarith
+  · nlinarith only [hv_nonneg, hx2]
   · have h2x : 0 < 2 - x := by linarith
     have hr_le : r ≤ (2 - x / 2)⁻¹ := inv_anti₀ (by linarith) (by linarith)
     have hmul : min v.val r * (2 - x) ≤ (2 - x) / (2 - x / 2) := by
@@ -190,7 +190,7 @@ private theorem wolf_kernel_pullback_identity {x v : ℝ} (hx : 0 < x) (hv0 : 0 
     w * ((1 + x * y) / (y - x) - (1 + 1 * y) / (y - 1)) =
       (x - 1) / ((1 - 2 * v) + v * x) := by
   intro y w
-  have hq : 0 < 5 * v ^ 2 - 4 * v + 1 := by nlinarith [sq_nonneg (5 * v - 2)]
+  have hq : 0 < 5 * v ^ 2 - 4 * v + 1 := by linarith [sq_nonneg (5 * v - 2)]
   have hden : 0 < (1 - 2 * v) + v * x := by nlinarith
   have h1v : 0 < 1 - v := by linarith
   have h1 : (1 + x * y) / (y - x) = (v + 2 * x * v - x) / (-((1 - 2 * v) + v * x)) := by
@@ -319,10 +319,10 @@ private theorem loewner_integral_from_compact_representation {f : ℝ → ℝ} (
     (continuous_const.sub continuous_subtypeVal).div
       (((continuous_const.mul (continuous_subtypeVal.pow 2)).sub
         (continuous_const.mul continuous_subtypeVal)).add continuous_const)
-      fun v ↦ (show 0 < 5 * v.val ^ 2 - 4 * v.val + 1 by nlinarith [sq_nonneg (5 * v.val - 2)]).ne'
+      fun v ↦ (show 0 < 5 * v.val ^ 2 - 4 * v.val + 1 by linarith [sq_nonneg (5 * v.val - 2)]).ne'
   have hw_nonneg : ∀ v : Set.Icc (0 : ℝ) 1, 0 ≤ w v.val := fun v ↦
     div_nonneg (sub_nonneg.mpr v.property.2)
-      (show 0 < 5 * v.val ^ 2 - 4 * v.val + 1 by nlinarith [sq_nonneg (5 * v.val - 2)]).le
+      (show 0 < 5 * v.val ^ 2 - 4 * v.val + 1 by linarith [sq_nonneg (5 * v.val - 2)]).le
   let σ : Measure (Set.Icc (0 : ℝ) 1) :=
     ((ρ : Measure _).restrict S).withDensity fun v ↦ ENNReal.ofReal (Δ * w v.val)
   have hσ_fin : IsFiniteMeasure σ := by
@@ -375,11 +375,11 @@ private theorem loewner_integral_from_compact_representation {f : ℝ → ℝ} (
           (hψ_meas.sub measurable_const))).aestronglyMeasurable
     refine Integrable.of_bound hmeas (Δ * 5 * (z + z⁻¹)) ?_
     refine (ae_restrict_iff' hS_meas).mpr (Eventually.of_forall fun v hv ↦ ?_)
-    have hq : 1 / 5 ≤ 5 * v.val ^ 2 - 4 * v.val + 1 := by nlinarith [sq_nonneg (5 * v.val - 2)]
+    have hq : 1 / 5 ≤ 5 * v.val ^ 2 - 4 * v.val + 1 := by linarith [sq_nonneg (5 * v.val - 2)]
     have hw_le : w v.val ≤ 5 := by
       dsimp [w]
       rw [div_le_iff₀ (by linarith)]
-      nlinarith [v.property.1]
+      linarith [v.property.1]
     have hψ_nonpos : ψ v ≤ 0 := by
       have : 2 ≤ v.val⁻¹ := by rw [le_inv_comm₀ (by norm_num) hv.1]; linarith [hv.2]
       dsimp [ψ]; linarith
@@ -430,7 +430,7 @@ private theorem loewner_integral_from_compact_representation {f : ℝ → ℝ} (
     have hden_ge : min 1 (x / 2) ≤ (1 - 2 * v.val) + v.val * x := by
       have h1 : min 1 (x / 2) ≤ 1 := min_le_left _ _
       have h2 : min 1 (x / 2) ≤ x / 2 := min_le_right _ _
-      nlinarith [v.property.1, show v.val ≤ 1 / 2 from hv]
+      nlinarith only [h1, h2, v.property.1, show v.val ≤ 1 / 2 from hv]
     rw [Real.norm_eq_abs, abs_div, abs_of_pos (lt_of_lt_of_le hmin_pos hden_ge)]
     exact div_le_div_of_nonneg_left (abs_nonneg _) hmin_pos hden_ge
   have hfx_split : f x - f 1 = b * (x - 1) +
@@ -526,12 +526,12 @@ theorem IsOperatorMonotoneOn.exists_loewner_integral_representation {f : ℝ →
       have h2a : 1 < 2 - aSeq k := by linarith [ha_le k]
       have hden := loewnerElem_denom_pos u.property (by linarith : 0 < 2 - aSeq k)
       refine ⟨div_nonneg u.property.1 hden.le, (div_le_one hden).mpr ?_⟩
-      nlinarith [u.property.1, u.property.2]
+      nlinarith only [h2a, hden, u.property.2]
     have hvFun_le : ∀ k (u : Set.Icc (0 : ℝ) 1), vFun k u.val ≤ (2 - aSeq k)⁻¹ := fun k u ↦ by
       have h2a : 0 < 2 - aSeq k := by linarith [ha_le k]
       have hden := loewnerElem_denom_pos u.property h2a
       rw [div_le_iff₀ hden, inv_mul_eq_div, le_div_iff₀ h2a]
-      nlinarith [u.property.1, u.property.2]
+      linarith [u.property.1, u.property.2]
     let vMap : ℕ → Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 :=
       fun k u ↦ ⟨vFun k u.val, hvFun_mem k u⟩
     have hvMap_cont : ∀ k, Continuous (vMap k) := fun k ↦ by

@@ -299,14 +299,14 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
     simp only [Fintype.sum_prod_type, Fin.sum_univ_two, hC] at h
     norm_num at h
     have hcancel : (α - β) * t = -1 := mul_div_cancel₀ (-1) (sub_ne_zero.mpr hne)
-    nlinarith
+    linarith
   refine ⟨hαβ, ?_⟩
   have hminor := hquad (fun p ↦ if p = (0, 0) then (-α : ℂ) else if p = (1, 1) then 1 else 0)
   simp only [Fintype.sum_prod_type, Fin.sum_univ_two, hC, hαβ] at hminor
   norm_num at hminor
   have hsq : α ^ 2 ≤ (1 / Real.sqrt 3) ^ 2 := by
     rw [div_pow, one_pow, Real.sq_sqrt (by norm_num), hαβ]
-    nlinarith
+    linarith
   have hnonneg : 0 ≤ 1 / Real.sqrt 3 := by positivity
   rw [← abs_of_nonneg hnonneg]
   exact sq_le_sq.mp hsq

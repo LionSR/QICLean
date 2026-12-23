@@ -50,7 +50,7 @@ theorem Template.card_cappedDyadicPartition_at_cap_le {Ctpl : ℝ} {n s₀ : ℕ
   have hsize := Nat.mul_le_mul_left (9 * n) (Nat.le_of_lt hs)
   rw [pow_succ] at hsize
   apply le_of_mul_le_mul_left (a := 2 ^ K) _ (by positivity)
-  nlinarith
+  linarith
 
 /-- Below a cap of side at most the template scale, a selected square has a
 mixed parent of side at most that scale. The resulting constant `4` is stronger
@@ -72,7 +72,7 @@ theorem Template.card_cappedDyadicPartition_below_cap_le {Ctpl : ℝ} {n s₀ : 
     (pow_le_pow_right₀ (by decide) (by omega)).trans hK
   have hsize := Nat.mul_le_mul_left (24 * T.pieceCount) hside
   rw [pow_succ] at hparent hsize
-  nlinarith
+  linarith
 
 end ManyBody
 

@@ -217,7 +217,7 @@ private theorem norm_heisenberg_commutator_le_graph_kernel_sum
       (G.edist z y).toNat hn t
     simp only [one_mul, mul_one, sub_eq_add_neg, Real.exp_add] at hLR
     simp only [sub_eq_add_neg]
-    nlinarith only [hLR, mul_le_mul_of_nonneg_left hWeight
+    linarith only [hLR, mul_le_mul_of_nonneg_left hWeight
       (show 0 ≤ (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) * ‖A‖ * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * |t|) by positivity)]
   · have hNo (x : V) (hx : x ∈ S) : G.edist x y = ⊤ :=

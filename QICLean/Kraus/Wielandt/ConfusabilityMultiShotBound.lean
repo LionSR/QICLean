@@ -102,7 +102,7 @@ private lemma rank_arithmetic_of_succShot_ineq {x y w : ℕ}
     rw [h0, add_zero] at hineq
     have hz : (x : ℤ) * y ≤ ((x : ℤ) - 1) * ((y : ℤ) - 1) := by
       zify [hxpos, hypos] at hineq; exact hineq
-    nlinarith
+    linarith
   have hy3 : 3 ≤ y := by
     by_contra hlt
     have h0 : (x - 2) * (y - 2) = 0 := by
@@ -111,7 +111,7 @@ private lemma rank_arithmetic_of_succShot_ineq {x y w : ℕ}
     rw [h0, add_zero] at hineq
     have hz : (x : ℤ) * y ≤ ((x : ℤ) - 1) * ((y : ℤ) - 1) := by
       zify [hxpos, hypos] at hineq; exact hineq
-    nlinarith
+    linarith
   set a : ℕ := x - 3
   set b : ℕ := y - 3
   have hquad : 4 ≤ a * b := by
@@ -122,7 +122,7 @@ private lemma rank_arithmetic_of_succShot_ineq {x y w : ℕ}
       exact hineq
     have ha' : (a : ℤ) = (x : ℤ) - 3 := by omega
     have hb' : (b : ℤ) = (y : ℤ) - 3 := by omega
-    zify; rw [ha', hb']; nlinarith
+    zify; rw [ha', hb']; linarith
   have ha1 : 1 ≤ a := by
     by_contra h0; have : a = 0 := by omega
     rw [this, zero_mul] at hquad; omega
@@ -142,18 +142,18 @@ private lemma rank_arithmetic_of_succShot_ineq {x y w : ℕ}
     by_contra hlt
     have hsq : (a + b) ^ 2 ≤ 3 ^ 2 := Nat.pow_le_pow_left (by omega) 2
     have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by
-      zify; nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
+      zify; linarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
     omega
   have hprod : 25 ≤ x * y := by
     have hx : x = a + 3 := by omega
     have hy : y = b + 3 := by omega
     have hab : 4 ≤ a + b := by omega
-    rw [hx, hy]; nlinarith
+    rw [hx, hy]; linarith
   have hw9 : 9 ≤ w := by
     have hz : (x : ℤ) * y ≤ ((x : ℤ) - 1) * ((y : ℤ) - 1) + (w : ℤ) := by
       zify [hxpos, hypos] at hcod; exact hcod
     have hsumz : (10 : ℤ) ≤ (x : ℤ) + (y : ℤ) := by exact_mod_cast hsum
-    have : (9 : ℤ) ≤ (w : ℤ) := by nlinarith
+    have : (9 : ℤ) ≤ (w : ℤ) := by linarith
     exact_mod_cast this
   exact ⟨hx4, hy4, hmax, hsum, hprod, hw9⟩
 

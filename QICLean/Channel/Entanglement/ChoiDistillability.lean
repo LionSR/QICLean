@@ -60,7 +60,7 @@ theorem finiteCopyUndistillable_of_choiWitness
     IsFiniteCopyUndistillable ρ := by
   apply isFiniteCopyUndistillable_of_uniform_bellOverlap_cap hpos
     (c := (1 + Real.sqrt 2) / 4)
-  · nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg (2 : ℝ)]
+  · nlinarith only [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
   · exact fun n _ Λ ↦ bellOverlap_separableOperation_le_of_choiWitness hL hM hC hc hρ hQ n Λ
 
 end ProductPreparation

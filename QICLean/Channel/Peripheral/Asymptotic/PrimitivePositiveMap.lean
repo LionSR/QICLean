@@ -158,7 +158,7 @@ theorem irreduciblePowers_of_strictlyPositivePower
   · intro k hk
     apply irreducible_of_fixed_density_posDef (T ^ k) (hT.pow k) (hTP.pow k)
     intro ρ hρ hfix
-    have hkn : n ≤ k * n := by nlinarith
+    have hkn : n ≤ k * n := by nlinarith only [hk]
     have heq : (T ^ n) ((T ^ (k * n - n)) ρ) = ρ := by
       rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hkn, pow_mul]
       exact pow_apply_fixed hfix n

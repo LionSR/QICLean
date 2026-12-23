@@ -390,7 +390,7 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
           (∑ ij : Fin d × Fin d, (Matrix.trace (Td (e ij) * (Td (e ij))ᴴ)).re) := by
       simp only [Matrix.trace_sub, Complex.sub_re, Finset.sum_sub_distrib]
     rw [hsum_eq]
-    nlinarith [hfirst, hsecond_ge]
+    linarith [hfirst, hsecond_ge]
   have hgap_trace_sum_zero : ∑ ij : Fin d × Fin d,
       (Matrix.trace (Td (e ij * (e ij)ᴴ) - Td (e ij) * (Td (e ij))ᴴ)).re = 0 :=
     le_antisymm hgap_trace_sum_le (Fintype.sum_nonneg hgap_trace_nonneg)

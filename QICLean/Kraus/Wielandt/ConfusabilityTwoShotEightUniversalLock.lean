@@ -238,7 +238,8 @@ theorem not_rank_three_bilinear_orth_of_finrank_ge_thirteen
     { carrier := {W : Mat8 | Wᴴ ∈ BPF}
       add_mem' := fun ha hb ↦ by simpa [conjTranspose_add] using BPF.add_mem ha hb
       zero_mem' := by simp
-      smul_mem' := fun c _ hx ↦ by simpa [conjTranspose_smul] using BPF.smul_mem (star c) hx }
+      smul_mem' := fun c W hW ↦ by
+        change (c • W)ᴴ ∈ BPF; rw [conjTranspose_smul]; exact BPF.smul_mem (star c) hW }
   have hM₂_dim : Module.finrank ℂ M₂ = Module.finrank ℂ BPF :=
     finrank_eq_of_conjTranspose_iff
       (fun W hW ↦ by change Wᴴᴴ ∈ BPF; simpa using hW) (fun _ hW ↦ hW)

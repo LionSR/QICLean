@@ -480,7 +480,7 @@ theorem exists_pos_le_smul_orthogonal_ker_projection {H : E →ₗ[ℂ] E} (hH :
       _ ≤ ‖H w‖ * ‖w‖ := re_inner_le_norm (𝕜 := ℂ) _ _
       _ ≤ (‖H.toContinuousLinearMap‖ * ‖w‖) * ‖w‖ :=
         mul_le_mul_of_nonneg_right (H.toContinuousLinearMap.le_opNorm w) (norm_nonneg _)
-      _ ≤ C * ‖w‖ ^ 2 := by dsimp [C]; nlinarith [sq_nonneg ‖w‖]
+      _ ≤ C * ‖w‖ ^ 2 := by dsimp [C]; linarith [sq_nonneg ‖w‖]
   have hnorm : (⟪(LinearMap.ker H)ᗮ.starProjection v, v⟫_ℂ).re =
       ‖(LinearMap.ker H)ᗮ.starProjection v‖ ^ 2 :=
     Submodule.re_inner_starProjection_eq_normSq (𝕜 := ℂ) (LinearMap.ker H)ᗮ v

@@ -215,7 +215,7 @@ theorem sq_norm_inner_ge_of_gap {m : Type*} [Fintype m] [DecidableEq m] {H : Mat
   have h := hgap.gap_le φ
   rw [hφ, one_pow, mul_one] at h
   have h2 : 1 - ‖⟪Ω, φ⟫_ℂ‖ ^ 2 ≤ E / Δ := by
-    rw [le_div_iff₀ hΔ]; nlinarith
+    rw [le_div_iff₀ hΔ]; linarith
   linarith
 
 /-- **Overlap from the gap, unsquared.** If moreover `Ω` is a unit vector, then

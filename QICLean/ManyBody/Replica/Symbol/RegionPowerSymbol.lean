@@ -152,7 +152,7 @@ theorem mul_clip_sub_sq_le (ht0 : 0 < t) (ht1 : t < 1 / 2) {δ : ℝ} (hδ : 0 <
   · rw [max_eq_right hxδ.le]
     have h1 : δ ^ (-t) ≤ x ^ (-t) := Real.rpow_le_rpow_of_nonpos h0 hxδ.le (by linarith)
     have h2 : 0 ≤ δ ^ (-t) := Real.rpow_nonneg hδ.le _
-    have h3 : (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ (x ^ (-t)) ^ 2 := by nlinarith
+    have h3 : (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ (x ^ (-t)) ^ 2 := by nlinarith only [h1, h2]
     calc x * (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ x * (x ^ (-t)) ^ 2 :=
           mul_le_mul_of_nonneg_left h3 hx
       _ = x ^ (1 - 2 * t) := mul_rpow_neg_sq h0

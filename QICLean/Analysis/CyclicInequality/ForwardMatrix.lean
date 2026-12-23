@@ -192,7 +192,7 @@ theorem hessianSymbol_pos
     simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
       Complex.ofReal_im, sub_zero] at hsquare
     rw [Complex.normSq_apply]
-    nlinarith
+    linarith
   unfold hessianSymbol
   linarith
 
@@ -556,7 +556,7 @@ theorem hessianMatrix_forwardMatrix_posSemidef
     exact_mod_cast (by omega : 0 < N)
   have hquadratic :
       0 ≤ x ⬝ᵥ hessianMatrix (forwardMatrix N m s) s *ᵥ x := by
-    nlinarith
+    nlinarith only [hproduct, hNpos]
   simpa using hquadratic
 
 /-- In the corrected Wolf range, the kernel of Yamagami's Hessian is

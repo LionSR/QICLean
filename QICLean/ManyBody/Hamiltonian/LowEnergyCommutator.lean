@@ -306,7 +306,7 @@ theorem norm_groundCompression_commutator_le_graphSeparation
     change 4 * vR * |b₀| * Real.exp (2 * 1 * R) * |t| - 1 * m ≤ v * τ - m / 2
     simp only [mul_one, one_mul]
     dsimp [v] at *
-    nlinarith [Nat.cast_nonneg (α := ℝ) m]
+    linarith [Nat.cast_nonneg (α := ℝ) m]
   have hfilter := norm_commutator_gaussianFilteredTerm_le (ΔE := Δ) hq hH W B hT
     (show 0 ≤ 4 * (S.card : ℝ) * ‖W‖ * ‖B‖ * Real.exp (-(γ * m)) by positivity) hloc
   have hfiltered : ‖gaussianFilteredTerm q Δ Φ.hamiltonian W * B -
@@ -314,10 +314,10 @@ theorem norm_groundCompression_commutator_le_graphSeparation
       (4 * (S.card : ℝ) + 2) * ‖W‖ * ‖B‖ * Real.exp (-(γ * m)) := by
     refine hfilter.trans ?_
     have := mul_le_mul_of_nonneg_left e2 (show 0 ≤ 2 * ‖W‖ * ‖B‖ by positivity)
-    nlinarith
+    linarith
   refine (norm_groundCompression_commutator_le hq hΔ hH hgap W B).trans ?_
   have := mul_le_mul_of_nonneg_left e3 (show 0 ≤ 2 * ‖W‖ * ‖B‖ by positivity)
-  nlinarith
+  linarith
 
 
 /-- Physical support separation gives exponential low-energy decay in an arbitrary

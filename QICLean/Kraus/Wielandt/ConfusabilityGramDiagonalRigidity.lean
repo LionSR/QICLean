@@ -139,7 +139,7 @@ private lemma nonscalar_span_hermitian_gd {T : Submodule ℂ Mat3} (hT3 : Module
       exact_mod_cast ha
     have hc1 : c 1 = 0 := (mul_eq_zero.mp (by linear_combination hdiag i - hdiag j :
       c 1 * (p i ^ 2 - p j ^ 2) = 0)).resolve_right
-        (sub_ne_zero.mpr (fun h ↦ hij (by nlinarith [hp i, hp j])))
+        (sub_ne_zero.mpr (fun h ↦ hij (by nlinarith only [h, hp i, hp j])))
     have hc0 : c 0 = 0 := by have hi := hdiag i; rw [hc1] at hi; linarith
     fin_cases t; exacts [hc0, hc1]
   let S2 : Submodule ℝ TH := Submodule.span ℝ {⟨1, hI_TH⟩, ⟨P2, hP2_TH⟩}
@@ -559,7 +559,7 @@ private lemma exists_common_eigenvector_of_gram_relation {H : Mat3} (hHh : Hᴴ 
       (hdiag_v (fun a ↦ (t a : ℂ)) (by exact_mod_cast htij))
       (hdiag_v (fun a ↦ (((t a)⁻¹ : ℝ) : ℂ)) (by exact_mod_cast congrArg Inv.inv htij))
   have ht_inj : ∀ i j : Fin 3, i ≠ j → t i ≠ t j := fun i j hij h ↦
-    hp_inj i j hij (by nlinarith [hp i, hp j])
+    hp_inj i j hij (by nlinarith only [h, hp i, hp j])
   have hoff : ∀ i j : Fin 3, i ≠ j → H i j ≠ 0 := fun i j hij h0 ↦ by
     obtain ⟨a, _, hHa⟩ := exists_std_eigenvector_of_entry_zero_of_conj_diag_mul_eq_diag
       hHh hd_pos hKeq hij h0
@@ -598,7 +598,7 @@ private lemma exists_common_eigenvector_of_gram_relation {H : Mat3} (hHh : Hᴴ 
     have hu1 : u₁ = 0 := by
       simp only [hu2, norm_zero, star_zero, mul_zero, Complex.zero_re] at hcA
       exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-        (by nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hv2)]))
+        (by nlinarith only [hcA, sq_pos_of_pos (norm_pos_iff.mpr hv2)]))
     obtain ⟨ν, hν⟩ := Module.End.exists_eigenvalue (Pinv2 * W).mulVecLin
     obtain ⟨v, hveig⟩ := hν.exists_hasEigenvector
     exact hno' v hveig.2 ⟨⟨0, by simp [U', hu1, hu2]⟩, ⟨ν, hveig.apply_eq_smul⟩⟩
@@ -606,7 +606,7 @@ private lemma exists_common_eigenvector_of_gram_relation {H : Mat3} (hHh : Hᴴ 
     · have hv0 : v₀ = 0 := by
         simp only [hv2, norm_zero, star_zero, mul_zero, Complex.zero_re] at hcC
         exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-          (by nlinarith [sq_pos_of_pos (norm_pos_iff.mpr hu2)]))
+          (by nlinarith only [hcC, sq_pos_of_pos (norm_pos_iff.mpr hu2)]))
       obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue U'.mulVecLin
       obtain ⟨v, hveig⟩ := hμ.exists_hasEigenvector
       exact hno' v hveig.2 ⟨⟨μ, hveig.apply_eq_smul⟩, ⟨0, by simp [W, hv0, hv2]⟩⟩

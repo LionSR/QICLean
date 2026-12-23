@@ -583,7 +583,7 @@ theorem diagReducedMap_fixes_two_level_general
   have hcross := (div_eq_div_iff hDφ (by norm_num : (2 : ℝ) * 3 ≠ 0)).mp hoverlap
   rw [cnorm_add_sq, md_i, md_j] at hcross
   have hRe : ((starRingEnd ℂ) (b.repr φ i) * b.repr φ j).re = ‖b.repr φ i‖ ^ 2 := by
-    rw [md_i, eq_div_iff (by norm_num : (2 : ℝ) ≠ 0)]; nlinarith [hcross]
+    rw [md_i, eq_div_iff (by norm_num : (2 : ℝ) ≠ 0)]; linarith [hcross]
   have hmod_ij : ‖b.repr φ j‖ = ‖b.repr φ i‖ := by
     rw [← Real.sqrt_sq (norm_nonneg (b.repr φ j)),
         ← Real.sqrt_sq (norm_nonneg (b.repr φ i)), md_j, md_i]

@@ -106,7 +106,7 @@ theorem spectralGap_of_martingale_of_finiteDimensional {E : Type*} [NormedAddCom
     · right
       have := hμ_ineq i
       have hpos' : 0 < μ i := hpos
-      nlinarith
+      nlinarith only [hpos, this]
     · left; exact hzero.symm
   -- Main argument on \(v ∈ (\ker H)^\perp\).
   intro v hv
@@ -279,7 +279,7 @@ private theorem sum_excitation_gap (U V : Submodule ℂ E) {c : ℝ} (hc : c < 1
       (⟪S.starProjection v, v⟫_ℂ).re := by
     rw [← S.inner_starProjection_left_eq_right, S.starProjection_eq_self_iff.mpr
       (S.starProjection_apply_mem v)]
-  nlinarith [hDiag Uᗮ, hDiag Vᗮ]
+  linarith [hDiag Uᗮ, hDiag Vᗮ]
 
 /-- If two ground spaces contain \(\ker H\), their projection defect is
 at most \(c<1\), and \(H\) dominates \(\kappa\) times the sum of their

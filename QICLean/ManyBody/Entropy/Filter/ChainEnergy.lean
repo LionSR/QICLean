@@ -211,7 +211,7 @@ private theorem sq_mul_card_innerConfig_sq_mul_le {B S : Finset V} (hn : ∀ v �
     exact_mod_cast Nat.pow_le_pow_left (ManyBody.card_innerConfig_le hn) 2
   calc _ ≤ a ^ 2 * (supportDim n S ^ 2 * c₀) := by gcongr
     _ ≤ 4 * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
-      nlinarith [mul_nonneg (sq_nonneg a) (mul_nonneg (sq_nonneg (supportDim n S : ℝ)) hc₀)]
+      linarith [mul_nonneg (sq_nonneg a) (mul_nonneg (sq_nonneg (supportDim n S : ℝ)) hc₀)]
 
 /-- The supported logarithmic conjugation bound, with the actual marginal and filter.
 TNLean one-dimensional note, `part1_arealaw.tex`, lines 711–734 (`rem:sharper`);

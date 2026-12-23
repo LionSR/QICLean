@@ -60,7 +60,7 @@ theorem rotation_mem_unitaryGroup {P J : Matrix Ω Ω ℂ} (h : IsRotationPair P
   have hab : a * a + 2 * a + b * b = 0 := by
     simp only [a, b, ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_ofNat]
     rw [Complex.ofReal_eq_zero]
-    nlinarith [Real.sin_sq_add_cos_sq θ]
+    linarith [Real.sin_sq_add_cos_sq θ]
   simp only [add_mul, mul_add, one_mul, mul_one, smul_mul_smul_comm, h.pp, h.pj, h.jp,
     mul_neg, smul_neg, h.jj]
   calc _ = (1 : Matrix Ω Ω ℂ) + (a * a + 2 * a + b * b) • P := by module

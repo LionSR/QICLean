@@ -266,7 +266,7 @@ theorem norm_commutator_sub_truncated_le [∀ v, Nonempty (X v)] [DecidableEq κ
       have hrest : 0 ≤ (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖W‖ * ‖Φ.term k‖ *
           Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |u| - μ * m) := by
         positivity
-      nlinarith
+      nlinarith only [hXk, hrest]
   rw [Interaction.hamiltonian, ← Finset.sum_compl_add_sum s Φ.term, add_sub_cancel_right,
     Finset.sum_mul, Finset.mul_sum,
     ← Finset.sum_sub_distrib]

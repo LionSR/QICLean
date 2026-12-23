@@ -131,6 +131,7 @@ theorem integrable_selectedBranchDensityCoefficient (k : ℕ) (S : Finset P)
     (l : (p : S) → C p (σ p) × C p (σ p)) :
     Integrable (selectedBranchDensityCoefficient k S σ lam mu i l) (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := independentDensityCoefficient k lam mu i l)
     (integrable_independentDensityCoefficient k lam mu i l)
 
 open Classical in
@@ -144,6 +145,8 @@ theorem integrable_selectedBranchDensityCoefficient_mul_conj (k : ℕ) (S : Fins
     Integrable (fun ω ↦ selectedBranchDensityCoefficient k S σ lam mu i l ω *
       star (selectedBranchDensityCoefficient k S σ lam mu i' l' ω)) (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := fun ω ↦ independentDensityCoefficient k lam mu i l ω *
+      star (independentDensityCoefficient k lam mu i' l' ω))
     (integrable_independentDensityCoefficient_mul_conj k lam mu i i' l l')
 
 open Classical in
@@ -208,6 +211,8 @@ theorem integrable_traceNorm_selectedBranchSourceError (k : ℕ) (S : Finset P)
         (fun b ↦ selectedBranchDensityCoefficient k S σ lam mu b.1 b.2 ω)))
       (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := fun ω ↦ Matrix.traceNorm (Matrix.halfWeightedBlockCombination tau tau' O
+      (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)))
     (integrable_traceNorm_gaussianSourceError k lam mu tau tau' O
       htau htau' htausum htau'sum)
 

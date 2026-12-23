@@ -65,7 +65,7 @@ theorem one_half_le_sum_of_exp_two_mul_probabilityEntropy_le
       rw [hkdef, ← nsmul_eq_mul, ← Finset.sum_const]
       exact Finset.sum_le_sum fun a ha => hT a ha b hb
     rw [le_div_iff₀ (by positivity)]
-    nlinarith
+    linarith
   -- Each such weight contributes at least `p b * log (2 k)` to the entropy.
   have hterm : ∀ b ∉ T, p b * log (2 * k) ≤ negMulLog (p b) := by
     intro b hb

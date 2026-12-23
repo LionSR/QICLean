@@ -173,7 +173,8 @@ theorem posDef_or_neg_posDef_of_dotProduct_ne_zero {m : Type*} [Fintype m]
         Pi.single_eq_of_ne hij.symm, add_zero, zero_add, Complex.star_def, Complex.conj_ofReal]
       have ha2 : a * a = -hH.eigenvalues j := Real.mul_self_sqrt (by linarith)
       have hb2 : b * b = hH.eigenvalues i := Real.mul_self_sqrt (by linarith)
-      exact_mod_cast (by nlinarith : a * (hH.eigenvalues i * a) + b * (hH.eigenvalues j * b) = 0)
+      exact_mod_cast (by nlinarith only [ha2,
+        hb2] : a * (hH.eigenvalues i * a) + b * (hH.eigenvalues j * b) = 0)
     · intro k _ ⟨hki, hkj⟩; simp [x, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj]
     · exact fun h ↦ absurd (Finset.mem_univ i) h
     · exact fun h ↦ absurd (Finset.mem_univ j) h
@@ -713,7 +714,7 @@ theorem pi_matrix_sizes_unique {K₁ K₂ : ℕ} {d₁ : Fin K₁ → ℕ} {d₂
           rw [← hsupp, AlgEquiv.apply_symm_apply, Pi.single_eq_same] }
     have hfr := f.finrank_eq
     simp only [Module.finrank_matrix, Fintype.card_fin, Module.finrank_self, mul_one] at hfr
-    nlinarith
+    nlinarith only [hfr]
   refine ⟨hK, fun i ↦ ?_⟩
   let d₂' : Fin K₁ → ℕ := fun k ↦ d₂ (k.cast hK)
   let σ : Equiv.Perm (Fin K₁) := eIdx.trans (finCongr hK).symm

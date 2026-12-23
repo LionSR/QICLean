@@ -53,7 +53,7 @@ theorem regularWeights_sum (v : ι → ℝ) (hv : ∑ i, v i ≤ 1) {t : ℝ} (h
   simp only [regularWeights, ← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul]
   apply (div_le_one hd).mpr
-  nlinarith only [hv]
+  linarith only [hv]
 
 omit [DecidableEq ι] in
 theorem regularWeights_tendsto (v : ι → ℝ) (i : ι) :
@@ -178,7 +178,7 @@ theorem one_copy_move_schmidt [Nonempty X] [Nonempty P]
       Real.exp (-a * (Entropy.conditionalEntropy (density W) (density_pos W).isHermitian + H) / 2 +
         200000 * Real.rpow a (5 / 4 : ℝ) * l ^ 2) := by
   dsimp only
-  have ha8 : a ≤ 1 / 8 := by nlinarith only [mul_le_mul_of_nonneg_left hl ha.le, hsmall]
+  have ha8 : a ≤ 1 / 8 := by linarith only [mul_le_mul_of_nonneg_left hl ha.le, hsmall]
   have hb : 0 < 2 * a := by positivity
   have hb4 : 2 * a ≤ 1 / 4 := by linarith
   have hden : 0 < 1 - 2 * a := by linarith
@@ -214,7 +214,7 @@ theorem one_copy_move_schmidt [Nonempty X] [Nonempty P]
   have h22 := mul_le_mul_of_nonneg_right hp2 (sq_nonneg l)
   have hn : 0 ≤ Real.rpow a (5 / 4 : ℝ) * l ^ 2 := mul_nonneg (Real.rpow_nonneg ha.le _)
       (sq_nonneg l)
-  nlinarith only [he, hpp, h22, hn]
+  linarith only [he, hpp, h22, hn]
 
 end LocalMove
 

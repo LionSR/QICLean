@@ -386,7 +386,7 @@ theorem pieriRank_eq_one {μ : IrrepLabel (Equiv.Perm (Fin m))} (hμ : HasRows q
     intro l' hl'
     have h1 := (pieriRank_hasRows_eq_zero_or_mem hμ (mem_pieriSet.mp hl').1).1
     have h1' : (pieriRank μ l' : ℝ) ≤ 1 := by exact_mod_cast h1
-    nlinarith [(multiplicity (copyPerm (Fin q) (m + r)) l').cast_nonneg (α := ℝ)]
+    nlinarith only [h1']
   have heq := (sum_eq_sum_iff_of_le hle).mp hsplit l hl
   have hpos : (0 : ℝ) < multiplicity (copyPerm (Fin q) (m + r)) l := by
     exact_mod_cast multiplicity_pos (mem_pieriSet.mp hl).1

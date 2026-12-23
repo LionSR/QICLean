@@ -539,7 +539,7 @@ private theorem exp_sub_one_le_mul_exp (x : ℝ) :
     Real.exp x - 1 ≤ x * Real.exp x := by
   have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-x)) (Real.exp_pos x).le
   rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
-  nlinarith
+  linarith
 
 /-- If `‖[A(t), B]‖ ≤ C (e^{v|t|} - 1)` for all `t`, then the commutator of the regularized
 negative-frequency operator with `B` is bounded by

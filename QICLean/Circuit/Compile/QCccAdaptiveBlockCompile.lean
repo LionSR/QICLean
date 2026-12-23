@@ -257,10 +257,10 @@ private theorem exists_leaf_block (hRl : ∀ i, 0 < R_l i)
             exact (eZW2 i).injective (by simp [q0, h1, hq2, cast_eq])
           · have : Subsingleton (Zw (i, w)) := by
               unfold siteWire; rw [ite_eq_right h2]
-              exact inferInstanceAs (Subsingleton PUnit)
+              exact instSubsingletonPUnit
             have : Subsingleton (F (i, w)) := by
               dsimp only [blockOutputAncilla]; rw [ite_eq_right h1, ite_eq_right h2]
-              exact inferInstanceAs (Subsingleton PUnit)
+              exact instSubsingletonPUnit
             exact Subsingleton.elim _ _
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [show piKronecker V_leaf * (J ∅ v * ρ * (J ∅ v)ᴴ) * (piKronecker V_leaf)ᴴ =
@@ -345,7 +345,7 @@ private theorem exists_leaf_block (hRl : ∀ i, 0 < R_l i)
           rw [hpair]; simp [blockOutputWire2Equiv, cast_cast]
         · have : Subsingleton (F (i, w)) := by
             dsimp only [blockOutputAncilla]; rw [ite_eq_right h1, ite_eq_right h2]
-            exact inferInstanceAs (Subsingleton PUnit)
+            exact instSubsingletonPUnit
           exact Subsingleton.elim _ _
     obtain ⟨i₀, hi₀⟩ := hbad
     rw [Finset.sum_eq_zero fun x _ ↦ by
@@ -479,12 +479,9 @@ private theorem blockTeleportationStep
     (B : ℂ)⁻¹ • (J_tele rest.toFinset (Function.update v s₀ y) *
       placeSingleSite s₀ (M y.2.2)) := by
   obtain ⟨a, b, r⟩ := y
-  let V_step := blockMeasureWire hw₁₂ s₀ W_M_core (Z := Z) (R_l := R_l)
-  let frameW := blockFrameWire hw₁₂ s₀ (B := B) (Z := Z) (R_m := R_m) (R_l := R_l)
-  change piKronecker (frameW a b) *
-      placeSingleSite (s₀, w₁)
-        (Matrix.single ((eZW1 s₀).symm (a, b, r)) ((eZW1 s₀).symm (a, b, r)) (1 : ℂ)) *
-      piKronecker V_step * J_tele (s₀ :: rest).toFinset v = _
+  dsimp only
+  set V_step := blockMeasureWire hw₁₂ s₀ W_M_core (Z := Z) (R_l := R_l) with hV_step
+  set frameW := blockFrameWire hw₁₂ s₀ (B := B) (Z := Z) (R_m := R_m) (R_l := R_l) with hframeW
   ext q x; rw [Matrix.smul_apply, smul_eq_mul]
   have hrhs : (J_tele rest.toFinset (Function.update v s₀ (a, b, r)) *
         placeSingleSite (X := Qudits (Fin N) B) s₀ (M r)) q x =
@@ -824,11 +821,11 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
           cast (by dsimp only [E]; rw [ite_eq_right h1, ite_eq_right h2]) PUnit.unit)
         uniq := fun _ ↦ Prod.ext
           (have : Subsingleton (Xw (i, w)) := by
-            unfold Xw siteWire; rw [ite_eq_right h2]; exact inferInstanceAs (Subsingleton PUnit)
+            unfold Xw siteWire; rw [ite_eq_right h2]; exact instSubsingletonPUnit
           Subsingleton.elim _ _)
           (have : Subsingleton (E (i, w)) := by
             dsimp only [E]; rw [ite_eq_right h1, ite_eq_right h2]
-            exact inferInstanceAs (Subsingleton PUnit)
+            exact instSubsingletonPUnit
           Subsingleton.elim _ _) }
   let eSiteOut (i : Fin N) :=
     twoWireSiteEquiv (T := fun p ↦ Zw p × F p) hw₁₂ i (eZW1 i) (eZW2 i) fun w h1 h2 ↦
@@ -837,11 +834,11 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
             PUnit.unit)
         uniq := fun _ ↦ Prod.ext
           (have : Subsingleton (Zw (i, w)) := by
-            unfold Zw siteWire; rw [ite_eq_right h2]; exact inferInstanceAs (Subsingleton PUnit)
+            unfold Zw siteWire; rw [ite_eq_right h2]; exact instSubsingletonPUnit
           Subsingleton.elim _ _)
           (have : Subsingleton (F (i, w)) := by
             dsimp only [F, blockOutputAncilla]; rw [ite_eq_right h1, ite_eq_right h2]
-            exact inferInstanceAs (Subsingleton PUnit)
+            exact instSubsingletonPUnit
           Subsingleton.elim _ _) }
   let J_tele := blockTeleportationMatrix (B := B) hw₁₂ z₀ r_m0 r_l0
   let eCoreIn (i : Fin N) : (Fin B × Fin B × Fin (R_m i)) × (Fin B × (Z i × Fin (R_l i))) ≃
@@ -936,7 +933,7 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
         dsimp only [E, F, blockOutputAncilla]
         rw [ite_eq_right (hp0 ▸ hw₁0.symm), ite_eq_right (hp0 ▸ hw₂0.symm),
           ite_eq_right (hp0 ▸ hw₁0.symm), ite_eq_right (hp0 ▸ hw₂0.symm)]
-        exact ⟨inferInstanceAs (Subsingleton PUnit), inferInstanceAs (Subsingleton PUnit)⟩,
+        exact ⟨instSubsingletonPUnit, instSubsingletonPUnit⟩,
       Circuit.isDimBounded_ofLayer _
         (fun p hp ↦ by
           have hp0 : p.2 = 0 := by simpa [nonPortWires] using Finset.mem_compl.mp hp

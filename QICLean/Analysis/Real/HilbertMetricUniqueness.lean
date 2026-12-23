@@ -602,7 +602,7 @@ private theorem alpha_le_of_subadditive_ratio {f : ℝ → ℝ}
           rw [div_le_div_iff₀ hnk1 hnk]
           have hceil : (Nat.cast (seq k) : ℝ) / α ≤ (Nat.cast (seq (k + 1)) : ℝ) := Nat.le_ceil _
           have := (div_le_iff₀ hα0).1 hceil
-          nlinarith
+          nlinarith only [hd, this]
         calc
           f (d / (Nat.cast (seq (k + 1)) : ℝ)) ≤ f (α * d / (Nat.cast (seq k) : ℝ)) :=
             hmono.monotone hle_arg
@@ -631,7 +631,7 @@ private theorem alpha_le_of_subadditive_ratio {f : ℝ → ℝ}
         have hq : (Nat.cast (seq k) : ℝ) / M ≤ q := Nat.le_ceil _
         rw [div_le_iff₀ hMreal] at hq
         rw [← mul_div_assoc, div_le_div_iff₀ hMreal hnk]
-        nlinarith
+        nlinarith only [hd, hq]
       have hfdM : f (d / M) ≤ q * L ^ k * f (d / M) := by
         calc
           f (d / M) ≤ f (q * (d / (Nat.cast (seq k) : ℝ))) := hmono.monotone harg
@@ -641,7 +641,7 @@ private theorem alpha_le_of_subadditive_ratio {f : ℝ → ℝ}
           _ = q * L ^ k * f (d / M) := by ring
       have h1 : (1 : ℝ) ≤ q * L ^ k := by
         have hfdM_pos : 0 < f (d / M) := hpos (div_pos hd hMreal)
-        nlinarith
+        nlinarith only [hfdM, hfdM_pos]
       have hq_le : (q : ℝ) ≤ (α⁻¹ + (M : ℝ)⁻¹) ^ k + 1 := by
         have hcl : (q : ℝ) < (Nat.cast (seq k) : ℝ) / M + 1 := Nat.ceil_lt_add_one (by positivity)
         have hdiv : (Nat.cast (seq k) : ℝ) / M ≤ (α⁻¹ + (M : ℝ)⁻¹) ^ k :=
@@ -706,7 +706,7 @@ private theorem exists_subdivision_step_ge
       · refine ⟨z, hz, b, hb, hD_zb, ?_⟩
         push_cast at hstep₁ ⊢
         have hm_nn : (0 : ℝ) ≤ (m : ℝ) + 1 := by positivity
-        nlinarith
+        nlinarith only [htri, hle, hstep₁]
 
 omit [FiniteDimensional ℝ E] in
 private theorem projectiveEDist_map_eq_zero_of_eq_zero

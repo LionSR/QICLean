@@ -496,7 +496,7 @@ theorem distinct_diag_of_nonscalar_gramSpan_rank_ge_three
       simp only [X, P2, Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq,
         smul_eq_mul, mul_one, Matrix.zero_apply] at hi
       have hsq : p i ^ 2 = p a ^ 2 := by exact_mod_cast sub_eq_zero.mp hi
-      nlinarith [hp i, hp a]
+      nlinarith only [hsq, hp i, hp a]
     have hpj : p j = p a := by
       have hj := congrFun (congrFun h0 j) j
       simp only [X, P2, Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq,

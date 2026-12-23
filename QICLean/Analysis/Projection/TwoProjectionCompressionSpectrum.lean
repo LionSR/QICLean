@@ -90,7 +90,7 @@ theorem rangeCompressionEigenvalues_mem_unitInterval {P Q : E →ₗ[ℂ] E}
     rangeCompressionEigenbasis_apply_compression hP hQ i
   obtain ⟨_, _, _, _, hnorm⟩ := angleDefect_block hP hQ hxP hxnorm hxEig
   change 0 ≤ μ ∧ μ ≤ 1
-  constructor <;> nlinarith [sq_nonneg ‖angleDefect Q μ (x : E)‖]
+  constructor <;> nlinarith only [hnorm]
 
 /-- Compression eigenvectors at `0` and `1` give common one-dimensional
 blocks; every other eigenvector gives the normalized two-dimensional angle
@@ -126,7 +126,7 @@ theorem rangeCompressionEigenvalues_eq_zero_or_eq_one_or_exists_angle_block
     obtain ⟨_, _, _, _, hnorm⟩ := angleDefect_block hP hQ hxP hxnorm hxEig
     have hdefect : angleDefect Q μ x = 0 := by
       apply norm_eq_zero.mp
-      nlinarith [norm_nonneg (angleDefect Q μ x)]
+      nlinarith only [hμeq, hnorm]
     have hμzero : μ = 0 := hμeq.symm
     have hdefect0 : angleDefect Q 0 x = 0 := by simpa [hμzero] using hdefect
     calc
@@ -138,7 +138,7 @@ theorem rangeCompressionEigenvalues_eq_zero_or_eq_one_or_exists_angle_block
       obtain ⟨_, hxQ, _, _, hnorm⟩ := angleDefect_block hP hQ hxP hxnorm hxEig
       have hdefect : angleDefect Q μ x = 0 := by
         apply norm_eq_zero.mp
-        nlinarith [norm_nonneg (angleDefect Q μ x)]
+        nlinarith only [hμeq, hnorm]
       have hμone : μ = 1 := hμeq
       have hdefect1 : angleDefect Q 1 x = 0 := by simpa [hμone] using hdefect
       calc

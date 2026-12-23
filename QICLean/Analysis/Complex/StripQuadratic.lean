@@ -102,7 +102,7 @@ private theorem norm_le_exp_one_mul_of_strip_of_nonneg {f : ℂ → ℂ} (hf : D
     have h8 : 8 * ℓ * z.re ≤ 1 := by
       have := mul_le_mul_of_nonneg_left hz (by positivity : (0 : ℝ) ≤ 8 * ℓ)
       rwa [mul_one_div_cancel (by positivity)] at this
-    nlinarith
+    nlinarith only [hlog, hz0, h8]
   calc ‖f z‖ ≤ c * m ^ (4 * z.re) := h3
     _ ≤ c * Real.exp 1 := mul_le_mul_of_nonneg_left hpow hc.le
     _ = Real.exp 1 * c := mul_comm _ _
@@ -290,8 +290,8 @@ theorem paired_three_lines (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     rw [hdn]
     apply Real.exp_le_exp.mpr
     have hh : (z.re - 1 / 2) ^ 2 - z.im ^ 2 ≤ 1 / 4 := by
-      nlinarith only [mul_nonneg h0 (sub_nonneg.mpr h1), sq_nonneg z.im]
-    nlinarith only [mul_le_mul_of_nonneg_left hh hB]
+      linarith only [mul_nonneg h0 (sub_nonneg.mpr h1), sq_nonneg z.im]
+    linarith only [mul_le_mul_of_nonneg_left hh hB]
   obtain ⟨K, hK⟩ := hbounded
   have hnn : 0 ≤ K := (norm_nonneg (f 0)).trans (hK 0 (by simp) (by simp))
   have hgb : BddAbove ((norm ∘ g) '' verticalClosedStrip 0 1) := by
@@ -368,7 +368,7 @@ theorem paired_three_lines_vector_sq (F : ℂ → E) (hF : Differentiable ℂ F)
   obtain ⟨g, hg, hgc⟩ := exists_dual_vector'' ℂ (F (1 / 2))
   have hn (z : ℂ) : ‖g (F z)‖ ≤ ‖F z‖ := by
     exact (g.le_opNorm _).trans
-      (by nlinarith only [mul_le_mul_of_nonneg_right hg (norm_nonneg (F z))])
+      (by linarith only [mul_le_mul_of_nonneg_right hg (norm_nonneg (F z))])
   have hgb : ∃ K : ℝ, ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → ‖g (F z)‖ ≤ K := by
     obtain ⟨K, hK⟩ := hbounded
     exact ⟨K, fun z h0 h1 => (hn z).trans (hK z h0 h1)⟩
@@ -379,8 +379,7 @@ theorem paired_three_lines_vector_sq (F : ℂ → E) (hF : Differentiable ℂ F)
       rw [sq, ← Real.exp_add]; congr 1; ring
     have hp : ‖F z‖ * ‖F (z + 1)‖ ≤ Real.exp (A / 2 + (B / 2) * z.im ^ 2) := by
       have hid : (‖F z‖ * ‖F (z + 1)‖) ^ 2 = ‖F z‖ ^ 2 * ‖F (z + 1)‖ ^ 2 := by ring
-      nlinarith only [hh, he, hid, Real.exp_pos (A / 2 + (B / 2) * z.im ^ 2),
-        mul_nonneg (norm_nonneg (F z)) (norm_nonneg (F (z + 1)))]
+      nlinarith only [hh, he, Real.exp_pos (A / 2 + (B / 2) * z.im ^ 2)]
     exact (mul_le_mul (hn z) (hn (z + 1)) (norm_nonneg _) (norm_nonneg _)).trans hp
   have hh := paired_three_lines (fun z => g (F z)) (g.differentiable.comp hF) hgb
     (A / 2) (B / 2) (by positivity) hpg

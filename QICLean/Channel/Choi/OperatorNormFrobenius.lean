@@ -286,7 +286,7 @@ theorem norm_le_of_mul_add_mul_eq_mul {P S W₁ W₂ R Z : Matrix n n ℂ} (hP :
     rw [he, Matrix.sub_apply, Matrix.smul_apply, diagonal_mul_diagonal, diagonal_apply_eq,
       ← ofReal_sum_norm_sq_row, smul_eq_mul, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
       ← Complex.ofReal_sub, Complex.zero_le_real] at hd
-    nlinarith [hd]
+    linarith [hd]
   -- The columns of `Z V` are controlled by `‖Z‖`.
   have hcol : ∀ i, ∑ k, ‖(Z * V) k i‖ ^ 2 ≤ ‖Z‖ ^ 2 := fun i =>
     (sum_column_norm_sq_le_norm_sq (Z * V) i).trans_eq (by rw [CStarRing.norm_mul_coe_unitary])
@@ -315,7 +315,7 @@ theorem norm_le_of_mul_add_mul_eq_mul {P S W₁ W₂ R Z : Matrix n n ℂ} (hP :
         rw [hnorm]
         refine hrhs.trans ?_
         have : 0 ≤ (Real.sqrt l)⁻¹ * ‖Z‖ := by positivity
-        nlinarith
+        nlinarith only [hs, this]
       exact le_of_mul_le_mul_right hle hpos
     · have hp0 : p a = 0 := by linarith
       have hs0 : s i = 0 := by linarith

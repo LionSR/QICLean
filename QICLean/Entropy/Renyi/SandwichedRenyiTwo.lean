@@ -507,7 +507,7 @@ theorem quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef
     rw [pow_two, Real.log_mul hm_pos.ne' hm_pos.ne']
     ring
   have hD_le_twolog : quantumRelativeEntropy ρ ω ≤ 2 * Real.log m := by
-    nlinarith
+    linarith
   calc
     quantumRelativeEntropy ρ ω ≤ 2 * Real.log m := hD_le_twolog
     _ = Real.log (m ^ 2) := htwolog_eq

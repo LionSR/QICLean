@@ -113,7 +113,7 @@ private theorem exists_local_solution
         ‖A (s + t) * X‖ ≤ ‖A (s + t)‖ * ‖X‖ := norm_mul_le _ _
         _ ≤ (M : ℝ) * (2 * (a : ℝ)) :=
           mul_le_mul (hbound (s + t)) hXnorm (norm_nonneg _) M.coe_nonneg
-        _ ≤ 2 * ((M : ℝ) + 1) * (a : ℝ) := by nlinarith [a.coe_nonneg]
+        _ ≤ 2 * ((M : ℝ) + 1) * (a : ℝ) := by linarith [a.coe_nonneg]
     · change (2 * ((M : ℝ) + 1) * (a : ℝ)) * max (ε - 0) (0 - -ε) ≤
         (a : ℝ) - 0
       simp only [sub_zero, zero_sub, neg_neg, max_self]

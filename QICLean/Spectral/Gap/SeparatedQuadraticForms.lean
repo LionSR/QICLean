@@ -62,7 +62,7 @@ private theorem exists_unit_norm_eq_and_adjoint_comp_self
   have hupper (z : E) : ‖T z‖ ^ 2 ≤ ‖T x‖ ^ 2 * ‖z‖ ^ 2 := by
     have h := hmin z
     rw [hnegQuad x, hnegQuad z] at h
-    nlinarith
+    linarith
   have hnorm : ‖T x‖ = ‖T‖ := by
     apply le_antisymm
     · simpa only [hx, mul_one] using T.le_opNorm x
@@ -148,6 +148,6 @@ theorem norm_le_div_of_sylvester_perturbation
       (mul_le_mul_of_nonneg_right hV (norm_nonneg T))
   have hbound : (u - e) * ‖T‖ ≤ D + C * ‖T‖ :=
     hprod.trans ((norm_sub_le F0 (V ∘L T)).trans (add_le_add hF0 hcomp))
-  exact (le_div_iff₀ (sub_pos.mpr hgap)).mpr (by nlinarith only [hbound])
+  exact (le_div_iff₀ (sub_pos.mpr hgap)).mpr (by linarith only [hbound])
 end ContinuousLinearMap
 end

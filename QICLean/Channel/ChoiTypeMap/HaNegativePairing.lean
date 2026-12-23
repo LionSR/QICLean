@@ -544,7 +544,7 @@ theorem eomKyePairing_haAGamma_choiTypeMap_re_neg
     (eomKyePairing (haAGammaCyclic d γ) (choiTypeMap d n)).re < 0 := by
   rw [eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd]
   change γ ^ 2 - 1 < 0
-  nlinarith
+  nlinarith only [hγ0, hγ1]
 
 /-- The normalized factor-swapped quadratic form is negative in Ha's source
 range.  This is the same negative pairing with its basis normalization made
@@ -558,6 +558,6 @@ theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm_re_neg
           omegaVec d))).re < 0 := by
   rw [choiTypeMapFin_haAGamma_omegaVec_quadraticForm hd hn1 hnd]
   change γ ^ 2 - 1 < 0
-  nlinarith
+  nlinarith only [hγ0, hγ1]
 
 end Matrix

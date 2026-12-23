@@ -35,7 +35,7 @@ theorem half_le_two_rpow {K : ℝ} (hK : 0 ≤ K) : K / 2 ≤ (2 : ℝ) ^ K := b
   have h1 := Real.add_one_le_exp (Real.log 2 * K)
   have h2 : (1 / 2 : ℝ) < Real.log 2 := by
     have := Real.log_two_gt_d9; linarith
-  nlinarith
+  nlinarith only [hK, h1, h2]
 
 /-- The base-radius constant `C₁ = (β / (c / 2))²` with `β = 1002 + 2 B C₀ / min {1, g / 4}`
 (`03-quasilocal.tex`, lines 480–485). -/
@@ -80,7 +80,7 @@ theorem mul_exp_neg_truncationRadiusConstant_le {B C₀ c g : ℝ} (hB : 0 ≤ B
     refine Real.exp_le_exp.mpr ?_
     have := mul_le_mul_of_nonneg_left hr (by positivity : (0 : ℝ) ≤ c / 2)
     have heq : c / 2 * (β / (c / 2) * Real.log n) = β * Real.log n := by field_simp
-    nlinarith
+    linarith
   -- `B s n^{-β} ≤ B C₀ n^{2-β} = B C₀ n^{-K} n^{-1000}`.
   have hbound : B * s * Real.exp (-(c / 2 * (r₀ : ℝ) ^ (1 / 2 : ℝ))) ≤
       B * C₀ * n ^ (-K) * n ^ (-1000 : ℝ) := by

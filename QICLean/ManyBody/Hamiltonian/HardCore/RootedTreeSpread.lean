@@ -99,7 +99,7 @@ theorem hastingsMode_root_bounds (L : ℕ) :
   have hu : hastingsMode (root : Site 256 L) ^ 2 ≤ 1 := by
     rw [← sum_hastingsMode_sq (L := L)]
     exact Finset.single_le_sum (fun u _ ↦ sq_nonneg (hastingsMode u)) (Finset.mem_univ root)
-  constructor <;> nlinarith
+  constructor <;> nlinarith only [hn, hl, hu]
 
 /-- A nonroot amplitude is at most one edge weight times the root value. -/
 theorem hastingsMode_le_root_div_of_ne {v : Site 256 L} (hv : v ≠ root) :

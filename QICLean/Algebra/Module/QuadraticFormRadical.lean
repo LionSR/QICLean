@@ -53,7 +53,7 @@ theorem polar_eq_zero_of_nonneg (Q : QuadraticForm ℝ V) (hQ : ∀ x, 0 ≤ Q x
   have hp : p * p = 0 := by
     have hden : (Q y + 1) ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hd)
     rw [div_mul_cancel₀ _ hden] at hscaled
-    nlinarith [sq_nonneg p]
+    linarith [sq_nonneg p]
   exact (mul_self_eq_zero.mp hp : p = 0)
 
 /-- The radical of a nonnegative real quadratic form is its zero set. -/

@@ -348,7 +348,7 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
             (mul_nonneg (div_nonneg ht hs_pos.le) (le_max_right _ _))
         · by_cases hxs : x ≤ s
           · rw [max_eq_left (by linarith), max_eq_right (sub_nonpos.mpr hxs), mul_zero, add_zero]
-            have h1 : (x - t) * s ≤ (s - t) * x := by nlinarith
+            have h1 : (x - t) * s ≤ (s - t) * x := by nlinarith only [ht, hxs]
             have h2 : x - t ≤ (s - t) * x / s := (le_div_iff₀ hs_pos).mpr h1
             simpa [mul_div_right_comm] using h2
           · rw [max_eq_left (by linarith), max_eq_left (by linarith)]
@@ -760,7 +760,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
     _ ≤ (2 * f 0) * (k : ℝ) +
           ∑ r : Fin m, c r *
             (P * (cfc (fun x : ℝ ↦ min x (t r)) A + cfc (fun x : ℝ ↦ min x (t r)) B)).trace.re :=
-        add_le_add (by nlinarith [Nat.cast_nonneg (α := ℝ) k])
+        add_le_add (by nlinarith only [hf0_nn])
           (Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left (hcap_P r) (hc r))
     _ = (P * (cfc f A + cfc f B)).trace.re := hP_eval.symm
     _ ≤ vectorPrefix

@@ -669,12 +669,12 @@ theorem finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRan
       zify [hBpos, show 1 ≤ D by omega, show B.rank + 2 ≤ D by omega,
         show 2 ≤ D by omega, hsq]
       have hB4 : (B.rank : ℤ) + 4 ≤ (D : ℤ) := by omega
-      nlinarith
+      linarith
     exact hWle.trans halg
   · push Not at hex3
     have h := finrank_orth_le_sub_three_sq_of_no_rank_three K hPI hex3
     have halg : (D - 3) * (D - 3) ≤ (D - 2) ^ 2 - 3 := by
-      zify [show 3 ≤ D by omega, show 2 ≤ D by omega, hsq]; nlinarith
+      zify [show 3 ≤ D by omega, show 2 ≤ D by omega, hsq]; linarith
     exact h.trans halg
 
 /-- **Sharpened \(D = 6\) codimension ceiling for \(\operatorname{krausRank}(K) \ge 15\)

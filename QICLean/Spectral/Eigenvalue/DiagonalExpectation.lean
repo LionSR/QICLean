@@ -225,7 +225,7 @@ theorem existsUnique_minimizing_scalar_unitary_diagonal [Nonempty ι]
   have hm := norm_shift_midpoint_sq_le ev c d
   change f ((c + d) / 2) ^ 2 + ‖c - d‖ ^ 2 / 4 ≤ (f c ^ 2 + f d ^ 2) / 2 at hm
   rw [hval] at hm
-  have hz : ‖c - d‖ = 0 := by nlinarith
+  have hz : ‖c - d‖ = 0 := by nlinarith only [hsq, hm]
   exact (sub_eq_zero.mp (norm_eq_zero.mp hz)).symm
 
 /-- The gap in squared operator-norm error for a displaced scalar controls the

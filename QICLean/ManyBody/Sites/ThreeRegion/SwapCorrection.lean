@@ -229,7 +229,7 @@ theorem norm_toEuclideanLin_bufferCorrection_mul_tSwap_sub_le {V : Matrix (BT ×
   refine (norm_toEuclideanLin_apply_le _ _).trans ?_
   have h2 := EuclideanSpace.norm_vecKron_self_sub_le (toEuclideanLin 𝒱 ω) ζ
   rw [hw, hζ] at h2
-  nlinarith [norm_nonneg (F - 1), norm_nonneg (toEuclideanLin 𝒱 ω - ζ),
+  nlinarith only [hFn, h2,
     norm_nonneg (vecKron (toEuclideanLin 𝒱 ω) (toEuclideanLin 𝒱 ω) - vecKron ζ ζ)]
 
 end Buffer

@@ -60,7 +60,7 @@ theorem isCompact_setOf_conjTranspose_mul_self_eq_one :
   have hle : ‖U i j‖ ^ 2 ≤ 1 := hsum ▸
     Finset.single_le_sum (f := fun k ↦ ‖U k j‖ ^ 2) (fun k _ ↦ by positivity)
       (Finset.mem_univ i)
-  nlinarith [norm_nonneg (U i j)]
+  nlinarith only [hle]
 
 end Matrix
 

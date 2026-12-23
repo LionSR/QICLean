@@ -394,7 +394,7 @@ theorem exists_isCPMap_unital_map_smul_iff_conditionNumber_le
       le_antisymm hPM (heq ▸ hmP)
     have hM'm' : M' ≤ m' := by
       rw [heq] at hκ
-      nlinarith
+      nlinarith only [hκ, hm, hmM]
     have hP'eq : P' = M' • (1 : Matrix (Fin d') (Fin d') ℂ) :=
       le_antisymm hP'M' ((le_antisymm hm'M' hM'm') ▸ hm'P')
     refine ⟨measurePrepareMap ψ₂ 1,

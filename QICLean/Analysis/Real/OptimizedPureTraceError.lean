@@ -66,8 +66,8 @@ private theorem mul_variance_le_pow_variance {f : ℝ} (hf₀ : 0 ≤ f) (hf₁ 
     (K : ℕ) (hpow : 1 / 2 ≤ f ^ K) :
     (K : ℝ) * f * (1 - f) ≤ 4 * f ^ K * (1 - f ^ K) := by
   have hgeom := mul_pow_mul_one_sub_le hf₀ hf₁ K
-  have hquad : f ≤ 4 * (f ^ K) ^ 2 := by nlinarith [sq_nonneg (f ^ K - 1 / 2)]
-  nlinarith [mul_le_mul_of_nonneg_left hgeom (by positivity : 0 ≤ 4 * f ^ K),
+  have hquad : f ≤ 4 * (f ^ K) ^ 2 := by linarith [sq_nonneg (f ^ K - 1 / 2)]
+  linarith [mul_le_mul_of_nonneg_left hgeom (by positivity : 0 ≤ 4 * f ^ K),
     mul_le_mul_of_nonneg_right hquad
       (mul_nonneg (Nat.cast_nonneg K) (sub_nonneg.mpr hf₁))]
 
@@ -84,7 +84,7 @@ theorem sqrt_mul_optimizedPureTraceError_le_pow_of_lt_one {f : ℝ}
     (optimizedPureTraceError_nonneg _)).mp
   rw [mul_pow, sq_sqrt (by positivity), optimizedPureTraceError_sq hf hf₁,
     optimizedPureTraceError_sq hpow (pow_le_one₀ hf₀ hf₁)]
-  nlinarith [mul_variance_le_pow_variance hf₀ hf₁ K hpow]
+  linarith [mul_variance_le_pow_variance hf₀ hf₁ K hpow]
 
 /-- Scalar form of the tensor-power estimate in SWVC, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 472–474. This includes the saturated branch of the
@@ -95,7 +95,7 @@ theorem sqrt_mul_optimizedPureTraceError_le_pow_of_sq_le {f : ℝ}
     sqrt ((K : ℝ) / 8) * optimizedPureTraceError f ≤ optimizedPureTraceError (f ^ K) := by
   by_cases hp : optimizedPureTraceError (f ^ K) < 1
   · exact (mul_le_mul_of_nonneg_right (sqrt_le_sqrt (by
-      nlinarith [Nat.cast_nonneg (α := ℝ) K]))
+      linarith [Nat.cast_nonneg (α := ℝ) K]))
       (optimizedPureTraceError_nonneg f)).trans
         (sqrt_mul_optimizedPureTraceError_le_pow_of_lt_one hf₀ hf₁ hK hp)
   · have hs := (le_div_iff₀ (show (0 : ℝ) < K from by exact_mod_cast hK)).mp hsmall
@@ -103,7 +103,7 @@ theorem sqrt_mul_optimizedPureTraceError_le_pow_of_sq_le {f : ℝ}
     apply (sq_le_sq₀ (mul_nonneg (sqrt_nonneg _) (optimizedPureTraceError_nonneg _))
       zero_le_one).mp
     rw [mul_pow, sq_sqrt (by positivity)]
-    nlinarith
+    linarith
 
 /-- The optimized scalar error decreases with squared fidelity. -/
 theorem optimizedPureTraceError_antitoneOn :
@@ -113,14 +113,14 @@ theorem optimizedPureTraceError_antitoneOn :
   · have hghalf : 1 / 2 ≤ g := hfhalf.trans hfg
     simp only [optimizedPureTraceError, ite_eq_left hfhalf, ite_eq_left hghalf]
     apply mul_le_mul_of_nonneg_left (sqrt_le_sqrt ?_) (by norm_num)
-    nlinarith [mul_nonneg (sub_nonneg.mpr hfg)
+    linarith [mul_nonneg (sub_nonneg.mpr hfg)
       (show 0 ≤ g + f - 1 by linarith)]
   · rw [show optimizedPureTraceError f = 1 from ite_eq_right hfhalf]
     by_cases hghalf : 1 / 2 ≤ g
     · rw [optimizedPureTraceError, ite_eq_left hghalf]
       have hs := sq_sqrt (mul_nonneg hg.1 (sub_nonneg.mpr hg.2))
       have hn := sqrt_nonneg (g * (1 - g))
-      nlinarith [sq_nonneg (g - 1 / 2)]
+      nlinarith only [hs, sq_nonneg (g - 1 / 2)]
     · rw [optimizedPureTraceError, ite_eq_right hghalf]
 
 /-- Among finitely many squared fidelities, repeating a factor with maximal fidelity
@@ -164,7 +164,7 @@ theorem one_sub_le_half_error_of_optimizedPureTraceError_le {f δ : ℝ} (hf : f
   have hs := optimizedPureTraceError_sq hh hf
   have hn := optimizedPureTraceError_nonneg f
   have hm := mul_nonneg (sub_nonneg.mpr hf) (show 0 ≤ 2 * f - 1 by linarith)
-  nlinarith
+  nlinarith only [he, hs, hn, hm]
 
 end Real
 

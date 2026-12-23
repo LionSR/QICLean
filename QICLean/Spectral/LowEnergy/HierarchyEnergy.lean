@@ -237,7 +237,7 @@ theorem norm_sub_closingLinkWindow_le (hP0 : ∀ k, P 0 k = 1)
   rw [mul_one] at hb
   have hε : 0 ≤ ε := (norm_nonneg _).trans hresW
   have hmono : (ε + ‖W - (cW : ℂ) • 1‖ * (2 * D)) / x h ≤ (ε + K * (2 * D)) / x h :=
-    div_le_div_of_nonneg_right (by nlinarith) (hx h).le
+    div_le_div_of_nonneg_right (by nlinarith only [hKW, hD0]) (hx h).le
   have hnn : 0 ≤ (ε + ‖W - (cW : ℂ) • 1‖ * (2 * D)) / x h :=
     div_nonneg (by positivity) (hx h).le
   rw [Real.hierarchyDeficiency_succ]
@@ -416,7 +416,7 @@ theorem centeredNorm_edgePartition_le_two_mul (f : α → β) (a : α → Matrix
       2 * Fintype.card α * J := by
   refine (norm_sub_smul_one_le_two_mul
     (abs_re_inner_toEuclideanLin_le (edgePartition f a j) hψ)).trans ?_
-  nlinarith [norm_edgePartition_le f a hJ ha j]
+  linarith [norm_edgePartition_le f a hJ ha j]
 
 end EdgePartitionMatrices
 

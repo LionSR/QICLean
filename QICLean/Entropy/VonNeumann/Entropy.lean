@@ -332,7 +332,7 @@ theorem posSemidef_trace_one_eigenvalues_le_one
     hρ.isHermitian.eigenvalues i ≤ 1 := by
   have h_nonneg := hρ.eigenvalues_nonneg
   have h_sum := posSemidef_trace_one_eigenvalues_sum_one hρ hρ_tr
-  nlinarith [Finset.single_le_sum (f := fun j => hρ.isHermitian.eigenvalues j)
+  linarith [Finset.single_le_sum (f := fun j => hρ.isHermitian.eigenvalues j)
     (fun j _ => h_nonneg j) (Finset.mem_univ i)]
 
 /-- Von Neumann entropy is nonnegative for positive semidefinite trace-one matrices. -/

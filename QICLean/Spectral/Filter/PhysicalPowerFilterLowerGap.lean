@@ -412,7 +412,7 @@ theorem norm_power_filter_sub_ground_le_of_lower_gap_log_threshold
       (div_le_iff₀ hΔ).mp (by simpa only [div_mul_eq_mul_div] using hm)
     rw [one_div, Real.log_inv] at hscaled
     apply (div_le_iff₀ ha).2
-    nlinarith
+    linarith
   exact herr.trans hexp
 
 /-- A concrete natural power achieving every positive requested error.

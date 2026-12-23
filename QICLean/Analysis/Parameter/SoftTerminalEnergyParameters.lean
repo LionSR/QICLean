@@ -49,7 +49,7 @@ theorem soft_terminal_energy_precision_bounds {D M A Delta : ℝ}
     one_div_le_one_div_of_le (by positivity) hDen24
   have htauM : tau * M ≤ 1 / 64 := by
     have hh := (le_div_iff₀ (by positivity : 0 < 64 * M)).mp htauSmall
-    nlinarith only [hh]
+    linarith only [hh]
   have htauA : tau * (A + 1) ≤ 2 * (tau * M) := by
     have hh := mul_le_mul_of_nonneg_left (by linarith only [hAM, hM1] : A + 1 ≤ 2 * M) htau0
     nlinarith only [hh]
@@ -97,6 +97,6 @@ theorem soft_terminal_regional_norm_bounds {t ell : ℝ} {m : ℕ}
   dsimp only
   constructor
   · positivity
-  refine ⟨?_, ?_, ?_⟩ <;> nlinarith only [hprod, ht, hell]
+  refine ⟨?_, ?_, ?_⟩ <;> linarith only [hprod, ht, hell]
 
 end Real

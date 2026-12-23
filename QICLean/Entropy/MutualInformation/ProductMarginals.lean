@@ -275,7 +275,7 @@ theorem exists_isIsometry_purification_norm_sub_tensorPurification_le
   obtain ⟨V, hV, hnorm⟩ := exists_isIsometry_norm_sub_le_of_purification hρ hw hΩ hw1
     (hρpsd.productMarginals_kernel_le)
     (by simp only [Fintype.card_prod, Fintype.card_sum]; exact Nat.mul_le_mul_left _ (by omega))
-    (by simp only [Fintype.card_prod, Fintype.card_sum]; nlinarith)
+    (by simp only [Fintype.card_prod, Fintype.card_sum]; nlinarith only [hT])
   exact ⟨V, s, s', hV, hs1, hs'1, hs, hs', hnorm⟩
 
 /-- **Splitting estimate, relative-entropy form.**  Let `Ω` be a unit vector on

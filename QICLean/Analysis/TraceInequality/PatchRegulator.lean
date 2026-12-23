@@ -129,7 +129,7 @@ theorem PosSemidef.trace_shiftedRegulator_le_quarter {x ρ Q : Matrix n n ℂ}
   have hbounds := hx.shiftedRegulator_bounds hρ (Real.exp_pos (-R)) hcomm hρx
   have hbudget := trace_le_smul_rank_add_complement_of_le hQ hbounds.2.1 hbounds.2.2
   have hlog : 0 ≤ Real.log 8 := Real.log_nonneg (by norm_num)
-  have hexponent : -R + C * (1 + u) ≤ -Real.log 8 := by nlinarith
+  have hexponent : -R + C * (1 + u) ≤ -Real.log 8 := by nlinarith only [hu, hR, hlog]
   have hsmall : Real.exp (-R) * Real.exp (C * (1 + u)) ≤ 1 / 8 := by
     rw [← Real.exp_add]
     simpa only [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 8), one_div]

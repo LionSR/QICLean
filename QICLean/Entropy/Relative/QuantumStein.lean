@@ -336,7 +336,7 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
     have h1 : quantumSteinError n ρ σ ε ≤ 1 := quantumSteinError_le_one n ρ hσ hσ1 hε.1.le
     have h2 : (1 : ℝ) ≤ Real.exp (-((n : ℝ) * (D - δ))) := by
       rw [Real.one_le_exp_iff]
-      nlinarith [Nat.cast_nonneg (α := ℝ) n]
+      nlinarith only [hDδ]
     exact h1.trans h2
   push Not at hDδ
   let η : ℝ := δ / 2

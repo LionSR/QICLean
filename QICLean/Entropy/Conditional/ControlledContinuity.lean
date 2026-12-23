@@ -131,7 +131,7 @@ theorem log_one_add_le_two_mul_sqrt {x : ℝ} (hx : 0 ≤ x) : log (1 + x) ≤ 2
   have hs : √(1 + x) ≤ 1 + √x := by
     have h1 := sq_sqrt hp.le
     have h2 := sq_sqrt hx
-    nlinarith [sqrt_nonneg (1 + x), sqrt_nonneg x]
+    nlinarith only [h1, h2, sqrt_nonneg x]
   linarith
 
 /-- The mixing modulus is at most `4√δ`: `η(δ) - η(1 + δ) ≤ 4√δ`. -/
@@ -153,7 +153,7 @@ theorem negMulLog_sub_negMulLog_one_add_le {x : ℝ} (hx : 0 ≤ x) :
     have hs := sq_sqrt hx.le
     have hn := (sqrt_pos.mpr hx).ne'
     field_simp
-    nlinarith
+    linarith
   rw [hroot] at hc
   linarith
 
@@ -169,7 +169,7 @@ theorem winterModulus_le_sqrt {δ d : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (
     calc δ = √δ * √δ := (mul_self_sqrt hδ0).symm
       _ ≤ √δ * 1 := mul_le_mul_of_nonneg_left h1 (sqrt_nonneg _)
       _ = √δ := mul_one _
-  nlinarith [sqrt_nonneg δ]
+  nlinarith only [hδ0, hm, hlog, hsq]
 
 /-! ### Unnormalized two-summand bounds -/
 
@@ -438,7 +438,7 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty 
       have hs := Real.sq_sqrt hx.le
       have hn := (Real.sqrt_pos.mpr hx).ne'
       field_simp
-      nlinarith only [hs]
+      linarith only [hs]
     rw [hroot] at hc
     linarith only [hb, hc]
   let e := traceDistance (X * Xᴴ) (Y * Yᴴ)
@@ -465,7 +465,7 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty 
   change _ ≤ 2 * e * Real.log (Fintype.card m : ℝ) +
     (Real.negMulLog e - Real.negMulLog (1 + e)) at hc
   have hmul := mul_le_mul_of_nonneg_right hle hlog
-  nlinarith only [hc, hm, hs, hmul]
+  linarith only [hc, hm, hs, hmul]
 
 end Continuity
 

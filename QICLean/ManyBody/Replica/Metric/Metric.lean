@@ -238,9 +238,9 @@ theorem exists_replicaMetric_comparison [∀ f, Nonempty (ι f)] {t : ℝ} (ht :
     rw [Real.rpow_def_of_pos hk2, Real.rpow_def_of_pos hk2, ← Real.exp_add, ← Real.exp_add]
     constructor
     · rw [← Real.exp_log hw]
-      exact Real.exp_le_exp.mpr (by nlinarith)
+      exact Real.exp_le_exp.mpr (by linarith)
     · rw [← Real.exp_log hw]
-      exact Real.exp_le_exp.mpr (by nlinarith)
+      exact Real.exp_le_exp.mpr (by linarith)
   constructor
   · rw [Matrix.le_iff, ← map_sub]
     convert hP.posSemidef_hom_of_ne_zero (isHermitian_labelProj _)

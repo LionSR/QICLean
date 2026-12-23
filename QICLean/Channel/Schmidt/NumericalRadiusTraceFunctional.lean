@@ -140,7 +140,7 @@ theorem exists_unitary_diagonal_phases {V : Matrix r r ℂ} (hV : V ∈ unitaryG
     Pi.star_apply] at hii
   have hn := congrArg norm hii
   rw [norm_mul, norm_star, norm_one] at hn
-  nlinarith [norm_nonneg (z i)]
+  nlinarith only [hn, norm_nonneg (z i)]
 
 omit [DecidableEq r] in
 /-- The principal reference slices are positive and their traces sum to

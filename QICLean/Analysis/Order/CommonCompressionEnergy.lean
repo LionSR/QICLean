@@ -110,7 +110,7 @@ theorem norm_high_and_projected_energy_le
         e + 2 * ‖A‖ * Real.sqrt (e / t) := by
   have hsquared : ‖Uᗮ.starProjection v‖ ^ 2 ≤ e / t :=
     (le_div_iff₀ ht).mpr (by
-      nlinarith [U.mul_norm_sq_orthogonal_starProjection_le_energy B t hfloor v])
+      linarith [U.mul_norm_sq_orthogonal_starProjection_le_energy B t hfloor v])
   have hhigh : ‖Uᗮ.starProjection v‖ ≤ Real.sqrt (e / t) := by
     nlinarith [Real.sq_sqrt (div_nonneg he ht.le), Real.sqrt_nonneg (e / t),
       norm_nonneg (Uᗮ.starProjection v)]

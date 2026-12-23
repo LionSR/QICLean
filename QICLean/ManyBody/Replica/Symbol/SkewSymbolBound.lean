@@ -505,7 +505,7 @@ theorem eventually_re_trace_skewOperator_le [∀ v, NeZero (n v)]
     have h1 : 1 ≤ Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x) := Fintype.card_pos
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   have hℓ : 1 ≤ ℓ := one_le_log_exp_mul hd1
-  have ha1 : a < 1 := by nlinarith
+  have ha1 : a < 1 := by nlinarith only [hac, hℓ]
   have hh : ManyBody.IsSupportedOn (ManyBody.place (P₀ ∪ x) K) ((P₀ ∪ P₁) ∪ (x ∪ U)) :=
     (ManyBody.place_mem_supportedOperators K).mono
         (Finset.union_subset_union Finset.subset_union_left
@@ -531,7 +531,7 @@ theorem eventually_re_trace_skewOperator_le [∀ v, NeZero (n v)]
     refine re_coherentIntegral_le hσp b hgc hGc fun θ hθ => ?_
     simp only [g, Complex.ofReal_re, ← Complex.ofReal_mul, η]
     have := hp.markedScalarSymbol_skew_le hK0 hK1 ha hac hθ
-    nlinarith
+    linarith
   rw [coherentIntegral_const_mul, Complex.re_ofReal_mul] at h2
   have h3 : ((σ * skewOperator k (markedSimilarity n (a / 2) k (P₀ ∪ P₁) (x ∪ U) F
       (ManyBody.place (P₀ ∪ x) K))).trace).re ≤ (coherentIntegral b σ g).re + ε := by

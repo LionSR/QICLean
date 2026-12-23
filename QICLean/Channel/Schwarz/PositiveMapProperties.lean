@@ -65,7 +65,7 @@ theorem SchwarzMap.linear_eq_zero_of_quadratic_nonneg
   have hd1 : 0 < d + 1 := by linarith
   have hspecial := h (-b / (d + 1))
   field_simp [ne_of_gt hd1] at hspecial
-  nlinarith [sq_nonneg b]
+  nlinarith only [hd, hspecial]
 
 /-- One-sided form of null-projection corner annihilation. -/
 private theorem IsPositiveMap.map_projection_mul_eq_zero
@@ -108,14 +108,14 @@ private theorem IsPositiveMap.map_projection_mul_eq_zero
     intro t
     have ht := (Complex.nonneg_iff.mp (hq (t : ℂ))).1
     simp [Complex.mul_re] at ht
-    nlinarith
+    linarith
   have hbre : b.re = 0 := by
     linarith [SchwarzMap.linear_eq_zero_of_quadratic_nonneg _ _ hreal]
   have himag : ∀ t : ℝ, 0 ≤ t * (-(2 * b.im)) + t ^ 2 * d.re := by
     intro t
     have ht := (Complex.nonneg_iff.mp (hq ((t : ℂ) * Complex.I))).1
     simp [Complex.mul_re] at ht
-    nlinarith
+    linarith
   have hbim : b.im = 0 := by
     linarith [SchwarzMap.linear_eq_zero_of_quadratic_nonneg _ _ himag]
   change b = 0

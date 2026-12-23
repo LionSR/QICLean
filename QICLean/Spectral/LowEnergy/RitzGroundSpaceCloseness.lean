@@ -131,16 +131,16 @@ private theorem isCloseTo_low_of_quadraticForm_le
     · simp only [heq, lt_self_iff_false, ite_false, mul_zero, sub_self, le_refl]
     · have hgt : mu < a j := by linarith only [hge, hgamma]
       simp only [hgt, ite_true]
-      nlinarith only [mul_le_mul_of_nonneg_right hge (sq_nonneg ‖b.repr x j‖)]
+      linarith only [mul_le_mul_of_nonneg_right hge (sq_nonneg ‖b.repr x j‖)]
   have hperp : gamma * ‖Gᗮ.starProjection x‖ ^ 2 ≤ epsilon * ‖x‖ ^ 2 := by
-    nlinarith only [hgapEnergy, hR x hx]
+    linarith only [hgapEnergy, hR x hx]
   have hpy := congrArg (fun t : ℝ ↦ gamma * t)
     (Submodule.norm_sq_eq_add_norm_sq_starProjection x G)
   have hscale : gamma * (1 - epsilon / gamma) = gamma - epsilon := by
     field_simp
   apply _root_.le_of_mul_le_mul_left (a := gamma) ?_ hgamma
   rw [← mul_assoc, hscale]
-  nlinarith only [hpy, hperp]
+  linarith only [hpy, hperp]
 
 namespace Matrix.IsHermitian
 
@@ -264,7 +264,7 @@ theorem ritzSubspace_isCloseTo_ground_of_isCloseTo
   change (inner ℂ (H.toEuclideanLin (x : EuclideanSpace ℂ σ))
     (x : EuclideanSpace ℂ σ)).re - mu * ‖(x : EuclideanSpace ℂ σ)‖ ^ 2 ≤
       (‖H‖ - mu) * rho / (1 - rho) * ‖(x : EuclideanSpace ℂ σ)‖ ^ 2 at hh
-  nlinarith only [hh]
+  linarith only [hh]
 
 /-- For a matrix whose kernel is the line spanned by `Γ`, the kernel of its Euclidean operator
 is that line. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,

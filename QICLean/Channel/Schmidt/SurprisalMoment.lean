@@ -168,7 +168,7 @@ theorem le_mul_add_of_halving {L : ℝ → ℝ} {S C r : ℝ} (hL0 : L 0 = 0) (h
     simp only [sub_zero] at this
     exact this
   have hb := le_mul_of_halving (g := fun t ↦ L t - 2 * C * t ^ 2) (by simp [hL0])
-    hd' (fun t ht ↦ by have := hstep t ht; nlinarith) hu
+    hd' (fun t ht ↦ by have := hstep t ht; linarith) hu
   linarith
 
 theorem neg_log_one_sub_le {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
@@ -178,7 +178,7 @@ theorem neg_log_one_sub_le {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
   rw [Real.log_inv] at hb
   calc -Real.log (1 - x) ≤ (1 - x)⁻¹ - 1 := hb
     _ = x / (1 - x) := by field_simp; ring
-    _ ≤ 2 * x := (div_le_iff₀ hp).mpr (by nlinarith)
+    _ ≤ 2 * x := (div_le_iff₀ hp).mpr (by nlinarith only [hx, hx'])
 
 /-- **Gap-to-subgaussian bound.** If `K ≥ 0`, `K u² ≤ 1/2` and
 `(1 - K u²) M(u) ≤ M(u/2)²` for all `|u| ≤ r`, then `log M(u) ≤ u S + 4 K u²` for
@@ -196,7 +196,7 @@ theorem log_surprisalMoment_le_of_gap {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (
       rw [Real.log_mul hc.ne' (surprisalMoment_pos hp hs t).ne', Real.log_pow] at hl
       have hb := neg_log_one_sub_le (mul_nonneg hK (sq_nonneg t)) (hsmall t ht)
       push_cast at hl
-      nlinarith) hu
+      linarith) hu
   linarith
 
 /-- **Two-sided exponential tail.** If `log M(± r) ≤ ± r S + C r²` with `r > 0`, then
@@ -215,8 +215,8 @@ theorem surprisalTail_le {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p
     have h2 := mul_nonneg (hp i) (Real.exp_pos (r * (S - K i - w))).le
     split_ifs with h
     · rcases lt_abs.mp h with h | h
-      · have : 1 ≤ Real.exp (r * (K i - S - w)) := Real.one_le_exp (by nlinarith)
-        nlinarith [hp i]
+      · have : 1 ≤ Real.exp (r * (K i - S - w)) := Real.one_le_exp (by nlinarith only [hr, h])
+        nlinarith only [h1, h2, this]
       · have : 1 ≤ Real.exp (r * (S - K i - w)) := Real.one_le_exp (by nlinarith)
         nlinarith [hp i]
     · linarith

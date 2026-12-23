@@ -532,7 +532,7 @@ theorem log_filteredNormSq_le_of_rpow_floor {M : Matrix ι ι ℂ} (hM : M.PosDe
       congr 1
       ring
     have hpreSq : ‖(EuclideanSpace.equiv ι ℂ).symm pre‖ ^ 2 ≤ 1 := by
-      nlinarith [norm_nonneg ((EuclideanSpace.equiv ι ℂ).symm pre)]
+      nlinarith only [hpre, norm_nonneg ((EuclideanSpace.equiv ι ℂ).symm pre)]
     have hbound : filteredNormSq M pre ≤ x ^ (C / 2) := by
       simpa only [hscalar, mul_one] using
         (filteredNormSq_le_of_scalar_floor hM

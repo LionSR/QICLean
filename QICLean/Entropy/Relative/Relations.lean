@@ -129,7 +129,7 @@ theorem sub_rpow_mul_rpow_le_mul_log {l m : ℝ} (hl : 0 ≤ l) (hm : 0 ≤ m)
   have h := Real.log_le_sub_one_of_pos hxpos
   rw [hlog] at h
   have h' := mul_le_mul_of_nonneg_left h hl.le
-  nlinarith [h', hlx]
+  linarith [h', hlx]
 
 /-- **The common bound behind Equation (8.38).** For positive-semidefinite
 `ρ, σ` with `ker σ ⊆ ker ρ` and every real `a`,
@@ -181,7 +181,7 @@ theorem re_trace_sub_le_mul_quantumRelativeEntropy {ρ σ : Matrix n n ℂ}
     exact (mul_eq_zero.mp h).resolve_right hPz
   have hs := sub_rpow_mul_rpow_le_mul_log hl hm hlm a
   have hPpos : 0 < P i j := lt_of_le_of_ne hPnn (Ne.symm hPz)
-  nlinarith [mul_le_mul_of_nonneg_right hs hPnn]
+  linarith [mul_le_mul_of_nonneg_right hs hPnn]
 
 /-- **Left half of Equation (8.38).** For positive-semidefinite `ρ, σ` with
 `ker σ ⊆ ker ρ` and `α < 1`, `S⁽ᵅ⁾(ρ|σ) ≤ S(ρ|σ)`.

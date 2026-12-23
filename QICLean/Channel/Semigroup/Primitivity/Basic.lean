@@ -207,7 +207,7 @@ theorem eq_zero_of_exp_mul_I_isRootOfUnity_of_irrational_rescaling
     -- Substitute into hreal₂
     rw [hθ_eq] at hreal₂
     field_simp at hreal₂ ⊢
-    nlinarith [hreal₂]
+    linarith [hreal₂]
   exact absurd hα_rat (hα.ne_rational _ _)
 
 /-- If both `exp(iθ)` and `exp(iπθ)` are roots of unity, then `θ = 0`.

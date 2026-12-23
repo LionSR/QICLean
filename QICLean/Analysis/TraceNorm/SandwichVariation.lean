@@ -143,7 +143,7 @@ theorem exists_hermitian_sandwich_strictly_above_identity [Nonempty n]
     have hlow : -(ε * |W|) ≤ ε * W := by
       simpa only [mul_neg] using mul_le_mul_of_nonneg_left (neg_abs_le W) he.le
     have hh : 0 < 2 * q + ε * W := by linarith
-    nlinarith only [mul_pos he hh]
+    linarith only [mul_pos he hh]
   let B : Matrix n n ℂ := 1 + (ε : ℂ) • H
   have hB : B.IsHermitian := by
     change Bᴴ = B
@@ -170,7 +170,7 @@ theorem exists_hermitian_sandwich_strictly_above_identity [Nonempty n]
       _ < ∑ i, (B * F i * B * U i).trace.re := by
         rw [hBs, hPair]
         dsimp only [W] at hgain
-        nlinarith only [hgain, hc]
+        linarith only [hgain, hc]
       _ ≤ _ := Finset.sum_le_sum fun i _ ↦
         traceNorm_sandwich_ge_sign_pairing hB (hF i) (hU i)
 

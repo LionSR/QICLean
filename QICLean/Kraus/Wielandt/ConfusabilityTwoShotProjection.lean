@@ -216,7 +216,7 @@ private lemma not_hasKShotZeroErrorBit_two_of_codim_le_thirtyOne_of_rank7_sel {�
     have h2le : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
         LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤ 31 :=
       (Submodule.finrank_mono inf_le_left).trans hW31
-    have hXle7 : X.rank ≤ 7 := by by_contra h; nlinarith
+    have hXle7 : X.rank ≤ 7 := by by_contra h; nlinarith only [hXY, hsum, h1le, h2le, h]
     have hnot56 : ¬ X.rank ≤ 6 := fun hX6 ↦ by
       have hg1 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI Xᵀ Yᵀ
       have hg2 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI X Y

@@ -124,7 +124,7 @@ theorem card_stripInterval_enlargement_sdiff_le (L w a b d : ℕ) :
     _ ≤ 2 * d * w := by
       have : a - (a - d) ≤ d := by omega
       simp only [Nat.add_sub_cancel_left]
-      nlinarith [Nat.mul_le_mul_right w this]
+      linarith [Nat.mul_le_mul_right w this]
 
 /-- Two sites of a support of range `R` lie at most `R` columns apart. -/
 theorem stripColumn_le_add_range (X : AdmissibleSupport (rectangularDomain L w) R)
@@ -171,7 +171,7 @@ theorem card_crossingTerms_stripInterval_le (L w R a b : ℕ) :
       _ ≤ 2 * R * w := by
         have : b - (b - R) ≤ R := by omega
         simp only [Nat.add_sub_cancel_left]
-        nlinarith [Nat.mul_le_mul_right w this]
+        linarith [Nat.mul_le_mul_right w this]
   calc _ ≤ band.card * 2 ^ ((1 + 2 * R * (R + 1)) - 1) :=
       card_le_card_mul_of_forall_exists_mem fun X hX ↦
         crossingSupport_meets_stripBand X hX

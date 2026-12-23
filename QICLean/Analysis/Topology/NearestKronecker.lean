@@ -147,7 +147,7 @@ private theorem realign_unitary_kronecker_mul (M : Matrix (m × n) (m × n) ℂ)
 
 private theorem realignGram_unitary_kronecker_mul (M : Matrix (m × n) (m × n) ℂ) :
     realignGram (((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * M) =
-      Unitary.conjStarAlgAut ℝ _ (rowUnitary h) (realignGram M) := by
+      Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h) (realignGram M) := by
   rw [Unitary.conjStarAlgAut_apply, realignGram, realignGram,
     realign_unitary_kronecker_mul, conjTranspose_mul, conjTranspose_mul, star_eq_conjTranspose]
   calc _ = (rowUnitary h : Matrix (m × m) (m × m) ℂ) * realign M *
@@ -163,16 +163,18 @@ private theorem realignGram_unitary_kronecker_mul (M : Matrix (m × n) (m × n) 
 the projector by `h ⊗ 1`. -/
 theorem kroneckerProjector_kronecker_mul (a b : ℝ) (M : Matrix (m × n) (m × n) ℂ) :
     kroneckerProjector a b (((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * M) =
-      Unitary.conjStarAlgAut ℝ _ (rowUnitary h) (kroneckerProjector a b M) := by
-  have hφ : Continuous (Unitary.conjStarAlgAut ℝ _ (rowUnitary h)) := by
-    have : ⇑(Unitary.conjStarAlgAut ℝ _ (rowUnitary h)) = fun x ↦
+      Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)
+        (kroneckerProjector a b M) := by
+  have hφ : Continuous (Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)) := by
+    have : ⇑(Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)) = fun x ↦
         (rowUnitary h : Matrix (m × m) (m × m) ℂ) * x *
           star (rowUnitary h : Matrix (m × m) (m × m) ℂ) :=
       funext (Unitary.conjStarAlgAut_apply _)
     rw [this]
     fun_prop
   rw [kroneckerProjector, kroneckerProjector, realignGram_unitary_kronecker_mul]
-  exact (StarAlgHomClass.map_cfc (Unitary.conjStarAlgAut ℝ _ (rowUnitary h)) _ _
+  exact (StarAlgHomClass.map_cfc
+    (Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)) _ _
     (hf := (continuous_spectralCornerRamp a b).continuousOn)
     (hφ := hφ)
     (ha := isSelfAdjoint_realignGram M)

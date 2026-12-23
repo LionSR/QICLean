@@ -279,7 +279,7 @@ theorem traceNorm_sub_omegaProj_le_two_sqrt {d : ℕ} (hd : 0 < d)
       rw [inner_self_eq_norm_sq_to_K] at h1
       have h2 := congrArg Complex.re h1
       simpa [← Complex.ofReal_pow] using h2
-    nlinarith [norm_nonneg ω]
+    nlinarith only [hsq, norm_nonneg ω]
   have hω_proj : omegaProj d = vecMulVec (WithLp.ofLp ω) (star (WithLp.ofLp ω)) := rfl
   have horth : ∀ i j, star (WithLp.ofLp (b i)) ⬝ᵥ WithLp.ofLp (b j) = if i = j then 1 else 0 := by
     intro i j

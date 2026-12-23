@@ -260,7 +260,7 @@ theorem le_anchorDecay_of_separated_exp {z C A B γ : ℝ} (hγ : 0 < γ) (hC : 
       have hAB : 0 ≤ A * B := mul_nonneg hA hB
       have hCAB : 0 ≤ C * A * B := by positivity
       calc z ≤ 2 * A * B := htriv
-        _ ≤ C * A * B * 1 := by nlinarith [mul_le_mul_of_nonneg_right hC hAB]
+        _ ≤ C * A * B * 1 := by linarith [mul_le_mul_of_nonneg_right hC hAB]
         _ ≤ C * A * B * (Real.exp (γ * (2 * R + 1)) * Real.exp (-(γ * D))) :=
           mul_le_mul_of_nonneg_left hexp hCAB
         _ = _ := by ring

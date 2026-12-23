@@ -44,7 +44,7 @@ theorem interval_sampling_failure_budget (q L : ℕ) (hq : 0 < q) :
     _ ≤ _ := by
       apply (div_le_div_iff₀ (by positivity : (0 : ℝ) < ((L : ℝ) + 2) ^ 4)
         (by positivity : (0 : ℝ) < ((L : ℝ) + 1) ^ 2)).mpr
-      nlinarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L),
+      linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L),
         sq_nonneg (L : ℝ), pow_nonneg (Nat.cast_nonneg L : (0 : ℝ) ≤ L) 3]
 
 end Real

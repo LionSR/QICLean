@@ -221,7 +221,7 @@ theorem operatorSchmidtRank_truncatedExp_nearestNeighbor_le {r : ℕ} (hq : 1 �
     simp only [Nat.add_sub_cancel]
     nlinarith
   calc
-    1 + (r - 1) ^ 2 * q ^ r ≤ (1 + (r - 1) ^ 2) * q ^ r := by nlinarith
+    1 + (r - 1) ^ 2 * q ^ r ≤ (1 + (r - 1) ^ 2) * q ^ r := by linarith
     _ ≤ r ^ 2 * q ^ r := Nat.mul_le_mul_right _ hsq
 
 end Rank

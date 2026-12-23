@@ -147,7 +147,7 @@ theorem norm_mul_conjTranspose_apply_le_card_mul_of_sq_entry_norm_le
     ‖(R * Rᴴ) i j‖ ≤ Fintype.card n * C := by
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC, Real.sqrt_nonneg C]
   have hstar : ∀ i j, ‖Rᴴ i j‖ ≤ √C := by
     intro i j
     rw [Matrix.conjTranspose_apply, norm_star]

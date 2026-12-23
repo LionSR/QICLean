@@ -87,7 +87,7 @@ theorem exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap {ψ Ω : E} {Δ ε : ℝ} 
   have hr0 : 0 ≤ ‖⟪Ω, ψ⟫_ℂ‖ := norm_nonneg _
   have hr1 : ‖⟪Ω, ψ⟫_ℂ‖ ≤ 1 := by simpa [hΩ, hψ] using norm_inner_le_norm (𝕜 := ℂ) Ω ψ
   have hr2 : Δ * (1 - ‖⟪Ω, ψ⟫_ℂ‖) ≤ Δ * (1 - ‖⟪Ω, ψ⟫_ℂ‖ ^ 2) :=
-    mul_le_mul_of_nonneg_left (by nlinarith) hΔ.le
+    mul_le_mul_of_nonneg_left (by nlinarith only [heq, hr0]) hΔ.le
   rw [heq, le_div_iff₀ hΔ]
   linarith
 

@@ -109,7 +109,7 @@ theorem lorentzZBoost_isSpecialOrthochronousLorentz {t : ℝ} (ht : 0 < t) :
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
       Matrix.of_apply]
     norm_num [Fin.succAbove]
-    nlinarith
+    linarith
   · ext i j
     fin_cases i <;> fin_cases j <;>
       (simp only [lorentzZBoost, Matrix.minkowskiMetric, Matrix.mul_apply, Matrix.transpose_apply,
@@ -117,7 +117,7 @@ theorem lorentzZBoost_isSpecialOrthochronousLorentz {t : ℝ} (ht : 0 < t) :
         Fin.mk_one, Fin.reduceFinMk, Fin.reduceEq, ↓reduceIte, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
         Matrix.tail_cons];
-       nlinarith [hsq])
+       linarith [hsq])
   · simp only [lorentzZBoost, Matrix.of_apply, Matrix.cons_val_zero]
     have htinv : 0 < t⁻¹ := inv_pos.mpr ht
     linarith
@@ -129,7 +129,7 @@ theorem strict_future_of_lorentz_mulVec {L : Matrix (Fin 4) (Fin 4) ℝ}
   rw [Fin.sum_univ_three] at hrow
   have hL00 : 1 ≤ L 0 0 := by
     have hsq : (1 : ℝ) ^ 2 ≤ L 0 0 ^ 2 := by
-      nlinarith [sq_nonneg (L 0 1), sq_nonneg (L 0 2), sq_nonneg (L 0 3)]
+      nlinarith only [hrow]
     exact le_of_sq_le_sq hsq hL.2.2.le
   have hL_sp : L 0 1 ^ 2 + L 0 2 ^ 2 + L 0 3 ^ 2 = L 0 0 ^ 2 - 1 := by
     change L 0 0 ^ 2 - (L 0 1 ^ 2 + L 0 2 ^ 2 + L 0 3 ^ 2) = 1 at hrow
@@ -138,15 +138,15 @@ theorem strict_future_of_lorentz_mulVec {L : Matrix (Fin 4) (Fin 4) ℝ}
     have hq := hu.2; rw [minkowskiQuadratic] at hq; linarith
   have hcs : (L 0 1 * u 1 + L 0 2 * u 2 + L 0 3 * u 3) ^ 2 ≤
       (L 0 1 ^ 2 + L 0 2 ^ 2 + L 0 3 ^ 2) * (u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2) := by
-    nlinarith [sq_nonneg (L 0 1 * u 2 - L 0 2 * u 1), sq_nonneg (L 0 1 * u 3 - L 0 3 * u 1),
+    linarith [sq_nonneg (L 0 1 * u 2 - L 0 2 * u 1), sq_nonneg (L 0 1 * u 3 - L 0 3 * u 1),
       sq_nonneg (L 0 2 * u 3 - L 0 3 * u 2)]
   have hlt : (L 0 1 * u 1 + L 0 2 * u 2 + L 0 3 * u 3) ^ 2 < (L 0 0 * u 0) ^ 2 := by
     have h1 : (L 0 1 ^ 2 + L 0 2 ^ 2 + L 0 3 ^ 2) * (u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2) ≤
         (L 0 0 ^ 2 - 1) * u 0 ^ 2 := by
       rw [hL_sp]
-      exact mul_le_mul_of_nonneg_left hu_sp (by nlinarith)
+      exact mul_le_mul_of_nonneg_left hu_sp (by nlinarith only [hrow])
     have h2 : (L 0 0 ^ 2 - 1) * u 0 ^ 2 < (L 0 0 * u 0) ^ 2 := by
-      nlinarith [sq_pos_of_pos hu0]
+      linarith [sq_pos_of_pos hu0]
     exact lt_of_le_of_lt (hcs.trans h1) h2
   have habs : |L 0 1 * u 1 + L 0 2 * u 2 + L 0 3 * u 3| < L 0 0 * u 0 := by
     rw [← abs_of_nonneg (mul_nonneg hL.2.2.le hu0.le)]
@@ -228,7 +228,7 @@ theorem inFutureCone_of_forall_dotProduct_nonneg {u : Fin 4 → ℝ}
   have hr_sq : r ^ 2 = u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2 := Real.sq_sqrt (by positivity)
   by_cases hr0 : r = 0
   · have hsum0 : u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2 = 0 := by rw [← hr_sq, hr0]; norm_num
-    nlinarith [sq_nonneg (u 0)]
+    linarith [sq_nonneg (u 0)]
   · have hr_pos : 0 < r := lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hr0)
     have hx : InFutureCone ![r, -u 1, -u 2, -u 3] := by
       refine ⟨hr_pos.le, ?_⟩
@@ -307,9 +307,9 @@ private theorem vec3_eq_zero_of_dotProduct_self_eq_zero {v : Fin 3 → ℝ}
   simp only [dotProduct, Fin.sum_univ_three, Fin.isValue] at hv
   ext i
   fin_cases i
-  · change v 0 = 0; nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-  · change v 1 = 0; nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-  · change v 2 = 0; nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+  · change v 0 = 0; nlinarith only [hv]
+  · change v 1 = 0; nlinarith only [hv]
+  · change v 2 = 0; nlinarith only [hv]
 
 private theorem exists_orthonormal_pair_of_unit (e : Fin 3 → ℝ) (he : dotProduct e e = 1) :
     ∃ f g : Fin 3 → ℝ,
@@ -337,7 +337,7 @@ private theorem exists_orthonormal_pair_of_unit (e : Fin 3 → ℝ) (he : dotPro
         simp only [a, h, ↓reduceIte, dotProduct, Fin.sum_univ_three, Fin.isValue,
           Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
           Matrix.tail_cons]; ring
-      rw [this]; nlinarith [sq_nonneg (e 2)]
+      rw [this]; linarith [sq_nonneg (e 2)]
   let w : Fin 3 → ℝ := a - dotProduct e a • e
   have hew : dotProduct e w = 0 := by
     simp only [w, dotProduct_sub, dotProduct_smul, smul_eq_mul, he, mul_one, sub_self]

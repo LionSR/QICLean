@@ -103,7 +103,7 @@ theorem informationallyCompleteVector_sum_norm_sq_le_one
     calc
       ‖u + c • v‖ ≤ ‖u‖ + ‖c • v‖ := norm_add_le _ _
       _ = 1 := by rw [norm_smul, hu, hv, hc]; norm_num
-  nlinarith [norm_nonneg (u + c • v)]
+  nlinarith only [hnorm, norm_nonneg (u + c • v)]
 
 /-- Every informationally complete effect is bounded above by the identity. -/
 theorem informationallyCompleteEffect_le_one

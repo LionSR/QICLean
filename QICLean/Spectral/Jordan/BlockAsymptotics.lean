@@ -56,7 +56,7 @@ private theorem div_pow_le_choose_cast (n k : ℕ) (hk : k ≤ n) :
           norm_num only [Nat.cast_add, Nat.cast_one]
           rw [div_le_div_iff₀ hksuccpos hkpos]
           have hkmR : (k : ℝ) ≤ m := by exact_mod_cast hkm
-          nlinarith
+          linarith
         have hpowratio :
             (((m + 1 : ℕ) : ℝ) / (k + 1 : ℕ)) ^ k ≤ ((m : ℝ) / k) ^ k := by
           gcongr

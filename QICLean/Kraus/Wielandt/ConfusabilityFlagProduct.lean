@@ -198,7 +198,7 @@ theorem finrank_krausMul_span_ge_of_flag_lastRank {ι : Type*} [Fintype ι]
   have hPeq : P.rank = M.rank := hPrank.trans (Matrix.finrank_range_mulVecLin M)
   have hstep : D + M.rank - 1 ≤ Module.finrank ℂ ((wordSpan K 1).map (LinearMap.mulRight ℂ M)) := by
     rw [hmap_eq]; rw [hPeq] at hident hV_le
-    zify [hDpos, hMpos, show 1 ≤ D + M.rank by omega] at hident hV_le ⊢; nlinarith
+    zify [hDpos, hMpos, show 1 ≤ D + M.rank by omega] at hident hV_le ⊢; linarith
   have hmono := Submodule.finrank_mono hM_le
   have hmul : (t - 1) * D + D = t * D := by
     zify [ht]; ring
@@ -249,7 +249,7 @@ theorem not_exists_sub_two_drop_flag_of_orth_confusabilitySpan (hD : 3 ≤ D)
         (∀ j : Fin (D - 2), j < i → Z *ᵥ x j = 0) ∧ Z *ᵥ x i ≠ 0 := by
   have hkr := two_mul_sub_one_le_krausRank_of_isPositivityImproving K hPI
   refine not_exists_flag_of_orth_confusabilitySpan K hPI (by omega) ?_
-  zify [show 2 ≤ D by omega, show 1 ≤ 2 * D by omega] at hkr ⊢; nlinarith
+  zify [show 2 ≤ D by omega, show 1 ≤ 2 * D by omega] at hkr ⊢; linarith
 
 /-! ### \(D = 6\) rank-\(4\) right-slice ceiling and kernel-restriction rank-\(1\) avoidance -/
 

@@ -189,7 +189,7 @@ theorem IsSpectralProjector.contract_between_cutoffs {K H : E →L[𝕜] E} {b :
     by_cases hj : h j ≤ η₀
     · have h1 := hK.one_le j hj
       have : 1 ≤ k j ^ 2 := one_le_pow₀ h1
-      nlinarith [sq_nonneg ‖b.repr t j‖]
+      nlinarith only [this]
     · rw [ht j hj, norm_zero]
       simp
   · rw [memTo] at hq

@@ -88,7 +88,7 @@ theorem rank_le_rank_map_of_injective_positive {D : ℕ}
       rw [he, finrank_span_psdConeFace_eq_rank_sq P hP] at heq
       exact heq
     exact heq' ▸ hdim
-  nlinarith
+  nlinarith only [hrank_sq]
 
 set_option linter.unusedFintypeInType false in
 /-- The rank inequality is independent of the choice of finite matrix index set. -/
@@ -209,7 +209,7 @@ theorem exists_root_choiRank_le_of_projected_semigroup {D : ℕ}
   have hs : 0 ≤ t / p := div_nonneg ht hpReal.le
   have hst : t / p ≤ t := by
     apply (div_le_iff₀ hpReal).mpr
-    nlinarith
+    nlinarith only [ht, hOne]
   let F := expSemigroup L (t / p) * P
   have hF : IsChannel F :=
     ⟨(hL (t / p) hs).cp.comp hP.cp, (hL (t / p) hs).tp.comp hP.tp⟩

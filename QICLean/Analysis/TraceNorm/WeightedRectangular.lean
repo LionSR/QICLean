@@ -135,7 +135,7 @@ theorem sum_sqrt_probability_mul_le_one
   have ham : ∀ i j, Real.sqrt (p i) * Real.sqrt (q j) ≤ (p i + q j) / 2 := by
     intro i j
     have hs := sq_nonneg (Real.sqrt (p i) - Real.sqrt (q j))
-    nlinarith [Real.sq_sqrt (hp i), Real.sq_sqrt (hq j)]
+    linarith [Real.sq_sqrt (hp i), Real.sq_sqrt (hq j)]
   calc
     (∑ i, ∑ j, Real.sqrt (p i) * Real.sqrt (q j) * a i j) ≤
         ∑ i, ∑ j, ((p i + q j) / 2) * a i j :=

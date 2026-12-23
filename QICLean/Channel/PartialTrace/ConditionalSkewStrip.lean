@@ -207,7 +207,7 @@ theorem norm_toLp_le_one_of_re_le {n : Type*} [Fintype n] {v : n → ℂ}
     (h : (star v ⬝ᵥ v).re ≤ 1) : ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ ≤ 1 := by
   have h2 := EuclideanSpace.norm_toLp_sq_eq_re v
   have := norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℂ n)
-  nlinarith
+  nlinarith only [h, h2]
 
 /-- One term of the matrix-unit expansion has modulus at most one. -/
 theorem norm_skew_term_le (hθ : star θ ⬝ᵥ θ = 1) {c : Matrix (P₀ × P₁) (P₀ × P₁) ℂ}

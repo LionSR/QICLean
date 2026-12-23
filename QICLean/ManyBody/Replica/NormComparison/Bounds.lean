@@ -292,7 +292,7 @@ theorem exists_sharp_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
     have h1 : 24 * (1 / 4 : ℝ) * K * (C₀ * B) * a ^ 2 ≤
         2 * (1 / 4) * (a * K) * (C' * (a * B)) := by
       have : 0 ≤ (K : ℝ) * B * a ^ 2 := by positivity
-      nlinarith
+      nlinarith only [hC', this]
     have h2 : -(2 * (1 / 4 : ℝ) * K * Real.log z) ≤
         2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
       have heq : 2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) =
@@ -300,7 +300,7 @@ theorem exists_sharp_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
       rw [heq]
       have h3 := mul_nonneg (mul_nonneg hK0 (abs_nonneg (Real.log z))) (sub_nonneg.mpr hC'1)
       have h4 := mul_le_mul_of_nonneg_left (neg_le_abs (Real.log z)) hK0
-      nlinarith
+      linarith
     have hsplit : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l +
         C' * (a * B + |Real.log z| / a)) = 2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
           2 * (1 / 4) * (a * K) * (C' * (a * B)) +

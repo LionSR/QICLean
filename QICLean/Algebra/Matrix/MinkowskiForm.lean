@@ -127,9 +127,9 @@ theorem minkowskiForm_neg_of_orth_timelike {u v : Fin 4 → ℝ}
     intro h0; rw [h0] at hu; nlinarith
   have hv_sp : 0 < v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2 := by
     by_contra hle
-    have hv1 : v 1 = 0 := by nlinarith
-    have hv2 : v 2 = 0 := by nlinarith
-    have hv3 : v 3 = 0 := by nlinarith
+    have hv1 : v 1 = 0 := by nlinarith only [hle]
+    have hv2 : v 2 = 0 := by nlinarith only [hle]
+    have hv3 : v 3 = 0 := by nlinarith only [hle]
     have hv0 : v 0 = 0 := by
       have : u 0 * v 0 = 0 := by rw [hv1, hv2, hv3] at huv; linarith
       exact (mul_eq_zero.mp this).resolve_left hu0
@@ -147,8 +147,7 @@ theorem minkowskiForm_neg_of_orth_timelike {u v : Fin 4 → ℝ}
       _ = _ := by ring
   have hpos : 0 < u 0 ^ 2 * (v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2 - v 0 ^ 2) := by
     rw [hlag]
-    nlinarith [sq_nonneg (u 1 * v 2 - u 2 * v 1), sq_nonneg (u 1 * v 3 - u 3 * v 1),
-      sq_nonneg (u 2 * v 3 - u 3 * v 2)]
+    nlinarith only [hu, hv_sp]
   have hpos' : 0 < v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2 - v 0 ^ 2 :=
     pos_of_mul_pos_right hpos (sq_nonneg (u 0))
   linarith
@@ -170,9 +169,9 @@ theorem not_exists_two_dim_nonneg {u v : Fin 4 → ℝ}
   have hu0' : u 0 = 0 := by linarith
   have hu_nn : 0 ≤ minkowskiForm u u := by simpa using hnn 1 0
   rw [minkowskiForm_eq, hu0'] at hu_nn
-  have hu1 : u 1 = 0 := by nlinarith
-  have hu2 : u 2 = 0 := by nlinarith
-  have hu3 : u 3 = 0 := by nlinarith
+  have hu1 : u 1 = 0 := by nlinarith only [hu_nn]
+  have hu2 : u 2 = 0 := by nlinarith only [hu_nn]
+  have hu3 : u 3 = 0 := by nlinarith only [hu_nn]
   have hu_zero : u = 0 := by ext i; fin_cases i <;> assumption
   have ⟨h1, _⟩ := hli 1 0 (by simp [hu_zero])
   exact one_ne_zero h1

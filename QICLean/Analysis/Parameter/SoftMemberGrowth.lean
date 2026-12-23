@@ -20,7 +20,7 @@ private theorem soft_half_le_log_one_add {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1
   refine le_trans ?_ (le_log_one_add_of_nonneg hx)
   apply (le_div_iff₀ (by positivity : 0 < x + 2)).mpr
   have h := mul_nonpos_of_nonneg_of_nonpos hx (show x - 2 ≤ 0 by linarith only [hx'])
-  nlinarith only [h]
+  linarith only [h]
 
 /-- Linearize the nested logarithm in the actual natural cluster order.
 The natural ceiling and lower cutoff together cost at most one. -/
@@ -146,7 +146,7 @@ private theorem soft_scale_le_log_four {μ L H : ℝ} (hμ : 0 < μ) (hL : 0 ≤
   have h₁ : 0 ≤ 3 / μ := by positivity
   have h₂ : 1 + (μ / (3 * L))⁻¹ ≤ (1 + 3 / μ) * (1 + L) := by
     rw [inv_div]
-    nlinarith only [h₁, hL, show 3 * L / μ = (3 / μ) * L by ring]
+    linarith only [h₁, hL, show 3 * L / μ = (3 / μ) * L by ring]
   apply hu.trans
   rw [mul_assoc, ← mul_pow]
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h₂ _) hH
@@ -190,14 +190,14 @@ theorem soft_member_bond_le_exp {r m k q : ℕ} (hr : 1 ≤ r) (hq : 1 ≤ q)
   have hlogq := log_nonneg (by exact_mod_cast hq : 1 ≤ (q : ℝ))
   have hlogB : log (B : ℝ) ≤ (6 + log q) * A * X ^ 40 := by
     rw [hform]
-    nlinarith only [log_le_sub_one_of_pos hr0, log_le_sub_one_of_pos (by norm_num : 0 < (2:ℝ)),
+    linarith only [log_le_sub_one_of_pos hr0, log_le_sub_one_of_pos (by norm_num : 0 < (2:ℝ)),
       log_le_sub_one_of_pos (by positivity : 0 < (m : ℝ) + 1), hrX, hmX, hAX,
       mul_le_mul_of_nonneg_right hrX hlogq]
   push_cast
   calc
     _ ≤ (2 * (K * X ^ 64)) * ((6 + log q) * A * X ^ 40) :=
       mul_le_mul (by linarith only [hkX]) hlogB (log_nonneg (by exact_mod_cast hB0 : 1 ≤ (B : ℝ)))
-        (by nlinarith only [hkX, (Nat.cast_nonneg k : (0:ℝ) ≤ k)])
+        (by linarith only [hkX, (Nat.cast_nonneg k : (0:ℝ) ≤ k)])
     _ = _ := by ring
 
 private theorem soft_member_costs {q u : ℕ} {g : ℝ} (hq : 2 ≤ q) (hu : 2 ≤ u)

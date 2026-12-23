@@ -92,7 +92,7 @@ private theorem buffered_spectral_norm_perturbation
   · dsimp only [delta, n]
     rw [show c + w - c + xi = w + xi by ring,
       div_mul_cancel₀ _ (pow_ne_zero 2 (ne_of_gt (add_pos hw hxi)))]
-    nlinarith only []
+    linarith only []
 
 /-- A global norm approximation gives both directed buffered low-energy comparisons.
 The loss depends on the original matrix and the error budget, before the approximant.

@@ -103,7 +103,7 @@ private theorem lowerCollatzWielandtSet_le_upperCollatzWielandtSet
   rw [Complex.mul_re] at hprod_re_nonneg
   norm_num at hprod_re_nonneg
   norm_num at htrace_re_pos
-  nlinarith
+  nlinarith only [htrace_re_pos, hprod_re_nonneg]
 
 /-- **Pointwise Collatz--Wielandt inequality.** For a nonzero positive
 semidefinite matrix, the functional in Wolf Equation (6.29) is at most the
@@ -872,7 +872,7 @@ theorem perron_le_upperCollatzWielandtFeasible [NeZero D]
   rw [Complex.mul_re] at hgap_re_nonneg
   norm_num at hgap_re_nonneg
   norm_num at htrace_re_pos
-  nlinarith
+  nlinarith only [htrace_re_pos, hgap_re_nonneg]
 
 /-- **Wolf Theorem 6.3(1), corrected global form.**  For an irreducible
 positive map, the maximum of the lower Collatz--Wielandt feasible values and

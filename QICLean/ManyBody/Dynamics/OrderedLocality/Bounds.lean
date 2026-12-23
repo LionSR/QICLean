@@ -115,7 +115,7 @@ private theorem orderedNorm_differenceOp_KR_le
         refine Real.exp_le_exp.mpr ?_
         have hcast : (siteRegionDist A y₀ : ℝ) ≤ (regionDist A Z : ℝ) + (r_H : ℝ) := by
           exact_mod_cast hdist_y
-        nlinarith
+        nlinarith only [hμ_nn, hcast]
       have hsingle : ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y₀ : ℝ))) ≤
           ∑ y ∈ C,
             if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0 := by
@@ -539,9 +539,9 @@ theorem log_orderedNorm_pieceEvolution_le_linear
     have h4 : (boxBoundary A).card * v ≤ localityPrefactor D d r_H * (boxBoundary A).card * v := by
       have hnn : 0 ≤ ((boxBoundary A).card : ℝ) * v := by
         have hv_nn : 0 ≤ v := mul_nonneg (by linarith [one_le_localityVelocityFactor D d r_H])
-          (by nlinarith)
+          (by nlinarith only [hJ, hβ])
         positivity
-      nlinarith
+      nlinarith only [hC_nn, hC0, h3]
     have := mul_le_mul_of_nonneg_right (h3.trans h4) ht
     linarith
   exact (Real.log_le_iff_le_exp hord_pos).mpr (hord_le.trans (Real.exp_le_exp.mpr hC_le))

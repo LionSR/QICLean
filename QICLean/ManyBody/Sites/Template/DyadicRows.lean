@@ -85,7 +85,7 @@ private theorem quotient_near (a u z : ℤ) (hu : 0 < u)
     nlinarith
   · by_contra hz
     have : a / u + 3 ≤ z := by omega
-    nlinarith
+    nlinarith only [h, hhi, hz]
 
 private theorem mixed_interior_columns {Ctpl : ℝ} {n s₀ : ℕ}
     (T : Template Ctpl n s₀) (i : Fin T.pieceCount) (r k : ℕ) (z : ℤ × ℤ)
@@ -204,7 +204,7 @@ theorem Template.card_mixedDyadicIndices_sample_dilation_le {Ctpl : ℝ} {n s₀
           change z.2 * u ≤ y at hy₀
           change y < z.2 * u + u at hy₁
           change lo ≤ y ∧ y ≤ hi
-          constructor <;> nlinarith
+          constructor <;> nlinarith only [hu, hzstrict, hlo, hy₀, hhi, hy₁]
         have hbase := hrows (z.2 * 2 ^ k) le_rfl (by
           change z.2 * u < z.2 * u + u
           omega)
@@ -245,7 +245,7 @@ theorem Template.card_mixedDyadicIndices_sample_dilation_le {Ctpl : ℝ} {n s₀
     have hfinal : u * ((mixedDyadicIndices (ambientDilation (T.sample i) r) k).card : ℤ) ≤
         24 * ((s₀ : ℤ) + r + u) := by
       have hm := mul_le_mul_of_nonneg_left hcountZ (le_of_lt hu)
-      nlinarith
+      linarith
     dsimp only [u] at hfinal
     exact_mod_cast hfinal
   · have he := Finset.not_nonempty_iff_eq_empty.mp hne

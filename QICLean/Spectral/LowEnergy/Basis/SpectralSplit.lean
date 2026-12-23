@@ -306,7 +306,7 @@ theorem le_sqrt_mul_of_le_spread {x ρ C f : ℝ} (hx : 0 ≤ x) (hC : 0 ≤ C)
     x ≤ Real.sqrt C * f := by
   have hsq : x ^ 2 ≤ (Real.sqrt C * f) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt hC]
-    nlinarith [mul_le_mul_of_nonneg_right hspread hx]
+    linarith [mul_le_mul_of_nonneg_right hspread hx]
   exact (pow_le_pow_iff_left₀ hx (mul_nonneg (Real.sqrt_nonneg _) hf) two_ne_zero).mp hsq
 
 /-- The triangle inequality preserves exponential decay through the anchor of a split.
@@ -351,13 +351,13 @@ theorem norm_commutator_compression_le_exp {A ι : Type*} [NormedRing A]
   have hwk := hw k
   have hdecay : Real.exp (-(γ * dist i k)) ≤ Real.exp (-(γ * dist i k) / 2) := by
     apply Real.exp_le_exp.mpr
-    nlinarith [mul_nonneg hγ (dist_nonneg (x := i) (y := k))]
+    linarith [mul_nonneg hγ (dist_nonneg (x := i) (y := k))]
   have hc := (hcomm i k).trans
     (mul_le_mul_of_nonneg_left hdecay (by positivity : 0 ≤ C * w i * w k))
   have h1 := hprod i k
   have h2 := hprod k i
   rw [dist_comm k i] at h2
-  exact (norm_commutator_compression_le P (B i) (B k) hPP hP).trans (by nlinarith)
+  exact (norm_commutator_compression_le P (B i) (B k) hPP hP).trans (by linarith)
 
 /-- An adjacent gap is at least the total spread divided by the number of gaps.
 Hastings, arXiv:cond-mat/0508554v3, lines 1698–1708. -/
@@ -592,7 +592,7 @@ theorem exists_selfAdjoint_spectral_split [FiniteDimensional ℂ E]
       _ ≤ (s.card : ℝ) * (sᶜ.card : ℝ) * (‖A * B - B * A‖ / ((r 0 - r (Fin.last n)) / n)) := hb
       _ ≤ (n : ℝ) ^ 2 * (‖A * B - B * A‖ / ((r 0 - r (Fin.last n)) / n)) := by
         gcongr
-        nlinarith [mul_le_mul hs hsc (Nat.cast_nonneg sᶜ.card) (Nat.cast_nonneg n)]
+        linarith [mul_le_mul hs hsc (Nat.cast_nonneg sᶜ.card) (Nat.cast_nonneg n)]
       _ = _ := by
         dsimp only [r]
         field_simp
@@ -737,7 +737,7 @@ theorem norm_commutator_compression_le_kernel {A ι : Type*} [NormedRing A]
   have h1 := hprod i k
   have h2 := hprod k i
   rw [hsymm k i] at h2
-  exact (norm_commutator_compression_le P (B i) (B k) hPP hP).trans (by nlinarith)
+  exact (norm_commutator_compression_le P (B i) (B k) hPP hP).trans (by linarith)
 
 end LowEnergyBasis
 

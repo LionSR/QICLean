@@ -261,8 +261,7 @@ theorem transProb_eq_one_iff (p q : ℙ ℂ (EuclideanSpace ℂ (Fin N))) :
     have hnorm : ‖(inner ℂ p.rep q.rep : ℂ)‖ = ‖p.rep‖ * ‖q.rep‖ := by
       have hsq : ‖(inner ℂ p.rep q.rep : ℂ)‖ ^ 2 = (‖p.rep‖ * ‖q.rep‖) ^ 2 := by
         rw [h]; ring
-      nlinarith [norm_nonneg (inner ℂ p.rep q.rep : ℂ),
-        mul_nonneg hpn.le hqn.le, hsq]
+      nlinarith only [h, norm_nonneg (inner ℂ p.rep q.rep : ℂ), mul_nonneg hpn.le hqn.le]
     obtain ⟨r, hr0, hr⟩ := (norm_inner_eq_norm_iff hp hq).mp hnorm
     -- q.rep = r • p.rep with r ≠ 0 ⇒ mk q.rep = mk p.rep ⇒ p = q
     have hmk : Projectivization.mk ℂ q.rep hq = Projectivization.mk ℂ p.rep hp :=

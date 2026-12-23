@@ -226,7 +226,7 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
     have h1 : 1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ≤
         (1 + Kb * L) * R ^ 2 := by
       have : Kb * L * R ^ 2 = Kb * L * ((r₀ : ℝ) + 1) ^ 2 := rfl
-      nlinarith [mul_nonneg hKb hL]
+      linarith [mul_nonneg hKb hL]
     calc (1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card)) ^ 2
         ≤ ((1 + Kb * L) * R ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
       _ = (1 + Kb * L) ^ 2 * R ^ 4 := by ring
@@ -251,7 +251,7 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
         Real.log (Real.exp 1 * (q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ^ 2
       ≤ 1 + K * b * R ^ 6 := by linarith
     _ ≤ max 1 K * R ^ 6 + max 1 K * b * R ^ 6 := by
-        have : (1 : ℝ) ≤ max 1 K * R ^ 6 := by nlinarith
+        have : (1 : ℝ) ≤ max 1 K * R ^ 6 := by nlinarith only [hR6, hM1]
         have : K * b * R ^ 6 ≤ max 1 K * b * R ^ 6 := by gcongr
         linarith
     _ = max 1 K * (1 + b) * R ^ 6 := by ring
@@ -271,10 +271,10 @@ theorem le_of_cutBudget_le {C C₁ C₂ B n D b : ℝ} (hC : 0 ≤ C) (hC₁ : 0
     have h1 := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ C₁ * L ^ 2)
     have h2 : 2 ≤ 2 / Real.log 2 ^ 2 * L ^ 2 := by
       rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-      nlinarith [pow_le_pow_left₀ hl2.le hL2 2]
-    nlinarith
-  have hnD : 1 ≤ n * D := by nlinarith
-  have hb' : 1 + b ≤ (1 + C₂) * (n * D) := by nlinarith
+      linarith [pow_le_pow_left₀ hl2.le hL2 2]
+    linarith
+  have hnD : 1 ≤ n * D := by nlinarith only [hn, hD]
+  have hb' : 1 + b ≤ (1 + C₂) * (n * D) := by linarith
   refine hB.trans ?_
   calc C * (1 + b) * (((⌈C₁ * L ^ 2⌉₊ : ℕ) : ℝ) + 1) ^ 6
       ≤ C * ((1 + C₂) * (n * D)) * ((C₁ + 2 / Real.log 2 ^ 2) * L ^ 2) ^ 6 := by

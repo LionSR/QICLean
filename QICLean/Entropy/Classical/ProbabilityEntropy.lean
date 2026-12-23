@@ -162,7 +162,7 @@ theorem gibbs_core (p q : n → ℝ) (P : n → n → ℝ)
         rwa [show p i * (q j / p i - 1) = q j - p i by
           rw [mul_sub, mul_one, mul_div_cancel₀ _ hpi.ne']] at h
       have hmul := mul_le_mul_of_nonneg_left hkey (hP_nonneg i j)
-      nlinarith [hmul]
+      linarith [hmul]
   refine le_trans ?_ (Finset.sum_le_sum fun i _ => hterm i)
   -- The lower bound sums to `∑ⱼ qⱼ − ∑ᵢ pᵢ = 0`.
   rw [doubly_stochastic_telescope p q P hp_sum hq_sum hP_row hP_col]
@@ -209,7 +209,7 @@ theorem gibbs_core_eq (p q : n → ℝ) (P : n → n → ℝ)
         rwa [show p i * (q j / p i - 1) = q j - p i by
           rw [mul_sub, mul_one, mul_div_cancel₀ _ hpi.ne']] at h
       have hmul := mul_le_mul_of_nonneg_left hkey (hP_nonneg i j)
-      nlinarith [hmul]
+      linarith [hmul]
   have hsum_zero : ∑ i, ∑ j, s i j = 0 := by
     have hexpand : ∑ i, ∑ j, s i j
         = (∑ i, ∑ j, p i * P i j * Real.log (p i)

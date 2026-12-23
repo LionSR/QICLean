@@ -437,7 +437,7 @@ theorem IsPositiveMap.map_one_eq_one_of_tracePreserving_of_isSchwarzMap
     Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero,
     sub_zero] at hTraceScalarRe
   have hr : r = 1 := by
-    nlinarith
+    nlinarith only [hDpos, hTraceScalarRe]
   change B = 1
   simp only [hBr, hr, Complex.ofReal_one, one_smul]
 

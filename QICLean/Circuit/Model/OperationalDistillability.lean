@@ -465,11 +465,11 @@ private theorem exists_twoQubit_finiteRoundLOCC_traceNorm_lt_of_isFiniteCopyDist
   have hδ_le_half : δ ≤ 1 / 2 := min_le_right _ _
   have hδ_le_eps : δ ≤ ε / 4 := min_le_left _ _
   set c : ℝ := 1 - δ ^ 2
-  have hc : c < 1 := by nlinarith [sq_pos_of_pos hδ_pos]
+  have hc : c < 1 := by linarith [sq_pos_of_pos hδ_pos]
   obtain ⟨M, hM, circ, succ, decSucc, p, f, hTP, hp_pos, hp_le, hf_gt, hf_le, hsucc⟩ :=
     exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable hρ hρtr hN_dist hc
   have hf_pos : 0 < f := by
-    have : (0 : ℝ) < 1 - δ ^ 2 := by nlinarith
+    have : (0 : ℝ) < 1 - δ ^ 2 := by nlinarith only [hδ_pos, hδ_le_half]
     linarith
   have hq_nonneg : 0 ≤ 1 - p := by linarith
   have hq_lt_one : 1 - p < 1 := by linarith

@@ -730,7 +730,7 @@ private theorem not_isQCccAsymptoticConversion_of_approx_bound {d c : ℕ} [NeZe
   have hpow_le : (d : ℝ) ^ (N - 1) ≤ (d : ℝ) ^ (c * (k + 1) * ℓ) := by
     have hstep : (d : ℝ) ^ (N - 1) ≤ (1 / 2 : ℝ) * (d : ℝ) ^ N := by
       conv_rhs => rw [show N = (N - 1) + 1 by omega, pow_succ]
-      nlinarith [pow_nonneg (show (0 : ℝ) ≤ d by positivity) (N - 1)]
+      nlinarith only [hd_ge2, pow_nonneg (show (0 : ℝ) ≤ d by positivity) (N - 1)]
     have hmid : (1 / 2 : ℝ) * (d : ℝ) ^ N ≤ (1 - ε N) * ((d ^ N : ℕ) : ℝ) := by
       push_cast; gcongr; linarith
     have hmono : (d : ℝ) ^ (c * k * ℓ) ≤ (d : ℝ) ^ (c * (k + 1) * ℓ) := by

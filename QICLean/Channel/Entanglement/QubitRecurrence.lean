@@ -167,6 +167,25 @@ private def xMatrix (s r u v : ℂ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) �
     | (1, 0), (0, 1) => v
     | _, _ => 0
 
+/-- Entries of a product conjugation `(U ⊗ V) · (U ⊗ V)ᴴ` of an X-shaped matrix. -/
+private theorem kronecker_conj_xMatrix_apply (U V : Matrix (Fin 2) (Fin 2) ℂ) (s r u v : ℂ)
+    (i j k l : Fin 2) :
+    ((U ⊗ₖ V) * xMatrix s r u v * (U ⊗ₖ V)ᴴ) (i, j) (k, l) =
+      s * (U i 0 * V j 0 * star (U k 0 * V l 0) + U i 1 * V j 1 * star (U k 1 * V l 1)) +
+        r * (U i 0 * V j 1 * star (U k 0 * V l 1) + U i 1 * V j 0 * star (U k 1 * V l 0)) +
+        u * (U i 0 * V j 0 * star (U k 1 * V l 1) + U i 1 * V j 1 * star (U k 0 * V l 0)) +
+        v * (U i 0 * V j 1 * star (U k 1 * V l 0) + U i 1 * V j 0 * star (U k 0 * V l 1)) := by
+  have hrow (p : Fin 2 × Fin 2) : ((U ⊗ₖ V) * xMatrix s r u v) (i, j) p =
+      U i 0 * V j 0 * xMatrix s r u v (0, 0) p + U i 0 * V j 1 * xMatrix s r u v (0, 1) p +
+        (U i 1 * V j 0 * xMatrix s r u v (1, 0) p + U i 1 * V j 1 * xMatrix s r u v (1, 1) p) := by
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
+      Matrix.kroneckerMap_apply]
+  rw [Matrix.mul_apply]
+  simp only [Fintype.sum_prod_type, Fin.sum_univ_two, hrow, Matrix.conjTranspose_apply,
+    Matrix.kroneckerMap_apply]
+  simp only [xMatrix, Matrix.of_apply]
+  ring
+
 /-- The 4-element Pauli twirl projects any two-qubit matrix onto the X-shaped subspace. -/
 private theorem pauliTwirl_map_eq (σ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     pauliTwirl.map σ =
@@ -194,10 +213,9 @@ private theorem tetraTwirl_map_xMatrix (s r u v : ℂ) :
   rw [SeparableOperation.map_apply, Matrix.sum_apply]
   change (∑ m : Fin 3, _) = _
   rw [Fin.sum_univ_three]
-  simp only [tetraTwirl, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    Matrix.map_apply, Fintype.sum_prod_type, Fin.sum_univ_two, tetraMatrix, xMatrix,
-    Matrix.of_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
-    Matrix.one_apply, omegaProj_two_apply]
+  simp only [tetraTwirl, kronecker_conj_xMatrix_apply, Matrix.map_apply, tetraMatrix,
+    Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
+    omegaProj_two_apply]
   have hI3 : Complex.I ^ 3 = -Complex.I := by
     rw [pow_succ, Complex.I_sq]; ring
   have hI4 : Complex.I ^ 4 = 1 := by

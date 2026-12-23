@@ -141,7 +141,7 @@ private theorem haExponent_add_eq_iff (a b c e : Fin d) :
       have hz :
           (2 : ℤ) * (haExponent a + haExponent b) =
             2 * (haExponent c + haExponent e) := by exact_mod_cast congrArg (2 * ·) h
-      nlinarith [htwo a, htwo b, htwo c, htwo e]
+      linarith [htwo a, htwo b, htwo c, htwo e]
     have hp :
         3 ^ (a : ℕ) + 3 ^ (b : ℕ) =
           3 ^ (c : ℕ) + 3 ^ (e : ℕ) := by exact_mod_cast hpz

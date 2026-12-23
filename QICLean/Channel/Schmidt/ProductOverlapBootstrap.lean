@@ -228,11 +228,11 @@ private theorem overlap_scalar_bootstrap
   have hden : 0 < (D : ℝ) * (1 - δ) := mul_pos hDpos (sub_pos.mpr hδ)
   constructor
   · apply (div_le_iff₀ hden).2
-    nlinarith only [hbootstrap]
+    linarith only [hbootstrap]
   · have hmul : (D : ℝ) * δ * (1 - x) ≤ (1 / 2 : ℝ) * (1 - x) :=
       mul_le_mul_of_nonneg_right htradeoff (sub_nonneg.mpr hx1)
     have hh : (1 / 2 : ℝ) ≤ (D : ℝ) * x := by
-      nlinarith only [hbootstrap, hmul, hx0]
+      linarith only [hbootstrap, hmul, hx0]
     apply (div_le_iff₀ (by positivity : 0 < 2 * (D : ℝ))).2
     nlinarith only [hh]
 
@@ -405,7 +405,7 @@ theorem schmidtRank_le_one_of_operatorSchmidtRank_le_one
     exists_unit_rank_one_overlap_bootstrap K Γ hΓ hfix hperp hrank
   simp only [Nat.cast_one, one_mul] at hbootstrap
   have hfactor : (1 - δ) * (1 - ‖⟪Γ, φ⟫_ℂ‖ ^ 2) ≤ (1 - δ) * 0 := by
-    nlinarith only [hbootstrap]
+    linarith only [hbootstrap]
   have hxge : 1 ≤ ‖⟪Γ, φ⟫_ℂ‖ ^ 2 :=
     sub_nonpos.mp (le_of_mul_le_mul_left hfactor (sub_pos.mpr hδ))
   have hres : ‖φ - ⟪Γ, φ⟫_ℂ • Γ‖ ^ 2 = 0 :=

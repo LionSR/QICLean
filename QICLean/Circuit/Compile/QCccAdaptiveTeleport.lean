@@ -217,14 +217,14 @@ def siteWireConfigEquiv (W : ℕ) (w₂ : Fin W) (X : Fin N → Type) :
       simp only [↓reduceDIte]; exact cast_cast _ _ _
     · simp only [h, ↓reduceDIte]
       have : Subsingleton (siteWire W w₂ X p) := by
-        unfold siteWire; simp only [h, ↓reduceIte]; exact inferInstanceAs (Subsingleton PUnit)
+        unfold siteWire; simp only [h, ↓reduceIte]; exact instSubsingletonPUnit
       exact Subsingleton.elim _ _
   right_inv g := funext fun i ↦ by simp only [↓reduceDIte]; exact cast_cast _ _ _
 
 theorem card_siteWire_ne {w₂ : Fin W} (X : Fin N → Type)
     {p : Fin N × Fin W} (hp : p.2 ≠ w₂) : Nat.card (siteWire W w₂ X p) = 1 := by
   have : Subsingleton (siteWire W w₂ X p) := by
-    unfold siteWire; simp only [hp, ↓reduceIte]; exact inferInstanceAs (Subsingleton PUnit)
+    unfold siteWire; simp only [hp, ↓reduceIte]; exact instSubsingletonPUnit
   have : Nonempty (siteWire W w₂ X p) := by
     unfold siteWire; simp only [hp, ↓reduceIte]; exact ⟨PUnit.unit⟩
   exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
@@ -251,7 +251,7 @@ private def siteWireCellEquiv (w₂ : Fin W) (X : Fin N → Type) (i : Fin N) :
     · subst h; simp only [↓reduceDIte]; exact cast_cast _ _ _
     · simp only [h, ↓reduceDIte]
       have : Subsingleton (siteWire W w₂ X (j, w)) := by
-        unfold siteWire; simp only [h, ↓reduceIte]; exact inferInstanceAs (Subsingleton PUnit)
+        unfold siteWire; simp only [h, ↓reduceIte]; exact instSubsingletonPUnit
       exact Subsingleton.elim _ _
   right_inv x := by simp only [↓reduceDIte]; exact cast_cast _ _ _
 
@@ -593,7 +593,7 @@ theorem exists_qudits_to_siteWire {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
             rw [← hinj, cast_cast, cast_eq]
           · have : Subsingleton (siteWire W w₂ X (i, w)) := by
               unfold siteWire; simp only [hw, ↓reduceIte]
-              exact inferInstanceAs (Subsingleton PUnit)
+              exact instSubsingletonPUnit
             exact Subsingleton.elim _ _
         · intro h i; subst h; funext ⟨⟨j, w⟩, hp⟩
           have hj : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1

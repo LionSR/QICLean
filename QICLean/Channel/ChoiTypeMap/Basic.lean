@@ -191,9 +191,9 @@ theorem choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one
             ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2 = 0 := by
       simpa [a, choiTypeRankOneWeight] using hi
     have hfirst_zero : ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 = 0 := by
-      nlinarith
+      linarith
     have hnormsq_zero : ‖v i‖ ^ 2 = 0 := by
-      nlinarith [hfirst_zero, hdn_pos, sq_nonneg (‖v i‖)]
+      nlinarith only [hsum_nonneg, hsum_eq, hdn_pos]
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hnormsq_zero)
   have hdiag :
       (diagonal (fun i => (a i : ℂ)) - vecMulVec v (star v)).PosSemidef :=
@@ -252,7 +252,7 @@ private theorem perm_reciprocal_term_le {T a b : ℝ} (ha : 0 ≤ a)
     rw [hnum]
     positivity
   · rw [div_le_div_iff₀ hpos (by positivity)]
-    nlinarith [mul_nonneg (sq_nonneg (a - b)) (sub_nonneg.2 hpair)]
+    linarith [mul_nonneg (sq_nonneg (a - b)) (sub_nonneg.2 hpair)]
 
 /-- **The permutation reciprocal inequality.**  For nonnegative reals `x` with
 total mass \(T=\sum_j x_j\) and any permutation \(\sigma\),

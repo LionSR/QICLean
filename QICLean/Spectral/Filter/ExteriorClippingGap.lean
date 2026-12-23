@@ -440,16 +440,16 @@ namespace Matrix
 high-energy norm at most `g/32`. Auxiliary scalar estimate for AKLV,
 Theorem 6.1(a). -/
 private theorem high_norm_le_gap_div_thirtyTwo (e g t q E : ℝ)
-    (he : 0 ≤ e) (hg : 0 < g) (hq : 0 ≤ q)
+    (he : 0 ≤ e) (hg : 0 < g) (_hq : 0 ≤ q)
     (hcut : 1024 * (e + g) ≤ t * g ^ 2)
     (hmass : t * q ^ 2 ≤ E) (hE : E ≤ e + g / 2) : q ≤ g / 32 := by
   have hep : 0 < e + g := by linarith
   have h1 := mul_le_mul_of_nonneg_right hcut (sq_nonneg q)
   have h2 := mul_le_mul_of_nonneg_right (hmass.trans hE) (sq_nonneg g)
   have hsq : (e + g) * (1024 * q ^ 2) ≤ (e + g) * g ^ 2 := by
-    nlinarith [mul_nonneg (sq_nonneg g) hg.le]
+    linarith [mul_nonneg (sq_nonneg g) hg.le]
   have hsq' := le_of_mul_le_mul_left hsq hep
-  nlinarith
+  nlinarith only [hg, hsq']
 
 /-- Every vector orthogonal to the original ground vector has clipped
 energy at least `e+g/2` times its squared norm. This is the variational
@@ -507,13 +507,13 @@ theorem orthogonal_clipped_energy_ge
     L N R A hL hN hR hA hLN hLR hNR hAcap t ht x hx
   have hmul := mul_le_mul_of_nonneg_left hover2 hg.le
   have hnecessary : g ≤ g / 2 + 4 * q + (e + 2 * g) * q ^ 2 := by
-    nlinarith
+    linarith
   have hcoef : (e + 2 * g) * q ^ 2 ≤ 8 * q ^ 2 :=
     mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg q)
   have hq0 : 0 ≤ q := norm_nonneg _
   have hq2 : q ^ 2 ≤ g / 1024 := by
-    nlinarith [sq_nonneg (g / 32 - q)]
-  nlinarith
+    nlinarith only [he0, he6, hg, hg1, hcut, hnot, hmass, hq, hG, hproj, hmul]
+  linarith
 
 /-- A lower bound `e+g/2` on the clipped energy orthogonal to the original
 ground vector gives the clipped Hamiltonian a unit ground vector of energy at
@@ -611,7 +611,7 @@ private theorem boundary_cross_le (g p q : ℝ) (hg : 0 < g) :
   have hcancel : (2 * g) * ((g / 2) * p ^ 2 + (8 / g) * q ^ 2) =
       g ^ 2 * p ^ 2 + 16 * q ^ 2 := by field_simp; ring
   rw [hcancel]
-  nlinarith [sq_nonneg (g * p - 4 * q)]
+  linarith [sq_nonneg (g * p - 4 * q)]
 
 /-- Retaining the high-energy diagonal gives the excited-energy threshold `e + g/2` at cutoff
 `e + 3g/2 + 8/g`. Refinement of AKLV, arXiv:1301.1162v1, Theorem 6.1(a). -/
@@ -669,7 +669,7 @@ theorem orthogonal_clipped_energy_ge_of_inverse_gap_cutoff
     have h := hgap p
     rw [hlow] at h
     have hmul := mul_le_mul_of_nonneg_left hover hg.le
-    nlinarith
+    linarith
   have hhighenergy : t * ‖q‖ ^ 2 ≤ (⟪q, ι K q⟫_ℂ).re := by
     have h := Matrix.cutoff_mul_sq_norm_highProjection_le_energy
       L N R A hL hN hR hA hLN hLR hNR t ht q
@@ -717,7 +717,7 @@ theorem orthogonal_clipped_energy_ge_of_inverse_gap_cutoff
   have hcrossbudget := boundary_cross_le g ‖p‖ ‖q‖ hg
   have hcutbudget := mul_le_mul_of_nonneg_right hcut (sq_nonneg ‖q‖)
   rw [hnorm, henergy]
-  nlinarith
+  linarith
 
 /-- The clipped Hamiltonian has a unit ground vector, and all directions orthogonal to it have
 energy at least `e + g/2`, at the inverse-gap cutoff `e + 3g/2 + 8/g`.

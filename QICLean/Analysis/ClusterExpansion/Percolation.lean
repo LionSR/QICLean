@@ -99,7 +99,7 @@ private theorem pow_succ_add_mul_le {s a : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a) (m
         ≤ (s + a) * (s ^ (m + 1) + (m + 1) * a * s ^ m) := by
           push_cast
           rw [pow_succ s (m + 1), pow_succ s m]
-          nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) h2]
+          linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) h2]
       _ ≤ (s + a) * (s + a) ^ (m + 1) := by gcongr
       _ = (s + a) ^ (m + 1 + 1) := by ring
 
@@ -510,7 +510,7 @@ theorem exp_neg_floor_div_le {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hR0 : 0 < R)
         refine Real.exp_le_exp.2 ?_
         rw [div_inv_eq_mul, show lproj / (2 * R / L) = L * (lproj / (2 * R)) by
           field_simp]
-        nlinarith [mul_le_mul_of_nonneg_left hfl.le hL0.le]
+        linarith [mul_le_mul_of_nonneg_left hfl.le hL0.le]
     _ = r⁻¹ * Real.exp (-(lproj / (2 * R / L))) := by rw [Real.exp_add, ← hE]
 
 open Classical in

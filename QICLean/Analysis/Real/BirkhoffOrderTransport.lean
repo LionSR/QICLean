@@ -73,7 +73,7 @@ theorem exists_birkhoff_order_sandwich (C : ProperCone ℝ E)
   have hLU : L ≤ U := by
     dsimp only [L, U]
     apply (div_le_div_iff₀ (by positivity : 0 < 1 + α) (by positivity : 0 < 1 + β)).2
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hmM) (sub_nonneg.mpr hαβ)]
+    linarith only [mul_nonneg (sub_nonneg.mpr hmM) (sub_nonneg.mpr hαβ)]
   obtain ⟨hLo, hHi⟩ := C.birkhoff_endpoints_mem_of_residual_order hα.le hβ.le hl hu
   exact ⟨L, U, hL, hLU, hLo, hHi, Real.birkhoff_endpoint_log_ratio_le hα hαβ hm hmM hΔ⟩
 

@@ -438,7 +438,7 @@ private lemma integrable_of_integrable_sq [IsFiniteMeasure μ] {Y : Ω → Matri
     rw [sq]
     exact hω.isSelfAdjoint.norm_mul_self
   rw [Pi.add_apply, hsq]
-  nlinarith [sq_nonneg (‖Y ω‖ - 1 / 2)]
+  linarith [sq_nonneg (‖Y ω‖ - 1 / 2)]
 
 /-- **One-sided trace moment generating function bound** (Tropp 2012, Lemma 6.7 with Lemma 3.4
 and the proof of Corollary 3.7). Let `Y_k` be independent random matrices, almost surely

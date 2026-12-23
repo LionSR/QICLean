@@ -146,7 +146,7 @@ private theorem isHermitian_idem_diag_mem_unitInterval {n : Type*} [Fintype n]
     have hnormsq : Complex.normSq (Q i i) = (Q i i).re ^ 2 := by
       rw [Complex.normSq_apply, him]; ring
     rw [hnormsq] at hsingle
-    nlinarith [hsingle, hpos]
+    nlinarith only [hsingle]
 
 namespace Matrix.IsHermitian
 

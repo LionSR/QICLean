@@ -126,13 +126,13 @@ theorem iterate_depth_le
     have hL : Real.log (Real.log S) ≤ Real.log (Real.log (S + Real.exp 1)) :=
       Real.log_le_log hlogS (Real.log_le_log hS (by linarith [Real.exp_pos 1]))
     have key : (n : ℝ) * -Real.log ρ ≤ (|a| + 1) * (1 + Real.log (Real.log (S + Real.exp 1))) := by
-      nlinarith [neg_abs_le a, abs_nonneg a, mul_nonneg (abs_nonneg a) hL0]
+      linarith [neg_abs_le a, abs_nonneg a, mul_nonneg (abs_nonneg a) hL0]
     have hn : (n : ℝ) ≤ A + A * Real.log (Real.log (S + Real.exp 1)) := by
       calc (n : ℝ) ≤ (|a| + 1) * (1 + Real.log (Real.log (S + Real.exp 1))) / -Real.log ρ :=
             (le_div_iff₀ hc).mpr key
         _ = A + A * Real.log (Real.log (S + Real.exp 1)) := by rw [hA]; ring
     push_cast
-    nlinarith
+    linarith
 
 /-- **Depth of a power-contracting recursion.** If `0 < f u ≤ u ^ ρ` for every
 `u ≥ S_*`, with `0 < ρ < 1` and `S_* > 1`, then there is a constant `C > 0` such
@@ -197,7 +197,7 @@ theorem sum_pow_le_iterateGenerationCountConstant
       _ ≤ B ^ (m + 1) := by
           rw [geom_sum_eq (by linarith : B ≠ 1), div_le_iff₀ (by linarith)]
           have : (0 : ℝ) ≤ B ^ (m + 1) := by positivity
-          nlinarith
+          nlinarith only [hb, this]
   have hmC : ((m : ℝ) + 1) ≤ (C₁ + 1) + C₁ * Real.log x := by
     have := hdepth S hS m hm
     linarith

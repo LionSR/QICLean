@@ -82,18 +82,18 @@ private lemma rank_arith_succShot_ge_four {x y w : ℕ} (hxpos : 1 ≤ x) (hypos
   have hx4 : 4 ≤ x := by
     by_contra hlt
     rw [show x - 3 = 0 by omega, zero_mul, add_zero] at hineq
-    zify [hxpos, hypos] at hineq; nlinarith
+    zify [hxpos, hypos] at hineq; linarith
   have hy4 : 4 ≤ y := by
     by_contra hlt
     rw [show y - 3 = 0 by omega, mul_zero, add_zero] at hineq
-    zify [hxpos, hypos] at hineq; nlinarith
+    zify [hxpos, hypos] at hineq; linarith
   set a : ℕ := x - 4; set b : ℕ := y - 4
   have hquad : 6 ≤ a * b := by
     zify [show 1 ≤ x by omega, show 1 ≤ y by omega, show 3 ≤ x by omega,
       show 3 ≤ y by omega] at hineq
     have ha' : (a : ℤ) = (x : ℤ) - 4 := by omega
     have hb' : (b : ℤ) = (y : ℤ) - 4 := by omega
-    zify; rw [ha', hb']; nlinarith
+    zify; rw [ha', hb']; linarith
   have ha1 : 1 ≤ a := by by_contra h0; rw [show a = 0 by omega, zero_mul] at hquad; omega
   have hb1 : 1 ≤ b := by by_contra h0; rw [show b = 0 by omega, mul_zero] at hquad; omega
   have hmax : 7 ≤ max x y := by
@@ -105,17 +105,17 @@ private lemma rank_arith_succShot_ge_four {x y w : ℕ} (hxpos : 1 ≤ x) (hypos
   have hsum : 13 ≤ x + y := by
     by_contra hlt
     have hsq : (a + b) ^ 2 ≤ 4 ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by zify; nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
+    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by zify; linarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
     omega
   have hprod : 42 ≤ x * y := by
     have hx : x = a + 4 := by omega
     have hy : y = b + 4 := by omega
     have hab : 5 ≤ a + b := by omega
-    rw [hx, hy]; nlinarith
+    rw [hx, hy]; linarith
   have hw12 : 12 ≤ w := by
     zify [hxpos, hypos] at hcod
     have hsumz : (13 : ℤ) ≤ (x : ℤ) + (y : ℤ) := by exact_mod_cast hsum
-    exact_mod_cast (show (12 : ℤ) ≤ (w : ℤ) by nlinarith)
+    exact_mod_cast (show (12 : ℤ) ≤ (w : ℤ) by linarith)
   exact ⟨hquad, by omega, by omega, hmax, hsum, hprod, hw12⟩
 
 /-! ### All-shot and regularized vanishing when \(S(K)^\perp\) avoids rank at most three -/
@@ -311,25 +311,27 @@ theorem rank_bounds_of_twoShot_ortho_of_rank_ge_four {ι : Type*}
   have hXpos := one_le_rank_of_ne_zero hXne
   have hYpos := one_le_rank_of_ne_zero hYne
   have hX4 : 4 ≤ X.rank := by
-    by_contra hlt; rw [show X.rank - 3 = 0 by omega, zero_mul, mul_zero] at hineq; nlinarith
+    by_contra hlt; rw [show X.rank - 3 = 0 by omega, zero_mul, mul_zero] at hineq
+    nlinarith only [hineq, hXpos, hYpos]
   have hY4 : 4 ≤ Y.rank := by
-    by_contra hlt; rw [show Y.rank - 3 = 0 by omega, mul_zero, mul_zero] at hineq; nlinarith
+    by_contra hlt; rw [show Y.rank - 3 = 0 by omega, mul_zero, mul_zero] at hineq
+    nlinarith only [hineq, hYpos, hX4]
   have hquad_int : (18 : ℤ) ≤ ((X.rank : ℤ) - 6) * ((Y.rank : ℤ) - 6) := by
     have hz : (X.rank : ℤ) * Y.rank ≤ 2 * (((X.rank : ℤ) - 3) * ((Y.rank : ℤ) - 3)) := by
       zify [show 3 ≤ X.rank by omega, show 3 ≤ Y.rank by omega] at hineq; exact hineq
-    nlinarith
+    linarith
   have hX7 : 7 ≤ X.rank := by
     by_contra hlt
     have h1 : (X.rank : ℤ) - 6 ≤ 0 := by omega
     have h2 : (-2 : ℤ) ≤ (X.rank : ℤ) - 6 := by omega
     have h3 : (-2 : ℤ) ≤ (Y.rank : ℤ) - 6 := by omega
-    by_cases hy : (Y.rank : ℤ) ≤ 6 <;> nlinarith
+    by_cases hy : (Y.rank : ℤ) ≤ 6 <;> nlinarith only [hX4, hquad_int, hlt]
   have hY7 : 7 ≤ Y.rank := by
     by_contra hlt
     have h1 : (Y.rank : ℤ) - 6 ≤ 0 := by omega
     have h2 : (-2 : ℤ) ≤ (Y.rank : ℤ) - 6 := by omega
     have h3 : (1 : ℤ) ≤ (X.rank : ℤ) - 6 := by omega
-    nlinarith
+    nlinarith only [hY4, hquad_int, hlt]
   set a : ℕ := X.rank - 6; set b : ℕ := Y.rank - 6
   have hquad : 18 ≤ a * b := by
     have ha' : (a : ℤ) = (X.rank : ℤ) - 6 := by omega
@@ -345,13 +347,13 @@ theorem rank_bounds_of_twoShot_ortho_of_rank_ge_four {ι : Type*}
   have hsum : 21 ≤ X.rank + Y.rank := by
     by_contra hlt
     have hsq : (a + b) ^ 2 ≤ 8 ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by zify; nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
+    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by zify; linarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
     omega
   have hprod : 108 ≤ X.rank * Y.rank := by
     have hx : X.rank = a + 6 := by omega
     have hy : Y.rank = b + 6 := by omega
     have hab : 9 ≤ a + b := by omega
-    rw [hx, hy]; nlinarith
+    rw [hx, hy]; linarith
   exact ⟨hineq, hquad, hX7, hY7, hmax, hsum, hprod, by omega⟩
 
 /-- **Two-shot zero-error vanishing for \(D \le 10\) when \(S(K)^\perp\) avoids rank at most three

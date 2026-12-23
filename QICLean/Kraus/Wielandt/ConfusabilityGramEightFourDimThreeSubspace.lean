@@ -241,7 +241,7 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
     have hdiff : d 1 * (((p i₁ ^ 2 - p i₂ ^ 2 : ℝ) : ℂ)) = 0 := by
       rw [Complex.ofReal_sub]; linear_combination h1 - h2
     have hsq_ne : p i₁ ^ 2 - p i₂ ^ 2 ≠ 0 := by
-      intro hs; exact hi12 (by nlinarith [hp i₁, hp i₂])
+      intro hs; exact hi12 (by nlinarith only [hs, hp i₁, hp i₂])
     have hd1 : d 1 = 0 := (mul_eq_zero.mp hdiff).resolve_right (Complex.ofReal_ne_zero.mpr hsq_ne)
     have hd0 : d 0 = 0 := by rw [hd1, zero_mul, add_zero] at h1; exact h1
     fin_cases j <;> assumption

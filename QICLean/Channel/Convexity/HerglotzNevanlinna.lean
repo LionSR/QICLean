@@ -409,7 +409,7 @@ private theorem herglotz_boundary_integral_limit {g : ℂ → ℂ}
       have h1R : 1 - RSeq k < ε * δ ^ 2 / (4 * (‖w‖ + 1)) := by linarith
       have hmul : (1 - RSeq k) * (4 * (‖w‖ + 1)) < ε * δ ^ 2 :=
         (lt_div_iff₀ (by positivity)).mp h1R
-      nlinarith [norm_nonneg w, h1R]
+      nlinarith only [hε, hmul, norm_nonneg w]
     calc 2 * ((1 - RSeq k) * ‖w‖) / (‖ζ - w‖ * ‖(RSeq k : ℂ) * ζ - w‖)
         ≤ 2 * ((1 - RSeq k) * ‖w‖) / (δ * δ) :=
           div_le_div_of_nonneg_left
@@ -620,7 +620,7 @@ private theorem norm_cayley_lt_one {z : ℂ} (hz : 0 < z.im) :
     rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
     simp only [Complex.normSq_apply, Complex.sub_re, Complex.I_re, sub_zero, Complex.sub_im,
       Complex.I_im, Complex.add_re, add_zero, Complex.add_im]
-    nlinarith
+    linarith
   nlinarith [norm_nonneg (z - I), norm_nonneg (z + I)]
 
 private theorem cayley_upper_im_pos {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :

@@ -107,7 +107,7 @@ theorem traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
         2 * ε + 2 * δ := by
   refine (traceNorm_partialTraceRight_sub_product_reference_le
     Ψ Ω Ξ hΨ hΩ hΞ).trans ?_
-  nlinarith [sq_nonneg (‖Ξ‖ - 1)]
+  linarith [sq_nonneg (‖Ξ‖ - 1)]
 
 /-- An arbitrary compressed operator adds only its own absolute error to the
 product-reference density estimate. Positivity and Hermiticity of `σ` are
@@ -158,6 +158,6 @@ theorem trace_deficit_partialTraceRight_le_of_product_reference
   rw [trace_partialTraceRight, trace_euclideanOuterProduct_self,
     ← Complex.ofReal_pow, Complex.ofReal_re]
   have hnorm := one_sub_le_norm_of_product_reference Ψ Ω Ξ hΩ herror hlower
-  nlinarith [sq_nonneg (‖Ψ‖ - 1)]
+  linarith [sq_nonneg (‖Ψ‖ - 1)]
 
 end Matrix

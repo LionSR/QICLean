@@ -70,7 +70,7 @@ theorem localRootChannelShellBound_le_exp {C c α : ℝ}
         Real.exp (c / 2) * Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) := by
       rw [← Real.exp_add]
       apply Real.exp_le_exp.mpr
-      nlinarith [mul_le_mul_of_nonneg_left hstep (show 0 ≤ c / 2 by positivity)]
+      linarith [mul_le_mul_of_nonneg_left hstep (show 0 ≤ c / 2 by positivity)]
     have hnext : Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) ≤
         Real.exp (c / 2) * Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) :=
       le_mul_of_one_le_left (Real.exp_pos _).le

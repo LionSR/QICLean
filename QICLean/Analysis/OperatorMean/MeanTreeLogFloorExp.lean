@@ -151,7 +151,7 @@ theorem weighted_log_floor_deficit_lower (T : MeanTree ι)
   have hsmall := mul_le_mul_of_nonneg_right hδone herror
   have hr := le_abs_self r
   dsimp only [ell] at hlower hdeficit ⊢
-  nlinarith only [hlower, hdeficit, hsmall, hr]
+  linarith only [hlower, hdeficit, hsmall, hr]
 
 end Matrix.MeanTree
 

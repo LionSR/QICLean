@@ -202,7 +202,7 @@ theorem rpow_one_div_eight_nonneg (x : ℝ) : 0 ≤ x ^ (1 / 8 : ℝ) := by
   · exact Real.rpow_nonneg hx _
   · rw [Real.rpow_def_of_neg hx]
     refine mul_nonneg (Real.exp_pos _).le (Real.cos_nonneg_of_mem_Icc ⟨?_, ?_⟩) <;>
-      nlinarith [Real.pi_pos]
+      linarith [Real.pi_pos]
 
 omit [DecidableEq V] [∀ v, NeZero (n v)] in
 /-- The copy mean of a positive semidefinite operator is positive semidefinite. -/
@@ -646,7 +646,7 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
         3 / 4 * (Fintype.card ι : ℝ) * r k := by
       have hWW : ∑ i, W i * W i ≤ Fintype.card ι := by
         calc ∑ i, W i * W i ≤ ∑ _i : ι, (1 : ℝ) :=
-              Finset.sum_le_sum fun i _ => by nlinarith [hW0 i, hW1 i]
+              Finset.sum_le_sum fun i _ => by nlinarith only [hW0 i, hW1 i]
           _ = Fintype.card ι := by simp
       have := mul_le_mul_of_nonneg_left hWW (by linarith [hr0 k] : (0 : ℝ) ≤ 3 / 4 * r k)
       rw [hκ]

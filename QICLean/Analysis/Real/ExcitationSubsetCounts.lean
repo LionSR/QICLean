@@ -53,7 +53,7 @@ private theorem log_choose_le_mul_binEntropy_of_pos {p : ℝ}
     log (k.choose r : ℝ) ≤ k * binEntropy p := by
   have hrk : r ≤ k := by
     exact_mod_cast (hr.trans (show p * (k : ℝ) ≤ k by
-      nlinarith [show (0 : ℝ) ≤ k by positivity]))
+      nlinarith only [hp1]))
   have hterm := binomial_term_le_one hp.le (show p ≤ 1 by linarith) hrk
   have hq : 0 < 1 - p := by linarith
   have hc : (0 : ℝ) < k.choose r := by exact_mod_cast Nat.choose_pos hrk
@@ -63,7 +63,7 @@ private theorem log_choose_le_mul_binEntropy_of_pos {p : ℝ}
   have hmul := mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hr)
     (sub_nonpos.mpr (log_le_log hp (show p ≤ 1 - p by linarith)))
   simp only [binEntropy, log_inv]
-  nlinarith
+  linarith
 
 /-- The logarithm of an admissible binomial coefficient is bounded by binary entropy.
 
@@ -217,7 +217,7 @@ theorem replica_component_prefactor_le_uniform
             (2 * S + (1 - τ) * g - τ * d - 3 * binEntropy τ) +
             a * ε + 25 * (k : ℝ) * K * a ^ 2) := by
     rw [Nat.cast_sub hrk] at hlog ⊢
-    nlinarith only [hlabel, hbad, hgood, hbinom, hquad, hlog]
+    linarith only [hlabel, hbad, hgood, hbinom, hquad, hlog]
   rw [rpow_def_of_pos hchoose, rpow_add (by positivity : 0 < (k : ℝ) + 2),
     rpow_def_of_pos (by positivity : 0 < (k : ℝ) + 2) Λ]
   simp only [mul_assoc, ← exp_add]

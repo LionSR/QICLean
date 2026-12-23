@@ -70,7 +70,7 @@ theorem IsCloseTo.norm_sub_starProjection_sq_le {delta : ℝ}
     ‖x - S.starProjection x‖ ^ 2 ≤ delta * ‖x‖ ^ 2 := by
   have hp := norm_sq_eq_add_norm_sq_starProjection x S
   rw [starProjection_orthogonal_val] at hp
-  nlinarith only [hp, (isCloseTo_iff.mp h) x hx]
+  linarith only [hp, (isCloseTo_iff.mp h) x hx]
 
 end Submodule
 
@@ -115,9 +115,9 @@ theorem projected_positive_energy_le_three {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 
     δ < 1 ∧ (9 / 4 + 9 * A * δ) / (1 - δ) ≤ 3 := by
   have hmul : δ * (100 * (A + 1)) ≤ 1 :=
     (le_div_iff₀ (by positivity : 0 < 100 * (A + 1))).mp hsmall
-  have hδ1 : δ < 1 := by nlinarith only [hmul, mul_nonneg hA hδ]
+  have hδ1 : δ < 1 := by linarith only [hmul, mul_nonneg hA hδ]
   refine ⟨hδ1, (div_le_iff₀ (by linarith only [hδ1] : 0 < 1 - δ)).mpr ?_⟩
-  nlinarith only [hmul, hδ, mul_nonneg hA hδ]
+  linarith only [hmul, hδ, mul_nonneg hA hδ]
 
 end Real
 
@@ -315,7 +315,7 @@ theorem IsCloseTo.map_starProjection_energy_le {δ A : ℝ} {U G : Submodule �
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
       have hh := mul_le_mul_of_nonneg_right hdist hc.le
       have hl := mul_le_mul_of_nonneg_left hlow hδ0
-      nlinarith
+      linarith
     have hzero : H (g : E) = 0 := hG g g.property
     have hcross : ⟪H (U.starProjection g), (g : E)⟫_𝕜 = 0 := by
       calc

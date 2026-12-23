@@ -127,7 +127,7 @@ noncomputable def sinhRatioDensityPrimitive (s u : ℝ) : ℝ :=
 /-- The derivative of the primitive is the density. -/
 theorem hasDerivAt_sinhRatioDensityPrimitive {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) (u : ℝ) :
     HasDerivAt (sinhRatioDensityPrimitive s) (sinhRatioDensity s u) u := by
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have hS : 0 < sin (2 * π * s) := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
   have hexp : HasDerivAt (fun u ↦ (exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s))
       (exp (2 * π * u) * (2 * π) / sin (2 * π * s)) u := by
@@ -146,7 +146,7 @@ theorem hasDerivAt_sinhRatioDensityPrimitive {s : ℝ} (hs : s ∈ Ioo (0 : ℝ)
   have hq : 0 < 1 + ((exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s)) ^ 2 := by positivity
   rw [div_eq_div_iff (by positivity) hden.ne']
   field_simp
-  nlinarith [hsc, hE, sq_nonneg (exp (2 * π * u))]
+  linarith [hsc, hE, sq_nonneg (exp (2 * π * u))]
 
 /-- The density is even. -/
 theorem sinhRatioDensity_neg (s u : ℝ) : sinhRatioDensity s (-u) = sinhRatioDensity s u := by
@@ -169,7 +169,7 @@ theorem tendsto_sinhRatioDensityPrimitive_atTop {s : ℝ} (hs : s ∈ Ioo (0 : �
 /-- The primitive tends to `1/2 - 2s` at `-∞`. -/
 theorem tendsto_sinhRatioDensityPrimitive_atBot {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) :
     Tendsto (sinhRatioDensityPrimitive s) atBot (𝓝 (1 / 2 - 2 * s)) := by
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have h1 : Tendsto (fun u : ℝ ↦ (exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s))
       atBot (𝓝 ((0 + cos (2 * π * s)) / sin (2 * π * s))) := by
     refine ((Tendsto.add ?_ tendsto_const_nhds).div_const _)
@@ -285,6 +285,6 @@ theorem norm_sinhRatioDensity_shift_le (u : ℝ) {σ : ℝ} (hσ : σ = 1 ∨ σ
     rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by linarith), mul_comm]]
   apply Real.sqrt_le_sqrt
   rw [mul_pow, hσ2, hcs]
-  nlinarith
+  linarith
 
 end Complex

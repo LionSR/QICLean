@@ -108,7 +108,7 @@ private theorem four_mul_le_norm (x : ℝ) (r : ℤ) (hr : |x - r| ≤ 1 / 2) :
     show 2 * Real.pi * x / 2 = Real.pi * (x - r) + r * Real.pi by ring, Real.sin_add_int_mul_pi,
     abs_mul, abs_neg_one_zpow, one_mul]
   have h := Real.mul_abs_le_abs_sin (x := Real.pi * (x - r))
-    (by rw [abs_mul, abs_of_pos Real.pi_pos]; nlinarith [Real.pi_pos])
+    (by rw [abs_mul, abs_of_pos Real.pi_pos]; nlinarith only [hr, Real.pi_pos])
   rw [abs_mul, abs_of_pos Real.pi_pos, ← mul_assoc, div_mul_cancel₀ _ Real.pi_ne_zero] at h
   linarith
 
@@ -311,9 +311,9 @@ theorem one_sub_le_sum_norm_sq_amplitude (φ : ℝ) (n : ℕ) {ε : ℝ} (hε : 
     exact_mod_cast this.le
   have hbad := sum_norm_sq_amplitude_far_le t n (by omega) hM φ
   have hε' : (2 * ((2 : ℝ) ^ (t - n) - 1))⁻¹ ≤ ε := by
-    rw [htn, ← one_div, div_le_iff₀ (by nlinarith [show 0 < 1 / (2 * ε) by positivity])]
+    rw [htn, ← one_div, div_le_iff₀ (by linarith [show 0 < 1 / (2 * ε) by positivity])]
     have : 1 / (2 * ε) * (2 * ε) = 1 := by field_simp
-    nlinarith
+    nlinarith only [hε, hp, this]
   have hall := sum_norm_sq_amplitude (t := t) φ
   rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun k : Fin (2 ^ t) ↦
     |(k : ℝ) / 2 ^ t - φ - round ((k : ℝ) / 2 ^ t - φ)| ≤ 1 / 2 ^ n)] at hall

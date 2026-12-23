@@ -136,7 +136,7 @@ theorem pauliVector_sq (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
       Fin.sum_univ_three] at hn ⊢ <;>
     ring_nf at hn ⊢ <;> simp_all [Complex.I_sq]
   all_goals norm_cast
-  nlinarith [hn]
+  linarith [hn]
 
 /-- A unit boost generator satisfies `(n·B)³ = n·B`. -/
 theorem boostGenerator_cube (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
@@ -327,10 +327,10 @@ theorem lorentzBoost_rapidityMinkowski_eq_exp (n : Fin 3 → ℝ)
     lorentzBoost (rapidityMinkowski n t) = NormedSpace.exp (t • boostGenerator n) := by
   rw [exp_smul_boostGenerator n hn]
   have hpos : 0 < 1 + Real.cosh t := by
-    nlinarith [Real.cosh_pos t]
+    linarith [Real.cosh_pos t]
   have hquot : Real.sinh t ^ 2 / (1 + Real.cosh t) = Real.cosh t - 1 := by
     field_simp
-    nlinarith [Real.cosh_sq_sub_sinh_sq t]
+    linarith [Real.cosh_sq_sub_sinh_sq t]
   have hquot' : Real.sinh t ^ 2 * (1 + Real.cosh t)⁻¹ = Real.cosh t - 1 := by
     simpa [div_eq_mul_inv] using hquot
   have hn' : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
@@ -342,7 +342,7 @@ theorem lorentzBoost_rapidityMinkowski_eq_exp (n : Fin 3 → ℝ)
       | zero =>
           simp [lorentzBoost, rapidityMinkowski, boostGenerator, pow_two,
             Matrix.mul_apply, Fin.sum_univ_succ]
-          nlinarith [hn']
+          nlinarith only [hpos, hn']
       | succ j =>
           simpa [lorentzBoost, rapidityMinkowski, boostGenerator, pow_two,
             Matrix.mul_apply, Matrix.one_apply] using (Fin.succ_ne_zero j).symm
@@ -446,7 +446,7 @@ theorem spinorMatrix_boostExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (
     simpa [Fin.sum_univ_three] using hn
   have hh := Real.cosh_sq_sub_sinh_sq (t / 2)
   have hk : Real.cosh t = 1 + 2 * Real.sinh (t / 2) ^ 2 := by
-    nlinarith [hc, hh]
+    linarith [hc, hh]
   have hus := congrArg (fun x : ℝ ↦ Real.sinh (t / 2) ^ 2 * x) hu
   simp only [mul_one] at hus
   ext i j
@@ -479,7 +479,7 @@ theorem spinorMatrix_rotationExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1
     simpa [Fin.sum_univ_three] using hn
   have hh := Real.cos_sq_add_sin_sq (t / 2)
   have hk : Real.cos t = 1 - 2 * Real.sin (t / 2) ^ 2 := by
-    nlinarith [hc, hh]
+    linarith [hc, hh]
   have hus := congrArg (fun x : ℝ ↦ Real.sin (t / 2) ^ 2 * x) hu
   simp only [mul_one] at hus
   ext i j

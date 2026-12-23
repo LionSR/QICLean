@@ -288,7 +288,7 @@ theorem weightedHilbertSchmidtMap_isHilbertSchmidtContraction
   rw [trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
     trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq]
   have hNorm := weightedHilbertSchmidtMap_norm_le hΦ hσ hτ hmap X
-  nlinarith [norm_nonneg (weightedHilbertSchmidtMap Φ σ τ X), norm_nonneg X]
+  nlinarith only [hNorm, norm_nonneg (weightedHilbertSchmidtMap Φ σ τ X)]
 
 /-! ### Singular output support -/
 

@@ -134,13 +134,13 @@ theorem PosSemidef.exists_eigenvector_of_re_trace_mul_le (hσ : σ.PosSemidef)
       rw [Finset.mul_sum]
       refine Finset.sum_lt_sum (fun k hk ↦ ?_) ⟨k₀, hk₀, ?_⟩
       · have : E₀ + 2 * e < E k := not_le.mp (Finset.mem_filter.mp hk).2
-        nlinarith [hlam0 k]
+        nlinarith only [this, hlam0 k]
       · have : E₀ + 2 * e < E k₀ := not_le.mp (Finset.mem_filter.mp hk₀).2
-        nlinarith
+        nlinarith only [hlk₀, this]
     have hsub : ∑ k ∈ O, lam k * (E k - E₀) ≤ ∑ k, lam k * (E k - E₀) :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun k _ _ ↦
         mul_nonneg (hlam0 k) (sub_nonneg.mpr (hEk k))
-    nlinarith
+    nlinarith only [hsum, he0, hcon, hstrict, hsub]
   have hin : 1 / 2 < ∑ k ∈ J, lam k := by
     have h := Finset.sum_filter_add_sum_filter_not Finset.univ
       (fun k ↦ E k ≤ E₀ + 2 * e) lam
@@ -172,7 +172,7 @@ theorem PosSemidef.exists_eigenvector_of_re_trace_mul_le (hσ : σ.PosSemidef)
     have hov := hov1 k₀
     have hsq : 1 - 2 * e / Δ ≤ ‖⟪Ω, v k₀⟫_ℂ‖ ^ 2 := by
       have h2 : 1 - ‖⟪Ω, v k₀⟫_ℂ‖ ^ 2 ≤ 2 * e / Δ := by
-        rw [le_div_iff₀ hΔ]; nlinarith
+        rw [le_div_iff₀ hΔ]; linarith
       linarith
     nlinarith [norm_nonneg ⟪Ω, v k₀⟫_ℂ]
 
@@ -235,7 +235,7 @@ theorem PosSemidef.one_sub_energyExcess_div_gap_le_maxEigenvalue
       simp only [mul_sub, mul_one, Finset.sum_sub_distrib, hlam1]
     rw [hid] at hweighted
     field_simp [ne_of_gt hΔ]
-    nlinarith only [hweighted]
+    linarith only [hweighted]
   have hlamμ (i : n) : lam i ≤ μ := by
     apply hmax (lam i) (b i) (by
       intro hz
@@ -355,10 +355,10 @@ theorem PosSemidef.norm_orthogonal_component_le_shifted_residual
     exact div_nonneg (norm_nonneg _) hsep.le
   apply (le_div_iff₀ hsep).mpr
   have hmul : ‖w‖ * ((2 * μ - 1) * ‖w‖) ≤ ‖w‖ * ‖K z‖ := by
-    nlinarith
+    linarith
   have hh := le_of_mul_le_mul_left hmul
     (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hw0))
-  nlinarith
+  linarith
 
 /-- The shifted residual is the usual eigenpair residual, up to a harmless sign. -/
 theorem PosSemidef.norm_orthogonal_component_le_leading_residual
@@ -443,13 +443,13 @@ theorem PosSemidef.exists_phase_distance_le_of_residual_le
       hσ htr hu hz huσ hμ
   refine ⟨θ, ?_⟩
   have hscaled : (12 / 11) * ‖toEuclideanLin σ z - (μ : ℂ) • z‖ ≤ ζ / 2 := by
-    nlinarith only [hres]
+    linarith only [hres]
   have hsq : ‖z - Complex.exp (θ * Complex.I) • u‖ ^ 2 ≤ ζ ^ 2 := by
     calc
       _ ≤ 2 * ((12 / 11) * ‖toEuclideanLin σ z - (μ : ℂ) • z‖) ^ 2 := hθ
       _ ≤ 2 * (ζ / 2) ^ 2 := mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (mul_nonneg (by norm_num) (norm_nonneg _)) hscaled 2) (by norm_num)
-      _ ≤ ζ ^ 2 := by nlinarith only [sq_nonneg ζ]
+      _ ≤ ζ ^ 2 := by linarith only [sq_nonneg ζ]
   nlinarith only [hsq, hζ, norm_nonneg (z - Complex.exp (θ * Complex.I) • u),
     sq_nonneg (‖z - Complex.exp (θ * Complex.I) • u‖ - ζ)]
 

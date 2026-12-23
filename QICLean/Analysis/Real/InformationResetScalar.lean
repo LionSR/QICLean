@@ -47,7 +47,7 @@ theorem eight_mul_sqrt_mul_le_rpow_neg {C p l L δ N : ℝ} (hL1 : 1 ≤ L)
   have hL0 : 0 < L := zero_lt_one.trans_le hL1
   have hRHS : 0 ≤ L ^ (-p) := by positivity
   by_cases hN0 : N < 0
-  · nlinarith [Real.sqrt_nonneg δ]
+  · nlinarith only [hRHS, hN0, Real.sqrt_nonneg δ]
   push Not at hN0
   by_cases hC : C < 0
   · have hδ0 : δ ≤ 0 := hδ.trans (mul_nonpos_of_nonpos_of_nonneg hC.le (by positivity))
@@ -60,7 +60,7 @@ theorem eight_mul_sqrt_mul_le_rpow_neg {C p l L δ N : ℝ} (hL1 : 1 ≤ L)
         rw [Real.sqrt_mul hC, Real.sqrt_eq_rpow (L ^ _), ← Real.rpow_mul hL0.le]
         ring_nf
   have hL2 : (1 : ℝ) ≤ L ^ 2 := one_le_pow₀ hL1
-  have hN' : N ≤ L ^ 2 * (1 + l) := by nlinarith
+  have hN' : N ≤ L ^ 2 * (1 + l) := by linarith
   have hpow : L ^ (-(p + 5)) * L ^ 2 = L ^ (-(p + 3)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_add hL0]
     norm_num

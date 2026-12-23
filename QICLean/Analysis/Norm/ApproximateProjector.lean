@@ -183,7 +183,7 @@ theorem overlap_ge_of_norm_sub_vecMulVec_le {Ψ : EuclideanSpace ℂ N} (hΨ : �
     have h1 := hEv v
     have h2 : ‖toEuclideanLin E v‖ ^ 2 ≤ (ε * ‖v‖) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) h1 2
-    nlinarith [sq_nonneg ‖⟪Ψ, toEuclideanLin E v⟫_ℂ‖]
+    linarith [sq_nonneg ‖⟪Ψ, toEuclideanLin E v⟫_ℂ‖]
   have hexc0 : ∀ v, 0 ≤ ‖toEuclideanLin O v‖ ^ 2 - ‖⟪Ψ, toEuclideanLin O v⟫_ℂ‖ ^ 2 := by
     intro v
     rw [EuclideanSpace.norm_sq_sub_normSq_inner_eq hΨ]; positivity
@@ -269,7 +269,7 @@ theorem overlap_ge_of_norm_sub_vecMulVec_le {Ψ : EuclideanSpace ℂ N} (hΨ : �
     have hsqB : Real.sqrt B ^ 2 = B := Real.sq_sqrt hB0
     calc (Real.sqrt P - ε) ^ 2 ≤ (Real.sqrt P - Real.sqrt B) ^ 2 :=
           pow_le_pow_left₀ (sub_nonneg.mpr hεle) (sub_le_sub_left hsB _) 2
-      _ ≤ A := by nlinarith only [hsqP, hsqB, hge]
+      _ ≤ A := by linarith only [hsqP, hsqB, hge]
   have hsq : Real.sqrt P ^ 2 = P := Real.sq_sqrt hP.le
   have hA0 : 0 ≤ A := Finset.sum_nonneg fun i _ ↦ mul_nonneg (hw i) (by positivity)
   refine ⟨fun hlt ↦ ?_, ?_⟩
@@ -281,10 +281,10 @@ theorem overlap_ge_of_norm_sub_vecMulVec_le {Ψ : EuclideanSpace ℂ N} (hΨ : �
     have hb0 : 0 ≤ T - A := sub_nonneg.mpr hAT
     have ha₀0 : 0 ≤ a₀ := sq_nonneg _
     have hkey : (T - A) * (a₀ + ε ^ 2) ≤ ε ^ 2 * T := by
-      nlinarith only [mul_le_mul hTA hA₀ ha₀0 (sq_nonneg ε)]
+      linarith only [mul_le_mul hTA hA₀ ha₀0 (sq_nonneg ε)]
     have hhalf : P / 2 ≤ a₀ + ε ^ 2 := by
       rw [ha₀]
-      nlinarith only [hsq, sq_nonneg (ε - Real.sqrt P / 2)]
+      linarith only [hsq, sq_nonneg (ε - Real.sqrt P / 2)]
     have hbT : (T - A) * (P / 2) ≤ ε ^ 2 * T :=
       (mul_le_mul_of_nonneg_left hhalf hb0).trans hkey
     have : 2 * ε ^ 2 / P * T = 2 * (ε ^ 2 * T) / P := by ring
@@ -355,7 +355,7 @@ theorem norm_toEuclideanCLM_sub_self_le_of_posSemidef {O : Matrix n n ℂ} (hO :
   have key : ‖T O Ψ - Ψ‖ ^ 2 ≤ 2 * ε := by
     rcases le_or_gt ε 1 with h1 | h1
     · nlinarith [norm_nonneg (T O Ψ)]
-    · nlinarith [norm_nonneg (T O Ψ)]
+    · nlinarith only [hquad, hnorm2, h1]
   exact Real.le_sqrt_of_sq_le key
 
 /-- A matrix coefficient is bounded by the operator norm: `|⟪x, M y⟫| ≤ ‖M‖ ‖x‖ ‖y‖`. -/
@@ -398,7 +398,7 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
     rw [sub_sub_cancel, norm_sub_rev, hΩ] at this
     linarith
   have hcontr (M N : Matrix n n ℂ) (hM : ‖M‖ ≤ 1) (hN : ‖N‖ ≤ 1) : ‖M * N‖ ≤ 1 :=
-    (norm_mul_le M N).trans (by nlinarith [norm_nonneg M, norm_nonneg N])
+    (norm_mul_le M N).trans (by nlinarith only [hM, hN, norm_nonneg N])
   have hlowR : 1 - ε ≤ ‖T OR Ω‖ := by
     refine hY1.trans ?_
     rw [map_mul, mul_apply_eq_comp]
@@ -655,7 +655,7 @@ theorem one_sub_sq_le_norm_sq {n : Type*} [Fintype n] [DecidableEq n]
   have hp := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
   rw [hsum, hΨ] at hp
   have h0 : 0 ≤ ‖F (1 - Z) Ψ‖ := norm_nonneg _
-  nlinarith
+  nlinarith only [h, hp, h0]
 
 /-- For commuting orthogonal projections `O_L`, `O_R`, the expectation of `O_L` is at least
 `‖O_L O_R Ψ‖²`. -/

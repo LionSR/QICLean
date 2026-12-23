@@ -49,7 +49,7 @@ noncomputable def qubitRecurrence (f : ℝ) : ℝ :=
 /-- The recurrence denominator `8 f^2 - 4 f + 5` is strictly positive for all real `f`. -/
 theorem qubitRecurrenceDenom_pos (f : ℝ) : 0 < qubitRecurrenceDenom f := by
   unfold qubitRecurrenceDenom
-  nlinarith [sq_nonneg (f - 1 / 4)]
+  linarith [sq_nonneg (f - 1 / 4)]
 
 /-- Fixed point at `f = 1`. -/
 @[simp] theorem qubitRecurrence_one : qubitRecurrence 1 = 1 := by
@@ -189,6 +189,6 @@ theorem exists_iterate_qubitRecurrence_gt {f c : ℝ}
       have h1fn : 0 < 1 - qubitRecurrence^[n] f := sub_pos.mpr hb.2
       have h1c : 0 < 1 - c := sub_pos.mpr hc
       rw [show b = (c - 1 / 2) / (1 - c) from rfl, div_lt_div_iff₀ h1c h1fn] at hodds
-      nlinarith
+      linarith
 
 end QuantumInfo

@@ -189,7 +189,7 @@ theorem smul (c : ℂ) (hX : HasCoherentSymbol X f) :
     have hc : 0 < ‖c‖ + 1 := by positivity
     obtain ⟨Y, ψ, hY, hψ, hev⟩ := hX.approx (ε / (‖c‖ + 1)) (div_pos hε hc)
     have hbd : ‖c‖ * (ε / (‖c‖ + 1)) ≤ ε := by
-      rw [mul_div_assoc', div_le_iff₀ hc]; nlinarith [norm_nonneg c]
+      rw [mul_div_assoc', div_le_iff₀ hc]; linarith [norm_nonneg c]
     refine ⟨fun k => c • Y k, fun θ => c * ψ θ, hY.smul c, fun θ hθ => ?_, ?_⟩
     · rw [← mul_sub, norm_mul]
       exact (mul_le_mul_of_nonneg_left (hψ θ hθ) (norm_nonneg _)).trans hbd
@@ -288,7 +288,7 @@ theorem mul (hX : HasCoherentSymbol X f) (hX' : HasCoherentSymbol X' f') :
           refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_mul]
           · exact mul_le_mul (hB θ hθ) (hψ' θ hθ) (norm_nonneg _) hB0
           · exact mul_le_mul (hψ θ hθ) hψ'b (norm_nonneg _) hδ0.le
-        _ ≤ δ * L := by nlinarith
+        _ ≤ δ * L := by nlinarith only [hM0, hM0', hδ0, hδ1]
         _ ≤ ε := by linarith
     · have hCk : ∀ᶠ k : ℕ in atTop, max C 0 / k ≤ ε / 2 := by
         have : Tendsto (fun k : ℕ => max C 0 / (k : ℝ)) atTop (nhds 0) :=
@@ -321,7 +321,7 @@ theorem mul (hX : HasCoherentSymbol X f) (hX' : HasCoherentSymbol X' f') :
               (add_le_add ?_ ?_)) hYZ)
             · exact (l2_opNorm_mul _ _).trans (mul_le_mul (hM k) hk' (norm_nonneg _) hM0)
             · exact (l2_opNorm_mul _ _).trans (mul_le_mul hk hY'b (norm_nonneg _) hδ0.le)
-        _ ≤ δ * L + ε / 2 := by nlinarith
+        _ ≤ δ * L + ε / 2 := by nlinarith only [hB0, hB0', hδ0, hδ1]
         _ ≤ ε := by linarith
 
 /-- **The uniform trace limit** (`05-replicas.tex`, lines 806–812): for a sequence with coherent
@@ -459,7 +459,7 @@ theorem l2_opNorm_symProj_mul_mul_symProj_le {M : Matrix (Fin k → Ω) (Fin k �
     exact (RCLike.re_le_norm _).trans hbd
   rcases (norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm w)).eq_or_lt with h0 | h0
   · rw [← h0]; positivity
-  · nlinarith [norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm v)]
+  · nlinarith only [hsq, h0]
 
 variable {X : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ} {f : (Ω → ℂ) → ℂ}
 

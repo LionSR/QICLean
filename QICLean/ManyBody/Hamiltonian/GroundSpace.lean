@@ -280,7 +280,7 @@ theorem isGapped_and_groundSpace_eq_span_iff {H : Matrix n n ℂ} {E₀ Δ : ℝ
     rw [Complex.le_def]
     refine ⟨?_, by simp [hreal]⟩
     simp only [Complex.ofReal_re]
-    nlinarith
+    nlinarith only [hg, hpos]
   · rintro ⟨hH, hΩ, hgap, hspan⟩
     exact ⟨hΩ, mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω),
       hgap.posSemidef_sub_smul_one hH hΩ hspan⟩
