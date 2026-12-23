@@ -5,66 +5,27 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Semigroup.Basic
 import QICLean.Channel.Semigroup.Kernel
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Real.Pi.Irrational
 
 /-!
-# Irreducibility implies primitivity for quantum dynamical semigroups — Proposition 7.5
+# Quantum dynamical semigroups
 
-## Main results
+## Main declarations
 
-* `irreducible_semigroup_implies_primitive` — **Proposition 7.5** (forward direction):
-  If `T_{t₀} = exp(t₀ · L)` is irreducible for some `t₀ > 0`, then
-  `T_t` is primitive for ALL `t > 0`.
-* `qds_irreducible_iff_primitive` — **Proposition 7.5**, items (1)--(3):
-  `∃ t₀ > 0, T_{t₀} irreducible ↔ ∀ t > 0, T_t primitive`.
+* `IsQuantumDynSemigroup`: a norm-continuous semigroup of quantum channels.
+* `IsDynSemigroup.map_natCast_mul`: `T (n t) = (T t) ^ n`.
+* `Complex.exp_ofReal_mul_I_pow_ne_one`: `exp (i x)` is not a root of unity when `|x|` is a
+  positive rational number, because `π` is irrational.
 
-## Proof outline for `irreducible_semigroup_implies_primitive`
-
-The proof requires the following chain:
-
-**Step A** (continuous-time key): `T_{t₀}` irreducible → `T_t` irreducible for all `t > 0`.
-This is the core continuous-time fact: irreducibility propagates through the
-norm-continuous semigroup.  The Lean proof realizes this propagation in
-`irreducible_all_of_irreducible_time` along Wolf's irrational-rescaling route,
-with the small-time fixed-space lemma supplying both irreducible slices.  The unique
-faithful fixed density at the irreducible time gives a simple generator kernel.
-All sufficiently small slices therefore remain irreducible.  Applying the
-roots-of-unity theorem at two such slices with time ratio `π` rules out every
-nonzero purely imaginary generator eigenvalue.  Reverse fixed-space spectral
-mapping then propagates irreducibility to every positive time.
-
-**Step B**: `T_t` irreducible + channel → peripheral eigenvalues of `T_t` are roots
-of unity (Wolf Theorem 6.6). This result is available in full Schwarz-adjoint
-generality as
-`IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz`,
-passing directly to the bilinear trace-pairing adjoint without fixing a Kraus
-representation.
-
-**Step C**: For an irreducible channel `T_t` with period `p` (i.e., `μ^p = 1` for
-peripheral `μ`), the eigenvector `V` with `T_t V = μ V` satisfies
-`T_{pt} V = V`.  Since `T_{pt}` is also irreducible, its fixed-point space
-is one-dimensional.  Thus `V = c · σ'` (the unique faithful density fixed point),
-and `T_t σ' = μ σ'`.  Trace preservation forces `μ = 1`.
-
-The auxiliary lemmas `eigenvalue_exp_of_eigenvalue_generator`,
-`eq_zero_of_exp_mul_I_isRootOfUnity_one_pi`, and
-`re_eq_zero_of_peripheral_generator` are fully proved.  The reusable reverse
-spectral and fixed-space statements are in `SpectralMapping.lean`.
+These are the first ingredients of Wolf Proposition 7.5, proved in `MainTheorem.lean`.
 
 ## References
 
-* [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1,
-  Proposition 7.5][Wolf2012Quantum]
+* [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1][Wolf2012Quantum]
 -/
 
-open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
-open Matrix Finset NormedSpace
+open scoped Matrix ComplexOrder MatrixOrder TNOperatorSpace
+open Matrix
 
 noncomputable section
 
@@ -72,172 +33,47 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-/-! ## Channel semigroup definition -/
-
 /-- A **quantum dynamical semigroup** (QDS) is a norm-continuous dynamical
 semigroup where each `T_t` is a quantum channel (CPTP map) for `t ≥ 0`. -/
-structure IsQuantumDynSemigroup
-    (T : ℝ → Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) : Prop where
+structure IsQuantumDynSemigroup (T : ℝ → Mat →ₗ[ℂ] Mat) : Prop where
   /-- The underlying semigroup structure. -/
   semigroup : IsContinuousDynSemigroup T
   /-- Each map is a channel for t ≥ 0. -/
   channel : ∀ t : ℝ, 0 ≤ t → IsChannel (T t)
 
-/-! ## Eigenvalue transfer between semigroup elements
+/-- `T (n * t) = (T t) ^ n` for `t ≥ 0`. -/
+theorem IsDynSemigroup.map_natCast_mul {T : ℝ → Mat →ₗ[ℂ] Mat} (hT : IsDynSemigroup T)
+    {t : ℝ} (ht : 0 ≤ t) (n : ℕ) : T (n * t) = T t ^ n := by
+  induction n with
+  | zero => simpa using! hT.zero
+  | succ n ih =>
+    rw [Nat.cast_succ, add_one_mul, hT.comp _ _ (by positivity) ht, ih]
+    exact (pow_succ (T t) n).symm
 
-If `λ` is an eigenvalue of `exp(t₀ · L)`, then `λ^(t/t₀)` is an eigenvalue
-of `exp(t · L)`. This uses `exp_mem_spectrum_exp`. -/
+/-- The maps of a dynamical semigroup commute. -/
+theorem IsDynSemigroup.apply_comm {T : ℝ → Mat →ₗ[ℂ] Mat} (hT : IsDynSemigroup T)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (X : Mat) : T s (T t X) = T t (T s X) := by
+  rw [← LinearMap.comp_apply, ← hT.comp s t hs ht, add_comm, hT.comp t s ht hs,
+    LinearMap.comp_apply]
 
-/-- If `μ` is an eigenvalue of `L`, then `exp(t · μ)` is an eigenvalue of
-`exp(t · L)` (spectral mapping theorem for exp). -/
-theorem eigenvalue_exp_of_eigenvalue_generator
-    (L : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (μ : ℂ) (hμ : μ ∈ spectrum ℂ L) (t : ℂ) :
-    Complex.exp (t * μ) ∈ spectrum ℂ (NormedSpace.exp (t • L)) := by
-  let hFinite :
-      FiniteDimensional ℂ (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    (endEquiv (D := D)).toLinearEquiv.finiteDimensional
-  let hComplete :
-      CompleteSpace (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := by
-    let : FiniteDimensional ℂ
-        (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := hFinite
-    exact FiniteDimensional.completeSpace ℂ
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
-  have hnt : Nontrivial (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := by
-    by_contra h
-    rw [not_nontrivial_iff_subsingleton] at h
-    exact (spectrum.of_subsingleton (R := ℂ) L ▸ hμ : μ ∈ (∅ : Set ℂ))
-  have htmul : t * μ ∈ spectrum ℂ (t • L) := by
-    by_cases ht : t = 0
-    · subst ht
-      have hzero : (0 : ℂ) ∈ spectrum ℂ
-          (0 : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) := by
-        rw [spectrum.zero_eq]
-        exact Set.mem_singleton _
-      have hmul : (0 : ℂ) * μ = 0 := by simp
-      have hzsmul : (0 : ℂ) • L = 0 := zero_smul ℂ L
-      rw [hmul, hzsmul]
-      exact hzero
-    · have hu : IsUnit t := isUnit_iff_ne_zero.mpr ht
-      simpa [smul_eq_mul] using
-        (spectrum.smul_mem_smul_iff (a := L) (r := hu.unit)).mpr hμ
-  have hs :=
-    @exp_mem_spectrum_exp ℂ
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
-      inferInstance inferInstance inferInstance hComplete (t • L) (z := t * μ) htmul
-  rw [Complex.exp_eq_exp_ℂ]
-  exact hs
-
-/-! ## Key lemma: roots of unity at two irrationally related times
-
-This is the number-theoretic heart of Proposition 7.5.  Following Wolf,
-it suffices to compare two positive times whose ratio is irrational. -/
-
-/-- If `α` is irrational and both `exp(iθ)` and `exp(iαθ)` are roots of
-unity, then `θ = 0`.
-
-The first root relation gives `p₁θ = 2πk₁`; the second gives
-`p₂αθ = 2πk₂`.  A nonzero `θ` would therefore make `α` rational. -/
-theorem eq_zero_of_exp_mul_I_isRootOfUnity_of_irrational_rescaling
-    (α θ : ℝ) (hα : Irrational α)
-    (hroot_one : ∃ p : ℕ, 0 < p ∧
-      Complex.exp (↑θ * Complex.I) ^ p = 1)
-    (hroot_rescaled : ∃ p : ℕ, 0 < p ∧
-      Complex.exp (↑(α * θ) * Complex.I) ^ p = 1) :
-    θ = 0 := by
-  by_contra hθ
-  -- Step 1: At t = 1, get p₁ > 0 with exp(iθ)^p₁ = 1
-  obtain ⟨p₁, hp₁, hexp₁⟩ := hroot_one
-  -- exp(iθ)^p₁ = exp(ip₁θ) = 1
-  rw [← Complex.exp_natCast_mul] at hexp₁
-  -- So p₁θ ∈ 2πℤ
-  rw [Complex.exp_eq_one_iff] at hexp₁
-  obtain ⟨k₁, hk₁⟩ := hexp₁
-  -- Step 2: At t = α, get p₂ > 0 with exp(iαθ)^p₂ = 1
-  obtain ⟨p₂, hp₂, hexp₂⟩ := hroot_rescaled
-  rw [← Complex.exp_natCast_mul] at hexp₂
-  rw [Complex.exp_eq_one_iff] at hexp₂
-  obtain ⟨k₂, hk₂⟩ := hexp₂
-  -- Step 3: From hk₁: ↑p₁ * (↑θ * I) = ↑k₁ * (2 * ↑π * I)
-  --         i.e. p₁ · θ = 2π · k₁
-  -- From hk₂: ↑p₂ * (↑(α * θ) * I) = ↑k₂ * (2 * ↑π * I)
-  --         i.e. p₂ · α · θ = 2π · k₂
-  -- Extract real equations from complex identities
-  -- hk₁ : ↑p₁ * (↑θ * I) = ↑k₁ * (2 * ↑π * I), multiply both sides by (-I)
-  -- gives p₁ * θ = k₁ * (2π)
-  have hreal₁ : (p₁ : ℝ) * θ = k₁ * (2 * Real.pi) := by
-    have h := congr_arg Complex.im hk₁
-    simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.intCast_re, Complex.intCast_im,
-      Complex.natCast_re, Complex.natCast_im] at h
-    linarith
-  have hreal₂ : (p₂ : ℝ) * (α * θ) = k₂ * (2 * Real.pi) := by
-    have h := congr_arg Complex.im hk₂
-    simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.intCast_re, Complex.intCast_im,
-      Complex.natCast_re, Complex.natCast_im] at h
-    linarith
-  -- If k₁ = 0 then p₁θ = 0, so θ = 0 (since p₁ > 0), contradiction
-  have hk₁_ne : (k₁ : ℝ) ≠ 0 := by
-    intro h
-    have : (p₁ : ℝ) * θ = 0 := by rw [hreal₁, h]; ring
-    rcases mul_eq_zero.mp this with hp | hθ'
-    · exact absurd (Nat.cast_eq_zero.mp hp) (Nat.pos_iff_ne_zero.mp hp₁)
-    · exact hθ hθ'
-  -- Similarly p₂ > 0 and k₁ ≠ 0 imply θ ≠ 0 (already known)
-  -- Step 4: Derive α is rational — contradiction
-  -- From hreal₁: θ = 2πk₁/p₁
-  -- From hreal₂: p₂ · α · θ = 2πk₂
-  -- Substituting: p₂ · α · (2πk₁/p₁) = 2πk₂
-  -- So: α = k₂ · p₁ / (k₁ · p₂)
-  have hp₁_ne : (p₁ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hp₁)
-  have hp₂_ne : (p₂ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hp₂)
-  have hθ_ne : θ ≠ 0 := hθ
-  -- From hreal₁: θ = k₁ * (2π) / p₁
-  -- From hreal₂: p₂ * α * (k₁ * (2π) / p₁) = k₂ * (2π)
-  -- So: p₂ * α * k₁ / p₁ = k₂
-  -- So: α = k₂ * p₁ / (p₂ * k₁)
-  -- Rewrite α as a ratio of integers to contradict irrationality
-  have hα_rat : α = ↑(k₂ * ↑p₁) / ↑(k₁ * ↑p₂) := by
-    push_cast
-    have hpi_ne : Real.pi ≠ 0 := Real.pi_ne_zero
-    -- From hreal₁: θ = k₁ * (2π) / p₁
-    have hθ_eq : θ = ↑k₁ * (2 * Real.pi) / ↑p₁ := by
-      field_simp at hreal₁ ⊢; linarith
-    -- Substitute into hreal₂
-    rw [hθ_eq] at hreal₂
-    field_simp at hreal₂ ⊢
-    linarith [hreal₂]
-  exact absurd hα_rat (hα.ne_rational _ _)
-
-/-- If both `exp(iθ)` and `exp(iπθ)` are roots of unity, then `θ = 0`.
-
-This is the irrational-rescaling argument used in Wolf, Chapter 7,
-Proposition 7.5, lines 279--280. -/
-theorem eq_zero_of_exp_mul_I_isRootOfUnity_one_pi
-    (θ : ℝ)
-    (hroot_one : ∃ p : ℕ, 0 < p ∧
-      Complex.exp (↑θ * Complex.I) ^ p = 1)
-    (hroot_pi : ∃ p : ℕ, 0 < p ∧
-      Complex.exp (↑(Real.pi * θ) * Complex.I) ^ p = 1) :
-    θ = 0 :=
-  eq_zero_of_exp_mul_I_isRootOfUnity_of_irrational_rescaling
-    Real.pi θ irrational_pi hroot_one hroot_pi
-
-/-- **Peripheral eigenvalues of the generator are purely imaginary.**
-If `L` generates a QDS of channels `T_t = exp(tL)` and `T_{t₀}` is irreducible,
-then every eigenvalue `μ` of `L` with `|exp(t₀ μ)| = 1` satisfies `Re(μ) = 0`.
-This follows from `|exp(t₀ μ)| = exp(t₀ · Re(μ))`, so `Re(μ) = 0`. -/
-theorem re_eq_zero_of_peripheral_generator
-    (μ : ℂ) (t₀ : ℝ) (ht₀ : 0 < t₀)
-    (hnorm : ‖Complex.exp (↑t₀ * μ)‖ = 1) :
-    μ.re = 0 := by
-  rw [Complex.norm_exp] at hnorm
-  have h : t₀ * μ.re = 0 := by
-    have hre : (↑t₀ * μ).re = t₀ * μ.re := by
-      simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
-    rw [hre] at hnorm
-    exact (Real.exp_eq_one_iff _).mp hnorm
-  exact (mul_eq_zero.mp h).resolve_left (ne_of_gt ht₀)
+/-- If `|x|` is a positive rational number, then `exp (i x)` is not a root of unity: a relation
+`p x = 2 π k` with `p > 0` would make `π` rational. This is the arithmetic fact behind Wolf's
+irrational-rescaling argument for Proposition 7.5. -/
+theorem Complex.exp_ofReal_mul_I_pow_ne_one {x : ℝ} {q : ℚ} (hq : 0 < q) (hx : |x| = q)
+    {p : ℕ} (hp : 0 < p) : Complex.exp (x * Complex.I) ^ p ≠ 1 := by
+  intro h
+  rw [← Complex.exp_natCast_mul, Complex.exp_eq_one_iff] at h
+  obtain ⟨k, hk⟩ := h
+  have hre : (p : ℝ) * x = k * (2 * Real.pi) := by simpa using congrArg Complex.im hk
+  have habs : (p : ℝ) * q = |(k : ℝ)| * (2 * Real.pi) := by
+    rw [← hx, ← Nat.abs_cast p, ← abs_mul, hre, abs_mul, abs_of_pos Real.two_pi_pos]
+  have hk0 : |(k : ℝ)| ≠ 0 := by
+    intro hk0
+    rw [hk0, zero_mul] at habs
+    exact (mul_pos (Nat.cast_pos.2 hp) (Rat.cast_pos.2 hq)).ne' habs
+  refine irrational_pi ⟨p * q / (2 * |k|), ?_⟩
+  push_cast
+  rw [div_eq_iff (mul_ne_zero two_ne_zero hk0), habs]
+  ring
 
 end -- noncomputable section

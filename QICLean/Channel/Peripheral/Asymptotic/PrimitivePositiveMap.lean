@@ -118,27 +118,6 @@ theorem simpleFaithfulPeripheralSpectrum_iff
     · rw [finrank_span_singleton hσne, LinearMap.finrank_maxGenEigenspace_eq, hmult]
 
 omit [NeZero D] in
-private theorem irreducible_of_fixed_density_posDef
-    (T : End) (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
-    (hfixed : ∀ ρ ∈ densityMatrices D, T ρ = ρ → ρ.PosDef) :
-    IsIrreducibleMap T := by
-  intro P hP hpres
-  by_cases hP0 : P = 0
-  · exact Or.inl hP0
-  right
-  obtain ⟨ρ, hρ, hcorner, hfix⟩ :=
-    IsPositiveMap.exists_fixed_density_of_preserves_compression
-      T hT hTP hP hP0 hpres
-  have hρunit := (hfixed ρ hρ hfix).isUnit
-  have hdet : Matrix.det P ≠ 0 := by
-    intro hz
-    have heq := congrArg Matrix.det hcorner
-    simp only [Matrix.det_mul, hz, zero_mul] at heq
-    exact ((Matrix.isUnit_iff_isUnit_det ρ).mp hρunit).ne_zero heq.symm
-  exact (IsIdempotentElem.iff_eq_one_of_isUnit
-    ((Matrix.isUnit_iff_isUnit_det P).mpr (isUnit_iff_ne_zero.mpr hdet))).mp hP.2
-
-omit [NeZero D] in
 private theorem pow_apply_fixed {T : End} {ρ : Mat} (hρ : T ρ = ρ) (n : ℕ) :
     (T ^ n) ρ = ρ := by
   induction n with
@@ -156,7 +135,7 @@ theorem irreduciblePowers_of_strictlyPositivePower
     ⟨hT.pow m ρ hρ.1, (hTP.pow m ρ).trans hρ.2⟩
   constructor
   · intro k hk
-    apply irreducible_of_fixed_density_posDef (T ^ k) (hT.pow k) (hTP.pow k)
+    refine (hT.pow k).isIrreducibleMap_of_forall_fixed_density_posDef (hTP.pow k) ?_
     intro ρ hρ hfix
     have hkn : n ≤ k * n := by nlinarith only [hk]
     have heq : (T ^ n) ((T ^ (k * n - n)) ρ) = ρ := by
@@ -164,9 +143,9 @@ theorem irreduciblePowers_of_strictlyPositivePower
       exact pow_apply_fixed hfix n
     rw [← heq]
     exact hn _ (hmem _ hρ)
-  · apply irreducible_of_fixed_density_posDef T.peripheralProjection
-      (hT.peripheralProjection_isPositiveMap hTP)
-      (hT.peripheralProjection_isTracePreservingMap hTP)
+  · refine (hT.peripheralProjection_isPositiveMap
+      hTP).isIrreducibleMap_of_forall_fixed_density_posDef
+        (hT.peripheralProjection_isTracePreservingMap hTP) ?_
     intro ρ hρ hfix
     obtain ⟨s, hs, _, hlim⟩ := hT.exists_strictMono_tendsto_pow_peripheralProjection hTP
     have hclosed : IsClosed ((T ^ n) '' densityMatrices D) :=
