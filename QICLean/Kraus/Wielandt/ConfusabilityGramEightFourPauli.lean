@@ -580,14 +580,11 @@ private theorem not_independent_traceless_pauli {T : Submodule ℂ Mat4}
       simp only [trace_one, Fintype.card_fin] at htr; norm_num at htr
     have := Submodule.finrank_lt_finrank_of_lt hlt; omega
   have hTH0_eq : Submodule.span ℝ (Set.range ![H₁, H₂, H₃]) = TH0 := by
-    have hle : Submodule.span ℝ (Set.range ![H₁, H₂, H₃]) ≤ TH0 := by
-      rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩; fin_cases k
+    refine hliH.span_range_eq_of_finrank_le (fun k ↦ ?_) (by simpa using hTH0_le3)
+    · fin_cases k
       · exact ⟨⟨hH_T.1, hH_h.1⟩, hH_tr.1⟩
       · exact ⟨⟨hH_T.2.1, hH_h.2.1⟩, hH_tr.2.1⟩
       · exact ⟨⟨hH_T.2.2, hH_h.2.2⟩, hH_tr.2.2⟩
-    have h3 : Module.finrank ℝ (Submodule.span ℝ (Set.range ![H₁, H₂, H₃])) = 3 := by
-      rw [finrank_span_eq_card hliH, Fintype.card_fin]
-    exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
   obtain ⟨B₁, B₂, B₃, hB₁_mem, hB₂_mem, hB₃_mem, hB_span, hB_expand⟩ :=
     exists_orthonormal_basis_of_finrank_le_three_hermitian hTH0_le3 (fun _ h ↦ h.1.2)
       ⟨⟨hH_T.1, hH_h.1⟩, hH_tr.1⟩ ⟨⟨hH_T.2.1, hH_h.2.1⟩, hH_tr.2.1⟩
@@ -764,9 +761,7 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
       rw [hDeq, stackMat4_mulVec_eq_zero_iff]
       exact ⟨by rw [sub_mulVec, hμ, smul_mulVec, one_mulVec, sub_self],
         by rw [sub_mulVec, hν, smul_mulVec, one_mulVec, sub_self]⟩
-    have hrn := LinearMap.finrank_range_add_finrank_ker Dcomb.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker Dcomb
     rw [hrank Dcomb hDmem hDne] at hrn
     have hker0 : LinearMap.ker Dcomb.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
     exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ hkill))

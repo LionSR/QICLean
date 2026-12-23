@@ -79,8 +79,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_twelve_le_kr
         obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
           exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
         have hP3 : P.rank = 3 := by
-          have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+          have hrn := Matrix.rank_add_finrank_ker B
           omega
         obtain ⟨P₂, hP₂h, hP₂idem, hP₂rank, hP₂range⟩ :=
           exists_orthProj_onto_submodule (LinearMap.range Z₀ᴴ.mulVecLin)
@@ -425,8 +424,7 @@ theorem exactStruct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fint
     have := finrank_map_add_inf_ker W (LinearMap.mulLeft ℂ B)
     change Module.finrank ℂ _ + Module.finrank ℂ KB = Module.finrank ℂ W at this; omega
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by

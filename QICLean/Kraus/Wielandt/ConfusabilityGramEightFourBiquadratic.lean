@@ -234,11 +234,9 @@ lemma gramSpan_eq_span_of_normalForm {Ksub : Submodule ℂ Mat84}
     by rw [stackMat4_conjTranspose_mul]; simp⟩
   have hrange : ({(1 : Mat4), Dt, L, N} : Set Mat4) = Set.range ![(1 : Mat4), Dt, L, N] := by
     simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
-  have hle : Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) ≤ T := by
-    rw [Submodule.span_le]; rintro X (rfl | rfl | rfl | rfl); exacts [h1T, hDtT, hLT, hNT]
-  have hdimS : Module.finrank ℂ (Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4)) = 4 := by
-    rw [hrange, finrank_span_eq_card hli, Fintype.card_fin]
-  exact (Submodule.eq_of_le_of_finrank_eq hle (hdimS.trans hT4.symm)).symm
+  rw [hrange]
+  exact (hli.span_range_eq_of_finrank_le
+    (fun k ↦ by fin_cases k; exacts [h1T, hDtT, hLT, hNT]) hT4.le).symm
 
 /-- An element of the span of four matrices is a linear combination of them. -/
 private lemma exists_coeff_of_mem_span_four {A B C D X : Mat4}

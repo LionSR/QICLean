@@ -51,8 +51,7 @@ local notation "Mat63" => Matrix (Fin 6) (Fin 3) ℂ
 private lemma inj_of_rank_eq_three_fsp {A : Mat63} (hA : A.rank = 3) :
     Function.Injective A.mulVecLin := by
   rw [← LinearMap.ker_eq_bot]; refine Submodule.finrank_eq_zero.mp ?_
-  have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+  have hrn := Matrix.rank_add_finrank_ker A
   omega
 
 /-! ### Full-span \((6, 3)\) bilinear matrix-product lower bounds -/
@@ -473,9 +472,8 @@ private lemma ten_le_finrank_product_of_four_dimensional_evaluation_span
     rw [← hF₀2, ← Matrix.finrank_range_mulVecLin N₁]
     exact Submodule.finrank_mono (by rintro _ ⟨v, rfl⟩; exact hU'₀_F₀ N₁ hN₁U v)
   have hkerN₁_ne : LinearMap.ker N₁.mulVecLin ≠ ⊥ := fun h0 ↦ by
-    have hrn := LinearMap.finrank_range_add_finrank_ker N₁.mulVecLin
-    rw [h0, finrank_bot, add_zero, Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker N₁
+    rw [h0, finrank_bot, add_zero] at hrn
     omega
   obtain ⟨x₀, hx₀ker, hx₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hkerN₁_ne
   have hexN₀ : ∃ N₀ ∈ U'₀, N₀ *ᵥ x₀ ≠ 0 := by
@@ -635,13 +633,11 @@ theorem ten_le_finrank_bilinear_matrix_span_of_fullSpan_six_three
         rintro _ ⟨⟨M, hM⟩, hMy0, rfl⟩ hMne
         dsimp only [Submodule.coe_subtype] at hMne ⊢
         have hgt1 := hUno1 M hM hMne
-        have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker M
         have hker_pos : 1 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) := by
           have : LinearMap.ker M.mulVecLin ≠ ⊥ := fun h0 ↦
             hy₀ ((Submodule.mem_bot ℂ).mp (h0 ▸ hMy0))
           by_contra hlt; exact this (Submodule.finrank_eq_zero.mp (by omega))
-        rw [Matrix.finrank_range_mulVecLin] at hrn
         omega
       have hP₁_ge5 := five_le_finrank_mul_rankTwo_pair_of_fullSpan_six_three hKeq3 hKrank hKfull
         hL₁2 hL₁_rank
@@ -687,8 +683,7 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
   set Q : Mat6 := 1 - P
   have hQidem : Q * Q = Q := by simp [Q, Matrix.mul_sub, Matrix.sub_mul, hPidem]
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]

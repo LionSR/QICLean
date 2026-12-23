@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Kraus.BlockingTransfer
@@ -164,21 +165,9 @@ theorem exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan {ι : Type*
     {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K))
     (hZne : Z ≠ 0) :
     ∃ H : Mat, H ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ∧
-      H.IsHermitian ∧ H ≠ 0 := by
-  have hZh := conjTranspose_mem_orthogonal_confusabilitySpan K hZ
-  let H₁ : Mat := Z + Zᴴ; let H₂ : Mat := Complex.I • (Z - Zᴴ)
-  have h1H : H₁.IsHermitian := by simp [Matrix.IsHermitian, H₁, add_comm]
-  have h2H : H₂.IsHermitian := by
-    simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg]
-  by_cases h10 : H₁ = 0
-  · refine ⟨H₂, Submodule.smul_mem _ _ (Submodule.sub_mem _ hZ hZh), h2H, ?_⟩
-    intro h20; apply hZne
-    have hsub : Z - Zᴴ = 0 := (smul_eq_zero.mp h20).resolve_left Complex.I_ne_zero
-    have hsum : (2 : ℂ) • Z = 0 := by
-      have : (2 : ℂ) • Z = H₁ + (Z - Zᴴ) := by simp only [H₁, two_smul]; abel
-      rw [this, h10, hsub, add_zero]
-    exact (smul_eq_zero.mp hsum).resolve_left (by norm_num)
-  · exact ⟨H₁, Submodule.add_mem _ hZ hZh, h1H, h10⟩
+      H.IsHermitian ∧ H ≠ 0 :=
+  exists_isHermitian_mem_ne_zero
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hZ hZne
 
 /-! ### Tensor-power overlap identity and pure-state characterization -/
 

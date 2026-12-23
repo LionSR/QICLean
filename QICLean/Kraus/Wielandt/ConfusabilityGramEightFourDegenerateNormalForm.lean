@@ -543,12 +543,8 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
         ⟨stackMat4 1 0, hA₀, stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem,
          by rw [stackMat4_conjTranspose_mul]; simp⟩
       simpa using T.neg_mem hneg
-    have hle : Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv]) ≤ T := by
-      rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; fin_cases i; exacts [h1T, hDtT, hPAPT, hPinvAT]
-    have hdimS : Module.finrank ℂ
-        (Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv])) = 4 := by
-      rw [finrank_span_eq_card hliA, Fintype.card_fin]
-    exact (Submodule.eq_of_le_of_finrank_eq hle (hdimS.trans hT4.symm)).symm
+    exact (hliA.span_range_eq_of_finrank_le
+      (fun i ↦ by fin_cases i; exacts [h1T, hDtT, hPAPT, hPinvAT]) hT4.le).symm
   have hexp_real : ∀ X ∈ T, Xᴴ = X → ∃ r₀ r₁ r₂ r₃ : ℝ,
       X = (r₀ : ℂ) • (1 : Mat4) + (r₁ : ℂ) • Dt + (r₂ : ℂ) • (P * A * P) +
         (r₃ : ℂ) • (Pinv * A * Pinv) := fun X hXT hXh ↦ by

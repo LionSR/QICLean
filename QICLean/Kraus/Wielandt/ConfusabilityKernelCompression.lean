@@ -281,23 +281,11 @@ theorem finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleve
       have hle' : (A * Z').rank ≤ 1 := by
         rw [← hZ'.2.1, ← Matrix.mul_assoc]; exact (Matrix.rank_mul_le_left (A * P) Z').trans_eq hM1
       omega
-    have hZh : Zᴴ ∈ WP := ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1,
-      by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hZ.2.2,
-      by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hZ.2.1⟩
-    let H₁ : Matrix (Fin 6) (Fin 6) ℂ := Z + Zᴴ
-    let H₂ : Matrix (Fin 6) (Fin 6) ℂ := Complex.I • (Z - Zᴴ)
-    have hH : ∃ H ∈ WP, H.IsHermitian ∧ H ≠ 0 := by
-      by_cases h10 : H₁ = 0
-      · refine ⟨H₂, WP.smul_mem _ (WP.sub_mem hZ hZh),
-          by simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg], fun h20 ↦ ?_⟩
-        apply hZne
-        have hsub : Z - Zᴴ = 0 := (smul_eq_zero.mp h20).resolve_left Complex.I_ne_zero
-        have h2 : (2 : ℂ) • Z = 0 := by
-          have : (2 : ℂ) • Z = H₁ + (Z - Zᴴ) := by simp only [H₁, two_smul]; abel
-          rw [this, h10, hsub, add_zero]
-        exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
-      · exact ⟨H₁, WP.add_mem hZ hZh, by simp [Matrix.IsHermitian, H₁, add_comm], h10⟩
-    obtain ⟨H, hHWP, hHH, hHne⟩ := hH
+    have hWP_adj : ∀ X ∈ WP, Xᴴ ∈ WP := fun X hX ↦
+      ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hX.1,
+        by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hX.2.2,
+        by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hX.2.1⟩
+    obtain ⟨H, hHWP, hHH, hHne⟩ := Matrix.exists_isHermitian_mem_ne_zero hWP_adj hZ hZne
     have hH4 :=
       four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving
         K hPI hHH hHne ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHWP.1)
@@ -338,12 +326,10 @@ theorem finrank_eq_projCompress_filtration {W : Submodule ℂ Mat} (hW : ∀ M �
     Module.finrank ℂ KB ≤ Module.finrank ℂ U' + Module.finrank ℂ (projSupportedSubmodule W P) := by
   intro Q f₁ W₀ U' KB
   have hQrank : Q.rank = B.rank := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     have hPrank : P.rank = Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
       rw [← Matrix.finrank_range_mulVecLin, hPrange]
     have h1 := rank_one_sub_idem hPidem
-    rw [Matrix.finrank_range_mulVecLin] at hrn
     change Q.rank = D - P.rank at h1; omega
   have hBP : B * P = 0 := by
     ext i j
@@ -518,9 +504,8 @@ theorem
     obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
     have hP4 : P.rank = 4 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [← Matrix.finrank_range_mulVecLin B] at hB2; omega
+      have hrn := Matrix.rank_add_finrank_ker B
+      omega
     have hQ2 : (1 - P).rank = 2 := by rw [rank_one_sub_idem hPidem, hP4]
     let gP := (LinearMap.mulRight ℂ P).domRestrict (wordSpan K 1)
     have hrnP := LinearMap.finrank_range_add_finrank_ker gP
@@ -600,9 +585,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_five_of_eq_five_of_eleven_le_kra
       obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
         exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
       have hP3 : P.rank = 3 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
-        rw [← Matrix.finrank_range_mulVecLin B] at hB2; omega
+        have hrn := Matrix.rank_add_finrank_ker B
+        omega
       have hQ2 : (1 - P).rank = 2 := by rw [rank_one_sub_idem hPidem, hP3]
       have hZ₀range : LinearMap.range Z₀.mulVecLin = LinearMap.range P.mulVecLin := by
         refine Submodule.eq_of_le_of_finrank_eq ?_ ?_

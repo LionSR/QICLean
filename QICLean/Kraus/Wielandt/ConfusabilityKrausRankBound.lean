@@ -247,10 +247,8 @@ lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
     change P *ᵥ v ∈ LinearMap.ker B.mulVecLin
     rw [hP_apply]; exact (Submodule.projectionOnto _ _ hC v).property
   have hP_rank : P.rank = D - B.rank := by
-    rw [← Matrix.finrank_range_mulVecLin P, ← Matrix.finrank_range_mulVecLin B]
-    rw [hP_range]
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
+    rw [← Matrix.finrank_range_mulVecLin P, hP_range]
+    have hrn := Matrix.rank_add_finrank_ker B
     omega
   refine ⟨P, hP_rank, fun Z hBZ ↦ ?_⟩
   ext i j

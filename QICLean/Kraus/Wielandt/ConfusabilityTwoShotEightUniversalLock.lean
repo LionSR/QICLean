@@ -308,9 +308,7 @@ theorem finrank_s11_add_uprime_le_sixteen_of_eq_eight {ι : Type*}
   intro W W₀ U'
   set Q : Mat8 := 1 - P
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'4 : P'.rank = 4 := by
@@ -429,9 +427,7 @@ theorem universal_projCompress_eq_twelve_of_twoShot_eq_eight {ι : Type*} [Finty
         ∃ A ∈ KP, ∃ v ∈ LinearMap.range (1 - P).mulVecLin, w = A *ᵥ v} = ⊤) := by
   intro W W₀ U' KB KP
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'4 : P'.rank = 4 := by

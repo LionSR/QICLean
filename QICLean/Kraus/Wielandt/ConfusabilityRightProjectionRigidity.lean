@@ -257,8 +257,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_sixteen_le_krausRank {ι : Type*}
       K hPI hr hbit
   change Module.finrank ℂ W = 32 at hW32
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   set Q : Mat8 := 1 - P
@@ -390,8 +389,7 @@ theorem three_le_rank_mulRight_of_twoShot_eq_eight_of_sixteen_le_krausRank {ι :
   have hKB12 := (exactFiltration_of_twoShot_eq_eight_of_sixteen_le_krausRank
     K hPI hr hbit hB hB4 hPh hPidem hPrange hP'h hP'idem hP'range).2.2.2.2.1
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hpos := one_le_rank_of_ne_zero hAPne
@@ -418,8 +416,7 @@ theorem finrank_rightKernel_eq_four_and_fullSpan_of_twoShot_eq_eight_of_sixteen_
         ∃ A ∈ (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat8),
         ∃ v ∈ LinearMap.range (1 - P).mulVecLin, w = A *ᵥ v} = ⊤ := by
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hKP_le4 : Module.finrank ℂ
@@ -537,8 +534,7 @@ theorem exists_basisColMatrix_gramSpan_le_twoShot_eq_eight_of_sixteen_le_krausRa
   have hQ12 := (exactFiltration_of_twoShot_eq_eight_of_sixteen_le_krausRank
     K hPI hr hbit hB hB4 hPh hPidem hPrange hP'h hP'idem hP'range).2.2.2.2.2.2.1
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hQh : Qᴴ = Q := by simp [Q, hPh]

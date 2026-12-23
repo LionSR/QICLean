@@ -104,10 +104,8 @@ theorem finrank_orth_conjKrausSpan_inf_range_mulLeft_le_of_forall_rank_gt
   obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker Bᴴ.mulVecLin)
   have hPdim : P.rank = D - B.rank := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker Bᴴ.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    have hBr : Module.finrank ℂ (LinearMap.range Bᴴ.mulVecLin) = B.rank :=
-      (Matrix.finrank_range_mulVecLin Bᴴ).trans (Matrix.rank_conjTranspose B)
+    have hrn := Matrix.rank_add_finrank_ker Bᴴ
+    rw [Matrix.rank_conjTranspose] at hrn
     omega
   let Ksub : Submodule ℂ Mat := (LinearMap.ker g).map (conjKrausSpan K).subtype
   have hKfin : Module.finrank ℂ Ksub = Module.finrank ℂ (LinearMap.ker g) :=
@@ -147,10 +145,8 @@ private lemma finrank_orth_le_mulLeft_add_min_ker {ι : Type*} [Fintype ι]
             Module.finrank ℂ (projSupportedSubmodule W P)) := by
   intro W V
   have hPrank : P.rank = D - B.rank := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
-    rw [Matrix.finrank_range_mulVecLin] at hrn
     omega
   have hPZ : ∀ Z : Mat, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
     proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
@@ -280,9 +276,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_
   · obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.ker A.mulVecLin)
     have hP4 : P.rank = 4 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [← Matrix.finrank_range_mulVecLin A] at hAeq2; omega
+      have hrn := Matrix.rank_add_finrank_ker A
+      omega
     have hslice := finrank_projSupportedSubmodule_le_three_of_eq_six_of_rank_eq_four K hPI hP4
     have hle := finrank_orthogonal_confusabilitySpan_le_adjoint_kernel_projSlice
       K hPI hA hPh hPidem hPrange
@@ -476,9 +471,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_three (hD : D
       obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
         exists_orthProj_onto_submodule (LinearMap.ker A.mulVecLin)
       have hP5 : P.rank = 5 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
-        rw [← Matrix.finrank_range_mulVecLin A] at hAeq3; omega
+        have hrn := Matrix.rank_add_finrank_ker A
+        omega
       have hWP8 := finrank_projSupportedSubmodule_le_eight_of_rank_eq_five (by omega) K hPI hP5
       have hW30 := finrank_orthogonal_confusabilitySpan_le_adjoint_kernel_projSlice
         K hPI hA hPh hPidem hPrange

@@ -321,62 +321,19 @@ theorem distinct_diag_of_nonscalar_gramSpan_rank_ge_three
     Function.Injective p := by
   intro a b hab
   by_contra hne
-  let P2 : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
-  let X : Mat4 := P2 - ((p a ^ 2 : ℝ) : ℂ) • (1 : Mat4)
-  have hXT : X ∈ T := T.sub_mem hP2 (T.smul_mem _ hI)
-  have hXne : X ≠ 0 := fun h0 ↦ by
+  let w : Fin 4 → ℂ := fun j ↦ ((p j ^ 2 : ℝ) : ℂ) - ((p a ^ 2 : ℝ) : ℂ)
+  have hXT : diagonal w ∈ T := by
+    convert T.sub_mem hP2 (T.smul_mem ((p a ^ 2 : ℝ) : ℂ) hI) using 1
+    rw [smul_one_eq_diagonal, diagonal_sub]
+  have hXne : diagonal w ≠ 0 := fun h0 ↦ by
     obtain ⟨i, j, hij⟩ := hnon
-    have hpi : p i = p a := by
-      have hi := congrFun (congrFun h0 i) i
-      simp only [X, P2, Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq,
-        smul_eq_mul, mul_one, Matrix.zero_apply] at hi
-      have hsq : p i ^ 2 = p a ^ 2 := by exact_mod_cast sub_eq_zero.mp hi
-      nlinarith only [hsq, hp i, hp a]
-    have hpj : p j = p a := by
-      have hj := congrFun (congrFun h0 j) j
-      simp only [X, P2, Matrix.sub_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq,
-        smul_eq_mul, mul_one, Matrix.zero_apply] at hj
-      have hsq : p j ^ 2 = p a ^ 2 := by exact_mod_cast sub_eq_zero.mp hj
-      nlinarith [hp j, hp a]
-    exact hij (hpi.trans hpj.symm)
-  have hker_e : ∀ c : Fin 4, p c = p a →
-      (Pi.single c (1 : ℂ) : Fin 4 → ℂ) ∈ LinearMap.ker X.mulVecLin := fun c hc ↦ by
-    change X *ᵥ Pi.single c (1 : ℂ) = 0
-    ext k; simp only [X, P2, sub_mulVec, mulVec_diagonal, smul_mulVec, one_mulVec,
-      Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-    by_cases hkc : k = c
-    · subst hkc; simp [hc]
-    · simp [hkc]
-  let S : Submodule ℂ (Fin 4 → ℂ) :=
-    Submodule.span ℂ
-      {(Pi.single a (1 : ℂ) : Fin 4 → ℂ), (Pi.single b (1 : ℂ) : Fin 4 → ℂ)}
-  have hS_le : S ≤ LinearMap.ker X.mulVecLin := by
-    rw [Submodule.span_le]; rintro v (rfl | rfl)
-    · exact hker_e a rfl
-    · exact hker_e b hab.symm
-  have hli : LinearIndependent ℂ
-      ![(Pi.single a (1 : ℂ) : Fin 4 → ℂ), (Pi.single b (1 : ℂ) : Fin 4 → ℂ)] := by
-    rw [Fintype.linearIndependent_iff]; intro c hc t
-    have hab_ne : a ≠ b := hne
-    fin_cases t
-    · simpa [Fin.sum_univ_two, hab_ne] using congrFun hc a
-    · simpa [Fin.sum_univ_two, hab_ne.symm] using congrFun hc b
-  have hS2 : Module.finrank ℂ S = 2 := by
-    change Module.finrank ℂ (Submodule.span ℂ
-      ({(Pi.single a (1 : ℂ) : Fin 4 → ℂ),
-        (Pi.single b (1 : ℂ) : Fin 4 → ℂ)} : Set (Fin 4 → ℂ))) = 2
-    rw [show ({(Pi.single a (1 : ℂ) : Fin 4 → ℂ),
-          (Pi.single b (1 : ℂ) : Fin 4 → ℂ)} : Set (Fin 4 → ℂ)) =
-        Set.range
-          ![(Pi.single a (1 : ℂ) : Fin 4 → ℂ), (Pi.single b (1 : ℂ) : Fin 4 → ℂ)] by
-          ext x; simp [or_comm],
-      finrank_span_eq_card hli, Fintype.card_fin]
-  have hker2 : 2 ≤ Module.finrank ℂ (LinearMap.ker X.mulVecLin) :=
-    hS2 ▸ Submodule.finrank_mono hS_le
-  have hrn := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  have hge3 := hno2 X hXT hXne
-  rw [Matrix.finrank_range_mulVecLin X] at hrn
+    have hp_eq (k : Fin 4) : p k = p a := by
+      have hk : ((p k ^ 2 : ℝ) : ℂ) - ((p a ^ 2 : ℝ) : ℂ) = 0 := congrFun (diagonal_eq_zero.1 h0) k
+      have hsq : p k ^ 2 = p a ^ 2 := by exact_mod_cast sub_eq_zero.mp hk
+      nlinarith only [hsq, hp k, hp a]
+    exact hij ((hp_eq i).trans (hp_eq j).symm)
+  have hge3 := hno2 _ hXT hXne
+  have hle := rank_diagonal_add_two_le (w := w) hne (sub_self _) (by simp [w, hab])
   omega
 
 /-- A \(4 \times 4\) matrix that is block-diagonal on a pair of coordinates and singular there has a

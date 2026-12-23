@@ -236,8 +236,7 @@ theorem finrank_rightKernel_le_four_of_twoShot_eq_eight {ι : Type*} [Fintype ι
       rintro _ ⟨v, rfl⟩
       rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
         show B * P = 0 from hBP, Matrix.zero_mulVec]) (by
-      have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker B
       rw [Matrix.finrank_range_mulVecLin]
       omega)
   have hq9 := finrank_range_projCompress_le K hPh hPidem hKPrank (by omega)
@@ -283,8 +282,7 @@ private lemma finrank_orth_twoCopyOutputSupport_le_thirty {ι : Type*} [Fintype 
   have hRF_sub : 1 - RF = PFt := (eq_sub_of_add_eq' (show RF + PFt = 1 by simp [RF, PFt, QF])).symm
   have hXinj : Function.Injective X.mulVecLin := by
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker X
     omega
   have hXne : X ≠ 0 := fun h0 ↦ by rw [h0, Matrix.rank_zero] at hX8; omega
   have hKF_QF : ∀ A ∈ KF, QF * A = A := fun A hA ↦ by
@@ -559,8 +557,7 @@ private lemma finrank_orth_le_add_leftKernel_of_eq_eight {ι : Type*} [Fintype �
   obtain ⟨P, _, hPidem, hPrank, hPrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
   have hP4 : P.rank = 4 := by
-    have hrnB := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrnB
+    have hrnB := Matrix.rank_add_finrank_ker B
     omega
   have hker_le : Module.finrank ℂ (LinearMap.ker f) ≤ 12 := by
     let KB := (LinearMap.ker f).map W.subtype

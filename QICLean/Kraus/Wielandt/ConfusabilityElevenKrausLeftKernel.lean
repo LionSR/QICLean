@@ -153,8 +153,7 @@ theorem exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim
         rintro _ ⟨v, rfl⟩; change D *ᵥ (ZD *ᵥ v) = 0
         rw [mulVec_mulVec, show D * ZD = 0 from hZDKD.2, zero_mulVec]
       have hker3 : Module.finrank ℂ (LinearMap.ker D.mulVecLin) = 3 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker D.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker D
         omega
       rw [← Matrix.finrank_range_mulVecLin ZD]
       exact (Submodule.finrank_mono hsub).trans_eq hker3

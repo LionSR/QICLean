@@ -560,9 +560,7 @@ theorem finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank
       exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hQ'h hQ'idem hQ'3 hC hQ'C hCne hPCh hPCidem hPCrange
     have hPC3 : PC.rank = 3 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker C
       rw [← Matrix.finrank_range_mulVecLin, hPCrange]
       omega
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=

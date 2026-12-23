@@ -191,8 +191,7 @@ theorem exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank
         rintro _ ⟨v, rfl⟩; change C *ᵥ (ZC *ᵥ v) = 0
         rw [mulVec_mulVec, show C * ZC = 0 from hZCKC.2, zero_mulVec]
       have hker3 : Module.finrank ℂ (LinearMap.ker C.mulVecLin) = 3 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker C
         omega
       rw [← Matrix.finrank_range_mulVecLin ZC]
       exact (Submodule.finrank_mono hsub).trans_eq hker3
@@ -366,8 +365,7 @@ theorem finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank
     exactStruct_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
       hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP'h hP'idem hP'range
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by
@@ -550,8 +548,7 @@ theorem bilinear_orth_zeroDiagBlock_of_succShot_eq_six_of_twelve_le_krausRank
   have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
   have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by

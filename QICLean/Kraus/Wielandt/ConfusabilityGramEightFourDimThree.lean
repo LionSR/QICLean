@@ -151,9 +151,8 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
       ((Submodule.finrank_mono hT4_le).trans (by omega))
   have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin, hrank A hA hAne] at hrn
+    have hrn := Matrix.rank_add_finrank_ker A
+    rw [hrank A hA hAne] at hrn
     omega
   obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, _,
     hUblk_Ublkh, _, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 4)
@@ -406,9 +405,8 @@ theorem not_decoupled_reflection_of_nonscalar_gramSpan_eq_four
   let B : Mat84 := stackMat4 M (α • (Pinv * M))
   have hinj_K : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin, hrank A hA hAne] at hrn
+    have hrn := Matrix.rank_add_finrank_ker A
+    rw [hrank A hA hAne] at hrn
     omega
   by_cases hα : α = 0
   · obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue M.mulVecLin
@@ -698,13 +696,9 @@ theorem exists_orthonormal_basis_of_finrank_le_three_hermitian {TH0 : Submodule 
     · change c 0 = 0; have h := hdot B₁; rw [hB₁_norm, hB₁₂, hB₁₃] at h; linarith
     · change c 1 = 0; have h := hdot B₂; rw [hB₂₁, hB₂_norm, hB₂₃] at h; linarith
     · change c 2 = 0; have h := hdot B₃; rw [hB₃₁, hB₃₂, hB₃_norm] at h; linarith
-  have hB_span : Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) = TH0 := by
-    have hle : Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) ≤ TH0 := by
-      rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩
-      fin_cases k; exacts [hB₁_mem, hB₂_mem, hB₃_mem]
-    have h3 : Module.finrank ℝ (Submodule.span ℝ (Set.range ![B₁, B₂, B₃])) = 3 := by
-      rw [finrank_span_eq_card hB_li, Fintype.card_fin]
-    exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
+  have hB_span : Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) = TH0 :=
+    hB_li.span_range_eq_of_finrank_le
+      (fun k ↦ by fin_cases k; exacts [hB₁_mem, hB₂_mem, hB₃_mem]) (by simpa)
   refine ⟨B₁, B₂, B₃, hB₁_mem, hB₂_mem, hB₃_mem, hB_span, fun Z hZ ↦ ?_⟩
   have hmem : Z ∈ Submodule.span ℝ (Set.range ![B₁, B₂, B₃]) := hB_span.symm ▸ hZ
   rw [Submodule.mem_span_range_iff_exists_fun] at hmem

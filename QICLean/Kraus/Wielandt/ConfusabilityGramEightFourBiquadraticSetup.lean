@@ -56,9 +56,7 @@ private lemma kill_rank_four {Ksub : Submodule ℂ Mat84}
     (hmem : stackMat4 U V ∈ Ksub) (hne : stackMat4 U V ≠ 0)
     {v : Fin 4 → ℂ} (hv : v ≠ 0) (hU : U *ᵥ v = 0) (hV : V *ᵥ v = 0) : False := by
   have hAv : stackMat4 U V *ᵥ v = 0 := (stackMat4_mulVec_eq_zero_iff U V v).mpr ⟨hU, hV⟩
-  have hrn := LinearMap.finrank_range_add_finrank_ker (stackMat4 U V).mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [Matrix.finrank_range_mulVecLin] at hrn
+  have hrn := Matrix.rank_add_finrank_ker (stackMat4 U V)
   rw [hrank _ hmem hne] at hrn
   exact hv ((Submodule.mem_bot ℂ).mp
     ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker (stackMat4 U V).mulVecLin = ⊥) ▸ hAv))

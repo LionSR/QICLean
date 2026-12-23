@@ -23,6 +23,8 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 A subspace of dimension at most `D` is contained in the span of a family of `D` of its own
 vectors. Applied to the slices of a bipartite vector, whose span has dimension at most the
 Schmidt rank across the cut, it gives `D` slices, indexed by `Fin D`, that span all of them.
+Conversely, a linearly independent family of vectors of a subspace bounds its dimension from
+below, and spans it when the dimension is at most the size of the family.
 
 This module also collects split-coordinate block-diagonalization for an internal direct sum
 of invariant subspaces (`LinearMap.toMatrix_ofEquivFun` and
@@ -58,6 +60,24 @@ theorem Submodule.exists_fin_span_of_finrank_le {K M : Type*} [Field K] [AddComm
   refine Eq.trans ?_ hgw
   rw [LinearMap.pi_apply_eq_sum_univ g]
   simp
+
+/-- A subspace containing a linearly independent family has at least the dimension of its
+size. -/
+theorem LinearIndependent.card_le_finrank_of_mem {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype ι] {v : ι → V}
+    (hv : LinearIndependent K v) {T : Submodule K V} (hvT : ∀ i, v i ∈ T) :
+    Fintype.card ι ≤ finrank K T := by
+  rw [← finrank_span_eq_card hv]
+  exact Submodule.finrank_mono (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
+
+/-- A linearly independent family of vectors of a subspace spans it when the dimension of the
+subspace is at most the size of the family. -/
+theorem LinearIndependent.span_range_eq_of_finrank_le {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype ι] {v : ι → V}
+    (hv : LinearIndependent K v) {T : Submodule K V} (hvT : ∀ i, v i ∈ T)
+    (hT : finrank K T ≤ Fintype.card ι) : Submodule.span K (Set.range v) = T :=
+  Submodule.eq_of_le_of_finrank_le (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
+    (hT.trans_eq (finrank_span_eq_card hv).symm)
 
 section
 

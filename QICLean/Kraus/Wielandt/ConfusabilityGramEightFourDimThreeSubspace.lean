@@ -152,9 +152,7 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
       exact ⟨by rw [sub_mulVec, hUv, smul_mulVec, one_mulVec, sub_self],
         by rw [sub_mulVec, hVv', smul_mulVec, sub_self]⟩
     have hC4 : C.rank = 4 := hrank C hCK hCne
-    have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker C
     have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
     exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ (show v ∈ LinearMap.ker C.mulVecLin from hCv)))
   let D₀ : Submodule ℂ Mat4 := Submodule.span ℂ ({(1 : Mat4), Dt} : Set Mat4)
@@ -185,40 +183,10 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
       · simp [hr, hD₀_diag (P * V) hPVD r 0 hr]
     exact hno_common e0 he0ne _ _ ⟨hUe0, hPVe0⟩
   -- Extract Hermitian M ∈ T \ D₀
-  let gens : Fin 4 → Mat4 := fun k ↦ match k with
-    | 0 => U + Uᴴ | 1 => Complex.I • (U - Uᴴ)
-    | 2 => P * V + (P * V)ᴴ | 3 => Complex.I • (P * V - (P * V)ᴴ)
-  have hgens_T : ∀ k : Fin 4, gens k ∈ T := fun k ↦ by
-    fin_cases k
-    · exact T.add_mem hU_T (hT_adj U hU_T)
-    · exact T.smul_mem _ (T.sub_mem hU_T (hT_adj U hU_T))
-    · exact T.add_mem hPV_T (hT_adj (P * V) hPV_T)
-    · exact T.smul_mem _ (T.sub_mem hPV_T (hT_adj (P * V) hPV_T))
-  have hgens_h : ∀ k : Fin 4, (gens k)ᴴ = gens k := fun k ↦ by
-    fin_cases k
-    · change (U + Uᴴ)ᴴ = U + Uᴴ; simp [add_comm]
-    · change (Complex.I • (U - Uᴴ))ᴴ = Complex.I • (U - Uᴴ)
-      simp only [conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose,
-        Complex.star_def, Complex.conj_I, neg_smul, smul_sub]; abel
-    · change (P * V + (P * V)ᴴ)ᴴ = P * V + (P * V)ᴴ; simp [add_comm]
-    · change (Complex.I • (P * V - (P * V)ᴴ))ᴴ = Complex.I • (P * V - (P * V)ᴴ)
-      simp only [conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose,
-        Complex.star_def, Complex.conj_I, neg_smul, smul_sub]; abel
-  have hU_gens : U = (1 / 2 : ℂ) • gens 0 - (Complex.I / 2) • gens 1 := by
-    ext i j; simp only [gens, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    linear_combination ((U i j - Uᴴ i j) / 2) * Complex.I_mul_I
-  have hPV_gens : P * V = (1 / 2 : ℂ) • gens 2 - (Complex.I / 2) • gens 3 := by
-    ext i j; simp only [gens, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    linear_combination (((P * V) i j - (P * V)ᴴ i j) / 2) * Complex.I_mul_I
-  have hex_M : ∃ k : Fin 4, gens k ∉ D₀ := by
-    by_contra hall; push Not at hall
-    exact hnot_both_D₀
-      ⟨hU_gens ▸ D₀.sub_mem (D₀.smul_mem _ (hall 0)) (D₀.smul_mem _ (hall 1)),
-       hPV_gens ▸ D₀.sub_mem (D₀.smul_mem _ (hall 2)) (D₀.smul_mem _ (hall 3))⟩
-  obtain ⟨kM, hkM⟩ := hex_M
-  let M : Mat4 := gens kM
-  have hM_T : M ∈ T := hgens_T kM
-  have hMh : Mᴴ = M := hgens_h kM
+  obtain ⟨M, hM_T, hMh, hkM⟩ : ∃ M ∈ T, M.IsHermitian ∧ M ∉ D₀ := by
+    by_cases hUD : U ∈ D₀
+    · exact exists_isHermitian_mem_notMem hT_adj hPV_T fun h ↦ hnot_both_D₀ ⟨hUD, h⟩
+    · exact exists_isHermitian_mem_notMem hT_adj hU_T hUD
   have hli_IDM : LinearIndependent ℂ ![(1 : Mat4), Dt, M] := by
     rw [Fintype.linearIndependent_iff]; intro d hd j
     have h0 : d 0 • (1 : Mat4) + d 1 • Dt + d 2 • M = 0 := by
@@ -244,12 +212,9 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
     have hd1 : d 1 = 0 := (mul_eq_zero.mp hdiff).resolve_right (Complex.ofReal_ne_zero.mpr hsq_ne)
     have hd0 : d 0 = 0 := by rw [hd1, zero_mul, add_zero] at h1; exact h1
     fin_cases j <;> assumption
-  have hT_span : Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, M]) = T := by
-    have hle : Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, M]) ≤ T := by
-      rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩; fin_cases k; exacts [hI_T, hDt_T, hM_T]
-    have h3 : Module.finrank ℂ (Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, M])) = 3 := by
-      rw [finrank_span_eq_card hli_IDM, Fintype.card_fin]
-    exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
+  have hT_span : Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, M]) = T :=
+    hli_IDM.span_range_eq_of_finrank_le
+      (fun k ↦ by fin_cases k; exacts [hI_T, hDt_T, hM_T]) (by simp; omega)
   have hT_expand : ∀ X ∈ T, ∃ c₀ c₁ c₂ : ℂ, X = c₀ • (1 : Mat4) + c₁ • Dt + c₂ • M := by
     intro X hX
     have hX' : X ∈ Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, M]) := hT_span.symm ▸ hX
@@ -342,9 +307,8 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
       ((Submodule.finrank_mono hT3_le).trans (by omega))
   have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn; rw [hrank A hA hAne] at hrn; omega
+    have hrn := Matrix.rank_add_finrank_ker A
+    rw [hrank A hA hAne] at hrn; omega
   obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, _,
     hUblk_Ublkh, _, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 4)
       (hinj_A A₀ (hK3_le hA₀3) hA₀ne) (hinj_A A₁ (hK3_le hA₁3) hA₁ne) hA₀₁

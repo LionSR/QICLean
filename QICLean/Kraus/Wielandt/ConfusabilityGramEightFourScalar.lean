@@ -145,32 +145,14 @@ private theorem not_scalar_hermitian_diagonal_support {T₁ : Submodule ℂ Mat4
     have hXne : X ≠ 0 := fun h0 ↦ one_ne_zero <| Fintype.linearIndependent_iff.mp hli4
       ![-(m a : ℂ), 1, 0, 0]
       (by simpa [Fin.sum_univ_four, X, sub_eq_add_neg, add_comm] using h0) 1
-    have hker_e : ∀ c : Fin 4, m c = m a →
-        (Pi.single c (1 : ℂ) : Fin 4 → ℂ) ∈ LinearMap.ker X.mulVecLin := fun c hc ↦ by
-      change X *ᵥ Pi.single c (1 : ℂ) = 0; ext k
-      simp only [X, hM₁_eq, sub_mulVec, mulVec_diagonal, smul_mulVec, one_mulVec, Pi.sub_apply,
-        Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-      by_cases hkc : k = c
-      · subst hkc; simp [hc]
-      · simp [hkc]
-    have hli_ab : LinearIndependent ℂ
-        ![(Pi.single a (1 : ℂ) : Fin 4 → ℂ), (Pi.single b (1 : ℂ) : Fin 4 → ℂ)] := by
-      rw [Fintype.linearIndependent_iff]; intro c hc t; fin_cases t
-      · simpa [Fin.sum_univ_two, hne] using congrFun hc a
-      · simpa [Fin.sum_univ_two, Ne.symm hne] using congrFun hc b
-    have hker2 : 2 ≤ Module.finrank ℂ (LinearMap.ker X.mulVecLin) := by
-      have hle : Submodule.span ℂ (Set.range
-          ![(Pi.single a (1 : ℂ) : Fin 4 → ℂ), (Pi.single b (1 : ℂ) : Fin 4 → ℂ)]) ≤
-          LinearMap.ker X.mulVecLin := by
-        rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩; fin_cases k
-        exacts [hker_e a rfl, hker_e b hab.symm]
-      have h2 : Module.finrank ℂ (Submodule.span ℂ (Set.range
-          ![(Pi.single a (1 : ℂ) : Fin 4 → ℂ), (Pi.single b (1 : ℂ) : Fin 4 → ℂ)])) = 2 := by
-        rw [finrank_span_eq_card hli_ab, Fintype.card_fin]
-      exact h2.symm.trans_le (Submodule.finrank_mono hle)
-    have hrn := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    have hge3 := hT₁_no2 X hXT₁ hXne; rw [Matrix.finrank_range_mulVecLin] at hrn; omega
+    have hX_eq : X = diagonal fun k ↦ (m k : ℂ) - m a := by
+      ext r s
+      by_cases hrs : r = s <;> simp [X, hM₁_eq, hrs]
+    have hge3 := hT₁_no2 X hXT₁ hXne
+    have hle := rank_diagonal_add_two_le (w := fun k ↦ (m k : ℂ) - m a) hne
+      (sub_self _) (by simp [hab])
+    rw [← hX_eq] at hle
+    omega
   obtain ⟨μL₀, μL, β', γ', hL₁h_eq⟩ := hT₁_expand L₁ᴴ (hT₁_adj L₁ hL₁_T₁)
   obtain ⟨μN₀, μN, β, γ, hN₁h_eq⟩ := hT₁_expand N₁ᴴ (hT₁_adj N₁ hN₁_T₁)
   have hμ0 : μL₀ = 0 ∧ μN₀ = 0 := by
@@ -427,12 +409,8 @@ theorem not_scalar_pauli_hermitian_middle_of_eq_eight_four {Ksub : Submodule ℂ
       (by simpa [Fin.sum_univ_three, add_assoc, add_comm, add_left_comm] using h0)
     fin_cases j; exacts [hc0, h123 1, h123 0, h123 2]
   have hT₁_span : Submodule.span ℂ (Set.range ![(1 : Mat4), M₁, L₁, N₁]) = T₁ := by
-    have hle : Submodule.span ℂ (Set.range ![(1 : Mat4), M₁, L₁, N₁]) ≤ T₁ := by
-      rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩; fin_cases k
-      exacts [hI_T₁, hM₁_T₁, hL₁_T₁, hN₁_T₁]
-    have h4 : Module.finrank ℂ (Submodule.span ℂ (Set.range ![(1 : Mat4), M₁, L₁, N₁])) = 4 := by
-      rw [finrank_span_eq_card hli4, Fintype.card_fin]
-    exact Submodule.eq_of_le_of_finrank_eq hle (by have := Submodule.finrank_mono hle; omega)
+    exact hli4.span_range_eq_of_finrank_le
+      (fun k ↦ by fin_cases k; exacts [hI_T₁, hM₁_T₁, hL₁_T₁, hN₁_T₁]) (by simp; omega)
   have hT₁_ge4 : 4 ≤ Module.finrank ℂ T₁ := by
     rw [← hT₁_span, finrank_span_eq_card hli4, Fintype.card_fin]
   have hT₁_expand : ∀ X ∈ T₁, ∃ a₀ a₁ a₂ a₃ : ℂ,
@@ -511,9 +489,8 @@ theorem exists_simulDiag_transport_of_orthogonal_pair {Ksub : Submodule ℂ Mat8
       Mᴴ * (A₁ᴴ * A₁) * M = diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ) := by
   have hinj_A : ∀ A ∈ Ksub, A ≠ 0 → Function.Injective A.mulVecLin := fun A hA hAne ↦ by
     rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn; rw [hrank A hA hAne] at hrn; omega
+    have hrn := Matrix.rank_add_finrank_ker A
+    rw [hrank A hA hAne] at hrn; omega
   obtain ⟨M, Minv, p, Ublk, hMinvM, hMMinv, hp_pos, hC₀₀, hC₀₁, hC₁₁, _,
     hUblk_Ublkh, _, hUblk_eq⟩ := exists_simulDiag_of_orthogonal_fullRank_pair (n := 4)
       (hinj_A A₀ hA₀ hA₀ne) (hinj_A A₁ hA₁ hA₁ne) hA₀₁

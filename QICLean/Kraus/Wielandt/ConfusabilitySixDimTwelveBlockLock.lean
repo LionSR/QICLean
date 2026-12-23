@@ -160,9 +160,7 @@ theorem finrank_s0_eq_six_of_succShot_eq_six_of_twelve_le_krausRank
   intro V S₀ A₂₁ A₁₂ dMinus
   have hBne : B ≠ 0 := fun h0 ↦ by rw [h0, rank_zero] at hB3; omega
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by
@@ -259,9 +257,7 @@ theorem dual_bilinear_orth_of_succShot_eq_six_of_twelve_le_krausRank
   intro W KQ' S₀ KBadj D₁₁ BblkAdj
   have hBne : B ≠ 0 := fun h0 ↦ by rw [h0, rank_zero] at hB3; omega
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by
@@ -407,9 +403,7 @@ private lemma not_rank_two_in_D11_of_dMinus_eq_two {ι : Type*} [Fintype ι]
     {D : Mat6} (hD : D ∈ wordSpan K 1) (hQ'D : (1 - P') * D = 0)
     (hDrk2 : (P' * D * P).rank = 2) : False := by
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by
@@ -475,9 +469,7 @@ private lemma dPlus_eq_two_of_dMinus_eq_two {ι : Type*} [Fintype ι]
     exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank
       K hPI hr hcap hQ'h hQ'idem hQ'3 hB hQ'B hBne hPh hPidem hPrange
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   obtain ⟨_, hD₁₁_sum, hD₁₁_no1, _, _⟩ :=
@@ -554,9 +546,7 @@ theorem dual_leftKernel_eq_two_iff_and_typeI_of_succShot_eq_six_of_twelve_le_kra
       exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank
         K hPI hr hcap hQ'h hQ'idem hQ'3 hC₁.1 hC₁.2 hC₁ne hP₁h hP₁idem hP₁range
     have hkerC₁3 : Module.finrank ℂ (LinearMap.ker C₁.mulVecLin) = 3 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker C₁
       omega
     let g := C₂.mulVecLin.domRestrict (LinearMap.ker C₁.mulVecLin)
     have hgran : LinearMap.range g = LinearMap.range (C₂ * P₁).mulVecLin := by

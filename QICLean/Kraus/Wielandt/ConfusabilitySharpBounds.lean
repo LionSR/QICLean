@@ -486,22 +486,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
             simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
               Matrix.conjTranspose_zero] using h
           · rw [← Matrix.conjTranspose_mul, hBM, Matrix.conjTranspose_zero]
-        have hZh : Zᴴ ∈ J := hJ_adj Z hZ
-        let H₁ : Mat := Z + Zᴴ
-        let H₂ : Mat := Complex.I • (Z - Zᴴ)
-        have hH : ∃ H ∈ J, H.IsHermitian ∧ H ≠ 0 := by
-          by_cases h10 : H₁ = 0
-          · refine ⟨H₂, J.smul_mem _ (J.sub_mem hZ hZh),
-              by simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg],
-              fun h20 ↦ ?_⟩
-            apply hZne
-            have hsub : Z - Zᴴ = 0 := (smul_eq_zero.mp h20).resolve_left Complex.I_ne_zero
-            have h2 : (2 : ℂ) • Z = 0 := by
-              have : (2 : ℂ) • Z = H₁ + (Z - Zᴴ) := by simp only [H₁, two_smul]; abel
-              rw [this, h10, hsub, add_zero]
-            exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
-          · exact ⟨H₁, J.add_mem hZ hZh, by simp [Matrix.IsHermitian, H₁, add_comm], h10⟩
-        obtain ⟨H, hHJ, hHH, hHne⟩ := hH
+        obtain ⟨H, hHJ, hHH, hHne⟩ := Matrix.exists_isHermitian_mem_ne_zero hJ_adj hZ hZne
         have hH4 :=
           four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving
             K hPI hHH hHne ((LinearMap.BilinForm.mem_orthogonal_iff).mp ((hJ_mem H).mp hHJ).1)

@@ -237,21 +237,9 @@ private theorem rank_le_two_of_vanishing_matching_blocks {t : Fin 4 → ℝ}
       have h1 : coef 1 * M d c = 0 := by linear_combination -hd
       exact (mul_eq_zero.mp h1).resolve_right (by rwa [hM_off d c hcd.symm])
     fin_cases k; exacts [hc0, hc1]
-  let K2 : Submodule ℂ (Fin 4 → ℂ) := Submodule.span ℂ {v₁, v₂}
-  have hK2_le : K2 ≤ LinearMap.ker M.mulVecLin := by
-    rw [Submodule.span_le]; rintro v (rfl | rfl); exacts [hMv₁, hMv₂]
-  have hK2_dim : Module.finrank ℂ K2 = 2 := by
-    change Module.finrank ℂ (Submodule.span ℂ ({v₁, v₂} : Set (Fin 4 → ℂ))) = 2
-    rw [show ({v₁, v₂} : Set (Fin 4 → ℂ)) = Set.range ![v₁, v₂] by
-        ext v; simp [or_comm],
-      finrank_span_eq_card hli, Fintype.card_fin]
-  have hker2 : 2 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) :=
-    hK2_dim ▸ Submodule.finrank_mono hK2_le
-  have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [Matrix.finrank_range_mulVecLin] at hrn
-  change M.rank ≤ 2
-  omega
+  exact Nat.le_of_add_le_add_right (rank_add_card_le_of_mulVec_eq_zero hli
+    (fun k ↦ by fin_cases k; exacts [hMv₁, hMv₂]))
+
 /-- **Matching-graph rank-\(\le 2\) forcing in \(M_4(\mathbb{C})\).** If \(t : \operatorname{Fin} 4
 \to \mathbb{R}_{>0}\) is injective, \(\{a, b\} \sqcup \{c, d\}\) is a partition of
 \(\operatorname{Fin} 4\) with \(t_a t_b = t_c t_d\), and a Hermitian matrix
@@ -436,20 +424,7 @@ private theorem exists_hermitian_spanning_with_diagonal {T' : Submodule ℂ Mat4
     exact ⟨c₀, c₁, 0, by simp [hc.symm]⟩
   · obtain ⟨X₀, hX₀T', hX₀not⟩ : ∃ X₀ ∈ T', X₀ ∉ S2 := by
       by_contra hall; push Not at hall; exact hEq (le_antisymm hS2_le hall)
-    let H₁ := X₀ + X₀ᴴ; let H₂ := Complex.I • (X₀ - X₀ᴴ)
-    have hH₁h : H₁ᴴ = H₁ := by simp [H₁, conjTranspose_add, add_comm]
-    have hH₂h : H₂ᴴ = H₂ := by
-      simp [H₂, conjTranspose_smul, conjTranspose_sub, Complex.conj_I, ← smul_neg]
-    obtain ⟨H, hHT', hHh, hHnot⟩ : ∃ H ∈ T', Hᴴ = H ∧ H ∉ S2 := by
-      by_cases h1 : H₁ ∈ S2
-      · refine ⟨H₂, T'.smul_mem _ (T'.sub_mem hX₀T' (hT'_adj X₀ hX₀T')), hH₂h,
-          fun h2 ↦ hX₀not ?_⟩
-        have hXeq : X₀ = (2⁻¹ : ℂ) • (H₁ - Complex.I • H₂) := by
-          ext i j; simp only [H₁, H₂, Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply,
-            smul_eq_mul, ← mul_assoc, Complex.I_mul_I]
-          ring
-        rw [hXeq]; exact S2.smul_mem _ (S2.sub_mem h1 (S2.smul_mem _ h2))
-      · exact ⟨H₁, T'.add_mem hX₀T' (hT'_adj X₀ hX₀T'), hH₁h, h1⟩
+    obtain ⟨H, hHT', hHh, hHnot⟩ := exists_isHermitian_mem_notMem hT'_adj hX₀T' hX₀not
     have hS3_eq : S2 ⊔ Submodule.span ℂ {H} = T' := by
       have hle : S2 ⊔ Submodule.span ℂ {H} ≤ T' :=
         sup_le hS2_le (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hHT'))

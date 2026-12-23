@@ -104,9 +104,7 @@ private lemma leftKernel_squeeze_of_rank_four_fifteen {ι : Type*} [Fintype ι]
   intro W V
   change Module.finrank ℂ W = 33 at hW33
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'4 : P'.rank = 4 := by
@@ -204,9 +202,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
   have hW_eq33 : Module.finrank ℂ W = 33 := by change Module.finrank ℂ W + _ ≤ 48 at h48; omega
   have hr_eq15 : krausRank K = 15 := by change Module.finrank ℂ W + _ ≤ 48 at h48; omega
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   set Q : Mat8 := 1 - P

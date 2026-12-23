@@ -115,9 +115,7 @@ theorem exists_rank_three_annihilator_of_eq_six_of_thirteen_le_codim {ι : Type*
       rintro _ ⟨v, rfl⟩; change B *ᵥ (Z₀ *ᵥ v) = 0
       rw [mulVec_mulVec, show B * Z₀ = 0 from hZ₀KB.2, zero_mulVec]
     have hker3 : Module.finrank ℂ (LinearMap.ker B.mulVecLin) = 3 := by
-      have hr := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hr
-      rw [Matrix.finrank_range_mulVecLin] at hr
+      have hr := Matrix.rank_add_finrank_ker B
       omega
     rw [← Matrix.finrank_range_mulVecLin]
     exact (Submodule.finrank_mono hsub).trans_eq hker3
@@ -178,9 +176,7 @@ theorem finrank_s11_add_uprime_le_nine_of_eq_six {ι : Type*} [Fintype ι]
   intro W W₀ U'
   set Q : Mat6 := 1 - P
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by
@@ -342,9 +338,7 @@ private theorem leftKernel_compression_of_nonzero
       have hmono := Submodule.finrank_mono hCW_le; rw [← hranC_eq] at hmono ⊢; omega)
   refine ⟨hC3, hCran, hKP'eq2, hCW_eq, fun PC hPCh hPCidem hPCrange ↦ ?_⟩
   have hPC3 : PC.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker C
     rw [← Matrix.finrank_range_mulVecLin, hPCrange]
     omega
   have hstC := exactStruct_of_hasKShot_eq_six_of_thirteen_le_codim K hPI hbit hW13

@@ -398,8 +398,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_four_le_righ
     have hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin :=
       Submodule.eq_of_le_of_finrank_eq (by
         rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, show B * P = 0 from hBP]) (by
-        have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker B
         rw [Matrix.finrank_range_mulVecLin]
         omega)
     have hq4 := finrank_range_projCompress_le K hPh hPidem hKPrank (by omega); rw [hQ3] at hq4
@@ -448,8 +447,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_mulLeft_le_seven {ι : Type*} [Fin
   obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     omega
   have hWP0 := finrank_projSupportedSubmodule_eq_zero_of_rank_le_three K hPI hPh (by omega)
   have hinv := finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt
@@ -557,8 +555,7 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
     by_contra h; exact not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten (by omega)
       K hPI (by change Module.finrank ℂ W + _ = 6 ^ 2 at hadd; omega) hcap
   have hW14 : Module.finrank ℂ W ≤ 14 := finrank_orth_le_fourteen_eq_six_fr K hPI
-  have hBrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hBrn
+  have hBrn := Matrix.rank_add_finrank_ker B
   have hB3 : B.rank = 3 := by
     have : 3 ≤ Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
       rw [← hZ₀3, ← Matrix.finrank_range_mulVecLin Z₀]

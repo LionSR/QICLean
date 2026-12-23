@@ -115,9 +115,8 @@ theorem no_common_eig_of_pauli_li {Ksub : Submodule ℂ Mat84} {U₂ V₂ U₃ V
     rw [hDeq, stackMat4_mulVec_eq_zero_iff]
     exact ⟨by rw [sub_mulVec, hμ, smul_mulVec, one_mulVec, sub_self],
       by rw [sub_mulVec, hν, smul_mulVec, one_mulVec, sub_self]⟩
-  have hrn := LinearMap.finrank_range_add_finrank_ker Dcomb.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [Matrix.finrank_range_mulVecLin] at hrn; rw [hrank Dcomb hDmem hDne] at hrn
+  have hrn := Matrix.rank_add_finrank_ker Dcomb
+  rw [hrank Dcomb hDmem hDne] at hrn
   exact hvne ((Submodule.mem_bot ℂ).mp
     ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker Dcomb.mulVecLin = ⊥) ▸ hkill))
 

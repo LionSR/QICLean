@@ -269,9 +269,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
         hQ'h hQ'idem hQ'3 hC hQ'C hCne hPCh hPCidem hPCrange
     rw [h1Q'] at hCrange
     have hPC3 : PC.rank = 3 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker C
       rw [← Matrix.finrank_range_mulVecLin, hPCrange]
       omega
     obtain ⟨P₂C, hP₂Ch, hP₂Cidem, _, hP₂Crange⟩ :=
@@ -365,9 +363,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
       (VP ⊓ LinearMap.range (typeIISliceLin 0 1) : Submodule ℂ Mat36) = 4 := by
     have hC₁3 : C₁.rank = 3 := by simpa using hcomb3 1 0 (Or.inl one_ne_zero)
     have hP₁3 : P₁.rank = 3 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker C₁
       rw [← Matrix.finrank_range_mulVecLin, hP₁range]
       omega
     have hdim := hslice_dim 0 1 (Or.inr one_ne_zero) P₁ hP₁h hP₁idem (by simpa using hP₁range)
@@ -387,9 +383,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
       (VP ⊓ LinearMap.range (typeIISliceLin 1 0) : Submodule ℂ Mat36) = 4 := by
     have hC₂3 : C₂.rank = 3 := by simpa using hcomb3 0 1 (Or.inr one_ne_zero)
     have hP₂3 : P₂.rank = 3 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker C₂.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker C₂
       rw [← Matrix.finrank_range_mulVecLin, hP₂range]
       omega
     have hker_neg : LinearMap.range P₂.mulVecLin =
@@ -425,9 +419,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
       exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hQ'h hQ'idem hQ'3 hC hQ'C hCne hPCh hPCidem hPCrange
     have hPC3 : PC.rank = 3 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hrn
-      rw [Matrix.finrank_range_mulVecLin] at hrn
+      have hrn := Matrix.rank_add_finrank_ker C
       rw [← Matrix.finrank_range_mulVecLin, hPCrange]
       omega
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=

@@ -544,8 +544,7 @@ theorem finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRa
   obtain ⟨PE₀, hPE₀h, hPE₀idem, hPE₀rank, hPE₀range⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker H.mulVecLin)
   have hPE₀2 : PE₀.rank = 2 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker H
     omega
   have hbound := finrank_spectral_block_kernel_bounds K hPI hbit₀ hH PE₀
     hPE₀h hPE₀idem hPE₀2 hPE₀range ePosIdx eNegIdx EposMat EnegMat hcolPos hcolNeg

@@ -256,9 +256,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two {ι : Type*} [F
         obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
           exists_orthProj_onto_submodule (LinearMap.ker A.mulVecLin)
         have hP4 : P.rank = 4 := by
-          have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin] at hrn
-          rw [Matrix.finrank_range_mulVecLin] at hrn
+          have hrn := Matrix.rank_add_finrank_ker A
           omega
         have hWP3 := finrank_projSupportedSubmodule_le_three_of_eq_six_of_rank_eq_four K hPI hP4
         set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)

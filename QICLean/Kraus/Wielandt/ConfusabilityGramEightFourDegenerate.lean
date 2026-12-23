@@ -184,9 +184,7 @@ private theorem not_degenerate_biquadratic_of_kernel_witness
     · have := congrFun hbot0 ⟨i.val - 4, by omega⟩
       simpa [mulVec, dotProduct, stackMat4, hi] using this
   have hC4 : C.rank = 4 := hrank C hCmem hCne
-  have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [Matrix.finrank_range_mulVecLin] at hrn
+  have hrn := Matrix.rank_add_finrank_ker C
   have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
   exact hvne ((Submodule.mem_bot ℂ).mp (hker0 ▸ (show v ∈ LinearMap.ker C.mulVecLin from hCv)))
 

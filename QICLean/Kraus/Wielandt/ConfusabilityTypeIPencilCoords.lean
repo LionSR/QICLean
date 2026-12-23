@@ -182,8 +182,7 @@ private lemma range_mulVecLin_eq_of_mul_eq_self_of_rank_eq {C P : Mat6}
 
 private lemma finrank_ker_of_rank_three {C : Mat6} (hC : C.rank = 3) :
     Module.finrank ℂ (LinearMap.ker C.mulVecLin) = 3 := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+  have hrn := Matrix.rank_add_finrank_ker C
   omega
 
 /-- **Adapted Type I basis construction.** Given a rank-\(3\) orthogonal projection

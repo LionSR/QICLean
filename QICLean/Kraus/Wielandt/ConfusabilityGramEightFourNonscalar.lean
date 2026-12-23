@@ -229,15 +229,9 @@ theorem exists_rank_le_two_of_blockDiag_two_two {t : Fin 4 → ℂ} (ht_inj : Fu
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
           hv₁supp d had.symm hbd.symm, mul_zero, zero_add] at hk
         exact (mul_eq_zero.mp hk).resolve_left h1
-  have hker2 : 2 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) := by
-    have hle : Submodule.span ℂ (Set.range ![v₁, v₂]) ≤ LinearMap.ker M.mulVecLin := by
-      rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩; fin_cases k; exacts [hv₁ker, hv₂ker]
-    have h2 : Module.finrank ℂ (Submodule.span ℂ (Set.range ![v₁, v₂])) = 2 := by
-      rw [finrank_span_eq_card hli_v, Fintype.card_fin]
-    exact h2.symm.trans_le (Submodule.finrank_mono hle)
-  have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  exact ⟨x₀, y₀, hMne, show M.rank ≤ 2 by rw [Matrix.finrank_range_mulVecLin] at hrn; omega⟩
+  have hrn := Matrix.rank_add_card_le_of_mulVec_eq_zero hli_v
+    (fun k ↦ by fin_cases k; exacts [hv₁ker, hv₂ker])
+  exact ⟨x₀, y₀, hMne, Nat.le_of_add_le_add_right hrn⟩
 
 /-! ### Unconditional non-scalar decoupled-reflection closure -/
 
@@ -368,9 +362,8 @@ theorem not_scalar_pencil_of_nonscalar_gramSpan_eq_four {Ksub : Submodule ℂ Ma
         stackMat4 (α • U₂ + β • U₃ - μ • 1) (α • V₂ + β • V₃ - ν • P) := by
       ext i j; by_cases hi : i.val < 4 <;> simp [Dcomb, stackMat4, hi]
     have hDv : Dcomb *ᵥ v = 0 := (hDeq ▸ (stackMat4_mulVec_eq_zero_iff _ _ v).mpr ⟨hUv, hVv⟩)
-    have hrn := LinearMap.finrank_range_add_finrank_ker Dcomb.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn; rw [hrank Dcomb hDmem hDne] at hrn
+    have hrn := Matrix.rank_add_finrank_ker Dcomb
+    rw [hrank Dcomb hDmem hDne] at hrn
     exact hvne ((Submodule.mem_bot ℂ).mp
       ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker Dcomb.mulVecLin = ⊥) ▸ hDv))
   by_cases hlam : lam = 0

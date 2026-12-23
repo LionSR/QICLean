@@ -425,25 +425,12 @@ theorem not_hasRegularizedZeroErrorCapacity_of_commute_orth_confusabilitySpan
     (fun _ h1 _ h2 ↦ hcomm _ _ h1.1 h2.1 h1.2 h2.2)
   refine not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_confusabilitySpan
     K hTP (U := U) fun Z hZ a b hab ↦ ?_
-  have hZh : ∀ X ∈ confusabilitySpan K, (X * Zᴴ).trace = 0 :=
-    (LinearMap.BilinForm.mem_orthogonal_iff).mp
-      (conjTranspose_mem_orthogonal_confusabilitySpan K
-        ((LinearMap.BilinForm.mem_orthogonal_iff).mpr hZ))
-  let H₁ : Mat := Z + Zᴴ
-  let H₂ : Mat := Complex.I • (Z - Zᴴ)
-  have hH₁F : H₁ ∈ F := ⟨by simp [Matrix.IsHermitian, H₁, add_comm], fun X hX ↦ by
-    simp [H₁, Matrix.mul_add, hZ X hX, hZh X hX]⟩
-  have hH₂F : H₂ ∈ F := ⟨by
-    simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg], fun X hX ↦ by
-      simp [H₂, Matrix.mul_sub, hZ X hX, hZh X hX]⟩
-  have hdecomp : Z = (1 / 2 : ℂ) • H₁ + (-(Complex.I / 2)) • H₂ := by
-    ext i j
-    simp only [H₁, H₂, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-    ring_nf; simp [Complex.I_sq]; ring
-  rw [hdecomp]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hU H₁ hH₁F a b hab, hU H₂ hH₂F a b hab,
-    mul_zero, add_zero]
+  let f : Mat →ₗ[ℂ] ℂ := Matrix.entryLinearMap ℂ ℂ a b ∘ₗ
+    LinearMap.mulRight ℂ (U : Mat) ∘ₗ LinearMap.mulLeft ℂ (U : Mat)ᴴ
+  exact Submodule.le_of_forall_isSelfAdjoint_mem (T := LinearMap.ker f)
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K)
+    (fun H hH hHh ↦ hU H ⟨hHh, LinearMap.BilinForm.mem_orthogonal_iff.mp hH⟩ a b hab)
+    (LinearMap.BilinForm.mem_orthogonal_iff.mpr hZ)
 
 /-- **Codimension-at-most-one regularized zero-error vanishing (all dimensions).**
 If a trace-preserving Kraus family \(K\) on \(M_D(\mathbb{C})\) has confusability span of

@@ -66,9 +66,7 @@ private lemma proj_ids_of_rank_three {B P P' : Mat6} (hB3 : B.rank = 3)
     P.rank = 3 ∧ P'.rank = 3 ∧ (1 - P).rank = 3 ∧ (1 - P').rank = 3 ∧
     B * P = 0 ∧ B * (1 - P) = B ∧ P' * B = B ∧ (1 - P') * B = 0 := by
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by

@@ -152,8 +152,8 @@ theorem finrank_ker_inf_ker_add_le_of_linearIndependent {k : ℕ} {S : Submodule
     exists_orthProj_onto_submodule (LinearMap.ker C₁.mulVecLin)
   have hP'C : ∀ C : Mat, Q' * C = 0 → (1 - Q') * C = C := fun C h ↦ by
     rw [sub_mul, one_mul, h, sub_zero]
-  have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin, ← hP₁rank] at hrn
+  have hrn := Matrix.rank_add_finrank_ker C₁
+  rw [← hP₁rank] at hrn
   have hpos : 1 ≤ C₁.rank := one_le_rank_of_ne_zero (hli.ne_zero 0)
   have hge := hS C₁ hC₁ (hli.ne_zero 0)
   have hle : C₁.rank ≤ (1 - Q').rank := hP'C C₁ hQ'C₁ ▸ rank_mul_le_left (1 - Q') C₁
@@ -218,23 +218,11 @@ theorem finrank_projSupportedSubmodule_eq_zero_of_rank_le_three {ι : Type*} [Fi
   let WP := projSupportedSubmodule W P
   have hbot : WP = ⊥ := by
     rw [Submodule.eq_bot_iff]; intro Z hZ; by_contra hZne
-    have hZh : Zᴴ ∈ WP := ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1,
-      by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hZ.2.2,
-      by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hZ.2.1⟩
-    let H₁ : Mat := Z + Zᴴ
-    let H₂ : Mat := Complex.I • (Z - Zᴴ)
-    have hH : ∃ H ∈ WP, H.IsHermitian ∧ H ≠ 0 := by
-      by_cases h10 : H₁ = 0
-      · refine ⟨H₂, WP.smul_mem _ (WP.sub_mem hZ hZh),
-          by simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg], fun h20 ↦ ?_⟩
-        apply hZne
-        have hsub : Z - Zᴴ = 0 := (smul_eq_zero.mp h20).resolve_left Complex.I_ne_zero
-        have h2 : (2 : ℂ) • Z = 0 := by
-          have : (2 : ℂ) • Z = H₁ + (Z - Zᴴ) := by simp only [H₁, two_smul]; abel
-          rw [this, h10, hsub, add_zero]
-        exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
-      · exact ⟨H₁, WP.add_mem hZ hZh, by simp [Matrix.IsHermitian, H₁, add_comm], h10⟩
-    obtain ⟨H, hHWP, hHH, hHne⟩ := hH
+    have hWP_adj : ∀ X ∈ WP, Xᴴ ∈ WP := fun X hX ↦
+      ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hX.1,
+        by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hX.2.2,
+        by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hX.2.1⟩
+    obtain ⟨H, hHWP, hHH, hHne⟩ := Matrix.exists_isHermitian_mem_ne_zero hWP_adj hZ hZne
     have hH4 :=
       four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving
         K hPI hHH hHne ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHWP.1)
@@ -401,9 +389,7 @@ theorem exists_orthProj_rank_sub_one_le_projSupported_of_rank_one {ι : Type*} [
   obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker A.mulVecLin)
   have hPdim : P.rank = D - 1 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker A
     omega
   refine ⟨P, hPh, hPidem, hPdim, fun Z hZ ↦ ?_⟩
   have hAZ0 : ∀ M ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K), A * M = 0 :=

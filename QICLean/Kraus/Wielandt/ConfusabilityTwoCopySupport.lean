@@ -672,9 +672,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
               = α * v a - α * (c * dotProduct (star v) v) * v a := by ring
             _ = 0 := by rw [hc_dot]; ring
       have hPrank : P.rank = 7 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin, hPker, finrank_span_singleton hv] at hrn
-        rw [← Matrix.finrank_range_mulVecLin]
+        have hrn := Matrix.rank_add_finrank_ker P
+        rw [hPker, finrank_span_singleton hv] at hrn
         omega
       set W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
       have hAZ0 : ∀ Z ∈ W, A * Z = 0 := fun Z hZ ↦ by
@@ -723,11 +722,9 @@ theorem not_hasKShotZeroErrorBit_two_of_le_eight_of_exists_rank_le_two (hD : D �
           rintro _ ⟨v, rfl⟩
           rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
             Matrix.mulVec_mulVec, hM, Matrix.zero_mulVec]
-        have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker A
         have hMle : M.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
           simpa only [Matrix.finrank_range_mulVecLin] using Submodule.finrank_mono hle
-        rw [Matrix.finrank_range_mulVecLin] at hrn
         omega
       have hmax7 := (rank_bounds_of_twoShot_ortho K hPI hXne hYne horth).2.2.2.1
       have hmax6 : max X.rank Y.rank ≤ 6 := max_le (hle_of_mul X hAX) (hle_of_mul Y hAY)

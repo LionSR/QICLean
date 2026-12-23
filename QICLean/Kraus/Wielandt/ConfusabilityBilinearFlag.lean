@@ -301,8 +301,7 @@ theorem exists_five_drop_flag_of_three_six_ge_nine
   have hM₄eq2 : M₄.rank = 2 := by have := hno1 M₄ hM₄L hM₄ne; omega
   let W₄ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker M₄.mulVecLin
   have hW₄ : Module.finrank ℂ W₄ = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker M₄.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker M₄
     change M₄.rank + Module.finrank ℂ W₄ = 6 at hrn
     omega
   obtain ⟨M₃, hM₃L, x₃, hx₃, hM₃x₃, hW₃⟩ :=
@@ -570,8 +569,7 @@ theorem
   obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     omega
   set Q : Matrix (Fin 6) (Fin 6) ℂ := 1 - P
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]

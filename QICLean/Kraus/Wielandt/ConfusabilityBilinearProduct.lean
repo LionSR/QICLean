@@ -470,9 +470,8 @@ theorem
   obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
     exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [← Matrix.finrank_range_mulVecLin B] at hB3; omega
+    have hrn := Matrix.rank_add_finrank_ker B
+    omega
   set Q : Matrix (Fin 6) (Fin 6) ℂ := 1 - P
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   set KP : Submodule ℂ (Matrix (Fin 6) (Fin 6) ℂ) :=
@@ -588,9 +587,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_kra
       obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
         exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
       have hP3 : P.rank = 3 := by
-        have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
-        rw [← Matrix.finrank_range_mulVecLin B] at hB2; omega
+        have hrn := Matrix.rank_add_finrank_ker B
+        omega
       set Q : Matrix (Fin 5) (Fin 5) ℂ := 1 - P
       have hQ2 : Q.rank = 2 := by rw [rank_one_sub_idem hPidem, hP3]
       set KP : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ) :=

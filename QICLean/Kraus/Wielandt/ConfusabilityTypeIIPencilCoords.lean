@@ -356,13 +356,11 @@ private lemma exists_typeII_columns {Q' C₁ C₂ : Mat6}
   set K₂ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₂.mulVecLin
   set K₀ : Submodule ℂ (Fin 6 → ℂ) := K₁ ⊓ K₂
   have hK₁3 : Module.finrank ℂ K₁ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker C₁
     change C₁.rank + Module.finrank ℂ K₁ = 6 at hrn
     omega
   have hK₂3 : Module.finrank ℂ K₂ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C₂.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker C₂
     change C₂.rank + Module.finrank ℂ K₂ = 6 at hrn
     omega
   have hKsup5 : Module.finrank ℂ (K₁ ⊔ K₂ : Submodule ℂ (Fin 6 → ℂ)) = 5 := by

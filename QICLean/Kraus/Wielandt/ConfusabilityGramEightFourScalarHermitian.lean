@@ -320,11 +320,8 @@ private lemma exists_hermitian_comb_of_pauli {T : Submodule ℂ Mat4} {L M N : M
         (by simpa [Fin.sum_univ_three, add_assoc] using h0)
       fin_cases j; exacts [hc0, h123 0, h123 1, h123 2]
     have hT_ge4 : 4 ≤ Module.finrank ℂ T := by
-      have hle : Submodule.span ℂ (Set.range ![(1 : Mat4), L, M, N]) ≤ T := by
-        rw [Submodule.span_le]; rintro _ ⟨k, rfl⟩; fin_cases k; exacts [hI_T, hL_T, hM_T, hN_T]
-      have h4 : Module.finrank ℂ (Submodule.span ℂ (Set.range ![(1 : Mat4), L, M, N])) = 4 := by
-        rw [finrank_span_eq_card hli4, Fintype.card_fin]
-      exact h4.symm.trans_le (Submodule.finrank_mono hle)
+      simpa using hli4.card_le_finrank_of_mem (T := T)
+        (fun k ↦ by fin_cases k; exacts [hI_T, hL_T, hM_T, hN_T])
     have hTH_eq4 : Module.finrank ℝ TH = 4 := by rw [finrank_hermitianSlice T hTadj]; omega
     let trMap : TH →ₗ[ℝ] ℝ :=
       { toFun := fun X ↦ X.val.trace.re

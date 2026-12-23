@@ -374,9 +374,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_three_le_righ
   have hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin :=
     Submodule.eq_of_le_of_finrank_eq
       (by rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, show B * P = 0 from hBKP.2])
-      (by have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin] at hrn
-          rw [Matrix.finrank_range_mulVecLin] at hrn
+      (by have hrn := Matrix.rank_add_finrank_ker B
           rw [Matrix.finrank_range_mulVecLin]
           omega)
   obtain ⟨P', hP'h, hP'idem, _, hP'range⟩ :=

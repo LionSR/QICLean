@@ -126,8 +126,8 @@ private theorem finrank_compressed_right_kernel_le_one
       change A *ᵥ v = 0
       rw [← hw, mulVecLin_apply, mulVec_mulVec, show A * P = 0 from hAKP.2, zero_mulVec]
     have hkerB4 : Module.finrank ℂ (LinearMap.ker B.mulVecLin) = 4 := by
-      have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin, hB4] at hrn
+      have hrn := Matrix.rank_add_finrank_ker B
+      rw [hB4] at hrn
       omega
     have := Submodule.finrank_mono hker_le; omega
   exact (Submodule.finrank_mono hle).trans (by
@@ -203,9 +203,7 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
   -- Exact dimensions of S₁₁, S₀, A₂₁, A₁₂
   set Q : Mat8 := 1 - P; set Q' : Mat8 := 1 - P'
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'4 : P'.rank = 4 := by
@@ -432,9 +430,7 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat8) = 4 :=
     hlock.2.2.2.2.2.2.1
   have hP4 : P.rank = 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   set Q : Mat8 := 1 - P

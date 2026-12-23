@@ -22,6 +22,9 @@ self-adjoint, and the operations that describe locality and size are preserved.
 * `coe_realPart_mem_of_star_mem`: a real subspace containing `x` and `x⋆` contains `ℜ x`,
   so membership in any star-closed class of operators (such as the operators supported on
   a fixed region) passes to the Hermitian part.
+* `Submodule.le_of_forall_isSelfAdjoint_mem`: a star-closed complex subspace is contained in
+  `T` when its self-adjoint elements are; `Matrix.exists_isHermitian_mem_notMem` and
+  `Matrix.exists_isHermitian_mem_ne_zero` are the contrapositive forms for matrices.
 * `LinearMap.map_star_of_forall_isSelfAdjoint`: a complex-linear map that preserves
   self-adjointness commutes with the star operation.
 * `Matrix.isHermitian_sum`, `Matrix.isHermitian_sum_of_subset`: a finite sum of Hermitian
@@ -70,6 +73,19 @@ theorem coe_realPart_mem_of_star_mem {S : Submodule ℝ A} {x : A} (hx : x ∈ S
   rw [realPart_apply_coe]
   exact S.smul_mem _ (S.add_mem hx hsx)
 
+/-- A star-closed complex subspace `S` lies in a subspace `T` as soon as its self-adjoint
+elements do: every `x ∈ S` is `ℜ x + i ℑ x` with `ℜ x, ℑ x ∈ S`. -/
+theorem Submodule.le_of_forall_isSelfAdjoint_mem {S T : Submodule ℂ A}
+    (hS : ∀ x ∈ S, star x ∈ S) (h : ∀ x ∈ S, IsSelfAdjoint x → x ∈ T) : S ≤ T := by
+  intro x hx
+  have hre {y : A} (hy : y ∈ S) : (ℜ y : A) ∈ T :=
+    h _ (coe_realPart_mem_of_star_mem (S := S.restrictScalars ℝ) hy (hS y hy)) (ℜ y).property
+  have him : (ℑ x : A) ∈ T := by
+    have := hre (S.smul_mem (-Complex.I) hx)
+    rwa [neg_smul, map_neg, realPart_I_smul, neg_neg] at this
+  rw [← realPart_add_I_smul_imaginaryPart x]
+  exact T.add_mem (hre hx) (T.smul_mem _ him)
+
 /-- A complex-linear map that preserves self-adjointness commutes with the star operation. -/
 theorem LinearMap.map_star_of_forall_isSelfAdjoint {B : Type*} [AddCommGroup B] [Module ℂ B]
     [StarAddMonoid B] [StarModule ℂ B] (f : A →ₗ[ℂ] B)
@@ -94,5 +110,19 @@ theorem isHermitian_sum_of_subset {s t : Finset ι} {A : ι → Matrix n n α}
     (hA : ∀ i ∈ s, (A i).IsHermitian) (ht : t ⊆ s) :
     (∑ i ∈ t, A i).IsHermitian :=
   isHermitian_sum t fun i hi => hA i (ht hi)
+
+/-- A subspace closed under conjugate transposition with an element outside `T` has a Hermitian
+element outside `T`. -/
+theorem exists_isHermitian_mem_notMem {S T : Submodule ℂ (Matrix n n ℂ)}
+    (hS : ∀ X ∈ S, Xᴴ ∈ S) {X : Matrix n n ℂ} (hX : X ∈ S) (hXT : X ∉ T) :
+    ∃ H ∈ S, H.IsHermitian ∧ H ∉ T := by
+  by_contra! h
+  exact hXT (Submodule.le_of_forall_isSelfAdjoint_mem hS h hX)
+
+/-- A nonzero subspace closed under conjugate transposition has a nonzero Hermitian element. -/
+theorem exists_isHermitian_mem_ne_zero {S : Submodule ℂ (Matrix n n ℂ)}
+    (hS : ∀ X ∈ S, Xᴴ ∈ S) {X : Matrix n n ℂ} (hX : X ∈ S) (hX0 : X ≠ 0) :
+    ∃ H ∈ S, H.IsHermitian ∧ H ≠ 0 :=
+  exists_isHermitian_mem_notMem (T := ⊥) hS hX hX0
 
 end Matrix

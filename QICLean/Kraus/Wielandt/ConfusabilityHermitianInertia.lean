@@ -307,10 +307,8 @@ theorem bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two {ι : T
           have hker4 : 4 ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
             have := Submodule.finrank_mono hle
             rw [hfin_span Snz, ← rank_eq_card_eigenvalues_ne_zero hH, hH4] at this; exact this
-          have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin] at hrn
+          have hrn := Matrix.rank_add_finrank_ker A
           have := hno2 A hA hAne
-          rw [Matrix.finrank_range_mulVecLin] at hrn
           omega
       have hfin : Module.finrank ℂ (wordSpan K 1) = Module.finrank ℂ (S →ₗ[ℂ] (Fin 6 → ℂ)) := by
         rw [Module.finrank_linearMap ℂ ℂ S (Fin 6 → ℂ), hS2, Module.finrank_pi, Fintype.card_fin]
@@ -499,17 +497,9 @@ private lemma exists_hermitian_part_rank_le_four_of_offDiag_rank_two {P Z : Mat6
     have ha1 : a 1 = 0 := (smul_eq_zero.mp hPsum).resolve_right hv₀ne
     have ha0 : a 0 = 0 := (smul_eq_zero.mp (by simpa [ha1] using hsum)).resolve_right hw₀ne
     intro i; fin_cases i <;> assumption
-  have hker_ge2 : 2 ≤ Module.finrank ℂ (LinearMap.ker H.mulVecLin) := by
-    have hle : Submodule.span ℂ (Set.range ![w₀, v₀ + u]) ≤ LinearMap.ker H.mulVecLin := by
-      rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; fin_cases i
-      · exact hHw₀
-      · exact hHvu
-    have := Submodule.finrank_mono hle
-    rw [finrank_span_eq_card hli_ker, Fintype.card_fin] at this; exact this
-  have hH_le4 : H.rank ≤ 4 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker H.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
-    omega
+  have hH_le4 : H.rank ≤ 4 :=
+    Nat.le_of_add_le_add_right (rank_add_card_le_of_mulVec_eq_zero hli_ker
+      (fun i ↦ by fin_cases i; exacts [hHw₀, hHvu]))
   exact ⟨lam, hlam_ne, hH, hH_le4⟩
 
 /-- **Rank-\(4\) Hermitian witness of exact inertia \((2, 2)\) and Kraus spectral bijections at
@@ -561,8 +551,7 @@ theorem exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_
   set Q : Mat6 := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]

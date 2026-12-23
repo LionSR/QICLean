@@ -87,8 +87,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_three_le_r
     have hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin :=
       Submodule.eq_of_le_of_finrank_eq
         (by rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, show B * P = 0 from hBP])
-        (by have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-            rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+        (by have hrn := Matrix.rank_add_finrank_ker B
             rw [Matrix.finrank_range_mulVecLin P]
             omega)
     have hq5 := finrank_range_projCompress_le_five_of_eq_six_of_three_le_rightKernel
@@ -151,8 +150,7 @@ theorem rankThreePair_dimensions_of_krausRank_eq_eleven
         Module.finrank ℂ U' + Module.finrank ℂ KB ∧
     Module.finrank ℂ U' ≤ 4 ∧ Module.finrank ℂ KB ≤ Module.finrank ℂ U' := by
   intro W V W₀ U' KB
-  have hBrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hBrn
+  have hBrn := Matrix.rank_add_finrank_ker B
   have hB3 : B.rank = 3 := by
     have hker3 : 3 ≤ Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
       rw [← hZ₀3, ← Matrix.finrank_range_mulVecLin Z₀]

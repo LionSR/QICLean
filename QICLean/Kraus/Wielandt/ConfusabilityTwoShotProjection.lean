@@ -75,8 +75,7 @@ private def mulVecEquiv_of_rank_eq_dim_tp {X : Mat} (hXD : X.rank = D) :
     (Fin D → ℂ) ≃ₗ[ℂ] (Fin D → ℂ) :=
   LinearEquiv.ofBijective X.mulVecLin
     ⟨by rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
-        have hrn := LinearMap.finrank_range_add_finrank_ker X.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker X
         omega,
      LinearMap.range_eq_top.mp (Submodule.eq_top_of_finrank_eq (by
        rwa [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin]))⟩

@@ -195,9 +195,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMu
   obtain ⟨P', hP'h, hP'idem, _, hP'range⟩ :=
     exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
   have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker B
     rw [← Matrix.finrank_range_mulVecLin, hPrange]
     omega
   have hP'3 : P'.rank = 3 := by
@@ -441,17 +439,12 @@ private lemma inherit_leftKernel_thirteen {ι : Type*} [Fintype ι]
     rw [eq_bot_iff]; rintro Z ⟨hZKC, hZKCad⟩; rw [Submodule.mem_bot]
     by_contra hZne
     have hPC3 : PC.rank = 3 := by
-      have hr := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-      rw [Module.finrank_pi, Fintype.card_fin] at hr
-      rw [Matrix.finrank_range_mulVecLin] at hr
+      have hr := Matrix.rank_add_finrank_ker C
       rw [← Matrix.finrank_range_mulVecLin, hPCrange]
       omega
     have hPZ : ∀ X : Mat6, C * X = 0 → PC * X = X := fun X hCX ↦
       proj_mul_eq_self_of_col_mem_range hPCidem fun j ↦ by
         rw [hPCrange]; change C *ᵥ X.col j = 0; rw [← col_mul_eq_mulVec_col, hCX]; rfl
-    have hCZ0 : C * Z = 0 := hZKC.2
-    have hZdag : C * Zᴴ = 0 := by
-      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Cᴴ = 0 from hZKCad.2)
     have hH_bad : ∀ H : Mat6, H ∈ W → H.IsHermitian → C * H = 0 → H = 0 := fun H hHW hHh hCH ↦ by
       by_contra hHne
       have hge4 :=
@@ -459,23 +452,13 @@ private lemma inherit_leftKernel_thirteen {ι : Type*} [Fintype ι]
           K hPI hHh hHne ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHW)
       have hle3 : H.rank ≤ 3 := (hPZ H hCH ▸ rank_mul_le_left PC H).trans_eq hPC3
       omega
-    have h1 : Z + Zᴴ = 0 := hH_bad (Z + Zᴴ)
-      (W.add_mem hZKC.1 (conjTranspose_mem_orthogonal_confusabilitySpan K hZKC.1))
-      (by simp [Matrix.IsHermitian, add_comm]) (by rw [mul_add, hCZ0, hZdag, add_zero])
-    have h2 : Complex.I • (Z - Zᴴ) = 0 := hH_bad (Complex.I • (Z - Zᴴ))
-      (W.smul_mem _ (W.sub_mem hZKC.1 (conjTranspose_mem_orthogonal_confusabilitySpan K hZKC.1)))
-      (by
-        change (Complex.I • (Z - Zᴴ))ᴴ = Complex.I • (Z - Zᴴ)
-        simp only [conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose,
-          Complex.star_def, Complex.conj_I, neg_smul, smul_sub]
-        abel)
-      (by rw [mul_smul_comm, mul_sub, hCZ0, hZdag, sub_self, smul_zero])
-    have h2' : Z - Zᴴ = 0 := (smul_eq_zero.mp h2).resolve_left Complex.I_ne_zero
-    exact hZne <| by
-      have hsum : (2 : ℂ) • Z = 0 := by
-        calc (2 : ℂ) • Z = (Z + Zᴴ) + (Z - Zᴴ) := by module
-          _ = 0 := by rw [h1, h2', add_zero]
-      exact (smul_eq_zero.mp hsum).resolve_left two_ne_zero
+    have hadj : ∀ X ∈ KC ⊓ KCad, Xᴴ ∈ KC ⊓ KCad := fun X hX ↦
+      ⟨⟨conjTranspose_mem_orthogonal_confusabilitySpan K hX.1.1, by
+          simpa [conjTranspose_mul] using congrArg conjTranspose (show X * Cᴴ = 0 from hX.2.2)⟩,
+        ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hX.1.1, by
+          simpa [conjTranspose_mul] using congrArg conjTranspose (show C * X = 0 from hX.1.2)⟩⟩
+    obtain ⟨H, hH, hHh, hH0⟩ := exists_isHermitian_mem_ne_zero hadj ⟨hZKC, hZKCad⟩ hZne
+    exact hH0 (hH_bad H hH.1.1 hHh hH.1.2)
   obtain ⟨hdimW, _, _, _, _, _, _⟩ :=
     finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration K hPI hC hPCh hPCidem hPCrange
   change Module.finrank ℂ W = Module.finrank ℂ (W.map (rectTwoSidedMul (1 - PC) (1 - PC))) +
@@ -694,9 +677,7 @@ theorem exactLeftKernelLock_of_hasKShot_eq_six_of_thirteen_le_codim
       hKQ'3 hKP'3 hr11 hKQ'rank3
   obtain ⟨hC3, hCran, hKC3, _, _, _, _, hU'bounds⟩ := hinhQ' C hCKQ' hCne PC hPCh hPCidem hPCrange
   have hPC3 : PC.rank = 3 := by
-    have hr := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hr
-    rw [Matrix.finrank_range_mulVecLin] at hr
+    have hr := Matrix.rank_add_finrank_ker C
     rw [← Matrix.finrank_range_mulVecLin, hPCrange]
     omega
   have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hPCh hPC3
