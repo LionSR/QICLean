@@ -460,6 +460,13 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   five-part sum identity and its alphabet form stay), `dyadicBlock_zero`,
   `sum_single_kronecker_submatrix`, the square-root reformulation of the filtered block
   Cauchy--Schwarz bound, and `trace_square_mul_le`, which nothing used after its adaptation.
+- **Private copies replaced by one shared lemma.** Powers of a positive map are positive,
+  `IsPositiveMap.pow`, now beside the definition, in place of two private copies and the public
+  duplicate `iterate_posSemidef`; the real inner product on a complex Euclidean space,
+  `EuclideanSpace.real_inner_eq_re_inner`, in place of three private copies (Mathlib's
+  `real_inner_eq_re_inner` concerns the other real structure); the random subspace under a
+  linear isometric equivalence, `Submodule.randomSubspace_map_linearIsometryEquiv`, in place of
+  two; the trace of a Kronecker power from `Matrix.trace_piKronecker`.
 
 ## Kept although unused
 

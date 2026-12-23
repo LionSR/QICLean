@@ -136,7 +136,7 @@ theorem exp_truncation_posDef_of_growth
     hE.nonneg_smul ht.le
   have hterm_psd : ∀ k : ℕ, (term k).PosSemidef := by
     intro k
-    simpa only using (iterate_posSemidef hF_pos hA k).smul (by positivity)
+    simpa only using (hF_pos.pow k _ hA).smul (by positivity)
   have hsum_psd : (∑ k ∈ Finset.range D, term k).PosSemidef := by
     refine Matrix.posSemidef_sum (s := Finset.range D) (x := term) ?_
     intro k hk
@@ -213,7 +213,7 @@ theorem exp_posDef_of_growth
   refine exp_apply_posDef_of_trunc_posDef (D := D) Φ A ?_ ?_
   · intro n
     rw [endEquiv_pow_apply]
-    exact (iterate_posSemidef hF_pos hA n).smul (by positivity)
+    exact (hF_pos.pow n _ hA).smul (by positivity)
   · have htrunc₀ :=
       exp_truncation_posDef_of_growth E hE A hA hA_ne h_growth ht
     have hsum_eq :

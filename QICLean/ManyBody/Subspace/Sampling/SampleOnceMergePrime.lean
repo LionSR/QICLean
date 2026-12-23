@@ -55,17 +55,6 @@ def uniformMergeSampleSize (D r : ℕ) (beta : ℝ) : ℕ :=
   Nat.ceil (4096 * (r : ℝ) *
     (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
 
-private theorem randomSubspace_map_linearIsometryEquiv
-    {M M' ι : Type*} [NormedAddCommGroup M] [InnerProductSpace ℂ M] [FiniteDimensional ℂ M]
-    [NormedAddCommGroup M'] [InnerProductSpace ℂ M'] [FiniteDimensional ℂ M']
-    [Fintype ι] [DecidableEq ι] {W : Submodule ℂ M} (b : OrthonormalBasis ι ℂ W)
-    (I : M ≃ₗᵢ[ℂ] M') (A : Finset ι) (U : Matrix.unitaryGroup ι ℂ) :
-    Submodule.randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
-      (Submodule.randomSubspace b A U).map I.toLinearMap := by
-  have hEmb : (Submodule.basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap
-      = I.toLinearMap.comp (Submodule.basisEmbedding b).toLinearMap := by ext x; rfl
-  simp only [Submodule.randomSubspace, hEmb, Submodule.map_comp]
-
 private theorem map_range_projectionMatrix_reindex {σ : Type*} [Fintype σ] [DecidableEq σ]
     {d : ℕ} (e : Fin d ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
     let P := ((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
@@ -361,8 +350,8 @@ theorem rankUnitaryHaar_not_isCloseTo_canonicalSampleOnceInterleavedTrim_le
         sampleOnceInterleavedTrim C xi m k s A b (eval U) := by
     unfold canonicalSampleOnceInterleavedTrim sampleOnceInterleavedTrim
     congr 1
-    exact (randomSubspace_map_linearIsometryEquiv b0 I (Submodule.sampleIndices s P.rank)
-      (eval U)).symm
+    exact (Submodule.randomSubspace_map_linearIsometryEquiv b0 I
+      (Submodule.sampleIndices s P.rank) (eval U)).symm
   obtain ⟨hUncond0, Good, _, hBad, _, hOnGood⟩ :=
     exists_measurable_sampleOnceInterleavedTrim_event A hcard hB hk hs hBk
       hDelta0 hDelta hA C hC hxi hepsilonRef0 hepsilonRef hTtildeRef hRefTtilde

@@ -102,17 +102,12 @@ noncomputable def ofMatrix (A : Matrix n n ℂ) (hA : A.IsHermitian) : Hermitian
 private theorem continuous_toMatrix : Continuous (toMatrix n) := by
   exact (Matrix.frobeniusEquivEuclidean n n).symm.continuous.comp continuous_subtypeVal
 
-private theorem real_inner_eq_complex_re
-    (x y : EuclideanSpace ℂ (n × n)) :
-    inner ℝ x y = (inner ℂ x y).re := by
-  simp [PiLp.inner_apply, RCLike.inner_apply, Complex.inner]
-
 /-- The real Frobenius inner product on Hermitian matrices is Wolf's real trace pairing. -/
 theorem inner_eq_re_trace_mul (A B : HermitianMatrix n) :
     inner ℝ A B = (Matrix.trace (toMatrix n A * toMatrix n B)).re := by
   change inner ℝ (A : EuclideanSpace ℂ (n × n))
       (B : EuclideanSpace ℂ (n × n)) = _
-  rw [real_inner_eq_complex_re]
+  rw [EuclideanSpace.real_inner_eq_re_inner]
   have hA : Matrix.frobeniusEquivEuclidean n n (toMatrix n A) = A := by
     exact LinearIsometryEquiv.apply_symm_apply _ _
   have hB : Matrix.frobeniusEquivEuclidean n n (toMatrix n B) = B := by

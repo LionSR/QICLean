@@ -210,26 +210,6 @@ end ViableHalfSamplingTrimming
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace
 
-namespace Submodule
-
-private theorem randomSubspace_map_linearIsometryEquiv
-    {M M' : Type*} [NormedAddCommGroup M] [InnerProductSpace ℂ M]
-    [FiniteDimensional ℂ M] [NormedAddCommGroup M'] [InnerProductSpace ℂ M']
-    [FiniteDimensional ℂ M'] {W : Submodule ℂ M} {ι : Type*}
-    [Fintype ι] [DecidableEq ι]
-    (b : OrthonormalBasis ι ℂ W) (I : M ≃ₗᵢ[ℂ] M')
-    (A : Finset ι) (U : Matrix.unitaryGroup ι ℂ) :
-    randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
-      (randomSubspace b A U).map I.toLinearMap := by
-  have hEmbedding :
-      (basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap =
-        I.toLinearMap.comp (basisEmbedding b).toLinearMap := by
-    ext x
-    rfl
-  simp only [randomSubspace, hEmbedding, Submodule.map_comp]
-
-end Submodule
-
 namespace Entropy
 
 variable {V β X ι : Type*} [Fintype V] [DecidableEq V]

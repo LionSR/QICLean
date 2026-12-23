@@ -168,6 +168,13 @@ theorem frobeniusEquivEuclidean_single
   rintro ⟨j, i⟩
   simp [frobeniusEquivEuclidean_apply, EuclideanSpace.single]
 
+/-- On a complex Euclidean space the real inner product is the real part of the complex one.
+Mathlib's `real_inner_eq_re_inner` is stated for the real structure obtained by restricting
+scalars, not for the product structure that `EuclideanSpace ℂ ι` carries over `ℝ`. -/
+theorem _root_.EuclideanSpace.real_inner_eq_re_inner {ι : Type*} [Fintype ι]
+    (x y : EuclideanSpace ℂ ι) : inner ℝ x y = (inner ℂ x y).re := by
+  simp [PiLp.inner_apply, RCLike.inner_apply, Complex.inner]
+
 /-- Under vectorization, the Euclidean inner product is the
 Hilbert--Schmidt trace pairing. -/
 theorem inner_frobeniusEquivEuclidean
