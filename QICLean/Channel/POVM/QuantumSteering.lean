@@ -138,12 +138,6 @@ theorem partialTraceRight_idTensorMap_vecMulVec {dB' : ℕ} (ψ : Fin dA × Fin 
 
 variable {n : ℕ} {ρ : Matrix (Fin dA) (Fin dA) ℂ}
 
-/-- A real scalar multiple of a positive-semidefinite matrix is Hermitian. -/
-private theorem isHermitian_smul_of_posSemidef {α : Type*}
-    {A : Matrix α α ℂ} (hA : A.PosSemidef) (c : ℝ) : (c • A).IsHermitian := by
-  rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-  exact hA.isHermitian.smul (isSelfAdjoint_iff.mpr (by simp))
-
 /-- The support projection of `ρ` absorbs each weighted summand of a convex
 decomposition of `ρ`, on both sides. -/
 private theorem supportProj_mul_smul_mul_supportProj {α : Type*} [Fintype α] [DecidableEq α]

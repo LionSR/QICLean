@@ -77,24 +77,4 @@ theorem traceNorm_sqrt_sandwich_le_sqrt_of_fromBlocks_posSemidef
     traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef h
       (CFC.sqrt X) (CFC.sqrt Y)
 
-/-- Transfer a fourth-power coherence inequality through nonnegative
-rescaling of the underlying operator. The zero scale is included, so this
-also applies to subnormalized and zero states without division by trace. -/
-theorem traceNorm_sandwich_pow_four_le_of_smul
-    {β : Type*} [Fintype β] [DecidableEq β]
-    (R T₀₀ T₀₁ T₁₀ T₁₁ : Matrix β β ℂ) {c : ℝ} (hc : 0 ≤ c)
-    (h : traceNorm (T₀₀ * R * T₁₁ᴴ) ^ 4 ≤
-      (T₀₀ * R * T₀₀ᴴ).trace.re * (T₀₁ * R * T₀₁ᴴ).trace.re *
-        (T₁₀ * R * T₁₀ᴴ).trace.re * (T₁₁ * R * T₁₁ᴴ).trace.re) :
-    traceNorm (T₀₀ * ((c : ℂ) • R) * T₁₁ᴴ) ^ 4 ≤
-      (T₀₀ * ((c : ℂ) • R) * T₀₀ᴴ).trace.re *
-        (T₀₁ * ((c : ℂ) • R) * T₀₁ᴴ).trace.re *
-        (T₁₀ * ((c : ℂ) • R) * T₁₀ᴴ).trace.re *
-        (T₁₁ * ((c : ℂ) • R) * T₁₁ᴴ).trace.re := by
-  simp only [Matrix.mul_smul, Matrix.smul_mul, traceNorm_smul,
-    Complex.norm_real, Real.norm_of_nonneg hc, Matrix.trace_smul,
-    smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-    zero_mul, sub_zero, mul_pow]
-  convert mul_le_mul_of_nonneg_left h (pow_nonneg hc 4) using 1; ring
-
 end Matrix
