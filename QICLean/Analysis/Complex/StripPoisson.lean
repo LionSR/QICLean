@@ -3,173 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+import QICLean.Analysis.Real.SinhIntegral
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Strip Poisson kernel, Hirschman bound, derivative limit, and monotone Gronwall
+# Strip Poisson kernel, Hirschman bound, and derivative limit
 
-Complex-analysis and real-analysis primitives on `0 < Re z < 1 / 2` for Isaac H. Kim,
-*Global Markov property of quantum Gibbs states*, Sections 3–5.
+Complex analysis on `0 < Re z < 1 / 2` for Isaac H. Kim, *Global Markov property of quantum
+Gibbs states*, Sections 3–5.
 -/
 
 open Set Metric Filter MeasureTheory
 open scoped Topology ComplexConjugate Real
 
 namespace Complex
-
-/-! ### Elementary `exp` and `sinh` integral bounds -/
-
-private lemma integrable_exp_neg_mul_abs {a : ℝ} (ha : 0 < a) :
-    Integrable (fun t : ℝ ↦ Real.exp (-a * |t|)) := by
-  rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ)), integrableOn_union]
-  exact ⟨(integrableOn_exp_mul_Iic ha 0).congr_fun
-      (fun t ht ↦ by rw [abs_of_nonpos ht]; ring_nf) measurableSet_Iic,
-    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr ha) 0).congr_fun
-      (fun t ht ↦ by rw [abs_of_pos ht]) measurableSet_Ioi⟩
-
-private lemma integral_tail_exp_neg_mul_abs {a T : ℝ} (ha : 0 < a) (hT : 0 ≤ T) :
-    ∫ t in {t : ℝ | T < |t|}, Real.exp (-a * |t|) = 2 * Real.exp (-a * T) / a := by
-  have hset : {t : ℝ | T < |t|} = Set.Iio (-T) ∪ Set.Ioi T := by
-    ext t; simp only [mem_ofPred_eq, mem_union, mem_Iio, mem_Ioi, lt_abs]
-    exact ⟨fun h ↦ h.elim Or.inr fun _ ↦ Or.inl (by linarith),
-      fun h ↦ h.elim (fun _ ↦ Or.inr (by linarith)) Or.inl⟩
-  rw [hset, setIntegral_union (Set.disjoint_left.mpr fun t h1 h2 ↦ by
-        simp only [mem_Iio, mem_Ioi] at h1 h2; linarith) measurableSet_Ioi
-      (integrable_exp_neg_mul_abs ha).integrableOn (integrable_exp_neg_mul_abs ha).integrableOn,
-    setIntegral_congr_fun measurableSet_Ioi (fun t ht ↦ by rw [abs_of_pos (lt_of_le_of_lt hT ht)]),
-    setIntegral_congr_fun measurableSet_Iio (fun t ht ↦ show Real.exp (-a * |t|) = Real.exp (a * t)
-      by rw [abs_of_neg (lt_of_lt_of_le ht (neg_nonpos.mpr hT))]; ring_nf),
-    setIntegral_congr_set Iio_ae_eq_Iic, integral_exp_mul_Ioi (neg_lt_zero.mpr ha) T,
-    integral_exp_mul_Iic ha (-T)]; ring_nf
-
-private lemma sq_le_sinh_sq (u : ℝ) : u ^ 2 ≤ Real.sinh u ^ 2 := by
-  have hnn : ∀ v : ℝ, 0 ≤ v → v ≤ Real.sinh v := fun v hv ↦ by
-    have hd : ∀ x : ℝ, HasDerivAt (fun t ↦ Real.sinh t - t) (Real.cosh x - 1) x :=
-      fun x ↦ (Real.hasDerivAt_sinh x).sub (hasDerivAt_id x)
-    have h := monotone_of_deriv_nonneg (fun x ↦ (hd x).differentiableAt)
-      (fun x ↦ by rw [(hd x).deriv]; linarith [Real.one_le_cosh x]) hv
-    simp only [Real.sinh_zero, sub_self] at h; linarith
-  rcases le_total 0 u with hu | hu
-  · exact pow_le_pow_left₀ hu (hnn u hu) 2
-  · simpa [Real.sinh_neg] using pow_le_pow_left₀ (by linarith) (hnn (-u) (by linarith)) 2
-
-private lemma cosh_two_mul_sub_one (u : ℝ) : Real.cosh (2 * u) - 1 = 2 * Real.sinh u ^ 2 := by
-  rw [Real.cosh_eq, Real.sinh_eq, show 2 * u = u + u by ring, Real.exp_add,
-    show -(u + u) = -u + -u by ring, Real.exp_add]
-  have h : Real.exp u * Real.exp (-u) = 1 := by rw [← Real.exp_add]; simp
-  linear_combination h
-
-private lemma inv_sinh_sq_le {t : ℝ} (ht : 1 ≤ |t|) :
-    (Real.sinh (π * t) ^ 2)⁻¹ ≤ 16 * Real.exp (-2 * π * |t|) := by
-  set u := π * |t|; have hu1 : 1 ≤ u := by nlinarith [Real.pi_gt_three]
-  have hmul : 2 * Real.exp (-u) ≤ Real.exp u := by
-    have h2 : (2 : ℝ) ≤ Real.exp (2 * u) := by linarith [Real.add_one_le_exp (2 * u)]
-    have h := mul_le_mul_of_nonneg_right h2 (Real.exp_nonneg (-u))
-    rwa [← Real.exp_add, show 2 * u + -u = u by ring] at h
-  have hsq : Real.exp (2 * u) / 16 ≤ Real.sinh (π * t) ^ 2 := by
-    rw [show Real.sinh (π * t) ^ 2 = Real.sinh u ^ 2 by
-      rcases le_total 0 t with h | h <;> simp [u, abs_of_nonneg, abs_of_nonpos, h, Real.sinh_neg]]
-    exact (show Real.exp (2 * u) / 16 = (Real.exp u / 4) ^ 2 by
-      rw [div_pow, show (2 : ℝ) * u = ((2 : ℕ) : ℝ) * u by norm_num, Real.exp_natCast_mul]
-      norm_num).trans_le (pow_le_pow_left₀ (by positivity) (by rw [Real.sinh_eq]; linarith) 2)
-  refine (inv_anti₀ (by positivity) hsq).trans_eq ?_
-  rw [show -2 * π * |t| = -(2 * u) by simp [u]; ring, Real.exp_neg]; field_simp
-
-private lemma pi_mul_sq_div_sinh_sq_le_on_Icc (t : ℝ) :
-    π * t ^ 2 / Real.sinh (π * t) ^ 2 ≤ 1 / π := by
-  by_cases ht : t = 0
-  · subst ht; simp [Real.pi_pos.le]
-  · rw [div_le_div_iff₀ (lt_of_lt_of_le (sq_pos_of_ne_zero (mul_ne_zero Real.pi_pos.ne' ht))
-      (sq_le_sinh_sq _)) Real.pi_pos]; nlinarith [sq_le_sinh_sq (π * t)]
-
-private lemma pi_mul_sq_div_sinh_sq_le_exp_tail {t : ℝ} (ht : 1 ≤ |t|) :
-    π * t ^ 2 / Real.sinh (π * t) ^ 2 ≤ (32 / π) * Real.exp (-π * |t|) := by
-  set u := π * |t|; have hu_sq : u ^ 2 ≤ 2 * Real.exp u := by
-    have h := Real.sum_le_exp_of_nonneg (show 0 ≤ u by positivity) 3
-    simp [Finset.sum_range_succ, Nat.factorial] at h; linarith [show 0 ≤ u by positivity]
-  rw [div_eq_mul_inv, show π * t ^ 2 = u ^ 2 / π by simp only [u, mul_pow, sq_abs]; field_simp]
-  have hexp : Real.exp u * Real.exp (-2 * π * |t|) = Real.exp (-π * |t|) := by
-    rw [← Real.exp_add]; congr 1; simp [u]; ring
-  exact (mul_le_mul (div_le_div_of_nonneg_right hu_sq Real.pi_pos.le) (inv_sinh_sq_le ht)
-    (by positivity) (by positivity)).trans_eq (by linear_combination (32 / π) * hexp)
-
-private lemma pi_mul_abs_div_sinh_sq_le_exp_tail {t : ℝ} (ht : 1 ≤ |t|) :
-    π * |t| / Real.sinh (π * t) ^ 2 ≤ 16 * Real.exp (-π * |t|) := by
-  have hu : π * |t| ≤ Real.exp (π * |t|) := by linarith [Real.add_one_le_exp (π * |t|)]
-  rw [div_eq_mul_inv]
-  have hexp : Real.exp (π * |t|) * Real.exp (-2 * π * |t|) = Real.exp (-π * |t|) := by
-    rw [← Real.exp_add]; congr 1; ring
-  exact (mul_le_mul hu (inv_sinh_sq_le ht) (by positivity) (by positivity)).trans_eq
-    (by linear_combination 16 * hexp)
-
-theorem integrable_pi_mul_sq_div_sinh_sq :
-    Integrable (fun t : ℝ ↦ π * t ^ 2 / Real.sinh (π * t) ^ 2) := by
-  set C : ℝ := 32 / π + 1 / π * Real.exp π
-  refine ((integrable_exp_neg_mul_abs Real.pi_pos).const_mul C).mono'
-    (Measurable.aestronglyMeasurable (by fun_prop)) (ae_of_all _ fun t ↦ ?_)
-  rw [Real.norm_of_nonneg (by positivity)]
-  rcases le_or_gt 1 |t| with ht | ht
-  · exact (pi_mul_sq_div_sinh_sq_le_exp_tail ht).trans (mul_le_mul_of_nonneg_right
-      (by dsimp [C]; linarith [show 0 ≤ 1 / π * Real.exp π by positivity]) (Real.exp_nonneg _))
-  · have h1 : 1 ≤ Real.exp π * Real.exp (-π * |t|) := by
-      rw [← Real.exp_add]; exact Real.one_le_exp (by nlinarith [Real.pi_pos])
-    have h2 : 1 / π ≤ (1 / π * Real.exp π) * Real.exp (-π * |t|) := by
-      rw [mul_assoc]; simpa using mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 1 / π)
-    exact ((pi_mul_sq_div_sinh_sq_le_on_Icc t).trans h2).trans (mul_le_mul_of_nonneg_right
-      (by dsimp [C]; linarith [show 0 ≤ 32 / π by positivity]) (Real.exp_nonneg _))
-
-theorem integral_pi_mul_sq_div_sinh_sq_le : ∫ t : ℝ, π * t ^ 2 / Real.sinh (π * t) ^ 2 ≤ 2 := by
-  have hf := integrable_pi_mul_sq_div_sinh_sq
-  have hcompl : (Set.Icc (-1 : ℝ) 1)ᶜ = {t : ℝ | 1 < |t|} := by
-    ext t; simp only [mem_compl_iff, mem_Icc, mem_ofPred_eq, ← abs_le, not_le]
-  rw [← integral_add_compl measurableSet_Icc hf, hcompl]
-  have hmid : ∫ t in Set.Icc (-1 : ℝ) 1, π * t ^ 2 / Real.sinh (π * t) ^ 2 ≤ 2 / π :=
-    (setIntegral_mono_on hf.integrableOn (integrableOn_const (by simp)) measurableSet_Icc
-      (fun t _ ↦ pi_mul_sq_div_sinh_sq_le_on_Icc t)).trans_eq
-      (by rw [setIntegral_const, smul_eq_mul, Real.volume_real_Icc_of_le (by norm_num)]; ring)
-  have htail : ∫ t in {t : ℝ | (1 : ℝ) < |t|}, π * t ^ 2 / Real.sinh (π * t) ^ 2 ≤
-      64 * Real.exp (-π) / π ^ 2 :=
-    (setIntegral_mono_on hf.integrableOn
-      ((integrable_exp_neg_mul_abs Real.pi_pos).const_mul _).integrableOn
-      (hcompl ▸ measurableSet_Icc.compl)
-      (fun t ht ↦ pi_mul_sq_div_sinh_sq_le_exp_tail (le_of_lt ht))).trans_eq
-      (by rw [integral_const_mul, integral_tail_exp_neg_mul_abs Real.pi_pos (by norm_num),
-            mul_one]; ring)
-  have hpi3 : (3 : ℝ) < π := Real.pi_gt_three; have h1 : Real.exp (-π) ≤ 1 / 8 := by
-    have h : 1 + π + π ^ 2 / 2 ≤ Real.exp π := by
-      simpa [Finset.sum_range_succ, Nat.factorial] using
-        Real.sum_le_exp_of_nonneg Real.pi_pos.le 3
-    rw [Real.exp_neg, one_div]; exact inv_anti₀ (by norm_num) (by nlinarith only [hpi3, h])
-  have htail2 : 64 * Real.exp (-π) / π ^ 2 ≤ 8 / 9 :=
-    (show 64 * Real.exp (-π) / π ^ 2 ≤ 64 * (1 / 8) / 9 by gcongr; nlinarith only [hpi3]).trans_eq
-      (by norm_num)
-  linarith [show 2 / π ≤ 2 / 3 by gcongr]
-
-theorem integrableOn_tail_pi_mul_abs_div_sinh_sq {T : ℝ} (hT : 1 ≤ T) :
-    IntegrableOn (fun t : ℝ ↦ π * |t| / Real.sinh (π * t) ^ 2) {t : ℝ | T < |t|} := by
-  refine (((integrable_exp_neg_mul_abs Real.pi_pos).const_mul 16).integrableOn).mono'
-    (Measurable.aestronglyMeasurable (by fun_prop)) ?_
-  filter_upwards [ae_restrict_mem (measurableSet_lt measurable_const measurable_norm)] with t ht
-  rw [Real.norm_of_nonneg (by positivity)]
-  exact pi_mul_abs_div_sinh_sq_le_exp_tail (hT.trans (le_of_lt ht))
-
-theorem integral_tail_pi_mul_abs_div_sinh_sq_le {T : ℝ} (hT : 1 ≤ T) :
-    ∫ t in {t : ℝ | T < |t|}, π * |t| / Real.sinh (π * t) ^ 2 ≤ 20 * Real.exp (-(T / 2)) := by
-  refine (setIntegral_mono_on (integrableOn_tail_pi_mul_abs_div_sinh_sq hT)
-    ((integrable_exp_neg_mul_abs Real.pi_pos).const_mul 16).integrableOn
-    (measurableSet_lt measurable_const measurable_norm)
-    (fun _ ht ↦ pi_mul_abs_div_sinh_sq_le_exp_tail (hT.trans ht.le))).trans ?_
-  rw [integral_const_mul, integral_tail_exp_neg_mul_abs Real.pi_pos (by linarith),
-    show 16 * (2 * Real.exp (-π * T) / π) = (32 / π) * Real.exp (-π * T) by ring]
-  exact mul_le_mul ((div_le_iff₀ Real.pi_pos).mpr (by linarith [Real.pi_gt_three]))
-    (Real.exp_le_exp.mpr (by nlinarith [Real.pi_gt_three])) (Real.exp_nonneg _) (by norm_num)
 
 /-! ### Strip Poisson kernel, Herglotz integral, and Hirschman bound -/
 
@@ -181,7 +31,7 @@ private lemma cosh_sub_cos_pos {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1 / 2) (t : �
     0 < Real.cosh (2 * π * t) - Real.cos (2 * π * x) := by
   have hcos : Real.cos (2 * π * x) < 1 := by
     simpa [Real.cos_zero] using Real.strictAntiOn_cos (left_mem_Icc.mpr Real.pi_pos.le)
-      ⟨by positivity, by nlinarith [Real.pi_pos]⟩ (by positivity : (0 : ℝ) < 2 * π * x)
+      ⟨by positivity, by nlinarith only [hx1, Real.pi_pos]⟩ (by positivity : (0 : ℝ) < 2 * π * x)
   linarith [Real.one_le_cosh (2 * π * t)]
 
 theorem stripPoissonKernel_pos {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1 / 2) (t : ℝ) :
@@ -547,7 +397,7 @@ private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B 
   have hdamp_strip : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 / 2 →
       ‖exp ((δ : ℂ) * z ^ 2)‖ ≤ Real.exp (δ / 4) := fun z h0 h1 ↦ by
     rw [hdamp_norm]; exact Real.exp_le_exp.mpr
-      (by nlinarith only [hδ, show z.re ^ 2 ≤ 1 / 4 by nlinarith])
+      (by nlinarith only [hδ, show z.re ^ 2 ≤ 1 / 4 by nlinarith only [h0, h1]])
   have hF_bd : ∀ z : ℂ, 0 < z.re → z.re < 1 / 2 → ‖F z‖ ≤ B₁ := fun z hz0 hz1 ↦ by
     dsimp [F]; rw [norm_mul, Complex.norm_exp, neg_re]
     exact (mul_le_mul ((hB z hz0.le hz1.le).trans (le_max_left B 1))
@@ -555,11 +405,14 @@ private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B 
       (Real.exp_nonneg _) (by linarith)).trans_eq (mul_one _)
   have htail : ∀ z : ℂ, 0 < z.re → z.re < 1 / 2 → R < |z.im| → ‖Φ z‖ ≤ M := fun z hz0 hz1 him ↦ by
     dsimp [Φ]; rw [norm_mul, hdamp_norm]
-    have hR2 : R ^ 2 ≤ z.im ^ 2 := by nlinarith [sq_abs z.im]
+    have hR2 : R ^ 2 ≤ z.im ^ 2 := by
+      nlinarith only [him, hR_ge1, sq_abs z.im]
     have h1 := (mul_le_mul (hF_bd z hz0 hz1) (Real.exp_le_exp.mpr (show δ * (z.re ^ 2 - z.im ^ 2) ≤
-      δ / 4 - δ * R ^ 2 by nlinarith [show z.re ^ 2 ≤ 1 / 4 by nlinarith]))
+      δ / 4 - δ * R ^ 2 by
+        nlinarith only [hδ, hR2, show z.re ^ 2 ≤ 1 / 4 by nlinarith only [hz0, hz1]]))
       (Real.exp_nonneg _) (by linarith)).trans hR_damp
-    have := Real.one_le_exp (show 0 ≤ 5 * δ / 4 by positivity); dsimp [M]; nlinarith
+    have := Real.one_le_exp (show 0 ≤ 5 * δ / 4 by positivity); dsimp [M]
+    nlinarith only [hδ, h1, this]
   have hcl_sub : closure (HadamardThreeLines.verticalStrip ε (1 / 2 - ε)) ⊆
       {z : ℂ | 0 < z.re ∧ z.re < 1 / 2} :=
     (closure_minimal (t := HadamardThreeLines.verticalClosedStrip ε (1 / 2 - ε))
@@ -592,7 +445,7 @@ private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B 
             (1 + δ * Real.exp (-g z.im)) * Real.exp δ := by
           rw [Real.exp_add, add_mul, ← mul_assoc, ← Real.exp_add]; simp; ring
         rw [h2] at h1; have := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (hg_nonneg z.im))
-        exact h1.trans (by gcongr; nlinarith)
+        exact h1.trans (by gcongr; nlinarith only [hδ, this])
       refine (norm_mul _ _).le.trans ((mul_le_mul hF_le (hdamp_strip z hz0.le hz1.le)
         (norm_nonneg _) (by positivity)).trans_eq ?_)
       dsimp [M]; rw [mul_assoc, ← Real.exp_add]; congr 2; ring
@@ -619,7 +472,8 @@ private lemma strip_poisson_damped_bound {f : ℂ → ℂ} {g : ℝ → ℝ} {B 
   rw [← Real.rpow_add (by positivity : 0 < M), sub_add_cancel, Real.rpow_one] at h3
   dsimp [Φ] at h3; rw [norm_mul, hdamp_norm] at h3
   simp only [ofReal_re, ofReal_im, sq, mul_zero, sub_zero] at h3
-  nlinarith [Real.one_le_exp (show 0 ≤ δ * (x * x) by positivity), norm_nonneg (F (x : ℂ))]
+  nlinarith only [h3, Real.one_le_exp (show 0 ≤ δ * (x * x) by positivity),
+    norm_nonneg (F (x : ℂ))]
 
 theorem strip_poisson_log_norm_le {f : ℂ → ℂ} {g : ℝ → ℝ}
     (hf_diff : DifferentiableOn ℂ f {z : ℂ | 0 < z.re ∧ z.re < 1 / 2})
@@ -728,71 +582,5 @@ theorem strip_deriv_le_sinh_integral {f : ℂ → ℂ} {g : ℝ → ℝ} {d : �
   refine (div_le_div_of_nonneg_right (strip_poisson_log_norm_le hf_diff hf_cont hf_bdd hf_right
     hf_left hg_cont hg_nonneg hg_bdd hx.1 hx.2) hx.1.le).trans_eq ?_
   rw [← integral_div]; exact integral_congr_ae (ae_of_all _ fun t ↦ by ring)
-
-/-! ### Monotone Gronwall inequality -/
-
-theorem monotone_gronwall_le_exp {T B : ℝ} (hT : 0 ≤ T) {G φ : ℝ → ℝ}
-    (hG_mono : MonotoneOn G (Set.Icc 0 T)) (hG_bdd : ∀ t ∈ Set.Icc 0 T, G t ≤ B)
-    (hφ_cont : ContinuousOn φ (Set.Icc 0 T)) (hφ_nonneg : ∀ t ∈ Set.Icc 0 T, 0 ≤ φ t)
-    (hgron : ∀ t ∈ Set.Icc 0 T, G t ≤ 1 + ∫ s in (0 : ℝ)..t, φ s * G s) :
-    ∀ t ∈ Set.Icc 0 T, G t ≤ Real.exp (∫ s in (0 : ℝ)..t, φ s) := by
-  set Φ : ℝ → ℝ := fun t ↦ ∫ s in (0 : ℝ)..t, φ s
-  set ψ : ℕ → ℝ → ℝ := fun k s ↦ Φ s ^ k / (k.factorial : ℝ)
-  have hsub {t : ℝ} (ht : t ∈ Icc 0 T) : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
-  have hφ_int : ∀ t ∈ Set.Icc 0 T, IntervalIntegrable φ volume 0 t := fun t ht ↦
-    (hφ_cont.mono (by rw [Set.uIcc_of_le ht.1]; exact hsub ht)).intervalIntegrable
-  have hΦ_cont : ContinuousOn Φ (Set.Icc 0 T) := by
-    simpa [Φ, Set.uIcc_of_le hT] using
-      intervalIntegral.continuousOn_primitive_interval' (hφ_int T ⟨hT, le_rfl⟩) left_mem_uIcc
-  have hint_k : ∀ (k : ℕ) {t : ℝ}, t ∈ Set.Icc 0 T →
-      IntervalIntegrable (fun s ↦ φ s * ψ k s) volume 0 t := fun k t ht ↦
-    ((hφ_cont.mono (hsub ht)).mul
-      (((hΦ_cont.mono (hsub ht)).pow k).div_const _)).intervalIntegrable_of_Icc ht.1
-  have hΦ_pow : ∀ (k : ℕ) {t : ℝ}, t ∈ Set.Icc 0 T →
-      ∫ s in (0 : ℝ)..t, φ s * ψ k s = ψ (k + 1) t := fun k t ht ↦ by
-    rcases ht.1.eq_or_lt with rfl | ht_pos
-    · simp [ψ, Φ]
-    · have hI := Set.Ioo_subset_Icc_self.trans (hsub ht)
-      have hF_d : ∀ s ∈ Set.Ioo 0 t, HasDerivAt (ψ (k + 1)) (φ s * ψ k s) s := fun s hs ↦ by
-        have hΦ_d : HasDerivAt Φ (φ s) s := intervalIntegral.integral_hasDerivAt_right
-          (hφ_int s ⟨hs.1.le, hs.2.le.trans ht.2⟩)
-          ((hφ_cont.mono hI).stronglyMeasurableAtFilter isOpen_Ioo s hs)
-          (hφ_cont.continuousAt (mem_nhds_iff.mpr ⟨Set.Ioo 0 t, hI, isOpen_Ioo, hs⟩))
-        convert (hΦ_d.pow (k + 1)).div_const ((k + 1).factorial : ℝ) using 1
-        dsimp [ψ]; rw [Nat.factorial_succ, Nat.cast_mul]; field_simp
-      simpa [ψ, Φ] using intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
-        (((hΦ_cont.mono (hsub ht)).pow (k + 1)).div_const _) hF_d (hint_k k ht)
-  set M : ℝ := max B 0
-  have hpicard : ∀ (n : ℕ) {t : ℝ}, t ∈ Set.Icc 0 T →
-      G t ≤ (∑ k ∈ Finset.range n, ψ k t) + M * ψ n t := by
-    intro n; induction n with
-    | zero => intro t ht; have h : G t ≤ M := (hG_bdd t ht).trans (le_max_left B 0); simpa [ψ]
-    | succ n ih =>
-      intro t ht
-      have hsum : ∀ S : Finset ℕ, IntervalIntegrable (fun s ↦ ∑ k ∈ S, φ s * ψ k s) volume 0 t ∧
-          ∫ s in (0 : ℝ)..t, ∑ k ∈ S, φ s * ψ k s = ∑ k ∈ S, ψ (k + 1) t := fun S ↦
-        Finset.induction_on S (by simp) fun a S ha hS ↦ by
-          simp_rw [Finset.sum_insert ha]; exact ⟨(hint_k a ht).add hS.1,
-            by rw [intervalIntegral.integral_add (hint_k a ht) hS.1, hΦ_pow a ht, hS.2]⟩
-      set S := Finset.range n
-      have hle := intervalIntegral.integral_mono_on ht.1
-        (((hG_mono.mono (Set.uIcc_of_le ht.1 ▸ hsub ht)).intervalIntegrable).continuousOn_mul
-          (Set.uIcc_of_le ht.1 ▸ hφ_cont.mono (hsub ht)))
-        ((hsum S).1.add ((hint_k n ht).const_mul M)) fun s hs ↦ by
-          rw [show (∑ k ∈ S, φ s * ψ k s) + M * (φ s * ψ n s) =
-              φ s * ((∑ k ∈ S, ψ k s) + M * ψ n s) by rw [mul_add, Finset.mul_sum]; ring]
-          exact mul_le_mul_of_nonneg_left (ih ⟨hs.1, hs.2.trans ht.2⟩)
-            (hφ_nonneg s ⟨hs.1, hs.2.trans ht.2⟩)
-      rw [intervalIntegral.integral_add (hsum S).1 ((hint_k n ht).const_mul M), (hsum S).2,
-        intervalIntegral.integral_const_mul, hΦ_pow n ht] at hle
-      have hsucc : 1 + ∑ k ∈ S, ψ (k + 1) t = ∑ k ∈ Finset.range (n + 1), ψ k t := by
-        rw [Finset.sum_range_succ']; simp [ψ, S, add_comm]
-      linarith [hgron t ht]
-  intro t ht
-  have hsum : HasSum (fun k : ℕ ↦ ψ k t) (Real.exp (Φ t)) :=
-    Real.exp_eq_exp_ℝ ▸ NormedSpace.expSeries_div_hasSum_exp (Φ t)
-  exact ge_of_tendsto (by
-      simpa using hsum.tendsto_sum_nat.add (hsum.summable.tendsto_atTop_zero.const_mul M))
-    (Eventually.of_forall fun n ↦ hpicard n ht)
 
 end Complex
