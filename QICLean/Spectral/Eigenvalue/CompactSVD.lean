@@ -6,12 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.InnerProductSpace.GramMatrix
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import QICLean.Init.Irreducible
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Compact singular-value decomposition
@@ -129,158 +124,39 @@ end CompactSVD
 /-- Every finite rectangular complex matrix has a compact SVD indexed by its actual rank.
 
 This is the unpadded rectangular SVD used in arXiv:1703.09188, `II_SVD` and `eq:sf-svd`
-(lines 461--486).  The proof applies the spectral theorem to `M * Mᴴ`, restricts to its
-positive eigenvalues, and normalizes their images under `Mᴴ`; the number retained is exactly
-`M.rank`. -/
+(lines 461--486).  With `M * Mᴴ = E * diagonal a * Eᴴ` the compact spectral decomposition of
+`M * Mᴴ`, whose rank is that of `M`, the right factor is `diagonal a ^ (-1/2) * Eᴴ * M`. -/
 theorem exists_compactSVD : Nonempty (CompactSVD M) := by
   classical
-  set A : Matrix α α ℂ := M * Mᴴ with hAdef
-  have hA : A.PosSemidef := by
-    rw [hAdef]
-    exact posSemidef_self_mul_conjTranspose M
-  set e := hA.isHermitian.eigenvectorBasis with he
-  set lam : α → ℝ := hA.isHermitian.eigenvalues with hlam
-  set w : α → EuclideanSpace ℂ β :=
-    fun j ↦ WithLp.toLp 2 (Mᴴ *ᵥ ⇑(e j)) with hw
-  have hlam0 : ∀ j, 0 ≤ lam j := fun j ↦ hA.eigenvalues_nonneg j
-  have hgram : ∀ j k, ⟪w j, w k⟫_ℂ = if j = k then (lam j : ℂ) else 0 := by
-    intro j k
-    have hstep : ⟪w j, w k⟫_ℂ = (lam k : ℂ) * ⟪e j, e k⟫_ℂ := by
-      simp only [hw]
-      rw [EuclideanSpace.inner_toLp_toLp, dotProduct_comm, Matrix.star_mulVec,
-        Matrix.conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-        ← hAdef, hA.isHermitian.mulVec_eigenvectorBasis k,
-        RCLike.real_smul_eq_coe_smul (K := ℂ), dotProduct_smul, smul_eq_mul,
-        EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-      rfl
-    rw [hstep, orthonormal_iff_ite.mp e.orthonormal j k]
-    by_cases hjk : j = k <;> simp [hjk]
-  have hrank : M.rank = Fintype.card {j // lam j ≠ 0} := by
-    calc
-      M.rank = A.rank := by rw [hAdef, Matrix.rank_self_mul_conjTranspose]
-      _ = Fintype.card {j // hA.isHermitian.eigenvalues j ≠ 0} :=
-        hA.isHermitian.rank_eq_card_non_zero_eigs
-      _ = Fintype.card {j // lam j ≠ 0} := by rw [hlam]
-  let q : Fin M.rank ≃ {j // lam j ≠ 0} :=
-    Fintype.equivOfCardEq (by simp [hrank])
-  let leftIndex : Fin M.rank → α := fun i ↦ (q i).val
-  have hleft : Function.Injective leftIndex := by
-    intro i j hij
-    apply q.injective
-    exact Subtype.ext hij
-  let s : Fin M.rank → ℝ := fun i ↦ Real.sqrt (lam (q i).val)
-  have hspos : ∀ i, 0 < s i := by
-    intro i
-    exact Real.sqrt_pos.mpr ((hlam0 _).lt_of_ne (Ne.symm (q i).property))
-  let v : Fin M.rank → EuclideanSpace ℂ β := fun i ↦
-    WithLp.toLp 2 (star ((s i : ℂ)⁻¹ • ⇑(w (q i).val)))
-  have hvOrthonormal : Orthonormal ℂ v := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    have hsreal : ∀ k, star (s k : ℂ) = (s k : ℂ) := fun k ↦ by
-      rw [Complex.star_def, Complex.conj_ofReal]
-    have hinner : ⟪v i, v j⟫_ℂ =
-        ((s j : ℂ)⁻¹ * (s i : ℂ)⁻¹) * ⟪w (q j).val, w (q i).val⟫_ℂ := by
-      simp only [v]
-      rw [EuclideanSpace.inner_toLp_toLp, star_star, star_smul, smul_dotProduct,
-        dotProduct_smul, star_inv₀, hsreal, dotProduct_comm,
-        ← EuclideanSpace.inner_eq_star_dotProduct, smul_eq_mul, smul_eq_mul]
-      ring
-    rw [hinner, hgram]
-    by_cases hij : i = j
-    · subst j
-      rw [ite_eq_left rfl, ite_eq_left rfl]
-      have hsne : (s i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hspos i).ne'
-      have hsquare : (s i : ℂ) ^ 2 = (lam (q i).val : ℂ) := by
-        rw [show s i = Real.sqrt (lam (q i).val) by rfl, ← Complex.ofReal_pow,
-          Real.sq_sqrt (hlam0 _)]
-      field_simp
-      exact hsquare.symm
-    · have hqne : (q j).val ≠ (q i).val := by
-        intro h
-        exact hij (q.injective (Subtype.ext h.symm))
-      rw [ite_eq_right hqne, ite_eq_right hij, mul_zero]
-  let E : Matrix α (Fin M.rank) ℂ := Matrix.of fun a i ↦ e (leftIndex i) a
-  let V : Matrix (Fin M.rank) α ℂ := Eᴴ
-  let F : Matrix β (Fin M.rank) ℂ := Matrix.of fun b i ↦ v i b
-  let U : Matrix (Fin M.rank) β ℂ := Fᵀ
-  have hstar : ∀ x : α → ℂ, star (Mᴴ *ᵥ x) = star x ᵥ* M := fun x ↦ by
-    rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
-  have hcoeff : ∀ (j : α) (b : β),
-      ⟪e j, WithLp.toLp 2 (M *ᵥ Pi.single b 1)⟫_ℂ = star ((w j).ofLp b) := by
-    intro j b
-    rw [EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp, dotProduct_comm,
-      Matrix.dotProduct_mulVec, ← hstar, dotProduct_single_one]
-    simp only [hw, WithLp.ofLp_toLp, Pi.star_apply]
-  have hfull : ∀ a b, M a b = ∑ j : α, e j a * star ((w j).ofLp b) := by
-    intro a b
-    have htoLp : WithLp.toLp 2 (M *ᵥ Pi.single b 1) =
-        ∑ j : α, star ((w j).ofLp b) • e j := by
-      rw [← e.sum_repr' (WithLp.toLp 2 (M *ᵥ Pi.single b 1))]
-      exact Finset.sum_congr rfl fun j _ ↦ by rw [hcoeff j b]
-    have hfun : M *ᵥ Pi.single b 1 =
-        ∑ j : α, star ((w j).ofLp b) • ⇑(e j) := by
-      have h := congrArg (WithLp.addEquiv 2 (α → ℂ)) htoLp
-      rw [map_sum, WithLp.coe_addEquiv, WithLp.ofLp_toLp] at h
-      rw [h]
-      exact Finset.sum_congr rfl fun j _ ↦ WithLp.ofLp_smul _ _ _
-    have happ := congrFun hfun a
-    rw [Finset.sum_apply] at happ
-    simp only [Pi.smul_apply, smul_eq_mul] at happ
-    have hMab : M a b = (M *ᵥ Pi.single b 1) a := by
-      rw [Matrix.mulVec_single_one]
-      rfl
-    rw [hMab, happ]
-    exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
-  have hwzero : ∀ j, lam j = 0 → w j = 0 := by
-    intro j hj
-    have hjj := hgram j j
-    rw [ite_eq_left rfl, hj, Complex.ofReal_zero] at hjj
-    exact inner_self_eq_zero.mp hjj
-  have hfactor : M = Vᴴ * Matrix.diagonal (fun i ↦ (s i : ℂ)) * U := by
-    ext a b
-    rw [hfull a b]
-    have hsplit := Fintype.sum_subtype_add_sum_subtype
-      (p := fun j ↦ lam j ≠ 0) (fun j ↦ e j a * star ((w j).ofLp b))
-    have hzero : ∑ j : {j // ¬lam j ≠ 0},
-        e j.val a * star ((w j.val).ofLp b) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j _
-      rw [hwzero j.val (not_ne_iff.mp j.property)]
-      simp
-    rw [← hsplit, hzero, add_zero]
-    refine (Fintype.sum_equiv q.symm
-      (fun j : {j // lam j ≠ 0} ↦ e j.val a * star ((w j.val).ofLp b))
-      (fun i : Fin M.rank ↦ e (q i).val a * star ((w (q i).val).ofLp b))
-      (fun j ↦ by simp)).trans ?_
-    simp only [V, U, E, F, Matrix.mul_apply, Matrix.diagonal_apply,
-      Matrix.conjTranspose_conjTranspose, Matrix.transpose_apply, Matrix.of_apply, mul_ite,
-      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, leftIndex]
-    apply Finset.sum_congr rfl
-    intro i _
-    have hsne : (s i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hspos i).ne'
-    simp only [v, Pi.star_apply, Pi.smul_apply, smul_eq_mul, star_mul, star_inv₀]
-    rw [show star (s i : ℂ) = (s i : ℂ) by
-      rw [Complex.star_def, Complex.conj_ofReal]]
-    field_simp
-  have hV : V * Vᴴ = 1 := by
-    rw [show V = Eᴴ by rfl, Matrix.conjTranspose_conjTranspose]
-    calc
-      Eᴴ * E = Matrix.gram ℂ (fun i ↦ e (leftIndex i)) := by
-        rw [show E = Matrix.of (fun a i ↦ e (leftIndex i) a) by rfl]
-        simpa only [EuclideanSpace.basisFun_repr] using
-          (Matrix.gram_eq_conjTranspose_mul
-            (EuclideanSpace.basisFun α ℂ) (fun i ↦ e (leftIndex i))).symm
-      _ = 1 := Matrix.gram_eq_one_iff_orthonormal.mpr
-        (e.orthonormal.comp _ hleft)
-  have hU : U * Uᴴ = 1 := by
-    ext i j
-    have hinner : ∑ b : β, v i b * star (v j b) = ⟪v j, v i⟫_ℂ := by
-      rw [EuclideanSpace.inner_eq_star_dotProduct]
-      simp only [dotProduct, Pi.star_apply]
-    simp only [U, F, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-      Matrix.of_apply, hinner, orthonormal_iff_ite.mp hvOrthonormal,
-      Matrix.one_apply, eq_comm]
-  exact ⟨⟨V, U, s, hspos, hfactor, hV, hU⟩⟩
+  obtain ⟨a, E, ha, hE, hA⟩ : ∃ (a : Fin M.rank → ℝ) (E : Matrix α (Fin M.rank) ℂ),
+      (∀ i, 0 < a i) ∧ Eᴴ * E = 1 ∧ M * Mᴴ = E * diagonal (fun i ↦ (a i : ℂ)) * Eᴴ := by
+    rw [← rank_self_mul_conjTranspose M]
+    exact (posSemidef_self_mul_conjTranspose M).exists_compact_spectral_isometry
+  have hs (i) : (√(a i) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (ha i)).ne'
+  have hM : E * Eᴴ * M = M := by
+    have h : (E * Eᴴ - 1) * M = 0 := by
+      rw [← mul_self_mul_conjTranspose_eq_zero, hA, Matrix.sub_mul, Matrix.one_mul, sub_eq_zero,
+        Matrix.mul_assoc E, ← Matrix.mul_assoc Eᴴ, ← Matrix.mul_assoc Eᴴ, hE, Matrix.one_mul,
+        Matrix.mul_assoc]
+    rwa [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at h
+  have hdiag : Eᴴ * (M * Mᴴ) * E = diagonal fun i ↦ (a i : ℂ) := by
+    rw [hA, Matrix.mul_assoc E, ← Matrix.mul_assoc, hE, Matrix.one_mul, Matrix.mul_assoc, hE,
+      Matrix.mul_one]
+  refine ⟨⟨Eᴴ, diagonal (fun i ↦ (√(a i) : ℂ)⁻¹) * Eᴴ * M, fun i ↦ √(a i),
+    fun i ↦ Real.sqrt_pos.2 (ha i), ?_, by rwa [conjTranspose_conjTranspose], ?_⟩⟩
+  · rw [conjTranspose_conjTranspose, Matrix.mul_assoc E, ← Matrix.mul_assoc (diagonal _),
+      ← Matrix.mul_assoc (diagonal _), diagonal_mul_diagonal]
+    simp only [mul_inv_cancel₀ (hs _), diagonal_one, Matrix.one_mul, ← Matrix.mul_assoc, hM]
+  · calc
+      _ = diagonal (fun i ↦ (√(a i) : ℂ)⁻¹) * (Eᴴ * (M * Mᴴ) * E) *
+          diagonal (fun i ↦ (√(a i) : ℂ)⁻¹) := by
+        simp [conjTranspose_mul, diagonal_conjTranspose, Matrix.mul_assoc, Pi.star_def]
+      _ = 1 := by
+        rw [hdiag, diagonal_mul_diagonal, diagonal_mul_diagonal, diagonal_eq_one]
+        funext i
+        have h : (√(a i) : ℂ) * √(a i) = a i := by
+          rw [← Complex.ofReal_mul, Real.mul_self_sqrt (ha i).le]
+        rw [Pi.one_apply, ← h]
+        field_simp [hs i]
 
 end Matrix

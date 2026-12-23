@@ -719,6 +719,7 @@ public import QICLean.Channel.FixedPoint.Algebra.ChoiEffros
 public import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
 public import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
 public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Channel.FixedPoint.DirectSum.DensityBlockMap
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
@@ -1380,6 +1381,7 @@ public import QICLean.Kraus.Tactic.Attr
 public import QICLean.Kraus.Transfer
 public import QICLean.Kraus.Wielandt.ChoiTraceFactorization
 public import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+public import QICLean.Kraus.Wielandt.ConfusabilityBilinearBounds
 public import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
 public import QICLean.Kraus.Wielandt.ConfusabilityBilinearProduct
 public import QICLean.Kraus.Wielandt.ConfusabilityBlockVanishing

@@ -61,7 +61,7 @@ theorem ker_all_of_span_eq_top {ι : Type*}
       rw [Matrix.conjTranspose_smul, Matrix.smul_mulVec, Matrix.mulVec_smul, ha, smul_zero]
 
 /-- If `X ≠ 0` and `ker X` is invariant under all matrices, then `X` is injective. -/
-theorem injective_of_ker_all [NeZero n]
+theorem injective_of_ker_all
     (X : Matrix (Fin m) (Fin n) ℂ) (hX : X ≠ 0)
     (h_all : ∀ M : Matrix (Fin n) (Fin n) ℂ,
       ∀ v, X *ᵥ v = 0 → X *ᵥ (M *ᵥ v) = 0) :

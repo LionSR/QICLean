@@ -9,6 +9,8 @@ public import QICLean.Algebra.Kronecker.PartialTranspose
 public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
 # Maximally entangled overlap, PPT upper bound, and trace-norm stability
@@ -48,6 +50,8 @@ and from half the trace norm `Matrix.traceDistance`.
 * `Matrix.one_sub_one_div_le_traceNorm_sub_omegaProj_of_isPPT`:
   `1 - 1 / d ≤ traceNorm (σ - omegaProj d)` for any normalized PPT
   matrix and `d > 0`.
+* `Matrix.traceNorm_sub_vecMulVec_le_two_sqrt`: the Fuchs--van de Graaf bound
+  `traceNorm (σ - |φ⟩⟨φ|) ≤ 2 √(1 - ⟨φ, σ φ⟩)` for a density matrix `σ` and a unit vector `φ`.
 * `Matrix.continuous_maxEntangledOverlap`: continuity of the overlap functional.
 -/
 
@@ -249,6 +253,50 @@ theorem one_sub_one_div_le_traceNorm_sub_omegaProj_of_isPPT {d : ℕ} (hd : 0 < 
   have h2 := one_sub_traceNorm_le_maxEntangledOverlap hd σ
   linarith
 
+/-- **Pure-target Fuchs–van de Graaf upper bound**: a density matrix `σ` and a unit vector `φ`
+satisfy `‖σ - |φ⟩⟨φ|‖₁ ≤ 2 √(1 - ⟨φ, σ φ⟩)`. The trace norm is convex in the spectral decomposition
+of `σ`, the bound is an equality for pure states, and the square root is concave. -/
+theorem traceNorm_sub_vecMulVec_le_two_sqrt {n : Type*} [Fintype n] [DecidableEq n]
+    {σ : Matrix n n ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
+    {φ : EuclideanSpace ℂ n} (hφ : ‖φ‖ = 1) :
+    traceNorm (σ - vecMulVec φ.ofLp (star φ.ofLp)) ≤
+      2 * Real.sqrt (1 - (vecMulVec φ.ofLp (star φ.ofLp) * σ).trace.re) := by
+  let b := hσ.isHermitian.eigenvectorBasis
+  let μ := hσ.isHermitian.eigenvalues
+  let V (i : n) : Matrix n n ℂ := vecMulVec (b i).ofLp (star (b i).ofLp)
+  have hspec : σ = ∑ i, (μ i : ℂ) • V i := hσ.eq_sum_eigenvalue_smul_eigenprojector
+  have hμ : ∑ i, μ i = 1 := by
+    have h := hσ.isHermitian.trace_eq_sum_eigenvalues
+    rw [htr] at h
+    exact Complex.ofReal_injective (by simpa using h.symm)
+  have hov : (vecMulVec φ.ofLp (star φ.ofLp) * σ).trace.re = ∑ i, μ i * ‖⟪b i, φ⟫_ℂ‖ ^ 2 := by
+    conv_lhs => rw [hspec, Matrix.mul_sum, trace_sum, Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul, vecMulVec_mul_vecMulVec,
+      trace_vecMulVec, dotProduct_smul, smul_eq_mul, dotProduct_comm (star _),
+      ← EuclideanSpace.inner_eq_star_dotProduct, ← EuclideanSpace.inner_eq_star_dotProduct,
+      ← inner_conj_symm φ, RCLike.conj_mul, ← RCLike.ofReal_pow]
+    rfl
+  calc
+    _ = traceNorm (∑ i, (μ i : ℂ) • (V i - vecMulVec φ.ofLp (star φ.ofLp))) := by
+      simp only [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, ← hspec,
+        ← Complex.ofReal_sum, hμ, Complex.ofReal_one, one_smul]
+    _ ≤ ∑ i, μ i * (2 * Real.sqrt (1 - ‖⟪b i, φ⟫_ℂ‖ ^ 2)) := by
+      refine (traceNorm_sum_smul_le _ _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+      rw [Complex.norm_real, Real.norm_of_nonneg (hσ.eigenvalues_nonneg i),
+        ← traceDistance_vecMulVec_eq (b.orthonormal.1 i) hφ, traceDistance_eq_traceNorm]
+      exact le_of_eq (by ring)
+    _ = 2 * ∑ i, μ i • Real.sqrt (1 - ‖⟪b i, φ⟫_ℂ‖ ^ 2) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ ↦ mul_left_comm _ _ _
+    _ ≤ 2 * Real.sqrt (∑ i, μ i • (1 - ‖⟪b i, φ⟫_ℂ‖ ^ 2)) := by
+      refine mul_le_mul_of_nonneg_left (Real.strictConcaveOn_sqrt.concaveOn.le_map_sum
+        (fun i _ ↦ hσ.eigenvalues_nonneg i) hμ fun i _ ↦ ?_) zero_le_two
+      refine sub_nonneg.2 (pow_le_one₀ (norm_nonneg _) ?_)
+      simpa [b.orthonormal.1 i, hφ] using norm_inner_le_norm (𝕜 := ℂ) (b i) φ
+    _ = _ := by
+      simp only [smul_eq_mul, mul_sub, mul_one, Finset.sum_sub_distrib, hμ, hov]
+
 /-- **Pure-target Fuchs–van de Graaf upper bound for the maximally entangled state.**
 For every positive semidefinite trace-one bipartite state `σ` on `ℂ^d ⊗ ℂ^d` (`d > 0`),
 
@@ -258,151 +306,12 @@ theorem traceNorm_sub_omegaProj_le_two_sqrt {d : ℕ} (hd : 0 < d)
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
     traceNorm (σ - omegaProj d) ≤
       2 * Real.sqrt (1 - maxEntangledOverlap d σ) := by
-  classical
-  let hH := hσ.isHermitian
-  let b := hH.eigenvectorBasis
-  let μ := hH.eigenvalues
-  have hμ_nonneg : ∀ i, 0 ≤ μ i := hσ.eigenvalues_nonneg
-  let ω : EuclideanSpace ℂ (Fin d × Fin d) := WithLp.toLp 2 (omegaVec d)
-  have hω_dot : star (omegaVec d) ⬝ᵥ omegaVec d = 1 := by
-    have htrω : (omegaProj d).trace = 1 := trace_omegaProj hd
-    simpa [omegaProj, trace_vecMulVec, dotProduct_comm] using htrω
-  have hω_norm : ‖ω‖ = 1 := by
-    have hsq : ‖ω‖ ^ 2 = 1 := by
-      have h1 : ⟪ω, ω⟫_ℂ = 1 := by
-        rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-        exact hω_dot
-      rw [inner_self_eq_norm_sq_to_K] at h1
-      have h2 := congrArg Complex.re h1
-      simpa [← Complex.ofReal_pow] using h2
-    nlinarith only [hsq, norm_nonneg ω]
-  have hω_proj : omegaProj d = vecMulVec (WithLp.ofLp ω) (star (WithLp.ofLp ω)) := rfl
-  have horth : ∀ i j, star (WithLp.ofLp (b i)) ⬝ᵥ WithLp.ofLp (b j) = if i = j then 1 else 0 := by
-    intro i j
-    have h := orthonormal_iff_ite.mp b.orthonormal i j
-    simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using h
-  have hspec : σ = ∑ i, (μ i : ℂ) • vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) := by
-    let S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-      ∑ i, (μ i : ℂ) • vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i)))
-    have hmul_b : ∀ j, S *ᵥ WithLp.ofLp (b j) = σ *ᵥ WithLp.ofLp (b j) := by
-      intro j
-      have hσj : σ *ᵥ WithLp.ofLp (b j) = (μ j : ℂ) • WithLp.ofLp (b j) := by
-        simpa only [b, μ, RCLike.real_smul_eq_coe_smul (K := ℂ)] using!
-          hH.mulVec_eigenvectorBasis j
-      rw [hσj]
-      simp only [S, Matrix.sum_mulVec, Matrix.smul_mulVec]
-      rw [Finset.sum_eq_single j]
-      · simp [vecMulVec_mulVec, horth j j]
-      · intro i _ hij
-        simp [vecMulVec_mulVec, horth i j, hij]
-      · simp
-    have hmul_all : ∀ v : Fin d × Fin d → ℂ, S *ᵥ v = σ *ᵥ v := by
-      intro v
-      have hv : WithLp.toLp 2 v = ∑ j, ⟪b j, WithLp.toLp 2 v⟫_ℂ • b j :=
-        (b.sum_repr' (WithLp.toLp 2 v)).symm
-      have hv' : v = ∑ j, ⟪b j, WithLp.toLp 2 v⟫_ℂ • WithLp.ofLp (b j) := by
-        have := congrArg WithLp.ofLp hv
-        simpa [WithLp.ofLp_sum, WithLp.ofLp_smul] using this
-      rw [hv', Matrix.mulVec_sum, Matrix.mulVec_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [Matrix.mulVec_smul, Matrix.mulVec_smul, hmul_b j]
-    ext p q
-    change σ p q = S p q
-    have hcol := congrFun (hmul_all (Pi.single q 1)) p
-    simpa [Matrix.mulVec_single] using hcol.symm
-  have hsum_μ : ∑ i, μ i = 1 := by
-    have h := congrArg (fun M : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ ↦ M.trace.re) hspec
-    rw [htr, Complex.one_re, trace_sum, Complex.re_sum] at h
-    rw [h]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hti : (vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i)))).trace = 1 := by
-      rw [trace_vecMulVec, dotProduct_comm]
-      simpa using horth i i
-    rw [trace_smul, hti, smul_eq_mul, mul_one, Complex.ofReal_re]
-  have hdiff : σ - omegaProj d =
-      ∑ i, (μ i : ℂ) •
-        (vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) - omegaProj d) := by
-    rw [hspec, Finset.sum_congr rfl fun i _ ↦ smul_sub _ _ _, Finset.sum_sub_distrib,
-      ← Finset.sum_smul]
-    have hsumC : (∑ i, (μ i : ℂ)) = 1 := by exact_mod_cast hsum_μ
-    rw [hsumC, one_smul]
-  have htri : traceNorm (σ - omegaProj d) ≤
-      ∑ i, μ i * traceNorm
-        (vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) - omegaProj d) := by
-    rw [hdiff]
-    refine (traceNorm_sum_smul_le Finset.univ (fun i ↦ (μ i : ℂ)) _).trans ?_
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [Complex.norm_real, Real.norm_of_nonneg (hμ_nonneg i)]
-  have hpure : ∀ i,
-      traceNorm
-          (vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) - omegaProj d) =
-        2 * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) := by
-    intro i
-    rw [traceNorm_eq_re_trace_abs, hω_proj]
-    have h1 := re_trace_abs_vecMulVec_sub_smul_eq (b i) ω (b.orthonormal.1 i) hω_norm 1 zero_le_one
-    simp only [one_smul, sub_self, zero_pow two_ne_zero, zero_add, one_mul] at h1
-    rw [h1, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
-      show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hov : maxEntangledOverlap d σ = ∑ i, μ i * ‖⟪b i, ω⟫_ℂ‖ ^ 2 := by
-    rw [maxEntangledOverlap, hspec, Matrix.mul_sum, trace_sum, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
-    congr 1
-    have hpair :
-        (omegaProj d * vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i)))).trace =
-          ((‖⟪b i, ω⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      have hvmv : omegaProj d * vecMulVec (WithLp.ofLp (b i)) (star (WithLp.ofLp (b i))) =
-          (star (WithLp.ofLp ω) ⬝ᵥ WithLp.ofLp (b i)) •
-            vecMulVec (WithLp.ofLp ω) (star (WithLp.ofLp (b i))) := by
-        rw [hω_proj, vecMulVec_mul_vecMulVec]
-        ext p q
-        simp [vecMulVec_apply, mul_left_comm]
-      rw [hvmv, trace_smul, trace_vecMulVec, smul_eq_mul]
-      have ha : ⟪b i, ω⟫_ℂ = star (WithLp.ofLp (b i)) ⬝ᵥ WithLp.ofLp ω := by
-        rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-      have hb : star (WithLp.ofLp ω) ⬝ᵥ WithLp.ofLp (b i) = star ⟪b i, ω⟫_ℂ := by
-        rw [ha, ← Matrix.star_dotProduct_star, star_star, dotProduct_comm]
-      rw [hb, dotProduct_comm (WithLp.ofLp ω), ← ha, mul_comm, Complex.star_def,
-        Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    rw [hpair, Complex.ofReal_re]
-  have h1sub : 1 - maxEntangledOverlap d σ = ∑ i, μ i * (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) := by
-    conv_lhs => rw [← hsum_μ, hov]
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ by ring
-  have hs_le : ∀ i, ‖⟪b i, ω⟫_ℂ‖ ^ 2 ≤ 1 := fun i ↦
-    pow_le_one₀ (norm_nonneg _) (by
-      simpa [b.orthonormal.1 i, hω_norm] using norm_inner_le_norm (𝕜 := ℂ) (b i) ω)
-  have hcs :
-      (∑ i, μ i * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2)) ^ 2 ≤
-        1 - maxEntangledOverlap d σ := by
-    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
-      (fun i ↦ Real.sqrt (μ i))
-      (fun i ↦ Real.sqrt (μ i) * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2))
-    have hL : (∑ i, Real.sqrt (μ i) * (Real.sqrt (μ i) * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2))) =
-        ∑ i, μ i * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) := by
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← mul_assoc, Real.mul_self_sqrt (hμ_nonneg i)]
-    have hR1 : (∑ i, Real.sqrt (μ i) ^ 2) = 1 := by
-      rw [← hsum_μ]
-      exact Finset.sum_congr rfl fun i _ ↦ Real.sq_sqrt (hμ_nonneg i)
-    have hR2 : (∑ i, (Real.sqrt (μ i) * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2)) ^ 2) =
-        1 - maxEntangledOverlap d σ := by
-      rw [h1sub]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [mul_pow, Real.sq_sqrt (hμ_nonneg i), Real.sq_sqrt (sub_nonneg.mpr (hs_le i))]
-    rw [hL, hR1, hR2, one_mul] at h
-    exact h
-  have hsqrt : ∑ i, μ i * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) ≤
-      Real.sqrt (1 - maxEntangledOverlap d σ) :=
-    Real.le_sqrt_of_sq_le hcs
-  calc
-    traceNorm (σ - omegaProj d)
-      ≤ ∑ i, μ i * (2 * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2)) := by
-          simpa only [hpure] using htri
-    _ = 2 * ∑ i, μ i * Real.sqrt (1 - ‖⟪b i, ω⟫_ℂ‖ ^ 2) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ ↦ by ring
-    _ ≤ 2 * Real.sqrt (1 - maxEntangledOverlap d σ) := by
-          linarith
+  have hω : ‖WithLp.toLp 2 (omegaVec d)‖ = 1 := by
+    have h : (omegaProj d).trace = 1 := trace_omegaProj hd
+    rw [omegaProj, trace_vecMulVec, ← EuclideanSpace.inner_toLp_toLp,
+      inner_self_eq_norm_sq_to_K] at h
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1
+      (Complex.ofReal_injective (by simpa using h))
+  simpa only [maxEntangledOverlap, omegaProj] using traceNorm_sub_vecMulVec_le_two_sqrt hσ htr hω
 
 end Matrix

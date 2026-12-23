@@ -450,10 +450,13 @@ theorem maxEigenvalue_le_trace_re [Nonempty n]
 
 This is the matrix inequality behind the reduction criterion in Wolf Chapter 3,
 Example 3.1. -/
-theorem trace_smul_one_sub_self_posSemidef [Nonempty n]
+theorem trace_smul_one_sub_self_posSemidef
     {M : Matrix n n ℂ} (hM : M.PosSemidef) :
     (Matrix.trace M • (1 : Matrix n n ℂ) - M).PosSemidef := by
   classical
+  cases isEmpty_or_nonempty n
+  · rw [Subsingleton.elim (Matrix.trace M • (1 : Matrix n n ℂ) - M) 0]
+    exact PosSemidef.zero
   let c : ℝ := (Matrix.trace M).re
   have htrace_eq : Matrix.trace M = (c : ℂ) := by
     have h := hM.isHermitian.trace_eq_sum_eigenvalues

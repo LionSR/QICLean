@@ -1356,35 +1356,21 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{prop:positivity_improving_le_wielandt_index}
-    Suppose $Z\neq 0$ has rank $k\in\{1,2\}$. Picking a basis of
-    $\ran(Z)$ decomposes $Z=\sum_{\alpha=0}^{k-1}\ketbra{u_\alpha}{v_\alpha}$
-    with both $(u_\alpha)$ and $(v_\alpha)$ linearly independent. Define the
-    stacked spread maps $A,B:\C^\iota\to(\C^D)^k$ by
-    $(Ac)_\alpha=\sum_i c_i K_i v_\alpha$ and
-    $(Bc)_\alpha=\sum_i c_i K_i u_\alpha$. Trace orthogonality of $Z$ to every
-    generator $K_i^\dagger K_j\in S(K)$ gives
+    \uses{thm:determinantal_rank_avoiding_subspace_bound,
+        thm:kraus_rank_lower_bound_positivity_improving}
+    Let $k=\rank(Z)\ge 1$. For $A,B\in S_1(K)$ we have $A^\dagger B\in S(K)$,
+    so $\tr(A^\dagger B Z)=0$ and
+    $\tr\bigl(A\,(B Z)^\dagger\bigr)=\overline{\tr(A^\dagger B Z)}=0$. By
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(1), every
+    nonzero product $B Z$ with $B\in S_1(K)$ therefore has rank at least $2$, and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) gives
+    $\dim_{\C} S_1(K)Z\le(D-1)(k-1)$. By
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(2),
     \begin{align}
-        \sum_{\alpha=0}^{k-1}\braket{(Ac)_\alpha}{(Bd)_\alpha}
-         & = \sum_{i,j}\overline{c_i}d_j\tr(K_i^\dagger K_j Z) = 0
+        D+k-1\le\dim_{\C} S_1(K)Z\le(D-1)(k-1),
         \notag
     \end{align}
-    for all $c,d\in\C^\iota$, so $\ran(A)\cap\ran(B)=\{0\}$ and therefore
-    $\dim_{\C}\ran(A)+\dim_{\C}\ran(B)\le kD$. When $k=1$, positivity
-    improvement makes both $A$ and $B$ surjective onto $\C^D$ by
-    Proposition~\ref{prop:positivity_improving_le_wielandt_index}, yielding
-    $2D\le D$ while $D>0$, a contradiction. When $k=2$, projection onto the
-    first coordinate maps $\ran(A)$ surjectively onto $\C^D$. If
-    $\dim_{\C}\ran(A)\le D$, this projection would be injective, forcing
-    $\ker L(v_0)\subseteq\ker L(v_1)$ where $L(x)c=\sum_i c_i K_i x$; then
-    $L(v_1)=T\circ L(v_0)$ for an endomorphism $T$ of $\C^D$, and for any
-    eigenvalue $\mu\in\C$ of $T$, the nonzero vector $w=v_1-\mu v_0$ would
-    satisfy $\ran L(w)\subseteq\ran(T-\mu\Id)\subsetneq\C^D$, contradicting
-    positivity improvement. Hence $\dim_{\C}\ran(A)\ge D+1$, and symmetrically
-    $\dim_{\C}\ran(B)\ge D+1$, contradicting
-    $\dim_{\C}\ran(A)+\dim_{\C}\ran(B)\le 2D$.
-
-
+    which fails for $k=1$ and for $k=2$.
 \end{proof}
 
 \begin{theorem}[Regularized vanishing for simultaneously diagonalizable and commuting orthogonal complements]
@@ -1838,43 +1824,50 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C} S(K)^\perp=D^2-\dim_{\C} S(K)\le 8$. Hence $C_0(\E_K)=0$.
 \end{proof}
 
-\begin{theorem}[Universal Kraus-rank lower bound for positivity-improving maps]
+\begin{theorem}[Products of the Kraus span with a fixed matrix and the universal Kraus-rank lower bound]
     \label{thm:kraus_rank_lower_bound_positivity_improving}
-    \lean{Kraus.two_mul_sub_one_le_krausRank_of_isPositivityImproving}
+    \lean{Kraus.one_lt_rank_of_mem_orth_wordSpan_one,
+        Kraus.add_rank_le_finrank_map_mulRight_wordSpan_one,
+        Kraus.two_mul_sub_one_le_krausRank_of_isPositivityImproving}
     \leanok
     \uses{def:positivity_improving_index, def:wolf_kraus_rank_wielandt_index}
     Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
     $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation). Then
-    \begin{align}
-        \krausrk(K) & \ge (2D-1)_+.
-        \notag
-    \end{align}
+    preservation).
+    \begin{enumerate}
+        \item Every nonzero $M\in\MN{D}$ with $\tr(A M)=0$ for all
+              $A\in S_1(K)$ has rank at least $2$.
+        \item For every nonzero $X\in\MN{D}$,
+              \begin{align}
+                  \dim_{\C}\{A X : A\in S_1(K)\} & \ge D+\rank(X)-1.
+                  \label{eq:ch10_kraus_span_times_matrix}
+              \end{align}
+        \item In particular $\krausrk(K)\ge(2D-1)_+$.
+    \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{prop:positivity_improving_le_wielandt_index,
-        thm:determinantal_rank_avoiding_subspace_bound}
-    When $D=0$ the bound is trivial, so assume $D\ge 1$. Set
-    $K^\dagger=\spn_{\C}\{K_i^\dagger : i\in\iota\}$ and let
-    $V=(K^\dagger)^\perp\subseteq\MN{D}$ be its trace-orthogonal complement.
-    Taking conjugate transposes of a basis of $S_1(K)$ yields a basis of
-    $K^\dagger$, so $\dim_{\C} K^\dagger=\krausrk(K)$ and
-    $\dim_{\C} V=D^2-\krausrk(K)$ by nondegeneracy of the trace pairing. If a
-    nonzero matrix $X\in V$ satisfied $\rank(X)\le 1$, then $\rank(X)=1$ and
-    $X=\ketbra{u}{v}$ for nonzero vectors $u,v\in\C^D$. For every $i\in\iota$,
+        thm:determinantal_rank_avoiding_subspace_bound,
+        thm:rect_two_sided_rank_sum_and_bound}
+    For~(1), suppose $M=\ketbra{u}{v}$ with nonzero $u,v\in\C^D$. Then
+    $\braket{v}{K_i u}=\tr(K_i M)=0$ for every $i\in\iota$, so $v$ is orthogonal
+    to $H_1(K,u)$, which is $\C^D$ by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}. Hence $v=0$,
+    a contradiction.
+
+    For~(2), let $k=\rank(X)$ and let $S_1(K)^\perp$ be the trace-orthogonal
+    complement of $S_1(K)$.
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} with $Y=\Id$ gives
     \begin{align}
-        \braket{K_i v}{u} & = \tr(K_i^\dagger\ketbra{u}{v})
-        = \tr(K_i^\dagger X) = 0,
+        \dim_{\C} S_1(K)X
+        +\dim_{\C}\bigl(S_1(K)^\perp\cap\ran(C\mapsto X C)\bigr) & = kD.
         \notag
     \end{align}
-    so $\braket{u}{y}=0$ for every $y\in H_1(K,v)=\C^D$ (by
-    Proposition~\ref{prop:positivity_improving_le_wielandt_index}); setting
-    $y=u$ yields $\|u\|_2^2=0$, contradicting $u\neq 0$. Thus every nonzero
-    $X\in V$ satisfies $\rank(X)>1$. Applying
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with
-    $m=n=D$ and $r=1$ gives $D^2-\krausrk(K)=\dim_{\C} V\le (D-1)^2$, hence
-    $\krausrk(K)\ge D^2-(D-1)^2=2D-1$.
+    By~(1) and Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2)
+    with $t=1$, the second dimension is at most $(k-1)(D-1)$, which
+    gives~(\ref{eq:ch10_kraus_span_times_matrix}). Part~(3) is~(2) for $X=\Id$
+    when $D\ge 1$, and is trivial when $D=0$.
 \end{proof}
 
 \begin{theorem}[Kraus-span rank-nullity bound and sharpened codimension bound]
@@ -2020,60 +2013,56 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     excludes two-shot zero-error bits.
 \end{proof}
 
-\begin{theorem}[Hermitian spectral and rank-four obstructions without trace preservation]
+\begin{theorem}[Inertia of Hermitian matrices orthogonal to the confusability span]
     \label{thm:confusability_span_hermitian_obstructions_no_tp}
-    \lean{Kraus.card_pos_eigenvalues_ne_one_of_orth_confusabilitySpan_of_isPositivityImproving,
+    \lean{Matrix.IsHermitian.rank_posPart, Matrix.IsHermitian.rank_negPart,
+        Matrix.IsHermitian.rank_posPart_add_rank_negPart,
+        Kraus.add_rank_le_mul_rank_posPart_negPart,
+        Kraus.two_le_rank_posPart_negPart,
         Kraus.four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving}
     \leanok
     \uses{def:positivity_improving_index, def:confusability_span}
     Let $D\in\N$, let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
     $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation), and let $Z\in\MN{D}$ be a Hermitian matrix satisfying
-    $\tr(X Z)=0$ for all $X\in S(K)$.
+    preservation), and let $H\in\MN{D}$ be a nonzero Hermitian matrix satisfying
+    $\tr(X H)=0$ for all $X\in S(K)$. Let $p$ and $q$ be the numbers of strictly
+    positive and strictly negative eigenvalues of $H$, counted with
+    multiplicity; these are the ranks of the positive and negative parts
+    $H^\pm$, and $p+q=\rank(H)$.
     \begin{enumerate}
-        \item The matrix $Z$ has neither exactly one strictly positive
-              eigenvalue nor exactly one strictly negative eigenvalue.
-        \item If $Z\neq 0$, then $\rank(Z)\ge 4$.
+        \item One has
+              \begin{align}
+                  D+p+q-1 & \le D\min(p,q).
+                  \label{eq:ch10_hermitian_inertia_bound}
+              \end{align}
+        \item Consequently $p\ge 2$ and $q\ge 2$, so $\rank(H)\ge 4$.
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{prop:positivity_improving_le_wielandt_index}
-    Expand $Z=\sum_{j=0}^{D-1}\lambda_j\ketbra{e_j}{e_j}$ in an orthonormal
-    eigenbasis and define $L(x)c=\sum_i c_i K_i x$. Trace orthogonality of $Z$
-    to every $K_i^\dagger K_{i'}\in S(K)$ gives
+    \uses{thm:kraus_rank_lower_bound_positivity_improving}
+    Let $A\in S_1(K)$. Then $A^\dagger A\in S(K)$, so
+    $\tr(A^\dagger A H^+)=\tr(A^\dagger A H^-)$. Both sides are traces of
+    products of positive semidefinite matrices, and such a trace vanishes only if
+    the product does. Hence
     \begin{align}
-        \sum_{j=0}^{D-1}\lambda_j\bigl\|L(e_j)c\bigr\|_2^2 & = 0
-        \label{eq:ch10_weighted_spread_no_tp}
+        A H^+=0 \iff A H^-=0,
+        \label{eq:ch10_pos_neg_part_annihilation}
     \end{align}
-    for all $c\in\C^\iota$, while
-    Proposition~\ref{prop:positivity_improving_le_wielandt_index} makes $L(x)$
-    surjective onto $\C^D$ for every nonzero $x\in\C^D$. Consequently, if
-    $\lambda_{j_0}>0$ while $\lambda_j\ge 0$ for every $j$, picking $c$ with
-    $L(e_{j_0})c=e_{j_0}$ would make the left-hand side
-    of~(\ref{eq:ch10_weighted_spread_no_tp}) at least
-    $\lambda_{j_0}\|e_{j_0}\|_2^2=\lambda_{j_0}>0$, a contradiction. Thus any
-    strictly positive eigenvalue forces some $\lambda_{j_1}<0$, and replacing
-    $Z$ by $-Z$ shows symmetrically that any strictly negative eigenvalue
-    forces some $\lambda_{j_0}>0$.
+    and either equation implies $A H=0$.
 
-    For~(1), if $\lambda_{j_0}>0$ were the unique strictly positive eigenvalue,
-    the observation above yields $\lambda_{j_1}<0$ ($j_1\neq j_0$) without
-    requiring $\tr(Z)=0$. For every $c\in\ker L(e_{j_0})$,
-    (\ref{eq:ch10_weighted_spread_no_tp}) reduces to
-    $\sum_{j\neq j_0}(-\lambda_j)\|L(e_j)c\|_2^2=0$, forcing
-    $c\in\ker L(e_{j_1})$. Surjectivity of $L(e_{j_0})$ yields an endomorphism
-    $T$ of $\C^D$ with $L(e_{j_1})=T\circ L(e_{j_0})$, and an eigenvalue
-    $\mu\in\C$ of $T$ produces the nonzero vector $w=e_{j_1}-\mu e_{j_0}$
-    satisfying $\ran L(w)\subseteq\ran(T-\mu\Id)\subsetneq\C^D$, contradicting
-    surjectivity of $L(w)$. Applying the same argument to $-Z$ excludes a
-    unique strictly negative eigenvalue.
+    For~(1), let $T$ be one of $H^+$ and $H^-$. The kernel of $A\mapsto A T$ on
+    $S_1(K)$ is contained in the kernel of $A\mapsto A H$, so
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(2) gives
+    \begin{align}
+        D+\rank(H)-1\le\dim_{\C} S_1(K)H\le\dim_{\C} S_1(K)T\le D\rank(T).
+        \notag
+    \end{align}
 
-    For~(2), $Z\neq 0$ yields some nonzero eigenvalue $\lambda_{j_0}\neq 0$, so
-    both the strictly positive and strictly negative eigenvalue sets are
-    nonempty. By~(1), neither set has cardinality one, so each has cardinality
-    at least two; their disjoint union is the set of nonzero eigenvalues of
-    $Z$, giving $\rank(Z)\ge 4$.
+    For~(2), if $p=0$, then~(\ref{eq:ch10_hermitian_inertia_bound}) reads
+    $D+q\le 1$, while $q=\rank(H)\ge 1$ and $D\ge 1$, a contradiction. If $p=1$, it
+    reads $D+q\le D\min(1,q)$, so $q=0$ and $D\le 0$, a contradiction. The
+    argument for $q$ is the same.
 \end{proof}
 
 \begin{theorem}[Sylvester-inertia Kraus-rank ceiling and full-span threshold]
@@ -2111,23 +2100,15 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{thm:confusability_span_unital_star,
         thm:confusability_span_codim_one,
         thm:confusability_span_hermitian_obstructions_no_tp}
-    For~(1), diagonalize $H=\sum_{a=0}^{D-1}\lambda_a\ketbra{e_a}{e_a}$ in an
-    orthonormal eigenbasis $(e_a)_{a=0}^{D-1}$ of $\C^D$ and set
-    $S_+=\{a:\lambda_a>0\}$. For any $A\in S_1(K)$, expanding $A$ as a linear
-    combination of $\{K_i\}$ gives $A^\dagger A\in S(K)$, so trace
-    orthogonality of $H$ to $S(K)$ yields
-    \begin{align}
-        0=\tr(A^\dagger A H)=\sum_{a=0}^{D-1}\lambda_a\|A e_a\|_2^2.
-        \label{eq:ch10_sylvester_trace_identity}
-    \end{align}
-    Define the linear map $\Phi_+:S_1(K)\to(\C^D)^{\Fin{D}\setminus S_+}$ by
-    $\Phi_+(A)=(A e_a)_{a\notin S_+}$. If $\Phi_+(A)=0$, then
-    $A e_a=0$ for every $a\notin S_+$, so~(\ref{eq:ch10_sylvester_trace_identity})
-    reduces to $\sum_{a\in S_+}\lambda_a\|A e_a\|_2^2=0$, forcing $A e_a=0$ for
-    all $a\in S_+$ as well and hence $A=0$. Injectivity of $\Phi_+$ gives
-    $\krausrk(K)=\dim_{\C} S_1(K)\le D(D-|S_+|)=D(D-p)$. Applying the same
-    argument to $-H\in S(K)^\perp$ yields $\krausrk(K)\le D(D-q)$, proving
-    (\ref{eq:ch10_sylvester_kraus_rank_ceiling}).
+    For~(1), let $E_+=\ran(H^+)$, of dimension $p$, and suppose that
+    $A\in S_1(K)$ vanishes on $E_+^\perp$. Since
+    $\ran(H^-)\subseteq E_+^\perp$, we have $A H^-=0$, so $A H^+=0$
+    by~(\ref{eq:ch10_pos_neg_part_annihilation}), which uses only
+    $H\in S(K)^\perp$. Thus $A$ vanishes on $E_+$ as well, and $A=0$. Restriction
+    to $E_+^\perp$ is therefore injective on $S_1(K)$, and
+    $\krausrk(K)\le D(D-p)$. Exchanging $H^+$ and $H^-$ gives
+    $\krausrk(K)\le D(D-q)$, which
+    proves~(\ref{eq:ch10_sylvester_kraus_rank_ceiling}).
 
     For~(2), if $S(K)\neq\MN{D}$ then $S(K)^\perp\neq\{0\}$ contains a nonzero
     Hermitian matrix $H$ by Theorem~\ref{thm:confusability_span_unital_star}.
@@ -3057,16 +3038,136 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $(x-4)(y-4)\ge 8$, this forces $(x,y)=(7,7)$, which was excluded above.
 \end{proof}
 
+\begin{theorem}[Dimension bounds for spans of products]
+    \label{thm:confusability_bilinear_span_bounds}
+    \lean{Kraus.finrank_bilinear_mulVec_span_ge,
+        Kraus.finrank_bilinear_matrix_span_ge_of_flag,
+        Kraus.finrank_mulSpan_ge_of_two_drops,
+        Kraus.finrank_add_finrank_add_finrank_le_of_star_dotProduct_eq_zero,
+        Kraus.exists_vecMulVec_mem_of_finrank_ge}
+    \leanok
+    \begin{enumerate}
+        \item (Matrix--vector products.) For
+              nonzero complex subspaces $U\subseteq M_{m\times n}(\C)$ and
+              $F\subseteq\C^n$ such that every nonzero $A\in U$ is injective on
+              $F$,
+              \begin{align}
+                  \dim_{\C}\spn_{\C}\{A v : A\in U,\;v\in F\}
+                   & \ge \dim_{\C} U+\dim_{\C} F-1.
+                  \label{eq:ch10_general_bilinear_vec}
+              \end{align}
+        \item (Matrix products and flags.) Let
+              $U\subseteq M_{m\times n}(\C)$ ($\dim_{\C} U\ge 1$),
+              $L\subseteq M_{n\times p}(\C)$, and $R\subseteq\C^n$ satisfy
+              $M v\in R$ for all $M\in L, v\in\C^p$ and that every nonzero
+              $A\in U$ is injective on $R$. If $(x_0,\dots,x_{t-1})$ in $\C^p$
+              is a $t$-drop flag for $L$ (for each $i$, some $M\in L$ vanishes
+              on $x_0,\dots,x_{i-1}$ and satisfies $M x_i\neq 0$), then
+              \begin{align}
+                  \dim_{\C}\spn_{\C}\{A M : A\in U,\;M\in L\}
+                   & \ge t(\dim_{\C} U-1)+\dim_{\C} L.
+                  \label{eq:ch10_bilinear_flag_bound}
+              \end{align}
+        \item (Two drops.) Let $P,Q\in\MN{D}$ be idempotent with $P$ Hermitian,
+              and let $U\subseteq\ran(C\mapsto Q C P)$ be a subspace whose nonzero
+              elements have rank at least $2$, with
+              $\dim_{\C} U+\rank(P)>\rank(Q)+1$ and
+              $\dim_{\C} U>(\rank(Q)-1)_+(\rank(P)-2)_+$. If
+              $K_{\mathrm{sub}}\subseteq\MN{D}$ is a nonzero subspace whose
+              nonzero elements are injective on $\ran(Q)$, then
+              \begin{align}
+                  \dim_{\C}\spn_{\C}\{A M : A\in K_{\mathrm{sub}},\;M\in U\}
+                   & \ge 2(\dim_{\C} K_{\mathrm{sub}}-1)+\dim_{\C} U.
+                  \label{eq:ch10_two_drop_bound}
+              \end{align}
+        \item (Orthogonal products.) Let
+              $\mathcal{A},\mathcal{B}\subseteq\MN{D}$, $E,F\subseteq\C^D$ be
+              subspaces with $\mathcal{B}$ and $F$ nonzero, and let $b\in\C^D$.
+              Suppose that $A b\neq 0$ for every nonzero $A\in\mathcal{A}$, that
+              every nonzero $B\in\mathcal{B}$ is injective on $F$, that
+              $\langle A b,B a\rangle=0$ for all $A\in\mathcal{A}$,
+              $B\in\mathcal{B}$ and $a\in F$, and that all the vectors $A b$ and
+              $B a$ lie in $E$. Then
+              \begin{align}
+                  \dim_{\C}\mathcal{A}+\dim_{\C}\mathcal{B}+\dim_{\C} F
+                   & \le\dim_{\C} E+1.
+                  \label{eq:ch10_orthogonal_products_bound}
+              \end{align}
+        \item (Matrices of rank one in spaces of small codimension.) Let
+              $R,Q\in\MN{D}$ be orthogonal projections, let
+              $U\subseteq\ran(C\mapsto R C Q)$ satisfy
+              $\dim_{\C} U\ge\rank(R)\rank(Q)-c$, and let $s\in\N$ satisfy
+              $(\rank(R)-s)_+(c-s)_+<\rank(Q)$. Then there are a nonzero
+              $b\in\ran(Q)$ and a subspace $F\subseteq\ran(R)$ with
+              $\dim_{\C} F\ge\rank(R)-s$ such that $\ketbra{a}{b}\in U$ for every
+              $a\in F$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:determinantal_rank_avoiding_subspace_bound,
+        thm:rect_two_sided_rank_sum_and_bound}
+    For~(1), fix bases of $F$ (size $f=\dim_{\C} F$) and
+    $S_{\mathrm{out}}=\spn_{\C}\{A v : A\in U,\,v\in F\}$ (size $s$), and
+    represent each $A\in U$ by the matrix $\Phi(A)\in M_{s\times f}(\C)$ of
+    $A|_F$. Injectivity of every nonzero $A\in U$ on $F$ gives
+    $\rank(\Phi(A))=f>f-1$, so $\Phi$ is injective, $f\le s$, and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) yields
+    $\dim_{\C} U\le(s-(f-1))(f-(f-1))=s-f+1$, proving
+    (\ref{eq:ch10_general_bilinear_vec}).
+
+    For~(2), we induct on $t$. At $t=0$, picking any nonzero $A_0\in U$ makes
+    $M\mapsto A_0 M$ injective from $L$ into the product span $S_{\mathrm{prod}}$,
+    giving $\dim_{\C} L\le\dim_{\C} S_{\mathrm{prod}}$. For $t+1$, evaluate
+    $L$ and $S_{\mathrm{prod}}$ at $x_0$: $F_0=\{M x_0 : M\in L\}\subseteq R$
+    is nonzero by the $i=0$ drop, so~(1) yields
+    $\dim_{\C}\ran(\mathrm{ev}_{x_0})\ge\dim_{\C} U+\dim_{\C} F_0-1$, while
+    $L_1=\{M\in L : M x_0=0\}$ inherits a $t$-drop flag $(x_1,\dots,x_t)$ and
+    its product span lies in $\ker(\mathrm{ev}_{x_0})$. Applying the induction
+    hypothesis to $L_1$ and adding via rank-nullity gives
+    (\ref{eq:ch10_bilinear_flag_bound}).
+
+    For~(3), we find a $2$-drop flag for $U$ and apply~(2) with $R=\ran(Q)$.
+    If every nonzero $M\in U$ were injective on $\ran(P)$, then~(1) would give
+    $\dim_{\C} U+\rank(P)-1\le\rank(Q)$, contrary to assumption. So there are
+    nonzero $M_0\in U$ and $x\in\ran(P)$ with $M_0 x=0$. If all of $U$ vanished
+    at $x$, then $U\subseteq\ran(C\mapsto Q C P_0)$ for a projection $P_0$ of rank
+    less than $\rank(P)$, and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
+    would give $\dim_{\C} U\le(\rank(Q)-1)_+(\rank(P)-2)_+$, again contrary to
+    assumption. So some $M_1\in U$ has $M_1 x\neq 0$. With any $y$ such that
+    $M_0 y\neq 0$, the pair $(x,y)$ is a $2$-drop flag.
+
+    For~(4), $A\mapsto A b$ is injective on $\mathcal{A}$, and by~(1) the vectors
+    $B a$ span a space of dimension at least
+    $\dim_{\C}\mathcal{B}+\dim_{\C} F-1$. The two spaces are orthogonal in $E$.
+
+    For~(5), let $N=U^\perp\cap\ran(C\mapsto Q C R)$. Two applications of
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} show that
+    $\dim_{\C} N=\rank(R)\rank(Q)-\dim_{\C} U\le c$ and that
+    $U=N^\perp\cap\ran(C\mapsto R C Q)$. Let $H_1,\dots,H_m$ be a basis of $N$,
+    and for $b\in\ran(Q)$ let $\Theta(b)$ be the matrix with columns
+    $H_1^\dagger b,\dots,H_m^\dagger b\in\ran(R)$. If $\Theta(b)$ had rank greater
+    than $s$ for every nonzero $b$, then $\Theta$ would be injective on $\ran(Q)$,
+    and Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=s$
+    would give $\rank(Q)\le(\rank(R)-s)_+(m-s)_+$, contrary to assumption. Take a
+    nonzero $b\in\ran(Q)$ with $\rank\Theta(b)\le s$ and
+    $F=\{a\in\ran(R):\langle H_j^\dagger b,a\rangle=0\text{ for all }j\}$. For
+    $a\in F$ we have $\tr(H_j\ketbra{a}{b})=\langle H_j^\dagger b,a\rangle=0$, so
+    $\ketbra{a}{b}\in U$.
+\end{proof}
+
 \begin{theorem}[Kernel-block compression, filtration, and $D=5,6$ sharpenings]
     \label{thm:confusability_kernel_block_compression}
-    \lean{Kraus.one_lt_rank_of_projCompress_of_two_mul_finrank_gt,
+    \lean{Kraus.two_mul_finrank_rightKernel_add_finrank_le_of_vecMulVec_mem,
         Kraus.finrank_range_projCompress_le,
         Kraus.finrank_orth_conjKrausSpan_inf_range_mulRight_eq,
         Kraus.finrank_projSupportedSubmodule_le_one_of_eq_six_of_rank_eq_four_of_eleven_le_finrank,
         Kraus.finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration,
         Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_rank_eq_two_of_fourteen_le_krausRank,
         Kraus.finrank_orthogonal_confusabilitySpan_le_three_of_eq_five_of_exists_rank_one,
-        Kraus.finrank_orthogonal_confusabilitySpan_le_five_of_eq_five_of_eleven_le_krausRank}
+        Kraus.finrank_orthogonal_confusabilitySpan_le_five_of_eq_five_of_eleven_le_krausRank,
+        Kraus.rangeCompress_orthogonal_offDiagonal}
     \leanok
     \uses{def:positivity_improving_index, def:confusability_span,
         def:block_proj_and_supported_slice, def:conj_kraus_span}
@@ -3076,10 +3177,18 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $r=\dim_{\C} S_1(K)$.
     \begin{enumerate}
         \item (Kernel-block compression.) Let $P\in\MN{D}$ be an orthogonal
-              projection ($P^\dagger=P=P^2$), set $Q=\Id-P$, and let
-              $K_P=\{A\in S_1(K):A P=0\}$. Suppose every nonzero $A\in K_P$
-              satisfies $\rank(A)=\rank(Q)$ and $2\dim_{\C} K_P>D$. Then every
-              $Z\in W$ with $Q Z Q\neq 0$ satisfies $\rank(Q Z Q)>1$, and
+              projection ($P^\dagger=P=P^2$), set $Q=\Id-P$ and
+              $K_P=\{A\in S_1(K):A P=0\}$, and suppose that every nonzero
+              $A\in K_P$ satisfies $\rank(A)=\rank(Q)$. If $K_P\neq\{0\}$ and
+              $\{Q Z Q : Z\in W\}$ contains $\ketbra{a}{b}$ for some nonzero
+              $b\in\ran(Q)$ and all $a$ in a nonzero subspace
+              $F\subseteq\ran(Q)$, then
+              \begin{align}
+                  2\dim_{\C} K_P+\dim_{\C} F
+                   & \le\dim_{\C}\spn_{\C}\{A v : A\in K_P,\;v\in\ran(Q)\}+1.
+                  \label{eq:ch10_kernel_block_rank_one}
+              \end{align}
+              If $2\dim_{\C} K_P>D$, then
               \begin{align}
                   \dim_{\C}\{Q Z Q : Z\in W\}\le(\rank(Q)-1)_+^2.
                   \label{eq:ch10_kernel_block_compression}
@@ -3114,6 +3223,16 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         \item ($D=5$ sharpenings.) At $D=5$, if $S_1(K)$ contains a rank-one
               matrix then $\dim_{\C} W\le 3$, and if $r\ge 11$ then
               $\dim_{\C} W\le 5$.
+        \item (Kraus matrices from $\ker(B)$ to $\ran(B)$.) In the situation
+              of~(3), for an arbitrary Kraus family, let $P'$ be the orthogonal
+              projection onto $\ran(B)$. Left multiplication by $B$ is injective
+              on $U'$, the subspaces $P' S_1(K)P$ and $B U'$ of
+              $\ran(C\mapsto P' C P)$ are Hilbert--Schmidt orthogonal, and
+              \begin{align}
+                  \dim_{\C}(P' S_1(K)P)+\dim_{\C} U'
+                   & \le\rank(B)\bigl(D-\rank(B)\bigr).
+                  \label{eq:ch10_range_offdiagonal_bound}
+              \end{align}
     \end{enumerate}
 \end{theorem}
 
@@ -3122,23 +3241,24 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_span_hermitian_obstructions_no_tp,
         thm:rect_two_sided_rank_sum_and_bound,
         thm:determinantal_rank_avoiding_subspace_bound,
+        thm:confusability_bilinear_span_bounds,
         thm:confusability_asymmetric_slice_engine,
         thm:confusability_rank_one_kraus_reduction,
         thm:confusability_left_projected_and_slice_adjoint_kernel,
         thm:confusability_span_right_mul_and_adjoint_kernel}
-    For~(1), suppose $Z\in W$ had $\rank(Q Z Q)=1$, so $Q Z Q=\ketbra{a}{b}$
-    with nonzero $a,b\in\ran(Q)$. Every $A_1,A_2\in K_P$ satisfies $A_j Q=A_j$,
-    so $A_1^\dagger A_2\in S(K)$ and $Z\in W$ yield
+    For~(1), every nonzero $A\in K_P$ has $A Q=A$ and $\rank(A)=\rank(Q)$, so it
+    is injective on $\ran(Q)$. If $Q Z Q=\ketbra{a}{b}$ with $Z\in W$, then
+    $A_1^\dagger A_2\in S(K)$ gives, for all $A_1,A_2\in K_P$,
     \begin{align}
         0=\tr(A_1^\dagger A_2 Z)=\tr(A_1^\dagger A_2 Q Z Q)
         =\langle A_1 b, A_2 a\rangle.
         \notag
     \end{align}
-    Thus the subspaces $\{A b : A\in K_P\}$ and $\{A a : A\in K_P\}$ of $\C^D$
-    are orthogonal. Since every nonzero $A\in K_P$ has $A P=0$ and
-    $\rank(A)=\rank(Q)$, each is injective on $\ran(Q)$, so both subspaces have
-    dimension $\dim_{\C} K_P$, contradicting $2\dim_{\C} K_P>D$. Hence
-    $\{Q Z Q : Z\in W\}\subseteq\ran(C\mapsto Q C Q)$ avoids rank $1$, and
+    Theorem~\ref{thm:confusability_bilinear_span_bounds}(4) with
+    $\mathcal{A}=\mathcal{B}=K_P$ is~(\ref{eq:ch10_kernel_block_rank_one}). If
+    $2\dim_{\C} K_P>D$, this excludes $\dim_{\C} F=1$, so
+    $\{Q Z Q : Z\in W\}\subseteq\ran(C\mapsto Q C Q)$ contains no matrix of rank
+    $1$, and
     Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) gives
     (\ref{eq:ch10_kernel_block_compression}).
 
@@ -3201,40 +3321,22 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(1) forces
     $\dim_{\C} K_P\ge r-8\ge 3$ (so $2\dim_{\C} K_P\ge 6>5$). Combining~(1)
     and~(3) gives $\dim_{\C} W\le 1+2+2=5$.
+
+    For~(6), let $M=Q Z\in U'$ with $Z\in W$ and $Q Z Q=0$. Then $B M=B Z$, and
+    $M\in\ran(C\mapsto Q C P)$, on which left multiplication by $B$ is injective.
+    For $A\in S_1(K)$ we have $A^\dagger B\in S(K)$, so
+    $\tr((P' A P)^\dagger B M)=\tr(A^\dagger B Z)=0$. The two orthogonal subspaces
+    lie in $\ran(C\mapsto P' C P)$, of dimension $\rank(B)(D-\rank(B))$.
 \end{proof}
 
-\begin{theorem}[Eigenvalue bilinear product bound and codimension bounds for $D=6, r\ge 14$ and $D=5, r\ge 12$]
+\begin{theorem}[Codimension bounds for $D=6, r\ge 14$ and $D=5, r\ge 12$]
     \label{thm:confusability_bilinear_product_and_d6_r14_closure}
-    \lean{Kraus.finrank_mulVec_span_ge_add_one,
-        Kraus.finrank_mulSpan_ge_two_mul_add_one_of_rank_three,
-        Kraus.finrank_orthogonal_confusabilitySpan_le_eight_of_eq_six_of_fourteen_le_krausRank_of_rank_ge_three,
+    \lean{Kraus.finrank_orthogonal_confusabilitySpan_le_eight_of_eq_six_of_fourteen_le_krausRank_of_rank_ge_three,
         Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_fourteen_le_krausRank,
         Kraus.finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_krausRank}
     \leanok
     \uses{def:positivity_improving_index, def:confusability_span}
-    Let $D\in\N$.
     \begin{enumerate}
-        \item (Eigenvalue bilinear vector-product bound.) Let
-              $F\subseteq R\subseteq\C^D$ be subspaces with $\dim_{\C} F\ge 2$,
-              and let $K_{\mathrm{sub}}\subseteq\MN{D}$ be a subspace of
-              dimension $k\ge 1$ whose nonzero elements are injective on $R$.
-              Then
-              \begin{align}
-                  \dim_{\C}\spn_{\C}\{A v : A\in K_{\mathrm{sub}},\;v\in F\}
-                   & \ge k+1.
-                  \label{eq:ch10_bilinear_vec_bound}
-              \end{align}
-        \item (Eigenvalue bilinear matrix-product bound for rank-$3$
-              projections.) Let $P,Q\in\MN{D}$ be complementary orthogonal
-              projections ($P^\dagger=P=P^2$, $Q=\Id-P$) with
-              $\rank(P)=\rank(Q)=3$. Let $K_P\subseteq\MN{D}$ have dimension
-              $k\ge 1$ with every nonzero $A\in K_P$ injective on $\ran(Q)$,
-              and let $U\subseteq\ran(C\mapsto Q C P)$ have $\dim_{\C} U\ge 3$
-              with every nonzero $M\in U$ of rank at least $2$. Then
-              \begin{align}
-                  \dim_{\C}\spn_{\C}\{A M : A\in K_P,\;M\in U\}\ge 2k+1.
-                  \label{eq:ch10_bilinear_mat_bound}
-              \end{align}
         \item ($D=6$, $r\ge 14$ bound without trace preservation.)
               Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{6}$
               whose map $\E_K$ is positivity-improving with
@@ -3256,48 +3358,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_asymmetric_slice_engine,
         thm:confusability_rank_one_kraus_reduction,
         thm:confusability_kernel_block_compression,
+        thm:confusability_bilinear_span_bounds,
         thm:confusability_span_right_mul_and_adjoint_kernel}
-    For~(1), pick linearly independent $v_1,v_2\in F$ and let
-    $S_{\mathrm{out}}=\spn_{\C}\{A v : A\in K_{\mathrm{sub}},\,v\in F\}$.
-    Evaluation $e_1(A)=A v_1$ is injective from $K_{\mathrm{sub}}$ into
-    $S_{\mathrm{out}}$, so $\dim_{\C} S_{\mathrm{out}}\ge k$. If equality held,
-    $e_1$ would be an isomorphism and the endomorphism
-    $T=e_1^{-1}\circ e_2$ on $K_{\mathrm{sub}}$ (over the algebraically closed
-    field $\C$) would have an eigenvalue $\mu\in\C$ with nonzero eigenvector
-    $A\in K_{\mathrm{sub}}$, giving $A(v_2-\mu v_1)=0$ with
-    $0\neq v_2-\mu v_1\in F\subseteq R$, contradicting injectivity of $A$ on
-    $R$. This proves~(\ref{eq:ch10_bilinear_vec_bound}).
-
-    For~(2), pick linearly independent $p_0,p_1\in\ran(P)$ and consider
-    $e_0(M)=M p_0$, $e_1(M)=M p_1$ from $U$ into $\ran(Q)$ (of dimension $3$).
-    Either $\ker(e_0)\neq\{0\}$ (giving $x=p_0$) or $e_0$ is an isomorphism
-    (since $\dim_{\C} U\ge 3=\dim_{\C}\ran(Q)$), in which case an eigenvector
-    $M_0\in U\setminus\{0\}$ of $e_0^{-1}\circ e_1$ with eigenvalue $\mu\in\C$
-    annihilates $x=p_1-\mu p_0\in\ran(P)\setminus\{0\}$. Thus there exist
-    nonzero $x\in\ran(P)$ and $M_0\in U\setminus\{0\}$ with $M_0 x=0$. Set
-    $F_x=\{M x : M\in U\}\subseteq\ran(Q)$ and evaluate the product span
-    $S_{\mathrm{prod}}=\spn_{\C}\{A M : A\in K_P,\,M\in U\}$ at $x$ via
-    $\mathrm{ev}_x(X)=X x$. If $F_x=\{0\}$, then $U$ would vanish on $x$ and
-    hence lie in $\ran(C\mapsto Q C P')$ for the rank-$2$ projection
-    $P'=P-\|x\|_2^{-2}\ketbra{x}{x}$, contradicting $\dim_{\C} U\ge 3$ via
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
-    (which bounds $\dim_{\C} U\le(3-1)(2-1)=2$). Thus $\dim_{\C} F_x\ge 1$.
-    If $\dim_{\C} F_x\ge 2$, then~(1) gives
-    $\dim_{\C}\ran(\mathrm{ev}_x)\ge k+1$, while $A\mapsto A M_0$ embeds $K_P$
-    into $\ker(\mathrm{ev}_x)$ (since $M_0\neq 0$ has some nonzero column in
-    $\ran(Q)$ and every nonzero $A\in K_P$ is injective on $\ran(Q)$), so
-    rank-nullity yields $\dim_{\C} S_{\mathrm{prod}}\ge(k+1)+k=2k+1$. If
-    instead $\dim_{\C} F_x=1$, then $U_x=\{M\in U : M x=0\}$ has dimension at
-    least $2$; choosing $y\in\ran(P)\setminus\C x$, the subspace
-    $F_y=\{M y : M\in U_x\}\subseteq\ran(Q)$ must have dimension at least $2$
-    (otherwise some nonzero $M_1\in U_x$ annihilates both $x$ and $y$, forcing
-    $\rank(M_1)\le 3-2=1$, contradicting $\rank(M_1)\ge 2$). Evaluating
-    $\ker(\mathrm{ev}_x)$ at $y$ therefore gives
-    $\dim_{\C}\ker(\mathrm{ev}_x)\ge k+1$ by~(1), while picking $M_*\in U$ with
-    $M_* x\neq 0$ embeds $K_P$ into $\ran(\mathrm{ev}_x)$ via
-    $A\mapsto A M_* x$, giving $\dim_{\C} S_{\mathrm{prod}}\ge k+(k+1)=2k+1$.
-
-    For~(3a), given a rank-$3$ matrix $Z_0\in W$,
+    For~(1a), given a rank-$3$ matrix $Z_0\in W$,
     Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(2) yields
     $B\in S_1(K)$ with $B Z_0=0$ and $\rank(B)=3$ (since every nonzero element
     of $S_1(K)$ has rank $\ge 3$). Let $P$ be the rank-$3$ orthogonal
@@ -3319,21 +3382,22 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C}\{Q Z Q : Z\in W\}\le(3-1)^2=4$ (since $2\cdot 4=8>6$), while
     $\dim_{\C} W_P=0$ by
     Theorem~\ref{thm:confusability_asymmetric_slice_engine}(2) forces
-    $\dim_{\C} K_B\le\dim_{\C} U'$. If $\dim_{\C} U'\ge 3$, then~(2) would
-    place a subspace of dimension at least $2\cdot 4+1=9$ inside
+    $\dim_{\C} K_B\le\dim_{\C} U'$. If $\dim_{\C} U'\ge 3$, then
+    Theorem~\ref{thm:confusability_bilinear_span_bounds}(3) would place a
+    subspace of dimension at least $2\cdot 3+3=9$ inside
     $V\cap\ran(C\mapsto C P)$, contradicting $\dim_{\C}=8$. Hence
     $\dim_{\C} U'\le 2$, $\dim_{\C} K_B\le 2$, and
     $\dim_{\C} W\le 4+2+2=8$.
 
-    For~(3b), splitting into rank-$1$ in $S_1(K)$ ($\dim_{\C} W\le 8$ by
+    For~(1b), splitting into rank-$1$ in $S_1(K)$ ($\dim_{\C} W\le 8$ by
     Theorem~\ref{thm:confusability_rank_one_kraus_reduction}),
     rank-$2$ in $S_1(K)$ ($\dim_{\C} W\le 10$ by
     Theorem~\ref{thm:confusability_kernel_block_compression}(4)), rank-$\ge 3$
-    with a rank-$3$ element in $W$ ($\dim_{\C} W\le 8$ by~(3a)), and $W$
+    with a rank-$3$ element in $W$ ($\dim_{\C} W\le 8$ by~(1a)), and $W$
     avoiding rank $3$ ($\dim_{\C} W\le(6-3)^2=9$) establishes
     $\dim_{\C} W\le 10$.
 
-    For~(4), at $D=5$ and $r\ge 12$, if $S_1(K)$ has a rank-one element then
+    For~(2), at $D=5$ and $r\ge 12$, if $S_1(K)$ has a rank-one element then
     Theorem~\ref{thm:confusability_kernel_block_compression}(5) gives
     $\dim_{\C} W\le 3\le 4$, and if $W$ avoids rank $3$ then
     $\dim_{\C} W\le(5-3)^2=4$. Otherwise $S_1(K)$ avoids rank $1$ and $W$
@@ -3346,24 +3410,11 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     filtration~(\ref{eq:ch10_compression_filtration}),
     (\ref{eq:ch10_kernel_block_compression}) gives
     $\dim_{\C}\{Q Z Q : Z\in W\}\le 1$ and $\dim_{\C} W_P=0$ gives
-    $\dim_{\C} K_B\le\dim_{\C} U'$. Suppose $\dim_{\C} U'\ge 2$, and pick a
-    nonzero $M_0\in U'$; since $\rank(M_0)\le\rank(Q)=2<3=\rank(P)$, there
-    exists a nonzero vector $x\in\ran(P)$ with $M_0 x=0$. If some $M_1\in U'$
-    satisfies $M_1 x\neq 0$, then evaluating the product span
-    $S_{\mathrm{prod}}=\spn_{\C}\{A M : A\in K_P,\,M\in U'\}\subseteq
-        V\cap\ran(C\mapsto C P)$ at $x$ via $\mathrm{ev}_x(X)=X x$ embeds $K_P$
-    into $\ran(\mathrm{ev}_x)$ via $A\mapsto A M_1 x$ and embeds $K_P$ into
-    $\ker(\mathrm{ev}_x)$ via $A\mapsto A M_0$, giving
-    \begin{align}
-        8=4+4\le\dim_{\C}\ran(\mathrm{ev}_x)+\dim_{\C}\ker(\mathrm{ev}_x)
-        =\dim_{\C} S_{\mathrm{prod}}\le 7,
-        \notag
-    \end{align}
-    a contradiction. Otherwise every $M\in U'$ satisfies $M x=0$, placing
-    $U'\subseteq\ran(C\mapsto Q C P')$ for the rank-$2$ orthogonal projection
-    $P'=P-\|x\|_2^{-2}\ketbra{x}{x}$; since $U'$ avoids rank $1$,
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) bounds
-    $\dim_{\C} U'\le(2-1)(2-1)=1$, contradicting $\dim_{\C} U'\ge 2$. Thus
+    $\dim_{\C} K_B\le\dim_{\C} U'$. If $\dim_{\C} U'\ge 2$, then, since every nonzero
+    element of $U'$ has rank $2$,
+    Theorem~\ref{thm:confusability_bilinear_span_bounds}(3) with $\rank(Q)=2$ and
+    $\rank(P)=3$ would place a subspace of dimension at least $2\cdot 3+2=8$
+    inside the $7$-dimensional space $V\cap\ran(C\mapsto C P)$. Thus
     $\dim_{\C} U'\le 1$, $\dim_{\C} K_B\le 1$, and
     $\dim_{\C} W\le 1+1+1=3\le 4$.
 \end{proof}
@@ -3777,12 +3828,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C} W\le 31$, again closing two-shot transmission.
 \end{proof}
 
-\begin{theorem}[Bilinear flag bounds, eigenvector compression, and complete $D=6, r\ge 13$ closure]
+\begin{theorem}[Five-drop flags, compressions of larger codimension, and the $D=6, r\ge 13$ closure]
     \label{thm:confusability_bilinear_flag_and_d6_r13_closure}
-    \lean{Kraus.finrank_bilinear_mulVec_span_ge,
-        Kraus.finrank_bilinear_matrix_span_ge_of_flag,
-        Kraus.exists_five_drop_flag_of_three_six_ge_nine,
-        Kraus.finrank_range_projCompress_le_six_of_eq_six_of_three_le_rightKernel,
+    \lean{Kraus.exists_five_drop_flag_of_three_six_ge_nine,
+        Kraus.finrank_range_projCompress_add_lt,
         Kraus.finrank_orthogonal_confusabilitySpan_le_ten_of_eq_six_of_thirteen_le_krausRank_of_rank_ge_three,
         Kraus.finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_thirteen_le_krausRank,
         Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_krausRank,
@@ -3791,37 +3840,21 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:confusability_span}
     \begin{enumerate}
-        \item (General Hopf/determinantal bilinear vector-span bound.) For
-              nonzero complex subspaces $U\subseteq M_{m\times n}(\C)$ and
-              $F\subseteq\C^n$ such that every nonzero $A\in U$ is injective on
-              $F$,
-              \begin{align}
-                  \dim_{\C}\spn_{\C}\{A v : A\in U,\;v\in F\}
-                   & \ge \dim_{\C} U+\dim_{\C} F-1.
-                  \label{eq:ch10_general_bilinear_vec}
-              \end{align}
-        \item (Bilinear matrix-product flag bound.) Let
-              $U\subseteq M_{m\times n}(\C)$ ($\dim_{\C} U\ge 1$),
-              $L\subseteq M_{n\times p}(\C)$, and $R\subseteq\C^n$ satisfy
-              $M v\in R$ for all $M\in L, v\in\C^p$ and that every nonzero
-              $A\in U$ is injective on $R$. If $(x_0,\dots,x_{t-1})$ in $\C^p$
-              is a $t$-drop flag for $L$ (for each $i$, some $M\in L$ vanishes
-              on $x_0,\dots,x_{i-1}$ and satisfies $M x_i\neq 0$), then
-              \begin{align}
-                  \dim_{\C}\spn_{\C}\{A M : A\in U,\;M\in L\}
-                   & \ge t(\dim_{\C} U-1)+\dim_{\C} L.
-                  \label{eq:ch10_bilinear_flag_bound}
-              \end{align}
         \item (Five-drop flag in $M_{3\times 6}(\C)$.) Every complex subspace
               $L\subseteq M_{3\times 6}(\C)$ of dimension at least $9$ whose
               nonzero elements all have rank exceeding $1$ admits a $5$-drop
               flag.
-        \item (Eigenvector compression ceiling at $D=6$.) Let $K$ be a finite
-              Kraus family on $\MN{6}$ and $P\in\MN{6}$ a rank-$3$ orthogonal
-              projection with $Q=\Id-P$. If every nonzero matrix in
-              $K_P=\{A\in S_1(K) : A P=0\}$ has rank $3$ and
-              $\dim_{\C} K_P\ge 3$, then
-              $\dim_{\C}\{Q Z Q : Z\in S(K)^\perp\}\le 6$.
+        \item (Kernel-block compression of larger codimension.) Let $K$ be a
+              finite Kraus family on $\MN{D}$, let $P\in\MN{D}$ be an orthogonal
+              projection with $Q=\Id-P$, and suppose that every nonzero matrix in
+              $K_P=\{A\in S_1(K) : A P=0\}$ has rank $\rank(Q)$. If
+              $1\le s<\rank(Q)$ and $2\dim_{\C} K_P+\rank(Q)>D+s+1$, then
+              \begin{align}
+                  \dim_{\C}\{Q Z Q : Z\in S(K)^\perp\} & \le\rank(Q)^2-s-2.
+                  \label{eq:ch10_kernel_block_codim}
+              \end{align}
+              For $D=6$, $\rank(Q)=3$, $\dim_{\C} K_P\ge 3$ and $s=1$, the bound
+              is $6$.
         \item (Complete $D=6$, $r\ge 13$ closure without trace preservation.)
               Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{6}$
               whose map $\E_K$ is positivity-improving with
@@ -3847,29 +3880,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_span_right_mul_and_adjoint_kernel,
         thm:confusability_left_projected_and_slice_adjoint_kernel,
         thm:confusability_kernel_block_compression,
+        thm:confusability_bilinear_span_bounds,
         thm:confusability_grassmann_slice_and_codim_closures,
         thm:confusability_dual_compression_and_gauge_tp}
-    For~(1), fix bases of $F$ (size $f=\dim_{\C} F$) and
-    $S_{\mathrm{out}}=\spn_{\C}\{A v : A\in U,\,v\in F\}$ (size $s$), and
-    represent each $A\in U$ by the matrix $\Phi(A)\in M_{s\times f}(\C)$ of
-    $A|_F$. Injectivity of every nonzero $A\in U$ on $F$ gives
-    $\rank(\Phi(A))=f>f-1$, so $\Phi$ is injective, $f\le s$, and
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) yields
-    $\dim_{\C} U\le(s-(f-1))(f-(f-1))=s-f+1$, proving
-    (\ref{eq:ch10_general_bilinear_vec}).
-
-    For~(2), we induct on $t$. At $t=0$, picking any nonzero $A_0\in U$ makes
-    $M\mapsto A_0 M$ injective from $L$ into the product span $S_{\mathrm{prod}}$,
-    giving $\dim_{\C} L\le\dim_{\C} S_{\mathrm{prod}}$. For $t+1$, evaluate
-    $L$ and $S_{\mathrm{prod}}$ at $x_0$: $F_0=\{M x_0 : M\in L\}\subseteq R$
-    is nonzero by the $i=0$ drop, so~(1) yields
-    $\dim_{\C}\ran(\mathrm{ev}_{x_0})\ge\dim_{\C} U+\dim_{\C} F_0-1$, while
-    $L_1=\{M\in L : M x_0=0\}$ inherits a $t$-drop flag $(x_1,\dots,x_t)$ and
-    its product span lies in $\ker(\mathrm{ev}_{x_0})$. Applying the induction
-    hypothesis to $L_1$ and adding via rank-nullity gives
-    (\ref{eq:ch10_bilinear_flag_bound}).
-
-    For~(3), since $\dim_{\C} L\ge 9>(3-2)(6-2)=4$,
+    For~(1), since $\dim_{\C} L\ge 9>(3-2)(6-2)=4$,
     Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) supplies a
     nonzero $M_4\in L$ of rank $2$, whose kernel $W_4$ has dimension $4$. For
     any subspace $W\subseteq\C^6$ of dimension $d\in\{1,2,3,4\}$, restricting
@@ -3882,27 +3896,16 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $W_4$ down to $W_1$ constructs $(x_0,x_1,x_2,x_3)$, and choosing $x_4$ with
     $M_4 x_4\neq 0$ completes a $5$-drop flag.
 
-    For~(4), assume toward contradiction that
-    $U=\{Q Z Q : Z\in S(K)^\perp\}$ has dimension $\ge 7$. Assembling a basis
-    of $\ran(Q)$ as columns of $V\in M_{6\times 3}(\C)$ identifies
-    $\ran(C\mapsto Q C Q)$ with $M_{3\times 3}(\C)$ via $M\mapsto V M V^\dagger$
-    and identifies $U$ with a subspace $C\subseteq M_{3\times 3}(\C)$ of
-    dimension $\ge 7$. Its trace-orthogonal complement $C^\perp$ has dimension
-    $\le 2$, spanned by $H_1,H_2\in M_{3\times 3}(\C)$. Either
-    $\ker(H_1^\dagger)\neq\{0\}$ or $H_1^\dagger$ is invertible and
-    $(H_1^\dagger)^{-1} H_2^\dagger$ has an eigenvalue over $\C$; in either
-    case there exists a nonzero $b\in\C^3$ such that $H_1^\dagger b$ and
-    $H_2^\dagger b$ lie in a $1$-dimensional span $\C w_0$. The hyperplane
-    $F_3=\{a\in\C^3 : \langle w_0,a\rangle=0\}$ has dimension $\ge 2$, and
-    every $a\in F_3$ satisfies $\ketbra{a}{b}\in(C^\perp)^\perp=C$. Lifting by
-    $V$ yields $F=V(F_3)\subseteq\ran(Q)$ ($\dim_{\C} F\ge 2$) and nonzero
-    $b_6=V b\in\ran(Q)$ with $\ketbra{a_6}{b_6}\in U$ for all $a_6\in F$.
-    Trace orthogonality of $W$ to $A_1^\dagger A_2\in S(K)$ then makes
-    $\spn_{\C}\{A v : A\in K_P,\,v\in F\}$ (of dimension $\ge 3+2-1=4$ by~(1))
-    orthogonal in $\C^6$ to $\{A b_6 : A\in K_P\}$ (of dimension $\ge 3$),
-    contradicting $4+3>6$.
+    For~(2), let $q=\rank(Q)$ and suppose that $\{Q Z Q : Z\in S(K)^\perp\}$ has
+    dimension at least $q^2-s-1$. Since $(q-s)\cdot 1<q$,
+    Theorem~\ref{thm:confusability_bilinear_span_bounds}(5) with $R=Q$ and
+    codimension $c=s+1$ gives a nonzero $b\in\ran(Q)$ and
+    $F\subseteq\ran(Q)$ of dimension at least $q-s\ge 1$ with
+    $\ketbra{a}{b}\in\{Q Z Q : Z\in S(K)^\perp\}$ for all $a\in F$. Then
+    (\ref{eq:ch10_kernel_block_rank_one}) gives
+    $2\dim_{\C} K_P+q-s\le D+1$, contrary to assumption.
 
-    For~(5a), given a rank-$3$ matrix $Z_0\in W$,
+    For~(3a), given a rank-$3$ matrix $Z_0\in W$,
     Theorem~\ref{thm:confusability_span_right_mul_and_adjoint_kernel}(2) yields
     $B\in S_1(K)$ with $B Z_0=0$ and $\rank(B)=3$; let $P$ be the rank-$3$
     orthogonal projection onto $\ker(B)$ and $Q=\Id-P$. Then $P Z_0=Z_0$, so
@@ -3920,21 +3923,19 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     filtration~(\ref{eq:ch10_compression_filtration}),
     (\ref{eq:ch10_kernel_block_compression}) gives
     $\dim_{\C}\{Q Z Q : Z\in W\}\le 4$ and $\dim_{\C} W_P=0$ gives
-    $\dim_{\C} K_B\le\dim_{\C} U'$. If $\dim_{\C} U'\ge 4$, picking nonzero
-    $M_0\in U'$ and $x_0$ with $M_0 x_0\neq 0$ leaves a nonzero $M_1\in U'$
-    with $M_1 x_0=0$ (since $\dim_{\C}\ran(Q)=3<4$) and $x_1$ with
-    $M_1 x_1\neq 0$, giving a $2$-drop flag $(x_0,x_1)$ for $U'$; then~(2)
-    places a subspace of dimension at least $2(4-1)+4=10$ inside
-    $V\cap\ran(C\mapsto C P)$, contradicting $\dim_{\C}=9$. Thus
+    $\dim_{\C} K_B\le\dim_{\C} U'$. If $\dim_{\C} U'\ge 4$, then
+    Theorem~\ref{thm:confusability_bilinear_span_bounds}(3) places a subspace of
+    dimension at least $2(4-1)+4=10$ inside $V\cap\ran(C\mapsto C P)$,
+    contradicting $\dim_{\C}=9$. Thus
     $\dim_{\C} U'\le 3$, $\dim_{\C} K_B\le 3$, and
     $\dim_{\C} W\le 4+3+3=10$.
 
-    For~(5b), splitting into the rank-$\le 2$ Kraus case ($\dim_{\C} W\le 11$
+    For~(3b), splitting into the rank-$\le 2$ Kraus case ($\dim_{\C} W\le 11$
     by Theorem~\ref{thm:confusability_left_projected_and_slice_adjoint_kernel}(3b)),
     the rank-$\ge 3$ case with a rank-$3$ matrix in $W$ ($\dim_{\C} W\le 10$
-    by~(5a)), and the case where $W$ avoids rank $3$
+    by~(3a)), and the case where $W$ avoids rank $3$
     ($\dim_{\C} W\le(6-3)^2=9$) gives $\dim_{\C} W\le 11$.
-    For~(5c), the rank-$\le 2$ Kraus case is closed
+    For~(3c), the rank-$\le 2$ Kraus case is closed
     unconditionally by
     Theorem~\ref{thm:confusability_dual_compression_and_gauge_tp}(3), while the
     rank-$\ge 3$ Kraus case has $\dim_{\C} W\le 10$ and is closed
@@ -4243,7 +4244,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     contradicting codimension-$10$ vanishing.
 
     For~(5), $C_0(\E_K)>0$ rules out $r\ge 13$
-    (Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(5c)),
+    (Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(3c)),
     rank-$\le 2$ Kraus matrices, $\dim_{\C} W\le 10$,
     $\dim_{\C} K_P^{\mathrm{right}}\ge 4$ by~(4a), and $\dim_{\C}(B W)\le 7$
     by~(4b); thus $r=12$, $11\le\dim_{\C} W\le 14$, $\rank(B)=3$,
@@ -4253,7 +4254,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     forcing
     $9\le\dim_{\C}(V\cap\ran(C\mapsto C P))=18+\dim_{\C} K_P^{\mathrm{right}}-12$
     and hence $\dim_{\C} K_P^{\mathrm{right}}=3$. Then
-    Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(4) and
+    Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(2) and
     (\ref{eq:ch10_dual_compress_lower}) lock $5\le\dim_{\C}(Q W Q)\le 6$; the
     filtration~(\ref{eq:ch10_compression_filtration}) with
     $\dim_{\C} U'\le 4$ and $\dim_{\C} K_B\le\dim_{\C} U'$ locks
@@ -4950,12 +4951,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     lock $2\le\dim_{\C} K_{\Id-P'}^{\mathrm{left}}\le 4$.
 \end{proof}
 
-\begin{theorem}[General-$D$ Hermitian inertia lower bound $(2,2)$ and rank-$4$
-        $(2,2)$ witness at $D=6, r\ge 12$]
+\begin{theorem}[Spectral bijections and rank-$4$ Hermitian witnesses of inertia
+        $(2,2)$ at $D=6, r\ge 12$]
     \label{thm:confusability_hermitian_inertia_and_d6_witness}
-    \lean{Kraus.rank_eq_card_eigenvalues_ne_zero,
-        Kraus.two_le_pos_neg_eigenvalues_of_isHermitian_mem_orthogonal_confusabilitySpan,
-        Kraus.bijective_domRestrict_eigenSubspace_of_rank_four_inertia_two_two,
+    \lean{Kraus.bijective_domRestrict_range_posPart_negPart,
         Kraus.exists_rank_four_hermitian_inertia_two_two_of_succShot_eq_six_of_twelve_le_krausRank}
     \leanok
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
@@ -4963,11 +4962,6 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MD$ whose map
     $\E_K$ is positivity-improving (without trace preservation).
     \begin{enumerate}
-        \item (Hermitian spectral rank and general-$D$ inertia lower bound
-              $(2,2)$.) Every Hermitian matrix $H\in\MD$ has $\rank(H)$ equal
-              to its number of nonzero eigenvalues, and every nonzero Hermitian
-              matrix $Z\in S(K)^\perp$ has at least two strictly positive
-              eigenvalues and at least two strictly negative eigenvalues.
         \item (Kraus spectral bijections from a rank-$4$ $(2,2)$ witness.)
               Assume $D=6$, $\dim_{\C} S_1(K)=12$, and $S_1(K)$ avoids rank
               $\le 2$. For any rank-$4$ Hermitian matrix $H\in S(K)^\perp$ with
@@ -5000,26 +4994,14 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_kernel_block_compression,
         thm:confusability_grassmann_slice_and_codim_closures,
         thm:confusability_fullspan_product_and_d6_exact_lock}
-    For~(1), Theorem~\ref{thm:confusability_span_hermitian_obstructions_no_tp}
-    excludes having exactly one positive or exactly one negative eigenvalue. If
-    all eigenvalues of $Z$ were nonnegative (resp.\ nonpositive), then $Z$
-    (resp.\ $-Z$) would be nonzero positive semidefinite, so positivity
-    improvement would give $\E_K(\pm Z)>0$ and hence
-    $\tr(\E_K(\pm Z))>0$, contradicting
-    $\tr(\E_K(Z))=\sum_i\tr(K_i^\dagger K_i Z)=0$. Thus both counts are at
-    least $2$.
-
-    For~(2), unitary diagonalization $H=U\diag(\mu)U^\dagger$ gives
-    $\dim_{\C} E_+=\dim_{\C} E_-=2$. For any $A\in S_1(K)$, trace
-    orthogonality $\tr(A^\dagger A H)=0$ expands to
-    $\sum_{r=0}^5 \mu_r\|A u_r\|^2=0$ where $u_r$ are the columns of $U$. If
-    $A|_{E_+}=0$ (resp.\ $A|_{E_-}=0$), every remaining term has the same sign,
-    forcing $A u_r=0$ for all four indices with $\mu_r\neq 0$; hence
-    $\rank(A)\le 2$ and thus $A=0$. Since
+    For~(1), let $A\in S_1(K)$ vanish on $E_+$ or on $E_-$.
+    By~(\ref{eq:ch10_pos_neg_part_annihilation}), which uses only
+    $H\in S(K)^\perp$, it vanishes on $\ran(H)=E_+\oplus E_-$. Hence
+    $\rank(A)\le 6-4=2$, and so $A=0$. Since
     $\dim_{\C} S_1(K)=12=\dim_{\C}\operatorname{Hom}_{\C}(E_\pm,\C^6)$,
     injectivity gives bijectivity.
 
-    For~(3), set $W=S(K)^\perp$. Under $C_0(\E_K)>0$,
+    For~(2), set $W=S(K)^\perp$. Under $C_0(\E_K)>0$,
     Theorem~\ref{thm:confusability_grassmann_slice_and_codim_closures} forces
     $\dim_{\C} W\ge 11$, which supplies a rank-$3$ $Z_0\in W$ and rank-$3$
     $B\in S_1(K)$ with $B Z_0=0$. Letting $P$ be the orthogonal projection
@@ -5038,8 +5020,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $K_B\cap K_{B^\dagger}=\{0\}$), annihilates $w_0$, and maps $v_0$ into
     $\ran(P)\cap\{v_0\}^\perp=\ran(P Z Q)$, yielding $u\in\ran(Q)$ with
     $H(v_0+u)=0$. Linear independence of $w_0$ and $v_0+u$ gives
-    $\rank(H)\le 4$, so~(1) forces $\rank(H)=4$ with exact inertia $(2,2)$,
-    and~(2) yields the bijections~(\ref{eq:ch10_spectral_bijections}).
+    $\rank(H)\le 4$, so
+    Theorem~\ref{thm:confusability_span_hermitian_obstructions_no_tp}(2) forces
+    $\rank(H)=4$ with exact inertia $(2,2)$, and~(1) yields the
+    bijections~(\ref{eq:ch10_spectral_bijections}).
 \end{proof}
 
 \begin{theorem}[Right-projection rigidity, exact $D=8, r\ge 16$ two-shot
@@ -5229,7 +5213,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{lemma}[Rank subadditivity and left-range duality]
     \label{lem:confusability_left_range_duality}
-    \lean{Kraus.rank_sub_le_add,
+    \lean{Matrix.rank_sub_le,
         Kraus.finrank_orth_conjKrausSpan_inf_range_mulLeft_eq}
     \leanok
     \uses{def:conj_kraus_span, def:wolf_kraus_rank_wielandt_index}
@@ -5432,52 +5416,47 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(3a).
 \end{proof}
 
-\begin{theorem}[Spectral bijection block-kernel bounds and non-containment of
-        block-copy subspaces at $D=6$]
+\begin{theorem}[Block kernels of the spectral bijection at $D=6$ and
+        non-containment of block copies]
     \label{thm:confusability_spectral_bijection_locks_d6}
-    \lean{Kraus.finrank_ker_spectralBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank,
-        Kraus.not_blockCopy_le_orthogonal_confusabilitySpan_of_eq_six,
-        Kraus.not_gramPreserving_spectralBijection_of_eq_six}
+    \lean{Kraus.finrank_spectralBlock_kernel_bounds_of_succShot_eq_six_of_twelve_le_krausRank,
+        Kraus.not_blockCopy_le_orthogonal_confusabilitySpan,
+        Kraus.not_gramPreserving_spectralBijection}
     \leanok
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:confusability_span, def:wolf_kraus_rank_wielandt_index}
-    Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{6}$ whose map
+    Let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on $\MN{D}$ whose map
     $\E_K$ is positivity-improving (without trace preservation), with
     $W=S(K)^\perp$.
     \begin{enumerate}
         \item (Spectral bijection block-kernel bounds at $D=6, r\ge 12$.)
-              Assume $r\ge 12$ and $C_0(\E_K)>0$, let $H\in W$ be any rank-$4$
-              Hermitian matrix, and let $P',Q'=\Id-P'$ be complementary
+              Assume $D=6$, $r\ge 12$ and $C_0(\E_K)>0$, let $H\in W$ be any
+              rank-$4$ Hermitian matrix, and let $P',Q'=\Id-P'$ be complementary
               rank-$3$ orthogonal projections with
-              $K_{Q'}^{\mathrm{left}}\neq\{0\}$, setting
-              $d_+=\dim_{\C} K_{Q'}^{\mathrm{left}}$ and
-              $d_-=\dim_{\C} K_{P'}^{\mathrm{left}}$. Then there exist
+              $K_{Q'}^{\mathrm{left}}\neq\{0\}$. Then there exist
               $E_+,E_-\in M_{6\times 2}(\C)$ and a Hilbert--Schmidt unitary
               linear bijection
               $\Phi:M_{6\times 2}(\C)\xrightarrow{\sim}M_{6\times 2}(\C)$ such
-              that $H=E_+ E_+^\dagger-E_- E_-^\dagger$,
-              $\Phi(A E_+)=A E_-$ for every $A\in S_1(K)$, and the off-diagonal
-              block compressions
-              $\Phi_{21}(X)=Q'\Phi(X)$ on $V_1=\{X\in M_{6\times 2}(\C):Q' X=0\}$
-              and $\Phi_{12}(Y)=P'\Phi(Y)$ on
-              $V_2=\{Y\in M_{6\times 2}(\C):P' Y=0\}$ satisfy
+              that $H=E_+ E_+^\dagger-E_- E_-^\dagger$ and
+              $\Phi(A E_+)=A E_-$ for every $A\in S_1(K)$. The subspaces
+              $N_R=\{X\in M_{6\times 2}(\C): R X=0,\ R\,\Phi(X)=0\}$ satisfy
               \begin{align}
-                  \dim_{\C}\ker(\Phi_{21})       & =\dim_{\C}\ker(\Phi_{12}),
-                  \notag                                                      \\
-                  d_+\le\dim_{\C}\ker(\Phi_{21}) & \le d_++2,
-                  \qquad
-                  d_-\le\dim_{\C}\ker(\Phi_{12})\le d_-+2.
+                  \dim_{\C} N_{Q'} & =\dim_{\C} N_{P'},
+                  \notag                                \\
+                  \dim_{\C} K_R^{\mathrm{left}}
+                  \le\dim_{\C} N_R & \le\dim_{\C} K_R^{\mathrm{left}}+2
+                  \qquad(R\in\{Q',P'\}).
                   \label{eq:ch10_d6_spectral_block_bounds}
               \end{align}
-        \item (Block-copy non-containment and matrix-Gram obstruction, all
-              Kraus ranks.) Without any bound on $r$ or $C_0(\E_K)$, for every
-              unitary $U\in\MN{6}$, the complement $W$ does not contain the
-              $4$-dimensional block-copy subspace
-              $\{U\diag(M,-M,0)U^\dagger : M\in\MN{2}\}$. Likewise, for any
-              $E_+,E_-\in M_{6\times 2}(\C)$ with $E_+ e_0\neq 0$ and
-              $E_+^\dagger E_-=0$, the $2\times 2$ matrix-Gram identity
-              $(A E_-)^\dagger(B E_-)=(A E_+)^\dagger(B E_+)$ cannot hold for
-              all $A,B\in S_1(K)$.
+        \item (Block copies and matrix-valued Gram identities.) Let
+              $E_+,E_-\in M_{D\times k}(\C)$ satisfy $E_+\neq 0$ and
+              $E_+^\dagger E_-=0$. Then $W$ does not contain all the matrices
+              $E_+ M E_+^\dagger-E_- M E_-^\dagger$ with $M\in\MN{k}$, and the
+              identity $(A E_-)^\dagger(B E_-)=(A E_+)^\dagger(B E_+)$ fails for
+              some $A,B\in S_1(K)$. In particular, for $2k\le D$ and every
+              unitary $U\in\MN{D}$, the complement $W$ does not contain the
+              block copies
+              $\{U\diag(M,-M,0)U^\dagger : M\in\MN{k}\}$.
     \end{enumerate}
 \end{theorem}
 
@@ -5490,42 +5469,46 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_dual_compression_and_gauge_tp,
         thm:confusability_bilinear_flag_and_d6_r13_closure,
         thm:confusability_fullspan_product_and_d6_exact_lock,
+        thm:confusability_span_hermitian_obstructions_no_tp,
         thm:confusability_hermitian_inertia_and_d6_witness}
-    For~(1), Theorem~\ref{thm:confusability_hermitian_inertia_and_d6_witness}(1)
+    For~(1), Theorem~\ref{thm:confusability_span_hermitian_obstructions_no_tp}(2)
     forces $H$ to have exact inertia $(2,2)$, so spectral decomposition gives
     $H=E_+ E_+^\dagger-E_- E_-^\dagger$, and
-    Theorem~\ref{thm:confusability_hermitian_inertia_and_d6_witness}(2) yields
+    Theorem~\ref{thm:confusability_hermitian_inertia_and_d6_witness}(1) yields
     the bijections $A\mapsto A E_\pm$ and hence $\Phi$; Hilbert--Schmidt
     unitarity of $\Phi$ follows from $\tr(A^\dagger B H)=0$, and the equality
-    $\dim_{\C}\ker(\Phi_{21})=\dim_{\C}\ker(\Phi_{12})$ follows from
-    Hilbert--Schmidt orthogonality of $V_1\cap\Phi^{-1}(V_1)$ and
-    $V_2+\Phi^{-1}(V_2)$ (and symmetrically) inside the $12$-dimensional space
-    $M_{6\times 2}(\C)$. Since $K_{Q'}^{\mathrm{left}}\neq\{0\}$,
-    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(3b) also
-    forces $K_{P'}^{\mathrm{left}}\neq\{0\}$. For either $R\in\{Q',P'\}$, any
-    $A\in S_1(K)$ whose image $A E_+$ lies in $\ker(\Phi_{R,\Id-R})$ satisfies
-    $R A E_+=0$ and $R A E_-=0$, so $R A$ vanishes on $\ran(H)$ and hence
-    factors through the $2$-dimensional kernel projection $P_{E_0}$ of $H$;
-    since $R S_1(K)$ avoids rank $1$ by
-    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(3a),
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) bounds the
-    image of $A\mapsto R A$ on this kernel subspace by $(3-1)(2-1)=2$,
+    $\dim_{\C} N_{Q'}=\dim_{\C} N_{P'}$ follows because, with
+    $V_R=\{X\in M_{6\times 2}(\C) : R X=0\}$, the orthogonal complement of
+    $N_{Q'}=V_{Q'}\cap\Phi^{-1}(V_{Q'})$ is $V_{P'}+\Phi^{-1}(V_{P'})$, whose
+    dimension is $6+6-\dim_{\C} N_{P'}$. Let $R\in\{Q',P'\}$. The bijection
+    $A\mapsto A E_+$ identifies $N_R$ with the space of all $A\in S_1(K)$
+    satisfying $R A E_+=0$ and $R A E_-=0$. This space contains
+    $K_R^{\mathrm{left}}$, and for its elements $R A$ vanishes on $\ran(H)$, so
+    $R A$ factors through the orthogonal projection onto the $2$-dimensional
+    kernel of $H$. Since $K_{Q'}^{\mathrm{left}}\neq\{0\}$,
+    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(3b)
+    gives $K_{P'}^{\mathrm{left}}\neq\{0\}$, and $R S_1(K)$ avoids rank $1$ by
+    Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(3a).
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) then bounds
+    the image of $A\mapsto R A$ on this space by $(3-1)(2-1)=2$,
     yielding~(\ref{eq:ch10_d6_spectral_block_bounds}).
 
-    For~(2), if $W$ contained $\{U\diag(M,-M,0)U^\dagger : M\in\MN{2}\}$, then
-    taking $M=e_0 e_0^\dagger$ gives $Z=U(e_0 e_0^\dagger-e_2 e_2^\dagger)U^\dagger\in W$,
-    which is nonzero (as $U$ is unitary) and has $\rank(Z)\le 2$ by
-    Lemma~\ref{lem:confusability_left_range_duality}(1), contradicting
-    Theorem~\ref{thm:confusability_span_rank_obstructions}. For the
-    matrix-Gram obstruction, if
-    $(A E_-)^\dagger(B E_-)=(A E_+)^\dagger(B E_+)$ for all $A,B\in S_1(K)$,
-    then $Z=(E_+ e_0)(E_+ e_0)^\dagger-(E_- e_0)(E_- e_0)^\dagger$ satisfies
-    $\tr(K_i^\dagger K_j Z)=0$ for all $i,j$ (from the $(0,0)$-entry of the
-    Gram equality), so $Z\in W$; since $E_+^\dagger E_-=0$ and
-    $E_+ e_0\neq 0$, one has $Z(E_+ e_0)=\|E_+ e_0\|^2(E_+ e_0)\neq 0$, whence
-    $Z\neq 0$, while Lemma~\ref{lem:confusability_left_range_duality}(1) gives
-    $\rank(Z)\le 2$, again contradicting
-    Theorem~\ref{thm:confusability_span_rank_obstructions}.
+    For~(2), choose $v\in\C^k$ with $E_+ v\neq 0$ and put $M=v v^\dagger$ and
+    \begin{align}
+        Z=E_+ M E_+^\dagger-E_- M E_-^\dagger
+        =(E_+ v)(E_+ v)^\dagger-(E_- v)(E_- v)^\dagger.
+        \notag
+    \end{align}
+    Then $\rank(Z)\le 2$ by
+    Lemma~\ref{lem:confusability_left_range_duality}(1), and
+    $Z(E_+ v)=\|E_+ v\|^2 E_+ v\neq 0$ because $E_+^\dagger E_-=0$. By
+    Theorem~\ref{thm:confusability_span_rank_obstructions}, $Z\notin W$, which is
+    the first assertion. If the Gram identity held for all $A,B\in S_1(K)$, its
+    value at $(v,v)$ would give
+    $\tr(A^\dagger B Z)=\langle A E_+ v,B E_+ v\rangle
+        -\langle A E_- v,B E_- v\rangle=0$, that is, $Z\in W$. For the last
+    assertion, let $E_+$ and $E_-$ consist of the first and the second $k$
+    columns of $U$.
 \end{proof}
 
 \begin{theorem}[Unconditional $D=6, r=11$ bound $\dim_{\C} W\le 13$ under
@@ -5918,7 +5901,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C}(V\cap\ran(Z\mapsto P' Z P_C))+\dim_{\C}(P' S_1(K) P_C)=9$ for
     every rank-$3$ $C=\bar v C_1-\bar u C_2\in K_{Q'}^{\mathrm{left}}\setminus\{0\}$.
     At $r\ge 12$ and $C_0(\E_K)>0$,
-    Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(5c) locks
+    Theorem~\ref{thm:confusability_bilinear_flag_and_d6_r13_closure}(3c) locks
     $r=12$, so Lemma~\ref{lem:confusability_left_range_duality}(2) gives
     $\dim_{\C} V_{P'}=6+d_-$;
     Theorem~\ref{thm:confusability_left_kernel_rigidity_and_s0_filtration}(2a,3a)
@@ -7783,7 +7766,6 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \label{thm:confusability_d6_dim13_left_kernel_lock}
     \lean{Kraus.exists_rank_three_annihilator_of_eq_six_of_thirteen_le_codim,
         Kraus.finrank_ker_inf_ker_le_one_of_hasKShot_eq_six_of_thirteen_le_codim,
-        Kraus.finrank_s11_add_uprime_le_nine_of_eq_six,
         Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_leftKernel_le_two,
         Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_thirteen_le_codim_of_leftKernel_le_two,
         Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMulLeft,
@@ -7802,11 +7784,6 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
               and any linearly independent $C_1,C_2\in S_1(K)$ with
               $Q' C_1=Q' C_2=0$, one has
               $\dim_{\C}(\ker C_1\cap\ker C_2)\le 1$.
-        \item ($P'\MN{6} P$ orthogonality ceiling.) For any rank-$3$
-              $B\in S_1(K)$ with kernel projection $P$ ($Q=\Id-P$) and range
-              projection $P'$, setting $W_0=W\cap\ker(Z\mapsto Q Z Q)$ and
-              $U'=Q W_0$, one has
-              $\dim_{\C}(P' S_1(K) P)+\dim_{\C} U'\le 9$.
         \item (Left-kernel $\le 2$ and $\dim_{\C} K_B\ge 4$ closures at
               $\dim_{\C} W\ge 13$.) Assume $\dim_{\C} W\ge 13$. If either
               (a) some rank-$3$ orthogonal projection $P'\in\MN{6}$ satisfies
@@ -7893,15 +7870,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\rank(C_2 P_1)\ge 2$ and hence
     $\dim_{\C}(\ker C_1\cap\ker C_2)=3-\rank(C_2 P_1)\le 1$.
 
-    For~(2), $B U'\subseteq P'\MN{6} P$ has dimension $\dim_{\C} U'$ (left
-    multiplication by $B$ is injective on $U'\subseteq Q\MN{6} P$) and is
-    Hilbert--Schmidt orthogonal to $P' S_1(K) P$: for $A\in S_1(K)$ and
-    $M=Q Z'\in U'$ ($Q Z' Q=0$, $Z'\in W$),
-    $\tr((P' A P)^\dagger(B M))=\tr(A^\dagger B Z')=0$ since
-    $A^\dagger B\in S(K)$ and $Z'\in W$. Since $\dim_{\C}(P'\MN{6} P)=9$,
-    $\dim_{\C}(P' S_1(K) P)+\dim_{\C} U'\le 9$.
-
-    For~(3a), suppose $\E_K$ admits a $k$-shot zero-error bit with
+    For~(2a), suppose $\E_K$ admits a $k$-shot zero-error bit with
     $\dim_{\C} W\ge 13$, $K_{Q'}^{\mathrm{left}}\neq\{0\}$ ($Q'=\Id-P'$), and
     $\dim_{\C} K_{P'}^{\mathrm{left}}\le 2$. Applying
     Theorem~\ref{thm:confusability_d6_dim13_right_kernel_lock}(3) via~(1)
@@ -7909,7 +7878,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     for every nonzero $C\in K_{Q'}^{\mathrm{left}}$ (with kernel projection
     $P_C$): $\rank(C)=3$, $\ran(C)=\ran(P')$,
     $C W=V\cap\ran(X\mapsto C X)$ of dimension $9$, $\dim_{\C} K_C=4$,
-    $\dim_{\C} U'_C=4$, $\dim_{\C}(P' S_1(K) P_C)=5$ (from~(2) combined with
+    $\dim_{\C} U'_C=4$, $\dim_{\C}(P' S_1(K) P_C)=5$ (from~(\ref{eq:ch10_range_offdiagonal_bound}) combined with
     rank-nullity on $S_0(C)$ and $\dim_{\C} K_{P_C}^{\mathrm{right}}=2$), and
     hence $\dim_{\C}(V\cap\ran(Z\mapsto P' Z P_C))=4$ by trace duality
     (Lemma~\ref{lem:confusability_span_two_shot_rank_sum}(2)). Picking a
@@ -7932,14 +7901,14 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     so $4+4+4=12\ge 9+2$ contradicts
     Theorem~\ref{thm:confusability_typeII_pencil_obstruction}(5).
 
-    For~(3b), if some rank-$3$ $B\in S_1(K)$ has $\dim_{\C} K_B\ge 4$, then
+    For~(2b), if some rank-$3$ $B\in S_1(K)$ has $\dim_{\C} K_B\ge 4$, then
     Theorem~\ref{thm:confusability_d6_dim13_right_kernel_lock}(3) locks
     $\dim_{\C} K_B=\dim_{\C} U'=4$, $\dim_{\C}(Q W Q)=5$, so
     Theorem~\ref{thm:confusability_fullspan_product_and_d6_exact_lock}(4)
-    gives $K_B\cap K_{B^\dagger}=\{0\}$. By~(3a) and
+    gives $K_B\cap K_{B^\dagger}=\{0\}$. By~(2a) and
     Theorem~\ref{thm:confusability_flag_product_and_d6_ceilings}(4),
     $\dim_{\C} K_{P'}^{\mathrm{left}}=\dim_{\C} K_{Q'}^{\mathrm{left}}=3$.
-    By~(2), $\dim_{\C}(P' S_1(K) P)\le 5$, so $\dim_{\C} S_0\ge 6$, whence
+    By~(\ref{eq:ch10_range_offdiagonal_bound}), $\dim_{\C}(P' S_1(K) P)\le 5$, so $\dim_{\C} S_0\ge 6$, whence
     $\mathcal{A}_{12}=P' S_0 Q\subseteq P'\MN{6} Q$ has
     $\dim_{\C}\mathcal{A}_{12}=\dim_{\C} S_0-\dim_{\C} K_{P'}^{\mathrm{left}}\ge 3$
     and avoids rank $1$ by
@@ -7958,7 +7927,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C}\mathcal{A}_{12}+\dim_{\C}\mathcal{B}^\dagger\ge 7$ contradicts
     Theorem~\ref{thm:confusability_d6_dim13_right_kernel_lock}(1).
 
-    For~(4), combining
+    For~(3), combining
     Theorem~\ref{thm:confusability_d6_dim13_right_kernel_lock}(3),
     Theorem~\ref{thm:confusability_flag_product_and_d6_ceilings}(4), and~(3a,3b)
     immediately locks (\ref{eq:ch10_d6_dim13_exact_left}) and transfers all
@@ -7979,7 +7948,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     has slice dimension at most $3$ (else $4+4+4=12\ge 10+2$); setting
     $C=\bar v C_1-\bar u C_2\in K_{Q'}^{\mathrm{left}}\setminus\{0\}$ gives
     $\dim_{\C}(V\cap\ran(Z\mapsto P' Z P_C))\le 3$, so trace duality gives
-    $\dim_{\C}(P' S_1(K) P_C)\ge 6$, which with~(2) and
+    $\dim_{\C}(P' S_1(K) P_C)\ge 6$, which with~(\ref{eq:ch10_range_offdiagonal_bound}) and
     $\dim_{\C} U'_C\ge 3$ locks $\dim_{\C} U'_C=3$,
     $\dim_{\C}(P' S_1(K) P_C)=6$, $\dim_{\C}(Q_C W Q_C)=13-3-3=7$ (by
     Theorem~\ref{thm:confusability_kernel_block_compression}),
@@ -8242,7 +8211,6 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{theorem}[$4\times 4$ bilinear orthogonality ceiling, universal $D=8$ compression lock, and exact $D=8, r=15, \dim_{\C} W=33$ lock]
     \label{thm:confusability_two_shot_d8_universal_and_exact_lock}
     \lean{Kraus.not_rank_three_bilinear_orth_of_finrank_ge_thirteen,
-        Kraus.finrank_s11_add_uprime_le_sixteen_of_eq_eight,
         Kraus.rank_basis_compression_of_proj_supported,
         Kraus.two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight,
         Kraus.universal_projCompress_eq_twelve_of_twoShot_eq_eight,
@@ -8265,11 +8233,6 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
               rank $1$. If $\tr(M_0^\dagger X Y)=0$ for all
               $X\in\mathcal{A}_{21}$ and $Y\in\mathcal{B}$, then
               $\dim_{\C}\mathcal{A}_{21}+\dim_{\C}\mathcal{B}\le 12$.
-        \item ($P'\MN{8} P$ orthogonality ceiling.) For any Kraus family $K$ on
-              $\MN{8}$ and any rank-$4$ $B\in S_1(K)$ with kernel projection
-              $P$ ($Q=\Id-P$) and range projection $P'$, setting
-              $W=S(K)^\perp$, $W_0=W\cap\ker(Z\mapsto Q Z Q)$, and $U'=Q W_0$,
-              one has $\dim_{\C}(P' S_1(K) P)+\dim_{\C} U'\le 16$.
         \item (Universal $D=8$ two-shot compression and right-kernel lock.)
               Let $K$ be a positivity-improving Kraus family on $\MN{8}$
               (without trace preservation) admitting a $2$-shot zero-error bit
@@ -8315,7 +8278,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
               rank-$4$ $B\in S_1(K)$ has $\dim_{\C} K_P^{\mathrm{right}}\le 3$
               or $\dim_{\C} W_P\le 3$.
         \item (Reduction of $D=8, r=15, \dim_{\C} W=33$ to the surviving
-              $(8,4)$ frontier.) Under the hypotheses of~(4), $K_P^{\mathrm{right}}$
+              $(8,4)$ frontier.) Under the hypotheses of~(3), $K_P^{\mathrm{right}}$
               transforms into a normalized $4$-dimensional constant-rank-$4$
               subspace $K'\subseteq M_{8\times 4}(\C)$ whose Gram span $T'$
               has exact dimension $4$, avoids ranks $1$ and $2$, contains
@@ -8361,14 +8324,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C}\mathcal{A}_{21}+\dim_{\C}\mathcal{B}
         \le 4k+\dim_{\C} K_1+\dim_{\C} K_2\le 12$ for all $k\in\{1,2,3\}$.
 
-    For~(2), left multiplication by $B$ maps $U'\subseteq Q\MN{8} P$
-    injectively into $P'\MN{8} P$, and for all $A\in S_1(K)$ and
-    $M=Q Z'\in U'$ ($Q Z' Q=0, Z'\in W$),
-    $\tr((P' A P)^\dagger(B M))=\tr(A^\dagger B Z')=0$, so $P' S_1(K) P$ and
-    $B U'$ are Hilbert--Schmidt orthogonal inside the $16$-dimensional block
-    $P'\MN{8} P$, giving $\dim_{\C}(P' S_1(K) P)+\dim_{\C} U'\le 16$.
-
-    For~(3), at $D=8$ with a $2$-shot zero-error bit (which by
+    For~(2), at $D=8$ with a $2$-shot zero-error bit (which by
     Theorem~\ref{thm:confusability_span_kshot_char} yields orthogonal $2$-shot
     witnesses),
     Theorem~\ref{thm:confusability_output_support_compression_d8}(2,3) and
@@ -8403,7 +8359,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C}(S(K)\cap Q\MN{8} Q)=4$, $\dim_{\C}(Q W Q)=12$, and
     $\dim_{\C} U'+\dim_{\C} K_B=\dim_{\C} W-12$ by
     Theorem~\ref{thm:confusability_kernel_block_compression}. If
-    $\dim_{\C} U'=9$, then~(2) gives $\dim_{\C}(P' S_1(K) P)\le 7$, so
+    $\dim_{\C} U'=9$, then~(\ref{eq:ch10_range_offdiagonal_bound}) gives $\dim_{\C}(P' S_1(K) P)\le 7$, so
     $\dim_{\C} S_0\ge 15-7=8$; since $\mathcal{A}_{21}=Q' S_0 P\subseteq Q'\MN{8} P$
     avoids ranks $1$ and $2$ (as $Q' A P=A P$ on $S_0$),
     Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) gives
@@ -8414,7 +8370,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C} K_P^{\mathrm{right}}\le 2$ closures follow immediately from
     (\ref{eq:ch10_d8_univ_right}).
 
-    For~(4), Theorem~\ref{thm:confusability_two_shot_d8_r15_lock}(1) and~(3)
+    For~(3), Theorem~\ref{thm:confusability_two_shot_d8_r15_lock}(1) and~(2)
     lock (\ref{eq:ch10_d8_exact_lock_1}), $\dim_{\C} K_P^{\mathrm{right}}=4$
     with full output span, $\dim_{\C}(P' S_1(K) P)=7$, $\dim_{\C} S_0=8$,
     $\dim_{\C}\mathcal{A}_{21}=4$, and
@@ -8436,8 +8392,8 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\dim_{\C} W_P\ge 4$; paired with $\dim_{\C} W_P\le 4$, this locks
     $\dim_{\C} W_P=4$ and $\dim_{\C}\mathcal{B}=8$. The boundary closures follow directly.
 
-    For~(5), coordinating the $4$-dimensional constant-rank-$4$ subspace
-    $K_P^{\mathrm{right}}$ (locked in~(4)) on a basis-column matrix
+    For~(4), coordinating the $4$-dimensional constant-rank-$4$ subspace
+    $K_P^{\mathrm{right}}$ (locked in~(3)) on a basis-column matrix
     $V_Q\in M_{8\times 4}(\C)$ produces a $4$-dimensional constant-rank-$4$
     subspace of $M_{8\times 4}(\C)$ whose Gram span avoids ranks $1$ and $2$
     and has dimension at most $\dim_{\C}(S(K)\cap Q\MN{8} Q)=4$; applying

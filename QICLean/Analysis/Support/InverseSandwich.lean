@@ -61,6 +61,15 @@ theorem supportProj_mul_eq_self_of_le (hM : M.PosSemidef) (hρ : ρ.PosSemidef)
   hρ.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hM.isHermitian
     (hM.mulVec_eq_zero_of_le hMρ)
 
+/-- **Domination by a scalar multiple transfers the support.** If `0 ≤ M ≤ c ρ`, the support
+projection of `ρ` absorbs `M` on both sides. -/
+theorem supportProj_absorb_of_le_smul (hM : M.PosSemidef) (hρ : ρ.PosSemidef) {c : ℂ}
+    (hMρ : M ≤ c • ρ) : hρ.supportProj * M = M ∧ M * hρ.supportProj = M := by
+  have hker (v : n → ℂ) (hv : ρ *ᵥ v = 0) : M *ᵥ v = 0 :=
+    hM.mulVec_eq_zero_of_le hMρ v (by rw [Matrix.smul_mulVec, hv, smul_zero])
+  exact ⟨hρ.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hM.isHermitian hker,
+    hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker⟩
+
 /-- Normalization by the support inverse square root sends `0 ≤ M ≤ ρ`
 below the support projection of `ρ` (`09-amplification.tex`, lines 417–446). -/
 theorem supportInvSqrt_mul_mul_supportInvSqrt_le_supportProj

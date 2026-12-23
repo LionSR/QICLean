@@ -232,8 +232,7 @@ private theorem sum_sq_inner_bell_columns_le {B : ℕ} {α β : Type}
 `Fin N × Fin W`, and let `φ'` be the encoded `B`-dimensional Bell pair `J_b |Φ_B⟩`. Then every
 vector `w` on `Fin N × Fin W` with `cutRank (siteCut (interval N 0 1) W) w ≤ R` satisfies
 `|⟨φ', w⟩|² ≤ (R / B) * ‖w‖²`. -/
-theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ}
-    [NeZero W] [NeZero B] [NeZero d] (hN : 2 ≤ N)
+theorem sq_norm_inner_portEncoded_bellState_le_of_cutRank {N W B d R : ℕ} [NeZero B] (hN : 2 ≤ N)
     (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     (w : Config (Qudits (Fin N × Fin W) d) → ℂ)
     (hR : cutRank (siteCut (interval N 0 1) W) w ≤ R) :
@@ -479,7 +478,7 @@ private theorem isStarProjection_vecMulVec {ι : Type} [Fintype ι]
     ext i j
     simp [vecMulVec_apply, mul_comm]
 
-private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero W] [NeZero B] [NeZero d]
+private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [NeZero d]
     (hN : 2 ≤ N) {Γ : Geometry (Fin N × Fin W)}
     (c : Circuit Γ KrausGate (Qudits (Fin N × Fin W) d) (Qudits (Fin N × Fin W) d))
     (hcTP : c.Forall KrausGate.ev KrausFamily.IsTP)

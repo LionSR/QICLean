@@ -42,7 +42,7 @@ namespace QuantumCircuit
 section LocalBellTeleportation
 
 /-- Fixed-ancilla square Stinespring unitary extending a TP instrument `M : Fin R → M_B(ℂ)`. -/
-theorem exists_square_stinespring {B R : ℕ} [NeZero B] (hR : 0 < R)
+theorem exists_square_stinespring {B R : ℕ} (hR : 0 < R)
     (M : Fin R → Matrix (Fin B) (Fin B) ℂ) (hM : ∑ r, (M r)ᴴ * M r = 1) :
     ∃ V ∈ unitaryGroup (Fin B × Fin R) ℂ,
       ∀ y x r, V (y, r) (x, ⟨0, hR⟩) = M r y x := by
@@ -139,11 +139,11 @@ theorem bellMeas_mem_unitaryGroup (B : ℕ) [NeZero B] :
   exact Unitary.star_mem (bellPrep_mem_unitaryGroup B)
 
 /-- Pauli frame unitary `P_{a,b}` on `Fin B` produced by Bell-basis outcome `(a, b)`. -/
-noncomputable def bellFrame (B : ℕ) [NeZero B] (a b : Fin B) : Matrix (Fin B) (Fin B) ℂ :=
+noncomputable def bellFrame (B : ℕ) (a b : Fin B) : Matrix (Fin B) (Fin B) ℂ :=
   fun k' x ↦ if k' = b + x then
     star (exp (2 * Real.pi * I * ((x : ℕ) * (a : ℕ) : ℂ) / B)) else 0
 
-theorem bellFrame_mem_unitaryGroup (B : ℕ) [NeZero B] (a b : Fin B) :
+theorem bellFrame_mem_unitaryGroup (B : ℕ) (a b : Fin B) :
     bellFrame B a b ∈ unitaryGroup (Fin B) ℂ := by
   rw [mem_unitaryGroup_iff', star_eq_conjTranspose]
   ext x y

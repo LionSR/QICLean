@@ -206,9 +206,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
     exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
   obtain ⟨hr11, _, _, _, hB3, _, _, _, _, _, _, _, _, hKP'3, _, _, _⟩ :=
     exactStruct_of_eq_six_of_fourteen_le_codim K hPI hW14
-      hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range hP'h hP'idem hP'range
-  have hP'3 : P'.rank = 3 := by
-    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB3]
+      hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range hP'h hP'range
+  have hP'3 : P'.rank = 3 := (rank_eq_of_range_eq hP'range).trans hB3
   set Q' : Mat6 := 1 - P'
   have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
   have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
@@ -242,8 +241,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
     topHalf36Lin.comp ((LinearMap.mulLeft ℂ Uoutᴴ).comp (LinearMap.mulRight ℂ (Sin⁻¹)ᴴ))
   set VP : Submodule ℂ Mat36 := (V ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q')).map Φ
   have hVP10 : Module.finrank ℂ VP = 10 := by
-    have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem
-      (rfl : LinearMap.range P'.mulVecLin = LinearMap.range P'.mulVecLin)
+    have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h rfl
     change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) +
       krausRank K = P'.rank * 6 + Module.finrank ℂ
         (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) at hident
@@ -272,10 +270,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
       exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim K hPI hW14
         hQ'h hQ'idem hQ'3 hC hQ'C hCne hPCh hPCidem hPCrange
     rw [h1Q'] at hCrange
-    have hPC3 : PC.rank = 3 := by
-      have hrn := Matrix.rank_add_finrank_ker C
-      rw [← Matrix.finrank_range_mulVecLin, hPCrange]
-      omega
+    have hPC3 : PC.rank = 3 := by have := rank_add_rank_of_range_eq_ker hPCrange; omega
     obtain ⟨P₂C, hP₂Ch, hP₂Cidem, _, hP₂Crange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.range ZCᴴ.mulVecLin)
     obtain ⟨_, hS₁₁5, _, _, _, _, _, _⟩ :=
@@ -355,8 +350,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
     topHalf36Lin.comp ((LinearMap.mulLeft ℂ Uoutᴴ).comp (LinearMap.mulRight ℂ (Sin⁻¹)ᴴ))
   set VP : Submodule ℂ Mat36 := (V ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q')).map Φ
   have hVP9 : Module.finrank ℂ VP = 9 := by
-    have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem
-      (rfl : LinearMap.range P'.mulVecLin = LinearMap.range P'.mulVecLin)
+    have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h rfl
     change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) +
       krausRank K = P'.rank * 6 + Module.finrank ℂ
         (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) at hident
@@ -366,10 +360,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
   have hW01_4 : Module.finrank ℂ
       (VP ⊓ LinearMap.range (typeIISliceLin 0 1) : Submodule ℂ Mat36) = 4 := by
     have hC₁3 : C₁.rank = 3 := by simpa using hcomb3 1 0 (Or.inl one_ne_zero)
-    have hP₁3 : P₁.rank = 3 := by
-      have hrn := Matrix.rank_add_finrank_ker C₁
-      rw [← Matrix.finrank_range_mulVecLin, hP₁range]
-      omega
+    have hP₁3 : P₁.rank = 3 := by have := rank_add_rank_of_range_eq_ker hP₁range; omega
     have hdim := hslice_dim 0 1 (Or.inr one_ne_zero) P₁ hP₁h hP₁idem (by simpa using hP₁range)
     have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hP₁h hP₁3
     have hrn := finrank_map_add_inf_ker (wordSpan K 1) (rectTwoSidedMul P' P₁)
@@ -386,10 +377,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
   have hW10_4 : Module.finrank ℂ
       (VP ⊓ LinearMap.range (typeIISliceLin 1 0) : Submodule ℂ Mat36) = 4 := by
     have hC₂3 : C₂.rank = 3 := by simpa using hcomb3 0 1 (Or.inr one_ne_zero)
-    have hP₂3 : P₂.rank = 3 := by
-      have hrn := Matrix.rank_add_finrank_ker C₂
-      rw [← Matrix.finrank_range_mulVecLin, hP₂range]
-      omega
+    have hP₂3 : P₂.rank = 3 := by have := rank_add_rank_of_range_eq_ker hP₂range; omega
     have hker_neg : LinearMap.range P₂.mulVecLin =
         LinearMap.ker (star (0 : ℂ) • C₁ - star (1 : ℂ) • C₂).mulVecLin := by
       rw [hP₂range]; ext v; simp [LinearMap.mem_ker]
@@ -422,10 +410,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
     obtain ⟨hC3, hCrange, ⟨ZC, hZCW, hZC3, hCZC⟩, _, _, _, _, _, _, _, _, _, _, _⟩ :=
       exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hQ'h hQ'idem hQ'3 hC hQ'C hCne hPCh hPCidem hPCrange
-    have hPC3 : PC.rank = 3 := by
-      have hrn := Matrix.rank_add_finrank_ker C
-      rw [← Matrix.finrank_range_mulVecLin, hPCrange]
-      omega
+    have hPC3 : PC.rank = 3 := by have := rank_add_rank_of_range_eq_ker hPCrange; omega
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=
       finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hZCW hZC3 hC hCne hCZC hPCh hPCidem hPCrange hP'h hP'idem hCrange.symm

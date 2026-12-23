@@ -98,11 +98,11 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le {ι : Type*} (K : ι → Ma
     rintro Z ⟨⟨hZW, C₁, hC₁⟩, ⟨_, C₂, hC₂⟩⟩
     change X * C₁ * Yᴴ = Z at hC₁
     change Y * C₂ * Xᴴ = Z at hC₂
-    have hPZ : P * Z = Z := mul_eq_self_of_idem_range hPidem fun j ↦ by
+    have hPZ : P * Z = Z := proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
       rw [hPrange]; refine ⟨(C₁ * Yᴴ) *ᵥ Pi.single j (1 : ℂ), ?_⟩
       rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hC₁,
         Matrix.mulVec_single_one]
-    have hPZh : P * Zᴴ = Zᴴ := mul_eq_self_of_idem_range hPidem fun j ↦ by
+    have hPZh : P * Zᴴ = Zᴴ := proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
       rw [hPrange]; refine ⟨(C₂ᴴ * Yᴴ) *ᵥ Pi.single j (1 : ℂ), ?_⟩
       have hZh : Zᴴ = X * C₂ᴴ * Yᴴ := by
         rw [← hC₂]; simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]

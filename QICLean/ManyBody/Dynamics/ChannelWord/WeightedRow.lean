@@ -108,7 +108,7 @@ theorem sum_graphBall_shell_eq_sum_card (G : SimpleGraph ι) (a : κ → ι)
       simp only [ManyBody.mem_graphBall, mul_ite, mul_zero]
     _ = _ := by rw [sum_graphBall_eq_sum_card]
 
-variable {q : ℕ} [NeZero q] {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
+variable {q : ℕ} {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 open Classical in
 /-- Sum the actual full-channel oscillation increments over a finite family of
@@ -117,7 +117,7 @@ give the explicit finite ball-incidence bound. No injectivity of the anchors
 or Hermiticity of the input is required. Source: area law,
 `09-amplification.tex`, lines 139–146, using the single-event estimate at
 lines 124–139. The common cutoff contains every anchor component. -/
-theorem sum_siteOscillation_spectatorRootChannel_sub_le_exp_card
+theorem sum_siteOscillation_spectatorRootChannel_sub_le_exp_card [NeZero q]
     (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
     (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)

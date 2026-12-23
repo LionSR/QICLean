@@ -82,13 +82,6 @@ theorem adjoint_toEuclideanLin_comp_self (A : Matrix m n ℂ) :
   rw [toLpLin_mul_same, toEuclideanLin_conjTranspose_eq_adjoint]
 
 omit [Fintype m] in
-/-- The continuous-functional-calculus square root of a positive-semidefinite
-matrix agrees with the Hermitian functional calculus applied to `Real.sqrt`. -/
-theorem PosSemidef.sqrt_eq_cfc_real_sqrt {H : Matrix n n ℂ} (hH : H.PosSemidef) :
-    CFC.sqrt H = hH.isHermitian.cfc Real.sqrt := by
-  rw [CFC.sqrt_eq_real_sqrt H hH.nonneg, cfcₙ_eq_cfc, hH.isHermitian.cfc_eq]
-
-omit [Fintype m] in
 /-- The absolute value $\lvert A\rvert = \sqrt{A^\dagger A}$ expressed through
 the Hermitian functional calculus of $A^\dagger A$. -/
 theorem abs_eq_cfc_real_sqrt (A : Matrix n n ℂ) :

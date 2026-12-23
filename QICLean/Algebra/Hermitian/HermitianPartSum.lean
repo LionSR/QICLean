@@ -29,6 +29,8 @@ self-adjoint, and the operations that describe locality and size are preserved.
   `Matrix.exists_isHermitian_mem_ne_zero` are the contrapositive forms for matrices.
 * `LinearMap.map_star_of_forall_isSelfAdjoint`: a complex-linear map that preserves
   self-adjointness commutes with the star operation.
+* `Matrix.conjTranspose_mem_of_mem_span`: adjoints of elements of a span lie in every subspace
+  containing the adjoints of the generators.
 * `Matrix.isHermitian_sum`, `Matrix.isHermitian_sum_of_subset`: a finite sum of Hermitian
   matrices is Hermitian, Mathlib's `isSelfAdjoint_sum` stated for `Matrix.IsHermitian`.
 
@@ -114,6 +116,17 @@ theorem isHermitian_sum_of_subset {s t : Finset ι} {A : ι → Matrix n n α}
     (hA : ∀ i ∈ s, (A i).IsHermitian) (ht : t ⊆ s) :
     (∑ i ∈ t, A i).IsHermitian :=
   isHermitian_sum t fun i hi => hA i (ht hi)
+
+/-- If the adjoints of the elements of a set lie in a subspace, so do the adjoints of the elements
+of its span. -/
+theorem conjTranspose_mem_of_mem_span {R m : Type*} [CommSemiring R] [StarRing R]
+    {s : Set (Matrix m n R)} {T : Submodule R (Matrix n m R)} (h : ∀ A ∈ s, Aᴴ ∈ T)
+    {X : Matrix m n R} (hX : X ∈ Submodule.span R s) : Xᴴ ∈ T := by
+  induction hX using Submodule.span_induction with
+  | mem A hA => exact h A hA
+  | zero => simp
+  | add A B _ _ hA hB => simpa using T.add_mem hA hB
+  | smul c A _ hA => simpa using T.smul_mem (star c) hA
 
 /-- A subspace closed under conjugate transposition with an element outside `T` has a Hermitian
 element outside `T`. -/

@@ -677,7 +677,7 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
       (((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)).map
         (rectTwoSidedMul (1 - P) (1 - P)))) :
     let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     Module.finrank ℂ (W.map (rectTwoSidedMul (1 - P) (1 - P))) = 5 ∧
       Module.finrank ℂ U' ≤ 3 ∧
@@ -686,10 +686,7 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
   intro W W₀ U'
   set Q : Mat6 := 1 - P
   have hQidem : Q * Q = Q := by simp [Q, Matrix.mul_sub, Matrix.sub_mul, hPidem]
-  have hP3 : P.rank = 3 := by
-    have hrn := Matrix.rank_add_finrank_ker B
-    rw [← Matrix.finrank_range_mulVecLin P, hPrange]
-    omega
+  have hP3 : P.rank = 3 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   set KP : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
   have hKP3' : Module.finrank ℂ KP = 3 := hKP3

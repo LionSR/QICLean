@@ -60,18 +60,6 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Non-scalar \(\dim K = 3, \dim T \le 3\) closure at \((8, 4)\) -/
 
-private theorem adjoint_mem_gram_span (Ksub : Submodule ℂ Mat84) :
-    let T := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
-    ∀ X ∈ T, Xᴴ ∈ T := by
-  intro T X hX
-  induction hX using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨A, hA, B, hB, rfl⟩ := hx
-      exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-  | zero => simp
-  | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-  | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
-
 private theorem exists_real_hermitian_coordinates {D M G : Mat4}
     (hDt_h : Dᴴ = D) (hMh : Mᴴ = M) (hli_IDM : LinearIndependent ℂ ![(1 : Mat4), D, M])
     (hGh : Gᴴ = G) (hG : ∃ d₀ d₁ d₂ : ℂ, G = d₀ • (1 : Mat4) + d₁ • D + d₂ • M) :
@@ -108,10 +96,8 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
     (hA₂ : stackMat4 U V ∈ Ksub)
     (hli : LinearIndependent ℂ
       ![stackMat4 1 0, stackMat4 0 (diagonal fun j ↦ (p j : ℂ)), stackMat4 U V])
-    (hT3 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 3)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) : False := by
+    (hT3 : Module.finrank ℂ (gramSpan Ksub) ≤ 3)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) : False := by
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
   let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
@@ -123,9 +109,8 @@ theorem not_nonscalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submo
   have hPP : P * P = Dt := by simp only [P, Dt, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
   have hPinv2 : Pinv * Pinv = Dtinv := by
     simp only [Pinv, Dtinv, diagonal_mul_diagonal, sq, Complex.ofReal_mul, mul_inv]
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
-  have hT_adj := adjoint_mem_gram_span Ksub
+  set T : Submodule ℂ Mat4 := gramSpan Ksub
+  have hT_adj : ∀ X ∈ T, Xᴴ ∈ T := fun _ ↦ conjTranspose_mem_gramSpan
   have hgram : ∀ U₁ V₁ U₂ V₂ : Mat4, stackMat4 U₁ V₁ ∈ Ksub →
       stackMat4 U₂ V₂ ∈ Ksub → U₁ᴴ * U₂ + V₁ᴴ * V₂ ∈ T := fun U₁ V₁ U₂ V₂ h1 h2 ↦
     Submodule.subset_span ⟨stackMat4 U₁ V₁, h1, stackMat4 U₂ V₂, h2,
@@ -278,22 +263,18 @@ dimension at least \(3\) whose Gram span \(T\) has dimension at most \(3\) and a
 theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
     {Ksub : Submodule ℂ Mat84} (hdim : 3 ≤ Module.finrank ℂ Ksub)
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT3 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 3)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
+    (hT3 : Module.finrank ℂ (gramSpan Ksub) ≤ 3)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
     ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ,
       Module.finrank ℂ K' = 3 ∧
       (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Module.finrank ℂ
-        (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) ≤ 3 ∧
-      (∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+      Module.finrank ℂ (gramSpan K') ≤ 3 ∧
+      (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧
       stackMat4 1 0 ∈ K' ∧
       stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' := by
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  set T : Submodule ℂ Mat4 := gramSpan Ksub
   let bK := Module.finBasis ℂ Ksub
   let emb : Fin 3 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.val, by omega⟩
   have hK3_li : LinearIndependent ℂ (fun j : Fin 3 ↦ (bK (emb j)).val) :=
@@ -304,7 +285,7 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
   have hK3_le : K3 ≤ Ksub :=
     Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).property)
   have hK3_dim : Module.finrank ℂ K3 = 3 := by rw [finrank_span_eq_card hK3_li, Fintype.card_fin]
-  have hT3_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K3, ∃ B ∈ K3, X = Aᴴ * B} ≤ T :=
+  have hT3_le : gramSpan K3 ≤ T :=
     Submodule.span_mono (by rintro _ ⟨A, hA, B, hB, rfl⟩; exact ⟨A, hK3_le hA, B, hK3_le hB, rfl⟩)
   obtain ⟨A₀, hA₀3, A₁, hA₁3, hA₀ne, hA₁ne, hA₀₁⟩ :=
     exists_orthogonal_pair_of_gramSpan_le_finrank (Ksub := K3) (by omega)
@@ -358,17 +339,12 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
       LinearMap.finrank_range_of_inj hinj, hK3_dim]
   have hK'rank : ∀ A ∈ K', A ≠ 0 → A.rank = 4 := by
     rintro _ ⟨A, hAK, rfl⟩ hne
-    have hAne : A ≠ 0 := fun h0 ↦ hne (by simp [φ, h0])
-    have hrk : (Ublkᴴ * (A * M)).rank = A.rank := le_antisymm
-      ((rank_mul_le_right Ublkᴴ (A * M)).trans (rank_mul_le_left A M))
-      (by conv_lhs => rw [show A = Ublk * (Ublkᴴ * (A * M)) * Minv by
-            rw [← Matrix.mul_assoc Ublk Ublkᴴ, hUblk_Ublkh, Matrix.one_mul,
-              Matrix.mul_assoc, hMMinv, Matrix.mul_one]]
-          exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Ublk _))
-    change (Ublkᴴ * (A * M)).rank = 4; rw [hrk]; exact hrank A (hK3_le hAK) hAne
+    change (Ublkᴴ * (A * M)).rank = 4
+    rw [← Matrix.mul_assoc, rank_mul_mul_eq_of_mul_eq_one hUblk_Ublkh hMMinv]
+    exact hrank A (hK3_le hAK) fun h0 ↦ hne (by rw [h0, map_zero])
   have hA₀' : stackMat4 1 0 ∈ K' := ⟨A₀, hA₀3, hUblk_C₀⟩
   have hA₁' : stackMat4 0 P ∈ K' := ⟨A₁, hA₁3, hUblk_C₁⟩
-  have hT'_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B} ≤
+  have hT'_le : gramSpan K' ≤
       T.map (rectTwoSidedMul Mᴴ M) := by
     rw [Submodule.span_le]
     rintro _ ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, rfl⟩
@@ -378,22 +354,15 @@ theorem exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four
           rw [hUblk_Ublkh, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = (Ublkᴴ * (A * M))ᴴ * (Ublkᴴ * (B * M)) := by
           simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-  have hT'3 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) ≤ 3 :=
+  have hT'3 : Module.finrank ℂ (gramSpan K') ≤ 3 :=
     (Submodule.finrank_mono hT'_le).trans ((Submodule.finrank_map_le _ _).trans hT3)
-  have hT'no2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+  have hT'no2 : ∀ X ∈ gramSpan K',
       X ≠ 0 → 3 ≤ X.rank := fun X hX hXne ↦ by
     obtain ⟨Y, hYT, rfl⟩ := hT'_le hX
-    have hYne : Y ≠ 0 := fun h0 ↦ hXne (by change Mᴴ * Y * M = 0; rw [h0, mul_zero, zero_mul])
-    have hMinvh' : Minvᴴ * Mᴴ = 1 :=
-      mul_eq_one_comm.mp (by simpa [conjTranspose_mul] using congrArg conjTranspose hMinvM)
-    have hrk : (Mᴴ * Y * M).rank = Y.rank := le_antisymm
-      ((rank_mul_le_left (Mᴴ * Y) M).trans (rank_mul_le_right Mᴴ Y))
-      (by conv_lhs => rw [show Y = Minvᴴ * (Mᴴ * Y * M) * Minv from
-            calc Y = (Minvᴴ * Mᴴ) * Y * (M * Minv) := by rw [hMinvh', hMMinv, one_mul, mul_one]
-              _ = Minvᴴ * (Mᴴ * Y * M) * Minv := by simp only [mul_assoc]]
-          exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Minvᴴ _))
-    change 3 ≤ (Mᴴ * Y * M).rank; rw [hrk]; exact hTno2 Y hYT hYne
+    have hMinvh : Minvᴴ * Mᴴ = 1 := by rw [← conjTranspose_mul, hMMinv, conjTranspose_one]
+    change 3 ≤ (Mᴴ * Y * M).rank
+    rw [rank_mul_mul_eq_of_mul_eq_one hMinvh hMMinv]
+    exact hTno2 Y hYT fun h0 ↦ hXne (by rw [h0, map_zero])
   exact ⟨K', p, hK'dim, hK'rank, hT'3, hT'no2, hp_pos, hA₀', hA₁'⟩
 
 /-- **Strengthened \((8, 4)\) Gram-span lower bound for \(\dim_{\mathbb{C}} K \ge 3\).** Every
@@ -404,10 +373,8 @@ avoids ranks \(1\) and \(2\), satisfies \(\dim_{\mathbb{C}} T \ge 4\). -/
 theorem four_le_finrank_gramSpan_of_three_le_finrank_of_eq_eight_four
     {Ksub : Submodule ℂ Mat84} (hdim : 3 ≤ Module.finrank ℂ Ksub)
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
-    4 ≤ Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) := by
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
+    4 ≤ Module.finrank ℂ (gramSpan Ksub) := by
   by_contra hlt
   obtain ⟨K', p, hK'dim, hK'rank, hT'3, hT'no2, hp_pos, hA₀', hA₁'⟩ :=
     exists_simulDiag_dim_three_of_gramSpan_le_three_of_eq_eight_four hdim hrank (by omega) hTno2

@@ -5,17 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.RankOneFactorization
-public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Multi-shot zero-error capacity vanishing from rectangular determinantal compression
 
 This file applies the rectangular two-sided rank-nullity identity
-(`Kraus.finrank_map_add_finrank_inf_range_rect_eq` in
-`QICLean/Kraus/Wielandt/ConfusabilityHigherCodim.lean`) and sharp rectangular determinantal
-compression (`Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul` in
-`QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean`) to rectangular reshapings
+(`Kraus.finrank_map_add_finrank_inf_range_rect_eq`) and sharp rectangular determinantal
+compression (`Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul`), both in
+`QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean`, to rectangular reshapings
 \(X, Y \in M_{D \times D^k}(\mathbb{C})\) of \((k + 1)\)-copy orthogonal pure states, yielding
 an inductive multi-shot obstruction for any positivity-improving finite Kraus family \(K\) on
 \(M_D(\mathbb{C})\) (without assuming trace preservation):

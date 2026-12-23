@@ -216,13 +216,12 @@
 
 \begin{theorem}[Weighted fixed points on stationary support]%
     \label{thm:abstract_weighted_corner_fixed_points}
-    \lean{IsPositiveMap.weightedFixed_mul_of_posDef,
-        IsPositiveMap.weightedFixedPointsStarSubalgebra,
-        IsPositiveMap.mem_weightedFixedPointsStarSubalgebra,
+    \lean{IsPositiveMap.weightedFixed_mul,
         IsPositiveMap.weightedCornerFixedPointsStarSubalgebra,
         IsPositiveMap.mem_weightedCornerFixedPointsStarSubalgebra}
     \leanok
-    \uses{thm:wolf_6_14, thm:compression_on_support_posDef}
+    \uses{def:positive_map, def:trace_preserving, def:support_proj,
+        def:abstract_schwarz_inequality}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, suppose that
     $T^*$ satisfies the Schwarz inequality, and let $\rho\succeq0$ satisfy
     $T(\rho)=\rho$.  With $Q=\supp(\rho)$, the set
@@ -237,26 +236,39 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:wolf_6_14, thm:compression_on_support_posDef}
-    Compress to $\supp(\rho)$, where $\rho$ is positive definite.  In the
-    density-block coordinates of Theorem~\ref{thm:wolf_6_14}, write fixed
-    points as
-    $\bigoplus_k\sigma_k\otimes X_k$ and the compressed $\rho$ as
-    $\bigoplus_k\sigma_k\otimes R_k$, with $\sigma_k,R_k>0$.  The weighted
-    product of two fixed blocks is
+    \uses{thm:wolf_6_14}
+    Linearity, positivity, and $T(\rho)=\rho$ give every property except
+    multiplicativity.  Let $Y,Z$ belong to
+    (\ref{eq:spectral_weighted_corner_fixed_points}).  By
+    Theorem~\ref{thm:wolf_6_14} there are an isometry $W$ and density matrices
+    $\sigma_k$ such that the fixed points of $T$ are the matrices
+    $W(\bigoplus_k\sigma_k\otimes X_k)W^\dagger$; write
     \begin{align}
-        (\sigma_k\otimes X_k)
-        (\sigma_k^{-1}\otimes R_k^{-1})
-        (\sigma_k\otimes Z_k)
-         & =\sigma_k\otimes(X_kR_k^{-1}Z_k),
+        \sqrt{\rho}\,Y\sqrt{\rho}
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes A_k\Bigr)W^\dagger,
+         &
+        \sqrt{\rho}\,Z\sqrt{\rho}
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes B_k\Bigr)W^\dagger,
+         &
+        \rho
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes R_k\Bigr)W^\dagger,
         \notag
     \end{align}
-    hence is fixed.  This proves multiplication closure of
-    (\ref{eq:spectral_weighted_corner_fixed_points}); linearity, positivity,
-    and $T(\rho)=\rho$ give the remaining algebra and adjoint operations.
-    Extending the compressed result by zero gives the stated corner algebra.
-    If the support is zero, that corner is the zero algebra, so the boundary
-    case is included without an ambient inverse.
+    with $R_k\succeq0$.  Let $P_k$ be the support projection of $R_k$ and
+    $R_k^+$ its inverse on the support.  Then $\rho$ annihilates
+    $C=W(\bigoplus_k\Id\otimes(\Id-P_k))W^\dagger$, so $\sqrt{\rho}\,C=0$ and
+    hence $\sqrt{\rho}\,Y\sqrt{\rho}\,C=0$; that is, $A_kP_k=A_k$.  The matrix
+    $V=W(\bigoplus_k\Id\otimes A_kR_k^+)W^\dagger$ therefore satisfies
+    $V\rho=\sqrt{\rho}\,Y\sqrt{\rho}$.  Multiplication on the right by the
+    inverse of $\sqrt{\rho}$ on its support gives
+    $V\sqrt{\rho}=\sqrt{\rho}\,YQ=\sqrt{\rho}\,Y$, and
+    \begin{align}
+        \sqrt{\rho}\,YZ\sqrt{\rho}
+         & =V\sqrt{\rho}\,Z\sqrt{\rho}
+        =W\Bigl(\bigoplus_k\sigma_k\otimes A_kR_k^+B_k\Bigr)W^\dagger
+        \notag
+    \end{align}
+    is a fixed point of $T$.
 \end{proof}
 
 \begin{theorem}[Weighted fixed-point star-algebra]%
@@ -278,7 +290,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:wolf_6_14, thm:abstract_weighted_corner_fixed_points,
+    \uses{thm:abstract_weighted_corner_fixed_points,
         thm:maximalSupport_of_maximalRank}
     Theorem~\ref{thm:maximalSupport_of_maximalRank} applies to the arbitrary
     maximum-rank stationary density $\rho$, so every $X\in\Fix(T)$ satisfies
@@ -291,15 +303,14 @@
     \end{align}
     show in both directions that the carrier in
     (\ref{eq:spectral_weighted_corner_fixed_points}) is exactly the set in
-    (\ref{eq:spectral_wolf_corollary_6_7}).  Its multiplication closure is
-    the density-block calculation from Theorem~\ref{thm:wolf_6_14} recorded
-    above, so this is Wolf's route rather than a separate Kraus argument.
+    (\ref{eq:spectral_wolf_corollary_6_7}), which is therefore a $*$-algebra
+    by Theorem~\ref{thm:abstract_weighted_corner_fixed_points}.
 \end{proof}
 
 The corollary in~\cite{Wolf2012Quantum} quantifies over an arbitrary
-maximum-rank fixed-point density matrix. The transfer from the constructed
-witness to every fixed point of maximum rank goes through the rank of the
-support projection.
+maximum-rank fixed-point density matrix, whose support agrees with that of the
+constructed fixed point of maximal support. Two facts on support projections
+are recorded first.
 
 \begin{lemma}[The support projection has the rank of the matrix]%
     \label{lem:rank_stationaryProj}
@@ -371,101 +382,18 @@ support projection.
 
 \begin{proof}
     \leanok
-    \uses{thm:maximalSupport_fixedPoint, lem:rank_stationaryProj,
-        lem:trace_stationaryProj}
+    \uses{thm:maximalSupport_fixedPoint}
     Let $\rho_0$ be the fixed point of maximal support of
     Theorem~\ref{thm:maximalSupport_fixedPoint}, with support projection
-    $Q_0$, and let $P$ be the support projection of $\rho$. If $\rho_0=0$,
-    then every fixed point vanishes because $Q_0=0$ annihilates it, and the
-    claim is trivial. Suppose that $\rho_0\neq0$. Its trace is then
-    positive, and $\sigma=(\tr\rho_0)^{-1}\rho_0$ is a fixed-point density
-    matrix with $\rank\sigma=\rank\rho_0$. The rank hypothesis gives
-    $\rank\rho_0\leq\rank\rho$. Conversely, $Q_0\rho Q_0=\rho$, so
-    \begin{align}
-        \rank\rho
-         & =\rank(Q_0\rho Q_0)
-        \leq\rank Q_0
-        =\rank\rho_0,
-        \notag
-    \end{align}
-    where the last equality is
-    Lemma~\ref{lem:rank_stationaryProj}. Hence the ranks agree.
-
-    From $\rho Q_0=\rho$, one has $\rho(\Id-Q_0)=0$, so the range of
-    $\Id-Q_0$ lies in the kernel of $\rho$. The support projection $P$ of
-    $\rho$ vanishes on that kernel, and therefore
-    \begin{align}
-        P(\Id-Q_0) & =0,
-                   &
-        PQ_0       & =P,
-                   &
-        Q_0P       & =P.
-        \notag
-    \end{align}
-    The last identity follows by taking conjugate transposes. The difference
-    $R=Q_0-P$ is Hermitian and idempotent, since
-    \begin{align}
-        R^2
-         & =Q_0-P-P+P=R.
-        \notag
-    \end{align}
-    Its trace vanishes by Lemma~\ref{lem:trace_stationaryProj} and the
-    equality of the ranks, so $\tr(R^\dagger R)=\tr(R)=0$. Hence $R=0$ and
-    $P=Q_0$. The claim now follows from the maximal-support property of
+    $Q_0$. If $\rho_0\neq0$, then $(\tr\rho_0)^{-1}\rho_0$ is a fixed-point
+    density matrix, so $\rank\rho_0\leq\rank\rho$; this is trivial for
+    $\rho_0=0$. If $\rho_0v=0$, then $Q_0v=0$ and
+    $\rho v=Q_0\rho Q_0v=0$. Thus $\ker\rho_0\subseteq\ker\rho$, and by the
+    rank inequality the two kernels have the same dimension and coincide.
+    Positive semidefinite matrices with the same kernel have the same support
+    projection, so $Q=Q_0$, and the claim is the maximal-support property of
     $\rho_0$.
 \end{proof}
-
-\begin{theorem}[Conjugation by the square root at every fixed point of maximum rank]%
-    \label{thm:weightedCorner_sqrt_eq_of_maximalRank}
-    \lean{IsPositiveMap.exists_weightedCorner_sqrt_eq_of_maximalRank}
-    \leanok
-    \uses{def:support_proj}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and let
-    $\rho\succeq0$ be a fixed point of $T$ whose rank bounds the rank of
-    every fixed-point density matrix. Then every fixed point $X$ of $T$
-    arises as $X=\sqrt{\rho}\,Y\sqrt{\rho}$ for a corner-supported $Y$ with
-    $\sqrt{\rho}\,Y\sqrt{\rho}$ fixed by $T$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:maximalSupport_of_maximalRank, def:support_inverse_square_root,
-        thm:support_inverse_square_root_tensor_product}
-    By Theorem~\ref{thm:maximalSupport_of_maximalRank}, every fixed point
-    $X$ of $T$ is supported on the corner $Q\MN{D}Q$, i.e., $QXQ=X$ where
-    $Q$ is the support projection of $\rho$. Let
-    $\rho^{-1/2}_{\mathrm{supp}}$ be the support inverse square root of
-    $\rho$ (Definition~\ref{def:support_inverse_square_root}), which is
-    corner-supported ($Q\rho^{-1/2}_{\mathrm{supp}}=\rho^{-1/2}_{\mathrm{supp}}
-        =\rho^{-1/2}_{\mathrm{supp}}Q$) and satisfies the cancellation identity
-    (\ref{eq:entropy_support_sqrt_cancellation}),
-    $\sqrt{\rho}\,\rho^{-1/2}_{\mathrm{supp}}
-        =\rho^{-1/2}_{\mathrm{supp}}\sqrt{\rho}=Q$. Setting
-    \begin{align}
-        Y & = \rho^{-1/2}_{\mathrm{supp}}\,X\,\rho^{-1/2}_{\mathrm{supp}}
-        \notag
-    \end{align}
-    directly in $\MN{D}$ gives a corner-supported matrix ($QYQ=Y$) with
-    \begin{align}
-        \sqrt{\rho}\,Y\,\sqrt{\rho}
-         & = (\sqrt{\rho}\,\rho^{-1/2}_{\mathrm{supp}})\,X\,
-        (\rho^{-1/2}_{\mathrm{supp}}\sqrt{\rho})
-        = QXQ = X.
-        \notag
-    \end{align}
-\end{proof}
-
-At every fixed point $\rho$ of maximum rank, with the inverse square root
-taken on the support of $\rho$, the carrier of the $*$-subalgebra of
-Theorem~\ref{thm:abstract_weighted_corner_fixed_points} therefore realizes
-the conjugated fixed-point set
-\begin{align}
-    \rho^{-1/2}
-    \{X\in\MN{D}\mid T(X)=X\}
-    \rho^{-1/2},
-    \notag
-\end{align}
-of Corollary~6.7 of~\cite{Wolf2012Quantum}.
 
 \section{Further irreducibility and primitivity equivalences}
 

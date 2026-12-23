@@ -379,20 +379,13 @@ theorem pencil_slice_finrank {ι : Type*} [Fintype ι]
       ∀ X : Mat6, Q' * X = 0 →
         (X * Cᴴ = 0 ↔ X ∈ LinearMap.range (rectTwoSidedMul (1 - Q') PC)) := by
     intro C PC hPCh hPCidem hPCrange X hQ'X
-    have hCPC : C * PC = 0 := Matrix.ext fun i j ↦ by
-      have hcol : PC.col j ∈ LinearMap.ker C.mulVecLin :=
-        hPCrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-      have h1 : (C * PC) i j = (C *ᵥ PC.col j) i := by
-        simp only [Matrix.mul_apply, mulVec, dotProduct, col_apply]
-      rw [h1, show C *ᵥ PC.col j = 0 from hcol]; rfl
+    have hCPC : C * PC = 0 := mul_eq_zero_of_range_eq_ker hPCrange
     have hPCCh : PC * Cᴴ = 0 := by
       simpa [conjTranspose_mul, hPCh] using congrArg conjTranspose hCPC
     constructor
     · intro hXCh
-      have hPCXh : PC * Xᴴ = Xᴴ := proj_mul_eq_self_of_col_mem_range hPCidem fun j ↦ by
-        rw [hPCrange]; change C *ᵥ (Xᴴ).col j = 0
-        rw [← col_mul_eq_mulVec_col,
-          show C * Xᴴ = 0 by simpa [conjTranspose_mul] using congrArg conjTranspose hXCh]; rfl
+      have hPCXh : PC * Xᴴ = Xᴴ := proj_mul_eq_self_of_range_eq_ker hPCidem hPCrange <| by
+        simpa [conjTranspose_mul] using congrArg conjTranspose hXCh
       have hXPC : X * PC = X := by
         simpa [conjTranspose_mul, hPCh] using congrArg conjTranspose hPCXh
       exact ⟨X, by change (1 - Q') * X * PC = X; rw [sub_mul, one_mul, hQ'X, sub_zero, hXPC]⟩
@@ -535,8 +528,7 @@ theorem finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank
     typeIPencil_slice_finrank_and_grassmann K hPI hQ'h hQ'idem hUunit hSunit
       hC₁_nf hC₂_nf hUbot
   have hVP_eq : Module.finrank ℂ VP = 6 + dMinus := by
-    have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem
-      (rfl : LinearMap.range P'.mulVecLin = LinearMap.range P'.mulVecLin)
+    have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h rfl
     change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) +
       krausRank K = P'.rank * 6 + dMinus at hident
     change Module.finrank ℂ VP =
@@ -563,10 +555,7 @@ theorem finrank_typeIPencilSlice_ge_three_of_eq_six_of_twelve_krausRank
     obtain ⟨hC3, hCrange, ⟨ZC, hZCW, hZC3, hCZC⟩, _, _, _, _, _, _, _, _, _, _, _⟩ :=
       exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hQ'h hQ'idem hQ'3 hC hQ'C hCne hPCh hPCidem hPCrange
-    have hPC3 : PC.rank = 3 := by
-      have hrn := Matrix.rank_add_finrank_ker C
-      rw [← Matrix.finrank_range_mulVecLin, hPCrange]
-      omega
+    have hPC3 : PC.rank = 3 := by have := rank_add_rank_of_range_eq_ker hPCrange; omega
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=
       finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hZCW hZC3 hC hCne hCZC hPCh hPCidem hPCrange hP'h hP'idem hCrange.symm

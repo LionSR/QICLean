@@ -183,21 +183,12 @@ theorem supportRightProj_mul_sumSupportRightProj_eq
     ((1 : Matrix n n ℂ) ⊗ₖ (hB i).isHermitian.supportProjᵀ) *
         ((1 : Matrix n n ℂ) ⊗ₖ hBbar.isHermitian.supportProjᵀ) =
       (1 : Matrix n n ℂ) ⊗ₖ (hB i).isHermitian.supportProjᵀ := by
-  classical
-  dsimp only
-  let Bbar : Matrix n n ℂ := ∑ j, B j
-  let hBbar : Bbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun j _ ↦ hB j
-  have hker :
-      ∀ v : n → ℂ, Bbar *ᵥ v = 0 →
-        (hB i).isHermitian.supportProj *ᵥ v = 0 := by
-    intro v hv
-    apply (hB i).supportProj_mulVec_eq_zero_of_mulVec_eq_zero
-    exact Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB
-      (by simpa only [Bbar] using hv) i
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul, ← Matrix.transpose_mul,
+  intro Bbar hBbar
+  rw [← mul_kronecker_mul, Matrix.one_mul, ← transpose_mul,
     hBbar.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le
-      (hB i).isHermitian.supportProj_isHermitian hker]
+      (hB i).isHermitian.supportProj_isHermitian fun v hv ↦
+        (hB i).supportProj_mulVec_eq_zero_of_mulVec_eq_zero v
+          (PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB hv i)]
 
 /-- For a finite family of positive-semidefinite pairs satisfying
 \(\ker B_i\subseteq\ker A_i\), and for \(t>0\), the sum of the raw

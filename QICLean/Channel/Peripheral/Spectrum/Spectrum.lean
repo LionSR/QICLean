@@ -526,7 +526,7 @@ nonzero fixed point, then the peripheral eigenvalues of `E ^ p` are exactly `{1}
 
 The key step is spectral mapping: `spectrum (E ^ p) = (· ^ p) '' spectrum E`. -/
 theorem peripheralEigenvalues_pow_eq_singleton
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     {p : ℕ} (hp : 0 < p)
     (hper : ∀ μ : ℂ, μ ∈ peripheralEigenvalues E → μ ^ p = 1)
@@ -569,7 +569,7 @@ theorem peripheralEigenvalues_pow_eq_singleton
 
 /-- Positive powers of a primitive map are primitive: if one is the only peripheral
 eigenvalue of `E`, it is the only peripheral eigenvalue of `E ^ m` for `m > 0`. -/
-theorem isPrimitive_pow_of_isPrimitive {D : ℕ} [NeZero D]
+theorem isPrimitive_pow_of_isPrimitive {D : ℕ}
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (m : ℕ) (hm : 0 < m) (hPrim : IsPrimitive E) :
     IsPrimitive (E ^ m) := by
@@ -654,7 +654,7 @@ then transports its eigenvalues through `transferMatrix_hasEigenvalue_iff`.
 
 Source: Cirac--Perez-Garcia--Schuch--Verstraete, Proposition
 `prop:normal-tensor`, lines 349--354. -/
-theorem spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace [NeZero D]
+theorem spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (htrace : ∀ N : ℕ, 1 < N → Matrix.trace (transferMatrix T ^ N) = 1) :
     spectralRadius ℂ

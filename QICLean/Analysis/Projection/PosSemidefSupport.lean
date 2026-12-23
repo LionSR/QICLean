@@ -310,6 +310,13 @@ theorem exists_supportProj_eq_mul (hA : A.IsHermitian) :
   rw [← Matrix.mul_assoc (star U) U, hUU, Matrix.one_mul,
     ← Matrix.mul_assoc (Matrix.diagonal _), Matrix.diagonal_mul_diagonal, hmul]
 
+/-- The support projection has the rank of the matrix. -/
+theorem supportProj_rank (hA : A.IsHermitian) : hA.supportProj.rank = A.rank := by
+  obtain ⟨W, hW⟩ := hA.exists_supportProj_eq_mul
+  refine le_antisymm (hW ▸ rank_mul_le_left A W) ?_
+  conv_lhs => rw [← hA.supportProj_mul_self]
+  exact rank_mul_le_left _ _
+
 /-- A vector in the kernel of a Hermitian matrix is in the kernel of its support
 projection. -/
 theorem supportProj_mulVec_eq_zero_of_mulVec_eq_zero (hA : A.IsHermitian)
@@ -377,6 +384,10 @@ theorem supportProj_trace (hA : A.PosSemidef) :
     hA.supportProj.trace = (A.rank : ℂ) :=
   hA.isHermitian.supportProj_trace
 
+/-- The support projection has the rank of the matrix. -/
+theorem supportProj_rank (hA : A.PosSemidef) : hA.supportProj.rank = A.rank :=
+  hA.isHermitian.supportProj_rank
+
 /-- The support projection absorbs the matrix on the left. -/
 theorem supportProj_mul_self (hA : A.PosSemidef) : hA.supportProj * A = A :=
   hA.isHermitian.supportProj_mul_self
@@ -435,14 +446,6 @@ variable {D : ℕ} {ρ : Matrix (Fin D) (Fin D) ℂ}
 theorem isOrthogonalProjection_supportProj (hρ : ρ.PosSemidef) :
     IsOrthogonalProjection hρ.supportProj :=
   ⟨hρ.supportProj_isHermitian, hρ.supportProj_idem⟩
-
-/-- The matrix rank of the support projection equals the rank of the underlying matrix. -/
-theorem supportProj_rank (hρ : ρ.PosSemidef) : hρ.supportProj.rank = ρ.rank := by
-  have hrank : (hρ.supportProj.rank : ℝ) = (hρ.supportProj.trace).re :=
-    hρ.supportProj_isHermitian.rank_eq_trace_re_of_idem hρ.supportProj_idem
-  have hnat : (hρ.supportProj.rank : ℝ) = (ρ.rank : ℝ) := by
-    simpa only [hρ.supportProj_trace, Complex.natCast_re] using hrank
-  exact Nat.cast_injective hnat
 
 end Matrix.PosSemidef
 

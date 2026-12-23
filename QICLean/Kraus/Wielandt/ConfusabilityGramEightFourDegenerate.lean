@@ -198,10 +198,8 @@ private theorem not_degenerate_biquadratic_of_kernel_witness
 output by `eq_degenerate_biquadratic_of_eq_eight_four`. -/
 theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4} {β' : ℂ}
     (hA₀ : stackMat4 1 0 ∈ Ksub)
@@ -395,10 +393,8 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
 \(1\)-dimensional modulo \(\operatorname{span}\{I_4, P^2\}\). -/
 theorem not_oneDim_quotient_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {U₂ V₂ U₃ V₃ : Mat4}
     (hA₀ : stackMat4 1 0 ∈ Ksub)
@@ -430,18 +426,14 @@ of \(P\) and a non-scalar quotient pencil, and satisfy
 theorem exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four
     {Ksub : Submodule ℂ Mat84}
     (hdim : Module.finrank ℂ Ksub = 4) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
-    Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4 ∧
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
+    Module.finrank ℂ (gramSpan Ksub) = 4 ∧
     ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ, ∃ U₂ V₂ U₃ V₃ : Mat4,
       Module.finrank ℂ K' = 4 ∧
       (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Module.finrank ℂ
-        (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) = 4 ∧
-      (∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+      Module.finrank ℂ (gramSpan K') = 4 ∧
+      (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧ Function.Injective p ∧
       stackMat4 1 0 ∈ K' ∧ stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧

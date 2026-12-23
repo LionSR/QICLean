@@ -90,7 +90,7 @@ lemma Matrix.isSimpleModule_pi {n : Type*} [Fintype n] [DecidableEq n] [Nonempty
 
 namespace Matrix.AlgHom
 
-variable {p q : ℕ} [NeZero p] [NeZero q]
+variable {p q : ℕ}
 
 /-- A unital homomorphism `Φ : M_p(ℂ) → M_q(ℂ)` of complex algebras whose relative commutant
 consists of scalar matrices only has `p = q`.
@@ -103,7 +103,7 @@ dimensions gives `p = q`. This is the single-summand case of the representation 
 Schumacher--Werner, Proposition `Cshom`
 (`LionSR/TNLean/Papers/quant-ph_0405174/qca.tex`, lines 2101--2116), specialized to a
 relative commutant of scalars, where the multiplicity is one. -/
-theorem size_eq_of_centralizer_range_eq_bot
+theorem size_eq_of_centralizer_range_eq_bot [NeZero q] [NeZero p]
     (Φ : Matrix (Fin p) (Fin p) ℂ →ₐ[ℂ] Matrix (Fin q) (Fin q) ℂ)
     (hΦ : Subalgebra.centralizer ℂ (Set.range Φ) = ⊥) :
     p = q := by
@@ -160,7 +160,7 @@ spaces of equal finite dimension is onto.
 
 This is reusable matrix-algebra infrastructure; see the module docstring for the passages of
 Schumacher--Werner and of Gross--Nesme--Vogts--Werner that use it. -/
-theorem surjective_of_centralizer_range_eq_bot
+theorem surjective_of_centralizer_range_eq_bot [NeZero q] [NeZero p]
     (Φ : Matrix (Fin p) (Fin p) ℂ →ₐ[ℂ] Matrix (Fin q) (Fin q) ℂ)
     (hΦ : Subalgebra.centralizer ℂ (Set.range Φ) = ⊥) :
     Function.Surjective Φ := by
@@ -180,7 +180,7 @@ This is the contrapositive of `Matrix.AlgHom.surjective_of_centralizer_range_eq_
 as the witness that Gross--Nesme--Vogts--Werner extract from a strict inclusion of
 support-product algebras (`LionSR/TNLean/References/0910.3675/QCI12.tex`, lines 1276--1286
 and 1306--1314). -/
-theorem exists_commute_notMem_bot_of_not_surjective
+theorem exists_commute_notMem_bot_of_not_surjective [NeZero q] [NeZero p]
     (Φ : Matrix (Fin p) (Fin p) ℂ →ₐ[ℂ] Matrix (Fin q) (Fin q) ℂ)
     (hΦ : ¬ Function.Surjective Φ) :
     ∃ T : Matrix (Fin q) (Fin q) ℂ, (∀ A, Commute T (Φ A)) ∧
@@ -194,7 +194,7 @@ end Matrix.AlgHom
 
 namespace Matrix.StarAlgHom
 
-variable {p q : ℕ} [NeZero p] [NeZero q]
+variable {p q : ℕ}
 
 /-- **Scalar relative commutant forces surjectivity**, for `*`-homomorphisms. A unital
 homomorphism `Φ : M_p(ℂ) → M_q(ℂ)` of complex matrix `*`-algebras whose relative commutant is
@@ -203,7 +203,7 @@ the scalar algebra is onto.
 Star preservation plays no part in the argument; this is the form matching the unital
 `*`-homomorphisms of Schumacher--Werner, Proposition `Cshom`
 (`LionSR/TNLean/Papers/quant-ph_0405174/qca.tex`, lines 2101--2116). -/
-theorem surjective_of_centralizer_range_eq_bot
+theorem surjective_of_centralizer_range_eq_bot [NeZero q] [NeZero p]
     (Φ : Matrix (Fin p) (Fin p) ℂ →⋆ₐ[ℂ] Matrix (Fin q) (Fin q) ℂ)
     (hΦ : Subalgebra.centralizer ℂ (Set.range Φ) = ⊥) :
     Function.Surjective Φ :=

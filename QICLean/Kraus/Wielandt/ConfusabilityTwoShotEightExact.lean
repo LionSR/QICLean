@@ -68,37 +68,6 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Exact \(D = 8, r = 15, \dim W = 33\) two-shot integer lock -/
 
-private theorem two_le_rank_of_nonzero_kernel_compression
-    {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
-    {B P : Mat8} (hB : B ∈ wordSpan K 1) (hPh : Pᴴ = P)
-    (hPZ_of_BZ : ∀ Z : Mat8, B * Z = 0 → P * Z = Z) (hBQ : B * (1 - P) = B) :
-    let W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
-    let KB : Submodule ℂ Mat8 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
-    ∀ Y ∈ KB.map (rectTwoSidedMul P (1 - P)), Y ≠ 0 → 2 ≤ Y.rank := by
-  intro W KB
-  let Q : Mat8 := 1 - P
-  have hQh : Qᴴ = Q := by simp [Q, hPh]
-  rintro _ ⟨Z, hZ, rfl⟩ hne
-  have hPZ : P * Z = Z := hPZ_of_BZ Z hZ.2
-  have hZ'W : Zᴴ ∈ W := conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1
-  have hZ'P : Zᴴ * P = Zᴴ := by
-    simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hPZ
-  have hQZh : Q * Zᴴ = (P * Z * Q)ᴴ := by
-    simp [conjTranspose_mul, hPh, hQh, mul_assoc, hZ'P]
-  have hBZ'_mem := mul_mem_orth_conjKrausSpan K hB hZ'W
-  have hBZ'_eq : B * Zᴴ = B * (P * Z * Q)ᴴ := by rw [← hQZh, ← mul_assoc, hBQ]
-  have hBZ'_ne : B * Zᴴ ≠ 0 := fun h0 ↦ hne <| by
-    have hPZh : P * Zᴴ = Zᴴ := hPZ_of_BZ Zᴴ h0
-    have hQZh0 : Q * Zᴴ = 0 := by simp [Q, sub_mul, hPZh]
-    rw [hQZh] at hQZh0
-    change P * Z * Q = 0
-    simpa using congrArg conjTranspose hQZh0
-  have hge2 := one_lt_rank_of_mem_orth_conjKrausSpan K hPI hBZ'_mem hBZ'_ne
-  have hle : (B * Zᴴ).rank ≤ (P * Z * Q).rank := by
-    rw [hBZ'_eq, ← rank_conjTranspose (P * Z * Q)]
-    exact rank_mul_le_right B (P * Z * Q)ᴴ
-  change 2 ≤ (P * Z * Q).rank; omega
-
 private theorem finrank_compressed_right_kernel_le_one
     {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K))
@@ -160,7 +129,7 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
     (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     let W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     let KB : Submodule ℂ Mat8 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
     let KP : Submodule ℂ Mat8 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
@@ -206,20 +175,17 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
   change Module.finrank ℂ KP = 4 at hKP4
   -- Exact dimensions of S₁₁, S₀, A₂₁, A₁₂
   set Q : Mat8 := 1 - P; set Q' : Mat8 := 1 - P'
-  have hP4 : P.rank = 4 := by
-    have hrn := Matrix.rank_add_finrank_ker B
-    rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    omega
-  have hP'4 : P'.rank = 4 := by
-    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB4]
+  have hP4 : P.rank = 4 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
+  have hP'4 : P'.rank = 4 := (rank_eq_of_range_eq hP'range).trans hB4
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
   have hQ4 : Q.rank = 4 := by rw [rank_one_sub_idem hPidem, hP4]
   have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
   have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
   have hQ'4 : Q'.rank = 4 := by rw [rank_one_sub_idem hP'idem, hP'4]
-  have hle16 := finrank_s11_add_uprime_le_sixteen_of_eq_eight K hB hB4 hPh hPidem hPrange
+  obtain ⟨-, -, -, -, hle16⟩ := rangeCompress_orthogonal_offDiagonal K hB hPh hPidem hPrange
     hP'h hP'idem hP'range
+  rw [hB4] at hle16
   change Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' P)) +
     Module.finrank ℂ U' ≤ 16 at hle16
   have hrnS₀ := finrank_map_add_inf_ker (wordSpan K 1) (rectTwoSidedMul P' P)
@@ -237,14 +203,8 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
       (U := A₂₁) (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩)
       (fun X hX hne ↦ by have := hA₂₁_no2 X hX hne; omega)
     rw [hQ'4, hP4] at h; omega
-  have hker₂₁ : (S₀ ⊓ LinearMap.ker (rectTwoSidedMul Q' P) : Submodule ℂ Mat8) = KP := by
-    ext A; simp only [Submodule.mem_inf, LinearMap.mem_ker, rectTwoSidedMul, LinearMap.coe_mk,
-      AddHom.coe_mk, LinearMap.mulRight_apply, S₀, KP]; constructor
-    · rintro ⟨⟨hA, hP'AP⟩, hQ'AP⟩; refine ⟨hA, ?_⟩
-      calc A * P = P' * A * P + Q' * A * P := by simp [Q', sub_mul]
-        _ = 0 := by rw [hP'AP, hQ'AP, add_zero]
-    · rintro ⟨hA, hAP⟩; exact ⟨⟨hA, by rw [mul_assoc, hAP, mul_zero]⟩,
-        by rw [mul_assoc, hAP, mul_zero]⟩
+  have hker₂₁ : (S₀ ⊓ LinearMap.ker (rectTwoSidedMul Q' P) : Submodule ℂ Mat8) = KP :=
+    inf_ker_rectTwoSidedMul_compl_left _ _ _
   have hrn₂₁ := finrank_map_add_inf_ker S₀ (rectTwoSidedMul Q' P)
   rw [hker₂₁] at hrn₂₁
   change Module.finrank ℂ A₂₁ + Module.finrank ℂ KP = Module.finrank ℂ S₀ at hrn₂₁
@@ -252,52 +212,22 @@ theorem exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*} [Fint
   have hS₀_8 : Module.finrank ℂ S₀ = 8 := by omega
   have hA₂₁_4 : Module.finrank ℂ A₂₁ = 4 := by omega
   have hker₁₂ : (S₀ ⊓ LinearMap.ker (rectTwoSidedMul P' Q) : Submodule ℂ Mat8) =
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) := by
-    ext A; simp only [Submodule.mem_inf, LinearMap.mem_ker, rectTwoSidedMul, LinearMap.coe_mk,
-      AddHom.coe_mk, LinearMap.mulLeft_apply, S₀]; constructor
-    · rintro ⟨⟨hA, hP'AP⟩, hP'AQ⟩; refine ⟨hA, ?_⟩
-      calc P' * A = P' * A * P + P' * A * Q := by simp [Q, mul_sub]
-        _ = 0 := by rw [hP'AP, hP'AQ, add_zero]
-    · rintro ⟨hA, hP'A⟩; exact ⟨⟨hA, by rw [hP'A, zero_mul]⟩, by rw [hP'A, zero_mul]⟩
+      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) :=
+    inf_ker_rectTwoSidedMul_compl_right _ _ _
   have hrn₁₂ := finrank_map_add_inf_ker S₀ (rectTwoSidedMul P' Q)
   rw [hker₁₂] at hrn₁₂
   have hA₁₂_4 : Module.finrank ℂ (S₀.map (rectTwoSidedMul P' Q)) = 4 := by omega
   -- Bilinear orthogonality lock: dim W_P = 4 and dim Bblk = 8
-  have hBP : B * P = 0 := by
-    ext i j
-    have hcol : P.col j ∈ LinearMap.ker B.mulVecLin := hPrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-    have h1 : B *ᵥ P.col j = 0 := hcol
-    simpa [← col_mul_eq_mulVec_col] using congrFun h1 i
+  have hBP : B * P = 0 := mul_eq_zero_of_range_eq_ker hPrange
   have hBQ : B * Q = B := by simp [Q, mul_sub, hBP]
-  have hP'B : P' * B = B := proj_mul_eq_self_of_col_mem_range hP'idem fun j ↦
-    hP'range.symm ▸ ⟨Pi.single j 1, by ext a; simp⟩
+  have hP'B : P' * B = B := proj_mul_eq_self_of_range_eq hP'idem hP'range
   have hQ'B : Q' * B = 0 := by simp [Q', sub_mul, hP'B]
   have hPZ_of_BZ : ∀ Z : Mat8, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
-    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
-      rw [hPrange]; change B *ᵥ Z.col j = 0
-      rw [← col_mul_eq_mulVec_col, hBZ]; rfl
+    proj_mul_eq_self_of_range_eq_ker hPidem hPrange hBZ
   set Bblk : Submodule ℂ Mat8 := KB.map (rectTwoSidedMul P Q)
-  have hkerBblk : (KB ⊓ LinearMap.ker (rectTwoSidedMul P Q) : Submodule ℂ Mat8) =
-      projSupportedSubmodule W P := by
-    ext Z; simp only [Submodule.mem_inf, LinearMap.mem_ker, rectTwoSidedMul, LinearMap.coe_mk,
-      AddHom.coe_mk, LinearMap.mulLeft_apply, KB, projSupportedSubmodule, Submodule.mem_mk,
-      AddSubmonoid.mem_mk, AddSubsemigroup.mem_mk, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨⟨hZW, hBZ⟩, hPZQ⟩
-      have hPZ : P * Z = Z := hPZ_of_BZ Z hBZ
-      have hZP : Z * P = Z := by
-        have h1 : Z * (1 - P) = 0 := by simpa [Q, hPZ] using hPZQ
-        rw [mul_sub, mul_one, sub_eq_zero] at h1; exact h1.symm
-      exact ⟨hZW, hPZ, hZP⟩
-    · rintro ⟨hZW, hPZ, hZP⟩
-      refine ⟨⟨hZW, by rw [← hPZ, ← mul_assoc, hBP, zero_mul]⟩, ?_⟩
-      simp [Q, mul_sub, hPZ, hZP]
-  have hrnBblk := finrank_map_add_inf_ker KB (rectTwoSidedMul P Q)
-  rw [hkerBblk] at hrnBblk
+  obtain ⟨hrnBblk, hBblk_no1⟩ := finrank_kerMulLeft_offDiagonal K hPI hB hPh hPidem hPrange
   change Module.finrank ℂ Bblk + Module.finrank ℂ (projSupportedSubmodule W P) =
     Module.finrank ℂ KB at hrnBblk
-  have hBblk_no1 : ∀ Y ∈ Bblk, Y ≠ 0 → 2 ≤ Y.rank :=
-    two_le_rank_of_nonzero_kernel_compression K hPI hB hPh hPZ_of_BZ hBQ
   -- Construct singular nonzero M₀ ∈ C₂₂ = KP.map (rectTwoSidedMul Q' Q)
   set C₂₂ : Submodule ℂ Mat8 := KP.map (rectTwoSidedMul Q' Q)
   have hkerC₂₂_le1 : Module.finrank ℂ (KP ⊓ LinearMap.ker (rectTwoSidedMul Q' Q) :
@@ -402,9 +332,8 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
     ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ, ∃ U₂ V₂ U₃ V₃ : Mat4,
       Module.finrank ℂ K' = 4 ∧
       (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Module.finrank ℂ
-        (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) = 4 ∧
-      (∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+      Module.finrank ℂ (gramSpan K') = 4 ∧
+      (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧ Function.Injective p ∧
       stackMat4 1 0 ∈ K' ∧ stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
@@ -433,10 +362,7 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
   have hKP4 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat8) = 4 :=
     hlock.2.2.2.2.2.2.1
-  have hP4 : P.rank = 4 := by
-    have hrn := Matrix.rank_add_finrank_ker B
-    rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    omega
+  have hP4 : P.rank = 4 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
   set Q : Mat8 := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
   have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]

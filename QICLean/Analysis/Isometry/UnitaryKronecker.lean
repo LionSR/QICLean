@@ -71,11 +71,11 @@ theorem kronecker {m n o p : Type*}
 
 end IsUnitaryBetween
 
-variable {m n : Type*} [DecidableEq m] [DecidableEq n] [Nonempty m] [Nonempty n]
+variable {m n : Type*} [DecidableEq m] [DecidableEq n]
 
 /-- If a Kronecker product of two complex square matrices is the identity, then
 its factors are reciprocal nonzero scalar matrices. -/
-theorem exists_eq_smul_one_of_kronecker_eq_one
+theorem exists_eq_smul_one_of_kronecker_eq_one [Nonempty n] [Nonempty m]
     {A : Matrix m m ℂ} {B : Matrix n n ℂ} (h : A ⊗ₖ B = 1) :
     ∃ c : ℂ, c ≠ 0 ∧ A = c • 1 ∧ B = c⁻¹ • 1 := by
   classical
@@ -118,7 +118,8 @@ variable [Fintype m] [Fintype n]
 /-- If a Kronecker product is unitary, reciprocal positive rescalings of its
 factors are unitary.  This is the factor-by-factor step in FBC25, Lemma
 `lem:deco` (arXiv:2502.20257, lines 1052--1066). -/
-theorem exists_pos_real_rescaling_mem_unitaryGroup_of_kronecker_mem_unitaryGroup
+theorem exists_pos_real_rescaling_mem_unitaryGroup_of_kronecker_mem_unitaryGroup [Nonempty n]
+    [Nonempty m]
     {K₁ : Matrix m m ℂ} {K₂ : Matrix n n ℂ}
     (hK : K₁ ⊗ₖ K₂ ∈ Matrix.unitaryGroup (m × n) ℂ) :
     ∃ δ : ℝ, 0 < δ ∧
@@ -173,7 +174,7 @@ real scalar and its reciprocal times unitary matrices.  This packages the
 rescaled matrices from
 `Matrix.exists_pos_real_rescaling_mem_unitaryGroup_of_kronecker_mem_unitaryGroup`
 as elements of the matrix unitary groups. -/
-theorem exists_pos_real_smul_unitary_factors_of_kronecker_mem_unitaryGroup
+theorem exists_pos_real_smul_unitary_factors_of_kronecker_mem_unitaryGroup [Nonempty n] [Nonempty m]
     {K₁ : Matrix m m ℂ} {K₂ : Matrix n n ℂ}
     (hK : K₁ ⊗ₖ K₂ ∈ Matrix.unitaryGroup (m × n) ℂ) :
     ∃ (δ : ℝ) (_ : 0 < δ) (W₁ : Matrix.unitaryGroup m ℂ)
@@ -297,7 +298,6 @@ theorem factorization_comparison_of_one_sided_inverses
       _ = (Lt * X) * Y := by simp only [Matrix.mul_assoc]
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-  [Nonempty m] [Nonempty n]
 
 /-- Two comparison matrices whose Kronecker product `K₁ ⊗ₖ K₂` is unitary
 determine unitary gauges with reciprocal positive scalars.  If the returned
@@ -308,7 +308,7 @@ The unitary matrices in the conclusion are the inverses, equivalently the
 adjoints, of the unitary factors of the comparison matrices.  This is the
 reciprocal-unitary-gauge step in FBC25, Lemma `lem:deco`
 (arXiv:2502.20257, lines 1052--1066). -/
-theorem exists_reciprocal_unitary_gauges_of_comparison
+theorem exists_reciprocal_unitary_gauges_of_comparison [Nonempty n] [Nonempty m]
     {α₁ β₁ α₂ β₂ : Type*}
     {X₁ Xt₁ : Matrix α₁ m ℂ} {Y₁ Yt₁ : Matrix m β₁ ℂ}
     {X₂ Xt₂ : Matrix α₂ n ℂ} {Y₂ Yt₂ : Matrix n β₂ ℂ}

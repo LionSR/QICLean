@@ -754,20 +754,10 @@ theorem not_scalar_dim_three_gramSpan_le_three_of_eq_eight_four {Ksub : Submodul
     {U V : Mat4} (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 1 ∈ Ksub) (hA₂ : stackMat4 U V ∈ Ksub)
     (hli : LinearIndependent ℂ ![stackMat4 1 0, stackMat4 0 1, stackMat4 U V])
-    (hT3 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 3)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) : False := by
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
-  have hT_adj : ∀ X ∈ T, Xᴴ ∈ T := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨A, hA, B, hB, rfl⟩ := hx
-        exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-    | zero => simp
-    | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-    | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+    (hT3 : Module.finrank ℂ (gramSpan Ksub) ≤ 3)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) : False := by
+  set T : Submodule ℂ Mat4 := gramSpan Ksub
+  have hT_adj : ∀ X ∈ T, Xᴴ ∈ T := fun _ ↦ conjTranspose_mem_gramSpan
   have hgram : ∀ U₁ V₁ U₂ V₂ : Mat4, stackMat4 U₁ V₁ ∈ Ksub →
       stackMat4 U₂ V₂ ∈ Ksub → U₁ᴴ * U₂ + V₁ᴴ * V₂ ∈ T := fun U₁ V₁ U₂ V₂ h1 h2 ↦
     Submodule.subset_span ⟨stackMat4 U₁ V₁, h1, stackMat4 U₂ V₂, h2,

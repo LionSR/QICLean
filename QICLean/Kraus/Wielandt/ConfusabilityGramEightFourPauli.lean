@@ -83,8 +83,7 @@ theorem pauliTensor_mem_of_scalar_gramSpan_eq_four
     {Ksub : Submodule ℂ Mat84} {L M N : Mat4}
     (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 1 ∈ Ksub)
     (hA₂ : stackMat4 M N ∈ Ksub) (hA₃ : stackMat4 L M ∈ Ksub) :
-    let T : Submodule ℂ Mat4 :=
-      Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+    let T : Submodule ℂ Mat4 := gramSpan Ksub
     let X₁ : Mat4 := (2⁻¹ : ℂ) • (L - N)
     let X₂ : Mat4 := (2⁻¹ * Complex.I) • (L + N)
     let X₃ : Mat4 := M
@@ -730,13 +729,11 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
     (hA₂ : stackMat4 M N ∈ Ksub) (hA₃ : stackMat4 L M ∈ Ksub)
     (hli : LinearIndependent ℂ
       ![stackMat4 1 0, stackMat4 0 1, stackMat4 M N, stackMat4 L M])
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
     (hX₁h : ((2⁻¹ : ℂ) • (L - N))ᴴ = (2⁻¹ : ℂ) • (L - N))
     (hX₂h : ((2⁻¹ * Complex.I) • (L + N))ᴴ = (2⁻¹ * Complex.I) • (L + N))
     (hX₃h : Mᴴ = M) : False := by
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  set T : Submodule ℂ Mat4 := gramSpan Ksub
   set X₁ : Mat4 := (2⁻¹ : ℂ) • (L - N)
   set X₂ : Mat4 := (2⁻¹ * Complex.I) • (L + N)
   set X₃ : Mat4 := M
@@ -811,13 +808,7 @@ theorem not_hermitian_pauliTensor_of_eq_eight_four
     have hNS : N ∈ S := hNeq ▸ S.neg_mem (S.add_mem hX1S (S.smul_mem _ hX2S))
     rintro Y (rfl | rfl | rfl); exacts [hLS, hX3S, hNS]
   by_cases hliH : LinearIndependent ℝ ![H₁, H₂, H₃]
-  · have hTadj : ∀ X ∈ T, Xᴴ ∈ T := fun X hX ↦ by
-      induction hX using Submodule.span_induction with
-      | mem _ hx => obtain ⟨A, hA, B, hB, rfl⟩ := hx
-                    exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-      | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+  · have hTadj : ∀ X ∈ T, Xᴴ ∈ T := fun _ ↦ conjTranspose_mem_gramSpan
     have hc12 : Complex.I • (H₁ * H₂ - H₂ * H₁) ∈ T := by
       change Complex.I • ((X₁ - (t1 : ℂ) • 1) * (X₂ - (t2 : ℂ) • 1) -
         (X₂ - (t2 : ℂ) • 1) * (X₁ - (t1 : ℂ) • 1)) ∈ T

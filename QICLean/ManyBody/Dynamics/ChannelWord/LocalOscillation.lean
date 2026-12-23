@@ -49,13 +49,13 @@ theorem localRootChannelShellBound_nonneg (ε : ℕ → ℝ) (l : ℕ) :
     exact mul_nonneg (by norm_num)
       (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 /-- Actual localization errors control every finite shell by the physical
 oscillations in its region. Only errors through that radius are required.
 Source: area law, `eq:amplification-shell-oscillation`, lines 101–121. -/
-theorem norm_localRootChannelShell_le_sum_siteOscillation
+theorem norm_localRootChannelShell_le_sum_siteOscillation [NeZero q]
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (ε : ℕ → ℝ) (l : ℕ)
@@ -75,7 +75,7 @@ Only shells whose regions contain `y` contribute, and only actual expectation
 errors through `n` are used. Source: area law,
 `eq:amplification-oscillation-increment`, lines 124–139, before taking the
 radius limit and specializing the regions to metric neighborhoods. -/
-theorem siteOscillation_localRootChannel_le
+theorem siteOscillation_localRootChannel_le [NeZero q]
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (ε : ℕ → ℝ) (n : ℕ)

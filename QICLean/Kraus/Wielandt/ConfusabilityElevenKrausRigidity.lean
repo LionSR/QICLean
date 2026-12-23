@@ -89,11 +89,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six_of_three_le_r
     obtain ⟨B, ⟨hB, hBP⟩, hBne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hKPne
     have hB3 : B.rank = 3 := (hKPrank B hB hBP hBne).trans hQ3
     have hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin :=
-      Submodule.eq_of_le_of_finrank_eq
-        (by rintro _ ⟨v, rfl⟩; simp [mulVec_mulVec, show B * P = 0 from hBP])
-        (by have hrn := Matrix.rank_add_finrank_ker B
-            rw [Matrix.finrank_range_mulVecLin P]
-            omega)
+      range_eq_ker_of_mul_eq_zero hBP (by omega)
     have hq5 := finrank_range_projCompress_le_five_of_eq_six_of_three_le_rightKernel
       K hPh hPidem hP3 hKPrank hKP3
     obtain ⟨hdimW, _, _, hU'le, _, hKBle, _⟩ :=
@@ -125,11 +121,11 @@ theorem rankThreePair_dimensions_of_krausRank_eq_eleven
     (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
     (hP₂h : P₂ᴴ = P₂) (hP₂idem : P₂ * P₂ = P₂)
     (hP₂range : LinearMap.range P₂.mulVecLin = LinearMap.range Z₀ᴴ.mulVecLin)
-    (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
+    (hP'h : P'ᴴ = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     let KB : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
     B.rank = 3 ∧ P.rank = 3 ∧
@@ -173,9 +169,8 @@ theorem rankThreePair_dimensions_of_krausRank_eq_eleven
   set KP₂ : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P₂)
   have hKP_le2 : Module.finrank ℂ KP ≤ 2 := hright P hPh hPidem hP3
   have hKP₂_le2 : Module.finrank ℂ KP₂ ≤ 2 := hright P₂ hP₂h hP₂idem hP₂3
-  have hPZ_of_BZ : ∀ Z : Mat6, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
-    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
-      rw [hPrange]; change B *ᵥ Z.col j = 0; rw [← col_mul_eq_mulVec_col, hBZ]; rfl
+  have hPZ_of_BZ : ∀ Z : Mat6, B * Z = 0 → P * Z = Z := fun _ ↦
+    proj_mul_eq_self_of_range_eq_ker hPidem hPrange
   have hZ₀hP : Z₀ᴴ * P = Z₀ᴴ := by
     simpa only [conjTranspose_mul, hPh] using congrArg conjTranspose (hPZ_of_BZ Z₀ hBZ₀)
   have hSZ_le_VP : (wordSpan K 1).map (LinearMap.mulRight ℂ Z₀ᴴ) ≤
@@ -186,11 +181,7 @@ theorem rankThreePair_dimensions_of_krausRank_eq_eleven
       A * Z₀ᴴ, by change (A * Z₀ᴴ) * P = A * Z₀ᴴ; rw [mul_assoc, hZ₀hP]⟩
   have hkerZ_le : (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ Z₀ᴴ) :
       Submodule ℂ Mat6) ≤ KP₂ := fun A ⟨hA, hAZ⟩ ↦ ⟨hA, by
-    change A * P₂ = 0; ext i j
-    obtain ⟨v, hv⟩ : P₂.col j ∈ LinearMap.range Z₀ᴴ.mulVecLin :=
-      hP₂range ▸ ⟨Pi.single j 1, by ext a; simp⟩
-    exact congrFun (show A *ᵥ P₂.col j = 0 by
-      rw [← hv, mulVecLin_apply, mulVec_mulVec, show A * Z₀ᴴ = 0 from hAZ, zero_mulVec]) i⟩
+    exact (mul_eq_zero_iff_of_range_eq hP₂range A).2 hAZ⟩
   have hgrn := finrank_map_add_inf_ker (wordSpan K 1) (LinearMap.mulRight ℂ Z₀ᴴ)
   have hidentR := finrank_orth_conjKrausSpan_inf_range_mulRight_eq K P
   rw [hPh, hP3] at hidentR
@@ -212,7 +203,7 @@ theorem rankThreePair_dimensions_of_krausRank_eq_eleven
   have hKP'le3 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) ≤ 3 :=
     finrank_leftKernel_le_three_of_eq_six_of_krausRank_eq_eleven K hPI hr11 hP'h hP'3
-  have hidentL := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem hP'range
+  have hidentL := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'range
   rw [hB3] at hidentL
   change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat6) +
     krausRank K = 3 * 6 + Module.finrank ℂ
@@ -260,11 +251,11 @@ theorem exactStruct_of_eq_six_of_fourteen_le_codim
     (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
     (hP₂h : P₂ᴴ = P₂) (hP₂idem : P₂ * P₂ = P₂)
     (hP₂range : LinearMap.range P₂.mulVecLin = LinearMap.range Z₀ᴴ.mulVecLin)
-    (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
+    (hP'h : P'ᴴ = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     let KB : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
     let KBadj : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ)
@@ -319,7 +310,7 @@ theorem exactStruct_of_eq_six_of_fourteen_le_codim
       change Module.finrank ℂ W ≤ 13 at this; omega
   obtain ⟨hB3, hP3, hKP2, hKP₂2, hSZ_eq_VP, hSZ9, hKP'le3, hVB, hBW_le_VB, hrnB, hdimW, hU'le,
     hKBle⟩ := rankThreePair_dimensions_of_krausRank_eq_eleven K hPI hr11 hno2 hright hZ₀ hZ₀3 hB
-      hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range hP'h hP'idem hP'range
+      hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range hP'h hP'range
   change Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ B)) + Module.finrank ℂ KB =
     Module.finrank ℂ W at hrnB
   change Module.finrank ℂ W =

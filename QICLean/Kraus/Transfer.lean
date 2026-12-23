@@ -163,7 +163,6 @@ bilinear form in `B` built from the iterated transfer map and matrix units.
 This is the core algebraic identity used in the proof of
 **Proposition 3(c)→(b)** of arXiv:0909.5347 (the "quantum Wielandt" paper). -/
 theorem sum_normSq_trace_conjTranspose_mul_evalWord
-    [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (B : Matrix (Fin D) (Fin D) ℂ) :
     (∑ σ : Fin n → ι,

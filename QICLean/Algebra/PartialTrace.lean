@@ -506,14 +506,14 @@ end GeneralLeft
 
 section KroneckerPosDef
 
-variable {α β : Type*} [Fintype α] [Finite β] [Nonempty α] [Nonempty β]
+variable {α β : Type*} [Fintype α] [Finite β]
 
 /-- If a Kronecker product is positive definite and its left factor has trace
 one, then the left factor is positive definite.
 
 The first partial trace shows that the right factor is positive definite.  The
 second partial trace is then a positive scalar multiple of the left factor. -/
-theorem PosDef.left_of_kronecker_of_trace_eq_one
+theorem PosDef.left_of_kronecker_of_trace_eq_one [Nonempty β] [Nonempty α]
     {A : Matrix α α ℂ} {B : Matrix β β ℂ}
     (hAB : (A ⊗ₖ B).PosDef) (hAtrace : A.trace = 1) : A.PosDef := by
   cases nonempty_fintype β

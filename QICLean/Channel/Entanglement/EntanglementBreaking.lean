@@ -87,7 +87,7 @@ private theorem tensorMapId_mapOfChoiMatrix_kronecker (A : Mat b) (B : Mat a) (X
 
 /-- Every linear map with separable Choi matrix sends positive joint inputs
 to separable outputs for every finite untouched reference. -/
-theorem isEntanglementBreaking_of_isSeparable_choiMatrix [NeZero a]
+theorem isEntanglementBreaking_of_isSeparable_choiMatrix
     {T : Mat a →ₗ[ℂ] Mat b} (hT : IsSeparable (ChoiRectangular.choiMatrix T)) :
     IsEntanglementBreaking T := by
   intro r X hX
@@ -111,7 +111,7 @@ theorem isEntanglementBreaking_of_isSeparable_choiMatrix [NeZero a]
 
 /-- The normalized Choi matrix is the output on one half of a positive
 maximally entangled projector, so it tests entanglement breaking exactly. -/
-theorem isEntanglementBreaking_iff_isSeparable_choiMatrix [NeZero a]
+theorem isEntanglementBreaking_iff_isSeparable_choiMatrix
     {T : Mat a →ₗ[ℂ] Mat b} :
     IsEntanglementBreaking T ↔ IsSeparable (ChoiRectangular.choiMatrix T) := by
   refine ⟨fun h => ?_, isEntanglementBreaking_of_isSeparable_choiMatrix⟩

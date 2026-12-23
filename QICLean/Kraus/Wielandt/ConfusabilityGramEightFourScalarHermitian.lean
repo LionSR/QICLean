@@ -452,15 +452,13 @@ theorem exists_hermitian_middle_of_pauli_normalized {Ksub : Submodule ℂ Mat84}
     (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 1 ∈ Ksub)
     (hA₂ : stackMat4 M N ∈ Ksub) (hA₃ : stackMat4 L M ∈ Ksub)
     (hli : LinearIndependent ℂ ![stackMat4 1 0, stackMat4 0 1, stackMat4 M N, stackMat4 L M])
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
     (hLtr : L.trace = 0) (hMtr : M.trace = 0) (hNtr : N.trace = 0)
     (hli_LMN : LinearIndependent ℂ ![L, M, N]) :
-    let T : Submodule ℂ Mat4 :=
-      Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+    let T : Submodule ℂ Mat4 := gramSpan Ksub
     ∃ K' : Submodule ℂ Mat84, ∃ L' M' N' : Mat4,
       (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B} = T ∧
+      gramSpan K' = T ∧
       stackMat4 1 0 ∈ K' ∧ stackMat4 0 1 ∈ K' ∧
       stackMat4 M' N' ∈ K' ∧ stackMat4 L' M' ∈ K' ∧
       LinearIndependent ℂ ![stackMat4 1 0, stackMat4 0 1, stackMat4 M' N', stackMat4 L' M'] ∧
@@ -478,13 +476,7 @@ theorem exists_hermitian_middle_of_pauli_normalized {Ksub : Submodule ℂ Mat84}
   have hM_T : M ∈ T := by simpa using hgram 1 0 M N hA₀ hA₂
   have hN_T : N ∈ T := by simpa using hgram 0 1 M N hA₁ hA₂
   have hL_T : L ∈ T := by simpa using hgram 1 0 L M hA₀ hA₃
-  have hTadj : ∀ X ∈ T, Xᴴ ∈ T := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx => obtain ⟨A, hA, B, hB, rfl⟩ := hx
-                  exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-    | zero => simp
-    | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-    | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+  have hTadj : ∀ X ∈ T, Xᴴ ∈ T := fun _ ↦ conjTranspose_mem_gramSpan
   obtain ⟨ζ, u, hζ, hu_norm, hM'_herm⟩ :=
     exists_hermitian_comb_of_pauli hT4 hI_T hL_T hM_T hN_T hTadj hLtr hMtr hNtr hli_LMN
   obtain ⟨a, b, c, d, hU11, hU22, hU12, hU11', hU22', hU12', hp1, hp2, hp3⟩ :=
@@ -499,21 +491,14 @@ theorem exists_hermitian_middle_of_pauli_normalized {Ksub : Submodule ℂ Mat84}
   let K' : Submodule ℂ Mat84 := Ksub.map mulQ8
   have hK'_rank : ∀ X ∈ K', X ≠ 0 → X.rank = 4 := by
     rintro _ ⟨X, hXK, rfl⟩ hne
-    have hXne : X ≠ 0 := fun h0 ↦ hne (by simp [h0])
-    have hrk : (Q8 * X).rank = X.rank := le_antisymm (rank_mul_le_right Q8 X)
-      (by conv_lhs =>
-            rw [show X = Q8ᴴ * (Q8 * X) by rw [← Matrix.mul_assoc, hQ8hQ8, Matrix.one_mul]]
-          exact rank_mul_le_right Q8ᴴ (Q8 * X))
-    change (Q8 * X).rank = 4; rw [hrk]; exact hrank X hXK hXne
-  have hK'_gram : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B} = T := by
-    congr 1; ext X; constructor
-    · rintro ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, rfl⟩
-      exact ⟨A, hA, B, hB, by
-        change (Q8 * A)ᴴ * (Q8 * B) = Aᴴ * B
-        rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q8ᴴ Q8, hQ8hQ8, Matrix.one_mul]⟩
-    · rintro ⟨A, hA, B, hB, rfl⟩
-      exact ⟨Q8 * A, ⟨A, hA, rfl⟩, Q8 * B, ⟨B, hB, rfl⟩, by
-        rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q8ᴴ Q8, hQ8hQ8, Matrix.one_mul]⟩
+    change (Q8 * X).rank = 4
+    rw [← Matrix.mul_one (Q8 * X), rank_mul_mul_eq_of_mul_eq_one hQ8hQ8 (Matrix.mul_one 1)]
+    exact hrank X hXK fun h0 ↦ hne (by rw [h0, map_zero])
+  have hK'_gram : gramSpan K' = T :=
+    (gramSpan_map mulQ8 .id (fun A B ↦ by
+      change (Q8 * A)ᴴ * (Q8 * B) = Aᴴ * B
+      rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q8ᴴ Q8, hQ8hQ8,
+        Matrix.one_mul]) Ksub).trans (Submodule.map_id _)
   let X₁ : Mat4 := (2⁻¹ : ℂ) • (L - N); let X₂ : Mat4 := (2⁻¹ * Complex.I) • (L + N)
   let M' : Mat4 := ζ • ((u 0 : ℂ) • X₁ + (u 1 : ℂ) • X₂ + (u 2 : ℂ) • M)
   let N' : Mat4 :=

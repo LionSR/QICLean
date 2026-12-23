@@ -310,7 +310,7 @@ theorem irreducible_of_four_dim_rank_ge_three_of_eq_four
           by rintro ⟨w, rfl⟩; exact ⟨-w, by simp [mulVec_neg]⟩⟩
       rw [← Matrix.finrank_range_mulVecLin (-(Q * X * Q)),
         ← Matrix.finrank_range_mulVecLin (Q * X * Q), hle]
-    exact (rank_sub_le_add _ _).trans (by omega)
+    exact (Matrix.rank_sub_le _ _).trans (by omega)
   have := hno2 X hXT₀.1 hXne; omega
 
 /-- **Strict diagonal distinctness in rank-\(\ge 3\) subspaces of \(M_4(\mathbb{C})\).** If a

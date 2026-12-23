@@ -39,60 +39,31 @@ unital map, complete positivity implies the Schwarz inequality, but the
 Schwarz condition is strictly weaker because some positive maps that are not
 completely positive also satisfy it.
 
-\section{The former restriction}
-
-The earlier formalization also contained a completely positive specialization
-of Corollary~6.6 for a Kraus family $K$ satisfying \leanid{Kraus.IsTP} $K$ and
-a positive semidefinite fixed point of its induced map.
-
-A Kraus representation assumes complete positivity. Those earlier declarations
-therefore had strictly stronger hypotheses than Corollary~6.6 of
-Ref.~\cite{Wolf2012Quantum} and were not the source-facing formalization; they
-have since been retired in favor of the source-general construction below.
-
-The analogous former restriction for Corollary~6.7 of
-Ref.~\cite{Wolf2012Quantum} is recorded in
-\path{wolf_cor67_maximal_support_restriction.tex}.
-
 \section{Resolution}
 
-The source-general result is
-\leanid{IsPositiveMap.stationaryCornerAdjointFixedPointsStarSubalgebra}, with
-membership characterization
-\leanid{IsPositiveMap.mem\_stationaryCornerAdjointFixedPointsStarSubalgebra},
-in
-\path{QICLean/Channel/FixedPoint/Weighted/AbstractCornerFixedPoints.lean}. Its
-hypotheses are exactly positivity and trace preservation of $T$ together with
-the Schwarz inequality for $T^*$. It assumes neither a Kraus representation
-nor complete positivity. The result holds for every positive semidefinite
-fixed point, so it includes the maximum-rank fixed point used in
-Corollary~6.6 of Ref.~\cite{Wolf2012Quantum}.
+An earlier version of the formalization assumed a trace-preserving Kraus
+family, hence complete positivity. The present statement,
+\leanid{IsPositiveMap.stationaryCornerAdjointFixedPointsStarSubalgebra} in
+\path{QICLean/Channel/FixedPoint/Weighted/AbstractCornerFixedPoints.lean},
+has exactly the hypotheses of the source: positivity and trace preservation
+of $T$ and the Schwarz inequality for $T^*$. It holds for every positive
+semidefinite fixed point $\rho$, not only for one of maximum rank.
 
-The proof follows the compression argument in lines~1433--1437 of the local
-source for Ref.~\cite{Wolf2012Quantum}. Compress $T$ to the support of
-$\rho$. The compressed map is positive and trace preserving, has a positive
-definite fixed point, and has a Schwarz trace adjoint. The abstract fixed-point
-algebra theorem \leanid{SchwarzMap.fixedPointsStarSubalgebra} therefore
-applies.
-
-Extension through the support isometry transports multiplication from the
-compressed algebra to $Q\MN{D}Q$. The trace-adjoint compression identity
-identifies the compressed fixed-point equation with
+Ref.~\cite{Wolf2012Quantum} compresses $T$ to the support of $\rho$ and applies
+the theorem for a map with a fixed point of full rank. The formal proof uses
+the argument of that theorem in the corner. For $Y\in\mathcal A_Q$, the Schwarz
+inequality and $Q\preceq\mathbf 1$ give
 \begin{align}
-    QT^*(Y)Q
-        &=Y.
-    \label{eq:wolf_cor66_kraus_hypothesis_restriction_compressed_fixed_equation}
+    QT^*(Y^\dagger Y)Q-Y^\dagger Y
+        &\succeq0,
+    \label{eq:wolf_cor66_kraus_hypothesis_restriction_gap}
 \end{align}
-This proves that the set
-(\ref{eq:wolf_cor66_kraus_hypothesis_restriction_corner_fixed_set}) is a
-$*$-subalgebra under the source hypotheses.
+and the trace of the left-hand side against $\rho$ vanishes. The left-hand side
+lies in the corner, where $\rho$ is faithful, so it is zero; polarization then
+gives $Y_1Y_2\in\mathcal A_Q$ for all $Y_1,Y_2\in\mathcal A_Q$.
 
-\section{Conclusion}
-
-The complete-positivity restriction for Corollary~6.6 of
-Ref.~\cite{Wolf2012Quantum} is eliminated. The blueprint and numbering
-coverage point to the source-general declaration, and the superseded Kraus
-corner fixed-point algebra declarations have been removed.
+The corresponding note for Corollary~6.7 of Ref.~\cite{Wolf2012Quantum} is
+\path{wolf_cor67_maximal_support_restriction.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

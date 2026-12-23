@@ -11,6 +11,7 @@ public import QICLean.Kraus.BlockingTransfer
 public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Confusability span and regularized zero-error capacity vanishing
@@ -37,6 +38,7 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 ## Main definitions
 
 * `Kraus.confusabilityKraus`, `Kraus.confusabilitySpan`: pairwise Kraus products and \(S(K)\).
+* `Kraus.gramSpan`: the span of the products \(A^\dagger B\) with \(A, B\) in a matrix space.
 
 ## Main results
 
@@ -46,11 +48,18 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 * `Kraus.one_mem_confusabilitySpan_of_isTP`, `Kraus.conjTranspose_mem_confusabilitySpan`,
   `Kraus.exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan`: unitality and adjoint
   closure of \(S(K)\) and \(S(K)^\perp\).
+* `Kraus.mem_orthogonal_confusabilitySpan_iff`: \(Z \in S(K)^\perp\) if and only if
+  \(\operatorname{tr}(A^\dagger B Z) = 0\) for all \(A, B \in S_1(K)\).
+* `Kraus.gramSpan_map`: transport of Gram spans under a linear map.
 * `Kraus.hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow`: pure-state confusability-span
   characterization of \(k\)-shot zero-error transmission.
 * `Kraus.not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top`,
   `Kraus.threePauliKraus_not_hasRegularizedZeroErrorCapacity`: full confusability-span vanishing
   and resolution of the three-Pauli witness at \(n = 1 = q(E) < 2 = i(K)\).
+* `Kraus.finrank_map_add_inf_ker`, `Kraus.finrank_map_of_inj`,
+  `Kraus.finrank_map_of_forall_eq_zero`: dimension counts for the image of a subspace.
+* `Kraus.exists_orthProj_onto_submodule` and the lemmas after it: orthogonal projections with a
+  prescribed range or kernel, and the matrices that they fix or annihilate.
 
 ## References
 
@@ -134,17 +143,50 @@ theorem one_mem_confusabilitySpan_of_isTP {ι : Type*} [Fintype ι]
 
 /-- The confusability span is closed under conjugate transpose. -/
 theorem conjTranspose_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
+    {X : Mat} (hX : X ∈ confusabilitySpan K) : Xᴴ ∈ confusabilitySpan K :=
+  Matrix.conjTranspose_mem_of_mem_span (by
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    exact Submodule.subset_span ⟨(j, i), by simp [confusabilityKraus]⟩) hX
+
+/-- Multiplying every Kraus operator by \(R\) on the right maps \(X \in S(K)\) to
+\(R^\dagger X R\). -/
+theorem conjTranspose_mul_mul_mem_confusabilitySpan {ι : Type*} (K : ι → Mat) (R : Mat)
     {X : Mat} (hX : X ∈ confusabilitySpan K) :
-    Xᴴ ∈ confusabilitySpan K := by
-  induction hX using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨⟨i, j⟩, rfl⟩ := hx
-      have h : (confusabilityKraus K (i, j))ᴴ = confusabilityKraus K (j, i) := by
-        simp [confusabilityKraus]
-      exact h ▸ Submodule.subset_span ⟨(j, i), rfl⟩
-  | zero => simp
-  | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
-  | smul c _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
+    Rᴴ * X * R ∈ confusabilitySpan fun i ↦ K i * R := by
+  have h : (confusabilitySpan K).map (LinearMap.mulRight ℂ R ∘ₗ LinearMap.mulLeft ℂ Rᴴ) ≤
+      confusabilitySpan fun i ↦ K i * R := by
+    rw [confusabilitySpan, Submodule.map_span_le]
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    exact Submodule.subset_span ⟨(i, j), by
+      simp [confusabilityKraus, Matrix.mul_assoc]⟩
+  exact h ⟨X, hX, rfl⟩
+
+/-- The span of the products \(A^\dagger B\) of two elements of a subspace of matrices. -/
+abbrev gramSpan {m n : Type*} [Fintype m] (V : Submodule ℂ (Matrix m n ℂ)) :
+    Submodule ℂ (Matrix n n ℂ) :=
+  Submodule.span ℂ {X | ∃ A ∈ V, ∃ B ∈ V, X = Aᴴ * B}
+
+/-- The Gram span is closed under conjugate transpose. -/
+theorem conjTranspose_mem_gramSpan {m n : Type*} [Fintype m] {V : Submodule ℂ (Matrix m n ℂ)}
+    {X : Matrix n n ℂ} (hX : X ∈ gramSpan V) : Xᴴ ∈ gramSpan V :=
+  Matrix.conjTranspose_mem_of_mem_span (by
+    rintro _ ⟨A, hA, B, hB, rfl⟩
+    exact Submodule.subset_span ⟨B, hB, A, hA, by simp⟩) hX
+
+/-- If \(\varphi(A)^\dagger \varphi(B) = \psi(A^\dagger B)\) for all \(A, B\), then the Gram span of
+\(\varphi(V)\) is the image under \(\psi\) of the Gram span of \(V\). -/
+theorem gramSpan_map {m n m' n' : Type*} [Fintype m] [Fintype m']
+    (φ : Matrix m n ℂ →ₗ[ℂ] Matrix m' n' ℂ) (ψ : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ)
+    (h : ∀ A B, (φ A)ᴴ * φ B = ψ (Aᴴ * B)) (V : Submodule ℂ (Matrix m n ℂ)) :
+    gramSpan (V.map φ) = (gramSpan V).map ψ := by
+  rw [gramSpan, gramSpan, Submodule.map_span]
+  congr 1
+  ext X
+  constructor
+  · rintro ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, rfl⟩
+    exact ⟨Aᴴ * B, ⟨A, hA, B, hB, rfl⟩, (h A B).symm⟩
+  · rintro ⟨_, ⟨A, hA, B, hB, rfl⟩, rfl⟩
+    exact ⟨φ A, ⟨A, hA, rfl⟩, φ B, ⟨B, hB, rfl⟩, (h A B).symm⟩
 
 /-- The trace bilinear form on \(M_D(\mathbb{C})\) is reflexive. -/
 lemma traceBilinForm_isRefl : (Matrix.traceBilinForm (Fin D)).IsRefl := fun x y h ↦ by
@@ -473,6 +515,21 @@ lemma conjTranspose_mul_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
   | add _ _ _ _ h1 h2 => rw [conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
   | smul _ _ _ h1 => rw [conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
 
+/-- A matrix \(Z\) lies in \(S(K)^\perp\) if and only if \(\operatorname{tr}(A^\dagger B Z) = 0\)
+for all \(A, B \in S_1(K)\). -/
+lemma mem_orthogonal_confusabilitySpan_iff {ι : Type*} (K : ι → Mat) {Z : Mat} :
+    Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ↔
+      ∀ A ∈ wordSpan K 1, ∀ B ∈ wordSpan K 1, (Aᴴ * B * Z).trace = 0 := by
+  rw [LinearMap.BilinForm.mem_orthogonal_iff]
+  refine ⟨fun h A hA B hB ↦ h _ (conjTranspose_mul_mem_confusabilitySpan K hA hB), fun h ↦ ?_⟩
+  have hle : confusabilitySpan K ≤ LinearMap.ker ((Matrix.traceBilinForm (Fin D)).flip Z) := by
+    rw [confusabilitySpan, Submodule.span_le]
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    have hK (l : ι) : K l ∈ wordSpan K 1 := by
+      rw [wordSpan_one]; exact Submodule.subset_span ⟨l, rfl⟩
+    exact h _ (hK i) _ (hK j)
+  exact fun X hX ↦ hle hX
+
 /-- Dimension complementarity \(\dim_{\mathbb{C}} S(K)^\perp + \dim_{\mathbb{C}} S(K) = D^2\). -/
 lemma finrank_orthogonal_confusabilitySpan_add_finrank {ι : Type*} (K : ι → Mat) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
@@ -489,12 +546,6 @@ lemma finrank_orthogonal_confusabilitySpan_add_finrank_sq {ι : Type*} (K : ι �
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
       Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
   simpa [sq] using finrank_orthogonal_confusabilitySpan_add_finrank K
-
-/-- Trace pairing of \(A^\dagger B\) against a rank-one outer product \(|u\rangle\langle v|\). -/
-lemma trace_conjTranspose_mul_mul_vecMulVec (A B : Mat) (u v : Fin D → ℂ) :
-    (Aᴴ * B * vecMulVec u (star v)).trace = dotProduct (star (A *ᵥ v)) (B *ᵥ u) := by
-  rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, ← Matrix.mulVec_mulVec,
-    Matrix.dotProduct_mulVec, ← Matrix.star_mulVec]
 
 /-- No linear map can transmit a zero-error bit in zero channel uses. -/
 lemma not_hasKShotZeroErrorBit_zero (E : Mat →ₗ[ℂ] Mat) :
@@ -630,12 +681,173 @@ lemma finrank_map_add_inf_ker {E F : Type*} [AddCommGroup E] [AddCommGroup F]
     show (LinearMap.ker (f.domRestrict S)).map S.subtype =
       (S ⊓ LinearMap.ker f : Submodule ℂ E) by ext M; simp [and_comm]] at hrn
 
+/-- An injective linear map preserves the dimension of every submodule. -/
+lemma finrank_map_of_inj {E F : Type*} [AddCommGroup E] [AddCommGroup F]
+    [Module ℂ E] [Module ℂ F] (f : E →ₗ[ℂ] F) (hf : Function.Injective f) (S : Submodule ℂ E) :
+    Module.finrank ℂ (S.map f) = Module.finrank ℂ S :=
+  (Submodule.equivMapOfInjective f hf S).finrank_eq.symm
+
+/-- A linear map that is injective on a submodule preserves its dimension. -/
+lemma finrank_map_of_forall_eq_zero {E F : Type*} [AddCommGroup E] [AddCommGroup F]
+    [Module ℂ E] [Module ℂ F] [Module.Finite ℂ E] (f : E →ₗ[ℂ] F) (S : Submodule ℂ E)
+    (h : ∀ x ∈ S, f x = 0 → x = 0) : Module.finrank ℂ (S.map f) = Module.finrank ℂ S := by
+  rw [← finrank_map_add_inf_ker S f,
+    (Submodule.eq_bot_iff _).2 fun x (hx : x ∈ S ⊓ LinearMap.ker f) ↦ h x hx.1 hx.2,
+    finrank_bot, add_zero]
+
+/-- Rank-nullity for a matrix \(B\) restricted to the range of \(X\). -/
+lemma rank_mul_add_finrank_range_inf_ker {m n p : ℕ} (B : Matrix (Fin m) (Fin n) ℂ)
+    (X : Matrix (Fin n) (Fin p) ℂ) :
+    (B * X).rank + Module.finrank ℂ (LinearMap.range X.mulVecLin ⊓ LinearMap.ker B.mulVecLin :
+      Submodule ℂ (Fin n → ℂ)) = X.rank := by
+  have h := finrank_map_add_inf_ker (LinearMap.range X.mulVecLin) B.mulVecLin
+  rwa [← LinearMap.range_comp, ← Matrix.mulVecLin_mul, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin] at h
+
+/-- If \(P Z = Z\) and \(A Z = 0\), then
+\(\operatorname{rank}(A P) + \operatorname{rank}(Z) \le \operatorname{rank}(P)\). -/
+lemma rank_mul_add_rank_le_of_mul_eq_zero {m n p : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
+    {P : Matrix (Fin n) (Fin n) ℂ} {Z : Matrix (Fin n) (Fin p) ℂ} (hPZ : P * Z = Z)
+    (hAZ : A * Z = 0) : (A * P).rank + Z.rank ≤ P.rank := by
+  rw [← rank_mul_add_finrank_range_inf_ker A P, ← finrank_range_mulVecLin Z]
+  refine Nat.add_le_add_left (Submodule.finrank_mono (le_inf ?_ ?_)) _
+  · rw [← hPZ, mulVecLin_mul]
+    exact LinearMap.range_comp_le_range _ _
+  · rw [LinearMap.range_le_ker_iff, ← mulVecLin_mul, hAZ, mulVecLin_zero]
+
+/-- If \(A P = 0\), then \(\operatorname{rank}(A) \le \operatorname{rank}(1 - P)\). -/
+lemma rank_le_rank_one_sub_of_mul_eq_zero {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
+    {P : Matrix (Fin n) (Fin n) ℂ} (h : A * P = 0) : A.rank ≤ (1 - P).rank :=
+  calc A.rank = (A * (1 - P)).rank := by rw [Matrix.mul_sub, h, Matrix.mul_one, sub_zero]
+    _ ≤ (1 - P).rank := rank_mul_le_right A (1 - P)
+
 /-- If an idempotent \(P\) contains every column of \(Z\) in its range, then \(P Z = Z\). -/
-lemma proj_mul_eq_self_of_col_mem_range {D : ℕ} {P Z : Matrix (Fin D) (Fin D) ℂ}
-    (hPidem : P * P = P) (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
+lemma proj_mul_eq_self_of_col_mem_range {D N : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
+    {Z : Matrix (Fin D) (Fin N) ℂ} (hPidem : P * P = P)
+    (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
   ext i j; obtain ⟨v, hv⟩ := hcol j
   exact congrFun (show P *ᵥ Z.col j = Z.col j by
     rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]) i
+
+/-- If the range of an idempotent \(P_0\) contains \(\operatorname{ran} P \cap \ker B\), then
+\(P Z = Z\) and \(B Z = 0\) imply \(P_0 Z = Z\). -/
+lemma proj_mul_eq_self_of_range_inf_ker_le {D N m : ℕ} {P₀ P : Matrix (Fin D) (Fin D) ℂ}
+    {B : Matrix (Fin m) (Fin D) ℂ} (hP₀ : P₀ * P₀ = P₀)
+    (hr : LinearMap.range P.mulVecLin ⊓ LinearMap.ker B.mulVecLin ≤ LinearMap.range P₀.mulVecLin)
+    {Z : Matrix (Fin D) (Fin N) ℂ} (hPZ : P * Z = Z) (hBZ : B * Z = 0) : P₀ * Z = Z :=
+  proj_mul_eq_self_of_col_mem_range hP₀ fun j ↦ hr
+    ⟨⟨Z.col j, by rw [mulVecLin_apply, ← col_mul_eq_mulVec_col, hPZ]⟩,
+      by change B *ᵥ Z.col j = 0; rw [← col_mul_eq_mulVec_col, hBZ]; rfl⟩
+
+/-- **Orthogonal projection onto a complex vector subspace.** Every subspace
+\(S \subseteq \mathbb{C}^D\) is the column space of a Hermitian idempotent matrix
+\(P \in M_D(\mathbb{C})\) with \(P^\dagger = P\), \(P^2 = P\), and
+\(\operatorname{rank}(P) = \dim_{\mathbb{C}} S\). -/
+theorem exists_orthProj_onto_submodule (S : Submodule ℂ (Fin D → ℂ)) :
+    ∃ P : Mat, Pᴴ = P ∧ P * P = P ∧ P.rank = Module.finrank ℂ S ∧
+      LinearMap.range P.mulVecLin = S := by
+  obtain ⟨P, hP, hPidem, hPrange⟩ := Matrix.exists_isHermitian_idempotent_range_eq S
+  exact ⟨P, hP, hPidem, by rw [← finrank_range_mulVecLin, hPrange], hPrange⟩
+
+/-- Whether \(Z X = 0\) depends only on the range of \(X\). -/
+lemma mul_eq_zero_iff_of_range_eq {D : ℕ} {X Y : Matrix (Fin D) (Fin D) ℂ}
+    (h : LinearMap.range X.mulVecLin = LinearMap.range Y.mulVecLin)
+    (Z : Matrix (Fin D) (Fin D) ℂ) : Z * X = 0 ↔ Z * Y = 0 := by
+  have key (X : Matrix (Fin D) (Fin D) ℂ) :
+      Z * X = 0 ↔ LinearMap.range X.mulVecLin ≤ LinearMap.ker Z.mulVecLin := by
+    rw [LinearMap.range_le_ker_iff, ← mulVecLin_mul, ← mulVecLin_zero, mulVecLin_injective.eq_iff]
+  rw [key, key, h]
+
+/-- Whether \(Z X = X\) depends only on the range of \(X\). -/
+lemma mul_eq_self_iff_of_range_eq {D : ℕ} {X Y : Matrix (Fin D) (Fin D) ℂ}
+    (h : LinearMap.range X.mulVecLin = LinearMap.range Y.mulVecLin)
+    (Z : Matrix (Fin D) (Fin D) ℂ) : Z * X = X ↔ Z * Y = Y := by
+  simpa only [sub_mul, one_mul, sub_eq_zero] using mul_eq_zero_iff_of_range_eq h (Z - 1)
+
+section RangeAndKernelProjections
+
+variable {D : ℕ} {B P : Matrix (Fin D) (Fin D) ℂ}
+
+/-- If the range of \(P\) is the kernel of \(B\), then \(B P = 0\). -/
+lemma mul_eq_zero_of_range_eq_ker
+    (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) : B * P = 0 :=
+  mulVecLin_injective <| by rw [mulVecLin_mul, mulVecLin_zero, ← LinearMap.range_le_ker_iff, h]
+
+/-- An idempotent \(P\) onto the range of \(B\) satisfies \(P B = B\). -/
+lemma proj_mul_eq_self_of_range_eq (hP : P * P = P)
+    (h : LinearMap.range P.mulVecLin = LinearMap.range B.mulVecLin) : P * B = B :=
+  proj_mul_eq_self_of_col_mem_range hP fun j ↦ h ▸ ⟨Pi.single j 1, by ext a; simp⟩
+
+/-- An idempotent \(P\) onto the kernel of \(B\) fixes every \(Z\) with \(B Z = 0\). -/
+lemma proj_mul_eq_self_of_range_eq_ker (hP : P * P = P)
+    (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
+    {Z : Matrix (Fin D) (Fin D) ℂ} (hZ : B * Z = 0) : P * Z = Z :=
+  proj_mul_eq_self_of_col_mem_range hP fun j ↦ by
+    rw [h]; change B *ᵥ Z.col j = 0; rw [← col_mul_eq_mulVec_col, hZ]; rfl
+
+/-- If the range of the orthogonal projection \(P\) is the kernel of \(B\), then \(Z P = Z\)
+whenever \(Z B^\dagger = 0\). -/
+lemma mul_proj_eq_self_of_range_eq_ker (hPh : Pᴴ = P) (hP : P * P = P)
+    (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
+    {Z : Matrix (Fin D) (Fin D) ℂ} (hZ : Z * Bᴴ = 0) : Z * P = Z := by
+  simpa [conjTranspose_mul, hPh] using congrArg conjTranspose
+    (proj_mul_eq_self_of_range_eq_ker hP h (Z := Zᴴ)
+      (by simpa [conjTranspose_mul] using congrArg conjTranspose hZ))
+
+/-- If \(P Z = Z\) and \(Z\) has at least the rank of \(P\), then \(Z\) and \(P\) have the same
+range. -/
+lemma range_eq_of_mul_eq_self_of_rank_le {Z : Matrix (Fin D) (Fin D) ℂ} (h : P * Z = Z)
+    (hr : P.rank ≤ Z.rank) : LinearMap.range Z.mulVecLin = LinearMap.range P.mulVecLin := by
+  refine Submodule.eq_of_le_of_finrank_le ?_ (by simpa only [finrank_range_mulVecLin] using hr)
+  rw [← h, mulVecLin_mul]
+  exact LinearMap.range_comp_le_range _ _
+
+/-- If \(B P = 0\) and the ranks of \(B\) and \(P\) add up to at least \(D\), then the range of
+\(P\) is the kernel of \(B\). -/
+lemma range_eq_ker_of_mul_eq_zero (h : B * P = 0) (hr : D ≤ B.rank + P.rank) :
+    LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin := by
+  refine Submodule.eq_of_le_of_finrank_le ?_ ?_
+  · rw [LinearMap.range_le_ker_iff, ← mulVecLin_mul, h, mulVecLin_zero]
+  · have := rank_add_finrank_ker B
+    rw [finrank_range_mulVecLin]
+    omega
+
+/-- If the range of \(P\) is the kernel of \(B\), \(B Z = 0\) and \(Z\) has at least the rank of
+\(P\), then \(Z\) and \(P\) have the same range. -/
+lemma range_eq_of_range_eq_ker_of_rank_le
+    (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
+    {Z : Matrix (Fin D) (Fin D) ℂ} (hZ : B * Z = 0) (hr : P.rank ≤ Z.rank) :
+    LinearMap.range Z.mulVecLin = LinearMap.range P.mulVecLin := by
+  refine Submodule.eq_of_le_of_finrank_le ?_ (by simpa only [finrank_range_mulVecLin] using hr)
+  rw [h, LinearMap.range_le_ker_iff, ← mulVecLin_mul, hZ, mulVecLin_zero]
+
+/-- The kernel of \(Z \mapsto Z B\) depends only on the range of \(B\). -/
+lemma ker_mulRight_eq_of_range_eq (h : LinearMap.range P.mulVecLin = LinearMap.range B.mulVecLin) :
+    LinearMap.ker (LinearMap.mulRight ℂ P) = LinearMap.ker (LinearMap.mulRight ℂ B) :=
+  Submodule.ext fun Z ↦ mul_eq_zero_iff_of_range_eq h Z
+
+/-- Matrices with equal ranges have equal rank. -/
+lemma rank_eq_of_range_eq (h : LinearMap.range P.mulVecLin = LinearMap.range B.mulVecLin) :
+    P.rank = B.rank := by
+  rw [← finrank_range_mulVecLin, h, finrank_range_mulVecLin]
+
+/-- If the range of \(P\) is the kernel of \(B\), their ranks add up to the dimension. -/
+lemma rank_add_rank_of_range_eq_ker
+    (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) : B.rank + P.rank = D := by
+  rw [← finrank_range_mulVecLin P, h, Matrix.rank_add_finrank_ker]
+
+/-- If the Hermitian matrix \(P\) and \(B\) have the same range, then \(B^\dagger A = 0\) if and
+only if \(P A = 0\). -/
+lemma ker_mulLeft_conjTranspose_eq_of_range_eq (hP : Pᴴ = P)
+    (h : LinearMap.range P.mulVecLin = LinearMap.range B.mulVecLin) :
+    LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) = LinearMap.ker (LinearMap.mulLeft ℂ P) := by
+  ext A
+  simp only [LinearMap.mem_ker, LinearMap.mulLeft_apply]
+  rw [← conjTranspose_eq_zero (M := Bᴴ * A), ← conjTranspose_eq_zero (M := P * A),
+    conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hP,
+    mul_eq_zero_iff_of_range_eq h]
+
+end RangeAndKernelProjections
 
 /-- Two complex matrix subspaces exchanged by conjugate transpose have equal complex dimension. -/
 lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
@@ -652,24 +864,32 @@ lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fi
   have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
   have h3 := e.finrank_eq; rw [Complex.finrank_real_complex] at h1 h2; omega
 
+/-- In a space \(W\) closed under adjoints, the matrices with \(Z B^\dagger = 0\) and those with
+\(B Z = 0\) form spaces of equal dimension. -/
+lemma finrank_inf_ker_mulRight_conjTranspose {D : ℕ} {W : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (hW : ∀ Z ∈ W, Zᴴ ∈ W) (B : Matrix (Fin D) (Fin D) ℂ) :
+    Module.finrank ℂ (W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ) :
+        Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) =
+      Module.finrank ℂ (W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B) :
+        Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) :=
+  finrank_eq_of_conjTranspose_iff
+    (fun Z hZ ↦ ⟨hW Z hZ.1, by
+      change Zᴴ * Bᴴ = 0
+      rw [← conjTranspose_mul, show B * Z = 0 from hZ.2, conjTranspose_zero]⟩)
+    fun Z hZ ↦ ⟨hW Z hZ.1, by
+      change B * Zᴴ = 0
+      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)⟩
+
 /-- If \(A P = 0\) and \(\operatorname{rank}(A) = \operatorname{rank}(1 - P)\), then \(A\) is
 injective on \(\operatorname{ran}(1 - P)\). -/
 lemma inj_on_range_of_mul_proj_zero_rank {D : ℕ}
     {P A : Matrix (Fin D) (Fin D) ℂ} (hAP : A * P = 0) (hArank : A.rank = (1 - P).rank) :
     ∀ v ∈ LinearMap.range (1 - P).mulVecLin, A *ᵥ v = 0 → v = 0 := by
-  set Q : Matrix (Fin D) (Fin D) ℂ := 1 - P
-  have hAQ : A * Q = A := by simp [Q, Matrix.mul_sub, hAP]
-  let g := A.mulVecLin.domRestrict (LinearMap.range Q.mulVecLin)
-  have hgran : LinearMap.range g = LinearMap.range A.mulVecLin := by
-    ext y; exact ⟨by rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩,
-      by rintro ⟨v, rfl⟩; exact ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, by simp [g, mulVec_mulVec, hAQ]⟩⟩
-  have hgrn := LinearMap.finrank_range_add_finrank_ker g; rw [hgran] at hgrn
-  have hker_bot : LinearMap.ker g = ⊥ := Submodule.finrank_eq_zero.mp (by
-    rw [Matrix.finrank_range_mulVecLin A, Matrix.finrank_range_mulVecLin Q] at hgrn
-    omega)
   intro v hv hAv
-  have hm : (⟨v, hv⟩ : LinearMap.range Q.mulVecLin) ∈ LinearMap.ker g := hAv
-  rw [hker_bot, Submodule.mem_bot] at hm; exact congrArg Subtype.val hm
+  have h := rank_mul_add_finrank_range_inf_ker A (1 - P)
+  rw [Matrix.mul_sub, hAP, Matrix.mul_one, sub_zero, hArank, Nat.add_eq_left,
+    Submodule.finrank_eq_zero] at h
+  exact (Submodule.mem_bot ℂ).1 (h ▸ ⟨hv, hAv⟩)
 
 end Kraus
 

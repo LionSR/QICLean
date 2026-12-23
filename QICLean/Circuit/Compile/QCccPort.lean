@@ -79,7 +79,7 @@ end UnitaryDilationToQCcc
 
 section BoundedPortQCcc
 
-variable {N k d : ℕ} [NeZero d]
+variable {N k d : ℕ}
 
 /-- **Compiling a bounded ring protocol into one physical-port `QCcc` block.** Let `Φ` be a
 `B`-bounded depth-`T` protocol on `Geometry.ring N` (`N ≥ 2`, `B ≤ d ^ k`). Between any sitewise
@@ -87,7 +87,7 @@ wire codes `a, b` on `Geometry.portRing N (2 * k + 1)` and any environment wire 
 every site (for `k ≥ 1`, choosing `D` to exclude all port wires `(i, 0)` keeps every counted
 intersite gate on two `d`-dimensional ports), there exists a single `QCcc` block `Φ'` of depth
 at most `2 * k * T` intertwining `Φ` with the wire codes `a` and `b`. -/
-theorem IsBoundedProtocol.exists_portRing_isQCccBlock {X Z : Fin N → Type}
+theorem IsBoundedProtocol.exists_portRing_isQCccBlock [NeZero d] {X Z : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] {B T : ℕ}
     (hN : 2 ≤ N) (hB : B ≤ d ^ k)

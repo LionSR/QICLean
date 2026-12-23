@@ -66,26 +66,6 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Auxiliary two-shot orthogonality and left-kernel squeeze lemmas -/
 
-private lemma ker_mulLeft_conjTranspose_eq_proj_fifteen {B P' : Mat8}
-    (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
-    (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
-    LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) = LinearMap.ker (LinearMap.mulLeft ℂ P') := by
-  ext A; simp only [LinearMap.mem_ker, LinearMap.mulLeft_apply]; constructor
-  · intro hBhA; ext i j
-    obtain ⟨v, hv⟩ : P'.col i ∈ LinearMap.range B.mulVecLin :=
-      hP'range ▸ ⟨Pi.single i 1, by ext a; simp⟩
-    have h1 : (P' * A) i j = dotProduct (star (P'.col i)) (A.col j) := by
-      simp [Matrix.mul_apply, dotProduct, col_apply,
-        fun k ↦ by simpa [conjTranspose_apply] using congrFun (congrFun hP'h.symm i) k]
-    rw [h1, ← hv, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
-      show Bᴴ *ᵥ A.col j = 0 by rw [← col_mul_eq_mulVec_col, hBhA]; rfl, dotProduct_zero]; rfl
-  · intro hPA
-    have hBhP : Bᴴ * P' = Bᴴ := by
-      simpa only [conjTranspose_mul, hP'h] using congrArg conjTranspose
-        (proj_mul_eq_self_of_col_mem_range hP'idem fun b ↦
-          hP'range.symm ▸ ⟨Pi.single b 1, by ext c; simp⟩)
-    rw [← hBhP, mul_assoc, hPA, mul_zero]
-
 private lemma leftKernel_squeeze_of_rank_four_fifteen {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K))
@@ -107,16 +87,12 @@ private lemma leftKernel_squeeze_of_rank_four_fifteen {ι : Type*} [Fintype ι]
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) = 4 := by
   intro W V
   change Module.finrank ℂ W = 33 at hW33
-  have hP4 : P.rank = 4 := by
-    have hrn := Matrix.rank_add_finrank_ker B
-    rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    omega
-  have hP'4 : P'.rank = 4 := by
-    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB4]
+  have hP4 : P.rank = 4 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
+  have hP'4 : P'.rank = 4 := (rank_eq_of_range_eq hP'range).trans hB4
   have hKP'_le4 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat8) ≤ 4 :=
     finrank_leftKernel_le_four_of_twoShot_eq_eight K hPI hbit hP'h hP'idem hP'4
-  have hVB_eq := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem hP'range
+  have hVB_eq := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'range
   rw [hB4] at hVB_eq
   change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat8) +
     krausRank K = _ at hVB_eq
@@ -127,9 +103,7 @@ private lemma leftKernel_squeeze_of_rank_four_fifteen {ι : Type*} [Fintype ι]
       Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat8) :=
     Submodule.finrank_mono hBW_le_VB
   have hPZ_of_BZ : ∀ Z : Mat8, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
-    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
-      rw [hPrange]; change B *ᵥ Z.col j = 0
-      rw [← mulVec_single_one Z j, mulVec_mulVec, hBZ, zero_mulVec]
+    proj_mul_eq_self_of_range_eq_ker hPidem hPrange hBZ
   have hKB_le12 : Module.finrank ℂ (W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat8) ≤
       12 := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := (1 : Mat8)) (t := 2)
@@ -175,7 +149,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     let W := (Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)
     let V := (Matrix.traceBilinForm (Fin 8)).orthogonal (conjKrausSpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     let KB : Submodule ℂ Mat8 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B)
     Module.finrank ℂ W = 33 ∧ krausRank K = 15 ∧
@@ -205,10 +179,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
     have := two_mul_sub_one_le_krausRank_of_isPositivityImproving K hPI; omega
   have hW_eq33 : Module.finrank ℂ W = 33 := by change Module.finrank ℂ W + _ ≤ 48 at h48; omega
   have hr_eq15 : krausRank K = 15 := by change Module.finrank ℂ W + _ ≤ 48 at h48; omega
-  have hP4 : P.rank = 4 := by
-    have hrn := Matrix.rank_add_finrank_ker B
-    rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    omega
+  have hP4 : P.rank = 4 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
   set Q : Mat8 := 1 - P
   have hQ4 : Q.rank = 4 := by rw [rank_one_sub_idem hPidem, hP4]
   obtain ⟨hBW_eq_VB, hBW21, hKB12, hKP'4⟩ := leftKernel_squeeze_of_rank_four_fifteen
@@ -223,27 +194,21 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
     set Q' : Mat8 := 1 - P'
     have hQ'h : Q'ᴴ = Q' := by simp [Q', hP'h]
     have hQ'idem : Q' * Q' = Q' := by simp [Q', mul_sub, sub_mul, hP'idem]
-    have hP'4 : P'.rank = 4 := by
-      rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB4]
+    have hP'4 : P'.rank = 4 := (rank_eq_of_range_eq hP'range).trans hB4
     have hQ'4 : Q'.rank = 4 := by rw [rank_one_sub_idem hP'idem, hP'4]
     have hQ'D : Q' * D = D := by simp [Q', sub_mul, show P' * D = 0 from hP'D]
     have hD_ge4 : 4 ≤ D.rank :=
       four_le_rank_of_mem_wordSpan_one_of_twoShot (le_refl 8) K hPI hbit _ hD hDne
     have hD4 : D.rank = 4 := le_antisymm ((hQ'D ▸ rank_mul_le_left Q' D).trans_eq hQ'4) hD_ge4
     have hQ'range : LinearMap.range Q'.mulVecLin = LinearMap.range D.mulVecLin :=
-      (Submodule.eq_of_le_of_finrank_eq
-        (by rintro _ ⟨v, rfl⟩; exact ⟨D *ᵥ v, by
-              change Q' *ᵥ (D *ᵥ v) = D *ᵥ v; rw [mulVec_mulVec, hQ'D]⟩)
-        (by simp only [Matrix.finrank_range_mulVecLin]; omega)).symm
+      (range_eq_of_mul_eq_self_of_rank_le hQ'D (hQ'4.trans hD4.symm).le).symm
     obtain ⟨PD, _, hPDidem, _, hPDrange⟩ :=
       exists_orthProj_onto_submodule (LinearMap.ker D.mulVecLin)
     exact (leftKernel_squeeze_of_rank_four_fifteen K hPI hbit hW_eq33 hr_eq15 hD hD4
       hPDidem hPDrange hQ'h hQ'idem hQ'range).2.2.2
   -- Filtration bounds on W_P, U', and Q W Q
   have hPZ_of_BZ : ∀ Z : Mat8, B * Z = 0 → P * Z = Z := fun Z hBZ ↦
-    proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
-      rw [hPrange]; change B *ᵥ Z.col j = 0
-      rw [← mulVec_single_one Z j, mulVec_mulVec, hBZ, zero_mulVec]
+    proj_mul_eq_self_of_range_eq_ker hPidem hPrange hBZ
   have hWP_le4 : Module.finrank ℂ (projSupportedSubmodule W P) ≤ 4 := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := P) (t := 2)
       (U := projSupportedSubmodule W P)
@@ -258,35 +223,11 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
       (show Qᴴ = Q by simp [Q, hPh])
     change Q.rank ^ 2 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + (Q.rank - 2) ^ 2 at h
     rw [hQ4] at h; omega
-  set KBadj : Submodule ℂ Mat8 := W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ)
-  have hKBadj12 : Module.finrank ℂ KBadj = 12 := hKB12 ▸ finrank_eq_of_conjTranspose_iff
-    (fun Z hZ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1, by
-      change Zᴴ * Bᴴ = 0; rw [← conjTranspose_mul, show B * Z = 0 from hZ.2, conjTranspose_zero]⟩)
-    (fun Z hZ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hZ.1, by
-      change B * Zᴴ = 0
-      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)⟩)
-  have hZP_of_adj : ∀ Z ∈ KBadj, Z * P = Z := fun Z hZ ↦ by
-    have hBZh : B * Zᴴ = 0 := by
-      simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)
-    simpa only [conjTranspose_mul, conjTranspose_conjTranspose, hPh] using
-      congrArg conjTranspose (hPZ_of_BZ Zᴴ hBZh)
-  have hKBadj_le_W₀ : KBadj ≤ W₀ := fun Z hZ ↦ ⟨⟨Z, hZ.1⟩, by
-    change Q * Z * Q = 0; rw [mul_assoc, show Z * Q = 0 by simp [Q, mul_sub, hZP_of_adj Z hZ],
-      mul_zero], rfl⟩
-  have hU'_WP : 12 ≤ Module.finrank ℂ U' + Module.finrank ℂ (projSupportedSubmodule W P) := by
-    have hrn := finrank_map_add_inf_ker KBadj (LinearMap.mulLeft ℂ Q)
-    have hran_le : Module.finrank ℂ (KBadj.map (LinearMap.mulLeft ℂ Q)) ≤ Module.finrank ℂ U' :=
-      Submodule.finrank_mono fun _ ⟨Z, hZ, hEq⟩ ↦ ⟨Z, hKBadj_le_W₀ hZ, hEq⟩
-    have hker_le : Module.finrank ℂ (KBadj ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Q) :
-        Submodule ℂ Mat8) ≤ Module.finrank ℂ (projSupportedSubmodule W P) :=
-      Submodule.finrank_mono fun Z ⟨hZ, hQZ⟩ ↦ ⟨hZ.1, by
-        have h1 : (1 - P) * Z = 0 := hQZ; rw [sub_mul, one_mul, sub_eq_zero] at h1; exact h1.symm,
-        hZP_of_adj Z hZ⟩
-    omega
-  obtain ⟨hdimW, _, _, _, _, _, _⟩ :=
-    finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration K hPI hB hPh hPidem hPrange
+  obtain ⟨-, -, hdimW, hU'_WP⟩ := finrank_eq_projCompress_filtration (W := W)
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hPh hPidem hPrange
   change Module.finrank ℂ W = Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) +
     Module.finrank ℂ U' + Module.finrank ℂ KB at hdimW
+  change Module.finrank ℂ KB ≤ Module.finrank ℂ U' + _ at hU'_WP
   -- Rank-3 right-projection forcing and right-kernel bounds
   have hAP_ge3 : ∀ A ∈ wordSpan K 1, A * P ≠ 0 → 3 ≤ (A * P).rank := fun A hA hAPne ↦ by
     by_contra hlt
@@ -359,7 +300,7 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_left
     exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
   have hKP'4 := (exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim K hPI hbit (by omega)
     hB hB4 hPh hPidem hPrange hP'h hP'idem hP'range).2.2.2.2.2.1
-  rw [← ker_mulLeft_conjTranspose_eq_proj_fifteen hP'h hP'idem hP'range] at hKP'4; omega
+  rw [← ker_mulLeft_conjTranspose_eq_of_range_eq hP'h hP'range] at hKP'4; omega
 
 end Kraus
 

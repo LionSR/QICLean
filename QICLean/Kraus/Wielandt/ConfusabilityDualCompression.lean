@@ -491,31 +491,10 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
     have h1 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     have h2 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K'
     omega
-  have hconf_mem : ∀ X ∈ confusabilitySpan K, Rᴴ * X * R ∈ confusabilitySpan K' := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨p, rfl⟩ := hx
-        have heq : Rᴴ * confusabilityKraus K p * R = confusabilityKraus K' p := by
-          simp [confusabilityKraus, K', Matrix.conjTranspose_mul, Matrix.mul_assoc]
-        exact heq ▸ Submodule.subset_span ⟨p, rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
+  have hconf_mem : ∀ X ∈ confusabilitySpan K, Rᴴ * X * R ∈ confusabilitySpan K' :=
+    fun _ ↦ conjTranspose_mul_mul_mem_confusabilitySpan K R
   have hconf_mem' : ∀ X ∈ confusabilitySpan K', Sᴴ * X * S ∈ confusabilitySpan K := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨p, rfl⟩ := hx
-        have heq : Sᴴ * confusabilityKraus K' p * S = confusabilityKraus K p := by
-          simp only [confusabilityKraus, K', Matrix.conjTranspose_mul, hRh, hSh, Matrix.mul_assoc]
-          rw [← Matrix.mul_assoc S R, hSR, Matrix.one_mul, hRS, Matrix.mul_one]
-        exact heq ▸ Submodule.subset_span ⟨p, rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
+    simpa [K', Matrix.mul_assoc, hRS] using conjTranspose_mul_mul_mem_confusabilitySpan K' S hX
   have hbit_iff : ∀ k : ℕ,
       HasKShotZeroErrorBit k (mapLM K') ↔ HasKShotZeroErrorBit k (mapLM K) := fun k ↦ by
     rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow,

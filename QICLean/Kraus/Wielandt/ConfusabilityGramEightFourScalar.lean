@@ -312,14 +312,11 @@ theorem not_scalar_pauli_hermitian_middle_of_eq_eight_four {Ksub : Submodule ℂ
     (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 1 ∈ Ksub)
     (hA₂ : stackMat4 M N ∈ Ksub) (hA₃ : stackMat4 L M ∈ Ksub)
     (hli : LinearIndependent ℂ ![stackMat4 1 0, stackMat4 0 1, stackMat4 M N, stackMat4 L M])
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     (hLtr : L.trace = 0) (hMtr : M.trace = 0) (hNtr : N.trace = 0)
     (hli_LMN : LinearIndependent ℂ ![L, M, N]) (hMh : Mᴴ = M) : False := by
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  set T : Submodule ℂ Mat4 := gramSpan Ksub
   have hMh' : M.IsHermitian := hMh
   let U : Mat4 := hMh'.eigenvectorUnitary
   have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hMh'.eigenvectorUnitary.property
@@ -339,23 +336,12 @@ theorem not_scalar_pauli_hermitian_middle_of_eq_eight_four {Ksub : Submodule ℂ
   have hT₁_le4 : Module.finrank ℂ T₁ ≤ 4 := (Submodule.finrank_map_le _ _).trans hT4
   have hT₁_no2 : ∀ X ∈ T₁, X ≠ 0 → 3 ≤ X.rank := by
     rintro _ ⟨X, hXT, rfl⟩ hne
-    have hXne : X ≠ 0 := fun h0 ↦ hne (by change Uᴴ * X * U = 0; rw [h0, mul_zero, zero_mul])
-    have hrk : (Uᴴ * X * U).rank = X.rank := le_antisymm
-      ((rank_mul_le_left (Uᴴ * X) U).trans (rank_mul_le_right Uᴴ X))
-      (by conv_lhs => rw [show X = U * (Uᴴ * X * U) * Uᴴ from
-            calc X = (U * Uᴴ) * X * (U * Uᴴ) := by rw [hUUh, one_mul, mul_one]
-              _ = U * (Uᴴ * X * U) * Uᴴ := by simp only [mul_assoc]]
-          exact (rank_mul_le_left _ Uᴴ).trans (rank_mul_le_right U _))
-    change 3 ≤ (Uᴴ * X * U).rank; rw [hrk]; exact hTno2 X hXT hXne
+    change 3 ≤ (Uᴴ * X * U).rank
+    rw [rank_mul_mul_eq_of_mul_eq_one hUUh hUUh]
+    exact hTno2 X hXT fun h0 ↦ hne (by rw [h0, map_zero])
   have hT₁_adj : ∀ X ∈ T₁, Xᴴ ∈ T₁ := by
     rintro _ ⟨X, hXT, rfl⟩
-    have hXadj : Xᴴ ∈ T := by
-      induction hXT using Submodule.span_induction with
-      | mem _ hx => obtain ⟨A, hA, B, hB, rfl⟩ := hx
-                    exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-      | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+    have hXadj : Xᴴ ∈ T := conjTranspose_mem_gramSpan hXT
     exact ⟨Xᴴ, hXadj, by
       change Uᴴ * Xᴴ * U = (Uᴴ * X * U)ᴴ; simp [conjTranspose_mul, mul_assoc]⟩
   have hgram : ∀ U₁ V₁ U₂ V₂ : Mat4, stackMat4 U₁ V₁ ∈ Ksub →
@@ -447,10 +433,8 @@ dimension at most \(4\) avoiding ranks \(1\) and \(2\). -/
 theorem not_scalar_gramSpan_eq_four_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hdim : 4 ≤ Module.finrank ℂ Ksub) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 1 ∈ Ksub)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) : False := by
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) : False := by
   obtain ⟨L, M, N, _, _, _, hLtr, hMtr, hNtr, hli_LMN, hA₂, hA₃, hli⟩ :=
     exists_pauli_normalized_of_scalar_gramSpan_eq_four hdim hrank hA₀ hA₁ hT4 hTno2
   obtain ⟨K', L', M', N', hK'rk, hK'gram, hA₀', hA₁', hA₂', hA₃', hli',
@@ -458,7 +442,7 @@ theorem not_scalar_gramSpan_eq_four_of_eq_eight_four {Ksub : Submodule ℂ Mat84
     exists_hermitian_middle_of_pauli_normalized hrank hA₀ hA₁ hA₂ hA₃ hli hT4
       hLtr hMtr hNtr hli_LMN
   exact not_scalar_pauli_hermitian_middle_of_eq_eight_four hK'rk hA₀' hA₁' hA₂' hA₃' hli'
-    (hK'gram.symm ▸ hT4) (fun X hX hne ↦ hTno2 X (hK'gram ▸ hX) hne)
+    (by rwa [hK'gram]) (by rwa [hK'gram])
     hL'tr hM'tr hN'tr hli_LMN' hM'h
 
 /-- **Simultaneous-diagonalization transport of an orthogonal pair in
@@ -473,18 +457,15 @@ satisfying \(M^\dagger (A_0^\dagger A_0) M = I_4\) and
 \(M^\dagger (A_1^\dagger A_1) M = \operatorname{diag}(p_j^2)\). -/
 theorem exists_simulDiag_transport_of_orthogonal_pair {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {A₀ A₁ : Mat84} (hA₀ : A₀ ∈ Ksub) (hA₁ : A₁ ∈ Ksub) (hA₀ne : A₀ ≠ 0) (hA₁ne : A₁ ≠ 0)
     (hA₀₁ : A₀ᴴ * A₁ = 0) :
     ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ, ∃ M : Mat4,
       Module.finrank ℂ K' = Module.finrank ℂ Ksub ∧
       (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Module.finrank ℂ
-        (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) ≤ 4 ∧
-      (∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+      Module.finrank ℂ (gramSpan K') ≤ 4 ∧
+      (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧
       stackMat4 1 0 ∈ K' ∧
@@ -531,14 +512,9 @@ theorem exists_simulDiag_transport_of_orthogonal_pair {Ksub : Submodule ℂ Mat8
       LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hφ_inj h)]
   have hK'rank : ∀ A ∈ K', A ≠ 0 → A.rank = 4 := by
     rintro _ ⟨A, hAK, rfl⟩ hne
-    have hAne : A ≠ 0 := fun h0 ↦ hne (by simp [φ, h0])
-    have hrk : (Ublkᴴ * (A * M)).rank = A.rank := le_antisymm
-      ((rank_mul_le_right Ublkᴴ (A * M)).trans (rank_mul_le_left A M))
-      (by conv_lhs => rw [show A = Ublk * (Ublkᴴ * (A * M)) * Minv by
-            rw [← Matrix.mul_assoc Ublk Ublkᴴ, hUblk_Ublkh, Matrix.one_mul,
-              Matrix.mul_assoc, hMMinv, Matrix.mul_one]]
-          exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Ublk _))
-    change (Ublkᴴ * (A * M)).rank = 4; rw [hrk]; exact hrank A hAK hAne
+    change (Ublkᴴ * (A * M)).rank = 4
+    rw [← Matrix.mul_assoc, rank_mul_mul_eq_of_mul_eq_one hUblk_Ublkh hMMinv]
+    exact hrank A hAK fun h0 ↦ hne (by rw [h0, map_zero])
   have hC₁₀ : C₁ᴴ * C₀ = 0 := by
     simpa only [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_zero]
       using congrArg conjTranspose hC₀₁
@@ -555,37 +531,21 @@ theorem exists_simulDiag_transport_of_orthogonal_pair {Ksub : Submodule ℂ Mat8
   have hA₁' : stackMat4 0 P ∈ K' := ⟨A₁, hA₁, by
     change Ublkᴴ * C₁ = stackMat4 0 P
     rw [hUblk_C, hC₀₁, hC₁_bot]⟩
-  have hT'_eq : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B} =
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}).map
-        (rectTwoSidedMul Mᴴ M) := by
-    have hmul : ∀ A B : Mat84, (Ublkᴴ * (A * M))ᴴ * (Ublkᴴ * (B * M)) = Mᴴ * (Aᴴ * B) * M := by
-      intro A B
-      calc (Ublkᴴ * (A * M))ᴴ * (Ublkᴴ * (B * M))
-          = Mᴴ * Aᴴ * (Ublk * Ublkᴴ) * B * M := by
+  have hT'_eq : gramSpan K' = (gramSpan Ksub).map (rectTwoSidedMul Mᴴ M) :=
+    gramSpan_map φ (rectTwoSidedMul Mᴴ M) (fun A B ↦ by
+      change (Ublkᴴ * (A * M))ᴴ * (Ublkᴴ * (B * M)) = Mᴴ * (Aᴴ * B) * M
+      calc (Ublkᴴ * (A * M))ᴴ * (Ublkᴴ * (B * M)) = Mᴴ * Aᴴ * (Ublk * Ublkᴴ) * B * M := by
             simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
         _ = Mᴴ * (Aᴴ * B) * M := by
-            rw [hUblk_Ublkh, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    rw [Submodule.map_span]; congr 1; ext X; constructor
-    · rintro ⟨_, ⟨A, hA, rfl⟩, _, ⟨B, hB, rfl⟩, rfl⟩
-      exact ⟨Aᴴ * B, ⟨A, hA, B, hB, rfl⟩, (hmul A B).symm⟩
-    · rintro ⟨_, ⟨A, hA, B, hB, rfl⟩, rfl⟩
-      exact ⟨φ A, ⟨A, hA, rfl⟩, φ B, ⟨B, hB, rfl⟩, (hmul A B).symm⟩
-  have hT'4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) ≤ 4 := by
+            rw [hUblk_Ublkh, Matrix.mul_one]; simp only [Matrix.mul_assoc]) Ksub
+  have hT'4 : Module.finrank ℂ (gramSpan K') ≤ 4 := by
     rw [hT'_eq]; exact (Submodule.finrank_map_le _ _).trans hT4
-  have hT'no2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank := by
+  have hT'no2 : ∀ X ∈ gramSpan K', X ≠ 0 → 3 ≤ X.rank := by
     rw [hT'_eq]; rintro _ ⟨X, hXT, rfl⟩ hne
-    have hXne : X ≠ 0 := fun h0 ↦ hne (by change Mᴴ * X * M = 0; rw [h0, mul_zero, zero_mul])
-    have hMinvh' : Minvᴴ * Mᴴ = 1 :=
-      mul_eq_one_comm.mp (by simpa [conjTranspose_mul] using congrArg conjTranspose hMinvM)
-    have hrk : (Mᴴ * X * M).rank = X.rank := le_antisymm
-      ((rank_mul_le_left (Mᴴ * X) M).trans (rank_mul_le_right Mᴴ X))
-      (by conv_lhs => rw [show X = Minvᴴ * (Mᴴ * X * M) * Minv from
-            calc X = (Minvᴴ * Mᴴ) * X * (M * Minv) := by rw [hMinvh', hMMinv, one_mul, mul_one]
-              _ = Minvᴴ * (Mᴴ * X * M) * Minv := by simp only [mul_assoc]]
-          exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Minvᴴ _))
-    change 3 ≤ (Mᴴ * X * M).rank; rw [hrk]; exact hTno2 X hXT hXne
+    have hMinvh : Minvᴴ * Mᴴ = 1 := by rw [← conjTranspose_mul, hMMinv, conjTranspose_one]
+    change 3 ≤ (Mᴴ * X * M).rank
+    rw [rank_mul_mul_eq_of_mul_eq_one hMinvh hMMinv]
+    exact hTno2 X hXT fun h0 ↦ hne (by rw [h0, map_zero])
   have hM0 : Mᴴ * (A₀ᴴ * A₀) * M = 1 := by
     simpa only [C₀, conjTranspose_mul, Matrix.mul_assoc] using hC₀₀
   have hM1 : Mᴴ * (A₁ᴴ * A₁) * M = diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ) := by
@@ -599,10 +559,8 @@ and \(2\), can contain nonzero orthogonal matrices \(A_0, A_1 \in K\) (\(A_0^\da
 with proportional Gram matrices \(A_1^\dagger A_1 = c \, A_0^\dagger A_0\). -/
 theorem not_scalar_orthPair_gramSpan_le_four_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hdim : 4 ≤ Module.finrank ℂ Ksub) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {A₀ A₁ : Mat84} (hA₀ : A₀ ∈ Ksub) (hA₁ : A₁ ∈ Ksub) (hA₀ne : A₀ ≠ 0) (hA₁ne : A₁ ≠ 0)
     (hA₀₁ : A₀ᴴ * A₁ = 0) {c : ℂ} (hprop : A₁ᴴ * A₁ = c • (A₀ᴴ * A₀)) : False := by
   obtain ⟨K', p, M, hK'dim, hK'rank, hT'4, hT'no2, hp_pos, hA₀', hA₁', hM0, hM1⟩ :=

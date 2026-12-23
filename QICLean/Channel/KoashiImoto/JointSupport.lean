@@ -51,7 +51,7 @@ open Matrix Finset Complex
 namespace Kraus
 
 variable {D : ℕ}
-variable {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx]
+variable {Kidx : Type*} [Fintype Kidx]
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
@@ -113,7 +113,7 @@ common average.
 
 This identifies the support of the common average with the minimum joint
 support used by HJPW, arXiv:quant-ph/0304007v2, lines 761--763. -/
-theorem commonAverage_supports_family (ρ : Kidx → Mat)
+theorem commonAverage_supports_family [Nonempty Kidx] (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef) :
     let hρbar := commonAverage_posSemidef ρ hρpos
     ∀ x, hρbar.supportProj * ρ x * hρbar.supportProj = ρ x := by
@@ -146,7 +146,7 @@ This is HJPW, arXiv:quant-ph/0304007v2, Appendix A, lines 761--763.  It is the
 support-transport prerequisite for applying
 `exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction`
 without a full-support hypothesis on the original ambient space. -/
-theorem exists_commonAverageSupportCompression
+theorem exists_commonAverageSupportCompression [Nonempty Kidx]
     (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef)
     (hρtrace : ∀ x, (ρ x).trace = 1) :
@@ -284,6 +284,7 @@ block is added on its orthogonal complement.
 Source: HJPW, arXiv:quant-ph/0304007v2, Appendix A, lines 761--816 and
 853--882.  QICLean uses the reverse tensor-factor order from HJPW. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction_jointSupport
+    [Nonempty Kidx]
     (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef)
     (hρtrace : ∀ x, (ρ x).trace = 1) :

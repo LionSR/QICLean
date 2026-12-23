@@ -158,6 +158,7 @@ theorem HasComplementaryFixedPointGap.block {A : ι → Matrix (Fin D) (Fin D) �
       hPrim ρ hP.fixedPoint_psd hP.fixedPoint_ne_zero hFix
   exact ⟨hTP, hP.fixedPoint_ne_zero, hP.fixedPoint_psd, hFix, hGap⟩
 
+omit [NeZero D] in
 /-- A bijective relabelling of the index set keeps a complementary fixed-point gap with
 the same fixed point, since the normalization and the transfer map are unchanged.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b),

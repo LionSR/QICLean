@@ -254,12 +254,9 @@ linearly independent in \(K\). -/
 theorem exists_pauli_normalized_of_scalar_gramSpan_eq_four {Ksub : Submodule ℂ Mat84}
     (hdim : 4 ≤ Module.finrank ℂ Ksub) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 1 ∈ Ksub)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
-    let T : Submodule ℂ Mat4 :=
-      Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
+    let T : Submodule ℂ Mat4 := gramSpan Ksub
     ∃ L M N : Mat4, L ∈ T ∧ M ∈ T ∧ N ∈ T ∧
       L.trace = 0 ∧ M.trace = 0 ∧ N.trace = 0 ∧
       LinearIndependent ℂ ![L, M, N] ∧

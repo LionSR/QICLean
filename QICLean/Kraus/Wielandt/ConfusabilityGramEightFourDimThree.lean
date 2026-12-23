@@ -129,13 +129,10 @@ avoids ranks \(1\) and \(2\), satisfies \(\dim_{\mathbb{C}} T \ge 4\). -/
 theorem four_le_finrank_gramSpan_of_eq_eight_four
     {Ksub : Submodule ℂ Mat84} (hdim : 4 ≤ Module.finrank ℂ Ksub)
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
-    4 ≤ Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) := by
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
+    4 ≤ Module.finrank ℂ (gramSpan Ksub) := by
   by_contra hlt
-  set T : Submodule ℂ Mat4 :=
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  set T : Submodule ℂ Mat4 := gramSpan Ksub
   have hT3 : Module.finrank ℂ T ≤ 3 := by omega
   let bK := Module.finBasis ℂ Ksub
   let emb : Fin 4 → Fin (Module.finrank ℂ Ksub) := fun j ↦ ⟨j.val, by omega⟩
@@ -147,7 +144,7 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
   have hK4_le : K4 ≤ Ksub :=
     Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK (emb j)).property)
   have hK4_dim : Module.finrank ℂ K4 = 4 := by rw [finrank_span_eq_card hK4_li, Fintype.card_fin]
-  have hT4_le : Submodule.span ℂ {X : Mat4 | ∃ A ∈ K4, ∃ B ∈ K4, X = Aᴴ * B} ≤ T :=
+  have hT4_le : gramSpan K4 ≤ T :=
     Submodule.span_mono
       (by rintro _ ⟨A, hA, B, hB, rfl⟩; exact ⟨A, hK4_le hA, B, hK4_le hB, rfl⟩)
   obtain ⟨A₀, hA₀4, A₁, hA₁4, hA₀ne, hA₁ne, hA₀₁⟩ :=
@@ -184,28 +181,15 @@ theorem four_le_finrank_gramSpan_of_eq_eight_four
   have hT'_dim : Module.finrank ℂ T' ≤ 3 := (Submodule.finrank_map_le _ _).trans hT3
   have hT'_adj : ∀ X ∈ T', Xᴴ ∈ T' := by
     rintro _ ⟨X, hXT, rfl⟩
-    have hXadj : Xᴴ ∈ T := by
-      induction hXT using Submodule.span_induction with
-      | mem _ hx => obtain ⟨A, hA, B, hB, rfl⟩ := hx
-                    exact Submodule.subset_span ⟨B, hB, A, hA, by simp [conjTranspose_mul]⟩
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact T.add_mem h1 h2
-      | smul _ _ _ h1 => rw [conjTranspose_smul]; exact T.smul_mem _ h1
+    have hXadj : Xᴴ ∈ T := conjTranspose_mem_gramSpan hXT
     exact ⟨Xᴴ, hXadj, by
       change Mᴴ * Xᴴ * M = (Mᴴ * X * M)ᴴ; simp [conjTranspose_mul, mul_assoc]⟩
   have hT'_no2 : ∀ X ∈ T', X ≠ 0 → 3 ≤ X.rank := by
     rintro _ ⟨X, hXT, rfl⟩ hne
-    have hXne : X ≠ 0 := fun h0 ↦ hne (by change Mᴴ * X * M = 0; rw [h0, mul_zero, zero_mul])
-    have hMinvh : Mᴴ * Minvᴴ = 1 := by
-      simpa [conjTranspose_mul] using congrArg conjTranspose hMinvM
-    have hMinvh' : Minvᴴ * Mᴴ = 1 := mul_eq_one_comm.mp hMinvh
-    have hrk : (Mᴴ * X * M).rank = X.rank := le_antisymm
-      ((rank_mul_le_left (Mᴴ * X) M).trans (rank_mul_le_right Mᴴ X))
-      (by have hXeq : X = Minvᴴ * (Mᴴ * X * M) * Minv := by
-            simp only [mul_assoc, ← mul_assoc Minvᴴ Mᴴ, hMinvh', one_mul, hMMinv, mul_one]
-          conv_lhs => rw [hXeq]
-          exact (rank_mul_le_left _ Minv).trans (rank_mul_le_right Minvᴴ _))
-    change 3 ≤ (Mᴴ * X * M).rank; rw [hrk]; exact hTno2 X hXT hXne
+    have hMinvh : Minvᴴ * Mᴴ = 1 := by rw [← conjTranspose_mul, hMMinv, conjTranspose_one]
+    change 3 ≤ (Mᴴ * X * M).rank
+    rw [rank_mul_mul_eq_of_mul_eq_one hMinvh hMMinv]
+    exact hTno2 X hXT fun h0 ↦ hne (by rw [h0, map_zero])
   have hmemT' : ∀ A ∈ K4, ∀ B ∈ K4, (A * M)ᴴ * (B * M) ∈ T' := fun A hA B hB ↦
     ⟨Aᴴ * B, Submodule.subset_span ⟨A, hK4_le hA, B, hK4_le hB, rfl⟩, by
       change Mᴴ * (Aᴴ * B) * M = (A * M)ᴴ * (B * M)

@@ -100,7 +100,7 @@ theorem exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim
     (hPDrange : LinearMap.range PD.mulVecLin = LinearMap.ker D.mulVecLin) :
     let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
     let V := (Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - PD) (1 - PD)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - PD) (1 - PD))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - PD))
     let KD : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ D)
     let KDadj : Submodule ℂ Mat6 := W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Dᴴ)
@@ -129,14 +129,11 @@ theorem exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim
   have hD3 : D.rank = 3 :=
     le_antisymm ((hR''D ▸ rank_mul_le_left R'' D).trans_eq hR''3) (hno2 D hD hDne)
   have hDrange : LinearMap.range D.mulVecLin = LinearMap.range R''.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_eq
-      (by rintro _ ⟨v, rfl⟩; exact ⟨D *ᵥ v, by
-            change R'' *ᵥ (D *ᵥ v) = D *ᵥ v; rw [mulVec_mulVec, hR''D]⟩)
-      (by simp only [Matrix.finrank_range_mulVecLin, hD3, hR''3])
+    range_eq_of_mul_eq_self_of_rank_le hR''D (hR''3.trans hD3.symm).le
   have hKR''_le3 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R'') : Submodule ℂ Mat6) ≤ 3 :=
     finrank_leftKernel_le_three_of_eq_six_of_krausRank_eq_eleven K hPI hr11 hR''h hR''3
-  have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hR''h hR''idem hDrange.symm
+  have hident := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hR''h hDrange.symm
   change Module.finrank ℂ (V ⊓ LinearMap.range (LinearMap.mulLeft ℂ D) : Submodule ℂ Mat6) +
     krausRank K = D.rank * 6 + Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ R'') : Submodule ℂ Mat6) at hident
@@ -167,7 +164,7 @@ theorem exactStruct_of_mem_leftKernel_of_eq_six_of_fourteen_le_codim
   obtain ⟨_, _, _, _, _, hKPD2, _, _, _, hKD4, hU'4, hDW_eq, hDW10, hKR''3, hQ6, hW₀eq,
     hdisj⟩ := exactStruct_of_eq_six_of_fourteen_le_codim K hPI hW14
       hZDKD.1 hZD3 hD hDne hZDKD.2 hPDh hPDidem hPDrange hP₂h hP₂idem hP₂range
-      hR''h hR''idem hDrange.symm
+      hR''h hDrange.symm
   exact ⟨hD3, hDrange, ⟨ZD, hZDKD.1, hZD3, hZDKD.2⟩, hKPD2, hQ6, hU'4, hKD4, hDW_eq, hDW10,
     hKR''3, hW₀eq, hdisj⟩
 
@@ -225,7 +222,7 @@ theorem finrank_dualLeftKernel_eq_three_and_inherit_of_eq_six_of_fourteen_le_cod
   obtain ⟨_, _, _, _, hB3, _, _, _, _, _, _, _, _, hKP'3, _, _, _⟩ :=
     exactStruct_of_eq_six_of_fourteen_le_codim K hPI hW14
       hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range
-      hP'h hP'idem hP'range
+      hP'h hP'range
   have hP'3 : P'.rank = 3 := by
     rwa [← Matrix.finrank_range_mulVecLin P', hP'range, Matrix.finrank_range_mulVecLin B]
   set Q' : Mat6 := 1 - P'

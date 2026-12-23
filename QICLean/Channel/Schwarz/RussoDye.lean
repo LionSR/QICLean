@@ -93,7 +93,6 @@ Here `‖·‖∞` is the matrix C*-algebra (spectral/operator) norm, not the
 Frobenius norm.  The proof derives the estimate from Wolf's Theorem 5.6 for a
 positive subunital map, after normalizing by `‖T 1‖∞`. -/
 theorem norm_apply_le_norm_map_one_of_norm_le_one
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) {A : Matrix (Fin D) (Fin D) ℂ}
     (hA : ‖A‖ ≤ 1) :
@@ -162,7 +161,6 @@ The norm is the C*-operator norm.  This formalization obtains the estimate as
 a consequence of Wolf's Theorem 5.6 with dominant operator `Dom = 1`; it does
 not pass through the four-positive-parts bound. -/
 theorem norm_apply_le_norm_map_one_mul_norm
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (A : Matrix (Fin D) (Fin D) ℂ) :
     ‖T A‖ ≤ ‖T 1‖ * ‖A‖ := by
@@ -183,7 +181,6 @@ theorem norm_apply_le_norm_map_one_mul_norm
 /-- **Wolf Equation (6.3)**: every eigenvalue `μ` of a positive matrix map
 satisfies `|μ| ≤ ‖T 1‖∞`. -/
 theorem eigenvalue_norm_le_norm_map_one
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (μ : ℂ) (hμ : Module.End.HasEigenvalue T μ) :
     ‖μ‖ ≤ ‖T 1‖ := by
@@ -240,7 +237,6 @@ matrix map is at most `‖T 1‖∞`.
 The spectral radius is computed for the continuous endomorphism induced by
 `T`, using the matrix C*-operator norm. -/
 theorem spectralRadius_le_nnnorm_map_one
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) :
     spectralRadius ℂ

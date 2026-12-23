@@ -19,12 +19,28 @@ throughout, and polarization shows that `F` is multiplicative.
 
 ## Main results
 
+* `LinearMap.map_star_mul_eq_zero`: polarization.
 * `LinearMap.monotone_of_schwarz`, `LinearMap.map_star_of_monotone`.
 * `StarAlgEquiv.ofSchwarz`: the star-algebra isomorphism given by two mutually inverse
   Schwarz maps.
 -/
 
 @[expose] public section
+
+/-- **Polarization.** A complex-linear map that vanishes at `z* z` for `z = x, y, x + y, x + iy`
+vanishes at `x* y`. -/
+theorem LinearMap.map_star_mul_eq_zero {A V : Type*} [NonUnitalNonAssocRing A] [StarRing A]
+    [Module ℂ A] [StarModule ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A] [AddCommGroup V]
+    [Module ℂ V] (L : A →ₗ[ℂ] V) {x y : A} (hx : L (star x * x) = 0) (hy : L (star y * y) = 0)
+    (h₁ : L (star (x + y) * (x + y)) = 0)
+    (h₂ : L (star (x + Complex.I • y) * (x + Complex.I • y)) = 0) : L (star x * y) = 0 := by
+  simp only [star_add, star_smul, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, map_add,
+    map_smul, hx, hy, Complex.star_def, Complex.conj_I, smul_zero, add_zero, zero_add] at h₁ h₂
+  have h₃ : Complex.I • (L (star x * y) - L (star y * x)) = 0 := by
+    linear_combination (norm := module) h₂
+  have h₄ := (smul_eq_zero.1 h₃).resolve_left Complex.I_ne_zero
+  have h : (2 : ℂ) • L (star x * y) = 0 := by linear_combination (norm := module) h₁ + h₄
+  exact (smul_eq_zero.1 h).resolve_left two_ne_zero
 
 variable {A B : Type*}
   [Ring A] [StarRing A] [PartialOrder A] [StarOrderedRing A] [Algebra ℂ A]

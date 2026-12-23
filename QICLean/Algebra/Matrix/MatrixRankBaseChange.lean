@@ -17,9 +17,10 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
-# Matrix rank under scalar extension
+# Elementary facts on the rank of a matrix
 
-This file proves rank invariance for finite matrices under scalar extension.
+This file proves that the rank of a finite matrix is invariant under scalar extension, and collects
+rank--nullity counts.
 
 ## Main results
 
@@ -28,6 +29,10 @@ This file proves rank invariance for finite matrices under scalar extension.
 * `Matrix.rank_add_finrank_ker`, `Matrix.rank_add_card_le_of_mulVec_eq_zero`: rank–nullity for a
   matrix with `n` columns, and the bound it gives when the matrix annihilates a linearly
   independent family.
+* `Matrix.rank_add_le`, `Matrix.rank_sub_le`: subadditivity of the rank.
+* `Matrix.rank_mul_mul_eq_of_mul_eq_one`: multiplication by a left-invertible matrix on the left
+  and by a right-invertible matrix on the right preserves the rank.
+* `Matrix.isUnit_iff_rank_eq_card`: a square matrix is invertible if and only if it has full rank.
 
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Refinement/QubitRootRank.lean` at commit
 `021ba0bd19` (Apache-2.0).
@@ -188,6 +193,15 @@ theorem rank_add_rank_one_sub {n : Type*} [Fintype n] [DecidableEq n] {P : Matri
   rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin, hrange,
     LinearMap.finrank_range_add_finrank_ker, Module.finrank_pi]
 
+/-- A square matrix is invertible exactly when it has full rank. -/
+theorem isUnit_iff_rank_eq_card {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n K) :
+    IsUnit A ↔ A.rank = Fintype.card n := by
+  refine ⟨rank_of_isUnit A, fun h ↦ mulVec_surjective_iff_isUnit.1 ?_⟩
+  change Function.Surjective A.mulVecLin
+  rw [← LinearMap.range_eq_top]
+  apply Submodule.eq_top_of_finrank_eq
+  rw [finrank_range_mulVecLin, finrank_pi, h]
+
 /-- Rank–nullity for a matrix with `n` columns. -/
 theorem rank_add_finrank_ker {m : Type*} {n : ℕ} (M : Matrix m (Fin n) K) :
     M.rank + finrank K (LinearMap.ker M.mulVecLin) = n := by
@@ -200,6 +214,37 @@ theorem rank_add_card_le_of_mulVec_eq_zero {m ι : Type*} [Fintype ι] {n : ℕ}
     {M : Matrix m (Fin n) K} {v : ι → Fin n → K} (hv : LinearIndependent K v)
     (hM : ∀ i, M *ᵥ v i = 0) : M.rank + Fintype.card ι ≤ n :=
   (Nat.add_le_add_left (hv.card_le_finrank_of_mem hM) _).trans_eq M.rank_add_finrank_ker
+
+/-- Multiplication on the left by a matrix with a left inverse and on the right by a matrix with a
+right inverse preserves the rank. -/
+theorem rank_mul_mul_eq_of_mul_eq_one {l m n o : Type*} [Fintype l] [Fintype m] [Fintype n]
+    [Fintype o] [DecidableEq m] [DecidableEq n] {A : Matrix l m K} {A' : Matrix m l K}
+    {B : Matrix n o K} {B' : Matrix o n K} (hA : A' * A = 1) (hB : B * B' = 1)
+    (X : Matrix m n K) : (A * X * B).rank = X.rank := by
+  refine le_antisymm ((rank_mul_le_left _ _).trans (rank_mul_le_right _ _)) ?_
+  have h : A' * (A * X * B) * B' = X := by
+    rw [Matrix.mul_assoc, Matrix.mul_assoc _ B, hB, Matrix.mul_one, ← Matrix.mul_assoc, hA,
+      Matrix.one_mul]
+  exact (congrArg Matrix.rank h).ge.trans
+    ((rank_mul_le_left _ _).trans (rank_mul_le_right _ _))
+
+/-- Rank is subadditive. -/
+theorem rank_add_le {m n : Type*} [Finite m] [Finite n] (A B : Matrix m n K) :
+    (A + B).rank ≤ A.rank + B.rank := by
+  have := Fintype.ofFinite n
+  rw [← finrank_range_mulVecLin (A + B), ← finrank_range_mulVecLin A, ← finrank_range_mulVecLin B]
+  refine (Submodule.finrank_mono ?_).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
+  rw [mulVecLin_add]
+  exact LinearMap.range_add_le _ _
+
+/-- The rank of a difference is at most the sum of the ranks. -/
+theorem rank_sub_le {m n : Type*} [Finite m] [Finite n] (A B : Matrix m n K) :
+    (A - B).rank ≤ A.rank + B.rank := by
+  classical
+  have := Fintype.ofFinite n
+  have hB : -B = B * (-1 : Matrix n n K) := by rw [Matrix.mul_neg, Matrix.mul_one]
+  rw [sub_eq_add_neg, hB]
+  exact (rank_add_le A _).trans (Nat.add_le_add_left (rank_mul_le_left B _) _)
 
 /-- A diagonal matrix of size `n` with two zero diagonal entries has rank at most `n - 2`. -/
 theorem rank_diagonal_add_two_le {n : ℕ} {w : Fin n → K} {a b : Fin n} (hab : a ≠ b)

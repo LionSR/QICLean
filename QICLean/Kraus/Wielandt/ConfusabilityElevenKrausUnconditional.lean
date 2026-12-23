@@ -52,37 +52,16 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Auxiliary projection-rank identities -/
 
-lemma finrank_range_rectTwoSidedMul_eq (A B : Mat6) (hBh : Bᴴ = B) :
-    Module.finrank ℂ (LinearMap.range (rectTwoSidedMul A B)) = A.rank * B.rank := by
-  have hsum := finrank_map_add_finrank_inf_range_eq (⊥ : Submodule ℂ Mat6) A B
-  dsimp only at hsum
-  have horthBot : (Matrix.traceBilinForm (Fin 6)).orthogonal (⊥ : Submodule ℂ Mat6) = ⊤ :=
-    eq_top_iff.mpr fun _ _ ↦ (LinearMap.BilinForm.mem_orthogonal_iff).mpr fun X hX ↦ by
-      rw [(Submodule.mem_bot ℂ).mp hX, map_zero, LinearMap.zero_apply]
-  rw [Submodule.map_bot, finrank_bot, zero_add, horthBot, top_inf_eq, hBh,
-    mulLeft_comp_mulRight_eq_rectTwoSidedMul A B] at hsum
-  exact hsum
-
 private lemma proj_ids_of_rank_three {B P P' : Mat6} (hB3 : B.rank = 3)
     (hPidem : P * P = P) (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)
     (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     P.rank = 3 ∧ P'.rank = 3 ∧ (1 - P).rank = 3 ∧ (1 - P').rank = 3 ∧
     B * P = 0 ∧ B * (1 - P) = B ∧ P' * B = B ∧ (1 - P') * B = 0 := by
-  have hP3 : P.rank = 3 := by
-    have hrn := Matrix.rank_add_finrank_ker B
-    rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    omega
-  have hP'3 : P'.rank = 3 := by
-    rw [← Matrix.finrank_range_mulVecLin, hP'range, Matrix.finrank_range_mulVecLin, hB3]
-  have hBP : B * P = 0 := Matrix.ext fun i j ↦ by
-    have hcol : P.col j ∈ LinearMap.ker B.mulVecLin :=
-      hPrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-    have h1 : (B * P) i j = (B *ᵥ P.col j) i := by
-      simp only [Matrix.mul_apply, mulVec, dotProduct, col_apply]
-    rw [h1, show B *ᵥ P.col j = 0 from hcol]; rfl
-  have hP'B : P' * B = B := proj_mul_eq_self_of_col_mem_range hP'idem fun j ↦
-    hP'range.symm ▸ ⟨Pi.single j 1, by ext a; simp⟩
+  have hP3 : P.rank = 3 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
+  have hP'3 : P'.rank = 3 := (rank_eq_of_range_eq hP'range).trans hB3
+  have hBP : B * P = 0 := mul_eq_zero_of_range_eq_ker hPrange
+  have hP'B : P' * B = B := proj_mul_eq_self_of_range_eq hP'idem hP'range
   exact ⟨hP3, hP'3, by rw [rank_one_sub_idem hPidem, hP3],
     by rw [rank_one_sub_idem hP'idem, hP'3],
     hBP, by simp [mul_sub, hBP], hP'B, by simp [sub_mul, hP'B]⟩
@@ -139,7 +118,7 @@ theorem s0_block_filtration_exact_of_eq_six_of_fourteen_le_codim
     (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
     let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     let S₁₁ : Submodule ℂ Mat6 := (wordSpan K 1).map (rectTwoSidedMul P' P)
     let BU' : Submodule ℂ Mat6 := U'.map (LinearMap.mulLeft ℂ B)
@@ -158,68 +137,27 @@ theorem s0_block_filtration_exact_of_eq_six_of_fourteen_le_codim
   obtain ⟨hr11, _, _, _, hB3, hKP2, _, _, _, hKB4, hU'4, _, _, hKP'3, _, _, _⟩ :=
     exactStruct_of_eq_six_of_fourteen_le_codim K hPI hW14
       hZ₀ hZ₀3 hB hBne hBZ₀ hPh hPidem hPrange hP₂h hP₂idem hP₂range
-      hP'h hP'idem hP'range
+      hP'h hP'range
   obtain ⟨hP3, hP'3, _, hQ'3, _, hBQ, hP'B, _⟩ :=
     proj_ids_of_rank_three hB3 hPidem hPrange hP'idem hP'range
   set Q : Mat6 := 1 - P; set Q' : Mat6 := 1 - P'
-  obtain ⟨_, hU'_le, _, _, _, _, _⟩ :=
-    finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration K hPI hB hPh hPidem hPrange
-  have hMP_of_U' : ∀ M ∈ U', M * P = M := fun M hM ↦ by
-    obtain ⟨C, rfl⟩ := hU'_le hM; change Q * C * P * P = Q * C * P; rw [mul_assoc, hPidem]
-  have horth : ∀ A ∈ wordSpan K 1, ∀ M ∈ U', ((P' * A * P)ᴴ * (B * M)).trace = 0 := by
-    rintro A hA M hM; have hMP := hMP_of_U' M hM
-    rcases hM with ⟨Z, ⟨⟨Z', hZ'W⟩, _, hZZ'⟩, hMZ⟩
-    have hBM : B * M = B * Z' := by
-      rw [show M = Q * Z' by change Q * Z = M at hMZ; change Z' = Z at hZZ'; rw [← hMZ, hZZ'],
-        ← mul_assoc, hBQ]
-    calc ((P' * A * P)ᴴ * (B * M)).trace
-        = (P * (Aᴴ * (P' * (B * M)))).trace := by
-            simp only [conjTranspose_mul, hPh, hP'h, mul_assoc]
-      _ = (Aᴴ * (P' * (B * (M * P)))).trace := by rw [trace_mul_comm P]; simp only [mul_assoc]
-      _ = ((Aᴴ * B) * Z').trace := by
-            rw [hMP, hBM, ← mul_assoc P' B Z', hP'B, ← mul_assoc Aᴴ B Z']
-      _ = 0 := (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ'W (Aᴴ * B)
-            (conjTranspose_mul_mem_confusabilitySpan K hA hB)
-  have hBU'_inj : Function.Injective ((LinearMap.mulLeft ℂ B).domRestrict U') :=
-    (injective_iff_map_eq_zero _).mpr fun ⟨M, hMU'⟩ hBM ↦ Subtype.ext <| by
-      obtain ⟨C, hC⟩ := hU'_le hMU'
-      have hQM : Q * M = M := by
-        rw [← hC]; change Q * (Q * C * P) = Q * C * P
-        rw [← mul_assoc, ← mul_assoc, show Q * Q = Q by simp [Q, mul_sub, sub_mul, hPidem]]
-      have hPM : P * M = M := proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
-        rw [hPrange]; change B *ᵥ M.col j = 0
-        rw [← col_mul_eq_mulVec_col, show B * M = 0 from hBM]; rfl
-      calc M = (1 - P) * M := hQM.symm
-        _ = 0 := by rw [sub_mul, one_mul, hPM, sub_self]
-  have hBU'_fin : Module.finrank ℂ BU' = 4 := by
-    rw [show BU' = LinearMap.range ((LinearMap.mulLeft ℂ B).domRestrict U') by ext X; simp [BU'],
-      LinearMap.finrank_range_of_inj hBU'_inj]; exact hU'4
-  have hdisj : S₁₁ ⊓ BU' = ⊥ := by
-    rw [eq_bot_iff]; rintro X ⟨⟨A, hA, hXA⟩, ⟨M, hMU', hBM⟩⟩; rw [Submodule.mem_bot]
-    refine Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp ?_
-    have h0 := horth A hA M hMU'
-    have hX1 : P' * A * P = X := hXA; have hX2 : B * M = X := hBM; rwa [hX1, hX2] at h0
-  have hsup_le : S₁₁ ⊔ BU' ≤ LinearMap.range (rectTwoSidedMul P' P) :=
-    sup_le (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩)
-      (by rintro _ ⟨M, hMU', rfl⟩; refine ⟨B * M, ?_⟩
-          change P' * (B * M) * P = B * M; rw [← mul_assoc, hP'B, mul_assoc, hMP_of_U' M hMU'])
+  obtain ⟨horth, hdisj, hsup_le, hBU'_fin, hle9⟩ :=
+    rangeCompress_orthogonal_offDiagonal K hB hPh hPidem hPrange hP'h hP'idem hP'range
+  change S₁₁ ⊓ BU' = ⊥ at hdisj
+  change S₁₁ ⊔ BU' ≤ _ at hsup_le
+  change Module.finrank ℂ BU' = Module.finrank ℂ U' at hBU'_fin
+  change Module.finrank ℂ U' = 4 at hU'4
+  change Module.finrank ℂ S₁₁ + Module.finrank ℂ U' ≤ _ at hle9
+  rw [hB3] at hle9
   have hran9 : Module.finrank ℂ (LinearMap.range (rectTwoSidedMul P' P)) = 9 := by
-    rw [finrank_range_rectTwoSidedMul_eq P' P hPh, hP'3, hP3]
+    rw [finrank_range_rectTwoSidedMul, hP'3, hP3]
   have hgr_sup := Submodule.finrank_sup_add_finrank_inf_eq S₁₁ BU'
   rw [hdisj, finrank_bot, add_zero] at hgr_sup
-  have hS₁₁_le5 : Module.finrank ℂ S₁₁ ≤ 5 := by
-    have := (Submodule.finrank_mono hsup_le).trans_eq hran9; omega
   have hrnS₀ := finrank_map_add_inf_ker (wordSpan K 1) (rectTwoSidedMul P' P)
   change Module.finrank ℂ S₁₁ + Module.finrank ℂ S₀ = krausRank K at hrnS₀
   have hker₂₁ : (S₀ ⊓ LinearMap.ker (rectTwoSidedMul Q' P) : Submodule ℂ Mat6) =
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6) := by
-    ext A; simp only [Submodule.mem_inf, LinearMap.mem_ker, rectTwoSidedMul, LinearMap.coe_mk,
-      AddHom.coe_mk, LinearMap.mulRight_apply, S₀]; constructor
-    · rintro ⟨⟨hA, hP'AP⟩, hQ'AP⟩; refine ⟨hA, ?_⟩
-      calc A * P = P' * A * P + Q' * A * P := by simp [Q', sub_mul, mul_assoc]
-        _ = 0 := by rw [hP'AP, hQ'AP, add_zero]
-    · rintro ⟨hA, hAP⟩; exact ⟨⟨hA, by rw [mul_assoc, hAP, mul_zero]⟩,
-        by rw [mul_assoc, hAP, mul_zero]⟩
+      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6) :=
+    inf_ker_rectTwoSidedMul_compl_left _ _ _
   have hA₂₁_rn := finrank_map_add_inf_ker S₀ (rectTwoSidedMul Q' P)
   rw [hker₂₁] at hA₂₁_rn
   change Module.finrank ℂ A₂₁ + _ = Module.finrank ℂ S₀ at hA₂₁_rn
@@ -239,13 +177,8 @@ theorem s0_block_filtration_exact_of_eq_six_of_fourteen_le_codim
       (fun X hX hne ↦ by have := hA₂₁_no1 X hX hne; omega)
     rw [hQ'3, hP3] at h; omega
   have hker₁₂ : (S₀ ⊓ LinearMap.ker (rectTwoSidedMul P' Q) : Submodule ℂ Mat6) =
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) := by
-    ext A; simp only [Submodule.mem_inf, LinearMap.mem_ker, rectTwoSidedMul, LinearMap.coe_mk,
-      AddHom.coe_mk, LinearMap.mulLeft_apply, S₀]; constructor
-    · rintro ⟨⟨hA, hP'AP⟩, hP'AQ⟩; refine ⟨hA, ?_⟩
-      calc P' * A = P' * A * P + P' * A * Q := by simp [Q, mul_sub]
-        _ = 0 := by rw [hP'AP, hP'AQ, add_zero]
-    · rintro ⟨hA, hP'A⟩; exact ⟨⟨hA, by rw [hP'A, zero_mul]⟩, by rw [hP'A, zero_mul]⟩
+      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) :=
+    inf_ker_rectTwoSidedMul_compl_right _ _ _
   have hA₁₂_rn := finrank_map_add_inf_ker S₀ (rectTwoSidedMul P' Q)
   rw [hker₁₂] at hA₁₂_rn
   change Module.finrank ℂ A₁₂ + _ = Module.finrank ℂ S₀ at hA₁₂_rn

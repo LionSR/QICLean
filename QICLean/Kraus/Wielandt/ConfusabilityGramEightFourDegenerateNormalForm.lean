@@ -479,10 +479,8 @@ unit-modulus scalar \(\omega\), basis elements \([\omega D; A P], [-P^{-1} A P^{
 \(g_0, g_1, g_2, g_3, h_0, h_1, h_2, h_3 \in \mathbb{R}\) satisfying the conjugated Gram identities
 (I) and (II). -/
 theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4} {β' : ℂ}
     (hA₀ : stackMat4 1 0 ∈ Ksub)
@@ -533,7 +531,7 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
   have hliA : LinearIndependent ℂ ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv] :=
     linearIndependent_of_generator_change hωne hli hPAP hPinvAPinv
   -- Expand Hermitian Gram matrices B₂'ᴴ B₂' and B₃'ᴴ B₃' in the Hermitian basis of T
-  let T : Submodule ℂ Mat4 := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  let T : Submodule ℂ Mat4 := gramSpan Ksub
   have hT_eq : T = Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv]) := by
     have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 1 0, hA₀,
       by rw [stackMat4_conjTranspose_mul]; simp⟩

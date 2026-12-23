@@ -106,21 +106,9 @@ private lemma mem_orth_confusabilitySpan_rightMul_unitary {ι : Type*}
       (confusabilitySpan fun i ↦ K i * (U : Mat))) :
     ∀ X ∈ confusabilitySpan K, (X * ((U : Mat) * Z * (U : Mat)ᴴ)).trace = 0 := by
   intro X hX
-  have hmemU : (U : Mat)ᴴ * X * (U : Mat) ∈ confusabilitySpan fun i ↦ K i * (U : Mat) := by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨⟨i, j⟩, rfl⟩ := hx
-        have heq : (U : Mat)ᴴ * confusabilityKraus K (i, j) * (U : Mat) =
-            confusabilityKraus (fun t ↦ K t * (U : Mat)) (i, j) := by
-          simp [confusabilityKraus, Matrix.mul_assoc]
-        exact heq ▸ Submodule.subset_span ⟨(i, j), rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
   have h0 : (((U : Mat)ᴴ * X * (U : Mat)) * Z).trace = 0 :=
-    (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ _ hmemU
+    (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ _
+      (conjTranspose_mul_mul_mem_confusabilitySpan K _ hX)
   calc (X * ((U : Mat) * Z * (U : Mat)ᴴ)).trace
       = (X * (U : Mat) * Z * (U : Mat)ᴴ).trace := by simp only [Matrix.mul_assoc]
     _ = ((U : Mat)ᴴ * (X * (U : Mat) * Z)).trace := Matrix.trace_mul_comm _ _

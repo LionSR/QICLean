@@ -92,13 +92,13 @@ theorem localRootChannelShellBound_le_exp {C c α : ℝ}
           Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 /-- Stretched-exponential localization errors of a positive contraction imply
 an explicit shell bound by the physical oscillations in its region. Source:
 area law, `eq:amplification-shell-oscillation`, lines 109–121. -/
-theorem norm_localRootChannelShell_le_exp_sum_siteOscillation
+theorem norm_localRootChannelShell_le_exp_sum_siteOscillation [NeZero q]
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
@@ -119,7 +119,7 @@ theorem norm_localRootChannelShell_le_exp_sum_siteOscillation
 coefficients, using only actual localization errors through the cutoff. Shells
 contribute precisely when their region contains the observed site. Source:
 area law, `eq:amplification-oscillation-increment`, lines 124–139. -/
-theorem siteOscillation_localRootChannel_le_exp
+theorem siteOscillation_localRootChannel_le_exp [NeZero q]
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
@@ -152,7 +152,7 @@ open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ManyBody
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 open Classical in
@@ -160,7 +160,7 @@ open Classical in
 stretched-exponential shell bound, with arbitrary finite spectators. Source:
 area law, `eq:amplification-oscillation-increment`, lines 124–139, using exact
 component stabilization. The cutoff need only contain the anchor component. -/
-theorem siteOscillation_spectatorRootChannel_le_exp_of_component_support
+theorem siteOscillation_spectatorRootChannel_le_exp_of_component_support [NeZero q]
     (G : SimpleGraph ι) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)

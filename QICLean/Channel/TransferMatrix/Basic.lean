@@ -290,7 +290,7 @@ theorem transferMatrix_pow
 
 The nonzero bond-dimension assumption records the genuine matrix-algebra setting used in
 Wolf Section 2.3 and in the MPU transfer argument. -/
-theorem trace_transferMatrix_eq_linearMap_trace [NeZero D]
+theorem trace_transferMatrix_eq_linearMap_trace
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
     Matrix.trace (transferMatrix T) =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) T := by

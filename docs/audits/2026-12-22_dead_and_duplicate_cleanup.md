@@ -19,6 +19,8 @@
   the import cycles between directories, and corrected stale references.
 - A fourth pass removed 118 further unused declarations and 117 results of the search for zero-error
   capacity that later theorems contain.
+- A fifth and a sixth pass replaced long proofs of standard facts by short ones and stated repeated
+  arguments once.
 - Net change in Lean sources: 761 files, +8,851/−15,884 lines in the first three passes, and 156
   files, +581/−5,761 lines in the fourth: a reduction of 12,213 lines.
 
@@ -184,27 +186,22 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 | `evalWord_ofFn_one_eq` | `evalWord_ofFn_one` (`Universality`) |
 | `exists_block_ker_vec` | `exists_two_block_ker_vec` (`ConfusabilityGramEightFourDimThreeScalar`) |
 | `exists_mulVec_ne_zero` | `exists_mulVec_ne_zero_bf` (`ConfusabilityBilinearFlag`), `exists_mulVec_ne_zero_fp` (`ConfusabilityFlagProduct`), `exists_mulVec_ne_zero_fsp` (`ConfusabilityFullSpanProduct`) |
-| `exists_rank_le_two_in_rect` | `exists_rank_le_two_in_rect_el` (`ConfusabilitySixDimThirteenExactLock`), `exists_rank_le_two_in_rect_six` (`ConfusabilitySixDimTwelveBlockLock`) |
 | `exists_unitary_diag_of_commute_hermitian` | `exists_unitary_diag_of_commute_hermitian'` (`ConfusabilityBlockVanishing`) |
 | `finrank_conjKrausSpan` | `finrank_conjKrausSpan_eq_fp` (`ConfusabilityFlagProduct`) |
-| `finrank_eq_of_conjLinearEquiv` | `finrank_eq_of_conjLinearEquiv_tp` (`ConfusabilityTwoShotProjection`) |
 | `finrank_eq_of_conjTranspose_iff` | `finrank_eq_of_conjTranspose_iff_as` (`ConfusabilityAsymmetricSlice`), `finrank_eq_of_conjTranspose_iff_dc` (`ConfusabilityDualCompression`), `finrank_eq_of_conjTranspose_iff_fp` (`ConfusabilityFlagProduct`), `finrank_eq_of_conjTranspose_iff_fr` (`ConfusabilityFullRankForcing`), `finrank_eq_of_conjTranspose_iff_gs` (`ConfusabilityGrassmannSlice`), `finrank_eq_of_conjTranspose_iff_kc` (`ConfusabilityKernelCompression`), `finrank_eq_of_conjTranspose_iff_os` (`ConfusabilityOutputSupportCompression`), `finrank_eq_of_conjTranspose_iff_ts` (`ConfusabilityTwoShotSlice`) |
 | `finrank_map_add_inf_ker` | `finrank_map_add_inf_ker_fp` (`ConfusabilityFlagProduct`), `finrank_map_add_inf_ker_fr` (`ConfusabilityFullRankForcing`), `finrank_map_add_inf_ker_tp` (`ConfusabilityTwoShotProjection`) |
 | `finrank_map_of_inj` | `finrank_map_of_inj_bf` (`ConfusabilityBilinearFlag`), `finrank_map_of_inj_tp` (`ConfusabilityTwoShotProjection`) |
 | `finrank_orth_conjKrausSpan_inf_range_mulLeft_eq` | `finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six` (`ConfusabilityFullRankForcing`) |
 | `finrank_orth_inf_range_rectTwoSidedMul_eq` | `finrank_orth_inf_range_rectTwoSidedMul_t2` (`ConfusabilitySixDimCodimThirteen`), `finrank_orth_rect_add_map_eq_nine_el` (`ConfusabilitySixDimThirteenExactLock`), `finrank_orth_rect_add_map_eq_nine` (`ConfusabilitySixDimThirteenLeftKernel`), `finrank_orth_conjKrausSpan_inf_rect_eq_nine` (`ConfusabilitySixDimTwelveBlockLock`) |
-| `finrank_range_rectTwoSidedMul_eq` | `finrank_range_rectTwoSidedMul_six` (`ConfusabilitySixDimThirteenRightKernel`) |
 | `forall_isTP_discardRightBipartiteCircuit` | `forall_isTP_discardRightCircuit` (`OperationalDistillability`) |
 | `inj_on_range_of_mul_proj_zero_rank` | `inj_on_range_of_mul_proj_zero_rank_bf` (`ConfusabilityBilinearFlag`), `inj_on_range_of_mul_proj_zero_rank_bp` (`ConfusabilityBilinearProduct`), `inj_on_range_of_mul_proj_zero_rank_kc` (`ConfusabilityKernelCompression`), `inj_on_range_of_mul_proj_zero_rank_os` (`ConfusabilityOutputSupportCompression`), `inj_on_range_of_mul_proj_zero_rank_tp` (`ConfusabilityTwoShotProjection`) |
 | `inlined` | `filter_le_eq_insert_filter_lt` (`Subquotient`) |
 | `isUnit_of_forall_mulVec_eq_zero` | `isUnit_of_forall_mulVec_eq_zero_t2` (`ConfusabilityTypeIIPencilCoords`) |
 | `mem_orth_twoCopyOutputSupport_iff` | `mem_orth_twoCopyOutputSupport_iff_tp` (`ConfusabilityTwoShotProjection`) |
-| `mul_eq_self_of_idem_range` | `mul_eq_self_of_idem_range_gs` (`ConfusabilityGrassmannSlice`) |
 | `not_slice_five_five` | `not_slice_five_five_gs` (`ConfusabilityGrassmannSlice`) |
 | `physicalRegionExchange` | `physicalExchange` (`GoodConfigurationMergeMoment`) |
 | `prod_ofFn_smul` | `prod_ofFn_smul` (`Temperature`) |
 | `proj_mul_eq_self_of_col_mem_range` | `proj_mul_eq_self_of_col_mem_range_bf` (`ConfusabilityBilinearFlag`), `proj_mul_eq_self_of_col_mem_range_fr` (`ConfusabilityFullRankForcing`), `proj_mul_eq_self_of_col_mem_range_os` (`ConfusabilityOutputSupportCompression`), `proj_mul_eq_self_of_col_mem_range_tp` (`ConfusabilityTwoShotProjection`) |
-| `rank_add_le_of_mul_eq_zero` | `rank_add_le_of_mul_eq_zero_ts` (`ConfusabilityTwoShotSlice`) |
 | `rank_mul_eq_of_range_eq` | `rank_mul_eq_of_range_eq_tp` (`ConfusabilityTwoShotProjection`) |
 | `rank_one_mat` | `rank_one_mat_as` (`ConfusabilityAsymmetricSlice`), `rank_one_mat_bf` (`ConfusabilityBilinearFlag`), `rank_one_mat_bp` (`ConfusabilityBilinearProduct`), `rank_one_mat_dc` (`ConfusabilityDualCompression`), `rank_one_mat_kc` (`ConfusabilityKernelCompression`), `rank_one_mat_os` (`ConfusabilityOutputSupportCompression`), `rank_one_mat'` (`ConfusabilitySharpBounds`), `rank_one_mat_ts` (`ConfusabilityTwoShotSlice`) |
 | `rank_one_sub_idem` | `rank_one_sub_idem_bf` (`ConfusabilityBilinearFlag`), `rank_one_sub_idem_bp` (`ConfusabilityBilinearProduct`), `rank_one_sub_idem_dc` (`ConfusabilityDualCompression`), `rank_one_sub_idem_fp` (`ConfusabilityFlagProduct`), `rank_one_sub_idem_fr` (`ConfusabilityFullRankForcing`), `rank_one_sub_idem_kc` (`ConfusabilityKernelCompression`), `rank_one_sub_idem_os` (`ConfusabilityOutputSupportCompression`), `rank_one_sub_idem_tp` (`ConfusabilityTwoShotProjection`) |
@@ -216,6 +213,9 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 | `tensorPowMatrix_one` | `tensorPowMatrix_one_dc` (`ConfusabilityDualCompression`) |
 | `twoShot_dim_sum_slices` | `twoShot_dim_sum_slices_gs` (`ConfusabilityGrassmannSlice`) |
 | `two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight` | `two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen` (`ConfusabilityTwoShotEightFifteenLock`) |
+
+Five helpers merged here were replaced in later passes by general rank and dimension lemmas and are
+no longer listed.
 
 ## Second pass
 
@@ -344,8 +344,7 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
   `Kraus.rank_bounds_of_twoShot_ortho` now also gives rank at least five for both witnesses, and
   is proved from the determinantal bound alone. The elementary dimension bounds that preceded the
   determinantal bound are gone. The remaining contents of `ConfusabilityLowDim` and
-  `ConfusabilityTwoShotBound` moved to `ConfusabilityKrausRankBound` and
-  `ConfusabilityDeterminantalBound`.
+  `ConfusabilityTwoShotBound` moved to `ConfusabilityKrausRankBound` and `ConfusabilityHigherCodim`.
   Each module docstring listed the progress of the whole search; it now states what the module
   proves. The paper-gap note `spwc10_zero_error_capacity` is reduced from 2,488 to 126 lines: the
   source statement, what is proved, the open window, and the known restrictions on it. The
@@ -380,6 +379,35 @@ proofs. Statements changed only by losing hypotheses or by covering more cases.
 - **Dimensions.** More than 25 statements no longer assume that a dimension is nonzero.
 - **Dropped with their proofs.** The permutation of the extreme points of the states under a mutually
   inverse pair of positive trace-preserving maps, and the connectedness of the set of pure states.
+
+## Sixth pass
+
+The same search as in the fifth pass, now over the zero-error modules, the fixed points of Schwarz
+maps, and the bounds with support projections: 154 Lean files, +4,839/−11,025 lines. No statement that
+is kept gained a hypothesis.
+
+| Result | Present proof |
+|--------|---------------|
+| Wolf Corollaries 6.6 and 6.7 | the fixed points on the support corner of a stationary state of maximal rank, `Matrix.PosSemidef.SupportCorner`; two modules of 1,197 lines have now 492 |
+| Wolf Propositions 6.9 to 6.11 | absorption of the support projection of a matrix below a multiple of another, `Matrix.PosSemidef.supportProj_absorb_of_le_smul` |
+| Normal form of a matrix under unitary congruence | functional calculus commutes with transposition, `Matrix.transpose_cfc` |
+| Fuchs--van de Graaf bound for a pure target | stated for every unit vector, `Matrix.traceNorm_sub_vecMulVec_le_two_sqrt` |
+| Hermitian matrices in \(S(K)^\perp\) have at least two positive and two negative eigenvalues | the bound \(\dim S_1(K)X \ge D + \operatorname{rank}(X) - 1\), applied to the matrix and to its positive and negative parts |
+| Universal lower bound \(2D-1\) on the Kraus rank | the same bound for \(X = 1\) |
+| Spans of products of matrices | `Kraus.finrank_mulSpan_ge_of_two_drops`, in place of two bounds that used an eigenvector |
+| Compressions \(Q S(K)^\perp Q\) | `Kraus.two_mul_finrank_rightKernel_add_finrank_le_of_vecMulVec_mem` for every \(D\), in place of a proof at \(D = 6\) |
+| Kraus matrices from \(\ker B\) to \(\operatorname{ran} B\) | `Kraus.rangeCompress_orthogonal_offDiagonal` for every \(D\), in place of bounds at \(D = 6\) and \(D = 8\) |
+| \(S(K)^\perp\) contains no block copies, and no Gram-preserving spectral bijection exists | for every \(D\) and every block size, by the rank obstruction |
+
+- **Arguments stated once.** The dimension of the image of a subspace under a map injective on it,
+  rank and kernel of an orthogonal projection with prescribed range, transport of the span of the
+  products \(A^\dagger B\) (`Kraus.gramSpan`), subadditivity of the rank, the ranks of the positive
+  and negative parts, the zero trace pairing of positive semidefinite matrices, the derivative of a
+  conjugation by an exponential, and matrices \(W(\bigoplus_k \sigma_k \otimes X_k)W^\dagger\) as a
+  function of the blocks.
+- **New modules.** `Channel/FixedPoint/DirectSum/DensityBlockMap` and
+  `Kraus/Wielandt/ConfusabilityBilinearBounds`, both with contents of existing modules.
+- **Instance arguments.** About 60 modules lost instance arguments that no proof used.
 
 ## Kept although unused
 

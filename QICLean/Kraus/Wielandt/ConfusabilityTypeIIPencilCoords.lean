@@ -349,15 +349,9 @@ private lemma exists_typeII_columns {Q' C₁ C₂ : Mat6}
   have hP'C₁ : P' * C₁ = C₁ := by simp [P', sub_mul, hQ'C₁]
   have hP'C₂ : P' * C₂ = C₂ := by simp [P', sub_mul, hQ'C₂]
   have hranC₁ : LinearMap.range C₁.mulVecLin = LinearMap.range P'.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_eq
-      (by rintro _ ⟨v, rfl⟩; exact ⟨C₁ *ᵥ v, by
-            change P' *ᵥ (C₁ *ᵥ v) = C₁ *ᵥ v; rw [mulVec_mulVec, hP'C₁]⟩)
-      (by simp only [Matrix.finrank_range_mulVecLin, hC₁3, hP'3])
+    range_eq_of_mul_eq_self_of_rank_le hP'C₁ (hP'3.trans hC₁3.symm).le
   have hranC₂ : LinearMap.range C₂.mulVecLin = LinearMap.range P'.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_eq
-      (by rintro _ ⟨v, rfl⟩; exact ⟨C₂ *ᵥ v, by
-            change P' *ᵥ (C₂ *ᵥ v) = C₂ *ᵥ v; rw [mulVec_mulVec, hP'C₂]⟩)
-      (by simp only [Matrix.finrank_range_mulVecLin, hC₂3, hP'3])
+    range_eq_of_mul_eq_self_of_rank_le hP'C₂ (hP'3.trans hC₂3.symm).le
   set K₁ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₁.mulVecLin
   set K₂ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₂.mulVecLin
   set K₀ : Submodule ℂ (Fin 6 → ℂ) := K₁ ⊓ K₂

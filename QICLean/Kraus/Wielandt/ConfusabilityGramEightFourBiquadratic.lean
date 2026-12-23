@@ -208,8 +208,7 @@ containing \(\binom{I}{0}\), \(\binom{0}{P}\), \(\binom{P^2}{P^{-1} L}\) and
 \(\binom{N}{P^{-1}}\), with \(I, P^2, L, N\) linearly independent, then
 \(T = \operatorname{span}_{\mathbb{C}}\{I, P^2, L, N\}\). -/
 lemma gramSpan_eq_span_of_normalForm {Ksub : Submodule ℂ Mat84}
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) {L N : Mat4}
     (hA₀ : stackMat4 1 0 ∈ Ksub)
     (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
@@ -217,12 +216,12 @@ lemma gramSpan_eq_span_of_normalForm {Ksub : Submodule ℂ Mat84}
       (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
     (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
     (hli : LinearIndependent ℂ ![(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N]) :
-    Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B} =
+    gramSpan Ksub =
       Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N} : Set Mat4) := by
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
   let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
-  let T : Submodule ℂ Mat4 := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  let T : Submodule ℂ Mat4 := gramSpan Ksub
   have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
   have hP_adj : Pᴴ = P := diagonal_conjTranspose_ofReal p
   have hPP : P * P = Dt := by simp only [P, Dt, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
@@ -249,19 +248,6 @@ private lemma exists_coeff_of_mem_span_four {A B C D X : Mat4}
   simp only [Submodule.mem_span_insert, Submodule.mem_span_singleton] at hX
   obtain ⟨c₀, _, ⟨c₁, _, ⟨c₂, _, ⟨c₃, rfl⟩, rfl⟩, rfl⟩, rfl⟩ := hX
   exact ⟨c₀, c₁, c₂, c₃, by simp only [add_assoc]⟩
-
-/-- A Gram span \(\operatorname{span}\{A^\dagger B : A, B \in K\}\) is closed under adjoints. -/
-lemma conjTranspose_mem_gramSpan {Ksub : Submodule ℂ Mat84} {X : Mat4}
-    (hX : X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) :
-    Xᴴ ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B} := by
-  induction hX using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨A, hA, B, hB, rfl⟩ := hx
-      exact Submodule.subset_span ⟨B, hB, A, hA, by
-        rw [Matrix.conjTranspose_mul, conjTranspose_conjTranspose]⟩
-  | zero => rw [conjTranspose_zero]; exact Submodule.zero_mem _
-  | add _ _ _ _ h1 h2 => rw [conjTranspose_add]; exact Submodule.add_mem _ h1 h2
-  | smul _ _ _ h1 => rw [conjTranspose_smul]; exact Submodule.smul_mem _ _ h1
 
 /-- The entries of \(c_0 I + c_1 \operatorname{diag}(t) + c_2 L + c_3 N\). -/
 private lemma apply_of_eq_add_diagonal {X L N : Mat4} {t : Fin 4 → ℝ} {c₀ c₁ c₂ c₃ : ℂ}
@@ -364,10 +350,8 @@ rank-\(\ge 3\) Gram span \(T\), the \((2, 2)\)-biquadratic determinant
 \(M(x, y) = \det R(x, y)\) cannot be nonzero. -/
 theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4}
     (hA₀ : stackMat4 1 0 ∈ Ksub)
@@ -397,7 +381,7 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
   change Lᴴ = μ₀ • (1 : Mat4) + μ₁ • Dt + β' • L + γ' • N at hL_adj
   change Nᴴ = ν₀ • (1 : Mat4) + ν₁ • Dt + β • L + γ • N at hN_adj
   change Dt * N + Lᴴ * Dtinv = a₀ • (1 : Mat4) + a₁ • Dt + cL • L + cN • N at hG23
-  let T : Submodule ℂ Mat4 := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  let T : Submodule ℂ Mat4 := gramSpan Ksub
   have ht_pos : ∀ j, 0 < t j := fun j ↦ sq_pos_of_pos (hp_pos j)
   have ht_inj : Function.Injective t := fun i j h ↦ by
     have h1 : (p i - p j) * (p i + p j) = 0 := by linarith
@@ -495,10 +479,8 @@ unit-modulus scalar \(\beta' \in \mathbb{C}\) with \(L^\dagger - \beta' L\),
 \(\operatorname{span}_{\mathbb{C}}\{I_4, P^2\}\). -/
 theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank)
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {U₂ V₂ U₃ V₃ : Mat4}
     (hA₀ : stackMat4 1 0 ∈ Ksub)
@@ -525,7 +507,7 @@ theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
   obtain ⟨L, N, hB₂, hB₃, hliT⟩ := exists_biquadratic_normalForm_of_oneDim_quotient
     hrank hp_pos hp_inj hA₀ hA₁ hA₂ hA₃ hli hU_dep hV_dep
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
-  let T : Submodule ℂ Mat4 := Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}
+  let T : Submodule ℂ Mat4 := gramSpan Ksub
   have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
   have hPinv_adj : Pinvᴴ = Pinv := diagonal_conjTranspose_ofReal fun j ↦ (p j)⁻¹
   have hDt_adj : Dtᴴ = Dt := diagonal_conjTranspose_ofReal fun j ↦ p j ^ 2

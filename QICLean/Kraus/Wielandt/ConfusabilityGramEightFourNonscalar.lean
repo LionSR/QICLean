@@ -460,18 +460,14 @@ have a **non-scalar quotient pencil** (for every \(\lambda \in \mathbb{C}\), not
 theorem exists_nonscalar_distinct_nonscalarPencil_of_gramSpan_le_four_of_eq_eight_four
     {Ksub : Submodule ℂ Mat84}
     (hdim : Module.finrank ℂ Ksub = 4) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
-    (hT4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) ≤ 4)
-    (hTno2 : ∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B},
-      X ≠ 0 → 3 ≤ X.rank) :
-    Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4 ∧
+    (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
+    (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
+    Module.finrank ℂ (gramSpan Ksub) = 4 ∧
     ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ, ∃ U₂ V₂ U₃ V₃ : Mat4,
       Module.finrank ℂ K' = 4 ∧
       (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Module.finrank ℂ
-        (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) = 4 ∧
-      (∀ X ∈ Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B},
+      Module.finrank ℂ (gramSpan K') = 4 ∧
+      (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧ Function.Injective p ∧
       stackMat4 1 0 ∈ K' ∧ stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
@@ -484,16 +480,14 @@ theorem exists_nonscalar_distinct_nonscalarPencil_of_gramSpan_le_four_of_eq_eigh
             Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4) ∧
            diagonal (fun j ↦ (p j : ℂ)) * V₃ - lam • U₃ ∈
             Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4)) := by
-  have hTeq4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ Ksub, ∃ B ∈ Ksub, X = Aᴴ * B}) = 4 :=
+  have hTeq4 : Module.finrank ℂ (gramSpan Ksub) = 4 :=
     le_antisymm hT4 (four_le_finrank_gramSpan_of_eq_eight_four (by omega) hrank hTno2)
   obtain ⟨A₀, hA₀, A₁, hA₁, hA₀ne, hA₁ne, hA₀₁⟩ :=
     exists_orthogonal_pair_of_gramSpan_le_finrank (Ksub := Ksub) (by omega) (by omega)
   obtain ⟨K', p, _, hK'dim_eq, hK'rank, hT'le4, hT'no2, hp_pos, hA₀', hA₁', _, _⟩ :=
     exists_simulDiag_transport_of_orthogonal_pair hrank hT4 hTno2 hA₀ hA₁ hA₀ne hA₁ne hA₀₁
   have hK'dim : Module.finrank ℂ K' = 4 := hK'dim_eq.trans hdim
-  have hT'eq4 : Module.finrank ℂ
-      (Submodule.span ℂ {X : Mat4 | ∃ A ∈ K', ∃ B ∈ K', X = Aᴴ * B}) = 4 :=
+  have hT'eq4 : Module.finrank ℂ (gramSpan K') = 4 :=
     le_antisymm hT'le4 (four_le_finrank_gramSpan_of_eq_eight_four (by omega) hK'rank hT'no2)
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
   have hnon : ∃ i j : Fin 4, p i ≠ p j := by
