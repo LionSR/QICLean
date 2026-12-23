@@ -456,6 +456,10 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   `Matrix.IsHermitian.opposite_corner_eq_zero`, `card_regionConfig_fin_le`, a rescaling transfer
   of the fourth-power coherence bound, and two specializations of the Bell-overlap criterion for
   distillable entanglement.
+- **More unused declarations.** The two-window family of bond sums with its three lemmas (the
+  five-part sum identity and its alphabet form stay), `dyadicBlock_zero`,
+  `sum_single_kronecker_submatrix`, the square-root reformulation of the filtered block
+  Cauchy--Schwarz bound, and `trace_square_mul_le`, which nothing used after its adaptation.
 
 ## Kept although unused
 

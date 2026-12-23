@@ -53,11 +53,6 @@ theorem disjoint_dyadicBlock_two_mul (blk : ι → ℕ) (m k : ℕ) :
     rw [mem_dyadicBlock] at h₁ h₂
     omega
 
-/-- At level zero a block consists of the sites of one supersite. -/
-theorem dyadicBlock_zero (blk : ι → ℕ) (k : ℕ) :
-    dyadicBlock blk 0 k = Finset.univ.filter fun i ↦ blk i = k := by
-  simp [dyadicBlock]
-
 /-- A block at level `m + 1` is the union of its two children at level `m`.
 Hastings, arXiv:cond-mat/0508554v3, Section III, lines 609–685. -/
 theorem dyadicBlock_succ [DecidableEq ι] (blk : ι → ℕ) (m k : ℕ) :

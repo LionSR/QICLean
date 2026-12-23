@@ -55,26 +55,4 @@ theorem traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef
   simpa only [← Real.sqrt_mul ha] using
     traceNorm_le_sqrt_trace_of_fromBlocks_posSemidef hc
 
-/-- The positive-filter formulation of block Cauchy--Schwarz, with the
-populations written as traces against the filters themselves. This includes
-zero filters and singular diagonal blocks. -/
-theorem traceNorm_sqrt_sandwich_le_sqrt_of_fromBlocks_posSemidef
-    {β : Type*} [Fintype β] [DecidableEq β]
-    {G₁₁ G₁₂ G₂₁ G₂₂ X Y : Matrix β β ℂ}
-    (h : (fromBlocks G₁₁ G₁₂ G₂₁ G₂₂).PosSemidef)
-    (hX : X.PosSemidef) (hY : Y.PosSemidef) :
-    traceNorm (CFC.sqrt X * G₁₂ * CFC.sqrt Y) ≤
-      Real.sqrt ((X * G₁₁).trace.re * (Y * G₂₂).trace.re) := by
-  have hx : (CFC.sqrt X)ᴴ = CFC.sqrt X :=
-    (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg X)).isHermitian.eq
-  have hy : (CFC.sqrt Y)ᴴ = CFC.sqrt Y :=
-    (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg Y)).isHermitian.eq
-  have htrace (D G : Matrix β β ℂ) (hD : D.PosSemidef) :
-      (CFC.sqrt D * G * CFC.sqrt D).trace = (D * G).trace := by
-    rw [trace_mul_comm (CFC.sqrt D * G), ← Matrix.mul_assoc,
-      CFC.sqrt_mul_sqrt_self D hD.nonneg]
-  simpa only [hx, hy, htrace X G₁₁ hX, htrace Y G₂₂ hY] using
-    traceNorm_sandwich_le_sqrt_of_fromBlocks_posSemidef h
-      (CFC.sqrt X) (CFC.sqrt Y)
-
 end Matrix
