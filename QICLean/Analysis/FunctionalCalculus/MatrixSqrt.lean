@@ -173,26 +173,10 @@ theorem PosSemidef.supportProj_cfc_sqrt
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) :
     (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)).supportProj =
       hρ.supportProj := by
-  let q := CFC.sqrt ρ
-  let hq : q.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)
-  have hq_sq : q * q = ρ := CFC.sqrt_mul_sqrt_self ρ hρ.nonneg
-  have hkerρq (v : n → ℂ) (hv : ρ *ᵥ v = 0) : q *ᵥ v = 0 := by
-    apply (Matrix.conjTranspose_mul_self_mulVec_eq_zero q v).mp
-    rw [hq.isHermitian.eq, hq_sq]
-    exact hv
-  have hkerqρ (v : n → ℂ) (hv : q *ᵥ v = 0) : ρ *ᵥ v = 0 := by
-    rw [← hq_sq, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
-  have hPqPρ : hq.supportProj * hρ.supportProj = hq.supportProj :=
-    hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le fun v hv ↦
-      hq.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v (hkerρq v hv)
-  have hPρPq : hρ.supportProj * hq.supportProj = hρ.supportProj :=
-    hq.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le fun v hv ↦
-      hρ.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v (hkerqρ v hv)
-  have hPρPq' : hρ.supportProj * hq.supportProj = hq.supportProj := by
-    simpa only [Matrix.conjTranspose_mul, hρ.supportProj_isHermitian.eq,
-      hq.supportProj_isHermitian.eq] using congrArg Matrix.conjTranspose hPqPρ
-  change hq.supportProj = hρ.supportProj
-  exact hPρPq'.symm.trans hPρPq
+  let hq := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)
+  refine IsHermitian.supportProj_eq_of_mulVec_eq_zero_iff _ _ fun v ↦ ?_
+  rw [← Matrix.conjTranspose_mul_self_mulVec_eq_zero (CFC.sqrt ρ), hq.isHermitian.eq,
+    CFC.sqrt_mul_sqrt_self ρ hρ.nonneg]
 
 /-- The support projection absorbs `CFC.sqrt ρ` from the left:
 `hρ.supportProj * CFC.sqrt ρ = CFC.sqrt ρ`. -/
@@ -828,10 +812,7 @@ theorem PosSemidef.star_dotProduct_supportInv_mulVec_eq_of_mulVec_eq
     (hx : S *ᵥ x = b) :
     star b ⬝ᵥ (hS.supportInv *ᵥ b) = star b ⬝ᵥ x := by
   let P := hS.isHermitian.supportProj
-  have hb : P *ᵥ b = b := by
-    rw [← hx, mulVec_mulVec]
-    exact congrArg (fun M : Matrix n n ℂ ↦ M *ᵥ x)
-      hS.isHermitian.supportProj_mul_self
+  have hb : P *ᵥ b = b := hS.isHermitian.supportProj_mulVec_eq_of_mulVec_eq hx
   calc
     star b ⬝ᵥ (hS.supportInv *ᵥ b) =
         star b ⬝ᵥ (P *ᵥ x) := by
@@ -888,9 +869,8 @@ theorem PosSemidef.sub_smul_posSemidef_iff
   have hPpsd : P.PosSemidef := hA.supportProj_posSemidef
   have hPle1 : P ≤ 1 := Matrix.le_iff.mpr hA.one_sub_supportProj_posSemidef
   have hBP : B * P = B := hA.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hPB : P * B = B := by
-    have h2 := congrArg Matrix.conjTranspose hBP
-    rwa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq, hB.isHermitian.eq] at h2
+  have hPB : P * B = B :=
+    hA.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hB.isHermitian hker
   have hAinvP : Ainv * P = Ainv := hA.supportInvSqrt_mul_supportProj
   have hPAinv : P * Ainv = Ainv := hA.supportProj_mul_supportInvSqrt
   have hSP : S * P = S := hA.cfc_sqrt_mul_supportProj

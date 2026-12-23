@@ -55,6 +55,8 @@ Extracted from various files for reusability.
   for finite sums over a finite set
 - `Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero`: the finite-family
   specialization
+- `Matrix.PosSemidef.sum_mulVec_eq_zero_of_kernel_le`: kernel inclusions of the
+  summands pass to the sums
 - `Matrix.PosSemidef.mulVec_eq_zero_left/right`: binary specializations of kernel
   containment for positive-semidefinite sums
 - `Matrix.PosSemidef.eq_nonneg_smul_vecMulVec_of_le_smul_vecMulVec`: a positive
@@ -652,6 +654,18 @@ theorem mulVec_eq_zero_of_sum_mulVec_eq_zero
     B i *ᵥ v = 0 :=
   mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (s := Finset.univ) (fun j _ ↦ hB j) hv (Finset.mem_univ i)
+
+/-- If \(\ker B_i\subseteq\ker A_i\) for a finite family of positive-semidefinite
+matrices \(B_i\), then \(\ker\sum_i B_i\subseteq\ker\sum_i A_i\). -/
+theorem sum_mulVec_eq_zero_of_kernel_le
+    {ι m : Type*} [Fintype ι] {A : ι → Matrix m n ℂ} {B : ι → Matrix n n ℂ}
+    (hB : ∀ i, (B i).PosSemidef)
+    (hker : ∀ i v, B i *ᵥ v = 0 → A i *ᵥ v = 0)
+    {v : n → ℂ} (hv : (∑ i, B i) *ᵥ v = 0) :
+    (∑ i, A i) *ᵥ v = 0 := by
+  rw [sum_mulVec]
+  exact Finset.sum_eq_zero fun i _ ↦
+    hker i v (mulVec_eq_zero_of_sum_mulVec_eq_zero hB hv i)
 
 /-- For PSD matrices `A` and `B`, `ker(A + B) ⊆ ker(A)`.
 Proof: `v†(A+B)v = v†Av + v†Bv = 0` with both nonneg implies `v†Av = 0`. -/

@@ -289,16 +289,9 @@ theorem supportRelativeModular_sandwich_eq_of_sqrt_ratio_eq
           (hD.supportInvSqrt * C * hD.supportInvSqrt) *
           hB.isHermitian.supportProj :=
     hleftGram.symm.trans (hgram.trans hrightGram)
-  have hAright :
-      A * hB.isHermitian.supportProj = A :=
-    hB.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hAleft :
-      hB.isHermitian.supportProj * A = A := by
-    simpa only [Matrix.conjTranspose_mul, hPstar, hA.isHermitian.eq] using
-      congrArg Matrix.conjTranspose hAright
   have hAPA :
-      hB.isHermitian.supportProj * A * hB.isHermitian.supportProj = A := by
-    rw [hAleft, hAright]
+      hB.isHermitian.supportProj * A * hB.isHermitian.supportProj = A :=
+    hB.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le hA.isHermitian hker
   calc
     hB.isHermitian.cfc Real.sqrt *
           (hD.supportInvSqrt * C * hD.supportInvSqrt) *

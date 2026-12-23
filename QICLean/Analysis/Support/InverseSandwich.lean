@@ -53,10 +53,9 @@ theorem mul_supportProj_eq_self_of_le (hM : M.PosSemidef) (hρ : ρ.PosSemidef)
 /-- A positive matrix dominated by `ρ` is absorbed on the left by the
 support projection of `ρ` (`09-amplification.tex`, lines 417–446). -/
 theorem supportProj_mul_eq_self_of_le (hM : M.PosSemidef) (hρ : ρ.PosSemidef)
-    (hMρ : M ≤ ρ) : hρ.supportProj * M = M := by
-  simpa only [Matrix.conjTranspose_mul, hρ.supportProj_isHermitian.eq,
-    hM.isHermitian.eq] using
-    congrArg Matrix.conjTranspose (hM.mul_supportProj_eq_self_of_le hρ hMρ)
+    (hMρ : M ≤ ρ) : hρ.supportProj * M = M :=
+  hρ.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hM.isHermitian
+    (hM.mulVec_eq_zero_of_le hMρ)
 
 /-- Normalization by the support inverse square root sends `0 ≤ M ≤ ρ`
 below the support projection of `ρ` (`09-amplification.tex`, lines 417–446). -/

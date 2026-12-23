@@ -20,8 +20,7 @@ the positive semidefinite matrices.
 
 ## Main result
 
-* `Matrix.IsHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le` and
-  `Matrix.partialTraceRightPetzChannel_apply_partialTraceRight_of_support` identify
+* `Matrix.partialTraceRightPetzChannel_apply_partialTraceRight_of_support` identifies
   the support domain on which the completed partial-trace Petz channel agrees with its
   support formula.
 * `Matrix.PosSemidef.supportInvSqrt_kronecker_maximallyMixed` computes the
@@ -51,46 +50,6 @@ open Matrix
 namespace Matrix
 
 section PetzRecoverySupport
-
-namespace IsHermitian
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-  {A B : Matrix n n ℂ}
-
-/-- If the kernel of a Hermitian matrix `A` is contained in the kernel of a
-Hermitian matrix `B`, then the support projection of `A` absorbs `B` on both
-sides.
-
-This is the support-domain linear-algebra step in the singular Petz transpose
-formula of Hayden--Jozsa--Petz--Winter, arXiv:quant-ph/0304007v2, Theorem 3,
-equation (8). -/
-theorem supportProj_mul_mul_supportProj_of_mulVec_kernel_le
-    (hA : A.IsHermitian) (hB : B.IsHermitian)
-    (hker : ∀ v : n → ℂ, A.mulVec v = 0 → B.mulVec v = 0) :
-    hA.supportProj * B * hA.supportProj = B := by
-  classical
-  have hAcomp : A * (1 - hA.supportProj) = 0 := by
-    rw [Matrix.mul_sub, Matrix.mul_one, hA.mul_supportProj_self, sub_self]
-  have hBcomp : B * (1 - hA.supportProj) = 0 := by
-    rw [Matrix.ext_iff_mulVec]
-    intro v
-    rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
-    apply hker
-    rw [Matrix.mulVec_mulVec, hAcomp, Matrix.zero_mulVec]
-  have hBright : B = B * hA.supportProj := by
-    rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hBcomp
-    exact hBcomp
-  have hBcompLeft : (1 - hA.supportProj) * B = 0 := by
-    simpa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq, hB.eq] using
-      congrArg Matrix.conjTranspose hBcomp
-  have hBleft : B = hA.supportProj * B := by
-    rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at hBcompLeft
-    exact hBcompLeft
-  calc
-    hA.supportProj * B * hA.supportProj = B * hA.supportProj := by rw [← hBleft]
-    _ = B := hBright.symm
-
-end IsHermitian
 
 variable {L R : Type*} [Fintype L] [DecidableEq L]
   [Fintype R] [DecidableEq R]

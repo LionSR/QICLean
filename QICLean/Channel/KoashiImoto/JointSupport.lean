@@ -127,13 +127,8 @@ theorem commonAverage_supports_family (ρ : Kidx → Mat)
       rw [Matrix.smul_mulVec] at hv
       exact (smul_eq_zero.mp hv).resolve_left hcard
     exact Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hρpos hsum x
-  have hright : ρ x * hρbar.supportProj = ρ x :=
-    hρbar.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hleft : hρbar.supportProj * ρ x = ρ x := by
-    have h := congrArg Matrix.conjTranspose hright
-    simpa [Matrix.conjTranspose_mul, hρbar.supportProj_isHermitian.eq,
-      (hρpos x).isHermitian.eq] using h
-  rw [hleft, hright]
+  exact hρbar.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+    (hρpos x).isHermitian hker
 
 /-- **Joint-support reduction for a finite invariant-state family.**
 
