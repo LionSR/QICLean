@@ -18,8 +18,8 @@ condition.
 
 The simplification procedure `isEmptySideCondition` stops at the first failure. It acts only on
 side conditions, and only when `simp` cannot simplify `α` itself: with `h : r = 0` among the
-rules, `Fin r` is still found to be empty. A goal or a hypothesis `IsEmpty α` is simplified as
-before.
+rules, `Fin r` is still found to be empty. For a proposition `p`, the condition `IsEmpty p` is
+still simplified to `¬p`. A goal or a hypothesis `IsEmpty α` is simplified as before.
 -/
 
 open Lean Meta Simp in
@@ -28,6 +28,7 @@ normal form. The search for an instance has failed before this procedure is call
 simproc ↓ isEmptySideCondition (IsEmpty _) := fun e => do
   if (← readThe Simp.Context).dischargeDepth == 0 then return .continue
   let α ← instantiateMVars e.appArg!
+  if ← isProp α then return .continue
   unless (← instantiateMVars (← simp α).expr) == α do return .continue
   -- A hypothesis `IsEmpty α` may be among the simplification rules.
   if (← getLCtx).any fun decl => decl.type.isAppOf ``IsEmpty then return .continue
