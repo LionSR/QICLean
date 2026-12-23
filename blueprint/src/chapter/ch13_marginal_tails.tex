@@ -288,10 +288,10 @@ depend on the common values there.
     \]
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:homogeneous_schmidt_overlap_bound}
+    \uses{thm:homogeneous_overlap_ky_fan}
     In the overlap case, write the ground vector $\Psi$ and the unit
     witness $\Phi$ in the tensor factors of the cut. Since
-    $\SR(\Phi)\le D$, Theorem~\ref{thm:homogeneous_schmidt_overlap_bound}
+    $\SR(\Phi)\le D$, Theorem~\ref{thm:homogeneous_overlap_ky_fan}
     gives
     \[
         p\le |\langle\Psi,\Phi\rangle|^2\le\|\rho\|_{(D)}.
@@ -313,11 +313,11 @@ depend on the common values there.
     $D$ and $p=1-\delta$.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:schmidt_rank_basic_bounds, thm:homogeneous_schmidt_overlap_bound,
+    \uses{thm:schmidt_rank_basic_bounds, thm:homogeneous_overlap_ky_fan,
         thm:spectral_tail_stability}
     Let $\chi$ be the unit purification of the comparison state $\sigma$.
     Theorem~\ref{thm:schmidt_rank_basic_bounds} gives $\SR(\chi)\le D$.
-    Applying Theorem~\ref{thm:homogeneous_schmidt_overlap_bound} to $\chi$
+    Applying Theorem~\ref{thm:homogeneous_overlap_ky_fan} to $\chi$
     against itself yields
     \[
         1=|\langle\chi,\chi\rangle|^2\le\|\sigma\|_{(D)}\le\tr\sigma=1.
