@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
 
 /-!
 # Qubit amplitude damping
@@ -18,6 +20,8 @@ The channel with Kraus matrices `diag(1,r)` and
 `sqrt(1-r²) |0⟩⟨1|` has trace contraction coefficient exactly `r`
 for `0 ≤ r ≤ 1`. See arXiv:2605.00157, Appendix A, Example 5.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Topology
 open Filter Set

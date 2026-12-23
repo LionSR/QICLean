@@ -3,20 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Analysis.Exponential.MatrixBernsteinInputs
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import QICLean.Analysis.Projection.WeightedProjection
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Analysis.Projection.WeightedProjection
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Exponential weights restricted to a spectral subspace
@@ -32,6 +34,8 @@ These estimates support ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
 
 Also includes the merged declarations for: Spectral exponential weights and truncation excesses.
 -/
+
+@[expose] public section
 
 section ExponentialWeightsSection
 

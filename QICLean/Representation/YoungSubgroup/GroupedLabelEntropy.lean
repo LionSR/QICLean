@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.YoungSubgroup.GroupedCopies
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+module
+
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
 
 /-!
 # Label observables under a split of the copies
@@ -36,6 +38,8 @@ It also contains the following results.
   `TensorPower.copyPerm_groupedGood_auxiliaryPair_exp_compression`: the joint good auxiliary
   exponential on the original label subspaces.
 -/
+
+@[expose] public section
 
 section GroupedLabelEntropy
 

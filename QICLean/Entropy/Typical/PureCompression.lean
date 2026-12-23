@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.PureState
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Entropy.Typical.PureState
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Selected Schmidt vectors on the selected coordinate space
@@ -20,6 +22,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap* (September 24,
 at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

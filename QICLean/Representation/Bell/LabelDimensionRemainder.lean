@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.IrrepLabels
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import QICLean.Representation.Permutation.IrrepLabels
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-!
 # Remainders of the lower norm comparisons for a sequence of labels
@@ -52,6 +54,8 @@ zero, so the remainders vanish at `k = 0`, and the sharp remainder vanishes iden
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section SublinearRemainder
 

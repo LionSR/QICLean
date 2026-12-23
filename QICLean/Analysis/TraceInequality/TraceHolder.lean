@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Hölder's inequality for traces of positive matrices
@@ -30,6 +32,8 @@ so the scalar Hölder inequality applies on the product index set.
 
 Independently written; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

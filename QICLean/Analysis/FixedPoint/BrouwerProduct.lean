@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.UnitInterval
-import QICLean.Analysis.FixedPoint.BrouwerEuclidean
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Topology.UnitInterval
+public import QICLean.Analysis.FixedPoint.BrouwerEuclidean
 
 /-!
 # Brouwer fixed points for closed cubes
@@ -16,6 +18,8 @@ A continuous self-map of the cube, composed with the coordinatewise projection o
 space onto the cube, is bounded and uniformly continuous, so that
 `Brouwer.exists_fixedPoint_of_uniformContinuous` applies.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

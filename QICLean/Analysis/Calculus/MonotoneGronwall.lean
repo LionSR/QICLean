@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
 # The Gronwall inequality for a monotone function
@@ -15,6 +17,8 @@ A bounded monotone function `G` with `G t ≤ 1 + ∫₀ᵗ φ G` is at most `ex
 continuity of `G` is assumed. Used in Isaac H. Kim, *Global Markov property of quantum Gibbs
 states*, Sections 3–5.
 -/
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology

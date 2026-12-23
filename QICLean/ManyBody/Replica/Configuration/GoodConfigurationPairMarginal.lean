@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+public import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
+public import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Tracing the good middle physical coordinates
@@ -27,6 +29,8 @@ partial trace.
   `comparator:merge-decomposition` and `comparator:merge-moments`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

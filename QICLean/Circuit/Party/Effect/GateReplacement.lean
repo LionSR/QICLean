@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PreparedSourceGate
-import QICLean.Circuit.Party.Monomial.WeightedGate
+module
+
+public import QICLean.Circuit.Party.Source.PreparedSourceGate
+public import QICLean.Circuit.Party.Monomial.WeightedGate
 
 /-!
 # The source-only replacement of one gate
@@ -35,6 +37,8 @@ configurations are the inventory of the replaced gate (`auxFactorConfigEquiv`).
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 199–212; Lemma 5.1, lines 53–127.
 -/
+
+@[expose] public section
 
 noncomputable section
 

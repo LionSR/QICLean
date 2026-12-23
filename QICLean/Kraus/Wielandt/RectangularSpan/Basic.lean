@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Matrix.Mul
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Word
-import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Matrix.Mul
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Word
+public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 
 /-!
 # Rectangular spans of finite matrix families
@@ -16,6 +18,8 @@ This module contains the channel-generic rectangular-span construction used in t
 Quantum Wielandt bound and the conditional fixed-length matrix-spanning theorem
 from Sanz, Pérez-García, Wolf, and Cirac, arXiv:0909.5347, Lemma 2(b).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

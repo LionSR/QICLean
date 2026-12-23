@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Semigroup.ReducibleQDS.Defs
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
 
 /-!
 # Generator-Level Compression Preservation (Wolf Proposition 7.6, (3) ↔ (4))
@@ -13,6 +16,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 This file proves that the semigroup-level invariant compression implies
 block-upper-triangular Lindblad form ((3) → (4)), and vice versa ((4) → (3)).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset

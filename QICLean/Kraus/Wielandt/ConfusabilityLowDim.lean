@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.TraceFormDuality
-import QICLean.Kraus.Wielandt.ConfusabilitySpan
+module
+
+public import QICLean.Algebra.Matrix.TraceFormDuality
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 
 /-!
 # Rank-one spectral obstruction and low-dimensional zero-error dichotomy
@@ -57,6 +59,8 @@ for \(1 \le D \le 5\)) and two-shot vanishing unconditionally for all \(D \le 7\
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

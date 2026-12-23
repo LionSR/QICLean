@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Order.SuccPred.Int
-import Mathlib.Data.Finset.Sort
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Order.Interval.Set.OrdConnected
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Order.SuccPred.Int
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
 # Components of an induced integer graph
@@ -32,6 +34,8 @@ lines 71–80; the induced nearest-neighbor graph is specified in `part0_preambl
 
 Moved from TNLean, `TNLean/Algebra/IntegerHasseGraph.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

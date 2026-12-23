@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.Spatial
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.Analysis.Complex.Polynomial.Basic
+module
+
+public import QICLean.Algebra.StarSubalgebra.Spatial
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Orthogonal irreducible decomposition for a star-subalgebra of complex matrices
@@ -50,6 +52,8 @@ additionally groups the irreducible pieces into isotypic components, equips each
 with a tensor identification of the form "matrix block on the multiplicity space", and
 assembles a single unitary change of basis. Those steps are not formalized here.
 -/
+
+@[expose] public section
 
 section IrreducibleDecomp
 

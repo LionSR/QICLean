@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-import QICLean.Channel.Irreducible.Basic
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+public import QICLean.Channel.Irreducible.Basic
 
 /-!
 # Invariant orthogonal projections for finite matrix families
@@ -23,6 +25,8 @@ a nontrivial invariant orthogonal projection.
   family defines an irreducible Kraus map.
 * `Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM` proves the converse.
 -/
+
+@[expose] public section
 
 namespace Kraus
 

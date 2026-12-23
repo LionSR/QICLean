@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Data.Matrix.Block
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Gram equality and unitary extension for rectangular matrices
@@ -31,6 +33,8 @@ invertible matrix.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Proposition 4.13, lines 1903--1908.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 open Matrix

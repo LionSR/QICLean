@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Polynomial
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Data.Matrix.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.Polynomial
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.Data.Matrix.Basic
 
 /-!
 # Degree bounds for matrices with polynomial entries
@@ -26,6 +28,8 @@ It also contains the following results.
 * `Matrix.aeval_polynomial_parameter_eq_sum_lagrange`: interpolating a polynomial of a polynomial
   matrix parameter.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

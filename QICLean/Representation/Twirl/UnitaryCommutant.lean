@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.CommutantDimension
-import QICLean.Representation.SchurWeyl.Commutant
-import QICLean.Representation.SchurWeyl.HighestWeight
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+module
+
+public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.SchurWeyl.Commutant
+public import QICLean.Representation.SchurWeyl.HighestWeight
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Operators commuting with all unitary tensor powers
@@ -30,6 +32,8 @@ The derivative is taken along explicit one-parameter unitary groups
 * `TensorPower.commute_diagOp_of_forall_unitary`.
 * `TensorPower.exists_eq_sum_labelProj_of_forall_unitary` — the central label function.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset
 

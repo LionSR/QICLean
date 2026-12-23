@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
-import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
-import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
-import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
 
 /-!
 # Corrected source terms as source contractions
@@ -43,6 +45,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceCorrectedContraction.lean
 input and output coordinates are configurations; the input density of a branch is read on the
 blocks along `ManyBody.blockConfigEquiv`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate

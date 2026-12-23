@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # Complex functions of Hermitian matrices
@@ -26,6 +28,8 @@ identity, reindexing and intertwiners.
 * `Matrix.cfcC_transpose`, `Matrix.cfcC_kronecker_one`, `Matrix.cfcC_one_kronecker`,
   `Matrix.cfcC_submatrix_equiv`, `Matrix.cfcC_mul_intertwine`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

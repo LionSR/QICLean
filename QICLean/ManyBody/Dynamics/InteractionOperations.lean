@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Sites.PairSwap
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Gap.DoubledSystemGap
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.PairSwap
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # Operations on interactions
@@ -98,6 +100,8 @@ SwappedPlaneInteraction`), the doubled interaction conjugated by `ManyBody.pairS
   matrices.
 * Hermiticity, positivity and norm bounds of the new terms.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

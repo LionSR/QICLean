@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.BlockDiagonal
-import QICLean.Algebra.StarSubalgebra.SimpleModule
-import Mathlib.RingTheory.SimpleModule.Basic
+module
+
+public import QICLean.Algebra.StarSubalgebra.BlockDiagonal
+public import QICLean.Algebra.StarSubalgebra.SimpleModule
+public import Mathlib.RingTheory.SimpleModule.Basic
 
 /-!
 # The full block form of a star-subalgebra of complex matrices
@@ -40,6 +42,8 @@ all such operators, hence lies in $S$.
   $U$ such that membership in $S$ is equivalent to $U^{\dagger} A U$ being block diagonal
   with blocks $\mathbf{1}_{m_k} \otimes B_k$.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Kronecker
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.Representation.Replica.ReplicaRatio
+module
+
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.Representation.Replica.ReplicaRatio
 
 /-!
 # The marked ratio of the replica metrics
@@ -32,6 +34,8 @@ on a removable branch `ν = λ - e_i` they act by the marked ratio `r_{λ,i}` an
 * `TensorPower.exists_l2_opNorm_markedRatio_sub_le` — `‖R_{Q,k} - (J_{Q,k})_+^t‖ ≤ C k^{-t}`.
 * `TensorPower.exists_l2_opNorm_markedRatio_le` — `‖R_{Q,k}‖ ≤ C`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator

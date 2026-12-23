@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 
 /-!
 # The kernel projection and the kernel completion of a matrix
@@ -30,6 +32,8 @@ through `cfc (· ^ s)` vanish on the kernel for `s ≠ 0`, because `0 ^ s = 0`.
 * Two-dimensional area-law manuscript (September 24, 2026), Section 5,
   `04-conditional.tex`, lines 14–25 (the notation `ρ^{[z]}` and `ρ̂`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

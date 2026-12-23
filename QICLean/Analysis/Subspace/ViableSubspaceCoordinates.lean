@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.FamilyImage
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.Algebra.Module.Submodule.Map
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.LinearAlgebra.Basis.Basic
+module
+
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.Algebra.Module.Submodule.Map
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Viable subspaces in coordinates
@@ -38,6 +41,8 @@ closeness (`Submodule.isCloseTo_map_iff`), so viability transfers in both direct
 * `Submodule.isCloseTo_prodExt_iff_isViable`: viability in coordinates is viability in the
   tensor product.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct

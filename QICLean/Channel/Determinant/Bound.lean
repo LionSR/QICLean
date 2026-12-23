@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Determinant.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+module
+
+public import QICLean.Channel.Determinant.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Determinant bounds for positive trace-preserving maps
@@ -34,6 +36,9 @@ this bounded-orbit argument to eigenvectors of the channel.
 
 quantum channel, determinant bound, positive map, trace-preserving map
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker Matrix.Norms.Frobenius
 open Matrix
 

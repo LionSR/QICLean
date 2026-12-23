@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Perturbation.GapPerturbation
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Spectral.LowEnergy.HierarchyEnergy
+module
+
+public import QICLean.Spectral.Perturbation.GapPerturbation
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # Ground vectors of a perturbed gapped Hamiltonian
@@ -43,6 +45,8 @@ lines 359–367.
 Moved from TNLean, `TNLean/Lattice/GaussianGroundStateOverlap.lean` at commit `e113e005`, with
 no change to the statements.
 -/
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator InnerProductSpace

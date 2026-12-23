@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Channel.KrausMap.KrausFreedom
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Channel.KrausMap.KrausFreedom
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Wolf Chapter 2 representation corollaries (Propositions 2.2–2.4)
@@ -74,6 +76,8 @@ rectangular isometry recovers the vector relation `ψᵢ = ∑ⱼ Vᵢⱼ · φ�
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Propositions 2.2–2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix Finset BigOperators

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.PinnedSharpLeaf
-import QICLean.Analysis.OperatorMean.MeanTreeProjectionUpper
+module
+
+public import QICLean.ManyBody.Replica.Bell.PinnedSharpLeaf
+public import QICLean.Analysis.OperatorMean.MeanTreeProjectionUpper
 
 /-!
 # Terminal-weighted sharp bounds for the actual selected Bell postvector
@@ -26,6 +28,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, `07-comparators.tex`, lines 383–418, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator

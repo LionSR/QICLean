@@ -3,19 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Analysis.Real.EulerAngles
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Analysis.Cohomology.CircleCohomology
-import QICLean.Probability.Haar.UnitaryHaar
-import QICLean.Representation.ZMod2Representation
-import Mathlib.Geometry.Manifold.Instances.Sphere
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Covering.Quotient
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Analysis.Real.EulerAngles
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import QICLean.Analysis.Cohomology.CircleCohomology
+public import QICLean.Probability.Haar.UnitaryHaar
+public import QICLean.Representation.ZMod2Representation
+public import Mathlib.Geometry.Manifold.Instances.Sphere
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Covering.Quotient
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Covering spaces and continuous projective representations of `SO(3)`
@@ -40,6 +42,8 @@ Moved from TNLean, `TNLean/MPS/Examples/AKLT/AKLTRotationCohomology.lean` at com
 projective lifting-obstruction development into `namespace SpinCover`, omitting the AKLT-specific
 section and making the quotient-descent, unitary-inclusion, and lift-uniqueness lemmas public.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators RealInnerProductSpace Kronecker ScalarCohomology
 open Matrix Finset Metric Topology
@@ -571,7 +575,7 @@ lemma so3ProjectiveLift_unique {D : ℕ} [NeZero D] (ρ : SO3 →* PU(D)) (hρ :
     (hFl : ∀ U, suToPU D (F U) = ρ (spinHalfCoverSO3 U)) :
     F = so3ProjectiveLift ρ hρ := (existsUnique_su2_lift ρ hρ).choose_spec.2 F ⟨hFc, hFl⟩
 
-private lemma so3ProjectiveLift_negOneSU2_exists_sign {D : ℕ} [NeZero D] (ρ : SO3 →* PU(D))
+lemma so3ProjectiveLift_negOneSU2_exists_sign {D : ℕ} [NeZero D] (ρ : SO3 →* PU(D))
     (hρ : Continuous ρ) : ∃ ε : ℤˣ,
       (so3ProjectiveLift ρ hρ negOneSU2 : Matrix (Fin D) (Fin D) ℂ) = ((ε : ℤ) : ℂ) • 1 := by
   obtain ⟨c, hc, _⟩ := (mem_ker_suToPU_iff (D := D) (so3ProjectiveLift ρ hρ negOneSU2)).mp <| by
@@ -649,7 +653,8 @@ theorem so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift {D : ℕ} [N
 
 /-! ### Tensor product of projective representations and multiplicativity -/
 
-private def unitaryKronHom (D₁ D₂ : ℕ) : UGroup(D₁) × UGroup(D₂) →* UGroup(D₁ * D₂) :=
+/-- The Kronecker product of unitary matrices as a group homomorphism. -/
+def unitaryKronHom (D₁ D₂ : ℕ) : UGroup(D₁) × UGroup(D₂) →* UGroup(D₁ * D₂) :=
   ⟨⟨fun p => ⟨Matrix.reindexAlgEquiv ℂ ℂ finProdFinEquiv (p.1.val ⊗ₖ p.2.val),
       Matrix.submatrix_equiv_mem_unitary.mpr (Matrix.kronecker_mem_unitary p.1.prop p.2.prop)⟩,
     Subtype.ext (by simp)⟩,
@@ -667,7 +672,8 @@ private lemma continuous_unitaryKronHom (D₁ D₂ : ℕ) : Continuous (unitaryK
     ((continuous_apply (finProdFinEquiv.symm j).2).comp
       ((continuous_apply (finProdFinEquiv.symm i).2).comp h₂))) _
 
-private def puKronHom (D₁ D₂ : ℕ) [NeZero D₁] [NeZero D₂] : PU(D₁) × PU(D₂) →* PU(D₁ * D₂) := by
+/-- The Kronecker product of projective unitary classes as a group homomorphism. -/
+def puKronHom (D₁ D₂ : ℕ) [NeZero D₁] [NeZero D₂] : PU(D₁) × PU(D₂) →* PU(D₁ * D₂) := by
   have : NeZero (D₁ * D₂) := ⟨mul_ne_zero (NeZero.ne D₁) (NeZero.ne D₂)⟩
   refine ⟨⟨fun p => Quotient.liftOn₂' p.1 p.2
       (fun u₁ u₂ => (QuotientGroup.mk (unitaryKronHom D₁ D₂ (u₁, u₂)) : PU(D₁ * D₂)))
@@ -741,11 +747,13 @@ theorem so3ProjectiveSign_puTensorProduct {D₁ D₂ : ℕ} [NeZero D₁] [NeZer
 
 /-! ### Restriction to the Klein four-subgroup `V₄ = ℤ₂ × ℤ₂ ⊂ SO(3)` -/
 
-private def su2RotXPi : SU(2) := ⟨!![(0 : ℂ), -Complex.I; -Complex.I, 0],
+/-- The element of `SU(2)` above the rotation by `π` about the first axis. -/
+def su2RotXPi : SU(2) := ⟨!![(0 : ℂ), -Complex.I; -Complex.I, 0],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply]), by simp [Matrix.det_fin_two]⟩
 
-private def su2RotZPi : SU(2) := ⟨!![-Complex.I, (0 : ℂ); 0, Complex.I],
+/-- The element of `SU(2)` above the rotation by `π` about the third axis. -/
+def su2RotZPi : SU(2) := ⟨!![-Complex.I, (0 : ℂ); 0, Complex.I],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply]), by simp [Matrix.det_fin_two]⟩
 
@@ -754,7 +762,9 @@ private lemma su2RotXPi_mul_su2RotZPi_anticomm :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [su2RotXPi, su2RotZPi, negOneSU2, Matrix.mul_apply, Fin.sum_univ_two]
 
-private def homOfCommutingInvolutions {G : Type*} [Group G] (x y : G)
+/-- The homomorphism from the Klein four-group given by two commuting elements whose squares are
+`1`. -/
+def homOfCommutingInvolutions {G : Type*} [Group G] (x y : G)
     (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) : V4 →* G :=
   ⟨⟨fun g => (if (Multiplicative.toAdd g).1 = 0 then 1 else x) *
       (if (Multiplicative.toAdd g).2 = 0 then 1 else y), by simp⟩, fun g h => by

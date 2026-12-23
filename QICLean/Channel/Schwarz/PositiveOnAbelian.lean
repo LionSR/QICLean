@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
-import QICLean.Channel.Schwarz.PositiveOnAbelian.CompletePositivity
+module
+
+public import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
+public import QICLean.Channel.Schwarz.PositiveOnAbelian.CompletePositivity
 
 /-!
 # Positive maps on commuting / abelian matrix domains

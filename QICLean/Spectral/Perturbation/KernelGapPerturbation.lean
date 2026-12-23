@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Tactic.FieldSimp
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Stability of a norm gap when the kernel projection varies
@@ -29,6 +31,8 @@ change to the statements.
   `ContinuousLinearMap.eventually_norm_gap_on_orthogonal` — any smaller gap persists near a
   parameter at which the operator and the projection are continuous.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

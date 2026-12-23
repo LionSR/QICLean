@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Nilpotent.SubspaceThree
-import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-import QICLean.Kraus.Wielandt.PrimitiveCriterion
+module
+
+public import QICLean.Algebra.Nilpotent.SubspaceThree
+public import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+public import QICLean.Kraus.Wielandt.PrimitiveCriterion
 
 /-!
 # Low-dimensional obstructions for the quantum Wielandt corollary
@@ -28,6 +30,8 @@ notes; the dimension-two classification is supplied in
 needed here in `QICLean.Algebra.Nilpotent.SubspaceThree` and
 `QICLean.Algebra.Nilpotent.SubspaceThreeGrading`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

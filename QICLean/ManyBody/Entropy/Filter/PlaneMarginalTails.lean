@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Typical.TypicalSet
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
+module
+
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Typical.TypicalSet
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
 
 /-!
 # Marginal surprisal tails for finite-range interactions on the square lattice
@@ -43,6 +45,8 @@ Moved from TNLean, `TNLean/Lattice/MarginalTails.lean`. Changes: the ground vect
   September 24, 2026, Lemma 3.1 (`lem:tail`), `02-initial.tex`, lines 34–69, and the
   concentration statement after it, lines 209–219.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Matrix.Norms.L2Operator

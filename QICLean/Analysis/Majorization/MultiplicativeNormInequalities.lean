@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.CompoundMatrix
-import QICLean.Analysis.Order.SuperoperatorResolvent
-import QICLean.Analysis.TraceInequality.SchattenVariational
-import Mathlib.Analysis.CStarAlgebra.Spectrum
+module
+
+public import QICLean.Analysis.Majorization.CompoundMatrix
+public import QICLean.Analysis.Order.SuperoperatorResolvent
+public import QICLean.Analysis.TraceInequality.SchattenVariational
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
 
 /-!
 # Multiplicative inequalities for unitarily invariant norms
@@ -29,6 +31,8 @@ formalizes the multiplicative items of Wolf's theorem on unitarily invariant nor
   `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, Theorem "Unitarily invariant norms",
   items 1, 3, and 6 (Equations (8.2) and (8.5)), lines 106--142.
 -/
+
+@[expose] public section
 
 open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

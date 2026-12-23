@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
 
 /-!
 # Scalar three-cocycles and Mathlib's `H³(G, ℂˣ)`
@@ -46,6 +48,8 @@ every scalar three-cocycle has a normalized representative in the same `H³` cla
   `eq:omegagauge`, and `eq:triv_omegas`.
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, Section 6.
 -/
+
+@[expose] public section
 
 noncomputable section
 

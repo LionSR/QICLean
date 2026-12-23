@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Int.Basic
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.Data.ZMod.Defs
-import Mathlib.Data.Fintype.Prod
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Integer equality below a cyclic modulus
@@ -29,6 +31,8 @@ Moved from TNLean, `TNLean/Algebra/ZModSmallDifference.lean` at commit `49b78ed8
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/OperatorGroup/AssociatorToolkit.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace ZMod
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Representation.Permutation.MergeDimensions
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.Permutation.MergeDimensions
 
 /-!
 # Exponentials of merge deficits
@@ -25,6 +27,8 @@ sets are included. The numerical moment estimate is a subsequent result.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators Matrix.Norms.Operator

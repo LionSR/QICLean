@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Distance after normalization near a unit vector
@@ -28,6 +30,8 @@ Normalizing a vector at most doubles its distance to a unit vector:
 Moved from TNLean, `TNLean/MPS/CanonicalForm/FixedPointApproximation/SecondOrderOverlap.lean` at
 commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 /-- Normalizing a nonzero vector at most doubles its distance to a unit vector:
 `‖Φ / ‖Φ‖ - ψ‖ ≤ |1 - ‖Φ‖| + ‖Φ - ψ‖ ≤ 2 ‖Φ - ψ‖`. -/

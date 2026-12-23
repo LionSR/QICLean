@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbol
+module
+
+public import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Block independence for permutation-coefficient two-cochains
@@ -47,6 +49,8 @@ multiplier, whose inverse gauges trivialize `F`.
 The fourth condition of the source is stated there for the data producing the L-symbol;
 here it is the corresponding condition on the permutation two-cochain itself.
 -/
+
+@[expose] public section
 
 namespace PermutationCochains
 

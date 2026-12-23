@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.SideCoordinates
-import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.SideCoordinates
+public import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The output of a branch through two local words
@@ -36,6 +38,8 @@ columns are indexed by the Schmidt index; they have orthonormal columns
   lines 279–289 and 409–480, `eq:compression-exterior-input`.
 
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

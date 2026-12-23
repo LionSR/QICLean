@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import Mathlib.LinearAlgebra.Projection
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import Mathlib.LinearAlgebra.Projection
 
 /-!
 # Orthogonal projections in finite matrix algebras
@@ -35,6 +37,8 @@ The last declaration was moved from TNLean, `TNLean/Algebra/OrthogonalResolution
   projection.
 * `LinearMap.IsIdempotentElem.apply_apply`: idempotent endomorphisms.
 -/
+
+@[expose] public section
 
 section OrthogonalProjection
 

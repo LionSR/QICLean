@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.OperatorSystem.Basic
-import QICLean.Channel.Choi.Rectangular
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Convex.Cone.Extension
+module
+
+public import QICLean.Channel.OperatorSystem.Basic
+public import QICLean.Channel.Choi.Rectangular
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Convex.Cone.Extension
 
 /-!
 # Extending completely positive maps from operator systems
@@ -63,6 +65,8 @@ Choi–Jamiolkowski correspondence yields a completely positive extension `T'`.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix
@@ -408,10 +412,10 @@ section Complexify
 variable {ι : Type*}
 
 /-- The Hermitian part of `X`, scaled so that `X = hermPart1 X + I • hermPart2 X`. -/
-private noncomputable def hermPart1 (X : Matrix ι ι ℂ) : Matrix ι ι ℂ := (2⁻¹ : ℂ) • (X + Xᴴ)
+noncomputable def hermPart1 (X : Matrix ι ι ℂ) : Matrix ι ι ℂ := (2⁻¹ : ℂ) • (X + Xᴴ)
 
 /-- The Hermitian matrix `H` with `I • H` equal to the skew-Hermitian part of `X`. -/
-private noncomputable def hermPart2 (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
+noncomputable def hermPart2 (X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   (-Complex.I / 2) • (X - Xᴴ)
 
 private theorem star_half : star (2⁻¹ : ℂ) = 2⁻¹ := by simp

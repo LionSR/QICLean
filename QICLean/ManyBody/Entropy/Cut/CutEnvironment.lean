@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Channel.Schmidt.Trimming
+module
+
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Channel.Schmidt.Trimming
 
 /-!
 # Cut coordinates with an environment factor
@@ -40,6 +42,8 @@ the environment, acts on the right factor. Neither increases the Schmidt rank ac
 * `Entropy.schmidtRank_cutVector_slice_le`: a slice `w (·, b)` has Schmidt rank across `D` at
   most that of `w`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

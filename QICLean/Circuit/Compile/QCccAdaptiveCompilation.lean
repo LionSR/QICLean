@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveBlockCompile
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveBlockCompile
 
 /-!
 # Compiling fixed-order bounded adaptive protocols into constant-block `QCcc`
@@ -33,6 +35,8 @@ Using `QCccAdaptiveBlockCompile`:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC", "Phases of matter") and Supplement, Prop. 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology Complex
 open scoped BigOperators Kronecker

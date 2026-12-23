@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Channel.Twirl.WeylTwirl
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Gate.Controlled
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Channel.Twirl.WeylTwirl
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Gate.Controlled
 
 /-!
 # Registers of qudits and a gate set
@@ -46,6 +48,8 @@ controlled gate of the phase gate `R_k = diag(1, e^{2πi/2^k})`.
   `QuantumCircuit.Qubit.controlled_deferred_measurement` — the principle of deferred measurement
   for a control-diagonal gate `|0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ V`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped Kronecker

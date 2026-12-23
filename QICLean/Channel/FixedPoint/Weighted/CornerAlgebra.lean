@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.CornerCompression
-import Mathlib.RingTheory.Idempotents
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import Mathlib.RingTheory.Idempotents
 
 /-!
 # Complex-algebra and star structures on the idempotent corner
@@ -25,6 +27,8 @@ equivalence `cornerSubmodule P ≃ₗ[ℂ] IsIdempotentElem.Corner hP`.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Corollary 6.6].
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
 
 /-!
 # Logarithmic estimates after adding a positive floor
@@ -20,6 +22,8 @@ independently of the tree and its probabilities.
   `comparator:tree-log-lower`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

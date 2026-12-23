@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The resolvent defect of a compression
@@ -44,6 +46,8 @@ All functions of `A` and `B` are taken through the given eigenbases:
 * E. A. Carlen and A. Vershynina, *Recovery map stability for the data processing
   inequality*, J. Phys. A 53 (2020), Lemma 2.1.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

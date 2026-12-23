@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # Binary groups and representations by commuting involutions
@@ -36,6 +38,8 @@ Moved from TNLean, `TNLean/Algebra/ZMod2Representation.lean` at commit `49b78ed8
 cases of the binary groups), `ZMod` (`ZMod.zmod2_one_add_one`) and `Matrix` (the
 representations and multiplication laws).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

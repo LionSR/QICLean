@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Channel.FixedPoint.Stationary.StationarySpan
-import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+module
+
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Channel.FixedPoint.Stationary.StationarySpan
+public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The asymptotic image — Wolf's proposition on `X_T`
@@ -50,6 +52,8 @@ onto itself (`Module.End.map_eigenspace_of_ne_zero`).
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Corollary 6.5
   (Linearly independent stationary states); local source, lines 1204--1212.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 open Matrix

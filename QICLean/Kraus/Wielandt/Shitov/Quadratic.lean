@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import QICLean.Kraus.Wielandt.Shitov.BasicPeriod
-import QICLean.Kraus.Wielandt.Shitov.HeadQuotients
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Kraus.Wielandt.Shitov.BasicPeriod
+public import QICLean.Kraus.Wielandt.Shitov.HeadQuotients
 
 /-!
 # Shitov's quadratic bound for exact word spans
@@ -27,6 +29,8 @@ Adapted from TNLean, `TNLean/Wielandt/Shitov/Quadratic.lean` and
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0); combined into one
 module.
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

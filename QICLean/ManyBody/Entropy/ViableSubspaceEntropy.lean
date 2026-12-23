@@ -3,16 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
-import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.ManyBody.Entropy.Cut.RegionRank
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.ManyBody.Sites.CutMatrix
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
+public import QICLean.Entropy.VonNeumann.SpectralTail
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.ManyBody.Entropy.Cut.RegionRank
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.Spectral.Eigenvalue.TailTraceNorm
 
 /-!
 # Regional entropy from viable subspaces
@@ -30,6 +31,8 @@ is Wolf, Chapter 3, Lemma 3.1, and Chapter 8, Section 8.2.
 
 Also includes the merged declarations for: Regional entropy from leading spectral mass.
 -/
+
+@[expose] public section
 
 section ViableSubspaceEntropySection
 

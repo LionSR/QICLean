@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Resources
-import QICLean.Circuit.Party.Effect.Error
-import QICLean.Circuit.Party.Syntax.Local
+module
+
+public import QICLean.Circuit.Party.Effect.Resources
+public import QICLean.Circuit.Party.Effect.Error
+public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Source-only reduction of the physical density of an original circuit
@@ -37,6 +39,8 @@ and for the regional readout of one physical register of dimension `d p` at ever
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–152 and 199–231.
 -/
+
+@[expose] public section
 
 noncomputable section
 

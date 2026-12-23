@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.IsometricProjectorTransport
-import QICLean.Analysis.Projection.MatrixStarProjection
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.Matrix.Hermitian
+module
+
+public import QICLean.Analysis.Projection.IsometricProjectorTransport
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Orthogonal range projectors in finite coordinate spaces
@@ -42,6 +44,8 @@ complements form the canonical parent interactions of Schuch, Cirac, and Pérez-
 The instance `Submodule.hasOrthogonalProjection_of_finiteDimensional` was moved from TNLean,
 `TNLean/MPS/Tensor/GroundSpace/ParentHamiltonian.lean` at commit `fd7e3b7d7c` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

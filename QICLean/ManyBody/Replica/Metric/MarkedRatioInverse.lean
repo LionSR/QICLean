@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.MarkedRatio
-import QICLean.Representation.TensorPower.MergeMoment
+module
+
+public import QICLean.ManyBody.Replica.Metric.MarkedRatio
+public import QICLean.Representation.TensorPower.MergeMoment
 
 /-!
 # Inverse estimates for the marked ratio on symmetric vectors
@@ -33,6 +35,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.exists_norm_markedRatio_inv_sub_clipped_le` — the clipped inverse estimate
   `replicas:R-inverse`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Filter Topology
 

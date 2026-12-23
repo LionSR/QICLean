@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Gaussian.GlobalBranchLaw
-import QICLean.Probability.Gaussian.ProductSource
-import QICLean.Analysis.TraceNorm.SourceContraction
+module
+
+public import QICLean.Probability.Gaussian.GlobalBranchLaw
+public import QICLean.Probability.Gaussian.ProductSource
+public import QICLean.Analysis.TraceNorm.SourceContraction
 
 /-!
 # Global unbiasedness of actual Gaussian source contractions
@@ -33,6 +35,8 @@ These are original integration proofs of the cited mathematical argument. No Ope
 proof text is copied or adapted here. The imported Gaussian construction retains its explicit
 source and modification notices in Basic.lean and Covariance.lean.
 -/
+
+@[expose] public section
 
 noncomputable section
 

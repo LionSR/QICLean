@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.DirectSum.LinearMap
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.RepresentationTheory.Character
-import Mathlib.RepresentationTheory.Maschke
+module
+
+public import Mathlib.Algebra.DirectSum.LinearMap
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RepresentationTheory.Character
+public import Mathlib.RepresentationTheory.Maschke
+public import QICLean.Init.Irreducible
 
 /-!
 # Character projectors of a complex representation of a finite group
@@ -67,6 +70,8 @@ Changes: the two modules are merged.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Continuity of the nuclear norm in matrix coordinates
@@ -13,6 +15,8 @@ of the entry magnitudes. With the reverse triangle inequality this gives
 continuity in the usual coordinate topology, without fixing a choice of
 matrix norm.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Filter Topology

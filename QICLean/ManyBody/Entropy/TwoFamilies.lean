@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Algebra.Combinatorics.OrderedSetFunction
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Algebra.Combinatorics.OrderedSetFunction
 
 /-!
 # Two-family entropy cancellation
@@ -30,6 +32,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September 24,
 These proofs are independently written from the paper's mathematical argument;
 no OpenAI Lean proof code is copied or adapted.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

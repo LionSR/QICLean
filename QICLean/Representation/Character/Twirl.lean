@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Group.ConjFinite
-import QICLean.Representation.Character.Delta
+module
+
+public import Mathlib.Algebra.Group.ConjFinite
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Representation.Character.Delta
 
 /-!
 # Twirled representation operators and isotypic projectors
@@ -48,6 +51,8 @@ Moved from TNLean, `TNLean/Algebra/CharacterProjectorTwirl.lean` at commit `49b7
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 universe u v
 

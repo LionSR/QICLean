@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # The singlet matrix
@@ -38,6 +40,8 @@ Moved from TNLean, `TNLean/Algebra/SingletMatrix.lean` at commit `49b78ed821` (A
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 namespace Matrix
 

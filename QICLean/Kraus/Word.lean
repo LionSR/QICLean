@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Matrix.Block
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Word evaluation for finite Kraus families
@@ -32,6 +34,8 @@ multiplicative, intertwining, reindexing, and transpose properties of word evalu
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Compression/AbsorbingCompression.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

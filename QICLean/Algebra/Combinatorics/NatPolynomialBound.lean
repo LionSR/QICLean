@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Order.Lattice
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Order.Lattice
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Natural-number functions bounded by a polynomial
@@ -24,6 +26,8 @@ Moved from TNLean, `TNLean/Algebra/NatPolynomialBound.lean` and
 `TNLean/Algebra/NatSquarePlusOne.lean` at commit `49b78ed821` (Apache-2.0).
 Changes: the predicate and its lemmas left the namespace `TNLean`.
 -/
+
+@[expose] public section
 
 /-- `f n ≤ P (n + 1) ^ d` for all `n ≥ 1`, for some natural numbers `P` and `d`. -/
 def IsNatPolynomialBounded (f : ℕ → ℕ) : Prop :=
@@ -89,4 +93,3 @@ theorem Nat.mul_self_ne_add_one (n : ℕ) : n * n ≠ n + 1 := by
   · decide
   · intro h
     nlinarith
-

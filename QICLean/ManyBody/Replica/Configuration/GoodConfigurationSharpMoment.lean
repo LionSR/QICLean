@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
-import QICLean.Analysis.Real.InformationResetScalar
-import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
-import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
+public import QICLean.Analysis.Real.InformationResetScalar
+public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
+public import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
 
 /-!
 # Conditional sharp moment of the actual good-copy density
@@ -24,6 +26,8 @@ lines 218–238 and 550–560, `comparator:signed-label-moments` and
 `comparator:component-inverse`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section ReplicaGoodConfigurationSignedMoments
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # Products, powers and coordinates of Kronecker products of families
@@ -44,6 +46,8 @@ families on `Fin N` to families on a finite type with site-dependent labels.
 * `Matrix.sum_star_mul_prod_eq_sum_conjTranspose_mul`, `Matrix.sum_star_mul_prod_of_support`,
   `Matrix.IsIsometry.sum_star_mul_prod`, `Matrix.IsIsometry.sum_star_mul_prod_const`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 

@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.Support.ProjectionOrder
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Borel spectral cutoffs of finite Hermitian matrices
@@ -19,6 +22,8 @@ threshold eigenvalues. This is a matrix-analysis auxiliary for the collective
 trimming operation in ALVV, arXiv:1602.08828v2, `def:trimming`, lines 646–655.
 It does not construct an adaptive sampling law or assert algorithm completion.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Topology Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.HardCore.NumberSectors
-import QICLean.ManyBody.Hamiltonian.HardCore.OneParticle
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.HardCore.NumberSectors
+public import QICLean.ManyBody.Hamiltonian.HardCore.OneParticle
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
 
 /-!
 # The all-sector gap of the Hastings tree Hamiltonian
@@ -17,6 +19,8 @@ and the sector bounds apply to every remaining component.
 
 Source: Section 3 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder

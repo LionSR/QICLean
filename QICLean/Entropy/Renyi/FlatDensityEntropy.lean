@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Entropy.Renyi.VonNeumannBound
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Entropy.Renyi.VonNeumannBound
 
 /-!
 # Entropies of a density operator with flat spectrum
@@ -36,6 +38,8 @@ lines 2027–2037 and 2062–2072), for the boundary density operator of a cut.
 Moved from TNLean, `TNLean/Algebra/FlatDensityEntropy.lean` and
 `TNLean/Algebra/FlatDensityRenyiEntropy.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

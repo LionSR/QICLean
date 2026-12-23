@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Clipping
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.ManyBody.Sites.RegionUnion
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Clipping
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Stationary filters are clipped
@@ -34,6 +36,8 @@ output, and in a common eigenbasis its eigenvalue ratios are clipped:
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section Optimizer
 

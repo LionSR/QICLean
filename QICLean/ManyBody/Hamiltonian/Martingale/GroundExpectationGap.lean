@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Ground-space subtraction in the commutator gap estimate
@@ -28,6 +30,8 @@ https://sirui-lu.com/TNLean/paper-gaps/nachtergaele96_infinite_volume_ground_pro
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Spectator/GroundExpectationGap.lean` at
 commit `600676ccac`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped InnerProductSpace Topology ComplexOrder

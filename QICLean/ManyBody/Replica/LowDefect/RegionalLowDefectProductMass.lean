@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
-import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 
 /-!
 # Actual defect mass for the common-tree product of band roots
@@ -24,6 +26,8 @@ bound one for the mass of an orthogonal projection.
   `comparator:defect-mass`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u v
 

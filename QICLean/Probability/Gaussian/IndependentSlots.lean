@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Gaussian.Covariance
-import QICLean.Probability.Concentration.IndependentCovariance
+module
+
+public import QICLean.Probability.Gaussian.Covariance
+public import QICLean.Probability.Concentration.IndependentCovariance
 
 /-!
 # Gaussian covariance across fresh independent slots
@@ -32,6 +34,8 @@ The proofs in this file are original formalizations of the cited mathematical ar
 No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction has
 its own explicit source and modification notices in Basic.lean and Covariance.lean.
 -/
+
+@[expose] public section
 
 noncomputable section
 

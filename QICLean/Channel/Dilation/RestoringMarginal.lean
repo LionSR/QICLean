@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.Order.PosSemidefCommute
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The reduced matrix in singular restoration
@@ -24,6 +26,8 @@ September 24, 2026, `09-amplification.tex`, lines 417–446.
 <https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/build/sections/09-amplification.tex>
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder Kronecker
 

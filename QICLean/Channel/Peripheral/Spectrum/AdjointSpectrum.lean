@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Schwarz.Basic
+module
+
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Adjoint spectra of Kraus maps
@@ -41,6 +43,8 @@ material live in `QICLean.Channel.Peripheral.Spectrum.SpectralRadius`.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, chapter 6
   preamble][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 

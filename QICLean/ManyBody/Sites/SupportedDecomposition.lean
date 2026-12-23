@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.BipartiteDecomposition
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.ManyBody.Sites.Cut
-import QICLean.ManyBody.Sites.Support
+module
+
+public import QICLean.Analysis.Norm.BipartiteDecomposition
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.Support
 
 /-!
 # One-sided and product decompositions of supported operators across a cut
@@ -30,6 +32,8 @@ these decompositions remain.
 * Two-dimensional area-law manuscript (September 24, 2026), Lemma 3.1 (`lem:tail`),
   `02-initial.tex`, lines 126–133.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

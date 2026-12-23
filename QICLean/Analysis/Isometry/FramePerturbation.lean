@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 
 /-!
 # Coherent matrix-frame perturbation with external references
@@ -37,6 +39,8 @@ is introduced. This permits one matrix error bound to control every entangled in
 Moved from TNLean, `TNLean/MPS/Preparation/Polar/PolarFrame.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
 

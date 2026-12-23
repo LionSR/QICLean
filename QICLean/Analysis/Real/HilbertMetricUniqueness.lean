@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConePairInterpolation
-import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import QICLean.Analysis.Real.BirkhoffProjectiveSegment
+module
+
+public import QICLean.Analysis.Order.ConePairInterpolation
+public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 
 /-!
 # Uniqueness of Hilbert's projective metric
@@ -25,6 +27,8 @@ pointwise decrease (`D'(Tx, Ty) < D'(x, y)`). Documented in
 Counterexamples refuting both literal readings are formalized in
 `QICLean.Analysis.Real.HilbertMetricCounterexamples`.
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped ENNReal Topology

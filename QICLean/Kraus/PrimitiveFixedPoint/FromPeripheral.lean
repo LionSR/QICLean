@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Kraus.Transfer
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
+module
+
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Kraus.Transfer
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 
 /-!
 # Primitive fixed points from peripheral primitivity
@@ -29,6 +31,8 @@ same conclusions through map irreducibility.
 * `Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive`
 * `Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive`
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators Kraus
 open Matrix

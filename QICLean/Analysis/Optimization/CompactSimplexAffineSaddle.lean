@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.ProbabilitySimplex
-import Mathlib.Topology.Sion
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Analysis.Optimization.ProbabilitySimplex
+public import Mathlib.Topology.Sion
+public import Mathlib.Tactic.Ring
 
 /-!
 # Attained dual certificates for affine simplex games
@@ -20,6 +22,8 @@ test. A feasible pair is a saddle exactly when the test bounds all the
 payoffs at the chosen probability vector and that vector is supported on
 the test's maximizing scores. The test set need not be a polytope.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

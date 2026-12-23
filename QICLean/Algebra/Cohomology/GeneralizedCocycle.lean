@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import QICLean.Algebra.Cohomology.LSymbol
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Finite-group permutation two-cocycles
@@ -42,6 +44,8 @@ on `X`.
 * `PermutationCochains.card_nsmul_H2π_eq_zero`: `|G| • H2π _ F = 0` in
   `groupCohomology.H2 (representation G X ℂˣ)`.
 -/
+
+@[expose] public section
 
 namespace PermutationCochains
 

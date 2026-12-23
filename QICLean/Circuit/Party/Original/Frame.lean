@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.OriginalCircuit
-import QICLean.Circuit.Party.Syntax.Frame
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+module
+
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+public import QICLean.Circuit.Party.Syntax.Frame
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Original circuits beside spectator factors
@@ -38,6 +40,8 @@ bounds are those of `w`. On a product vector `x ⊗ y` of the framed system (`pr
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–43; Proposition
   7.1, `06-geometry.tex`, lines 658–667 (untouched factors are spectators).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

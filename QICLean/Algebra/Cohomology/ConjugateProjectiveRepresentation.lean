@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Algebra.Cohomology.SymmetryParity
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+module
+
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import QICLean.Algebra.Cohomology.SymmetryParity
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 
 /-!
 # Conjugate-projective representations
@@ -27,6 +29,8 @@ alone.
 Moved from TNLean, `TNLean/Algebra/ConjugateProjectiveRepresentation.lean` at commit
 `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -403,4 +407,3 @@ theorem parityUnitaryH2Class_eq_of_rephase {ω ω' : G × G → _root_.unitary �
     (ρ.isMulCoboundary₂_unitary_of_rephase ρ' hD ξ hξ)
 
 end ConjugateProjectiveRepresentation
-

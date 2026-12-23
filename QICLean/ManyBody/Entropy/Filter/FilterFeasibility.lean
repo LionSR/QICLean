@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Trace normalization of feasible filters
@@ -33,6 +35,8 @@ Changes: arbitrary finite matrix indices replace regional configurations;
 QIC trace-of-conjugated-diagonal theorem proves normalization, without the source's
 eigenvalue-permutation argument. The reindexing proof transports witnesses directly.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped ComplexOrder Matrix.Norms.L2Operator

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.Probability.Independence.Integration
-import QICLean.Channel.Positive.TraceMemoryRates
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.Probability.Independence.Integration
+public import QICLean.Channel.Positive.TraceMemoryRates
 
 /-!
 # Trace-memory rates for independent blocks
@@ -20,6 +22,8 @@ The expectation argument uses the independent product factorization in
 Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Lemma 4.19.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal

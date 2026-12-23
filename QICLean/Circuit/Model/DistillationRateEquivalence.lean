@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.Superactivation
-import QICLean.Circuit.Model.BipartiteRateTransfer
-import QICLean.Circuit.Model.HashingDistillation
-import QICLean.Circuit.Model.OperationalDistillability
+module
+
+public import QICLean.Channel.Entanglement.Superactivation
+public import QICLean.Circuit.Model.BipartiteRateTransfer
+public import QICLean.Circuit.Model.HashingDistillation
+public import QICLean.Circuit.Model.OperationalDistillability
 
 /-!
 # Positive-rate distillability equivalence and Shor–Smolin–Terhal nonadditivity / nonconvexity
@@ -47,6 +49,8 @@ nonconvexity of `distillableEntanglement P` for every protocol class `P` with
   undistillable, `ρ₂` PPT entangled) whose equal mixture `(1 / 2) • ρ₁ + (1 / 2) • ρ₂` has
   strictly positive `E_D^P` across all `LOCC_ℕ ≤ P ≤ cl(SEP)`.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal

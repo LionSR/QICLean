@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Permutation representations of a finite group on matrices
@@ -39,6 +41,8 @@ the `k` copies.
   factor of a product of two commuting actions.
 * `TensorPower.copyPerm Ω k` — the permutation of the copies of `Fin k → Ω`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix
 

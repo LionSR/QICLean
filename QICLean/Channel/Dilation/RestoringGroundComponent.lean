@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.RestoringVectors
-import QICLean.Channel.Dilation.RestoringNorm
-import QICLean.Channel.Dilation.RestoringMarginal
-import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
+module
+
+public import QICLean.Analysis.Isometry.RestoringVectors
+public import QICLean.Channel.Dilation.RestoringNorm
+public import QICLean.Channel.Dilation.RestoringMarginal
+public import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
 
 /-!
 # The physical ground component of the restoring operator
@@ -25,6 +27,8 @@ or order bounds on its reduced matrix are supplied as hypotheses.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator

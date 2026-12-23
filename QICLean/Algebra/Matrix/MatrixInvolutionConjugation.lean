@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Matrix.Basic
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Matrix.Basic
 
 /-!
 # Conjugation by an involution
@@ -27,6 +28,8 @@ at commit `49b78ed821` (Apache-2.0).
 
 Also includes the merged declarations for: Entrywise conjugation of matrices.
 -/
+
+@[expose] public section
 
 section MatrixInvolutionConjugationSection
 

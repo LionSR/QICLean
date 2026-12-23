@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Projection-geometry lemmas for martingale estimates
@@ -22,6 +24,8 @@ The statements deliberately keep the MPS-specific overlap estimates as explicit
 hypotheses.  They provide the reusable projection-geometry layer into which the
 model-specific overlap and row-sum bounds are inserted.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

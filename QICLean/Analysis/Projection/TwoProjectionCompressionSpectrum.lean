@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.TwoProjectionAngleBlock
-import Mathlib.Analysis.InnerProductSpace.Spectrum
+module
+
+public import QICLean.Analysis.Projection.TwoProjectionAngleBlock
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
 # Compression spectrum for the two-projection decomposition
@@ -21,6 +23,8 @@ Proposition IV.5 (`prop:continuity-index`), lines 759–762.
 projector, where the surrounding argument requires `Q`; see
 `https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

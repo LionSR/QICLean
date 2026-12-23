@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Circuit.Compile.DilationOutput
-import QICLean.Circuit.Compile.Port
-import QICLean.Circuit.Model.Approximate
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Circuit.Compile.DilationOutput
+public import QICLean.Circuit.Compile.Port
+public import QICLean.Circuit.Model.Approximate
 
 /-!
 # Codes on the wires of the ring with ports
@@ -67,6 +69,8 @@ site, in place of appended qudits.
   Proposition 2, p. 8 (intersite gates on the physical qudits only), and paragraph "Phases of
   matter" (the trace-norm criterion).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

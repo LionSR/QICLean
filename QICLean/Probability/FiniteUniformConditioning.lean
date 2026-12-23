@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Probability.UniformOn
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Probability.UniformOn
 
 /-!
 # Conditioning equal atomic masses on a finite event
@@ -17,6 +19,8 @@ This generic fact supplies the conditional-ordering step for finite Poissonized
 words. Null conditioning events are deliberately excluded from the uniformity
 conclusion.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal

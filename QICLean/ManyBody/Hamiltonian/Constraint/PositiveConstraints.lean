@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Dynamics.CommutatorRecursion
-import QICLean.Spectral.Filter.FilterLocality
-import QICLean.Analysis.Norm.RootChannel
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.ManyBody.Dynamics.CommutatorRecursion
+public import QICLean.ManyBody.Dynamics.GraphLocalization
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.Filter.FilterLocality
 
 /-!
 # Positive quasi-local constraints from a global gap
@@ -45,6 +48,8 @@ used by the propagation estimate; the induced lattice domains of the source sati
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section PositiveConstraints
 

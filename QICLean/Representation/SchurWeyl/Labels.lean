@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
-import QICLean.Representation.Character.IrrepLabelCount
-import QICLean.Representation.Permutation.IsotypicDimension
-import QICLean.Representation.Permutation.CommutantDimension
+module
+
+public import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
+public import QICLean.Representation.Character.IrrepLabelCount
+public import QICLean.Representation.Permutation.IsotypicDimension
+public import QICLean.Representation.Permutation.CommutantDimension
 
 /-!
 # The labels of `S_k` are the partitions of `k`
@@ -32,6 +34,8 @@ equation `replicas:schur-decomposition`).
 * `TensorPower.labelShape l` — the partition of a label of `S_k`.
 * `TensorPower.labelShape_bijective` — **labels of `S_k` = partitions of `k`**.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 open scoped ComplexOrder

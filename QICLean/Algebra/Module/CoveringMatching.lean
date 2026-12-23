@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fin.Embedding
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Order.Cover
-import Mathlib.Order.Fin.Basic
-import Mathlib.Order.ModularLattice
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Order.Cover
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Order.ModularLattice
 
 /-!
 # The matching of two covering chains in a modular lattice
@@ -45,6 +47,8 @@ Moved from TNLean, `TNLean/Algebra/CoveringMatching.lean` at commit `49b78ed821`
 Blueprint entries `lem:asym_uniq_step`, *One step against another*, and
 `prop:asym_uniq_matching`, *The matching*.
 -/
+
+@[expose] public section
 
 namespace CoveringMatching
 

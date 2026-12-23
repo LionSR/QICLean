@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Eventually constant weighted cycle sums
@@ -32,6 +34,8 @@ Moved from TNLean, `TNLean/Algebra/EventuallyConstantCycleWeights.lean` at commi
 * S. Beigi, *Classification of the phases of 1D spin chains with commuting
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section IV, equations (7)--(13).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -368,6 +372,7 @@ theorem cycle_eq_constant {w : V → V → ℕ}
 Source: Beigi, J. Phys. A 45 (2012) 025306, equation (13). -/
 def Loop (w : V → V → ℕ) := {v : V // w v v ≠ 0}
 
+/-- The vertices carrying a loop of positive weight form a finite type. -/
 noncomputable instance (w : V → V → ℕ) : Fintype (Loop w) := by
   classical
   unfold Loop

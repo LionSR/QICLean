@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.GateExpansion.CoefficientBounds
-import QICLean.Circuit.Party.Compression.GateExpansion.Messages
-import QICLean.Circuit.Party.Compression.GateExpansion.Reexpansion
+module
+
+public import QICLean.Circuit.Party.Compression.GateExpansion.CoefficientBounds
+public import QICLean.Circuit.Party.Compression.GateExpansion.Messages
+public import QICLean.Circuit.Party.Compression.GateExpansion.Reexpansion
 
 /-!
 # Gate expansions with messages on a fixed chronology
@@ -37,6 +39,8 @@ the expansion, before any pair effect is eliminated.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 32–45, 137–178 and 590–598.
 -/
+
+@[expose] public section
 
 noncomputable section
 

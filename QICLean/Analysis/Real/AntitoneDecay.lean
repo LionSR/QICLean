@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Measure.Continuity
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Measure.Continuity
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-!
 # Rational-threshold decay criteria for antitone sequences
@@ -17,6 +19,8 @@ positive rationals are countable, this criterion lifts pointwise to an
 almost-everywhere characterization and reduces almost-sure decay equivalence
 on a finite measure space to equality of finite-index sublevel measures.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Topology

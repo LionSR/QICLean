@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Channel.Schmidt.SurprisalMoment
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Entropy.VonNeumann.SpectralTail
+module
+
+public import QICLean.ManyBody.Sites.RegionUnion
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Entropy.VonNeumann.SpectralTail
 
 /-!
 # Regional pure states and expectations
@@ -29,6 +31,8 @@ is retained there as a specialization.
 Moved from TNLean, `TNLean/MPS/Tensor/VaryingBond/SequentialTruncation.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker

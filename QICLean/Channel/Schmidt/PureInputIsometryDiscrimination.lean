@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Trace distance of two isometric channel outputs
@@ -18,6 +20,8 @@ on the system marginal and the overlap matrix of the two isometries.
 A purification of an optimal marginal yields exact attainment at a
 reference of the system dimension.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators MatrixOrder ComplexOrder InnerProductSpace
 

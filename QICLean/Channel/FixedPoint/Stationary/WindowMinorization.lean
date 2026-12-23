@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.ChoiResidual
-import QICLean.Channel.KrausMap.OrderedRectangular
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+module
+
+public import QICLean.Channel.KrausMap.ChoiResidual
+public import QICLean.Channel.KrausMap.OrderedRectangular
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 
 /-!
 # Fixed-window minorization on changing matrix spaces
@@ -22,6 +24,8 @@ a fixed density of the full-cycle channel and transported through the actual suf
 
 * Wolf, *Quantum Channels & Operations*, Theorems 6.11 and 8.17 and Eq. (8.86).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Plane
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Sup-norm distance in the square lattice and depth relative to a finite set
@@ -51,6 +53,8 @@ at most `|T| + n L` points, and so has every set of sites of a domain of depth a
   21–29 (the sets `T_j`), 43–59 and 83–87 (rows), 125–137 (graph balls), 323–337 (counting and
   the variation of the depth in a sampling window).
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

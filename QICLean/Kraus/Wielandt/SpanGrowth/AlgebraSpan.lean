@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-import Mathlib.RingTheory.Noetherian.Defs
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+public import Mathlib.RingTheory.Noetherian.Defs
 
 /-!
 # Algebra span and cumulative word-span growth
@@ -15,6 +17,8 @@ the cumulative spans of its words. Every element of the generated algebra appear
 word length, so if the generated algebra is the full matrix algebra, a cumulative span eventually
 reaches the full matrix space.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

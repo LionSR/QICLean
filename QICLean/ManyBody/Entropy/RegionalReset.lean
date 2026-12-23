@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.MutualInformation.PhysicalBuffer
-import QICLean.Spectral.Filter.Gaussian.Reindex
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.ManyBody.Entropy.RegionPurificationSplitting
-import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.ManyBody.Entropy.SumSitesProduct
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Sites.ReplicaSwap
+module
+
+public import QICLean.Entropy.MutualInformation.PhysicalBuffer
+public import QICLean.Spectral.Filter.Gaussian.Reindex
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
+public import QICLean.Entropy.MutualInformation.ProductMarginals
+public import QICLean.ManyBody.Entropy.SumSitesProduct
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.ReplicaSwap
 
 /-!
 # The two-sided Gaussian filter of the information reset
@@ -57,6 +59,8 @@ written out with `Equiv.arrowProdEquivProdArrow` and `finProdFinEquiv`.
   `eq:info-split-overlap`, `eq:info-reset-overlap` and `eq:info-gaussian-two-sided`, with the
   constants at lines 443–450.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexOrder Matrix.Norms.L2Operator

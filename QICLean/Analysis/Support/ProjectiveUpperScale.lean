@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.InverseSandwich
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+module
+
+public import QICLean.Analysis.Support.InverseSandwich
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Optimal upper order scales for positive semidefinite matrices
@@ -15,6 +17,8 @@ when the reference support contains the numerator support, and is infinite
 otherwise. The proof takes congruences with the support inverse square root
 and the square root, neither of which is assumed invertible.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator ENNReal
 

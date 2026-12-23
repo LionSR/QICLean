@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Nilpotent.SubspaceTwo
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.Tactic.NoncommRing
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import QICLean.Algebra.Nilpotent.SubspaceTwo
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # Square-zero subspaces of 3×3 complex matrices
@@ -38,6 +40,9 @@ A nonzero member `A` has rank at most one, so it has the form
 preserves the line spanned by `u`.  Nilpotence forces the corresponding scalar
 to vanish, giving the common kernel vector `u`.
 -/
+
+@[expose] public section
+
 open scoped Matrix
 
 namespace QICLean

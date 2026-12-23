@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.POVM.ProjectiveDiameter
-import QICLean.Channel.Positive.MeasurePrepareBinary
+module
+
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.MeasurePrepareBinary
 
 /-!
 # Trace memory of finite measurement readout
@@ -13,6 +15,8 @@ The trace-memory coefficient of a finite POVM readout is the largest
 spectral width of an event effect, the sum of the effects in a subset of
 outcomes. The finite event maximum and the output diameter are attained.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix MatrixOrder

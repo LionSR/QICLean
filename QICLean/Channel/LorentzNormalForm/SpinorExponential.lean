@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.SpinorCover
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+module
+
+public import QICLean.Channel.LorentzNormalForm.SpinorCover
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
 # Exponential formulas for the Lorentz spinor cover
@@ -31,6 +33,8 @@ recorded in `docs/paper-gaps/wolf_ch2_spinor_rotation_sign.tex`.
 * `Wolf.spinorMatrix_boostExpSL2` — boost identity under the spinor map.
 * `Wolf.spinorMatrix_rotationExpSL2` — corrected-sign rotation identity.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixGroups BigOperators ComplexOrder Nat
 open Matrix Finset

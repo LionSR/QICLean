@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
-import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
+module
+
+public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
 
 /-!
 # Explicit extension-to-gauge identity
@@ -21,6 +23,8 @@ https://sirui-lu.com/TNLean/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.
 The corrected transition index is explained in
 `docs/paper-gaps/fbc25_stabilizer_transition_index_typo.tex`.
 -/
+
+@[expose] public section
 
 open ScalarCohomology PermutationCochains
 

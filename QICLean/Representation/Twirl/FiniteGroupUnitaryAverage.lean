@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import Mathlib.RepresentationTheory.Invariants
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Probability.Haar.UnitaryHaar
-import QICLean.Representation.Twirl.UnitaryCommutant
-import QICLean.Representation.SchurWeyl.Commutant
+public import Mathlib.RepresentationTheory.Invariants
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Probability.Haar.UnitaryHaar
+public import QICLean.Representation.Twirl.UnitaryCommutant
+public import QICLean.Representation.SchurWeyl.Commutant
 
 /-!
 # Finite-group averages of unitary representations
@@ -25,6 +26,8 @@ Moved from TNLean, `TNLean/Algebra/FiniteGroupUnitaryAverage.lean` at commit `49
 
 Also includes the merged declarations for: The unitary twirl of a symmetric operator.
 -/
+
+@[expose] public section
 
 section FiniteGroupUnitaryAverageSection
 

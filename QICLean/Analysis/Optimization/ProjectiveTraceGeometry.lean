@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.HermitianMatrixCone
-import QICLean.Analysis.Order.ConeDualRatios
-import QICLean.Analysis.Real.BirkhoffProjectiveDistance
-import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
+module
+
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Order.ConeDualRatios
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+public import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
 
 /-!
 # Hilbert projective distance bounds trace distance
@@ -21,6 +23,8 @@ where the upper ratio is infinite) and then by the Birkhoff contraction factor
 trace-norm estimate \(\lVert A - B \rVert_1 \le D(A, B)/2\) of Wolf
 Equation (8.75).
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder ENNReal
 

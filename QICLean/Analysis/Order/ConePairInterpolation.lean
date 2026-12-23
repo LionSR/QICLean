@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConeDualRatios
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.Algebra.Group.Pointwise
+module
+
+public import QICLean.Analysis.Order.ConeDualRatios
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Topology.Algebra.Group.Pointwise
 
 /-!
 # Rank-two interpolation of cone pairs
@@ -16,6 +18,8 @@ continuous linear map built from two dual functionals. Finite-dimensional
 salient closed cones admit a functional strictly positive away from zero.
 This yields the strict interpolation step behind Wolf, Theorem 8.19.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

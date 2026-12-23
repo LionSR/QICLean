@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.ManyBody.Sites.GraphBall
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.Twirl
-import Mathlib.Algebra.Order.Field.GeomSum
+module
+
+public import QICLean.ManyBody.Dynamics.GraphPropagation
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Twirl
+public import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!
 # Localization of the dynamics onto graph neighborhoods
@@ -66,6 +68,8 @@ is gone; the graph ball is in `QICLean.ManyBody.Sites.GraphBall`.
 * `ManyBody.norm_heisenberg_sub_regionExpectation_pathGraph_le`: its case of the chain of `L`
   sites with supports of range `R`.
 -/
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator Nat

@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Algebra.Module.Submodule.RestrictScalars
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RingTheory.SimpleRing.Matrix
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Module.Submodule.RestrictScalars
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
+public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.SimpleRing.Matrix
 
 /-!
 # Actions of finite matrix families
@@ -25,6 +27,8 @@ It also contains the following results.
 
 * `Matrix.burnside_matrix`: Burnside theorem for matrix algebras.
 -/
+
+@[expose] public section
 
 section MatrixFamilyAction
 

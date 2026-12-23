@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
+module
+
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # Exact operator norm of rectangular Kronecker products
@@ -26,6 +28,8 @@ space is allowed.
   `Matrix.l2_opNorm_kronecker_sub_le_min`: perturbing one or both factors.
 * `Matrix.l2_opNorm_reindex_rect`: independent row and column relabelling.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 

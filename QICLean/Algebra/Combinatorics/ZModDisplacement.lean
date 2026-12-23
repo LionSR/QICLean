@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.ZMod.ValMinAbs
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Zify
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Zify
 
 /-!
 # Circular displacements in `ZMod n`
@@ -23,6 +25,8 @@ of cells.
 Moved from TNLean (`e113e005`): the arithmetic parts of
 `TNLean/Lattice/TranslationSupercellSpacing.lean` and `TranslationFiniteOrbitSpacing.lean`.
 -/
+
+@[expose] public section
 
 namespace ZMod
 

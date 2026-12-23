@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Algebra of the trace norm on rectangular and general finite matrices
@@ -22,6 +24,8 @@ states*, Theorem 5.2, `04-compression.tex:518–561`, immutable revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 No OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator Kronecker ComplexOrder
 

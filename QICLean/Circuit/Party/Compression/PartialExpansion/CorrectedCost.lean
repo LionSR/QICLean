@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
-import QICLean.Algebra.Combinatorics.GateIncidence
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
+public import QICLean.Algebra.Combinatorics.GateIncidence
 
 /-!
 # The coefficient cost of corrected source positions
@@ -40,6 +42,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceCircuitLifetime.lean` and
 (Apache-2.0). Changes: the participation count is the one of `PartyCircuit` (one-party gates
 included, as before).
 -/
+
+@[expose] public section
 
 open scoped NNReal
 

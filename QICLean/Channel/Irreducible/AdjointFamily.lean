@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.KrausMap.KrausMap
+module
+
+public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducibility and the trace adjoint
@@ -36,6 +38,8 @@ Kraus map.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

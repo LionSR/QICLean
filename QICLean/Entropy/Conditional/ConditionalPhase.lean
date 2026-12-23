@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.Collision
-import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+module
+
+public import QICLean.Entropy.Conditional.Collision
+public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
 
 /-!
 # Conditional phase continuity
@@ -23,6 +25,8 @@ modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replace
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
 spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

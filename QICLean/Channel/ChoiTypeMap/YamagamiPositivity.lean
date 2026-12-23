@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Convexity.ConvexHullCompact
-import QICLean.Analysis.CyclicInequality.SingularBoundary
-import QICLean.Analysis.CyclicInequality.ForwardMatrix
-import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-import QICLean.Channel.ChoiTypeMap.Positivity
-import Mathlib.Topology.Sequences
+module
+
+public import QICLean.Analysis.Convexity.ConvexHullCompact
+public import QICLean.Analysis.CyclicInequality.SingularBoundary
+public import QICLean.Analysis.CyclicInequality.ForwardMatrix
+public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
+public import QICLean.Channel.ChoiTypeMap.Positivity
+public import Mathlib.Topology.Sequences
 
 /-!
 # Yamagami's cyclic inequality at the cardinal parameter
@@ -25,6 +27,8 @@ identifies the remaining positive maximizer.
 * S. Yamagami, *Cyclic inequalities*, Proc. Amer. Math. Soc. 118 (1993),
   521--527.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix Topology
 open Filter Finset Nowosad

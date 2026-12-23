@@ -3,19 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.ManyBody.Sites.SupportedDecomposition
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.ManyBody.Sites.Cut
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.RegionState
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.Lattice.ChainCut
+module
+
+public import QICLean.Entropy.Surprisal.MarginalTails
+public import QICLean.ManyBody.Sites.SupportedDecomposition
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.ManyBody.Sites.RegionState
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Lattice.ChainCut
 
 /-!
 # Marginal tails for interactions with designated supports
@@ -51,6 +53,8 @@ Independently written from the manuscript; no upstream Lean proof text is reused
 Moved from TNLean, `TNLean/MPS/AreaLaw/Entropy/RenyiEntropy.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

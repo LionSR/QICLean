@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Rectangular Kraus freedom (Wolf Theorem 2.1 item 4, necessary direction)
@@ -45,6 +47,8 @@ Concretely:
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.1 item 4][Wolf2012QChannels]
 * arXiv:1606.00608, Section 3 (application to RFP characterisation)
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 open Matrix Finset BigOperators

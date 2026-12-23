@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
-import QICLean.ManyBody.Replica.SiteOp
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.Analysis.Order.PosSemidefCommute
-import QICLean.Representation.Permutation.SchurSurprisal
+module
+
+public import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
+public import QICLean.ManyBody.Replica.SiteOp
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import QICLean.Representation.Permutation.SchurSurprisal
 
 /-!
 # Similarity transforms of copy means by the partition metric
@@ -35,6 +37,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.sqrt_leafMetric` — `A_k^{1/2} = W_{P,k}^{-1} W_{F,k}^{-1} W_{Y,k}`.
 * `TensorPower.exists_norm_markedSimilarity_mulVec_le` — `‖O_k z‖ ≤ C ‖z‖` on `𝒮_k`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Entropy
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

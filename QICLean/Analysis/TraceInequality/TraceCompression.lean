@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Convexity.OperatorConvexity
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+module
+
+public import QICLean.Analysis.Convexity.OperatorConvexity
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 
 /-!
 # Powers of compressions have smaller trace
@@ -30,6 +32,8 @@ The proof is written from the standard theory; no Lean source was adapted.
 
 * `Matrix.re_trace_rpow_submatrix_le` — `Re Tr (A.submatrix j j)^p ≤ Re Tr A^p`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Finset

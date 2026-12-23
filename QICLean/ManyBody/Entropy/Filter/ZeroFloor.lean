@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Prefix
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Prefix
 
 /-!
 # Removing the floor of the feasible filters
@@ -34,6 +36,8 @@ to divide by the square-root power; no clipping is asserted at floor zero.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix Filter Topology
 open scoped InnerProductSpace ComplexOrder Matrix.Norms.L2Operator

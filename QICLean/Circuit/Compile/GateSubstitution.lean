@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Model.Unitary
+module
+
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Substituting products of gates for gates
@@ -44,6 +46,8 @@ bounds, in place of separate list manipulations for each pair of gate classes.
 * `QuantumCircuit.UnitaryCircuit.isGateProduct_op` — a unitary circuit, gate by gate.
 * `QuantumCircuit.IsGateProduct.substitute` — gate substitution with a uniform factor.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

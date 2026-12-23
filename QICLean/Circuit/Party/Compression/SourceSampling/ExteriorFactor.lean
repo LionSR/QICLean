@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
-import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
+public import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
 
 /-!
 # The exterior factor of the sampled physical sum
@@ -33,6 +35,8 @@ In the namespace `QuantumCircuit.Party.SourceCircuit`:
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–139, 246–267, 279–355, 409–434 and 565–588 (especially 574–579).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexConjugate

@@ -3,20 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Central.Basic
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.Jacobson.Semiprimary
-import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+module
+
+public import Mathlib.Algebra.Central.Basic
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.FiniteLength
+public import Mathlib.RingTheory.Jacobson.Semiprimary
+public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Algebraic structure theorem for abstract finite-dimensional proper ⋆-algebras
@@ -40,6 +43,8 @@ C⋆-algebra corollaries (for the L² operator norm) live in
 * D. Gross, V. Nesme, H. Vogts, and R. F. Werner, *Index theory of one dimensional quantum walks
   and cellular automata*, arXiv:0910.3675, lines 1278--1282.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder DirectSum
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.LightCone
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Core.Parallel
-import QICLean.Analysis.Isometry.UnitPhaseScalar
-import QICLean.Circuit.Core.Seq
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.Circuit.Core.LightCone
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.Analysis.Isometry.UnitPhaseScalar
+public import QICLean.Circuit.Core.Seq
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Unitary circuits
@@ -83,6 +85,8 @@ cost `0`.
 * `QuantumCircuit.IsPreparedInDepth.dotProduct_mul_mul`,
   `QuantumCircuit.IsPreparedInDepth.dotProduct_mul_eq` — vanishing connected correlations.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

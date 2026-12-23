@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.TransferMatrix.Basic
-import QICLean.Channel.Wigner.Rigidity
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Channel.Wigner.Rigidity
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Positive Hermitian-rank preservers
@@ -41,6 +43,8 @@ M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
 Proposition 3.6; local source
 `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`, lines 652--683.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Bipartite
-import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import QICLean.Entropy.VonNeumann.Bipartite
+public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Ranks of reduced matrices on complementary and disjoint regions
@@ -17,6 +19,8 @@ Complementary regions of a pure state have equal rank. On a disjoint union,
 the rank is at most the product of the ranks of the two regional reductions.
 These facts require no normalization or nonempty-region assumptions.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

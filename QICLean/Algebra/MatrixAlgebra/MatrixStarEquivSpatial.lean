@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Algebra.Star.StarAlgHom
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Algebra.Star.StarAlgHom
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Star-algebra equivalences of full matrix algebras and rectangular unitaries
@@ -24,6 +26,8 @@ merged into one file.
 
 ## Conjugation by a rectangular unitary
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

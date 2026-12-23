@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Partition.HookRecursion
+module
+
+public import QICLean.Representation.Partition.HookRecursion
 
 /-!
 # The Pieri recursion for the Weyl dimension formula
@@ -21,6 +23,8 @@ by `∏_{j ≠ i} (l_i + 1 - l_j)/(l_i - l_j)`, and the interpolation identity
 * `Partition.sum_prod_add_one_div_eq_card` — the interpolation identity.
 * `Partition.weylFormula_update_add_mul`, `Partition.sum_weylFormula_add`.
 -/
+
+@[expose] public section
 
 open Finset Polynomial
 

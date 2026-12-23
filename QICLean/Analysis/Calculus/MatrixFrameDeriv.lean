@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Topology.Connected.Clopen
-import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Topology.Connected.Clopen
+public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 
 /-!
 # Frames of matrices whose derivative stays in their span
@@ -37,6 +39,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixFrameDeriv.lean` at commit `49b78ed821`
 * `Matrix.exists_eq_sum_smul_of_hasDerivAt`: the same between any two
   parameters of a connected open set.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix BigOperators

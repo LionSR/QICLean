@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.PerronFrobenius.Idempotent
-import QICLean.Algebra.PerronFrobenius.Substochastic
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.PerronFrobenius.Idempotent
+public import QICLean.Algebra.PerronFrobenius.Substochastic
 
 /-!
 # Perron eigenvector for a primitive matrix with `T² = T³`
@@ -37,6 +39,8 @@ on the probability simplex) is needed for this specialized case.
 * `Matrix.IsPrimitive.exists_rowStochastic_diagonal_conj_of_pow_two_eq_pow_three`: the
   diagonal conjugate of `T` by this eigenvector is row-stochastic and primitive.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

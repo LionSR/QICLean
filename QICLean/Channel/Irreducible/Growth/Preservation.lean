@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.Basic
 
 /-!
 # Preservation and expansion lemmas for `id + E`
@@ -33,6 +35,8 @@ a binomial sum, together with the positivity-preservation of the iterate `E^n`.
 
 irreducible, completely positive, growth condition, positive map
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Finset

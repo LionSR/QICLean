@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.Basic
-import QICLean.Channel.Semigroup.Kernel
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Real.Pi.Irrational
+module
+
+public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Channel.Semigroup.Kernel
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Real.Pi.Irrational
 
 /-!
 # Irreducibility implies primitivity for quantum dynamical semigroups — Proposition 7.5
@@ -62,6 +64,8 @@ spectral and fixed-space statements are in `SpectralMapping.lean`.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1,
   Proposition 7.5][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
 open Matrix Finset NormedSpace

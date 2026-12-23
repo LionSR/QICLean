@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.HopfOrderOscillation
-import Mathlib.Analysis.Complex.Norm
+module
+
+public import QICLean.Analysis.Real.HopfOrderOscillation
+public import Mathlib.Analysis.Complex.Norm
 
 /-!
 # Projective diameter and the complex eigenvalue bound
@@ -15,6 +17,8 @@ circle converts its contraction into the complex modulus estimate.
 Finite projective diameter places the range in that ideal even when
 the fixed vector is on the boundary.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ENNReal Topology

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
 
 /-!
 # Graph distance and the radius-one Hastings filter
@@ -18,6 +20,8 @@ filtered, so the normalized Gaussian filter leaves that term unchanged.
 
 Source: Sections 4 and 6 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 namespace ManyBody.HardCore.RootedTree
 

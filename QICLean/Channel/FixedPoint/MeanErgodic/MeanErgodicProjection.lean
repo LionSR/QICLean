@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.MeanErgodic
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.CompletelyPositiveClosure
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Analysis.Projection.MeanErgodic
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Positive trace-nonincreasing mean-ergodic projections
@@ -60,6 +62,8 @@ complex linear combinations of two Hermitian matrices.
   Equation (6.14); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--256.
 -/
+
+@[expose] public section
 
 open Filter Function Set
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius Topology

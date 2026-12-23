@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 
 /-!
 # Scalar permutation-cochain identities for domain walls
@@ -28,6 +30,8 @@ two-cochain `F : G × G → PermutationCochains.representation G X ℂˣ` with c
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 

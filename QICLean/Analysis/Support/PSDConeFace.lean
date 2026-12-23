@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.CornerCompression
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Dimension of the span of Wolf's positive-semidefinite cone C(P)
@@ -24,6 +26,8 @@ The source is Wolf, *Quantum Channels & Operations*, Chapter 3, Proposition 3.6,
 equation (3.42), local source
 `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`, lines 663--671.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

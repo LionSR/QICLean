@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 
 /-!
 # Square roots in a C⋆-algebra are Lipschitz away from zero
@@ -38,6 +40,8 @@ files are merged; `IsSelfAdjoint.norm_le_of_le_algebraMap` is replaced by
 * `IsStrictlyPositive.exists_norm_sqrt_sub_sqrt_le` — a Lipschitz constant for the square root
   at a strictly positive element.
 -/
+
+@[expose] public section
 
 namespace CFC
 

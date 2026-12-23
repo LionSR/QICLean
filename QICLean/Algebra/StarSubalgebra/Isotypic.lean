@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+module
+
+public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
 
 /-!
 # Grouping the irreducible pieces of a star-subalgebra by isomorphism type
@@ -53,6 +55,8 @@ component, equips each component with a tensor identification of the form "matri
 the multiplicity space", and assembles a single unitary change of basis. Those steps are not
 formalized here.
 -/
+
+@[expose] public section
 
 namespace StarSubalgebra
 

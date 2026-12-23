@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Module.Normalize
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.Analysis.Normed.Module.Normalize
+public import QICLean.Init.Irreducible
 
 /-!
 # Product replacement in two subspaces
@@ -28,6 +32,8 @@ application to the boundary subspaces.
 Also includes `Matrix.perpendicular_shrinking_homogeneous`, which extends a uniform
 squared-norm bound on unit vectors in an orthogonal complement by homogeneity.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 

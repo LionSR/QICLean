@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Hermitian functionals and rank-one nilpotent maps
@@ -24,6 +26,8 @@ Theorem 4.1. The conclusions are algebraic identities; complete positivity
 of a map obtained by adding the constructed endomorphism to another map
 requires separate hypotheses.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

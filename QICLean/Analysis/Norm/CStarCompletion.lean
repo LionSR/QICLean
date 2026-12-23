@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Normed.Module.Completion
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Normed.Module.Completion
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # C-star structures on norm completions
@@ -34,6 +36,8 @@ both are imported together.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Gates/TwoKrausPolar.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 

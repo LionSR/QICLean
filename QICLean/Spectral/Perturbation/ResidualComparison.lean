@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.SpectralWindowPrecision
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Analysis.Parameter.SpectralWindowPrecision
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Directed spectral comparisons relative to the actual ground energies
@@ -23,6 +25,8 @@ These are auxiliary perturbation estimates for ALVV, arXiv:1602.08828v2,
 lines 1195–1255. No gap, ground-space dimension or prescribed eigenbasis is
 assumed.
 -/
+
+@[expose] public section
 
 section SpectralResidualGroundEnergy
 

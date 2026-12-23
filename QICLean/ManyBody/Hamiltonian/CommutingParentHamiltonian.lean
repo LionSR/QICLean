@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Sites.RegionMatrix
+module
+
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Sites.RegionMatrix
 
 /-!
 # Commuting parent Hamiltonians on three regions
@@ -57,6 +59,8 @@ written with the tensor lifts on `A × (X × B)`; the proofs follow that file.
 * Cirac, Pérez-García, Schuch and Verstraete, arXiv:1606.00608, Appendix D.2, Definitions D.1
   and D.2 and Proposition D.3, lines 2187--2289.
 -/
+
+@[expose] public section
 
 open Matrix hiding liftA
 open TripartiteDecorrelation

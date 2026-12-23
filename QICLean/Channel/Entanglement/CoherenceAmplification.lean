@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.PowerAmplification
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Channel.Entanglement.CoherenceCopies
+module
+
+public import QICLean.Analysis.Order.PowerAmplification
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Channel.Entanglement.CoherenceCopies
 
 /-! # Amplification of dimension-free trace-norm coherence bounds -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix

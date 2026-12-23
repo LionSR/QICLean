@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.WeightedGate
+module
+
+public import QICLean.Circuit.Party.Monomial.WeightedGate
 
 /-!
 # A transferred register as a sum of local operations
@@ -42,6 +44,8 @@ the effect along this equivalence.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 32–45 and 143–147.
 -/
+
+@[expose] public section
 
 noncomputable section
 

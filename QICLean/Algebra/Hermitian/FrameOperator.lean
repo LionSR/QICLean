@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Finite frame operators
@@ -16,6 +17,8 @@ positive definite. The criterion is that the family spans the ambient coordinate
 
 Also includes the merged declarations for: Maximally mixed matrices.
 -/
+
+@[expose] public section
 
 section FrameOperatorSection
 

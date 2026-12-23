@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Cycles.DensityBlockDynamics
-import QICLean.Channel.Peripheral.Cycles.DirectSumFacePermutation
+module
+
+public import QICLean.Channel.Peripheral.Cycles.DensityBlockDynamics
+public import QICLean.Channel.Peripheral.Cycles.DirectSumFacePermutation
 
 /-!
 # Wolf's permutation of density-block pure-state faces
@@ -28,6 +30,8 @@ assembled density-block coordinates, and Equation (6.68) are handled by the
 subsequent source-facing modules.  No CP/Kraus or ring-ideal classification is
 used here.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Kronecker
 

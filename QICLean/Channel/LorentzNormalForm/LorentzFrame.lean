@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MinkowskiConeExclusion
-import QICLean.Channel.LorentzNormalForm.SpinorCover
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MinkowskiConeExclusion
+public import QICLean.Channel.LorentzNormalForm.SpinorCover
 
 /-!
 # Lorentz frames and future-cone positivity for qubit Pauli transfer matrices
@@ -39,6 +41,8 @@ value decomposition of qubit Pauli transfer matrices
   arXiv:quant-ph/0011111v1, Theorem 3.
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4, Proposition 2.11.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset

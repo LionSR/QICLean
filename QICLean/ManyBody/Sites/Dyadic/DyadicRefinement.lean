@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
 
 /-!
 # Fine-cell subdivision of dyadic layers
@@ -21,6 +23,8 @@ defined by the endpoint neighborhoods, including empty layers.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (edgeBoundary planeDomainGraph)
 
 namespace ManyBody
@@ -30,7 +34,9 @@ of scales. Source: area-law Section 11, `geometry:belt-count`, lines 200–228. 
 def dyadicAncestor (depth : ℕ) (u : ℤ × ℤ) : ℤ × ℤ :=
   (u.1 / (2 : ℤ) ^ depth, u.2 / (2 : ℤ) ^ depth)
 
-private def refinementIndex (depth : ℕ)
+/-- The site of the fine lattice at position `za.2` in the dyadic square `za.1` of side
+`2 ^ depth`. -/
+def refinementIndex (depth : ℕ)
     (za : (ℤ × ℤ) × (Fin (2 ^ depth) × Fin (2 ^ depth))) : ℤ × ℤ :=
   ((2 : ℤ) ^ depth * za.1.1 + za.2.1.val,
     (2 : ℤ) ^ depth * za.1.2 + za.2.2.val)

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Gate.Controlled
-import QICLean.Circuit.Gate.TwoLevel
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.Circuit.Gate.Controlled
+public import QICLean.Circuit.Gate.TwoLevel
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Controlled one-site operations
@@ -45,6 +47,8 @@ separate definition `siteOp`; statements of unitarity use `Matrix.unitaryGroup`.
 * `QuantumCircuit.twoLevel_update_eq_ctrlOp` — a two-level operator between configurations
   differing at one site is a controlled two-level operation at that site.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

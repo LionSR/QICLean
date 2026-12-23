@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Classical.ProbabilityEntropy
-import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+module
+
+public import QICLean.Entropy.Classical.ProbabilityEntropy
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
 # Entropy under geometric tail constraints
@@ -49,6 +51,8 @@ directly.
 * `Entropy.renyiEntropy_le_of_scale_tails`: the same bound in the form of Hastings' Lemma 2,
   with `x = exp (-2/ξ')`.
 -/
+
+@[expose] public section
 
 section
 

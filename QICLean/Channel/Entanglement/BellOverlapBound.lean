@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.MaxEntangledOverlap
-import QICLean.Channel.Entanglement.RankOneCoherence
-import QICLean.Channel.Entanglement.SeparableOperation
+module
+
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+public import QICLean.Channel.Entanglement.RankOneCoherence
+public import QICLean.Channel.Entanglement.SeparableOperation
 
 /-!
 # Dimension-independent all-copy Bell-overlap bound for locally factorized maps
@@ -50,6 +52,8 @@ shared-index product-Kraus `SeparableOperation` `Λ` from `N` copies to two qubi
 * `QuantumInfo.bellOverlap_tracePreserving_separableOperation_le` — cap for
   trace-preserving `SeparableOperation` on unit-trace `ρ`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

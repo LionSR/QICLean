@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Analysis.TensorProduct.CyclicInsertion
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Combining and expanding pair sources on one pair of parties
@@ -43,6 +45,8 @@ front of the existing basis, and the relabellings regroup the factors by `Equiv.
   `04-compression.tex`, lines 68–70 and 125–127; Theorem 5.2, `eq:compression-source-gate`,
   lines 246–251.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

@@ -3,21 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Star
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import QICLean.Init.Irreducible
+public import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Star
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Entrywise derivatives of complex matrix families
@@ -42,6 +44,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixEntrywiseDeriv.lean` at commit `49b78ed
 * `Matrix.hasDerivAt_entries_of_eventually_eq_mul`: the first-order quotient
   rule.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix BigOperators

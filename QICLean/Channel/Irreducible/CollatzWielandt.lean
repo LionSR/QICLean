@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Channel.Irreducible.Growth
-import QICLean.Channel.Irreducible.AdjointFamily
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Channel.Irreducible.Growth
+public import QICLean.Channel.Irreducible.AdjointFamily
 
 /-!
 # Collatz--Wielandt argument for irreducible positive maps
@@ -28,6 +30,8 @@ quantities identified.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 608--651.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

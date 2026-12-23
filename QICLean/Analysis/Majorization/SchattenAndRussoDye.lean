@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.LidskiiInequalities
-import Mathlib.Analysis.Convex.Hull
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import QICLean.Analysis.Majorization.LidskiiInequalities
+public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Russo--Dye theorem, Schatten norm comparisons, moment inequalities, and Ky Fan variation
@@ -37,6 +39,8 @@ This module completes the remaining Section 8.1 results of Wolf Chapter 8:
   Equations (8.1) and (8.7), lines 77--86 and 150--153; Proposition "Moment inequalities"
   (Equation (8.8)), lines 158--168; Equation (8.9), lines 172--175.
 -/
+
+@[expose] public section
 
 open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

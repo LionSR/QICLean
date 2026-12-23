@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Channel.Dilation.EnvironmentEmbedding
-import QICLean.Channel.Dilation.RadonNikodym
-import QICLean.Channel.Dilation.StinespringRectangular
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Channel.Dilation.EnvironmentEmbedding
+public import QICLean.Channel.Dilation.RadonNikodym
+public import QICLean.Channel.Dilation.StinespringRectangular
 
 /-!
 # Rectangular unitary open-system representation
@@ -19,6 +21,8 @@ Stinespring dilation space of dimension `d * d'`, reindex the Stinespring
 isometry into the square space `ℂ^d ⊗ ℂ^{d'} ⊗ ℂ^{d'}`, and extend it to a
 unitary after fixing a normalized vector in `ℂ^{d'} ⊗ ℂ^{d'}`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset

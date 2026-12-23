@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Localized trace-preserving completely positive maps
@@ -31,6 +33,8 @@ the neighboring site is left unchanged.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.1 and Appendix C.2, Proposition C.7
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
@@ -95,7 +99,7 @@ theorem tensorMapIdLM_isChannel
     (1 : Matrix δ δ ℂ)) ((A i)ᴴ * A i) = 1
   rw [← map_sum ((Matrix.kroneckerBilinear (R := ℂ)).flip
     (1 : Matrix δ δ ℂ)), hAtp]
-  exact Matrix.one_kronecker_one
+  exact Matrix.one_kronecker_one (α := ℂ) (m := α) (n := δ)
 
 /-- Tensoring the identity on a finite matrix factor with a quantum channel
 preserves the quantum-channel property. -/

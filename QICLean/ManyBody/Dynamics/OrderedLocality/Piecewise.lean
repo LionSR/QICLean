@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerBox
-import QICLean.ManyBody.Sites.OrderedNorm
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerBox
+public import QICLean.ManyBody.Sites.OrderedNorm
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Piecewise-constant local Hamiltonians and piecewise calculus
@@ -33,6 +35,8 @@ on-site unitaries, piecewise Fundamental Theorem of Calculus, and Picard–Gronw
 * `ManyBody.intervalIntegral_eq_sub_of_piecewise_hasDerivAt` — piecewise FTC.
 * `ManyBody.picard_gronwall_le_exp` — Picard–Gronwall exponential bound.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory NormedSpace Filter
 open scoped Matrix Matrix.Norms.L2Operator BigOperators Topology

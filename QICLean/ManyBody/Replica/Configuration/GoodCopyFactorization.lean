@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.ExcitationDecomposition
-import QICLean.ManyBody.Sites.RegionMatrix
+module
+
+public import QICLean.Representation.Replica.ExcitationDecomposition
+public import QICLean.ManyBody.Sites.RegionMatrix
 
 /-!
 # Ground-state factors in exact excitation components
@@ -22,6 +24,8 @@ steps of the source argument.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

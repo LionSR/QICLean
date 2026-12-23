@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-import QICLean.Representation.Bell.LabelDimensionRemainder
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.Representation.Bell.ReplicaPrevector
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
-import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 
 /-!
 # The rough lower comparison for one selected Schmidt--Bell sequence
@@ -42,6 +44,8 @@ It also contains the following results.
 * `ManyBody.eventually_suppliedGlobalSchmidtBellPrevector_rough_upper`: the rough upper
   comparison for supplied physical labels.
 -/
+
+@[expose] public section
 
 section GlobalSchmidtBellPrevector
 

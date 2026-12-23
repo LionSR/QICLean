@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Stochastic
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+module
+
+public import QICLean.Kraus.Stochastic
+public import QICLean.Kraus.Wielandt.KrausIterateChoi
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # The classical positive-power criterion for stochastic Kraus words
@@ -39,6 +41,8 @@ hypothesis to the fixed-length criteria.
 * Sanz, Pérez-García, Wolf and Cirac, *A quantum version of Wielandt's inequality*,
   arXiv:0909.5347, Proposition 2, source `main.tex`, lines 478–494.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BernsteinScalar
-import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+module
+
+public import QICLean.Analysis.Real.BernsteinScalar
+public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 
 /-!
 # Deterministic matrix inputs of the matrix Bernstein inequality
@@ -42,6 +44,8 @@ facts, proved here. Throughout, `‖·‖` is the operator norm and `g` is the B
   Found. Trends Mach. Learn. 8 (2015), Proposition 2.1.4, equation (2.1.18),
   Proposition 3.2.1, Lemma 6.6.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 

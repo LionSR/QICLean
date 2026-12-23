@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Algebra.Cohomology.KleinCocycleTable
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Algebra.Cohomology.KleinCocycleTable
 
 /-!
 # The eight three-cocycle classes of the Klein four-group
@@ -45,6 +47,8 @@ The cocycle equation determines all remaining entries from the three signs.
   `ScalarCohomology.kleinH3Equiv`: the additive equivalence between degree-three cohomology and
   `ZMod 2 × ZMod 2 × ZMod 2`.
 -/
+
+@[expose] public section
 
 namespace ScalarCohomology
 

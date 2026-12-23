@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.RingTheory.Coalgebra.IsFrobenius
-import Mathlib.RingTheory.HopfAlgebra.Basic
-import Mathlib.Topology.Order.Hom.Esakia
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Analysis.Real.RenyiSlack
+module
+
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.Topology.Order.Hom.Esakia
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Analysis.Real.RenyiSlack
 
 /-!
 # Complex powers through a spectral decomposition
@@ -42,6 +44,8 @@ It also contains the following results.
 * `ConditionalMovement.SpectralPhase.spectral_difference_energy`,
   `ConditionalMovement.SpectralPhase.phase_difference_sq_le`: spectral phase differences.
 -/
+
+@[expose] public section
 
 section SpectralPowers
 

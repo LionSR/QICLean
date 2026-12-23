@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import QICLean.ManyBody.Entropy.Cut.CutEnvironment
-import QICLean.ManyBody.Entropy.Cut.RegionRank
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.ManyBody.Entropy.Cut.CutEnvironment
+public import QICLean.ManyBody.Entropy.Cut.RegionRank
 
 /-!
 # Operators on the complementary cut factor
@@ -30,6 +31,8 @@ arXiv:0705.0292v2, the footnote at lines 436–470 of `paper_v2.tex`.
 Also includes the merged declarations for:
 A cut inside a region with its whole outside environment.
 -/
+
+@[expose] public section
 
 section RightLocalLiftSection
 

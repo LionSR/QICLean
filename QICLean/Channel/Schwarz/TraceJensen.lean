@@ -3,19 +3,22 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Convexity.TraceConvexFunctions
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Channel.Basic
-import QICLean.Channel.Convexity.LiebConcavity
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import QICLean.Analysis.Convexity.TraceConvexFunctions
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Convexity.LiebConcavity
+public import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Convex functions and positive maps under the trace
@@ -55,6 +58,8 @@ is part of that alternative. Both points are recorded in
   Equations (5.51)–(5.53)][Wolf2012QChannels];
   `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 1039–1078.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Finset

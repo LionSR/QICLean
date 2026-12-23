@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.LocalPart
+module
+
+public import QICLean.Circuit.Party.Source.LocalPart
 
 /-!
 # The local part of a coarsened word at a one-party block
@@ -42,6 +44,8 @@ through the identification of the systems prepared by the sources of the two equ
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 245–251 (the local part of a word) and 357–361 (the affected parties and the exterior).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

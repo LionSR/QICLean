@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 
 /-!
 # Closed tests for subspace closeness in projection coordinates
@@ -20,6 +22,8 @@ not an intermediate or chosen comparison subspace.
 Source: ALVV, arXiv:1602.08828v2, Definition `d:close`, lines 469–474,
 and Definition `d:vs`, lines 433–440.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

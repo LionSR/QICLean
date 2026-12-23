@@ -3,13 +3,15 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import QICLean.Algebra.PerronFrobenius.RankOne
-import QICLean.Analysis.Order.DensityMatrix
+module
+
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Algebra.PerronFrobenius.RankOne
+public import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Trace inequalities for positive semidefinite matrices
@@ -36,6 +38,8 @@ step of Wolf, Section 2.4, Proposition 2.8.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapters 2 and
   3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix Finset

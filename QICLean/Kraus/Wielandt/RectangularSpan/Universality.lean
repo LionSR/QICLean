@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
-import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+module
+
+public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
+public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
 # Rectangular span universality for finite matrix families
@@ -34,6 +36,8 @@ It also contains the following results.
   `Kraus.vecMulVec_eigenvector_mem_wordSpan_of_isNormal`: eventual fullness and
   Wolf's rectangular-span bound.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,12 +3,14 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Tactic.NoncommRing
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Tactic.NoncommRing
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Irreducible maps on matrix algebras
@@ -28,6 +30,8 @@ properties are imported from `QICLean.Algebra.Hermitian.OrthogonalProjection`.
   Theorem 6.2][Wolf2012QChannels]
 * [Evans, Høegh-Krohn, *Spectral properties of positive maps*, 1978][Evans1978Spectral]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators MatrixOrder
 

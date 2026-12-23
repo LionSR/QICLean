@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+module
+
+public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
 
 /-!
 # From cumulative spans to exact word spans
@@ -18,6 +20,8 @@ so the cumulative span at each length equals the corresponding exact word
 span. For a unital Kraus family, fullness of one exact word span propagates to
 all later lengths.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

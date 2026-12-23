@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Analysis.Projection.TwoProjectionReducedProjection
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import QICLean.Analysis.Projection.TwoProjectionReducedProjection
 
 /-!
 # Matrix coordinates for the reduced projection
@@ -16,6 +18,8 @@ standard finite-dimensional complex Euclidean space as a square matrix. For orth
 projection matrices, it transfers the projection identities, transversality, and invertible
 right factor from `LinearMap.IsSymmetricProjection.reducedProjection`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+module
+
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # An attained energy and a restricted residual
@@ -21,6 +23,8 @@ It also contains the following results.
 * `Matrix.ground_shift_and_isCloseTo_pair_of_restricted_residuals`: spectral comparisons with a
   derived ground-energy shift.
 -/
+
+@[expose] public section
 
 section GroundEnergyResidual
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Projection matrices and ranges in Euclidean coordinates
@@ -19,6 +21,8 @@ Definition `d:close`, lines 469–474, and collective trimming,
 Definition `def:trimming`, lines 648–655. Matrix multiplication becomes composition of
 Euclidean linear maps (`Matrix.toEuclideanLin_mul`).
 -/
+
+@[expose] public section
 
 namespace Matrix
 

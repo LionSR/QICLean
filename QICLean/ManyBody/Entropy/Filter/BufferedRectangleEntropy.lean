@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Lattice.RectangleColumns
-import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.BufferDiscount
-import QICLean.Analysis.Real.HarmonicWeights
-import QICLean.Entropy.Surprisal.TailRadiusWeights
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
+public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+public import QICLean.Analysis.Real.HarmonicWeights
+public import QICLean.Entropy.Surprisal.TailRadiusWeights
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Conditional entropy in a buffered rectangle
@@ -50,6 +52,8 @@ Moved from TNLean, `TNLean/Lattice/BufferedRectangleEntropy.lean`. Changes: name
   Lemma 3.2 (`lem:initial-buffer`), `02-initial.tex`, lines 240–256, and its proof,
   lines 258–568.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 
 /-!
 # The weighted sum of a partial expansion
@@ -34,6 +36,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/PartialSourceEvaluation.lean` a
 `SourceCircuit.sum_coefficient_smul_op_partialWord` of `Source/PreparedGate`; the gate case is
 its gate case.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

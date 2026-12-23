@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.ManyBody.Sites.Support
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Operators on one of two systems of sites
@@ -24,6 +26,8 @@ basis types form one family on `A ⊕ B`; identical sites are the constant famil
 * `ManyBody.inlOp_mem_supportedOperators`, `ManyBody.inrOp_mem_supportedOperators` — supports.
 * `ManyBody.inlOp_add_inrOp` — `M ⊗ 1 + 1 ⊗ N` in the coordinates of the two systems.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

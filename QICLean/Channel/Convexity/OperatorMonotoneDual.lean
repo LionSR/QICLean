@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Channel.Convexity.DividedDifferenceDerivative
-import QICLean.Channel.Convexity.OperatorMonotoneJensen
-import QICLean.Channel.Convexity.OperatorPerspective
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Channel.Convexity.DividedDifferenceDerivative
+public import QICLean.Channel.Convexity.OperatorMonotoneJensen
+public import QICLean.Channel.Convexity.OperatorPerspective
 
 /-!
 # Closure properties, operator concavity, and duality for operator-monotone functions
@@ -36,6 +38,8 @@ This file develops the algebraic and duality properties of operator-monotone fun
 * F. Hansen, *The fast track to Löwner's theorem*, Linear Algebra Appl. 438 (2013), 4557–4571.
 * M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 5.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric NormedSpace Real Set Topology
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

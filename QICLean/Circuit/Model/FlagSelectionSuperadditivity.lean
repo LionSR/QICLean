@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.FlagSelectionDistillation
+module
+
+public import QICLean.Circuit.Model.FlagSelectionDistillation
 
 /-!
 # Superadditivity and nonconvexity from the flag-01 rate transfer
@@ -23,6 +25,8 @@ achievable-rate hypothesis of
   and derives strict nonconvexity on `flagLeft`, `flagRight`, and `flaggedHalf`
   across all protocol classes `IsBipartiteFiniteRoundLOCC ≤ P ≤ IsSeparableTPChannelClosure`.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal

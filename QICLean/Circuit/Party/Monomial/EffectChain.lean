@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # Pair effects and the replaced monomial
@@ -65,6 +67,8 @@ factors and tensoring with an identity by the preparation `Matrix.prepMatrix` al
 `Equiv.prodComm`, `Matrix.reindex` and Kronecker products with identity matrices; the pair effect
 is `Matrix.effectMatrix`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

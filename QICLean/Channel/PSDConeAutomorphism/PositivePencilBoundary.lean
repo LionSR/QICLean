@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.HermitianMatrixCone
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Topology.Order.Compact
+module
+
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Topology.Order.Compact
 
 /-!
 # Rank reduction at the boundary of a positive matrix pencil
@@ -26,6 +28,8 @@ its Choi-face coordinates remain explicit hypotheses.
 Adapted from TNLean, `TNLean/Algebra/PositivePencilBoundary.lean` at commit
 `841877a27d` (Apache-2.0; imports updated for QICLean).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius Topology
 open SemidefiniteProgram Topology

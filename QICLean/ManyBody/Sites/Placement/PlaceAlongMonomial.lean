@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MonomialMatrix
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Placement of monomial matrices along an injection of sites
@@ -33,6 +35,8 @@ the permutation is defined through the cut of the configurations along the image
   `ManyBody.eq_placeAlongPerm_iff` — the values of the placed permutation.
 * `ManyBody.placeAlong_monomial` — a placed monomial matrix is monomial.
 -/
+
+@[expose] public section
 
 open Matrix
 

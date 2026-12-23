@@ -3,15 +3,17 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.KrausFamily
-import QICLean.Channel.KrausMap.KrausRepresentation
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Channel.KrausMap.KrausFamilyEncoding
-import QICLean.Channel.KrausMap.KrausFamilyProd
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausFamily
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Channel.KrausMap.KrausFamilyEncoding
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Stinespring representation theorem (Wolf Section 2.1, Theorem 2.2)
@@ -47,6 +49,8 @@ for an explicit isometry `V` constructed from the Kraus operators (Wolf Eq. (2.1
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section Stinespring
 

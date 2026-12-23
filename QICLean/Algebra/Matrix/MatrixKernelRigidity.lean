@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Matrix kernel rigidity
@@ -26,6 +28,8 @@ endomorphism, together with two elementary invertibility criteria for complex ma
 - `Matrix.isUnit_det_of_self_mul_conjTranspose_scalar`: a nonzero scalar Gram identity
   makes the matrix determinant a unit.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

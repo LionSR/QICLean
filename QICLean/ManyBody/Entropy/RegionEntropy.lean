@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
-import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.VonNeumann.Bipartite
-import QICLean.Entropy.StrongSubadditivity.Basic
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Hamiltonian.Models
+module
+
+public import QICLean.Entropy.VonNeumann.SpectralTail
+public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Entropy.VonNeumann.Bipartite
+public import QICLean.Entropy.StrongSubadditivity.Basic
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Hamiltonian.Models
 
 /-!
 # Entropies of regions and strong subadditivity
@@ -56,6 +58,8 @@ Independently written from the manuscript; no upstream Lean proof text is reused
 Moved from TNLean, `TNLean/MPS/AreaLaw/Entropy/LogarithmicAreaLaw.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section RegionEntropy
 

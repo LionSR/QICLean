@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.ReverseBlockCriterion
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Channel.Choi.RectangularChoi
+module
+
+public import QICLean.Channel.Entanglement.ReverseBlockCriterion
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Channel.Choi.RectangularChoi
 
 /-!
 # Generic Choi-certificate soundness bridge
@@ -50,6 +52,8 @@ This file connects unnormalized input-first rectangular Choi certificates
   one-copy, heterogeneous `N`-copy, and homogeneous `N`-copy reverse-block
   consequences from Choi certificates.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 open Matrix Finset

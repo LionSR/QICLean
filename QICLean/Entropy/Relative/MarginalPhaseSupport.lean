@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.FunctionalCalculus.CfcComplex
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.FunctionalCalculus.CfcComplex
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
 
 /-!
 # Kernel-completed phases and support inclusions
@@ -31,6 +33,8 @@ used in the singular case of the marginal-phase comparison:
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 456–478; the notation `ρ̂`, lines 14–25.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

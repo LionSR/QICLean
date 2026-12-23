@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Uniqueness of a density matrix eigenvector above one half
@@ -23,6 +25,8 @@ It depends only on the density matrix, without a Hamiltonian or ground vector.
 * `Matrix.PosSemidef.exists_unit_eigenvector_max_eigenvalue`: A unit eigenvector for the largest
   eigenvalue of a density matrix.
 -/
+
+@[expose] public section
 
 section DominantEigenvectorUniqueness
 

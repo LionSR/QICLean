@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.MatrixFilter
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Analysis.Exponential.MatrixFilter
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Positive replacement of a gapped Hamiltonian
@@ -48,6 +50,8 @@ proposition depend on the lattice and belong to the consumer library.
   *Anyons in an exactly solved model and beyond*, Appendix D.1.2, Proposition D.1, as
   cited there. Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex
 open scoped Matrix Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace

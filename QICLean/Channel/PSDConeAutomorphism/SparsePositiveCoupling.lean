@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Caratheodory
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Basic.Real.Basic
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import Mathlib.Analysis.Convex.Caratheodory
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Sparse positive couplings and prescribed Kraus marginals
@@ -30,6 +32,8 @@ Adapted and consolidated from TNLean:
 * `TNLean/Algebra/SparsePositiveCoupling.lean` at commit `fafb429332` (Apache-2.0)
 * `TNLean/Algebra/KrausMarginalCoupling.lean` at commit `fafb429332` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

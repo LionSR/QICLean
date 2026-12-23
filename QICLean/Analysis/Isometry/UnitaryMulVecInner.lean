@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Analysis.Normed.Lp.Matrix
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Analysis.Normed.Lp.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Unitary matrices preserve inner products of Euclidean vectors
@@ -28,6 +30,8 @@ Moved from TNLean, `TNLean/Algebra/UnitaryMulVecInner.lean` at commit `49b78ed82
 * `Matrix.conjTranspose_mulVec_eq_of_mulVec_eq`: `U x = y` gives `Uᴴ y = x`.
 * `Matrix.inner_toEuclideanLin_reindex`: matrix expectations under a change of coordinates.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

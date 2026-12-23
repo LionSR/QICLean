@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.EulerAngles
-import QICLean.Channel.LorentzNormalForm.SpinorAction
+module
+
+public import QICLean.Analysis.Real.EulerAngles
+public import QICLean.Channel.LorentzNormalForm.SpinorAction
 
 /-!
 # The spinor epimorphism `SL(2,ℂ) → SO⁺(1,3)`
@@ -49,6 +51,8 @@ gives the polar (Cartan) decomposition described by Wolf.
   (2.42)--(2.44)]
 * `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 1037--1081
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset

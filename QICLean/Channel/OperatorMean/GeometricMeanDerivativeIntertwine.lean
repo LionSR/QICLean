@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import QICLean.Channel.OperatorMean.MeanDerivative
+module
+
+public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Channel.OperatorMean.MeanDerivative
 
 /-!
 # Rectangular intertwining of a geometric-mean derivative
@@ -24,6 +26,8 @@ It also contains the following results.
 * `Matrix.rpowDeriv_intertwine`, `Matrix.rpowDeriv_compress`: intertwining the derivative of a
   matrix power.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

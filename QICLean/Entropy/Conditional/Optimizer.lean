@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.FilterEntropy
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import QICLean.Entropy.Conditional.FilterEntropy
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.MeanInequalities
 
 /-!
 # The Hölder optimizer
@@ -33,6 +35,8 @@ and entropy upper bound, is extracted into `conditional_gramMoment_bounds`.
 `conditional_optimizer_root_stability` applies this helper and omits the unused
 equality-decision instance for the purifier index.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

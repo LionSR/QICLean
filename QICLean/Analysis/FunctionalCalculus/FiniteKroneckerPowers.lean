@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # Powers and traces of finite tensor products
@@ -14,6 +16,8 @@ Together with multiplication and trace factorization, this gives the product law
 for the overlaps used in finite-copy quantum hypothesis testing.
 The factors may have different finite index types, and the empty product is included.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

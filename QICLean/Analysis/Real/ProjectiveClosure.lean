@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ProjectiveMixtures
-import Mathlib.Topology.Maps.Proper.Basic
-import Mathlib.Topology.Semicontinuity.Basic
+module
+
+public import QICLean.Analysis.Real.ProjectiveMixtures
+public import Mathlib.Topology.Maps.Proper.Basic
+public import Mathlib.Topology.Semicontinuity.Basic
 
 /-!
 # Closure and Hilbert projective diameter
@@ -20,6 +22,8 @@ nonzero pair in a normed closed salient cone, assigning infinite distance
 to incomparable pairs. It includes a counterexample for the all-pair
 diameter if closure adds the origin.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

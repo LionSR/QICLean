@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
-import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
-import QICLean.Analysis.Optimization.DensitySimplex
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.Analysis.Optimization.DensitySimplex
 
 /-!
 # Diagonal variation of an ordered regularized patch objective
@@ -18,6 +20,8 @@ Source: OpenAI, polynomial PEPS manuscript, proof of Proposition 4.1,
 `03-patches.tex`, lines 170–200, `eq:patch-simplex-derivative` and
 `eq:patch-kkt`, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix

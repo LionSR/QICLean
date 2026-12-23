@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Hermitian.FrameOperator
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+public import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Algebra.Hermitian.FrameOperator
 
 /-!
 # Conditional expectation onto one right matrix factor
@@ -50,6 +52,8 @@ left state, and interchange the factors back.
   `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines 536--570
   and 616--626.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

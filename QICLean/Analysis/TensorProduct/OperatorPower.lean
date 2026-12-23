@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Word.WordMultiplicity
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+module
+
+public import QICLean.Algebra.Word.WordMultiplicity
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 
 /-!
 # Actual operator words in powers of a tensor decomposition
@@ -26,6 +28,8 @@ It also contains the following results.
 * `Submodule.IsViable.word_power_of_tensor_decomposition`: actual operator words from
   invariant-subspace bounds.
 -/
+
+@[expose] public section
 
 section OperatorPower
 

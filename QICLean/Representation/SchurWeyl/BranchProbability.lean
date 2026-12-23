@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.StarOperator
+module
+
+public import QICLean.Representation.SchurWeyl.StarOperator
 
 /-!
 # Removable-row branches and their probabilities
@@ -27,6 +29,8 @@ copies. This file proves the branch statements of Lemma 6.1(6) of the area-law p
 * `PermutationRepresentation.trace_mul_labelProj_mul_labelProj_firstCopies`.
 * `TensorPower.dim_div_dim_eq`, `TensorPower.dim_div_dim_le`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation TensorPower
 

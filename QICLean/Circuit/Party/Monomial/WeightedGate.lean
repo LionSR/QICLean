@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.Chain
-import QICLean.Circuit.Party.Monomial.Elimination
-import QICLean.Circuit.Party.Syntax.EffectCircuit
-import QICLean.Circuit.Party.Source.PartyMaps
+module
+
+public import QICLean.Circuit.Party.Monomial.Chain
+public import QICLean.Circuit.Party.Monomial.Elimination
+public import QICLean.Circuit.Party.Syntax.EffectCircuit
+public import QICLean.Circuit.Party.Source.PartyMaps
 
 /-!
 # Pair-effect elimination for weighted gates
@@ -63,6 +65,8 @@ makes a gate of norm at most `1 + δ` a contraction.
   `04-compression.tex`, lines 21–127; proof of Theorem 5.2 `thm:compression`, lines 210–212 and
   590–598 (rescaling).
 -/
+
+@[expose] public section
 
 noncomputable section
 

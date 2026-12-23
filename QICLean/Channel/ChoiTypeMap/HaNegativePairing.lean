@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # Ha's negative pairing
@@ -29,6 +31,8 @@ No positivity, indecomposability, or atomicity assertion is made here.
   algebras*, pp. 137--139: equations (12)--(13) on p. 137, and Theorem 3.3
   with the concluding shuffled pairing on pp. 138--139][EomKye2000Duality]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Finset

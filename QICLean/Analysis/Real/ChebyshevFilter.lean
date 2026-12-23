@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Arcosh
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+public import QICLean.Init.Irreducible
 
 /-!
 # Chebyshev polynomials for spectral filters
@@ -34,6 +38,8 @@ References: AKLV, arXiv:1301.1162v1, lines 561–571; ALVV, arXiv:1602.08828v2,
 equation `eq:cheb-1b`, lines 839–843, and Theorem `thm:Cheby-AGSP`, item 2, lines 822–824 and
 844–846.
 -/
+
+@[expose] public section
 
 namespace Polynomial.Chebyshev
 

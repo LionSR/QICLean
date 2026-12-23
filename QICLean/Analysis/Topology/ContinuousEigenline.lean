@@ -3,16 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.Topology.Connected.TotallyDisconnected
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.UnitInterval
-import QICLean.Algebra.Matrix.RankOneFactorization
-import QICLean.Algebra.Matrix.RankOneSandwich
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.Topology.Connected.TotallyDisconnected
+public import Mathlib.Topology.GDelta.MetrizableSpace
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UnitInterval
+public import QICLean.Algebra.Matrix.RankOneFactorization
+public import QICLean.Algebra.Matrix.RankOneSandwich
 
 /-!
 # Symmetry eigenvalues of continuous ground lines
@@ -33,6 +36,8 @@ Moved from TNLean, `TNLean/MPS/Symmetry/GroundPath/GroundLineSymmetryCharacter.l
 `TNLean/MPS/Symmetry/GroundPath/VaryingBondPhysicalCharacter.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

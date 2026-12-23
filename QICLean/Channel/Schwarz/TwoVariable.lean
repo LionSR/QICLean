@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-import Mathlib.Data.Matrix.Block
+module
+
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Two-variable operator Schwarz inequality
@@ -28,6 +30,8 @@ Theorem 5.3).
 * Local source: `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`,
   lines 180--190.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset Complex

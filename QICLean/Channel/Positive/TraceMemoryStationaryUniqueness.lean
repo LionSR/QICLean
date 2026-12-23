@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryStationaryState
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Channel.Positive.TraceMemoryStationaryState
 
 /-!
 # Uniqueness and pullback error for measurable stationary states
@@ -19,6 +22,8 @@ Section 4.3 (arXiv:2605.00157). The noninvertible pullback estimates here
 use a two-sided covariant family and transfer measurable inequalities
 through a measure-preserving map instead of iterating an inverse.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius Topology

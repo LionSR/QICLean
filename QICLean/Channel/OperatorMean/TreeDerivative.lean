@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Channel.OperatorMean.MeanDerivative
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Channel.OperatorMean.MeanDerivative
 
 /-!
 # Normalized derivative maps of a finite mean tree
@@ -49,6 +51,8 @@ Area-law paper, Lemma 7.2 (`transport:cp`):
   144--150 and proof lines 169--172. The proofs are written independently from the
   paper.
 -/
+
+@[expose] public section
 
 section TreeDerivative
 

@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import QICLean.Algebra.Matrix.InvariantBlocks
-import Mathlib.Analysis.Complex.Basic
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Algebra.Matrix.InvariantBlocks
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Mixed density matrices of finite weighted operator sums
@@ -25,6 +26,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixDensitySum.lean` at commit `49b78ed821`
 
 Also includes the merged declarations for: Congruences for finite block certificates.
 -/
+
+@[expose] public section
 
 section MatrixDensitySumSection
 

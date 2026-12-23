@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Init.Irreducible
 
 /-!
 # The Hermitian dilation of a rectangular matrix
@@ -24,6 +26,8 @@ and its trace norm in `QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble`.
   (2015), §2.1.16.
 * J. Watrous, *The Theory of Quantum Information*, Lemma 3.50 and equation (3.284).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

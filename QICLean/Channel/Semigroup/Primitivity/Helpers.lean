@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Channel.KrausMap.KrausGauge
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Semigroup.Primitivity.Basic
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import QICLean.Channel.KrausMap.KrausGauge
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Semigroup.Primitivity.Basic
 
 /-!
 # Auxiliary lemmas for primitivity of quantum dynamical semigroups
@@ -15,6 +17,8 @@ This file collects the semigroup-iteration, continuity, and positivity lemmas us
 the proof of Wolf Proposition 7.5, which characterizes primitivity of a quantum
 dynamical semigroup.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
 open Matrix Finset NormedSpace

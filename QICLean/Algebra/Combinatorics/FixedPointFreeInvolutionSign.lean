@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.SetTheory.Cardinal.Order
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.SetTheory.Cardinal.Order
 
 /-!
 # Signs for fixed-point-free involutions
@@ -25,6 +27,8 @@ Moved from TNLean, `TNLean/Algebra/FixedPointFreeInvolutionSign.lean` at commit
 dropped, and the docstring wording is generalized from "block set"/"block" to
 "set"/"point".
 -/
+
+@[expose] public section
 
 /-- A complex unit is a sign when it is either `1` or `-1`. -/
 def IsComplexUnitSign (z : Units ℂ) : Prop :=

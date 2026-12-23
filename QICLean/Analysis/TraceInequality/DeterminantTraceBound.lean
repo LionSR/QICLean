@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+module
+
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 
 /-!
 # A determinant bound from the trace of `Aᴴ A`
@@ -38,6 +40,8 @@ pairs requires.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

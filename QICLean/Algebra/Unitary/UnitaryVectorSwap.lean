@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.Star.Pi
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Module
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Star.Pi
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Module
 
 /-!
 # Exchanging two invariant orthogonal unit vectors
@@ -36,6 +38,8 @@ Moved from TNLean, `TNLean/Algebra/UnitaryVectorSwap.lean` at commit `49b78ed821
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Merging/OrthogonalIsometrySwap.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix

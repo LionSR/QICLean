@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.FixedPoint.Algebra.Algebra
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.FixedPoint.Algebra.Algebra
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Conditional expectations onto fixed-point algebras
@@ -54,6 +56,8 @@ Theorem 6.14.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 1.5,
   Equation (1.40), and the proof of Theorem 6.14]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius BigOperators
 open Matrix Finset Complex

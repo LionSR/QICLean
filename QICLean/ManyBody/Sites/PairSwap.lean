@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.ManyBody.Sites.Support
-import QICLean.Spectral.Gap.DoubledSystemGap
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.Gap.DoubledSystemGap
 
 /-!
 # Conjugation by on-site unitaries, and the exchange of two copies on a region
@@ -47,6 +49,8 @@ region; the sheets there are the two copies here, paired at every site.
 * `ManyBody.reindex_doubledHamiltonian_mem_supportedOperators` — the doubled operator on paired
   sites keeps the support.
 -/
+
+@[expose] public section
 
 open Matrix
 

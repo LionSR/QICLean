@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Finite words of square-root contractions
@@ -21,6 +23,8 @@ area-law manuscript, `09-amplification.tex`, lines 237–253, source revision
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Identifying a probability
 law with independent clocks is a separate assertion.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 

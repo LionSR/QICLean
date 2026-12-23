@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-import QICLean.Channel.OperatorMean.TreeDerivative
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Channel.OperatorMean.GeometricMeanDerivativeIntertwine
+module
+
+public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+public import QICLean.Channel.OperatorMean.TreeDerivative
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Channel.OperatorMean.GeometricMeanDerivativeIntertwine
 
 /-!
 # Rectangular transport of mean-tree derivative maps
@@ -24,6 +26,8 @@ retained in the recursive sums.
   24, 2026, Lemma 7.2, 06-transport.tex, lines 144–172, revision
   adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

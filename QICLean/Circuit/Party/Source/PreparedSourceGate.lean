@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PartyMaps
-import QICLean.Circuit.Party.Syntax.OnCell
+module
+
+public import QICLean.Circuit.Party.Source.PartyMaps
+public import QICLean.Circuit.Party.Syntax.OnCell
 
 /-!
 # Source-prepared gates
@@ -50,6 +52,8 @@ stay, the remaining words are framed, and a framed gate acts as `1 ⊗ eval`
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 21–36, 133–151 and 233–267 (equation `eq:compression-source-gate`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+module
+
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 
 /-!
 # Identity-tensor homomorphisms for operator-norm C-star matrices
@@ -25,6 +27,7 @@ when $n$ is nonempty.
 * `CStarMatrix.leftKroneckerEmbed_injective` — injectivity for a nonempty identity factor.
 -/
 
+@[expose] public section
 
 namespace CStarMatrix
 

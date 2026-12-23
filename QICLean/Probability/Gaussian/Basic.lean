@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Gaussian.Fernique
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import QICLean.Analysis.TensorProduct.ProductSource
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import QICLean.Analysis.TensorProduct.ProductSource
 
 /-!
 # Circular complex Gaussian coordinates
@@ -38,6 +40,8 @@ proved the scalar fourth moment directly from Mathlib's Gaussian MGF,
 and added complex linear combinations and circular-complex coordinates.
 The covariance results in Covariance.lean are new proofs.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

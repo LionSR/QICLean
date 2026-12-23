@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Spectral.Filter.PositiveReplacement
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Normed.Module.Normalize
+module
+
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Spectral.Filter.PositiveReplacement
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Normed.Module.Normalize
 
 /-!
 # Ground spectral cutoffs and common ground vectors on disjoint regions
@@ -41,6 +43,8 @@ nonempty basis types (in place of `Fin d` at every site with `d ≠ 0`).
 * Arad, Kitaev, Landau and Vazirani, arXiv:1301.1162v1, Section 6.1, the normalization argument
   preceding Theorem 6.1.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator ComplexOrder MatrixOrder BigOperators

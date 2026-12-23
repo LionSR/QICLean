@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+module
+
+public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
 
 /-!
 # Operators applied on the labels of a finite dependent sum
@@ -34,6 +36,8 @@ and `TNLean/MPS/ParentHamiltonian/Martingale/DependentSpectatorProjections.lean`
 * `ContinuousLinearMap.norm_gap_dependentRightFiberwiseMap_iff`
 * `LinearIsometryEquiv.conj_eq_dependentRightFiberwiseMap_of_ker_iff`
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 

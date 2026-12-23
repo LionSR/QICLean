@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Partition
-import QICLean.ManyBody.Dynamics.ChannelWord.Observables
-import QICLean.ManyBody.PoissonWord.SpatialGrowth
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Probability.PoissonWord.Partition
+public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
+public import QICLean.ManyBody.PoissonWord.SpatialGrowth
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Retained physical channels in a full Poisson word
@@ -40,6 +42,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 section
 

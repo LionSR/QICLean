@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.WeightedBlockCombination
-import QICLean.Probability.Concentration.MatrixSecondMoment
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+public import QICLean.Probability.Concentration.MatrixSecondMoment
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Weighted corrected-source covariance and trace error
@@ -33,6 +35,8 @@ It also contains the following results.
   `ProbabilityTheory.integrable_traceNorm_sum_of_memLp_two`: integrability of finite
   matrix trace-norm sums.
 -/
+
+@[expose] public section
 
 section WeightedSourceError
 

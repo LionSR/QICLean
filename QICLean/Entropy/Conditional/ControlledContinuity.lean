@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.VonNeumann.Entropy
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Entropy.VonNeumann.Entropy
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Continuity of conditional entropy with a controlled system
@@ -65,6 +67,8 @@ upstream form `η(δ) - η(1 + δ)`; the square-root consequence, the bound for
   Commun. Math. Phys. 347 (2016), Lemma 2.
 -/
 
+@[expose] public section
+
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).
 Upstream commit: adc7f1241b42e322a6451854ab7e4b4c146bf78a
@@ -115,7 +119,11 @@ theorem one_add_mul_binEntropy_div_one_add {δ : ℝ} (hδ : 0 ≤ δ) :
     (1 + δ) * binEntropy (δ / (1 + δ)) = negMulLog δ - negMulLog (1 + δ) := by
   have hp : 0 < 1 + δ := by linarith
   have h1 : 1 - δ / (1 + δ) = (1 + δ)⁻¹ := by field_simp; ring
-  rw [binEntropy, h1, inv_inv, div_eq_mul_inv, mul_inv, inv_inv]
+  have hb (p : ℝ) : binEntropy p = p * Real.log p⁻¹ + (1 - p) * Real.log (1 - p)⁻¹ := by
+    rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog, negMulLog, Real.log_inv,
+      Real.log_inv]
+    ring
+  rw [hb, h1, inv_inv, div_eq_mul_inv, mul_inv, inv_inv]
   rcases hδ.eq_or_lt with rfl | hδ
   · simp
   rw [Real.log_mul (inv_ne_zero hδ.ne') hp.ne', Real.log_inv]

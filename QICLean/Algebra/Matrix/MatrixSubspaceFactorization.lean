@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Factoring linear maps through a matrix on a subspace
@@ -26,6 +28,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixSubspaceFactorization.lean` at commit `
 * `Matrix.ne_zero_and_eq_inv_smul_one_of_smul_one_mul_eq_one`: `(c • 1) * Y = 1` gives `c ≠ 0`
   and `Y = c⁻¹ • 1`.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.TraceExpAlternatingSum
+module
+
+public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 
 /-!
 # The cluster parts of the high-temperature expansion
@@ -61,6 +63,8 @@ Documented in `docs/paper-gaps/hastings05_cluster_part_trace_pairing.tex`.
 The final step of `percb2`, `n_C + n_B ≤ S n_C`, is a property of clusters on a lattice, proved
 by `card_add_card_clusterBoundary_le`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

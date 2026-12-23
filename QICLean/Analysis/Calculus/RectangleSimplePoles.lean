@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
 # Boundary integrals over rectangles with simple poles
@@ -26,6 +28,8 @@ edge minus top edge plus `I` times (right edge minus left edge).
 * `Complex.integral_boundary_rect_eq_of_simple_poles` — the boundary integral of a
   function with simple poles.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory intervalIntegral Real
 open scoped Interval

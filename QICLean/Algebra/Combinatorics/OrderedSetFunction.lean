@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Pairwise
-import Mathlib.Data.Finset.Union
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Pairwise
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Ordered finite-union entropy algebra
@@ -40,6 +42,8 @@ The Lean proofs are independently written from the paper's argument. No OpenAI
 Lean proof text was copied or adapted. Finite maximum induction avoids choosing
 an enumeration of either ordered family.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

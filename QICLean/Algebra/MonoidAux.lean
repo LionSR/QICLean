@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Group.Conj
-import Mathlib.Algebra.Group.Commute.Hom
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Data.Fintype.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Group.Conj
+public import Mathlib.Algebra.Group.Commute.Hom
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Elementary facts on monoids and groups
@@ -31,6 +33,8 @@ at commit `49b78ed821` (Apache-2.0). Changes: the three modules are merged.
 * `MonoidHom.mul_commuting_pow_mul`, `MonoidHom.mul_weight_mul_weight_mul`
 * `Pi.mulSingle_induction_noncomm`
 -/
+
+@[expose] public section
 
 namespace ConjClasses
 

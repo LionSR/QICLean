@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.EnvironmentDeath
-import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+module
+
+public import QICLean.Circuit.Party.Sheet.EnvironmentDeath
+public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Births, deaths and exchanges of sheets for given splitting data
@@ -58,6 +60,9 @@ existence of splitting data of error at most `L^{-p}`,
 * One-dimensional note, Lemmas `lem:birth` and `lem:exchange`, `part2b_mps_protocol.tex`,
   lines 70–155.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -285,17 +290,17 @@ def swapInEquiv (p : P) :
     (swapIn S₁ S₂ Y).system q p × (swapIn S₂ S₁ Y).system q p ≃
       S₁.system q p × S₂.system q p where
   toFun b := (fun v ↦ if hv : (v : ι) ∈ Y then
-        b.2 ⟨v, mem_blockPreimage_swapIn_of_mem Y v.property hv⟩
-      else b.1 ⟨v, mem_blockPreimage_swapIn_of_notMem Y v.property hv⟩,
+        b.2 ⟨v, by exact mem_blockPreimage_swapIn_of_mem Y v.property hv⟩
+      else b.1 ⟨v, by exact mem_blockPreimage_swapIn_of_notMem Y v.property hv⟩,
     fun v ↦ if hv : (v : ι) ∈ Y then
-        b.1 ⟨v, mem_blockPreimage_swapIn_of_mem Y v.property hv⟩
-      else b.2 ⟨v, mem_blockPreimage_swapIn_of_notMem Y v.property hv⟩)
+        b.1 ⟨v, by exact mem_blockPreimage_swapIn_of_mem Y v.property hv⟩
+      else b.2 ⟨v, by exact mem_blockPreimage_swapIn_of_notMem Y v.property hv⟩)
   invFun a := (fun v ↦ if hv : (v : ι) ∈ Y then
-        a.2 ⟨v, mem_blockPreimage_of_mem_swapIn Y v.property hv⟩
-      else a.1 ⟨v, mem_blockPreimage_of_mem_swapIn_of_notMem Y v.property hv⟩,
+        a.2 ⟨v, by exact mem_blockPreimage_of_mem_swapIn Y v.property hv⟩
+      else a.1 ⟨v, by exact mem_blockPreimage_of_mem_swapIn_of_notMem Y v.property hv⟩,
     fun v ↦ if hv : (v : ι) ∈ Y then
-        a.1 ⟨v, mem_blockPreimage_of_mem_swapIn Y v.property hv⟩
-      else a.2 ⟨v, mem_blockPreimage_of_mem_swapIn_of_notMem Y v.property hv⟩)
+        a.1 ⟨v, by exact mem_blockPreimage_of_mem_swapIn Y v.property hv⟩
+      else a.2 ⟨v, by exact mem_blockPreimage_of_mem_swapIn_of_notMem Y v.property hv⟩)
   left_inv b := by
     refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;>
       by_cases hv : (v : ι) ∈ Y <;> simp [hv]

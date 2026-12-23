@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Circuit.Model.DistillationNonadditivity
-import QICLean.Circuit.Model.FlagSelectionCircuit
+module
+
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Circuit.Model.DistillationNonadditivity
+public import QICLean.Circuit.Model.FlagSelectionCircuit
 
 /-!
 # Parallel finite-round LOCC distillation rate transfer
@@ -50,6 +52,8 @@ keeps some of the copies of a state, and proves parallel rate transfer under
   `QuantumCircuit.isAchievableDistillationRate_bipartiteTensor_omegaProj_two` —
   concrete unconditional finite-round LOCC instances on two-qubit Bell pairs.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
-import QICLean.Kraus.Wielandt.Shitov.Prefixes
-import QICLean.Kraus.Wielandt.Shitov.WordLanguage
+module
+
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+public import QICLean.Kraus.Wielandt.Shitov.Prefixes
+public import QICLean.Kraus.Wielandt.Shitov.WordLanguage
 
 /-!
 # Deterministic positions of basic words
@@ -19,6 +21,8 @@ DOI 10.1007/s00023-026-01728-6; public preprint viXra:2308.0028, §4).
 Adapted from TNLean, `TNLean/Wielandt/Shitov/BasicLanguage.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

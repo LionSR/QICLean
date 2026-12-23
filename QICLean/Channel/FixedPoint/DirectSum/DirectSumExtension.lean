@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-import QICLean.Channel.Schwarz.TwoPositive
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Extension of maps on finite sums of matrix algebras
@@ -36,6 +38,8 @@ in arXiv:1606.00608, Appendix C.4, lines 1980--1995.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.14.
 * arXiv:1606.00608, Appendix C.4, lines 1980--1995.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 

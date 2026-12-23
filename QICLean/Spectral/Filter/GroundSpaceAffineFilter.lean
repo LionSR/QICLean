@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # The affine filter on the full isolated ground space
@@ -38,6 +40,8 @@ positive terms.
   `Matrix.IsHermitian.norm_power_sub_projection_le_of_log_threshold`: power approximation of an
   isolated ground projection.
 -/
+
+@[expose] public section
 
 section PowerSpectralFilter
 

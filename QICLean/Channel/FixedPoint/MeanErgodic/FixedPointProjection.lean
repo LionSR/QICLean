@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Primitive Quantum Channels
@@ -46,6 +48,8 @@ Within `section ComplementaryDecomposition`, we use local notation:
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.3
   Theorem 6.7][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder NNReal ENNReal Topology Matrix.Norms.Operator

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Commutant
-import QICLean.Representation.TensorPower.Action
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.Representation.SchurWeyl.Commutant
+public import QICLean.Representation.TensorPower.Action
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # One-copy operators on a tensor power of a finite tensor product
@@ -31,6 +33,8 @@ the area-law paper (*A two-dimensional area law from a global spectral gap*,
 * `TensorPower.commute_permOp_subsystemPerm_siteOp_of_fix`.
 * `TensorPower.permOp_copyPerm_mul_siteOp`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Entropy
 open scoped Kronecker Matrix.Norms.L2Operator

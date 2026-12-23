@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Algebra.Kronecker.TensorMap
 
 /-!
 # Operator systems and complete positivity on operator systems
@@ -58,6 +60,8 @@ applies `T` to each block.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.TraceInequality.PatchRegulator
-import QICLean.Entropy.Classical.ProbabilityEntropyConcentration
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.TraceInequality.PatchRegulator
+public import QICLean.Entropy.Classical.ProbabilityEntropyConcentration
+public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Entropy bounds for canonical spectral tails
@@ -41,6 +43,8 @@ bound and a distance bound. Neither the global-gap area law supplying the
 entropy bound nor closeness of the actual filtered state is proved here.
 No upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section SpectralTail
 

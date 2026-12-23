@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.LabelProjectors
+module
 
-import Mathlib.GroupTheory.Perm.Cycle.Type
+public import QICLean.Representation.Permutation.LabelProjectors
+
+public import Mathlib.GroupTheory.Perm.Cycle.Type
 
 /-!
 # Copy permutations of tensor powers and the symmetric subspace
@@ -32,6 +34,8 @@ of a permutation action and its averaging projector are in
 * `IrrepLabel.coeff_inv_of_mem_center` — a central element of `ℂ[S_k]` has
   inversion-invariant coefficients, since every permutation is conjugate to its inverse.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix
 

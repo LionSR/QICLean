@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Projection
-import QICLean.Kraus.Word
+module
+
+public import Mathlib.LinearAlgebra.Projection
+public import QICLean.Kraus.Word
 
 /-!
 # Finite certificates for word compression
@@ -38,6 +40,8 @@ ambient complement is asserted.
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Compression/FiniteWordCompression.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 
@@ -162,18 +166,19 @@ lemma exists_reachableSpan_eq_succ (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
       (Submodule.finrank_le (reachableSpan B V (D - d + 1)))
   omega
 
-private noncomputable def stoppedIndex (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
+/-- A length at which the increasing sequence of reachable spans is stationary. -/
+noncomputable def stoppedIndex (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
     (V : Matrix (Fin D) (Fin d) ℂ) (W : Matrix (Fin d) (Fin D) ℂ)
     (hWV : W * V = 1) (hD : d ≤ D) : ℕ :=
   Classical.choose (exists_reachableSpan_eq_succ B V W hWV hD)
 
-private lemma stoppedIndex_le (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
+lemma stoppedIndex_le (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
     (V : Matrix (Fin D) (Fin d) ℂ) (W : Matrix (Fin d) (Fin D) ℂ)
     (hWV : W * V = 1) (hD : d ≤ D) :
     stoppedIndex B V W hWV hD ≤ D - d :=
   (Classical.choose_spec (exists_reachableSpan_eq_succ B V W hWV hD)).1
 
-private lemma stoppedIndex_eq_succ (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
+lemma stoppedIndex_eq_succ (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
     (V : Matrix (Fin D) (Fin d) ℂ) (W : Matrix (Fin d) (Fin D) ℂ)
     (hWV : W * V = 1) (hD : d ≤ D) :
     reachableSpan B V (stoppedIndex B V W hWV hD) =
@@ -298,8 +303,9 @@ noncomputable def invariantSubquotient_of_finiteWordCompression
     simp [q, Matrix.mulVec_mulVec, hWV]
   · intro i x
     change W *ᵥ (B i *ᵥ x) = A i *ᵥ (W *ᵥ x)
-    exact reachable_q_intertwines
-      (A := A) (B := B) (V := V) (W := W) hWV hshort (by omega) i x x.property
+    exact by
+      exact reachable_q_intertwines
+        (A := A) (B := B) (V := V) (W := W) hWV hshort (by omega) i x x.property
 
 /-- The sharp finite certificate implies compression of every word. -/
 theorem allWordCompression_of_finiteWordCompression

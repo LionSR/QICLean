@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MarginalPhaseQuantities
+module
+
+public import QICLean.Entropy.Conditional.MarginalPhaseQuantities
 
 /-!
 # The marginal-phase comparison for a faithful state
@@ -27,6 +29,8 @@ is `‖(ρ̂_U^{-iu} ρ̂_{xU}^{iu} - ρ̂_{UF}^{-iu} ρ̂_{xUF}^{iu}) θ‖`.
   (`lem:conditional-phases`), `04-conditional.tex`, lines 321–339; faithful case of the
   proof, lines 341–454.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryReplacement
+module
+
+public import QICLean.Channel.Positive.TraceMemoryReplacement
 
 /-!
 # Pullback replacement for two-sided channel products
@@ -17,6 +19,8 @@ See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Theorem 2. Pullback limits are indexed by the natural length of the window:
 at terminal time `t`, length `n` starts at `t - n`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix Matrix.Norms.Frobenius Topology

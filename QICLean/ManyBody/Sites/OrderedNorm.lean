@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import Mathlib.Analysis.Convex.Integral
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import QICLean.Analysis.Norm.ContractionChain
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Analysis.Norm.ContractionChain
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ordered product norms and on-site unitary expansions
@@ -26,6 +28,8 @@ on-site unitary expansion of local operators.
 
 * `ManyBody.orderedProductNorm`, `ManyBody.orderedNorm`, `ManyBody.splitNorm`.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory
 open scoped Matrix Matrix.Norms.L2Operator BigOperators Kronecker Pointwise
@@ -73,7 +77,9 @@ section OrderedProductNorm
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)]
 
-private abbrev orderedDecompSet (R₁ R₂ : Finset V) (M : Matrix (Config X) (Config X) ℂ) : Set ℝ :=
+/-- The values `∑ j, ‖L j‖ * ‖R j‖` over the finite decompositions `M = ∑ j, L j * R j` with `L j`
+supported in `R₁` and `R j` supported in `R₂`. -/
+abbrev orderedDecompSet (R₁ R₂ : Finset V) (M : Matrix (Config X) (Config X) ℂ) : Set ℝ :=
   {c : ℝ | ∃ (n : ℕ) (L R : Fin n → Matrix (Config X) (Config X) ℂ),
     (∀ j, L j ∈ supportedOperators X R₁) ∧ (∀ j, R j ∈ supportedOperators X R₂) ∧
     M = ∑ j, L j * R j ∧ c = ∑ j, ‖L j‖ * ‖R j‖}

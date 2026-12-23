@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.CyclicInequality.FiniteCoordinateNowosad
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.CyclicInequality.FiniteCoordinateNowosad
 
 /-!
 # Yamagami's finite-coordinate application of Nowosad's theorem
@@ -28,6 +30,8 @@ The proof follows S. Yamagami, *Cyclic inequalities*, Proc. Amer. Math. Soc.
 specialization of P. Nowosad, *Isoperimetric eigenvalue problems in algebras*,
 Comm. Pure Appl. Math. 21 (1968), 401--465, Theorem 1.8 on pp. 417--418.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Nowosad

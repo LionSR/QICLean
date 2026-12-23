@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
-import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
+public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
 
 /-!
 # Density-block form for fixed points on finite sums of matrix algebras
@@ -25,6 +26,8 @@ maps are separate from the result proved here.
 Also includes the merged declarations for:
 Trace adjoints between finite sums of matrix algebras.
 -/
+
+@[expose] public section
 
 section DirectSumBlockRetractionSection
 

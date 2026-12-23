@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Channel.KrausMap.OrderedRectangular
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.Word
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Algebra.Word.OrderedProduct
+public import QICLean.Channel.KrausMap.OrderedRectangular
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Word
 
 /-!
 # Ordered rectangular Kraus products
@@ -20,6 +22,8 @@ The transfer of the product equals the composition of the successive site transf
 
 * Wolf, *Quantum Channels & Operations*, Chapter 2, composition of Kraus representations.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Irreducible.Growth.Preservation
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Irreducible.Growth.Preservation
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Basic
 
 /-!
 # One-step structural lemma and kernel-descent proof of the growth condition
@@ -45,6 +47,8 @@ produces a PosDef matrix or strictly shrinks the kernel of the PSD input.
 
 irreducible, positive map, growth condition, kernel descent
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Finset

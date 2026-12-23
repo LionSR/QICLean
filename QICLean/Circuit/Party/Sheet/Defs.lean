@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Frame
-import QICLean.ManyBody.Sites.Block
+module
+
+public import QICLean.Circuit.Party.Original.Frame
+public import QICLean.ManyBody.Sites.Block
 
 /-!
 # Ownership sheets on a finite set of sites
@@ -48,6 +50,9 @@ exchange inside a region, with the sets of sites of the two lemmas.
   vector), Lemma `lem:birth`, lines 70–94, Lemma `lem:exchange`, lines 112–155, and the remark
   of lines 165–171: on a line no trijunctions occur and no encoded holes are needed.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit.Party

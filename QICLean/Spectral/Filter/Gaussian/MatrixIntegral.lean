@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.MatrixFilter
-import QICLean.Analysis.Calculus.Kernel
-import QICLean.Analysis.Exponential.UnitaryEvolution
-import QICLean.Analysis.Exponential.MatrixCommutator
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.Analysis.InnerProductSpace.Dual
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import QICLean.Analysis.Calculus.Kernel
+public import QICLean.Analysis.Exponential.MatrixCommutator
+public import QICLean.Analysis.Exponential.MatrixFilter
+public import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # Gaussian filtering between two Hermitian matrices
@@ -39,6 +42,8 @@ It also contains the following results.
   `GaussianFilter.hasSum_gaussianIntertwiner_commutator`: the Gaussian filter as a convergent
   commutator series.
 -/
+
+@[expose] public section
 
 section MatrixIntegral
 

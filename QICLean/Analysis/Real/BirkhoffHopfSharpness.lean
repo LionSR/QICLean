@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffProjectiveSegment
-import Mathlib.Analysis.SpecialFunctions.Artanh
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
+public import Mathlib.Analysis.SpecialFunctions.Artanh
 
 /-!
 # Optimal Birkhoff–Hopf contraction
@@ -13,6 +15,8 @@ The diameter bound gives a valid coefficient for a positive linear map.
 Interior mixtures with one-sided slopes approaching the optimal value show
 that no smaller coefficient works, even at infinite diameter.
 -/
+
+@[expose] public section
 
 open Filter Set Topology
 open scoped ENNReal

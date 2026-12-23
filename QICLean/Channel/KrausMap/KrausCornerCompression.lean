@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.CornerCompression
-import QICLean.Channel.KrausMap.KrausMap
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Compression of a finite Kraus family to a projection corner
@@ -22,6 +24,8 @@ and adjoint map with the corresponding ambient corner actions.
 * `Kraus.exists_corner_compression_of_supported_projection`: compression of a supported
   finite Kraus family to the support matrix algebra.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset Complex

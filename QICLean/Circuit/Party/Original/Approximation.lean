@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Resources
-import QICLean.Circuit.Party.Effect.Error
+module
+
+public import QICLean.Circuit.Party.Effect.Resources
+public import QICLean.Circuit.Party.Effect.Error
 
 /-!
 # Approximate gate expansions and the rescaled original circuit
@@ -36,6 +38,8 @@ expansion bounds, and within `2 δ N` of the circuit of the gates `M`, `N` its n
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2 `thm:compression` and its proof,
   `04-compression.tex`, lines 132–171 (the last assertion, lines 167–170) and 590–598.
 -/
+
+@[expose] public section
 
 noncomputable section
 

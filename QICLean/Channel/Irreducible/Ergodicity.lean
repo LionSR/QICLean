@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Analysis.Real.WeightedCesaroMean
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+module
+
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Analysis.Real.WeightedCesaroMean
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 
 /-!
 # Time averages and ergodicity of irreducible positive trace-preserving maps
@@ -47,6 +49,8 @@ The convergence proof identifies the limit with Wolf's mean-ergodic projection
   Equations (6.14), (6.35); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 723--741][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open Filter Matrix Finset
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius BigOperators

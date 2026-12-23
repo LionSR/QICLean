@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
-import QICLean.Analysis.TensorProduct.OperatorPower
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import QICLean.Analysis.TensorProduct.OperatorPower
 
 /-!
 # Finite matrix actions in tensor coordinates
@@ -27,6 +29,8 @@ It also contains the following results.
   `Matrix.global_filter_of_middleFirst_tensor_decomposition`: recovering the same global matrix from
   a tensor decomposition.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker TensorProduct
 

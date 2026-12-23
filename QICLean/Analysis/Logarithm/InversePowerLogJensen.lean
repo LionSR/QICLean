@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Inverse-power norms from logarithmic expectations
@@ -32,6 +34,8 @@ It also contains the following results.
   `Matrix.PosDef.mul_re_inner_cfc_log_normalized_inverse_le_neg_log_norm_sq`: the norm rate bounds
   the logarithm in the deformed vector.
 -/
+
+@[expose] public section
 
 section InversePowerLogJensen
 

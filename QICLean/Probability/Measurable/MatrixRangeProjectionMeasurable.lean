@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Measurable.FiniteFamilyImageProjection
-import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+module
+
+public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Borel orthogonal projections onto arbitrary matrix ranges
@@ -15,6 +17,8 @@ rank changes, without assuming that the matrix itself is a projection.
 This supports true viability tests for the stopped sampling iteration in
 ALVV, arXiv:1602.08828v2, the resampling description, lines 749–755.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator ComplexOrder

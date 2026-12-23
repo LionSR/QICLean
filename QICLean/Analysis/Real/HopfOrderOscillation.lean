@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+module
+
+public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 
 /-!
 # Hopf oscillation from signed order intervals
@@ -20,6 +22,8 @@ Eq. (8.91) (`Notes/WolfNoteTexSource/ch08_distance_measures.tex`,
 lines 1026–1037). For the scope of Eq. (8.91) at boundary fixed points
 and infinite diameter, see `docs/paper-gaps/wolf_ch8_projective_spectral_bound.tex`.
 -/
+
+@[expose] public section
 
 namespace ProperCone
 

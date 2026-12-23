@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
-import QICLean.Kraus.Wielandt.ConfusabilityTwoShotProjection
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotProjection
 
 /-!
 # Right-projection rigidity, exact \(D = 8\) two-shot filtration, and \((8, 4)\) Gram-span reduction
@@ -46,6 +48,8 @@ the remaining \(D = 8, r = 16\) frontier to the \((8, 4)\) Gram-span obstruction
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
 -/
+
+@[expose] public section
 
 noncomputable section
 

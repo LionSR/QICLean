@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Cycles.DirectSumFacePermutation
+module
+
+public import QICLean.Channel.Peripheral.Cycles.DirectSumFacePermutation
 
 /-!
 # Endomorphisms on matched full-matrix blocks
@@ -23,6 +25,8 @@ here.
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines
 1641--1663.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

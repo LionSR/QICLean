@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.ChoiTypeMap.HaNegativePairing
-import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
-import QICLean.Channel.Positive.PositiveSkolemNoether
+module
+
+public import QICLean.Channel.ChoiTypeMap.HaNegativePairing
+public import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
+public import QICLean.Channel.Positive.PositiveSkolemNoether
 
 /-!
 # Indecomposability of Choi-type positive maps
@@ -29,6 +31,8 @@ stronger atomicity theorem is proved in `QICLean.Channel.ChoiTypeMap.Atomic`.
 * [K.-C. Ha, *Atomic Positive Linear Maps in Matrix Algebras*,
   Theorem 2.1, pp. 593--595][Ha1998AtomicPositiveMaps]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

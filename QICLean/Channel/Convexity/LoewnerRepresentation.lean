@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Convexity.LoewnerKreinMilman
+module
+
+public import QICLean.Channel.Convexity.LoewnerKreinMilman
 
 /-!
 # Loewner integral representation on `(0, ∞)` via shift-and-limit
@@ -35,6 +37,8 @@ Krein--Milman representation on `[0, ∞)` (`Matrix.exists_loewnerElem_integral_
 * F. Hansen, *The fast track to Löwner's theorem*, Linear Algebra Appl. 438 (2013), 4557–4571.
 * M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 5, Theorem 5.9, Eq. (5.19).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Metric Real Set Topology
 open scoped Matrix ComplexOrder MatrixOrder ENNReal NNReal

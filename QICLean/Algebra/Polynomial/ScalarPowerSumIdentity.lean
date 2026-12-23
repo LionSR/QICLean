@@ -3,10 +3,12 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Polynomial.NewtonGirard
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import QICLean.Algebra.Polynomial.NewtonGirard
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
 
 /-!
 # Scalar Power-Sum Identity
@@ -64,6 +66,8 @@ A second list theorem assumes equality also at exponent $N=0$.  Then
 Newton--Girard is applied.  This exponent-zero theorem does not replace the
 positive-power theorems in arguments where only positive exponents are available.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

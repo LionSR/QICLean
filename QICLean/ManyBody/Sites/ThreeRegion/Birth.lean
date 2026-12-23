@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
+module
+
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Splitting data and the canonical map of a birth
@@ -55,6 +57,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator

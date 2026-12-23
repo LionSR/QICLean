@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Finset.Pairwise
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Channel.Dilation.Stinespring
-import QICLean.Circuit.Compile.Encoding
-import QICLean.Circuit.Core.LayerDual
-import QICLean.Circuit.Core.TensorRight
+module
+
+public import Mathlib.Data.Finset.Pairwise
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Channel.Dilation.Stinespring
+public import QICLean.Circuit.Compile.Encoding
+public import QICLean.Circuit.Core.LayerDual
+public import QICLean.Circuit.Core.TensorRight
 
 /-!
 # Protocols as unitary circuits on enlarged sites
@@ -62,6 +64,8 @@ products in between.
 * `QuantumCircuit.map_traceCircuit_map_tensorRight` — the partial trace over an environment
   commutes with a circuit tensored with the identity on it.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

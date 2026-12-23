@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.Unitary
-import QICLean.Circuit.Protocol.Teleportation.Hop
+module
+
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Protocol.Teleportation.Hop
 
 /-!
 # Teleportation along chains of hops in one round
@@ -55,6 +57,8 @@ matrix of a list of hops is `ManyBody.sitePermOp (sitePerm hs)`.
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), paragraph "Tree-RG circuit with measurements".
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -89,7 +93,7 @@ private theorem exists_of_mem_cells {b : Γ.Cell} (hb : b ∈ (l.map key).toFins
 
 omit [Fintype S] [DecidableEq S] in
 include hl in
-private theorem pairwiseDisjoint_toFinset :
+theorem pairwiseDisjoint_toFinset :
     (((l.map key).toFinset : Finset Γ.Cell) : Set Γ.Cell).PairwiseDisjoint Γ.cell := by
   intro b hb b' hb' hbb'
   obtain ⟨i, hi, rfl⟩ := exists_of_mem_cells l key (Finset.mem_coe.mp hb)
@@ -99,8 +103,8 @@ private theorem pairwiseDisjoint_toFinset :
   exact hl.forall hi hj fun h ↦ hbb' (h ▸ rfl)
 
 /-- The member of the list whose cell is `b`. -/
-private noncomputable def index (b : (l.map key).toFinset) : ι :=
-  (exists_of_mem_cells l key b.property).choose
+noncomputable def index (b : (l.map key).toFinset) : ι :=
+  (List.mem_map.mp (List.mem_toFinset.mp b.property)).choose
 
 omit [Fintype S] [DecidableEq S] in
 private theorem index_mem (b : (l.map key).toFinset) : index l key b ∈ l :=
@@ -116,9 +120,11 @@ private theorem mem_supportedOperators_index (b : (l.map key).toFinset) :
   key_index l key b ▸ hG _ (index_mem l key b)
 
 /-- The matrix on the cell `b` whose placement is the gate of the list on `b`. -/
-private noncomputable def cellMatrix (b : (l.map key).toFinset) :
+noncomputable def cellMatrix (b : (l.map key).toFinset) :
     Matrix (RegionConfig X (Γ.cell b)) (RegionConfig X (Γ.cell b)) ℂ :=
-  (exists_eq_place_of_mem_supportedOperators (mem_supportedOperators_index l key G hG b)).choose
+  (exists_eq_place_of_mem_supportedOperators
+    (show G (index l key b) ∈ supportedOperators X (Γ.cell b) by
+      exact mem_supportedOperators_index l key G hG b)).choose
 
 private theorem place_cellMatrix (b : (l.map key).toFinset) :
     ManyBody.place (Γ.cell b) (cellMatrix l key G hG b) = G (index l key b) :=

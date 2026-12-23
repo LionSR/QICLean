@@ -3,9 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Entanglement.SchmidtNumber
-import QICLean.Analysis.Topology.MatrixRankClosed
-import QICLean.Analysis.Convexity.ConvexHullCompact
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Convexity.ConvexHullCompact
+public import QICLean.Analysis.Topology.MatrixRankClosed
+public import QICLean.Channel.Entanglement.SchmidtNumber
 
 /-!
 # Compactness of the Schmidt-number state set
@@ -55,6 +58,8 @@ the unnormalized vectors, which sum to the trace.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Section 3.2, the *Detecting entanglement* paragraph, Proposition 3.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix

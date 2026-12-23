@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Placement
-import Mathlib.Logic.Equiv.Set
+module
+
+public import QICLean.Circuit.Party.Sheet.Placement
+public import Mathlib.Logic.Equiv.Set
 
 /-!
 # Bases of a sheet with a prescribed environment
@@ -17,6 +19,8 @@ remaining sites. The environmental factor stays at the central party.
 Source: polynomial-PEPS, Lemma 6.5, `05-frames.tex`, lines 396–410.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
 
@@ -28,7 +32,7 @@ variable {ι P : Type} [Fintype ι] [DecidableEq ι] [DecidableEq P]
 omit [Fintype ι] [DecidableEq P] in
 /-- A site is owned by `P∘` exactly when it is a site of `E` owned by `P∘`, a site of `T`, or a
 site outside `T ∪ E`. -/
-private theorem owner_eq_iff_environment (hTP : ∀ x ∈ T, S.owner x = P₀)
+theorem owner_eq_iff_environment (hTP : ∀ x ∈ T, S.owner x = P₀)
     (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) (x : ι) :
     S.owner x = P₀ ↔ (x ∈ E ∧ S.owner x = P₀) ∨ (x ∈ T ∨ x ∉ T ∪ E) :=
   ⟨fun h ↦ if hE : x ∈ E then Or.inl ⟨hE, h⟩

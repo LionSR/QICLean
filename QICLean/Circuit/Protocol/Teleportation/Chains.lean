@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Fin.Tuple.Embedding
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Protocol.Teleportation.Round
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Protocol.Teleportation.Round
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Teleportation chains between distant sites
@@ -64,6 +66,8 @@ composed circuit; the permutation matrices are `ManyBody.sitePermOp`.
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

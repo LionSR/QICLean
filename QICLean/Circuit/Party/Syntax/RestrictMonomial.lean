@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.EffectCircuit
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Circuit.Party.Syntax.OwnerMap
+module
+
+public import QICLean.Circuit.Party.Syntax.EffectCircuit
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Circuit.Party.Syntax.OwnerMap
 
 /-!
 # Monomials and weighted gates acting inside a subset of their cell
@@ -50,6 +52,8 @@ The predicate "uses only the parties of `R`" is the one of every gate family
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 23–27
   (spectators) and 32–35 (allowed monomials).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

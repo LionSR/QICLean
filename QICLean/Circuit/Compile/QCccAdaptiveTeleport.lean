@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveNormalForm
-import QICLean.Circuit.Core.Qudit
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveNormalForm
+public import QICLean.Circuit.Core.Qudit
 
 /-!
 # Local Bell teleportation and site-concentrated wire encodings on `portRing`
@@ -27,6 +29,8 @@ primitives used by `QICLean.Circuit.Compile.QCccAdaptiveCompilation`:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC") and Supplement, Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker
@@ -86,13 +90,15 @@ theorem exists_leaf_stinespring {B R : ℕ} [NeZero B] (hR : 0 < R)
   rw [mul_basisInclusion_apply] at h1
   exact h1.symm
 
-private def caddEquiv (B : ℕ) [NeZero B] : Fin B × Fin B ≃ Fin B × Fin B where
+/-- The controlled addition `(a, b) ↦ (a, b + a)` modulo `B`. -/
+def caddEquiv (B : ℕ) [NeZero B] : Fin B × Fin B ≃ Fin B × Fin B where
   toFun p := (p.1, p.2 + p.1)
   invFun p := (p.1, p.2 - p.1)
   left_inv p := by simp
   right_inv p := by simp
 
-private def caddMatrix (B : ℕ) [NeZero B] : Matrix (Fin B × Fin B) (Fin B × Fin B) ℂ :=
+/-- The permutation matrix of the controlled addition modulo `B`. -/
+def caddMatrix (B : ℕ) [NeZero B] : Matrix (Fin B × Fin B) (Fin B × Fin B) ℂ :=
   basisInclusion (caddEquiv B).toEmbedding
 
 private theorem caddMatrix_mem_unitaryGroup (B : ℕ) [NeZero B] :
@@ -231,7 +237,8 @@ theorem card_siteWire_ne {w₂ : Fin W} (X : Fin N → Type)
 
 variable [NeZero W]
 
-private def inlCellEmb (N W : ℕ) [NeZero W] : Fin N ↪ (Geometry.portRing N W).Cell :=
+/-- The embedding of the sites of the ring among the cells of the ring with ports. -/
+def inlCellEmb (N W : ℕ) [NeZero W] : Fin N ↪ (Geometry.portRing N W).Cell :=
   ⟨Sum.inl, Sum.inl_injective⟩
 
 private def siteWireCellEquiv (w₂ : Fin W) (X : Fin N → Type) (i : Fin N) :
@@ -264,7 +271,7 @@ private def siteCellBlockEquiv (Xw : Fin N × Fin W → Type) (i : Fin N) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-private theorem pairwiseDisjoint_inlCells (N W : ℕ) [NeZero W] :
+theorem pairwiseDisjoint_inlCells (N W : ℕ) [NeZero W] :
     Set.PairwiseDisjoint
       ((Finset.univ.map (inlCellEmb N W) : Finset (Geometry.portRing N W).Cell) :
         Set (Geometry.portRing N W).Cell)
@@ -283,7 +290,7 @@ theorem mem_biUnion_inlCells (p : Fin N × Fin W) :
   Finset.mem_biUnion.mpr ⟨inlCellEmb N W p.1, Finset.mem_map.mpr ⟨p.1, Finset.mem_univ _, rfl⟩,
     Finset.mem_product.mpr ⟨Finset.mem_singleton_self _, Finset.mem_univ _⟩⟩
 
-private theorem inr_notMem_inlCells (j : Fin N) :
+theorem inr_notMem_inlCells (j : Fin N) :
     (Sum.inr j : (Geometry.portRing N W).Cell) ∉ Finset.univ.map (inlCellEmb N W) := by
   intro h; obtain ⟨i, -, hi⟩ := Finset.mem_map.mp h
   change Sum.inl i = Sum.inr j at hi; cases hi

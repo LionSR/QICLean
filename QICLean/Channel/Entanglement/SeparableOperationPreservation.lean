@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.SeparableOperation
-import QICLean.Channel.Entanglement.Separable
+module
+
+public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Channel.Entanglement.Separable
 
 /-!
 # Preservation by unrestricted separable operations
@@ -14,6 +16,8 @@ separable cone, and positivity of the partial transpose. Input and output local
 dimensions may differ (and may be zero). No trace normalization, trace bound,
 or LOCC realization is assumed or asserted.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder

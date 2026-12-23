@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.SpectralCutoff
-import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+module
+
+public import QICLean.Spectral.Projection.SpectralCutoff
+public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+public import QICLean.Analysis.Norm.UnitNormalizationDistance
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # One level of Hastings' hierarchical projection
@@ -92,6 +94,8 @@ show", and the extensions to higher dimensions (lines 745–756).
 * `Real.levelDeficiency`, `Real.levelDeficiency_le`, `Real.levelDeficiency_two_le`,
   `Real.levelDeficiency_exp_le`, `Real.levelDeficiency_le_rpow_quarter`: the recursion.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator ComplexOrder InnerProductSpace

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Algebra.Star.Pi
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Algebra.Star.Pi
 
 /-!
 # Rank-one matrix sandwiches
@@ -19,6 +21,8 @@ of a rank-one matrix.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/CutMetrics/NormalizedBondDilation.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

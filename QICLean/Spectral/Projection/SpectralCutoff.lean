@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+module
+
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # Spectral cut-offs at an absolute threshold
@@ -39,6 +41,8 @@ absolute value at most `θ` keeps eq. `obd` and gives `‖M O‖ ≤ θ`. Docume
 * `Matrix.norm_sub_mul_le_of_isStarProjection`: two projections move a vector by at most the
   sum of what each moves it.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator ComplexOrder
 

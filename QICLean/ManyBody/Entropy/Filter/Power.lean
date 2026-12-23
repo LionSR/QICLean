@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Prefix
-import Mathlib.Analysis.Complex.Hadamard
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Prefix
+public import Mathlib.Analysis.Complex.Hadamard
 
 /-!
 # Complex powers of filters and the vector three-lines argument
@@ -37,6 +39,8 @@ rewrites `F(1 + iy)` as a unitary applied to a nested product of unitary conjuga
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix Filter Topology
 open scoped InnerProductSpace ComplexOrder ComplexConjugate Matrix.Norms.L2Operator

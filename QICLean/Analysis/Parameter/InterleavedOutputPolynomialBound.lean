@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
-import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
-import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
-import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+module
+
+public import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+public import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
+public import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
+public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 
 /-!
 # A complete polynomial bond with a length-dependent filter count
@@ -19,6 +21,8 @@ requested accuracy. This is a numerical auxiliary to the actual interleaved
 ALVV construction, arXiv:1602.08828v2, lines 1797–1817, rather than the printed
 sharp parameter profile or a running-time assertion.
 -/
+
+@[expose] public section
 
 namespace Real
 

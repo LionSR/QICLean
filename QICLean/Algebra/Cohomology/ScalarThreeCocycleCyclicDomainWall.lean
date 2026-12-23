@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 
 /-!
 # Domain-wall invariants of the cyclic three-cocycles
@@ -46,6 +48,8 @@ modulo `n` lie in distinct `H³` classes, as line 2040 asserts. Residues are rep
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Dilation
-import QICLean.Circuit.Compile.PermGate
-import QICLean.Circuit.Geometry.Port
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Compile.PermGate
+public import QICLean.Circuit.Geometry.Port
 
 /-!
 # Arithmetic bounds and reversible permutation circuits on the physical-port ring
@@ -26,6 +28,8 @@ Arithmetic inequalities and reversible permutation-circuit primitives on the phy
 Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`,
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -227,10 +231,11 @@ def PermCirc.ofLayer {d dep gc : ℕ} [NeZero d] {π : Equiv.Perm (Fin N × Fin 
 def PermCirc.site (d : ℕ) [NeZero d] (σ : Fin N → Equiv.Perm (Fin (2 * q + 1))) :
     PermCirc N q d 0 0 (sitePermOf σ) :=
   PermCirc.ofLayer (Layer.ofCells _ (pairwiseDisjoint_inl Finset.univ) fun b ↦
-      permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.property))
+      permGate (sitePermOf σ) _ (by exact sitePermOf_mem σ b b.property))
     (Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun b ↦
-      isUnitary_permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.property))
-    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inl Finset.univ) _ (sitePermOf_mem σ)
+      isUnitary_permGate (sitePermOf σ) _ (by exact sitePermOf_mem σ b b.property))
+    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inl Finset.univ) _
+      (by exact sitePermOf_mem σ)
       (fun v hv ↦ (hv (Finset.mem_biUnion.mpr ⟨inlCell v.1,
         Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)).elim) i)
     (by simp [Layer.depth, Layer.ofCells, Finset.filter_map, cost_inlCell])

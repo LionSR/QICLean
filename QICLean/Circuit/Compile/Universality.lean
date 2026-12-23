@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.InformationTheory.Hamming
-import QICLean.Circuit.Core.SiteControlled
-import QICLean.Circuit.Gate.Givens
-import QICLean.Circuit.Model.Unitary
+module
+
+public import Mathlib.InformationTheory.Hamming
+public import QICLean.Circuit.Core.SiteControlled
+public import QICLean.Circuit.Gate.Givens
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Universality of two-site gates, with gate counts
@@ -73,6 +75,8 @@ number of controls of the operation.
 * `QuantumCircuit.isGateProduct_sitesAndPairs` — universality on the geometry of sites and
   ordered pairs.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate

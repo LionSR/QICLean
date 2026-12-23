@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Channel.POVM.Basic
-import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.POVM.Basic
+public import QICLean.Channel.KrausMap.SingleKrausPositivity
+public import QICLean.Algebra.Kronecker.TensorMap
 
 /-!
 # Quantum steering via instruments (Wolf Chapter 1, Proposition 1.3)
@@ -49,6 +51,8 @@ lines 348--357 (statement) and 359--370 (proof sketch).
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1,
   Proposition (Quantum steering)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset

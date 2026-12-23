@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.InjectionPoly
-import Mathlib.Algebra.FreeAlgebra
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Representation.Coherent.InjectionPoly
+public import Mathlib.Algebra.FreeAlgebra
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Coherent symbols of operator sequences on the symmetric subspace
@@ -45,6 +47,8 @@ noncommutative polynomials in `X_k, X_k^†`, and it gives the uniform trace lim
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 631–638 and 749–836.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section Symbol
 

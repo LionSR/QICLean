@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Ring
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # The distance between two sets of sites of the ring
@@ -30,6 +32,8 @@ read from `ManyBody.mem_graphNeighborhood_cycleGraph`.
   cycle graph exactly when `r` is smaller than their distance.
 -/
 
+@[expose] public section
+
 namespace ManyBody
 
 open Fin.CommRing
@@ -38,10 +42,10 @@ variable {N : ℕ} [NeZero N]
 
 /-- Some site of `Y` is reached from a site of `X` by a displacement of absolute value at
 most `r`. -/
-private def Reaches (X Y : Set (Fin N)) (r : ℕ) : Prop :=
+def Reaches (X Y : Set (Fin N)) (r : ℕ) : Prop :=
   ∃ x ∈ X, ∃ y ∈ Y, ∃ m : ℤ, |m| ≤ r ∧ y = x + (m : Fin N)
 
-private theorem exists_reaches (X Y : Set (Fin N)) (hX : X.Nonempty) (hY : Y.Nonempty) :
+theorem exists_reaches (X Y : Set (Fin N)) (hX : X.Nonempty) (hY : Y.Nonempty) :
     ∃ r, Reaches X Y r := by
   obtain ⟨x, hx⟩ := hX
   obtain ⟨y, hy⟩ := hY

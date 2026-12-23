@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Semigroup.Primitivity.Helpers
-import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.Semigroup.Primitivity.Basic
+module
+
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Semigroup.Primitivity.Helpers
+public import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
+public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.Semigroup.Primitivity.Basic
 
 /-!
 # Irreducibility and primitivity of quantum dynamical semigroups
@@ -18,6 +20,8 @@ This file proves the analytic step of Wolf Proposition 7.5: an irreducible time 
 of a quantum dynamical semigroup is primitive, and the semigroup then contracts the
 traceless subspace.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
 open Matrix Finset NormedSpace

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.Support.PSDConeFace
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Channel.Wigner.RankPreserver
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.TransferMatrix.Basic
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.Support.PSDConeFace
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Channel.Wigner.RankPreserver
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.TransferMatrix.Basic
 
 /-!
 # Rank preservation from surjectivity on the positive-semidefinite cone
@@ -26,6 +28,8 @@ determines `rank(P)`.
 * `MapsPSDConeOnto.rank_eq_of_isHermitian`: implication (1) to (2).
 * `wolf_prop_3_6`: Wolf's full three-condition equivalence.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Unitary

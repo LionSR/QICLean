@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.LabelProjectors
+module
+
+public import QICLean.Representation.Permutation.LabelProjectors
 
 /-!
 # The trivial label
@@ -20,6 +22,8 @@ permutations of a tensor power this identifies the projector `Π_k` onto the sym
 * `PermutationRepresentation.exists_labelProj_eq_symProj`,
   `PermutationRepresentation.isStarProjection_symProj`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra
 

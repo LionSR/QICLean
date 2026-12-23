@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerateNormalForm
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourHermitianPoly
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerateNormalForm
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourHermitianPoly
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
 
 /-!
 # Complete elementary closure of the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch at \((8, 4)\)
@@ -54,6 +56,8 @@ branch (\(M \equiv 0\)) completely and retire the entire \(4\mathrm{B}\)-\(0\mat
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

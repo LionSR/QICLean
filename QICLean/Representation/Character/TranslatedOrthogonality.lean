@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Character.DeltaPositive
+module
+
+public import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Translated irreducible characters
@@ -25,6 +27,8 @@ Moved from TNLean, `TNLean/Algebra/TranslatedCharacterOrthogonality.lean` at com
 * `Representation.sum_star_character_mul_character_translate`: its unitary form.
 * `Representation.sum_star_character_mul_character_self`: the norm `|G|`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Module LinearMap

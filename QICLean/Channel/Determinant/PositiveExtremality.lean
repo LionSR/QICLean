@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
-import QICLean.Channel.Determinant.ChoiBound
-import QICLean.Channel.Determinant.Composition
-import QICLean.Channel.Determinant.UnitaryCharacterization
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-import QICLean.Channel.TransferMatrix.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Type
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+public import QICLean.Channel.Determinant.ChoiBound
+public import QICLean.Channel.Determinant.Composition
+public import QICLean.Channel.Determinant.UnitaryCharacterization
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Determinants of positive trace-preserving maps and of transposition
@@ -63,6 +65,8 @@ projection and Wolf Proposition 3.6; they are in
 
 quantum channel, positive map, determinant, transposition, inverse
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

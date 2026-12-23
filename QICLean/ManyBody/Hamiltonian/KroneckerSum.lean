@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaps of a Kronecker sum
@@ -53,6 +55,8 @@ gaps of the factors. The converse is moved from TNLean,
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   Lemma 2.2 (`lem:zero-boundary`), `01-preliminaries.tex`, lines 123–134.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder

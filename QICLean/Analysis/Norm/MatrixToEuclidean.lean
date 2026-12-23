@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Complex matrices acting on Euclidean space
@@ -42,6 +44,8 @@ Moved from TNLean, `TNLean/MPS/Preparation/Correlations/WindowClustering.lean`,
 `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Gap/MixedEndpointOpenSectors.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Matrix.Norms.L2Operator
 

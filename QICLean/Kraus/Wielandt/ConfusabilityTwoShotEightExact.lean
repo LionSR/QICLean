@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightUniversalLock
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerate
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightUniversalLock
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerate
 
 /-!
 # Exact \(D = 8, r = 15, \dim W = 33\) two-shot lock and frontier reduction
@@ -52,6 +54,8 @@ Gram-span frontier reduction for the \(D = 8, r = 15, \dim W = 33\) two-shot reg
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 
 /-!
 # The Heisenberg picture
@@ -38,6 +40,8 @@ The Duhamel formula is moved from TNLean, `TNLean/Lattice/HeisenbergDuhamel.lean
 `e113e005`. Changes: stated with `ManyBody.heisenbergEvolution` in place of the product of
 unitary paths.
 -/
+
+@[expose] public section
 
 open NormedSpace
 

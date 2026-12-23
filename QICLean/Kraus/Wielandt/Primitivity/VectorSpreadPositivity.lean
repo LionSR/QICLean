@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Positivity from fixed-length vector spreading
@@ -35,6 +37,8 @@ arXiv:0909.5347.
 * `Kraus.posDef_pow_fixedPoint_of_vectorSpreadSpan_eq_top`
 * `Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top`
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Module

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # Grassmann-adjoint slice ceilings, \(D \le 9\) codimension-10 closure, and two-shot bounds
@@ -62,6 +64,8 @@ and \(\le 31\) for \(D \le 12\); see `docs/paper-gaps/spwc10_zero_error_capacity
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

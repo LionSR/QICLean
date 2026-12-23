@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Algebra.GroupWithZero.Pi
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Algebra.GroupWithZero.Pi
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
 
 /-!
 # Exact factorizations of idempotents, matrix units and representations
@@ -50,6 +52,8 @@ at commit `49b78ed821` (Apache-2.0). Changes: the three files are merged.
 Moved from TNLean, `TNLean/MPS/Symmetry/ContinuousFamily/LocalVirtualGauge.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

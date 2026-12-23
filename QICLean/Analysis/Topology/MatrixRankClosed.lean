@@ -3,23 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Topology.Algebra.Monoid
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Order.Basic
-import Mathlib.Topology.Semicontinuity.Basic
-import Mathlib.Topology.Separation.Basic
-import Mathlib.Topology.Sequences
-import Mathlib.Topology.UnitInterval
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Topology.Semicontinuity.Basic
+public import Mathlib.Topology.Separation.Basic
+public import Mathlib.Topology.Sequences
+public import Mathlib.Topology.UnitInterval
+public import QICLean.Init.Irreducible
 
 /-!
 # Closedness of bounded-rank matrices and compactness criteria
@@ -52,6 +55,8 @@ The closedness result underlies the compactness of the set of states of Schmidt 
 at most `r` (Wolf, *Quantum Channels & Operations*, Proposition 3.3). The locally-constant
 results isolate the topological argument in arXiv:1703.09188, lines 813–817.
 -/
+
+@[expose] public section
 
 section MatrixRankClosed
 
