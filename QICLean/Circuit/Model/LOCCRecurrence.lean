@@ -671,7 +671,7 @@ private theorem isTP_parityKrausFamily : parityKrausFamily.IsTP := by
   rw [Fintype.sum_bool]
   exact evenParityLocal_add_oddParityLocal_isTP
 
-private def postselectedEvenParity :
+private noncomputable def postselectedEvenParity :
     PostselectedCircuit (Fin 2 → Fin 2) (Fin 2 → Fin 2) (Fin 2) (Fin 2) where
   circuit := Circuit.ofLayer (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily)
   isTP := ⟨forall_isTP_bipartiteOnsiteLayer isTP_parityKrausFamily isTP_parityKrausFamily,

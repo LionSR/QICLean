@@ -123,7 +123,8 @@ private theorem mem_supportedOperators_index (b : (l.map key).toFinset) :
 noncomputable def cellMatrix (b : (l.map key).toFinset) :
     Matrix (RegionConfig X (Γ.cell b)) (RegionConfig X (Γ.cell b)) ℂ :=
   (exists_eq_place_of_mem_supportedOperators
-    (by exact mem_supportedOperators_index l key G hG b)).choose
+    (show G (index l key b) ∈ supportedOperators X (Γ.cell b) by
+      exact mem_supportedOperators_index l key G hG b)).choose
 
 private theorem place_cellMatrix (b : (l.map key).toFinset) :
     ManyBody.place (Γ.cell b) (cellMatrix l key G hG b) = G (index l key b) :=
