@@ -30,8 +30,6 @@ The statements of all surviving declarations were compared with the previous one
 gained a hypothesis. These lost one that the proof never used:
 
 - `stationaryCornerAdjointFixed_mul` no longer assumes trace preservation.
-- `fixedPoint_eq_trace_smul_of_irreducible_channel` no longer assumes `V ≠ 0`; the blueprint
-  statement was changed to match.
 - `localRootChannel_commutator_of_forall_commute` and `localRootChannel_commutator` no longer
   assume `0 ≤ k` and `k ≤ 1`.
 - `isCPMap_of_krausMapLM` and `transferMap_reindexPhysical_equiv` no longer assume decidable
@@ -39,7 +37,7 @@ gained a hypothesis. These lost one that the proof never used:
 - `sum_character_inv_mul_character_translate` and
   `sum_character_inv_mul_character_translate_eq_zero` no longer assume that `V` is finite
   dimensional.
-- 39 further statements, with ten private lemmas behind them, lose hypotheses that were written with
+- 38 further statements, with ten private lemmas behind them, lose hypotheses that were written with
   a leading underscore because the proof did not use them, or that only served such an argument:
   `cornerCompressionExpand_invFun`, `strip_deriv_le_sinh_integral`, `diag_lieb_integrand_ae_eq`,
   `complementary_slackness`, `complementary_slackness_supports`, `le_of_pow_le_const_mul_pow`,
@@ -54,7 +52,6 @@ gained a hypothesis. These lost one that the proof never used:
   `exists_instrument_of_isConvexDecomposition`, `compl_eigenvalue_norm_lt_one_of_primitive`,
   `petzOverlap_data_processing`, `petzOverlap_data_processing_nonpos`,
   `ker_conjTranspose_subset_of_schurComplement_posSemidef`,
-  `exists_irreducible_time_of_simple_kernel`,
   `generatorPreservesCompression_of_semigroupPreservesCompression`,
   `re_trace_posPart_map_le_of_scaledTrace`, `traceNorm_map_le_of_positive_of_scaledTrace`,
   `bridgePerm_fwdMid`, `hiai_petz`, `q3_exp_threshold_of_logarithmic_time`, `Steady.step_right`,
@@ -353,6 +350,36 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
   proves. The paper-gap note `spwc10_zero_error_capacity` is reduced from 2,488 to 126 lines: the
   source statement, what is proved, the open window, and the known restrictions on it. The
   blueprint keeps the proofs.
+
+## Fifth pass
+
+This pass looked for long proofs of results that have a short one, and for arguments repeated inside
+proofs. Statements changed only by losing hypotheses or by covering more cases.
+
+| Result | Present proof |
+|--------|---------------|
+| Wolf, Chapter 1, extension of completely positive maps from operator systems | Krein's extension theorem for a positive functional on a finite direct sum of matrix algebras, `Submodule.exists_nonneg_extension`; the separate theorem for one summand is gone |
+| Wolf Propositions 1.6 and 5.1, Theorems 5.5 and 5.6 | simultaneous diagonalization of commuting normal matrices |
+| Wolf Theorem 6.16, structure of cycles | on the asymptotic image, the map and its inverse are Schwarz maps in block coordinates and hence star-automorphisms. Two theorems, for a Schwarz map and for a map with a Schwarz trace adjoint, replace one that assumed both |
+| Wolf Theorems 7.1 and 7.2, Propositions 7.2 to 7.4 and 7.6, Corollary 7.2 | one theory of the exponential series and of continuous semigroups in a Banach algebra; the trace condition on a generator is stated once for every drift |
+| Wolf Proposition 7.5 | the spectrum of the generator on the imaginary axis |
+| Ky Fan's maximum principle, Wolf Lemma 3.1 and Proposition 3.2 | proved for every index; the versions for the largest index are gone |
+| Wolf Equations (3.11) and (3.18) for the reduction map | one definition of the map, without restriction on the dimension |
+| Bounds with a support resolvent in `Entropy/Relative` | one proof, without two redundant hypotheses |
+
+- **Modules removed.** `Channel/OperatorSystem/{ExtensionDirectSum,ExtensionStarSubalgebra}`, the
+  six modules of `Channel/Peripheral/Cycles` (the theorem is in
+  `Channel/Peripheral/Asymptotic/CycleStructure`), `Channel/FixedPoint/DirectSum/DirectSumInverseKraus`,
+  `Channel/Schwarz/PositiveOnAbelian/{Basic,CompletePositivity}`,
+  `Channel/Semigroup/LindbladForm/EulerStep` and
+  `Channel/Semigroup/Primitivity/{Helpers,IrreducibleAnalysis}`.
+- **Arguments stated once.** Rank and nullity of a matrix, the span of an independent family of full
+  size, a Hermitian element outside a star-closed subspace, the entries of the Choi matrix, a linear
+  map determined by its values on density matrices, and the absorption of a matrix by its support
+  projection. The last section of `CLAUDE.md` lists the lemmas.
+- **Dimensions.** More than 25 statements no longer assume that a dimension is nonzero.
+- **Dropped with their proofs.** The permutation of the extreme points of the states under a mutually
+  inverse pair of positive trace-preserving maps, and the connectedness of the set of pure states.
 
 ## Kept although unused
 

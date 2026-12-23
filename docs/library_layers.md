@@ -183,8 +183,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/POVM` | measurements with values in positive operators, instruments, the Naimark dilation, symmetric informationally complete measurements, replacement radii |
 | `Channel/PSDConeAutomorphism` | rank under positive maps, automorphisms of the positive cone, roots of irreducible positive maps, rank reduction under linear constraints |
 | `Channel/PartialTrace` | marginals: supports, ranks and contractions under the partial trace |
-| `Channel/Peripheral/Asymptotic` | the asymptotic image and the convergence of states, positive maps of determinant of modulus one |
-| `Channel/Peripheral/Cycles` | permutations of density blocks and the structure of cycles (Wolf Theorem 6.16) |
+| `Channel/Peripheral/Asymptotic` | the asymptotic image and the convergence of states, the inverse on it and the structure of cycles (Wolf Theorem 6.16), positive maps of determinant of modulus one |
 | `Channel/Peripheral/Irreducible` | irreducible Schwarz maps: their peripheral group, cyclic projections and cyclic decomposition |
 | `Channel/Peripheral/Projection` | Jordan blocks, the peripheral spectral projection, Cesàro recurrence |
 | `Channel/Peripheral/Spectrum` | the peripheral spectrum: eigenvalues of modulus one, spectral radius, powers, conjugations, primitivity |

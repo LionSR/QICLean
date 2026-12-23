@@ -404,6 +404,7 @@ import QICLean.Analysis.Order.PowerAmplification
 import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
 import QICLean.Analysis.Order.QuadraticScalarShift
+import QICLean.Analysis.Order.SchwarzIsomorphism
 import QICLean.Analysis.Order.SuperoperatorResolvent
 import QICLean.Analysis.Order.WeylMonotonicity
 import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
@@ -719,7 +720,6 @@ import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumInverseKraus
 import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
 import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
 import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
@@ -860,17 +860,12 @@ import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 import QICLean.Channel.Peripheral.Asymptotic.AsymptoticImage
 import QICLean.Channel.Peripheral.Asymptotic.AsymptoticStateConvergence
 import QICLean.Channel.Peripheral.Asymptotic.AsymptoticStateConverse
+import QICLean.Channel.Peripheral.Asymptotic.CycleStructure
 import QICLean.Channel.Peripheral.Asymptotic.JordanAsymptoticConvergence
 import QICLean.Channel.Peripheral.Asymptotic.PositiveInverse
 import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
 import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
 import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
-import QICLean.Channel.Peripheral.Cycles.DensityBlockCoordinates
-import QICLean.Channel.Peripheral.Cycles.DensityBlockDynamics
-import QICLean.Channel.Peripheral.Cycles.DensityBlockFacePermutation
-import QICLean.Channel.Peripheral.Cycles.DensityBlockSchwarz
-import QICLean.Channel.Peripheral.Cycles.DirectSumFacePermutation
-import QICLean.Channel.Peripheral.Cycles.MatchedBlockEndomorphism
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
