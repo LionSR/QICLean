@@ -13,8 +13,8 @@ of a theorem, determines its intended layer.
 
 ## Library-wide settings
 
-`QICLean/Init` sits below every layer. Its modules import no other QICLean module, and every
-layer may import them. `QICLean.Init.Irreducible` makes irreducible again the Mathlib
+`QICLean/Init` sits below every layer. Its modules import only each other, and every layer may
+import them. `QICLean.Init.Irreducible` makes irreducible again the Mathlib
 definitions that Mathlib #45063 changed from `irreducible_def` to `@[no_expose] def`: the
 functional calculus `cfc` and `cfcₙ`, the eigenvalues and eigenbasis of a symmetric operator,
 and the arithmetic and order of `ℝ`.
@@ -23,6 +23,10 @@ yet. Every module imports `QICLean.Init.Irreducible`, directly or through anothe
 module, so a module that imports no other QICLean module must import it;
 `scripts/check_import_layers.py` checks this. Remove the module when QICLean adopts the
 module system.
+
+`QICLean.Init.EmptyIndex`, which `Init.Irreducible` imports, adds a simplification procedure to
+the default simp set: a side condition `IsEmpty α` is decided by instances alone. Mathlib's lemmas
+on empty index types otherwise start a long search for `Nonempty α` at every sum.
 
 ## New layers
 
