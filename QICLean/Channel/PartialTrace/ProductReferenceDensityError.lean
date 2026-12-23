@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Dilation.ChronologicalGarbage
+module
+
+public import QICLean.Channel.Dilation.ChronologicalGarbage
 
 /-!
 # Density error relative to a subnormalized product reference
@@ -20,6 +22,8 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*,
 immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace
 

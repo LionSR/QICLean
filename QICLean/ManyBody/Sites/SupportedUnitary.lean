@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Relabel
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # A supported unitary polar correction
@@ -38,6 +39,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/SiteSymmetry.lean`. Changes: nam
 the site permutation `sitePermMatrix q g` is `sitePermOp (MulAction.toPerm g)`, for any finite
 basis `α` in place of `Fin q`; its covariance is that of `Sites/Relabel`.
 -/
+
+@[expose] public section
 
 section SupportedUnitarySection
 

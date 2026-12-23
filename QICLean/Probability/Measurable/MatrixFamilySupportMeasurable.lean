@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.MatrixFamilySupportProjection
-import QICLean.Probability.Measurable.SpectralProjectionMeasurable
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+module
+
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+public import QICLean.Probability.Measurable.SpectralProjectionMeasurable
 
 /-!
 # Measurable joint column supports
@@ -22,6 +26,8 @@ Lemma `l:er`, lines 597–622. Adaptive probability is a separate argument.
   `Matrix.measurable_projectionMatrix_span_range`: the Borel projection onto the span of finite
   vectors.
 -/
+
+@[expose] public section
 
 section MatrixFamilySupportMeasurable
 

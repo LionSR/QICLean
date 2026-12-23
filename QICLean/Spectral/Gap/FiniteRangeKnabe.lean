@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.ZModCyclicSums
-import QICLean.Analysis.Projection.Geometry
+module
+
+public import QICLean.Algebra.Combinatorics.ZModCyclicSums
+public import QICLean.Analysis.Projection.Geometry
 
 /-!
 # Finite-range Knabe inequality for cyclic families of projections
@@ -53,6 +55,8 @@ the cited sources, and is not attributed to any of them.
 * `ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe_nearest_neighbor`:
   the nearest-neighbor specialization `R = 2`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

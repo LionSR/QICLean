@@ -3,10 +3,12 @@ Copyright (c) 2026 Zayn Blore. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zayn Blore
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Projectivization.Action
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Projectivization.Action
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Matrix unitary group action on projective Euclidean space
@@ -57,6 +59,8 @@ imports and public declarations replace the upstream module-system commands.
 
 projectivization, unitary group, MulAction, complex projective space
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Representation.Coherent.Resolution
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
-import QICLean.Probability.Haar.UnitaryHaar
+module
+
+public import QICLean.Channel.OperatorMean.Defs
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.Representation.Coherent.Resolution
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.Probability.Haar.UnitaryHaar
 
 /-!
 # Finite histories, moves and energy terms for the transport estimate
@@ -31,6 +33,8 @@ This file fixes the data of the area-law paper, Proposition 7.4 (`prop:transport
 
 The definitions are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder unitInterval Matrix.Norms.L2Operator
 open Matrix MeasureTheory PermutationRepresentation Entropy

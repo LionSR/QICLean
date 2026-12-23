@@ -15,11 +15,13 @@ proved the scalar fourth moment directly from Mathlib's Gaussian MGF,
 and added complex linear combinations and circular-complex coordinates.
 The covariance results in Covariance.lean are new proofs.
 -/
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Gaussian.Fernique
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic
-import QICLean.Analysis.TensorProduct.ProductSource
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic
+public import QICLean.Analysis.TensorProduct.ProductSource
 
 /-!
 # Circular complex Gaussian coordinates
@@ -34,6 +36,8 @@ The real fourth-moment polarization used below is adapted from the upstream
 proofs listed in the file notice. The scalar MGF derivative proof and the
 complex-coordinate construction are new.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

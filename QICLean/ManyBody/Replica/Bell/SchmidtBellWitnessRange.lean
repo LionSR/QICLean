@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
-import QICLean.Representation.Permutation.PermutationRepresentation
-import QICLean.Representation.Permutation.SchurSurprisal
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import QICLean.Representation.Permutation.SchurSurprisal
 
 /-!
 # The common Bell witness in the original physical coordinates
@@ -23,6 +25,8 @@ subsystem permutation actions.
   September 24, 2026, `07-comparators.tex`, lines 283–308 and 332–365,
   at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation TensorPower
 open scoped BigOperators Matrix Kronecker

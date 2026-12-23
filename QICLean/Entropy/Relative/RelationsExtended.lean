@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Topology.Instances.EReal.Lemmas
-import QICLean.Entropy.Relative.Relations
-import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Topology.Instances.EReal.Lemmas
+public import QICLean.Entropy.Relative.Relations
+public import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
 
 /-!
 # Extended-real relations among relative entropies
@@ -72,6 +74,8 @@ For every pair of positive-semidefinite matrices \(\rho, \sigma\):
 See `docs/paper-gaps/wolf_ch8_relative_entropy_relations.tex` and
 `docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Topology Matrix.Norms.L2Operator
 open Finset Filter

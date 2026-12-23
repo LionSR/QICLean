@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Nonzero-trace matrix eigenvalues
@@ -16,6 +18,8 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 This module develops the finite-dimensional complex-matrix API that extracts a nonzero
 characteristic root, spectral value, and eigenvector from a matrix with nonzero trace.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Polynomial Module

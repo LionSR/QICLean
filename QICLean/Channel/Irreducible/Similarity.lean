@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Basic
-import QICLean.Channel.Irreducible.Basic
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Irreducible.Basic
 
 /-!
 # Similarity preserves irreducibility
@@ -23,6 +25,8 @@ It also contains the following results.
 
 * `isIrreducibleMap_smul`: scaling irreducible maps.
 -/
+
+@[expose] public section
 
 section Scaling
 

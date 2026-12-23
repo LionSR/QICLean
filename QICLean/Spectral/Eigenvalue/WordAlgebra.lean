@@ -3,23 +3,26 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.RingTheory.SimpleModule.Rank
-import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
-import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.RingTheory.Noetherian.Basic
-import QICLean.Algebra.Module.Subquotient
+module
+
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.SimpleModule.Rank
+public import QICLean.Algebra.Module.Subquotient
+public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 
 /-!
 # The word algebra of an alphabet
@@ -71,6 +74,8 @@ Moved from TNLean, `TNLean/MPS/FundamentalTheorem/WordModule/SimpleSeparation.le
 `TNLean/MPS/FundamentalTheorem/Compression/LabelledFlag.lean`,
 `TNLean/MPS/FundamentalTheorem/Arbitrary/Basic.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 /-- The word algebra on the alphabet `ι`: the monoid algebra of the free monoid, i.e. the
 free unital associative `ℂ`-algebra with one generator for each letter of `ι` and the words as a

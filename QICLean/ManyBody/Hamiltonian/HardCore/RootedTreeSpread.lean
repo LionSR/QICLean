@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeCompression
-import QICLean.Spectral.LowEnergy.Basis.Construction
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeCompression
+public import QICLean.Spectral.LowEnergy.Basis.Construction
 
 /-!
 # The ground-space spectral spread of the Hastings terms
@@ -16,13 +18,15 @@ is maximal at the root and lies between three and four.
 Source: Section 4 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
 
+@[expose] public section
+
 open Matrix
 
 namespace ManyBody.HardCore.RootedTree
 
 variable {L : ℕ}
 
-private theorem isHermitian_compressGround_localTerm (v : Site 256 L) :
+theorem isHermitian_compressGround_localTerm (v : Site 256 L) :
     (compressGround L (localTerm v)).IsHermitian := by
   change (compressGround L (localTerm v))ᴴ = _
   simp only [compressGround, conjTranspose_mul, conjTranspose_conjTranspose,

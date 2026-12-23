@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Energy
-import QICLean.ManyBody.Replica.EtaForms
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import QICLean.ManyBody.Replica.EtaForms
 
 /-!
 # The relative coherent pin in the form used by the transport estimate
@@ -29,6 +31,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.ReplicaTransport.transport_of_splitSkewBound` — Proposition 7.4 assuming only
   the split-leaf skew bound, and `transport_of_splitSkewBoundAt` at explicit constants.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder unitInterval
 open Matrix Set Filter Topology Asymptotics PermutationRepresentation Entropy

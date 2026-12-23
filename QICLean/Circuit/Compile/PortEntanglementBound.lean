@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Geometry.Ring
-import QICLean.ManyBody.Sites.CutMatrix
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.ManyBody.Sites.CutMatrix
 
 /-!
 # Entanglement capacity of physical-port circuits
@@ -57,6 +59,8 @@ particular for any entangled input at depth `0`).
   generation across a cut by local circuits with fixed physical ports and arbitrary onsite
   ancillas).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

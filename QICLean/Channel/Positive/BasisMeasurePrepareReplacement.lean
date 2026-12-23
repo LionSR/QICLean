@@ -2,11 +2,13 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.StateMinorization
-import QICLean.Channel.Positive.TraceMemoryReplacement
+module
+
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Positive.StateMinorization
+public import QICLean.Channel.Positive.TraceMemoryReplacement
 
 /-!
 # Replacement error for basis-measure-and-prepare channels
@@ -19,6 +21,8 @@ writes the joint output as a sum over the positive diagonal reference blocks.
 See Watrous, *The Theory of Quantum Information*, Section 2.3, for the
 measurement and preparation channel conventions.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 open Finset

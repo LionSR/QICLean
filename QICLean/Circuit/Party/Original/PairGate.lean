@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Basic
+module
+
+public import QICLean.Circuit.Party.Original.Basic
 
 /-!
 # Pair sources and pair effects as original gates
@@ -35,6 +37,8 @@ allowed monomials of Theorem 5.2 enter original circuits (`Original/FromWord`).
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–43 (allowed
   monomials).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

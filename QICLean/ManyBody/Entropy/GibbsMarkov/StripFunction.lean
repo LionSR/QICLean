@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
-import QICLean.ManyBody.Sites.OrderedNorm
-import QICLean.Analysis.Exponential.ProductFormula
+module
+
+public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
+public import QICLean.ManyBody.Sites.OrderedNorm
+public import QICLean.Analysis.Exponential.ProductFormula
 
 /-!
 # Hirschman strip functional for the Markov entropy decomposition
@@ -24,6 +26,8 @@ bound:
   perturbation, showing continuity of `medFreeEnergy` as `ε → 0⁺` and extending bounds from
   full-rank pairs to `optimalMedFreeEnergy`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker Topology
 
@@ -665,7 +669,7 @@ theorem regularizedState_trace {n : Type*} [Fintype n] [DecidableEq n] [Nonempty
     ← Complex.ofReal_mul, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero),
     ← Complex.ofReal_add, sub_add_cancel, Complex.ofReal_one]
 
-private theorem regularizedState_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
+theorem regularizedState_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
     {ω : Matrix n n ℂ} (hω : ω.IsHermitian) (ε : ℝ) :
     (regularizedState ω ε).IsHermitian :=
   (hω.smul (IsSelfAdjoint.all (1 - ε))).add

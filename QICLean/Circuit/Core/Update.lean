@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Parallel
-import QICLean.ManyBody.Sites.SystemUpdate
+module
+
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.ManyBody.Sites.SystemUpdate
 
 /-!
 # Layers that change the system on one region
@@ -44,6 +46,8 @@ classical decidability, so that it needs no instances on the basis types.
 * `QuantumCircuit.Layer.isStep_gateAt`, `QuantumCircuit.Layer.isStep_onsiteOpAt`,
   `QuantumCircuit.Circuit.IsSequential.comp` — one operation per step.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

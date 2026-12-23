@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import QICLean.Circuit.Geometry.Basic
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.Circuit.Geometry.Basic
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # The geometry of the edges of a graph, and windows of a chain
@@ -48,6 +50,8 @@ radius `r` is the `r`-fold neighbourhood of the geometry; a window is `ManyBody.
   `QuantumCircuit.Geometry.disjoint_iterate_neighbourhood_pathGraph` — the same on the open
   chain, in terms of positions.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

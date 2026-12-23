@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordMarked
-import QICLean.Analysis.Real.StretchedBallKernel
-import QICLean.Analysis.Metric.ExponentialDistanceProfile
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordMarked
+public import QICLean.Analysis.Real.StretchedBallKernel
+public import QICLean.Analysis.Metric.ExponentialDistanceProfile
 
 /-!
 # Weighted growth of observables on Poisson words
@@ -30,6 +32,8 @@ It also contains the following results.
   `PoissonWord.eq_zero_of_spatial_growth_of_infEDist_eq_top`: spatial growth of observables on
   Poisson words.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

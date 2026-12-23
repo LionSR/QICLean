@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.List.Sort
-import Mathlib.Order.Fin.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.Sort
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # Circular-arc layer scheduling on the ring
@@ -40,6 +42,8 @@ at most `k` arcs:
   `QuantumCircuit.exists_disjoint_arc_layers` — partitioning bounded-multiplicity ring arcs into
   at most `k` (non-wrapping) or `2k` (general) pairwise-disjoint layers.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

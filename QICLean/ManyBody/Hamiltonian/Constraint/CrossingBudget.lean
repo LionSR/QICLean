@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
-import QICLean.ManyBody.Sites.Cut
-import QICLean.ManyBody.Sites.GraphBoundary
-import Mathlib.Combinatorics.SimpleGraph.Density
+module
+
+public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.GraphBoundary
+public import Mathlib.Combinatorics.SimpleGraph.Density
 
 /-!
 # Crossing supports and cut budgets
@@ -48,6 +50,8 @@ are QICLean's `ManyBody.cutLogBudget_compl` and `Entropy.one_le_cutLogBudget`.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

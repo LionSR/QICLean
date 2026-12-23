@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-import QICLean.Channel.Schmidt.SurprisalMoment
+module
+
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+public import QICLean.Channel.Schmidt.SurprisalMoment
 
 /-!
 # The marginal tilt of a bipartite vector
@@ -32,6 +34,8 @@ on only one tensor factor have constant modular function.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate Kronecker Matrix.Norms.L2Operator

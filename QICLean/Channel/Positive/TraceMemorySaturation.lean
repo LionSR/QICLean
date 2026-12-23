@@ -2,8 +2,10 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Channel.Positive.TraceMemoryMeasurability
-import Mathlib.Dynamics.Ergodic.Conservative
+module
+
+public import QICLean.Channel.Positive.TraceMemoryMeasurability
+public import Mathlib.Dynamics.Ergodic.Conservative
 
 /-!
 # Trace-memory loss on the saturation of strict contraction
@@ -17,6 +19,8 @@ This is the almost-sure memory-loss version of the saturation condition in
 Pathirana (arXiv:2605.00157), Section 4.2, without a Lyapunov limit or a rate.
 -/
 
+@[expose] public section
+
 open Filter MeasureTheory
 open scoped Matrix.Norms.Frobenius Topology
 
@@ -28,7 +32,7 @@ variable {Ω : Type*} {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 local notation "End" => FrobeniusCLM d d
-private abbrev path (T : ℤ → Ω → End) (ω : Ω) : ℤ → Module.End ℂ Mat :=
+abbrev path (T : ℤ → Ω → End) (ω : Ω) : ℤ → Module.End ℂ Mat :=
   fun t => (T t ω).toLinearMap
 
 /-- The saturation contains each path with at least one strictly contracting

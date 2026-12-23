@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.OperatorSystem.ExtensionDirectSum
-import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
+module
+
+public import QICLean.Channel.OperatorSystem.ExtensionDirectSum
+public import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
 
 /-!
 # Extending completely positive maps into matrix star subalgebras
@@ -33,6 +35,8 @@ into the ambient matrix algebra.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

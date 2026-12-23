@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.IrrepLabels
+module
 
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Representation.Permutation.IrrepLabels
+
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Label projectors of a permutation representation
@@ -26,6 +28,8 @@ lines 73–80), and the label observable `F = ∑_λ (log d_λ) π^λ` is equati
 * `PermutationRepresentation.labelEntropy φ` — the label observable
   `F = ∑_λ (log d_λ) π^λ`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix
 

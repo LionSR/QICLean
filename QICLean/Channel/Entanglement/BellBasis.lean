@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.QubitRecurrence
+module
+
+public import QICLean.Channel.Entanglement.QubitRecurrence
 
 /-!
 # Two-qubit Bell basis, bilateral Clifford/CNOT operators, and Z-measurement Kraus families
@@ -29,6 +31,8 @@ operators used in one-way bilateral Bell hashing (Bennett–DiVincenzo–Smolin�
   `QuantumInfo.cnotMatrix_mulVec_bellTensorVec`, and `QuantumInfo.measZAt_mulVec_bellTensorVec` —
   exact action of the local hashing primitives on every Bell basis ket.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

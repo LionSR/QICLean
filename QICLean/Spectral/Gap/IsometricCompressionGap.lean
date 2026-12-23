@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Compression to a reducing isometric image
@@ -23,6 +25,8 @@ operator.
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/IsometricCompressionGap.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.CoherentLog
-import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import QICLean.ManyBody.Replica.Symbol.CoherentLog
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Coherent measures on the unit sphere
@@ -23,6 +25,8 @@ the identification with the real coherent integral is asserted on that cone.
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory PermutationRepresentation
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal

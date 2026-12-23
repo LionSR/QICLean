@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.ProductOverlapReplacement
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Channel.Schmidt.MaximalOverlap
-import Mathlib.Algebra.BigOperators.Fin
-import QICLean.Spectral.Filter.DensityPowerIteration
+module
+
+public import QICLean.Analysis.Projection.ProductOverlapReplacement
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import Mathlib.Algebra.BigOperators.Fin
+public import QICLean.Spectral.Filter.DensityPowerIteration
 
 /-!
 # Product overlap from an invariant unit vector
@@ -37,6 +39,8 @@ complement is precisely Γ-perpendicular. This module proves the fixed-vector
 auxiliary; it does not identify that complement for a degenerate ground
 space or assert an entropy bound.
 -/
+
+@[expose] public section
 
 section ProductOverlapBootstrap
 

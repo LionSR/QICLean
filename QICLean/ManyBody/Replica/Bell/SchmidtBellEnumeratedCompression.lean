@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
-import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
-import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Analysis.OperatorMean.FiniteTree
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Analysis.OperatorMean.FiniteTree
 
 /-!
 # Enumeration in fixed compressed coordinates
@@ -29,6 +31,8 @@ normalization or geometric assumptions.
   240--254, 283--308 and 370--381, manuscript revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix TensorPower PermutationRepresentation
 

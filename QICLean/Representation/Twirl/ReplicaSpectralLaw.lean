@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.SchurWeyl.WeylCharacter
-import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-import QICLean.Representation.Partition.ReplicaGammaIntegral
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+module
+
+public import QICLean.Representation.SchurWeyl.WeylCharacter
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+public import QICLean.Representation.Partition.ReplicaGammaIntegral
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # The spectral law of the replica metrics
@@ -34,6 +36,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.specSample` — `σ = U diag(x/∑ x) U†`.
 * `TensorPower.integral_specSample_tensorPow` — `∫ (σ^t)^{⊗k} = ∑_λ w_k(λ) π^λ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Finset PermutationRepresentation Partition
 open scoped MatrixOrder ComplexOrder ENNReal NNReal

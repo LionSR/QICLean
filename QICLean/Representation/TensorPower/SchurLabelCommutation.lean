@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # Commutation of Schur labels and complementary labels on the symmetric subspace
@@ -33,6 +35,8 @@ with inversion-invariant coefficients takes the same value for both factors.
 * `TensorPower.labelProj_mulVec_compl_of_mem_symmetricSubspace`,
   `TensorPower.labelProj_mul_symProj_compl` — complementary labels on `𝒮_k`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix
 

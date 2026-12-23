@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 
 /-!
 # The limiting Gram metric
@@ -26,6 +28,8 @@ is right multiplication by the fixed point, divided by its trace.
 * `Matrix.inverse_gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply`
   computes the inverse action.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker Matrix Matrix.Norms.Frobenius
 

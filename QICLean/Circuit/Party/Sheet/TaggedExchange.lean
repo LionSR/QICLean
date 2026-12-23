@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.BoundedChanges
+module
+
+public import QICLean.Circuit.Party.Sheet.BoundedChanges
 
 /-!
 # Relabelling the tags in a two-sheet exchange
@@ -19,6 +21,8 @@ set `Z` containing the sites whose two owners are not both `P∘`; for a frame w
 also contains the hole parts `H⁺(F₁) ∪ H⁺(F₂)`. The tags of an encoded frame admit the
 required split when every hole lies entirely inside or entirely outside the region.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

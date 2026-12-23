@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Similarity
+module
+
+public import QICLean.ManyBody.Replica.Metric.Similarity
 
 /-!
 # The relative metric of a move
@@ -29,6 +31,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.moveWord` — `W_{Px} W_{xY₀} W_P^{-1} W_{Y₀}^{-1}`.
 * `TensorPower.re_dotProduct_relativeMetric_inv` — `⟨z, C^{-1} z⟩ = ‖moveWord z‖²`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Entropy
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

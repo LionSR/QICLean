@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
-import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
-import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+module
+
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 
 /-!
 # Low-energy commutators of filtered terms
@@ -32,6 +34,8 @@ sections) and `LowEnergyMetricCommutator.lean`. Changes: namespace `ManyBody`; t
 `Φ : Interaction X T` on `Config X`; the gap stated as `IsGapped`, with the Hermiticity of the
 Hamiltonian derived from that of the terms.
 -/
+
+@[expose] public section
 
 noncomputable section
 

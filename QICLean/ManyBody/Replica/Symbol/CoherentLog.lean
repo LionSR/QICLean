@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Setup
-import QICLean.Representation.Coherent.Symbol
+module
+
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import QICLean.Representation.Coherent.Symbol
 
 /-!
 # The logarithmic passage from a rank-one pin to every symmetric state
@@ -24,6 +27,8 @@ operator monotonicity of `log` concludes. Everything takes place on `𝒮_k`, wh
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix MeasureTheory PermutationRepresentation

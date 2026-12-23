@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import QICLean.Analysis.Projection.DetectabilityLemma
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import QICLean.Analysis.Projection.ProductOverlapReplacement
-import QICLean.Spectral.Eigenvalue.GlobalGap
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import QICLean.Analysis.Projection.DetectabilityLemma
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+public import QICLean.Analysis.Projection.ProductOverlapReplacement
+public import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Power iteration for a density matrix with a dominant eigenvalue
@@ -31,6 +33,8 @@ It also contains the following results.
 
 * `Matrix.exists_phase_normalized_filter_output`: phase-aligned normalization of a filtered vector.
 -/
+
+@[expose] public section
 
 section PhaseNormalization
 

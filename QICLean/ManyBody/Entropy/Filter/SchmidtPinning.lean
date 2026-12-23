@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.Chain
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.Filter.Chain
 
 /-!
 # Pinning a Schmidt vector of a region
@@ -28,6 +30,8 @@ state of `Ω` is the sum of their regional states.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker

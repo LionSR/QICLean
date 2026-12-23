@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Partition
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Partition
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Blocking sites
@@ -36,6 +38,8 @@ blocks of the product operators of the blocks (`reindex_blockConfigEquiv_symm_pi
   (`ManyBody.blockConfigProdEquiv`).
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker
 
@@ -53,7 +57,7 @@ theorem mem_blockPreimage_singleton {v : V} {b : V'} :
   simp
 
 /-- The blocks partition the sites. -/
-private theorem isComplPartition_blockPreimage :
+theorem isComplPartition_blockPreimage :
     IsComplPartition (∅ : Finset V) (fun b ↦ blockPreimage f {b}) (fun v ↦ f v.val) where
   disjoint _ := Finset.disjoint_empty_right _
   mem _ := (mem_blockPreimage_singleton f).mpr rfl

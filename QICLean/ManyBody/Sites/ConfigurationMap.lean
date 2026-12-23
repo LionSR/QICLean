@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Operators acting by maps of configurations
@@ -53,6 +55,8 @@ in `QICLean.Algebra.Kronecker.PiKronecker`.
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 1 (controlled shifts and single-site
   shifts).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators

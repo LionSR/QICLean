@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import QICLean.Spectral.Gap.ScalarShiftSylvester
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import QICLean.Spectral.Gap.ScalarShiftSylvester
 
 /-!
 # A fixed spectral gap with unbounded Frobenius Sylvester amplification
@@ -29,6 +31,8 @@ and arbitrary distinct scalar shifts on the two coefficients.
 * `Matrix.existsUnique_sylvester_scalar_right_square_zero`: explicit solution at degree one.
 * `Matrix.RightJordanSylvester.unbounded_frobenius_amplification`: no uniform bound at gap one.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius BigOperators
 

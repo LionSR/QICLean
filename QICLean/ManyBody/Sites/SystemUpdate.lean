@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.Subregion
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Subregion
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # Systems changed on a region, and placement between two systems
@@ -53,6 +55,8 @@ equivalence `complCast hXY`.
 * `ManyBody.reindex_blockConfigEquiv_placeBetween` — a placement on a region of blocks is, on the
   sites, the placement on the preimage of the region.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator

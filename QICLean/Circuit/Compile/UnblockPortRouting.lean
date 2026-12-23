@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.UnblockPortPerm
-import QICLean.Circuit.Geometry.Ring
+module
+
+public import QICLean.Circuit.Compile.UnblockPortPerm
+public import QICLean.Circuit.Geometry.Ring
 
 /-!
 # Block coordinates and physical-port routing schedules
@@ -26,13 +28,15 @@ Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, 
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
 
 namespace UnblockPort
 
-private theorem sum_range_gather :
+theorem sum_range_gather :
     ∀ q : ℕ, ∑ k ∈ Finset.range (q - 1), (q - 1 - k) = q * (q - 1) / 2
   | 0 => rfl
   | 1 => rfl
@@ -93,12 +97,12 @@ theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
   exact Finset.disjoint_left.mpr fun w hw hw' ↦
     Finset.disjoint_left.mp (hring hj hj' fun h ↦ hne (h ▸ rfl)) (hm hw) (hm hw')
 
-private def portShiftOf (C : Finset (Fin N)) (w : Fin N × Fin (2 * q + 1)) :
+def portShiftOf (C : Finset (Fin N)) (w : Fin N × Fin (2 * q + 1)) :
     Fin N × Fin (2 * q + 1) :=
   if w.2 = 0 ∧ w.1 ∈ C then (finRotate N w.1, 0)
   else if w.2 = 0 ∧ (finRotate N).symm w.1 ∈ C then ((finRotate N).symm w.1, 0) else w
 
-private theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
+theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     Function.Involutive (portShiftOf (q := q) C) := by
   rintro ⟨i, u⟩; by_cases hu : u = 0
   · subst hu; by_cases hi : i ∈ C
@@ -116,7 +120,7 @@ private theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, f
         rw [h1, h1]
   · simp [portShiftOf, hu]
 
-private def portPermOf (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
+def portPermOf (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     Equiv.Perm (Fin N × Fin (2 * q + 1)) :=
   (portShiftOf_involutive C hC).toPerm _
 
@@ -130,11 +134,11 @@ private theorem portPermOf_rot_of_mem {C : Finset (Fin N)} (hC : ∀ j ∈ C, fi
   rw [portShiftOf, ite_eq_right fun h ↦ absurd h.2 (hC j hj),
     ite_eq_left ⟨rfl, by rw [Equiv.symm_apply_apply]; exact hj⟩, Equiv.symm_apply_apply]
 
-private theorem portPermOf_of_ne {C : Finset (Fin N)} (hC : ∀ j ∈ C, finRotate N j ∉ C)
+theorem portPermOf_of_ne {C : Finset (Fin N)} (hC : ∀ j ∈ C, finRotate N j ∉ C)
     {w : Fin N × Fin (2 * q + 1)} (hw : w.2 ≠ 0) : portPermOf C hC w = w := by
   change portShiftOf C w = _; simp [portShiftOf, hw]
 
-private theorem portPermOf_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
+theorem portPermOf_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     ∀ b ∈ C.map (inrCell (q := q)), ∀ v ∈ (Geometry.portRing N (2 * q + 1)).cell b,
       portPermOf C hC v ∈ (Geometry.portRing N (2 * q + 1)).cell b := fun b hb v hv ↦ by
   obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hb; rw [mem_cell_inrCell] at hv ⊢
@@ -142,7 +146,7 @@ private theorem portPermOf_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate
   · exact Or.inr (portPermOf_mem_of_mem hC hj)
   · exact Or.inl (portPermOf_rot_of_mem hC hj)
 
-private def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
+def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
     (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     PermCirc N q d (if C.Nonempty then 1 else 0) C.card (portPermOf C hC) :=
@@ -202,7 +206,7 @@ right (`dir = false`). -/
 def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (k : ℕ) : Fin q :=
   if dir then ⟨min k (q - 1), by omega⟩ else ⟨q - 1 - min k (q - 1), by omega⟩
 
-private theorem flipFin_inj (hq : 1 ≤ q) (dir : Bool) {k₁ k₂ : ℕ} (h₁ : k₁ < q) (h₂ : k₂ < q) :
+theorem flipFin_inj (hq : 1 ≤ q) (dir : Bool) {k₁ k₂ : ℕ} (h₁ : k₁ < q) (h₂ : k₂ < q) :
     flipFin q hq dir k₁ = flipFin q hq dir k₂ ↔ k₁ = k₂ := by
   cases dir <;> simp only [flipFin, Bool.false_eq_true, ↓reduceIte, Fin.ext_iff] <;> omega
 
@@ -274,15 +278,15 @@ theorem ring_finRotate_notMem (hM : 2 ≤ M) {C : Finset (Fin M)}
   Finset.disjoint_left.mp (hring hj hj' (ring_finRotate_ne hM j))
     (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
 
-private def gatherEdge (dir : Fin M → Bool) (h : ℕ) (hh : h + 1 < q) (j : Fin M) :
+def gatherEdge (dir : Fin M → Bool) (h : ℕ) (hh : h + 1 < q) (j : Fin M) :
     Fin (M * q) :=
   blockSite M q j ⟨if dir j then h else q - 2 - h, by split_ifs <;> omega⟩
 
-private theorem gatherEdge_inj (dir : Fin M → Bool) {h : ℕ} (hh : h + 1 < q) :
+theorem gatherEdge_inj (dir : Fin M → Bool) {h : ℕ} (hh : h + 1 < q) :
     Function.Injective (gatherEdge dir h hh) := fun _ _ e ↦ by
   simpa [gatherEdge, divNat_blockSite] using congrArg Fin.divNat e
 
-private theorem pairwiseDisjoint_gatherEdge (A : Finset (Fin M)) (dir : Fin M → Bool)
+theorem pairwiseDisjoint_gatherEdge (A : Finset (Fin M)) (dir : Fin M → Bool)
     {h : ℕ} (hh : h + 1 < q) :
     ((A.image (gatherEdge dir h hh) : Finset (Fin (M * q))) :
       Set (Fin (M * q))).PairwiseDisjoint (Geometry.ring (M * q)).cell := by
@@ -297,7 +301,7 @@ private theorem pairwiseDisjoint_gatherEdge (A : Finset (Fin M)) (dir : Fin M �
   obtain ⟨j₂, -, rfl⟩ := Finset.mem_image.mp hc₂
   exact Finset.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (by rw [(hm j₁ h₁).symm.trans (hm j₂ h₂)])
 
-private theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool)
+theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool)
     {h : ℕ} (hh : h + 1 < q) :
     ∀ s ∈ A.image (gatherEdge dir h hh),
       finRotate (M * q) s ∉ A.image (gatherEdge dir h hh) := by
@@ -310,7 +314,7 @@ private theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool
   subst heq; have hmod := congrArg (fun u : Fin (M * q) ↦ u.val % q) hj'
   simp only [mod_blockSite] at hmod; split_ifs at hmod <;> omega
 
-private theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Bool)
+theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Bool)
     {h : ℕ} (hh : h + 1 < q) {j : Fin M} (hj : j ∈ A) :
     portPermOf (q := q) (A.image (gatherEdge dir h hh)) (gatherEdge_rot_notMem A dir hh)
       (blockSite M q j (flipFin q hq (dir j) h), 0) =
@@ -335,7 +339,7 @@ private theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (
       simp only [flipFin, ↓reduceIte]; congr 1; ext; dsimp; omega
     rw [h1, portPermOf_mem_of_mem _ hmem, h2]
 
-private def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fin M → Bool) :
+def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fin M → Bool) :
     (m k : ℕ) → k + m < q →
       Σ' π : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
         PermCirc (M * q) q d m (A.card * m) π ×'
@@ -356,7 +360,7 @@ private def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (di
           rest.2.2.1 j hj]; congr 3; omega,
        fun w hw ↦ by rw [Equiv.Perm.mul_apply, portPermOf_of_ne _ hw, rest.2.2.2 w hw]⟩⟩
 
-private def gatherPrefixRec (hq : 1 ≤ q) (d : ℕ) [NeZero d]
+def gatherPrefixRec (hq : 1 ≤ q) (d : ℕ) [NeZero d]
     (A : Finset (Fin M)) (dir : Fin M → Bool) :
     (m : ℕ) → m ≤ q - 1 →
       Σ' π : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
@@ -476,7 +480,7 @@ theorem slotEmbedding_apply (hq : 1 ≤ q) (d : ℕ) [NeZero d] (s : Fin (M * q)
     slotEmbedding hq d s x w =
       if w.val.2 = dataWire ⟨s.val % q, Nat.mod_lt _ (by omega)⟩ then x else 0 := rfl
 
-private theorem pairwiseDisjoint_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) {C : Finset (Fin M)}
+theorem pairwiseDisjoint_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) {C : Finset (Fin M)}
     (hring : (C : Set (Fin M)).PairwiseDisjoint (Geometry.ring M).cell) :
     ((C.image (rightSite M q hq) : Finset (Fin (M * q))) :
       Set (Fin (M * q))).PairwiseDisjoint (Geometry.ring (M * q)).cell := by
@@ -490,7 +494,7 @@ private theorem pairwiseDisjoint_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) {C : Fi
   exact Finset.disjoint_left.mpr fun _ hv₁ hv₂ ↦
     Finset.disjoint_left.mp (hring hb₁ hb₂ fun h ↦ hne (h ▸ rfl)) (hm b₁ hv₁) (hm b₂ hv₂)
 
-private theorem rightSite_rot_notMem (hM : 2 ≤ M) (hq : 1 ≤ q) {C : Finset (Fin M)}
+theorem rightSite_rot_notMem (hM : 2 ≤ M) (hq : 1 ≤ q) {C : Finset (Fin M)}
     (hring : (C : Set (Fin M)).PairwiseDisjoint (Geometry.ring M).cell) :
     ∀ s ∈ C.image (rightSite M q hq), finRotate (M * q) s ∉ C.image (rightSite M q hq) := by
   intro s hs hs'; obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hs

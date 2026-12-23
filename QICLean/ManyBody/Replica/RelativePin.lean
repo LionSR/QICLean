@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.RelativePinCommute
-import QICLean.ManyBody.Entropy.ConditionalMovementRegional
+module
+
+public import QICLean.ManyBody.Replica.RelativePinCommute
+public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
 
 /-!
 # The relative coherent pin (Lemma 6.3)
@@ -44,6 +46,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.relativePin` — **Lemma 6.3**, and `TensorPower.relativePin_explicit` at the
   named constants `relativePinConst` and `Entropy.conditionalMovementThreshold`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix PermutationRepresentation Entropy
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

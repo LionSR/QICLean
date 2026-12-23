@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.PartialTrace.ConditionalSkewSetup
+module
+
+public import QICLean.Channel.PartialTrace.ConditionalSkewSetup
 
 /-!
 # The strip bound for the conditional skew function
@@ -23,6 +25,8 @@ and `d` on `x`, and each of these vectors has norm at most one by the sandwich b
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.3,
   `04-conditional.tex`, lines 511–532.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

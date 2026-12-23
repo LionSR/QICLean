@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Determinant.Bound
+module
+
+public import QICLean.Channel.Determinant.Bound
 
 /-!
 # Determinant under composition
@@ -33,6 +35,9 @@ claimed here.
 
 quantum channel, determinant, composition, monotonicity
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 
 variable {d : ℕ}

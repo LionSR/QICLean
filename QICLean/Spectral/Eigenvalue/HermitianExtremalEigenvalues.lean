@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Order.LowEnergyPerturbation
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.PosDef
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 
 /-!
 # Hermitian matrix extremal eigenvalues
@@ -24,6 +26,8 @@ It also contains the following results.
   `Matrix.IsHermitian.spectralSpanLE_eigenvectorBasis_eq`: the decreasing order of a Hermitian
   spectrum.
 -/
+
+@[expose] public section
 
 section HermitianExtremalEigenvalues
 

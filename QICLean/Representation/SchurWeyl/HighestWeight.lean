@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Commutant
-import QICLean.Representation.Character.DeltaPositive
-import QICLean.Representation.Character.Projector
+module
+
+public import QICLean.Representation.SchurWeyl.Commutant
+public import QICLean.Representation.Character.DeltaPositive
+public import QICLean.Representation.Character.Projector
 
 /-!
 # Highest weights in tensor powers
@@ -43,6 +45,8 @@ the operators `E_{ab}`:
 Moved from TNLean, `TNLean/Algebra/RepresentationOrthogonalSectors.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PreparedSourceGate
+module
+
+public import QICLean.Circuit.Party.Source.PreparedSourceGate
 
 /-!
 # Chronological compositions of source-prepared gates
@@ -51,6 +53,8 @@ two sums.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 21–36, 133–151, 233–267 and 351–417 (equation `eq:compression-choice-cost`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

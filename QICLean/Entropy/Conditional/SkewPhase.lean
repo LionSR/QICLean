@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.PartialTrace.ConditionalSkewStrip
-import QICLean.Entropy.Conditional.MarginalPhaseSingular
-import QICLean.Analysis.Complex.SkewFromPhases
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import QICLean.Channel.PartialTrace.ConditionalSkewStrip
+public import QICLean.Entropy.Conditional.MarginalPhaseSingular
+public import QICLean.Analysis.Complex.SkewFromPhases
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # The conditional skew estimate
@@ -34,6 +36,8 @@ yields the lemma.
 * Two-dimensional area-law manuscript (September 24, 2026), Lemma 5.3 (`lem:skew`),
   `04-conditional.tex`, lines 487–600.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

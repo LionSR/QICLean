@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveTeleport
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveTeleport
 
 /-!
 # Matrix identities for adaptive block compilation
@@ -12,6 +14,8 @@ This module defines the three-wire Bell preparation and evaluates its basis ampl
 The matrix identities factor the unnormalized entries into active-site and spectator factors
 and evaluate ancilla preparation after input wire reindexing.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker

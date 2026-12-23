@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortEntanglementBound
+module
+
+public import QICLean.Circuit.Compile.PortEntanglementBound
 
 /-!
 # Separation between unrestricted enlarged-site protocols and fixed-port circuits
@@ -40,6 +42,8 @@ local dimensions quantified before the chain length `N`
 
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

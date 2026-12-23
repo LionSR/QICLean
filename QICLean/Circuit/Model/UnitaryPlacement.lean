@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Geometry.Hom
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.UnitaryRegion
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Sites.Subregion
+module
+
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Geometry.Hom
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Moving unitary circuits between sites
@@ -67,6 +69,8 @@ images of neighbouring pairs.
   a ring or of a longer open chain.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -112,20 +116,20 @@ variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} {X : S → Typ
   {L : Layer (Γ.restrict D) KrausGate (fun s ↦ X s.val) (fun s ↦ X s.val)}
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
-private theorem cell_subset_of_mem_map {b : Γ.Cell}
+theorem cell_subset_of_mem_map {b : Γ.Cell}
     (hb : b ∈ L.cells.map (Γ.restrictHom D).cellMap) : Γ.cell b ⊆ D := by
   obtain ⟨c, -, rfl⟩ := Finset.mem_map.mp hb
   exact c.property
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
-private theorem mem_cells_of_mem_map {b : Γ.Cell}
+theorem mem_cells_of_mem_map {b : Γ.Cell}
     (hb : b ∈ L.cells.map (Γ.restrictHom D).cellMap) :
     (⟨b, cell_subset_of_mem_map hb⟩ : (Γ.restrict D).Cell) ∈ L.cells := by
   obtain ⟨c, hc, rfl⟩ := Finset.mem_map.mp hb
   exact hc
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
-private theorem mem_biUnion_place_iff {s : S} (h : s ∈ D) :
+theorem mem_biUnion_place_iff {s : S} (h : s ∈ D) :
     s ∈ (L.cells.map (Γ.restrictHom D).cellMap).biUnion Γ.cell ↔
       (⟨s, h⟩ : {s // s ∈ D}) ∈ L.cells.biUnion (Γ.restrict D).cell := by
   rw [(Γ.restrictHom D).biUnion_map]
@@ -311,13 +315,13 @@ variable {T S : Type} [Fintype T] [DecidableEq T] [Fintype S] [DecidableEq S] {�
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
 
 omit [Fintype T] [DecidableEq T] [Fintype S] [DecidableEq S] in
-private theorem mem_cell_iff {c : Δ.Cell} {b : Γ.Cell} (hc : h.cellMap c = b) (t : T) :
+theorem mem_cell_iff {c : Δ.Cell} {b : Γ.Cell} (hc : h.cellMap c = b) (t : T) :
     t ∈ Δ.cell c ↔ e t ∈ Γ.cell b := by
   rw [← hc, h.cell_cellMap]
   exact (Finset.mem_map' e.toEmbedding).symm
 
 /-- The gate of a relabelled layer on the image `b` of the cell `c`. -/
-private def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t)))
+def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t)))
     {b : Γ.Cell} (c : L.cells) (hc : h.cellMap c.val = b) : KrausGate (Γ.cell b) Y Y :=
   (L.gate c).reindex
     (regionConfigurationEquiv (Δ.cell c.val) (Γ.cell b) e (mem_cell_iff h hc)
@@ -327,7 +331,7 @@ private def relabelGate (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y
 
 /-- The onsite family of a relabelled layer at the image of the site `t`: that of the layer, or
 the identity at a site met by a cell. -/
-private def relabelOnsite (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t))) (t : T) :
+def relabelOnsite (L : Layer Δ KrausGate (fun t ↦ Y (e t)) (fun t ↦ Y (e t))) (t : T) :
     KrausFamily (Y (e t)) (Y (e t)) :=
   if ht : t ∈ L.cells.biUnion Δ.cell then KrausFamily.single 1 else L.onsite ⟨t, ht⟩
 

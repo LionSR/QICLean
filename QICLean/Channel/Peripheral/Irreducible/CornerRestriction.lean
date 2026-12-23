@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.CornerCompression
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Schwarz.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 /-!
 # Projection corners for cyclic decompositions
@@ -24,6 +26,8 @@ corner and the corresponding ambient notion of irreducibility.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex

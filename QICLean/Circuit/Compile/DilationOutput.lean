@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Circuit.Compile.Dilation
+module
+
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Circuit.Compile.Dilation
 
 /-!
 # Pure outputs of a unitary dilation
@@ -38,6 +40,8 @@ products `Z s × F s` into `Config Z × Config F`.
   `QuantumCircuit.Circuit.not_exists_fixed_env_of_pure_outputs` — inner-product preservation on
   the final environment for a common pure output, obstructing universal environment reset.
 -/
+
+@[expose] public section
 
 section PureMarginalApproximation
 

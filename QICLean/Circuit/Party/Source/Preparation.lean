@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Inventory
+module
+
+public import QICLean.Circuit.Party.Source.Inventory
 
 /-!
 # Preparation of all pair sources before the local operations
@@ -52,6 +54,8 @@ vectors with the input (`SourceInventory.op_prepare_apply`).
   lines 68–70 and 125–127; source-gate factorization in Theorem 5.2, equation
   `eq:compression-source-gate`, lines 233–251; common private slot spaces, lines 253–267.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

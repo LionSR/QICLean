@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Jordan.Similarity
-import QICLean.Channel.Determinant.Basic
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.TransferMatrix.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Topology.Algebra.Group.Matrix
+module
+
+public import QICLean.Spectral.Jordan.Similarity
+public import QICLean.Channel.Determinant.Basic
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Topology.Algebra.Group.Matrix
 
 /-!
 # Positive determinant for completely positive maps of Kraus rank at most two
@@ -33,6 +35,8 @@ continuity/density step as in the source.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 496--517.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius BigOperators ComplexOrder Kronecker
 open Matrix Finset

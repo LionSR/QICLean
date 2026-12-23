@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BellOverlapBound
-import QICLean.Channel.Entanglement.ChoiCertificate
-import QICLean.Channel.Entanglement.TwoQubitDistillability
+module
+
+public import QICLean.Channel.Entanglement.BellOverlapBound
+public import QICLean.Channel.Entanglement.ChoiCertificate
+public import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
 # Bell overlap and finite-copy bounds from a Choi certificate
@@ -13,6 +15,8 @@ import QICLean.Channel.Entanglement.TwoQubitDistillability
 A single Choi witness for a rectangular product preparation gives a uniform
 Bell-overlap bound, hence finite-copy undistillability by recurrence.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix

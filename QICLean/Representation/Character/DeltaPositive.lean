@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Character.Delta
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Representation.Character.Delta
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Positivity of the operator `Δ` for a unitary representation
@@ -31,6 +33,8 @@ Moved from TNLean, `TNLean/Algebra/RepresentationDeltaPositive.lean` at commit `
 * `Representation.isPositive_deltaOperator_of_unitary`,
   `Representation.posDef_toMatrix_deltaOperator_of_unitary`: positivity of `Δ`.
 -/
+
+@[expose] public section
 
 open Module LinearMap
 open scoped BigOperators ComplexOrder

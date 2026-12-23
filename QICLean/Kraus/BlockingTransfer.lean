@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Blocking
-import QICLean.Channel.KrausMap.KrausAction
-import QICLean.Channel.Irreducible.InvariantProjection
+module
+
+public import QICLean.Kraus.Blocking
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # Transfer maps of blocked and relabelled families
@@ -30,6 +32,8 @@ preservation.
 * B. Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b), lines 1394--1435.
 * J. I. Cirac, D. Pérez-García, N. Schuch, F. Verstraete, arXiv:1606.00608, Section 2.3.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

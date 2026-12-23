@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Polynomial.TracePowerCharPoly
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Eigenspace.Zero
+module
+
+public import QICLean.Algebra.Polynomial.TracePowerCharPoly
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Trace Powers Above One Determine the Characteristic Polynomial
@@ -37,6 +39,8 @@ used.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2016] arXiv:1606.00608,
   Lemma A.5, lines 1155--1163
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Polynomial

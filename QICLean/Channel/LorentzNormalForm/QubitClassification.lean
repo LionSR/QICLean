@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.CompletelyPositiveClosure
-import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
-import QICLean.Channel.LorentzNormalForm.InvertibleFilter
-import QICLean.Channel.LorentzNormalForm.LorentzSVD
+module
+
+public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+public import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
+public import QICLean.Channel.LorentzNormalForm.InvertibleFilter
+public import QICLean.Channel.LorentzNormalForm.LorentzSVD
 
 /-!
 # Classification of qubit channels up to invertible Kraus-rank-one filtering
@@ -44,15 +46,14 @@ one of the three canonical Lorentz normal forms:
 * M. M. Wolf and J. I. Cirac, *Dividing Quantum Channels*, arXiv:math-ph/0611057v3, Theorem 18.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset
 
 noncomputable section
 
 namespace Wolf
-
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
 /-! ### Pauli transfer injectivity -/
 

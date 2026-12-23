@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Compile.UnblockPortRouting
+module
+
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Compile.UnblockPortRouting
 
 /-!
 # Single-gate and unit-block direct physical-port unblocking
@@ -24,6 +26,8 @@ of `q = 1` unitary two-block layers, onto the physical-port ring
 Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`,
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

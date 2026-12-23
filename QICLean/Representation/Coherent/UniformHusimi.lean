@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.InjectionAverage
-import QICLean.Representation.Coherent.Measure
+module
+
+public import Mathlib.Data.Fintype.CardEmbedding
+public import QICLean.Representation.Coherent.Measure
+public import QICLean.Representation.TensorPower.InjectionAverage
 
 /-!
 # The coherent measure approximates a fixed number of copies uniformly
@@ -44,6 +47,8 @@ and normalizes with `G = 1`. The estimate proved is the source's, with the expli
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 712–747.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset MeasureTheory Equiv
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder Nat

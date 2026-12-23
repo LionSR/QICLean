@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Metric.BallNet
-import QICLean.Analysis.TensorProduct.Weights
-import QICLean.Probability.Gaussian.RatioTail
-import QICLean.Probability.Haar.Projection
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+module
+
+public import QICLean.Analysis.Metric.BallNet
+public import QICLean.Analysis.TensorProduct.Weights
+public import QICLean.Probability.Gaussian.RatioTail
+public import QICLean.Probability.Haar.Projection
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Random sampling of a viable subspace
@@ -50,6 +52,8 @@ that `η < 1` for large `s`, which is unaffected. Documented in
 * `Submodule.unitaryHaar_not_isViable_randomSubspace_le`: Lemma `l:rs`, with the corrected `η`.
 * `Submodule.exists_isViable_randomSubspace`: some `W'` is viable when `η < 1`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Module Real
 open scoped TensorProduct InnerProductSpace ENNReal

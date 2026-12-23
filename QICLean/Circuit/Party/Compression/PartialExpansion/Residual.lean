@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
-import QICLean.Circuit.Party.Monomial.Stack
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
+public import QICLean.Circuit.Party.Monomial.Stack
 
 /-!
 # The residual of a partial expansion in the common slots
@@ -56,6 +58,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceResidualCoordinates.lean`
 (Apache-2.0). Changes: the identification of register lists is a configuration equivalence; the
 spectator source registers are fresh factors of the slot system.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Convexity.RpowConvexity
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Channel.Convexity.OperatorMonotoneJensen
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import QICLean.Analysis.Convexity.RpowConvexity
+public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Channel.Convexity.OperatorMonotoneJensen
 
 /-!
 # Operator perspectives, Wolf Theorem 5.14, and Corollaries 5.4 and 5.5
@@ -58,6 +61,8 @@ In Corollaries 5.4(2, 3), the denominator `R` is required to be positive definit
 fractional powers `R^{-β/2}` appear; see
 `docs/paper-gaps/wolf_ch5_quadratic_perspective_domain.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
 open Filter

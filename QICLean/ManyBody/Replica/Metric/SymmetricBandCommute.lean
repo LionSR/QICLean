@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # Cross-band commutation in fixed symmetric coordinates
@@ -40,6 +42,8 @@ It also contains the following results.
   lines 20–37 and 80–110, at revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section SymmetricBandCommute
 

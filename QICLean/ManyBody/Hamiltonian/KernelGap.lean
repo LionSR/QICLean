@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.Spectral.Perturbation.KernelGapPerturbation
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Support.InverseSandwich
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Analysis.Topology.MatrixRankClosed
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.Spectral.Perturbation.KernelGapPerturbation
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Support.InverseSandwich
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # The gap above the kernel
@@ -63,6 +65,8 @@ and `TNLean/Algebra/CompactGapBounds.lean`.
 * `ManyBody.eventually_groundSpace_zero_eq_and_forall_hasEigenvalue` — the same with a ground
   space that moves continuously with the parameter.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder Topology

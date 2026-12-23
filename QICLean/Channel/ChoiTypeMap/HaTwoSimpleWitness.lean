@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Channel.ChoiTypeMap.Basic
-import QICLean.Channel.Entanglement.SchmidtNumber
+module
+
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import QICLean.Channel.ChoiTypeMap.Basic
+public import QICLean.Channel.Entanglement.SchmidtNumber
 
 /-!
 # Ha's two-simple root-average witness
@@ -36,6 +38,8 @@ The block-transpose decomposition on pp. 594--595 is developed separately in
 * [K.-C. Ha, *Atomic Positive Linear Maps in Matrix Algebras*, Theorem 2.1,
   pp. 593--595][Ha1998AtomicPositiveMaps]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Finset

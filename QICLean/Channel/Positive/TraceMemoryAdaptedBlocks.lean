@@ -2,9 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
-import Mathlib.Probability.Process.Filtration
-import QICLean.Channel.Positive.TraceMemoryIndependentBlocks
+module
+
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import Mathlib.Probability.Process.Filtration
+public import QICLean.Channel.Positive.TraceMemoryIndependentBlocks
 
 /-!
 # Trace-memory rates for adapted blocks
@@ -14,6 +16,8 @@ product of block coefficients. A conditional mean estimate gives the same
 bound for dependent blocks: at each step the earlier product is measurable
 with respect to the past and can be pulled out of conditional expectation.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped BigOperators ENNReal MeasureTheory

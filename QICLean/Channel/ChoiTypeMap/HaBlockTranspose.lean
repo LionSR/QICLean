@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.ChoiTypeMap.HaTwoSimpleWitness
-import QICLean.Algebra.Kronecker.PartialTranspose
+module
+
+public import QICLean.Channel.ChoiTypeMap.HaTwoSimpleWitness
+public import QICLean.Algebra.Kronecker.PartialTranspose
 
 /-!
 # Ha's block-transpose decomposition
@@ -22,6 +24,8 @@ or atomicity conclusion is asserted here.
 * [K.-C. Ha, *Atomic Positive Linear Maps in Matrix Algebras*,
   pp. 594--595][Ha1998AtomicPositiveMaps]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Finset

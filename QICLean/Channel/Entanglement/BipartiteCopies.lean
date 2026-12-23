@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.PartialTrace
-import QICLean.Channel.Dilation.Stinespring
-import QICLean.Channel.Entanglement.SeparableOperation
-import QICLean.Channel.KrausMap.KrausFamilyProd
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Dilation.Stinespring
+public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Channel.KrausMap.KrausFamilyProd
 
 /-!
 # Party-major bipartite tensor copies and local copy discard
@@ -46,6 +48,8 @@ a single copy `i₀ : Fin k` on both parties and locally traces out all remainin
 * `QuantumInfo.traceNorm_keepCopySepOp_sub_omegaProj_le` — keeping copy `i₀`
   does not increase the full trace-norm distance from the Bell target.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder

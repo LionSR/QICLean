@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.Analysis.Projection.Geometry
-import QICLean.Analysis.Projection.TwoProjectionCompression
-import QICLean.Spectral.Gap.WeightedPositiveKernel
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.Analysis.Projection.Geometry
+public import QICLean.Analysis.Projection.TwoProjectionCompression
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Abstract martingale criterion (quadratic form → norm bound)
@@ -35,6 +37,8 @@ It also contains the following results.
 * `FrustrationFree.forall_hasEigenvalue_of_two_ground_projection_bounds`: a sharp comparison from
   two ground projections.
 -/
+
+@[expose] public section
 
 section AbstractCriterion
 

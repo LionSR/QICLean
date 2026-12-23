@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Channel.Dilation.GramEffectInterval
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Channel.Dilation.GramEffectInterval
 
 /-!
 # Compact convex families dominated by a density matrix
@@ -14,6 +16,8 @@ label is a common Gram factor together with one effect per label. Neither
 a sum constraint nor invertibility of `ρ` is required. These pairs form a
 compact convex test set for variational problems over a common input.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.Frobenius
 

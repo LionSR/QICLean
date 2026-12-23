@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausRectangular
-import QICLean.Channel.Dilation.OpenSystemRectangular
-import QICLean.Channel.POVM.Basic
-import QICLean.Channel.POVM.QuantumSteering
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausRectangular
+public import QICLean.Channel.Dilation.OpenSystemRectangular
+public import QICLean.Channel.POVM.Basic
+public import QICLean.Channel.POVM.QuantumSteering
 
 /-!
 # Environment-induced instruments
@@ -26,6 +28,8 @@ Choi operator, and unnormalized quantum steering produces the POVM. The direct
 Choi identity for effect insertion then transports the steering identities
 back to maps.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset

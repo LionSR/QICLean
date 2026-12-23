@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Circuit.Party.Sheet.BoundedChanges
-import QICLean.Circuit.Party.Original.Frame
-import QICLean.Circuit.Party.Original.Sequence
-import QICLean.Circuit.Party.Sheet.Defs
+public import QICLean.Circuit.Party.Sheet.BoundedChanges
+public import QICLean.Circuit.Party.Original.Frame
+public import QICLean.Circuit.Party.Original.Sequence
+public import QICLean.Circuit.Party.Sheet.Defs
 
 /-!
 # Birth and death beside tag registers
@@ -21,6 +22,8 @@ Source: polynomial-PEPS, Lemma 6.5, `05-frames.tex`, lines 396–446.
 
 Also includes the merged declarations for: The memory of several sheets.
 -/
+
+@[expose] public section
 
 section TaggedBirthDeathSection
 

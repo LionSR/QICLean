@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.Spectral.Gap.FiniteRangeKnabe
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Gap.FiniteRangeKnabe
 
 /-!
 # Translates of one local matrix on the ring and on the open chain
@@ -51,6 +53,8 @@ terms.
 * Cirac, Pérez-García, Schuch and Verstraete, arXiv:2011.12127, Section IV.C,
   lines 1995–2007, 2183–2187 and 2194–2197.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder

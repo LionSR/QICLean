@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Kronecker.TensorMap
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.TensorMap
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Channel associated with a supported bipartite marginal
@@ -60,6 +62,8 @@ is not asserted here.
   *On quantum Rényi entropies: a new generalization and some properties*,
   J. Math. Phys. 54 (2013), 122203, Theorem 5.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

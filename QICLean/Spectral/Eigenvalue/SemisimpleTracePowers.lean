@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Mathlib.LinearAlgebra.Trace
-import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Mathlib.LinearAlgebra.Trace
+public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Semisimple Endomorphisms with Rank-One Trace Powers
@@ -35,6 +37,8 @@ Moved from TNLean, `TNLean/Algebra/SemisimpleTracePowers.lean` at commit `49b78e
 * [Molnar--Ge--Schuch--Cirac 2018] arXiv:1706.07329v2, Proposition 20,
   lines 3839--3866
 -/
+
+@[expose] public section
 
 open Polynomial
 

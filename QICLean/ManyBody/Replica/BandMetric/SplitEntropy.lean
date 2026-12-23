@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Energy
-import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
+public import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
 
 /-!
 # The entropy of a split of a designated support
@@ -45,6 +47,8 @@ This file proves:
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open TensorPower Entropy

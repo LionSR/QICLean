@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Fin.Tuple.Embedding
-import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+module
+
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 
 /-!
 # Layers of gates between distant sites in constant depth with measurements
@@ -63,6 +65,8 @@ local-depth-one case of `QuantumCircuit.RegisterGate.rounds`, of depth at most `
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -193,7 +197,7 @@ private theorem isGateProduct_u (g : LongRangeGate d N) :
   trivial
 
 include hgs in
-private theorem isUnitaryCircuit_localProd :
+theorem isUnitaryCircuit_localProd :
     IsUnitaryCircuit (Geometry.ring N) 1 (RegisterGate.localProd (gs.map toRegisterGate)) :=
   RegisterGate.isUnitaryCircuit_localProd (pairwise_disjoint_toRegisterGate hgs) fun g hg ↦ by
     obtain ⟨g, -, rfl⟩ := List.mem_map.mp hg

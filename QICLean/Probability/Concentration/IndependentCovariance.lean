@@ -4,13 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 Assisted-by: OpenAI Codex
 -/
-import QICLean.Init.Irreducible
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Star.BigOperators
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Star.BigOperators
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic
 
 /-!
 # Covariance of products over independent source slots
@@ -32,6 +34,8 @@ The Lean proofs are newly written from the mathematical argument and Mathlib. No
 source is copied or adapted. This file proves the product-independence step, not the Gaussian
 slot calculation or the full distributed density-compression theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 

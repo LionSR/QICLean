@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.Kernel
-import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Schwarz.Basic
+module
+
+public import QICLean.Channel.Semigroup.Kernel
+public import QICLean.Channel.Semigroup.LindbladForm.Basic
+public import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Kernel of the Liouvillian — Wolf Theorem 7.2
@@ -38,6 +40,8 @@ the Hamiltonian term in `L*` is `i (H A - A H)`.
 * `LindbladForm.adjointKernel_eq_commutant_of_hasFaithfulStationaryState` — the
   Wolf Theorem 7.2, faithful direction.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset

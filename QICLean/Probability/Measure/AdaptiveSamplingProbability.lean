@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-!
 # Section bounds for a fresh sampling variable
@@ -19,6 +21,8 @@ arXiv:1602.08828v2, Lemma `l:rs`, lines 530–558, and the merge argument
 at lines 1777–1817. Measurability of the actual parent construction is
 proved separately before applying this estimate to an algorithm.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal

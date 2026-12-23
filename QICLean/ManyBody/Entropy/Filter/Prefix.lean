@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.Spectral.Eigenvalue.GlobalGap
+module
+
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # The first norm comparison for nested products of filters
@@ -47,6 +49,8 @@ square-root factor. The original polynomial comparisons retain their ranges.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

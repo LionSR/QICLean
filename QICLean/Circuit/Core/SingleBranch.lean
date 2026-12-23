@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
-import QICLean.Circuit.Core.Cost
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Cost
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Circuits with one branch, conditions on gates, and the cells along a branch
@@ -57,6 +59,8 @@ site. The length of the list is not the gate count in general: cells of cost zer
   `QuantumCircuit.Circuit.sum_cost_gateCells_eq_of_isUnbranched`,
   `QuantumCircuit.Circuit.participation_eq_of_isUnbranched` — costs along a branch.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder

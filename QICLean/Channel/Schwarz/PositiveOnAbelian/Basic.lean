@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import QICLean.Channel.Basic
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Foundational positive-on-abelian matrix lemmas
@@ -42,6 +44,8 @@ diagonalization has reduced them to a scalar problem.
 
 positive map, commuting family, Schwarz inequality, normal operator
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex Module.End

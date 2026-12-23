@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixMulRange
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+module
+
+public import QICLean.Algebra.Matrix.MatrixMulRange
+public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
 
 /-!
 # Rectangular span universality auxiliary lemmas: sharp nilpotent-index route
@@ -13,6 +15,8 @@ This module contains the Section 8f nilpotent-index route to the sharp
 Wielandt bound, including the range comparison at the nilpotent index and the
 resulting sharp parametric estimate.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

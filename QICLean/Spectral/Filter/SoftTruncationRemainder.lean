@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-import QICLean.Analysis.Real.SoftTruncation
-import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+module
+
+public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 
 /-!
 # Exponentially weighted soft-truncation remainders
@@ -19,6 +21,8 @@ These estimates support corrected independent-scale soft truncations
 in ALVV, arXiv:1602.08828v2, `def:soft-trunc` and `lem:exp-approx`,
 lines 1178–1255. They do not assert the printed uniform energy estimate.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

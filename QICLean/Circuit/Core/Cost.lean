@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Circuit
+module
+
+public import QICLean.Circuit.Core.Circuit
 
 /-!
 # Costs of circuits
@@ -38,6 +40,8 @@ cost of a composition is at most the sum of the costs; this is proved once for e
 * `QuantumCircuit.Circuit.total_seq_le` — the cost of a sequence of layers is at most the sum
   of their costs.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

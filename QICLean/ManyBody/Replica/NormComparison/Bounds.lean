@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.NormComparison.Data
-import QICLean.Representation.Bell.LabelDimensionRemainder
-import QICLean.Analysis.Parameter.RoughLowerCoefficient
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Replica.NormComparison.Data
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import QICLean.Analysis.Parameter.RoughLowerCoefficient
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The four norm comparisons for a status family
@@ -35,6 +37,8 @@ Proposition 8.1 (`prop:comparators`), `07-comparators.tex`, lines 154–214, 332
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The proofs are written from the
 manuscript; no Lean declaration of the accompanying development is reused.
 -/
+
+@[expose] public section
 
 section Bounds
 

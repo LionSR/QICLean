@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
-import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
-import QICLean.ManyBody.Entropy.Filter.Regularized.RadiusDerivative
-import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
+public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
+public import QICLean.ManyBody.Entropy.Filter.Regularized.RadiusDerivative
+public import QICLean.Entropy.VonNeumann.SpectralTail
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
 
 /-!
 # Stationarity of the original indexed patch minimum
@@ -47,6 +49,8 @@ It also contains the following results.
   `ManyBody.log_regularizedPatchMinimum_exp_neg_le_of_entropy_distance`: growth of the original
   patch minimum from its regulator bound.
 -/
+
+@[expose] public section
 
 section RegularizedPatchMinimizerStationarity
 

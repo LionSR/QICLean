@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Algebra.Star.Unitary
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Haar probability measure on the unitary group
@@ -26,6 +28,8 @@ the integral representation of the replica metrics.
 * `Matrix.isCompact_unitaryGroup`, the `CompactSpace` instance.
 * `Matrix.unitaryHaar` — the Haar probability measure.
 -/
+
+@[expose] public section
 
 open MeasureTheory Topology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Basic
+module
+
+public import QICLean.Circuit.Geometry.Basic
 
 /-!
 # Morphisms of geometries
@@ -26,6 +28,8 @@ move along such morphisms (`Circuit/Core/Map.lean`).
 * `QuantumCircuit.Geometry.Hom.pairwiseDisjoint_map` — images of disjoint cells are disjoint.
 * `QuantumCircuit.Geometry.Blocking`: blockings of geometries.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

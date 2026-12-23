@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Algebra.StarSubalgebra.BlockForm
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.PositiveConditionalExpectation
-import QICLean.Channel.Schwarz.PositiveMapProperties
+module
+
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Algebra.StarSubalgebra.BlockForm
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Positive.PositiveConditionalExpectation
+public import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Positive conditional expectations onto finite sums of matrix factors
@@ -33,6 +35,8 @@ star-subalgebra
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 1.5 and
   Equation (1.40)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

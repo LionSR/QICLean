@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.SchmidtTilt
-import QICLean.Analysis.Real.LogClipping
+module
+
+public import QICLean.Channel.Schmidt.SchmidtTilt
+public import QICLean.Analysis.Real.LogClipping
 
 /-!
 # Conjugation by a clipped filter in Schmidt coordinates
@@ -43,6 +45,8 @@ and does not require a positive lower bound on the marginal eigenvalues.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate Kronecker Matrix.Norms.L2Operator

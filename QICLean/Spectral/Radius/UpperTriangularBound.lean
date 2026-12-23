@@ -3,24 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Radius.SubperipheralSpectrum
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.IsDiag
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Lean.Elab.Tactic.Omega
-import Mathlib.Tactic.Cases
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Tactic.Cases
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+
 /-!
 # Upper-triangular power bound — Wolf Eqs. (8.103) and (8.105)
 
@@ -41,6 +44,9 @@ bound on the binomial coefficients, which stays private to this file.
 
 * Wolf (2012), *Quantum Channels & Operations*, Chapter 8
 -/
+
+@[expose] public section
+
 open Matrix
 open scoped BigOperators
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Finset.Max
-import Mathlib.Tactic.Linarith
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Supporting slabs of allowed template polygons
@@ -33,6 +35,8 @@ lines 546–569: the permitted closed polygons and their integer samples.
 The bounded-box consequence here does not construct a template or assert any
 scanner-scale or separation estimate.
 -/
+
+@[expose] public section
 
 section
 

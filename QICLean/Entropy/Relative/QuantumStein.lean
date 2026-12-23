@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.ClassicalChernoffConverse
-import QICLean.Entropy.Relative.HiaiPetz
-import QICLean.Entropy.Relative.QuantumSteinConverse
-import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Channel.Positive.ClassicalChernoffConverse
+public import QICLean.Entropy.Relative.HiaiPetz
+public import QICLean.Entropy.Relative.QuantumSteinConverse
+public import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Quantum Stein lemma
@@ -63,6 +65,8 @@ unconditional for arbitrary density matrices. See
 * `Matrix.tendsto_quantumSteinErrorRate` — unconditional Quantum Stein Lemma in `EReal`
   (Wolf Eq. 8.50).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Topology Kronecker Matrix.Norms.L2Operator
 open Filter

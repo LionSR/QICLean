@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Convexity.OperatorConvexJensen
-import QICLean.Channel.KrausMap.ConditionNumberInterpolation
-import Mathlib.Analysis.Convex.Continuous
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+public import Mathlib.Analysis.Convex.Continuous
 
 /-!
 # General operator monotonicity and positive-map Jensen inequalities
@@ -40,6 +42,8 @@ Corollary 5.3(1) for an arbitrary interval `I ∋ 0`. Both fail on every bounded
 and Corollary 5.3(1) also fails on `(-∞, 0]`. The true domain is `[0, ∞)`. See
 `docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
 open Filter

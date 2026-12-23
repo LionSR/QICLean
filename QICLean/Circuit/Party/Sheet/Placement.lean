@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Defs
-import QICLean.ManyBody.Sites.ThreeRegion.Birth
+module
+
+public import QICLean.Circuit.Party.Sheet.Defs
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
 
 /-!
 # The basis of a party of a sheet, read on regions of sites
@@ -41,6 +43,9 @@ relabelling (`Sheet.cast_system_eq_regionEquiv`).
   94–96 (canonical site and sheet coordinates); the canonical map of a birth, Lemma 6.5,
   lines 413–426.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit.Party

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.LorentzFrame
+module
+
+public import QICLean.Channel.LorentzNormalForm.LorentzFrame
 
 /-!
 # Lorentz singular value decomposition of qubit Pauli transfer matrices
@@ -40,15 +42,14 @@ positive scaling into one of three exact real transfer matrices: diagonal, non-d
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4, Proposition 2.11.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
 
 noncomputable section
 
 namespace Wolf
-
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
 /-- The first row of the real Pauli transfer matrix of a trace-preserving qubit map is
 `(1, 0, 0, 0)`. -/

@@ -3,18 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Spectral.Perturbation.GroundEnergyResidual
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Ring
-import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Spectral.Perturbation.GroundEnergyResidual
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Ring
+public import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
 
 /-!
 # A low-energy cluster from restricted residual estimates
@@ -37,6 +38,8 @@ printed count involving an absolute ground energy.
 
 Also includes the merged declarations for: Chebyshev viability for an actual spectral cluster.
 -/
+
+@[expose] public section
 
 section ClusterSection
 

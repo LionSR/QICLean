@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Measurement
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Asymptotic preparation of sequences of states with measurements
@@ -58,6 +59,8 @@ Moved from TNLean, `TNLean/Algebra/PureStateTraceNorm.lean` at commit `49b78ed82
 enumerating the index type, is replaced by `Matrix.traceNorm` of the difference, and
 its bound `traceNormPureSub_le` by `Matrix.traceNorm_vecMulVec_sub_le`.
 -/
+
+@[expose] public section
 
 section PureStateTraceNormSection
 

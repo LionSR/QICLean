@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Setup
-import QICLean.Representation.Coherent.Symbol
-import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import QICLean.Representation.Coherent.Symbol
+public import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
+public import QICLean.Channel.OperatorMean.Defs
 
 /-!
 # Band metrics on the symmetric subspace
@@ -29,6 +31,8 @@ transport argument uses:
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix PermutationRepresentation Entropy

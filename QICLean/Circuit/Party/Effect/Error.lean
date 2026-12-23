@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Replacement
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Channel.Dilation.ChronologicalGarbage
+module
+
+public import QICLean.Circuit.Party.Effect.Replacement
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Channel.Dilation.ChronologicalGarbage
 
 /-!
 # Error of the source-only replacement, operators and physical densities
@@ -40,6 +42,8 @@ the physical density of the replacement is within `4 δ N` of it in trace norm
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2,
   `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 199–229.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.GoodAuxiliaryMarginal
-import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
+public import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # Physical symmetric support after tracing all bad copies
@@ -36,6 +38,8 @@ It also contains the following results.
 * `Matrix.symProj_mul_replicaExcitationComponent_goodAuxiliary_density`: symmetric support of the
   actual good physical-copy density.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 
@@ -135,7 +139,7 @@ section GoodConfigurationDensity
 
 open TensorPower PermutationRepresentation
 
-private def fiveFactorEquiv (ι : Fin 5 → Type*) :
+def fiveFactorEquiv (ι : Fin 5 → Type*) :
     ((f : Fin 5) → ι f) ≃ (ι 0 × (ι 1 × ι 2)) × (ι 3 × ι 4) where
   toFun x := ((x 0, (x 1, x 2)), (x 3, x 4))
   invFun x := Fin.cons x.1.1 (Fin.cons x.1.2.1 (Fin.cons x.1.2.2

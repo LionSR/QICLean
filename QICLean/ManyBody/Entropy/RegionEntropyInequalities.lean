@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.ManyBody.Entropy.RegionEntropy
+module
+
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Entropy inequalities for regions of a pure state
@@ -41,6 +43,8 @@ bound `|R| log q` there is the identical-site case of `ManyBody.regionEntropy_le
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
   global gap*, `part1_arealaw.tex`, Section 2 (`sec:setting`).
 -/
+
+@[expose] public section
 
 section RegionEntropyInequalities
 

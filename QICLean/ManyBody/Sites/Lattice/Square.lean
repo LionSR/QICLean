@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Edge
-import Mathlib.Order.Prod.Lex.Basic
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Edge
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # The rectangular square lattice
@@ -31,6 +33,8 @@ Moved from TNLean at commit `71c1185e9352a3b5237b37a6840640751da6ca2d`:
 * Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

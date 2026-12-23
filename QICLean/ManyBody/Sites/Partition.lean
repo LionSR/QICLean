@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Config
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.Pi
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Configurations along a partition into blocks
@@ -32,6 +34,8 @@ qubits and ancillas, has finite basis types with decidable equality when both fa
 * `ManyBody.prod_ite_complPartition` — two configurations agree outside `D` exactly when they
   agree on every block.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

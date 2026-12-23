@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.PositiveSkolemNoether
-import QICLean.Channel.Entanglement.DecomposableWitness
-import QICLean.Channel.Entanglement.PositiveMapDetection
-import QICLean.Channel.Schwarz.PositiveMapProperties
+module
+
+public import QICLean.Channel.Positive.PositiveSkolemNoether
+public import QICLean.Channel.Entanglement.DecomposableWitness
+public import QICLean.Channel.Entanglement.PositiveMapDetection
+public import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # PPT entangled states and indecomposable positive maps
@@ -44,6 +46,8 @@ first tensor factor.
   *Optimization of entanglement witnesses*, Theorem 3,
   arXiv:quant-ph/0005014v3.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 

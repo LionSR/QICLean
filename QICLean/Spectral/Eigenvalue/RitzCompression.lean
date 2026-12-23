@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
+module
+
+public import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 
 /-!
 # Rayleigh–Ritz extraction from an actual candidate space
@@ -16,6 +18,8 @@ an explicit hypothesis of this variational auxiliary to ALVV,
 arXiv:1602.08828v2, Figure `fig:algo1`, lines 1620–1643, and the last
 step of `t:alg1`, lines 1811–1817.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

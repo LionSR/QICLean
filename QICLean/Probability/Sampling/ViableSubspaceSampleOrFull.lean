@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
+module
+
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
 
 /-!
 # Sampling a viable space or retaining its whole dimension
@@ -28,6 +30,8 @@ It also contains the following results.
 * `Submodule.exists_measurable_randomSubspace_min_event`: a measurable success event for one actual
   Haar sample.
 -/
+
+@[expose] public section
 
 section ViableSubspaceSampleOrFull
 

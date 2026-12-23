@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
-import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Probability.PoissonWord.WeightedGrowth
-import QICLean.ManyBody.Dynamics.ChannelWord.Observables
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
+public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Probability.PoissonWord.WeightedGrowth
+public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Actual channel-family weighted rows on a finite lattice domain
@@ -31,6 +33,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*,
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3

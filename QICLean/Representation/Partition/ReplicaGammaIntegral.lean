@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.GammaRatio
-import QICLean.Representation.Partition.Alternant
-import QICLean.Representation.Partition.ReplicaWeight
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.RingTheory.Polynomial.Pochhammer
+module
+
+public import QICLean.Analysis.Real.GammaRatio
+public import QICLean.Representation.Partition.Alternant
+public import QICLean.Representation.Partition.ReplicaWeight
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-!
 # The gamma integral of the replica metrics
@@ -42,6 +44,8 @@ The proofs are written from the paper and the standard theory; no Lean source wa
 * `Partition.alternant_shiftedPart_zero` — `a_δ(y) = ε_d V(y)` with `ε_d = ±1`.
 * `Partition.integral_alternant_mul_alternant` — **the gamma integral**.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Finset Real Matrix Polynomial
 

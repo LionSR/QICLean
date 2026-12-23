@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Parallel
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # Layers of permutations of qudits
@@ -26,6 +28,8 @@ every other site, the layer of these gates on the cells has the one Kraus operat
 * `QuantumCircuit.kraus_ofCells_permGate` — a layer of permutation gates is the site
   permutation operator.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

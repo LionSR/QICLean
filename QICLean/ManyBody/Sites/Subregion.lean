@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Placement into a larger region
@@ -47,6 +49,8 @@ needs a reference configuration.
   algebras of TNLean's `SpinChain.localInclusion` (`QCA/LocalAlgebra`, at commit
   `414a18fb88`).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator

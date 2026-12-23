@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Channel.Convexity.OperatorJensenAux
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Channel.Convexity.OperatorJensenAux
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Integral assembly for operator Jensen inequalities
@@ -15,6 +17,8 @@ not just the measures representing real powers. Integrability is required at bot
 matrices; no finiteness assumption on the measure is imposed. This is a prerequisite
 for the general theorem, not a characterization of operator-convex functions.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix ComplexOrder MatrixOrder

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Topology.Order.Compact
+module
+
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Topology.Order.Compact
 
 /-!
 # Integer rows of sampled template polygons
@@ -25,6 +27,8 @@ Lemma 9.4 (`scanner:templates`), `08-scanner.tex`, lines 571–629, at
 
 Original formalization from the mathematical manuscript. No upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open ManyBody (ambientDilation mem_ambientDilation_iff)

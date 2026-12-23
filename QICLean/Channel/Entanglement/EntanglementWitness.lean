@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Entanglement.SchmidtNumberCompact
-import Mathlib.Analysis.LocallyConvex.Separation
+module
+
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Channel.Entanglement.SchmidtNumberCompact
 
 /-!
 # Entanglement witnesses from a separating hyperplane
@@ -61,6 +64,8 @@ expectation nonnegative.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Section 3.2, the *Detecting entanglement* paragraph, Proposition 3.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix

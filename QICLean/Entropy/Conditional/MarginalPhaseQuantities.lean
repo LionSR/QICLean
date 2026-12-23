@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.PartialTrace.MarginalPhaseFaithful
-import QICLean.Channel.PartialTrace.PartialTraceDomination
-import QICLean.Analysis.Order.SuperoperatorResolvent
-import QICLean.Entropy.VonNeumann.Entropy
+module
+
+public import QICLean.Channel.PartialTrace.MarginalPhaseFaithful
+public import QICLean.Channel.PartialTrace.PartialTraceDomination
+public import QICLean.Analysis.Order.SuperoperatorResolvent
+public import QICLean.Entropy.VonNeumann.Entropy
 
 /-!
 # The three scalar inputs of the marginal-phase comparison
@@ -28,6 +30,8 @@ For the resolvent compression of a faithful state `ρ` on `x (U F)` with `tr ρ 
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 380–400.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

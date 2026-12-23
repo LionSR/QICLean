@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Sets
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Sets
 
 /-!
 # The compressed site family and physical regions
@@ -21,6 +23,8 @@ reference to a state, spectral selection, or marginal.
   September 24, 2026, `07-comparators.tex`, lines 240–247 and 283–308,
   revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u
 

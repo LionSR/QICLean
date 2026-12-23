@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Perturbation.GapPerturbation
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Tactic.Linarith
+module
+
+public import QICLean.Spectral.Perturbation.GapPerturbation
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Sylvester estimates from separated quadratic forms
@@ -17,6 +19,8 @@ map proves the estimate, including zero maps and zero-dimensional spaces.
 These are supporting results for ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines873–886, and the proof of `t:ais`, lines1010–1024.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.PSDConeFace
-import QICLean.Channel.Schwarz.Closure
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
-import QICLean.Channel.Semigroup.Basic
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+module
+
+public import QICLean.Analysis.Support.PSDConeFace
+public import QICLean.Channel.Schwarz.Closure
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
+public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 
 /-!
 # Rank under injective positive maps and projected channel semigroups
@@ -30,6 +32,8 @@ Moved and adapted from TNLean:
   `2b86a9d32f` (Apache-2.0; tensor-level wrapper omitted and existing `QICLean`
   semigroup lemmas reused).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Analysis.Support.Compression
-import QICLean.Analysis.Support.MarginalSupport
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Analysis.Support.Compression
+public import QICLean.Analysis.Support.MarginalSupport
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 
 /-!
 # Restriction to the support of a stationary positive matrix
@@ -33,6 +35,8 @@ in Wolf's subsequent fixed-space reduction.
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1241--1258 and
   1306--1336, especially Eqs. (6.51)--(6.52).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder BigOperators
 open Matrix

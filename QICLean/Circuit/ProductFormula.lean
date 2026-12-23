@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Parallel
-import QICLean.Circuit.Core.LightCone
-import QICLean.Analysis.Exponential.HermitianProductFormula
-import QICLean.Algebra.Combinatorics.OverlapGraph
+module
+
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.Circuit.Core.LightCone
+public import QICLean.Analysis.Exponential.HermitianProductFormula
+public import QICLean.Algebra.Combinatorics.OverlapGraph
 
 /-!
 # Product-formula circuits
@@ -56,6 +58,8 @@ neighbourhood of `R` (`localFamilyInside`).
 * `QuantumCircuit.dual_trotterCircuit_eq_restrict`,
   `QuantumCircuit.norm_dual_trotterCircuit_sub_le_restrict` — only the light cone matters.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody ProductFormula SpectralFilter SimpleGraph
 open scoped Matrix.Norms.L2Operator

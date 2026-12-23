@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
-import QICLean.ManyBody.Replica.Metric.StarFunction
-import QICLean.Representation.Coherent.Symbol
-import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
-import Mathlib.Topology.ContinuousMap.Weierstrass
+module
+
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
+public import QICLean.ManyBody.Replica.Metric.StarFunction
+public import QICLean.Representation.Coherent.Symbol
+public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
+public import Mathlib.Topology.ContinuousMap.Weierstrass
 
 /-!
 # The coherent symbol of the similarity transform
@@ -42,6 +44,8 @@ one-copy side (lines 813–826). This file assembles these steps into
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 615–638 and 663–836.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Polynomial Filter Entropy
 open scoped Matrix.Norms.L2Operator ComplexOrder

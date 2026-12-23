@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Representation.Permutation.CommutantDimension
-import QICLean.Entropy.Typical.IidSurprisal
-import QICLean.Representation.Replica.PermutationCovariance
-import QICLean.Analysis.Real.StretchedExponentialSummability
-import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Entropy.Typical.IidSurprisal
+public import QICLean.Representation.Replica.PermutationCovariance
+public import QICLean.Analysis.Real.StretchedExponentialSummability
+public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Entropy windows for the actual Schur labels
@@ -24,6 +26,8 @@ same label distribution, including density matrices with a kernel.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Original joint spectral selection and actual independent-copy label sequence supporting

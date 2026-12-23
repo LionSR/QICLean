@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.TransferMatrix.Basic
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Singular value decompositions for (transfer) matrices
@@ -43,6 +45,8 @@ values need corresponding refinements.
   transfer matrices of linear channel super-operators.
 
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix

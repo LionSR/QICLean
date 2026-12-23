@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import QICLean.Analysis.Projection.CoordinateRangeProjector
+module
+
+public import QICLean.ManyBody.Sites.Placement.RegionPlacement
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Subspaces supported on a region
@@ -17,6 +19,8 @@ These are the cylinders used in the orthogonalization argument of the polynomial
 PEPS approximation manuscript, `03-patches.tex`, lines 563–603 at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix (coordinateRangeProjector coordinateRangeProjector_isStarProjection
   eq_coordinateRangeProjector_of_range range_coordinateRangeProjector)

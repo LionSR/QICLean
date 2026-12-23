@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Linear
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import QICLean.Init.Irreducible
 
 /-!
 # Scalar exponential divided differences
@@ -36,6 +39,8 @@ This file evaluates the first- and second-order scalar Duhamel integrals for com
 * F. Kraus, *Über konvexe Matrixfunktionen*, Math. Z. 41 (1936), 18–42.
 * R. Bhatia, *Matrix Analysis*, Springer (1997), Chapter V.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric Real Set Topology
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Schwarz.Closure
-import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Schwarz.Closure
+public import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
 
 /-!
 # Rigidity and rank bounds for roots of irreducible positive maps
@@ -27,6 +29,8 @@ Adapted from TNLean:
 * `TNLean/MPS/Periodic/Symmetry/RefinementFromUnitalTransfer.lean` at commit
   `169bdf72b9` (Apache-2.0; tensor-level wrapper omitted).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.WordSpan
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import QICLean.Kraus.WordSpan
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Cumulative spans of words in a finite Kraus family
@@ -20,6 +22,8 @@ Sanz, Pérez-García, Wolf, and Cirac, arXiv:0909.5347, equation (1). The spaces
 `Kraus.cumulativeSpan` are the cumulative spaces $T_n$ used in the proof of
 Lemma 1.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

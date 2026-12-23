@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Analysis.Real.LogPowerAbsorption
-import QICLean.Circuit.Compile.DilationOutput
-import QICLean.Circuit.Compile.PortLightCone
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Approximate
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Analysis.Real.LogPowerAbsorption
+public import QICLean.Circuit.Compile.DilationOutput
+public import QICLean.Circuit.Compile.PortLightCone
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Approximate
 
 /-!
 # Depth lower bounds and unbounded-dimension sharpness on port geometries
@@ -36,6 +38,8 @@ enlarged-site preparation of the `B`-dimensional Bell pair `bellState N B` prove
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, Supplemental Material, proof of Proposition 2,
   p. 8, and main text, paragraph "Phases of matter".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology
 open scoped BigOperators InnerProductSpace

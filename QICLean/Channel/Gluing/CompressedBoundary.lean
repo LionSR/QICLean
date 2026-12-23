@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Gluing.BoundaryGluing
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import Mathlib.LinearAlgebra.Matrix.Bilinear
+module
+
+public import QICLean.Channel.Gluing.BoundaryGluing
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Compressed boundary marginal map and program perturbation
@@ -36,6 +38,8 @@ density-matrix optimization programs, independent of the ambient dimension of `a
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundaryState/FiniteBoundarySelection.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
 

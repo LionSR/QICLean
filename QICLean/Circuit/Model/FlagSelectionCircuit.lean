@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerSandwich
-import QICLean.Channel.Entanglement.DistillationNonadditivity
-import QICLean.Circuit.Model.BipartiteCircuit
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerSandwich
+public import QICLean.Channel.Entanglement.DistillationNonadditivity
+public import QICLean.Circuit.Model.BipartiteCircuit
 
 /-!
 # Two-copy flag-01 local measurement and heralded LOCC extraction circuit
@@ -75,6 +77,8 @@ used for asymptotic rate transfer in
   `QuantumCircuit.toSeparableOperation_map_flag01ExtractOrFallback_branch01` —
   branchwise channel identities for multi-pair flag selection.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody QuantumInfo
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Gap.CodimensionOneGap
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Spectral.Projection.ExponentialDrop
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Spectral.Gap.CodimensionOneGap
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Spectral.Projection.ExponentialDrop
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+public import QICLean.Analysis.Projection.DetectabilityLemma
 
 /-!
 # Gap of a sum of three commuting positive operators after exterior clipping
@@ -39,6 +41,8 @@ of AKLV enters only when they are applied to the blocks of a chain Hamiltonian.
 Moved from TNLean, `TNLean/MPS/AreaLaw/ChebyshevAGSP/{HighEnergyMass,ProjectionEnergy,
 LowSpectrumGap}.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator InnerProductSpace
 

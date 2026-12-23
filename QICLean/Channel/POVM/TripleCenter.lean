@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.ProbabilityTripleCenter
-import QICLean.Channel.POVM.TraceMemory
-import QICLean.Channel.TraceNormContractivity
+module
+
+public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
+public import QICLean.Channel.POVM.TraceMemory
+public import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Optimal replacement for three-outcome measurement readout
@@ -16,6 +18,8 @@ The centers range over all output density matrices or all output matrices,
 respectively. The error is measured in the unhalved trace norm; no reference
 system is included.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix MatrixOrder

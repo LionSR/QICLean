@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Basic
-import QICLean.Channel.Semigroup.Basic
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import QICLean.Channel.Semigroup.LindbladForm.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Semigroup.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Lindblad Form — Trace-preserving semigroups and trace-annihilating generators
@@ -19,6 +21,8 @@ trace-preserving semigroups.
 * `isTracePreservingMap_expSemigroup_of_isTraceAnnihilating` — TA → TP semigroup.
 * `isTraceAnnihilating_of_isTracePreservingMap_semigroup` — TP semigroup → TA.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix TNLean

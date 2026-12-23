@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import QICLean.Analysis.Optimization.QuantumNeymanPearson
-import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
+module
+
+public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+public import QICLean.Analysis.Optimization.QuantumNeymanPearson
+public import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
 
 /-!
 # Finite-copy quantum Chernoff bounds
@@ -22,6 +24,8 @@ lines 548–590 and 660–665. The matching asymptotic converse and exact rate
 equality are proved in `QICLean/Channel/Positive/QuantumChernoffConverse.lean`
 (resolving `docs/paper-gaps/wolf_ch8_chernoff_asymptotics.tex`).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

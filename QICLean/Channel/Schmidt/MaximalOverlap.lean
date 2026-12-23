@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Algebra.PartialTrace
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Spectrum
+module
+
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Maximal overlap with a fixed Schmidt rank
@@ -52,6 +54,8 @@ bound.
 * [K. Fan, *On a theorem of Weyl concerning eigenvalues of linear
   transformations*][Fan1949Theorem]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

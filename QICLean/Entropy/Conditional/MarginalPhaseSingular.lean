@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MarginalPhaseLimit
-import QICLean.Entropy.Conditional.ConditionalEntropy
+module
+
+public import QICLean.Entropy.Conditional.MarginalPhaseLimit
+public import QICLean.Entropy.Conditional.ConditionalEntropy
 
 /-!
 # The marginal-phase comparison for arbitrary states
@@ -29,6 +31,8 @@ scalars, and the support inclusions make the kernel parts vanish in the limit.
   (`lem:conditional-phases`), `04-conditional.tex`, lines 321–339; singular case of the
   proof, lines 456–478.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix Kronecker ComplexOrder MatrixOrder

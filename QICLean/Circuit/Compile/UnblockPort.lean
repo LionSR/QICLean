@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Compile.QCccPort
-import QICLean.Circuit.Compile.UnblockPortGate
-import QICLean.Circuit.Core.Coarsen
+module
+
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Compile.QCccPort
+public import QICLean.Circuit.Compile.UnblockPortGate
+public import QICLean.Circuit.Core.Coarsen
 
 /-!
 # Direct physical-port unblocking of blocked layers and bounded protocols
@@ -25,6 +27,8 @@ Direct compilation of full `q`-blocked layers and multi-layer `B`-bounded depth-
 Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`,
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

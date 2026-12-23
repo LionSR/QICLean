@@ -8,8 +8,10 @@ These are original integration proofs of the cited mathematical argument. No Ope
 proof text is copied or adapted here. The imported Gaussian construction retains its explicit
 source and modification notices in Basic.lean and Covariance.lean.
 -/
-import QICLean.Probability.Gaussian.SourceError
-import Mathlib.MeasureTheory.Constructions.Pi
+module
+
+public import QICLean.Probability.Gaussian.SourceError
+public import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
 # One global Gaussian law for positions and branch labels
@@ -28,6 +30,8 @@ OpenAI/math revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 The branch selector is fixed before sampling. Actual circuit expansion, branch identification,
 and tensor-network assembly remain separate statements.
 -/
+
+@[expose] public section
 
 noncomputable section
 

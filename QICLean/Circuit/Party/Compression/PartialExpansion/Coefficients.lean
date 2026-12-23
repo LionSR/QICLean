@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 
 /-!
 # The coefficients of a partial expansion
@@ -38,6 +40,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceChoiceCost.lean`,
 (Apache-2.0). Changes: the frame case is stated on `PartyCircuit.frame`; the swap case is gone;
 a case for local operations at every party is added.
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate
 

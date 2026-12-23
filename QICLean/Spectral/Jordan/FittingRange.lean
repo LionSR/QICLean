@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Jordan.FittingDecomposition
+module
 
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Spectral.Jordan.FittingDecomposition
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Fitting decomposition and stabilized matrix ranges
@@ -14,6 +16,8 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 This module collects finite-dimensional complex linear-algebra facts about the nilpotent
 Fitting summand, the stabilized range of an endomorphism, and injectivity on that range.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Module

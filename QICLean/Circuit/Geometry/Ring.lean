@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Hom
-import QICLean.ManyBody.Sites.Lattice.Ring
+module
+
+public import QICLean.Circuit.Geometry.Hom
+public import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # The ring geometry
@@ -35,6 +37,8 @@ Adapted from TNLean at commit `e41c3b6371c44bcecb7004d78ff5ec11ae2282f3` (Apache
 * `QuantumCircuit.Geometry.iterate_neighbourhood_ring` — the `r`-fold neighbourhood of the ring
   is the neighbourhood of radius `r` in the cycle graph.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

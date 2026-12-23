@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.InvariantBlocks
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.Order.FiniteKroneckerOrder
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.Positive.TransposeDepolarizingProjective
+module
+
+public import QICLean.Algebra.Matrix.InvariantBlocks
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Order.FiniteKroneckerOrder
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import QICLean.Channel.Positive.TransposeDepolarizingProjective
 
 /-!
 # Parallel symmetric transpose-depolarizing maps
@@ -16,6 +18,8 @@ The tensor product of two symmetric transpose-depolarizing maps has an
 order sandwich on all joint density inputs, not only product inputs.
 The expansion uses the two transposed marginals and the full transpose.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal Kronecker MatrixOrder
 

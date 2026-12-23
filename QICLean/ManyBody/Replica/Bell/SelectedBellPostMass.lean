@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
-import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
-import QICLean.Analysis.Isometry.IsometricDomainExtension
+module
+
+public import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
+public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
 
 /-!
 # The literal auxiliary-sector mass after selected Bell insertion
@@ -19,6 +21,8 @@ theorem. It makes no label choice and assumes no lower mass estimate.
 Source: OpenAI area-law manuscript, `07-comparators.tex`, lines 255--290
 and 383--404, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators Matrix Kronecker ComplexOrder

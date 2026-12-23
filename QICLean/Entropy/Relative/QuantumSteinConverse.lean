@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import QICLean.Channel.Positive.QuantumChernoff
-import QICLean.Channel.Schwarz.PetzOverlapReverse
-import QICLean.Entropy.Relative.Relations
-import QICLean.Entropy.Relative.TensorAdditivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import QICLean.Channel.Positive.QuantumChernoff
+public import QICLean.Channel.Schwarz.PetzOverlapReverse
+public import QICLean.Entropy.Relative.Relations
+public import QICLean.Entropy.Relative.TensorAdditivity
 
 /-!
 # Quantum Stein converse and error functional
@@ -55,6 +57,8 @@ no support restriction. See
 * `Matrix.quantumSteinError_ge_exp_sub` — finite-copy converse (Wolf Eqs. 8.51–8.53).
 * `Matrix.exists_quantumSteinError_ge_exp` — asymptotic Stein converse.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Topology Matrix.Norms.L2Operator
 open Filter

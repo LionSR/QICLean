@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.SemidefiniteProgram
-import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+module
+
+public import QICLean.Analysis.Optimization.SemidefiniteProgram
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Right matrix variance and best scalar approximation
@@ -22,6 +24,8 @@ The proof uses the variation toward a second density matrix and does not
 require normality or a pre-existing minimax theorem. It does not assert pure-state
 attainment of the variance optimum.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

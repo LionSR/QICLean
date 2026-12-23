@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Subspace
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Subspace
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Martingale differences of nested ground-space projections
@@ -34,6 +36,8 @@ v=\sum_{n=0}^{N-1}E_nv,
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/DifferenceProjections.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 

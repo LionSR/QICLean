@@ -2,8 +2,10 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Analysis.Optimization.JungRadius
-import QICLean.Channel.POVM.TraceMemory
+module
+
+public import QICLean.Analysis.Optimization.JungRadius
+public import QICLean.Channel.POVM.TraceMemory
 
 /-!
 # Density replacement centers for finite measurement readout
@@ -14,6 +16,8 @@ An arbitrary, possibly non-Hermitian center has radius at least half the
 output diameter, so insisting on a density matrix costs at most a factor
 2(1-1/n). These assertions concern ordinary inputs without a reference.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix MatrixOrder

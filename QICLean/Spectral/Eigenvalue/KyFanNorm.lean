@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Matrix.PosDef
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Matrix.PosDef
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Sum of the largest eigenvalues of a Hermitian matrix (Ky Fan's principle)
@@ -72,6 +74,8 @@ maximum principle for `k < card n`.
   Lemma 3.1][Wolf2012QChannels]
 * [R. Bhatia, *Matrix Analysis*][bhatia1997]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

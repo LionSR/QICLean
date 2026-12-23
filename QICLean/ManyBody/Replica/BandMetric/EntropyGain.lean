@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.ManyBody.Replica.Symbol.CoherentLog
-import QICLean.ManyBody.Replica.BandMetric.Prerequisites
-import QICLean.ManyBody.Replica.BandMetric.States
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.ManyBody.Replica.Symbol.CoherentLog
+public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
+public import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # The entropy-gain lower bound of the transport estimate
@@ -35,6 +37,8 @@ Proof outline:
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set Filter PermutationRepresentation Entropy

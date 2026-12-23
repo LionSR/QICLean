@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Interaction chains reaching a specified site
@@ -23,6 +25,8 @@ Independently written from OpenAI, *A two-dimensional area law from a global spe
 September 24, 2026, Lemma 4.1, lines 96–113 in `03-quasilocal.tex`, at immutable source
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. No upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

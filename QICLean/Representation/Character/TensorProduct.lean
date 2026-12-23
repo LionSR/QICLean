@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Coevaluation
-import Mathlib.LinearAlgebra.Contraction
-import Mathlib.RingTheory.SimpleModule.Rank
-import QICLean.Representation.Character.Delta
+module
+
+public import Mathlib.LinearAlgebra.Coevaluation
+public import Mathlib.LinearAlgebra.Contraction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RingTheory.SimpleModule.Rank
+public import QICLean.Representation.Character.Delta
 
 /-!
 # Tensor products of semi-regular representations and the invariant coevaluation vector
@@ -45,6 +48,8 @@ Moved from TNLean, `TNLean/Algebra/RepresentationTensorProduct.lean` at commit `
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 universe u
 

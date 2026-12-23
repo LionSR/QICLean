@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Diagonal weighted Gram reflection rigidity in \(M_3(\mathbb{C})\)
@@ -45,6 +47,8 @@ Gram reflection lemmas consumed by `ConfusabilityGramDiagonalRigidity.lean` and
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

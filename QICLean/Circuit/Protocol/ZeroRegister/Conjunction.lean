@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Sites.Support
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Sites.Support
 
 /-!
 # Reversible conjunction of zero tests
@@ -47,6 +49,8 @@ counts of the steps and of the whole network are not restated here.
 * `QuantumCircuit.permMatrix_zeroConjunctionStep_mem_supportedOperators`,
   `QuantumCircuit.card_zeroConjunctionStepSites_le` — a step acts on at most three sites.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
-import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
-import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
-import QICLean.Analysis.Parameter.RoughLowerCoefficient
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
+public import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
+public import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
+public import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+public import QICLean.Analysis.Parameter.RoughLowerCoefficient
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 # An explicit rough lower norm bound in the original physical coordinates
@@ -32,6 +34,8 @@ It also contains the following results.
   `Matrix.exists_replicaMetric_symProj_bandProduct_rough_lower_norm_three`: the rough lower
   comparison at fixed total band weight.
 -/
+
+@[expose] public section
 
 section RegionalRoughLowerNorm
 

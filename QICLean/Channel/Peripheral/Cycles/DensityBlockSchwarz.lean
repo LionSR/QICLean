@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Cycles.DensityBlockFacePermutation
-import QICLean.Channel.Peripheral.Cycles.MatchedBlockEndomorphism
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Channel.Peripheral.Asymptotic.PositiveInverse
+module
+
+public import QICLean.Channel.Peripheral.Cycles.DensityBlockFacePermutation
+public import QICLean.Channel.Peripheral.Cycles.MatchedBlockEndomorphism
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Channel.Peripheral.Asymptotic.PositiveInverse
 
 /-!
 # Schwarz inequalities on Wolf's matched density blocks
@@ -31,6 +33,8 @@ It also contains the following results.
 * `Matrix.DirectSumFacePermutation.exists_reindexedUnitaryBlockAction`,
   `IsPositiveMap.exists_wolfTheorem616`: structure of cycles (Wolf Theorem 6.16).
 -/
+
+@[expose] public section
 
 section DensityBlockSchwarz
 

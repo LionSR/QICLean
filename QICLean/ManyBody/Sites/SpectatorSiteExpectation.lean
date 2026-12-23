@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.SiteOscillation
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.ManyBody.Sites.SiteOscillation
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Site expectations with an untouched spectator
@@ -58,6 +60,8 @@ change to the statements.
   `QuantumCircuit.siteOscillation_le_support_indicator` — operators supported on the retained
   sites.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
-import Mathlib.Analysis.CStarAlgebra.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.ManyBody.Sites.Support
+public import Mathlib.Analysis.CStarAlgebra.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Site oscillation with a finite spectator
@@ -29,6 +31,8 @@ algebra at `y`. These facts apply uniformly in the spectator dimension.
 Moved from TNLean, `TNLean/Circuit/SiteOscillation.lean` at commit `49b78ed821` (Apache-2.0),
 with no change to the statements.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator

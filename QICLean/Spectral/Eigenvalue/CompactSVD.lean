@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.Irreducible
 
 /-!
 # Compact singular-value decomposition
@@ -38,6 +41,8 @@ spectral-decomposition argument used for the Schmidt decomposition in
 
 * [arXiv:1703.09188, `II_SVD`, `eq:sf-svd`, and `YZ=1`, lines 461--508]
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace ComplexOrder
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Coarsen
-import QICLean.Circuit.Party.Syntax.Frame
+module
+
+public import QICLean.Circuit.Party.Syntax.Coarsen
+public import QICLean.Circuit.Party.Syntax.Frame
 
 /-!
 # Words on the parties of a cell, run inside all parties
@@ -32,6 +34,8 @@ the bases (`cellEquiv`). Its operator is the operator of the word placed on `D`
   operation on the parties of a cell acts as the identity on the other parties).
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -41,13 +45,13 @@ variable {P : Type} [Fintype P] [DecidableEq P] (D : Finset P)
 
 omit [Fintype P] in
 /-- A site of the block of `p` along the inclusion of `D` is the site `p`. -/
-private theorem val_eq_of_mem_block {p : P}
+theorem val_eq_of_mem_block {p : P}
     (w : {w // w ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) : w.val.val = p :=
   Finset.mem_singleton.mp (Finset.mem_filter.mp w.property).2
 
 omit [Fintype P] in
 /-- The site `p ∈ D` lies in its own block along the inclusion of `D`. -/
-private theorem mem_block {p : P} (h : p ∈ D) :
+theorem mem_block {p : P} (h : p ∈ D) :
     (⟨p, h⟩ : ↥D) ∈ blockPreimage (Subtype.val : ↥D → P) {p} := by
   simp
 

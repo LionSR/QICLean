@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Chain
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Chain
 
 /-!
 # Existence of an optimal nested product of filters
@@ -28,6 +30,8 @@ it is nonempty, so the norm `‖L_{m-1} ⋯ L_0 Ω‖` attains its maximum over 
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

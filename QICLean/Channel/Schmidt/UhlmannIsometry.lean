@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.TraceInequality.RootFidelity
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.TraceInequality.RootFidelity
+public import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Uhlmann's theorem in isometry form
@@ -44,6 +46,8 @@ of the trace norm by a unitary, `Matrix.exists_mem_unitaryGroup_trace_eq_rootFid
 * A. Uhlmann, *The "transition probability" in the state space of a ∗-algebra*,
   Rep. Math. Phys. 9 (1976), Sections 2 and 5.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 

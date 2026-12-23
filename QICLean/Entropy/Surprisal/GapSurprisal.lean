@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.BipartiteDecomposition
-import QICLean.Channel.Schmidt.SchmidtTilt
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import QICLean.Analysis.Norm.BipartiteDecomposition
+public import QICLean.Channel.Schmidt.SchmidtTilt
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Marginal surprisal moments under a global spectral gap, in Schmidt coordinates
@@ -42,6 +44,8 @@ energy with the global gap to obtain `(1 - K u²) M(u) ≤ M(u/2)²` with
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate ComplexOrder Kronecker Matrix.Norms.L2Operator

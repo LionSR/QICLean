@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.WordSpan
-import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.WordSpan
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 
 /-!
 # Positive-definite Choi matrices and Choi rank of finite Kraus-map iterates
@@ -30,6 +32,8 @@ the dimension of the span of its Kraus operators (the exact one-letter word span
   `Channel.choiRank_mapLM_eq_finrank_wordSpan_one` identify the Choi rank with
   the dimension of the one-letter Kraus span.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

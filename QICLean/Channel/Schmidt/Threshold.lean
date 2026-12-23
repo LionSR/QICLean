@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.Trimming
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import QICLean.Channel.Schmidt.Trimming
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Trimming a bipartite vector at a threshold on its Schmidt coefficients
@@ -48,6 +50,8 @@ This file proves the facts about one such projection that the proof of Lemma `le
   energy eigenstates in 1D*, arXiv:1602.08828v2, `local_alg_arxiv_v2.tex`: Definition
   `def:trimming`, lines 642–656; Lemma `lem:trimming` and its proof, lines 660–697.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # The expectation onto a region
@@ -58,6 +60,8 @@ in the proofs of `ManyBody.regionExpectation_one` and `ManyBody.trace_regionExpe
   there for one local dimension `q`; its properties as a conditional expectation are stated
   in lines 27–29.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

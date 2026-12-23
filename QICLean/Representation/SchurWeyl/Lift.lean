@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Labels
+module
+
+public import QICLean.Representation.SchurWeyl.Labels
 
 /-!
 # The labels occurring in `(ℂ^q)^{⊗k}`
@@ -24,6 +26,8 @@ the highest weight of the multiplicity space of `λ` is `λ`.
 * `TensorPower.shape_eq_labelShape` — the highest weight of `V_λ` is `λ`.
 * `TensorPower.labelProj_ne_zero_iff` — the same statement for the label projectors.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

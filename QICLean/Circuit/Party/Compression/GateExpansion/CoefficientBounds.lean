@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Basic
+module
+
+public import QICLean.Circuit.Party.Original.Basic
 
 /-!
 # Coefficient sums from termwise bounds on the gate expansions
@@ -33,6 +35,8 @@ enters.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, item 3, `04-compression.tex`,
   lines 143–147, and its use at lines 175–178, 199–208 and 590–598.
 -/
+
+@[expose] public section
 
 open scoped NNReal
 

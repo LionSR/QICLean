@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
 
 /-!
 # Density tests for amplified adjoint-preserving maps
@@ -22,6 +24,8 @@ Information*, Lemma 3.50 and Theorem 3.51. We prove equivalence of uniform
 bounds over all finite reference dimensions. Stabilization at the input
 dimension is a separate step.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

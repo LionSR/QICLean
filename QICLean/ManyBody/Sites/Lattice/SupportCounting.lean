@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Plane
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Counting interaction supports and their weights
@@ -57,6 +59,8 @@ written `↥Λ` and its configurations `↥Λ → Fin q`, without the abbreviati
   Section 2, `01-preliminaries.tex`, `eq:ball-count` and the multiplicity bound after it, and
   Section 4, `03-quasilocal.tex`, `eq:quasilocal-budget`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

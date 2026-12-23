@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordAppend
-import Mathlib.MeasureTheory.Measure.Prod
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
+public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
 # Time composition of Poissonized finite words
@@ -17,6 +19,8 @@ This is a time-composition property of the explicit word measures used in the
 amplification source, `09-amplification.tex`, lines 49–54. It does not construct
 event times, a process with independent increments, or a coupling of paths.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal Nat

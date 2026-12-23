@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PreparedGate
+module
+
+public import QICLean.Circuit.Party.Source.PreparedGate
 
 /-!
 # Gate and source positions of a source circuit
@@ -43,6 +45,8 @@ the slot bases of its gate), with their dimensions `SourceCircuit.sourceDims`.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 233–267 and 342–381.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party
 

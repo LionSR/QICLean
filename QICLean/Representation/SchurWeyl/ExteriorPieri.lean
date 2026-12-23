@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Representation.TensorPower.SplitCopies
-import QICLean.Representation.SchurWeyl.BranchingPieri
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Representation.TensorPower.SplitCopies
+public import QICLean.Representation.SchurWeyl.BranchingPieri
 
 /-!
 # Highest-weight vectors in `V_μ ⊗ Λ^r ℂ^q`
@@ -35,6 +37,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `TensorPower.pieriRank_le_one_and` — the multiplicity of `λ` in `V_μ ⊗ Λ^r` is at most one,
   and nonzero only for `λ = μ + 1_S`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 

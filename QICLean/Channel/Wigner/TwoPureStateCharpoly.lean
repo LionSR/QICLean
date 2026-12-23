@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Channel.Wigner.ProjectivePureState
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Channel.Wigner.ProjectivePureState
 
 /-!
 # Characteristic polynomial of two pure states
@@ -25,6 +27,8 @@ see `docs/paper-gaps/wolf_ch01_two_pure_state_zero_multiplicities.tex` for the s
 * `Projectivization.charpoly_add_pureStateMatrix_fin_one`
 * `Projectivization.trace_pureStateMatrix_mul_eq_of_charpoly_add_eq`
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization Matrix
 open Polynomial

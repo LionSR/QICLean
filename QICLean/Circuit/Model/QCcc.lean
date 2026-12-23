@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyEncoding
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Model.Approximate
-import QICLean.Circuit.Model.Measurement
+module
+
+public import QICLean.Channel.KrausMap.KrausFamilyEncoding
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Model.Approximate
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # Source `QCcc` blocks, sequential site LOCC, and fixed-block asymptotic phases
@@ -73,6 +75,8 @@ count required by the source's phase relation:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text, paragraphs "Quantum circuits and
   LOCC", "State transformations with QC and LOCC", and "Phases of matter".
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology ManyBody
 

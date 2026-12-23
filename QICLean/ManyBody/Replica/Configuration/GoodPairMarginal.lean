@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.JointDensity
+module
+
+public import QICLean.ManyBody.Replica.Configuration.JointDensity
 
 /-!
 # The common density on both good physical and auxiliary regions
@@ -26,6 +28,9 @@ the good copies; no ordering property is used.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
+
 open scoped BigOperators Matrix Kronecker
 namespace Matrix
 

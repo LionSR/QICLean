@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.ManyBody.Sites.SupportedDecomposition
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.ManyBody.Sites.SupportedDecomposition
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Operator Schmidt rank from designated supports
@@ -33,6 +35,8 @@ a spectral gap, positivity, or normalization is required here.
   `Matrix.operatorSchmidtRank_reindex_piEquivPiSubtypeProd_finset_le`: operator Schmidt rank across
   two finite partitions.
 -/
+
+@[expose] public section
 
 section OperatorSchmidtRank
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.PowerAmplification
-import QICLean.Channel.Entanglement.LocalTensorCopies
-import QICLean.Spectral.Projection.TwoForms
+module
+
+public import QICLean.Analysis.Order.PowerAmplification
+public import QICLean.Channel.Entanglement.LocalTensorCopies
+public import QICLean.Spectral.Projection.TwoForms
 
 /-!
 # Dimension-independent rank-one coherence bound for locally factorized maps
@@ -51,6 +53,8 @@ No general trace-norm or Schatten-norm machinery is used:
 * `QuantumInfo.rankOne_coherence_pow_four_le_of_smul` — same bound for any nonnegative
   real multiple `ρ = c • C(|u⟩⟨u|)`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

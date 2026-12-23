@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.TransferMatrix.Basic
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Analysis.Support.MarginalSupport
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Analysis.Support.MarginalSupport
 
 /-!
 # Lorentz normal form: filtering operations and doubly-stochastic maps
@@ -37,6 +39,8 @@ argument.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix Finset

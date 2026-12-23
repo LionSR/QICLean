@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.Spectral.Gap.PositiveGapUniqueness
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Ground spaces and spectral gaps
@@ -70,6 +72,8 @@ Mathlib's `Matrix.IsHermitian.mulVec_eigenvectorBasis`.
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, `00-introduction.tex`, lines 47–50 (`eq:global-gap`).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder

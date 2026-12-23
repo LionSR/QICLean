@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
-import QICLean.Circuit.Party.Source.LocalPartCoarsen
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+public import QICLean.Circuit.Party.Source.LocalPartCoarsen
 
 /-!
 # The exterior scalar of the expansion along all parties
@@ -49,6 +51,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/EmptyGateScalar.lean`,
 entry being the scalar, instead of as the scalar times the identity through a heterogeneous
 equality; the frame case is gone.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

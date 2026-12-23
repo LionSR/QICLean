@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
-import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
-import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+module
+
+public import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
+public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
 
 /-!
 # Interleaved operator-family application and collective trimming
@@ -56,6 +58,8 @@ in random sampling (`docs/paper-gaps/alvv16_random_sampling_net_count.tex`); and
   `Entropy.isCloseTo_prodExt_familyTrimIterate_of_tensor_decomposition_sharp`:
   deterministic viability contraction to \(1 / 400\) for `Ttilde` and \(3 / 200\) for `Graw`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace Matrix.Norms.L2Operator

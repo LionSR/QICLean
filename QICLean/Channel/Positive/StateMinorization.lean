@@ -2,10 +2,12 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Channel.Positive.TraceMemoryCoefficient
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Channel.TraceNormContractivity
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.TraceNormContractivity
 
 /-!
 # State-level Markov–Dobrushin minorization
@@ -20,6 +22,8 @@ Definition 2.5 and Proposition 2.6. State-level order corresponds to positivity
 of the residual map; complete positivity of the residual is a stronger
 condition and is not imposed here.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 open Finset

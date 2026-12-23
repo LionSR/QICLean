@@ -3,20 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Lean.Elab.Tactic.Omega
-import Mathlib.Data.Nat.Find
-import QICLean.Entropy.Classical.ProbabilityEntropy
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Data.Nat.Find
+public import QICLean.Entropy.Classical.ProbabilityEntropy
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Entropy from finite rank-tail bounds
@@ -45,6 +47,8 @@ low-rank approximations.
 Moved from TNLean, `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/LowDensityEntropy.lean` at
 commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

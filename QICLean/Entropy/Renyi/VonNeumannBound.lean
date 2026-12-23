@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Finite-order Rényi entropy and the von Neumann bound
@@ -33,6 +35,8 @@ a density matrix, the Rényi entropy of order `α > 1` is at most the von Neuman
 * `Matrix.PosSemidef.renyiEntropy_le_vonNeumannEntropy_of_one_lt`: the same for a positive
   semidefinite matrix of unit trace.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped ComplexOrder

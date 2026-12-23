@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Sites.SumSites
-import QICLean.ManyBody.Sites.PairSwap
+module
+
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Sites.SumSites
+public import QICLean.ManyBody.Sites.PairSwap
 
 /-!
 # Two replicas, and the exchange of two copies on the sites `V ⊕ V`
@@ -50,6 +52,8 @@ alphabet `α × α` here.
   2026, proof of Lemma 3.3 (`lem:reset`), `02-information.tex`, lines 355–365, 416–424 and
   513–524, and `05-frames.tex`, lines 516–520.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -189,12 +193,12 @@ theorem reindex_replicaPairEquiv_place (S : Finset V)
 /-! ### The relabelling of sites exchanging the replicas -/
 
 /-- The exchange of the two replicas at the sites of `R`. -/
-private def replicaSwapFun (R : Finset V) : V ⊕ V → V ⊕ V
+def replicaSwapFun (R : Finset V) : V ⊕ V → V ⊕ V
   | .inl v => if v ∈ R then .inr v else .inl v
   | .inr v => if v ∈ R then .inl v else .inr v
 
 omit [Fintype V] in
-private theorem replicaSwapFun_involutive (R : Finset V) :
+theorem replicaSwapFun_involutive (R : Finset V) :
     Function.Involutive (replicaSwapFun R) := by
   rintro (v | v) <;> by_cases hv : v ∈ R <;> simp [replicaSwapFun, hv]
 

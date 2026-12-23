@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Channel.Schmidt.Threshold
-import QICLean.Channel.Schmidt.TrimmingEnergy
-import QICLean.Channel.Schmidt.TrimmedWitness
-import QICLean.ManyBody.Entropy.Cut.CutEnvironment
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Channel.Schmidt.Threshold
+public import QICLean.Channel.Schmidt.TrimmingEnergy
+public import QICLean.Channel.Schmidt.TrimmedWitness
+public import QICLean.ManyBody.Entropy.Cut.CutEnvironment
 
 /-!
 # Trimming a viable subspace cut by cut
@@ -73,6 +75,8 @@ in the error is absorbed by rescaling `ξ`. Documented in
   energy eigenstates in 1D*, arXiv:1602.08828v2, `local_alg_arxiv_v2.tex`: Definition
   `def:trimming`, lines 642–656; Lemma `lem:trimming` and its proof, lines 660–697.
 -/
+
+@[expose] public section
 
 open Matrix Module
 open scoped InnerProductSpace ComplexOrder

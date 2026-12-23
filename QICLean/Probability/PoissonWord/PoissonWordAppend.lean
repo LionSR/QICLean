@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Set.Card
-import QICLean.Spectral.Gap.ContractionWordDecay
+module
+
+public import QICLean.Probability.PoissonWord.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Set.Card
+public import QICLean.Spectral.Gap.ContractionWordDecay
 
 /-!
 # Concatenation of finite words
@@ -21,6 +23,8 @@ It also contains the following results.
 * `Matrix.contractionWord_append`, `Matrix.contractionWord_word_append`: chronological products
   under word concatenation.
 -/
+
+@[expose] public section
 
 section PoissonWordAppend
 

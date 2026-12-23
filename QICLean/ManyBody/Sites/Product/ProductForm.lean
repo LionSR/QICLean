@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Matrix product form on a system of sites
@@ -37,6 +39,8 @@ is `Matrix.piKronecker` (TNLean's `piKronecker`). The supported-operator form us
 needed; TNLean's `apply_eq_apply_of_mem_supportedOperators` is
 `ManyBody.IsSupportedOn.apply_eq`.
 -/
+
+@[expose] public section
 
 open Matrix
 

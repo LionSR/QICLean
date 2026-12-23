@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionState
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.ManyBody.Sites.RegionExpectation
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.ManyBody.Sites.RegionExpectation
 
 /-!
 # Regional states under bijections of tensor factors
@@ -25,6 +27,8 @@ The induced permutation of configurations carries the operators supported on a r
 supported on the corresponding region (`reindex_siteConfigurationEquiv_mem_supportedOperators`)
 and commutes with the region expectation (`reindex_siteConfigurationEquiv_regionExpectation`).
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Analysis.TraceInequality.TracePurity
-import Mathlib.Algebra.Star.Subalgebra
+module
+
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Analysis.TraceInequality.TracePurity
+public import Mathlib.Algebra.Star.Subalgebra
 
 /-!
 # Multiplicative domains of abstract Schwarz maps
@@ -41,6 +43,8 @@ representation or complete-positivity hypothesis is imposed.
   `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164 and
   383--410.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

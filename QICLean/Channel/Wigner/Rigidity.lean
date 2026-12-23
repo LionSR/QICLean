@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Wigner.ProjectiveCarrierBridge
-import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import QICLean.Channel.Wigner.ProjectivePureState
-import QICLean.Channel.Wigner.TwoPureStateCharpoly
+module
+
+public import QICLean.Channel.Wigner.ProjectiveCarrierBridge
+public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+public import QICLean.Channel.Wigner.ProjectivePureState
+public import QICLean.Channel.Wigner.TwoPureStateCharpoly
 
 /-!
 # Wigner rigidity for finite-coordinate rays and pure-state matrices
@@ -25,6 +27,8 @@ It also contains the following results.
 * `Projectivization.exists_unitary_conj_or_transpose_of_preserves_hermitian_spectrum`:
   classification of Hermitian spectrum preservers.
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization Matrix
 

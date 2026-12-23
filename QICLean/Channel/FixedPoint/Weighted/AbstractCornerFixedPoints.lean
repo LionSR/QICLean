@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
-import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
-import QICLean.Algebra.StarSubalgebra.BlockForm
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
+public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # Support-corner fixed points for positive maps
@@ -46,6 +48,8 @@ the product back through the support isometry.
   Equation (6.61); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1423--1437.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

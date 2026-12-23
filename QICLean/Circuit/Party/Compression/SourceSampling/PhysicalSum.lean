@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
-import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
-import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+public import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
 
 /-!
 # Physical traces of sampled column contractions
@@ -18,6 +20,8 @@ basis. The finite sum retains the original weights of the endpoint choices.
 
 Source: polynomial-PEPS, Theorem 5.2, `04-compression.tex`, lines 565–588.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexConjugate

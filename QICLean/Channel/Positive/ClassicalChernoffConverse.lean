@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Classical finite-alphabet Chernoff converse
@@ -52,6 +54,8 @@ sufficiently large `N`.
 * Nussbaum & Szkoła (2009), *The Chernoff lower bound for symmetric quantum
   hypothesis testing*, Ann. Statist. 37(2), 1040–1057 (arXiv:quant-ph/0607216).
 -/
+
+@[expose] public section
 
 noncomputable section
 

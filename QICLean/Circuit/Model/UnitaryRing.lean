@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Unitary
+module
+
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Unitary circuits on the ring
@@ -37,6 +39,8 @@ In the namespace `QuantumCircuit`:
   `IsPreparedInDepth.dotProduct_mul_eq_of_isGraphSeparated` — vanishing connected correlations
   beyond ring distance `2T`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody SimpleGraph
 

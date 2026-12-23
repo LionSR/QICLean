@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-import QICLean.Spectral.LowEnergy.HierarchyLevels
+module
+
+public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
 
 /-!
 # Hierarchical energy bounds, closing-link windows, and fibre partitions
@@ -31,6 +33,8 @@ finite-dimensional complex matrices, with no lattice or chain coordinates:
 Moved from TNLean, `TNLean/MPS/AreaLaw/LocalSolution/{FinalStateEnergy,ClosingLink,
 PhysicalEnergy,HierarchyEdgePartition}.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator ComplexOrder InnerProductSpace
 

@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.ManyBody.Entropy.Filter.Prefix
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-import QICLean.Channel.Schmidt.AGSPGeometricTails
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.ManyBody.Entropy.Filter.Prefix
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+public import QICLean.Channel.Schmidt.AGSPGeometricTails
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Regional entropy under a favorable approximate-projection tradeoff
@@ -35,6 +36,8 @@ is needed for the coordinate transport.
 Also includes the merged declarations for:
 Entropy under a favorable approximate-projection tradeoff.
 -/
+
+@[expose] public section
 
 section AGSPFavorableEntropySection
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Measurement
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # GHZ-type states in constant depth with measurements
@@ -79,6 +81,8 @@ product vector `σ ↦ ∏ₛ vₛ(σₛ)`; the site `2n + r` is `finProdFinEqui
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 1 ("The GHZ and `W` states").
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -135,7 +139,7 @@ def withZeroAncillas (ψ : (Fin M → β) → ℂ) : (Fin (M * 2) → β) → �
   ψ (fun n ↦ x (finProdFinEquiv (n, 0))) * ∏ n, if x (finProdFinEquiv (n, 1)) = 0 then 1 else 0
 
 /-- The site `2n + r` of the system qudit `n` (`r = 0`) or of its ancilla (`r = 1`). -/
-private def site (n : Fin M) (r : Fin 2) : Fin (M * 2) :=
+def site (n : Fin M) (r : Fin 2) : Fin (M * 2) :=
   finProdFinEquiv (n, r)
 
 private theorem site_val (n : Fin M) (r : Fin 2) : (site n r).val = r.val + 2 * n.val :=
@@ -171,7 +175,7 @@ def ghzMeasured : Finset (Fin (M * 2)) :=
   (Finset.univ.filter fun n : Fin M ↦ n.val + 1 < M).image fun n ↦ finProdFinEquiv (n, 1)
 
 /-- The left sites `2n` of the cells `{2n, 2n + 1}` of the first layer, `n < M - 1`. -/
-private def firstCells : Finset (Fin (M * 2)) :=
+def firstCells : Finset (Fin (M * 2)) :=
   (Finset.univ.filter fun n : Fin M ↦ n.val + 1 < M).image fun n ↦ site n 0
 
 private theorem mem_firstCells {k : Fin (M * 2)} :
@@ -184,7 +188,7 @@ private theorem mem_ghzMeasured {k : Fin (M * 2)} :
 
 /-- The configurations of a region shifted at the target `t` by `f` of the value at the control
 `c`: the action `u ↦ u + f(u_c) e_t` of a controlled shift. -/
-private def addEquiv {S : Type} [DecidableEq S] {D : Finset S} (t c : {v // v ∈ D})
+def addEquiv {S : Type} [DecidableEq S] {D : Finset S} (t c : {v // v ∈ D})
     (htc : t ≠ c) (f : β → β) : Equiv.Perm (RegionConfig (fun _ : S ↦ β) D) where
   toFun u := Function.update u t (u t + f (u c))
   invFun u := Function.update u t (u t - f (u c))
@@ -296,7 +300,7 @@ private theorem cell_site_one (n : Fin M) (h : n.val + 1 < M) :
   rw [Geometry.ring_cell, site_one_add_one n h]
 
 omit [Fintype β] [DecidableEq β] [AddCommGroup β] in
-private theorem firstCells_pairwiseDisjoint :
+theorem firstCells_pairwiseDisjoint :
     ((firstCells : Finset (Fin (M * 2))) : Set (Fin (M * 2))).PairwiseDisjoint
       (Geometry.ring (M * 2)).cell := by
   intro k hk k' hk' hkk'
@@ -310,7 +314,7 @@ private theorem firstCells_pairwiseDisjoint :
   rcases hi with rfl | rfl <;> rcases hi' with h | h <;> exact hn (site_inj h).1
 
 omit [Fintype β] [DecidableEq β] [AddCommGroup β] in
-private theorem ghzMeasured_pairwiseDisjoint :
+theorem ghzMeasured_pairwiseDisjoint :
     ((ghzMeasured : Finset (Fin (M * 2))) : Set (Fin (M * 2))).PairwiseDisjoint
       (Geometry.ring (M * 2)).cell := by
   intro k hk k' hk' hkk'
@@ -328,51 +332,51 @@ private theorem ghzMeasured_pairwiseDisjoint :
   · exact hn (Fin.ext (by have := congrArg Fin.val (site_inj h).1; simp at this; omega))
 
 omit [Fintype β] [DecidableEq β] [AddCommGroup β] in
-private theorem finRotate_ne (k : Fin (M * 2)) : finRotate (M * 2) k ≠ k := by
+theorem finRotate_ne (k : Fin (M * 2)) : finRotate (M * 2) k ≠ k := by
   rw [finRotate_apply]
   exact add_one_ne_self k
 
 omit [Fintype β] [DecidableEq β] [AddCommGroup β] [NeZero M] in
-private theorem mem_cell_left (k : Fin (M * 2)) : k ∈ (Geometry.ring (M * 2)).cell k :=
+theorem mem_cell_left (k : Fin (M * 2)) : k ∈ (Geometry.ring (M * 2)).cell k :=
   Finset.mem_insert_self _ _
 
 omit [Fintype β] [DecidableEq β] [AddCommGroup β] [NeZero M] in
-private theorem mem_cell_right (k : Fin (M * 2)) :
+theorem mem_cell_right (k : Fin (M * 2)) :
     finRotate (M * 2) k ∈ (Geometry.ring (M * 2)).cell k :=
   Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
 
 /-- The controlled shift `|k⟩|a⟩ ↦ |k⟩|a + k⟩` of the first layer on the cell `{k, k + 1}`, as
 the permutation `u ↦ u - u_k e_{k+1}` of its configurations. -/
-private def firstShiftEquiv (k : Fin (M * 2)) :
+def firstShiftEquiv (k : Fin (M * 2)) :
     Equiv.Perm (RegionConfig (fun _ : Fin (M * 2) ↦ β) ((Geometry.ring (M * 2)).cell k)) :=
   addEquiv ⟨_, mem_cell_right k⟩ ⟨k, mem_cell_left k⟩
     (fun h ↦ finRotate_ne k (congrArg Subtype.val h)) Neg.neg
 
 /-- The controlled shift `|a⟩|k⟩ ↦ |a - k⟩|k⟩` of the second layer on the cell `{k, k + 1}`, as
 the permutation `u ↦ u + u_{k+1} e_k` of its configurations. -/
-private def secondShiftEquiv (k : Fin (M * 2)) :
+def secondShiftEquiv (k : Fin (M * 2)) :
     Equiv.Perm (RegionConfig (fun _ : Fin (M * 2) ↦ β) ((Geometry.ring (M * 2)).cell k)) :=
   addEquiv ⟨k, mem_cell_left k⟩ ⟨_, mem_cell_right k⟩
     (fun h ↦ finRotate_ne k (congrArg Subtype.val h).symm) id
 
 /-- The first layer of controlled shifts. -/
-private noncomputable def firstLayer :
+noncomputable def firstLayer :
     Layer (Geometry.ring (M * 2)) KrausGate (fun _ ↦ β) (fun _ ↦ β) :=
   Layer.ofCells firstCells firstCells_pairwiseDisjoint fun b ↦
     KrausFamily.single ((firstShiftEquiv b.val).permMatrix ℂ)
 
 /-- The second layer of controlled shifts. -/
-private noncomputable def secondLayer :
+noncomputable def secondLayer :
     Layer (Geometry.ring (M * 2)) KrausGate (fun _ ↦ β) (fun _ ↦ β) :=
   Layer.ofCells ghzMeasured ghzMeasured_pairwiseDisjoint fun b ↦
     KrausFamily.single ((secondShiftEquiv b.val).permMatrix ℂ)
 
-private theorem forall_firstLayer :
+theorem forall_firstLayer :
     (firstLayer (β := β) (M := M)).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun _ ↦
     KrausFamily.isUnitary_single (Equiv.Perm.permMatrix_mem_unitaryGroup _)
 
-private theorem forall_secondLayer :
+theorem forall_secondLayer :
     (secondLayer (β := β) (M := M)).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun _ ↦
     KrausFamily.isUnitary_single (Equiv.Perm.permMatrix_mem_unitaryGroup _)
@@ -495,16 +499,16 @@ private theorem ghzCircuit_op_mulVec (w : (Fin (M * 2) → β) → ℂ) :
 /-! ### Outcomes and corrections -/
 
 /-- The outcome `mₙ` at the ancilla `n`, and `0` for the last ancilla, which is not measured. -/
-private def outcome (m : RegionConfig (fun _ : Fin (M * 2) ↦ β) ghzMeasured) (n : Fin M) : β :=
+def outcome (m : RegionConfig (fun _ : Fin (M * 2) ↦ β) ghzMeasured) (n : Fin M) : β :=
   if h : site n 1 ∈ ghzMeasured then m ⟨site n 1, h⟩ else 0
 
 /-- The prefix sum `pₙ = m₀ + ⋯ + m_{n-1}` of the outcomes. -/
-private def prefixSum (m : RegionConfig (fun _ : Fin (M * 2) ↦ β) ghzMeasured) (n : Fin M) : β :=
+def prefixSum (m : RegionConfig (fun _ : Fin (M * 2) ↦ β) ghzMeasured) (n : Fin M) : β :=
   Fin.partialSum (outcome m) n.castSucc
 
 /-- The correction, as the configuration it adds: `-pₙ` at the system qudit `n` and `mₙ` at the
 ancilla `n`. -/
-private def shiftOf (m : RegionConfig (fun _ : Fin (M * 2) ↦ β) ghzMeasured) (j : Fin (M * 2)) :
+def shiftOf (m : RegionConfig (fun _ : Fin (M * 2) ↦ β) ghzMeasured) (j : Fin (M * 2)) :
     β :=
   if (finProdFinEquiv.symm j).2 = 0 then -prefixSum m (finProdFinEquiv.symm j).1
     else outcome m (finProdFinEquiv.symm j).1

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.CompressedTypicalCommonRetainedMass
-import QICLean.ManyBody.Replica.CompressedPhysicalMatchedCutoffs
-import QICLean.Representation.Coherent.Symbol
-import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
-import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
+module
+
+public import QICLean.ManyBody.Replica.CompressedTypicalCommonRetainedMass
+public import QICLean.ManyBody.Replica.CompressedPhysicalMatchedCutoffs
+public import QICLean.Representation.Coherent.Symbol
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
 
 /-!
 # A physical test vector for the supplied Schmidt--Bell label
@@ -30,6 +32,8 @@ September 24, 2026, `07-comparators.tex`, lines 283--308 and 332--381,
 `comparator:actual-cutoffs`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Filter Topology Matrix PermutationRepresentation TensorPower
 open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder symmDiff

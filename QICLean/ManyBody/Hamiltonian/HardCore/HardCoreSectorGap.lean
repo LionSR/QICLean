@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
-import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
-import QICLean.Channel.Schmidt.TrimmingEnergy
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
+public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
+public import QICLean.Channel.Schmidt.TrimmingEnergy
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # A hard-core multi-particle energy estimate
@@ -34,6 +36,8 @@ namespace `ManyBody.HardCore` in place of `TNLean.Lattice.TreeBasisCounterexampl
 * `ManyBody.HardCore.hardCore_sector_energy_ge` — the energy bound `735/2048` on the sectors
   with at least two particles.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder ComplexOrder

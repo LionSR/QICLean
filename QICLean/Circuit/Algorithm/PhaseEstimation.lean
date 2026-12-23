@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Algorithm.PhaseAmplitude
-import QICLean.Circuit.Core.Oracle
-import QICLean.Circuit.Core.Outcome
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import QICLean.Circuit.Algorithm.PhaseAmplitude
+public import QICLean.Circuit.Core.Oracle
+public import QICLean.Circuit.Core.Outcome
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Phase estimation
@@ -56,6 +58,8 @@ multiplies the component with control `1` by the eigenvalue, so the calls give
 `2^{-t/2} ∑ₓ e^{2πiφ⟨x⟩} |x⟩ ⊗ u`, and the inverse Fourier transform gives `∑ₖ αₖ |k⟩ ⊗ u`. The
 amplitudes and their tail bound are in `PhaseAmplitude.lean`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped Kronecker

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
-import QICLean.ManyBody.Subspace.RegionalTensorMerge
-import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
-import QICLean.Probability.Sampling.RankUnitaryProductHaar
-import QICLean.Probability.Measure.AdaptiveSamplingProbability
-import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
+public import QICLean.ManyBody.Subspace.RegionalTensorMerge
+public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+public import QICLean.Probability.Sampling.RankUnitaryProductHaar
+public import QICLean.Probability.Measure.AdaptiveSamplingProbability
+public import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Sample-once interleaved merge procedure (Figure fig:merge-prime)
@@ -36,6 +38,8 @@ in random sampling (`docs/paper-gaps/alvv16_random_sampling_net_count.tex`); and
 \(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming constant
 \(2 \xi \sqrt{m b}\) from `docs/paper-gaps/alvv16_trimming_constant.tex` is also retained.
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace Matrix.Norms.L2Operator ENNReal

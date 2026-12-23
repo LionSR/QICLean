@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.EnvironmentDeath
-import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+module
+
+public import QICLean.Circuit.Party.Sheet.EnvironmentDeath
+public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Births, deaths and exchanges of sheets for given splitting data
@@ -58,6 +60,9 @@ existence of splitting data of error at most `L^{-p}`,
 * One-dimensional note, Lemmas `lem:birth` and `lem:exchange`, `part2b_mps_protocol.tex`,
   lines 70–155.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -251,25 +256,25 @@ omit [Fintype P]
 variable {S S' : Sheet ι P} {p : P} {v : ι}
 
 /-- A site of `Y` in the block of `p` of `S'` lies in the block of `p` of `swapIn S S' Y`. -/
-private theorem mem_blockPreimage_swapIn_of_mem (hv : v ∈ blockPreimage S'.owner {p})
+theorem mem_blockPreimage_swapIn_of_mem (hv : v ∈ blockPreimage S'.owner {p})
     (hY : v ∈ Y) : v ∈ blockPreimage (swapIn S S' Y).owner {p} := by
   have h := (mem_blockPreimage_singleton S'.owner).mp hv
   exact (mem_blockPreimage_singleton (swapIn S S' Y).owner).mpr ((ite_eq_left hY).trans h)
 
 /-- A site outside `Y` in the block of `p` of `S` lies in the block of `p` of `swapIn S S' Y`. -/
-private theorem mem_blockPreimage_swapIn_of_notMem (hv : v ∈ blockPreimage S.owner {p})
+theorem mem_blockPreimage_swapIn_of_notMem (hv : v ∈ blockPreimage S.owner {p})
     (hY : v ∉ Y) : v ∈ blockPreimage (swapIn S S' Y).owner {p} := by
   have h := (mem_blockPreimage_singleton S.owner).mp hv
   exact (mem_blockPreimage_singleton (swapIn S S' Y).owner).mpr ((ite_eq_right hY).trans h)
 
 /-- A site of `Y` in the block of `p` of `swapIn S S' Y` lies in the block of `p` of `S'`. -/
-private theorem mem_blockPreimage_of_mem_swapIn (hv : v ∈ blockPreimage (swapIn S S' Y).owner {p})
+theorem mem_blockPreimage_of_mem_swapIn (hv : v ∈ blockPreimage (swapIn S S' Y).owner {p})
     (hY : v ∈ Y) : v ∈ blockPreimage S'.owner {p} := by
   have h := (mem_blockPreimage_singleton (swapIn S S' Y).owner).mp hv
   exact (mem_blockPreimage_singleton S'.owner).mpr ((ite_eq_left hY).symm.trans h)
 
 /-- A site outside `Y` in the block of `p` of `swapIn S S' Y` lies in the block of `p` of `S`. -/
-private theorem mem_blockPreimage_of_mem_swapIn_of_notMem
+theorem mem_blockPreimage_of_mem_swapIn_of_notMem
     (hv : v ∈ blockPreimage (swapIn S S' Y).owner {p}) (hY : v ∉ Y) :
     v ∈ blockPreimage S.owner {p} := by
   have h := (mem_blockPreimage_singleton (swapIn S S' Y).owner).mp hv

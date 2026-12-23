@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Representation.Permutation.LabelProjectors
-import QICLean.Representation.TensorPower.Action
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # Schur labels on the repeated uniform auxiliary pair
@@ -26,6 +29,8 @@ The initial occurrence need not have inverse polynomial probability.
 
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

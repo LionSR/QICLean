@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Poisson
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import QICLean.Channel.Convexity.LoewnerRepresentation
+module
+
+public import Mathlib.Analysis.Complex.Poisson
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import QICLean.Channel.Convexity.LoewnerRepresentation
 
 /-!
 # Herglotz and Nevanlinna--Pick integral representations
@@ -42,6 +44,8 @@ direction of Loewner's theorem (Wolf, *Quantum Channels & Operations*, Theorem 5
 * W. F. Donoghue, Jr., *Monotone Matrix Functions and Analytic Continuation*, Springer (1974),
   Chapter II.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric Real Set Topology
 open scoped ENNReal NNReal
@@ -159,7 +163,7 @@ private theorem herglotz_on_smaller_disk {g : ℂ → ℂ} {R : ℝ} (hR0 : 0 < 
       have hζ0 : ζ ≠ 0 := by
         rw [mem_sphere_zero_iff_norm, abs_of_pos hR0] at hζ
         exact norm_pos_iff.mp (hζ ▸ hR0)
-      simp [herglotzRieszKernel, div_self hζ0]
+      simp [herglotzRieszKernel_def, div_self hζ0]
     have havg0 : circleAverage (fun ζ ↦ herglotzRieszKernel 0 0 ζ • ((g ζ).re : ℂ)) 0 R =
         ((g 0).re : ℂ) := by
       rw [Real.circleAverage_congr_sphere hker0]
@@ -202,7 +206,7 @@ private theorem herglotz_eq_imaginary_of_re_zero {g : ℂ → ℂ}
     have hζ0 : ζ ≠ 0 := by
       rw [mem_sphere_zero_iff_norm, abs_of_pos hR0] at hζ
       exact norm_pos_iff.mp (hζ ▸ hR0)
-    simp [herglotzRieszKernel, div_self hζ0]
+    simp [herglotzRieszKernel_def, div_self hζ0]
   have hcont_re : Continuous (fun θ : ℝ ↦ (g (circleMap 0 R θ)).re) := by
     refine Complex.continuous_re.comp ?_
     refine hg.continuousOn.comp_continuous (continuous_circleMap 0 R) fun θ ↦ ?_
@@ -376,7 +380,7 @@ private theorem herglotz_boundary_integral_limit {g : ℂ → ℂ}
     have hcm : circleMap 0 (RSeq k) θ.val = (RSeq k : ℂ) * ζ := by
       simp [circleMap, ζ]
     have hKk_eq : Kk θ = ((RSeq k : ℂ) * ζ + w) / ((RSeq k : ℂ) * ζ - w) := by
-      simp [Kk, herglotzRieszKernel, hcm]
+      simp [Kk, herglotzRieszKernel_def, hcm]
     have hd1 : ζ - w ≠ 0 := hK_den_ne θ
     have hd2 : (RSeq k : ℂ) * ζ - w ≠ 0 := by
       intro h0
@@ -503,7 +507,7 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
         have hζ0 : ζ ≠ 0 := by
           rw [mem_sphere_zero_iff_norm, abs_of_pos (hR0 k)] at hζ
           exact norm_pos_iff.mp (hζ ▸ hR0 k)
-        simp [herglotzRieszKernel, div_self hζ0]
+        simp [herglotzRieszKernel_def, div_self hζ0]
       have havg : (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..(2 * π), (g (circleMap 0 (RSeq k) θ)).re =
           (g 0).re := by
         have hre_eq := congrArg Complex.re hrep0

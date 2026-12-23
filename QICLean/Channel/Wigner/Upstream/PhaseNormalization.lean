@@ -3,7 +3,9 @@ Copyright (c) 2026 Zayn Blore. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zayn Blore
 -/
-import QICLean.Channel.Wigner.Upstream.FrameReduction
+module
+
+public import QICLean.Channel.Wigner.Upstream.FrameReduction
 
 /-!
 # Projective Wigner rigidity: two-level phase normal form and diagonal-phase normalization
@@ -19,6 +21,8 @@ Further adaptations are limited to formatting, explicit qualification, documenta
 style-linter compliance. Declaration order, theorem statements, and proof structure are
 preserved.
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization
 

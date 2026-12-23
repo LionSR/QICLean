@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Topology.Instances.EReal.Lemmas
-import QICLean.Channel.Positive.ClassicalChernoffConverse
-import QICLean.Channel.Positive.QuantumChernoff
+module
+
+public import Mathlib.Topology.Instances.EReal.Lemmas
+public import QICLean.Channel.Positive.ClassicalChernoffConverse
+public import QICLean.Channel.Positive.QuantumChernoff
 
 /-!
 # Quantum Chernoff converse and asymptotic rate equality
@@ -80,6 +82,8 @@ formed from spectral decompositions `ρ = U diag(λ) Uᴴ` and `σ = V diag(μ) 
 * Nussbaum & Szkoła (2009), *The Chernoff lower bound for symmetric quantum
   hypothesis testing*, Ann. Statist. 37(2), 1040–1057 (arXiv:quant-ph/0607216).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open QuantumInfo.ClassicalChernoff

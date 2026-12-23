@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Environment
-import QICLean.Circuit.Party.Sheet.BirthDeath
+module
+
+public import QICLean.Circuit.Party.Sheet.Environment
+public import QICLean.Circuit.Party.Sheet.BirthDeath
 
 /-!
 # A birth with a prescribed environment
@@ -16,6 +18,8 @@ party acts as the identity on the basis of those environmental sites.
 Source: polynomial-PEPS, Lemma 6.5, `05-frames.tex`, lines 396–437.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -24,7 +28,7 @@ namespace QuantumCircuit.Party.Sheet
 variable {ι P : Type} [Fintype ι] [DecidableEq ι] [DecidableEq P]
   {q : ℕ} {S : Sheet ι P} {T E : Finset ι} {P₀ Q : P}
 
-private abbrev environmentRest (q : ℕ) (T E : Finset ι) :=
+abbrev environmentRest (q : ℕ) (T E : Finset ι) :=
   ComplConfig (fun _ : ι ↦ Fin q) (T ∪ E)
 
 local notation "A" => RegionConfig (fun _ : ι ↦ Fin q) T
@@ -39,7 +43,7 @@ local notation "Z" => addPair (S.system q) hQP A A
 
 /-- The basis of `P∘` with a fresh pair, read on the environment, the two copies of the born
 region and the rest. -/
-private def environmentBirthInputEquiv :
+def environmentBirthInputEquiv :
     Z P₀ ≃ VEnv × (A × (A × U)) :=
   (addPairRight hQP A A).trans
     ((Equiv.refl A).prodCongr (birthEnvironmentEquiv hTE hTP hU)) |>.trans
@@ -47,7 +51,7 @@ private def environmentBirthInputEquiv :
 
 include hTP in
 /-- At a party other than `P∘` and `Q∘` the basis after the birth is that before it. -/
-private theorem environmentBirth_eq_outside {r : P} (hrQ : r ≠ Q) (hrP : r ≠ P₀) :
+theorem environmentBirth_eq_outside {r : P} (hrQ : r ≠ Q) (hrP : r ≠ P₀) :
     (S').system q r = Z r :=
   (system_eq_of_owner_iff S (S.changeOwner_owner_eq_iff_of_ne hTP hrQ hrP)).trans
     (addPair_of_ne hQP _ _ hrQ hrP).symm

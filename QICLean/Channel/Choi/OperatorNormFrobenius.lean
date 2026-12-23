@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.RectangularChoi
+module
 
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Real.Sqrt
+public import QICLean.Channel.Choi.RectangularChoi
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Euclidean operator norm, entrywise Frobenius mass, and Sylvester bounds
@@ -32,6 +34,8 @@ proves an entrywise Sylvester bound with positive semidefinite coefficients.
 The entrywise and Sylvester bounds were moved from TNLean, `TNLean/Algebra/MatrixEntryNorm.lean`
 and `TNLean/Algebra/MatrixSylvesterBound.lean`, at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Tactic.Attr.Register
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Tactic.Attr.Register
 
 /-!
 # Simp attribute sets for finite-Kraus-family proofs
@@ -17,6 +19,8 @@ site imports it, so every consumer keeps the registration in its import closure.
 
 * `kraus_transfer` : transfer map unfoldings
 -/
+
+@[expose] public section
 
 /-- Simp set for transfer map unfoldings. -/
 register_simp_attr kraus_transfer

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.FreeSlotCoordinates
-import QICLean.Circuit.Party.Compression.CorrectedSources.InputFrames
-import Mathlib.Logic.Equiv.Set
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.FreeSlotCoordinates
+public import QICLean.Circuit.Party.Compression.CorrectedSources.InputFrames
+public import Mathlib.Logic.Equiv.Set
 
 /-!
 # The product vector in the free source slots
@@ -16,6 +18,8 @@ entrywise in the original slot coordinates.
 
 Source: polynomial-PEPS, Theorem 5.2, `04-compression.tex`, lines 409–434.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

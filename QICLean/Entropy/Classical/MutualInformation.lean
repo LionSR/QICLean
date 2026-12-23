@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Entropy.Classical.ProbabilityEntropy
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Entropy.Classical.ProbabilityEntropy
 
 /-!
 # Mutual information of a finite joint distribution
@@ -53,6 +55,8 @@ $2^{I(X:Y)}\leq\operatorname{rank}_{\mathbb{R}}P$ in the source.
 * A. Riazanov and M. Vyalyi, *Exploring the bounds on the positive semidefinite rank*,
   arXiv:1704.06507, Theorem 4.1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

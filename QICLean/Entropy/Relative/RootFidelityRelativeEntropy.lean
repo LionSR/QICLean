@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
-import QICLean.Entropy.Relative.KleinInequality
-import QICLean.Analysis.TraceInequality.RootFidelity
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
+public import QICLean.Entropy.Relative.KleinInequality
+public import QICLean.Analysis.TraceInequality.RootFidelity
 
 /-!
 # Root fidelity bounded below by relative entropy
@@ -46,6 +48,8 @@ states the inequality in that extended form.
 * E. A. Carlen and E. H. Lieb, quantum affinity bound, Equation (2.9) of
   *Remainder terms for some quantum entropy inequalities*, J. Math. Phys. 55 (2014).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Finset

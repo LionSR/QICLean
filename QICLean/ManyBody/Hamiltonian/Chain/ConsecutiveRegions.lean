@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import Mathlib.Tactic.FinCases
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Consecutive regions of a chain and the bond Hamiltonians on them
@@ -43,6 +45,8 @@ since every bond has two sites and every site lies in at most two bonds.
 * I. Arad, T. Kuwahara and Z. Landau, arXiv:1406.3898, Lemma `lem:Hadamard-bound`,
   `low70.tex`, lines 795–880.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

@@ -5,8 +5,10 @@ These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 The imported Gaussian foundation retains its own source and modification notices.
 -/
-import QICLean.Channel.Schmidt.Decomposition
-import QICLean.Probability.Gaussian.ProductSource
+module
+
+public import QICLean.Channel.Schmidt.Decomposition
+public import QICLean.Probability.Gaussian.ProductSource
 
 /-!
 # Ambient transport of the Gaussian product source
@@ -21,6 +23,8 @@ The resulting source is the outer product of the explicitly represented ambient
 Schmidt vectors. The ambient endpoint dimensions may all differ. The matrices themselves
 are `ProductSource.ambientSampledSource` and `ProductSource.ambientSourceCorrection`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix
 open scoped BigOperators ComplexConjugate InnerProductSpace Kronecker Matrix.Norms.Elementwise

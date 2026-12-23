@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
-import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.Linarith
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Tactic.Linarith
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 
 /-!
 # Dyadic counts for rectangle shells
@@ -49,6 +51,8 @@ It also contains the following results.
 * `ManyBody.IntRect.card_mixedDyadicIndices_toFinset_le`: mixed dyadic cells of an integer
   rectangle.
 -/
+
+@[expose] public section
 
 section QuotientIntervals
 

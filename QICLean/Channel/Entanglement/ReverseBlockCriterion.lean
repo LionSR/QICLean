@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Analysis.Order.FiniteKroneckerOrder
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Analysis.Order.FiniteKroneckerOrder
 
 /-!
 # Map-level reverse-block criterion and finite tensor-product extension
@@ -48,6 +50,8 @@ The development separates cleanly into three layers:
      heterogeneous and homogeneous `N`-copy reverse-block criteria for arbitrary finite
      rectangular maps and arbitrary complex vectors `u, v, w`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix Finset

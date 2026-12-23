@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.CPClosure
+module
+
+public import QICLean.Channel.Semigroup.CPClosure
 
 /-!
 # Lindblad Form — Basic Definitions and Properties
@@ -22,6 +24,8 @@ and proves basic properties.
 * `LindbladForm.isTraceAnnihilating` — the Lindblad form is trace-annihilating.
 * `LindbladForm.isCCP` — the Lindblad form is CCP.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix

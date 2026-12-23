@@ -3,17 +3,19 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Data.Matrix.Basis
 
 /-!
 # Transfer-matrix representation of channels (Wolf Section 2.3)
@@ -68,6 +70,8 @@ with composition. We also relate it to the Kraus representation.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker MatrixOrder ComplexOrder
 open Matrix Finset

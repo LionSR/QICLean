@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
-import QICLean.Analysis.Order.FiniteKroneckerOrder
-import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Spectral.Filter.Gaussian.Reindex
-import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Entropy.Typical.BellPin
-import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+module
+
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+public import QICLean.Analysis.Order.FiniteKroneckerOrder
+public import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Spectral.Filter.Gaussian.Reindex
+public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 
 /-!
 # A sharp upper estimate for one actual pinned replica factor
@@ -40,6 +42,8 @@ comparator:pinned-metric, comparator:post-marginal, and comparator:sharp-upper,
 immutable revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Independently written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator

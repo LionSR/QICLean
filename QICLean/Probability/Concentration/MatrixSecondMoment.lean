@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Tactic
+public import QICLean.Init.Irreducible
 
 /-!
 # Matrix second moments from diagonal coefficient covariance
@@ -32,6 +35,8 @@ Theorem 5.2, `eq:compression-block-second-moment`;
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 The proofs in this module are original and use Mathlib's finite sums and integrals.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ComplexConjugate Matrix.Norms.Frobenius

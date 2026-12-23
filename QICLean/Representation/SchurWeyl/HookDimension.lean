@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.BranchingPieri
-import QICLean.Representation.Partition.HookRecursion
+module
+
+public import QICLean.Representation.SchurWeyl.BranchingPieri
+public import QICLean.Representation.Partition.HookRecursion
 
 /-!
 # The dimension formula for the labels of `S_k`
@@ -30,6 +32,8 @@ the recursion `D_λ = ∑_i D_{λ - e_i}` this gives `d_λ ≤ D_λ`; with the r
 * `TensorPower.dim_eq_hookFormula_of_le` — any padding length.
 * `TensorPower.branchMult_eq_one_iff` — the branching rule.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

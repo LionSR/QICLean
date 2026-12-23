@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.Analysis.PSeries
-import QICLean.Channel.Convexity.DuhamelExponential
-import QICLean.Channel.Convexity.ExpDividedDiff
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.Analysis.PSeries
+public import QICLean.Channel.Convexity.DuhamelExponential
+public import QICLean.Channel.Convexity.ExpDividedDiff
 
 /-!
 # Fourier representations and divided-difference regularity
@@ -39,6 +42,8 @@ Kraus's theorems:
 * K. Löwner, *Über monotone Matrixfunktionen*, Math. Z. 38 (1934), 177–216.
 * F. Kraus, *Über konvexe Matrixfunktionen*, Math. Z. 41 (1936), 18–42.
 -/
+
+@[expose] public section
 
 open Complex Filter MeasureTheory Metric NormedSpace Real Set Topology
 

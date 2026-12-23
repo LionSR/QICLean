@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.OwnerMap
-import QICLean.Circuit.Party.Syntax.Local
+module
+
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Words read on blocks of parties
@@ -40,6 +42,8 @@ system (`Word.op_coarsen`); its sources are those mapped by `SourceInventory.map
   lines 383–448 (the affected and exterior systems), lines 409–417 (internal source
   preparations).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
@@ -111,7 +115,7 @@ theorem image_eq (f : P → Q) (g : SourceGate D X Y) : D.image f = {f g.left, f
 
 /-- A site in the block of one endpoint, other than that endpoint, lies outside the cell when the
 endpoints lie in distinct blocks. -/
-private theorem notMem_of_mem_block (f : P → Q) (g : SourceGate D X Y)
+theorem notMem_of_mem_block (f : P → Q) (g : SourceGate D X Y)
     (h : f g.left ≠ f g.right) {e e' : P} (he : e = g.left ∧ e' = g.right ∨
       e = g.right ∧ e' = g.left) {v : P} (hv : v ∈ blockPreimage f {f e}) (hve : v ≠ e) :
     v ∉ D := by
@@ -122,7 +126,7 @@ private theorem notMem_of_mem_block (f : P → Q) (g : SourceGate D X Y)
 
 omit [DecidableEq P] in
 /-- The sites outside the preimage of the image cell lie outside the cell. -/
-private theorem notMem_of_notMem_blockPreimage (f : P → Q) {v : P}
+theorem notMem_of_notMem_blockPreimage (f : P → Q) {v : P}
     (hv : v ∉ blockPreimage f (D.image f)) : v ∉ D :=
   fun hvD ↦ hv (by simpa using ⟨v, hvD, rfl⟩)
 
@@ -234,13 +238,13 @@ variable (f : P → Q)
 
 omit [DecidableEq P] in
 /-- A cell inside one block lies in the preimage of that block. -/
-private theorem subset_blockPreimage {D : Finset P} {b : Q} (hD : ∀ s ∈ D, f s = b) :
+theorem subset_blockPreimage {D : Finset P} {b : Q} (hD : ∀ s ∈ D, f s = b) :
     D ⊆ blockPreimage f {b} :=
   fun s hs ↦ by simpa using hD s hs
 
 omit [Fintype P] [DecidableEq Q] in
 /-- The cell of a pair source with both endpoints in the block `b` lies in that block. -/
-private theorem forall_mem_cell {D : Finset P} {X Y : P → Type} (g : SourceGate D X Y)
+theorem forall_mem_cell {D : Finset P} {X Y : P → Type} (g : SourceGate D X Y)
     (h : f g.left = f g.right) : ∀ s ∈ D, f s = f g.left := by
   intro s hs
   rw [g.cell_eq, Finset.mem_insert, Finset.mem_singleton] at hs
@@ -249,7 +253,7 @@ private theorem forall_mem_cell {D : Finset P} {X Y : P → Type} (g : SourceGat
 
 omit [DecidableEq P] in
 /-- Two systems agreeing outside a cell inside the block `b` agree outside that block. -/
-private theorem eq_of_notMem_blockPreimage {D : Finset P} {X Y : P → Type} {b : Q}
+theorem eq_of_notMem_blockPreimage {D : Finset P} {X Y : P → Type} {b : Q}
     (hD : ∀ s ∈ D, f s = b) (hY : ∀ s ∉ D, Y s = X s) :
     ∀ v ∉ blockPreimage f {b}, Y v = X v :=
   fun v hv ↦ hY v fun hvD ↦ hv (subset_blockPreimage f hD hvD)

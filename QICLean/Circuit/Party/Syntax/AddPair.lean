@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Config
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Fresh factors in front of the bases of two parties
@@ -43,6 +45,8 @@ its configurations are pairs of a configuration of the fresh factors and a confi
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 32–35 (pair
   sources and pair effects).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

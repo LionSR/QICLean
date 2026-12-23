@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.NormDerivative
+module
+
+public import QICLean.Channel.OperatorMean.NormDerivative
 
 /-!
 # The exact derivative of the filtered norm
@@ -25,6 +27,8 @@ The proof is split as in the source:
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open MeasureTheory Set Filter Topology

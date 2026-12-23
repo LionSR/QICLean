@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Circuit.Model.BellHashing
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Circuit.Model.BellHashing
 
 /-!
 # Positive-rate finite-round LOCC hashing distillation (BDSW 1996)
@@ -40,6 +42,8 @@ The proof combines:
   with Bell overlap at least `99 / 100`.
 -/
 
+@[expose] public section
+
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal
 
@@ -49,7 +53,7 @@ namespace QuantumCircuit
 
 section TensorCopies
 
-private def splitOneEquiv (n : ℕ) (X : Type) :
+def splitOneEquiv (n : ℕ) (X : Type) :
     (Fin (n + 1) → X) ≃ X × (Fin n → X) where
   toFun f := (f 0, fun i ↦ f i.succ)
   invFun p := Fin.cons p.1 p.2
@@ -82,7 +86,7 @@ private theorem bipartiteTensor_unsplitOne {A B : Type} (n : ℕ)
   simp [Matrix.submatrix_apply, bipartiteCopies_apply, bipartiteTensor_apply, splitOneEquiv,
     Fin.prod_univ_succ]
 
-private def emptyCopiesCircuit (A B Aout Bout : Type)
+def emptyCopiesCircuit (A B Aout Bout : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout] :
     Circuit (Geometry.sites Bool) KrausGate

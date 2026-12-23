@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixMulRange
-import QICLean.Spectral.Jordan.FittingRange
-import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+module
+
+public import QICLean.Algebra.Matrix.MatrixMulRange
+public import QICLean.Spectral.Jordan.FittingRange
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
 
 /-!
 # Rectangular span growth and stabilization
@@ -18,6 +20,8 @@ by `K i₀` induces an injective step map on the rectangular spans attached to
 to `m = Wielandt.nilpIndex (Matrix.toLin' (K i₀))` supplies both the dimension-th
 power and sharp nilpotent-index growth lemmas from one unified proof.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

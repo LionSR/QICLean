@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
-import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+module
+
+public import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
+public import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+public import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 
 /-!
 # Bell restriction in fixed symmetric coordinates
@@ -33,6 +35,8 @@ original full family.
   370–381, `comparator:pinned-metric`, at revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped InnerProductSpace ComplexOrder MatrixOrder

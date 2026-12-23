@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Channel.KrausMap.KrausAction
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Completely positive maps from finite Kraus families
@@ -31,6 +33,8 @@ $E(X) = \sum_i K_i X K_i^\dagger$ with positivity, complete positivity, and trac
 * `Kraus.traceAdjointMap_mapLM`: the trace-pairing adjoint of a finite Kraus map is
   its Heisenberg adjoint `Kraus.adjointMapLM`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex

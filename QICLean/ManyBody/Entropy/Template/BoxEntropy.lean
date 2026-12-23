@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
-import QICLean.ManyBody.Sites.Template.CoreCounts
-import QICLean.ManyBody.Sites.Template.ShellCover
-import QICLean.ManyBody.Sites.Template.SafeRectangles
-import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
+public import QICLean.ManyBody.Sites.Template.CoreCounts
+public import QICLean.ManyBody.Sites.Template.ShellCover
+public import QICLean.ManyBody.Sites.Template.SafeRectangles
+public import QICLean.ManyBody.Entropy.Template.TemplateEntropy
 
 /-!
 # Template entropy from a safe-box estimate
@@ -31,6 +33,8 @@ Original formalization from the manuscript; no upstream Lean proof text reused.
 This conditional entropy component does not assert the full lemma or derive
 an arbitrary exponent from the initial existential safe-box exponent.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation)
 

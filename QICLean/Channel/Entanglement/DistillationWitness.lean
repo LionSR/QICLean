@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.CompletelyPPTPreserving
-import QICLean.Channel.Entanglement.FiniteCopyDistillability
-import QICLean.Channel.Entanglement.TwoQubitDistillability
-import QICLean.Channel.Entanglement.PPTIndecomposable
+module
+
+public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.TwoQubitDistillability
+public import QICLean.Channel.Entanglement.PPTIndecomposable
 
 /-!
 # Entanglement-witness characterization of `N`-distillability (KLC 2002)
@@ -47,6 +49,8 @@ acting on `Fin (2 * dA) × Fin (2 * dB)`.
   `QuantumInfo.isNUndistillable_iff_forall_hasSchmidtRankLE_one_klcWitnessCopies_nonneg` —
   **KLC Theorem 1**.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

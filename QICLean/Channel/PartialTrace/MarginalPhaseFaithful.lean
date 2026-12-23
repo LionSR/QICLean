@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcComplex
-import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
-import QICLean.Analysis.Resolvent.PhaseBound
-import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcComplex
+public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
+public import QICLean.Analysis.Resolvent.PhaseBound
+public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
 
 /-!
 # The resolvent compression of a faithful state on three systems
@@ -32,6 +34,8 @@ builds the corresponding `Matrix.ResolventCompression`, using the eigenbases of 
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 352–370.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

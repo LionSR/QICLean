@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Norm.RootChannel
+module
+
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Local root channels and their shells, with spectators
@@ -32,6 +34,8 @@ also act on the auxiliary system. No ground vector or Hermiticity of the input i
   `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently formalized from
   the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 

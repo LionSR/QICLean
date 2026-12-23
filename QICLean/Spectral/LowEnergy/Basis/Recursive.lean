@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.RCLike.Lemmas
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.RCLike.Lemmas
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
 
 /-!
 # A recursive basis with decaying matrix elements
@@ -27,6 +29,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisRecursive.lean`,
 `LowEnergyDecayKernel.lean` and the site-free part of `LowEnergyBasisUniformGeneral.lean`.
 Changes: namespace `LowEnergyBasis`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

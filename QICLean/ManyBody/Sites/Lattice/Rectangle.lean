@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.ManyBody.Sites.Lattice.Square
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 
 /-!
 # The rectangle as a finite domain of the plane
@@ -41,6 +43,8 @@ configurations are transported by `ManyBody.siteConfigurationEquiv`.
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, Section 1, the open grid `Λ_L`, and `eq:model`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

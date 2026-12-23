@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.GoodCopyFactorization
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.Exponential.KroneckerExponential
-import QICLean.Representation.Permutation.LabelProjectors
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodCopyFactorization
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.Exponential.KroneckerExponential
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # Product densities of the good physical copies and auxiliary systems
@@ -34,6 +36,8 @@ reused.
 * `Matrix.trace_exp_labelEntropy_replicaExcitationComponent_eq`: physical label moments of an
   excitation component.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 

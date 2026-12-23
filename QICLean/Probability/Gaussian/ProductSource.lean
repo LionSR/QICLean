@@ -5,11 +5,13 @@ These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 The imported real Gaussian foundation's attribution is recorded in Basic.lean.
 -/
-import QICLean.Analysis.TensorProduct.ProductSource
-import QICLean.Probability.Gaussian.Covariance
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.MeasureTheory.SpecificCodomains.Pi
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import QICLean.Analysis.TensorProduct.ProductSource
+public import QICLean.Probability.Gaussian.Covariance
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Product-operator replacement of a Schmidt density source
@@ -30,6 +32,8 @@ The matrices themselves (`ProductSource.sourceU`, `ProductSource.sourceV`,
 expectations. It concerns basis-coordinate source operators. It imposes no sampled
 operator-norm bounds, physical circuit assumptions, or private-dimension bounds.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

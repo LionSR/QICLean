@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.CommutatorRecursion
-import QICLean.Analysis.Calculus.Volterra
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import QICLean.ManyBody.Dynamics.CommutatorRecursion
+public import QICLean.Analysis.Calculus.Volterra
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # Lieb–Robinson propagation in graph distance
@@ -91,6 +93,8 @@ interaction in the exact-vanishing argument is a `Finset`.
   `δ` from an arbitrary finite support, zero at infinite distance, for supports with at most
   `R + 1` sites (TNLean one-dimensional note, Lemma `lem:LR`).
 -/
+
+@[expose] public section
 
 open NormedSpace Set
 open scoped Matrix.Norms.L2Operator

@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.Spectral.Gap.ContractionWordDecay
-import QICLean.Probability.PoissonWord.Partition
-import QICLean.Probability.PoissonWord.RealOccupation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Probability.PoissonWord.ContractionWord
-import QICLean.ManyBody.PoissonWord.LatticeOmission
+module
+
+public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.Spectral.Gap.ContractionWordDecay
+public import QICLean.Probability.PoissonWord.Partition
+public import QICLean.Probability.PoissonWord.RealOccupation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Probability.PoissonWord.ContractionWord
+public import QICLean.ManyBody.PoissonWord.LatticeOmission
 
 /-!
 # Local constraint products
@@ -46,6 +48,8 @@ realization through the list description of the retained product in
 
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 section
 set_option relaxedAutoImplicit false

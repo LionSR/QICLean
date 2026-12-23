@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+module
+
+public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 
 /-!
 # Unnormalized entropy: scaling, direct sums and subadditivity
@@ -53,6 +55,8 @@ QICLean's eigenvalue-defined `vonNeumannEntropy`, through the bridge
 * A. Winter, *Tight uniform continuity bounds for quantum entropies*,
   Commun. Math. Phys. 347 (2016), Lemma 2.
 -/
+
+@[expose] public section
 
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).

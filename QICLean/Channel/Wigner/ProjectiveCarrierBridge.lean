@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Wigner.ProjectivePureState
-import QICLean.Channel.Wigner.Upstream.WignerRigidity
+module
+
+public import QICLean.Channel.Wigner.ProjectivePureState
+public import QICLean.Channel.Wigner.Upstream.WignerRigidity
 
 /-!
 # Projective carrier identification for Wigner rigidity
@@ -17,6 +19,8 @@ theorem adapted from `zblore/csd-lean4` commit
 The identification is induced by `WithLp.linearEquiv`. It preserves transition
 probability, unitary actions, and coordinatewise conjugation.
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization Matrix
 

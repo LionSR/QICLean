@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Rows
-import QICLean.ManyBody.Sites.Template.Layers
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
+public import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # Unordered ambient lattice boundaries
@@ -23,6 +25,8 @@ It also contains the following results.
   `ManyBody.template_shell_boundary_card_le`: ambient edge boundaries of actual
   templates.
 -/
+
+@[expose] public section
 
 section AmbientBoundary
 

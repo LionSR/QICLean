@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Sites.Template.AmbientBoundary
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Sites.Template.AmbientBoundary
 
 /-!
 # Physical boundaries of separated templates
@@ -21,6 +23,8 @@ The sufficient condition `1 ≤ D₀` follows from `D₀ > 2R + 10` in
 `02-initial.tex`, line 225, since the interaction range is nonnegative.
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation ambientDilation_zero edgeBoundary mem_ambientDilation_iff
   planeDomainGraph)

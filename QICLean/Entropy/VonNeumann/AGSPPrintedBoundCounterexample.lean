@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # Counterexample to the printed small-shrinking AGSP entropy bound
@@ -29,6 +31,8 @@ At \(s = 2^{-t}\) (\(t \ge 2\)) the printed quotient forces \(2 t \le C\).
 * AKLV, arXiv:1301.1162v1, Definition 2.1 (`def:AGSP`), Lemma 2.3 (`lem:S`,
   `eq:Sb`), lines 296–348; `docs/paper-gaps/aklv13_entropy_small_shrinking.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder
 

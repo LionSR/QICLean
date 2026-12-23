@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.ManyBody.Sites.Lattice.Line
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.ManyBody.Sites.Lattice.Rectangle
-import QICLean.ManyBody.Sites.Lattice.Ring
-import QICLean.ManyBody.Sites.Lattice.Square
+module
+
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Sites.Lattice.Line
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.ManyBody.Sites.Lattice.Rectangle
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # The lattice models
@@ -96,6 +98,8 @@ of these interactions together with the hypotheses that were its fields.
   states and projected entangled pair states*, arXiv:1010.3732,
   `sec:phases-definition-no-sym`, lines 407–427.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

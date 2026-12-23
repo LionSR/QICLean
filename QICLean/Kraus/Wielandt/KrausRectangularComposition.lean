@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Kraus.Transfer
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Kraus.Transfer
 
 /-!
 # Composition, iteration and operator trace of rectangular Kraus maps
@@ -23,6 +25,8 @@ These are the channel-generic steps of a norm calculation along a chain of
 Kraus words, such as the domain-wall overlap of a trial state against an
 open-boundary tensor (arXiv:1210.6613, proof of Lemma lowenergystates).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

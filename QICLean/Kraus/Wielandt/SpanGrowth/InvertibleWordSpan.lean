@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Bilinear
+module
+
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Invertible-element word span growth for finite Kraus families
@@ -41,6 +43,8 @@ The three cases of the source theorem are assembled in
 * [SPGWC09] Sanz, Pérez-García, Wolf, Cirac, arXiv:0909.5347, Theorem 1
 * [Wolf12] Wolf, *Quantum Channels & Operations*, Theorem 6.9
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

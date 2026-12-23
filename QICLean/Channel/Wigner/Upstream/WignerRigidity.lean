@@ -3,7 +3,9 @@ Copyright (c) 2026 Zayn Blore. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zayn Blore
 -/
-import QICLean.Channel.Wigner.Upstream.ComplexReconstruction
+module
+
+public import QICLean.Channel.Wigner.Upstream.ComplexReconstruction
 
 /-!
 # Projective Wigner rigidity: global-sign closure and the rigidity theorem
@@ -19,6 +21,8 @@ Further adaptations are limited to formatting, explicit qualification, documenta
 style-linter compliance. Declaration order, theorem statements, and proof structure are
 preserved.
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization
 

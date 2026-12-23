@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausMap
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.Stochastic
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.Channel.KrausMap.KrausMap
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Kraus embedding of a classical stochastic matrix
@@ -39,6 +41,8 @@ Kraus count used in the quantitative Wielandt bound.
   arXiv:0909.5347, Proposition 2 and its stochastic embedding, lines 460–494
   of the source `main.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

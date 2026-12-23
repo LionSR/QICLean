@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Entanglement.EntanglementWitness
-import QICLean.Channel.Schwarz.ChoiCompression
+module
+
+public import QICLean.Channel.Entanglement.EntanglementWitness
+public import QICLean.Channel.Schwarz.ChoiCompression
 
 /-!
 # Positive maps from entanglement witnesses (Wolf Proposition 3.4)
@@ -69,6 +71,8 @@ semidefinite.
   Section 3.2, Proposition 3.4, lines 250--267, especially Equations (3.13)--(3.14)]
   [Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix

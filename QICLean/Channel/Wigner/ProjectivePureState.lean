@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Projectivization.Basic
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.KrausMap.WolfProps
-import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+module
+
+public import Mathlib.LinearAlgebra.Projectivization.Basic
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.KrausMap.WolfProps
+public import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
 
 /-!
 # Projective rays as normalized pure-state matrices
@@ -39,6 +41,8 @@ Wigner rigidity.
 * `Projectivization.exists_pureStateMatrix_eq_of_isHermitian_charpoly_eq`: pure-state matrices from
   characteristic polynomials.
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization Matrix
 

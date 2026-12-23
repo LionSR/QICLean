@@ -2,9 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Channel.Positive.AmplitudeDamping
-import QICLean.Channel.Positive.StateMinorization
-import QICLean.Channel.Positive.TraceMemoryReplacement
+module
+
+public import QICLean.Channel.Positive.AmplitudeDamping
+public import QICLean.Channel.Positive.StateMinorization
+public import QICLean.Channel.Positive.TraceMemoryReplacement
 
 /-!
 # State-level minorization: threshold and examples
@@ -14,6 +16,8 @@ gives positive mass, even when the common output support is proper.
 Amplitude damping at positive survival amplitude has mass zero, despite
 strict trace-memory contraction when the survival amplitude is less than one.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

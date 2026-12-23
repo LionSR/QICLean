@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.FromWord
-import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+module
+
+public import QICLean.Circuit.Party.Original.FromWord
+public import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
 
 /-!
 # The initial reference vector of sheets held by one party each
@@ -46,6 +48,9 @@ nonprivate gate (`exists_originalCircuit_framesVec`, `Sheet.exists_originalCircu
   `04-compression.tex`, lines 137–139.
 * One-dimensional note, `part2b_mps_protocol.tex`, lines 67–68.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit.Party

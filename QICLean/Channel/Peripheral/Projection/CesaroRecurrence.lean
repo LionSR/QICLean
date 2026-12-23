@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Analysis.Real.Dirichlet
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.Peripheral.Projection.SpectralProjection
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Analysis.Real.Dirichlet
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The recurrent subsequence and Cesàro spectral identities — Wolf Proposition 6.3
@@ -64,6 +66,8 @@ finite dimension).
   Equations (6.11)--(6.15); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--271.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius Topology
 open Matrix Filter

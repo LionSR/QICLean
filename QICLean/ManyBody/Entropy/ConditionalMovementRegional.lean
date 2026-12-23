@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MovementEstimate
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+module
+
+public import QICLean.Entropy.Conditional.MovementEstimate
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # The conditional movement estimate on a lattice
@@ -28,6 +30,8 @@ The proofs are written independently; no Lean source was adapted.
 * `Entropy.regionalMovement_norm_le` — Lemma 5.1 for local lifts, and
   `Entropy.regionalMovement_norm_le_explicit` at the named constants.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix Kronecker ComplexOrder MatrixOrder

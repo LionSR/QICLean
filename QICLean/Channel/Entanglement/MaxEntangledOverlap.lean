@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+module
+
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 
 /-!
 # Maximally entangled overlap, PPT upper bound, and trace-norm stability
@@ -49,6 +51,8 @@ and from half the trace norm `Matrix.traceDistance`.
   matrix and `d > 0`.
 * `Matrix.continuous_maxEntangledOverlap`: continuity of the overlap functional.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder Kronecker BigOperators InnerProductSpace
 

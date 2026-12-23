@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
+module
+
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
 
 /-!
 # Readouts that split the register of every party
@@ -41,6 +43,8 @@ configuration glued from its two sides is the pair of the two side readings.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 148–150, 356–364 and 419–450.
 -/
+
+@[expose] public section
 
 noncomputable section
 

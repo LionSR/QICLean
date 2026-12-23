@@ -3,20 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Analysis.Optimization.HermitianCongruence
-import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
-import QICLean.Analysis.Real.BirkhoffAdjointDiameter
-import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
-import QICLean.Analysis.Real.ProjectiveConeTransport
-import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.TraceNormContractivity
-import QICLean.Channel.TraceNormEigenvalueBound
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Analysis.Optimization.HermitianCongruence
+public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+public import QICLean.Analysis.Real.BirkhoffAdjointDiameter
+public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+public import QICLean.Analysis.Real.ProjectiveConeTransport
+public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Channel.TraceNormEigenvalueBound
 
 /-!
 # Trace-norm contraction from projective diameter
@@ -35,6 +38,8 @@ projective diameter is equivalent to equality of the kernels of all
 density outputs. A common proper support is allowed.
 -/
 
+@[expose] public section
+
 open Filter Set SemidefiniteProgram
 open scoped MatrixOrder ComplexOrder ENNReal Topology
 
@@ -46,7 +51,7 @@ local notation "Mat[" d "]" => Matrix (Fin d) (Fin d) ℂ
 local notation "Herm[" d "]" => HermitianMatrix (Fin d)
 local notation "Cone[" d "]" => HermitianMatrix.psdCone (Fin d)
 
-private noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
+noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
     (hT : IsPositiveMap T) : Herm[D] →ₗ[ℝ] Herm[D'] where
   toFun A := HermitianMatrix.ofMatrix _ (T (HermitianMatrix.toMatrix _ A))
     (hT.map_isHermitian (HermitianMatrix.toMatrix_isHermitian _ A))

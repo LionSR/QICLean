@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Determinant.HilbertSchmidt
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import Mathlib.Algebra.Central.Matrix
-import Mathlib.LinearAlgebra.Matrix.Vec
+module
+
+public import QICLean.Channel.Determinant.HilbertSchmidt
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+public import Mathlib.Algebra.Central.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # Unitary characterization of determinant saturation
@@ -37,6 +39,9 @@ can be normalized to a unitary.
 
 quantum channel, determinant, unitary channel, Skolem-Noether
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker Matrix.Norms.Frobenius
 open Matrix
 

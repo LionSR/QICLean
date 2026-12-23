@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Subsets
-import QICLean.Circuit.Core.Update
-import QICLean.Circuit.Core.SingleBranch
+module
+
+public import QICLean.Circuit.Geometry.Subsets
+public import QICLean.Circuit.Core.Update
+public import QICLean.Circuit.Core.SingleBranch
 
 /-!
 # Party circuits
@@ -70,6 +72,8 @@ count and the participations are those of the circuit (`PartyCircuit.gateCount_t
 
 * Polynomial-PEPS manuscript (September 24, 2026), §5.1, `04-compression.tex`, lines 17–36.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

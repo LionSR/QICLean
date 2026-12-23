@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausAction
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Gauge normalizations for finite Kraus families
@@ -31,6 +33,8 @@ trace-preserving and unital gauge normalizations.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section GaugeConjugation
 

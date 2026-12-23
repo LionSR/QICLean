@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
+module
+
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 
 /-!
 # Sector dynamics for cyclic decompositions
@@ -27,6 +29,8 @@ peripheral-spectrum development.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6, Theorem 6.16]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex

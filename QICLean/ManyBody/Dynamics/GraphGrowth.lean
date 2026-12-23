@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
-import QICLean.Spectral.LowEnergy.Basis.Recursive
-import QICLean.Analysis.Real.PowerExponential
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+public import QICLean.Analysis.Real.PowerExponential
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Growth of graphs of bounded degree
@@ -43,6 +45,8 @@ sums over the sites; they are moved from TNLean (`e113e005`)
 `TNLean/Lattice/LowEnergyCommutatorSum.lean`, `LowEnergyBasisUniform.lean` and
 `LowEnergyBasisUniformGeneral.lean`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

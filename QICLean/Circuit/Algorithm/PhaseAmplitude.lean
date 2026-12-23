@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.DoubledSystemGap
-import QICLean.Circuit.Algorithm.QFT
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.Circuit.Algorithm.QFT
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # The amplitudes of phase estimation
@@ -34,6 +36,8 @@ which bounds `|αₖ|` by `1/(2|ℓ - δ|)` when `2^t φ - k ≡ δ - ℓ` with 
 * `QuantumCircuit.PhaseEstimation.one_sub_le_sum_norm_sq_amplitude` — the outcomes within `2^{-n}`
   of `φ` have total probability at least `1 - ε` for `t = n + ⌈log₂(2 + 1/(2ε))⌉`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open QuantumCircuit.Qubit (encode dft)

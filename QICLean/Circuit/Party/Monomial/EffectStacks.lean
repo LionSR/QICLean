@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.Stack
+module
+
+public import QICLean.Circuit.Party.Monomial.Stack
 
 /-!
 # The stacks of a list of pair effects
@@ -34,6 +36,8 @@ parties of the effects (`stackApp_of_forall_ne`, `card_stackApp`).
 * Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`,
   `04-compression.tex`, lines 67–68 and 100–106.
 -/
+
+@[expose] public section
 
 noncomputable section
 

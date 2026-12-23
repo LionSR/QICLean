@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
+module
+
+public import QICLean.Circuit.Core.Channel
 
 /-!
 # Bounded local bases
@@ -29,6 +31,8 @@ bound: trace preservation keeps the bases nonempty.
   layer, and a sequence of layers on one system.
 * `QuantumCircuit.Circuit.exists_isDimBounded` — a trace-preserving circuit has a bound.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

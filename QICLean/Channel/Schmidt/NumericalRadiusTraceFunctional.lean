@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Amplified scalar trace functionals
@@ -19,6 +21,8 @@ on density inputs, even when the observable is not Hermitian. Its trace norm
 can be tested by a unitary on the reference space. After diagonalizing that
 unitary, only the positive diagonal reference blocks of the input contribute.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Finset

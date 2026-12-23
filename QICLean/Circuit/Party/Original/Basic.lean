@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.EffectCircuit
-import QICLean.Circuit.Party.Syntax.Word
+module
+
+public import QICLean.Circuit.Party.Syntax.EffectCircuit
+public import QICLean.Circuit.Party.Syntax.Word
 
 /-!
 # Original circuits: counts, locations and expansion bounds
@@ -50,6 +52,8 @@ The predicates are structural recursions on effect circuits (`EffectCircuit.IsEx
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2 `thm:compression`,
   `04-compression.tex`, lines 137–151 (statement) and 199–229 (proof).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

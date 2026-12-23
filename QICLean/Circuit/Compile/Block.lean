@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Encoding
-import QICLean.Circuit.Core.Coarsen
-import QICLean.Circuit.Core.Map
-import QICLean.Circuit.Geometry.Hom
-import QICLean.Circuit.Geometry.Ring
+module
+
+public import QICLean.Circuit.Compile.Encoding
+public import QICLean.Circuit.Core.Coarsen
+public import QICLean.Circuit.Core.Map
+public import QICLean.Circuit.Geometry.Hom
+public import QICLean.Circuit.Geometry.Ring
 
 /-!
 # Blocking protocols
@@ -40,6 +42,8 @@ commit `0c76bc5a1a9df19136f61b908497542e5db406da` (Apache-2.0), stated there on 
 dimension at every site and proved by regrouping the bond layers of three colours; here for any
 blocking of geometries, any finite bases, and the colouring of the blocking.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -2,11 +2,13 @@
 Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.UnitDyadTesting
-import QICLean.Channel.Positive.TraceMemoryCoefficient
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.UnitDyadTesting
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
 
 /-!
 # Trace-memory coefficient and replacement
@@ -19,6 +21,8 @@ the coefficient on Hermitian inputs.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Proposition 3.2 and Remark 3.3.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

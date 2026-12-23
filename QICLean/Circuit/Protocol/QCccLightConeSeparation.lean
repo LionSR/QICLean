@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Analysis.Real.LogPowerAbsorption
-import QICLean.Circuit.Compile.QCccLightCone
-import QICLean.Circuit.Model.ProductPreparation
-import QICLean.Circuit.Protocol.WeightedGHZ
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Analysis.Real.LogPowerAbsorption
+public import QICLean.Circuit.Compile.QCccLightCone
+public import QICLean.Circuit.Model.ProductPreparation
+public import QICLean.Circuit.Protocol.WeightedGHZ
 
 /-!
 # Classical-feedforward light-cone violations and `QCcc` phase separation
@@ -35,6 +37,8 @@ phases of matter:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, Proposition 2, Example 1 ("The GHZ and `W`
   states"), and paragraph "Phases of matter".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology
 open scoped Matrix.Norms.L2Operator ComplexOrder

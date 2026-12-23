@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Compile.UnblockPortRouting
-import QICLean.Circuit.Core.Coarsen
-import QICLean.Circuit.Geometry.Ring
+module
+
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Compile.UnblockPortRouting
+public import QICLean.Circuit.Core.Coarsen
+public import QICLean.Circuit.Geometry.Ring
 
 /-!
 # Compiling blocked ring gates and protocols back to the original ring
@@ -19,6 +21,8 @@ compile in depth `≤ 2 * (q - 1) + L.depth`, depth-`T` protocols compile in dep
 unitary dilations on `Geometry.portRing (M * q) (2 * k + 1)`
 (Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMetric
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMetric
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
 
 /-!
 # The Hastings tree counterexample in every ground-space basis
@@ -16,6 +18,8 @@ this bound with the graph, range, gap, spread, and actual Gaussian truncation.
 
 Source: Sections 4–6 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

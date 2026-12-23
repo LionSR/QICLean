@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Entropy.Typical.PureState
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.Typical.PureState
 
 /-!
 # Typical spectral truncation on a physical region
@@ -19,6 +21,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*, Septemb
 at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

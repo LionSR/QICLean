@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Channel.Schwarz.ChoiCompression
+module
+
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.Schwarz.ChoiCompression
 
 /-!
 # The map `T_η` and strictness of the n-positivity chain
@@ -62,6 +64,8 @@ Choi criterion converts the resulting sign condition into `k`-positivity.
 * [K. Fan, *On a theorem of Weyl concerning eigenvalues of linear
   transformations*][Fan1949Theorem]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 open Matrix

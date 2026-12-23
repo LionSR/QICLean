@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Configurations of a system of sites
@@ -33,6 +35,8 @@ system `X` applies to them as it stands.
 * `ManyBody.regionUnionEquiv` — a configuration of a disjoint union of two regions as a pair of
   configurations of the two regions.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

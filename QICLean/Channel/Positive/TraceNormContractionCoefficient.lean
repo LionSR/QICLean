@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.Normed.Lp.lpSpace
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Channel.Basic
+module
+
+public import Mathlib.Analysis.Normed.Lp.lpSpace
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Channel.Basic
 
 /-!
 # Trace-norm contraction coefficient
@@ -21,6 +23,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
 Lemma 8.3, Eq. (8.81); Notes/WolfNoteTexSource/ch08_distance_measures.tex
 lines 920–940.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 open Matrix Finset BigOperators

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.VariationalBound
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Sites.SupportedUnitary
+module
+
+public import QICLean.Spectral.Eigenvalue.VariationalBound
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
 # A variational lower bound from Gaussian-filtered terms
@@ -23,6 +25,8 @@ QICLean identifies that integral with the norm-convergent even-commutator series
 the correction to the printed coefficients is documented at
 `docs/paper-gaps/hastings05_gaussian_series_coefficients.tex`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix
 open scoped Matrix.Norms.L2Operator

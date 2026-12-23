@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
-import QICLean.ManyBody.Replica.BandMetric.States
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-import QICLean.Channel.OperatorMean.ErrorFourier
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.MeasureTheory.Integral.Prod
+public import QICLean.Channel.OperatorMean.ErrorFourier
+public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+public import QICLean.ManyBody.Replica.BandMetric.States
+public import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
 
 /-!
 # Fourier-weighted coherent measures of transport states
@@ -31,6 +34,8 @@ lines 364--401. The scope of this representation is recorded in
 `docs/paper-gaps/oai26_literal_transport_measures.tex`.
 The proofs are written from the paper; no source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix MeasureTheory Set PermutationRepresentation Entropy

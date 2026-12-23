@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.OperatorSystem.Extension
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Channel.OperatorSystem.Extension
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Extending completely positive maps from operator systems in a direct sum of matrix algebras
@@ -62,6 +64,8 @@ argument, applied this time with `S = ⊤`.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

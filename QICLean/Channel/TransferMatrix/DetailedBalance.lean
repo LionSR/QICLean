@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Jordan.ConditionNumber
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.TransferMatrix.SelfDual
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Channel.TransferMatrix.SelfDual
+public import QICLean.Spectral.Jordan.ConditionNumber
 
 /-!
 # Detailed balance and transfer matrices
@@ -39,6 +42,8 @@ diagonalization. It also verifies the sandwich representation and fixed point.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
   Proposition “Jordan condition number and detailed balance”][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Kronecker Matrix.Norms.L2Operator
 

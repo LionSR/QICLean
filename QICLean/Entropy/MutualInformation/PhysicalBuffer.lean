@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Spectral.Gap.DoubledSystemGap
-import QICLean.Spectral.Filter.Gaussian.GroundEstimate
-import QICLean.Entropy.MutualInformation.EffectMutualInformation
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import QICLean.Analysis.Parameter.ParameterChoice
+module
+
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.Spectral.Filter.Gaussian.GroundEstimate
+public import QICLean.Entropy.MutualInformation.EffectMutualInformation
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import QICLean.Analysis.Parameter.ParameterChoice
 
 /-!
 # Gaussian filtering on the original physical buffer
@@ -34,6 +36,8 @@ It also contains the following results.
 * `GaussianFilter.physicalBuffer_filter_of_le`: uniform Gaussian approximation from one physical
   ground state.
 -/
+
+@[expose] public section
 
 section PhysicalBuffer
 

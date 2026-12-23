@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Analysis.Order.WeylMonotonicity
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Analysis.Order.WeylMonotonicity
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Closeness of actual spectral subspaces above their own ground energies
@@ -29,6 +30,8 @@ claim. The original and truncated spaces use their own actual ground energies.
 Also includes the merged declarations for:
 How many low-energy orthonormal states a gapped Hamiltonian admits.
 -/
+
+@[expose] public section
 
 section RelativeLowEnergyClosenessSection
 

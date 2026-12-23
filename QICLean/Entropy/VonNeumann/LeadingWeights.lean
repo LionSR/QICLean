@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Eigenvalue.KyFanNorm
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 
 /-!
 # Mass of the leading weights of a distribution with bounded entropy
@@ -27,6 +29,8 @@ section "Matrix Product States", lines 526–535, eq. `k0Ent`. At line 528 the s
 * `Matrix.one_half_le_sum_eigenvalues_of_exp_two_mul_vonNeumannEntropy_le`: the same statement
   for the eigenvalues of a density matrix.
 -/
+
+@[expose] public section
 
 open Real
 open scoped ComplexOrder

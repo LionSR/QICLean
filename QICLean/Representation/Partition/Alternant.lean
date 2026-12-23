@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Partition.WeylRecursion
+module
 
-import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.Algebra.Polynomial.Eval.Defs
+public import QICLean.Representation.Partition.WeylRecursion
+
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 
 /-!
 # Alternants and the vertical-strip Pieri rule
@@ -35,6 +37,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `Partition.sum_vand_add_indic` — `∑_{|S| = r} V(α + 1_S) = binom(q, r) V(α)`.
 * `Partition.sum_weylFormula_add_indic` — the same for the Weyl dimension formula.
 -/
+
+@[expose] public section
 
 open Finset Matrix Polynomial
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceSampling.Law
-import QICLean.Circuit.Party.Compression.PhysicalReadout.Separated
-import QICLean.Probability.Concentration.WeightedSourceError
+module
+
+public import QICLean.Circuit.Party.Compression.SourceSampling.Law
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.Separated
+public import QICLean.Probability.Concentration.WeightedSourceError
 
 /-!
 # Expected physical errors of separated sampled sources
@@ -48,6 +50,8 @@ most one. The estimate therefore applies to arbitrary contractions. For each iso
 `Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one` to `Fᴴ * F = 1`.
 See `04-compression.tex`, lines 454–470.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix ManyBody ProductSource QICLean.ComplexGaussian
 open scoped ComplexConjugate Matrix.Norms.L2Operator

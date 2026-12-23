@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+public import QICLean.Analysis.Order.ProjectionQuadraticBound
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 
 /-!
 # The original physical gap in the common replica coordinates
@@ -20,6 +22,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, `comparator:defect-mass`, lines 421--443, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u
 

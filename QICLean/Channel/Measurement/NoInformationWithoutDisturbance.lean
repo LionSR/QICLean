@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.POVM.Basic
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.POVM.Basic
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # No information without disturbance
@@ -51,6 +53,8 @@ the Choi correspondence transports the conclusion back to the maps.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2, proposition
   "No information without disturbance"][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

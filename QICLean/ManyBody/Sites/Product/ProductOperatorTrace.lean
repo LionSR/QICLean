@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Linear maps and traces against product operators
@@ -32,6 +34,8 @@ Hermitian factors is moved from TNLean,
 
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

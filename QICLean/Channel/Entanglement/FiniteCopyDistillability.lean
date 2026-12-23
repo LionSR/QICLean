@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteCopies
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Algebra.Kronecker.Vectors
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import QICLean.Channel.Entanglement.BipartiteCopies
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 Adapted from QICLean/Channel/Entanglement/FiniteCopyDistillability.lean in the
@@ -73,6 +75,8 @@ Equations (2)–(4).
   DCLB Section II.3: for `|A| ≤ 2` or `|B| ≤ 2`, NPPT is equivalent to `1`-distillability and
   to finite-copy distillability.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

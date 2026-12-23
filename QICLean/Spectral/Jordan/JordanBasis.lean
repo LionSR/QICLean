@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Jordan.ConditionNumber
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.RingTheory.Nilpotent.Basic
+module
+
+public import QICLean.Spectral.Jordan.ConditionNumber
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.RingTheory.Nilpotent.Basic
 
 /-!
 # Existence of complex Jordan normal form
@@ -45,6 +47,8 @@ The proof proceeds in two stages:
 * Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
   lines 1221--1224 (`Notes/WolfNoteTexSource/ch08_distance_measures.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

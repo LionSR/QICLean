@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Lattice.IntegerBox
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.VonNeumann.EntropySubadditivity
-import QICLean.Entropy.Relative.LiebTraceExponential
-import QICLean.Entropy.StrongSubadditivity.Basic
-import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
+module
+
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.Lattice.IntegerBox
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.VonNeumann.EntropySubadditivity
+public import QICLean.Entropy.Relative.LiebTraceExponential
+public import QICLean.Entropy.StrongSubadditivity.Basic
+public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # Gibbs states, free energy, and Markov entropy decomposition
@@ -24,6 +26,8 @@ the Markov entropy decomposition (MED): Gibbs states (`gibbsState`), Helmholtz f
 marginals and MED free energy (`IsConsistentMarginals`, `medFreeEnergy`, `optimalMedFreeEnergy`),
 the Gibbs variational principle, MED reduction, and product-state decoupling bounds.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker
 

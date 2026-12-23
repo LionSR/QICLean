@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.ProjectiveUpperScale
-import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+module
+
+public import QICLean.Analysis.Support.ProjectiveUpperScale
+public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
 
 /-!
 # Full-rank completion of a pair on a common support
@@ -15,6 +17,8 @@ positive map recovers the pair. The normalization therefore preserves
 both Löwner scale comparisons. This permits the use of Wolf's full-rank
 condition-number lemma (8.93) without changing the ambient index type.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 

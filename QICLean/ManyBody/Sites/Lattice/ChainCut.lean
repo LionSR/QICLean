@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Cut
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Supports of range `R` crossing a cut of the chain
@@ -51,6 +53,8 @@ The shells `[l - jR, r + jR)` of an interval are split by disjoint sets of suppo
 * I. Arad, Z. Landau, U. Vazirani and T. Vidick, arXiv:1602.08828v2,
   `def:hard-trunc`, lines 873–886 (the internal bonds of a region).
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

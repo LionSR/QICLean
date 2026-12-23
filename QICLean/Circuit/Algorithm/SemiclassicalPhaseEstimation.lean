@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Algorithm.PhaseEstimation
+module
+
+public import QICLean.Circuit.Algorithm.PhaseEstimation
 
 /-!
 # Semiclassical phase estimation
@@ -60,6 +62,8 @@ specializes directly from `PhaseEstimation.outcomeProb_eq`.
 * `QuantumCircuit.PhaseEstimation.semiclassical_accurate_prob_ge` — the success probability.
 * `QuantumCircuit.PhaseEstimation.queryCount_semiclassical` — the number of calls.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open QuantumCircuit.Qubit (encode hadamard controlled dft)

@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeTransport
-import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
-import QICLean.Representation.TensorPower.PairMergeDeficit
-import QICLean.Analysis.TraceInequality.WeightedTraceHolder
-import QICLean.Representation.TensorPower.PairMergeMoment
-import QICLean.Representation.Permutation.MergeExponential
-import QICLean.ManyBody.Replica.Configuration.JointDensity
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Representation.Replica.PermutationCovariance
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeTransport
+public import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
+public import QICLean.Representation.TensorPower.PairMergeDeficit
+public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+public import QICLean.Representation.TensorPower.PairMergeMoment
+public import QICLean.Representation.Permutation.MergeExponential
+public import QICLean.ManyBody.Replica.Configuration.JointDensity
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Representation.Replica.PermutationCovariance
 
 /-!
 # Merge moments in the actual five-factor good density
@@ -40,6 +42,8 @@ It also contains the following results.
 * `Matrix.replicaGoodRegionalAuxiliaryMarginal_exp_mergeDeficit_le`: exponential merge moments of
   excitation components.
 -/
+
+@[expose] public section
 
 section ComponentMergeMoment
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
-import QICLean.Channel.Schwarz.TwoVariable
-import QICLean.Channel.Schwarz.PositiveMapProperties
+module
+
+public import QICLean.Channel.OperatorMean.Defs
+public import QICLean.Channel.Schwarz.TwoVariable
+public import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Fourier form of the transported square
@@ -29,6 +31,8 @@ in `QICLean.Channel.OperatorMean.EnergyBlock`.
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open MeasureTheory

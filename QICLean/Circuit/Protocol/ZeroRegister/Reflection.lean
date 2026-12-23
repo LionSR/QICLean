@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.CleanWorkspace
-import QICLean.Circuit.Protocol.ZeroRegister.Conjunction
+module
+
+public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Circuit.Protocol.ZeroRegister.Conjunction
 
 /-!
 # Reflection of the zero data configuration with clean scratch
@@ -39,6 +41,8 @@ counts and the placement of the circuit in a larger chain are not restated here.
 * `QuantumCircuit.isCleanImplementation_zeroRegisterReflection` — the clean implementation
   `R J = J (1 - 2 |0⟩⟨0|)`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

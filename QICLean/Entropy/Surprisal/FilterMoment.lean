@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Analysis.TraceInequality.TraceHolder
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.Entropy.Surprisal.MarginalTails
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Analysis.TraceInequality.TraceHolder
+public import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Norms of normalized filters on a gapped ground vector
@@ -32,6 +34,8 @@ and `a/(1-a)` lies in the admissible interval, the marginal moment bound then gi
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
-import QICLean.Channel.Schmidt.SurprisalMoment
-import QICLean.ManyBody.Entropy.RegionEntropy
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # The original physical marginals in regional coordinates
@@ -22,6 +24,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 20--37, 421--456 and 550--590, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u
 

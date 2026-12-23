@@ -2,9 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Analysis.Optimization.FiniteSpikeCenter
-import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
-import QICLean.Channel.POVM.TraceMemory
+module
+
+public import QICLean.Analysis.Optimization.FiniteSpikeCenter
+public import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
+public import QICLean.Channel.POVM.TraceMemory
 
 /-!
 # Exact replacement radii of noisy coordinate measurements
@@ -16,6 +18,8 @@ absolute-sum minimax theorem give the exact value. In particular, density
 centers and unrestricted centers have different optimal radii at positive
 retention in dimension three or greater.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix ComplexOrder

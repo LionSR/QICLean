@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Dilation
-import QICLean.Circuit.Compile.PermGate
-import QICLean.Circuit.Geometry.Port
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Compile.PermGate
+public import QICLean.Circuit.Geometry.Port
 
 /-!
 # Arithmetic bounds and reversible permutation circuits on the physical-port ring
@@ -26,6 +28,8 @@ Arithmetic inequalities and reversible permutation-circuit primitives on the phy
 Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`,
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -106,7 +110,7 @@ def sitePermOf (σ : Fin N → Equiv.Perm (Fin (2 * q + 1))) :
     Equiv.Perm (Fin N × Fin (2 * q + 1)) :=
   Equiv.prodShear (Equiv.refl _) σ
 
-private theorem sitePermOf_mem (σ : Fin N → Equiv.Perm (Fin (2 * q + 1))) :
+theorem sitePermOf_mem (σ : Fin N → Equiv.Perm (Fin (2 * q + 1))) :
     ∀ b ∈ (Finset.univ : Finset (Fin N)).map (inlCell (q := q)),
       ∀ v ∈ (Geometry.portRing N (2 * q + 1)).cell b,
         sitePermOf σ v ∈ (Geometry.portRing N (2 * q + 1)).cell b := fun b hb v hv ↦ by

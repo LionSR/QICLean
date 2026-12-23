@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
-import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
+public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
 
 /-!
 # Density-block coordinates on the peripheral image
@@ -33,13 +35,15 @@ whereas Wolf writes the full-matrix factor first.  No second block decomposition
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1641--1659.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Kronecker
 
 noncomputable section
 
 namespace Matrix
 
-private noncomputable def densityBlockTensorEmbedding
+noncomputable def densityBlockTensorEmbedding
     {K : ℕ} {d m : Fin K → ℕ}
     (sigma : ∀ k, Matrix (Fin (m k)) (Fin (m k)) ℂ) :
     (∀ k, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ]
@@ -52,7 +56,7 @@ private noncomputable def densityBlockTensorEmbedding
     funext k
     exact Matrix.kronecker_smul c (sigma k) (X k)
 
-private noncomputable def zeroBottomRightEmbedding
+noncomputable def zeroBottomRightEmbedding
     {D n : ℕ} :
     Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ]
       Matrix (Fin (D - n) ⊕ Fin n) (Fin (D - n) ⊕ Fin n) ℂ where
@@ -72,7 +76,7 @@ private theorem trace_zeroBottomRightEmbedding
   rw [Fintype.sum_sum_type]
   simp [Matrix.trace, Matrix.diag]
 
-private noncomputable def bottomRightCompression
+noncomputable def bottomRightCompression
     {D n : ℕ} :
     Matrix (Fin (D - n) ⊕ Fin n) (Fin (D - n) ⊕ Fin n) ℂ →ₗ[ℂ]
       Matrix (Fin n) (Fin n) ℂ where
@@ -80,7 +84,7 @@ private noncomputable def bottomRightCompression
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private noncomputable def densityBlockFamilyCompression
+noncomputable def densityBlockFamilyCompression
     {K : ℕ} {d m : Fin K → ℕ} :
     Matrix ((k : Fin K) × (Fin (m k) × Fin (d k)))
         ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ →ₗ[ℂ]

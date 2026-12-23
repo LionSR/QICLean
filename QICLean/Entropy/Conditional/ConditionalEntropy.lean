@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+module
+
+public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 
 /-!
 # Conditional entropy and its mixture interval
@@ -62,6 +64,8 @@ two-summand ones; the mixture interval for probability weights is new.
 * A. Winter, *Tight uniform continuity bounds for quantum entropies*,
   Commun. Math. Phys. 347 (2016), Lemma 2.
 -/
+
+@[expose] public section
 
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.ProjectedEvolution
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Analysis.Exponential.ProjectedEvolution
+public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The interaction picture in step five of Hastings' Lemma 1
@@ -46,6 +48,8 @@ Gaussian of variance `q/ΔE²`; the average is expressed with
 `GaussianFilter.gaussianIntertwiner`, so the variance is a parameter `h`.
 Matrix norms are the Euclidean operator norm.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator NNReal

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Basic
-import QICLean.Channel.Choi.Jamiolkowski
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Choi.Jamiolkowski
 
 /-!
 # Examples of positive maps
@@ -29,6 +31,8 @@ This file records elementary positive maps from Wolf Chapter 3.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Example 3.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

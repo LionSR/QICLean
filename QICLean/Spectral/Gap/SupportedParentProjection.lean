@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.Spectral.Gap.IsometricCompressionGap
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import QICLean.Spectral.Gap.IsometricCompressionGap
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Parent projections supported in a frame
@@ -24,6 +26,8 @@ surjectivity or dimension lower bound is assumed here.
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/SupportedParentProjection.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 

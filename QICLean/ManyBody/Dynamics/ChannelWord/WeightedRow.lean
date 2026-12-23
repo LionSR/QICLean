@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.StretchedExponentialSummability
-import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
+module
+
+public import QICLean.Analysis.Real.StretchedExponentialSummability
+public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
 
 /-!
 # Uniform weighted rows of the actual graph-ball incidence kernel
@@ -29,6 +31,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*,
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 section GraphChannelEventKernel
 

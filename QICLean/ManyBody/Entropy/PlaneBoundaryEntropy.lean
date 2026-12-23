@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Sites.Config
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.ManyBody.Sites.PlacedConfiguration
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.ManyBody.Sites.PlacedConfiguration
 
 /-!
 # Regional entropy and the boundary of a cut in a planar domain
@@ -68,6 +70,8 @@ endpoint-boundary forms, with factors four and two:
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section ZeroBoundary
 

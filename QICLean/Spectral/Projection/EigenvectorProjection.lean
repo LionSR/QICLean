@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Rank-one eigenvector projections
@@ -24,6 +26,8 @@ The matrix is their eigenvalue-weighted sum.
 * `Matrix.IsHermitian.eq_sum_eigenvalues_smul_eigenvectorProjection`: the
   rank-one form of the finite-dimensional spectral theorem.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

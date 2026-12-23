@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.ContractionWordDecaySpectator
-import QICLean.Probability.PoissonWord.Basic
+module
+
+public import QICLean.Spectral.Gap.ContractionWordDecaySpectator
+public import QICLean.Probability.PoissonWord.Basic
 
 /-!
 # Excited-state decay for the concrete Poissonized word law
@@ -20,6 +22,8 @@ manuscript, `09-amplification.tex`, lines 237–253, pinned at
 events of independent rate-one clocks remains a separate formal bridge. Coupled
 clock locality and the full amplification proposition are not asserted here.
 -/
+
+@[expose] public section
 
 noncomputable section
 

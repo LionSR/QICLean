@@ -2,10 +2,12 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.Probability.Independence.Basic
-import QICLean.Channel.Positive.TraceMemoryDephasing
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.Probability.Independence.Basic
+public import QICLean.Channel.Positive.TraceMemoryDephasing
 
 /-!
 # Exact memory-loss law for independently sampled qubit dephasing
@@ -15,6 +17,8 @@ for Quantum Channel Products*, Example 1, jointly erase input memory at
 the first basis change. Independent Bernoulli choices therefore give an
 exact finite-window survival law, not just an upper bound.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal

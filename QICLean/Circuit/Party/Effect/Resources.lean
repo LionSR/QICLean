@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Replacement
+module
+
+public import QICLean.Circuit.Party.Effect.Replacement
 
 /-!
 # Resources of the source-only replacement
@@ -37,6 +39,8 @@ of Lemma 5.1: `length_wordList_le`, `sum_norm_replacementCoefficients_le`, `stac
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–151 and 199–229; Lemma 5.1, lines 65–67.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeGap
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeGap
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
 
 /-!
 # Ground-space compression of the Hastings tree interaction
@@ -16,6 +18,8 @@ whose coefficients are the depth-mode amplitudes.
 
 Source: Section 4 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace

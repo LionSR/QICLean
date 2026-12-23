@@ -8,9 +8,11 @@ These are original integration proofs of the cited mathematical argument. No Ope
 proof text is copied or adapted here. The imported Gaussian construction retains its explicit
 source and modification notices in Basic.lean and Covariance.lean.
 -/
-import QICLean.Probability.Gaussian.GlobalBranchLaw
-import QICLean.Probability.Gaussian.ProductSource
-import QICLean.Analysis.TraceNorm.SourceContraction
+module
+
+public import QICLean.Probability.Gaussian.GlobalBranchLaw
+public import QICLean.Probability.Gaussian.ProductSource
+public import QICLean.Analysis.TraceNorm.SourceContraction
 
 /-!
 # Global unbiasedness of actual Gaussian source contractions
@@ -30,6 +32,8 @@ The coefficient array and deterministic branch selector are supplied data. No no
 identification with an actual distributed circuit or tensor network is asserted here.
 Positive sample count is essential to the centered-source entry identity.
 -/
+
+@[expose] public section
 
 noncomputable section
 

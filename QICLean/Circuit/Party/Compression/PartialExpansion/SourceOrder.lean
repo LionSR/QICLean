@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 
 /-!
 # The ordered source positions of a partial expansion
@@ -47,6 +49,8 @@ part of `TNLean/Lattice/Compression/SourceCircuitChoiceAt.lean` at commit `a05f5
 (`SourceCircuit.leftBasis`, `SourceCircuit.rightBasis`), so a kept source carries them by
 construction and no equation between spaces is stated.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+module
+
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 
 /-!
 # Normalized approximations of a unit target
@@ -31,6 +33,8 @@ approximate projector; its construction is separate.
 * `Matrix.exists_filtered_approximation_of_overlap`,
   `Matrix.exists_filtered_approximation_of_seven_eighths`: the filtered approximant.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import Mathlib.Analysis.Matrix.Spectrum
+module
+
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Uniqueness from a strictly positive global gap
@@ -41,6 +43,8 @@ generalizing its unit eigenbasis vector to an arbitrary ground vector. No OpenAI
 Lean proof text is copied or adapted. The eigenspace and dimension consequences
 reuse Mathlib's span and eigenspace interfaces.
 -/
+
+@[expose] public section
 
 open Complex
 open scoped InnerProductSpace ComplexOrder

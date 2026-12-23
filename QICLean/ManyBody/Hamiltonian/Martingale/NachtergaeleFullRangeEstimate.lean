@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import QICLean.ManyBody.Hamiltonian.Martingale.MovingWindowCount
-import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import QICLean.ManyBody.Hamiltonian.Martingale.MovingWindowCount
+public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Nachtergaele's C1--C3 energy estimate
@@ -60,6 +62,8 @@ It also contains the following results.
   `FrustrationFree.norm_sq_apply_projection_le_of_norm_comp_le`: analytic bounds for Nachtergaele's
   martingale summation.
 -/
+
+@[expose] public section
 
 section AnalyticBounds
 

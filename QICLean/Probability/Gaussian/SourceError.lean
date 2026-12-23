@@ -6,8 +6,10 @@ These are original integration proofs of the cited mathematical argument. No Ope
 proof text is copied or adapted here. The imported Gaussian construction retains its explicit
 source and modification notices in Basic.lean and Covariance.lean.
 -/
-import QICLean.Probability.Gaussian.IndependentSlots
-import QICLean.Probability.Concentration.WeightedSourceError
+module
+
+public import QICLean.Probability.Gaussian.IndependentSlots
+public import QICLean.Probability.Concentration.WeightedSourceError
 
 /-!
 # Expected trace error of independent Gaussian source corrections
@@ -27,6 +29,8 @@ covariance, moment, or measurability identity is assumed at the canonical endpoi
 The result concerns the separated contractions for one fixed deterministic branch choice.
 It does not assert a distributed-circuit expansion or the network conclusion of Theorem 5.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

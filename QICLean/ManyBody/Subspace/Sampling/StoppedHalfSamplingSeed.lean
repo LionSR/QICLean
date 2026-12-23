@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
 
 /-!
 # Finite seeds for the stopped half-sampling iteration
@@ -14,6 +16,8 @@ The current input is unchanged when its own next seed is varied.
 This supports ALVV, arXiv:1602.08828v2, the resampling description,
 lines 749–755. It asserts no sampling-success estimate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

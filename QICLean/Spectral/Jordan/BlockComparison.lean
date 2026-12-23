@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Jordan.BlockAsymptotics
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import QICLean.Spectral.Jordan.BlockAsymptotics
+public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Comparing genuine Jordan blocks
@@ -15,6 +17,8 @@ different moduli for the explicit matrices `Matrix.jordanBlock`.
 Source: Wolf, Chapter 8, lines 1255--1267 of
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Filter

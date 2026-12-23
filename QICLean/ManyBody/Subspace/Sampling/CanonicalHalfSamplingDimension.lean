@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import QICLean.Probability.Haar.VariableRankSampleProjection
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
-import QICLean.Probability.Measurable.FiniteFamilyImageProjection
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
+public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
 
 /-!
 # Unconditional dimensions of stopped half-sampling rounds
@@ -22,6 +24,8 @@ Also includes the stopped dimension-halving round bounds
 numerical supporting algebra for ALVV `sec:merge-process`, lines 711–736, and `t:alg1`,
 lines 1783–1817.
 -/
+
+@[expose] public section
 
 section StoppedHalving
 

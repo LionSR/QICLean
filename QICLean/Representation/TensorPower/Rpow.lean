@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.SiteOperators
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+module
+
+public import QICLean.Representation.TensorPower.SiteOperators
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # Real powers of tensor powers
@@ -24,6 +26,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `TensorPower.tensorPow_diagonal`, `TensorPower.tensorPow_mem_unitaryGroup`.
 * `TensorPower.posSemidef_tensorPow`, `TensorPower.tensorPow_rpow`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder

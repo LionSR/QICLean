@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Projection.JordanBlocks
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+module
+
+public import QICLean.Channel.Peripheral.Projection.JordanBlocks
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Peripheral spectral projections — Wolf Equations (6.11)–(6.13)
@@ -55,6 +57,8 @@ Equation (6.65).
   (6.11)--(6.13), (6.65) and Proposition 6.3(ii); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 128--256.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix

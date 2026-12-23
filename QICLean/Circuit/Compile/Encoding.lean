@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyEncoding
-import QICLean.Circuit.Model.Protocol
-import QICLean.Circuit.Model.Channel
+module
+
+public import QICLean.Channel.KrausMap.KrausFamilyEncoding
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.Channel
 
 /-!
 # Encoding circuits into larger bases
@@ -51,6 +53,8 @@ branching, and replaces the words of fixed-register operations by circuits.
 * `QuantumCircuit.Circuit.exists_seq_encoded`,
   `QuantumCircuit.IsBoundedProtocol.exists_seq_encoded`: protocols on a fixed register.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

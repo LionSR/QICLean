@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
-import QICLean.Spectral.Eigenvalue.NumericalRange
-import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
+module
+
+public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
+public import QICLean.Spectral.Eigenvalue.NumericalRange
+public import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
 
 /-!
 # Stampfli's unconditional derivation norm theorem
@@ -39,6 +41,8 @@ variance, and the uniqueness and characterization of the optimal scalar shift.
 This closes the centered-norming scope restriction recorded in
 `docs/paper-gaps/stampfli70_centered_norming.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

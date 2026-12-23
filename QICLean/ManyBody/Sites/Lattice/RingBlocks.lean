@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Nat.Dist
-import Mathlib.Tactic.Linarith
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Blocks of consecutive sites of the ring
@@ -37,6 +39,8 @@ two blocks adjacent to its boundary; the blocks need not have equal sizes.
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, arXiv:cond-mat/0508554v3, Section II,
   lines 609–628, where the rounding of the blocks is suppressed.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

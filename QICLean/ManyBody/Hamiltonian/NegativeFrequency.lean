@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Tactic.Abel
-import QICLean.Analysis.Calculus.CauchyTransform
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Spectral.Filter.PositiveReplacement
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Tactic.Abel
+public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.Spectral.Filter.PositiveReplacement
 
 /-!
 # Negative frequencies and connected ground correlations
@@ -48,6 +51,8 @@ GaussianConnectedCorrelation}.lean`. Changes: namespace `ManyBody`; the vector e
 evolution is spelled `heisenbergEvolution`; the Gaussian tail uses
 `GaussianFilter.measure_compl_Icc_le`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

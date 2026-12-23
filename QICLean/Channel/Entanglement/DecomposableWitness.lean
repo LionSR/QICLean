@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Channel.Entanglement.SchmidtNumberCompact
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Channel.Entanglement.SchmidtNumberCompact
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 
 /-!
 # Decomposable witnesses and the trace-adjoint Choi bridge
@@ -54,6 +56,8 @@ here; those are separate ingredients in Wolf Proposition 3.5.
   *Optimization of entanglement witnesses*, Theorem 3,
   arXiv:quant-ph/0005014.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 

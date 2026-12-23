@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Placement
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
+module
+
+public import QICLean.Circuit.Party.Sheet.Placement
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
 
 /-!
 # Births and deaths of a sheet between two parties
@@ -48,6 +50,8 @@ The death runs the other way: at `Q∘` the copy of `T` leaves its sites, at `P�
   lines 396–447; allowed monomials, `04-compression.tex`, lines 32–35.
 * One-dimensional note, Lemma `lem:birth`, `part2b_mps_protocol.tex`, lines 70–94.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -109,7 +113,7 @@ variable {S : Sheet ι P} {T : Finset ι} {P₀ Q : P}
 omit [Fintype P] in
 /-- In a birth, a party other than `P∘` and `Q∘` has after the birth the basis it has in the
 system with a fresh pair of factors added at `Q∘` and `P∘`. -/
-private theorem birth_system_eq (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀) {r : P}
+theorem birth_system_eq (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀) {r : P}
     (hrQ : r ≠ Q) (hrP : r ≠ P₀) :
     (S.changeOwner T Q).system q r =
       addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)

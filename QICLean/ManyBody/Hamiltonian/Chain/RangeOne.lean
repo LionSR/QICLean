@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.Spectral.Perturbation.GapPerturbation
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # Range-one Hamiltonians on the chain
@@ -46,6 +48,8 @@ recorded in `docs/paper-gaps/lvv13_witness_energy.tex`.
   gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, lines 283 and 409–410 (the
   decompositions) and Lemma `l:within`, lines 509–515 (the energy from the overlap).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator

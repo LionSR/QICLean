@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortLightCone
-import QICLean.Circuit.Compile.QCccPort
-import QICLean.Circuit.Model.Conversion
-import QICLean.Circuit.Model.QCccOneRound
+module
+
+public import QICLean.Circuit.Compile.PortLightCone
+public import QICLean.Circuit.Compile.QCccPort
+public import QICLean.Circuit.Model.Conversion
+public import QICLean.Circuit.Model.QCccOneRound
 
 /-!
 # Site-cut light cones on `portRing` and single-block `QCcc` specializations
@@ -62,6 +64,8 @@ separation:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, Proposition 2, Example 1, paragraphs "State
   transformations with QC and LOCC" and "Phases of matter", and Supplement, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator

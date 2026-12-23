@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.Enumerative.Partition.Basic
-import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Counting partitions
@@ -24,6 +26,8 @@ appended"). This file counts them for `q = k` and counts the conjugacy classes o
 * `Equiv.Perm.card_conjClasses` — the conjugacy classes of `Perm α` correspond to the
   partitions of `card α`.
 -/
+
+@[expose] public section
 
 open Finset
 

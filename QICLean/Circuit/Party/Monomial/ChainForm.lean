@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.EffectStacks
-import QICLean.Circuit.Party.Monomial.EffectChain
+module
+
+public import QICLean.Circuit.Party.Monomial.EffectStacks
+public import QICLean.Circuit.Party.Monomial.EffectChain
 
 /-!
 # The chain form of a circuit of pair sources and pair effects
@@ -46,6 +48,8 @@ terms as source-only words (`op_replaceWord_chainFormAux`); the monomial stateme
   `04-compression.tex`, lines 32–35 (allowed monomials) and 96–123 (the terms of the replaced
   monomial).
 -/
+
+@[expose] public section
 
 noncomputable section
 

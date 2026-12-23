@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Power
-import QICLean.ManyBody.Entropy.Filter.ZeroFloor
-import QICLean.ManyBody.Entropy.RegionEntropy
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Power
+public import QICLean.ManyBody.Entropy.Filter.ZeroFloor
+public import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The entropy discount from a buffer
@@ -44,6 +46,8 @@ no further physical hypothesis. The original polynomial estimates are unchanged.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix Filter Topology
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
-import QICLean.Algebra.Matrix.MatrixDensitySum
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
+public import QICLean.Algebra.Matrix.MatrixDensitySum
 
 /-!
 # Corrected source terms of a source circuit
@@ -53,6 +55,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceCorrectedTerm.lean`,
 output coordinates are the configurations, so the endpoint coordinates are the bases of the
 slots; partial matrices are read back along `ManyBody.blockConfigEquiv`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate

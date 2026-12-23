@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.Probability.Measure.FiniteProductSectionProbability
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Probability.Sampling.RankUnitaryProductHaar
-import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
-import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.Probability.Measure.FiniteProductSectionProbability
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Probability.Sampling.RankUnitaryProductHaar
+public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
+public import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
 
 /-!
 # Joint original-target probability for stopped half-dimensional resampling
@@ -32,6 +34,8 @@ It also contains the following results.
 * `Entropy.canonicalHalfSamplingRawGood`, `Entropy.measurableSet_canonicalHalfSamplingRawGood`:
   joint measurable original-target histories of stopped resampling.
 -/
+
+@[expose] public section
 
 section RankUnitaryHalfSampling
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.PoissonWord.Omission
-import QICLean.ManyBody.PoissonWord.SpatialGrowth
-import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
-import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+module
+
+public import QICLean.ManyBody.PoissonWord.Omission
+public import QICLean.ManyBody.PoissonWord.SpatialGrowth
+public import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
+public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 
 /-!
 # Spatial omission bounds for physical channel words
@@ -31,6 +33,8 @@ It also contains the following results.
   `ManyBody.norm_spectatorRootChannel_sub_self_le_exp_of_component_support`: one-event
   errors from channel shells.
 -/
+
+@[expose] public section
 
 section GraphChannelEventError
 

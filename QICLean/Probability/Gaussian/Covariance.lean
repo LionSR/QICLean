@@ -4,8 +4,10 @@ Assisted-by: OpenAI Codex (GPT-6).
 The proofs in this file are new. The imported real Gaussian foundation contains
 modified openai/math proof material documented in Basic.lean.
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Probability.Gaussian.Basic
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Probability.Gaussian.Basic
 
 /-!
 # Centered circular complex Gaussian covariance
@@ -15,6 +17,8 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*,
 `compression-slot-variance`. The fourth-moment identity includes every pattern
 of coincident indices; no distinctness assumption is imposed.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

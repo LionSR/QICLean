@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Probability.Distributions.Poisson.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Poissonized finite words
@@ -20,6 +22,8 @@ This is the finite-word probability calculation used for the excited-state
 estimate in the amplification source, lines 237–253. No identification with a
 chronological construction from independent clocks is asserted here.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators NNReal Nat

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Dynamics.MetricGraph
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Sites.Twirl
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Dynamics.GraphLocalization
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # Locality of Gaussian-filtered terms
@@ -76,6 +78,8 @@ hypothesis are gone; the time cutoff is written `τ` where the supports are `T`;
 localization is stated with `ManyBody.heisenbergEvolution`; the sharp tail is
 `GaussianFilter.measure_compl_Icc_le`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal

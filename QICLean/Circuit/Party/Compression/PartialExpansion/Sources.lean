@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.SourceOrder
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.SourceOrder
 
 /-!
 # The common source slots of a partial expansion
@@ -58,6 +60,8 @@ Changes: the slot bases are the bases of the positions (`SourceCircuit.partialSl
 the vectors of a branch lie in the slot spaces by construction and no equation between spaces
 or register lists is stated.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

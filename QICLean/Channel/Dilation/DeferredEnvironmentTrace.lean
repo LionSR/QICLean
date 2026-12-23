@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Deferring the trace of a previously used environment
@@ -18,6 +20,8 @@ The identities below are on complete operator spaces. The explicit rearrangement
 product indices describes which factor each operation acts on; it does not assert
 that an intersite rearrangement is an available free physical gate.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker

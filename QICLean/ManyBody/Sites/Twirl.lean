@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.ManyBody.Sites.RegionExpectation
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.NoncommRing
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import Mathlib.Tactic.NoncommRing
+public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.ManyBody.Sites.RegionExpectation
 
 /-!
 # Localization error of the region expectation
@@ -44,6 +47,8 @@ over signed translations, and the expectation is `ManyBody.regionExpectation`.
   `ManyBody.abs_mem_supportedOperators`, `ManyBody.supportProj_mem_supportedOperators` — the
   functional calculus, and with it the range projection, preserves the support.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

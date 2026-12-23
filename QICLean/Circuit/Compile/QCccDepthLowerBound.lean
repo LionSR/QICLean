@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import QICLean.Analysis.Real.LogPowerAbsorption
-import QICLean.Circuit.Compile.PortDepthLowerBound
-import QICLean.Circuit.Model.QCcc
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Analysis.Real.LogPowerAbsorption
+public import QICLean.Circuit.Compile.PortDepthLowerBound
+public import QICLean.Circuit.Model.QCcc
 
 /-!
 # Multi-block `QCcc` entanglement-capacity depth lower bounds and asymptotic separation
@@ -75,6 +77,8 @@ open. Documented in `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text, paragraphs "State transformations with
   QC and LOCC" and "Phases of matter", and Supplemental Material, proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator

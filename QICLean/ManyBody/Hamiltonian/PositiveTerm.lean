@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.Spectral.Filter.PositiveReplacement
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.Spectral.Filter.PositiveReplacement
 
 /-!
 # The positive terms of a gapped interaction
@@ -38,6 +40,8 @@ Hamiltonian.
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   Proposition 4.3 (`prop:positive`), `03-quasilocal.tex`, lines 220–284.
 -/
+
+@[expose] public section
 
 open Matrix SpectralFilter
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder

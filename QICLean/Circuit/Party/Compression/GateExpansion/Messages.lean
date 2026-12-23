@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
-import QICLean.Circuit.Party.Compression.GateExpansion.Transfer
+module
+
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
+public import QICLean.Circuit.Party.Compression.GateExpansion.Transfer
 
 /-!
 # Gate expansions with messages
@@ -43,6 +45,8 @@ the numbers of terms and the coefficient sums multiply, the numbers of pair effe
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 32–45 and 143–147.
 -/
+
+@[expose] public section
 
 noncomputable section
 

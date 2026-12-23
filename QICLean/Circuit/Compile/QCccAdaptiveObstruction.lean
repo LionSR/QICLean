@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
 
 /-!
 # Fixed-order sitewise LOCC obstruction theorem
@@ -22,6 +24,8 @@ duplicate-free list `sHead :: tail` (with output site `out ∉ sHead :: tail`) u
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker

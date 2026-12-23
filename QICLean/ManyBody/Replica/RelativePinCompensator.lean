@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.Rpow
-import QICLean.ManyBody.Replica.Metric.Lift
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.Representation.TensorPower.Rpow
+public import QICLean.ManyBody.Replica.Metric.Lift
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The compensators of a move
@@ -25,6 +27,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.reindex_labelObservable_subsystemPerm`.
 * `TensorPower.exists_l2_opNorm_compensator_le` — `‖T_R‖ ≤ (k + 2)^C`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Entropy
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

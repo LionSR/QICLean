@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Bell-pair counterexample to arbitrary-subset bootstrapping on a chain
@@ -28,6 +30,8 @@ for `m ≥ 1`. On the even sites `J_m = {0, 2, …, 2m - 2}`, the marginal is `2
 `(1 - δ) 2^m ≤ dim W`. At `δ = 3 / 200` (`0.015`), `(197 / 200) 2^m ≤ dim W`, refuting any
 length-independent dimension bound for arbitrary subsets.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder MatrixOrder InnerProductSpace TensorProduct
@@ -149,7 +153,7 @@ end BellPair
 
 section DimerHamiltonian
 
-private def pairWindow (m : ℕ) (j : Fin m) : Fin 2 ↪ Fin (2 * m) :=
+def pairWindow (m : ℕ) (j : Fin m) : Fin 2 ↪ Fin (2 * m) :=
   chainWindow (2 * j.val) (by have := j.isLt; omega)
 
 /-- **The nearest-neighbour Bell-dimer bond interaction** on `2m` qubits: each even bond

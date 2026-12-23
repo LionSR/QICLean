@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-import QICLean.Analysis.Order.FiniteKroneckerOrder
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+public import QICLean.Analysis.Order.FiniteKroneckerOrder
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Tensor products of matrix order scales
@@ -16,6 +18,8 @@ The least nonnegative order scale with a positive definite reference
 is attained in a quadratic form. Tensor products multiply the optimal
 scales, and therefore add the projective distances of positive definite pairs.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix MatrixOrder ComplexOrder Kronecker Matrix.Norms.L2Operator ENNReal

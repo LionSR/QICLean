@@ -2,11 +2,13 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.StateMinorization
-import QICLean.Channel.Positive.TraceMemoryRates
+module
+
+public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Positive.StateMinorization
+public import QICLean.Channel.Positive.TraceMemoryRates
 
 /-!
 # Exact trace-memory loss from complementary dephasings
@@ -17,6 +19,8 @@ In either order their composition is exact replacement by the maximally
 mixed state. This is the mechanism in Pathirana, *Asymptotic Replacement
 for Quantum Channel Products*, Example 1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

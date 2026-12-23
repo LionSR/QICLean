@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumInverseKraus
+module
 
-import Mathlib.RingTheory.SimpleRing.Matrix
+public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumInverseKraus
+
+public import Mathlib.RingTheory.SimpleRing.Matrix
 
 /-!
 # Simple summands of inverse completely positive maps
@@ -27,6 +29,8 @@ formula first for the trace-adjoint star-algebra equivalence and then for the
 original mutually inverse maps. The transported MPDO specialization is stated
 separately.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

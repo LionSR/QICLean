@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Channel.Entanglement.GeneralCoherence
-import QICLean.Channel.Entanglement.LocalTensorCopies
-import QICLean.Spectral.Projection.TwoForms
-import QICLean.Channel.Entanglement.CoherenceAmplification
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Channel.Entanglement.GeneralCoherence
+public import QICLean.Channel.Entanglement.LocalTensorCopies
+public import QICLean.Spectral.Projection.TwoForms
+public import QICLean.Channel.Entanglement.CoherenceAmplification
 
 /-! # Trace-norm coherence for arbitrary local filters
 
@@ -26,6 +28,8 @@ Its fourth-power version is `QuantumInfo.psdFilter_traceNorm_coherence_pow_four_
 The stronger factor form `QuantumInfo.traceNorm_coherence_pow_four_le_of_smul`
 allows arbitrary square factors instead of positive square roots.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

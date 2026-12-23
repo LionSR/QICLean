@@ -2,10 +2,12 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Channel.Positive.MeasurePrepareBinary
-import QICLean.Channel.Measurement.InformationallyCompleteEffects
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Channel.Positive.MeasurePrepareBinary
+public import QICLean.Channel.Measurement.InformationallyCompleteEffects
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Binary measure-and-prepare channels with a reference
@@ -17,6 +19,8 @@ from the extreme eigenspaces attain the bounds, so an arbitrary finite reference
 increase the minimax error. This gives a reference version of the binary application of
 the ordinary output-diameter identity (Pathirana, arXiv:2605.00157, Proposition 2.2).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Set

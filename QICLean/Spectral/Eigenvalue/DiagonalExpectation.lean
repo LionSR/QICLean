@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import Mathlib.Analysis.Normed.Group.Constructions
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import Mathlib.Analysis.Normed.Group.Constructions
 
 /-!
 # Expectations and scalar shifts in a unitary diagonalization
@@ -21,6 +23,8 @@ problem for the finite spectrum.
 The spectral reduction for unitary discrimination is described in
 [Watrous, *The Theory of Quantum Information*, Theorem 3.57][Watrous2018TheoryQuantumInformation].
 -/
+
+@[expose] public section
 
 namespace Matrix
 

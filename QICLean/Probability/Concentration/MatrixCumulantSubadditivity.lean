@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Relative.LiebTraceExponential
-import QICLean.Analysis.Exponential.MatrixBernsteinInputs
-import Mathlib.Analysis.Convex.Integral
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.Probability.Independence.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Probability.Independence.Basic
+public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+public import QICLean.Entropy.Relative.LiebTraceExponential
 
 /-!
 # Subadditivity of matrix cumulant generating functions
@@ -46,6 +49,8 @@ inequality. Documented in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`.
 * J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*,
   Found. Trends Mach. Learn. 8 (2015), Chapter 3.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder

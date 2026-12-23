@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Locations
+module
+
+public import QICLean.Circuit.Party.Source.Locations
 
 /-!
 # Choices of a partial expansion as labels at touched gate occurrences
@@ -49,6 +51,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/TouchedLabels.lean`,
 `TNLean/Lattice/Compression/SourceGateRoot.lean` and the first part of
 `TNLean/Lattice/Compression/SourceCircuitChoiceAt.lean` at commit `a05f5d6d0a` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party
 

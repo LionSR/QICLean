@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SchmidtBellSitePin
-import Mathlib.Analysis.Matrix.Hermitian
-import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellSitePin
+public import Mathlib.Analysis.Matrix.Hermitian
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 
 /-!
 # The overlap with a supplied-label physical prevector
@@ -36,6 +38,8 @@ number, including zero, is covered.
   346–354, `comparator:bell-pin` and `comparator:rough-overlap`, manuscript
   revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section SchmidtBellPrevectorOverlap
 

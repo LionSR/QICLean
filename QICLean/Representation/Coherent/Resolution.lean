@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-import QICLean.Representation.Permutation.TrivialLabel
+module
+
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+public import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The coherent-state resolution of the symmetric projector
@@ -28,6 +30,8 @@ the symmetric vector `e_a^{⊗k}`.
 * `TensorPower.coherentProj`.
 * `TensorPower.unitaryTwirl_coherentProj` — `∫ P_{U e_a, k} dU = (Tr Π_k)^{-1} Π_k`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation MeasureTheory Finset
 open scoped ComplexOrder

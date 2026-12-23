@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.Branching
-import QICLean.Representation.SchurWeyl.Lift
-import QICLean.Representation.YoungSubgroup.GroupedCopies
+module
+
+public import QICLean.Representation.Character.Branching
+public import QICLean.Representation.SchurWeyl.Lift
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
 
 /-!
 # Highest-weight vectors across the last copy
@@ -30,6 +32,8 @@ multiplicity: `c(λ, ν) ≤ 1`, with `c(λ, ν) = 0` unless `λ = ν + e_i`.
 * `TensorPower.finrank_hwSpace_fixed_le_one` — the Pieri bound.
 * `TensorPower.branchMult_le_one`, `TensorPower.exists_eq_update_of_branchMult_ne_zero`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

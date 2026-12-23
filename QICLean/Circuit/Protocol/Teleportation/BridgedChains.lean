@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.RingArcScheduling
-import QICLean.Circuit.Geometry.Subsets
-import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
+module
+
+public import QICLean.Circuit.Geometry.RingArcScheduling
+public import QICLean.Circuit.Geometry.Subsets
+public import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 
 /-!
 # Bridged skip-data teleportation chains on the ancilla-interleaved ring
@@ -56,6 +58,8 @@ nearest-neighbour bridge cells `bridgeCells` allow these chains to be realised i
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

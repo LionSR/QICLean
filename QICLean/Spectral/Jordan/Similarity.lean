@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Jordan.BlockDirectSum
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.Tactic.NoncommRing
+module
+
+public import QICLean.Spectral.Jordan.BlockDirectSum
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.Tactic.NoncommRing
 
 /-!
 # Operator-norm comparison under similarity and unitary Schur triangularization
@@ -26,6 +28,8 @@ established.
 Source: Wolf (2012), Chapter 8, Equations (8.108) and (8.111), local source
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1247--1254.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

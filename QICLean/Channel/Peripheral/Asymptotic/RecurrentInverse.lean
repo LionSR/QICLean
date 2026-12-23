@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Asymptotic.AsymptoticImage
-import QICLean.Channel.Determinant.Bound
-import QICLean.Channel.Schwarz.Closure
-import QICLean.Channel.Schwarz.TwoPositive
-import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
-import Mathlib.Topology.MetricSpace.Sequences
+module
+
+public import QICLean.Channel.Peripheral.Asymptotic.AsymptoticImage
+public import QICLean.Channel.Determinant.Bound
+public import QICLean.Channel.Schwarz.Closure
+public import QICLean.Channel.Schwarz.TwoPositive
+public import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
+public import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
 # The recurrent inverse on Wolf's asymptotic image
@@ -46,6 +48,8 @@ implication between the two orientations is asserted.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 1626--1640.
 -/
+
+@[expose] public section
 
 open Filter Matrix TNLean
 open scoped Topology Matrix ComplexOrder MatrixOrder

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Concentration.MatrixBernsteinOneSided
-import QICLean.Analysis.Exponential.HermitianDilation
-import Mathlib.Probability.IdentDistrib
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Probability.IdentDistrib
+public import QICLean.Analysis.Exponential.HermitianDilation
+public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
 
 /-!
 # The matrix Bernstein inequality
@@ -57,6 +60,8 @@ while the bound reads `0`; Tropp and Landau–Vazirani–Vidick take positive di
 * Z. Landau, U. Vazirani, T. Vidick, *A polynomial-time algorithm for the ground state of 1D
   gapped local Hamiltonians*, arXiv:1307.5143v1, Theorem `t:mcb` (source lines 616–624).
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder

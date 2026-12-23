@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Layer
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.RegionUnion
+module
+
+public import QICLean.Circuit.Core.Layer
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Gates from matrices on a local basis
@@ -30,6 +32,8 @@ constraint.
 
 * `QuantumCircuit.KrausGate.isUnitary_ofMatrix` — a unitary matrix gives a unitary gate.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

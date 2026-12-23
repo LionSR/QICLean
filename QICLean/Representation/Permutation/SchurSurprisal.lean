@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Representation.Permutation.CommutantDimension
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Representation.Permutation.CommutantDimension
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # The label observable bounds the surprisal of permutation-invariant states
@@ -51,6 +53,8 @@ kernel, which is the paper's `L_ρ`.
   `PermutationRepresentation.re_trace_mul_one_sub_labelCutoff_le`: supported spectral tails of Schur
   labels.
 -/
+
+@[expose] public section
 
 section SchurSurprisal
 

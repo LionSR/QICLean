@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Channel.POVM.Basic
-import QICLean.Entropy.Relative.TensorAdditivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Channel.POVM.Basic
+public import QICLean.Entropy.Relative.TensorAdditivity
 
 /-!
 # Hiai–Petz pinching inequality
@@ -62,6 +64,8 @@ Equation (8.46) reads `+∞ ≤ +∞ ≤ +∞`). All relative-entropy statements
   Theorem "Hiai–Petz", Equations (8.46)–(8.49),
   `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 597–626.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Topology Matrix.Norms.L2Operator
 open Filter Matrix

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.HierarchicalProjection
+module
+
+public import QICLean.Spectral.LowEnergy.HierarchicalProjection
 
 /-!
 # All levels of Hastings' hierarchical projection and the energy of its final state
@@ -73,6 +75,8 @@ Documented in `docs/paper-gaps/hastings05_hierarchical_energy.tex`.
 * `Matrix.exists_mem_range_re_inner_sum_le_add`: eq. `hchy`, with `4 N J b` for `N` terms of
   norm at most `J`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator ComplexOrder InnerProductSpace

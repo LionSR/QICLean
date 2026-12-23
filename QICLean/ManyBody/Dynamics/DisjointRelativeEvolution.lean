@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.ManyBody.Dynamics.GraphLocalization
+public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 
 /-!
 # Products of evolutions on disjoint regions
@@ -39,6 +42,8 @@ gone; the ordered-product rule `MatrixEvolution.hasDerivAt_ordered_prod_of_commu
   from projection bounds (polynomial-PEPS Section 2, `eq:info-local-two-sided`, lines 513–562;
   TNLean `part2a_mps_information.tex`, lines 381–402).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator
 

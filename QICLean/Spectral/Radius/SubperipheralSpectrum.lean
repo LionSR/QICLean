@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Norm
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 /-!
 # Wolf's subperipheral spectral modulus and maximal Jordan dimension
@@ -28,6 +30,8 @@ Source: Wolf (2012), Chapter 8, Theorem "Asymptotic convergence I",
 local source `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines
 1225--1228.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.RowBounds
+module
+
+public import QICLean.ManyBody.Sites.Template.RowBounds
 
 /-!
 # Ambient dilation layers of templates
@@ -16,6 +18,8 @@ by at most two sites each.
 Original formalization of manuscript Lemma 9.4; no upstream Lean proof text
 is reused. The template model has no additional regularity fields.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation mem_ambientDilation_iff)
 

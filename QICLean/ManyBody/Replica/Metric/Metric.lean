@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
-import QICLean.Representation.Partition.ReplicaWeight
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Representation.TensorPower.SchurLabelCommutation
+module
+
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+public import QICLean.Representation.Partition.ReplicaWeight
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The replica metrics
@@ -40,6 +42,8 @@ separate statements. The proofs are written from the paper; no Lean source was a
   `TensorPower.replicaMetric_mul_symProj_compl`.
 * `TensorPower.exists_replicaMetric_comparison`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder

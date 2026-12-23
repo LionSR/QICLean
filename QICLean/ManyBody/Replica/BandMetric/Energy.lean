@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.EnergyBlock
-import QICLean.ManyBody.Replica.BandMetric.Prerequisites
-import QICLean.ManyBody.Replica.BandMetric.States
-import QICLean.ManyBody.Replica.BandMetric.EntropyGain
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Channel.OperatorMean.FilteringIntertwine
+module
+
+public import QICLean.Channel.OperatorMean.EnergyBlock
+public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
+public import QICLean.ManyBody.Replica.BandMetric.States
+public import QICLean.ManyBody.Replica.BandMetric.EntropyGain
+public import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Channel.OperatorMean.FilteringIntertwine
 
 /-!
 # The energy estimate of the transport proposition
@@ -47,6 +49,8 @@ It also contains the following results.
 * `TensorPower.ReplicaTransport.TransportData.rootPath_compressed_bandProduct`: the transport root
   in supplied symmetric coordinates.
 -/
+
+@[expose] public section
 
 section Energy
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Gates
+module
+
+public import QICLean.Circuit.Party.Syntax.Gates
 
 /-!
 # Source inventories along a map of parties
@@ -42,6 +44,8 @@ Adapted from TNLean, `TNLean/Lattice/PartyCircuit/SourceOwnerMap.lean` and
 `TNLean/Lattice/PartyCircuit/AffectedOwners.lean` at commit `ded76a266d` (Apache-2.0). Changes:
 the factors of a source are finite basis types.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party
 

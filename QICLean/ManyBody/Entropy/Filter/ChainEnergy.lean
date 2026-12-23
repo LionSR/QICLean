@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Chain
-import QICLean.Entropy.Surprisal.FilterEnergy
-import QICLean.ManyBody.Entropy.Filter.Maximizer
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import QICLean.Entropy.Surprisal.FilterEnergy
+public import QICLean.ManyBody.Entropy.Filter.Maximizer
 
 /-!
 # Excitation energy of an optimized nested product
@@ -55,6 +57,8 @@ The full-range polynomial estimates above retain their original assumptions.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

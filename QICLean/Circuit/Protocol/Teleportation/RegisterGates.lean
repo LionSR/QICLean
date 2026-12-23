@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.Model.UnitaryRegion
-import QICLean.Circuit.Protocol.Teleportation.Chains
+module
+
+public import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.Circuit.Protocol.Teleportation.Chains
 
 /-!
 # Gates between distant registers of several sites in constant depth with measurements
@@ -67,6 +69,8 @@ parallel by `IsUnitaryCircuitOn.list_prod`.
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

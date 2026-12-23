@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Filtered positive-block trace-norm Cauchy--Schwarz
@@ -20,6 +22,8 @@ end; tensor factors then multiply directly, without a square-root tensor
 identity. `QICLean.Analysis.TraceNorm.KroneckerTraceNorm` supplies the
 nuclear-norm tensor identity.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordAppend
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
 
 /-!
 # Finite words with a marked letter
@@ -13,6 +15,8 @@ position, and its suffix. The inverse inserts the letter and marks the position
 immediately after the prefix. Positions remain distinct when letters repeat,
 and no finiteness assumption on the alphabet is needed.
 -/
+
+@[expose] public section
 
 namespace PoissonWord
 

@@ -8,8 +8,10 @@ The proofs in this file are original formalizations of the cited mathematical ar
 No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction has
 its own explicit source and modification notices in Basic.lean and Covariance.lean.
 -/
-import QICLean.Probability.Gaussian.Covariance
-import QICLean.Probability.Concentration.IndependentCovariance
+module
+
+public import QICLean.Probability.Gaussian.Covariance
+public import QICLean.Probability.Concentration.IndependentCovariance
 
 /-!
 # Gaussian covariance across fresh independent slots
@@ -29,6 +31,8 @@ constructed Gaussian coefficients, rather than assuming a desired covariance ide
 This file does not assert the distributed circuit reduction, rectangular trace-norm estimate,
 or network-dimension conclusion of the full compression theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 

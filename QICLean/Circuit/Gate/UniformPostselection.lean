@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.ExactSubspaceAmplification
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic.Linarith
+module
+
+public import QICLean.Circuit.Gate.ExactSubspaceAmplification
+public import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Exact amplification from a uniform postselection probability
@@ -27,6 +29,8 @@ TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 The declarations are ported from `TNLean/Circuit/UniformPostselection.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

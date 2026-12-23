@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.LOCCRecurrence
+module
+
+public import QICLean.Circuit.Model.LOCCRecurrence
 
 /-!
 # Operational LOCC distillability and equivalence with finite-copy distillability
@@ -47,6 +49,8 @@ protocol classes: finite-round LOCC, its closure, separable TP channels, and the
   `QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable` —
   undistillability and zero asymptotic rate consequences.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal

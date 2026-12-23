@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Product.RetainedProduct
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.Algebra.Combinatorics.ConnectedSetCount
-import QICLean.Algebra.Combinatorics.OverlapGraph
+module
+
+public import QICLean.ManyBody.Sites.Product.RetainedProduct
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.Algebra.Combinatorics.ConnectedSetCount
+public import QICLean.Algebra.Combinatorics.OverlapGraph
 
 /-!
 # The colour-ordered sweep on a planar domain and the radius of its light cone
@@ -37,6 +39,8 @@ frustration-free area-law note.
   "Setting" (`v_R`, `μ_R`), "Contraction in one sweep" and "Exact localization on the perturbed
   vector".
 -/
+
+@[expose] public section
 
 open ManyBody SimpleGraph
 

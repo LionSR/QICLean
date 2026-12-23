@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.HighestWeight
-import QICLean.Representation.Partition.PartitionCount
+module
+
+public import QICLean.Representation.SchurWeyl.HighestWeight
+public import QICLean.Representation.Partition.PartitionCount
 
 /-!
 # Highest-weight vectors from column antisymmetrization
@@ -27,6 +29,8 @@ global spectral gap*, `05-replicas.tex`, lines 46–64).
 * `TensorPower.columnVector μ hμ` — the antisymmetrized vector.
 * `TensorPower.isHighestWeight_columnVector` — it is a highest-weight vector of weight `μ`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

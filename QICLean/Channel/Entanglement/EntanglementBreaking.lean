@@ -2,8 +2,10 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.Entanglement.Separable
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Entanglement.Separable
 
 /-!
 # Entanglement-breaking maps and their Choi states
@@ -13,6 +15,8 @@ exactly when its normalized Choi matrix is separable. This is the
 Choi criterion for entanglement breaking of Horodecki, Shor and Ruskai,
 Theorem 4, with the output factor ordered first.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker MatrixOrder
 

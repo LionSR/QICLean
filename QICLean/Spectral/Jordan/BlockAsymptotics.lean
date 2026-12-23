@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Jordan.BlockPower
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Spectral.Jordan.BlockPower
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial scaling of one Jordan block
@@ -35,6 +37,8 @@ Source: Wolf (2012), Chapter 8, Equations (8.104), (8.106), and (8.107), local
 source `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1197--1214
 and 1225--1266.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

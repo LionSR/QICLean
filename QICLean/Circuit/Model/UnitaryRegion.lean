@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.Unitary
+module
+
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Unitary circuits inside a region, in series and in parallel
@@ -51,6 +53,8 @@ has depth `0`; one-site unitaries are onsite families, which must be `1` outside
 * `QuantumCircuit.IsUnitaryCircuitOn.par`, `QuantumCircuit.IsUnitaryCircuitOn.finset_noncommProd`,
   `QuantumCircuit.IsUnitaryCircuitOn.list_prod` — circuits in parallel.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -313,12 +317,12 @@ namespace Layer
 variable {R₁ R₂ : Finset S}
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
-private theorem not_mem_biUnion_left {L₁ L₂ : Layer Γ KrausGate X X} {s : S}
+theorem not_mem_biUnion_left {L₁ L₂ : Layer Γ KrausGate X X} {s : S}
     (hs : s ∉ (L₁.cells ∪ L₂.cells).biUnion Γ.cell) : s ∉ L₁.cells.biUnion Γ.cell :=
   fun h ↦ hs (Finset.biUnion_subset_biUnion_of_subset_left _ Finset.subset_union_left h)
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
-private theorem not_mem_biUnion_right {L₁ L₂ : Layer Γ KrausGate X X} {s : S}
+theorem not_mem_biUnion_right {L₁ L₂ : Layer Γ KrausGate X X} {s : S}
     (hs : s ∉ (L₁.cells ∪ L₂.cells).biUnion Γ.cell) : s ∉ L₂.cells.biUnion Γ.cell :=
   fun h ↦ hs (Finset.biUnion_subset_biUnion_of_subset_left _ Finset.subset_union_right h)
 

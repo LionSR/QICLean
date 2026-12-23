@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.TwoLevel
+module
+
+public import QICLean.Circuit.Gate.TwoLevel
 
 /-!
 # Decomposition of a unitary into two-level rotations and phases
@@ -20,6 +22,8 @@ in arXiv:2307.01696 (caption of Fig. 1).
 The declarations are ported from `TNLean/Circuit/Gates/Givens.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexConjugate
