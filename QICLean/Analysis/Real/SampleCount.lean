@@ -2,7 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex
 -/
 import QICLean.Init.Irreducible
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -40,6 +39,10 @@ No OpenAI Lean source is copied or adapted.
   (September 24, 2026), Theorem 5.2, `eq:compression-total-error`,
   `eq:compression-polynomial-bounds` and the sample choice, `04-compression.tex`,
   lines 174–175, 269–277, 364–369 and 540–567.
+
+## Provenance
+
+Assisted-by: OpenAI Codex.
 -/
 
 noncomputable section

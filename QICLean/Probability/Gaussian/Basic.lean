@@ -1,19 +1,7 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-
-This file includes modified proof material from openai/math, commit
-adc7f1241b42e322a6451854ab7e4b4c146bf78a:
-  lean/OAI/Probability/ParisiFinite/Field.lean: field, field_covariance, field_law;
-  lean/OAI/Probability/ParisiFinite/Law.lean: memLp_field_nat, integrable_real_pow,
-    integrable_field_pow, field_fourth,
-    memLp_field_product, integrable_field_four, polarization, fourth_norm,
-    field_wick_four.
-The upstream repository is distributed under Apache 2.0. Modifications:
-renamed declarations and namespaces, removed unrelated imports and material,
-proved the scalar fourth moment directly from Mathlib's Gaussian MGF,
-and added complex linear combinations and circular-complex coordinates.
-The covariance results in Covariance.lean are new proofs.
+Authors: QICLean contributors
 -/
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Distributions.Gaussian.Fernique
@@ -30,8 +18,25 @@ paired as `(x + I * y) / sqrt 2`. This is the normalization in
 `compression-gaussian-covariance`.
 
 The real fourth-moment polarization used below is adapted from the upstream
-proofs listed in the file notice. The scalar MGF derivative proof and the
+proofs listed under Provenance below. The scalar MGF derivative proof and the
 complex-coordinate construction are new.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+This file includes modified proof material from openai/math, commit
+adc7f1241b42e322a6451854ab7e4b4c146bf78a:
+  lean/OAI/Probability/ParisiFinite/Field.lean: field, field_covariance, field_law;
+  lean/OAI/Probability/ParisiFinite/Law.lean: memLp_field_nat, integrable_real_pow,
+    integrable_field_pow, field_fourth,
+    memLp_field_product, integrable_field_four, polarization, fourth_norm,
+    field_wick_four.
+The upstream repository is distributed under Apache 2.0. Modifications:
+renamed declarations and namespaces, removed unrelated imports and material,
+proved the scalar fourth moment directly from Mathlib's Gaussian MGF,
+and added complex linear combinations and circular-complex coordinates.
+The covariance results in Covariance.lean are new proofs.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -50,20 +55,20 @@ theorem integral_standard_real_fourth :
   have h0 (t : ℝ) : HasDerivAt f (t * f t) t := by
     convert (((hasDerivAt_id t).fun_pow 2).div_const 2).exp using 1 <;>
       dsimp [f]
-    all_goals ring
+    ring
   have h1 (t : ℝ) : HasDerivAt (fun t ↦ t * f t) ((1 + t ^ 2) * f t) t := by
     convert (hasDerivAt_id t).fun_mul (h0 t) using 1 <;> dsimp
-    all_goals ring
+    ring
   have h2 (t : ℝ) : HasDerivAt (fun t ↦ (1 + t ^ 2) * f t)
       ((3 * t + t ^ 3) * f t) t := by
     convert ((hasDerivAt_const t 1).fun_add ((hasDerivAt_id t).fun_pow 2)).fun_mul (h0 t)
       using 1 <;> dsimp
-    all_goals ring
+    ring
   have h3 (t : ℝ) : HasDerivAt (fun t ↦ (3 * t + t ^ 3) * f t)
       ((3 + 6 * t ^ 2 + t ^ 4) * f t) t := by
     convert (((hasDerivAt_id t).const_mul 3).fun_add ((hasDerivAt_id t).fun_pow 3)).fun_mul
       (h0 t) using 1 <;> dsimp
-    all_goals ring
+    ring
   have d0 : deriv f = fun t ↦ t * f t := funext fun t ↦ (h0 t).deriv
   have d1 : deriv (fun t ↦ t * f t) = fun t ↦ (1 + t ^ 2) * f t :=
     funext fun t ↦ (h1 t).deriv
@@ -112,7 +117,7 @@ theorem realField_law (a : E) :
   congr 1
   simp only [innerSL_apply_norm]
   apply NNReal.coe_injective
-  simp only [Real.coe_toNNReal', NNReal.coe_pow, coe_nnnorm,
+  simp only [Real.coe_toNNReal', NNReal.coe_pow, coe_nnNorm,
     sup_eq_left.mpr (sq_nonneg ‖a‖)]
 
 theorem integral_realField_fourth (a : E) :

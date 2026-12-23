@@ -2,7 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex
 -/
 import QICLean.Init.Irreducible
 import Mathlib.MeasureTheory.Integral.Pi
@@ -30,6 +29,10 @@ for one fixed deterministic branch choice. Empty slot types give the scalar cova
 The Lean proofs are newly written from the mathematical argument and Mathlib. No OpenAI Lean
 source is copied or adapted. This file proves the product-independence step, not the Gaussian
 slot calculation or the full distributed density-compression theorem.
+
+## Provenance
+
+Assisted-by: OpenAI Codex.
 -/
 
 noncomputable section
