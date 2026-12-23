@@ -399,6 +399,7 @@ import QICLean.Analysis.Order.FloorPin
 import QICLean.Analysis.Order.InverseCompressionLowerPin
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.Order.PositiveExtension
 import QICLean.Analysis.Order.PowerAmplification
 import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
@@ -826,8 +827,6 @@ import QICLean.Channel.OperatorMean.PowerDerivative
 import QICLean.Channel.OperatorMean.TreeDerivative
 import QICLean.Channel.OperatorSystem.Basic
 import QICLean.Channel.OperatorSystem.Extension
-import QICLean.Channel.OperatorSystem.ExtensionDirectSum
-import QICLean.Channel.OperatorSystem.ExtensionStarSubalgebra
 import QICLean.Channel.POVM.Basic
 import QICLean.Channel.POVM.ParallelProjectiveDiameter
 import QICLean.Channel.POVM.ProjectiveDiameter
@@ -965,8 +964,6 @@ import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
 import QICLean.Channel.Schwarz.PetzOverlapReverse
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.Schwarz.PositiveOnAbelian
-import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
-import QICLean.Channel.Schwarz.PositiveOnAbelian.CompletePositivity
 import QICLean.Channel.Schwarz.RussoDye
 import QICLean.Channel.Schwarz.SchurComplement
 import QICLean.Channel.Schwarz.SchwarzNormal
