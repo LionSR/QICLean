@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Normed.Ring.Int
-public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Data.Finset.Union
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Sum
-public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Enumerations listing a subset first and finite union bounds

@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Algebra.Star.Pi
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Module
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Exchanging two invariant orthogonal unit vectors

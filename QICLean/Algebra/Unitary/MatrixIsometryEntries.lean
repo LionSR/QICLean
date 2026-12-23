@@ -5,12 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Analysis.Complex.Order
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Entrywise identities for rectangular matrix isometries and coisometries

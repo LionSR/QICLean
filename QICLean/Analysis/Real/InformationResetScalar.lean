@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Order.Filter.Finite
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The entropy cost of the information reset

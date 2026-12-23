@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.Quasiconvex
-public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Topology.Sion
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.Sion
 
 /-!
 # Minimax certificates for finite matrix games

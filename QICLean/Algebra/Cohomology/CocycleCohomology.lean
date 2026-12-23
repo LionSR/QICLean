@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Order.Filter.Basic
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import Mathlib.Tactic.Continuity
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Scalar 2-cocycles and Mathlib's `H²(G, ℂˣ)`

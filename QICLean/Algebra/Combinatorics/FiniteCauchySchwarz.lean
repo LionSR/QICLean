@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.Normed.Group.Defs
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Equality in the finite Cauchy--Schwarz inequality

@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import Mathlib.Data.List.Chain
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Interaction chains in the domain graph

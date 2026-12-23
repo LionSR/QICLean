@@ -7,9 +7,12 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Order.SuccPred.Archimedean
-public import Mathlib.Order.SuccPred.Fin
-public import QICLean.Init.Irreducible
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Order.SuccPred.Fin
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Connected vertex sets of the path graph

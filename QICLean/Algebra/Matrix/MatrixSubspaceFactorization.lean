@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Module.Submodule.Defs
+public import Mathlib.Data.Matrix.Mul
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Factoring linear maps through a matrix on a subspace

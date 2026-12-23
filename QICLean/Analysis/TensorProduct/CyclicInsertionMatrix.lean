@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Analysis.TensorProduct.CyclicInsertion
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.VectorPreparation
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Matrices of the cyclic insertion maps

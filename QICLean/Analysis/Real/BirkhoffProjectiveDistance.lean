@@ -6,6 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Extended projective distance and Birkhoff's diameter coefficient

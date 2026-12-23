@@ -5,14 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.RingTheory.LocalRing.Basic
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Products over dependent choice functions

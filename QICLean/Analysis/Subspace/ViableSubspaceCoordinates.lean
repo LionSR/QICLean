@@ -5,12 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.LinearMap.End
-public import Mathlib.Algebra.Module.Submodule.Map
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.LinearAlgebra.Basis.Basic
-public import QICLean.Analysis.Subspace.FamilyImage
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Viable subspaces in coordinates

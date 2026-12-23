@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Hermitian lifts of rectangular intertwiners

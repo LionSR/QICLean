@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Topology.NearestKronecker
-public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A local section for the action of local unitaries

@@ -5,9 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Data.Matrix.PEquiv
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Kronecker products, relabellings and the `L²` operator norm

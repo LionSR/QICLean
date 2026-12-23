@@ -5,9 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 
 /-!
 # The weighted geometric mean of positive definite matrices

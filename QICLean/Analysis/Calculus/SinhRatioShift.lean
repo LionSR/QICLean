@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Calculus.SinhRatioFourier
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Shifted Fourier densities of the hyperbolic-sine ratio

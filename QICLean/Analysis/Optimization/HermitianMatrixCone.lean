@@ -5,17 +5,20 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
-public import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Convex.Cone.InnerDual
-public import Mathlib.Analysis.InnerProductSpace.Subspace
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The positive-semidefinite cone of Hermitian matrices

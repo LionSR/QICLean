@@ -5,21 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.Matrix.BilinearForm
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
-public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Topology.ContinuousOn
 public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import QICLean.Analysis.Topology.ContinuousIdempotentFrames
 
 /-!
 # Coordinates for multiplication on a trace quotient

@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Init.Irreducible
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Functional calculus on an orthogonal resolution

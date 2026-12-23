@@ -5,11 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Dimension-independent rectangular probability weights

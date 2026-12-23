@@ -5,17 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-public import Mathlib.LinearAlgebra.Projection
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linter.Style
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Rank-one criteria for the MPDO Perron--Frobenius trace matrix

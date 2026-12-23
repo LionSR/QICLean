@@ -6,6 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Geometry of Hilbert's extended projective distance

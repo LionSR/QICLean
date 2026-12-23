@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.ODE.ExistUnique
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 
 /-!
 # Transport by a matrix linear differential equation

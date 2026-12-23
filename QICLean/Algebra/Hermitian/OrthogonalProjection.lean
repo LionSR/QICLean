@@ -4,12 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Analysis.Complex.Order
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Orthogonal projections in finite matrix algebras

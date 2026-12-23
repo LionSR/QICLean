@@ -5,8 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
-public import Mathlib.Analysis.SpecialFunctions.Artanh
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Analysis.SpecialFunctions.Artanh
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 
 /-!
 # Optimal Birkhoff–Hopf contraction

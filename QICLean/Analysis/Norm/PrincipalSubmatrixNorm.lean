@@ -5,9 +5,15 @@ Authors: TNLean contributors, QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The operator norm of a principal submatrix

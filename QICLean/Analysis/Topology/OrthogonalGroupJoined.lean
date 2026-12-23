@@ -5,11 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.Normed.Module.Connected
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Paths of orthogonal matrices with a fixed determinant

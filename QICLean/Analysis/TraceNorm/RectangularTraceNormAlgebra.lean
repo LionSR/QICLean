@@ -5,10 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Analysis.Isometry.FramePerturbation
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Algebra of the trace norm on rectangular and general finite matrices

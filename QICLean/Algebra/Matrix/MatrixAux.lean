@@ -5,18 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.LinearAlgebra.Matrix.Transvection
-public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Auxiliary matrix lemmas

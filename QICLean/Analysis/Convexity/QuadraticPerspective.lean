@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Joint convexity of quadratic perspectives

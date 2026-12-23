@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.OperatorMean.FiniteTree
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Logarithmic estimates after adding a positive floor

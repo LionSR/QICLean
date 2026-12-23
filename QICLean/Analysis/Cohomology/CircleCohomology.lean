@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 public import QICLean.Analysis.Order.ComplexPhasePositivity
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 
 /-!
 # Circle and complex-unit coefficients in degree-two group cohomology

@@ -5,15 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.LinearAlgebra.Trace
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Continuous frames for the ranges of idempotents

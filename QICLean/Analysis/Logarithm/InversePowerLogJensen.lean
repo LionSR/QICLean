@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 
 /-!
 # Inverse-power norms from logarithmic expectations

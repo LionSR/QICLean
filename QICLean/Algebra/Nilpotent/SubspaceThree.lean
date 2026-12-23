@@ -5,14 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Nilpotent.SubspaceTwo
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.Tactic.NoncommRing
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Square-zero subspaces of 3×3 complex matrices

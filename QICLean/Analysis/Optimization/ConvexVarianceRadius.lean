@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Topology.Algebra.Module.Basic
-public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.InnerProductSpace.Defs
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Maximal variance and the minimum enclosing radius

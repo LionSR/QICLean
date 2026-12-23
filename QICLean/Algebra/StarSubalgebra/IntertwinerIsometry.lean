@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.StarSubalgebra.Isotypic
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Intertwiners on irreducible pieces are isometries up to a nonnegative scale

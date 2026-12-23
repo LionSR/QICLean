@@ -5,13 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.MvPolynomial.Funext
-public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Algebra.CharZero.Infinite
+public import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.Algebra.CharZero.Infinite
+import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.RingTheory.MvPolynomial.Basic
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Finite monomial interpolation

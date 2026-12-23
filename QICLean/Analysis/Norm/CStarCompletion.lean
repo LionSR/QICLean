@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Normed.Module.Completion
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+import Batteries.Linter.Basic
+import Batteries.Linter.Misc
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # C-star structures on norm completions

@@ -6,13 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Word.WordMultiplicity
-public import Mathlib.Algebra.Order.Antidiag.Pi
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Fintype.Lattice
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Nat.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A common partition of ordered-word coefficients

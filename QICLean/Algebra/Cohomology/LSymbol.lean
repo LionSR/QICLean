@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Mul
 public import QICLean.Algebra.Cohomology.PermutationCochains
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Scalar L-symbols as permutation-coefficient two-cochains

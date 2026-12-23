@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
 # Grouping the irreducible pieces of a star-subalgebra by isomorphism type

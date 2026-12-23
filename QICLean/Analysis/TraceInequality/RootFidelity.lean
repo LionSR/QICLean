@@ -5,9 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.TraceNorm.Variational
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Root fidelity of finite-dimensional states

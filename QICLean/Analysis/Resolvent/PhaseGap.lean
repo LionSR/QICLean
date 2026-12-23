@@ -5,7 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Resolvent.DefectIntegral
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import QICLean.Analysis.Resolvent.Defect
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Resolvent.Mellin
 
 /-!
 # Imaginary powers of a compression and the resolvent discrepancy

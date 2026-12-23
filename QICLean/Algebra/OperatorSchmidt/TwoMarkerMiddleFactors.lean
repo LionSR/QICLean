@@ -5,14 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Prescribed middle factors of two-marker coefficients

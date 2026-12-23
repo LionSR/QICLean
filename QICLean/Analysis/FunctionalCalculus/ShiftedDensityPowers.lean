@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.DensityMatrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Regularized density matrices

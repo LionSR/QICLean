@@ -5,9 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.TraceNorm.JordanSupport
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Aesop.Main
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace distance of matrices on arbitrary finite index types

@@ -5,13 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Fin.Embedding
 public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Order.Cover
-public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.ModularLattice
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.Fintype.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The matching of two covering chains in a modular lattice

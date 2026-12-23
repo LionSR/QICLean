@@ -5,15 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.RingTheory.Artinian.Module
-public import Mathlib.RingTheory.FiniteLength
-public import Mathlib.RingTheory.Jacobson.Semiprimary
-public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.RingTheory.Artinian.Defs
+public import Mathlib.RingTheory.SimpleModule.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Semisimplicity of a finite-dimensional ⋆-subalgebra of complex matrices

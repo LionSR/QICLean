@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Analysis.Isometry.OrthogonalComplexStructure
 public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+import QICLean.Analysis.Isometry.UnitaryCongruence
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Orthogonal and symplectic gauges of conjugation-covariant unitaries

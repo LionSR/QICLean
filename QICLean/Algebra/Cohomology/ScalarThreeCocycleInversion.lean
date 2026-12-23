@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Tactic.Group
-public import Mathlib.Tactic.LinearCombination
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # Inversion cochains of a scalar three-cocycle

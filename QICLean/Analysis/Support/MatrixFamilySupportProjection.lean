@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Joint column supports of finite matrix families

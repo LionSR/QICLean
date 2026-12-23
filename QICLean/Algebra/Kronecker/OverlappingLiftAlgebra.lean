@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Algebra of overlapping matrix lifts

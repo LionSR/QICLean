@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import QICLean.Algebra.Kronecker.PiKronecker
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Range of a Kronecker product of a finite family of matrices

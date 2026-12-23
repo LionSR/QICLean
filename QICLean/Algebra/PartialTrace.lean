@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Basic.Complex.Basic
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Partial trace on bipartite matrices

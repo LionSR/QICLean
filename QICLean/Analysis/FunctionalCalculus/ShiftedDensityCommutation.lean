@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # Recovering commutation from a regularized filter

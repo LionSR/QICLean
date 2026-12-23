@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.NormNum.GCD
 
 /-!
 # Scalar bounds for the movement estimate

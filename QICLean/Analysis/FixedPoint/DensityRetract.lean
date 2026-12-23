@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Order.DensityMatrix
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
 /-!
 # Preparatory maps for a retraction onto the density matrices

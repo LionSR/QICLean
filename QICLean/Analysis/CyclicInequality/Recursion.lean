@@ -5,14 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.Archimedean.Real.Hom
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Algebra.Ring.IsFormallyReal
-public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Algebra.Ring.IsFormallyReal
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Nowosad's Laurent-polynomial recursion in a finite coordinate algebra

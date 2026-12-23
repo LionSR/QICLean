@@ -5,8 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-public import QICLean.Analysis.TraceNorm.JordanSupport
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # A trace-norm lower bound by the ordinary Petz overlap

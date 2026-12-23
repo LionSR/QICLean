@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Tactic.Measurability.Init
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Closed tests for subspace closeness in projection coordinates

@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.MvPolynomial.Coeff
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Algebra.Algebra.Basic
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Algebra.Order.Antidiag.Pi
-public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Algebra.MvPolynomial.Coeff
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Multiplicities of finite words

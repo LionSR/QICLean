@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-public import Mathlib.Analysis.Convex.Jensen
-public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.Irreducible
+import Mathlib.Analysis.InnerProductSpace.Trace
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Convex trace functions on Hermitian spectral domains

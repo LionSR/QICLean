@@ -5,11 +5,12 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Gram equality and unitary extension for rectangular matrices

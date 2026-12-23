@@ -5,11 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.Logic.Embedding.Basic
-public import Mathlib.Tactic.Linarith
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Euclidean extension by zero along a finite embedding

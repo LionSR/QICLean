@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Support.ProjectiveUpperScale
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The half-parameter quantum chi-squared divergence

@@ -5,15 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Data.Nat.Choose.Sum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Binary-entropy bounds for excitation subsets

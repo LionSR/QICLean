@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Unitary polar correction on the original space

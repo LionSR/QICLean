@@ -5,9 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Analysis.Logarithm.InversePowerLogJensen
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+import QICLean.Analysis.Logarithm.InversePowerLogJensen
 
 /-!
 # A terminal-weighted upper bound in a supplied projection sector

@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.LinearAlgebra.Matrix.Adjugate
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Algebra.CharZero.Defs
-public import Mathlib.Algebra.Polynomial.Reverse
-public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Newton-Girard Trace Recursion for Characteristic Polynomial

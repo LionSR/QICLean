@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Group.Conj
-public import Mathlib.Algebra.Group.Commute.Hom
-public import Mathlib.Algebra.Group.Pi.Basic
-public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Util.Delaborators
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Elementary facts on monoids and groups

@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffContractionScalar
 public import Mathlib.Analysis.Convex.Cone.Basic
-public import Mathlib.Tactic.Module
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Transport of the cone order bounds in Birkhoff's theorem

@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Complex matrices acting on Euclidean space

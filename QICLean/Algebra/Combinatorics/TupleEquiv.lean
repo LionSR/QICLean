@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Logic.Equiv.Basic
-public import Mathlib.Tactic.FinCases
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Tactic.Continuity
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Equivalences and coordinates for finite tuples

@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.RenyiSlack
 
 /-!
 # Rényi phase continuity

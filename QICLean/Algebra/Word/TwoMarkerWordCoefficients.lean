@@ -6,18 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Word.WordMultiplicity
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Algebra.Order.Antidiag.Pi
-public import Mathlib.Algebra.BigOperators.Finsupp.Basic
-public import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Sum
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import QICLean.Algebra.Polynomial.IntegerGridInterpolation
-public import Mathlib.Algebra.MvPolynomial.Eval
-public import Mathlib.Logic.Equiv.Set
-public import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
+import QICLean.Algebra.Polynomial.IntegerGridInterpolation
 
 /-!
 # Two distinguished frequencies in the original coefficient family

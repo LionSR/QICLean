@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Approximate projectors

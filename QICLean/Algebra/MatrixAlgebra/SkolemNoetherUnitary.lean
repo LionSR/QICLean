@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-public import Mathlib.Algebra.Central.Matrix
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import QICLean.Algebra.Hermitian.CornerCompression
+public import Mathlib.RingTheory.SimpleRing.Matrix
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Unitary Skolem--Noether theorem for complex matrices

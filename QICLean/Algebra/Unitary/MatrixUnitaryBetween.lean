@@ -5,18 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Isometries and unitaries between finite coordinate spaces

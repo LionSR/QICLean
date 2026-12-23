@@ -5,10 +5,12 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Lie.Engel
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Lie.Nilpotent
+import Mathlib.Algebra.Lie.Engel
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Nil subalgebras of finite-dimensional endomorphism algebras

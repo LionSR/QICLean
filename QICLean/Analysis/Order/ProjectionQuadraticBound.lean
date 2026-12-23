@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Quadratic bounds for vectors fixed by a Hermitian compression

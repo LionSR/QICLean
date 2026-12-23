@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Hölder's inequality for traces of positive matrices

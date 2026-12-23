@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.Tactic.FieldSimp
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Submodules of matrices containing every matrix unit

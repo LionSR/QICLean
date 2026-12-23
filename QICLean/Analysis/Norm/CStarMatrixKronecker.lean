@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Identity-tensor homomorphisms for operator-norm C-star matrices

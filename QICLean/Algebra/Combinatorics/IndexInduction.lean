@@ -5,13 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Fin.Basic
 public import Mathlib.Logic.Equiv.Fin.Rotate
-public import Mathlib.Data.Nat.Order.Lemmas
-public import Mathlib.Data.List.Rotate
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Logic.Function.Basic
+public import Batteries.Data.List.Basic
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Tactic.Continuity
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Induction on finite cyclic indices and on natural-number intervals

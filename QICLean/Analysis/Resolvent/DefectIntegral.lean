@@ -5,8 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Resolvent.Defect
-public import QICLean.Analysis.Resolvent.Mellin
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Resolvent.Mellin
 
 /-!
 # The integral of the resolvent defect

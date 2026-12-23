@@ -5,22 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Lean.Elab.Tactic.Omega
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.LinearMap
-public import Mathlib.Analysis.InnerProductSpace.Orthogonal
-public import Mathlib.Analysis.InnerProductSpace.Orthonormal
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.Normed.Module.RCLike.Real
-public import Mathlib.LinearAlgebra.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.SymplecticGroup
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Topology.GDelta.MetrizableSpace
-public import QICLean.Analysis.Isometry.UnitaryCongruence
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.Isometry.UnitaryCongruence
 
 /-!
 # Real orthogonal complex structures and the skew-orthogonal normal form

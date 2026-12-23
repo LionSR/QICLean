@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # Explicit scalar three-cocycles on `ℤ_n` and on `ℤ₂ × ℤ₂`

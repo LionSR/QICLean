@@ -5,18 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Data.Fin.Embedding
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Cohomology.CircleCohomology
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 
 /-!
 # Direct sums with a common projective factor system

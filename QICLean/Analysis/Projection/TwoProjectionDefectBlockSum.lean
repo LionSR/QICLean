@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.TwoProjectionAngleOrthogonality
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.InnerProductSpace.Semisimple
+import Mathlib.Analysis.InnerProductSpace.Semisimple
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Orthogonal sum of two-projection defect blocks

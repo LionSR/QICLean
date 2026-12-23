@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Hölder's bound and low-rank truncation for the rectangular trace norm

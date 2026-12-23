@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Convexity.OperatorConvexity
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Convexity.OperatorConvexity
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Powers of compressions have smaller trace

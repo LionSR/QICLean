@@ -6,7 +6,11 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import QICLean.Analysis.Norm.NormedRingTelescoping
+public import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!
 # Traces of powers and ordered products near an idempotent

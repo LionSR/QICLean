@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import QICLean.Analysis.Projection.OverlapMatrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Projection.OverlapMatrix
 
 /-!
 # Sums of block ground-space projectors

@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import Mathlib.Analysis.Normed.Ring.Units
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 
 /-!
 # Comparing isometric frames of supported matrices

@@ -5,14 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.Algebra.GroupWithZero.Pi
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
 
 /-!
 # Exact factorizations of idempotents, matrix units and representations

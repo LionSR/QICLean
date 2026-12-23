@@ -5,18 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Finsupp.Multiset
-public import Mathlib.Data.Nat.Choose.Bounds
-public import Mathlib.Data.Sym.Card
 public import Mathlib.SetTheory.Cardinal.Finite
-public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Data.Nat.Basic
 public import Mathlib.Data.Nat.Dist
-public import Mathlib.Data.Nat.Sqrt
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Data.Sym.Card
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Counting frequency vectors with two prescribed coordinates

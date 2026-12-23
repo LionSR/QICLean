@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FilterFunction.Profile
-public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.Calculus.FDeriv.Extend
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Analysis.Calculus.FDeriv.Extend
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The compactly supported spectral cutoff

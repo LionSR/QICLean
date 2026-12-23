@@ -5,18 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Ring.Idempotent
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Algebra.Star.StarProjection
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Maximally entangled state and SWAP operator

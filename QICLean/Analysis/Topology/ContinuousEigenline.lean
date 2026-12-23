@@ -5,17 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.Spectrum
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-public import Mathlib.Topology.Connected.TotallyDisconnected
-public import Mathlib.Topology.GDelta.MetrizableSpace
-public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.UnitInterval
-public import QICLean.Algebra.Matrix.RankOneFactorization
-public import QICLean.Algebra.Matrix.RankOneSandwich
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.CStarAlgebra.Spectrum
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Algebra.Matrix.RankOneSandwich
 
 /-!
 # Symmetry eigenvalues of continuous ground lines

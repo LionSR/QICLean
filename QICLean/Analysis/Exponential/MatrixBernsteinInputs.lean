@@ -5,10 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Real.BernsteinScalar
-public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Init.Irreducible
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Deterministic matrix inputs of the matrix Bernstein inequality

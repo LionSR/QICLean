@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.Order.Interval.Finset.Fin
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The Kronecker product of a finite family of matrices

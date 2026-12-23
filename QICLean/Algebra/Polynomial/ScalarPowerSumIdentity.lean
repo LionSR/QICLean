@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Polynomial.NewtonGirard
-public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Scalar Power-Sum Identity

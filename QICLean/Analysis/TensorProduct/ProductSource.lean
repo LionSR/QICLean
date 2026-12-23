@@ -8,9 +8,11 @@ and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import QICLean.Algebra.Kronecker.KroneckerSandwich
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Kronecker averages replacing a Schmidt outer product

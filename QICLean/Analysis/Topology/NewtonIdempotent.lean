@@ -5,18 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Topology.ContinuousMap.Bounded.Normed
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
-public import Mathlib.Algebra.Module.NatInt
-public import Mathlib.Logic.Function.Iterate
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.ContinuousMap.Bounded.Normed
 
 /-!
 # Newton correction of approximate idempotents

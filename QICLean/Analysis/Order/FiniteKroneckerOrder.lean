@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Order of finite Kronecker products

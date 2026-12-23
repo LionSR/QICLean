@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Uniform leaf bounds and inverse powers of a matrix mean tree

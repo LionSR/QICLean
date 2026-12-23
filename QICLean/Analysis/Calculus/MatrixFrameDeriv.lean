@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.Topology.Connected.Clopen
-public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 
 /-!
 # Frames of matrices whose derivative stays in their span

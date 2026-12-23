@@ -5,17 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Topology.LocallyConstant.Basic
-public import Mathlib.Topology.Semicontinuity.Hemicontinuity
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 public import QICLean.Analysis.Projection.PosSemidefSupport
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.Semicontinuity.Hemicontinuity
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Continuous separated spectral corners

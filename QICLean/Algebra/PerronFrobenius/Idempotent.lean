@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.PerronFrobenius.RankOne
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Primitive matrices with stationary powers

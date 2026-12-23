@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Normed.Group.Bounded
-public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Init.Irreducible
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Order comparison with the spectral support projection

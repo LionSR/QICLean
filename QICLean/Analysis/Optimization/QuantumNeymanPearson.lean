@@ -5,7 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.TraceEffectTesting
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
+public import QICLean.Analysis.TraceNorm.JordanSupport
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Optimization.TraceEffectTesting
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Quantum Neyman–Pearson: optimal discrimination of two states

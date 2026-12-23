@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Projection.DetectabilityLemma
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Contraction of one sweep of projections

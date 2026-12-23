@@ -5,8 +5,16 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Aesop.Main
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Positive-part support projections and Jordan trace-norm identities

@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Uniqueness of finite power sums on a tail

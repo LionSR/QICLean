@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.Matrix.Hermitian
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Analysis.Complex.StripQuadratic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Complex.StripQuadratic
 
 /-!
 # Modular conjugation of a bipartite observable in Schmidt coordinates

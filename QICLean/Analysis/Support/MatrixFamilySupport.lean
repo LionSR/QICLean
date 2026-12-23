@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Support.MatrixFamilySupportProjection
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Joint column supports of Kronecker-product families

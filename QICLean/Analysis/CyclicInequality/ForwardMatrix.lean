@@ -9,6 +9,9 @@ public import Mathlib.Analysis.Fourier.ZMod
 public import Mathlib.LinearAlgebra.Matrix.Circulant
 public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
 public import QICLean.Analysis.CyclicInequality.Yamagami
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Bernstein
 
 /-!
 # Yamagami's forward cyclic matrix

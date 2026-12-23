@@ -7,6 +7,11 @@ module
 
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Domain-wall invariants of the cyclic three-cocycles

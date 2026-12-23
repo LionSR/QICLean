@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.LSymbol
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Block independence for permutation-coefficient two-cochains

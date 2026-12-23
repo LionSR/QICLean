@@ -5,9 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Positive
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import Mathlib.Analysis.InnerProductSpace.Symmetric
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive energy after projection into a close space

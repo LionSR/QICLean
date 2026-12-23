@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Basic.Complex.Basic
 public import QICLean.Algebra.Word.WordMultiplicity
-public import Mathlib.Logic.Equiv.Option
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # One distinguished frequency in the original word family

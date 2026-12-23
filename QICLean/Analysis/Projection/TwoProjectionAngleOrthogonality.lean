@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.TwoProjectionCompressionSpectrum
-public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Orthogonality of two-projection angle blocks

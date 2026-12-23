@@ -5,10 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
 public import QICLean.Analysis.Order.ConeDualRatios
 public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
-public import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
 
 /-!
 # Hilbert projective distance bounds trace distance

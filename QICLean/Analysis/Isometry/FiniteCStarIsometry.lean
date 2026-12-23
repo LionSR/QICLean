@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
 
 /-!
 # Isometric structure theorem and Gelfand--Naimark for finite-dimensional C⋆-algebras

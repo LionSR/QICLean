@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.JordanSupport
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import Mathlib.Data.Matrix.Block
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Off-diagonal Hermitization and trace norms

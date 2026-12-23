@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.SubGaussian
-public import Mathlib.Tactic.Linarith
-public import QICLean.Init.Irreducible
+import Aesop.Main
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Gaussian filtering kernel

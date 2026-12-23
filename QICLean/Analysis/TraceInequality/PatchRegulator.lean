@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Analysis.Order.PosSemidefCommute
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-public import QICLean.Analysis.TraceNorm.JordanSupport
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # A trace estimate for positive regulators

@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.NumberTheory.Zsqrtd.ToReal
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Entrywise images of matrices over a ring embedded in the complex numbers

@@ -6,7 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.HopfOrderOscillation
-public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 
 /-!
 # Projective diameter and the complex eigenvalue bound

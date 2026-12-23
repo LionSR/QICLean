@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Multiplicativity of the nuclear norm

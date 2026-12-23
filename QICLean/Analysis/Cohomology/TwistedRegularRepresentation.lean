@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.Analysis.Cohomology.CircleCohomology
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.Lemma
 
 /-!
 # Cocycle-twisted regular representations

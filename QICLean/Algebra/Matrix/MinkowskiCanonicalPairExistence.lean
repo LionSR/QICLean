@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Matrix.MinkowskiForm
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Four-dimensional real Minkowski canonical-pair existence

@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Order.Antidiag.Pi
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Data.Sym.Card
+public import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Antidiag.Pi
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Card
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Decorated crossing words, two-marker coefficients, and cardinality bounds

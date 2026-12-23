@@ -5,11 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Analysis.Normed.Lp.Matrix
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Unitary matrices preserve inner products of Euclidean vectors

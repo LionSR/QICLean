@@ -5,9 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
+public import QICLean.Init.Irreducible
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
 # Complex functions of Hermitian matrices

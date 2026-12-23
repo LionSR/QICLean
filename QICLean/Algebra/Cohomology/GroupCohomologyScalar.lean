@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # Scalar values of inhomogeneous three-cochains

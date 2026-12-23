@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Algebra.Word.OrderedProduct
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Kronecker powers of the matrix of a map, and traces of products of sums

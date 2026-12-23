@@ -5,10 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Aesop.Main
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Wendel's inequalities for ratios of Gamma values

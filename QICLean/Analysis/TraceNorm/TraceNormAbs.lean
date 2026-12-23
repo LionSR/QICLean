@@ -5,12 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-public import QICLean.Analysis.Order.DensityMatrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Norm.SchattenNorm
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+import Aesop.Main
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Trace norm as the trace of the absolute value

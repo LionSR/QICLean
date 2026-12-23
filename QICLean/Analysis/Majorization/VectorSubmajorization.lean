@@ -6,8 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Majorization.VectorMajorization
-public import Mathlib.Topology.Order.IntermediateValue
-public import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Submajorization

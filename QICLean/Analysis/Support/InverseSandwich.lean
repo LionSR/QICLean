@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive contractions relative to a singular reference

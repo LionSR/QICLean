@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Exact operator norm of rectangular Kronecker products

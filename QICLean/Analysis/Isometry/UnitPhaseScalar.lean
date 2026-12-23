@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Unit-modulus complex scalars

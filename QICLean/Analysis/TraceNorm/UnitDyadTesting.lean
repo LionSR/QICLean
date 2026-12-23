@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Testing induced trace-norm bounds on singular dyads

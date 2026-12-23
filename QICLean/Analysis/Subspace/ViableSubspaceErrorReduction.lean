@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
-public import QICLean.Analysis.Subspace.FamilyImage
-public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Error reduction of close subspaces

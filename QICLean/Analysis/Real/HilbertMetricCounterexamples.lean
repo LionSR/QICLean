@@ -6,6 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.HilbertMetricUniqueness
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
 /-!
 # Counterexamples to the literal boundary and pointwise readings of Wolf Theorem 8.19

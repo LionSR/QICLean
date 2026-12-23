@@ -5,12 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.InnerProductSpace.Positive
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Closeness of subspaces

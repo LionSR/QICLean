@@ -5,14 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import QICLean.Algebra.Combinatorics.IndexInduction
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Algebra.BigOperators.Group.List.Defs
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Path sums for ordered products of matrices

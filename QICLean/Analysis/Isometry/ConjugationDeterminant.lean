@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-public import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # Determinants under conjugation and sign-flip gauges

@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Exponentials of the two tensor-factor actions

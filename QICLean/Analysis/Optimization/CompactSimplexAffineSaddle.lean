@@ -5,10 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Topology.Sion
-public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.Combination
+public import Mathlib.Order.SaddlePoint
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.Sion
 
 /-!
 # Attained dual certificates for affine simplex games

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Viable subspaces of a tensor product

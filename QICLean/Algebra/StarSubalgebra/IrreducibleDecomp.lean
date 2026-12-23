@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.Spatial
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
 # Orthogonal irreducible decomposition for a star-subalgebra of complex matrices

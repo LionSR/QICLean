@@ -5,10 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
-public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-public import Mathlib.Tactic.Module
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 
 /-!
 # Exact Hilbert distances on normalized cone segments

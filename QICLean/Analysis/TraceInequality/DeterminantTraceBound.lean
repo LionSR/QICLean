@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 
 /-!
 # A determinant bound from the trace of `Aᴴ A`

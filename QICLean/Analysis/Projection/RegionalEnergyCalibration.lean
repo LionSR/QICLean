@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+public import QICLean.Analysis.Subspace.ViableSubspace
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 
 /-!
 # Quantitative regional-energy budgets through a close target

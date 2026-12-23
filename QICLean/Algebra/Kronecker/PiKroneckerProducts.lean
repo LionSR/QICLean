@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Algebra.Combinatorics.TupleEquiv
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Products, powers and coordinates of Kronecker products of families

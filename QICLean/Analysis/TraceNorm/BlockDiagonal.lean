@@ -4,9 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Algebra.Matrix.InvariantBlocks
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.InvariantBlocks
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace norms of block diagonals and transposed observables

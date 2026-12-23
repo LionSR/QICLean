@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.Complex.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # A nonzero column close to a pure state

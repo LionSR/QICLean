@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Analysis.Isometry.UnitaryKronecker
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Scalar relations from entrywise conjugates of unitary matrices

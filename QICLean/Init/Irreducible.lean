@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.NonUnital
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
-public meta import Lean.Elab.Command
 import all Mathlib.Basic.Real.Basic
+import Lean.Exception
 
 /-!
 # Irreducible definitions whose bodies Mathlib no longer hides

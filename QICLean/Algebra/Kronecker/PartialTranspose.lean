@@ -5,10 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Bipartite partial transpose and the PPT property

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.Projection.TwoProjectionReducedProjection
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Matrix coordinates for the reduced projection

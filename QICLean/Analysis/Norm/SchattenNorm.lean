@@ -7,6 +7,8 @@ module
 
 public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Schatten one-norm of a finite complex matrix

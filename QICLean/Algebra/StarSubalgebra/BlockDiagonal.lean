@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.IsotypicDecomp
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.StarSubalgebra.Isotypic
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.IsotypicDecomp
 
 /-!
 # Global unitary block-diagonal form of a star-subalgebra of complex matrices

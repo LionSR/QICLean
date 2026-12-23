@@ -6,7 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Order.ConeNormBound
-public import QICLean.Analysis.Real.BirkhoffOrderTransport
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Real.BirkhoffOrderTransport
 
 /-!
 # Birkhoff contraction with an interior finite diameter bound

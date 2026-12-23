@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Majorization.VectorMajorization
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.Irreducible
+import Mathlib.Analysis.Convex.Birkhoff
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Majorization and mixtures of unitary conjugations

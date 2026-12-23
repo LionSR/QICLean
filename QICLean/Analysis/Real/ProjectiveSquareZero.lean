@@ -6,8 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
-public import QICLean.Analysis.Real.BirkhoffFiniteDiameter
 public import QICLean.Analysis.Real.ProjectiveDiameterConventions
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
 /-!
 # Interior diameter zero for a nonzero square-zero map

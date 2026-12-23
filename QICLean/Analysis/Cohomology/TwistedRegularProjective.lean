@@ -6,9 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Cohomology.TwistedRegularRepresentation
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Invertible twisted regular matrices

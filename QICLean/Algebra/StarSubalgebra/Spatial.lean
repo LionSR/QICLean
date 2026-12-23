@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-public import Mathlib.Algebra.Module.Submodule.Invariant
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Orthogonal reducibility for a star-subalgebra of complex matrices

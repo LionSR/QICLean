@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Order.SuccPred.Int
-public import Mathlib.Data.Finset.Sort
-public import Mathlib.SetTheory.Cardinal.Finite
-public import Mathlib.Order.Interval.Set.OrdConnected
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Components of an induced integer graph

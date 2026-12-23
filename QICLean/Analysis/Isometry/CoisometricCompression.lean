@@ -5,12 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.Support.MarginalSupport
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.Bilinear
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Support.MarginalSupport
 
 /-!
 # Trace under coisometric compression

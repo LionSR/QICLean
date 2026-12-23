@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ConeDualRatios
 public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Order.ConeDualRatios
+import QICLean.Analysis.Real.BirkhoffOrderTransport
 
 /-!
 # Finite projective diameter at the cone boundary

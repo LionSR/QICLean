@@ -5,10 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
-public import QICLean.Algebra.StarSubalgebra.Semisimple
-public import Mathlib.RingTheory.SimpleRing.Congr
-public import Mathlib.RingTheory.SimpleRing.Matrix
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Algebra.Central.Defs
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.RingTheory.SimpleRing.Congr
+import Mathlib.RingTheory.SimpleRing.Matrix
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
+import QICLean.Algebra.StarSubalgebra.Semisimple
 
 /-!
 # A ⋆-subalgebra of complex matrices with scalar centre is a full matrix algebra

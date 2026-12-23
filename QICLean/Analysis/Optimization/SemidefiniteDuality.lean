@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import QICLean.Analysis.Optimization.ConicProgram
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Optimization.SemidefiniteProgram
 
 /-!
 # Semidefinite duality in Wolf's trace formulation

@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
+public import QICLean.Algebra.Cohomology.GeneralizedCocycle
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive permutation two-cocycles

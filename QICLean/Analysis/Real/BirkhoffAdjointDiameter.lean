@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ConeDualRatios
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 public import Mathlib.Analysis.Convex.Cone.InnerDual
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Order.ConeDualRatios
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 
 /-!
 # Projective diameter and adjoints on self-dual cones

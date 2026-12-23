@@ -7,7 +7,8 @@ module
 
 public import QICLean.Algebra.Cohomology.ConjugateProjectiveRepresentation
 public import QICLean.Algebra.Matrix.MonomialMatrix
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Regular realization of conjugate-projective factor systems

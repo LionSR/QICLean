@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.StarSubalgebra.BlockForm
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # Commuting overlapping operators

@@ -5,17 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Algebra.Word.CoreWordCoefficients
-public import Mathlib.Algebra.Polynomial.Eval.Coeff
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Word.CoreWordCoefficients
 
 /-!
 # Algebraic bounds for operator Schmidt rank

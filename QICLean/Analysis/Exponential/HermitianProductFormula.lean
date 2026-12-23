@@ -6,7 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.ProductFormula
-public import QICLean.Analysis.Exponential.MatrixFilter
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Product formulas for Hermitian matrices

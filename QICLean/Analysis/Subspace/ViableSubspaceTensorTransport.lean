@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Classes
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Tensor coordinates for viable subspaces

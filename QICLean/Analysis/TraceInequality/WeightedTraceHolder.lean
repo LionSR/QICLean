@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 
 /-!
 # Weighted trace Hölder inequalities for commuting matrices

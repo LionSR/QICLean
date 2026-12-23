@@ -5,12 +5,15 @@ Authors: TNLean contributors, QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import QICLean.Analysis.Norm.RootChannel
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Operator norm after tensoring with an identity

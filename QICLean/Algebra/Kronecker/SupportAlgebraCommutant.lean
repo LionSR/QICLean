@@ -5,16 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Free
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import QICLean.Algebra.Kronecker.SupportAlgebra
-public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.StarSubalgebra.CommutingProduct
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.CommutingProduct
 
 /-!
 # Commutants and transport of bipartite support algebras

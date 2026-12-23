@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
-public import QICLean.Analysis.TensorProduct.OperatorPower
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.TensorProduct.OperatorPower
 
 /-!
 # Finite matrix actions in tensor coordinates

@@ -5,16 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.TensorProduct
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.TensorProduct.Submodule
-public import Mathlib.RingTheory.MatrixAlgebra
-public import Mathlib.RingTheory.SimpleRing.Congr
-public import Mathlib.RingTheory.SimpleRing.Matrix
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.RingTheory.SimpleRing.Congr
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Products of commuting star-subalgebras

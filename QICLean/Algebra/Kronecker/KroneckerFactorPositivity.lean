@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Algebra.Kronecker.PiKronecker
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Positive rescaling of the factors of a positive Kronecker product

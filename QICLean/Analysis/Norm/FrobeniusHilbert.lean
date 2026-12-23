@@ -5,18 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Matrix.MatrixTracePairing
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Vec
-public import Mathlib.Analysis.Normed.Operator.Banach
-public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.GCongr
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.MatrixTracePairing
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # The Frobenius matrix space as a Hilbert space

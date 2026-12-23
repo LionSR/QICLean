@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Weights of a vector of `W ⊗ F` along an orthonormal basis of `W`

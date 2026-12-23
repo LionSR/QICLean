@@ -5,15 +5,15 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Init.Irreducible
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.RingTheory.MatrixAlgebra
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Data.Matrix.PEquiv
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.Analysis.Complex.Order
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.RingTheory.MatrixAlgebra
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Unital Kronecker homomorphisms of complex matrix algebras

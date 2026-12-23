@@ -8,7 +8,9 @@ module
 public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Trace of the continuous functional calculus on a Hermitian matrix

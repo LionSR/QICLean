@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Reconstruction of permutation two-cochains from stabilizer data

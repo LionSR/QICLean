@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import QICLean.Algebra.PerronFrobenius.RankOne
-public import Mathlib.Algebra.Ring.Idempotent
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Stabilized rank-one matrix powers

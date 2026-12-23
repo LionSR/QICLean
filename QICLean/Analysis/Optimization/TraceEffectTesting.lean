@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.TraceNorm.JordanSupport
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Optimization.SemidefiniteProgram
 
 /-!
 # Trace payoffs of independent effects

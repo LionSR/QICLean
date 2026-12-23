@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.TwoProjectionAngleBlock
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import QICLean.Init.Irreducible
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Compression spectrum for the two-projection decomposition

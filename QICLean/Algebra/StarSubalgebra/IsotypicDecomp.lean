@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.StarSubalgebra.Isotypic
-public import QICLean.Algebra.StarSubalgebra.IntertwinerIsometry
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.IntertwinerIsometry
 
 /-!
 # Isotypic-component decomposition for a star-subalgebra of complex matrices

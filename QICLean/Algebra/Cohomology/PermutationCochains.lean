@@ -6,6 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Cochains with permutation coefficients

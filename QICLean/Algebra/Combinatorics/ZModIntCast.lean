@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Data.Int.Basic
-public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.ZMod.Defs
-public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Algebra.Group.End
+import Mathlib.Algebra.Group.TypeTags.Finite
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Integer equality below a cyclic modulus

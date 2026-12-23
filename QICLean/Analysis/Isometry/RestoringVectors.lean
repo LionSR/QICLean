@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Analysis.Isometry.RestoringOperators
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Tactic.Abel
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Column and adjoint identities for restoring operators

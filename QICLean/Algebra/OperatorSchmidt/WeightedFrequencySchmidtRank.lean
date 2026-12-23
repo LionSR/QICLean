@@ -5,13 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.Algebra.Word.TwoMarkerWordCoefficients
-public import QICLean.Algebra.Word.CoreWordCoefficients
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Algebra.Word.WordMultiplicity
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.Word.OneMarkerFullCounts
-public import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
+public import QICLean.Algebra.OperatorSchmidt.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
+import QICLean.Algebra.Word.CoreWordCoefficients
+import QICLean.Algebra.Word.TwoMarkerWordCoefficients
 
 /-!
 # Weighted frequency sums of tripartite operators

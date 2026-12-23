@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.KroneckerNormExact
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Algebra.Kronecker.PiKronecker
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Norm.KroneckerNormExact
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # The operator norm of a Kronecker product of a finite family

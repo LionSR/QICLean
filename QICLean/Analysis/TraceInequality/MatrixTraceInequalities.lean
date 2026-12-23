@@ -5,13 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import QICLean.Algebra.PerronFrobenius.RankOne
-public import QICLean.Analysis.Order.DensityMatrix
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Trace inequalities for positive semidefinite matrices

@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import QICLean.Algebra.Cohomology.LSymbol
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Scalar permutation-cochain identities for domain walls

@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Composition
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.TraceNorm.WeightedRectangular
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Weighted combinations of the blocks of a rectangular contraction

@@ -5,16 +5,20 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.Module
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.Algebra.Star.TensorProduct
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RingTheory.MatrixAlgebra
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.StarSubalgebra.BlockForm
+public import Mathlib.Algebra.Star.Pi
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Tactic.Linter.HaveILetI
+import Mathlib.Algebra.Star.UnitaryStarAlgAut
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # Direct-sum products and multiplicities of commuting star-subalgebras

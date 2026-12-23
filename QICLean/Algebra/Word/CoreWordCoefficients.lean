@@ -5,18 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Polynomial.Degree.Lemmas
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.List.OfFn
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.Antidiag.Pi
-public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
-public import Mathlib.Data.Sym.Card
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Polynomial.Degree.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Card
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Retained coefficients of ordered affine products

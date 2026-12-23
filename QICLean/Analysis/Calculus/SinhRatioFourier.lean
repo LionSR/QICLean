@@ -7,7 +7,8 @@ module
 
 public import QICLean.Analysis.Calculus.SinhRatioDensity
 public import QICLean.Analysis.Calculus.RectangleSimplePoles
-public import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The Fourier formula for the hyperbolic-sine ratio

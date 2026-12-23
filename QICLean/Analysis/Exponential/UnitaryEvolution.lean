@@ -6,22 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
-public import Mathlib.Analysis.CStarAlgebra.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Star
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Tactic.Abel
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.ODE.ExistUnique
-public import Mathlib.Geometry.Manifold.IntegralCurve.UniformTime
-public import Mathlib.Tactic.Convert
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Geometry.Manifold.IntegralCurve.UniformTime
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Unitary preservation and comparison for matrix evolutions

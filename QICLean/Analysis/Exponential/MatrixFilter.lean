@@ -5,10 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FilterFunction.Inversion
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.FilterFunction.Kernel
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.FilterFunction.Decay
+import QICLean.Analysis.FilterFunction.Inversion
 
 /-!
 # Spectral filtering of a finite matrix

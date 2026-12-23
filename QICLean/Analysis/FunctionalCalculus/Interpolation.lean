@@ -5,9 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Hadamard
-public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Spectrum
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.Coalgebra.IsFrobenius
+import Mathlib.RingTheory.HopfAlgebra.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Matrix three-lines interpolation

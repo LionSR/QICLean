@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.Algebra.Star.StarAlgHom
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 
 /-!
 # Star-algebra equivalences of full matrix algebras and rectangular unitaries

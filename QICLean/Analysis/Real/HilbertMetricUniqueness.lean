@@ -5,9 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ConePairInterpolation
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Data.Sym.Sym2.Init
+import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.Order.ConePairInterpolation
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 
 /-!
 # Uniqueness of Hilbert's projective metric

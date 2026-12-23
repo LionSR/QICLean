@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Multilinear.Basic
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Corrected-position expansion of a finite source contraction

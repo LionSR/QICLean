@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Init.Irreducible
+import Aesop.Main
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Polar decomposition of a rectangular complex matrix

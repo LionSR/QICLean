@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Change of basis and Gram factor recovery for the Minkowski reduction

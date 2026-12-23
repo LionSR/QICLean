@@ -5,21 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Central.Basic
-public import Mathlib.Algebra.DirectSum.Module
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Data.Fin.Tuple.Sort
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Matrix.Block
-public import Mathlib.RingTheory.Artinian.Module
-public import Mathlib.RingTheory.FiniteLength
-public import Mathlib.RingTheory.Jacobson.Semiprimary
-public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import Mathlib.Analysis.Complex.Order
+public import Mathlib.Algebra.Central.Defs
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Algebraic structure theorem for abstract finite-dimensional proper ⋆-algebras

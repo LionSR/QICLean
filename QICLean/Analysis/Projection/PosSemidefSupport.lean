@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Spectrum
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support projections of finite Hermitian matrices

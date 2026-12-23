@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.UnitaryStarAlgAut
-public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Complex.Order
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import Mathlib.LinearAlgebra.UnitaryGroup
+import Aesop.Main
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The functional calculus under unitary conjugation

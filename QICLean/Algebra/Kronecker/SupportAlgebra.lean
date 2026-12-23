@@ -5,15 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.LinearAlgebra.Matrix.StdBasis
-public import Mathlib.LinearAlgebra.TensorProduct.Map
-public import Mathlib.RingTheory.MatrixAlgebra
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Bipartite support algebras

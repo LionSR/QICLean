@@ -6,7 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Cohomology.CircleCohomology
-public import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
+public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 
 /-!
 # Block independence and extension of the stabilizer class with circle coefficients

@@ -6,12 +6,16 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.GeneralLinearGroup.AlgEquiv
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.RingTheory.SimpleRing.Matrix
-public import Mathlib.RingTheory.TwoSidedIdeal.Kernel
-public import QICLean.Init.Irreducible
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.GeneralLinearGroup.AlgEquiv
+import Mathlib.RingTheory.SimpleRing.Matrix
+import Mathlib.RingTheory.TwoSidedIdeal.Kernel
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Simplicity and Skolem–Noether for matrix algebras

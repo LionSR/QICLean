@@ -6,13 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Order.LiminfLimsup
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Lean.Elab.Tactic.Omega
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Yamagami's singular-boundary estimate

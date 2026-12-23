@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Analysis.Exponential.MatrixCommutator
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Reflection certificates for commutator norms

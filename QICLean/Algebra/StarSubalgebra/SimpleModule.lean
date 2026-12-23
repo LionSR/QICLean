@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
-public import QICLean.Algebra.StarSubalgebra.Semisimple
+import Mathlib.Combinatorics.Matroid.Init
+import Mathlib.MeasureTheory.Covering.Besicovitch
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.StarSubalgebra.Semisimple
 
 /-!
 # Irreducible invariant subspaces as simple modules over the subalgebra

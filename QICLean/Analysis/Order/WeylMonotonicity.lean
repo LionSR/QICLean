@@ -5,16 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Data.List.GetD
+public import QICLean.Init.Irreducible
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Data.List.GetD
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Weyl monotonicity for finite Hermitian matrices

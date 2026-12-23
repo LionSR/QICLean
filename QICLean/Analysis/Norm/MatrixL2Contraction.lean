@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.Analysis.Norm.RootChannel
+import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.TypeStar
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Contractions in the `L²` operator norm
