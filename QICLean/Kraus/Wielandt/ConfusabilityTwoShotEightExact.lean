@@ -64,7 +64,7 @@ namespace Kraus
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
 local notation "Mat8" => Matrix (Fin 8) (Fin 8) ℂ
-local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
+local notation "Mat84" => Matrix (Fin 4 ⊕ Fin 4) (Fin 4) ℂ
 
 /-! ### Exact \(D = 8, r = 15, \dim W = 33\) two-shot integer lock -/
 
@@ -336,11 +336,11 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
       (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧ Function.Injective p ∧
-      stackMat4 1 0 ∈ K' ∧ stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
-      stackMat4 U₂ V₂ ∈ K' ∧ stackMat4 U₃ V₃ ∈ K' ∧
+      fromRows 1 0 ∈ K' ∧ fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
+      fromRows U₂ V₂ ∈ K' ∧ fromRows U₃ V₃ ∈ K' ∧
       LinearIndependent ℂ
-        ![stackMat4 1 0, stackMat4 0 (diagonal fun j ↦ (p j : ℂ)),
-          stackMat4 U₂ V₂, stackMat4 U₃ V₃] ∧
+        ![fromRows 1 0, fromRows 0 (diagonal fun j ↦ (p j : ℂ)),
+          fromRows U₂ V₂, fromRows U₃ V₃] ∧
       (∀ lam : ℂ,
         ¬ (diagonal (fun j ↦ (p j : ℂ)) * V₂ - lam • U₂ ∈
             Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4) ∧
@@ -372,7 +372,7 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyTh
       four_le_rank_of_mem_wordSpan_one_of_twoShot (le_refl 8) K hPI hbit A hA hAne)
     (two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit)
   exact (exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four
-    (hdim.trans hKP4) hrank (((Submodule.finrank_mono hT_le).trans
+    (by simp) (hdim.trans hKP4) hrank (((Submodule.finrank_mono hT_le).trans
       (Submodule.finrank_map_le _ _)).trans_eq hSQ4) hTno2).2
 
 end Kraus

@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightFifteenLock
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThreeSubspace
+public import QICLean.Kraus.Wielandt.ConfusabilityGramThreeDim
 
 /-!
 # Bilinear rank-\(\le 3\) ceiling and universal \(D = 8\) two-shot compression lock
@@ -359,8 +359,9 @@ theorem universal_projCompress_eq_twelve_of_twoShot_eq_eight {ι : Type*} [Finty
       four_le_rank_of_mem_wordSpan_one_of_twoShot (le_refl 8) K hPI hbit A hA hAne) hS2
   set S_Q : Submodule ℂ Mat8 := confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q)
   have hSQ_ge4 : 4 ≤ Module.finrank ℂ S_Q :=
-    (four_le_finrank_gramSpan_of_three_le_finrank_of_eq_eight_four (hKP_ge3.trans_eq hdim.symm)
-      hrank hTno2).trans ((Submodule.finrank_mono hT_le).trans (Submodule.finrank_map_le _ _))
+    (four_le_finrank_gramSpan_of_three_le_finrank (by simp) (.inr ⟨rfl, hTno2⟩)
+      (hKP_ge3.trans_eq hdim.symm) hrank).trans
+        ((Submodule.finrank_mono hT_le).trans (Submodule.finrank_map_le _ _))
   have hQ_ge12 : 12 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) := by
     have h := finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt K hS2 hQh
     change Q.rank ^ 2 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + (Q.rank - 2) ^ 2 at h

@@ -57,9 +57,8 @@ namespace Kraus
 
 /-- Rectangular two-sided matrix multiplication \(C \mapsto A C B\) from
 \(M_{q \times r}(\mathbb{C})\) to \(M_{p \times s}(\mathbb{C})\). -/
-def rectTwoSidedMul {p q r s : ℕ}
-    (A : Matrix (Fin p) (Fin q) ℂ) (B : Matrix (Fin r) (Fin s) ℂ) :
-    Matrix (Fin q) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin s) ℂ where
+def rectTwoSidedMul {p q r s : Type*} [Fintype q] [Fintype r]
+    (A : Matrix p q ℂ) (B : Matrix r s ℂ) : Matrix q r ℂ →ₗ[ℂ] Matrix p s ℂ where
   toFun C := A * C * B
   map_add' C₁ C₂ := by simp [Matrix.mul_add, Matrix.add_mul]
   map_smul' c C := by simp [Matrix.mul_smul, Matrix.smul_mul]

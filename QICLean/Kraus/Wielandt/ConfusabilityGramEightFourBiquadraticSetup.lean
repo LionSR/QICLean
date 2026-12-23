@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
-public import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+public import QICLean.Kraus.Wielandt.ConfusabilityGramBlocks
 
 /-!
 # Normal-form reduction and degree-1 elimination for the 4B-0a branch at \((8, 4)\)
@@ -53,17 +53,17 @@ open Matrix
 namespace Kraus
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
-local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
+local notation "Mat84" => Matrix (Fin 4 ⊕ Fin 4) (Fin 4) ℂ
 
 private lemma kill_rank_four {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4) {U V : Mat4}
-    (hmem : stackMat4 U V ∈ Ksub) (hne : stackMat4 U V ≠ 0)
+    (hmem : fromRows U V ∈ Ksub) (hne : fromRows U V ≠ 0)
     {v : Fin 4 → ℂ} (hv : v ≠ 0) (hU : U *ᵥ v = 0) (hV : V *ᵥ v = 0) : False := by
-  have hAv : stackMat4 U V *ᵥ v = 0 := (stackMat4_mulVec_eq_zero_iff U V v).mpr ⟨hU, hV⟩
-  have hrn := Matrix.rank_add_finrank_ker (stackMat4 U V)
+  have hAv : fromRows U V *ᵥ v = 0 := fromRows_mulVec_eq_zero_iff.mpr ⟨hU, hV⟩
+  have hrn := Matrix.rank_add_finrank_ker (fromRows U V)
   rw [hrank _ hmem hne] at hrn
   exact hv ((Submodule.mem_bot ℂ).mp
-    ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker (stackMat4 U V).mulVecLin = ⊥) ▸ hAv))
+    ((Submodule.finrank_eq_zero.mp (by omega) : LinearMap.ker (fromRows U V).mulVecLin = ⊥) ▸ hAv))
 
 /-- **Nonzero root of a monic-quadratic \(4 \times 4\) matrix pencil.** For strictly positive
 \(t \in \mathbb{R}^4\), \(\lambda \neq 0\), \(a \in \mathbb{C}\), and \(N \in M_4(\mathbb{C})\),
@@ -207,11 +207,11 @@ private lemma linearIndependent_biquadratic_normalForm
     let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
     let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
     Pinv * Dt = P →
-    stackMat4 1 0 ∈ Ksub → stackMat4 0 P ∈ Ksub →
-    stackMat4 Dt (Pinv * L) ∈ Ksub → stackMat4 N Pinv ∈ Ksub →
+    fromRows 1 0 ∈ Ksub → fromRows 0 P ∈ Ksub →
+    fromRows Dt (Pinv * L) ∈ Ksub → fromRows N Pinv ∈ Ksub →
     (∀ r₀ r₁ c₂ c₃ : ℂ, (c₂ ≠ 0 ∨ c₃ ≠ 0) →
-      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
-        c₂ • stackMat4 Dt (Pinv * L) + c₃ • stackMat4 N Pinv ≠ 0) →
+      r₀ • fromRows 1 0 + r₁ • fromRows 0 P +
+        c₂ • fromRows Dt (Pinv * L) + c₃ • fromRows N Pinv ≠ 0) →
     LinearIndependent ℂ ![(1 : Mat4), Dt, L, N] := by
   intro P Pinv Dt hPinvDt hA₀ hA₁ hB₂_mem hB₃_mem hB23_ne
   have ht_pos : ∀ j : Fin 4, 0 < p j ^ 2 := fun j ↦ sq_pos_of_pos (hp_pos j)
@@ -219,10 +219,10 @@ private lemma linearIndependent_biquadratic_normalForm
   have hsum : c 0 • (1 : Mat4) + c 1 • Dt + c 2 • L + c 3 • N = 0 := by
     simpa [Fin.sum_univ_four, add_assoc] using hc
   have hB23_stack : ∀ r₀ r₁ c₂ c₃ : ℂ,
-      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
-        c₂ • stackMat4 Dt (Pinv * L) + c₃ • stackMat4 N Pinv =
-      stackMat4 (r₀ • 1 + c₂ • Dt + c₃ • N) (r₁ • P + c₂ • (Pinv * L) + c₃ • Pinv) :=
-    fun r₀ r₁ c₂ c₃ ↦ by ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
+      r₀ • fromRows 1 0 + r₁ • fromRows 0 P +
+        c₂ • fromRows Dt (Pinv * L) + c₃ • fromRows N Pinv =
+      fromRows (r₀ • 1 + c₂ • Dt + c₃ • N) (r₁ • P + c₂ • (Pinv * L) + c₃ • Pinv) :=
+    fun r₀ r₁ c₂ c₃ ↦ by ext (i | i) j <;> simp
   have hc23_zero : c 2 = 0 ∧ c 3 = 0 := by
     by_cases hc2 : c 2 = 0
     · refine ⟨hc2, ?_⟩
@@ -332,12 +332,12 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {U₂ V₂ U₃ V₃ : Mat4}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hA₂ : stackMat4 U₂ V₂ ∈ Ksub) (hA₃ : stackMat4 U₃ V₃ ∈ Ksub)
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hA₂ : fromRows U₂ V₂ ∈ Ksub) (hA₃ : fromRows U₃ V₃ ∈ Ksub)
     (hli : LinearIndependent ℂ
-      ![stackMat4 1 0, stackMat4 0 (diagonal fun j ↦ (p j : ℂ)),
-        stackMat4 U₂ V₂, stackMat4 U₃ V₃])
+      ![fromRows 1 0, fromRows 0 (diagonal fun j ↦ (p j : ℂ)),
+        fromRows U₂ V₂, fromRows U₃ V₃])
     (hU_dep : ∃ a₂ a₃ : ℂ, (a₂ ≠ 0 ∨ a₃ ≠ 0) ∧ a₂ • U₂ + a₃ • U₃ ∈
       Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4))
     (hV_dep : ∃ b₂ b₃ : ℂ, (b₂ ≠ 0 ∨ b₃ ≠ 0) ∧
@@ -346,7 +346,7 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     let Pinv : Mat4 := diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)
     let Dt : Mat4 := diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)
     ∃ L N : Mat4,
-      stackMat4 Dt (Pinv * L) ∈ Ksub ∧ stackMat4 N Pinv ∈ Ksub ∧
+      fromRows Dt (Pinv * L) ∈ Ksub ∧ fromRows N Pinv ∈ Ksub ∧
       LinearIndependent ℂ ![(1 : Mat4), Dt, L, N] := by
   intro Pinv Dt
   let P : Mat4 := diagonal fun j ↦ (p j : ℂ)
@@ -357,15 +357,15 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
   have ht_inj : Function.Injective (fun j ↦ p j ^ 2) := fun i j h ↦
     hp_inj (by nlinarith [hp_pos i, hp_pos j])
   have hcomb_ne : ∀ r₀ r₁ c₂ c₃ : ℂ, (c₂ ≠ 0 ∨ c₃ ≠ 0) →
-      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P + c₂ • stackMat4 U₂ V₂ + c₃ • stackMat4 U₃ V₃ ≠ 0 :=
+      r₀ • fromRows 1 0 + r₁ • fromRows 0 P + c₂ • fromRows U₂ V₂ + c₃ • fromRows U₃ V₃ ≠ 0 :=
     fun r₀ r₁ c₂ c₃ hne h0 ↦ by
       have hlin := Fintype.linearIndependent_iff.mp hli ![r₀, r₁, c₂, c₃]
         (by simpa [Fin.sum_univ_four, P, add_assoc] using h0)
       rcases hne with h | h; exacts [h (hlin 2), h (hlin 3)]
   have hstack_lin : ∀ r₀ r₁ c₂ c₃ : ℂ,
-      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P + c₂ • stackMat4 U₂ V₂ + c₃ • stackMat4 U₃ V₃ =
-      stackMat4 (r₀ • 1 + c₂ • U₂ + c₃ • U₃) (r₁ • P + c₂ • V₂ + c₃ • V₃) := fun r₀ r₁ c₂ c₃ ↦ by
-    ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
+      r₀ • fromRows 1 0 + r₁ • fromRows 0 P + c₂ • fromRows U₂ V₂ + c₃ • fromRows U₃ V₃ =
+      fromRows (r₀ • 1 + c₂ • U₂ + c₃ • U₃) (r₁ • P + c₂ • V₂ + c₃ • V₃) := fun r₀ r₁ c₂ c₃ ↦ by
+    ext (i | i) j <;> simp
   obtain ⟨a₂, a₃, ha_ne, ha_mem⟩ := hU_dep
   obtain ⟨α₀, α₁, hα_eq⟩ := Submodule.mem_span_pair.mp ha_mem
   obtain ⟨b₂, b₃, hb_ne, hb_mem⟩ := hV_dep
@@ -382,9 +382,9 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
       have h2 := congrArg (P *ᵥ ·) h1
       rw [mulVec_mulVec, ← Matrix.mul_assoc, hPPinv, Matrix.one_mul, mulVec_smul] at h2
       rw [sub_mulVec, smul_mulVec, h2, sub_self]
-    have heq : stackMat4 0 (V' - lam • P) =
-        (-α₀) • stackMat4 1 0 + (-lam) • stackMat4 0 P +
-          a₂ • stackMat4 U₂ V₂ + a₃ • stackMat4 U₃ V₃ := by
+    have heq : fromRows 0 (V' - lam • P) =
+        (-α₀) • fromRows 1 0 + (-lam) • fromRows 0 P +
+          a₂ • fromRows U₂ V₂ + a₃ • fromRows U₃ V₃ := by
       rw [hstack_lin]; congr 1
       · rw [show (-α₀) • (1 : Mat4) + a₂ • U₂ + a₃ • U₃ = (-α₀) • 1 + (a₂ • U₂ + a₃ • U₃) by abel,
           ← hα_eq]; module
@@ -407,9 +407,9 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
     have hUv : (U' - μ • (1 : Mat4)) *ᵥ v = 0 := by
       have hv : U' *ᵥ v = μ • v := hveig.apply_eq_smul
       rw [sub_mulVec, hv, smul_mulVec, one_mulVec, sub_self]
-    have heq : stackMat4 (U' - μ • 1) 0 =
-        (-μ) • stackMat4 1 0 + (-β₁) • stackMat4 0 P +
-          b₂ • stackMat4 U₂ V₂ + b₃ • stackMat4 U₃ V₃ := by
+    have heq : fromRows (U' - μ • 1) 0 =
+        (-μ) • fromRows 1 0 + (-β₁) • fromRows 0 P +
+          b₂ • fromRows U₂ V₂ + b₃ • fromRows U₃ V₃ := by
       rw [hstack_lin]; congr 1
       · simp only [U']; module
       · rw [show (-β₁) • P + b₂ • V₂ + b₃ • V₃ = (-β₁) • P + (b₂ • V₂ + b₃ • V₃) by abel, hV']
@@ -420,18 +420,18 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
       (heq ▸ hcomb_ne _ _ _ _ hb_ne) hveig.2 hUv (zero_mulVec v)
   let L : Mat4 := P * (α₁⁻¹ • (a₂ • V₂ + a₃ • V₃))
   let N : Mat4 := β₀⁻¹ • (b₂ • U₂ + b₃ • U₃)
-  have hB₂_eq : stackMat4 Dt (Pinv * L) =
-      (-(α₁⁻¹ * α₀)) • stackMat4 1 0 + (0 : ℂ) • stackMat4 0 P +
-        (α₁⁻¹ * a₂) • stackMat4 U₂ V₂ + (α₁⁻¹ * a₃) • stackMat4 U₃ V₃ := by
+  have hB₂_eq : fromRows Dt (Pinv * L) =
+      (-(α₁⁻¹ * α₀)) • fromRows 1 0 + (0 : ℂ) • fromRows 0 P +
+        (α₁⁻¹ * a₂) • fromRows U₂ V₂ + (α₁⁻¹ * a₃) • fromRows U₃ V₃ := by
     rw [hstack_lin]; congr 1
     · rw [show (-(α₁⁻¹ * α₀)) • (1 : Mat4) + (α₁⁻¹ * a₂) • U₂ + (α₁⁻¹ * a₃) • U₃ =
         α₁⁻¹ • (a₂ • U₂ + a₃ • U₃ - α₀ • 1) by module, ← hα_eq]
       rw [show α₀ • (1 : Mat4) + α₁ • Dt - α₀ • 1 = α₁ • Dt by abel,
         smul_smul, inv_mul_cancel₀ hα₁_ne, one_smul]
     · simp only [L, ← Matrix.mul_assoc, hPinvP, Matrix.one_mul, zero_smul, zero_add]; module
-  have hB₃_eq : stackMat4 N Pinv =
-      (0 : ℂ) • stackMat4 1 0 + (-(β₀⁻¹ * β₁)) • stackMat4 0 P +
-        (β₀⁻¹ * b₂) • stackMat4 U₂ V₂ + (β₀⁻¹ * b₃) • stackMat4 U₃ V₃ := by
+  have hB₃_eq : fromRows N Pinv =
+      (0 : ℂ) • fromRows 1 0 + (-(β₀⁻¹ * β₁)) • fromRows 0 P +
+        (β₀⁻¹ * b₂) • fromRows U₂ V₂ + (β₀⁻¹ * b₃) • fromRows U₃ V₃ := by
     rw [hstack_lin]; congr 1
     · simp only [N, zero_smul, zero_add]; module
     · have hPV : P * ((-(β₀⁻¹ * β₁)) • P + (β₀⁻¹ * b₂) • V₂ + (β₀⁻¹ * b₃) • V₃) = 1 := by
@@ -445,10 +445,10 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
             rw [hPV, Matrix.mul_one]
         _ = (-(β₀⁻¹ * β₁)) • P + (β₀⁻¹ * b₂) • V₂ + (β₀⁻¹ * b₃) • V₃ := by
             rw [← Matrix.mul_assoc, hPinvP, Matrix.one_mul]
-  have hB₂_mem : stackMat4 Dt (Pinv * L) ∈ Ksub :=
+  have hB₂_mem : fromRows Dt (Pinv * L) ∈ Ksub :=
     hB₂_eq ▸ Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem _ hA₀) (Ksub.smul_mem _ hA₁))
       (Ksub.smul_mem _ hA₂)) (Ksub.smul_mem _ hA₃)
-  have hB₃_mem : stackMat4 N Pinv ∈ Ksub :=
+  have hB₃_mem : fromRows N Pinv ∈ Ksub :=
     hB₃_eq ▸ Ksub.add_mem (Ksub.add_mem (Ksub.add_mem (Ksub.smul_mem _ hA₀) (Ksub.smul_mem _ hA₁))
       (Ksub.smul_mem _ hA₂)) (Ksub.smul_mem _ hA₃)
   have hdet_ab : a₂ * b₃ - a₃ * b₂ ≠ 0 := by
@@ -502,17 +502,17 @@ theorem exists_biquadratic_normalForm_of_oneDim_quotient {Ksub : Submodule ℂ M
         push_cast; field_simp [hp0]; ring
       · simp [e₀, hi, P, Pinv]
   have hB23_ne : ∀ r₀ r₁ c₂ c₃ : ℂ, (c₂ ≠ 0 ∨ c₃ ≠ 0) →
-      r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
-        c₂ • stackMat4 Dt (Pinv * L) + c₃ • stackMat4 N Pinv ≠ 0 := fun r₀ r₁ c₂ c₃ hne ↦ by
+      r₀ • fromRows 1 0 + r₁ • fromRows 0 P +
+        c₂ • fromRows Dt (Pinv * L) + c₃ • fromRows N Pinv ≠ 0 := fun r₀ r₁ c₂ c₃ hne ↦ by
     rw [hB₂_eq, hB₃_eq]
-    have heq : r₀ • stackMat4 1 0 + r₁ • stackMat4 0 P +
-        c₂ • ((-(α₁⁻¹ * α₀)) • stackMat4 1 0 + (0 : ℂ) • stackMat4 0 P +
-          (α₁⁻¹ * a₂) • stackMat4 U₂ V₂ + (α₁⁻¹ * a₃) • stackMat4 U₃ V₃) +
-        c₃ • ((0 : ℂ) • stackMat4 1 0 + (-(β₀⁻¹ * β₁)) • stackMat4 0 P +
-          (β₀⁻¹ * b₂) • stackMat4 U₂ V₂ + (β₀⁻¹ * b₃) • stackMat4 U₃ V₃) =
-      (r₀ - c₂ * (α₁⁻¹ * α₀)) • stackMat4 1 0 + (r₁ - c₃ * (β₀⁻¹ * β₁)) • stackMat4 0 P +
-        (c₂ * (α₁⁻¹ * a₂) + c₃ * (β₀⁻¹ * b₂)) • stackMat4 U₂ V₂ +
-        (c₂ * (α₁⁻¹ * a₃) + c₃ * (β₀⁻¹ * b₃)) • stackMat4 U₃ V₃ := by module
+    have heq : r₀ • fromRows 1 0 + r₁ • fromRows 0 P +
+        c₂ • ((-(α₁⁻¹ * α₀)) • fromRows 1 0 + (0 : ℂ) • fromRows 0 P +
+          (α₁⁻¹ * a₂) • fromRows U₂ V₂ + (α₁⁻¹ * a₃) • fromRows U₃ V₃) +
+        c₃ • ((0 : ℂ) • fromRows 1 0 + (-(β₀⁻¹ * β₁)) • fromRows 0 P +
+          (β₀⁻¹ * b₂) • fromRows U₂ V₂ + (β₀⁻¹ * b₃) • fromRows U₃ V₃) =
+      (r₀ - c₂ * (α₁⁻¹ * α₀)) • fromRows 1 0 + (r₁ - c₃ * (β₀⁻¹ * β₁)) • fromRows 0 P +
+        (c₂ * (α₁⁻¹ * a₂) + c₃ * (β₀⁻¹ * b₂)) • fromRows U₂ V₂ +
+        (c₂ * (α₁⁻¹ * a₃) + c₃ * (β₀⁻¹ * b₃)) • fromRows U₃ V₃ := by module
     rw [heq]; refine hcomb_ne _ _ _ _ ?_
     by_contra hboth; push Not at hboth
     have h2 : (c₂ * α₁⁻¹) * (a₂ * b₃ - a₃ * b₂) = 0 := by
@@ -536,11 +536,11 @@ theorem not_deg1_of_biquadratic_normalForm {Ksub : Submodule ℂ Mat84}
     (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hB₂ : stackMat4 (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hB₂ : fromRows (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
       (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
-    (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
+    (hB₃ : fromRows N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
     (hG22_mem : diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) * diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) +
       Lᴴ * (diagonal (fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)) * L) ∈
       Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N} : Set Mat4))
@@ -569,13 +569,12 @@ theorem not_deg1_of_biquadratic_normalForm {Ksub : Submodule ℂ Mat84}
     let c₀ : ℂ := -((p v₀ ^ 2 : ℝ) : ℂ)
     let c₁ : ℂ := -(L v₀ v₀ * (((p v₀ ^ 2)⁻¹ : ℝ) : ℂ))
     have hmem := Ksub.add_mem (Ksub.add_mem hB₂ (Ksub.smul_mem c₀ hA₀)) (Ksub.smul_mem c₁ hA₁)
-    have hstk : stackMat4 Dt (Pinv * L) + c₀ • stackMat4 1 0 + c₁ • stackMat4 0 P =
-        stackMat4 (Dt + c₀ • 1) (Pinv * L + c₁ • P) := by
-      ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
+    have hstk : fromRows Dt (Pinv * L) + c₀ • fromRows 1 0 + c₁ • fromRows 0 P =
+        fromRows (Dt + c₀ • 1) (Pinv * L + c₁ • P) := by
+      ext (i | i) j <;> simp
     rw [hstk] at hmem
-    have hne : stackMat4 (Dt + c₀ • 1) (Pinv * L + c₁ • P) ≠ 0 := fun hzero ↦ by
-      have htop : Dt + c₀ • 1 = 0 := by
-        ext i j; simpa [stackMat4] using congrFun (congrFun hzero ⟨i.val, by omega⟩) j
+    have hne : fromRows (Dt + c₀ • 1) (Pinv * L + c₁ • P) ≠ 0 := fun hzero ↦ by
+      have htop : Dt + c₀ • 1 = 0 := (fromRows_eq_zero_iff.mp hzero).1
       have hv1 := congrFun (congrFun htop v₁) v₁
       simp only [Dt, c₀, Matrix.add_apply, diagonal_apply_eq, Matrix.smul_apply, one_apply_eq,
         smul_eq_mul, mul_one, Matrix.zero_apply] at hv1
@@ -598,15 +597,12 @@ theorem not_deg1_of_biquadratic_normalForm {Ksub : Submodule ℂ Mat84}
     let c₀ : ℂ := -N v₀ v₀
     let c₁ : ℂ := -(((p v₀ ^ 2)⁻¹ : ℝ) : ℂ)
     have hmem := Ksub.add_mem (Ksub.add_mem hB₃ (Ksub.smul_mem c₀ hA₀)) (Ksub.smul_mem c₁ hA₁)
-    have hstk : stackMat4 N Pinv + c₀ • stackMat4 1 0 + c₁ • stackMat4 0 P =
-        stackMat4 (N + c₀ • 1) (Pinv + c₁ • P) := by
-      ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi]
+    have hstk : fromRows N Pinv + c₀ • fromRows 1 0 + c₁ • fromRows 0 P =
+        fromRows (N + c₀ • 1) (Pinv + c₁ • P) := by
+      ext (i | i) j <;> simp
     rw [hstk] at hmem
-    have hne : stackMat4 (N + c₀ • 1) (Pinv + c₁ • P) ≠ 0 := fun hzero ↦ by
-      have hbot : Pinv + c₁ • P = 0 := by
-        ext i j
-        have h := congrFun (congrFun hzero ⟨i.val + 4, by omega⟩) j
-        simpa [stackMat4, show ¬ (i.val + 4 < 4) by omega] using h
+    have hne : fromRows (N + c₀ • 1) (Pinv + c₁ • P) ≠ 0 := fun hzero ↦ by
+      have hbot : Pinv + c₁ • P = 0 := (fromRows_eq_zero_iff.mp hzero).2
       have hv1 := congrFun (congrFun hbot v₁) v₁
       simp only [Pinv, P, c₁, Matrix.add_apply, diagonal_apply_eq, Matrix.smul_apply, smul_eq_mul,
         Matrix.zero_apply] at hv1

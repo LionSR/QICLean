@@ -409,6 +409,32 @@ is kept gained a hypothesis.
   `Kraus/Wielandt/ConfusabilityBilinearBounds`, both with contents of existing modules.
 - **Instance arguments.** About 60 modules lost instance arguments that no proof used.
 
+## Seventh pass
+
+The Gram-span bounds of the zero-error chapter: 36 Lean files, +2,959/−9,938 lines. No statement
+that is kept gained a hypothesis; three were stated for any row index type of the right size.
+
+| Result | Present proof |
+|--------|---------------|
+| \(\dim \operatorname{span}\{A^\dagger B\} \ge 4\) for a constant-rank subspace of dimension at least \(3\) in \(M_{2n\times n}(\mathbb{C})\) | one proof for \(n = 3\) and for \(n = 4\) without ranks \(1, 2\) in the Gram span, `Kraus.four_le_finrank_gramSpan_of_three_le_finrank`, in place of a proof at \((6,3)\) by congruence reflections and one at \((8,4)\) by matching graphs, Pauli tensors and weighted master equations |
+| A self-adjoint space of dimension at most \(3\) without common eigenvector, with \(n = 3\) or \(n = 4\) | it acts irreducibly and has no nonzero element of square zero, `Kraus.irreducible_of_no_common_eigenvector` |
+| The scalar branch at \((8,4)\) | a traceless normal form with real diagonal middle block, `Kraus.ScalarNormalForm`, whose support graph is a \(4\)-cycle |
+| Orthogonal pairs in block coordinates | `Kraus.exists_block_coordinates_of_orthogonal_pair` for every \(n\), with the transport of the rank hypotheses stated once |
+| Gauge to a trace-preserving family in the dual compression | simultaneous congruence of two positive definite matrices, `Matrix.PosDef.exists_simulDiag` |
+| Real dimension of the Hermitian part of a self-adjoint subspace | `Submodule.finrank_inf_selfAdjoint`, in place of a slice definition and two dimension counts |
+
+- **Removed modules.** `ConfusabilityGramReflection`, `ConfusabilityGramDiagonalRigidity`,
+  `ConfusabilityGramScalarRigidity` and the \((8,4)\) modules `Matching`, `DimThree`, `Pauli`,
+  `ScalarPauli`, `ScalarGraph`, `DimThreeScalar`, `DimThreeWeighted` and `DimThreeSubspace`:
+  together about 7,000 lines, replaced by `ConfusabilityGramIrreducible` and
+  `ConfusabilityGramThreeDim` (about 1,100 lines).
+- **Block matrices.** The \(8 \times 4\) stacking of two \(4 \times 4\) blocks is now Mathlib's
+  `Matrix.fromRows`, with the Gram product and kernel of a block column in
+  `ConfusabilityGramBlocks`.
+- **New modules.** `Algebra/Module/PencilKernel` (a pencil of maps between spaces of equal dimension
+  has a kernel; every complex square matrix has an eigenvector) and
+  `Analysis/FunctionalCalculus/SimultaneousCongruence`.
+
 ## Kept although unused
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and

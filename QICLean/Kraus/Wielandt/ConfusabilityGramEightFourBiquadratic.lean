@@ -58,7 +58,7 @@ open Matrix
 namespace Kraus
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
-local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
+local notation "Mat84" => Matrix (Fin 4 ⊕ Fin 4) (Fin 4) ℂ
 
 /-! ### Algebraic preliminaries -/
 
@@ -210,11 +210,11 @@ containing \(\binom{I}{0}\), \(\binom{0}{P}\), \(\binom{P^2}{P^{-1} L}\) and
 lemma gramSpan_eq_span_of_normalForm {Ksub : Submodule ℂ Mat84}
     (hT4 : Module.finrank ℂ (gramSpan Ksub) = 4)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) {L N : Mat4}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hB₂ : stackMat4 (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hB₂ : fromRows (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
       (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
-    (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
+    (hB₃ : fromRows N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
     (hli : LinearIndependent ℂ ![(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N]) :
     gramSpan Ksub =
       Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N} : Set Mat4) := by
@@ -225,16 +225,16 @@ lemma gramSpan_eq_span_of_normalForm {Ksub : Submodule ℂ Mat84}
   have hPinvP : Pinv * P = 1 := diagonal_inv_mul_ofReal fun j ↦ (hp_pos j).ne'
   have hP_adj : Pᴴ = P := diagonal_conjTranspose_ofReal p
   have hPP : P * P = Dt := by simp only [P, Dt, diagonal_mul_diagonal, sq, Complex.ofReal_mul]
-  have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 1 0, hA₀,
-    by rw [stackMat4_conjTranspose_mul]; simp⟩
-  have hDtT : Dt ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 0 P, hA₁,
-    by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, hPP]⟩
-  have hLT : L ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 Dt (Pinv * L), hB₂,
-    by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, ← Matrix.mul_assoc,
+  have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨fromRows 1 0, hA₀, fromRows 1 0, hA₀,
+    by rw [conjTranspose_fromRows_mul_fromRows]; simp⟩
+  have hDtT : Dt ∈ T := Submodule.subset_span ⟨fromRows 0 P, hA₁, fromRows 0 P, hA₁,
+    by rw [conjTranspose_fromRows_mul_fromRows]; simp [hP_adj, hPP]⟩
+  have hLT : L ∈ T := Submodule.subset_span ⟨fromRows 0 P, hA₁, fromRows Dt (Pinv * L), hB₂,
+    by rw [conjTranspose_fromRows_mul_fromRows]; simp [hP_adj, ← Matrix.mul_assoc,
       show P * Pinv = 1 by rw [show P * Pinv = Pinv * P by ext i j; by_cases h : i = j <;>
         simp [P, Pinv, h, mul_comm]]; exact hPinvP]⟩
-  have hNT : N ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 N Pinv, hB₃,
-    by rw [stackMat4_conjTranspose_mul]; simp⟩
+  have hNT : N ∈ T := Submodule.subset_span ⟨fromRows 1 0, hA₀, fromRows N Pinv, hB₃,
+    by rw [conjTranspose_fromRows_mul_fromRows]; simp⟩
   have hrange : ({(1 : Mat4), Dt, L, N} : Set Mat4) = Set.range ![(1 : Mat4), Dt, L, N] := by
     simp only [Matrix.range_cons, Matrix.range_empty, Set.union_empty, Set.singleton_union]
   rw [hrange]
@@ -354,11 +354,11 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
     (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hB₂ : stackMat4 (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hB₂ : fromRows (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
       (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
-    (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
+    (hB₃ : fromRows N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
     (hli : LinearIndependent ℂ ![(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N])
     {μ₀ μ₁ β' γ' ν₀ ν₁ β γ a₀ a₁ cL cN : ℂ}
     (hL_adj : Lᴴ = μ₀ • (1 : Mat4) + μ₁ • diagonal (fun j ↦ ((p j ^ 2 : ℝ) : ℂ)) +
@@ -397,13 +397,13 @@ theorem not_nondegenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat
   have hG22_mem : Dt * Dt + Lᴴ * (Dtinv * L) ∈
       Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) := by
     rw [← hT_eq]
-    exact Submodule.subset_span ⟨stackMat4 Dt (Pinv * L), hB₂, stackMat4 Dt (Pinv * L), hB₂, by
-      rw [stackMat4_conjTranspose_mul, hDt_adj, Matrix.conjTranspose_mul, hPinv_adj,
+    exact Submodule.subset_span ⟨fromRows Dt (Pinv * L), hB₂, fromRows Dt (Pinv * L), hB₂, by
+      rw [conjTranspose_fromRows_mul_fromRows, hDt_adj, Matrix.conjTranspose_mul, hPinv_adj,
         Matrix.mul_assoc Lᴴ, ← Matrix.mul_assoc Pinv Pinv, hPinvPinv]⟩
   have hG33_mem : Nᴴ * N + Dtinv ∈ Submodule.span ℂ ({(1 : Mat4), Dt, L, N} : Set Mat4) := by
     rw [← hT_eq]
-    exact Submodule.subset_span ⟨stackMat4 N Pinv, hB₃, stackMat4 N Pinv, hB₃, by
-      rw [stackMat4_conjTranspose_mul, hPinv_adj, hPinvPinv]⟩
+    exact Submodule.subset_span ⟨fromRows N Pinv, hB₃, fromRows N Pinv, hB₃, by
+      rw [conjTranspose_fromRows_mul_fromRows, hPinv_adj, hPinvPinv]⟩
   have hJ := inv_conj_ids_of_four_li hDt_adj hli hL_adj hN_adj
   have hL_adj_e : ∀ i j : Fin 4,
       star (L j i) = (if i = j then μ₀ + μ₁ * (t i : ℂ) else 0) + β' * L i j + γ' * N i j :=
@@ -483,12 +483,12 @@ theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {U₂ V₂ U₃ V₃ : Mat4}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hA₂ : stackMat4 U₂ V₂ ∈ Ksub) (hA₃ : stackMat4 U₃ V₃ ∈ Ksub)
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hA₂ : fromRows U₂ V₂ ∈ Ksub) (hA₃ : fromRows U₃ V₃ ∈ Ksub)
     (hli : LinearIndependent ℂ
-      ![stackMat4 1 0, stackMat4 0 (diagonal fun j ↦ (p j : ℂ)),
-        stackMat4 U₂ V₂, stackMat4 U₃ V₃])
+      ![fromRows 1 0, fromRows 0 (diagonal fun j ↦ (p j : ℂ)),
+        fromRows U₂ V₂, fromRows U₃ V₃])
     (hU_dep : ∃ a₂ a₃ : ℂ, (a₂ ≠ 0 ∨ a₃ ≠ 0) ∧ a₂ • U₂ + a₃ • U₃ ∈
       Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4))
     (hV_dep : ∃ b₂ b₃ : ℂ, (b₂ ≠ 0 ∨ b₃ ≠ 0) ∧
@@ -499,7 +499,7 @@ theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     let Dtinv : Mat4 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
     let D0 : Submodule ℂ Mat4 := Submodule.span ℂ ({(1 : Mat4), Dt} : Set Mat4)
     ∃ L N : Mat4, ∃ β' : ℂ,
-      stackMat4 Dt (Pinv * L) ∈ Ksub ∧ stackMat4 N Pinv ∈ Ksub ∧
+      fromRows Dt (Pinv * L) ∈ Ksub ∧ fromRows N Pinv ∈ Ksub ∧
       LinearIndependent ℂ ![(1 : Mat4), Dt, L, N] ∧
       star β' * β' = 1 ∧ Lᴴ - β' • L ∈ D0 ∧ Nᴴ - star β' • N ∈ D0 ∧
       Dt * N + Lᴴ * Dtinv ∈ D0 := by
@@ -518,14 +518,14 @@ theorem eq_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
   have hexp : ∀ X ∈ T, ∃ c₀ c₁ c₂ c₃ : ℂ, X = c₀ • (1 : Mat4) + c₁ • Dt + c₂ • L + c₃ • N :=
     fun X hX ↦ exists_coeff_of_mem_span_four (hT_eq ▸ hX)
   obtain ⟨μ₀, μ₁, β', γ', hL_adj⟩ := hexp Lᴴ (Submodule.subset_span
-    ⟨stackMat4 Dt (Pinv * L), hB₂, stackMat4 0 P, hA₁, by
-      rw [stackMat4_conjTranspose_mul, Matrix.conjTranspose_mul, hPinv_adj, Matrix.mul_assoc,
-        hPinvP, Matrix.mul_one]; simp⟩)
+    ⟨fromRows Dt (Pinv * L), hB₂, fromRows 0 P, hA₁, by
+      rw [conjTranspose_fromRows_mul_fromRows, Matrix.conjTranspose_mul, hPinv_adj,
+        Matrix.mul_assoc, hPinvP, Matrix.mul_one]; simp⟩)
   obtain ⟨ν₀, ν₁, β, γ, hN_adj⟩ := hexp Nᴴ (Submodule.subset_span
-    ⟨stackMat4 N Pinv, hB₃, stackMat4 1 0, hA₀, by rw [stackMat4_conjTranspose_mul]; simp⟩)
+    ⟨fromRows N Pinv, hB₃, fromRows 1 0, hA₀, by rw [conjTranspose_fromRows_mul_fromRows]; simp⟩)
   obtain ⟨a₀, a₁, cL, cN, hG23⟩ := hexp (Dt * N + Lᴴ * Dtinv) (Submodule.subset_span
-    ⟨stackMat4 Dt (Pinv * L), hB₂, stackMat4 N Pinv, hB₃, by
-      rw [stackMat4_conjTranspose_mul, hDt_adj, Matrix.conjTranspose_mul, hPinv_adj,
+    ⟨fromRows Dt (Pinv * L), hB₂, fromRows N Pinv, hB₃, by
+      rw [conjTranspose_fromRows_mul_fromRows, hDt_adj, Matrix.conjTranspose_mul, hPinv_adj,
         Matrix.mul_assoc Lᴴ, hPinvPinv]⟩)
   have hM0 : ¬ (let dL : ℂ := star cL * β' + star cN * β;
       let dN : ℂ := star cL * γ' + star cN * γ;

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Basic
 public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Analysis.FunctionalCalculus.SimultaneousCongruence
 public import QICLean.Analysis.Norm.FrobeniusHilbert
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -508,34 +509,6 @@ theorem transferMatrix_unitaryConj (U : Matrix (Fin D) (Fin D) ℂ) :
     (fun X => by change U * X * Uᴴ = _; simp only [Fin.sum_univ_one])
   simpa only [Fin.sum_univ_one] using this
 
-/-- If A is positive definite, conjugation by its inverse square root
-normalizes A to the identity. -/
-theorem Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
-    (A : Matrix (Fin D) (Fin D) ℂ) (hA : A.PosDef) :
-    ((CFC.sqrt A)⁻¹)ᴴ * A * (CFC.sqrt A)⁻¹ = 1 := by
-  set S : Matrix (Fin D) (Fin D) ℂ := CFC.sqrt A
-  have hA_nonneg : (0 : Matrix (Fin D) (Fin D) ℂ) ≤ A := hA.posSemidef.nonneg
-  have hS_sq : S * S = A := by
-    simpa [S] using CFC.sqrt_mul_sqrt_self A hA_nonneg
-  have hS_herm : Sᴴ = S := by
-    have hpsd : S.PosSemidef := by
-      simpa [S] using (Matrix.nonneg_iff_posSemidef).1 (CFC.sqrt_nonneg A)
-    simpa using hpsd.isHermitian.eq
-  have hS_det : IsUnit S.det := by
-    have hA_unit : IsUnit A := Matrix.PosDef.isUnit hA
-    have hS_unit : IsUnit S := by
-      simpa [S] using (CFC.isUnit_sqrt_iff A hA_nonneg).2 hA_unit
-    exact (Matrix.isUnit_iff_isUnit_det S).1 hS_unit
-  have hSinv_mul : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
-  have hSmul_inv : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
-  have hSinv_herm : (S⁻¹)ᴴ = S⁻¹ := by
-    rw [Matrix.conjTranspose_nonsing_inv, hS_herm]
-  calc
-    ((CFC.sqrt A)⁻¹)ᴴ * A * (CFC.sqrt A)⁻¹
-        = (S⁻¹)ᴴ * A * S⁻¹ := by simp [S]
-    _ = S⁻¹ * (S * S) * S⁻¹ := by rw [hSinv_herm, hS_sq]
-    _ = 1 := by simp [Matrix.mul_assoc, hSinv_mul, hSmul_inv]
-
 /-! #### Making positive maps trace preserving (Wolf Chapter 3)
 
 Wolf, *Quantum Channels & Operations*, Chapter 3, Lemma (Making positive maps
@@ -596,19 +569,6 @@ theorem comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one
       IsTracePreservingMap (T.comp (singleKrausMap X)) :=
   ⟨fun ρ hρ => hT _ ((singleKrausMap_isCPMap X).isPositiveMap ρ hρ),
     trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one T X hX⟩
-
-/-- The inverse square root of a positive definite matrix is invertible.
-
-Auxiliary fact with no separate source statement: Wolf's Ch. 3 lemma (Making
-positive maps trace preserving; `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`
-lines 723--737) chooses $X=(T^*(\mathbb 1))^{-1/2}$ and uses its invertibility
-implicitly; this lemma discharges that step. -/
-theorem Matrix.PosDef.isUnit_det_inv_sqrt {A : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A.PosDef) : IsUnit ((CFC.sqrt A)⁻¹).det := by
-  have hA_nonneg : (0 : Matrix (Fin D) (Fin D) ℂ) ≤ A := hA.posSemidef.nonneg
-  have hS_unit : IsUnit (CFC.sqrt A) :=
-    (CFC.isUnit_sqrt_iff A hA_nonneg).2 hA.isUnit
-  exact (CFC.sqrt A).isUnit_nonsing_inv_det ((Matrix.isUnit_iff_isUnit_det _).1 hS_unit)
 
 /-- **Making positive maps trace preserving, explicit witness.**
 

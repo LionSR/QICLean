@@ -61,7 +61,7 @@ open Matrix
 namespace Kraus
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
-local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
+local notation "Mat84" => Matrix (Fin 4 ⊕ Fin 4) (Fin 4) ℂ
 
 /-! ### Unit-modulus square root and cubic vanishing -/
 
@@ -343,16 +343,16 @@ private lemma exists_hermitian_generator_of_degenerate {p : Fin 4 → ℝ} (hp_p
 \(P^{-1} A P^{-1} = d I - \bar\omega N\), a subspace containing \(\binom{I}{0}\),
 \(\binom{0}{P}\), \(\binom{P^2}{P^{-1} L}\) and \(\binom{N}{P^{-1}}\) also contains
 \(\binom{\omega P^2}{A P}\) and \(\binom{-P^{-1} A P^{-1}}{\bar\omega P^{-1}}\). -/
-private lemma stackMat4_mem_of_hermitian_generator {Ksub : Submodule ℂ Mat84}
+private lemma fromRows_mem_of_hermitian_generator {Ksub : Submodule ℂ Mat84}
     {P Pinv Dt L N A : Mat4} {ω c d : ℂ} (hPinvP : Pinv * P = 1) (hPP : P * P = Dt)
-    (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 P ∈ Ksub)
-    (hB₂ : stackMat4 Dt (Pinv * L) ∈ Ksub) (hB₃ : stackMat4 N Pinv ∈ Ksub)
+    (hA₀ : fromRows 1 0 ∈ Ksub) (hA₁ : fromRows 0 P ∈ Ksub)
+    (hB₂ : fromRows Dt (Pinv * L) ∈ Ksub) (hB₃ : fromRows N Pinv ∈ Ksub)
     (hPAP : P * A * P = ω • L + c • Dt)
     (hPinvAPinv : Pinv * A * Pinv = d • (1 : Mat4) - star ω • N) :
-    stackMat4 (ω • Dt) (A * P) ∈ Ksub ∧
-      stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub := by
-  have hB₂'_eq : stackMat4 (ω • Dt) (A * P) =
-      ω • stackMat4 Dt (Pinv * L) + c • stackMat4 0 P := by
+    fromRows (ω • Dt) (A * P) ∈ Ksub ∧
+      fromRows (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub := by
+  have hB₂'_eq : fromRows (ω • Dt) (A * P) =
+      ω • fromRows Dt (Pinv * L) + c • fromRows 0 P := by
     have hAP : A * P = ω • (Pinv * L) + c • P := by
       calc A * P = Pinv * (P * A * P) := by rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPinvP,
             Matrix.one_mul]
@@ -360,10 +360,10 @@ private lemma stackMat4_mem_of_hermitian_generator {Ksub : Submodule ℂ Mat84}
         _ = ω • (Pinv * L) + c • P := by
               rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, ← hPP, ← Matrix.mul_assoc,
                 hPinvP, Matrix.one_mul]
-    ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi, hAP]
-  have hB₃'_eq : stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) =
-      star ω • stackMat4 N Pinv - d • stackMat4 1 0 := by
-    ext i j; by_cases hi : i.val < 4 <;> simp [stackMat4, hi, hPinvAPinv]
+    ext (i | i) j <;> simp [hAP]
+  have hB₃'_eq : fromRows (-(Pinv * A * Pinv)) (star ω • Pinv) =
+      star ω • fromRows N Pinv - d • fromRows 1 0 := by
+    ext (i | i) j <;> simp [hPinvAPinv]
   exact ⟨hB₂'_eq ▸ Ksub.add_mem (Ksub.smul_mem ω hB₂) (Ksub.smul_mem _ hA₁),
     hB₃'_eq ▸ Ksub.sub_mem (Ksub.smul_mem (star ω) hB₃) (Ksub.smul_mem _ hA₀)⟩
 
@@ -483,11 +483,11 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
     (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4} {β' : ℂ}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hB₂ : stackMat4 (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hB₂ : fromRows (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
       (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
-    (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
+    (hB₃ : fromRows N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
     (hli : LinearIndependent ℂ ![(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N])
     (hβ'n : star β' * β' = 1)
     (hL_adj : Lᴴ - β' • L ∈
@@ -503,8 +503,8 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
     let Dtinv : Mat4 := diagonal fun j ↦ (((p j ^ 2)⁻¹ : ℝ) : ℂ)
     ∃ (A : Mat4) (ω : ℂ) (g₀ g₁ g₂ g₃ h₀ h₁ h₂ h₃ : ℝ),
       Aᴴ = A ∧ star ω * ω = 1 ∧
-      stackMat4 (ω • Dt) (A * P) ∈ Ksub ∧
-      stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub ∧
+      fromRows (ω • Dt) (A * P) ∈ Ksub ∧
+      fromRows (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub ∧
       LinearIndependent ℂ ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv] ∧
       A * A = -Dt + (g₀ : ℂ) • Dtinv + (g₁ : ℂ) • (1 : Mat4) + (g₂ : ℂ) • A +
         (g₃ : ℂ) • (Dtinv * A * Dtinv) ∧
@@ -527,23 +527,23 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
   have hωn' : ω * star ω = 1 := by rw [mul_comm, hωn]
   have hωne : ω ≠ 0 := fun h0 ↦ one_ne_zero (by rw [← hωn, h0, mul_zero])
   obtain ⟨hB₂'_mem, hB₃'_mem⟩ :=
-    stackMat4_mem_of_hermitian_generator hPinvP hPP hA₀ hA₁ hB₂ hB₃ hPAP hPinvAPinv
+    fromRows_mem_of_hermitian_generator hPinvP hPP hA₀ hA₁ hB₂ hB₃ hPAP hPinvAPinv
   have hliA : LinearIndependent ℂ ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv] :=
     linearIndependent_of_generator_change hωne hli hPAP hPinvAPinv
   -- Expand Hermitian Gram matrices B₂'ᴴ B₂' and B₃'ᴴ B₃' in the Hermitian basis of T
   let T : Submodule ℂ Mat4 := gramSpan Ksub
   have hT_eq : T = Submodule.span ℂ (Set.range ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv]) := by
-    have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨stackMat4 1 0, hA₀, stackMat4 1 0, hA₀,
-      by rw [stackMat4_conjTranspose_mul]; simp⟩
-    have hDtT : Dt ∈ T := Submodule.subset_span ⟨stackMat4 0 P, hA₁, stackMat4 0 P, hA₁,
-      by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, hPP]⟩
+    have h1T : (1 : Mat4) ∈ T := Submodule.subset_span ⟨fromRows 1 0, hA₀, fromRows 1 0, hA₀,
+      by rw [conjTranspose_fromRows_mul_fromRows]; simp⟩
+    have hDtT : Dt ∈ T := Submodule.subset_span ⟨fromRows 0 P, hA₁, fromRows 0 P, hA₁,
+      by rw [conjTranspose_fromRows_mul_fromRows]; simp [hP_adj, hPP]⟩
     have hPAPT : P * A * P ∈ T := Submodule.subset_span
-      ⟨stackMat4 0 P, hA₁, stackMat4 (ω • Dt) (A * P), hB₂'_mem,
-       by rw [stackMat4_conjTranspose_mul]; simp [hP_adj, Matrix.mul_assoc]⟩
+      ⟨fromRows 0 P, hA₁, fromRows (ω • Dt) (A * P), hB₂'_mem,
+       by rw [conjTranspose_fromRows_mul_fromRows]; simp [hP_adj, Matrix.mul_assoc]⟩
     have hPinvAT : Pinv * A * Pinv ∈ T := by
       have hneg : -(Pinv * A * Pinv) ∈ T := Submodule.subset_span
-        ⟨stackMat4 1 0, hA₀, stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem,
-         by rw [stackMat4_conjTranspose_mul]; simp⟩
+        ⟨fromRows 1 0, hA₀, fromRows (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem,
+         by rw [conjTranspose_fromRows_mul_fromRows]; simp⟩
       simpa using T.neg_mem hneg
     exact (hliA.span_range_eq_of_finrank_le
       (fun i ↦ by fin_cases i; exacts [h1T, hDtT, hPAPT, hPinvAT]) hT4.le).symm
@@ -555,17 +555,17 @@ theorem exists_hermitian_degenerate_normalForm {Ksub : Submodule ℂ Mat84}
       hliA (hT_eq ▸ hXT) hXh
     exact ⟨r 0, r 1, r 2, r 3, by simpa [Fin.sum_univ_four, add_assoc] using hr⟩
   have hG22_T : Dt * Dt + P * (A * A) * P ∈ T := Submodule.subset_span
-    ⟨stackMat4 (ω • Dt) (A * P), hB₂'_mem, stackMat4 (ω • Dt) (A * P), hB₂'_mem, by
-      rw [stackMat4_conjTranspose_mul, conjTranspose_smul, hDt_adj, Matrix.smul_mul,
+    ⟨fromRows (ω • Dt) (A * P), hB₂'_mem, fromRows (ω • Dt) (A * P), hB₂'_mem, by
+      rw [conjTranspose_fromRows_mul_fromRows, conjTranspose_smul, hDt_adj, Matrix.smul_mul,
         Matrix.mul_smul, smul_smul, hωn, one_smul, conjTranspose_mul, hP_adj, hA_adj]
       simp only [Matrix.mul_assoc]⟩
   have hG22_h : (Dt * Dt + P * (A * A) * P)ᴴ = Dt * Dt + P * (A * A) * P := by
     simp only [conjTranspose_add, conjTranspose_mul, hDt_adj, hP_adj, hA_adj, Matrix.mul_assoc]
   obtain ⟨g₀, g₁, g₂, g₃, hI_raw⟩ := hexp_real _ hG22_T hG22_h
   have hG33_T : Pinv * (A * Dtinv * A) * Pinv + Dtinv ∈ T := Submodule.subset_span
-    ⟨stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem,
-      stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem, by
-      rw [stackMat4_conjTranspose_mul, conjTranspose_neg, neg_mul_neg, conjTranspose_smul,
+    ⟨fromRows (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem,
+      fromRows (-(Pinv * A * Pinv)) (star ω • Pinv), hB₃'_mem, by
+      rw [conjTranspose_fromRows_mul_fromRows, conjTranspose_neg, neg_mul_neg, conjTranspose_smul,
         star_star, hPinv_adj, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hωn', one_smul,
         hPinvPinv, conjTranspose_mul, conjTranspose_mul, hPinv_adj, hA_adj]
       simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Pinv Pinv, hPinvPinv]⟩

@@ -84,6 +84,26 @@ theorem LinearIndependent.span_range_eq_of_finrank_le {K V ι : Type*} [Division
   Submodule.eq_of_le_of_finrank_le (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
     (hT.trans_eq (finrank_span_eq_card hv).symm)
 
+/-- A subspace of dimension larger than the size of a family of vectors has an element outside the
+span of the family. -/
+theorem Submodule.exists_mem_notMem_span_range {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [Fintype ι] (T : Submodule K V) (v : ι → V)
+    (h : Fintype.card ι < finrank K T) : ∃ x ∈ T, x ∉ Submodule.span K (Set.range v) := by
+  by_contra! hle
+  have : FiniteDimensional K (Submodule.span K (Set.range v)) :=
+    FiniteDimensional.span_of_finite K (Set.finite_range v)
+  have h1 := Submodule.finrank_mono (show T ≤ Submodule.span K (Set.range v) from hle)
+  have h2 : finrank K (Submodule.span K (Set.range v)) ≤ Fintype.card ι := finrank_range_le_card v
+  omega
+
+/-- A linearly independent family is extended by a vector of any subspace whose dimension is larger
+than the size of the family. -/
+theorem LinearIndependent.exists_snoc_mem {K V : Type*} [DivisionRing K] [AddCommGroup V]
+    [Module K V] {n : ℕ} {v : Fin n → V} (hv : LinearIndependent K v) {T : Submodule K V}
+    (h : n < finrank K T) : ∃ x ∈ T, LinearIndependent K (Fin.snoc v x : Fin (n + 1) → V) := by
+  obtain ⟨x, hx, hxv⟩ := T.exists_mem_notMem_span_range v (by simpa using h)
+  exact ⟨x, hx, linearIndependent_finSnoc.mpr ⟨hv, hxv⟩⟩
+
 section
 
 variable {d : ℕ}

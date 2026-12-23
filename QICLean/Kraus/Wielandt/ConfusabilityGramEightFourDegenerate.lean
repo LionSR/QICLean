@@ -66,7 +66,7 @@ open Matrix
 namespace Kraus
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
-local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
+local notation "Mat84" => Matrix (Fin 4 ⊕ Fin 4) (Fin 4) ℂ
 
 /-! ### Exact quadratic--quartic Hermitian factorization -/
 
@@ -116,9 +116,9 @@ lemma quad_eval_hermitian_factor_eq {p : Fin 4 → ℝ} {A : Mat4} {g₀ g₁ g�
 private theorem not_degenerate_biquadratic_of_kernel_witness
     {Ksub : Submodule ℂ Mat84} (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     {P Pinv Dt Dtinv A : Mat4} {ω x₁ y₀ : ℂ} {α : ℝ} {w : Fin 4 → ℂ}
-    (hA₀ : stackMat4 1 0 ∈ Ksub) (hA₁ : stackMat4 0 P ∈ Ksub)
-    (hB₂' : stackMat4 (ω • Dt) (A * P) ∈ Ksub)
-    (hB₃' : stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub)
+    (hA₀ : fromRows 1 0 ∈ Ksub) (hA₁ : fromRows 0 P ∈ Ksub)
+    (hB₂' : fromRows (ω • Dt) (A * P) ∈ Ksub)
+    (hB₃' : fromRows (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub)
     (hliA : LinearIndependent ℂ ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv])
     (hP_adj : Pᴴ = P) (hPP : P * P = Dt) (hPPinv : P * Pinv = 1)
     (hPinvPinv : Pinv * Pinv = Dtinv) (hPDt : Dt * Pinv = Pinv * Dt) (hωn' : ω * star ω = 1)
@@ -127,15 +127,15 @@ private theorem not_degenerate_biquadratic_of_kernel_witness
     False := by
   let x₀ : ℂ := ω * y₀
   let lam : ℂ := (α : ℂ) * ω
-  let C : Mat84 := x₀ • stackMat4 1 0 + x₁ • stackMat4 0 P + stackMat4 (ω • Dt) (A * P) +
-    lam • stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv)
+  let C : Mat84 := x₀ • fromRows 1 0 + x₁ • fromRows 0 P + fromRows (ω • Dt) (A * P) +
+    lam • fromRows (-(Pinv * A * Pinv)) (star ω • Pinv)
   have hCmem : C ∈ Ksub := Ksub.add_mem (Ksub.add_mem (Ksub.add_mem
     (Ksub.smul_mem x₀ hA₀) (Ksub.smul_mem x₁ hA₁)) hB₂') (Ksub.smul_mem lam hB₃')
   have hCne : C ≠ 0 := fun h0 ↦ by
-    have hbot : (stackMat4 0 P)ᴴ * C = 0 := by rw [h0, Matrix.mul_zero]
-    have hval : (stackMat4 0 P)ᴴ * C = (α : ℂ) • (1 : Mat4) + x₁ • Dt +
+    have hbot : (fromRows (0 : Mat4) P)ᴴ * C = 0 := by rw [h0, Matrix.mul_zero]
+    have hval : (fromRows (0 : Mat4) P)ᴴ * C = (α : ℂ) • (1 : Mat4) + x₁ • Dt +
         (1 : ℂ) • (P * A * P) + (0 : ℂ) • (Pinv * A * Pinv) := by
-      simp only [C, Matrix.mul_add, Matrix.mul_smul, stackMat4_conjTranspose_mul,
+      simp only [C, Matrix.mul_add, Matrix.mul_smul, conjTranspose_fromRows_mul_fromRows,
         conjTranspose_zero, Matrix.zero_mul, zero_add, hP_adj, Matrix.mul_zero, smul_zero,
         hPP, Matrix.mul_assoc, hPPinv, smul_smul, one_smul, zero_smul, add_zero]
       have hlw : lam * star ω = (α : ℂ) := by dsimp only [lam]; rw [mul_assoc, hωn', mul_one]
@@ -148,15 +148,15 @@ private theorem not_degenerate_biquadratic_of_kernel_witness
     have := congrArg (P *ᵥ ·) h0
     rwa [mulVec_mulVec, hPPinv, one_mulVec, mulVec_zero] at this
   have hCv : C *ᵥ v = 0 := by
-    have hCeq : C = stackMat4 (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv))
+    have hCeq : C = fromRows (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv))
         (x₁ • P + A * P + (α : ℂ) • Pinv) := by
       have hωc : ω * star ω = 1 := hωn'
-      ext i j; by_cases hi : i.val < 4
-      · simp [C, stackMat4, hi]; ring
-      · simp only [C, stackMat4, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, hi,
-          ↓reduceDIte, Matrix.zero_apply, smul_eq_mul, mul_zero, zero_add]
+      ext (i | i) j
+      · simp [C]; ring
+      · simp only [C, fromRows_apply_inr, Matrix.add_apply, Matrix.smul_apply,
+          Matrix.zero_apply, smul_eq_mul, mul_zero, zero_add]
         dsimp only [lam]
-        linear_combination (α : ℂ) * Pinv ⟨i.val - 4, by omega⟩ j * hωc
+        linear_combination (α : ℂ) * Pinv i j * hωc
     rw [hCeq]
     have htop0 : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ v = 0 := by
       have hstep : (x₀ • (1 : Mat4) + ω • Dt - lam • (Pinv * A * Pinv)) *ᵥ (Pinv *ᵥ w) =
@@ -182,11 +182,7 @@ private theorem not_degenerate_biquadratic_of_kernel_witness
       simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
         Pi.zero_apply]
       ring
-    ext i; by_cases hi : i.val < 4
-    · have := congrFun htop0 ⟨i.val, hi⟩
-      simpa [mulVec, dotProduct, stackMat4, hi] using this
-    · have := congrFun hbot0 ⟨i.val - 4, by omega⟩
-      simpa [mulVec, dotProduct, stackMat4, hi] using this
+    exact fromRows_mulVec_eq_zero_iff.mpr ⟨htop0, hbot0⟩
   have hC4 : C.rank = 4 := hrank C hCmem hCne
   have hrn := Matrix.rank_add_finrank_ker C
   have hker0 : LinearMap.ker C.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
@@ -202,11 +198,11 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {L N : Mat4} {β' : ℂ}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hB₂ : stackMat4 (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hB₂ : fromRows (diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ))
       (diagonal (fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) * L) ∈ Ksub)
-    (hB₃ : stackMat4 N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
+    (hB₃ : fromRows N (diagonal fun j ↦ (((p j)⁻¹ : ℝ) : ℂ)) ∈ Ksub)
     (hli : LinearIndependent ℂ ![(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ), L, N])
     (hβ'n : star β' * β' = 1)
     (hL_adj : Lᴴ - β' • L ∈
@@ -235,8 +231,8 @@ theorem not_degenerate_biquadratic_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
   obtain ⟨A, ω, g₀, g₁, g₂, c, h₀, h₁, h₂, h₃, hA_adj, hωn, hB₂', hB₃', hliA, hI, hII, hconn⟩ :=
     exists_hermitian_degenerate_normalForm hT4 hTno2 hp_pos hp_inj hA₀ hA₁ hB₂ hB₃ hli
       hβ'n hL_adj hN_adj hG23
-  change stackMat4 (ω • Dt) (A * P) ∈ Ksub at hB₂'
-  change stackMat4 (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub at hB₃'
+  change fromRows (ω • Dt) (A * P) ∈ Ksub at hB₂'
+  change fromRows (-(Pinv * A * Pinv)) (star ω • Pinv) ∈ Ksub at hB₃'
   change LinearIndependent ℂ ![(1 : Mat4), Dt, P * A * P, Pinv * A * Pinv] at hliA
   change A * A = -Dt + (g₀ : ℂ) • Dtinv + (g₁ : ℂ) • (1 : Mat4) + (g₂ : ℂ) • A +
     (c : ℂ) • (Dtinv * A * Dtinv) at hI
@@ -397,12 +393,12 @@ theorem not_oneDim_quotient_of_eq_eight_four {Ksub : Submodule ℂ Mat84}
     (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank)
     {p : Fin 4 → ℝ} (hp_pos : ∀ j, 0 < p j) (hp_inj : Function.Injective p)
     {U₂ V₂ U₃ V₃ : Mat4}
-    (hA₀ : stackMat4 1 0 ∈ Ksub)
-    (hA₁ : stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
-    (hA₂ : stackMat4 U₂ V₂ ∈ Ksub) (hA₃ : stackMat4 U₃ V₃ ∈ Ksub)
+    (hA₀ : fromRows 1 0 ∈ Ksub)
+    (hA₁ : fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ Ksub)
+    (hA₂ : fromRows U₂ V₂ ∈ Ksub) (hA₃ : fromRows U₃ V₃ ∈ Ksub)
     (hli : LinearIndependent ℂ
-      ![stackMat4 1 0, stackMat4 0 (diagonal fun j ↦ (p j : ℂ)),
-        stackMat4 U₂ V₂, stackMat4 U₃ V₃])
+      ![fromRows 1 0, fromRows 0 (diagonal fun j ↦ (p j : ℂ)),
+        fromRows U₂ V₂, fromRows U₃ V₃])
     (hU_dep : ∃ a₂ a₃ : ℂ, (a₂ ≠ 0 ∨ a₃ ≠ 0) ∧ a₂ • U₂ + a₃ • U₃ ∈
       Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4))
     (hV_dep : ∃ b₂ b₃ : ℂ, (b₂ ≠ 0 ∨ b₃ ≠ 0) ∧
@@ -424,7 +420,7 @@ of \(P\) and a non-scalar quotient pencil, and satisfy
 \(\dim S_U = 2 \vee \dim S_V = 2\) modulo \(\operatorname{span}\{I_4, P^2\}\) (retiring the entire
 \(4\mathrm{B}\)-\(0\mathrm{a}\) branch). -/
 theorem exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four
-    {Ksub : Submodule ℂ Mat84}
+    {m : Type*} [Fintype m] (hm : Fintype.card m = 8) {Ksub : Submodule ℂ (Matrix m (Fin 4) ℂ)}
     (hdim : Module.finrank ℂ Ksub = 4) (hrank : ∀ A ∈ Ksub, A ≠ 0 → A.rank = 4)
     (hT4 : Module.finrank ℂ (gramSpan Ksub) ≤ 4)
     (hTno2 : ∀ X ∈ gramSpan Ksub, X ≠ 0 → 3 ≤ X.rank) :
@@ -436,11 +432,11 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight
       (∀ X ∈ gramSpan K',
         X ≠ 0 → 3 ≤ X.rank) ∧
       (∀ j, 0 < p j) ∧ Function.Injective p ∧
-      stackMat4 1 0 ∈ K' ∧ stackMat4 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
-      stackMat4 U₂ V₂ ∈ K' ∧ stackMat4 U₃ V₃ ∈ K' ∧
+      fromRows 1 0 ∈ K' ∧ fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
+      fromRows U₂ V₂ ∈ K' ∧ fromRows U₃ V₃ ∈ K' ∧
       LinearIndependent ℂ
-        ![stackMat4 1 0, stackMat4 0 (diagonal fun j ↦ (p j : ℂ)),
-          stackMat4 U₂ V₂, stackMat4 U₃ V₃] ∧
+        ![fromRows 1 0, fromRows 0 (diagonal fun j ↦ (p j : ℂ)),
+          fromRows U₂ V₂, fromRows U₃ V₃] ∧
       (∀ lam : ℂ,
         ¬ (diagonal (fun j ↦ (p j : ℂ)) * V₂ - lam • U₂ ∈
             Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4) ∧
@@ -455,7 +451,7 @@ theorem exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight
   obtain ⟨hTeq4, K', p, U₂, V₂, U₃, V₃, hK'dim, hK'rank, hT'eq4, hT'no2, hp_pos, hp_inj,
     hA₀, hA₁, hA₂, hA₃, hli, hnonscalar⟩ :=
     exists_nonscalar_distinct_nonscalarPencil_of_gramSpan_le_four_of_eq_eight_four
-      hdim hrank hT4 hTno2
+      hm hdim hrank hT4 hTno2
   exact ⟨hTeq4, K', p, U₂, V₂, U₃, V₃, hK'dim, hK'rank, hT'eq4, hT'no2, hp_pos, hp_inj,
     hA₀, hA₁, hA₂, hA₃, hli, hnonscalar,
     fun ⟨hU_dep, hV_dep⟩ ↦ not_oneDim_quotient_of_eq_eight_four
