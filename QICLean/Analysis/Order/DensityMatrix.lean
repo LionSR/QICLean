@@ -220,6 +220,23 @@ def AreOrthogonal (ψ φ : Fin D → ℂ) : Prop :=
     (pureStateProj ψ).trace = ψ ⬝ᵥ (fun p => star (ψ p)) := by
   simp [pureStateProj, trace_vecMulVec]
 
+/-- The projector onto a unit vector is a density matrix. -/
+lemma pureStateProj_mem_densityMatrices {ψ : Fin D → ℂ} (hψ : IsUnitVector ψ) :
+    pureStateProj ψ ∈ densityMatrices D := by
+  refine ⟨Matrix.posSemidef_vecMulVec_self_star ψ, ?_⟩
+  rw [trace_pureStateProj, dotProduct_comm]
+  exact hψ
+
+/-- The projector onto a unit vector is idempotent. -/
+lemma IsUnitVector.pureStateProj_mul_self {ψ : Fin D → ℂ} (hψ : IsUnitVector ψ) :
+    pureStateProj ψ * pureStateProj ψ = pureStateProj ψ := by
+  rw [pureStateProj, vecMulVec_mul_vecMulVec, hψ, one_smul]
+
+/-- The projectors onto orthogonal vectors have product zero. -/
+lemma AreOrthogonal.pureStateProj_mul {ψ φ : Fin D → ℂ} (h : AreOrthogonal ψ φ) :
+    pureStateProj ψ * pureStateProj φ = 0 := by
+  rw [pureStateProj, pureStateProj, vecMulVec_mul_vecMulVec, h, zero_smul, vecMulVec_zero]
+
 /-- Every column of the eigenvector unitary of a Hermitian matrix is a unit vector. -/
 lemma eigenvectorUnitary_isUnitVector {A : Matrix (Fin D) (Fin D) ℂ}
     (hA : A.IsHermitian) (i : Fin D) :

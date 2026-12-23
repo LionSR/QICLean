@@ -16,9 +16,9 @@ This file records elementary positive maps from Wolf Chapter 3.
 ## Main declarations
 
 * `Matrix.reductionMap`: the reduction map
-  \(X \mapsto \operatorname{tr}(X) I - k^{-1}X\).
-* `Matrix.reductionMap_one_isPositiveMap`: the case \(k=1\) is positive.
-* `Matrix.reductionMap_one_isCompletelyCopositiveMap`: the case \(k=1\) is completely
+  \(X \mapsto \operatorname{tr}(X) I - \eta^{-1}X\) with a real parameter \(\eta\).
+* `Matrix.reductionMap_one_isPositiveMap`: the case \(\eta=1\) is positive.
+* `Matrix.reductionMap_one_isCompletelyCopositiveMap`: the case \(\eta=1\) is completely
   copositive, hence decomposable.
 * `Matrix.traceAdjointMap_reductionMap`: the reduction map is self-dual for
   the trace pairing.
@@ -27,7 +27,7 @@ This file records elementary positive maps from Wolf Chapter 3.
 ## References
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
-  Example 3.1][Wolf2012QChannels]
+  equation (3.11) and Example 3.1][Wolf2012QChannels]
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder
@@ -35,11 +35,12 @@ open Matrix
 
 namespace Matrix
 
-/-- **Wolf Chapter 3, Example 3.1.** The reduction map
-\(T_k(X)=\operatorname{tr}(X)I-k^{-1}X\) on \(M_D(\mathbb C)\). -/
-noncomputable def reductionMap (D k : ℕ) :
+/-- **Wolf Chapter 3, equation (3.11) and Example 3.1.** The reduction map
+\(T_\eta(X)=\operatorname{tr}(X)I-\eta^{-1}X\) on \(M_D(\mathbb C)\), with a real
+parameter \(\eta\); at \(\eta=0\) it reads \(X\mapsto\operatorname{tr}(X)I\). -/
+noncomputable def reductionMap (D : ℕ) (η : ℝ) :
     Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
-  toFun X := Matrix.trace X • (1 : Matrix (Fin D) (Fin D) ℂ) - ((k : ℂ)⁻¹) • X
+  toFun X := Matrix.trace X • (1 : Matrix (Fin D) (Fin D) ℂ) - ((η : ℂ)⁻¹) • X
   map_add' := by
     intro X Y
     ext i j
@@ -51,9 +52,9 @@ noncomputable def reductionMap (D k : ℕ) :
     ring
 
 @[simp]
-theorem reductionMap_apply (D k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
-    reductionMap D k X =
-      Matrix.trace X • (1 : Matrix (Fin D) (Fin D) ℂ) - ((k : ℂ)⁻¹) • X :=
+theorem reductionMap_apply (D : ℕ) (η : ℝ) (X : Matrix (Fin D) (Fin D) ℂ) :
+    reductionMap D η X =
+      Matrix.trace X • (1 : Matrix (Fin D) (Fin D) ℂ) - ((η : ℂ)⁻¹) • X :=
   rfl
 
 /-- The reduction map \(T_1(X)=\operatorname{tr}(X)I-X\) is positive. -/
@@ -75,22 +76,22 @@ theorem reductionMap_one_comp_transpose_apply (D : ℕ) (X : Matrix (Fin D) (Fin
 /-- **Wolf Chapter 3, Example 3.1, equation (3.18).** The reduction map is
 self-dual for the bilinear trace pairing:
 \[
-  \operatorname{tr}(T_k(\rho)X)=\operatorname{tr}(\rho T_k(X)).
+  \operatorname{tr}(T_\eta(\rho)X)=\operatorname{tr}(\rho T_\eta(X)).
 \]
 -/
-theorem traceAdjointMap_reductionMap (D k : ℕ) :
-    Matrix.traceAdjointMap (reductionMap D k) = reductionMap D k := by
+theorem traceAdjointMap_reductionMap (D : ℕ) (η : ℝ) :
+    Matrix.traceAdjointMap (reductionMap D η) = reductionMap D η := by
   classical
   apply LinearMap.ext
   intro ρ
   refine sub_eq_zero.mp ((Matrix.trace_mul_right_eq_zero_iff
-    (M := Matrix.traceAdjointMap (reductionMap D k) ρ - reductionMap D k ρ)).1 ?_)
+    (M := Matrix.traceAdjointMap (reductionMap D η) ρ - reductionMap D η ρ)).1 ?_)
   intro X
   rw [Matrix.sub_mul, Matrix.trace_sub]
   have hleft :
-      Matrix.trace (Matrix.traceAdjointMap (reductionMap D k) ρ * X) =
-        Matrix.trace (ρ * reductionMap D k X) :=
-    Matrix.trace_traceAdjointMap_mul (reductionMap D k) ρ X
+      Matrix.trace (Matrix.traceAdjointMap (reductionMap D η) ρ * X) =
+        Matrix.trace (ρ * reductionMap D η X) :=
+    Matrix.trace_traceAdjointMap_mul (reductionMap D η) ρ X
   rw [hleft, sub_eq_zero]
   simp [reductionMap, Matrix.mul_sub, Matrix.sub_mul, Matrix.trace_sub,
     Matrix.trace_smul, mul_comm]
@@ -104,12 +105,12 @@ open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_add choiMatrix_smul
 variable {D : ℕ}
 
 /-- The Choi matrix of the reduction map
-\(T_k(X)=\operatorname{tr}(X)I-k^{-1}X\) is
-\(D^{-1}I-k^{-1}|\Omega\rangle\langle\Omega|\). -/
-theorem choiMatrix_reductionMap [NeZero D] (k : ℕ) :
-    choiMatrix (Matrix.reductionMap D k) =
+\(T_\eta(X)=\operatorname{tr}(X)I-\eta^{-1}X\) is
+\(D^{-1}I-\eta^{-1}|\Omega\rangle\langle\Omega|\). -/
+theorem choiMatrix_reductionMap [NeZero D] (η : ℝ) :
+    choiMatrix (Matrix.reductionMap D η) =
       ((D : ℂ)⁻¹) • (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) -
-        ((k : ℂ)⁻¹) • Matrix.omegaProj D := by
+        ((η : ℂ)⁻¹) • Matrix.omegaProj D := by
   classical
   have hDpos : (0 : ℝ) < D := by
     exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne D)

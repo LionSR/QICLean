@@ -543,45 +543,19 @@ private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
   have hm : a.val + 1 < b.val ∧ ¬(a.val = 0 ∧ b.val + 1 = d) := by
     simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using habmem
   have hab : a ≠ b := by intro h; subst b; omega
-  rcases hq with rfl | rfl
-  · rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
-    · simp [haVectorProjector, haBetaVector, haTensorBasis, vecMulVec_apply,
-        Pi.star_apply, hab]
-    · intro p hp hne
-      have hpm : p.1.val + 1 < p.2.val ∧
-          ¬(p.1.val = 0 ∧ p.2.val + 1 = d) := by
-        simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using hp
-      have hnevals : p.1.val ≠ a.val ∨ p.2.val ≠ b.val := by
-        by_contra h
-        push Not at h
-        apply hne
-        exact Prod.ext (Fin.ext h.1) (Fin.ext h.2)
-      have hv : haBetaVector p.1 p.2 (a, b) = 0 := by
-        apply haBetaVector_eq_zero_of_not_support
-        rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-        · omega
-        · exact hne (Prod.ext rfl rfl)
-      simp [haVectorProjector, vecMulVec_apply, hv]
-    · exact fun h ↦ (h habmem).elim
-  · rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
-    · simp [haVectorProjector, haBetaVector, haTensorBasis, vecMulVec_apply,
-        Pi.star_apply, hab]
-    · intro p hp hne
-      have hpm : p.1.val + 1 < p.2.val ∧
-          ¬(p.1.val = 0 ∧ p.2.val + 1 = d) := by
-        simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using hp
-      have hnevals : p.1.val ≠ a.val ∨ p.2.val ≠ b.val := by
-        by_contra h
-        push Not at h
-        apply hne
-        exact Prod.ext (Fin.ext h.1) (Fin.ext h.2)
-      have hv : haBetaVector p.1 p.2 (a, b) = 0 := by
-        apply haBetaVector_eq_zero_of_not_support
-        rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-        · omega
-        · exact hne (Prod.ext rfl rfl)
-      simp [haVectorProjector, vecMulVec_apply, hv]
-    · exact fun h ↦ (h habmem).elim
+  rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
+  · rcases hq with rfl | rfl <;>
+      simp [haVectorProjector, haBetaVector, haTensorBasis, vecMulVec_apply, Pi.star_apply, hab]
+  · intro p hp hne
+    have hpm : p.1.val + 1 < p.2.val ∧ ¬(p.1.val = 0 ∧ p.2.val + 1 = d) := by
+      simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using hp
+    have hv : haBetaVector p.1 p.2 (a, b) = 0 := by
+      apply haBetaVector_eq_zero_of_not_support
+      rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · omega
+      · exact hne (Prod.ext rfl rfl)
+    simp [haVectorProjector, vecMulVec_apply, hv]
+  · exact fun h ↦ (h habmem).elim
 
 omit [NeZero d] in
 private theorem haBetaProjectorSum_apply_eq_zero (a b : Fin d)

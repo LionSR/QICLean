@@ -55,25 +55,6 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     number at most one; a separable matrix is a finite sum of such products.
 \end{proof}
 
-\begin{theorem}[Pure-state step of the reduction criterion]
-    \label{thm:tensor_map_id_t_eta_posSemidef_pure}
-    \lean{Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE}
-    \leanok
-    \uses{def:schmidt_rank, def:t_eta, def:tensor_map_id, thm:t_eta_threshold,
-        thm:tensor_map_id_posSemidef_pure}
-    For a pure state $\ket{\psi}\bra{\psi}$ on a general bipartite system
-    $\MN{d}\otimes\MN{d'}$ with $\SR(\psi)\le n$ and
-    $1\le n<d$, applying $T_n$ to the first factor keeps the result positive
-    semidefinite: $(T_n\otimes\id_{d'})(\ket{\psi}\bra{\psi})\ge 0$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    The map $T_n$ on $\MN{d}$ is $n$-positive for $1\le n<d$
-    (Theorem~\ref{thm:t_eta_threshold}), so the general pure-state step
-    (Theorem~\ref{thm:tensor_map_id_posSemidef_pure}) applies directly.
-\end{proof}
-
 \begin{theorem}[Pure-state step for a general positive map]
     \label{thm:tensor_map_id_posSemidef_pure}
     \lean{Matrix.tensorMapId_posSemidef_of_hasSchmidtRankLE}
@@ -124,20 +105,19 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
 \end{proof}
 
 \begin{theorem}[Reduction step from the Schmidt-number premise]
-    \label{thm:has_schmidt_number_le_tensor_map_id_t_eta}
-    \lean{Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef}
+    \label{thm:has_schmidt_number_le_tensor_map_id_reduction}
+    \lean{Matrix.HasSchmidtNumberLE.tensorMapId_reductionMap_posSemidef}
     \leanok
-    \uses{def:has_schmidt_number_le, def:t_eta, def:tensor_map_id,
-        thm:t_eta_threshold, thm:has_schmidt_number_le_tensor_map_id}
-    For $1\le n<d$, a bipartite state on a general system
-    $\MN{d}\otimes\MN{d'}$ of Schmidt number at most $n$ satisfies
-    $(T_n\otimes\id_{d'})(\rho)\ge 0$.
+    \uses{def:has_schmidt_number_le, def:reduction_map, def:tensor_map_id,
+        thm:reduction_map_threshold, thm:has_schmidt_number_le_tensor_map_id}
+    Let $n\ge1$. A bipartite state on $\MN{d}\otimes\MN{d'}$ of Schmidt number
+    at most $n$ satisfies $(T_n\otimes\id_{d'})(\rho)\ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The map $T_n$ on $\MN{d}$ is $n$-positive for $1\le n<d$
-    (Theorem~\ref{thm:t_eta_threshold}), so Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
+    The map $T_n$ on $\MN{d}$ is $n$-positive
+    (Theorem~\ref{thm:reduction_map_threshold}), so Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
     gives $(T_n\otimes\id_{d'})(\rho)\ge 0$.
 \end{proof}
 
@@ -146,21 +126,19 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     \lean{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE,
         Matrix.reductionCriterion_right_of_hasSchmidtNumberLE}
     \leanok
-    \uses{def:has_schmidt_number_le, def:t_eta,
-        thm:has_schmidt_number_le_tensor_map_id_t_eta, thm:reduction_criterion}
-    On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of Schmidt number at
-    most $n$ satisfies the reduction criterion
+    \uses{def:has_schmidt_number_le, def:reduction_map,
+        thm:has_schmidt_number_le_tensor_map_id_reduction, thm:reduction_criterion}
+    Let $n\ge1$. On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of
+    Schmidt number at most $n$ satisfies the reduction criterion
     \begin{align}
-        n\,\Id\otimes\rho_2 & \ge\rho
-                            &         & (1\le n<d),
-        \notag                                       \\
-        n\,\rho_1\otimes\Id & \ge\rho
-                            &         & (1\le n<d'),
+        n\,\Id\otimes\rho_2 & \ge\rho,
+        &
+        n\,\rho_1\otimes\Id & \ge\rho,
         \notag
     \end{align}
     with $\rho_1$ and $\rho_2$ the reduced densities on the first and second factors.
-    No relation is imposed between $d$ and $d'$; each inequality carries only the
-    $n$-positivity threshold of $T_n$ on its acting factor.
+    No relation is imposed between $n$, $d$ and $d'$. This is
+    \cite[Equation~(3.18)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}

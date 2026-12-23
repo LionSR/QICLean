@@ -3,7 +3,6 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Positive.NPositivityChainStrict
 import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Kronecker.TensorMap
 import QICLean.Channel.Positive.Examples
@@ -21,20 +20,6 @@ attached to `T_n` is `W_n = d⁻¹ • 1 − n⁻¹ • |Ω⟩⟨Ω|`.
 
 This file collects the reduction-criterion content that is provable from the
 foundations already in the development.
-
-## Reconciliation of the two reduction maps
-
-The development carries two definitions of the same map: `Matrix.reductionMap D
-k` (parametrized by `k : ℕ`) in `PositiveExamples.lean`, and the later
-`Matrix.tEta D η` (parametrized by `η : ℝ`) in `NPositivityChainStrict.lean`.
-They agree at `η = k`: `reductionMap D k = tEta D (k : ℝ)`, since the only
-difference is the scalar `(k : ℂ)⁻¹` versus `((k : ℝ) : ℂ)⁻¹`, and the natural
-and real casts of `k` into `ℂ` coincide.  The identification lemma
-`Matrix.reductionMap_eq_tEta` records this, so the `n`-positivity
-threshold (`Matrix.isNPositiveMap_tEta_iff`), the Choi formula
-(`ChoiJamiolkowski.choiMatrix_tEta`), and the self-duality
-(`Matrix.traceAdjointMap_reductionMap`) all describe one object.  No third
-definition of the map is introduced.
 
 ## The operator-implication step
 
@@ -59,11 +44,10 @@ full criterion `Matrix.reductionCriterion_left_of_hasSchmidtNumberLE` and
 
 ## Main results
 
-* `Matrix.reductionMap_eq_tEta` -- the identification `reductionMap D k = tEta D (k : ℝ)`.
 * `ChoiJamiolkowski.choiMatrix_reductionMap_eq_reductionWitness` -- the Choi
   operator of `T_n` is the witness `W_n`.
-* `Matrix.tensorMapId_tEta_eq` -- `(T_n ⊗ id)(ρ) = (1 ⊗ ρ₂) − n⁻¹ • ρ`.
-* `Matrix.idTensorMap_tEta_eq` -- `(id ⊗ T_n)(ρ) = (ρ₁ ⊗ 1) − n⁻¹ • ρ`.
+* `Matrix.tensorMapId_reductionMap` -- `(T_η ⊗ id)(ρ) = (1 ⊗ ρ₂) − η⁻¹ • ρ`.
+* `Matrix.idTensorMap_reductionMap` -- `(id ⊗ T_η)(ρ) = (ρ₁ ⊗ 1) − η⁻¹ • ρ`.
 * `Matrix.reductionCriterion_left` and `Matrix.reductionCriterion_right` -- the
   **operator-implication step of Wolf eq. (3.18):** positivity of `(T_n ⊗ id)(ρ)`
   yields `n • (1 ⊗ ρ₂) ≥ ρ`, and positivity of `(T_n ⊗ id)(ρ^swap)` --
@@ -97,53 +81,6 @@ namespace Matrix
 
 variable {D : ℕ}
 
-/-- **Reconciliation of the two reduction maps.** The natural-parameter
-reduction map `reductionMap D k` coincides with the real-parameter map
-`tEta D (k : ℝ)`: the two definitions differ only by the scalar `(k : ℂ)⁻¹`
-versus `((k : ℝ) : ℂ)⁻¹`, and the natural and real casts of `k` into `ℂ` agree.
--/
-theorem reductionMap_eq_tEta (D k : ℕ) : reductionMap D k = tEta D (k : ℝ) := by
-  apply LinearMap.ext
-  intro X
-  rw [reductionMap_apply, tEta_apply, Complex.ofReal_natCast]
-
-/-- **Wolf Chapter 3, Example 3.1 (Proposition 3.2).** The reduction map
-$T_k(X) = \operatorname{tr}(X)\cdot\mathbf 1 - k^{-1}X$ on $M_D(\mathbb C)$ is
-$k$-positive for $1 \le k \le D$. It equals the parametric map $T_\eta$ at
-$\eta = k$, which is $k$-positive exactly when $\eta \ge k$; the threshold is met
-with equality at $\eta = k$. The top index $k = D$ is the completely positive
-endpoint, handled through the dimension-indexed threshold. -/
-theorem reductionMap_isNPositiveMap {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ D) :
-    IsNPositiveMap k (reductionMap D k) := by
-  have : NeZero D := ⟨by omega⟩
-  rw [reductionMap_eq_tEta]
-  have hη : (0 : ℝ) < (k : ℝ) := by
-    have : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
-    linarith
-  rcases lt_or_eq_of_le hk with hlt | heq
-  · exact (isNPositiveMap_tEta_iff hη hk1 hlt).mpr le_rfl
-  · subst heq
-    exact (isNPositiveMap_tEta_card_iff hη).mpr le_rfl
-
-/-- **Wolf Chapter 3, Example 3.1 (chain strictness, eq. (3.3)).** The reduction
-map $T_k$ on $M_D(\mathbb C)$ is *not* $(k+1)$-positive for $1 \le k < D$.
-Together with $k$-positivity of $T_k$, this shows $T_k$ is *exactly*
-$k$-positive: it equals the parametric map $T_\eta$ at $\eta = k$, and $T_\eta$
-is $(k+1)$-positive only when $\eta \ge k+1$, which fails at $\eta = k$. -/
-theorem reductionMap_not_isNPositiveMap_succ {k : ℕ} (hk1 : 1 ≤ k) (hk : k < D) :
-    ¬ IsNPositiveMap (k + 1) (reductionMap D k) := by
-  have : NeZero D := ⟨by omega⟩
-  rw [reductionMap_eq_tEta]
-  have hη : (0 : ℝ) < (k : ℝ) := by
-    have : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
-    linarith
-  rcases lt_or_eq_of_le (show k + 1 ≤ D by omega) with hlt | heq
-  · rw [isNPositiveMap_tEta_iff hη (by omega) hlt]
-    push_cast
-    exact not_le.mpr (by linarith)
-  · rw [heq, isNPositiveMap_tEta_card_iff hη]
-    exact not_le.mpr (by exact_mod_cast hk)
-
 /-- **Wolf's reduction witness.** The entanglement witness attached to `T_n` is
 `W_n = D⁻¹ • 1 − n⁻¹ • |Ω⟩⟨Ω|` on `M_D(ℂ) ⊗ M_D(ℂ)`.  It is exactly the Choi
 operator of `T_n`. -/
@@ -165,9 +102,7 @@ variable {D : ℕ}
 `W_n = D⁻¹ • 1 − n⁻¹ • |Ω⟩⟨Ω|`. -/
 theorem choiMatrix_reductionMap_eq_reductionWitness [NeZero D] (n : ℕ) :
     choiMatrix (Matrix.reductionMap D n) = Matrix.reductionWitness D n := by
-  rw [Matrix.reductionMap_eq_tEta, ChoiJamiolkowski.choiMatrix_tEta]
-  ext x y
-  rw [Matrix.reductionWitness, Complex.ofReal_natCast]
+  rw [choiMatrix_reductionMap, Matrix.reductionWitness, Complex.ofReal_natCast]
 
 end ChoiJamiolkowski
 
@@ -179,33 +114,33 @@ variable {D D' : ℕ}
 entry of the partial trace over the first factor: `tr(ρ_{·,i₂,·,j₂}) = (ρ₂)_{i₂ j₂}`.
 
 This is an internal auxiliary fact relating `bipartiteSlice` and
-`partialTraceLeft`, used only to prove `tensorMapId_tEta_eq` below. -/
+`partialTraceLeft`, used only to prove `tensorMapId_reductionMap` below. -/
 private theorem trace_bipartiteSlice (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
     (i₂ j₂ : Fin D') :
     Matrix.trace (bipartiteSlice ρ i₂ j₂) = partialTraceLeft ρ i₂ j₂ := by
   simp only [Matrix.trace, Matrix.diag, bipartiteSlice_apply, partialTraceLeft_apply]
 
-/-- **The reduction-criterion identity (Wolf eq. (3.18)).** Applying `T_n` to the
+/-- **The reduction-criterion identity (Wolf eq. (3.18)).** Applying `T_η` to the
 first tensor factor of a bipartite matrix gives
-`(T_n ⊗ id)(ρ) = (1 ⊗ ρ₂) − n⁻¹ • ρ`,
+`(T_η ⊗ id)(ρ) = (1 ⊗ ρ₂) − η⁻¹ • ρ`,
 where `ρ₂ = partialTraceLeft ρ` is the reduced density on the second factor. -/
-theorem tensorMapId_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
-    tensorMapId (tEta D η) ρ
+theorem tensorMapId_reductionMap (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
+    tensorMapId (reductionMap D η) ρ
       = (1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ - ((η : ℂ)⁻¹) • ρ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [tensorMapId_apply, tEta_apply]
+  rw [tensorMapId_apply, reductionMap_apply]
   simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, bipartiteSlice_apply,
     trace_bipartiteSlice, kroneckerMap_apply, smul_eq_mul]
   by_cases hij : i₁ = j₁ <;> simp [hij]
 
 /-- The second-factor form of the reduction identity uses the marginal on the first factor. -/
-theorem idTensorMap_tEta_eq (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
-    idTensorMap (tEta D' η) ρ =
+theorem idTensorMap_reductionMap (η : ℝ) (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ) :
+    idTensorMap (reductionMap D' η) ρ =
       partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ) - ((η : ℂ)⁻¹) • ρ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   have ht : (bipartiteBlock ρ i₁ j₁).trace = partialTraceRight ρ i₁ j₁ := by
     simp only [Matrix.trace, Matrix.diag, bipartiteBlock_apply, partialTraceRight_apply]
-  rw [idTensorMap_apply, tEta_apply]
+  rw [idTensorMap_apply, reductionMap_apply]
   simp only [Matrix.sub_apply, Matrix.smul_apply, bipartiteBlock_apply, ht,
     kroneckerMap_apply, smul_eq_mul]
 
@@ -221,15 +156,15 @@ composed full criterion with its Schmidt-number premise are
 `Matrix.reductionCriterion_left_of_hasSchmidtNumberLE` in `SchmidtNumber.lean`. -/
 theorem reductionCriterion_left {n : ℕ} (hn : 0 < n)
     (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
-    (hpos : (tensorMapId (tEta D (n : ℝ)) ρ).PosSemidef) :
+    (hpos : (tensorMapId (reductionMap D (n : ℝ)) ρ).PosSemidef) :
     ρ ≤ (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ) := by
   rw [Matrix.le_iff]
   have hnC : (0 : ℂ) ≤ (n : ℂ) := by exact_mod_cast Nat.zero_le n
   have hscaled := hpos.smul hnC
   have hrw :
-      (n : ℂ) • tensorMapId (tEta D (n : ℝ)) ρ
+      (n : ℂ) • tensorMapId (reductionMap D (n : ℝ)) ρ
         = (n : ℂ) • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ partialTraceLeft ρ) - ρ := by
-    rw [tensorMapId_tEta_eq, smul_sub, smul_smul]
+    rw [tensorMapId_reductionMap, smul_sub, smul_smul]
     have hcancel : (n : ℂ) * ((n : ℝ) : ℂ)⁻¹ = 1 := by
       rw [Complex.ofReal_natCast, mul_inv_cancel₀]
       exact_mod_cast hn.ne'
@@ -255,7 +190,7 @@ criterion with its Schmidt-number premise are
 `SchmidtNumber.lean`. -/
 theorem reductionCriterion_right {n : ℕ} (hn : 0 < n)
     (ρ : Matrix (Fin D × Fin D') (Fin D × Fin D') ℂ)
-    (hpos : (tensorMapId (tEta D' (n : ℝ))
+    (hpos : (tensorMapId (reductionMap D' (n : ℝ))
         (ρ.submatrix Prod.swap Prod.swap)).PosSemidef) :
     ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin D') (Fin D') ℂ)) := by
   -- Swap the two tensor factors and apply the first form, then swap back.

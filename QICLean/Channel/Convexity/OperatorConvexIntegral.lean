@@ -416,6 +416,46 @@ private theorem integrable_cfc_of_bounded {d : ℕ} {μ : Measure ℝ}
     simp_rw [Finset.sum_insert hi]
     exact (hterm i).add ih
 
+/-- An integral over nonnegative parameters of functions that are operator convex on `[0, ∞)`
+is operator convex on `[0, ∞)`. -/
+private theorem isOperatorConvexOn_setIntegral {μ : Measure ℝ} {S : Set ℝ}
+    (hS : MeasurableSet S) {K : ℝ → ℝ → ℝ}
+    (hK_int : ∀ x ∈ Set.Ici (0 : ℝ), IntegrableOn (fun s ↦ K s x) S μ)
+    (hK_meas : ∀ x ∈ Set.Ici (0 : ℝ), AEStronglyMeasurable (fun s ↦ K s x) (μ.restrict S))
+    (hK_conv : ∀ s ∈ S, IsOperatorConvexOn (Set.Ici (0 : ℝ)) (K s)) :
+    IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ ∫ s in S, K s x ∂μ) := by
+  intro d A B hA hB hspA hspB t ht
+  have hApsd : A.PosSemidef := hA.posSemidef_iff_eigenvalues_nonneg.mpr fun i ↦
+    hspA (hA.eigenvalues_mem_spectrum_real i)
+  have hBpsd : B.PosSemidef := hB.posSemidef_iff_eigenvalues_nonneg.mpr fun i ↦
+    hspB (hB.eigenvalues_mem_spectrum_real i)
+  have hCpsd : (t • A + (1 - t) • B).PosSemidef :=
+    (hApsd.smul ht.1).add (hBpsd.smul (sub_nonneg.mpr ht.2))
+  have hC : (t • A + (1 - t) • B).IsHermitian := hCpsd.isHermitian
+  have hspC : spectrum ℝ (t • A + (1 - t) • B) ⊆ Set.Ici (0 : ℝ) := fun x hx ↦
+    spectrum_nonneg_of_nonneg hCpsd.nonneg hx
+  have hA_int := integrable_cfc_of_bounded hK_int hK_meas hA hspA
+  have hB_int := integrable_cfc_of_bounded hK_int hK_meas hB hspB
+  have hC_int := integrable_cfc_of_bounded hK_int hK_meas hC hspC
+  rw [hC.cfc_integral_of_eigenvalues K
+      (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i))),
+    hA.cfc_integral_of_eigenvalues K
+      (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i))),
+    hB.cfc_integral_of_eigenvalues K
+      (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))]
+  have hAt : Integrable (fun s ↦ t • cfc (K s) A) (μ.restrict (S)) :=
+    hA_int.smul t
+  have hBt : Integrable (fun s ↦ (1 - t) • cfc (K s) B) (μ.restrict (S)) :=
+    hB_int.smul (1 - t)
+  have hrhs_eq : t • (∫ s in S, cfc (K s) A ∂μ) +
+      (1 - t) • (∫ s in S, cfc (K s) B ∂μ) =
+      ∫ s in S, (t • cfc (K s) A + (1 - t) • cfc (K s) B) ∂μ := by
+    rw [← integral_smul, ← integral_smul, ← integral_add hAt hBt]
+  rw [hrhs_eq]
+  exact Matrix.integral_le_map_integral LinearMap.id (hAt.add hBt) hC_int
+    ((ae_restrict_iff' hS).mpr (Eventually.of_forall fun s hs ↦
+      hK_conv s hs d A B hA hB hspA hspB t ht))
+
 /-- **Exact integral characterization of operator-convex functions on `[0, ∞)`** (unrestricted
 replacement for Wolf, Theorem 5.8, Eq. (5.18)): a function `f : ℝ → ℝ` is operator convex on
 `[0, ∞)` if and only if there exist `a, b, c ∈ ℝ` with `0 ≤ c` and a finite Borel measure `ν`
@@ -483,37 +523,8 @@ theorem isOperatorConvexOn_Ici_iff_integral_representation (f : ℝ → ℝ) :
         fun x hx ↦ Integrable.of_bound (hK_meas x hx) (x ^ 2 + 1)
           ((ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun s hs ↦ by
             rw [Real.norm_eq_abs]; exact abs_opConvexKernel_le hx hs))
-      intro d A B hA hB hspA hspB t ht
-      have hApsd : A.PosSemidef := hA.posSemidef_iff_eigenvalues_nonneg.mpr fun i ↦
-        hspA (hA.eigenvalues_mem_spectrum_real i)
-      have hBpsd : B.PosSemidef := hB.posSemidef_iff_eigenvalues_nonneg.mpr fun i ↦
-        hspB (hB.eigenvalues_mem_spectrum_real i)
-      have hCpsd : (t • A + (1 - t) • B).PosSemidef :=
-        (hApsd.smul ht.1).add (hBpsd.smul (sub_nonneg.mpr ht.2))
-      have hC : (t • A + (1 - t) • B).IsHermitian := hCpsd.isHermitian
-      have hspC : spectrum ℝ (t • A + (1 - t) • B) ⊆ Set.Ici (0 : ℝ) := fun x hx ↦
-        spectrum_nonneg_of_nonneg hCpsd.nonneg hx
-      have hA_int := integrable_cfc_of_bounded hK_int hK_meas hA hspA
-      have hB_int := integrable_cfc_of_bounded hK_int hK_meas hB hspB
-      have hC_int := integrable_cfc_of_bounded hK_int hK_meas hC hspC
-      rw [hC.cfc_integral_of_eigenvalues K
-          (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i))),
-        hA.cfc_integral_of_eigenvalues K
-          (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i))),
-        hB.cfc_integral_of_eigenvalues K
-          (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))]
-      have hAt : Integrable (fun s ↦ t • cfc (K s) A) (ν.restrict (Set.Ici (0 : ℝ))) :=
-        hA_int.smul t
-      have hBt : Integrable (fun s ↦ (1 - t) • cfc (K s) B) (ν.restrict (Set.Ici (0 : ℝ))) :=
-        hB_int.smul (1 - t)
-      have hrhs_eq : t • (∫ s in Set.Ici (0 : ℝ), cfc (K s) A ∂ν) +
-          (1 - t) • (∫ s in Set.Ici (0 : ℝ), cfc (K s) B ∂ν) =
-          ∫ s in Set.Ici (0 : ℝ), (t • cfc (K s) A + (1 - t) • cfc (K s) B) ∂ν := by
-        rw [← integral_smul, ← integral_smul, ← integral_add hAt hBt]
-      rw [hrhs_eq]
-      exact Matrix.integral_le_map_integral LinearMap.id (hAt.add hBt) hC_int
-        ((ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun s hs ↦
-          isOperatorConvexOn_opConvexKernel hs d A B hA hB hspA hspB t ht))
+      exact isOperatorConvexOn_setIntegral measurableSet_Ici hK_int hK_meas
+        fun s hs ↦ isOperatorConvexOn_opConvexKernel hs
     have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
       isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
         (isOperatorConvexOn_const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
@@ -640,38 +651,8 @@ theorem isOperatorConvexOn_of_wolf_eq518 {f : ℝ → ℝ} {a b c : ℝ} {μ : M
         rw [abs_of_nonneg (by positivity), div_le_iff₀ hden]
         nlinarith [sq_nonneg x]))
   have hInt_conv : IsOperatorConvexOn (Set.Ici (0 : ℝ))
-      (fun x ↦ ∫ y in Set.Ioi (0 : ℝ), K y x ∂μ) := by
-    intro d A B hA hB hspA hspB t ht
-    have hApsd : A.PosSemidef := hA.posSemidef_iff_eigenvalues_nonneg.mpr fun i ↦
-      hspA (hA.eigenvalues_mem_spectrum_real i)
-    have hBpsd : B.PosSemidef := hB.posSemidef_iff_eigenvalues_nonneg.mpr fun i ↦
-      hspB (hB.eigenvalues_mem_spectrum_real i)
-    have hCpsd : (t • A + (1 - t) • B).PosSemidef :=
-      (hApsd.smul ht.1).add (hBpsd.smul (sub_nonneg.mpr ht.2))
-    have hC : (t • A + (1 - t) • B).IsHermitian := hCpsd.isHermitian
-    have hspC : spectrum ℝ (t • A + (1 - t) • B) ⊆ Set.Ici (0 : ℝ) := fun x hx ↦
-      spectrum_nonneg_of_nonneg hCpsd.nonneg hx
-    have hA_int := integrable_cfc_of_bounded hK_int hK_meas hA hspA
-    have hB_int := integrable_cfc_of_bounded hK_int hK_meas hB hspB
-    have hC_int := integrable_cfc_of_bounded hK_int hK_meas hC hspC
-    rw [hC.cfc_integral_of_eigenvalues K
-        (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i))),
-      hA.cfc_integral_of_eigenvalues K
-        (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i))),
-      hB.cfc_integral_of_eigenvalues K
-        (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))]
-    have hAt : Integrable (fun s ↦ t • cfc (K s) A) (μ.restrict (Set.Ioi (0 : ℝ))) :=
-      hA_int.smul t
-    have hBt : Integrable (fun s ↦ (1 - t) • cfc (K s) B) (μ.restrict (Set.Ioi (0 : ℝ))) :=
-      hB_int.smul (1 - t)
-    have hrhs_eq : t • (∫ y in Set.Ioi (0 : ℝ), cfc (K y) A ∂μ) +
-        (1 - t) • (∫ y in Set.Ioi (0 : ℝ), cfc (K y) B ∂μ) =
-        ∫ y in Set.Ioi (0 : ℝ), (t • cfc (K y) A + (1 - t) • cfc (K y) B) ∂μ := by
-      rw [← integral_smul, ← integral_smul, ← integral_add hAt hBt]
-    rw [hrhs_eq]
-    exact Matrix.integral_le_map_integral LinearMap.id (hAt.add hBt) hC_int
-      ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun y hy ↦
-        hK_conv y hy d A B hA hB hspA hspB t ht))
+      (fun x ↦ ∫ y in Set.Ioi (0 : ℝ), K y x ∂μ) :=
+    isOperatorConvexOn_setIntegral measurableSet_Ioi hK_int hK_meas hK_conv
   have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
     isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
       (isOperatorConvexOn_const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)

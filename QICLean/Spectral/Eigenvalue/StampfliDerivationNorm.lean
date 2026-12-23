@@ -136,9 +136,8 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
   have hvZero : ⟪v, toEuclideanLin B v⟫_ℂ = 0 := by
     rw [inner_toEuclideanLin_eq_dotProduct, hvZeroDot]
   have hPv : pureStateProj v.ofLp ∈ densityMatrices d :=
-    ⟨Matrix.posSemidef_vecMulVec_self_star v.ofLp, by
-      rw [trace_pureStateProj, dotProduct_comm]
-      exact EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv⟩
+    pureStateProj_mem_densityMatrices
+      (EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv)
   have hBpureTr : (B * pureStateProj v.ofLp).trace = 0 := by
     rw [pureStateProj, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
     exact hvZeroDot

@@ -181,24 +181,10 @@ theorem supportCompletion_apply_of_supported
   let Q : Matrix α α ℂ := 1 - P
   have hQherm : Q.IsHermitian := by
     exact Matrix.isHermitian_one.sub hPherm
-  have hPX : P * X = X := by
-    calc
-      P * X = P * (P * X * P) := by rw [hX]
-      _ = (P * P) * X * P := by simp only [Matrix.mul_assoc]
-      _ = P * X * P := by rw [hPidem]
-      _ = X := hX
-  have hXP : X * P = X := by
-    calc
-      X * P = (P * X * P) * P := by rw [hX]
-      _ = P * X * (P * P) := by simp only [Matrix.mul_assoc]
-      _ = P * X * P := by rw [hPidem]
-      _ = X := hX
   have hQXQ : Q * X * Q = 0 := by
-    rw [show Q = 1 - P from rfl]
-    calc
-      (1 - P) * X * (1 - P) = X - P * X - X * P + P * X * P := by
-        noncomm_ring
-      _ = 0 := by rw [hPX, hXP]; abel
+    rw [← hX, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      show Q * P = 0 from IsIdempotentElem.one_sub_mul_self hPidem]
+    simp only [Matrix.zero_mul]
   rw [supportCompletion_apply, supportComplementMap_apply]
   change E X + Matrix.trace (Q * X * Qᴴ) • ρ = E X
   rw [hQherm.eq, hQXQ, Matrix.trace_zero, zero_smul, add_zero]
