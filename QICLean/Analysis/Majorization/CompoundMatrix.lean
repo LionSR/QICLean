@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.Majorization.KyFanDominance
-import QICLean.Analysis.Order.WeylMonotonicity
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.Majorization.KyFanDominance
+public import QICLean.Analysis.Order.WeylMonotonicity
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Compound matrices and weak log-majorization
@@ -42,6 +44,8 @@ invariant norm on `M_d(ℂ)`.
 * `Matrix.IsUnitarilyInvariantNorm.le_of_l2_opNorm_compoundMatrix_le`: compound operator-norm
   dominance implies dominance in every unitarily invariant norm.
 -/
+
+@[expose] public section
 
 open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

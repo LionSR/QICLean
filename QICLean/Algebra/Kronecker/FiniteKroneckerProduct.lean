@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Algebra.Word.OrderedProduct
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Algebra.Word.OrderedProduct
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
 
 /-!
 # Kronecker powers of the matrix of a map, and traces of products of sums
@@ -24,6 +26,8 @@ Moved from TNLean, `TNLean/Algebra/FinKronecker.lean` at commit `49b78ed821` (Ap
 
 Moved from TNLean, `TNLean/MPS/Operator/Boundary/Boundary.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

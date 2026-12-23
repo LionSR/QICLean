@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.RelaxationConditions
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
-import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
+module
+
+public import QICLean.Channel.Semigroup.RelaxationConditions
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+public import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
 
 /-!
 # Algebraic companion to the Hamiltonian-independent contractivity conjecture
@@ -19,6 +21,8 @@ The invariant-subspace statements below formalize the Outlook observation on
 source line 855: full adjoint-free jump algebra generation makes every frozen
 driven Lindbladian irreducible.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset Module

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Setup
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Tauto
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Tauto
 
 /-!
 # The entropy of a move of a partition
@@ -45,6 +47,8 @@ normalized there.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TensorPower.ReplicaTransport
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Channel.Schwarz.TwoPositive
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.Schwarz.TwoPositive
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Choi compression for the rank-one test
@@ -64,6 +66,8 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Proposition 3.1, equation (3.4)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset

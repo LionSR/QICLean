@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Character sums over binary configurations
@@ -30,6 +32,8 @@ Moved from TNLean, `TNLean/Algebra/BinaryCharacterSum.lean` at commit `49b78ed82
 (Apache-2.0). Changes: the motivating sentence is phrased without reference to a particular
 kernel.
 -/
+
+@[expose] public section
 
 /-- Two bits add to zero exactly when they agree. -/
 theorem Fin.add_eq_zero_iff_eq (u v : Fin 2) : u + v = 0 ↔ u = v := by

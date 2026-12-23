@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # Phase-minimized distance between vectors
@@ -38,6 +40,8 @@ changes: the phase `e^{iθ}` is written with `Complex.exp` directly rather than
 through an auxiliary definition, minimality is stated with `IsMinOn`, and the
 infimum form is added.
 -/
+
+@[expose] public section
 
 section PhaseError
 

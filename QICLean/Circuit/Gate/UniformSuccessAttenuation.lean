@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Circuit.Gate.TwoLevel
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Circuit.Gate.TwoLevel
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.Ring
 
 /-!
 # Attenuating a uniform success amplitude with one binary flag
@@ -28,6 +30,8 @@ recursive construction and its resource bound are separate assertions.
 The declarations are ported from `TNLean/Circuit/UniformSuccessAttenuation.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

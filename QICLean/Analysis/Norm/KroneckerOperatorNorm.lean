@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors, QICLean contributors
 -/
-import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Analysis.Norm.RootChannel
-import Mathlib.Analysis.CStarAlgebra.Hom
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Hom
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Operator norm after tensoring with an identity
@@ -35,6 +38,8 @@ nonemptiness hypothesis. `Matrix.l2_opNorm_one_kronecker_le` is taken from TNLea
 * `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm` — attainment on a unit vector.
 * `Matrix.l2_opNorm_kronecker` — `‖A ⊗ B‖ = ‖A‖ ‖B‖`.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 

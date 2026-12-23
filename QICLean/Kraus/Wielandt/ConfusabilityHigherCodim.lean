@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Algebra.Matrix.TraceFormDuality
-import QICLean.Kraus.Wielandt.ConfusabilitySpan
-import QICLean.Spectral.LowEnergy.Basis.Construction
+module
+
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Spectral.LowEnergy.Basis.Construction
+public import QICLean.Algebra.Matrix.TraceFormDuality
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 
 /-!
 # Higher-codimension confusability obstructions and two-shot vanishing
@@ -51,6 +53,8 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

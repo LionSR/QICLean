@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.RelativeGenerator
-import QICLean.ManyBody.Sites.GraphBall
-import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.ManyBody.Sites.ReplicaSwap
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.Analysis.Parameter.LocalizationParameters
-import QICLean.ManyBody.Sites.SupportedUnitary
-import QICLean.Analysis.Real.InformationResetScalar
-import QICLean.Spectral.Perturbation.ResidualComparison
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.RelativeGenerator
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Entropy.RegionalReset
+public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Analysis.Parameter.LocalizationParameters
+public import QICLean.ManyBody.Sites.SupportedUnitary
+public import QICLean.Analysis.Real.InformationResetScalar
+public import QICLean.Spectral.Perturbation.ResidualComparison
 
 /-!
 # Information reset
@@ -50,6 +52,8 @@ Source: TNLean one-dimensional note, Lemma `lem:reset`,
 * `ManyBody.regionMutualInformation_cores_le_of_reset_unitary`: the entropy comparison of the
   information reset.
 -/
+
+@[expose] public section
 
 section RegionalResetEntropy
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.QuadraticForm.Radical
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.QuadraticForm.Radical
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # The radical of a nonnegative real quadratic form
@@ -27,6 +29,8 @@ zero set of `Q` is its radical, a linear subspace, and this subspace is proper o
 Moved from TNLean, `TNLean/Algebra/QuadraticFormRadical.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace QuadraticForm
 

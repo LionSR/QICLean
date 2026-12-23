@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import QICLean.Analysis.Norm.NormedRingTelescoping
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!
 # Traces of powers and ordered products near an idempotent
@@ -46,6 +48,8 @@ Moved from TNLean, `TNLean/Algebra/IdempotentTracePerturbation.lean` and
 * `IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq` — the constant-factor real-`α`
   specialization for `T^M`.
 -/
+
+@[expose] public section
 
 namespace IsIdempotentElem
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.WordSpan
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.Module.Submodule.Range
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Kraus.WordSpan
+public import QICLean.Channel.Schwarz.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.Module.Submodule.Range
+public import Mathlib.Data.Matrix.Basis
 
 /-!
 # Injectivity and normality of finite Kraus families
@@ -39,6 +41,8 @@ biconditional obtained by applying conjugate transposition twice.
 Moved from TNLean, `TNLean/MPS/Tensor/Words/OneSidedInverse.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

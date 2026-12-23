@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Numerical margins for half-dimensional resampling and trimming
@@ -28,6 +30,8 @@ retain the corrected constants recorded in
 `docs/paper-gaps/alvv16_bootstrap_constants.tex` and
 `docs/paper-gaps/alvv16_trimming_constant.tex`.
 -/
+
+@[expose] public section
 
 namespace Real
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.Unitary
+module
+
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Unitary circuits inside a region, in series and in parallel
@@ -51,6 +53,8 @@ has depth `0`; one-site unitaries are onsite families, which must be `1` outside
 * `QuantumCircuit.IsUnitaryCircuitOn.par`, `QuantumCircuit.IsUnitaryCircuitOn.finset_noncommProd`,
   `QuantumCircuit.IsUnitaryCircuitOn.list_prod` — circuits in parallel.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -338,8 +342,8 @@ def par (L₁ L₂ : Layer Γ KrausGate X X) (h₁ : L₁.IsIn R₁) (h₂ : L�
     · exact L₂.pairwiseDisjoint hb hb' hbb'
   gate b := if hb : b.val ∈ L₁.cells then L₁.gate ⟨b.val, hb⟩
     else L₂.gate ⟨b.val, (Finset.mem_union.mp b.property).resolve_left hb⟩
-  onsite s := if s.val ∈ R₁ then L₁.onsite ⟨s.val, not_mem_biUnion_left s.property⟩
-    else L₂.onsite ⟨s.val, not_mem_biUnion_right s.property⟩
+  onsite s := if s.val ∈ R₁ then L₁.onsite ⟨s.val, by exact not_mem_biUnion_left s.property⟩
+    else L₂.onsite ⟨s.val, by exact not_mem_biUnion_right s.property⟩
 
 variable {L₁ L₂ : Layer Γ KrausGate X X}
 

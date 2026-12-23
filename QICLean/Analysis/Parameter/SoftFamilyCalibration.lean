@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # A simultaneous soft-family calibration before the volume
@@ -40,6 +42,8 @@ natural scale `u` fixes `ℓ = u^8`, `m = u^10`, `t = 3m`, `k = u^16` and
 repeated-resampling variant in which such a calibration can be used is
 described in `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

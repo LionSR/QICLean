@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Entanglement.TwoQubitDistillability
-import QICLean.Circuit.Model.BipartiteCircuit
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Entanglement.TwoQubitDistillability
+public import QICLean.Circuit.Model.BipartiteCircuit
 
 /-!
 # Constructive finite-round bipartite LOCC recurrence purification
@@ -32,6 +34,8 @@ Piroli–Styliaris–Cirac 2021):
   success branch yields a positive multiple of an isotropic two-qubit state of fidelity above any
   prescribed threshold below `1`.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal
@@ -667,7 +671,7 @@ private theorem isTP_parityKrausFamily : parityKrausFamily.IsTP := by
   rw [Fintype.sum_bool]
   exact evenParityLocal_add_oddParityLocal_isTP
 
-private def postselectedEvenParity :
+private noncomputable def postselectedEvenParity :
     PostselectedCircuit (Fin 2 → Fin 2) (Fin 2 → Fin 2) (Fin 2) (Fin 2) where
   circuit := Circuit.ofLayer (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily)
   isTP := ⟨forall_isTP_bipartiteOnsiteLayer isTP_parityKrausFamily isTP_parityKrausFamily,

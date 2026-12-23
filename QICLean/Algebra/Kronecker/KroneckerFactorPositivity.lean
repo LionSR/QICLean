@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Positive rescaling of the factors of a positive Kronecker product
@@ -51,6 +53,8 @@ a complex matrix is determined by its quadratic form.
   of one finite nonzero positive Kronecker product can be rescaled positively,
   with product-one rescaling coefficients.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 

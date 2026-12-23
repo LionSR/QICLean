@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.MvPolynomial.Coeff
-import Mathlib.Data.List.OfFn
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.MvPolynomial.Coeff
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.Order.Antidiag.Pi
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 
 /-!
 # Multiplicities of finite words
@@ -29,6 +31,8 @@ It also contains the following results.
 * `Polynomial.coeff_pow_sum_smul_add_C_mul_X_eq_sum_counts`: polynomial coefficients grouped by
   ordered-word frequencies.
 -/
+
+@[expose] public section
 
 section
 

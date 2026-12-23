@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # Rectangular isometric embeddings
@@ -28,6 +30,8 @@ algebraic, trace, and continuous-functional-calculus properties.
 * `Matrix.PosDef.compression_of_projection_intertwine`: A common positive compression on a fixed
   subspace.
 -/
+
+@[expose] public section
 
 section IsometricCompression
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.KrausMap.KrausRepresentation
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Rectangular Kraus representation theorem
@@ -46,6 +48,8 @@ The square development is the specialization `d = d'` of the generalized API.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2,
   Theorem 2.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset BigOperators

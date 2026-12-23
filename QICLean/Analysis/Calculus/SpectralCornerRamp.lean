@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # The linear ramp between two cutoffs
@@ -15,6 +17,8 @@ Applied by the functional calculus to a Hermitian matrix without spectrum in `(a
 spectral projection above the gap. This is the cutoff function of arXiv:1010.3732, Appendix C,
 lines 2653–2717, and of arXiv:1703.09188, Corollary `coruvSF`, lines 942–947.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

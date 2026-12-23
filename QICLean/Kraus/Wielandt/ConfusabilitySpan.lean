@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Confusability span and regularized zero-error capacity vanishing
@@ -59,6 +61,8 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

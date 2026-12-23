@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Absolute density error for subnormalized pure vectors
@@ -21,6 +23,8 @@ Theorem 5.2, the source-only reduction and
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace
 

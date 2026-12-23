@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Entropy.Conditional.SingularInterpolation
+module
+
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Entropy.Conditional.SingularInterpolation
 
 /-!
 # Unitary covariance and the coefficient-matrix movement estimate
@@ -25,6 +27,8 @@ modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replace
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
 spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

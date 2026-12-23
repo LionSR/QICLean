@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Positive disjoint replica metric products for arbitrary local spaces
@@ -23,6 +25,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 `07-comparators.tex`, `comparator:whole-inverse`, lines 441--453, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Matrix PermutationRepresentation

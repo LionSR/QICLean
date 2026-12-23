@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
-import QICLean.Channel.Positive.DepolarizingProjective
-import QICLean.Channel.Positive.TransposeDepolarizing
+module
+
+public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+public import QICLean.Channel.Positive.DepolarizingProjective
+public import QICLean.Channel.Positive.TransposeDepolarizing
 
 /-!
 # The transpose-depolarizing line
@@ -15,6 +17,8 @@ of Datta, Holevo and Suhov, equations (1)–(6). On this line the trace-memory
 coefficient and the best minorants in state order and completely positive
 order have exact, piecewise-linear formulas.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder Kronecker BigOperators
 

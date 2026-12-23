@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Dirichlet's simultaneous approximation theorem
@@ -38,6 +40,8 @@ tends to one.  This is the Diophantine input to Wolf's Proposition 6.3(i).
 * `exists_strictMono_pow_tendsto_one`: the recurrent (Dirichlet) subsequence
   for finitely many unit phases.
 -/
+
+@[expose] public section
 
 namespace Dirichlet
 

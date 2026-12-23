@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.LinearAlgebra.Complex.Module
-import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
-import QICLean.Spectral.LowEnergy.Basis.Construction
-import QICLean.Spectral.LowEnergy.Basis.Recursive
-import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
+module
+
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.Normed.Group.Quotient
+public import Mathlib.LinearAlgebra.Complex.Module
+public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+public import QICLean.Spectral.LowEnergy.Basis.Construction
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
 
 /-!
 # A ground-space basis with summable off-diagonal parts
@@ -30,6 +32,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisConstruction.lean`
 `LowEnergyBasisTwoDimensional.lean` and `LowEnergyBasisUniform.lean`, their Hamiltonian parts.
 Changes as in `LowEnergyCommutator`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

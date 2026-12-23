@@ -3,20 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Entropy.Typical.PureCompression
-import QICLean.Entropy.Typical.Density
-import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
-import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
-import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-import QICLean.Channel.OperatorMean.TreeDerivative
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+public import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.Typical.PureCompression
+public import QICLean.Entropy.Typical.Density
+public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+public import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
+public import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+public import QICLean.Channel.OperatorMean.TreeDerivative
 
 /-!
 # Data of the norm comparisons from an auxiliary pair
@@ -49,6 +51,8 @@ Proposition 8.1 (`prop:comparators`), `07-comparators.tex`, lines 13–214, revi
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The proofs are written from the
 manuscript; no Lean declaration of the accompanying development is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

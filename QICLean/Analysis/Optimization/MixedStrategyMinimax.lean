@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.ProbabilitySimplex
-import Mathlib.Analysis.Convex.Quasiconvex
-import Mathlib.Topology.Sion
+module
+
+public import QICLean.Analysis.Optimization.ProbabilitySimplex
+public import Mathlib.Analysis.Convex.Quasiconvex
+public import Mathlib.Topology.Sion
 
 /-!
 # Minimax certificates for finite matrix games
@@ -16,6 +18,8 @@ Instantiating Sion's minimax theorem (`Sion.exists_isSaddlePointOn`) directly gi
 saddle point certified against every pure strategy. This is the finite minimax theorem of
 [von Neumann](https://doi.org/10.1007/BF01448847).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

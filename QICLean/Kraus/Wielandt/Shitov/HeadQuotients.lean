@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.Shitov.OrbitQuotient
-import QICLean.Kraus.Wielandt.Shitov.PrefixSpans
+module
+
+public import QICLean.Kraus.Wielandt.Shitov.OrbitQuotient
+public import QICLean.Kraus.Wielandt.Shitov.PrefixSpans
 
 /-!
 # Padding and lifting through column quotients
@@ -17,6 +19,8 @@ families separately in the corresponding quotients.
 Adapted from TNLean, `TNLean/Wielandt/Shitov/Assemble.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

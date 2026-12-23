@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.LabelProjectors
+module
 
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Trace
+public import QICLean.Representation.Permutation.LabelProjectors
+
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Isotypic components of a permutation representation
@@ -33,6 +35,8 @@ require the images of the matrix units to be partial isometries.
 * `PermutationRepresentation.multiplicity φ l` — the multiplicity `m_λ`.
 * `PermutationRepresentation.trace_labelProj` — `tr π^λ = d_λ · m_λ`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Module
 

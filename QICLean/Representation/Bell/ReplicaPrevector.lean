@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.SchurWeyl.HighLabelWindow
-import QICLean.Representation.Bell.UniformBellLabel
-import QICLean.Representation.Replica.Defect
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Entropy.Typical.BellPinPowers
+module
+
+public import QICLean.Representation.SchurWeyl.HighLabelWindow
+public import QICLean.Representation.Bell.UniformBellLabel
+public import QICLean.Representation.Replica.Defect
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Entropy.Typical.BellPinPowers
 
 /-!
 # The actual initial vector with a common auxiliary label
@@ -28,6 +30,8 @@ reused.
   `TensorPower.exists_label_sequence_schmidtBellPrevector`: schmidt truncation and the common-label
   Bell projection.
 -/
+
+@[expose] public section
 
 section ReplicaPrevector
 

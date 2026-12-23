@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.KrausMap.KrausRectangular
-import QICLean.Channel.Dilation.Stinespring
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.KrausMap.KrausRectangular
+public import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Stinespring representation for rectangular completely positive maps
@@ -69,6 +71,8 @@ Choi rank.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2,
   Theorem 2.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open BigOperators

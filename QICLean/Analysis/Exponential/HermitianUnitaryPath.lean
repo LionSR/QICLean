@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Push
-import Mathlib.Data.List.OfFn
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Push
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Hermitian exponential paths
@@ -30,6 +32,8 @@ Two facts about unitaries of any C*-ring sit at the end: `CStarRing.norm_le_one_
 `CStarRing.norm_star_mul_mul_sub_star_mul_mul_le` (conjugating by two unitaries,
 `‖U⋆ A U - W⋆ A W‖ ≤ 2 ‖A‖ ‖U - W‖`).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator
 open Filter NormedSpace

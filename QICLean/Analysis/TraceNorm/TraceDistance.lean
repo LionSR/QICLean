@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # Trace distance of matrices on arbitrary finite index types
@@ -47,6 +49,8 @@ Theorem 8.16 as formalized in `QICLean/Channel/TraceNormContractivity.lean`.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour* (2012), Chapter 8,
   Theorem 8.16.
 -/
+
+@[expose] public section
 
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).

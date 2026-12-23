@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.CornerCompression
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.KrausCPTP
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Determinant interface and unitary channels
@@ -46,6 +48,9 @@ interface used in Wolf's determinant-rigidity argument.
 
 quantum channel, determinant, unitary channel, matrix algebra
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker Matrix.Norms.Frobenius
 open Matrix
 

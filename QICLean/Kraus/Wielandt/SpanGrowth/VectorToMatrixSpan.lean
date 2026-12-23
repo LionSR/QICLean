@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+module
+
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
 
 /-!
 # From vector spanning to fixed-length matrix spanning
@@ -26,6 +28,8 @@ The required rank-one operators are constructed from the source's
 eigenvalue/Fitting decomposition in
 `QICLean.Kraus.Wielandt.RectangularSpan.Universality`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

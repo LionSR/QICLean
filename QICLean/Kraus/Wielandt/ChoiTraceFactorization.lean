@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.Injectivity
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Kraus.Wielandt.KrausIterateChoi
+public import QICLean.Kraus.Injectivity
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Choi matrices of trace-factorized maps
@@ -20,6 +22,8 @@ The last implication supplies the full-support step in the proof of
 Cirac–Pérez-García–Schuch–Verstraete, arXiv:1703.09188, Proposition IV.5,
 lines 775–783. It requires neither trace preservation nor idempotence.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Semigroup.LindbladForm
+module
+
+public import Mathlib.Algebra.Module.LinearMap.DivisionRing
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Semigroup.LindbladForm
 
 /-!
 # Kossakowski Matrix Form — Wolf Theorem 7.1, Equation (7.23)
@@ -29,6 +32,8 @@ generator (Wolf Equation 7.23) and proves its equivalence with the Lindblad form
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1.2, Theorem 7.1, Equation 7.23]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix

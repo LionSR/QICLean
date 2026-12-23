@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Restrict
-import QICLean.Circuit.Party.Syntax.OnCell
+module
+
+public import QICLean.Circuit.Party.Syntax.Restrict
+public import QICLean.Circuit.Party.Syntax.OnCell
 
 /-!
 # Party operations of coarsened, framed and restricted circuits
@@ -52,6 +54,8 @@ along the identification of the two (`Word.op_coarsen_frame`).
   lines 233–251 (the local maps of a source-free word collected by party), lines 383–434 (the
   affected and exterior blocks).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

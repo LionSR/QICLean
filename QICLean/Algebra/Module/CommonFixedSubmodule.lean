@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.FixedSubmodule
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.FixedSubmodule
 
 /-!
 # Common fixed submodule
@@ -17,6 +19,8 @@ No commutativity assumption is needed.
 Moved from TNLean, `TNLean/Algebra/CommonFixedSubmodule.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace LinearMap
 

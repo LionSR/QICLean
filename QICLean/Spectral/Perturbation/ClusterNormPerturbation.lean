@@ -3,15 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
-import QICLean.Algebra.Polynomial.NewtonGirard
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+public import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Stability of a finite low spectral cluster under norm perturbation
@@ -35,6 +36,8 @@ It also contains the following results.
 
 Also includes the merged declarations for: Simple-spectrum perturbations of Hermitian matrices.
 -/
+
+@[expose] public section
 
 section ClusterNormPerturbationSection
 

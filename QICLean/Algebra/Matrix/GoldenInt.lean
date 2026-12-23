@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Tactic.LinearCombination
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Golden integers: the ring `ℤ[σ]` with `σ = φ^{-1/2}`
@@ -53,6 +55,8 @@ embedding along which a matrix over `ℤ[σ]` becomes a complex matrix (`Matrix.
 
 Moved from TNLean, `TNLean/MPS/Examples/Rings/GoldenRing.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

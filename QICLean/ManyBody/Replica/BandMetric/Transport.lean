@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.SplitSkewBound
-import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-import QICLean.Analysis.Real.LogPowerAbsorption
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.SplitSkewBound
+public import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
+public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+public import QICLean.Analysis.Real.LogPowerAbsorption
 
 /-!
 # Entropy and energy transport
@@ -31,6 +33,8 @@ It also contains the following results.
   `TensorPower.ReplicaTransport.transport_finite_family`: simultaneous transport for a finite
   family.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set Filter Topology MeasureTheory PermutationRepresentation Entropy

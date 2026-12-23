@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Topology.Semicontinuity.Hemicontinuity
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Algebra.Kronecker.MatrixRealignment
-import QICLean.Analysis.Calculus.SpectralCornerRamp
+module
+
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Semicontinuity.Hemicontinuity
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Algebra.Kronecker.MatrixRealignment
+public import QICLean.Analysis.Calculus.SpectralCornerRamp
 
 /-!
 # The nearest Kronecker product
@@ -44,6 +46,8 @@ spectrum avoids an open interval is not open.
 Moved from TNLean, `TNLean/Algebra/NearestKronecker.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator Kronecker
 
@@ -129,7 +133,7 @@ section Equivariance
 variable [DecidableEq n] (h : unitary (Matrix m m ℂ)) (k : unitary (Matrix n n ℂ))
 
 /-- The unitary `h ⊗ 1` acting on the row index of the realignment. -/
-private def rowUnitary : unitary (Matrix (m × m) (m × m) ℂ) :=
+def rowUnitary : unitary (Matrix (m × m) (m × m) ℂ) :=
   ⟨(h : Matrix m m ℂ) ⊗ₖ (1 : Matrix m m ℂ), kronecker_mem_unitary h.property (one_mem _)⟩
 
 private theorem transpose_kronecker_one_mul_star :

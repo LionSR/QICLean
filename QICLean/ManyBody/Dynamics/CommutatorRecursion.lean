@@ -3,20 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.CStarAlgebra.Basic
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.FunProp
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.CStarAlgebra.Basic
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The local commutator recursion
@@ -51,6 +53,8 @@ supports `T : κ → Finset V` on an arbitrary system of sites, in place of a fa
 * `ManyBody.commute_heisenbergEvolution_of_closed`: exact locality of the dynamics on
   interaction-closed regions.
 -/
+
+@[expose] public section
 
 open NormedSpace
 
@@ -279,7 +283,8 @@ private theorem norm_exp_commutator_le_sum_integral
     (add_le_add le_rfl (mul_le_mul_of_nonneg_left hIntegral
       (mul_nonneg (by norm_num) (norm_nonneg A))))
 
-private noncomputable def supportedCommutatorMap
+/-- The map `A ↦ [e^{tK} A e^{-tK}, B]` on the subspace `S`. -/
+noncomputable def supportedCommutatorMap
     {R : Type*} [NormedRing R] [NormedAlgebra ℂ R]
     (K B : R) (S : Submodule ℂ R) (t : ℝ) : S →L[ℂ] R :=
   (((ContinuousLinearMap.mul ℂ R).flip B - ContinuousLinearMap.mul ℂ R B).comp
@@ -300,7 +305,8 @@ private theorem continuous_supportedCommutatorMap
   unfold supportedCommutatorMap
   fun_prop
 
-private noncomputable def supportedCommutatorNorm
+/-- The norm of the map `A ↦ [e^{tK} A e^{-tK}, B]` on the subspace `S`. -/
+noncomputable def supportedCommutatorNorm
     {R : Type*} [NormedRing R] [NormedAlgebra ℂ R]
     (K B : R) (S : Submodule ℂ R) (t : ℝ) : ℝ :=
   ‖supportedCommutatorMap K B S t‖

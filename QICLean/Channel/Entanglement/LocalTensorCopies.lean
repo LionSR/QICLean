@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.Kronecker.Vectors
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Entanglement.BipartiteCopies
-import QICLean.Channel.Entanglement.ReverseBlockCriterion
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Entanglement.BipartiteCopies
+public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 
 /-!
 # Party-major local tensor copies, trace-adjoint pullbacks, and rank-one multiplicativity
@@ -41,6 +43,8 @@ multiplicativity of rank-one matrix elements under tensor powers.
 * `QuantumInfo.quad_bipartiteCopies_mul_vecPower` — exact `t`-th power multiplicativity of
   rank-one matrix elements under `bipartiteCopies (N * t)`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

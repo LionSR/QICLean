@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 
 /-!
 # Viable subspaces of a tensor product
@@ -28,6 +30,8 @@ which is the same subspace `S₁ ⊗ H_{A₂} ⊗ H_B` of the three-fold product
 * `Submodule.IsViable`: Definition `d:vs`.
 * `Submodule.IsViable.tensorProd`: Lemma `l:t`.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.Basis.Iteration
-import QICLean.ManyBody.Dynamics.GraphGrowth
-import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
+module
+
+public import QICLean.Spectral.LowEnergy.Basis.Iteration
+public import QICLean.ManyBody.Dynamics.GraphGrowth
+public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
 
 /-!
 # Summing the low-energy commutators
@@ -22,6 +24,8 @@ commutators of ground-space compressions over the terms.
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyCommutatorSum.lean`, its Hamiltonian
 part. Changes as in `LowEnergyCommutator`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

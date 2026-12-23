@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.TwoVariable
-import QICLean.Channel.Schwarz.SchurComplement
+module
+
+public import QICLean.Channel.Schwarz.TwoVariable
+public import QICLean.Channel.Schwarz.SchurComplement
 
 /-!
 # The unconditional two-variable operator Schwarz inequality
@@ -48,6 +50,8 @@ than the `EuclideanSpace`/`PiLp` range-ker duality route that caused
   lines 180--190.
 * `docs/paper-gaps/wolf_ch5_two_variable_unconditional.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

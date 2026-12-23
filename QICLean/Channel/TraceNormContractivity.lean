@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Channel.Basic
 
 /-!
 # Trace-norm contractivity of trace-preserving positive maps
@@ -52,6 +54,8 @@ Chapter 8, Theorems 8.16 and 8.17 (printed numbering);
 Notes/WolfNoteTexSource/ch08_distance_measures.tex lines 898-918 (Thm. 8.16)
 and 943-969 (Thm. 8.17).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

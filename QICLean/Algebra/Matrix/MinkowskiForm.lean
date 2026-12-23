@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
-import QICLean.Algebra.Matrix.MinkowskiReduction
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
+public import QICLean.Algebra.Matrix.MinkowskiReduction
 
 /-!
 # Minkowski bilinear form, signature `(1, 3)` geometry, and negative-definite eigenbases
@@ -38,6 +40,8 @@ the four-dimensional real Minkowski canonical-pair theorem in
 * `Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero` — real generalized
   eigenspace decomposition when all complex eigenvalues are real
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

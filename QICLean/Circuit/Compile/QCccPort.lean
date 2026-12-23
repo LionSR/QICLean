@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Model.QCcc
+module
+
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Model.QCcc
 
 /-!
 # Compiling bounded protocols and unitary dilations into physical-port `QCcc`
@@ -48,6 +50,8 @@ physical-port `QCcc` model with `1` `QCcc` block and port dimension `d`
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text, paragraph "Phases of matter", and
   Supplement, proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology ManyBody
 

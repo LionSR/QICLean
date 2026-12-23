@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
 # Regularized density matrices
@@ -16,6 +18,7 @@ puts their spectrum in a strictly positive interval. Real powers of these
 shifted matrices are continuous, with bounds in the Euclidean operator norm.
 -/
 
+@[expose] public section
 
 /-
 Original supporting spectral and compactness facts for OpenAI,

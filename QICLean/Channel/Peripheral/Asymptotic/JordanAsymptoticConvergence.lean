@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
-import QICLean.Spectral.Jordan.JordanUniqueness
-import QICLean.Spectral.Radius.SubperipheralSpectrum
+module
+
+public import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+public import QICLean.Spectral.Jordan.JordanUniqueness
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
 
 /-!
 # Jordan-form asymptotic convergence (Wolf Equations (8.106)--(8.109))
@@ -78,6 +80,8 @@ Following Wolf's Jordan-decomposition route:
 * Qualification record:
   `docs/paper-gaps/wolf_thm823_jordan_scaling_qualifications.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

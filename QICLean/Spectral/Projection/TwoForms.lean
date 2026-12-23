@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import QICLean.Analysis.Support.InverseSandwich
-import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import QICLean.Analysis.Support.InverseSandwich
+public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Spectral projection splitting of two positive-semidefinite forms
@@ -47,6 +49,8 @@ for any family `(F j)`), the cross-forms `⟨w | (Eᵢ ⊗ F) | v⟩` vanish,
 * `Matrix.exists_twoForms_bipartite_split`: bipartite vector decomposition `v + w = u`
   simultaneously valid for an arbitrary family of PSD matrices on `B`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 

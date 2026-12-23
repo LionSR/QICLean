@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-import QICLean.Channel.KrausMap.ProjectivePairCompletion
+module
+
+public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+public import QICLean.Channel.KrausMap.ProjectivePairCompletion
 
 /-!
 # Completely positive interpolation of two states
@@ -14,6 +16,8 @@ sends two density matrices to positive multiples of a target pair.
 Normalization with a completely positive recovery map reduces the
 common-support case to the full-rank unital condition-number lemma.
 -/
+
+@[expose] public section
 
 open SemidefiniteProgram
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal

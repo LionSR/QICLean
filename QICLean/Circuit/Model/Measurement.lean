@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Center
-import QICLean.Circuit.Model.Protocol
-import QICLean.Circuit.Model.Unitary
-import QICLean.Circuit.Model.UnitaryPlacement
+module
+
+public import Mathlib.LinearAlgebra.Center
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Measurement circuits
@@ -106,6 +108,8 @@ conversion from a nonzero vector.
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), paragraphs "Preparations using measurements",
   "Long-range MPS using measurements" and "Tree-RG circuit with measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder

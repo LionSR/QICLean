@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Trace-preserving completion outside a matrix support
@@ -37,6 +39,8 @@ map agrees with the original map on matrices supported by the projection.
   the otherwise unspecified action on discarded physical complements; see
   `https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_vertical_isometry_zero_sector.pdf`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix
 

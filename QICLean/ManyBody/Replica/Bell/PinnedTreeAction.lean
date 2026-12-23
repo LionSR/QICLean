@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
-import Mathlib.Data.List.Forall2
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import QICLean.Analysis.OperatorMean.MeanTreeUniformExpectation
+module
+
+public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+public import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+public import Mathlib.Data.List.Forall2
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import QICLean.Analysis.OperatorMean.MeanTreeUniformExpectation
 
 /-!
 # The actual Bell pin and the weighted mean tree
@@ -51,6 +53,8 @@ It also contains the following results.
   Lemma 7.1, `transport:means`.
 
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 

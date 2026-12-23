@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.Decomposition
-import QICLean.Probability.Gaussian.ProductSource
+module
+
+public import QICLean.Channel.Schmidt.Decomposition
+public import QICLean.Probability.Gaussian.ProductSource
 
 /-!
 # Ambient transport of the Gaussian product source
@@ -27,6 +29,8 @@ These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 The imported Gaussian foundation retains its own source and modification notices.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix
 open scoped BigOperators ComplexConjugate InnerProductSpace Kronecker Matrix.Norms.Elementwise

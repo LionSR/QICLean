@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Channel.Positive.Examples
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Channel.Schwarz.ChoiCompression
+module
+
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.Schwarz.ChoiCompression
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Channel.Positive.Examples
 
 /-!
 # The positivity threshold of the reduction map
@@ -36,6 +38,8 @@ for a coordinate projection.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   equation (3.11)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 open Matrix

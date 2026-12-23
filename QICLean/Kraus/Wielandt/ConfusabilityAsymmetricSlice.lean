@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
-import QICLean.Kraus.Wielandt.ConfusabilityHigherRankBounds
-import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherRankBounds
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
 
 /-!
 # Asymmetric two-sided slice bounds and rank-one reduction
@@ -56,6 +58,8 @@ The use of these results for zero-error capacities is described in
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

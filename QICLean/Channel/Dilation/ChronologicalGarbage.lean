@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.ContractionChain
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.VectorPreparation
+module
+
+public import QICLean.Analysis.Norm.ContractionChain
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Analysis.Norm.VectorPreparation
 
 /-!
 # Chronological accumulation of idle garbage registers
@@ -28,6 +30,8 @@ Theorem 5.2, source-only reduction, `04-compression.tex:199–229`, immutable
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace Kronecker
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.PermutationRepresentation
-import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
-import QICLean.Representation.Permutation.LabelProjectors
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+module
+
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # The same auxiliary-label mass in actual compressed-site coordinates
@@ -25,6 +27,8 @@ Schmidt–Bell label-sequence theorem, for every fixed label.
   source commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 open Matrix PermutationRepresentation

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
-import QICLean.Circuit.Core.Cost
-import QICLean.Circuit.Geometry.Hom
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Geometry.Hom
 
 /-!
 # Moving circuits between sites, geometries and gate families
@@ -63,6 +65,8 @@ because a circuit may change its basis types, so that its Kraus operators need n
   gates on a moved layer.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker
 
@@ -76,7 +80,7 @@ variable {T : Type} {G : Finset T → (T → Type) → (T → Type) → Type 1} 
   {X Y : T → Type} {D D' : Finset T}
 
 /-- The outcomes of a gate moved to an equal region. -/
-private def outcomeNdrec (hD : D = D') (g : G D X Y) :
+def outcomeNdrec (hD : D = D') (g : G D X Y) :
     GateFamily.Outcome (Eq.ndrec (motive := fun D ↦ G D X Y) g hD) ≃ GateFamily.Outcome g := by
   subst hD; exact Equiv.refl _
 
@@ -124,7 +128,7 @@ namespace Layer
 
 /-- The layer on the images of the cells of `L`, with the gate `g b` on the region `D b` of the
 image of `b`, and the onsite families `o` at the remaining sites. -/
-private noncomputable def mapCells (L : Layer Γ G X Y) (D : L.cells → Finset S')
+noncomputable def mapCells (L : Layer Γ G X Y) (D : L.cells → Finset S')
     (hD : ∀ b, D b = Γ'.cell (h.cellMap b)) (g : (b : L.cells) → G' (D b) X' Y')
     (o : (s : {s' // s' ∉ (L.cells.map h.cellMap).biUnion Γ'.cell}) →
       KrausFamily (X' s) (Y' s)) : Layer Γ' G' X' Y' where
@@ -140,7 +144,7 @@ variable (L : Layer Γ G X Y) (D : L.cells → Finset S') (hD : ∀ b, D b = Γ'
   (o : (s : {s' // s' ∉ (L.cells.map h.cellMap).biUnion Γ'.cell}) → KrausFamily (X' s) (Y' s))
 
 /-- The gate outcomes of the layer on the image cells are those of the gates `g b`. -/
-private noncomputable def mapCellsGateEquiv :
+noncomputable def mapCellsGateEquiv :
     ((b' : (L.mapCells h D hD g o).cells) → GateFamily.Outcome ((L.mapCells h D hD g o).gate b')) ≃
       ((b : L.cells) → GateFamily.Outcome (g b)) :=
   (Equiv.piCongrLeft (fun b' ↦ GateFamily.Outcome ((L.mapCells h D hD g o).gate b'))
@@ -402,15 +406,15 @@ private theorem cell_mapGate (b : Γ.Cell) : Γ.cell b = Δ.cell (h.cellMap b) :
 /-- The layer with its cells moved along `h` and its gates along `φ`, on the same sites and
 systems. -/
 noncomputable def mapGate (L : Layer Γ G₁ X Y) : Layer Δ G₂ X Y :=
-  L.mapCells h (fun b ↦ Γ.cell b) (fun b ↦ cell_mapGate h b) (fun b ↦ φ.map (L.gate b))
-    fun s ↦ L.onsite ⟨s.val, fun hs ↦ s.property ((mem_biUnion_mapGate h L s.val).mpr hs)⟩
+  L.mapCells h (fun b ↦ Γ.cell b) (fun b ↦ by exact cell_mapGate h b) (fun b ↦ φ.map (L.gate b))
+    fun s ↦ L.onsite ⟨s.val, fun hs ↦ s.property (by exact (mem_biUnion_mapGate h L s.val).mpr hs)⟩
 
 /-- The Kraus indices of a layer with its cells and gates moved. -/
 noncomputable def mapGateIndexEquiv (L : Layer Γ G₁ X Y) : (L.mapGate h φ).Index ≃ L.Index :=
   Equiv.prodCongr
     ((mapCellsGateEquiv h L _ _ _ _).trans (Equiv.piCongrRight fun b ↦ φ.outcome (L.gate b)))
     (Equiv.piCongrLeft (fun s ↦ (L.onsite s).Index)
-      (Equiv.subtypeEquivRight fun s ↦ not_congr (mem_biUnion_mapGate h L s)))
+      (Equiv.subtypeEquivRight fun s ↦ by exact not_congr (mem_biUnion_mapGate h L s)))
 
 /-- With a compatible morphism of gate families, the moved layer has the Kraus operators of the
 layer. -/
@@ -421,7 +425,8 @@ theorem kraus_mapGate [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, 
   ext y x
   exact congrArg₂ (· * ·) ((prod_mapCells h L _ _ _ _ i.1 y x).trans
       (Fintype.prod_congr _ _ fun b ↦ congrFun (congrFun (hφ _ _) _) _))
-    (Fintype.prod_equiv (Equiv.subtypeEquivRight fun s ↦ not_congr (mem_biUnion_mapGate h L s) :
+    (Fintype.prod_equiv (Equiv.subtypeEquivRight fun s ↦ by
+        exact not_congr (mem_biUnion_mapGate h L s) :
       (L.mapGate h φ).Free ≃ L.Free) _ _ fun _ ↦ rfl)
 
 omit [Fintype S] in
@@ -515,7 +520,7 @@ abbrev extendSystem (e : S' ≃ S ⊕ R) (W : R → Type) (X : S → Type) : S' 
 variable (e : S' ≃ S ⊕ R) (W : R → Type)
 
 /-- The basis of `extendSystem e W X` at the site `siteEmb e s` is the basis of `s`. -/
-private def extendSiteEquiv (X : S → Type) (s : S) : extendSystem e W X (siteEmb e s) ≃ X s :=
+def extendSiteEquiv (X : S → Type) (s : S) : extendSystem e W X (siteEmb e s) ≃ X s :=
   Equiv.cast (congrArg (Sum.elim X W) (e.apply_symm_apply _))
 
 /-- The configurations of `extendSystem e W X` are a configuration of `X` and one of the idle
@@ -597,7 +602,7 @@ variable {X Y : S → Type}
 
 /-- The onsite family of the moved layer at a site of `S ⊕ R`: that of the layer at a site of
 `S`, the identity at an idle site. -/
-private noncomputable def extendOnsite (L : Layer Γ G X Y) :
+noncomputable def extendOnsite (L : Layer Γ G X Y) :
     (t : S ⊕ R) → (∀ s, t = .inl s → s ∉ L.cells.biUnion Γ.cell) →
       KrausFamily (Sum.elim X W t) (Sum.elim Y W t)
   | .inl s, hs => L.onsite ⟨s, hs s rfl⟩
@@ -619,10 +624,10 @@ noncomputable def mapSites (L : Layer Γ G X Y) :
     Layer Γ' G' (extendSystem e W X) (extendSystem e W Y) :=
   L.mapCells h (fun b ↦ (Γ.cell b).map (siteEmb e)) (fun b ↦ (h.cell_cellMap b).symm)
     (fun b ↦ φ.map (L.gate b)) fun s' ↦
-      extendOnsite W L (e s') (not_mem_of_mapSites e h L s'.property)
+      extendOnsite W L (e s') (by exact not_mem_of_mapSites e h L s'.property)
 
 /-- The free sites of the layer and the idle sites are the free sites of the moved layer. -/
-private noncomputable def freeEquiv (L : Layer Γ G X Y) : L.Free ⊕ R ≃ (L.mapSites e W h φ).Free :=
+noncomputable def freeEquiv (L : Layer Γ G X Y) : L.Free ⊕ R ≃ (L.mapSites e W h φ).Free :=
   Equiv.ofBijective
     (Sum.elim (fun s ↦ ⟨siteEmb e s.val, fun hmem ↦ by
         rw [show (L.mapSites e W h φ).cells = L.cells.map h.cellMap from rfl, h.biUnion_map]
@@ -650,23 +655,23 @@ private noncomputable def freeEquiv (L : Layer Γ G X Y) : L.Free ⊕ R ≃ (L.m
       · exact ⟨.inr r, Subtype.ext (by simp [← hes])⟩)
 
 omit [Fintype S] [Fintype S'] [∀ r, Fintype (W r)] in
-private theorem freeEquiv_inl (L : Layer Γ G X Y) (a : L.Free) :
+theorem freeEquiv_inl (L : Layer Γ G X Y) (a : L.Free) :
     e (L.freeEquiv e W h φ (.inl a)).val = .inl a.val :=
   e.apply_symm_apply _
 
 omit [Fintype S] [Fintype S'] [∀ r, Fintype (W r)] in
-private theorem freeEquiv_inr (L : Layer Γ G X Y) (r : R) :
+theorem freeEquiv_inr (L : Layer Γ G X Y) (r : R) :
     e (L.freeEquiv e W h φ (.inr r)).val = .inr r :=
   e.apply_symm_apply _
 
 /-- The Kraus indices of the onsite family of the moved layer at a site of `S`. -/
-private def extendOnsiteIndexEquiv (L : Layer Γ G X Y) {t : S ⊕ R}
+def extendOnsiteIndexEquiv (L : Layer Γ G X Y) {t : S ⊕ R}
     (ht : ∀ s, t = .inl s → s ∉ L.cells.biUnion Γ.cell) {s : S} (hts : t = .inl s) :
     (extendOnsite W L t ht).Index ≃ (L.onsite ⟨s, ht s hts⟩).Index := by
   subst hts; exact Equiv.refl _
 
 /-- The Kraus index of the onsite family of the moved layer at an idle site is trivial. -/
-private def extendOnsiteIndexEquivInr (L : Layer Γ G X Y) {t : S ⊕ R}
+def extendOnsiteIndexEquivInr (L : Layer Γ G X Y) {t : S ⊕ R}
     (ht : ∀ s, t = .inl s → s ∉ L.cells.biUnion Γ.cell) {r : R} (htr : t = .inr r) :
     (extendOnsite W L t ht).Index ≃ Unit := by
   subst htr; exact Equiv.refl _

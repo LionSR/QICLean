@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.AddedSite.TensorInsertion
-import QICLean.ManyBody.Sites.CompressedSiteCoordinates
-import QICLean.ManyBody.Sites.RegionMatrix
+module
+
+public import QICLean.ManyBody.Replica.AddedSite.TensorInsertion
+public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
+public import QICLean.ManyBody.Sites.RegionMatrix
 
 /-!
 # Physical Bell coordinates and the actual insertion
@@ -33,6 +35,8 @@ state identity, or supplied intertwining assumption is needed.
   `comparator:bell-pin` and `comparator:pinned-metric`, at manuscript revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators

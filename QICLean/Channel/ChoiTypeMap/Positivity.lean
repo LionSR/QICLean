@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceInequality.DeterminantTraceBound
-import QICLean.Channel.ChoiTypeMap.Basic
+module
+
+public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
+public import QICLean.Channel.ChoiTypeMap.Basic
 
 /-!
 # Positivity of the first Choi-type map
@@ -30,6 +32,8 @@ The middle range \(2\le n\le d-3\) and indecomposability are not proved here.
   algebras*, Theorem 1 and Lemmas 2--3, pp. 309--311]
   [TanahashiTomiyama1988Indecomposable]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder InnerProductSpace
 open Finset

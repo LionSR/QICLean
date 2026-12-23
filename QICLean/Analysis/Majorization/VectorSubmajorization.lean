@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.VectorMajorization
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Algebra.Order.Field
+module
+
+public import QICLean.Analysis.Majorization.VectorMajorization
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Algebra.Order.Field
 
 /-!
 # Submajorization
@@ -31,6 +33,8 @@ Documented in `docs/paper-gaps/wolf_ch8_submajorization_nonnegative.tex`.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8, Theorem "Submajorization",
   local source `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 252--261.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped BigOperators

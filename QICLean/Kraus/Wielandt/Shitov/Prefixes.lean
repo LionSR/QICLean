@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import QICLean.Kraus.Wielandt.Shitov.ColumnSpaces
-import QICLean.Kraus.Wielandt.Shitov.WordBasis
+module
+
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import QICLean.Kraus.Wielandt.Shitov.ColumnSpaces
+public import QICLean.Kraus.Wielandt.Shitov.WordBasis
 
 /-!
 # Prefixes of long basic words
@@ -19,6 +21,8 @@ length of the suffix once its word span is full.
 Adapted from TNLean, `TNLean/Wielandt/Shitov/Prefixes.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

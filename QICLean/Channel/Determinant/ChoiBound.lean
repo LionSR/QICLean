@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.TraceInequality.DeterminantTraceBound
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.Determinant.Basic
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.Determinant.Basic
 
 /-!
 # Determinant of a linear map and the purity of its Choi operator
@@ -55,6 +57,8 @@ bound, the factors `(d²)^{d²}` on the two sides cancelling exactly.
 
 quantum channel, determinant, Choi-Jamiolkowski operator, purity
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix

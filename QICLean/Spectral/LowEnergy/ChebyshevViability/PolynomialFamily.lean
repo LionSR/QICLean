@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.ChebyshevSpectralProjector
-import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.Eval.Degree
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Analysis.TensorProduct.OperatorPower
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+module
+
+public import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Eval.Degree
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 /-!
 # Chebyshev improvement of viable subspaces from a common polynomial family
@@ -37,6 +39,8 @@ unsquared Chebyshev filter. These points are documented in
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf and
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 

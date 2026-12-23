@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.Symbol
+module
+
+public import Mathlib.Data.Fintype.CardEmbedding
+public import QICLean.Representation.Coherent.Symbol
 
 /-!
 # Operator-valued symbols of marked-copy words
@@ -37,6 +40,8 @@ symbol `θ ↦ ⟨θ, F(θ) θ⟩`.
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 749–812.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset Filter
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

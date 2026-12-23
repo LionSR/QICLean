@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
 # Energy estimates on a common low-energy compression
@@ -20,6 +22,8 @@ Section 6.3, Lemma 6.5 and the gap-preservation part of Theorem 6.1.
 The compression identities and energy floor are hypotheses here; a physical
 application must derive them from the actual commuting block truncations.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

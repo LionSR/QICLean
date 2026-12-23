@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Int.Interval
-import Mathlib.Topology.Instances.Int
-import Mathlib.Topology.MetricSpace.Isometry
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
-import Mathlib.Data.ZMod.ValMinAbs
-import Mathlib.Tactic.Abel
-import QICLean.ManyBody.Sites.Lattice.RingBlocks
+module
+
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Topology.Instances.Int
+public import Mathlib.Topology.MetricSpace.Isometry
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.Tactic.Abel
+public import QICLean.ManyBody.Sites.Lattice.RingBlocks
 
 /-!
 # The graph of a metric interaction range
@@ -49,6 +51,8 @@ space. Each of its balls of radius `R` has at most `2 ⌈R⌉₊ + 1` sites.
 * `ManyBody.card_centres_ball_le_polynomial_of_isometry` — polynomial ball growth.
 * `ManyBody.card_metricRangeBall_cyclicMetricSpace_le` — the balls of the cyclic metric.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

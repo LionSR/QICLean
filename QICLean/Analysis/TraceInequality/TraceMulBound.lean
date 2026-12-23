@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Trace pairings with positive semidefinite matrices
@@ -31,6 +33,8 @@ lines 430–461, for the effect `E = O_Bᴴ O_B` of the first repair of the note
 `‖Z E Z − P₀‖ ≤ 2ε + ε²` for `Z = O_L O_R`, and the expectation `x` of the effect in the
 product `σ` of the two marginals is bounded by the overlap `tr(σ P₀)`, that error and `1 − y`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 

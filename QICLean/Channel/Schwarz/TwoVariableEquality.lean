@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.TwoVariableUnconditional
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+module
+
+public import QICLean.Channel.Schwarz.TwoVariableUnconditional
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!
 # Equality in the two-variable operator Schwarz inequality
@@ -39,6 +41,8 @@ Eq. (5.5).
 * Local source: `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`,
   line 198.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

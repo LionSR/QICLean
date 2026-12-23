@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Algorithm.QFT
+module
+
+public import QICLean.Circuit.Algorithm.QFT
 
 /-!
 # The quantum Fourier transform in linear depth
@@ -30,6 +32,8 @@ the Fourier transform.
 * `QuantumCircuit.Qudit.forall_isUnitary_qftPar`, `QuantumCircuit.Qudit.isUnbranched_qftPar`.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -40,7 +44,7 @@ variable {d n : ℕ}
 
 /-! ### The cells at one time -/
 
-private theorem rotation_ne {t : ℕ} {i : Fin n} (h : (i : ℕ) < t - i ∧ t - i < n) :
+theorem rotation_ne {t : ℕ} {i : Fin n} (h : (i : ℕ) < t - i ∧ t - i < n) :
     (⟨t - i, h.2⟩ : Fin n) ≠ i :=
   fun e ↦ by have := congrArg Fin.val e; simp only at this; omega
 
@@ -219,14 +223,14 @@ private theorem disjoint_cell_of_time {b b' : (geometry n).Cell} (hb : b ∈ cor
     have h₂ : (i : ℕ) = i' := by omega
     exact congrArg Sum.inr (Subtype.ext (Prod.ext (Fin.ext h₁) (Fin.ext h₂)))
 
-private theorem timeCells_pairwiseDisjoint (t : ℕ) :
+theorem timeCells_pairwiseDisjoint (t : ℕ) :
     (((timeCells (n := n) t).toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell
       ).PairwiseDisjoint (geometry n).cell := by
   intro b hb b' hb' hne
   rw [Finset.mem_coe, List.mem_toFinset, mem_timeCells] at hb hb'
   exact disjoint_cell_of_time hb.1 hb'.1 (hb.2.trans hb'.2.symm) hne
 
-private theorem swapCells_pairwiseDisjoint :
+theorem swapCells_pairwiseDisjoint :
     (((swapCells n).toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell
       ).PairwiseDisjoint (geometry n).cell := by
   intro b hb b' hb' hne

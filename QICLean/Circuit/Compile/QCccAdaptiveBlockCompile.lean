@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveBlockMatrix
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveBlockMatrix
 
 /-!
 # Depth-zero block compilation of uniform normal-form control on `portRing`
@@ -27,6 +29,8 @@ Pauli teleportation frame on `(i, w₂)`, followed by leaf Stinespring unitaries
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("State transformations with QC and
   LOCC") and Supplement, Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker

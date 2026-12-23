@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Maximal weight in convex decomposition (Wolf Chapter 1)
@@ -35,6 +37,8 @@ ever dividing by an operator norm that could vanish.
 
 * [M. Wolf, *Quantum Channels & Operations*, Ch. 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

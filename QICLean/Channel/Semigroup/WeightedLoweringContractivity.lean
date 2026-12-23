@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.LinearAlgebra.Pi
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.LinearAlgebra.Pi
 
 /-!
 # Algebraic obstruction for weighted lowering operators
@@ -33,6 +35,8 @@ nonzero, and then instantiates the abstract obstruction.
 - `WeightedLowering.ker_operator`: its kernel is exactly the ground-state line.
 - `WeightedLowering.not_disjoint_invariant`: two nonzero invariant subspaces cannot be disjoint.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate
 

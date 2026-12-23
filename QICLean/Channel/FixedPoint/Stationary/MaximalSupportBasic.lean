@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Maximal support for fixed points of positive maps
@@ -35,6 +37,8 @@ special case.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 1214--1235.
 -/
+
+@[expose] public section
 
 section MaximalSupportBasic
 

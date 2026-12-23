@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
-import QICLean.Analysis.Parameter.ParameterChoice
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+public import QICLean.Analysis.Parameter.ParameterChoice
 
 /-!
 # Two-sided Gaussian ground-vector estimates
@@ -45,6 +47,8 @@ the dimension-free norm control reuses Mathlib's `Matrix.l2_opNorm_mulVec`.
 The adjoint conversion reuses Mathlib's Euclidean matrix adjoint and inner-product
 identities. No OpenAI Lean proof text is copied or adapted.
 -/
+
+@[expose] public section
 
 section GroundEstimate
 

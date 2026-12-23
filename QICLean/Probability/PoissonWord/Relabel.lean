@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Basic
+module
+
+public import QICLean.Probability.PoissonWord.Basic
 
 /-!
 # Relabeling the actual Poissonized word law
@@ -13,6 +15,8 @@ atomic weights. Its induced word equivalence therefore preserves the actual
 Poissonized measure. This permits a tagged partition to represent a subset of
 an original finite alphabet without adding a distributional hypothesis.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped NNReal

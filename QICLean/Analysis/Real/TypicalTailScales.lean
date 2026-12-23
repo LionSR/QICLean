@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Typical spectral widths for linear and logarithmic cut budgets
@@ -25,6 +27,8 @@ nor the spectral tail estimate for an actual Hamiltonian.
 
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

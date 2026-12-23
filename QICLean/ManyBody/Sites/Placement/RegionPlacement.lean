@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Subregion
-import QICLean.Analysis.Isometry.FramePerturbation
-import Mathlib.Algebra.Star.StarProjection
+module
+
+public import QICLean.ManyBody.Sites.Subregion
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # Regional operators placed in the global configuration space
@@ -25,6 +27,8 @@ of OpenAI, Polynomial PEPS approximation of gapped square-grid ground states,
 September 24, 2026, `03-patches.tex`, lines 68–99,
 commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator
 open ManyBody (Config RegionConfig ComplConfig cutEquiv place)

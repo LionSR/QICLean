@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Order.SuccPred.Archimedean
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Order.SuccPred.Archimedean
+public import Mathlib.Order.SuccPred.Fin
+public import QICLean.Init.Irreducible
 
 /-!
 # Connected vertex sets of the path graph
@@ -26,6 +29,8 @@ Moved from `QICLean/Analysis/ClusterExpansion/Path.lean`, namespace `ClusterExpa
 from TNLean (`e113e005`) `TNLean/Lattice/ClusterExpansion/PathIntervals.lean` before that.
 Changes: namespace `SimpleGraph`.
 -/
+
+@[expose] public section
 
 open Finset
 

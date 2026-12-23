@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Matrix.Mul
-import QICLean.Algebra.Cohomology.PermutationCochains
-import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import QICLean.Algebra.Cohomology.PermutationCochains
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Scalar L-symbols as permutation-coefficient two-cochains
@@ -51,6 +53,8 @@ L-symbol of a family of nonzero matrices.
   `eq:triv_Ls`, `eq:aux1`, `eq:aux2`, and lines 4363--4368.
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, lines 716--728 and 1830--1886.
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 

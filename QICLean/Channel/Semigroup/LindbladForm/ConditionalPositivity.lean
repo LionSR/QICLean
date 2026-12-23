@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Semigroup.LindbladForm.Basic
+module
+
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Semigroup.LindbladForm.Basic
 
 /-!
 # Conditionally completely positive generators (Wolf Propositions 7.2 and 7.3)
@@ -30,6 +32,8 @@ if and only if `exp (t L)` is completely positive for all `t ≥ 0`.
 * `cp_semigroup_iff_ccp_generator`: the generators of completely positive semigroups are the
   conditionally completely positive maps (Wolf Proposition 7.3).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder TNOperatorSpace Topology
 open Matrix Filter

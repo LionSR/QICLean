@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # The resolvent integral of a complex power
@@ -30,6 +32,8 @@ The substitution `v = λ t / (1 - t)` turns the integral into the Beta integral
   `04-conditional.tex`, lines 410–415 (the integral representation
   `A^z a₀ - V B^z b₀ = -(sin π z / π) ∫ v^z δ_v dv`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Real

@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
 
 /-!
 # Unrestricted matrix cumulant subadditivity and the one-sided Hermitian matrix Bernstein inequality
@@ -50,6 +53,8 @@ Tropp 2012, Lemma 6.7, Corollary 3.7, and the one-sided Hermitian matrix Bernste
 * J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*,
   Found. Trends Mach. Learn. 8 (2015), Chapters 3 and 6.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory Topology
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder ENNReal

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.ProductFormula
-import QICLean.ManyBody.Dynamics.TruncatedEvolution
+module
+
+public import QICLean.Circuit.ProductFormula
+public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 
 /-!
 # Spatial truncation error of Trotter circuits
@@ -17,6 +19,8 @@ terms crossing the boundary of the simulated region enter, and their total norm 
 per-site budget times the number of sites of the region lying in a crossing term
 (`ManyBody.Interaction.sum_norm_term_crossing_le`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody ProductFormula SimpleGraph
 open scoped Matrix.Norms.L2Operator

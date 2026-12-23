@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-import QICLean.Channel.Schwarz.Closure
-import Mathlib.LinearAlgebra.Eigenspace.Zero
+module
+
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+public import QICLean.Channel.Schwarz.Closure
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Primitive positive maps: Wolf Theorem 6.7
@@ -23,6 +25,8 @@ Wolf Theorem 6.8 is the separate completely positive theorem. The index and
 dimension conventions are documented in
 `docs/paper-gaps/wolf_theorem67_positive_iterates.tex`.
 -/
+
+@[expose] public section
 
 open Filter Matrix
 open scoped Topology Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius

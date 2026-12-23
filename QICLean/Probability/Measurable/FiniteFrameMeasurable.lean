@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Finset.Sort
-import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-import Mathlib.MeasureTheory.Function.SpecialFunctions.RCLike
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.RCLike
 
 /-!
 # Borel orthonormal frames from finite generating families
@@ -25,6 +27,8 @@ It also contains the following results.
 * `InnerProductSpace.measurable_gramSchmidt`, `InnerProductSpace.measurable_gramSchmidtNormed`:
   Borel Gram–Schmidt maps on arbitrary finite families.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 
@@ -92,11 +96,14 @@ variable (𝕜 : Type*) {E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
   [InnerProductSpace 𝕜 E]
   {n r : ℕ}
 
-private noncomputable def nonzeroGSIndices (f : Fin n → E) : Finset (Fin n) := by
+/-- The indices at which the normalized Gram–Schmidt process gives a nonzero vector. -/
+noncomputable def nonzeroGSIndices (f : Fin n → E) : Finset (Fin n) := by
   classical
   exact Finset.univ.filter fun i ↦ gramSchmidtNormed 𝕜 f i ≠ 0
 
-private noncomputable def frameOfCount
+/-- The nonzero vectors of the normalized Gram–Schmidt process in increasing order of the index,
+for a family with exactly `r` of them. -/
+noncomputable def frameOfCount
     (f : {f : Fin n → E // (nonzeroGSIndices 𝕜 f).card = r}) : Fin r → E :=
   fun i ↦ gramSchmidtNormed 𝕜 f.val ((nonzeroGSIndices 𝕜 f.val).orderEmbOfFin f.property i)
 
@@ -151,7 +158,7 @@ Gram–Schmidt vectors of a rank-r finite generating family. -/
 noncomputable def finiteOrthonormalFrame
     (f : {f : Fin n → E // Module.finrank 𝕜 (Submodule.span 𝕜 (Set.range f)) = r}) :
     Fin r → E :=
-  frameOfCount 𝕜 ⟨f.val, (card_nonzeroGSIndices 𝕜 f.val).trans f.property⟩
+  frameOfCount 𝕜 ⟨f.val, by exact (card_nonzeroGSIndices 𝕜 f.val).trans f.property⟩
 
 /-- The selected frame is orthonormal, including rank zero. -/
 theorem orthonormal_finiteOrthonormalFrame

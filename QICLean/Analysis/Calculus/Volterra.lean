@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.FieldSimp
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Weighted Volterra comparison for finite systems
@@ -35,6 +37,8 @@ Moved unchanged from TNLean, `TNLean/Circuit/LiebRobinson/Volterra.lean` at comm
 * `finite_rectangular_volterra_zero_le_weight_mul_exp_sub_one`: the same with a
   separate index set for the generators.
 -/
+
+@[expose] public section
 
 open Set
 

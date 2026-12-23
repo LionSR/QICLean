@@ -3,9 +3,12 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.Douglas
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.Data.Matrix.Block
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Data.Matrix.Block
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Schwarz.Douglas
 
 /-!
 # Block Schur complements
@@ -61,6 +64,8 @@ as `√R * √R` and using the support absorption `supportProj R * √R = √R`.
 
 * [M. Wolf, *Quantum Channels & Operations*, Theorem 5.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 open Matrix

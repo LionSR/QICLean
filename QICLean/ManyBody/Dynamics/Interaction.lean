@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
-import Mathlib.Algebra.Star.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import QICLean.Spectral.Gap.DoubledSystemGap
-import QICLean.ManyBody.Sites.SumSites
+module
+
+public import QICLean.ManyBody.Sites.Support
+public import Mathlib.Algebra.Star.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.ManyBody.Sites.SumSites
 
 /-!
 # Interactions on a system of sites
@@ -41,6 +43,8 @@ separate arguments `(h : κ → Matrix _ _ ℂ) (T : κ → Set ι)
 * `ManyBody.Interaction.sum`, `ManyBody.Interaction.hamiltonian_sum`: the interaction of two systems
   side by side.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Data.ZMod.ValMinAbs
-import Mathlib.LinearAlgebra.Eigenspace.Pi
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
-import QICLean.ManyBody.Sites.SupportedUnitary
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
+public import QICLean.ManyBody.Sites.SupportedUnitary
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Translations, momentum sectors and supercells
@@ -45,6 +47,8 @@ and `TranslationSupercellDecay.lean`, with `gaussianFilteredTerm_sitePermMatrix_
 `sitePermOp (α := α) (MulAction.toPerm g)`; terms are given by `Φ : Interaction (fun _ ↦ α) T`; gaps
 are stated as `IsGapped`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

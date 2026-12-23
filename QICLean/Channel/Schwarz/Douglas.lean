@@ -3,12 +3,14 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Douglas factorization theorem
@@ -38,6 +40,8 @@ operator norm `‖C‖`.
 * [M. Wolf, *Quantum Channels & Operations*, Theorem at
   Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex line 88][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 open Matrix

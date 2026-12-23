@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # The detectability lemma and its converse
@@ -46,6 +48,8 @@ need not be an eigenvector, which this form covers.
 * `ContinuousLinearMap.IsStarProjection.norm_sub_apply_sq_le`: a squared residual bound for an
   orthogonal projection.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

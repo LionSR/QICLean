@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ChebyshevFilter
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+module
+
+public import QICLean.Analysis.Real.ChebyshevFilter
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
 
 /-!
 # The Chebyshev filter as a spectral projector
@@ -35,6 +37,8 @@ require it.
   bound `p(λ) ≥ 1 - n |λ - a| / √((b - a) (u - a))` for the eigenvalues `λ ≤ b` (item 2 near
   `η₀`, in the corrected form of `docs/paper-gaps/alvv16_chebyshev_near_ground_slope.tex`).
 -/
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

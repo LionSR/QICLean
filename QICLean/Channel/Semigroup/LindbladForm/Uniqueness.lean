@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausUnitaryFreedom
+module
+
+public import QICLean.Channel.Semigroup.LindbladForm.Basic
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.KrausMap.KrausUnitaryFreedom
 
 /-!
 # Freedom between traceless generator representations
@@ -24,6 +26,8 @@ then
 * `generatorDecomp_traceless_representation_freedom` — Wolf Proposition 7.4(2),
   with the source signs, zero padding, and unitary orientation.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix

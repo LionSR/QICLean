@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
-import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
-import QICLean.ManyBody.Entropy.Filter.Stationarity
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Canonical marginals of regularized patch outputs
@@ -27,6 +29,8 @@ It also contains the following results.
 * `ManyBody.inner_regularizedPatchInsertion_eq_trace_of_outer_commute`: trace pairing for an
   insertion in the ordered regularized product.
 -/
+
+@[expose] public section
 
 section RegularizedPatchMarginal
 

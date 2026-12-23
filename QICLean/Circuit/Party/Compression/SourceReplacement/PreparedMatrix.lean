@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Common
-import QICLean.Algebra.Matrix.MatrixDensitySum
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+module
+
+public import QICLean.Circuit.Party.Source.Common
+public import QICLean.Algebra.Matrix.MatrixDensitySum
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 
 /-!
 # Words applied after prepared slots, in source coordinates
@@ -53,6 +55,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceGateDensity.lean`,
 endpoint spaces are the Euclidean spaces of the slot bases, so expansions in endpoint bases are
 expansions in the coordinates of the bases; matrices are the operators themselves.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate

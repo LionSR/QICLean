@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Circuit.Core.Circuit
-import QICLean.Circuit.Core.Cost
-import QICLean.Circuit.Core.Dimension
-import QICLean.Circuit.Geometry.Port
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.CutMatrix
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Circuit.Core.Circuit
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Cut Schmidt-rank light cones on port geometries
@@ -49,6 +51,8 @@ rank at most `d ^ (2 * T)` across any prefix cut of `portChain` (one boundary cu
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, Supplemental Material, proof of Proposition 2,
   p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker BigOperators

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Relabelling indices preserves the Euclidean operator norm
@@ -20,6 +22,8 @@ at commit `868d2c9`, unchanged.
 * `Matrix.l2_opNorm_reindex_le_equiv`, `Matrix.l2_opNorm_reindex_equiv`.
 * `Matrix.l2_opNorm_reindex_le` — the rectangular bound.
 -/
+
+@[expose] public section
 
 section L2Reindex
 

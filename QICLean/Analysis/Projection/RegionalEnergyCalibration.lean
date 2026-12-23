@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+module
+
+public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 
 /-!
 # Quantitative regional-energy budgets through a close target
@@ -14,6 +16,8 @@ the actual powered candidate keeps the energy at most three. The norm
 and both losses remain explicit. These are auxiliary estimates for ALVV,
 arXiv:1602.08828v2, the energy-estimation argument at line 1807.
 -/
+
+@[expose] public section
 
 namespace Real
 

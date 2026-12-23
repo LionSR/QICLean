@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyAncilla
-import QICLean.Circuit.Model.Protocol
+module
+
+public import QICLean.Channel.KrausMap.KrausFamilyAncilla
+public import QICLean.Circuit.Model.Protocol
 
 /-!
 # Channel circuits and onsite channels
@@ -62,6 +64,8 @@ families at one site.
 * Malz, Styliaris, Wei and Cirac, arXiv:2307.01696, main text before Theorem 1 (layers of a
   local circuit), with channels in place of unitary gates.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

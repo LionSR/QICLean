@@ -3,15 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Archimedean.Real.Hom
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Algebra.Ring.IsFormallyReal
-import Mathlib.Analysis.Normed.Field.Basic
-import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Algebra.Ring.IsFormallyReal
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 
 /-!
 # Nowosad's Laurent-polynomial recursion in a finite coordinate algebra
@@ -32,6 +33,8 @@ This is the finite-dimensional form of the final Singer--Wermer step.
 P. Nowosad, *Isoperimetric eigenvalue problems in algebras*, Comm. Pure
 Appl. Math. 21 (1968), 401--465, especially pp. 409--418.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

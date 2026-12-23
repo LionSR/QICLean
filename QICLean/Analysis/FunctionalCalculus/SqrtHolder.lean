@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-import Mathlib.Topology.Algebra.AffineSubspace
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.Order.DensityMatrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Topology.Algebra.AffineSubspace
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Hölder continuity of the square root in a C⋆-algebra
@@ -42,6 +45,8 @@ scalar bounds gives the norm estimate.
 Moved from TNLean, `TNLean/MPS/Tensor/CutGram/AffineGramCompactness.lean`,
 `TNLean/MPS/Preparation/BlockSum/OverlappingBlockGram.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace CFC
 

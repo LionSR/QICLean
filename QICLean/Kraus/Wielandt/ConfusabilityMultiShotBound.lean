@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.RankOneFactorization
-import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+module
+
+public import QICLean.Algebra.Matrix.RankOneFactorization
+public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Multi-shot zero-error capacity vanishing from rectangular determinantal compression
@@ -57,6 +59,8 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

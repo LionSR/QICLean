@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Sites.ReplicaSwap
+module
+
+public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Sites.ReplicaSwap
 
 /-!
 # Regional entropies of a product over two systems of sites
@@ -48,6 +50,8 @@ bijection is `ManyBody.relabelVector`, with `ManyBody.regionEntropy_relabel`.
   and 547–553.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker ComplexOrder
 
@@ -58,7 +62,7 @@ variable {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 
 /-- Configurations of the sites `S` of `A ⊕ B` whose left sites are `R` and right sites are
 `T`, as pairs of configurations. -/
-private def sumConfigurationEquiv (S : A ⊕ B → Prop) (R : A → Prop) (T : B → Prop)
+def sumConfigurationEquiv (S : A ⊕ B → Prop) (R : A → Prop) (T : B → Prop)
     (hR : ∀ a, S (.inl a) ↔ R a) (hT : ∀ b, S (.inr b) ↔ T b) :
     ((v : {v // S v}) → X v) ≃
       ((a : {a // R a}) → X (.inl a)) × ((b : {b // T b}) → X (.inr b)) where

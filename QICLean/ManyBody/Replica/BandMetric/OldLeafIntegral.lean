@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
-import QICLean.ManyBody.Replica.BandMetric.Energy
-import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.Representation.Coherent.SphereMeasure
-import QICLean.Channel.OperatorMean.ErrorFourier
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
+public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
+public import QICLean.Representation.Coherent.SphereMeasure
+public import QICLean.Channel.OperatorMean.ErrorFourier
 
 /-!
 # The Fourier–coherent integral at the old leaf of a history
@@ -59,6 +61,8 @@ No continuity in the interpolation parameter is asserted.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder Matrix.Norms.L2Operator
 open Matrix MeasureTheory Set

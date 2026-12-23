@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteChoi
-import QICLean.Circuit.Core.TensorRight
-import QICLean.Circuit.Model.Distillation
+module
+
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Circuit.Core.TensorRight
+public import QICLean.Circuit.Model.Distillation
 
 /-!
 # Bipartite adaptive circuit combinators
@@ -26,6 +28,8 @@ This module develops party-major combinators for finite-round bipartite LOCC cir
   `QuantumCircuit.branchMap_bipartiteTensorRight` — embedding a bipartite circuit on the left
   factor alongside idle local spectator registers.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody QuantumInfo
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
@@ -227,7 +231,8 @@ theorem toSeparableOperation_map_bipartiteOnsiteLayer_append {X Y Xm Ym Xout You
       ((KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ)) fun q ↦ ?_
   rw [partyKraus_bipartiteOnsiteLayer_false, partyKraus_bipartiteOnsiteLayer_true]
 
-private def equivKrausFamily {α β : Type} [DecidableEq β] (e : α ≃ β) : KrausFamily α β :=
+/-- The Kraus family with one operator, the permutation matrix of the bijection `e`. -/
+def equivKrausFamily {α β : Type} [DecidableEq β] (e : α ≃ β) : KrausFamily α β :=
   KrausFamily.single ((1 : Matrix β β ℂ).submatrix id e)
 
 private theorem isTP_equivKrausFamily {α β : Type}
@@ -280,7 +285,9 @@ theorem toSeparableOperation_map_bipartiteReindexCircuit {A B A' B' : Type}
     Matrix.one_mul, Matrix.submatrix_mul_equiv, Matrix.mul_one]
   rfl
 
-private def splitProdBasisCircuit (A B C D : Type)
+/-- The circuit with identity gates that reads the basis `(A × C, B × D)` of the two parties as the
+product of the bases `(A, B)` and `(C, D)`. -/
+def splitProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
     Circuit (Geometry.sites Bool) KrausGate
@@ -290,7 +297,9 @@ private def splitProdBasisCircuit (A B C D : Type)
     | false => KrausFamily.single (1 : Matrix (A × C) (A × C) ℂ)
     | true => KrausFamily.single (1 : Matrix (B × D) (B × D) ℂ))
 
-private def mergeProdBasisCircuit (A B C D : Type)
+/-- The circuit with identity gates that reads the product of the bases `(A, B)` and `(C, D)` of the
+two parties as the basis `(A × C, B × D)`. -/
+def mergeProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
     Circuit (Geometry.sites Bool) KrausGate

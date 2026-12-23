@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
-import QICLean.Channel.Schmidt.Decomposition
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
+public import QICLean.Channel.Schmidt.Decomposition
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Stabilization of trace-norm tests on density inputs
@@ -22,6 +25,8 @@ The pure-state and Schmidt-frame argument is the density-input part of
 Watrous, *The Theory of Quantum Information*, Section 3.3.2 and
 Theorem 3.51.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators InnerProductSpace ComplexOrder
 

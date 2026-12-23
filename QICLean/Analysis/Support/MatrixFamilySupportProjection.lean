@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Joint column supports of finite matrix families
@@ -35,6 +37,8 @@ positive-dimensional isometric parametrization of its joint column support.
   positive-dimensional isometric parametrization for a nonzero `Fin`-indexed
   family.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

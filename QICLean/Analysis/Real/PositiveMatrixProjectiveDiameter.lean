@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Hilbert projective diameter of a nonnegative rectangular matrix
@@ -16,6 +18,8 @@ For general nonnegative matrices the diameter is the supremum of distances
 between nonzero columns, and is finite exactly when those columns have the
 same support.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ENNReal Matrix
 

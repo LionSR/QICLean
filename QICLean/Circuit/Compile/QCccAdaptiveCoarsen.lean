@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveObstruction
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveObstruction
 
 /-!
 # Depth-zero `QCcc` coarsening and sublist-permutation counting
@@ -32,6 +34,8 @@ sublist-permutation upper bound:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker

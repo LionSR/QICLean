@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # A power against a decaying exponential
@@ -45,6 +47,8 @@ state beyond the `k` largest ones.
 
 Moved from TNLean, `TNLean/MPS/Tensor/InjectivityCutoff.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Real
 open scoped Nat

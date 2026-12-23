@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 
 /-!
 # Complex spectral functions of Hermitian matrices are basis independent
@@ -22,6 +24,8 @@ eigenbasis of `cfc h A`, is `spectralFun U (g ∘ h ∘ λ)` in the eigenbasis o
 * `Matrix.IsHermitian.spectralFun_cfc_comp`.
 * `Matrix.IsHermitian.cfc_affine`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

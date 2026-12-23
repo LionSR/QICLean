@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.SchurWeyl.ExteriorPieri
-import QICLean.Representation.SchurWeyl.WeylDimension
+module
+
+public import QICLean.Representation.SchurWeyl.ExteriorPieri
+public import QICLean.Representation.SchurWeyl.WeylDimension
 
 /-!
 # The Weyl character formula for the multiplicity spaces
@@ -41,6 +43,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `TensorPower.alternant_mul_glChar` — **the Weyl character formula**.
 * `TensorPower.trace_labelProj_mul_tensorPow` — `Tr(π^λ diag(y)^{⊗k}) = d_λ χ_λ(y)`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 

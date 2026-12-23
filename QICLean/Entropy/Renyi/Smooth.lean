@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Renyi.VonNeumannBound
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Infimal smoothing of Rényi entropy
@@ -23,6 +25,8 @@ of rank. Those attainment results are not proved in this module. The witness
 lemmas require neither attainment nor a common smoothing state for distinct
 matrices.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 open Matrix

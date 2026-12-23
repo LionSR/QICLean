@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Insertion
-import QICLean.Probability.PoissonWord.Partition
+module
+
+public import QICLean.Probability.PoissonWord.Insertion
+public import QICLean.Probability.PoissonWord.Partition
 
 /-!
 # Occupation of retained prefixes at marked letters
@@ -19,6 +21,8 @@ The prefix-sensitive operator telescope and spatial defect estimates remain
 separate inputs; no clock path, propagation, or spatial omission bound is
 constructed here.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal

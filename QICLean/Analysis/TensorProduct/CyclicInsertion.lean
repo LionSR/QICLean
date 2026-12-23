@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import QICLean.Init.Irreducible
 
 /-!
 # Cyclic insertion into a stack of copies of a unit vector
@@ -62,6 +66,8 @@ factorization through `(ℂ^{α × β})^{⊗ κ} ≅ (ℂ^α)^{⊗ κ} ⊗ (ℂ^
 
 Moved from TNLean, `TNLean/Algebra/CyclicInsertion.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 

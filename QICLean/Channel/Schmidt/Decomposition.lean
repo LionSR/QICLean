@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schmidt.Rank
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Analysis.TensorProduct.ProductSource
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Analysis.TensorProduct.ProductSource
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # Schmidt decomposition of bipartite vectors (Wolf Chapter 1, Proposition 1.1)
@@ -67,6 +70,8 @@ lines 627–692 (at line 672).
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1,
   Proposition 1.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section Decomposition
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.RectangleColumns
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Fin.Rev
+module
+
+public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.Fin.Rev
 
 /-!
 # The snake order of a rectangle
@@ -45,6 +47,8 @@ All statements hold for empty rectangles, for one site, and for `k` beyond the n
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, Section 1, the comparison of the square grid with a chain.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Convexity.LoewnerTheorem
-import QICLean.Channel.Convexity.OperatorPerspective
+module
+
+public import QICLean.Channel.Convexity.LoewnerTheorem
+public import QICLean.Channel.Convexity.OperatorPerspective
 
 /-!
 # Integral representation of operator-convex functions on `[0, ∞)` (Wolf, Theorem 5.8)
@@ -62,6 +64,8 @@ characterization is `Matrix.isOperatorConvexOn_Ici_iff_integral_representation` 
 * F. Hansen and G. K. Pedersen, *Jensen's inequality for operators and Löwner's theorem*,
   Math. Ann. 258 (1982), 229–241.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory Metric Real Set Topology
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal NNReal

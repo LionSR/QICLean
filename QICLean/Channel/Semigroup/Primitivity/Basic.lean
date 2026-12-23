@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.Basic
-import QICLean.Channel.Semigroup.Kernel
-import Mathlib.Analysis.Real.Pi.Irrational
+module
+
+public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Channel.Semigroup.Kernel
+public import Mathlib.Analysis.Real.Pi.Irrational
 
 /-!
 # Quantum dynamical semigroups
@@ -23,6 +25,8 @@ These are the first ingredients of Wolf Proposition 7.5, proved in `MainTheorem.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder TNOperatorSpace
 open Matrix

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Semigroup.Basic
+module
+
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Semigroup.Basic
 
 /-!
 # Spectral mapping for exponential semigroups
@@ -25,6 +27,8 @@ fixed eigenvalue of an exponential.
 The second statement records the multiplicity information used in Wolf
 Chapter 7, Proposition 7.5, lines 279--280.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator
 open Matrix

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Complete positivity from positivity, commutative side (Wolf Proposition 1.6)
@@ -57,6 +59,8 @@ since `M_D(ℂ)` itself is commutative only for `D ≤ 1`. Documented in
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 1.6]
   [Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

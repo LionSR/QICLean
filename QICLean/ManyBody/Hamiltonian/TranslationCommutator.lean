@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
-import QICLean.ManyBody.Hamiltonian.Translation
-import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
-import Mathlib.Analysis.Polynomial.MahlerMeasure
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.Analysis.Normed.Operator.LinearIsometry
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Mul
+module
+
+public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
+public import QICLean.ManyBody.Hamiltonian.Translation
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import Mathlib.Analysis.Polynomial.MahlerMeasure
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Mul
 
 /-!
 # Low-energy commutators of translation-invariant interactions
@@ -46,6 +48,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/TranslationFiniteOrbit.lean`,
 `TranslationSupercellTruncated.lean`. Changes as in `Translation`; the definition `truncatedTerm`
 is replaced by its expression.
 -/
+
+@[expose] public section
 
 section FiniteOrbit
 

@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Character.Twirl
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import QICLean.Representation.Character.SemiRegular
-import QICLean.Representation.Character.TensorProduct
+module
+
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Representation.Character.SemiRegular
+public import QICLean.Representation.Character.TensorProduct
+public import QICLean.Representation.Character.Twirl
 
 /-!
 # Semi-regularity and faithful group-algebra actions
@@ -43,6 +46,8 @@ Moved from TNLean, `TNLean/Algebra/SemiRegularGroupAlgebra.lean` at commit `49b7
 Moved from TNLean, `TNLean/Algebra/SemiRegularTensorFactor.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Module LinearMap
 open scoped BigOperators

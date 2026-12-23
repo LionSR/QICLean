@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Entropy.MutualInformation.ProductMarginals
-import QICLean.ManyBody.Sites.ThreeRegion.Birth
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.MutualInformation.ProductMarginals
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
 
 /-!
 # Purification splitting for finite regions
@@ -27,6 +29,8 @@ Uhlmann's purification-overlap theorem through `PurificationSplitting`.
 
 These proofs were written independently; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

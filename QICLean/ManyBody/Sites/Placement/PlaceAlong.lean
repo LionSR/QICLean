@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Sites.RegionUnion
+public import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # Placement along an injection of sites
@@ -63,6 +66,8 @@ restate those on `siteOp` of `TNLean/Circuit/SiteOperators.lean` at the same com
 (Apache-2.0), with `ManyBody.placeAt` in place of `siteOp` and any finite basis at each site in
 place of one common dimension.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

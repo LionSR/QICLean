@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Ordered intervals of rectangular channels
@@ -16,6 +18,8 @@ spaces. The empty interval is the identity on its actual endpoint space.
 
 * Wolf, *Quantum Channels & Operations*, Chapter 2, composition of quantum channels.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

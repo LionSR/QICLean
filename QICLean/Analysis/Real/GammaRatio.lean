@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.MeasureTheory.Function.JacobianOneDim
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-!
 # Wendel's inequalities for ratios of Gamma values
@@ -28,6 +30,8 @@ lines 410–413: "Gamma ratios give `r_{λ,i} ≍ ((l_i + 1)/k)^t`").
 * `Real.integrableOn_rpow_mul_one_add_rpow`, `Real.integral_rpow_mul_one_add_rpow`: the Beta
   integral on the half-line.
 -/
+
+@[expose] public section
 
 section GammaRatio
 

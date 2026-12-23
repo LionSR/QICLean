@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.LinearAlgebra.Basis.Prod
-import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.LinearAlgebra.Basis.Prod
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 
 /-!
 # Compressions to subspaces and spectral splits
@@ -24,6 +26,8 @@ This file works with an arbitrary closed subspace of an inner product space.
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisRefinement.lean` and
 `LowEnergyBasisSpectralSplit.lean`. Changes: namespace `LowEnergyBasis`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.InnerProductSpace.Trace
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Convex trace functions on Hermitian spectral domains
@@ -23,6 +25,8 @@ domain membership and the trace bound.
 
 Source: `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 1081–1088.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Finset

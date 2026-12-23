@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.RecurrenceAmplification
-import QICLean.Channel.Entanglement.MaxEntangledOverlap
-import QICLean.Channel.Entanglement.SeparableOperationTensor
-import QICLean.Channel.Entanglement.LocalTensorCopies
+module
+
+public import QICLean.Analysis.Real.RecurrenceAmplification
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+public import QICLean.Channel.Entanglement.SeparableOperationTensor
+public import QICLean.Channel.Entanglement.LocalTensorCopies
 
 /-!
 # Explicit finite twirl and two-qubit recurrence amplification
@@ -28,6 +30,8 @@ oddParityLocalᴴ * oddParityLocal = 1`), so that both the twirl and the parity 
 directly to trace-preserving finite-round LOCC instruments in
 `QICLean.Circuit.Model.OperationalDistillability`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder

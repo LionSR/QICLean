@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.MarkedStar
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+module
+
+public import QICLean.ManyBody.Replica.Symbol.MarkedStar
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # Powers of one-copy marginals
@@ -39,6 +41,8 @@ file proves those one-copy estimates.
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 620–625 and 813–826.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 open scoped Kronecker Matrix.Norms.L2Operator InnerProductSpace ComplexOrder

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Gate.ExactSubspaceAmplification
-import QICLean.Circuit.Protocol.ZeroRegister.Selected
+module
+
+public import QICLean.Circuit.Gate.ExactSubspaceAmplification
+public import QICLean.Circuit.Protocol.ZeroRegister.Selected
 
 /-!
 # The projection onto configurations with zero flags
@@ -37,6 +39,8 @@ reflection about the range is not restated here.
 * `QuantumCircuit.selectedZeroRegisterLogical_eq_subspaceReflection` — the selected-flags
   reflection is the reflection about the range.
 -/
+
+@[expose] public section
 
 open Matrix
 

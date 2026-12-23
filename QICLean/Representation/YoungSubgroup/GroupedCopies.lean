@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.JointIsotypic
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.NoncommCoprod
-import Mathlib.GroupTheory.Perm.Fin
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.Permutation.JointIsotypic
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.NoncommCoprod
+public import Mathlib.GroupTheory.Perm.Fin
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # Labels of grouped copies
@@ -32,6 +34,8 @@ nonzero.
 * `TensorPower.groupedCopies_dim` — **Lemma 6.1(4)** for the copy permutations.
 * `TensorPower.groupHom₂_labelProj_dim_le`: dimensions of labels occurring on the bad copies.
 -/
+
+@[expose] public section
 
 section GroupedCopies
 

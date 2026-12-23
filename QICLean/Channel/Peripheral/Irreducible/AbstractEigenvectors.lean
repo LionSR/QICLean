@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 
 /-!
 # Peripheral eigenvectors of irreducible positive unital Schwarz maps
@@ -31,6 +33,8 @@ It also contains the following results.
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6, local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 756--803.
 -/
+
+@[expose] public section
 
 section CyclicProjections
 

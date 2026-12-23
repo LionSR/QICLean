@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.ChoiCertificate
-import QICLean.Channel.Entanglement.SeparableOperationPreservation
+module
+
+public import QICLean.Channel.Entanglement.ChoiCertificate
+public import QICLean.Channel.Entanglement.SeparableOperationPreservation
 
 /-!
 # Bipartite Choi–Jamiołkowski isomorphism and local Bell-contraction implementation
@@ -52,6 +54,8 @@ that `Matrix.IsSeparable`, `Matrix.IsPPT`, and `Matrix.IsDecomposableWitness` ap
   `QuantumInfo.bellFilterFin_bipartiteTensorFin_bipartiteChoiFin` — local Bell-projection
   implementation `(P_A ⊗ P_B) (ρ ⊠ E_Φ) (P_A ⊗ P_B)ᴴ = Φ(ρ)` (CDKL Eq. (6) / KLC Eq. (B3)).
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

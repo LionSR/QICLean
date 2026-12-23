@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Gaussian.Basic
-import Mathlib.Probability.Moments.Basic
+module
+
+public import QICLean.Probability.Gaussian.Basic
+public import Mathlib.Probability.Moments.Basic
 
 /-!
 # The lower tail of a complex Gaussian coordinate ratio
@@ -43,6 +45,8 @@ and `a = s / (2 q)`. Markov's inequality for `exp (-Z / 2)` bounds its probabili
 the standard Gaussian measure. Each factor `u = (1 + w_i / 2)⁻¹` satisfies `u ≤ exp (u - 1)`,
 and the resulting exponent is at most `-s / 16` by a polynomial inequality valid for `s ≤ q`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Real
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticDiag
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticDiag
 
 /-!
 # Separated Case B1 and complete \(C_4\) closure for the \((8, 4)\) biquadratic branch
@@ -37,6 +39,8 @@ The use of these results for zero-error capacities is described in
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

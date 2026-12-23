@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.ProjectedPositiveEnergy
-import QICLean.Spectral.Eigenvalue.RitzCompression
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Extraction of a low-energy window from a close candidate space
@@ -34,6 +36,8 @@ Theorem `t:alg1`, lines 1811–1817, for the window of Theorem `t:alg2`, lines 1
   subspace is close to the target in both directions.
 * `Matrix.window_extraction_of_isCloseTo`: the extraction of the window.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

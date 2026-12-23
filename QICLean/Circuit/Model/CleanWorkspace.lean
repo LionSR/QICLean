@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import QICLean.Circuit.Model.Unitary
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # Unitary implementations with a reusable initialized workspace
@@ -68,6 +70,8 @@ zero-register reflection is not carried here.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Interval/ColumnCoordinateTransport.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

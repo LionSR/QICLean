@@ -3,28 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Matrix.MatrixReindex
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Algebra.NonUnitalHom
+module
 
-
-
-
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Algebra.NonUnitalHom
 
 /-!
 # Trace pairing tools for finite matrix algebras
@@ -68,6 +66,8 @@ Moved from TNLean, `TNLean/MPS/Tensor/DirectSum/BoundaryDecomposition.lean`,
 `TNLean/MPS/Operator/Boundary/BoundaryDecompositionComparison.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

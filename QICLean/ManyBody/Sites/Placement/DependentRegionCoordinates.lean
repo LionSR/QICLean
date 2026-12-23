@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Sites.Cut
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.ManyBody.Sites.Placement.RegionPlacement
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Regional operators and marginals under local basis relabelling
@@ -30,6 +32,8 @@ statement is used.
   September 24, 2026, `03-patches.tex`, lines 68–99, commit
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 open scoped BigOperators Matrix

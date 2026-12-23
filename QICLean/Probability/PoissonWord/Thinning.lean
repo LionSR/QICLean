@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Word.FunctionalWordComparison
-import QICLean.Probability.PoissonWord.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Probability.Independence.Basic
+module
+
+public import QICLean.Algebra.Word.FunctionalWordComparison
+public import QICLean.Probability.PoissonWord.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # Independent thinning of Poissonized finite words
@@ -22,6 +24,8 @@ This is a supporting discrete characterization for the amplification source,
 at one fixed time. It does not construct event times, independent increments,
 or a process indexed by time.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal Nat
@@ -59,14 +63,15 @@ def thinningEvent (u : Word ι) (v : Word κ) : Set (Word (ι ⊕ κ)) :=
 /-- The actual words having a prescribed pair of filtered words. -/
 abbrev thinningFiber (u : Word ι) (v : Word κ) := ↥(thinningEvent u v)
 
-private noncomputable def thinningWords (u : Word ι) (v : Word κ) :
+/-- The finite set of words whose two filtered words are `u` and `v`. -/
+noncomputable def thinningWords (u : Word ι) (v : Word κ) :
     Finset (Word (ι ⊕ κ)) := by
   classical
   exact (TaggedInterleavings.taggedInterleavings
     (List.equivSigmaTuple.symm u) (List.equivSigmaTuple.symm v)).toFinset.map
       List.equivSigmaTuple.toEmbedding
 
-private lemma mem_thinningWords (u : Word ι) (v : Word κ) (w : Word (ι ⊕ κ)) :
+lemma mem_thinningWords (u : Word ι) (v : Word κ) (w : Word (ι ⊕ κ)) :
     w ∈ thinningWords u v ↔ w ∈ thinningEvent u v := by
   classical
   simp only [thinningWords, Finset.mem_map_equiv, List.mem_toFinset,

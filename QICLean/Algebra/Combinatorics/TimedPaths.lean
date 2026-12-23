@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Prod
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Counting chronologically labelled charge paths
@@ -21,6 +23,8 @@ backwards, starting at the tested endpoint.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 309–321, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

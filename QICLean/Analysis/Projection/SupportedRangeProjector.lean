@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Topology.Order.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Topology.Order.Basic
 
 /-!
 # Range projectors through a supported Gram inverse
@@ -35,6 +37,8 @@ the two files are merged; docstrings rewritten.
 * `ContinuousLinearMap.norm_starProjection_comp_sub_le_of_supported_factorization`
 * `ContinuousLinearMap.tendsto_norm_starProjection_comp_sub_zero_of_supported_factorizations`
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 namespace ContinuousLinearMap

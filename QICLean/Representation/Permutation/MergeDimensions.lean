@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.JointIsotypic
+module
+
+public import QICLean.Representation.Permutation.JointIsotypic
 
 /-!
 # Merging the labels of disjoint subsystems
@@ -28,6 +30,8 @@ under `π^ν` is a nonzero invariant subspace of the `ν`-isotypic component.
 Both inequalities for disjoint subsystems of a tensor power, `TensorPower.merge_dim_le`, are
 stated with the merge moment.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Module
 

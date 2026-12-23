@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.LayerDual
-import QICLean.Circuit.Core.Parallel
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.Product.ProductFamily
+module
+
+public import QICLean.Circuit.Core.LayerDual
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Product.ProductFamily
 
 /-!
 # Coarsening a layer along blocks of sites
@@ -34,6 +36,8 @@ entries.
 * `QuantumCircuit.Layer.exists_coarsen` — a layer whose cells have disjoint covering cells is a
   layer on the blocks.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -78,7 +82,7 @@ omit [Fintype S] [Fintype S'] [DecidableEq S'] [∀ s, Fintype (X s)] [∀ s, De
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
 include hL in
 /-- The covering cells of the cells of the layer are pairwise disjoint. -/
-private theorem pairwiseDisjoint_image_cover :
+theorem pairwiseDisjoint_image_cover :
     ((L.cells.image cover : Finset Γ'.Cell) : Set Γ'.Cell).PairwiseDisjoint Γ'.cell := by
   intro c₁ hc₁ c₂ hc₂ hne
   obtain ⟨b₁, hb₁, rfl⟩ := Finset.mem_image.mp hc₁
@@ -87,13 +91,13 @@ private theorem pairwiseDisjoint_image_cover :
 
 /-- The blocks of the coarse layer: its covering cells and the blocks met by none of them,
 described by a layer with these cells and identity gates. -/
-private abbrev skeleton : Layer Γ' KrausGate (fun _ ↦ PUnit) (fun _ ↦ PUnit) :=
+abbrev skeleton : Layer Γ' KrausGate (fun _ ↦ PUnit) (fun _ ↦ PUnit) :=
   ofCells (L.cells.image cover) (pairwiseDisjoint_image_cover cover L hL)
     fun _ ↦ KrausFamily.single 1
 
 /-- The block of the coarse layer receiving a block of the layer: the covering cell of a cell,
 and the coarse block containing the block of a remaining site. -/
-private noncomputable def coarseBlock : L.Block → (skeleton cover L hL).Block
+noncomputable def coarseBlock : L.Block → (skeleton cover L hL).Block
   | .inl b => .inl ⟨cover b, Finset.mem_image_of_mem cover b.property⟩
   | .inr v => (skeleton cover L hL).blockOf (f v)
 
@@ -119,19 +123,20 @@ private theorem coarseBlock_blockOf {v : S} {β' : (skeleton cover L hL).Block}
     ((skeleton cover L hL).blockOf_eq_of_mem hv)
 
 /-- The blocks of the layer received by a coarse block. -/
-private abbrev Fibre (β' : (skeleton cover L hL).Block) : Type :=
+abbrev Fibre (β' : (skeleton cover L hL).Block) : Type :=
   {β : L.Block // coarseBlock f cover L hL β = β'}
 
 /-- A configuration of the blocked system on a coarse block is a configuration on every block
 of the layer it receives. -/
-private noncomputable def fibreEquiv (Z : S → Type) (β' : (skeleton cover L hL).Block) :
+noncomputable def fibreEquiv (Z : S → Type) (β' : (skeleton cover L hL).Block) :
     RegionConfig (blockSystem f Z) ((skeleton cover L hL).region β') ≃
       ((β : Fibre f cover L hL β') → RegionConfig Z (L.region β.val)) where
   toFun z β v := z ⟨f v, by
     obtain ⟨β, rfl⟩ := β
     exact mem_region_coarseBlock f cover L hcover hL β v.property⟩ ⟨v, by simp⟩
-  invFun F s' w := F ⟨L.blockOf w, coarseBlock_blockOf f cover L hcover hL
-    (by rw [Finset.mem_singleton.mp (Finset.mem_filter.mp w.property).2]; exact s'.property)⟩
+  invFun F s' w := F ⟨L.blockOf w, by
+    exact coarseBlock_blockOf f cover L hcover hL
+      (by rw [Finset.mem_singleton.mp (Finset.mem_filter.mp w.property).2]; exact s'.property)⟩
     ⟨w, L.mem_region_blockOf w⟩
   left_inv z := by
     funext ⟨s', hs'⟩ ⟨w, hw⟩
@@ -148,7 +153,7 @@ private noncomputable def fibreEquiv (Z : S → Type) (β' : (skeleton cover L h
 
 /-- The family of the coarse layer on a coarse block: the product of the families of the
 layer on the blocks it receives. -/
-private noncomputable def coarseFamily (β' : (skeleton cover L hL).Block) :
+noncomputable def coarseFamily (β' : (skeleton cover L hL).Block) :
     KrausFamily (RegionConfig (blockSystem f X) ((skeleton cover L hL).region β'))
       (RegionConfig (blockSystem f Y) ((skeleton cover L hL).region β')) :=
   (prodFamily fun β : Fibre f cover L hL β' ↦
@@ -157,7 +162,7 @@ private noncomputable def coarseFamily (β' : (skeleton cover L hL).Block) :
     (fibreEquiv f cover L hcover hL X β') (fibreEquiv f cover L hcover hL Y β')
 
 /-- The configurations of a system on a single site. -/
-private def singletonEquiv (Z : S' → Type) (s : S') : Z s ≃ RegionConfig Z {s} :=
+def singletonEquiv (Z : S' → Type) (s : S') : Z s ≃ RegionConfig Z {s} :=
   letI : Unique {v // v ∈ ({s} : Finset S')} :=
     ⟨⟨⟨s, Finset.mem_singleton_self s⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)⟩
   (Equiv.piUnique fun v : {v // v ∈ ({s} : Finset S')} ↦ Z v).symm
@@ -179,7 +184,7 @@ noncomputable def coarsen : Layer Γ' KrausGate (blockSystem f X) (blockSystem f
 
 /-- A Kraus index of the coarse layer, as an index of the layer on every block received by
 every coarse block. -/
-private def toFibre (i' : (coarsen f cover L hcover hL).Index) :
+def toFibre (i' : (coarsen f cover L hcover hL).Index) :
     (β' : (skeleton cover L hL).Block) → (β : Fibre f cover L hL β') → L.BlockIndex β.val
   | .inl c => i'.1 c
   | .inr s => i'.2 s

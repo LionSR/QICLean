@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+module
+
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import QICLean.Init.Irreducible
 
 /-!
 # Power decay below spectral radius one
@@ -28,6 +31,8 @@ strictly below one converge to zero.  This follows from Gelfand's formula
 - `spectralRadius_lt_one_of_eigenvalues_lt_one`
 - `uniform_eigenvalue_gap_of_finite_lt_one`
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 

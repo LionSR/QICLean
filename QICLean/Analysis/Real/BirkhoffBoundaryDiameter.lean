@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConeDualRatios
-import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+module
+
+public import QICLean.Analysis.Order.ConeDualRatios
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 
 /-!
 # Finite projective diameter at the cone boundary
@@ -14,6 +16,8 @@ interior inputs also bounds distances between any two nonzero cone
 images. A closed dual test permits the passage to the boundary without
 assuming the images themselves are interior.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ENNReal Topology

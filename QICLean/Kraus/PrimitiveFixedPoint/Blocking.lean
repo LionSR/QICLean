@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+module
+
+public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 
 /-!
 # Primitive fixed points under blocking and relabelling
@@ -39,6 +41,8 @@ point $\rho$, rather than another representative of its ray.
 * J. I. Cirac, D. Pérez-García, N. Schuch, F. Verstraete, arXiv:1606.00608, Section 2.3
   and Appendix A.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix

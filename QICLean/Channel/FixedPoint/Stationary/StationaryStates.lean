@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Analysis.FixedPoint.DensityRetract
-import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Analysis.FixedPoint.DensityRetract
+public import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Stationary states for continuous positive trace-preserving maps
@@ -56,6 +58,8 @@ eigenvector of a positive linear map `E`.
 * [Evans–Høegh-Krohn, *Spectral properties of positive maps*, 1978][Evans1978Spectral]
 
 -/
+
+@[expose] public section
 
 section BrouwerDensityMatrices
 

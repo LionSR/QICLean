@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.ReducibleQDS.FixedDensity
-import QICLean.Channel.Semigroup.ReducibleQDS.GeneratorCompression
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+module
+
+public import QICLean.Channel.Semigroup.ReducibleQDS.FixedDensity
+public import QICLean.Channel.Semigroup.ReducibleQDS.GeneratorCompression
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 
 /-!
 # Reducibility Definition and Full Equivalence (Wolf Proposition 7.6)
@@ -13,6 +15,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 This file proves the generator-level characterization of invariant compressions
 and the full four-way equivalence of Wolf Proposition 7.6.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset

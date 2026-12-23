@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # A generic angle block for two orthogonal projections
@@ -17,6 +19,8 @@ lines 756–764. It does not assume that the projections commute.
 surrounding argument requires `Q`. This typographical correction is documented
 in `https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Semigroup.ReducibleQDS.Defs
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
 
 /-!
 # Generator-Level Compression Preservation (Wolf Proposition 7.6, (3) ↔ (4))
@@ -13,6 +16,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 This file proves that the semigroup-level invariant compression implies
 block-upper-triangular Lindblad form ((3) → (4)), and vice versa ((4) → (3)).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset
@@ -112,6 +117,17 @@ theorem hasBlockUpperTriangularLindblad_of_hasInvariantCompression
 
 /-! ## (4) → (3): Block-upper-triangular → invariant compression -/
 
+/-- If `AP = PAP` and `PB = PBP`, then `X ↦ A X B` preserves `P M_d P`. -/
+private lemma compress_mul_mul_eq {P A B : Mat} (hP : P * P = P) (hA : A * P = P * A * P)
+    (hB : P * B = P * B * P) (X : Mat) :
+    P * (A * (P * X * P) * B) * P = A * (P * X * P) * B := by
+  have h : A * (P * X * P) * B = P * A * P * X * (P * B * P) := by
+    rw [← hA, ← hB]
+    simp only [Matrix.mul_assoc]
+  have h1 : P * (P * A * P * X * (P * B * P)) = P * A * P * X * (P * B * P) := by
+    simp only [← Matrix.mul_assoc, hP]
+  rw [h, h1, Matrix.mul_assoc _ (P * B * P) P, Matrix.mul_assoc (P * B) P P, hP]
+
 /-- **Algebraic core**: If `(1-P)LⱼP = 0` for all `j` and `(1-P)κP = 0`,
 then `L` maps the compressed algebra `P M_d P` into itself. -/
 theorem generator_preserves_compression_of_blockUpperTriangular
@@ -128,24 +144,24 @@ theorem generator_preserves_compression_of_blockUpperTriangular
     simpa only [conjTranspose_mul, hP.1.eq, Matrix.mul_assoc] using
       congrArg conjTranspose (hright hA)
   have hone : P * 1 = P * 1 * P := by rw [mul_one, hP.2]
-  have hcorner {A B X : Mat} (hA : A * P = P * A * P) (hB : P * B = P * B * P) :
-      P * (A * (P * X * P) * B) * P = A * (P * X * P) * B := by
-    have h : A * (P * X * P) * B = P * A * P * X * (P * B * P) := by
-      rw [← hA, ← hB]
-      simp only [Matrix.mul_assoc]
-    have h1 : P * (P * A * P * X * (P * B * P)) = P * A * P * X * (P * B * P) := by
-      simp only [← Matrix.mul_assoc, hP.2]
-    rw [h, h1, Matrix.mul_assoc _ (P * B * P) P, Matrix.mul_assoc (P * B) P P, hP.2]
   intro X
-  rw [F.toLinearMap_eq_generatorDecomp]
   let W : Submodule ℂ Mat :=
     LinearMap.eqLocus ((LinearMap.mulRight ℂ P).comp (LinearMap.mulLeft ℂ P)) .id
-  refine W.sub_mem (W.sub_mem (W.sum_mem fun j _ ↦ hcorner (hright (hL_block j))
-    (hleft (hL_block j))) ?_) ?_
-  · have h := hcorner (X := X) (hright hκ_block) hone
+  have hW {Y : Mat} (hY : P * Y * P = Y) : Y ∈ W := hY
+  have h₁ : F.toGeneratorDecomp.φ (P * X * P) ∈ W := by
+    have h (j : Fin F.r) : F.L j * (P * X * P) * (F.L j)ᴴ ∈ W :=
+      hW (compress_mul_mul_eq hP.2 (hright (hL_block j)) (hleft (hL_block j)) X)
+    change Kraus.mapLM F.L (P * X * P) ∈ W
+    rw [Kraus.mapLM_apply]
+    exact W.sum_mem fun j _ ↦ h j
+  have h₂ : F.toGeneratorDecomp.κ * (P * X * P) ∈ W := hW <| by
+    have h := compress_mul_mul_eq hP.2 (hright hκ_block) hone X
     rwa [mul_one] at h
-  · have h := hcorner (X := X) (A := 1) (by rw [one_mul, mul_one, hP.2]) (hleft hκ_block)
+  have h₃ : P * X * P * F.toGeneratorDecomp.κᴴ ∈ W := hW <| by
+    have h := compress_mul_mul_eq (A := 1) hP.2 (by rw [one_mul, mul_one, hP.2]) (hleft hκ_block) X
     rwa [one_mul] at h
+  rw [F.toLinearMap_eq_generatorDecomp, GeneratorDecomp.toLinearMap_apply]
+  exact W.sub_mem (W.sub_mem h₁ h₂) h₃
 
 /-- **Exp-semigroup invariance from generator invariance**: If `L` preserves
 the compressed algebra `P M_d P`, then so does `exp(tL)` for all `t ≥ 0`. -/

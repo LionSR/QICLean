@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+module
+
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 
 /-!
 # Nonzero Trace Product at Bounded Word Length (Lemma 1)
@@ -38,6 +40,8 @@ linearly independent, `dim(S₁(K)) = d` and the bounds coincide.
   inequality*, arXiv:0909.5347](https://arxiv.org/abs/0909.5347),
   Lemma 1
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

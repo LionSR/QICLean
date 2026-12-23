@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 
 /-!
 # Support projections of finite Hermitian matrices
@@ -33,6 +35,8 @@ are specializations of that construction.
 * `Matrix.PosSemidef.supportProj_sq_eq_supportProj`: `A * A` and `A` share a
   support projection.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

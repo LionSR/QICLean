@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
-import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
-import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
-import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
+public import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
 
 /-!
 # The corrected and crossing sources as free inputs
@@ -35,6 +37,8 @@ vector is supplied.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 409–434.
 -/
+
+@[expose] public section
 
 noncomputable section
 

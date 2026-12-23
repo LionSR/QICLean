@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # An interlaced Sylvester counterexample in the operator norm
@@ -24,11 +26,14 @@ cross-spectrum separation and both operator norms exactly.
 * `Matrix.InterlacedSylvester.counterexample`: exact failure at separation two.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.L2Operator
 
 namespace Matrix.InterlacedSylvester
 
-private noncomputable def s : ℂ := (Real.sqrt 15 : ℝ)
+/-- The number `√15`. -/
+noncomputable def s : ℂ := (Real.sqrt 15 : ℝ)
 
 private theorem s_sq : s ^ 2 = 15 := by
   rw [s, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 15)]

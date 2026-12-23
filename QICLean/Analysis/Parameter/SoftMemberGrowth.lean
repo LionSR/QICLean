@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.SoftFamilyCalibration
+module
+
+public import QICLean.Analysis.Parameter.SoftFamilyCalibration
 
 /-! # Scalar order estimates for the calibrated soft family
 
@@ -12,6 +14,8 @@ The nested logarithm in its numerator can be bounded by ordinary logarithms of
 the heat weight and error budget. For fixed local dimension and positive width
 coefficient, the resulting scalar size and bond dimension ceilings have logarithms
 of degree at most 36 and 104 in one plus the logarithm of the length. -/
+
+@[expose] public section
 
 namespace Real
 

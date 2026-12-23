@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Matrix.PEquiv
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
+module
+
+public import Mathlib.Data.Matrix.PEquiv
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # Kronecker products, relabellings and the `L²` operator norm
@@ -37,6 +39,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixKroneckerContraction.lean` at commit
 `49b78ed821` (Apache-2.0).
 * `Matrix.norm_reindex_mulVec_sub`: distances of images under a change of coordinates.
 -/
+
+@[expose] public section
 
 section MatrixKroneckerContraction
 

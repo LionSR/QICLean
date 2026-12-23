@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Topology.Order.IntermediateValue
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Numerical range of a complex matrix
@@ -18,6 +21,8 @@ Consequently every expectation on a density matrix is already a pure-state
 expectation, even for a nonnormal matrix.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexConjugate ComplexOrder InnerProductSpace
 
 namespace Matrix
@@ -25,7 +30,7 @@ namespace Matrix
 variable {d : ℕ}
 
 /-- The expectation pairing with separate bra and ket vectors. -/
-private def expectationPair (A : Matrix (Fin d) (Fin d) ℂ)
+def expectationPair (A : Matrix (Fin d) (Fin d) ℂ)
     (u v : Fin d → ℂ) : ℂ :=
   star u ⬝ᵥ A *ᵥ v
 

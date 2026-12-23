@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import QICLean.Init.Irreducible
 
 /-!
 # Contractions and tensor products of inner product spaces
@@ -23,6 +27,8 @@ The rescaling of an operator close to a contraction is in
 Moved from TNLean, `TNLean/Algebra/TensorProductContraction.lean` at commit
 `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 

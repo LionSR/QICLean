@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MovementEstimate
+module
+
+public import QICLean.Entropy.Conditional.MovementEstimate
 
 /-!
 # Conditional logarithmic moments
@@ -35,6 +37,8 @@ applies the common filtered Gram estimate in
 extracted from the corresponding argument in the same upstream revision,
 `lean/OAI/MathematicalPhysics/PEPSMove/Optimizer.lean`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

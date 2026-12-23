@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import Mathlib.Basic.ENNReal.Real
+module
+
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import Mathlib.Basic.ENNReal.Real
 
 /-!
 # Uniform scalar schedules for finite interval resampling
@@ -20,6 +22,8 @@ sampling success nor a running-time estimate.
 bootstrap failure from `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 It is not asserted to be the printed logarithmic threshold.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

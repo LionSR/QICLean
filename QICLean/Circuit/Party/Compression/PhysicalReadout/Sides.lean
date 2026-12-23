@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Circuit.Party.Syntax.OwnerMap
+module
+
+public import QICLean.Circuit.Party.Original.Density
+public import QICLean.Circuit.Party.Syntax.OwnerMap
 
 /-!
 # The two sides of an affected set of parties
@@ -38,6 +40,8 @@ physical configuration and the configuration of its discarded registers
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–151, 342–381 and 409–450.
 -/
+
+@[expose] public section
 
 noncomputable section
 

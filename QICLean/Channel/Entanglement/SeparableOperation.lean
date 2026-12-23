@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Channel.KrausMap.KrausFamily
 
 /-!
 # Finite product-Kraus operations
@@ -23,6 +25,8 @@ output is not asserted to be a probability.
 The input and output coordinates are party-major product bases. No identification with
 LOCC (finite-round or otherwise) is made here.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

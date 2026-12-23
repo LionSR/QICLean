@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.CommutantDimension
+module
+
+public import QICLean.Representation.Permutation.CommutantDimension
 
 /-!
 # Operators on single copies and tensor powers
@@ -22,6 +24,8 @@ with their entries, products and adjoints. Tensor powers commute with the copy p
 * `TensorPower.commute_permOp_copyPerm_tensorPow` — tensor powers commute with the copy
   permutations.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

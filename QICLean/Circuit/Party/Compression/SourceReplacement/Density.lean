@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # Source-replaced densities of a source circuit
@@ -59,6 +61,8 @@ and output coordinates are configurations; the physical and discarded memories a
 a readout matrix `K : Matrix (Phys × Env) (Config Y) ℂ` instead of orthonormal bases of two
 register lists.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate Kronecker

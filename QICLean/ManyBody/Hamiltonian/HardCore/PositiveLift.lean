@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Positive quadratic lifting of a one-particle coefficient matrix
@@ -36,6 +38,8 @@ namespace `ManyBody.HardCore` in place of `TNLean.Lattice.TreeBasisCounterexampl
 * `ManyBody.HardCore.posSemidef_quadraticLift` — the lifting preserves positivity.
 * `ManyBody.HardCore.quadraticLift_gap` — a one-particle gap lifts to a many-body inequality.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator

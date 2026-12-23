@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Diamond
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Data.Int.Interval
-import QICLean.ManyBody.Sites.GraphBoundary
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Diamond
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Data.Int.Interval
+public import QICLean.ManyBody.Sites.GraphBoundary
 
 /-!
 # Finite domains of the square lattice
@@ -65,6 +67,8 @@ Changes: the first was `latticeL1Distance_le_one_of_domainGraph_adj` in `TNLean.
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, `02-information.tex`, lines 416–424 and 498–564.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

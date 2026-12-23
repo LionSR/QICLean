@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.SampleCount
-import Mathlib.MeasureTheory.Integral.Average
+module
+
+public import QICLean.Analysis.Real.SampleCount
+public import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Sampling bounds for finite correction expansions
@@ -28,6 +30,8 @@ No OpenAI Lean source is copied or adapted.
 
 Assisted-by: OpenAI Codex.
 -/
+
+@[expose] public section
 
 noncomputable section
 

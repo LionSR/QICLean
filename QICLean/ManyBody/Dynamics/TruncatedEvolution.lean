@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.GateIncidence
-import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.ManyBody.Sites.Placement.Basic
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import QICLean.Algebra.Combinatorics.GateIncidence
+public import QICLean.ManyBody.Dynamics.GraphPropagation
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Comparison of Hamiltonian evolutions
@@ -28,6 +30,8 @@ sites of `L` lying in a crossing term, a bound independent of the sites outside 
 * `ManyBody.norm_heisenbergEvolution_sub_spatial_truncation_le_boundary` — the boundary form.
 * `ManyBody.Interaction.sum_norm_term_crossing_le` — the total norm of the crossing terms.
 -/
+
+@[expose] public section
 
 open NormedSpace Matrix
 open scoped Matrix.Norms.L2Operator

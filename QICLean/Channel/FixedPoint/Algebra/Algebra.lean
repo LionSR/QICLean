@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Schwarz.Basic
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Adjoint fixed-point algebra and Kraus commutant
@@ -28,6 +30,8 @@ fixed-point algebra for Wolf Theorem 6.12 lives in
   the commutant with the Kraus operators and their adjoints is the largest
   `*`-subalgebra contained in the fixed-point set of the adjoint map.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex

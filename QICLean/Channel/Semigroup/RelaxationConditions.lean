@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.KossakowskiRank
-import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
+module
+
+public import QICLean.Channel.Semigroup.KossakowskiRank
+public import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
 
 /-!
 # Wolf Corollary 7.2 — Sufficient conditions for non-reducibility
@@ -19,6 +21,8 @@ The conversion from each algebraic hypothesis to
 (`*_implies_no_blockUpperTriangular`) so later files can use uniform
 non-reducibility consequences.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset Module

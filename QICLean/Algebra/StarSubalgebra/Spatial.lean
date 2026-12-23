@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.Algebra.Module.Submodule.Invariant
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.Algebra.Module.Submodule.Invariant
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # Orthogonal reducibility for a star-subalgebra of complex matrices
@@ -47,6 +49,8 @@ isotypic components, each component carries a tensor identification of the form
 a single unitary. That tensor identification and the unitary assembly are not
 formalized here; they remain the open steps towards Wolf Thm 6.14.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open scoped InnerProductSpace

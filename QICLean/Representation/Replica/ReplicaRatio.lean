@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Partition.ReplicaWeight
+module
+
+public import QICLean.Representation.Partition.ReplicaWeight
 
 /-!
 # Asymptotics of the marked replica ratio
@@ -29,6 +31,8 @@ The proof is written from the paper; no Lean source was adapted.
 * `Partition.exists_replicaRatio_bounds` — `C⁻¹ (l/k)^t ≤ r(k, l) ≤ C`.
 * `Partition.exists_abs_replicaRatio_sub_le` — `|r(k, l) - max((l - d)/k, 0)^t| ≤ C k^(-t)`.
 -/
+
+@[expose] public section
 
 open Real
 

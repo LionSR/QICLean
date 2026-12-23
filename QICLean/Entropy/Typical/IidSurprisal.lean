@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Channel.Schmidt.SurprisalMoment
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Probability.ProbabilityMassFunction.Integrals
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Probability.Moments.SubGaussian
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Probability.ProbabilityMassFunction.Integrals
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Probability.Moments.SubGaussian
 
 /-!
 # Concentration of the surprisal of independent copies
@@ -41,6 +43,8 @@ It also contains the following results.
   `Matrix.PosSemidef.re_trace_piKronecker_exp_centered_surprisal`: exact centered exponential
   moments of tensor-power densities.
 -/
+
+@[expose] public section
 
 section IidSurprisal
 

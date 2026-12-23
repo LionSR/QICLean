@@ -3,15 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Module.FinSpanOfFinrank
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
 # Matrix rank under scalar extension
@@ -29,6 +32,8 @@ This file proves rank invariance for finite matrices under scalar extension.
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Refinement/QubitRootRank.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix Module Submodule Set
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.SymplecticGroup
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # A four-dimensional symplectic congruence
@@ -24,6 +26,8 @@ at commit `49b78ed821` (Apache-2.0).
 Moved from TNLean, `TNLean/Algebra/OrthogonalSymplecticKroneckerDeterminant.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Kronecker
 

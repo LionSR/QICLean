@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # The coefficient matrix of a vector across a cut
@@ -65,6 +67,8 @@ with one local dimension or a predicate on the sites; the factorization lemma of
 * Schuch, Cirac, Pérez-García, *PEPS as ground states: degeneracy and topology*,
   arXiv:1001.3807, Corollary 6.10, lines 2074–2090 (local maps and the Schmidt rank).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder

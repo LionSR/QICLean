@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Dist
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.ConfigurationMap
-import QICLean.ManyBody.Sites.PairSwapPermutation
-import QICLean.ManyBody.Sites.ReplicaSwap
+module
+
+public import Mathlib.Data.Nat.Dist
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.ManyBody.Sites.PairSwapPermutation
+public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 
 /-!
 # Two copies of a chain Hamiltonian and their exchange on a region
@@ -54,6 +56,8 @@ supports for each boundary edge of `D`, with `N_R = 2 · 2^{2R}`, so
 * `ManyBody.ChainInteraction.partialSwap_boundary_spec` — the support and the norm of
   `F K Fᴴ - K`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator ComplexOrder

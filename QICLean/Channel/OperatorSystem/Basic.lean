@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Operator systems and complete positivity on operator systems
@@ -32,6 +34,8 @@ positivity. A `j × j` matrix over it is a family of bipartite matrices
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

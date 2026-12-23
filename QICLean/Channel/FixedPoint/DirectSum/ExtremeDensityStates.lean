@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Extreme
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Analysis.TraceInequality.TracePurity
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+module
+
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Analysis.Convex.Extreme
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Analysis.TraceInequality.TracePurity
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
 
 /-!
 # Convex-extreme density states in matrix algebras and finite direct sums
@@ -38,6 +40,8 @@ It therefore does not introduce a parallel block decomposition.
 * M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6,
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1641--1652.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Convex
 

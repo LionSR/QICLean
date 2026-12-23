@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.Basic
-import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
-import QICLean.Channel.LorentzNormalForm.Infimum
-import QICLean.Channel.LorentzNormalForm.InvertibleFilter
-import QICLean.Channel.LorentzNormalForm.LorentzFrame
-import QICLean.Channel.LorentzNormalForm.LorentzSVD
-import QICLean.Channel.LorentzNormalForm.NormalForm
-import QICLean.Channel.LorentzNormalForm.PauliBlockTruncation
-import QICLean.Channel.LorentzNormalForm.QubitClassification
-import QICLean.Channel.LorentzNormalForm.QubitNormalForm
-import QICLean.Channel.LorentzNormalForm.SpinorAction
-import QICLean.Channel.LorentzNormalForm.SpinorCover
-import QICLean.Channel.LorentzNormalForm.SpinorExponential
+module
+
+public import QICLean.Channel.LorentzNormalForm.Basic
+public import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
+public import QICLean.Channel.LorentzNormalForm.Infimum
+public import QICLean.Channel.LorentzNormalForm.InvertibleFilter
+public import QICLean.Channel.LorentzNormalForm.LorentzFrame
+public import QICLean.Channel.LorentzNormalForm.LorentzSVD
+public import QICLean.Channel.LorentzNormalForm.NormalForm
+public import QICLean.Channel.LorentzNormalForm.PauliBlockTruncation
+public import QICLean.Channel.LorentzNormalForm.QubitClassification
+public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import QICLean.Channel.LorentzNormalForm.SpinorAction
+public import QICLean.Channel.LorentzNormalForm.SpinorCover
+public import QICLean.Channel.LorentzNormalForm.SpinorExponential
 
 /-!
 # Lorentz normal form for quantum channels (Wolf Section 2.4, Propositions 2.8–2.11)

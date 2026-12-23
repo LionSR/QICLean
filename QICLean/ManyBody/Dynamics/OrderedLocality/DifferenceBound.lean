@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+module
+
+public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 
 /-!
 # Difference-operator locality bound (Kim, Section 4, Lemma 1)
@@ -20,6 +22,8 @@ of `ManyBody.orderedLocalitySup`:
 * `ManyBody.orderedNorm_differenceOp_le_locality` — **Lemma 1 (`lem:local`)** for any local
   operator supported on `Z ⊆ B ∪ C` of diameter at most `r_H`.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory NormedSpace Filter
 open scoped Matrix Matrix.Norms.L2Operator BigOperators Topology

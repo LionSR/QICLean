@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Word.TwoMarkerMiddleWords
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Prescribed middle factors of two-marker coefficients
@@ -39,6 +41,8 @@ Moved from TNLean, `TNLean/Algebra/TwoMarkerMiddleFactors.lean` at commit
 `QICLean.Algebra.Word.TwoMarkerMiddleWords` and placed matrix results in
 `namespace Matrix`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 open WordMultiplicity

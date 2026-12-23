@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 
 /-!
 # Gaussian filtering with an approximate ground energy
@@ -30,6 +32,8 @@ separate.
 * `GaussianFilter.gaussian_ground_amplitude_bounds`: the ground amplitude lies between
   `exp (-1/2)` and one.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace Matrix.Norms.L2Operator ComplexOrder NNReal

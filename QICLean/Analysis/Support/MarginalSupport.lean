@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # Marginal support lemma for tripartite density matrices
@@ -64,6 +66,8 @@ annihilates the marginal, so the core lemma applies to the lifted projection.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8
   (Distance Measures)][Wolf2012QChannels].
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix Finset

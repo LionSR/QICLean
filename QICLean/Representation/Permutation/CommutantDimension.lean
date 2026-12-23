@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Representation.Permutation.IsotypicDimension
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Representation.Permutation.IsotypicDimension
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # The commutant of a permutation representation and the multiplicity count
@@ -36,6 +38,8 @@ total multiplicity are polynomially bounded in `k` for fixed `q`.
   `PermutationRepresentation.exists_eq_sum_labelProj_of_commute`: operators central for a
   permutation action are central label functions.
 -/
+
+@[expose] public section
 
 section CommutantDimension
 

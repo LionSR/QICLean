@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Continuous functional calculus through the unital tensor embeddings
@@ -43,6 +45,8 @@ either depending on the other.
 * `Matrix.log_kronecker_posSemidef` — the support-correct logarithm of a
   Kronecker product of positive-semidefinite matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 

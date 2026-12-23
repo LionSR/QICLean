@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Weighted trace Hölder inequalities for commuting matrices
@@ -29,6 +31,8 @@ the observables. A zero weight and an empty ambient coordinate set are included.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

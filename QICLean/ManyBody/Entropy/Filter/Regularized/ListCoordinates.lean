@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
-import QICLean.ManyBody.Entropy.Filter.PatchStationarity
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.Optimization.DensitySimplex
-import QICLean.Analysis.Convexity.LiebOperatorIntegral
-import QICLean.Analysis.Real.LogClipping
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Entropy.Filter.PatchStationarity
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.Optimization.DensitySimplex
+public import QICLean.Analysis.Convexity.LiebOperatorIntegral
+public import QICLean.Analysis.Real.LogClipping
 
 /-!
 # Ordered patch outputs in canonical coordinates
@@ -57,6 +59,8 @@ states*, Proposition 4.1, `03-patches.tex`, `eq:patch-variational-problem`,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 section ShiftedDensityClippingModule
 

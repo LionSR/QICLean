@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.Basic
 
 /-!
 # Lorentz normal form: the qubit canonical-form predicates
@@ -29,6 +31,8 @@ classification theorem is proved in
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset

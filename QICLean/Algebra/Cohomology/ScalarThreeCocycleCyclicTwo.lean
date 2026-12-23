@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FinCases
-import QICLean.Algebra.Cohomology.LSymbol
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.FinCases
+public import QICLean.Algebra.Cohomology.LSymbol
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
 
 /-!
 # Scalar three-cocycles for Z₂
@@ -28,6 +30,8 @@ elements can carry a value other than one.
 * arXiv:2502.20257, Appendix `app:Z2`, lines 5327--5341.
 * arXiv:2405.00439, lines 1676--1778, equation `3cocycleeq` and the coboundary convention.
 -/
+
+@[expose] public section
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
 

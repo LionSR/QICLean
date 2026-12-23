@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Channel.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Rectangular Choi–Jamiolkowski representation of maps
@@ -67,6 +69,8 @@ Equal-dimension maps use `ChoiRectangular.choiMatrix` directly at `d = d'`.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2,
   Proposition 2.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset BigOperators

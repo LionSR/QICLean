@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # The spin-`½` double cover `SU(2) → SO(3)` — Euler-angle surjectivity
@@ -30,6 +32,8 @@ orthogonality, and `spinHalfCoverSO3` are proved in
 
 * RMP review (arXiv:2011.12127) around line 1159 (`A^i = σ^i`, on-site `SO(3)`)
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset

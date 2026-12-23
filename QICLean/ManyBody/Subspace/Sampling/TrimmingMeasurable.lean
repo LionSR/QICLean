@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
-import QICLean.Probability.Measurable.SpectralProjectionMeasurable
-import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+public import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
+public import QICLean.Probability.Measurable.SpectralProjectionMeasurable
 
 /-!
 # Borel measurability of collective trimming projections
@@ -23,6 +26,8 @@ It also contains the following results.
 * `Entropy.measurable_projectionMatrix_trimSubspace`: the Borel ambient projection of the actual
   trimmed subspace.
 -/
+
+@[expose] public section
 
 section TrimmingMeasurable
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Integral
-import QICLean.Representation.Coherent.Resolution
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+module
+
+public import QICLean.ManyBody.Replica.Metric.Integral
+public import QICLean.Representation.Coherent.Resolution
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 
 /-!
 # The integral representation in lifted form
@@ -27,6 +29,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.exists_replicaMetric_integral_localLift`.
 * `TensorPower.norm_tensorVec` — `‖v^{⊗k}‖ = ‖v‖^k`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Finset PermutationRepresentation Entropy
 open scoped MatrixOrder ComplexOrder Kronecker

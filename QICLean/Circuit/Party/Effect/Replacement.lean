@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.OriginalCircuit
-import QICLean.Circuit.Party.Source.Locations
-import QICLean.Circuit.Party.Effect.GateReplacement
+module
+
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+public import QICLean.Circuit.Party.Source.Locations
+public import QICLean.Circuit.Party.Effect.GateReplacement
 
 /-!
 # Source-only replacement of an effect circuit, with retained auxiliary registers
@@ -54,6 +56,8 @@ gates (`GateExpansion.inventoryVector`), read on the configurations of `auxiliar
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2 `thm:compression`,
   `04-compression.tex`, lines 137–151 and 199–229; Lemma 5.1, lines 53–127.
 -/
+
+@[expose] public section
 
 noncomputable section
 

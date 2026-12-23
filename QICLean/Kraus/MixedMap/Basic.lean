@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.Word
+module
 
-import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Kraus.Word
+
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Mixed maps of finite matrix families
@@ -23,6 +25,8 @@ are sums over pairs of word evaluations with a common word.
 * `Kraus.mixedMapLM` — the rectangular mixed map of two finite matrix families.
 * `Kraus.mixedMapLM_pow_apply` — expansion of an iterate as a sum over words.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

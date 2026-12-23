@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Character.Delta
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import QICLean.Representation.Character.DeltaPositive
+module
+
+public import QICLean.Representation.Character.Delta
+public import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Fourth-root weights of a representation
@@ -39,6 +41,8 @@ Changes: the two modules are merged.
 Moved from TNLean, `TNLean/Algebra/RepresentationThetaPositive.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 open Module LinearMap

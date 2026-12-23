@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.Word
-import QICLean.Kraus.Tactic.Attr
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.TransferMatrix.Basic
-import Mathlib.LinearAlgebra.Matrix.IsDiag
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Kraus.Word
+public import QICLean.Kraus.Tactic.Attr
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Basic
 
 /-!
 # Transfer maps of finite Kraus families
@@ -40,6 +42,8 @@ Moved from TNLean, `TNLean/MPS/MPU/Index/GeneralIndexContinuity.lean` at commit 
 * `Kraus.injective_implies_irreducibleCP`: injectivity implies
   irreducibility of the transfer map, which is completely positive.
 -/
+
+@[expose] public section
 
 section Transfer
 

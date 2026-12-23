@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Entropy of bipartite states with arbitrary finite bases
@@ -34,6 +36,8 @@ strong subadditivity and is proved with it.
   Lemma 11.1. These are independently written proofs from the mathematical
   entropy argument, not adaptations of OpenAI Lean code.
 -/
+
+@[expose] public section
 
 section Bipartite
 

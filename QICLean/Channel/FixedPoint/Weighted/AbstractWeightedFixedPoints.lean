@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints
-import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints
+public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
 
 /-!
 # Weighted fixed points of positive maps
@@ -35,6 +37,8 @@ blocks `sigma k tensor X k` become the coordinate right-factor algebra
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 1497--1510.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

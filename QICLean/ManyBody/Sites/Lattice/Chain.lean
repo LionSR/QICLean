@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.OverlapGraph
-import QICLean.Algebra.Combinatorics.PathGraphConnected
-import QICLean.ManyBody.Sites.GraphBall
-import QICLean.ManyBody.Sites.GraphBoundary
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Data.Nat.Dist
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import QICLean.Algebra.Combinatorics.OverlapGraph
+public import QICLean.Algebra.Combinatorics.PathGraphConnected
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.GraphBoundary
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # The chain of `L` sites: intervals and supports of range `R`
@@ -85,6 +87,8 @@ Changes: the family `fun i ↦ {i.castSucc, i.succ}`, written inline there, is n
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
   global gap*, Section 1, `eq:ham`, and Section 2, the setting.
 -/
+
+@[expose] public section
 
 section PathGraph
 

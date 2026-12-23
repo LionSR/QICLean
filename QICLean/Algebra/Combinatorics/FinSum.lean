@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
-import Mathlib.Order.Fin.Tuple
-import Mathlib.Order.Fin.Basic
-import Mathlib.Data.Finset.BooleanAlgebra
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import Mathlib.Order.Fin.Tuple
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Data.Finset.BooleanAlgebra
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Finite initial-segment sums
@@ -34,6 +36,8 @@ scalar left outside (`Fintype.smul_sum_sum_pi_eq_smul_sum_pi_prod`).
   (September 24, 2026), Theorem 5.2, `04-compression.tex`, lines 565–588 (the sums over pairs
   of choice functions).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

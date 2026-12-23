@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # Physical excitation counts on finitely many replicas
@@ -25,6 +27,8 @@ are separate steps of the source argument.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

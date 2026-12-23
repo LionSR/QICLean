@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.ChainForm
+module
+
+public import QICLean.Circuit.Party.Monomial.ChainForm
 
 /-!
 # Monomials as effect chains, and their replaced terms as words
@@ -37,6 +39,8 @@ list of the chain form with `Monomial.effects` is `Monomial.chainEffects_eq`.
 * Polynomial-PEPS manuscript (September 24, 2026), §5.1 and Lemma 5.1 `lem:effects`,
   `04-compression.tex`, lines 21–127.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.ConditionalMovementRegional
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Cut.RegionSplit
+module
+
+public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Cut.RegionSplit
 
 /-!
 # The movement entropy in region form
@@ -34,6 +36,8 @@ The proofs are written from the paper; no Lean source was adapted.
   `η_θ = I_θ(x:F|P) = I_θ(x:F|Y₀)`.
 * `Entropy.regionalMovementEta_nonneg` — `η_θ ≥ 0`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder

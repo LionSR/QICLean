@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Exponential.ProjectedEvolution
+module
+
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Exponential.ProjectedEvolution
 
 /-!
 # A supported projected relative evolution
@@ -35,6 +37,8 @@ gone; support of the path follows from `ManyBody.mem_supportedOperators_iff_fora
   and the comparison estimate.
 * `ManyBody.projectedRelativeEvolution_spec` — the same properties of the chosen path.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

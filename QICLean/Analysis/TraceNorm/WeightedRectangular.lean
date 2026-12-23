@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Dimension-independent rectangular probability weights
@@ -23,6 +25,8 @@ approximation of gapped square-grid ground states*, Theorem 5.2,
 `04-compression.tex:383–538`, especially `eq:compression-dimension-free`.
 No OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 

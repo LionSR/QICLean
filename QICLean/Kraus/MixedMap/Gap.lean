@@ -3,15 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixKernelRigidity
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Kraus.MixedMap.GaugeRigidity
-import QICLean.Kraus.MixedMap.SpectralRadius
+module
 
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Algebra.Matrix.MatrixKernelRigidity
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Kraus.MixedMap.GaugeRigidity
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Spectral gap for mixed finite-family maps
@@ -21,6 +22,8 @@ families forces gauge-phase equivalence in equal dimension and equality of dimen
 rectangular case. Consequently, inequivalent square families and rectangular families of unequal
 dimension have mixed spectral radius strictly below one. Their mixed-map powers tend to zero.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal ENNReal Matrix.Norms.Operator
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.Schwarz.SchwarzSubnormal
-import QICLean.Spectral.Radius.SpectralRadius
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Normed.Algebra.Spectrum
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.Schwarz.SchwarzSubnormal
+public import QICLean.Spectral.Radius.SpectralRadius
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Russo--Dye estimate and operator-norm bounds for unital maps
@@ -59,6 +61,8 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.1,
   Proposition 6.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section RussoDyeEstimate
 

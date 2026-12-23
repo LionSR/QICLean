@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Twirl.ReplicaSpectralLaw
-import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.Analysis.TraceInequality.TraceCompression
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import QICLean.Representation.Twirl.ReplicaSpectralLaw
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.Analysis.TraceInequality.TraceCompression
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # The integral representation of the replica metrics
@@ -45,6 +47,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.subSample` — the compressed samples `τ`.
 * `TensorPower.exists_replicaMetric_integral` — **Lemma 6.2, integral representation**.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Finset PermutationRepresentation Partition
 open scoped MatrixOrder ComplexOrder Kronecker

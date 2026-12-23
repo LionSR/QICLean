@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.LorentzNormalForm.SpinorAction
+module
+
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.LorentzNormalForm.SpinorAction
 
 /-!
 # Canonical qubit-channel representatives
@@ -42,6 +44,8 @@ the Equation (18) Pauli family in Wolf's transfer convention.  In particular the
 last weight is `(1 - s₁ - s₂ + s₃) / 4`, in agreement with Wolf's
 Equation (2.40); no parameter conversion from the printed all-minus inequality is used.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset

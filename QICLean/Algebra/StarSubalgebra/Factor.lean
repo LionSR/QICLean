@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
-import QICLean.Algebra.StarSubalgebra.Semisimple
-import Mathlib.RingTheory.SimpleRing.Congr
-import Mathlib.RingTheory.SimpleRing.Matrix
+module
+
+public import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
+public import QICLean.Algebra.StarSubalgebra.Semisimple
+public import Mathlib.RingTheory.SimpleRing.Congr
+public import Mathlib.RingTheory.SimpleRing.Matrix
 
 /-!
 # A ⋆-subalgebra of complex matrices with scalar centre is a full matrix algebra
@@ -49,6 +51,8 @@ All concrete results below are deduced directly from the abstract finite-dimensi
 Moved from TNLean, `TNLean/Algebra/CentralStarSubalgebraMatrix.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

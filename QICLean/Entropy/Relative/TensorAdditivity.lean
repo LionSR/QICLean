@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-import QICLean.Channel.Dilation.EnvironmentDilation
-import QICLean.Entropy.Relative.EffectRelativeEntropy
-import QICLean.Entropy.Relative.Relations
+module
+
+public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+public import QICLean.Channel.Dilation.EnvironmentDilation
+public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import QICLean.Entropy.Relative.Relations
 
 /-!
 # CPTP data processing and tensor additivity for quantum relative entropy
@@ -52,6 +54,8 @@ source quantities are finite. See
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8, Section 8.5,
   `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 597–621.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix

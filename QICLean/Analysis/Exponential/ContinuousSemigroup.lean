@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Continuous one-parameter semigroups in a Banach algebra
@@ -25,6 +27,8 @@ integral `P ε = ∫ t in 0..ε, S t` is invertible for small `ε > 0`, and the 
 
 This is the argument of Wolf Proposition 7.1 (*Quantum Channels & Operations: Guided Tour*).
 -/
+
+@[expose] public section
 
 open NormedSpace MeasureTheory Set
 open scoped Topology

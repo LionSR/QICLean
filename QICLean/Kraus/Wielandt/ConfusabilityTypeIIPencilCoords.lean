@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
 
 /-!
 # Adapted Type II pencil coordinates and Kronecker normal form at \(D = 6\)
@@ -43,6 +45,8 @@ These coordinate constructions support the \(D = 6\) Type II pencil obstruction;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix
@@ -68,7 +72,9 @@ def typeIIBase2 : Mat36 :=
   fun i j ↦ if (i.val = 0 ∧ j.val = 1) ∨ (i.val = 1 ∧ j.val = 3) ∨
     (i.val = 2 ∧ j.val = 4) then 1 else 0
 
-private def typeIISliceFun (u v : ℂ) (M : Mat3) : Mat36 :=
+/-- The `3 × 6` matrix whose columns are the columns of `M` weighted by the monomials
+`u, v`, then `u², uv, v²`, then `1`. -/
+def typeIISliceFun (u v : ℂ) (M : Mat3) : Mat36 :=
   fun i j ↦
     if j.val = 0 then u * M i 0
     else if j.val = 1 then v * M i 0

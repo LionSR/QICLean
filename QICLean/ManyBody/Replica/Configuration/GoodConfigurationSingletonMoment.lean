@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.Spectral.Filter.Gaussian.Reindex
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationProduct
-import QICLean.Analysis.Exponential.KroneckerExponential
-import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Representation.Permutation.LabelProjectors
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.Spectral.Filter.Gaussian.Reindex
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationProduct
+public import QICLean.Analysis.Exponential.KroneckerExponential
+public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # The three physical singleton moments in the actual good density
@@ -32,6 +34,8 @@ It also contains the following results.
   `Matrix.trace_replicaGoodConfigurationMarginal_regional_exp_labelEntropy`: regional moments in the
   actual good-copy density.
 -/
+
+@[expose] public section
 
 section GoodConfigurationRegionalMoment
 
@@ -138,7 +142,8 @@ open scoped BigOperators Kronecker Matrix.Norms.Operator
 
 namespace TensorPower
 
-private def physicalTripleEquiv (ι : Fin 5 → Type*) :
+/-- The first three of five factors as a product over `Fin 3`. -/
+def physicalTripleEquiv (ι : Fin 5 → Type*) :
     (ι 0 × (ι 1 × ι 2)) ≃ ((j : Fin 3) → ι (j.castAdd 2)) where
   toFun x := Fin.cons x.1 (Fin.cons x.2.1
     (Fin.cons x.2.2 (fun i ↦ Fin.elim0 i)))

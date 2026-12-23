@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.Semigroup.Primitivity.Basic
-import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
-import QICLean.Spectral.Radius.PowerDecay
+module
+
+public import QICLean.Channel.Semigroup.Primitivity.Basic
+public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
+public import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Irreducible quantum dynamical semigroups are primitive — Proposition 7.5
@@ -41,6 +43,8 @@ Let `T_t = exp(tL)` be a quantum dynamical semigroup.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1,
   Proposition 7.5][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder TNOperatorSpace Topology
 open Matrix Filter

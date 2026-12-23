@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.Optimization.TraceEffectTesting
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.Optimization.TraceEffectTesting
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Spectral tails and trace-norm approximation
@@ -16,6 +18,8 @@ The finite-dimensional spectral estimate used in Schuch–Wolf–Verstraete–Ci
 Eq. (eps-lower): approximation by a matrix of rank at most `k` costs at least
 the sum of the eigenvalues discarded after the first `k`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

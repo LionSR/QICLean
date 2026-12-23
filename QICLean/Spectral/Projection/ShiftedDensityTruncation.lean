@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+module
+
+public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Spectral truncation of shifted positive powers
@@ -20,6 +22,8 @@ These are the inside-space estimates in OpenAI, *Polynomial PEPS approximation
 of gapped square-grid ground states*, September 24, 2026, `03-patches.tex`,
 lines 484–502, equation `eq:patch-head-tail-bounds`.
 -/
+
+@[expose] public section
 
 /-
 Original finite-dimensional spectral facts supporting OpenAI,

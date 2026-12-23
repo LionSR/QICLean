@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingProbability
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
+public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingProbability
 
 /-!
 # Dimensions and terminal improvement for the same native parent
@@ -29,6 +31,8 @@ It also contains the following results.
 * `Entropy.canonicalHalfSamplingParent_joint_probability_of_threshold`: true probability for the
   complete stopped-resampling native parent.
 -/
+
+@[expose] public section
 
 section CanonicalHalfSamplingParentProperties
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Layers
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+module
+
+public import QICLean.ManyBody.Sites.Template.Layers
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # Entropy cost of a partial template depth row
@@ -26,6 +28,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September 24,
 at `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 section TemplateEntropy
 

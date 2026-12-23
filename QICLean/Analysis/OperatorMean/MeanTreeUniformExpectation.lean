@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Uniform leaf bounds and inverse powers of a matrix mean tree
@@ -26,6 +28,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September
 `07-comparators.tex`, lines 367–381, at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

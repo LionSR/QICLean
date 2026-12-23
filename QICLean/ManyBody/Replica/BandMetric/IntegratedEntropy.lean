@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.LeafDerivative
-import QICLean.ManyBody.Replica.BandMetric.Energy
+module
+
+public import QICLean.Channel.OperatorMean.LeafDerivative
+public import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Measurability and uniform bounds for the entropy-gain integrand
@@ -32,6 +34,8 @@ It also contains the following results.
 * `TensorPower.ReplicaTransport.TransportData.integral_le_log_filteredNormSq_sub`: the integrated
   entropy gain.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set Filter Topology MeasureTheory PermutationRepresentation Entropy

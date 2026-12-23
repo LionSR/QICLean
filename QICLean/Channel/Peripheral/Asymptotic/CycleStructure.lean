@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
-import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
-import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
+public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
+public import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
 
 /-!
 # Structure of cycles
@@ -45,6 +47,8 @@ set of states, and excludes transpositions by the Schwarz inequality.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.16 and Equations (6.66)--(6.68),
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1597--1664.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix Kronecker ComplexOrder MatrixOrder

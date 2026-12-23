@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.Exponential.MatrixCommutator
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.Exponential.MatrixCommutator
 
 /-!
 # A variational lower bound on the ground energy
@@ -44,6 +46,8 @@ constants `a_k`; the actual Gaussian-filtered instance is proved in
 * `Matrix.card_mul_le_of_mulVec_eq_smul_of_sitePerm`: the bound for the translates of a local
   term under a finite group acting on the sites.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator

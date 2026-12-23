@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Algorithm.PhaseAmplitude
-import QICLean.Circuit.Core.Oracle
-import QICLean.Circuit.Core.Outcome
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import QICLean.Circuit.Algorithm.PhaseAmplitude
+public import QICLean.Circuit.Core.Oracle
+public import QICLean.Circuit.Core.Outcome
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Phase estimation
@@ -57,6 +59,8 @@ multiplies the component with control `1` by the eigenvalue, so the calls give
 amplitudes and their tail bound are in `PhaseAmplitude.lean`.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody Complex
 open scoped Kronecker
 open QuantumCircuit.Qubit (encode hadamard controlled dft gateLayers seqCells swapCells)
@@ -94,7 +98,7 @@ def geometryHom : (Qubit.geometry t).Hom (geometry t) (siteEmb (Equiv.refl (Fin 
      by
       rintro (a | ⟨⟨a, b⟩, h⟩) (a' | ⟨⟨a', b'⟩, h'⟩) hab <;> simp_all⟩
   cell_cellMap := by
-    rintro (a | ⟨⟨a, b⟩, h⟩) <;> simp <;> rfl
+    rintro (a | ⟨⟨a, b⟩, h⟩) <;> simp
 
 /-! ### The circuit -/
 

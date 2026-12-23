@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-import QICLean.Kraus.Blocking
-import QICLean.Algebra.Matrix.MatrixMulRange
+module
+
+public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
+public import QICLean.Kraus.Blocking
+public import QICLean.Algebra.Matrix.MatrixMulRange
 
 /-!
 # Rank-one and eigenvector lemmas for rectangular spans
@@ -19,6 +21,8 @@ lemmas used later in the quantitative and sharp bounds.
 
 * `Kraus.rectSpan_finrank_le_rank_mul_D`: rectangular span quantitative ceiling.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

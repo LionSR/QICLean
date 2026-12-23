@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
 # Norm compression for two orthogonal projections
@@ -15,6 +17,8 @@ it gives the source anticommutator lower bound for the complementary excitation
 projections. The common ground-space intersection is removed before the overlap bound is
 applied.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

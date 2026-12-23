@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Complex matrix powers and tripartition trace factorization
@@ -20,6 +22,8 @@ finite complex matrices, establishes its algebraic, unitary, analytic, placement
 properties, and proves the tripartition trace factorization and Frobenius Cauchy-Schwarz helpers
 needed for the Hirschman strip argument in Section 3 of Isaac H. Kim (`hexagon:2612.03328v1`).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker
 

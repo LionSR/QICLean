@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Fintype.Basic
-import QICLean.Entropy.Surprisal.GapSurprisal
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import QICLean.Entropy.Surprisal.GapSurprisal
 
 /-!
 # Supports crossing a cut
@@ -38,6 +40,8 @@ parameter of the marginal tail bound of `QICLean.ManyBody.Entropy.SupportedMargi
   `1 + |I×| log² (e d)` for crossing supports of dimension at most `d`, and so at most
   `1 + |I×| log² (e q^k)` for one local dimension `q` and supports of at most `k` sites.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

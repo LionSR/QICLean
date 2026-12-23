@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Channel.Positive.Examples
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Channel.Positive.Examples
 
 /-!
 # Positivity of the Breuer-Hall map
@@ -42,6 +44,8 @@ dimension `d > 2` is `Matrix.breuerHallMap_isIndecomposablePositiveMap`.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Example 3.1, equation (3.19)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 open Matrix

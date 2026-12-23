@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
 
 /-!
 # Positive permutation two-cocycles
@@ -31,6 +33,8 @@ addressing that the determinant primitive can carry the sign of the regular perm
 first take the pointwise norm and then the positive root. See
 `docs/paper-gaps/fbc25_positive_generalized_cocycle_determinant_sign.tex`.
 -/
+
+@[expose] public section
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
 

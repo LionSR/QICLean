@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.CharZero.Infinite
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.RingTheory.MvPolynomial.Basic
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.CharZero.Infinite
 
 /-!
 # Finite monomial interpolation
@@ -31,6 +33,8 @@ This is the interpolation argument in AKLV, arXiv:1301.1162v1,
 Lemma l:agsp, lines 626–644. It does not assert the subsequent locality or
 operator-Schmidt-rank estimates.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Setup
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
 
 /-!
 # Replica-metric inputs of the transport estimate
@@ -26,6 +28,8 @@ designated support meets `Y` and exactly one outer part. The source lemma requir
 that `h` be supported on `P ∪ Y`; the split case is the specialization consumed by
 Proposition 7.4 (`06-transport.tex` lines 735--748).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix Filter Topology PermutationRepresentation Entropy

@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
-import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
-import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
-import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
-import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Analysis.Real.LogRankRounding
+module
+
+public import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
+public import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
+public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Analysis.Real.LogRankRounding
 
 /-!
 # The exact pin identity for the literal selected Bell postvector
@@ -36,6 +38,8 @@ It also contains the following results.
 * `TensorPower.eventually_suppliedSchmidtBell_sharp_upper`: the sharp physical upper rate for a
   supplied Schmidt--Bell label sequence.
 -/
+
+@[expose] public section
 
 section SelectedBellPostPin
 

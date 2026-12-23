@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Spectral.Gap.SeparatedQuadraticForms
-import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
-import QICLean.Analysis.Projection.WeightedProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Spectral.Filter.SoftTruncationHardResidual
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+module
+
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Spectral.Gap.SeparatedQuadraticForms
+public import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+public import QICLean.Analysis.Projection.WeightedProjection
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Spectral.Filter.SoftTruncationHardResidual
+public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 
 /-!
 # Regional truncation error from a conjugation bound
@@ -48,6 +50,8 @@ its statements unchanged.
 * Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Proposition 4.4,
   `local_alg_arxiv_v2.tex`, lines 894–921.
 -/
+
+@[expose] public section
 
 section WeightedLowRestriction
 

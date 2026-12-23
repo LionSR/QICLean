@@ -3,12 +3,14 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Basic.Complex.Basic
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Partial trace on bipartite matrices
@@ -77,6 +79,8 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2][Wolf2012QChannels]
 * arXiv:1606.00608, Appendix D.2, lines 2225--2229: tripartite marginals.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix Finset BigOperators

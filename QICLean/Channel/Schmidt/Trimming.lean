@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Analysis.Isometry.IsometricDomainExtension
+module
+
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
 
 /-!
 # Trimming a bipartite vector to its leading Schmidt terms
@@ -78,6 +80,8 @@ coefficients and `v` the normalized sum of the `D` removed Schmidt terms: the ov
   Lemma `lem:eckart`, lines 335–339; Lemma `l:trim1`, lines 531–542; trimming as a
   projection on the second factor, lines 544–553.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

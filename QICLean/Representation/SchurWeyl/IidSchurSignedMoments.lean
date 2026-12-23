@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.IidSurprisal
-import QICLean.Representation.Replica.PermutationCovariance
-import QICLean.Representation.Permutation.SchurLabelMoments
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Representation.Permutation.SchurSurprisal
+module
+
+public import QICLean.Entropy.Typical.IidSurprisal
+public import QICLean.Representation.Replica.PermutationCovariance
+public import QICLean.Representation.Permutation.SchurLabelMoments
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Representation.Permutation.SchurSurprisal
 
 /-!
 # Signed Schur moments from one-copy surprisal moments
@@ -29,6 +31,8 @@ lines 75–85 and 218–238, `comparator:mgf-data` and
 * `Matrix.PosSemidef.exists_re_trace_one_sub_labelCutoff_piKronecker_le_exp`: exponential
   Schur-label tails for independent copies.
 -/
+
+@[expose] public section
 
 section IidSchurSignedMoments
 

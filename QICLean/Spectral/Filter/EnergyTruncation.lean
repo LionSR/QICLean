@@ -3,17 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Ring.GeomSum
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Algebra.Order.Ring.GeomSum
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
 # Truncating the high spectrum of a Hermitian matrix
@@ -49,6 +52,8 @@ every lower bound of the spectrum of `A` that is at most `τ`.
 * `Matrix.IsHermitian.energy_weighted_power_bounds`: matrix order bounds for an energy-weighted
   contraction power.
 -/
+
+@[expose] public section
 
 namespace Real
 

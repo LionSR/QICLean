@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Entropy.Conditional.ControlledContinuity
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Entropy.Conditional.ControlledContinuity
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Mutual information near a state without correlations
@@ -47,6 +49,8 @@ that complement.
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, `02-information.tex`, lines 600–630.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder

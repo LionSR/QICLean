@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
-import QICLean.Channel.ConditionalExpectation.RightFactorConditionalExpectation
-import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
+public import QICLean.Channel.ConditionalExpectation.RightFactorConditionalExpectation
+public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 
 /-!
 # Coordinate direct-sum conditional expectation
@@ -50,6 +52,8 @@ relationship with the full unitarily transported statement is recorded in
   `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines 536--570
   and 616--626.
 -/
+
+@[expose] public section
 
 section DirectSumConditionalExpectation
 

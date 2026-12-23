@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Integrals of `t ^ 2 / sinh ^ 2` and of the tail of `|t| / sinh ^ 2`
@@ -15,6 +17,8 @@ The bounds `∫ π t² / sinh² (π t) ≤ 2` and, for `1 ≤ T`, the exponentia
 `∫_{|t| > T} π |t| / sinh² (π t)`, used in Isaac H. Kim,
 *Global Markov property of quantum Gibbs states*, Sections 3–5.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 open scoped Real

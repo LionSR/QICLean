@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.Order.PositiveExtension
-import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.OperatorSystem.Basic
+module
+
+public import QICLean.Channel.OperatorSystem.Basic
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Analysis.Order.PositiveExtension
+public import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Extending completely positive maps from operator systems
@@ -40,6 +42,8 @@ and the codomain a unital star subalgebra of a full matrix algebra. Documented i
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

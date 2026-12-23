@@ -3,18 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Algebra.Matrix.MatrixKernelRigidity
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.MixedMap.Gap
-import QICLean.Kraus.MixedMap.GaugeRigidity
+module
 
-import Mathlib.Data.Matrix.Block
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import QICLean.Algebra.Matrix.MatrixKernelRigidity
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.MixedMap.Gap
+public import QICLean.Kraus.MixedMap.GaugeRigidity
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Gauge construction for transfer-operator gap rigidity
@@ -27,6 +28,8 @@ gauged Kraus operators.  This is the common argument in Wolf Theorem 6.6
 (peripheral spectrum of irreducible Schwarz maps) and PerezGarcia2007
 Lemma 5 (strict mixed-transfer-operator gap for distinct MPS blocks).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator MatrixOrder ComplexOrder BigOperators
 

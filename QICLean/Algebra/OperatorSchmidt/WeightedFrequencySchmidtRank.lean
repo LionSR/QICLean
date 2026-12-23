@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.Algebra.Word.TwoMarkerWordCoefficients
-import QICLean.Algebra.Word.CoreWordCoefficients
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Algebra.Word.WordMultiplicity
-import QICLean.Algebra.Word.OneMarkerFullCounts
-import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.Algebra.Word.TwoMarkerWordCoefficients
+public import QICLean.Algebra.Word.CoreWordCoefficients
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import QICLean.Algebra.Word.WordMultiplicity
+public import QICLean.Algebra.Word.OneMarkerFullCounts
+public import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
 
 /-!
 # Weighted frequency sums of tripartite operators
@@ -49,6 +51,8 @@ Hamiltonian terms, selecting low frequencies, counting the physical variable
 sets, moving the cuts and constructing matrix product operators are separate
 steps; the full statements of those source results are not asserted here.
 -/
+
+@[expose] public section
 
 section MonomialEvaluationSchmidtRank
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Algebra.Kronecker.KroneckerSandwich
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Algebra.Kronecker.KroneckerSandwich
 
 /-!
 # Kronecker averages replacing a Schmidt outer product
@@ -54,6 +56,8 @@ Assisted-by: OpenAI Codex (GPT-6).
 These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate Kronecker
 

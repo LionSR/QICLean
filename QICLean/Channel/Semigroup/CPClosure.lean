@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import QICLean.Channel.KrausMap.CompletelyPositiveClosure
-import QICLean.Channel.Semigroup.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+public import QICLean.Channel.Semigroup.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
 
 /-!
 # Complete positivity of exponential semigroups
@@ -31,6 +32,8 @@ Also includes the merged declarations for:
 Generator Definitions for Quantum Dynamical Semigroups.
 -/
 
+@[expose] public section
+
 section CPClosureSection
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
@@ -38,8 +41,7 @@ open Matrix Finset
 
 noncomputable section
 
-private abbrev LM (D : ℕ) :=
-  Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ
+local notation "LM" D:max => Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ
 
 section ExpSemigroupClosure
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.Analysis.TraceNorm.PowerBound
-import QICLean.Channel.Convexity.ConvexFunctionalMonotonicity
-import QICLean.Channel.Convexity.LiebConvexity
-import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import QICLean.Analysis.TraceNorm.PowerBound
+public import QICLean.Channel.Convexity.ConvexFunctionalMonotonicity
+public import QICLean.Channel.Convexity.LiebConvexity
+public import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
 
 /-!
 # Reverse data processing for the Petz overlap and Wolf Equation (8.55)
@@ -71,6 +73,8 @@ are finite. See `docs/paper-gaps/wolf_ch8_petz_reverse_and_stein_domain.tex`.
   `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 480–486 and
   660–679.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Topology Matrix.Norms.L2Operator
 open Filter Matrix

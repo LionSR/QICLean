@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.ReducibleQDS.Defs
-import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-import QICLean.Channel.Semigroup.Kernel
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+module
+
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+public import QICLean.Channel.Semigroup.Kernel
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 
 /-!
 # Fixed Density ↔ Kernel Element (Wolf Proposition 7.6, (1) ↔ (2)) and (1) → (3)
@@ -14,6 +16,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 This file proves the equivalence between conditions (1) and (2) of Wolf
 Proposition 7.6, and the implication (1) → (3).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset

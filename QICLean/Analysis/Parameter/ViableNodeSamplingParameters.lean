@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # One sampling size for all polynomially bounded parent spaces
@@ -21,6 +23,8 @@ measurability or a probability bound for an entire recursively sampled tree.
 corrected exponent and net scale documented in
 `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 -/
+
+@[expose] public section
 
 namespace Real
 

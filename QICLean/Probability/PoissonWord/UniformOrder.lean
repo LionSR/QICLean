@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.FiniteUniformConditioning
-import QICLean.Probability.PoissonWord.IndependentCounts
+module
+
+public import QICLean.Probability.FiniteUniformConditioning
+public import QICLean.Probability.PoissonWord.IndependentCounts
 
 /-!
 # Independent counts followed by a uniform label ordering
@@ -18,6 +20,8 @@ This is a fixed-time characterization relevant to `09-amplification.tex`,
 lines 49–54 and 237–253 of the area-law manuscript. It does not construct
 event times, a process with independent increments, or a pathwise clock coupling.
 -/
+
+@[expose] public section
 
 noncomputable section
 

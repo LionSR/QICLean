@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceInequality.EntropyHolder
-import QICLean.Analysis.Real.LogMoments
+module
+
+public import QICLean.Analysis.TraceInequality.EntropyHolder
+public import QICLean.Analysis.Real.LogMoments
 
 /-!
 # Conditional collision bounds
@@ -26,6 +28,8 @@ spacing and line breaks are normalized.  The facts about the eigenvalue weights 
 spectral moments are the separate theorem `density_eigenvalue_weights`.  Statements and proofs are
 otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

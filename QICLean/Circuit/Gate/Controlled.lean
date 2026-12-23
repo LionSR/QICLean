@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Group.Idempotent
-import Mathlib.Algebra.Ring.Idempotent
-import Mathlib.Algebra.Ring.Commute
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Abel
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Algebra.Ring.Idempotent
+public import Mathlib.Algebra.Ring.Commute
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Abel
 
 /-!
 # Controlled elements of a ring
@@ -33,6 +35,8 @@ The declarations are ported from the section on controlled elements of a ring of
 `TNLean/Circuit/Gates/Controlled.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

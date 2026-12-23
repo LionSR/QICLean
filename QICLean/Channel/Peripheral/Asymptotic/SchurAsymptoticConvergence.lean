@@ -3,17 +3,19 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Jordan.Similarity
-import QICLean.Spectral.Radius.UpperTriangularBound
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Channel.TraceNormContractivity
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Channel.Determinant.Bound
-import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-import QICLean.Channel.Peripheral.Projection.SpectralProjection
-import QICLean.Channel.TransferMatrix.Basic
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.Spectral.Jordan.Similarity
+public import QICLean.Spectral.Radius.UpperTriangularBound
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Channel.Determinant.Bound
+public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Schur-form asymptotic convergence
@@ -36,6 +38,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
 Theorem "Asymptotic convergence II", Equation (8.111); local source
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1295--1316.
 -/
+
+@[expose] public section
 
 noncomputable section
 

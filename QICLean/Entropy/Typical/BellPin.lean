@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.PureCompression
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import QICLean.Entropy.Typical.PureCompression
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # A Bell projection onto a selected spectral subspace
@@ -24,6 +26,8 @@ projections are separate consequences.
 Independently formalized; no upstream Lean proof text reused.
 -/
 
+@[expose] public section
+
 /-
 Source: September 24, 2026.
 Independently formalized; no upstream Lean proof text reused.
@@ -40,7 +44,8 @@ namespace Matrix
 
 variable {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
 
-private def selectedUniformPair (E : Finset A) : EuclideanSpace ℂ (E × E) :=
+/-- The maximally entangled vector on two copies of the finite set `E`. -/
+def selectedUniformPair (E : Finset A) : EuclideanSpace ℂ (E × E) :=
   WithLp.toLp 2 (fun x ↦ omegaVec (Fintype.card E)
     ((Fintype.equivFin E) x.1, (Fintype.equivFin E) x.2))
 

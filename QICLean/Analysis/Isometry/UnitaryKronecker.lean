@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Tactic.Module
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Tactic.Module
 
 /-!
 # Unitary factors of a Kronecker product
@@ -45,6 +47,8 @@ at commit `49b78ed821` (Apache-2.0), merged into one file.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Merging/TwoSectorMerging.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker
 

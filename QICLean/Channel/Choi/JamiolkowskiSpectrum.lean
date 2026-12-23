@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.TraceNormContractivity
-import QICLean.Channel.TraceNormEigenvalueBound
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Channel.TraceNormEigenvalueBound
 
 /-!
 # Channel spectrum versus Jamiołkowski spectrum
@@ -48,6 +50,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Corollary "Channel spectrum vs. Jamiolkowski spectrum", Eq. (8.87);
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 978–992.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

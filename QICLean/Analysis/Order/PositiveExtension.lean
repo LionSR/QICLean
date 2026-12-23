@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Convex.Cone.Extension
-import Mathlib.Analysis.RCLike.Extend
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Analysis.Convex.Cone.Extension
+public import Mathlib.Analysis.RCLike.Extend
 
 /-!
 # Extension of positive functionals
@@ -18,6 +20,8 @@ Krein's extension theorem: a positive linear functional on a self-adjoint subspa
 
 * `Submodule.exists_nonneg_extension`
 -/
+
+@[expose] public section
 
 open scoped ComplexStarModule ComplexOrder
 open Complex

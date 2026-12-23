@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Channel.Schwarz.Closure
-import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
-import QICLean.Kraus.Wielandt.Stochastic
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Channel.Schwarz.Closure
+public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
+public import QICLean.Kraus.Wielandt.Stochastic
 
 /-!
 # Positivity-improving index and zero-error capacity dichotomies
@@ -48,6 +50,8 @@ only under further hypotheses. See `docs/paper-gaps/spwc10_zero_error_capacity.t
   inequality*, arXiv:0909.5347, Propositions 1--2 (lines 447--499) and Theorem 2
   (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

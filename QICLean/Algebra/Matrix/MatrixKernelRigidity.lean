@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Matrix kernel rigidity
@@ -23,6 +25,8 @@ endomorphism, together with two facts about congruence by an invertible matrix.
 - `Matrix.ungauge_scalar_of_conjugated_scalar`: an invertible congruence can be cancelled
   from a scalar matrix identity.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

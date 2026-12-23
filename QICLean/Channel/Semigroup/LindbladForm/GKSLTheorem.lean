@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Semigroup.LindbladForm.ConditionalPositivity
-import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
+module
+
+public import QICLean.Channel.Semigroup.LindbladForm.Basic
+public import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
+public import QICLean.Channel.Semigroup.LindbladForm.ConditionalPositivity
 
 /-!
 # Lindblad Form — GKSL Theorem (Wolf Theorem 7.1)
@@ -22,6 +24,8 @@ This file proves the GKSL theorem characterizing generators of CPTP semigroups.
   `φ*(𝟙) = κ + κ†`.
 * `gksl_iff_lindbladForm` — **Theorem 7.1**: GKSL ↔ Lindblad form.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix

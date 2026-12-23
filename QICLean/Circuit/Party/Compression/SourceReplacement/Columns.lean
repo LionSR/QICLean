@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceReplacement.Density
+module
+
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Density
 
 /-!
 # Source columns of prepared words
@@ -51,6 +53,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceColumnContraction.lean`,
 Changes: the coordinates of a party are its configurations, so no change of basis between source
 and party coordinates remains; the literal product source matrix is `Matrix.piKronecker`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate Kronecker

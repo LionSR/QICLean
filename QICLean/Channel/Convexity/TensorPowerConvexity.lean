@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Convexity.LiebConvexity
+module
+
+public import QICLean.Channel.Convexity.LiebConvexity
 
 /-!
 # Joint operator convexity of tensor powers
@@ -16,6 +18,8 @@ definite because its exponent can be negative. The concave region, Corollary 5.5
 possibly different dimensions. The domain convention is recorded in
 `docs/paper-gaps/wolf_ch5_lieb_convexity_domain.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix

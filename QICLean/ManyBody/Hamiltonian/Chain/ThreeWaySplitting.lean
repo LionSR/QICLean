@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 
 /-!
 # The three-way splitting of a chain Hamiltonian at a cut
@@ -59,6 +61,8 @@ buffer width `m` is arbitrary.
 Moved from TNLean, `TNLean/MPS/AreaLaw/ProjectorFactorization/ChainLocalizedParts.lean`,
 `TNLean/MPS/AreaLaw/ProjectorFactorization/CutoffPair.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Matrix.Norms.L2Operator InnerProductSpace

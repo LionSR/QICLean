@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Transport by a matrix linear differential equation
@@ -23,6 +25,8 @@ arXiv:2203.12563v3, Section 5.2, line 1551.
 
 Moved from TNLean, `TNLean/Algebra/MatrixLinearODE.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Set
 open scoped Matrix Matrix.Norms.L2Operator NNReal BigOperators Kronecker

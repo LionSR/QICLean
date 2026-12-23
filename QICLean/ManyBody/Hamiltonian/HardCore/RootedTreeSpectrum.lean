@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.PosDef
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # The vertex-space spectral gap of the rooted-tree incidence
@@ -17,6 +19,8 @@ This transfers the lower bound established on the edge space.
 
 Source: Section 2 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

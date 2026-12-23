@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+module
+
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Dropping a nonnegative spectral term from a commuting exponential
@@ -25,6 +27,8 @@ September 24, 2026, `07-comparators.tex`, lines 553–555. The actual physical
 label operator, its compatible spectral projection, the component's support
 and both merge moments are separate mathematical inputs to that estimate.
 -/
+
+@[expose] public section
 
 section
 

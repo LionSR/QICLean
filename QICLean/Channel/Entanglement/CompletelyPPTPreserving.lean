@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteChoi
+module
+
+public import QICLean.Channel.Entanglement.BipartiteChoi
 
 /-!
 # Separable operations and completely PPT-preserving maps via bipartite Choi states (CDKL 2001)
@@ -39,6 +41,8 @@ built directly over `QuantumInfo.bipartiteChoiFin` and QICLean's canonical `Matr
 * `QuantumInfo.SeparableOperation.isCompletelyPPTPreserving` — every `SeparableOperation` is
   completely PPT-preserving.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

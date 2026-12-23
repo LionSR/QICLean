@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Fintype.Sigma
-import QICLean.Algebra.Combinatorics.GateIncidence
-import QICLean.Analysis.Exponential.ExpConjugation
-import QICLean.Spectral.Eigenvalue.VariationalBound
-import QICLean.ManyBody.Dynamics.Interaction
+module
+
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Fintype.Sigma
+public import QICLean.Algebra.Combinatorics.GateIncidence
+public import QICLean.Analysis.Exponential.ExpConjugation
+public import QICLean.Spectral.Eigenvalue.VariationalBound
+public import QICLean.ManyBody.Dynamics.Interaction
 
 /-!
 # Imaginary-time conjugation for interactions of bounded support and degree
@@ -64,6 +66,8 @@ dropped. The norm-weighted degree, the set `E` and the binomial bound are added 
 * Arad, Kuwahara and Landau, arXiv:1406.3898, Lemma `lem:Hadamard-bound` and its proof,
   `low70.tex`, lines 795–880; the setting of `sec:settings`, lines 400–445.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator

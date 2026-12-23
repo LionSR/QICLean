@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Order comparison with the spectral support projection
@@ -29,6 +31,8 @@ quadratic-form ratios on the fixed support yields a single positive lower
 order scale across all pairs
 (`exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel`).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

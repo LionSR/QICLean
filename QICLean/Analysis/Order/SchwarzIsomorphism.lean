@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.Star.Basic
-import Mathlib.Algebra.Star.StarAlgHom
-import QICLean.Algebra.Hermitian.HermitianPartSum
+module
+
+public import Mathlib.Algebra.Order.Star.Basic
+public import Mathlib.Algebra.Star.StarAlgHom
+public import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # Schwarz maps with a Schwarz inverse are star isomorphisms
@@ -21,6 +23,8 @@ throughout, and polarization shows that `F` is multiplicative.
 * `StarAlgEquiv.ofSchwarz`: the star-algebra isomorphism given by two mutually inverse
   Schwarz maps.
 -/
+
+@[expose] public section
 
 variable {A B : Type*}
   [Ring A] [StarRing A] [PartialOrder A] [StarOrderedRing A] [Algebra ℂ A]

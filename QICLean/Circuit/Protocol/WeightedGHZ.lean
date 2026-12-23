@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import QICLean.Circuit.Protocol.GHZ
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Circuit.Protocol.GHZ
 
 /-!
 # Weighted GHZ vectors and separated correlations
@@ -52,6 +54,8 @@ is moved from TNLean, `TNLean/Circuit/WeightedGHZ.lean`, unchanged.
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 1 (the GHZ state needs a depth growing
   with the system size).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

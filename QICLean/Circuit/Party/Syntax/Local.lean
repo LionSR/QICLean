@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Analysis.Norm.PiKroneckerNorm
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
 # Party circuits without gates act party by party
@@ -46,6 +48,8 @@ identification of equal bases.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 233–251 (collecting the local maps of a source-free word by party).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

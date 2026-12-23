@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Combinatorics.IndexInduction
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Algebra.BigOperators.Group.List.Defs
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Matrix.Mul
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Algebra.BigOperators.Group.List.Defs
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Path sums for ordered products of matrices
@@ -34,6 +36,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixCyclicPathSum.lean` at commit `49b78ed8
 * `Matrix.foldl_toEuclideanCLM_eq_reverse_prod`, `Matrix.listProd_ofFn_intertwine`: successive
   matrix actions.
 -/
+
+@[expose] public section
 
 section MatrixCyclicPathSum
 

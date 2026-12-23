@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Rectangle
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Rectangle
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # Column intervals of a rectangle
@@ -43,6 +45,8 @@ chain: a cross of diameter two has five sites.
 * Two-dimensional area-law manuscript (September 24, 2026), Section 2, the supports of the
   lattice Hamiltonian and their count.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

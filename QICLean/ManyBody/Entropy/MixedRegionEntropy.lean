@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.VonNeumann.Bipartite
-import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
-import QICLean.Entropy.StrongSubadditivity.Basic
-import QICLean.ManyBody.Sites.RegionMatrix
+module
+
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.VonNeumann.Bipartite
+public import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+public import QICLean.Entropy.StrongSubadditivity.Basic
+public import QICLean.ManyBody.Sites.RegionMatrix
 
 /-!
 # Mixed-state regional entropy, mutual information, and viable spectral tails
@@ -48,6 +50,8 @@ bipartition mutual information with the matrix mutual information.
 * I. Arad, Z. Landau, U. Vazirani, and T. Vidick, arXiv:1602.08828v2, proof of Theorem
   `thm:al-dg`, lines 1080–1099, and Section 6.
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix Kronecker
 

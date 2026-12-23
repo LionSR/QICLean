@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import QICLean.Spectral.LowEnergy.DominantEigenvector
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Channel.Gluing.BoundaryGluing
+module
+
+public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+public import QICLean.Spectral.LowEnergy.DominantEigenvector
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Channel.Gluing.BoundaryGluing
 
 /-!
 # Bounds for every dominant eigenvector of a glued state
@@ -23,6 +25,8 @@ It also contains the following results.
 * `Matrix.trace_gluing_mul_kronecker_one`, `Matrix.exists_leading_eigenvector_of_gluing`: the
   leading eigenvector of a near-optimal left state.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator ComplexOrder InnerProductSpace
 

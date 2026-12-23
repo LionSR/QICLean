@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.TraceNorm.TraceNormAbs
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Positive-part support projections and Jordan trace-norm identities
@@ -34,6 +36,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Theorem 8.16; `Notes/WolfNoteTexSource/ch08_distance_measures.tex`,
 lines 898–918.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

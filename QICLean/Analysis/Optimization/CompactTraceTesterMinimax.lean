@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Minimax for compact families of trace testers
@@ -21,6 +23,8 @@ component traces and the unshifted trace payoff.
 Positivity may be imposed through the feasible set, but the result does not
 assume it. No operational identification with a channel norm is used.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

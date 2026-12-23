@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.PowerExponential
-import QICLean.ManyBody.Dynamics.MetricGraph
-import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
-import QICLean.ManyBody.Hamiltonian.GroundPerturbation
+module
+
+public import QICLean.Analysis.Real.PowerExponential
+public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 
 /-!
 # Gaussian truncation in a finite metric space
@@ -57,6 +59,8 @@ Moved from TNLean, `TNLean/Lattice/GaussianTruncationDecayBound.lean`,
 `Φ : Interaction X (metricRangeBall R)` on any system of sites in place of a family of terms on
 `ι → Fin d` with a support hypothesis.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace

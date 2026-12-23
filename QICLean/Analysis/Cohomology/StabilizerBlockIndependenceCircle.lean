@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Cohomology.CircleCohomology
-import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
+module
+
+public import QICLean.Analysis.Cohomology.CircleCohomology
+public import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 
 /-!
 # Block independence and extension of the stabilizer class with circle coefficients
@@ -46,6 +48,8 @@ arXiv:2502.20257, line 1931; see `docs/paper-gaps/fbc25_circle_complex_units_coh
 * `StabilizerRepresentatives.inducedLSymbol_isBlockIndependent_iff_circle`:
   `prop:BI_psi` with coefficients `U(1)` for the induced permutation two-cochain.
 -/
+
+@[expose] public section
 
 noncomputable section
 

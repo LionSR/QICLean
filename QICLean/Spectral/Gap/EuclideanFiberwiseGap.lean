@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.Spectral.Gap.IsometricConjugationGap
+module
+
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # Gaps of operators applied on the fibers of a finite product
@@ -38,6 +40,8 @@ an isometric coordinate change is moved from TNLean,
   `ContinuousLinearMap.forall_hasEigenvalue_of_conj_rightFiberwiseMap` — the gap passes to an
   operator isometrically conjugate to the extension.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace ComplexOrder
 

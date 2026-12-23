@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
-import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
+public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
 # Density blocks after restriction to maximal stationary support
@@ -37,6 +39,8 @@ It also contains the following results.
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1345--1386 and
   1483--1494.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder Kronecker
 

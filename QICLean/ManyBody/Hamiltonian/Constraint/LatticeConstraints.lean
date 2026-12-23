@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
-import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.PlaneLocality
-import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
+public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.PlaneLocality
+public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 
 /-!
 # Positive constraints and truncation on an induced lattice domain
@@ -48,6 +50,8 @@ allows `q, R, J, Δ` (`03-quasilocal.tex`, lines 41–42).
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section LatticeConstraints
 

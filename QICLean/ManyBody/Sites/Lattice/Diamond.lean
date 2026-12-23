@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors, QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Int.NatAbs
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Int.Interval
-import Mathlib.Algebra.Order.Group.Abs
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.Int.NatAbs
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Algebra.Order.Group.Abs
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Ring
 
 /-!
 # Lattice distance and the diamond count
@@ -44,6 +46,8 @@ place of `TNLean.PEPS.AreaLaw`; the statements and proofs are unchanged.
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   `01-preliminaries.tex`, lines 81–87 (`eq:ball-count`).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -111,7 +115,8 @@ end Distance
 
 section Diamond
 
-private def latticeDiamondRows (R : ℕ) : Finset (ℤ × ℤ) :=
+/-- The lattice points `(x, y)` with `|x| + |y| ≤ R`, listed by the first coordinate. -/
+def latticeDiamondRows (R : ℕ) : Finset (ℤ × ℤ) :=
   (Finset.Icc (-(R : ℤ)) (R : ℤ)).biUnion fun x ↦
     ({x} : Finset ℤ) ×ˢ Finset.Icc (|x| - (R : ℤ)) ((R : ℤ) - |x|)
 

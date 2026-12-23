@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Ring.Int
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Normed.Ring.Int
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Enumerations listing a subset first and finite union bounds
@@ -26,6 +28,8 @@ https://sirui-lu.com/TNLean/paper-gaps/alvv16_cluster_approximation.pdf.
 Moved from TNLean, `TNLean/Algebra/FinsetEnumeration.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Finset
 

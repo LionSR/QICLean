@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
 
 /-!
 # Change of basis and Gram factor recovery for the Minkowski reduction
@@ -16,6 +18,8 @@ theorem and future-cone Gram normal form are proved in
 `QICLean.Algebra.Matrix.MinkowskiConeExclusion`, and the full two-sided Lorentz SVD
 (including singular and non-diagonal normal forms with properness and time orientation)
 is proved in `QICLean.Channel.LorentzNormalForm.LorentzSVD`. -/
+
+@[expose] public section
 
 namespace Matrix
 

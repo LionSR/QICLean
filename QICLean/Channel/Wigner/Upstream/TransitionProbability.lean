@@ -3,7 +3,9 @@ Copyright (c) 2026 Zayn Blore. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zayn Blore
 -/
-import QICLean.Channel.Wigner.Upstream.Unitary
+module
+
+public import QICLean.Channel.Wigner.Upstream.Unitary
 
 /-!
 # Transition probability on complex projective space
@@ -74,6 +76,8 @@ proof is rewritten for Mathlib 4.32's projectivization action API.
 projectivization, transition probability, Fubini-Study, Wigner theorem,
 unitary group, complex projective space
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization
 

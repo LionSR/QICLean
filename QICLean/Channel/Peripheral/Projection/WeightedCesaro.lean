@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Analysis.Real.WeightedCesaroMean
-import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+module
+
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Analysis.Real.WeightedCesaroMean
+public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The phase-weighted Cesàro formula for `T_φ` — Wolf Equation (6.15)
@@ -56,6 +58,8 @@ unit phases leaves the norms unchanged, so the averages tend to zero as well.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 258--264.
 -/
+
+@[expose] public section
 
 open Filter Topology
 

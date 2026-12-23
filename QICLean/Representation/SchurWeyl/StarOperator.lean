@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Casimir
+module
+
+public import QICLean.Representation.SchurWeyl.Casimir
 
 /-!
 # The star operator on a removable-row branch
@@ -27,6 +29,8 @@ star operator `J = (1/k) ∑_{j<k} U((j k))` has eigenvalue `(λ_i - i)/k` on th
 * `PermutationRepresentation.starOp φ` — the normalized star operator `J`.
 * `PermutationRepresentation.starOp_mul_branch` — **the eigenvalue on a branch**.
 -/
+
+@[expose] public section
 
 open Finset PermutationRepresentation MonoidAlgebra TensorPower
 

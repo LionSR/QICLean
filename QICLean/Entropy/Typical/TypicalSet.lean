@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.SurprisalMoment
+module
+
+public import QICLean.Channel.Schmidt.SurprisalMoment
 
 /-!
 # Typical sets of a surprisal distribution
@@ -26,6 +28,8 @@ the tail probability `Pr {|K - S| > w}`, and its members have weights between
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

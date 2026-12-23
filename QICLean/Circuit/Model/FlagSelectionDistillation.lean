@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.BipartiteRateTransfer
-import QICLean.Circuit.Model.DistillationRateEquivalence
+module
+
+public import QICLean.Circuit.Model.BipartiteRateTransfer
+public import QICLean.Circuit.Model.DistillationRateEquivalence
 
 /-!
 # Flag-01 distillation rate transfer
@@ -36,6 +38,8 @@ copies and succeeds with probability `1 / 4`, every achievable rate `r` of
   — `(1 / 8) * E_D(ρ ⊠ σ) ≤ E_D(flaggedHalf ρ σ)` under
   `IsBipartiteFiniteRoundLOCC`.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Rows
-import QICLean.ManyBody.Sites.Template.Polygons
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
+public import QICLean.ManyBody.Sites.Template.Polygons
 
 /-!
 # Rounded row bounds from template polygons
@@ -17,6 +19,8 @@ polygon model, including exact sampling, rather than additional assumptions.
 Original formalization of the geometric argument in manuscript Lemma 9.4;
 no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

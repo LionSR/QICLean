@@ -3,19 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetric
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-import QICLean.Analysis.Order.InverseCompressionLowerPin
-import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
-import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
-import QICLean.ManyBody.Replica.Configuration.GoodPhysicalExponential
-import QICLean.Analysis.Real.ExcitationSubsetCounts
-import QICLean.Representation.Replica.LowDefectProjection
-import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
+module
+
+public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetric
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.Analysis.Order.InverseCompressionLowerPin
+public import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
+public import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
+public import QICLean.ManyBody.Replica.Configuration.GoodPhysicalExponential
+public import QICLean.Analysis.Real.ExcitationSubsetCounts
+public import QICLean.Representation.Replica.LowDefectProjection
+public import QICLean.Analysis.Order.ProjectionQuadraticBound
+public import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
 
 /-!
 # Uniform regional lower bounds in one symmetric coordinate space
@@ -51,6 +53,8 @@ It also contains the following results.
 * `Matrix.exists_replicaLowDefectProjection_inverse_rough_compression_le`: the rough inverse bound
   on the actual low-defect subspace.
 -/
+
+@[expose] public section
 
 section ComponentInverseRough
 

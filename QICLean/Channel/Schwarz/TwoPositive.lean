@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Basic
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Data.Matrix.Composition
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Data.Matrix.Composition
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # 2-Positive maps and the generalized Kadison–Schwarz inequality
@@ -71,6 +73,8 @@ so the theorem here applies strictly beyond the CP case.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 5.1]
 * [Størmer, *Positive linear maps of operator algebras*, Springer (2013)]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset

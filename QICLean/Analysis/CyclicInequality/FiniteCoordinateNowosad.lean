@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import QICLean.Analysis.CyclicInequality.Recursion
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import QICLean.Analysis.CyclicInequality.Recursion
 
 /-!
 # Nowosad's local-minimum theorem in a finite coordinate algebra
@@ -32,6 +34,8 @@ negative operator.
 * S. Yamagami, *Cyclic inequalities*, Proc. Amer. Math. Soc. 118 (1993),
   521--527, Theorem 1 on p. 522.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Filter Topology

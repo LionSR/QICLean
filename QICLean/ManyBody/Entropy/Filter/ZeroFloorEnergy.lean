@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Sequences
-import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Sequences
+public import QICLean.ManyBody.Entropy.Filter.BufferDiscount
 
 /-!
 # Excitation energy of a maximizing product without a positive floor
@@ -37,6 +39,8 @@ for arbitrary finite sites and supported interactions, from
 `abs_re_inner_sub_le_of_max_sharp` for weights at most one. It does not identify QICLean's
 feasible filters with the source representations or prove the geometric producer.
 -/
+
+@[expose] public section
 
 open Complex Matrix Filter Topology
 open scoped InnerProductSpace ComplexOrder Matrix.Norms.L2Operator

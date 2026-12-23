@@ -3,16 +3,18 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Data.List.GetD
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import Mathlib.Data.List.GetD
 
 /-!
 # Weyl monotonicity for finite Hermitian matrices
@@ -50,6 +52,8 @@ from below and above, while positivity of `B - A` compares the two forms.
 Moved from TNLean, `TNLean/MPS/Tensor/HalfChain/HalfChainSpectralComparison.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder InnerProductSpace MatrixOrder
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import QICLean.Analysis.Parameter.ViableNodeParameters
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import QICLean.Analysis.Parameter.ViableNodeParameters
 
 /-!
 # A stopping envelope for interleaved filtering and collective trimming
@@ -29,6 +31,8 @@ It also contains the following results.
   `Real.single_base_sample_overlap_lower`, `Nat.merge_single_base_rounds_bounds`,
   `Nat.merge_rounded_rounds_bounds`: sharp single-base stopping and round-count bounds.
 -/
+
+@[expose] public section
 
 section InterleavedTrimmingIteration
 

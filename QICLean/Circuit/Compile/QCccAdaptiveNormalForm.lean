@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveEquiv
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
 # Uniform-rank normal form for fixed-order bounded sequential classical control
@@ -26,6 +28,8 @@ protocols on `Geometry.portRing N (2 * m + 1)`:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators

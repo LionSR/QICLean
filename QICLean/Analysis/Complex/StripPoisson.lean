@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.SinhIntegral
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import QICLean.Analysis.Real.SinhIntegral
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.Hadamard
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Strip Poisson kernel, Hirschman bound, and derivative limit
@@ -15,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 Complex analysis on `0 < Re z < 1 / 2` for Isaac H. Kim, *Global Markov property of quantum
 Gibbs states*, Sections 3–5.
 -/
+
+@[expose] public section
 
 open Set Metric Filter MeasureTheory
 open scoped Topology ComplexConjugate Real

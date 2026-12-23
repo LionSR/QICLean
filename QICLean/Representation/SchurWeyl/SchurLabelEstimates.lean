@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.BranchProbability
+module
+
+public import QICLean.Representation.SchurWeyl.BranchProbability
 
 /-!
 # Lemma 6.1, parts 1 and 6, on `(ℂ^q)^{⊗k}`
@@ -37,6 +39,8 @@ labels and on the total multiplicity are `TensorPower.card_labelProj_ne_zero_le`
 * `TensorPower.schur_dim_eq_hookFormula`, `TensorPower.schur_abs_log_dim_sub_le`.
 * `TensorPower.schur_branch_probability`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 

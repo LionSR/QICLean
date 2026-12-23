@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # The Kronecker product of a finite family of matrices
@@ -43,6 +45,8 @@ coisometries, unitaries and basis inclusions.
 Moved from TNLean, `TNLean/MPS/Tensor/TruncationCommutator.lean`,
 `TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorEndpoint.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder Kronecker
 

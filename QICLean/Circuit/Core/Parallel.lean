@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Seq
-import QICLean.ManyBody.Sites.Product.ProductFamily
-import QICLean.ManyBody.Sites.RegionUnion
+module
+
+public import QICLean.Circuit.Core.Seq
+public import QICLean.ManyBody.Sites.Product.ProductFamily
+public import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Layers of gates on several cells
@@ -49,6 +51,8 @@ a product of one placement per cell.
   `QuantumCircuit.Layer.nonempty_index_single`, `QuantumCircuit.Layer.gateCount_single`,
   `QuantumCircuit.Layer.depth_single`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Function
 open scoped Kronecker

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Order.Atoms
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.RingTheory.SimpleRing.Basic
-import Mathlib.RingTheory.TwoSidedIdeal.Operations
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Order.Atoms
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.RingTheory.SimpleRing.Basic
+public import Mathlib.RingTheory.TwoSidedIdeal.Operations
 
 /-!
 # Block permutation for products of simple rings
@@ -21,6 +23,8 @@ ideals.*
 As a consequence, any ring automorphism of `∀ i, R i` permutes these atoms, yielding a permutation
 of the index type.
 -/
+
+@[expose] public section
 
 namespace TwoSidedIdeal
 

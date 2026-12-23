@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
-import QICLean.Analysis.TraceNorm.SourceContraction
-import QICLean.Algebra.Kronecker.KroneckerSandwich
-import Mathlib.LinearAlgebra.Multilinear.Basic
-import Mathlib.Basic.Complex.Basic
+module
+
+public import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
+public import QICLean.Analysis.TraceNorm.SourceContraction
+public import QICLean.Algebra.Kronecker.KroneckerSandwich
+public import Mathlib.LinearAlgebra.Multilinear.Basic
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Source contractions of prepared densities
@@ -52,6 +54,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/PreparedSourceContraction.lean`
 bases are the coordinates of the slot bases; an endpoint frame is a family of vectors read as the
 matrix of its coordinates.
 -/
+
+@[expose] public section
 
 section MultilinearSelectedSum
 

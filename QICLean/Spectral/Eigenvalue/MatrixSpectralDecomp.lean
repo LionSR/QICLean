@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Complex.Module
 
 /-!
 # Spectral decomposition lemmas for complex matrices
@@ -44,6 +46,8 @@ The compact rank indexing is adapted from `LionSR/TNLean`,
 `6c340a425319a5438853fca437da18cd0a22450a`, with an isometric matrix
 factorization in place of individual unit-vector identities.
 -/
+
+@[expose] public section
 
 section MatrixSpectralDecomp
 

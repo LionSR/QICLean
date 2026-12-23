@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyProd
+module
+
+public import QICLean.Channel.KrausMap.KrausFamilyProd
 
 /-!
 # Ancillas in mixed states, and classical feedforward after an instrument
@@ -46,6 +48,8 @@ The changes: one site with any finite bases instead of the product over a chain 
   LOCC" (ancillas initialized in a product state, and later operations conditioned on earlier
   measurement outcomes), and paragraph "Phases of matter" (ancillas traced out at the end).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

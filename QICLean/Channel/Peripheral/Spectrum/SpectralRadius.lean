@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Determinant.Bound
-import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-import QICLean.Channel.Schwarz.RussoDye
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.Normed.Algebra.Spectrum
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Determinant.Bound
+public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+public import QICLean.Channel.Schwarz.RussoDye
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Spectral radius of positive maps — Wolf Proposition 6.1, trace-preserving case
@@ -47,6 +49,8 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 6.1][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder NNReal
 open Matrix

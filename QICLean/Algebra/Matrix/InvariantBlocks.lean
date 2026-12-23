@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Block positive-semidefiniteness reduction
@@ -29,6 +31,8 @@ the fibers of a key map.
 - `Matrix.posSemidef_iff_forall_fiberBlock`: positive semidefiniteness of a
   fiber-supported matrix is equivalent to positive semidefiniteness of every fiber block.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

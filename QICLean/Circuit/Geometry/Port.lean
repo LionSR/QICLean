@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Basic
-import Mathlib.Data.Finset.Prod
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import QICLean.Circuit.Geometry.Basic
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # The ring with physical ports
@@ -21,6 +23,8 @@ physical qudits of fixed dimension, and every site may hold a local memory.
 * `QuantumCircuit.Geometry.portRing` — whole sites at cost `0` and pairs of neighbouring ports
   at cost `1`.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

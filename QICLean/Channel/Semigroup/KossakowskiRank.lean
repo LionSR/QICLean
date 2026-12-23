@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.KossakowskiForm
+module
+
+public import QICLean.Channel.Semigroup.KossakowskiForm
 
 /-!
 # Rank of the Kossakowski matrix
@@ -30,6 +32,8 @@ basis. The underlying rank definition is totalized for arbitrary linear maps.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 7.1.2,
   Theorem 7.1 and Corollary 7.2]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset Module

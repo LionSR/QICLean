@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Model.QCcc
+module
+
+public import QICLean.Circuit.Model.QCcc
 
 /-!
 # Embedding unitary circuits and one-round conversions into `QCcc`
@@ -29,6 +31,8 @@ and its second block applies the trailing unitary circuit `U'`.
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text, paragraphs "State transformations with
   QC and LOCC" and "Phases of matter".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

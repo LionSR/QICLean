@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Positive.NPositivityChainStrict
-import QICLean.Channel.Positive.ReductionCriterion
-import QICLean.Channel.Entanglement.Separable
-import QICLean.Channel.Schwarz.ChoiCompression
+module
+
+public import QICLean.Channel.Positive.NPositivityChainStrict
+public import QICLean.Channel.Positive.ReductionCriterion
+public import QICLean.Channel.Entanglement.Separable
+public import QICLean.Channel.Schwarz.ChoiCompression
 
 /-!
 # The Schmidt number and the full reduction criterion
@@ -90,6 +92,8 @@ Wolf eq. (3.18) with its Schmidt-number premise.
   Section 3.2, Proposition 3.4, lines 250--267, and the later reduction criterion,
   equation (3.18)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

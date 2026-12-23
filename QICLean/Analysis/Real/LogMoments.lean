@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Logarithmic moment bounds
@@ -31,6 +33,8 @@ spacing and line breaks are normalized.  The estimates common to the exponential
 moment are the separate theorem `RelativeLogMoment.logRatio_exp_moments`.  Statements and proofs
 are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

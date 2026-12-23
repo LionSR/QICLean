@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+module
+
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 
 /-!
 # Iterating the choice of a basis over levels
@@ -17,6 +19,8 @@ operators are bounded by `levelBoundA` and `levelBoundB`
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisIteration.lean`. Changes:
 namespace `LowEnergyBasis`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

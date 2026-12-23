@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
+module
+
+public import QICLean.Circuit.Core.Channel
 
 /-!
 # Measurement, branch probabilities and readouts
@@ -27,6 +29,8 @@ probability of a reported value `ω` is the total probability of the branches re
 * `QuantumCircuit.Circuit.outcomeProb_of_bijective` — for a bijective readout whose values
   determine the probabilities of the branches, the probability of a value.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

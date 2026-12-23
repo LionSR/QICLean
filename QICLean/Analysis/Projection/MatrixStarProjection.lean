@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Matrices of orthogonal projections
@@ -31,6 +33,8 @@ finite index set of a square matrix preserves self-adjointness and idempotence.
 Moved from TNLean, `TNLean/Algebra/SubmoduleStarProjectionMatrix.lean` and
 `TNLean/Algebra/MatrixProjectionReindex.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Submodule
 

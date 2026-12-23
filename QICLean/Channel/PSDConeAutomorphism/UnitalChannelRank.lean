@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
 
 /-!
 # Rank under identity- and trace-preserving positive maps
@@ -19,6 +21,8 @@ These bounds support arXiv:1708.00029, Theorem 4.1, converse.
 Adapted from TNLean, `TNLean/Algebra/UnitalChannelRank.lean` at commit
 `169bdf72b9` (Apache-2.0; imports updated for QICLean).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Metric.ExponentialDistanceProfile
+module
+
+public import QICLean.Analysis.Metric.ExponentialDistanceProfile
 
 /-!
 # Incidence kernels of finite-radius metric balls
@@ -16,6 +18,8 @@ These independently authored supporting lemmas isolate the single-radius
 counting argument in `09-amplification.tex`, lines 141–159, at source revision
 `adc7f124`. They do not assert the channel or Poisson evolution statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ENNReal NNReal
 

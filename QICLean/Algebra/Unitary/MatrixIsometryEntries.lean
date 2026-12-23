@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Analysis.Complex.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Entrywise identities for rectangular matrix isometries and coisometries
@@ -28,6 +30,8 @@ orthonormality equation `Vᴴ * V = 1` and the row orthonormality equation
 Moved from TNLean, `TNLean/MPS/MPDO/Fusion/BNTFixedFinalUnitarity.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

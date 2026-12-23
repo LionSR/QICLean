@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.DepolarizingProjective
+module
+
+public import QICLean.Channel.Positive.DepolarizingProjective
 
 /-!
 # Projective diameter for nonuniform depolarization
@@ -17,6 +19,8 @@ Distinct coordinates with \(s_i=\operatorname{Re}(S_{ii})>0\) and
 If \(S\succeq0\), \(t>0\), the dimension is at least two, and one diagonal
 entry of \(S\) is zero, then \(\Delta(T)=\infty\).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal MatrixOrder
 

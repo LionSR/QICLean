@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.StdBasis
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.StdBasis
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
 
 /-!
 # Vector spreading for a finite Kraus family
@@ -44,6 +46,8 @@ Then K_{D-1}(K, φ) = ℂ^D.
 - [Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt's inequality*,
   arXiv:0909.5347](https://arxiv.org/abs/0909.5347), Lemma 2(a)
 -/
+
+@[expose] public section
 
 open scoped Matrix
 namespace Kraus

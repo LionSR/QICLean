@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Basic.Complex.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Conjugation and reflection parities
@@ -25,6 +27,8 @@ its identity means no conjugation or reflection.
 Moved from TNLean, `TNLean/Algebra/SymmetryParity.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -277,4 +281,3 @@ theorem SymmetryParity.symmetryLetter_conjugation {n : Type*} [Fintype n] (t r :
       simp [symmetryLetter, parityConjMatrix_mul, Matrix.transpose_mul,
         Matrix.mul_assoc, Matrix.conjTranspose, Matrix.transpose_map, Matrix.map_map,
         Function.comp_def]
-

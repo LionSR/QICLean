@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Tactic.FinCases
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Equivalences and coordinates for finite tuples
@@ -68,6 +70,8 @@ Mathlib's canonical `finProdFinEquiv` at every coordinate.
 
 finite tuples, equivalence, product coordinates, dependent sum
 -/
+
+@[expose] public section
 
 /-- Split a finite tuple of canonically encoded product indices into its two
 component tuples. -/

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Frame
-import QICLean.Circuit.Party.Syntax.Local
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+module
+
+public import QICLean.Circuit.Party.Original.Frame
+public import QICLean.Circuit.Party.Syntax.Local
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Finite sequences of original circuits
@@ -55,6 +57,8 @@ Original circuits beside spectator factors are in `Original/Frame`.
   and 199–229; Proposition 7.1, `06-geometry.tex`, lines 25–41 and 658–681; `07-assembly.tex`,
   lines 29–36.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

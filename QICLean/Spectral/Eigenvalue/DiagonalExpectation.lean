@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import Mathlib.Analysis.Normed.Group.Constructions
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Expectations and scalar shifts in a unitary diagonalization
@@ -23,6 +25,8 @@ problem for the finite spectrum; the unique optimal scalar of an arbitrary matri
 The spectral reduction for unitary discrimination is described in
 [Watrous, *The Theory of Quantum Information*, Theorem 3.57][Watrous2018TheoryQuantumInformation].
 -/
+
+@[expose] public section
 
 namespace Matrix
 

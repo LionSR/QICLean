@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.MatrixFamilySupportProjection
-import QICLean.Channel.KrausMap.KrausMap
+module
+
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+public import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Support absorption for finite Kraus families
@@ -14,6 +16,8 @@ Kraus operator on the left. A vanishing output on the complementary support
 gives right absorption. Consequently, a trace-factorized Kraus map has each
 operator between the supports of its positive input and output matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

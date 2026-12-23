@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.MergeDimensions
-import QICLean.Representation.Permutation.CommutantDimension
-import QICLean.Representation.TensorPower.Action
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Representation.Permutation.MergeDimensions
+public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.TensorPower.Action
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Conditional merge probabilities and the merge moment
@@ -36,6 +38,8 @@ probability of `ν` is `tr(π^ν P) / tr P`, with `tr P ≥ d_λ d_μ` when `P �
   `d_λ ≤ d_ν d_μ` for disjoint subsystems.
 * `TensorPower.merge_moment_le` — **Lemma 6.1(3)**, the merge moment.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Module
 open scoped ComplexOrder

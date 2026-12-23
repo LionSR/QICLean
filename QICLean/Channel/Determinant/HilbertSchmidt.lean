@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Determinant.Bound
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import QICLean.Channel.Schwarz.Basic
+module
+
+public import QICLean.Channel.Determinant.Bound
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Hilbert--Schmidt auxiliary lemmas for determinant saturation
@@ -43,6 +45,8 @@ Hilbert--Schmidt norm computations; and an AM--GM argument upgrades
 
 quantum channel, determinant, Hilbert-Schmidt norm, standard basis, AM-GM
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker Matrix.Norms.Frobenius
 open Matrix

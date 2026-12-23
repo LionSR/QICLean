@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fintype.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Dyadic blocks of a finite set
@@ -18,6 +20,8 @@ every supersite index is below `2^h` the block `0` at level `h` contains every s
 the finite regions of the binary hierarchy of Hastings, arXiv:cond-mat/0508554v3, Section III,
 lines 609–685.
 -/
+
+@[expose] public section
 
 namespace Finset
 

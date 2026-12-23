@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.Basic
-import QICLean.Channel.LorentzNormalForm.Infimum
-import QICLean.Analysis.Support.MarginalSupport
+module
+
+public import QICLean.Channel.LorentzNormalForm.Basic
+public import QICLean.Channel.LorentzNormalForm.Infimum
+public import QICLean.Analysis.Support.MarginalSupport
 
 /-!
 # Lorentz normal form: the generic normal form for CP maps
@@ -33,6 +35,8 @@ specialization.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4,
   Propositions 2.8--2.9][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix Finset

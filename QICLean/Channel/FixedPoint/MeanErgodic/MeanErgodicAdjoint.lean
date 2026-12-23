@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.Schwarz.TwoPositive
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+public import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Trace adjoints of mean-ergodic projections
@@ -22,6 +24,8 @@ adjoint projection is a positive unital retraction.
 * M. Wolf, Theorem 6.14, proof; local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1488--1492.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius
 

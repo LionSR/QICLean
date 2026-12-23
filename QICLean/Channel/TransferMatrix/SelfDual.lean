@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.TransferMatrix.Basic
+module
+
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Self-dual channels (Wolf §2.3, Proposition 2.6)
@@ -56,6 +58,8 @@ two pairings \(\operatorname{tr}[\sigma_\alpha^\dagger X]\) and
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.3,
   Proposition 2.6][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexStarModule

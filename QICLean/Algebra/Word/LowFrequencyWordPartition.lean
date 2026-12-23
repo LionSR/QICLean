@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Word.WordMultiplicity
-import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Lattice
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Nat.Basic
+module
+
+public import QICLean.Algebra.Word.WordMultiplicity
+public import Mathlib.Algebra.Order.Antidiag.Pi
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Lattice
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # A common partition of ordered-word coefficients
@@ -33,6 +35,8 @@ It also contains the following results.
 * `Fintype.exists_one_window_word_coefficient_partition_of_le`: one-window partition of the actual
   ordered-word coefficients.
 -/
+
+@[expose] public section
 
 section LowFrequencyWordPartition
 

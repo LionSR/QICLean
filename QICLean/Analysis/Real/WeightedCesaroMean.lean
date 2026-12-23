@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.UnitModulusPowerSum
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+module
+
+public import QICLean.Analysis.Real.UnitModulusPowerSum
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Cesàro means over `1 ≤ n ≤ N` and orthogonality of unit-modulus phases
@@ -38,6 +40,8 @@ tending to zero tend to zero.
 
 Cesàro mean, geometric series, unit modulus, phase
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology

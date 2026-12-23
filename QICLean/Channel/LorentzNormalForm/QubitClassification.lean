@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.CompletelyPositiveClosure
-import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
-import QICLean.Channel.LorentzNormalForm.InvertibleFilter
-import QICLean.Channel.LorentzNormalForm.LorentzSVD
+module
+
+public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+public import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
+public import QICLean.Channel.LorentzNormalForm.InvertibleFilter
+public import QICLean.Channel.LorentzNormalForm.LorentzSVD
 
 /-!
 # Classification of qubit channels up to invertible Kraus-rank-one filtering
@@ -43,6 +45,8 @@ one of the three canonical Lorentz normal forms:
 * F. Verstraete and H. Verschelde, *On Quantum Channels*, arXiv:quant-ph/0202124v2, Theorem 8.
 * M. M. Wolf and J. I. Cirac, *Dividing Quantum Channels*, arXiv:math-ph/0611057v3, Theorem 18.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset

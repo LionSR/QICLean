@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
 
 /-!
 # The bootstrapping step for viable subspaces
@@ -41,6 +43,8 @@ is `e^{Õ(γ⁻¹ log³ d)} ≥ 2`. Documented in `docs/paper-gaps/alvv16_bootst
 * `Submodule.exists_isViable_finrank_le_half`: one bootstrapping step.
 * `Submodule.exists_isViable_finrank_lt_of_bootstrap`: Proposition `prop:albootstrap-dg`.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct Module

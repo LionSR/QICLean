@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.KernelCompletion
-import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.Conditional.UnitaryCovariance
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import QICLean.Spectral.Projection.KernelCompletion
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Entropy.Conditional.UnitaryCovariance
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The conditional movement estimate
@@ -52,6 +54,8 @@ The coefficient-matrix estimate and its supporting modules under
 `QICLean/Entropy/ConditionalMovement/` are adapted from openai/math; see the notices
 there.  The translation in this file is written independently.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 open Matrix

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+public import Mathlib.Analysis.Convex.Combination
 
 /-!
 # Hilbert diameter of positive mixtures
@@ -18,6 +20,8 @@ have infinite distance. Both the nonzero-pair and all-pair supremum
 conventions are proved; finite positive mixtures give the same diameter
 as their nonzero generators.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ENNReal
 

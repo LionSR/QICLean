@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.PlaneLocality
-import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-import QICLean.ManyBody.Sites.ReplicaSwap
-import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.ConfigurationMap
+module
+
+public import QICLean.ManyBody.Hamiltonian.PlaneLocality
+public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # Localization of an operator on an arbitrary physical region
@@ -35,6 +37,8 @@ It also contains the following results.
 * OpenAI, *A two-dimensional area law from a global spectral gap*,
   September 24, 2026, Lemma 4.1, `eq:quasilocal-lr-ce`.
 -/
+
+@[expose] public section
 
 section RegionOperatorLocalization
 

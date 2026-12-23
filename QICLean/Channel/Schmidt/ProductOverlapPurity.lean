@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Isometry.CompressedPartialSwap
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.Isometry.CompressedPartialSwap
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Product overlap and reduced-state purity
@@ -24,6 +26,8 @@ on either finite dimension.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   The proofs here are written from the paper.
 -/
+
+@[expose] public section
 
 /-
 Original proofs for OpenAI, *A two-dimensional area law from a global spectral gap*,

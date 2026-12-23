@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.GCongr
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.GCongr
 
 /-!
 # Explicit precision for finite spectral windows
@@ -25,6 +27,8 @@ These are numerical auxiliaries for ALVV, arXiv:1602.08828v2,
 corrected norm-perturbation comparison. No spectral, subspace or matrix
 assumption occurs in these scalar estimates.
 -/
+
+@[expose] public section
 
 namespace Real
 

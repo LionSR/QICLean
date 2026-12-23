@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # A unitary change of one regularized density
@@ -18,6 +20,8 @@ filters, leaving all other factors fixed.
 Source: OpenAI `03-patches.tex`, lines 134–146, commit
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix
@@ -78,7 +82,9 @@ theorem regularizedPatchCoordinateUpdate_rpow (a : Fin m → ℝ) {b : ℝ} (hb 
   rw [← hs]
   exact Matrix.rpow_conj_unitary ((hx j).1.add_smul_one_posDef hb).posSemidef _ U
 
-private noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [DecidableEq n]
+/-- The product of the matrices `f` in decreasing order of the index, as a linear function of the
+factor number `j`. -/
+noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [DecidableEq n]
     (f : Fin m → Matrix n n ℂ) (j : Fin m) : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ := by
   classical
   have hj : (List.finRange m).reverse.idxOf j < m := by
@@ -91,7 +97,8 @@ private noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [Decid
       map_smul' := fun c K ↦ by
         simp [(List.nodup_reverse.mpr (List.nodup_finRange m)).map_update, List.prod_set, hj] }
 
-private noncomputable def dependentRegionLiftLinear (R : Finset V) :
+/-- The placement of an operator of the region `R` on all sites, as a linear map. -/
+noncomputable def dependentRegionLiftLinear (R : Finset V) :
     Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ →ₗ[ℂ]
       Matrix ((v : V) → Out v)
         ((v : V) → Out v) ℂ where

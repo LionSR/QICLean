@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.SemidefiniteProgram
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Analysis.Optimization.SemidefiniteProgram
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Trace payoffs of independent effects
@@ -23,6 +25,8 @@ nuclear norms and its midpoint is half the total trace. In particular, a
 single total trace-zero condition suffices for the greatest payoff to be half
 the sum of the norms. Individual traces need not vanish.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

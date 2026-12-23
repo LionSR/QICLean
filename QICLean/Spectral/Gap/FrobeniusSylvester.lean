@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.Spectrum
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Sharp Frobenius bounds for the Sylvester equation
@@ -29,6 +31,8 @@ See Bhatia and Rosenthal, *How and Why to Solve the Operator Equation AX − XB 
 * `Matrix.existsUnique_sylvester_of_diagonalizations`: exact solvability for disjoint spectra.
 * `Matrix.isLeast_frobenius_sylvester_solution_constant`: sharpness of the reciprocal-gap bound.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius BigOperators
 

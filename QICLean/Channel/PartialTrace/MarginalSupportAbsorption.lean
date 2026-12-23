@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-import QICLean.Analysis.Support.MarginalSupport
-import QICLean.Analysis.Support.Compression
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+public import QICLean.Analysis.Support.MarginalSupport
+public import QICLean.Analysis.Support.Compression
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Support projectors of bipartite marginals
@@ -52,6 +54,8 @@ form is a specialization of the other on the product index \(L\times R\).
 * arXiv:1606.00608, Appendix D.2, lines 2225--2235: the bipartite state
   identity and the support-projector absorption identity.
 -/
+
+@[expose] public section
 
 section MarginalSupportAbsorption
 

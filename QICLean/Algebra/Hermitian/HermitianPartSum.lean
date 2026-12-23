@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.Algebra.Star.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.Algebra.Star.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Replacing local terms by their Hermitian parts
@@ -55,6 +57,8 @@ set, and lattice supports are replaced by an arbitrary star-closed real subspace
 The two statements about finite sums of Hermitian matrices are moved from TNLean,
 `TNLean/Algebra/MatrixHermitianSum.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open ComplexStarModule
 

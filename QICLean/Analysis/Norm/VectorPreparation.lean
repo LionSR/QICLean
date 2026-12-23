@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Preparing a vector on a fresh factor, and contracting a factor with a bra
@@ -32,6 +34,8 @@ of the preparation of `η` in front (`effectMatrix_eq_conjTranspose`).
 * `Matrix.effectMatrix_eq_conjTranspose`, `Matrix.conjTranspose_prepMatrix`,
   `Matrix.toEuclideanLin_effectMatrix_vecKron`, `Matrix.norm_effectMatrix_le` — effects.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Matrix.Norms.L2Operator
 

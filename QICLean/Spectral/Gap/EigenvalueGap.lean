@@ -3,16 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.Normed.Group.Basic
-import QICLean.Analysis.Topology.MatrixRankClosed
-import QICLean.Spectral.Perturbation.KernelGapPerturbation
-import Mathlib.Analysis.InnerProductSpace.Orthogonal
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Spectrum
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Topology.MatrixRankClosed
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Perturbation.KernelGapPerturbation
 
 /-!
 # The gap above the kernel in eigenvalue, quadratic and norm form
@@ -72,6 +75,8 @@ with the converse added.
 * `LinearMap.IsPositive.re_inner_ge_of_norm_gap`, `LinearMap.IsPositive.norm_gap_of_le_of_ker_eq`:
   transfer of gaps through positive-operator comparison.
 -/
+
+@[expose] public section
 
 section OrthogonalKernelGap
 

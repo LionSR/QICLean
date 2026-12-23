@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.Analysis.Convex.Combination
 
 /-!
 # Instances of polygonal lattice templates
@@ -36,6 +38,8 @@ Three constructions show that Definition 9.3 admits the templates used later.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect IsSafe cast_supDist supDist)
 

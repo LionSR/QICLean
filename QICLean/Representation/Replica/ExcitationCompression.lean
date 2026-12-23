@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.ExcitationDecomposition
-import QICLean.Analysis.Real.ExcitationSubsetCounts
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import QICLean.Representation.Replica.ExcitationDecomposition
+public import QICLean.Analysis.Real.ExcitationSubsetCounts
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Compression bounds from actual excitation components
@@ -31,6 +33,8 @@ subset-counting argument.
   `comparator:inverse-compression`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator

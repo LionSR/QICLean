@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Partition.HookFormula
+module
 
-import Mathlib.LinearAlgebra.Lagrange
+public import QICLean.Representation.Partition.HookFormula
+
+public import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # Recursions for the dimension formula
@@ -36,6 +38,8 @@ from two Lagrange-interpolation identities for distinct nodes `t_1, …, t_q`:
   `Partition.hookFormula_update_add_nonneg` — the shifted parts of a partition strictly
   decrease, and the dimension formula stays nonnegative after removing or adding a box.
 -/
+
+@[expose] public section
 
 open Finset Polynomial
 

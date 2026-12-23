@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Relative.MarginalPhaseSupport
-import QICLean.Entropy.Conditional.MarginalPhaseComparison
+module
+
+public import QICLean.Entropy.Relative.MarginalPhaseSupport
+public import QICLean.Entropy.Conditional.MarginalPhaseComparison
 
 /-!
 # Faithful approximation of a state on three systems
@@ -31,6 +33,8 @@ complex powers of `ρ_ε` and of its marginals are spectral functions in the eig
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 456–459.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

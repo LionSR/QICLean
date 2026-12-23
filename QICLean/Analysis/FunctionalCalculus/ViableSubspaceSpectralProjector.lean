@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-import QICLean.Analysis.Subspace.ViableSubspaceTensor
-import QICLean.Analysis.Subspace.FamilyImage
-import Mathlib.LinearAlgebra.Eigenspace.Basic
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Analysis.Subspace.FamilyImage
+public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 
 /-!
 # Error reduction of a viable subspace by a spectral projector
@@ -37,6 +40,8 @@ proof does through Lemma `l:2`. Positivity of `K` is not used and not assumed. D
 * `Submodule.IsSpectralProjector`: Definition `def:spectral-AGSP` with closed conditions.
 * `Submodule.IsViable.spectralProjector`: Lemma `l:er`.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct Module

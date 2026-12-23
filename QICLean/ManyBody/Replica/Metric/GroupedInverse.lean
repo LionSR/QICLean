@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.ExpConjugation
-import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
-import QICLean.ManyBody.Replica.Metric.Similarity
+module
+
+public import QICLean.Analysis.Exponential.ExpConjugation
+public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
+public import QICLean.ManyBody.Replica.Metric.Similarity
 
 /-!
 # The inverse replica metric after splitting the copies
@@ -33,6 +35,8 @@ It also contains the following results.
   `comparator:restriction-dimensions` and `comparator:whole-inverse`,
   revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section WholeInverse
 

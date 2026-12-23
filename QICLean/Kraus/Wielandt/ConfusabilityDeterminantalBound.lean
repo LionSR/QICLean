@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-import Mathlib.RingTheory.Nullstellensatz
-import Mathlib.RingTheory.Polynomial.Basic
-import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+module
+
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+public import Mathlib.RingTheory.Nullstellensatz
+public import Mathlib.RingTheory.Polynomial.Basic
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Sharp determinantal rank-avoiding subspace bound and two-shot zero-error vanishing
@@ -76,6 +78,8 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

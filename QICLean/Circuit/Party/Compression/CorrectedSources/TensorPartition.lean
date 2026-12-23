@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.CoarsenLocal
+module
+
+public import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # Words that split into two local contractions across two sides
@@ -28,6 +30,8 @@ pair source, so it is the tensor product of its operations at the two sides.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 409–434.
 -/
+
+@[expose] public section
 
 noncomputable section
 

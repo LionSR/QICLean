@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Analysis.Order.SchwarzIsomorphism
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
+module
 
-import Mathlib.RingTheory.SimpleRing.Matrix
+public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import Mathlib.RingTheory.SimpleRing.Matrix
+public import QICLean.Analysis.Order.SchwarzIsomorphism
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 
 /-!
 # Isomorphisms between direct sums of matrix algebras
@@ -36,6 +37,8 @@ multiplicativity directly.
 * `Matrix.exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_sum_maps`: the
   form of mutually inverse completely positive trace-preserving maps.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Analysis.Complex.StripQuadratic
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Analysis.Complex.StripQuadratic
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Modular conjugation of a bipartite observable in Schmidt coordinates
@@ -53,6 +55,8 @@ This is the wide-strip step in the TNLean one-dimensional note,
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate Kronecker Matrix.Norms.L2Operator

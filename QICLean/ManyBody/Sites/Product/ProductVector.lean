@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Product vectors
@@ -45,6 +47,8 @@ and the expectations are written `star ψ ⬝ᵥ (A *ᵥ ψ)` (TNLean's `Quantum
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, "Product states",
   `Papers/2011.12127/TN-Review-main.tex` lines 2330–2333.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

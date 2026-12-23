@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.SwapRouting
-import QICLean.Circuit.Compile.Universality
-import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.Protocol.ZeroRegister.Projection
+module
+
+public import QICLean.Circuit.Compile.SwapRouting
+public import QICLean.Circuit.Compile.Universality
+public import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 
 /-!
 # Gate counts of the zero-register reflection
@@ -59,6 +61,8 @@ empty selection needs one logical site instead of two and costs `0` instead of o
   `QuantumCircuit.exists_isGateProduct_isCleanImplementation_zeroFlagReflection` — clean
   implementations by neighbouring gates.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -177,7 +181,7 @@ def sitesAndPairsHom {m N : ℕ} (c₁ c₂ : ℕ) (ι : Fin m ↪ Fin N) :
     · rw [ι.injective h]
     · rw [Subtype.ext (Prod.ext (ι.injective h.1) (ι.injective h.2))]⟩
   cell_cellMap := by
-    rintro (p | p) <;> simp <;> rfl
+    rintro (p | p) <;> simp
 
 /-- The sites of the zero register, identified with the region they occupy among the `n + A`
 sites: the selected flags and the first `a` pool sites. -/

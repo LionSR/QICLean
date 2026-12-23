@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Subspace.ViableSubspaceMeasurable
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspaceMeasurable
 
 /-!
 # True viability events in tensor projection coordinates
@@ -20,6 +22,8 @@ Source: ALVV, arXiv:1602.08828v2, Definition `d:vs`, lines 433–440, and
 Lemma `l:t`, lines 500–523. These are geometric and measurability
 auxiliaries, not an adaptive probability theorem.
 -/
+
+@[expose] public section
 
 section ViableSubspaceProjectionEvent
 

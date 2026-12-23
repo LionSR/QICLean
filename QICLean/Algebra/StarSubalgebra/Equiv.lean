@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Algebra.Star.StarAlgHom
-import Mathlib.Basic.Complex.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Algebra.Star.StarAlgHom
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Computational equivalences of star-subalgebras
@@ -24,6 +26,8 @@ at commit `49b78ed821` (Apache-2.0).
 
 Moved from TNLean, `TNLean/Algebra/CyclicMomentRigidity.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace StarSubalgebra
 

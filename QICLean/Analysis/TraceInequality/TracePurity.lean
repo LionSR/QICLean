@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Trace-square and purity equality criteria
@@ -30,6 +32,8 @@ equality precisely for rank-one orthogonal projections.
   equations (2.31)--(2.32); `Notes/WolfNoteTexSource/ch02_representations.tex`,
   lines 802--815
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

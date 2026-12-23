@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Trace-norm contraction of coordinate block pinching
@@ -14,6 +16,8 @@ The proof separates one group at a time by averaging the identity operation
 with a diagonal sign conjugation. This is the successive two-pinching proof
 of the pinching inequality (Bhatia, *Matrix Analysis*, Section IV.2).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

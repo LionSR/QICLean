@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Multiplicativity of the nuclear norm
@@ -15,6 +17,8 @@ Kronecker product of their positive square roots. Applying this to the Gram
 matrices proves nuclear-norm multiplicativity without invertibility or
 squareness assumptions, including empty coordinate spaces.
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder Kronecker
 

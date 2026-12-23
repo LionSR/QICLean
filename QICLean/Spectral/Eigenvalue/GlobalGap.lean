@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import QICLean.Analysis.Projection.PhaseError
-import QICLean.Analysis.Norm.ApproximateProjector
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Analysis.Projection.PhaseError
+public import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # Global spectral gaps and phase-minimized vector error
@@ -61,6 +63,8 @@ configurations, the converse direction of the gap equivalence is added, the
 phase error is also stated as an infimum and for normalized nonzero vectors,
 and the operator-free core estimate is separated.
 -/
+
+@[expose] public section
 
 open Complex
 open scoped InnerProductSpace ComplexOrder

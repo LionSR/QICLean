@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
-import QICLean.ManyBody.Sites.Template.CutBoundary
+module
+
+public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
+public import QICLean.ManyBody.Sites.Template.CutBoundary
 
 /-!
 # Safe native rectangles in template coverings
@@ -23,6 +25,8 @@ lines 546–564 and 641–664, at
 The sufficient condition `D₀ ≥ 1` follows from the standing `D₀ > 2R + 10`
 in `02-initial.tex`, line 225. No upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation ambientDilation_zero)
 

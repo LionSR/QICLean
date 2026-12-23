@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Entropy of a finite probability distribution
@@ -22,6 +24,8 @@ This file precedes the von Neumann entropy because `QICLean.Entropy.VonNeumann.E
 generic Jensen estimate. Its declarations nevertheless use their final mathematical `Entropy`
 namespace.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

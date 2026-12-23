@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.SoftTruncationCoercivity
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Archimedean.Basic
+module
+
+public import QICLean.Spectral.Filter.SoftTruncationCoercivity
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # An explicit order for the corrected soft-truncation residual
@@ -18,6 +20,8 @@ These parameters support the corrected exponential-moment route to ALVV,
 arXiv:1602.08828v2, `lem:exp-approx`, lines 1195–1255. They do not establish
 the printed uniform energy estimate.
 -/
+
+@[expose] public section
 
 /-- The equal-scale scalar correction is bounded uniformly by one quarter. Supporting the
 corrected soft/hard comparison for ALVV, arXiv:1602.08828v2, `def:soft-trunc`, lines 1178–1185. -/

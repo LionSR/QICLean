@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
-import QICLean.Analysis.Parameter.TruncationRadius
+module
+
+public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+public import QICLean.Analysis.Parameter.TruncationRadius
 
 /-!
 # The truncated Hamiltonian keeps a unique gapped ground vector
@@ -46,6 +48,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 projectors), and `07-comparators.tex`, `comparator:prevector` and
 `comparator:high-label`, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Real (mul_exp_neg_truncationRadiusConstant_le shellSeriesConstant
   shellSeriesConstant_nonneg sum_shell_le truncationRadiusConstant truncationRadiusConstant_pos)

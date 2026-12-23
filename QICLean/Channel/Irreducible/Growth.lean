@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Growth.Exponential
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.Tactic.TFAE
+module
+
+public import QICLean.Channel.Irreducible.Growth.Exponential
+public import QICLean.Channel.Schwarz.Basic
+public import Mathlib.Tactic.TFAE
 
 /-!
 # Growth conditions for irreducible positive maps (Wolf Theorem 6.2, items 2–4)
@@ -52,6 +54,8 @@ The proof is organized across three supporting sub-modules plus this file:
 
 irreducible, positive map, growth condition, exponential, Wolf theorem
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Finset

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSetup
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
-import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSetup
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
 
 /-!
 # Complete elementary closure of the non-degenerate \(4\text{B-}0\text{a}\) biquadratic branch
@@ -45,6 +47,8 @@ The use of these results for zero-error capacities is described in
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2;
   R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547.
 -/
+
+@[expose] public section
 
 noncomputable section
 

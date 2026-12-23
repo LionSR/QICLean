@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Surprisal.GapSurprisal
-import QICLean.Algebra.PartialTrace
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Analysis.Norm.ContractionChain
+module
+
+public import QICLean.Entropy.Surprisal.GapSurprisal
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # Marginal moment and tail bounds under a global spectral gap
@@ -41,6 +43,8 @@ first factor the configurations of `B`. Each crossing term enters through a prod
 decomposition with at most `d_i²` products, which a term supported on sites of total
 dimension `d_i` admits through matrix units on its portion in `B`.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate ComplexOrder Kronecker Matrix.Norms.L2Operator

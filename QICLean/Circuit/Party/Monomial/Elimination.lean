@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.EffectChain
-import QICLean.Analysis.Norm.ExpectationOverlap
+module
+
+public import QICLean.Circuit.Party.Monomial.EffectChain
+public import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Elimination of normalized pair effects
@@ -75,6 +77,8 @@ reassociation and exchange of tensor factors become `Matrix.prepMatrix` along `E
 and `Matrix.reindex` along `Equiv.prodAssoc` and `prodPrependEquiv`; the definitions about one gate
 expansion are in the namespace `GateExpansion`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

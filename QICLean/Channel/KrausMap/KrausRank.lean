@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Fintype.Card
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausAction
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Data.Fintype.Card
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Kraus-cardinality and Choi-rank correspondence
@@ -55,6 +57,8 @@ The converse direction is proved by diagonalizing the positive semidefinite Choi
 matrix, discarding the zero-eigenvalue summands, and reconstructing Kraus
 operators from the remaining rank-one terms.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset BigOperators

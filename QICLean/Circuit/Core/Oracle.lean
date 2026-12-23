@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.GateSum
+module
+
+public import QICLean.Circuit.Core.GateSum
 
 /-!
 # Oracle calls and their number
@@ -29,6 +31,8 @@ calls and not their cells (`Layer.cellCost`).
 * `QuantumCircuit.Circuit.noCalls_mapGate_inl` — a circuit of plain gates, included into the sum,
   makes no calls.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

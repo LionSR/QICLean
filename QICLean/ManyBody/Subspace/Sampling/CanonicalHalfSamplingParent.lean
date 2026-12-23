@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
-import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
+public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # The native stopped-resampling parent with its terminal full-family trim
@@ -25,6 +27,8 @@ The operation uses fresh samples at active rounds and a deterministic
 terminal image and trim.
 No running-time conclusion is asserted.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

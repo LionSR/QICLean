@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Circuit.Party.Original.FromWord
-import QICLean.Circuit.Party.Syntax.UsesOnly
-import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+module
+
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Circuit.Party.Original.FromWord
+public import QICLean.Circuit.Party.Syntax.UsesOnly
+public import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
 
 /-!
 # Bounded changes of the sheet stack
@@ -44,6 +46,8 @@ whole stack; and the activation of an auxiliary sheet. The words of the births
   `06-geometry.tex`, lines 25–41 (statement) and 572–583 (bounded gates and the precision of
   each change); original circuits, `04-compression.tex`, lines 21–43, 143–147 and 199–208.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

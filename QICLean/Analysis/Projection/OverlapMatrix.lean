@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import Mathlib.LinearAlgebra.Matrix.Bilinear
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Overlap of a subspace with a finite sum of subspaces
@@ -27,6 +29,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/BoundaryMap/BlockSubspaceOverla
 `TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicGroundSpaceIndependence.lean` at
 commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

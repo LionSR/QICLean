@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
-import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
-import Mathlib.Data.Nat.Find
-import Mathlib.Order.Monotone.Basic
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Order.Monotone.Basic
 
 /-!
 # The actual half-open layer partition
@@ -26,6 +28,8 @@ September 24, 2026, Section 11, `prop:two-families`, lines 154–181.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section
 namespace ManyBody

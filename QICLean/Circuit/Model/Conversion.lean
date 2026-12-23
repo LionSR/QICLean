@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Approximate
+module
+
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Approximate
 
 /-!
 # Protocols on the ring
@@ -41,6 +43,8 @@ dual is the trace-pairing adjoint `traceAdjointMap`.
 * `QuantumCircuit.IsProtocol.traceAdjointMap_comp_block_mem_supportedOperators_graphNeighborhood`
   — the light cone of a protocol on the blocks of the ring, read on the sites.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

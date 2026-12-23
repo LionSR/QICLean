@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceSampling.GaussianError
-import QICLean.Circuit.Party.Compression.SourceSampling.Integrability
-import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
-import QICLean.Circuit.Party.Compression.PhysicalReadout.PartySplit
-import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
-import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
+module
+
+public import QICLean.Circuit.Party.Compression.SourceSampling.GaussianError
+public import QICLean.Circuit.Party.Compression.SourceSampling.Integrability
+public import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.PartySplit
+public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+public import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
 
 /-!
 # Sampling the sources of a source circuit: the statements of Theorem 5.2
@@ -63,6 +65,8 @@ Inputs and outputs are in configuration coordinates; the physical and discarded 
 each party are given by the equivalence `e` of its output register; the replacement is read
 through `extendedReadout`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix ManyBody QICLean.ComplexGaussian
 open scoped ComplexConjugate Kronecker NNReal Matrix.Norms.L2Operator

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import QICLean.Kraus.Wielandt.ConfusabilitySpan
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Complex.Polynomial.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Hermitian quartic singularity and quadratic eigenvector extraction
@@ -45,6 +47,8 @@ The use of these results for zero-error capacities is described in
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # The exponential series in a complex Banach algebra
@@ -28,6 +30,8 @@ gives the action of the exponential of an operator on an eigenvector.
 * `ContinuousLinearMap.exp_apply_mem_of_forall_apply_mem`: closed `T`-invariant subspaces are
   invariant under `exp T`.
 -/
+
+@[expose] public section
 
 open NormedSpace
 

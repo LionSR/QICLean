@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.List.Lex
-import Mathlib.Data.List.Shortlex
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.List.Lex
+public import Mathlib.Data.List.Shortlex
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 /-!
 # Lexicographic bases of spaces of matrix words
@@ -25,6 +27,8 @@ DOI 10.1007/s00023-026-01728-6; public preprint viXra:2308.0028, §4).
 Adapted from TNLean, `TNLean/Wielandt/Shitov/WordBasis.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

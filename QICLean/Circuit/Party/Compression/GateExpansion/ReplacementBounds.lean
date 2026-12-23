@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.SampleCount
-import QICLean.Circuit.Party.Effect.Resources
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Circuit.Party.Source.PairIndex
+module
+
+public import QICLean.Analysis.Real.SampleCount
+public import QICLean.Circuit.Party.Effect.Resources
+public import QICLean.Circuit.Party.Original.Density
+public import QICLean.Circuit.Party.Source.PairIndex
 
 /-!
 # Polynomial resources of the source-only replacement
@@ -43,6 +45,8 @@ choice cost of Theorem 5.2 this bounds the sample count of the replacement by a 
   `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 137–175, 199–251,
   342–381 and 565–588.
 -/
+
+@[expose] public section
 
 noncomputable section
 

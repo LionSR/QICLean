@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Channel.Positive.ReductionCriterion
-import QICLean.Channel.Positive.Examples
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Channel.Positive.ReductionCriterion
+public import QICLean.Channel.Positive.Examples
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Bipartite separable states and the PPT criterion (forward direction)
@@ -87,6 +89,8 @@ with separability.
   Section 3.2, the *Detecting entanglement* paragraph and
   Example 3.1, equations (3.16)--(3.17)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix

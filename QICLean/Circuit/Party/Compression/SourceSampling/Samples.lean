@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceReplacement.Density
-import QICLean.Analysis.TensorProduct.ProductSource
-import QICLean.Channel.Schmidt.Decomposition
+module
+
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Density
+public import QICLean.Analysis.TensorProduct.ProductSource
+public import QICLean.Channel.Schmidt.Decomposition
 
 /-!
 # Gaussian sample points of the sources of a source circuit
@@ -58,6 +60,8 @@ Schmidt frames are the slot bases instead of `Fin` of their cardinalities, so th
 are their own coordinates (the old `sourceCoordinates` is gone); the physical output is read
 through a readout matrix `K`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody ProductSource
 open scoped ComplexConjugate Kronecker

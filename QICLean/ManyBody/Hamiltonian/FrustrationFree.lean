@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.Analysis.Support.ProjectionOrder
+module
+
+public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # Frustration-free interactions
@@ -60,6 +62,8 @@ complement.
   definition for a translation-invariant chain, with the local minimum normalized to `0`.
 * Pérez-García, Verstraete, Wolf and Cirac, quant-ph/0608197, `MPSarchive.tex`, lines 311–326.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder InnerProductSpace

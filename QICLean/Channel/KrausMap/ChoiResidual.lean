@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-import QICLean.Channel.Choi.JamiolkowskiSpectrum
-import QICLean.Channel.KrausMap.SupportCompletion
+module
+
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import QICLean.Channel.Choi.JamiolkowskiSpectrum
+public import QICLean.Channel.KrausMap.SupportCompletion
 
 /-!
 # Rectangular Choi residual estimates
@@ -20,6 +22,8 @@ Choi positivity and the existing Frobenius Parseval identity, without padding ei
 
 * Wolf, *Quantum Channels & Operations*, Proposition 2.1 and Theorem 8.17, Eq. (8.86).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 

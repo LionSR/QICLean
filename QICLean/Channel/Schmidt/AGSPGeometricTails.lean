@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+module
+
+public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 
 /-!
 # Geometric Schmidt tails from a fixed invariant vector
@@ -35,6 +37,8 @@ is a separate result.
   (`col:half`), lines 296–324 and 350–361. The rank-tail entropy argument
   from approximants is at lines 1059–1075.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder
 

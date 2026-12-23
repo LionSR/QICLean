@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Algebra.Module.Submodule.Union
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Algebra.Module.Submodule.Union
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Coefficient-graph word spaces and orthogonal noise decompositions
@@ -27,6 +29,8 @@ Adapted and consolidated from TNLean:
 * `TNLean/Algebra/ConnectedWordSpan.lean` at commit `fafb429332` (Apache-2.0)
 * `TNLean/Algebra/OrthogonalNoiseDecomposition.lean` at commit `b2736b68b0` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Module
 

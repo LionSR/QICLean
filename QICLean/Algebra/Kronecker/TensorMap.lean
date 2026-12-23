@@ -3,10 +3,12 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Tensor products of a linear map with the identity
@@ -43,6 +45,8 @@ act trivially on an ancillary factor.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix Finset BigOperators
@@ -181,7 +185,9 @@ theorem tensorMapIdLM_comp
 
 /-! ## A linear map on the second tensor factor -/
 
-private noncomputable def swapFactorsLinearEquiv (α δ : Type*) :
+/-- The linear equivalence of matrices on `α × δ` and on `δ × α` that exchanges the two tensor
+factors. -/
+noncomputable def swapFactorsLinearEquiv (α δ : Type*) :
     Matrix (α × δ) (α × δ) ℂ ≃ₗ[ℂ] Matrix (δ × α) (δ × α) ℂ :=
   Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodComm α δ) (Equiv.prodComm α δ)
 

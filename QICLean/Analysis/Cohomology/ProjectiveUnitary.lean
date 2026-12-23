@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Data.Fin.Embedding
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Cohomology.CircleCohomology
-import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Cohomology.CircleCohomology
+public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # Direct sums with a common projective factor system
@@ -40,11 +42,14 @@ Moved from TNLean, `TNLean/MPS/Symmetry/Projective/ProjectiveDirectSum.lean`,
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix
 
-private def sumGL {D₀ D₁ : ℕ} (X : GL (Fin D₀) ℂ) (Y : GL (Fin D₁) ℂ) :
+/-- The block-diagonal direct sum of two invertible matrices. -/
+def sumGL {D₀ D₁ : ℕ} (X : GL (Fin D₀) ℂ) (Y : GL (Fin D₁) ℂ) :
     GL (Fin D₀ ⊕ Fin D₁) ℂ where
   val := Matrix.fromBlocks X.val 0 0 Y.val
   inv := Matrix.fromBlocks X.inv 0 0 Y.inv

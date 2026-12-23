@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.YoungSubgroup.GroupedCopies
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Spectral.Filter.Gaussian.Reindex
-import QICLean.Analysis.Exponential.KroneckerExponential
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.Spectral.Filter.Gaussian.Reindex
+public import QICLean.Analysis.Exponential.KroneckerExponential
+public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Subgroup observables in the coordinates of two groups of copies
@@ -24,6 +26,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 454–560, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Matrix PermutationRepresentation

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Partition.Alternant
-import QICLean.Representation.TensorPower.SiteOperators
-import QICLean.Representation.Permutation.JointIsotypic
+module
+
+public import Mathlib.Data.Fintype.CardEmbedding
+public import QICLean.Representation.Partition.Alternant
+public import QICLean.Representation.Permutation.JointIsotypic
+public import QICLean.Representation.TensorPower.SiteOperators
 
 /-!
 # Splitting `m + r` copies into the first `m` and the last `r`
@@ -30,6 +33,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `TensorPower.antisym r` — the antisymmetrizer `(1/r!) ∑_τ sgn(τ) τ`.
 * `TensorPower.trace_antisym_mul_tensorPow` — `Tr(A_r diag(y)^{⊗r}) = e_r(y)`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
 
 /-!
 # Adaptive measurement-order separation from depth-zero `QCcc`
@@ -38,6 +40,8 @@ bounded adaptive protocols (`IsBoundedAdaptiveProtocol`) by constant-block depth
   "State transformations with QC and LOCC").
 -/
 
+@[expose] public section
+
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker
 
@@ -49,7 +53,7 @@ section Separation
 
 /-- Kraus operator `x` of computational-basis (`b = 0`) or Hadamard-basis (`b = 1`) single-qubit
 projective measurement returning the outcome in the computational basis. -/
-private noncomputable def basisMeasOp (b x : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
+noncomputable def basisMeasOp (b x : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
   if b = 0 then Matrix.single x x 1 else Matrix.single x x 1 * Qubit.hadamardᴴ
 
 /-- Single-qubit projective measurement in the `Z` (`b = 0`) or `X` (`b = 1`) basis. -/
@@ -89,7 +93,7 @@ private theorem basisMeasOp_one_mulVec (x y : Fin 2) :
   simpa [basisMeasOp] using basisMeasOp_zero_mulVec x y
 
 /-- Single-qubit channel resetting a qubit to computational basis state `|val⟩`. -/
-private def resetQubit (val : Fin 2) : KrausFamily (Fin 2) (Fin 2) :=
+def resetQubit (val : Fin 2) : KrausFamily (Fin 2) (Fin 2) :=
   ⟨Fin 2, fun j ↦ Matrix.single val j 1⟩
 
 private theorem resetQubit_isTP (val : Fin 2) : (resetQubit val).IsTP := by
@@ -102,7 +106,7 @@ private theorem krausFamily_op_eq {α β : Type} (F G : KrausFamily α β) (h : 
 
 /-- Onsite channel on `N` qubits resetting site `out` to `|val⟩` and acting as identity
 elsewhere. -/
-private noncomputable def resetAt {N : ℕ} (out : Fin N) (val : Fin 2) :
+noncomputable def resetAt {N : ℕ} (out : Fin N) (val : Fin 2) :
     Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ :=
   LinearMap.id ∘ₗ
@@ -198,7 +202,7 @@ private theorem resetAt_outputsAt_of_supported {N : ℕ} {out s : Fin N} (hne : 
 /-- Adaptive sequential measurement chain along `tail` starting in basis `prev`: measures the head
 of `tail` in `Z` (`prev = 0`) or `X` (`prev = 1`), uses the outcome as the next measurement basis,
 and resets `out` to the final outcome. -/
-private noncomputable def chainMap {N : ℕ} (out : Fin N) :
+noncomputable def chainMap {N : ℕ} (out : Fin N) :
     Fin 2 → List (Fin N) →
     (Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ)
@@ -401,7 +405,7 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
 
 /-- Measures the first `k` control qubits `ctrl 0, …, ctrl (k - 1)` in the computational basis,
 recording their outcomes into `acc`, and then executes `body`. -/
-private noncomputable def measureCtrls {N C : ℕ} (ctrl : Fin C ↪ Fin N)
+noncomputable def measureCtrls {N C : ℕ} (ctrl : Fin C ↪ Fin N)
     (body : (Fin C → Fin 2) →
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ) :
