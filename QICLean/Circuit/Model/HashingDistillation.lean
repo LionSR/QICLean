@@ -53,7 +53,8 @@ namespace QuantumCircuit
 
 section TensorCopies
 
-private def splitOneEquiv (n : ℕ) (X : Type) :
+/-- A family of `n + 1` elements is its first element together with the other `n`. -/
+def splitOneEquiv (n : ℕ) (X : Type) :
     (Fin (n + 1) → X) ≃ X × (Fin n → X) where
   toFun f := (f 0, fun i ↦ f i.succ)
   invFun p := Fin.cons p.1 p.2
@@ -86,7 +87,8 @@ private theorem bipartiteTensor_unsplitOne {A B : Type} (n : ℕ)
   simp [Matrix.submatrix_apply, bipartiteCopies_apply, bipartiteTensor_apply, splitOneEquiv,
     Fin.prod_univ_succ]
 
-private def emptyCopiesCircuit (A B Aout Bout : Type)
+/-- The circuit between the one-dimensional registers of zero copies. -/
+def emptyCopiesCircuit (A B Aout Bout : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout] :
     Circuit (Geometry.sites Bool) KrausGate
