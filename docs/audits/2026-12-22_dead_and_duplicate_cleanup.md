@@ -466,7 +466,9 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   `EuclideanSpace.real_inner_eq_re_inner`, in place of three private copies (Mathlib's
   `real_inner_eq_re_inner` concerns the other real structure); the random subspace under a
   linear isometric equivalence, `Submodule.randomSubspace_map_linearIsometryEquiv`, in place of
-  two; the trace of a Kronecker power from `Matrix.trace_piKronecker`.
+  two; the trace of a Kronecker power from `Matrix.trace_piKronecker`; the adjoint of a unitary
+  layer, `QuantumCircuit.Layer.forall_isUnitary_adjoint`, now beside the adjoint, in place of a
+  public statement and a private copy in modules that did not import each other.
 
 ## Kept although unused
 

@@ -110,13 +110,6 @@ theorem nonempty_unique_index_of_forall_isUnitary {Y : S → Type} [∀ s, Finty
            uniq := fun ⟨f, g⟩ ↦ Prod.ext (funext fun b ↦ (i₁ b).uniq (f b))
              (funext fun s ↦ (i₂ s).uniq (g s)) }⟩
 
-omit [Fintype S] in
-/-- The adjoint of a unitary layer is unitary. -/
-theorem forall_isUnitary_adjoint {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    {L : Layer Γ KrausGate X Y} (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
-
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
 /-- The adjoint of a layer has the depth of the layer. -/
 @[simp] theorem depth_adjoint {Y : S → Type} (L : Layer Γ KrausGate X Y) :
