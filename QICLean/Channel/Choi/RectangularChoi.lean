@@ -7,12 +7,14 @@ import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.Matrix.StdBasis
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # Rectangular Choi matrices and a Hilbert--Schmidt rank estimate
 
 This file contains the algebraic estimate used in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`.  For a linear map
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`.  For a linear map
 `L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ`, it defines the unnormalized Choi matrix in the
 natural `α × β` ordering and proves its Frobenius Parseval identity.  It also proves that
 the squared Frobenius norm is at most `finrank ℂ L.range` whenever `L` is a
@@ -203,11 +205,6 @@ def IsHilbertSchmidtContraction
     (L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) : Prop :=
   ∀ X, (trace ((L X)ᴴ * L X)).re ≤ (trace (Xᴴ * X)).re
 
-private theorem star_dotProduct_self_re_eq_sum_norm_sq
-    {ι : Type*} [Fintype ι] (x : ι → ℂ) :
-    (star x ⬝ᵥ x).re = ∑ i, ‖x i‖ ^ 2 := by
-  simp [dotProduct, Complex.sq_norm, ← Complex.normSq_eq_conj_mul_self]
-
 private theorem trace_gram_re_le_rank_of_contraction
     {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℂ)
@@ -268,7 +265,7 @@ private theorem trace_gram_re_le_rank_of_contraction
 
 /-- A Hilbert--Schmidt contraction has squared Choi Frobenius norm at most the
 dimension of its range.  This is the algebraic estimate used in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
 theorem rectangularChoi_frobenius_sq_le_finrank_range
     (L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (hL : IsHilbertSchmidtContraction L) :
@@ -286,8 +283,8 @@ theorem rectangularChoi_frobenius_sq_le_finrank_range
       rw [← hx]
       simpa [A, linearMapMatrix, bα, bβ] using
         LinearMap.toMatrix_mulVec_repr bα bβ L X
-    rw [hAx, star_dotProduct_self_re_eq_sum_norm_sq,
-      star_dotProduct_self_re_eq_sum_norm_sq]
+    rw [hAx, dotProduct_star_self_re,
+      dotProduct_star_self_re]
     have hout :
         ∑ p : β × β, ‖(bβ.repr (L X)) p‖ ^ 2 =
           (trace ((L X)ᴴ * L X)).re := by
@@ -316,5 +313,24 @@ theorem rectangularChoi_frobenius_sq_le_finrank_range
   have hto : Matrix.toLin bα bβ A = L := by
     simp [A, linearMapMatrix, bα, bβ]
   rw [hto]
+
+/-- The Choi matrix of the operator-Schmidt reshaping is the original
+bipartite matrix in the natural input--output ordering. -/
+theorem rectangularChoi_operatorSchmidtMap
+    (ρ : Matrix (α × β) (α × β) ℂ) :
+    rectangularChoi (operatorSchmidtMap ρ) = ρ := by
+  ext ⟨i, a⟩ ⟨j, b⟩
+  rw [rectangularChoi_apply, operatorSchmidtMap_apply]
+  simp only [Matrix.sum_apply, Matrix.smul_apply]
+  rw [Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single i]
+  · rw [Finset.sum_eq_single j]
+    · simp [operatorBlock]
+    · intro k _ hkj
+      simp [Matrix.single, Ne.symm hkj]
+    · simp
+  · intro k _ hki
+    simp [Matrix.single, Ne.symm hki]
+  · simp
 
 end Matrix

@@ -73,9 +73,6 @@ private theorem starProjection_closedCutoff
 variable {A C R : Type*} [Fintype A] [DecidableEq A]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
-local instance replicaLowDefectProjection_decidableEqCopies (k : ℕ) :
-    DecidableEq (Fin k → A) := Fintype.decidablePiFintype
-
 /-- The actual closed defect cutoff, restricted to the two original
 auxiliary labels and simultaneous copy symmetry. No metric occurs in
 this projection. Source: `07-comparators.tex`, lines 421–456. -/

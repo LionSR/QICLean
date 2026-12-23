@@ -27,21 +27,6 @@ namespace Kraus
 
 variable {ι : Type*} {D : ℕ}
 
-/-- Evaluation of a nonempty word splits into its first letter and remaining suffix. -/
-theorem evalWord_ofFn_succ (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
-    (σ : Fin (n + 1) → ι) :
-    Kraus.evalWord K (List.ofFn σ) =
-      K (σ 0) * Kraus.evalWord K (List.ofFn (σ ∘ Fin.succ)) := by
-  rw [List.ofFn_succ]
-  rfl
-
-/-- Every word of length `n + 1` belongs to the product of the one-letter span
-and the length-`n` word span. -/
-theorem wordSpan_succ_le_mul (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    wordSpan K (n + 1) ≤
-      Submodule.span ℂ (Set.range K) * wordSpan K n := by
-  rw [← wordSpan_one K, ← wordSpan_add K 1 n, Nat.one_add]
-
 /-- The length-`n + 1` word span factors by its first letter. -/
 theorem wordSpan_succ_eq_mul_left
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :

@@ -22,8 +22,8 @@ energy estimate. Since `K H K⁻¹ φ = E₀ φ` whenever `H Ω = E₀ Ω`, summ
 ## Main results
 
 * `Entropy.liftProd_mul_mul_liftProdInv_of_disjoint`: inner filters commute with the term.
-* `Entropy.abs_re_inner_sub_conj_localLift_le`: the single-split conjugation estimate.
-* `Entropy.abs_re_inner_sub_chain_conj_le`: the estimate for one term of the Hamiltonian.
+* `Entropy.abs_re_inner_sub_conj_localLift_le_sharp`: the single-split conjugation estimate.
+* `Entropy.abs_re_inner_sub_chain_conj_le_sharp`: the estimate for one term of the Hamiltonian.
 * `Entropy.abs_re_inner_sub_conj_localLift_le_logarithmic`: the supported logarithmic bound.
 * `Entropy.abs_re_inner_sub_chain_conj_le_logarithmic`: its single-splitting chain version.
 * `Entropy.re_inner_sub_le_of_chain`: the excitation energy of a stationary nested product.
@@ -203,7 +203,7 @@ theorem abs_re_inner_sub_conj_localLift_le_sharp {B S : Finset V}
 /-- The sharp count is at most the support dimension: for `a` real and `c₀ ≥ 0`,
 `a² (card (InnerConfig n B S)² c₀) ≤ 4 a² (supportDim n S² c₀)` when every site of `S` has
 positive dimension. -/
-theorem sq_mul_card_innerConfig_sq_mul_le {B S : Finset V} (hn : ∀ v ∈ S, 1 ≤ n v) (a : ℝ)
+private theorem sq_mul_card_innerConfig_sq_mul_le {B S : Finset V} (hn : ∀ v ∈ S, 1 ≤ n v) (a : ℝ)
     {c₀ : ℝ} (hc₀ : 0 ≤ c₀) :
     a ^ 2 * (Fintype.card (ManyBody.InnerConfig n B S) ^ 2 * c₀) ≤
       4 * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
@@ -212,28 +212,6 @@ theorem sq_mul_card_innerConfig_sq_mul_le {B S : Finset V} (hn : ∀ v ∈ S, 1 
   calc _ ≤ a ^ 2 * (supportDim n S ^ 2 * c₀) := by gcongr
     _ ≤ 4 * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
       linarith [mul_nonneg (sq_nonneg a) (mul_nonneg (sq_nonneg (supportDim n S : ℝ)) hc₀)]
-
-/-- The original full-support conjugation bound, retained for compatibility.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 418–436. -/
-theorem abs_re_inner_sub_conj_localLift_le {B S : Finset V}
-    {L W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B) ℂ}
-        {l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B) → ℝ}
-    {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1) (hW : Wᴴ * W = 1)
-    (hl : ∀ i, 0 < l i) (hL : L = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ)
-    (hρ : ManyBody.regionState φ B = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ)
-    {X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} (hX : ManyBody.IsSupportedOn X S)
-        (hXh : X.IsHermitian)
-    (σ₀ : (∀ v, Fin (n v))) (hn : ∀ v ∈ S, 1 ≤ n v) {c₀ : ℝ} (hXn : ‖X‖ ≤ c₀) {a : ℝ}
-    (ha : a ≤ 1 / 2)
-    (hclip : ∀ i k, 0 < q i → 0 < q k →
-      |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)|) :
-    |(⟪φ, toEuclideanLin X φ⟫_ℂ -
-        ⟪φ, toEuclideanLin (ManyBody.place B L * X * ManyBody.place B L⁻¹) φ⟫_ℂ).re| ≤
-      4 * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
-  exact (abs_re_inner_sub_conj_localLift_le_sharp hφ hW hl hL hρ hX hXh σ₀ hXn
-    (by linarith) hclip).trans
-    (sq_mul_card_innerConfig_sq_mul_le hn a ((norm_nonneg X).trans hXn))
 
 /-- The supported logarithmic conjugation bound, with the actual marginal and filter.
 TNLean one-dimensional note, `part1_arealaw.tex`, lines 711–734 (`rem:sharper`);
@@ -424,36 +402,6 @@ theorem abs_re_inner_sub_chain_conj_le_sharp (D : ℕ → Finset V)
   obtain ⟨-, W, l, q, hW, hl, hKj, hρ, hclip⟩ := hcl j
   exact abs_re_inner_sub_conj_localLift_le_sharp hφ hW hl hKj hρ hX hXh σ₀ hXn
     (ha j) hclip
-
-/-- The original coarse nested-chain bound, retained for compatibility.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 409–436. -/
-theorem abs_re_inner_sub_chain_conj_le (D : ℕ → Finset V)
-    (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
-    (a : Fin m → ℝ) (ha : ∀ j, a j ≤ 1 / 2)
-    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
-    {S : Finset V} {X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ}
-        (hX : ManyBody.IsSupportedOn X S)
-    (hXh : X.IsHermitian) (σ₀ : (∀ v, Fin (n v))) (hn : ∀ v ∈ S, 1 ≤ n v) {c₀ : ℝ}
-    (hXn : ‖X‖ ≤ c₀)
-    (hsingle : ∀ j ∈ splitIndices S D m, ∀ j' ∈ splitIndices S D m, j = j') :
-    |(⟪φ, toEuclideanLin X φ⟫_ℂ - ⟪φ, toEuclideanLin (liftProd (chainList D K fun _ ↦ True) *
-        X * liftProdInv (chainList D K fun _ ↦ True)) φ⟫_ℂ).re| ≤
-      ∑ j ∈ splitIndices S D m, 4 * a j ^ 2 * (supportDim n S ^ 2 * c₀) := by
-  refine (abs_re_inner_sub_chain_conj_le_sharp D hD K hunit hφ a
-    (fun j ↦ by linarith [ha j]) hcl hX hXh σ₀ hXn hsingle).trans ?_
-  exact Finset.sum_le_sum fun j _ ↦
-    sq_mul_card_innerConfig_sq_mul_le hn (a j) ((norm_nonneg X).trans hXn)
 
 /-- A logarithmic conjugation bound for nested stationary filters when at most one
 region splits the observable's support. Smallness is required only at splitting regions.

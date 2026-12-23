@@ -46,7 +46,6 @@ on the remaining \(D = 6, r = 12\) frontier; see `docs/paper-gaps/spwc10_zero_er
 ## Main results
 
 * `Kraus.rank_sub_le_add`
-* `Kraus.finrank_orth_conjKrausSpan_inf_range_mulLeft_eq`
 * `Kraus.exactStruct_of_mem_leftKernel_of_succShot_eq_six_of_twelve_le_krausRank`
 * `Kraus.finrank_ker_inf_ker_le_one_of_succShot_eq_six_of_twelve_le_krausRank`
 * `Kraus.kerMulLeft_inf_eq_bot_of_succShot_eq_six_of_twelve_le_krausRank`
@@ -89,62 +88,6 @@ lemma rank_sub_le_add {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℂ) :
   rw [← Matrix.finrank_range_mulVecLin (A - B), ← Matrix.finrank_range_mulVecLin A,
     ← Matrix.finrank_range_mulVecLin B]
   omega
-
-/-- **General-\(D\) left-projected Kraus complement identity (without trace preservation).** For
-every finite Kraus family \(K\) on \(M_D(\mathbb{C})\), matrix \(B \in M_D(\mathbb{C})\), and
-orthogonal projection \(P'\) onto \(\operatorname{ran}(B)\),
-\(\dim_{\mathbb{C}}((S_1(K)^\dagger)^\perp \cap \operatorname{ran}(Z \mapsto B Z)) +
-\operatorname{krausRank}(K) = \operatorname{rank}(B) D +
-\dim_{\mathbb{C}}\{A \in S_1(K) : P' A = 0\}\). -/
-lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq {ι : Type*} (K : ι → Mat)
-    {B P' : Mat} (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
-    (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K) ⊓
-        LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat) + krausRank K =
-      B.rank * D + Module.finrank ℂ
-        (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat) := by
-  have hsum := finrank_map_add_finrank_inf_range_eq (conjKrausSpan K) B (1 : Mat)
-  dsimp only at hsum
-  rw [show (LinearMap.mulLeft ℂ (1 : Mat)ᴴ).comp (LinearMap.mulRight ℂ B) =
-        LinearMap.mulRight ℂ B by ext M i j; simp,
-      show (LinearMap.mulLeft ℂ B).comp (LinearMap.mulRight ℂ (1 : Mat)ᴴ) =
-        LinearMap.mulLeft ℂ B by ext M i j; simp,
-      Matrix.rank_one, Fintype.card_fin] at hsum
-  have hrn := finrank_map_add_inf_ker (conjKrausSpan K) (LinearMap.mulRight ℂ B)
-  have hfin_conj : Module.finrank ℂ (conjKrausSpan K) = krausRank K :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ (mem_conjKrausSpan_iff K Mᴴ).mpr (by simpa using hM))
-      (fun M hM ↦ (mem_conjKrausSpan_iff K M).mp hM)
-  have hker_eq :
-      LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) = LinearMap.ker (LinearMap.mulLeft ℂ P') := by
-    ext A; simp only [LinearMap.mem_ker, LinearMap.mulLeft_apply]; constructor
-    · intro hBhA; ext i j
-      obtain ⟨v, hv⟩ : P'.col i ∈ LinearMap.range B.mulVecLin :=
-        hP'range ▸ ⟨Pi.single i 1, by ext a; simp⟩
-      have h1 : (P' * A) i j = dotProduct (star (P'.col i)) (A.col j) := by
-        conv_lhs => rw [← hP'h, Matrix.mul_apply]
-        simp only [dotProduct, col_apply, conjTranspose_apply, Pi.star_apply]
-      rw [h1, ← hv, mulVecLin_apply, star_mulVec, ← dotProduct_mulVec,
-        show Bᴴ *ᵥ A.col j = 0 by rw [← col_mul_eq_mulVec_col, hBhA]; rfl,
-        dotProduct_zero]; rfl
-    · intro hPA
-      have hBhP : Bᴴ * P' = Bᴴ := by
-        simpa only [conjTranspose_mul, hP'h] using congrArg conjTranspose
-          (proj_mul_eq_self_of_col_mem_range hP'idem fun b ↦
-            hP'range.symm ▸ ⟨Pi.single b 1, by ext c; simp⟩)
-      rw [← hBhP, mul_assoc, hPA, mul_zero]
-  have hKeq : Module.finrank ℂ
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) : Submodule ℂ Mat) =
-      Module.finrank ℂ
-        (conjKrausSpan K ⊓ LinearMap.ker (LinearMap.mulRight ℂ B) : Submodule ℂ Mat) :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ ⟨(mem_conjKrausSpan_iff K M).mp hM.1, by
-        change Bᴴ * Mᴴ = 0
-        simpa [conjTranspose_mul] using congrArg conjTranspose (show M * B = 0 from hM.2)⟩)
-      (fun A hA ↦ ⟨(mem_conjKrausSpan_iff K Aᴴ).mpr (by simpa using hA.1), by
-        change Aᴴ * B = 0
-        simpa [conjTranspose_mul] using congrArg conjTranspose (show Bᴴ * A = 0 from hA.2)⟩)
-  rw [hker_eq] at hKeq; rw [hfin_conj] at hrn; omega
 
 /-! ### Left-kernel rigidity and pairwise kernel-intersection bounds at \(D = 6, r \ge 12\) -/
 

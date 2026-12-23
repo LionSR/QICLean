@@ -145,8 +145,6 @@ theorem exists_mem_child (hr : 1 ≤ r) {p : ℤ × ℤ} (hp : p ∈ Q.toFinset)
   have h3 : ((t / r : ℕ) : ℤ) * r ≤ t := by exact_mod_cast Nat.div_mul_le_self t r
   have h4 : (t : ℤ) < ((t / r : ℕ) : ℤ) * r + r := by
     exact_mod_cast Nat.lt_div_mul_add (a := t) (b := r) (by omega)
-  have hs' : (s : ℤ) = p.1 - Q.x₀ := by omega
-  have ht' : (t : ℤ) = p.2 - Q.y₀ := by omega
   omega
 
 /-- A point in two children determines the chunk position. -/

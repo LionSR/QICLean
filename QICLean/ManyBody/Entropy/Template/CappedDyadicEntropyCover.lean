@@ -34,7 +34,7 @@ the physical intersection, including holes and disconnected domains. -/
 theorem biUnion_rectRegion_cappedDyadicPartition {Λ : Finset (ℤ × ℤ)}
     (A : Finset ↥Λ) (S : Finset (ℤ × ℤ)) (K : ℕ) :
     (cappedDyadicPartition S K).biUnion (fun c ↦ rectRegion A (latticeDyadicRect c.1 c.2)) =
-      A.filter (fun x ↦ x.1 ∈ S) := by
+      A.filter (fun x ↦ x.val ∈ S) := by
   classical
   ext x
   simp only [Finset.mem_biUnion, rectRegion_latticeDyadicRect, Finset.mem_filter]
@@ -63,7 +63,7 @@ theorem pairwiseDisjoint_rectRegion_cappedDyadicPartition {Λ : Finset (ℤ × �
 theorem regionEntropy_filter_le_sum_rectRegion (Λ : Finset (ℤ × ℤ)) (q : ℕ)
     (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (A : Finset ↥Λ)
     (S : Finset (ℤ × ℤ)) (K : ℕ) :
-    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ S) ≤
+    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ S) ≤
       ∑ c ∈ cappedDyadicPartition S K,
         ManyBody.regionEntropy Ω (rectRegion A (latticeDyadicRect c.1 c.2)) := by
   classical
@@ -85,7 +85,7 @@ theorem regionEntropy_filter_le_weighted_cover_of_forall
     (hcell : ∀ c ∈ cappedDyadicPartition S K,
       ManyBody.regionEntropy Ω (rectRegion A (latticeDyadicRect c.1 c.2)) ≤
         C * ((latticeDyadicRect c.1 c.2).size : ℝ) ^ (1 + e)) :
-    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ S) ≤
+    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ S) ≤
       C * ∑ c ∈ cappedDyadicPartition S K, ((2 : ℝ) ^ c.1) ^ (1 + e) := by
   classical
   refine (regionEntropy_filter_le_sum_rectRegion Λ q Ω hΩ A S K).trans ?_
@@ -102,7 +102,7 @@ theorem regionEntropy_filter_le_weighted_cover
     (hsafe : ∀ c ∈ cappedDyadicPartition S K, IsSafe Λ A D₀ (latticeDyadicRect c.1 c.2))
     (hbox : ∀ Q : IntRect, IsSafe Λ A D₀ Q →
       ManyBody.regionEntropy Ω (rectRegion A Q) ≤ C * (Q.size : ℝ) ^ (1 + e)) :
-    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ S) ≤
+    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ S) ≤
       C * ∑ c ∈ cappedDyadicPartition S K, ((2 : ℝ) ^ c.1) ^ (1 + e) :=
   regionEntropy_filter_le_weighted_cover_of_forall Λ q Ω hΩ A S K e C
     fun c hc ↦ hbox _ (hsafe c hc)

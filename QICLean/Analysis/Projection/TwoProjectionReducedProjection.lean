@@ -62,7 +62,7 @@ theorem reducedProjection_range_triple {P Q : E →ₗ[ℂ] E}
     ext x
     change P (Q (Q (P x))) = P (Q (P x))
     have hQx := congrArg (fun T : Module.End ℂ E ↦ T (P x)) hQ.isIdempotentElem.eq
-    simpa [Module.End.mul_apply] using congrArg P hQx
+    simpa [mul_apply_eq_comp] using congrArg P hQx
   rw [hcomp, hAadj] at h
   exact h
 
@@ -92,7 +92,7 @@ theorem reducedProjection_comp {P Q : E →ₗ[ℂ] E}
     rw [← hP.isSymmetric (Q x - P (Q x)) (Q z)]
     have hPx := congrArg (fun T : Module.End ℂ E ↦ T (Q x)) hP.isIdempotentElem.eq
     simp only [map_sub]
-    rw [show P (P (Q x)) = P (Q x) by simpa [Module.End.mul_apply] using hPx,
+    rw [show P (P (Q x)) = P (Q x) by simpa [mul_apply_eq_comp] using hPx,
       sub_self, inner_zero_left]
 
 /-- Property (iii) of arXiv:1703.09188, Proposition IV.5, line 769:
@@ -124,7 +124,7 @@ theorem disjoint_ker_range_reducedProjection {P Q : E →ₗ[ℂ] E}
   change ⟪P (Q y), P (Q y)⟫_ℂ = 0
   rw [hP.isSymmetric (Q y) (P (Q y))]
   have hPQy := congrArg (fun A : Module.End ℂ E ↦ A (Q y)) hP.isIdempotentElem.eq
-  rw [show P (P (Q y)) = P (Q y) by simpa [Module.End.mul_apply] using hPQy]
+  rw [show P (P (Q y)) = P (Q y) by simpa [mul_apply_eq_comp] using hPQy]
   rw [hQ.isSymmetric y (P (Q y)),
     show Q (P (Q y)) = 0 from LinearMap.mem_ker.mp hxQ, inner_zero_right]
 

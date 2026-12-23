@@ -46,7 +46,7 @@ theorem phase_isCocycle {ω : ScalarCocycle G} (hω : groupCohomology.IsMulCocyc
   have hc := ω.circlePhase_isMulCocycle₂ hω g h k
   change ω.circlePhase (g * h, k) * ω.circlePhase (g, h) =
     ω.circlePhase (h, k) * ω.circlePhase (g, h * k) at hc
-  have hcℂ := congrArg (fun z : Circle ↦ z.1) hc
+  have hcℂ := congrArg (fun z : Circle ↦ z.val) hc
   change (ω.circlePhase (g * h, k) : ℂ) * (ω.circlePhase (g, h) : ℂ) =
     (ω.circlePhase (h, k) : ℂ) * (ω.circlePhase (g, h * k) : ℂ) at hcℂ
   simpa only [mul_comm] using hcℂ

@@ -60,7 +60,7 @@ theorem hasDerivAt_eval_update_path {A : ι → Matrix n n ℂ} (hA : ∀ i, (A 
     · simpa [derivLabel, hij, Function.update_of_ne hij] using
         hasDerivAt_const (𝕜 := ℝ) δ (A i)
   | node r l rr ihl ihr =>
-    have h := hasDerivAt_geomMean_of_hasDerivAt r.2 ihl ihr
+    have h := hasDerivAt_geomMean_of_hasDerivAt r.property ihl ihr
       (fun s => isHermitian_eval (fun i => (hIn s i).isHermitian) l)
       (fun s => isHermitian_eval (fun i => (hIn s i).isHermitian) rr)
       (posDef_eval (hIn δ) l) (posDef_eval (hIn δ) rr)

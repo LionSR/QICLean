@@ -13,7 +13,7 @@ import QICLean.Channel.Wigner.TwoPureStateCharpoly
 
 This module transfers the projective Wigner rigidity theorem adapted from
 `zblore/csd-lean4` commit `55ac6758832291c8b0fb94d78e10dc47b1cb8a06`
-to TNLean's `Fin d → ℂ` carrier and then states Wolf's Chapter 1 theorem on the
+to the carrier `Fin d → ℂ` and then states Wolf's Chapter 1 theorem on the
 range of normalized pure-state matrices.
 
 The conclusion is a disjunction, not an exclusive alternative. In dimension
@@ -34,7 +34,7 @@ section Rigidity
 
 variable {d : ℕ}
 
-/-- Wigner rigidity in TNLean's finite-coordinate projective-ray language. -/
+/-- Wigner rigidity for projective rays in finite coordinates. -/
 theorem wigner_rigidity_fin
     {f : ℙ ℂ (Fin d → ℂ) → ℙ ℂ (Fin d → ℂ)}
     (hf : ∀ p q, transitionProbability (f p) (f q) =

@@ -144,15 +144,6 @@ theorem map_comp (T : SeparableOperation Amid Bmid Aout Bout)
     Matrix.conjTranspose_mul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
   rfl
 
-omit [Fintype Aout] [Fintype Bout] in
-/-- Composition closure as an equality of linear maps. -/
-theorem map_comp_eq (T : SeparableOperation Amid Bmid Aout Bout)
-    (S : SeparableOperation A B Amid Bmid) :
-    (T.comp S).map = T.map.comp S.map := by
-  apply LinearMap.ext
-  intro ρ
-  exact map_comp T S ρ
-
 end Composition
 
 end SeparableOperation

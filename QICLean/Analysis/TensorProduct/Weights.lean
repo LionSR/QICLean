@@ -187,7 +187,7 @@ theorem exists_weights_norm_sq_starProjection_tensorProd (W : Submodule 𝕜 M)
   · have h := (hproj W).trans (hkey W le_rfl)
     rw [hPw] at h
     have hf : ∀ k, ‖W.starProjection (f k : M)‖ = 1 := fun k => by
-      rw [starProjection_eq_self_iff.mpr (f k).2, Submodule.norm_coe, f.orthonormal.1 k]
+      rw [starProjection_eq_self_iff.mpr (f k).property, Submodule.norm_coe, f.orthonormal.1 k]
     simp only [hf, one_pow, mul_one] at h
     exact h.symm
 

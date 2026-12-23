@@ -140,9 +140,6 @@ section IsometricFloor
 
 open scoped Matrix.Norms.L2Operator
 
-local instance replicaSymmetricMetricFloor_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- The actual inverse squared metric has a polynomial bound on the full
 simultaneous symmetric space, and the original metric has the reciprocal
 floor there. The three regions form an arbitrary disjoint cover, including

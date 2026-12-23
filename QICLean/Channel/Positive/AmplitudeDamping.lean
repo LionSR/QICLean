@@ -101,9 +101,6 @@ private theorem centeredQubit_isHermitian (a : ℝ) (z : ℂ) : (centeredQubit a
   ext i j
   fin_cases i <;> fin_cases j <;> simp [centeredQubit]
 
-private theorem centeredQubit_trace (a : ℝ) (z : ℂ) : (centeredQubit a z).trace = 0 := by
-  simp [Matrix.trace, Fin.sum_univ_two, centeredQubit]
-
 private theorem eq_centeredQubit_of_trace_zero {X : M₂} (hX : X.IsHermitian) (htr : X.trace = 0) :
     X = centeredQubit (X 0 0).re (X 0 1) := by
   have hdiag := congrFun (congrFun hX.eq (0 : Fin 2)) (0 : Fin 2)

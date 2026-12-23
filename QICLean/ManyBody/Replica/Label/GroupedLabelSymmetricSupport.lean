@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 import QICLean.Representation.YoungSubgroup.GroupedCopies
 import QICLean.Representation.Permutation.MergeExponential
-import QICLean.ManyBody.Replica.Metric.Similarity
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
@@ -69,9 +70,6 @@ namespace TensorPower
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
-
-local instance groupedLabelSymmetricSupport_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 omit [Fintype V] [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)] in
 /-- Commuting permutations of copies induce commuting actions on arbitrary
@@ -254,8 +252,6 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September
 24, 2026, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`:
 `05-replicas.tex`, Lemma 6.1(2–3), lines 99–115.
 -/
-
-set_option relaxedAutoImplicit false
 
 open scoped ComplexOrder
 

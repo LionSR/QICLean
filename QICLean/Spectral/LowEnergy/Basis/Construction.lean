@@ -40,10 +40,7 @@ open scoped InnerProductSpace
 
 namespace LowEnergyBasis
 
-/-- Finite-dimensional complex inner product spaces are complete. -/
-local instance completeSpace_of_finiteDimensional {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] : CompleteSpace E :=
-  FiniteDimensional.completeSpace ℂ E
+attribute [local instance] completeSpace_of_finiteDimensional
 
 section NormComparison
 

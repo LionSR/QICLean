@@ -263,7 +263,6 @@ theorem isDualOptimizer_iff_exists_complementary
     exact complementary_slackness
       (toMatrix n F₀) (fun i ↦ toMatrix n (F i))
       (fun i ↦ b.ofLp i) (fun i ↦ y.ofLp i) (toMatrix n X)
-      (toMatrix_isHermitian n F₀) (fun i ↦ toMatrix_isHermitian n (F i))
       hXfeasible.1 hXfeasible.2 hyfeasible hobjectives
   · rintro ⟨X, hX, hconstraints, hslack, hcomplementary⟩
     have hXfeasible := (mem_primalFeasible_iff F b X).mpr ⟨hX, hconstraints⟩

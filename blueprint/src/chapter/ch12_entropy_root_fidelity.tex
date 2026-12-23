@@ -316,12 +316,12 @@ states it is the modulus of the overlap of the state vectors.
 
 \begin{proof}\leanok
     \uses{thm:relative_entropy_product_marginals,
-        thm:product_marginals_kernel,
+        lem:product_marginal_support,
         thm:purification_distance_relative_entropy}
     Let $s$ be the canonical purification of $\rho_T$ and $s'$ the zero
     extension of the canonical purification of $\rho_E$; then $s\otimes s'$
     is a unit purification of $\rho_T\otimes\rho_E$. By
-    Theorem~\ref{thm:product_marginals_kernel} the support condition
+    Lemma~\ref{lem:product_marginal_support} the support condition
     $\ker(\rho_T\otimes\rho_E)\subseteq\ker\rho_{TE}$ holds, and the
     purifying space $\C^T\otimes(\C^E\oplus\C^U)$ has room for both
     $\C^T\otimes\C^E$ and $\C^U$ because $\Omega\ne0$ forces

@@ -7,10 +7,34 @@ radius of their smallest enclosing ball. For the complex plane, this is
 also explains which distributions give equality without assuming the ambient
 space is complete or finite-dimensional.
 
-\begin{definition}[Probability weights, mean, and variance]
-    \label{def:finite_point_family_variance}
-    \lean{FinitePointFamily.probabilityWeights,FinitePointFamily.mean,FinitePointFamily.variance}
+\begin{definition}[Probability vectors]
+    \label{def:probability_simplex}
+    \lean{probabilitySimplex}
     \leanok
+    For a finite index set $I$, the probability simplex $\Delta_I\subset\R^I$
+    consists of the vectors with nonnegative coordinates of total one.
+\end{definition}
+
+\begin{lemma}[Geometry of the probability simplex]
+    \label{lem:probability_simplex_geometry}
+    \lean{single_mem_probabilitySimplex, le_one_of_mem_probabilitySimplex,
+        convex_probabilitySimplex, isCompact_probabilitySimplex}
+    \leanok
+    \uses{def:probability_simplex}
+    The probability simplex is a compact convex subset of the unit cube
+    $[0,1]^I$ and contains every coordinate vertex.
+\end{lemma}
+\begin{proof}\leanok
+    Nonnegativity and the affine constraint $\sum_i p_i=1$ cut out a closed
+    convex subset of the compact cube $[0,1]^I$, and each basis vector lies
+    in it.
+\end{proof}
+
+\begin{definition}[Mean and variance of a weighted point family]
+    \label{def:finite_point_family_variance}
+    \lean{FinitePointFamily.mean,FinitePointFamily.variance}
+    \leanok
+    \uses{def:probability_simplex}
     For points $(x_i)$ and weights $p_i\ge0$ summing to one, write
     $m_p=\sum_i p_i x_i$ and $V(p)=\sum_i p_i\|x_i-m_p\|^2$.
 \end{definition}

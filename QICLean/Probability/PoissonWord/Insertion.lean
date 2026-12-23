@@ -42,17 +42,17 @@ lemma lintegral_sum_marked_eq_tsum (T : ℝ≥0) (F : Word ι → ι → Word ι
   classical
   rw [lintegral_eq_tsum]
   simp_rw [Finset.mul_sum, ← tsum_fintype (L := .unconditional _)]
-  rw [← ENNReal.tsum_sigma]
+  rw [← tsum_sigma]
   change (∑' p : MarkedWord ι, ENNReal.ofReal (weight ι T p.1.1) *
     F (markedWordEquiv p).1 (markedWordEquiv p).2.1 (markedWordEquiv p).2.2) = _
   rw [← markedWordEquiv.symm.tsum_eq (fun p : MarkedWord ι ↦
     ENNReal.ofReal (weight ι T p.1.1) *
       F (markedWordEquiv p).1 (markedWordEquiv p).2.1 (markedWordEquiv p).2.2)]
   simp only [Equiv.apply_symm_apply]
-  rw [ENNReal.tsum_prod']
-  simp_rw [ENNReal.tsum_prod', markedWordEquiv_symm_apply, markedInsert_word,
+  rw [tsum_prod']
+  simp_rw [tsum_prod', markedWordEquiv_symm_apply, markedInsert_word,
     length_insert]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
 
 private lemma measurable_insertion_mass (T : ℝ≥0) (m n : ℕ) :
     Measurable (fun s : ℝ ↦ ENNReal.ofReal (weight ι (Real.toNNReal s) m) *

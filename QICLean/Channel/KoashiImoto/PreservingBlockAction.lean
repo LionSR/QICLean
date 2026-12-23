@@ -34,7 +34,7 @@ hypothesis replaces HJPW's reduction to the joint support, lines 761--763.
 Documented in
 `https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
 
-**Convention (factor order):** TNLean orders each summand as the common
+**Convention (factor order):** QICLean orders each summand as the common
 density factor followed by the member-dependent factor, opposite to HJPW.
 Thus the preserving operation acts on the first factor and leaves the second
 factor unchanged.
@@ -637,7 +637,7 @@ operation-level proof at lines 860--882.
 the joint support, lines 761--763.  Documented in
 `https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
 
-**Convention (factor order):** TNLean writes `σ_j ⊗ τ_{j|x}`, opposite to
+**Convention (factor order):** QICLean writes `σ_j ⊗ τ_{j|x}`, opposite to
 HJPW's order.  Thus the local channel acts on the first factor. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction
     {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}

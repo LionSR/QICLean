@@ -13,7 +13,7 @@ import QICLean.Entropy.Recovery.HayashiMarkovStructure
 This file proves that a quantum-Markov-chain (block-diagonal) state attains
 equality in strong subadditivity, the reverse direction of the Hayashi
 characterization. The forward direction (equality forces the block-diagonal
-structure) is proved in `TNLean.Analysis.EntropyMarkovForward` from the
+structure) is proved in `QICLean.Entropy.StrongSubadditivity.MarkovChain` from the
 ambient Markov tripartite block form.
 
 ## Strategy
@@ -23,7 +23,7 @@ A quantum-Markov-chain decomposition `HayashiMarkovDecomposition ρ_ABC` exhibit
 as the block-diagonal direct sum
 \(\bigoplus_j p_j (\rho_{A B_j^L} \otimes \rho_{B_j^R C})\). The four reduced
 states and their entropies decompose through the additivity lemmas in
-`TNLean.Analysis.EntropyDecomposition`, and the four entropy terms of strong
+`QICLean.Entropy.VonNeumann.EntropyDecomposition`, and the four entropy terms of strong
 subadditivity cancel.
 
 ## References

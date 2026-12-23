@@ -37,8 +37,8 @@ block of the decomposition.
 
 The formalization reads the canonical form with every coefficient $\mu_k$
 nonzero. This requirement is part of the canonical-form data.\footnote{Formal
-field: \leanid{MPSTensor.CPSVCanonicalFormData.weights_ne_zero} in
-\doclink{TNLean/MPS/CanonicalForm/Definitions.lean}.} A basis of normal tensors
+field: \leanid{MPTensor.CanonicalFormData.weights_ne_zero} in
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/CanonicalForm/Definitions.html}{\path{TNLean/MPS/CanonicalForm/Definitions}}.} A basis of normal tensors
 in the sense of Definition~2.4 of Ref.~\cite{Cirac2016MPDO_arXiv} is a family
 of normal tensors whose matrix product vectors span those of $A$ at every
 positive length and are eventually linearly independent. After
@@ -60,7 +60,7 @@ stated, with the indicated blueprint nodes.
           and distinct representatives are not gauge-phase equivalent. The
           corresponding blueprint node is
           \path{thm:cpsv_bnt_characterization}.\footnote{Formal declaration:
-          \leanid{MPSTensor.isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal}.}
+          \leanid{MPSTensor.isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal}.}
 
     \item The uniqueness statement in
           Ref.~\cite[line 1148]{Cirac2016MPDO_arXiv} says that two bases of
@@ -76,7 +76,7 @@ stated, with the indicated blueprint nodes.
           \leanid{MPSTensor.IsBNTSectorPresentation.equiv_of_sameMPV₂Pos}.}
 
           The literal Definition~2.4 family predicate\footnote{Formal
-          declaration: \leanid{MPSTensor.IsCPSVBasisOfNormalTensors}.} remains
+          declaration: \leanid{MPSTensor.IsBasisOfNormalTensors}.} remains
           available as an interface and carries no uniqueness claim. For a
           one-block tensor $A_0$ with coefficient $1$, both $(A_0)$ and
           $(A_0,A_1)$ satisfy that family predicate if the coefficient of

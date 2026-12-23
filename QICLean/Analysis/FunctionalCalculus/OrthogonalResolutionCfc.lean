@@ -273,7 +273,7 @@ theorem l2_opNorm_cfc_sub_aeval_le (φ : ℝ → ℝ) (p : ℝ[X]) {M : ℝ} (hM
   have hH := hA.isHermitian_spectralProj
   rw [hA.eq_hom, hR.cfc_hom (fun u => hH u), hR.aeval_hom, ← map_sub]
   refine hR.l2_opNorm_hom_le (fun u => hH u) hM0 fun u _ => ?_
-  obtain ⟨i, -, hi⟩ := Finset.mem_image.mp u.2
+  obtain ⟨i, -, hi⟩ := Finset.mem_image.mp u.property
   simp only [Pi.sub_apply]
   rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, ← hi]
   exact hM i

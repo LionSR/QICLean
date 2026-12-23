@@ -52,7 +52,7 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Auxiliary projection-rank identities -/
 
-private lemma finrank_range_rectTwoSidedMul_eq (A B : Mat6) (hBh : Bᴴ = B) :
+lemma finrank_range_rectTwoSidedMul_eq (A B : Mat6) (hBh : Bᴴ = B) :
     Module.finrank ℂ (LinearMap.range (rectTwoSidedMul A B)) = A.rank * B.rank := by
   have hsum := finrank_map_add_finrank_inf_range_eq (⊥ : Submodule ℂ Mat6) A B
   dsimp only at hsum
@@ -89,7 +89,8 @@ private lemma proj_ids_of_rank_three {B P P' : Mat6} (hB3 : B.rank = 3)
     by rw [rank_one_sub_idem hP'idem, hP'3],
     hBP, by simp [mul_sub, hBP], hP'B, by simp [sub_mul, hP'B]⟩
 
-private lemma rank_sub_proj_eq {Q E : Mat6} (hQidem : Q * Q = Q) (hEidem : E * E = E)
+/-- Rank is additive on \(Q = (Q - E) + E\) for nested idempotents \(E \le Q\). -/
+lemma rank_sub_proj_eq {Q E : Mat6} (hQidem : Q * Q = Q) (hEidem : E * E = E)
     (hQE : Q * E = E) (hEQ : E * Q = E) : (Q - E).rank + E.rank = Q.rank := by
   have hsup : LinearMap.range (Q - E).mulVecLin ⊔ LinearMap.range E.mulVecLin =
       LinearMap.range Q.mulVecLin := by

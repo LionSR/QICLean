@@ -85,10 +85,10 @@ primal and dual values. The test set can impose common domination, trace
 constraints or any other compact convex restrictions provided by the caller. -/
 theorem exists_attained_traceTester_minimax (H : ι → Matrix n n ℂ)
     {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
-    ∃ p ∈ SimplexAffineGame.probabilitySimplex ι, ∃ W ∈ K,
+    ∃ p ∈ probabilitySimplex ι, ∃ W ∈ K,
       IsGreatest ((traceTesterPayoff H p) '' K) (traceTesterDualPayoff H W) ∧
       IsGreatest ((traceTesterDualPayoff H) '' K) (traceTesterDualPayoff H W) ∧
-      ∀ q ∈ SimplexAffineGame.probabilitySimplex ι,
+      ∀ q ∈ probabilitySimplex ι,
         traceTesterDualPayoff H W ≤ traceTesterPayoff H q W := by
   let L := traceTesterScores H
   have hL : Continuous L.toAffineMap := continuous_traceTesterScores H
@@ -103,7 +103,7 @@ over the compact convex tester set. -/
 theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff (H : ι → Matrix n n ℂ)
     {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
     sInf ((fun p ↦ sSup ((traceTesterPayoff H p) '' K)) ''
-        SimplexAffineGame.probabilitySimplex ι) =
+        probabilitySimplex ι) =
       sSup ((traceTesterDualPayoff H) '' K) := by
   let L := traceTesterScores H
   have hL : Continuous L.toAffineMap := continuous_traceTesterScores H

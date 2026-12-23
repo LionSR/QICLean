@@ -618,7 +618,6 @@ theorem norm_groundCompression_commutator_le_finite_translation_exp
     have hBg : sitePermOp (α := α) (MulAction.toPerm g) * B * (sitePermOp (α := α)
         (MulAction.toPerm g))ᴴ ∈
         supportedOperators (fun _ ↦ α) Yg := by
-      have heq : ((MulAction.toPerm g).toEmbedding : V → V) = (g • ·) := rfl
       simpa only [Yg, Finset.map_eq_image, Equiv.coe_toEmbedding] using
         sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (MulAction.toPerm g) hB
     have hYg (y : V) (hy : y ∈ Yg) : G.edist (g • j) y ≤ ρ := by

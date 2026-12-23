@@ -73,7 +73,7 @@ theorem singularValues_nonneg (A : Matrix (Fin d) (Fin d) ℂ) (i : Fin d) :
 /-- The **Ky Fan `k`-norm** `‖A‖_(k)`: the sum of the `k` largest singular values of `A`,
 counted with multiplicity. Wolf §8.1, `ch08_distance_measures.tex` lines 70--74. -/
 noncomputable def kyFanNorm (A : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) : ℝ :=
-  TNLean.vectorPrefix (TNLean.decreasingSort (singularValues A)) k
+  Majorization.vectorPrefix (Majorization.decreasingSort (singularValues A)) k
 
 /-- Singular value decomposition `A = U diag(s(A)) V` with unitary `U, V`, from the polar
 decomposition `A = W √(A†A)` and the spectral decomposition of `A†A`. -/
@@ -222,7 +222,7 @@ theorem diagonal_le_of_abs_le {x z : Fin d → ℝ} (h : ∀ i, |x i| ≤ |z i|)
 /-- **Ky Fan dominance for vectors.** If `x ≥ 0` is weakly submajorized by `y`, then
 `N (diag x) ≤ N (diag y)`. -/
 theorem diagonal_le_of_vectorSubmajorized {x y : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i)
-    (hxy : TNLean.VectorSubmajorized x y) : N (diagR x) ≤ N (diagR y) := by
+    (hxy : Majorization.VectorSubmajorized x y) : N (diagR x) ≤ N (diagR y) := by
   obtain ⟨z, hz, hle⟩ := hxy.exists_majorized_ge
   obtain ⟨_, ⟨σ, rfl⟩, hσ⟩ := (hN.convexOn_diagonal).exists_ge_of_mem_convexHull
     (Set.subset_univ _) hz.mem_convexHull_permutations

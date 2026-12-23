@@ -663,42 +663,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_of_isPositivity
       rw [show (Finset.univ.filter fun a : Fin D ↦ id a = r) = {r} by ext a; simp]
       simp))
 
-private lemma exists_unitary_diag_of_commute_hermitian'
-    (F : Set Mat) (hH : ∀ A ∈ F, A.IsHermitian)
-    (hcomm : ∀ A ∈ F, ∀ B ∈ F, A * B = B * A) :
-    ∃ U : Matrix.unitaryGroup (Fin D) ℂ,
-      ∀ A ∈ F, ∀ a b : Fin D, a ≠ b → ((U : Mat)ᴴ * A * (U : Mat)) a b = 0 := by
-  classical
-  let τ : F → EuclideanSpace ℂ (Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D) :=
-    fun A ↦ (Matrix.toEuclideanLin A.val).toContinuousLinearMap
-  have hT : ∀ A : F, IsSelfAdjoint (τ A) := fun A ↦
-    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
-      (Matrix.isSymmetric_toEuclideanLin_iff.mpr (hH A.val A.property))
-  have hτcomm : ∀ A B : F, Commute (τ A) (τ B) := fun A B ↦ by
-    ext x i
-    simp [τ, Matrix.toLpLin_apply, Matrix.mulVec_mulVec, hcomm A.val A.property B.val B.property]
-  obtain ⟨b₀, hb₀⟩ :=
-    LowEnergyBasis.exists_orthonormalBasis_joint_eigenvectors τ hT hτcomm
-  let e := finCongr (finrank_euclideanSpace_fin (𝕜 := ℂ) (n := D))
-  let b : OrthonormalBasis (Fin D) ℂ (EuclideanSpace ℂ (Fin D)) := b₀.reindex e
-  let Um : Mat := (EuclideanSpace.basisFun (Fin D) ℂ).toBasis.toMatrix b.toBasis
-  have hUm_unit : Um ∈ Matrix.unitaryGroup (Fin D) ℂ :=
-    (EuclideanSpace.basisFun (Fin D) ℂ).toMatrix_orthonormalBasis_mem_unitary b
-  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp hUm_unit
-  have hU_entry : ∀ i j, Um i j = b j i := fun i j ↦ by simp [Um, Module.Basis.toMatrix_apply]
-  refine ⟨⟨Um, hUm_unit⟩, fun A hAF a c hac ↦ ?_⟩
-  choose μ hμ using fun j : Fin D ↦ hb₀ ⟨A, hAF⟩ (e.symm j)
-  have hAU : A * Um = Um * Matrix.diagonal μ := by
-    ext i j
-    have h := congrArg (fun v : EuclideanSpace ℂ (Fin D) ↦ v.ofLp i) (hμ j)
-    simp only [τ, LinearMap.coe_toContinuousLinearMap', Matrix.toLpLin_apply, WithLp.ofLp_smul,
-      Pi.smul_apply, smul_eq_mul, WithLp.ofLp_toLp, Matrix.mulVec, dotProduct] at h
-    rw [Matrix.mul_diagonal, Matrix.mul_apply]
-    simp only [hU_entry, b, OrthonormalBasis.reindex_apply]; rw [h, mul_comm]
-  have hdiag : Umᴴ * A * Um = Matrix.diagonal μ := by
-    rw [Matrix.mul_assoc, hAU, ← Matrix.mul_assoc, hUhU, Matrix.one_mul]
-  rw [hdiag, Matrix.diagonal_apply_ne _ hac]
-
 /-- **Commuting \(S(K)^\perp\) vanishing without trace preservation (all dimensions).**
 If \(E_K\) is positivity-improving and the Hermitian matrices in \(S(K)^\perp\) pairwise commute,
 then \(C_0(E_K) = 0\). -/
@@ -711,7 +675,7 @@ theorem not_hasRegularizedZeroErrorCapacity_of_commute_orth_of_isPositivityImpro
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
   let F : Set Mat :=
     {H : Mat | H.IsHermitian ∧ ∀ X ∈ confusabilitySpan K, (X * H).trace = 0}
-  obtain ⟨U, hU⟩ := exists_unitary_diag_of_commute_hermitian' F (fun _ h ↦ h.1)
+  obtain ⟨U, hU⟩ := exists_unitary_diag_of_commute_hermitian F (fun _ h ↦ h.1)
     (fun _ h1 _ h2 ↦ hcomm _ _ h1.1 h2.1 h1.2 h2.2)
   refine not_hasRegularizedZeroErrorCapacity_of_unitary_diag_orth_of_isPositivityImproving
     K hPI (U := U) fun Z hZ a b hab ↦ ?_

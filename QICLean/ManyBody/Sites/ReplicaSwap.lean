@@ -246,10 +246,6 @@ private theorem replicaSwap_eq_mul (R S : Finset V) :
     replicaSwap R = replicaSwap (R ∩ S) * replicaSwap (R \ S) := by
   ext (v | v) <;> by_cases hR : v ∈ R <;> by_cases hS : v ∈ S <;> simp [hR, hS]
 
-omit [Fintype V] in
-private theorem replicaSwap_empty : replicaSwap (∅ : Finset V) = 1 := by
-  ext (v | v) <;> simp
-
 /-- The operator exchanging the two replicas on `R` is supported on `R ⊔ R`. -/
 private theorem sitePermOp_replicaSwap_mem_supportedOperators (R : Finset V) :
     sitePermOp (α := α) (replicaSwap R) ∈ supportedOperators (fun _ : V ⊕ V ↦ α) (R.disjSum R) :=

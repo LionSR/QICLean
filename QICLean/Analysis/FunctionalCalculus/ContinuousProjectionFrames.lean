@@ -13,6 +13,7 @@ import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.Calculus.SpectralCornerRamp
 
 /-!
 # Continuous separated spectral corners
@@ -36,32 +37,6 @@ section
 open scoped Matrix Matrix.Norms.L2Operator Topology
 
 namespace Matrix
-
-/-- A continuous ramp which selects the high spectral component outside
-the interval between two cutoffs. Source context: arXiv:1010.3732,
-Appendix C, lines 2653–2717. -/
-noncomputable def spectralCornerRamp (a b x : ℝ) : ℝ := min 1 (max 0 ((x - a) / (b - a)))
-
-/-- Continuity of the cutoff ramp. Source context: arXiv:1010.3732,
-Appendix C, lines 2653–2717. -/
-theorem continuous_spectralCornerRamp (a b : ℝ) : Continuous (spectralCornerRamp a b) :=
-  continuous_const.min (continuous_const.max ((continuous_id.sub continuous_const).div_const _))
-
-/-- The cutoff ramp vanishes below its lower cutoff. Source context:
-arXiv:1010.3732, Appendix C, lines 2653–2717. -/
-theorem spectralCornerRamp_eq_zero_of_le {a b x : ℝ} (hab : a < b) (hx : x ≤ a) :
-    spectralCornerRamp a b x = 0 := by
-  have hratio : (x - a) / (b - a) ≤ 0 :=
-    div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hx) (sub_nonneg.mpr hab.le)
-  simp only [spectralCornerRamp, max_eq_left hratio, min_eq_right zero_le_one]
-
-/-- The cutoff ramp equals one above its upper cutoff. Source context:
-arXiv:1010.3732, Appendix C, lines 2653–2717. -/
-theorem spectralCornerRamp_eq_one_of_le {a b x : ℝ} (hab : a < b) (hx : b ≤ x) :
-    spectralCornerRamp a b x = 1 := by
-  have hratio : 1 ≤ (x - a) / (b - a) :=
-    (le_div_iff₀ (sub_pos.mpr hab)).mpr (by linarith)
-  simp only [spectralCornerRamp, max_eq_right (zero_le_one.trans hratio), min_eq_left hratio]
 
 /-- The spectral corner selected by a separated pair of cutoffs.
 Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/
@@ -285,7 +260,7 @@ theorem exists_local_continuous_isometric_projected_frame
   refine ⟨S, hS, ht₀, ?_, ?_⟩
   · rw [continuousOn_iff_continuous_domRestrict]
     exact continuous_polarIso_family_of_injective (fun t : S => P t * J₀)
-      ((hP.comp continuous_subtype_val).matrix_mul continuous_const)
+      ((hP.comp continuous_subtypeVal).matrix_mul continuous_const)
       (fun t => hInj t t.property)
   · intro t ht
     refine ⟨isIsometry_polarIso_of_injective _ (hInj t ht), ?_⟩
@@ -434,12 +409,12 @@ theorem exists_open_constantRank_spectralCorner
     (fun x hx => (hgap₀ x hx).imp (fun h => h.trans_lt ha) id)
   obtain ⟨S, hSgap, hS, ht₀⟩ := mem_nhds_iff.mp hnear
   have hlocal := isLocallyConstant_rank_spectralCorner_family hab
-    (fun t : S => A t) (hA.comp continuous_subtype_val)
+    (fun t : S => A t) (hA.comp continuous_subtypeVal)
     (fun t => hHerm t) (fun t => hSgap t.property)
   let R : Set S := {t | (spectralCorner a b (A t)).rank =
     (spectralCorner a b (A t₀)).rank}
   refine ⟨a, b, Subtype.val '' R, ha, hab,
-    hS.isOpenMap_subtype_val R (hlocal.isOpen_fiber _),
+    hS.isOpenMap_subtypeVal R (hlocal.isOpen_fiber _),
     ⟨⟨t₀, ht₀⟩, rfl, rfl⟩,
     spectralCorner_eq_supportProj_of_nonzero_spectrum_separation hbase ha hab
       (fun x hx => (hgap₀ x hx).imp id le_of_lt), ?_⟩
@@ -470,13 +445,13 @@ theorem exists_local_continuous_spectral_frame
   obtain ⟨R, hR, ht₀R, hcont, hFrame⟩ :=
     exists_local_continuous_projection_frame
       (fun t : S => spectralCorner a b (A t))
-      ((continuous_spectralCorner_family a b A hA hHerm).comp continuous_subtype_val)
+      ((continuous_spectralCorner_family a b A hA hHerm).comp continuous_subtypeVal)
       (fun t => isHermitian_spectralCorner a b (A t))
       (fun t => (hP t t.property).1)
       (fun t => (hP t t.property).2.trans hrank₀)
       ⟨t₀, ht₀⟩ J₀ hJ₀ (hP₀.trans hsupport)
   refine ⟨a, b, Subtype.val '' R, ha, hab,
-    hS.isOpenMap_subtype_val R hR, ⟨⟨t₀, ht₀⟩, ht₀R, rfl⟩, ?_, ?_, ?_⟩
+    hS.isOpenMap_subtypeVal R hR, ⟨⟨t₀, ht₀⟩, ht₀R, rfl⟩, ?_, ?_, ?_⟩
   · exact Topology.IsInducing.subtypeVal.continuousOn_image_iff.mpr hcont
   · refine polarIso_eq_of_eq_mul (Q := (1 : Matrix n n ℂ)) (E := 1) ?_
       PosSemidef.one hJ₀ isHermitian_one (one_mul _) rfl

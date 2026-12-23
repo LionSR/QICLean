@@ -89,6 +89,21 @@ theorem star_dotProduct_mulVec {m n : Type*} [Fintype m] [Fintype n]
     star x ⬝ᵥ (A *ᵥ y) = star (Aᴴ *ᵥ x) ⬝ᵥ y := by
   rw [star_mulVec, conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
 
+/-- A Hermitian matrix in the complex span of linearly independent Hermitian matrices is a real
+linear combination of them. -/
+theorem exists_real_coeff_of_conjTranspose_eq {ι n : Type*} [Fintype ι]
+    {B : ι → Matrix n n ℂ} (hB : ∀ k, (B k)ᴴ = B k) (hli : LinearIndependent ℂ B)
+    {X : Matrix n n ℂ} (hX : X ∈ Submodule.span ℂ (Set.range B)) (hXh : Xᴴ = X) :
+    ∃ r : ι → ℝ, X = ∑ k, (r k : ℂ) • B k := by
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hX
+  have hc_adj : ∑ k, star (c k) • B k = X := by
+    rw [← hXh, ← hc, conjTranspose_sum]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [conjTranspose_smul, hB]
+  have hzero := Fintype.linearIndependent_iff.mp hli (fun k ↦ star (c k) - c k) (by
+    simp only [sub_smul, Finset.sum_sub_distrib, hc_adj, hc, sub_self])
+  refine ⟨fun k ↦ (c k).re, hc.symm.trans (Finset.sum_congr rfl fun k _ ↦ ?_)⟩
+  rw [Complex.conj_eq_iff_re.mp (sub_eq_zero.mp (hzero k))]
+
 /-! ## Euclidean norms and the L² operator norm -/
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -109,6 +124,37 @@ theorem l2_opNorm_le_of_forall {m n : Type*} [Fintype m] [Fintype n] [DecidableE
   rw [l2_opNorm_def]
   refine ContinuousLinearMap.opNorm_le_bound _ hr fun x ↦ ?_
   exact h x.ofLp
+
+/-- The modulus of an entry is at most the operator norm. -/
+theorem l2_opNorm_entry_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m n ℂ) (i : m) (j : n) : ‖A i j‖ ≤ ‖A‖ := by
+  have h1 := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
+  have hsing : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ = 1 := by simp
+  rw [hsing, mul_one] at h1
+  have h2 : A i j = ((EuclideanSpace.equiv m ℂ).symm
+      (A *ᵥ (EuclideanSpace.single j (1 : ℂ)).ofLp)) i := by
+    simp only [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp, mulVec, dotProduct]
+    rw [Finset.sum_eq_single j (fun k _ hk ↦ by simp [EuclideanSpace.single, hk]) (by simp)]; simp
+  rw [h2]; exact (PiLp.norm_apply_le _ i).trans h1
+
+/-- The squared Euclidean mass of one column is bounded by the squared L² operator norm. -/
+theorem sum_column_norm_sq_le_norm_sq {α : Type*} [Fintype α] [DecidableEq α]
+    (A : Matrix α α ℂ) (j : α) :
+    (∑ i, ‖A i j‖ ^ 2) ≤ ‖A‖ ^ 2 := by
+  have h := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
+  change ‖(EuclideanSpace.equiv α ℂ).symm (A *ᵥ Pi.single j 1)‖ ≤
+    ‖A‖ * ‖EuclideanSpace.single j (1 : ℂ)‖ at h
+  have h' : ‖(EuclideanSpace.equiv α ℂ).symm (A.col j)‖ ≤ ‖A‖ := by
+    simpa using h
+  simpa [EuclideanSpace.norm_sq_eq, col_apply] using
+    pow_le_pow_left₀ (norm_nonneg _) h' 2
+
+/-- The trace of a matrix is at most its operator norm times the size of the matrix. -/
+theorem norm_trace_le_card_mul_norm {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) :
+    ‖A.trace‖ ≤ (Fintype.card n : ℝ) * ‖A‖ :=
+  (norm_sum_le _ _).trans <|
+    (Finset.sum_le_sum fun i _ ↦ l2_opNorm_entry_le A i i).trans_eq (by simp)
 
 /-- The quadratic form of `Kᴴ * K` is bounded by the squared L² operator norm
 of `K` times the self-pairing. -/
@@ -198,6 +244,11 @@ theorem faithfulDensity_trace (α : Type*) [Fintype α] [DecidableEq α]
   rw [faithfulDensity, Matrix.trace_smul, Matrix.trace_one, smul_eq_mul]
   exact inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero)
 
+/-- The pairing of `A` with `|v⟩⟨v|` is the quadratic form of `A` at `v`. -/
+lemma trace_mul_vecMulVec_star {ι : Type*} [Fintype ι] (A : Matrix ι ι ℂ) (v : ι → ℂ) :
+    (A * vecMulVec v (star v)).trace = star v ⬝ᵥ (A *ᵥ v) := by
+  rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
+
 /-- A finite index space carrying a matrix of trace one is nonempty. -/
 lemma nonempty_of_trace_eq_one {α : Type*} [Fintype α]
     (ρ : Matrix α α ℂ) (hρ : ρ.trace = 1) : Nonempty α := by
@@ -281,23 +332,17 @@ theorem trace_conjTranspose_mul_self_re_eq_sum_norm_sq
   simpa only [RCLike.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
     neg_mul, sub_neg_eq_add] using hstar_mul_re (A i j)
 
+/-- The squared Frobenius (Hilbert--Schmidt) norm is the sum of the squared moduli of the
+entries. -/
+theorem frobenius_norm_sq_eq_sum (A : Matrix m n ℂ) : ‖A‖ ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
+  simp only [frobenius_norm_def, Real.rpow_two]
+  rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (by positivity)]
+
 /-- The real trace of `Aᴴ * A` is the square of the Frobenius norm. -/
 theorem trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq
     (A : Matrix m n ℂ) :
     (trace (Aᴴ * A)).re = ‖A‖ ^ 2 := by
-  rw [trace_conjTranspose_mul_self_re_eq_sum_norm_sq]
-  rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow, Real.sq_sqrt]
-  · calc
-      ∑ j : n, ∑ i : m, ‖A i j‖ ^ 2 =
-          ∑ j : n, ∑ i : m, ‖A i j‖ ^ (2 : ℝ) := by
-            refine Finset.sum_congr rfl ?_
-            intro j _
-            refine Finset.sum_congr rfl ?_
-            intro i _
-            exact (Real.rpow_natCast (‖A i j‖) 2).symm
-      _ = ∑ i : m, ∑ j : n, ‖A i j‖ ^ (2 : ℝ) := by
-            rw [Finset.sum_comm]
-  · positivity
+  rw [trace_conjTranspose_mul_self_re_eq_sum_norm_sq, frobenius_norm_sq_eq_sum, Finset.sum_comm]
 
 end FrobeniusTrace
 
@@ -391,241 +436,6 @@ theorem card_le_trace_conjTranspose_mul_self_re_of_det_norm_eq_one
   simpa only [B] using hsum_ge.trans_eq htrace_eq.symm
 
 end FrobeniusDeterminant
-
-section FilteringMinimum
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-private lemma linear_coeff_eq_zero_of_forall_quadratic_nonneg {a b : ℝ} (ha : 0 ≤ a)
-    (h : ∀ t : ℝ, 0 ≤ a * t ^ 2 + b * t) :
-    b = 0 := by
-  by_contra hb
-  have hden : (2 * (a + 1) : ℝ) ≠ 0 := by positivity
-  have htest := h (-b / (2 * (a + 1)))
-  have hbpos : 0 < b ^ 2 := sq_pos_of_ne_zero hb
-  have hcalc : a * (-b / (2 * (a + 1))) ^ 2 + b * (-b / (2 * (a + 1))) < 0 := by
-    field_simp [hden]
-    nlinarith [hbpos, ha]
-  exact not_le_of_gt hcalc htest
-
-private lemma not_lt_of_forall_pos_sq_inv_sq_nonneg {a b : ℝ} (ha : 0 ≤ a)
-    (h : ∀ y : ℝ, 0 < y → 0 ≤ (y ^ 2 - 1) * a + (y⁻¹ ^ 2 - 1) * b) :
-    ¬ a < b := by
-  intro hab
-  by_cases ha0 : a = 0
-  · have h2 := h 2 (by norm_num)
-    norm_num [ha0] at h2
-    linarith
-  · have hapos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-    let s : ℝ := (1 + b / a) / 2
-    have hspos : 0 < s := by
-      dsimp [s]
-      field_simp [ha0]
-      linarith
-    have hs1 : 1 < s := by
-      dsimp [s]
-      field_simp [ha0]
-      nlinarith
-    have hslt : a * s < b := by
-      dsimp [s]
-      field_simp [ha0]
-      linarith
-    let y : ℝ := Real.sqrt s
-    have hypos : 0 < y := Real.sqrt_pos.mpr hspos
-    have hy2 : y ^ 2 = s := by
-      dsimp [y]
-      rw [Real.sq_sqrt (le_of_lt hspos)]
-    have hyinv2 : y⁻¹ ^ 2 = s⁻¹ := by
-      rw [inv_pow, hy2]
-    have hy := h y hypos
-    rw [hy2, hyinv2] at hy
-    have hsne : s ≠ 0 := ne_of_gt hspos
-    have hneg : (s - 1) * a + (s⁻¹ - 1) * b < 0 := by
-      have hmulneg : s * ((s - 1) * a + (s⁻¹ - 1) * b) < 0 := by
-        field_simp [hsne]
-        nlinarith only [hs1, hslt]
-      exact neg_of_mul_neg_right hmulneg (le_of_lt hspos)
-    exact not_le_of_gt hneg hy
-
-private lemma transvection_trace_filter (i j : n) (z : ℂ) (R : Matrix n n ℂ) :
-    trace (((transvection i j z)ᴴ * transvection i j z) * R) =
-      trace R + (z * R j i + star z * R i j + (star z * z) * R j j) := by
-  have hAA : ((transvection i j z)ᴴ * transvection i j z) =
-      (1 : Matrix n n ℂ) + single i j z + single j i (star z) +
-        single j j (star z * z) := by
-    simp [transvection, Matrix.conjTranspose_add, Matrix.conjTranspose_single, Matrix.add_mul,
-      Matrix.mul_add, Matrix.single_mul_single_same, add_assoc, add_comm, add_left_comm]
-  rw [hAA]
-  simp [Matrix.add_mul, Matrix.trace_add, Matrix.trace_single_mul, add_assoc, add_comm,
-    add_left_comm]
-
-private lemma diagonal_two_filter_det (i j : n) (hij : i ≠ j) {y : ℝ} (hy : y ≠ 0) :
-    (diagonal (fun k : n => if k = i then (y : ℂ) else if k = j then ((y : ℂ)⁻¹)
-      else 1)).det = 1 := by
-  classical
-  rw [Matrix.det_diagonal]
-  have hprod := Finset.prod_eq_mul_of_mem (s := Finset.univ)
-    (f := fun k : n => if k = i then (y : ℂ) else if k = j then ((y : ℂ)⁻¹)
-      else 1)
-    i j (Finset.mem_univ i) (Finset.mem_univ j) hij ?_
-  · simpa [hij.symm, hy] using hprod
-  · intro c hc hcij
-    simp [hcij.1, hcij.2]
-
-private lemma diagonal_two_filter_trace (i j : n) (hij : i ≠ j) (y : ℝ)
-    (R : Matrix n n ℂ) :
-    let d : n → ℂ := fun k => if k = i then (y : ℂ) else if k = j then ((y : ℂ)⁻¹)
-      else 1
-    trace ((diagonal d)ᴴ * diagonal d * R) =
-      trace R + (((y ^ 2 : ℝ) - 1 : ℝ) : ℂ) * R i i +
-        ((((y⁻¹) ^ 2 : ℝ) - 1 : ℝ) : ℂ) * R j j := by
-  classical
-  intro d
-  have htrace : trace ((diagonal d)ᴴ * diagonal d * R) =
-      ∑ x : n, (star (d x) * d x) * R x x := by
-    simp [Matrix.trace, Matrix.mul_apply, Matrix.diagonal_apply]
-  rw [htrace]
-  have hdecomp : (∑ x : n, (star (d x) * d x) * R x x) =
-      ∑ x : n, (R x x + ((star (d x) * d x - 1) * R x x)) := by
-    refine Finset.sum_congr rfl ?_
-    intro x hx
-    ring
-  rw [hdecomp, Finset.sum_add_distrib]
-  have hsum := Finset.sum_eq_add_of_mem (s := Finset.univ)
-    (f := fun x : n => (star (d x) * d x - 1) * R x x)
-    i j (Finset.mem_univ i) (Finset.mem_univ j) hij ?_
-  · rw [hsum]
-    simp [Matrix.trace, d, hij.symm, pow_two]
-    ring
-  · intro c hc hcij
-    simp [d, hcij.1, hcij.2]
-
-private lemma ofReal_mul_re (a b : ℝ) :
-    (((a : ℂ) * (b : ℂ)).re) = a * b := by
-  rw [Complex.mul_re]
-  rw [Complex.ofReal_re, Complex.ofReal_im, Complex.ofReal_re, Complex.ofReal_im]
-  ring
-
-private lemma offdiag_re_eq_zero_of_filtering_min {R : Matrix n n ℂ} (hR : R.PosSemidef)
-    (hmin : ∀ A : Matrix n n ℂ, A.det = 1 →
-      (trace (Aᴴ * A * R)).re ≥ (trace R).re)
-    {i j : n} (hij : i ≠ j) :
-    (R i j).re = 0 := by
-  have hdiag_nonneg : 0 ≤ (R j j).re := by
-    exact (RCLike.nonneg_iff.mp hR.diag_nonneg).1
-  have hquad : ∀ t : ℝ, 0 ≤ (R j j).re * t ^ 2 + (2 * (R i j).re) * t := by
-    intro t
-    have hineq := hmin (transvection i j (t : ℂ))
-      (det_transvection_of_ne i j hij (t : ℂ))
-    rw [transvection_trace_filter] at hineq
-    rw [Complex.add_re] at hineq
-    have hq : 0 ≤ ((t : ℂ) * R j i + star (t : ℂ) * R i j +
-        (star (t : ℂ) * (t : ℂ)) * R j j).re := by
-      linarith
-    convert hq using 1
-    · rw [← hR.isHermitian.apply j i]
-      have hdiag : ((R j j).re : ℂ) = R j j := hR.isHermitian.coe_re_apply_self j
-      rw [← hdiag]
-      simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, pow_two]
-      ring
-  have hb := linear_coeff_eq_zero_of_forall_quadratic_nonneg hdiag_nonneg hquad
-  linarith
-
-private lemma offdiag_im_eq_zero_of_filtering_min {R : Matrix n n ℂ} (hR : R.PosSemidef)
-    (hmin : ∀ A : Matrix n n ℂ, A.det = 1 →
-      (trace (Aᴴ * A * R)).re ≥ (trace R).re)
-    {i j : n} (hij : i ≠ j) :
-    (R i j).im = 0 := by
-  have hdiag_nonneg : 0 ≤ (R j j).re := by
-    exact (RCLike.nonneg_iff.mp hR.diag_nonneg).1
-  have hquad : ∀ t : ℝ, 0 ≤ (R j j).re * t ^ 2 + (2 * (R i j).im) * t := by
-    intro t
-    have hineq := hmin (transvection i j ((t : ℂ) * Complex.I))
-      (det_transvection_of_ne i j hij ((t : ℂ) * Complex.I))
-    rw [transvection_trace_filter] at hineq
-    rw [Complex.add_re] at hineq
-    have hq : 0 ≤ (((t : ℂ) * Complex.I) * R j i +
-        star ((t : ℂ) * Complex.I) * R i j +
-        (star ((t : ℂ) * Complex.I) * ((t : ℂ) * Complex.I)) * R j j).re := by
-      linarith
-    convert hq using 1
-    · rw [← hR.isHermitian.apply j i]
-      have hdiag : ((R j j).re : ℂ) = R j j := hR.isHermitian.coe_re_apply_self j
-      rw [← hdiag]
-      simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, pow_two]
-      ring
-  have hb := linear_coeff_eq_zero_of_forall_quadratic_nonneg hdiag_nonneg hquad
-  linarith
-
-private lemma diag_re_eq_of_filtering_min {R : Matrix n n ℂ} (hR : R.PosSemidef)
-    (hmin : ∀ A : Matrix n n ℂ, A.det = 1 →
-      (trace (Aᴴ * A * R)).re ≥ (trace R).re)
-    (i j : n) :
-    (R i i).re = (R j j).re := by
-  by_cases hij_eq : i = j
-  · subst j
-    rfl
-  · have hij : i ≠ j := hij_eq
-    have hdiag_nonneg_i : 0 ≤ (R i i).re := by
-      exact (RCLike.nonneg_iff.mp hR.diag_nonneg).1
-    have hdiag_nonneg_j : 0 ≤ (R j j).re := by
-      exact (RCLike.nonneg_iff.mp hR.diag_nonneg).1
-    have hineq_order : ∀ p q : n, p ≠ q → ∀ y : ℝ, 0 < y →
-        0 ≤ (y ^ 2 - 1) * (R p p).re + (y⁻¹ ^ 2 - 1) * (R q q).re := by
-      intro p q hpq y hy
-      let d : n → ℂ := fun k => if k = p then (y : ℂ) else if k = q then
-        ((y : ℂ)⁻¹) else 1
-      have hineq := hmin (diagonal d) (diagonal_two_filter_det p q hpq (ne_of_gt hy))
-      rw [diagonal_two_filter_trace p q hpq y R] at hineq
-      rw [Complex.add_re, Complex.add_re] at hineq
-      have hq : 0 ≤ ((((y ^ 2 : ℝ) - 1 : ℝ) : ℂ) * R p p).re +
-          (((((y⁻¹) ^ 2 : ℝ) - 1 : ℝ) : ℂ) * R q q).re := by
-        linarith
-      have hpp : ((R p p).re : ℂ) = R p p := hR.isHermitian.coe_re_apply_self p
-      have hqq : ((R q q).re : ℂ) = R q q := hR.isHermitian.coe_re_apply_self q
-      have hpterm : (((((y ^ 2 : ℝ) - 1 : ℝ) : ℂ) * R p p).re) =
-          (y ^ 2 - 1) * (R p p).re := by
-        rw [← hpp]
-        exact ofReal_mul_re _ _
-      have hqterm : ((((((y⁻¹) ^ 2 : ℝ) - 1 : ℝ) : ℂ) * R q q).re) =
-          (y⁻¹ ^ 2 - 1) * (R q q).re := by
-        rw [← hqq]
-        exact ofReal_mul_re _ _
-      rw [hpterm, hqterm] at hq
-      exact hq
-    have hnot_lt_ij : ¬ (R i i).re < (R j j).re :=
-      not_lt_of_forall_pos_sq_inv_sq_nonneg hdiag_nonneg_i (hineq_order i j hij)
-    have hnot_lt_ji : ¬ (R j j).re < (R i i).re :=
-      not_lt_of_forall_pos_sq_inv_sq_nonneg hdiag_nonneg_j (hineq_order j i hij.symm)
-    exact le_antisymm (le_of_not_gt hnot_lt_ji) (le_of_not_gt hnot_lt_ij)
-
-/-- If determinant-one filters cannot decrease the real trace pairing with a positive semidefinite
-matrix, then the matrix is scalar. -/
-theorem scalar_of_filtering_min {R : Matrix n n ℂ} (hR : R.PosSemidef)
-    (hmin : ∀ A : Matrix n n ℂ, A.det = 1 →
-      (trace (Aᴴ * A * R)).re ≥ (trace R).re) :
-    ∃ c : ℂ, R = c • (1 : Matrix n n ℂ) := by
-  classical
-  cases isEmpty_or_nonempty n with
-  | inl _ =>
-      exact ⟨0, Subsingleton.elim _ _⟩
-  | inr hNonempty =>
-      obtain ⟨i0⟩ := hNonempty
-      refine ⟨R i0 i0, ?_⟩
-      ext i j
-      by_cases hij : i = j
-      · subst j
-        have hre := diag_re_eq_of_filtering_min hR hmin i i0
-        have hii : ((R i i).re : ℂ) = R i i := hR.isHermitian.coe_re_apply_self i
-        have hi0 : ((R i0 i0).re : ℂ) = R i0 i0 := hR.isHermitian.coe_re_apply_self i0
-        rw [← hii, ← hi0, hre]
-        simp
-      · have hre := offdiag_re_eq_zero_of_filtering_min hR hmin hij
-        have him := offdiag_im_eq_zero_of_filtering_min hR hmin hij
-        have hzero : R i j = 0 := Complex.ext hre him
-        simp [hij, hzero]
-
-end FilteringMinimum
 
 section PosSemidefTrace
 
@@ -736,6 +546,33 @@ theorem PosSemidef.trace_mul_pos_of_ne_zero_of_posDef
   exact hA.trace_mul_pos_of_posSemidef_of_ne_zero hB hB_ne
 
 end PosSemidefTrace
+
+/-- A block diagonal matrix with positive semidefinite diagonal blocks is positive
+semidefinite. -/
+lemma PosSemidef.fromBlocks_diag {m n : Type*} [Finite m] [Finite n]
+    {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
+    (fromBlocks A 0 0 B).PosSemidef := by
+  let := Fintype.ofFinite m
+  let := Fintype.ofFinite n
+  have hh : (fromBlocks A 0 0 B).IsHermitian := by
+    simp [IsHermitian, fromBlocks_conjTranspose, hA.isHermitian.eq, hB.isHermitian.eq]
+  refine PosSemidef.of_dotProduct_mulVec_nonneg hh fun v ↦ ?_
+  have hEq : star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) =
+      star (v ∘ Sum.inl) ⬝ᵥ (A *ᵥ (v ∘ Sum.inl)) +
+        star (v ∘ Sum.inr) ⬝ᵥ (B *ᵥ (v ∘ Sum.inr)) := by
+    simp only [dotProduct, Matrix.mulVec, Fintype.sum_sum_type, fromBlocks_apply₁₁,
+      fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply,
+      zero_mul, Finset.sum_const_zero, add_zero, zero_add, Pi.star_apply, Function.comp_apply]
+  rw [hEq]
+  exact add_nonneg (hA.dotProduct_mulVec_nonneg _) (hB.dotProduct_mulVec_nonneg _)
+
+/-- A positive semidefinite matrix of trace one has positive rank. -/
+lemma PosSemidef.rank_pos_of_trace_one {n : Type*} [Fintype n] {ρ : Matrix n n ℂ}
+    (_hρ : ρ.PosSemidef) (htr : ρ.trace = 1) : 0 < ρ.rank := by
+  refine Nat.pos_of_ne_zero fun h ↦ zero_ne_one (α := ℂ) ?_
+  rw [← finrank_span_range_col, Submodule.finrank_eq_zero, Submodule.span_eq_bot] at h
+  rw [← htr, trace]
+  exact (Finset.sum_eq_zero fun i _ ↦ congrFun (h _ ⟨i, rfl⟩) i).symm
 
 section SumSquaresZero
 

@@ -63,7 +63,6 @@ theorem norm_star_dotProduct_sq_le_inv {C : Matrix X X ℂ} (hC : C.PosDef) (z w
     rw [← hSS, isUnit_iff_isUnit_det, det_mul, IsUnit.mul_iff] at this
     exact this.1
   have hSinv : S⁻¹ * S = 1 := nonsing_inv_mul S hdet
-  have hSinv' : S * S⁻¹ = 1 := mul_nonsing_inv S hdet
   have hSinvh : (S⁻¹)ᴴ = S⁻¹ := by rw [conjTranspose_nonsing_inv, hSh]
   have hCinv : C⁻¹ = S⁻¹ * S⁻¹ := by
     rw [← hSS, Matrix.mul_inv_rev]
@@ -209,8 +208,6 @@ theorem relativeMetric_eq {t : ℝ} (ht : 0 ≤ t) (k : ℕ) {P x Y₀ F : Finse
         (leafRoot n t k P (x ∪ Y₀) F)⁻¹ := by
   have hPxY : Disjoint P (x ∪ Y₀) := Finset.disjoint_union_right.mpr ⟨h.Px, h.PY⟩
   have hxYF : Disjoint (x ∪ Y₀) F := Finset.disjoint_union_left.mpr ⟨h.xF, h.YF⟩
-  have hPxY0 : Disjoint (P ∪ x) Y₀ := Finset.disjoint_union_left.mpr ⟨h.PY, h.xY⟩
-  have hPxF : Disjoint (P ∪ x) F := Finset.disjoint_union_left.mpr ⟨h.PF, h.xF⟩
   rw [relativeMetric, sqrt_leafMetric ht k hPxY h.PF hxYF, leafMetric, pow_two]
 
 /-- **The inverse quadratic form of a move** (`05-replicas.tex`, equation

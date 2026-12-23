@@ -63,10 +63,6 @@ decomposition with its binomial loss or an excitation-component comparison; thes
 separate assertions.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder
 
@@ -248,9 +244,6 @@ namespace TensorPower
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
-
-local instance replicaGroupedInverse_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 private theorem commute_whole_subgroup_labelEntropy
     {H : Type*} [Group H] [Fintype H] (k : ℕ)

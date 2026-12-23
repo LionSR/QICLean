@@ -414,44 +414,6 @@ theorem isBipartiteFiniteRoundLOCC_flag01HeraldedCircuit (A B C D : Type)
       ((flag01HeraldedCircuit A B C D).toSeparableOperation KrausGate.ev).map :=
   isBipartiteFiniteRoundLOCC_toSeparableOperation _ (forall_isTP_flag01HeraldedCircuit A B C D)
 
-/-- Channel action of a single onsite bipartite layer `bipartiteOnsiteLayer KA KB`. -/
-theorem toSeparableOperation_map_bipartiteOnsiteLayer {X Y Xout Yout : Type}
-    [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
-    [Fintype Xout] [DecidableEq Xout] [Fintype Yout] [DecidableEq Yout]
-    (KA : KrausFamily X Xout) (KB : KrausFamily Y Yout) (ρ : Matrix (X × Y) (X × Y) ℂ) :
-    ((Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).toSeparableOperation KrausGate.ev).map ρ =
-      ∑ i : KA.Index, ∑ j : KB.Index,
-        (KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ := by
-  let L := bipartiteOnsiteLayer KA KB
-  let e := bipartiteOnsiteIndexEquiv KA KB
-  change ((Circuit.ofLayer L).toSeparableOperation KrausGate.ev :
-    SeparableOperation X Y Xout Yout).map ρ = _
-  rw [SeparableOperation.map_apply]
-  change (∑ q : Σ r : L.Index, Unit, _) = _
-  rw [Fintype.sum_sigma]
-  simp only [Fintype.sum_unique]
-  rw [← e.symm.sum_comp, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  have hA : ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨e.symm (i, j), ()⟩ false :
-      Matrix Xout X ℂ) = KA.op i := by
-    change (1 : Matrix Xout Xout ℂ) * (L.siteKraus KrausGate.ev (e.symm (i, j)) false) = _
-    rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-    simp [e]
-  have hB : ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨e.symm (i, j), ()⟩ true :
-      Matrix Yout Y ℂ) = KB.op j := by
-    change (1 : Matrix Yout Yout ℂ) * (L.siteKraus KrausGate.ev (e.symm (i, j)) true) = _
-    rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-    simp [e]
-  change (((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨e.symm (i, j), ()⟩ false :
-        Matrix Xout X ℂ) ⊗ₖ
-      ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨e.symm (i, j), ()⟩ true :
-        Matrix Yout Y ℂ)) * ρ *
-    (((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨e.symm (i, j), ()⟩ false :
-        Matrix Xout X ℂ) ⊗ₖ
-      ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨e.symm (i, j), ()⟩ true :
-        Matrix Yout Y ℂ))ᴴ = _
-  rw [hA, hB]
-
 /-- Channel action of a bipartite constant-state preparation layer. -/
 theorem toSeparableOperation_map_bipartiteConstPrep {X Y Xout Yout : Type}
     [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
@@ -609,38 +571,18 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
         (bipartiteCopies 2 (flaggedHalf ρ σ)) =
       (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ) +
         (3 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1 := by
-  let L1 := bipartiteOnsiteLayer (twoCopyFlagMeasureKraus A C) (twoCopyFlagMeasureKraus B D)
-  let e1 := bipartiteOnsiteIndexEquiv (twoCopyFlagMeasureKraus A C) (twoCopyFlagMeasureKraus B D)
-  have hstep : flag01HeraldedCircuit A B C D =
-      (Circuit.ofLayer L1).append fun q ↦
-        let b : (Bool × Bool) × (Bool × Bool) := e1 q.1
-        if b.1 = (false, true) ∧ b.2 = (false, true) then
-          Circuit.ofLayer (bipartiteOnsiteLayer
-            (flag01HeraldedExtractKraus A C) (flag01HeraldedExtractKraus B D))
-        else
-          Circuit.ofLayer (bipartiteOnsiteLayer
-            (constPrepKraus (Fin 2 → A ⊕ C) (Option (A × C)) none)
-            (constPrepKraus (Fin 2 → B ⊕ D) (Option (B × D)) none)) := rfl
-  rw [hstep, toSeparableOperation_map_append]
-  change (∑ q : Σ i : L1.Index, Unit, _) = _
-  rw [Fintype.sum_sigma]
-  simp only [Fintype.sum_unique]
-  rw [← e1.symm.sum_comp, Fintype.sum_prod_type]
-  have hbranch : ∀ (bA bB : Bool × Bool),
-      ((Circuit.ofLayer L1).partyKraus KrausGate.ev ⟨e1.symm (bA, bB), ()⟩ false :
-          Matrix (Fin 2 → A ⊕ C) (Fin 2 → A ⊕ C) ℂ) = twoCopyFlagProj A C bA ∧
-      ((Circuit.ofLayer L1).partyKraus KrausGate.ev ⟨e1.symm (bA, bB), ()⟩ true :
-          Matrix (Fin 2 → B ⊕ D) (Fin 2 → B ⊕ D) ℂ) = twoCopyFlagProj B D bB := by
-    intro bA bB
-    constructor
-    · change (1 : Matrix _ _ ℂ) * L1.siteKraus KrausGate.ev (e1.symm (bA, bB)) false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      exact congrArg (twoCopyFlagMeasureKraus A C).op
-        (congrArg Prod.fst (e1.apply_symm_apply (bA, bB)))
-    · change (1 : Matrix _ _ ℂ) * L1.siteKraus KrausGate.ev (e1.symm (bA, bB)) true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      exact congrArg (twoCopyFlagMeasureKraus B D).op
-        (congrArg Prod.snd (e1.apply_symm_apply (bA, bB)))
+  let next : (Bool × Bool) × (Bool × Bool) → Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis (Fin 2 → A ⊕ C) (Fin 2 → B ⊕ D))
+      (bipartiteBasis (Option (A × C)) (Option (B × D))) := fun b ↦
+    if b.1 = (false, true) ∧ b.2 = (false, true) then
+      Circuit.ofLayer (bipartiteOnsiteLayer
+        (flag01HeraldedExtractKraus A C) (flag01HeraldedExtractKraus B D))
+    else
+      Circuit.ofLayer (bipartiteOnsiteLayer
+        (constPrepKraus (Fin 2 → A ⊕ C) (Option (A × C)) none)
+        (constPrepKraus (Fin 2 → B ⊕ D) (Option (B × D)) none))
+  refine (toSeparableOperation_map_bipartiteOnsiteLayer_append (twoCopyFlagMeasureKraus A C)
+    (twoCopyFlagMeasureKraus B D) next _).trans ?_
   have h01_term :
       ((Circuit.ofLayer (bipartiteOnsiteLayer
           (flag01HeraldedExtractKraus A C) (flag01HeraldedExtractKraus B D))).toSeparableOperation
@@ -691,20 +633,10 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
               Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.smul_apply] using h
   have hsum_eval :
       ∀ (bA bB : Bool × Bool),
-        ((let b : (Bool × Bool) × (Bool × Bool) := e1 (e1.symm (bA, bB))
-          if b.1 = (false, true) ∧ b.2 = (false, true) then
-            Circuit.ofLayer (bipartiteOnsiteLayer
-              (flag01HeraldedExtractKraus A C) (flag01HeraldedExtractKraus B D))
-          else
-            Circuit.ofLayer (bipartiteOnsiteLayer
-              (constPrepKraus (Fin 2 → A ⊕ C) (Option (A × C)) none)
-              (constPrepKraus (Fin 2 → B ⊕ D) (Option (B × D)) none))).toSeparableOperation
-            KrausGate.ev).map
-          (((Circuit.ofLayer L1).partyKraus KrausGate.ev ⟨e1.symm (bA, bB), ()⟩ false ⊗ₖ
-            (Circuit.ofLayer L1).partyKraus KrausGate.ev ⟨e1.symm (bA, bB), ()⟩ true) *
+        ((next (bA, bB)).toSeparableOperation KrausGate.ev).map
+          ((twoCopyFlagProj A C bA ⊗ₖ twoCopyFlagProj B D bB) *
             bipartiteCopies 2 (flaggedHalf ρ σ) *
-            ((Circuit.ofLayer L1).partyKraus KrausGate.ev ⟨e1.symm (bA, bB), ()⟩ false ⊗ₖ
-              (Circuit.ofLayer L1).partyKraus KrausGate.ev ⟨e1.symm (bA, bB), ()⟩ true)ᴴ) =
+            (twoCopyFlagProj A C bA ⊗ₖ twoCopyFlagProj B D bB)ᴴ) =
         if bA = bB then
           if bA = (false, true) then
             (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
@@ -712,9 +644,7 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
             (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1
         else 0 := by
     intro bA bB
-    rw [(hbranch bA bB).1, (hbranch bA bB).2]
-    dsimp only
-    rw [e1.apply_symm_apply]
+    dsimp only [next]
     by_cases hEq : bA = bB
     · subst hEq
       by_cases h01 : bA = (false, true)

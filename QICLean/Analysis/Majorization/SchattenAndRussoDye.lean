@@ -38,7 +38,7 @@ This module completes the remaining Section 8.1 results of Wolf Chapter 8:
   (Equation (8.8)), lines 158--168; Equation (8.9), lines 172--175.
 -/
 
-open Finset
+open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 noncomputable section
@@ -498,19 +498,19 @@ theorem PosSemidef.re_trace_mul_rpow_le {ρ X : Matrix (Fin d) (Fin d) ℂ}
 private lemma exists_unitary_mul_diagonal_decreasingSort_singularValues
     (A : Matrix (Fin d) (Fin d) ℂ) :
     ∃ U ∈ unitaryGroup (Fin d) ℂ, ∃ V ∈ unitaryGroup (Fin d) ℂ,
-      A = U * diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) * V := by
+      A = U * diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * V := by
   obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_singularValues_mul A
-  let σ : Equiv.Perm (Fin d) := TNLean.decreasingPerm (singularValues A)
+  let σ : Equiv.Perm (Fin d) := decreasingPerm (singularValues A)
   let P : Matrix (Fin d) (Fin d) ℂ := σ⁻¹.permMatrix ℂ
   have hP : P ∈ unitaryGroup (Fin d) ℂ := σ⁻¹.permMatrix_mem_unitaryGroup
   have hP' : Pᴴ ∈ unitaryGroup (Fin d) ℂ := by
     simpa [star_eq_conjTranspose] using Unitary.star_mem hP
-  have hdiag : P * diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) * Pᴴ =
+  have hdiag : P * diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * Pᴴ =
       diagonal (fun i ↦ (singularValues A i : ℂ)) := by
     simp only [P, conjTranspose_permMatrix, Equiv.Perm.permMatrix,
       PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
     ext i j
-    simp [submatrix_apply, diagonal_apply, Equiv.Perm.inv_def, TNLean.decreasingSort, σ]
+    simp [submatrix_apply, diagonal_apply, Equiv.Perm.inv_def, decreasingSort, σ]
   refine ⟨U * P, Submonoid.mul_mem _ hU hP, Pᴴ * V, Submonoid.mul_mem _ hP' hV, ?_⟩
   conv_lhs => rw [hSVD, ← hdiag]
   simp only [Matrix.mul_assoc]
@@ -560,9 +560,9 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
     {k : ℕ} (hk : k ≤ d) (hB1 : Bᴴ * B ≤ 1) (hBrank : B.rank ≤ k) :
     ‖(Aᴴ * B).trace‖ ≤ kyFanNorm A k := by
   obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_decreasingSort_singularValues A
-  set s : Fin d → ℝ := TNLean.decreasingSort (singularValues A)
+  set s : Fin d → ℝ := decreasingSort (singularValues A)
   have hs_nn : ∀ i, 0 ≤ s i := fun i ↦ singularValues_nonneg A _
-  have hs_anti : Antitone s := TNLean.antitone_decreasingSort (singularValues A)
+  have hs_anti : Antitone s := antitone_decreasingSort (singularValues A)
   let C : Matrix (Fin d) (Fin d) ℂ := Uᴴ * B * Vᴴ
   have hB_norm : ‖B‖ ≤ 1 := by
     have hsq : ‖B‖ ^ 2 ≤ 1 := by
@@ -662,7 +662,7 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
   refine htri.trans ?_
   rw [kyFanNorm]
   rcases eq_or_lt_of_le hk with rfl | hk_lt
-  · simp only [TNLean.vectorPrefix]
+  · simp only [vectorPrefix]
     rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt]
     exact Finset.sum_le_sum fun i _ ↦ mul_le_of_le_one_left (hs_nn i) (hq1 i)
   · set t : ℝ := s ⟨k, hk_lt⟩
@@ -679,7 +679,7 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
             exact this ▸ r.isLt⟩]
         simp
       exact_mod_cast hc
-    have hdiff : (∑ i : Fin d, q i * s i) - TNLean.vectorPrefix s k =
+    have hdiff : (∑ i : Fin d, q i * s i) - vectorPrefix s k =
         ∑ i ∈ S, (q i - 1) * (s i - t) + ∑ i ∈ Sᶜ, q i * (s i - t) +
           ((∑ i : Fin d, q i) - (k : ℝ)) * t := by
       have hsplit : ∑ i : Fin d, q i * (s i - t) =
@@ -688,8 +688,8 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
       have h1 : ∑ i : Fin d, q i * (s i - t) =
           (∑ i : Fin d, q i * s i) - (∑ i : Fin d, q i) * t := by
         simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
-      have h2 : ∑ i ∈ S, (s i - t) = TNLean.vectorPrefix s k - (k : ℝ) * t := by
-        simp only [TNLean.vectorPrefix, S, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+      have h2 : ∑ i ∈ S, (s i - t) = vectorPrefix s k - (k : ℝ) * t := by
+        simp only [vectorPrefix, S, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
           hScard]
       have h3 : ∑ i ∈ S, (q i - 1) * (s i - t) =
           ∑ i ∈ S, q i * (s i - t) - ∑ i ∈ S, (s i - t) := by
@@ -771,31 +771,31 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     have htr : (Aᴴ * B).trace = (kyFanNorm A k : ℂ) := by
       conv_lhs => rw [hSVD]
       simp only [B, conjTranspose_mul, diagonal_conjTranspose]
-      have hdiagH : diagonal (star fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) =
-          diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) := by
+      have hdiagH : diagonal (star fun i ↦ (decreasingSort (singularValues A) i : ℂ)) =
+          diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [hdiagH]
       have hmul :
-          Vᴴ * (diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) * Uᴴ) *
+          Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * Uᴴ) *
               (U * D * V) =
-            Vᴴ * (diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) * D) * V := by
-        calc Vᴴ * (diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) * Uᴴ) *
+            Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * D) * V := by
+        calc Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * Uᴴ) *
                 (U * D * V)
-            = Vᴴ * diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) *
+            = Vᴴ * diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) *
                 (Uᴴ * U) * D * V := by simp only [Matrix.mul_assoc]
-          _ = Vᴴ * (diagonal (fun i ↦ (TNLean.decreasingSort (singularValues A) i : ℂ)) * D) *
+          _ = Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * D) *
                 V := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       rw [hmul, Matrix.trace_mul_cycle, show V * Vᴴ = 1 from by
         simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hV, Matrix.one_mul,
         Matrix.trace]
       simp only [D, diagonal_mul_diagonal, Matrix.diag_apply, diagonal_apply_eq, kyFanNorm,
-        TNLean.vectorPrefix, Complex.ofReal_sum]
+        vectorPrefix, Complex.ofReal_sum]
       rw [Finset.sum_filter]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       split_ifs <;> simp
     refine ⟨B, hB1, hBrank, ?_⟩
     rw [htr, Complex.norm_real, Real.norm_of_nonneg]
-    rw [kyFanNorm, TNLean.vectorPrefix]
+    rw [kyFanNorm, vectorPrefix]
     exact Finset.sum_nonneg fun i _ ↦ singularValues_nonneg A _
   · rintro r ⟨B, hB1, hBrank, rfl⟩
     exact norm_trace_conjTranspose_mul_le_kyFanNorm A B hk hB1 hBrank

@@ -2,9 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-These constructions and proofs are independently written from the manuscript
-and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -49,6 +46,13 @@ is a function of the point `x`; no measure is involved.
 
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, `04-compression.tex:279–309`, `eq:compression-random-source`.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These constructions and proofs are independently written from the manuscript
+and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
 
 open scoped BigOperators ComplexConjugate Kronecker

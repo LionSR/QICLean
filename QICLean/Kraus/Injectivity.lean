@@ -92,14 +92,6 @@ theorem IsInjective.smul
         simp [hc]
     _ = ⊤ := hA
 
-/-- An injective family of matrices on a nonzero space has a nonempty index type. -/
-theorem nonempty_of_isInjective {A : ι → Matrix n n ℂ} [Nonempty n]
-    (hA : IsInjective A) : Nonempty ι := by
-  by_contra h
-  have hempty : Set.range A = ∅ := Set.range_eq_empty_iff.mpr (not_nonempty_iff.mp h)
-  rw [IsInjective, hempty, Submodule.span_empty] at hA
-  exact bot_ne_top hA
-
 variable [Fintype n] [DecidableEq n]
 
 /-- `N`-block injectivity: after blocking `N` sites, the set of all products

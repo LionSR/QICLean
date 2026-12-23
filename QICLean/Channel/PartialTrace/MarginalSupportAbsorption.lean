@@ -17,7 +17,7 @@ This file proves that the support projector of a bipartite marginal, tensored
 with the identity on the discarded factor, fixes the original positive
 semidefinite operator on both sides.
 
-The left-partial-trace counterpart in `TNLean.Analysis.MarginalSupport` lifts a
+The left-partial-trace counterpart in `QICLean.Analysis.Support.MarginalSupport` lifts a
 matrix as \(\mathbf 1_L\otimes M_R\), whereas the identities here trace the
 right factor and lift a matrix as \(M_L\otimes\mathbf 1_R\).  Exchanging these
 two forms requires conjugating every operator by the tensor-factor swap; neither

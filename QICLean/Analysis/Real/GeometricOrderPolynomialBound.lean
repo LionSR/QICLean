@@ -37,7 +37,7 @@ section GeometricOrderPolynomialBound
 namespace Real
 
 private theorem geometric_tail_order_le_affine_log
-    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1) (_hW : 0 < W) (_hxi : 0 < xi)
+    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1)
     (N : ℕ) :
     let d := -log b
     let L := log (log (1 + xi / W))
@@ -88,7 +88,7 @@ ALVV, arXiv:1602.08828v2, `lem:exp-approx-eff` and `t:aisefficient`,
 lines 1262–1268 and 1373–1420. All parameters except the length are fixed
 before the coefficient and degree are selected. -/
 theorem exists_geometric_order_polynomial_bound
-    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1) (hW : 0 < W) (hxi : 0 < xi)
+    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1)
     (q : ℕ) (hq : 1 ≤ q) (s k : ℕ) :
     ∃ C p : ℕ, 1 ≤ C ∧ ∀ N : ℕ,
       let r := max 1 ⌈(log (max 1 ((N : ℝ) ^ 2)) -
@@ -116,7 +116,7 @@ theorem exists_geometric_order_polynomial_bound
   have hX : 1 ≤ X := le_add_of_nonneg_left (Nat.cast_nonneg N)
   have hX0 : 0 < X := zero_lt_one.trans_le hX
   have hr : (r : ℝ) ≤ a0 + a1 * log X :=
-    geometric_tail_order_le_affine_log b W xi hb0 hb1 hW hxi N
+    geometric_tail_order_le_affine_log b W xi hb0 hb1 N
   have hlogXle : log X ≤ X := (log_le_sub_one_of_pos hX0).trans (by linarith)
   have hrlinear : (r : ℝ) ≤ (a0 + a1) * X := by
     have h0 := mul_le_mul_of_nonneg_left hX ha0

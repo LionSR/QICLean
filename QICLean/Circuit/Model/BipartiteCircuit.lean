@@ -157,6 +157,76 @@ theorem siteKraus_bipartiteOnsiteLayer_true {A B Aout Bout : Type}
   simp only [Layer.siteKraus, bipartiteOnsiteLayer, Layer.ofOnsite, bipartiteOnsiteIndexEquiv]
   rfl
 
+/-- Alice's Kraus operator of the one-layer circuit `bipartiteOnsiteLayer KA KB`. -/
+theorem partyKraus_bipartiteOnsiteLayer_false {X Y Xout Yout : Type}
+    [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+    [Fintype Xout] [DecidableEq Xout] [Fintype Yout] [DecidableEq Yout]
+    (KA : KrausFamily X Xout) (KB : KrausFamily Y Yout)
+    (q : (Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).Index) :
+    ((Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).partyKraus KrausGate.ev q false :
+      Matrix Xout X ℂ) = KA.op (bipartiteOnsiteIndexEquiv KA KB q.1).1 := by
+  change (1 : Matrix Xout Xout ℂ) *
+    (bipartiteOnsiteLayer KA KB).siteKraus KrausGate.ev q.1 false = _
+  rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
+
+/-- Bob's Kraus operator of the one-layer circuit `bipartiteOnsiteLayer KA KB`. -/
+theorem partyKraus_bipartiteOnsiteLayer_true {X Y Xout Yout : Type}
+    [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+    [Fintype Xout] [DecidableEq Xout] [Fintype Yout] [DecidableEq Yout]
+    (KA : KrausFamily X Xout) (KB : KrausFamily Y Yout)
+    (q : (Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).Index) :
+    ((Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).partyKraus KrausGate.ev q true :
+      Matrix Yout Y ℂ) = KB.op (bipartiteOnsiteIndexEquiv KA KB q.1).2 := by
+  change (1 : Matrix Yout Yout ℂ) *
+    (bipartiteOnsiteLayer KA KB).siteKraus KrausGate.ev q.1 true = _
+  rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
+
+/-- Sum over the outcomes of the one-layer circuit `bipartiteOnsiteLayer KA KB`, taken over the
+outcomes of the two parties. -/
+theorem sum_bipartiteOnsiteLayer_index {X Y Xout Yout M : Type} [AddCommMonoid M]
+    [Fintype Xout] [DecidableEq Xout] [Fintype Yout] [DecidableEq Yout]
+    (KA : KrausFamily X Xout) (KB : KrausFamily Y Yout)
+    (f : (Circuit.ofLayer (G := KrausGate) (bipartiteOnsiteLayer KA KB)).Index → M)
+    (g : KA.Index → KB.Index → M)
+    (h : ∀ q, f q = g (bipartiteOnsiteIndexEquiv KA KB q.1).1
+      (bipartiteOnsiteIndexEquiv KA KB q.1).2) :
+    ∑ q, f q = ∑ i, ∑ j, g i j := by
+  rw [← Fintype.sum_prod_type']
+  exact Fintype.sum_equiv ((Equiv.sigmaUnique _ fun _ ↦ Unit).trans
+    (bipartiteOnsiteIndexEquiv KA KB)) f (fun p ↦ g p.1 p.2) h
+
+/-- Channel action of a single onsite bipartite layer `bipartiteOnsiteLayer KA KB`. -/
+theorem toSeparableOperation_map_bipartiteOnsiteLayer {X Y Xout Yout : Type}
+    [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+    [Fintype Xout] [DecidableEq Xout] [Fintype Yout] [DecidableEq Yout]
+    (KA : KrausFamily X Xout) (KB : KrausFamily Y Yout) (ρ : Matrix (X × Y) (X × Y) ℂ) :
+    ((Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).toSeparableOperation KrausGate.ev).map ρ =
+      ∑ i : KA.Index, ∑ j : KB.Index,
+        (KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ := by
+  rw [SeparableOperation.map_apply]
+  refine sum_bipartiteOnsiteLayer_index KA KB _ (fun i j ↦
+    (KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ) fun q ↦ ?_
+  rw [← partyKraus_bipartiteOnsiteLayer_false, ← partyKraus_bipartiteOnsiteLayer_true]
+  rfl
+
+/-- Channel action of an onsite bipartite layer followed by a circuit chosen from the outcomes of
+the two parties. -/
+theorem toSeparableOperation_map_bipartiteOnsiteLayer_append {X Y Xm Ym Xout Yout : Type}
+    [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
+    [Fintype Xm] [DecidableEq Xm] [Fintype Ym] [DecidableEq Ym] [Finite Xout] [Finite Yout]
+    (KA : KrausFamily X Xm) (KB : KrausFamily Y Ym)
+    (k : KA.Index × KB.Index → Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis Xm Ym) (bipartiteBasis Xout Yout)) (ρ : Matrix (X × Y) (X × Y) ℂ) :
+    (((Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).append fun q ↦
+        k (bipartiteOnsiteIndexEquiv KA KB q.1)).toSeparableOperation KrausGate.ev).map ρ =
+      ∑ i : KA.Index, ∑ j : KB.Index, ((k (i, j)).toSeparableOperation KrausGate.ev).map
+        ((KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ) := by
+  rw [toSeparableOperation_map_append]
+  refine sum_bipartiteOnsiteLayer_index KA KB _ (fun i j ↦
+    ((k (i, j)).toSeparableOperation KrausGate.ev).map
+      ((KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ)) fun q ↦ ?_
+  rw [partyKraus_bipartiteOnsiteLayer_false, partyKraus_bipartiteOnsiteLayer_true]
+
 private def equivKrausFamily {α β : Type} [DecidableEq β] (e : α ≃ β) : KrausFamily α β :=
   KrausFamily.single ((1 : Matrix β β ℂ).submatrix id e)
 
@@ -190,62 +260,25 @@ theorem toSeparableOperation_map_bipartiteReindexCircuit {A B A' B' : Type}
     (eA : A ≃ A') (eB : B ≃ B') (ρ : Matrix (A × B) (A × B) ℂ) :
     ((bipartiteReindexCircuit eA eB).toSeparableOperation KrausGate.ev).map ρ =
       ρ.submatrix (Equiv.prodCongr eA.symm eB.symm) (Equiv.prodCongr eA.symm eB.symm) := by
-  let e : (bipartiteReindexCircuit eA eB).Index ≃ Unit :=
-    ((Equiv.sigmaEquivProd _ _).trans (Equiv.prodPUnit _)).trans
-      ((bipartiteOnsiteIndexEquiv (equivKrausFamily eA) (equivKrausFamily eB)).trans
-        (Equiv.prodPUnit Unit))
-  let q0 : (bipartiteReindexCircuit eA eB).Index := e.symm ()
-  rw [SeparableOperation.map_apply]
-  change ∑ q : (bipartiteReindexCircuit eA eB).Index, _ = _
-  rw [Finset.sum_eq_single q0]
-  · have hA : ((bipartiteReindexCircuit eA eB).partyKraus KrausGate.ev q0 false :
-        Matrix A' A ℂ) = (1 : Matrix A' A' ℂ).submatrix id eA := by
-      change (1 : Matrix A' A' ℂ) *
-        (bipartiteOnsiteLayer (equivKrausFamily eA) (equivKrausFamily eB)).siteKraus
-          KrausGate.ev q0.1 false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      rfl
-    have hB : ((bipartiteReindexCircuit eA eB).partyKraus KrausGate.ev q0 true :
-        Matrix B' B ℂ) = (1 : Matrix B' B' ℂ).submatrix id eB := by
-      change (1 : Matrix B' B' ℂ) *
-        (bipartiteOnsiteLayer (equivKrausFamily eA) (equivKrausFamily eB)).siteKraus
-          KrausGate.ev q0.1 true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      rfl
-    change (((bipartiteReindexCircuit eA eB).partyKraus KrausGate.ev q0 false : Matrix A' A ℂ) ⊗ₖ
-        ((bipartiteReindexCircuit eA eB).partyKraus KrausGate.ev q0 true : Matrix B' B ℂ)) * ρ *
-        (((bipartiteReindexCircuit eA eB).partyKraus KrausGate.ev q0 false : Matrix A' A ℂ) ⊗ₖ
-        ((bipartiteReindexCircuit eA eB).partyKraus KrausGate.ev q0 true : Matrix B' B ℂ))ᴴ = _
-    rw [hA, hB]
-    have hK : ((1 : Matrix A' A' ℂ).submatrix id eA) ⊗ₖ ((1 : Matrix B' B' ℂ).submatrix id eB) =
-        (1 : Matrix (A' × B') (A' × B') ℂ).submatrix id (Equiv.prodCongr eA eB) := by
-      ext ⟨a', b'⟩ ⟨a, b⟩
-      simp only [Matrix.kroneckerMap_apply, Matrix.submatrix_apply, id_eq, Matrix.one_apply,
-        Equiv.prodCongr_apply, Prod.map_apply, Prod.mk.injEq]
-      split_ifs <;> simp_all
-    rw [hK, Matrix.conjTranspose_submatrix, Matrix.conjTranspose_one]
-    have hρ : ρ = (ρ.submatrix (Equiv.prodCongr eA.symm eB.symm)
-        (Equiv.prodCongr eA.symm eB.symm)).submatrix
-        (Equiv.prodCongr eA eB) (Equiv.prodCongr eA eB) := by
-      ext ⟨a1, b1⟩ ⟨a2, b2⟩; simp
-    conv_lhs =>
-      arg 1; arg 2; rw [hρ]
-    have h1 :
-        (1 : Matrix (A' × B') (A' × B') ℂ).submatrix (Equiv.refl _) (Equiv.prodCongr eA eB) *
-        (ρ.submatrix (Equiv.prodCongr eA.symm eB.symm) (Equiv.prodCongr eA.symm eB.symm)).submatrix
-          (Equiv.prodCongr eA eB) (Equiv.prodCongr eA eB) =
-        (ρ.submatrix (Equiv.prodCongr eA.symm eB.symm) (Equiv.prodCongr eA.symm eB.symm)).submatrix
-          (Equiv.refl _) (Equiv.prodCongr eA eB) := by
-      rw [Matrix.submatrix_mul_equiv, Matrix.one_mul]
-    change ((1 : Matrix (A' × B') (A' × B') ℂ).submatrix (Equiv.refl _) (Equiv.prodCongr eA eB) *
-        (ρ.submatrix (Equiv.prodCongr eA.symm eB.symm) (Equiv.prodCongr eA.symm eB.symm)).submatrix
-          (Equiv.prodCongr eA eB) (Equiv.prodCongr eA eB)) *
-        (1 : Matrix (A' × B') (A' × B') ℂ).submatrix (Equiv.prodCongr eA eB) (Equiv.refl _) = _
-    rw [h1, Matrix.submatrix_mul_equiv, Matrix.mul_one]
-    ext p q; rfl
-  · intro q _ hq
-    exact absurd (e.injective (Subsingleton.elim (e q) (e q0))) hq
-  · simp
+  rw [bipartiteReindexCircuit, toSeparableOperation_map_bipartiteOnsiteLayer]
+  change ∑ _ : Unit, ∑ _ : Unit,
+    (((1 : Matrix A' A' ℂ).submatrix id eA) ⊗ₖ ((1 : Matrix B' B' ℂ).submatrix id eB)) * ρ *
+      (((1 : Matrix A' A' ℂ).submatrix id eA) ⊗ₖ ((1 : Matrix B' B' ℂ).submatrix id eB))ᴴ = _
+  rw [Fintype.sum_unique, Fintype.sum_unique]
+  have hK : ((1 : Matrix A' A' ℂ).submatrix id eA) ⊗ₖ ((1 : Matrix B' B' ℂ).submatrix id eB) =
+      (1 : Matrix (A' × B') (A' × B') ℂ).submatrix (Equiv.refl _) (Equiv.prodCongr eA eB) := by
+    ext ⟨a', b'⟩ ⟨a, b⟩
+    simp only [Matrix.kroneckerMap_apply, Matrix.submatrix_apply, id_eq, Matrix.one_apply,
+      Equiv.refl_apply, Equiv.prodCongr_apply, Prod.map_apply, Prod.mk.injEq]
+    split_ifs <;> simp_all
+  have hρ : ρ = (ρ.submatrix (Equiv.prodCongr eA.symm eB.symm)
+      (Equiv.prodCongr eA.symm eB.symm)).submatrix
+      (Equiv.prodCongr eA eB) (Equiv.prodCongr eA eB) := by
+    ext ⟨a1, b1⟩ ⟨a2, b2⟩; simp
+  conv_lhs => rw [hK, hρ]
+  rw [Matrix.conjTranspose_submatrix, Matrix.conjTranspose_one, Matrix.submatrix_mul_equiv,
+    Matrix.one_mul, Matrix.submatrix_mul_equiv, Matrix.mul_one]
+  rfl
 
 private def splitProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -530,5 +563,36 @@ theorem branchMap_bipartiteTensorRight {A B Aout Bout C D : Type}
     refine Finset.sum_eq_zero fun xB _ ↦ Finset.sum_eq_zero fun xD _ ↦ ?_
     simp [Ne.symm hxC]
   · simp
+
+/-- Channel action of `bipartiteTensorRight c C D` on a party-grouped tensor product. -/
+theorem toSeparableOperation_map_bipartiteTensorRight {A B Aout Bout C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (c : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis A B) (bipartiteBasis Aout Bout))
+    (ρ : Matrix (A × B) (A × B) ℂ) (σ : Matrix (C × D) (C × D) ℂ) :
+    ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).map (bipartiteTensor ρ σ) =
+      bipartiteTensor ((c.toSeparableOperation KrausGate.ev).map ρ) σ := by
+  rw [SeparableOperation.map_apply]
+  have hsum :
+      (∑ r : ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).Index,
+        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).left r ⊗ₖ
+          ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).right r) *
+          bipartiteTensor ρ σ *
+        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).left r ⊗ₖ
+          ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).right r)ᴴ) =
+      ∑ r : (bipartiteTensorRight c C D).Index,
+        bipartiteTensor
+          ((c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) false ⊗ₖ
+            c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) true) * ρ *
+          (c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) false ⊗ₖ
+            c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) true)ᴴ) σ :=
+    Finset.sum_congr rfl fun r _ ↦ branchMap_bipartiteTensorRight c r ρ σ
+  rw [hsum, ← (bipartiteTensorRightIndexEquiv c C D).symm.sum_comp]
+  simp only [Equiv.apply_symm_apply]
+  ext ⟨⟨a', c'⟩, ⟨b', d'⟩⟩ ⟨⟨a'', c''⟩, ⟨b'', d''⟩⟩
+  simp only [Matrix.sum_apply, bipartiteTensor_apply, SeparableOperation.map_apply, Finset.sum_mul]
+  rfl
 
 end QuantumCircuit

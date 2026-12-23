@@ -8,6 +8,7 @@ import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Order and spectral interval properties of positive maps
@@ -46,12 +47,21 @@ theorem IsPositiveMap.map_conjTranspose
   change hT.toPositiveLinearMap Aᴴ = (hT.toPositiveLinearMap A)ᴴ
   simpa [Matrix.star_eq_conjTranspose] using map_star hT.toPositiveLinearMap A
 
-/-- If `d` is nonnegative and `2tb + t²d` is nonnegative for every real `t`, then
-`b` vanishes. -/
-private theorem linear_eq_zero_of_quadratic_nonneg
-    (b d : ℝ) (hd : 0 ≤ d)
-    (h : ∀ t : ℝ, 0 ≤ 2 * t * b + t ^ 2 * d) :
+/-- If a real quadratic form `t ↦ t * b + t ^ 2 * d` is nonnegative for every
+`t : ℝ`, then its linear coefficient `b` vanishes (evaluate at small positive
+and negative `t`).
+
+Source: Wolf, *Quantum Channels & Operations*, Chapter 5, the quadratic-form
+step of the multiplicative-domain argument, local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 391--392. -/
+theorem SchwarzMap.linear_eq_zero_of_quadratic_nonneg
+    (b d : ℝ) (h : ∀ t : ℝ, 0 ≤ t * b + t ^ 2 * d) :
     b = 0 := by
+  have hd : 0 ≤ d := by
+    have hpos := h 1
+    have hneg := h (-1)
+    norm_num at hpos hneg
+    linarith
   have hd1 : 0 < d + 1 := by linarith
   have hspecial := h (-b / (d + 1))
   field_simp [ne_of_gt hd1] at hspecial
@@ -94,21 +104,20 @@ private theorem IsPositiveMap.map_projection_mul_eq_zero
       Matrix.smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul] at hx
     rw [hAdjQ] at hx
     exact hx
-  have hdre : 0 ≤ d.re := (Complex.nonneg_iff.mp hd).1
-  have hreal : ∀ t : ℝ, 0 ≤ 2 * t * b.re + t ^ 2 * d.re := by
+  have hreal : ∀ t : ℝ, 0 ≤ t * (2 * b.re) + t ^ 2 * d.re := by
     intro t
     have ht := (Complex.nonneg_iff.mp (hq (t : ℂ))).1
     simp [Complex.mul_re] at ht
     linarith
-  have hbre : b.re = 0 := linear_eq_zero_of_quadratic_nonneg b.re d.re hdre hreal
-  have himag : ∀ t : ℝ, 0 ≤ 2 * t * (-b.im) + t ^ 2 * d.re := by
+  have hbre : b.re = 0 := by
+    linarith [SchwarzMap.linear_eq_zero_of_quadratic_nonneg _ _ hreal]
+  have himag : ∀ t : ℝ, 0 ≤ t * (-(2 * b.im)) + t ^ 2 * d.re := by
     intro t
     have ht := (Complex.nonneg_iff.mp (hq ((t : ℂ) * Complex.I))).1
     simp [Complex.mul_re] at ht
     linarith
   have hbim : b.im = 0 := by
-    have := linear_eq_zero_of_quadratic_nonneg (-b.im) d.re hdre himag
-    linarith
+    linarith [SchwarzMap.linear_eq_zero_of_quadratic_nonneg _ _ himag]
   change b = 0
   exact Complex.ext hbre hbim
 
@@ -127,29 +136,6 @@ theorem IsPositiveMap.map_mul_eq_zero_of_map_projection_eq_zero
     _ = (T (P * Aᴴ))ᴴ := hT.map_conjTranspose (P * Aᴴ)
     _ = 0 := by rw [hT.map_projection_mul_eq_zero hP hP2 hTP Aᴴ,
       Matrix.conjTranspose_zero]
-
-/-- A block diagonal matrix with PSD diagonal blocks is PSD. -/
-theorem Matrix.PosSemidef.fromBlocks_diag
-    {m o : Type*} [Finite m] [Finite o]
-    {A : Matrix m m ℂ} {B : Matrix o o ℂ}
-    (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (Matrix.fromBlocks A 0 0 B : Matrix (m ⊕ o) (m ⊕ o) ℂ).PosSemidef := by
-  classical
-  let := Fintype.ofFinite m
-  let := Fintype.ofFinite o
-  obtain ⟨CA, hCA⟩ := CStarAlgebra.nonneg_iff_eq_mul_star_self.mp
-    ((Matrix.nonneg_iff_posSemidef).mpr hA)
-  obtain ⟨CB, hCB⟩ := CStarAlgebra.nonneg_iff_eq_mul_star_self.mp
-    ((Matrix.nonneg_iff_posSemidef).mpr hB)
-  have hCA' : A = CA * CAᴴ := by
-    simpa [Matrix.star_eq_conjTranspose] using hCA
-  have hCB' : B = CB * CBᴴ := by
-    simpa [Matrix.star_eq_conjTranspose] using hCB
-  let C : Matrix (m ⊕ o) (m ⊕ o) ℂ := Matrix.fromBlocks CA 0 0 CB
-  have hC : Matrix.fromBlocks A 0 0 B = C * Cᴴ := by
-    simp [C, hCA', hCB', Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
-  rw [hC]
-  exact Matrix.posSemidef_self_mul_conjTranspose C
 
 /-- If `T` is positive and subunital, then it preserves order intervals `[a • 1, b • 1]`
 whenever `0 ∈ [a,b]`. -/

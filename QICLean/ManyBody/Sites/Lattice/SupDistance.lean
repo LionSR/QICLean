@@ -98,7 +98,7 @@ theorem supDist_le_latticeL1Distance (a b : ℤ × ℤ) : supDist a b ≤ lattic
 /-- A walk of length at most `R` in an induced domain moves its endpoints by sup-norm distance
 at most `R`. -/
 theorem supDist_le_of_walk {Λ : Finset (ℤ × ℤ)} {x y : ↥Λ} {R : ℕ}
-    (p : (planeDomainGraph Λ).Walk x y) (hp : p.length ≤ R) : supDist x.1 y.1 ≤ R :=
+    (p : (planeDomainGraph Λ).Walk x y) (hp : p.length ≤ R) : supDist x.val y.val ≤ R :=
   (supDist_le_latticeL1Distance _ _).trans
     ((latticeL1Distance_le_walk_length Subtype.val
       (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj) p).trans hp)

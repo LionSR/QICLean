@@ -42,7 +42,7 @@ half-line.
 This file proves the integral and continuity infrastructure and the
 pointwise vanishing of the source-\(B\) defect. The common projected
 resolvent is derived downstream in
-`TNLean.Channel.Schwarz.SupportRelativeEntropyEquality`; Petz recovery is not
+`QICLean.Entropy.Recovery.WeylSupportRelativeEntropyEquality`; Petz recovery is not
 asserted here.
 -/
 

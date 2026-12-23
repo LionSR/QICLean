@@ -168,29 +168,6 @@ private theorem hadamardOnTwo_mulVec_single_zero {d : ℕ} [NeZero d] (hd : 2 �
       have h1 : a ≠ d1 := fun h ↦ ha1 (congrArg Fin.val h)
       simp [hadamardOnTwo, ha1, h0, h1]
 
-private theorem bijective_singleSiteOutcome {S : Type} [DecidableEq S] (Γ : Geometry S)
-    {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] (s₀ : S) :
-    Function.Bijective (singleSiteOutcome (Γ := Γ) (X := Y) s₀) := by
-  let L := singleSiteMeasureLayer (Y := Y) Γ s₀
-  refine ⟨fun ⟨_, _⟩ ⟨_, _⟩ hij ↦ ?_, fun u ↦ ?_⟩
-  · congr 1
-    · funext b; exact (Finset.notMem_empty b.val b.property).elim
-    · funext ⟨t, ht⟩
-      by_cases hts : t = s₀
-      · subst hts
-        exact (cast_inj (by simp [singleSiteMeasureLayer, Layer.ofOnsite,
-          KrausFamily.measure])).mp hij
-      · have : Subsingleton (L.onsite ⟨t, ht⟩).Index := by
-          dsimp only [L, singleSiteMeasureLayer, Layer.ofOnsite]
-          rw [ite_eq_right hts]; exact inferInstanceAs (Subsingleton Unit)
-        exact Subsingleton.elim _ _
-  · refine ⟨⟨fun b ↦ (Finset.notMem_empty b.val b.property).elim, fun ⟨t, _⟩ ↦
-      if hts : t = s₀ then cast (by subst hts; simp [singleSiteMeasureLayer, Layer.ofOnsite,
-        KrausFamily.measure]) u
-      else cast (by simp [singleSiteMeasureLayer, Layer.ofOnsite, hts,
-        KrausFamily.single]) ()⟩, by
-      change cast _ (dite (s₀ = s₀) _ _) = u; rw [dite_eq_left rfl, cast_cast, cast_eq]⟩
-
 private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) (hε : ε < 1 / 16)
     (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1)
     (h : (1 : ℝ) / 4 ≤ ε * a * b * (1 + 2 * 1 + ε)) : False := by
@@ -199,13 +176,150 @@ private theorem absurd_quarter_le_approx_bound {ε a b : ℝ} (hε0 : 0 ≤ ε) 
   have h2 := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 + 2 * 1 + ε)
   nlinarith only [hε0, hε, h, h2]
 
+/-- The one-qudit matrix `U` at the site `s₀`, acting as the identity on a one-dimensional
+ancilla, and the identity at every other site. -/
+private def onsiteAt {S : Type} [DecidableEq S] {d : ℕ} (U : Matrix (Fin d) (Fin d) ℂ)
+    (s₀ s : S) : Matrix (Fin d × Unit) (Fin d × Unit) ℂ :=
+  if s = s₀ then U.submatrix (Equiv.prodPUnit _) (Equiv.prodPUnit _) else 1
+
+/-- If `U` is unitary, then so is every on-site factor of `onsiteAt U s₀`. -/
+private theorem onsiteAt_mem_unitaryGroup {S : Type} [DecidableEq S] {d : ℕ}
+    {U : Matrix (Fin d) (Fin d) ℂ} (hU : U ∈ unitaryGroup (Fin d) ℂ) (s₀ s : S) :
+    onsiteAt U s₀ s ∈ unitaryGroup (Fin d × Unit) ℂ := by
+  rw [onsiteAt]; split_ifs
+  · exact submatrix_equiv_mem_unitary.mpr hU
+  · exact one_mem _
+
+/-- A one-qudit matrix `U` at the site `s₀` maps the basis vector `|y⟩` to
+`∑ₐ U a (y s₀) |y_a⟩`, where `y_a` is `y` with the value at `s₀` replaced by `a`. -/
+private theorem piKronecker_onsiteAt_mulVec_single {S : Type} [Fintype S] [DecidableEq S] {d : ℕ}
+    (U : Matrix (Fin d) (Fin d) ℂ) (s₀ : S) (y : Config fun _ : S ↦ Fin d × Unit) :
+    piKronecker (onsiteAt U s₀) *ᵥ Pi.single y (1 : ℂ) =
+      ∑ a, U a (y s₀).1 • Pi.single (Function.update y s₀ (a, ())) 1 := by
+  funext z
+  rw [Matrix.mulVec_single_one, Matrix.col_apply, piKronecker_apply, Finset.sum_apply,
+    ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ s₀),
+    Finset.prod_congr rfl (fun t ht ↦ by
+      simp [onsiteAt, Finset.ne_of_mem_erase ht, Matrix.one_apply] :
+        ∀ t ∈ Finset.univ.erase s₀, onsiteAt U s₀ t (z t) (y t) = if z t = y t then 1 else 0),
+    Finset.prod_boole, Finset.sum_eq_single (z s₀).1]
+  · have hiff : z = Function.update y s₀ ((z s₀).1, ()) ↔
+        ∀ t ∈ Finset.univ.erase s₀, z t = y t := by
+      rw [Function.eq_update_iff]; simp
+    simp [onsiteAt, Pi.single_apply, hiff]
+  · intro a _ ha
+    have hz : z ≠ Function.update y s₀ (a, ()) := fun h ↦
+      ha (by simpa using (congrArg Prod.fst (congrFun h s₀)).symm)
+    simp [hz]
+  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+
+/-- The two-level Hadamard matrix at `s₀` maps `|y⟩` with `y s₀ = 0` to
+`(√2)⁻¹ (|y⟩ + |y'⟩)`, where `y'` has the value `1` at `s₀`. -/
+private theorem piKronecker_onsiteAt_hadamardOnTwo_mulVec_single {S : Type} [Fintype S]
+    [DecidableEq S] {d : ℕ} [NeZero d] (hd : 2 ≤ d) (s₀ : S) (y : Config fun _ : S ↦ Fin d × Unit)
+    (hy : y s₀ = (0, ())) :
+    piKronecker (onsiteAt (hadamardOnTwo d) s₀) *ᵥ Pi.single y (1 : ℂ) =
+      Complex.invSqrtTwo •
+        (Pi.single y 1 + Pi.single (Function.update y s₀ (⟨1, by omega⟩, ())) 1) := by
+  have hcol (a : Fin d) : hadamardOnTwo d a 0 =
+      Complex.invSqrtTwo * ((if a = 0 then 1 else 0) + if a = ⟨1, by omega⟩ then 1 else 0) := by
+    simpa [Pi.single_apply] using congrFun (hadamardOnTwo_mulVec_single_zero hd) a
+  rw [piKronecker_onsiteAt_mulVec_single, hy]
+  simp only [hcol, mul_smul, add_smul, ite_smul, one_smul, zero_smul, ← Finset.smul_sum,
+    Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [← hy, Function.update_eq_self]
+
+/-- The matrix of a permutation `σ` at the site `s₀` maps `|y⟩` to the basis vector with the
+value `σ⁻¹ (y s₀)` at `s₀`. -/
+private theorem piKronecker_onsiteAt_permMatrix_mulVec_single {S : Type} [Fintype S]
+    [DecidableEq S] {d : ℕ} (σ : Equiv.Perm (Fin d)) (s₀ : S)
+    (y : Config fun _ : S ↦ Fin d × Unit) :
+    piKronecker (onsiteAt (σ.permMatrix ℂ) s₀) *ᵥ Pi.single y (1 : ℂ) =
+      Pi.single (Function.update y s₀ (σ.symm (y s₀).1, ())) 1 := by
+  rw [piKronecker_onsiteAt_mulVec_single, Finset.sum_eq_single (σ.symm (y s₀).1)]
+  · simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
+  · intro a _ ha
+    have : σ a ≠ (y s₀).1 := fun h ↦ ha (by rw [← h, Equiv.symm_apply_apply])
+    simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, this]
+  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+
+/-- Attaching a one-dimensional ancilla to every site sends the basis projection `|x⟩⟨x|` to the
+basis projection of the same configuration. -/
+private theorem map_qcccPrepare_unit_single {S : Type} [Fintype S] [DecidableEq S]
+    (Γ : Geometry S) {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    (x : Config X) :
+    (Circuit.ofLayer (qcccPrepareLayer Γ (X := X) fun _ ↦ ())).map KrausGate.ev
+      (Matrix.single x x 1) = Matrix.single (fun s ↦ (x s, ())) (fun s ↦ (x s, ())) 1 := by
+  ext y y'
+  change (prepareCircuit Γ (X := X) fun _ ↦ ()).map KrausGate.ev (Matrix.single x x 1) y y' = _
+  rw [map_prepareCircuit_apply, Matrix.single_apply, Matrix.single_apply,
+    ite_eq_left ⟨funext fun _ ↦ rfl, funext fun _ ↦ rfl⟩]
+  have hiff (z : Config fun s ↦ X s × Unit) : x = (fun s ↦ (z s).1) ↔ (fun s ↦ (x s, ())) = z :=
+    ⟨fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) (Subsingleton.elim _ _),
+      fun h ↦ funext fun s ↦ congrArg Prod.fst (congrFun h s)⟩
+  exact if_congr (and_congr (hiff y) (hiff y')) rfl rfl
+
+/-- Let `y₀` and `y₁` be configurations with different values at `s₀`. Measuring the site `s₀` of
+`c (|y₀⟩ + |y₁⟩)` and applying in the branch of outcome `u` the on-site matrices `V u`, which send
+`|y₀⟩` to `|b₀⟩` for `u = y₀ s₀` and `|y₁⟩` to `|b₁⟩` for `u = y₁ s₀`, gives the mixture
+`c c̄ (|b₀⟩⟨b₀| + |b₁⟩⟨b₁|)`. -/
+private theorem map_step_singleSiteMeasure_superposition {S : Type} [Fintype S] [DecidableEq S]
+    (Γ : Geometry S) {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {s₀ : S}
+    (V : Y s₀ → ∀ s, Matrix (Y s) (Y s) ℂ) {y₀ y₁ b₀ b₁ : Config Y} (hne : y₀ s₀ ≠ y₁ s₀)
+    (h₀ : piKronecker (V (y₀ s₀)) *ᵥ Pi.single y₀ (1 : ℂ) = Pi.single b₀ 1)
+    (h₁ : piKronecker (V (y₁ s₀)) *ᵥ Pi.single y₁ (1 : ℂ) = Pi.single b₁ 1) (c : ℂ) :
+    (Circuit.step (singleSiteMeasureLayer (Y := Y) Γ s₀) fun i ↦
+        Circuit.ofLayer (onsiteUnitaryLayer Γ (V (singleSiteMeasureLayerIndexEquiv s₀ i)))).map
+          KrausGate.ev
+      (vecMulVec (c • (Pi.single y₀ 1 + Pi.single y₁ 1))
+        (star (c • (Pi.single y₀ 1 + Pi.single y₁ 1)))) =
+      (c * star c) • (Matrix.single b₀ b₀ 1 + Matrix.single b₁ b₁ 1) := by
+  let g : Y s₀ → Matrix (Config Y) (Config Y) ℂ := fun u ↦
+    if y₀ s₀ = u then (c * star c) • Matrix.single b₀ b₀ 1
+    else if y₁ s₀ = u then (c * star c) • Matrix.single b₁ b₁ 1 else 0
+  have hK (i : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index) (z : Config Y) :
+      (singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i *ᵥ Pi.single z (1 : ℂ) =
+        if z s₀ = singleSiteMeasureLayerIndexEquiv s₀ i then Pi.single z 1 else 0 := by
+    funext w; rw [Matrix.mulVec_single_one, Matrix.col_apply, kraus_singleSiteMeasureLayer]
+    by_cases hz : z s₀ = singleSiteMeasureLayerIndexEquiv s₀ i <;> simp [hz, Pi.single_apply]
+  have hterm (i : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index) :
+      (Circuit.ofLayer (onsiteUnitaryLayer Γ (V (singleSiteMeasureLayerIndexEquiv s₀ i)))).map
+          KrausGate.ev
+        ((singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i *
+          vecMulVec (c • (Pi.single y₀ 1 + Pi.single y₁ 1))
+            (star (c • (Pi.single y₀ 1 + Pi.single y₁ 1))) *
+          ((singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i)ᴴ) =
+        g (singleSiteMeasureLayerIndexEquiv s₀ i) := by
+    rw [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single, Matrix.mul_vecMulVec,
+      Matrix.vecMulVec_mul, ← Matrix.star_mulVec, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
+      ← Matrix.star_mulVec, Matrix.mulVec_smul, Matrix.mulVec_add, hK, hK]
+    have hsmul (b : Config Y) :
+        vecMulVec (c • (Pi.single b 1 : Config Y → ℂ)) (star (c • (Pi.single b 1 : Config Y → ℂ))) =
+          (c * star c) • Matrix.single b b (1 : ℂ) := by
+      rw [star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, smul_smul,
+        vecMulVec_piSingle_eq_single]
+    dsimp only [g]
+    by_cases hu₀ : y₀ s₀ = singleSiteMeasureLayerIndexEquiv s₀ i
+    · rw [ite_eq_left hu₀, ite_eq_left hu₀, ite_eq_right fun h ↦ hne (hu₀.trans h.symm), add_zero,
+        Matrix.mulVec_smul, ← hu₀, h₀, hsmul]
+    · rw [ite_eq_right hu₀, ite_eq_right hu₀, zero_add]
+      by_cases hu₁ : y₁ s₀ = singleSiteMeasureLayerIndexEquiv s₀ i
+      · rw [ite_eq_left hu₁, ite_eq_left hu₁, Matrix.mulVec_smul, ← hu₁, h₁, hsmul]
+      · simp [hu₁]
+  rw [Circuit.map_step, Finset.sum_congr rfl fun i _ ↦ hterm i,
+    Fintype.sum_bijective _ (singleSiteMeasureLayerIndexEquiv s₀).bijective _ g
+      (fun _ ↦ rfl),
+    Finset.sum_eq_add (y₀ s₀) (y₁ s₀) hne
+      (fun u _ ⟨hu0, hu1⟩ ↦ by simp [g, hu0.symm, hu1.symm])
+      (fun h ↦ (h (Finset.mem_univ _)).elim) (fun h ↦ (h (Finset.mem_univ _)).elim)]
+  simp only [g, ite_true, hne, ite_false, smul_add]
+
 end AuxiliaryLemmas
 
 /-! ### First obstruction: Minimal `k = 1, ℓ = 0` classical-feedforward counterexample -/
 
 section DepthZeroFeedforwardCounterexample
 
-set_option linter.longDeclaration false in
 /-- **Minimal `k = 1, ℓ = 0` classical-feedforward violation of light-cone factorization on
 `portRing`.**
 For every `N ≥ 2`, `W ≥ 1`, `d ≥ 2`, every ancilla set `D`, and every site `j ≠ 0`, a `1`-block
@@ -235,188 +349,73 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
     (Φ ρ₀ * (A * B)).trace ≠ (Φ ρ₀ * A).trace * (Φ ρ₀ * B).trace := by
   intro s₀ sj ρ₀ A B
   have hs0j : s₀ ≠ sj := fun h ↦ hj (congrArg Prod.fst h).symm
-  let d0 : Fin d := 0; let d1 : Fin d := ⟨1, by omega⟩
-  have hd01 : d0 ≠ d1 := by simp [d0, d1, Fin.ext_iff]
+  let d1 : Fin d := ⟨1, by omega⟩
+  have hd01 : (0 : Fin d) ≠ d1 := by simp [d1, Fin.ext_iff]
+  let Γ := Geometry.portRing N W
   let X := Qudits (Fin N × Fin W) d; let Y : Fin N × Fin W → Type := fun _ ↦ Fin d × Unit
-  let e : Config Y ≃ Config X := Equiv.piCongrRight fun _ ↦ Equiv.prodPUnit _
-  let eSite : Fin d × Unit ≃ Fin d := Equiv.prodPUnit (Fin d)
-  let V₁ (t : Fin N × Fin W) : Matrix (Y t) (Y t) ℂ :=
-    if t = s₀ then Matrix.reindex eSite.symm eSite.symm (hadamardOnTwo d) else 1
-  have hV₁ (t : Fin N × Fin W) : V₁ t ∈ unitaryGroup (Y t) ℂ := by
-    by_cases h : t = s₀
-    · simp only [V₁, h, ite_true]
-      exact submatrix_equiv_mem_unitary.mpr (hadamardOnTwo_mem_unitaryGroup hd)
-    · simp [V₁, h, one_mem]
+  let V₁ (t : Fin N × Fin W) : Matrix (Y t) (Y t) ℂ := onsiteAt (hadamardOnTwo d) s₀ t
   let V₂ (u : Y s₀) (t : Fin N × Fin W) : Matrix (Y t) (Y t) ℂ :=
-    if t = sj ∧ u.1 = d1 then
-      Matrix.reindex eSite.symm eSite.symm ((Equiv.swap d0 d1).permMatrix ℂ)
-    else 1
-  have hV₂ (u : Y s₀) (t : Fin N × Fin W) : V₂ u t ∈ unitaryGroup (Y t) ℂ := by
-    by_cases h : t = sj ∧ u.1 = d1
-    · simp only [V₂, h, and_self, ite_true]
-      exact submatrix_equiv_mem_unitary.mpr (Equiv.Perm.permMatrix_mem_unitaryGroup _)
-    · simp [V₂, h, one_mem]
-  let L₁ := onsiteUnitaryLayer (Geometry.portRing N W) V₁
-  let L₂ := singleSiteMeasureLayer (Y := Y) (Geometry.portRing N W) s₀
-  let next : L₂.Index → Circuit (Geometry.portRing N W) KrausGate Y Y := fun i ↦
-    Circuit.ofLayer (onsiteUnitaryLayer (Geometry.portRing N W) (V₂ (singleSiteOutcome s₀ i)))
-  let cLocc : Circuit (Geometry.portRing N W) KrausGate Y Y :=
-    Circuit.step L₁ fun _ ↦ Circuit.step L₂ next
+    onsiteAt ((if u.1 = d1 then Equiv.swap 0 d1 else 1).permMatrix ℂ) sj t
+  let next : (singleSiteMeasureLayer (Y := Y) Γ s₀).Index → Circuit Γ KrausGate Y Y := fun i ↦
+    Circuit.ofLayer (onsiteUnitaryLayer Γ (V₂ (singleSiteMeasureLayerIndexEquiv s₀ i)))
+  let cLocc : Circuit Γ KrausGate Y Y :=
+    Circuit.step (onsiteUnitaryLayer Γ V₁) fun _ ↦
+      Circuit.step (singleSiteMeasureLayer (Y := Y) Γ s₀) next
   let Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ :=
-    (Circuit.ofLayer (qcccTraceLayer (Geometry.portRing N W) X (fun _ ↦ Unit))).map
-        KrausGate.ev ∘ₗ cLocc.map KrausGate.ev ∘ₗ
-      (Circuit.done (Γ := Geometry.portRing N W) Y).map KrausGate.ev ∘ₗ
-      (Circuit.ofLayer (qcccPrepareLayer (Geometry.portRing N W) fun _ ↦ ())).map KrausGate.ev
-  have hΦ : IsQCccBlock (Geometry.portRing N W) D d 0 Φ :=
+    (Circuit.ofLayer (qcccTraceLayer Γ X (fun _ ↦ Unit))).map KrausGate.ev ∘ₗ
+      cLocc.map KrausGate.ev ∘ₗ (Circuit.done (Γ := Γ) Y).map KrausGate.ev ∘ₗ
+      (Circuit.ofLayer (qcccPrepareLayer Γ fun _ ↦ ())).map KrausGate.ev
+  have hΦ : IsQCccBlock Γ D d 0 Φ :=
     ⟨fun _ ↦ Unit, fun _ ↦ Unit, inferInstance, inferInstance, inferInstance, inferInstance,
-      fun _ ↦ (), Circuit.done (Γ := Geometry.portRing N W) Y, [s₀], cLocc,
+      fun _ ↦ (), Circuit.done (Γ := Γ) Y, [s₀], cLocc,
       fun _ _ ↦ ⟨inferInstance, inferInstance⟩, fun _ _ ↦ by simp [X, Qudits, NeZero.pos],
       trivial, trivial, le_rfl, List.nodup_singleton s₀,
-      IsSequentialSiteLOCC.cons s₀ [] (by simp) List.nodup_nil V₁ hV₁ next
-        (fun i ↦ IsSequentialSiteLOCC.nil _ (hV₂ (singleSiteOutcome s₀ i))), rfl⟩
-  let cfg0 : Config X := fun _ ↦ d0
+      IsSequentialSiteLOCC.cons s₀ [] (by simp) List.nodup_nil V₁
+        (onsiteAt_mem_unitaryGroup (hadamardOnTwo_mem_unitaryGroup hd) s₀) next
+        (fun i ↦ IsSequentialSiteLOCC.nil _
+          (onsiteAt_mem_unitaryGroup (Equiv.Perm.permMatrix_mem_unitaryGroup _) sj)), rfl⟩
+  let cfg0 : Config X := fun _ ↦ 0
   let cfg1 : Config X := Function.update (Function.update cfg0 s₀ d1) sj d1
-  let y0 : Config Y := e.symm cfg0; let y1 : Config Y := Function.update y0 s₀ (d1, ())
-  let y11 : Config Y := e.symm cfg1
-  have hprep : (Circuit.ofLayer (qcccPrepareLayer (Geometry.portRing N W) (X := X)
-      fun _ ↦ ())).map KrausGate.ev ρ₀ = Matrix.single y0 y0 1 := by
-    rw [show ρ₀ = Matrix.single cfg0 cfg0 1 from piKronecker_single_zero]; ext y y'
-    change (prepareCircuit (Geometry.portRing N W) (X := X) fun _ ↦ ()).map KrausGate.ev
-      (Matrix.single cfg0 cfg0 1) y y' = _
-    rw [map_prepareCircuit_apply, Matrix.single_apply, Matrix.single_apply,
-      ite_eq_left ⟨funext fun _ ↦ rfl, funext fun _ ↦ rfl⟩]
-    have hiff (z : Config Y) : cfg0 = (fun s ↦ (z s).1) ↔ y0 = z :=
-      ⟨fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) (Subsingleton.elim _ _),
-        fun h ↦ funext fun s ↦ congrArg Prod.fst (congrFun h s)⟩
-    exact if_congr (and_congr (hiff y) (hiff y')) rfl rfl
-  have hw1 : piKronecker V₁ *ᵥ Pi.single y0 (1 : ℂ) =
-      Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1) := by
-    rw [piSingle_eq_prod y0, piKronecker_mulVec_prod]
-    have hs0 : V₁ s₀ *ᵥ (Pi.single (d0, ()) (1 : ℂ) : Y s₀ → ℂ) =
-        Complex.invSqrtTwo • (Pi.single (d0, ()) 1 + Pi.single (d1, ()) 1) := by
-      funext u; have h := congrFun (hadamardOnTwo_mulVec_single_zero hd) u.1
-      rw [Matrix.mulVec_single_one, Matrix.col_apply] at h ⊢
-      have hiff (a : Fin d) : u = (a, ()) ↔ u.1 = a :=
-        ⟨fun hu ↦ congrArg Prod.fst hu, fun hu ↦ Prod.ext hu (Subsingleton.elim _ _)⟩
-      simpa only [V₁, ite_true, Matrix.reindex_apply, Matrix.submatrix_apply, eSite,
-        Equiv.symm_symm, Equiv.prodPUnit_apply, Pi.smul_apply, Pi.add_apply, Pi.single_apply,
-        smul_eq_mul, hiff] using h
-    funext z
-    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ s₀),
-      show y0 s₀ = (d0, ()) from rfl, hs0,
-      Finset.prod_congr rfl (fun t ht ↦ by
-        simp [V₁, Finset.ne_of_mem_erase ht, Matrix.one_apply, Pi.single_apply] :
-          ∀ t ∈ Finset.univ.erase s₀,
-            (V₁ t *ᵥ (Pi.single (y0 t) (1 : ℂ) : Y t → ℂ)) (z t) =
-              (Pi.single (y0 t) (1 : ℂ) : Y t → ℂ) (z t)),
-      Pi.smul_apply, Pi.add_apply, smul_eq_mul, mul_assoc, add_mul, Pi.smul_apply, Pi.add_apply,
-      smul_eq_mul]
-    congr 1; rw [piSingle_eq_prod y1]; dsimp only
-    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ s₀),
-      ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ s₀),
-      Finset.prod_congr rfl (fun t ht ↦ by simp [y1, Finset.ne_of_mem_erase ht] :
-        ∀ t ∈ Finset.univ.erase s₀,
-          (Pi.single (y1 t) (1 : ℂ) : Y t → ℂ) (z t) =
-            (Pi.single (y0 t) (1 : ℂ) : Y t → ℂ) (z t)),
-      show y0 s₀ = (d0, ()) from rfl, show y1 s₀ = (d1, ()) from by simp [y1]]
-  have hL2_mulVec (i : L₂.Index) :
-      L₂.kraus KrausGate.ev i *ᵥ (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1)) =
-        if singleSiteOutcome s₀ i = (d0, ()) then Complex.invSqrtTwo • Pi.single y0 1
-        else if singleSiteOutcome s₀ i = (d1, ()) then Complex.invSqrtTwo • Pi.single y1 1
-        else 0 := by
-    have hK (z : Config Y) : L₂.kraus KrausGate.ev i *ᵥ Pi.single z (1 : ℂ) =
-        if z s₀ = singleSiteOutcome s₀ i then Pi.single z 1 else 0 := by
-      funext w; rw [Matrix.mulVec_single_one, Matrix.col_apply, kraus_singleSiteMeasureLayer]
-      by_cases hz : z s₀ = singleSiteOutcome s₀ i <;> simp [hz, Pi.single_apply]
-    rw [Matrix.mulVec_smul, Matrix.mulVec_add, hK y0, hK y1,
-      show y0 s₀ = (d0, ()) from rfl, show y1 s₀ = (d1, ()) from by simp [y1]]
-    have hpair01 : ((d0, ()) : Y s₀) ≠ (d1, ()) := fun h ↦ hd01 (congrArg Prod.fst h)
-    by_cases h0 : singleSiteOutcome s₀ i = (d0, ())
-    · simp [h0, hpair01.symm]
-    · by_cases h1 : singleSiteOutcome s₀ i = (d1, ())
-      · simp [h1, hpair01, hpair01.symm]
-      · simp [h0, h1, Ne.symm h0, Ne.symm h1]
-  have hV2_y1 : piKronecker (V₂ (d1, ())) *ᵥ Pi.single y1 (1 : ℂ) = Pi.single y11 1 := by
-    rw [piSingle_eq_prod y1, piSingle_eq_prod y11, piKronecker_mulVec_prod]
-    funext z; refine Finset.prod_congr rfl fun t _ ↦ ?_
-    by_cases ht : t = sj
-    · subst ht
-      have hy1t : y1 sj = (d0, ()) := by simp [y1, hs0j.symm]; rfl
-      have hy11t : y11 sj = (d1, ()) := by change (cfg1 sj, ()) = (d1, ()); simp [cfg1]
-      rw [hy1t, hy11t, Matrix.mulVec_single_one, Matrix.col_apply, Pi.single_apply]
-      have hpair : z sj = (d1, ()) ↔ (z sj).1 = d1 :=
-        ⟨fun h ↦ congrArg Prod.fst h, fun h ↦ Prod.ext h (Subsingleton.elim _ _)⟩
-      have hsw : Equiv.swap d0 d1 (z sj).1 = d0 ↔ (z sj).1 = d1 :=
-        ⟨fun h ↦ (Equiv.swap d0 d1).injective (h.trans (Equiv.swap_apply_right d0 d1).symm),
-          fun h ↦ h ▸ Equiv.swap_apply_right d0 d1⟩
-      rw [show (if z sj = (d1, ()) then (1 : ℂ) else 0) = if (z sj).1 = d1 then 1 else 0 from
-        if_congr hpair rfl rfl]
-      simp only [V₂, and_self, ite_true, Matrix.reindex_apply, Matrix.submatrix_apply, eSite,
-        Equiv.symm_symm, Equiv.prodPUnit_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
-        Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
-      exact if_congr hsw rfl rfl
-    · have hy11t : y11 t = y1 t := by
-        change (cfg1 t, ()) = y1 t
-        by_cases hts0 : t = s₀
-        · subst hts0; simp [cfg1, y1, hs0j]
-        · simp [cfg1, y1, ht, hts0]; rfl
-      simp [V₂, ht, hy11t, Matrix.one_apply, Pi.single_apply]
+  let y0 : Config Y := fun s ↦ (cfg0 s, ()); let y1 : Config Y := Function.update y0 s₀ (d1, ())
+  let y11 : Config Y := fun s ↦ (cfg1 s, ())
+  have hsw0 : piKronecker (V₂ (y0 s₀)) *ᵥ Pi.single y0 (1 : ℂ) = Pi.single y0 1 := by
+    refine (piKronecker_onsiteAt_permMatrix_mulVec_single _ sj y0).trans ?_
+    rw [ite_eq_right hd01]
+    exact congrArg (Pi.single · 1) (Function.update_eq_self sj y0)
+  have hsw1 : piKronecker (V₂ (y1 s₀)) *ᵥ Pi.single y1 (1 : ℂ) = Pi.single y11 1 := by
+    refine (piKronecker_onsiteAt_permMatrix_mulVec_single _ sj y1).trans ?_
+    have h1 : (y1 s₀).1 = d1 := by simp [y1]
+    have h2 : (y1 sj).1 = 0 := by simp [y1, y0, cfg0, hs0j.symm]
+    rw [ite_eq_left h1, h2, Equiv.symm_swap, Equiv.swap_apply_left]
+    congr 1; funext t
+    by_cases htj : t = sj
+    · subst htj; simp [y11, cfg1]
+    · by_cases ht0 : t = s₀
+      · subst ht0; simp [y11, y1, cfg1, htj]
+      · simp [y11, y1, y0, cfg1, htj, ht0]
   have hΦρ : Φ ρ₀ =
       ((1 : ℂ) / 2) • (Matrix.single cfg0 cfg0 1 + Matrix.single cfg1 cfg1 1) := by
-    simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply, hprep]
-    have hc : cLocc = (Circuit.ofLayer L₁).comp (Circuit.step L₂ next) :=
-      Circuit.step_eq_ofLayer_comp L₁ (fun _ _ ↦ rfl)
+    have hc : cLocc = (Circuit.ofLayer (onsiteUnitaryLayer Γ V₁)).comp
+        (Circuit.step (singleSiteMeasureLayer (Y := Y) Γ s₀) next) :=
+      Circuit.step_eq_ofLayer_comp _ (fun _ _ ↦ rfl)
         ⟨fun b ↦ (Finset.notMem_empty b.val b.property).elim, fun _ ↦ ()⟩
-    have hL1 : (Circuit.ofLayer L₁).map KrausGate.ev (Matrix.single y0 y0 1) =
+    have hL1 : (Circuit.ofLayer (onsiteUnitaryLayer Γ V₁)).map KrausGate.ev
+        (Matrix.single y0 y0 1) =
         vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
           (star (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))) := by
-      change (Circuit.ofLayer (Layer.ofOnsite fun s ↦ KrausFamily.single (V₁ s))).map
-        KrausGate.ev (Matrix.single y0 y0 1) = _
-      rw [Circuit.map_ofLayer_ofOnsite_single KrausGate.ev V₁, ← vecMulVec_piSingle_eq_single,
-        Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec, hw1]
-    rw [hc, Circuit.map_comp, LinearMap.comp_apply, hL1, Circuit.map_step]
-    let g : Y s₀ → Matrix (Config Y) (Config Y) ℂ := fun u ↦
-      if u = (d0, ()) then ((1 : ℂ) / 2) • Matrix.single y0 y0 1
-      else if u = (d1, ()) then ((1 : ℂ) / 2) • Matrix.single y11 y11 1 else 0
-    have hbranch (u : Y s₀) (a b : Config Y)
-        (hact : piKronecker (V₂ u) *ᵥ Pi.single a (1 : ℂ) = Pi.single b 1) :
-        piKronecker (V₂ u) * vecMulVec (Complex.invSqrtTwo • Pi.single a 1)
-            (star (Complex.invSqrtTwo • Pi.single a 1)) * (piKronecker (V₂ u))ᴴ =
-          ((1 : ℂ) / 2) • Matrix.single b b 1 := by
-      have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
-        rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self, one_div]
-      rw [star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, smul_smul, hhalf,
-        Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
-        ← Matrix.star_mulVec, hact, vecMulVec_piSingle_eq_single]
-    have hterm (i : L₂.Index) :
-        (next i).map KrausGate.ev (L₂.kraus KrausGate.ev i *
-          vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
-            (star (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))) *
-          (L₂.kraus KrausGate.ev i)ᴴ) = g (singleSiteOutcome s₀ i) := by
-      rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec, hL2_mulVec i]
-      have hnext (M : Matrix (Config Y) (Config Y) ℂ) :
-          (next i).map KrausGate.ev M = piKronecker (V₂ (singleSiteOutcome s₀ i)) * M *
-            (piKronecker (V₂ (singleSiteOutcome s₀ i)))ᴴ := by
-        dsimp only [next, onsiteUnitaryLayer]
-        exact Circuit.map_ofLayer_ofOnsite_single KrausGate.ev _ M
-      dsimp only [g]
-      by_cases h0 : singleSiteOutcome s₀ i = (d0, ())
-      · rw [ite_eq_left h0, ite_eq_left h0, hnext, h0]
-        exact hbranch _ _ _ (by rw [show V₂ (d0, ()) = fun _ ↦ 1 from
-          funext fun t ↦ by simp [V₂, hd01], piKronecker_one, Matrix.one_mulVec])
-      · by_cases h1 : singleSiteOutcome s₀ i = (d1, ())
-        · rw [ite_eq_right h0, ite_eq_left h1, ite_eq_right h0, ite_eq_left h1, hnext, h1]
-          exact hbranch _ _ _ hV2_y1
-        · simp [h0, h1]
-    have hpair01 : ((d0, ()) : Y s₀) ≠ (d1, ()) := fun h ↦ hd01 (congrArg Prod.fst h)
-    rw [Finset.sum_congr rfl fun i _ ↦ hterm i,
-      Fintype.sum_bijective (singleSiteOutcome s₀) (bijective_singleSiteOutcome _ s₀) _ g
-        (fun _ ↦ rfl),
-      Finset.sum_eq_add (d0, ()) (d1, ()) hpair01 (fun u _ ⟨hu0, hu1⟩ ↦ by simp [g, hu0, hu1])
-        (fun h ↦ (h (Finset.mem_univ _)).elim) (fun h ↦ (h (Finset.mem_univ _)).elim)]
-    simp only [g, ite_true, hpair01.symm, ite_false, ← smul_add, map_smul, map_add]
-    rw [map_qcccTrace_unit_single (Geometry.portRing N W) cfg0,
-      map_qcccTrace_unit_single (Geometry.portRing N W) cfg1]
+      rw [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single, ← vecMulVec_piSingle_eq_single,
+        Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec,
+        piKronecker_onsiteAt_hadamardOnTwo_mulVec_single hd s₀ y0 rfl]
+    have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
+      rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self, one_div]
+    rw [show ρ₀ = Matrix.single cfg0 cfg0 1 from piKronecker_single_zero]
+    simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply]
+    rw [map_qcccPrepare_unit_single, hc, Circuit.map_comp, LinearMap.comp_apply, hL1,
+      map_step_singleSiteMeasure_superposition Γ V₂
+        (fun h ↦ hd01 (by simpa [y0, y1, cfg0] using congrArg Prod.fst h)) hsw0 hsw1,
+      hhalf, map_smul, map_add]
+    exact congrArg _ (congrArg₂ _ (map_qcccTrace_unit_single Γ cfg0)
+      (map_qcccTrace_unit_single Γ cfg1))
   have htr (M : Matrix (Config X) (Config X) ℂ) :
       (Φ ρ₀ * M).trace = ((1 : ℂ) / 2) * (M cfg0 cfg0 + M cfg1 cfg1) := by
     rw [hΦρ, Matrix.smul_mul, Matrix.add_mul, Matrix.trace_smul, Matrix.trace_add,
@@ -428,11 +427,11 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
   have htrAB : (Φ ρ₀ * (A * B)).trace = (1 : ℂ) / 2 := by
     change (Φ ρ₀ * (place {s₀} _ * place {sj} _)).trace = _
     rw [htr, hA_diag, hB_diag, Matrix.diagonal_mul_diagonal]
-    simp [cfg0, d0, hcfg1_sj, hd01.symm]
+    simp [cfg0, hcfg1_sj, hd01.symm]
   have htrA : (Φ ρ₀ * A).trace = (1 : ℂ) / 2 := by
-    change (Φ ρ₀ * place {s₀} _).trace = _; rw [htr, hA_diag]; simp [cfg0, d0, hcfg1_s0, hd01.symm]
+    change (Φ ρ₀ * place {s₀} _).trace = _; rw [htr, hA_diag]; simp [cfg0, hcfg1_s0, hd01.symm]
   have htrB : (Φ ρ₀ * B).trace = (1 : ℂ) / 2 := by
-    change (Φ ρ₀ * place {sj} _).trace = _; rw [htr, hB_diag]; simp [cfg0, d0, hcfg1_sj, hd01.symm]
+    change (Φ ρ₀ * place {sj} _).trace = _; rw [htr, hB_diag]; simp [cfg0, hcfg1_sj, hd01.symm]
   refine ⟨Φ, hΦ, supportedOperators_mono (Finset.singleton_subset_iff.mpr (by simp [s₀]))
       (place_mem_supportedOperators _),
     supportedOperators_mono (Finset.singleton_subset_iff.mpr (by simp [sj]))

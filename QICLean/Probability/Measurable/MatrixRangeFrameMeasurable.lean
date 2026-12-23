@@ -82,7 +82,7 @@ theorem measurable_rangeOrthonormalFrame :
       (⟨euclideanColumns A.val, (finrank_span_euclideanColumns A.val).trans A.property⟩ :
         {f : Fin d → EuclideanSpace ℂ (Fin d) //
           Module.finrank ℂ (Submodule.span ℂ (Set.range f)) = r})) :=
-    (hcolumns.comp measurable_subtype_coe).subtype_mk
+    (hcolumns.comp measurable_subtypeVal).subtype_mk
   exact (InnerProductSpace.measurable_finiteOrthonormalFrame ℂ).comp hmap
 
 end Matrix

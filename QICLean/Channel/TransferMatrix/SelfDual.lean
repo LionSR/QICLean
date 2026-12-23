@@ -49,7 +49,7 @@ two pairings \(\operatorname{tr}[\sigma_\alpha^\dagger X]\) and
 * `self_dual_tfae` — Wolf Proposition 2.6: the three-way equivalence
 * `transferMatrixOfBasis_isHermitian_iff` — condition 1 versus condition 2
 * `transferMatrix_isHermitian_iff_traceAdjointMap_eq_self` — condition 2 for the
-  matrix-unit transfer matrix of `TNLean.Channel.TransferMatrix`
+  matrix-unit transfer matrix of `QICLean.Channel.TransferMatrix.Basic`
 
 ## References
 

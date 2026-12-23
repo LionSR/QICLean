@@ -28,9 +28,6 @@ namespace TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 
-local instance fiveFactorAuxiliaryCoordinates_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- The two auxiliary copy permutations become their literal tensor-factor
 actions under the existing five-factor equivalence.
 Source: `07-comparators.tex`, lines 481--493 and 520--549. -/

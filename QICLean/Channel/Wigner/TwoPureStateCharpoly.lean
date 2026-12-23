@@ -37,7 +37,7 @@ variable {d : ℕ}
 theorem isEmpty_projectivization_fin_zero : IsEmpty (ℙ ℂ (Fin 0 → ℂ)) := by
   constructor
   intro p
-  exact p.rep_nonzero (Subsingleton.elim p.rep 0)
+  exact p.rep_ne_zero (Subsingleton.elim p.rep 0)
 
 /-- In complex dimension one, every normalized pure-state matrix is the identity. -/
 theorem pureStateMatrix_fin_one (p : ℙ ℂ (Fin 1 → ℂ)) : pureStateMatrix p = 1 := by
@@ -74,8 +74,8 @@ theorem charpoly_add_pureStateMatrix_of_two_le (hd : 2 ≤ d)
   let vq := q.rep
   let ap : ℂ := star vp ⬝ᵥ vp
   let aq : ℂ := star vq ⬝ᵥ vq
-  have hap : ap ≠ 0 := star_dot_self_ne_zero vp p.rep_nonzero
-  have haq : aq ≠ 0 := star_dot_self_ne_zero vq q.rep_nonzero
+  have hap : ap ≠ 0 := star_dot_self_ne_zero vp p.rep_ne_zero
+  have haq : aq ≠ 0 := star_dot_self_ne_zero vq q.rep_ne_zero
   let A : Matrix (Fin d) (Fin 2) ℂ := fun i j ↦ ![vp i, vq i] j
   let B : Matrix (Fin 2) (Fin d) ℂ :=
     fun j i ↦ ![ap⁻¹ * star (vp i), aq⁻¹ * star (vq i)] j

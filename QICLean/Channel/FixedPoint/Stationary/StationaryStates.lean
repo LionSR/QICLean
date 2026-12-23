@@ -64,8 +64,8 @@ section BrouwerDensityMatrices
 
 This module derives Brouwer's fixed-point theorem for the compact convex set of
 density matrices from the general retract-based fixed-point theorem proved in
-`TNLean.Topology.CompactRetractFixedPoint` and the explicit density-matrix
-retraction from `TNLean.Channel.DensityRetract`.
+`QICLean.Analysis.FixedPoint.CompactConvexFixedPoint` and the explicit density-matrix
+retraction from `QICLean.Analysis.FixedPoint.DensityRetract`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Elementwise

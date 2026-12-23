@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Spectral.Gap.ScalarShiftSylvester
 
 /-!
@@ -120,9 +121,7 @@ theorem eq_identity_solution (t : ℂ) {X : Matrix (Fin 2) (Fin 2) ℂ}
 
 private theorem norm_sq_fin_two (X : Matrix (Fin 2) (Fin 2) ℂ) :
     ‖X‖ ^ 2 = ‖X 0 0‖ ^ 2 + ‖X 0 1‖ ^ 2 + (‖X 1 0‖ ^ 2 + ‖X 1 1‖ ^ 2) := by
-  rw [frobenius_norm_def, ← Real.sqrt_eq_rpow]
-  simp only [Real.rpow_two, Fin.sum_univ_two]
-  exact Real.sq_sqrt (by positivity)
+  simp only [frobenius_norm_sq_eq_sum, Fin.sum_univ_two]
 
 /-- The squared Frobenius norm of the witness equals two plus the squared subdiagonal size. -/
 theorem norm_sq_identity_add_block (t : ℂ) :

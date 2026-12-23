@@ -89,7 +89,7 @@ theorem spectralRadius_similarityMap_eq
       spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) E) := by
   let Φ : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) ≃ₐ[ℂ]
-      TNLean.MatrixCLM (Fin D) :=
+      MatrixCLM (Fin D) :=
     Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
   have hsim_alg :
       similarityMap (D := D) C E =

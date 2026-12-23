@@ -70,38 +70,6 @@ open Matrix Finset
 
 namespace Matrix
 
-/-- Over finite complex coordinates, nonnegative quadratic forms imply positive
-semidefiniteness; the Hermitian part follows from complex polarization. -/
-theorem posSemidef_of_dotProduct_mulVec_nonneg_complex
-    {n : Type*} [Fintype n] {M : Matrix n n ℂ}
-    (hM : ∀ x : n → ℂ, (0 : ℂ) ≤ star x ⬝ᵥ (M *ᵥ x)) : M.PosSemidef := by
-  classical
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ hM
-  rw [← Matrix.isSymmetric_toEuclideanLin_iff]
-  have hpos : (Matrix.toEuclideanLin M).IsPositive := by
-    rw [LinearMap.isPositive_iff_complex]
-    intro x
-    have hx_nonneg : (0 : ℂ) ≤ star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp) := hM x.ofLp
-    have hx_real :
-        star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp)) =
-          star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp) := by
-      rw [RCLike.star_def]
-      exact RCLike.conj_eq_iff_im.mpr (RCLike.nonneg_iff.mp hx_nonneg).2
-    have hinner :
-        inner ℂ ((Matrix.toEuclideanLin M) x) x =
-          star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp)) := by
-      change inner ℂ (((Matrix.toLpLin 2 2) M) x) x =
-        star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp))
-      rw [Matrix.toLpLin_apply, EuclideanSpace.inner_eq_star_dotProduct]
-      rw [dotProduct_comm]
-      simp [dotProduct, mul_comm]
-    constructor
-    · rw [hinner, hx_real]
-      exact RCLike.conj_eq_iff_re.mp (by simpa [RCLike.star_def] using hx_real)
-    · rw [hinner, hx_real]
-      exact (RCLike.nonneg_iff.mp hx_nonneg).1
-  exact hpos.isSymmetric
-
 end Matrix
 
 namespace Submodule
@@ -683,7 +651,7 @@ theorem isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonne
     IsNPositiveMap k T := by
   rw [isNPositiveMap_iff_forall_rightCompression_posSemidef]
   intro X
-  refine Matrix.posSemidef_of_dotProduct_mulVec_nonneg_complex ?_
+  refine Matrix.posSemidef_of_forall_star_dotProduct_mulVec_nonneg ?_
   intro η
   rw [rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T := T) (X := X) (η := η)]

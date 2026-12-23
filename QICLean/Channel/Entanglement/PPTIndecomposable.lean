@@ -344,7 +344,7 @@ theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
       IsNPositiveMap.choiMatrix_quadraticForm_nonneg_of_hasSchmidtRankLE_rectangular
         (isNPositiveMap_one_iff_isPositiveMap.mpr hT.1.traceAdjointMap) hψ
     rw [show W₀ = ChoiRectangular.choiMatrix (traceAdjointMap T) from rfl,
-      ChoiJamiolkowski.trace_mul_vecMulVec_eq_dotProduct]
+      trace_mul_vecMulVec_star]
     exact (Complex.nonneg_iff.mp hquad).1
   let W := (((W₀.trace.re)⁻¹ : ℝ) : ℂ) • W₀
   have hW : W.IsHermitian :=

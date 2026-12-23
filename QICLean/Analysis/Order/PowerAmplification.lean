@@ -45,7 +45,7 @@ private theorem sqrt_pow_of_nonneg {x : ℝ} (hx : 0 ≤ x) (t : ℕ) :
 
 /-- **Elementary power amplification.** If `0 ≤ x`, `0 ≤ y`, and there is a constant `C`
 such that `x ^ t ≤ C * y ^ t` for every `t ≥ 1`, then `x ≤ y`. -/
-theorem le_of_pow_le_const_mul_pow {x y C : ℝ} (_hx : 0 ≤ x) (hy : 0 ≤ y)
+theorem le_of_pow_le_const_mul_pow {x y C : ℝ} (hy : 0 ≤ y)
     (h : ∀ t : ℕ, 1 ≤ t → x ^ t ≤ C * y ^ t) : x ≤ y := by
   by_contra hlt
   push Not at hlt
@@ -146,7 +146,7 @@ theorem pow_four_le_of_rescaled_four_term_bound
     ring
   have hkg : k ≤ g := by
     by_cases hhg : h ≤ g
-    · refine le_of_pow_le_const_mul_pow hk hg_pos.le (C := 4) fun t ht => ?_
+    · refine le_of_pow_le_const_mul_pow hg_pos.le (C := 4) fun t ht => ?_
       set r : ℝ := Real.sqrt (b / a)
       have hr_pos : 0 < r := Real.sqrt_pos.mpr (div_pos hb_pos ha_pos)
       have hlam_pos : 0 < r ^ t := pow_pos hr_pos t

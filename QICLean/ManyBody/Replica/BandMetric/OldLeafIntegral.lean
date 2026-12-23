@@ -6,7 +6,7 @@ Authors: QICLean contributors
 import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
 import QICLean.ManyBody.Replica.BandMetric.Energy
 import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.Representation.Coherent.SphereMeasure
 import QICLean.Channel.OperatorMean.ErrorFourier
 
 /-!
@@ -231,15 +231,6 @@ def oldFourierCoherentIntegral (t : ℝ) (k : ℕ)
     (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) : ℝ :=
   ∫ u, Matrix.Transport.fourierWeight u *
     realCoherentIntegral k (base n) (D.state n t k pre p ⟨h, none⟩ u) f
-
-/-- `oldFourierCoherentIntegral` is the specialization of `leafFourierCoherentIntegral` to the
-old terminal leaf `⟨h, none⟩`. -/
-theorem oldFourierCoherentIntegral_eq_leafFourierCoherentIntegral (t : ℝ) (k : ℕ)
-    (pre : Config k (fun v => Fin (n v)) → ℂ) (p : ℝ) (h : H)
-    (f : ((∀ v, Fin (n v)) → ℂ) → ℝ) :
-    D.oldFourierCoherentIntegral n t k pre p h f =
-      D.leafFourierCoherentIntegral n t k pre p ⟨h, none⟩ f :=
-  rfl
 
 /-- For a continuous symbol, the integrand of `J_h(f)` is integrable in the Fourier
 variable. -/

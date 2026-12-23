@@ -76,58 +76,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Local helpers -/
 
-private lemma finrank_eq_of_conjTranspose_iff_gs {U V : Submodule ℂ Mat}
-    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
-    Module.finrank ℂ V = Module.finrank ℂ U := by
-  let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
-  have hf_li : LinearIndependent ℂ f := by
-    rw [Fintype.linearIndependent_iff]; intro c hc t
-    have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
-      simpa [f, Submodule.coe_sum, Submodule.coe_smul_of_tower] using congrArg Subtype.val hc
-    have hconj : ∑ s, star (c s) • (b s : Mat) = 0 := by
-      simpa [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hval
-    exact star_eq_zero.mp (Fintype.linearIndependent_iff.mp b.linearIndependent
-      (fun s ↦ star (c s)) (Subtype.ext (by simpa using hconj)) t)
-  have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
-    rintro ⟨M, hM⟩ _
-    let w : U := ⟨Mᴴ, hVU M hM⟩
-    have hrepr : Mᴴ = ∑ s, b.repr w s • (b s : Mat) := by
-      simpa only [w, Submodule.coe_sum, Submodule.coe_smul_of_tower] using
-        (congrArg Subtype.val (b.sum_repr w)).symm
-    have hMeq : (⟨M, hM⟩ : V) = ∑ s, star (b.repr w s) • f s := Subtype.ext <| by
-      simpa [f, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hrepr
-    rw [hMeq]
-    exact Submodule.sum_mem _ fun s _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  rw [Module.finrank_eq_card_basis (Module.Basis.mk hf_li hf_span), Fintype.card_fin]
-
-private lemma mul_eq_self_of_idem_range_gs {P : Mat} (hPidem : P * P = P) {N : ℕ}
-    {Z : Matrix (Fin D) (Fin N) ℂ}
-    (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) :
-    P * Z = Z := by
-  ext i j
-  obtain ⟨v, hv⟩ := hcol j
-  have hfix : P *ᵥ Z.col j = Z.col j := by
-    rw [← hv, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hPidem]
-  have h2 : (P * Z) i j = (P *ᵥ Z.col j) i := by
-    rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-  rw [h2, congrFun hfix i]; rfl
-
-private lemma slice_swap_finrank_gs {ι : Type*} (K : ι → Mat) {N : ℕ}
-    (X Y : Matrix (Fin D) (Fin N) ℂ) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) =
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul Y Xᴴ) : Submodule ℂ Mat) :=
-  finrank_eq_of_conjTranspose_iff_gs
-    (fun _ ⟨hMW, C, hC⟩ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, Cᴴ, by
-      rw [← hC]; simp [rectTwoSidedMul, Matrix.conjTranspose_mul, Matrix.mul_assoc]⟩)
-    (fun _ ⟨hMW, C, hC⟩ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, Cᴴ, by
-      rw [← hC]; simp [rectTwoSidedMul, Matrix.conjTranspose_mul, Matrix.mul_assoc]⟩)
-
 /-! ### Engine A: Grassmann-adjoint slice ceiling and determinantal corollaries -/
 
 /-- **Grassmann-adjoint slice ceiling (left projection form).** For any Kraus family \(K\) on
@@ -147,17 +95,17 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le {ι : Type*} (K : ι → Ma
   let W₂adj : Submodule ℂ Mat := W ⊓ LinearMap.range (rectTwoSidedMul Y Xᴴ)
   have hgrass := Submodule.finrank_sup_add_finrank_inf_eq W₂ W₂adj
   have hfin_adj : Module.finrank ℂ W₂adj = Module.finrank ℂ W₂ :=
-    (slice_swap_finrank_gs K X Y).symm
+    (slice_swap_finrank K X Y).symm
   have hsup_le : W₂ ⊔ W₂adj ≤ W := sup_le inf_le_left inf_le_left
   have hinf_le : W₂ ⊓ W₂adj ≤ projSupportedSubmodule W P := by
     rintro Z ⟨⟨hZW, C₁, hC₁⟩, ⟨_, C₂, hC₂⟩⟩
     change X * C₁ * Yᴴ = Z at hC₁
     change Y * C₂ * Xᴴ = Z at hC₂
-    have hPZ : P * Z = Z := mul_eq_self_of_idem_range_gs hPidem fun j ↦ by
+    have hPZ : P * Z = Z := mul_eq_self_of_idem_range hPidem fun j ↦ by
       rw [hPrange]; refine ⟨(C₁ * Yᴴ) *ᵥ Pi.single j (1 : ℂ), ?_⟩
       rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hC₁,
         Matrix.mulVec_single_one]
-    have hPZh : P * Zᴴ = Zᴴ := mul_eq_self_of_idem_range_gs hPidem fun j ↦ by
+    have hPZh : P * Zᴴ = Zᴴ := mul_eq_self_of_idem_range hPidem fun j ↦ by
       rw [hPrange]; refine ⟨(C₂ᴴ * Yᴴ) *ᵥ Pi.single j (1 : ℂ), ?_⟩
       have hZh : Zᴴ = X * C₂ᴴ * Yᴴ := by
         rw [← hC₂]; simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -183,7 +131,7 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_right {ι : Type*} (K : ι 
     2 * Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤
       Module.finrank ℂ W + Module.finrank ℂ (projSupportedSubmodule W P) := by
   intro W
-  rw [slice_swap_finrank_gs K X Y]
+  rw [slice_swap_finrank K X Y]
   exact two_mul_finrank_inf_range_rectTwoSidedMul_le K Y X hPh hPidem hPrange
 
 /-- **Universal determinantal Grassmann-adjoint slice ceiling (left form, without trace
@@ -224,7 +172,7 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq_right {ι : 
     2 * Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤
       Module.finrank ℂ W + (Y.rank - 2) ^ 2 := by
   intro W
-  rw [slice_swap_finrank_gs K X Y]
+  rw [slice_swap_finrank K X Y]
   exact two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI Y X
 
 /-- **Seven-block codimension ceiling for \(D \le 12\) (without trace preservation).**
@@ -320,7 +268,9 @@ theorem exists_reshaped_succShot_avoiding_rank_one {ι : Type*} [Fintype ι]
   rw [← vecMulVec_trace_transpose_eq e u w M, ← hQeq]
   rw [succShot_trace_eq e φ ψ A M]; exact horth (Fin.cons A M) (Fin.cases hA hM)
 
-private lemma succShot_slice_rank_stats {ι : Type*} [Fintype ι]
+/-- Rank and dimension bounds for a one-shot slice whose compressed confusability span contains no
+rank-one matrix. -/
+lemma succShot_slice_rank_stats {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {N : ℕ}
     {X Y : Matrix (Fin D) (Fin N) ℂ} (hXne : X ≠ 0) (hYne : Y ≠ 0)
     (hno1 : ∀ A ∈ confusabilitySpan K, Yᴴ * A * X ≠ 0 → 1 < (Yᴴ * A * X).rank) :
@@ -369,19 +319,6 @@ private lemma succShot_slice_rank_stats {ι : Type*} [Fintype ι]
     zify [hXpos, hYpos, show 1 ≤ X.rank + Y.rank by omega] at hcod ⊢; linarith
   exact ⟨hx4, hy4, hsum, hprod, hlin, Submodule.finrank_mono inf_le_left⟩
 
-private lemma not_slice_five_five_gs (hD : D ≤ 9) {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {N : ℕ}
-    {X Y : Matrix (Fin D) (Fin N) ℂ} (hX5 : X.rank = 5) (hY5 : Y.rank = 5)
-    (h9 : 9 ≤ Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-        LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat)) : False := by
-  have h5D : 5 ≤ D := hX5 ▸ Matrix.rank_le_height X
-  obtain ⟨B, hB, hBXne, hBXle⟩ :=
-    exists_mem_wordSpan_one_mul_rect_rank_le K hPI (s := 3) X (by omega) (by rw [hX5]; omega)
-  have hBXpos := one_le_rank_of_ne_zero hBXne
-  have hle := finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one K hPI X Y hB
-  rw [hX5, hY5] at hle; omega
-
 /-- **Full-rank \((6, 6)\) forcing at codimension \(11\) for \(D \le 9\) (without trace
 preservation).** If \(D \le 9\), \(E_K\) is positivity-improving,
 \(D^2 \le \dim_{\mathbb{C}} S(K) + 11\), and nonzero matrices
@@ -406,7 +343,7 @@ theorem rank_eq_six_of_succShot_slice_of_le_nine_of_codim_eq_eleven (hD : D ≤ 
     dsimp only at hg; rw [h4] at hg; omega
   have hnot5X : X.rank ≠ 5 := fun h5 ↦ by
     by_cases hY5 : Y.rank = 5
-    · exact not_slice_five_five_gs hD K hPI h5 hY5 (by omega)
+    · exact not_slice_five_five hD K hPI h5 hY5 (by omega)
     · have hg :=
         two_mul_finrank_inf_range_rectTwoSidedMul_le_add_eight_of_le_nine_of_rank_eq_five
           hD K hPI (Y := Y) h5
@@ -416,7 +353,7 @@ theorem rank_eq_six_of_succShot_slice_of_le_nine_of_codim_eq_eleven (hD : D ≤ 
       two_mul_finrank_inf_range_rectTwoSidedMul_le_add_eight_of_le_nine_of_rank_eq_five
         hD K hPI (X := Y) (Y := X) h5
     dsimp only at hg
-    rw [slice_swap_finrank_gs K Y X] at hg; omega
+    rw [slice_swap_finrank K Y X] at hg; omega
   omega
 
 /-- **All-shot zero-error vanishing through codimension \(10\) for \(D \le 9\) (without trace
@@ -458,45 +395,6 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_le_nine_of_codim_le_ten (hD :
 
 /-! ### Theorem A5: Two-shot codimension-24 (all \(D\)) and codimension-31 (\(D \le 12\)) -/
 
-private lemma twoShot_dim_sum_slices_gs {ι : Type*} (K : ι → Mat) {X Y : Mat}
-    (horth : ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
-      (Yᴴ * A * X * Bᵀ).trace = 0) :
-    let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
-    X.rank * Y.rank ≤
-      Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) +
-      Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) := by
-  intro W
-  set S := confusabilitySpan K
-  let Φ : Mat →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Yᴴ).comp (LinearMap.mulRight ℂ X)
-  let Ψ : Mat →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ X).comp (LinearMap.mulRight ℂ Yᴴ)
-  have hsum := finrank_map_add_finrank_inf_range_eq S X Y
-  dsimp only at hsum
-  let transEquiv := Matrix.transposeLinearEquiv (Fin D) (Fin D) ℂ ℂ
-  have hW₁_le : (S.map Φ).map transEquiv.toLinearMap ≤
-      (W ⊓ LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) := by
-    rintro _ ⟨_, ⟨A, hA, rfl⟩, rfl⟩
-    refine ⟨?_, Aᵀ, ?_⟩
-    · change (Φ A)ᵀ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal S
-      rw [LinearMap.BilinForm.mem_orthogonal_iff]; intro B hB; rw [Matrix.traceBilinForm_apply]
-      have ht : (B * (Φ A)ᵀ).trace = (Φ A * Bᵀ).trace := by
-        rw [← Matrix.trace_transpose, Matrix.transpose_mul, Matrix.transpose_transpose]
-      rw [ht]; change (Yᴴ * (A * X) * Bᵀ).trace = 0
-      rw [← Matrix.mul_assoc Yᴴ A X]; exact horth A hA B hB
-    · change Xᵀ * Aᵀ * (Yᵀ)ᴴ = (Yᴴ * (A * X))ᵀ
-      have hYt : (Yᵀ)ᴴ = (Yᴴ)ᵀ := by ext a b; simp
-      rw [hYt, ← Matrix.transpose_mul, ← Matrix.transpose_mul]
-  have hW₁_fin : Module.finrank ℂ (S.map Φ) ≤
-      Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) := by
-    rw [← LinearEquiv.finrank_map_eq transEquiv (S.map Φ)]
-    exact Submodule.finrank_mono hW₁_le
-  have hΨeq : LinearMap.range Ψ = LinearMap.range (rectTwoSidedMul X Yᴴ) := by
-    rw [show Ψ = rectTwoSidedMul X Yᴴ from mulLeft_comp_mulRight_eq_rectTwoSidedMul X Yᴴ]
-  rw [hΨeq] at hsum
-  change Module.finrank ℂ (S.map Φ) +
-    Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) =
-    X.rank * Y.rank at hsum
-  omega
-
 /-- **Two-shot zero-error vanishing through codimension \(24\) in all dimensions (without trace
 preservation).** If \(E_K\) is positivity-improving on \(M_D(\mathbb{C})\) and
 \(D^2 \le \dim_{\mathbb{C}} S(K) + 24\), then \(E_K\) transmits no two-shot zero-error bit. -/
@@ -508,7 +406,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour {ι : Type*} [Fintyp
   obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
   obtain ⟨hineq, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
-  have hsum := twoShot_dim_sum_slices_gs K horth
+  have hsum := twoShot_dim_sum_slices K horth
   dsimp only at hsum
   have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   have hW24 : Module.finrank ℂ
@@ -545,18 +443,6 @@ theorem not_hasKShotZeroErrorBit_two_pow_of_codim_le_twentyFour {ι : Type*} [Fi
   rw [← transferMap_block K n] at hPI ⊢
   exact not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour (block K n) hPI hcodim
 
-private lemma slice_bound_seven_seven_gs (hD : D ≤ 12) {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {X Y : Mat}
-    (hX7 : X.rank = 7) (hY7 : Y.rank = 7) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤ 24 := by
-  have h7D : 7 ≤ D := hX7 ▸ Matrix.rank_le_height X
-  obtain ⟨B, hB, hBXne, hBXle⟩ :=
-    exists_mem_wordSpan_one_mul_rect_rank_le K hPI (s := 5) X (by omega) (by rw [hX7]; omega)
-  have hBXpos := one_le_rank_of_ne_zero hBXne
-  have hle := finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one K hPI X Y hB
-  rw [hX7, hY7] at hle; omega
-
 /-- **Two-shot zero-error vanishing through codimension \(31\) for \(D \le 12\) (without trace
 preservation).** If \(D \le 12\), \(E_K\) is positivity-improving, and
 \(D^2 \le \dim_{\mathbb{C}} S(K) + 31\), then \(E_K\) transmits no two-shot zero-error bit. -/
@@ -568,7 +454,7 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
   obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
   obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
   obtain ⟨_, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
-  have hsum := twoShot_dim_sum_slices_gs K horth
+  have hsum := twoShot_dim_sum_slices K horth
   dsimp only at hsum
   have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   have hW31 : Module.finrank ℂ
@@ -599,9 +485,9 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
   rcases hle7 with hX7' | hY7'
   · have hX7 : X.rank = 7 := by omega
     by_cases hY7 : Y.rank = 7
-    · have hb1 := slice_bound_seven_seven_gs hD K hPI (X := Xᵀ) (Y := Yᵀ)
+    · have hb1 := slice_bound_of_rank_seven_seven hD K hPI (X := Xᵀ) (Y := Yᵀ)
         (by rwa [Matrix.rank_transpose]) (by rwa [Matrix.rank_transpose])
-      have hb2 := slice_bound_seven_seven_gs hD K hPI hX7 hY7
+      have hb2 := slice_bound_of_rank_seven_seven hD K hPI hX7 hY7
       rw [hX7, hY7] at hsum; omega
     · have hg1 :=
         two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
@@ -610,13 +496,12 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
         two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
           hD K hPI (Y := Y) hX7
       dsimp only at hg1 hg2
-      have hY8 : 8 ≤ Y.rank := by omega
       rw [hX7] at hsum; omega
   · have hY7 : Y.rank = 7 := by omega
     by_cases hX7 : X.rank = 7
-    · have hb1 := slice_bound_seven_seven_gs hD K hPI (X := Xᵀ) (Y := Yᵀ)
+    · have hb1 := slice_bound_of_rank_seven_seven hD K hPI (X := Xᵀ) (Y := Yᵀ)
         (by rwa [Matrix.rank_transpose]) (by rwa [Matrix.rank_transpose])
-      have hb2 := slice_bound_seven_seven_gs hD K hPI hX7 hY7
+      have hb2 := slice_bound_of_rank_seven_seven hD K hPI hX7 hY7
       rw [hX7, hY7] at hsum; omega
     · have hg1 :=
         two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
@@ -625,9 +510,8 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
         two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
           hD K hPI (X := Y) (Y := X) hY7
       dsimp only at hg1 hg2
-      rw [slice_swap_finrank_gs K Yᵀ Xᵀ] at hg1
-      rw [slice_swap_finrank_gs K Y X] at hg2
-      have hX8 : 8 ≤ X.rank := by omega
+      rw [slice_swap_finrank K Yᵀ Xᵀ] at hg1
+      rw [slice_swap_finrank K Y X] at hg2
       rw [hY7] at hsum; omega
 
 /-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne`. -/

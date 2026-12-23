@@ -10,7 +10,7 @@ import QICLean.Channel.POVM.Basic
 /-!
 # Uniqueness properties of concrete Naimark dilations
 
-This file provides additional interface around `TNLean.Channel.POVM`.
+This file continues `QICLean.Channel.POVM.Basic`.
 
 ## Main definitions
 

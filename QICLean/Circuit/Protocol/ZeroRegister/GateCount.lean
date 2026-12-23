@@ -76,7 +76,7 @@ theorem IsGateProduct.sitesAndPairs_of_mem_supportedOperators (c₁ c₂ : ℕ) 
     (hT : T.Nonempty) {Z : Matrix (Config X) (Config X) ℂ} (hZu : Z ∈ unitaryGroup (Config X) ℂ)
     (hZ : Z ∈ supportedOperators X T) :
     IsGateProduct (Geometry.sitesAndPairs S c₁ c₂)
-      (unitaryGateCount {s // s ∈ T} (fun s ↦ X s.1) * c₂) Z := by
+      (unitaryGateCount {s // s ∈ T} (fun s ↦ X s.val) * c₂) Z := by
   by_cases hne : ∀ s, Nonempty (X s)
   · obtain ⟨V, rfl⟩ := exists_eq_place_of_mem_supportedOperators hZ
     have hV : V ∈ unitaryGroup _ ℂ := place_mem_unitaryGroup_iff.mp hZu
@@ -84,12 +84,12 @@ theorem IsGateProduct.sitesAndPairs_of_mem_supportedOperators (c₁ c₂ : ℕ) 
     refine IsGateProduct.of_restrict (isGateProduct_unitaryGateCount
       (fun s t hst Z' hZ'u hZ' ↦ ?_) hV)
     have hsub : (Geometry.sitesAndPairs S c₁ c₂).cell
-        (Sum.inr ⟨(s.1, t.1), fun h ↦ hst (Subtype.ext h)⟩) ⊆ T := by
+        (Sum.inr ⟨(s.val, t.val), fun h ↦ hst (Subtype.ext h)⟩) ⊆ T := by
       intro v hv
       rcases Geometry.mem_sitesAndPairs_cell_inr.mp hv with rfl | rfl
-      exacts [s.2, t.2]
+      exacts [s.property, t.property]
     have hcell : ((Geometry.sitesAndPairs S c₁ c₂).restrict T).cell
-        ⟨Sum.inr ⟨(s.1, t.1), fun h ↦ hst (Subtype.ext h)⟩, hsub⟩ = {s, t} := by
+        ⟨Sum.inr ⟨(s.val, t.val), fun h ↦ hst (Subtype.ext h)⟩, hsub⟩ = {s, t} := by
       ext v
       simp only [Geometry.restrict, Finset.mem_subtype, Finset.mem_union, Finset.mem_insert,
         Finset.mem_singleton, Subtype.ext_iff]
@@ -171,7 +171,7 @@ variable {n A : ℕ}
 sites of `Fin m` goes to the cell of its image under `ι`. -/
 def sitesAndPairsHom {m N : ℕ} (c₁ c₂ : ℕ) (ι : Fin m ↪ Fin N) :
     (Geometry.sitesAndPairs (Fin m) c₁ c₂).Hom (Geometry.sitesAndPairs (Fin N) c₁ c₂) ι where
-  cellMap := ⟨Sum.map ι fun p ↦ ⟨(ι p.1.1, ι p.1.2), ι.injective.ne p.2⟩, by
+  cellMap := ⟨Sum.map ι fun p ↦ ⟨(ι p.val.1, ι p.val.2), ι.injective.ne p.property⟩, by
     rintro (p | p) (q | q) h <;> simp only [Sum.map_inl, Sum.map_inr, Sum.inl.injEq,
       Sum.inr.injEq, reduceCtorEq, Subtype.mk.injEq, Prod.mk.injEq] at h
     · rw [ι.injective h]

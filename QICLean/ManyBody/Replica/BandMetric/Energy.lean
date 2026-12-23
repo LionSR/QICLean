@@ -7,7 +7,7 @@ import QICLean.Channel.OperatorMean.EnergyBlock
 import QICLean.ManyBody.Replica.BandMetric.Prerequisites
 import QICLean.ManyBody.Replica.BandMetric.States
 import QICLean.ManyBody.Replica.BandMetric.EntropyGain
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.Representation.Coherent.SphereMeasure
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
@@ -98,20 +98,6 @@ theorem _root_.Matrix.PosDef.rpow_conj_mul_of_commute {A R X : Matrix m m ℂ} (
     _ = A ^ (-(1 / 2) : ℝ) * X * A ^ (1 / 2 : ℝ) := by
           rw [hR.rpow_neg_mul_rpow, Matrix.mul_one]
 
-/-- A product of pairwise commuting positive definite matrices is positive definite. -/
-theorem _root_.Matrix.posDef_list_ofFn_prod {K : ℕ} (f : Fin K → Matrix m m ℂ)
-    (hf : ∀ g, (f g).PosDef) (hcomm : ∀ g g', g ≠ g' → Commute (f g) (f g')) :
-    (List.ofFn f).prod.PosDef := by
-  induction K with
-  | zero => simpa using Matrix.PosDef.one
-  | succ K ih =>
-    rw [List.ofFn_succ, List.prod_cons]
-    refine (hf 0).mul_of_commute (ih _ (fun g => hf _) fun g g' hg => hcomm _ _ ?_) ?_
-    · exact fun e => hg (Fin.succ_injective _ e)
-    · refine Commute.list_prod_right _ _ fun M hM => ?_
-      obtain ⟨g, rfl⟩ := List.mem_ofFn.mp hM
-      exact hcomm _ _ (Fin.succ_ne_zero g).symm
-
 /-- **Single-factor reduction.** For pairwise commuting positive definite factors `f g'`, the
 similarity transform by the square root of `∏_{g'} f g'` of a matrix commuting with every
 factor except `f g` is the similarity transform by the square root of `f g`. -/
@@ -124,7 +110,7 @@ theorem _root_.Matrix.list_ofFn_prod_rpow_conj {K : ℕ} (f : Fin K → Matrix m
   | zero => exact g.elim0
   | succ K ih =>
     have htailPD : (List.ofFn fun g' => f g'.succ).prod.PosDef :=
-      Matrix.posDef_list_ofFn_prod _ (fun _ => hf _) fun a b hab =>
+      Matrix.MeanTree.posDef_listProd_ofFn (fun _ => hf _) fun a b hab =>
         hcomm _ _ fun e => hab (Fin.succ_injective _ e)
     have hcomm0 : Commute (f 0) (List.ofFn fun g' => f g'.succ).prod :=
       Commute.list_prod_right _ _ fun M hM => by
@@ -335,14 +321,6 @@ theorem contains_of_ne (hcompat : D.SupportCompatible E) {i : ι} {j : Σ h, Opt
   ((hcompat j i g).resolve_left hg).2 g' hg'
 
 omit [Fintype H] [∀ h, Fintype (C h)] [Fintype ι] in
-/-- Every terminal partition is a partition (no finiteness of the history data needed). -/
-theorem isPartition_leafPart' (hD : D.IsAdmissible) (j : Σ h, Option (C h)) (g : Fin K) :
-    (D.leafPart j g).IsPartition := by
-  rcases j with ⟨h, _ | c⟩
-  · exact hD.old_isPartition h g
-  · exact Move.isPartition_apply (hD.old_isPartition h g) (hD.move_isValid h c g)
-
-omit [Fintype H] [∀ h, Fintype (C h)] [Fintype ι] in
 /-- **Single-band reduction at a split leaf** (`06-transport.tex` lines 732--735): if `g`
 is the exceptional band of `D_i` at `j`, the other band factors cancel in
 `O_{i,j} = A_j^{-1/2} hbar_i A_j^{1/2}`, so the skew square is that of the band metric. The
@@ -356,11 +334,11 @@ theorem skewSquare_input_eq_symBandMetric (hD : D.IsAdmissible) {t : ℝ} (ht : 
     Transport.skewSquare (D.input n t k j) (copyMean n k (E.term i)) =
       Transport.skewSquare (symBandMetric n t k (D.leafPart j g)) (copyMean n k (E.term i)) := by
   have key := Matrix.list_ofFn_prod_rpow_conj (fun g => symBandMetric n t k (D.leafPart j g))
-    (fun g => posDef_symBandMetric (D.isPartition_leafPart' hD j g) ht k)
+    (fun g => posDef_symBandMetric (D.isPartition_leafPart hD j g) ht k)
     (fun g g' hgg => (D.crossBandCommute_iff t k).mp hcomm j j g g' hgg) g
     (X := copyMean n k (E.term i)) fun g' hg' =>
       commute_symBandMetric_of_commute (fun s => commute_copyPerm_copyMean k _ s)
-        (commute_bandMetric_copyMean_of_contains (D.isPartition_leafPart' hD j g') k (hEsupp i)
+        (commute_bandMetric_copyMean_of_contains (D.isPartition_leafPart hD j g') k (hEsupp i)
           (D.contains_of_ne E hcompat hg hg'))
   rw [← input_eq_prod] at key
   simp only [Transport.skewSquare, key]

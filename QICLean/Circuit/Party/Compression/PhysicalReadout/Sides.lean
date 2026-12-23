@@ -140,10 +140,6 @@ def exteriorSideReadout (A : Finset P) :
 theorem norm_affectedSideReadout_le_one (A : Finset P) : ‖affectedSideReadout d V A‖ ≤ 1 :=
   l2_opNorm_toMatrix_toPEquiv_le _
 
-/-- The exterior side readout is a contraction. -/
-theorem norm_exteriorSideReadout_le_one (A : Finset P) : ‖exteriorSideReadout d V A‖ ≤ 1 :=
-  l2_opNorm_toMatrix_toPEquiv_le _
-
 /-- The affected side readout reads a vector at the side configuration of the physical and
 discarded configurations. -/
 theorem toEuclideanLin_affectedSideReadout_apply (A : Finset P)
@@ -154,17 +150,6 @@ theorem toEuclideanLin_affectedSideReadout_apply (A : Finset P)
       x ((affectedSideReadoutEquiv d V A).symm (s, i)) := by
   change (affectedSideReadout d V A *ᵥ x.ofLp) (s, i) = _
   simp only [affectedSideReadout, PEquiv.toMatrix_toPEquiv_mulVec, Function.comp_apply]
-
-/-- The exterior side readout reads a vector at the side configuration of the physical and
-discarded configurations. -/
-theorem toEuclideanLin_exteriorSideReadout_apply (A : Finset P)
-    (x : EuclideanSpace ℂ
-      (ComplConfig (affectedSides (fun p ↦ decide (p ∈ A)) (physicalSystem d V)) {true}))
-    (s : ComplConfig (fun p ↦ Fin (d p)) A) (i : ComplConfig V A) :
-    Matrix.toEuclideanLin (exteriorSideReadout d V A) x (s, i) =
-      x ((exteriorSideReadoutEquiv d V A).symm (s, i)) := by
-  change (exteriorSideReadout d V A *ᵥ x.ofLp) (s, i) = _
-  simp only [exteriorSideReadout, PEquiv.toMatrix_toPEquiv_mulVec, Function.comp_apply]
 
 end Readout
 

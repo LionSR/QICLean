@@ -71,9 +71,6 @@ section Excitation
 
 variable {A C : Type*} [Fintype A] [DecidableEq A] [Fintype C] [DecidableEq C]
 
-local instance replicaExcitationCompression_decidableEqCopies (k : ℕ) :
-    DecidableEq (Fin k → A) := Fintype.decidablePiFintype
-
 /-- A uniform bound for the actual retained excitation components gives a bound
 for a vector in the actual defect cutoff. The subset count is derived, and the
 zero-copy and zero-fraction cases are included.

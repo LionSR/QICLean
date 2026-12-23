@@ -76,39 +76,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Local helpers -/
 
-private lemma rank_one_mat_dc : (1 : Mat).rank = D := by
-  rw [← Matrix.finrank_range_mulVecLin]
-  have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
-  rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
-
-private lemma finrank_eq_of_conjTranspose_iff_dc {U V : Submodule ℂ Mat}
-    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
-    Module.finrank ℂ V = Module.finrank ℂ U := by
-  let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
-  have hf_li : LinearIndependent ℂ f := by
-    rw [Fintype.linearIndependent_iff]; intro c hc t
-    have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
-      simpa [f, Submodule.coe_sum, Submodule.coe_smul_of_tower] using congrArg Subtype.val hc
-    have hconj : ∑ s, star (c s) • (b s : Mat) = 0 := by
-      simpa [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hval
-    exact star_eq_zero.mp (Fintype.linearIndependent_iff.mp b.linearIndependent
-      (fun s ↦ star (c s)) (Subtype.ext (by simpa using hconj)) t)
-  have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
-    rintro ⟨M, hM⟩ _
-    let w : U := ⟨Mᴴ, hVU M hM⟩
-    have hrepr : Mᴴ = ∑ s, b.repr w s • (b s : Mat) := by
-      simpa only [w, Submodule.coe_sum, Submodule.coe_smul_of_tower] using
-        (congrArg Subtype.val (b.sum_repr w)).symm
-    have hMeq : (⟨M, hM⟩ : V) = ∑ s, star (b.repr w s) • f s := Subtype.ext <| by
-      simpa [f, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hrepr
-    rw [hMeq]
-    exact Submodule.sum_mem _ fun s _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  rw [Module.finrank_eq_card_basis (Module.Basis.mk hf_li hf_span), Fintype.card_fin]
-
 private lemma exists_right_inv_of_rank_eq_dc {N : ℕ} {X : Matrix (Fin D) (Fin N) ℂ}
     (hXD : X.rank = D) : ∃ R : Matrix (Fin N) (Fin D) ℂ, X * R = 1 := by
   have htop : LinearMap.range X.mulVecLin = ⊤ :=
@@ -144,21 +111,6 @@ private lemma rank_conjTranspose_mul_mul_eq_of_rank_eq_dc {N : ℕ}
       _ ≤ (Yᴴ * A * X).rank := Matrix.rank_mul_le_right _ _
   refine ⟨le_antisymm hle₁ hle₂, ⟨fun h0 ↦ ?_, fun h0 ↦ by simp [h0]⟩⟩
   rw [← hrec, h0, Matrix.mul_zero, Matrix.zero_mul]
-
-private lemma rank_one_sub_idem_dc {P : Mat} (hPidem : P * P = P) :
-    (1 - P).rank = D - P.rank := by
-  have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
-    ext v; constructor
-    · rintro ⟨w, rfl⟩
-      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
-        Matrix.mul_sub, Matrix.mul_one, hPidem, sub_self, Matrix.zero_mulVec]
-    · intro hv; refine ⟨v, ?_⟩
-      rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
-        show P *ᵥ v = 0 from hv, sub_zero]
-  have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P]
-  rw [hrange]; omega
 
 /-! ### Engine B: Full-rank confusability obstructions and inverted compression filtration -/
 
@@ -245,7 +197,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
     have hPrank : P.rank = Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
       rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    have h1 := rank_one_sub_idem_dc hPidem
+    have h1 := rank_one_sub_idem hPidem
     rw [Matrix.finrank_range_mulVecLin] at hrn
     change Q.rank = D - P.rank at h1; omega
   have hBP : B * P = 0 := by
@@ -313,7 +265,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
       zero_mem' := ⟨W.zero_mem, by simp⟩
       smul_mem' := fun c _ hZ ↦ ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
   have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
-    finrank_eq_of_conjTranspose_iff_dc
+    finrank_eq_of_conjTranspose_iff
       (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
         rw [← Matrix.conjTranspose_mul, show B * M = 0 from hM.2, Matrix.conjTranspose_zero]⟩)
       (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
@@ -395,14 +347,13 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two {ι : Type*} [F
               rintro _ ⟨Z, hZW, rfl⟩ hne
               exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI
                 (mul_mem_orth_conjKrausSpan K hA hZW) hne)
-          rw [hAeq2, rank_one_mat_dc] at h; omega
+          rw [hAeq2, rank_one_mat] at h; omega
         have hinv := finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt
           K hSgt hPh hPidem hPrange
         change Module.finrank ℂ W + A.rank ^ 2 ≤
           2 * Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ A)) +
             Module.finrank ℂ (projSupportedSubmodule W P) + (A.rank - 1) ^ 2 at hinv
         rw [hAeq2] at hinv
-        have hW10 : Module.finrank ℂ W ≤ 10 := by omega
         exact not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_ten (by omega) K hPI
           (by omega) (k + 1) hbit
 
@@ -428,15 +379,6 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_exists_rank_le_two
     (block K n) hPI hA hAne hA2
 
 /-! ### Engine E: Gauge equivalence to trace preservation -/
-
-private lemma tensorPowMatrix_one_dc {k : ℕ} :
-    tensorPowMatrix (fun _ : Fin k ↦ (1 : Mat)) = 1 := by
-  ext x y; simp only [tensorPowMatrix_apply, Matrix.one_apply]
-  by_cases h : x = y
-  · subst h; simp
-  · simp only [h, ↓reduceIte]
-    obtain ⟨j, hj⟩ := Function.ne_iff.mp h
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj])
 
 private theorem exists_hermitian_whitener (G : Mat) (hGpos : G.PosDef) :
     ∃ R S : Mat, Rᴴ = R ∧ Sᴴ = S ∧ R * S = 1 ∧ S * R = 1 ∧ Rᴴ * G * R = 1 := by
@@ -666,9 +608,9 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
     let Rk : Matrix (Fin k → Fin D) (Fin k → Fin D) ℂ := tensorPowMatrix fun _ ↦ R
     let Sk : Matrix (Fin k → Fin D) (Fin k → Fin D) ℂ := tensorPowMatrix fun _ ↦ S
     have hRkSk : Rk * Sk = 1 := by
-      simp only [Rk, Sk, tensorPowMatrix_mul, hRS, tensorPowMatrix_one_dc]
+      simp only [Rk, Sk, tensorPowMatrix_mul, hRS, tensorPowMatrix_one]
     have hSkRk : Sk * Rk = 1 := by
-      simp only [Rk, Sk, tensorPowMatrix_mul, hSR, tensorPowMatrix_one_dc]
+      simp only [Rk, Sk, tensorPowMatrix_mul, hSR, tensorPowMatrix_one]
     have hRkh : Rkᴴ = Rk := by simp only [Rk, tensorPowMatrix_conjTranspose, hRh]
     have hSkh : Skᴴ = Sk := by simp only [Sk, tensorPowMatrix_conjTranspose, hSh]
     constructor

@@ -544,6 +544,43 @@ theorem distinct_diag_of_nonscalar_gramSpan_rank_ge_three
   rw [Matrix.finrank_range_mulVecLin X] at hrn
   omega
 
+/-- A \(4 \times 4\) matrix that is block-diagonal on a pair of coordinates and singular there has a
+nonzero kernel vector supported on that pair. -/
+lemma exists_block_ker_vec {M : Mat4} {u w : Fin 4} (huw : u ≠ w)
+    (hcol : ∀ k : Fin 4, k ≠ u → k ≠ w → M k u = 0 ∧ M k w = 0)
+    (hdet : M u u * M w w - M u w * M w u = 0) :
+    ∃ v : Fin 4 → ℂ, v ≠ 0 ∧ M *ᵥ v = 0 ∧ ∀ k : Fin 4, k ≠ u → k ≠ w → v k = 0 := by
+  have hmk : ∀ α β : ℂ, (α ≠ 0 ∨ β ≠ 0) →
+      M u u * α + M u w * β = 0 → M w u * α + M w w * β = 0 →
+      ∃ v : Fin 4 → ℂ, v ≠ 0 ∧ M *ᵥ v = 0 ∧ ∀ k : Fin 4, k ≠ u → k ≠ w → v k = 0 := by
+    intro α β hab hu0 hw0
+    let v : Fin 4 → ℂ := α • Pi.single u (1 : ℂ) + β • Pi.single w (1 : ℂ)
+    refine ⟨v, fun h0 ↦ ?_, ?_, fun k hku hkw ↦ by
+      simp [v, Pi.single_eq_of_ne hku, Pi.single_eq_of_ne hkw]⟩
+    · rcases hab with hα | hβ
+      · exact hα (by simpa [v, huw] using congrFun h0 u)
+      · exact hβ (by simpa [v, huw.symm] using congrFun h0 w)
+    · ext k
+      have hk : (M *ᵥ v) k = α * M k u + β * M k w := by
+        simp [v, mulVec_add, mulVec_smul]
+      rw [hk, Pi.zero_apply]
+      by_cases hku : k = u
+      · subst hku; linear_combination hu0
+      · by_cases hkw : k = w
+        · subst hkw; linear_combination hw0
+        · rw [(hcol k hku hkw).1, (hcol k hku hkw).2]; ring
+  by_cases h1 : M u w ≠ 0 ∨ M u u ≠ 0
+  · exact hmk (M u w) (-M u u)
+      (by rcases h1 with h | h; exacts [Or.inl h, Or.inr (neg_ne_zero.mpr h)])
+      (by ring) (by linear_combination -hdet)
+  · push Not at h1
+    by_cases h2 : M w w ≠ 0 ∨ M w u ≠ 0
+    · exact hmk (M w w) (-M w u)
+        (by rcases h2 with h | h; exacts [Or.inl h, Or.inr (neg_ne_zero.mpr h)])
+        (by rw [h1.1, h1.2]; ring) (by ring)
+    · push Not at h2
+      exact hmk 1 0 (Or.inl one_ne_zero) (by rw [h1.2]; ring) (by rw [h2.2]; ring)
+
 end Kraus
 
 end

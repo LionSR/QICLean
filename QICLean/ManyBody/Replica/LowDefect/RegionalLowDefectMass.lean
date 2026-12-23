@@ -36,12 +36,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 
-local instance globalDefectMass_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance globalDefectMass_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
-
 /-- The original replica-averaged physical Hamiltonian, with both auxiliary
 identities, in the same global configuration coordinates as the metric.
 Source: `07-comparators.tex`, lines 421--438. -/

@@ -116,7 +116,7 @@ theorem weight_nonneg [DecidableEq ι] (T : MeanTree ι) (i : ι) : 0 ≤ T.weig
   | leaf j => by_cases h : i = j <;> simp [h]
   | node p l r ihl ihr =>
     rw [weight_node]
-    exact add_nonneg (mul_nonneg (sub_nonneg.mpr p.2.2) ihl) (mul_nonneg p.2.1 ihr)
+    exact add_nonneg (mul_nonneg (sub_nonneg.mpr p.property.2) ihl) (mul_nonneg p.property.1 ihr)
 
 /-- **The terminal weights sum to one.**
 
@@ -191,9 +191,9 @@ theorem eval_mono (hA : ∀ j, (A j).PosDef) (hAA' : ∀ j, A j ≤ A' j) (T : M
   | node p l r ihl ihr =>
     calc geomMean p (l.eval A) (r.eval A)
         ≤ geomMean p (l.eval A) (r.eval A') :=
-          geomMean_mono_right (posDef_eval hA l) p.2 ihr
+          geomMean_mono_right (posDef_eval hA l) p.property ihr
       _ ≤ geomMean p (l.eval A') (r.eval A') :=
-          geomMean_mono_left (posDef_eval hA l) (posDef_eval hA' r) p.2 ihl
+          geomMean_mono_left (posDef_eval hA l) (posDef_eval hA' r) p.property ihl
 
 /-- **Scalar homogeneity of the root**: `𝒯(c_j A_j : j) = (∏_j c_j ^ w_j) M` for
 positive reals `c_j`.
@@ -253,23 +253,23 @@ theorem re_dotProduct_eval_le [DecidableEq ι] [Fintype ι] (hA : ∀ j, (A j).P
     rw [Finset.prod_eq_single j (fun i _ hij ↦ by simp [hij]) (by simp)]
     simp
   | node p l r ihl ihr =>
-    have hp0 : 0 ≤ 1 - (p : ℝ) := sub_nonneg.mpr p.2.2
+    have hp0 : 0 ≤ 1 - (p : ℝ) := sub_nonneg.mpr p.property.2
     calc (star z ⬝ᵥ (geomMean p (l.eval A) (r.eval A) *ᵥ z)).re
         ≤ (star z ⬝ᵥ (l.eval A *ᵥ z)).re ^ (1 - (p : ℝ)) *
             (star z ⬝ᵥ (r.eval A *ᵥ z)).re ^ (p : ℝ) :=
-          re_dotProduct_geomMean_le (posDef_eval hA l) (posDef_eval hA r) p.2 z
+          re_dotProduct_geomMean_le (posDef_eval hA l) (posDef_eval hA r) p.property z
       _ ≤ (∏ j, (star z ⬝ᵥ (A j *ᵥ z)).re ^ l.weight j) ^ (1 - (p : ℝ)) *
             (∏ j, (star z ⬝ᵥ (A j *ᵥ z)).re ^ r.weight j) ^ (p : ℝ) := by
           gcongr <;> first
             | exact hq _ (posDef_eval hA l)
             | exact hq _ (posDef_eval hA r)
             | exact Real.rpow_nonneg (hq _ (posDef_eval hA r)) _
-            | exact p.2.1
+            | exact p.property.1
             | exact Real.rpow_nonneg (Finset.prod_nonneg fun j _ ↦
                 Real.rpow_nonneg (hq _ (hA j)) _) _
       _ = ∏ j, (star z ⬝ᵥ (A j *ᵥ z)).re ^ (node p l r).weight j := by
           rw [prod_rpow_mul_prod_rpow (fun j ↦ hq _ (hA j)) l.weight_nonneg r.weight_nonneg
-            hp0 p.2.1]
+            hp0 p.property.1]
           simp only [weight_node]
 
 /-- The geometric mean of a positive definite matrix with itself is that matrix. -/

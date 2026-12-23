@@ -114,15 +114,6 @@ theorem partialTransposeRight_product_sandwich {dA dB dA' dB' : ℕ}
     _ = ∑ a, ∑ d, ∑ c, ∑ b,
           A i c * star (B j b) * τ (c, d) (a, b) * (B l d * star (A k a)) := rfl
 
-/-- On `ℂ² ⊗ ℂ²`, `Ω₂^{T_B} = (1 / 2) • F₂`. -/
-theorem partialTransposeRight_omegaProj_two :
-    partialTransposeRight (Matrix.omegaProj 2) = (2 : ℂ)⁻¹ • Matrix.swapMatrix 2 := by
-  rw [Matrix.partialTransposeRight_eq_transpose_partialTransposeLeft,
-    Matrix.partialTransposeLeft_omegaProj, Matrix.transpose_smul]
-  congr 1
-  ext ⟨i, j⟩ ⟨k, l⟩
-  simp [Matrix.transpose_apply, Matrix.swapMatrix_apply, and_comm, eq_comm]
-
 /-- For every two-qubit matrix `τ`,
 `tr(Ω₂^{T_B} τ) = ⟨Ω₂ | τ^{T_B} | Ω₂⟩`. -/
 theorem trace_partialTransposeRight_omegaProj_two_mul
@@ -577,34 +568,174 @@ theorem klcWitnessCopies_posSemidef_iff_isPPT {dA dB : ℕ} {N : ℕ} (hN : 0 < 
   rw [hpt, Matrix.posSemidef_submatrix_equiv, isPPT_bipartiteCopies_iff hN hρ hρtr,
     Matrix.IsPPT]
 
-/-- For a positive semidefinite matrix `Q`, vanishing of `⟨w | Q | w⟩` implies `Q *ᵥ w = 0`. -/
-private theorem posSemidef_mulVec_eq_zero_of_quadForm_eq_zero {n : Type*} [Fintype n]
-    {Q : Matrix n n ℂ} (hQ : Q.PosSemidef) {w : n → ℂ}
-    (hw : star w ⬝ᵥ Q *ᵥ w = 0) :
-    Q *ᵥ w = 0 := by
-  obtain ⟨m, u, rfl⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hQ
-  have hsum : ∑ i : Fin m, ‖star (u i) ⬝ᵥ w‖ ^ 2 = 0 := by
-    have hre := congrArg Complex.re hw
-    simp only [Matrix.sum_mulVec, dotProduct_sum, Complex.re_sum, Complex.zero_re] at hre
-    rw [← hre]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have h1 : star w ⬝ᵥ Matrix.vecMulVec (u i) (star (u i)) *ᵥ w =
-        star (star (u i) ⬝ᵥ w) * (star (u i) ⬝ᵥ w) := by
-      simp only [Matrix.vecMulVec_mulVec, dotProduct_smul, MulOpposite.smul_eq_mul_unop,
-        MulOpposite.unop_op]
-      have hconj : star w ⬝ᵥ u i = star (star (u i) ⬝ᵥ w) := by
-        rw [← Matrix.star_dotProduct_star, star_star, dotProduct_comm]
-      rw [hconj, mul_comm]
-    rw [h1, Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-  have hterm : ∀ i : Fin m, star (u i) ⬝ᵥ w = 0 := fun i =>
-    norm_eq_zero.mp (sq_eq_zero_iff.mp
-      ((Finset.sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg _).mp hsum i
-        (Finset.mem_univ i)))
-  simp only [Matrix.sum_mulVec]
-  refine Finset.sum_eq_zero fun i _ => ?_
-  simp [Matrix.vecMulVec_mulVec, hterm i]
+/-- Expectation of `(klcWitness X)^{T_A} = (F / 2) ⊠ X`, with `F` the swap of `ℂ² ⊗ ℂ²`, on the
+product vector `(e ⊗ g) ⊗ (e' ⊗ f)`: it is `⟨e|e'⟩ ⟨e'|e⟩ ⟨g ⊗ f|X|g ⊗ f⟩ / 2`. -/
+private theorem quadForm_partialTransposeLeft_klcWitness_vecKronecker {dA dB : ℕ}
+    (X : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
+    (e e' : Fin 2 → ℂ) (g : Fin dA → ℂ) (f : Fin dB → ℂ)
+    {w : Fin (2 * dA) × Fin (2 * dB) → ℂ}
+    (hw : w = Matrix.vecKronecker
+      (fun k => e (finProdFinEquiv.symm k).1 * g (finProdFinEquiv.symm k).2)
+      (fun l => e' (finProdFinEquiv.symm l).1 * f (finProdFinEquiv.symm l).2)) :
+    star w ⬝ᵥ partialTransposeLeft (klcWitness X) *ᵥ w =
+      (2 : ℂ)⁻¹ * ((star e ⬝ᵥ e') * (star e' ⬝ᵥ e)) *
+        (star (Matrix.vecKronecker g f) ⬝ᵥ X *ᵥ Matrix.vecKronecker g f) := by
+  have hpt_eq : partialTransposeLeft (klcWitness X) =
+      bipartiteTensorFin ((2 : ℂ)⁻¹ • Matrix.swapMatrix 2) X := by
+    rw [klcWitness, partialTransposeLeft_bipartiteTensorFin,
+      Matrix.partialTransposeLeft_omegaProj, partialTransposeLeft_partialTransposeLeft]
+    rfl
+  have hswap : star (Matrix.vecKronecker e e') ⬝ᵥ Matrix.swapMatrix 2 *ᵥ
+      Matrix.vecKronecker e e' = (star e ⬝ᵥ e') * (star e' ⬝ᵥ e) := by
+    simp [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, Fin.sum_univ_two,
+      Matrix.vecKronecker_apply, Matrix.swapMatrix_apply]
+    ring
+  let eIdx : (Fin (2 * dA) × Fin (2 * dB)) ≃ ((Fin 2 × Fin 2) × (Fin dA × Fin dB)) :=
+    (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm).trans
+      (bipartiteTensorEquiv (Fin 2) (Fin 2) (Fin dA) (Fin dB))
+  have hfact :
+      (∑ p : Fin 2 × Fin 2, ∑ x : Fin dA × Fin dB,
+        ∑ q : (Fin 2 × Fin 2) × (Fin dA × Fin dB),
+          star (w (eIdx.symm (p, x))) *
+            (bipartiteTensorFin ((2 : ℂ)⁻¹ • Matrix.swapMatrix 2) X
+              (eIdx.symm (p, x)) (eIdx.symm q) *
+            w (eIdx.symm q))) =
+      ((2 : ℂ)⁻¹ *
+        (star (Matrix.vecKronecker e e') ⬝ᵥ Matrix.swapMatrix 2 *ᵥ
+          Matrix.vecKronecker e e')) *
+      (star (Matrix.vecKronecker g f) ⬝ᵥ X *ᵥ Matrix.vecKronecker g f) := by
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul, Pi.star_apply]
+    calc
+      _ = ∑ p : Fin 2 × Fin 2, ∑ x : Fin dA × Fin dB,
+            ∑ q1 : Fin 2 × Fin 2, ∑ y : Fin dA × Fin dB,
+            ((2 : ℂ)⁻¹ * (star (Matrix.vecKronecker e e' p) *
+              (Matrix.swapMatrix 2 p q1 * Matrix.vecKronecker e e' q1))) *
+            (star (Matrix.vecKronecker g f x) * (X x y * Matrix.vecKronecker g f y)) := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun x _ => ?_
+          rw [Fintype.sum_prod_type]
+          refine Finset.sum_congr rfl fun q1 _ => Finset.sum_congr rfl fun y _ => ?_
+          rcases p with ⟨p1, p2⟩
+          rcases x with ⟨x1, x2⟩
+          rcases q1 with ⟨q11, q12⟩
+          rcases y with ⟨y1, y2⟩
+          simp only [hw, eIdx, bipartiteTensorFin, bipartiteTensor, bipartiteTensorEquiv,
+            Equiv.symm_trans_apply, Equiv.prodCongr_symm, Equiv.symm_symm,
+            Equiv.prodCongr_apply, Prod.map_apply, Equiv.coe_fn_symm_mk,
+            Equiv.symm_apply_apply, Matrix.submatrix_apply, Matrix.vecKronecker_apply,
+            Matrix.smul_apply, smul_eq_mul, star_mul']
+          ring
+      _ = ∑ p : Fin 2 × Fin 2, ∑ q1 : Fin 2 × Fin 2,
+            ∑ x : Fin dA × Fin dB, ∑ y : Fin dA × Fin dB,
+            ((2 : ℂ)⁻¹ * (star (Matrix.vecKronecker e e' p) *
+              (Matrix.swapMatrix 2 p q1 * Matrix.vecKronecker e e' q1))) *
+            (star (Matrix.vecKronecker g f x) * (X x y * Matrix.vecKronecker g f y)) := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_comm
+      _ = _ := by
+          simp only [← Finset.mul_sum, ← Finset.sum_mul]
+  rw [hpt_eq, ← hswap, ← hfact]
+  simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply]
+  rw [← Fintype.sum_equiv eIdx.symm _ _ fun _ => rfl]
+  simp_rw [← Fintype.sum_equiv eIdx.symm _ _ fun _ => rfl]
+  rw [Fintype.sum_prod_type]
 
-set_option linter.longDeclaration false in
+/-- If `Q ((e ⊗ g) ⊗ (e' ⊗ f)) = 0` for all `g`, `f` and all orthogonal `e, e' ∈ ℂ²`, then `Q = 0`:
+the vectors `e ⊗ e'` with `e ⟂ e'` span `ℂ² ⊗ ℂ²`. -/
+private theorem eq_zero_of_mulVec_vecKronecker_orthogonal_eq_zero {dA dB : ℕ}
+    {Q : Matrix (Fin (2 * dA) × Fin (2 * dB)) (Fin (2 * dA) × Fin (2 * dB)) ℂ}
+    (hQ : ∀ (e e' : Fin 2 → ℂ) (g : Fin dA → ℂ) (f : Fin dB → ℂ), star e ⬝ᵥ e' = 0 →
+      Q *ᵥ Matrix.vecKronecker
+        (fun k => e (finProdFinEquiv.symm k).1 * g (finProdFinEquiv.symm k).2)
+        (fun l => e' (finProdFinEquiv.symm l).1 * f (finProdFinEquiv.symm l).2) = 0) :
+    Q = 0 := by
+  have hbasis : ∀ (i j : Fin 2) (a : Fin dA) (b : Fin dB),
+      Q *ᵥ Pi.single (finProdFinEquiv (i, a), finProdFinEquiv (j, b)) (1 : ℂ) = 0 := by
+    intro i j a b
+    let g : Fin dA → ℂ := Pi.single a 1
+    let f : Fin dB → ℂ := Pi.single b 1
+    let vec : (Fin 2 → ℂ) → (Fin 2 → ℂ) → Fin (2 * dA) × Fin (2 * dB) → ℂ :=
+      fun e e' => Matrix.vecKronecker
+        (fun k => e (finProdFinEquiv.symm k).1 * g (finProdFinEquiv.symm k).2)
+        (fun l => e' (finProdFinEquiv.symm l).1 * f (finProdFinEquiv.symm l).2)
+    have hbasis_eq : ∀ (r s : Fin 2),
+        Pi.single (finProdFinEquiv (r, a), finProdFinEquiv (s, b)) (1 : ℂ) =
+          vec (Pi.single r 1) (Pi.single s 1) := by
+      intro r s
+      ext ⟨k, l⟩
+      rcases hk : finProdFinEquiv.symm k with ⟨r', a'⟩
+      rcases hl : finProdFinEquiv.symm l with ⟨s', b'⟩
+      have hk' : k = finProdFinEquiv (r', a') := by rw [← hk, Equiv.apply_symm_apply]
+      have hl' : l = finProdFinEquiv (s', b') := by rw [← hl, Equiv.apply_symm_apply]
+      simp only [vec, g, f, Matrix.vecKronecker_apply, hk', hl',
+        Pi.single_apply, Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq]
+      by_cases h1 : r' = r <;> by_cases h2 : a' = a <;>
+        by_cases h3 : s' = s <;> by_cases h4 : b' = b <;>
+        simp [h1, h2, h3, h4]
+    let v0 := vec ![1, 0] ![0, 1]
+    let v1 := vec ![0, 1] ![1, 0]
+    let v2 := vec ![1, 1] ![1, -1]
+    let v3 := vec ![1, Complex.I] ![1, -Complex.I]
+    have hv0 : Q *ᵥ v0 = 0 :=
+      hQ ![1, 0] ![0, 1] g f (by simp [dotProduct, Fin.sum_univ_two])
+    have hv1 : Q *ᵥ v1 = 0 :=
+      hQ ![0, 1] ![1, 0] g f (by simp [dotProduct, Fin.sum_univ_two])
+    have hv2 : Q *ᵥ v2 = 0 :=
+      hQ ![1, 1] ![1, -1] g f (by simp [dotProduct, Fin.sum_univ_two])
+    have hv3 : Q *ᵥ v3 = 0 :=
+      hQ ![1, Complex.I] ![1, -Complex.I] g f (by
+        simp [dotProduct, Fin.sum_univ_two])
+    have h2 : ∀ t : Fin 2, t = 0 ∨ t = 1 := by intro t; fin_cases t <;> simp
+    rw [hbasis_eq i j]
+    rcases h2 i with rfl | rfl <;> rcases h2 j with rfl | rfl
+    · have hcomb : vec (Pi.single 0 1) (Pi.single 0 1) =
+          (2 : ℂ)⁻¹ • (v2 + v3 + (1 + Complex.I) • v0 - (1 + Complex.I) • v1) := by
+        ext ⟨k, l⟩
+        rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]
+          ring_nf; simp [Complex.I_sq]
+      rw [hcomb, Matrix.mulVec_smul, Matrix.mulVec_sub, Matrix.mulVec_add, Matrix.mulVec_add,
+        Matrix.mulVec_smul, Matrix.mulVec_smul, hv0, hv1, hv2, hv3]
+      simp
+    · have hcomb : vec (Pi.single 0 1) (Pi.single 1 1) = v0 := by
+        ext ⟨k, l⟩
+        rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl <;>
+          simp [vec, v0, Matrix.vecKronecker_apply, hk, hl]
+      rw [hcomb, hv0]
+    · have hcomb : vec (Pi.single 1 1) (Pi.single 0 1) = v1 := by
+        ext ⟨k, l⟩
+        rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl <;>
+          simp [vec, v1, Matrix.vecKronecker_apply, hk, hl]
+      rw [hcomb, hv1]
+    · have hcomb : vec (Pi.single 1 1) (Pi.single 1 1) =
+          (2 : ℂ)⁻¹ • (v3 - v2 + (-1 + Complex.I) • v0 + (1 - Complex.I) • v1) := by
+        ext ⟨k, l⟩
+        rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
+        · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
+            Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]
+          ring_nf; simp [Complex.I_sq]; ring
+      rw [hcomb, Matrix.mulVec_smul, Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_sub,
+        Matrix.mulVec_smul, Matrix.mulVec_smul, hv0, hv1, hv2, hv3]
+      simp
+  ext p ⟨k, l⟩
+  rcases hk : finProdFinEquiv.symm k with ⟨i, a⟩
+  rcases hl : finProdFinEquiv.symm l with ⟨j, b⟩
+  have hk' : k = finProdFinEquiv (i, a) := by rw [← hk, Equiv.apply_symm_apply]
+  have hl' : l = finProdFinEquiv (j, b) := by rw [← hl, Equiv.apply_symm_apply]
+  have hcol := congrFun (hbasis i j a b) p
+  simpa [hk', hl', Matrix.mulVec_single] using hcol
+
 /-- **KLC Property (c) (Kraus–Lewenstein–Cirac 2002, Sec. III.A.2):**
 For any bipartite matrix `X`, `klcWitness X` is a decomposable witness (`R + Q^{T_A}` with
 `R, Q ≥ 0`) if and only if `klcWitness X` is already positive semidefinite. -/
@@ -615,83 +746,16 @@ theorem klcWitness_isDecomposableWitness_iff_posSemidef {dA dB : ℕ}
   · rintro ⟨R, Q, hR, hQ, hW⟩
     have hWpt : partialTransposeLeft (klcWitness X) = partialTransposeLeft R + Q := by
       rw [hW, partialTransposeLeft_add, partialTransposeLeft_partialTransposeLeft]
-    have hQ_orth : ∀ (e e' : Fin 2 → ℂ) (g : Fin dA → ℂ) (f : Fin dB → ℂ),
-        star e ⬝ᵥ e' = 0 →
-        Q *ᵥ Matrix.vecKronecker
-          (fun k => e (finProdFinEquiv.symm k).1 * g (finProdFinEquiv.symm k).2)
-          (fun l => e' (finProdFinEquiv.symm l).1 * f (finProdFinEquiv.symm l).2) = 0 := by
-      intro e e' g f horth
+    have hQ_zero : Q = 0 := by
+      refine eq_zero_of_mulVec_vecKronecker_orthogonal_eq_zero fun e e' g f horth => ?_
       let u : Fin (2 * dA) → ℂ :=
         fun k => e (finProdFinEquiv.symm k).1 * g (finProdFinEquiv.symm k).2
       let v : Fin (2 * dB) → ℂ :=
         fun l => e' (finProdFinEquiv.symm l).1 * f (finProdFinEquiv.symm l).2
       let w : Fin (2 * dA) × Fin (2 * dB) → ℂ := Matrix.vecKronecker u v
       have hW_zero : star w ⬝ᵥ partialTransposeLeft (klcWitness X) *ᵥ w = 0 := by
-        have hpt_eq : partialTransposeLeft (klcWitness X) =
-            bipartiteTensorFin ((2 : ℂ)⁻¹ • Matrix.swapMatrix 2) X := by
-          rw [klcWitness, partialTransposeLeft_bipartiteTensorFin,
-            Matrix.partialTransposeLeft_omegaProj, partialTransposeLeft_partialTransposeLeft]
-          rfl
-        rw [hpt_eq]
-        let eIdx : (Fin (2 * dA) × Fin (2 * dB)) ≃ ((Fin 2 × Fin 2) × (Fin dA × Fin dB)) :=
-          (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm).trans
-            (bipartiteTensorEquiv (Fin 2) (Fin 2) (Fin dA) (Fin dB))
-        simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Pi.star_apply]
-        rw [← Fintype.sum_equiv eIdx.symm _ _ fun _ => rfl]
-        simp_rw [← Fintype.sum_equiv eIdx.symm _ _ fun _ => rfl]
-        rw [Fintype.sum_prod_type]
-        have hfact :
-            (∑ p : Fin 2 × Fin 2, ∑ x : Fin dA × Fin dB,
-              ∑ q : (Fin 2 × Fin 2) × (Fin dA × Fin dB),
-                star (w (eIdx.symm (p, x))) *
-                  (bipartiteTensorFin ((2 : ℂ)⁻¹ • Matrix.swapMatrix 2) X
-                    (eIdx.symm (p, x)) (eIdx.symm q) *
-                  w (eIdx.symm q))) =
-            ((2 : ℂ)⁻¹ *
-              (star (Matrix.vecKronecker e e') ⬝ᵥ Matrix.swapMatrix 2 *ᵥ
-                Matrix.vecKronecker e e')) *
-            (star (Matrix.vecKronecker g f) ⬝ᵥ X *ᵥ Matrix.vecKronecker g f) := by
-          simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, Finset.sum_mul, Pi.star_apply]
-          calc
-            _ = ∑ p : Fin 2 × Fin 2, ∑ x : Fin dA × Fin dB,
-                  ∑ q1 : Fin 2 × Fin 2, ∑ y : Fin dA × Fin dB,
-                  ((2 : ℂ)⁻¹ * (star (Matrix.vecKronecker e e' p) *
-                    (Matrix.swapMatrix 2 p q1 * Matrix.vecKronecker e e' q1))) *
-                  (star (Matrix.vecKronecker g f x) * (X x y * Matrix.vecKronecker g f y)) := by
-                refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun x _ => ?_
-                rw [Fintype.sum_prod_type]
-                refine Finset.sum_congr rfl fun q1 _ => Finset.sum_congr rfl fun y _ => ?_
-                rcases p with ⟨p1, p2⟩
-                rcases x with ⟨x1, x2⟩
-                rcases q1 with ⟨q11, q12⟩
-                rcases y with ⟨y1, y2⟩
-                simp only [w, u, v, eIdx, bipartiteTensorFin, bipartiteTensor, bipartiteTensorEquiv,
-                  Equiv.symm_trans_apply, Equiv.prodCongr_symm, Equiv.symm_symm,
-                  Equiv.prodCongr_apply, Prod.map_apply, Equiv.coe_fn_symm_mk,
-                  Equiv.symm_apply_apply, Matrix.submatrix_apply, Matrix.vecKronecker_apply,
-                  Matrix.smul_apply, smul_eq_mul, star_mul']
-                ring
-            _ = ∑ p : Fin 2 × Fin 2, ∑ q1 : Fin 2 × Fin 2,
-                  ∑ x : Fin dA × Fin dB, ∑ y : Fin dA × Fin dB,
-                  ((2 : ℂ)⁻¹ * (star (Matrix.vecKronecker e e' p) *
-                    (Matrix.swapMatrix 2 p q1 * Matrix.vecKronecker e e' q1))) *
-                  (star (Matrix.vecKronecker g f x) * (X x y * Matrix.vecKronecker g f y)) := by
-                refine Finset.sum_congr rfl fun p _ => Finset.sum_comm
-            _ = _ := by
-                simp only [← Finset.mul_sum, ← Finset.sum_mul]
-        rw [hfact]
-        have hswap0 :
-            star (Matrix.vecKronecker e e') ⬝ᵥ Matrix.swapMatrix 2 *ᵥ
-              Matrix.vecKronecker e e' = 0 := by
-          have hcalc :
-              star (Matrix.vecKronecker e e') ⬝ᵥ Matrix.swapMatrix 2 *ᵥ
-                Matrix.vecKronecker e e' =
-              (star e ⬝ᵥ e') * (star e' ⬝ᵥ e) := by
-            simp [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, Fin.sum_univ_two,
-              Matrix.vecKronecker_apply, Matrix.swapMatrix_apply]
-            ring
-          rw [hcalc, horth, zero_mul]
-        rw [hswap0, mul_zero, zero_mul]
+        rw [quadForm_partialTransposeLeft_klcWitness_vecKronecker X e e' g f rfl, horth,
+          zero_mul, mul_zero, zero_mul]
       have hR_nonneg : 0 ≤ star w ⬝ᵥ partialTransposeLeft R *ᵥ w := by
         change 0 ≤ star (Matrix.vecKronecker u v) ⬝ᵥ
           Matrix.partialTransposeLeft R *ᵥ Matrix.vecKronecker u v
@@ -709,96 +773,7 @@ theorem klcWitness_isDecomposableWitness_iff_posSemidef {dA dB : ℕ}
         simp only [Complex.add_re, Complex.zero_re] at hre0
         exact Complex.ext (by simp only [Complex.zero_re]; linarith)
           (by simp only [Complex.zero_im]; exact himQ.symm)
-      exact posSemidef_mulVec_eq_zero_of_quadForm_eq_zero hQ hQ0
-    have hQ_zero : Q = 0 := by
-      have hbasis : ∀ (i j : Fin 2) (a : Fin dA) (b : Fin dB),
-          Q *ᵥ Pi.single (finProdFinEquiv (i, a), finProdFinEquiv (j, b)) (1 : ℂ) = 0 := by
-        intro i j a b
-        let g : Fin dA → ℂ := Pi.single a 1
-        let f : Fin dB → ℂ := Pi.single b 1
-        let vec : (Fin 2 → ℂ) → (Fin 2 → ℂ) → Fin (2 * dA) × Fin (2 * dB) → ℂ :=
-          fun e e' => Matrix.vecKronecker
-            (fun k => e (finProdFinEquiv.symm k).1 * g (finProdFinEquiv.symm k).2)
-            (fun l => e' (finProdFinEquiv.symm l).1 * f (finProdFinEquiv.symm l).2)
-        have hbasis_eq : ∀ (r s : Fin 2),
-            Pi.single (finProdFinEquiv (r, a), finProdFinEquiv (s, b)) (1 : ℂ) =
-              vec (Pi.single r 1) (Pi.single s 1) := by
-          intro r s
-          ext ⟨k, l⟩
-          rcases hk : finProdFinEquiv.symm k with ⟨r', a'⟩
-          rcases hl : finProdFinEquiv.symm l with ⟨s', b'⟩
-          have hk' : k = finProdFinEquiv (r', a') := by rw [← hk, Equiv.apply_symm_apply]
-          have hl' : l = finProdFinEquiv (s', b') := by rw [← hl, Equiv.apply_symm_apply]
-          simp only [vec, g, f, Matrix.vecKronecker_apply, hk', hl',
-            Pi.single_apply, Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq]
-          by_cases h1 : r' = r <;> by_cases h2 : a' = a <;>
-            by_cases h3 : s' = s <;> by_cases h4 : b' = b <;>
-            simp [h1, h2, h3, h4]
-        let v0 := vec ![1, 0] ![0, 1]
-        let v1 := vec ![0, 1] ![1, 0]
-        let v2 := vec ![1, 1] ![1, -1]
-        let v3 := vec ![1, Complex.I] ![1, -Complex.I]
-        have hv0 : Q *ᵥ v0 = 0 :=
-          hQ_orth ![1, 0] ![0, 1] g f (by simp [dotProduct, Fin.sum_univ_two])
-        have hv1 : Q *ᵥ v1 = 0 :=
-          hQ_orth ![0, 1] ![1, 0] g f (by simp [dotProduct, Fin.sum_univ_two])
-        have hv2 : Q *ᵥ v2 = 0 :=
-          hQ_orth ![1, 1] ![1, -1] g f (by simp [dotProduct, Fin.sum_univ_two])
-        have hv3 : Q *ᵥ v3 = 0 :=
-          hQ_orth ![1, Complex.I] ![1, -Complex.I] g f (by
-            simp [dotProduct, Fin.sum_univ_two])
-        have h2 : ∀ t : Fin 2, t = 0 ∨ t = 1 := by intro t; fin_cases t <;> simp
-        rw [hbasis_eq i j]
-        rcases h2 i with rfl | rfl <;> rcases h2 j with rfl | rfl
-        · have hcomb : vec (Pi.single 0 1) (Pi.single 0 1) =
-              (2 : ℂ)⁻¹ • (v2 + v3 + (1 + Complex.I) • v0 - (1 + Complex.I) • v1) := by
-            ext ⟨k, l⟩
-            rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]
-              ring_nf; simp [Complex.I_sq]
-          rw [hcomb, Matrix.mulVec_smul, Matrix.mulVec_sub, Matrix.mulVec_add, Matrix.mulVec_add,
-            Matrix.mulVec_smul, Matrix.mulVec_smul, hv0, hv1, hv2, hv3]
-          simp
-        · have hcomb : vec (Pi.single 0 1) (Pi.single 1 1) = v0 := by
-            ext ⟨k, l⟩
-            rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl <;>
-              simp [vec, v0, Matrix.vecKronecker_apply, hk, hl]
-          rw [hcomb, hv0]
-        · have hcomb : vec (Pi.single 1 1) (Pi.single 0 1) = v1 := by
-            ext ⟨k, l⟩
-            rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl <;>
-              simp [vec, v1, Matrix.vecKronecker_apply, hk, hl]
-          rw [hcomb, hv1]
-        · have hcomb : vec (Pi.single 1 1) (Pi.single 1 1) =
-              (2 : ℂ)⁻¹ • (v3 - v2 + (-1 + Complex.I) • v0 + (1 - Complex.I) • v1) := by
-            ext ⟨k, l⟩
-            rcases h2 k.divNat with hk | hk <;> rcases h2 l.divNat with hl | hl
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]; ring
-            · simp [vec, v0, v1, v2, v3, Matrix.vecKronecker_apply,
-                Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hk, hl]
-              ring_nf; simp [Complex.I_sq]; ring
-          rw [hcomb, Matrix.mulVec_smul, Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_sub,
-            Matrix.mulVec_smul, Matrix.mulVec_smul, hv0, hv1, hv2, hv3]
-          simp
-      ext p ⟨k, l⟩
-      rcases hk : finProdFinEquiv.symm k with ⟨i, a⟩
-      rcases hl : finProdFinEquiv.symm l with ⟨j, b⟩
-      have hk' : k = finProdFinEquiv (i, a) := by rw [← hk, Equiv.apply_symm_apply]
-      have hl' : l = finProdFinEquiv (j, b) := by rw [← hl, Equiv.apply_symm_apply]
-      have hcol := congrFun (hbasis i j a b) p
-      simpa [hk', hl', Matrix.mulVec_single] using hcol
+      exact hQ.dotProduct_mulVec_zero_iff.mp hQ0
     rw [hW, hQ_zero]
     have hpt0 : partialTransposeLeft (0 : Matrix (Fin (2 * dA) × Fin (2 * dB))
         (Fin (2 * dA) × Fin (2 * dB)) ℂ) = 0 := by

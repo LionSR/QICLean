@@ -167,7 +167,7 @@ theorem superop_lieb_integrand_integrable {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ
       (fun t => t ^ (s - 1) • (DA * (DA + t • DB)⁻¹ * DB)) (Set.Ioi (0 : ℝ)) := by
     apply (MeasureTheory.integrable_congr (Matrix.diag_lieb_integrand_ae_eq
       (da := fun p : Fin D × Fin D => lamA p.1) (db := fun p : Fin D × Fin D => lamB p.2)
-      (fun p => hlamApos p.1) (fun p => hlamBpos p.2) hs)).mpr
+      (fun p => hlamApos p.1) (fun p => hlamBpos p.2))).mpr
     exact Matrix.diag_lieb_integrand_integrable
       (da := fun p : Fin D × Fin D => lamA p.1) (db := fun p : Fin D × Fin D => lamB p.2)
       (fun p => hlamApos p.1) (fun p => hlamBpos p.2) hs

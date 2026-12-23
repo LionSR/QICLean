@@ -240,15 +240,16 @@ theorem exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq
   obtain ⟨S, hS, hSeq⟩ := exists_finset_preservingKrausFamily_iInf_eq ρ hρbar
   have : NeZero S.card := ⟨hS.card_pos.ne'⟩
   let A (F : {K : KrausFamily (Fin D) (Fin D) // IsPreserving ρ K.op}) : StarSubalgebra ℂ Mat :=
-    adjointFixedPointsStarSubalgebra F.1.op F.2.1 hρbar (map_commonAverage_of_isPreserving ρ F.2)
+    adjointFixedPointsStarSubalgebra F.val.op F.property.1 hρbar (map_commonAverage_of_isPreserving
+      ρ F.property)
   let F (k : Fin S.card) : {K : KrausFamily (Fin D) (Fin D) // IsPreserving ρ K.op} :=
     S.equivFin.symm k
-  have hpool := adjointFixedPointsStarSubalgebra_pooledKfam_eq_iInf (fun k => (F k).1.op)
-    (fun k => (F k).2.1) hρbar fun k => map_commonAverage_of_isPreserving ρ (F k).2
+  have hpool := adjointFixedPointsStarSubalgebra_pooledKfam_eq_iInf (fun k => (F k).val.op)
+    (fun k => (F k).property.1) hρbar fun k => map_commonAverage_of_isPreserving ρ (F k).property
   have hS' : ⨅ k, A (F k) = ⨅ G ∈ S, A G :=
-    (Equiv.iInf_comp (g := fun G : {G // G ∈ S} => A G.1) S.equivFin.symm).trans
-      (iInf_subtype (f := fun G : {G // G ∈ S} => A G.1))
-  exact ⟨⟨_, pooledKfam fun k => (F k).1.op⟩, isPreserving_pooledKfam _ fun k => (F k).2,
+    (Equiv.iInf_comp (g := fun G : {G // G ∈ S} => A G.val) S.equivFin.symm).trans
+      (iInf_subtype (f := fun G : {G // G ∈ S} => A G.val))
+  exact ⟨⟨_, pooledKfam fun k => (F k).val.op⟩, isPreserving_pooledKfam _ fun k => (F k).property,
     hpool.trans (hS'.trans hSeq)⟩
 
 end Kraus

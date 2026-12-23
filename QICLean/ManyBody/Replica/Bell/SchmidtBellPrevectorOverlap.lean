@@ -55,10 +55,6 @@ local notation "B" => ComplConfig β X
 local notation "ι" => compressedSiteSpace β X (Fin E.card)
 local notation "M" => (Fin k → A × E) × TensorPower.Config k ι
 
-local instance schmidtBellOverlapConfigurationDecidableEq : DecidableEq
-    (RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
 -- Without it, instance search fails on `DecidableEq M` (the product with `TensorPower.Config k ι`).
 local instance : DecidableEq (TensorPower.Config k ι) := inferInstance
 

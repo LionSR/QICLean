@@ -31,8 +31,7 @@ It also contains the following results.
 
 ## Main results
 
-* `ManyBody.replicaPrevectorSharpUpperConfigDecidableEq`,
-  `ManyBody.eventually_suppliedReplicaPrevector_sharp_upper`: the sharp upper rate in the original
+* `ManyBody.eventually_suppliedReplicaPrevector_sharp_upper`: the sharp upper rate in the original
   enumerated physical coordinates.
 * `TensorPower.eventually_suppliedSchmidtBell_sharp_upper`: the sharp physical upper rate for a
   supplied Schmidt--Bell label sequence.
@@ -49,9 +48,6 @@ open scoped BigOperators Matrix Kronecker ComplexOrder
 noncomputable section
 
 namespace TensorPower
-
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
@@ -220,9 +216,6 @@ noncomputable section
 
 namespace TensorPower
 
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
-
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 
@@ -357,9 +350,6 @@ open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.
 noncomputable section
 
 namespace TensorPower
-
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
@@ -502,9 +492,6 @@ noncomputable section
 
 namespace ManyBody
 
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
-
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable (Ω : EuclideanSpace ℂ ((v : V) → β v)) (X : Finset V)
@@ -513,9 +500,6 @@ variable (E : Finset (RegionConfig β X))
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β (Fin E.card)) (Fin E.card)
 local notation "z" => Matrix.IsHermitian.spectralRestrictionMass
   (Matrix.PosSemidef.isHermitian (regionState_posSemidef X Ω)) E
-
-local instance replicaPrevectorSharpUpperConfigDecidableEq (k : ℕ) :
-    DecidableEq (TensorPower.Config k ι₀) := Fintype.decidablePiFintype
 
 open Classical in
 /-- The original enumerated physical prevector satisfies the sharp weighted

@@ -55,7 +55,7 @@ theorem isAtom_of_isIrreducible_toRepresentation (S : Subrepresentation ρ)
   · intro hS
     have := Representation.nontrivial_of_isIrreducible S.toRepresentation
     obtain ⟨v, hv⟩ := exists_ne (0 : S.toSubmodule)
-    have hmem : (v : V) ∈ (⊥ : Subrepresentation ρ) := hS ▸ v.2
+    have hmem : (v : V) ∈ (⊥ : Subrepresentation ρ) := hS ▸ v.property
     exact hv (Subtype.ext ((Submodule.mem_bot k).mp hmem))
   · intro T hT
     let T' : Subrepresentation S.toRepresentation :=
@@ -245,8 +245,8 @@ theorem sameIsotype_generatedMatrixStarAlgebra_iff
       (isIntertwiner_generatedMatrixStarAlgebra_iff U hU S T f).mp hf
     let F : IntertwiningMap S.toRepresentation T.toRepresentation :=
       { toLinearMap := (f.comp S.toSubmodule.subtype).codRestrict T.toSubmodule
-          fun x => hmap (Submodule.mem_map_of_mem x.2)
-        isIntertwining' := fun g => LinearMap.ext fun x => Subtype.ext (hcomm g x x.2) }
+          fun x => hmap (Submodule.mem_map_of_mem x.property)
+        isIntertwining' := fun g => LinearMap.ext fun x => Subtype.ext (hcomm g x x.property) }
     have hF : F ≠ 0 := by
       intro hz
       apply hne
@@ -265,7 +265,7 @@ theorem sameIsotype_generatedMatrixStarAlgebra_iff
       ⟨?_, ?_⟩, ?_⟩
     · rintro x ⟨y, hy, rfl⟩
       rw [hf ⟨y, hy⟩]
-      exact (e ⟨y, hy⟩).2
+      exact (e ⟨y, hy⟩).property
     · intro g x hx
       change f (S.toRepresentation g ⟨x, hx⟩ : EuclideanSpace ℂ n) = _
       rw [hf, hf ⟨x, hx⟩]
@@ -274,7 +274,7 @@ theorem sameIsotype_generatedMatrixStarAlgebra_iff
     · intro hz
       have := Representation.nontrivial_of_isIrreducible S.toRepresentation
       obtain ⟨x, hx⟩ := exists_ne (0 : S.toSubmodule)
-      have hzero : e x = 0 := Subtype.ext (by simpa [hf x] using hz x x.2)
+      have hzero : e x = 0 := Subtype.ext (by simpa [hf x] using hz x x.property)
       exact hx (e.toLinearEquiv.map_eq_zero_iff.mp hzero)
 
 /-- A finite-dimensional unitary representation of a finite group admits an orthonormal

@@ -102,4 +102,25 @@ theorem commute_labelObservable_of_forall_commute {M : Matrix X X ℂ}
   Commute.sum_left _ _ _ fun l _ =>
     (commute_labelProj_of_forall_commute φ hM l).smul_left _
 
+/-- A label observable is the image of a central element of the group algebra. -/
+theorem labelObservable_eq_groupAlgebraRep (f : IrrepLabel G → ℝ) :
+    labelObservable φ f = groupAlgebraRep φ (∑ l, (f l : ℂ) • IrrepLabel.centralIdem l) := by
+  rw [labelObservable, map_sum]
+  simp only [map_smul, labelProj]
+
+omit [Fintype X] [DecidableEq X] in
+theorem sum_smul_centralIdem_mem_center (f : IrrepLabel G → ℝ) :
+    ∑ l, (f l : ℂ) • IrrepLabel.centralIdem l ∈
+      Subalgebra.center ℂ (MonoidAlgebra ℂ G) :=
+  Subalgebra.sum_mem _ fun l _ =>
+    Subalgebra.smul_mem _ (IrrepLabel.centralIdem_mem_center l) _
+
+/-- Label observables of pointwise-commuting actions commute. -/
+theorem commute_labelObservable_of_commute {H : Type*} [Group H] [Fintype H]
+    (ψ : H →* Equiv.Perm X) (h : ∀ g g', Commute (φ g) (ψ g'))
+    (f : IrrepLabel G → ℝ) (f' : IrrepLabel H → ℝ) :
+    Commute (labelObservable φ f) (labelObservable ψ f') := by
+  rw [labelObservable_eq_groupAlgebraRep, labelObservable_eq_groupAlgebraRep]
+  exact commute_groupAlgebraRep_of_commute φ ψ h _ _
+
 end PermutationRepresentation

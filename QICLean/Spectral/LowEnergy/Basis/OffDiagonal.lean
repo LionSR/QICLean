@@ -35,6 +35,12 @@ open scoped InnerProductSpace
 
 namespace LowEnergyBasis
 
+/-- Finite-dimensional complex inner product spaces are complete. This is a local instance where
+it is needed: instance search cannot find the scalars of `FiniteDimensional.completeSpace`. -/
+theorem completeSpace_of_finiteDimensional {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] : CompleteSpace E :=
+  FiniteDimensional.completeSpace ℂ E
+
 section Commutator
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]

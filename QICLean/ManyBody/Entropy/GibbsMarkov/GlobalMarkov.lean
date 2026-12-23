@@ -82,7 +82,6 @@ theorem med_freeEnergy_gap_le_sinh_integral
     (log_orderedNorm_exp_bddAbove hpart β hH)
     (medStripFun_zero hpart β H hcons hω_AB hω_BC)
     (hasDerivAt_medStripFun_zero hpart β hHL hHR hHL_herm hHR_herm hcons hω_AB hω_BC)
-    (Complex.ofReal_im _)
     ⟨K, hK, 1, zero_lt_one, hquad⟩
   simpa only [Complex.ofReal_re] using hbound
 

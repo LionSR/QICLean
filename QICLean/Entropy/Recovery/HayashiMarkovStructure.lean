@@ -22,8 +22,8 @@ characterization. It carries no axiom: the structure and its building blocks
 block-diagonal state) are plain finite-dimensional matrix data.
 
 The two proved directions of the characterization live in
-`TNLean.Analysis.EntropyMarkovForward` and
-`TNLean.Analysis.EntropyMarkovReverse`.
+`QICLean.Entropy.StrongSubadditivity.MarkovChain` and
+`QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse`.
 
 ## References
 

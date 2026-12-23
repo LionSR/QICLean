@@ -208,10 +208,6 @@ def specialOrthochronousLorentzGroup : Submonoid (Matrix (Fin 4) (Fin 4) ℝ) wh
   one_mem' := isSpecialOrthochronousLorentz_one
   mul_mem' := IsSpecialOrthochronousLorentz.mul
 
-theorem mem_specialOrthochronousLorentzGroup_iff {L : Matrix (Fin 4) (Fin 4) ℝ} :
-    L ∈ specialOrthochronousLorentzGroup ↔ IsSpecialOrthochronousLorentz L :=
-  Iff.rfl
-
 instance : Group specialOrthochronousLorentzGroup where
   inv := fun L ↦ ⟨L.val⁻¹, L.property.inv⟩
   inv_mul_cancel L := Subtype.ext (Matrix.nonsing_inv_mul L.val (by
@@ -254,12 +250,6 @@ def lorentzRotationBlock (R : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 4) (Fin 
   rw [Matrix.one_apply]
   cases i using Fin.cases <;> cases j using Fin.cases <;>
     simp [Matrix.one_apply, (Ne.symm (Fin.succ_ne_zero _))]
-
-theorem lorentzRotationBlock_mul (R S : Matrix (Fin 3) (Fin 3) ℝ) :
-    lorentzRotationBlock (R * S) = lorentzRotationBlock R * lorentzRotationBlock S := by
-  ext i j
-  cases i using Fin.cases <;> cases j using Fin.cases <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_succ]
 
 theorem lorentzRotationBlock_mulVec_single_zero (R : Matrix (Fin 3) (Fin 3) ℝ) :
     lorentzRotationBlock R *ᵥ Pi.single 0 1 = Pi.single 0 1 := by
@@ -655,31 +645,6 @@ noncomputable def boostSpinorSL2 (u : MinkowskiSpace) (hu : minkowskiQuadratic u
 @[simp] theorem boostSpinorSL2_coe (u : MinkowskiSpace) (hu : minkowskiQuadratic u = 1)
     (hu0 : 0 < u 0) :
     (boostSpinorSL2 u hu hu0).val = boostSpinor u := rfl
-
-/-- The boost spinor squares to `M(u)`: `P_u² = u·σ`. -/
-theorem boostSpinor_sq (u : MinkowskiSpace) (hu : minkowskiQuadratic u = 1)
-    (hu0 : 0 < u 0) :
-    boostSpinor u * boostSpinor u = pauliMatrixOfMinkowski u := by
-  have hc : (0:ℝ) < 2 * (1 + u 0) := by linarith
-  have hM2 := pauliMatrixOfMinkowski_mul_self u
-  rw [boostSpinor, smul_mul_assoc, mul_smul_comm, smul_smul]
-  have hexp : (pauliMatrixOfMinkowski u + 1) * (pauliMatrixOfMinkowski u + 1) =
-      pauliMatrixOfMinkowski u * pauliMatrixOfMinkowski u +
-        2 • pauliMatrixOfMinkowski u + 1 := by
-    noncomm_ring
-  rw [hexp, hM2]
-  have hmat : (2 * (u 0 : ℂ)) • pauliMatrixOfMinkowski u - (minkowskiQuadratic u : ℂ) • 1 +
-      2 • pauliMatrixOfMinkowski u + 1 = (2 * u 0 + 2 : ℂ) • pauliMatrixOfMinkowski u := by
-    rw [hu]
-    module
-  have hsc : ((Real.sqrt (2 * (1 + u 0)) : ℂ))⁻¹ * ((Real.sqrt (2 * (1 + u 0)) : ℂ))⁻¹ *
-      (2 * u 0 + 2 : ℂ) = 1 := by
-    rw [← pow_two, inv_pow,
-      show ((Real.sqrt (2 * (1 + u 0)) : ℂ)) ^ 2 = ((2 * (1 + u 0) : ℝ) : ℂ) from
-        by exact_mod_cast Real.sq_sqrt hc.le]
-    rw [show (2 * (u 0 : ℂ) + 2) = ((2 * (1 + u 0) : ℝ) : ℂ) from by push_cast; ring]
-    exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hc.ne')
-  rw [hmat, smul_smul, hsc, one_smul]
 
 /-- `M(x)` is additive in its coordinates. -/
 theorem pauliMatrixOfMinkowski_add (x y : MinkowskiSpace) :

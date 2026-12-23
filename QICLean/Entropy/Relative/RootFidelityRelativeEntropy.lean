@@ -86,7 +86,7 @@ theorem exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity {ρ σ : Matrix n
     Real.exp (-(quantumRelativeEntropy ρ σ / 2)) ≤ rootFidelity ρ σ := by
   have hρH := hρ.isHermitian
   have hσH := hσ.isHermitian
-  have hcross := TNLean.Klein.re_trace_mul_cfc_eq_double_sum hρH hσH Real.log
+  have hcross := KleinInequality.re_trace_mul_cfc_eq_double_sum hρH hσH Real.log
   have hvn := vonNeumannEntropy_eq_neg_trace_mul_log hρH
   have htr0 := IsHermitian.trace_cfc_mul_cfc_eq_double_sum hρH hσH Real.sqrt Real.sqrt
   have hρform := hρH.spectral_form
@@ -110,7 +110,7 @@ theorem exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity {ρ σ : Matrix n
   have hWW : W * star W = 1 := by
     rw [hW, star_mul, star_star, Matrix.mul_assoc, ← Matrix.mul_assoc Vσ, hVσu,
       Matrix.one_mul, hVρu]
-  have hrow : ∀ i, ∑ j, P i j = 1 := TNLean.Klein.row_sum_normSq_eq_one hWW
+  have hrow : ∀ i, ∑ j, P i j = 1 := KleinInequality.row_sum_normSq_eq_one hWW
   have hpsum : ∑ i, p i = 1 := by
     rw [hρ_tr] at htrsum
     have h2 : ((∑ i, p i : ℝ) : ℂ) = 1 := by push_cast; exact htrsum.symm

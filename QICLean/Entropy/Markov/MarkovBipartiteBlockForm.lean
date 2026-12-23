@@ -21,7 +21,7 @@ This is a scope-restricted step toward Hayden, Jozsa, Petz and Winter,
 arXiv:quant-ph/0304007v2, Theorem 6, equation (14), lines 499--502; extending
 the coordinates to the ambient middle subsystem remains open.
 
-**Convention (factor order):** TNLean orders each middle-system summand as
+**Convention (factor order):** QICLean orders each middle-system summand as
 the common density factor followed by the conditional-state-dependent factor,
 opposite to HJPW.
 -/
@@ -166,7 +166,7 @@ private theorem one_kronecker_reconstructs_of_normalizedConditionalSlice
 
 /-- Reassociate subsystem A with the joint-support direct-sum coordinates.
 
-The target order is the one used by TNLean in HJPW Theorem 6, equation (14):
+The target order is the one used by QICLean in HJPW Theorem 6, equation (14):
 the common factor precedes the joint A--conditional factor. -/
 def markovBipartiteBlockEquiv
     {ι : Type*} {d m : ι → ℕ}
@@ -466,7 +466,7 @@ support compression.  After the same unitary `U`, that compression is
 `\bigoplus_j σ_j ⊗ ω_j`, where each unnormalized `ω j` is positive and their
 traces sum to one.
 
-TNLean uses the reverse tensor-factor order from HJPW.  The tensor equation is
+QICLean uses the reverse tensor-factor order from HJPW.  The tensor equation is
 only on the minimum joint-support coordinates; no ambient equivalence on
 subsystem B or rectangular recovery action is claimed.
 

@@ -99,7 +99,7 @@ theorem fourPartition_of_isPartition {π : PYF V} (hπ : π.IsPartition) {x : Fi
 
 theorem norm_toLp_eq_one {θ : (∀ v, Fin (n v)) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
     ‖(WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))‖ = 1 := by
-  have h := Entropy.ConditionalSkew.norm_toLp_sq_eq_re' θ
+  have h := EuclideanSpace.norm_toLp_sq_eq_re θ
   rw [hθ, Complex.one_re] at h
   nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))]
 
@@ -180,7 +180,7 @@ theorem relativePinBoundAt :
     have hcs := norm_star_dotProduct_sq_le_inv PosDef.one (tensorVec k θ) w
     rw [inv_one, one_mulVec, one_mulVec] at hcs
     have hzz : (star (tensorVec k θ) ⬝ᵥ tensorVec k θ).re = 1 := by
-      rw [← Entropy.ConditionalSkew.norm_toLp_sq_eq_re']
+      rw [← EuclideanSpace.norm_toLp_sq_eq_re]
       have h2 := congrArg (· ^ 2) hz
       simp only [one_pow] at h2
       exact h2

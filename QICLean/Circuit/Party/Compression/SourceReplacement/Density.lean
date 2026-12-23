@@ -164,17 +164,6 @@ theorem sourceReplacedDensity_piecewise (w : SourceCircuit X Y) (S : Finset w.so
     simp [h', Finset.piecewise_eq_of_notMem _ _ _ hi, exactSourceMatrix]
     rfl
 
-omit [Fintype P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
-  [∀ p, DecidableEq (Y p)] in
-/-- The slots of the positions of a set of slots, enumerated along all positions, are that set.
--/
-private theorem selectedPartialSlots_map_allSourceSlotEquiv (w : SourceCircuit X Y)
-    (S : Finset (Fin (partialSlots (fun _ ↦ true) w).length)) :
-    selectedPartialSlots (fun _ ↦ true) w (S.map (allSourceSlotEquiv w).toEmbedding) = S := by
-  ext i
-  rw [mem_selectedPartialSlots, ← allSourceSlotEquiv_apply, Finset.mem_map_equiv,
-    Equiv.symm_apply_apply]
-
 open Classical in
 /-- **The corrected-subset identity**: the density with corrected source operators differs from
 the density of the circuit by the sum of the corrected terms of the nonempty sets of positions;

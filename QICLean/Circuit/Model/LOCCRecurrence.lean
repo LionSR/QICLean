@@ -445,6 +445,28 @@ private noncomputable def postselectedLocalFilter {A B : Type}
       ((none : Option A), (none : Option B))
   decSucc := inferInstance
 
+private theorem succMap_onsite {A B Aout Bout : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
+    (KA : KrausFamily A Aout) (KB : KrausFamily B Bout)
+    (hTP : (Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).Forall KrausGate.ev KrausFamily.IsTP)
+    (i : KA.Index) (j : KB.Index)
+    (dec : DecidablePred fun q : (Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).Index ↦
+      bipartiteOnsiteIndexEquiv KA KB q.1 = (i, j)) (ρ : Matrix (A × B) (A × B) ℂ) :
+    (PostselectedCircuit.mk _ hTP
+      (fun q ↦ bipartiteOnsiteIndexEquiv KA KB q.1 = (i, j)) (decSucc := dec)).succMap ρ =
+      (KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ := by
+  classical
+  rw [PostselectedCircuit.succMap, Finset.sum_filter]
+  refine (sum_bipartiteOnsiteLayer_index KA KB _ (fun a b ↦ if (a, b) = (i, j) then
+    (KA.op a ⊗ₖ KB.op b) * ρ * (KA.op a ⊗ₖ KB.op b)ᴴ else 0) fun q ↦ ?_).trans ?_
+  · by_cases h : bipartiteOnsiteIndexEquiv KA KB q.1 = (i, j)
+    · rw [ite_eq_left h, ite_eq_left h, PostselectedCircuit.branchMap,
+        PostselectedCircuit.branchOp, partyKraus_bipartiteOnsiteLayer_false,
+        partyKraus_bipartiteOnsiteLayer_true]
+    · rw [ite_eq_right h, ite_eq_right h]
+  · rw [← Fintype.sum_prod_type', Fintype.sum_ite_eq']
+
 private theorem succMap_postselectedLocalFilter {A B : Type}
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (K_A : Matrix (Fin 2) A ℂ) (K_B : Matrix (Fin 2) B ℂ)
@@ -452,49 +474,15 @@ private theorem succMap_postselectedLocalFilter {A B : Type}
     (postselectedLocalFilter K_A K_B).succMap ρ =
       (((filterScale K_A) ^ 2 * (filterScale K_B) ^ 2 : ℝ) : ℂ) •
         ((K_A ⊗ₖ K_B) * ρ * (K_A ⊗ₖ K_B)ᴴ) := by
-  let e : (bipartiteOnsiteLayer (localFilterKrausFamily K_A)
-      (localFilterKrausFamily K_B)).Index ≃ Option A × Option B :=
-    bipartiteOnsiteIndexEquiv (localFilterKrausFamily K_A) (localFilterKrausFamily K_B)
-  let q0 : (postselectedLocalFilter K_A K_B).circuit.Index := ⟨e.symm (none, none), ()⟩
-  rw [PostselectedCircuit.succMap, Finset.sum_filter, Finset.sum_eq_single q0]
-  · have hsucc : (postselectedLocalFilter K_A K_B).succ q0 := by
-      change e (e.symm (none, none)) = (none, none)
-      rw [Equiv.apply_symm_apply]
-    simp only [hsucc, ↓reduceIte]
-    have hA : ((postselectedLocalFilter K_A K_B).circuit.partyKraus KrausGate.ev q0 false :
-        Matrix (Fin 2) A ℂ) = (filterScale K_A : ℂ) • K_A := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer (localFilterKrausFamily K_A)
-          (localFilterKrausFamily K_B)).siteKraus KrausGate.ev (e.symm (none, none)) false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      change (localFilterKrausFamily K_A).op (e (e.symm (none, none))).1 = _
-      simp only [Equiv.apply_symm_apply]
-    have hB : ((postselectedLocalFilter K_A K_B).circuit.partyKraus KrausGate.ev q0 true :
-        Matrix (Fin 2) B ℂ) = (filterScale K_B : ℂ) • K_B := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer (localFilterKrausFamily K_A)
-          (localFilterKrausFamily K_B)).siteKraus KrausGate.ev (e.symm (none, none)) true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      change (localFilterKrausFamily K_B).op (e (e.symm (none, none))).2 = _
-      simp only [Equiv.apply_symm_apply]
-    simp only [PostselectedCircuit.branchMap, PostselectedCircuit.branchOp, hA, hB,
-      Matrix.smul_kronecker, Matrix.kronecker_smul, Matrix.conjTranspose_smul, Complex.star_def,
-      map_mul, Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-    congr 1
-    push_cast
-    ring
-  · rintro ⟨i, u⟩ _ hne
-    have hnot : ¬ (postselectedLocalFilter K_A K_B).succ ⟨i, u⟩ := by
-      intro h
-      apply hne
-      have hi : i = e.symm (none, none) := by
-        apply e.injective
-        rw [Equiv.apply_symm_apply]
-        exact h
-      cases u
-      exact Sigma.ext hi HEq.rfl
-    simp only [hnot, ↓reduceIte]
-  · simp
+  refine (succMap_onsite (localFilterKrausFamily K_A) (localFilterKrausFamily K_B)
+    (postselectedLocalFilter K_A K_B).isTP none none _ ρ).trans ?_
+  change (((filterScale K_A : ℂ) • K_A) ⊗ₖ ((filterScale K_B : ℂ) • K_B)) * ρ *
+    (((filterScale K_A : ℂ) • K_A) ⊗ₖ ((filterScale K_B : ℂ) • K_B))ᴴ = _
+  simp only [Matrix.smul_kronecker, Matrix.kronecker_smul, Matrix.conjTranspose_smul,
+    Complex.star_def, map_mul, Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  congr 1
+  push_cast
+  ring
 
 private noncomputable abbrev twirlAliceKraus : KrausFamily (Fin 2) (Fin 2) where
   Index := Fin 3 × Fin 4
@@ -691,44 +679,9 @@ private def postselectedEvenParity :
 private theorem succMap_postselectedEvenParity
     (σ : Matrix ((Fin 2 → Fin 2) × (Fin 2 → Fin 2)) ((Fin 2 → Fin 2) × (Fin 2 → Fin 2)) ℂ) :
     postselectedEvenParity.succMap σ = evenParityFilter.map σ := by
-  let e : (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily).Index ≃ Bool × Bool :=
-    bipartiteOnsiteIndexEquiv parityKrausFamily parityKrausFamily
-  let q0 : postselectedEvenParity.circuit.Index := ⟨e.symm (true, true), ()⟩
-  rw [PostselectedCircuit.succMap, Finset.sum_filter, Finset.sum_eq_single q0]
-  · have hsucc : postselectedEvenParity.succ q0 := by
-      change e (e.symm (true, true)) = (true, true)
-      rw [Equiv.apply_symm_apply]
-    simp only [hsucc, ↓reduceIte]
-    have hA : (postselectedEvenParity.circuit.partyKraus KrausGate.ev q0 false :
-        Matrix (Fin 2) (Fin 2 → Fin 2) ℂ) = evenParityLocal := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily).siteKraus
-          KrausGate.ev (e.symm (true, true)) false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      change parityKrausFamily.op (e (e.symm (true, true))).1 = _
-      simp only [Equiv.apply_symm_apply]
-    have hB : (postselectedEvenParity.circuit.partyKraus KrausGate.ev q0 true :
-        Matrix (Fin 2) (Fin 2 → Fin 2) ℂ) = evenParityLocal := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily).siteKraus
-          KrausGate.ev (e.symm (true, true)) true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      change parityKrausFamily.op (e (e.symm (true, true))).2 = _
-      simp only [Equiv.apply_symm_apply]
-    simp [PostselectedCircuit.branchMap, PostselectedCircuit.branchOp, hA, hB, evenParityFilter,
-      SeparableOperation.map_single]
-  · rintro ⟨i, u⟩ _ hne
-    have hnot : ¬ postselectedEvenParity.succ ⟨i, u⟩ := by
-      intro h
-      apply hne
-      have hi : i = e.symm (true, true) := by
-        apply e.injective
-        rw [Equiv.apply_symm_apply]
-        exact h
-      cases u
-      exact Sigma.ext hi HEq.rfl
-    simp only [hnot, ↓reduceIte]
-  · simp
+  refine (succMap_onsite parityKrausFamily parityKrausFamily
+    postselectedEvenParity.isTP true true _ σ).trans ?_
+  rw [evenParityFilter, SeparableOperation.map_single]
 
 private noncomputable def postselectedRecurrenceStep :
     PostselectedCircuit (Fin 2 → Fin 2) (Fin 2 → Fin 2) (Fin 2) (Fin 2) :=

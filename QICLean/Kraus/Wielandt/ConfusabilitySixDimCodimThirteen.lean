@@ -65,45 +65,6 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Auxiliary Type II bottom-row and duality lemmas -/
 
-private lemma bot_zero_of_typeII_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
-    (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩)
-    (hQ'X : Q' * X = 0) :
-    ∀ a : Fin 3, ∀ j : Fin 6, (Uoutᴴ * X * (Sin⁻¹)ᴴ) ⟨a.val + 3, by omega⟩ j = 0 := by
-  have hUX : ∀ a : Fin 3, ∀ k : Fin 6, (Uoutᴴ * X) ⟨a.val + 3, by omega⟩ k = 0 := fun a k ↦ by
-    have h1 : (Uoutᴴ * X) ⟨a.val + 3, by omega⟩ k =
-        dotProduct (star (Uout.col ⟨a.val + 3, by omega⟩)) (X.col k) := by
-      simp [Matrix.mul_apply, dotProduct, col_apply]
-    rw [h1, ← hUbot a, star_mulVec, hQ'h, ← dotProduct_mulVec,
-      show Q' *ᵥ X.col k = 0 by rw [← col_mul_eq_mulVec_col, hQ'X]; rfl, dotProduct_zero]
-  intro a j
-  rw [Matrix.mul_apply]
-  exact Finset.sum_eq_zero fun k _ ↦ by rw [hUX a k, zero_mul]
-
-private lemma finrank_orth_inf_range_rectTwoSidedMul_t2 {ι : Type*} (K : ι → Mat6)
-    {P' PC : Mat6} (hP'h : P'ᴴ = P') (hP'3 : P'.rank = 3)
-    (hPCh : PCᴴ = PC) (hPC3 : PC.rank = 3) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
-        LinearMap.range (rectTwoSidedMul P' PC) : Submodule ℂ Mat6) +
-      Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' PC)) = 9 := by
-  have hsum := finrank_map_add_finrank_inf_range_eq (conjKrausSpan K) P' PC
-  dsimp only at hsum
-  rw [hPCh, mulLeft_comp_mulRight_eq_rectTwoSidedMul PC P',
-    mulLeft_comp_mulRight_eq_rectTwoSidedMul P' PC, hP'3, hPC3] at hsum
-  have hconj : Module.finrank ℂ ((conjKrausSpan K).map (rectTwoSidedMul PC P')) =
-      Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' PC)) :=
-    finrank_eq_of_conjTranspose_iff
-      (fun N hN ↦ by
-        rcases hN with ⟨A, hA, rfl⟩
-        exact ⟨Aᴴ, (mem_conjKrausSpan_iff K Aᴴ).mpr (by simpa using hA), by
-          change PC * Aᴴ * P' = (P' * A * PC)ᴴ
-          simp [conjTranspose_mul, hP'h, hPCh, mul_assoc]⟩)
-      (fun M hM ↦ by
-        rcases hM with ⟨B, hB, rfl⟩
-        exact ⟨Bᴴ, (mem_conjKrausSpan_iff K B).mp hB, by
-          change P' * Bᴴ * PC = (PC * B * P')ᴴ
-          simp [conjTranspose_mul, hP'h, hPCh, mul_assoc]⟩)
-  omega
-
 /-! ### Type II pencil slice identification -/
 
 private theorem typeII_coordinate_annihilation_iff {Q' Uout Sin X : Mat6}
@@ -116,7 +77,7 @@ private theorem typeII_coordinate_annihilation_iff {Q' Uout Sin X : Mat6}
     Y * Eᴴ = 0 ↔ topHalf36 Y ∈ LinearMap.range (typeIISliceLin u v) := by
   intro E Y
   have hbot (a : Fin 3) (j : Fin 6) : Y ⟨a.val + 3, by omega⟩ j = 0 :=
-    bot_zero_of_typeII_coord (Sin := Sin) hQ'h hUbot hQ'X a j
+    bot_zero_of_typeI_coord (Sin := Sin) hQ'h hUbot hQ'X a j
   have hΦY (a : Fin 3) (j : Fin 6) :
       topHalf36 Y a j = Y ⟨a.val, by omega⟩ j := rfl
   have hYE_entry : ∀ i j : Fin 6, (Y * Eᴴ) i j =
@@ -223,7 +184,7 @@ theorem typeIIPencil_slice_finrank {ι : Type*} [Fintype ι]
   have hΦ_rank : ∀ X : Mat6, Q' * X = 0 → (Φ X).rank = X.rank := fun X hQ'X ↦ by
     change (topHalf36 (Uoutᴴ * (X * (Sin⁻¹)ᴴ))).rank = X.rank
     rw [← Matrix.mul_assoc,
-      rank_topHalf36_of_bot_eq_zero (bot_zero_of_typeII_coord hQ'h hUbot hQ'X),
+      rank_topHalf36_of_bot_eq_zero (bot_zero_of_typeI_coord hQ'h hUbot hQ'X),
       rank_mul_of_isUnit hUhd hSihd]
   have hΦ_inj : ∀ X₁ X₂ : Mat6, Q' * X₁ = 0 → Q' * X₂ = 0 → Φ X₁ = Φ X₂ → X₁ = X₂ := by
     intro X₁ X₂ h1 h2 hEq
@@ -453,7 +414,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_thirteen_of_eq_six
       s0_block_filtration_exact_of_eq_six_of_fourteen_le_codim K hPI hW14
         hZCW hZC3 hC hCne hCZC hPCh hPCidem hPCrange hP₂Ch hP₂Cidem hP₂Crange
         hP'h hP'idem hCrange.symm
-    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_t2 K hP'h hP'3 hPCh hPC3
+    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hPCh hPC3
     have hdim := hslice_dim u v huv PC hPCh hPCidem hPCrange
     rw [h1Q'] at hdim
     change Module.finrank ℂ (VP ⊓ LinearMap.range (typeIISliceLin u v) : Submodule ℂ Mat36) =
@@ -576,7 +537,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
       rw [← Matrix.finrank_range_mulVecLin, hP₁range]
       omega
     have hdim := hslice_dim 0 1 (Or.inr one_ne_zero) P₁ hP₁h hP₁idem (by simpa using hP₁range)
-    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_t2 K hP'h hP'3 hP₁h hP₁3
+    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hP₁h hP₁3
     have hrn := finrank_map_add_inf_ker (wordSpan K 1) (rectTwoSidedMul P' P₁)
     change Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' P₁)) + Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (rectTwoSidedMul P' P₁) : Submodule ℂ Mat6) =
@@ -601,7 +562,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
         LinearMap.ker (star (0 : ℂ) • C₁ - star (1 : ℂ) • C₂).mulVecLin := by
       rw [hP₂range]; ext v; simp [LinearMap.mem_ker]
     have hdim := hslice_dim 1 0 (Or.inl one_ne_zero) P₂ hP₂h hP₂idem hker_neg
-    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_t2 K hP'h hP'3 hP₂h hP₂3
+    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hP₂h hP₂3
     have hrn := finrank_map_add_inf_ker (wordSpan K 1) (rectTwoSidedMul P' P₂)
     change Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' P₂)) + Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (rectTwoSidedMul P' P₂) : Submodule ℂ Mat6) =
@@ -638,7 +599,7 @@ theorem not_both_s0_eq_seven_of_typeII_pair_of_dMinus_eq_three
     obtain ⟨_, hS₁₁le6, _, _, _, _, _, _, _, _, _, _⟩ :=
       finrank_zeroDiagBlock_bounds_of_succShot_eq_six_of_twelve_le_krausRank K hPI hr hcap
         hZCW hZC3 hC hCne hCZC hPCh hPCidem hPCrange hP'h hP'idem hCrange.symm
-    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_t2 K hP'h hP'3 hPCh hPC3
+    have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hPCh hPC3
     have hdim := hslice_dim s 1 (Or.inr one_ne_zero) PC hPCh hPCidem hPCrange
     change Module.finrank ℂ (VP ⊓ LinearMap.range (typeIISliceLin s 1) : Submodule ℂ Mat36) =
       Module.finrank ℂ (V ⊓ LinearMap.range (rectTwoSidedMul P' PC) : Submodule ℂ Mat6) at hdim

@@ -8,6 +8,7 @@ import QICLean.Analysis.Support.Power
 import QICLean.Analysis.Resolvent.Defect
 import QICLean.Algebra.PartialTrace
 import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The scalar function of the conditional skew estimate
@@ -151,24 +152,13 @@ end Lifts
 
 section Support
 
-theorem suppPowFun_zero_add_ker (t : ℝ) :
-    suppPowFun 0 t + (if t = 0 then 1 else 0) = 1 := by
-  unfold suppPowFun; split_ifs <;> simp
-
-theorem ker_mul_id (t : ℝ) : (if t = 0 then (1 : ℂ) else 0) * (t : ℂ) = 0 := by
-  split_ifs with h <;> simp [h]
-
-theorem dotProduct_mulVec_eq_trace' {n : Type*} [Fintype n] (M : Matrix n n ℂ) (v : n → ℂ) :
-    star v ⬝ᵥ (M *ᵥ v) = (M * vecMulVec v (star v)).trace := by
-  rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
-
 omit [DecidableEq P₀] [DecidableEq P₁] in
 /-- A Hermitian projection `K` on `P` with `tr (ρ_P K) = 0` annihilates `θ`. -/
 theorem liftP_mulVec_eq_zero (θ : (P₀ × P₁) × ((X × U) × F) → ℂ)
     {K : Matrix (P₀ × P₁) (P₀ × P₁) ℂ} (hK : Kᴴ = K) (hKK : K * K = K)
     (htr : (margP θ * K).trace = 0) : liftP K *ᵥ θ = 0 := by
   rw [← dotProduct_star_self_eq_zero, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec,
-    conjTranspose_liftP, hK, liftP_mul, hKK, dotProduct_mulVec_eq_trace', trace_mul_comm, liftP,
+    conjTranspose_liftP, hK, liftP_mul, hKK, ← trace_mul_vecMulVec_star, trace_mul_comm, liftP,
     ← trace_partialTraceRight_mul]
   exact htr
 
@@ -178,7 +168,7 @@ theorem liftY_mulVec_eq_zero (θ : (P₀ × P₁) × ((X × U) × F) → ℂ)
     {K : Matrix (X × U) (X × U) ℂ} (hK : Kᴴ = K) (hKK : K * K = K)
     (htr : (margY θ * K).trace = 0) : liftY (P₀ := P₀) (P₁ := P₁) (F := F) K *ᵥ θ = 0 := by
   rw [← dotProduct_star_self_eq_zero, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec,
-    conjTranspose_liftY, hK, liftY_mul, hKK, dotProduct_mulVec_eq_trace', trace_mul_comm, liftY,
+    conjTranspose_liftY, hK, liftY_mul, hKK, ← trace_mul_vecMulVec_star, trace_mul_comm, liftY,
     ← trace_partialTraceLeft_mul, ← trace_partialTraceRight_mul]
   exact htr
 

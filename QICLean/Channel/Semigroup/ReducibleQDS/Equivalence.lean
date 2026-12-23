@@ -36,7 +36,7 @@ theorem isReducibleQDS_iff_generator_preserves_compression
   · -- Reducible → nontrivial invariant P at generator level
     intro ⟨P, hP_nt, hT⟩
     exact ⟨P, hP_nt,
-      generatorPreservesCompression_of_semigroupPreservesCompression hP_nt.1 hT⟩
+      generatorPreservesCompression_of_semigroupPreservesCompression hT⟩
   · -- Nontrivial invariant P at generator level → reducible
     intro ⟨P, hP_nt, hgen⟩
     exact ⟨P, hP_nt,

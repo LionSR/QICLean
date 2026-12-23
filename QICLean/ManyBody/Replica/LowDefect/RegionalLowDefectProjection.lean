@@ -37,13 +37,6 @@ variable (β : V → Type u) (C R : Type u)
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
-local instance regionalLowDefectProjection_decidableEqGlobalPhysical :
-    DecidableEq ((v : V) → β v) := Fintype.decidablePiFintype
-
-local instance regionalLowDefectProjection_decidableEqGlobalConfig (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β C) R)) :=
-  Fintype.decidablePiFintype
-
 /-- The global physical/auxiliary coordinate equivalence carries joint
 copy symmetry to symmetry of the original full configuration. Source:
 `07-comparators.tex`, lines 80--110 and 421--456. -/
@@ -70,13 +63,6 @@ variable {V : Type u} [Fintype V] [DecidableEq V]
 variable (β : V → Type u) (C R : Type u)
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
-
-local instance regionalLowDefectProjection_decidableEqPhysical :
-    DecidableEq ((v : V) → β v) := Fintype.decidablePiFintype
-
-local instance regionalLowDefectProjection_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β C) R)) :=
-  Fintype.decidablePiFintype
 
 /-- The common actual low-defect projection on the original site family.
 Its definition contains no regional cut or metric. Source:

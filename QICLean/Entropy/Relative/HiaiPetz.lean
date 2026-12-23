@@ -607,7 +607,7 @@ spectral pinching channel `T_n = spectralPinch hσn` of `σ^{⊗n}`,
 Wolf, Theorem "Hiai–Petz", Equation (8.46),
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 597–621. -/
 theorem hiai_petz {ρ σ : Matrix m m ℂ}
-    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.PosSemidef) (_hσ1 : σ.trace = 1)
+    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.PosSemidef)
     (hsupp : ∀ v : m → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) (n : ℕ) :
     let ρn := piKronecker (fun _ : Fin n ↦ ρ)
     let σn := piKronecker (fun _ : Fin n ↦ σ)
@@ -650,7 +650,7 @@ theorem hiai_petz {ρ σ : Matrix m m ℂ}
 Wolf, Equation (8.49), `Notes/WolfNoteTexSource/ch08_distance_measures.tex`,
 lines 623–626. -/
 theorem tendsto_hiai_petz {ρ σ : Matrix m m ℂ}
-    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.PosSemidef) (hσ1 : σ.trace = 1)
+    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.PosSemidef)
     (hsupp : ∀ v : m → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) :
     Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ *
       quantumRelativeEntropy
@@ -670,7 +670,7 @@ theorem tendsto_hiai_petz {ρ σ : Matrix m m ℂ}
         (Fintype.card m : ℝ) * (Real.log ((n : ℝ) + 1) / (n : ℝ)))
       atTop (𝓝 (quantumRelativeEntropy ρ σ)) := by
     simpa using tendsto_const_nhds.sub (hlog_div.const_mul (Fintype.card m : ℝ))
-  have hhp := fun n ↦ hiai_petz hρ hρ1 hσ hσ1 hsupp n
+  have hhp := fun n ↦ hiai_petz hρ hρ1 hσ hsupp n
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
   · filter_upwards [eventually_ge_atTop 1] with n hn
     have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (by omega))

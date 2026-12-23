@@ -196,12 +196,6 @@ theorem ofSlots_cons (r : PairSource P) (R : SourceInventory P) (B : SlotBases (
   simp [ofSlots, List.ofFn_succ, SlotBases.tail]
 
 omit [Fintype P] [DecidableEq P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] in
-/-- The inventory is its own slots. -/
-theorem ofSlots_bases (R : SourceInventory P) :
-    ofSlots R R.bases (fun i ↦ (R.get i).vector) = R :=
-  (congrArg List.ofFn (funext fun _ ↦ rfl)).trans (List.ofFn_get R)
-
-omit [Fintype P] [DecidableEq P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] in
 /-- Normalized vectors give a normalized source inventory. -/
 theorem isNormalized_ofSlots (R : SourceInventory P) (B : SlotBases R.length)
     (η : ∀ i, EuclideanSpace ℂ (B.left i × B.right i)) (hη : ∀ i, ‖η i‖ = 1) :

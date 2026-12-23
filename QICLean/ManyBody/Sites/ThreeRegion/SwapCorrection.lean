@@ -250,7 +250,6 @@ abbrev threeCutEquiv₂ : Config X × Config X ≃
 
 -- Two copies of the configurations `((x, y), z)` of three regions form a fourfold product of
 -- function types; synthesizing their decidable equality exceeds the default instance size.
-set_option synthInstance.maxSize 512 in
 /-- The buffer correction `D_U` of splitting data on two copies of the system
 (`eq:exchange-buffer-correction`). It acts on the two copies of `U = Bᶜ` alone.
 

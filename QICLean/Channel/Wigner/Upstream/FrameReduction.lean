@@ -13,7 +13,7 @@ This module is adapted from
 `zblore/csd-lean4` at commit
 `55ac6758832291c8b0fb94d78e10dc47b1cb8a06`, under the Apache License 2.0.
 The upstream single source file was split mechanically at semantic section
-boundaries, preserving declaration order, to satisfy TNLean's module-size policy.
+boundaries, preserving declaration order, to satisfy the module-size policy.
 Ordinary imports and public declarations replace the upstream module-system commands.
 Further adaptations are limited to formatting, explicit qualification, documentation, and
 style-linter compliance. Declaration order, theorem statements, and proof structure are
@@ -33,7 +33,8 @@ projective point coincides with itself. Reduces to `transProbVec_self` on the
 (nonzero) canonical representative via `transProb_mk`. -/
 lemma transProb_self (p : ℙ ℂ E) : transProb p p = 1 := by
   conv_lhs => rw [← p.mk_rep]
-  rw [transProb_mk p.rep_nonzero p.rep_nonzero, transProbVec_self p.rep_nonzero]
+  rw [transProb_mk p.rep_ne_zero p.rep_ne_zero, transProbVec_self
+    p.rep_ne_zero]
 
 /-! ## The transition-probability-preserving predicate -/
 
@@ -140,7 +141,7 @@ injective, so the image ray does not depend on representative choice up to the
 scaling `conjVec_smul` absorbs). -/
 noncomputable def conjProj (p : ℙ ℂ (EuclideanSpace ℂ (Fin N))) :
     ℙ ℂ (EuclideanSpace ℂ (Fin N)) :=
-  Projectivization.mk ℂ (conjVec p.rep) (conjVec_ne_zero p.rep_nonzero)
+  Projectivization.mk ℂ (conjVec p.rep) (conjVec_ne_zero p.rep_ne_zero)
 
 /-- **HEADLINE (antiunitary witness).** `conjProj` is `TransProbPreserving`.
 Reduce both image rays to `mk (conjVec ·.rep)` via `transProb_mk`, then apply
@@ -155,7 +156,8 @@ theorem conjProj_transProbPreserving :
   intro p q
   change transProb (Projectivization.mk ℂ (conjVec p.rep) _)
       (Projectivization.mk ℂ (conjVec q.rep) _) = transProb p q
-  rw [transProb_mk (conjVec_ne_zero p.rep_nonzero) (conjVec_ne_zero q.rep_nonzero),
+  rw [transProb_mk (conjVec_ne_zero p.rep_ne_zero)
+    (conjVec_ne_zero q.rep_ne_zero),
       conjVec_transProbVec]
   rfl
 
@@ -170,7 +172,7 @@ lemma conjProj_mk {v : EuclideanSpace ℂ (Fin N)} (hv : v ≠ 0) :
       = Projectivization.mk ℂ (conjVec v) (conjVec_ne_zero hv) := by
   unfold conjProj
   obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' ℂ (Projectivization.mk ℂ v hv).rep v
-    (Projectivization.rep_nonzero _) hv).mp (Projectivization.mk_rep _)
+    (Projectivization.rep_ne_zero _) hv).mp (Projectivization.mk_rep _)
   refine (Projectivization.mk_eq_mk_iff' ℂ _ _ _ _).mpr ⟨(starRingEnd ℂ) a, ?_⟩
   rw [← ha, conjVec_smul]
 
@@ -284,7 +286,7 @@ lemma imageVec_scalar_ne_zero
     (_hf : TransProbPreserving f)
     (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N))) (i : Fin N) :
     ((‖(f (srcPoint b i)).rep‖⁻¹ : ℝ) : ℂ) ≠ 0 := by
-  have hne : (f (srcPoint b i)).rep ≠ 0 := (f (srcPoint b i)).rep_nonzero
+  have hne : (f (srcPoint b i)).rep ≠ 0 := (f (srcPoint b i)).rep_ne_zero
   have hpos : (0 : ℝ) < ‖(f (srcPoint b i)).rep‖ := norm_pos_iff.mpr hne
   exact_mod_cast (ne_of_gt (inv_pos.mpr hpos))
 
@@ -294,7 +296,8 @@ lemma imageVec_ne_zero
     (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N))) (i : Fin N) :
     imageVec hf b i ≠ 0 := by
   unfold imageVec
-  exact smul_ne_zero (imageVec_scalar_ne_zero hf b i) (f (srcPoint b i)).rep_nonzero
+  exact smul_ne_zero (imageVec_scalar_ne_zero hf b i)
+    (f (srcPoint b i)).rep_ne_zero
 
 /-- `imageVec` has unit norm: the reciprocal-norm scaling normalises the rep. -/
 lemma imageVec_norm
@@ -302,7 +305,7 @@ lemma imageVec_norm
     (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N))) (i : Fin N) :
     ‖imageVec hf b i‖ = 1 := by
   have hpos : (0 : ℝ) < ‖(f (srcPoint b i)).rep‖ :=
-    norm_pos_iff.mpr (f (srcPoint b i)).rep_nonzero
+    norm_pos_iff.mpr (f (srcPoint b i)).rep_ne_zero
   unfold imageVec
   rw [norm_smul, Complex.norm_real, norm_inv, Real.norm_eq_abs,
       abs_of_pos hpos, inv_mul_cancel₀ (ne_of_gt hpos)]
@@ -374,7 +377,7 @@ lemma mk_imageOrthonormalBasis
   -- mk (imageONB i) = mk (imageVec i) = mk ((f (srcPoint i)).rep) = f (srcPoint i).
   -- `mk` is proof-irrelevant in the nonzero hypothesis, so the dependent proof
   -- argument is immaterial; chain three `mk` equalities.
-  have hrep_ne : (f (srcPoint b i)).rep ≠ 0 := (f (srcPoint b i)).rep_nonzero
+  have hrep_ne : (f (srcPoint b i)).rep ≠ 0 := (f (srcPoint b i)).rep_ne_zero
   have h1 : Projectivization.mk ℂ (imageOrthonormalBasis hf b i)
         ((imageOrthonormalBasis_apply hf b i).symm ▸ imageVec_ne_zero hf b i)
       = Projectivization.mk ℂ (imageVec hf b i) (imageVec_ne_zero hf b i) := by
@@ -484,9 +487,11 @@ to `mk` of their canonical reps, push `projMap` through `projMap_mk`, collapse t
 lemma transProb_projMap (e : E ≃ₗᵢ[ℂ] E) (p q : ℙ ℂ E) :
     transProb (projMap e p) (projMap e q) = transProb p q := by
   conv_lhs => rw [← p.mk_rep, ← q.mk_rep]
-  rw [projMap_mk e p.rep p.rep_nonzero, projMap_mk e q.rep q.rep_nonzero,
+  rw [projMap_mk e p.rep p.rep_ne_zero, projMap_mk e q.rep
+    q.rep_ne_zero,
       transProb_mk]
-  conv_rhs => rw [← p.mk_rep, ← q.mk_rep, transProb_mk p.rep_nonzero q.rep_nonzero]
+  conv_rhs => rw [← p.mk_rep, ← q.mk_rep, transProb_mk p.rep_ne_zero
+    q.rep_ne_zero]
   exact transProbVec_linearIsometryEquiv e p.rep q.rep
 
 /-- **`projMap e` is `TransProbPreserving`.** Immediate from `transProb_projMap`.
@@ -620,7 +625,7 @@ theorem reducedMap_coord_modulus
   have hgp_coord : transProb gp (srcPoint b i)
       = ‖b.repr gp.rep i‖ ^ 2 / ‖gp.rep‖ ^ 2 := by
     conv_lhs => rw [← Projectivization.mk_rep gp]
-    exact transProb_srcPoint b gp.rep_nonzero i
+    exact transProb_srcPoint b gp.rep_ne_zero i
   rw [← hgp_coord, key]
 
 end Projectivization

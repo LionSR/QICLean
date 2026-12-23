@@ -16,6 +16,7 @@ import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.Data.NNRat.Floor
 import Mathlib.NumberTheory.Height.NumberField
 import Mathlib.Data.Nat.Log
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 
 /-!

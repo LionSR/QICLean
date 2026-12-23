@@ -50,11 +50,6 @@ local notation "Mat63" => Matrix (Fin 6) (Fin 3) ℂ
 
 /-! ### Auxiliary injectivity and vector-action lemmas -/
 
-private lemma exists_mulVec_ne_zero_fsp {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : ∃ x : Fin n → ℂ, M *ᵥ x ≠ 0 := by
-  by_contra hall; push Not at hall; exact hM <| Matrix.ext fun i j ↦ by
-    simpa [mulVec_single_one] using congrFun (hall (Pi.single j 1)) i
-
 private lemma inj_of_rank_eq_three_fsp {A : Mat63} (hA : A.rank = 3) :
     Function.Injective A.mulVecLin := by
   rw [← LinearMap.ker_eq_bot]; refine Submodule.finrank_eq_zero.mp ?_
@@ -155,7 +150,7 @@ theorem five_le_finrank_mul_rankTwo_pair_of_fullSpan_six_three
       (LinearMap.snd ℂ Ksub Ksub).comp (LinearMap.ker Ψ).subtype
     have hmul_zero : ∀ (A : Mat63) (M : Mat3), A ∈ Ksub → M ≠ 0 → A * M = 0 → A = 0 :=
       fun A M hA hMne hAM ↦ by
-        by_contra hAne; obtain ⟨v, hv⟩ := exists_mulVec_ne_zero_fsp hMne
+        by_contra hAne; obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hMne
         exact hv (inj_of_rank_eq_three_fsp (hKrank A hA hAne) (by
           rw [LinearMap.map_zero, mulVecLin_apply, mulVec_mulVec, hAM, zero_mulVec]))
     have hπ₁_inj : Function.Injective π₁ :=
@@ -507,7 +502,7 @@ private lemma ten_le_finrank_product_of_four_dimensional_evaluation_span
       (by rintro _ ⟨⟨M, hM⟩, _, rfl⟩ hne; exact hUno1 M hM hne)
     rw [hPF2, hQx2] at h; omega
   obtain ⟨N₀, hN₀U, hN₀x₀⟩ := hexN₀
-  obtain ⟨x₁, hN₁x₁⟩ := exists_mulVec_ne_zero_fsp hN₁ne
+  obtain ⟨x₁, hN₁x₁⟩ := exists_mulVec_ne_zero hN₁ne
   have hP₀_ge6 := finrank_bilinear_matrix_span_ge_of_flag (U := Ksub) (L := U'₀) (R := ⊤)
     (by omega) (fun _ _ _ ↦ trivial) (fun A hA hAne v _ ↦ hKinj A hA hAne v) (x := ![x₀, x₁])
     fun i ↦ by
@@ -553,7 +548,7 @@ theorem ten_le_finrank_bilinear_matrix_span_of_fullSpan_six_three
   by_cases hK4 : 4 ≤ Module.finrank ℂ Ksub
   · obtain ⟨M₀, hM₀U, hM₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
       (show U' ≠ ⊥ from fun h0 ↦ by rw [h0, finrank_bot] at hU4; omega)
-    obtain ⟨x₀, hM₀x₀⟩ := exists_mulVec_ne_zero_fsp hM₀ne
+    obtain ⟨x₀, hM₀x₀⟩ := exists_mulVec_ne_zero hM₀ne
     let ev₀ : U' →ₗ[ℂ] (Fin 3 → ℂ) :=
       { toFun := fun M ↦ M.val *ᵥ x₀, map_add' := fun _ _ ↦ add_mulVec _ _ _,
         map_smul' := fun _ _ ↦ smul_mulVec _ _ _ }
@@ -563,7 +558,7 @@ theorem ten_le_finrank_bilinear_matrix_span_of_fullSpan_six_three
         (by rw [Module.finrank_pi, Fintype.card_fin])
       rw [h0, finrank_bot, add_zero] at hrn; omega
     obtain ⟨⟨M₁, hM₁U⟩, hM₁x₀, hM₁ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker₀_ne
-    obtain ⟨x₁, hM₁x₁⟩ := exists_mulVec_ne_zero_fsp (fun h0 ↦ hM₁ne (Subtype.ext h0))
+    obtain ⟨x₁, hM₁x₁⟩ := exists_mulVec_ne_zero (fun h0 ↦ hM₁ne (Subtype.ext h0))
     have hfl := finrank_bilinear_matrix_span_ge_of_flag (U := Ksub) (L := U') (R := ⊤) (by omega)
       (fun _ _ _ ↦ trivial) (fun A hA hAne v _ ↦ hKinj A hA hAne v) (x := ![x₀, x₁]) fun i ↦ by
       fin_cases i

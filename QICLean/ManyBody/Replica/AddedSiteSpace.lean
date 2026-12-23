@@ -39,5 +39,11 @@ instance (ι : F → Type u) (A : Type u) [∀ f, DecidableEq (ι f)] [Decidable
     (o : Option F) : DecidableEq (addedSiteSpace ι A o) := by
   cases o <;> dsimp [addedSiteSpace] <;> infer_instance
 
+/-- Equality of `k`-copy configurations with two added sites is decidable. It is stated
+separately because instance search inside larger products otherwise exceeds its size limit. -/
+instance [Fintype F] [DecidableEq F] (ι : F → Type u) (A B : Type u) [∀ f, DecidableEq (ι f)]
+    [DecidableEq A] [DecidableEq B] (k : ℕ) :
+    DecidableEq (Config k (addedSiteSpace (addedSiteSpace ι A) B)) :=
+  Fintype.decidablePiFintype
 
 end TensorPower

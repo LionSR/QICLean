@@ -177,7 +177,7 @@ theorem maxGenEigenspace_one_le_sq (A : Matrix n n ℂ) :
       (A.toLin' + (1 : Module.End ℂ (n → ℂ))) ^ k *
         (A.toLin' - (1 : Module.End ℂ (n → ℂ))) ^ k := by
     rw [hbase, hcomm.mul_pow]
-  rw [hid, Module.End.mul_apply]
+  rw [hid, mul_apply_eq_comp]
   have hk' : ((A.toLin' - (1 : Module.End ℂ (n → ℂ))) ^ k) x = 0 := by
     simpa only [one_smul] using hk
   rw [hk', map_zero]
@@ -186,7 +186,7 @@ theorem maxGenEigenspace_one_le_sq (A : Matrix n n ℂ) :
 root `1` of its characteristic polynomial. -/
 theorem rootMultiplicity_one_charpoly_le_sq (A : Matrix n n ℂ) :
     A.charpoly.rootMultiplicity 1 ≤ (A ^ 2).charpoly.rootMultiplicity 1 := by
-  rw [← Matrix.charpoly_toLin', ← Matrix.charpoly_toLin',
+  rw [← Matrix.charpoly_mulVecLin A, ← Matrix.charpoly_mulVecLin (A ^ 2),
     ← LinearMap.finrank_maxGenEigenspace_eq, ← LinearMap.finrank_maxGenEigenspace_eq]
   exact Submodule.finrank_mono (maxGenEigenspace_one_le_sq A)
 

@@ -604,7 +604,6 @@ theorem exists_tau_extension {S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)}
   refine ⟨g, ?_, ?_⟩
   · intro A
     obtain ⟨A, hA⟩ := A
-    have hAH := hS.conjTranspose_mem_tensorSubmodule hA
     have h1mem : hermPart1 A ∈ tensorSubmodule S n := hermPart1_mem_tensorSubmodule hS hA
     have h2mem : hermPart2 A ∈ tensorSubmodule S n := hermPart2_mem_tensorSubmodule hS hA
     have h1herm := hermPart1_isHermitian A

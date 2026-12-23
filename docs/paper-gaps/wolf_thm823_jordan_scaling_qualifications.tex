@@ -63,7 +63,7 @@ declarations:
 \leanid{Module.End.subperipheralMaxJordanDim},
 \leanid{Module.End.exists_mem_subperipheralSpectrum_maxGenEigenspaceIndex_eq}, and
 \leanid{Module.End.one_le_subperipheralMaxJordanDim} in
-\doclink{QICLean/Spectral/Radius/SubperipheralSpectrum.lean}.}
+\doclink{QICLean/Spectral/Radius/SubperipheralSpectrum}.}
 
 The equality in
 (\ref{eq:wolf_thm823_jordan_scaling_qualifications_empty_modulus}) does not
@@ -123,7 +123,7 @@ For $0<\mu\leq 1$ and $d_\mu-1\leq n$, the exact fixed-block consequence of
 Equation~(8.104) of Ref.~\cite{Wolf2012Quantum} is formalized as a two-sided
 estimate for one supplied Jordan block.\footnote{Formal declaration:
 \leanid{Matrix.l2_opNorm_jordanBlock_pow_polynomial_bounds} in
-\doclink{QICLean/Spectral/Jordan/BlockAsymptotics.lean}.}
+\doclink{QICLean/Spectral/Jordan/BlockAsymptotics}.}
 This result proves the scale in
 (\ref{eq:wolf_thm823_jordan_scaling_qualifications_asymptotic_scale}) for a
 single block. It does not extend that formula across the zero-modulus
@@ -163,7 +163,7 @@ nonempty family.\footnote{Formal declarations:
 \leanid{Matrix.l2_opNNNorm_blockDiagonal'},
 \leanid{Matrix.exists_l2_opNorm_blockDiagonal'_eq}, and
 \leanid{Matrix.l2_opNorm_blockDiagonal'_of_isEmpty} in
-\doclink{QICLean/Analysis/Norm/BlockDiagonalNorm.lean}.}
+\doclink{QICLean/Analysis/Norm/BlockDiagonalNorm}.}
 The comparison uses phase invariance, compression to leading principal
 submatrices, and eventual strict dominance of smaller moduli. These
 comparisons allow zero eigenvalues; strict comparison requires both block
@@ -172,7 +172,7 @@ declarations:
 \leanid{Matrix.l2_opNorm_jordanBlock_pow_phase},
 \leanid{Matrix.l2_opNorm_jordanBlock_pow_le_of_norm_eq}, and
 \leanid{Matrix.eventually_l2_opNorm_jordanBlock_pow_lt_of_norm_lt} in
-\doclink{QICLean/Spectral/Jordan/BlockComparison.lean}.}
+\doclink{QICLean/Spectral/Jordan/BlockComparison}.}
 
 For nonempty finite block data, a maximal-modulus, maximal-dimension block
 is obtained by two finite maximum selections. The finite intersection of
@@ -181,7 +181,7 @@ the blockwise eventual bounds proves the equality in
 including equal-modulus ties.\footnote{Formal declarations:
 \leanid{Matrix.exists_jordanBlock_maximal} and
 \leanid{Matrix.eventually_l2_opNorm_jordanBlockDirectSum_pow_eq} in
-\doclink{QICLean/Spectral/Jordan/BlockDirectSum.lean}.}
+\doclink{QICLean/Spectral/Jordan/BlockDirectSum}.}
 For positive maximal modulus at most one, the existing fixed-block theorem
 then gives explicit positive two-sided constants. The lower estimate holds
 from exponent $d-1$ onward; enlarging the upper constant covers all positive
@@ -190,14 +190,14 @@ exponents.\footnote{Formal declarations:
 \leanid{Matrix.eventually_l2_opNorm_jordanBlockDirectSum_pow_polynomial_bounds},
 \leanid{Matrix.exists_pos_eventually_jordanBlockDirectSum_pow_bounds}, and
 \leanid{Matrix.exists_pos_jordanBlockDirectSum_pow_le_polynomial} in
-\doclink{QICLean/Spectral/Jordan/BlockDirectSum.lean}.}
+\doclink{QICLean/Spectral/Jordan/BlockDirectSum}.}
 
 If the maximal modulus is zero, the explicit finite sum is instead zero
 from the largest block dimension onward. No assertion is made that its
 smaller positive powers vanish.\footnote{Formal declarations:
 \leanid{Matrix.jordanBlockDirectSum_zero_pow_eq_zero} and
 \leanid{Matrix.jordanBlockDirectSum_pow_eq_zero_of_maximal_zero} in
-\doclink{QICLean/Spectral/Jordan/BlockDirectSum.lean}.}
+\doclink{QICLean/Spectral/Jordan/BlockDirectSum}.}
 These results concern an actual sum of the defined Jordan blocks; they do
 not assume an arbitrary matrix has already been brought into that form.
 Constructing a Jordan decomposition of the channel and identifying its
@@ -230,7 +230,7 @@ Submultiplicativity gives the basis-level comparison
 This comparison is formalized for the chosen basis.\footnote{Formal
 declaration:
 \leanid{Matrix.l2_opNorm_pow_similarity_bounds} in
-\doclink{QICLean/Spectral/Jordan/Similarity.lean}.}
+\doclink{QICLean/Spectral/Jordan/Similarity}.}
 
 Equation~(8.108) of Ref.~\cite{Wolf2012Quantum} instead uses the infimum
 $\kappa_T$ over all Jordan changes of basis. This infimum is now defined over
@@ -243,7 +243,7 @@ infimum.\footnote{Formal declarations:
 \leanid{Matrix.jordanConditionNumber}, \leanid{Matrix.jordanConditionNumber_le},
 \leanid{Matrix.one_le_jordanConditionNumber}, and
 \leanid{Matrix.exists_jordanConditionFactor_lt} in
-\doclink{QICLean/Spectral/Jordan/ConditionNumber.lean}.}
+\doclink{QICLean/Spectral/Jordan/ConditionNumber}.}
 The empty matrix has condition number zero; lower-bound statements explicitly
 exclude that space.
 
@@ -266,7 +266,7 @@ are already assembled: the lower constant is the printed single-block
 constant divided by the chosen condition factor, and a positive upper
 constant works at every positive exponent.\footnote{Formal declaration:
 \leanid{Matrix.exists_pos_pow_similarity_jordanBlockDirectSum_bounds} in
-\doclink{QICLean/Spectral/Jordan/Similarity.lean}.}
+\doclink{QICLean/Spectral/Jordan/Similarity}.}
 This statement requires positive maximal modulus and supplied genuine Jordan
 blocks. It is not the unrestricted channel theorem.
 
@@ -292,7 +292,7 @@ It also obtains the condition factor
 These constructions and the norm calculation are formalized
 directly.\footnote{Formal declaration:
 \leanid{Matrix.PosDef.exists_sqrt_mul_unitary_diagonalization_of_detailedBalance}
-in \doclink{QICLean/Channel/TransferMatrix/DetailedBalance.lean}.}
+in \doclink{QICLean/Channel/TransferMatrix/DetailedBalance}.}
 The formal statement deliberately does not rename the chosen factor in
 (\ref{eq:wolf_thm823_jordan_scaling_qualifications_detailed_balance_factor})
 as $\kappa_T$.
@@ -332,7 +332,7 @@ now formalized:
           \leanid{Matrix.exists_jordanNormalForm},
           \leanid{Matrix.jordanConditionFactors_nonempty}, and
           \leanid{Matrix.one_le_jordanConditionNumber_of_nonempty} in
-          \doclink{QICLean/Spectral/Jordan/JordanBasis.lean}.}
+          \doclink{QICLean/Spectral/Jordan/JordanBasis}.}
     \item \emph{Uniqueness, norm invariance, and maximal block dimension:}
           computing the Weyr characteristic
           $\nu_X(\lambda,m)=\dim\ker((X-\lambda I)^m)
@@ -347,13 +347,13 @@ now formalized:
           $\max\{d_i:\lambda_i=\lambda\}$, identifying the intrinsic definition
           of $d_\mu$.\footnote{Formal declarations:
           \leanid{Module.End.subperipheralMaxJordanDim} in
-          \doclink{QICLean/Spectral/Radius/SubperipheralSpectrum.lean};
+          \doclink{QICLean/Spectral/Radius/SubperipheralSpectrum};
           \leanid{Matrix.jordanBlock_count_eq_of_similar},
           \leanid{Matrix.l2_opNorm_pow_eq_of_isJordanMatrix_similar},
           \leanid{Matrix.l2_opNorm_pow_jordanConditionNumber_bounds_of_isJordanMatrix},
           \leanid{Matrix.maxGenEigenspaceIndex_eq_sup_jordanBlock_dim}, and
           \leanid{Matrix.exists_diagonal_similarity_iff_forall_maxGenEigenspace_eq_eigenspace}
-          in \doclink{QICLean/Spectral/Jordan/JordanUniqueness.lean}.}
+          in \doclink{QICLean/Spectral/Jordan/JordanUniqueness}.}
     \item \emph{Channel theorems for positive trace-preserving maps:} in any
           normalized Jordan basis of $\widehat T$, removing the phase-weighted
           peripheral map $T_\phi=TT_\varphi$ zeroes precisely the peripheral
@@ -379,7 +379,7 @@ now formalized:
           \leanid{IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonalizable},
           and
           \leanid{IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonal_similarity}
-          in \doclink{QICLean/Channel/Peripheral/Asymptotic/JordanAsymptoticConvergence.lean}.}
+          in \doclink{QICLean/Channel/Peripheral/Asymptotic/JordanAsymptoticConvergence}.}
 \end{enumerate}
 
 \section{Verdict}

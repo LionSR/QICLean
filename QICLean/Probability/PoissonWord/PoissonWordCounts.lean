@@ -53,7 +53,7 @@ noncomputable def countFiberEquiv (n : ι → ℕ) :
   (Equiv.ofBijective
     (fun w : {w : Fin (∑ i, n i) → ι //
         (WordMultiplicity.countsFinsupp w : ι → ℕ) = n} ↦
-      (⟨⟨∑ i, n i, w.1⟩, w.2⟩ : countFiber n))
+      (⟨⟨∑ i, n i, w.val⟩, w.property⟩ : countFiber n))
     ⟨by
       intro w v h
       apply Subtype.ext

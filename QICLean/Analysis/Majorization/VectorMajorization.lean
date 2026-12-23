@@ -24,7 +24,7 @@ The orthostochastic characterization in clause 3 is in
 
 open Finset Matrix
 
-namespace TNLean
+namespace Majorization
 
 variable {d : ℕ}
 
@@ -293,4 +293,4 @@ theorem vectorMajorized_iff_sum_convex_le (x y : Fin d → ℝ) :
   obtain ⟨M, hM, rfl⟩ := h.exists_doublyStochastic
   exact sum_convex_le_of_doublyStochastic hM y hf
 
-end TNLean
+end Majorization

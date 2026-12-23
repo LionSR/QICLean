@@ -1022,50 +1022,23 @@ has trace two.
     floors are positive definite, hence invertible, and so is their product.
 \end{proof}
 
-\begin{lemma}[Conjugation by the splitting filter]
-    \label{lem:split_filter_conjugation}
-    \lean{Entropy.inner_cutOperator, Entropy.cutOperator_mul, Entropy.inv_conj_diagonal,
-        Entropy.abs_re_inner_sub_conj_localLift_le}
-    \leanok
-    \uses{thm:filter_energy_term}
-    Let $\varphi$ be a unit vector, $B$ a region, and let $L=W\operatorname{diag}(l)W^*$ and
-    $\rho_{\varphi,B}=W\operatorname{diag}(q)W^*$ with $W$ unitary, $l>0$, and
-    $\lvert\log l_i-\log l_k\rvert\le\tfrac a2\lvert\log q_i-\log q_k\rvert$ for positive
-    $q_i,q_k$, where $a\le\tfrac12$. For a Hermitian operator $X$ supported on $S$ with
-    $\lVert X\rVert\le c_0$,
-    \[
-        \bigl\lvert\Re\bigl(\langle\varphi,X\varphi\rangle
-        -\langle\varphi,LXL^{-1}\varphi\rangle\bigr)\bigr\rvert
-        \le 4a^2d_S^2c_0,\qquad d_S=\prod_{v\in S}\dim\mathcal H_v.
-    \]
-\end{lemma}
-\begin{proof}\leanok
-    In cut coordinates for $B\mid B^c$ the operator $X$ is a sum of at most $d_S^2$ products
-    $c\otimes d$ with $\lVert c\rVert\lVert d\rVert\le c_0$, and
-    Theorem~\ref{thm:filter_energy_term} applies.
-\end{proof}
-
-\begin{lemma}[One interaction term]
+\begin{lemma}[The nested product around one interaction term]
     \label{lem:chain_term_conjugation}
-    \lean{Entropy.liftProdInv_append, Entropy.List.filter_not_append_filter_of_upward,
+    \lean{Entropy.inner_cutOperator, Entropy.cutOperator_mul, Entropy.inv_conj_diagonal,
+        Entropy.liftProdInv_append, Entropy.List.filter_not_append_filter_of_upward,
         Entropy.chainList_eq_append_of_upward, Entropy.chainList_eq_split,
         Entropy.liftProd_mul_mul_liftProdInv_of_disjoint, Entropy.splitIndices,
-        Entropy.mem_splitIndices, Entropy.abs_re_inner_sub_chain_conj_le}
+        Entropy.mem_splitIndices}
     \leanok
-    \uses{lem:split_filter_conjugation, thm:all_filters_clipped}
-    Let $K_j$ be invertible filters on nested regions $D_j$, each commuting with the regional
-    state of the unit vector $\varphi$ and clipped relative to it with weight $a_j\le\tfrac12$.
-    Let $X$ be Hermitian, supported on $S$, with $\lVert X\rVert\le c_0$, and suppose that at
-    most one region meets $S$ without containing it. Then conjugation by the nested product
-    $K$ changes $\Re\langle\varphi,X\varphi\rangle$ by at most
-    $\sum_{j}4a_j^2d_S^2c_0$, the sum over the regions splitting $S$.
+    Let $K_j$ be invertible filters on nested regions $D_0\subseteq\cdots\subseteq D_{m-1}$, and
+    let $X$ be supported on $S$. If $D_j$ meets $S$ without containing it, and no other region
+    does, then the regions before $D_j$ are disjoint from $S$ and the regions after it contain
+    $S$, so the nested product is $K=K_{>j}K_jK_{<j}$ with $K_{<j}XK_{<j}^{-1}=X$.
 \end{lemma}
 \begin{proof}\leanok
-    The filters on regions disjoint from $S$ commute with $X$. The filters on regions
-    containing $S$ drop out of the expectation by the descending trace argument. If a region
-    splits $S$, the regions after it contain $S$ and the regions before it are disjoint from
-    $S$, so only its conjugation remains, and Lemma~\ref{lem:split_filter_conjugation}
-    applies; otherwise the expectation is unchanged.
+    A region contained in $D_j$ does not contain $S$, and a region containing $D_j$ meets $S$;
+    since neither splits $S$, the first is disjoint from $S$ and the second contains it. Filters
+    on regions disjoint from $S$ commute with $X$.
 \end{proof}
 
 \begin{theorem}[Excitation energy of the optimal nested product]
@@ -1073,7 +1046,7 @@ has trace two.
     \lean{Entropy.regionState_smul, Entropy.clipped_smul, Entropy.toEuclideanLin_conj_apply_eq,
         Entropy.re_inner_sub_le_of_chain, Entropy.re_inner_sub_le_of_max}
     \leanok
-    \uses{lem:chain_term_conjugation, prop:filter_maximizer}
+    \uses{thm:patch_sharp_chain, thm:all_filters_clipped, prop:filter_maximizer}
     Let feasible filters $K_j$ on nested regions $D_j$, with floors $f_j>0$,
     $\#\cdot f_j<1$ and weights $0<a_j\le\tfrac12$, maximize
     $\lVert L_{m-1}\cdots L_0\Omega\rVert$, where $\Omega\ne0$ satisfies $H\Omega=E_0\Omega$
@@ -1089,8 +1062,9 @@ has trace two.
     Since $KHK^{-1}\varphi=E_0\varphi$, the left side is the sum over $i$ of
     $\Re\bigl(\langle\varphi,h_i\varphi\rangle-\langle\varphi,Kh_iK^{-1}\varphi\rangle\bigr)$.
     By Theorem~\ref{thm:all_filters_clipped} every filter commutes with the regional state of
-    $\varphi$ and is clipped relative to it; Lemma~\ref{lem:chain_term_conjugation} bounds each
-    term, and exchanging the two sums gives the claim.
+    $\varphi$ and is clipped relative to it, so Theorem~\ref{thm:patch_sharp_chain} bounds each
+    term by $\sum_ja_j^2d_{S_i\cap D_j}^2c_0$. Bound this by $\sum_j4a_j^2d_{S_i}^2c_0$ and
+    exchange the two sums.
 \end{proof}
 
 \begin{lemma}[One step of the first norm comparison]
@@ -1869,7 +1843,7 @@ from the same Hermitian pairing and weighted row and column bounds.
     $q$ has one-term cost at most $q^2Ja_j^2$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:patch_sharp_conjugation}
+    \uses{lem:chain_term_conjugation, thm:patch_sharp_conjugation}
     Filters outside the crossing region drop out by the descending
     trace identity; filters inside it have disjoint support and commute
     with $X$. Apply the sharp supported bound to the remaining filter.

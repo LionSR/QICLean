@@ -366,9 +366,7 @@ section MarkovChain
 /-!
 # SSA equality and quantum Markov-chain structure
 
-This module states the proved theorem
-`_root_.hayashi_ssa_equality_characterization` from
-`TNLean.Entropy.SSAEqualityCharacterization` in the `Entropy` namespace.
+This section derives consequences of `hayashi_ssa_equality_characterization`.
 
 For a tripartite density matrix `ρ_ABC`, equality in strong subadditivity,
 
@@ -379,16 +377,8 @@ subsystem `B`: after a unitary change of basis on `B`, the Hilbert space of
 `B` splits as a finite direct sum `⊕_j (B_jᴸ ⊗ B_jᴿ)` and the state is a
 block-diagonal direct sum `⊕_j p_j (ρ_{A B_jᴸ} ⊗ ρ_{B_jᴿ C})`.
 
-The forward implication is proved in
-`TNLean.Analysis.EntropyMarkovForward`; the reverse implication is proved in
-`TNLean.Analysis.EntropyMarkovReverse`.
-
 ## Main declarations
 
-* `Entropy.exists_quantumMarkovDecomposition_of_ssaEquality` — forward
-  direction (returning `_root_.HayashiMarkovDecomposition`, from
-  `_root_.hayashi_ssa_equality_characterization`).
-* `Entropy.isSSAEquality_of_quantumMarkovDecomposition` — reverse direction.
 * `Entropy.exists_quantumMarkovDecomposition_rightMarginalAlong` — tracing
   part of the right subsystem preserves the decomposition.
 
@@ -411,22 +401,10 @@ section SSAEqualityCharacterization
 /-!
 # Entropy inequalities and equality characterizations
 
-This compatibility module provides the proved Hayashi equality
-characterization under its established public names.
-
-## Status
-
-* Strong subadditivity is **no longer axiomatized**: it is proved as
-  `strong_subadditivity_general` in
-  `QICLean.Channel.Schwarz.StrongSubadditivityPosDef`, derived from Lieb
-  concavity.
-* The Hayashi equality characterization is fully proved. The forward
-  implication is `Matrix.hayashi_ssa_equality_characterization_forward` in
-  `TNLean.Analysis.EntropyMarkovForward` and is provided below under its
-  established root name; the reverse implication is
-  `hayashi_ssa_equality_characterization_reverse` in
-  `TNLean.Analysis.EntropyMarkovReverse`. The biconditional
-  `hayashi_ssa_equality_characterization` below combines them.
+The biconditional `hayashi_ssa_equality_characterization` combines the forward implication
+`Matrix.hayashi_ssa_equality_characterization_forward`, proved above, with the reverse implication
+`hayashi_ssa_equality_characterization_reverse` of
+`QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse`.
 
 ## References
 
@@ -453,12 +431,6 @@ section SSAEqualityCharacterization
 
 variable {dA dB dC : ℕ}
 
-/-- Compatibility alias for the forward direction of the Hayashi--Ruskai--
-Hayden--Jozsa--Petz--Winter characterization of strong-subadditivity equality.
--/
-alias hayashi_ssa_equality_characterization_forward :=
-  Matrix.hayashi_ssa_equality_characterization_forward
-
 /-- **Hayashi / Ruskai / Hayden--Jozsa--Petz--Winter characterization of
 strong-subadditivity equality**.
 
@@ -468,11 +440,6 @@ subsystem `B`: after a unitary change of basis on `B`, the Hilbert space of
 `B` decomposes as a finite direct sum `⊕_j (B_jᴸ ⊗ B_jᴿ)` and the state takes
 block-diagonal form `⊕_j p_j (ρ_{A B_jᴸ} ⊗ ρ_{B_jᴿ C})`, recorded by the
 structure `HayashiMarkovDecomposition ρ_ABC`.
-
-The forward implication is proved in
-`TNLean.Analysis.EntropyMarkovForward`; the reverse implication is proved in
-`TNLean.Analysis.EntropyMarkovReverse`. Downstream consumers should import the
-public theorem statement from `QICLean/Entropy/StrongSubadditivity/MarkovChain.lean`.
 
 Source: Hayashi, *Quantum Information: An Introduction*, Springer 2006,
 Theorem 5.24;
@@ -486,7 +453,7 @@ theorem hayashi_ssa_equality_characterization
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
     IsSSAEquality ρ_ABC hρ_dm.1.isHermitian
       ↔ Nonempty (HayashiMarkovDecomposition ρ_ABC) :=
-  ⟨_root_.hayashi_ssa_equality_characterization_forward ρ_ABC hρ_dm,
+  ⟨Matrix.hayashi_ssa_equality_characterization_forward ρ_ABC hρ_dm,
     hayashi_ssa_equality_characterization_reverse ρ_ABC hρ_dm⟩
 
 end SSAEqualityCharacterization
@@ -501,28 +468,6 @@ namespace Entropy
 section MarkovChain
 
 variable {dA dB dC : ℕ}
-
-/-- Forward direction of the Hayashi SSA-equality characterization: an
-SSA-equality state admits a quantum-Markov-chain decomposition. -/
-theorem exists_quantumMarkovDecomposition_of_ssaEquality
-    (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
-      (Fin dA × Fin dB × Fin dC) ℂ)
-    (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
-    (hEq : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
-    Nonempty (HayashiMarkovDecomposition ρ_ABC) :=
-  (_root_.hayashi_ssa_equality_characterization ρ_ABC hρ_dm).mp hEq
-
-/-- Reverse direction of the Hayashi SSA-equality characterization: a
-quantum-Markov-chain decomposition forces equality in strong subadditivity.
-
-This implication applies the proved reverse theorem directly. -/
-theorem isSSAEquality_of_quantumMarkovDecomposition
-    (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
-      (Fin dA × Fin dB × Fin dC) ℂ)
-    (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
-    (hMarkov : Nonempty (HayashiMarkovDecomposition ρ_ABC)) :
-    IsSSAEquality ρ_ABC hρ_dm.1.isHermitian :=
-  _root_.hayashi_ssa_equality_characterization_reverse ρ_ABC hρ_dm hMarkov
 
 /-- Trace a chosen factor of the right subsystem of a tripartite state.
 

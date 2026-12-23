@@ -30,7 +30,7 @@ formalizes the multiplicative items of Wolf's theorem on unitarily invariant nor
   items 1, 3, and 6 (Equations (8.2) and (8.5)), lines 106--142.
 -/
 
-open Finset
+open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 noncomputable section
@@ -45,7 +45,7 @@ variable {d : ℕ}
 transported along `finCongr (Fintype.card_fin d).symm`. -/
 theorem IsHermitian.decreasingSort_eigenvalues_eq_eigenvalues₀
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (i : Fin d) :
-    TNLean.decreasingSort hM.eigenvalues i =
+    decreasingSort hM.eigenvalues i =
       hM.eigenvalues₀ (finCongr (Fintype.card_fin d).symm i) := by
   let e : Fin (Fintype.card (Fin d)) ≃ Fin d :=
     Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))
@@ -57,17 +57,17 @@ theorem IsHermitian.decreasingSort_eigenvalues_eq_eigenvalues₀
   have hanti : Antitone (fun j : Fin d ↦
       hM.eigenvalues₀ (finCongr (Fintype.card_fin d).symm j)) := fun a b hab ↦
     hM.eigenvalues₀_antitone (Fin.le_def.mpr (by simpa using Fin.le_def.mp hab))
-  have hsort : TNLean.decreasingSort hM.eigenvalues =
+  have hsort : decreasingSort hM.eigenvalues =
       fun j : Fin d ↦ hM.eigenvalues₀ (finCongr (Fintype.card_fin d).symm j) := by
-    rw [hcomp, TNLean.decreasingSort_comp_perm, TNLean.decreasingSort_eq_self hanti]
+    rw [hcomp, decreasingSort_comp_perm, decreasingSort_eq_self hanti]
   exact congrFun hsort i
 
 /-- For a positive semidefinite matrix on `Fin d`, the decreasing singular values equal the
 decreasing eigenvalues. -/
 theorem PosSemidef.decreasingSort_singularValues_eq_eigenvalues
     {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) :
-    TNLean.decreasingSort (singularValues M) =
-      TNLean.decreasingSort hM.isHermitian.eigenvalues := by
+    decreasingSort (singularValues M) =
+      decreasingSort hM.isHermitian.eigenvalues := by
   have hM2 : Mᴴ * M = cfc (fun x : ℝ ↦ max x 0 ^ 2) M := by
     rw [hM.isHermitian.eq]
     have hsq : M * M = cfc (fun x : ℝ ↦ x * x) M := by
@@ -80,8 +80,8 @@ theorem PosSemidef.decreasingSort_singularValues_eq_eigenvalues
   have hmono : Monotone (fun x : ℝ ↦ max x 0 ^ 2) := fun a b hab ↦
     pow_le_pow_left₀ (le_max_right a 0) (max_le_max_right 0 hab) 2
   have heig_sq : ∀ i : Fin d,
-      TNLean.decreasingSort (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i =
-        TNLean.decreasingSort hM.isHermitian.eigenvalues i ^ 2 := by
+      decreasingSort (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i =
+        decreasingSort hM.isHermitian.eigenvalues i ^ 2 := by
     intro i
     have hM2_h := (posSemidef_conjTranspose_mul_self M).isHermitian
     rw [hM2_h.decreasingSort_eigenvalues_eq_eigenvalues₀,
@@ -92,16 +92,16 @@ theorem PosSemidef.decreasingSort_singularValues_eq_eigenvalues
         (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max x 0 ^ 2) (a := M)).isHermitian.eigenvalues₀ j := by
       congr 1
     rw [h2, h1, max_eq_left (hM.eigenvalues₀_nonneg j)]
-  have hsqrt_sort : TNLean.decreasingSort (singularValues M) = fun i ↦
-      √(TNLean.decreasingSort (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i) := by
+  have hsqrt_sort : decreasingSort (singularValues M) = fun i ↦
+      √(decreasingSort (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues i) := by
     let v := (posSemidef_conjTranspose_mul_self M).isHermitian.eigenvalues
-    have hanti : Antitone (fun i ↦ √(TNLean.decreasingSort v i)) :=
-      fun a b hab ↦ Real.sqrt_le_sqrt (TNLean.antitone_decreasingSort v hab)
-    have hcomp : (fun i ↦ √(TNLean.decreasingSort v i)) =
-        (fun i ↦ √(v i)) ∘ TNLean.decreasingPerm v := rfl
+    have hanti : Antitone (fun i ↦ √(decreasingSort v i)) :=
+      fun a b hab ↦ Real.sqrt_le_sqrt (antitone_decreasingSort v hab)
+    have hcomp : (fun i ↦ √(decreasingSort v i)) =
+        (fun i ↦ √(v i)) ∘ decreasingPerm v := rfl
     rw [show singularValues M = fun i ↦ √(v i) from rfl,
-      ← TNLean.decreasingSort_comp_perm _ (TNLean.decreasingPerm v), ← hcomp,
-      TNLean.decreasingSort_eq_self hanti]
+      ← decreasingSort_comp_perm _ (decreasingPerm v), ← hcomp,
+      decreasingSort_eq_self hanti]
   ext i
   rw [hsqrt_sort]
   dsimp only
@@ -111,12 +111,12 @@ theorem PosSemidef.decreasingSort_singularValues_eq_eigenvalues
 /-- Singular values of `|A|^p` (`p > 0`) are the `p`-th powers of the singular values of `A`. -/
 theorem decreasingSort_singularValues_abs_rpow (A : Matrix (Fin d) (Fin d) ℂ)
     {p : ℝ} (hp : 0 < p) :
-    TNLean.decreasingSort (singularValues (CFC.abs A ^ p)) =
-      fun i ↦ TNLean.decreasingSort (singularValues A) i ^ p := by
+    decreasingSort (singularValues (CFC.abs A ^ p)) =
+      fun i ↦ decreasingSort (singularValues A) i ^ p := by
   have hAbs : (CFC.abs A).PosSemidef := abs_posSemidef A
   have hAp : (CFC.abs A ^ p).PosSemidef := nonneg_iff_posSemidef.mp CFC.rpow_nonneg
-  have hAbs_sv : TNLean.decreasingSort (singularValues (CFC.abs A)) =
-      TNLean.decreasingSort (singularValues A) := by
+  have hAbs_sv : decreasingSort (singularValues (CFC.abs A)) =
+      decreasingSort (singularValues A) := by
     have hAA : (CFC.abs A)ᴴ * CFC.abs A = Aᴴ * A := by
       rw [hAbs.isHermitian.eq, CFC.abs, star_eq_conjTranspose,
         CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self A).nonneg]
@@ -199,10 +199,10 @@ private lemma posSemidef_l2_opNorm_rpow {n : Type*} [Fintype n] [DecidableEq n]
 `∏_{i < k} s_i↓(A B) ≤ ∏_{i < k} (s_i↓(A) s_i↓(B))`. -/
 theorem prod_decreasingSort_singularValues_mul_le (A B : Matrix (Fin d) (Fin d) ℂ)
     {k : ℕ} (hk : k ≤ d) :
-    ∏ r : Fin k, TNLean.decreasingSort (singularValues (A * B)) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
+    ∏ r : Fin k, decreasingSort (singularValues (A * B)) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
       ∏ r : Fin k,
-        (TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ *
-          TNLean.decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) := by
+        (decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ *
+          decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) := by
   rw [Finset.prod_mul_distrib, ← l2_opNorm_compoundMatrix (A * B) hk,
     ← l2_opNorm_compoundMatrix A hk, ← l2_opNorm_compoundMatrix B hk, compoundMatrix_mul]
   exact norm_mul_le _ _
@@ -245,51 +245,51 @@ theorem IsUnitarilyInvariantNorm.mul_le_rpow_abs_mul_rpow_abs
   set β : ℝ := N (CFC.abs B ^ q) ^ q⁻¹
   have hα_pos : 0 < α := Real.rpow_pos_of_pos hNA_pos _
   have hβ_pos : 0 < β := Real.rpow_pos_of_pos hNB_pos _
-  let a : Fin d → ℝ := fun i ↦ TNLean.decreasingSort (singularValues A) i / α
-  let b : Fin d → ℝ := fun i ↦ TNLean.decreasingSort (singularValues B) i / β
+  let a : Fin d → ℝ := fun i ↦ decreasingSort (singularValues A) i / α
+  let b : Fin d → ℝ := fun i ↦ decreasingSort (singularValues B) i / β
   let z : Fin d → ℝ := fun i ↦ a i ^ p / p + b i ^ q / q
   have ha_nn : ∀ i, 0 ≤ a i := fun i ↦ div_nonneg (singularValues_nonneg A _) hα_pos.le
   have hb_nn : ∀ i, 0 ≤ b i := fun i ↦ div_nonneg (singularValues_nonneg B _) hβ_pos.le
   have hab_anti : Antitone (fun i ↦ a i * b i) := fun i j hij ↦
-    mul_le_mul (div_le_div_of_nonneg_right (TNLean.antitone_decreasingSort _ hij) hα_pos.le)
-      (div_le_div_of_nonneg_right (TNLean.antitone_decreasingSort _ hij) hβ_pos.le)
+    mul_le_mul (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hα_pos.le)
+      (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hβ_pos.le)
       (hb_nn j) (ha_nn i)
   have hz_anti : Antitone z := fun i j hij ↦
     add_le_add
       (div_le_div_of_nonneg_right
         (Real.rpow_le_rpow (ha_nn j)
-          (div_le_div_of_nonneg_right (TNLean.antitone_decreasingSort _ hij) hα_pos.le) hp0.le)
+          (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hα_pos.le) hp0.le)
         hp0.le)
       (div_le_div_of_nonneg_right
         (Real.rpow_le_rpow (hb_nn j)
-          (div_le_div_of_nonneg_right (TNLean.antitone_decreasingSort _ hij) hβ_pos.le) hq0.le)
+          (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hβ_pos.le) hq0.le)
         hq0.le)
-  have hsub_prod : TNLean.VectorSubmajorized
+  have hsub_prod : VectorSubmajorized
       (fun i ↦ singularValues (A * B) i / (α * β)) (fun i ↦ a i * b i) := by
     refine vectorSubmajorized_of_prod_decreasingSort_le
       (fun i ↦ div_nonneg (singularValues_nonneg (A * B) i) (mul_pos hα_pos hβ_pos).le)
       (fun i ↦ mul_nonneg (ha_nn i) (hb_nn i)) fun k hk ↦ ?_
-    have hsort_div : TNLean.decreasingSort (fun i ↦ singularValues (A * B) i / (α * β)) =
-        fun i ↦ TNLean.decreasingSort (singularValues (A * B)) i / (α * β) := by
-      have hanti : Antitone (fun i ↦ TNLean.decreasingSort (singularValues (A * B)) i / (α * β)) :=
-        fun i j hij ↦ div_le_div_of_nonneg_right (TNLean.antitone_decreasingSort _ hij)
+    have hsort_div : decreasingSort (fun i ↦ singularValues (A * B) i / (α * β)) =
+        fun i ↦ decreasingSort (singularValues (A * B)) i / (α * β) := by
+      have hanti : Antitone (fun i ↦ decreasingSort (singularValues (A * B)) i / (α * β)) :=
+        fun i j hij ↦ div_le_div_of_nonneg_right (antitone_decreasingSort _ hij)
           (mul_pos hα_pos hβ_pos).le
-      have hcomp : (fun i ↦ TNLean.decreasingSort (singularValues (A * B)) i / (α * β)) =
+      have hcomp : (fun i ↦ decreasingSort (singularValues (A * B)) i / (α * β)) =
           (fun i ↦ singularValues (A * B) i / (α * β)) ∘
-            TNLean.decreasingPerm (singularValues (A * B)) := rfl
-      rw [← TNLean.decreasingSort_comp_perm _ (TNLean.decreasingPerm (singularValues (A * B))),
-        ← hcomp, TNLean.decreasingSort_eq_self hanti]
-    rw [hsort_div, TNLean.decreasingSort_eq_self hab_anti]
+            decreasingPerm (singularValues (A * B)) := rfl
+      rw [← decreasingSort_comp_perm _ (decreasingPerm (singularValues (A * B))),
+        ← hcomp, decreasingSort_eq_self hanti]
+    rw [hsort_div, decreasingSort_eq_self hab_anti]
     simp only [a, b, div_mul_div_comm]
     rw [Finset.prod_div_distrib, Finset.prod_div_distrib]
     exact div_le_div_of_nonneg_right (prod_decreasingSort_singularValues_mul_le A B hk)
       (Finset.prod_nonneg fun _ _ ↦ (mul_pos hα_pos hβ_pos).le)
-  have hsub_z : TNLean.VectorSubmajorized
+  have hsub_z : VectorSubmajorized
       (fun i ↦ singularValues (A * B) i / (α * β)) z := by
     intro k hk
     refine (hsub_prod k hk).trans ?_
-    rw [TNLean.decreasingSort_eq_self hab_anti, TNLean.decreasingSort_eq_self hz_anti]
-    simp only [TNLean.vectorPrefix]
+    rw [decreasingSort_eq_self hab_anti, decreasingSort_eq_self hz_anti]
+    simp only [vectorPrefix]
     refine Finset.sum_le_sum fun i _ ↦ ?_
     exact Real.young_inequality_of_nonneg (ha_nn i) (hb_nn i)
       (Real.holderConjugate_iff.mpr ⟨hp, hpq⟩)
@@ -306,32 +306,32 @@ theorem IsUnitarilyInvariantNorm.mul_le_rpow_abs_mul_rpow_abs
       Real.norm_of_nonneg (inv_nonneg.mpr (mul_pos hα_pos hβ_pos).le),
       ← hN.apply_eq_diagonal_singularValues (A * B), inv_mul_eq_div]
   have hdiag_pow (M : Matrix (Fin d) (Fin d) ℂ) {r : ℝ} (hr : 0 < r) :
-      N (diagonal fun i ↦ ((TNLean.decreasingSort (singularValues M) i ^ r : ℝ) : ℂ)) =
+      N (diagonal fun i ↦ ((decreasingSort (singularValues M) i ^ r : ℝ) : ℂ)) =
         N (CFC.abs M ^ r) := by
     rw [hN.apply_eq_diagonal_singularValues (CFC.abs M ^ r),
       ← hN.diagonal_comp_perm (singularValues (CFC.abs M ^ r))
-        (TNLean.decreasingPerm (singularValues (CFC.abs M ^ r)))]
+        (decreasingPerm (singularValues (CFC.abs M ^ r)))]
     congr 1; ext i j
     by_cases hij : i = j
     · subst hij
       simp only [diagonal_apply_eq, Function.comp_apply]
       have h1 := congrFun (decreasingSort_singularValues_abs_rpow M hr) i
-      change ((TNLean.decreasingSort (singularValues M) i ^ r : ℝ) : ℂ) =
-        ((TNLean.decreasingSort (singularValues (CFC.abs M ^ r)) i : ℝ) : ℂ)
+      change ((decreasingSort (singularValues M) i ^ r : ℝ) : ℂ) =
+        ((decreasingSort (singularValues (CFC.abs M ^ r)) i : ℝ) : ℂ)
       rw [h1]
     · simp [hij]
   have hRHS : N (diagonal fun i ↦ (z i : ℂ)) ≤ 1 := by
     have hsplit : diagonal (fun i ↦ (z i : ℂ)) =
         ((p⁻¹ * α ^ (-p) : ℝ) : ℂ) •
-          diagonal (fun i ↦ ((TNLean.decreasingSort (singularValues A) i ^ p : ℝ) : ℂ)) +
+          diagonal (fun i ↦ ((decreasingSort (singularValues A) i ^ p : ℝ) : ℂ)) +
         ((q⁻¹ * β ^ (-q) : ℝ) : ℂ) •
-          diagonal (fun i ↦ ((TNLean.decreasingSort (singularValues B) i ^ q : ℝ) : ℂ)) := by
+          diagonal (fun i ↦ ((decreasingSort (singularValues B) i ^ q : ℝ) : ℂ)) := by
       ext i j
       by_cases hij : i = j
       · subst hij
         simp only [z, a, b, diagonal_apply_eq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-        have hdsA : 0 ≤ TNLean.decreasingSort (singularValues A) i := singularValues_nonneg A _
-        have hdsB : 0 ≤ TNLean.decreasingSort (singularValues B) i := singularValues_nonneg B _
+        have hdsA : 0 ≤ decreasingSort (singularValues A) i := singularValues_nonneg A _
+        have hdsB : 0 ≤ decreasingSort (singularValues B) i := singularValues_nonneg B _
         rw [Real.div_rpow hdsA hα_pos.le, Real.div_rpow hdsB hβ_pos.le,
           Real.rpow_neg hα_pos.le, Real.rpow_neg hβ_pos.le]
         push_cast; ring
@@ -378,11 +378,11 @@ theorem IsUnitarilyInvariantNorm.mul_le_abs_mul_opNorm
       simp [compoundMatrix, Matrix.submatrix_smul]
     have hB_bound : ‖compoundMatrix k B‖ ≤ ‖B‖ ^ k := by
       rw [l2_opNorm_compoundMatrix B hk]
-      calc ∏ r : Fin k, TNLean.decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
+      calc ∏ r : Fin k, decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
           ≤ ∏ _r : Fin k, ‖B‖ := by
             refine Finset.prod_le_prod₀ (fun r _ ↦ singularValues_nonneg B _) fun r _ ↦ ?_
             have h1k : 1 ≤ d := lt_of_le_of_lt (Nat.zero_le _) (lt_of_lt_of_le r.isLt hk)
-            have htop : TNLean.decreasingSort (singularValues B) ⟨0, h1k⟩ = ‖B‖ := by
+            have htop : decreasingSort (singularValues B) ⟨0, h1k⟩ = ‖B‖ := by
               have hc1 := l2_opNorm_compoundMatrix B h1k
               have hnorm1 : ‖compoundMatrix 1 B‖ = ‖B‖ := by
                 obtain ⟨U, hU, V, hV, hB⟩ := exists_unitary_mul_diagonal_singularValues_mul B
@@ -406,7 +406,7 @@ theorem IsUnitarilyInvariantNorm.mul_le_abs_mul_opNorm
                       ∏ r : Fin 1, (singularValues B (compoundEmb J r) : ℂ)) I
               simpa [hnorm1] using hc1.symm
             rw [← htop]
-            exact TNLean.antitone_decreasingSort (singularValues B) (Nat.zero_le _)
+            exact antitone_decreasingSort (singularValues B) (Nat.zero_le _)
         _ = ‖B‖ ^ k := by simp
     rw [hsmul, norm_smul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hBnn,
       mul_comm (‖B‖ ^ k)]

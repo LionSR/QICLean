@@ -10,7 +10,7 @@ import QICLean.Channel.KrausMap.KrausFreedom
 # Unitary freedom of Kraus representations (Wolf Theorem 2.1(4) / Eq. (2.10))
 
 This file restates the directional Kraus-freedom lemmas already proved in
-`TNLean.Channel.KrausRepresentation` and `TNLean.Channel.KrausFreedom` as
+`QICLean.Channel.KrausMap.KrausRepresentation` and `QICLean.Channel.KrausMap.KrausFreedom` as
 iff statements matching Wolf Theorem 2.1(4) (ensemble equivalence, Eq. (2.10)).
 
 ## Main results

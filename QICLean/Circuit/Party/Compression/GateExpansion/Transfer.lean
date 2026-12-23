@@ -63,13 +63,6 @@ def transferMatrix [Fintype P] {X Y Z : P → Type} [∀ s, Fintype (X s)] [∀ 
   ((factorConfigEquiv q hY eY).trans
     (factorConfigEquiv p (fun s hs ↦ (hZ s hs).symm) eX).symm).toPEquiv.toMatrix
 
-/-- The transfer is a contraction. -/
-theorem norm_transferMatrix_le [Fintype P] {X Y Z : P → Type} [∀ s, Fintype (X s)]
-    [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] (p q : P) {α : Type} (hZ : ∀ s ≠ p, Z s = X s)
-    (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s) (eY : Y q ≃ α × Z q) :
-    ‖transferMatrix p q hZ eX hY eY‖ ≤ 1 :=
-  l2_opNorm_toMatrix_toPEquiv_le _
-
 namespace Word
 
 variable {X Y Z : P → Type}

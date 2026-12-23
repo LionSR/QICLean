@@ -178,9 +178,8 @@ theorem exists_pos_smul_of_pos_eigenvectors
   have hc := projectiveEDist_map_le_diameter_factor_of_cone_finite
     hs hs hT hu hx hx₀ hy hy₀ hfin
   rw [heq] at hc
-  have hk : projectiveContractionFactor (C.projectiveDiameter C T.toLinearMap) < 1 := by
-    rw [projectiveContractionFactor, ite_eq_right hd, ← ENNReal.ofReal_one]
-    exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).2 (Real.tanh_lt_one _)
+  have hk : projectiveContractionFactor (C.projectiveDiameter C T.toLinearMap) < 1 :=
+    projectiveContractionFactor_lt_one hd
   apply (projectiveEDist_eq_zero_iff_exists_pos_smul hs hx hy hx₀ hy₀).1
   by_contra hn
   have hl := ENNReal.mul_lt_mul_right hn hfin hk

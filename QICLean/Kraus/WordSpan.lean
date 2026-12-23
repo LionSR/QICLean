@@ -90,14 +90,6 @@ theorem wordSpan_add (K : ι → Matrix n n ℂ) (m k : ℕ) :
     simpa [List.length_append, Kraus.evalWord_append] using
       evalWord_mem_wordSpan K (List.ofFn σ₁ ++ List.ofFn σ₂)
 
-/-- Word spans depend only on the set of letters: two families with the same range have the
-same word span at every length. -/
-theorem wordSpan_eq_of_range_eq {ι' : Type*} {K : ι → Matrix n n ℂ} {K' : ι' → Matrix n n ℂ}
-    (h : Set.range K = Set.range K') (N : ℕ) : wordSpan K N = wordSpan K' N := by
-  induction N with
-  | zero => simp
-  | succ N ih => rw [wordSpan_add, wordSpan_add, ih, wordSpan_one, wordSpan_one, h]
-
 /-- A successor word span is obtained by multiplying on the right by the
 one-letter span. -/
 theorem wordSpan_succ (K : ι → Matrix n n ℂ) (N : ℕ) :

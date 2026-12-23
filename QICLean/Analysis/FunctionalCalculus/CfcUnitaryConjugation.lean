@@ -52,7 +52,7 @@ theorem PosSemidef.supportInvSqrt_eq_of_eq_unitary_conj {A B : Matrix n n ℂ}
 theorem conjTranspose_mul_unitary (x : unitaryGroup n ℂ) :
     (x : Matrix n n ℂ)ᴴ * (x : Matrix n n ℂ) = 1 := by
   rw [← Matrix.star_eq_conjTranspose]
-  exact Matrix.mem_unitaryGroup_iff'.mp x.2
+  exact Matrix.mem_unitaryGroup_iff'.mp x.property
 
 end Matrix
 
@@ -63,7 +63,7 @@ theorem mul_unitary_adjoint_mul_cancel {ι κ n : Type*} [Fintype n] [DecidableE
     {R : Type*} [CommRing R] [StarRing R]
     (A : Matrix ι n R) (B : Matrix n κ R) (z : unitaryGroup n R) :
     (A * (z : Matrix n n R)ᴴ) * ((z : Matrix n n R) * B) = A * B := by
-  have hz : (z : Matrix n n R)ᴴ * (z : Matrix n n R) = 1 := z.2.1
+  have hz : (z : Matrix n n R)ᴴ * (z : Matrix n n R) = 1 := z.property.1
   calc
     _ = A * ((z : Matrix n n R)ᴴ * (z : Matrix n n R)) * B := by
       simp only [Matrix.mul_assoc]

@@ -169,11 +169,11 @@ theorem PlaneInteraction.log_surprisalMoment_regionState_le
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset (↥Λ)) {u : ℝ}
     (hu : |u| ≤ Entropy.tailRadius (J / Δ)
-      (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A)) :
+      (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A)) :
     Real.log (Entropy.surprisalMoment (ManyBody.regionState_isHermitian A Ω).eigenvalues u) ≤
       u * ManyBody.regionEntropy Ω A +
         512 * Real.exp 1 * (J / Δ) *
-          ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A * u ^ 2 := by
+          ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A * u ^ 2 := by
   have heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω :=
     mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
   exact Entropy.log_surprisalMoment_cut_le (n := fun _ ↦ q) (B := A)
@@ -198,7 +198,7 @@ theorem PlaneInteraction.surprisalTail_regionState_le (h : PlaneInteraction Λ q
         (ManyBody.regionEntropy Ω A) w ≤
       min 1 (2 * Real.exp (Real.exp 1 / 2) *
         Real.exp (-(w / (32 * Real.sqrt ((1 + J / Δ) *
-          ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A))))) := by
+          ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A))))) := by
   have heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω :=
     mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
   exact Entropy.surprisalTail_cut_le (n := fun _ ↦ q) (B := A)
@@ -223,7 +223,7 @@ theorem PlaneInteraction.one_sub_rpow_le_typicalMass_regionState
       Entropy.typicalMass (ManyBody.regionState_isHermitian A Ω).eigenvalues
         (ManyBody.regionEntropy Ω A)
         (Entropy.concentrationWidth (J / Δ)
-          (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M) := by
+          (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M) := by
   have hpsd := ManyBody.regionState_posSemidef A Ω
   have hp : ∀ i, 0 ≤ (ManyBody.regionState_isHermitian A Ω).eigenvalues i :=
     hpsd.eigenvalues_nonneg
@@ -237,24 +237,24 @@ theorem PlaneInteraction.one_sub_rpow_le_typicalMass_regionState
     exact Finset.sum_congr rfl fun i _ ↦ by simp
   have htail := h.surprisalTail_regionState_le hh hhJ hJ hΔ hΩ hgap hspan A
     (Entropy.concentrationWidth (J / Δ)
-      (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M)
+      (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M)
   have hmass := Entropy.one_sub_surprisalTail_le_typicalMass hp hs (ManyBody.regionEntropy Ω A)
     (Entropy.concentrationWidth (J / Δ)
-      (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M)
+      (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M)
   set Rr := Real.sqrt ((1 + J / Δ) *
-    ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A)
-  have hB : 1 ≤ ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A :=
+    ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A)
+  have hB : 1 ≤ ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A :=
     Entropy.one_le_cutLogBudget _ _
   have hR : 0 < Rr := Real.sqrt_pos.mpr (by
     have : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
     positivity)
   have hexp : 2 * Real.exp (Real.exp 1 / 2) *
       Real.exp (-(Entropy.concentrationWidth (J / Δ)
-        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M /
+        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M /
           (32 * Rr))) =
         ((n : ℝ) + 2) ^ (-M) := by
     have hw : Entropy.concentrationWidth (J / Δ)
-        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M /
+        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M /
           (32 * Rr) =
         M * Real.log (n + 2) + Real.exp 1 / 2 + Real.log 2 := by
       unfold Entropy.concentrationWidth

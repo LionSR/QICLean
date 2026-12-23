@@ -79,12 +79,8 @@ single-system layers of `docs/library_layers.md`, and checks the imports of ever
 
 ## Directories, examples and exceptions
 
-Two directories must not import each other; directory identity is the first path
-component, except under `ManyBody` and `Circuit`, where it is the first two. The
-checker prints witness imports for each such pair, and longer cycles are caught by
-the layer table. Theory must not depend on a worked-example directory. The check
-keeps no recorded exceptions: the eight mutual pairs it once listed were removed
-by the reorganization of `docs/library_layers.md`.
+The subdirectories of a directory must not import each other in a cycle, at any depth, and theory
+must not depend on a worked-example directory. The check keeps no recorded exceptions.
 
 A declaration that only applies another one to its own arguments is not added: the
 caller uses the original name. A module holds one coherent interface, and a module

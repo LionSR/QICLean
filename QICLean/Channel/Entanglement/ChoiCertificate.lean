@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Channel.Entanglement.ReverseBlockCriterion
 import QICLean.Algebra.OperatorSchmidt.Basic
 import QICLean.Algebra.Kronecker.PartialTranspose
+import QICLean.Channel.Choi.RectangularChoi
 
 /-!
 # Generic Choi-certificate soundness bridge
@@ -110,22 +111,6 @@ section RectangularChoiInverse
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
 
-/-- `Matrix.rectangularChoi` is a left inverse to `Matrix.operatorSchmidtMap`. -/
-theorem Matrix.rectangularChoi_leftInverse_operatorSchmidtMap
-    (Q : Matrix (α × β) (α × β) ℂ) :
-    Matrix.rectangularChoi (Matrix.operatorSchmidtMap Q) = Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rw [Matrix.rectangularChoi_apply, Matrix.operatorSchmidtMap_entry]
-  rw [Finset.sum_eq_single i]
-  · rw [Finset.sum_eq_single j]
-    · simp
-    · intro k _ hkj
-      simp [Ne.symm hkj]
-    · simp
-  · intro k _ hki
-    simp [Ne.symm hki]
-  · simp
-
 /-- `Matrix.operatorSchmidtMap` is a left inverse to `Matrix.rectangularChoi`. -/
 @[simp]
 theorem Matrix.operatorSchmidtMap_rectangularChoi
@@ -174,7 +159,7 @@ noncomputable def Matrix.rectangularChoiLinearEquiv :
   map_add' := Matrix.rectangularChoi_add
   map_smul' := Matrix.rectangularChoi_smul
   left_inv := Matrix.operatorSchmidtMap_rectangularChoi
-  right_inv := Matrix.rectangularChoi_leftInverse_operatorSchmidtMap
+  right_inv := Matrix.rectangularChoi_operatorSchmidtMap
 
 @[simp]
 theorem Matrix.rectangularChoiLinearEquiv_apply
@@ -191,22 +176,16 @@ theorem Matrix.rectangularChoi_injective :
     Function.Injective (Matrix.rectangularChoi (α := α) (β := β)) :=
   Matrix.rectangularChoiLinearEquiv.injective
 
-/-- Two rectangular linear maps are equal iff their unnormalized Choi matrices are equal. -/
-theorem Matrix.rectangularChoi_eq_iff
-    {Φ Ψ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} :
-    Matrix.rectangularChoi Φ = Matrix.rectangularChoi Ψ ↔ Φ = Ψ :=
-  Matrix.rectangularChoi_injective.eq_iff
-
 /-- Every bipartite matrix `Q` on `α × β` is the unnormalized rectangular Choi matrix of
 a unique linear map `S : M_α(ℂ) →ₗ[ℂ] M_β(ℂ)`, namely `Matrix.operatorSchmidtMap Q`. -/
 theorem Matrix.existsUnique_rectangularChoi_eq
     (Q : Matrix (α × β) (α × β) ℂ) :
     ∃! S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ, Matrix.rectangularChoi S = Q := by
   refine ⟨Matrix.operatorSchmidtMap Q,
-    Matrix.rectangularChoi_leftInverse_operatorSchmidtMap Q, ?_⟩
+    Matrix.rectangularChoi_operatorSchmidtMap Q, ?_⟩
   intro S hS
   exact Matrix.rectangularChoi_injective
-    (hS.trans (Matrix.rectangularChoi_leftInverse_operatorSchmidtMap Q).symm)
+    (hS.trans (Matrix.rectangularChoi_operatorSchmidtMap Q).symm)
 
 end RectangularChoiInverse
 
@@ -252,7 +231,7 @@ theorem Matrix.isCompletelyCopositiveMap_operatorSchmidtMap_iff
   classical
   let := Fintype.ofFinite β
   rw [Matrix.isCompletelyCopositiveMap_iff_partialTransposeLeft_rectangularChoi_posSemidef,
-    Matrix.rectangularChoi_leftInverse_operatorSchmidtMap]
+    Matrix.rectangularChoi_operatorSchmidtMap]
 
 end InputPartialTranspose
 
@@ -305,15 +284,6 @@ theorem Matrix.conjTranspose_conjVecTensorId_mul_mul
     · simp
   simp_rw [hinner]
   rw [Finset.sum_comm]
-
-/-- Compressing `rectangularChoi Φ` by `bar z ⊗ I_β` and `bar u ⊗ I_β` recovers
-`Φ(|z⟩⟨u|)`. -/
-theorem Matrix.conjTranspose_conjVecTensorId_mul_rectangularChoi_mul
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (z u : α → ℂ) :
-    (Matrix.conjVecTensorId β z)ᴴ * Matrix.rectangularChoi Φ * Matrix.conjVecTensorId β u =
-      Φ (Matrix.vecMulVec z (star u)) := by
-  rw [Matrix.conjTranspose_conjVecTensorId_mul_mul, Matrix.operatorSchmidtMap_rectangularChoi]
 
 /-- For any complex matrix `A`, `Aᴴ * A = 0` iff `A = 0`. -/
 private theorem conjTranspose_mul_self_eq_zero_iff
@@ -419,7 +389,7 @@ theorem operatorSchmidtMap_satisfies_reverseBlock_hypotheses
       C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)) := by
   intro S
   have hS : Matrix.rectangularChoi S = Q :=
-    Matrix.rectangularChoi_leftInverse_operatorSchmidtMap Q
+    Matrix.rectangularChoi_operatorSchmidtMap Q
   have hCPadd : IsCPMap (C + S) := by
     rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_add, hS]
     exact hadd
@@ -496,7 +466,7 @@ theorem reverseBlock_posSemidef_of_choiCertificate
       (C (Matrix.vecMulVec v (star v)))).PosSemidef := by
   let S := Matrix.operatorSchmidtMap Q
   have hS : Matrix.rectangularChoi S = Q :=
-    Matrix.rectangularChoi_leftInverse_operatorSchmidtMap Q
+    Matrix.rectangularChoi_operatorSchmidtMap Q
   have hCPsub : IsCPMap (C - S) := by
     rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_sub, hS]
     exact hsub

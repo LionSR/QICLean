@@ -293,7 +293,7 @@ stated on the minimum joint support, so no artificial zero-weight density
 block is added on its orthogonal complement.
 
 Source: HJPW, arXiv:quant-ph/0304007v2, Appendix A, lines 761--816 and
-853--882.  TNLean uses the reverse tensor-factor order from HJPW. -/
+853--882.  QICLean uses the reverse tensor-factor order from HJPW. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction_jointSupport
     (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef)

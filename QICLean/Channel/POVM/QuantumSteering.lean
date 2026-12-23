@@ -351,7 +351,7 @@ The trace hypothesis on `ρ` is carried for fidelity to Wolf's "density
 operator" hypothesis even though the proof below only needs `ρ.PosSemidef`;
 the convex decomposition already forces `ρ.trace = 1` (it is a convex
 combination of trace-one operators). -/
-theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef) (_hρtr : ρ.trace = 1)
+theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef)
     {ψ : Fin dA × Fin dB → ℂ} (hpsi : IsPurification ρ ψ)
     {lam : Fin n → ℝ} {rho' : Fin n → Matrix (Fin dA) (Fin dA) ℂ}
     (hdecomp : IsConvexDecomposition ρ lam rho') :

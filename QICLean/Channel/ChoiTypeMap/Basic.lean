@@ -153,103 +153,6 @@ noncomputable def choiTypeRankOneWeight (d n : ℕ) [NeZero d] (v : ZMod d → �
   ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 +
     ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2
 
-private theorem choiType_cyclic_reciprocal_three_one_amgm
-    {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
-    3 * x * y * z ≤ x ^ 2 * y + y ^ 2 * z + z ^ 2 * x := by
-  let f : Fin 3 → ℝ := ![x ^ 2 * y, y ^ 2 * z, z ^ 2 * x]
-  have hf : ∀ i, 0 ≤ f i := by
-    intro i
-    fin_cases i
-    · change 0 ≤ x ^ 2 * y
-      positivity
-    · change 0 ≤ y ^ 2 * z
-      positivity
-    · change 0 ≤ z ^ 2 * x
-      positivity
-  have h := pow_card_mul_prod_le_sum_pow (D := 3) f hf
-  have hcube : (3 * x * y * z) ^ 3 ≤
-      (x ^ 2 * y + y ^ 2 * z + z ^ 2 * x) ^ 3 := by
-    simpa [f, Fin.prod_univ_three, Fin.sum_univ_three, pow_succ, pow_two,
-      mul_assoc, mul_left_comm, mul_comm] using h
-  have hleft_nonneg : 0 ≤ 3 * x * y * z := by positivity
-  have hright_nonneg : 0 ≤ x ^ 2 * y + y ^ 2 * z + z ^ 2 * x := by positivity
-  exact (pow_le_pow_iff_left₀ hleft_nonneg hright_nonneg
-    (by decide : (3 : ℕ) ≠ 0)).mp hcube
-
-/-- The first Choi cyclic reciprocal estimate, including boundary points.
-
-**Scope restriction:** See
-`docs/paper-gaps/wolf_ex3_1_choi_positivity_subcase_scope.tex`.  This proves
-only the three-variable scalar estimate needed for the \(d=3,n=1\) rank-one
-subcase of Wolf Chapter 3, Example 3.1, equation (3.20).  It is retained as an
-explicit three-variable specialization of the general `n = 1` estimate below. -/
-theorem choiType_cyclic_reciprocal_three_one_of_nonneg
-    {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
-    x / (2 * x + z) + y / (2 * y + x) + z / (2 * z + y) ≤ 1 := by
-  by_cases hA : x * 2 + z = 0
-  · have hx0 : x = 0 := by linarith
-    have hz0 : z = 0 := by linarith
-    subst x
-    subst z
-    simp only [mul_zero, add_zero, div_zero, zero_add, zero_div, ge_iff_le]
-    by_cases hy0 : y = 0
-    · subst y
-      norm_num
-    · have hypos : 0 < y := lt_of_le_of_ne hy (Ne.symm hy0)
-      have h2y : 2 * y ≠ 0 := by positivity
-      field_simp [h2y, hypos.ne']
-      linarith
-  by_cases hB : 2 * y + x = 0
-  · have hy0 : y = 0 := by linarith
-    have hx0 : x = 0 := by linarith
-    subst y
-    subst x
-    simp only [mul_zero, zero_add, zero_div, add_zero, div_zero, ge_iff_le]
-    by_cases hz0 : z = 0
-    · subst z
-      norm_num
-    · have hzpos : 0 < z := lt_of_le_of_ne hz (Ne.symm hz0)
-      have h2z : 2 * z ≠ 0 := by positivity
-      field_simp [h2z, hzpos.ne']
-      linarith
-  by_cases hC : 2 * z + y = 0
-  · have hz0 : z = 0 := by linarith
-    have hy0 : y = 0 := by linarith
-    subst z
-    subst y
-    simp only [add_zero, mul_zero, zero_add, zero_div, div_zero, ge_iff_le]
-    by_cases hx0 : x = 0
-    · subst x
-      norm_num
-    · have hxpos : 0 < x := lt_of_le_of_ne hx (Ne.symm hx0)
-      have h2x : 2 * x ≠ 0 := by positivity
-      field_simp [h2x, hxpos.ne']
-      linarith
-  have hApos : 0 < x * 2 + z :=
-    lt_of_le_of_ne (by positivity : 0 ≤ x * 2 + z) (Ne.symm hA)
-  have hBpos : 0 < 2 * y + x :=
-    lt_of_le_of_ne (by positivity : 0 ≤ 2 * y + x) (Ne.symm hB)
-  have hCpos : 0 < 2 * z + y :=
-    lt_of_le_of_ne (by positivity : 0 ≤ 2 * z + y) (Ne.symm hC)
-  rw [← sub_nonneg]
-  field_simp [hApos.ne', hBpos.ne', hCpos.ne']
-  have hamgm := choiType_cyclic_reciprocal_three_one_amgm hx hy hz
-  linarith [hamgm]
-
-/-- The cyclic reciprocal sum for the Choi rank-one weights when \(d=3\) and
-\(n=1\), written in the three explicit cyclic coordinates. -/
-theorem choiTypeRankOneWeight_reciprocal_sum_three_one (v : ZMod 3 → ℂ) :
-    ∑ i : ZMod 3, ‖v i‖ ^ 2 / choiTypeRankOneWeight 3 1 v i =
-      ‖v 0‖ ^ 2 / (2 * ‖v 0‖ ^ 2 + ‖v 2‖ ^ 2) +
-        ‖v 1‖ ^ 2 / (2 * ‖v 1‖ ^ 2 + ‖v 0‖ ^ 2) +
-          ‖v 2‖ ^ 2 / (2 * ‖v 2‖ ^ 2 + ‖v 1‖ ^ 2) := by
-  have hfin2 : (ZMod.finEquiv 3) 2 = (2 : ZMod 3) := by decide
-  have hminus : (-(1 : ZMod 3)) = 2 := by decide
-  rw [← (ZMod.finEquiv 3).toEquiv.sum_comp]
-  rw [Fin.sum_univ_three]
-  simp [choiTypeRankOneWeight, hfin2, hminus]
-  ring_nf
-
 /-- Rank-one positivity of the Choi-type map reduced to the cyclic reciprocal
 bound for the diagonal weights.
 
@@ -304,26 +207,6 @@ theorem choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one
     simp [a, choiTypeRankOneWeight, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   · simp [hij]
 
-/-- Rank-one positivity for the first Choi map.
-
-For \(d=3\), \(n=1\), the rank-one image \(T_C(|v\rangle\langle v|)\) is
-positive semidefinite.
-
-**Scope restriction:** See
-`docs/paper-gaps/wolf_ex3_1_choi_positivity_subcase_scope.tex`.  This is only
-the \(3\times3\) rank-one subcase of the positivity assertion in Wolf Chapter 3,
-Example 3.1, equation (3.20).  It is retained as the explicit \(3\times3\)
-specialization and is subsumed by `choiTypeMap_vecMulVec_posSemidef_one`. -/
-theorem choiTypeMap_vecMulVec_posSemidef_three_one (v : ZMod 3 → ℂ) :
-    (choiTypeMap 3 1 (vecMulVec v (star v))).PosSemidef := by
-  refine choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one
-    (d := 3) (n := 1) v (by decide) ?_
-  have hnonneg0 : 0 ≤ ‖v 0‖ ^ 2 := sq_nonneg _
-  have hnonneg1 : 0 ≤ ‖v 1‖ ^ 2 := sq_nonneg _
-  have hnonneg2 : 0 ≤ ‖v 2‖ ^ 2 := sq_nonneg _
-  rw [choiTypeRankOneWeight_reciprocal_sum_three_one]
-  exact choiType_cyclic_reciprocal_three_one_of_nonneg hnonneg0 hnonneg1 hnonneg2
-
 /-- A linear map on matrices is positive once its values on all rank-one
 projectors are positive semidefinite: a positive semidefinite matrix is the
 sum of the rank-one projectors of its spectral decomposition. -/
@@ -341,17 +224,6 @@ theorem isPositiveMap_of_forall_vecMulVec_posSemidef
       ((Real.sqrt (hX.1.eigenvalues i.val) : ℂ)) *
         hX.1.eigenvectorUnitary p i.val
     convert h w using 2
-
-/-- Positivity of the first Choi map.
-
-**Scope restriction:** See
-`docs/paper-gaps/wolf_ex3_1_choi_positivity_subcase_scope.tex`.  This proves
-only the \(d=3,n=1\) specialization of Wolf Chapter 3, Example 3.1,
-equation (3.20), and is subsumed by `choiTypeMap_isPositiveMap_one`. -/
-theorem choiTypeMap_isPositiveMap_three_one :
-    IsPositiveMap (choiTypeMap 3 1) :=
-  isPositiveMap_of_forall_vecMulVec_posSemidef _
-    choiTypeMap_vecMulVec_posSemidef_three_one
 
 /-! ## The top of Wolf's range: `n = d - 2`
 
@@ -493,7 +365,6 @@ theorem sum_shift_window_eq_sub_pair (hd : 3 ≤ d) (x : ZMod d → ℝ)
     · -- forward map lands in the complement of the pair
       intro k _
       rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-      have hk : k.val + 1 < d := by omega
       refine ⟨Finset.mem_univ _, ?_⟩
       rintro (h | h)
       · have hzero : ((k.val + 1 : ℕ) : ZMod d) = 0 := by

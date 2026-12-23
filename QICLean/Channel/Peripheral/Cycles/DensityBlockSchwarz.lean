@@ -235,8 +235,6 @@ theorem DirectSumFacePermutation.blockMap_one_of_fixed_scalar_identity
   have hmComplex : (m i : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt (hm i))
   exact smul_right_injective _ hmComplex hBlock
 
-set_option maxHeartbeats 800000 in
--- The indexed density-block rewrites elaborate through several dependent matrix types.
 /-- Compressing the ambient Schwarz defect gives the ordinary Schwarz
 inequality on every raw matched density-block map.
 

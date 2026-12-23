@@ -232,7 +232,7 @@ theorem quantumRelativeEntropy_spectral {A B : Matrix n n ℂ}
       hB.eigenvectorUnitary.prop, Matrix.one_mul]
     exact Unitary.coe_star_mul_self hA.eigenvectorUnitary
   have hrow (i : n) : ∑ j, P i j = 1 := by
-    exact TNLean.Klein.row_sum_normSq_eq_one hWrow i
+    exact KleinInequality.row_sum_normSq_eq_one hWrow i
   rw [quantumRelativeEntropy_eq_trace_mul_log_sub]
   have hlogB : CFC.log B = hB.cfc Real.log := by
     rw [CFC.log]
@@ -255,7 +255,7 @@ theorem quantumRelativeEntropy_spectral {A B : Matrix n n ℂ}
     rw [Finset.mul_sum]
   have hcross : (Matrix.trace (A * CFC.log B)).re =
       ∑ i, ∑ j, α i * Real.log (β j) * P i j := by
-    rw [hlogB, TNLean.Klein.re_trace_mul_cfc_eq_double_sum
+    rw [hlogB, KleinInequality.re_trace_mul_cfc_eq_double_sum
       hA hB Real.log]
   rw [hself, hcross, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_

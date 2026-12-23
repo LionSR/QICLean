@@ -7,6 +7,8 @@ import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ordered product norms and on-site unitary expansions
@@ -34,17 +36,6 @@ namespace ManyBody
 
 section NormHelpers
 
-private theorem l2_opNorm_entry_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℂ) (i : m) (j : n) : ‖A i j‖ ≤ ‖A‖ := by
-  have h1 := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
-  have hsing : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ = 1 := by simp
-  rw [hsing, mul_one] at h1
-  have h2 : A i j = ((EuclideanSpace.equiv m ℂ).symm
-      (A *ᵥ (EuclideanSpace.single j (1 : ℂ)).ofLp)) i := by
-    simp only [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp, mulVec, dotProduct]
-    rw [Finset.sum_eq_single j (fun k _ hk ↦ by simp [EuclideanSpace.single, hk]) (by simp)]; simp
-  rw [h2]; exact (PiLp.norm_apply_le _ i).trans h1
-
 private theorem l2_opNorm_single_one_le {n : Type*} [Fintype n] [DecidableEq n]
     (a b : n) : ‖(Matrix.single a b (1 : ℂ) : Matrix n n ℂ)‖ ≤ 1 := by
   refine Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ ?_
@@ -58,17 +49,6 @@ private theorem l2_opNorm_single_one_le {n : Type*} [Fintype n] [DecidableEq n]
   simpa [hmul] using Finset.single_le_sum (f := fun i ↦ ‖v i‖ ^ 2)
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ b)
 
-private theorem l2_opNorm_trace_le {n : Type*} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℂ) : ‖A.trace‖ ≤ (Fintype.card n : ℝ) * ‖A‖ :=
-  (norm_sum_le _ _).trans <|
-    (Finset.sum_le_sum fun i _ ↦ l2_opNorm_entry_le A i i).trans_eq (by simp)
-
-private theorem l2_opNorm_one_le {n : Type*} [Fintype n] [DecidableEq n] :
-    ‖(1 : Matrix n n ℂ)‖ ≤ 1 := by
-  rcases isEmpty_or_nonempty n with h | h
-  · rw [Subsingleton.elim (1 : Matrix n n ℂ) 0, norm_zero]; exact zero_le_one
-  · rw [norm_one]
-
 private theorem l2_opNorm_mul_left_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n]
     {U : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ) (A : Matrix n n ℂ) :
     ‖U * A‖ = ‖A‖ := by
@@ -76,7 +56,7 @@ private theorem l2_opNorm_mul_left_of_mem_unitaryGroup {n : Type*} [Fintype n] [
     intro W B hW
     have hmul : ‖W‖ * ‖W‖ ≤ 1 := by
       rw [← CStarRing.norm_star_mul_self, Matrix.mem_unitaryGroup_iff'.mp hW]
-      exact l2_opNorm_one_le
+      exact Matrix.l2_opNorm_one_le
     have hW1 : ‖W‖ ≤ 1 := by nlinarith [norm_nonneg W]
     exact (norm_mul_le W B).trans <| (mul_le_mul_of_nonneg_right hW1 (norm_nonneg B)).trans_eq
       (one_mul _)
@@ -199,7 +179,7 @@ theorem exists_orderedProduct_decomp {R₁ R₂ : Finset V} (hcover : R₁ ∪ R
       (by simp [Fintype.card_prod, sq])
     have hL : ‖L0 p‖ ≤ ‖M‖ := by
       rw [norm_smul]
-      exact (mul_le_mul (l2_opNorm_entry_le M p.1 p.2)
+      exact (mul_le_mul (Matrix.l2_opNorm_entry_le M p.1 p.2)
         ((norm_place_le _).trans (l2_opNorm_single_one_le _ _))
         (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_one _)
     exact (mul_le_mul hL ((norm_place_le _).trans (l2_opNorm_single_one_le _ _))
@@ -239,7 +219,7 @@ theorem orderedProductNorm_one_le (R₁ R₂ : Finset V) : orderedProductNorm (X
   have h := orderedProductNorm_mul_le_of_mem (one_mem (supportedOperators X R₁))
     (one_mem (supportedOperators X R₂))
   rw [Matrix.one_mul] at h
-  have h1 : ‖(1 : Matrix (Config X) (Config X) ℂ)‖ ≤ 1 := l2_opNorm_one_le
+  have h1 : ‖(1 : Matrix (Config X) (Config X) ℂ)‖ ≤ 1 := Matrix.l2_opNorm_one_le
   exact h.trans (by nlinarith [norm_nonneg (1 : Matrix (Config X) (Config X) ℂ)])
 
 /-- When every site basis is nonempty, the ordered product norm of the identity is `1`. -/
@@ -738,7 +718,8 @@ theorem exists_onsite_unitary_expansion (Z : Finset V)
       rw [hK_eq, htr_sum, mul_comm (c0 α), inv_mul_cancel_left₀ hcard_ne]
     rw [hc0, norm_mul, norm_inv, Complex.norm_natCast]
     have hpos : (0 : ℝ) < (Fintype.card (RegionConfig X Z) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-    exact (mul_le_mul_of_nonneg_left (l2_opNorm_trace_le _) (inv_nonneg.mpr hpos.le)).trans_eq (by
+    exact (mul_le_mul_of_nonneg_left (Matrix.norm_trace_le_card_mul_norm _)
+      (inv_nonneg.mpr hpos.le)).trans_eq (by
       rw [inv_mul_cancel_left₀ hpos.ne', ← star_eq_conjTranspose,
         l2_opNorm_mul_left_of_mem_unitaryGroup (Unitary.star_mem (hP_unit α))])
   let e := (Fintype.equivFin Idx).symm

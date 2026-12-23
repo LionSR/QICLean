@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Init.Irreducible
+import QICLean.Kraus.Wielandt.ConfusabilitySpan
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -100,12 +101,6 @@ private lemma star_dotProduct_hermitian_im_zero {H : Mat4} (hH : H.IsHermitian) 
   have him := congrArg Complex.im hstar
   simp only [Complex.star_def, Complex.conj_im] at him
   linarith
-
-private lemma dotProduct_star_self_eq_sum_norm_sq (v : Fin 4 → ℂ) :
-    star v ⬝ᵥ v = ((∑ k : Fin 4, ‖v k‖ ^ 2 : ℝ) : ℂ) := by
-  simp only [dotProduct, Pi.star_apply, Complex.ofReal_sum, Complex.ofReal_pow]
-  exact Finset.sum_congr rfl fun k _ ↦ by
-    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
 
 private lemma exists_pos_quad_lb_of_eigenvalues_pos {A : Mat4} (hA : A.IsHermitian)
     (heig_pos : ∀ r : Fin 4, 0 < hA.eigenvalues r) :

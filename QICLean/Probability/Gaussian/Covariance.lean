@@ -1,8 +1,7 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-The proofs in this file are new. The imported real Gaussian foundation contains
-modified openai/math proof material documented in Basic.lean.
+Authors: QICLean contributors
 -/
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Probability.Gaussian.Basic
@@ -14,6 +13,13 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*,
 `04-compression.tex:279–340`, equations `compression-gaussian-covariance` and
 `compression-slot-variance`. The fourth-moment identity includes every pattern
 of coincident indices; no distinctness assumption is imposed.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+The proofs in this file are new. The imported real Gaussian foundation contains
+modified openai/math proof material documented in Basic.lean.
 -/
 
 open MeasureTheory ProbabilityTheory

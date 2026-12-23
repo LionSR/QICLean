@@ -64,7 +64,7 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Two-shot orthogonality and adjoint-slice identities -/
 
-private lemma two_lt_rank_of_mem_confSpan_twoShot_eight_rpr {ι : Type*} [Fintype ι]
+lemma two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight {ι : Type*} [Fintype ι]
     (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
     (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
     ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := by
@@ -319,7 +319,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_sixteen_le_krausRank {ι : Type*}
           ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1); omega)
     rw [hP4] at h; omega
   have hWP4 : Module.finrank ℂ (projSupportedSubmodule W P) = 4 := by omega
-  have hS2 := two_lt_rank_of_mem_confSpan_twoShot_eight_rpr K hPI hbit
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hQ_ge12 : 12 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) := by
     have h := finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt K hS2
       (show Qᴴ = Q by simp [Q, hPh])

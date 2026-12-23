@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.CoherentLog
+import QICLean.Representation.Coherent.CoherentLog
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -86,7 +86,7 @@ theorem coherentSphereMap_apply (a : Ω) (U : unitaryGroup Ω ℂ) (x : Ω) :
 /-- The Haar-to-sphere map is continuous. -/
 theorem continuous_coherentSphereMap (a : Ω) : Continuous (coherentSphereMap a) := by
   apply Continuous.subtype_mk
-  exact (PiLp.continuous_toLp 2 (fun _ : Ω => ℂ)).comp (continuous_coherentVec a)
+  exact (PiLp.continuous_toLp 2 (fun _ : Ω => ℂ)).comp (continuous_unitary_mulVec_single a)
 
 /-- The real Haar density `D_k Re Tr(ρ P_{U e_a,k})` from
 `06-transport.tex`, equation `transport:coherent-measure`. -/
@@ -103,7 +103,7 @@ theorem continuous_coherentDensity_joint :
       coherentDensity k a z.1 z.2 := by
   exact continuous_const.mul (Complex.continuous_re.comp
     ((continuous_fst.mul (continuous_coherentProj k
-      ((continuous_coherentVec a).comp continuous_snd))).matrix_trace))
+      ((continuous_unitary_mulVec_single a).comp continuous_snd))).matrix_trace))
 
 /-- For a fixed matrix the coherent density is continuous on the compact unitary group. -/
 theorem continuous_coherentDensity : Continuous (coherentDensity k a ρ) := by
@@ -111,7 +111,7 @@ theorem continuous_coherentDensity : Continuous (coherentDensity k a ρ) := by
     (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace.re
   have hP : Continuous fun U : unitaryGroup Ω ℂ =>
       coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) :=
-    continuous_coherentProj k (continuous_coherentVec a)
+    continuous_coherentProj k (continuous_unitary_mulVec_single a)
   have htr : Continuous fun U : unitaryGroup Ω ℂ =>
       (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace :=
     ((continuous_const : Continuous fun _ : unitaryGroup Ω ℂ => ρ).matrix_mul hP).matrix_trace

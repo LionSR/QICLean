@@ -71,21 +71,12 @@ theorem PosSemidef.rpow_mul_rpow_one_sub {τ : Matrix n n ℂ} (hτ : τ.PosSemi
     _ = τ := cfc_id ℝ τ hτ.isHermitian
 
 omit [DecidableEq n] in
-/-- Pairing with a positive-semidefinite matrix on the left is monotone in
-the Loewner order. -/
-private lemma re_trace_mul_le_mul_left {Z X Y : Matrix n n ℂ} (hZ : Z.PosSemidef)
-    (hXY : X ≤ Y) : (Z * X).trace.re ≤ (Z * Y).trace.re := by
-  have h := hZ.re_trace_mul_nonneg (Matrix.le_iff.mp hXY)
-  rw [Matrix.mul_sub, trace_sub, Complex.sub_re] at h
-  linarith
-
-omit [DecidableEq n] in
 /-- Pairing with a positive-semidefinite matrix on the right is monotone in
 the Loewner order. -/
 private lemma re_trace_mul_le_mul_right {Z X Y : Matrix n n ℂ} (hZ : Z.PosSemidef)
     (hXY : X ≤ Y) : (X * Z).trace.re ≤ (Y * Z).trace.re := by
   rw [trace_mul_comm X, trace_mul_comm Y]
-  exact re_trace_mul_le_mul_left hZ hXY
+  exact PosSemidef.re_trace_mul_le_re_trace_mul hZ hXY
 
 /-- **Positive-part bound for the ordinary overlap.** For positive-semidefinite
 `A, B` and `s ∈ [0, 1]`,
@@ -123,7 +114,7 @@ theorem re_trace_sub_re_trace_rpow_mul_rpow_le_posPart {A B : Matrix n n ℂ}
   have hB1s : B ^ (1 - s) ≤ M ^ (1 - s) := CFC.rpow_le_rpow hs' hBM
   -- `tr A ≤ tr[Aˢ M¹⁻ˢ]`.
   have h₁ : A.trace.re ≤ (A ^ s * M ^ (1 - s)).trace.re := by
-    have h := re_trace_mul_le_mul_left hApow hA1s
+    have h := PosSemidef.re_trace_mul_le_re_trace_mul hApow hA1s
     rwa [hA.rpow_mul_rpow_one_sub hs] at h
   -- `tr[Aˢ (M¹⁻ˢ - B¹⁻ˢ)] ≤ tr[Mˢ (M¹⁻ˢ - B¹⁻ˢ)]`.
   have h₂ := re_trace_mul_le_mul_right (Matrix.le_iff.mp hB1s) hAs

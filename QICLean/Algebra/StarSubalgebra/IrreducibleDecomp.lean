@@ -299,7 +299,8 @@ theorem exists_eq_smul_of_commute_of_irreducible
     rw [hcomm A hA x hxp, hxe, map_smul]
   -- The eigenvector lies in `q` and is nonzero, so `q` is not the zero subspace.
   have hq_ne : q ≠ ⊥ :=
-    (Submodule.ne_bot_iff q).mpr ⟨w, (hmemq _).mpr ⟨w.2, hfw⟩, fun h => hw_ne (Subtype.ext h)⟩
+    (Submodule.ne_bot_iff q).mpr ⟨w, (hmemq _).mpr ⟨w.property, hfw⟩,
+      fun h => hw_ne (Subtype.ext h)⟩
   -- By irreducibility `q` is all of `p`, so `f` equals `c • id` on `p`.
   rcases hmax q hq_inv hq_le with h | h
   · exact absurd h hq_ne

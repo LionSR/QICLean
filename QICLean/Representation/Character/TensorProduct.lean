@@ -91,8 +91,8 @@ theorem Representation.map_dual_coevaluation (τ : Representation ℂ G E) (g : 
     simp [Representation.dual_apply, Module.Dual.transpose_apply, Basis.coord_apply]
   have hcol : ∀ j, ∑ i, b.coord i (τ g⁻¹ (b j)) • τ g (b i) = b j := by
     intro j
-    simp_rw [← map_smul, ← map_sum, Basis.coord_apply, b.sum_repr, ← Module.End.mul_apply,
-      ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    simp_rw [← map_smul, ← map_sum, Basis.coord_apply, b.sum_repr, ← mul_apply_eq_comp,
+      ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   simp only [map_sum, map_tmul, hdual, tmul_sum, tmul_smul]
   rw [Finset.sum_comm]
   simp_rw [TensorProduct.smul_tmul', ← TensorProduct.sum_tmul, hcol]

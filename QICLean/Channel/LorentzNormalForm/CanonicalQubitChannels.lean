@@ -50,9 +50,6 @@ noncomputable section
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
-
 /-! ## Kraus families with real coefficients -/
 
 private theorem mapLM_ofReal_smul {ι : Type*} [Fintype ι] {c w : ι → ℝ}

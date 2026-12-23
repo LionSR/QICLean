@@ -71,12 +71,8 @@ theorem frobeniusNormSq_neg (A : Matrix m n ℂ) : frobeniusNormSq (-A) = froben
   simp [frobeniusNormSq]
 
 theorem frobeniusNormSq_eq_sum_norm_sq (A : Matrix m n ℂ) :
-    frobeniusNormSq A = ∑ i : m, ∑ j : n, ‖A i j‖ ^ 2 := by
-  rw [frobeniusNormSq, Matrix.frobenius_norm_def]
-  have hnn : 0 ≤ ∑ i : m, ∑ j : n, ‖A i j‖ ^ (2 : ℝ) :=
-    Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ Real.rpow_nonneg (norm_nonneg _) _
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
-  norm_num
+    frobeniusNormSq A = ∑ i : m, ∑ j : n, ‖A i j‖ ^ 2 :=
+  frobenius_norm_sq_eq_sum A
 
 theorem frobeniusNormSq_eq_re_trace_mul_conjTranspose (A : Matrix m n ℂ) :
     frobeniusNormSq A = (A * Aᴴ).trace.re := by

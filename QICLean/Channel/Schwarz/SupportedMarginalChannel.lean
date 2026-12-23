@@ -8,6 +8,7 @@ import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Kronecker.TensorMap
 import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Analysis.TensorProduct.ProductSource
 
 /-!
 # Channel associated with a supported bipartite marginal
@@ -23,7 +24,7 @@ logarithm of this range dimension follows from Beigi's
 weighted Hilbert--Schmidt contraction and order monotonicity, together with
 the order-one limit of Müller-Lennert et al.  The mathematical argument and
 formalization status are recorded in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`; the inequality
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`; the inequality
 is not asserted here.
 
 ## Main definitions
@@ -296,17 +297,12 @@ theorem supportedMarginalMap_isChannel
   · exact supportedMarginalMap_isCPMap ρ p hρ
   · exact supportedMarginalMap_trace ρ p hp hmargin
 
-/-- The canonical purification vector of a diagonal marginal with eigenvalues
-`p`, written in its eigenbasis. -/
-noncomputable def diagonalMarginalPurification (p : α → ℝ) : α × α → ℂ :=
-  fun ij ↦ if ij.1 = ij.2 then (Real.sqrt (p ij.1) : ℂ) else 0
-
 /-- The rank-one projector onto the canonical purification of a diagonal
 marginal. -/
 noncomputable def diagonalMarginalPurificationProj (p : α → ℝ) :
     Matrix (α × α) (α × α) ℂ :=
-  Matrix.vecMulVec (diagonalMarginalPurification p)
-    (star (diagonalMarginalPurification p))
+  Matrix.vecMulVec (schmidtVector p)
+    (star (schmidtVector p))
 
 /-- Apply the supported-marginal map to the purifying half and restore the
 original ordering of the two tensor factors. -/
@@ -329,7 +325,7 @@ theorem supportedMarginalReconstruction_eq
   rw [supportedMarginalMap_apply]
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, operatorBlock,
     bipartiteSlice_apply, diagonalMarginalPurificationProj, Matrix.vecMulVec_apply,
-    Pi.star_apply, diagonalMarginalPurification]
+    Pi.star_apply, schmidtVector]
   simp only [RCLike.star_def, ite_mul, zero_mul, mul_ite, mul_zero]
   rw [Fintype.sum_prod_type]
   simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq',

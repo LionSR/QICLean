@@ -29,7 +29,7 @@ The proof is purely algebraic: no spectral radius, positivity, normality, or
 diagonalizability is required.  We construct an explicit rank-one diagonal
 idempotent whose positive powers all have trace one, then invoke the
 Newton--Girard lemma `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
-`TNLean.Algebra.NewtonGirard`.
+`QICLean.Algebra.Polynomial.NewtonGirard`.
 
 ## Main results
 
@@ -54,7 +54,7 @@ Newton--Girard lemma `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
 
 3. Compare `A` with the reference matrix using the Newton--Girard lemma
    `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
-   `TNLean.Algebra.NewtonGirard`: equality of traces through `card n`
+   `QICLean.Algebra.Polynomial.NewtonGirard`: equality of traces through `card n`
    forces equality of characteristic polynomials.
 
 ## References

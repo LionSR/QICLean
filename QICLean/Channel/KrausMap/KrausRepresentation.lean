@@ -25,7 +25,7 @@ development is the specialization `d = d'`.
 
 ## Design notes
 
-In the current TNLean codebase, `IsCPMap` is *defined* as the existence of a
+In QICLean, `IsCPMap` is *defined* as the existence of a
 Kraus representation. The Choi–Jamiolkowski isomorphism
 (`ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef`) provides the equivalence with
 positivity of the Choi matrix.
@@ -156,36 +156,6 @@ theorem kraus_same_map_of_isometry_combination
           (if l' = l then 1 else 0) • (K' l * X * (K' l')ᴴ) := by
           simp_rw [hW_entry]; simp
     _ = ∑ l, K' l * X * (K' l)ᴴ := by simp
-
-/-- Convenience formulation of `kraus_same_map_of_isometry_combination` with a bundled
-unitary witness. This formulation is intended for use by the future converse direction:
-once a unitary witness is constructed (typically from Choi data), map equality follows
-immediately. -/
-theorem kraus_same_map_of_unitaryGroup_combination
-    {r : ℕ}
-    (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (K' : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (U : Matrix.unitaryGroup (Fin r) ℂ)
-    (hK : ∀ j, K j = ∑ l, (U : Matrix (Fin r) (Fin r) ℂ) j l • K' l) :
-    ∀ X : Matrix (Fin d) (Fin d) ℂ,
-      ∑ j : Fin r, K j * X * (K j)ᴴ =
-      ∑ l : Fin r, K' l * X * (K' l)ᴴ :=
-  kraus_same_map_of_isometry_combination K K' (U : Matrix (Fin r) (Fin r) ℂ)
-    (Matrix.mem_unitaryGroup_iff'.mp U.prop) hK
-
-/-- Existentially formulated sufficient direction for Kraus unitary freedom:
-if a unitary mixing witness exists, the two Kraus families define the same map. -/
-theorem kraus_same_map_of_exists_unitary_combination
-    {r : ℕ}
-    (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (K' : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (hU : ∃ U : Matrix.unitaryGroup (Fin r) ℂ,
-      ∀ j, K j = ∑ l, (U : Matrix (Fin r) (Fin r) ℂ) j l • K' l) :
-    ∀ X : Matrix (Fin d) (Fin d) ℂ,
-      ∑ j : Fin r, K j * X * (K j)ᴴ =
-      ∑ l : Fin r, K' l * X * (K' l)ᴴ := by
-  rcases hU with ⟨U, hKU⟩
-  exact kraus_same_map_of_unitaryGroup_combination K K' U hKU
 
 /-- A converse-style uniqueness lemma for the Kraus transition matrix:
 if two same-size Kraus families are related by a mixing matrix `U`, and both

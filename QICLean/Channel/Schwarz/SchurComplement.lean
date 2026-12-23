@@ -384,7 +384,7 @@ Operations*, Theorem 5.2, but is absent from the printed condition (3); see
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 114--116. -/
 theorem ker_conjTranspose_subset_of_schurComplement_posSemidef
     (P : Matrix (Fin D₁) (Fin D₁) ℂ) (Q : Matrix (Fin D₁) (Fin D₂) ℂ)
-    (R : Matrix (Fin D₂) (Fin D₂) ℂ) (_hP : P.PosSemidef) (hR : R.PosSemidef)
+    (R : Matrix (Fin D₂) (Fin D₂) ℂ) (hR : R.PosSemidef)
     (hkerR : ∀ v : Fin D₂ → ℂ, R *ᵥ v = 0 → Q *ᵥ v = 0)
     (hS : (schurComplement P Q R).PosSemidef) :
     ∀ v : Fin D₁ → ℂ, P *ᵥ v = 0 → Qᴴ *ᵥ v = 0 := by
@@ -448,7 +448,7 @@ theorem schurComplement_posSemidef_iff_contraction
   constructor
   · intro hS
     have hkerP := ker_conjTranspose_subset_of_schurComplement_posSemidef
-      P Q R hP hR hkerR hS
+      P Q R hR hkerR hS
     have hkerB : ∀ v : Fin D₁ → ℂ, P *ᵥ v = 0 → B *ᵥ v = 0 := by
       intro v hv
       dsimp only [B]

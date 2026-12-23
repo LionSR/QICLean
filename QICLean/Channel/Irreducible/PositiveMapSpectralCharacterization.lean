@@ -69,7 +69,7 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 /-- If `P` is a nonzero orthogonal projection and `ρ > 0`, then `P * ρ * P ≠ 0`. -/
 private theorem proj_mul_posDef_mul_proj_ne_zero
     {P ρ : Mat}
-    (hP_herm : P.IsHermitian) (_hP_idem : P * P = P)
+    (hP_herm : P.IsHermitian)
     (hP_ne : P ≠ 0)
     (hρ_pd : ρ.PosDef) :
     P * ρ * P ≠ 0 := by
@@ -156,7 +156,7 @@ theorem isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
           = (1 - P) * (P * ρ * P) * (1 - P) := by rw [hρ_corner]
       _ = 0 := by simp [Matrix.mul_assoc, hPQ]
   exfalso
-  exact (proj_mul_posDef_mul_proj_ne_zero hQ_proj.1 hQ_proj.2 hQ_ne hρ_pd) hQρQ_zero
+  exact (proj_mul_posDef_mul_proj_ne_zero hQ_proj.1 hQ_ne hρ_pd) hQρQ_zero
 
 /-! ## Reverse spectral criterion from positive-definite right and left eigenvectors -/
 

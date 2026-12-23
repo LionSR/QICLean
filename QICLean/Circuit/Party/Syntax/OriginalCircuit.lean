@@ -330,11 +330,6 @@ theorem numGates_toEffectCircuit (w : OriginalCircuit X Y) :
     w.toEffectCircuit.numGates = w.nonprivateCount :=
   (PartyCircuit.numGates_mapGates _ _).trans w.nonprivateCount_eq_numGates.symm
 
-/-- The effect circuit has the gate count of the original circuit. -/
-theorem gateCount_toEffectCircuit (w : OriginalCircuit X Y) :
-    w.toEffectCircuit.gateCount = w.nonprivateCount :=
-  PartyCircuit.gateCount_mapGates _ _
-
 /-- The effect circuit neither merges nor creates gate occurrences. Source: `04-compression.tex`,
 lines 199–229. -/
 def toEffectCircuitLocationsEquiv (w : OriginalCircuit X Y) :

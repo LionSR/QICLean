@@ -28,7 +28,7 @@ general and is not attributed to that passage.
 The full Lorentz normal form of Wolf Section 2.4 (Propositions 2.9 and 2.11 for
 qubit channels) also requires a compactness argument showing that the infimum
 of `tr τ'` over `SL(2, ℂ)` filterings is attained.  That argument is developed
-in `TNLean.Channel.LorentzNormalForm`.
+in `QICLean.Channel.LorentzNormalForm`.
 
 The singular values produced here are not sorted and not proven unique;
 the applications in Wolf Section 2.4 that require ordered or unique singular

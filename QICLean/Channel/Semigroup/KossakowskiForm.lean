@@ -31,7 +31,7 @@ generator (Wolf Equation 7.23) and proves its equivalence with the Lindblad form
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix TNLean
+open Matrix
 
 noncomputable section
 

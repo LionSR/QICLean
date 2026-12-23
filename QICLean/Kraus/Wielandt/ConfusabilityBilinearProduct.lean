@@ -76,46 +76,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Local helpers -/
 
-private lemma rank_one_mat_bp : (1 : Mat).rank = D := by
-  rw [← Matrix.finrank_range_mulVecLin]
-  have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
-  rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
-
-private lemma rank_one_sub_idem_bp {P : Mat} (hPidem : P * P = P) :
-    (1 - P).rank = D - P.rank := by
-  have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
-    ext v; constructor
-    · rintro ⟨w, rfl⟩
-      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
-        Matrix.mul_sub, Matrix.mul_one, hPidem, sub_self, Matrix.zero_mulVec]
-    · intro hv; refine ⟨v, ?_⟩
-      rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
-        show P *ᵥ v = 0 from hv, sub_zero]
-  have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P]
-  rw [hrange]; omega
-
-private lemma inj_on_range_of_mul_proj_zero_rank_bp {P A : Mat}
-    (hAP : A * P = 0) (hArank : A.rank = (1 - P).rank) :
-    ∀ v ∈ LinearMap.range (1 - P).mulVecLin, A *ᵥ v = 0 → v = 0 := by
-  set Q : Mat := 1 - P
-  have hAQ : A * Q = A := by simp [Q, Matrix.mul_sub, hAP]
-  let g := A.mulVecLin.domRestrict (LinearMap.range Q.mulVecLin)
-  have hgran : LinearMap.range g = LinearMap.range A.mulVecLin := by
-    ext y; constructor
-    · rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩
-    · rintro ⟨v, rfl⟩; exact ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, by simp [g, Matrix.mulVec_mulVec, hAQ]⟩
-  have hgrn := LinearMap.finrank_range_add_finrank_ker g
-  rw [hgran] at hgrn
-  have hker0 : Module.finrank ℂ (LinearMap.ker g) = 0 := by
-    rw [Matrix.finrank_range_mulVecLin A, Matrix.finrank_range_mulVecLin Q] at hgrn; omega
-  have hker_bot : LinearMap.ker g = ⊥ := Submodule.finrank_eq_zero.mp hker0
-  intro v hv hAv
-  have hmem : (⟨v, hv⟩ : LinearMap.range Q.mulVecLin) ∈ LinearMap.ker g := hAv
-  rw [hker_bot, Submodule.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
 private lemma rank_sub_vecMulVec_le_bp {P : Mat} (hPh : Pᴴ = P) (hPidem : P * P = P)
     {x : Fin D → ℂ} (hxP : x ∈ LinearMap.range P.mulVecLin) (hxne : x ≠ 0) :
     ∃ P' : Mat, P'.rank ≤ P.rank - 1 ∧
@@ -522,7 +482,7 @@ theorem
     rw [Module.finrank_pi, Fintype.card_fin] at hrn
     rw [← Matrix.finrank_range_mulVecLin B] at hB3; omega
   set Q : Matrix (Fin 6) (Fin 6) ℂ := 1 - P
-  have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem_bp hPidem, hP3]
+  have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   set KP : Submodule ℂ (Matrix (Fin 6) (Fin 6) ℂ) :=
     wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
   obtain ⟨hKP_ge, hVeq⟩ := finrank_ker_mulRight_proj_ge_and_orth_eq K hPI hZ₀ hBZ₀ hPh hPrange
@@ -536,7 +496,7 @@ theorem
       (fun A hA ↦ ⟨A, by
         change 1 * A * (1 - P) = A; simp [Matrix.mul_sub, show A * P = 0 from hA.2]⟩)
       (fun A hA hne ↦ by have := hno2 A hA.1 hne; omega)
-    rw [rank_one_mat_bp, hQ3] at h; omega
+    rw [rank_one_mat, hQ3] at h; omega
   have hKP4 : Module.finrank ℂ KP = 4 := by omega
   have hr14 : krausRank K = 14 := by omega
   have hV8 : Module.finrank ℂ
@@ -559,7 +519,7 @@ theorem
     by_contra hlt
     have hProd := finrank_mulSpan_ge_two_mul_add_one_of_rank_three hPh hPidem rfl hP3 hQ3
       (KP := KP) (U := U') (by omega)
-      (fun A hA hAne ↦ inj_on_range_of_mul_proj_zero_rank_bp hA.2 (hKPrank A hA.1 hA.2 hAne))
+      (fun A hA hAne ↦ inj_on_range_of_mul_proj_zero_rank hA.2 (hKPrank A hA.1 hA.2 hAne))
       hU'_le (by omega) hU'_rank
     have hle_V : Submodule.span ℂ {X : Matrix (Fin 6) (Fin 6) ℂ | ∃ A ∈ KP, ∃ M ∈ U', X = A * M} ≤
         ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
@@ -678,7 +638,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_kra
         rw [Module.finrank_pi, Fintype.card_fin] at hrn
         rw [← Matrix.finrank_range_mulVecLin B] at hB2; omega
       set Q : Matrix (Fin 5) (Fin 5) ℂ := 1 - P
-      have hQ2 : Q.rank = 2 := by rw [rank_one_sub_idem_bp hPidem, hP3]
+      have hQ2 : Q.rank = 2 := by rw [rank_one_sub_idem hPidem, hP3]
       set KP : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ) :=
         wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
       obtain ⟨hKP_ge, hVeq⟩ := finrank_ker_mulRight_proj_ge_and_orth_eq K hPI hZ₀ hBZ₀ hPh hPrange
@@ -698,7 +658,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_kra
           (fun A hA ↦ ⟨A, by
         change 1 * A * (1 - P) = A; simp [Matrix.mul_sub, show A * P = 0 from hA.2]⟩)
           (fun A hA hne ↦ by have := hKPrank A hA.1 hA.2 hne; omega)
-        rw [rank_one_mat_bp, hQ2] at h; omega
+        rw [rank_one_mat, hQ2] at h; omega
       have hKP4 : Module.finrank ℂ KP = 4 := by omega
       have hr12 : krausRank K = 12 := by omega
       have hV7 : Module.finrank ℂ
@@ -749,7 +709,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_four_of_eq_five_of_twelve_le_kra
           have hrnE := LinearMap.finrank_range_add_finrank_ker ev
           have hKP_inj : ∀ A ∈ KP, A ≠ 0 → ∀ v ∈ LinearMap.range Q.mulVecLin,
               A *ᵥ v = 0 → v = 0 :=
-            fun A hA hAne ↦ inj_on_range_of_mul_proj_zero_rank_bp hA.2 (hKPrank A hA.1 hA.2 hAne)
+            fun A hA hAne ↦ inj_on_range_of_mul_proj_zero_rank hA.2 (hKPrank A hA.1 hA.2 hAne)
           have hmemRQ : ∀ M ∈ U', ∀ v, M *ᵥ v ∈ LinearMap.range Q.mulVecLin := fun M hM v ↦
             ⟨M *ᵥ v, by rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hU_QM M hM]⟩
           let ι₁ : KP →ₗ[ℂ] LinearMap.range ev :=

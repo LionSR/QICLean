@@ -9,10 +9,10 @@ import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 /-!
 # Kraus complete positivity as complete positivity on C⋆-matrices
 
-This file connects TNLean's concrete Kraus-operator notion of complete positivity
+This file connects the concrete Kraus-operator notion of complete positivity
 (`IsCPMap`) to the abstract C⋆-algebra type `CompletelyPositiveMap`.
 
-A completely positive map in TNLean is a linear map `E : M_D(ℂ) →ₗ[ℂ] M_D(ℂ)`
+A completely positive map in QICLean is a linear map `E : M_D(ℂ) →ₗ[ℂ] M_D(ℂ)`
 admitting a Kraus representation `E(X) = ∑ᵢ Kᵢ X Kᵢ†` (`IsCPMap`).  Mathlib's
 `CompletelyPositiveMap A₁ A₂` requires that, for every `k`, applying the map
 entrywise to a positive `k × k` matrix over `A₁` yields a positive matrix over

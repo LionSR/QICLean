@@ -330,13 +330,14 @@ This chapter follows the convex-optimization framework of
 
 \subsection{Minimax for compact families of tests}
 
-\begin{definition}[Probability vectors and score payoffs]
+\begin{definition}[Score payoffs]
     \label{def:simplex_affine_payoff}
-    \lean{SimplexAffineGame.probabilitySimplex, SimplexAffineGame.payoff,
+    \lean{SimplexAffineGame.payoff,
         SimplexAffineGame.peak, SimplexAffineGame.dualPayoff}
     \leanok
-    For a nonempty finite coordinate set $I$, write $\Delta_I$ for the
-    vectors $p$ with nonnegative entries summing to one. A test $z=(s,b)$
+    \uses{def:probability_simplex}
+    Let $I$ be a nonempty finite coordinate set and $\Delta_I$ its
+    probability simplex. A test $z=(s,b)$
     has a score vector $s\in\R^I$ and offset $b\in\R$. Put
     \[
       f(p,z)=b-\sum_i p_i s_i,
@@ -346,24 +347,19 @@ This chapter follows the convex-optimization framework of
 
 \begin{lemma}[Best reply to one test]
     \label{lem:simplex_affine_best_reply}
-    \lean{SimplexAffineGame.single_mem_probabilitySimplex,
-        SimplexAffineGame.convex_probabilitySimplex, SimplexAffineGame.isCompact_probabilitySimplex,
-        SimplexAffineGame.score_le_peak, SimplexAffineGame.payoff_sub_dualPayoff_eq,
+    \lean{SimplexAffineGame.score_le_peak, SimplexAffineGame.payoff_sub_dualPayoff_eq,
         SimplexAffineGame.dualPayoff_le_payoff, SimplexAffineGame.payoff_eq_dualPayoff_iff,
         SimplexAffineGame.exists_single_payoff_eq_dualPayoff,
         SimplexAffineGame.isLeast_payoff_image_probabilitySimplex,
         SimplexAffineGame.concaveOn_dualPayoff}
     \leanok
-    \uses{def:simplex_affine_payoff}
-    The probability simplex is compact and convex. For a fixed $z$,
-    $\min_{p\in\Delta_I} f(p,z)=d(z)$, and equality holds exactly when $p$
-    is supported on coordinates with the highest score. A point mass at a
+    \uses{def:simplex_affine_payoff, lem:probability_simplex_geometry}
+    For a fixed $z$, $\min_{p\in\Delta_I} f(p,z)=d(z)$, and equality holds
+    exactly when $p$ is supported on coordinates with the highest score. A point mass at a
     highest-scoring coordinate attains equality. The function $d$ is concave.
 \end{lemma}
 \begin{proof}
     \leanok
-    The coordinate simplex is the compact set of weights of the standard
-    simplex, and linear interpolation preserves the weight conditions.
     The gap $f(p,z)-d(z)$ is $\sum_i p_i(\max_j s_j-s_i)$, a sum of
     nonnegative terms. This proves the support condition and gives the
     minimizing point mass. The pointwise infimum of the affine functions

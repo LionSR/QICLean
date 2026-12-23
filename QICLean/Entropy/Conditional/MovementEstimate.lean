@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Spectral.Projection.KernelCompletion
 import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.Conditional.UnitaryCovariance
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The conditional movement estimate
@@ -74,13 +75,6 @@ theorem kronecker_one_mulVec_coefficientVector [DecidableEq β] (T : Matrix γ �
   rcases ij with ⟨i, j⟩
   simp [coefficientVector, mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply,
     Matrix.mul_apply, Fintype.sum_prod_type]
-
-omit [Fintype α] [Fintype β] [Fintype γ] in
-theorem coefficientVector_eq_zero_iff (C : Matrix α β ℂ) :
-    coefficientVector C = 0 ↔ C = 0 := by
-  constructor
-  · intro h; ext i j; exact congrFun h (i, j)
-  · rintro rfl; rfl
 
 end Coefficients
 
@@ -238,13 +232,6 @@ theorem liftXP_mulVec (S : Matrix (X × P) (X × P) ℂ) (Z : Matrix (X × P) (U
   rw [liftXP, submatrix_mulVec_equiv, Equiv.symm_symm, Function.comp_assoc,
     Equiv.symm_comp_self, Function.comp_id, kronecker_one_mulVec_coefficientVector]
 
-theorem norm_toLp_comp_equiv {ι κ : Type*} [Fintype ι] [Fintype κ] (e : ι ≃ κ)
-    (w : κ → ℂ) :
-    ‖(WithLp.toLp 2 (w ∘ e) : EuclideanSpace ℂ ι)‖ = ‖(WithLp.toLp 2 w : EuclideanSpace ℂ κ)‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  congr 1
-  exact e.sum_comp (fun k => ‖w k‖ ^ 2)
-
 end Translation
 
 /-- The constant `C = 200000` of the conditional movement estimate (area-law manuscript,
@@ -367,7 +354,7 @@ theorem conditionalMovement_norm_le_explicit :
       hv, liftXU, liftXU, kronecker_one_mulVec_coefficientVector, hstepU,
       kronecker_one_mulVec_coefficientVector, coefficientVector_eq_reshuffle_comp,
       liftXP_mulVec, hstepP, liftXP_mulVec]
-  rw [hvec, norm_toLp_comp_equiv, heta]
+  rw [hvec, EuclideanSpace.norm_toLp_comp_equiv, heta]
   calc ‖(WithLp.toLp 2 (coefficientVector (S1 * (((1 : Matrix X X ℂ) ⊗ₖ RP) * reshuffle D))) :
         EuclideanSpace ℂ ((X × P) × (U × F)))‖
       = ‖LocalMove.flattenCLM

@@ -1,9 +1,7 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-These constructions and proofs are independently written from the manuscript
-and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
-The imported Gaussian foundation retains its own source and modification notices.
+Authors: QICLean contributors
 -/
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Probability.Gaussian.ProductSource
@@ -20,6 +18,14 @@ arbitrary basis matrices, and hence apply to isometric Schmidt basis embeddings.
 The resulting source is the outer product of the explicitly represented ambient
 Schmidt vectors. The ambient endpoint dimensions may all differ. The matrices themselves
 are `ProductSource.ambientSampledSource` and `ProductSource.ambientSourceCorrection`.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These constructions and proofs are independently written from the manuscript
+and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
+The imported Gaussian foundation retains its own source and modification notices.
 -/
 
 open MeasureTheory Matrix

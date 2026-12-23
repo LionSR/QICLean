@@ -188,8 +188,6 @@ private theorem piKronecker_sampledFactors_eq_smul
     ← partialSourceWord_sampled_none_partialTrace_eq_scalar w φ ξ ζ L M (K none),
     Function.update_eq_self]
 
-set_option maxHeartbeats 500000 in
--- Matching the sampled factors with the dependent slot bases takes additional elaboration.
 /-- **The sampled column contraction is the exterior scalar factor times the sum of the
 products of the local physical matrices.** At one ket and one bra branch, the common factor
 `(1/k)^n |emptyGateScalar|²` stands outside the sum over the sample choices; in each product the

@@ -70,7 +70,7 @@ def IsInvariantSubspace.toSubmodule {p : Submodule ℂ (EuclideanSpace ℂ n)}
   carrier := p
   add_mem' := p.add_mem
   zero_mem' := p.zero_mem
-  smul_mem' s {_} hv := hp s.1 s.2 hv
+  smul_mem' s {_} hv := hp s.val s.property hv
 
 @[simp]
 theorem IsInvariantSubspace.mem_toSubmodule {p : Submodule ℂ (EuclideanSpace ℂ n)}

@@ -1110,9 +1110,9 @@ weight $(\sum_ix_i)^{-a}e^{-\sum_ix_i}$; the quotients of gamma values are the s
 
 \begin{lemma}[Powers of compressions]
     \label{lem:trace_compression}
-    \lean{Matrix.embedMatrix, Matrix.conjTranspose_mul_mul_embedMatrix,
-        Matrix.re_trace_rpow_submatrix_le}
+    \lean{Matrix.re_trace_rpow_submatrix_le}
     \leanok
+    \uses{lem:coordinate_inclusion}
     For $A\ge0$ on $\C^n$, an isometry $E:\C^m\to\C^n$ given by an injection of basis
     vectors, and $p\ge1$, $\Tr(E^\ast AE)^p\le\Tr A^p$.
 \end{lemma}

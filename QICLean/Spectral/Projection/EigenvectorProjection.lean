@@ -71,7 +71,7 @@ theorem eigenvectorProjection_mul_eq_zero_of_ne
     hA.eigenvectorProjection j * hA.eigenvectorProjection k = 0 := by
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   have hU : star U * U = 1 := by
-    have hmem := hA.eigenvectorUnitary.2
+    have hmem := hA.eigenvectorUnitary.property
     rw [Matrix.mem_unitaryGroup_iff'] at hmem
     exact hmem
   change

@@ -19,8 +19,7 @@ The weights use the full one-copy dimension on both sides.
 
 It also contains the following results.
 
-* `ManyBody.bellPhysicalRoughUpperConfigDecidableEq`,
-  `ManyBody.eventually_suppliedSchmidtBell_rough_upper`: the rough upper comparison for the supplied
+* `ManyBody.eventually_suppliedSchmidtBell_rough_upper`: the rough upper comparison for the supplied
   Schmidt--Bell prevector.
 
 ## References
@@ -73,9 +72,6 @@ local notation "ι₀" => addedSiteSpace (addedSiteSpace β E) (Fin E.card)
 local notation "ιe" => compressedSiteSpace β X (Fin E.card)
 local notation "z" => Matrix.IsHermitian.spectralRestrictionMass
   (Matrix.PosSemidef.isHermitian (regionState_posSemidef X Ω)) E
-
-local instance bellPhysicalRoughUpperConfigDecidableEq (k : ℕ) :
-    DecidableEq (TensorPower.Config k ι₀) := Fintype.decidablePiFintype
 
 open Classical in
 /-- The rough upper estimate for the original supplied-label prevector and
@@ -176,13 +172,6 @@ local notation "ι₀" => addedSiteSpace (addedSiteSpace β (Fin E.card)) (Fin E
 local notation "ιe" => compressedSiteSpace β X (Fin E.card)
 local notation "z" => Matrix.IsHermitian.spectralRestrictionMass
   (Matrix.PosSemidef.isHermitian (regionState_posSemidef X Ω)) E
-
-local instance replicaPrevectorRoughUpperConfigDecidableEq (k : ℕ) :
-    DecidableEq (TensorPower.Config k ι₀) := Fintype.decidablePiFintype
-
-local instance replicaPrevectorRoughUpperSelectedConfigDecidableEq (k : ℕ) :
-    DecidableEq (TensorPower.Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card))) :=
-  Fintype.decidablePiFintype
 
 open Classical in
 /-- The rough upper estimate in the original physical and enumerated auxiliary

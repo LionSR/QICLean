@@ -158,7 +158,7 @@ theorem norm_prod_selectedBellVector (k : ℕ) (hz : 0 < zE) :
   have hn : ‖WithLp.toLp 2 (fun x : Fin k → A × E ↦
       ∏ j, selectedBellVector ψ E (x j))‖ ^ 2 = 1 := by
     simpa only [prod_selectedBellVector_star_dotProduct_self ψ E k hz, Complex.one_re] using
-      norm_toLp_sq (fun x : Fin k → A × E ↦ ∏ j, selectedBellVector ψ E (x j))
+      EuclideanSpace.norm_toLp_sq_eq_re (fun x : Fin k → A × E ↦ ∏ j, selectedBellVector ψ E (x j))
   nlinarith [norm_nonneg (WithLp.toLp 2
     (fun x : Fin k → A × E ↦ ∏ j, selectedBellVector ψ E (x j)))]
 

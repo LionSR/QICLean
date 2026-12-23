@@ -9,6 +9,7 @@ import QICLean.ManyBody.Hamiltonian.GroundSpace
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaps of a Kronecker sum
@@ -264,18 +265,6 @@ section Converse
 
 open scoped MatrixOrder Matrix.Norms.L2Operator
 
-private theorem norm_toLp_eq_one_of_star_dotProduct {γ : Type*} [Fintype γ]
-    (w : γ → ℂ) (hw : star w ⬝ᵥ w = 1) : ‖WithLp.toLp 2 w‖ = 1 := by
-  have hinner : inner ℂ (WithLp.toLp 2 w) (WithLp.toLp 2 w) = 1 := by
-    simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using hw
-  rw [inner_self_eq_norm_sq_to_K] at hinner
-  have hsq : ‖WithLp.toLp 2 w‖ ^ 2 = (1 : ℝ) := by
-    simpa only [RCLike.re_ofReal_pow, RCLike.one_re] using
-      congrArg (RCLike.re : ℂ → ℝ) hinner
-  nlinarith [norm_nonneg (WithLp.toLp 2 w)]
-
-
-
 omit [Fintype α] in
 variable [Finite α] in
 /-- Restrict the tensor-sum projector gap along the unit vector in the second factor.
@@ -497,9 +486,11 @@ private theorem exists_gapped_factors_of_gap {HA : Matrix α α ℂ} {HB : Matri
       gap_left_of_kronecker_sum HB HA v u' E₀ a Δ hu'1 ha hswap
   refine ⟨a, b, u', v, hEeq, hprod, ?_, ?_⟩
   · exact ((isGapped_and_groundSpace_eq_span_iff hΔ _).mp
-      ⟨norm_toLp_eq_one_of_star_dotProduct u' hu'1, toEuclideanCLM_toLp_eq_smul hu', hga⟩).2
+      ⟨EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hu'1,
+        toEuclideanCLM_toLp_eq_smul hu', hga⟩).2
   · exact ((isGapped_and_groundSpace_eq_span_iff hΔ _).mp
-      ⟨norm_toLp_eq_one_of_star_dotProduct v hv1, toEuclideanCLM_toLp_eq_smul hv, hgb⟩).2
+      ⟨EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hv1,
+        toEuclideanCLM_toLp_eq_smul hv, hgb⟩).2
 
 /-- **A gapped unique ground vector of a Kronecker sum is a product.** If `A` and `B` are
 Hermitian and `A ⊗ 1 + 1 ⊗ B` is gapped at `E₀` with gap `Δ > 0` and ground space the line

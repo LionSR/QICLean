@@ -187,7 +187,7 @@ section Diagonal
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The real spectrum of a real-valued diagonal matrix is the range of its diagonal. -/
-private lemma spectrum_real_ofReal_diagonal (g : n → ℝ) :
+theorem _root_.Matrix.spectrum_real_diagonal_ofReal (g : n → ℝ) :
     spectrum ℝ (diagonal (fun i => (g i : ℂ))) = Set.range g := by
   ext x
   rw [← spectrum.algebraMap_mem_iff (S := ℂ), Complex.coe_algebraMap, spectrum_diagonal]
@@ -196,7 +196,7 @@ private lemma spectrum_real_ofReal_diagonal (g : n → ℝ) :
 /-- Membership of a diagonal entry in the real spectrum of the diagonal matrix. -/
 private lemma mem_spectrum_real_ofReal_diagonal (g : n → ℝ) (i : n) :
     g i ∈ spectrum ℝ (diagonal (fun i => (g i : ℂ))) :=
-  (spectrum_real_ofReal_diagonal g).symm ▸ ⟨i, rfl⟩
+  (spectrum_real_diagonal_ofReal g).symm ▸ ⟨i, rfl⟩
 
 /-- The star-algebra homomorphism
 `C(spectrum ℝ (diagonal (g·)), ℝ) →⋆ₐ[ℝ] Matrix n n ℂ` that evaluates a function
@@ -237,7 +237,7 @@ theorem cfc_diagonal (g : n → ℝ) (f : ℝ → ℝ)
     rw [isSelfAdjoint_iff, hD, star_eq_conjTranspose, diagonal_conjTranspose]
     simp [Complex.conj_ofReal]
   have hfspec : ContinuousOn f (spectrum ℝ D) := by
-    rw [hD, spectrum_real_ofReal_diagonal]; exact hf
+    rw [hD, spectrum_real_diagonal_ofReal]; exact hf
   -- The hand-built map agrees with `cfcHom` by uniqueness.
   have hfindim : FiniteDimensional ℝ C(spectrum ℝ D, ℝ) :=
     FiniteDimensional.of_injective (FunLike.coeLinearMap ℝ C(spectrum ℝ D, ℝ))

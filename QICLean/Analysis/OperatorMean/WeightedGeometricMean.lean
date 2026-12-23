@@ -79,7 +79,7 @@ variable {A B : Matrix n n ℂ}
 
 omit [DecidableEq n] in
 /-- Conjugating by a positive definite matrix preserves positive definiteness. -/
-private theorem PosDef.conj_posDef {X Y : Matrix n n ℂ} (hX : X.PosDef) (hY : Y.PosDef) :
+theorem PosDef.conj_posDef {X Y : Matrix n n ℂ} (hX : X.PosDef) (hY : Y.PosDef) :
     (X * Y * X).PosDef := by
   classical
   have h := (Matrix.IsUnit.posDef_star_left_conjugate_iff (x := Y) hX.isUnit).mpr hY

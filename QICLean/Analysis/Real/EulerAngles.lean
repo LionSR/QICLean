@@ -13,9 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 This module proves that the spin-`½` real-rotation cover defined in
 `QICLean.Algebra.SpinCover.Basic` is surjective onto `SO(3)` via an explicit
-Euler-angle (`ZXZ`) factorization.  It was transferred from
-`TNLean.Algebra.SpinCover.EulerAngles`, which owned this development before
-the spin-cover material moved into QICLean.
+Euler-angle (`ZXZ`) factorization.
 
 ## Main results
 

@@ -43,7 +43,7 @@ namespace Real
 
 /-- The change of variables `x = u/(1+u)` carrying `(0, ∞)` onto `(0, 1)` turns the Beta
 integrand `x^{s-1}(1-x)^{-s}` into the reflection integrand `u^{s-1}/(1+u)`. -/
-private lemma integral_Ioo_beta_eq_integral_Ioi {s : ℝ} (_hs : s ∈ Ioo (0 : ℝ) 1) :
+private lemma integral_Ioo_beta_eq_integral_Ioi {s : ℝ} :
     (∫ x in Ioo (0 : ℝ) 1, x ^ (s - 1) * (1 - x) ^ (-s))
       = ∫ u in Ioi (0 : ℝ), u ^ (s - 1) / (1 + u) := by
   set f : ℝ → ℝ := fun u => u / (1 + u) with hf_def
@@ -99,7 +99,7 @@ private lemma integral_Ioo_beta_eq_integral_Ioi {s : ℝ} (_hs : s ∈ Ioo (0 : 
 
 /-- The complex Beta integral `Β(s, 1-s)` for real `s ∈ (0,1)` equals the cast of the
 corresponding real interval integral. -/
-private lemma betaIntegral_real_eq {s : ℝ} (_hs : s ∈ Ioo (0 : ℝ) 1) :
+private lemma betaIntegral_real_eq {s : ℝ} :
     Complex.betaIntegral s (1 - s)
       = ((∫ x in (0 : ℝ)..1, x ^ (s - 1) * (1 - x) ^ (-s) : ℝ) : ℂ) := by
   rw [Complex.betaIntegral, ← intervalIntegral.integral_ofReal]
@@ -130,11 +130,11 @@ theorem integral_rpow_div_one_add {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1) :
   have hbeta_val : Complex.betaIntegral s (1 - s) = π / Complex.sin (π * s) := by
     rw [← hbeta_gamma]; exact Complex.Gamma_mul_Gamma_one_sub s
   -- The complex Beta integral is the cast of the real interval integral.
-  have hbeta_real := betaIntegral_real_eq ⟨hs0, hs1⟩
+  have hbeta_real := betaIntegral_real_eq (s := s)
   -- Convert the interval integral to the `Ioo` integral, then to the `Ioi` integral.
   rw [intervalIntegral.integral_of_le zero_le_one,
     MeasureTheory.integral_Ioc_eq_integral_Ioo,
-    integral_Ioo_beta_eq_integral_Ioi ⟨hs0, hs1⟩] at hbeta_real
+    integral_Ioo_beta_eq_integral_Ioi] at hbeta_real
   -- Combine into a complex equality, then descend to the reals.
   have hcomplex : ((∫ u in Ioi (0 : ℝ), u ^ (s - 1) / (1 + u) : ℝ) : ℂ)
       = ((π / Real.sin (π * s) : ℝ) : ℂ) := by

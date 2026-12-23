@@ -21,7 +21,7 @@ trace-preserving semigroups.
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix TNLean
+open Matrix
 
 noncomputable section
 
@@ -42,17 +42,6 @@ private def traceEvalCLM (ρ : Matrix (Fin D) (Fin D) ℂ) :
     (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) →L[ℝ] ℂ :=
   ((LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D) ℂ ℂ)).restrictScalars ℝ).comp
     ((ContinuousLinearMap.apply ℂ (Matrix (Fin D) (Fin D) ℂ) ρ).restrictScalars ℝ)
-
-/-- `exp(tL) * L = L * exp(tL)` in the CLM algebra, because `L` commutes with `tL`. -/
-private lemma expSemigroupCLM_mul_comm_local
-    (L_CLM : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (s : ℝ) :
-    expSemigroupCLM L_CLM s * L_CLM = L_CLM * expSemigroupCLM L_CLM s := by
-  unfold expSemigroupCLM
-  have hc : Commute ((s : ℂ) • L_CLM) L_CLM := by
-    ext X i j
-    simp
-  exact hc.exp_left.eq
 
 /-- CLM-level version: trace-annihilating → trace constant under exp semigroup. -/
 private lemma trace_expSemigroupCLM_eq
@@ -90,7 +79,7 @@ private lemma trace_expSemigroupCLM_eq
       change deriv (g ∘ fun u => expSemigroupCLM L_CLM u) s =
         g (expSemigroupCLM L_CLM s * L_CLM)
       exact hd.deriv
-    rw [hderiv, expSemigroupCLM_mul_comm_local]
+    rw [hderiv, expSemigroupCLM_mul_generator_comm]
     change trace (L_CLM ((expSemigroupCLM L_CLM s) ρ)) = 0
     exact hTA _
 

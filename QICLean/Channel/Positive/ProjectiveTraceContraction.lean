@@ -305,14 +305,6 @@ theorem norm_le_projectiveDiameter_of_ne_one_eigenvalue
     (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
     (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) hz heig
 
-private theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
-    (ProperCone.projectiveContractionFactor δ).toReal < 1 := by
-  have hnonneg : 0 ≤ Real.tanh (δ.toReal / 4) := by
-    simpa only [zero_div, Real.tanh_zero] using
-      Real.birkhoff_tanh_quarter_mono (a := 0) ENNReal.toReal_nonneg
-  rw [ProperCone.projectiveContractionFactor, ite_eq_right hδ, ENNReal.toReal_ofReal hnonneg]
-  exact Real.tanh_lt_one _
-
 /-- Finite projective diameter puts every eigenvalue other than one
 strictly inside the unit disc. -/
 theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
@@ -321,7 +313,7 @@ theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
     {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
     ‖z‖ < 1 :=
   (norm_le_projectiveDiameter_of_ne_one_eigenvalue hT htr hz heig).trans_lt
-    (projectiveContractionFactor_toReal_lt_one hδ)
+    (ProperCone.projectiveContractionFactor_toReal_lt_one hδ)
 
 /-- In finite projective diameter, a trace-one fixed point spans the
 whole complex fixed space. A stationary state need not have full rank. -/
@@ -343,7 +335,7 @@ theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
       (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
       (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) heig hWtr
     rw [norm_one] at h
-    exact (not_lt_of_ge h) (projectiveContractionFactor_toReal_lt_one hδ)
+    exact (not_lt_of_ge h) (ProperCone.projectiveContractionFactor_toReal_lt_one hδ)
   exact sub_eq_zero.mp hW₀
 
 /-- The trace-norm estimate on differences of density matrices iterates
@@ -405,7 +397,7 @@ theorem tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top
   let q := (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal
   have hq : Tendsto (fun k : ℕ => q ^ k) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one ENNReal.toReal_nonneg
-      (projectiveContractionFactor_toReal_lt_one hδ)
+      (ProperCone.projectiveContractionFactor_toReal_lt_one hδ)
   refine squeeze_zero (g := fun k : ℕ => q ^ k * (2 * traceNorm (X - X.trace • σ)))
     (fun _ => traceNorm_nonneg _) (fun k => ?_) ?_
   · exact traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter hT htr htσ hσ X k

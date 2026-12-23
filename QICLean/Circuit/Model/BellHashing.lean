@@ -66,55 +66,20 @@ private theorem toSeparableOperation_map_pauliCorrectionCircuit {m : ℕ}
     (c x : Fin m → BellBit) :
     ((pauliCorrectionCircuit c).toSeparableOperation KrausGate.ev).map (bellTensorProj x) =
       bellTensorProj (bellStrAdd x c) := by
-  let L := bipartiteOnsiteLayer
-    (KrausFamily.single (pauliTensor c))
-    (KrausFamily.single (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ))
-  let e : (pauliCorrectionCircuit c).Index ≃ Unit :=
-    ((Equiv.sigmaEquivProd L.Index PUnit).trans (Equiv.prodPUnit L.Index)).trans
-      ((bipartiteOnsiteIndexEquiv _ _).trans (Equiv.prodPUnit Unit))
-  let q0 : (pauliCorrectionCircuit c).Index := e.symm ()
-  rw [SeparableOperation.map_apply]
-  change ∑ q : (pauliCorrectionCircuit c).Index, _ = _
-  rw [Finset.sum_eq_single q0]
-  · have hA : ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 false :
-        Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) = pauliTensor c := by
-      change (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) *
-        L.siteKraus KrausGate.ev q0.1 false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      rfl
-    have hB : ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 true :
-        Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) = 1 := by
-      change (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) *
-        L.siteKraus KrausGate.ev q0.1 true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      rfl
-    change (((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 false :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) ⊗ₖ
-        ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 true :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ)) * bellTensorProj x *
-        (((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 false :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) ⊗ₖ
-        ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 true :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ))ᴴ = _
-    rw [hA, hB, bellTensorProj, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
-      Matrix.vecMul_conjTranspose, star_star, pauliTensor_mulVec_bellTensorVec]
-    ext p q
-    simp only [bellTensorProj, Matrix.vecMulVec_apply, Pi.star_apply, Pi.smul_apply,
-      smul_eq_mul, star_mul', star_prod, star_zSign]
-    have hsq : (∏ j : Fin m, zSign ((x j).1 && (c j).2)) *
-        (∏ j : Fin m, zSign ((x j).1 && (c j).2)) = 1 := by
-      rw [← Finset.prod_mul_distrib]
-      simp [zSign_mul_self]
-    calc (∏ j, zSign ((x j).1 && (c j).2)) * bellTensorVec (bellStrAdd x c) p *
-          ((∏ j, zSign ((x j).1 && (c j).2)) * star (bellTensorVec (bellStrAdd x c) q))
-        = ((∏ j, zSign ((x j).1 && (c j).2)) * (∏ j, zSign ((x j).1 && (c j).2))) *
-            (bellTensorVec (bellStrAdd x c) p * star (bellTensorVec (bellStrAdd x c) q)) := by
-            ring
-      _ = bellTensorVec (bellStrAdd x c) p * star (bellTensorVec (bellStrAdd x c) q) := by
-            rw [hsq, one_mul]
-  · intro q _ hq
-    exact absurd (e.injective (Subsingleton.elim (e q) (e q0))) hq
-  · simp
+  rw [pauliCorrectionCircuit, toSeparableOperation_map_bipartiteOnsiteLayer]
+  change ∑ _ : Unit, ∑ _ : Unit, (pauliTensor c ⊗ₖ 1) * bellTensorProj x *
+    (pauliTensor c ⊗ₖ (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ))ᴴ = _
+  rw [Fintype.sum_unique, Fintype.sum_unique, bellTensorProj, Matrix.mul_vecMulVec,
+    Matrix.vecMulVec_mul, Matrix.vecMul_conjTranspose, star_star, pauliTensor_mulVec_bellTensorVec]
+  ext p q
+  simp only [bellTensorProj, Matrix.vecMulVec_apply, Pi.star_apply, Pi.smul_apply,
+    smul_eq_mul, star_mul', star_prod, star_zSign]
+  have hsq : (∏ j : Fin m, zSign ((x j).1 && (c j).2)) *
+      (∏ j : Fin m, zSign ((x j).1 && (c j).2)) = 1 := by
+    rw [← Finset.prod_mul_distrib]
+    simp [zSign_mul_self]
+  linear_combination
+    bellTensorVec (bellStrAdd x c) p * star (bellTensorVec (bellStrAdd x c) q) * hsq
 
 /-- Deterministic residual Bell string on `m` pairs after one parity check `s`. -/
 def stepState {m : ℕ} (s x : Fin (m + 1) → BellBit) : Fin m → BellBit :=
@@ -330,59 +295,31 @@ theorem toSeparableOperation_map_hashingCircuit_bellTensorProj {m r : ℕ}
   | nil =>
       exact toSeparableOperation_map_pauliCorrectionCircuit (decode Fin.elim0) x
   | cons s rest ih =>
-      dsimp only [hashingCircuit, hashResidual, hashSyndrome, parityLayer]
-      rw [toSeparableOperation_map_append]
-      let L := bipartiteOnsiteLayer (parityAliceFamily s) (parityBobFamily s)
-      let eL := bipartiteOnsiteIndexEquiv (parityAliceFamily s) (parityBobFamily s)
-      change (∑ q : Σ _i : L.Index, PUnit, _) = _
-      rw [Fintype.sum_sigma]
-      simp only [Fintype.sum_unique]
-      rw [← eL.symm.sum_comp, Fintype.sum_prod_type]
-      set v : Bool := (cnotAction s (fun j ↦ cliffordAction (s j) (x j)) (hashPivot s)).2
+      dsimp only [hashResidual, hashSyndrome]
+      refine (toSeparableOperation_map_bipartiteOnsiteLayer_append (parityAliceFamily s)
+        (parityBobFamily s) (fun ab ↦ hashingCircuit rest fun syn ↦
+          decode (Fin.cons (parityBit s ab.1 ab.2) syn)) (bellTensorProj x)).trans ?_
+      set v : Bool := (cnotAction s (fun j ↦ cliffordAction (s j) (x j)) (hashPivot s)).2 with hv
       have hbranch : ∀ a b : Fin 2,
           ((hashingCircuit rest fun syn ↦
-              decode (Fin.cons (parityBit s (eL (eL.symm (a, b))).1 (eL (eL.symm (a, b))).2)
-                syn)).toSeparableOperation KrausGate.ev).map
-            ((((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ false :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) ⊗ₖ
-                ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ true :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ)) *
-              bellTensorProj x *
-              (((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ false :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) ⊗ₖ
-                ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ true :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ))ᴴ) =
+              decode (Fin.cons (parityBit s a b) syn)).toSeparableOperation KrausGate.ev).map
+            (((parityAliceFamily s).op a ⊗ₖ (parityBobFamily s).op b) * bellTensorProj x *
+              ((parityAliceFamily s).op a ⊗ₖ (parityBobFamily s).op b)ᴴ) =
           if xor (fin2ToBool a) (fin2ToBool b) = v then
             (2 : ℂ)⁻¹ •
               bellTensorProj (bellStrAdd (hashResidual rest (stepState s x))
                 (decode (Fin.cons (bellDot s x) (hashSyndrome rest (stepState s x)))))
           else 0 := by
         intro a b
-        have hA : ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ false :
-            Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) = (parityAliceFamily s).op a := by
-          change (1 : Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) *
-            L.siteKraus KrausGate.ev (eL.symm (a, b)) false = _
-          rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-          simp [eL]
-        have hB : ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ true :
-            Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) = (parityBobFamily s).op b := by
-          change (1 : Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) *
-            L.siteKraus KrausGate.ev (eL.symm (a, b)) true = _
-          rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-          simp [eL]
-        rw [hA, hB, parityLayer_branch_bellTensorProj]
-        simp only [Equiv.apply_symm_apply]
+        rw [parityLayer_branch_bellTensorProj]
         by_cases h : xor (fin2ToBool a) (fin2ToBool b) = v
-        · simp only [v] at h ⊢
-          simp only [h, ↓reduceIte, LinearMap.map_smul]
-          have hbit : parityBit s a b = bellDot s x := by
+        · have hbit : parityBit s a b = bellDot s x := by
             by_cases hs : s = fun _ ↦ (false, false)
             · subst hs; simp [parityBit, bellDot, bitParity]
             · simp only [parityBit, hs, ↓reduceIte]
-              rw [h, ← cnotAction_pivot_snd_eq_bellDot hs x]
-          rw [hbit, ih]
-        · simp only [v] at h ⊢
-          simp only [h, ↓reduceIte, map_zero]
+              rw [h, hv, ← cnotAction_pivot_snd_eq_bellDot hs x]
+          rw [ite_eq_left h, ite_eq_left h, LinearMap.map_smul, hbit, ih]
+        · rw [ite_eq_right h, ite_eq_right h, map_zero]
       refine Eq.trans (Finset.sum_congr rfl fun a _ ↦
         Finset.sum_congr rfl fun b _ ↦ hbranch a b) ?_
       change (∑ a : Fin 2, ∑ b : Fin 2, _) = _

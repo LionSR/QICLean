@@ -70,7 +70,8 @@ theorem commonFixedSubmodule_reindex {J : Sort*} (e : ι ≃ κ) (M : J → Matr
   have hmul (M : Matrix ι ι ℂ) : reindex e e M *ᵥ v = (M *ᵥ (v ∘ e)) ∘ e.symm := by
     rw [reindex_apply, submatrix_mulVec_equiv]
     rfl
-  simp only [toLin'_apply, hmul, LinearEquiv.symm_symm, LinearEquiv.funCongrLeft_apply,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hmul, LinearEquiv.symm_symm,
+    LinearEquiv.funCongrLeft_apply,
     LinearMap.funLeft, LinearMap.coe_mk, AddHom.coe_mk]
   exact forall_congr' fun j ↦ Equiv.comp_symm_eq e _ _
 
@@ -128,7 +129,8 @@ theorem eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip
     (x : X) (γ₀ : Fin r → ZMod 2) (h0 : v (x, γ₀) = 0) (γ : Fin r → ZMod 2) :
     v (x, γ) = 0 := by
   rw [LinearMap.mem_commonFixedSubmodule_iff] at hv
-  simp only [toLin'_apply, monomial_mulVec_eq_self_iff, Prod.forall, fiberFlip_apply] at hv
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, monomial_mulVec_eq_self_iff, Prod.forall,
+    fiberFlip_apply] at hv
   have key : ∀ δ : Fin r → ZMod 2, v (x, γ₀ + δ) = 0 := by
     intro δ
     refine hypercube_induction (P := fun δ ↦ v (x, γ₀ + δ) = 0) (by simpa using h0) ?_ δ
@@ -154,25 +156,26 @@ theorem finrank_commonFixedSubmodule_monomial_fiberFlip
         v (x, γ + Pi.single j 1) = φ j (x, γ) * v (x, γ) := by
     intro v
     rw [hV, LinearMap.mem_commonFixedSubmodule_iff]
-    simp only [toLin'_apply, monomial_mulVec_eq_self_iff, Prod.forall, fiberFlip_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, monomial_mulVec_eq_self_iff,
+      Prod.forall, fiberFlip_apply]
   let E : V →ₗ[ℂ] ({x : X // IsTrivialHolonomy φ x} → ℂ) :=
-    { toFun := fun v x ↦ (v : X × (Fin r → ZMod 2) → ℂ) (x.1, 0)
+    { toFun := fun v x ↦ (v : X × (Fin r → ZMod 2) → ℂ) (x.val, 0)
       map_add' := fun v w ↦ rfl
       map_smul' := fun c v ↦ rfl }
   have hinj : Function.Injective E := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro v hv
     have hv0 : ∀ x : {x : X // IsTrivialHolonomy φ x},
-        (v : X × (Fin r → ZMod 2) → ℂ) (x.1, 0) = 0 :=
+        (v : X × (Fin r → ZMod 2) → ℂ) (x.val, 0) = 0 :=
       fun x ↦ congrFun hv x
     apply Subtype.ext
     funext ⟨x, γ⟩
     change (v : X × (Fin r → ZMod 2) → ℂ) (x, γ) = 0
     by_cases hx : IsTrivialHolonomy φ x
-    · exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.2 x 0 (hv0 ⟨x, hx⟩) γ
+    · exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.property x 0 (hv0 ⟨x, hx⟩) γ
     · simp only [IsTrivialHolonomy, not_forall] at hx
       obtain ⟨j, k, γ₀, hne⟩ := hx
-      have hfix := (hmem v).mp v.2
+      have hfix := (hmem v).mp v.property
       have h₁ : (v : X × (Fin r → ZMod 2) → ℂ) (x, γ₀ + Pi.single j 1 + Pi.single k 1) =
           (φ j (x, γ₀) * φ k (x, γ₀ + Pi.single j 1)) *
             (v : X × (Fin r → ZMod 2) → ℂ) (x, γ₀) := by
@@ -187,7 +190,7 @@ theorem finrank_commonFixedSubmodule_monomial_fiberFlip
         rcases mul_eq_mul_right_iff.mp (h₁.symm.trans h₂) with h | h
         · exact absurd h hne
         · exact h
-      exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.2 x γ₀ h0 γ
+      exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.property x γ₀ h0 γ
   have hsurj : Function.Surjective E := by
     intro w
     have hpot : ∀ x : X, IsTrivialHolonomy φ x →

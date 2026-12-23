@@ -31,9 +31,6 @@ namespace TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 
-local instance replicaLowDefectSymmetricCoordinates_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- Literal five-factor coordinates identify the joint physical/auxiliary
 symmetry projection with the full configuration symmetry projection.
 Source: `07-comparators.tex`, lines 421--456. -/

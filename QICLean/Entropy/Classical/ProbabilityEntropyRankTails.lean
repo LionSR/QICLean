@@ -205,7 +205,7 @@ theorem probabilityEntropy_le_of_rankTailBounds
     dsimp [q]
     rw [← Finset.sum_div]
     exact div_self hZ.ne'
-  have hg := TNLean.Klein.gibbs_core p q
+  have hg := KleinInequality.gibbs_core p q
     (fun a b ↦ if a = b then 1 else 0) hp hsum hq hqsum
     (by intro a b; split_ifs <;> norm_num)
     (by intro a; simp)

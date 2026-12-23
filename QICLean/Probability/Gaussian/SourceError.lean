@@ -1,10 +1,7 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-
-These are original integration proofs of the cited mathematical argument. No OpenAI Lean
-proof text is copied or adapted here. The imported Gaussian construction retains its explicit
-source and modification notices in Basic.lean and Covariance.lean.
+Authors: QICLean contributors
 -/
 import QICLean.Probability.Gaussian.IndependentSlots
 import QICLean.Probability.Concentration.WeightedSourceError
@@ -26,6 +23,14 @@ covariance, moment, or measurability identity is assumed at the canonical endpoi
 
 The result concerns the separated contractions for one fixed deterministic branch choice.
 It does not assert a distributed-circuit expansion or the network conclusion of Theorem 5.2.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These are original integration proofs of the cited mathematical argument. No OpenAI Lean
+proof text is copied or adapted here. The imported Gaussian construction retains its explicit
+source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section

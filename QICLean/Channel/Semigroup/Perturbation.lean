@@ -36,7 +36,7 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal TNOperatorSpace
-open Matrix Finset NormedSpace MeasureTheory TNLean
+open Matrix Finset NormedSpace MeasureTheory
 
 noncomputable section
 

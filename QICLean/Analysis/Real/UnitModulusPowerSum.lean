@@ -121,21 +121,6 @@ lemma cesaro_geom_sum_tendsto_zero {ν : ℂ} (hν : ‖ν‖ = 1) (hne : ν ≠
     simpa using this
   refine squeeze_zero (fun T => norm_nonneg _) hbound hRHS
 
-/-- Cesaro average of unit-modulus powers at the base `1` equals `1`. -/
-lemma cesaro_geom_sum_one_tendsto_one :
-    Tendsto (fun T : ℕ => (T : ℂ)⁻¹ * ∑ _N ∈ Finset.range T, (1 : ℂ) ^ _N)
-      atTop (nhds 1) := by
-  classical
-  -- Show the sequence is eventually equal to 1 (for T ≥ 1).
-  refine tendsto_const_nhds.congr' ?_
-  refine (Filter.eventually_ge_atTop 1).mono ?_
-  intro T hT
-  have hTne : (T : ℂ) ≠ 0 := by
-    have hT' : 0 < T := hT
-    exact_mod_cast hT'.ne'
-  simp [Finset.sum_const, Finset.card_range]
-  field_simp
-
 end UnitModulusPowerSum
 
 namespace Complex

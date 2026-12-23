@@ -73,7 +73,7 @@ omit hι in
 theorem groupImage_le (α : IrrepLabel H₁) (β : IrrepLabel H₂) (l : IrrepLabel G)
     (v : X → ℂ) : groupImage φ (ι₁ := ι₁) (ι₂ := ι₂) α β l v ≤ blockSpan φ l v := by
   rintro _ ⟨w, hw, rfl⟩
-  rw [toLin'_apply, ← mulVec_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← mulVec_mulVec]
   exact groupAlgebraRep_comp_mulVec_mem' φ ι₁
     (fun g _ h => permOp_mulVec_mem_blockSpan φ l v g h)
     _ (groupAlgebraRep_comp_mulVec_mem' φ ι₂
@@ -90,7 +90,7 @@ theorem permOp_mulVec_mem_groupImage₁ (α : IrrepLabel H₁) (β : IrrepLabel 
     rw [labelProj]
     simpa using (commute_groupAlgebraRep_of_commute _ _ (comp_commute φ hι)
       (single h 1) (IrrepLabel.centralIdem β)).symm
-  simp only [toLin'_apply, mulVec_mulVec, mul_assoc, h2.eq]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, mul_assoc, h2.eq]
   rw [← mul_assoc, h1, mul_assoc]
 
 theorem permOp_mulVec_mem_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel H₂)
@@ -104,7 +104,7 @@ theorem permOp_mulVec_mem_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel 
     rw [labelProj]
     simpa using commute_groupAlgebraRep_of_commute _ _ (comp_commute φ hι)
       (IrrepLabel.centralIdem α) (single h 1)
-  simp only [toLin'_apply, mulVec_mulVec, mul_assoc, h1]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, mul_assoc, h1]
   rw [← mul_assoc, h2.eq, mul_assoc]
 
 omit hι in
@@ -113,7 +113,7 @@ theorem labelProj_mulVec_groupImage₁ (α : IrrepLabel H₁) (β : IrrepLabel H
     (hy : y ∈ groupImage φ (ι₁ := ι₁) (ι₂ := ι₂) α β l v) :
     labelProj (φ.comp ι₁) α *ᵥ y = y := by
   obtain ⟨w, -, rfl⟩ := hy
-  rw [toLin'_apply, mulVec_mulVec, ← mul_assoc, labelProj_mul_self]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← mul_assoc, labelProj_mul_self]
 
 theorem labelProj_mulVec_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel H₂)
     (l : IrrepLabel G) (v : X → ℂ) {y : X → ℂ}
@@ -122,7 +122,8 @@ theorem labelProj_mulVec_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel H
   obtain ⟨w, -, rfl⟩ := hy
   have hc : Commute (labelProj (φ.comp ι₁) α) (labelProj (φ.comp ι₂) β) :=
     commute_groupAlgebraRep_of_commute _ _ (comp_commute φ hι) _ _
-  rw [toLin'_apply, mulVec_mulVec, ← mul_assoc, ← hc.eq, mul_assoc, labelProj_mul_self]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← mul_assoc, ← hc.eq, mul_assoc,
+    labelProj_mul_self]
 
 omit hι in
 /-- Compatibility produces an irreducible block whose joint image is nonzero. -/
@@ -432,12 +433,12 @@ theorem groupHom₂_labelProj_dim_le (β : IrrepLabel (Equiv.Perm (Fin r)))
     intro g w hw
     obtain ⟨v, rfl⟩ := hw
     refine ⟨permOp (copyPerm C r) g *ᵥ v, ?_⟩
-    simp only [Matrix.toLin'_apply, mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec]
     rw [(commute_labelProj_permOp (copyPerm C r) β g).eq]
   have hfix : ∀ w ∈ W, labelProj (copyPerm C r) β *ᵥ w = w := by
     intro w hw
     obtain ⟨v, rfl⟩ := hw
-    simp only [Matrix.toLin'_apply, mulVec_mulVec, labelProj_mul_self]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
   have hne : W ≠ ⊥ := by
     rw [Ne, LinearMap.range_eq_bot, ← map_zero Matrix.toLin', Matrix.toLin'.injective.eq_iff]
     exact hr

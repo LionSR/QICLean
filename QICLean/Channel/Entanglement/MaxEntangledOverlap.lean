@@ -116,11 +116,6 @@ theorem maxEntangledOverlap_sub (d : ℕ)
     maxEntangledOverlap d (σ - τ) = maxEntangledOverlap d σ - maxEntangledOverlap d τ := by
   simp [maxEntangledOverlap, mul_sub, trace_sub]
 
-theorem maxEntangledOverlap_neg (d : ℕ)
-    (σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    maxEntangledOverlap d (-σ) = -maxEntangledOverlap d σ := by
-  simp [maxEntangledOverlap]
-
 theorem maxEntangledOverlap_smul_real (d : ℕ) (r : ℝ)
     (σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     maxEntangledOverlap d (r • σ) = r * maxEntangledOverlap d σ := by
@@ -150,11 +145,6 @@ theorem maxEntangledOverlap_omegaProj {d : ℕ} (hd : 0 < d) :
     maxEntangledOverlap d (omegaProj d) = 1 := by
   rw [maxEntangledOverlap, omegaProj_mul_self, trace_omegaProj hd, Complex.one_re]
 
-/-- For `d > 0`, the unnormalized identity matrix has maximally entangled overlap `1`. -/
-theorem maxEntangledOverlap_one {d : ℕ} (hd : 0 < d) :
-    maxEntangledOverlap d 1 = 1 := by
-  rw [maxEntangledOverlap, Matrix.mul_one, trace_omegaProj hd, Complex.one_re]
-
 /-- For a positive semidefinite matrix, the maximally entangled overlap is nonnegative. -/
 theorem maxEntangledOverlap_nonneg_of_posSemidef {d : ℕ}
     {σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hσ : σ.PosSemidef) :
@@ -170,13 +160,6 @@ theorem maxEntangledOverlap_le_trace_re_of_posSemidef {d : ℕ}
   rw [sub_mul, Matrix.one_mul, trace_sub, Complex.sub_re] at hnonneg
   linarith [maxEntangledOverlap_def d σ]
 
-/-- For a positive semidefinite trace-one matrix, the maximally entangled overlap is at most `1`. -/
-theorem maxEntangledOverlap_le_one_of_posSemidef {d : ℕ}
-    {σ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
-    maxEntangledOverlap d σ ≤ 1 := by
-  have h := maxEntangledOverlap_le_trace_re_of_posSemidef hσ
-  simpa [htr] using h
-
 /-! ## Partial-transpose identity and PPT overlap bound -/
 
 /-- Rewriting the maximally entangled overlap via partial transpose:
@@ -189,13 +172,6 @@ theorem maxEntangledOverlap_eq_swap_partialTransposeLeft (d : ℕ)
   have hd : ((d : ℂ)⁻¹) = (((d : ℝ)⁻¹ : ℝ) : ℂ) := by
     simp
   rw [hd, Complex.re_ofReal_mul, inv_mul_eq_div]
-
-/-- Maximally entangled overlap on a product operator `A ⊗ B`:
-`maxEntangledOverlap d (A ⊗ B) = Re tr(Aᵀ B) / d`. -/
-theorem maxEntangledOverlap_kronecker (d : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) :
-    maxEntangledOverlap d (A ⊗ₖ B) = (Aᵀ * B).trace.re / (d : ℝ) := by
-  rw [maxEntangledOverlap_eq_swap_partialTransposeLeft, partialTransposeLeft_kronecker,
-    trace_swapMatrix_mul_kronecker]
 
 /-- **Unnormalized PPT overlap bound.** Every bipartite matrix `σ` on `ℂ^d ⊗ ℂ^d` with
 positive partial transpose and `d > 0` satisfies

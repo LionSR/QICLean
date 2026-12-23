@@ -53,7 +53,7 @@ Given `T(A) = P⁻¹AP` where `P ∈ GL_d(ℂ)`, and `T` preserves `*` (i.e. `T�
 and invertible, the scalar is positive real; defining `V = (√c)⁻¹ • P` makes
 `V` unitary, and setting `U := Vᴴ` yields `T = unitaryChannel U`. -/
 private theorem extract_unitary_from_inner_form [NeZero d]
-    {T : MatrixEnd d} (_hT : IsChannel T)
+    {T : MatrixEnd d}
     (P : GL (Fin d) ℂ)
     (hT_inner : ∀ A : MatrixAlg d,
         T A = (↑(P⁻¹ : GL (Fin d) ℂ) : MatrixAlg d) * A * (↑P : MatrixAlg d))
@@ -186,7 +186,7 @@ private theorem forward_det_one_implies_unitaryChannel [NeZero d]
       conjTranspose_conjTranspose]
   -- Td is multiplicative
   have hMul :=
-    ChannelDeterminant.Internal.heisenberg_dual_multiplicative hT hdet hall K hK hK_tp Td hTd_def
+    ChannelDeterminant.Internal.heisenberg_dual_multiplicative hdet K hK hK_tp Td hTd_def
   have hTd_ne : Td ≠ 0 := Matrix.linearMap_ne_zero_of_map_one Td hTd_one
   -- Skolem–Noether: Td(X) = PXP⁻¹ (nonzero multiplicative endomorphisms are inner)
   obtain ⟨P, hP⟩ := Matrix.exists_inner_of_linear_mul_endomorphism Td hMul hTd_ne
@@ -256,7 +256,7 @@ private theorem forward_det_one_implies_unitaryChannel [NeZero d]
       _ = Y * ((↑P : MatrixAlg d)ᴴ * (↑P : MatrixAlg d)) := by
             rw [Matrix.mul_assoc, hPstarPinvstar, Matrix.one_mul]
   -- Extract unitary from inner form + P†P commuting with everything
-  exact extract_unitary_from_inner_form hT P hT_inner hP_star_comm
+  exact extract_unitary_from_inner_form P hT_inner hP_star_comm
 
 /-- The determinant of a unitary channel equals `1`. -/
 theorem channelDet_unitary_eq_one (U : Matrix.unitaryGroup (Fin d) ℂ) :

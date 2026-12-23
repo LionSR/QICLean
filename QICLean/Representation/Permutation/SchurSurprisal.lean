@@ -72,6 +72,29 @@ theorem labelObservable_eq_hom (f : IrrepLabel G → ℝ) :
     labelObservable φ f = (isOrthogonalResolution_labelProj φ).hom fun l => (f l : ℂ) := by
   rw [IsOrthogonalResolution.hom_apply, labelObservable]
 
+variable {φ} in
+theorem labelObservable_mul_inv {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    labelObservable φ f * labelObservable φ (fun l => (f l)⁻¹) = 1 := by
+  rw [labelObservable_eq_hom, labelObservable_eq_hom, ← map_mul,
+    ← map_one (isOrthogonalResolution_labelProj φ).hom]
+  congr 1
+  ext l
+  simp [hf l]
+
+/-- The inverse of a label observable with nonzero values is the label observable of the
+reciprocal. -/
+theorem labelObservable_inv {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    (labelObservable φ f)⁻¹ = labelObservable φ fun l => (f l)⁻¹ :=
+  Matrix.inv_eq_right_inv (labelObservable_mul_inv hf)
+
+theorem labelObservable_mul_inv_self {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    labelObservable φ f * (labelObservable φ f)⁻¹ = 1 := by
+  rw [labelObservable_inv φ hf, labelObservable_mul_inv hf]
+
+theorem labelObservable_inv_mul_self {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    (labelObservable φ f)⁻¹ * labelObservable φ f = 1 :=
+  mul_eq_one_comm.mp (labelObservable_mul_inv_self φ hf)
+
 /-- `0 ≤ F`: the label observable is positive semidefinite (`05-replicas.tex`,
 line 127). -/
 theorem posSemidef_labelEntropy : (labelEntropy φ).PosSemidef := by

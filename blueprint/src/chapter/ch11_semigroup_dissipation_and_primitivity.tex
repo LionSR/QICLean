@@ -177,7 +177,7 @@
     \lean{PauliDissipation.q3_exp_threshold_of_logarithmic_time}
     \leanok
     \uses{def:trace_norm, def:quantum_relative_entropy}
-    Let $N\in\N$ with $N\ge1$, let $p\ge0$ and $\gamma_*>0$, and let
+    Let $N\in\N$ with $N\ge1$, let $p\in\R$ and $\gamma_*>0$, and let
     $\rho_t=\Phi_t(\rho)$ for matrices $\rho,\omega\in\MN{2^N}$.
     Assume at the time under consideration that
     \begin{align}
@@ -358,7 +358,7 @@
     \label{thm:fixedPoint_eq_trace_smul_irreducible_channel_ch12}
     \lean{fixedPoint_eq_trace_smul_of_irreducible_channel}\leanok
     If $E$ is an irreducible channel with faithful fixed density $\sigma$, then every
-    nonzero fixed point $V$ of $E$ satisfies $V=\tr(V)\sigma$.
+    fixed point $V$ of $E$ satisfies $V=\tr(V)\sigma$.
 \end{theorem}
 
 \begin{proof}

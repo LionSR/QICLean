@@ -41,7 +41,7 @@ theorem l2_opNorm_blockDiagonal' (B : ∀ i, Matrix (dim i) (dim i) ℂ) :
 theorem l2_opNNNorm_blockDiagonal' (B : ∀ i, Matrix (dim i) (dim i) ℂ) :
     ‖blockDiagonal' B‖₊ = Finset.univ.sup (fun i ↦ ‖B i‖₊) := by
   have h : ‖blockDiagonal' B‖₊ = ‖B‖₊ := NNReal.eq (l2_opNorm_blockDiagonal' B)
-  rw [h, Pi.nnnorm_def]
+  rw [h, Pi.nnNorm_def]
 
 /-- Every block norm is bounded by the norm of the direct sum. -/
 theorem l2_opNorm_block_le_blockDiagonal'

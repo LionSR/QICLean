@@ -184,7 +184,7 @@ theorem hasFDerivWithinAt_eval_update (hA : ∀ i, (A i).PosDef) (T : MeanTree �
         ext1 X; simp [eval_update_of_not_mem hjr]
       rw [hfun]
       have := HasFDerivWithinAt.comp_of_eq'
-        (hasFDerivWithinAt_geomMean_left (posDef_eval hA l) (posDef_eval hA r) p.2)
+        (hasFDerivWithinAt_geomMean_left (posDef_eval hA l) (posDef_eval hA r) p.property)
         (ihl hl) (hmaps l) (hpt l)
       simpa [derivLabel, derivLabel_of_not_mem hjr] using this
     · have hfun : (fun X ↦ (node p l r).eval (Function.update A j X)) =
@@ -192,7 +192,7 @@ theorem hasFDerivWithinAt_eval_update (hA : ∀ i, (A i).PosDef) (T : MeanTree �
         ext1 X; simp [eval_update_of_not_mem hjl]
       rw [hfun]
       have := HasFDerivWithinAt.comp_of_eq'
-        (hasFDerivWithinAt_geomMean_right (posDef_eval hA l) (posDef_eval hA r) p.2)
+        (hasFDerivWithinAt_geomMean_right (posDef_eval hA l) (posDef_eval hA r) p.property)
         (ihr hr) (hmaps r) (hpt r)
       simpa [derivLabel, derivLabel_of_not_mem hjl] using this
 
@@ -210,8 +210,8 @@ theorem derivLabel_self (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (j : ι) :
   | node p l r ihl ihr =>
     simp only [derivLabel, _root_.add_apply, ContinuousLinearMap.comp_apply,
       ihl, ihr, ContinuousLinearMap.map_smul_of_tower, eval_node]
-    rw [geomMeanDerivLeft_self (posDef_eval hA l) (posDef_eval hA r) p.2,
-      geomMeanDerivRight_self (posDef_eval hA l) (posDef_eval hA r) p.2, weight_node,
+    rw [geomMeanDerivLeft_self (posDef_eval hA l) (posDef_eval hA r) p.property,
+      geomMeanDerivRight_self (posDef_eval hA l) (posDef_eval hA r) p.property, weight_node,
       smul_smul, smul_smul, ← add_smul]
     congr 1; ring
 
@@ -225,8 +225,8 @@ theorem isNPositiveMap_derivLabel (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (
     · exact isNPositiveMap_id k
     · simpa using IsNPositiveMap.zero (n := n) k
   | node p l r ihl ihr =>
-    have h1 := isNPositiveMap_geomMeanDerivLeft (posDef_eval hA l) (posDef_eval hA r) p.2 k
-    have h2 := isNPositiveMap_geomMeanDerivRight (posDef_eval hA l) (posDef_eval hA r) p.2 k
+    have h1 := isNPositiveMap_geomMeanDerivLeft (posDef_eval hA l) (posDef_eval hA r) p.property k
+    have h2 := isNPositiveMap_geomMeanDerivRight (posDef_eval hA l) (posDef_eval hA r) p.property k
     rw [derivLabel, ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp,
       ContinuousLinearMap.toLinearMap_comp]
     exact (IsNPositiveMap.comp h1 ihl).add (IsNPositiveMap.comp h2 ihr)

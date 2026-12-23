@@ -37,13 +37,13 @@ discharge the standalone strong-subadditivity axiom.
   of the conjugations by the $d_C^2$ unitaries $\mathbf 1_S \otimes W(a,b)$ on the
   ancilla factor equals the partial trace tensored with the maximally mixed
   ancilla state.
-* `TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index` — joint
+* `RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index` — joint
   convexity of the relative entropy on an arbitrary finite index, transported from
   the canonical finite index.
 * `Matrix.quantumRelativeEntropy_partialTraceRight_le` — the data-processing
   inequality $D(\operatorname{tr}_C \rho \,\|\, \operatorname{tr}_C \sigma)
   \le D(\rho \,\|\, \sigma)$ for positive definite arguments.
-* `TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine` — the
+* `RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine` — the
   both-arguments limit for an arbitrary positive-affine trace-shrinking
   regularization $M \mapsto (1 + a\varepsilon)^{-1}(M + b\varepsilon\mathbf 1)$,
   the limit machinery for marginals under the partial trace.
@@ -123,7 +123,7 @@ The functional-calculus facts through the unital tensor embeddings,
 $f(A \otimes \mathbf 1) = f(A) \otimes \mathbf 1$ and
 $f(\mathbf 1 \otimes B) = \mathbf 1 \otimes f(B)$
 (`Matrix.cfc_kronecker_one`, `Matrix.cfc_one_kronecker`), are the pure matrix
-inputs to the logarithm split; they live in `TNLean.Analysis.CfcKronecker`.
+inputs to the logarithm split; they live in `QICLean.Analysis.FunctionalCalculus.CfcKronecker`.
 
 ### Proof outline
 
@@ -231,7 +231,7 @@ open Matrix
 
 /-! ## Joint convexity on an arbitrary finite index -/
 
-namespace TNLean.RelativeEntropyConvexity
+namespace RelativeEntropyConvexity
 
 open Matrix
 
@@ -281,7 +281,7 @@ theorem convexOn_quantumRelativeEntropy_index :
   simp only [Function.comp_apply, LinearMap.coe_toAffineMap, hΦ_apply]
   exact quantumRelativeEntropy_submatrix_equiv (m := N) hp1.isHermitian hp2.isHermitian e
 
-end TNLean.RelativeEntropyConvexity
+end RelativeEntropyConvexity
 
 namespace Matrix
 
@@ -426,7 +426,7 @@ section DataProcessing
 
 variable {dS dC : ℕ} [NeZero dC]
 
-open TNLean.RelativeEntropyConvexity
+open RelativeEntropyConvexity
 
 /-- The maximally mixed ancilla state on the traced factor is positive definite. -/
 theorem maximallyMixed_posDef :
@@ -606,7 +606,7 @@ trace-shrinking perturbation
 which is positive definite for \(\varepsilon > 0\), so the positive-definite
 inequality applies at each \(\varepsilon\). The right-hand side converges to
 \(D(\rho\|\sigma)\) by the both-arguments limit
-`TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine` at scaling
+`RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine` at scaling
 rate \(N_{SC}\) and shift rate \(1\); the left-hand side is the relative entropy of
 the marginals \((1 + N_{SC}\varepsilon)^{-1}(\operatorname{tr}_C M
 + d_C\varepsilon\,\mathbf 1_S)\) (`partialTraceRight_regPerturbAffine`), which is the

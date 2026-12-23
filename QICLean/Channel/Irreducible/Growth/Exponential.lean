@@ -148,13 +148,13 @@ private theorem posSemidef_mulVec_eq_zero_of_not_dot_pos
 
 -- Evaluates the operator exponential series at a matrix.
 private theorem exp_apply_terms_summable
-    (Φ : TNLean.MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ) :
-    Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : TNLean.MatrixCLM (Fin D)) A)) := by
+    (Φ : MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ) :
+    Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A)) := by
   have hseries_ops : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • (Φ ^ n)) :=
     NormedSpace.expSeries_summable' (𝕂 := ℂ) Φ
   -- Evaluation at `A`, built from the finite-dimensional linear map rather than
   -- `ContinuousLinearMap.apply`, which needs an `IsNormableSpace` instance.
-  let evA : TNLean.MatrixCLM (Fin D) →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
+  let evA : MatrixCLM (Fin D) →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     LinearMap.toContinuousLinearMap
       { toFun := fun f => f A
         map_add' := fun _ _ => rfl
@@ -165,14 +165,14 @@ private theorem exp_apply_terms_summable
 
 -- Evaluates the exponential series identity at a matrix.
 private theorem exp_apply_eq_tsum_terms
-    (Φ : TNLean.MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ) :
+    (Φ : MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ) :
     (NormedSpace.exp Φ) A =
-      ∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : TNLean.MatrixCLM (Fin D)) A) := by
+      ∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A) := by
   have hseries_ops : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • (Φ ^ n)) :=
     NormedSpace.expSeries_summable' (𝕂 := ℂ) Φ
   -- Evaluation at `A`, built from the finite-dimensional linear map rather than
   -- `ContinuousLinearMap.apply`, which needs an `IsNormableSpace` instance.
-  let evA : TNLean.MatrixCLM (Fin D) →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
+  let evA : MatrixCLM (Fin D) →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     LinearMap.toContinuousLinearMap
       { toFun := fun f => f A
         map_add' := fun _ _ => rfl
@@ -187,15 +187,15 @@ private theorem exp_apply_eq_tsum_terms
   exact hmap
 
 private theorem exp_apply_posDef_of_trunc_posDef
-    (Φ : TNLean.MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ)
+    (Φ : MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ)
     (hterm_psd : ∀ n : ℕ,
-      (((n.factorial : ℂ)⁻¹) • ((Φ ^ n : TNLean.MatrixCLM (Fin D)) A)).PosSemidef)
+      (((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A)).PosSemidef)
     (htrunc_pd :
       (∑ k ∈ Finset.range D,
-        ((k.factorial : ℂ)⁻¹) • ((Φ ^ k : TNLean.MatrixCLM (Fin D)) A)).PosDef) :
+        ((k.factorial : ℂ)⁻¹) • ((Φ ^ k : MatrixCLM (Fin D)) A)).PosDef) :
     ((NormedSpace.exp Φ) A).PosDef := by
   let term : ℕ → Matrix (Fin D) (Fin D) ℂ := fun n =>
-    ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : TNLean.MatrixCLM (Fin D)) A)
+    ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A)
   have hseries : Summable term :=
     exp_apply_terms_summable (D := D) Φ A
   have hexp_eq :
@@ -299,7 +299,7 @@ theorem exp_posDef_of_growth
     {t : ℝ} (ht : 0 < t) :
     ((NormedSpace.exp ((endEquiv (D := D)) ((t : ℂ) • E))) A).PosDef := by
   classical
-  let Φ : TNLean.MatrixCLM (Fin D) :=
+  let Φ : MatrixCLM (Fin D) :=
     (endEquiv (D := D)) ((t : ℂ) • E)
   have hF_pos : IsPositiveMap ((t : ℂ) • E) :=
     hE.nonneg_smul ht.le

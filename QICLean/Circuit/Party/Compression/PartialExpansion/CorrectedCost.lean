@@ -126,7 +126,7 @@ theorem coefficient_physical_cost_eq (w : SourceCircuit X Y) (S : Finset w.sourc
   rw [sum_norm_coefficient_mul_conj_eq_prod_sq]
   have h := filter_isTouched_correctedMask w S
   simp only [correctedPositionChoiceCost, ketBraCoefficientCost, NNReal.coe_mul,
-    NNReal.coe_prod, NNReal.coe_pow, NNReal.coe_sum, coe_nnnorm, NNReal.coe_natCast,
+    NNReal.coe_prod, NNReal.coe_pow, NNReal.coe_sum, coe_nnNorm, NNReal.coe_natCast,
     ← Finset.prod_pow]
   congr 2
 

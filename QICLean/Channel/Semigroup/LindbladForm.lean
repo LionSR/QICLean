@@ -5,6 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Semigroup.LindbladForm.Basic
 import QICLean.Channel.Semigroup.LindbladForm.EulerStep
-import QICLean.Channel.Semigroup.LindbladForm.TraceBridge
+import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 import QICLean.Channel.Semigroup.LindbladForm.Uniqueness

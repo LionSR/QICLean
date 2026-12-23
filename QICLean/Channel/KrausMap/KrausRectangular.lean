@@ -116,11 +116,6 @@ theorem exists_kraus_orthogonal_of_isCPMap [NeZero d]
   have hstarc : star c = c := by simp [c]
   have hcc : c * star c = 1 / (d : ℂ) := by
     simpa [c, hstarc] using MaximallyEntangled.omegaCoeff_eq_inv (d := d) hdpos
-  have hcne : c ≠ 0 := by
-    dsimp [c]
-    have hsqrt : (((d : ℝ).sqrt : ℂ)) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr <| Real.sqrt_ne_zero'.2 (by exact_mod_cast hdpos)
-    simp [hsqrt]
   let Ks : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} →
       Matrix (Fin d') (Fin d) ℂ :=
     krausOfChoiDecomp (d := d) v

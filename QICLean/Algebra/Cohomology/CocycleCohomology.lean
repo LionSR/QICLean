@@ -62,7 +62,6 @@ variable {D : ℕ}
 
 namespace ScalarCohomology
 
-set_option warn.classDefReducibility false in
 /-- The trivial action on a commutative coefficient group. It supplies both
 circle-valued and complex-unit-valued scalar cohomology through Mathlib's
 `Rep.ofMulDistribMulAction`, without separate coefficient representations.

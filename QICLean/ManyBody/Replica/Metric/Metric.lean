@@ -44,25 +44,6 @@ separate statements. The proofs are written from the paper; no Lean source was a
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder
 
-namespace PermutationRepresentation
-
-variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
-
-/-- A label observable is the image of a central element of the group algebra. -/
-theorem labelObservable_eq_groupAlgebraRep (φ : G →* Equiv.Perm X) (f : IrrepLabel G → ℝ) :
-    labelObservable φ f = groupAlgebraRep φ (∑ l, (f l : ℂ) • IrrepLabel.centralIdem l) := by
-  rw [labelObservable, map_sum]
-  simp only [map_smul, labelProj]
-
-omit [Fintype X] [DecidableEq X] in
-theorem sum_smul_centralIdem_mem_center (f : IrrepLabel G → ℝ) :
-    ∑ l, (f l : ℂ) • IrrepLabel.centralIdem l ∈
-      Subalgebra.center ℂ (MonoidAlgebra ℂ G) :=
-  Subalgebra.sum_mem _ fun l _ =>
-    Subalgebra.smul_mem _ (IrrepLabel.centralIdem_mem_center l) _
-
-end PermutationRepresentation
-
 namespace TensorPower
 
 variable {F : Type*} [DecidableEq F] [Fintype F] (ι : F → Type*) [∀ f, Fintype (ι f)]

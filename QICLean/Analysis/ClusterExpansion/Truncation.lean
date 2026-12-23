@@ -207,7 +207,7 @@ theorem subset_of_connected_of_disjoint_boundary {C C' : Finset κ}
       by_contra hw
       have hb : (w : κ) ∈ boundary G C' :=
         (mem_boundary G).2 ⟨hw, u, hu, (SimpleGraph.comap_adj.mp hadj).symm⟩
-      exact Finset.disjoint_left.mp hdisj w.2 hb
+      exact Finset.disjoint_left.mp hdisj w.property hb
   intro y hy
   obtain ⟨p⟩ := hC.preconnected ⟨x, hx.1⟩ ⟨y, hy⟩
   exact key _ _ p hx.2
@@ -238,7 +238,7 @@ theorem pairwiseDisjoint_of_admissible {U : Finset (Finset κ)} (hU : IsAdmissib
   intro C hC C' hC' hne
   rw [Function.onFun, id, id, Finset.disjoint_iff_inter_eq_empty]
   by_contra h
-  have hn : (C ∩ C').Nonempty := Finset.nonempty_iff_ne_empty.mpr h
+  have hn : (C ∩ C').Nonempty := Finset.ne_empty_iff_nonempty.mp h
   have hd : ∀ {E E' : Finset κ}, E ∈ U → E' ∈ U → Disjoint E (boundary G E') :=
     fun hE hE' ↦ (Finset.disjoint_of_subset_left (Finset.subset_biUnion_of_mem id hE)
       (Finset.disjoint_of_subset_right (Finset.subset_biUnion_of_mem (boundary G) hE')

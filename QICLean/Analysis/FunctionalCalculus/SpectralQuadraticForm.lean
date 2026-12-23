@@ -161,7 +161,7 @@ weights `p` and points `λ` yields the conclusion.
 
 This auxiliary lemma is a prerequisite for the trace convexity theorems
 `trace_rpow_concave` and `trace_rpow_convex` in
-`TNLean.Analysis.OperatorConvexity`.
+`QICLean.Analysis.Convexity.OperatorConvexity`.
 
 ### References
 

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.ManyBody.Replica.Symbol.CoherentLog
+import QICLean.Representation.Coherent.CoherentLog
 import QICLean.ManyBody.Replica.BandMetric.Prerequisites
 import QICLean.ManyBody.Replica.BandMetric.States
 

@@ -197,7 +197,7 @@ omit [DecidableEq B] in
 OpenAI area-law manuscript, `07-comparators.tex`, lines 240–247. -/
 theorem norm_typicalPureState (hz : 0 < zE) : ‖typicalPureState ψ E‖ = 1 := by
   have ht := (hρA).isHermitian.trace_normalizedSpectralRestriction E hz.ne'
-  have hs := norm_toLp_sq (typicalPureState ψ E : A × B → ℂ)
+  have hs := EuclideanSpace.norm_toLp_sq_eq_re (typicalPureState ψ E : A × B → ℂ)
   rw [WithLp.toLp_ofLp, ← trace_partialTraceRight_vecMulVec,
     partialTraceRight_typicalPureState ψ E hz, ht, Complex.one_re] at hs
   nlinarith [norm_nonneg (typicalPureState ψ E)]
@@ -248,13 +248,6 @@ theorem norm_sub_typicalPureState_sq_le (hψ : ‖ψ‖ = 1) (hz : 0 < zE) :
     (Real.le_sqrt hz.le hz.le).mpr (by nlinarith)
   linarith [norm_sub_typicalPureState_sq ψ E hψ hz]
 
-omit [Fintype B] [DecidableEq A] [DecidableEq B] in
-private theorem partialTraceLeft_complex_smul (c : ℂ)
-    (X : Matrix (A × B) (A × B) ℂ) :
-    partialTraceLeft (c • X) = c • partialTraceLeft X := by
-  ext i j
-  simp [partialTraceLeft_apply, Matrix.smul_apply, Finset.mul_sum]
-
 local notation "ρB" => partialTraceLeft (vecMulVec ψ (star ψ))
 local notation "σB" => partialTraceLeft
   (vecMulVec (typicalPureState ψ E) (star (typicalPureState ψ E)))
@@ -268,7 +261,7 @@ omit [DecidableEq B] in
 unnormalized vector. OpenAI area-law manuscript, `comparator:post-marginal`. -/
 theorem partialTraceLeft_typicalPureState (hz : 0 < zE) : σB = zE⁻¹ • MB := by
   change σB = ((zE⁻¹ : ℝ) : ℂ) • MB
-  rw [Complex.ofReal_inv, pureMatrix_typicalPureState ψ E hz, partialTraceLeft_complex_smul]
+  rw [Complex.ofReal_inv, pureMatrix_typicalPureState ψ E hz, partialTraceLeft_smul]
 
 omit [DecidableEq B] in
 /-- The actual complementary marginal is the sum of the selected and discarded
@@ -279,7 +272,7 @@ theorem partialTraceLeft_typicalPureState_decomposition (hz : 0 < zE) :
   change ρB = (zE : ℂ) • σB + RB
   rw [partialTraceLeft_projection_split ψ
     ((hρA).isHermitian.isStarProjection_spectralSelection E),
-    pureMatrix_typicalPureState ψ E hz, partialTraceLeft_complex_smul,
+    pureMatrix_typicalPureState ψ E hz, partialTraceLeft_smul,
     smul_smul, mul_inv_cancel₀ (show (zE : ℂ) ≠ 0 from by exact_mod_cast hz.ne'), one_smul]
 
 omit [DecidableEq B] in

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Matrix three-lines interpolation
@@ -48,24 +49,6 @@ theorem hsSquare_trace (A : Matrix ι ι ℂ) :
     hsSquare A = (trace (A * A.conjTranspose)).re := by
   simp only [hsSquare, trace, diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum,
     RCLike.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
-
-theorem entry_le_op (A : Matrix ι ι ℂ) (i j : ι) : ‖A i j‖ ≤ ‖A‖ := by
-  have hh := Matrix.l2_opNorm_mulVec A (EuclideanSpace.single j (1 : ℂ))
-  have hp := PiLp.norm_apply_le (((EuclideanSpace.equiv ι ℂ).symm)
-    (A.mulVec (EuclideanSpace.single j (1 : ℂ)).ofLp)) i
-  have hid : (EuclideanSpace.single j (1 : ℂ)).ofLp = Pi.single j 1 := rfl
-  rw [hid, mulVec_single] at hp hh
-  have hv := hp.trans hh
-  simpa only [PiLp.norm_single, norm_one, mul_one, one_smul,
-    MulOpposite.op_one, EuclideanSpace.equiv, PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp,
-        Matrix.col, Matrix.transpose_apply] using hv
-
-theorem trace_norm_le (A : Matrix ι ι ℂ) :
-    ‖trace A‖ ≤ (Fintype.card ι : ℝ) * ‖A‖ := by
-  calc
-    _ ≤ ∑ i, ‖A i i‖ := norm_sum_le _ _
-    _ ≤ ∑ i, ‖A‖ := Finset.sum_le_sum (fun i hi => entry_le_op A i i)
-    _ = _ := by simp
 
 omit [DecidableEq ι] in
 theorem trace_mul_sq_le (A B : Matrix ι ι ℂ) :
@@ -135,7 +118,8 @@ theorem dual_left_norm_trace (U : unitary (Matrix ι ι ℂ))
       apply Finset.sum_le_sum; intro i hi
       apply mul_le_mul_of_nonneg_left _ (hw i)
       calc
-        _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A * R.conjTranspose‖ := entry_le_op _ i i
+        _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A * R.conjTranspose‖ :=
+          l2_opNorm_entry_le _ i i
         _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A‖ * ‖R.conjTranspose‖ := norm_mul_le _ _
         _ = ‖A‖ * ‖R‖ := by
           rw [l2_opNorm_conjTranspose]
@@ -235,7 +219,7 @@ theorem interpolation_test (U : unitary (Matrix ι ι ℂ))
     rintro y ⟨z, hz, rfl⟩
     have hzz : 0 ≤ z.re ∧ z.re ≤ 1 := hz
     calc
-      _ ≤ (Fintype.card ι : ℝ) * ‖dual U R w z * F z‖ := trace_norm_le _
+      _ ≤ (Fintype.card ι : ℝ) * ‖dual U R w z * F z‖ := norm_trace_le_card_mul_norm _
       _ ≤ (Fintype.card ι : ℝ) * (‖dual U R w z‖ * ‖F z‖) :=
         mul_le_mul_of_nonneg_left (norm_mul_le _ _) (Nat.cast_nonneg _)
       _ ≤ (Fintype.card ι : ℝ) * (1 * max K 0) := by

@@ -172,7 +172,6 @@ theorem isIrreducibleMap_similarity
   let P : Matrix (Fin D) (Fin D) ℂ := hR_psd.supportProj
   have hP_proj : IsOrthogonalProjection P := hR_psd.isOrthogonalProjection_supportProj
   have hPR : P * R = R := hR_psd.supportProj_mul_self
-  have hRP : R * P = R := hR_psd.mul_supportProj_self
   obtain ⟨S, hPS⟩ := hR_psd.exists_supportProj_eq_mul
   have hPS_right : P = R * S := by simpa [P] using hPS
   have hPS_left : P = Sᴴ * R := by

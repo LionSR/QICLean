@@ -34,7 +34,7 @@ Generator Definitions for Quantum Dynamical Semigroups.
 section CPClosureSection
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix Finset TNLean
+open Matrix Finset
 
 noncomputable section
 
