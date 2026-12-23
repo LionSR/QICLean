@@ -29,7 +29,11 @@ gained a hypothesis. These lost one that the proof never used:
   statement was changed to match.
 - `localRootChannel_commutator_of_forall_commute` and `localRootChannel_commutator` no longer
   assume `0 ≤ k` and `k ≤ 1`.
-- `isCPMap_of_krausMapLM` no longer assumes decidable equality on `n`.
+- `isCPMap_of_krausMapLM` and `transferMap_reindexPhysical_equiv` no longer assume decidable
+  equality on `n`.
+- `sum_character_inv_mul_character_translate` and
+  `sum_character_inv_mul_character_translate_eq_zero` no longer assume that `V` is finite
+  dimensional.
 
 `quadraticForm_sum_projections_of_cyclic_knabe` keeps its unused positivity hypothesis on the
 numerator, because the statement is quoted from the literature and TNLean passes the argument.
