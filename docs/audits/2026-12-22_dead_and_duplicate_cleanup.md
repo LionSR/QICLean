@@ -435,6 +435,28 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   has a kernel; every complex square matrix has an eigenvector) and
   `Analysis/FunctionalCalculus/SimultaneousCongruence`.
 
+## Eighth pass
+
+- **One Grassmann slice bound.** The bound
+  \(\dim V(1,1) + \dim V(1,0) + \dim V(0,1) \le \dim V_P + \dim(V(1,0) \cap V(0,1))\) for the
+  slices of a subspace of \(M_{3\times 6}(\mathbb{C})\) is
+  `Kraus.finrank_comap_horizStack3PairLin_add_le`, in place of a private copy in each of the type I
+  pencil and the \(D = 6\), codimension-13 modules.
+- **Shared lemmas at their call sites.** Eigenvectors of complex matrices come from
+  `Matrix.exists_mulVec_eq_smul`; the dimension of an image under a map injective on a subspace
+  from `Kraus.finrank_map_of_inj` and `Kraus.finrank_map_of_forall_eq_zero`, instead of
+  `domRestrict` and `LinearMap.finrank_range_of_inj`; a private copy of
+  `Kraus.mulVecLin_injective_of_rank_eq` is gone.
+- **Unused declarations.** Fourteen declarations that nothing in either library, the blueprints
+  or the docs names: reindexing and conjugation helpers (`sum_finSigmaFinEquiv`,
+  `blockDiagonal'_conj`, `submatrix_left_conj_equiv`, `Finset.sum_sum_star_mul_mul_eq_star`,
+  `blockDiagonal'_mul_sigmaBlockRow`, `sigmaBlockRow_conjTranspose_mul`), a private Hermiticity
+  lemma, `sigmaBlockRow_reconstruction` (it restates its hypothesis),
+  `commute_gram_of_dressed_adjoint_of_conjTranspose_eq` (a variant the source does not use),
+  `Matrix.IsHermitian.opposite_corner_eq_zero`, `card_regionConfig_fin_le`, a rescaling transfer
+  of the fourth-power coherence bound, and two specializations of the Bell-overlap criterion for
+  distillable entanglement.
+
 ## Kept although unused
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and
