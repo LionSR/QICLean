@@ -113,17 +113,6 @@ theorem cfcC_kronecker_one_mulVec (θ : n × m → ℂ) (g : ℝ → ℂ) :
   rw [schmidtCoeffMatrix_apply] at hL hR
   rw [hL, hR, Matrix.partialTraceRight_vecMulVec_eq, partialTraceLeft_vecMulVec, htr, key]
 
-omit [DecidableEq n] in
-theorem norm_toLp_comp_equiv_symm {l : Type*} [Fintype l] (e : n ≃ l) (v : n → ℂ) :
-    ‖(WithLp.toLp 2 (v ∘ e.symm) : EuclideanSpace ℂ l)‖ =
-      ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [EuclideanSpace.norm_toLp_sq_eq_re, EuclideanSpace.norm_toLp_sq_eq_re]
-  congr 1
-  change (star v ∘ e.symm) ⬝ᵥ (v ∘ e.symm) = star v ⬝ᵥ v
-  rw [dotProduct_comp_equiv_symm]
-  congr 1; funext i; simp
-
 theorem dotProduct_mulVec_conj_unitary {R H : Matrix n n ℂ} (hR : Rᴴ * R = 1)
     (hc : R * H = H * R) (v : n → ℂ) :
     star (R *ᵥ v) ⬝ᵥ (H *ᵥ (R *ᵥ v)) = star v ⬝ᵥ (H *ᵥ v) := by
@@ -458,7 +447,7 @@ theorem kronecker_one_mulVec_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → 
 omit [DecidableEq P₀] [DecidableEq P₁] [DecidableEq X] [DecidableEq U] [DecidableEq F] in
 theorem norm_thetaR {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
     ‖thetaR θ‖ = 1 := by
-  rw [thetaR, norm_toLp_comp_equiv_symm]
+  rw [thetaR, EuclideanSpace.norm_toLp_comp_equiv]
   have h := EuclideanSpace.norm_toLp_sq_eq_re θ
   rw [hθ, Complex.one_re] at h
   nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ ((P₀ × P₁) × ((X × U) × F)))]
@@ -494,7 +483,7 @@ theorem norm_liftR_phaseDiffW_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ
     ‖(WithLp.toLp 2 (liftR (phaseDiffW θ u) *ᵥ θ) : EuclideanSpace ℂ _)‖ ≤
       2 * |Real.sinh (Real.pi * u)| * phaseRate (Fintype.card X) (skewEta θ) := by
   have h := norm_phaseDifference_mulVec_le (thetaR θ) (norm_thetaR hθ) u
-  rw [phaseDifference_thetaR, kronecker_one_mulVec_thetaR, norm_toLp_comp_equiv_symm,
+  rw [phaseDifference_thetaR, kronecker_one_mulVec_thetaR, EuclideanSpace.norm_toLp_comp_equiv,
     condMutualInfo_congr (partialTraceRight_thetaR θ) _ (posSemidef_rhoW θ)] at h
   exact h
 

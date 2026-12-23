@@ -17,7 +17,7 @@
   off `linter.longDeclaration`, and gave every module a standard copyright header.
 - A third pass emptied the namespace `TNLean`, removed second names of the same theorem and
   the import cycles between directories, and corrected stale references.
-- Net change in Lean sources: 709 files, +8,686/−15,519 lines, a reduction of 6,833.
+- Net change in Lean sources: 761 files, +8,851/−15,884 lines, a reduction of 7,033.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
@@ -36,7 +36,34 @@ gained a hypothesis. These lost one that the proof never used:
 - `sum_character_inv_mul_character_translate` and
   `sum_character_inv_mul_character_translate_eq_zero` no longer assume that `V` is finite
   dimensional.
+- 39 further statements, with ten private lemmas behind them, lose hypotheses that were written with
+  a leading underscore because the proof did not use them, or that only served such an argument:
+  `cornerCompressionExpand_invFun`, `strip_deriv_le_sinh_integral`, `diag_lieb_integrand_ae_eq`,
+  `complementary_slackness`, `complementary_slackness_supports`, `le_of_pow_le_const_mul_pow`,
+  `exists_geometric_order_polynomial_bound`, `cfc_rpowIntegrand₁₂_eq_resolvent`,
+  `eomKyePairing_haAGamma_choiTypeMap`, `eomKyePairing_haAGamma_choiTypeMapFin`,
+  `choiTypeMapFin_haAGamma_omegaVec_quadraticForm`, `tendsto_hiai_petz`,
+  `q3_traceNorm_le_rpow_of_logarithmic_time`, `cfc_jensen_of_resolvent_representation`,
+  `positiveMap_rpowIntegrand₁₂_jensen`, `heisenberg_dual_multiplicative`,
+  `traceAdjointMap_stationarySupportCompression_fixed`, `cesaroMean_telescope`,
+  `trace_one_sub_stationaryProj_mul_map_stationaryProj_eq_zero`,
+  `mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich`,
+  `exists_instrument_of_isConvexDecomposition`, `compl_eigenvalue_norm_lt_one_of_primitive`,
+  `petzOverlap_data_processing`, `petzOverlap_data_processing_nonpos`,
+  `ker_conjTranspose_subset_of_schurComplement_posSemidef`,
+  `exists_irreducible_time_of_simple_kernel`,
+  `generatorPreservesCompression_of_semigroupPreservesCompression`,
+  `re_trace_posPart_map_le_of_scaledTrace`, `traceNorm_map_le_of_positive_of_scaledTrace`,
+  `bridgePerm_fwdMid`, `hiai_petz`, `q3_exp_threshold_of_logarithmic_time`, `Steady.step_right`,
+  `Steady.shift`, `integrable_and_integral_le_of_sum_le_pow`,
+  `integrable_and_integral_le_of_weighted_growth`, `deformedConstraintProjection_comparison`,
+  `sum_deformedConstraintProjection_comparison` and `ritzSubspace_isCloseTo_ground_of_trial_energy`.
+  `IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded` holds for every linear map and is now
+  `LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`. Seven blueprint statements were widened
+  accordingly; the others still name the hypotheses their source states.
 
+`traceNorm_map_sub_map_le_of_doeblin` (Wolf, Theorem 8.17) keeps its three unused hypotheses,
+because they are part of the quoted statement.
 `quadraticForm_sum_projections_of_cyclic_knabe` keeps its unused positivity hypothesis on the
 numerator, because the statement is quoted from the literature and TNLean passes the argument.
 
@@ -243,6 +270,14 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
   | `ProjectiveRepresentation.circlePhaseInclusion_eq` | `ProjectiveRepresentation.circlePhaseInclusion_eq_of_unitary` |
   | `Entropy.ConditionalSkew.unitY`, `Entropy.ConditionalSkew.unitY_contraction` | `unitP` and its lemma |
 
+- **Private copies of a public lemma.** Found by comparing the names of private lemmas with the
+  public ones. The private copies of `EuclideanSpace.norm_toLp_comp_equiv` (two),
+  `Matrix.isHermitian_sum`, `Matrix.norm_toEuclideanLin_apply_le`,
+  `Matrix.IsHermitian.isStarProjection_supportProj`, `Matrix.IsHermitian.posPart_eq_cfc`,
+  `Kraus.dotProduct_star_self_eq_sum_norm_sq` and `CFC.rpow_eq_cfc_real` are gone.
+  `Kraus.gaugePhaseEquiv_of_gauged_intertwining` and
+  `SchwarzMap.linear_eq_zero_of_quadratic_nonneg` were each proved twice, once privately in a
+  module below the public one; one public proof is left, in the lower module.
 - **Further unused declarations.** `Entropy.abs_re_inner_sub_conj_localLift_le` and
   `Entropy.abs_re_inner_sub_chain_conj_le` (`ManyBody/Entropy/Filter/ChainEnergy`),
   `Kraus.gauged_intertwining_core` (`Kraus/MixedMap/GaugeConstruction`) and

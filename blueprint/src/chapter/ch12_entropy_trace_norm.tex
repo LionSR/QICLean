@@ -964,7 +964,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:positive_map}
     Let $T:\MN{D}\to\MN{D'}$ be a positive linear map with
-    $\tr[T(\rho)] = c\,\tr[\rho]$ for some nonnegative real $c$ and
+    $\tr[T(\rho)] = c\,\tr[\rho]$ for some real $c$ and
     all $\rho\in\MN{D}$. Then for all Hermitian $H\in\MN{D}$,
     $\tr[(TH)^+]\leq c\cdot\tr[H^+]$.
     Generalizes Lemma~\ref{lem:positive_part_trace_estimate} from the
@@ -984,7 +984,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_norm, def:positive_map}
     Let $T:\MN{D}\to\MN{D'}$ be a positive linear map with
-    $\tr[T(\rho)] = c\,\tr[\rho]$ for some nonnegative real $c$ and
+    $\tr[T(\rho)] = c\,\tr[\rho]$ for some real $c$ and
     all $\rho\in\MN{D}$. Then for all Hermitian $H\in\MN{D}$,
     $\lVert T(H)\rVert_{\tr}\leq c\cdot\lVert H\rVert_{\tr}$.
     Generalizes Theorem~\ref{thm:trace_norm_contractivity} from the
@@ -1025,9 +1025,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     of $S(\rho)$ is $(\tr[\rho])-\varepsilon\tr[\rho]=(1-\varepsilon)
         \tr[\rho]$, so $S$ satisfies the scaled-trace hypothesis of
     Theorem~\ref{thm:scaled_trace_norm_contractivity} with
-    $c=1-\varepsilon$. Positivity of $S$ on $\rho_1$ forces
-    $0\leq1-\varepsilon$ (by PSD trace nonnegativity), so the
-    scaled-trace theorem applies and yields the claimed bound.
+    $c=1-\varepsilon$, which yields the claimed bound.
 \end{proof}
 
 \begin{definition}[Trace-prepare map]

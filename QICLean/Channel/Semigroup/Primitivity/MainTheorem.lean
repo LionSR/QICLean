@@ -264,7 +264,7 @@ theorem exists_irreducible_time_of_simple_kernel
     (T : ℝ → Mat →ₗ[ℂ] Mat)
     (hT : IsQuantumDynSemigroup T)
     (hexp : ∀ t : ℝ, 0 ≤ t → T t = expSemigroup L t)
-    {σ : Mat} (_hσ_mem : σ ∈ densityMatrices D)
+    {σ : Mat}
     (hsimple : HasSimpleKernel L σ) :
     ∃ t₀ : ℝ, 0 < t₀ ∧ IsIrreducibleMap (T t₀) := by
   obtain ⟨t₀, ht₀, hfix⟩ :=
@@ -340,7 +340,7 @@ theorem wolf_prop_7_5_full_equivalence
       exact ⟨τ, hτ_relax.1, hτ_simple⟩
     · rintro ⟨σ, hσ_mem, hσ_simple⟩
       obtain ⟨t₀, ht₀, hirr⟩ :=
-        exists_irreducible_time_of_simple_kernel L T hT hexp hσ_mem hσ_simple
+        exists_irreducible_time_of_simple_kernel L T hT hexp hσ_simple
       obtain ⟨τ, hτ_relax, _⟩ :=
         relaxation_and_simple_kernel_of_irreducible_time L T hT hexp ht₀ hirr
       exact ⟨τ, hτ_relax⟩

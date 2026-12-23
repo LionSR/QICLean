@@ -487,7 +487,6 @@ Source: Wolf, Lemma 6.5, Equation (6.53); local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1345--1376. -/
 theorem Matrix.traceAdjointMap_stationarySupportCompression_fixed
     {T : MatD →ₗ[ℂ] MatD} (hT : IsPositiveMap T)
-    (_hTP : IsTracePreservingMap T)
     {ρ : MatD} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
     (hVrange : V * Vᴴ = hρ.supportProj)

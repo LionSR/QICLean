@@ -297,7 +297,7 @@ primitive, TP, and all eigenvalues of E have norm ≤ 1, then eigenvalues of
 `E - P` have norm < 1. -/
 theorem compl_eigenvalue_norm_lt_one_of_primitive
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (_hfix : E ρ = ρ) (_hne : ρ ≠ 0)
+    (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : trace ρ ≠ 0)
     (hTP : IsTracePreservingMap E)
     (hprim : IsPrimitive E)

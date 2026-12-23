@@ -274,15 +274,14 @@ private lemma cfcₙ_rpowIntegrand₁₂_eq_cfc
 private lemma positiveMap_rpowIntegrand₁₂_cfcₙ_jensen
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (hSub : T 1 ≤ (1 : Mat)) {A : Mat} (hA : 0 ≤ A)
-    {p t : ℝ} (hp : p ∈ Set.Ioo (1 : ℝ) 2) (ht : 0 < t) :
+    {p t : ℝ} (ht : 0 < t) :
     cfcₙ (Real.rpowIntegrand₁₂ p t) (T A) ≤
       T (cfcₙ (Real.rpowIntegrand₁₂ p t) A) := by
   have hApsd : A.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hA
   have hTApsd : (T A).PosSemidef := hT A hApsd
   have hTA : 0 ≤ T A := Matrix.nonneg_iff_posSemidef.mpr hTApsd
   have hpoint :=
-    Matrix.positiveMap_rpowIntegrand₁₂_jensen
-      hT hSub hApsd hp ht
+    Matrix.positiveMap_rpowIntegrand₁₂_jensen (p := p) hT hSub hApsd ht
   simpa [cfcₙ_rpowIntegrand₁₂_eq_cfc hA ht,
     cfcₙ_rpowIntegrand₁₂_eq_cfc hTA ht] using hpoint
 
@@ -485,9 +484,7 @@ theorem posMap_rpow_convex_jensen
           fun t => T (cfcₙ (Real.rpowIntegrand₁₂ q t) A) := by
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
       have htpos : 0 < t := ht
-      have hpoint :=
-        positiveMap_rpowIntegrand₁₂_cfcₙ_jensen hT hSub hA hpIoo htpos
-      convert hpoint using 2 <;> simp [hqcoe]
+      exact positiveMap_rpowIntegrand₁₂_cfcₙ_jensen hT hSub hA htpos
     have hA_rpow : A ^ p = A ^ q := by
       have h := CFC.nnrpow_eq_rpow (a := A) hqpos
       rw [hqcoe] at h

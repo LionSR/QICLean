@@ -342,7 +342,7 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
   let η : ℝ := δ / 2
   have hη : 0 < η := half_pos hδ
   obtain ⟨block, hb_pos, hb_lt⟩ := ((eventually_ge_atTop 1).and
-    ((tendsto_hiai_petz hρ hρ1 hσ hσ1 hsupp).eventually
+    ((tendsto_hiai_petz hρ hρ1 hσ hsupp).eventually
       (lt_mem_nhds (by linarith : D - η < D)))).exists
   have hb_rpos : (0 : ℝ) < (block : ℝ) := Nat.cast_pos.mpr hb_pos
   rw [lt_inv_mul_iff₀ hb_rpos] at hb_lt

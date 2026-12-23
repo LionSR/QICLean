@@ -348,7 +348,7 @@ theorem q3_traceNorm_sq_bound_of_entropy_decay_and_pinsker
 squared target `n⁻²ᵖ` when the entropy-decay rate is `γstar / 2`.  Here `n` is a
 positive real so the lemma is a self-contained real-analysis statement. -/
 theorem q3_exp_threshold_of_logarithmic_time
-    (n p γstar t : ℝ) (hn : 0 < n) (_hp : 0 ≤ p) (hγstar : 0 < γstar)
+    (n p γstar t : ℝ) (hn : 0 < n) (hγstar : 0 < γstar)
     (ht : (2 / γstar) *
       ((2 * p + 1) * Real.log n + Real.log (2 * Real.log 2)) ≤ t) :
     Real.exp (-(γstar / 2) * t) ≤
@@ -391,7 +391,7 @@ equation `eq:q3-threshold`. The explicit inputs are entropy decay with the
 CMLSI lower-bound rate `γstar / 2`, the `n log 2` initial entropy bound, and
 quantum Pinsker. -/
 theorem q3_traceNorm_le_rpow_of_logarithmic_time
-    (n : ℕ) (hn : 0 < n) (p γstar t : ℝ) (hp : 0 ≤ p) (hγstar : 0 < γstar)
+    (n : ℕ) (hn : 0 < n) (p γstar t : ℝ) (hγstar : 0 < γstar)
     (evolve : ℝ → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ →
       Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
     (ρ ω : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
@@ -406,7 +406,7 @@ theorem q3_traceNorm_le_rpow_of_logarithmic_time
   have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hThreshold : Real.exp (-(γstar / 2) * t) ≤
       (n : ℝ) ^ (-2 * p) / (2 * ((n : ℝ) * Real.log 2)) :=
-    q3_exp_threshold_of_logarithmic_time (n : ℝ) p γstar t hnR hp hγstar ht
+    q3_exp_threshold_of_logarithmic_time (n : ℝ) p γstar t hnR hγstar ht
   have hThreshold' : Real.exp (-(γstar / 2) * t) ≤
       (n : ℝ) ^ (-(2 * p)) / (2 * ((n : ℝ) * Real.log 2)) := by
     simpa only [neg_mul] using hThreshold

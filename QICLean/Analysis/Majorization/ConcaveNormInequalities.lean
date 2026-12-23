@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Analysis.Majorization.DensityMatrixMajorization
 import QICLean.Analysis.Majorization.LidskiiInequalities
 import QICLean.Analysis.Majorization.PiecewiseLinearBounds
@@ -438,17 +439,6 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
 
 /-! ### Wolf Theorem 8.2(4): Kosem and Bourin--Uchiyama inequalities -/
 
-private lemma isHermitian_sum {ι : Type*} (s : Finset ι)
-    (f : ι → Matrix (Fin d) (Fin d) ℂ) (hf : ∀ i ∈ s, (f i).IsHermitian) :
-    (∑ i ∈ s, f i).IsHermitian := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a t hat ih =>
-    rw [Finset.sum_insert hat]
-    exact (hf a (Finset.mem_insert_self a t)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
 private lemma cfc_eq_sum_smul {M : Matrix (Fin d) (Fin d) ℂ}
     {m : ℕ} (c : Fin m → ℝ) (g : Fin m → ℝ → ℝ) (f : ℝ → ℝ)
     (hfg : ∀ x ∈ spectrum ℝ M, f x = ∑ r : Fin m, c r * g r x) :
@@ -474,11 +464,11 @@ private lemma vectorPrefix_sum_smul_le {m : ℕ} (c : Fin m → ℝ) (hc : ∀ r
     {k : ℕ} (hk : k ≤ d) :
     vectorPrefix
         (decreasingSort
-          (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+          (Matrix.isHermitian_sum Finset.univ fun r _ ↦
             (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k ≤
       ∑ r : Fin m, c r * vectorPrefix (decreasingSort (hX r).eigenvalues) k := by
   obtain ⟨P, hP0, hP1, _, hPtr, hPeq⟩ :=
-    (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+    (Matrix.isHermitian_sum Finset.univ fun r _ ↦
       (hX r).smul (IsSelfAdjoint.all (c r))).exists_proj_re_trace_mul_eq_vectorPrefix hk
   rw [← hPeq, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
   refine Finset.sum_le_sum fun r _ ↦ ?_
@@ -546,7 +536,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_cfc_le_cfc_add_of_convexOn
         (decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k =
       vectorPrefix
         (decreasingSort
-          (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+          (Matrix.isHermitian_sum Finset.univ fun r _ ↦
             (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k := by
     congr 3
   rw [hLHS_eq]
@@ -569,7 +559,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_cfc_le_cfc_add_of_convexOn
     exact congrArg f (max_eq_left ((hA.add hB).eigenvalues_nonneg _))
   calc vectorPrefix
           (decreasingSort
-            (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+            (Matrix.isHermitian_sum Finset.univ fun r _ ↦
               (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k
       ≤ ∑ r : Fin m, c r * vectorPrefix (decreasingSort (hX r).eigenvalues) k :=
         vectorPrefix_sum_smul_le c hc X hX hk

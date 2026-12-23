@@ -72,7 +72,9 @@ private lemma exists_eigenvalue_nnnorm_eq_spectralRadius [NeZero D₁] [NeZero D
   exact ⟨μ, Module.End.hasEigenvalue_iff_mem_spectrum.mpr hμ_spec_end, hμ_norm⟩
 
 omit [Fintype ι] in
-private theorem gaugePhaseEquiv_of_gauged_intertwining
+/-- Generic square gauge construction: once the gauged intertwiner is invertible, it upgrades to
+gauge-phase equivalence for the original tensors. -/
+theorem gaugePhaseEquiv_of_gauged_intertwining
     (A B : ι → Matrix (Fin D) (Fin D) ℂ)
     (SA SB X' : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)

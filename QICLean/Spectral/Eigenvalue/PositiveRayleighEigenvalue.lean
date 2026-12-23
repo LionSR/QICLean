@@ -260,7 +260,6 @@ theorem re_inner_apply_le_of_mem_ritzSubspace (hH : H.IsSymmetric)
     apply Submodule.span_le.mpr
     rintro _ ⟨j, hj, rfl⟩
     change n - r ≤ j.val at hj
-    have hr0 : 0 < r := by omega
     let i : Fin n := ⟨n - r, by omega⟩
     have heigenvalue : hH.eigenvalues (n := n) rfl i ≤ e :=
       hH.eigenvalue_le_of_trial_subspace rfl V e hV i (by

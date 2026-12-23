@@ -51,7 +51,7 @@ theorem poissonContractionWordEnergy_integrable_and_le (k : ι → Matrix n n �
   by_cases hg : g ≤ Fintype.card ι
   · have hbound := PoissonWord.integrable_and_integral_le_of_sum_le_pow
       (ι := ι) t (poissonContractionWordEnergy k ξ)
-      (fun _ => sq_nonneg _) (sub_nonneg.mpr hg) (sq_nonneg ‖ξ‖)
+      (fun _ => sq_nonneg _)
       (fun m => contractionWordSpectatorSum_le_pow k hk hΩ hgap hg hξ m)
     refine ⟨hbound.1, ?_⟩
     convert hbound.2 using 1

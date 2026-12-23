@@ -90,7 +90,7 @@ private lemma col_norm_sq_eq_diag (B : Matrix (Fin D) (Fin D) ℂ) (i : Fin D) :
   norm_cast
 
 /-- If `a² ≤ c` and `b² ≤ c` with `c ≥ 0`, then `a * b ≤ c` (for nonneg `a, b`). -/
-private lemma mul_le_of_sq_le {a b c : ℝ} (_ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+private lemma mul_le_of_sq_le {a b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
     (ha2 : a ^ 2 ≤ c) (hb2 : b ^ 2 ≤ c) : a * b ≤ c :=
   (mul_le_mul (Real.le_sqrt_of_sq_le ha2) (Real.le_sqrt_of_sq_le hb2)
     hb (Real.sqrt_nonneg _)).trans (Real.mul_self_sqrt hc).le
@@ -118,7 +118,7 @@ private lemma posSemidef_entry_norm_le_trace_norm {X : Matrix (Fin D) (Fin D) �
   calc ‖inner (𝕜 := ℂ) u v‖
       ≤ ‖u‖ * ‖v‖ := norm_inner_le_norm ..
     _ ≤ ‖trace (Bᴴ * B)‖ :=
-        mul_le_of_sq_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
+        mul_le_of_sq_le (norm_nonneg _) (norm_nonneg _)
           (sq_le_trace i) (sq_le_trace j)
 
 /-! ### Main results -/

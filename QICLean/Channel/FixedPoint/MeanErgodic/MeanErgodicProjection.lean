@@ -31,7 +31,7 @@ complex linear combinations of two Hermitian matrices.
 
 ## Main statements
 
-* `IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`: the
+* `LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`: the
   Hermitian-decomposition reduction from a positive-semidefinite orbit bound
   to a bound on every matrix, shared by every hypothesis (trace-nonincreasing,
   trace-preserving, or unital) under which Wolf's uniform bound applies.
@@ -118,9 +118,8 @@ the stated bound.
 
 Source: Wolf, Proposition 6.3 and Equation (6.14), local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--256. -/
-private theorem IsPositiveMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded
+private theorem LinearMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (_hT : IsPositiveMap T)
     (hpsd : ∀ {X : Matrix (Fin D) (Fin D) ℂ}, X.PosSemidef →
       Bornology.IsBounded (Set.range fun n : ℕ ↦ T^[n] X))
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.IsHermitian) :
@@ -148,7 +147,7 @@ private theorem IsPositiveMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit
     ‖T^[n] Q₁ - T^[n] Q₂‖ ≤ ‖T^[n] Q₁‖ + ‖T^[n] Q₂‖ := norm_sub_le _ _
     _ ≤ C₁ + C₂ := add_le_add (hC₁ _ ⟨n, rfl⟩) (hC₂ _ ⟨n, rfl⟩)
 
-/-- A positive matrix endomorphism whose forward orbits are bounded on every
+/-- A linear matrix endomorphism whose forward orbits are bounded on every
 positive semidefinite matrix has bounded forward orbits on every matrix.
 
 For an arbitrary matrix `X`, the matrices `X + Xᴴ` and `i(X - Xᴴ)` are
@@ -159,9 +158,8 @@ This packages the reduction step of Wolf, Proposition 6.3 and Equation (6.14):
 a hypothesis on the map (trace-nonincreasing, trace-preserving, or unital)
 only has to supply the positive semidefinite orbit bound.  Local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--256. -/
-theorem IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded
+theorem LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsPositiveMap T)
     (hpsd : ∀ {X : Matrix (Fin D) (Fin D) ℂ}, X.PosSemidef →
       Bornology.IsBounded (Set.range fun n : ℕ ↦ T^[n] X)) :
     T.HasBoundedOrbits := by
@@ -181,8 +179,8 @@ theorem IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded
     ring_nf
     rw [Complex.I_sq]
     ring
-  have hb₁ := hT.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded hpsd hH₁
-  have hb₂ := hT.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded hpsd hH₂
+  have hb₁ := LinearMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded hpsd hH₁
+  have hb₂ := LinearMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded hpsd hH₂
   rw [isBounded_iff_forall_norm_le] at hb₁ hb₂ ⊢
   obtain ⟨C₁, hC₁⟩ := hb₁
   obtain ⟨C₂, hC₂⟩ := hb₂
@@ -210,7 +208,7 @@ theorem IsPositiveMap.hasBoundedOrbits_of_traceNonincreasing
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hTNI : IsTraceNonincreasingMap T) :
     T.HasBoundedOrbits :=
-  hT.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
+  LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
     hT.isBounded_orbit_of_posSemidef_of_traceNonincreasing hTNI hX
 
 /-- A positive trace-preserving endomorphism of a finite-dimensional complex

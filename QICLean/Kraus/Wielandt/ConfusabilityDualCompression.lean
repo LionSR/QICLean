@@ -354,7 +354,6 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two {ι : Type*} [F
           2 * Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ A)) +
             Module.finrank ℂ (projSupportedSubmodule W P) + (A.rank - 1) ^ 2 at hinv
         rw [hAeq2] at hinv
-        have hW10 : Module.finrank ℂ W ≤ 10 := by omega
         exact not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_ten (by omega) K hPI
           (by omega) (k + 1) hbit
 

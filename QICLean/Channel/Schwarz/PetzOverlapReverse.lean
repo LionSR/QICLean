@@ -508,7 +508,7 @@ Wolf, Theorem "Monotonicity of quasi-relative entropies", Equation (8.35),
 theorem petzOverlap_data_processing_nonpos {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 0)
     {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsChannel T)
     {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1)
-    (hσ : σ.PosSemidef) (_hσtr : σ.trace = 1)
+    (hσ : σ.PosSemidef)
     (hsupp : ∀ v : m → ℂ, ρ *ᵥ v = 0 → σ *ᵥ v = 0) :
     petzOverlap α (T ρ) (T σ) ≤ petzOverlap α ρ σ := by
   let := nonempty_of_trace_eq_one ρ hρtr

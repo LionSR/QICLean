@@ -47,12 +47,21 @@ theorem IsPositiveMap.map_conjTranspose
   change hT.toPositiveLinearMap Aᴴ = (hT.toPositiveLinearMap A)ᴴ
   simpa [Matrix.star_eq_conjTranspose] using map_star hT.toPositiveLinearMap A
 
-/-- If `d` is nonnegative and `2tb + t²d` is nonnegative for every real `t`, then
-`b` vanishes. -/
-private theorem linear_eq_zero_of_quadratic_nonneg
-    (b d : ℝ) (hd : 0 ≤ d)
-    (h : ∀ t : ℝ, 0 ≤ 2 * t * b + t ^ 2 * d) :
+/-- If a real quadratic form `t ↦ t * b + t ^ 2 * d` is nonnegative for every
+`t : ℝ`, then its linear coefficient `b` vanishes (evaluate at small positive
+and negative `t`).
+
+Source: Wolf, *Quantum Channels & Operations*, Chapter 5, the quadratic-form
+step of the multiplicative-domain argument, local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 391--392. -/
+theorem SchwarzMap.linear_eq_zero_of_quadratic_nonneg
+    (b d : ℝ) (h : ∀ t : ℝ, 0 ≤ t * b + t ^ 2 * d) :
     b = 0 := by
+  have hd : 0 ≤ d := by
+    have hpos := h 1
+    have hneg := h (-1)
+    norm_num at hpos hneg
+    linarith
   have hd1 : 0 < d + 1 := by linarith
   have hspecial := h (-b / (d + 1))
   field_simp [ne_of_gt hd1] at hspecial
@@ -95,21 +104,20 @@ private theorem IsPositiveMap.map_projection_mul_eq_zero
       Matrix.smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul] at hx
     rw [hAdjQ] at hx
     exact hx
-  have hdre : 0 ≤ d.re := (Complex.nonneg_iff.mp hd).1
-  have hreal : ∀ t : ℝ, 0 ≤ 2 * t * b.re + t ^ 2 * d.re := by
+  have hreal : ∀ t : ℝ, 0 ≤ t * (2 * b.re) + t ^ 2 * d.re := by
     intro t
     have ht := (Complex.nonneg_iff.mp (hq (t : ℂ))).1
     simp [Complex.mul_re] at ht
     nlinarith
-  have hbre : b.re = 0 := linear_eq_zero_of_quadratic_nonneg b.re d.re hdre hreal
-  have himag : ∀ t : ℝ, 0 ≤ 2 * t * (-b.im) + t ^ 2 * d.re := by
+  have hbre : b.re = 0 := by
+    linarith [SchwarzMap.linear_eq_zero_of_quadratic_nonneg _ _ hreal]
+  have himag : ∀ t : ℝ, 0 ≤ t * (-(2 * b.im)) + t ^ 2 * d.re := by
     intro t
     have ht := (Complex.nonneg_iff.mp (hq ((t : ℂ) * Complex.I))).1
     simp [Complex.mul_re] at ht
     nlinarith
   have hbim : b.im = 0 := by
-    have := linear_eq_zero_of_quadratic_nonneg (-b.im) d.re hdre himag
-    linarith
+    linarith [SchwarzMap.linear_eq_zero_of_quadratic_nonneg _ _ himag]
   change b = 0
   exact Complex.ext hbre hbim
 

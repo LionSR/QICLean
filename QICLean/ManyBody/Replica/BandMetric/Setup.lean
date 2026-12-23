@@ -24,10 +24,10 @@ This file fixes the data of the area-law paper, Proposition 7.4 (`prop:transport
 * cross-band commutation on `𝒮_k` (lines 268--276), with every band metric represented on
   `V^{⊗k}` as `Π A Π + (1 - Π)` (`symBandMetric`);
 * positive contractions `h_i` with designated supports `D_i`, splits at terminal leaves,
-  `η_{i,j}`, `W_i(p)` and `Hbar = ∑_i hbar_i` (lines 335--362);
-* the coherent measure `dμ_σ(θ) = D_k Tr(σ P_{θ,k}) dθ` (display
-  `transport:coherent-measure`), with `dθ` realized as the image of Haar measure on the
-  unitary group under `U ↦ U e`.
+  `η_{i,j}`, `W_i(p)` and `Hbar = ∑_i hbar_i` (lines 335--362).
+
+The coherent measure `dμ_σ(θ) = D_k Tr(σ P_{θ,k}) dθ` (display `transport:coherent-measure`)
+is that of `QICLean.Representation.Coherent.Measure`.
 
 The definitions are written from the paper; no Lean source was adapted.
 -/

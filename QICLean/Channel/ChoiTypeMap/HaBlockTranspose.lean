@@ -317,7 +317,6 @@ private theorem mem_haBetaPairs_or_swap_iff (hd : 3 ≤ d) (a b : Fin d)
         rw [hsucc_eq b hbtop]
         omega
     · right
-      have hlt' : b.val < a.val := by omega
       constructor
       · have hble : b.val + 1 ≤ a.val := by omega
         exact lt_of_le_of_ne hble fun heq ↦ habn <| by
@@ -543,7 +542,6 @@ private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
   classical
   have hm : a.val + 1 < b.val ∧ ¬(a.val = 0 ∧ b.val + 1 = d) := by
     simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using habmem
-  have habord : a.val < b.val := by omega
   have hab : a ≠ b := by intro h; subst b; omega
   rcases hq with rfl | rfl
   · rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
@@ -553,7 +551,6 @@ private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
       have hpm : p.1.val + 1 < p.2.val ∧
           ¬(p.1.val = 0 ∧ p.2.val + 1 = d) := by
         simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using hp
-      have hpord : p.1.val < p.2.val := by omega
       have hnevals : p.1.val ≠ a.val ∨ p.2.val ≠ b.val := by
         by_contra h
         push Not at h
@@ -573,7 +570,6 @@ private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
       have hpm : p.1.val + 1 < p.2.val ∧
           ¬(p.1.val = 0 ∧ p.2.val + 1 = d) := by
         simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using hp
-      have hpord : p.1.val < p.2.val := by omega
       have hnevals : p.1.val ≠ a.val ∨ p.2.val ≠ b.val := by
         by_contra h
         push Not at h

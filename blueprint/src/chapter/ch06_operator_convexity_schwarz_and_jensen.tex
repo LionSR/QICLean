@@ -477,7 +477,7 @@ matrix-order tools used independently of the Fundamental Theorem.
     \leanok
     \uses{lem:operator_jensen_positive_map_resolvent}
     Let $T$ be a positive subunital map, let $A\ge0$, let
-    $p\in(1,2)$, and let $t>0$. Then
+    $p\in\R$, and let $t>0$. Then
     \begin{align}
         g_{p,t}(T(A))
         &\le T\!\left(g_{p,t}(A)\right), \notag\\
@@ -486,7 +486,8 @@ matrix-order tools used independently of the Fundamental Theorem.
         \notag
     \end{align}
     The inequality is reversed relative to the concave integrand, since
-    $g_{p,t}$ is operator convex.
+    $g_{p,t}$ is operator convex; the range $p\in(1,2)$ enters only through the
+    integral representation of $x^p$.
 \end{lemma}
 
 \begin{proof}
@@ -777,7 +778,7 @@ almost-everywhere kernel inequality gives the conclusion.
 \lean{Matrix.cfc_jensen_of_resolvent_representation}
 \leanok
 \uses{def:positive_map}
-Fix $1<p<2$ and put
+Fix $p\in\R$ and put
 \begin{align}
  k_s(x)&=s^{p-1}\bigl(s^{-1}x+s(s+x)^{-1}-1\bigr),\qquad s>0.
     \label{eq:ch06_resolvent_mixture_kernel}

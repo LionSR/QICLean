@@ -203,7 +203,6 @@ theorem finrank_s0_eq_six_of_succShot_eq_six_of_twelve_le_krausRank
     change Module.finrank ℂ A₂₁ + 3 = Module.finrank ℂ S₀ at hA₂₁_sum
     change Module.finrank ℂ Bblk = 3 at hBblk_3
     by_contra hne6
-    have hA₂₁_4 : Module.finrank ℂ A₂₁ = 4 := by omega
     obtain ⟨M₀, hM₀C₂₂, hM₀ne, hM₀le2⟩ := exists_rank_le_two_in_rect (S := C₂₂) hQidem hQ3 hQ'3
       (by omega)
       (by rintro _ ⟨C, _, rfl⟩; change Q' * C * Q * (1 - Q) = 0

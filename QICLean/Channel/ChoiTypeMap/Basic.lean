@@ -365,7 +365,6 @@ theorem sum_shift_window_eq_sub_pair (hd : 3 ≤ d) (x : ZMod d → ℝ)
     · -- forward map lands in the complement of the pair
       intro k _
       rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-      have hk : k.val + 1 < d := by omega
       refine ⟨Finset.mem_univ _, ?_⟩
       rintro (h | h)
       · have hzero : ((k.val + 1 : ℕ) : ZMod d) = 0 := by

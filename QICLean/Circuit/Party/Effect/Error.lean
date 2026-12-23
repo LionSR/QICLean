@@ -72,13 +72,6 @@ private theorem op_relabel_punitProd (Z : P → Type) [∀ p, Fintype (Z p)]
   rw [h1]
   exact if_congr (by simp [funext_iff, Equiv.arrowProdEquivProdArrow]) rfl rfl
 
-/-- A matrix bounds its action on a vector by its operator norm (`Matrix.l2_opNorm_mulVec`, read on
-`Matrix.toEuclideanLin`). -/
-private theorem norm_toEuclideanLin_apply_le {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq n] (A : Matrix m n ℂ) (x : EuclideanSpace ℂ n) :
-    ‖Matrix.toEuclideanLin A x‖ ≤ ‖A‖ * ‖x‖ :=
-  A.l2_opNorm_mulVec x
-
 /-- Reading the rows of a matrix along an equivalence does not increase its operator norm. -/
 private theorem norm_submatrix_rows_le {m n m' : Type*} [Fintype m] [Fintype n] [Fintype m']
     [DecidableEq n] (M : Matrix m n ℂ) (e : m' ≃ m) : ‖M.submatrix e id‖ ≤ ‖M‖ :=

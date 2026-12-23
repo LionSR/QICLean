@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Analysis.Support.PSDConeFace
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Channel.Wigner.RankPreserver
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.TransferMatrix.Basic
@@ -56,11 +57,6 @@ private theorem Matrix.IsHermitian.rank_cfc
   rw [Matrix.rank_mul_eq_right_of_isUnit_det _ _ hU]
   rw [Matrix.rank_diagonal]
   simp
-
-private theorem Matrix.IsHermitian.posPart_eq_cfc
-    {H : MatrixAlg D} (hH : H.IsHermitian) :
-    H⁺ = hH.cfc (fun x ↦ x⁺) := by
-  rw [CFC.posPart_def, cfcₙ_eq_cfc, hH.cfc_eq]
 
 private theorem Matrix.IsHermitian.negPart_eq_cfc
     {H : MatrixAlg D} (hH : H.IsHermitian) :

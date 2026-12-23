@@ -636,7 +636,7 @@ theorem mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
     {T : Mat →ₗ[Complex] Mat} (hT : IsPositiveMap T)
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
-    {rho : Mat} (hrho : rho.PosSemidef) (_hrhoTrace : rho.trace = 1)
+    {rho : Mat} (hrho : rho.PosSemidef)
     (hrhoFix : T rho = rho)
     (hrhoMax : ∀ sigma : Mat, sigma.PosSemidef → sigma.trace = 1 →
       T sigma = sigma → sigma.rank ≤ rho.rank)
@@ -696,7 +696,7 @@ theorem wolfCorollary67
     {T : Mat →ₗ[Complex] Mat} (hT : IsPositiveMap T)
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
-    {rho : Mat} (hrho : rho.PosSemidef) (hrhoTrace : rho.trace = 1)
+    {rho : Mat} (hrho : rho.PosSemidef) (_hrhoTrace : rho.trace = 1)
     (hrhoFix : T rho = rho)
     (hrhoMax : ∀ sigma : Mat, sigma.PosSemidef → sigma.trace = 1 →
       T sigma = sigma → sigma.rank ≤ rho.rank) :
@@ -730,6 +730,6 @@ theorem wolfCorollary67
     hT hTP hSchwarz hrho hrhoFix, ?_⟩
   intro Y
   exact mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich
-    hT hTP hSchwarz hrho hrhoTrace hrhoFix hrhoMax hQ Y
+    hT hTP hSchwarz hrho hrhoFix hrhoMax hQ Y
 
 end IsPositiveMap

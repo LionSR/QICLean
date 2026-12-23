@@ -443,7 +443,6 @@ Source: Wolf, Proposition 6.10; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1241--1257. -/
 theorem trace_one_sub_stationaryProj_mul_map_stationaryProj_eq_zero
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
-    (_hTP : IsTracePreservingMap T)
     {σ : Mat} (hσ : σ ∈ densityMatrices D) (hσfix : T σ = σ) :
     let Q := (hσ.1).supportProj
     Matrix.trace ((1 - Q) * T Q) = 0 := by

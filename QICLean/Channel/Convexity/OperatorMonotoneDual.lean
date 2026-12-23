@@ -510,11 +510,6 @@ theorem IsOperatorMonotoneOn.dual_continuousOn_Ici {h : ℝ → ℝ}
       exact ite_eq_right (not_le.mpr ht)
     exact (hca.congr hev.symm).continuousWithinAt
 
-private theorem posDef_rpow_eq_cfc {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.PosDef) (r : ℝ) :
-    A ^ r = cfc (fun x : ℝ ↦ x ^ r) A :=
-  CFC.rpow_eq_cfc_real hA.posSemidef.nonneg
-
 private theorem posDef_inv_eq_rpow_neg_one {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) : A⁻¹ = A ^ (-1 : ℝ) := by
   rw [Matrix.nonsing_inv_eq_ringInverse, CFC.inverse_eq_rpow_neg_one]
@@ -529,9 +524,9 @@ private theorem posDef_rpow_half_mul_cfc_inv_mul {n : Type*} [Fintype n] [Decida
     Unitary.star_mul_self_of_mem hA.isHermitian.eigenvectorUnitary.property
   have hAhalf : A ^ (1 / 2 : ℝ) =
       U * diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ)) * star U := by
-    rw [posDef_rpow_eq_cfc hA, hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]
+    rw [CFC.rpow_eq_cfc_real hA.posSemidef.nonneg, hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]
   have hAinv_eq : A⁻¹ = U * diagonal (fun i ↦ (((ev i)⁻¹ : ℝ) : ℂ)) * star U := by
-    rw [posDef_inv_eq_rpow_neg_one hA, posDef_rpow_eq_cfc hA,
+    rw [posDef_inv_eq_rpow_neg_one hA, CFC.rpow_eq_cfc_real hA.posSemidef.nonneg,
       hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]
     congr 2; ext i j
     by_cases hij : i = j

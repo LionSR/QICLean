@@ -137,7 +137,7 @@ theorem full_algebra_generation_implies_no_blockUpperTriangular
   obtain ⟨P, hP_nt, hT⟩ :=
     hasInvariantCompression_of_hasBlockUpperTriangularLindblad hBlock
   have hgen : GeneratorPreservesCompression F.toLinearMap P :=
-    generatorPreservesCompression_of_semigroupPreservesCompression hP_nt.1 hT
+    generatorPreservesCompression_of_semigroupPreservesCompression hT
   have hblock : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0 :=
     lindblad_block_of_generatorPreservesCompression hP_nt.1 F hgen
   have hκ_block : (1 - P) * F.toGeneratorDecomp.κ * P = 0 :=
@@ -174,7 +174,7 @@ theorem hermitian_span_trivial_commutant_implies_no_blockUpperTriangular
   obtain ⟨P, hP_nt, hT⟩ :=
     hasInvariantCompression_of_hasBlockUpperTriangularLindblad hBlock
   have hgen : GeneratorPreservesCompression F.toLinearMap P :=
-    generatorPreservesCompression_of_semigroupPreservesCompression hP_nt.1 hT
+    generatorPreservesCompression_of_semigroupPreservesCompression hT
   have hblock : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0 :=
     lindblad_block_of_generatorPreservesCompression hP_nt.1 F hgen
   have hblock_span : ∀ A : Mat, A ∈ lindbladSpan F → (1 - P) * A * P = 0 :=

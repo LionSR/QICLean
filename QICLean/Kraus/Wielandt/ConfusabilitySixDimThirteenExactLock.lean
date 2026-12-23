@@ -280,7 +280,6 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_thirteen_le_codim_of_four_le_kerMu
   have hrnA₁₂ := finrank_map_add_inf_ker S₀ (rectTwoSidedMul P' Q)
   rw [hker₁₂] at hrnA₁₂
   change Module.finrank ℂ A₁₂ + Module.finrank ℂ KP' = Module.finrank ℂ S₀ at hrnA₁₂
-  have hA₁₂_ge3 : 3 ≤ Module.finrank ℂ A₁₂ := by omega
   have hA₁₂_no1 : ∀ X ∈ A₁₂, X ≠ 0 → 2 ≤ X.rank := by
     rintro _ ⟨A, ⟨hA, hP'AP⟩, rfl⟩ hne
     have hEq : P' * A * Q = P' * A := by
@@ -736,7 +735,6 @@ theorem exactLeftKernelLock_of_hasKShot_eq_six_of_thirteen_le_codim
   change Module.finrank ℂ (V ⊓ LinearMap.range (rectTwoSidedMul P' PC) : Submodule ℂ Mat6) ≤ 3
     at hsl_le3
   have hU'C_3 : Module.finrank ℂ U'C = 3 := by omega
-  have hS₁₁_6 : Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' PC)) = 6 := by omega
   obtain ⟨hdimW, _, _, _, _, _, _⟩ :=
     finrank_orthogonal_confusabilitySpan_eq_projCompress_filtration K hPI hCKQ'.1 hPCh hPCidem
       hPCrange

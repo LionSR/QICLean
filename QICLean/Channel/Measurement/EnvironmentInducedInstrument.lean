@@ -339,7 +339,7 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hT : IsCPMap T)
-    (_hTP : IsTracePreservingMap T)
+    (hTP : IsTracePreservingMap T)
     (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
@@ -352,7 +352,7 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     intro hn
     subst n
     have hTzero : T = 0 := by simpa using hsum.symm
-    have htrace := _hTP (1 : Matrix (Fin d) (Fin d) ℂ)
+    have htrace := hTP (1 : Matrix (Fin d) (Fin d) ℂ)
     rw [hTzero] at htrace
     have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
     exact hd (by simpa using htrace.symm)⟩

@@ -205,14 +205,6 @@ open Matrix ManyBody
 
 namespace QuantumCircuit
 
-/-- Reindexing a vector along an equivalence preserves its Euclidean norm. -/
-private theorem norm_toLp_comp_equiv {α β : Type} [Fintype α] [Fintype β] (σ : α ≃ β)
-    (g : β → ℂ) :
-    ‖(WithLp.toLp 2 (g ∘ σ) : EuclideanSpace ℂ α)‖ = ‖(WithLp.toLp 2 g : EuclideanSpace ℂ β)‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  congr 1
-  exact Equiv.sum_comp σ (fun b ↦ ‖g b‖ ^ 2)
-
 variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
   {X Z E F : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)]
@@ -226,7 +218,7 @@ private theorem norm_prepared (e₀ : ∀ s, E s) (ψ : EuclideanSpace ℂ (Conf
           EuclideanSpace ℂ (Config fun s ↦ X s × E s))‖ = ‖ψ‖ := by
   set v : Config (fun s ↦ X s × E s) → ℂ := fun w ↦
     if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0
-  rw [← norm_toLp_comp_equiv (Equiv.arrowProdEquivProdArrow S X E).symm v,
+  rw [← EuclideanSpace.norm_toLp_comp_equiv (Equiv.arrowProdEquivProdArrow S X E).symm v,
     EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
   congr 1
   rw [Fintype.sum_prod_type]
@@ -292,12 +284,12 @@ theorem Circuit.exists_unit_product_approx (e₀ : ∀ s, E s)
     rw [map_traceCircuit_apply]
     rfl
   have hΩ : ‖Ω‖ = 1 := by
-    rw [norm_toLp_comp_equiv, Matrix.norm_toLp_mulVec_of_isometry U hUU (WithLp.toLp 2 v),
-      hv, norm_prepared, hψ]
+    rw [EuclideanSpace.norm_toLp_comp_equiv,
+      Matrix.norm_toLp_mulVec_of_isometry U hUU (WithLp.toLp 2 v), hv, norm_prepared, hψ]
   obtain ⟨η, hη, hb⟩ :=
     exists_unit_product_approx_of_pure_marginal Ω φ hΩ hφ (htrace ▸ herror)
   refine ⟨η, hη, le_of_eq_of_le ?_ hb⟩
-  rw [← WithLp.toLp_sub, ← norm_toLp_comp_equiv e.symm]
+  rw [← WithLp.toLp_sub, ← EuclideanSpace.norm_toLp_comp_equiv e.symm]
   rfl
 
 /-- **Pure outputs of a dilated map.** If a map `Φ` with a unitary dilation of depth at most `T`,

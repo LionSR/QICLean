@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Support.ProjectionOrder
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
 
 /-!
@@ -325,13 +326,6 @@ private theorem posSemidef_mul_mul_of_isHermitian {E N : Matrix ι ι ℂ}
   have h := hE.mul_mul_conjTranspose_same N
   rwa [hN.eq] at h
 
-/-- Support projection of a positive-semidefinite matrix is a star projection. -/
-private theorem PosSemidef.isStarProjection_supportProj {H : Matrix ι ι ℂ} (hH : H.PosSemidef) :
-    IsStarProjection hH.supportProj := by
-  rw [isStarProjection_iff']
-  exact ⟨hH.supportProj_idem,
-    Matrix.isHermitian_iff_isSelfAdjoint.mp hH.supportProj_isHermitian⟩
-
 /-- The oblique idempotent `R₀ = N * P * M` splitting two arbitrary positive-semidefinite
 matrices `E₀, E₁`, where `N` is the support whitening of `H = E₀ + E₁`, `M = N⁻¹`, and
 `P` is the nonnegative spectral projection of `N * (E₀ - E₁) * N`. -/
@@ -395,7 +389,7 @@ theorem one_sub_twoFormSplitProj_conjTranspose_mul_left_mul
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have hvan : (1 - P) * (N * E₀ * N) * P = 0 :=
     one_sub_spectralProjectionGE_zero_mul_left_mul_eq_zero hE₀' hE₁'
-      (hE₀.add hE₁).isStarProjection_supportProj hsum
+      (hE₀.add hE₁).isHermitian.isStarProjection_supportProj hsum
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
     hN.eq, hM.eq, hP.eq]
   calc
@@ -424,7 +418,7 @@ theorem one_sub_twoFormSplitProj_conjTranspose_mul_right_mul
     (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
   have hvan : (1 - P) * (N * E₁ * N) * P = 0 :=
     one_sub_spectralProjectionGE_zero_mul_right_mul_eq_zero hE₀' hE₁'
-      (hE₀.add hE₁).isStarProjection_supportProj hsum
+      (hE₀.add hE₁).isHermitian.isStarProjection_supportProj hsum
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
     hN.eq, hM.eq, hP.eq]
   calc

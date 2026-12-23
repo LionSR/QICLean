@@ -283,7 +283,7 @@ Wolf's proof of Proposition 6.2 bounds `tr[A T(B)]` uniformly over the powers
 of any trace-preserving **or unital** positive map; for a unital map
 `tr[1 T(1)] = tr[1] = d`, so the same uniform bound applies.  The positive
 semidefinite orbit bound above is lifted to all matrices by Hermitian
-decomposition (`hasBoundedOrbits_of_posSemidef_orbit_bounded`).
+decomposition (`LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`).
 
 Source: Wolf, proof of Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 190--199. -/
@@ -291,7 +291,7 @@ theorem hasBoundedOrbits_of_unital
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hT1 : T 1 = 1) :
     T.HasBoundedOrbits :=
-  hT.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
+  LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
     hT.isBounded_orbit_of_posSemidef_of_unital hT1 hX
 
 /-- **Wolf Proposition 6.2** (shared key step): For a positive map with

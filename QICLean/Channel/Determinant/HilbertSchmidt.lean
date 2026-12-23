@@ -483,8 +483,7 @@ private theorem heisenberg_dual_commute
 is multiplicative on all of `M_d(ℂ)`. This is the analytic core of
 Wolf Theorem 6.1(2). -/
 theorem heisenberg_dual_multiplicative [NeZero d]
-    {T : MatrixEnd d} (_hT : IsChannel T) (hdet : ‖channelDet T‖ = 1)
-    (_hall : ∀ μ : ℂ, Module.End.HasEigenvalue T μ → ‖μ‖ = 1)
+    {T : MatrixEnd d} (hdet : ‖channelDet T‖ = 1)
     {r : ℕ} (K : Fin r → MatrixAlg d) (hK : ∀ X, T X = ∑ i, K i * X * (K i)ᴴ)
     (hK_tp : ∑ i : Fin r, (K i)ᴴ * K i = 1)
     (Td : MatrixEnd d) (hTd : ∀ X, Td X = ∑ i : Fin r, (K i)ᴴ * X * K i) :

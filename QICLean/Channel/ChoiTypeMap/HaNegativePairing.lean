@@ -474,7 +474,7 @@ the Choi-type map is exactly `γ² - 1`.  The theorem is stated below after the
 cyclic-coordinate calculation has been exposed as a separate lemma. -/
 theorem eomKyePairing_haAGamma_choiTypeMap
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
-    {γ : ℝ} (_hγ : 0 < γ) :
+    {γ : ℝ} :
     eomKyePairing (haAGammaCyclic d γ) (choiTypeMap d n) =
       ((γ ^ 2 - 1 : ℝ) : ℂ) := by
   classical
@@ -501,7 +501,7 @@ theorem eomKyePairing_haAGamma_choiTypeMap
 /-- The same scalar pairing in Ha's `Fin d` basis. -/
 theorem eomKyePairing_haAGamma_choiTypeMapFin
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
-    {γ : ℝ} (hγ : 0 < γ) :
+    {γ : ℝ} :
     eomKyePairing (haAGamma d γ) (choiTypeMapFin d n) =
       ((γ ^ 2 - 1 : ℝ) : ℂ) := by
   calc
@@ -511,14 +511,14 @@ theorem eomKyePairing_haAGamma_choiTypeMapFin
             (eomKyePairing_reindex (ZMod.finEquiv d) (haAGamma d γ)
               (choiTypeMap d n)).symm
     _ = ((γ ^ 2 - 1 : ℝ) : ℂ) :=
-      eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd hγ
+      eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd
 
 /-- Ha's scalar identity as the normalized maximally entangled quadratic
 form.  The factor `d` is absent in the source only because its vectorized
 identity is unnormalized. -/
 theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
-    {γ : ℝ} (hγ : 0 < γ) :
+    {γ : ℝ} :
     (d : ℂ) *
         (star (omegaVec d) ⬝ᵥ
           (tensorMapId (choiTypeMapFin d n) (tensorFactorSwap (haAGamma d γ)) *ᵥ
@@ -533,7 +533,7 @@ theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm
       (eomKyePairing_eq_omegaVec_quadraticForm_factorSwap (by omega)
         (haAGamma d γ) (choiTypeMapFin d n)).symm
     _ = ((γ ^ 2 - 1 : ℝ) : ℂ) :=
-      eomKyePairing_haAGamma_choiTypeMapFin hd hn1 hnd hγ
+      eomKyePairing_haAGamma_choiTypeMapFin hd hn1 hnd
 
 /-- **Ha 1998, p. 595, negative pairing.**  For `0 < γ < 1`, the real
 pairing of `A_γ` with the Choi-type map is strictly negative.  This is an
@@ -542,7 +542,7 @@ theorem eomKyePairing_haAGamma_choiTypeMap_re_neg
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     (eomKyePairing (haAGammaCyclic d γ) (choiTypeMap d n)).re < 0 := by
-  rw [eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd hγ0]
+  rw [eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd]
   change γ ^ 2 - 1 < 0
   nlinarith
 
@@ -556,7 +556,7 @@ theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm_re_neg
       (star (omegaVec d) ⬝ᵥ
         (tensorMapId (choiTypeMapFin d n) (tensorFactorSwap (haAGamma d γ)) *ᵥ
           omegaVec d))).re < 0 := by
-  rw [choiTypeMapFin_haAGamma_omegaVec_quadraticForm hd hn1 hnd hγ0]
+  rw [choiTypeMapFin_haAGamma_omegaVec_quadraticForm hd hn1 hnd]
   change γ ^ 2 - 1 < 0
   nlinarith
 

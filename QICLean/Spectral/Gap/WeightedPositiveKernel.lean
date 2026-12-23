@@ -359,7 +359,7 @@ namespace LinearMap.IsSymmetricProjection
 projection bound one another with constants determined only by \(B,C\). -/
 theorem deformedConstraintProjection_comparison
     {P : F →ₗ[ℂ] F} (hP : P.IsSymmetricProjection) (e : E ≃ₗ[ℂ] F)
-    {B C : ℝ} (_hB : 0 < B) (hC : 0 < C)
+    {B C : ℝ} (hC : 0 < C)
     (hForward : ∀ v : E, ‖e v‖ ≤ B * ‖v‖)
     (hInverse : ∀ w : F, ‖e.symm w‖ ≤ C * ‖w‖) :
     ((1 / C ^ 2 : ℝ) : ℂ) • e.deformedConstraintProjection P ≤
@@ -428,7 +428,7 @@ independent of the number of constraints. -/
 theorem sum_deformedConstraintProjection_comparison {ι : Type*} [Fintype ι]
     (e : E ≃ₗ[ℂ] F) (P : ι → F →ₗ[ℂ] F)
     (hP : ∀ i, (P i).IsSymmetricProjection)
-    {B C : ℝ} (hB : 0 < B) (hC : 0 < C)
+    {B C : ℝ} (hC : 0 < C)
     (hForward : ∀ v : E, ‖e v‖ ≤ B * ‖v‖)
     (hInverse : ∀ w : F, ‖e.symm w‖ ≤ C * ‖w‖) :
     ((1 / C ^ 2 : ℝ) : ℂ) • (∑ i, e.deformedConstraintProjection (P i)) ≤
@@ -436,7 +436,7 @@ theorem sum_deformedConstraintProjection_comparison {ι : Type*} [Fintype ι]
       e.toLinearMap.adjoint ∘ₗ (∑ i, P i) ∘ₗ e.toLinearMap ≤
         ((B ^ 2 : ℝ) : ℂ) • (∑ i, e.deformedConstraintProjection (P i)) := by
   have h := fun i => (hP i).deformedConstraintProjection_comparison
-    e hB hC hForward hInverse
+    e hC hForward hInverse
   rw [e.adjoint_congruence_sum P]
   constructor
   · simpa only [Finset.smul_sum] using Finset.sum_le_sum (s := Finset.univ) (fun i _ => (h i).1)

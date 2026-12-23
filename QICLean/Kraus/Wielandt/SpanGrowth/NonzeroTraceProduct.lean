@@ -244,10 +244,8 @@ theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp [NeZero D]
     exact hne (le_antisymm le_top (by
       rw [← this]; exact cumulativeSpan_mono' K (by omega)))
   · -- r > 0
-    have hr_pos' : 1 ≤ r := by omega
     -- Consider the dimension growth from step 1
     -- We use k = D^2 - r (so 1 + k = D^2 - r + 1 = n)
-    have hk_def : D ^ 2 - r = n - 1 := by omega
     rcases cumulativeSpan_dim_growth_from_one K (D ^ 2 - r) with
       ⟨j, hj1, hjk, hstab⟩ | hgrow
     · -- Stabilization case: T_j = T_{j+1} for some 1 ≤ j < n

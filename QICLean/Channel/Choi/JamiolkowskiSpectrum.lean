@@ -297,7 +297,7 @@ theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
   have hSH : S H = T H := by
     rw [hS, LinearMap.sub_apply, tracePrepareMap_apply, hH0, zero_smul, sub_zero]
   rw [← hSH]
-  exact traceNorm_map_le_of_positive_of_scaledTrace hpos hscale hnonneg hH
+  exact traceNorm_map_le_of_positive_of_scaledTrace hpos hscale hH
 
 /-- **Wolf Eq. (8.87) for an arbitrary scalar lower bound on the Choi matrix.**
 

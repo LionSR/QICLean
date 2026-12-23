@@ -495,7 +495,6 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
         two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
           hD K hPI (Y := Y) hX7
       dsimp only at hg1 hg2
-      have hY8 : 8 ≤ Y.rank := by omega
       rw [hX7] at hsum; omega
   · have hY7 : Y.rank = 7 := by omega
     by_cases hX7 : X.rank = 7
@@ -512,7 +511,6 @@ theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D 
       dsimp only at hg1 hg2
       rw [slice_swap_finrank K Yᵀ Xᵀ] at hg1
       rw [slice_swap_finrank K Y X] at hg2
-      have hX8 : 8 ≤ X.rank := by omega
       rw [hY7] at hsum; omega
 
 /-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne`. -/

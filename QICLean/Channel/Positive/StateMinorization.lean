@@ -189,7 +189,7 @@ theorem traceMemoryCoefficient_le_one_sub_minorant_trace {T : Mat a →ₗ[ℂ] 
   refine ⟨hc, fun H hH htrH => ?_⟩
   have heq : R H = T H := by simp [R, tracePrepareMap_apply, htrH]
   rw [← heq]
-  exact traceNorm_map_le_of_positive_of_scaledTrace hR hscale hc hH
+  exact traceNorm_map_le_of_positive_of_scaledTrace hR hscale hH
 
 /-- The optimal state-level Markov–Dobrushin bound on trace memory
 (Pathirana, Proposition 2.6). -/
