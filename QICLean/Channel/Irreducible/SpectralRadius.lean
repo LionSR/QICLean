@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Algebra.Matrix.MatrixCongruence
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Spectral.Radius.SpectralRadius
-import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.Similarity
-import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Channel.Schwarz.RussoDye
-import Mathlib.Algebra.Module.Equiv.Basic
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Algebra.Matrix.MatrixCongruence
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Spectral.Radius.SpectralRadius
+public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.Similarity
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Channel.Schwarz.RussoDye
+public import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!
 # Spectral-radius Perron--Frobenius theorems (Wolf Theorems 6.3(4) and 6.5)
@@ -61,6 +63,8 @@ either argument.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.2,
   Theorems 6.3 and 6.5][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder Pointwise ComplexOrder BigOperators NNReal ENNReal TNOperatorSpace
 open Matrix Finset

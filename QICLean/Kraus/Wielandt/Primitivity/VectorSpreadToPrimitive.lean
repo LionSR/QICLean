@@ -3,24 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.TraceFormDuality
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Topology.MetricSpace.ProperSpace
-import Mathlib.Analysis.Normed.Module.RCLike.Real
+module
+
+public import QICLean.Algebra.Matrix.TraceFormDuality
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Topology.MetricSpace.ProperSpace
+public import Mathlib.Analysis.Normed.Module.RCLike.Real
 
 /-!
 # Vector spreading, primitivity, and eventually full word span for Kraus dynamics
@@ -46,6 +48,8 @@ Let `K = (K_i)_{i ∈ ι}` be a trace-preserving finite Kraus family.
 * `Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top`
 * `Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive`
 -/
+
+@[expose] public section
 
 section VectorSpreadToPrimitive
 

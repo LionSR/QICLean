@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Determinant.Bound
+module
+
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.Determinant.Bound
 
 /-!
 # Channel-level formulations for peripheral spectrum and primitivity
@@ -38,6 +40,8 @@ pass across the trace pairing, the bilinear trace adjoint has the same
 eigenvalues as the original map, and `SchwarzMap.peripheral_isRootOfUnity`
 applies directly.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder MatrixOrder BigOperators NNReal ENNReal
 open Matrix Finset Complex

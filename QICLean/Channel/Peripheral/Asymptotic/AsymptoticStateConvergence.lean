@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+public import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
 
 /-!
 # Trace-norm convergence towards asymptotic states
@@ -26,6 +28,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
 Proposition "Convergence towards asymptotic states", Equations (8.112)--(8.117);
 local source `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1319--1364.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder
 

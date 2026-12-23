@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
-import QICLean.Analysis.Order.ConePairInterpolation
-import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import QICLean.Analysis.Real.ProjectiveDiameterConventions
+module
+
+public import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+public import QICLean.Analysis.Order.ConePairInterpolation
+public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+public import QICLean.Analysis.Real.ProjectiveDiameterConventions
 
 /-!
 # Positive eigenrays at finite interior projective diameter
@@ -15,6 +17,8 @@ Birkhoff's contraction gives uniqueness of a positive eigenray even when the ray
 lies on the boundary. Existence for the interior-pair diameter additionally
 requires that the square of the map is nonzero.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

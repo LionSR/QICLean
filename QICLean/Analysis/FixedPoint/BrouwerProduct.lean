@@ -3,17 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Gametheory.Brouwer_product
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Topology.UnitInterval
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Topology.UnitInterval
+public import QICLean.Analysis.FixedPoint.BrouwerEuclidean
 
 /-!
-# Brouwer fixed points for products of simplices and closed cubes
+# Brouwer fixed points for closed cubes
 
-This file wraps the vendored Brouwer fixed-point theorem on products of simplices
-and derives corresponding statements for the unit cube and symmetric closed cubes.
+This file proves Brouwer's fixed-point theorem for the unit cube and for symmetric closed cubes.
+A continuous self-map of the cube, composed with the coordinatewise projection of the Euclidean
+space onto the cube, is bounded and uniformly continuous, so that
+`Brouwer.exists_fixedPoint_of_uniformContinuous` applies.
 -/
+
+@[expose] public section
 
 open scoped Topology
 
@@ -23,47 +29,35 @@ abbrev UnitCube (I : Type*) := I → Set.Icc (0 : ℝ) 1
 /-- The symmetric closed cube `[-R,R]^I`. -/
 abbrev ClosedCube (I : Type*) (R : ℝ) := I → Set.Icc (-R) R
 
+/-- The affine homeomorphism of `[-R,R]^I` onto the unit cube. -/
 noncomputable def closedCubeHomeomorphUnitCube
     (I : Type*) {R : ℝ} [Fintype I] (hR : 0 < R) :
     ClosedCube I R ≃ₜ UnitCube I :=
   Homeomorph.piCongrRight fun _ => iccHomeoI (-R) R (by linarith [hR])
 
-/-- The unit interval is homeomorphic to the probability vectors on `Fin 2`, by
-`t ↦ (1 - t, t)`. -/
-private noncomputable def unitIntervalHomeomorphProbabilityVectors :
-    unitInterval ≃ₜ {f : Fin 2 → ℝ | (∀ i, 0 ≤ f i) ∧ ∑ i, f i = 1} where
-  toFun x := ⟨![1 - x, x], Fin.forall_fin_two.2 ⟨sub_nonneg.2 x.property.2, x.property.1⟩, by simp⟩
-  invFun f := ⟨f.val 1, f.property.1 _,
-    (Finset.single_le_sum (fun i _ ↦ f.property.1 i) (Finset.mem_univ _)).trans_eq f.property.2⟩
-  left_inv x := by simp
-  right_inv f := Subtype.ext <| funext <| Fin.forall_fin_two.2 <| by
-    simp [← (show f.val 0 + f.val 1 = 1 by simpa using f.property.2)]
-  continuous_toFun := by
-    apply Continuous.subtype_mk
-    exact continuous_pi <| Fin.forall_fin_two.2
-      ⟨continuous_const.sub continuous_subtypeVal, continuous_subtypeVal⟩
-  continuous_invFun := .subtype_mk ((continuous_apply 1).comp continuous_subtypeVal) _
-
-noncomputable def unitCubeHomeomorphProductSimplices
-    (I : Type*) [Fintype I] :
-    UnitCube I ≃ₜ ProductSimplices (fun _ : I => (2 : ℕ+)) :=
-  Homeomorph.piCongrRight fun _ => unitIntervalHomeomorphProbabilityVectors
-
+/-- Every continuous self-map of the unit cube has a fixed point. -/
 theorem exists_fixedPoint_unitCube
     (I : Type*) [Finite I] [Inhabited I] [LinearOrder I]
     (f : UnitCube I → UnitCube I) (hf : Continuous f) :
     ∃ x : UnitCube I, f x = x := by
   let := Fintype.ofFinite I
-  let e : UnitCube I ≃ₜ ProductSimplices (fun _ : I => (2 : ℕ+)) :=
-    unitCubeHomeomorphProductSimplices I
-  let g : ProductSimplices (fun _ : I => (2 : ℕ+)) → ProductSimplices (fun _ : I => (2 : ℕ+)) :=
-    e ∘ f ∘ e.symm
-  have hg : Continuous g := e.continuous.comp (hf.comp e.symm.continuous)
-  obtain ⟨y, hy⟩ := Brouwer_Product (card := fun _ : I => (2 : ℕ+)) g hg
-  refine ⟨e.symm y, ?_⟩
-  change e.symm (g y) = _
-  simpa [g] using congrArg e.symm hy
+  -- extend `f` to the Euclidean space through the coordinatewise projection onto the cube
+  let p : EuclideanSpace ℝ I → UnitCube I := fun x i ↦ Set.projIcc 0 1 zero_le_one (x i)
+  let q : UnitCube I → EuclideanSpace ℝ I := fun y ↦ WithLp.toLp 2 fun i ↦ (y i : ℝ)
+  have hp : UniformContinuous p := uniformContinuous_pi.2 fun i ↦
+    (LipschitzWith.projIcc zero_le_one).uniformContinuous.comp
+      (EuclideanSpace.proj (𝕜 := ℝ) i).uniformContinuous
+  have hq : Continuous q := (PiLp.continuous_toLp 2 _).comp
+    (continuous_pi fun i ↦ continuous_subtypeVal.comp (continuous_apply i))
+  have hqf : Continuous (q ∘ f) := hq.comp hf
+  obtain ⟨M, hM⟩ := (isCompact_range hqf).isBounded.exists_norm_le
+  obtain ⟨x, hx⟩ := Brouwer.exists_fixedPoint_of_uniformContinuous
+    ((CompactSpace.uniformContinuous_of_continuous hqf).comp hp) fun x ↦ hM _ ⟨p x, rfl⟩
+  refine ⟨p x, ?_⟩
+  have hpq : p (q (f (p x))) = f (p x) := funext fun i ↦ Set.projIcc_val zero_le_one _
+  exact hpq.symm.trans (congrArg p hx)
 
+/-- Every continuous self-map of the cube `[-R,R]^I` has a fixed point. -/
 theorem exists_fixedPoint_closedCube
     (I : Type*) [Finite I] [Inhabited I] [LinearOrder I] {R : ℝ} (hR : 0 < R)
     (f : ClosedCube I R → ClosedCube I R) (hf : Continuous f) :

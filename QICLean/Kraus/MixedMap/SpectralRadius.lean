@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import QICLean.Kraus.MixedMap.Basic
+module
 
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
+public import QICLean.Kraus.MixedMap.Basic
+
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Spectral radius of mixed finite-family maps
@@ -27,6 +29,8 @@ trace-preserving Kraus maps.
 
 * M. M. Wolf, *Quantum Channels & Operations*, Proposition 6.1.
 -/
+
+@[expose] public section
 
 open scoped Matrix TNOperatorSpace
 

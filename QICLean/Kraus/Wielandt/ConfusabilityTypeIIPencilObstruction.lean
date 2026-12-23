@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilCoords
-import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+module
+
+public import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilCoords
+public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Type II pencil slice obstruction in \(M_{3 \times 6}(\mathbb{C})\)
@@ -43,6 +45,8 @@ This obstruction drives both the unconditional \(D = 6\) codimension-\(13\) ceil
 * R. Duan, arXiv:0906.2527, Lemma 1; T. S. Cubitt, J. Chen, A. W. Harrow, arXiv:0906.2547;
   M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, arXiv:0909.5347, Theorem 2 (lines 736--771).
 -/
+
+@[expose] public section
 
 noncomputable section
 

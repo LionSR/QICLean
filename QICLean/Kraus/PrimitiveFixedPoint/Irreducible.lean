@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Irreducible.Growth.KernelDescent
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Channel.Irreducible.InvariantProjection
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Irreducible.Growth.KernelDescent
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # Irreducibility and primitive fixed points of finite Kraus families
@@ -30,6 +32,8 @@ All statements use `Kraus.mapLM` directly. The family-level corollaries use the 
 family/map irreducibility equivalence and do not pass through a transfer-map compatibility
 layer.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix

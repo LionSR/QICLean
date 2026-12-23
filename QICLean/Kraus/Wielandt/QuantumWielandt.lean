@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Wielandt.PrimitiveCriterion
-import QICLean.Kraus.Blocking
-import QICLean.Kraus.Wielandt.RectangularSpan.Universality
-import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
-import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
-import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+module
+
+public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Wielandt.PrimitiveCriterion
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.Wielandt.RectangularSpan.Universality
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 
 /-!
 # Wolf's quantum Wielandt inequality
@@ -34,6 +36,8 @@ Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines
 1001--1108; Sanz--Pérez-García--Wolf--Cirac, arXiv:0909.5347, Lemmas 1--2
 and Theorem 1.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Module

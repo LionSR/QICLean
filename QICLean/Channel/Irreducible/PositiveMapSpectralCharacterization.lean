@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Irreducible.SpectralRadius
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
 # Wolf Theorem 6.4: spectral characterization of irreducibility
@@ -54,6 +56,8 @@ zero and hence it cannot satisfy the printed strict-positive condition
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.4; local
   source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 698--721.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder NNReal ENNReal TNOperatorSpace
 open Matrix

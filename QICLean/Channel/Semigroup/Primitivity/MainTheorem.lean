@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.Primitivity.IrreducibleAnalysis
-import QICLean.Channel.Semigroup.Primitivity.Basic
+module
+
+public import QICLean.Channel.Semigroup.Primitivity.IrreducibleAnalysis
+public import QICLean.Channel.Semigroup.Primitivity.Basic
 
 /-!
 # Primitivity of a quantum dynamical semigroup
@@ -12,6 +14,8 @@ import QICLean.Channel.Semigroup.Primitivity.Basic
 This file assembles Wolf Proposition 7.5: if one time slice of a quantum dynamical
 semigroup is irreducible, then every positive time slice is primitive.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
 open Matrix Finset NormedSpace

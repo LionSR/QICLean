@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import QICLean.Analysis.FixedPoint.BrouwerProduct
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import QICLean.Analysis.FixedPoint.BrouwerProduct
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Fixed points on compact convex sets
@@ -39,13 +41,15 @@ It is therefore a continuous retraction, so
   retracts of finite-dimensional real normed spaces.
 -/
 
+@[expose] public section
+
 section CompactRetractFixedPoint
 
 /-!
 ## Fixed points on compact retracts of finite-dimensional real normed spaces
 
-This file derives a retract-based fixed-point theorem from the vendored Brouwer
-fixed-point theorem on finite products of simplices.
+This file derives a retract-based fixed-point theorem from Brouwer's
+fixed-point theorem on closed cubes.
 
 The main result is `fixedPoint_of_compact_retract`: if a compact set `K` in a
 finite-dimensional real normed space is the image of a continuous retraction of
@@ -167,7 +171,7 @@ open scoped RealInnerProductSpace Topology
 
 namespace CompactConvex
 
-private theorem exists_metricProjection
+theorem exists_metricProjection
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (K : Set E) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) (x : E) :
     ∃ p ∈ K, IsMinOn (fun z : E => ‖x - z‖ ^ 2) K p := by

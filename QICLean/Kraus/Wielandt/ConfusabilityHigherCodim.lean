@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Kraus.Wielandt.ConfusabilityLowDim
-import QICLean.Spectral.LowEnergy.Basis.Construction
+module
+
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Kraus.Wielandt.ConfusabilityLowDim
+public import QICLean.Spectral.LowEnergy.Basis.Construction
 
 /-!
 # Higher-codimension confusability obstructions and two-shot vanishing
@@ -64,6 +66,8 @@ all-shot \(D \le 4\) and \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) 
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

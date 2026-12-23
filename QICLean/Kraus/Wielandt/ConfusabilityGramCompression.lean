@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.NPositivityChainStrict
-import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
-import QICLean.Kraus.Wielandt.ConfusabilityGramScalarRigidity
+module
+
+public import QICLean.Channel.Positive.NPositivityChainStrict
+public import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
+public import QICLean.Kraus.Wielandt.ConfusabilityGramScalarRigidity
 
 /-!
 # Gram-span rigidity at \((6, 3)\), sharp \(D = 6\) compression ceiling, and full-span lemma
@@ -51,6 +53,8 @@ right-projection rigidity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 
