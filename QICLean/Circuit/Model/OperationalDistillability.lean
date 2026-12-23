@@ -215,7 +215,8 @@ private theorem toSeparableOperation_map_prepareZeroFromEmpty {A B : Type}
       zeroTwoQubitState := by
   rw [prepareZeroFromEmpty, toSeparableOperation_map_bipartiteOnsiteLayer]
   refine (Fintype.sum_unique (ι := Unit) _).trans ((Fintype.sum_unique (ι := Unit) _).trans ?_)
-  have hcopy (u v) : bipartiteCopies 0 ρ u v = 1 := by simp [bipartiteCopies_apply]
+  have hcopy (u v : (Fin 0 → A) × (Fin 0 → B)) : bipartiteCopies 0 ρ u v = 1 :=
+    (bipartiteCopies_apply 0 ρ u.1 v.1 u.2 v.2).trans (Fin.prod_univ_zero _)
   ext ⟨i, j⟩ ⟨k, l⟩
   simp only [Matrix.mul_apply, hcopy, mul_one, Matrix.conjTranspose_apply,
     Matrix.kroneckerMap_apply, zeroTwoQubitState, KrausFamily.reindex, KrausFamily.prepare,

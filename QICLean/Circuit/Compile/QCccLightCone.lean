@@ -644,7 +644,7 @@ theorem IsOneRoundConversion.exists_isQCccBlock_of_depth_zero
         star μ • ((μ • piKronecker W) * piKronecker (V m)) := by
       rw [Matrix.smul_mul, smul_smul, Complex.star_mul_self_of_norm_eq_one hμ, one_smul,
         piKronecker_mul]
-    refine ⟨z * (star μ * w), ?_⟩
+    refine ⟨z * star μ * w, ?_⟩
     rw [hz, hmul, Matrix.smul_mul, Matrix.smul_mul, Matrix.smul_mulVec, Matrix.smul_mulVec, hw,
       smul_smul, smul_smul]
   rw [hK]
