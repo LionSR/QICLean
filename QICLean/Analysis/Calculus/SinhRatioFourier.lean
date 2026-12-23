@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Calculus.SinhRatioDensity
-import QICLean.Analysis.Calculus.RectangleSimplePoles
-import Mathlib.Analysis.Complex.RemovableSingularity
+module
+
+public import QICLean.Analysis.Calculus.SinhRatioDensity
+public import QICLean.Analysis.Calculus.RectangleSimplePoles
+public import Mathlib.Analysis.Complex.RemovableSingularity
 
 /-!
 # The Fourier formula for the hyperbolic-sine ratio
@@ -33,6 +35,8 @@ bottom edge; the vertical edges vanish as `R → ∞`; and the two simple poles
   `build/sections/06-transport.tex`, Lemma 7.3 (`transport:fourier`), proof lines
   214--226. The proofs are written independently from the paper.
 -/
+
+@[expose] public section
 
 open Real Filter Topology MeasureTheory Set
 open scoped Interval

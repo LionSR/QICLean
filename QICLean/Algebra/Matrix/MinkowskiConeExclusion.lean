@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence
 
 /-!
 # Cone-positivity exclusion for four-dimensional Minkowski Gram matrices
@@ -37,6 +39,8 @@ Only two normal forms survive under congruence by a special orthochronous Lorent
   arXiv:quant-ph/0011111v1, Theorem 3.
 * Verstraete, Verschelde, *On Quantum Channels*, arXiv:quant-ph/0202124v2, Theorem 8.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

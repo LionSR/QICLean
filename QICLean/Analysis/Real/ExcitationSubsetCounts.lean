@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Binary-entropy bounds for excitation subsets
@@ -33,6 +35,8 @@ The mathematical source is pinned to `openai/math` commit
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -62,7 +66,7 @@ private theorem log_choose_le_mul_binEntropy_of_pos {p : ℝ}
     log_pow, log_pow, log_one, Nat.cast_sub hrk] at hlog
   have hmul := mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hr)
     (sub_nonpos.mpr (log_le_log hp (show p ≤ 1 - p by linarith)))
-  simp only [binEntropy, log_inv]
+  simp only [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog]
   nlinarith
 
 /-- The logarithm of an admissible binomial coefficient is bounded by binary entropy.

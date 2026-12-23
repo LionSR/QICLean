@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import QICLean.Analysis.FunctionalCalculus.NormalizedRows
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import QICLean.Analysis.FunctionalCalculus.NormalizedRows
 
 /-!
 # Spectral Hölder bounds
@@ -27,6 +29,8 @@ The lemmas `MatrixEntropy.unitary_row_normSq`, `MatrixEntropy.unitary_col_normSq
 `MatrixEntropy.diagonal_conjugate` of that file are in
 `QICLean.Analysis.FunctionalCalculus.SpectralPowers`.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

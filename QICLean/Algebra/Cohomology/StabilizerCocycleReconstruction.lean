@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
 
 /-!
 # Reconstruction of permutation two-cochains from stabilizer data
@@ -74,6 +76,8 @@ No finiteness or normalization assumption is used.
 * arXiv:2203.12563, Section 4.1, lines 740--761.
 * `docs/paper-gaps/glm23_eq20_fusion_gauge.tex`.
 -/
+
+@[expose] public section
 
 open ScalarCohomology PermutationCochains
 
@@ -567,7 +571,7 @@ action of `𝒢 = H²(H, ℂˣ)` in arXiv:2203.12563, line 761.
 
 It depends on the representatives `K`, which do not occur in the acted-on type, so it is not
 registered as a global instance; install it locally with `letI := K.solutionAddAction ω`. -/
-@[instance_reducible]
+@[instance_reducible, no_expose]
 noncomputable def solutionAddAction (K : StabilizerRepresentatives G X x₀)
     (ω : G × G × G → ℂˣ) :
     AddAction
@@ -619,6 +623,7 @@ point `F₀`: the action of `H²(H, ℂˣ)` by addition of induced two-cochains 
 transitive on solution classes.
 
 Source: arXiv:2203.12563, line 761. -/
+@[no_expose]
 noncomputable def h2EquivSolutionClasses (K : StabilizerRepresentatives G X x₀)
     {ω : G × G × G → ℂˣ} {F₀ : G × G → representation G X ℂˣ}
     (hF₀ : groupCohomology.d₂₃ (representation G X ℂˣ) F₀ = constCochain (G := G) (X := X) ω) :

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.Chebyshev
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Algebra.Matrix.KroneckerEmbed
+module
+
+public import Mathlib.Algebra.Order.Chebyshev
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Closeness of low-energy subspaces under a perturbation on the low spectrum
@@ -42,6 +44,8 @@ statement uses `⌈(c - m) / (2 h)⌉`. Documented in
 * `Matrix.exists_slice_product_energy_le`: for `M ⊗ 1 + N` with `0 ≤ N ≤ c`, a vector of energy
   at most `μ` has a slice `φ` all of whose products `φ ⊗ χ` have energy at most `μ + c`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 open Module

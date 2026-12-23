@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Explicit thresholds for elementary limits
@@ -62,6 +64,8 @@ Moved from TNLean, `TNLean/Algebra/ExplicitThresholds.lean`,
 `TNLean/Algebra/ExpMulSubMonotone.lean` and `TNLean/Algebra/CeilScaling.lean` at commit
 `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Nat
 

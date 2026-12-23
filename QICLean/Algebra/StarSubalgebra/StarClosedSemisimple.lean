@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Action
-import Mathlib.RingTheory.SimpleModule.Basic
-import QICLean.Algebra.StarSubalgebra.Spatial
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Action
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
 # A star-closed matrix algebra acts semisimply
@@ -25,6 +27,8 @@ Moved from TNLean, `TNLean/Algebra/StarClosedSemisimple.lean` at commit `49b78ed
 * `StarSubalgebra.isSemisimpleModule`: a star-subalgebra of complex matrices makes the coordinate
   space a semisimple module.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

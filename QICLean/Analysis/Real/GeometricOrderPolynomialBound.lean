@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Polynomial bounds at a logarithmic geometric-tail order
@@ -31,6 +33,8 @@ is asserted.
 
 * `Real.exponential_geometric_tail_order`: an explicit order for an exponential geometric tail.
 -/
+
+@[expose] public section
 
 section GeometricOrderPolynomialBound
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import QICLean.Analysis.CyclicInequality.Yamagami
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import QICLean.Analysis.CyclicInequality.Yamagami
 
 /-!
 # Yamagami's two-maxima application of Nowosad's theorem
@@ -14,6 +16,8 @@ generator `b = (S a) / s`.  Nowosad's theorem makes the functional constant
 along `b^t`; pulling this curve back gives `x(t) = s S⁻¹(b^t)` in the original
 coordinates.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Nowosad

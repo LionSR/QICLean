@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import QICLean.Analysis.Real.BirkhoffProjectiveSegment
-import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-import Mathlib.Tactic.Module
+module
+
+public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.Tactic.Module
 
 /-!
 # Exact Hilbert distances on normalized cone segments
@@ -15,6 +17,8 @@ The two order scales between points of a positive normalized segment are
 fractional-linear functions of its endpoint scales. They give a finiteness
 criterion even when the endpoints lie in different cone parts.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

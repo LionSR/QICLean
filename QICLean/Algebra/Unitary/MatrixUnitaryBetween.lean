@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.GroupTheory.Perm.Fin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Isometries and unitaries between finite coordinate spaces
@@ -63,6 +65,8 @@ lines 534--605.
 Moved from TNLean, `TNLean/MPS/MPU/StandardForm/SourceFactorChoiceGates.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section MatrixUnitaryBetween
 

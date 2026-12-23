@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.GeneralLinearGroup.AlgEquiv
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.RingTheory.SimpleRing.Matrix
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.GeneralLinearGroup.AlgEquiv
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.RingTheory.SimpleRing.Matrix
+public import Mathlib.RingTheory.TwoSidedIdeal.Kernel
+public import QICLean.Init.Irreducible
 
 /-!
 # Simplicity and Skolem–Noether for matrix algebras
@@ -31,6 +34,8 @@ This file provides the "abstract algebra" ingredients for the Fundamental Theore
   and Skolem–Noether turns the resulting algebra equivalence into conjugation by an
   invertible matrix).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -2,9 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Algebra.Matrix.InvariantBlocks
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+module
+
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Algebra.Matrix.InvariantBlocks
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Trace norms of block diagonals and transposed observables
@@ -14,6 +16,8 @@ of its blocks. A Hermitian matrix and its ordinary transpose also have
 the same nuclear norm. Both results follow from uniqueness of positive
 square roots and hold without invertibility hypotheses.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

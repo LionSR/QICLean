@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Resolvent.PhaseGap
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import QICLean.Analysis.Resolvent.PhaseGap
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # The phase gap of a compression is controlled by the logarithmic gap
@@ -34,6 +36,8 @@ by the arithmetic-geometric mean inequality and `∫ h = η`.
   (`lem:conditional-phases`), `04-conditional.tex`, lines 321–339; proof lines
   392–433.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix ComplexOrder

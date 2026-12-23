@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SqrtHolder
-import QICLean.Analysis.Isometry.FramePerturbation
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+public import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Square-root channels of positive contractions
@@ -49,6 +52,8 @@ auxiliary index type instead of naming that supremum.
   The proofs here are written from the paper.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 

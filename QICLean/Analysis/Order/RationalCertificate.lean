@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Kernel-checked rational Gram and LDL positivity certificates
@@ -28,6 +30,8 @@ This file provides:
   reconstruction using `Fin.foldl`, enabling kernel-reduced `decide` proofs
   without `native_decide` or external oracles.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 

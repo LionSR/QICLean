@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Data.Quot
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Data.Quot
 
 /-!
 # Multiplicative coboundaries on recurrent directed graphs
@@ -43,6 +45,8 @@ Moved from TNLean, `TNLean/Algebra/DirectedWalkCoboundary.lean` at commit `49b78
 (Apache-2.0). Changes: the walk type and its declarations are `DirectedWalk` and
 `DirectedWalk.*`, without the prefix `TNLean.Algebra`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

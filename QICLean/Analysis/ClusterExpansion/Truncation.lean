@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.OverlapGraph
-import QICLean.Analysis.ClusterExpansion.ClusterPart
+module
+
+public import QICLean.Algebra.Combinatorics.OverlapGraph
+public import QICLean.Analysis.ClusterExpansion.ClusterPart
 
 /-!
 # The truncated high-temperature expansion
@@ -91,6 +93,8 @@ Documented in `docs/paper-gaps/hastings05_cluster_boundary.tex`.
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, Phys. Rev. B 73 (2006) 085115,
   arXiv:cond-mat/0508554v3, Section IV, lines 1090–1138 and 1197–1225.
 -/
+
+@[expose] public section
 
 open Finset Matrix SimpleGraph
 open scoped Matrix.Norms.L2Operator

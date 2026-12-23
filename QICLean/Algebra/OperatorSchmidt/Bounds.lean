@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import QICLean.Algebra.OperatorSchmidt.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Algebra.Word.CoreWordCoefficients
-import Mathlib.Algebra.Polynomial.Eval.Coeff
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import QICLean.Algebra.Word.CoreWordCoefficients
+public import Mathlib.Algebra.Polynomial.Eval.Coeff
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Algebraic bounds for operator Schmidt rank
@@ -42,6 +44,8 @@ Moved from TNLean, `TNLean/MPS/AreaLaw/Spectral/TwoWindowPolynomialRank.lean` at
   `Matrix.operatorSchmidtRank_middle_coeff_coeff_pow_le`: coefficient extraction with a fixed family
   of left factors.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker
 

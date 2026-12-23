@@ -2,8 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Optimization.HermitianMatrixCone
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
 
 /-!
 # Unitary transport of the Hermitian PSD cone
@@ -12,6 +15,8 @@ A unitary change of coordinates is a continuous real-linear equivalence
 on Hermitian matrices, with inverse given by the adjoint. Both directions
 preserve positive semidefiniteness even for matrices with a kernel.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Matrix

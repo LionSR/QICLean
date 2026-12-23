@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dyadic growth of polynomial-filter counts
@@ -28,6 +30,8 @@ It also contains the following results.
 * `Real.log_polynomial_filter_base_le`, `Real.polynomial_filter_count_bounds`: logarithms of the
   actual polynomial-filter counts.
 -/
+
+@[expose] public section
 
 section PolynomialFilterCeil
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+module
+
+public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 
 /-!
 # The Hermitian dilation
@@ -35,6 +37,8 @@ Rayleigh quotient `‖Z‖` for `𝒟(Z)`.
 * J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*,
   Found. Trends Mach. Learn. 8 (2015), Definition 2.1.5, equations (2.1.26)–(2.1.28).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 

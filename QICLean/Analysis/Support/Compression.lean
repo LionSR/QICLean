@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Faithful compression of a PSD matrix onto its support
@@ -30,6 +32,8 @@ positive definite when restricted to its support. This low-layer analysis module
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Corollary 6.6]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix

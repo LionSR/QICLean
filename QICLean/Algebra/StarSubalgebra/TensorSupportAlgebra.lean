@@ -3,23 +3,25 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dual.Basis
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.LinearAlgebra.TensorProduct.Associator
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.LinearAlgebra.TensorProduct.Map
-import Mathlib.RingTheory.MatrixAlgebra
-import Mathlib.RingTheory.TensorProduct.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Algebra.Star.TensorProduct
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dual.Basis
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.LinearAlgebra.TensorProduct.Associator
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import Mathlib.LinearAlgebra.TensorProduct.Map
+public import Mathlib.RingTheory.MatrixAlgebra
+public import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
 # Tensor-product support algebras of complex star-algebras
@@ -78,6 +80,8 @@ quant-ph/0405174, Section 4.3, lines 1137--1169):
   `StarSubalgebra.rightSlice_stdBasis_dualBasis_kroneckerStarAlgEquiv_symm_apply`: matrix-unit
   evaluation of slices across `Matrix.kroneckerStarAlgEquiv`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Pointwise TensorProduct
 

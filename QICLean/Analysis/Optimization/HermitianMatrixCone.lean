@@ -3,15 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import Mathlib.Analysis.Convex.Cone.InnerDual
-import Mathlib.Analysis.InnerProductSpace.Subspace
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Convex.Cone.InnerDual
+public import Mathlib.Analysis.InnerProductSpace.Subspace
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import QICLean.Analysis.Norm.FrobeniusHilbert
 
 /-!
 # The positive-semidefinite cone of Hermitian matrices
@@ -23,6 +27,8 @@ positive-definite locus, including when the index type is empty.
 Moved from TNLean, `TNLean/MPS/Tensor/CutGram/DeterminantStationarity.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -136,7 +142,7 @@ noncomputable def psdCone : ProperCone ℝ (HermitianMatrix n) where
     change (toMatrix n ((r : ℝ) • A)).PosSemidef
     rw [toMatrix_smul]
     exact hA.smul (a := (r : ℝ)) r.property
-  isClosed' := isClosed_setOfPred_posSemidef.preimage (continuous_toMatrix n)
+  isClosed' := isClosed_setOfPred_posSemidef.preimage (by exact continuous_toMatrix n)
 
 @[simp] theorem mem_psdCone_iff (A : HermitianMatrix n) :
     A ∈ psdCone n ↔ (toMatrix n A).PosSemidef := Iff.rfl

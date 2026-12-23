@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.PolynomialFilterCounts
-import Mathlib.Tactic.GCongr
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import QICLean.Analysis.Parameter.PolynomialFilterCounts
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # The logarithmic count at a fixed low-energy bandwidth
@@ -29,6 +31,8 @@ It also contains the following results.
 * `Real.low_density_dyadic_scale_growth`, `Real.low_density_dyadic_residual_le`: dyadic improvement
   of the truncation residual.
 -/
+
+@[expose] public section
 
 namespace Real
 

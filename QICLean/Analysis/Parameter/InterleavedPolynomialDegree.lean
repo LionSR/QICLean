@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+module
+
+public import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
 
 /-!
 # Gap dependence of the interleaved output degree
@@ -14,6 +16,8 @@ square of the capped gap. These are scalar estimates for the same output
 construction, supporting ALVV, arXiv:1602.08828v2, `t:alg1`, lines 1777–1817.
 They do not assert a running time or a bound for the polynomial coefficient.
 -/
+
+@[expose] public section
 
 namespace Real
 

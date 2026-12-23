@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Tactic.Ring
 
 /-! # Kronecker products of complex vectors -/
+
+@[expose] public section
 
 open scoped Kronecker
 

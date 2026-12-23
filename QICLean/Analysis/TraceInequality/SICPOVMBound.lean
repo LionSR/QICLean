@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceInequality.TracePurity
+module
+
+public import QICLean.Analysis.TraceInequality.TracePurity
 
 /-!
 # The SIC--POVM overlap bound
@@ -17,6 +19,8 @@ together with its equality criterion.
 * Wolf, *Quantum Channels & Operations*, Chapter 2, Proposition "SIC POVMs",
   Equation (2.30); `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 790--823
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

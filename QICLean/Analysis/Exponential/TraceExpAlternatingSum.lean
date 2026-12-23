@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import QICLean.Analysis.TraceInequality.TraceHolderSchatten
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
 
 /-!
 # Alternating sums of shifted exponentials
@@ -112,6 +115,8 @@ the disjoint union of the `S_j` equals the ordered product of the alternating su
   `Z^{-1} Tr (O ρ(kβ/n) ρ(β/n, C) ρ((n - k - 1)β/n)) ≤ ‖O‖ y^{n_C}`; lines 1334–1341: the
   operator `ρ_m`, a sum of products of thermal factors and cluster parts.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

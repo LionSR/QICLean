@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.VectorMajorization
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Analysis.Majorization.VectorMajorization
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Majorization and mixtures of unitary conjugations
@@ -17,6 +19,8 @@ The equivalences hold for all Hermitian matrices, including singular matrices;
 in particular they apply to every pair of density matrices of the same dimension.
 The trace criterion uses the actual functional calculus for every convex real function.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import Mathlib.Data.Matrix.Block
+module
+
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Off-diagonal Hermitization and trace norms
@@ -22,6 +24,8 @@ on density inputs obeys the corresponding homogeneous bound on Hermitian
 inputs. Neither the matrix construction nor the normalization argument assumes
 that the map is positive.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

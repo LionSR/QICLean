@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+module
+
+public import QICLean.Analysis.Real.BirkhoffFiniteDiameter
 
 /-!
 # Extended projective distance and Birkhoff's diameter coefficient
@@ -18,6 +20,8 @@ The diameter is the supremum over images of interior points (Wolf, Eq. 8.88).
 A finite diameter uses the finite estimate; an infinite diameter gives
 coefficient one and uses order preservation directly (Eq. 8.89).
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

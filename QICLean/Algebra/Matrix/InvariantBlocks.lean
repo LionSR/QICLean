@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Block and orbit positive-semidefiniteness reduction
@@ -37,6 +39,8 @@ equivalences to a smaller family of canonical representative matrices.
 - `Matrix.posSemidef_of_mul_blockDiagonal'_conjTranspose`: positive semidefiniteness
   from an explicit block-diagonal congruence `V * blockDiagonal' B * Vᴴ`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

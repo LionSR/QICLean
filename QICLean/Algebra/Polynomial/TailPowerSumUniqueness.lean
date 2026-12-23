@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Vandermonde
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Uniqueness of finite power sums on a tail
@@ -50,6 +52,8 @@ files are merged.
 `QICLean.Algebra.Polynomial.ScalarPowerSumIdentity` compares power sums at the exponents
 `1, …, max m n`; the statements here use only the exponents of a tail `L ≥ n₀`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

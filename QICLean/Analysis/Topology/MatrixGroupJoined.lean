@@ -3,17 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Topology.Separation.Connected
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Topology.GDelta.MetrizableSpace
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Separation.Connected
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Paths of invertible and of unitary complex matrices
@@ -43,6 +46,8 @@ of a countable subset of \(\mathbb C\) is path connected.
 This is the interpolation between two invertible changes of basis in the proof of
 arXiv:1703.09188, Theorem `IndexTh` (iv), lines 857--865.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

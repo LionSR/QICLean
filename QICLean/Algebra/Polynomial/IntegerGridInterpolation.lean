@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Vandermonde
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Finite interpolation on integer product grids
@@ -27,6 +29,8 @@ The formulas include cutoff zero and an empty coordinate type.
 * AKLV, arXiv:1301.1162v1, Lemma l:agsp, lines 626–644.
 * ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

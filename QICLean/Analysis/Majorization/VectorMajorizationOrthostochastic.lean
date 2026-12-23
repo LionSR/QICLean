@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.VectorMajorization
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import QICLean.Analysis.Majorization.VectorMajorization
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The orthostochastic characterization of majorization
@@ -32,6 +34,8 @@ orthogonal matrix for them, and the block sum with `1` composed with `R` gives `
 * A. Horn, *Doubly stochastic matrices and the diagonal of a rotation matrix*, Amer. J. Math.
   76 (1954), 620--630.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped BigOperators

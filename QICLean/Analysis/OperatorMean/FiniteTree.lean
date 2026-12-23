@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.WeightedGeometricMean
-import Mathlib.Topology.UnitInterval
+module
+
+public import QICLean.Analysis.OperatorMean.WeightedGeometricMean
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Finite trees of weighted geometric means
@@ -55,6 +57,8 @@ Area-law paper, Lemma 7.1 (`transport:means`):
   The proofs here are written independently from the paper; no code is adapted
   from the accompanying Lean development.
 -/
+
+@[expose] public section
 
 section FiniteTree
 

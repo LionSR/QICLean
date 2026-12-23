@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import QICLean.Analysis.Norm.ContractionChain
-import QICLean.Analysis.TraceInequality.TraceMulBound
+module
+
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Complex.Hadamard
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import QICLean.Analysis.Norm.ContractionChain
+public import QICLean.Analysis.TraceInequality.TraceMulBound
 
 /-!
 # Multi-factor Hölder inequality for traces with positive semidefinite factors
@@ -44,6 +46,8 @@ continuity from `X_j + ε 1`, `ε > 0`.
 * R. Bhatia, *Matrix Analysis*, Springer (1997), Section IV.2 (Hölder inequalities for
   Schatten norms).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 

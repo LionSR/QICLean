@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Notation.Lemmas
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.Ring.GeomSum
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Notation.Lemmas
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.Order.Ring.GeomSum
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Scalar amplification of optimized pure-state error
@@ -29,6 +31,8 @@ lines 160–173 (the optimized error following `eq:before-trig`) and 472–479
 (the tensor-power amplification and its application). The source's formula
 `sin (2θ)` is restricted there to `0 ≤ θ ≤ π/4`.
 -/
+
+@[expose] public section
 
 namespace Real
 

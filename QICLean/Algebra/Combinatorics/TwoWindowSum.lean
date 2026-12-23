@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # A finite sum separated by two windows
@@ -28,6 +30,8 @@ Moved from TNLean, `TNLean/Algebra/TwoWindowSum.lean` at commit `49b78ed821` (Ap
 
 Moved from TNLean, `TNLean/Algebra/TwoWindowFamily.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

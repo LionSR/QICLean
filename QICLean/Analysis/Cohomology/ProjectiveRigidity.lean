@@ -3,22 +3,25 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.Module
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.Normed.Module.RCLike.Real
-import Mathlib.Analysis.Normed.Operator.LinearIsometry
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Tactic.Linarith
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
-import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import Mathlib.Algebra.Star.Module
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.Tactic.Linarith
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Uniform rigidity of unitary projective classes
@@ -36,6 +39,8 @@ virtual data needed for the Hamiltonian converse.
 Moved from TNLean, `TNLean/MPS/Symmetry/ContinuousFamily/UniformProjectiveRigidity.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

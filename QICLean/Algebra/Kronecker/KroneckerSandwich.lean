@@ -6,10 +6,12 @@ Assisted-by: OpenAI Codex (GPT-6).
 These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # A matrix between two Kronecker products
@@ -42,6 +44,8 @@ have orthonormal columns or span their row spaces.
 Moved from TNLean, `TNLean/MPS/MPU/QuasiLocal/AnchoredThreeBlockOperator.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate Kronecker
 

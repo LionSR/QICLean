@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Cauchy estimates for the profile of a compactly supported spectral filter
@@ -24,6 +26,8 @@ section file `03-quasilocal.tex`, lines 160–184. The proof here is written fro
 the paper's unspecified constants `η_p` and `c_p` are made explicit as `1 / (12 p)` and
 `1 / 2`.
 -/
+
+@[expose] public section
 
 open Complex Metric
 open scoped Nat

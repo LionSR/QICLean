@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.RestoringOperators
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Abel
+module
+
+public import QICLean.Analysis.Isometry.RestoringOperators
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.Abel
 
 /-!
 # Column and adjoint identities for restoring operators
@@ -31,6 +33,8 @@ on the selected coordinates in the inverse-weight cancellation.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator

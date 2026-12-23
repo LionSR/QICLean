@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+public import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Cyclic sums over `ZMod`
@@ -22,6 +24,8 @@ and offset-partition identities for sums over a finite cyclic group.
 Moved from TNLean, `TNLean/MPS/CanonicalForm/Periodic/SectorNormalization.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace ZModCyclicSums
 

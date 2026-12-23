@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import Mathlib.Algebra.Central.Matrix
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Hermitian.CornerCompression
+module
+
+public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+public import Mathlib.Algebra.Central.Matrix
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Algebra.Hermitian.CornerCompression
 
 /-!
 # Unitary Skolem--Noether theorem for complex matrices
@@ -25,6 +27,8 @@ It also contains the following results.
   `Matrix.exists_partial_isometry_implementing_corner_linearEquiv`: spatial implementation of
   isomorphisms between matrix corners.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

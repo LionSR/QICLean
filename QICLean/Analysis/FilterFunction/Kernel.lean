@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Cutoff
-import Mathlib.Analysis.Fourier.FourierTransformDeriv
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Fourier.FourierTransformDeriv
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import QICLean.Analysis.FilterFunction.Cutoff
 
 /-!
 # The time kernel of the spectral filter and its polynomial moments
@@ -23,6 +27,8 @@ spectral gap* (OpenAI, September 24, 2026), section file `03-quasilocal.tex`, li
 (definition of `f`) and lines 186–191 (integration by parts). The proof is written from the
 paper.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex Set Real
 open scoped Nat FourierTransform

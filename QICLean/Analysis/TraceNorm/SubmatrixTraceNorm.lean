@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
 
 /-!
 # Trace norms of matrix corners
@@ -14,6 +16,8 @@ matrices, a corner also admits a bound by the geometric mean of the traces of
 the corresponding principal corners, by restricting to a positive two-block
 matrix.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

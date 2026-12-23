@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Hölder's bound and low-rank truncation for the rectangular trace norm
@@ -39,6 +41,8 @@ are the lengths of its images under `M`.
   `lem:group-tensor`, proof: equation `eq:group-nuclear`, `05-frames.tex:157–164`, and the
   singular-value tail estimate, `05-frames.tex:166–174`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Matrix.Norms.Frobenius
 open Module

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Skew-symmetric matrices
@@ -26,6 +28,8 @@ a skew-symmetric unitary matrix over such a star ring has even dimension.
 
 * arXiv:1703.09188, Proposition `corconj`, lines 1098--1126, especially line 1125.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.Matrix.RankOneFactorization
+module
+
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Algebra.Matrix.RankOneFactorization
 
 /-!
 # Realignment of a bipartite matrix
@@ -40,6 +42,8 @@ at commit `49b78ed821` (Apache-2.0).
 Changes: `Matrix.operatorSchmidtRank_eq_rank_realign` is omitted; it restated
 `Matrix.operatorSchmidtRank_eq_rank_realignment`.
 -/
+
+@[expose] public section
 
 open scoped Kronecker
 

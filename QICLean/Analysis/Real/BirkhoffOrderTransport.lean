@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffContractionScalar
-import Mathlib.Analysis.Convex.Cone.Basic
-import Mathlib.Tactic.Module
+module
+
+public import QICLean.Analysis.Real.BirkhoffContractionScalar
+public import Mathlib.Analysis.Convex.Cone.Basic
+public import Mathlib.Tactic.Module
 
 /-!
 # Transport of the cone order bounds in Birkhoff's theorem
@@ -19,6 +21,8 @@ Reeb, Kastoryano and Wolf, *Hilbert's projective metric in quantum
 information theory*, Theorem 4; it does not assume residuals are interior
 or identify the map's projective diameter.
 -/
+
+@[expose] public section
 
 namespace ProperCone
 

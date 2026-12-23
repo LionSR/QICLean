@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.Order.PosSemidefCommute
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 
 /-!
 # Real powers of positive definite matrices
@@ -41,6 +43,8 @@ commuting positive definite matrices.
 * `Matrix.PosDef.cfc_log_mul`, `Matrix.IsHermitian.cfc_neg_log_eq`: logarithm of a product of
   commuting positive definite matrices.
 -/
+
+@[expose] public section
 
 section CfcLogAdditive
 

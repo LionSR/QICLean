@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Algebra.Group.Idempotent
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Basic
 
 /-!
 # Telescoping bounds for perturbed ordered products
@@ -56,6 +58,8 @@ Moved from TNLean, `TNLean/Algebra/NormedRingTelescoping.lean` at commit `49b78e
 Moved from TNLean, `TNLean/MPS/Preparation/BlockSum/OverlappingBlockStates.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section NormedRingTelescoping
 

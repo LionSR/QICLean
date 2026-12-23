@@ -3,14 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import QICLean.Analysis.Calculus.Kernel
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import QICLean.Analysis.Calculus.Kernel
 
 /-!
 # The Gaussian–Cauchy transform and the negative-frequency cutoff
@@ -54,6 +58,8 @@ Moved from TNLean, `TNLean/Lattice/GaussianCauchyKernel.lean`, `GaussianCauchyNo
 `GaussianFrequencyClusteringRate.lean` at commit `e113e005`. Changes: namespace `GaussianFilter` in
 place of `TNLean.Lattice`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

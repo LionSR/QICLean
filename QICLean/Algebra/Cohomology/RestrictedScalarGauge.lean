@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbol
+module
+
+public import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Restricted scalar gauges
@@ -24,6 +26,8 @@ dropped.
 * `RestrictedFusionGauge`: an inverse-normalized fusion gauge.
 * `RestrictedScalarGauge`: a bundled restricted choice `(β, c)`.
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 

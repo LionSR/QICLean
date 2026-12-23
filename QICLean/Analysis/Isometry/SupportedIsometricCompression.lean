@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Projection.PosSemidefSupport
-import Mathlib.Analysis.Normed.Ring.Units
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.Normed.Ring.Units
 
 /-!
 # Comparing isometric frames of supported matrices
@@ -25,6 +27,8 @@ Moved from TNLean, `TNLean/Algebra/SupportedIsometricCompression.lean` at commit
 Moved from TNLean, `TNLean/MPS/Symmetry/ContinuousFamily/LocalInvariantCompression.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

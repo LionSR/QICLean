@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Profile
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Calculus.FDeriv.Extend
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+module
+
+public import QICLean.Analysis.FilterFunction.Profile
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Calculus.FDeriv.Extend
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # The compactly supported spectral cutoff
@@ -26,6 +28,8 @@ to zero at the endpoints. The derivative bound is the Gevrey estimate (lines 176
 integer-exponent form used by the decay argument: taking `n = p k` it gives
 `‖χ^{(pk)}‖_∞ ≤ δ^{-pk} (pk)! k! e (12 p)^{pk} 2^k`.
 -/
+
+@[expose] public section
 
 open Filter Topology Set
 open scoped Nat

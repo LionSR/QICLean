@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConeNormBound
-import Mathlib.Algebra.Order.Ring.Prod
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Normed.Group.Constructions
+module
+
+public import QICLean.Analysis.Order.ConeNormBound
+public import Mathlib.Algebra.Order.Ring.Prod
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Normed.Group.Constructions
 
 /-!
 # A boundary fixed point does not bound the spectrum
@@ -20,6 +22,8 @@ Without an infinite-diameter convention, the displayed expression is undefined
 on this example. The finite-diameter/interior-fixed-point theorem is not refuted,
 and no corrected spectral-diameter theorem is supplied.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Caratheodory
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.Caratheodory
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The convex hull of a compact set is compact in finite dimension
@@ -31,6 +33,8 @@ This is a general convex-geometry foundation lemma.  It underlies the
 compactness of the set of states of bounded Schmidt number, used in Wolf's
 Chapter 3 study of finite-dimensional quantum channels.
 -/
+
+@[expose] public section
 
 open Set FiniteDimensional Module
 

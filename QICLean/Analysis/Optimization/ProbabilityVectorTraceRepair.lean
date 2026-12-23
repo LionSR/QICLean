@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Pointwise repair of trace-norm centers
@@ -14,6 +16,8 @@ an arbitrary real center independently of the size and entries of the
 blocks. The proof first corrects the total mass uniformly, then clips and
 renormalizes the trace-one center without increasing the error.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Finset

@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
 
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.GCongr
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.Analysis.Normed.Operator.Banach
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import Mathlib.Analysis.Normed.Ring.Units
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.GCongr
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # The Frobenius matrix space as a Hilbert space
@@ -51,6 +53,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/ProjectorDefect/WeightedVirtual
 `TNLean/MPS/ParentHamiltonian/BoundaryMap/GroundSpaceGram.lean` at commit `fd7e3b7d7c` (Apache-2.0),
 and generalized from `Fin D` to arbitrary finite index types.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius
 

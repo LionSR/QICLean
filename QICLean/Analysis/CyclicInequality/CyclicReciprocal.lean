@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Analysis.Convex.StrictCombination
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.Tactic.NormNum
-import Lean.Elab.Tactic.Omega
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Analysis.Convex.StrictCombination
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.Tactic.NormNum
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Yamagami's cyclic reciprocal functional
@@ -35,6 +37,8 @@ It also contains the following results.
 * `Yamagami.deleteLastCoordinate`, `Yamagami.functional_le_deleteLastCoordinate`: Yamagami's
   regular-boundary recurrence.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

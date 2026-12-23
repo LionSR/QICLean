@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.MeasureTheory.SpecificCodomains.Pi
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
 # Trace of the continuous functional calculus on a Hermitian matrix
@@ -31,6 +33,8 @@ by `Matrix.PosSemidef.trace_eq_zero_iff` in Mathlib.
   `Matrix.IsHermitian.cfc_integral_of_eigenvalues`: integrating functional calculus on a finite
   spectrum.
 -/
+
+@[expose] public section
 
 section TraceCFC
 

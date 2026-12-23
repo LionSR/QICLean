@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.ClusterExpansion.ClusterPart
-import QICLean.Analysis.ClusterExpansion.Percolation
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import QICLean.Analysis.ClusterExpansion.ClusterPart
+public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.Analysis.TraceNorm.Variational
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # The truncated expansion at every temperature
@@ -60,6 +62,8 @@ Documented in `docs/paper-gaps/hastings05_mplt_positivity.tex`.
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, Phys. Rev. B 73 (2006) 085115,
   arXiv:cond-mat/0508554v3, Section IV, eq. `mplt`, lines 1303–1320.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder

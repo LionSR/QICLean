@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The scalar Bernstein function
@@ -41,6 +43,8 @@ term, and the case `x < 0` uses `e^u ≤ 1 + u + u²/2` for `u ≤ 0` together w
 * J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*,
   Found. Trends Mach. Learn. 8 (2015), Lemma 6.6.2 and §6.6.4 (proof of Theorem 6.6.1).
 -/
+
+@[expose] public section
 
 namespace Real
 

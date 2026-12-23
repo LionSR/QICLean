@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Canonical metric blocks for Minkowski-selfadjoint matrices
@@ -23,6 +25,8 @@ of Verstraete--Dehaene--De Moor, arXiv:quant-ph/0011111v1, lines 175--196.
 
 No channel or quantum-state definitions are used here.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Scalar power amplification and weighted AM-GM bounds
@@ -33,6 +35,8 @@ coherence bounds into the linear Bell-overlap cap `(1 + √2) / 4`.
 * `Real.half_add_sqrt_mul_le_bell_cap`:
   `(1 / 2) (s + √(s r)) ≤ ((1 + √2) / 4) (s + r)` for `s, r ≥ 0`.
 -/
+
+@[expose] public section
 
 namespace Real
 

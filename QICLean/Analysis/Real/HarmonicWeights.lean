@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Harmonic weights of total mass two
@@ -31,6 +33,8 @@ cost among all weights of total mass two (Cauchy–Schwarz). For the nested cont
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

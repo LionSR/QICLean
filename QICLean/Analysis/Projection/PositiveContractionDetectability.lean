@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-import Mathlib.Analysis.InnerProductSpace.StarOrder
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Analysis.Projection.DetectabilityLemma
 
 /-!
 # Positive-contraction detectability lemma
@@ -43,6 +45,8 @@ two-dimensional area-law manuscript (OpenAI, September 24, 2026):
   `‖D ^ t * (1 - P)‖ ≤ (1 + g / (d + 1)²)^{-t/2}`.
 * `ContinuousLinearMap.norm_pow_sqrtComplementProd_le_of_gap`: geometric contraction on `Ω^⊥`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

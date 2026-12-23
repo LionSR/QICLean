@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.Hadamard
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Strip Poisson kernel, Hirschman bound, derivative limit, and monotone Gronwall
@@ -18,6 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 Complex-analysis and real-analysis primitives on `0 < Re z < 1 / 2` for Isaac H. Kim,
 *Global Markov property of quantum Gibbs states*, Sections 3–5.
 -/
+
+@[expose] public section
 
 open Set Metric Filter MeasureTheory
 open scoped Topology ComplexConjugate Real

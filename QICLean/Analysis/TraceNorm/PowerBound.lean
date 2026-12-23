@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # A trace-norm lower bound by the ordinary Petz overlap
@@ -44,6 +46,8 @@ treated here.
 * `Matrix.re_trace_add_sub_two_mul_re_trace_rpow_mul_rpow_le_traceNorm`:
   Equation (8.54) with `Matrix.traceNorm` on `Fin D`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

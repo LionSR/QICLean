@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Fintype.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # One positive buffer length for a finite family of nilpotency lengths
@@ -26,6 +28,8 @@ Moved from TNLean, `TNLean/Algebra/CommonBufferLength.lean` at commit `49b78ed82
 * `commonBufferLength_pos`: the common buffer length is positive.
 * `le_commonBufferLength_add_one`: every member satisfies `N i ≤ L + 1`.
 -/
+
+@[expose] public section
 
 section CommonBufferLength
 

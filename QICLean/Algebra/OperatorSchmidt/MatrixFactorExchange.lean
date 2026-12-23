@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Exchanging the middle factor of an operator decomposition
@@ -30,6 +32,8 @@ the sites is a separate matter.
 
 Moved from TNLean, `TNLean/Algebra/MatrixFactorExchange.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker
 

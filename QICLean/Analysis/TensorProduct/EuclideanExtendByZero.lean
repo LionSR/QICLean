@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Logic.Embedding.Basic
-import Mathlib.Tactic.Linarith
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Logic.Embedding.Basic
+public import Mathlib.Tactic.Linarith
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 
 /-!
 # Euclidean extension by zero along a finite embedding
@@ -34,6 +36,8 @@ Moved from TNLean, `TNLean/Algebra/EuclideanExtendByZero.lean` and
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Interaction/PhysicalSectorProjectorTransport.lean`
 at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

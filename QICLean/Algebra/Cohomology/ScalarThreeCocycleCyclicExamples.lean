@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Algebra.Combinatorics.BinaryCharacterSum
-import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+module
+
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Explicit scalar three-cocycles on `ℤ_n` and on `ℤ₂ × ℤ₂`
@@ -40,6 +42,8 @@ convention, and the groups are written multiplicatively.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

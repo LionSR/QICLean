@@ -3,14 +3,16 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.CharZero.Defs
-import Mathlib.Algebra.Polynomial.Reverse
-import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Tactic.LinearCombination
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Algebra.CharZero.Defs
+public import Mathlib.Algebra.Polynomial.Reverse
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Newton-Girard Trace Recursion for Characteristic Polynomial
@@ -51,6 +53,7 @@ induction on the coefficient index, using the fact that
 `(m+1 : R) ≠ 0` in characteristic zero rings for cancellation.
 -/
 
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Polynomial Finset Matrix

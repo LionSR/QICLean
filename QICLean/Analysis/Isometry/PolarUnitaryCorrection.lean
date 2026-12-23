@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Unitary polar correction on the original space
@@ -23,6 +25,8 @@ All vector norms below are the Hilbert-space norms of `EuclideanSpace`.
 * Area-law, September 24, 2026, Section 9, `amplification-unitary-error`,
   lines 524–545.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace MatrixOrder ComplexOrder
 

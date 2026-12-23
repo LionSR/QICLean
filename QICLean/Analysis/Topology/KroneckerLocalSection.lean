@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Analysis.Topology.NearestKronecker
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Analysis.Topology.NearestKronecker
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 /-!
 # A local section for the action of local unitaries
@@ -43,6 +45,8 @@ at commit `49b78ed821` (Apache-2.0).
 * `exists_continuousOn_Icc_lift`, `Matrix.exists_continuous_lift_of_continuous_mod_localUnitary`:
   lifting paths that are continuous modulo local unitaries.
 -/
+
+@[expose] public section
 
 section KroneckerLocalSection
 

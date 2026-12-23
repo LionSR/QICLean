@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Semidefinite-program complementary slackness
@@ -18,6 +20,8 @@ The hypotheses use Wolf's matrix data and signs directly. No second optimization
 strong-duality theorem, or attainment assertion is introduced here. The specialization from the
 conic program and the corrected Slater theorem are outside this file's scope.
 -/
+
+@[expose] public section
 
 noncomputable section
 

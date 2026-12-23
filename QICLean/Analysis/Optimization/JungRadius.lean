@@ -2,13 +2,15 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Radon
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-import Mathlib.Tactic.Linarith
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.Radon
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Jung radius bounds with convex constraints
@@ -19,6 +21,8 @@ the center inside any prescribed nonempty compact convex set containing the
 input set. Translating to that set's affine direction gives the corresponding
 bound in its affine dimension.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Set Metric

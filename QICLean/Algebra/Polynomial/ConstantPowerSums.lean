@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Basic.Complex.BigOperators
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Constant power sums
@@ -36,6 +38,8 @@ $\{0, 1\}$.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.5, lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder
 

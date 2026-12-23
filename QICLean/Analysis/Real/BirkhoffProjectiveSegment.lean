@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
 /-!
 # Additivity on a Hilbert projective segment
@@ -14,6 +16,8 @@ ratios prove this without a norm-monotonicity assumption. This is the
 line-segment geometry of Kohlberg and Pratt, Lemma 3.16, used in the proof underlying
 Wolf's uniqueness theorem for Hilbert's projective metric.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Symmetric
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Group.Basic
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Expectations in two overlapping unit vectors
@@ -29,6 +30,8 @@ AKLV, arXiv:1301.1162v1, Lemma `l:5`, lines 1025--1052).
 Moved from `QICLean.Analysis.TensorProduct.TensorProductContraction`, which was moved from
 TNLean, `TNLean/Algebra/TensorProductContraction.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section ExpectationOverlapSection
 

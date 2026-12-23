@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.ReferencePolynomialBound
+module
+
+public import QICLean.Analysis.Parameter.ReferencePolynomialBound
 
 /-!
 # Polynomial costs for the variable interleaved count
@@ -19,6 +21,8 @@ It also contains the following results.
 * `Real.log_linear_scale_le_sixteenth_power`, `Real.interleaved_log_powers_le_linear`: polynomial
   control of the length-dependent interleaved count.
 -/
+
+@[expose] public section
 
 namespace Real
 

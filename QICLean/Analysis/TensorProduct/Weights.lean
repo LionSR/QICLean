@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceTensor
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 
 /-!
 # Weights of a vector of `W ⊗ F` along an orthonormal basis of `W`
@@ -25,6 +27,8 @@ probability.
 * `TensorProduct.norm_sq_sum_tmul`: `‖∑_j y_j ⊗ e_j‖² = ∑_j ‖y_j‖²`.
 * `Submodule.exists_weights_norm_sq_starProjection_tensorProd`: the decomposition above.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct Module

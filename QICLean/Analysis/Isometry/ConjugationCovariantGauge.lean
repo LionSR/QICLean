@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.OrthogonalComplexStructure
-import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+module
+
+public import QICLean.Analysis.Isometry.OrthogonalComplexStructure
+public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 
 /-!
 # Orthogonal and symplectic gauges of conjugation-covariant unitaries
@@ -57,6 +59,8 @@ https://sirui-lu.com/TNLean/paper-gaps/mpu_conjugation_symplectic_uniqueness_tra
 Moved from TNLean, `TNLean/Algebra/ConjugationGateGauge.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

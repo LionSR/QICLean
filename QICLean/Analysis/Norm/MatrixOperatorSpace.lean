@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Metrizable.Uniformity
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Metrizable.Uniformity
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Matrix operator-space infrastructure
@@ -38,6 +40,8 @@ Moved from TNLean, `TNLean/MPS/CanonicalForm/Correlation/CorrelatorFiniteSize.le
 `TNLean/MPS/Preparation/Correlations/ObservableTransferBound.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section HermitianPartNorm
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Analysis.Real.OptimizedPureTraceError
+module
+
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Analysis.Real.OptimizedPureTraceError
 
 /-!
 # Optimized trace-norm approximation of pure states
@@ -30,6 +32,8 @@ of `ρ` with absolute trace-norm error `κ`, the error of `σ` against the pure 
 approximation of gapped square-grid ground states* (September 24, 2026), Remark 5.3,
 `04-compression.tex:600–611`).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 

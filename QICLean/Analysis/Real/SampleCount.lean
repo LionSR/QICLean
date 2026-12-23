@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 Assisted-by: OpenAI Codex
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic
 
 /-!
 # Binomial error sums and an explicit sample count
@@ -42,6 +44,8 @@ No OpenAI Lean source is copied or adapted.
   `eq:compression-polynomial-bounds` and the sample choice, `04-compression.tex`,
   lines 174–175, 269–277, 364–369 and 540–567.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -268,4 +272,3 @@ theorem binomialSampleCount_lt_of_cost_power_bounds (N b : ℕ) (B D L C_N C_B C
   simpa only [Nat.add_assoc] using binomialSampleCount_inv_pow_lt N (B ^ (4 * b) * D ^ 4) L C_N
     (C_B ^ (4 * b) * C_D ^ 4) n (4 * b * m + 4 * r) p hL hCN (by positivity) (by positivity)
     hN hQbound
-

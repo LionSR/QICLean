@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.NumberTheory.Harmonic.Bounds
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
 # Scalar soft truncation
@@ -20,6 +22,8 @@ one-dimensional area-law argument and proves its scalar approximation bounds.
 
 * ALVV, arXiv:1602.08828v2, lines 1152–1173.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

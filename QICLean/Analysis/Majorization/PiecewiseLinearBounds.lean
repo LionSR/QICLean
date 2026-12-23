@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Slope
-import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.Slope
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Tactic
 
 /-!
 # Finite piecewise-linear representations of convex and concave functions on `[0, ∞)`
@@ -25,6 +27,8 @@ Wolf Theorem 8.2(4) (Bourin--Uchiyama and Kosem inequalities for unitarily invar
   function `f` coincides with `f 0` plus a finite nonnegative linear combination of caps
   `x ↦ min x t` (`t ≥ 0`).
 -/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators

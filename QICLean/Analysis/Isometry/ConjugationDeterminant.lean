@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-import QICLean.Analysis.Topology.OrthogonalGroupJoined
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # Determinants under conjugation and sign-flip gauges
@@ -35,6 +37,8 @@ such gates when their determinants agree.
 Moved from TNLean, `TNLean/MPS/MPU/Symmetry/Phases/ConjugationStrictEquivalence.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

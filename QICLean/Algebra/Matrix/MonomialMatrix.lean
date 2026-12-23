@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Monomial matrices
@@ -33,6 +35,8 @@ Moved from TNLean, `TNLean/Algebra/MonomialMatrix.lean` at commit `49b78ed821` (
 * `Matrix.commute_permMatrix_of_entry_invariant`, `Matrix.permMatrixHom_prodCongr`: permutation
   matrices: invariant matrices and products.
 -/
+
+@[expose] public section
 
 section MonomialMatrix
 

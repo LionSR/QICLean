@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
-import QICLean.Analysis.TensorProduct.OperatorPower
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Ring
+module
+
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.TensorProduct.OperatorPower
 
 /-!
 # A logarithmic bound for repeated filtering, trimming, and untrimmed powers
@@ -22,6 +25,8 @@ auxiliary estimates concern the recurrence and untrimmed powers; identifying the
 error parameter with the energy tolerance or the generated soft operator requires
 a separate spectral argument.
 -/
+
+@[expose] public section
 
 namespace Real
 

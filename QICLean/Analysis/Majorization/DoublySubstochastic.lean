@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Birkhoff
-import Mathlib.Data.Matrix.Block
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Convex.Birkhoff
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Doubly substochastic matrices and partial permutations
@@ -28,6 +30,8 @@ It also contains the following results.
   `TNLean.wolf_birkhoff_extremePoints_doublyStochastic`: Birkhoff's theorem for doubly stochastic
   matrices (Wolf Chapter 8).
 -/
+
+@[expose] public section
 
 namespace TNLean
 

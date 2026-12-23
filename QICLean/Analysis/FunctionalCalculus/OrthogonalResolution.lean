@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
+module
 
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Orthogonal resolutions of the identity and their function algebras
@@ -37,6 +39,8 @@ resolution.
 * `Matrix.IsHermitian.cfc_eq_hom` — the functional calculus through the spectral
   resolution.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

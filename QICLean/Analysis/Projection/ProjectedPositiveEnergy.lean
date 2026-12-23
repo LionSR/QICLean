@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Positive
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Positive energy after projection into a close space
@@ -24,6 +26,8 @@ It also contains the following results.
   `Submodule.IsCloseTo.norm_sub_starProjection_sq_le`: projection loss and quadratic-form norm
   bounds.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

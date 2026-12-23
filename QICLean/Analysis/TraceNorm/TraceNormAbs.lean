@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Analysis.Norm.SchattenNorm
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+module
+
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
 /-!
 # Trace norm as the trace of the absolute value
@@ -41,6 +43,8 @@ functional calculus.
 Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Section 8.1, printed pp. 131–132.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

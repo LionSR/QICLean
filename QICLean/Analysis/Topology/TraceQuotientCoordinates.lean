@@ -3,21 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.BilinearForm
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Topology.ContinuousOn
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import QICLean.Analysis.Topology.ContinuousIdempotentFrames
+module
+
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Ring.Units
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Topology.ContinuousOn
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
 
 /-!
 # Coordinates for multiplication on a trace quotient
@@ -42,6 +44,8 @@ Moved from TNLean,
 `TNLean/MPS/CanonicalForm/TraceQuotient/TraceQuotientLetterCoordinates.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Hermitian repair of an approximate factorization of a projection
@@ -32,6 +34,8 @@ The source states no range for `ε`. For `ε > 1` the bound already follows from
 * `Matrix.norm_conjTranspose_mul_self_mul_sub_le`: the same for square complex
   matrices with the `L²` operator norm.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Matrix Matrix.Norms.L2Operator
 

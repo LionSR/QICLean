@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.Hom
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Operator norm of a finite dependent block diagonal
@@ -15,6 +17,8 @@ finite supremum in `ℝ≥0` also handles the empty family, whose norm is zero.
 This supplies the direct-sum step in Wolf, Chapter 8, lines 1252--1267 of
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

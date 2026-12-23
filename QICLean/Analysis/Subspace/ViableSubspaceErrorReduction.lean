@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Subspace.FamilyImage
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import QICLean.Analysis.Subspace.FamilyImage
+public import QICLean.Analysis.Subspace.ViableSubspace
 
 /-!
 # Error reduction of close subspaces
@@ -31,6 +34,8 @@ The tensor-product consequences are proved in `ViableSubspaceSpectralProjector.l
   `Submodule.IsViable.map_of_tensor_decomposition_sharp`: sharp viability reduction by a finite
   tensor family.
 -/
+
+@[expose] public section
 
 section ViableSubspaceErrorReduction
 

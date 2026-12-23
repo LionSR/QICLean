@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Complex.AbsMax
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Calculus.Deriv.Star
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Normed.Module.HahnBanach
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Hadamard
+public import Mathlib.Analysis.Complex.AbsMax
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.Deriv.Star
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Normed.Module.HahnBanach
 
 /-!
 # Quadratic real-part estimates for entire functions bounded on strips
@@ -52,6 +54,8 @@ Independently written from the manuscript; no upstream Lean proof text is reused
 The disk range `|x| ≤ δ` proved here contains the range `|x| ≤ δ / 2` stated in the
 manuscript.
 -/
+
+@[expose] public section
 
 section StripQuadratic
 

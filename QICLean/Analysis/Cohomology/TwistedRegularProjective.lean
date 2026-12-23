@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Cohomology.TwistedRegularRepresentation
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Analysis.Cohomology.TwistedRegularRepresentation
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Invertible twisted regular matrices
@@ -28,6 +30,8 @@ Moved from TNLean, `TNLean/Algebra/TwistedRegularProjective.lean` at commit `49b
 * `ScalarCocycle.twistedLeftRegularProjective`
 * `ScalarCocycle.regularProjectiveForClass`
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Congruence and permutations of nested finite sums
@@ -17,6 +19,8 @@ that product by an explicit equivalence, and unfolds the sums again.
 Moved from TNLean, `TNLean/Algebra/FinSumPermutation.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceTensor
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Topology.Algebra.Star
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Topology.Algebra.Star
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Images of finite tensor families
@@ -24,6 +26,8 @@ dimension at most the number of maps times its dimension
 
 Moved from TNLean, `TNLean/MPS/CanonicalForm/BNT/Basic.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace BigOperators
 open TensorProduct Module

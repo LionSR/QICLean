@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+module
+
+public import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
 # Gap dependence of the interleaved output coefficient
@@ -14,6 +16,8 @@ construction has the same tenth-power logarithmic scale divided by the square
 of the capped gap. These numerical estimates support ALVV,
 arXiv:1602.08828v2, `t:alg1`, lines 1777–1817; no running time is asserted.
 -/
+
+@[expose] public section
 
 namespace Real
 

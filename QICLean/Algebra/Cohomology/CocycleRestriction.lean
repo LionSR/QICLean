@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import QICLean.Algebra.Cohomology.CocycleCohomology
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 
 /-!
 # Restriction of scalar cohomology and exact extension from a subgroup
@@ -24,6 +26,8 @@ No normality, finiteness, transitivity, or cocycle normalization is required.
 Moved from TNLean, `TNLean/Algebra/CocycleRestriction.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -114,4 +118,3 @@ theorem ScalarCocycle.H2π_mem_range_map_subtype_iff (H : Subgroup G)
     have hp : Ψ.comap H.subtype = ψ := funext fun p ↦ heq p.1 p.2
     subst hp
     rfl
-

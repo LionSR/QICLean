@@ -4,8 +4,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston, Joël Riou, QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 
 /-!
 # Degree-three group cohomology
@@ -36,6 +38,8 @@ Moved from TNLean, `TNLean/Algebra/GroupCohomologyDegreeThree.lean` at commit
 
 * Mathlib, `Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

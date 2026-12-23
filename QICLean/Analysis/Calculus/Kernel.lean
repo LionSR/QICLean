@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Probability.Moments.SubGaussian
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.Tactic.Linarith
+public import QICLean.Init.Irreducible
 
 /-!
 # Gaussian filtering kernel
@@ -44,6 +47,8 @@ require `h ≠ 0`. The probability formulation remains valid at zero variance.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal

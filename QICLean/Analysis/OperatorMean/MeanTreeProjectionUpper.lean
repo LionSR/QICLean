@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Analysis.Logarithm.InversePowerLogJensen
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Analysis.Logarithm.InversePowerLogJensen
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # A terminal-weighted upper bound in a supplied projection sector
@@ -30,6 +32,8 @@ It also contains the following results.
   `Matrix.MeanTree.mass_rpow_mul_exp_le_norm_rpow_neg_eval_prod_projection_sq`: one supplied
   projection sector across commuting mean-tree bands.
 -/
+
+@[expose] public section
 
 section MeanTreeProjectionUpper
 

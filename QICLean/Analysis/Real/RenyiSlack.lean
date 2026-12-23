@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rényi slack and phase bounds
@@ -30,6 +32,8 @@ spacing and line breaks are normalized.  Statements and proofs are otherwise unc
 The scalar identity `SpectralPhase.phase_difference_norm` is adapted in the same way from
 the file `lean/OAI/MathematicalPhysics/PEPSMove/SpectralPhase.lean` of that commit.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 

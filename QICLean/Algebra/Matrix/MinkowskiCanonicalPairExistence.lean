@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MinkowskiForm
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiForm
 
 /-!
 # Four-dimensional real Minkowski canonical-pair existence
@@ -35,6 +37,8 @@ Verstraete--Dehaene--De Moor Theorem 3.
 * Verstraete, Dehaene, De Moor, *Local filtering operations on two qubits*,
   arXiv:quant-ph/0011111v1, Theorem 3.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

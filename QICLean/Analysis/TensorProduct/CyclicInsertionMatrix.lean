@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TensorProduct.CyclicInsertion
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Norm.VectorPreparation
+module
+
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Norm.VectorPreparation
 
 /-!
 # Matrices of the cyclic insertion maps
@@ -39,6 +41,8 @@ and `‖T_m - |η^{⊗ m}⟩⟨η|‖ ≤ m^{-1/2}`.
 * Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1 `lem:effects`, proof of the
   one-effect estimate `eq:compression-one-effect`, `04-compression.tex`, lines 73–98.
 -/
+
+@[expose] public section
 
 noncomputable section
 

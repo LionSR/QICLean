@@ -3,21 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Analysis.InnerProductSpace.Orthogonal
-import Mathlib.Analysis.InnerProductSpace.Orthonormal
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.SymplecticGroup
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.Normed.Module.RCLike.Real
-import Lean.Elab.Tactic.Omega
-import Mathlib.LinearAlgebra.Matrix.Basis
-import QICLean.Analysis.Isometry.UnitaryCongruence
+module
+
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Analysis.InnerProductSpace.Orthonormal
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import Mathlib.LinearAlgebra.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Topology.GDelta.MetrizableSpace
+public import QICLean.Analysis.Isometry.UnitaryCongruence
 
 /-!
 # Real orthogonal complex structures and the skew-orthogonal normal form
@@ -52,6 +55,8 @@ Moved from TNLean, `TNLean/Algebra/OrthogonalComplexStructure.lean`,
 `TNLean/Algebra/OrthogonalSkewNormalForm.lean` at commit `49b78ed821` (Apache-2.0),
 merged into one file.
 -/
+
+@[expose] public section
 
 section OrthogonalComplexStructure
 

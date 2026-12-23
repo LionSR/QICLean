@@ -2,9 +2,11 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # When the identity maximizes a Hermitian sandwich norm
@@ -16,6 +18,8 @@ The necessity uses a traceless perturbation of the identity and does not
 require the individual matrices to be invertible. This is the matrix
 variation behind the maximally entangled test for measurement discrimination.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator
 

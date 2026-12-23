@@ -3,16 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.LocallyConstant.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Ring.Units
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Semicontinuity.Hemicontinuity
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Continuous separated spectral corners
@@ -30,6 +33,8 @@ Moved from TNLean, `TNLean/MPS/Symmetry/ContinuousFamily/ContinuousSpectralCorne
 `TNLean/MPS/Symmetry/ContinuousFamily/LocalSpectralSupport.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

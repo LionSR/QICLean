@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Nilpotent.SubspaceThree
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Tactic.NoncommRing
+module
+
+public import QICLean.Algebra.Nilpotent.SubspaceThree
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.Tactic.NoncommRing
 
 /-!
 # Nilpotent subspaces of `M₃(ℂ)` without a common kernel
@@ -33,6 +35,8 @@ in Wolf's low-dimensional quantum Wielandt corollary; see
   Wielandt inequality; local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 1110--1126.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix

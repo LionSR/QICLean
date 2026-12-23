@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.PerronFrobenius.RankOne
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+module
+
+public import QICLean.Algebra.PerronFrobenius.RankOne
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 
 /-!
 # Primitive matrices with stationary powers
@@ -30,6 +32,8 @@ still requires a separate, non-circular proof of primitivity.
 * `Matrix.IsIrreducible.pow_two_pos_of_pow_two_support_eq_pow_three_support`: stabilization of the
   positive support of matrix powers.
 -/
+
+@[expose] public section
 
 section Idempotent
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Two-outcome projective measurements and their transport
@@ -28,6 +30,8 @@ Changes: the two modules are merged.
 * `Matrix.scaledProjectionTransport_properties`
 * `Matrix.exists_binaryProjectionFamily_transport`
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 namespace Matrix

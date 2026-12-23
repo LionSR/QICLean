@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Basic.Complex.Basic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Real square roots in the complex numbers
@@ -25,6 +27,8 @@ The declarations are ported from `TNLean/Algebra/ComplexSqrt.lean` at commit
 `Complex.invSqrt` and its identities are new here, and the identities of `Complex.invSqrtTwo` are
 now their instances at `2`.
 -/
+
+@[expose] public section
 
 namespace Complex
 

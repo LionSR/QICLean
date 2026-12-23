@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.IsotypicDecomp
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.StarSubalgebra.IsotypicDecomp
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Global unitary block-diagonal form of a star-subalgebra of complex matrices
@@ -42,6 +44,8 @@ blocks $(B_k)_k$ arises from a member of the subalgebra, is proved by a double-c
 argument in `TNLean.Algebra.StarSubalgebraBlockForm`, whose statement combines both
 directions into the equality of Theorem 6.14.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Kronecker
 

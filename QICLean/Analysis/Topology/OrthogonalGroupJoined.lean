@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.Normed.Module.Connected
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.Normed.Module.Connected
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Paths of orthogonal matrices with a fixed determinant
@@ -30,6 +32,8 @@ interpolation" of arXiv:1703.09188, proof of Theorem `conjphs`, lines
 Moved from TNLean, `TNLean/Algebra/OrthogonalGroupJoined.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 open Module

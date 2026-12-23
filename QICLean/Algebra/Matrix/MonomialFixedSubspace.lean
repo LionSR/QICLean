@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.CharP.Two
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import QICLean.Algebra.Module.CommonFixedSubmodule
-import QICLean.Algebra.Combinatorics.HypercubePhasePotential
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
+
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import QICLean.Algebra.Module.CommonFixedSubmodule
+public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+public import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # Common fixed subspace of a family of monomial operators on hypercube fibers
@@ -49,6 +51,8 @@ the motivating sentence is phrased without reference to a particular circuit.
 -/
 
 /-! ### Relabelling the basis -/
+
+@[expose] public section
 
 namespace Matrix
 

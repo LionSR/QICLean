@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Calculus.NeumannInverse
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.Order.Basic
+module
+
+public import QICLean.Analysis.Calculus.NeumannInverse
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Analysis.Normed.Ring.Units
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Topology.Order.Basic
 
 /-!
 # Range projectors of injective finite-dimensional maps
@@ -41,6 +43,7 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/BulkObservable/GroundSpaceCompr
 `021ba0bd19` (Apache-2.0).
 -/
 
+@[expose] public section
 
 namespace ContinuousLinearMap
 

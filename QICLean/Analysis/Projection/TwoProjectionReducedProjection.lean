@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixMulRange
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+module
+
+public import QICLean.Algebra.Matrix.MatrixMulRange
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # The reduced projection of two orthogonal projections
@@ -16,6 +18,8 @@ onto `range (P.comp Q)`. It proves properties (i)–(iii) of arXiv:1703.09188,
 Proposition IV.5, lines 764–769, together with the required range equality, and obtains
 the invertible right factor in property (iv) from equality of ranges.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

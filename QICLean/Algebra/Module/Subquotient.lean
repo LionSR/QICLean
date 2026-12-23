@@ -3,20 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.Algebra.Module.Submodule.Range
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.LinearAlgebra.Dimension.RankNullity
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Data.Matrix.Block
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.RingTheory.SimpleModule.Rank
-import QICLean.Algebra.Module.CoveringMatching
-import Mathlib.LinearAlgebra.PID
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.Algebra.Module.Submodule.Range
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Dimension.RankNullity
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.PID
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.SimpleModule.Rank
+public import QICLean.Algebra.Module.CoveringMatching
 
 /-!
 # Subquotients of nested submodules
@@ -44,6 +47,8 @@ Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Compression/UniquenessBlocks.l
 * `LinearMap.trace_eq_trace_restrict_add_trace_quotient`: trace additivity over an invariant
   submodule.
 -/
+
+@[expose] public section
 
 section Subquotient
 

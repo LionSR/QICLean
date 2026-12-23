@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # The functional calculus under unitary conjugation
@@ -20,6 +22,8 @@ one matrix (arXiv:1703.09188, lines 479--502). The file also records the cancell
 Moved from TNLean, `TNLean/Algebra/MatrixUnitaryConjCFC.lean` and
 `TNLean/Algebra/UnitaryContraction.lean` at commit `49b78ed821` (Apache-2.0), merged into one file.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

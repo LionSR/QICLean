@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Circle
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import Mathlib.Analysis.Complex.Circle
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Unit phases of positive matrix rescalings
@@ -14,6 +16,8 @@ a scalar that makes a matrix positive semidefinite by this unit phase preserves
 positive semidefiniteness. For a nonzero matrix, the unit phase with this
 property is unique.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

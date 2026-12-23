@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.ReferencePolynomialBound
-import QICLean.Analysis.Parameter.ViableRefinementParameters
+module
+
+public import QICLean.Analysis.Parameter.ReferencePolynomialBound
+public import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # A polynomial bound for the complete scalar refinement cost
@@ -14,6 +16,8 @@ parameters. Length, multiplicity and inverse accuracy enter one common monomial.
 These are numerical auxiliaries to ALVV, arXiv:1602.08828v2, `t:alg1`,
 lines 1777–1817. No physical output, probability or running time is asserted here.
 -/
+
+@[expose] public section
 
 namespace Real
 

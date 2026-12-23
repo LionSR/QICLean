@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Maximal variance and the minimum enclosing radius
@@ -21,6 +23,8 @@ This extends the planar variance-radius identity in [Audenaert, Theorem 3 and Le
 (arXiv:0907.3913)](https://arxiv.org/abs/0907.3913). The proof varies the probability
 distribution toward each point mass and uses compactness only for the weights.
 -/
+
+@[expose] public section
 
 namespace FinitePointFamily
 

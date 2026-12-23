@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.Analysis.Projection.DetectabilityLemma
 
 /-!
 # Contraction of one sweep of projections
@@ -37,6 +39,8 @@ uses, as in the source, which speaks of a finite family `h_0, …, h_{m-1}`.
 * A. Anshu, I. Arad and T. Vidick, *Simple proof of the detectability lemma and spectral gap
   amplification*, Phys. Rev. B 93, 205142 (2016).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

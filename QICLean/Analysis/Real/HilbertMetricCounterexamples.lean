@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.HilbertMetricUniqueness
+module
+
+public import QICLean.Analysis.Real.HilbertMetricUniqueness
 
 /-!
 # Counterexamples to the literal boundary and pointwise readings of Wolf Theorem 8.19
@@ -21,6 +23,8 @@ and `docs/paper-gaps/wolf_thm819_uniqueness_boundary_and_contraction_gap.tex`:
   positive linear maps on `C \ {0}` does not force `D' = f(D)` on boundary
   faces (`D' = 2 * D` on `∂C \ {0}` vs `D' = D` on `C°`).
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped ENNReal Topology
@@ -336,7 +340,7 @@ theorem pointwise_strictContraction_not_continuous_at_zero
     linarith
 
 /-- The nonnegative orthant in `ℝ³` as a closed proper cone. -/
-private def nonnegOrthant3 : ProperCone ℝ (Fin 3 → ℝ) where
+def nonnegOrthant3 : ProperCone ℝ (Fin 3 → ℝ) where
   carrier := {x | ∀ i, 0 ≤ x i}
   zero_mem' _ := le_rfl
   add_mem' hx hy i := add_nonneg (hx i) (hy i)

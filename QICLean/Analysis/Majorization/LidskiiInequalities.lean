@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
+module
+
+public import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
 
 /-!
 # Ky Fan eigenvalue maximum principle and Lidskii's inequalities
@@ -28,6 +30,8 @@ unitarily invariant norms on `M_d(ℂ)`:
   `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, Theorem "Unitarily invariant norms",
   item 2 (Equation (8.3)), lines 114--123.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

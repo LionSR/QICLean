@@ -3,13 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Order.Filter.Finite
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.NormNum
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Order.Filter.Finite
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.NormNum
 
 /-!
 # The entropy cost of the information reset
@@ -33,6 +34,8 @@ Moved from TNLean, `TNLean/Lattice/RegionalReset.lean` at commit `e41c3b63`
 Also includes the merged declarations for:
 Finite exponential losses below a retained polynomial mass.
 -/
+
+@[expose] public section
 
 section InformationResetScalarSection
 

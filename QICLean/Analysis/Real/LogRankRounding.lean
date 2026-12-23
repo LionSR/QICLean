@@ -3,16 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
-import Lean.Elab.Tactic.Omega
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Natural rank budgets from logarithmic estimates
@@ -26,6 +27,8 @@ MPS approximation in ALVV, arXiv:1602.08828v2, lines 1080–1086 and 1096–1105
 
 Also includes the merged declarations for: The logarithmic bound obtained from a Bell overlap.
 -/
+
+@[expose] public section
 
 section LogRankRoundingSection
 

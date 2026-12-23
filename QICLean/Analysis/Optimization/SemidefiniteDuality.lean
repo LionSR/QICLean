@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.HermitianMatrixCone
-import QICLean.Analysis.Optimization.ConicProgram
-import QICLean.Analysis.Optimization.SemidefiniteProgram
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Optimization.ConicProgram
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Optimization.SemidefiniteProgram
 
 /-!
 # Semidefinite duality in Wolf's trace formulation
@@ -19,6 +22,8 @@ The value and optimizer notions remain those of `ConicProgram`; no competing SDP
 introduced. The Slater statements retain the finite-value hypothesis required by the corrected
 conic theorem and absent from the printed paragraph at lines 100--105.
 -/
+
+@[expose] public section
 
 noncomputable section
 

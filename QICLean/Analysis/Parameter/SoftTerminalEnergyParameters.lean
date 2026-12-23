@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic
 
 /-!
 # Energy budgets for a calibrated terminal family image
@@ -17,6 +19,8 @@ residual also controls the regional middle-only residual. These scalar estimates
 support ALVV, arXiv:1602.08828v2, the energy estimate at line 1807; they do not
 assert an operator, sampling or runtime conclusion.
 -/
+
+@[expose] public section
 
 namespace Real
 

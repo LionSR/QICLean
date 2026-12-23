@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Spectral formulas for vector quadratic forms
@@ -24,6 +26,8 @@ It also contains the following results.
 * `Matrix.PosSemidef.re_dotProduct_cfc_log_mulVec_le_log`: support-aware vector-state Jensen
   inequality for the matrix logarithm.
 -/
+
+@[expose] public section
 
 section SpectralQuadraticForm
 

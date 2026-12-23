@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 
 /-!
 # Testing induced trace-norm bounds on singular dyads
@@ -18,6 +21,8 @@ non-Hermitian matrices. This is the rank-one reduction of Watrous, *The
 Theory of Quantum Information*, Proposition 3.38, extended to rectangular
 input and output matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace MatrixOrder ComplexOrder
 

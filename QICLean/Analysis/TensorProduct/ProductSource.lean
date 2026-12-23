@@ -6,9 +6,11 @@ Assisted-by: OpenAI Codex (GPT-6).
 These constructions and proofs are independently written from the manuscript
 and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Algebra.Kronecker.KroneckerSandwich
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Algebra.Kronecker.KroneckerSandwich
 
 /-!
 # Kronecker averages replacing a Schmidt outer product
@@ -50,6 +52,8 @@ is a function of the point `x`; no measure is involved.
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, `04-compression.tex:279–309`, `eq:compression-random-source`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate Kronecker
 

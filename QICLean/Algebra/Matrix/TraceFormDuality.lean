@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Span criteria from nondegenerate trace pairings
@@ -33,6 +35,8 @@ two cases carry their own pairings and their own nondegeneracy proofs.
 * `Matrix.eq_top_of_trace_separating`, `Matrix.eq_top_of_pi_trace_separating`,
   `Matrix.eq_top_of_prod_trace_separating` — the span criteria in trace form
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

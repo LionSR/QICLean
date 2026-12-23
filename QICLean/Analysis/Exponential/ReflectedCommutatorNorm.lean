@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.MatrixCommutator
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Analysis.Exponential.MatrixCommutator
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Reflection certificates for commutator norms
@@ -29,6 +31,8 @@ in `QICLean/Spectral/Eigenvalue/StampfliDerivationNorm.lean`
 (`Matrix.exists_centered_norming_pair`, `Matrix.norm_commutatorCLM_eq_two_mul_inf_shift`),
 resolving `docs/paper-gaps/stampfli70_centered_norming.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

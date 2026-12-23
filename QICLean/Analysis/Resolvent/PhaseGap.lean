@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Resolvent.DefectIntegral
+module
+
+public import QICLean.Analysis.Resolvent.DefectIntegral
 
 /-!
 # Imaginary powers of a compression and the resolvent discrepancy
@@ -30,6 +32,8 @@ provided the right-hand integrand is integrable.
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 410–423.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix ComplexOrder

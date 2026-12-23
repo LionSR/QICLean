@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.TwoProjectionCompressionSpectrum
-import Mathlib.Analysis.InnerProductSpace.Orthogonal
+module
+
+public import QICLean.Analysis.Projection.TwoProjectionCompressionSpectrum
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 
 /-!
 # Orthogonality of two-projection angle blocks
@@ -20,6 +22,8 @@ arXiv:1703.09188, Proposition IV.5 (`prop:continuity-index`), lines 759–762.
 surrounding argument requires `Q`; see `https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 -/
 
+@[expose] public section
+
 open scoped InnerProductSpace
 
 namespace LinearMap.IsSymmetricProjection
@@ -27,7 +31,7 @@ namespace LinearMap.IsSymmetricProjection
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E]
 
-private abbrev CompressionIndex {P : E →ₗ[ℂ] E} := Fin (Module.finrank ℂ P.range)
+abbrev CompressionIndex {P : E →ₗ[ℂ] E} := Fin (Module.finrank ℂ P.range)
 
 /-- Every compression eigenvector is orthogonal to every angle defect. -/
 theorem rangeCompressionEigenbasis_inner_angleDefect_eq_zero {P Q : E →ₗ[ℂ] E}

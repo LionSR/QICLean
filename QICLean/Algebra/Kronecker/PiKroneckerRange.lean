@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Range of a Kronecker product of a finite family of matrices
@@ -39,6 +41,8 @@ rules are `Matrix.mulVec_mulVec` with `Matrix.piKronecker_mul`, and `Matrix.piKr
 * Molnar, Garre-Rubio, Pérez-García, Schuch and Cirac, arXiv:1804.04964, Applications,
   lines 1891–1894.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Iterating a normalized filter with small trimming errors
@@ -16,6 +18,8 @@ ALVV, arXiv:1602.08828v2, Algorithm `t:alg1`, lines 1634–1640, repeats filteri
 and collective trimming before the final spectral extraction. The estimates
 below give a stable numerical recurrence for these two operations.
 -/
+
+@[expose] public section
 
 namespace Real
 
