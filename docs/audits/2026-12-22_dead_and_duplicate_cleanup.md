@@ -296,6 +296,10 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
   `cpsv16_zcl_canonical_form_normalization` still called the implication (ii)⇒(iv) of Theorem 4.9 of
   arXiv:1606.00608 open, although `cpgsv17_pf_rank_one` records its counterexample; the three notes
   now agree.
+  `cpgsv17_pf_rank_one` is reduced from 1,924 to 848 lines: it described each stage of the search
+  for a counterexample to Lemma C.5 and cited declarations that TNLean has removed. It now gives
+  the failing step, the sufficient conditions, the normal case, and the five-letter counterexample
+  in the general case.
 - **Import cycles between directories.** The import check kept a list of five directories whose
   subdirectories imported each other in a cycle: `Circuit/Party`, `Circuit/Party/Compression`,
   `ManyBody/Entropy`, `ManyBody/Replica` and `ManyBody/Sites`. The list is gone, and a cycle is now

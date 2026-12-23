@@ -579,16 +579,8 @@ A singleton label set has only one relabelling, so these coefficients cannot
 agree after relabelling. The first family is length independent, whereas the
 second is not.
 
-The declarations in
-\path{TNLean/MPS/Examples/MPDOCounterexamples/VerticalCoefficientPresentationCounterexample.lean}
-prove the gauge relation, MPDO positivity, both tensor-attached algebra
-clauses, Eqs.~(\ref{eq:uw_vertical_coefficients_p}) and
-(\ref{eq:uw_vertical_coefficients_q}), and the failure of relabelled equality.
-In particular,
-\leanid{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-sameMPV₂Pos_and_no_relabelled_coefficient_equality}
-refutes the theorem proposed in \tnlissue{6395} under its stated bare
-positive-length MPV-equality hypothesis.
+Hence equality of the closed periodic operators does not determine the
+structure coefficients up to relabelling.
 
 This example is not a counterexample to Proposition~4.13 or Theorem~4.14 of
 Ref.~\cite{Cirac2016MPDO_arXiv}. The source starts with one horizontally

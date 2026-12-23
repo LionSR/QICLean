@@ -239,37 +239,33 @@ its first step, as explained in
 The first convention is scale invariant at the level of the generated state
 family, but it cannot be substituted unchanged into the implication to the
 exact trace-preserving maps of Definition~4.1 in
-Ref.~\cite{Cirac2016MPDO_arXiv}. The four-sector audit in
-\path{docs/paper-gaps/cpgsv17_pf_rank_one.tex} exhibits the distinction. Its
-raw tensor $\mathcal K$ satisfies
+Ref.~\cite{Cirac2016MPDO_arXiv}. The maximally mixed qubit state shows the
+difference. Its tensor $\mathcal K^{ij}=\frac12\delta_{ij}$, of bond dimension
+one, satisfies
 \begin{align}
     \mathcal T_{\mathcal K}^2
-    &=\mathcal T_{\mathcal K},
-    \label{eq:zcl_four_sector_raw_idempotence}
+    &=\mathcal T_{\mathcal K}
+    =1
+    \label{eq:zcl_maximally_mixed_idempotence}
 \end{align}
-and has explicit renormalization maps, but its singleton BNT coefficient is
-strictly subunit. The globally unit-weight representative
-\begin{align}
-    A
-    &=\frac4{\sqrt5}\mathcal K
-    \label{eq:zcl_four_sector_unit_representative}
-\end{align}
-satisfies \leanid{MPOTensor.IsSourceZCL} only up to scalar:
+and is a renormalization fixed point, but
+$\sum_{i,j}|\mathcal K^{ij}|^2=\frac12$, so its BNT coefficient is
+$1/\sqrt2<1$. The unit-weight representative $A=\sqrt2\,\mathcal K$ satisfies
+\leanid{MPOTensor.IsSourceZCL} only up to scalar:
 \begin{align}
     \mathcal T_A^2
-    &=\frac4{\sqrt5}\mathcal T_A
-    \label{eq:zcl_four_sector_scaled_relation}\\
-    &\ne\mathcal T_A.
-    \label{eq:zcl_four_sector_not_literal}
+    &=\sqrt2\,\mathcal T_A
+    \ne\mathcal T_A.
+    \label{eq:zcl_maximally_mixed_scaled_relation}
 \end{align}
 Its two-site blocking consequently fails Definition~4.1 of
-Ref.~\cite{Cirac2016MPDO_arXiv}. The scalar absorption at source line~1660 is
+Ref.~\cite{Cirac2016MPDO_arXiv}, since $\mathcal T_{A^{[2]}}=2$ is not
+idempotent. The scalar absorption at source line~1660 is
 performed only after literal ZCL has been assumed and does not transport
 literal ZCL or the renormalization maps across rescaling. Thus the first
 convention is the scale-invariant interpretation used by TNLean, whereas the
 paper's fixed representative retains a separate literal diagrammatic
-condition. Neither four-sector representative settles the exact
-(ii)$\Rightarrow$(v) route.
+condition.
 
 A separate scalar BNT presentation with raw copy weights $1$ and $1/2$
 satisfies the global normalization and every clause of condition~(iv), while
@@ -388,9 +384,8 @@ follows directly from Definition~4.1 in
 scale-invariant relation is recorded by \leanid{MPOTensor.IsSourceZCL}, while
 \leanid{MPSTensor.IsTransferIdempotent} concerns a different doubled-index
 transfer and is not used as the source's ZCL clause. The doubled-index results in
-\path{TNLean/MPS/MPDO/RFP/FusionIsometries.lean} and
-\path{TNLean/MPS/MPDO/RFP/AlgebraStructure.lean} are separately scoped
-conditional statements. None is a relocated proof of Theorem~4.9.
+\path{TNLean/MPS/MPDO/RFP/FusionIsometries.lean} are separately scoped
+conditional statements and do not prove Theorem~4.9.
 
 The normal Case-I structural conclusion is proved by
 \leanid{MPOTensor.exists_physicalSectorFactorization_rank_one_coefficients_of_isSAL_of_literal_ZCL}.
