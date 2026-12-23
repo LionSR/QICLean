@@ -35,6 +35,7 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 local notation "Joint" => Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ
 local notation "Phase" => Fin d → Fin 4
 
+/-- The four fourth roots of unity `1, i, -1, -i`. -/
 def fourthPhase (u : Fin 4) : ℂ := ![1, Complex.I, -1, -Complex.I] u
 
 private theorem fourthPhase_add_one (u : Fin 4) :

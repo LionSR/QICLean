@@ -284,6 +284,7 @@ noncomputable def pauliMinkowskiEquiv :
 
 /-! ### Hermitian congruence and the spinor action -/
 
+/-- The matrix of the inverse of `X ∈ SL(2,ℂ)`. -/
 abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
   (X⁻¹ : SL(2, ℂ)).val
 

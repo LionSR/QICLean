@@ -73,6 +73,8 @@ def typeIIBase2 : Mat36 :=
   fun i j ↦ if (i.val = 0 ∧ j.val = 1) ∨ (i.val = 1 ∧ j.val = 3) ∨
     (i.val = 2 ∧ j.val = 4) then 1 else 0
 
+/-- The `3 × 6` matrix whose columns are the columns of `M` weighted by the monomials
+`u, v`, then `u², uv, v²`, then `1`. -/
 def typeIISliceFun (u v : ℂ) (M : Mat3) : Mat36 :=
   fun i j ↦
     if j.val = 0 then u * M i 0

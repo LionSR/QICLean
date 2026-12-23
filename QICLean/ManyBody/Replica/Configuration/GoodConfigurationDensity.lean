@@ -139,6 +139,7 @@ section GoodConfigurationDensity
 
 open TensorPower PermutationRepresentation
 
+/-- The grouping of a product of five factors into the first three and the last two. -/
 def fiveFactorEquiv (ι : Fin 5 → Type*) :
     ((f : Fin 5) → ι f) ≃ (ι 0 × (ι 1 × ι 2)) × (ι 3 × ι 4) where
   toFun x := ((x 0, (x 1, x 2)), (x 3, x 4))

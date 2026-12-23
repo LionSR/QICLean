@@ -51,7 +51,7 @@ namespace QuantumCircuit
 /-! ## Section 1: Final local Pauli correction and one-step parity-check layer -/
 
 /-- One-round local unitary circuit applying `pauliTensor c` on Alice and `1` on Bob. -/
-private def pauliCorrectionCircuit {m : ℕ} (c : Fin m → BellBit) :
+def pauliCorrectionCircuit {m : ℕ} (c : Fin m → BellBit) :
     Circuit (Geometry.sites Bool) KrausGate
       (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2))
       (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2)) :=
@@ -90,7 +90,7 @@ def stepState {m : ℕ} (s x : Fin (m + 1) → BellBit) : Fin m → BellBit :=
   fun i ↦ cnotAction s (fun j ↦ cliffordAction (s j) (x j)) ((hashPivot s).succAbove i)
 
 /-- Classical parity bit extracted from measurement outcomes `(a, b)` for check `s`. -/
-private def parityBit {m : ℕ} (s : Fin (m + 1) → BellBit) (a b : Fin 2) : Bool :=
+def parityBit {m : ℕ} (s : Fin (m + 1) → BellBit) (a b : Fin 2) : Bool :=
   if s = fun _ ↦ (false, false) then false else xor (fin2ToBool a) (fin2ToBool b)
 
 private theorem cnotAction_pivot_snd_eq_bellDot {m : ℕ} {s : Fin (m + 1) → BellBit}
@@ -113,12 +113,16 @@ private theorem cnotAction_pivot_snd_eq_bellDot {m : ℕ} {s : Fin (m + 1) → B
       exact hni (Finset.mem_filter.mpr ⟨Finset.mem_univ i, Finset.ne_of_mem_erase hi, hne⟩)
     simp [hs0]
 
-private noncomputable def parityAliceFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
+/-- Alice's Kraus family for the parity check `s`: the local Clifford rotation, the controlled-NOT
+gates onto the pivot, and the measurement of the pivot. -/
+noncomputable def parityAliceFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
     KrausFamily (Fin (m + 1) → Fin 2) (Fin m → Fin 2) where
   Index := Fin 2
   op a := measZAt (hashPivot s) a * cnotMatrix s * cliffordTensor s
 
-private noncomputable def parityBobFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
+/-- Bob's Kraus family for the parity check `s`, with the complex conjugate local Clifford
+rotation. -/
+noncomputable def parityBobFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
     KrausFamily (Fin (m + 1) → Fin 2) (Fin m → Fin 2) where
   Index := Fin 2
   op b := measZAt (hashPivot s) b * cnotMatrix s * (cliffordTensor s).map star
@@ -162,7 +166,7 @@ private theorem isTP_parityBobFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
     cliffordTensor_map_star_conjTranspose_mul_self]
 
 /-- Single trace-preserving onsite bipartite LOCC layer measuring parity check `s`. -/
-private noncomputable def parityLayer {m : ℕ} (s : Fin (m + 1) → BellBit) :
+noncomputable def parityLayer {m : ℕ} (s : Fin (m + 1) → BellBit) :
     Layer (Geometry.sites Bool) KrausGate
       (bipartiteBasis (Fin (m + 1) → Fin 2) (Fin (m + 1) → Fin 2))
       (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2)) :=
@@ -226,7 +230,8 @@ inductive HashSchedule (m : ℕ) : ℕ → Type
   | cons {r : ℕ} (s : Fin (m + r + 1) → BellBit) (rest : HashSchedule m r) :
       HashSchedule m (r + 1)
 
-private def hashScheduleSuccEquiv (m r : ℕ) :
+/-- A schedule of `r + 1` checks is its first check together with a schedule of `r` checks. -/
+def hashScheduleSuccEquiv (m r : ℕ) :
     HashSchedule m (r + 1) ≃ (Fin (m + r + 1) → BellBit) × HashSchedule m r where
   toFun
     | .cons s rest => (s, rest)
@@ -235,7 +240,8 @@ private def hashScheduleSuccEquiv (m r : ℕ) :
     | .cons _ _ => rfl
   right_inv _ := rfl
 
-private def hashScheduleZeroEquiv (m : ℕ) : HashSchedule m 0 ≃ Unit where
+/-- There is exactly one schedule without checks. -/
+def hashScheduleZeroEquiv (m : ℕ) : HashSchedule m 0 ≃ Unit where
   toFun _ := ()
   invFun _ := .nil
   left_inv

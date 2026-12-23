@@ -44,6 +44,7 @@ namespace Matrix
 
 variable {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
 
+/-- The maximally entangled vector on two copies of the finite set `E`. -/
 def selectedUniformPair (E : Finset A) : EuclideanSpace ℂ (E × E) :=
   WithLp.toLp 2 (fun x ↦ omegaVec (Fintype.card E)
     ((Fintype.equivFin E) x.1, (Fintype.equivFin E) x.2))

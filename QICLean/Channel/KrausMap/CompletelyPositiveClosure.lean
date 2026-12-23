@@ -116,6 +116,7 @@ open ChoiRectangular (choiMatrix choiMatrix_apply)
 
 variable {D : ℕ}
 
+/-- The Choi matrix as a linear function of a continuous linear map on matrices. -/
 noncomputable def choiLinearOnCLM :
     MatrixCLM (Fin D) →ₗ[ℂ] Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ where
   toFun := fun T => choiMatrix T.toLinearMap

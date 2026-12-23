@@ -653,6 +653,7 @@ theorem so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift {D : ℕ} [N
 
 /-! ### Tensor product of projective representations and multiplicativity -/
 
+/-- The Kronecker product of unitary matrices as a group homomorphism. -/
 def unitaryKronHom (D₁ D₂ : ℕ) : UGroup(D₁) × UGroup(D₂) →* UGroup(D₁ * D₂) :=
   ⟨⟨fun p => ⟨Matrix.reindexAlgEquiv ℂ ℂ finProdFinEquiv (p.1.val ⊗ₖ p.2.val),
       Matrix.submatrix_equiv_mem_unitary.mpr (Matrix.kronecker_mem_unitary p.1.prop p.2.prop)⟩,
@@ -671,6 +672,7 @@ private lemma continuous_unitaryKronHom (D₁ D₂ : ℕ) : Continuous (unitaryK
     ((continuous_apply (finProdFinEquiv.symm j).2).comp
       ((continuous_apply (finProdFinEquiv.symm i).2).comp h₂))) _
 
+/-- The Kronecker product of projective unitary classes as a group homomorphism. -/
 def puKronHom (D₁ D₂ : ℕ) [NeZero D₁] [NeZero D₂] : PU(D₁) × PU(D₂) →* PU(D₁ * D₂) := by
   have : NeZero (D₁ * D₂) := ⟨mul_ne_zero (NeZero.ne D₁) (NeZero.ne D₂)⟩
   refine ⟨⟨fun p => Quotient.liftOn₂' p.1 p.2
@@ -745,10 +747,12 @@ theorem so3ProjectiveSign_puTensorProduct {D₁ D₂ : ℕ} [NeZero D₁] [NeZer
 
 /-! ### Restriction to the Klein four-subgroup `V₄ = ℤ₂ × ℤ₂ ⊂ SO(3)` -/
 
+/-- The element of `SU(2)` above the rotation by `π` about the first axis. -/
 def su2RotXPi : SU(2) := ⟨!![(0 : ℂ), -Complex.I; -Complex.I, 0],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply]), by simp [Matrix.det_fin_two]⟩
 
+/-- The element of `SU(2)` above the rotation by `π` about the third axis. -/
 def su2RotZPi : SU(2) := ⟨!![-Complex.I, (0 : ℂ); 0, Complex.I],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply]), by simp [Matrix.det_fin_two]⟩
@@ -758,6 +762,8 @@ private lemma su2RotXPi_mul_su2RotZPi_anticomm :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [su2RotXPi, su2RotZPi, negOneSU2, Matrix.mul_apply, Fin.sum_univ_two]
 
+/-- The homomorphism from the Klein four-group given by two commuting elements whose squares are
+`1`. -/
 def homOfCommutingInvolutions {G : Type*} [Group G] (x y : G)
     (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) : V4 →* G :=
   ⟨⟨fun g => (if (Multiplicative.toAdd g).1 = 0 then 1 else x) *

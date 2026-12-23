@@ -185,6 +185,8 @@ theorem tensorMapIdLM_comp
 
 /-! ## A linear map on the second tensor factor -/
 
+/-- The linear equivalence of matrices on `α × δ` and on `δ × α` that exchanges the two tensor
+factors. -/
 noncomputable def swapFactorsLinearEquiv (α δ : Type*) :
     Matrix (α × δ) (α × δ) ℂ ≃ₗ[ℂ] Matrix (δ × α) (δ × α) ℂ :=
   Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodComm α δ) (Equiv.prodComm α δ)

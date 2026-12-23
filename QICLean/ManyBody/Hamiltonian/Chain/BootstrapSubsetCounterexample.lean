@@ -153,6 +153,7 @@ end BellPair
 
 section DimerHamiltonian
 
+/-- The pair of neighbouring sites `2j, 2j + 1` of the chain of `2m` sites. -/
 def pairWindow (m : ℕ) (j : Fin m) : Fin 2 ↪ Fin (2 * m) :=
   chainWindow (2 * j.val) (by have := j.isLt; omega)
 

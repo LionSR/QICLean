@@ -231,6 +231,7 @@ theorem toSeparableOperation_map_bipartiteOnsiteLayer_append {X Y Xm Ym Xout You
       ((KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ)) fun q ↦ ?_
   rw [partyKraus_bipartiteOnsiteLayer_false, partyKraus_bipartiteOnsiteLayer_true]
 
+/-- The Kraus family with one operator, the permutation matrix of the bijection `e`. -/
 def equivKrausFamily {α β : Type} [DecidableEq β] (e : α ≃ β) : KrausFamily α β :=
   KrausFamily.single ((1 : Matrix β β ℂ).submatrix id e)
 
@@ -284,6 +285,8 @@ theorem toSeparableOperation_map_bipartiteReindexCircuit {A B A' B' : Type}
     Matrix.one_mul, Matrix.submatrix_mul_equiv, Matrix.mul_one]
   rfl
 
+/-- The circuit with identity gates that reads the basis `(A × C, B × D)` of the two parties as the
+product of the bases `(A, B)` and `(C, D)`. -/
 def splitProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
@@ -294,6 +297,8 @@ def splitProdBasisCircuit (A B C D : Type)
     | false => KrausFamily.single (1 : Matrix (A × C) (A × C) ℂ)
     | true => KrausFamily.single (1 : Matrix (B × D) (B × D) ℂ))
 
+/-- The circuit with identity gates that reads the product of the bases `(A, B)` and `(C, D)` of the
+two parties as the basis `(A × C, B × D)`. -/
 def mergeProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :

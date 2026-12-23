@@ -90,12 +90,14 @@ theorem exists_leaf_stinespring {B R : ℕ} [NeZero B] (hR : 0 < R)
   rw [mul_basisInclusion_apply] at h1
   exact h1.symm
 
+/-- The controlled addition `(a, b) ↦ (a, b + a)` modulo `B`. -/
 def caddEquiv (B : ℕ) [NeZero B] : Fin B × Fin B ≃ Fin B × Fin B where
   toFun p := (p.1, p.2 + p.1)
   invFun p := (p.1, p.2 - p.1)
   left_inv p := by simp
   right_inv p := by simp
 
+/-- The permutation matrix of the controlled addition modulo `B`. -/
 def caddMatrix (B : ℕ) [NeZero B] : Matrix (Fin B × Fin B) (Fin B × Fin B) ℂ :=
   basisInclusion (caddEquiv B).toEmbedding
 
@@ -235,6 +237,7 @@ theorem card_siteWire_ne {w₂ : Fin W} (X : Fin N → Type)
 
 variable [NeZero W]
 
+/-- The embedding of the sites of the ring among the cells of the ring with ports. -/
 def inlCellEmb (N W : ℕ) [NeZero W] : Fin N ↪ (Geometry.portRing N W).Cell :=
   ⟨Sum.inl, Sum.inl_injective⟩
 

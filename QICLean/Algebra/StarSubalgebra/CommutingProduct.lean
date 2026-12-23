@@ -135,6 +135,7 @@ theorem sup_toSubmodule_eq_mul (A B : StarSubalgebra ℂ C)
   change LinearMap.range (commutingMulMap A B hAB).toLinearMap = _
   rw [commutingMulMap_toLinearMap, Submodule.mulMap_range]
 
+/-- The tensor product of two star-algebra equivalences. -/
 noncomputable def tensorProductStarAlgEquiv
     {A B D E : Type*}
     [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
@@ -153,6 +154,8 @@ noncomputable def tensorProductStarAlgEquiv
           rw [map_star eA a, map_star eB b]
       | add x y hx hy => simp only [star_add, map_add, hx, hy]
 
+/-- The tensor product of algebras equivalent to the `p × p` and the `q × q` matrices is equivalent
+to the `pq × pq` matrices. -/
 noncomputable def tensorProductFullMatrixStarAlgEquiv
     {A B : Type*}
     [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]

@@ -115,6 +115,7 @@ end Distance
 
 section Diamond
 
+/-- The lattice points `(x, y)` with `|x| + |y| ≤ R`, listed by the first coordinate. -/
 def latticeDiamondRows (R : ℕ) : Finset (ℤ × ℤ) :=
   (Finset.Icc (-(R : ℤ)) (R : ℤ)).biUnion fun x ↦
     ({x} : Finset ℤ) ×ˢ Finset.Icc (|x| - (R : ℤ)) ((R : ℤ) - |x|)

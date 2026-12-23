@@ -33,6 +33,8 @@ variable {Ω : Type*} {d : ℕ}
 
 local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 local notation "End" => FrobeniusCLM d d
+
+/-- The sequence of linear maps that the environment `ω` selects at the successive integer times. -/
 abbrev path (T : ℤ → Ω → End) (ω : Ω) : ℤ → Module.End ℂ Mat :=
   fun t => (T t ω).toLinearMap
 

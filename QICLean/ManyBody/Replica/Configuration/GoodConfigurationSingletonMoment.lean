@@ -142,6 +142,7 @@ open scoped BigOperators Kronecker Matrix.Norms.Operator
 
 namespace TensorPower
 
+/-- The first three of five factors as a product over `Fin 3`. -/
 def physicalTripleEquiv (ι : Fin 5 → Type*) :
     (ι 0 × (ι 1 × ι 2)) ≃ ((j : Fin 3) → ι (j.castAdd 2)) where
   toFun x := Fin.cons x.1 (Fin.cons x.2.1

@@ -51,6 +51,7 @@ local notation "Mat[" d "]" => Matrix (Fin d) (Fin d) ℂ
 local notation "Herm[" d "]" => HermitianMatrix (Fin d)
 local notation "Cone[" d "]" => HermitianMatrix.psdCone (Fin d)
 
+/-- The real-linear map on Hermitian matrices induced by a positive map. -/
 noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
     (hT : IsPositiveMap T) : Herm[D] →ₗ[ℝ] Herm[D'] where
   toFun A := HermitianMatrix.ofMatrix _ (T (HermitianMatrix.toMatrix _ A))

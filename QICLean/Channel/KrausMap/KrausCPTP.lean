@@ -529,11 +529,13 @@ lemma partialTraceRightLM_isChannel
       exact hpq (Prod.ext h₁ (h₂.symm.trans h₃))
     simp [partialTraceRightKraus_conjTranspose_mul_apply, hnot]
 
+/-- The number of operators in the chosen normalized Kraus representation of a channel. -/
 noncomputable def chosenKrausRank
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsChannel S) : ℕ :=
   hS.exists_kraus_normalized.choose
 
+/-- The operators of the chosen normalized Kraus representation of a channel. -/
 noncomputable def chosenKraus
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsChannel S) :

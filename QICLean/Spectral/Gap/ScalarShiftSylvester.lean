@@ -41,11 +41,13 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
+/-- Multiplication by `L` from the left, as a linear map on matrices. -/
 def leftAction (L : Matrix m m ℂ) : Module.End ℂ (Matrix m n ℂ) where
   toFun X := L * X
   map_add' X Y := Matrix.mul_add L X Y
   map_smul' c X := Matrix.mul_smul L c X
 
+/-- Multiplication by `R` from the right, as a linear map on matrices. -/
 def rightAction (R : Matrix n n ℂ) : Module.End ℂ (Matrix m n ℂ) where
   toFun X := X * R
   map_add' X Y := Matrix.add_mul X Y R

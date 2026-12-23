@@ -372,6 +372,7 @@ theorem cycle_eq_constant {w : V → V → ℕ}
 Source: Beigi, J. Phys. A 45 (2012) 025306, equation (13). -/
 def Loop (w : V → V → ℕ) := {v : V // w v v ≠ 0}
 
+/-- The vertices carrying a loop of positive weight form a finite type. -/
 noncomputable instance (w : V → V → ℕ) : Fintype (Loop w) := by
   classical
   unfold Loop

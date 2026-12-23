@@ -37,6 +37,7 @@ def IsProbability (q : Fin 3 → ℝ) : Prop :=
 /-- The unhalved absolute-sum distance between two triples. -/
 def error (q p : Fin 3 → ℝ) : ℝ := ∑ i, |q i - p i|
 
+/-- The largest of three real numbers. -/
 def largest (x : Fin 3 → ℝ) : ℝ := max (x 0) (max (x 1) (x 2))
 
 private theorem largest_le_iff (x : Fin 3 → ℝ) {r : ℝ} :

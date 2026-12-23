@@ -96,10 +96,13 @@ variable (𝕜 : Type*) {E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
   [InnerProductSpace 𝕜 E]
   {n r : ℕ}
 
+/-- The indices at which the normalized Gram–Schmidt process gives a nonzero vector. -/
 noncomputable def nonzeroGSIndices (f : Fin n → E) : Finset (Fin n) := by
   classical
   exact Finset.univ.filter fun i ↦ gramSchmidtNormed 𝕜 f i ≠ 0
 
+/-- The nonzero vectors of the normalized Gram–Schmidt process in increasing order of the index,
+for a family with exactly `r` of them. -/
 noncomputable def frameOfCount
     (f : {f : Fin n → E // (nonzeroGSIndices 𝕜 f).card = r}) : Fin r → E :=
   fun i ↦ gramSchmidtNormed 𝕜 f.val ((nonzeroGSIndices 𝕜 f.val).orderEmbOfFin f.property i)

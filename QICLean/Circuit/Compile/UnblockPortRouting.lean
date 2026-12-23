@@ -97,6 +97,7 @@ theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
   exact Finset.disjoint_left.mpr fun w hw hw' ↦
     Finset.disjoint_left.mp (hring hj hj' fun h ↦ hne (h ▸ rfl)) (hm hw) (hm hw')
 
+/-- The exchange of the zeroth wires of `j` and of its successor on the ring, for every `j ∈ C`. -/
 def portShiftOf (C : Finset (Fin N)) (w : Fin N × Fin (2 * q + 1)) :
     Fin N × Fin (2 * q + 1) :=
   if w.2 = 0 ∧ w.1 ∈ C then (finRotate N w.1, 0)
@@ -120,6 +121,7 @@ theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate
         rw [h1, h1]
   · simp [portShiftOf, hu]
 
+/-- The permutation of the wires given by `portShiftOf`, for a set `C` without two neighbours. -/
 def portPermOf (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     Equiv.Perm (Fin N × Fin (2 * q + 1)) :=
   (portShiftOf_involutive C hC).toPerm _
@@ -146,6 +148,7 @@ private theorem portPermOf_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate
   · exact Or.inr (portPermOf_mem_of_mem hC hj)
   · exact Or.inl (portPermOf_rot_of_mem hC hj)
 
+/-- One layer of swaps on the edges `C` of the ring, which implements `portPermOf C`. -/
 def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
     (hC : ∀ j ∈ C, finRotate N j ∉ C) :
@@ -280,6 +283,8 @@ theorem ring_finRotate_notMem (hM : 2 ≤ M) {C : Finset (Fin M)}
   Finset.disjoint_left.mp (hring hj hj' (ring_finRotate_ne hM j))
     (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
 
+/-- The edge used in block `j` by the hop number `h` towards the end of the block that `dir j`
+selects. -/
 def gatherEdge (dir : Fin M → Bool) (h : ℕ) (hh : h + 1 < q) (j : Fin M) :
     Fin (M * q) :=
   blockSite M q j ⟨if dir j then h else q - 2 - h, by split_ifs <;> omega⟩
@@ -341,6 +346,8 @@ theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fi
       simp only [flipFin, ↓reduceIte]; congr 1; ext; dsimp; omega
     rw [h1, portPermOf_mem_of_mem _ hmem, h2]
 
+/-- The circuit of `m` successive hops that moves the zeroth wire from position `k` to position
+`k + m` in every block of `A`, with its permutation of the wires. -/
 def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fin M → Bool) :
     (m k : ℕ) → k + m < q →
       Σ' π : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
@@ -362,6 +369,8 @@ def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fin 
           rest.2.2.1 j hj]; congr 3; omega,
        fun w hw ↦ by rw [Equiv.Perm.mul_apply, portPermOf_of_ne _ hw, rest.2.2.2 w hw]⟩⟩
 
+/-- The circuit that collects the first `m` data wires of every block of `A` at the anchor of the
+block, with its permutation of the wires. -/
 def gatherPrefixRec (hq : 1 ≤ q) (d : ℕ) [NeZero d]
     (A : Finset (Fin M)) (dir : Fin M → Bool) :
     (m : ℕ) → m ≤ q - 1 →

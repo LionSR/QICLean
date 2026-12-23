@@ -28,6 +28,7 @@ namespace QuantumCircuit.Party.Sheet
 variable {ι P : Type} [Fintype ι] [DecidableEq ι] [DecidableEq P]
   {q : ℕ} {S : Sheet ι P} {T E : Finset ι} {P₀ Q : P}
 
+/-- The configurations of the sites outside `T ∪ E`. -/
 abbrev environmentRest (q : ℕ) (T E : Finset ι) :=
   ComplConfig (fun _ : ι ↦ Fin q) (T ∪ E)
 

@@ -43,6 +43,7 @@ noncomputable section
 
 namespace Matrix
 
+/-- The linear map `(X k) ↦ (σ k ⊗ X k)` on families of matrices. -/
 noncomputable def densityBlockTensorEmbedding
     {K : ℕ} {d m : Fin K → ℕ}
     (sigma : ∀ k, Matrix (Fin (m k)) (Fin (m k)) ℂ) :
@@ -56,6 +57,7 @@ noncomputable def densityBlockTensorEmbedding
     funext k
     exact Matrix.kronecker_smul c (sigma k) (X k)
 
+/-- The embedding of a matrix as the lower right block, with zeros in the other blocks. -/
 noncomputable def zeroBottomRightEmbedding
     {D n : ℕ} :
     Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ]
@@ -76,6 +78,7 @@ private theorem trace_zeroBottomRightEmbedding
   rw [Fintype.sum_sum_type]
   simp [Matrix.trace, Matrix.diag]
 
+/-- The lower right block of a block matrix, as a linear map. -/
 noncomputable def bottomRightCompression
     {D n : ℕ} :
     Matrix (Fin (D - n) ⊕ Fin n) (Fin (D - n) ⊕ Fin n) ℂ →ₗ[ℂ]
@@ -84,6 +87,7 @@ noncomputable def bottomRightCompression
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+/-- The family of partial traces, over the left factor, of the diagonal blocks of a matrix. -/
 noncomputable def densityBlockFamilyCompression
     {K : ℕ} {d m : Fin K → ℕ} :
     Matrix ((k : Fin K) × (Fin (m k) × Fin (d k)))

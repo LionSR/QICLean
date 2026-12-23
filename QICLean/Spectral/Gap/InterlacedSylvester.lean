@@ -32,6 +32,7 @@ open scoped Matrix Matrix.Norms.L2Operator
 
 namespace Matrix.InterlacedSylvester
 
+/-- The number `√15`. -/
 noncomputable def s : ℂ := (Real.sqrt 15 : ℝ)
 
 private theorem s_sq : s ^ 2 = 15 := by

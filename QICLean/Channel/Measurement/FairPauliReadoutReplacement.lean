@@ -43,6 +43,7 @@ local notation "M₂" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "X" => pauli 0
 local notation "Z" => pauli 2
 
+/-- The four signed Pauli matrices `X, -X, Z, -Z`. -/
 def signedPauli : Fin 4 → M₂
   | 0 => X
   | 1 => -X

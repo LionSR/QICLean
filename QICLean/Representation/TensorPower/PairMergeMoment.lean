@@ -98,6 +98,7 @@ open Matrix PermutationRepresentation
 open scoped ComplexOrder
 namespace TensorPower
 
+/-- The action on `X × Y` given by actions on the two factors. -/
 def productPermAction {G X Y : Type*} [Group G]
     (φ : G →* Equiv.Perm X) (ψ : G →* Equiv.Perm Y) : G →* Equiv.Perm (X × Y) where
   toFun σ := Equiv.prodCongr (φ σ) (ψ σ)

@@ -166,6 +166,7 @@ lemma exists_reachableSpan_eq_succ (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
       (Submodule.finrank_le (reachableSpan B V (D - d + 1)))
   omega
 
+/-- A length at which the increasing sequence of reachable spans is stationary. -/
 noncomputable def stoppedIndex (B : Fin n → Matrix (Fin D) (Fin D) ℂ)
     (V : Matrix (Fin D) (Fin d) ℂ) (W : Matrix (Fin d) (Fin D) ℂ)
     (hWV : W * V = 1) (hD : d ≤ D) : ℕ :=

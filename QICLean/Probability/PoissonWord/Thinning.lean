@@ -63,6 +63,7 @@ def thinningEvent (u : Word ι) (v : Word κ) : Set (Word (ι ⊕ κ)) :=
 /-- The actual words having a prescribed pair of filtered words. -/
 abbrev thinningFiber (u : Word ι) (v : Word κ) := ↥(thinningEvent u v)
 
+/-- The finite set of words whose two filtered words are `u` and `v`. -/
 noncomputable def thinningWords (u : Word ι) (v : Word κ) :
     Finset (Word (ι ⊕ κ)) := by
   classical

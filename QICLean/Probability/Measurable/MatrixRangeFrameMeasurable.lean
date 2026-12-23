@@ -33,6 +33,7 @@ namespace Matrix
 
 variable {d r : ℕ}
 
+/-- The columns of a matrix as vectors of Euclidean space. -/
 def euclideanColumns (A : Matrix (Fin d) (Fin d) ℂ) :
     Fin d → EuclideanSpace ℂ (Fin d) :=
   fun i ↦ toEuclideanCLM (n := Fin d) (𝕜 := ℂ) A (EuclideanSpace.basisFun (Fin d) ℂ i)

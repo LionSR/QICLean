@@ -29,6 +29,7 @@ local notation "Qubit" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "QubitMap" => Module.End ℂ Qubit
 local notation "P " i:max => (Matrix.single (i : Fin 2) i (1 : ℂ) : Qubit)
 
+/-- The exchange of the two basis states of a qubit. -/
 def qubitSwapBasis : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
 
 /-- Dephase a qubit in the coordinate basis and interchange the populations. -/

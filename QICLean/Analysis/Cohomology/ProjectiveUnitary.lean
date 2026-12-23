@@ -48,6 +48,7 @@ section
 
 open scoped Matrix
 
+/-- The block-diagonal direct sum of two invertible matrices. -/
 def sumGL {D₀ D₁ : ℕ} (X : GL (Fin D₀) ℂ) (Y : GL (Fin D₁) ℂ) :
     GL (Fin D₀ ⊕ Fin D₁) ℂ where
   val := Matrix.fromBlocks X.val 0 0 Y.val

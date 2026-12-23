@@ -82,6 +82,8 @@ theorem regularizedPatchCoordinateUpdate_rpow (a : Fin m → ℝ) {b : ℝ} (hb 
   rw [← hs]
   exact Matrix.rpow_conj_unitary ((hx j).1.add_smul_one_posDef hb).posSemidef _ U
 
+/-- The product of the matrices `f` in decreasing order of the index, as a linear function of the
+factor number `j`. -/
 noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [DecidableEq n]
     (f : Fin m → Matrix n n ℂ) (j : Fin m) : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ := by
   classical
@@ -95,6 +97,7 @@ noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [DecidableEq n
       map_smul' := fun c K ↦ by
         simp [(List.nodup_reverse.mpr (List.nodup_finRange m)).map_update, List.prod_set, hj] }
 
+/-- The placement of an operator of the region `R` on all sites, as a linear map. -/
 noncomputable def dependentRegionLiftLinear (R : Finset V) :
     Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ →ₗ[ℂ]
       Matrix ((v : V) → Out v)

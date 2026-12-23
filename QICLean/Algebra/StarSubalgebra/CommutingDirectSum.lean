@@ -67,6 +67,8 @@ section BlockProj
 
 variable (eA : A ≃⋆ₐ[ℂ] ∀ μ : α, Matrix (Fin (n μ)) (Fin (n μ)) ℂ)
 
+/-- The block `μ` of a direct sum of full matrix algebras, embedded in the ambient algebra through
+`eA.symm`. -/
 noncomputable def singleBlockHom (μ : α) :
     Matrix (Fin (n μ)) (Fin (n μ)) ℂ →⋆ₙₐ[ℂ] C where
   toFun a := (eA.symm (Pi.single μ a) : C)
@@ -199,6 +201,8 @@ theorem star_jointBlockProj (μ : α) (ν : β) :
   rw [jointBlockProj, star_mul, star_blockProj, star_blockProj]
   exact (hAB _ (blockProj_mem eA μ) _ (blockProj_mem eB ν)).symm.eq
 
+/-- The multiplication map `a ⊗ b ↦ a * b` from the tensor product of the blocks `μ` and `ν` of two
+commuting subalgebras to the ambient algebra. -/
 noncomputable def blockPairTensorMap (μ : α) (ν : β) :
     Matrix (Fin (n μ)) (Fin (n μ)) ℂ ⊗[ℂ] Matrix (Fin (m ν)) (Fin (m ν)) ℂ →⋆ₙₐ[ℂ] C :=
   let fA := singleBlockHom eA μ; let fB := singleBlockHom eB ν
@@ -290,6 +294,8 @@ theorem blockPairMulMap_mul_eq_zero_of_ne {μ₁ μ₂ : α} {ν₁ ν₂ : β} 
     mul_assoc, ← mul_assoc (jointBlockProj eA eB μ₁ ν₁), jointBlockProj_mul hAB,
     ite_eq_right hnot, zero_mul, mul_zero]
 
+/-- The sum of the multiplication maps over the pairs of blocks whose joint projection is nonzero,
+as a star homomorphism onto the join of the two commuting subalgebras. -/
 noncomputable def activeBlockPairSumHom [Fintype α] [Fintype β]
     [DecidablePred (fun p : α × β ↦ jointBlockProj eA eB p.1 p.2 ≠ 0)] :
     (∀ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
