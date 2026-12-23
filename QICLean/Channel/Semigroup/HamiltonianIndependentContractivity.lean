@@ -76,9 +76,6 @@ def A : Mat4 := e 1 0 + e 2 1 + e 0 3
 /-- $B=E_{43}$ in one-based mathematical notation. -/
 def B : Mat4 := e 3 2
 
-private lemma A_cube : A ^ 3 = e 2 3 := by
-  simp [A, e, pow_succ, Matrix.mul_add, Matrix.add_mul]
-
 /-- The traceless Hermitian witness $x=E_{11}-E_{33}$. -/
 def x : Mat4 := e 0 0 - e 2 2
 

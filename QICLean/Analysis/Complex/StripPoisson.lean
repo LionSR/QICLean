@@ -529,7 +529,7 @@ theorem strip_deriv_le_sinh_integral {f : ℂ → ℂ} {g : ℝ → ℝ} {d : �
     (hf_bdd : ∃ B : ℝ, ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 / 2 → ‖f z‖ ≤ B)
     (hf_right : ∀ t : ℝ, ‖f (1 / 2 + t * I)‖ ≤ 1) (hf_left : ∀ t : ℝ, ‖f (t * I)‖ ≤ Real.exp (g t))
     (hg_cont : Continuous g) (hg_nonneg : ∀ t, 0 ≤ g t) (hg_bdd : ∃ G : ℝ, ∀ t, g t ≤ G)
-    (hf0 : f 0 = 1) (hd : HasDerivAt f d 0) (_hd_im : d.im = 0)
+    (hf0 : f 0 = 1) (hd : HasDerivAt f d 0)
     (hg_quad : ∃ C > 0, ∃ δ > 0, ∀ t : ℝ, |t| ≤ δ → g t ≤ C * t ^ 2) :
     d.re ≤ ∫ t : ℝ, (π / Real.sinh (π * t) ^ 2) * g t := by
   have hsub_ne : Set.Ioi (0 : ℝ) ⊆ ({0} : Set ℝ)ᶜ := fun x (hx : 0 < x) ↦ hx.ne'

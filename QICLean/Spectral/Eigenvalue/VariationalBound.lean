@@ -28,7 +28,7 @@ the number of translates.
 
 Lines 1005–1009 of the source record that its filtered local terms are one choice of the
 constants `a_k`; the actual Gaussian-filtered instance is proved in
-`TNLean.Lattice.GaussianVariationalLowerBound`.
+`QICLean.ManyBody.Hamiltonian.VariationalBound`.
 
 ## Main definitions
 

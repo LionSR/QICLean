@@ -28,9 +28,6 @@ open Matrix Finset
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
-
 /-- Qubit Pauli time reversal, `Θ(X) = tr(X) 1 - X`, realized by the existing
 reduction map `Matrix.reductionMap 2 1`.
 

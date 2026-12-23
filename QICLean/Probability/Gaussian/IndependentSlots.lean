@@ -1,12 +1,7 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
-Authors: QICLean contributors
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-
-The proofs in this file are original formalizations of the cited mathematical argument.
-No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction has
-its own explicit source and modification notices in Basic.lean and Covariance.lean.
+Authors: QICLean contributors
 -/
 import QICLean.Probability.Gaussian.Covariance
 import QICLean.Probability.Concentration.IndependentCovariance
@@ -28,6 +23,14 @@ constructed Gaussian coefficients, rather than assuming a desired covariance ide
 
 This file does not assert the distributed circuit reduction, rectangular trace-norm estimate,
 or network-dimension conclusion of the full compression theorem.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+The proofs in this file are original formalizations of the cited mathematical argument.
+No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction has
+its own explicit source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section

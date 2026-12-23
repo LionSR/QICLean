@@ -24,12 +24,12 @@ by substochastic entry bounds; the completion and partial-permutation arguments 
 
 It also contains the following results.
 
-* `TNLean.wolf_birkhoff_doublyStochastic_convexHull`,
-  `TNLean.wolf_birkhoff_extremePoints_doublyStochastic`: Birkhoff's theorem for doubly stochastic
-  matrices (Wolf Chapter 8).
+* `Majorization.wolf_birkhoff_doublyStochastic_convexHull`,
+  `Majorization.wolf_birkhoff_extremePoints_doublyStochastic`: Birkhoff's theorem for doubly
+  stochastic matrices (Wolf Chapter 8).
 -/
 
-namespace TNLean
+namespace Majorization
 
 section DoublySubstochastic
 
@@ -327,4 +327,4 @@ theorem wolf_birkhoff_extremePoints_doublyStochastic {d : ℕ} :
 
 end Birkhoff
 
-end TNLean
+end Majorization

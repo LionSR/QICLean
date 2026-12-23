@@ -45,9 +45,9 @@ namespace Matrix
 
 private def physicalRemainingPairEquiv (ι : Fin 5 → Type*) (j : Fin 3) :
     (ι ((j.succAbove 0).castAdd 2) × ι ((j.succAbove 1).castAdd 2)) ≃
-      ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)) :=
+      ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)) :=
   (piFinTwoEquiv (fun i : Fin 2 => ι ((j.succAbove i).castAdd 2))).symm.trans
-    (Equiv.piCongrLeft (fun l : {l : Fin 3 // l ≠ j} => ι (l.1.castAdd 2))
+    (Equiv.piCongrLeft (fun l : {l : Fin 3 // l ≠ j} => ι (l.val.castAdd 2))
       (finSuccAboveEquiv j))
 
 private theorem singletonDensity_eq_reducedPure_of_coordinates
@@ -58,7 +58,7 @@ private theorem singletonDensity_eq_reducedPure_of_coordinates
     (e : ((v : V) → β v) ≃ ι 0 × (ι 1 × ι 2))
     (a : ManyBody.RegionConfig β T ≃ ι (j.castAdd 2))
     (b : ManyBody.ComplConfig β T ≃
-      ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
+      ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
     (hcoords : ∀ x, physicalSingletonEquiv ι j (e x) =
       (a.prodCongr b) (ManyBody.cutEquiv β T x)) :
     physicalSingletonDensity ι (Ω ∘ e.symm) j =

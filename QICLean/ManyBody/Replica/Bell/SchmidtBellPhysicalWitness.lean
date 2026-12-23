@@ -50,9 +50,6 @@ local notation "ιe" => compressedSiteSpace β X (Fin E.card)
 local notation "z" => Matrix.IsHermitian.spectralRestrictionMass
   (Matrix.PosSemidef.isHermitian (regionState_posSemidef X Ω)) E
 
-local instance schmidtBellPhysicalWitnessConfigDecidableEq (k : ℕ) :
-    DecidableEq (TensorPower.Config k ι₀) := Fintype.decidablePiFintype
-
 open Classical in
 /-- The supplied auxiliary-label mass bound produces one eventual unit
 physical test vector for all matched cutoff families. Its overlap is with

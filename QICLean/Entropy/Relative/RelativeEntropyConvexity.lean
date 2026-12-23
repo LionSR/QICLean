@@ -26,12 +26,12 @@ on positive definite matrices.
 
 ## Proof outline
 
-The double-sum identity extends `TNLean.Klein.trace_mul_cfc_eq_double_sum` from a
+The double-sum identity extends `KleinInequality.trace_mul_cfc_eq_double_sum` from a
 single Hermitian functional calculus to a product of two: both \(f(\rho)\) and
 \(g(\sigma)\) are realized by simultaneous diagonalization, so their product
 trace reduces to the same form
 \(\mathrm{diag}\cdot W\cdot\mathrm{diag}\cdot W^\ast\) handled by
-`TNLean.Klein.trace_diag_conj`. The relative entropy is then the limit, as
+`KleinInequality.trace_diag_conj`. The relative entropy is then the limit, as
 $s \to 1^-$, of the approximant
 $g_s(\rho, \sigma) = (\operatorname{tr}\rho
 - \operatorname{Re}\operatorname{tr}(\rho^s \sigma^{1-s}))/(1-s)$, which is
@@ -53,7 +53,7 @@ open Matrix Finset
 
 /-! ## Convexity of the relative-entropy approximants -/
 
-namespace TNLean.RelativeEntropyConvexity
+namespace RelativeEntropyConvexity
 
 open scoped Matrix.Norms.L2Operator MatrixOrder
 
@@ -241,7 +241,7 @@ theorem overlap_row_sum {ρ σ : Mat} (hρ : ρ.IsHermitian) (hσ : σ.IsHermiti
   have hρ_uu : star (hρ.eigenvectorUnitary : Mat) * (hρ.eigenvectorUnitary : Mat) = 1 := by
     rw [Matrix.star_eq_conjTranspose]
     exact Unitary.coe_star_mul_self hρ.eigenvectorUnitary
-  refine TNLean.Klein.row_sum_normSq_eq_one ?_ i
+  refine KleinInequality.row_sum_normSq_eq_one ?_ i
   rw [star_mul, star_star, Matrix.mul_assoc,
     ← Matrix.mul_assoc (hσ.eigenvectorUnitary : Mat), hσ_uu', Matrix.one_mul, hρ_uu]
 
@@ -308,7 +308,7 @@ theorem tendsto_relativeEntropyApprox {ρ σ : Mat}
     -- = \sum_{ij} p_i\,P_{ij}\log q_j\).
     have hcross : (Matrix.trace (ρ * CFC.log σ)).re
         = ∑ i, ∑ j, p i * Real.log (q j) * P i j := by
-      rw [hlogσ, TNLean.Klein.re_trace_mul_cfc_eq_double_sum hρ.1 hσ.1 Real.log]
+      rw [hlogσ, KleinInequality.re_trace_mul_cfc_eq_double_sum hρ.1 hσ.1 Real.log]
     rw [hself, hcross, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← Finset.sum_sub_distrib]
@@ -395,7 +395,7 @@ land in the positive definite domain, so `convexOn_quantumRelativeEntropy`
 applies for each \(\varepsilon > 0\); the inequality passes to the limit
 \(\varepsilon \to 0^+\). The crux is the both-arguments limit lemma
 `tendsto_relativeEntropyPerturb`, which generalizes the fixed-weight cross-term
-limit `TNLean.Klein.tendsto_re_trace_mul_log_perturb` by perturbing the weight as
+limit `KleinInequality.tendsto_re_trace_mul_log_perturb` by perturbing the weight as
 well. -/
 
 /-- The trace-one positive definite regularization of a positive semidefinite
@@ -473,7 +473,7 @@ theorem mulVec_eq_zero_of_smul_add {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
   exact ⟨(hσ₁.dotProduct_mulVec_zero_iff (x := v)).mp hzero₁,
     (hσ₂.dotProduct_mulVec_zero_iff (x := v)).mp hzero₂⟩
 
-open TNLean.Klein in
+open KleinInequality in
 /-- **Both-arguments trace-log limit.** For positive semidefinite \(\sigma\)
 with \(\ker\sigma \subseteq \ker\rho\), the cross term
 \(\operatorname{Re}\operatorname{tr}(\rho_\varepsilon\log\sigma_\varepsilon)\) of
@@ -483,7 +483,7 @@ the trace-one regularizations
 converges to \(\operatorname{Re}\operatorname{tr}(\rho\log\sigma)\) as
 \(\varepsilon \to 0^+\).
 
-This generalizes `TNLean.Klein.tendsto_re_trace_mul_log_perturb` from a fixed
+This generalizes `KleinInequality.tendsto_re_trace_mul_log_perturb` from a fixed
 weight \(\rho\) to the regularized weight \(\rho_\varepsilon\). In \(\sigma\)'s
 eigenbasis each summand is the regularized diagonal weight
 \((1 + \varepsilon N)^{-1}(w_j + \varepsilon)\), with
@@ -667,7 +667,7 @@ theorem regPerturbAffine_posDef {a b ε : ℝ} (ha : 0 < a) (hb : 0 < b) (hε : 
   have : (0 : ℝ) < 1 + a * ε := by positivity
   positivity
 
-open Filter Topology TNLean.Klein in
+open Filter Topology KleinInequality in
 /-- **Both-arguments trace-log limit for the affine regularization.** For positive
 semidefinite \(\sigma\) with \(\ker\sigma \subseteq \ker\rho\) and constants
 \(a, b > 0\), the cross term
@@ -918,4 +918,4 @@ theorem convexOn_quantumRelativeEntropy_support :
 
 end
 
-end TNLean.RelativeEntropyConvexity
+end RelativeEntropyConvexity

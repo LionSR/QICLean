@@ -179,10 +179,10 @@ private theorem functional_card_le_one_of_positive
   have hx₀A : x₀ ∈ A := by
     exact ⟨hx₀Simplex, hx₀Positive, hx₀Value.ge⟩
   have hKNonempty : K.Nonempty := ⟨x₀, subset_closure hx₀A⟩
-  have hKSimplex : K ⊆ {y : ZMod N → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} := by
-    exact closure_minimal (fun y hy ↦ hy.1) TNLean.isClosed_setOf_nonneg_sum_eq_one
+  have hKSimplex : K ⊆ probabilitySimplex (ZMod N) := by
+    exact closure_minimal (fun y hy ↦ hy.1) isCompact_probabilitySimplex.isClosed
   have hKCompact : IsCompact K :=
-    TNLean.isCompact_setOf_nonneg_sum_eq_one.of_isClosed_subset
+    isCompact_probabilitySimplex.of_isClosed_subset
       isClosed_closure hKSimplex
   have hmN : m < N := by omega
   have hmNR : (m : ℝ) < (N : ℝ) := by exact_mod_cast hmN

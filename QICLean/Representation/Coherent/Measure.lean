@@ -22,6 +22,8 @@ the image of the Haar measure under `U ↦ U e_a`, and `coherentIntegral a σ φ
 ## Main declarations
 
 * `TensorPower.coherentIntegral` — `∫ φ dμ_σ`.
+* `TensorPower.symDim`, `TensorPower.realCoherentIntegral` — the dimension `D_k` and the integral
+  of a real function.
 * `TensorPower.coherentIntegral_one` — `μ_σ` has total mass one.
 * `TensorPower.coherentIntegral_trace_coherentProj` — the finite-copy identity in this notation.
 * `TensorPower.norm_coherentIntegral_trace_coherentProj_le` —
@@ -49,8 +51,21 @@ noncomputable def coherentIntegral (a : Ω) (σ : Matrix (Fin k → Ω) (Fin k �
     ∫ U, (σ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace *
       φ ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) ∂(unitaryHaar Ω)
 
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem trace_coherentProj [Fintype Ω] (θ : Ω → ℂ) :
+/-- The dimension `D_k = dim 𝒮_k` of the symmetric subspace. -/
+noncomputable abbrev symDim (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (k : ℕ) : ℕ :=
+  Module.finrank ℂ (invariantSubspace (copyPerm Ω k))
+
+/-- The coherent integral `∫ f dμ_σ = D_k ∫ f(θ) Tr(σ P_{θ,k}) dθ`, with `θ = U e_a` for
+Haar-distributed unitaries `U` (`06-transport.tex`, display `transport:coherent-measure`,
+lines 364--373). This is the real-valued form, for real integrands, of
+`TensorPower.coherentIntegral`. -/
+noncomputable def realCoherentIntegral (k : ℕ) (a : Ω) (ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
+    (f : (Ω → ℂ) → ℝ) : ℝ :=
+  (symDim Ω k : ℝ) * ∫ U, f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) *
+    (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace.re ∂(unitaryHaar Ω)
+
+omit [DecidableEq Ω] in
+theorem trace_coherentProj (θ : Ω → ℂ) :
     (coherentProj k θ).trace = (θ ⬝ᵥ star θ) ^ k := by
   rw [coherentProj, trace_vecMulVec]
   simp only [dotProduct, tensorVec, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]

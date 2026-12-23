@@ -20,7 +20,7 @@ strictly positive and the diagonal factor has an explicit two-sided inverse.
 The orientation follows the convention in the matrix-product-unitary source:
 `M = Vᴴ * D * U`, with `V * Vᴴ = U * Uᴴ = 1`.  This is the rank-truncated rectangular
 spectral-decomposition argument used for the Schmidt decomposition in
-`TNLean.Channel.SchmidtDecomposition`.
+`QICLean.Channel.Schmidt.Decomposition`.
 
 ## Main definitions
 

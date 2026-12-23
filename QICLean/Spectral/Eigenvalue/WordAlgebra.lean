@@ -185,7 +185,7 @@ lemma smul_eq_aug_smul (h0 : ∀ (i : ι) (m : M), (ofWord [i] : WordAlgebra ι)
     | cons i w =>
       simp only [reduceCtorEq, ite_false, map_zero]
       ext m
-      rw [ofWord_cons, map_mul, Module.End.mul_apply, Algebra.lsmul_apply, Algebra.lsmul_apply, h0]
+      rw [ofWord_cons, map_mul, mul_apply_eq_comp, Algebra.lsmul_apply, Algebra.lsmul_apply, h0]
       simp
   have := congrArg (fun f : WordAlgebra ι →ₐ[ℂ] Module.End ℂ M => f p m) key
   simpa [Algebra.ofId_apply] using this

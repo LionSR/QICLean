@@ -165,7 +165,7 @@ private theorem exponential_chain_factor (κ μ : ℝ) (R D n : ℕ) :
   rw [mul_pow]
   calc
     _ = κ ^ n * (Real.exp (μ * R - μ * D) * Real.exp ((n : ℝ) * (μ * R))) := by
-      rw [Real.exp_nat_mul]
+      rw [Real.exp_natCast_mul]
       ring
     _ = _ := by
       rw [← Real.exp_add]

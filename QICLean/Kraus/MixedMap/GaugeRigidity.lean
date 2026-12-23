@@ -78,8 +78,7 @@ private theorem sum_gaugeFamily_conjTranspose_mul_self
 
 /-- A modulus-one mixed-map eigenvector yields intertwining relations after canonical gauges.
 
-This is the finite-family form of `Kraus.gauged_intertwining_core` and uses the argument
-from Wolf Theorem 6.6 and Pérez-García et al. (2007), Lemma 5. -/
+The argument is that of Wolf, Theorem 6.6, and Pérez-García et al. (2007), Lemma 5. -/
 theorem gauged_intertwining_of_mixedMapLM_eigenvector
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)

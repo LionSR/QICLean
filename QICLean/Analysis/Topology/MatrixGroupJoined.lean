@@ -134,7 +134,7 @@ private noncomputable def circleScalar (z : Circle) : unitary (Matrix n n ℂ) :
   ⟨(z : ℂ) • 1, Unitary.smul_mem_of_mem (circle_coe_mem_unitary z) (one_mem _)⟩
 
 private theorem continuous_circleScalar : Continuous (circleScalar (n := n)) :=
-  Continuous.subtype_mk (continuous_subtype_val.smul continuous_const) _
+  Continuous.subtype_mk (continuous_subtypeVal.smul continuous_const) _
 
 /-- Every unitary complex square matrix is joined to the identity inside the
 unitary group. Source: the path-connectedness of finite-dimensional unitary
@@ -145,14 +145,14 @@ theorem joined_one_unitaryGroup (u : Matrix.unitaryGroup n ℂ) : Joined 1 u := 
     (Matrix.finite_spectrum _)
   let w : unitary (Matrix n n ℂ) := circleScalar z⁻¹ * u
   have hw : ‖((w : Matrix n n ℂ) - 1)‖ < 2 := by
-    rw [← Unitary.spectrum_subset_slitPlane_iff_norm_lt_two w.2]
+    rw [← Unitary.spectrum_subset_slitPlane_iff_norm_lt_two w.property]
     intro s hs
     have hwu : (w : Matrix n n ℂ) = (Units.mk0 ((z : ℂ)⁻¹) (by simp)) • (u : Matrix n n ℂ) := by
       simp [w, circleScalar, Units.smul_def]
     rw [hwu, spectrum.unit_smul_eq_smul] at hs
     obtain ⟨t, ht, rfl⟩ := hs
     have htn : ‖t‖ = 1 := by
-      simpa using spectrum.subset_circle_of_unitary (𝕜 := ℂ) u.2 ht
+      simpa using spectrum.subset_circle_of_unitary (𝕜 := ℂ) u.property ht
     have hne : t ≠ -(z : ℂ) := fun h ↦ hz (h ▸ ht)
     change (z : ℂ)⁻¹ * t ∈ Complex.slitPlane
     rw [Complex.mem_slitPlane_iff]
@@ -196,12 +196,12 @@ theorem IsUnitaryBetween.joinedIn {m k : Type*} [Fintype m] [DecidableEq m]
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mp (hB.mul _ _ hA.conjTranspose)
   obtain ⟨γ⟩ := joined_one_unitaryGroup ⟨B * Aᴴ, hG⟩
   have hf : Continuous fun g : Matrix.unitaryGroup m ℂ ↦ (g : Matrix m m ℂ) * A :=
-    continuous_subtype_val.matrix_mul continuous_const
+    continuous_subtypeVal.matrix_mul continuous_const
   have h0 : ((1 : Matrix.unitaryGroup m ℂ) : Matrix m m ℂ) * A = A := by simp
   have h1 : B * Aᴴ * A = B := by rw [Matrix.mul_assoc, hA.1, Matrix.mul_one]
   refine ⟨(γ.map hf).cast h0.symm h1.symm, fun t ↦ ?_⟩
   change ((γ t : Matrix.unitaryGroup m ℂ) : Matrix m m ℂ) * A ∈ _
-  exact ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (γ t).2).mul _ _ hA
+  exact ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (γ t).property).mul _ _ hA
 
 end Matrix
 

@@ -22,27 +22,6 @@ namespace Kraus
 
 variable {ι : Type*} {D : ℕ}
 
-/-- Every word evaluation lies in the algebra span. -/
-theorem evalWord_mem_algSpan (K : ι → Matrix (Fin D) (Fin D) ℂ) (w : List ι) :
-    Kraus.evalWord K w ∈ Matrix.algSpan K := by
-  induction w with
-  | nil => exact (Matrix.algSpan K).one_mem
-  | cons i w ih => exact (Matrix.algSpan K).mul_mem (Matrix.algSpan_mem K i) ih
-
-/-- The word span at any length is contained in the algebra span (as submodules). -/
-theorem wordSpan_le_algSpan_toSubmodule (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    Kraus.wordSpan K n ≤ (Matrix.algSpan K).toSubmodule := by
-  apply Submodule.span_le.mpr
-  rintro M ⟨σ, rfl⟩
-  exact evalWord_mem_algSpan K (List.ofFn σ)
-
-/-- The cumulative span is contained in the algebra span. -/
-theorem cumulativeSpan_le_algSpan_toSubmodule (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    Kraus.cumulativeSpan K n ≤ (Matrix.algSpan K).toSubmodule := by
-  apply Submodule.span_le.mpr
-  rintro M ⟨w, _, rfl⟩
-  exact evalWord_mem_algSpan K w
-
 /-! ### Multiplication closure for cumulative span -/
 
 /-- Product of generators lands in the right cumulative span. -/

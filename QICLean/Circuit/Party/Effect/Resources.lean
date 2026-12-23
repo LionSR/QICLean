@@ -282,23 +282,6 @@ theorem participationCount_replacement {X Y : P → Type} [∀ p, Fintype (X p)]
   exact (Nat.card_congr ((replacementLocationsEquiv hδ c hw hb).subtypeEquiv fun g ↦ by
     rw [participants_replacementLocationsEquiv])).symm
 
-/-- The replacement keeps the participations (gates of cost one). -/
-theorem participation_replacement (p : P) : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → [∀ p, Fintype (Y p)] → [∀ p, DecidableEq (Y p)] →
-    (c : EffectCircuit X Y) → (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) →
-    (hb : IsExpansionBounded r S c) →
-      (c.replacement hδ hw hb).participation p = c.participation p
-  | _, _, _, _, _, _, PartyCircuit.done _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOp _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOps _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.comp c c', hw, hb => by
-    change (replacement hδ c hw.1 hb.1).participation p +
-      ((PartyCircuit.frame _ (replacement hδ c' hw.2 hb.2)).participation p + 0) = _
-    rw [Nat.add_zero, PartyCircuit.participation_frame, participation_replacement p c hw.1 hb.1,
-      participation_replacement p c' hw.2 hb.2]
-    rfl
-
 /-- **Every prepared gate of the replacement has at most `K m^r` labels and coefficient sum at most
 `S`**, both bounds from the original data. Source: `04-compression.tex`, lines 199–212 and 229. -/
 theorem isExpansionBounded_replacement {K : ℕ} : {X Y : P → Type} → [∀ p, Fintype (X p)] →

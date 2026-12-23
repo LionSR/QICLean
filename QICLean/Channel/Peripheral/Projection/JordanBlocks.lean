@@ -249,10 +249,6 @@ private theorem isBounded_orbit_of_posSemidef_of_unital
             hT.map_le_map ih
           _ = (X.trace.re : ℝ) • T 1 := LinearMap.map_smul_of_tower T _ _
           _ = (X.trace.re : ℝ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by rw [hT1]
-  have htrace_top : ((X.trace.re : ℝ) • (1 : Matrix (Fin D) (Fin D) ℂ)).trace =
-      (X.trace.re : ℂ) * D := by
-    rw [Matrix.trace_smul]
-    simp [Matrix.trace_one]
   have hiter_trace : ∀ n : ℕ,
       (T^[n] X).trace ≤ ((X.trace.re : ℝ) • (1 : Matrix (Fin D) (Fin D) ℂ)).trace := by
     intro n
@@ -287,7 +283,7 @@ Wolf's proof of Proposition 6.2 bounds `tr[A T(B)]` uniformly over the powers
 of any trace-preserving **or unital** positive map; for a unital map
 `tr[1 T(1)] = tr[1] = d`, so the same uniform bound applies.  The positive
 semidefinite orbit bound above is lifted to all matrices by Hermitian
-decomposition (`hasBoundedOrbits_of_posSemidef_orbit_bounded`).
+decomposition (`LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`).
 
 Source: Wolf, proof of Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 190--199. -/
@@ -295,7 +291,7 @@ theorem hasBoundedOrbits_of_unital
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hT1 : T 1 = 1) :
     T.HasBoundedOrbits :=
-  hT.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
+  LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
     hT.isBounded_orbit_of_posSemidef_of_unital hT1 hX
 
 /-- **Wolf Proposition 6.2** (shared key step): For a positive map with
@@ -361,7 +357,7 @@ private theorem no_rank_two_genEigenvector_of_hasBoundedOrbits
   have h_bound_n := h_norm_bound n
   -- h_bound_n gives bound on ‖(T^n)X‖, but hC_n is about ‖(T^[n])X‖
   -- Use Module.End.pow_apply to connect them: (T^n)X = (T^[n])X
-  have h_pow_eq : (T ^ n) X = (T^[n]) X := by simpa using Module.End.pow_apply T n X
+  have h_pow_eq : (T ^ n) X = (T^[n]) X := by simpa using pow_apply_eq_iterate T n X
   rw [h_pow_eq] at h_bound_n
   -- Now h_bound_n: (n:ℝ)*‖NX‖ - ‖X‖ ≤ ‖(T^[n])X‖
   -- hC_n: ‖(T^[n])X‖ ≤ C
@@ -535,7 +531,7 @@ theorem simple_fixedEigenvalue_of_unital_positive
     intro X hX
     obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace T 1 X).mp hX
     have h := hPos.peripheral_Jordan_trivial_of_unital hOne 1 (by simp) k X hk
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at h
     exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp h)
   rw [← LinearMap.finrank_maxGenEigenspace_eq, hEq, hDim]
 

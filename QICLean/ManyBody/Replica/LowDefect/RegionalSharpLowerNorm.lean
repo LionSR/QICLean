@@ -8,7 +8,7 @@ import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
 import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
 import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
 import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 
 /-!
 # An explicit sharp lower norm bound in the original physical coordinates
@@ -39,12 +39,6 @@ variable [∀ x, Fintype (β x)] [∀ x, DecidableEq (β x)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
-
-local instance regionalSharpLowerNorm_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance regionalSharpLowerNorm_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
 
 variable [∀ x, Nonempty (β x)] [Nonempty C] [Nonempty R]
 

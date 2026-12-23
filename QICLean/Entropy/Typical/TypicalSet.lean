@@ -70,14 +70,6 @@ theorem one_sub_surprisalTail_le_typicalMass {p : ι → ℝ} (hp : ∀ i, 0 ≤
               fun i _ _ ↦ by split_ifs <;> simp [hp i]
   linarith
 
-theorem typicalMass_nonneg {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (S w : ℝ) :
-    0 ≤ typicalMass p S w :=
-  Finset.sum_nonneg fun i _ ↦ hp i
-
-theorem typicalMass_le_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1) (S w : ℝ) :
-    typicalMass p S w ≤ 1 :=
-  hs ▸ Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ ↦ hp i
-
 /-- Members of the typical set have weights between `e^{-S-w}` and `e^{-S+w}`, the form
 of the typical Schmidt data used by the normalized-restriction estimates. -/
 theorem exp_le_of_mem_typicalSet {p : ι → ℝ} {S w : ℝ} {i : ι} (hi : i ∈ typicalSet p S w) :

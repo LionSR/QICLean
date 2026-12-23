@@ -49,7 +49,7 @@ theorem Template.regionEntropy_core_le_of_safe_box
     (e C : ℝ) (he : 0 < e) (hCbox : 0 ≤ C)
     (hbox : ∀ Q : IntRect, IsSafe Λ A D₀ Q →
       ManyBody.regionEntropy Ω (rectRegion A Q) ≤ C * (Q.size : ℝ) ^ (1 + e)) :
-    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ T.points) ≤
+    ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ T.points) ≤
       C * (18 + 4 / ((2 : ℝ) ^ e - 1)) * n * (s₀ : ℝ) ^ e := by
   have h := regionEntropy_filter_le_weighted_cover Λ q D₀ Ω hΩ A T.points K e C
     (fun c hc ↦ hsep.isSafe_cappedDyadicPartition_core hD K c.1 c.2 hlo hc) hbox
@@ -69,7 +69,7 @@ theorem Template.regionEntropy_shell_le_of_safe_box
     (hbox : ∀ Q : IntRect, IsSafe Λ A D₀ Q →
       ManyBody.regionEntropy Ω (rectRegion A Q) ≤ C * (Q.size : ℝ) ^ (1 + e)) :
     ManyBody.regionEntropy Ω
-      (A.filter fun x ↦ x.1 ∈ ambientDilation T.points j \ T.points) ≤
+      (A.filter fun x ↦ x.val ∈ ambientDilation T.points j \ T.points) ≤
       C * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e := by
   have h := regionEntropy_filter_le_weighted_cover Λ q D₀ Ω hΩ A
     (ambientDilation T.points j \ T.points) K e C
@@ -94,7 +94,7 @@ theorem Template.regionEntropy_prefix_le_of_safe_box
     (hbox : ∀ Q : IntRect, IsSafe Λ A D₀ Q →
       ManyBody.regionEntropy Ω (rectRegion A Q) ≤ C * (Q.size : ℝ) ^ (1 + e)) :
     ManyBody.regionEntropy Ω
-      (A.filter fun x ↦ x.1 ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
+      (A.filter fun x ↦ x.val ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
       C * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e + n * Real.log q := by
   have hs := Template.regionEntropy_shell_le_of_safe_box Λ q D₀ Ω hΩ A T hC hsep hD
     (j - 1) L K (by omega) hL hlo hhi e C he hCbox hbox
@@ -117,17 +117,17 @@ theorem exists_template_entropy_bounds_of_arbitrary_safe_box
     (e : ℝ) (he : 0 < e) (he₁ : e < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀),
       24 ≤ Ctpl → T.IsSeparated D₀ (boundaryEndpoints Λ A) →
-      (ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ T.points) ≤
+      (ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ T.points) ≤
         C * (18 + 4 / ((2 : ℝ) ^ e - 1)) * n * (s₀ : ℝ) ^ e) ∧
       (∀ j L : ℕ, 1 ≤ L → j ≤ L → L ≤ s₀ →
         ManyBody.regionEntropy Ω
-          (A.filter fun x ↦ x.1 ∈ ambientDilation T.points j \ T.points) ≤
+          (A.filter fun x ↦ x.val ∈ ambientDilation T.points j \ T.points) ≤
           C * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e) ∧
       (∀ j L : ℕ, 1 ≤ j → j ≤ L → L ≤ s₀ →
         ∀ Y : Finset (ℤ × ℤ),
           Y ⊆ ambientDilation T.points j \ ambientDilation T.points (j - 1) →
           ManyBody.regionEntropy Ω
-            (A.filter fun x ↦ x.1 ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
+            (A.filter fun x ↦ x.val ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
             C * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e + n * Real.log q) := by
   obtain ⟨C, hCbox, hb⟩ := hbox e he he₁
   refine ⟨C, hCbox, ?_⟩
@@ -187,23 +187,23 @@ theorem template_entropy_bounds_of_real_safe_box
       ManyBody.regionEntropy Ω (rectRegion A Q) ≤ C * (Q.size : ℝ) ^ (1 + e)) :
     ∀ {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀),
       24 ≤ Ctpl → T.IsSeparated D₀ (boundaryEndpoints Λ A) →
-      (ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ T.points) ≤
+      (ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ T.points) ≤
         max C 0 * (18 + 4 / ((2 : ℝ) ^ e - 1)) * n * (s₀ : ℝ) ^ e) ∧
       (∀ j L : ℕ, 1 ≤ L → j ≤ L → L ≤ s₀ →
         ManyBody.regionEntropy Ω
-          (A.filter fun x ↦ x.1 ∈ ambientDilation T.points j \ T.points) ≤
+          (A.filter fun x ↦ x.val ∈ ambientDilation T.points j \ T.points) ≤
           max C 0 * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e) ∧
       (∀ j L : ℕ, 1 ≤ j → j ≤ L → L ≤ s₀ →
         ∀ Y : Finset (ℤ × ℤ),
           Y ⊆ ambientDilation T.points j \ ambientDilation T.points (j - 1) →
           ManyBody.regionEntropy Ω
-            (A.filter fun x ↦ x.1 ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
+            (A.filter fun x ↦ x.val ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
             max C 0 * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e + n * Real.log q) := by
   classical
   intro Ctpl n s₀ T hC hsep
   have hcover (S : Finset (ℤ × ℤ)) (j K : ℕ) (hj : j ≤ s₀)
       (hcap : 2 ^ K ≤ s₀) (hS : S ⊆ ambientDilation T.points j) :
-      ManyBody.regionEntropy Ω (A.filter fun x ↦ x.1 ∈ S) ≤
+      ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ S) ≤
         max C 0 * (cappedDyadicPartition S K).sum
           (fun c ↦ ((2 : ℝ) ^ c.1) ^ (1 + e)) := by
     refine regionEntropy_filter_le_weighted_cover_of_forall Λ q Ω hΩ A S K e
@@ -224,7 +224,7 @@ theorem template_entropy_bounds_of_real_safe_box
         (Real.rpow_nonneg (Nat.cast_nonneg _) _))
   have hshell (j L : ℕ) (hLpos : 1 ≤ L) (hj : j ≤ L) (hL : L ≤ s₀) :
       ManyBody.regionEntropy Ω
-        (A.filter fun x ↦ x.1 ∈ ambientDilation T.points j \ T.points) ≤
+        (A.filter fun x ↦ x.val ∈ ambientDilation T.points j \ T.points) ≤
         max C 0 * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e := by
     refine (hcover (ambientDilation T.points j \ T.points) j (Nat.log 2 L)
       (hj.trans hL) ((Nat.pow_log_le_self 2 (by omega)).trans hL) Finset.sdiff_subset).trans ?_

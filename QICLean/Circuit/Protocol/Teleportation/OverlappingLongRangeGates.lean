@@ -202,7 +202,7 @@ theorem bridgePerm_fwdSrc {g : DataLongRangeGate d M} (hg : g ∈ gs) {j : ℕ} 
     congr 2
 
 include hgs in
-theorem bridgePerm_fwdMid {g : DataLongRangeGate d M} (_hg : g ∈ gs) {j : ℕ} (_hj : j < g.sep) :
+theorem bridgePerm_fwdMid {g : DataLongRangeGate d M} {j : ℕ} :
     bridgePerm gs (g.fwdMid j) = g.fwdMid j := by
   have hcs := pairwise_disjoint_bridgeCells_flatMap hgs
   obtain ⟨_, hout⟩ := bridgePerm_apply_of_pairwise hcs
@@ -398,7 +398,7 @@ noncomputable def thereLayerTwoShifted :
         rw [bridgePerm_fwdSrc hgs hg hj, fwdMid, Nat.cast_add, Nat.cast_one, ← add_assoc,
           add_sub_cancel_right]
       · right
-        exact bridgePerm_fwdMid hgs hg hj
+        exact bridgePerm_fwdMid hgs
 
 /-- Bridge-conjugated first layer of the backward chains on `Geometry.ring (3 * M)`. -/
 noncomputable def backLayerOneShifted :
@@ -419,7 +419,7 @@ noncomputable def backLayerOneShifted :
       rw [Geometry.ring_cell, sub_add_cancel, Finset.mem_insert, Finset.mem_singleton]
       rcases hx' with rfl | rfl
       · right
-        exact bridgePerm_fwdMid hgs hg hj
+        exact bridgePerm_fwdMid hgs
       · left
         change bridgePerm gs (g.fwdSrc j) = g.fwdMid j - 1
         rw [bridgePerm_fwdSrc hgs hg hj, fwdMid, Nat.cast_add, Nat.cast_one, ← add_assoc,

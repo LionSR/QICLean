@@ -129,36 +129,12 @@ lemma mem_conjKrausSpan_iff {ι : Type*} (K : ι → Mat) (M : Mat) :
     | smul _ _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
   · intro hM; simpa using hto Mᴴ hM
 
-private lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ (conjKrausSpan K) = krausRank K := by
-  let b : Module.Basis (Fin (krausRank K)) ℂ (wordSpan K 1) := Module.finBasis ℂ (wordSpan K 1)
-  let f : Fin (krausRank K) → conjKrausSpan K :=
-    fun t ↦ ⟨(b t : Mat)ᴴ, (mem_conjKrausSpan_iff K _).2 (by simpa using (b t).property)⟩
-  have hf_li : LinearIndependent ℂ f := by
-    rw [Fintype.linearIndependent_iff]; intro c hc t
-    have hval : (∑ s : Fin (krausRank K), c s • (b s : Mat)ᴴ) = 0 := by
-      simpa [f, Submodule.coe_sum, Submodule.coe_smul_of_tower] using congrArg Subtype.val hc
-    have hconj : ∑ s : Fin (krausRank K), star (c s) • (b s : Mat) = 0 := by
-      simpa [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hval
-    have hsum : ∑ s : Fin (krausRank K), star (c s) • b s = 0 := Subtype.ext (by simpa using hconj)
-    exact star_eq_zero.mp (Fintype.linearIndependent_iff.mp b.linearIndependent (fun s ↦ star (c s))
-      hsum t)
-  have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
-    rintro ⟨M, hM⟩ _
-    let w : wordSpan K 1 := ⟨Mᴴ, (mem_conjKrausSpan_iff K M).1 hM⟩
-    have hrepr : Mᴴ = ∑ s : Fin (krausRank K), b.repr w s • (b s : Mat) := by
-      have hsum : (∑ s : Fin (krausRank K), b.repr w s • b s : wordSpan K 1) = w := b.sum_repr w
-      simpa only [w, Submodule.coe_sum, Submodule.coe_smul_of_tower] using
-        (congrArg Subtype.val hsum).symm
-    have hMeq : (⟨M, hM⟩ : conjKrausSpan K) = ∑ s : Fin (krausRank K), star (b.repr w s) • f s := by
-      apply Subtype.ext
-      simpa [f, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hrepr
-    rw [hMeq]
-    exact Submodule.sum_mem _ fun s _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  let bc : Module.Basis (Fin (krausRank K)) ℂ (conjKrausSpan K) := Module.Basis.mk hf_li hf_span
-  rw [Module.finrank_eq_card_basis bc, Fintype.card_fin]
+/-- The adjoint one-letter Kraus span has dimension equal to the Kraus rank. -/
+lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
+    Module.finrank ℂ (conjKrausSpan K) = krausRank K :=
+  finrank_eq_of_conjTranspose_iff
+    (fun M hM ↦ (mem_conjKrausSpan_iff K Mᴴ).mpr (by simpa using hM))
+    (fun M hM ↦ (mem_conjKrausSpan_iff K M).mp hM)
 
 /-- **Rank-two obstruction in \((S_1(K)^\dagger)^\perp\) (without trace preservation).**
 For every positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\), every nonzero matrix
@@ -262,7 +238,7 @@ theorem two_mul_sub_one_le_krausRank_of_isPositivityImproving {ι : Type*} [Fint
 
 /-! ### Low-rank Kraus element bound and universal confusability-span sharpening -/
 
-private lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
+lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
     ∃ P : Mat, P.rank = D - B.rank ∧ ∀ Z : Mat, B * Z = 0 → P * Z = Z := by
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl (LinearMap.ker B.mulVecLin)
   let π : (Fin D → ℂ) →ₗ[ℂ] (Fin D → ℂ) :=
@@ -294,9 +270,6 @@ private lemma exists_proj_onto_ker_mulVecLin (B : Mat) :
     rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]
     rfl
   rw [h2, h1]; rfl
-
-private lemma rank_one_mat : (1 : Mat).rank = D := by
-  simpa only [Fintype.card_fin] using (Matrix.rank_one (n := Fin D) (R := ℂ))
 
 /-- **Low-rank Kraus element bound on \(\dim_{\mathbb{C}} S(K)^\perp\) (without trace
 preservation).** For any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) and

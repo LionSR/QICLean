@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.Order.DensityMatrix
 import Mathlib.Analysis.Normed.Group.Constructions
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Expectations and scalar shifts in a unitary diagonalization
@@ -83,11 +84,6 @@ private lemma star_dotProduct_mulVec_unitary (U : unitaryGroup ι ℂ) (v w : ι
     star ((U : Matrix ι ι ℂ) *ᵥ v) ⬝ᵥ ((U : Matrix ι ι ℂ) *ᵥ w) = star v ⬝ᵥ w := by
   rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, ← star_eq_conjTranspose,
     unitary_star_mul_eq_one, one_mulVec]
-
-omit [DecidableEq ι] in
-private lemma trace_mul_vecMulVec_star (A : Matrix ι ι ℂ) (v : ι → ℂ) :
-    (A * vecMulVec v (star v)).trace = star v ⬝ᵥ (A *ᵥ v) := by
-  rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
 
 /-- Every probability distribution in a chosen unitary basis is realized by one unit
 vector in that basis, including distributions with zero weights. -/

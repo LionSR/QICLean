@@ -89,74 +89,6 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ### Shared private helpers -/
 
-private lemma rank_one_mat' : (1 : Mat).rank = D := by
-  simpa only [Fintype.card_fin] using (Matrix.rank_one (n := Fin D) (R := ℂ))
-
-private lemma rank_add_le_of_mul_eq_zero {A B : Mat} (h : A * B = 0) :
-    A.rank + B.rank ≤ D := by
-  have hle : LinearMap.range B.mulVecLin ≤ LinearMap.ker A.mulVecLin := by
-    rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
-      Matrix.mulVec_mulVec, h, Matrix.zero_mulVec]
-  have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  have hB : B.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
-    simpa only [Matrix.finrank_range_mulVecLin] using Submodule.finrank_mono hle
-  rw [← Matrix.finrank_range_mulVecLin A]
-  omega
-
-private lemma exists_proj_onto_ker (B : Mat) :
-    ∃ P : Mat, P.rank = D - B.rank ∧ ∀ Z : Mat, B * Z = 0 → P * Z = Z := by
-  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (LinearMap.ker B.mulVecLin)
-  let π := (LinearMap.ker B.mulVecLin).subtype.comp (Submodule.projectionOnto _ _ hC)
-  let P : Mat := LinearMap.toMatrix' π
-  have hP_fix : ∀ v ∈ LinearMap.ker B.mulVecLin, P *ᵥ v = v := fun v hv ↦ by
-    change (LinearMap.toMatrix' π) *ᵥ (⟨v, hv⟩ : LinearMap.ker B.mulVecLin) = v
-    simp [π, Submodule.projectionOnto_apply_left hC ⟨v, hv⟩]
-  have hP_range : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin :=
-    le_antisymm (by rintro _ ⟨v, rfl⟩; simp [P, π])
-      fun v hv ↦ ⟨v, hP_fix v hv⟩
-  have hP_rank : P.rank = D - B.rank := by
-    rw [← Matrix.finrank_range_mulVecLin P, ← Matrix.finrank_range_mulVecLin B]
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn; rw [hP_range]; omega
-  refine ⟨P, hP_rank, fun Z hBZ ↦ ?_⟩
-  ext i j
-  have hcol : Z.col j ∈ LinearMap.ker B.mulVecLin := by
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, ← Matrix.mulVec_single_one Z j,
-      Matrix.mulVec_mulVec, hBZ, Matrix.zero_mulVec]
-  have h2 : (P * Z) i j = (P *ᵥ Z.col j) i := by
-    rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-  rw [h2, congrFun (hP_fix (Z.col j) hcol) i]; rfl
-
-private lemma finrank_eq_of_conjTranspose_iff {U V : Submodule ℂ Mat}
-    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
-    Module.finrank ℂ V = Module.finrank ℂ U := by
-  let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
-  have hf_li : LinearIndependent ℂ f := by
-    rw [Fintype.linearIndependent_iff]; intro c hc t
-    have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
-      simpa [f, Submodule.coe_sum, Submodule.coe_smul_of_tower] using congrArg Subtype.val hc
-    have hconj : ∑ s, star (c s) • (b s : Mat) = 0 := by
-      simpa [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hval
-    exact star_eq_zero.mp (Fintype.linearIndependent_iff.mp b.linearIndependent
-      (fun s ↦ star (c s)) (Subtype.ext (by simpa using hconj)) t)
-  have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
-    rintro ⟨M, hM⟩ _
-    let w : U := ⟨Mᴴ, hVU M hM⟩
-    have hrepr : Mᴴ = ∑ s, b.repr w s • (b s : Mat) := by
-      simpa only [w, Submodule.coe_sum, Submodule.coe_smul_of_tower] using
-        (congrArg Subtype.val (b.sum_repr w)).symm
-    have hMeq : (⟨M, hM⟩ : V) = ∑ s, star (b.repr w s) • f s := Subtype.ext <| by
-      simpa [f, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hrepr
-    rw [hMeq]
-    exact Submodule.sum_mem _ fun s _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  rw [Module.finrank_eq_card_basis (Module.Basis.mk hf_li hf_span), Fintype.card_fin]
-
 /-! ### Theorem A: Sylvester-inertia Kraus-rank ceiling -/
 
 private lemma krausRank_le_mul_sub_of_weighted_norm_sq_zero {ι : Type*} (K : ι → Mat)
@@ -381,7 +313,7 @@ theorem finrank_ker_mulRight_wordSpan_one_ge {ι : Type*} [Fintype ι]
   have hrange_bound : Module.finrank ℂ (LinearMap.range g) ≤ (D - 1) * (Z.rank - 1) := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := Z) (t := 1)
       hrange_le hrange_rank
-    rwa [rank_one_mat'] at h
+    rwa [rank_one_mat] at h
   change krausRank K - (D - 1) * (Z.rank - 1) ≤ Module.finrank ℂ (LinearMap.ker g)
   omega
 
@@ -433,7 +365,7 @@ theorem exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three {ι : Type*} [
   have hker5 : 5 ≤ Module.finrank ℂ (LinearMap.ker g) := by
     change krausRank K - (D - 1) * (3 - 1) ≤ Module.finrank ℂ (LinearMap.ker g) at hker
     omega
-  obtain ⟨Q, hQrank, hQZ⟩ := exists_proj_onto_ker Zᵀ
+  obtain ⟨Q, hQrank, hQZ⟩ := exists_proj_onto_ker_mulVecLin Zᵀ
   have hQTrank : Qᵀ.rank = D - 3 := by
     rw [Matrix.rank_transpose, hQrank, Matrix.rank_transpose, hZ3]
   let Ksub : Submodule ℂ Mat := (LinearMap.ker g).map (wordSpan K 1).subtype
@@ -454,7 +386,7 @@ theorem exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three {ι : Type*} [
     exact hall B hB hne hBZ
   have hle := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := Qᵀ)
     (t := D - 4) hKle hKrank
-  rw [hKfin, rank_one_mat', hQTrank] at hle
+  rw [hKfin, rank_one_mat, hQTrank] at hle
   have hmul : (D - (D - 4)) * (D - 3 - (D - 4)) = 4 := by
     rw [show D - (D - 4) = 4 by omega, show D - 3 - (D - 4) = 1 by omega]
   omega
@@ -483,8 +415,8 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
   have hrange_bound : Module.finrank ℂ (LinearMap.range f) ≤ (B.rank - 1) * (D - 1) := by
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := (1 : Mat)) (t := 1)
       hrange_le hrange_rank
-    rwa [rank_one_mat'] at h
-  obtain ⟨P, hPrank, hPZ⟩ := exists_proj_onto_ker B
+    rwa [rank_one_mat] at h
+  obtain ⟨P, hPrank, hPZ⟩ := exists_proj_onto_ker_mulVecLin B
   let KB : Submodule ℂ Mat := (LinearMap.ker f).map W.subtype
   have hKB_fin : Module.finrank ℂ KB = Module.finrank ℂ (LinearMap.ker f) :=
     Submodule.finrank_map_subtype_eq W (LinearMap.ker f)
@@ -503,7 +435,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
       omega
     have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := (1 : Mat)) (t := 2)
       hKle hKrank
-    rwa [hKB_fin, hPrank, rank_one_mat'] at h
+    rwa [hKB_fin, hPrank, rank_one_mat] at h
   let KBadj : Submodule ℂ Mat :=
     { carrier := {Z | Z ∈ W ∧ Z * Bᴴ = 0}
       add_mem' := fun {Z₁ Z₂} h1 h2 ↦

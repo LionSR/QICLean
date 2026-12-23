@@ -182,7 +182,7 @@ lemma hasSum_weight_mul_pow (t : ℝ≥0) (a C : ℝ) :
 /-- Finite-word bounds imply both integrability and exponential decay of the
 actual probability expectation; normalization and expected decay are conclusions. -/
 theorem integrable_and_integral_le_of_sum_le_pow (t : ℝ≥0) (f : Word ι → ℝ)
-    (hf : ∀ w, 0 ≤ f w) {a C : ℝ} (_ha : 0 ≤ a) (_hC : 0 ≤ C)
+    (hf : ∀ w, 0 ≤ f w) {a C : ℝ}
     (hbound : ∀ m, (∑ w : Fin m → ι, f ⟨m, w⟩) ≤ a ^ m * C) :
     Integrable f (measure ι t) ∧
       (∫ w, f w ∂measure ι t) ≤ Real.exp ((a - Fintype.card ι) * t) * C := by

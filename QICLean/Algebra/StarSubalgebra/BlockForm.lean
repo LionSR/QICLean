@@ -16,7 +16,7 @@ Theorem 6.14: there is a unitary $U$ with
 $$S \;=\; U \Bigl(\bigoplus_{k} \mathbf{1}_{m_k} \otimes M_{d_k}(\mathbb{C})\Bigr) U^{\dagger},$$
 the unital case (no zero block), with the two Kronecker factors of each block written in the
 order identity-times-matrix. The containment of $S$ in the conjugated block algebra is the
-adapted-basis representation of `TNLean.Algebra.StarSubalgebraBlockDiagonal`; this file adds
+adapted-basis representation of `QICLean.Algebra.StarSubalgebra.BlockDiagonal`; this file adds
 the reverse inclusion: every choice of blocks $(B_k)_k$ is attained by a member of $S$.
 
 The reverse inclusion is the finite-dimensional double-commutant argument. Every operator that
@@ -91,7 +91,7 @@ theorem mem_of_forall_comm {T : Matrix n n ℂ}
     simpa only [OrthonormalBasis.coe_toBasis, LinearMap.coe_mk, AddHom.coe_mk,
       S.euclideanSpace_smul_def, f] using hi
   have hTr : T = (r : Matrix n n ℂ) := Matrix.toEuclideanLin.injective heq
-  exact hTr ▸ r.2
+  exact hTr ▸ r.property
 
 section RowTransport
 

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
 import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetric
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetric
 import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 import QICLean.Analysis.Order.InverseCompressionLowerPin
 import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
@@ -37,23 +37,18 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 
 It also contains the following results.
 
-* `Matrix.replicaLowDefectRoughLowerPin_decidableEqConfig`,
-  `Matrix.exists_replicaLowDefectProjection_rough_lower_pin`: the actual rough lower bound in fixed
+* `Matrix.exists_replicaLowDefectProjection_rough_lower_pin`: the actual rough lower bound in fixed
   symmetric coordinates.
-* `Matrix.replicaLowDefectSharpLowerPin_decidableEqConfig`,
-  `Matrix.exists_replicaLowDefectProjection_sharp_lower_pin`: the sharp lower bound in fixed
+* `Matrix.exists_replicaLowDefectProjection_sharp_lower_pin`: the sharp lower bound in fixed
   symmetric coordinates.
 
 ## Main results
 
-* `Matrix.replicaComponentInverseRough_decidableEqConfig`,
-  `Matrix.exists_replicaExcitationComponent_inverse_rough_le`: the rough inverse estimate on each
+* `Matrix.exists_replicaExcitationComponent_inverse_rough_le`: the rough inverse estimate on each
   actual excitation component.
-* `Matrix.replicaComponentInverseRoughUniform_decidableEqConfig`,
-  `Matrix.exists_replicaExcitationComponent_inverse_rough_uniform_le`: A rough component rate
+* `Matrix.exists_replicaExcitationComponent_inverse_rough_uniform_le`: A rough component rate
   uniform over the excitation subset.
-* `Matrix.replicaInverseRoughCompression_decidableEqConfig`,
-  `Matrix.exists_replicaLowDefectProjection_inverse_rough_compression_le`: the rough inverse bound
+* `Matrix.exists_replicaLowDefectProjection_inverse_rough_compression_le`: the rough inverse bound
   on the actual low-defect subspace.
 -/
 
@@ -81,9 +76,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaComponentInverseRough_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual inverse squared band metric obeys the rough component
 estimate under the original symmetry and two auxiliary label conditions.
@@ -173,9 +165,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaComponentInverseRoughUniform_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The rough inverse estimate is uniform over all actual excitation
 subsets of size at most the prescribed fraction. The original symmetry
@@ -305,9 +294,6 @@ namespace Matrix
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
 
-local instance replicaInverseRoughCompression_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- The actual low-defect compression of an inverse band metric obeys
 the rough exponential estimate, including the subset-counting factor.
 The polynomial constant is fixed before the copy number, ground vector,
@@ -388,9 +374,6 @@ namespace Matrix
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
 
-local instance replicaLowDefectRoughLowerPin_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- The actual rough lower pin and its compression in the same symmetric
 coordinates, with the exact subset-counting and polynomial losses. No
 marginal moment hypothesis is needed. Source: `07-comparators.tex`,
@@ -470,9 +453,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaLowDefectSharpLowerPin_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual sharp lower pin and its compression in the same symmetric
 coordinates. The moment bounds concern the original three physical
@@ -555,18 +535,6 @@ variable {V : Type u} [Fintype V] [DecidableEq V]
 variable (β : V → Type u) (C R : Type u)
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
-
-local instance regionalLowerPin_decidableEqPhysical :
-    DecidableEq ((v : V) → β v) := Fintype.decidablePiFintype
-
-local instance regionalLowerPin_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β C) R)) :=
-  Fintype.decidablePiFintype
-
-local instance regionalLowerPin_decidableEqGroupedConfig
-    (Q Y : Finset V) (k : ℕ) :
-    DecidableEq (Config k (regionalFiveFactorSpace β C R Q Y)) :=
-  Fintype.decidablePiFintype
 
 private theorem regional_lower_pin_pullback
     (Ω : ((v : V) → β v) → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1)
@@ -776,7 +744,7 @@ theorem exists_globalReplicaLowDefectProjection_sharp_lower_pin
   have h := (hlocal (Q, Y) k ψ hψ ellC ellR K r hmoment' htr htone hK
     τ S ε hτ hτhalf hlabel).1
   dsimp +instances only [ι, regionalFiveFactorSpaceFintype,
-    regionalFiveFactorSpaceDecidableEq, regionalLowerPin_decidableEqPhysical] at h ⊢
+    regionalFiveFactorSpaceDecidableEq] at h ⊢
   simpa only [hg, b₀, f, Λ, D, ψ, ι,
     (show Real.log (Fintype.card (ι (Q, Y) 3)) +
       Real.log (Fintype.card (ι (Q, Y) 4)) = d from rfl)] using! h

@@ -200,9 +200,9 @@ theorem isCompact_affineSubspace_inter_posSemidef
     (hnorm : ∀ P ∈ C, (P * Q).trace = 1) :
     IsCompact ((C : Set (Matrix (Fin D) (Fin D) ℂ)) ∩ {P | P.PosSemidef}) := by
   have hC : IsClosed (C : Set (Matrix (Fin D) (Fin D) ℂ)) :=
-    C.isClosed_direction_iff.mp C.direction.closed_of_finiteDimensional
+    C.isClosed_direction_iff.mp C.direction.isClosed_of_finiteDimensional
   exact (isCompact_setOf_posSemidef_trace_mul_eq_one hQ).of_isClosed_subset
-    (hC.inter Matrix.posSemidef_is_closed) fun P hP ↦ ⟨hP.2, hnorm P hP.1⟩
+    (hC.inter isClosed_setOfPred_posSemidef) fun P hP ↦ ⟨hP.2, hnorm P hP.1⟩
 
 /-- A positive-semidefinite maximizer of the real determinant is positive
 definite if its comparison set contains a positive-definite matrix.

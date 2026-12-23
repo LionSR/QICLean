@@ -104,19 +104,19 @@ namespace ManyBody
 /-- The finite-range interactions on the chain of `L` sites with local dimension `q`: one term
 for each support of range `R`. TNLean note, Section 1, `eq:ham`. -/
 abbrev ChainInteraction (L q R : ℕ) :=
-  Interaction (fun _ : Fin L ↦ Fin q) (fun X : ChainSupport L R ↦ X.1)
+  Interaction (fun _ : Fin L ↦ Fin q) (fun X : ChainSupport L R ↦ X.val)
 
 /-- The finite-range interactions on a finite set `Λ ⊂ ℤ` with local dimension `q`: one term
 for each support of range `R` in the induced path graph. TNLean note, `part0_preamble.tex`,
 `eq:ham`. -/
 abbrev DomainInteraction (Λ : Finset ℤ) (q R : ℕ) :=
-  Interaction (fun _ : Fin Λ.card ↦ Fin q) (fun X : DomainSupport Λ R ↦ X.1)
+  Interaction (fun _ : Fin Λ.card ↦ Fin q) (fun X : DomainSupport Λ R ↦ X.val)
 
 /-- The finite-range interactions on a finite set `Λ ⊂ ℤ × ℤ` with local dimension `q`: one term
 for each support of range `R` in the induced nearest-neighbour graph. Area law, Theorem 1.1,
 `eq:hamiltonian`. -/
 abbrev PlaneInteraction (Λ : Finset (ℤ × ℤ)) (q R : ℕ) :=
-  Interaction (fun _ : ↥Λ ↦ Fin q) (fun X : AdmissibleSupport Λ R ↦ X.1)
+  Interaction (fun _ : ↥Λ ↦ Fin q) (fun X : AdmissibleSupport Λ R ↦ X.val)
 
 /-- The site-and-edge interactions on the `width × height` square lattice with local dimension
 `q`: one term on each vertex and one on the two endpoints of each edge. Area law and
@@ -150,13 +150,13 @@ theorem ChainInteraction.norm_bound_nonneg (h : ChainInteraction L q R)
 Hastings, arXiv:0705.2024v4, `law16.tex`, lines 88–91 (finite range). -/
 theorem ChainInteraction.sum_norm_terms_containing_le (h : ChainInteraction L q R)
     (hhJ : ∀ X, ‖h.term X‖ ≤ J) (x : Fin L) :
-    (∑ X ∈ Finset.univ.filter (fun X : ChainSupport L R ↦ x ∈ X.1),
+    (∑ X ∈ Finset.univ.filter (fun X : ChainSupport L R ↦ x ∈ X.val),
       ‖h.term X‖) ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * J := by
   classical
   have hJ : 0 ≤ J := h.norm_bound_nonneg hhJ x
   have hcard := ChainSupport.card_filter_mem_le (R := R) x
   have hsum := Finset.sum_le_card_nsmul
-    (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.1)
+    (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.val)
     (fun X ↦ ‖h.term X‖) J (fun X _ ↦ hhJ X)
   rw [nsmul_eq_mul] at hsum
   exact hsum.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hJ)
@@ -171,10 +171,10 @@ theorem DomainInteraction.norm_bound_nonneg (h : DomainInteraction Λ q R)
 `2^{2R+1} J`, as on the chain of `|Λ|` sites. -/
 theorem DomainInteraction.sum_norm_terms_containing_le (h : DomainInteraction Λ q R)
     (hhJ : ∀ X, ‖h.term X‖ ≤ J) (x : Fin Λ.card) :
-    (∑ X ∈ Finset.univ.filter (fun X : DomainSupport Λ R ↦ x ∈ X.1),
+    (∑ X ∈ Finset.univ.filter (fun X : DomainSupport Λ R ↦ x ∈ X.val),
       ‖h.term X‖) ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * J := by
   let hc : ChainInteraction Λ.card q R :=
-    h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective (fun Y ↦ Y.1)
+    h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective (fun Y ↦ Y.val)
       fun _ ↦ subset_rfl
   refine (Finset.sum_le_sum_of_injOn
     (g := fun Y : ChainSupport Λ.card R ↦ ‖hc.term Y‖)
@@ -211,10 +211,10 @@ def bondSupport (i : Fin (L - 1)) : ChainSupport L 1 :=
 /-- Distinct bonds are distinct supports. -/
 theorem bondSupport_injective : Function.Injective (bondSupport (L := L)) := by
   intro i j hij
-  have hi : (⟨i.val, by omega⟩ : Fin L) ∈ (bondSupport j).1 := by
+  have hi : (⟨i.val, by omega⟩ : Fin L) ∈ (bondSupport j).val := by
     rw [← hij]
     exact mem_interval.mpr ⟨le_rfl, by simp⟩
-  have hj : (⟨j.val, by omega⟩ : Fin L) ∈ (bondSupport i).1 := by
+  have hj : (⟨j.val, by omega⟩ : Fin L) ∈ (bondSupport i).val := by
     rw [hij]
     exact mem_interval.mpr ⟨le_rfl, by simp⟩
   simp only [bondSupport, mem_interval] at hi hj
@@ -228,7 +228,7 @@ Hamiltonian, which is the Hamiltonian of the bond interaction. Landau, Vazirani 
 arXiv:1307.5143v1, `algo53.tex`, lines 209–211 and 283. -/
 noncomputable abbrev BondInteraction.toChainInteraction (Φ : BondInteraction L q) :
     ChainInteraction L q 1 :=
-  Φ.extend bondSupport bondSupport_injective (fun X ↦ X.1) fun _ ↦ subset_rfl
+  Φ.extend bondSupport bondSupport_injective (fun X ↦ X.val) fun _ ↦ subset_rfl
 
 /-- On the chain of `N + 1` sites, the bond term with index `i : Fin N` is supported on the
 bond `{i, i + 1}`. -/
@@ -521,8 +521,8 @@ injection `rectangleSupport`. Area law, Corollary 1.2, and polynomial-PEPS, `eq:
 noncomputable abbrev toPlaneInteraction (Φ : RectangleInteraction width height q) :
     PlaneInteraction (rectangularDomain width height) q 1 :=
   (Φ.relabel (rectangleSiteEquiv width height) (fun _ ↦ Equiv.refl _)
-      (fun i ↦ (rectangleSupport i).1) fun i v ↦ (mem_rectangleSupport_iff i v).symm).extend
-    rectangleSupport (rectangleSupport_injective width height) (fun X ↦ X.1) fun _ ↦ subset_rfl
+      (fun i ↦ (rectangleSupport i).val) fun i v ↦ (mem_rectangleSupport_iff i v).symm).extend
+    rectangleSupport (rectangleSupport_injective width height) (fun X ↦ X.val) fun _ ↦ subset_rfl
 
 /-- The map to the plane keeps the Hamiltonian, transported to the configurations of the
 rectangular domain. Area law, Corollary 1.2. -/

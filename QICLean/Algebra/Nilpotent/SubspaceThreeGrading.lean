@@ -41,10 +41,6 @@ namespace QICLean
 
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 
-private theorem trace_eq_zero_of_isNilpotent {n : Type*} [Fintype n] [DecidableEq n]
-    {M : Matrix n n ℂ} (hM : IsNilpotent M) : M.trace = 0 :=
-  (Matrix.isNilpotent_trace_of_isNilpotent hM).eq_zero
-
 private theorem isNilpotent_mul_self {n : Type*} [Fintype n] [DecidableEq n]
     {M : Matrix n n ℂ} (hM : IsNilpotent M) : IsNilpotent (M * M) :=
   (Commute.refl M).isNilpotent_mul_left hM
@@ -67,13 +63,13 @@ theorem trace_mul_eq_zero_of_isNilpotent {n : Type*} [Fintype n] [DecidableEq n]
     noncomm_ring
   have h2 := congrArg Matrix.trace hsq
   have h3 := congrArg Matrix.trace hcube
-  rw [trace_sub, trace_eq_zero_of_isNilpotent (isNilpotent_mul_self hp),
-    trace_eq_zero_of_isNilpotent (isNilpotent_mul_self hm), sub_zero, trace_smul,
+  rw [trace_sub, IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self hp),
+    IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self hm), sub_zero, trace_smul,
     trace_add, trace_mul_comm C X] at h2
-  rw [trace_sub, trace_eq_zero_of_isNilpotent (isNilpotent_mul_self_mul_self hp),
-    trace_eq_zero_of_isNilpotent (isNilpotent_mul_self_mul_self hm), sub_zero, trace_add,
+  rw [trace_sub, IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self_mul_self hp),
+    IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self_mul_self hm), sub_zero, trace_add,
     trace_smul, trace_smul, trace_add, trace_add,
-    trace_eq_zero_of_isNilpotent (isNilpotent_mul_self_mul_self hC),
+    IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self_mul_self hC),
     trace_mul_cycle C X X, trace_mul_cycle X C X] at h3
   constructor
   · have : (2 : ℕ) • ((X * C).trace + (X * C).trace) = 0 := h2.symm
@@ -319,9 +315,9 @@ theorem exists_grading_of_isNilpotent_submodule_fin_three (N : Submodule ℂ Mat
     (by rw [← hJ, hB', hsum]; exact hconj _ (N.add_mem hBN hAN))
     (by rw [← hJ, hB', hdiff]; exact hconj _ (N.sub_mem hBN hAN))
   obtain ⟨c, S, hc, hSdet, hSJ, hBS⟩ := exists_normalizing_of_trace B'
-    (trace_eq_zero_of_isNilpotent hB'nil)
-    (trace_eq_zero_of_isNilpotent (isNilpotent_mul_self hB'nil))
-    (trace_eq_zero_of_isNilpotent (isNilpotent_mul_self_mul_self hB'nil))
+    (IsNilpotent.trace_eq_zero_of_complex hB'nil)
+    (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self hB'nil))
+    (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self_mul_self hB'nil))
     hJB.1 hJB.2 hBJ.2 hBe
   have hSunit : IsUnit S.det := by rw [hSdet]; exact isUnit_one
   let Sinv := S⁻¹
@@ -368,8 +364,8 @@ theorem exists_grading_of_isNilpotent_submodule_fin_three (N : Submodule ℂ Mat
     rw [hJQ] at hA'
     rw [hBQ] at hB''
     rw [hJBQ] at hAB'
-    exact mul_gradeE_eq_gradeF_mul_of_trace _ (trace_eq_zero_of_isNilpotent (hQnil M hM))
-      (trace_eq_zero_of_isNilpotent (isNilpotent_mul_self (hQnil M hM)))
+    exact mul_gradeE_eq_gradeF_mul_of_trace _ (IsNilpotent.trace_eq_zero_of_complex (hQnil M hM))
+      (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self (hQnil M hM)))
       hA'.1 hA'.2 hB''.1 hB''.2 hAB'.2
   refine ⟨Q * gradeE * Qinv, Q * gradeF * Qinv, ?_, ?_, ?_⟩
   · have hEF : gradeE + gradeF = 1 := by

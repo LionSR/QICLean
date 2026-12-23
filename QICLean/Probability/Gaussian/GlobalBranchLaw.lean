@@ -25,9 +25,11 @@ and tensor-network assembly remain separate statements.
 
 ## Provenance
 
-Assisted-by: OpenAI Codex (GPT-6). These are original integration proofs of the cited mathematical
-argument. No OpenAI Lean proof text is copied or adapted here. The imported Gaussian construction
-retains its explicit source and modification notices in Basic.lean and Covariance.lean.
+Assisted-by: OpenAI Codex (GPT-6).
+
+These are original integration proofs of the cited mathematical argument. No OpenAI Lean
+proof text is copied or adapted here. The imported Gaussian construction retains its explicit
+source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section

@@ -101,7 +101,7 @@ theorem ChainInteraction.surprisalTail_regionState_le (h : ChainInteraction L q 
         (regionEntropy (X := fun _ ↦ Fin q) Ω A) w ≤
       min 1 (2 * Real.exp (Real.exp 1 / 2) *
         Real.exp (-(w / (32 * Real.sqrt ((1 + J / Δ) *
-          cutLogBudget (fun X : ChainSupport L R ↦ X.1) (fun _ ↦ q) A))))) := by
+          cutLogBudget (fun X : ChainSupport L R ↦ X.val) (fun _ ↦ q) A))))) := by
   have heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω :=
     mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
   have hgap := hgap.posSemidef_sub_smul_one
@@ -250,22 +250,22 @@ Source: the one-dimensional note, `rem:sharper`, lines 706–709. -/
 private theorem card_crossingTerms_consecutive_le {ι : Type*} [Fintype ι]
     (S : ι → ChainSupport L R) (hS : Function.Injective S)
     (hwindow : ∀ i, ∃ a : ℕ,
-      a + R + 1 ≤ L ∧ (S i).1 = interval L a (a + R + 1)) (l r : ℕ) :
-    (ManyBody.crossingTerms (fun i ↦ (S i).1) (interval L l r)).card ≤ 2 * R := by
+      a + R + 1 ≤ L ∧ (S i).val = interval L a (a + R + 1)) (l r : ℕ) :
+    (ManyBody.crossingTerms (fun i ↦ (S i).val) (interval L l r)).card ≤ 2 * R := by
   classical
-  let start : ι → Fin L := fun i ↦ (S i).1.min' (S i).2.1
+  let start : ι → Fin L := fun i ↦ (S i).val.min' (S i).property.1
   have hstart (i : ι) :
-      (S i).1 = interval L (start i).val ((start i).val + R + 1) := by
+      (S i).val = interval L (start i).val ((start i).val + R + 1) := by
     obtain ⟨a, ha, hSa⟩ := hwindow i
     have haL : a < L := by omega
     let x : Fin L := ⟨a, haL⟩
-    have hx : x ∈ (S i).1 := by
+    have hx : x ∈ (S i).val := by
       rw [hSa, mem_interval]
       change a ≤ a ∧ a < a + R + 1
       omega
-    have hmin := Finset.min'_le (S i).1 x hx
+    have hmin := Finset.min'_le (S i).val x hx
     change (start i).val ≤ a at hmin
-    have hm : start i ∈ (S i).1 := Finset.min'_mem (S i).1 (S i).2.1
+    have hm : start i ∈ (S i).val := Finset.min'_mem (S i).val (S i).property.1
     rw [hSa, mem_interval] at hm
     have hs : (start i).val = a := by omega
     simpa only [hs] using hSa
@@ -274,13 +274,13 @@ private theorem card_crossingTerms_consecutive_le {ι : Type*} [Fintype ι]
     apply hS
     apply Subtype.ext
     rw [hstart i, hstart j, hij]
-  let C := ManyBody.crossingTerms (fun i ↦ (S i).1) (interval L l r)
+  let C := ManyBody.crossingTerms (fun i ↦ (S i).val) (interval L l r)
   have hcover : C.image start ⊆
       interval L (l - R) l ∪ interval L (r - R) r := by
     intro s hs
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hs
-    have hsplit : (∃ x ∈ (S i).1, x ∈ interval L l r) ∧
-        ∃ y ∈ (S i).1, y ∉ interval L l r := by
+    have hsplit : (∃ x ∈ (S i).val, x ∈ interval L l r) ∧
+        ∃ y ∈ (S i).val, y ∉ interval L l r := by
       simpa only [C, ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ,
         true_and] using hi
     obtain ⟨⟨x, hx, hxlr⟩, y, hy, hyout⟩ := hsplit
@@ -311,9 +311,9 @@ Source: the one-dimensional note, `rem:sharper`, lines 706–709. -/
 theorem ChainInteraction.card_crossingTerms_interval_le_of_consecutive_terms
     (h : ChainInteraction L q R)
     (hwindow : ∀ X : ChainSupport L R, h.term X ≠ 0 →
-      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1)) (l r : ℕ) :
+      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1)) (l r : ℕ) :
     (ManyBody.crossingTerms
-      (fun X : {X : ChainSupport L R // h.term X ≠ 0} ↦ X.val.1)
+      (fun X : {X : ChainSupport L R // h.term X ≠ 0} ↦ X.val.val)
       (interval L l r)).card ≤ 2 * R := by
   classical
   exact card_crossingTerms_consecutive_le
@@ -325,13 +325,13 @@ Source: the one-dimensional note, `rem:sharper`, lines 706–734. -/
 theorem ChainInteraction.cutLogBudget_interval_le_of_consecutive_terms
     (hq : 1 ≤ q) (h : ChainInteraction L q R)
     (hwindow : ∀ X : ChainSupport L R, h.term X ≠ 0 →
-      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1)) (l r : ℕ) :
-    ManyBody.cutLogBudget (fun X : {X : ChainSupport L R // h.term X ≠ 0} ↦ X.val.1)
+      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1)) (l r : ℕ) :
+    ManyBody.cutLogBudget (fun X : {X : ChainSupport L R // h.term X ≠ 0} ↦ X.val.val)
       (fun _ ↦ q) (interval L l r) ≤ windowBudgetConst q R := by
   classical
   unfold windowBudgetConst
   let A := {X : ChainSupport L R // h.term X ≠ 0}
-  let D : A → Finset (Fin L) := fun X ↦ X.val.1
+  let D : A → Finset (Fin L) := fun X ↦ X.val.val
   let C := ManyBody.crossingTerms D (interval L l r)
   let B : ℝ := 1 + (2 * R : ℕ) * Real.log (Real.exp 1 * (q : ℝ) ^ (R + 1)) ^ 2
   let budget := Entropy.cutLogBudget C (Entropy.supportDim (fun _ : Fin L ↦ q) ∘ D)
@@ -364,7 +364,7 @@ theorem ChainInteraction.log_surprisalMoment_interval_le_of_consecutive_terms
     {Δ E₀ : ℝ} (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (hwindow : ∀ X : ChainSupport L R, h.term X ≠ 0 →
-      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1))
+      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1))
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
@@ -378,7 +378,7 @@ theorem ChainInteraction.log_surprisalMoment_interval_le_of_consecutive_terms
   classical
   let A := {X : ChainSupport L R // h.term X ≠ 0}
   let g : A → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun X ↦ h.term X.val
-  let D : A → Finset (Fin L) := fun X ↦ X.val.1
+  let D : A → Finset (Fin L) := fun X ↦ X.val.val
   have hsum : (∑ X : A, g X) = h.hamiltonian := by
     exact (Finset.sum_eq_sum_subtype_ne_zero h.term h.term (fun _ hX ↦ hX)).symm
   let C := ManyBody.crossingTerms D (interval L l r)
@@ -472,7 +472,7 @@ theorem ManyBody.DomainInteraction.exists_regionEntropy_eq_card_boundaryEdges_eq
     refine ⟨hp1,
       ManyBody.Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap
         hspan (B := interval Λ.card 0 (p + 1)) fun X ↦ ?_⟩
-    exact X.2.subset_or_disjoint_of_gap hp1 fun he ↦ hpe ⟨hp1, he⟩
+    exact X.property.subset_or_disjoint_of_gap hp1 fun he ↦ hpe ⟨hp1, he⟩
   obtain ⟨A', hS, hB⟩ :=
     ManyBody.exists_regionEntropy_eq_boundaryEdges_eq_symmDiff hΩ G hG (ManyBody.domainRegion Λ A)
   have hsymm : boundaryEdges Λ.card (ManyBody.domainRegion Λ A) ∆ G =

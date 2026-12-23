@@ -21,10 +21,6 @@ at revision `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 

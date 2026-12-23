@@ -2,11 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-
-These are original integration proofs of the cited mathematical argument. No OpenAI Lean
-proof text is copied or adapted here. The imported Gaussian construction retains its explicit
-source and modification notices in Basic.lean and Covariance.lean.
 -/
 import QICLean.Probability.Gaussian.GlobalBranchLaw
 import QICLean.Probability.Gaussian.ProductSource
@@ -29,6 +24,14 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*, The
 The coefficient array and deterministic branch selector are supplied data. No norm bound or
 identification with an actual distributed circuit or tensor network is asserted here.
 Positive sample count is essential to the centered-source entry identity.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These are original integration proofs of the cited mathematical argument. No OpenAI Lean
+proof text is copied or adapted here. The imported Gaussian construction retains its explicit
+source and modification notices in Basic.lean and Covariance.lean.
 -/
 
 noncomputable section
@@ -166,7 +169,7 @@ private theorem integrable_matrix_entries {Ω : Type*} [MeasurableSpace Ω]
   have hMatrix : AEStronglyMeasurable f ν :=
     (show Continuous (Matrix.of (m := m) (n := n) (α := ℂ)) from
       continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_enorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
+  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
 
 omit [Fintype m] [Fintype n] in
 private theorem integrable_corrected_entry (k : ℕ) (hk : 0 < k) (σ : (p : P) → B p)
@@ -294,7 +297,7 @@ theorem integral_gaussianSourceContraction (k : ℕ) (hk : 0 < k) (σ : (p : P) 
       ∫ ω, correctedGaussianSourceContraction k σ lam mu coeff S ω a b
         ∂globalBranchLaw k A C) = 0 :=
     Finset.sum_eq_zero (fun S hS ↦ hz S
-      (Finset.nonempty_iff_ne_empty.mpr (Finset.mem_erase.mp hS).1))
+      (Finset.ne_empty_iff_nonempty.mp (Finset.mem_erase.mp hS).1))
   simp [hzero]
 
 end QICLean.ComplexGaussian

@@ -94,7 +94,7 @@ private abbrev skeleton : Layer Γ' KrausGate (fun _ ↦ PUnit) (fun _ ↦ PUnit
 /-- The block of the coarse layer receiving a block of the layer: the covering cell of a cell,
 and the coarse block containing the block of a remaining site. -/
 private noncomputable def coarseBlock : L.Block → (skeleton cover L hL).Block
-  | .inl b => .inl ⟨cover b, Finset.mem_image_of_mem cover b.2⟩
+  | .inl b => .inl ⟨cover b, Finset.mem_image_of_mem cover b.property⟩
   | .inr v => (skeleton cover L hL).blockOf (f v)
 
 omit [Fintype S] [Fintype S'] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
@@ -103,10 +103,10 @@ include hcover in
 private theorem mem_region_coarseBlock (β : L.Block) {v : S} (hv : v ∈ L.region β) :
     f v ∈ (skeleton cover L hL).region (coarseBlock f cover L hL β) := by
   match β with
-  | .inl b => exact hcover b b.2 (Finset.mem_image_of_mem f hv)
+  | .inl b => exact hcover b b.property (Finset.mem_image_of_mem f hv)
   | .inr s =>
     rw [Finset.mem_singleton.mp hv]
-    exact (skeleton cover L hL).mem_region_blockOf (f s.1)
+    exact (skeleton cover L hL).mem_region_blockOf (f s.val)
 
 omit [Fintype S] [Fintype S'] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)]
   [∀ s, DecidableEq (Y s)] in
@@ -126,12 +126,12 @@ private abbrev Fibre (β' : (skeleton cover L hL).Block) : Type :=
 of the layer it receives. -/
 private noncomputable def fibreEquiv (Z : S → Type) (β' : (skeleton cover L hL).Block) :
     RegionConfig (blockSystem f Z) ((skeleton cover L hL).region β') ≃
-      ((β : Fibre f cover L hL β') → RegionConfig Z (L.region β.1)) where
+      ((β : Fibre f cover L hL β') → RegionConfig Z (L.region β.val)) where
   toFun z β v := z ⟨f v, by
     obtain ⟨β, rfl⟩ := β
-    exact mem_region_coarseBlock f cover L hcover hL β v.2⟩ ⟨v, by simp⟩
+    exact mem_region_coarseBlock f cover L hcover hL β v.property⟩ ⟨v, by simp⟩
   invFun F s' w := F ⟨L.blockOf w, coarseBlock_blockOf f cover L hcover hL
-    (by rw [Finset.mem_singleton.mp (Finset.mem_filter.mp w.2).2]; exact s'.2)⟩
+    (by rw [Finset.mem_singleton.mp (Finset.mem_filter.mp w.property).2]; exact s'.property)⟩
     ⟨w, L.mem_region_blockOf w⟩
   left_inv z := by
     funext ⟨s', hs'⟩ ⟨w, hw⟩
@@ -152,19 +152,19 @@ private noncomputable def coarseFamily (β' : (skeleton cover L hL).Block) :
     KrausFamily (RegionConfig (blockSystem f X) ((skeleton cover L hL).region β'))
       (RegionConfig (blockSystem f Y) ((skeleton cover L hL).region β')) :=
   (prodFamily fun β : Fibre f cover L hL β' ↦
-      (⟨L.BlockIndex β.1, L.blockKraus KrausGate.ev β.1⟩ :
-        KrausFamily (RegionConfig X (L.region β.1)) (RegionConfig Y (L.region β.1)))).reindex
+      (⟨L.BlockIndex β.val, L.blockKraus KrausGate.ev β.val⟩ :
+        KrausFamily (RegionConfig X (L.region β.val)) (RegionConfig Y (L.region β.val)))).reindex
     (fibreEquiv f cover L hcover hL X β') (fibreEquiv f cover L hcover hL Y β')
 
 /-- The configurations of a system on a single site. -/
 private def singletonEquiv (Z : S' → Type) (s : S') : Z s ≃ RegionConfig Z {s} :=
   letI : Unique {v // v ∈ ({s} : Finset S')} :=
-    ⟨⟨⟨s, Finset.mem_singleton_self s⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.2)⟩
+    ⟨⟨⟨s, Finset.mem_singleton_self s⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)⟩
   (Equiv.piUnique fun v : {v // v ∈ ({s} : Finset S')} ↦ Z v).symm
 
 omit [Fintype S'] [DecidableEq S'] in
 private theorem singletonEquiv_apply (Z : S' → Type) (z : (s : S') → Z s) (s : S') :
-    singletonEquiv Z s (z s) = fun v : {v // v ∈ ({s} : Finset S')} ↦ z v.1 := by
+    singletonEquiv Z s (z s) = fun v : {v // v ∈ ({s} : Finset S')} ↦ z v.val := by
   funext ⟨t, ht⟩
   obtain rfl : t = s := Finset.mem_singleton.mp ht
   rfl
@@ -175,12 +175,12 @@ noncomputable def coarsen : Layer Γ' KrausGate (blockSystem f X) (blockSystem f
   pairwiseDisjoint := pairwiseDisjoint_image_cover cover L hL
   gate c := coarseFamily f cover L hcover hL (.inl c)
   onsite s := (coarseFamily f cover L hcover hL (.inr s)).reindex
-    (singletonEquiv (blockSystem f X) s.1) (singletonEquiv (blockSystem f Y) s.1)
+    (singletonEquiv (blockSystem f X) s.val) (singletonEquiv (blockSystem f Y) s.val)
 
 /-- A Kraus index of the coarse layer, as an index of the layer on every block received by
 every coarse block. -/
 private def toFibre (i' : (coarsen f cover L hcover hL).Index) :
-    (β' : (skeleton cover L hL).Block) → (β : Fibre f cover L hL β') → L.BlockIndex β.1
+    (β' : (skeleton cover L hL).Block) → (β : Fibre f cover L hL β') → L.BlockIndex β.val
   | .inl c => i'.1 c
   | .inr s => i'.2 s
 
@@ -196,18 +196,18 @@ noncomputable def coarsenIndexEquiv :
     (coarsen f cover L hcover hL).Index ≃ L.Index where
   toFun i' := L.indexEquiv.symm fun β ↦
     toFibre f cover L hcover hL i' (coarseBlock f cover L hL β) ⟨β, rfl⟩
-  invFun i := (fun _ β ↦ L.indexEquiv i β.1, fun _ β ↦ L.indexEquiv i β.1)
+  invFun i := (fun _ β ↦ L.indexEquiv i β.val, fun _ β ↦ L.indexEquiv i β.val)
   left_inv i' := by
     refine Prod.ext (funext fun c ↦ funext fun β ↦ ?_) (funext fun s ↦ funext fun β ↦ ?_)
     · simp only [Equiv.apply_symm_apply]
-      exact (toFibre_congr f cover L hcover hL i' β.2).symm
+      exact (toFibre_congr f cover L hcover hL i' β.property).symm
     · simp only [Equiv.apply_symm_apply]
-      exact (toFibre_congr f cover L hcover hL i' β.2).symm
+      exact (toFibre_congr f cover L hcover hL i' β.property).symm
   right_inv i := by
     refine L.indexEquiv.injective (funext fun β ↦ ?_)
     rw [Equiv.apply_symm_apply]
     have key : ∀ β' (h : coarseBlock f cover L hL β = β'),
-        toFibre f cover L hcover hL (fun _ β ↦ L.indexEquiv i β.1, fun _ β ↦ L.indexEquiv i β.1)
+        toFibre f cover L hcover hL (fun _ β ↦ L.indexEquiv i β.val, fun _ β ↦ L.indexEquiv i β.val)
           β' ⟨β, h⟩ = L.indexEquiv i β := by
       rintro (_ | _) _ <;> rfl
     exact key _ rfl
@@ -223,10 +223,10 @@ theorem kraus_coarsen (i' : (coarsen f cover L hcover hL).Index) :
       ((coarsen f cover L hcover hL).onsite s).op (i'.2 s) (z s) (w s) =
         (coarseFamily f cover L hcover hL (.inr s)).op (i'.2 s) (fun v ↦ z v) fun v ↦ w v := by
     exact congr_arg₂ ((coarseFamily f cover L hcover hL (.inr s)).op (i'.2 s))
-      (singletonEquiv_apply _ z s.1) (singletonEquiv_apply _ w s.1)
+      (singletonEquiv_apply _ z s.val) (singletonEquiv_apply _ w s.val)
   simp only [hfree]
   trans ∏ β' : (skeleton cover L hL).Block, ∏ β : Fibre f cover L hL β',
-    L.blockKraus KrausGate.ev β.1 (toFibre f cover L hcover hL i' β' β)
+    L.blockKraus KrausGate.ev β.val (toFibre f cover L hcover hL i' β' β)
       (fibreEquiv f cover L hcover hL Y β' (fun v ↦ z v) β)
       (fibreEquiv f cover L hcover hL X β' (fun v ↦ w v) β)
   · rw [Fintype.prod_sum_type]
@@ -263,7 +263,7 @@ theorem exists_coarsen (f : S → S') (cover : Γ.Cell → Γ'.Cell) (L : Layer 
   · have hβ (β' : (skeleton cover L hL).Block) :
         (coarseFamily f cover L hcover hL β').IsTP := by
       refine KrausFamily.IsTP.reindex (KrausFamily.IsTP.prodFamily fun β ↦ ?_) _ _
-      exact L.blockEffect_eq_one KrausGate.ev hTP β.1
+      exact L.blockEffect_eq_one KrausGate.ev hTP β.val
     exact ⟨fun c ↦ hβ (.inl c), fun s ↦ (hβ (.inr s)).reindex _ _⟩
   · refine LinearMap.ext fun ρ ↦ ?_
     simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, coe_reindexAlgEquiv,

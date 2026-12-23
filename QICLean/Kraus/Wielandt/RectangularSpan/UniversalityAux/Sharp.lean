@@ -83,27 +83,6 @@ theorem rank_pow_D_add_dimV0 (K : ι → Matrix (Fin D) (Fin D) ℂ)
   convert finrank_range_pow_nilpIndex_add f using 1
   simp [Fintype.card_fin]
 
-/-- **Range equality**: `range(mulLeft ((K i₀)^r)) = range(mulLeft ((K i₀)^D))`. -/
-theorem range_mulLeft_pow_nilpIndex_eq
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) :
-    LinearMap.range (LinearMap.mulLeft ℂ
-      ((K i₀) ^ nilpIndex (toLin' (K i₀)))) =
-    LinearMap.range
-      (LinearMap.mulLeft ℂ ((K i₀) ^ D)) := by
-  set f := (K i₀).mulVecLin
-  set r := nilpIndex f
-  have hrange_eq :
-      LinearMap.range (f ^ r) =
-        LinearMap.range (f ^ D) :=
-    (range_pow_eq_of_nilpIndex_le f
-      (nilpIndex_le_D' f)).symm
-  change (LinearMap.mulLeft ℂ (K i₀ ^ r)).range =
-    (LinearMap.mulLeft ℂ (K i₀ ^ D)).range
-  rw [range_mulLeft_eq_pi, range_mulLeft_eq_pi]
-  unfold colRangeSubmodule
-  simp only [Matrix.mulVecLin_pow]
-  rw [show ((K i₀).mulVecLin ^ r).range = ((K i₀).mulVecLin ^ D).range from hrange_eq]
-
 /-- Eigenvector in range of `toLin' ((K i₀)^r)`. -/
 theorem eigenvector_mem_range_toLin_pow_nilpIndex
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
@@ -193,40 +172,6 @@ theorem sharp_bound_le (K : ι → Matrix (Fin D) (Fin D) ℂ)
       ≤ D * D - D * s + D * s :=
         Nat.add_le_add_left hDs _
     _ = D * D := Nat.sub_add_cancel hDs_le_DD
-
-/-- **Conditional sharp Lemma 2(b)**: given rectSpan
-stabilization within `D * D'` steps,
-`∀ ψ, vecMulVec φ ψ ∈ cumulativeSpan K (D²-D+1)`. -/
-theorem vecMulVec_eigenvector_sharp_of_rectSpan
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
-    (hNotInv : ¬ IsUnit (toLin' (K i₀)))
-    {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
-    (heig : K i₀ *ᵥ φ = μ • φ)
-    {n₀ : ℕ} (hn₀ : n₀ ≤ D * ((K i₀) ^ D).rank)
-    (hstab : rectSpan
-      ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n₀ =
-      LinearMap.range (LinearMap.mulLeft ℂ
-        ((K i₀) ^ nilpIndex (toLin' (K i₀))))) :
-    ∀ ψ : Fin D → ℂ,
-      vecMulVec φ ψ ∈
-        cumulativeSpan K (D ^ 2 - D + 1) := by
-  intro ψ
-  have hmem : vecMulVec φ ψ ∈ wordSpan K
-      (nilpIndex (toLin' (K i₀)) + n₀) :=
-    vecMulVec_eigenvector_mem_wordSpan_nilpIndex
-      K i₀ hμ heig hstab ψ
-  have hbound :
-      nilpIndex (toLin' (K i₀)) + n₀ ≤
-        D ^ 2 - D + 1 := by
-    calc nilpIndex (toLin' (K i₀)) + n₀
-        ≤ nilpIndex (toLin' (K i₀)) +
-          D * ((K i₀) ^ D).rank :=
-          Nat.add_le_add_left hn₀ _
-      _ = D * ((K i₀) ^ D).rank +
-          nilpIndex (toLin' (K i₀)) := by ring
-      _ ≤ D ^ 2 - D + 1 :=
-          sharp_bound_le K i₀ hNotInv
-  exact wordSpan_le_cumulativeSpan K hbound hmem
 
 end SharpDirectRoute
 

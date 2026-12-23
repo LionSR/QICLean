@@ -254,23 +254,6 @@ theorem isSourceBounded_rescaledOriginal {r : ℕ} : {X Y : P → Type} →
     ⟨isSourceBounded_rescaledOriginal c G.1 h.1 hr.1,
       isSourceBounded_rescaledOriginal c' G.2 h.2 hr.2⟩
 
-/-- The number of monomials at an occurrence is unchanged by the rescaling. -/
-theorem monomialCount_rescaledOriginal : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (c : EffectCircuit X Y) → (G : c.GateMaps) →
-      (h : c.IsGateApproximation δ G) →
-      (g : (c.rescaledOriginal hδ G h).toEffectCircuit.gateLocations) →
-        (c.rescaledOriginal hδ G h).toEffectCircuit.monomialCount g =
-          c.monomialCount (c.rescaledLocationsEquiv hδ G h
-            ((c.rescaledOriginal hδ G h).toEffectCircuitLocationsEquiv.symm g))
-  | _, _, _, _, PartyCircuit.done _, _, _, g => g.elim
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _, _ => List.length_map _
-  | _, _, _, _, PartyCircuit.localOp _ _ _, _, _, g => g.elim
-  | _, _, _, _, PartyCircuit.localOps _, _, _, g => g.elim
-  | _, _, _, _, PartyCircuit.comp c c', G, h, g => by
-    rcases g with g | g
-    · exact monomialCount_rescaledOriginal c G.1 h.1 g
-    · exact monomialCount_rescaledOriginal c' G.2 h.2 g
-
 /-- **The rescaled circuit is within `2 δ` per gate of the circuit of the gate maps**, every gate
 counted (`numGates`). Source: Theorem 5.2, `04-compression.tex`, lines 210–216 and 590–598. -/
 theorem norm_rescaledOriginal_sub_evalWithGateMaps_le [Fintype P] : {X Y : P → Type} →

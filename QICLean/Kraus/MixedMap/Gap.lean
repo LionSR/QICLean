@@ -72,7 +72,9 @@ private lemma exists_eigenvalue_nnnorm_eq_spectralRadius [NeZero D₁] [NeZero D
   exact ⟨μ, Module.End.hasEigenvalue_iff_mem_spectrum.mpr hμ_spec_end, hμ_norm⟩
 
 omit [Fintype ι] in
-private theorem gaugePhaseEquiv_of_gauged_intertwining
+/-- Generic square gauge construction: once the gauged intertwiner is invertible, it upgrades to
+gauge-phase equivalence for the original tensors. -/
+theorem gaugePhaseEquiv_of_gauged_intertwining
     (A B : ι → Matrix (Fin D) (Fin D) ℂ)
     (SA SB X' : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)
@@ -189,9 +191,6 @@ private lemma isUnit_det_of_gauged_intertwining [NeZero D]
         (gaugeFamily SA A) (gaugeFamily SB B) X' μ hB_unital hInter hμ
   have hSA_u : IsUnit SA.det := Ne.isUnit hSA_det
   let Q : Matrix (Fin D) (Fin D) ℂ := SA * XXh * SAᴴ
-  have hQ_psd : Q.PosSemidef := by
-    simpa only [Matrix.mul_assoc, Matrix.conjTranspose_mul, Q, XXh] using
-      Matrix.posSemidef_self_mul_conjTranspose (SA * X')
   have hQ_fix : mapLM A Q = Q := by
     simpa only [mapLM_apply] using
       mapLM_congruence_fixedPoint_of_gauge_fixedPoint A SA XXh hSA_u hXXh_fix'
@@ -350,20 +349,6 @@ theorem mixedMapLM_pow_tendsto_zero_of_irreducible_TP
       A B hA_irr hB_irr hA_tp hB_tp hAB) X
 
 end SameDimension
-
-private lemma mul_mul_conjTranspose_ne_zero_of_ne_zero {D : ℕ}
-    (S : Matrix (Fin D) (Fin D) ℂ) (hS : IsUnit S.det)
-    {M : Matrix (Fin D) (Fin D) ℂ} (hM : M ≠ 0) :
-    S * M * Sᴴ ≠ 0 := by
-  have hS_unit : IsUnit S := (Matrix.isUnit_iff_isUnit_det (A := S)).2 hS
-  have hSstar_unit : IsUnit Sᴴ := by
-    simpa only [Matrix.isUnit_conjTranspose, Matrix.star_eq_conjTranspose] using
-      IsUnit.star hS_unit
-  intro h0
-  apply hM
-  apply IsUnit.mul_right_cancel hSstar_unit
-  apply IsUnit.mul_left_cancel hS_unit
-  simpa only [zero_mul, mul_zero, Matrix.mul_assoc] using h0
 
 /-- An irreducible trace-preserving tensor has a nonzero positive fixed point whose
 square-root gauge is invertible. -/
@@ -527,19 +512,6 @@ private lemma dim_eq_of_gram_fixedPoints_of_irreducible_TP
     simpa only [hB'_eq] using hσB_fix
   let YA : Matrix (Fin D₁) (Fin D₁) ℂ := SA * σA * SAᴴ
   let YB : Matrix (Fin D₂) (Fin D₂) ℂ := SB * σB * SBᴴ
-  have hYA_psd : YA.PosSemidef := by
-    simpa only [Matrix.mul_assoc, Matrix.conjTranspose_mul, YA, hσA_def] using
-      Matrix.posSemidef_self_mul_conjTranspose (SA * X')
-  have hYB_psd : YB.PosSemidef := by
-    simpa only [Matrix.mul_assoc, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose, YB, hσB_def] using
-      Matrix.posSemidef_self_mul_conjTranspose (SB * X'ᴴ)
-  have hYA_ne : YA ≠ 0 := by
-    simpa only [ne_eq] using
-      mul_mul_conjTranspose_ne_zero_of_ne_zero SA hSA_u (M := σA) hσA_ne
-  have hYB_ne : YB ≠ 0 := by
-    simpa only [ne_eq] using
-      mul_mul_conjTranspose_ne_zero_of_ne_zero SB hSB_u (M := σB) hσB_ne
   have hYA_fix : mapLM A YA = YA := by
     simpa only [mapLM_apply] using
       mapLM_congruence_fixedPoint_of_gauge_fixedPoint A SA σA hSA_u hσA_fix_gauge

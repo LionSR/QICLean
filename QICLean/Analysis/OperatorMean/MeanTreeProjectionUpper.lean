@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Analysis.Logarithm.InversePowerLogJensen
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A terminal-weighted upper bound in a supplied projection sector
@@ -69,12 +70,6 @@ theorem PosSemidef.re_dotProduct_projection_mulVec_le
   rw [hP.isSelfAdjoint.isHermitian.star_mulVec_dotProduct,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   exact sub_nonneg.mp hreal
-
-private theorem re_inner_toEuclideanLin_eq_dotProduct (A : Matrix n n ℂ)
-    (p : EuclideanSpace ℂ n) :
-    (inner ℂ p (toEuclideanLin A p)).re =
-      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
 
 private theorem re_inner_normalized (A : Matrix n n ℂ) (v : EuclideanSpace ℂ n) :
     (inner ℂ ((‖v‖⁻¹ : ℂ) • v) (toEuclideanLin A ((‖v‖⁻¹ : ℂ) • v))).re =
@@ -224,12 +219,6 @@ namespace Matrix.MeanTree
 
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι] [DecidableEq ι]
 
-private theorem re_inner_matrix_eq_dotProduct (A : Matrix n n ℂ)
-    (p : EuclideanSpace ℂ n) :
-    (inner ℂ p (toEuclideanLin A p)).re =
-      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
-
 /-- The logarithmic expectation of an ordered product of commuting band
 roots costs exactly one negative log mass per band. The projection and
 normalized projected vector are common to all bands.
@@ -253,7 +242,7 @@ theorem re_inner_log_eval_prod_le_of_projection
     fun g ↦ (T g).posDef_eval (fun j ↦ hA j g)
   have hsplit : (inner ℂ φ (toEuclideanLin (CFC.log M) φ)).re =
       ∑ g, (inner ℂ φ (toEuclideanLin (CFC.log ((T g).eval (A · g))) φ)).re := by
-    simp only [re_inner_matrix_eq_dotProduct]
+    simp only [re_inner_toEuclideanLin_eq_dotProduct]
     rw [cfc_log_listProd_ofFn hpos hroots, sum_mulVec, dotProduct_sum, Complex.re_sum]
   rw [hsplit]
   calc

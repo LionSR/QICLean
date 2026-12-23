@@ -37,9 +37,9 @@ there, line~246 adopts the standing convention
     &&\text{for some $k_0$}.
     \label{eq:uw_unit_weight_witness}
 \end{align}
-The formal BNT predicate records
+The formal weight normalization of a canonical form records
 Eq.~(\ref{eq:uw_unit_weight_witness}) through
-\leanid{MPSTensor.IsBNTCanonicalForm.weight_unit_exists}. This condition gives
+\leanid{MPTensor.CanonicalFormData.IsWeightNormalized.weight_unit_exists}. This condition gives
 one global unit-weight witness, not one witness in every sector. The latter
 distinction is discussed separately in
 \path{docs/paper-gaps/cpsv16_global_vs_persector_unit_witness.tex}.
@@ -276,8 +276,8 @@ Definition~4.7 of Ref.~\cite{Cirac2016MPDO_arXiv}. The retained-block theorem
 proves that the displayed canonical presentation has non-nilpotent
 physical-trace transfer. Together with positivity and the one-site BNT
 refinement, it witnesses \leanid{MPOTensor.IsSimple}\,$R$. The theorem
-\leanid{R_isSimple} in the namespace
-\leanid{MPOTensor.RescalingStableLengthDependentRFP} proves this assertion.
+\leanid{MPOTensor.RescalingStableLengthDependentRFP.R_isSimple} proves this
+assertion.
 The source quantifier is existential and is witnessed by $L=1$; no assertion
 is made about every positive blocking. Reading line~246 into Definition~4.7
 would instead make $R$ non-simple, which is the reading rejected here.
@@ -378,7 +378,7 @@ Nevertheless,
     \label{eq:uw_caseii_absorbed_not_normal}
 \end{align}
 The component results and their conjunction are in
-\path{TNLean/MPS/MPDO/CaseIIAbsorptionCounterexample.lean}, culminating in
+\path{TNLean/MPS/Examples/MPDOCounterexamples/CaseIIAbsorptionCounterexample.lean}, culminating in
 \leanid{MPOTensor.CaseIIAbsorptionCounterexample.%
 ambient_isSAL_isSimpleCanonicalForm_and_firstAbsorbed_not_isNormalTensor}.
 This repairs the previously missing full-condition counterexample statement
@@ -386,7 +386,7 @@ and classifies the printed absorption inference as \emph{proof-path drift}. It
 does not decide the claimed all-sector factorization.
 
 The non-Cartesian witness in
-\path{TNLean/MPS/MPDO/NonCartesianActiveSectorCounterexample.lean} refutes the
+\path{TNLean/MPS/Examples/NonCartesianSectors/NonCartesianActiveSectorCounterexample.lean} refutes the
 implication from injectivity, SAL, literal ZCL, and a scalar relation to a
 normal tensor. Let $\mu$ be its singleton coefficient and let $r$ be the
 Perron value of its unnormalized transfer, as defined in
@@ -405,17 +405,22 @@ The strict bound in Eq.~(\ref{eq:uw_noncartesian_strict_subunit_weight}) is
 formalized by
 \leanid{MPOTensor.NonCartesianActiveSectorCandidate.%
 transferMap_posDef_eigenvalue_lt_one}. Thus the unit clause of the line-246
-convention has no witness. Rescaling to unit weight destroys literal ZCL.
-Accordingly, \ghissue{6775} remains open at the ambient source-context
-boundary.
+convention has no witness. Rescaling to unit weight destroys literal ZCL, so
+this witness alone does not decide the source assertion. The ambient
+counterexample
+\leanid{MPOTensor.NeighboringTraceObstructionAmbientCounterexample.%
+printed_theorem49_ii_to_iv_is_false}, whose second representative has
+coefficient $1$, satisfies the convention and refutes it; see
+\path{docs/paper-gaps/cpgsv17_pf_rank_one.tex}.
 
-This open issue is also the remaining input to the source's channel
+The refuted factorization is an input to the source's channel
 construction. Proposition~\texttt{3to5} of
 Ref.~\cite{Cirac2016MPDO_arXiv} constructs the representative maps from the
 neighboring-trace factorization, and Proposition~\texttt{prop2to5} combines
-them after projecting onto the orthogonal outer subspaces. The latter
-combination is formalized in \ghissue{6632}. The direct sector-mixing
-alternative formerly tracked in \ghissue{6793} is not a separate source step.
+them after projecting onto the orthogonal outer subspaces. Both steps are
+valid once the factorization is supplied. The latter
+combination is formalized in \tnlissue{6632}. The direct sector-mixing
+alternative formerly tracked in \tnlissue{6793} is not a separate source step.
 
 \section{Unequal raw copies refute Theorem~4.9(iv)$\Rightarrow$(v)}
 
@@ -452,7 +457,7 @@ Taking traces would give
     \label{eq:uw_repeated_copy_false_trace_equality}
 \end{align}
 which is false. The declaration in
-\path{TNLean/MPS/MPDO/Theorem49RepeatedCopyCounterexample.lean},
+\path{TNLean/MPS/Examples/MPDOCounterexamples/Theorem49RepeatedCopyCounterexample.lean},
 \leanid{MPOTensor.CaseIIAbsorptionCounterexample.%
 printed_theorem49_iv_to_v_is_false}, kernel-checks explicit component witnesses
 for all standing data, MPDO positivity of the blocked tensor, and the failure
@@ -463,17 +468,17 @@ Ref.~\cite{Cirac2016MPDO_arXiv} is refuted and classified as an
 drift}: condition~(iv) does not constrain repeated-copy weights, so no
 outer-sector assembly can repair the claim.
 
-The viable source route is instead (ii)$\Rightarrow$(v). In the earlier
+The source also asserts (ii)$\Rightarrow$(v). In the earlier
 Case-II argument, lines~1646--1665 of Ref.~\cite{Cirac2016MPDO_arXiv} use
 literal zero correlation length to make all copy weights within each BNT
 sector equal and absorb their common value. The repeated-copy tensor in
 Eq.~(\ref{eq:uw_repeated_copy_local_matrix}) fails condition~(ii), because
 $\operatorname{diag}(1,1/2)$ is not idempotent. Consequently, it does not
 contradict Proposition~\texttt{prop2to5} of
-Ref.~\cite{Cirac2016MPDO_arXiv}. The remaining work is either the printed
-per-representative factorization or another construction of the same blocked
-channel pairs, followed by their projector-controlled combination after
-common-weight absorption.
+Ref.~\cite{Cirac2016MPDO_arXiv}. The printed per-representative factorization
+fails in general, so a proof of (ii)$\Rightarrow$(v) needs another construction
+of the same blocked channel pairs, followed by their projector-controlled
+combination after common-weight absorption.
 
 \section{The vertical one-label identity}
 
@@ -574,16 +579,8 @@ A singleton label set has only one relabelling, so these coefficients cannot
 agree after relabelling. The first family is length independent, whereas the
 second is not.
 
-The declarations in
-\path{TNLean/MPS/MPDO/VerticalCoefficientPresentationCounterexample.lean}
-prove the gauge relation, MPDO positivity, both tensor-attached algebra
-clauses, Eqs.~(\ref{eq:uw_vertical_coefficients_p}) and
-(\ref{eq:uw_vertical_coefficients_q}), and the failure of relabelled equality.
-In particular,
-\leanid{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-sameMPV₂Pos_and_no_relabelled_coefficient_equality}
-refutes the theorem proposed in \ghissue{6395} under its stated bare
-positive-length MPV-equality hypothesis.
+Hence equality of the closed periodic operators does not determine the
+structure coefficients up to relabelling.
 
 This example is not a counterexample to Proposition~4.13 or Theorem~4.14 of
 Ref.~\cite{Cirac2016MPDO_arXiv}. The source starts with one horizontally

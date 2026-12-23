@@ -32,10 +32,6 @@ OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open QuantumCircuit SpectralFilter Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -128,10 +124,6 @@ It also contains the following results.
 -/
 
 section GraphChannelPoissonGrowth
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open QuantumCircuit Matrix MeasureTheory
 open scoped BigOperators ENNReal NNReal Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -282,10 +274,6 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open QuantumCircuit SpectralFilter Matrix MeasureTheory
 open scoped BigOperators ENNReal NNReal Matrix.Norms.L2Operator MatrixOrder ComplexOrder

@@ -57,7 +57,7 @@ of Wolf Chapter 2, Proposition 2.1 (Choi–Jamiolkowski representation of maps),
 
 ## Design notes
 
-The TNLean predicate `IsCPMap` (existence of a rectangular Kraus
+The predicate `IsCPMap` (existence of a rectangular Kraus
 representation) is used as the complete-positivity notion, matching the
 Kraus-form characterization used in Wolf Theorem 2.1 (Kraus representation).
 Equal-dimension maps use `ChoiRectangular.choiMatrix` directly at `d = d'`.

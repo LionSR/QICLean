@@ -155,7 +155,6 @@ theorem exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_perturb
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
   have : NeZero (Module.finrank ℂ (groundSpace Φ.hamiltonian E₀)) :=
     ⟨fun h0 ↦ hgap.1 (Submodule.finrank_eq_zero.mp h0)⟩
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   classical
   let V := groundSpace Φ.hamiltonian E₀
   obtain ⟨b, hb⟩ := exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_le_uniform

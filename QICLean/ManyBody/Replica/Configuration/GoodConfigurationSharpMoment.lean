@@ -54,9 +54,6 @@ variable (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
 
-local instance goodSignedMoment_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
-
 /-- A conditional one-copy surprisal bound gives both signed singleton
 moments in the same actual good density. The negative sign has coefficient
 `2 K` and its explicit Schur polynomial term. Source:
@@ -117,9 +114,6 @@ variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι 
 variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance goodSharpMoment_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 /-- Five actual component moments yield the sharp good-density bound.
 The original simultaneous copy symmetry and original marginal surprisal

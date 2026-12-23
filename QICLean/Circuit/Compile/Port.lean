@@ -452,13 +452,6 @@ private def forwardCircuit (C : Finset (Fin N))
       (Qudits (Fin N × Fin (2 * k + 1)) d) :=
   Circuit.seq ((routeIndex (List.finRange k)).map (routeLayer d C hring hC))
 
-/-- Every wire holds a qudit of dimension `d`. -/
-private theorem card_qudits [NeZero d] (s : Fin N × Fin (2 * k + 1)) :
-    0 < Nat.card (Qudits (Fin N × Fin (2 * k + 1)) d s) ∧
-      Nat.card (Qudits (Fin N × Fin (2 * k + 1)) d s) ≤ d := by
-  simp only [Qudits, Nat.card_eq_fintype_card, Fintype.card_fin, le_rfl, and_true]
-  exact NeZero.pos d
-
 private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
     (hC : ∀ j ∈ C, finRotate N j ∉ C) (D : Finset (Fin N × Fin (2 * k + 1))) :
@@ -477,7 +470,7 @@ private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
     exact nonempty_index_of_forall_isUnitary (forall_isUnitary_routeLayer d C hring hC a)
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP) (Circuit.isUnbranched_seq _)
     (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
-    (Circuit.isDimBounded_seq (fun s _ ↦ card_qudits d s) _)).mono le_rfl ?_,
+    (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,
     map_eq_of_kraus hU fun p ↦ ?_⟩
   · unfold forwardCircuit
     rw [Circuit.depth, Circuit.total_seq _ _ hne, depth_routeLayer,
@@ -522,7 +515,8 @@ private theorem isUnitaryDilation_backwardCircuit [NeZero d] (C : Finset (Fin N)
       (forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP)
     (Circuit.isUnbranched_seq _) (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
-    (Circuit.isDimBounded_seq (fun s _ ↦ card_qudits d s) _)).mono le_rfl ?_, fun ρ ↦ ?_⟩
+    (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,
+    fun ρ ↦ ?_⟩
   · unfold backwardCircuit Circuit.seqAdjoint
     rw [Circuit.depth, Circuit.total_seq _ _ hne, List.map_map, List.map_reverse,
       List.sum_reverse]
@@ -700,7 +694,8 @@ theorem Layer.exists_portRing_sites
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
           (Circuit.ofLayer L).map KrausGate.ev :=
   ⟨_, (Layer.isUnitaryDilation (refine L) D (forall_isTP_refine L hL) (isUnitaryOff_refine L hD)
-    (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ card_qudits d s) fun s _ ↦ card_qudits d s)).mono
+    (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ UnblockPort.card_qudits_port s)
+      fun s _ ↦ UnblockPort.card_qudits_port s)).mono
       le_rfl (depth_refine L).le, map_refine L⟩
 
 variable (N k d) in
@@ -835,8 +830,9 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   have hM : IsUnitaryDilation (Geometry.portRing N (2 * k + 1)) D d 0
       ((Circuit.ofLayer (refine L₂)).map KrausGate.ev) :=
     (Layer.isUnitaryDilation (refine L₂) D (forall_isTP_refine L₂ hL₂)
-      (isUnitaryOff_refine L₂ hD) (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ card_qudits d s)
-        fun s _ ↦ card_qudits d s)).mono le_rfl (depth_refine L₂).le
+      (isUnitaryOff_refine L₂ hD)
+      (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ UnblockPort.card_qudits_port s)
+        fun s _ ↦ UnblockPort.card_qudits_port s)).mono le_rfl (depth_refine L₂).le
   set P := sitePermOp (α := Fin d) (routeTotal L.cells hC (List.finRange k))
   set J := basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding)

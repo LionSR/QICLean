@@ -117,14 +117,6 @@ theorem posSemidef_of_paired_kernel_lift {α β : Type*}
       hVP, Matrix.mul_zero, smul_zero, add_zero, hPM]
   exact hcompress ▸ hpos.conjTranspose_mul_mul_same P
 
-/-- The orthogonal case of removing a Gram lift along a known kernel. -/
-theorem posSemidef_of_kernel_lift {α β : Type*}
-    [Fintype α] [Fintype β] [DecidableEq β]
-    {M : Matrix α α ℂ} (V : Matrix α β ℂ) {c t : ℂ} (hc : c ≠ 0)
-    (hgram : Vᴴ * V = c • 1) (hker : M * V = 0) (ht : star t = t)
-    (hpos : (M + t • (V * Vᴴ)).PosSemidef) : M.PosSemidef :=
-  posSemidef_of_paired_kernel_lift V V hc hgram hker ht hpos
-
 end Matrix
 
 end BlockCongruenceSection

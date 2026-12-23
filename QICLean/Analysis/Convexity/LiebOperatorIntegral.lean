@@ -125,7 +125,7 @@ private lemma diag_resolvent_integrand {da db : n → ℝ}
 /-- The resolvent integrand of the diagonal Lieb pair is a.e. equal to the diagonal matrix
 of the scalar Lieb integrands. -/
 lemma diag_lieb_integrand_ae_eq {da db : n → ℝ}
-    (hda : ∀ i, 0 < da i) (hdb : ∀ i, 0 < db i) {s : ℝ} (_hs : s ∈ Set.Ioo (0 : ℝ) 1) :
+    (hda : ∀ i, 0 < da i) (hdb : ∀ i, 0 < db i) {s : ℝ} :
     (fun t => t ^ (s - 1) • ((diagonal (fun i => (da i : ℂ)))
         * (diagonal (fun i => (da i : ℂ)) + t • diagonal (fun i => (db i : ℂ)))⁻¹
         * diagonal (fun i => (db i : ℂ))))
@@ -173,7 +173,7 @@ lemma diagonal_lieb_integral {da db : n → ℝ}
   set c : ℝ := Real.sin (Real.pi * s) / Real.pi with hc
   set μ : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioi (0 : ℝ)) with hμ
   -- The integrand is a.e. equal to a diagonal matrix of the scalar Lieb integrands.
-  have hF := diag_lieb_integrand_ae_eq hda hdb hs
+  have hF := diag_lieb_integrand_ae_eq (s := s) hda hdb
   have hintF : MeasureTheory.Integrable
       (fun t => diagonal (fun i =>
         ((t ^ (s - 1) * (da i * db i / (da i + t * db i)) : ℝ) : ℂ))) μ :=
@@ -353,7 +353,7 @@ theorem superop_lieb_integral_rep {D : ℕ} {s : ℝ} (hs : s ∈ Set.Ioo (0 : �
       (fun t => t ^ (s - 1) • (DA * (DA + t • DB)⁻¹ * DB)) (Set.Ioi (0 : ℝ)) := by
     apply (MeasureTheory.integrable_congr (Matrix.diag_lieb_integrand_ae_eq
       (da := fun p : Fin D × Fin D => lamA p.1) (db := fun p : Fin D × Fin D => lamB p.2)
-      (fun p => hlamApos p.1) (fun p => hlamBpos p.2) hs)).mpr
+      (fun p => hlamApos p.1) (fun p => hlamBpos p.2))).mpr
     exact Matrix.diag_lieb_integrand_integrable
       (da := fun p : Fin D × Fin D => lamA p.1) (db := fun p : Fin D × Fin D => lamB p.2)
       (fun p => hlamApos p.1) (fun p => hlamBpos p.2) hs

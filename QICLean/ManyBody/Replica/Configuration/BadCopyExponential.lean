@@ -42,9 +42,6 @@ section Grouped
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
 
-local instance replicaBadCopyExponential_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- Bad simultaneous symmetry removes the bad signed exponential from the
 actual grouped label expectation. The good signed operator preserves the
 required support by disjointness of the copy groups, even though the same
@@ -97,9 +94,6 @@ end Grouped
 section FiveFactors
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaBadCopyExponential_fiveFactorDecidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The existing five-factor coordinate equivalence transports simultaneous
 copy permutation to the three literal physical and auxiliary actions.
@@ -159,9 +153,6 @@ theorem replicaGoodBadSplit_bad_image {k : ℕ} (B : Finset (Fin k))
   rw [Finset.card_image_of_injective _ (groupHom₂ (replicaGoodBadSplit B) τ).injective]
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaBadCopyExponential_componentDecidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual excitation component is symmetric under simultaneous
 permutation of its bad copies. The component support follows from the

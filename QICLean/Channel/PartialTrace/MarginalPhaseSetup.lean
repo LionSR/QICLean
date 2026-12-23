@@ -83,12 +83,6 @@ theorem conjTranspose_embedF (W : Matrix (X × U) (X × U) ℂ) :
     (embedF (F := F) W)ᴴ = embedF Wᴴ := by
   rw [embedF, embedF, conjTranspose_submatrix, conjTranspose_kronecker, conjTranspose_one]
 
-omit [Fintype X] [DecidableEq X] [Fintype U] [DecidableEq U] [Fintype F] in
-theorem embedF_sub (A B : Matrix (X × U) (X × U) ℂ) :
-    embedF (F := F) (A - B) = embedF A - embedF B := by
-  ext i j
-  simp [embedF, sub_mul]
-
 omit [DecidableEq X] [DecidableEq U] in
 /-- `tr (M (W ⊗ I_F)) = tr (tr_F M · W)`. -/
 theorem trace_mul_embedF (M : Matrix (X × (U × F)) (X × (U × F)) ℂ)

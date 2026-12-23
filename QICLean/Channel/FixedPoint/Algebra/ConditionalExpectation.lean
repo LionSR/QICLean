@@ -42,7 +42,7 @@ Theorem 6.14.
 ## Cross-references
 
 * Wolf Proposition 6.6 (Similarity preserving irreducibility):
-  `TNLean.Channel.Irreducible.Similarity`.
+  `QICLean.Channel.Irreducible.Similarity`.
 * Wolf Proposition 6.8 (Hermitian fixed-point decomposition):
   `QICLean.Channel.FixedPoint.MeanErgodic.Cesaro`,
   `IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint`.

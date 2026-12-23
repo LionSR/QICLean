@@ -3,6 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Analysis.Majorization.DensityMatrixMajorization
 import QICLean.Analysis.Majorization.LidskiiInequalities
 import QICLean.Analysis.Majorization.PiecewiseLinearBounds
@@ -37,7 +38,7 @@ The proof is entirely finite and elementary:
   item 4 (Equation (8.4)), lines 127--132.
 -/
 
-open Finset
+open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 noncomputable section
@@ -207,7 +208,7 @@ theorem PosSemidef.trace_cfc_add_le_of_convexOn {A B : Matrix (Fin d) (Fin d) �
     simp only [J, star_eq_conjTranspose, blk_conjTranspose, conjTranspose_zero, conjTranspose_one,
       conjTranspose_neg, blk_mul, Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add,
       Matrix.one_mul, Matrix.mul_one, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
-  have hmix : TNLean.IsRandomUnitaryImage Z D := by
+  have hmix : IsRandomUnitaryImage Z D := by
     refine ⟨2, fun _ ↦ (1 / 2 : ℝ), ![⟨1, one_mem _⟩, ⟨J, hJ⟩],
       fun _ ↦ by positivity, by simp, ?_⟩
     rw [Fin.sum_univ_two]
@@ -226,11 +227,11 @@ theorem PosSemidef.trace_cfc_add_le_of_convexOn {A B : Matrix (Fin d) (Fin d) �
     have hsort := hZ.decreasingSort_eigenvalues_eq_of_charpoly hW (Matrix.charpoly_mul_comm X Xᴴ)
     rw [hZ.re_trace_cfc, hW.re_trace_cfc]
     calc ∑ i, h (hZ.eigenvalues i)
-        = ∑ i, h (TNLean.decreasingSort hZ.eigenvalues i) :=
-          (Equiv.sum_comp (TNLean.decreasingPerm hZ.eigenvalues) fun i ↦ h (hZ.eigenvalues i)).symm
-      _ = ∑ i, h (TNLean.decreasingSort hW.eigenvalues i) := by rw [hsort]
+        = ∑ i, h (decreasingSort hZ.eigenvalues i) :=
+          (Equiv.sum_comp (decreasingPerm hZ.eigenvalues) fun i ↦ h (hZ.eigenvalues i)).symm
+      _ = ∑ i, h (decreasingSort hW.eigenvalues i) := by rw [hsort]
       _ = ∑ i, h (hW.eigenvalues i) :=
-          Equiv.sum_comp (TNLean.decreasingPerm hW.eigenvalues) fun i ↦ h (hW.eigenvalues i)
+          Equiv.sum_comp (decreasingPerm hW.eigenvalues) fun i ↦ h (hW.eigenvalues i)
   have hD_tr : (cfc h D).trace.re = (cfc h A).trace.re + (cfc h B).trace.re := by
     simp only [D, cfc_blk_diag hA.isHermitian hB.isHermitian h, blk_trace, Complex.add_re]
   have hW_tr : (cfc h W).trace.re = (cfc h (A + B)).trace.re := by
@@ -247,14 +248,14 @@ theorem PosSemidef.trace_cfc_add_le_of_convexOn {A B : Matrix (Fin d) (Fin d) �
 `∑_{i < k} λ_i↓(h_t(A) + h_t(B)) ≤ ∑_{i < k} h_t(λ_i↓(A + B))`. -/
 theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (hk : k ≤ d) :
-    TNLean.vectorPrefix
-        (TNLean.decreasingSort
+    vectorPrefix
+        (decreasingSort
           ((IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t) 0) (a := A)).isHermitian.add
             (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t) 0)
               (a := B)).isHermitian).eigenvalues)
         k ≤
-      TNLean.vectorPrefix
-        (TNLean.decreasingSort
+      vectorPrefix
+        (decreasingSort
           (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t) 0)
             (a := A + B)).isHermitian.eigenvalues)
         k := by
@@ -270,36 +271,36 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
   have hht_psd (u : ℝ) (M : Matrix (Fin d) (Fin d) ℂ) : (cfc (htFn u) M).PosSemidef :=
     nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right _ _)
   have htr_sum (M : Matrix (Fin d) (Fin d) ℂ) (hM : M.IsHermitian) :
-      ∑ j : Fin d, TNLean.decreasingSort hM.eigenvalues j = M.trace.re := by
+      ∑ j : Fin d, decreasingSort hM.eigenvalues j = M.trace.re := by
     have h1 := congrArg Complex.re hM.trace_eq_sum_eigenvalues
     simp only [Complex.re_sum, RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_re] at h1
     rw [h1]
-    exact Equiv.sum_comp (TNLean.decreasingPerm hM.eigenvalues) hM.eigenvalues
+    exact Equiv.sum_comp (decreasingPerm hM.eigenvalues) hM.eigenvalues
   have htail_case : ∀ u : ℝ, 0 ≤ u →
       (∀ i : Fin d, k ≤ i.val →
-        TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i ≤ u) →
-      TNLean.vectorPrefix
-          (TNLean.decreasingSort
+        decreasingSort (hA.add hB).isHermitian.eigenvalues i ≤ u) →
+      vectorPrefix
+          (decreasingSort
             ((IsSelfAdjoint.cfc (f := htFn u) (a := A)).isHermitian.add
               (IsSelfAdjoint.cfc (f := htFn u) (a := B)).isHermitian).eigenvalues) k ≤
-        TNLean.vectorPrefix
-          (TNLean.decreasingSort
+        vectorPrefix
+          (decreasingSort
             (IsSelfAdjoint.cfc (f := htFn u) (a := A + B)).isHermitian.eigenvalues) k := by
     intro u hu hle_u
     have hLHS_le_tr :
-        TNLean.vectorPrefix
-            (TNLean.decreasingSort
+        vectorPrefix
+            (decreasingSort
               ((IsSelfAdjoint.cfc (f := htFn u) (a := A)).isHermitian.add
                 (IsSelfAdjoint.cfc (f := htFn u) (a := B)).isHermitian).eigenvalues) k ≤
           (cfc (htFn u) A).trace.re + (cfc (htFn u) B).trace.re := by
       have hpsd : (cfc (htFn u) A + cfc (htFn u) B).PosSemidef :=
         (hht_psd u A).add (hht_psd u B)
-      calc TNLean.vectorPrefix
-              (TNLean.decreasingSort
+      calc vectorPrefix
+              (decreasingSort
                 ((IsSelfAdjoint.cfc (f := htFn u) (a := A)).isHermitian.add
                   (IsSelfAdjoint.cfc (f := htFn u) (a := B)).isHermitian).eigenvalues) k
           ≤ ∑ i : Fin d,
-              TNLean.decreasingSort
+              decreasingSort
                 ((IsSelfAdjoint.cfc (f := htFn u) (a := A)).isHermitian.add
                   (IsSelfAdjoint.cfc (f := htFn u) (a := B)).isHermitian).eigenvalues i :=
             Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
@@ -311,11 +312,11 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
         (cfc (htFn u) (A + B)).trace.re :=
       hA.trace_cfc_add_le_of_convexOn hB (hht_conv u) (hht_zero hu)
     have hRHS_eq_tr : (cfc (htFn u) (A + B)).trace.re =
-        TNLean.vectorPrefix
-          (TNLean.decreasingSort
+        vectorPrefix
+          (decreasingSort
             (IsSelfAdjoint.cfc (f := htFn u) (a := A + B)).isHermitian.eigenvalues) k := by
       rw [← htr_sum _ (IsSelfAdjoint.cfc (f := htFn u) (a := A + B)).isHermitian]
-      simp only [TNLean.vectorPrefix]
+      simp only [vectorPrefix]
       symm
       refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi ↦ ?_
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi
@@ -326,11 +327,11 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
   · subst hkd
     exact htail_case t ht fun i hi ↦ absurd hi (not_le.mpr i.isLt)
   · have hk_lt : k < d := lt_of_le_of_ne hk hkd
-    set s : ℝ := TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues ⟨k, hk_lt⟩
+    set s : ℝ := decreasingSort (hA.add hB).isHermitian.eigenvalues ⟨k, hk_lt⟩
     have hs_nn : 0 ≤ s := (hA.add hB).eigenvalues_nonneg _
     by_cases hst : s ≤ t
     · exact htail_case t ht fun i hi ↦
-        (TNLean.antitone_decreasingSort (hA.add hB).isHermitian.eigenvalues
+        (antitone_decreasingSort (hA.add hB).isHermitian.eigenvalues
           (show (⟨k, hk_lt⟩ : Fin d) ≤ i from hi)).trans hst
     · have hts : t < s := not_le.mp hst
       have hs_pos : 0 < s := lt_of_le_of_lt ht hts
@@ -375,79 +376,68 @@ theorem PosSemidef.vectorPrefix_cfc_hinge_add_le {A B : Matrix (Fin d) (Fin d) �
       have hHsB := (IsSelfAdjoint.cfc (f := htFn s) (a := B)).isHermitian
       have hHtA := (IsSelfAdjoint.cfc (f := htFn t) (a := A)).isHermitian
       have hHtB := (IsSelfAdjoint.cfc (f := htFn t) (a := B)).isHermitian
-      have h1 : TNLean.vectorPrefix (TNLean.decreasingSort (hHtA.add hHtB).eigenvalues) k ≤
-          TNLean.vectorPrefix
-            (TNLean.decreasingSort
+      have h1 : vectorPrefix (decreasingSort (hHtA.add hHtB).eigenvalues) k ≤
+          vectorPrefix
+            (decreasingSort
               (((hA.add hB).isHermitian.smul (IsSelfAdjoint.all α)).add
                 ((hHsA.add hHsB).smul (IsSelfAdjoint.all β))).eigenvalues) k := by
-        simp only [TNLean.vectorPrefix]
+        simp only [vectorPrefix]
         exact Finset.sum_le_sum fun i _ ↦ IsHermitian.decreasingSort_eigenvalues_mono _ _ hsum_le i
       have h2 :=
         ((hA.add hB).isHermitian.smul
           (IsSelfAdjoint.all α)).vectorPrefix_decreasingSort_eigenvalues_add_le
           ((hHsA.add hHsB).smul (IsSelfAdjoint.all β)) hk
-      have hsmul1 : TNLean.vectorPrefix
-          (TNLean.decreasingSort
+      have hsmul1 : vectorPrefix
+          (decreasingSort
             ((hA.add hB).isHermitian.smul (IsSelfAdjoint.all α)).eigenvalues) k =
-          α * TNLean.vectorPrefix
-            (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues) k := by
-        simp only [TNLean.vectorPrefix, Finset.mul_sum]
+          α * vectorPrefix
+            (decreasingSort (hA.add hB).isHermitian.eigenvalues) k := by
+        simp only [vectorPrefix, Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ ↦
           (hA.add hB).isHermitian.decreasingSort_eigenvalues_smul hα_nn i
-      have hsmul2 : TNLean.vectorPrefix
-          (TNLean.decreasingSort ((hHsA.add hHsB).smul (IsSelfAdjoint.all β)).eigenvalues) k =
-          β * TNLean.vectorPrefix (TNLean.decreasingSort (hHsA.add hHsB).eigenvalues) k := by
-        simp only [TNLean.vectorPrefix, Finset.mul_sum]
+      have hsmul2 : vectorPrefix
+          (decreasingSort ((hHsA.add hHsB).smul (IsSelfAdjoint.all β)).eigenvalues) k =
+          β * vectorPrefix (decreasingSort (hHsA.add hHsB).eigenvalues) k := by
+        simp only [vectorPrefix, Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ ↦
           (hHsA.add hHsB).decreasingSort_eigenvalues_smul hβ_nn i
       have htail_s := htail_case s hs_nn fun i hi ↦
-        TNLean.antitone_decreasingSort (hA.add hB).isHermitian.eigenvalues
+        antitone_decreasingSort (hA.add hB).isHermitian.eigenvalues
           (show (⟨k, hk_lt⟩ : Fin d) ≤ i from hi)
       have hcombine :
-          α * TNLean.vectorPrefix (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues) k +
-            β * TNLean.vectorPrefix
-              (TNLean.decreasingSort
+          α * vectorPrefix (decreasingSort (hA.add hB).isHermitian.eigenvalues) k +
+            β * vectorPrefix
+              (decreasingSort
                 (IsSelfAdjoint.cfc (f := htFn s) (a := A + B)).isHermitian.eigenvalues) k =
-          TNLean.vectorPrefix
-            (TNLean.decreasingSort
+          vectorPrefix
+            (decreasingSort
               (IsSelfAdjoint.cfc (f := htFn t) (a := A + B)).isHermitian.eigenvalues) k := by
-        simp only [TNLean.vectorPrefix, Finset.mul_sum, ← Finset.sum_add_distrib]
+        simp only [vectorPrefix, Finset.mul_sum, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun i hi ↦ ?_
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
         rw [(hA.add hB).isHermitian.decreasingSort_eigenvalues_cfc_monotone (htFn s) (hht_mono s) i,
           (hA.add hB).isHermitian.decreasingSort_eigenvalues_cfc_monotone (htFn t) (hht_mono t) i]
-        have hge : s ≤ TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i :=
-          TNLean.antitone_decreasingSort (hA.add hB).isHermitian.eigenvalues
+        have hge : s ≤ decreasingSort (hA.add hB).isHermitian.eigenvalues i :=
+          antitone_decreasingSort (hA.add hB).isHermitian.eigenvalues
             (show i ≤ ⟨k, hk_lt⟩ from hi.le)
         simp only [htFn, α, β, max_eq_left (sub_nonneg.mpr hge),
           max_eq_left (sub_nonneg.mpr (hts.le.trans hge))]
         field_simp; ring
-      calc TNLean.vectorPrefix (TNLean.decreasingSort (hHtA.add hHtB).eigenvalues) k
-          ≤ α * TNLean.vectorPrefix (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues) k +
-              β * TNLean.vectorPrefix (TNLean.decreasingSort (hHsA.add hHsB).eigenvalues) k := by
+      calc vectorPrefix (decreasingSort (hHtA.add hHtB).eigenvalues) k
+          ≤ α * vectorPrefix (decreasingSort (hA.add hB).isHermitian.eigenvalues) k +
+              β * vectorPrefix (decreasingSort (hHsA.add hHsB).eigenvalues) k := by
             rw [← hsmul1, ← hsmul2]; exact h1.trans h2
-        _ ≤ α * TNLean.vectorPrefix (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues) k +
-              β * TNLean.vectorPrefix
-                (TNLean.decreasingSort
+        _ ≤ α * vectorPrefix (decreasingSort (hA.add hB).isHermitian.eigenvalues) k +
+              β * vectorPrefix
+                (decreasingSort
                   (IsSelfAdjoint.cfc (f := htFn s) (a := A + B)).isHermitian.eigenvalues) k :=
             add_le_add le_rfl (mul_le_mul_of_nonneg_left htail_s hβ_nn)
-        _ = TNLean.vectorPrefix
-              (TNLean.decreasingSort
+        _ = vectorPrefix
+              (decreasingSort
                 (IsSelfAdjoint.cfc (f := htFn t) (a := A + B)).isHermitian.eigenvalues) k :=
             hcombine
 
 /-! ### Wolf Theorem 8.2(4): Kosem and Bourin--Uchiyama inequalities -/
-
-private lemma isHermitian_sum {ι : Type*} (s : Finset ι)
-    (f : ι → Matrix (Fin d) (Fin d) ℂ) (hf : ∀ i ∈ s, (f i).IsHermitian) :
-    (∑ i ∈ s, f i).IsHermitian := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a t hat ih =>
-    rw [Finset.sum_insert hat]
-    exact (hf a (Finset.mem_insert_self a t)).add
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
 private lemma cfc_eq_sum_smul {M : Matrix (Fin d) (Fin d) ℂ}
     {m : ℕ} (c : Fin m → ℝ) (g : Fin m → ℝ → ℝ) (f : ℝ → ℝ)
@@ -472,13 +462,13 @@ private lemma cfc_eq_sum_smul {M : Matrix (Fin d) (Fin d) ℂ}
 private lemma vectorPrefix_sum_smul_le {m : ℕ} (c : Fin m → ℝ) (hc : ∀ r, 0 ≤ c r)
     (X : Fin m → Matrix (Fin d) (Fin d) ℂ) (hX : ∀ r, (X r).IsHermitian)
     {k : ℕ} (hk : k ≤ d) :
-    TNLean.vectorPrefix
-        (TNLean.decreasingSort
-          (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+    vectorPrefix
+        (decreasingSort
+          (Matrix.isHermitian_sum Finset.univ fun r _ ↦
             (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k ≤
-      ∑ r : Fin m, c r * TNLean.vectorPrefix (TNLean.decreasingSort (hX r).eigenvalues) k := by
+      ∑ r : Fin m, c r * vectorPrefix (decreasingSort (hX r).eigenvalues) k := by
   obtain ⟨P, hP0, hP1, _, hPtr, hPeq⟩ :=
-    (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+    (Matrix.isHermitian_sum Finset.univ fun r _ ↦
       (hX r).smul (IsSelfAdjoint.all (c r))).exists_proj_re_trace_mul_eq_vectorPrefix hk
   rw [← hPeq, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
   refine Finset.sum_le_sum fun r _ ↦ ?_
@@ -542,11 +532,11 @@ theorem IsUnitarilyInvariantNorm.cfc_add_cfc_le_cfc_add_of_convexOn
   have hX (r : Fin m) : (X r).IsHermitian :=
     (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t r) 0) (a := A)).isHermitian.add
       (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t r) 0) (a := B)).isHermitian
-  have hLHS_eq : TNLean.vectorPrefix
-        (TNLean.decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k =
-      TNLean.vectorPrefix
-        (TNLean.decreasingSort
-          (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+  have hLHS_eq : vectorPrefix
+        (decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k =
+      vectorPrefix
+        (decreasingSort
+          (Matrix.isHermitian_sum Finset.univ fun r _ ↦
             (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k := by
     congr 3
   rw [hLHS_eq]
@@ -554,38 +544,38 @@ theorem IsUnitarilyInvariantNorm.cfc_add_cfc_le_cfc_add_of_convexOn
     hf_conv.monotoneOn_of_nonneg_zero hf_nn hf0 (le_max_right a 0) (le_max_right b 0)
       (max_le_max_right 0 hab)
   have hfAB_eig (i : Fin d) :
-      TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues i =
-        f (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) := by
+      decreasingSort hfAB_psd.isHermitian.eigenvalues i =
+        f (decreasingSort (hA.add hB).isHermitian.eigenvalues i) := by
     have hcfc_eq : cfc f (A + B) = cfc (fun x : ℝ ↦ f (max x 0)) (A + B) :=
       cfc_congr fun x hx ↦ by rw [max_eq_left (spectrum_nonneg_of_nonneg (hA.add hB).nonneg hx)]
     have h1 := (hA.add hB).isHermitian.decreasingSort_eigenvalues_cfc_monotone
       (fun x : ℝ ↦ f (max x 0)) hf_ext_mono i
-    have h2 : TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues i =
-        TNLean.decreasingSort
+    have h2 : decreasingSort hfAB_psd.isHermitian.eigenvalues i =
+        decreasingSort
           (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ f (max x 0))
             (a := A + B)).isHermitian.eigenvalues i := by
       congr 2
     rw [h2, h1]
     exact congrArg f (max_eq_left ((hA.add hB).eigenvalues_nonneg _))
-  calc TNLean.vectorPrefix
-          (TNLean.decreasingSort
-            (isHermitian_sum Finset.univ (fun r ↦ c r • X r) fun r _ ↦
+  calc vectorPrefix
+          (decreasingSort
+            (Matrix.isHermitian_sum Finset.univ fun r _ ↦
               (hX r).smul (IsSelfAdjoint.all (c r))).eigenvalues) k
-      ≤ ∑ r : Fin m, c r * TNLean.vectorPrefix (TNLean.decreasingSort (hX r).eigenvalues) k :=
+      ≤ ∑ r : Fin m, c r * vectorPrefix (decreasingSort (hX r).eigenvalues) k :=
         vectorPrefix_sum_smul_le c hc X hX hk
-    _ ≤ ∑ r : Fin m, c r * TNLean.vectorPrefix
-          (TNLean.decreasingSort
+    _ ≤ ∑ r : Fin m, c r * vectorPrefix
+          (decreasingSort
             (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t r) 0)
               (a := A + B)).isHermitian.eigenvalues) k :=
         Finset.sum_le_sum fun r _ ↦
           mul_le_mul_of_nonneg_left (hA.vectorPrefix_cfc_hinge_add_le hB (ht r) hk) (hc r)
-    _ = TNLean.vectorPrefix (TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues) k := by
-        simp only [TNLean.vectorPrefix, Finset.mul_sum]
+    _ = vectorPrefix (decreasingSort hfAB_psd.isHermitian.eigenvalues) k := by
+        simp only [vectorPrefix, Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [hfAB_eig i]
-        have himem : TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i ∈ S := by
-          simp [TNLean.decreasingSort, S]
+        have himem : decreasingSort (hA.add hB).isHermitian.eigenvalues i ∈ S := by
+          simp [decreasingSort, S]
         rw [hf_rep _ himem]
         refine Finset.sum_congr rfl fun r _ ↦ ?_
         have hmono : Monotone (fun x : ℝ ↦ max (x - t r) 0) := fun a b hab ↦
@@ -646,14 +636,14 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
     hf_conc.monotoneOn_of_nonneg hf_nn (le_max_right a 0) (le_max_right b 0)
       (max_le_max_right 0 hab)
   have hfAB_eig (i : Fin d) :
-      TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues i =
-        f (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) := by
+      decreasingSort hfAB_psd.isHermitian.eigenvalues i =
+        f (decreasingSort (hA.add hB).isHermitian.eigenvalues i) := by
     have hcfc_eq : cfc f (A + B) = cfc (fun x : ℝ ↦ f (max x 0)) (A + B) :=
       cfc_congr fun x hx ↦ by rw [max_eq_left (spectrum_nonneg_of_nonneg (hA.add hB).nonneg hx)]
     have h1 := (hA.add hB).isHermitian.decreasingSort_eigenvalues_cfc_monotone
       (fun x : ℝ ↦ f (max x 0)) hf_ext_mono i
-    have h2 : TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues i =
-        TNLean.decreasingSort
+    have h2 : decreasingSort hfAB_psd.isHermitian.eigenvalues i =
+        decreasingSort
           (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ f (max x 0))
             (a := A + B)).isHermitian.eigenvalues i := by
       congr 2
@@ -678,12 +668,12 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
   obtain ⟨P, hP0, hP1, _, hPtr, hPeq⟩ :=
     (hA.add hB).isHermitian.exists_proj_re_trace_mul_eq_vectorPrefix hk
   have htop : (P * (cfc f A + cfc f B)).trace.re ≤
-      TNLean.vectorPrefix
-        (TNLean.decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k :=
+      vectorPrefix
+        (decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k :=
     (hfA_psd.add hfB_psd).isHermitian.re_trace_proj_mul_le_vectorPrefix hP0 hP1 hk hPtr
   have hcap_P (r : Fin m) :
       ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
-          min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) ≤
+          min (decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) ≤
         (P * (cfc (fun x : ℝ ↦ min x (t r)) A + cfc (fun x : ℝ ↦ min x (t r)) B)).trace.re := by
     rw [hcap_sub A hA (t r), hcap_sub B hB (t r)]
     have hrearr :
@@ -697,20 +687,20 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
         (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t r) 0) (a := B)).isHermitian
     have h1 := hH_ht.re_trace_proj_mul_le_vectorPrefix hP0 hP1 hk hPtr
     have h2 := hA.vectorPrefix_cfc_hinge_add_le hB (ht r) hk
-    have h3 : TNLean.vectorPrefix (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues) k -
-        TNLean.vectorPrefix
-          (TNLean.decreasingSort
+    have h3 : vectorPrefix (decreasingSort (hA.add hB).isHermitian.eigenvalues) k -
+        vectorPrefix
+          (decreasingSort
             (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max (x - t r) 0)
               (a := A + B)).isHermitian.eigenvalues) k =
         ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
-          min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) := by
-      simp only [TNLean.vectorPrefix, ← Finset.sum_sub_distrib]
+          min (decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) := by
+      simp only [vectorPrefix, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       have hmono : Monotone (fun x : ℝ ↦ max (x - t r) 0) := fun a b hab ↦
         max_le_max_right 0 (sub_le_sub_right hab (t r))
       rw [(hA.add hB).isHermitian.decreasingSort_eigenvalues_cfc_monotone
         (fun x : ℝ ↦ max (x - t r) 0) hmono i]
-      by_cases hle : TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i ≤ t r
+      by_cases hle : decreasingSort (hA.add hB).isHermitian.eigenvalues i ≤ t r
       · rw [max_eq_right (sub_nonpos.mpr hle), min_eq_left hle, sub_zero]
       · rw [max_eq_left (by linarith), min_eq_right (le_of_not_ge hle)]; ring
     linarith
@@ -748,21 +738,21 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
       simp
     exact_mod_cast hc
   have hf0_nn : 0 ≤ f 0 := hf_nn 0 le_rfl
-  calc TNLean.vectorPrefix (TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues) k
+  calc vectorPrefix (decreasingSort hfAB_psd.isHermitian.eigenvalues) k
       = (k : ℝ) * f 0 +
           ∑ r : Fin m, c r *
             ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
-              min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) := by
-        simp only [TNLean.vectorPrefix]
+              min (decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r) := by
+        simp only [vectorPrefix]
         have h1 : ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
-              TNLean.decreasingSort hfAB_psd.isHermitian.eigenvalues i =
+              decreasingSort hfAB_psd.isHermitian.eigenvalues i =
             ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < k),
               (f 0 + ∑ r : Fin m, c r *
-                min (TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r)) := by
+                min (decreasingSort (hA.add hB).isHermitian.eigenvalues i) (t r)) := by
           refine Finset.sum_congr rfl fun i _ ↦ ?_
           rw [hfAB_eig i]
-          have himem : TNLean.decreasingSort (hA.add hB).isHermitian.eigenvalues i ∈ S := by
-            simp [TNLean.decreasingSort, S]
+          have himem : decreasingSort (hA.add hB).isHermitian.eigenvalues i ∈ S := by
+            simp [decreasingSort, S]
           exact hf_rep _ himem
         rw [h1, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, hScard, Finset.sum_comm]
         congr 1
@@ -773,7 +763,7 @@ theorem IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn
         add_le_add (by nlinarith only [hf0_nn])
           (Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left (hcap_P r) (hc r))
     _ = (P * (cfc f A + cfc f B)).trace.re := hP_eval.symm
-    _ ≤ TNLean.vectorPrefix
-          (TNLean.decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k := htop
+    _ ≤ vectorPrefix
+          (decreasingSort (hfA_psd.add hfB_psd).isHermitian.eigenvalues) k := htop
 
 end Matrix

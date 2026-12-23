@@ -42,7 +42,7 @@ the Choi correspondence transports the conclusion back to the maps.
 * `Channel.exists_nonneg_forall_trace_map_eq_of_isCPMap_of_sum_eq_id` — the outcome
   probability `tr[T α ρ]` is a constant, the same for every `ρ` of unit trace.
 * `Instrument.exists_nonneg_forall_probability_eq_of_total_eq_id` — the same conclusion
-  for the instrument structure of `TNLean.Channel.POVM`.
+  for the instrument structure of `QICLean.Channel.POVM.Basic`.
 * `Matrix.sum_convex_measurement_le` — Wolf Theorem 8.9 (measurements and convex
   functions).
 

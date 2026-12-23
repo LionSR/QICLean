@@ -384,6 +384,6 @@ theorem isCompact_setOf_hasSchmidtNumberLE_trace_one (n : ℕ) :
       exact subset_convexHull_pureStates n hρ htr
     · exact convexHull_pureStates_subset n
   rw [heq]
-  exact TNLean.IsCompact.convexHull (isCompact_pureStates_hasSchmidtNumberLE n)
+  exact IsCompact.convexHull (isCompact_pureStates_hasSchmidtNumberLE n)
 
 end Matrix

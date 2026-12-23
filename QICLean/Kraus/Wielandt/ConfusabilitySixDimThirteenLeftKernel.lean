@@ -68,30 +68,6 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Rank-\(3\) annihilators, pairwise kernel intersections, and \(S_{11}\)--\(U'\) bound -/
 
-private lemma finrank_orth_rect_add_map_eq_nine {ι : Type*} (K : ι → Mat6)
-    {P' P : Mat6} (hP'h : P'ᴴ = P') (hP'3 : P'.rank = 3) (hPh : Pᴴ = P) (hP3 : P.rank = 3) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
-        LinearMap.range (rectTwoSidedMul P' P) : Submodule ℂ Mat6) +
-      Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' P)) = 9 := by
-  have hsum := finrank_map_add_finrank_inf_range_eq (conjKrausSpan K) P' P
-  dsimp only at hsum
-  rw [hPh, mulLeft_comp_mulRight_eq_rectTwoSidedMul P P',
-    mulLeft_comp_mulRight_eq_rectTwoSidedMul P' P, hP'3, hP3] at hsum
-  have hconj : Module.finrank ℂ ((conjKrausSpan K).map (rectTwoSidedMul P P')) =
-      Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' P)) :=
-    finrank_eq_of_conjTranspose_iff
-      (fun N hN ↦ by
-        rcases hN with ⟨A, hA, rfl⟩
-        exact ⟨Aᴴ, (mem_conjKrausSpan_iff K Aᴴ).mpr (by simpa using hA), by
-          change P * Aᴴ * P' = (P' * A * P)ᴴ
-          simp [conjTranspose_mul, hP'h, hPh, mul_assoc]⟩)
-      (fun M hM ↦ by
-        rcases hM with ⟨B, hB, rfl⟩
-        exact ⟨Bᴴ, (mem_conjKrausSpan_iff K B).mp hB, by
-          change P' * Bᴴ * P = (P * B * P')ᴴ
-          simp [conjTranspose_mul, hP'h, hPh, mul_assoc]⟩)
-  omega
-
 /-- **Rank-\(3\) annihilator existence at \(D = 6, \dim W \ge 13\) (without trace preservation).**
 For every positivity-improving Kraus family \(K\) on \(M_6(\mathbb{C})\) with
 \(\dim_{\mathbb{C}} S(K)^\perp \ge 13\) and every rank-\(3\) operator \(B \in S_1(K)\), there
@@ -483,7 +459,7 @@ private theorem leftKernel_compression_of_nonzero
     hP'h hP'idem hCran.symm
   change Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' PC)) + Module.finrank ℂ U'C ≤ 9
     at hle9
-  have hsum9 := finrank_orth_rect_add_map_eq_nine K hP'h hP'3 hPCh hPC3
+  have hsum9 := finrank_orth_inf_range_rectTwoSidedMul_eq K hP'h hP'3 hPCh hPC3
   change Module.finrank ℂ (V ⊓ LinearMap.range (rectTwoSidedMul P' PC) : Submodule ℂ Mat6) +
     Module.finrank ℂ ((wordSpan K 1).map (rectTwoSidedMul P' PC)) = 9 at hsum9
   have hle4 : Module.finrank ℂ

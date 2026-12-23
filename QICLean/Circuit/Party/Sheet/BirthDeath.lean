@@ -109,7 +109,7 @@ variable {S : Sheet ι P} {T : Finset ι} {P₀ Q : P}
 omit [Fintype P] in
 /-- In a birth, a party other than `P∘` and `Q∘` has after the birth the basis it has in the
 system with a fresh pair of factors added at `Q∘` and `P∘`. -/
-private theorem birth_system_eq (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀) {r : P}
+theorem birth_system_eq (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀) {r : P}
     (hrQ : r ≠ Q) (hrP : r ≠ P₀) :
     (S.changeOwner T Q).system q r =
       addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)

@@ -51,7 +51,7 @@ theorem of_tendsto
     (hlim : ∀ X, Tendsto (fun i : ℕ ↦ E i X) atTop (𝓝 (S X))) :
     IsPositiveMap S := by
   intro X hX
-  exact Matrix.posSemidef_is_closed.mem_of_tendsto (hlim X)
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto (hlim X)
     (Filter.Eventually.of_forall fun i ↦ hE i X hX)
 
 end IsPositiveMap
@@ -141,7 +141,7 @@ theorem of_tendsto
     (hlim : ∀ X, Tendsto (fun i : ℕ ↦ E i X) atTop (𝓝 (S X))) :
     IsSchwarzMap S := by
   intro A
-  exact Matrix.posSemidef_is_closed.mem_of_tendsto
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto
     ((hlim (Aᴴ * A)).sub ((hlim Aᴴ).mul (hlim A)))
     (Filter.Eventually.of_forall fun i ↦ hE i A)
 

@@ -68,7 +68,7 @@ theorem exists_isIsometry_mul_eq_of_conjTranspose_mul_eq
       hGram])
   refine ⟨(U : Matrix m m ℂ) * E, ?_, by rw [hU, Matrix.mul_assoc]⟩
   have hUU : (U : Matrix m m ℂ)ᴴ * U = 1 := by
-    rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.1 U.2
+    rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.1 U.property
   unfold IsIsometry
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (U : Matrix m m ℂ)ᴴ, hUU,
     Matrix.one_mul, hE]

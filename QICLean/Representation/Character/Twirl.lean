@@ -59,9 +59,7 @@ variable {G : Type u} [Group G] [Fintype G]
 variable {V : Type v} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
 variable (ρ : Representation ℂ G V)
 
-/-- The order of a finite group is invertible in `ℂ`. -/
-noncomputable local instance invertibleFintypeCardComplex' : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.2 Fintype.card_pos.ne')
+attribute [local instance] invertibleFintypeCardComplex
 
 omit [FiniteDimensional ℂ V] in
 /-- The character projector of a class function commutes with the representation:
@@ -144,7 +142,7 @@ theorem averageMap_linHom_rep (g : G) :
     averageMap_linHom_apply, LinearMap.smul_apply, LinearMap.sum_apply]
   have hsum : ∑ h, (ρ h ∘ₗ ρ g ∘ₗ ρ h⁻¹) v = ∑ h, ρ (h * g * h⁻¹) v := by
     refine Finset.sum_congr rfl fun h _ => ?_
-    simp only [LinearMap.comp_apply, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.comp_apply, map_mul, mul_apply_eq_comp]
   rw [hsum, sum_rep_conj_apply_of_mem ρ S g hv, smul_smul]
   congr 1
   have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_pos.ne'
@@ -156,22 +154,22 @@ lines 1240–1255. The isotypic projectors `P_χ` of the irreducible characters 
 linearly independent. The source concludes `μ_i = 0` from `∑_i μ_i Π_i = 0`; here the sum is
 evaluated on a nonzero vector of an irreducible subrepresentation with character `χ`. -/
 theorem linearIndependent_charProjector :
-    LinearIndependent ℂ fun χ : irreducibleCharacterFinset ρ => charProjector ρ χ.1 := by
+    LinearIndependent ℂ fun χ : irreducibleCharacterFinset ρ => charProjector ρ χ.val := by
   classical
   rw [Fintype.linearIndependent_iff]
   intro μ hμ χ
-  obtain ⟨S, hS, hSχ⟩ := (mem_irreducibleCharacterFinset ρ).1 χ.2
+  obtain ⟨S, hS, hSχ⟩ := (mem_irreducibleCharacterFinset ρ).1 χ.property
   have := nontrivial_of_isIrreducible S.toRepresentation
   obtain ⟨w, hw⟩ := exists_ne (0 : S.toSubmodule)
-  have hterm : ∀ χ' : irreducibleCharacterFinset ρ, (μ χ' • charProjector ρ χ'.1) (w : V) =
+  have hterm : ∀ χ' : irreducibleCharacterFinset ρ, (μ χ' • charProjector ρ χ'.val) (w : V) =
       if χ' = χ then μ χ' • (w : V) else 0 := by
     intro χ'
-    obtain ⟨S', hS', hS'χ⟩ := (mem_irreducibleCharacterFinset ρ).1 χ'.2
-    rw [LinearMap.smul_apply, ← hS'χ, charProjector_apply_of_mem ρ S'.toRepresentation S w.2,
+    obtain ⟨S', hS', hS'χ⟩ := (mem_irreducibleCharacterFinset ρ).1 χ'.property
+    rw [LinearMap.smul_apply, ← hS'χ, charProjector_apply_of_mem ρ S'.toRepresentation S w.property,
       hS'χ, hSχ]
     by_cases h : χ' = χ
     · simp [h]
-    · have h' : ¬ χ.1 = χ'.1 := fun h' => h (Subtype.ext h'.symm)
+    · have h' : ¬ χ.val = χ'.val := fun h' => h (Subtype.ext h'.symm)
       simp [h, h']
   have h0 := LinearMap.congr_fun hμ (w : V)
   rw [LinearMap.sum_apply, Finset.sum_congr rfl fun χ' _ => hterm χ', Finset.sum_ite_eq'] at h0

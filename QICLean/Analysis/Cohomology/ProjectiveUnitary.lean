@@ -435,7 +435,7 @@ theorem ProjectiveRepresentation.exists_local_continuous_unitary_compression
   have hJ : Continuous fun t : S => Matrix.polarIso (P t * J₀) :=
     continuousOn_iff_continuous_domRestrict.mp hcont
   have h := (hJ.matrix_conjTranspose.matrix_mul
-    ((hρ g).comp continuous_subtype_val)).matrix_mul hJ
+    ((hρ g).comp continuous_subtypeVal)).matrix_mul hJ
   exact h.congr (fun t => (hσ t g).symm)
 
 /-- A continuous projective matrix family of positive fixed dimension has
@@ -490,36 +490,5 @@ def conjugate (ρ : ProjectiveRepresentation (D := D) ω) (Y : GL (Fin D) ℂ) :
       _ = _ := by rw [ρ.map_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 end ProjectiveRepresentation
-
-end
-
-section
-
-open scoped Matrix Matrix.Norms.L2Operator ScalarCohomology
-
-/-- A factor system of a unitary projective representation has unit modulus.
-Source: arXiv:1010.3732, Section II.F.2, lines 886--896, the unitary virtual
-representations in the fixed-point symmetry. -/
-theorem ProjectiveRepresentation.norm_factorSystem
-    {G : Type} [Group G] {D : ℕ} [NeZero D] {ω : ScalarCocycle G}
-    (ρ : ProjectiveRepresentation (D := D) ω)
-    (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (g h : G) : ‖(ω (g, h) : ℂ)‖ = 1 := by
-  have hp := CStarRing.norm_of_mem_unitary
-    ((Matrix.unitaryGroup (Fin D) ℂ).mul_mem (hρ g) (hρ h))
-  rwa [ρ.map_mul, norm_smul, CStarRing.norm_of_mem_unitary (hρ (g * h)),
-    mul_one] at hp
-
-/-- The factor system of a unitary virtual action equals its pointwise unit
-phase. Source: arXiv:1010.3732, Section II.F.2, lines 886--896. -/
-theorem ProjectiveRepresentation.circlePhaseInclusion_eq
-    {G : Type} [Group G] {D : ℕ} [NeZero D] {ω : ScalarCocycle G}
-    (ρ : ProjectiveRepresentation (D := D) ω)
-    (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ) :
-    ω.circlePhaseInclusion = ω := by
-  funext ⟨g, h⟩
-  apply Units.ext
-  change (ω (g, h) : ℂ) / ‖(ω (g, h) : ℂ)‖ = (ω (g, h) : ℂ)
-  simp only [ρ.norm_factorSystem hρ, Complex.ofReal_one, div_one]
 
 end

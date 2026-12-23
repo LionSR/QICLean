@@ -55,7 +55,7 @@ lemma softTruncation_eq_sum_heat (t : ℝ) (m : ℕ) (x : ℝ) :
     rw [one_sub_pow_eq_sum _ (Nat.succ_le_of_lt (mem_range.mp hj)), sum_div]
     apply sum_congr rfl
     intro a _ha
-    rw [← exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     have hexp : (a : ℝ) * (-(x / t)) = -((a : ℝ) * x / t) := by ring
     rw [hexp]
     ring

@@ -45,15 +45,16 @@ theorem rank_eq_one_of_pos_of_mul_self_eq_self [Nonempty n]
     {P : Matrix n n ℝ} (hP : ∀ i j, 0 < P i j) (hidem : P * P = P) :
     P.rank = 1 := by
   classical
-  let f : (n → ℝ) →ₗ[ℝ] (n → ℝ) := Matrix.toLin' P
+  let f : (n → ℝ) →ₗ[ℝ] (n → ℝ) := P.mulVecLin
   let u : n → ℝ := f 1
   have hu_pos (i : n) : 0 < u i := by
-    simp only [u, f, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Pi.one_apply,
+    simp only [u, f, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
+      Pi.one_apply,
       mul_one]
     exact Finset.sum_pos (fun j _ ↦ hP i j) Finset.univ_nonempty
   have hf : f ∘ₗ f = f := by
-    change Matrix.toLin' P ∘ₗ Matrix.toLin' P = Matrix.toLin' P
-    rw [← Matrix.toLin'_mul, hidem]
+    change P.mulVecLin ∘ₗ P.mulVecLin = P.mulVecLin
+    rw [← Matrix.mulVecLin_mul, hidem]
   have hu_fix : f u = u := by
     simpa only [u, LinearMap.comp_apply] using LinearMap.congr_fun hf 1
   have hfixed (x : n → ℝ) (hx : f x = x) : ∃ c : ℝ, c • u = x := by
@@ -73,7 +74,8 @@ theorem rank_eq_one_of_pos_of_mul_self_eq_self [Nonempty n]
     have hsum : ∑ j, P k j * y j = 0 := by
       have hky := congrFun hy_fix k
       rw [hyk] at hky
-      simpa only [f, Matrix.toLin'_apply, Matrix.mulVec, dotProduct] using hky
+      simpa only [f, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct]
+        using hky
     have hy_zero : y = 0 := by
       funext i
       have hterm : P k i * y i = 0 := congrFun
@@ -91,10 +93,10 @@ theorem rank_eq_one_of_pos_of_mul_self_eq_self [Nonempty n]
   have hrank_le : Module.finrank ℝ (LinearMap.range f) ≤ 1 := by
     refine finrank_le_one ⟨u, hu_mem⟩ fun x ↦ ?_
     rcases x.property with ⟨z, hz⟩
-    have hx : f x.1 = x.1 := by
+    have hx : f x.val = x.val := by
       rw [← hz]
       exact LinearMap.congr_fun hf z
-    obtain ⟨c, hc⟩ := hfixed x.1 hx
+    obtain ⟨c, hc⟩ := hfixed x.val hx
     refine ⟨c, Subtype.ext ?_⟩
     exact hc
   have hrank_pos : 0 < Module.finrank ℝ (LinearMap.range f) := by
@@ -106,7 +108,7 @@ theorem rank_eq_one_of_pos_of_mul_self_eq_self [Nonempty n]
   have hrange : Module.finrank ℝ (LinearMap.range f) = 1 := by omega
   rw [Matrix.rank_eq_finrank_range_toLin P (Pi.basisFun ℝ n) (Pi.basisFun ℝ n),
     Matrix.toLin_eq_toLin']
-  simpa only [f] using hrange
+  exact hrange
 
 /-- Multiplication by a positive scalar preserves primitivity. -/
 theorem IsPrimitive.smul_of_pos [DecidableEq n]
@@ -165,17 +167,17 @@ theorem IsPrimitive.exists_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three
     rw [← pow_add]
     exact pow_eq_pow_two_of_pow_two_eq_pow_three h 4 (by omega)
   have hrank := hT.rank_pow_two_eq_one_of_pow_two_eq_pow_three h
-  let f : (n → ℝ) →ₗ[ℝ] (n → ℝ) := Matrix.toLin' (T ^ 2)
+  let f : (n → ℝ) →ₗ[ℝ] (n → ℝ) := (T ^ 2).mulVecLin
   have hf : IsIdempotentElem f := by
-    change Matrix.toLin' (T ^ 2) ∘ₗ Matrix.toLin' (T ^ 2) = Matrix.toLin' (T ^ 2)
-    rw [← Matrix.toLin'_mul, hsq_idem]
+    change (T ^ 2).mulVecLin ∘ₗ (T ^ 2).mulVecLin = (T ^ 2).mulVecLin
+    rw [← Matrix.mulVecLin_mul, hsq_idem]
   have hrange : Module.finrank ℝ (LinearMap.range f) = 1 := by
     rw [Matrix.rank_eq_finrank_range_toLin (T ^ 2)
       (Pi.basisFun ℝ n) (Pi.basisFun ℝ n), Matrix.toLin_eq_toLin'] at hrank
     exact hrank
   have htrace : Matrix.trace (T ^ 2) = 1 := by
     have hproj := (LinearMap.isProj_range_iff_isIdempotentElem f).2 hf |>.trace
-    rw [Matrix.trace_toLin'_eq] at hproj
+    rw [Matrix.trace_mulVecLin_eq] at hproj
     rw [hrange] at hproj
     exact_mod_cast hproj
   obtain ⟨a, b, hab⟩ :=

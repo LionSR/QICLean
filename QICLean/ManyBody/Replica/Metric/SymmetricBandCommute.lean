@@ -25,11 +25,9 @@ system dimension.
 
 It also contains the following results.
 
-* `TensorPower.replicaBandLabelPreservationConfigDecidableEq`,
-  `TensorPower.replicaMetric_normalized_symProj_bandProduct_mem_original_labels`: original labels
+* `TensorPower.replicaMetric_normalized_symProj_bandProduct_mem_original_labels`: original labels
   after the common band-product mean.
-* `TensorPower.replicaSymmetricMeanTreeProduct_decidableEqConfig`,
-  `TensorPower.replicaMetric_symProj_meanTree_eq_product`: the common-tree product in fixed
+* `TensorPower.replicaMetric_symProj_meanTree_eq_product`: the common-tree product in fixed
   symmetric coordinates.
 
 ## References
@@ -54,9 +52,6 @@ variable {F : Type*} [Fintype F] [DecidableEq F]
 variable (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
 variable {J : Type*}
-
-local instance replicaSymmetricBandCommuteConfigDecidableEq (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual original band factors have positive definite compressions
 in any fixed isometric coordinates on the simultaneous symmetric space.
@@ -160,9 +155,6 @@ variable {F : Type*} [Fintype F] [DecidableEq F]
 variable (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)] {J : Type*}
 
-local instance replicaSymmetricMeanTreeProduct_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- For the original nested regional metrics, compression of an ordered
 leaf product equals the product of the actual band compressions, and
 the same weighted tree commutes with this product. No product identity
@@ -230,9 +222,6 @@ namespace TensorPower
 variable {F : Type*} [Fintype F] [DecidableEq F]
 variable (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaBandLabelPreservationConfigDecidableEq (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The normalized inverse power of the actual common-tree band product
 retains each original single-site label. The geometric hypotheses are the

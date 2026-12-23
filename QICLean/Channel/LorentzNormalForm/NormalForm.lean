@@ -168,12 +168,12 @@ scalar partial-trace identities are exactly the two clauses of
 theorem exists_normal_form_generic_rect [NeZero d₁] [NeZero d₂]
     (T : Matrix (Fin d₁) (Fin d₁) ℂ →ₗ[ℂ] Matrix (Fin d₂) (Fin d₂) ℂ)
     (_hCP : IsCPMap T)
-    (_hFullRank : (ChoiRectangular.choiMatrix T).PosDef) :
+    (hFullRank : (ChoiRectangular.choiMatrix T).PosDef) :
     ∃ (Φ₁ : SLFiltering d₁) (Φ₂ : SLFiltering d₂),
       DoublyStochasticRect (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) := by
   classical
   obtain ⟨S₁, S₂, hS₁det, hS₂det, _, hτN₁, hτN₂⟩ :=
-    exists_normal_form_generic_tau _hFullRank
+    exists_normal_form_generic_tau hFullRank
   let Φ₁ : SLFiltering d₁ :=
     { S := S₁ᵀ
       det_eq_one := by rw [Matrix.det_transpose, hS₁det]
@@ -260,7 +260,7 @@ in `docs/paper-gaps/wolf_prop28_square_case.tex`. -/
 theorem exists_normal_form_generic
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (_hCP : IsCPMap T)
-    (_hFullRank : (choiMatrix T).PosDef) :
+    (hFullRank : (choiMatrix T).PosDef) :
     ∃ (Φ₁ Φ₂ : SLFiltering D),
       DoublyStochasticRect (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) := by
   rcases Nat.eq_zero_or_pos D with hD0 | hDpos
@@ -268,7 +268,7 @@ theorem exists_normal_form_generic
     exact ⟨SLFiltering.id 0, SLFiltering.id 0,
       ⟨0, Subsingleton.elim _ _⟩, ⟨0, Subsingleton.elim _ _⟩⟩
   have : NeZero D := ⟨hDpos.ne'⟩
-  exact exists_normal_form_generic_rect T _hCP _hFullRank
+  exact exists_normal_form_generic_rect T _hCP hFullRank
 
 end GenericNormalForm
 

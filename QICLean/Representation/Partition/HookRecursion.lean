@@ -216,7 +216,7 @@ theorem sum_prod_add_one_div {t : Fin q → ℝ} (ht : Function.Injective t) (i�
   have hcard : #(univ.erase i₀) = q - 1 := by simp
   have hdeg : P.degree < #(univ : Finset (Fin q)) := by
     rw [Lagrange.degree_nodal, hcard, card_univ, Fintype.card_fin]
-    have := i₀.2
+    have := i₀.isLt
     exact_mod_cast (by omega : q - 1 < q)
   have hL := Lagrange.coeff_eq_sum (s := univ) (v := t) (fun _ _ _ _ h => ht h) hdeg
   rw [card_univ, Fintype.card_fin] at hL
@@ -229,12 +229,6 @@ theorem sum_prod_add_one_div {t : Fin q → ℝ} (ht : Function.Injective t) (i�
   congr 1
   refine prod_congr rfl fun j _ => ?_
   ring
-
-/-- The dimension formula vanishes when two shifted parts coincide. -/
-theorem hookFormula_eq_zero_of_shiftedPart_eq (p : Fin q → ℕ) {a b : Fin q} (hab : a < b)
-    (h : shiftedPart p a = shiftedPart p b) : hookFormula p = 0 := by
-  rw [hookFormula, prod_eq_zero (i := (a, b)) (by simp [rowPairs, hab]) (by simp [h])]
-  simp
 
 theorem hookFormula_eq_vand (p : Fin q → ℕ) :
     hookFormula p = (∑ i, p i).factorial * vand (fun j => (shiftedPart p j : ℝ)) /
@@ -466,7 +460,7 @@ theorem sum_hookFormula_add {p : Fin q → ℕ} (hp : Antitone p) {i₀ : Fin q}
 theorem shiftedPart_snoc_castSucc (p : Fin q → ℕ) (a : Fin q) :
     shiftedPart (Fin.snoc p 0 : Fin (q + 1) → ℕ) (Fin.castSucc a) = shiftedPart p a + 1 := by
   simp only [shiftedPart, Fin.snoc_castSucc, Fin.val_castSucc]
-  have := a.2
+  have := a.isLt
   omega
 
 theorem shiftedPart_snoc_last (p : Fin q → ℕ) :

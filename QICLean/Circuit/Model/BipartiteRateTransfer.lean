@@ -11,9 +11,9 @@ import QICLean.Circuit.Model.FlagSelectionCircuit
 /-!
 # Parallel finite-round LOCC distillation rate transfer
 
-This module builds reusable bipartite finite-round LOCC combinators
-(`discardRightBipartiteCircuit`, `keepPrefixCopiesCircuit`) and proves parallel
-rate transfer under `IsBipartiteFiniteRoundLOCC`:
+This module builds the finite-round LOCC circuit `keepPrefixCopiesCircuit`, which
+keeps some of the copies of a state, and proves parallel rate transfer under
+`IsBipartiteFiniteRoundLOCC`:
 
 * `QuantumCircuit.isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC`
   — rate `0` is achievable for every unit-trace bipartite state under
@@ -31,8 +31,6 @@ rate transfer under `IsBipartiteFiniteRoundLOCC`:
 
 ## Main definitions
 
-* `QuantumCircuit.discardRightBipartiteCircuit` — trace-preserving local
-  partial-trace circuit discarding right-hand registers `C` and `D`.
 * `QuantumCircuit.splitAddCopiesEquiv` — equivalence splitting `Fin (k + rem) → X`
   into `(Fin k → X) × (Fin rem → X)`.
 * `QuantumCircuit.keepPrefixCopiesCircuit` — finite-round LOCC circuit keeping
@@ -40,12 +38,10 @@ rate transfer under `IsBipartiteFiniteRoundLOCC`:
 
 ## Main results
 
-* `QuantumCircuit.forall_isTP_discardRightBipartiteCircuit`,
-  `QuantumCircuit.toSeparableOperation_map_discardRightBipartiteCircuit`,
+* `QuantumCircuit.toSeparableOperation_map_discardRightBipartiteCircuit`,
   `QuantumCircuit.forall_isTP_keepPrefixCopiesCircuit`,
-  `QuantumCircuit.toSeparableOperation_map_keepPrefixCopiesCircuit`,
-  `QuantumCircuit.toSeparableOperation_map_bipartiteTensorRight` — trace
-  preservation and channel identities for bipartite copy-management circuits.
+  `QuantumCircuit.toSeparableOperation_map_keepPrefixCopiesCircuit` — trace
+  preservation and channel identities for the circuits discarding registers or copies.
 * `QuantumCircuit.isAchievableDistillationRate_zero_isBipartiteFiniteRoundLOCC`,
   `QuantumCircuit.isAchievableDistillationRate_bipartiteTensor_of_lt_add`,
   `QuantumCircuit.add_le_distillableEntanglement_bipartiteTensor` — general
@@ -61,38 +57,6 @@ open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal
 namespace QuantumCircuit
 
 section CopyCombinators
-
-/-- Trace-preserving local partial-trace circuit discarding the right-hand registers `C` and `D`. -/
-def discardRightBipartiteCircuit (A B C D : Type)
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
-    Circuit (Geometry.sites Bool) KrausGate
-      (bipartiteBasis (A × C) (B × D)) (bipartiteBasis A B) :=
-  Circuit.ofLayer (bipartiteOnsiteLayer (KrausFamily.traceRight A C) (KrausFamily.traceRight B D))
-
-theorem forall_isTP_discardRightBipartiteCircuit (A B C D : Type)
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
-    (discardRightBipartiteCircuit A B C D).Forall KrausGate.ev KrausFamily.IsTP :=
-  ⟨forall_isTP_bipartiteOnsiteLayer KrausFamily.isTP_traceRight KrausFamily.isTP_traceRight,
-    fun _ ↦ trivial⟩
-
-theorem toSeparableOperation_map_discardRightBipartiteCircuit {A B C D : Type}
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
-    (σ : Matrix (A × B) (A × B) ℂ) (τ : Matrix (C × D) (C × D) ℂ) :
-    ((discardRightBipartiteCircuit A B C D).toSeparableOperation KrausGate.ev).map
-        (bipartiteTensor σ τ) = τ.trace • σ := by
-  rw [discardRightBipartiteCircuit, toSeparableOperation_map_bipartiteOnsiteLayer]
-  ext ⟨a, b⟩ ⟨a', b'⟩
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace, Matrix.diag,
-    Fintype.sum_prod_type, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-  rw [Matrix.kronecker_singleCol_sandwich_apply _ _ (fun x ↦ (x, c)) (fun y ↦ (y, d))
-    (fun _ ↦ 1) (fun _ ↦ 1)
-    (fun x p ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])
-    (fun y q ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])]
-  simp [bipartiteTensor_apply]; ring
 
 /-- Equivalence splitting `Fin (k + rem) → X` into prefix and suffix copy tuples. -/
 def splitAddCopiesEquiv (k rem : ℕ) (X : Type) :
@@ -170,37 +134,6 @@ theorem toSeparableOperation_map_keepPrefixCopiesCircuit {A B : Type}
   rw [hcast, toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_splitAdd,
     toSeparableOperation_map_discardRightBipartiteCircuit, trace_bipartiteCopies_eq_one _ hρtr,
     one_smul]
-
-/-- Channel action of `bipartiteTensorRight c C D` on a party-grouped tensor product. -/
-theorem toSeparableOperation_map_bipartiteTensorRight {A B Aout Bout C D : Type}
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
-    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
-    (c : Circuit (Geometry.sites Bool) KrausGate
-      (bipartiteBasis A B) (bipartiteBasis Aout Bout))
-    (ρ : Matrix (A × B) (A × B) ℂ) (σ : Matrix (C × D) (C × D) ℂ) :
-    ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).map (bipartiteTensor ρ σ) =
-      bipartiteTensor ((c.toSeparableOperation KrausGate.ev).map ρ) σ := by
-  rw [SeparableOperation.map_apply]
-  have hsum :
-      (∑ r : ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).Index,
-        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).left r ⊗ₖ
-          ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).right r) *
-          bipartiteTensor ρ σ *
-        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).left r ⊗ₖ
-          ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).right r)ᴴ) =
-      ∑ r : (bipartiteTensorRight c C D).Index,
-        bipartiteTensor
-          ((c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) false ⊗ₖ
-            c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) true) * ρ *
-          (c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) false ⊗ₖ
-            c.partyKraus KrausGate.ev ((bipartiteTensorRightIndexEquiv c C D) r) true)ᴴ) σ :=
-    Finset.sum_congr rfl fun r _ ↦ branchMap_bipartiteTensorRight c r ρ σ
-  rw [hsum, ← (bipartiteTensorRightIndexEquiv c C D).symm.sum_comp]
-  simp only [Equiv.apply_symm_apply]
-  ext ⟨⟨a', c'⟩, ⟨b', d'⟩⟩ ⟨⟨a'', c''⟩, ⟨b'', d''⟩⟩
-  simp only [Matrix.sum_apply, bipartiteTensor_apply, SeparableOperation.map_apply, Finset.sum_mul]
-  rfl
 
 end CopyCombinators
 

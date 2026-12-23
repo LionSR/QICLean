@@ -230,31 +230,6 @@ theorem classLe_isSeparableTPChannel_isSeparableTPChannelClosure :
     ClassLe IsSeparableTPChannel IsSeparableTPChannelClosure :=
   classLe_closureClass IsSeparableTPChannel
 
-/-- Closure preserves the trace-preserving property of a protocol class. -/
-theorem isTracePreservingClass_closureClass {P : BipartiteProtocolClass}
-    (hP : IsTracePreservingClass P) :
-    IsTracePreservingClass (ClosureClass P) := by
-  intro A B Aout Bout _ _ _ _ _ _ _ _ Φ ⟨Ψ, hPm, htend⟩ X
-  have htr_cont : Continuous (Matrix.trace :
-      Matrix (Aout × Bout) (Aout × Bout) ℂ → ℂ) := by
-    change Continuous fun M : Matrix (Aout × Bout) (Aout × Bout) ℂ ↦ ∑ p, M p p
-    fun_prop
-  have h1 : Tendsto (fun m ↦ (Ψ m X).trace) atTop (𝓝 (Φ X).trace) :=
-    (htr_cont.tendsto _).comp (htend X)
-  have h2 : Tendsto (fun m ↦ (Ψ m X).trace) atTop (𝓝 X.trace) := by
-    simp_rw [fun m ↦ hP (hPm m) X]
-    exact tendsto_const_nhds
-  exact tendsto_nhds_unique h1 h2
-
-theorem isTracePreservingClass_isSeparableTPChannelClosure :
-    IsTracePreservingClass IsSeparableTPChannelClosure :=
-  isTracePreservingClass_closureClass isTracePreservingClass_isSeparableTPChannel
-
-theorem isTracePreservingClass_isBipartiteLOCCClosure :
-    IsTracePreservingClass IsBipartiteLOCCClosure :=
-  isTracePreservingClass_isSeparableTPChannelClosure.of_classLe
-    classLe_isBipartiteLOCCClosure_isSeparableTPChannelClosure
-
 /-! ### Finite-blocklength error, achievable distillation rates, and `E_D^P(ρ)` -/
 
 section DistillationDefs
@@ -270,22 +245,6 @@ noncomputable def minDistillationError (P : BipartiteProtocolClass)
       (Fin k → Fin 2) (Fin k → Fin 2),
     P Φ ∧ e = ENNReal.ofReal
       (Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k))}
-
-theorem minDistillationError_eq_top_of_empty (P : BipartiteProtocolClass)
-    (ρ : Matrix (A × B) (A × B) ℂ) (n k : ℕ)
-    (hempty : ∀ Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B)
-      (Fin k → Fin 2) (Fin k → Fin 2), ¬ P Φ) :
-    minDistillationError P ρ n k = ⊤ := by
-  unfold minDistillationError
-  have hset : {e : ℝ≥0∞ | ∃ Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B)
-      (Fin k → Fin 2) (Fin k → Fin 2),
-      P Φ ∧ e = ENNReal.ofReal
-        (Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k))} = ∅ := by
-    ext e
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_exists, not_and]
-    intro Φ hP
-    exact (hempty Φ hP).elim
-  rw [hset, sInf_empty]
 
 theorem minDistillationError_le_of_mem (P : BipartiteProtocolClass)
     (ρ : Matrix (A × B) (A × B) ℂ) {n k : ℕ}

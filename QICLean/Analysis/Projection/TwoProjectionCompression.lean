@@ -47,7 +47,6 @@ theorem isFriedrichsBound_of_norm_starProjection_comp_sub_inf_starProjection_le
     (hDefect : ‖U.starProjection ∘L V.starProjection -
       (U ⊓ V).starProjection‖ ≤ η) :
     IsFriedrichsBound U V η := by
-  have hη : 0 ≤ η := (norm_nonneg _).trans hDefect
   intro x hxU _ y hyV hyInter
   have hyVproj : V.starProjection y = y := V.starProjection_eq_self_iff.mpr hyV
   have hyInterProj : (U ⊓ V).starProjection y = 0 :=

@@ -101,9 +101,6 @@ theorem groupAlgebraRep_pieriElem (μ : IrrepLabel (Equiv.Perm (Fin m))) :
 def sliceR (z : Fin r → Fin q) (w : (Fin (m + r) → Fin q) → ℂ) : (Fin m → Fin q) → ℂ :=
   fun x => w (Fin.append x z)
 
-theorem sliceR_add (z : Fin r → Fin q) (w w' : (Fin (m + r) → Fin q) → ℂ) :
-    sliceR z (w + w') = sliceR z w + sliceR z w' := rfl
-
 theorem sliceR_smul (z : Fin r → Fin q) (c : ℂ) (w : (Fin (m + r) → Fin q) → ℂ) :
     sliceR z (c • w) = c • sliceR z w := rfl
 
@@ -370,21 +367,22 @@ theorem finrank_hwSpace_pieri_le_one (μ : IrrepLabel (Equiv.Perm (Fin m)))
     intro w hw
     by_contra hne
     have hne' : (w : (Fin (m + r) → Fin q) → ℂ) ≠ 0 := fun h => hne (Subtype.ext h)
-    obtain ⟨z, hz, hν', hzw⟩ := key w w.2 hne'
+    obtain ⟨z, hz, hν', hzw⟩ := key w w.property hne'
     have hwt : weight z = weight z₀ := by
       rw [hν] at hν'
       exact (add_left_cancel hν').symm
     obtain ⟨τ, hτ⟩ := exists_copyPerm_of_weight_eq hz hwt
     apply hzw
-    rw [← hτ, (hW w w.2).perm z₀ τ]
+    rw [← hτ, (hW w w.property).perm z₀ τ]
     change (Equiv.Perm.sign τ : ℂ) • Φ w = 0
     rw [hw, smul_zero]
   have hrange : LinearMap.range Φ ≤ ℂ ∙ v := by
     rintro _ ⟨w, rfl⟩
     have hwt : IsWeightVector (shape q μ hμ) (sliceR z₀ (w : (Fin (m + r) → Fin q) → ℂ)) := by
-      have := (hW w w.2).hw.1.sliceR z₀
+      have := (hW w w.property).hw.1.sliceR z₀
       rwa [hν, add_sub_cancel_right] at this
-    exact (isIrreducible_multSpace hμ).mem_span_of_isWeightVector hv hvV ((hW w w.2).mem z₀) hwt
+    exact (isIrreducible_multSpace hμ).mem_span_of_isWeightVector hv hvV ((hW w w.property).mem z₀)
+      hwt
   calc Module.finrank ℂ W = Module.finrank ℂ (LinearMap.range Φ) :=
         (LinearMap.finrank_range_of_inj hΦ).symm
     _ ≤ Module.finrank ℂ (ℂ ∙ v) := Submodule.finrank_mono hrange
@@ -454,7 +452,7 @@ theorem pieriRank_le_one_and (μ : IrrepLabel (Equiv.Perm (Fin m)))
   have hW : ∀ w ∈ W, IsPieriVector μ (shape q l hl) w := by
     rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
     refine isPieriVector_of_fixed (hΨhw _) ?_
-    simp only [toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hΨB, mulVec_mulVec, hidem]
   have hfin : Module.finrank ℂ W = pieriRank μ l :=
     ((Submodule.equivMapOfInjective Ψ hΨinj _).finrank_eq).symm

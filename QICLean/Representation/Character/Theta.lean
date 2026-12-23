@@ -135,7 +135,7 @@ theorem thetaOperator_sq_apply_of_mem (ρ : Representation ℂ G V)
     (thetaOperator ρ ^ 2) v =
       (Real.sqrt ((S.toRepresentation.character 1).re /
         (characterMultiplicity ρ S.toRepresentation.character).re) : ℂ) • v := by
-  rw [pow_two, Module.End.mul_apply, thetaOperator_apply_of_mem ρ S hv,
+  rw [pow_two, mul_apply_eq_comp, thetaOperator_apply_of_mem ρ S hv,
     map_smul, thetaOperator_apply_of_mem ρ S hv, smul_smul, ← pow_two,
     Complex.ofReal_sqrt_sq _ (Real.sqrt_nonneg _)]
 

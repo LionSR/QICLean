@@ -67,12 +67,6 @@ theorem copyPerm_firstCopies_snoc (σ : Equiv.Perm (Fin m)) (y : Fin m → Fin q
 def slice (w : (Fin (m + 1) → Fin q) → ℂ) (c : Fin q) : (Fin m → Fin q) → ℂ :=
   fun y => w (Fin.snoc y c)
 
-theorem slice_add (w w' : (Fin (m + 1) → Fin q) → ℂ) (c : Fin q) :
-    slice (w + w') c = slice w c + slice w' c := rfl
-
-theorem slice_smul (z : ℂ) (w : (Fin (m + 1) → Fin q) → ℂ) (c : Fin q) :
-    slice (z • w) c = z • slice w c := rfl
-
 theorem slice_permOp (σ : Equiv.Perm (Fin m)) (w : (Fin (m + 1) → Fin q) → ℂ) (c : Fin q) :
     slice (permOp (copyPerm (Fin q) (m + 1)) (firstCopies m σ) *ᵥ w) c =
       permOp (copyPerm (Fin q) m) σ *ᵥ slice w c := by
@@ -218,7 +212,7 @@ theorem finrank_hwSpace_fixed_le_one (n : IrrepLabel (Equiv.Perm (Fin m)))
     intro w hw
     by_contra hne
     have hne' : (w : (Fin (m + 1) → Fin q) → ℂ) ≠ 0 := fun h => hne (Subtype.ext h)
-    obtain ⟨i', hμ', hi'⟩ := key w w.2 hne'
+    obtain ⟨i', hμ', hi'⟩ := key w w.property hne'
     have hii' : i' = i := by
       rw [hμ, add_right_inj] at hμ'
       by_contra h
@@ -227,7 +221,7 @@ theorem finrank_hwSpace_fixed_le_one (n : IrrepLabel (Equiv.Perm (Fin m)))
     exact hi' (hii' ▸ hw)
   have hrange : LinearMap.range Φ ≤ ℂ ∙ v := by
     rintro _ ⟨w, rfl⟩
-    have hw := hW w w.2
+    have hw := hW w w.property
     have hV : slice (w : (Fin (m + 1) → Fin q) → ℂ) i ∈ multSpace q n := by
       rw [← hw.2, slice_firstUnit]
       exact unitOp_mulVec_mem n _
@@ -308,7 +302,7 @@ theorem branchMult_le_one_and (l : IrrepLabel (Equiv.Perm (Fin (m + 1))))
   have hW : ∀ w ∈ W, w ∈ hwSpace (shape (m + 1) l hl) ∧ firstUnit (m + 1) n *ᵥ w = w := by
     rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
     refine ⟨hΨhw _, ?_⟩
-    simp only [toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hfirst, hΨB, mulVec_mulVec, hidem]
   have hfin : Module.finrank ℂ W = IrrepLabel.branchMult (firstCopies m) l n :=
     ((Submodule.equivMapOfInjective Ψ hΨinj _).finrank_eq).symm
@@ -333,7 +327,7 @@ theorem branchMult_le_one_and (l : IrrepLabel (Equiv.Perm (Fin (m + 1))))
       simp only [hne', ite_false, add_zero] at this
       rw [Function.update_of_ne hai]
       exact_mod_cast this
-  · have hai : a ≠ (i : ℕ) := fun e => ha (e ▸ i.2)
+  · have hai : a ≠ (i : ℕ) := fun e => ha (e ▸ i.isLt)
     rw [Function.update_of_ne hai]
     simp [labelPart, ha, show ¬a < m by omega]
 

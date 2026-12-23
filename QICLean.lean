@@ -70,6 +70,7 @@ import QICLean.Algebra.Combinatorics.ZModIntCast
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 import QICLean.Algebra.Hermitian.CornerCompression
 import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Hermitian.HermitianDilation
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
@@ -214,6 +215,7 @@ import QICLean.Analysis.Calculus.RectangleSimplePoles
 import QICLean.Analysis.Calculus.SinhRatioDensity
 import QICLean.Analysis.Calculus.SinhRatioFourier
 import QICLean.Analysis.Calculus.SinhRatioShift
+import QICLean.Analysis.Calculus.SpectralCornerRamp
 import QICLean.Analysis.Calculus.Volterra
 import QICLean.Analysis.ClusterExpansion.ClusterPart
 import QICLean.Analysis.ClusterExpansion.Factorization
@@ -375,6 +377,7 @@ import QICLean.Analysis.Optimization.HermitianMatrixCone
 import QICLean.Analysis.Optimization.JungRadius
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Optimization.MixedStrategyMinimax
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
@@ -398,7 +401,6 @@ import QICLean.Analysis.Order.PowerAmplification
 import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
 import QICLean.Analysis.Order.QuadraticScalarShift
-import QICLean.Analysis.Order.RationalCertificate
 import QICLean.Analysis.Order.SuperoperatorResolvent
 import QICLean.Analysis.Order.WeylMonotonicity
 import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
@@ -552,7 +554,6 @@ import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.Analysis.Topology.NearestKronecker
 import QICLean.Analysis.Topology.NewtonIdempotent
 import QICLean.Analysis.Topology.OrthogonalGroupJoined
-import QICLean.Analysis.Topology.TraceQuotientCoordinates
 import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 import QICLean.Analysis.TraceInequality.EntropyHolder
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
@@ -989,7 +990,7 @@ import QICLean.Channel.Semigroup.LindbladForm
 import QICLean.Channel.Semigroup.LindbladForm.Basic
 import QICLean.Channel.Semigroup.LindbladForm.EulerStep
 import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
-import QICLean.Channel.Semigroup.LindbladForm.TraceBridge
+import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 import QICLean.Channel.Semigroup.LindbladForm.Uniqueness
 import QICLean.Channel.Semigroup.LiouvillianKernel
 import QICLean.Channel.Semigroup.Perturbation
@@ -1122,6 +1123,7 @@ import QICLean.Circuit.Model.DistillationNonadditivity
 import QICLean.Circuit.Model.DistillationRateEquivalence
 import QICLean.Circuit.Model.FlagSelectionCircuit
 import QICLean.Circuit.Model.FlagSelectionDistillation
+import QICLean.Circuit.Model.FlagSelectionSuperadditivity
 import QICLean.Circuit.Model.HashingDistillation
 import QICLean.Circuit.Model.LOCC
 import QICLean.Circuit.Model.LOCCRecurrence
@@ -1165,13 +1167,13 @@ import QICLean.Circuit.Party.Compression.PhysicalReadout.Components
 import QICLean.Circuit.Party.Compression.PhysicalReadout.PartySplit
 import QICLean.Circuit.Party.Compression.PhysicalReadout.Separated
 import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
+import QICLean.Circuit.Party.Compression.SamplingTheorem
 import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
 import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
 import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
 import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
 import QICLean.Circuit.Party.Compression.SourceReplacement.Density
 import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
-import QICLean.Circuit.Party.Compression.SourceSampling.Approximation
 import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
 import QICLean.Circuit.Party.Compression.SourceSampling.ExteriorFactor
 import QICLean.Circuit.Party.Compression.SourceSampling.GaussianError
@@ -1192,7 +1194,6 @@ import QICLean.Circuit.Party.Monomial.Elimination
 import QICLean.Circuit.Party.Monomial.Stack
 import QICLean.Circuit.Party.Monomial.WeightedGate
 import QICLean.Circuit.Party.Original.Approximation
-import QICLean.Circuit.Party.Original.Basic
 import QICLean.Circuit.Party.Original.Density
 import QICLean.Circuit.Party.Original.Frame
 import QICLean.Circuit.Party.Original.FromWord
@@ -1230,6 +1231,7 @@ import QICLean.Circuit.Party.Syntax.Frame
 import QICLean.Circuit.Party.Syntax.Gates
 import QICLean.Circuit.Party.Syntax.Local
 import QICLean.Circuit.Party.Syntax.OnCell
+import QICLean.Circuit.Party.Syntax.OriginalCircuit
 import QICLean.Circuit.Party.Syntax.OwnerMap
 import QICLean.Circuit.Party.Syntax.PartyCircuit
 import QICLean.Circuit.Party.Syntax.PartySelector
@@ -1542,6 +1544,7 @@ import QICLean.ManyBody.Entropy.Filter.Maximizer
 import QICLean.ManyBody.Entropy.Filter.Optimizer
 import QICLean.ManyBody.Entropy.Filter.OutputCovariance
 import QICLean.ManyBody.Entropy.Filter.PatchStationarity
+import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
 import QICLean.ManyBody.Entropy.Filter.Power
 import QICLean.ManyBody.Entropy.Filter.Prefix
 import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
@@ -1581,7 +1584,6 @@ import QICLean.ManyBody.Entropy.Template.TwoFamilies
 import QICLean.ManyBody.Entropy.TwoFamilies
 import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import QICLean.ManyBody.Entropy.Typical.PlaneMarginalTails
 import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
 import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
 import QICLean.ManyBody.Hamiltonian.Chain.BootstrapSubsetCounterexample
@@ -1721,6 +1723,8 @@ import QICLean.ManyBody.Replica.Configuration.JointDensity
 import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
 import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetric
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 import QICLean.ManyBody.Replica.EtaForms
 import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
 import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
@@ -1744,8 +1748,6 @@ import QICLean.ManyBody.Replica.Metric.Lift
 import QICLean.ManyBody.Replica.Metric.MarkedRatio
 import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
 import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetric
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
 import QICLean.ManyBody.Replica.Metric.RelativePinAlgebra
 import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.ManyBody.Replica.Metric.StarFunction
@@ -1757,8 +1759,6 @@ import QICLean.ManyBody.Replica.RelativePin
 import QICLean.ManyBody.Replica.RelativePinCommute
 import QICLean.ManyBody.Replica.RelativePinCompensator
 import QICLean.ManyBody.Replica.SiteOp
-import QICLean.ManyBody.Replica.Symbol.CoherentLog
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
 import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
 import QICLean.ManyBody.Replica.Symbol.MarkedSimilaritySymbol
 import QICLean.ManyBody.Replica.Symbol.MarkedStar
@@ -1775,7 +1775,6 @@ import QICLean.ManyBody.Sites.Cylinder.Cylinder
 import QICLean.ManyBody.Sites.Cylinder.NestedCylinder
 import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
 import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
 import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
 import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
@@ -1848,6 +1847,7 @@ import QICLean.ManyBody.Sites.Template.Clearance
 import QICLean.ManyBody.Sites.Template.CoreCounts
 import QICLean.ManyBody.Sites.Template.CutBoundary
 import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import QICLean.ManyBody.Sites.Template.DyadicRows
 import QICLean.ManyBody.Sites.Template.Instances
 import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
@@ -1951,11 +1951,13 @@ import QICLean.Representation.Character.Theta
 import QICLean.Representation.Character.TranslatedOrthogonality
 import QICLean.Representation.Character.Twirl
 import QICLean.Representation.Character.UnitaryAlgebra
+import QICLean.Representation.Coherent.CoherentLog
 import QICLean.Representation.Coherent.HusimiIdentity
 import QICLean.Representation.Coherent.InjectionPoly
 import QICLean.Representation.Coherent.MarkedSymbol
 import QICLean.Representation.Coherent.Measure
 import QICLean.Representation.Coherent.Resolution
+import QICLean.Representation.Coherent.SphereMeasure
 import QICLean.Representation.Coherent.Symbol
 import QICLean.Representation.Coherent.UniformHusimi
 import QICLean.Representation.GaussOperator

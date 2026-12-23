@@ -82,7 +82,7 @@ theorem measurable_rotatedRangeFrame :
   have hunitary : Measurable (fun p : {P : Matrix (Fin d) (Fin d) ℂ // P.rank = r} ×
       unitaryGroup (Fin r) ℂ ↦ (p.2 : Matrix (Fin r) (Fin r) ℂ)) :=
     (show Continuous (fun U : unitaryGroup (Fin r) ℂ ↦
-      (U : Matrix (Fin r) (Fin r) ℂ)) from continuous_subtype_val).measurable.comp measurable_snd
+      (U : Matrix (Fin r) (Fin r) ℂ)) from continuous_subtypeVal).measurable.comp measurable_snd
   exact hunitary.eval_matrix.smul hframe
 
 /-- The actual existing canonical-range-basis sampler has a Borel ambient

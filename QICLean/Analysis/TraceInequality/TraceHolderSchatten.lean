@@ -224,16 +224,11 @@ private theorem posSemidef_exp {K : Matrix n n ℂ} (hK : K.IsHermitian) :
     (NormedSpace.exp K).PosSemidef :=
   nonneg_iff_posSemidef.mp hK.isSelfAdjoint.exp_nonneg
 
-/-- The trace of the exponential of a Hermitian matrix has nonnegative real part. -/
-private theorem trace_exp_re_nonneg {K : Matrix n n ℂ} (hK : K.IsHermitian) :
-    0 ≤ (NormedSpace.exp K).trace.re :=
-  (Complex.nonneg_iff.mp (posSemidef_exp hK).trace_nonneg).1
-
 private theorem prod_tr_rpow_nonneg (L : List (HolderFactor n))
     (hK : ∀ x ∈ L, x.K.IsHermitian) : 0 ≤ (L.map fun x ↦ x.tr ^ x.w.re).prod :=
   List.prod_nonneg fun b hb ↦ by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
-    exact Real.rpow_nonneg (trace_exp_re_nonneg (hK y hy)) _
+    exact Real.rpow_nonneg (IsHermitian.re_trace_exp_nonneg (hK y hy)) _
 
 /-- **Base case.** If the first weight has real part one and all others real part zero, the
 trace is bounded by `∏ ‖B_j‖ · Tr e^{K_0}`. -/
@@ -261,12 +256,12 @@ private theorem norm_trace_le_of_re_eq_zero (x₀ : HolderFactor n) (R : List (H
   calc _ ≤ x₀.tr * ‖P * (x₀.B * U)‖ := (posSemidef_exp hK₀).norm_trace_mul_le _
     _ ≤ x₀.tr * (‖P‖ * ‖x₀.B * U‖) := by
         gcongr
-        · exact trace_exp_re_nonneg hK₀
+        · exact IsHermitian.re_trace_exp_nonneg hK₀
         · exact norm_mul_le _ _
     _ ≤ _ := by
         rw [hBU]
         gcongr
-        exact trace_exp_re_nonneg hK₀
+        exact IsHermitian.re_trace_exp_nonneg hK₀
 
 /-- **Merging.** A leading factor whose weight has real part zero merges with the next one,
 without increasing the bound. -/
@@ -492,13 +487,13 @@ private theorem norm_trace_le_of_interp (N : ℕ)
     obtain ⟨y, -, rfl⟩ := List.mem_map.1 hb; exact norm_nonneg _)
   have hQ0 : 0 ≤ Q := List.prod_nonneg fun b hb ↦ by
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hb
-    exact Real.rpow_nonneg (trace_exp_re_nonneg (hKT y hy)) _
-  have htr0 : 0 ≤ x₀.tr := trace_exp_re_nonneg hK₀
+    exact Real.rpow_nonneg (IsHermitian.re_trace_exp_nonneg (hKT y hy)) _
+  have htr0 : 0 ≤ x₀.tr := IsHermitian.re_trace_exp_nonneg hK₀
   have hPP : P ^ S * P ^ x₀.w.re = P := by
     rw [← Real.rpow_add' hP0 (by linarith), show S + x₀.w.re = 1 by linarith, Real.rpow_one]
   have hQS : Q ^ S = (T.map fun x ↦ x.tr ^ x.w.re).prod := by
     rw [hQ, list_prod_map_rpow_rpow T _ _
-      (fun x hx ↦ show 0 ≤ x.tr from trace_exp_re_nonneg (hKT x hx)) S]
+      (fun x hx ↦ show 0 ≤ x.tr from IsHermitian.re_trace_exp_nonneg (hKT x hx)) S]
     congr 1
     exact List.map_congr_left fun x _ ↦ by rw [div_mul_cancel₀ _ hS.ne']
   rw [hSt, Real.mul_rpow hP0 hQ0, Real.mul_rpow hP0 htr0, hQS]
@@ -577,7 +572,7 @@ theorem IsHermitian.norm_trace_list_prod_mul_exp_neg_smul_le {H : Matrix n n ℂ
       rw [smul_smul]
       congr 1
       field_simp
-    have htr : 0 ≤ (NormedSpace.exp ((-β) • H)).trace.re := trace_exp_re_nonneg hK
+    have htr : 0 ≤ (NormedSpace.exp ((-β) • H)).trace.re := IsHermitian.re_trace_exp_nonneg hK
     rw [← Real.rpow_sum_of_nonneg htr fun j _ ↦ div_nonneg (ha j) hpos.le, ← Finset.sum_div, hβ,
       div_self hpos.ne', Real.rpow_one] at h
     simpa only [hfac] using h

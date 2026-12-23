@@ -493,10 +493,10 @@ supported on `{v}`. A chain of `L` sites inside a chain of `N ≥ L` sites, with
 leaving a reference state on each added site, is the main case. -/
 noncomputable def pad (Φ : Interaction (fun u ↦ X (w u)) S) (p : ∀ v, Matrix (X v) (X v) ℂ) :
     Interaction X (Sum.elim (fun i ↦ (S i).map w)
-      fun v : {v // v ∉ Finset.univ.map w} ↦ ({v.1} : Finset V)) :=
+      fun v : {v // v ∉ Finset.univ.map w} ↦ ({v.val} : Finset V)) :=
   (Φ.pushforward w).append
-    { term := fun v ↦ placeAt v.1 (p v.1)
-      mem := fun v ↦ placeAt_mem_supportedOperators v.1 (p v.1) }
+    { term := fun v ↦ placeAt v.val (p v.val)
+      mem := fun v ↦ placeAt_mem_supportedOperators v.val (p v.val) }
 
 variable (Φ : Interaction (fun u ↦ X (w u)) S) (p : ∀ v, Matrix (X v) (X v) ℂ)
 
@@ -506,14 +506,14 @@ theorem pad_term_inl (i : ι) : (Φ.pad w p).term (.inl i) = placeAlong w (Φ.te
 
 @[simp]
 theorem pad_term_inr (v : {v // v ∉ Finset.univ.map w}) :
-    (Φ.pad w p).term (.inr v) = placeAt v.1 (p v.1) :=
+    (Φ.pad w p).term (.inr v) = placeAt v.val (p v.val) :=
   rfl
 
 /-- The Hamiltonian of the padded interaction is the placed Hamiltonian of `Φ` plus the sum of
 the terms at the sites outside the image. -/
 theorem hamiltonian_pad [Fintype ι] :
     (Φ.pad w p).hamiltonian =
-      placeAlong w Φ.hamiltonian + ∑ v : {v // v ∉ Finset.univ.map w}, placeAt v.1 (p v.1) := by
+      placeAlong w Φ.hamiltonian + ∑ v : {v // v ∉ Finset.univ.map w}, placeAt v.val (p v.val) := by
   rw [pad, hamiltonian_append, hamiltonian_pushforward]
   rfl
 
@@ -523,20 +523,20 @@ variable {Φ p}
 theorem pad_term_nonneg (hΦ : ∀ i, 0 ≤ Φ.term i) (hp : ∀ v, 0 ≤ p v) :
     ∀ j, 0 ≤ (Φ.pad w p).term j :=
   forall_append_term (fun i ↦ pushforward_term_nonneg w (hΦ i)) fun v ↦
-    (posSemidef_placeAt (nonneg_iff_posSemidef.mp (hp v.1))).nonneg
+    (posSemidef_placeAt (nonneg_iff_posSemidef.mp (hp v.val))).nonneg
 
 /-- The padding of terms bounded by the identity by matrices bounded by the identity has terms
 bounded by the identity. -/
 theorem pad_term_le_one (hΦ : ∀ i, Φ.term i ≤ 1) (hp : ∀ v, p v ≤ 1) :
     ∀ j, (Φ.pad w p).term j ≤ 1
   | .inl i => pushforward_term_le_one w (hΦ i)
-  | .inr v => by simpa using placeAt_le_placeAt (X := X) (v := v.1) (hp v.1)
+  | .inr v => by simpa using placeAt_le_placeAt (X := X) (v := v.val) (hp v.val)
 
 /-- The padding of Hermitian terms by Hermitian matrices has Hermitian terms. -/
 theorem isHermitian_pad_term (hΦ : ∀ i, (Φ.term i).IsHermitian) (hp : ∀ v, (p v).IsHermitian) :
     ∀ j, ((Φ.pad w p).term j).IsHermitian :=
   forall_append_term (fun i ↦ isHermitian_pushforward_term w (hΦ i)) fun v ↦
-    isHermitian_placeAt (hp v.1)
+    isHermitian_placeAt (hp v.val)
 
 end Pad
 

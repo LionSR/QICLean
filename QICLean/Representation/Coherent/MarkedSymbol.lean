@@ -485,7 +485,6 @@ theorem mul (hX : HasMarkedSymbol X F) (hX' : HasMarkedSymbol X' F') :
   obtain ⟨M', hM0', hM'⟩ := hY'.norm_le
   obtain ⟨Z, hZ, D, hD⟩ := hY.exists_mul hY'
   refine ⟨Z, hZ, M * C' + C * M' + D, fun k => ?_⟩
-  have hk : (0 : ℝ) < k + 1 := by positivity
   have hexp : X k * X' k - Z k =
       X k * (X' k - Y' k) + (X k - Y k) * Y' k + (Y k * Y' k - Z k) := by noncomm_ring
   rw [hexp]

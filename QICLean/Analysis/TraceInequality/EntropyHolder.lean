@@ -59,15 +59,6 @@ theorem diagonal_rpow_le (A : Matrix n n ℂ) (hA : A.PosSemidef)
       simp_rw [← Finset.sum_mul, show ∀ j, ∑ i, w i j = 1 from MatrixEntropy.unitary_col_normSq U,
         one_mul]
 
-theorem eigenvalues_unitary_conjugate {A : Matrix n n ℂ} (hA : A.PosSemidef)
-    (U : unitary (Matrix n n ℂ)) :
-    (hA.mul_mul_conjTranspose_same (U : Matrix n n ℂ)).isHermitian.eigenvalues =
-      hA.isHermitian.eigenvalues := by
-  apply (hA.mul_mul_conjTranspose_same
-    (U : Matrix n n ℂ)).isHermitian.eigenvalues_eq_eigenvalues_iff hA.isHermitian |>.mpr
-  rw [Matrix.charpoly_mul_comm, ← mul_assoc]
-  simp only [← Matrix.star_eq_conjTranspose, Unitary.coe_star_mul_self, one_mul]
-
 theorem trace_spectral_pairing (U : unitary (Matrix n n ℂ)) (x : n → ℝ)
     (B : Matrix n n ℂ) :
     (Matrix.trace (spectralHom U (fun i => (x i : ℂ)) * B)).re =

@@ -186,34 +186,6 @@ theorem re_inner_exp_labelEntropy_compressedTypicalSiteState_prod_le
 
 end CompressedTypicalExponentialDomination
 
-local instance replicaPinnedSharpLeafRegionDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) : DecidableEq (ManyBody.RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance replicaPinnedSharpLeafSiteDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (f : Option (Option V)) :
-    DecidableEq (addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) := by
-  cases f with
-  | none => exact (inferInstance : DecidableEq (Fin E.card))
-  | some f =>
-    cases f with
-    | none => exact (inferInstance : DecidableEq E)
-    | some v => exact (inferInstance : DecidableEq (β v))
-
-local instance replicaPinnedSharpLeafConfigDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card))) := by
-  let instCopy : DecidableEq ((f : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) :=
-    @Fintype.decidablePiFintype _ _ (replicaPinnedSharpLeafSiteDecidableEq β X E) inferInstance
-  exact @Fintype.decidablePiFintype _ _ (fun _ ↦ instCopy) inferInstance
-
 /-- Three-factor Hölder for the actual nested/disjoint label observables.
 The trace weight need not be normalized or commute with the observables.
 Source: OpenAI area-law manuscript, 07-comparators.tex, lines 405–412. -/

@@ -214,7 +214,7 @@ scalar instead. Source: `04-compression.tex`, lines 351–381 and 565–573. -/
 theorem coefficient_all_eq_prod_nonemptyGateLocations (w : SourceCircuit X Y)
     (ξ : Choices (fun _ ↦ true) w) :
     coefficient (fun _ ↦ true) w ξ = ∏ g : w.nonemptyGateLocations,
-      w.branchCoefficient g.1 (allChoicesNonemptyLabelsEquiv w ξ g) := by
+      w.branchCoefficient g.val (allChoicesNonemptyLabelsEquiv w ξ g) := by
   let F := fun g : w.gateLocations ↦
     if hg : IsTouched (fun _ ↦ true) w g then
       w.branchCoefficient g (choiceAt (fun _ ↦ true) w ξ g hg) else 1
@@ -228,9 +228,10 @@ theorem coefficient_all_eq_prod_nonemptyGateLocations (w : SourceCircuit X Y)
       · rw [ite_eq_left hg]
       · rw [ite_eq_right hg]
         exact dite_eq_right fun h ↦ hg ((isTouched_all_iff w g).mp h)
-    _ = ∏ g : w.nonemptyGateLocations, F g.1 :=
+    _ = ∏ g : w.nonemptyGateLocations, F g.val :=
       Finset.prod_subtype _ (fun _ ↦ by simp) F
-    _ = _ := Finset.prod_congr rfl fun g _ ↦ dite_eq_left ((isTouched_all_iff w g.1).mpr g.2)
+    _ = _ := Finset.prod_congr rfl fun g _ ↦
+      dite_eq_left ((isTouched_all_iff w g.val).mpr g.property)
 
 /-- The mixed coefficient `c_ξ conj c_ζ` of two choices along all parties is the product of the
 mixed branch coefficients at the occurrences with a nonempty cell. Source: Theorem 5.2,
@@ -239,8 +240,8 @@ theorem coefficient_all_mul_conj_eq_prod_nonemptyGateLocations (w : SourceCircui
     (ξ ζ : Choices (fun _ ↦ true) w) :
     coefficient (fun _ ↦ true) w ξ * conj (coefficient (fun _ ↦ true) w ζ) =
       ∏ g : w.nonemptyGateLocations,
-        w.branchCoefficient g.1 (allChoicesNonemptyLabelsEquiv w ξ g) *
-          conj (w.branchCoefficient g.1 (allChoicesNonemptyLabelsEquiv w ζ g)) := by
+        w.branchCoefficient g.val (allChoicesNonemptyLabelsEquiv w ξ g) *
+          conj (w.branchCoefficient g.val (allChoicesNonemptyLabelsEquiv w ζ g)) := by
   rw [coefficient_all_eq_prod_nonemptyGateLocations w ξ,
     coefficient_all_eq_prod_nonemptyGateLocations w ζ, map_prod, Finset.prod_mul_distrib]
 
@@ -253,10 +254,10 @@ theorem sum_coefficient_all_mul_conj_smul_eq_sum_nonemptyGateLabels (w : SourceC
     {m n : Type} (K : Choices (fun _ ↦ true) w → Choices (fun _ ↦ true) w → Matrix m n ℂ) :
     ∑ ξ, ∑ ζ, (coefficient (fun _ ↦ true) w ξ * conj (coefficient (fun _ ↦ true) w ζ)) •
         K ξ ζ =
-      ∑ η : (g : w.nonemptyGateLocations) → w.branchLabels g.1,
-        ∑ θ : (g : w.nonemptyGateLocations) → w.branchLabels g.1,
+      ∑ η : (g : w.nonemptyGateLocations) → w.branchLabels g.val,
+        ∑ θ : (g : w.nonemptyGateLocations) → w.branchLabels g.val,
           (∏ g : w.nonemptyGateLocations,
-            w.branchCoefficient g.1 (η g) * conj (w.branchCoefficient g.1 (θ g))) •
+            w.branchCoefficient g.val (η g) * conj (w.branchCoefficient g.val (θ g))) •
               K ((allChoicesNonemptyLabelsEquiv w).symm η)
                 ((allChoicesNonemptyLabelsEquiv w).symm θ) := by
   simp_rw [coefficient_all_mul_conj_eq_prod_nonemptyGateLocations]

@@ -1,0 +1,331 @@
+# Audit: unused declarations, duplicated helpers and lint debt
+
+**Date:** 2026-12-22
+**Scope:** `QICLean/`, `scripts/`
+
+## Summary
+
+- 216 declarations with no reference in QICLean, TNLean, either blueprint or the
+  documentation were deleted. None is cited by a `\lean{}` tag.
+- The module `QICLean/Analysis/Order/RationalCertificate.lean`, with 48 declarations on
+  weighted Gram and LDL certificates for rational matrices, was deleted as well. No module
+  imported it, and no other text named it.
+- 75 copies of a helper were merged into one shared declaration each.
+- Unused hypotheses, unused local facts, deprecated names and numeric projections flagged
+  by the linters were fixed.
+- A second pass removed 87 further copies and 100 option lines, split the 21 proofs that switched
+  off `linter.longDeclaration`, and gave every module a standard copyright header.
+- A third pass emptied the namespace `TNLean`, removed second names of the same theorem and
+  the import cycles between directories, and corrected stale references.
+- Net change in Lean sources: 761 files, +8,851/−15,884 lines, a reduction of 7,033.
+
+Results with independent content that merely lack a user were kept; see the last section.
+
+## Weakened hypotheses
+
+The statements of all surviving declarations were compared with the previous ones: none
+gained a hypothesis. These lost one that the proof never used:
+
+- `stationaryCornerAdjointFixed_mul` no longer assumes trace preservation.
+- `fixedPoint_eq_trace_smul_of_irreducible_channel` no longer assumes `V ≠ 0`; the blueprint
+  statement was changed to match.
+- `localRootChannel_commutator_of_forall_commute` and `localRootChannel_commutator` no longer
+  assume `0 ≤ k` and `k ≤ 1`.
+- `isCPMap_of_krausMapLM` and `transferMap_reindexPhysical_equiv` no longer assume decidable
+  equality on `n`.
+- `sum_character_inv_mul_character_translate` and
+  `sum_character_inv_mul_character_translate_eq_zero` no longer assume that `V` is finite
+  dimensional.
+- 39 further statements, with ten private lemmas behind them, lose hypotheses that were written with
+  a leading underscore because the proof did not use them, or that only served such an argument:
+  `cornerCompressionExpand_invFun`, `strip_deriv_le_sinh_integral`, `diag_lieb_integrand_ae_eq`,
+  `complementary_slackness`, `complementary_slackness_supports`, `le_of_pow_le_const_mul_pow`,
+  `exists_geometric_order_polynomial_bound`, `cfc_rpowIntegrand₁₂_eq_resolvent`,
+  `eomKyePairing_haAGamma_choiTypeMap`, `eomKyePairing_haAGamma_choiTypeMapFin`,
+  `choiTypeMapFin_haAGamma_omegaVec_quadraticForm`, `tendsto_hiai_petz`,
+  `q3_traceNorm_le_rpow_of_logarithmic_time`, `cfc_jensen_of_resolvent_representation`,
+  `positiveMap_rpowIntegrand₁₂_jensen`, `heisenberg_dual_multiplicative`,
+  `traceAdjointMap_stationarySupportCompression_fixed`, `cesaroMean_telescope`,
+  `trace_one_sub_stationaryProj_mul_map_stationaryProj_eq_zero`,
+  `mem_weightedCornerFixedPointsStarSubalgebra_iff_inverseSandwich`,
+  `exists_instrument_of_isConvexDecomposition`, `compl_eigenvalue_norm_lt_one_of_primitive`,
+  `petzOverlap_data_processing`, `petzOverlap_data_processing_nonpos`,
+  `ker_conjTranspose_subset_of_schurComplement_posSemidef`,
+  `exists_irreducible_time_of_simple_kernel`,
+  `generatorPreservesCompression_of_semigroupPreservesCompression`,
+  `re_trace_posPart_map_le_of_scaledTrace`, `traceNorm_map_le_of_positive_of_scaledTrace`,
+  `bridgePerm_fwdMid`, `hiai_petz`, `q3_exp_threshold_of_logarithmic_time`, `Steady.step_right`,
+  `Steady.shift`, `integrable_and_integral_le_of_sum_le_pow`,
+  `integrable_and_integral_le_of_weighted_growth`, `deformedConstraintProjection_comparison`,
+  `sum_deformedConstraintProjection_comparison` and `ritzSubspace_isCloseTo_ground_of_trial_energy`.
+  `IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded` holds for every linear map and is now
+  `LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`. Seven blueprint statements were widened
+  accordingly; the others still name the hypotheses their source states.
+
+`traceNorm_map_sub_map_le_of_doeblin` (Wolf, Theorem 8.17) keeps its three unused hypotheses,
+because they are part of the quoted statement.
+`quadraticForm_sum_projections_of_cyclic_knabe` keeps its unused positivity hypothesis on the
+numerator, because the statement is quoted from the literature and TNLean passes the argument.
+
+## Removed files
+
+- `QICLean/Analysis/Topology/TraceQuotientCoordinates.lean`: all 16 declarations
+  (`traceQuotientProductCoordinates`, `leftIdealFrameAction`,
+  `traceQuotientTripleColumns`, `traceQuotientLetterCoordinates` and the lemmas about them)
+  were unused in both libraries.
+- `scripts/migrate_region_vocabulary.py`, `scripts/migrate_region_vocabulary_modules.txt` and
+  `scripts/migrate_region_vocabulary_names.txt`: the finished region-vocabulary migration.
+
+## Unused declarations
+
+The entries that carried a paper citation are proof steps or special cases of a surviving
+result: the `three_one` lemmas for the first Choi map are the case `d = 3` of
+`choiTypeMap_isPositiveMap_one`, the `rectSpan` and `fitting_nilpotent` lemmas are
+intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
+`rectSpan_nilpIndex_strict_growth_of_isNormal`, and
+`mem_specialOrthochronousLorentzGroup_iff` restated a definition.
+
+| File | Removed |
+|------|---------|
+| `Algebra/Matrix/InvariantBlocks.lean` | `reindex_sigmaFiberEquiv_symm_eq_blockDiagonal'` |
+| `Algebra/Matrix/MatrixAux.lean` | `linear_coeff_eq_zero_of_forall_quadratic_nonneg` (private), `not_lt_of_forall_pos_sq_inv_sq_nonneg` (private), `transvection_trace_filter` (private), `diagonal_two_filter_det` (private), `diagonal_two_filter_trace` (private), `ofReal_mul_re` (private), `offdiag_re_eq_zero_of_filtering_min` (private), `offdiag_im_eq_zero_of_filtering_min` (private), `diag_re_eq_of_filtering_min` (private), `scalar_of_filtering_min` |
+| `Algebra/Matrix/MinkowskiCanonicalPair.lean` | `signedSipMatrix_isUnit`, `sipBasisTwo`, `sipBasisThree`, `sipBasisFour`, `sipBasisTwo_isUnit`, `sipBasisThree_isUnit`, `sipBasisFour_isUnit`, `sipBasisTwo_congr`, `sipBasisThree_congr`, `sipBasisThree_negative_congr`, `sipBasisFour_congr`, `sipMatrix_two_mul_realConjugatePairBlock`, `minkowskiMetric_isUnit`, `isMinkowskiSelfAdjoint_iff_mul_transpose_eq`, `blockDimensions`, `sum_blockDimensions` |
+| `Algebra/StarSubalgebra/FiniteCStarStructure.lean` | `val_algebraMap` (private) |
+| `Analysis/Exponential/TraceExpAlternatingSum.lean` | `traceCLM_apply` (private) |
+| `Analysis/FunctionalCalculus/NormalizedRows.lean` | `effective_norm_le` |
+| `Analysis/FunctionalCalculus/SpectralKronecker.lean` | `spectralFun_congr` |
+| `Analysis/Majorization/VectorSubmajorization.lean` | `vectorSubmajorized` |
+| `Analysis/Real/RecurrenceAmplification.lean` | `qubitRecurrence_le_one` |
+| `Analysis/Real/UnitModulusPowerSum.lean` | `cesaro_geom_sum_one_tendsto_one` |
+| `Analysis/Resolvent/Defect.lean` | `resB_mul_opB_add`, `opA_isHermitian` |
+| `Analysis/TensorProduct/TensorProductContraction.lean` | `norm_comp_le_of_norm_le_one`, `comp_listSum`, `norm_appendRight_le`, `norm_appendLeft_le`, `norm_appendRight_one_le`, `norm_leftCommL_le`, `norm_assocL_le` |
+| `Analysis/TraceInequality/EntropyHolder.lean` | `eigenvalues_unitary_conjugate` |
+| `Analysis/TraceInequality/TraceCompression.lean` | `conjTranspose_mul_embedMatrix` |
+| `Channel/ChoiTypeMap/Basic.lean` | `choiType_cyclic_reciprocal_three_one_amgm` (private), `choiType_cyclic_reciprocal_three_one_of_nonneg`, `choiTypeRankOneWeight_reciprocal_sum_three_one`, `choiTypeMap_vecMulVec_posSemidef_three_one`, `choiTypeMap_isPositiveMap_three_one` |
+| `Channel/ChoiTypeMap/HaBlockTranspose.lean` | `haCyclicSucc_injective` (private) |
+| `Channel/Entanglement/BipartiteChoi.lean` | `partialTransposeLeft_bipartiteTensor` |
+| `Channel/Entanglement/BipartiteCopies.lean` | `keepCopySepOp_toKrausFamily`, `keepFirstBellPair_map_bellPairTarget` |
+| `Channel/Entanglement/ChoiCertificate.lean` | `rectangularChoi_eq_iff`, `conjTranspose_conjVecTensorId_mul_rectangularChoi_mul` |
+| `Channel/Entanglement/DistillationWitness.lean` | `partialTransposeRight_omegaProj_two` |
+| `Channel/Entanglement/FiniteCopyDistillability.lean` | `quadForm_re_neg_iff_complexOrder_neg`, `isFiniteCopyUndistillable_iff_forall_pos` |
+| `Channel/Entanglement/MaxEntangledOverlap.lean` | `maxEntangledOverlap_neg`, `maxEntangledOverlap_one`, `maxEntangledOverlap_le_one_of_posSemidef`, `maxEntangledOverlap_kronecker` |
+| `Channel/Entanglement/SeparableOperation.lean` | `map_comp_eq` |
+| `Channel/KrausMap/KrausRepresentation.lean` | `kraus_same_map_of_unitaryGroup_combination`, `kraus_same_map_of_exists_unitary_combination` |
+| `Channel/LorentzNormalForm/Basic.lean` | `S_isUnit` |
+| `Channel/LorentzNormalForm/SpinorCover.lean` | `mem_specialOrthochronousLorentzGroup_iff`, `lorentzRotationBlock_mul`, `boostSpinor_sq` |
+| `Channel/LorentzNormalForm/SpinorExponential.lean` | `minkowskiQuadratic_rapidityMinkowski` |
+| `Channel/PartialTrace/ConditionalSkewSetup.lean` | `suppPowFun_zero_add_ker`, `ker_mul_id` |
+| `Channel/PartialTrace/MarginalPhaseSetup.lean` | `embedF_sub` |
+| `Channel/Positive/AmplitudeDamping.lean` | `centeredQubit_trace` (private) |
+| `Channel/Recovery/PetzProductReference.lean` | `cfcSqrt_maximallyMixedOn_kronecker` (private) |
+| `Channel/Schmidt/SurprisalMoment.lean` | `mul_exp_neg_log_eq_rpow` |
+| `Channel/Semigroup/HamiltonianIndependentContractivity.lean` | `A_cube` (private) |
+| `Channel/Semigroup/WeightedLoweringContractivity.lean` | `ground_mem_invariant` |
+| `Circuit/Model/Distillation.lean` | `isTracePreservingClass_closureClass`, `isTracePreservingClass_isSeparableTPChannelClosure`, `isTracePreservingClass_isBipartiteLOCCClosure`, `minDistillationError_eq_top_of_empty` |
+| `Circuit/Model/HashingDistillation.lean` | `card_hashSchedule_pos` (private) |
+| `Circuit/Party/Compression/GateExpansion/Transfer.lean` | `norm_transferMatrix_le` |
+| `Circuit/Party/Compression/PartialExpansion/Choices.lean` | `choiceAt_gate` |
+| `Circuit/Party/Compression/PartialExpansion/SourceOrder.lean` | `sourceVectorAt_gate`, `sourceAt_gate_of_not_isTouched` |
+| `Circuit/Party/Compression/PhysicalReadout/Sides.lean` | `norm_exteriorSideReadout_le_one`, `toEuclideanLin_exteriorSideReadout_apply` |
+| `Circuit/Party/Compression/SourceReplacement/Density.lean` | `selectedPartialSlots_map_allSourceSlotEquiv` (private) |
+| `Circuit/Party/Effect/Replacement.lean` | `replacement_done`, `replacement_localOp`, `replacement_localOps` |
+| `Circuit/Party/Effect/Resources.lean` | `participation_replacement` |
+| `Circuit/Party/Original/Approximation.lean` | `monomialCount_rescaledOriginal` |
+| `Circuit/Party/Original/Basic.lean` | `gateCount_toEffectCircuit` |
+| `Circuit/Party/Original/Sequence.lean` | `op_chainStep_zero`, `op_chainStep_succ_self`, `isLocal_chainStep_succ_of_gt`, `chainVec_zero` |
+| `Circuit/Party/Source/Inventory.lean` | `ofSlots_bases` |
+| `Circuit/Party/Source/Locations.lean` | `endpoints_gate`, `branchCoefficient_gate`, `branchCoefficient_comp_inl`, `branchCoefficient_comp_inr`, `slotCount_frame`, `endpoints_frame`, `branchLabels_frame`, `branchCoefficient_frame`, `leftBasis_gate`, `rightBasis_gate`, `sourceDims_gate`, `leftBasis_frame`, `rightBasis_frame`, `sourceDims_frame` |
+| `Circuit/Protocol/WeightedGHZ.lean` | `const_zero_ne_one` (private) |
+| `Entropy/Conditional/ConditionalEntropy.lean` | `partialTraceRight_sum` |
+| `Entropy/Conditional/MarginalPhaseSingular.lean` | `affF_zero`, `cfcC_hatFun_eq_spectralFun` |
+| `Entropy/Conditional/MovementEstimate.lean` | `coefficientVector_eq_zero_iff` |
+| `Entropy/Markov/MarkovDilation/Basic.lean` | `blockDilation_fixedEnv_apply_support_complement` |
+| `Entropy/Typical/TypicalSet.lean` | `typicalMass_nonneg`, `typicalMass_le_one` |
+| `Kraus/Injectivity.lean` | `nonempty_of_isInjective` |
+| `Kraus/Wielandt/RankOne/Construction.lean` | `cumulativeSpan_transposeFamily_eq_top_of_cumulativeSpan_eq_top`, `vecMulLinearMap`, `rowSpreadSpan`, `vecMul_evalWord_ofFn_eq_evalWord_transposeFamily_mulVec` (private), `rowSpreadSpan_eq_vectorSpreadSpan_transpose`, `map_wordSpan_eq_rowSpreadSpan`, `exists_wordSpan_vecMul_eq_pi_single`, `rowSpreadSpan_eq_top_of_cumulativeSpan_eq_top_of_eigenvector_transpose`, `vecMulVec_pi_single_mem_wordSpan_of_rankOne`, `wordSpan_eq_top_of_vectorSpreadSpan_eq_top_of_rankOne` |
+| `Kraus/Wielandt/RectangularSpan/Growth.lean` | `nilpIndex_toLin'_le_dim` (private), `mulLeft_mem_rectSpan_pow_succ`, `rectSpanLeftStep`, `rectSpanLeftStep_injective`, `rectSpan_finrank_mono`, `rectSpanLeftStep_surjective_of_finrank_eq` |
+| `Kraus/Wielandt/RectangularSpan/Universality.lean` | `wielandt_unconditional_sharp_of_strict_growth`, `rectSpan_leftStep_image_eq_of_finrank_eq`, `rectSpan_eq_mulLeft_image_of_finrank_eq` |
+| `Kraus/Wielandt/RectangularSpan/UniversalityAux/Basic.lean` | `pow_mem_wordSpan`, `eigenvector_mem_range_toLin_pow`, `vecMulVec_eigenvector_mem_wordSpan` |
+| `Kraus/Wielandt/RectangularSpan/UniversalityAux/Sharp.lean` | `range_mulLeft_pow_nilpIndex_eq`, `vecMulVec_eigenvector_sharp_of_rectSpan` |
+| `Kraus/Wielandt/SpanGrowth/AlgebraSpan.lean` | `evalWord_mem_algSpan`, `wordSpan_le_algSpan_toSubmodule`, `cumulativeSpan_le_algSpan_toSubmodule` |
+| `Kraus/Wielandt/SpanGrowth/CumulativeSpan.lean` | `evalWord_ofFn_succ`, `wordSpan_succ_le_mul` |
+| `Kraus/WordSpan.lean` | `wordSpan_eq_of_range_eq` |
+| `ManyBody/Entropy/Filter/Chain.lean` | `localLift_update_self` |
+| `ManyBody/Replica/BandMetric/OldLeafIntegral.lean` | `oldFourierCoherentIntegral_eq_leafFourierCoherentIntegral` |
+| `ManyBody/Replica/BandMetric/SymmetricMetric.lean` | `symBandMetric_mul`, `whiten_symBandMetric` |
+| `ManyBody/Replica/BandMetric/Transport.lean` | `transportEntropyExponent_eq`, `transportEnergyExponent_eq` |
+| `ManyBody/Replica/Configuration/GoodCopyFactorization.lean` | `card_good_coordinates` (private) |
+| `ManyBody/Replica/Metric/MarkedRatioInverse.lean` | `sum_branchWeight_snd` |
+| `ManyBody/Replica/Metric/Similarity.lean` | `commute_labelObservable_first_of_disjoint` |
+| `ManyBody/Sites/Config.lean` | `complementEquiv_apply` |
+| `ManyBody/Sites/Lattice/SnakeOrder.lean` | `snakeEquiv_mem_snakePrefix` |
+| `ManyBody/Sites/Relabel.lean` | `sitePermOp_mul_mul_conjTranspose_regionExpectation` |
+| `ManyBody/Sites/ReplicaSwap.lean` | `replicaSwap_empty` (private) |
+| `Probability/Haar/Projection.lean` | `ofLp_unitaryAction`, `ofLp_starAction` |
+| `Representation/Coherent/InjectionPoly.lean` | `placeOp_add`, `injectionAverage_add`, `coherentExpect_add` |
+| `Representation/Coherent/Symbol.lean` | `mul_symProj_of_permOp_mul` |
+| `Representation/Partition/HookRecursion.lean` | `hookFormula_eq_zero_of_shiftedPart_eq` |
+| `Representation/Partition/ReplicaGammaIntegral.lean` | `measurable_monomial` |
+| `Representation/Permutation/PermutationRepresentation.lean` | `invStar_add` |
+| `Representation/SchurWeyl/BranchingPieri.lean` | `slice_add`, `slice_smul` |
+| `Representation/SchurWeyl/ExteriorPieri.lean` | `sliceR_add` |
+| `Representation/SchurWeyl/Lift.lean` | `multSpace_ne_bot_of_lift` |
+| `Spectral/Eigenvalue/NumericalRange.lean` | `vectorExpectation_zero` (private) |
+| `Spectral/Jordan/FittingRange.lean` | `fitting_nilpotent_bound`, `fitting_nilpotent_pow_eq_zero`, `mapsTo_range_pow`, `ker_restrict_range_pow_eq_bot`, `isUnit_restrict_range_pow`, `isUnit_restrict_range_toLin'_pow` |
+| `Spectral/Projection/TwoForms.lean` | `mul_eq_self_of_add_eq_isStarProjection_right`, `eq_self_mul_of_add_eq_isStarProjection_right`, `spectralProjectionGE_zero_mul_left_mul_one_sub_eq_zero`, `spectralProjectionGE_zero_mul_right_mul_one_sub_eq_zero`, `supportWhitening_mul_mul_supportWhitening_of_le`, `supportWhitening_eq_inv_sqrt`, `supportWhiteningInv_eq_sqrt`, `sub_kronecker_eq` (private), `twoFormSplit_quad_zero_eq_add`, `twoFormSplit_quad_one_eq_add`, `twoFormSplit_left_le`, `twoFormSplit_right_le` |
+
+## Merged copies
+
+| Kept | Removed copies |
+|------|----------------|
+| `bot_zero_of_typeI_coord` | `bot_zero_of_typeII_coord` (`ConfusabilitySixDimCodimThirteen`) |
+| `discardRightBipartiteCircuit` | `discardRightCircuit` (`OperationalDistillability`) |
+| `dyadicNeighborhood_exists_dist_le` | `exists_dist_le_of_mem_closure_dyadicNeighborhood` (`DistanceLayers`) |
+| `evalWord_ofFn_one_eq` | `evalWord_ofFn_one` (`Universality`) |
+| `exists_block_ker_vec` | `exists_two_block_ker_vec` (`ConfusabilityGramEightFourDimThreeScalar`) |
+| `exists_mulVec_ne_zero` | `exists_mulVec_ne_zero_bf` (`ConfusabilityBilinearFlag`), `exists_mulVec_ne_zero_fp` (`ConfusabilityFlagProduct`), `exists_mulVec_ne_zero_fsp` (`ConfusabilityFullSpanProduct`) |
+| `exists_rank_le_two_in_rect` | `exists_rank_le_two_in_rect_el` (`ConfusabilitySixDimThirteenExactLock`), `exists_rank_le_two_in_rect_six` (`ConfusabilitySixDimTwelveBlockLock`) |
+| `exists_unitary_diag_of_commute_hermitian` | `exists_unitary_diag_of_commute_hermitian'` (`ConfusabilityBlockVanishing`) |
+| `finrank_conjKrausSpan` | `finrank_conjKrausSpan_eq_fp` (`ConfusabilityFlagProduct`) |
+| `finrank_eq_of_conjLinearEquiv` | `finrank_eq_of_conjLinearEquiv_tp` (`ConfusabilityTwoShotProjection`) |
+| `finrank_eq_of_conjTranspose_iff` | `finrank_eq_of_conjTranspose_iff_as` (`ConfusabilityAsymmetricSlice`), `finrank_eq_of_conjTranspose_iff_dc` (`ConfusabilityDualCompression`), `finrank_eq_of_conjTranspose_iff_fp` (`ConfusabilityFlagProduct`), `finrank_eq_of_conjTranspose_iff_fr` (`ConfusabilityFullRankForcing`), `finrank_eq_of_conjTranspose_iff_gs` (`ConfusabilityGrassmannSlice`), `finrank_eq_of_conjTranspose_iff_kc` (`ConfusabilityKernelCompression`), `finrank_eq_of_conjTranspose_iff_os` (`ConfusabilityOutputSupportCompression`), `finrank_eq_of_conjTranspose_iff_ts` (`ConfusabilityTwoShotSlice`) |
+| `finrank_map_add_inf_ker` | `finrank_map_add_inf_ker_fp` (`ConfusabilityFlagProduct`), `finrank_map_add_inf_ker_fr` (`ConfusabilityFullRankForcing`), `finrank_map_add_inf_ker_tp` (`ConfusabilityTwoShotProjection`) |
+| `finrank_map_of_inj` | `finrank_map_of_inj_bf` (`ConfusabilityBilinearFlag`), `finrank_map_of_inj_tp` (`ConfusabilityTwoShotProjection`) |
+| `finrank_orth_conjKrausSpan_inf_range_mulLeft_eq` | `finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six` (`ConfusabilityFullRankForcing`) |
+| `finrank_orth_inf_range_rectTwoSidedMul_eq` | `finrank_orth_inf_range_rectTwoSidedMul_t2` (`ConfusabilitySixDimCodimThirteen`), `finrank_orth_rect_add_map_eq_nine_el` (`ConfusabilitySixDimThirteenExactLock`), `finrank_orth_rect_add_map_eq_nine` (`ConfusabilitySixDimThirteenLeftKernel`), `finrank_orth_conjKrausSpan_inf_rect_eq_nine` (`ConfusabilitySixDimTwelveBlockLock`) |
+| `finrank_range_rectTwoSidedMul_eq` | `finrank_range_rectTwoSidedMul_six` (`ConfusabilitySixDimThirteenRightKernel`) |
+| `forall_isTP_discardRightBipartiteCircuit` | `forall_isTP_discardRightCircuit` (`OperationalDistillability`) |
+| `inj_on_range_of_mul_proj_zero_rank` | `inj_on_range_of_mul_proj_zero_rank_bf` (`ConfusabilityBilinearFlag`), `inj_on_range_of_mul_proj_zero_rank_bp` (`ConfusabilityBilinearProduct`), `inj_on_range_of_mul_proj_zero_rank_kc` (`ConfusabilityKernelCompression`), `inj_on_range_of_mul_proj_zero_rank_os` (`ConfusabilityOutputSupportCompression`), `inj_on_range_of_mul_proj_zero_rank_tp` (`ConfusabilityTwoShotProjection`) |
+| `inlined` | `filter_le_eq_insert_filter_lt` (`Subquotient`) |
+| `isUnit_of_forall_mulVec_eq_zero` | `isUnit_of_forall_mulVec_eq_zero_t2` (`ConfusabilityTypeIIPencilCoords`) |
+| `mem_orth_twoCopyOutputSupport_iff` | `mem_orth_twoCopyOutputSupport_iff_tp` (`ConfusabilityTwoShotProjection`) |
+| `mul_eq_self_of_idem_range` | `mul_eq_self_of_idem_range_gs` (`ConfusabilityGrassmannSlice`) |
+| `not_slice_five_five` | `not_slice_five_five_gs` (`ConfusabilityGrassmannSlice`) |
+| `physicalRegionExchange` | `physicalExchange` (`GoodConfigurationMergeMoment`) |
+| `prod_ofFn_smul` | `prod_ofFn_smul` (`Temperature`) |
+| `proj_mul_eq_self_of_col_mem_range` | `proj_mul_eq_self_of_col_mem_range_bf` (`ConfusabilityBilinearFlag`), `proj_mul_eq_self_of_col_mem_range_fr` (`ConfusabilityFullRankForcing`), `proj_mul_eq_self_of_col_mem_range_os` (`ConfusabilityOutputSupportCompression`), `proj_mul_eq_self_of_col_mem_range_tp` (`ConfusabilityTwoShotProjection`) |
+| `rank_add_le_of_mul_eq_zero` | `rank_add_le_of_mul_eq_zero_ts` (`ConfusabilityTwoShotSlice`) |
+| `rank_mul_eq_of_range_eq` | `rank_mul_eq_of_range_eq_tp` (`ConfusabilityTwoShotProjection`) |
+| `rank_one_mat` | `rank_one_mat_as` (`ConfusabilityAsymmetricSlice`), `rank_one_mat_bf` (`ConfusabilityBilinearFlag`), `rank_one_mat_bp` (`ConfusabilityBilinearProduct`), `rank_one_mat_dc` (`ConfusabilityDualCompression`), `rank_one_mat_kc` (`ConfusabilityKernelCompression`), `rank_one_mat_os` (`ConfusabilityOutputSupportCompression`), `rank_one_mat'` (`ConfusabilitySharpBounds`), `rank_one_mat_ts` (`ConfusabilityTwoShotSlice`) |
+| `rank_one_sub_idem` | `rank_one_sub_idem_bf` (`ConfusabilityBilinearFlag`), `rank_one_sub_idem_bp` (`ConfusabilityBilinearProduct`), `rank_one_sub_idem_dc` (`ConfusabilityDualCompression`), `rank_one_sub_idem_fp` (`ConfusabilityFlagProduct`), `rank_one_sub_idem_fr` (`ConfusabilityFullRankForcing`), `rank_one_sub_idem_kc` (`ConfusabilityKernelCompression`), `rank_one_sub_idem_os` (`ConfusabilityOutputSupportCompression`), `rank_one_sub_idem_tp` (`ConfusabilityTwoShotProjection`) |
+| `rank_sub_proj_eq` | `rank_sub_proj_six` (`ConfusabilitySixDimThirteenRightKernel`) |
+| `re_inner_toEuclideanLin_eq_dotProduct` | `re_inner_matrix_eq_dotProduct` (`MeanTreeProjectionUpper`) |
+| `slice_bound_of_rank_seven_seven` | `slice_bound_seven_seven_gs` (`ConfusabilityGrassmannSlice`) |
+| `slice_swap_finrank` | `slice_swap_finrank_gs` (`ConfusabilityGrassmannSlice`) |
+| `succShot_slice_rank_stats` | `succShot_slice_rank_stats_fr` (`ConfusabilityFullRankForcing`) |
+| `tensorPowMatrix_one` | `tensorPowMatrix_one_dc` (`ConfusabilityDualCompression`) |
+| `twoShot_dim_sum_slices` | `twoShot_dim_sum_slices_gs` (`ConfusabilityGrassmannSlice`) |
+| `two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight` | `two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen` (`ConfusabilityTwoShotEightFifteenLock`) |
+
+## Second pass
+
+- **Copies.** 87 further declarations restated a definition or lemma of the library or of Mathlib.
+  Where no common import held the original, one copy moved to a module below all its users:
+  `Algebra/Matrix/MatrixAux.lean`, `Analysis/Norm/MatrixToEuclidean.lean`,
+  `Analysis/TraceNorm/JordanSupport.lean`, `Analysis/FunctionalCalculus/TraceCFC.lean`,
+  `Spectral/Jordan/JordanBasis.lean` or `Channel/Choi/RectangularChoi.lean`. The eight copies of
+  the lemmas on one on-site layer of a bipartite circuit are now in
+  `Circuit/Model/BipartiteCircuit.lean`. Two lemmas lost their last use this way and were deleted.
+- **Definitions under two names.** These pairs had the same body, and the first name is gone:
+  `embedMatrix` and `coordinateInclusion`; `hermitianDouble` and `hermitianDilation`, now in
+  `Algebra/Hermitian/HermitianDilation.lean`; `kroneckerRamp` and `spectralCornerRamp`, now in
+  `Analysis/Calculus/SpectralCornerRamp.lean`; `diagonalMarginalPurification` and `schmidtVector`;
+  `diagonalMarginalQuarter` and `probabilityQuarter`; `twoCount` and `twoMarkerCoefficient`;
+  `rightMiddleSlice` and `bipartiteSlice`; `singleSiteOutcome` and
+  `singleSiteMeasureLayerIndexEquiv`, now in `Circuit/Model/QCcc.lean`.
+- **Long proofs.** The 21 proofs above 200 lines of code that carried
+  `set_option linter.longDeclaration false` are divided into private lemmas and the option is
+  gone. `Circuit/Model/FlagSelectionDistillation.lean` passed the limit on module length and was
+  divided; its second half is `Circuit/Model/FlagSelectionSuperadditivity.lean`.
+- **Options.** 67 lines in 17 modules of `ManyBody/` set options that the package configuration
+  already sets. 12 overrides of heartbeats, instance size or transparency were no longer needed.
+- **Imports.** 13 modules no longer import all of `Mathlib.Tactic`.
+- **Headers.** 41 modules lacked an `Authors:` line and 15 had a header the header linter rejects.
+  All now have the standard header. Statements about the origin of a file, such as the list of
+  proofs adapted from openai/math in `Probability/Gaussian/Basic.lean`, moved unchanged into a
+  Provenance section of the module docstring.
+
+## Third pass
+
+- **The `TNLean` namespace.** 142 declarations were still in the namespace `TNLean`, left from
+  the extraction of this library. TNLean's Lean sources use none of them. They moved as follows:
+  the five modules on vector majorization and doubly substochastic matrices to `Majorization`;
+  `TNLean.Klein` to `KleinInequality`; `TNLean.RelativeEntropyConvexity` to
+  `RelativeEntropyConvexity`; the sandwiched Rényi traces and `RelativeModularHalfMoment` to
+  `Entropy`; `trace_rpow_concave` and `trace_rpow_convex` to `Matrix`; `MatrixCLM` and
+  `IsCompact.convexHull` to the root.
+- **Copies found by comparing statements.** `Matrix.frobenius_norm_sq_eq_sum`, proved in five
+  modules, is in `Algebra/Matrix/MatrixAux.lean`. The probability simplex, defined in five modules,
+  is `probabilitySimplex` in `Analysis/Optimization/ProbabilitySimplex.lean`. `Wolf.QubitMatrix`
+  and `Wolf.QubitMap` are stated once, in `Channel/LorentzNormalForm/QubitNormalForm.lean`.
+- **Second names of a theorem.** These are gone, with the surviving name on the right:
+
+  | Removed | Kept |
+  |---------|------|
+  | `hayashi_ssa_equality_characterization_forward` (root), `Entropy.exists_quantumMarkovDecomposition_of_ssaEquality` | `Matrix.hayashi_ssa_equality_characterization_forward` |
+  | `Entropy.isSSAEquality_of_quantumMarkovDecomposition` | `hayashi_ssa_equality_characterization_reverse` |
+  | `Matrix.product_marginal_support`, `mulVec_eq_zero_of_kronecker_marginals_mulVec_eq_zero` | `Matrix.PosSemidef.productMarginals_kernel_le` |
+  | `Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one` | `Matrix.nonempty_of_trace_eq_one` |
+  | `ProjectiveRepresentation.norm_factorSystem` | `ProjectiveRepresentation.norm_factor_eq_one_of_unitary` |
+  | `ProjectiveRepresentation.circlePhaseInclusion_eq` | `ProjectiveRepresentation.circlePhaseInclusion_eq_of_unitary` |
+  | `Entropy.ConditionalSkew.unitY`, `Entropy.ConditionalSkew.unitY_contraction` | `unitP` and its lemma |
+
+- **Private copies of a public lemma.** Found by comparing the names of private lemmas with the
+  public ones. The private copies of `EuclideanSpace.norm_toLp_comp_equiv` (two),
+  `Matrix.isHermitian_sum`, `Matrix.norm_toEuclideanLin_apply_le`,
+  `Matrix.IsHermitian.isStarProjection_supportProj`, `Matrix.IsHermitian.posPart_eq_cfc`,
+  `Kraus.dotProduct_star_self_eq_sum_norm_sq` and `CFC.rpow_eq_cfc_real` are gone.
+  `Kraus.gaugePhaseEquiv_of_gauged_intertwining` and
+  `SchwarzMap.linear_eq_zero_of_quadratic_nonneg` were each proved twice, once privately in a
+  module below the public one; one public proof is left, in the lower module.
+- **Further unused declarations.** `Entropy.abs_re_inner_sub_conj_localLift_le` and
+  `Entropy.abs_re_inner_sub_chain_conj_le` (`ManyBody/Entropy/Filter/ChainEnergy`),
+  `Kraus.gauged_intertwining_core` (`Kraus/MixedMap/GaugeConstruction`) and
+  `Matrix.posSemidef_of_kernel_lift`. The first two were cited by one blueprint lemma that nothing
+  used; it is gone as well.
+- **Local instances.** About 85 local `DecidableEq` instances on configuration spaces in
+  `ManyBody/Replica` and `Representation/Replica` restated what instance search finds. The few
+  that remain are on nested products where the search exceeds its size limit.
+- **References.** Module docstrings named about 55 modules by their path before the extraction or
+  before a later move; they now name the present module. Notes on the origin of a file keep the
+  old path, since it refers to TNLean at the stated commit.
+- **Paper-gap notes.** `scripts/blueprint_decls.py` now also checks the declarations that
+  `docs/paper-gaps/*.tex` cite; TNLean's script already did. About twenty notes cited declarations
+  or modules under former names and were corrected. Issue and pull-request numbers of TNLean linked
+  to this repository; they now link to TNLean. `cpsv16_unit_weight_rfp_scale_tension` and
+  `cpsv16_zcl_canonical_form_normalization` still called the implication (ii)⇒(iv) of Theorem 4.9 of
+  arXiv:1606.00608 open, although `cpgsv17_pf_rank_one` records its counterexample; the three notes
+  now agree.
+  `cpgsv17_pf_rank_one` is reduced from 1,924 to 848 lines: it described each stage of the search
+  for a counterexample to Lemma C.5 and cited declarations that TNLean has removed. It now gives
+  the failing step, the sufficient conditions, the normal case, and the five-letter counterexample
+  in the general case.
+- **Import cycles between directories.** The import check kept a list of five directories whose
+  subdirectories imported each other in a cycle: `Circuit/Party`, `Circuit/Party/Compression`,
+  `ManyBody/Entropy`, `ManyBody/Replica` and `ManyBody/Sites`. The list is gone, and a cycle is now
+  an error in every directory. These modules moved:
+
+  | From | To |
+  |------|----|
+  | `Circuit/Party/Original/Basic` | `Circuit/Party/Syntax/OriginalCircuit` |
+  | `Circuit/Party/Compression/SourceSampling/Approximation` | `Circuit/Party/Compression/SamplingTheorem` |
+  | `ManyBody/Sites/Dyadic/DistanceLayers` | `ManyBody/Sites/Template/DistanceLayers` |
+  | `ManyBody/Entropy/Typical/PlaneMarginalTails` | `ManyBody/Entropy/Filter/PlaneMarginalTails` |
+  | `ManyBody/Replica/Metric/RegionalReplicaMetric`, `…/RegionalReplicaMetricRegions` | `ManyBody/Replica/Configuration/…` |
+  | `ManyBody/Replica/Symbol/CoherentLog` | `Representation/Coherent/CoherentLog` |
+  | `ManyBody/Replica/Symbol/CoherentMeasure` | `Representation/Coherent/SphereMeasure` |
+
+  Seven lemmas on label observables moved from `ManyBody/Replica/Metric` to
+  `Representation/Permutation`, and `symDim` and `realCoherentIntegral` to
+  `Representation/Coherent/Measure`: none of them mentions sites. `Channel/Semigroup/LindbladForm/
+  TraceBridge` is now `TracePreservation`.
+- **Comments on the origin of a notion.** About twenty modules called notions of this library
+  TNLean's. They now name the module that defines the notion.
+- **Layer document.** `docs/library_layers.md` listed module counts of November, of which nine in
+  ten were out of date, and the history of the reorganization. It now describes the present
+  directories only.
+
+## Kept although unused
+
+- Named results of cited papers and the endpoints of a development, such as the Nowosad and
+  Yamagami estimates for Choi-type maps.

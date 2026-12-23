@@ -30,8 +30,6 @@ remain in `Entropy.Filter.Regularized.Marginal`; no optimization or commutation 
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, `03-patches.tex`, lines 68–99, commit
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-* `QICLean.Channel.FiniteProduct` and `QICLean.Entropy.LocalLift` for the
-  canonical partial traces and regional operators.
 -/
 
 section
@@ -42,10 +40,10 @@ variable {Out : V → Type*}
 
 /-- Assemble a dependent vertex configuration from a region and its complement. -/
 def assembleDependentRegionConfig (R : Finset V)
-    (α : (w : {w : V // w ∈ R}) → Out w.1)
-    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.1) :
-    (w : {w : V // w ∈ Finset.univ}) → Out w.1 :=
-  fun w => if h : w.1 ∈ R then α ⟨w.1, h⟩ else τ ⟨w.1, by simp [h]⟩
+    (α : (w : {w : V // w ∈ R}) → Out w.val)
+    (τ : (w : {w : V // w ∈ Finset.univ \ R}) → Out w.val) :
+    (w : {w : V // w ∈ Finset.univ}) → Out w.val :=
+  fun w => if h : w.val ∈ R then α ⟨w.val, h⟩ else τ ⟨w.val, by simp [h]⟩
 
 end ManyBody
 end
@@ -59,21 +57,21 @@ variable {Out : V → Type*}
 /-- Split an independent dependent configuration into regional coordinates
 and complementary coordinates. -/
 def dependentRegionConfigEquiv (R : Finset V) :
-    ((w : {w : V // w ∈ Finset.univ}) → Out w.1) ≃
-      (((w : {w : V // w ∈ R}) → Out w.1) ×
-        ((w : {w : V // w ∈ Finset.univ \ R}) → Out w.1)) where
-  toFun η := (fun w => η ⟨w.1, Finset.mem_univ w.1⟩,
-    fun w => η ⟨w.1, Finset.mem_univ w.1⟩)
+    ((w : {w : V // w ∈ Finset.univ}) → Out w.val) ≃
+      (((w : {w : V // w ∈ R}) → Out w.val) ×
+        ((w : {w : V // w ∈ Finset.univ \ R}) → Out w.val)) where
+  toFun η := (fun w => η ⟨w.val, Finset.mem_univ w.val⟩,
+    fun w => η ⟨w.val, Finset.mem_univ w.val⟩)
   invFun p := assembleDependentRegionConfig R p.1 p.2
   left_inv η := by
     funext w
-    by_cases hw : w.1 ∈ R <;> simp [assembleDependentRegionConfig, hw]
+    by_cases hw : w.val ∈ R <;> simp [assembleDependentRegionConfig, hw]
   right_inv p := by
     apply Prod.ext
     · funext w
-      simp [assembleDependentRegionConfig, w.2]
+      simp [assembleDependentRegionConfig, w.property]
     · funext w
-      simp [assembleDependentRegionConfig, (Finset.mem_sdiff.mp w.2).2]
+      simp [assembleDependentRegionConfig, (Finset.mem_sdiff.mp w.property).2]
 
 end ManyBody
 end
@@ -89,9 +87,9 @@ variable {Out : V → Type*}
 /-- The canonical identification of the full-region configurations of the regional
 contraction with the global configurations: forget the redundant membership witness. -/
 def dependentGlobalConfigEquiv :
-    ((v : (Finset.univ : Finset V)) → Out v.1) ≃ ((v : V) → Out v) where
+    ((v : (Finset.univ : Finset V)) → Out v.val) ≃ ((v : V) → Out v) where
   toFun σ v := σ ⟨v, Finset.mem_univ v⟩
-  invFun σ v := σ v.1
+  invFun σ v := σ v.val
   left_inv σ := by funext v; rfl
   right_inv σ := rfl
 
@@ -101,7 +99,7 @@ variable [∀ v, Fintype (Out v)] [∀ v, DecidableEq (Out v)]
 vector. This equality is complex-valued and requires no Hermiticity assumption on the
 regional matrix. -/
 theorem inner_place_eq_trace_reducedPure (R : Finset V)
-    (K : Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ)
+    (K : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ)
     (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
     inner ℂ ξ (WithLp.toLp 2 (ManyBody.place R K *ᵥ ξ)) =
       Matrix.trace (ManyBody.regionState ξ R * K) := by
@@ -131,14 +129,14 @@ theorem inner_place_eq_trace_reducedPure (R : Finset V)
       Matrix.one_apply]
     have hR (x : ManyBody.RegionConfig Out R) (y : ManyBody.ComplConfig Out R) :
         (fun v : {v // v ∈ R} ↦ e.symm (x, y) v) = x :=
-      funext fun v ↦ ManyBody.cutEquiv_symm_apply_mem x y v.2
+      funext fun v ↦ ManyBody.cutEquiv_symm_apply_mem x y v.property
     rw [hR, hR]
     have hC : (∀ v ∉ R, e.symm (a, c) v = e.symm (b, f) v) ↔ c = f := by
       constructor
       · intro h
         funext v
-        have := h v v.2
-        simpa [e, ManyBody.cutEquiv_symm_apply_not_mem _ _ v.2, v.2] using this
+        have := h v v.property
+        simpa [e, ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property, v.property] using this
       · rintro rfl v hv
         simp [e, ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]
     by_cases h : c = f
@@ -158,8 +156,8 @@ variable {n : V → ℕ}
 
 /-- Relabel each local alphabet in a regional configuration. -/
 def dependentRegionFinEquiv (e : ∀ v, Out v ≃ Fin (n v)) (R : Finset V) :
-    ((v : R) → Out v.1) ≃ (ManyBody.RegionConfig (fun v ↦ Fin (n v)) R) :=
-  Equiv.piCongrRight fun v ↦ e v.1
+    ((v : R) → Out v.val) ≃ (ManyBody.RegionConfig (fun v ↦ Fin (n v)) R) :=
+  Equiv.piCongrRight fun v ↦ e v.val
 
 /-- The unitary basis relabelling of the global configuration space. -/
 noncomputable def dependentGlobalFinIsometry (e : ∀ v, Out v ≃ Fin (n v)) :
@@ -176,7 +174,7 @@ omit [∀ v, Fintype (Out v)] in
 /-- Placed regional operators become the QIC local lifts under the same local basis
 relabelling on their input and output indices. -/
 theorem reindex_place (e : ∀ v, Out v ≃ Fin (n v))
-    (R : Finset V) (K : Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ) :
+    (R : Finset V) (K : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ) :
     Matrix.reindex (Equiv.piCongrRight e) (Equiv.piCongrRight e)
         (ManyBody.place R K) =
       ManyBody.place R
@@ -194,7 +192,7 @@ theorem reindex_place (e : ∀ v, Out v ≃ Fin (n v))
 /-- The coordinate isometry intertwines the actions of the placed and QIC regional
 operators on every vector. -/
 theorem dependentGlobalFinIsometry_place (e : ∀ v, Out v ≃ Fin (n v))
-    (R : Finset V) (K : Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ)
+    (R : Finset V) (K : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ)
     (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
     dependentGlobalFinIsometry e (WithLp.toLp 2 (ManyBody.place R K *ᵥ ξ)) =
       Matrix.toEuclideanLin (ManyBody.place R
@@ -219,7 +217,7 @@ theorem reindex_reducedPure_eq_regionState (e : ∀ v, Out v ≃ Fin (n v))
       ManyBody.regionState (dependentGlobalFinIsometry e ξ) R := by
   classical
   let eR := dependentRegionFinEquiv e R
-  let eC := Equiv.piCongrRight fun v : {v // v ∉ R} ↦ e v.1
+  let eC := Equiv.piCongrRight fun v : {v // v ∉ R} ↦ e v.val
   let P := Matrix.vecMulVec (WithLp.ofLp ξ) (star (WithLp.ofLp ξ))
   let Y := P.submatrix (ManyBody.cutEquiv Out R).symm
     (ManyBody.cutEquiv Out R).symm

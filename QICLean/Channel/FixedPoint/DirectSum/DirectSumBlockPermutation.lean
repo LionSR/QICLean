@@ -39,15 +39,10 @@ variable [Finite ι] [DecidableEq ι] [Finite κ] [DecidableEq κ]
 variable {d : ι → ℕ} {e : κ → ℕ}
 variable [∀ i, NeZero (d i)] [∀ j, NeZero (e j)]
 
-noncomputable local instance sourceMatrix_isSimpleRing (i : ι) :
-    IsSimpleRing (Matrix (Fin (d i)) (Fin (d i)) ℂ) := by
-  have : Nonempty (Fin (d i)) := Fin.pos_iff_nonempty.mp (NeZero.pos (d i))
-  exact IsSimpleRing.matrix (Fin (d i)) ℂ
-
-noncomputable local instance targetMatrix_isSimpleRing (j : κ) :
-    IsSimpleRing (Matrix (Fin (e j)) (Fin (e j)) ℂ) := by
-  have : Nonempty (Fin (e j)) := Fin.pos_iff_nonempty.mp (NeZero.pos (e j))
-  exact IsSimpleRing.matrix (Fin (e j)) ℂ
+local instance matrixFin_isSimpleRing (n : ℕ) [NeZero n] :
+    IsSimpleRing (Matrix (Fin n) (Fin n) ℂ) := by
+  have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp (NeZero.pos n)
+  exact IsSimpleRing.matrix (Fin n) ℂ
 
 /-- The linear map from one source summand to its paired target summand.
 

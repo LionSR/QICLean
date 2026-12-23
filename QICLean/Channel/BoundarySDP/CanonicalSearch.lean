@@ -22,8 +22,6 @@ namespace BoundarySDP
 
 namespace IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
 
-set_option maxHeartbeats 400000 in
--- Elaborating the explicit cost inequality unfolds several nested cardinality bounds.
 /-- Completeness after rational approximation of all fixed data, paired with the
 schoolbook bit-cost bound for the same executable search.  The operand length is the
 canonical height determined by the three input codes and the two cone shifts. -/
@@ -82,8 +80,6 @@ theorem exists_approx_data_search_result_and_cost_le
       (Fintype.card a) _
       (s × b) n (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ)
 
-set_option maxHeartbeats 400000 in
--- The conclusion retains the complete explicit cost expression for the selected codes.
 /-- End-to-end selection of rational fixed-data codes.  Bounded exact data determine
 codes at the prescribed meshes; their canonical common height has the explicit grid
 bound, and the resulting executable search succeeds with its schoolbook cost bound. -/
@@ -152,8 +148,6 @@ theorem exists_fixed_data_codes_search_result_and_cost_le
       (Fintype.card a) _
       (s × b) n (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ)
 
-set_option maxHeartbeats 400000 in
--- The explicit search-and-cost conclusion contains several nested cardinality bounds.
 /-- The end-to-end fixed-data search with no external threshold choices.  The objective
 and boundary thresholds are the canonical rational ceilings of their exact real loss
 expressions. -/

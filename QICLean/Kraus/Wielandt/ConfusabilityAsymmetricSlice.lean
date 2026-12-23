@@ -145,40 +145,8 @@ theorem exists_orthProj_onto_submodule (S : Submodule ℂ (Fin D → ℂ)) :
   exact ⟨P, hPh, hPidem, by rw [← Matrix.finrank_range_mulVecLin, hPrange],
     hPrange⟩
 
-private lemma rank_one_mat_as : (1 : Mat).rank = D := by
-  rw [← Matrix.finrank_range_mulVecLin]
-  have htop : LinearMap.range (1 : Mat).mulVecLin = ⊤ := eq_top_iff.mpr fun v _ ↦ ⟨v, by simp⟩
-  rw [htop, finrank_top, Module.finrank_pi, Fintype.card_fin]
-
-private lemma finrank_eq_of_conjTranspose_iff_as {U V : Submodule ℂ Mat}
-    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
-    Module.finrank ℂ V = Module.finrank ℂ U := by
-  let b := Module.finBasis ℂ U
-  let f : Fin (Module.finrank ℂ U) → V := fun t ↦ ⟨(b t : Mat)ᴴ, hUV _ (b t).property⟩
-  have hf_li : LinearIndependent ℂ f := by
-    rw [Fintype.linearIndependent_iff]; intro c hc t
-    have hval : (∑ s, c s • (b s : Mat)ᴴ) = 0 := by
-      simpa [f, Submodule.coe_sum, Submodule.coe_smul_of_tower] using congrArg Subtype.val hc
-    have hconj : ∑ s, star (c s) • (b s : Mat) = 0 := by
-      simpa [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hval
-    exact star_eq_zero.mp (Fintype.linearIndependent_iff.mp b.linearIndependent
-      (fun s ↦ star (c s)) (Subtype.ext (by simpa using hconj)) t)
-  have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
-    rintro ⟨M, hM⟩ _
-    let w : U := ⟨Mᴴ, hVU M hM⟩
-    have hrepr : Mᴴ = ∑ s, b.repr w s • (b s : Mat) := by
-      simpa only [w, Submodule.coe_sum, Submodule.coe_smul_of_tower] using
-        (congrArg Subtype.val (b.sum_repr w)).symm
-    have hMeq : (⟨M, hM⟩ : V) = ∑ s, star (b.repr w s) • f s := Subtype.ext <| by
-      simpa [f, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul] using
-        congrArg Matrix.conjTranspose hrepr
-    rw [hMeq]
-    exact Submodule.sum_mem _ fun s _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, rfl⟩)
-  rw [Module.finrank_eq_card_basis (Module.Basis.mk hf_li hf_span), Fintype.card_fin]
-
-private lemma mul_eq_self_of_idem_range {P : Mat} (hPidem : P * P = P) {N : ℕ}
+/-- If the columns of \(Z\) lie in the range of an idempotent \(P\), then \(P Z = Z\). -/
+lemma mul_eq_self_of_idem_range {P : Mat} (hPidem : P * P = P) {N : ℕ}
     {Z : Matrix (Fin D) (Fin N) ℂ}
     (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) :
     P * Z = Z := by
@@ -331,7 +299,7 @@ theorem finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one_right {ι : Typ
   let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
   have heq : Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) =
       Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul Y Xᴴ) : Submodule ℂ Mat) :=
-    finrank_eq_of_conjTranspose_iff_as
+    finrank_eq_of_conjTranspose_iff
       (fun M ⟨hMW, C, hC⟩ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, Cᴴ, by
         rw [← hC]; simp [rectTwoSidedMul, Matrix.conjTranspose_mul, Matrix.mul_assoc]⟩)
       (fun M ⟨hMW, C, hC⟩ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, Cᴴ, by
@@ -339,20 +307,13 @@ theorem finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one_right {ι : Typ
   rw [heq]
   exact finrank_inf_range_rectTwoSidedMul_le_of_mem_wordSpan_one K hPI Y X hB
 
-private lemma rank_mul_eq_of_range_eq {N : ℕ} {P : Mat} {X : Matrix (Fin D) (Fin N) ℂ}
+/-- Matrices with equal column ranges give products of equal rank under left multiplication. -/
+lemma rank_mul_eq_of_range_eq {N : ℕ} {P : Mat} {X : Matrix (Fin D) (Fin N) ℂ}
     (hPrange : LinearMap.range P.mulVecLin = LinearMap.range X.mulVecLin) (B : Mat) :
     (B * X).rank = (B * P).rank := by
-  have hrange_eq : LinearMap.range (B * X).mulVecLin = LinearMap.range (B * P).mulVecLin := by
-    ext y; constructor
-    · rintro ⟨w, rfl⟩
-      have hmem : X *ᵥ w ∈ LinearMap.range P.mulVecLin := hPrange.symm ▸ ⟨w, rfl⟩
-      obtain ⟨v, hv⟩ := hmem
-      exact ⟨v, by simpa [Matrix.mulVec_mulVec] using congrArg (fun z ↦ B *ᵥ z) hv⟩
-    · rintro ⟨v, rfl⟩
-      have hmem : P *ᵥ v ∈ LinearMap.range X.mulVecLin := hPrange ▸ ⟨v, rfl⟩
-      obtain ⟨w, hw⟩ := hmem
-      exact ⟨w, by simpa [Matrix.mulVec_mulVec] using congrArg (fun z ↦ B *ᵥ z) hw⟩
-  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, hrange_eq]
+  rw [← Matrix.finrank_range_mulVecLin (B * X), ← Matrix.finrank_range_mulVecLin (B * P),
+    Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.range_comp, LinearMap.range_comp,
+    hPrange]
 
 /-- **Low-rank Kraus element extraction on a rectangular column space (without trace
 preservation).** For any positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) and any
@@ -449,7 +410,9 @@ private lemma exists_reshaped_succShot_slice {ι : Type*} [Fintype ι]
     zify [hXpos, hYpos, show 1 ≤ X.rank + Y.rank by omega] at hcod ⊢; linarith
   exact ⟨X, Y, hx4, hy4, hsum, hprod, hlin, Submodule.finrank_mono inf_le_left⟩
 
-private lemma not_slice_five_five (hD : D ≤ 9) {ι : Type*} [Fintype ι]
+/-- For \(D \le 9\), no slice of \(S(K)^\perp\) cut out by two rank-five matrices has dimension at
+least nine. -/
+lemma not_slice_five_five (hD : D ≤ 9) {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {N : ℕ}
     {X Y : Matrix (Fin D) (Fin N) ℂ} (hX5 : X.rank = 5) (hY5 : Y.rank = 5)
     (h9 : 9 ≤ Module.finrank ℂ
@@ -648,7 +611,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_codim_le_ten_of_thirteen_le_krausR
     have hLle := finrank_le_mul_sub_of_le_range_rectTwoSidedMul
       (A := (1 : Matrix (Fin 6) (Fin 6) ℂ)) (B := P) (t := 2)
       (by rintro _ ⟨⟨B, _⟩, rfl⟩; exact ⟨B, by simp [f, rectTwoSidedMul]⟩) hLrank
-    rw [rank_one_mat_as, hP5] at hLle; omega
+    rw [rank_one_mat, hP5] at hLle; omega
 
 /-- **Regularized zero-error vanishing through codimension \(10\) at \(D = 6\) for
 \(\operatorname{krausRank}(K) \ge 13\) (without trace preservation).** -/

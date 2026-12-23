@@ -154,7 +154,7 @@ The trial-space energy estimate is an explicit auxiliary premise. -/
 theorem ritzSubspace_isCloseTo_ground_of_trial_energy
     {σ : Type*} [Fintype σ] [DecidableEq σ] {H : Matrix σ σ ℂ}
     (hH : H.IsHermitian) (W : Submodule ℂ (EuclideanSpace ℂ σ))
-    (mu gamma epsilon : ℝ) (hgamma : 0 < gamma) (_hmu : mu ∈ spectrum ℝ H)
+    (mu gamma epsilon : ℝ) (hgamma : 0 < gamma)
     (hgap : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) :
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
     let r := Module.finrank ℂ G
@@ -248,7 +248,7 @@ theorem ritzSubspace_isCloseTo_ground_of_isCloseTo
     rw [← Submodule.finrank_map_subtype_eq W V, hmapV]
     exact hVdim
   refine hH.ritzSubspace_isCloseTo_ground_of_trial_energy W mu gamma
-    ((‖H‖ - mu) * rho / (1 - rho)) hgamma hmu hgap V hdim ?_
+    ((‖H‖ - mu) * rho / (1 - rho)) hgamma hgap V hdim ?_
   intro x hx
   have hh := hVenergy (x : EuclideanSpace ℂ σ) hx
   have hshift : toEuclideanCLM (n := σ) (𝕜 := ℂ) (H - mu • 1) x =

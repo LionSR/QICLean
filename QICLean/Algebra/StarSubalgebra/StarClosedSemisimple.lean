@@ -39,7 +39,7 @@ def submoduleOfInvariant (S : StarSubalgebra ℂ (Matrix n n ℂ)) (W : Submodul
   carrier := W
   add_mem' := W.add_mem
   zero_mem' := W.zero_mem
-  smul_mem' A _ hv := hW A.1 A.2 _ hv
+  smul_mem' A _ hv := hW A.val A.property _ hv
 
 @[simp] theorem mem_submoduleOfInvariant {S : StarSubalgebra ℂ (Matrix n n ℂ)}
     {W : Submodule ℂ (n → ℂ)} {hW : ∀ A ∈ S, ∀ v ∈ W, A *ᵥ v ∈ W} {v : n → ℂ} :

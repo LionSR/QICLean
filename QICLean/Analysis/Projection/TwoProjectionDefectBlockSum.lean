@@ -29,8 +29,6 @@ namespace LinearMap.IsSymmetricProjection
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E]
 
-private abbrev CompressionIndex {P : E →ₗ[ℂ] E} := Fin (Module.finrank ℂ P.range)
-
 /-- The supremum of the defect blocks indexed by the full compression eigenbasis. -/
 noncomputable def angleDefectSum {P Q : E →ₗ[ℂ] E}
     (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection) : Submodule ℂ E :=

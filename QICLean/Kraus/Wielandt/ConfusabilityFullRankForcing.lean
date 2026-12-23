@@ -40,86 +40,6 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Support-projection and rank preliminaries -/
 
-private lemma rank_one_sub_idem_fr {P : Mat} (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
-  have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
-    ext v; exact ⟨by rintro ⟨w, rfl⟩; simp [mulVec_sub, mulVec_mulVec, hPidem],
-      fun hv ↦ ⟨v, by simp [show P *ᵥ v = 0 from hv]⟩⟩
-  have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P, hrange]
-  omega
-
-private lemma finrank_eq_of_conjTranspose_iff_fr {U V : Submodule ℂ Mat}
-    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
-    Module.finrank ℂ V = Module.finrank ℂ U := by
-  let e : U ≃ₗ[ℝ] V :=
-    { toFun := fun x ↦ ⟨x.valᴴ, hUV x.val x.property⟩
-      invFun := fun y ↦ ⟨y.valᴴ, hVU y.val y.property⟩
-      map_add' := fun _ _ ↦ Subtype.ext (conjTranspose_add _ _)
-      map_smul' := fun r x ↦ Subtype.ext (by
-        change ((r : ℂ) • x.val)ᴴ = (r : ℂ) • x.valᴴ; simp [conjTranspose_smul])
-      left_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _)
-      right_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _) }
-  have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
-  have h3 := e.finrank_eq; rw [Complex.finrank_real_complex] at h1 h2; omega
-
-private lemma proj_mul_eq_self_of_col_mem_range_fr {P Z : Mat} (hPidem : P * P = P)
-    (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
-  ext i j; obtain ⟨v, hv⟩ := hcol j
-  exact congrFun (show P *ᵥ Z.col j = Z.col j by
-    rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]) i
-
-private lemma finrank_map_add_inf_ker_fr (S : Submodule ℂ Mat) (f : Mat →ₗ[ℂ] Mat) :
-    Module.finrank ℂ (S.map f) + Module.finrank ℂ (S ⊓ LinearMap.ker f : Submodule ℂ Mat) =
-      Module.finrank ℂ S := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker (f.domRestrict S)
-  rwa [show LinearMap.range (f.domRestrict S) = S.map f by ext M; simp,
-    ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (f.domRestrict S)),
-    show (LinearMap.ker (f.domRestrict S)).map S.subtype =
-      (S ⊓ LinearMap.ker f : Submodule ℂ Mat) by ext M; simp [and_comm]] at hrn
-
-private lemma succShot_slice_rank_stats_fr {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {N : ℕ}
-    {X Y : Matrix (Fin D) (Fin N) ℂ} (hXne : X ≠ 0) (hYne : Y ≠ 0)
-    (hno1 : ∀ A ∈ confusabilitySpan K, Yᴴ * A * X ≠ 0 → 1 < (Yᴴ * A * X).rank) :
-    let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
-    let w₂ := Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat)
-    4 ≤ X.rank ∧ 4 ≤ Y.rank ∧ 10 ≤ X.rank + Y.rank ∧
-      X.rank + Y.rank - 1 ≤ w₂ ∧ w₂ ≤ Module.finrank ℂ W := by
-  intro W w₂
-  have hXpos := one_le_rank_of_ne_zero hXne; have hYpos := one_le_rank_of_ne_zero hYne
-  have hdim_sum := finrank_map_add_finrank_inf_range_rect_eq (confusabilitySpan K) X Y
-  have hW₁_le : Module.finrank ℂ ((confusabilitySpan K).map (rectTwoSidedMul Yᴴ X)) ≤
-      (X.rank - 1) * (Y.rank - 1) := by
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := Yᴴ) (B := X) (t := 1)
-      (U := (confusabilitySpan K).map (rectTwoSidedMul Yᴴ X))
-      (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩) (by rintro _ ⟨A, hA, rfl⟩ hne; exact hno1 A hA hne)
-    rwa [rank_conjTranspose, mul_comm] at h
-  have hW₂_det : w₂ ≤ (X.rank - 2) * (Y.rank - 2) := by
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := X) (B := Yᴴ) (t := 2)
-      (U := W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ)) inf_le_right fun Z hZ hne ↦ by
-        have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
-          ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1); omega
-    rwa [rank_conjTranspose] at h
-  change Module.finrank ℂ _ + w₂ = X.rank * Y.rank at hdim_sum
-  have hineq : X.rank * Y.rank ≤ (X.rank - 1) * (Y.rank - 1) + (X.rank - 2) * (Y.rank - 2) := by
-    omega
-  have hx4 : 4 ≤ X.rank := by
-    by_contra h; rcases (by omega : X.rank = 1 ∨ X.rank = 2 ∨ X.rank = 3) with hx | hx | hx <;>
-      rw [hx] at hineq <;> omega
-  have hy4 : 4 ≤ Y.rank := by
-    by_contra h; rcases (by omega : Y.rank = 1 ∨ Y.rank = 2 ∨ Y.rank = 3) with hy | hy | hy <;>
-      rw [hy] at hineq <;> omega
-  have hsum : 10 ≤ X.rank + Y.rank := by
-    by_contra h; rcases (by omega : (X.rank = 4 ∧ Y.rank = 4) ∨ (X.rank = 4 ∧ Y.rank = 5) ∨
-      (X.rank = 5 ∧ Y.rank = 4)) with ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩ <;>
-      rw [hx, hy] at hineq <;> omega
-  have hmul : (X.rank - 1) * (Y.rank - 1) + (X.rank + Y.rank - 1) = X.rank * Y.rank := by
-    cases hx : X.rank with
-    | zero => omega
-    | succ a => cases hy : Y.rank with | zero => omega | succ b => simp; ring
-  exact ⟨hx4, hy4, hsum, by omega, Submodule.finrank_mono inf_le_left⟩
-
 private lemma exists_mul_proj_rank_le_two_of_rank_eq_three {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
     (hno : ∀ A ∈ wordSpan K 1, A ≠ 0 → D - 5 < A.rank)
@@ -134,7 +54,7 @@ private lemma exists_mul_proj_rank_le_two_of_rank_eq_three {ι : Type*} [Fintype
   have hBPne : B * P ≠ 0 := fun h0 ↦ by
     have hle : B.rank ≤ D - 5 :=
       (congrArg Matrix.rank (by simp [mul_sub, h0]) : B.rank = (B * (1 - P)).rank).trans_le
-        ((rank_mul_le_right B (1 - P)).trans_eq (by rw [rank_one_sub_idem_fr hPidem, hP5]))
+        ((rank_mul_le_right B (1 - P)).trans_eq (by rw [rank_one_sub_idem hPidem, hP5]))
     have := hno B hB hBne; omega
   let rB := B.mulVecLin.domRestrict (LinearMap.range P.mulVecLin)
   have hrBrn := LinearMap.finrank_range_add_finrank_ker rB
@@ -179,7 +99,7 @@ private lemma finrank_orth_le_fourteen_eq_six_fr {ι : Type*} [Fintype ι]
 private lemma rank_eq_sub_of_mul_proj_eq_zero_six {ι : Type*} (K : ι → Mat6)
     (hno2 : ∀ A ∈ wordSpan K 1, A ≠ 0 → 3 ≤ A.rank) {P : Mat6} (hPidem : P * P = P)
     (hP3 : P.rank = 3) : ∀ A ∈ wordSpan K 1, A * P = 0 → A ≠ 0 → A.rank = (1 - P).rank := by
-  have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem_fr hPidem, hP3]
+  have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   intro A hA hAP hAne
   have := (show A * (1 - P) = A by simp [mul_sub, hAP]) ▸ rank_mul_le_right A (1 - P)
   have := hno2 A hA hAne; omega
@@ -205,7 +125,7 @@ theorem finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt {ι : T
     · obtain ⟨P₀, hP₀h, hP₀idem, hP₀rank, hP₀range⟩ := exists_orthProj_onto_submodule
         ((LinearMap.ker (B.mulVecLin.domRestrict (LinearMap.range P.mulVecLin))).map
           (LinearMap.range P.mulVecLin).subtype)
-      have hrnf := finrank_map_add_inf_ker_fr WP (LinearMap.mulLeft ℂ B)
+      have hrnf := finrank_map_add_inf_ker WP (LinearMap.mulLeft ℂ B)
       have hranf : Module.finrank ℂ (WP.map (LinearMap.mulLeft ℂ B)) ≤ 4 := by
         have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B * P) (B := P) (t := 1)
           (U := WP.map (LinearMap.mulLeft ℂ B))
@@ -221,7 +141,7 @@ theorem finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt {ι : T
           by simpa [conjTranspose_mul, hPh] using congrArg conjTranspose hZ.2.1⟩
       have hKBadj_fin : Module.finrank ℂ KBadj =
           Module.finrank ℂ (WP ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat) :=
-        finrank_eq_of_conjTranspose_iff_fr
+        finrank_eq_of_conjTranspose_iff
           (fun Z hZ ↦ ⟨hWP_adj Z hZ.1, by
             change Zᴴ * Bᴴ = 0
             rw [← conjTranspose_mul, show B * Z = 0 from hZ.2, conjTranspose_zero]⟩)
@@ -229,7 +149,7 @@ theorem finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt {ι : T
             change B * Zᴴ = 0
             simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)⟩)
       have hP₀_of : ∀ Z ∈ WP, B * Z = 0 → P₀ * Z = Z := fun Z hZ hBZ ↦
-        proj_mul_eq_self_of_col_mem_range_fr hP₀idem fun j ↦ by
+        proj_mul_eq_self_of_col_mem_range hP₀idem fun j ↦ by
           rw [hP₀range]
           refine ⟨⟨Z.col j, ⟨Z.col j, by
             rw [mulVecLin_apply, ← col_mul_eq_mulVec_col, hZ.2.1]⟩⟩,
@@ -239,7 +159,7 @@ theorem finrank_projSupportedSubmodule_le_six_of_rank_eq_five_of_rank_gt {ι : T
           simpa [conjTranspose_mul] using congrArg conjTranspose (show Z * Bᴴ = 0 from hZ.2)
         simpa only [conjTranspose_mul, conjTranspose_conjTranspose, hP₀h] using
           congrArg conjTranspose (hP₀_of Zᴴ (hWP_adj Z hZ.1) hBZh)
-      have hrnf' := finrank_map_add_inf_ker_fr KBadj (LinearMap.mulLeft ℂ B)
+      have hrnf' := finrank_map_add_inf_ker KBadj (LinearMap.mulLeft ℂ B)
       have hranf' : Module.finrank ℂ (KBadj.map (LinearMap.mulLeft ℂ B)) ≤ 2 := by
         have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B * P) (B := P₀) (t := 1)
           (U := KBadj.map (LinearMap.mulLeft ℂ B))
@@ -274,7 +194,7 @@ theorem not_hasKShotZeroErrorBit_of_codim_le_ten_of_rank_gt_sub_five {ι : Type*
   | succ k ih =>
     intro hbit
     obtain ⟨X, Y, hXne, hYne, hno1⟩ := exists_reshaped_succShot_avoiding_rank_one K ih hbit
-    obtain ⟨hX4, hY4, hsum, hlin, hwle⟩ := succShot_slice_rank_stats_fr K hPI hXne hYne hno1
+    obtain ⟨hX4, hY4, hsum, _, hlin, hwle⟩ := succShot_slice_rank_stats K hPI hXne hYne hno1
     have h4X : X.rank ≠ 4 := fun h4 ↦ by
       have := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI X Y
       dsimp only at this; rw [h4] at this; omega
@@ -353,7 +273,7 @@ theorem rank_eq_six_of_succShot_slice_of_eq_six {ι : Type*} [Fintype ι]
     {N : ℕ} {X Y : Matrix (Fin 6) (Fin N) ℂ} (hXne : X ≠ 0) (hYne : Y ≠ 0)
     (hno1 : ∀ A ∈ confusabilitySpan K, Yᴴ * A * X ≠ 0 → 1 < (Yᴴ * A * X).rank) :
     X.rank = 6 ∧ Y.rank = 6 := by
-  obtain ⟨hX4, hY4, hsum, hlin, hwle⟩ := succShot_slice_rank_stats_fr K hPI hXne hYne hno1
+  obtain ⟨hX4, hY4, hsum, _, hlin, hwle⟩ := succShot_slice_rank_stats K hPI hXne hYne hno1
   have hXle6 : X.rank ≤ 6 := rank_le_height X; have hYle6 : Y.rank ≤ 6 := rank_le_height Y
   have hno1S : ∀ A ∈ wordSpan K 1, A ≠ 0 → 1 < A.rank := fun A hA hAne ↦ by
     by_contra hle
@@ -387,7 +307,7 @@ theorem rank_eq_six_of_succShot_slice_of_eq_six {ι : Type*} [Fintype ι]
         ⊓ LinearMap.range (rectTwoSidedMul Y Xᴴ) : Submodule ℂ Mat6) =
         Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K) ⊓
           LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat6) :=
-      finrank_eq_of_conjTranspose_iff_fr
+      finrank_eq_of_conjTranspose_iff
         (fun _ ⟨hMW, C, hC⟩ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, Cᴴ, by
           rw [← hC]; simp [rectTwoSidedMul, conjTranspose_mul, Matrix.mul_assoc]⟩)
         (fun _ ⟨hMW, C, hC⟩ ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, Cᴴ, by
@@ -479,7 +399,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_four_le_righ
     exact (finrank_orthogonal_confusabilitySpan_le_eleven_of_eq_six_of_exists_rank_le_two
       K hPI hA hAne hA2).trans (by omega)
   · push Not at hle2
-    have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem_fr hPidem, hP3]
+    have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
     have hKPrank := rank_eq_sub_of_mul_proj_eq_zero_six K (fun A hA hne ↦ by
       have := hle2 A hA hne; omega) hPidem hP3
     obtain ⟨B, ⟨hB, hBP⟩, hBne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
@@ -511,7 +431,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_four_le_rightKernel {ι : Type*} [
     exact not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two K hPI hA hAne hA2 k
   · push Not at hle2; intro hbit
     have hS := one_lt_rank_of_mem_confusabilitySpan_of_hasKShot_eq_six K hPI hbit
-    have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem_fr hPidem, hP3]
+    have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
     have hKPrank := rank_eq_sub_of_mul_proj_eq_zero_six K (fun A hA hne ↦ by
       have := hle2 A hA hne; omega) hPidem hP3
     have hq4 := finrank_range_projCompress_le K hPh hPidem hKPrank (by omega)
@@ -580,24 +500,27 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_mulLeft_le_seven
 
 /-! ### Sharp \(D = 6, r = 12\) structural lock and closures -/
 
-private lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six {ι : Type*}
-    (K : ι → Mat6) {B P' : Mat6} (hB3 : B.rank = 3) (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
+/-- **General-\(D\) left-projected Kraus complement identity (without trace preservation).** For
+every finite Kraus family \(K\) on \(M_D(\mathbb{C})\), matrix \(B \in M_D(\mathbb{C})\), and
+orthogonal projection \(P'\) onto \(\operatorname{ran}(B)\),
+\(\dim_{\mathbb{C}}((S_1(K)^\dagger)^\perp \cap \operatorname{ran}(Z \mapsto B Z)) +
+\operatorname{krausRank}(K) = \operatorname{rank}(B) D +
+\dim_{\mathbb{C}}\{A \in S_1(K) : P' A = 0\}\). -/
+lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq {ι : Type*} (K : ι → Mat)
+    {B P' : Mat} (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
-    Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
-        LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat6) + krausRank K =
-    18 + Module.finrank ℂ
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) := by
-  have hsum := finrank_map_add_finrank_inf_range_eq (conjKrausSpan K) B (1 : Mat6)
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K) ⊓
+        LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat) + krausRank K =
+      B.rank * D + Module.finrank ℂ
+        (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat) := by
+  have hsum := finrank_map_add_finrank_inf_range_eq (conjKrausSpan K) B (1 : Mat)
   dsimp only at hsum
-  rw [show (LinearMap.mulLeft ℂ (1 : Mat6)ᴴ).comp (LinearMap.mulRight ℂ B) =
+  rw [show (LinearMap.mulLeft ℂ (1 : Mat)ᴴ).comp (LinearMap.mulRight ℂ B) =
         LinearMap.mulRight ℂ B by ext M i j; simp,
-      show (LinearMap.mulLeft ℂ B).comp (LinearMap.mulRight ℂ (1 : Mat6)ᴴ) =
-        LinearMap.mulLeft ℂ B by ext M i j; simp, hB3, Matrix.rank_one, Fintype.card_fin] at hsum
-  have hrn := finrank_map_add_inf_ker_fr (conjKrausSpan K) (LinearMap.mulRight ℂ B)
-  have hfin_conj : Module.finrank ℂ (conjKrausSpan K) = krausRank K :=
-    finrank_eq_of_conjTranspose_iff_fr
-      (fun M hM ↦ (mem_conjKrausSpan_iff K Mᴴ).mpr (by simpa using hM))
-      (fun M hM ↦ (mem_conjKrausSpan_iff K M).mp hM)
+      show (LinearMap.mulLeft ℂ B).comp (LinearMap.mulRight ℂ (1 : Mat)ᴴ) =
+        LinearMap.mulLeft ℂ B by ext M i j; simp,
+      Matrix.rank_one, Fintype.card_fin] at hsum
+  have hrn := finrank_map_add_inf_ker (conjKrausSpan K) (LinearMap.mulRight ℂ B)
   have hker_eq :
       LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) = LinearMap.ker (LinearMap.mulLeft ℂ P') := by
     ext A; simp only [LinearMap.mem_ker, LinearMap.mulLeft_apply]; constructor
@@ -613,21 +536,21 @@ private lemma finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six {ι : Type*}
     · intro hPA
       have hBhP : Bᴴ * P' = Bᴴ := by
         simpa only [conjTranspose_mul, hP'h] using congrArg conjTranspose
-          (proj_mul_eq_self_of_col_mem_range_fr hP'idem fun b ↦
+          (proj_mul_eq_self_of_col_mem_range hP'idem fun b ↦
             hP'range.symm ▸ ⟨Pi.single b 1, by ext c; simp⟩)
       rw [← hBhP, mul_assoc, hPA, mul_zero]
   have hKeq : Module.finrank ℂ
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) : Submodule ℂ Mat6) =
+      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ Bᴴ) : Submodule ℂ Mat) =
       Module.finrank ℂ
-        (conjKrausSpan K ⊓ LinearMap.ker (LinearMap.mulRight ℂ B) : Submodule ℂ Mat6) :=
-    finrank_eq_of_conjTranspose_iff_fr
+        (conjKrausSpan K ⊓ LinearMap.ker (LinearMap.mulRight ℂ B) : Submodule ℂ Mat) :=
+    finrank_eq_of_conjTranspose_iff
       (fun M hM ↦ ⟨(mem_conjKrausSpan_iff K M).mp hM.1, by
         change Bᴴ * Mᴴ = 0
         simpa [conjTranspose_mul] using congrArg conjTranspose (show M * B = 0 from hM.2)⟩)
       (fun A hA ↦ ⟨(mem_conjKrausSpan_iff K Aᴴ).mpr (by simpa using hA.1), by
         change Aᴴ * B = 0
         simpa [conjTranspose_mul] using congrArg conjTranspose (show Bᴴ * A = 0 from hA.2)⟩)
-  rw [hker_eq] at hKeq; rw [hfin_conj] at hrn; omega
+  rw [hker_eq] at hKeq; rw [finrank_conjKrausSpan] at hrn; omega
 
 /-- **Sharp \(D = 6, r = 12\) structural lock (Engine G6, without trace preservation).** -/
 theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype ι]
@@ -678,16 +601,16 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
   have hP3 : P.rank = 3 := by
     rw [← Matrix.finrank_range_mulVecLin P, hPrange]
     omega
-  have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem_fr hPidem, hP3]
+  have hQ3 : (1 - P).rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   have hKP_le3 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6) ≤ 3 := by
     by_contra h; exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel
       K hPI hPh hPidem hP3 (by omega) hcap
   have hZ₀hP : Z₀ᴴ * P = Z₀ᴴ := by
     simpa only [conjTranspose_mul, hPh] using congrArg conjTranspose
-      (proj_mul_eq_self_of_col_mem_range_fr hPidem fun j ↦ by
+      (proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
         rw [hPrange]; change B *ᵥ Z₀.col j = 0; rw [← col_mul_eq_mulVec_col, hBZ₀]; rfl)
-  have hgrn := finrank_map_add_inf_ker_fr (wordSpan K 1) (LinearMap.mulRight ℂ Z₀ᴴ)
+  have hgrn := finrank_map_add_inf_ker (wordSpan K 1) (LinearMap.mulRight ℂ Z₀ᴴ)
   have hgran_mono : Module.finrank ℂ ((wordSpan K 1).map (LinearMap.mulRight ℂ Z₀ᴴ)) ≤
       Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
         LinearMap.range (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6) :=
@@ -712,7 +635,7 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
     by_contra h; exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_four_le_rightKernel
       K hPI hP₂h hP₂idem hP₂3 (by omega) hcap
   have hident := finrank_orth_conjKrausSpan_inf_range_mulRight_eq K P; rw [hPh, hP3] at hident
-  have hrnP := finrank_map_add_inf_ker_fr (wordSpan K 1) (LinearMap.mulRight ℂ P)
+  have hrnP := finrank_map_add_inf_ker (wordSpan K 1) (LinearMap.mulRight ℂ P)
   change Module.finrank ℂ _ + Module.finrank ℂ _ = krausRank K at hgrn hrnP
   have hKP3 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat6) = 3 := by omega
@@ -736,17 +659,18 @@ theorem struct_of_succShot_eq_six_of_twelve_le_krausRank {ι : Type*} [Fintype �
   rw [hB3, hP3] at hU'_le4; have hKB_le := hKB_leU' (by omega)
   have hBW_eq : Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ B)) =
       Module.finrank ℂ (W.map (rectTwoSidedMul (1 - P) (1 - P))) + Module.finrank ℂ U' := by
-    have := finrank_map_add_inf_ker_fr W (LinearMap.mulLeft ℂ B); omega
+    have := finrank_map_add_inf_ker W (LinearMap.mulLeft ℂ B); omega
   have hBW_ge8 : 8 ≤ Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ B)) := by
     by_contra h; exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_mulLeft_le_seven
       K hPI hB3 (by omega) ⟨k₀, hk₀pos, hk₀bit⟩
-  have hleft_eq := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six K hB3 hP'h hP'idem hP'range
+  have hleft_eq := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem hP'range
+  rw [hB3] at hleft_eq
   have hBW_leV : Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ B)) ≤
       Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓
         LinearMap.range (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat6) :=
     Submodule.finrank_mono fun _ ⟨Z, hZW, hEq⟩ ↦ hEq ▸ ⟨mul_mem_orth_conjKrausSpan K hB hZW, Z, rfl⟩
   have hQ'3 : (1 - P').rank = 3 := by
-    rw [rank_one_sub_idem_fr hP'idem, ← Matrix.finrank_range_mulVecLin P', hP'range,
+    rw [rank_one_sub_idem hP'idem, ← Matrix.finrank_range_mulVecLin P', hP'range,
       Matrix.finrank_range_mulVecLin B]
     omega
   have hleft_le4 : Module.finrank ℂ
@@ -807,7 +731,8 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_twelve_le_krausRank_of_
     (hK1 : Module.finrank ℂ
       (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulLeft ℂ P') : Submodule ℂ Mat6) ≤ 1) :
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
-  have hleft := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six K hB3 hP'h hP'idem hP'range
+  have hleft := finrank_orth_conjKrausSpan_inf_range_mulLeft_eq K hP'h hP'idem hP'range
+  rw [hB3] at hleft
   have hBW_leV : Module.finrank ℂ (((Matrix.traceBilinForm (Fin 6)).orthogonal
       (confusabilitySpan K)).map (LinearMap.mulLeft ℂ B)) ≤
       Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓

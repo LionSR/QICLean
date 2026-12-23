@@ -140,10 +140,6 @@ theorem trace_spectralFun (U : unitary (Matrix n n ℂ)) (f : n → ℂ) :
   rw [spectralFun, trace_mul_cycle, Unitary.star_mul_self_of_mem U.property, Matrix.one_mul,
     trace_diagonal]
 
-theorem spectralFun_congr (U : unitary (Matrix n n ℂ)) {f g : n → ℂ} (h : ∀ k, f k = g k) :
-    spectralFun U f = spectralFun U g := by
-  rw [funext h]
-
 theorem spectralFun_smul (U : unitary (Matrix n n ℂ)) (c : ℂ) (f : n → ℂ) :
     spectralFun U (c • f) = c • spectralFun U f := by
   simp only [spectralFun, diagonal_smul, Matrix.mul_smul, Matrix.smul_mul]

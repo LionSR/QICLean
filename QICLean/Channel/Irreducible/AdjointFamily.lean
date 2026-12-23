@@ -16,8 +16,8 @@ Wolf Theorem 6.3: an invariant projection `P` for `T*` makes
 `tr ((1 - P) T*(P))` vanish; trace duality gives
 `tr (P T(1 - P)) = 0`, and positivity makes `1 - P` invariant for `T`.
 
-The earlier conjugate-transposed Kraus-family result is retained as a direct
-specialization.
+The statement for the conjugate-transposed Kraus family is the special case of a
+Kraus map.
 
 ## Main declarations
 

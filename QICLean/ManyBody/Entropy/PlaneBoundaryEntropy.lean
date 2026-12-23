@@ -118,7 +118,8 @@ theorem regionEntropy_eq_zero_of_edgeBoundary_eq_empty (h : PlaneInteraction Λ 
     (hA : edgeBoundary (planeDomainGraph Λ) A = ∅) : ManyBody.regionEntropy Ω A = 0 :=
   Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap hspan (B := A)
     fun X ↦
-    ManyBody.subset_or_disjoint_of_edgeBoundary_eq_empty hA fun _ hx _ hy ↦ X.2.reachable hx hy
+    ManyBody.subset_or_disjoint_of_edgeBoundary_eq_empty hA fun _ hx _ hy ↦
+      X.property.reachable hx hy
 
 /-- **Range zero** (area-law preprint, `01-preliminaries.tex` lines 118–120). For
 `R = 0` the Hamiltonian is a sum of on-site terms and every regional entropy of
@@ -131,7 +132,7 @@ theorem regionEntropy_eq_zero_of_range_eq_zero (h : PlaneInteraction Λ q 0)
     ManyBody.regionEntropy Ω A = 0 := by
   refine Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap hspan
     (B := A) fun X ↦ ?_
-  obtain ⟨x, hx⟩ := Finset.card_eq_one.mp ((isAdmissibleSupport_zero_iff Λ X.1).mp X.2)
+  obtain ⟨x, hx⟩ := Finset.card_eq_one.mp ((isAdmissibleSupport_zero_iff Λ X.val).mp X.property)
   rw [hx]
   by_cases hxA : x ∈ A
   · exact Or.inl (Finset.singleton_subset_iff.mpr hxA)

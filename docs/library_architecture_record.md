@@ -73,11 +73,9 @@ There are none, at any of the three levels the check sees.
 
 - Between layers, no import points upward.
 - No two directories import each other. The base revision of the layers recorded
-  eight pairs; `docs/library_layers.md`, "Directories that imported each other",
-  says how each was removed.
+  eight pairs; the history of `docs/library_layers.md` says how each was removed.
 - Inside a layer, no import goes against the order of its subdirectories. There were 108 when the order was fixed; #1217
-  repaired 83 of them, and #1183 the last 25 (`docs/library_layers.md`, "How the
-  last imports against the order were repaired").
+  repaired 83 of them, and #1183 the last 25.
 
 So the graph of directories is acyclic, and a new cycle fails the check.
 

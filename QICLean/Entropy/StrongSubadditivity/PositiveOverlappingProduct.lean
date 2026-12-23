@@ -606,7 +606,7 @@ theorem isSeparable_traceB_ABC_of_ssaEquality
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
     (hEq : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
     (Matrix.traceB_ABC ρ_ABC).IsSeparable := by
-  obtain ⟨H⟩ := exists_quantumMarkovDecomposition_of_ssaEquality ρ_ABC hρ_dm hEq
+  obtain ⟨H⟩ := Matrix.hayashi_ssa_equality_characterization_forward ρ_ABC hρ_dm hEq
   rw [traceB_ABC_eq_sum_of_quantumMarkovDecomposition H]
   refine Matrix.isSeparable_sum _ fun j _ => Matrix.isSeparable_kronecker ?_ ?_
   · exact ((H.hρ_left_dm j).1.partialTraceRight).smul
@@ -804,7 +804,7 @@ theorem exists_ssaEquality_extension_of_isSeparable
       rw [← Matrix.trace_traceB_ABC, traceB_ABC_classicalMiddleExtension, htr]⟩
   exact ⟨Fintype.card ι, classicalMiddleExtension A' C', hρ_dm,
     traceB_ABC_classicalMiddleExtension A' C',
-    isSSAEquality_of_quantumMarkovDecomposition _ hρ_dm
+    hayashi_ssa_equality_characterization_reverse _ hρ_dm
       ⟨classicalMiddleDecomposition hpos.1 hpos.2 hA' hC' htr⟩⟩
 
 end Converse

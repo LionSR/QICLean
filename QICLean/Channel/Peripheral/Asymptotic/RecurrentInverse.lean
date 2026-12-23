@@ -47,7 +47,7 @@ implication between the two orientations is asserted.
   lines 1626--1640.
 -/
 
-open Filter Matrix TNLean
+open Filter Matrix
 open scoped Topology Matrix ComplexOrder MatrixOrder
 
 noncomputable section

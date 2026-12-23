@@ -146,8 +146,4 @@ theorem norm_replicaGoodCopyRemainder_of_fixed (Ω : A → ℂ)
     ← Finset.prod_pow, mul_pow]
   simp only [← Finset.mul_sum, ← Finset.sum_mul, hgood, one_mul]
 
-private theorem card_good_coordinates {k : ℕ} (B : Finset (Fin k)) :
-    Fintype.card {i // i ∉ B} = k - B.card := by
-  simp only [Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin]
-
 end Matrix

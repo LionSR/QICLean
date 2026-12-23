@@ -105,7 +105,7 @@ theorem LinearMap.HasBoundedOrbits.traceAdjointMap_meanErgodicProjection_apply_e
     rw [hfixed] at hpair
     have hzero : Matrix.trace (Y * (X - P X)) = 0 := by
       rw [← hZ]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Matrix.mul_sub,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Matrix.mul_sub,
         Matrix.trace_sub]
       exact sub_eq_zero.mpr hpair.symm
     rw [Matrix.mul_sub, Matrix.trace_sub] at hzero
@@ -152,14 +152,14 @@ theorem LinearMap.HasBoundedOrbits.range_traceAdjointMap_meanErgodicProjection
   · rintro ⟨Z, rfl⟩
     rw [LinearMap.mem_ker]
     apply sub_eq_zero.mpr
-    simpa only [Module.End.one_apply] using
+    simpa only [one_apply_eq_self] using
       (hbounded.traceAdjointMap_meanErgodicProjection_apply_eq_self_iff
         (Matrix.traceAdjointMap (LinearMap.meanErgodicProjection T hbounded) Z)).1
         (hbounded.traceAdjointMap_meanErgodicProjection_apply_self Z)
   · intro hY
     rw [LinearMap.mem_ker] at hY
     have hfixed : Matrix.traceAdjointMap T Y = Y := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply] using sub_eq_zero.mp hY
+      simpa only [LinearMap.sub_apply, one_apply_eq_self] using sub_eq_zero.mp hY
     refine ⟨Y, ?_⟩
     exact
       (hbounded.traceAdjointMap_meanErgodicProjection_apply_eq_self_iff Y).2 hfixed

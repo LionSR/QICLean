@@ -102,15 +102,15 @@ theorem sum_finrank_le_of_distinct_irreducibles_of_isSemiRegular
     apply hchar
     change (τ i).character = (τ j).character
     rw [← hχ i, ← hχ j]
-    exact congrArg (fun T : s => T.1.toRepresentation.character) hij
-  have hdim : ∀ i, finrank ℂ (W i) = finrank ℂ (e i).1.toSubmodule := by
+    exact congrArg (fun T : s => T.val.toRepresentation.character) hij
+  have hdim : ∀ i, finrank ℂ (W i) = finrank ℂ (e i).val.toSubmodule := by
     intro i
     have := hirr i
     have := Subrepresentation.isIrreducible_toRepresentation_of_isAtom (hsA (S i) (hS i))
     obtain ⟨f⟩ := (nonempty_equiv_iff_character_eq (τ i) (S i).toRepresentation).mpr
       (hχ i).symm
     exact f.toLinearEquiv.finrank_eq
-  have hsum : ∑ T : s, finrank ℂ T.1.toSubmodule = finrank ℂ V := by
+  have hsum : ∑ T : s, finrank ℂ T.val.toSubmodule = finrank ℂ V := by
     have h := character_eq_sum_of_isInternal σ hs 1
     simp only [char_one] at h
     exact_mod_cast h.symm

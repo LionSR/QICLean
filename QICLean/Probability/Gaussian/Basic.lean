@@ -168,7 +168,7 @@ theorem norm_four_eq_inner_self_sq (v : E) : ‖v‖ ^ 4 = ⟪v, v⟫ ^ 2 := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, real_inner_self_eq_norm_sq]
 
 /-- Real Isserlis formula. It applies to coincident coordinates as well as distinct ones.
-Adapted from `OAI.ClassicalGaussian.field_wick_four` at the commit in the file notice. -/
+Adapted from `OAI.ClassicalGaussian.field_wick_four` at the commit given in the module docstring. -/
 theorem integral_realField_four_eq_pairings (a b c d : E) :
     (∫ x, realField a x * realField b x * (realField c x * realField d x)
       ∂stdGaussian E) =

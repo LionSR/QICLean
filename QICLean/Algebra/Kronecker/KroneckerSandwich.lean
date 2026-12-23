@@ -2,9 +2,6 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-These constructions and proofs are independently written from the manuscript
-and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
 import QICLean.Init.Irreducible
 import Mathlib.Basic.Complex.Basic
@@ -41,6 +38,13 @@ have orthonormal columns or span their row spaces.
 
 Moved from TNLean, `TNLean/MPS/MPU/QuasiLocal/AnchoredThreeBlockOperator.lean` at commit
 `021ba0bd19` (Apache-2.0).
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These constructions and proofs are independently written from the manuscript
+and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
 
 open scoped BigOperators ComplexConjugate Kronecker

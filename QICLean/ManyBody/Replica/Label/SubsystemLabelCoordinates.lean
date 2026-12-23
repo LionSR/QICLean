@@ -330,12 +330,12 @@ theorem dim_le_card_of_labelProj_ne_zero (φ : G →* Equiv.Perm Y)
     intro g w hw
     obtain ⟨v, rfl⟩ := hw
     refine ⟨permOp φ g *ᵥ v, ?_⟩
-    simp only [Matrix.toLin'_apply, mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec]
     rw [(commute_labelProj_permOp φ l g).eq]
   have hfix : ∀ w ∈ W, labelProj φ l *ᵥ w = w := by
     intro w hw
     obtain ⟨v, rfl⟩ := hw
-    simp only [Matrix.toLin'_apply, mulVec_mulVec, labelProj_mul_self]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
   have hne : W ≠ ⊥ := by
     rw [Ne, LinearMap.range_eq_bot, ← map_zero Matrix.toLin', Matrix.toLin'.injective.eq_iff]
     exact hl

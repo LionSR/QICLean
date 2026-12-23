@@ -348,7 +348,7 @@ private lemma spectral_support_sourceB_solution
 
 private lemma spectral_support_sourceA_pairing
     {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    {t : ℝ} (_ht : 0 < t) :
+    {t : ℝ} :
     let UA : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
     let UB : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary
     let α : n → ℝ := hA.isHermitian.eigenvalues
@@ -485,7 +485,7 @@ private lemma spectral_support_sourceA_pairing
 
 private lemma spectral_support_sourceB_pairing
     {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    {t : ℝ} (_ht : 0 < t) :
+    {t : ℝ} :
     let UA : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
     let UB : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary
     let α : n → ℝ := hA.isHermitian.eigenvalues
@@ -653,7 +653,7 @@ theorem supportSourceAQuadratic_spectral
     (supportLeftRightSuperoperator_posSemidef hA hB ht.le).supportInv =
       hS.supportInv from rfl, hpair]
   simpa only [UA, UB, α, β, W, Y, X, b] using
-    spectral_support_sourceA_pairing hA hB ht
+    spectral_support_sourceA_pairing hA hB
 
 /-- The source-\(B\) quadratic form has the spectral expansion
 \[
@@ -716,7 +716,7 @@ theorem supportSourceBQuadratic_spectral
     (supportLeftRightSuperoperator_posSemidef hA hB ht.le).supportInv =
       hS.supportInv from rfl, hpair]
   simpa only [UA, UB, α, β, W, Y, X, b] using
-    spectral_support_sourceB_pairing hA hB ht
+    spectral_support_sourceB_pairing hA hB
 
 /-- For \(t>0\), the coordinate-free support left-right integrand is the
 existing support-domain spectral integrand:
@@ -751,7 +751,7 @@ theorem supportRelativeEntropyLeftRightIntegrand_eq_spectral
       hA.isHermitian.eigenvectorUnitary.prop, Matrix.one_mul]
     exact Unitary.coe_star_mul_self hB.isHermitian.eigenvectorUnitary
   have hcol (j : n) : ∑ i, P i j = 1 :=
-    TNLean.Klein.col_sum_normSq_eq_one hWcol j
+    KleinInequality.col_sum_normSq_eq_one hWcol j
   have htrace : (Matrix.trace B).re = ∑ i, ∑ j, β j * P i j := by
     have htr : (Matrix.trace B).re = ∑ j, β j := by
       rw [hB.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]

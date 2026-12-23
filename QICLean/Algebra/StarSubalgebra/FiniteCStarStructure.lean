@@ -413,10 +413,6 @@ instance [Algebra ℂ A] : Algebra ℂ (CentralCut p) :=
 instance [Algebra ℂ A] [StarModule ℂ A] : StarModule ℂ (CentralCut p) where
   star_smul c x := by ext; exact star_smul c x.val
 
-private theorem val_algebraMap [Algebra ℂ A] (c : ℂ) :
-    (algebraMap ℂ (CentralCut p) c).val = c • p.val := by
-  rw [Algebra.algebraMap_eq_smul_one]; rfl
-
 end CentralCut
 
 end CentralCuts

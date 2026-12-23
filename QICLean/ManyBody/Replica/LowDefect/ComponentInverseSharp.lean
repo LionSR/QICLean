@@ -35,14 +35,11 @@ and `comparator:signed-label-moments`, revision
 
 ## Main results
 
-* `Matrix.replicaComponentInverseGoodExpectation_decidableEqConfig`,
-  `Matrix.exists_replicaExcitationComponent_inverse_le_good_expectation`: the inverse metric on an
+* `Matrix.exists_replicaExcitationComponent_inverse_le_good_expectation`: the inverse metric on an
   actual excitation component.
-* `Matrix.replicaComponentInverseSharpUniform_decidableEqConfig`,
-  `Matrix.exists_replicaExcitationComponent_inverse_sharp_uniform_le`: A sharp component rate
+* `Matrix.exists_replicaExcitationComponent_inverse_sharp_uniform_le`: A sharp component rate
   uniform over the excitation subset.
-* `Matrix.replicaLowDefectSharpCompression_decidableEqConfig`,
-  `Matrix.exists_replicaLowDefectProjection_inverse_sharp_compression_le`: sharp inverse compression
+* `Matrix.exists_replicaLowDefectProjection_inverse_sharp_compression_le`: sharp inverse compression
   on the actual low-defect sector.
 -/
 
@@ -77,9 +74,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaComponentInverseGoodExpectation_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The inverse squared replica metric on each actual excitation component
 is bounded by its good-copy exponential after joint auxiliary removal.
@@ -152,9 +146,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaComponentInverseSharp_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual inverse squared band metric satisfies the conditional
 sharp component estimate for the original three physical marginals.
@@ -265,9 +256,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaComponentInverseSharpUniform_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The sharp inverse estimate is uniform over every actual excitation
 subset below the prescribed fraction. The original singleton moment
@@ -380,9 +368,6 @@ namespace Matrix
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable [∀ f, Nonempty (ι f)]
-
-local instance replicaLowDefectSharpCompression_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual inverse squared metric has the sharp operator upper bound
 on the original symmetric, fixed-label low-defect sector. The constant

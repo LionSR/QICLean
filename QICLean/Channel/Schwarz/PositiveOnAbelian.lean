@@ -12,12 +12,10 @@ import QICLean.Channel.Schwarz.PositiveOnAbelian.CompletePositivity
 Thin module collecting the positive-on-abelian Schwarz development from three
 focused sub-modules.
 
-* `TNLean.Channel.Schwarz.PositiveOnAbelian.Basic` — core block-positivity
+* `QICLean.Channel.Schwarz.PositiveOnAbelian.Basic` — core block-positivity
   definitions and the diagonal-family Schwarz inequality.
-* `TNLean.Channel.Schwarz.PositiveOnAbelian.Characterization` — the main block
-  positivity result for positive maps on commuting families.
-* `TNLean.Channel.Schwarz.PositiveOnAbelian.Consequences` — the normal-input
-  Schwarz consequence used later in the project.
+* `QICLean.Channel.Schwarz.PositiveOnAbelian.CompletePositivity` — complete positivity of
+  positive maps with commutative range or commutative adjoint range.
 
 ## Main definitions
 

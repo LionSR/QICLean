@@ -235,7 +235,7 @@ theorem sum_eigenvalues_mul_normSq_ker_pos_of_not_ker_le {ρ σ : Matrix n n ℂ
               Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
                 (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j)
           else 0) := by
-    rw [TNLean.Klein.re_trace_mul_cfc_eq_double_sum hρh hσh g]
+    rw [KleinInequality.re_trace_mul_cfc_eq_double_sum hρh hσh g]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
     by_cases hj : hσh.eigenvalues j = 0 <;> simp [g, hj]
   rw [← hsum_eq]
@@ -257,7 +257,7 @@ theorem sum_eigenvalues_mul_normSq_ker_pos_of_not_ker_le {ρ σ : Matrix n n ℂ
     simpa only [M, Matrix.star_eq_conjTranspose] using hρ.conjTranspose_mul_mul_same Uσ
   have hMdiag_nn : ∀ j, 0 ≤ (M j j).re := fun j ↦
     (Complex.nonneg_iff.mp hMpsd.diag_nonneg).1
-  rw [TNLean.Klein.re_trace_mul_cfc_eq_diag_sum hσh g] at hzero
+  rw [KleinInequality.re_trace_mul_cfc_eq_diag_sum hσh g] at hzero
   have hterm_nn : ∀ j ∈ (Finset.univ : Finset n), 0 ≤ (M j j).re * g (hσh.eigenvalues j) :=
     fun j _ ↦ mul_nonneg (hMdiag_nn j) (by simp only [g]; split_ifs <;> norm_num)
   have hMcol_zero : ∀ j, hσh.eigenvalues j = 0 → M *ᵥ Pi.single j (1 : ℂ) = 0 := by

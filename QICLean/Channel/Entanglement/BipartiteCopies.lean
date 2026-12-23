@@ -185,12 +185,6 @@ def keepCopySepOp {k : ℕ} (i₀ : Fin k) (A B : Type)
   left g := (keepCopyKraus i₀ A).op g.1
   right g := (keepCopyKraus i₀ B).op g.2
 
-theorem keepCopySepOp_toKrausFamily {k : ℕ} (i₀ : Fin k) (A B : Type)
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
-    (keepCopySepOp i₀ A B).toKrausFamily =
-      (keepCopyKraus i₀ A).prod (keepCopyKraus i₀ B) :=
-  rfl
-
 /-- Bipartite local copy discard is trace-preserving. -/
 theorem isTP_keepCopySepOp {k : ℕ} (i₀ : Fin k) (A B : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
@@ -320,10 +314,6 @@ abbrev keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) :
 
 theorem isTP_keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) : (keepFirstBellPair hk).IsTP :=
   isTP_keepCopySepOp ⟨0, hk⟩ (Fin 2) (Fin 2)
-
-theorem keepFirstBellPair_map_bellPairTarget {k : ℕ} (hk : 1 ≤ k) :
-    (keepFirstBellPair hk).map (bellPairTarget k) = Matrix.omegaProj 2 :=
-  keepCopySepOp_map_bellPairTarget ⟨0, hk⟩
 
 theorem traceNorm_keepFirstBellPair_sub_omegaProj_le {k : ℕ} (hk : 1 ≤ k)
     (σ : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))

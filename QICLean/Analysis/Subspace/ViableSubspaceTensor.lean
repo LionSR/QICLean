@@ -47,9 +47,9 @@ def tensorProd (S : Submodule 𝕜 E) (S' : Submodule 𝕜 F) : Submodule 𝕜 (
 /-- The orthogonal projection onto `S ⊗ S'` is `P_S ⊗ P_{S'}`. -/
 theorem starProjection_tensorProd (S : Submodule 𝕜 E) (S' : Submodule 𝕜 F) :
     (S.tensorProd S').starProjection = mapL S.starProjection S'.starProjection := by
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
-  have : CompleteSpace F := FiniteDimensional.complete 𝕜 F
-  have : CompleteSpace (E ⊗[𝕜] F) := FiniteDimensional.complete 𝕜 _
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
+  have : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
+  have : CompleteSpace (E ⊗[𝕜] F) := FiniteDimensional.completeSpace 𝕜 _
   set p := mapL S.starProjection S'.starProjection with hp_def
   have hp : IsStarProjection p := by
     refine ⟨?_, ?_⟩

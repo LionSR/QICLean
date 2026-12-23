@@ -97,13 +97,6 @@ theorem qubitRecurrence_lt_one {f : ℝ} (hf1 : 1 / 2 < f) (hf2 : f < 1) :
     exact div_pos (by nlinarith) (qubitRecurrenceDenom_pos f)
   linarith
 
-/-- `g` maps `(1/2, 1]` into `(1/2, 1]`. -/
-theorem qubitRecurrence_le_one {f : ℝ} (hf1 : 1 / 2 < f) (hf2 : f ≤ 1) :
-    qubitRecurrence f ≤ 1 := by
-  rcases eq_or_lt_of_le hf2 with rfl | hlt
-  · simp
-  · exact (qubitRecurrence_lt_one hf1 hlt).le
-
 /-- One-step geometric amplification of the odds ratio `(f - 1/2) / (1 - f)` by at least `6 / 5`
 on the open interval `(1/2, 1)`. -/
 theorem qubitRecurrence_odds_ge {f : ℝ} (hf1 : 1 / 2 < f) (hf2 : f < 1) :

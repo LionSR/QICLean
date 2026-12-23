@@ -125,18 +125,12 @@ variable [DecidableEq ι]
 /-- The action of a unitary matrix on Euclidean space, as a linear isometry. -/
 def unitaryAction (U : unitaryGroup ι ℂ) : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι :=
   Unitary.linearIsometryEquiv
-    ⟨toEuclideanCLM (n := ι) (𝕜 := ℂ) (U : Matrix ι ι ℂ), Unitary.map_mem _ U.2⟩
-
-theorem ofLp_unitaryAction (U : unitaryGroup ι ℂ) (y : EuclideanSpace ℂ ι) :
-    (unitaryAction U y).ofLp = (U : Matrix ι ι ℂ) *ᵥ y.ofLp := rfl
+    ⟨toEuclideanCLM (n := ι) (𝕜 := ℂ) (U : Matrix ι ι ℂ), Unitary.map_mem _ U.property⟩
 
 /-- The action of `Uᴴ` on Euclidean space, as a real linear isometry. -/
 def starAction (U : unitaryGroup ι ℂ) : EuclideanSpace ℂ ι ≃ₗᵢ[ℝ] EuclideanSpace ℂ ι :=
   { (unitaryAction U⁻¹).toLinearEquiv.restrictScalars ℝ with
     norm_map' := (unitaryAction U⁻¹).norm_map }
-
-theorem ofLp_starAction (U : unitaryGroup ι ℂ) (y : EuclideanSpace ℂ ι) :
-    (starAction U y).ofLp = star (U : Matrix ι ι ℂ) *ᵥ y.ofLp := rfl
 
 /-- A unitary matrix carries any unit vector to any other. -/
 theorem exists_unitary_mulVec_eq {x z : EuclideanSpace ℂ ι} (hx : ‖x‖ = 1) (hz : ‖z‖ = 1) :
@@ -158,7 +152,7 @@ theorem exists_unitary_mulVec_eq {x z : EuclideanSpace ℂ ι} (hx : ‖x‖ = 1
     simp [f]
   let u := Unitary.linearIsometryEquiv.symm f
   refine ⟨⟨(toEuclideanCLM (n := ι) (𝕜 := ℂ)).symm
-    (u : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι), Unitary.map_mem _ u.2⟩, ?_⟩
+    (u : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι), Unitary.map_mem _ u.property⟩, ?_⟩
   rw [← ofLp_toEuclideanCLM]
   simp only [StarAlgEquiv.apply_symm_apply]
   exact congrArg WithLp.ofLp hf
@@ -350,7 +344,7 @@ noncomputable def basisEmbedding (b : OrthonormalBasis ι ℂ W) :
 omit [FiniteDimensional ℂ M] [DecidableEq ι] in
 theorem basisEmbedding_mem (b : OrthonormalBasis ι ℂ W) (x : EuclideanSpace ℂ ι) :
     basisEmbedding b x ∈ W :=
-  (b.repr.symm x).2
+  (b.repr.symm x).property
 
 /-- The random subspace of Lemma `l:rs`: the image of the coordinate subspace of `A` under the
 unitary `U`, carried into `W` by the orthonormal basis `b`. For `U` distributed by the Haar

@@ -103,7 +103,7 @@ theorem norm_selectedBellVector (hz : 0 < zE) : ‖selectedBellVector ψ E‖ = 
   have hβ := selectedBellVector_star_dotProduct_self ψ E hz
   have hn : ‖selectedBellVector ψ E‖ ^ 2 = 1 := by
     simpa only [WithLp.toLp_ofLp, hβ, Complex.one_re] using
-      norm_toLp_sq (selectedBellVector ψ E)
+      EuclideanSpace.norm_toLp_sq_eq_re (selectedBellVector ψ E)
   nlinarith [norm_nonneg (selectedBellVector ψ E)]
 
 /-- Orthogonal projection onto the selected Bell vector when the selected mass is positive.

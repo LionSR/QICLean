@@ -15,7 +15,7 @@ block-upper-triangular Lindblad form ((3) → (4)), and vice versa ((4) → (3))
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix Finset TNLean
+open Matrix Finset
 
 attribute [local instance 1001]
   Matrix.linftyOpNormedAddCommGroup
@@ -123,7 +123,7 @@ theorem kappa_block_of_generatorPreservesCompression
 /-- If the semigroup preserves the compression, then the generator does too.
 This follows from differentiating `(1-P) T_t(PXP) = 0` at `t = 0`. -/
 theorem generatorPreservesCompression_of_semigroupPreservesCompression
-    {L : Mat →ₗ[ℂ] Mat} {P : Mat} (_hP : IsOrthogonalProjection P)
+    {L : Mat →ₗ[ℂ] Mat} {P : Mat}
     (hT : ∀ t : ℝ, 0 ≤ t → ∀ X : Mat,
       P * (expSemigroup L t (P * X * P)) * P = expSemigroup L t (P * X * P)) :
     GeneratorPreservesCompression L P := by
@@ -190,7 +190,7 @@ theorem hasBlockUpperTriangularLindblad_of_hasInvariantCompression
   obtain ⟨P, hP_nt, hT⟩ := h
   have hP := hP_nt.1
   have hgen : GeneratorPreservesCompression L P :=
-    generatorPreservesCompression_of_semigroupPreservesCompression hP hT
+    generatorPreservesCompression_of_semigroupPreservesCompression hT
   have hL_block : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0 :=
     lindblad_block_of_generatorPreservesCompression hP F (hL_eq ▸ hgen)
   have hκ_block : (1 - P) * F.toGeneratorDecomp.κ * P = 0 :=

@@ -75,7 +75,6 @@ theorem commute_permOp_subsystemPerm_tensorPow_of_disjoint {k : ℕ} {Q R : Fins
     Commute (permOp (subsystemPerm k (fun v => Fin (n v)) Q) π)
       (tensorPow (k := k) (ManyBody.place R M)) := by
   have hsub : R ⊆ Qᶜ := fun v hv => Finset.mem_compl.mpr (Finset.disjoint_left.mp hRQ hv)
-  have hc := commute_permOp_subsystemPerm_tensorPow_of_subset hsub M π (k := k)
   have hfull := commute_permOp_copyPerm_tensorPow (k := k) (ManyBody.place R M) π
   have hsplit : permOp (copyPerm (∀ v, Fin (n v)) k) π =
       permOp (subsystemPerm k (fun v => Fin (n v)) Q) π *

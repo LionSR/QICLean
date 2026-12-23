@@ -74,25 +74,6 @@ local notation "Mat84" => Matrix (Fin 8) (Fin 4) ℂ
 
 /-! ### Auxiliary two-shot orthogonality and left-kernel squeeze lemmas -/
 
-private lemma two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen {ι : Type*} [Fintype ι]
-    (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
-    (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
-    ∀ A ∈ confusabilitySpan K, A ≠ 0 → 2 < A.rank := by
-  obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
-  have hne : ∀ f : (Fin 2 → Fin 8) → ℂ, f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
-    fun f hf h0 ↦ hf <| funext fun x ↦ by
-      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]; exact congrFun (congrFun h0 _) _
-  let X : Mat8 := Matrix.of fun c d ↦ ψ ![c, d]
-  let Y : Mat8 := Matrix.of fun a b ↦ φ ![a, b]
-  have hXY : ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
-      (Yᴴ * A * X * Bᵀ).trace = 0 := fun A hA B hB ↦
-    (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] fun j ↦ by fin_cases j <;> simpa)
-  obtain ⟨hX8, hY8⟩ :=
-    rank_eq_eight_of_twoShot_ortho_of_eq_eight K hPI (hne ψ hψ) (hne φ hφ) hXY
-  exact fun A hA hAne ↦ Nat.lt_of_lt_of_le (by decide)
-    (three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot K hPI hX8 hY8 hXY hA hAne)
-
 private lemma ker_mulLeft_conjTranspose_eq_proj_fifteen {B P' : Mat8}
     (hP'h : P'ᴴ = P') (hP'idem : P' * P' = P')
     (hP'range : LinearMap.range P'.mulVecLin = LinearMap.range B.mulVecLin) :
@@ -285,7 +266,7 @@ theorem exactFiltration_of_twoShot_eq_eight_of_thirtyThree_le_codim {ι : Type*}
         have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
           ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1); omega)
     rw [hP4] at h; omega
-  have hS2 := two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen K hPI hbit
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hQ_ge12 : 12 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) := by
     have h := finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt K hS2
       (show Qᴴ = Q by simp [Q, hPh])
@@ -668,7 +649,7 @@ theorem
     refine ⟨Aᴴ * C, ⟨conjTranspose_mul_mem_confusabilitySpan K hA.1 hC.1, Aᴴ * C, by
       change Q * (Aᴴ * C) * Q = Aᴴ * C; rw [← mul_assoc, hQAh, mul_assoc, hCQ]⟩, ?_⟩
     change VQᴴ * (Aᴴ * C) * VQ = (A * VQ)ᴴ * (C * VQ); simp [conjTranspose_mul, Matrix.mul_assoc]
-  have hS2 := two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen K hPI hbit
+  have hS2 := two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit
   have hTno2 : ∀ X ∈ T, X ≠ 0 → 3 ≤ X.rank := fun X hXT hXne ↦ by
     obtain ⟨Y, ⟨hYS, Z, hZY⟩, rfl⟩ := hT_le hXT
     have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]

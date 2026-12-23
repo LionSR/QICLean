@@ -22,8 +22,8 @@ orthogonal matrix for them, and the block sum with `1` composed with `R` gives `
 
 ## Main results
 
-* `TNLean.VectorMajorized.exists_orthostochastic`: Horn's theorem.
-* `TNLean.vectorMajorized_iff_exists_orthostochastic`: clause 3 of Wolf's Theorem 8.4.
+* `Majorization.VectorMajorized.exists_orthostochastic`: Horn's theorem.
+* `Majorization.vectorMajorized_iff_exists_orthostochastic`: clause 3 of Wolf's Theorem 8.4.
 
 ## References
 
@@ -36,7 +36,7 @@ orthogonal matrix for them, and the block sum with `1` composed with `R` gives `
 open Finset Matrix
 open scoped BigOperators
 
-namespace TNLean
+namespace Majorization
 
 variable {d : ℕ}
 
@@ -454,4 +454,4 @@ theorem vectorMajorized_iff_exists_orthostochastic (x y : Fin d → ℝ) :
   · ext i
     simp [hx i, mulVec, dotProduct]
 
-end TNLean
+end Majorization

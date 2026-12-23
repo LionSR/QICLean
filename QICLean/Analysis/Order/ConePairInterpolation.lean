@@ -75,7 +75,7 @@ private theorem cone_add_mem_interior (z : F) (hz : z ∈ K)
   · exact (isOpenMap_add_left z) _ isOpen_interior
 
 /-- Positive scaling preserves interior membership of cone vectors. -/
-private theorem cone_pos_smul_mem_interior {w : F} (hw : w ∈ interior (K : Set F))
+theorem cone_pos_smul_mem_interior {w : F} (hw : w ∈ interior (K : Set F))
     {r : ℝ} (hr : 0 < r) : r • w ∈ interior (K : Set F) := by
   have h : r • (K : Set F) ⊆ (K : Set F) := by
     rintro _ ⟨u, hu, rfl⟩

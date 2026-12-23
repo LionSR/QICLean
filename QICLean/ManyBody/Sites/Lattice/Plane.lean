@@ -72,8 +72,8 @@ namespace ManyBody
 Source: area-law Section 1, before `eq:hamiltonian`. -/
 def planeDomainGraph (Λ : Finset (ℤ × ℤ)) : SimpleGraph ↥Λ where
   Adj x y :=
-    (x.1.2 = y.1.2 ∧ (x.1.1 + 1 = y.1.1 ∨ y.1.1 + 1 = x.1.1)) ∨
-    (x.1.1 = y.1.1 ∧ (x.1.2 + 1 = y.1.2 ∨ y.1.2 + 1 = x.1.2))
+    (x.val.2 = y.val.2 ∧ (x.val.1 + 1 = y.val.1 ∨ y.val.1 + 1 = x.val.1)) ∨
+    (x.val.1 = y.val.1 ∧ (x.val.2 + 1 = y.val.2 ∨ y.val.2 + 1 = x.val.2))
   symm := ⟨by intros; omega⟩
   loopless := ⟨by intros; omega⟩
 
@@ -125,7 +125,7 @@ theorem isAdmissibleSupport_zero_iff (Λ : Finset (ℤ × ℤ)) (X : Finset ↥�
     IsAdmissibleSupport Λ 0 X ↔ X.card = 1 := by
   simp only [IsAdmissibleSupport]
   simp_rw [exists_walk_length_le_iff_edist_le]
-  simp only [Nat.cast_zero, le_zero_iff, SimpleGraph.edist_eq_zero_iff]
+  simp only [Nat.cast_zero, nonpos_iff_eq_zero, SimpleGraph.edist_eq_zero_iff]
   rw [← Finset.card_le_one, ← Finset.card_pos]
   omega
 
@@ -141,7 +141,7 @@ theorem isAdmissibleSupport_pair_of_adj {Λ : Finset (ℤ × ℤ)}
 /-- Adjacent sites of the induced domain graph have lattice distance at most one.
 Source: area law, `01-preliminaries.tex`, lines 81–84. -/
 theorem latticeL1Distance_le_one_of_planeDomainGraph_adj {Λ : Finset (ℤ × ℤ)} {x y : ↥Λ}
-    (hxy : (planeDomainGraph Λ).Adj x y) : latticeL1Distance x.1 y.1 ≤ 1 := by
+    (hxy : (planeDomainGraph Λ).Adj x y) : latticeL1Distance x.val y.val ≤ 1 := by
   simp only [planeDomainGraph] at hxy
   unfold latticeL1Distance
   rcases hxy with ⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩ <;> omega
@@ -184,8 +184,8 @@ theorem planeDomainGraph_degree_le_four (Λ : Finset (ℤ × ℤ)) (x : ↥Λ) :
     ((planeDomainGraph Λ).neighborFinset x) (Subtype.val_injective (p := (· ∈ Λ)))
   rw [← SimpleGraph.card_neighborFinset_eq_degree, ← hcard]
   refine (Finset.card_le_card (t :=
-    {(x.1.1 + 1, x.1.2), (x.1.1 - 1, x.1.2),
-      (x.1.1, x.1.2 + 1), (x.1.1, x.1.2 - 1)}) ?_).trans Finset.card_le_four
+    {(x.val.1 + 1, x.val.2), (x.val.1 - 1, x.val.2),
+      (x.val.1, x.val.2 + 1), (x.val.1, x.val.2 - 1)}) ?_).trans Finset.card_le_four
   simp only [Finset.image_subset_iff]
   intro y hy
   have hy := ((planeDomainGraph Λ).mem_neighborFinset x y).mp hy
@@ -215,7 +215,7 @@ theorem mem_ambientDilation_iff {S : Finset (ℤ × ℤ)} {r : ℕ} {x : ℤ × 
 Source: polynomial-PEPS `02-information.tex`, lines 416–424 and 513–524, at range `R`. -/
 noncomputable def crossingSites (Λ : Finset (ℤ × ℤ)) (R : ℕ) (A : Finset ↥Λ) : Finset ↥Λ := by
   classical
-  exact (crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A).biUnion fun X ↦ X.1
+  exact (crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).biUnion fun X ↦ X.val
 
 /-- **Every site of a crossing support is near both sides of `A`.** It is joined by walks of
 length at most `R` to a site of `A` and to a site outside `A`. -/
@@ -227,6 +227,6 @@ theorem exists_walks_of_mem_crossingSites {Λ : Finset (ℤ × ℤ)} {R : ℕ} {
   simp only [crossingSites, crossingTerms, Finset.mem_biUnion, Finset.mem_filter,
     Finset.mem_univ, true_and] at hz
   obtain ⟨X, ⟨⟨x, hxX, hxA⟩, y, hyX, hyA⟩, hzX⟩ := hz
-  exact ⟨x, hxA, y, hyA, X.2.2 z hzX x hxX, X.2.2 z hzX y hyX⟩
+  exact ⟨x, hxA, y, hyA, X.property.2 z hzX x hxX, X.property.2 z hzX y hyX⟩
 
 end ManyBody

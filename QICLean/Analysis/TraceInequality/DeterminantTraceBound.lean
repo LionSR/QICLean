@@ -19,9 +19,10 @@ semidefinite matrix `Aᴴ A`. It is the step behind Wolf's bound of the
 determinant of a linear map on `M_d(ℂ)` by the purity of its
 Choi–Jamiolkowski operator, `Wolf §6, lines 520–545`.
 
-The arithmetic–geometric mean estimates of `TNLean.Analysis.MatrixTraceInequalities`
-are indexed by `Fin D`; here they are transported to an arbitrary finite index
-type, which is what a matrix whose rows are labelled by pairs requires.
+The arithmetic–geometric mean estimates of
+`QICLean.Analysis.TraceInequality.MatrixTraceInequalities` are indexed by `Fin D`; here they are
+transported to an arbitrary finite index type, which is what a matrix whose rows are labelled by
+pairs requires.
 
 ## Main statements
 

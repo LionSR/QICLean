@@ -34,9 +34,6 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
 variable [∀ v, Nonempty (ι v)]
 
-local instance replicaDisjointMetricPositivity_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 /-- The literal product of the two inverse metrics and the third metric
 is positive definite on the full configuration space when the three
 subsystems are pairwise disjoint. The weights are those of the original

@@ -8,6 +8,7 @@ import QICLean.Entropy.Conditional.MarginalPhaseSingular
 import QICLean.Analysis.Complex.SkewFromPhases
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The conditional skew estimate
@@ -85,12 +86,6 @@ theorem conjTranspose_cfcC_hat {M : Matrix n n ℂ} (hM : M.PosSemidef) (u : ℝ
     congr 1
     simp [Complex.conj_ofReal]
 
-omit [Fintype n] [DecidableEq n] [DecidableEq m] in
-theorem partialTraceRight_vecMulVec (θ : n × m → ℂ) :
-    partialTraceRight (vecMulVec θ (star θ)) =
-      schmidtCoeffMatrix θ * (schmidtCoeffMatrix θ)ᴴ := by
-  ext i j; simp [vecMulVec, Matrix.mul_apply]
-
 omit [DecidableEq n] [Fintype m] [DecidableEq m] in
 theorem partialTraceLeft_vecMulVec (θ : n × m → ℂ) :
     partialTraceLeft (vecMulVec θ (star θ)) =
@@ -116,18 +111,7 @@ theorem cfcC_kronecker_one_mulVec (θ : n × m → ℂ) (g : ℝ → ℂ) :
   have hR := congrFun (congrFun (schmidtCoeffMatrix_one_kronecker_mulVec
     (cfcC (partialTraceLeft (vecMulVec θ (star θ))) g) θ) a) b
   rw [schmidtCoeffMatrix_apply] at hL hR
-  rw [hL, hR, partialTraceRight_vecMulVec, partialTraceLeft_vecMulVec, htr, key]
-
-omit [DecidableEq n] in
-theorem norm_toLp_comp_equiv_symm {l : Type*} [Fintype l] (e : n ≃ l) (v : n → ℂ) :
-    ‖(WithLp.toLp 2 (v ∘ e.symm) : EuclideanSpace ℂ l)‖ =
-      ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re']
-  congr 1
-  change (star v ∘ e.symm) ⬝ᵥ (v ∘ e.symm) = star v ⬝ᵥ v
-  rw [dotProduct_comp_equiv_symm]
-  congr 1; funext i; simp
+  rw [hL, hR, Matrix.partialTraceRight_vecMulVec_eq, partialTraceLeft_vecMulVec, htr, key]
 
 theorem dotProduct_mulVec_conj_unitary {R H : Matrix n n ℂ} (hR : Rᴴ * R = 1)
     (hc : R * H = H * R) (v : n → ℂ) :
@@ -149,12 +133,12 @@ theorem norm_quadForm_sub_le {H : Matrix n n ℂ} (h0 : 0 ≤ H) (h1 : H ≤ 1) 
   have hBsq : ∀ x : n → ℂ, ‖(WithLp.toLp 2 (B *ᵥ x) : EuclideanSpace ℂ n)‖ =
       √((star x ⬝ᵥ (H *ᵥ x)).re) := by
     intro x
-    rw [hform, ← norm_toLp_sq_eq_re', Real.sqrt_sq (norm_nonneg _)]
+    rw [hform, ← EuclideanSpace.norm_toLp_sq_eq_re, Real.sqrt_sq (norm_nonneg _)]
   have hBle : ∀ x : n → ℂ, ‖(WithLp.toLp 2 (B *ᵥ x) : EuclideanSpace ℂ n)‖ ≤
       ‖(WithLp.toLp 2 x : EuclideanSpace ℂ n)‖ := by
     intro x
     refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-    rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', ← hform]
+    rw [EuclideanSpace.norm_toLp_sq_eq_re, EuclideanSpace.norm_toLp_sq_eq_re, ← hform]
     simpa only [one_mulVec] using Matrix.re_dotProduct_mulVec_le_of_le h1 x
   set e := w - w₀
   have hw : w = w₀ + e := by simp [e]
@@ -463,8 +447,8 @@ theorem kronecker_one_mulVec_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → 
 omit [DecidableEq P₀] [DecidableEq P₁] [DecidableEq X] [DecidableEq U] [DecidableEq F] in
 theorem norm_thetaR {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
     ‖thetaR θ‖ = 1 := by
-  rw [thetaR, norm_toLp_comp_equiv_symm]
-  have h := norm_toLp_sq_eq_re' θ
+  rw [thetaR, EuclideanSpace.norm_toLp_comp_equiv]
+  have h := EuclideanSpace.norm_toLp_sq_eq_re θ
   rw [hθ, Complex.one_re] at h
   nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ ((P₀ × P₁) × ((X × U) × F)))]
 
@@ -499,7 +483,7 @@ theorem norm_liftR_phaseDiffW_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ
     ‖(WithLp.toLp 2 (liftR (phaseDiffW θ u) *ᵥ θ) : EuclideanSpace ℂ _)‖ ≤
       2 * |Real.sinh (Real.pi * u)| * phaseRate (Fintype.card X) (skewEta θ) := by
   have h := norm_phaseDifference_mulVec_le (thetaR θ) (norm_thetaR hθ) u
-  rw [phaseDifference_thetaR, kronecker_one_mulVec_thetaR, norm_toLp_comp_equiv_symm,
+  rw [phaseDifference_thetaR, kronecker_one_mulVec_thetaR, EuclideanSpace.norm_toLp_comp_equiv,
     condMutualInfo_congr (partialTraceRight_thetaR θ) _ (posSemidef_rhoW θ)] at h
   exact h
 

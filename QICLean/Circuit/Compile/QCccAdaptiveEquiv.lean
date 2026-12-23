@@ -66,40 +66,6 @@ theorem map_step_const {X Y Z : S → Type}
   ext1 ρ
   simp [Circuit.map_step, Circuit.ofLayer, Circuit.map_done, map_sum]
 
-/-- Index equivalence identifying the branches of `singleSiteMeasureLayer Γ s₀` with `Y s₀`. -/
-def singleSiteMeasureLayerIndexEquiv {Y : S → Type} [∀ s, Fintype (Y s)]
-    [∀ s, DecidableEq (Y s)] (s₀ : S) :
-    (singleSiteMeasureLayer (Y := Y) Γ s₀).Index ≃ Y s₀ where
-  toFun i := cast (by
-    change KrausFamily.Index (if s₀ = s₀ then KrausFamily.measure (Y s₀) else KrausFamily.single 1)
-      = Y s₀; simp only [↓reduceIte]; rfl)
-    (i.2 ⟨s₀, by simp [singleSiteMeasureLayer, Layer.ofOnsite]⟩)
-  invFun y :=
-    (fun b ↦ absurd b.property (Finset.notMem_empty _),
-     fun ⟨s, _⟩ ↦ if h : s = s₀ then
-       cast (by
-         subst h
-         change Y s = KrausFamily.Index
-           (if s = s then KrausFamily.measure (Y s) else KrausFamily.single 1)
-         simp only [↓reduceIte]; rfl) y
-     else
-       cast (by
-         change PUnit = KrausFamily.Index
-           (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1)
-         simp only [h, ↓reduceIte]; rfl) PUnit.unit)
-  left_inv i := by
-    refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
-      (funext fun ⟨s, hs⟩ ↦ ?_)
-    by_cases h : s = s₀
-    · subst h; simp only [↓reduceDIte]; exact cast_cast _ _ _
-    · simp only [h, ↓reduceDIte]
-      have : Subsingleton (((singleSiteMeasureLayer (Y := Y) Γ s₀).onsite ⟨s, hs⟩).Index) := by
-        change Subsingleton (KrausFamily.Index
-          (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1))
-        simp only [h, ↓reduceIte]; exact instSubsingletonPUnit
-      exact Subsingleton.elim _ _
-  right_inv y := by simp only [↓reduceDIte]; exact cast_cast _ _ _
-
 /-- Each Kraus operator of `singleSiteMeasureLayer Γ s₀` is the rank-`1` computational-basis
 projector at `s₀` corresponding to `singleSiteMeasureLayerIndexEquiv s₀ i`. -/
 theorem singleSiteMeasureLayer_kraus {Y : S → Type} [∀ s, Fintype (Y s)]

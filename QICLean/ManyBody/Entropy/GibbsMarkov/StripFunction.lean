@@ -109,7 +109,8 @@ theorem medStripFun_bounded_on_strip {A B C : Finset V} (hAB : Disjoint A B)
   have hb4 : ‖place (B ∪ C) (posDefPow ω_BC (1 - z))‖ ≤ max CBC 0 :=
     (norm_place_le _).trans
       ((hCBC (1 - z) (by simp; linarith) (by simp; linarith)).trans (le_max_left _ _))
-  refine (norm_trace_le_card_mul_norm _).trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
+  refine (Matrix.norm_trace_le_card_mul_norm _).trans
+    (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
   calc ‖place B (posDefPow ω_B (z - 1)) * place (A ∪ B) (posDefPow ω_AB (1 - z)) *
           posDefPow (gibbsState β H) z * place (B ∪ C) (posDefPow ω_BC (1 - z))‖
       ≤ ‖place B (posDefPow ω_B (z - 1))‖ * ‖place (A ∪ B) (posDefPow ω_AB (1 - z))‖ *

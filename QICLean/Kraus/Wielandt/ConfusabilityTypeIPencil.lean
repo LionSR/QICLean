@@ -61,7 +61,7 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Invertibility, bottom-row vanishing, and two-sided compression -/
 
-private lemma bot_zero_of_typeI_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
+lemma bot_zero_of_typeI_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
     (hUbot : ∀ a : Fin 3, Q' *ᵥ Uout.col ⟨a.val + 3, by omega⟩ = Uout.col ⟨a.val + 3, by omega⟩)
     (hQ'X : Q' * X = 0) :
     ∀ a : Fin 3, ∀ j : Fin 6, (Uoutᴴ * X * (Sin⁻¹)ᴴ) ⟨a.val + 3, by omega⟩ j = 0 := by
@@ -75,7 +75,9 @@ private lemma bot_zero_of_typeI_coord {Q' Uout Sin X : Mat6} (hQ'h : Q'ᴴ = Q')
   rw [Matrix.mul_apply]
   exact Finset.sum_eq_zero fun k _ ↦ by rw [hUX a k, zero_mul]
 
-private lemma finrank_orth_inf_range_rectTwoSidedMul_eq {ι : Type*} (K : ι → Mat6)
+/-- For rank-three Hermitian \(P'\) and \(P_C\), the slice of \((S_1(K)^\dagger)^\perp\) and the
+compressed Kraus span have dimensions adding up to nine. -/
+lemma finrank_orth_inf_range_rectTwoSidedMul_eq {ι : Type*} (K : ι → Mat6)
     {P' PC : Mat6} (hP'h : P'ᴴ = P') (hP'3 : P'.rank = 3)
     (hPCh : PCᴴ = PC) (hPC3 : PC.rank = 3) :
     Module.finrank ℂ ((Matrix.traceBilinForm (Fin 6)).orthogonal (conjKrausSpan K) ⊓

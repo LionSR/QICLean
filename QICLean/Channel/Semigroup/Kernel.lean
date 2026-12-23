@@ -45,7 +45,7 @@ Wolf Chapter 7.
 -/
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators NNReal TNOperatorSpace
-open Matrix Finset NormedSpace TNLean
+open Matrix Finset NormedSpace
 
 noncomputable section
 

@@ -31,7 +31,7 @@ closed set, by the Choi–Jamiołkowski characterization.
 -/
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
-open Matrix Finset TNLean
+open Matrix Finset
 
 noncomputable section
 
@@ -43,7 +43,7 @@ section GenericCPClosure
 variable {n : Type*} [Fintype n]
 
 /-- Any Kraus map with an arbitrary finite index type is completely positive. -/
-theorem isCPMap_of_krausMapLM [DecidableEq n] {ι : Type*} [Fintype ι]
+theorem isCPMap_of_krausMapLM {ι : Type*} [Fintype ι]
     (K : ι → Matrix n n ℂ) :
     IsCPMap (Kraus.mapLM K) := by
   classical

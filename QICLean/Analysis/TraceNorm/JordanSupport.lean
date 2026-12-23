@@ -52,6 +52,15 @@ lemma PosSemidef.re_trace_mul_nonneg {A B : Matrix n n ℂ} (hA : A.PosSemidef)
     (hB : B.PosSemidef) : 0 ≤ ((A * B).trace).re :=
   (Complex.nonneg_iff.mp (hA.trace_mul_nonneg hB)).1
 
+omit [DecidableEq n] in
+/-- Pairing with a positive-semidefinite matrix on the left is monotone in
+the Loewner order. -/
+lemma PosSemidef.re_trace_mul_le_re_trace_mul {Z X Y : Matrix n n ℂ} (hZ : Z.PosSemidef)
+    (hXY : X ≤ Y) : (Z * X).trace.re ≤ (Z * Y).trace.re := by
+  have h := hZ.re_trace_mul_nonneg (Matrix.le_iff.mp hXY)
+  rw [Matrix.mul_sub, trace_sub, Complex.sub_re] at h
+  linarith
+
 /-- Pairing a positive-semidefinite matrix against an operator bounded above
 by the identity does not increase the trace:
 $\operatorname{tr}[C X] \le \operatorname{tr}[X]$ for $X \ge 0$ and

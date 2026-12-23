@@ -8,6 +8,7 @@ import QICLean.Channel.Schmidt.Rank
 import QICLean.Channel.Schmidt.MaximalOverlap
 import Mathlib.Algebra.BigOperators.Fin
 import QICLean.Spectral.Filter.DensityPowerIteration
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Product overlap from an invariant unit vector
@@ -49,23 +50,6 @@ private theorem euclidean_inner_eq_raw
     ⟪x, y⟫_ℂ = star (WithLp.ofLp x) ⬝ᵥ WithLp.ofLp y := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   exact dotProduct_comm _ _
-
-private theorem raw_unit_of_norm_one
-    {ι : Type*} [Fintype ι] (x : EuclideanSpace ℂ ι) (hx : ‖x‖ = 1) :
-    star (WithLp.ofLp x) ⬝ᵥ WithLp.ofLp x = 1 := by
-  rw [← euclidean_inner_eq_raw, inner_self_eq_norm_sq_to_K, hx]
-  norm_num
-
-private theorem norm_one_of_raw_unit
-    {ι : Type*} [Fintype ι] (x : ι → ℂ) (hx : star x ⬝ᵥ x = 1) :
-    ‖(WithLp.toLp 2 x : EuclideanSpace ℂ ι)‖ = 1 := by
-  have hs := Matrix.re_star_dotProduct_self_eq_norm_sq x
-  rw [hx] at hs
-  change (1 : ℝ) = ‖(WithLp.toLp 2 x : EuclideanSpace ℂ ι)‖ ^ 2 at hs
-  apply (sq_eq_sq₀ (norm_nonneg (WithLp.toLp 2 x : EuclideanSpace ℂ ι))
-    zero_le_one).mp
-  simpa only [one_pow] using hs.symm
-
 
 /-- A nonzero vector is a positive real multiple of an actual unit vector. -/
 private theorem exists_unit_rescaling
@@ -137,8 +121,8 @@ private theorem unit_overlap_le_rank_mul_top
         (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1 := by
   let C := schmidtCoeffMatrix (WithLp.ofLp Γ)
   have hρ := posSemidef_self_mul_conjTranspose C
-  have hΓraw := raw_unit_of_norm_one Γ hΓ
-  have hχraw := raw_unit_of_norm_one χ hχ
+  have hΓraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΓ
+  have hχraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hχ
   rw [euclidean_inner_eq_raw]
   by_cases hsmall : D < Fintype.card m
   · have hb := (maximalSchmidtOverlap_eq_kyFanNorm
@@ -205,7 +189,7 @@ private theorem exists_unit_rank_one_top
   have hcard : 0 < Fintype.card m := Fintype.card_pos_iff.mpr ⟨p.1⟩
   let C := schmidtCoeffMatrix (WithLp.ofLp Γ)
   have hρ := posSemidef_self_mul_conjTranspose C
-  have hΓraw := raw_unit_of_norm_one Γ hΓ
+  have hΓraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΓ
   have htrace : ((C * Cᴴ).trace).re = 1 := by
     rw [trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul]
     rw [hΓraw, Complex.one_re]
@@ -221,7 +205,7 @@ private theorem exists_unit_rank_one_top
       simpa only [heq] using maximalSchmidtOverlap_eq_kyFanNorm_top
         (WithLp.ofLp Γ) hΓraw
   obtain ⟨ψ, hψ, hrank, heq⟩ := hgreat.1
-  refine ⟨WithLp.toLp 2 ψ, norm_one_of_raw_unit ψ hψ, hrank, ?_, ?_⟩
+  refine ⟨WithLp.toLp 2 ψ, EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ, hrank, ?_, ?_⟩
   · simpa only [euclidean_inner_eq_raw, WithLp.ofLp_toLp] using heq
   · simpa only [euclidean_inner_eq_raw, WithLp.ofLp_toLp, heq] using hpos
 
@@ -297,7 +281,7 @@ private theorem exists_unit_rank_one_overlap_bootstrap
       _ = 1 := one_pow 2
   have hΓinner : ⟪Γ, Γ⟫_ℂ = 1 := by
     rw [euclidean_inner_eq_raw]
-    exact raw_unit_of_norm_one Γ hΓ
+    exact EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΓ
   have hv : ⟪Γ, v⟫_ℂ = 0 := by
     simp only [v, inner_sub_right, inner_smul_right, hΓinner, mul_one, a, sub_self]
   have hdecomp : φ = a • Γ + v := by

@@ -56,7 +56,7 @@ def depth (L : Layer Γ G X Y) : ℕ :=
 `b`. The gate count and the number of gates meeting a site are instances. -/
 def cellCost (w : ∀ ⦃X Y : S → Type⦄ (b : Γ.Cell), G (Γ.cell b) X Y → ℕ) (L : Layer Γ G X Y) :
     ℕ :=
-  ∑ b : L.cells, w b.1 (L.gate b)
+  ∑ b : L.cells, w b.val (L.gate b)
 
 /-- The gate count of a layer: the sum of the costs of its cells. -/
 def gateCount (L : Layer Γ G X Y) : ℕ :=

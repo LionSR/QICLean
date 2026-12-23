@@ -3,7 +3,7 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Matrix.Spectrum
 
@@ -36,21 +36,6 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
-omit [DecidableEq m] [DecidableEq n] in
-private theorem frobenius_norm_sq_sum (X : Matrix m n ℂ) :
-    ‖X‖ ^ 2 = ∑ i, ∑ j, ‖X i j‖ ^ 2 := by
-  rw [frobenius_norm_def, ← Real.sqrt_eq_rpow]
-  simp only [Real.rpow_two]
-  exact Real.sq_sqrt (by positivity : 0 ≤ ∑ i : m, ∑ j : n, ‖X i j‖ ^ (2 : ℕ))
-
-omit [DecidableEq m] [DecidableEq n] in
-private theorem frobenius_norm_sq_trace (X : Matrix m n ℂ) :
-    ‖X‖ ^ 2 = (trace (Xᴴ * X)).re := by
-  rw [frobenius_norm_sq_sum, Finset.sum_comm]
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Complex.re_sum, conjTranspose_apply,
-    Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im, neg_mul, sub_neg_eq_add,
-    Complex.sq_norm, Complex.normSq_apply]
-
 /-- Left and right unitary changes of basis preserve the rectangular Frobenius norm. -/
 theorem frobenius_norm_unitary_sandwich (U : unitary (Matrix m m ℂ))
     (V : unitary (Matrix n n ℂ)) (X : Matrix m n ℂ) :
@@ -58,7 +43,7 @@ theorem frobenius_norm_unitary_sandwich (U : unitary (Matrix m m ℂ))
   have hU : (U : Matrix m m ℂ)ᴴ * U = 1 := Unitary.coe_star_mul_self U
   have hV : (V : Matrix n n ℂ) * (V : Matrix n n ℂ)ᴴ = 1 := Unitary.coe_mul_star_self V
   have hs : ‖(U : Matrix m m ℂ) * X * (V : Matrix n n ℂ)‖ ^ 2 = ‖X‖ ^ 2 := by
-    simp only [frobenius_norm_sq_trace, conjTranspose_mul]
+    simp only [← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq, conjTranspose_mul]
     rw [show (V : Matrix n n ℂ)ᴴ * (Xᴴ * (U : Matrix m m ℂ)ᴴ) *
         ((U : Matrix m m ℂ) * X * (V : Matrix n n ℂ)) =
           (V : Matrix n n ℂ)ᴴ * (Xᴴ * X) * (V : Matrix n n ℂ) by
@@ -78,7 +63,7 @@ theorem mul_frobenius_norm_le_diagonal_sylvester (a : m → ℂ) (b : n → ℂ)
     (X : Matrix m n ℂ) {d : ℝ} (hd : 0 ≤ d) (h : ∀ i j, d ≤ ‖a i - b j‖) :
     d * ‖X‖ ≤ ‖diagonal a * X - X * diagonal b‖ := by
   have hs : (d * ‖X‖) ^ 2 ≤ ‖diagonal a * X - X * diagonal b‖ ^ 2 := by
-    rw [mul_pow, frobenius_norm_sq_sum, frobenius_norm_sq_sum, Finset.mul_sum]
+    rw [mul_pow, frobenius_norm_sq_eq_sum, frobenius_norm_sq_eq_sum, Finset.mul_sum]
     apply Finset.sum_le_sum
     intro i _
     rw [Finset.mul_sum]
@@ -92,7 +77,7 @@ theorem mul_frobenius_norm_le_diagonal_sylvester (a : m → ℂ) (b : n → ℂ)
 private theorem frobenius_norm_single (i : m) (j : n) (c : ℂ) :
     ‖(single i j c : Matrix m n ℂ)‖ = ‖c‖ := by
   have hs : ‖(single i j c : Matrix m n ℂ)‖ ^ 2 = ‖c‖ ^ 2 := by
-    rw [frobenius_norm_sq_sum]
+    rw [frobenius_norm_sq_eq_sum]
     simp [single_apply, apply_ite, ite_and]
   nlinarith [norm_nonneg (single i j c : Matrix m n ℂ), norm_nonneg c]
 

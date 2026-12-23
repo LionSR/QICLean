@@ -35,7 +35,7 @@ Documented in `docs/paper-gaps/wolf_ch8_submajorization_nonnegative.tex`.
 open Finset Matrix
 open scoped BigOperators
 
-namespace TNLean
+namespace Majorization
 
 variable {d : ℕ}
 
@@ -48,9 +48,6 @@ def VectorSubmajorized (x y : Fin d → ℝ) : Prop :=
 every column sum is at most one. -/
 def IsDoublySubstochastic (M : Matrix (Fin d) (Fin d) ℝ) : Prop :=
   (∀ i j, 0 ≤ M i j) ∧ (∀ i, ∑ j, M i j ≤ 1) ∧ ∀ j, ∑ i, M i j ≤ 1
-
-theorem VectorMajorized.vectorSubmajorized {x y : Fin d → ℝ} (h : VectorMajorized x y) :
-    VectorSubmajorized x y := h.1
 
 /-- Adding one more coordinate to a prefix sum. -/
 theorem vectorPrefix_add_one (v : Fin d → ℝ) {k : ℕ} (hk : k < d) :
@@ -278,4 +275,4 @@ theorem vectorSubmajorized_iff_exists_doublySubstochastic {x y : Fin d → ℝ} 
       _ ≤ ∑ j, f (y j) := Finset.sum_le_sum fun j _ ↦ by
           nlinarith [hcol j, hf0 j, Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ hM0 i j]
 
-end TNLean
+end Majorization

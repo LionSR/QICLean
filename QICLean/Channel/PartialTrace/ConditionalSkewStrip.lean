@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.Channel.PartialTrace.ConditionalSkewSetup
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The strip bound for the conditional skew function
@@ -35,11 +36,6 @@ open _root_.Matrix
 variable {P₀ P₁ X U F : Type*} [Fintype P₀] [DecidableEq P₀] [Fintype P₁] [DecidableEq P₁]
   [Fintype X] [DecidableEq X] [Fintype U] [DecidableEq U] [Fintype F] [DecidableEq F]
 
-theorem norm_toLp_sq_eq_re' {n : Type*} [Fintype n] (v : n → ℂ) :
-    ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ ^ 2 = (star v ⬝ᵥ v).re := by
-  rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-  rfl
-
 theorem norm_star_dotProduct_le {n : Type*} [Fintype n] (u v : n → ℂ) :
     ‖star u ⬝ᵥ v‖ ≤ ‖(WithLp.toLp 2 u : EuclideanSpace ℂ n)‖ *
       ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
@@ -60,7 +56,8 @@ theorem norm_dotProduct_mulVec_le_of_nonneg_le_one {n : Type*} [Fintype n] [Deci
       ‖(WithLp.toLp 2 w : EuclideanSpace ℂ n)‖ := by
     intro w
     refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-    rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', star_mulVec_dotProduct, mulVec_mulVec, ← hHB]
+    rw [EuclideanSpace.norm_toLp_sq_eq_re, EuclideanSpace.norm_toLp_sq_eq_re,
+      star_mulVec_dotProduct, mulVec_mulVec, ← hHB]
     simpa only [one_mulVec] using Matrix.re_dotProduct_mulVec_le_of_le h1 w
   rw [hHB, ← mulVec_mulVec, ← star_mulVec_dotProduct]
   exact (norm_star_dotProduct_le _ _).trans (mul_le_mul (hBw u) (hBw v) (norm_nonneg _)
@@ -72,7 +69,7 @@ theorem norm_apply_le_one_of_nonneg_le_one {n : Type*} [Finite n] [DecidableEq n
   have h := norm_dotProduct_mulVec_le_of_nonneg_le_one h0 h1 (Pi.single i 1) (Pi.single j 1)
   have hn : ∀ k : n, ‖(WithLp.toLp 2 (Pi.single k (1 : ℂ)) : EuclideanSpace ℂ n)‖ = 1 := by
     intro k
-    have h2 := norm_toLp_sq_eq_re' (Pi.single k (1 : ℂ))
+    have h2 := EuclideanSpace.norm_toLp_sq_eq_re (Pi.single k (1 : ℂ))
     have h3 : star (Pi.single k (1 : ℂ)) ⬝ᵥ Pi.single k 1 = 1 := by
       simp [dotProduct, Pi.single_apply]
     rw [h3, Complex.one_re] at h2
@@ -83,20 +80,18 @@ theorem norm_apply_le_one_of_nonneg_le_one {n : Type*} [Finite n] [DecidableEq n
   rw [he, hn, hn, one_mul] at h
   exact h
 
-/-- The matrix unit `|a⟩⟨b| ⊗ I_{P₁}` on `P`. -/
+/-- The matrix unit `|a⟩⟨b| ⊗ I_{P₁}` on `P`; with `X` and `U` in place of `P₀` and `P₁`, the matrix
+unit `|x⟩⟨x'| ⊗ I_U` on `Y`. -/
 def unitP (a b : P₀) : Matrix (P₀ × P₁) (P₀ × P₁) ℂ := single a b 1 ⊗ₖ (1 : Matrix P₁ P₁ ℂ)
-
-/-- The matrix unit `|x⟩⟨x'| ⊗ I_U` on `Y`. -/
-def unitY (x x' : X) : Matrix (X × U) (X × U) ℂ := single x x' 1 ⊗ₖ (1 : Matrix U U ℂ)
 
 /-- Expansion of `h ⊗ I` in matrix units of `P₀ x`. -/
 theorem liftH_eq_sum (h : Matrix (P₀ × X) (P₀ × X) ℂ) :
     liftH (P₁ := P₁) (U := U) (F := F) h =
-      ∑ i, ∑ j, h i j • (liftP (unitP (P₁ := P₁) i.1 j.1) * liftY (unitY (U := U) i.2 j.2)) := by
+      ∑ i, ∑ j, h i j • (liftP (unitP (P₁ := P₁) i.1 j.1) * liftY (unitP (P₁ := U) i.2 j.2)) := by
   ext q q'
   obtain ⟨⟨p₀, p₁⟩, ⟨⟨x, u⟩, f⟩⟩ := q
   obtain ⟨⟨p₀', p₁'⟩, ⟨⟨x', u'⟩, f'⟩⟩ := q'
-  simp only [liftH, liftP, liftY, unitP, unitY, ← mul_kronecker_mul, Matrix.one_mul,
+  simp only [liftH, liftP, liftY, unitP, ← mul_kronecker_mul, Matrix.one_mul,
     Matrix.mul_one, submatrix_apply, regroup, kroneckerMap_apply, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul, single_apply, Matrix.one_apply, Fintype.sum_prod_type]
   simp only [ite_and, mul_ite, mul_one, mul_zero,
@@ -149,7 +144,7 @@ theorem re_trace_sandwich_mul_le {n : Type*} [Fintype n] [DecidableEq n] {A : Ma
   have hXR : X * R = supportCPow hA.1 z * c * supportCPow hA.1 (1 / 2 - z) := by
     rw [hcfc, hcfc]
     simp only [X, R, Matrix.mul_assoc, suppPow_mul hA.1]
-    congr 3; ring
+    congr 3; ring_nf
   have h := re_trace_supportCPow_sandwich_le hA htr hc1 hc2 hz0 hz1
   rw [← hXR, conjTranspose_mul, hR] at h
   calc (Xᴴ * X * A).trace.re = (R * Xᴴ * (X * R)).trace.re := by
@@ -177,7 +172,7 @@ theorem normSq_liftP_mulVec (A : Matrix (P₀ × P₁) (P₀ × P₁) ℂ) :
     star (liftP (X := X) (U := U) (F := F) A *ᵥ θ) ⬝ᵥ (liftP A *ᵥ θ) =
       (Aᴴ * A * margP θ).trace := by
   rw [star_mulVec_dotProduct, mulVec_mulVec, conjTranspose_liftP, liftP_mul,
-    dotProduct_mulVec_eq_trace', trace_mul_comm, liftP, ← trace_partialTraceRight_mul,
+    ← trace_mul_vecMulVec_star, trace_mul_comm, liftP, ← trace_partialTraceRight_mul,
     trace_mul_comm]
   rfl
 
@@ -186,7 +181,7 @@ theorem normSq_liftY_mulVec (B : Matrix (X × U) (X × U) ℂ) :
     star (liftY (P₀ := P₀) (P₁ := P₁) (F := F) B *ᵥ θ) ⬝ᵥ (liftY B *ᵥ θ) =
       (Bᴴ * B * margY θ).trace := by
   rw [star_mulVec_dotProduct, mulVec_mulVec, conjTranspose_liftY, liftY_mul,
-    dotProduct_mulVec_eq_trace', trace_mul_comm, liftY, ← trace_partialTraceLeft_mul,
+    ← trace_mul_vecMulVec_star, trace_mul_comm, liftY, ← trace_partialTraceLeft_mul,
     ← trace_partialTraceRight_mul, trace_mul_comm]
   rfl
 
@@ -210,7 +205,7 @@ theorem lift_mul_rearrange (a₁ c a₂ : Matrix (P₀ × P₁) (P₀ × P₁) �
 
 theorem norm_toLp_le_one_of_re_le {n : Type*} [Fintype n] {v : n → ℂ}
     (h : (star v ⬝ᵥ v).re ≤ 1) : ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ ≤ 1 := by
-  have h2 := norm_toLp_sq_eq_re' v
+  have h2 := EuclideanSpace.norm_toLp_sq_eq_re v
   have := norm_nonneg (WithLp.toLp 2 v : EuclideanSpace ℂ n)
   nlinarith only [h, h2]
 
@@ -252,19 +247,10 @@ theorem unitP_contraction (a b : P₀) :
   rw [conjTranspose_single, star_one] at h ⊢
   exact kronecker_one_le_one h
 
-theorem unitY_contraction (x x' : X) :
-    unitY (U := U) x x' * (unitY x x')ᴴ ≤ 1 ∧ (unitY (U := U) x x')ᴴ * unitY x x' ≤ 1 := by
-  simp only [unitY, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
-    Matrix.one_mul]
-  refine ⟨kronecker_one_le_one (single_mul_conjTranspose_le_one x x'), ?_⟩
-  have h := single_mul_conjTranspose_le_one (n := X) x' x
-  rw [conjTranspose_single, star_one] at h ⊢
-  exact kronecker_one_le_one h
-
 theorem skewFun_eq_sum (h : Matrix (P₀ × X) (P₀ × X) ℂ) (z : ℂ) :
     skewFun θ h z = ∑ i, ∑ j, h i j * (star θ ⬝ᵥ
       ((liftP (cfcC (margP θ) (suppPowFun z) * unitP i.1 j.1 * cfcC (margP θ) (suppPowFun (-z))) *
-        liftY (cfcC (margY θ) (suppPowFun (-z)) * unitY i.2 j.2 *
+        liftY (cfcC (margY θ) (suppPowFun (-z)) * unitP i.2 j.2 *
           cfcC (margY θ) (suppPowFun z))) *ᵥ θ)) := by
   rw [skewFun, liftH_eq_sum]
   simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, sum_mulVec,
@@ -285,7 +271,7 @@ theorem norm_skewFun_le_of_strip (hθ : star θ ⬝ᵥ θ = 1) {h : Matrix (P₀
           rw [norm_mul, ← one_mul (1 : ℝ)]
           exact mul_le_mul (norm_apply_le_one_of_nonneg_le_one hh0 hh1 i j)
             (norm_skew_term_le θ hθ (unitP_contraction i.1 j.1).1 (unitP_contraction i.1 j.1).2
-              (unitY_contraction i.2 j.2).1 (unitY_contraction i.2 j.2).2 hw0 hw1)
+              (unitP_contraction i.2 j.2).1 (unitP_contraction i.2 j.2).2 hw0 hw1)
             (norm_nonneg _) zero_le_one
       _ = (Fintype.card (P₀ × X) : ℝ) ^ 2 := by simp [sq]
   rcases le_total 0 z.re with h0 | h0

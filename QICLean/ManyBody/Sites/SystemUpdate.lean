@@ -81,10 +81,6 @@ theorem updateOn_of_mem {v : V} (hv : v ∈ D) : updateOn X D Z v = Z ⟨v, hv�
 theorem updateOn_of_notMem {v : V} (hv : v ∉ D) : updateOn X D Z v = X v := by
   simp [updateOn, hv]
 
-/-- The updated system agrees with `X` outside the region, in the form `placeBetween` takes. -/
-theorem updateOn_eq_of_notMem : ∀ v ∉ D, updateOn X D Z v = X v :=
-  fun _ hv ↦ updateOn_of_notMem hv
-
 instance [∀ v, Fintype (X v)] [∀ v, Fintype (Z v)] (v : V) : Fintype (updateOn X D Z v) := by
   unfold updateOn; split <;> infer_instance
 

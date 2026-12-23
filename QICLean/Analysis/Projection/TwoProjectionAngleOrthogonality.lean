@@ -27,7 +27,8 @@ namespace LinearMap.IsSymmetricProjection
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E]
 
-private abbrev CompressionIndex {P : E →ₗ[ℂ] E} := Fin (Module.finrank ℂ P.range)
+/-- The index of an orthonormal basis of the range of `P`. -/
+abbrev CompressionIndex {P : E →ₗ[ℂ] E} := Fin (Module.finrank ℂ P.range)
 
 /-- Every compression eigenvector is orthogonal to every angle defect. -/
 theorem rangeCompressionEigenbasis_inner_angleDefect_eq_zero {P Q : E →ₗ[ℂ] E}

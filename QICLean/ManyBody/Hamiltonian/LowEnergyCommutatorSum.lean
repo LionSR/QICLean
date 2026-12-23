@@ -156,8 +156,6 @@ private theorem gaussian_error_prefactor (a w b n g c e : ℝ) :
 
 include ha hHerm hDiam hCard hBudget
 
-set_option maxHeartbeats 400000 in
--- The explicit Gaussian prefactor comparison expands several nested products and real casts.
 omit ha in
 /-- The exponential low-energy commutator estimate for arbitrary separated local
 observables. The observable support cardinality `vObs` is independent of the generator
@@ -292,8 +290,6 @@ theorem norm_groundCompression_commutator_le_exp (Kg : ℝ) (kg : ℕ)
             (Φ.term j)‖ ≤
       commutatorConst R vR b₀ Kg kg * ‖Φ.term j‖ * ‖Φ.term i‖ *
         Real.exp (-(commutatorRate R vR b₀ ΔE * l)) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   have hKg : 0 ≤ Kg := by
     have := hGrowth (a i) 0
     simp only [CharP.cast_eq_zero, zero_add, one_pow, mul_one] at this
@@ -319,8 +315,6 @@ theorem norm_groundCompression_commutator_le_exp_edist (Kg : ℝ) (kg : ℕ)
         ‖Φ.term j‖ * ‖Φ.term i‖ *
         (if G.edist (a j) (a i) = ⊤ then 0 else
           Real.exp (-(commutatorRate R vR b₀ ΔE * ((G.edist (a j) (a i)).toNat : ℝ)))) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   have hKg : 0 ≤ Kg := by
     have := hGrowth (a i) 0
     simp only [CharP.cast_eq_zero, zero_add, one_pow, mul_one] at this

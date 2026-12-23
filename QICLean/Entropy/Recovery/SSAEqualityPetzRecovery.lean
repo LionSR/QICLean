@@ -47,14 +47,6 @@ open Matrix
 
 namespace Matrix
 
-private theorem PosSemidef.supportProj_eq_of_eq
-    {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    (h : A = B) :
-    hA.supportProj = hB.supportProj := by
-  subst B
-  rfl
-
 private theorem bipartiteBlock_support_of_right_sandwich
     {A B : Type*} [Fintype A] [DecidableEq A]
     [Fintype B]
@@ -69,26 +61,6 @@ private theorem bipartiteBlock_support_of_right_sandwich
   simp_rw [Fintype.sum_prod_type] at hentry
   simp at hentry
   simpa only [Matrix.mul_apply, bipartiteBlock_apply] using hentry
-
-section ProductMarginalSupport
-
-variable {L R : Type*} [Fintype L] [Fintype R]
-
-/-- A positive semidefinite matrix \(\rho_{LR}\) is supported on
-\(\operatorname{supp}\rho_L\otimes\operatorname{supp}\rho_R\). Equivalently,
-\[
-  \ker(\rho_L\otimes\rho_R)\subseteq\ker\rho_{LR}.
-\]
-This is the support condition for the product reference used in
-Hayden--Jozsa--Petz--Winter, arXiv:quant-ph/0304007v2,
-`eq:transpose:channel`. -/
-theorem product_marginal_support
-    {ρ : Matrix (L × R) (L × R) ℂ} (hρ : ρ.PosSemidef) :
-    ∀ v : L × R → ℂ,
-      (partialTraceRight ρ ⊗ₖ partialTraceLeft ρ) *ᵥ v = 0 → ρ *ᵥ v = 0 := by
-  exact hρ.productMarginals_kernel_le
-
-end ProductMarginalSupport
 
 section SSAEqualityRecovery
 
@@ -132,7 +104,7 @@ theorem partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality
   have hσr : σr.PosSemidef := productTensorReference_posSemidef hA hBC
   have hsupp0 :
       ∀ v, σ0 *ᵥ v = 0 → ρ_ABC *ᵥ v = 0 := by
-    exact product_marginal_support hρ
+    exact hρ.productMarginals_kernel_le
   have hsupp :
       ∀ v, σr *ᵥ v = 0 → ρr *ᵥ v = 0 := by
     simpa only [σ0, σr, ρr, productTensorReference, r, Equiv.symm_symm] using
@@ -174,7 +146,7 @@ on \(A\), recovers \(\rho_{ABC}\) from \(\rho_{AB}\).
 This is the supported-input consequence of Hayden--Jozsa--Petz--Winter,
 arXiv:quant-ph/0304007v2, equations (10)--(11). For singular \(\rho_A\), this
 does not assert a global identity-tensored factorization of the raw map or of
-TNLean's chosen completed channel on unsupported inputs. -/
+QICLean's chosen completed channel on unsupported inputs. -/
 theorem idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
@@ -193,7 +165,7 @@ theorem idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality
   let hAAB := PosSemidef.partialTraceRight hAB
   let P := hAAB.supportProj
   have hProj : P = hA.supportProj :=
-    hAAB.supportProj_eq_of_eq hA
+    hAAB.supportProj_congr hA
       (partialTraceRight_traceC_ABC ρ_ABC)
   have hL :
       (P ⊗ₖ (1 : Matrix (Fin dB) (Fin dB) ℂ)) *
@@ -264,7 +236,7 @@ The completed channel agrees with the raw support formula on every
 \(B\)-block of \(\rho_{AB}\). This is the source-facing quantum operation
 \(\widehat{\mathcal R}\) from Hayden--Jozsa--Petz--Winter,
 arXiv:quant-ph/0304007v2, equations (10)--(11); no global factorization of
-TNLean's completed product-reference channel is asserted. -/
+QICLean's completed product-reference channel is asserted. -/
 theorem idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
@@ -283,7 +255,7 @@ theorem idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality
   have hB := hBC.partialTraceRight
   let P := hBAB.supportProj
   have hProj : P = hB.supportProj :=
-    hBAB.supportProj_eq_of_eq hB
+    hBAB.supportProj_congr hB
       (partialTraceLeft_traceC_ABC_eq_partialTraceRight_traceA_ABC ρ_ABC)
   have hL :
       ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ P) * traceC_ABC ρ_ABC =

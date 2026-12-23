@@ -121,7 +121,6 @@ theorem le_norm_sq_mul_of_factorization (A B C : Mat) (hA : A = B * C) :
   rw [h_BCstar]
   have h_herm : ((‖C‖ ^ 2 : ℝ) • (B * Bᴴ) - B * (C * Cᴴ) * Bᴴ).IsHermitian := by
     have hBB : (B * Bᴴ).IsHermitian := (Matrix.posSemidef_self_mul_conjTranspose B).isHermitian
-    have hCC : (C * Cᴴ).IsHermitian := (Matrix.posSemidef_self_mul_conjTranspose C).isHermitian
     have h_s : IsSelfAdjoint (‖C‖ ^ 2 : ℝ) := IsSelfAdjoint.all _
     have h1 : ((‖C‖ ^ 2 : ℝ) • (B * Bᴴ)).IsHermitian := hBB.smul h_s
     have h2 : (B * (C * Cᴴ) * Bᴴ).IsHermitian := by

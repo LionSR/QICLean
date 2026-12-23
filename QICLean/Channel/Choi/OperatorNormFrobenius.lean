@@ -7,6 +7,7 @@ import QICLean.Channel.Choi.RectangularChoi
 
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Real.Sqrt
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Euclidean operator norm, entrywise Frobenius mass, and Sylvester bounds
@@ -74,17 +75,6 @@ theorem toEuclideanCLM_norm_sq_le_sum_norm_sq (A : Matrix n n ℂ) :
     _ = S := Real.sq_sqrt hS
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- The squared Euclidean mass of one column is bounded by the squared L² operator norm. -/
-theorem sum_column_norm_sq_le_norm_sq (A : Matrix α α ℂ) (j : α) :
-    (∑ i, ‖A i j‖ ^ 2) ≤ ‖A‖ ^ 2 := by
-  have h := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
-  change ‖(EuclideanSpace.equiv α ℂ).symm (A *ᵥ Pi.single j 1)‖ ≤
-    ‖A‖ * ‖EuclideanSpace.single j (1 : ℂ)‖ at h
-  have h' : ‖(EuclideanSpace.equiv α ℂ).symm (A.col j)‖ ≤ ‖A‖ := by
-    simpa using h
-  simpa [EuclideanSpace.norm_sq_eq, col_apply] using
-    pow_le_pow_left₀ (norm_nonneg _) h' 2
 
 /-- The entrywise squared mass of a square matrix is at most its number of columns
 multiplied by the squared L² operator norm. -/

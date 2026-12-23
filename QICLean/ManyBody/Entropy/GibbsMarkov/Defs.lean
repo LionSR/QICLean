@@ -14,6 +14,7 @@ import QICLean.Entropy.Relative.LiebTraceExponential
 import QICLean.Entropy.StrongSubadditivity.Basic
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Entropy.Conditional.ConditionalEntropy
 
 /-!
 # Gibbs states, free energy, and Markov entropy decomposition
@@ -316,13 +317,6 @@ theorem medFreeEnergy_regionMatrix_eq [∀ v, Nonempty (X v)] {A B C : Finset V}
       (Matrix.partialTraceRight_isHermitian (hρ.isHermitian.submatrix (cutEquiv X B).symm))]
   ring
 
-private theorem vonNeumannEntropy_le_log_card {n : Type*} [Fintype n] [DecidableEq n]
-    {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
-    vonNeumannEntropy ρ hρ.isHermitian ≤ Real.log (Fintype.card n) :=
-  (vonNeumannEntropy_le_log_rank hρ hρ1).trans (Real.log_le_log
-    (by exact_mod_cast hρ.rank_pos_of_trace_one hρ1)
-    (by exact_mod_cast (hρ.isHermitian.rank_eq_card_non_zero_eigs ▸ Fintype.card_subtype_le _)))
-
 private theorem abs_re_inv_card_mul_trace_place_mul_le [∀ v, Nonempty (X v)] (R : Finset V)
     {ω : Matrix (RegionConfig X R) (RegionConfig X R) ℂ} (hω : ω.PosSemidef) (hω1 : ω.trace = 1)
     (M : Matrix (Config X) (Config X) ℂ) :
@@ -354,8 +348,8 @@ theorem medFreeEnergy_bddBelow [∀ v, Nonempty (X v)] {A B C : Finset V}
     (add_le_add (abs_re_inv_card_mul_trace_place_mul_le (A ∪ B) hcons.1.1 hcons.1.2 H_L)
       (abs_re_inv_card_mul_trace_place_mul_le (B ∪ C) hcons.2.1.1 hcons.2.1.2 H_R)))
     (abs_nonneg β))).1
-  have hSAB := vonNeumannEntropy_le_log_card hcons.1.1 hcons.1.2
-  have hSBC := vonNeumannEntropy_le_log_card hcons.2.1.1 hcons.2.1.2
+  have hSAB := Entropy.vonNeumannEntropy_le_log_card hcons.1.1 hcons.1.2
+  have hSBC := Entropy.vonNeumannEntropy_le_log_card hcons.2.1.1 hcons.2.1.2
   have hSB := vonNeumannEntropy_nonneg_of_posSemidef_trace_one
     ((hcons.1.1.submatrix (regionUnionEquiv (β := X) hAB).symm).partialTraceLeft)
     (by rw [Matrix.trace_partialTraceLeft, Matrix.trace_submatrix_equiv, hcons.1.2])

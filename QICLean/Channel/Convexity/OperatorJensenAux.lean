@@ -139,7 +139,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {D : ℕ}
 /-- A matrix-valued Bochner integral is positive semidefinite when the integrand
 is positive semidefinite almost everywhere.  This is the Loewner-order
 specialization of Mathlib's ordered Bochner integral theorem, using the local
-closed-order instance for finite matrices from `TNLean.Channel.Basic`. -/
+closed-order instance for finite matrices from `QICLean.Channel.Basic`. -/
 lemma integral_nonneg_matrix_of_ae {f : α → Matrix (Fin D) (Fin D) ℂ}
     (hpos : ∀ᵐ x ∂μ, (f x).PosSemidef) :
     (∫ x, f x ∂μ).PosSemidef := by
@@ -731,7 +731,7 @@ lemma positiveMap_rpowIntegrand₀₁_jensen
 /-- Jensen's inequality for a single convex Löwner-integral real-power integrand
 under a positive subunital map.
 
-For `p ∈ (1, 2)` and `t > 0`, this proves the pointwise inequality
+For every real `p` and `t > 0`, this proves the pointwise inequality
 `cfc (Real.rpowIntegrand₁₂ p t) (T A) ≤ T (cfc (Real.rpowIntegrand₁₂ p t) A)`.
 The inequality direction is reversed relative to the concave integrand, since
 `Real.rpowIntegrand₁₂` is operator convex. It is the integrand-level input for
@@ -739,13 +739,13 @@ the Löwner-integral proof of the convex real-power operator Jensen inequality. 
 lemma positiveMap_rpowIntegrand₁₂_jensen
     {T : MatD →ₗ[ℂ] MatD} (hT : IsPositiveMap T)
     (hSub : T 1 ≤ (1 : MatD)) {A : MatD} (hA : A.PosSemidef)
-    {p t : ℝ} (hp : p ∈ Set.Ioo (1 : ℝ) 2) (ht : 0 < t) :
+    {p t : ℝ} (ht : 0 < t) :
     cfc (Real.rpowIntegrand₁₂ p t) (T A) ≤
       T (cfc (Real.rpowIntegrand₁₂ p t) A) := by
   classical
   have hTA : (T A).PosSemidef := hT A hA
-  have hAeq := cfc_rpowIntegrand₁₂_eq_resolvent hA hp ht
-  have hTAeq := cfc_rpowIntegrand₁₂_eq_resolvent hTA hp ht
+  have hAeq := cfc_rpowIntegrand₁₂_eq_resolvent (p := p) hA ht
+  have hTAeq := cfc_rpowIntegrand₁₂_eq_resolvent (p := p) hTA ht
   rw [hAeq, hTAeq]
   have hres := positiveMap_resolvent_inv_le hT hSub hA ht
   have hscale_nonneg : 0 ≤ t ^ p := Real.rpow_nonneg (le_of_lt ht) p

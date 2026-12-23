@@ -31,7 +31,7 @@ open Module LinearMap
 namespace Representation
 
 variable {G V W : Type*} [Group G] [Fintype G]
-variable [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+variable [AddCommGroup V] [Module ℂ V]
 variable [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
 
 open Classical in

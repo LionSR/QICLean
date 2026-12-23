@@ -74,13 +74,14 @@ theorem trace_vecMulVec_star_eq {ι : Type*} [Fintype ι] (u : ι → ℂ) :
 theorem trace_frameMarginalP (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalP h θ).trace = 1 := by
   rw [frameMarginalP, trace_partialTraceLeft, movementMarginalXP, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, norm_toLp_comp_equiv, frameVector, norm_toLp_comp_equiv]
+    trace_vecMulVec_star_eq, EuclideanSpace.norm_toLp_comp_equiv, frameVector,
+    EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 theorem trace_frameMarginalY (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalY h θ).trace = 1 := by
   rw [frameMarginalY, trace_partialTraceLeft, movementMarginalXU, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, frameVector, norm_toLp_comp_equiv]
+    trace_vecMulVec_star_eq, frameVector, EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 end Entropy
@@ -209,7 +210,6 @@ theorem relativePin_explicit :
     have hYx : Y ⊆ x ∪ Y := Finset.subset_union_right
     have hPxY : Disjoint P (x ∪ Y) := Finset.disjoint_union_right.mpr ⟨h.Px, h.PY⟩
     have hYPx : Disjoint Y (P ∪ x) := Finset.disjoint_union_right.mpr ⟨h.PY.symm, h.xY.symm⟩
-    have hWp := replicaMetric_inv_eq (n := n) ht0.le k P
     have hWy := replicaMetric_inv_eq (n := n) ht0.le k Y
     have LWa := isLabelFunctionOn_replicaMetric (ι := fun v => Fin (n v)) (k := k) t (P ∪ x)
     have LWb := isLabelFunctionOn_replicaMetric (ι := fun v => Fin (n v)) (k := k) t (x ∪ Y)

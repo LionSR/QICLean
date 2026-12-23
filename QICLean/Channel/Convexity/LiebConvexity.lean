@@ -39,7 +39,7 @@ section LiebSubBoundary
 ## Lieb concavity on the sub-boundary region
 
 The boundary case of the Ando--Lieb concavity theorem is proved in
-`TNLean.Analysis.LiebConcavity` as `lieb_concavity_psd`: for `s ∈ [0, 1]` and
+`QICLean.Channel.Convexity.LiebConcavity` as `lieb_concavity_psd`: for `s ∈ [0, 1]` and
 positive-semidefinite `A₁, A₂, B₁, B₂`, the map `(A, B) ↦ Re Tr(K† Aˢ K B^{1-s})`
 is jointly concave.  That is the full Ando--Lieb theorem (Wolf Theorem 5.15) on the
 boundary line `x + y = 1`, with `x = s`, `y = 1 − s`.

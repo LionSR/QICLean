@@ -48,10 +48,10 @@ theorem derivLabel_intertwine
     simp only [derivLabel, _root_.add_apply, ContinuousLinearMap.comp_apply, ihl, ihr]
     rw [geomMeanDerivLeft_intertwine (posDef_eval hA l) (posDef_eval hA r)
       (posDef_eval hB l) (posDef_eval hB r) J (eval_intertwine hA hB J hJ l)
-      (eval_intertwine hA hB J hJ r) p.2,
+      (eval_intertwine hA hB J hJ r) p.property,
       geomMeanDerivRight_intertwine (posDef_eval hA l) (posDef_eval hA r)
         (posDef_eval hB l) (posDef_eval hB r) J (eval_intertwine hA hB J hJ l)
-        (eval_intertwine hA hB J hJ r) p.2]
+        (eval_intertwine hA hB J hJ r) p.property]
     simp only [Matrix.mul_add, Matrix.add_mul]
   case leaf i =>
     by_cases hij : i = j <;> simp [derivLabel, hij]

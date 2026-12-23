@@ -142,7 +142,6 @@ theorem dataSite_notMem_ancillaSites (j : Fin M) : dataSite j ∉ ancillaSites M
 
 theorem val_mod_three_dataSite_add (a : Fin M) (r : ℕ) :
     (dataSite a + (r : Fin (3 * M))).val % 3 = r % 3 := by
-  have h3M : 0 < 3 * M := NeZero.pos (3 * M)
   have hdvd : 3 ∣ 3 * M := ⟨M, rfl⟩
   simp only [Fin.val_add, dataSite, Fin.val_natCast]
   rw [Nat.mod_mod_of_dvd _ hdvd, Nat.add_mod, Nat.mul_mod_right, zero_add,

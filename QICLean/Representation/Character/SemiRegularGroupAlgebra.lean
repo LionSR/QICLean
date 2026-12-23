@@ -251,7 +251,7 @@ theorem IsSemiRegular.tprod_of_nontrivial {ρ : Representation ℂ G V} (hρ : �
       TensorProduct.map (deltaPairing ρ g) LinearMap.id
   have hd := congrArg F ht
   simp only [map_sum, map_smul, map_zero, F, LinearMap.comp_apply, TensorProduct.map_tmul,
-    LinearMap.id_apply, LinearEquiv.coe_coe, TensorProduct.lid_tmul,
+    LinearMap.id_apply, LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul,
     deltaPairing_rep_of_isSemiRegular ρ hρ, ite_smul, one_smul, zero_smul, smul_ite, smul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true] at hd
   apply (smul_eq_zero.mp hd).resolve_right

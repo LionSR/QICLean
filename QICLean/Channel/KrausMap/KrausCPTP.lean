@@ -479,10 +479,7 @@ private lemma partialTraceRightKraus_conjTranspose_mul_apply
     apply Finset.sum_eq_zero
     intro i _
     by_cases hip : i = p.1 ∧ k = p.2
-    · have hiq : ¬ (i = q.1 ∧ k = q.2) := by
-        intro hiq
-        exact h ⟨hip.1.symm.trans hiq.1, hip.2, hiq.2⟩
-      have hpq : p.1 = q.1 → ¬ p.2 = q.2 := by
+    · have hpq : p.1 = q.1 → ¬ p.2 = q.2 := by
         intro hspin hright
         exact h ⟨hspin, hip.2, hip.2.trans hright⟩
       simpa [partialTraceRightKraus, Matrix.conjTranspose_apply, hip] using hpq

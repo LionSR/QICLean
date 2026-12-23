@@ -7,6 +7,7 @@ import QICLean.Analysis.TraceInequality.TraceHolderSchatten
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 import Mathlib.Analysis.MeanInequalities
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Variational characterizations of Schatten norms
@@ -91,12 +92,6 @@ theorem exists_unitary_mul_abs (A : Matrix n n ℂ) :
   obtain ⟨U, hA, -⟩ := exists_unitary_polar_correction A
   exact ⟨U, U.property, hA⟩
 
-private theorem unitary_norm_le_one {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) :
-    ‖U‖ ≤ 1 := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · rw [Subsingleton.elim U 0, norm_zero]; exact zero_le_one
-  · exact (CStarRing.norm_of_mem_unitary hU).le
-
 /-- **Hölder's inequality with weights.** For `θ, φ ≥ 0` with `θ + φ = 1`,
 `|tr[A†B]| ≤ ‖A‖_{1/θ} ‖B‖_{1/φ}`, with the operator norm for a zero weight. -/
 theorem norm_trace_conjTranspose_mul_le_schattenWeight (A B : Matrix n n ℂ) {θ φ : ℝ}
@@ -116,8 +111,8 @@ theorem norm_trace_conjTranspose_mul_le_schattenWeight (A B : Matrix n n ℂ) {�
   rw [hprod]
   refine h.trans ?_
   simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := unitary_norm_le_one (one_mem _)
-  have h2 : ‖Uᴴ * W‖ ≤ 1 := unitary_norm_le_one hUW
+  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := l2_opNorm_unitary_le_one (one_mem _)
+  have h2 : ‖Uᴴ * W‖ ≤ 1 := l2_opNorm_unitary_le_one hUW
   have hS : 0 ≤ schattenWeight (CFC.abs A) θ * schattenWeight (CFC.abs B) φ :=
     mul_nonneg (schattenWeight_nonneg (abs_posSemidef A) θ)
       (schattenWeight_nonneg (abs_posSemidef B) φ)

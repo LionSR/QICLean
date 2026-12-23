@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Uniform leaf bounds and inverse powers of a matrix mean tree
@@ -68,13 +69,6 @@ namespace Matrix.MeanTree
 variable {ι n : Type*} [Finite ι] [Fintype n] [DecidableEq n]
   {A : ι → Matrix n n ℂ}
 
-private theorem re_inner_toEuclideanLin (M : Matrix n n ℂ)
-    (φ : EuclideanSpace ℂ n) :
-    (inner ℂ φ (Matrix.toEuclideanLin M φ)).re =
-      (star (WithLp.ofLp φ) ⬝ᵥ (M *ᵥ WithLp.ofLp φ)).re := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply]
-  exact congrArg Complex.re (dotProduct_comm _ _)
-
 /-- A common positive bound on the leaf quadratic forms also bounds the root
 quadratic form. The vector need not be normalized.
 
@@ -86,7 +80,7 @@ theorem re_inner_eval_le_of_forall (hA : ∀ j, (A j).PosDef)
     (inner ℂ φ (Matrix.toEuclideanLin (T.eval A) φ)).re ≤ L := by
   classical
   let _ : Fintype ι := Fintype.ofFinite ι
-  rw [re_inner_toEuclideanLin]
+  rw [re_inner_toEuclideanLin_eq_dotProduct]
   refine (T.re_dotProduct_eval_le hA (WithLp.ofLp φ)).trans ?_
   calc
     (∏ j, (star (WithLp.ofLp φ) ⬝ᵥ (A j *ᵥ WithLp.ofLp φ)).re ^ T.weight j)
@@ -96,7 +90,7 @@ theorem re_inner_eval_le_of_forall (hA : ∀ j, (A j).PosDef)
         exact Real.rpow_nonneg ((hA j).posSemidef.re_dotProduct_nonneg _) _
       · intro j _
         apply Real.rpow_le_rpow ((hA j).posSemidef.re_dotProduct_nonneg _)
-        · simpa only [re_inner_toEuclideanLin, RCLike.re_eq_complex_re] using hleaf j
+        · simpa only [re_inner_toEuclideanLin_eq_dotProduct, RCLike.re_eq_complex_re] using hleaf j
         · exact T.weight_nonneg j
     _ = L := by rw [← Real.rpow_sum_of_pos hL, T.sum_weight, Real.rpow_one]
 
@@ -114,11 +108,11 @@ theorem re_inner_rpow_eval_le_of_forall (hA : ∀ j, (A j).PosDef)
     have h := norm_sq_eq_re_inner (𝕜 := ℂ) φ
     rw [hφ, one_pow, EuclideanSpace.inner_eq_star_dotProduct] at h
     simpa only [RCLike.re_eq_complex_re, dotProduct_comm] using h.symm
-  rw [re_inner_toEuclideanLin]
+  rw [re_inner_toEuclideanLin_eq_dotProduct]
   have hj := Matrix.re_dotProduct_rpow_mulVec_le hM.posSemidef hp (WithLp.ofLp φ)
   rw [hunit, Real.one_rpow, one_mul] at hj
   refine hj.trans (Real.rpow_le_rpow (hM.posSemidef.re_dotProduct_nonneg _) ?_ hp.1)
-  simpa only [re_inner_toEuclideanLin] using
+  simpa only [re_inner_toEuclideanLin_eq_dotProduct] using
     T.re_inner_eval_le_of_forall hA φ hL hleaf
 
 /-- A common leaf bound controls the overlap with any vector by the norm of

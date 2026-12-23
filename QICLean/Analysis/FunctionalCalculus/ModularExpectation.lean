@@ -9,6 +9,7 @@ import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Analysis.Complex.StripQuadratic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Modular conjugation of a bipartite observable in Schmidt coordinates
@@ -200,20 +201,10 @@ theorem norm_toEuclideanLin_le {m : Type*} [Fintype m] [DecidableEq m] (A : Matr
   rw [← coe_toEuclideanCLM_eq_toEuclideanLin, ← l2_opNorm_toEuclideanCLM]
   exact ContinuousLinearMap.le_opNorm _ _
 
-/-- Column entries of a matrix have square sum at most the squared operator norm. -/
-theorem sum_norm_apply_sq_le_left {m : Type*} [Fintype m] [DecidableEq m] (A : Matrix m m ℂ)
-    (k : m) : ∑ j, ‖A j k‖ ^ 2 ≤ ‖A‖ ^ 2 := by
-  have h := norm_toEuclideanLin_le A (EuclideanSpace.single k 1)
-  rw [PiLp.norm_single, norm_one, mul_one] at h
-  have h2 := pow_le_pow_left₀ (norm_nonneg _) h 2
-  rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)] at h2
-  convert h2 using 2 with j
-  simp [toLpLin_apply]
-
 /-- Row entries of a matrix have square sum at most the squared operator norm. -/
 theorem sum_norm_apply_sq_le_right {m : Type*} [Fintype m] [DecidableEq m] (A : Matrix m m ℂ)
     (j : m) : ∑ k, ‖A j k‖ ^ 2 ≤ ‖A‖ ^ 2 := by
-  have h := sum_norm_apply_sq_le_left Aᴴ j
+  have h := Matrix.sum_column_norm_sq_le_norm_sq Aᴴ j
   rw [l2_opNorm_conjTranspose] at h
   simpa [conjTranspose_apply] using h
 
@@ -286,7 +277,7 @@ theorem sum_norm_inner_unitRow_sq_le (hs : ∀ j, 0 ≤ s j)
     intro i j
     rw [inner_unitRow hs hΘ]
     by_cases h : i = j
-    · subst h; simp [i.2]
+    · subst h; simp [i.property]
     · simp [h, Subtype.ext_iff.not.mp h]
   have hzero : ∀ k, s k = 0 → unitRow Θ s k = 0 := fun k hk ↦ by simp [unitRow, hk]
   calc ∑ k, ‖⟪unitRow Θ s k, v⟫_ℂ‖ ^ 2
@@ -362,7 +353,7 @@ theorem sum_add_mul_norm_unitRow_le {Θ : EuclideanSpace ℂ (α × β)} {s : α
     exact pow_le_pow_left₀ (norm_nonneg _) h 2
   have hcol (k : α) : ∑ j, ‖c j k‖ * ‖D j k‖ ≤ ‖c‖ * ‖d‖ := by
     refine sum_mul_le_of_sum_sq_le _ _ _ (norm_nonneg _) (norm_nonneg _)
-      (sum_norm_apply_sq_le_left c k) ?_
+      (Matrix.sum_column_norm_sq_le_norm_sq c k) ?_
     refine (sum_norm_inner_unitRow_sq_le hs hΘ _).trans ?_
     have h := (norm_toEuclideanLin_le d (ω k)).trans
       (mul_le_of_le_one_right (norm_nonneg _) (norm_unitRow_le hs hΘ k))

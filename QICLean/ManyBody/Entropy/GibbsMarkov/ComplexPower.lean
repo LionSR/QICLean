@@ -10,6 +10,7 @@ import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 import QICLean.Analysis.Norm.FrobeniusHilbert
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Complex matrix powers and tripartition trace factorization
@@ -253,21 +254,6 @@ theorem exp_neg_I_smul_mem_unitaryGroup [DecidableEq α] {H : Matrix α α ℂ}
     rw [← Complex.coe_smul, smul_smul]; congr 1; push_cast; ring
   rw [heq, Matrix.mem_unitaryGroup_iff]
   exact Matrix.hermitianUnitaryPath_mul_conjTranspose H hH (-r)
-
-theorem norm_trace_le_card_mul_norm [DecidableEq α] (A : Matrix α α ℂ) :
-    ‖A.trace‖ ≤ (Fintype.card α : ℝ) * ‖A‖ := by
-  refine (norm_sum_le _ _).trans <| (Finset.sum_le_sum fun i _ ↦ ?_).trans_eq
-    (by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul])
-  have h1 := A.l2_opNorm_mulVec (EuclideanSpace.single i (1 : ℂ))
-  have hsing : ‖(EuclideanSpace.single i (1 : ℂ) : EuclideanSpace ℂ α)‖ = 1 := by simp
-  rw [hsing, mul_one] at h1
-  have h2 : A i i = ((EuclideanSpace.equiv α ℂ).symm
-      (A *ᵥ (EuclideanSpace.single i (1 : ℂ)).ofLp)) i := by
-    simp only [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp, Matrix.mulVec, dotProduct]
-    rw [Finset.sum_eq_single i (fun k _ hk ↦ by simp [EuclideanSpace.single, hk]) (by simp)]
-    simp [EuclideanSpace.single]
-  rw [Matrix.diag_apply, h2]
-  exact (PiLp.norm_apply_le _ i).trans h1
 
 theorem partialTraceLeft_one_kronecker_mul [DecidableEq α]
     (M : Matrix β β ℂ) (X : Matrix (α × β) (α × β) ℂ) :

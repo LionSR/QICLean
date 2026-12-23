@@ -119,7 +119,7 @@ the observable. -/
 theorem integrable_and_integral_le_of_weighted_growth (t : ℝ≥0)
     (f : Word ι → κ → ℝ) (A : κ → κ → ℝ) (r : κ → ℝ) {v C : ℝ}
     (hf : ∀ u y, 0 ≤ f u y) (hA : ∀ y z, 0 ≤ A y z)
-    (hr : ∀ y, 0 ≤ r y) (hv : 0 ≤ v) (hC : 0 ≤ C)
+    (hv : 0 ≤ v) (hC : 0 ≤ C)
     (hinitial : ∀ y, f nil y ≤ C * r y)
     (hstep : ∀ u y, (∑ i : ι, (f (append u (singleton i)) y - f u y)) ≤
       ∑ z : κ, A y z * f u z)
@@ -127,7 +127,6 @@ theorem integrable_and_integral_le_of_weighted_growth (t : ℝ≥0)
     Integrable (fun u ↦ f u y) (measure ι t) ∧
       (∫ u, f u y ∂measure ι t) ≤ Real.exp (v * t) * C * r y := by
   have h := integrable_and_integral_le_of_sum_le_pow t (fun u ↦ f u y) (fun u ↦ hf u y)
-    (add_nonneg (Nat.cast_nonneg _) hv) (mul_nonneg hC (hr y))
     (fun m ↦ by
       simpa only [mul_assoc] using
         sum_length_le_pow_of_weighted_growth f A r hA hv hC hinitial hstep hkernel m y)
@@ -198,8 +197,7 @@ theorem integrable_and_integral_le_of_spatial_growth (t : ℝ≥0)
       (∫ u, f u y ∂measure ι t) ≤
         Real.exp (v * t) * C * Metric.exponentialDistanceProfile S a α y := by
   apply integrable_and_integral_le_of_weighted_growth t f A
-    (Metric.exponentialDistanceProfile S a α) hf hA
-    (Metric.exponentialDistanceProfile_nonneg S a α) hv hC
+    (Metric.exponentialDistanceProfile S a α) hf hA hv hC
   · intro z
     exact (hinitial z).trans (mul_le_mul_of_nonneg_left
       (Metric.indicator_one_le_exponentialDistanceProfile S a hα z) hC)

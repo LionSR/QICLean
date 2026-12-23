@@ -133,18 +133,6 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
 open Matrix
 
-/-- A Hermitian matrix written as the unitary conjugate of the diagonal of its
-eigenvalues, as an explicit matrix product `U * D * Uᴴ`. -/
-theorem IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul {A : Matrix n n ℂ}
-    (hA : A.IsHermitian) :
-    A = (hA.eigenvectorUnitary : Matrix n n ℂ)
-        * diagonal (fun i => (hA.eigenvalues i : ℂ))
-        * (star hA.eigenvectorUnitary : Matrix n n ℂ) := by
-  conv_lhs => rw [hA.spectral_theorem]
-  rw [Unitary.conjStarAlgAut_apply]
-  simp only [Function.comp_def]
-  rfl
-
 /-- **Tensor additivity of the von Neumann entropy.** For Hermitian matrices `A`
 and `B` that are density matrices (positive semidefinite, trace one),
 \(S(A \otimes B) = S(A) + S(B)\).
@@ -184,8 +172,8 @@ theorem vonNeumannEntropy_kronecker {A : Matrix m m ℂ} {B : Matrix n n ℂ}
       rw [isSelfAdjoint_iff]; ext p; simp [Complex.conj_ofReal])
   -- `A ⊗ B` equals `U D Uᴴ`, a unit-conjugate of the diagonal `D`.
   have hconj_eq : A ⊗ₖ B = Uu.val * D * Uu.val⁻¹ := by
-    have hAeq := IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul hA.isHermitian
-    have hBeq := IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul hB.isHermitian
+    have hAeq := Matrix.IsHermitian.spectral_form hA.isHermitian
+    have hBeq := Matrix.IsHermitian.spectral_form hB.isHermitian
     have hUinv : Uu.val⁻¹ = (star UA) ⊗ₖ (star UB) := by
       have hv : Uu.val⁻¹ = star U := by
         rw [← Matrix.coe_units_inv Uu]; rfl
@@ -270,7 +258,7 @@ theorem vonNeumannEntropy_smul {ω : Matrix n n ℂ} (hω : ω.PosSemidef)
     have hUinv : Uu.val⁻¹ = star U := by rw [← Matrix.coe_units_inv Uu]; rfl
     change (c : ℂ) • ω = U * D * Uu.val⁻¹
     rw [hUinv]
-    conv_lhs => rw [IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul hω.isHermitian]
+    conv_lhs => rw [Matrix.IsHermitian.spectral_form hω.isHermitian]
     rw [hD, hg, hev, ← hU, ← hUstar]
     have hdiag : (diagonal fun i => ((c * hω.isHermitian.eigenvalues i : ℝ) : ℂ))
         = (c : ℂ) • diagonal (fun i => (hω.isHermitian.eigenvalues i : ℂ)) := by
@@ -366,7 +354,7 @@ theorem vonNeumannEntropy_blockDiagonal' (M : ∀ j, Matrix (dm j) (dm j) ℂ)
     congr 1
     funext j
     rw [hev]
-    exact IsHermitian.eq_eigenvectorUnitary_mul_diagonal_mul (hM j)
+    exact Matrix.IsHermitian.spectral_form (hM j)
   have hconj_herm : (Uu.val * D * Uu.val⁻¹).IsHermitian := by
     rw [← hconj_eq]; exact hBlock
   have step1 : vonNeumannEntropy (Matrix.blockDiagonal' M) hBlock

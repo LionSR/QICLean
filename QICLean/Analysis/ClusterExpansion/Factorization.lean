@@ -305,7 +305,7 @@ theorem pairwise_clusters (A : Finset κ) :
   have hd : Disjoint C C' := by
     rw [Finset.disjoint_iff_inter_eq_empty]
     by_contra hn
-    exact hne (eq_of_isCluster_of_inter_nonempty G hC hC' (nonempty_iff_ne_empty.2 hn))
+    exact hne (eq_of_isCluster_of_inter_nonempty G hC hC' (Finset.ne_empty_iff_nonempty.mp hn))
   refine ⟨hd, fun j hj k hk hjk ↦ ?_⟩
   have hb : k ∈ boundary G C :=
     (mem_boundary G).2 ⟨Finset.disjoint_right.1 hd hk, j, hj, hjk.symm⟩

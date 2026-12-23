@@ -964,7 +964,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:positive_map}
     Let $T:\MN{D}\to\MN{D'}$ be a positive linear map with
-    $\tr[T(\rho)] = c\,\tr[\rho]$ for some nonnegative real $c$ and
+    $\tr[T(\rho)] = c\,\tr[\rho]$ for some real $c$ and
     all $\rho\in\MN{D}$. Then for all Hermitian $H\in\MN{D}$,
     $\tr[(TH)^+]\leq c\cdot\tr[H^+]$.
     Generalizes Lemma~\ref{lem:positive_part_trace_estimate} from the
@@ -984,7 +984,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_norm, def:positive_map}
     Let $T:\MN{D}\to\MN{D'}$ be a positive linear map with
-    $\tr[T(\rho)] = c\,\tr[\rho]$ for some nonnegative real $c$ and
+    $\tr[T(\rho)] = c\,\tr[\rho]$ for some real $c$ and
     all $\rho\in\MN{D}$. Then for all Hermitian $H\in\MN{D}$,
     $\lVert T(H)\rVert_{\tr}\leq c\cdot\lVert H\rVert_{\tr}$.
     Generalizes Theorem~\ref{thm:trace_norm_contractivity} from the
@@ -1025,9 +1025,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     of $S(\rho)$ is $(\tr[\rho])-\varepsilon\tr[\rho]=(1-\varepsilon)
         \tr[\rho]$, so $S$ satisfies the scaled-trace hypothesis of
     Theorem~\ref{thm:scaled_trace_norm_contractivity} with
-    $c=1-\varepsilon$. Positivity of $S$ on $\rho_1$ forces
-    $0\leq1-\varepsilon$ (by PSD trace nonnegativity), so the
-    scaled-trace theorem applies and yields the claimed bound.
+    $c=1-\varepsilon$, which yields the claimed bound.
 \end{proof}
 
 \begin{definition}[Trace-prepare map]
@@ -1216,17 +1214,17 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{lemma}[Off-diagonal Hermitization doubles the trace norm]
     \label{lem:trace_norm_off_diagonal_hermitian_double}
-    \lean{Matrix.hermitianDouble, Matrix.isHermitian_hermitianDouble,
-        Matrix.hermitianDouble_mul_self, Matrix.sqrt_gram_hermitianDouble,
-        Matrix.traceNorm_hermitianDouble}
+    \lean{Matrix.sqrt_gram_hermitianDilation, Matrix.traceNorm_hermitianDilation}
     \leanok
-    For any rectangular complex matrix $X$, put
-    $\mathcal H(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$.
-    It is Hermitian and $\lVert\mathcal H(X)\rVert_1=2\lVert X\rVert_1$,
+    \uses{def:hermitian_dilation}
+    For any rectangular complex matrix $X$, the Hermitian dilation
+    $\mathcal D(X)=\begin{psmallmatrix}0&X\\X^*&0\end{psmallmatrix}$
+    satisfies $\lVert\mathcal D(X)\rVert_1=2\lVert X\rVert_1$,
     including for unequal dimensions and singular matrices.
 \end{lemma}
 \begin{proof}\leanok
-    The square of $\mathcal H(X)$ has diagonal blocks $XX^*$ and $X^*X$
+    \uses{thm:hermitian_dilation_square}
+    The square of $\mathcal D(X)$ has diagonal blocks $XX^*$ and $X^*X$
     and zero off-diagonal blocks. Its positive square root is the direct
     sum of the positive square roots of these blocks. Taking the trace and
     using invariance of the trace norm under adjoints gives the factor two.
@@ -1273,7 +1271,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The statement does not restrict to an input-sized reference.
 \end{theorem}
 \begin{proof}\leanok
-    Assign the two blocks of $\mathcal H(X)$ to the two copies of the reference.
+    Assign the two blocks of $\mathcal D(X)$ to the two copies of the reference.
     Taking reference slices shows that the amplified map commutes with the
     double: the diagonal slices vanish, and the two off-diagonal slices
     are related by adjoints. Apply the density-to-Hermitian bound on the doubled
@@ -4875,32 +4873,25 @@ Theorem~\ref{thm:trace_norm_abs}.
     point in all the balls. If $S$ is empty, choose any point in $K$.
 \end{proof}
 
-\begin{definition}[Finite probability vectors and absolute-sum distance]
+\begin{definition}[Absolute-sum distance]
     \label{def:probability_simplex_jung_distance}
-    \lean{ProbabilitySimplex.vectors,ProbabilitySimplex.l1Distance}
+    \lean{ProbabilitySimplex.l1Distance}
     \leanok
-    A probability vector has nonnegative coordinates of total mass one.
     The unhalved $\ell^1$ distance between two real vectors $p,q$ is
     $\sum_i|p_i-q_i|$.
 \end{definition}
 
-\begin{lemma}[Geometry of the probability simplex and $\ell^1$ distance]
+\begin{lemma}[The $\ell^1$ distance on probability vectors]
     \label{lem:probability_simplex_jung_properties}
-    \lean{ProbabilitySimplex.convex_vectors,ProbabilitySimplex.le_one_of_mem,
-        ProbabilitySimplex.isCompact_vectors,ProbabilitySimplex.vertex_mem,
-        ProbabilitySimplex.l1Distance_comm,ProbabilitySimplex.l1Distance_triangle,
+    \lean{ProbabilitySimplex.l1Distance_comm,ProbabilitySimplex.l1Distance_triangle,
         ProbabilitySimplex.l1Distance_le_two}
     \leanok
-    \uses{def:probability_simplex_jung_distance}
-    The probability vectors form a compact convex subset of the coordinate
-    unit cube $[0,1]^n$ containing every coordinate vertex. The unhalved
-    distance $\sum_i|p_i-q_i|$ is symmetric, satisfies the triangle inequality
-    on all real vectors, and is at most two on probability vectors.
+    \uses{def:probability_simplex,def:probability_simplex_jung_distance}
+    The unhalved distance is symmetric, satisfies the triangle inequality on
+    all real vectors, and is at most two on probability vectors.
 \end{lemma}
 \begin{proof}\leanok
-    Nonnegativity and the affine constraint $\sum_i p_i=1$ cut out a closed
-    convex subset of the compact cube $[0,1]^n$, and each basis vector lies
-    in it. Symmetry and the triangle inequality follow coordinatewise from
+    Symmetry and the triangle inequality follow coordinatewise from
     $|a-b|=|b-a|$ and $|a-c|\le|a-b|+|b-c|$; on probability vectors
     $\sum_i|p_i-q_i|\le\sum_i(p_i+q_i)=2$.
 \end{proof}
@@ -4919,7 +4910,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     diameter two and unrestricted radius one.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:jung_radius_convex_constraint,def:probability_simplex_jung_distance,
+    \uses{thm:jung_radius_convex_constraint,lem:probability_simplex_geometry,
+        def:probability_simplex_jung_distance,
         lem:probability_simplex_jung_properties}
     Equip the coordinate space with its $\ell^1$ norm. Differences of
     probabilities lie in the kernel of the surjective summation map,

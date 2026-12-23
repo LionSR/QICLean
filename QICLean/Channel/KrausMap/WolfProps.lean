@@ -40,13 +40,12 @@ Wolf's *Quantum Channels & Operations: Guided Tour*:
   outer products into rank-one self-outer-products.
 * `WolfProps.exists_eq_smul_id_of_maps_rankOne_to_span` — a linear map preserving
   every rank-one self-outer-product ray is a scalar multiple of the identity.
-* `WolfProps.linearMap_eq_id_of_fixes_rankOne` — Proposition 2.3 (linear-algebra
-  form): a linear map fixing every `vecMulVec v (star v)` is the identity.
+* `WolfProps.linearMap_eq_id_of_fixes_rankOne` — Proposition 2.3: a linear map
+  fixing every `vecMulVec v (star v)`, in particular a quantum channel fixing every
+  pure-state projector, is the identity.
 * `WolfProps.linearMap_eq_of_eq_on_rankOne` — two linear maps from a full matrix
   algebra into any complex module that agree on every `vecMulVec v (star v)`
   are equal.
-* `WolfProps.channel_eq_id_of_fixes_pureStates` — Proposition 2.3 (channel form):
-  a quantum channel fixing every pure-state projector is the identity.
 * `WolfProps.pureEnsembleDensity_eq_of_isometric_mixing` — Proposition 2.4
   (sufficient direction): isometric mixing preserves the density operator.
 * `WolfProps.exists_isometric_mixing_of_pureEnsembleDensity_eq` — Proposition 2.4
@@ -383,17 +382,6 @@ theorem linearMap_eq_of_eq_on_rankOne
       ext p q
       simp [Matrix.single_apply]
     rw [hsingle, map_smul, map_smul, houter]
-
-/-- **Proposition 2.3 (Wolf), pure-state form**: any linear map (in particular any
-quantum channel) leaving every pure-state projector `vecMulVec v (star v)`
-invariant is the identity. This is the standard "no information without
-disturbance" statement in quantum information theory, phrased directly in
-terms of pure-state projectors. -/
-theorem channel_eq_id_of_fixes_pureStates
-    (hT : ∀ v : Fin D → ℂ, T (Matrix.vecMulVec v (star v)) =
-                                    Matrix.vecMulVec v (star v)) :
-    T = LinearMap.id :=
-  linearMap_eq_id_of_fixes_rankOne T hT
 
 end Prop23
 

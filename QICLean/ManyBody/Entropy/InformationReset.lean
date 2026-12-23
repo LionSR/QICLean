@@ -130,7 +130,7 @@ theorem regionMutualInformation_cores_le_of_reset_unitary
       (X := fun _ : V ⊕ V ↦ α) hΩ hΩ R₀ C₀] at hent
   have hpos : (1 : ℝ) ≤ Fintype.card (RegionConfig (fun _ : V ⊕ V ↦ α) (R₀.disjSum ∅)) :=
     Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-      (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hΨ (D := _))))
   have hcard : Fintype.card (RegionConfig (fun _ : V ⊕ V ↦ α) (R₀.disjSum ∅)) =
       Fintype.card α ^ R₀.card := by

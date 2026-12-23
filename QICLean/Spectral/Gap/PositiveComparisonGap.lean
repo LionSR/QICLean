@@ -139,7 +139,7 @@ theorem forall_hasEigenvalue_sum_deformedConstraintProjection {ι : Type*} [Fint
   have hUpper : ((1 : ℝ) : ℂ) • (e.toLinearMap.adjoint ∘ₗ (∑ i, P i) ∘ₗ e.toLinearMap) ≤
       ((B ^ 2 : ℝ) : ℂ) • (∑ i, e.deformedConstraintProjection (P i)) := by
     rw [Complex.ofReal_one, one_smul]
-    exact (e.sum_deformedConstraintProjection_comparison P hP hB hC hForward hInverse).2
+    exact (e.sum_deformedConstraintProjection_comparison P hP hC hForward hInverse).2
   have h := (hsum.adjoint_conj e.toLinearMap).forall_hasEigenvalue_of_scaled_comparison one_pos
     (sq_pos_of_pos hB) hUpper hker hGGap
   have hratio : 1 * (δ / C ^ 2) / B ^ 2 = δ / (B ^ 2 * C ^ 2) := by

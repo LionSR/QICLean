@@ -102,7 +102,7 @@ theorem sum_rowPairs_sub (q : ℕ) (g : Fin q → ℂ) :
     rw [sum_const, nsmul_eq_mul, mul_comm]
     congr 1
     rw [show univ.filter (fun b : Fin q => a < b) = Finset.Ioi a by ext; simp, Fin.card_Ioi]
-    have := a.2
+    have := a.isLt
     rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
     push_cast; ring
   have h2 : ∑ a : Fin q, ∑ b ∈ univ.filter (fun b => a < b), g b =

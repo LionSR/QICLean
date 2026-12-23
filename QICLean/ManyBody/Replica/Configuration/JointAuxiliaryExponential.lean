@@ -36,11 +36,6 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.
 
 namespace TensorPower
 
-local instance replicaJointAuxiliaryExponential_genericDecidableEqConfig
-    {V : Type*} [Fintype V] [DecidableEq V] (ι : V → Type*)
-    [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)] (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
-
 private theorem commute_whole_labelProj_subgroup_labelObservable
     {V : Type*} [Fintype V] [DecidableEq V]
     (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
@@ -216,9 +211,6 @@ namespace Matrix
 open TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaJointAuxiliaryExponential_componentDecidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The same literal excitation component retains both original whole-copy
 auxiliary labels, and therefore obeys the joint auxiliary-removal bound.

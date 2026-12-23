@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 

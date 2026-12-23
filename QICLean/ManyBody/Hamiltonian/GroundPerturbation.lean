@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Spectral.Perturbation.GapPerturbation
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # Ground vectors of a perturbed gapped Hamiltonian
@@ -49,16 +50,6 @@ open scoped Matrix.Norms.L2Operator InnerProductSpace
 namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-private theorem unit_energy_error_le {H M : Matrix n n ℂ} {ε : ℝ}
-    (hHM : ‖H - M‖ ≤ ε) {v : EuclideanSpace ℂ n} (hv : ‖v‖ = 1) :
-    |(⟪v, toEuclideanLin H v⟫_ℂ).re - (⟪v, toEuclideanLin M v⟫_ℂ).re| ≤ ε := by
-  have hq := ((toEuclideanCLM (𝕜 := ℂ) (n := n) (H - M)).rayleighQuotient_le_norm v).trans hHM
-  rw [ContinuousLinearMap.rayleighQuotient, ContinuousLinearMap.reApplyInnerSelf_apply,
-    hv, one_pow, div_one] at hq
-  change |(⟪toEuclideanLin (H - M) v, v⟫_ℂ).re| ≤ ε at hq
-  rw [← inner_conj_symm (toEuclideanLin (H - M) v) v, Complex.conj_re] at hq
-  simpa only [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re] using hq
 
 /-- The eigenvalue gap is the quadratic-form gap above the canonical ground eigenspace.
 Hastings, arXiv:cond-mat/0508554v3, lines 359–367. -/
@@ -142,8 +133,8 @@ theorem exists_groundVector_energy_le_of_norm_sub_le {H M : Matrix n n ℂ}
     rw [hHΩ, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
     simp
   have hminΩ := hmin Ω
-  have hdiffΩ := unit_energy_error_le hHM hΩ
-  have hdiffφ := unit_energy_error_le hHM hφ
+  have hdiffΩ := Matrix.abs_re_inner_sub_le_of_norm_sub_le hHM hΩ
+  have hdiffφ := Matrix.abs_re_inner_sub_le_of_norm_sub_le hHM hφ
   have henergy : (⟪φ, toEuclideanLin H φ⟫_ℂ).re - E₀ ≤ 2 * ε := by
     rw [hΩ, one_pow, mul_one] at hminΩ
     change (⟪φ, toEuclideanLin M φ⟫_ℂ).re ≤

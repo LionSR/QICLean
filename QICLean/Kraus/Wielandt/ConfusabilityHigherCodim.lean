@@ -464,7 +464,7 @@ theorem not_hasRegularizedZeroErrorCapacity_pow_of_unitary_diag_orth_confusabili
 
 /-- Simultaneous unitary diagonalization of any pairwise commuting family of Hermitian matrices
 on \(M_D(\mathbb{C})\). -/
-private lemma exists_unitary_diag_of_commute_hermitian
+lemma exists_unitary_diag_of_commute_hermitian
     (F : Set Mat) (hH : ∀ A ∈ F, A.IsHermitian)
     (hcomm : ∀ A ∈ F, ∀ B ∈ F, A * B = B * A) :
     ∃ U : Matrix.unitaryGroup (Fin D) ℂ,

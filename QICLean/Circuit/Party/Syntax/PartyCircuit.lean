@@ -153,10 +153,10 @@ theorem isSingle_toCircuit [GateFamily.UniqueOutcome G] : {X Y : P → Type} →
   | _, _, _, gate _ _ _ =>
     Circuit.isSingle_ofLayer _ fun _ ↦ ⟨inferInstanceAs (Unique Unit)⟩
   | _, _, _, localOp _ _ _ =>
-    ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ⟨inferInstanceAs (Unique Unit)⟩⟩,
+    ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ⟨inferInstanceAs (Unique Unit)⟩⟩,
       fun _ ↦ trivial⟩
   | _, _, _, localOps _ =>
-    ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ⟨inferInstanceAs (Unique Unit)⟩⟩,
+    ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ⟨inferInstanceAs (Unique Unit)⟩⟩,
       fun _ ↦ trivial⟩
   | _, _, _, comp c c' => (isSingle_toCircuit c).comp (isSingle_toCircuit c')
 
@@ -269,8 +269,8 @@ theorem IsAllowed.forall_toCircuit : {X Y : P → Type} → [∀ s, Fintype (X s
     exact Layer.forall_onsiteOpAt (P := KrausFamily.IsTraceNonincreasing) ev
       isTraceNonincreasing_single_one p hY U ((KrausFamily.isTraceNonincreasing_single_iff U).mpr h)
   | _, _, _, _, localOps U, h =>
-    ⟨⟨fun b ↦ absurd b.2 (Finset.notMem_empty _),
-      fun s ↦ (KrausFamily.isTraceNonincreasing_single_iff (U s.1)).mpr (h s.1)⟩,
+    ⟨⟨fun b ↦ absurd b.property (Finset.notMem_empty _),
+      fun s ↦ (KrausFamily.isTraceNonincreasing_single_iff (U s.val)).mpr (h s.val)⟩,
       fun _ ↦ trivial⟩
   | _, _, _, _, comp _ _, h => (IsAllowed.forall_toCircuit h.1).comp ev
       (IsAllowed.forall_toCircuit h.2)
@@ -558,16 +558,16 @@ omit [Fintype P] [GateFamily G] in
 gates included. Source: `04-compression.tex`, lines 140–142. -/
 theorem natCard_participants_mem (p : P) : {X Y : P → Type} → (c : PartyCircuit G X Y) →
     Nat.card {g : c.gateLocations // p ∈ c.participants g} = c.participationCount p
-  | _, _, done _ => Nat.card_eq_zero.mpr (Or.inl ⟨fun g ↦ Empty.elim g.1⟩)
+  | _, _, done _ => Nat.card_eq_zero.mpr (Or.inl ⟨fun g ↦ Empty.elim g.val⟩)
   | _, _, gate D _ _ => by
     change Nat.card {g : Unit // p ∈ D} = if p ∈ D then 1 else 0
     by_cases hp : p ∈ D
     · have : Unique {g : Unit // p ∈ D} := ⟨⟨⟨(), hp⟩⟩, fun _ ↦ rfl⟩
       exact Nat.card_unique.trans (ite_eq_left hp).symm
-    · have : IsEmpty {g : Unit // p ∈ D} := ⟨fun g ↦ hp g.2⟩
+    · have : IsEmpty {g : Unit // p ∈ D} := ⟨fun g ↦ hp g.property⟩
       exact Nat.card_of_isEmpty.trans (ite_eq_right hp).symm
-  | _, _, localOp _ _ _ => Nat.card_eq_zero.mpr (Or.inl ⟨fun g ↦ Empty.elim g.1⟩)
-  | _, _, localOps _ => Nat.card_eq_zero.mpr (Or.inl ⟨fun g ↦ Empty.elim g.1⟩)
+  | _, _, localOp _ _ _ => Nat.card_eq_zero.mpr (Or.inl ⟨fun g ↦ Empty.elim g.val⟩)
+  | _, _, localOps _ => Nat.card_eq_zero.mpr (Or.inl ⟨fun g ↦ Empty.elim g.val⟩)
   | _, _, comp c c' =>
     (Nat.card_congr (Equiv.subtypeSum (p := fun g : c.gateLocations ⊕ c'.gateLocations ↦
       p ∈ Sum.elim c.participants c'.participants g))).trans
@@ -596,7 +596,7 @@ theorem gateCount_toCircuit [GateFamily.UniqueOutcome G] : {X Y : P → Type} �
   | _, _, _, localOp p hY A => (total_ofLayer _ _).trans (Layer.gateCount_onsiteOpAt p hY A)
   | _, _, _, localOps _ => (total_ofLayer _ _).trans (by
       rw [Layer.gateCount, Layer.cellCost]
-      exact Fintype.sum_eq_zero _ fun b ↦ absurd b.2 (Finset.notMem_empty _))
+      exact Fintype.sum_eq_zero _ fun b ↦ absurd b.property (Finset.notMem_empty _))
   | _, _, _, comp c c' =>
     (Circuit.total_comp_of_isUnbranched _ (isUnbranched_toCircuit c)
       ((isSingle_toCircuit c).nonempty_unique_index.map fun u ↦ u.default) _).trans
@@ -612,7 +612,7 @@ theorem participation_toCircuit [GateFamily.UniqueOutcome G] (p : P) : {X Y : P 
   | _, _, _, localOp q hY A => (total_ofLayer _ _).trans (Layer.meets_onsiteOpAt q hY A p)
   | _, _, _, localOps _ => (total_ofLayer _ _).trans (by
       rw [Layer.meets, Layer.cellCost]
-      exact Fintype.sum_eq_zero _ fun b ↦ absurd b.2 (Finset.notMem_empty _))
+      exact Fintype.sum_eq_zero _ fun b ↦ absurd b.property (Finset.notMem_empty _))
   | _, _, _, comp c c' =>
     (Circuit.total_comp_of_isUnbranched _ (isUnbranched_toCircuit c)
       ((isSingle_toCircuit c).nonempty_unique_index.map fun u ↦ u.default) _).trans

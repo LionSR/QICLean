@@ -106,7 +106,8 @@ theorem multiplicity_regular [DecidableEq G] (l : IrrepLabel G) :
       (LinearMap.range (LinearMap.mulLeft ℂ e)).map
         (coordEquiv : MonoidAlgebra ℂ G ≃ₗ[ℂ] (G → ℂ)).toLinearMap := by
     ext x
-    simp only [LinearMap.mem_range, toLin'_apply, Submodule.mem_map, exists_exists_eq_and,
+    simp only [LinearMap.mem_range, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Submodule.mem_map,
+      exists_exists_eq_and,
       LinearMap.mulLeft_apply]
     constructor
     · rintro ⟨v, rfl⟩

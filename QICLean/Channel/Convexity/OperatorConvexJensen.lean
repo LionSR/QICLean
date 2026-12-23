@@ -142,13 +142,6 @@ theorem IsOperatorAntitoneOn.apply {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOpera
 
 /-! ### Spectral isometric dilations for positive maps -/
 
-/-- The real spectrum of a real-valued diagonal matrix is the range of its diagonal entries. -/
-theorem spectrum_real_diagonal_ofReal {n : Type*} [Fintype n] [DecidableEq n] (g : n → ℝ) :
-    spectrum ℝ (diagonal (fun i ↦ (g i : ℂ))) = Set.range g := by
-  ext x
-  rw [← spectrum.algebraMap_mem_iff (S := ℂ), Complex.coe_algebraMap, spectrum_diagonal]
-  simp only [Set.mem_range, Complex.ofReal_inj]
-
 /-- A real-valued diagonal matrix is Hermitian. -/
 theorem isHermitian_diagonal_ofReal {n : Type*} [DecidableEq n] (g : n → ℝ) :
     (diagonal (fun i ↦ (g i : ℂ))).IsHermitian := by

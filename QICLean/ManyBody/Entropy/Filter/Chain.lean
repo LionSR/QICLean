@@ -97,14 +97,6 @@ theorem chainList_update_of_ne (D : ℕ → Finset V)
     exact hP hi.2
   rw [Function.update_of_ne hij]
 
-theorem localLift_update_self (D : ℕ → Finset V)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ) (j : Fin m)
-    (K' : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ) :
-    ManyBody.place (D j) (Function.update K j K' j) = ManyBody.place (D j) K' := by
-  rw [Function.update_self]
-
 /-- A decreasing list of stationary filters on nested regions is a descending chain. -/
 theorem isDescendingChain_map {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (D : ℕ → Finset V)
     (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)

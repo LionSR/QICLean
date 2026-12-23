@@ -116,7 +116,6 @@ and dual feasible points attain equal objective values, then
 Source: Wolf, Chapter 4, equation `complementary-slackness`, lines 107--116. -/
 theorem complementary_slackness
     (F₀ : Matrix n n ℂ) (F : ι → Matrix n n ℂ) (b y : ι → ℝ) (X : Matrix n n ℂ)
-    (_hF₀ : F₀.IsHermitian) (_hF : ∀ i, (F i).IsHermitian)
     (hX : X.PosSemidef) (hconstraints : ∀ i, (trace (F i * X)).re = b i)
     (hslack : (F₀ - ∑ i, (y i : ℂ) • F i).PosSemidef)
     (hopt : (trace (F₀ * X)).re = ∑ i, b i * y i) :
@@ -131,12 +130,11 @@ dual slack have orthogonal support projections. -/
 theorem complementary_slackness_supports
     [DecidableEq n]
     (F₀ : Matrix n n ℂ) (F : ι → Matrix n n ℂ) (b y : ι → ℝ) (X : Matrix n n ℂ)
-    (hF₀ : F₀.IsHermitian) (hF : ∀ i, (F i).IsHermitian)
     (hX : X.PosSemidef) (hconstraints : ∀ i, (trace (F i * X)).re = b i)
     (hslack : (F₀ - ∑ i, (y i : ℂ) • F i).PosSemidef)
     (hopt : (trace (F₀ * X)).re = ∑ i, b i * y i) :
     hslack.supportProj * hX.supportProj = 0 :=
   hslack.supportProj_mul_supportProj_eq_zero_of_mul_eq_zero hX
-    (complementary_slackness F₀ F b y X hF₀ hF hX hconstraints hslack hopt)
+    (complementary_slackness F₀ F b y X hX hconstraints hslack hopt)
 
 end SemidefiniteProgram

@@ -96,13 +96,13 @@ theorem compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (hE : IsChannel E) (hIrr : IsIrreducibleMap E)
     (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hρ_fix : E ρ = ρ) (hρ_ne : ρ ≠ 0)
+    (_hρ_fix : E ρ = ρ) (_hρ_ne : ρ ≠ 0)
     (htr : Matrix.trace ρ ≠ 0)
     (hPrim : IsPrimitive E)
     (ν : ℂ) (hν : Module.End.HasEigenvalue (E - fixedPointProj ρ htr) ν) :
     ‖ν‖ < 1 :=
   _root_.compl_eigenvalue_norm_lt_one_of_primitive
-    (E := E) (ρ := ρ) hρ_fix hρ_ne htr hE.tp hPrim
+    (E := E) (ρ := ρ) htr hE.tp hPrim
     (hE.pos.eigenvalue_norm_le_one_of_tracePreserving hE.tp)
     (IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible hE.pos hE.tp hIrr)
     ν hν

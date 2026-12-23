@@ -152,7 +152,7 @@ theorem stochasticFamily_mapLM_pow_succ_diagonal (a : Matrix (Fin D) (Fin D) ℝ
   induction n with
   | zero => simpa using stochasticFamily_mapLM_diagonal a ha p
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, stochasticFamily_mapLM_diagonal a ha]
+      rw [pow_succ', mul_apply_eq_comp, ih, stochasticFamily_mapLM_diagonal a ha]
       simp only [Matrix.mulVec_mulVec, ← pow_succ']
 
 /-- On an arbitrary input matrix, every positive iterate discards its
@@ -165,7 +165,7 @@ theorem stochasticFamily_mapLM_pow_succ (a : Matrix (Fin D) (Fin D) ℝ)
   induction n with
   | zero => simpa using stochasticFamily_mapLM a ha X
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, stochasticFamily_mapLM a ha]
+      rw [pow_succ', mul_apply_eq_comp, ih, stochasticFamily_mapLM a ha]
       congr 1
       funext i
       simp only [Matrix.diagonal_apply_eq]

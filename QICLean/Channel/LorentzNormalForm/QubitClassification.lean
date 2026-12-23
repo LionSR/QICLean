@@ -51,9 +51,6 @@ noncomputable section
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
-
 /-! ### Pauli transfer injectivity -/
 
 /-- A linear map on `M₂(ℂ)` is uniquely determined by its Pauli-basis transfer matrix. -/

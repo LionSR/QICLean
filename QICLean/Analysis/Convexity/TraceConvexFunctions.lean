@@ -6,6 +6,7 @@ Authors: QICLean contributors
 import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.InnerProductSpace.Trace
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Convex trace functions on Hermitian spectral domains
@@ -76,12 +77,6 @@ theorem diagonal_jensen_of_spectrum_subset (hA : A.IsHermitian)
     (fun i _ => hA.spectralWeight_nonneg v i) (hA.sum_spectralWeight hv)
     (fun i _ => hAI (hA.eigenvalues_mem_spectrum_real i))
 
-private lemma eigenvector_unit (hA : A.IsHermitian) (j : n) :
-    star (⇑(hA.eigenvectorBasis j)) ⬝ᵥ ⇑(hA.eigenvectorBasis j) = (1 : ℂ) := by
-  rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
-    inner_self_eq_norm_sq_to_K, hA.eigenvectorBasis.orthonormal.1 j]
-  simp
-
 omit [DecidableEq n] in
 private lemma re_quad_smul_add (a b : ℝ) (A B : Matrix n n ℂ) (v : n → ℂ) :
     (star v ⬝ᵥ ((a • A + b • B) *ᵥ v)).re =
@@ -108,8 +103,9 @@ theorem convex_hermitianSpectralDomain {I : Set ℝ} (hI : Convex ℝ I) :
     ((a • A + b • B) *ᵥ ⇑(hM.eigenvectorBasis j))).re ∈ I
   rw [IsHermitian.re_quad_smul_add]
   exact hI
-    (hA.1.re_dotProduct_mem_of_spectrum_subset hI hA.2 (hM.eigenvector_unit j))
-    (hB.1.re_dotProduct_mem_of_spectrum_subset hI hB.2 (hM.eigenvector_unit j)) ha hb hab
+    (hA.1.re_dotProduct_mem_of_spectrum_subset hI hA.2 (hM.star_eigenvectorBasis_dotProduct_self j))
+    (hB.1.re_dotProduct_mem_of_spectrum_subset hI hB.2
+      (hM.star_eigenvectorBasis_dotProduct_self j)) ha hb hab
 
 namespace IsHermitian
 
@@ -149,13 +145,17 @@ theorem trace_cfc_convex_le {I : Set ℝ} {f : ℝ → ℝ} (hf : ConvexOn ℝ I
     change f ((star (ψ j) ⬝ᵥ ((a • A + b • B) *ᵥ ψ j)).re) ≤ _
     rw [re_quad_smul_add]
     exact (hf.2
-      (hA.re_dotProduct_mem_of_spectrum_subset hf.1 hAI (hM.1.eigenvector_unit j))
-      (hB.re_dotProduct_mem_of_spectrum_subset hf.1 hBI (hM.1.eigenvector_unit j))
+      (hA.re_dotProduct_mem_of_spectrum_subset hf.1 hAI
+        (hM.1.star_eigenvectorBasis_dotProduct_self j))
+      (hB.re_dotProduct_mem_of_spectrum_subset hf.1 hBI
+        (hM.1.star_eigenvectorBasis_dotProduct_self j))
       ha hb hab).trans (add_le_add
         (mul_le_mul_of_nonneg_left
-          (hA.diagonal_jensen_of_spectrum_subset hf hAI (hM.1.eigenvector_unit j)) ha)
+          (hA.diagonal_jensen_of_spectrum_subset hf hAI
+            (hM.1.star_eigenvectorBasis_dotProduct_self j)) ha)
         (mul_le_mul_of_nonneg_left
-          (hB.diagonal_jensen_of_spectrum_subset hf hBI (hM.1.eigenvector_unit j)) hb))
+          (hB.diagonal_jensen_of_spectrum_subset hf hBI
+            (hM.1.star_eigenvectorBasis_dotProduct_self j)) hb))
   have ht := hM.1.trace_cfc_eq_sum_re f
   change (hM.1.cfc f).trace.re = _ at ht
   rw [hM.1.cfc_eq, ht]

@@ -3,10 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Analysis.ClusterExpansion.ClusterPart
 import QICLean.Analysis.ClusterExpansion.Percolation
-import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # The truncated expansion at every temperature
@@ -295,17 +296,6 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ClusterExpansion
 
-/-- Scalars extract from an ordered product as their commutative product. -/
-private theorem prod_ofFn_smul {𝕜 R : Type*} [CommSemiring 𝕜] [Semiring R] [Algebra 𝕜 R]
-    {N : ℕ} (c : Fin N → 𝕜) (A : Fin N → R) :
-    (List.ofFn fun n : Fin N ↦ c n • A n).prod =
-      (∏ n : Fin N, c n) • (List.ofFn A).prod := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-      rw [List.ofFn_succ, List.prod_cons, ih (fun n ↦ c n.succ) (fun n ↦ A n.succ),
-        smul_mul_smul_comm, Fin.prod_univ_succ, List.ofFn_succ, List.prod_cons]
-
 /-- **Families of subsets.** For nonnegative weights `a` on a finite set `T` and any collection
 `𝒜` of subsets of `T`, `∑_{U ∈ 𝒜} ∏_{i ∈ U} a_i ≤ exp(∑_{i ∈ T} a_i)`. The empty family
 contributes `1` and the nonempty ones at most `exp(∑_{i ∈ T} a_i) - 1`
@@ -400,7 +390,7 @@ theorem norm_trace_mul_exp_sub_truncatedExp_pow_le {H : Matrix ι ι ℂ} (hHerm
     intro w hw
     have hwA : ∀ j, w j ∈ 𝒜 := Fintype.mem_piFinset.1 hw
     simp only [hterm_def]
-    rw [prod_ofFn_smul, Matrix.mul_smul, trace_smul, norm_smul, norm_prod]
+    rw [List.prod_ofFn_smul, Matrix.mul_smul, trace_smul, norm_smul, norm_prod]
     simp only [norm_pow, norm_neg, norm_one, one_pow, prod_const_one, one_mul]
     refine (norm_trace_mul_list_prod_clusterPart_le_pow hHerm hn
       (B := fun j ↦ (w j).biUnion (boundary G)) (C := fun j ↦ (w j).biUnion id)

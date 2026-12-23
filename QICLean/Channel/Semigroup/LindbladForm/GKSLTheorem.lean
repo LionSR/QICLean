@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Semigroup.LindbladForm.Basic
 import QICLean.Channel.Semigroup.LindbladForm.EulerStep
-import QICLean.Channel.Semigroup.LindbladForm.TraceBridge
+import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 
 /-!
 # Lindblad Form — GKSL Theorem (Wolf Theorem 7.1)

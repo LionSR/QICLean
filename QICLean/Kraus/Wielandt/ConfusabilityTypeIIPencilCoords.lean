@@ -128,13 +128,6 @@ lemma typeIISliceLin_inj {u v : ℂ} (huv : u ≠ 0 ∨ v ≠ 0) :
     norm_num at h5
     exact h5
 
-private lemma isUnit_of_forall_mulVec_eq_zero_t2 {M : Mat6}
-    (hinj : ∀ v : Fin 6 → ℂ, M *ᵥ v = 0 → v = 0) : IsUnit M := by
-  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  intro hdet
-  obtain ⟨v, hvne, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-  exact hvne (hinj v hv0)
-
 /-! ### Existence of a Type II pair inside a \(3\)-dimensional left kernel -/
 
 private lemma exists_independent_triple_in_leftKernel {KL : Submodule ℂ Mat6}
@@ -605,7 +598,7 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
   let Sin : Mat6 := fun i j ↦ eVec j i
   let Uout : Mat6 := fun i j ↦
     if hj : j.val < 3 then wVec ⟨j.val, hj⟩ i else z ⟨j.val - 3, by omega⟩ i
-  have hSunit : IsUnit Sin := isUnit_of_forall_mulVec_eq_zero_t2 fun v hv ↦ by
+  have hSunit : IsUnit Sin := isUnit_of_forall_mulVec_eq_zero fun v hv ↦ by
     have hsum : v 0 • e₀ + v 1 • e₁ + v 2 • e₂ + v 3 • e₃ + v 4 • e₄ + v 5 • e₅ = 0 := by
       ext i; have hi := congrFun hv i
       simp only [Sin, mulVec, dotProduct, Fin.sum_univ_six, eVec, Matrix.cons_val_zero,
@@ -637,7 +630,7 @@ theorem exists_typeII_adapted_basis {Q' C₁ C₂ : Mat6}
       simp only [zero_smul, zero_add] at hsum
       exact (smul_eq_zero.mp hsum).resolve_right he₅ne
     ext j; fin_cases j; exacts [hv0, hv1, hv2, hv3, hv4, hv5]
-  have hUunit : IsUnit Uout := isUnit_of_forall_mulVec_eq_zero_t2 fun v hv ↦ by
+  have hUunit : IsUnit Uout := isUnit_of_forall_mulVec_eq_zero fun v hv ↦ by
     have hUvec : Uout *ᵥ v = (∑ a : Fin 3, v ⟨a.val, by omega⟩ • wVec a) +
         (∑ a : Fin 3, v ⟨a.val + 3, by omega⟩ • z a) := by
       ext i; simp only [Uout, mulVec, dotProduct, Fin.sum_univ_six, Fin.sum_univ_three,

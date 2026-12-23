@@ -64,77 +64,11 @@ local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 
 /-! ### Shared rank, projection, and basis-column matrix lemmas -/
 
-/-- The complementary idempotent \(1 - P\) has rank \(D - \operatorname{rank}(P)\). -/
-lemma rank_one_sub_idem {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
-    (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
-  have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
-    ext v; exact ⟨by rintro ⟨w, rfl⟩; simp [mulVec_sub, mulVec_mulVec, hPidem],
-      fun hv ↦ ⟨v, by simp [show P *ᵥ v = 0 from hv]⟩⟩
-  have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P, hrange]
-  omega
-
-/-- Rank-nullity for a linear map restricted to a finite-dimensional complex submodule. -/
-lemma finrank_map_add_inf_ker {E F : Type*} [AddCommGroup E] [AddCommGroup F]
-    [Module ℂ E] [Module ℂ F] [Module.Finite ℂ E] (S : Submodule ℂ E) (f : E →ₗ[ℂ] F) :
-    Module.finrank ℂ (S.map f) + Module.finrank ℂ (S ⊓ LinearMap.ker f : Submodule ℂ E) =
-      Module.finrank ℂ S := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker (f.domRestrict S)
-  rwa [show LinearMap.range (f.domRestrict S) = S.map f by ext M; simp,
-    ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (f.domRestrict S)),
-    show (LinearMap.ker (f.domRestrict S)).map S.subtype =
-      (S ⊓ LinearMap.ker f : Submodule ℂ E) by ext M; simp [and_comm]] at hrn
-
-/-- If an idempotent \(P\) contains every column of \(Z\) in its range, then \(P Z = Z\). -/
-lemma proj_mul_eq_self_of_col_mem_range {D : ℕ} {P Z : Matrix (Fin D) (Fin D) ℂ}
-    (hPidem : P * P = P) (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
-  ext i j; obtain ⟨v, hv⟩ := hcol j
-  exact congrFun (show P *ᵥ Z.col j = Z.col j by
-    rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]) i
-
-/-- Two complex matrix subspaces exchanged by conjugate transpose have equal complex dimension. -/
-lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
-    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
-    Module.finrank ℂ V = Module.finrank ℂ U := by
-  let e : U ≃ₗ[ℝ] V :=
-    { toFun := fun x ↦ ⟨x.valᴴ, hUV x.val x.property⟩
-      invFun := fun y ↦ ⟨y.valᴴ, hVU y.val y.property⟩
-      map_add' := fun _ _ ↦ Subtype.ext (conjTranspose_add _ _)
-      map_smul' := fun r x ↦ Subtype.ext (by
-        change ((r : ℂ) • x.val)ᴴ = (r : ℂ) • x.valᴴ; simp [conjTranspose_smul])
-      left_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _)
-      right_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _) }
-  have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
-  have h3 := e.finrank_eq; rw [Complex.finrank_real_complex] at h1 h2; omega
-
+open scoped ComplexOrder in
 /-- A complex vector whose Hermitian self-pairing vanishes is zero. -/
 lemma eq_zero_of_dotProduct_star_self_zero {n : ℕ} {v : Fin n → ℂ}
-    (h : dotProduct (star v) v = 0) : v = 0 := by
-  rw [Matrix.dotProduct_star_self_ofReal, Matrix.dotProduct_star_self_re] at h
-  have hR : ∑ i : Fin n, ‖v i‖ ^ 2 = 0 := by exact_mod_cast h
-  funext i
-  exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hR i (Finset.mem_univ i)))
-
-/-- If \(A P = 0\) and \(\operatorname{rank}(A) = \operatorname{rank}(1 - P)\), then \(A\) is
-injective on \(\operatorname{ran}(1 - P)\). -/
-lemma inj_on_range_of_mul_proj_zero_rank {D : ℕ}
-    {P A : Matrix (Fin D) (Fin D) ℂ} (hAP : A * P = 0) (hArank : A.rank = (1 - P).rank) :
-    ∀ v ∈ LinearMap.range (1 - P).mulVecLin, A *ᵥ v = 0 → v = 0 := by
-  set Q : Matrix (Fin D) (Fin D) ℂ := 1 - P
-  have hAQ : A * Q = A := by simp [Q, Matrix.mul_sub, hAP]
-  let g := A.mulVecLin.domRestrict (LinearMap.range Q.mulVecLin)
-  have hgran : LinearMap.range g = LinearMap.range A.mulVecLin := by
-    ext y; exact ⟨by rintro ⟨⟨v, _⟩, rfl⟩; exact ⟨v, rfl⟩,
-      by rintro ⟨v, rfl⟩; exact ⟨⟨Q *ᵥ v, ⟨v, rfl⟩⟩, by simp [g, mulVec_mulVec, hAQ]⟩⟩
-  have hgrn := LinearMap.finrank_range_add_finrank_ker g; rw [hgran] at hgrn
-  have hker_bot : LinearMap.ker g = ⊥ := Submodule.finrank_eq_zero.mp (by
-    rw [Matrix.finrank_range_mulVecLin A, Matrix.finrank_range_mulVecLin Q] at hgrn
-    omega)
-  intro v hv hAv
-  have hm : (⟨v, hv⟩ : LinearMap.range Q.mulVecLin) ∈ LinearMap.ker g := hAv
-  rw [hker_bot, Submodule.mem_bot] at hm; exact congrArg Subtype.val hm
+    (h : dotProduct (star v) v = 0) : v = 0 :=
+  dotProduct_star_self_eq_zero.mp h
 
 /-- The \(D \times k\) matrix whose columns are the vectors of a basis of a \(k\)-dimensional
 subspace \(S \subseteq \mathbb{C}^D\). -/

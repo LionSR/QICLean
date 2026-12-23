@@ -39,9 +39,6 @@ variable (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
 
-local instance replicaGoodPhysicalExponential_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
-
 include hΩ
 
 /-- On the actual five-factor good density, the negative physical deficit

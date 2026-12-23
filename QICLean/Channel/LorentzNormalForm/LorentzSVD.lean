@@ -47,9 +47,6 @@ noncomputable section
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
-
 /-- The first row of the real Pauli transfer matrix of a trace-preserving qubit map is
 `(1, 0, 0, 0)`. -/
 theorem pauliTransferMatrixReal_tp_row0 {T : QubitMap} (hTP : IsTracePreservingMap T) :

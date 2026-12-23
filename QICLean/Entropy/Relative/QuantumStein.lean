@@ -75,39 +75,6 @@ variable {m : Type} [Fintype m] [DecidableEq m]
 
 /-! ### Achievability: Hiai–Petz pinching and Chebyshev block coding -/
 
-private lemma diagonal_single_commute {α : Type*} [Fintype α] [DecidableEq α]
-    (d : α → ℂ) (x : α) :
-    Commute (single x x (1 : ℂ)) (diagonal d) := by
-  unfold Commute SemiconjBy
-  ext i j
-  simp only [Matrix.mul_apply, single_apply, diagonal_apply]
-  rw [Finset.sum_eq_single x, Finset.sum_eq_single x]
-  · by_cases hix : x = i
-    · subst hix
-      by_cases hjx : x = j
-      · subst hjx; simp
-      · simp [hjx]
-    · by_cases hjx : x = j
-      · subst hjx; simp [hix, Ne.symm hix]
-      · simp [hix, hjx]
-  · intro k _ hk; simp [Ne.symm hk]
-  · intro h; exact absurd (Finset.mem_univ x) h
-  · intro k _ hk; simp [Ne.symm hk]
-  · intro h; exact absurd (Finset.mem_univ x) h
-
-private lemma trace_diagonal_mul_single {α : Type*} [Fintype α] [DecidableEq α]
-    (d : α → ℂ) (x : α) :
-    (diagonal d * single x x 1).trace = d x := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, diagonal_apply, single_apply]
-  rw [Finset.sum_eq_single x]
-  · rw [Finset.sum_eq_single x]
-    · simp
-    · intro k _ hk; simp [Ne.symm hk]
-    · intro h; exact absurd (Finset.mem_univ x) h
-  · intro i _ hi
-    refine Finset.sum_eq_zero fun k _ ↦ by simp [Ne.symm hi]
-  · intro h; exact absurd (Finset.mem_univ x) h
-
 omit [Fintype m] [DecidableEq m] in
 private lemma piKronecker_split_equiv (k block r : ℕ) (A : Matrix m m ℂ) :
     let n : ℕ := k * block + r
@@ -130,7 +97,230 @@ private lemma piKronecker_split_equiv (k block r : ℕ) (A : Matrix m m ℂ) :
   · refine Finset.prod_congr rfl fun j _ ↦ ?_
     simp [φ, e]
 
-set_option linter.longDeclaration false in
+/-- Achievability in the classical Stein lemma. If `p` is a distribution, `q ≥ 0` vanishes only
+where `p` does, and `r < D(p ‖ q)`, then for all large `k` some set of sequences of length `k` has
+`p`-probability at least `1 - ε` and `q`-weight at most `e^{-kr}`: the sequences `ω` with
+`p(ωₜ) > 0` for all `t` and `∑ₜ log (p(ωₜ) / q(ωₜ)) ≥ k r`. -/
+private lemma exists_classical_steinTest {α : Type*} [Fintype α] {p q : α → ℝ}
+    (hp : ∀ x, 0 ≤ p x) (hp1 : ∑ x, p x = 1) (hq : ∀ x, 0 ≤ q x) (hpq : ∀ x, q x = 0 → p x = 0)
+    {r : ℝ} (hr : r < ∑ x, p x * (Real.log (p x) - Real.log (q x))) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K₀ : ℕ, ∀ k ≥ K₀, ∃ S : Finset (Fin k → α),
+      1 - ∑ ω ∈ S, ∏ t, p (ω t) ≤ ε ∧ ∑ ω ∈ S, ∏ t, q (ω t) ≤ Real.exp (-((k : ℝ) * r)) := by
+  classical
+  let f : α → ℝ := fun x ↦ Real.log (p x) - Real.log (q x)
+  let μ : ℝ := ∑ x, p x * f x
+  let V : ℝ := ∑ x, p x * (f x - μ) ^ 2
+  have hγ : 0 < μ - r := sub_pos.mpr hr
+  refine ⟨max 1 (Nat.ceil (V / (ε * (μ - r) ^ 2))), fun k hk ↦ ?_⟩
+  have hk_pos : 0 < k := (le_max_left 1 _).trans hk
+  let S : Finset (Fin k → α) := Finset.univ.filter fun ω ↦
+    (∀ t, 0 < p (ω t)) ∧ (k : ℝ) * r ≤ ∑ t, f (ω t)
+  have hprod : ∀ ω : Fin k → α, 0 ≤ ∏ t, p (ω t) := fun ω ↦
+    Finset.prod_nonneg fun t _ ↦ hp (ω t)
+  have htot := QuantumInfo.ClassicalChernoff.sum_prod_eq_one hp1 k
+  refine ⟨S, ?_, ?_⟩
+  · let bad : Finset (Fin k → α) :=
+      Finset.univ.filter fun ω ↦ ∑ t, f (ω t) < (k : ℝ) * (μ - (μ - r))
+    have hsub : ∑ ω ∈ Sᶜ, ∏ t, p (ω t) ≤ ∑ ω ∈ bad, ∏ t, p (ω t) := by
+      rw [← Finset.sum_filter_ne_zero]
+      refine Finset.sum_le_sum_of_subset_of_nonneg (fun ω hω ↦ ?_) fun ω _ _ ↦ hprod ω
+      obtain ⟨hωS, hω0⟩ := Finset.mem_filter.mp hω
+      have hpos : ∀ t, 0 < p (ω t) := fun t ↦
+        (hp (ω t)).lt_of_ne' (Finset.prod_ne_zero_iff.mp hω0 t (Finset.mem_univ t))
+      simp only [S, bad, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and,
+        sub_sub_cancel] at hωS ⊢
+      exact not_le.mp fun hge ↦ hωS ⟨hpos, hge⟩
+    have hcheb := QuantumInfo.ClassicalChernoff.chebyshev_tail_le hp hp1 f le_rfl hγ hk_pos
+    have hV : V / ((k : ℝ) * (μ - r) ^ 2) ≤ ε := by
+      have hk_ge : V / (ε * (μ - r) ^ 2) ≤ (k : ℝ) :=
+        (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right 1 _).trans hk)
+      rw [div_le_iff₀ (mul_pos hε (sq_pos_of_pos hγ))] at hk_ge
+      rw [div_le_iff₀ (mul_pos (Nat.cast_pos.mpr hk_pos) (sq_pos_of_pos hγ))]
+      linarith
+    have hadd := Finset.sum_add_sum_compl S (fun ω : Fin k → α ↦ ∏ t, p (ω t))
+    linarith [hsub.trans (hcheb.trans hV)]
+  · have hpoint : ∀ ω ∈ S, ∏ t, q (ω t) ≤ (∏ t, p (ω t)) * Real.exp (-((k : ℝ) * r)) := by
+      intro ω hω
+      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hω
+      have hprod_eq : ∏ t, q (ω t) = (∏ t, p (ω t)) * Real.exp (-(∑ t, f (ω t))) := by
+        rw [← Finset.sum_neg_distrib, Real.exp_sum, ← Finset.prod_mul_distrib]
+        refine Finset.prod_congr rfl fun t _ ↦ ?_
+        have hpt : 0 < p (ω t) := hω.1 t
+        have hqt : 0 < q (ω t) := (hq (ω t)).lt_of_ne' fun hq0 ↦ hpt.ne' (hpq (ω t) hq0)
+        simp only [f, neg_sub]
+        rw [Real.exp_sub, Real.exp_log hqt, Real.exp_log hpt, mul_div_cancel₀ _ hpt.ne']
+      rw [hprod_eq]
+      exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg hω.2)) (hprod ω)
+    calc ∑ ω ∈ S, ∏ t, q (ω t)
+        ≤ (∑ ω ∈ S, ∏ t, p (ω t)) * Real.exp (-((k : ℝ) * r)) :=
+          (Finset.sum_le_sum hpoint).trans_eq (Finset.sum_mul ..).symm
+      _ ≤ 1 * Real.exp (-((k : ℝ) * r)) :=
+          mul_le_mul_of_nonneg_right
+            (htot ▸ Finset.sum_le_univ_sum_of_nonneg hprod) (Real.exp_pos _).le
+      _ = Real.exp (-((k : ℝ) * r)) := one_mul _
+
+/-- If `ker σ ⊆ ker ρ`, then an outcome of the measurement in the columns of `U` which has
+probability zero in `σ` has probability zero in `ρ`. -/
+private lemma conj_apply_eq_zero_of_ker_le {α : Type*} [Fintype α] {ρ σ : Matrix α α ℂ}
+    (hσ : σ.PosSemidef) (hker : ∀ v : α → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) (U : Matrix α α ℂ) {x : α}
+    (hx : (Uᴴ * σ * U) x x = 0) : (Uᴴ * ρ * U) x x = 0 := by
+  have hentry : ∀ A : Matrix α α ℂ, (Uᴴ * A * U) x x = star (U.col x) ⬝ᵥ A *ᵥ U.col x := fun A ↦ by
+    rw [Matrix.mul_assoc]; rfl
+  rw [hentry] at hx ⊢
+  rw [hker _ (hσ.dotProduct_mulVec_zero_iff.mp hx), dotProduct_zero]
+
+/-- The pinching `T(ρ)` of `ρ` by the spectral projections of `σ` commutes with `σ`. In a common
+orthonormal eigenbasis `U` of the two, `ρ` and `σ` have outcome distributions `p` and `q` with
+`D(T(ρ) ‖ σ) = D(p ‖ q)`. -/
+private lemma exists_unitary_diag_spectralPinch {α : Type} [Fintype α] [DecidableEq α]
+    {ρ σ : Matrix α α ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    ∃ (U : unitaryGroup α ℂ) (p q : α → ℝ),
+      (∀ x, ((U : Matrix α α ℂ)ᴴ * ρ * (U : Matrix α α ℂ)) x x = p x) ∧
+      (∀ x, ((U : Matrix α α ℂ)ᴴ * σ * (U : Matrix α α ℂ)) x x = q x) ∧
+      quantumRelativeEntropy (spectralPinch hσ.isHermitian ρ) σ =
+        ∑ x, p x * (Real.log (p x) - Real.log (q x)) := by
+  have hρT : (spectralPinch hσ.isHermitian ρ).PosSemidef :=
+    (spectralPinch_isChannel hσ.isHermitian).map_posSemidef hρ
+  obtain ⟨U, p, q, hUl, -, hρT_eq, hσ_eq⟩ := exists_unitary_diagonal_of_commute
+    hρT.isHermitian hσ.isHermitian (spectralPinch_commute_self hσ.isHermitian ρ).eq
+  have hdiag : ∀ d : α → ℂ, Uᴴ * (U * diagonal d * Uᴴ) * U = diagonal d := fun d ↦ by
+    calc Uᴴ * (U * diagonal d * Uᴴ) * U = (Uᴴ * U) * diagonal d * (Uᴴ * U) := by
+          simp only [Matrix.mul_assoc]
+      _ = diagonal d := by rw [hUl, Matrix.one_mul, Matrix.mul_one]
+  refine ⟨⟨U, mem_unitaryGroup_iff'.mpr hUl⟩, p, q, fun x ↦ ?_, fun x ↦ ?_, ?_⟩
+  · let E : Matrix α α ℂ := U * diagonal (Pi.single x 1) * Uᴴ
+    have hE_trace : ∀ A : Matrix α α ℂ, (A * E).trace = (Uᴴ * A * U) x x := fun A ↦ by
+      calc (A * E).trace = (Uᴴ * A * U * diagonal (Pi.single x 1)).trace := by
+            simp only [E, ← Matrix.mul_assoc]
+            rw [trace_mul_comm]
+            simp only [Matrix.mul_assoc]
+        _ = (Uᴴ * A * U) x x := by simp [diagonal_single, trace_mul_single]
+    have hE_comm : Commute E σ := by
+      have hmul : ∀ d d' : α → ℂ, (U * diagonal d * Uᴴ) * (U * diagonal d' * Uᴴ) =
+          U * (diagonal d * diagonal d') * Uᴴ := fun d d' ↦ by
+        calc _ = U * diagonal d * (Uᴴ * U) * diagonal d' * Uᴴ := by simp only [Matrix.mul_assoc]
+          _ = _ := by rw [hUl, Matrix.mul_one, Matrix.mul_assoc U]
+      rw [hσ_eq]
+      exact (hmul _ _).trans ((congrArg (U * · * Uᴴ) (commute_diagonal _ _).eq).trans
+        (hmul _ _).symm)
+    have hE_pinch : spectralPinch hσ.isHermitian E = E :=
+      spectralPinch_fixed_of_commute hσ.isHermitian E fun μ _ ↦
+        (hσ.isHermitian.commute_spectralProj hE_comm.symm μ).symm
+    change (Uᴴ * ρ * U) x x = p x
+    rw [← hE_trace ρ, spectralPinch_trace_fixed hσ.isHermitian ρ E hE_pinch, hE_trace, hρT_eq,
+      hdiag, diagonal_apply_eq]
+  · change (Uᴴ * σ * U) x x = q x
+    rw [hσ_eq, hdiag, diagonal_apply_eq]
+  · have hherm : ∀ d : α → ℝ, (diagonal (fun y ↦ (d y : ℂ))).IsHermitian := fun d ↦
+      isHermitian_diagonal_iff.mpr fun y ↦ Complex.conj_ofReal _
+    refine (congrArg₂ quantumRelativeEntropy hρT_eq hσ_eq).trans
+      ((quantumRelativeEntropy_conj_unitary (hherm p) (hherm q)
+        ⟨U, mem_unitaryGroup_iff'.mpr hUl⟩).trans ?_)
+    rw [quantumRelativeEntropy, CFC.log, CFC.log,
+      cfc_diagonal p Real.log ((Set.finite_range p).continuousOn _),
+      cfc_diagonal q Real.log ((Set.finite_range q).continuousOn _),
+      diagonal_sub, diagonal_mul_diagonal, trace_diagonal, Complex.re_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [← Complex.ofReal_sub, ← Complex.ofReal_mul, Complex.ofReal_re]
+
+/-- For a unitary `U` with columns `u_x` and a set `S` of outcome sequences, the projection `Q` onto
+the span of the vectors `u_{ω₁} ⊗ ⋯ ⊗ u_{ω_k}` with `ω ∈ S` satisfies `0 ≤ Q ≤ 1` and
+`tr[A^{⊗k} Q] = ∑_{ω ∈ S} ∏ₜ ⟨u_{ωₜ}|A|u_{ωₜ}⟩`. -/
+private lemma exists_effect_trace_piKronecker_mul_eq_sum {α : Type*} [Fintype α] [DecidableEq α]
+    (U : unitaryGroup α ℂ) {k : ℕ} (S : Finset (Fin k → α)) :
+    ∃ Q : Matrix (Fin k → α) (Fin k → α) ℂ, Q.PosSemidef ∧ (1 - Q).PosSemidef ∧
+      ∀ A : Matrix α α ℂ, ((piKronecker fun _ : Fin k ↦ A) * Q).trace =
+        ∑ ω ∈ S, ∏ t, ((U : Matrix α α ℂ)ᴴ * A * (U : Matrix α α ℂ)) (ω t) (ω t) := by
+  let V : Matrix (Fin k → α) (Fin k → α) ℂ := piKronecker fun _ : Fin k ↦ (U : Matrix α α ℂ)
+  have hV : V * Vᴴ = 1 :=
+    mem_unitaryGroup_iff.mp (piKronecker_mem_unitaryGroup fun _ : Fin k ↦ U.property)
+  let χ : (Fin k → α) → ℂ := fun ω ↦ if ω ∈ S then 1 else 0
+  have hχ : ∀ d : (Fin k → α) → ℂ, 0 ≤ d → (V * diagonal d * Vᴴ).PosSemidef := fun d hd ↦
+    (posSemidef_diagonal_iff.mpr hd).mul_mul_conjTranspose_same V
+  refine ⟨V * diagonal χ * Vᴴ, hχ χ fun ω ↦ ?_, ?_, fun A ↦ ?_⟩
+  · simp only [χ, Pi.zero_apply]; split_ifs <;> simp
+  · have h : 1 - V * diagonal χ * Vᴴ = V * diagonal (1 - χ) * Vᴴ := by
+      have h1χ : diagonal (1 - χ) = 1 - diagonal χ := by rw [← diagonal_one, diagonal_sub]; rfl
+      rw [h1χ, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hV]
+    rw [h]
+    refine hχ _ fun ω ↦ ?_
+    simp only [χ, Pi.zero_apply, Pi.sub_apply, Pi.one_apply]; split_ifs <;> simp
+  · calc ((piKronecker fun _ : Fin k ↦ A) * (V * diagonal χ * Vᴴ)).trace
+        = (Vᴴ * (piKronecker fun _ : Fin k ↦ A) * V * diagonal χ).trace := by
+          rw [← Matrix.mul_assoc, trace_mul_comm]
+          simp only [Matrix.mul_assoc]
+      _ = ((piKronecker fun _ : Fin k ↦ (U : Matrix α α ℂ)ᴴ * A * (U : Matrix α α ℂ)) *
+            diagonal χ).trace := by
+          simp only [V, conjTranspose_piKronecker, piKronecker_mul]
+      _ = _ := by simp [Matrix.trace, χ, piKronecker_apply]
+
+/-- Stein achievability for the pinched pair: if `r < D(T(ρ) ‖ σ)`, with `T` the pinching by the
+spectral projections of `σ`, then for all large `k` there is a test `0 ≤ Q ≤ 1` on `k` copies with
+`1 - tr[ρ^{⊗k} Q] ≤ ε` and `tr[σ^{⊗k} Q] ≤ e^{-kr}`. -/
+private lemma exists_effect_of_lt_quantumRelativeEntropy_spectralPinch
+    {α : Type} [Fintype α] [DecidableEq α] {ρ σ : Matrix α α ℂ}
+    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.PosSemidef)
+    (hker : ∀ v : α → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) {r : ℝ}
+    (hr : r < quantumRelativeEntropy (spectralPinch hσ.isHermitian ρ) σ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K₀ : ℕ, ∀ k ≥ K₀, ∃ Q : Matrix (Fin k → α) (Fin k → α) ℂ,
+      Q.PosSemidef ∧ (1 - Q).PosSemidef ∧
+      1 - ((piKronecker fun _ : Fin k ↦ ρ) * Q).trace.re ≤ ε ∧
+      ((piKronecker fun _ : Fin k ↦ σ) * Q).trace.re ≤ Real.exp (-((k : ℝ) * r)) := by
+  obtain ⟨U, p, q, hp, hq, hD⟩ := exists_unitary_diag_spectralPinch hρ hσ
+  have hnn : ∀ {A : Matrix α α ℂ} {d : α → ℝ}, A.PosSemidef →
+      (∀ x, ((U : Matrix α α ℂ)ᴴ * A * (U : Matrix α α ℂ)) x x = d x) → ∀ x, 0 ≤ d x :=
+    fun hA hd x ↦ Complex.zero_le_real.mp
+      (hd x ▸ (hA.conjTranspose_mul_mul_same (U : Matrix α α ℂ)).diag_nonneg)
+  have hp1 : ∑ x, p x = 1 := by
+    have htr : ((U : Matrix α α ℂ)ᴴ * ρ * (U : Matrix α α ℂ)).trace = 1 := by
+      rw [trace_mul_cycle, ← star_eq_conjTranspose, mem_unitaryGroup_iff.mp U.property,
+        Matrix.one_mul, hρ1]
+    simp only [Matrix.trace, Matrix.diag, hp] at htr
+    exact_mod_cast htr
+  have hpq : ∀ x, q x = 0 → p x = 0 := fun x hx ↦ by
+    have h := conj_apply_eq_zero_of_ker_le hσ hker (U : Matrix α α ℂ) (x := x) (by simp [hq, hx])
+    simpa [hp] using h
+  obtain ⟨K₀, hK₀⟩ := exists_classical_steinTest (hnn hρ hp) hp1 (hnn hσ hq) hpq (hD ▸ hr) hε
+  refine ⟨K₀, fun k hk ↦ ?_⟩
+  obtain ⟨S, hSp, hSq⟩ := hK₀ k hk
+  obtain ⟨Q, hQ, h1Q, htr⟩ := exists_effect_trace_piKronecker_mul_eq_sum U S
+  refine ⟨Q, hQ, h1Q, ?_, ?_⟩
+  · rw [htr]; simp_rw [hp]; exact_mod_cast hSp
+  · rw [htr]; simp_rw [hq]; exact_mod_cast hSq
+
+/-- A test `Q` on `k` blocks of `block` copies extends by the identity on `r` further copies to a
+test `P` on `n = k * block + r` copies, with `tr[A^{⊗n} P] = tr[(A^{⊗block})^{⊗k} Q] (tr A)^r`. -/
+private lemma exists_effect_extend_blocks {k block r n : ℕ} (hn : k * block + r = n)
+    {Q : Matrix (Fin k → Fin block → m) (Fin k → Fin block → m) ℂ}
+    (hQ : Q.PosSemidef) (h1Q : (1 - Q).PosSemidef) :
+    ∃ P : Matrix (Fin n → m) (Fin n → m) ℂ, P.PosSemidef ∧ (1 - P).PosSemidef ∧
+      ∀ A : Matrix m m ℂ, ((piKronecker fun _ : Fin n ↦ A) * P).trace =
+        ((piKronecker fun _ : Fin k ↦ piKronecker fun _ : Fin block ↦ A) * Q).trace *
+          A.trace ^ r := by
+  subst hn
+  obtain ⟨φ, hφ⟩ : ∃ φ : (Fin (k * block + r) → m) ≃ ((Fin k → Fin block → m) × (Fin r → m)),
+      ∀ A : Matrix m m ℂ, (piKronecker fun _ : Fin (k * block + r) ↦ A).submatrix φ.symm φ.symm =
+        (piKronecker fun _ : Fin k ↦ piKronecker fun _ : Fin block ↦ A) ⊗ₖ
+          (piKronecker fun _ : Fin r ↦ A) :=
+    ⟨_, fun A ↦ piKronecker_split_equiv k block r A⟩
+  refine ⟨(Q ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ,
+    (hQ.kronecker PosSemidef.one).submatrix φ, ?_, fun A ↦ ?_⟩
+  · have h : 1 - (Q ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ =
+        ((1 - Q) ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ := by
+      have hsub : (1 - Q) ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ) = 1 - Q ⊗ₖ 1 := by
+        rw [← one_kronecker_one]
+        exact Matrix.ext fun x y ↦ sub_mul _ _ _
+      rw [hsub]
+      nth_rw 1 [← submatrix_one_equiv φ]
+      rfl
+    rw [h]
+    exact (h1Q.kronecker PosSemidef.one).submatrix φ
+  · rw [← trace_submatrix_equiv φ.symm, ← submatrix_mul_equiv _ _ _ φ.symm, hφ A,
+      submatrix_submatrix]
+    simp only [Equiv.self_comp_symm, submatrix_id_id]
+    rw [← mul_kronecker_mul, Matrix.mul_one, trace_kronecker, trace_piKronecker (ν := Fin r),
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+
 /-- **Asymptotic Quantum Stein achievability:** on `ker σ ⊆ ker ρ`, for any
 `ε ∈ (0, 1)` and `δ > 0`, eventually `β_n(ε) ≤ exp(-n (D(ρ ‖ σ) - δ))`. -/
 theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
@@ -149,403 +339,41 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
       nlinarith only [hDδ]
     exact h1.trans h2
   push Not at hDδ
-  let η : ℝ := δ / 3
-  have hη : 0 < η := by positivity
-  have hhp := tendsto_hiai_petz hρ hρ1 hσ hσ1 hsupp
-  have hhp_ev : ∀ᶠ b : ℕ in atTop,
-      D - η < (b : ℝ)⁻¹ * quantumRelativeEntropy
-        (spectralPinch (piKronecker_posSemidef (fun _ : Fin b ↦ σ) (fun _ ↦ hσ)).isHermitian
-          (piKronecker (fun _ : Fin b ↦ ρ)))
-        (piKronecker (fun _ : Fin b ↦ σ)) :=
-    hhp.eventually (lt_mem_nhds (by linarith : D - η < D))
-  obtain ⟨block, hb_ge, hb_lt⟩ := ((eventually_ge_atTop 1).and hhp_ev).exists
-  have hb_pos : 0 < block := hb_ge
+  let η : ℝ := δ / 2
+  have hη : 0 < η := half_pos hδ
+  obtain ⟨block, hb_pos, hb_lt⟩ := ((eventually_ge_atTop 1).and
+    ((tendsto_hiai_petz hρ hρ1 hσ hsupp).eventually
+      (lt_mem_nhds (by linarith : D - η < D)))).exists
   have hb_rpos : (0 : ℝ) < (block : ℝ) := Nat.cast_pos.mpr hb_pos
-  let α := Fin block → m
-  let ρm : Matrix α α ℂ := piKronecker fun _ : Fin block ↦ ρ
-  let σm : Matrix α α ℂ := piKronecker fun _ : Fin block ↦ σ
-  have hρm : ρm.PosSemidef := piKronecker_posSemidef (fun _ : Fin block ↦ ρ) (fun _ ↦ hρ)
-  have hσm : σm.PosSemidef := piKronecker_posSemidef (fun _ : Fin block ↦ σ) (fun _ ↦ hσ)
-  let ρT : Matrix α α ℂ := spectralPinch hσm.isHermitian ρm
-  have hρT_psd : ρT.PosSemidef := (spectralPinch_isChannel hσm.isHermitian).map_posSemidef hρm
-  have hρT_tr : ρT.trace = 1 := by
-    rw [(spectralPinch_isChannel hσm.isHermitian).tp]
-    dsimp only [ρm]
-    rw [trace_piKronecker]
-    simp [hρ1]
-  have hcomm : ρT * σm = σm * ρT := (spectralPinch_commute_self hσm.isHermitian ρm).eq
-  obtain ⟨U, p, q, hUl, hUr, hρT_eq, hσm_eq⟩ :=
-    exists_unitary_diagonal_of_commute hρT_psd.isHermitian hσm.isHermitian hcomm
-  let Uu : Matrix.unitaryGroup α ℂ := ⟨U, by
-    rw [Matrix.mem_unitaryGroup_iff']
-    exact hUl⟩
-  have hp_nn : ∀ x : α, 0 ≤ p x := fun x ↦ by
-    have hdiag : (diagonal (fun y : α ↦ (p y : ℂ))).PosSemidef := by
-      have h : diagonal (fun y : α ↦ (p y : ℂ)) = Uᴴ * ρT * U := by
-        rw [hρT_eq, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hUl, Matrix.one_mul,
-          Matrix.mul_assoc, hUl, Matrix.mul_one]
-      rw [h]
-      exact hρT_psd.conjTranspose_mul_mul_same U
-    exact (Complex.nonneg_iff.mp ((posSemidef_diagonal_iff.mp hdiag) x)).1
-  have hq_nn : ∀ x : α, 0 ≤ q x := fun x ↦ by
-    have hdiag : (diagonal (fun y : α ↦ (q y : ℂ))).PosSemidef := by
-      have h : diagonal (fun y : α ↦ (q y : ℂ)) = Uᴴ * σm * U := by
-        rw [hσm_eq, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hUl, Matrix.one_mul,
-          Matrix.mul_assoc, hUl, Matrix.mul_one]
-      rw [h]
-      exact hσm.conjTranspose_mul_mul_same U
-    exact (Complex.nonneg_iff.mp ((posSemidef_diagonal_iff.mp hdiag) x)).1
-  have hp_sum : ∑ x : α, p x = 1 := by
-    have htr : ρT.trace = ∑ x : α, (p x : ℂ) := by
-      rw [hρT_eq, trace_mul_cycle, hUl, Matrix.one_mul, trace_diagonal]
-    have hre := congrArg Complex.re (hρT_tr.symm.trans htr)
-    simpa [Complex.re_sum] using hre.symm
-  let E : α → Matrix α α ℂ := fun x ↦ U * single x x 1 * Uᴴ
-  have hE_comm_σm : ∀ x : α, Commute (E x) σm := fun x ↦ by
-    unfold Commute SemiconjBy
-    simp only [E, hσm_eq, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc Uᴴ U, hUl, Matrix.one_mul,
-      ← Matrix.mul_assoc (single x x 1), (diagonal_single_commute _ x).eq,
-      Matrix.mul_assoc (diagonal _), ← Matrix.mul_assoc Uᴴ U, hUl, Matrix.one_mul]
-  have hE_pinch : ∀ x : α, spectralPinch hσm.isHermitian (E x) = E x := fun x ↦
-    spectralPinch_fixed_of_commute hσm.isHermitian (E x) fun μ _ ↦
-      (hσm.isHermitian.commute_spectralProj (hE_comm_σm x).symm μ).symm
-  have htr_ρm_E : ∀ x : α, (ρm * E x).trace = (p x : ℂ) := fun x ↦ by
-    rw [spectralPinch_trace_fixed hσm.isHermitian ρm (E x) (hE_pinch x)]
-    change (ρT * E x).trace = (p x : ℂ)
-    simp only [hρT_eq, E]
-    calc (U * diagonal (fun y ↦ (p y : ℂ)) * Uᴴ * (U * single x x 1 * Uᴴ)).trace
-        = (U * (diagonal (fun y ↦ (p y : ℂ)) * (Uᴴ * U) * single x x 1) * Uᴴ).trace := by
-          simp only [Matrix.mul_assoc]
-      _ = (diagonal (fun y ↦ (p y : ℂ)) * single x x 1).trace := by
-          rw [trace_mul_cycle, hUl, Matrix.one_mul, Matrix.mul_one]
-      _ = (p x : ℂ) := trace_diagonal_mul_single _ x
-  have htr_σm_E : ∀ x : α, (σm * E x).trace = (q x : ℂ) := fun x ↦ by
-    simp only [hσm_eq, E]
-    calc (U * diagonal (fun y ↦ (q y : ℂ)) * Uᴴ * (U * single x x 1 * Uᴴ)).trace
-        = (U * (diagonal (fun y ↦ (q y : ℂ)) * (Uᴴ * U) * single x x 1) * Uᴴ).trace := by
-          simp only [Matrix.mul_assoc]
-      _ = (diagonal (fun y ↦ (q y : ℂ)) * single x x 1).trace := by
-          rw [trace_mul_cycle, hUl, Matrix.one_mul, Matrix.mul_one]
-      _ = (q x : ℂ) := trace_diagonal_mul_single _ x
-  have hpq_supp : ∀ x : α, q x = 0 → p x = 0 := fun x hqx ↦ by
-    let ux : α → ℂ := fun i ↦ U i x
-    have hσux : σm *ᵥ ux = 0 := by
-      have h1 : σm * U = U * diagonal (fun y ↦ (q y : ℂ)) := by
-        rw [hσm_eq, Matrix.mul_assoc, hUl, Matrix.mul_one]
-      ext i
-      have hi := congrFun (congrFun h1 i) x
-      simpa [ux, mulVec, dotProduct, Matrix.mul_apply, diagonal_apply, hqx] using hi
-    have hρux : ρm *ᵥ ux = 0 := ker_piKronecker_le hρ hσ hsupp block ux hσux
-    have hE_ij : ∀ a b : α, E x a b = U a x * star (U b x) := fun a b ↦ by
-      simp only [E, Matrix.mul_apply, single_apply, conjTranspose_apply]
-      rw [Finset.sum_eq_single x]
-      · rw [Finset.sum_eq_single x]
-        · simp
-        · intro k _ hk; simp [Ne.symm hk]
-        · intro h; exact absurd (Finset.mem_univ x) h
-      · intro k _ hk
-        refine mul_eq_zero_of_left (Finset.sum_eq_zero fun j _ ↦ by simp [Ne.symm hk]) _
-      · intro h; exact absurd (Finset.mem_univ x) h
-    have hρmE : ρm * E x = 0 := by
-      ext i j
-      have h1 : (ρm * E x) i j = (ρm *ᵥ ux) i * star (U j x) := by
-        simp only [Matrix.mul_apply, hE_ij, mulVec, dotProduct, ux, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun k _ ↦ by ring
-      rw [h1, hρux, Pi.zero_apply, zero_mul, Matrix.zero_apply]
-    have hp0 := htr_ρm_E x
-    rw [hρmE, trace_zero] at hp0
-    exact Complex.ofReal_eq_zero.mp hp0.symm
-  let f : α → ℝ := fun x ↦ Real.log (p x) - Real.log (q x)
-  have hD_eq : quantumRelativeEntropy ρT σm = ∑ x : α, p x * f x := by
-    rw [quantumRelativeEntropy_eq_trace_mul_log_sub]
-    have hdiag_h : ∀ d : α → ℝ,
-        (diagonal (fun y : α ↦ (d y : ℂ))).IsHermitian := fun d ↦
-      isHermitian_diagonal_iff.mpr fun y ↦ Complex.conj_ofReal _
-    have hlogρ : CFC.log ρT = U * diagonal (fun y ↦ (Real.log (p y) : ℂ)) * Uᴴ := by
-      rw [hρT_eq, CFC.log, ← star_eq_conjTranspose, cfc_conj_unitary (hdiag_h p) Real.log Uu,
-        star_eq_conjTranspose, cfc_diagonal p Real.log ((Set.finite_range _).continuousOn _)]
-    have hlogσ : CFC.log σm = U * diagonal (fun y ↦ (Real.log (q y) : ℂ)) * Uᴴ := by
-      rw [hσm_eq, CFC.log, ← star_eq_conjTranspose, cfc_conj_unitary (hdiag_h q) Real.log Uu,
-        star_eq_conjTranspose, cfc_diagonal q Real.log ((Set.finite_range _).continuousOn _)]
-    have htr_diag : ∀ g : α → ℝ,
-        (ρT * (U * diagonal (fun y ↦ (g y : ℂ)) * Uᴴ)).trace.re = ∑ x : α, p x * g x := by
-      intro g
-      rw [hρT_eq]
-      have hcyc : (U * diagonal (fun y ↦ (p y : ℂ)) * Uᴴ *
-          (U * diagonal (fun y ↦ (g y : ℂ)) * Uᴴ)).trace =
-          (diagonal (fun y ↦ ((p y * g y : ℝ) : ℂ))).trace := by
-        calc _ = (U * (diagonal (fun y ↦ (p y : ℂ)) * (Uᴴ * U) *
-                diagonal (fun y ↦ (g y : ℂ))) * Uᴴ).trace := by
-              simp only [Matrix.mul_assoc]
-          _ = (diagonal (fun y ↦ (p y : ℂ)) * diagonal (fun y ↦ (g y : ℂ))).trace := by
-              rw [trace_mul_cycle, hUl, Matrix.one_mul, Matrix.mul_one]
-          _ = _ := by rw [diagonal_mul_diagonal]; congr 1; ext i j; simp [diagonal_apply]
-      rw [hcyc, trace_diagonal, Complex.re_sum]
-      refine Finset.sum_congr rfl fun x _ ↦ Complex.ofReal_re _
-    rw [hlogρ, hlogσ, htr_diag, htr_diag, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun x _ ↦ by simp only [f]; ring
-  have hmean_ge : (block : ℝ) * (D - η) ≤ ∑ x : α, p x * f x := by
-    rw [← hD_eq]
-    have hmul := mul_le_mul_of_nonneg_left hb_lt.le hb_rpos.le
-    rwa [← mul_assoc, mul_inv_cancel₀ hb_rpos.ne', one_mul] at hmul
-  let V : ℝ := ∑ x : α, p x * (f x - ∑ y : α, p y * f y) ^ 2
-  let K₀ : ℕ := max 1 (Nat.ceil (V / (ε * ((block : ℝ) * η) ^ 2)))
-  let N₀ : ℕ := max (K₀ * block) (Nat.ceil ((block : ℝ) * (D - 2 * η) / η))
-  refine ⟨N₀, fun n hn ↦ ?_⟩
-  let k : ℕ := n / block
-  let r : ℕ := n % block
-  have hn_eq : k * block + r = n := by
-    have h := Nat.div_add_mod' n block
-    simpa [k, r] using h
-  have hk_ge : K₀ ≤ k := (Nat.le_div_iff_mul_le hb_pos).mpr ((le_max_left _ _).trans hn)
-  have hk_pos : 0 < k := lt_of_lt_of_le (le_max_left 1 _) hk_ge
-  let r₀ : ℝ := (block : ℝ) * (D - 2 * η)
-  let Ak : Finset (Fin k → α) := Finset.univ.filter fun ω : Fin k → α ↦
-    (∀ t : Fin k, 0 < p (ω t)) ∧ (k : ℝ) * r₀ ≤ ∑ t : Fin k, f (ω t)
-  let Uk : Matrix (Fin k → α) (Fin k → α) ℂ := piKronecker fun _ : Fin k ↦ U
-  have hUk_r : Uk * Ukᴴ = 1 := by
-    simp only [Uk, conjTranspose_piKronecker, piKronecker_mul, hUr, piKronecker_one]
-  let Qk : Matrix (Fin k → α) (Fin k → α) ℂ :=
-    Uk * diagonal (fun ω : Fin k → α ↦ if ω ∈ Ak then (1 : ℂ) else 0) * Ukᴴ
-  have hQk_psd : Qk.PosSemidef := by
-    have hd :
-        (diagonal (fun ω : Fin k → α ↦ if ω ∈ Ak then (1 : ℂ) else 0)).PosSemidef :=
-      posSemidef_diagonal_iff.mpr fun ω ↦ by split_ifs <;> simp
-    simpa [Qk, Matrix.mul_assoc] using hd.mul_mul_conjTranspose_same Uk
-  have h1Qk_psd : (1 - Qk).PosSemidef := by
-    have h1 : 1 - Qk =
-        Uk * diagonal (fun ω : Fin k → α ↦ if ω ∈ Ak then (0 : ℂ) else 1) * Ukᴴ := by
-      have hdiag : (1 : Matrix (Fin k → α) (Fin k → α) ℂ) -
-          diagonal (fun ω : Fin k → α ↦ if ω ∈ Ak then (1 : ℂ) else 0) =
-          diagonal (fun ω : Fin k → α ↦ if ω ∈ Ak then (0 : ℂ) else 1) := by
-        ext ω ω'
-        by_cases h : ω = ω'
-        · subst h; by_cases hA : ω ∈ Ak <;> simp [hA]
-        · simp [h]
-      calc 1 - Qk = Uk * 1 * Ukᴴ - Uk * diagonal _ * Ukᴴ := by rw [Matrix.mul_one, hUk_r]
-        _ = Uk * (1 - diagonal _) * Ukᴴ := by rw [← Matrix.sub_mul, ← Matrix.mul_sub]
-        _ = _ := by rw [hdiag]
-    rw [h1]
-    have hd :
-        (diagonal (fun ω : Fin k → α ↦ if ω ∈ Ak then (0 : ℂ) else 1)).PosSemidef :=
-      posSemidef_diagonal_iff.mpr fun ω ↦ by split_ifs <;> simp
-    simpa [Matrix.mul_assoc] using hd.mul_mul_conjTranspose_same Uk
-  have hQk_sum : Qk = ∑ ω ∈ Ak, piKronecker fun t : Fin k ↦ E (ω t) := by
-    have hterm : ∀ ω : Fin k → α,
-        piKronecker (fun t : Fin k ↦ E (ω t)) = Uk * single ω ω 1 * Ukᴴ := fun ω ↦ by
-      have hsingle : piKronecker (fun t : Fin k ↦ single (ω t) (ω t) (1 : ℂ)) =
-          single ω ω (1 : ℂ) := by
-        ext x y
-        simp only [piKronecker_apply, single_apply]
-        by_cases hxy : ω = x ∧ ω = y
-        · rcases hxy with ⟨rfl, rfl⟩; simp
-        · simp only [hxy, ↓reduceIte]
-          have hex : ∃ t : Fin k, ¬ (ω t = x t ∧ ω t = y t) := by
-            by_contra hall; push Not at hall
-            exact hxy ⟨funext fun t ↦ (hall t).1, funext fun t ↦ (hall t).2⟩
-          obtain ⟨t, ht⟩ := hex
-          exact Finset.prod_eq_zero (Finset.mem_univ t) (by simp [ht])
-      calc piKronecker (fun t : Fin k ↦ E (ω t))
-          = (piKronecker fun _ : Fin k ↦ U) *
-              (piKronecker fun t : Fin k ↦ single (ω t) (ω t) (1 : ℂ)) *
-              (piKronecker fun _ : Fin k ↦ Uᴴ) := by
-            simp only [E, piKronecker_mul]
-        _ = Uk * single ω ω 1 * Ukᴴ := by
-            rw [hsingle]
-            simp only [Uk, conjTranspose_piKronecker]
-    simp_rw [hterm, ← Finset.sum_mul, ← Finset.mul_sum]
-    dsimp only [Qk]
-    congr 2
-    ext x y
-    simp only [Matrix.sum_apply, diagonal_apply, single_apply]
-    by_cases hxy : x = y
-    · subst hxy
-      by_cases hx : x ∈ Ak
-      · rw [Finset.sum_eq_single x]
-        · simp [hx]
-        · intro ω _ hωx; simp [hωx]
-        · intro h; exact absurd hx h
-      · simp only [hx, ↓reduceIte]
-        exact (Finset.sum_eq_zero fun ω hω ↦ by
-          have : ω ≠ x := fun h ↦ hx (h ▸ hω)
-          simp [this]).symm
-    · simp only [hxy, ↓reduceIte]
-      exact (Finset.sum_eq_zero fun ω _ ↦ by
-        have : ¬ (ω = x ∧ ω = y) := fun ⟨h1, h2⟩ ↦ hxy (h1.symm.trans h2)
-        simp [this]).symm
-  have htr_ρk : ((piKronecker fun _ : Fin k ↦ ρm) * Qk).trace =
-      ∑ ω ∈ Ak, ((∏ t : Fin k, p (ω t) : ℝ) : ℂ) := by
-    rw [hQk_sum, Finset.mul_sum, trace_sum]
-    refine Finset.sum_congr rfl fun ω _ ↦ ?_
-    rw [piKronecker_mul, trace_piKronecker]
-    simp_rw [htr_ρm_E, Complex.ofReal_prod]
-  have htr_σk : ((piKronecker fun _ : Fin k ↦ σm) * Qk).trace =
-      ∑ ω ∈ Ak, ((∏ t : Fin k, q (ω t) : ℝ) : ℂ) := by
-    rw [hQk_sum, Finset.mul_sum, trace_sum]
-    refine Finset.sum_congr rfl fun ω _ ↦ ?_
-    rw [piKronecker_mul, trace_piKronecker]
-    simp_rw [htr_σm_E, Complex.ofReal_prod]
-  let e_fin : Fin (k * block + r) ≃ Fin n := finCongr hn_eq
-  let e : Fin (k * block + r) ≃ (Fin k × Fin block) ⊕ Fin r :=
-    finSumFinEquiv.symm.trans (Equiv.sumCongr finProdFinEquiv.symm (Equiv.refl _))
-  let φ0 : (Fin (k * block + r) → m) ≃ ((Fin k → Fin block → m) × (Fin r → m)) :=
-    (Equiv.arrowCongr e (Equiv.refl m)).trans
-      ((Equiv.sumArrowEquivProdArrow _ _ m).trans
-        (Equiv.prodCongr (Equiv.curry _ _ m) (Equiv.refl _)))
-  let φ : (Fin n → m) ≃ ((Fin k → Fin block → m) × (Fin r → m)) :=
-    (Equiv.arrowCongr e_fin.symm (Equiv.refl m)).trans φ0
-  let Pn : Matrix (Fin n → m) (Fin n → m) ℂ :=
-    (Qk ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ
-  have hPn_psd : Pn.PosSemidef := (hQk_psd.kronecker PosSemidef.one).submatrix φ
-  have h1Pn_eq : 1 - Pn =
-      ((1 - Qk) ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ := by
-    ext x y
-    simp only [Pn, Matrix.sub_apply, submatrix_apply, Matrix.one_apply, kroneckerMap_apply,
-      sub_mul]
-    by_cases h : x = y
-    · subst h; simp
-    · have hφ : φ x ≠ φ y := fun hEq ↦ h (φ.injective hEq)
-      have hne : ¬ ((φ x).1 = (φ y).1 ∧ (φ x).2 = (φ y).2) := fun ⟨h1, h2⟩ ↦
-        hφ (Prod.ext h1 h2)
-      by_cases h1 : (φ x).1 = (φ y).1
-      · have h2 : (φ x).2 ≠ (φ y).2 := fun h2 ↦ hne ⟨h1, h2⟩
-        simp [h, h1, h2]
-      · simp [h, h1]
-  have h1Pn_psd : (1 - Pn).PosSemidef := by
-    rw [h1Pn_eq]
-    exact (h1Qk_psd.kronecker PosSemidef.one).submatrix φ
-  have hsplit : ∀ A : Matrix m m ℂ,
-      (piKronecker fun _ : Fin n ↦ A).submatrix φ.symm φ.symm =
-        (piKronecker fun _ : Fin k ↦ piKronecker fun _ : Fin block ↦ A) ⊗ₖ
-          (piKronecker fun _ : Fin r ↦ A) := fun A ↦ by
-    have hbase := piKronecker_split_equiv k block r A
-    have hcongr : (piKronecker fun _ : Fin n ↦ A).submatrix φ.symm φ.symm =
-        (piKronecker fun _ : Fin (k * block + r) ↦ A).submatrix φ0.symm φ0.symm := by
-      ext x y
-      simp only [submatrix_apply, piKronecker_apply, φ]
-      rw [← Equiv.prod_comp e_fin]
-      refine Finset.prod_congr rfl fun i _ ↦ ?_
-      simp [e_fin]
-    exact hcongr.trans hbase
-  have htr_lift : ∀ (A : Matrix m m ℂ) (M : Matrix (Fin k → α) (Fin k → α) ℂ),
-      ((piKronecker fun _ : Fin n ↦ A) *
-        (M ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ).trace =
-        ((piKronecker fun _ : Fin k ↦ piKronecker fun _ : Fin block ↦ A) * M).trace *
-          (A.trace ^ r) := fun A M ↦ by
-    have hmul : ((piKronecker fun _ : Fin n ↦ A) *
-        (M ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)).submatrix φ φ).submatrix
-          φ.symm φ.symm =
-        ((piKronecker fun _ : Fin n ↦ A).submatrix φ.symm φ.symm) *
-          (M ⊗ₖ (1 : Matrix (Fin r → m) (Fin r → m) ℂ)) := by
-      ext x y
-      simp only [submatrix_apply, Matrix.mul_apply]
-      rw [← Equiv.sum_comp φ.symm]
-      simp
-    rw [← trace_submatrix_equiv φ.symm, hmul, hsplit A, ← mul_kronecker_mul, Matrix.mul_one,
-      trace_kronecker, trace_piKronecker, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  have htypeI : ((piKronecker fun _ : Fin n ↦ ρ) * (1 - Pn)).trace.re ≤ ε := by
-    rw [h1Pn_eq, htr_lift ρ (1 - Qk), hρ1, one_pow, mul_one, Matrix.mul_sub, Matrix.mul_one,
-      trace_sub, trace_piKronecker]
-    have htr1 : (∏ _i : Fin k, ρm.trace) = 1 := by
-      dsimp only [ρm]
-      rw [trace_piKronecker]
-      simp [hρ1]
-    rw [htr1, htr_ρk, Complex.sub_re, Complex.one_re, Complex.re_sum]
-    simp_rw [Complex.ofReal_re]
-    have htot := QuantumInfo.ClassicalChernoff.sum_prod_eq_one hp_sum k
-    have hcompl : 1 - ∑ ω ∈ Ak, ∏ t : Fin k, p (ω t) =
-        ∑ ω ∈ Akᶜ, ∏ t : Fin k, p (ω t) := by
-      have hadd := Finset.sum_add_sum_compl Ak (fun ω : Fin k → α ↦ ∏ t : Fin k, p (ω t))
-      linarith
-    rw [hcompl]
-    let bad : Finset (Fin k → α) :=
-      Finset.univ.filter fun ω : Fin k → α ↦
-        ∑ t : Fin k, f (ω t) < (k : ℝ) * ((block : ℝ) * (D - η) - (block : ℝ) * η)
-    have hsub_sum :
-        ∑ ω ∈ Akᶜ, ∏ t : Fin k, p (ω t) ≤ ∑ ω ∈ bad, ∏ t : Fin k, p (ω t) := by
-      have hsplit_c : ∑ ω ∈ Akᶜ, ∏ t : Fin k, p (ω t) =
-          ∑ ω ∈ Akᶜ.filter (fun ω ↦ ∀ t : Fin k, 0 < p (ω t)),
-            ∏ t : Fin k, p (ω t) := by
-        rw [Finset.sum_filter]
-        refine Finset.sum_congr rfl fun ω _ ↦ ?_
-        split_ifs with hpos
-        · rfl
-        · push Not at hpos
-          obtain ⟨t, ht⟩ := hpos
-          exact Finset.prod_eq_zero (Finset.mem_univ t) (le_antisymm ht (hp_nn (ω t)))
-      rw [hsplit_c]
-      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun ω _ _ ↦
-        Finset.prod_nonneg fun t _ ↦ hp_nn (ω t))
-      intro ω hω
-      simp only [Finset.mem_filter, Finset.mem_compl, Finset.mem_univ, true_and, Ak, bad] at hω ⊢
-      have hlt : ∑ t : Fin k, f (ω t) < (k : ℝ) * r₀ :=
-        not_le.mp fun hge ↦ hω.1 ⟨hω.2, hge⟩
-      have hr0_eq : r₀ = (block : ℝ) * (D - η) - (block : ℝ) * η := by ring
-      rwa [← hr0_eq]
-    have hcheb := QuantumInfo.ClassicalChernoff.chebyshev_tail_le hp_nn hp_sum f hmean_ge
-      (mul_pos hb_rpos hη) hk_pos
-    have hcheb_le : V / ((k : ℝ) * ((block : ℝ) * η) ^ 2) ≤ ε := by
-      have hk_r : V / (ε * ((block : ℝ) * η) ^ 2) ≤ (k : ℝ) := by
-        have h1 : (Nat.ceil (V / (ε * ((block : ℝ) * η) ^ 2)) : ℝ) ≤ (k : ℝ) := by
-          exact_mod_cast (le_max_right _ _).trans hk_ge
-        exact (Nat.le_ceil _).trans h1
-      have hden_pos : 0 < (k : ℝ) * ((block : ℝ) * η) ^ 2 :=
-        mul_pos (Nat.cast_pos.mpr hk_pos) (sq_pos_of_pos (mul_pos hb_rpos hη))
-      rw [div_le_iff₀ hden_pos]
-      have h1 := (div_le_iff₀ (mul_pos hε.1 (sq_pos_of_pos (mul_pos hb_rpos hη)))).mp hk_r
-      linarith
-    exact hsub_sum.trans (hcheb.trans hcheb_le)
-  have htypeII : ((piKronecker fun _ : Fin n ↦ σ) * Pn).trace.re ≤
-      Real.exp (-((n : ℝ) * (D - δ))) := by
-    rw [htr_lift σ Qk, hσ1, one_pow, mul_one, htr_σk, Complex.re_sum]
-    simp_rw [Complex.ofReal_re]
-    have hpoint : ∀ ω ∈ Ak,
-        ∏ t : Fin k, q (ω t) ≤ (∏ t : Fin k, p (ω t)) * Real.exp (-((k : ℝ) * r₀)) := by
-      intro ω hω
-      simp only [Ak, Finset.mem_filter, Finset.mem_univ, true_and] at hω
-      have hprod_eq : ∏ t : Fin k, q (ω t) =
-          (∏ t : Fin k, p (ω t)) * Real.exp (-(∑ t : Fin k, f (ω t))) := by
-        rw [← Finset.sum_neg_distrib, Real.exp_sum, ← Finset.prod_mul_distrib]
-        refine Finset.prod_congr rfl fun t _ ↦ ?_
-        have hpt : 0 < p (ω t) := hω.1 t
-        have hqt : 0 < q (ω t) := lt_of_le_of_ne (hq_nn (ω t)) fun hq0 ↦
-          hpt.ne' (hpq_supp (ω t) hq0.symm)
-        simp only [f, neg_sub]
-        rw [Real.exp_sub, Real.exp_log hqt, Real.exp_log hpt, mul_div_cancel₀ _ hpt.ne']
-      rw [hprod_eq]
-      exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg hω.2))
-        (Finset.prod_nonneg fun t _ ↦ hp_nn (ω t))
-    have hsum_q : ∑ ω ∈ Ak, ∏ t : Fin k, q (ω t) ≤ Real.exp (-((k : ℝ) * r₀)) := by
-      calc ∑ ω ∈ Ak, ∏ t : Fin k, q (ω t)
-          ≤ ∑ ω ∈ Ak, (∏ t : Fin k, p (ω t)) * Real.exp (-((k : ℝ) * r₀)) :=
-            Finset.sum_le_sum hpoint
-        _ = (∑ ω ∈ Ak, ∏ t : Fin k, p (ω t)) * Real.exp (-((k : ℝ) * r₀)) :=
-            (Finset.sum_mul ..).symm
-        _ ≤ 1 * Real.exp (-((k : ℝ) * r₀)) := by
-            refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-            rw [← QuantumInfo.ClassicalChernoff.sum_prod_eq_one hp_sum k]
-            exact Finset.sum_le_univ_sum_of_nonneg fun ω ↦
-              Finset.prod_nonneg fun t _ ↦ hp_nn (ω t)
-        _ = Real.exp (-((k : ℝ) * r₀)) := one_mul _
-    have hexp_le : Real.exp (-((k : ℝ) * r₀)) ≤ Real.exp (-((n : ℝ) * (D - δ))) := by
-      refine Real.exp_le_exp.mpr ?_
-      have hn_cast : (k : ℝ) * (block : ℝ) + (r : ℝ) = (n : ℝ) := by exact_mod_cast hn_eq
-      have hr_le : (r : ℝ) ≤ (block : ℝ) := by exact_mod_cast (Nat.mod_lt n hb_pos).le
-      have hn_big : (block : ℝ) * (D - 2 * η) / η ≤ (n : ℝ) := by
-        have h1 : (Nat.ceil ((block : ℝ) * (D - 2 * η) / η) : ℝ) ≤ (n : ℝ) := by
-          exact_mod_cast (le_max_right _ _).trans hn
-        exact (Nat.le_ceil _).trans h1
-      have hηn : (block : ℝ) * (D - 2 * η) ≤ (n : ℝ) * η := (div_le_iff₀ hη).mp hn_big
-      have hD2 : 0 ≤ D - 2 * η := by dsimp only [η]; linarith
-      have hrD2 : (r : ℝ) * (D - 2 * η) ≤ (block : ℝ) * (D - 2 * η) :=
-        mul_le_mul_of_nonneg_right hr_le hD2
-      have h3η : D - δ = D - 3 * η := by simp only [η]; ring
-      rw [h3η]
-      simp only [r₀]
-      nlinarith only [hδ, hDδ, hη, hn_cast, hηn, hrD2]
-    exact hsum_q.trans hexp_le
-  exact (quantumSteinError_le_of_effect hσ hPn_psd h1Pn_psd htypeI).trans htypeII
+  rw [lt_inv_mul_iff₀ hb_rpos] at hb_lt
+  have hρm := piKronecker_posSemidef (fun _ : Fin block ↦ ρ) (fun _ ↦ hρ)
+  have hσm := piKronecker_posSemidef (fun _ : Fin block ↦ σ) (fun _ ↦ hσ)
+  have hρm1 : (piKronecker fun _ : Fin block ↦ ρ).trace = 1 := by simp [trace_piKronecker, hρ1]
+  obtain ⟨K₀, hK₀⟩ := exists_effect_of_lt_quantumRelativeEntropy_spectralPinch hρm hρm1 hσm
+    (ker_piKronecker_le hρ hσ hsupp block) hb_lt hε.1
+  refine ⟨max (K₀ * block) (Nat.ceil ((block : ℝ) * (D - η) / η)), fun n hn ↦ ?_⟩
+  have hn_eq : n / block * block + n % block = n := Nat.div_add_mod' n block
+  obtain ⟨Q, hQ, h1Q, hI, hII⟩ := hK₀ (n / block)
+    ((Nat.le_div_iff_mul_le hb_pos).mpr ((le_max_left _ _).trans hn))
+  obtain ⟨P, hP, h1P, htr⟩ := exists_effect_extend_blocks hn_eq hQ h1Q
+  refine (quantumSteinError_le_of_effect hσ hP h1P ?_).trans ?_
+  · rw [Matrix.mul_sub, Matrix.mul_one, trace_sub, htr ρ, hρ1, one_pow, mul_one]
+    simpa [trace_piKronecker, hρ1] using hI
+  · rw [htr σ, hσ1, one_pow, mul_one]
+    refine hII.trans (Real.exp_le_exp.mpr (neg_le_neg ?_))
+    have hn_cast : ((n / block : ℕ) : ℝ) * (block : ℝ) + ((n % block : ℕ) : ℝ) = (n : ℝ) := by
+      exact_mod_cast hn_eq
+    have hr_le : ((n % block : ℕ) : ℝ) ≤ (block : ℝ) := by
+      exact_mod_cast (Nat.mod_lt n hb_pos).le
+    have hn_big : (block : ℝ) * (D - η) / η ≤ (n : ℝ) :=
+      (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right _ _).trans hn)
+    rw [div_le_iff₀ hη] at hn_big
+    have hηδ : η + η = δ := add_halves δ
+    have hD2 : 0 ≤ D - η := by linarith
+    have hrD2 := mul_le_mul_of_nonneg_right hr_le hD2
+    change (n : ℝ) * (D - δ) ≤ _
+    rw [← hηδ]
+    nlinarith
 
 /-! ### Quantum Stein Lemma on `ker σ ⊆ ker ρ` and unconditional `EReal` form -/
 

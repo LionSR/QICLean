@@ -7,6 +7,7 @@ import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Channel.KrausMap.ConditionNumberInterpolation
 import Mathlib.Analysis.Convex.Continuous
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # General operator monotonicity and positive-map Jensen inequalities
@@ -49,23 +50,6 @@ noncomputable section
 namespace Matrix
 
 /-! ### Local order and spectral lemmas -/
-
-private lemma posSemidef_fromBlocks_diag {m n : Type*} [Finite m] [Finite n]
-    {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (fromBlocks A 0 0 B).PosSemidef := by
-  let := Fintype.ofFinite m
-  let := Fintype.ofFinite n
-  have hh : (fromBlocks A 0 0 B).IsHermitian := by
-    simp [IsHermitian, fromBlocks_conjTranspose, hA.isHermitian.eq, hB.isHermitian.eq]
-  refine PosSemidef.of_dotProduct_mulVec_nonneg hh fun v ↦ ?_
-  have hEq : star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) =
-      star (v ∘ Sum.inl) ⬝ᵥ (A *ᵥ (v ∘ Sum.inl)) +
-        star (v ∘ Sum.inr) ⬝ᵥ (B *ᵥ (v ∘ Sum.inr)) := by
-    simp only [dotProduct, Matrix.mulVec, Fintype.sum_sum_type, fromBlocks_apply₁₁,
-      fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply,
-      zero_mul, Finset.sum_const_zero, add_zero, zero_add, Pi.star_apply, Function.comp_apply]
-  rw [hEq]
-  exact add_nonneg (hA.dotProduct_mulVec_nonneg _) (hB.dotProduct_mulVec_nonneg _)
 
 private lemma spectrum_subset_Ici_zero_iff_posSemidef {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) :
@@ -209,7 +193,7 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
     exact ⟨hUhU, hUUh⟩
   let Uu : unitary (Matrix (n ⊕ n) (n ⊕ n) ℂ) := ⟨U, hUmem⟩
   let A0 : Matrix (n ⊕ n) (n ⊕ n) ℂ := fromBlocks A 0 0 0
-  have hA0psd : A0.PosSemidef := posSemidef_fromBlocks_diag hA PosSemidef.zero
+  have hA0psd : A0.PosSemidef := PosSemidef.fromBlocks_diag hA PosSemidef.zero
   let B : Matrix (n ⊕ n) (n ⊕ n) ℂ := star U * A0 * U
   have hBpsd : B.PosSemidef := by
     simpa [B, Matrix.star_eq_conjTranspose] using hA0psd.conjTranspose_mul_mul_same U
@@ -233,7 +217,7 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
   have hR11psd : (Xᴴ * A * X + ε • 1).PosSemidef :=
     (hA.conjTranspose_mul_mul_same X).add (PosSemidef.one.smul hε.le)
   have hR22psd : (δ • (1 : Matrix n n ℂ)).PosSemidef := PosSemidef.one.smul hδpos.le
-  have hRpsd : R.PosSemidef := posSemidef_fromBlocks_diag hR11psd hR22psd
+  have hRpsd : R.PosSemidef := PosSemidef.fromBlocks_diag hR11psd hR22psd
   have hBR : B ≤ R := by
     rw [Matrix.le_iff, hB_blocks]
     have hdiff : R - fromBlocks (Xᴴ * A * X) (Xᴴ * A * DL) (DL * A * X) (DL * A * DL) =
@@ -753,9 +737,9 @@ theorem IsOperatorMonotoneOn.jensen_subunital {f : ℝ → ℝ}
           (1 : Matrix (k ⊕ n) (k ⊕ n) ℂ) - fromBlocks 0 0 0 1 = fromBlocks 1 0 0 0 := by
         ext i j; cases i <;> cases j <;> simp [Matrix.one_apply]
       rw [hEq]
-      exact posSemidef_fromBlocks_diag PosSemidef.one PosSemidef.zero
+      exact PosSemidef.fromBlocks_diag PosSemidef.one PosSemidef.zero
     let D0 : Matrix (k ⊕ n) (k ⊕ n) ℂ := fromBlocks D 0 0 0
-    have hD0psd : D0.PosSemidef := posSemidef_fromBlocks_diag hDpsd PosSemidef.zero
+    have hD0psd : D0.PosSemidef := PosSemidef.fromBlocks_diag hDpsd PosSemidef.zero
     have hstep_eps (j : ℕ) :
         T (cfc h A) ≤ cfc h (T A + ((1 / ((j : ℝ) + 1)) • (1 : Matrix n n ℂ))) := by
       set ε : ℝ := 1 / ((j : ℝ) + 1)

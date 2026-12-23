@@ -60,9 +60,9 @@ omit [Fintype V] [∀ v, DecidableEq (X v)] in
 /-- The configurations of a region `R ⊆ U` are the configurations of the region
 `R.subtype (· ∈ U)` of the system of sites of `U`. -/
 def subregionConfigEquiv (hRU : R ⊆ U) :
-    RegionConfig X R ≃ RegionConfig (fun w : {v // v ∈ U} ↦ X w.1) (R.subtype (· ∈ U)) where
-  toFun a w := a ⟨w.1.1, Finset.mem_subtype.mp w.2⟩
-  invFun b v := b ⟨⟨v.1, hRU v.2⟩, Finset.mem_subtype.mpr v.2⟩
+    RegionConfig X R ≃ RegionConfig (fun w : {v // v ∈ U} ↦ X w.val) (R.subtype (· ∈ U)) where
+  toFun a w := a ⟨w.val.val, Finset.mem_subtype.mp w.property⟩
+  invFun b v := b ⟨⟨v.val, hRU v.property⟩, Finset.mem_subtype.mpr v.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -72,7 +72,7 @@ configurations of `U`, by the identity on the sites of `U` outside `R`. It is th
 noncomputable def subregionPlace (hRU : R ⊆ U)
     (K : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
     Matrix (RegionConfig X U) (RegionConfig X U) ℂ :=
-  place (X := fun w : {v // v ∈ U} ↦ X w.1) (R.subtype (· ∈ U))
+  place (X := fun w : {v // v ∈ U} ↦ X w.val) (R.subtype (· ∈ U))
     (reindex (subregionConfigEquiv hRU) (subregionConfigEquiv hRU) K)
 
 omit [Fintype V] in
@@ -81,8 +81,8 @@ agree on the sites of `U` outside `R`, and zero otherwise. -/
 theorem subregionPlace_apply (hRU : R ⊆ U)
     (K : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) (α β : RegionConfig X U) :
     subregionPlace hRU K α β =
-      if ∀ w : {v // v ∈ U}, w.1 ∉ R → α w = β w then
-        K (fun w ↦ α ⟨w.1, hRU w.2⟩) (fun w ↦ β ⟨w.1, hRU w.2⟩)
+      if ∀ w : {v // v ∈ U}, w.val ∉ R → α w = β w then
+        K (fun w ↦ α ⟨w.val, hRU w.property⟩) (fun w ↦ β ⟨w.val, hRU w.property⟩)
       else 0 := by
   rw [subregionPlace, place_apply]
   exact if_congr ⟨fun h w hw ↦ h w (by simpa using hw), fun h w hw ↦ h w (by simpa using hw)⟩
@@ -102,7 +102,7 @@ theorem place_subregionPlace (hRU : R ⊆ U)
     by_cases hvU : v ∈ U
     · exact absurd (hUR ⟨v, hvU⟩ hvR) hne
     · exact absurd (hU v hvU) hne
-  · exact absurd (fun (w : {v // v ∈ U}) hw ↦ hR w.1 hw) hUR
+  · exact absurd (fun (w : {v // v ∈ U}) hw ↦ hR w.val hw) hUR
   · rfl
   · exact absurd (fun v hvU ↦ hR v fun hvR ↦ hvU (hRU hvR)) hU
   · rfl
@@ -119,7 +119,7 @@ omit [Fintype V] in
 theorem subregionPlace_self (K : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
     subregionPlace (subset_refl R) K = K := by
   ext α β
-  rw [subregionPlace_apply, ite_eq_left_of_eq_true _ _ (eq_true fun w hw ↦ absurd w.2 hw)]
+  rw [subregionPlace_apply, ite_eq_left_of_eq_true _ _ (eq_true fun w hw ↦ absurd w.property hw)]
 
 omit [Fintype V] in
 /-- **Transitivity.** Extending from `R` to `U` and then to `W` is extending from `R` to
@@ -133,10 +133,10 @@ theorem subregionPlace_subregionPlace (hRU : R ⊆ U) (hUW : U ⊆ W)
   · rfl
   · push Not at hR
     obtain ⟨w, hwR, hne⟩ := hR
-    by_cases hwU : w.1 ∈ U
-    · exact absurd (hUR ⟨w.1, hwU⟩ hwR) hne
+    by_cases hwU : w.val ∈ U
+    · exact absurd (hUR ⟨w.val, hwU⟩ hwR) hne
     · exact absurd (hU w hwU) hne
-  · exact absurd (fun (w : {v // v ∈ U}) hw ↦ hR ⟨w.1, hUW w.2⟩ hw) hUR
+  · exact absurd (fun (w : {v // v ∈ U}) hw ↦ hR ⟨w.val, hUW w.property⟩ hw) hUR
   · rfl
   · exact absurd (fun w hwU ↦ hR w fun hwR ↦ hwU (hRU hwR)) hU
   · rfl
@@ -191,13 +191,13 @@ theorem subregionPlace_mul :
 on `R`. -/
 theorem subregionPlace_mem_supportedOperators :
     subregionPlace hRU K ∈
-      supportedOperators (fun w : {v // v ∈ U} ↦ X w.1) (R.subtype (· ∈ U)) :=
+      supportedOperators (fun w : {v // v ∈ U} ↦ X w.val) (R.subtype (· ∈ U)) :=
   place_mem_supportedOperators _
 
 /-- Extension does not increase the operator norm. -/
 theorem norm_subregionPlace_le : ‖subregionPlace hRU K‖ ≤ ‖K‖ := by
   classical
-  refine (norm_place_le (X := fun w : {v // v ∈ U} ↦ X w.1) _).trans_eq ?_
+  refine (norm_place_le (X := fun w : {v // v ∈ U} ↦ X w.val) _).trans_eq ?_
   exact Matrix.l2_opNorm_reindex_equiv _ K
 
 variable (R U) in
@@ -226,12 +226,12 @@ variable [∀ v, Nonempty (X v)]
 omit [∀ v, Fintype (X v)] in
 /-- When every basis type is nonempty, the extension is injective. -/
 theorem subregionPlace_injective : Function.Injective (subregionPlace (X := X) hRU) :=
-  fun _ _ h ↦ (reindex _ _).injective (place_injective (X := fun w : {v // v ∈ U} ↦ X w.1) _ h)
+  fun _ _ h ↦ (reindex _ _).injective (place_injective (X := fun w : {v // v ∈ U} ↦ X w.val) _ h)
 
 /-- When every basis type is nonempty, the extension preserves the operator norm. -/
 theorem norm_subregionPlace : ‖subregionPlace hRU K‖ = ‖K‖ := by
   classical
-  rw [subregionPlace, norm_place (X := fun w : {v // v ∈ U} ↦ X w.1),
+  rw [subregionPlace, norm_place (X := fun w : {v // v ∈ U} ↦ X w.val),
     Matrix.l2_opNorm_reindex_equiv]
 
 end Algebra

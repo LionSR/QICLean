@@ -32,10 +32,10 @@ open Classical in
 /-- Replace one density by a real diagonal matrix in a fixed orthonormal basis.
 Source: polynomial-PEPS Proposition 4.1, `03-patches.tex`, lines 170–178. -/
 noncomputable def regularizedPatchDiagonalUpdate
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (j : Fin m)
-    (U : unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ))
-    (y : ((v : regions j) → Out v.1) → ℝ) :=
+    (U : unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ))
+    (y : ((v : regions j) → Out v.val) → ℝ) :=
   Function.update x j
     ((U : Matrix _ _ ℂ) * diagonal (fun i ↦ (y i : ℂ)) * star (U : Matrix _ _ ℂ))
 
@@ -44,10 +44,10 @@ open Classical in
 Source: polynomial-PEPS Proposition 4.1, `03-patches.tex`, lines 170–178. -/
 noncomputable def regularizedPatchDiagonalObjective (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (j : Fin m)
-    (U : unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ))
-    (y : ((v : regions j) → Out v.1) → ℝ) : ℝ :=
+    (U : unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ))
+    (y : ((v : regions j) → Out v.val) → ℝ) : ℝ :=
   regularizedPatchObjective regions a b Ω (regularizedPatchDiagonalUpdate regions x j U y) ^ 2
 
 open Classical in
@@ -58,13 +58,13 @@ Neither commutation of filters nor nonsingularity of a density is needed. -/
 theorem isMinOn_regularizedPatchDiagonalObjective
     (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions)
     (hmin : IsMinOn (regularizedPatchObjective regions a b Ω)
       (regularizedPatchDomain regions) x)
     (j : Fin m)
-    (U : unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ))
-    (s : ((v : regions j) → Out v.1) → ℝ)
+    (U : unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ))
+    (s : ((v : regions j) → Out v.val) → ℝ)
     (hxs : x j =
       (U : Matrix _ _ ℂ) * diagonal (fun i ↦ (s i : ℂ)) * star (U : Matrix _ _ ℂ)) :
     IsMinOn (regularizedPatchDiagonalObjective regions a b Ω x j U)
