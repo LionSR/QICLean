@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import Mathlib.Algebra.MonoidAlgebra.Basic
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Permutation
@@ -311,15 +311,6 @@ and 168–181).
 open MonoidAlgebra Matrix
 
 namespace PermutationRepresentation
-
-theorem exists_mulVec_ne_zero {X : Type*} [Fintype X] {M : Matrix X X ℂ}
-    (h : M ≠ 0) : ∃ x, M *ᵥ x ≠ 0 := by
-  classical
-  by_contra! hx
-  apply h
-  ext i j
-  have := congrFun (hx (Pi.single j 1)) i
-  simpa [mulVec_single_one] using this
 
 variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
 

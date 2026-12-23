@@ -450,17 +450,10 @@ theorem injective_implies_irreducibleCP (A : ι → Matrix (Fin D) (Fin D) ℂ)
     IsIrreducibleMap (mapLM A) := by
   intro P hProj hInv
   have h_on_A := invariance_implies_complement_zero A P hProj hInv
-  have h_all : ∀ M : Matrix (Fin D) (Fin D) ℂ, (1 - P) * M * P = 0 := by
-    intro M
-    have hM : M ∈ Submodule.span ℂ (Set.range A) := hA ▸ Submodule.mem_top
-    induction hM using Submodule.span_induction with
-    | mem x hx => obtain ⟨i, rfl⟩ := hx; exact h_on_A i
-    | zero => simp
-    | add x y _ _ hx hy => rw [show (1 - P) * (x + y) * P =
-        (1 - P) * x * P + (1 - P) * y * P from by noncomm_ring, hx, hy, add_zero]
-    | smul c x _ hx => rw [mul_smul_comm, smul_mul_assoc, hx, smul_zero]
-  classical
-  exact proj_zero_or_one_of_sandwich P h_all
+  have hle : Submodule.span ℂ (Set.range A) ≤
+      LinearMap.ker ((LinearMap.mulRight ℂ P).comp (LinearMap.mulLeft ℂ (1 - P))) :=
+    Submodule.span_le.2 (Set.range_subset_iff.2 h_on_A)
+  exact proj_zero_or_one_of_sandwich P fun M ↦ hle (hA ▸ Submodule.mem_top)
 
 /-! ### Iterated transfer map
 

@@ -22,6 +22,8 @@ self-adjoint, and the operations that describe locality and size are preserved.
 * `coe_realPart_mem_of_star_mem`: a real subspace containing `x` and `x⋆` contains `ℜ x`,
   so membership in any star-closed class of operators (such as the operators supported on
   a fixed region) passes to the Hermitian part.
+* `LinearMap.map_star_of_forall_isSelfAdjoint`: a complex-linear map that preserves
+  self-adjointness commutes with the star operation.
 * `Matrix.isHermitian_sum`, `Matrix.isHermitian_sum_of_subset`: a finite sum of Hermitian
   matrices is Hermitian, Mathlib's `isSelfAdjoint_sum` stated for `Matrix.IsHermitian`.
 
@@ -67,6 +69,16 @@ theorem coe_realPart_mem_of_star_mem {S : Submodule ℝ A} {x : A} (hx : x ∈ S
     (hsx : star x ∈ S) : (ℜ x : A) ∈ S := by
   rw [realPart_apply_coe]
   exact S.smul_mem _ (S.add_mem hx hsx)
+
+/-- A complex-linear map that preserves self-adjointness commutes with the star operation. -/
+theorem LinearMap.map_star_of_forall_isSelfAdjoint {B : Type*} [AddCommGroup B] [Module ℂ B]
+    [StarAddMonoid B] [StarModule ℂ B] (f : A →ₗ[ℂ] B)
+    (hf : ∀ a, IsSelfAdjoint a → IsSelfAdjoint (f a)) (a : A) : f (star a) = star (f a) := by
+  have hre := (hf _ (ℜ a).property).star_eq
+  have him := (hf _ (ℑ a).property).star_eq
+  rw [← realPart_add_I_smul_imaginaryPart a]
+  simp only [star_add, star_smul, map_add, map_smul, hre, him, (ℜ a).property.star_eq,
+    (ℑ a).property.star_eq]
 
 namespace Matrix
 

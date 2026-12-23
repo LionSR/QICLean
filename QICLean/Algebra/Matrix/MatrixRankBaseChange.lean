@@ -101,6 +101,9 @@ This file proves that matrix rank is multiplicative under the Kronecker product 
 ## Main results
 
 * `Matrix.rank_kronecker`: the rank of `A ⊗ₖ B` is the product of the ranks of `A` and `B`.
+* `Matrix.finrank_range_mulLeft_comp_mulRight`: the map `X ↦ A X B` has rank `rank A * rank B`.
+* `Matrix.rank_add_rank_one_sub`: the ranks of an idempotent `P` and of `1 - P` add up to the size
+  of the matrix.
 -/
 
 open scoped Kronecker
@@ -128,6 +131,53 @@ theorem rank_kronecker (A : Matrix m n K) (B : Matrix p q K) :
     Module.finrank_tensorProduct,
     ← Matrix.rank_eq_finrank_range_toLin A (Pi.basisFun K m) (Pi.basisFun K n),
     ← Matrix.rank_eq_finrank_range_toLin B (Pi.basisFun K p) (Pi.basisFun K q)]
+
+/-- The map `X ↦ A X B` has rank `rank A * rank B`. -/
+theorem finrank_range_mulLeft_comp_mulRight {m : Type*} [Fintype m]
+    (A B : Matrix m m K) :
+    Module.finrank K (LinearMap.range ((LinearMap.mulLeft K A).comp (LinearMap.mulRight K B))) =
+      A.rank * B.rank := by
+  let e : Matrix m m K ≃ₗ[K] (m × m → K) :=
+    { toFun := vec
+      map_add' := vec_add
+      map_smul' := vec_smul
+      invFun := fun v ↦ of fun i j ↦ v (j, i)
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  have h : e.toLinearMap ∘ₗ (LinearMap.mulLeft K A).comp (LinearMap.mulRight K B) =
+      (Bᵀ ⊗ₖ A).mulVecLin ∘ₗ e.toLinearMap := by
+    ext1 X
+    change vec (A * (X * B)) = (Bᵀ ⊗ₖ A) *ᵥ vec X
+    rw [kronecker_mulVec_vec, transpose_transpose, Matrix.mul_assoc]
+  have hr := congrArg LinearMap.range h
+  rw [LinearMap.range_comp, LinearEquiv.range_comp] at hr
+  rw [← e.finrank_map_eq, hr, finrank_range_mulVecLin, rank_kronecker, rank_transpose, mul_comm]
+
+/-- A nonzero matrix acts nontrivially on some vector. -/
+theorem exists_mulVec_ne_zero {m n : Type*} [Fintype n] {M : Matrix m n K} (hM : M ≠ 0) :
+    ∃ x, M *ᵥ x ≠ 0 := by
+  classical
+  by_contra! h
+  exact hM (Matrix.ext fun i j ↦ by simpa using congrFun (h (Pi.single j 1)) i)
+
+/-- A nonzero matrix has rank at least one. -/
+theorem one_le_rank_of_ne_zero {M : Matrix m n K} (hM : M ≠ 0) : 1 ≤ M.rank := by
+  have := Fintype.ofFinite m
+  have := Fintype.ofFinite n
+  obtain ⟨x, hx⟩ := exists_mulVec_ne_zero hM
+  rw [← finrank_range_mulVecLin, Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero,
+    Module.finrank_pos_iff_exists_ne_zero]
+  exact ⟨⟨M *ᵥ x, x, rfl⟩, fun h ↦ hx (congrArg Subtype.val h)⟩
+
+/-- The ranks of an idempotent and of its complement add up to the size of the matrix. -/
+theorem rank_add_rank_one_sub {n : Type*} [Fintype n] [DecidableEq n] {P : Matrix n n K}
+    (hP : P * P = P) : P.rank + (1 - P).rank = Fintype.card n := by
+  have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
+    ext v
+    exact ⟨by rintro ⟨w, rfl⟩; simp [mulVec_sub, mulVec_mulVec, hP],
+      fun hv ↦ ⟨v, by simp [show P *ᵥ v = 0 from hv]⟩⟩
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin, hrange,
+    LinearMap.finrank_range_add_finrank_ker, Module.finrank_pi]
 
 end Matrix
 

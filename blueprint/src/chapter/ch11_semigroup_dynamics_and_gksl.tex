@@ -711,8 +711,9 @@ which shows that such generators have the standard Lindblad form.
 \begin{proof}
     \leanok
     \uses{thm:choi_projected_implies_ccp}
-    From $(e^{tL}\otimes\id)(\ketbra{\Omega}{\Omega}) \ge 0$,
-    expand at infinitesimal $t$ and project onto $P$ to get
+    The difference quotients $t^{-1}(e^{tL}-\id)$, $t>0$, preserve Hermiticity. Their projected Choi
+    matrices are positive, because $P\ketbra{\Omega}{\Omega}P=0$ and $e^{tL}$ is CP. Let
+    $t\downarrow 0$ to get that $L$ preserves Hermiticity and
     $P(L\otimes\id)(\ketbra{\Omega}{\Omega})P \ge 0$.
     Then Theorem~\ref{thm:choi_projected_implies_ccp} gives CCP.
 \end{proof}
@@ -727,15 +728,15 @@ which shows that such generators have the standard Lindblad form.
 
 \begin{proof}
     \leanok
-    Approximate $e^{tL}$ by the completely positive Euler steps
+    Write $L(\rho)=\phi(\rho)-\kappa\rho-\rho\kappa^\dagger$ and, for $s>0$, let
+    $L_s(\rho)=L(\rho)+s\,\kappa\rho\kappa^\dagger$. Completing the square,
     \begin{align}
-        \rho
-        &\mapsto (\Id-h\kappa)\rho(\Id-h\kappa)^\dagger+h\phi(\rho),
-        \qquad h=\frac{t}{n+1}.
+        L_s(\rho)+s^{-1}\rho
+        &= \phi(\rho)+s^{-1}(\Id-s\kappa)\rho(\Id-s\kappa)^\dagger ,
         \notag
     \end{align}
-    Each step is CP, hence so are its powers. These powers converge in operator
-    norm to $e^{tL}$, and the cone of CP maps is closed.
+    which is a CP map $M_s$. Hence $e^{tL_s}=e^{-t/s}e^{tM_s}$ is CP. As $s\downarrow 0$, these
+    maps converge in operator norm to $e^{tL}$, and the cone of CP maps is closed.
 \end{proof}
 
 \begin{theorem}[CP semigroups iff CCP generators]

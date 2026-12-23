@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Kraus.Wielandt.ZeroErrorCapacity
@@ -462,17 +463,6 @@ theorem hasKShotZeroErrorBit_rightMul_unitary {ι : Type*} [Fintype ι]
 
 /-! ### Shared rank, trace-orthogonality, and multi-shot reshaping helpers -/
 
-/-- Every nonzero complex matrix has rank at least \(1\). -/
-lemma one_le_rank_of_ne_zero {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
-    (hM : M ≠ 0) : 1 ≤ M.rank := by
-  by_contra h0
-  have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-  exact hM <| Matrix.ext fun a j ↦ by
-    have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 :=
-      (Submodule.mem_bot ℂ).mp (hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1))
-    simpa [mulVec_single_one] using congrFun hz a
-
 /-- For \(A, B \in S_1(K)\), the product \(A^\dagger B\) lies in the confusability span \(S(K)\). -/
 lemma conjTranspose_mul_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
     {A B : Mat} (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) :
@@ -629,35 +619,11 @@ lemma vecMulVec_trace_transpose_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^
 lemma rank_one_mat : (1 : Mat).rank = D := by
   simpa only [Fintype.card_fin] using (Matrix.rank_one (n := Fin D) (R := ℂ))
 
-/-- A nonzero complex matrix acts nontrivially on some vector. -/
-lemma exists_mulVec_ne_zero {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ} (hM : M ≠ 0) :
-    ∃ x : Fin n → ℂ, M *ᵥ x ≠ 0 := by
-  by_contra hall; push Not at hall; apply hM; ext i j
-  simpa [Matrix.mulVec_single_one] using congrFun (hall (Pi.single j 1)) i
-
-/-- If \(A B = 0\), then \(\operatorname{rank}(A) + \operatorname{rank}(B) \le D\). -/
-lemma rank_add_le_of_mul_eq_zero {A B : Mat} (h : A * B = 0) :
-    A.rank + B.rank ≤ D := by
-  have hle : LinearMap.range B.mulVecLin ≤ LinearMap.ker A.mulVecLin := by
-    rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
-      Matrix.mulVec_mulVec, h, Matrix.zero_mulVec]
-  have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  have hB : B.rank ≤ Module.finrank ℂ (LinearMap.ker A.mulVecLin) := by
-    simpa only [Matrix.finrank_range_mulVecLin] using Submodule.finrank_mono hle
-  rw [← Matrix.finrank_range_mulVecLin A]
-  omega
-
 /-- The complementary idempotent \(1 - P\) has rank \(D - \operatorname{rank}(P)\). -/
 lemma rank_one_sub_idem {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
     (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
-  have hrange : LinearMap.range (1 - P).mulVecLin = LinearMap.ker P.mulVecLin := by
-    ext v; exact ⟨by rintro ⟨w, rfl⟩; simp [mulVec_sub, mulVec_mulVec, hPidem],
-      fun hv ↦ ⟨v, by simp [show P *ᵥ v = 0 from hv]⟩⟩
-  have hrn := LinearMap.finrank_range_add_finrank_ker P.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin] at hrn
-  rw [← Matrix.finrank_range_mulVecLin (1 - P), ← Matrix.finrank_range_mulVecLin P, hrange]
+  have h := Matrix.rank_add_rank_one_sub hPidem
+  rw [Fintype.card_fin] at h
   omega
 
 /-- Rank-nullity for a linear map restricted to a finite-dimensional complex submodule. -/

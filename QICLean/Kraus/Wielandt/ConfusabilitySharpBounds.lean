@@ -317,7 +317,7 @@ theorem exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three {ι : Type*} [Finty
   have hBne : B ≠ 0 := fun h0 ↦ hBne_sub (Subtype.ext h0)
   have hBZ : B * Z = 0 := hBker
   have hBrank : B.rank ≤ D - 3 := by
-    have hsum := rank_add_le_of_mul_eq_zero hBZ; omega
+    have hsum := rank_add_rank_le_card_of_mul_eq_zero hBZ; rw [Fintype.card_fin] at hsum; omega
   exact ⟨B, hB, hBne, hBZ, hBrank⟩
 
 /-- **High-Kraus-rank (\(r \ge 2D + 3\)) rank-three right-annihilator extraction (without trace

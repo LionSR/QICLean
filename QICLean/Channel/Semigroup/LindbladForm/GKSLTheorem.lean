@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Semigroup.LindbladForm.EulerStep
+import QICLean.Channel.Semigroup.LindbladForm.ConditionalPositivity
 import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 
 /-!

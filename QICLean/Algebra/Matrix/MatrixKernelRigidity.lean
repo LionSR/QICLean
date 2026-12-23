@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 # Matrix kernel rigidity
 
 This file collects matrix-algebra consequences of a kernel being invariant under every
-endomorphism, together with two elementary invertibility criteria for complex matrices.
+endomorphism, together with two facts about congruence by an invertible matrix.
 
 ## Main results
 
@@ -22,8 +22,6 @@ endomorphism, together with two elementary invertibility criteria for complex ma
 - `Matrix.span_range_gauge_eq_top`: an invertible similarity preserves the span of a family.
 - `Matrix.ungauge_scalar_of_conjugated_scalar`: an invertible congruence can be cancelled
   from a scalar matrix identity.
-- `Matrix.isUnit_det_of_self_mul_conjTranspose_scalar`: a nonzero scalar Gram identity
-  makes the matrix determinant a unit.
 -/
 
 open scoped Matrix
@@ -160,21 +158,5 @@ theorem ungauge_scalar_of_conjugated_scalar
       simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
     _ = c • (1 : Matrix (Fin n) (Fin n) ℂ) := by
       simp only [Matrix.mul_assoc, hS_inv_mul, hSh_mul_inv, mul_one]
-
-/-- A scalar identity `X * Xᴴ = c I` with `c ≠ 0` yields invertibility of `X`. -/
-theorem isUnit_det_of_self_mul_conjTranspose_scalar [NeZero n]
-    (X : Matrix (Fin n) (Fin n) ℂ) {c : ℂ}
-    (hc : c ≠ 0)
-    (hXXh : X * Xᴴ = c • (1 : Matrix (Fin n) (Fin n) ℂ)) :
-    IsUnit X.det := by
-  have hX_right_inv : X * (c⁻¹ • Xᴴ) = 1 := by
-    calc
-      X * (c⁻¹ • Xᴴ) = c⁻¹ • (X * Xᴴ) := by
-        simp only [Matrix.mul_smul]
-      _ = c⁻¹ • (c • (1 : Matrix (Fin n) (Fin n) ℂ)) := by
-        rw [hXXh]
-      _ = 1 := by
-        simp only [smul_smul, inv_mul_cancel₀ hc, one_smul]
-  exact Matrix.isUnit_det_of_right_inverse hX_right_inv
 
 end Matrix

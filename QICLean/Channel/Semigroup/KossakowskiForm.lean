@@ -57,27 +57,13 @@ theorem finrank_tracelessMatrixSubspace :
   · subst D
     simpa using
       (Module.finrank_eq_zero_of_subsingleton ℂ (tracelessMatrixSubspace 0))
-  · let _ : NeZero D := ⟨hD⟩
-    let τ := Matrix.traceLinearMap (Fin D) ℂ ℂ
-    have hfin_mat : Module.finrank ℂ (Matrix (Fin D) (Fin D) ℂ) = D * D := by
-      simp [Module.finrank_matrix, Fintype.card_fin]
-    have hD_ne : (D : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hD
-    have htrI : τ (1 : Matrix (Fin D) (Fin D) ℂ) = (D : ℂ) := by
-      change Matrix.trace (1 : Matrix (Fin D) (Fin D) ℂ) = _
-      simp [Matrix.trace_one, Fintype.card_fin]
-    have h_rn := τ.finrank_range_add_finrank_ker
-    rw [hfin_mat] at h_rn
-    have h_range : Module.finrank ℂ (LinearMap.range τ) = 1 := by
-      have hrange_top : LinearMap.range τ = ⊤ := by
-        rw [LinearMap.range_eq_top]
-        intro c
-        refine ⟨(c / (D : ℂ)) • (1 : Matrix (Fin D) (Fin D) ℂ), ?_⟩
-        rw [map_smul, htrI, smul_eq_mul, div_mul_cancel₀ c hD_ne]
-      rw [hrange_top, finrank_top]
-      exact Module.finrank_self ℂ
-    rw [h_range] at h_rn
-    change Module.finrank ℂ (LinearMap.ker τ) = D ^ 2 - 1
-    simp only [Nat.pow_two]
+  · have hsurj : Function.Surjective (Matrix.traceLinearMap (Fin D) ℂ ℂ) :=
+      LinearMap.surjective fun h ↦ hD (by
+        simpa using LinearMap.congr_fun h (1 : Matrix (Fin D) (Fin D) ℂ))
+    have hrn := (Matrix.traceLinearMap (Fin D) ℂ ℂ).finrank_range_add_finrank_ker
+    rw [LinearMap.range_eq_top.2 hsurj, finrank_top, Module.finrank_self, Module.finrank_matrix,
+      Module.finrank_self, Fintype.card_fin, mul_one, ← sq] at hrn
+    change Module.finrank ℂ (LinearMap.ker (Matrix.traceLinearMap (Fin D) ℂ ℂ)) = _
     omega
 
 /-- The **Kossakowski form** of a generator (Wolf Equation 7.23):
@@ -223,12 +209,7 @@ theorem TracelessBasisKossakowskiForm.sqrtLindbladForm_hasTracelessKraus
 theorem TracelessBasisKossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt
     (K : TracelessBasisKossakowskiForm D) :
     K.C = (CFC.sqrt K.C)ᴴ * CFC.sqrt K.C := by
-  have hC_nonneg : 0 ≤ K.C :=
-    Matrix.nonneg_iff_posSemidef.mpr K.C_posSemidef
-  have hsqrt_psd : (CFC.sqrt K.C).PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg K.C)
-  rw [hsqrt_psd.isHermitian.eq]
-  simpa using (CFC.sqrt_mul_sqrt_self K.C hC_nonneg).symm
+  rw [Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self K.C K.C_posSemidef.nonneg]
 
 /-! ### Auxiliary lemmas for Kossakowski ↔ Lindblad conversion -/
 
@@ -319,15 +300,8 @@ theorem KossakowskiForm.toLinearMap_eq_lindblad_of_factor
 the same generator. -/
 theorem TracelessBasisKossakowskiForm.toLinearMap_eq_sqrtLindbladForm
     (K : TracelessBasisKossakowskiForm D) :
-    K.toLinearMap = K.sqrtLindbladForm.toLinearMap := by
-  let B : Matrix (Fin (D ^ 2 - 1)) (Fin (D ^ 2 - 1)) ℂ := CFC.sqrt K.C
-  have hB : K.C = Bᴴ * B := by
-    exact K.C_eq_conjTranspose_sqrt_mul_sqrt
-  change K.toKossakowskiForm.toLinearMap =
-    (LindbladForm.mk (D ^ 2 - 1) K.toKossakowskiForm.H
-      (fun j ↦ ∑ k, B j k • K.toKossakowskiForm.F k)
-      K.toKossakowskiForm.H_hermitian).toLinearMap
-  exact K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor B hB
+    K.toLinearMap = K.sqrtLindbladForm.toLinearMap :=
+  K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor _ K.C_eq_conjTranspose_sqrt_mul_sqrt
 
 /-- The Kossakowski form is equivalent to the Lindblad form:
 diagonalizing `C = M†M` converts between the two.
@@ -337,43 +311,14 @@ theorem kossakowski_iff_lindblad
     (∃ K : KossakowskiForm D, L = K.toLinearMap) ↔
     (∃ F : LindbladForm D, L = F.toLinearMap) := by
   constructor
-  · -- Forward: Kossakowski → Lindblad via `C = Bᴴ * B`
-    rintro ⟨KF, hKF⟩
-    let B : Matrix (Fin KF.n) (Fin KF.n) ℂ := CFC.sqrt KF.C
-    have hB : KF.C = Bᴴ * B := by
-      have hC_nonneg : 0 ≤ KF.C :=
-        Matrix.nonneg_iff_posSemidef.mpr KF.C_posSemidef
-      have hsqrt_psd : (CFC.sqrt KF.C).PosSemidef :=
-        Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg KF.C)
-      change KF.C = (CFC.sqrt KF.C)ᴴ * CFC.sqrt KF.C
-      rw [hsqrt_psd.isHermitian.eq]
-      simpa using (CFC.sqrt_mul_sqrt_self KF.C hC_nonneg).symm
-    -- Define Lindblad operators: `Lⱼ = Σₖ B_{jk} • Fₖ`
-    refine ⟨⟨KF.n, KF.H, fun j => ∑ k, B j k • KF.F k, KF.H_hermitian⟩, ?_⟩
-    rw [hKF]
-    exact KF.toLinearMap_eq_lindblad_of_factor B hB
-  · -- Backward: Lindblad → Kossakowski (set C = 𝟙, F_k = L_k)
-    rintro ⟨F, hF⟩
-    refine ⟨⟨F.r, F.H, F.L, 1, F.H_hermitian,
-      Matrix.PosSemidef.one⟩, ?_⟩
-    rw [hF]
-    -- Show LindbladForm.toLinearMap = KossakowskiForm.toLinearMap
-    ext1 ρ
-    simp only [LindbladForm.toLinearMap, KossakowskiForm.toLinearMap,
-      LinearMap.coe_mk, AddHom.coe_mk]
-    -- Hamiltonian parts are identical
-    congr 1
-    -- Dissipative: convert dissipator to Kossakowski comm form
-    simp_rw [dissipator_eq_half_kossakowski]
-    -- LHS: Σ_j (1/2)•(comm terms for j,j)
-    -- RHS: (1/2)•Σ_k Σ_l (𝟙 l k)•(comm terms for k,l)
-    rw [← Finset.smul_sum]
-    congr 1
-    -- Collapse inner sum with identity matrix
-    apply Finset.sum_congr rfl
-    intro k _
-    symm
-    simp [kossakowskiTerm, Matrix.one_apply, Finset.sum_add_distrib]
+  · rintro ⟨K, rfl⟩
+    exact ⟨_, K.toLinearMap_eq_lindblad_of_factor (CFC.sqrt K.C)
+      (by rw [Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self K.C K.C_posSemidef.nonneg])⟩
+  · rintro ⟨F, rfl⟩
+    refine ⟨⟨F.r, F.H, F.L, 1, F.H_hermitian, Matrix.PosSemidef.one⟩, ?_⟩
+    rw [KossakowskiForm.toLinearMap_eq_lindblad_of_factor (r := F.r) _ 1
+      (by rw [Matrix.conjTranspose_one, Matrix.one_mul])]
+    simp [Matrix.one_apply]
 
 /-- A linear map has Wolf's basis-level Kossakowski form (Theorem 7.1,
 Equation (7.23)) if and only if it has Lindblad form (Equations (7.21)--(7.22)).
@@ -408,25 +353,10 @@ theorem tracelessBasisKossakowski_iff_lindbladForm
     let K : TracelessBasisKossakowskiForm D :=
       ⟨G'.H, b, Mᴴ * M, G'.H_hermitian,
         Matrix.posSemidef_conjTranspose_mul_self M⟩
-    refine ⟨K, ?_⟩
-    let F : LindbladForm D :=
-      ⟨G'.r, G'.H, fun j ↦ ∑ k, M j k • (b k : Matrix (Fin D) (Fin D) ℂ),
-        G'.H_hermitian⟩
-    have hF : F.toLinearMap = G'.toLinearMap := by
-      ext1 ρ
-      change Complex.I • (ρ * G'.H - G'.H * ρ) +
-          (∑ j : Fin G'.r, dissipator (F.L j) ρ) =
-        Complex.I • (ρ * G'.H - G'.H * ρ) +
-          (∑ j : Fin G'.r, dissipator (G'.L j) ρ)
-      have hL (j : Fin G'.r) : F.L j = G'.L j := (h_expand j).symm
-      simp only [hL]
-    have hfactor : K.toLinearMap = F.toLinearMap := by
-      exact K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor M rfl
-    calc
-      L = G.toLinearMap := hG
-      _ = G'.toLinearMap := hG'.symm
-      _ = F.toLinearMap := hF.symm
-      _ = K.toLinearMap := hfactor.symm
+    refine ⟨K, hG.trans (hG'.symm.trans ?_)⟩
+    refine Eq.trans ?_ (K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor M rfl).symm
+    exact congrArg (fun L' ↦ (LindbladForm.mk G'.r G'.H L' G'.H_hermitian).toLinearMap)
+      (funext h_expand)
 
 /-- **Wolf Theorem 7.1, Equation (7.23).** A linear map generates a semigroup
 of quantum channels if and only if it has a

@@ -464,8 +464,10 @@ theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_one {ι : Type*} [Fintyp
     fun Z₁ Z₂ _ _ h₁ h₂ ↦ ?_
   obtain ⟨c₁, hc₁⟩ := hV ⟨Z₁, LinearMap.BilinForm.mem_orthogonal_iff.mpr h₁⟩
   obtain ⟨c₂, hc₂⟩ := hV ⟨Z₂, LinearMap.BilinForm.mem_orthogonal_iff.mpr h₂⟩
-  rw [← congrArg Subtype.val hc₁, ← congrArg Subtype.val hc₂]
-  simp only [Submodule.coe_smul, Matrix.smul_mul, Matrix.mul_smul, smul_comm c₁ c₂]
+  have h₁ : c₁ • (V : Mat) = Z₁ := congrArg Subtype.val hc₁
+  have h₂ : c₂ • (V : Mat) = Z₂ := congrArg Subtype.val hc₂
+  rw [← h₁, ← h₂]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_comm c₁ c₂]
 
 /-! ### Rectangular two-sided multiplication and rank-nullity -/
 

@@ -73,70 +73,20 @@ theorem exists_equivalent_rank_le_finrank
     have hval := congrArg Subtype.val hrepr
     simp only [Submodule.coe_sum, Submodule.coe_smul] at hval
     exact hval
-  have hC_psd : (αᴴ * α).PosSemidef :=
-    Matrix.posSemidef_conjTranspose_mul_self α
-  set B := CFC.sqrt (αᴴ * α)
-  have hC_factor : (αᴴ * α) = Bᴴ * B := by
-    have hB_psd := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (αᴴ * α))
-    rw [hB_psd.isHermitian.eq]
-    simpa using
-      (CFC.sqrt_mul_sqrt_self _ (Matrix.nonneg_iff_posSemidef.mpr hC_psd)).symm
-  let L' : Fin m → Mat := fun i => ∑ k : Fin m, B i k • (e k : Mat)
-  refine ⟨⟨m, G.H, L', G.H_hermitian⟩, ?_, le_refl m⟩
-  let f : Fin m → Mat := fun k => (e k : Mat)
-  have hsum_expand : ∀ N : Mat,
-      ∑ j : Fin G.r, G.L j * N * (G.L j)ᴴ =
-      ∑ j : Fin G.r, (∑ k, α j k • f k) * N * (∑ k, α j k • f k)ᴴ := by
-    intro N
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hL_expand j]
-  have hadj_expand :
-      ∑ j : Fin G.r, (G.L j)ᴴ * G.L j =
-      ∑ j : Fin G.r, (∑ k, α j k • f k)ᴴ * (∑ k, α j k • f k) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hL_expand j]
-  have hcp_eq : ∀ N : Mat,
-      ∑ j : Fin G.r, G.L j * N * (G.L j)ᴴ =
-      ∑ i : Fin m, L' i * N * (L' i)ᴴ := by
-    intro N
-    rw [hsum_expand N, kraus_sum_eq_double_sum α f N]
-    rw [show (∑ i : Fin m, L' i * N * (L' i)ᴴ) =
-      ∑ k, ∑ l, (Bᴴ * B) l k • (f k * N * (f l)ᴴ) from
-        kraus_sum_eq_double_sum B f N]
-    rw [hC_factor]
-  have hadj_eq :
-      ∑ j : Fin G.r, (G.L j)ᴴ * G.L j =
-      ∑ i : Fin m, (L' i)ᴴ * L' i := by
-    rw [hadj_expand, adj_kraus_sum_eq_double_sum α f]
-    rw [show (∑ i : Fin m, (L' i)ᴴ * L' i) =
-      ∑ l, ∑ k, (Bᴴ * B) l k • ((f l)ᴴ * f k) from
-        adj_kraus_sum_eq_double_sum B f]
-    rw [hC_factor]
-  ext1 ρ
-  simp only [LindbladForm.toLinearMap, LinearMap.coe_mk, AddHom.coe_mk]
-  congr 1
-  simp only [dissipator]
-  simp_rw [Finset.sum_sub_distrib]
-  congr 1
-  · congr 1
-    · exact (hcp_eq ρ).symm
-    · rw [← Finset.smul_sum, ← Finset.smul_sum,
-          ← Finset.sum_mul, ← Finset.sum_mul, hadj_eq]
-  · rw [← Finset.smul_sum, ← Finset.smul_sum,
-        ← Finset.mul_sum, ← Finset.mul_sum, hadj_eq]
+  let K : KossakowskiForm D := ⟨m, G.H, fun k ↦ (e k : Mat), αᴴ * α, G.H_hermitian,
+    Matrix.posSemidef_conjTranspose_mul_self α⟩
+  have hC : K.C = (CFC.sqrt K.C)ᴴ * CFC.sqrt K.C := by
+    rw [Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self K.C K.C_posSemidef.nonneg]
+  refine ⟨_, (K.toLinearMap_eq_lindblad_of_factor _ hC).symm.trans
+    ((K.toLinearMap_eq_lindblad_of_factor α rfl).trans ?_), le_refl m⟩
+  exact congrArg (fun L' ↦ (LindbladForm.mk G.r G.H L' G.H_hermitian).toLinearMap)
+    (funext hL_expand).symm
 
 /-- The span of a family of `F.r` Lindblad operators has dimension at most
 `F.r`. -/
 theorem finrank_lindbladSpan_le_rank (F : LindbladForm D) :
-    Module.finrank ℂ (lindbladSpan F) ≤ F.r := by
-  calc
-    Module.finrank ℂ (lindbladSpan F) ≤
-        (Set.range F.L).toFinset.card := finrank_span_le_card (Set.range F.L)
-    _ = Fintype.card (Set.range F.L) := Set.toFinset_card _
-    _ ≤ Fintype.card (Fin F.r) := Fintype.card_range_le F.L
-    _ = F.r := Fintype.card_fin F.r
+    Module.finrank ℂ (lindbladSpan F) ≤ F.r :=
+  (finrank_range_le_card F.L).trans_eq (Fintype.card_fin F.r)
 
 /-- Every member of a zero-padded Lindblad family belongs to the span of the
 original family. -/

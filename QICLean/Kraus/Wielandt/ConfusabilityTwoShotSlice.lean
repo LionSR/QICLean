@@ -539,8 +539,10 @@ theorem not_hasKShotZeroErrorBit_two_of_le_nine_of_exists_rank_eq_two (hD : D �
     obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
     obtain ⟨hAX, _, hAY, _⟩ :=
       mul_eq_zero_of_twoShot_ortho_of_rank_le_two K hPI hXne hYne horth hA (by omega)
-    have hXle7 : X.rank ≤ 7 := by have := rank_add_le_of_mul_eq_zero hAX; omega
-    have hYle7 : Y.rank ≤ 7 := by have := rank_add_le_of_mul_eq_zero hAY; omega
+    have hXle7 : X.rank ≤ 7 := by
+      have := rank_add_rank_le_card_of_mul_eq_zero hAX; rw [Fintype.card_fin] at this; omega
+    have hYle7 : Y.rank ≤ 7 := by
+      have := rank_add_rank_le_card_of_mul_eq_zero hAY; rw [Fintype.card_fin] at this; omega
     obtain ⟨_, _, _, _, hsum14, _⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
     exact not_twoShot_ortho_of_rank_six_or_seven_seven (by omega) K hPI horth
       (Or.inr (Or.inr ⟨by omega, by omega⟩))

@@ -248,7 +248,9 @@ import QICLean.Analysis.CyclicInequality.Recursion
 import QICLean.Analysis.CyclicInequality.SingularBoundary
 import QICLean.Analysis.CyclicInequality.TwoMaxima
 import QICLean.Analysis.CyclicInequality.Yamagami
+import QICLean.Analysis.Exponential.ContinuousSemigroup
 import QICLean.Analysis.Exponential.ExpConjugation
+import QICLean.Analysis.Exponential.ExponentialSeries
 import QICLean.Analysis.Exponential.HermitianDilation
 import QICLean.Analysis.Exponential.HermitianProductFormula
 import QICLean.Analysis.Exponential.HermitianUnitaryPath
@@ -988,7 +990,7 @@ import QICLean.Channel.Semigroup.KossakowskiForm
 import QICLean.Channel.Semigroup.KossakowskiRank
 import QICLean.Channel.Semigroup.LindbladForm
 import QICLean.Channel.Semigroup.LindbladForm.Basic
-import QICLean.Channel.Semigroup.LindbladForm.EulerStep
+import QICLean.Channel.Semigroup.LindbladForm.ConditionalPositivity
 import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 import QICLean.Channel.Semigroup.LindbladForm.Uniqueness
@@ -996,8 +998,6 @@ import QICLean.Channel.Semigroup.LiouvillianKernel
 import QICLean.Channel.Semigroup.Perturbation
 import QICLean.Channel.Semigroup.Primitivity
 import QICLean.Channel.Semigroup.Primitivity.Basic
-import QICLean.Channel.Semigroup.Primitivity.Helpers
-import QICLean.Channel.Semigroup.Primitivity.IrreducibleAnalysis
 import QICLean.Channel.Semigroup.Primitivity.MainTheorem
 import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
 import QICLean.Channel.Semigroup.ReducibleQDS
