@@ -1256,6 +1256,7 @@ public import QICLean.Circuit.Protocol.ContractionWordDilation
 public import QICLean.Circuit.Protocol.GHZ
 public import QICLean.Circuit.Protocol.PolylogEvolution
 public import QICLean.Circuit.Protocol.PowerSeriesWord
+public import QICLean.Circuit.Protocol.ProductFormulaEvolution
 public import QICLean.Circuit.Protocol.QCccLightConeSeparation
 public import QICLean.Circuit.Protocol.QubitAncillas
 public import QICLean.Circuit.Protocol.SegmentSimulation
@@ -1648,6 +1649,7 @@ public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
 public import QICLean.ManyBody.Hamiltonian.HermitianPart
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.AdiabaticPath
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.ParentTerm
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.Truncation
@@ -2056,6 +2058,7 @@ public import QICLean.Spectral.Adiabatic.CongruenceGap
 public import QICLean.Spectral.Adiabatic.Expansion
 public import QICLean.Spectral.Adiabatic.GapBound
 public import QICLean.Spectral.Adiabatic.Gevrey
+public import QICLean.Spectral.Adiabatic.NearGround
 public import QICLean.Spectral.Adiabatic.Sequential
 public import QICLean.Spectral.Adiabatic.SpectralBand
 public import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension

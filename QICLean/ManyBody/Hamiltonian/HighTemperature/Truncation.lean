@@ -82,6 +82,49 @@ theorem card_connected_cluster_le {Δ : ℕ} (hΔ : ∀ v, (graph T B).degree v 
   exact mem_coe.mpr (mem_filter.mpr ⟨mem_univ _, mem_insert_self _ _,
     by rw [card_cluster, h1], h2⟩)
 
+/-- The pairs of a projection `P_μ` and a set `Ω` of fewer than `r` terms which is connected
+together with `μ`. -/
+noncomputable def clusters (T : κ → Finset V) (B : M → Finset V) (r : ℕ) :
+    Finset (M × Finset κ) :=
+  open Classical in
+  univ.filter fun z ↦ #z.2 < r ∧ ((graph T B).induce (cluster z.1 z.2 : Set (κ ⊕ M))).Connected
+
+omit [Fintype V] in
+theorem mem_clusters {r : ℕ} {z : M × Finset κ} : z ∈ clusters T B r ↔
+    #z.2 < r ∧ ((graph T B).induce (cluster z.1 z.2 : Set (κ ⊕ M))).Connected := by
+  simp [clusters]
+
+omit [Fintype V] in
+/-- The number of connected clusters of fewer than `r` terms. -/
+theorem card_clusters_le {Δ : ℕ} (hΔ : ∀ v, (graph T B).degree v ≤ Δ) (r : ℕ) :
+    #(clusters T B r) ≤ Fintype.card M * ∑ m ∈ range r, (Δ ^ 2) ^ m := by
+  classical
+  have h2 : clusters T B r ⊆ univ.biUnion fun μ : M ↦ (range r).biUnion fun m ↦
+      ({Ω : Finset κ | #Ω = m ∧ ((graph T B).induce (cluster μ Ω : Set (κ ⊕ M))).Connected} :
+        Finset (Finset κ)).map (Function.Embedding.sectR μ _) := by
+    intro z hz
+    obtain ⟨h3, h4⟩ := mem_clusters.mp hz
+    simp only [mem_biUnion, mem_univ, true_and, mem_range, mem_map, mem_filter]
+    exact ⟨z.1, #z.2, h3, z.2, ⟨rfl, h4⟩, rfl⟩
+  calc _ ≤ ∑ _μ : M, ∑ m ∈ range r, (Δ ^ 2) ^ m := by
+        refine (card_le_card h2).trans (card_biUnion_le.trans (sum_le_sum fun μ _ ↦
+          card_biUnion_le.trans (sum_le_sum fun m _ ↦ ?_)))
+        rw [card_map]
+        exact card_connected_cluster_le hΔ μ m
+    _ = _ := by rw [sum_const, card_univ, smul_eq_mul]
+
+/-- The truncated parent Hamiltonian is the sum over the connected clusters. -/
+theorem sum_clusters (r : ℕ) :
+    ∑ z ∈ clusters T B r, mobius (partialTerm Φ P t z.1) z.2 = truncatedHamiltonian Φ P t r := by
+  classical
+  have h2 : ∑ z ∈ clusters T B r, mobius (partialTerm Φ P t z.1) z.2 =
+      ∑ z : M × Finset κ with #z.2 < r, mobius (partialTerm Φ P t z.1) z.2 := by
+    refine sum_subset (fun z hz ↦ mem_filter.mpr ⟨mem_univ _, (mem_clusters.mp hz).1⟩)
+      fun z hz hz' ↦ mobius_partialTerm_eq_zero Φ P t z.1 z.2 fun hc ↦ hz' ?_
+    exact mem_clusters.mpr ⟨(mem_filter.mp hz).2, hc⟩
+  rw [h2, truncatedHamiltonian, sum_filter, Fintype.sum_prod_type]
+  exact sum_congr rfl fun μ _ ↦ by rw [truncatedTerm, sum_filter]
+
 section Bounds
 
 variable {Φ P t} (hΦ : ∀ k, ‖Φ.term k‖ ≤ 1) (hP : ∀ μ, ‖P.term μ‖ ≤ 1) (ht : 0 ≤ t)
@@ -210,22 +253,11 @@ theorem exists_log_local_approximation (Δ a : ℕ) : ∃ C p : ℕ,
       rw [hl', pow_succ]; omega
   have hlN : l ≤ N := Nat.clog_le_of_le_pow Nat.lt_two_pow_self.le
   set r := (a + 1) * l + 1 with hr
-  let Z : Finset (M × Finset κ) := univ.filter fun z ↦ #z.2 < r ∧
-    ((graph T B).induce (cluster z.1 z.2 : Set (κ ⊕ M))).Connected
+  set Z := clusters T B r
   refine ⟨Z, fun z ↦ mobius (partialTerm Φ P t z.1) z.2, ?_, fun z hz ↦ ⟨?_, ?_⟩, ?_⟩
   · -- the number of terms
-    have h1 : #Z ≤ ∑ _μ : M, ∑ m ∈ range r, (Δ ^ 2) ^ m := by
-      have h2 : Z ⊆ univ.biUnion fun μ : M ↦ (range r).biUnion fun m ↦
-          ({Ω : Finset κ | #Ω = m ∧ ((graph T B).induce (cluster μ Ω : Set (κ ⊕ M))).Connected} :
-            Finset (Finset κ)).map (Function.Embedding.sectR μ _) := by
-        intro z hz
-        obtain ⟨h3, h4⟩ := (mem_filter.mp hz).2
-        simp only [mem_biUnion, mem_univ, true_and, mem_range, mem_map, mem_filter]
-        exact ⟨z.1, #z.2, h3, z.2, ⟨rfl, h4⟩, rfl⟩
-      refine (card_le_card h2).trans (card_biUnion_le.trans (sum_le_sum fun μ _ ↦
-        card_biUnion_le.trans (sum_le_sum fun m _ ↦ ?_)))
-      rw [card_map]
-      exact card_connected_cluster_le hΔ μ m
+    have h1 : #Z ≤ ∑ _μ : M, ∑ m ∈ range r, (Δ ^ 2) ^ m :=
+      (card_clusters_le hΔ r).trans_eq (by rw [sum_const, card_univ, smul_eq_mul])
     have h3 : ∀ m ∈ range r, (Δ ^ 2) ^ m ≤ (2 ^ j) ^ ((a + 1) * l) := by
       intro m hm
       have h4 : Δ ^ 2 ≤ 2 ^ j := (Nat.le_succ _).trans (Nat.le_pow_clog one_lt_two _)
@@ -247,18 +279,10 @@ theorem exists_log_local_approximation (Δ a : ℕ) : ∃ C p : ℕ,
           gcongr
           exact Nat.le_mul_of_pos_left _ (by positivity)
       _ = _ := by ring
-  · exact Nat.lt_succ_iff.mp (mem_filter.mp hz).2.1
+  · exact Nat.lt_succ_iff.mp (mem_clusters.mp hz).1
   · exact mobius_partialTerm_mem Φ P t z.1 z.2
   · -- the error
-    have h1 : ∑ z ∈ Z, mobius (partialTerm Φ P t z.1) z.2 = truncatedHamiltonian Φ P t r := by
-      have h2 : ∑ z ∈ Z, mobius (partialTerm Φ P t z.1) z.2 =
-          ∑ z : M × Finset κ with #z.2 < r, mobius (partialTerm Φ P t z.1) z.2 := by
-        refine sum_subset (fun z hz ↦ mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hz).2.1⟩)
-          fun z hz hz' ↦ mobius_partialTerm_eq_zero Φ P t z.1 z.2 fun hc ↦ hz' ?_
-        exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hz).2, hc⟩
-      rw [h2, truncatedHamiltonian, sum_filter, Fintype.sum_prod_type]
-      exact sum_congr rfl fun μ _ ↦ by rw [truncatedTerm, sum_filter]
-    rw [h1]
+    rw [sum_clusters]
     refine (norm_parentHamiltonian_sub_truncated_le hΦ hP ht hΔ (by linarith) r).trans ?_
     set y := (Δ : ℝ) ^ 2 * (Real.exp (4 * t) - 1)
     have hy0 : 0 ≤ y := mul_nonneg (by positivity)

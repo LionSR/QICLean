@@ -530,6 +530,26 @@ theorem bound_le (h : BandPath H H₁ H₂ a b S g) (hτ : 0 < τ) {s : ℝ} (hs
     (h.boundary_le hs)) (intervalIntegral.integral_mono_on hs.1 hint hint' fun t ht ↦
       h.density_le ⟨ht.1, ht.2.trans hs.2⟩)) (one_div_pos.mpr hτ).le
 
+/-- A vector which starts in the range of `P(0)` is mapped to the range of `P(s)` up to the norm of
+`P_τ(s) - P(s)`. -/
+theorem norm_complement_apply_le (h : BandPath H H₁ H₂ a b S g)
+    (hU0 : U 0 = 1) (hU : ∀ s ∈ J, HasDerivWithinAt U (-(Complex.I * τ) • (H s * U s)) J s)
+    {s : ℝ} (hs : s ∈ J) {ψ : E} (hψ : proj H a b 0 ψ = ψ) :
+    ‖(1 - proj H a b s) (U s ψ)‖ ≤ ‖U s * proj H a b 0 * star (U s) - proj H a b s‖ * ‖ψ‖ := by
+  have hUu := propagator_unitary (fun t ht ↦ (h.band t ht).selfAdjoint) hU hU0 hs
+  have h3 : (1 - proj H a b s) (U s ψ) =
+      (U s * proj H a b 0 * star (U s) - proj H a b s) (U s ψ) := by
+    have h4 : (U s * proj H a b 0 * star (U s)) (U s ψ) = U s ψ := by
+      have := congrArg (fun T : E →L[ℂ] E ↦ U s (proj H a b 0 (T ψ))) hUu
+      refine this.trans ?_
+      change U s (proj H a b 0 ψ) = _
+      rw [hψ]
+    rw [sub_apply, sub_apply, h4]
+    rfl
+  rw [h3]
+  refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+  rw [star_mul_self_apply_norm hUu]
+
 /-- **The transition probability** (arXiv:quant-ph/0603175, Theorem 3): a unit vector `ψ` in the
 range of `P(0)` is found outside the range of `P(s)` with probability at most the square of any
 bound for `P_τ(s) - P(s)`. -/
@@ -539,28 +559,16 @@ theorem transition_le (h : BandPath H H₁ H₂ a b S g)
     {ψ : E} (hψ : proj H a b 0 ψ = ψ) (hψ1 : ‖ψ‖ = 1) :
     ‖(inner ℂ (U s ψ) ((1 - proj H a b s) (U s ψ)) : ℂ)‖ ≤ c ^ 2 := by
   have hQ := (h.isStarProjection hs).one_sub
-  have hUu := propagator_unitary (fun t ht ↦ (h.band t ht).selfAdjoint) hU hU0 hs
-  set Q := 1 - proj H a b s with hQd
-  set P := proj H a b s
+  have h5 := h.norm_complement_apply_le hU0 hU hs hψ
+  rw [hψ1, mul_one] at h5
+  set Q := 1 - proj H a b s
   have h1 : (inner ℂ (U s ψ) (Q (U s ψ)) : ℂ) = inner ℂ (Q (U s ψ)) (Q (U s ψ)) := by
     conv_rhs => rw [← ContinuousLinearMap.adjoint_inner_right]
     have h2 : star Q * Q = Q := by rw [hQ.isSelfAdjoint.star_eq, hQ.isIdempotentElem]
     exact congrArg (fun T : E →L[ℂ] E ↦ (inner ℂ (U s ψ) (T (U s ψ)) : ℂ)) h2.symm
-  have h3 : Q (U s ψ) = (U s * proj H a b 0 * star (U s) - P) (U s ψ) := by
-    have h4 : (U s * proj H a b 0 * star (U s)) (U s ψ) = U s ψ := by
-      have := congrArg (fun T : E →L[ℂ] E ↦ U s (proj H a b 0 (T ψ))) hUu
-      refine this.trans ?_
-      change U s (proj H a b 0 ψ) = _
-      rw [hψ]
-    rw [hQd, sub_apply, sub_apply, h4]
-    rfl
-  have h5 : ‖Q (U s ψ)‖ ≤ c := by
-    rw [h3]
-    refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-    rwa [star_mul_self_apply_norm hUu, hψ1, mul_one]
   rw [h1, inner_self_eq_norm_sq_to_K]
   simp only [norm_pow, Complex.coe_algebraMap, Complex.norm_real, norm_norm]
-  exact pow_le_pow_left₀ (norm_nonneg _) h5 2
+  exact pow_le_pow_left₀ (norm_nonneg _) (h5.trans hc) 2
 
 /-- **The first adiabatic theorem** (arXiv:quant-ph/0603175, Theorem 1): `P_τ(s) - P(s)` is of order
 `1/τ`, uniformly on the interval, for every number and separation of the points of the band. -/
