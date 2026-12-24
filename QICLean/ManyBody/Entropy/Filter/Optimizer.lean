@@ -165,6 +165,22 @@ section Max
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
 
+/-- A filter `K` on a region `D` is *clipped with weight `a`* relative to the vector `ψ` when it
+commutes with the regional state `ρ_{ψ,D}` and, in a common eigenbasis `K = W diag(l) W*`,
+`ρ_{ψ,D} = W diag(q) W*`, has positive eigenvalues with
+`|log l_i - log l_k| ≤ (a/2) |log q_i - log q_k|` whenever `q_i, q_k > 0`.
+Area-law manuscript, `02-initial.tex`, lines 383–405, `eq:initial-filter-clipping`. -/
+def IsClippedFilter (ψ : EuclideanSpace ℂ (∀ v, Fin (n v))) (D : Finset V) (a : ℝ)
+    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : Prop :=
+  K * ManyBody.regionState ψ D = ManyBody.regionState ψ D * K ∧
+    ∃ (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
+      (l q : ManyBody.RegionConfig (fun v ↦ Fin (n v)) D → ℝ),
+      Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
+      ManyBody.regionState ψ D = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
+      ∀ i k, 0 < q i → 0 < q k →
+        |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)|
 
 /-- **Stationary filters are clipped.** Let a feasible filter `K` on a region `D` maximize
 the output norm `‖A (K ⊗ 1) C w‖` among feasible filters, where `A` is a descending chain for
@@ -185,17 +201,7 @@ theorem exists_clipped_of_max_feasible {D : Finset V}
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) outer)
     (hsub : ∀ p ∈ outer, D ⊆ p.1)
     (hψ : toEuclideanLin (liftProd outer * ManyBody.place D K * C) w ≠ 0) :
-    K * ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D =
-        ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D * K ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
-          (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D =
-          W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)| := by
+    IsClippedFilter (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D a K := by
   have hpd := hK.posDef hf
   have hcomm := commute_regionState_of_unitary_max hpd C w σ₀
     (fun U hU ↦ hmax _ (hK.conj hU)) hchain hsub

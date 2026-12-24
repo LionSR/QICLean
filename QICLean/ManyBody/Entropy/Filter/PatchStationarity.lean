@@ -61,7 +61,7 @@ OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, Sep
 2026, `03-patches.tex`, lines 130–205: `eq:patch-stationarity-commutation`,
 `eq:patch-trace-stripping`, `eq:patch-simplex-derivative`, `eq:patch-kkt`,
 `eq:patch-clipped-eigenvalues`; source commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-This closes the continuation recorded in
+The comparison of the two forms of the conditions is in
 `docs/paper-gaps/oai26_peps_patch_stationarity_gap.tex`.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.

@@ -156,11 +156,6 @@ theorem eq_glueConfig_iff (x : (v : {v // v ∈ B}) → Fin (n v)) (a : ManyBody
     by_cases h : v.val ∈ D <;> simp [ManyBody.glueConfig, ManyBody.innerPart, ManyBody.outerPart, h]
 
 omit [Fintype V] in
-@[simp] theorem innerPart_glueConfig (a : ManyBody.InnerConfig n B D)
-    (q : ManyBody.OuterConfig n B D) : ManyBody.innerPart (ManyBody.glueConfig a q) = a :=
-  (((ManyBody.eq_glueConfig_iff _ a q).mp rfl).1).symm
-
-omit [Fintype V] in
 @[simp] theorem outerPart_glueConfig (a : ManyBody.InnerConfig n B D)
     (q : ManyBody.OuterConfig n B D) : ManyBody.outerPart (ManyBody.glueConfig a q) = q :=
   (((ManyBody.eq_glueConfig_iff _ a q).mp rfl).2).symm

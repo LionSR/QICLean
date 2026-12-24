@@ -90,10 +90,6 @@ theorem supDist_triangle (x y z : ℤ × ℤ) : supDist x z ≤ supDist x y + su
   simp only [supDist]
   omega
 
-/-- The sup-norm distance is invariant under a common translation. -/
-@[simp] theorem supDist_add_right (x y c : ℤ × ℤ) : supDist (x + c) (y + c) = supDist x y := by
-  simp only [supDist, Prod.fst_add, Prod.snd_add, add_sub_add_right_eq_sub]
-
 /-- The sup-norm distance is bounded by the lattice path distance. -/
 theorem supDist_le_latticeL1Distance (a b : ℤ × ℤ) : supDist a b ≤ latticeL1Distance a b := by
   simp only [supDist, latticeL1Distance]

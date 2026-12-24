@@ -197,6 +197,7 @@ theorem exists_rough_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
     (fun j l ↦ insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x)))
     (fun j l ↦ (Y j l \ X).image fun x ↦ some (some x))
     (fun j l ↦ by rw [hfam.far_eq_compl j l, Finset.union_assoc]) (fun j l ↦ by rw [hY j l])
+  rw [hroot]
   intro N
   obtain ⟨hpos, hle⟩ := hk n Z hZ hZZ K U Y hfam.disjoint_UY hfam.union_subset_later
     (fun j l ↦ Finset.disjoint_union_right.mpr ⟨hfam.disjoint_XU j l, hfam.disjoint_XY j l⟩)
@@ -205,23 +206,10 @@ theorem exists_rough_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
       obtain ⟨B, hB, hBQ⟩ := hpre.matched j l Q hQ
       exact ⟨B, Finset.mem_toList.mpr hB, hBQ⟩)
     (1 / 4) (by norm_num)
-  have hN : N ^ 2 = ‖toEuclideanLin ((List.ofFn fun l ↦ T.eval fun j ↦ Zᴴ *
-      ((replicaMetric (siteSpace β d) (a / 2) k
-        (insert (some none) ((X ∪ U j l).image fun x ↦ some (some x))))⁻¹ *
-        (replicaMetric (siteSpace β d) (a / 2) k
-          (insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x))))⁻¹ *
-        replicaMetric (siteSpace β d) (a / 2) k ((Y j l \ X).image fun x ↦ some (some x))) ^ 2 *
-        Z).prod ^ (-(1 / 4 : ℝ))) (toEuclideanLin Zᴴ (prevector β Ω d ell k))‖ ^ 2 := by
-    simp only [N, hroot]
-  refine ⟨?_, ?_⟩
-  · have hsq : 0 < N ^ 2 := hN ▸ hpos
-    have hN0 : 0 ≤ N := norm_nonneg _
-    exact lt_of_le_of_ne hN0 fun h ↦ by rw [← h] at hsq; simp at hsq
-  · rw [hN]
-    have hcoef : 8 * (1 / 4 : ℝ) * (a / 2) * (K : ℝ) * (Bsh / z + Bexc) =
-        2 * (1 / 4) * (a * K) * (2 * Bsh / z + 2 * Bexc) := by ring
-    rw [← hcoef]
-    exact hle
+  refine ⟨(norm_nonneg _).lt_of_ne' (sq_pos_iff.mp hpos), ?_⟩
+  have hcoef : 8 * (1 / 4 : ℝ) * (a / 2) * (K : ℝ) * (Bsh / z + Bexc) =
+      2 * (1 / 4) * (a * K) * (2 * Bsh / z + 2 * Bexc) := by ring
+  rwa [← hcoef]
 
 open Classical in
 /-- The sharp upper comparison `comparator:sharp-upper` (`07-comparators.tex`,
@@ -276,55 +264,44 @@ theorem exists_sharp_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
     (fun j l ↦ insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x)))
     (fun j l ↦ (Y j l \ X).image fun x ↦ some (some x))
     (fun j l ↦ by rw [hfam.far_eq_compl j l, Finset.union_assoc]) (fun j l ↦ by rw [hY j l])
+  rw [hroot]
   intro N
   obtain ⟨hpos, hle⟩ := hk n Z hZ hZZ K U Y hfam.disjoint_XU hfam.disjoint_XY
     hfam.disjoint_UY hfam.union_subset_later
     (fun j l Q hQ u hu ↦ hmom.surprisalMoment_le β j l Q (by tauto) u hu)
     T (1 / 4) (by norm_num)
-  have hN : N ^ 2 = ‖toEuclideanLin ((List.ofFn fun l ↦ T.eval fun j ↦ Zᴴ *
-      ((replicaMetric (siteSpace β d) (a / 2) k
-        (insert (some none) ((X ∪ U j l).image fun x ↦ some (some x))))⁻¹ *
-        (replicaMetric (siteSpace β d) (a / 2) k
-          (insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x))))⁻¹ *
-        replicaMetric (siteSpace β d) (a / 2) k ((Y j l \ X).image fun x ↦ some (some x))) ^ 2 *
-        Z).prod ^ (-(1 / 4 : ℝ))) (toEuclideanLin Zᴴ (prevector β Ω d ell k))‖ ^ 2 := by
-    simp only [N, hroot]
-  refine ⟨?_, ?_⟩
-  · have hsq : 0 < N ^ 2 := hN ▸ hpos
-    have hN0 : 0 ≤ N := norm_nonneg _
-    exact lt_of_le_of_ne hN0 fun h ↦ by rw [← h] at hsq; simp at hsq
-  · rw [hN]
-    refine le_trans (b := 2 * Real.log d - Real.log z +
-      2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
-        24 * (1 / 4) * K * (C₀ * B) * a ^ 2 - 2 * (1 / 4) * K * Real.log z +
-          Real.bellOverlapRemainder d c K k) hle ?_
-    have havg := mul_avg_eq a T gpost
-    have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
-    have hB0 : 0 ≤ B := zero_le_one.trans hmom.one_le
-    have h1 : 24 * (1 / 4 : ℝ) * K * (C₀ * B) * a ^ 2 ≤
-        2 * (1 / 4) * (a * K) * (C' * (a * B)) := by
-      have : 0 ≤ (K : ℝ) * B * a ^ 2 := by positivity
-      nlinarith only [hC', this]
-    have h2 : -(2 * (1 / 4 : ℝ) * K * Real.log z) ≤
-        2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
-      have heq : 2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) =
-          (1 / 2) * K * (C' * |Real.log z|) := by field_simp; ring
-      rw [heq]
-      have h3 := mul_nonneg (mul_nonneg hK0 (abs_nonneg (Real.log z))) (sub_nonneg.mpr hC'1)
-      have h4 := mul_le_mul_of_nonneg_left (neg_le_abs (Real.log z)) hK0
-      linarith
-    have hsplit : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l +
-        C' * (a * B + |Real.log z| / a)) = 2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
-          2 * (1 / 4) * (a * K) * (C' * (a * B)) +
-          2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
-      have : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l) =
-          2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) := by
-        rw [mul_assoc (2 * (1 / 4 : ℝ)), havg]
-        ring
-      rw [mul_add, this, mul_add]
-      ring
-    rw [hsplit]
+  refine ⟨(norm_nonneg _).lt_of_ne' (sq_pos_iff.mp hpos), ?_⟩
+  refine le_trans (b := 2 * Real.log d - Real.log z +
+    2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
+      24 * (1 / 4) * K * (C₀ * B) * a ^ 2 - 2 * (1 / 4) * K * Real.log z +
+        Real.bellOverlapRemainder d c K k) hle ?_
+  have havg := mul_avg_eq a T gpost
+  have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  have hB0 : 0 ≤ B := zero_le_one.trans hmom.one_le
+  have h1 : 24 * (1 / 4 : ℝ) * K * (C₀ * B) * a ^ 2 ≤
+      2 * (1 / 4) * (a * K) * (C' * (a * B)) := by
+    have : 0 ≤ (K : ℝ) * B * a ^ 2 := by positivity
+    nlinarith only [hC', this]
+  have h2 : -(2 * (1 / 4 : ℝ) * K * Real.log z) ≤
+      2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
+    have heq : 2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) =
+        (1 / 2) * K * (C' * |Real.log z|) := by field_simp; ring
+    rw [heq]
+    have h3 := mul_nonneg (mul_nonneg hK0 (abs_nonneg (Real.log z))) (sub_nonneg.mpr hC'1)
+    have h4 := mul_le_mul_of_nonneg_left (neg_le_abs (Real.log z)) hK0
     linarith
+  have hsplit : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l +
+      C' * (a * B + |Real.log z| / a)) = 2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
+        2 * (1 / 4) * (a * K) * (C' * (a * B)) +
+        2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
+    have : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l) =
+        2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) := by
+      rw [mul_assoc (2 * (1 / 4 : ℝ)), havg]
+      ring
+    rw [mul_add, this, mul_add]
+    ring
+  rw [hsplit]
+  linarith
 
 open Classical in
 /-- The sharp lower comparison `comparator:sharp-lower` (`07-comparators.tex`,

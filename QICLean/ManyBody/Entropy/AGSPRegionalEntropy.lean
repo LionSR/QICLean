@@ -325,7 +325,7 @@ A unit product vector with nonzero overlap with an invariant unit vector gives
 an entropy bound with an additive logarithm of the operator Schmidt rank. The
 operator need not satisfy the favorable rank-times-shrinking tradeoff.
 
-**Local fix (general entropy estimate):** The estimate has the necessary additive
+**Corrected (false-source, general entropy estimate):** The estimate has the necessary additive
 term missing from AKLV, arXiv:1301.1162v1, Lemma 2.3 (`lem:S`), lines 339–348.
 The printed formula and its Bell-vector counterexample remain documented in
 `docs/paper-gaps/aklv13_entropy_small_shrinking.tex`. The invariant-line

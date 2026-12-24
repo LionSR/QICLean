@@ -620,77 +620,6 @@ theorem Layer.exists_unblock_ring (hM : 2 ≤ M) (hq : 1 ≤ q) {X Y : Fin (M * 
     (Circuit.isUnbranched_ofLayer L') ⟨hTPL', fun _ ↦ trivial⟩ hmL'
   exact ⟨c', hu', hTP', by simpa [Circuit.depth_ofLayer, hdL'] using hd',
     fun B hX hY ↦ hB' B hX hY (hBL' B hX hY), hm'⟩
-private theorem exists_unblock_parked (hM : 2 ≤ M) (hq : 1 ≤ q) :
-    {U V : Fin M → Type} → [∀ j, Fintype (U j)] → [∀ j, DecidableEq (U j)] →
-    [∀ j, Nonempty (U j)] → [∀ j, Fintype (V j)] → [∀ j, DecidableEq (V j)] →
-    (d₀ : Fin M → Bool) → (c : Circuit (Geometry.ring M) KrausGate U V) →
-    c.IsUnbranched → c.Forall KrausGate.ev KrausFamily.IsTP →
-    ∃ (d₁ d₂ : Fin M → Bool)
-      (c' : Circuit (Geometry.ring (M * q)) KrausGate (Anchored hq d₁ U) (Anchored hq d₂ V)),
-      (c.depth = 0 → d₁ = d₀ ∧ d₂ = d₀) ∧ c'.IsUnbranched ∧
-      c'.Forall KrausGate.ev KrausFamily.IsTP ∧
-      c'.depth ≤ (if c.depth = 0 then 0 else q * c.depth - (q - 1)) ∧
-      (∀ B, c.IsDimBounded Finset.univ B → c'.IsDimBounded Finset.univ B) ∧
-      c'.map KrausGate.ev ∘ₗ reindexMap (blockConfigEquiv (anchor M q hq d₁) U).symm =
-        reindexMap (blockConfigEquiv (anchor M q hq d₂) V).symm ∘ₗ c.map KrausGate.ev
-  | U, _, i₁, i₂, _, i₃, i₄, d₀, Circuit.done _, _, _ => by
-    obtain rfl : i₁ = i₃ := Subsingleton.elim _ _; obtain rfl : i₂ = i₄ := Subsingleton.elim _ _
-    exact ⟨d₀, d₀, Circuit.done _, fun _ ↦ ⟨rfl, rfl⟩, trivial, trivial, Nat.zero_le _,
-      fun B hdim p _ ↦ card_blockSystem_of_injective
-        (by have := hdim ⟨0, by omega⟩ (Finset.mem_univ _); omega)
-        (fun j ↦ hdim j (Finset.mem_univ _)) (anchor_injective hq d₀) p,
-      by simp [Circuit.map_done]⟩
-  | U, V, _, _, _, _, _, d₀, Circuit.step (Y := W) L next, hc, hTP => by
-    obtain ⟨i₀⟩ := L.nonempty_index_of_forall_isTP KrausGate.ev hTP.1
-    have := L.nonempty_output_of_forall_isTP KrausGate.ev hTP.1
-    have hcdepth : (Circuit.step L next).depth = L.depth + (next i₀).depth := by
-      rw [Circuit.depth_step]; simp only [hc.1 _ i₀]; rw [Finset.sup_const ⟨i₀, Finset.mem_univ _⟩]
-    let d₀' : Fin M → Bool := if L.cells = ∅ then d₀ else fun j ↦ decide (j ∈ L.cells)
-    obtain ⟨d₁, d₂, cR, h0R, hcR, hTPR, hdR, hBR, hmR⟩ :=
-      exists_unblock_parked hM hq d₀' (next i₀) (hc.2 i₀) (hTP.2 i₀)
-    let dL : Fin M → Bool := if L.cells = ∅ then d₁ else fun j ↦ decide (j ∈ L.cells)
-    obtain ⟨L', hdL', hTPL', hBL', hmL'⟩ := exists_parked_layer hM hq L hTP.1 dL fun b hb ↦ by
-      simp only [dL, Finset.ne_empty_of_mem hb, ↓reduceIte, decide_eq_true_eq,
-        decide_eq_false_iff_not]
-      exact ⟨hb, ring_finRotate_notMem hM L.pairwiseDisjoint b hb⟩
-    let rSh := shuttleCirc hq dL d₁ W
-    have hdL : L.depth = if L.cells = ∅ then 0 else 1 := by
-      by_cases h : L.cells = ∅
-      · simp [Layer.depth, h]
-      · obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.symm.mpr h
-        rw [ite_eq_right h]
-        exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
-    refine ⟨dL, d₂, (Circuit.ofLayer L').comp (rSh.c.comp cR), ?_,
-      (Circuit.isUnbranched_ofLayer L').comp (rSh.unbranched.comp hcR),
-      Circuit.Forall.comp KrausGate.ev ⟨hTPL', fun _ ↦ trivial⟩
-        ((rSh.unitary.mono fun _ h ↦ h.isTP).comp KrausGate.ev hTPR), ?_,
-      fun B h ↦ (hBL' B (fun j ↦ h.1 j (Finset.mem_univ _))
-        (fun j ↦ (h.2 i₀).input j (Finset.mem_univ _))).comp
-        ((rSh.dimBounded B ⟨by have := h.1 ⟨0, by omega⟩ (Finset.mem_univ _); omega,
-          fun j ↦ (h.2 i₀).input j (Finset.mem_univ _)⟩).comp (hBR B (h.2 i₀))), ?_⟩
-    · intro h0; by_cases h : L.cells = ∅
-      · rw [hcdepth, hdL, ite_eq_left h, zero_add] at h0; simpa [dL, d₀', h] using h0R h0
-      · rw [hcdepth, hdL, ite_eq_right h] at h0; omega
-    · have h1 := Circuit.depth_comp (Circuit.ofLayer L') (rSh.c.comp cR)
-      have := Circuit.depth_comp rSh.c cR; rw [Circuit.depth_ofLayer, hdL'] at h1
-      have hSh := rSh.depth_le
-      by_cases h : L.cells = ∅
-      · have hdLeq : dL = d₁ := ite_eq_left h
-        simp only [hdLeq, ↓reduceIte] at hSh; rw [hcdepth, hdL, ite_eq_left h, zero_add] at *; omega
-      · have hdLeq : dL = d₀' := by simp [dL, d₀', h]
-        have hpos : (Circuit.step L next).depth ≠ 0 := by rw [hcdepth, hdL, ite_eq_right h]; omega
-        rw [ite_eq_right hpos, hcdepth, hdL, ite_eq_right h] at *
-        by_cases hN0 : (next i₀).depth = 0
-        · simp only [hdLeq.trans (h0R hN0).1.symm, ↓reduceIte] at hSh
-          rw [ite_eq_left hN0] at hdR; rw [hN0, add_zero, mul_one]; omega
-        · rw [ite_eq_right hN0] at hdR; rw [Nat.mul_add, mul_one]
-          have := Nat.le_mul_of_pos_right q (by omega : 1 ≤ (next i₀).depth)
-          split_ifs at hSh <;> omega
-    · refine LinearMap.ext fun ρ ↦ ?_; rw [Circuit.step_eq_ofLayer_comp L hc.1 i₀]
-      have h1 := LinearMap.congr_fun hmL' ρ
-      have h3 := LinearMap.congr_fun hmR ((Circuit.ofLayer L).map KrausGate.ev ρ)
-      simp only [Circuit.map_comp, rSh.map_eq, LinearMap.comp_apply] at h1 h3 ⊢
-      rw [h1, ← h3]; congr 1
 variable {X Z : Fin (M * q) → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Z s)]
 private theorem exists_unblock_circuit (hM : 2 ≤ M) (hq : 1 ≤ q) [∀ s, Nonempty (X s)]
@@ -703,14 +632,42 @@ private theorem exists_unblock_circuit (hM : 2 ≤ M) (hq : 1 ≤ q) [∀ s, Non
       c'.map KrausGate.ev = reindexMap (blockConfigEquiv Fin.divNat Z) ∘ₗ c.map KrausGate.ev ∘ₗ
         reindexMap (blockConfigEquiv Fin.divNat X).symm := by
   have : ∀ j : Fin M, Nonempty (Blk X j) := fun _ ↦ inferInstance
-  obtain ⟨_, _, cP, -, huP, hTPP, hdP, hBP, hmP⟩ :=
-    exists_unblock_parked hM hq (fun _ ↦ false) c hc hTP
+  obtain ⟨_, _, -, cP, huP, hTPP, hdP, hBP, hmP⟩ :=
+    exists_parking_schedule hM {B | c.IsDimBounded Finset.univ B} 1 (q - 1)
+      (fun U V _ _ _ _ d d' n Φ ↦
+        ∃ c' : Circuit (Geometry.ring (M * q)) KrausGate (Anchored hq d U) (Anchored hq d' V),
+          c'.IsUnbranched ∧ c'.Forall KrausGate.ev KrausFamily.IsTP ∧ c'.depth ≤ n ∧
+          (∀ B, c.IsDimBounded Finset.univ B → c'.IsDimBounded Finset.univ B) ∧
+          c'.map KrausGate.ev ∘ₗ reindexMap (blockConfigEquiv (anchor M q hq d) U).symm =
+            reindexMap (blockConfigEquiv (anchor M q hq d') V).symm ∘ₗ Φ)
+      (fun U _ _ hU _ d d' ↦
+        let r := shuttleCirc hq d d' U
+        ⟨r.c, r.unbranched, r.unitary.mono fun _ h ↦ h.isTP, r.depth_le,
+          fun B hB ↦ r.dimBounded B ⟨by have := hU B hB ⟨0, by omega⟩; omega, hU B hB⟩, by
+          rw [r.map_eq, reindex_comp]; exact LinearMap.ext fun _ ↦ by ext _ _; simp⟩)
+      (fun U V _ _ _ _ hU hV _ L hL d hd ↦
+        let ⟨L', hdL', hTPL', hBL', hmL'⟩ := exists_parked_layer hM hq L hL d hd
+        ⟨Circuit.ofLayer L', Circuit.isUnbranched_ofLayer L', ⟨hTPL', fun _ ↦ trivial⟩,
+          by rw [Circuit.depth_ofLayer, hdL', one_mul], fun B hB ↦ hBL' B (hU B hB) (hV B hB),
+          hmL'⟩)
+      (fun U V W _ _ _ _ _ _ _ {_ _ _ _ _ _ Φ Ψ} h₁ h₂ hl ↦ by
+        obtain ⟨c₁, hu₁, hT₁, hd₁, hB₁, hm₁⟩ := h₁
+        obtain ⟨c₂, hu₂, hT₂, hd₂, hB₂, hm₂⟩ := h₂
+        exact ⟨c₁.comp c₂, hu₁.comp hu₂, hT₁.comp KrausGate.ev hT₂,
+          (Circuit.depth_comp c₁ c₂).trans ((Nat.add_le_add hd₁ hd₂).trans hl),
+          fun B hB ↦ (hB₁ B hB).comp (hB₂ B hB), by
+          rw [Circuit.map_comp, LinearMap.comp_assoc, hm₁, ← LinearMap.comp_assoc, hm₂,
+            LinearMap.comp_assoc]⟩)
+      (fun _ ↦ false) c hc hTP fun _ h ↦ h
   obtain ⟨c', hu', hTP', hd', hB', hm'⟩ := wrap_parked_circuit hq cP huP hTPP hmP
   refine ⟨c', hu', hTP', ?_, fun B hdim ↦ ?_, hm'⟩
-  · have hqT : q * c.depth ≤ q * T := Nat.mul_le_mul_left q hd
-    split_ifs at hdP with h0
-    · exact le_max_of_le_left (by omega)
-    · exact le_max_of_le_right (by have := Nat.le_mul_of_pos_right q (Nat.pos_of_ne_zero h0); omega)
+  · rcases Nat.eq_zero_or_pos c.depth with h0 | h0
+    · exact le_max_of_le_left (by simp only [h0] at hdP; omega)
+    · have h1 : c.depth + (q - 1) * (c.depth - 1) + (q - 1) = q * c.depth := by
+        obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h0
+        obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hq
+        simp only [hk, Nat.add_sub_cancel_left]; ring
+      exact le_max_of_le_right (by have := Nat.mul_le_mul_left q hd; omega)
   · obtain ⟨p⟩ := (c.isTP_krausFamily KrausGate.ev hTP).nonempty_index
     exact hB' B (fun j ↦ hdim.input j (Finset.mem_univ _))
       (fun j ↦ hdim.output p j (Finset.mem_univ _)) (hBP B hdim)

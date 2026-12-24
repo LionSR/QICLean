@@ -281,94 +281,16 @@ theorem portRing_depth_lower_bound_of_product_input {N W d m : ℕ} [NeZero W]
   have hblock : cutRank A Ωenc =
       cutRank ({i₀} : Finset (Fin N))
         (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω) := by
-    let eL : RegionConfig Y A ≃ RegionConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
-      { toFun := fun yA i w ↦ yA ⟨w.val, Finset.mem_product.mpr
-          ⟨by
-            have hwi : w.val.1 = i.val := (mem_blockPreimage_singleton Prod.fst).mp w.property
-            exact hwi.symm ▸ i.property, Finset.mem_univ _⟩⟩
-        invFun := fun bA w ↦ bA ⟨w.val.1, (Finset.mem_product.mp w.property).1⟩
-          ⟨w.val, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun bA ↦ by
-          funext ⟨i, hi⟩ ⟨w, hw⟩
-          have hwi : w.1 = i := (mem_blockPreimage_singleton Prod.fst).mp hw
-          cases hwi
-          rfl }
-    let eR : ComplConfig Y A ≃ ComplConfig (blockSystem Prod.fst Y) ({i₀} : Finset (Fin N)) :=
-      { toFun := fun yC i w ↦ yC ⟨w.val, fun hmem ↦ i.property (by
-          have h1 := (Finset.mem_product.mp hmem).1
-          have h2 : w.val.1 = i.val := (mem_blockPreimage_singleton Prod.fst).mp w.property
-          rwa [← h2])⟩
-        invFun := fun bC w ↦
-          bC ⟨w.val.1, fun hi ↦ w.property (Finset.mem_product.mpr ⟨hi, Finset.mem_univ _⟩)⟩
-            ⟨w.val, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun bC ↦ by
-          funext ⟨i, hi⟩ ⟨w, hw⟩
-          have hwi : w.1 = i := (mem_blockPreimage_singleton Prod.fst).mp hw
-          cases hwi
-          rfl }
-    have hcoeff : Matrix.schmidtCoeffMatrix (fun p : RegionConfig Y A × ComplConfig Y A ↦
-        Ωenc ((cutEquiv Y A).symm p)) =
-        Matrix.reindex eL.symm eR.symm (Matrix.schmidtCoeffMatrix
-          (fun q : RegionConfig (blockSystem Prod.fst Y) {i₀} ×
-              ComplConfig (blockSystem Prod.fst Y) {i₀} ↦
-            (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω)
-              ((cutEquiv (blockSystem Prod.fst Y) {i₀}).symm q))) := by
-      ext yA yC
-      simp only [Matrix.schmidtCoeffMatrix_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-        Equiv.symm_symm, Ωenc, Matrix.mulVec, dotProduct, basisInclusion, Matrix.one_apply, id_eq]
-      refine Finset.sum_congr rfl fun z _ ↦ ?_
-      congr 1
-      have hiff : (cutEquiv Y A).symm (yA, yC) =
-          blockConfigEquiv Prod.fst Y (fun i ↦ a i (z i)) ↔
-          (cutEquiv (blockSystem Prod.fst Y) {i₀}).symm (eL yA, eR yC) =
-            fun i ↦ a i (z i) := by
-        constructor
-        · intro h
-          funext i
-          funext ⟨w, hw⟩
-          have hwi : w.1 = i := (mem_blockPreimage_singleton Prod.fst).mp hw
-          have hw_eq := congrFun h w
-          by_cases hi : i ∈ ({i₀} : Finset (Fin N))
-          · have hwA : w ∈ A := Finset.mem_product.mpr ⟨hwi ▸ hi, Finset.mem_univ _⟩
-            rw [cutEquiv_symm_apply_mem _ _ hwA,
-              blockConfigEquiv_apply_of_eq Prod.fst _ hwi] at hw_eq
-            rw [cutEquiv_symm_apply_mem _ _ hi]
-            exact hw_eq
-          · have hwA : w ∉ A := fun hm ↦ hi (hwi ▸ (Finset.mem_product.mp hm).1)
-            rw [cutEquiv_symm_apply_not_mem _ _ hwA,
-              blockConfigEquiv_apply_of_eq Prod.fst _ hwi] at hw_eq
-            rw [cutEquiv_symm_apply_not_mem _ _ hi]
-            exact hw_eq
-        · intro h
-          funext w
-          have hw_eq :=
-            congrFun (congrFun h w.1) ⟨w, (mem_blockPreimage_singleton Prod.fst).mpr rfl⟩
-          rw [blockConfigEquiv_apply]
-          by_cases hwA : w ∈ A
-          · have hi : w.1 ∈ ({i₀} : Finset (Fin N)) := (Finset.mem_product.mp hwA).1
-            rw [cutEquiv_symm_apply_mem _ _ hi] at hw_eq
-            rw [cutEquiv_symm_apply_mem _ _ hwA]
-            exact hw_eq
-          · have hi : w.1 ∉ ({i₀} : Finset (Fin N)) := fun hm ↦
-              hwA (Finset.mem_product.mpr ⟨hm, Finset.mem_univ _⟩)
-            rw [cutEquiv_symm_apply_not_mem _ _ hi] at hw_eq
-            rw [cutEquiv_symm_apply_not_mem _ _ hwA]
-            exact hw_eq
-      change (if (cutEquiv Y A).symm (yA, yC) =
-            blockConfigEquiv Prod.fst Y (fun i ↦ a i (z i)) then (1 : ℂ) else 0) =
-          if (cutEquiv (blockSystem Prod.fst Y) {i₀}).symm (eL yA, eR yC) =
-            (fun i ↦ a i (z i)) then 1 else 0
-      by_cases h : (cutEquiv Y A).symm (yA, yC) =
-          blockConfigEquiv Prod.fst Y (fun i ↦ a i (z i))
-      · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
-      · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (hiff.mpr h'))]
-    change (Matrix.schmidtCoeffMatrix fun p ↦ Ωenc ((cutEquiv Y A).symm p)).rank =
-      (Matrix.schmidtCoeffMatrix fun q ↦
-        (basisInclusion (Function.Embedding.piCongrRight a) *ᵥ Ω)
-          ((cutEquiv (blockSystem Prod.fst Y) {i₀}).symm q)).rank
-    rw [hcoeff, Matrix.rank_reindex]
+    have hA : A = blockPreimage Prod.fst {i₀} := Finset.ext fun s ↦ by
+      simp only [A, Finset.mem_product, Finset.mem_filter, Finset.mem_univ, and_true, true_and]
+    rw [hA, ← cutRank_comp_blockConfigEquiv]
+    congr 1
+    funext σ
+    simp only [Function.comp_apply, Ωenc, Matrix.mulVec, dotProduct, basisInclusion,
+      Matrix.submatrix_apply, Matrix.one_apply, id_eq]
+    refine Finset.sum_congr rfl fun z _ ↦ congrArg (· * Ω z) ?_
+    exact if_congr ((blockConfigEquiv Prod.fst Y).injective.eq_iff
+      (b := Function.Embedding.piCongrRight a z)) rfl rfl
   have henc : cutRank A Ωenc = m := by
     rw [hblock, cutSchmidtRank_basisInclusion_eq, hΩ]
   rw [henc] at hten
