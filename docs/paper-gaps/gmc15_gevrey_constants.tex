@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Conditions on the constants in the Gevrey adiabatic theorem}
+\author{}
+\date{2026-12-24}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The printed statement}
+
+Ge--Moln\'ar--Cirac,
+\href{https://arxiv.org/abs/1508.00570}{arXiv:1508.00570v2}, Supplemental
+Material, Theorem \texttt{thm:AT\_Gevrey}, considers a smooth path $G(s)$,
+$s\in[0,1]$, with a one-dimensional kernel, gap at least $\Delta$, all
+derivatives zero at $s=0$ and $s=1$, and
+\begin{align}
+    \|G^{(k)}(s)\|&\le Kc^k\frac{(k!)^{1+\alpha}}{(k+1)^2}\qquad(k\ge1).
+    \label{eq:gmc_gevrey}
+\end{align}
+It asserts that the solution of $\dot\psi=-i\tau G\psi$ that starts in the
+kernel ends, up to a phase, within
+\begin{align}
+    8ce\,\frac K\Delta\Big(\frac{4\pi^2}3\Big)^3
+    \exp\Big\{-\Big(\frac1{4ec^2}\Big(\frac3{4\pi^2}\Big)^5
+    \tau\,\frac{\Delta^3}{K^2}\Big)^{1/(1+\alpha)}\Big\}
+    \label{eq:gmc_bound}
+\end{align}
+of the kernel, with no relation between $K$, $c$ and $\Delta$.
+
+\section{Why conditions are needed}
+
+Fix $\tau$, $c$ and $\Delta$ and replace $G$ by a path whose variation is
+proportional to $K$. By first-order perturbation theory the final error is
+of order $K$ for generic paths as $K\to0$. The bound (\ref{eq:gmc_bound})
+is of order $K\exp(-\mathrm{const}\cdot K^{-2/(1+\alpha)})$ and is therefore
+violated for small $K$.
+
+The proof uses the missing relations at two places. Put $S=4\pi^2/3$. The
+induction for the reduced resolvent (Lemma \texttt{lem:inverse}) starts from
+$\|(G-z)^{-1}\|\le2/\Delta$ and absorbs a term without the factor $K/\Delta$;
+this needs $\Delta\le2SK$. The induction for the expansion coefficients
+(Lemma \texttt{lem:derivative\_bound}) absorbs the phase coefficients in the
+same way and needs $2\Delta\le cK$.
+
+\section{The corrected statement}
+
+The theorem holds as printed under the two additional conditions
+\begin{align}
+    \Delta\le\frac{8\pi^2}3K,\qquad 2\Delta\le cK.
+    \label{eq:gmc_conditions}
+\end{align}
+Without them, (\ref{eq:gmc_gevrey}) remains true when $K$ and $c$ are
+replaced by $\max(K,\Delta)$ and $\max(c,2)$, and these satisfy
+(\ref{eq:gmc_conditions}). Thus (\ref{eq:gmc_bound}) holds for every path
+with the enlarged constants. Eq.~(11) of the paper is unaffected, since there
+$K\ge\Delta$ up to a constant.
+
+\section{The order of the expansion}
+
+The proof takes the order $M=\lfloor y\rfloor$, where $y=x^{1/(1+\alpha)}$
+and $x$ is the quantity raised to the power $1/(1+\alpha)$ in
+(\ref{eq:gmc_bound}), and uses
+$((M+1)!)^{1+\alpha}/(M+2)^2\le M^{(1+\alpha)M}$. This inequality fails for
+large $\alpha$, already at $M=1$. The final constant is nevertheless correct:
+take order $0$ for $y<2$, order $1$ for $2\le y<3$, and $\lfloor y\rfloor$ for
+$y\ge3$.
+
+\section{Formal statements}
+
+The theorem with the conditions (\ref{eq:gmc_conditions}) is
+\texttt{Adiabatic.exists\_phase\_norm\_sub\_le}; the statement without
+conditions is \texttt{Adiabatic.exists\_phase\_norm\_sub\_le\_max}; the
+sufficient runtime is
+\texttt{Adiabatic.exists\_phase\_norm\_sub\_le\_of\_runtime}.
+
+\end{document}

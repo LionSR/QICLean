@@ -208,6 +208,7 @@ public import QICLean.Algebra.Word.WordMultiplicity
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Calculus.LiebScalarIntegral
+public import QICLean.Analysis.Calculus.LinearEvolution
 public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
@@ -304,6 +305,8 @@ public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.Analysis.Gevrey.Jet
+public import QICLean.Analysis.Gevrey.ReducedResolvent
 public import QICLean.Analysis.Isometry.CoisometricCompression
 public import QICLean.Analysis.Isometry.CompressedPartialSwap
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
@@ -1514,6 +1517,7 @@ public import QICLean.ManyBody.Dynamics.GraphPropagation
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Dynamics.LocalizedPath
 public import QICLean.ManyBody.Dynamics.MetricGraph
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
@@ -2029,6 +2033,9 @@ public import QICLean.Representation.UnitaryCompletionClass
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
 public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
 public import QICLean.Representation.ZMod2Representation
+public import QICLean.Spectral.Adiabatic.Coefficients
+public import QICLean.Spectral.Adiabatic.Expansion
+public import QICLean.Spectral.Adiabatic.Gevrey
 public import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 public import QICLean.Spectral.Eigenvalue.CompactSVD
 public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
