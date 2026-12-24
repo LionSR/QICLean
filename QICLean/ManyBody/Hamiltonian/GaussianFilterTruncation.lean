@@ -238,7 +238,7 @@ theorem norm_commutator_sub_truncated_le [∀ v, Nonempty (X v)] [DecidableEq κ
     split_ifs
     exacts [Φ.mem k, zero_mem _]⟩
   have hsum : Φ'.hamiltonian = ∑ k ∈ s, Φ.term k := by
-    simp only [Interaction.hamiltonian, Φ']
+    simp only [LocalInteraction.hamiltonian, Φ']
     rw [Finset.sum_ite_mem, Finset.univ_inter]
   have hHerm' (k : κ) : (Φ'.term k).IsHermitian := by
     simp only [Φ']
@@ -278,7 +278,7 @@ theorem norm_commutator_sub_truncated_le [∀ v, Nonempty (X v)] [DecidableEq κ
           Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |u| - μ * m) := by
         positivity
       nlinarith only [hXk, hrest]
-  rw [Interaction.hamiltonian, ← Finset.sum_compl_add_sum s Φ.term, add_sub_cancel_right,
+  rw [LocalInteraction.hamiltonian, ← Finset.sum_compl_add_sum s Φ.term, add_sub_cancel_right,
     Finset.sum_mul, Finset.mul_sum,
     ← Finset.sum_sub_distrib]
   calc _ ≤ ∑ k ∈ sᶜ, ‖Φ.term k * A - A * Φ.term k‖ := norm_sum_le _ _
@@ -572,7 +572,7 @@ theorem norm_gaussianFilteredTerm_sub_truncated_le_anchor_sum [DecidableEq κ]
       (⟨fun j : s ↦ Φ.term j, fun j ↦ Φ.mem j⟩ : Interaction X fun j : s ↦ T j)
       (fun j ↦ hHerm j) R (fun j ↦ hDiam j) vR hvR (fun j ↦ hCard j) b₀ hBudget'
       z S hSrad hW (a k) (T k) (fun y hy ↦ hDiam k y hy (a k) (ha k)) (Φ.mem k) hμ t
-    simp only [Interaction.hamiltonian] at hb
+    simp only [LocalInteraction.hamiltonian] at hb
     rw [Finset.sum_coe_sort] at hb
     have he : Real.exp (v * |t|) ≤ Real.exp (v * τ) :=
       Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (abs_le.mpr ht) (by dsimp [v]; positivity))
