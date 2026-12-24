@@ -258,44 +258,6 @@ theorem IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing
   exact c.trace_map_piKronecker_mul_mul _ hc hTP σ₀ hσ₀
     ((disjoint_siteCut hRR'.disjoint_graphNeighborhood).mono (hR R) (hR R')) hA hB
 
-private theorem norm_trace_mul_mul_sub_le_of_exact_factorization {n : Type*}
-    [Fintype n] [DecidableEq n] {σ σ' A B : Matrix n n ℂ} {c ε : ℝ}
-    (hexact : (σ' * (A * B)).trace = (σ' * A).trace * (σ' * B).trace)
-    (hσ' : traceNorm σ' ≤ c) (herr : traceNorm (σ' - σ) ≤ ε) :
-    ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
-      ε * ‖A‖ * ‖B‖ * (1 + 2 * c + ε) := by
-  set D := σ - σ'
-  have hD : traceNorm D ≤ ε := by
-    have hneg : D = (-1 : ℂ) • (σ' - σ) := by simp [D]
-    rw [hneg, traceNorm_smul, norm_neg, norm_one, one_mul]; exact herr
-  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hD
-  have hc : 0 ≤ c := (traceNorm_nonneg _).trans hσ'
-  have hsplit (M : Matrix n n ℂ) : (σ * M).trace = (σ' * M).trace + (D * M).trace := by
-    rw [← trace_add, ← Matrix.add_mul, add_sub_cancel]
-  have hbound (Y M : Matrix n n ℂ) {r : ℝ} (hY : traceNorm Y ≤ r) :
-      ‖(Y * M).trace‖ ≤ ‖M‖ * r :=
-    (norm_trace_mul_le_l2_opNorm_mul_traceNorm Y M).trans
-      (mul_le_mul_of_nonneg_left hY (norm_nonneg M))
-  have hid : (σ * (A * B)).trace - (σ * A).trace * (σ * B).trace =
-      (D * (A * B)).trace - (σ' * A).trace * (D * B).trace -
-        (D * A).trace * (σ' * B).trace - (D * A).trace * (D * B).trace := by
-    rw [hsplit, hsplit A, hsplit B, hexact]; ring
-  have h₁ := (hbound D (A * B) hD).trans (mul_le_mul_of_nonneg_right (norm_mul_le A B) hε)
-  have h₂ := hbound σ' A hσ'
-  have h₃ := hbound D B hD
-  have h₄ := hbound D A hD
-  have h₅ := hbound σ' B hσ'
-  rw [hid]
-  calc
-    _ ≤ ‖(D * (A * B)).trace‖ + ‖(σ' * A).trace‖ * ‖(D * B).trace‖ +
-          ‖(D * A).trace‖ * ‖(σ' * B).trace‖ + ‖(D * A).trace‖ * ‖(D * B).trace‖ :=
-      (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
-        (add_le_add ((norm_sub_le _ _).trans (add_le_add le_rfl (norm_mul _ _).le))
-          (norm_mul _ _).le)) (norm_mul _ _).le)
-    _ ≤ ‖A‖ * ‖B‖ * ε + (‖A‖ * c) * (‖B‖ * ε) + (‖A‖ * ε) * (‖B‖ * c) +
-          (‖A‖ * ε) * (‖B‖ * ε) := by gcongr
-    _ = _ := by ring
-
 /-- **Approximate correlation factorization on `portRing` from a site-product input.** -/
 theorem IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing
     {ε : ℝ}
