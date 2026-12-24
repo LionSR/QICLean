@@ -30,6 +30,14 @@ jobs:
       - name: Check cited declarations
         run: python3 scripts/blueprint_decls.py
 
+      # The check needs none of the package's dependencies.
+      - name: Check paper-gap notes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/texra"
+          "$RUNNER_TEMP/texra/bin/pip" install --no-deps \
+            'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
+          "$RUNNER_TEMP/texra/bin/texra-blueprint" paper-gaps check
+
       - uses: ./.github/actions/setup-lean
 
       # A cold cache can need hours; the nightly build is the check then.
