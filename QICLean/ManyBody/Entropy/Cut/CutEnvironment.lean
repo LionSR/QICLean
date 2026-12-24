@@ -58,14 +58,6 @@ def cutEnvEquiv (n : V → ℕ) (D : Finset V) (β : Type*) :
       ((v : {v // v ∈ D}) → Fin (n v)) × (((v : {v // v ∉ D}) → Fin (n v)) × β) :=
   ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).prodCongr (Equiv.refl β)).trans (Equiv.prodAssoc _ _ _)
 
-omit [Fintype V] [Fintype β] in
-@[simp]
-theorem cutEnvEquiv_symm_apply (D : Finset V) (x : (v : {v // v ∈ D}) → Fin (n v))
-    (y : (v : {v // v ∉ D}) → Fin (n v)) (b : β) :
-    (cutEnvEquiv n D β).symm (x, (y, b)) =
-        ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y), b) :=
-  rfl
-
 /-- A vector of `ℂ^σ ⊗ ℂ^β` in the cut coordinates at `D`. -/
 noncomputable def cutEnvVector (D : Finset V) :
     EuclideanSpace ℂ ((∀ v, Fin (n v)) × β) ≃ₗᵢ[ℂ]
@@ -79,6 +71,17 @@ theorem cutEnvVector_apply (D : Finset V) (w : EuclideanSpace ℂ ((∀ v, Fin (
     cutEnvVector D w (x, (y, b)) = w ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y), b) :=
   rfl
 
+/-- In the cut coordinates `X ⊗ 1_β` acts by the matrix of `X` across the cut. -/
+private theorem cutEnvVector_leftApply_apply (D : Finset V)
+    (X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    (w : EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)) (x : (v : {v // v ∈ D}) → Fin (n v))
+    (y : (v : {v // v ∉ D}) → Fin (n v)) (b : β) :
+    cutEnvVector D (leftApply X w) (x, (y, b)) =
+      ∑ x', ∑ y', ManyBody.cutOperator D X (x, y) (x', y') * cutEnvVector D w (x', (y', b)) := by
+  rw [← Fintype.sum_prod_type']
+  exact ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm.sum_comp fun a ↦
+    X ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y)) a * w (a, b)).symm
+
 /-- **An operator on the region acts on the left factor.** If `X` is `K ⊗ 1` in the cut
 coordinates at `D`, then `(X ⊗ 1_β) w` is `(K ⊗ 1) w` in the cut coordinates with environment. -/
 theorem cutEnvVector_leftApply_of_cutOperator_eq_kronecker_one (D : Finset V)
@@ -89,17 +92,9 @@ theorem cutEnvVector_leftApply_of_cutOperator_eq_kronecker_one (D : Finset V)
     cutEnvVector D (leftApply X w) = leftApply K (cutEnvVector D w) := by
   classical
   ext ⟨x, y, b⟩
-  have hX (a : (∀ v, Fin (n v))) : X ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y)) a =
-      K x ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D) a).1 * (1 : Matrix _ _ ℂ) y
-          ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D) a).2 := by
-    have := congrFun (congrFun h (x, y)) ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D) a)
-    rwa [ManyBody.cutOperator, reindex_apply, submatrix_apply, Equiv.symm_apply_apply,
-      kroneckerMap_apply] at this
-  change ∑ a, X ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y)) a * w (a, b) =
-    ∑ x', K x x' * w ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x', y), b)
-  simp_rw [hX]
-  rw [← (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm.sum_comp, Fintype.sum_prod_type]
-  simp [Matrix.one_apply, Finset.sum_ite_eq]
+  rw [cutEnvVector_leftApply_apply, h]
+  change _ = ∑ x', K x x' * cutEnvVector D w (x', (y, b))
+  simp [Matrix.one_apply]
 
 /-- An operator lifted from the region `D` acts on the left factor of the cut at `D`. -/
 theorem cutEnvVector_leftApply_localLift (D : Finset V)
@@ -123,21 +118,10 @@ theorem cutEnvVector_leftApply_of_cutOperator_eq_one_kronecker (D : Finset V)
       rightApply (K ⊗ₖ (1 : Matrix β β ℂ)) (cutEnvVector D w) := by
   classical
   ext ⟨x, y, b⟩
-  have hX (a : (∀ v, Fin (n v))) : X ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y)) a =
-      (1 : Matrix _ _ ℂ) x ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D) a).1 * K y
-          ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D) a).2 := by
-    have := congrFun (congrFun h (x, y)) ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D) a)
-    rwa [ManyBody.cutOperator, reindex_apply, submatrix_apply, Equiv.symm_apply_apply,
-      kroneckerMap_apply] at this
-  change ∑ a, X ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y)) a * w (a, b) =
-    ∑ p : ((v : {v // v ∉ D}) → Fin (n v)) × β,
-      w ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, p.1), p.2) * (K ⊗ₖ (1 : Matrix β β ℂ))
-          (y, b) p
-  simp_rw [hX]
-  rw
-      [← (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm.sum_comp, Fintype.sum_prod_type,
-      Fintype.sum_prod_type]
-  simp [Matrix.one_apply, kroneckerMap_apply, Finset.sum_ite_irrel, Finset.sum_ite_eq, mul_comm]
+  rw [cutEnvVector_leftApply_apply, h]
+  change _ = ∑ p : ((v : {v // v ∉ D}) → Fin (n v)) × β,
+    cutEnvVector D w (x, p) * (K ⊗ₖ (1 : Matrix β β ℂ)) (y, b) p
+  simp [Matrix.one_apply, Fintype.sum_prod_type, mul_comm]
 
 omit [DecidableEq β] in
 /-- **An operator supported outside the region does not increase the Schmidt rank across it.**

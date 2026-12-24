@@ -22,9 +22,7 @@ A low-Schmidt-rank reference controls this trim. The error recurrence supports
 ALVV, arXiv:1602.08828v2, Algorithm `t:alg1`, lines 1634–1640, and the reference
 argument in its proof, lines 1801–1813.
 
-**Local fix (the collective trimming constant):** The reference argument uses
-the proved increment `2 ξ √(m b)`; see
-`docs/paper-gaps/alvv16_trimming_constant.tex`.
+The reference argument uses the trimming increment `2 ξ √(m b)`.
 
 Also includes the merged declarations for:
 Collective trimming is independent of the orthonormal basis.
@@ -225,8 +223,6 @@ This module treats a repeated-resampling variant of the merge procedure
 sketched at arXiv:1602.08828v2, lines 711–755; Figure `fig:merge-prime` and
 Theorem `t:alg1` are not formalized here. See
 `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
-**Local fix (trimming constant):** The estimate retains the corrected
-increment recorded in `docs/paper-gaps/alvv16_trimming_constant.tex`.
 -/
 
 open Module

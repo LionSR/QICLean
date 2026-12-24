@@ -444,20 +444,6 @@ instance : GateFrame (P := P) PreparedGate where
     { ι := g.ι, coeff := g.coeff, gate := g.gate.frame fun s : ↥D ↦ W s }
   outcomeEquiv _ _ _ _ _ _ _ _ _ _ _ := Equiv.refl Unit
 
-/-- A framed prepared gate has the labels and coefficients of the gate. -/
-@[simp] theorem PreparedGate.ι_frame {D : Finset P} {X Y : P → Type} (W : P → Type)
-    [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-    [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (g : PreparedGate D X Y) :
-    (GateFrame.frame W g).ι = g.ι :=
-  rfl
-
-/-- The coefficients of a framed prepared gate. -/
-@[simp] theorem PreparedGate.coeff_frame {D : Finset P} {X Y : P → Type} (W : P → Type)
-    [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-    [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (g : PreparedGate D X Y) :
-    (GateFrame.frame W g).coeff = g.coeff :=
-  rfl
-
 /-- The interpretation of prepared gates is compatible with framing. -/
 theorem PreparedGate.isCompatible_frame :
     GateFrame.IsCompatible (P := P) PreparedGate PreparedGate.ev :=

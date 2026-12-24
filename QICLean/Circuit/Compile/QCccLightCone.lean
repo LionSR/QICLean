@@ -263,44 +263,6 @@ theorem IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing
   exact c.trace_map_piKronecker_mul_mul _ hc hTP σ₀ hσ₀
     ((disjoint_siteCut hRR'.disjoint_graphNeighborhood).mono (hR R) (hR R')) hA hB
 
-private theorem norm_trace_mul_mul_sub_le_of_exact_factorization {n : Type*}
-    [Fintype n] [DecidableEq n] {σ σ' A B : Matrix n n ℂ} {c ε : ℝ}
-    (hexact : (σ' * (A * B)).trace = (σ' * A).trace * (σ' * B).trace)
-    (hσ' : traceNorm σ' ≤ c) (herr : traceNorm (σ' - σ) ≤ ε) :
-    ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
-      ε * ‖A‖ * ‖B‖ * (1 + 2 * c + ε) := by
-  set D := σ - σ'
-  have hD : traceNorm D ≤ ε := by
-    have hneg : D = (-1 : ℂ) • (σ' - σ) := by simp [D]
-    rw [hneg, traceNorm_smul, norm_neg, norm_one, one_mul]; exact herr
-  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hD
-  have hc : 0 ≤ c := (traceNorm_nonneg _).trans hσ'
-  have hsplit (M : Matrix n n ℂ) : (σ * M).trace = (σ' * M).trace + (D * M).trace := by
-    rw [← trace_add, ← Matrix.add_mul, add_sub_cancel]
-  have hbound (Y M : Matrix n n ℂ) {r : ℝ} (hY : traceNorm Y ≤ r) :
-      ‖(Y * M).trace‖ ≤ ‖M‖ * r :=
-    (norm_trace_mul_le_l2_opNorm_mul_traceNorm Y M).trans
-      (mul_le_mul_of_nonneg_left hY (norm_nonneg M))
-  have hid : (σ * (A * B)).trace - (σ * A).trace * (σ * B).trace =
-      (D * (A * B)).trace - (σ' * A).trace * (D * B).trace -
-        (D * A).trace * (σ' * B).trace - (D * A).trace * (D * B).trace := by
-    rw [hsplit, hsplit A, hsplit B, hexact]; ring
-  have h₁ := (hbound D (A * B) hD).trans (mul_le_mul_of_nonneg_right (norm_mul_le A B) hε)
-  have h₂ := hbound σ' A hσ'
-  have h₃ := hbound D B hD
-  have h₄ := hbound D A hD
-  have h₅ := hbound σ' B hσ'
-  rw [hid]
-  calc
-    _ ≤ ‖(D * (A * B)).trace‖ + ‖(σ' * A).trace‖ * ‖(D * B).trace‖ +
-          ‖(D * A).trace‖ * ‖(σ' * B).trace‖ + ‖(D * A).trace‖ * ‖(D * B).trace‖ :=
-      (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
-        (add_le_add ((norm_sub_le _ _).trans (add_le_add le_rfl (norm_mul _ _).le))
-          (norm_mul _ _).le)) (norm_mul _ _).le)
-    _ ≤ ‖A‖ * ‖B‖ * ε + (‖A‖ * c) * (‖B‖ * ε) + (‖A‖ * ε) * (‖B‖ * c) +
-          (‖A‖ * ε) * (‖B‖ * ε) := by gcongr
-    _ = _ := by ring
-
 /-- **Approximate correlation factorization on `portRing` from a site-product input.** -/
 theorem IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing
     {ε : ℝ}
@@ -557,24 +519,18 @@ theorem map_qcccTrace_unit_single {S : Type} [Fintype S] [DecidableEq S]
       fun h ↦ funext fun s ↦ Prod.ext (congrFun h s) rfl⟩
   simp [hiff]
 
+private theorem piKronecker_single {S : Type} [Fintype S] {X : S → Type}
+    [∀ s, DecidableEq (X s)] [DecidableEq (Config X)] (a b : Config X) :
+    piKronecker (fun s ↦ Matrix.single (a s) (b s) (1 : ℂ)) = Matrix.single a b 1 := by
+  ext y x
+  simp only [piKronecker_apply, Matrix.single_apply, Fintype.prod_boole, funext_iff, forall_and]
+
 /-- The wirewise Kronecker product of single-site `|0⟩⟨0|` projectors equals the global
 all-zero diagonal matrix unit. -/
 theorem piKronecker_single_zero {S : Type} [Fintype S] {d : ℕ} [NeZero d] :
     piKronecker (fun _ : S ↦ Matrix.single (0 : Fin d) 0 (1 : ℂ)) =
       Matrix.single (fun _ : S ↦ (0 : Fin d)) (fun _ : S ↦ (0 : Fin d)) 1 := by
-  classical
-  ext y x
-  rw [piKronecker_apply, Matrix.single_apply]
-  by_cases h : (fun _ : S ↦ (0 : Fin d)) = y ∧ (fun _ : S ↦ (0 : Fin d)) = x
-  · rcases h with ⟨rfl, rfl⟩
-    rw [ite_eq_left ⟨rfl, rfl⟩]; exact Finset.prod_eq_one fun _ _ ↦ by simp
-  · rw [ite_eq_right h]
-    by_cases hy : (fun _ : S ↦ (0 : Fin d)) = y
-    · obtain ⟨s, hs⟩ := Function.ne_iff.mp
-        (show (fun _ : S ↦ (0 : Fin d)) ≠ x from fun hx ↦ h ⟨hy, hx⟩)
-      exact Finset.prod_eq_zero (Finset.mem_univ s) (by simp [hs])
-    · obtain ⟨s, hs⟩ := Function.ne_iff.mp hy
-      exact Finset.prod_eq_zero (Finset.mem_univ s) (by simp [hs])
+  exact piKronecker_single _ _
 
 private theorem exists_smul_piKronecker_of_depth_zero
     {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S} (hpos : ∀ b, 0 < Γ.cost b)
@@ -673,89 +629,50 @@ theorem exists_isQCccBlock_depth_zero_reset {S : Type} [Fintype S] [DecidableEq 
       IsQCccBlock Γ D B 0 Φ ∧
       ∀ ρ, Φ ρ =
         ρ.trace • piKronecker (fun _ : S ↦ Matrix.single (0 : Fin d) 0 (1 : ℂ)) := by
-  let Y : S → Type := fun _ ↦ Fin d × Unit
-  let e : Config Y ≃ Config (Qudits S d) := Equiv.piCongrRight fun _ ↦ Equiv.prodPUnit _
-  let corr : ((s : S) → s ∈ (Finset.univ : Finset S).toList → Y s) →
-      (s : S) → Matrix (Y s) (Y s) ℂ := fun f s ↦
-    Matrix.reindex (Equiv.prodPUnit _).symm (Equiv.prodPUnit _).symm
-      ((Equiv.swap (0 : Fin d) (f s (Finset.mem_toList.mpr (Finset.mem_univ s))).1).permMatrix ℂ)
-  let cLocc : Circuit Γ KrausGate Y Y := seqMeasureCircuit (Γ := Γ) Finset.univ.toList corr
-  let Φ : Matrix (Config (Qudits S d)) (Config (Qudits S d)) ℂ →ₗ[ℂ]
-      Matrix (Config (Qudits S d)) (Config (Qudits S d)) ℂ :=
-    (Circuit.ofLayer (qcccTraceLayer Γ (Qudits S d) (fun _ ↦ Unit))).map KrausGate.ev ∘ₗ
-      cLocc.map KrausGate.ev ∘ₗ (Circuit.done (Γ := Γ) Y).map KrausGate.ev ∘ₗ
-      (Circuit.ofLayer (qcccPrepareLayer Γ fun _ ↦ ())).map KrausGate.ev
-  have hΦ : IsQCccBlock Γ D B 0 Φ :=
-    ⟨fun _ ↦ Unit, fun _ ↦ Unit, inferInstance, inferInstance, inferInstance, inferInstance,
-      fun _ ↦ (), Circuit.done (Γ := Γ) Y, Finset.univ.toList, cLocc,
-      fun _ _ ↦ ⟨inferInstance, inferInstance⟩,
-      fun _ _ ↦ by simp [NeZero.pos, hdB], trivial, trivial, le_rfl,
-      Finset.univ.nodup_toList,
-      isSequentialSiteLOCC_seqMeasureCircuit Finset.univ.toList Finset.univ.nodup_toList corr
-        (fun _ _ ↦ submatrix_equiv_mem_unitary.mpr
-          (Equiv.Perm.permMatrix_mem_unitaryGroup _)), rfl⟩
+  have hX : ∀ s ∈ Dᶜ, 0 < Nat.card (Qudits S d s) ∧ Nat.card (Qudits S d s) ≤ B := fun s _ ↦
+    ⟨by simpa [Qudits] using NeZero.pos d, by simpa [Qudits] using hdB⟩
+  -- Measure every site and swap the outcome with `0`: the Kraus operators are
+  -- multiples of `|0⟩⟨x|`.
+  let V (m : RegionConfig (Qudits S d) Finset.univ) (s : S) : Matrix (Fin d) (Fin d) ℂ :=
+    (Equiv.swap (0 : Fin d) (m ⟨s, Finset.mem_univ s⟩)).permMatrix ℂ
+  obtain ⟨Φ, hΦ, ι, _, K, hK, hKm⟩ := exists_isQCccBlock_measure_correct (Γ := Γ) hX
+    (IsUnitaryCircuit.one _ _ 0) Finset.univ (V := V)
+    fun _ _ ↦ Equiv.Perm.permMatrix_mem_unitaryGroup _
   refine ⟨Φ, hΦ, fun ρ ↦ ?_⟩
-  let cfg0 : Config (Qudits S d) := fun _ ↦ 0
-  have hbranch (p : cLocc.Index) :
-      ∃ m : Config Y, cLocc.kraus KrausGate.ev p = Matrix.single (e.symm cfg0) m 1 := by
-    obtain ⟨f, hf⟩ := exists_outcome_kraus_seqMeasureCircuit Finset.univ.toList
-      Finset.univ.nodup_toList corr p
-    let m : Config Y := fun s ↦ f s (Finset.mem_toList.mpr (Finset.mem_univ s))
-    refine ⟨m, ?_⟩; rw [hf]; ext y x
-    simp only [Matrix.mul_apply, Matrix.of_apply, Matrix.single_apply, piKronecker_apply]
-    rw [Finset.sum_eq_single x]
-    · have hiff : (∀ s (hs : s ∈ (Finset.univ : Finset S).toList), x s = f s hs) ↔ x = m :=
-        ⟨fun h ↦ funext fun s ↦ h s (Finset.mem_toList.mpr (Finset.mem_univ s)),
-          fun h s _ ↦ congrFun h s⟩
-      by_cases hxm : x = m
-      · subst hxm; rw [ite_eq_left ⟨rfl, hiff.mpr rfl⟩, mul_one]
-        have hfac (s : S) : corr f s (y s) (m s) = if y s = (0, ()) then 1 else 0 := by
-          have hpair : y s = (0, ()) ↔ (y s).1 = 0 :=
-            ⟨fun h ↦ congrArg Prod.fst h, fun h ↦ Prod.ext h (Subsingleton.elim _ _)⟩
-          have hsw (a b : Fin d) : Equiv.swap (0 : Fin d) a b = a ↔ b = 0 :=
-            ⟨fun h ↦ (Equiv.swap (0 : Fin d) a).injective
-                (h.trans (Equiv.swap_apply_left 0 a).symm),
-              fun h ↦ h ▸ Equiv.swap_apply_left 0 a⟩
-          rw [show (if y s = (0, ()) then (1 : ℂ) else 0) = if (y s).1 = 0 then 1 else 0 from
-            if_congr hpair rfl rfl]
-          simp only [corr, m, Matrix.reindex_apply, Matrix.submatrix_apply,
-            Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
-            Option.some.injEq]
-          exact if_congr (hsw _ _) rfl rfl
-        simp_rw [hfac, Fintype.prod_boole]
-        simp only [and_true]
-        exact if_congr ⟨fun h ↦ funext fun s ↦ (h s).symm,
-          fun h s ↦ (congrFun h s).symm⟩ rfl rfl
-      · rw [ite_eq_right (fun h ↦ hxm (hiff.mp h.2)), mul_zero,
-          ite_eq_right (fun h ↦ hxm h.2.symm)]
-    · intro z _ hzx; simp [hzx]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  choose m hm using hbranch
-  let ρ' :=
-    (Circuit.ofLayer (qcccPrepareLayer Γ (X := Qudits S d) fun _ ↦ ())).map KrausGate.ev ρ
-  have hc_eq : cLocc.map KrausGate.ev ρ' =
-      (∑ p : cLocc.Index, ρ' (m p) (m p)) • Matrix.single (e.symm cfg0) (e.symm cfg0) 1 := by
-    rw [Circuit.map, KrausFamily.map_apply, Finset.sum_smul]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    change cLocc.kraus KrausGate.ev p * ρ' * (cLocc.kraus KrausGate.ev p)ᴴ = _
-    rw [hm p]; ext y y'
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.single_apply,
-      Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single (m p)]
-    · rw [Finset.sum_eq_single (m p)]
-      · by_cases hy : e.symm cfg0 = y <;> by_cases hy' : e.symm cfg0 = y' <;> simp [hy, hy']
-      · intro z _ hz; simp [Ne.symm hz]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    · intro z _ hz; simp [Ne.symm hz]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  have hΦ_smul : Φ ρ = (∑ p : cLocc.Index, ρ' (m p) (m p)) • Matrix.single cfg0 cfg0 1 := by
-    simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply, ρ', hc_eq, map_smul]
-    rw [map_qcccTrace_unit_single Γ cfg0]
-  have hscalar : (∑ p : cLocc.Index, ρ' (m p) (m p)) = ρ.trace := by
-    have htp := hΦ.isQCccProtocol.isChannel.tp ρ
-    rw [hΦ_smul, Matrix.trace_smul, Matrix.trace_single_eq_same, smul_eq_mul, mul_one] at htp
-    exact htp
-  rw [hΦ_smul, hscalar, piKronecker_single_zero]
+  let z₀ : Config (Qudits S d) := fun _ ↦ 0
+  have hKv (v : Config (Qudits S d) → ℂ) (p : ι) : ∃ c : ℂ, K p *ᵥ v = c • Pi.single z₀ 1 := by
+    obtain ⟨m, c, hc⟩ := hKm p
+    let x : Config (Qudits S d) := fun s ↦ m ⟨s, Finset.mem_univ s⟩
+    have h0 : piKronecker (V m) * place Finset.univ (Matrix.single m m 1) =
+        Matrix.single z₀ x 1 := by
+      rw [place_single, piKronecker_mul, ← piKronecker_single]
+      congr 1; funext s; ext a b
+      have hiff : m ⟨s, Finset.mem_univ s⟩ = Equiv.swap 0 (m ⟨s, Finset.mem_univ s⟩) a ↔ 0 = a := by
+        rw [← Equiv.symm_apply_eq, Equiv.symm_swap, Equiv.swap_apply_right]
+      simp [V, x, z₀, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_mul, Matrix.single_apply,
+        hiff]
+    refine ⟨c * v x, ?_⟩
+    rw [hc, Matrix.mul_one, h0, Matrix.smul_mulVec, Matrix.single_mulVec, one_mul, mul_smul]
+    rw [← Pi.single_smul, smul_eq_mul, mul_one]; rfl
+  rw [piKronecker_single_zero]
+  have hspan : ∀ ρ, ∃ c : ℂ, Φ ρ = c • Matrix.single z₀ z₀ 1 := by
+    suffices h : LinearMap.range Φ ≤ ℂ ∙ Matrix.single z₀ z₀ (1 : ℂ) from fun ρ ↦
+      (Submodule.mem_span_singleton.mp (h ⟨ρ, rfl⟩)).imp fun _ h ↦ h.symm
+    rw [LinearMap.range_eq_map, ← Matrix.span_posSemidef, Submodule.map_span, Submodule.span_le]
+    rintro _ ⟨A, hA, rfl⟩
+    obtain ⟨m, v, rfl⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hA
+    rw [map_sum]
+    refine Submodule.sum_mem _ fun i _ ↦ ?_
+    rw [hK]
+    refine Submodule.sum_mem _ fun p _ ↦ ?_
+    obtain ⟨c, hc⟩ := hKv (v i) p
+    rw [hc, star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, Pi.star_single, star_one,
+      ← Matrix.single_eq_single_vecMulVec_single]
+    exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
+  obtain ⟨c, hc⟩ := hspan ρ
+  have htp := hΦ.isQCccProtocol.isChannel.tp ρ
+  rw [hc, Matrix.trace_smul, Matrix.trace_single_eq_same, smul_eq_mul, mul_one] at htp
+  rw [hc, htp]
 
 end SingleBlockTools
 
