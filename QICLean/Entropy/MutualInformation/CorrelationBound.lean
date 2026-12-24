@@ -1,0 +1,80 @@
+/-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+module
+
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.MutualInformation.ProductMarginals
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Entropy.Relative.Pinsker
+
+/-!
+# Correlations bounded by the mutual information
+
+Pinsker's inequality for a bipartite state and the product of its marginals bounds the connected
+correlation of any two observables by the mutual information.
+
+## Main results
+
+* `Matrix.half_mul_traceNorm_sub_sq_le_mutualInformation`: the distance to the product of the
+  marginals.
+* `Matrix.norm_correlation_sq_le_mutualInformation`: the bound of correlations (arXiv:0704.3906,
+  eq. `twopoint`).
+
+## References
+
+* M. M. Wolf, F. Verstraete, M. B. Hastings, J. I. Cirac, *Area laws in quantum systems: mutual
+  information and correlations*, arXiv:0704.3906.
+-/
+
+@[expose] public section
+
+open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Kronecker
+
+namespace Matrix
+
+variable {L R : Type*} [Fintype L] [DecidableEq L] [Fintype R] [DecidableEq R]
+
+/-- **Distance to the product of the marginals.** A bipartite state satisfies
+`½ ‖ρ - ρ_L ⊗ ρ_R‖₁² ≤ S(ρ_L) + S(ρ_R) - S(ρ)` (arXiv:0704.3906, before eq. `twopoint`). -/
+theorem half_mul_traceNorm_sub_sq_le_mutualInformation {ρ : Matrix (L × R) (L × R) ℂ}
+    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
+    1 / 2 * traceNorm (ρ - partialTraceRight ρ ⊗ₖ partialTraceLeft ρ) ^ 2 ≤
+      vonNeumannEntropy (partialTraceRight ρ) hρ.partialTraceRight.isHermitian +
+        vonNeumannEntropy (partialTraceLeft ρ) hρ.partialTraceLeft.isHermitian -
+        vonNeumannEntropy ρ hρ.isHermitian := by
+  rw [← quantumRelativeEntropy_product_marginals hρ]
+  exact half_mul_traceNorm_sub_sq_le_quantumRelativeEntropy hρ hρ1
+    (hρ.partialTraceRight.kronecker hρ.partialTraceLeft)
+    (by rw [trace_kronecker, trace_partialTraceRight, trace_partialTraceLeft, hρ1, one_mul])
+    hρ.productMarginals_kernel_le
+
+/-- **Correlations are bounded by the mutual information** (arXiv:0704.3906, eq. `twopoint`).
+For a bipartite state and any matrices `M_L`, `M_R`, the connected correlation
+`C = ⟨M_L ⊗ M_R⟩ - ⟨M_L⟩ ⟨M_R⟩` satisfies `|C|² ≤ 2 ‖M_L‖² ‖M_R‖² (S(ρ_L) + S(ρ_R) - S(ρ))`. -/
+theorem norm_correlation_sq_le_mutualInformation {ρ : Matrix (L × R) (L × R) ℂ}
+    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (ML : Matrix L L ℂ) (MR : Matrix R R ℂ) :
+    ‖(ρ * (ML ⊗ₖ MR)).trace - (partialTraceRight ρ * ML).trace *
+        (partialTraceLeft ρ * MR).trace‖ ^ 2 ≤
+      2 * ‖ML‖ ^ 2 * ‖MR‖ ^ 2 *
+        (vonNeumannEntropy (partialTraceRight ρ) hρ.partialTraceRight.isHermitian +
+          vonNeumannEntropy (partialTraceLeft ρ) hρ.partialTraceLeft.isHermitian -
+          vonNeumannEntropy ρ hρ.isHermitian) := by
+  have hI := half_mul_traceNorm_sub_sq_le_mutualInformation hρ hρ1
+  rw [← trace_kronecker, mul_kronecker_mul, ← trace_sub, ← Matrix.sub_mul]
+  have h1 := norm_trace_mul_le_l2_opNorm_mul_traceNorm
+    (ρ - partialTraceRight ρ ⊗ₖ partialTraceLeft ρ) (ML ⊗ₖ MR)
+  have h2 : ‖ML ⊗ₖ MR‖ ≤ ‖ML‖ * ‖MR‖ := (l2_opNorm_kronecker ML MR).le
+  have h3 := h1.trans (mul_le_mul_of_nonneg_right h2 (traceNorm_nonneg _))
+  calc _ ≤ (‖ML‖ * ‖MR‖ * traceNorm (ρ - partialTraceRight ρ ⊗ₖ partialTraceLeft ρ)) ^ 2 := by
+        gcongr
+    _ = 2 * ‖ML‖ ^ 2 * ‖MR‖ ^ 2 *
+        (1 / 2 * traceNorm (ρ - partialTraceRight ρ ⊗ₖ partialTraceLeft ρ) ^ 2) := by ring
+    _ ≤ _ := by gcongr
+
+end Matrix
