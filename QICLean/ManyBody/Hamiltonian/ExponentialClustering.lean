@@ -7,11 +7,10 @@ module
 
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
-import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.Analysis.Norm.ApproximateProjector
 import Mathlib.Analysis.Real.Pi.Bounds
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 
 /-!
 # Exponential decay of correlations in a unique gapped ground state

@@ -111,45 +111,11 @@ private theorem isMinkowskiSelfAdjoint_metric_mul_gram (R : Matrix (Fin 4) (Fin 
     _ = minkowskiMetric * (minkowskiMetric * (R * minkowskiMetric * R.transpose)) := by
           simp only [Matrix.mul_assoc]
 
-private theorem lorentz_transpose_mul_metric_mul {K : Matrix (Fin 4) (Fin 4) ℝ}
-    (hKM : K * minkowskiMetric * K.transpose = minkowskiMetric) :
-    K.transpose * minkowskiMetric * K = minkowskiMetric := by
-  have hKdet : IsUnit K.det := by
-    have hdet := congrArg Matrix.det hKM
-    rw [det_mul, det_mul, det_transpose] at hdet
-    have hu : IsUnit (K.det * (minkowskiMetric.det * K.det)) := by
-      rw [← mul_assoc, hdet]
-      exact (isUnit_iff_isUnit_det _).mp
-        ⟨⟨minkowskiMetric, minkowskiMetric, minkowskiMetric_mul_self, minkowskiMetric_mul_self⟩,
-          rfl⟩
-    exact isUnit_of_mul_isUnit_left hu
-  have hKinv : K⁻¹ = minkowskiMetric * K.transpose * minkowskiMetric := by
-    apply Matrix.inv_eq_right_inv
-    calc K * (minkowskiMetric * K.transpose * minkowskiMetric)
-        = (K * minkowskiMetric * K.transpose) * minkowskiMetric := by simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * minkowskiMetric := by rw [hKM]
-      _ = 1 := minkowskiMetric_mul_self
-  have hT : K.transpose = minkowskiMetric * K⁻¹ * minkowskiMetric := by
-    rw [hKinv]
-    calc K.transpose
-        = (minkowskiMetric * minkowskiMetric) * K.transpose *
-            (minkowskiMetric * minkowskiMetric) := by
-            rw [minkowskiMetric_mul_self, one_mul, mul_one]
-      _ = minkowskiMetric * (minkowskiMetric * K.transpose * minkowskiMetric) *
-            minkowskiMetric := by simp only [Matrix.mul_assoc]
-  calc K.transpose * minkowskiMetric * K
-      = (minkowskiMetric * K⁻¹ * minkowskiMetric) * minkowskiMetric * K := by rw [hT]
-    _ = minkowskiMetric * K⁻¹ * (minkowskiMetric * minkowskiMetric) * K := by
-          simp only [Matrix.mul_assoc]
-    _ = minkowskiMetric * (K⁻¹ * K) := by
-          rw [minkowskiMetric_mul_self, mul_one, Matrix.mul_assoc]
-    _ = minkowskiMetric := by rw [nonsing_inv_mul K hKdet, mul_one]
-
 private theorem lorentz_transpose_preserves_futureCone {K : Matrix (Fin 4) (Fin 4) ℝ}
     (hKM : K * minkowskiMetric * K.transpose = minkowskiMetric) (hK00 : 0 < K 0 0)
     {v : Fin 4 → ℝ} (hv0 : 0 ≤ v 0) (hvq : 0 ≤ minkowskiForm v v) :
     0 ≤ (K.transpose *ᵥ v) 0 ∧ 0 ≤ minkowskiForm (K.transpose *ᵥ v) (K.transpose *ᵥ v) := by
-  have hKTMK := lorentz_transpose_mul_metric_mul hKM
+  have hKTMK := transpose_mul_minkowskiMetric_mul_eq_iff.mpr hKM
   have hcol0 : K 0 0 ^ 2 - (K 1 0 ^ 2 + K 2 0 ^ 2 + K 3 0 ^ 2) = 1 := by
     have h00 := congrFun (congrFun hKTMK 0) 0
     simp only [Matrix.mul_apply, transpose_apply, minkowskiMetric, diagonal_apply,
@@ -310,7 +276,7 @@ private theorem upgrade_to_special_orthochronous {K B : Matrix (Fin 4) (Fin 4) �
         = (K' * minkowskiMetric * K'.transpose) * minkowskiMetric := by simp only [Matrix.mul_assoc]
       _ = minkowskiMetric * minkowskiMetric := by rw [hK'M]
       _ = 1 := minkowskiMetric_mul_self
-  have hTM := lorentz_transpose_mul_metric_mul hK'M
+  have hTM := transpose_mul_minkowskiMetric_mul_eq_iff.mpr hK'M
   refine ⟨K'⁻¹, ?_, ?_, ?_, fun G hKG ↦ ?_⟩
   · have := det_nonsing_inv_mul_det K' hK'u
     rw [hK'det, mul_one] at this; exact this

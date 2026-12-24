@@ -184,13 +184,15 @@ end LocalTQO
 decay, depending on `Δ` and `f` only, such that the following holds for every interaction with
 positive semidefinite terms, nonzero zero space and local topological quantum order `Δ` up to the
 scale `M`. If the Hermitian operators `Z_r` are supported on the balls of radius `r` about `u`, with
-`‖Z_r‖ ≤ J f(r)`, and their sum commutes with the ground projection, then
-`∑ Z_r = ∑_{r ≤ M} W_r + D + e` with Hermitian `W_r` on the balls of radius `r` that annihilate the
-ground projections of these balls, `‖W_r‖ ≤ J w(r)` and `‖D‖ ≤ J w(M)`. Michalakis and Zwolak,
-arXiv:1109.1588, Lemma `lemma:D_u` and the lemma after it. -/
+`‖Z_r‖ ≤ J f(r)`, and their sum commutes with the ground projection, then `∑ Z_r = ∑_{r ≤ M} W_r + D
++ e` with Hermitian `W_r` on the balls of radius `r` that annihilate the ground projections of these
+balls, `‖W_r‖ ≤ J w(r)` and `‖D‖ ≤ J w(M)`. If `Δ` and `f` decay like a stretched exponential, so
+does `w`, with the same exponent. Michalakis and Zwolak, arXiv:1109.1588, Lemma `lemma:D_u` and the
+lemma after it. -/
 theorem exists_local_block_decomposition {Δ f : ℕ → ℝ} (hΔ : HasRapidDecay Δ)
     (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
     ∃ w : ℕ → ℝ, HasRapidDecay w ∧ (∀ r, 0 ≤ w r) ∧
+      (∀ α, 0 < α → α ≤ 1 → HasStretchedRate Δ α → HasStretchedRate f α → HasStretchedRate w α) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), (∀ i, (Φ.term i).PosSemidef) →
@@ -205,8 +207,8 @@ theorem exists_local_block_decomposition {Δ f : ℕ → ℝ} (hΔ : HasRapidDec
           D.IsHermitian ∧ ‖D‖ ≤ J * w M ∧
           ∑ r ∈ Finset.range N, Z r =
             ∑ r ∈ Finset.range (M + 1), W r + D + (e : ℂ) • 1 := by
-  obtain ⟨F, hF, hFa, hF0, hFs⟩ := hf.exists_antitone_tail hf0
-  obtain ⟨E, hE, hEa, hE0, hE1, hΔE⟩ := hΔ.exists_antitone_majorant
+  obtain ⟨F, hF, hFa, hF0, hFs, hFr⟩ := hf.exists_antitone_tail hf0
+  obtain ⟨E, hE, hEa, hE0, hE1, hΔE, hEr⟩ := hΔ.exists_antitone_majorant
   -- the rates: `κ` on the ground space, `β` on the ground spaces of the balls
   set K : ℝ := F 0 * (2 + E 0) with hK
   set κ : ℕ → ℝ := fun m ↦ F (m / 2) + F 0 * E (m - m / 2) with hκ
@@ -227,13 +229,19 @@ theorem exists_local_block_decomposition {Δ f : ℕ → ℝ} (hΔ : HasRapidDec
       Real.one_le_sqrt.mpr (by simpa using by linarith [hE1])
     have h2 := mul_le_mul_of_nonneg_left h1 hK0
     have h3 := hκ0 0
-    have h4 := hF0 (0 / 2)
     simp only [hβ]
-    linarith
+    linarith [hF0 (0 / 2)]
   refine ⟨fun q ↦ f q + F q + 2 * β (q - 1) + 2 * β q,
     ((hf.add hF).add ((hβr.comp_of_le (φ := fun q ↦ q - 1) fun r ↦ by omega).const_mul 2)).add
-      (hβr.const_mul 2), fun q ↦ ?_, ?_⟩
+      (hβr.const_mul 2), fun q ↦ ?_, fun α hα hα1 hΔα hfα ↦ ?_, ?_⟩
   · linarith [hf0 q, hF0 q, hβ0 (q - 1), hβ0 q]
+  · have h1 := hFr α hα hα1 hfα
+    have h2 := h1.comp_of_le hα hα1 (φ := fun m ↦ m / 2) fun r ↦ by omega
+    have h3 := (hEr α hα hΔα).comp_of_le hα hα1 (φ := fun m ↦ m - m / 2) fun r ↦ by omega
+    have h4 : HasStretchedRate β α := ((h2.add (h3.const_mul _)).add (h2.const_mul 2)).add
+      ((h3.const_mul 2).sqrt.const_mul K)
+    exact ((hfα.add h1).add ((h4.comp_of_le hα hα1 (φ := fun q ↦ q - 1)
+      fun r ↦ by omega).const_mul 2)).add (h4.const_mul 2)
   intro V _ _ X _ _ ι _ T G Φ hΦ hne M hTQO u N J hJ Z hZs hZh hZn hcomm
   set P : ℕ → Matrix (Config X) (Config X) ℂ := fun q ↦ Φ.regionGroundProjection (graphBall G u q)
   set P₀ := Φ.regionGroundProjection Finset.univ
@@ -263,11 +271,9 @@ theorem exists_local_block_decomposition {Δ f : ℕ → ℝ} (hΔ : HasRapidDec
     rw [h1]
     exact Finset.sum_subset (Finset.range_subset_range.mpr (by omega))
       fun r _ hr ↦ ite_eq_right (by simpa using hr)
-  have hS₀d (j : ℕ) : ‖S₀ - S j‖ ≤ J * F j := by
-    rw [hS₀ j]; exact hdiff (by omega)
+  have hS₀d (j : ℕ) : ‖S₀ - S j‖ ≤ J * F j := by rw [hS₀ j]; exact hdiff (by omega)
   have hSn (j : ℕ) : ‖S j‖ ≤ J * F 0 := by
-    have h1 := hIco 0 (j + 1)
-    rwa [← Finset.range_eq_Ico] at h1
+    simpa only [← Finset.range_eq_Ico] using hIco 0 (j + 1)
   have hSh (j : ℕ) : (S j).IsHermitian :=
     (isSelfAdjoint_sum _ fun r _ ↦ (hYh r).isSelfAdjoint).isHermitian
   have hSs (j : ℕ) : S j ∈ supportedOperators X (graphBall G u j) :=

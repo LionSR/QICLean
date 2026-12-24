@@ -1,0 +1,122 @@
+\documentclass{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\title{The Boundary Cost of a Cluster in the High-Temperature Theorems of ``Locality of Temperature''}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The source statements}
+Kliesch, Gogolin, Kastoryano, Riera and Eisert, \emph{Locality of
+temperature}~\cite{Kliesch2014Locality},
+\href{https://arxiv.org/abs/1309.0816}{arXiv:1309.0816}, consider a Hamiltonian
+$H=\sum_{\lambda\in E}h_\lambda$ with $\|h_\lambda\|\le J$ on a hypergraph of
+growth constant $\alpha$. With $y(x)=e^{|x|}(e^{|x|}-1)$ they prove
+\begin{itemize}
+\item exponential decay of the generalized covariance for
+$\alpha\,y(2\beta J)<1$ (Theorem \texttt{clustering}),
+\item locality of temperature in the same range (Corollary
+\texttt{intensivity}),
+\item approximation of the thermal state by a matrix product operator, with
+error $\exp(|E|(\alpha y(\beta J))^L/(1-\alpha y(\beta J)))-1$ (Theorem
+\texttt{MPO\_approx}).
+\end{itemize}
+
+\section{The step that fails}
+All three rest on a bound for the operator
+\begin{align}
+  \rho(G)=e^{-\beta H_{(\overline G)^c}}\prod_j\eta(G_j),
+  \qquad\overline G=G\cup\partial G,
+  \label{eq:kgkre14_rho_G}
+\end{align}
+where $G$ is a union of clusters $G_j$ and $\partial G$ is the set of terms
+outside $G$ that overlap a term of $G$. The proofs of the lemmas
+\texttt{rho\_of\_G\_tailored} and \texttt{rho\_m\_bound} apply the
+Golden--Thompson bound to $H_{(\overline G)^c}=H-H_G-H_{\partial G}$, but pay
+only for $H_G$: they use
+$\|e^{-\beta H_{(\overline G)^c}}\|_1\le e^{|\beta|J|G|}Z(\beta)$ and conclude
+$\|\rho(G)\|_1\le Z(\beta)\,y(\beta J)^{|G|}$. Removing the boundary terms
+costs a further factor of up to $e^{|\beta|J|\partial G|}$.
+
+The last inequality is false. Let $E$ consist of $1+N$ terms, pairwise
+overlapping, each equal to $J\mathbf 1$ on a space of dimension $d$, let
+$\beta>0$, and let $G$ be one term. Then $\partial G$ is the set of the other
+$N$ terms, so
+\begin{align}
+  \|\rho(G)\|_1&=d\,(1-e^{-\beta J}),&
+  Z(\beta)\,y(\beta J)&=d\,e^{-(N-1)\beta J}(1-e^{-\beta J}),
+  \notag
+\end{align}
+and the bound fails for every $N\ge2$. The theorems themselves are not refuted
+by this example.
+
+\section{The restricted statements}
+Adding a multiple of the identity to a term does not change the thermal state.
+Replace $-\beta h_\lambda$ by $y_\lambda=-\beta h_\lambda+|\beta|J\mathbf 1$,
+so that $0\le y_\lambda$ and $\|y_\lambda\|\le2|\beta|J$. Then removing terms
+only decreases the trace of the exponential,
+\begin{align}
+  \operatorname{Tr}e^{\sum_{\lambda\in S}y_\lambda}
+  \le\operatorname{Tr}e^{\sum_{\lambda\in E}y_\lambda}
+  \qquad(S\subseteq E),
+  \label{eq:kgkre14_monotone}
+\end{align}
+and the boundary costs nothing. The price is the larger norm of the terms: the
+weight of a cluster $G$ becomes $(e^{2|\beta|J}-1)^{|G|}$ for one copy of the
+system and $(e^{4|\beta|J}-1)^{|G|}$ for the two copies used for the
+covariance. Hence the theorems hold with
+\begin{align}
+  \alpha(e^{4|\beta|J}-1)&\quad\text{in place of}\quad
+  \alpha e^{2|\beta|J}(e^{2|\beta|J}-1),
+  \label{eq:kgkre14_two_copies}\\
+  \alpha(e^{2|\beta|J}-1)&\quad\text{in place of}\quad
+  \alpha e^{|\beta|J}(e^{|\beta|J}-1).
+  \label{eq:kgkre14_one_copy}
+\end{align}
+In particular the critical inverse temperature is
+$\ln(1+1/\alpha)/(4J)$ instead of $\ln((1+\sqrt{1+4/\alpha})/2)/(2J)$. With
+$x=e^{2|\beta|J}$ the two quantities in (\ref{eq:kgkre14_two_copies}) are
+$\alpha(x^2-1)$ and $\alpha(x^2-x)$; they have the same behaviour up to a
+factor $1+1/x\le2$. The remaining constants of the source, including the
+threshold $L_0$ and the factor $4/\ln3$, are unchanged.
+
+\section{Range of the index of the product operator}
+The source calls an operator $A$ a matrix product operator of tensor size
+$d^{2r}$ if its coefficients in a product basis have the form
+$A_k=\prod_{x\in V}a[x](k)$, with $k\in[d^2]^V$ and each $a[x]$ depending on at
+most $r$ of the indices. It refers to Hastings~\cite{Hastings2006Solving} for
+the existence of such a form for the truncated expansion. That expansion is a
+\emph{sum} over families of disjoint clusters of products of cluster
+operators, and Hastings' construction obtains a product of local coefficients by
+adding to the index of each site the label of the cluster containing it. The
+formal statement keeps this label: the index at a site $x$ takes at most
+$(2^{M_x}+1)d_x^2$ values, where $M_x$ is the number of terms acting on a site
+at distance less than $L$ from $x$. The source gives no argument for $d_x^2$
+values, and none is claimed here.
+
+\section{Elimination plan}
+The source constants would follow from a bound
+$|\operatorname{Tr}(A\rho(G))|\le\|A\|\,Z(\beta)\,y(\beta J)^{|G|}$ after a
+choice of the scalar shifts of the terms, or from a cluster expansion of
+$\ln Z$ that divides out the boundary cost. Neither is available; the
+restricted theorems are recorded as such in the blueprint.
+
+\section{Formalization}
+The restricted theorems are
+\leanid{ManyBody.Interaction.norm_generalizedCovariance_le},
+\leanid{ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le} and
+\leanid{ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}. The bound by the
+shifted terms is
+\leanid{ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le}. The
+perturbation formula and the truncation formula of the source do not use the
+cluster expansion and are proved as stated.
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

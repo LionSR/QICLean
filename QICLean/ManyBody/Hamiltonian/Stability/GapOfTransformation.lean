@@ -54,13 +54,17 @@ the frustration-free Hamiltonian `H₀` continues along `H₀ + s K` to a spectr
 is supported on the ball of radius `r` about `u` and has norm at most `J f(r)`, and the sum over
 `r` commutes with the ground projection for every `u`. Then, for `J ≤ J₀` and on systems of scale
 `M ≥ M₀`, `H₀ + K` has a spectral projection of the rank of the ground projection whose energies are
-within `ε M` of some `e`, and all other energies are at least `e + γ / 2`. The constants depend on
-the listed parameters only. Michalakis and Zwolak, arXiv:1109.1588, Sections `sec:perturbation` to
+within `ε M` of some `e`, and all other energies are at least `e + γ / 2`. Moreover, the `i`-th
+eigenvalue of `H₀ + K` differs from `e + λᵢ(H₀)` by at most `J c₁ λᵢ(H₀) + ε M`. The constants
+depend on the listed parameters only, and `ε` decays rapidly; it decays like a stretched exponential
+if `Δ` and `f` do. Michalakis and Zwolak, arXiv:1109.1588, Sections `sec:perturbation` to
 `sec:theorem`, after the construction of the unitary. -/
 theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ}
     (hγ : 0 < γ) (hg₀ : 0 < g₀) {Δ f : ℕ → ℝ} (hΔ : HasRapidDecay Δ) (hf : HasRapidDecay f)
     (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ ε : ℕ → ℝ, Filter.Tendsto ε Filter.atTop (𝓝 0) ∧ ∃ M₀ : ℕ,
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (∀ α, 0 < α → α ≤ 1 → HasStretchedRate Δ α → HasStretchedRate f α → HasStretchedRate ε α) ∧
+      ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -84,10 +88,12 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
           Commute (Φ.hamiltonian + K) P ∧
           P.trace = (Φ.regionGroundProjection Finset.univ).trace ∧
           ‖(Φ.hamiltonian + K - (e : ℂ) • 1) * P‖ ≤ ε M ∧
-          ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (Φ.hamiltonian + K) * (1 - P) := by
-  obtain ⟨w, hw, hw0, hdec⟩ := exists_local_block_decomposition.{uV, uX, uk} hΔ hf hf0
+          ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (Φ.hamiltonian + K) * (1 - P) ∧
+          ∀ (h₀ : Φ.hamiltonian.IsHermitian) (h : (Φ.hamiltonian + K).IsHermitian) i,
+            |h.eigenvalues₀ i - (e + h₀.eigenvalues₀ i)| ≤ J * c₁ * h₀.eigenvalues₀ i + ε M := by
+  obtain ⟨w, hw, hw0, hwr, hdec⟩ := exists_local_block_decomposition.{uV, uX, uk} hΔ hf hf0
   -- the constant of the relative bound
-  obtain ⟨F, -, -, hF0, hFs⟩ := (hw.pow_mul (m + (kg + 1))).exists_antitone_tail
+  obtain ⟨F, -, -, hF0, hFs, -⟩ := (hw.pow_mul (m + (kg + 1))).exists_antitone_tail
     fun r ↦ mul_nonneg (by positivity) (hw0 r)
   set S : ℝ := |Kg| / g₀ * F 0 with hS
   have hS0 : 0 ≤ S := mul_nonneg (div_nonneg (abs_nonneg _) hg₀.le) (hF0 0)
@@ -111,17 +117,20 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
     linarith
   -- the bound on the remainder
   set ε : ℕ → ℝ := fun M ↦ |Kg| * J₀ * (((M : ℝ) + 1) ^ kg * w M) with hε
-  have hεt : Filter.Tendsto ε Filter.atTop (𝓝 0) := ((hw.pow_mul kg).const_mul _).tendsto_zero
+  have hεr : HasRapidDecay ε := (hw.pow_mul kg).const_mul _
   obtain ⟨M₀, hM₀⟩ := Filter.eventually_atTop.mp
-    (hεt.eventually (ge_mem_nhds (show (0 : ℝ) < γ / 13 by positivity)))
-  refine ⟨J₀, hJ₀0, ε, hεt, M₀, ?_⟩
+    (hεr.tendsto_zero.eventually (ge_mem_nhds (show (0 : ℝ) < γ / 13 by positivity)))
+  refine ⟨J₀, hJ₀0, S, hS0, ε, hεr, fun α hα hα1 hΔα hfα ↦
+    ((hwr α hα hα1 hΔα hfα).pow_mul hα hα1 kg).const_mul _, M₀, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hloc hΦ hne hgap M hM hcard hTQO hLG K J hK hJ hJJ₀ h
   have hHP : Φ.hamiltonian * Φ.regionGroundProjection Finset.univ = 0 := by
     rw [Interaction.regionGroundProjection_univ]
     exact mul_kernelProjection_self (Interaction.posSemidef_hamiltonian hΦ).isHermitian
-  refine exists_gap_of_transformation (Interaction.posSemidef_hamiltonian hΦ).isHermitian hK hγ
-    (Φ.isStarProjection_regionGroundProjection _) hHP hgap (c := J * S)
-    ((mul_le_mul_of_nonneg_right hJJ₀ hS0).trans hJ₀S) (hM₀ M hM) fun s₀ hs₀ P hPc hP0 hP ↦ ?_
+  refine (exists_gap_of_transformation (Interaction.posSemidef_hamiltonian hΦ).isHermitian hK hγ
+    (Φ.isStarProjection_regionGroundProjection _) hHP hgap (c := J * S) (mul_nonneg hJ hS0)
+    ((mul_le_mul_of_nonneg_right hJJ₀ hS0).trans hJ₀S) (hM₀ M hM) fun s₀ hs₀ P hPc hP0 hP ↦
+    ?_).imp fun P h2 ↦ h2.imp fun e h3 ↦
+      ⟨h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1, h3.2.2.2.2.1, fun _ _ ↦ h3.2.2.2.2.2⟩
   obtain ⟨U, hU, N, Z, hPU, hHU, hZ⟩ := h s₀ hs₀ P hPc hP0 hP
   -- the block decomposition at every site
   choose W D e hW hDh hDn hsum using fun u ↦ hdec G Φ hΦ hne M hTQO u N J hJ (Z u)
