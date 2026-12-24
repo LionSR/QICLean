@@ -202,10 +202,8 @@ positive-definite pairs. This is the boundary-exponent case of the Ando--Lieb
 functional in Wolf's Theorem~5.15
 \cite[Theorem~5.15]{Wolf2012Quantum}.
 
-The declaration \leanid{lieb_concavity_psd}, whose input hypotheses use
-\leanid{Matrix.PosSemidef}, extends this theorem to positive-semidefinite
-inputs. The declaration \leanid{lieb_concavity_subboundary} then proves the
-full exponent range
+The declaration \leanid{lieb_concavity_subboundary}, whose input hypotheses use
+\leanid{Matrix.PosSemidef}, proves the full exponent range
 \begin{align}
     x&\geq 0,
     &
@@ -215,40 +213,26 @@ full exponent range
     \label{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region}
 \end{align}
 stated in Wolf's Theorem~5.15
-\cite[Theorem~5.15]{Wolf2012Quantum}.
+\cite[Theorem~5.15]{Wolf2012Quantum}, on positive-semidefinite inputs.
+The boundary theorem \leanid{lieb_concavity_psd} and the positive-definite
+theorem are its special cases.
 
-For $r=x+y>0$, set
+The proof is the trace form of Wolf's Corollary~5.5(1)
+\cite[Corollary~5.5]{Wolf2012Quantum}: the map
+$(A,B)\mapsto A^x\otimes B^y$ is jointly operator concave on
+positive-semidefinite pairs.\footnote{Formal declaration:
+\leanid{Matrix.rpow_kronecker_rpow_concave_general} in
+\doclink{QICLean/Channel/Convexity/OperatorPerspective}.} Writing
+$\operatorname{vec}$ for vectorization,
 \begin{align}
-    r&=x+y,
-    &
-    s&=\frac{x}{r}.
-    \label{eq:wolf_ch5_operator_jensen_lieb_subboundary_parameters}
+    \tr\!\left(K^\dagger A^xKB^y\right)
+        &=\left\langle\operatorname{vec} K^\top,
+        \left(A^x\otimes(B^\top)^y\right)\operatorname{vec} K^\top\right\rangle,
+    \label{eq:wolf_ch5_operator_jensen_lieb_vectorized_functional}
 \end{align}
-Then
-\begin{align}
-    A^x&=(A^r)^s,
-    \label{eq:wolf_ch5_operator_jensen_lieb_subboundary_power_a}\\
-    B^y&=(B^r)^{1-s}.
-    \label{eq:wolf_ch5_operator_jensen_lieb_subboundary_power_b}
-\end{align}
-The proof combines operator concavity of $C\mapsto C^r$, monotonicity of the
-boundary trace functional, and \leanid{lieb_concavity_psd}. When $r=0$, the
-functional is constant.
-
-For positive-semidefinite inputs, the proof replaces each matrix by
-\begin{align}
-    A_{i,\varepsilon}&=A_i+\varepsilon\Id,
-    &
-    B_{i,\varepsilon}&=B_i+\varepsilon\Id,
-    &
-    \varepsilon&>0.
-    \label{eq:wolf_ch5_operator_jensen_lieb_regularized_inputs}
-\end{align}
-These matrices are positive definite. Applying the positive-definite theorem
-and taking $\varepsilon\to 0^+$ proves \leanid{lieb_concavity_psd}. The powers
-converge because $t\mapsto t^s$ is continuous on the nonnegative real axis for
-$0<s<1$, including at zero, and the trace functional is continuous. No
-logarithmic singularity occurs in this regularization.
+so the positive quadratic form at $\operatorname{vec} K^\top$ transfers the Loewner
+inequality for the Kronecker product, applied to $A$ and $B^\top$, to the
+trace functional.
 
 \subsection{The integral representation}
 \label{ssec:wolf_ch5_operator_jensen_lieb_integral_route}
@@ -315,19 +299,19 @@ and the resulting operator concavity.
 \subsection{Lieb verdict}
 
 The Lieb concavity assertion in Wolf's Theorem~5.15 is correct
-\cite[Theorem~5.15]{Wolf2012Quantum}. The formal proof uses the commuting
-superoperators $L_A$ and $R_B$, not a matrix resolvent identity that would
-require $A$ and $B$ to commute.
+\cite[Theorem~5.15]{Wolf2012Quantum}. The formal proof uses the joint operator
+concavity of the Kronecker product $A^x\otimes B^y$, not a matrix resolvent
+identity that would require $A$ and $B$ to commute.
 
-The declaration \leanid{lieb_concavity_posDef} proves the positive-definite
-boundary-exponent theorem. The declaration \leanid{lieb_concavity_psd} removes
-the positive-definiteness restriction by regularization, and
-\leanid{lieb_concavity_subboundary} proves the full region in
-Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region}. Three
-downstream corollaries, including the $K=\Id$ case and separate concavity in
-each argument, build on the positive-definite theorem and are now axiom-free.
-The former positive-semidefinite and sub-boundary restrictions have both been
-eliminated.
+The declaration \leanid{lieb_concavity_subboundary} proves the full region in
+Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region} on
+positive-semidefinite inputs. The boundary theorem
+\leanid{lieb_concavity_psd}, the positive-definite theorem
+\leanid{lieb_concavity_posDef}, the $K=\Id$ case and separate concavity in each
+argument are its corollaries. The commuting-superoperator integral
+representation above is formalized separately as
+\leanid{superop_lieb_concave}. The former positive-semidefinite and
+sub-boundary restrictions have both been eliminated.
 
 \section{Conclusion}
 
