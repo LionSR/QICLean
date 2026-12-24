@@ -7,13 +7,13 @@ module
 
 public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Analysis.ClusterExpansion.SetFunction
-public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import QICLean.Analysis.Norm.ContractionChain
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # The cluster expansion of thermal correlations

@@ -6,14 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.ClusterExpansion.ThermalCovariance
-public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 public import QICLean.ManyBody.Thermal.ConnectingDistance
-import Mathlib.Analysis.Complex.ExponentialBounds
+public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.ClusterExpansion.Factorization
 import QICLean.Entropy.Relative.LiebTraceExponential
-import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
-import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!

@@ -673,3 +673,35 @@ connected if it is connected in the graph joining terms whose supports meet.
     form is that of Hastings: the index at a site is the label of the cluster
     containing the site together with a matrix unit.
 \end{proof}
+
+\section{The KMS condition}
+\label{sec:thermal_kms}
+
+\begin{theorem}[The KMS condition of a finite system]
+    \label{thm:thermal_kms}
+    \lean{ManyBody.trace_gibbsState_mul_kms,
+        ManyBody.exists_differentiable_kms,
+        ManyBody.eq_gibbsState_of_kms}
+    \leanok
+    Let $H$ be a Hermitian matrix, let $\beta\in\R$, and let
+    $\tau_z(B)=e^{izH}Be^{-izH}$ for $z\in\C$. The thermal state $\rho$ of $H$
+    at inverse temperature $\beta$ satisfies~\cite{HaagHugenholtzWinnink1967}
+    \begin{align}
+        \tr\bigl(\rho A\,\tau_{i\beta}(B)\bigr)=\tr(\rho BA)
+        \label{eq:thermal_kms}
+    \end{align}
+    for all matrices $A$ and $B$, and $z\mapsto\tr(\rho A\,\tau_z(B))$ is an
+    entire function with the value $\tr(\rho\,\tau_t(B)A)$ at $z=t+i\beta$ for
+    real $t$. Conversely, a matrix $\rho$ of trace one that
+    satisfies~(\ref{eq:thermal_kms}) for all $A$ and $B$ is the thermal state.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Since $\tau_{i\beta}(B)=e^{-\beta H}Be^{\beta H}$, the first claim is the
+    cyclicity of the trace, and the second is the first for $\tau_t(B)$.
+    Conversely, (\ref{eq:thermal_kms}) for all $A$ gives
+    $e^{-\beta H}Be^{\beta H}\rho=\rho B$, so $e^{\beta H}\rho$ commutes with
+    every matrix $B$ and is a multiple of the identity. The trace fixes the
+    multiple.
+\end{proof}

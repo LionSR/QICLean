@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Sites.Product.ProductForm
-public import QICLean.ManyBody.Thermal.Clustering
+public import QICLean.ManyBody.Thermal.ConnectingDistance
 import QICLean.Analysis.ClusterExpansion.Temperature
+import QICLean.Analysis.ClusterExpansion.ThermalCovariance
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Entropy.Relative.LiebTraceExponential
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
+import QICLean.ManyBody.Thermal.GeneralizedCovariance
 
 /-!
 # Approximation of thermal states by operators in product form

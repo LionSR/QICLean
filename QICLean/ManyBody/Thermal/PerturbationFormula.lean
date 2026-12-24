@@ -7,10 +7,9 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.Exponential.DuhamelDerivative
 import QICLean.Entropy.Relative.LiebTraceExponential
 

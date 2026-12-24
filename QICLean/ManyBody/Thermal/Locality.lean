@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.ManyBody.Thermal.Clustering
-public import QICLean.ManyBody.Thermal.PerturbationFormula
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Entropy.Relative.LiebTraceExponential
-import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.ManyBody.Thermal.PerturbationFormula
 
 /-!
 # Locality of temperature

@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
