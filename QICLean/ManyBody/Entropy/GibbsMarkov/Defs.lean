@@ -447,14 +447,17 @@ private theorem place_mul_place_eq_submatrix_kronecker {A R : Finset V}
     have hvA : (v : V) ∉ A := fun hvA ↦ Finset.disjoint_left.mp hdisj hvA v.property
     simp [hvA, bipartitionEquiv, complConfigEquivRegionConfig, Equiv.piEquivPiSubtypeProd]
 
-private theorem posSemidef_place_mul_place {A R : Finset V}
+/-- The product of positive semidefinite matrices on two complementary regions is positive
+semidefinite. -/
+theorem posSemidef_place_mul_place {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     {σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ}
     {σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ}
     (hσA : σ_A.PosSemidef) (hσR : σ_R.PosSemidef) : (place A σ_A * place R σ_R).PosSemidef :=
   place_mul_place_eq_submatrix_kronecker hdisj hunion σ_A σ_R ▸ (hσA.kronecker hσR).submatrix _
 
-private theorem trace_place_mul_place_of_compl {A R : Finset V}
+/-- The trace of a product of matrices on two complementary regions is the product of the traces. -/
+theorem trace_place_mul_place_of_compl {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     (σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ)
     (σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
@@ -462,7 +465,8 @@ private theorem trace_place_mul_place_of_compl {A R : Finset V}
   rw [place_mul_place_eq_submatrix_kronecker hdisj hunion, Matrix.trace_submatrix_equiv,
     Matrix.trace_kronecker]
 
-private theorem vonNeumannEntropy_place_mul_place {A R : Finset V}
+/-- The entropy of a product of states on two complementary regions is the sum of the entropies. -/
+theorem vonNeumannEntropy_place_mul_place {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     {σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ}
     {σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ}
@@ -475,7 +479,8 @@ private theorem vonNeumannEntropy_place_mul_place {A R : Finset V}
     vonNeumannEntropy_submatrix_equiv _ _ (hσA.kronecker hσR).isHermitian,
     vonNeumannEntropy_kronecker hσA hσR hσA1 hσR1]
 
-private theorem regionMatrix_place_mul_place_left {A R : Finset V}
+/-- The first marginal of a product of states on two complementary regions. -/
+theorem regionMatrix_place_mul_place_left {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     (σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ)
     {σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ} (hσR1 : σ_R.trace = 1) :
@@ -489,7 +494,8 @@ private theorem regionMatrix_place_mul_place_left {A R : Finset V}
     (complConfigEquivRegionConfig hdisj hunion).sum_comp (fun r ↦ σ_R r r)
   rw [hsum, hσR1, mul_one]
 
-private theorem regionMatrix_place_mul_place_right {A R : Finset V}
+/-- The second marginal of a product of states on two complementary regions. -/
+theorem regionMatrix_place_mul_place_right {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     {σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ} (hσA1 : σ_A.trace = 1)
     (σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
@@ -506,7 +512,8 @@ private theorem subset_or_disjoint_of_not_crossing {A R : Finset V}
   · exact Or.inl hsub
   · exact Or.inr fun x hx hxA ↦ hnc ⟨⟨x, hx, hxA⟩, by by_contra h; push Not at h; exact hsub h⟩
 
-private theorem abs_re_trace_mul_le_norm {n : Type*} [Fintype n] [DecidableEq n]
+/-- The expectation of an observable in a state is at most its operator norm. -/
+theorem abs_re_trace_mul_le_norm {n : Type*} [Fintype n] [DecidableEq n]
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (M : Matrix n n ℂ) :
     |(ρ * M).trace.re| ≤ ‖M‖ := by
   have h := hρ.norm_trace_mul_le M

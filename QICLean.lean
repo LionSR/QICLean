@@ -1289,6 +1289,7 @@ public import QICLean.Entropy.Markov.MarkovDilation.AmbientBlockAction
 public import QICLean.Entropy.Markov.MarkovDilation.Basic
 public import QICLean.Entropy.Markov.MarkovDilationBlockForm
 public import QICLean.Entropy.Markov.MarkovTripartiteBlockForm
+public import QICLean.Entropy.MutualInformation.CorrelationBound
 public import QICLean.Entropy.MutualInformation.EffectMutualInformation
 public import QICLean.Entropy.MutualInformation.OperatorSchmidt
 public import QICLean.Entropy.MutualInformation.PhysicalBuffer
@@ -1305,6 +1306,7 @@ public import QICLean.Entropy.Relative.KleinInequality
 public import QICLean.Entropy.Relative.LiebTraceExponential
 public import QICLean.Entropy.Relative.MarginalPhaseSupport
 public import QICLean.Entropy.Relative.PauliDissipation
+public import QICLean.Entropy.Relative.Pinsker
 public import QICLean.Entropy.Relative.QuantumStein
 public import QICLean.Entropy.Relative.QuantumSteinConverse
 public import QICLean.Entropy.Relative.Relations
@@ -1857,6 +1859,8 @@ public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingProbability
 public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.ManyBody.Thermal.AreaLaw
+public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided

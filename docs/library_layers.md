@@ -40,6 +40,7 @@ flowchart BT
   ME["ManyBody/Entropy<br/>entropy of regions, filters on regions, regional typical states"]
   MS["ManyBody/Subspace<br/>viable subspaces of a many-body system and their sampling"]
   MR["ManyBody/Replica<br/>copies of a many-body system: metrics, labels, Bell insertions"]
+  MT["ManyBody/Thermal<br/>correlations and local approximation of Gibbs states"]
   MP["ManyBody/PoissonWord<br/>Poisson words of local channels on a many-body system"]
   C["Circuit<br/>docs/import_structure.md"]
   AL --> AN --> SP --> CH --> KR --> EN --> PR --> RE
@@ -47,6 +48,7 @@ flowchart BT
   S --> ME
   ME --> MS
   ME --> MR
+  ME --> MT
   PR --> MS
   RE --> MR
   S --> MP
@@ -75,6 +77,7 @@ import the single-system layers up to `Entropy` and `ManyBody/Sites`; the party 
 | `ManyBody/Entropy` | entropy and information of regions, filters supported on regions, typical states of regions, cuts of the regional tensor product | single systems up to Entropy, Sites, Dynamics, Hamiltonian |
 | `ManyBody/Subspace` | viable subspaces of a many-body system, their trimming and sampling | as ManyBody/Entropy, with Probability and ManyBody/Entropy |
 | `ManyBody/Replica` | copies of a many-body system: replica metrics, labels of subsystems, Bell insertions, band metrics | as ManyBody/Entropy, with Probability, Representation and ManyBody/Entropy |
+| `ManyBody/Thermal` | Gibbs states of a many-body system: their mutual information, decay of correlations and local approximation | as ManyBody/Entropy, with ManyBody/Entropy |
 | `ManyBody/PoissonWord` | words of local channels on a many-body system under Poisson clocks: their thinning, omission of far events, spatial growth and local constraint products | single systems up to Entropy, Probability, Sites, Dynamics, Hamiltonian |
 
 ### Kraus and Channel
@@ -263,3 +266,4 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `ManyBody/Replica/Symbol` | coherent symbols of operators on copies |
 | `ManyBody/Subspace` | viable subspaces and their trimming; `Sampling` |
 | `ManyBody/Subspace/Sampling` | random coordinate restriction of viable subspaces, its trimming and measurability |
+| `ManyBody/Thermal` | Gibbs states: mutual information, decay of correlations, local approximation |
