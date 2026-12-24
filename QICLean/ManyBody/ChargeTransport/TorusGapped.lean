@@ -170,8 +170,8 @@ torus, a gap `δ`, the constants of a uniformly local interaction, a bound `m` o
 charges, a function `f` of rapid decay and a constant `C`. There is a function `g` of rapid decay
 such that the following holds for every side length `L`, every direction `j` and every spin system
 on the torus `ℤ_L^d`. Let `Ω` be the unique ground state, with a gap at least `δ`, of the
-Hamiltonian of such an interaction with Hermitian terms, each conserving the total charge. Let `Q`
-be the charge of the half torus, and let `U` be a unitary operator with the properties (i) to (iii) of
+Hamiltonian of such an interaction with Hermitian terms, each conserving the total charge. Let
+`Q` be the charge of the half torus, and let `U` be a unitary operator with the properties (i) to (iii) of
 `exists_hasRapidDecay_transportedCharge`: it is almost local, it transports charge through the two
 boundaries of the half torus by `T₋` and `T₊`, and the variance of `U` in `Ω` is at most `f(L)`.
 Then `⟨Ω, T₋ Ω⟩` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and Fraas,
