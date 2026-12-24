@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 public import QICLean.Channel.Basic
+public import QICLean.Channel.Convexity.OperatorConvexJensen
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
 import QICLean.Channel.Convexity.OperatorPerspective
 
 /-!
