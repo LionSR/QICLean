@@ -77,43 +77,34 @@ $\bra{\varphi} N_1 \otimes \cdots \otimes N_k \ket{\psi} = 0$ for all
 $N_1, \dots, N_k \in S(K)$. A positivity-improving $F$ with $C_0(F) > 0$ must
 satisfy
 \begin{align}
-  2D - 1 \le r \le D(D - 2),
+  r \ge 2D - 1,
   \qquad
-  9 \le \dim_{\C} W \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor,
+  9 \le \dim_{\C} W \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor.
   \label{eq:spwc10_zero_error_capacity_intermediate_window}
 \end{align}
-with $\dim_{\C} W \ge 11$ when $D \le 9$.
-
-The blueprint chapter on the quantum Wielandt inequality proves these bounds,
-together with the following further restrictions, by linear algebra on
+Moreover every nonzero matrix in $W$ has rank at least three, every nonzero
+Hermitian matrix in $W$ has at least two positive and two negative
+eigenvalues, and, when $K$ is trace-preserving, the Hermitian matrices in $W$
+do not commute pairwise. No bit
+is transmitted without error in two uses when $D \le 7$ or
+$\dim_{\C} W \le 23$. The blueprint chapter on the quantum Wielandt
+inequality proves these statements by linear algebra on
 $S_1(K) = \operatorname{span}_{\C}\{K_i\}$ and $W$; the formal statements are
-in the modules
+in the modules \path{QICLean/Kraus/Wielandt/ConfusabilitySpan},
+\path{ConfusabilityDeterminantalBound}, \path{ConfusabilityHigherCodim},
+\path{ConfusabilityMultiShotBound} and \path{ConfusabilityKrausRankBound}.
+The general case $D \ge 6$ remains open.
+
+Earlier versions of the library also contained a case analysis for $D = 6$
+and $D = 8$: at $D = 6$ it confined a counterexample to $r \in \{11, 12\}$
+with $11 \le \dim_{\C} W \le 13$; for two uses it excluded
+$\dim_{\C} W \le 24$, and $D \le 15$ with $\dim_{\C} W \le 31$, and at $D = 8$,
+$r = 16$ it reduced the question to a four-dimensional subspace
+$L \subseteq M_{8 \times 4}(\C)$ of constant rank four whose Gram span
+$\operatorname{span}_{\C}\{A^\dagger B : A, B \in L\}$ has dimension four.
+These results did not close any dimension and were removed; they can be found
+in the history of the repository at commit \texttt{fe90125}, in the modules
 \path{QICLean/Kraus/Wielandt/Confusability*}.
-\begin{itemize}
-  \item \emph{Every dimension.} Every nonzero matrix in $W$ has rank at least
-  three, and every nonzero Hermitian matrix in $W$ has at least two positive
-  and two negative eigenvalues. The matrices in $W$ do not commute, and no
-  unitary brings $W$ to block-diagonal form with all blocks of size at most
-  four.
-  \item \emph{$D = 6$.} Either $r = 11$ and $11 \le \dim_{\C} W \le 13$, or
-  $r = 12$ and $\dim_{\C} W = 11$. The space $S_1(K)$ contains no matrix of
-  rank one or two, $S(K)$ contains no matrix of rank one, and $W$ contains a
-  matrix of rank three and leaves no proper nontrivial subspace invariant. At
-  $r = 12$, and at $r = 11$ with $\dim_{\C} W = 13$, the dimensions of the
-  kernels and compressions of $W$ attached to a rank-three element of
-  $S_1(K)$ are determined, or confined to two or three values.
-  \item \emph{Two uses.} No bit is transmitted without error in two uses when
-  $D \le 7$, when $\dim_{\C} W \le 24$, or when $D \le 15$ and
-  $\dim_{\C} W \le 31$. At $D = 8$ the remaining cases are $r = 15$ with
-  $32 \le \dim_{\C} W \le 33$ and $r = 16$ with $\dim_{\C} W = 32$. For
-  $r = 16$ they reduce to a four-dimensional subspace
-  $L \subseteq M_{8 \times 4}(\C)$, all of whose nonzero elements have rank
-  four, whose Gram span
-  $\operatorname{span}_{\C}\{A^\dagger B : A, B \in L\}$ has dimension
-  four and contains no matrix of rank one or two. For $\dim_{\C} W = 33$ the
-  dimensions of the kernels and compressions of $W$ attached to a rank-four
-  element of $S_1(K)$ are determined.
-\end{itemize}
 
 \section{Equivalent forms of the open question}
 The following reformulations are proved here on paper and are not formalized.
@@ -197,7 +188,7 @@ for $W$ in general position solutions require
 \end{align}
 where the last inequality is equivalent to $b < r$, which holds since
 $r \ge a + b - 1$ and $a \ge 2$. A bit in two uses requires
-$\dim_\C W \ge 25$, by the two-use restriction listed in the section on the
+$\dim_\C W \ge 24$, by the two-use restriction listed in the section on the
 gap. This count is heuristic: it does not exclude
 non-generic $W$, but it shows that a counterexample, if any, is highly
 structured. Random search over Kraus families in small dimensions, and over
@@ -220,7 +211,8 @@ plane, and then $T - T$ was the whole plane in every search), found none.
   with two-dimensional outputs, every output of $E_1 \otimes E_2$ has rank at
   least $3$, so no two outputs are orthogonal; this rules out the smallest
   case of the product reformulation.
-  \item \emph{The subspaces $L$ at $D = 8$.} Minimizing numerically the fifth
+  \item \emph{The subspaces $L$ at $D = 8$.} For the reduction at $D = 8$,
+  $r = 16$ recorded in the section on the gap, minimizing numerically the fifth
   singular value of the Gram vectors $(A_i^\dagger A_j)_{i,j}$ of four
   matrices in $M_{8 \times 4}(\C)$ drives the minimal fourth singular value on
   $L$ to zero at the same rate (both about $10^{-6}$), so a Gram span of

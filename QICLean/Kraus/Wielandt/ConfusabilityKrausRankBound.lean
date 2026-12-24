@@ -13,6 +13,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Analysis.FunctionalCalculus.SimultaneousCongruence
 
 /-!
 # Kraus-span rank-nullity bound on confusability spans and zero-error vanishing
@@ -51,6 +52,9 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 
 ## Main results
 
+* `Kraus.exists_isTracePreserving_same_zeroError_of_isPositivityImproving`: a
+  positivity-improving family is gauge equivalent to a trace-preserving one with the same Kraus
+  rank, confusability-span dimension and zero-error transmission.
 * `Kraus.two_mul_sub_one_le_krausRank_of_isPositivityImproving`: universal bound
   \(\operatorname{krausRank}(K) \ge 2D - 1\) without trace preservation.
 * `Kraus.finrank_orthogonal_confusabilitySpan_le_of_mem_wordSpan_one`: rank-nullity upper bound
@@ -453,6 +457,100 @@ theorem not_hasKShotZeroErrorBit_two_of_le_seven (hD : D ≤ 7)
   have horth := finrank_orthogonal_confusabilitySpan_le_twentyThree_of_le_seven hD K hPI
   have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
   exact not_hasKShotZeroErrorBit_two_of_codim_le_twentyThree K hPI (by omega)
+
+/-! ### Gauge equivalence to trace preservation -/
+
+/-- Right multiplication of a Kraus family by one matrix does not increase the Kraus rank or the
+dimension of the confusability span. -/
+private theorem finrank_spans_mul_right_le {ι : Type*} (K : ι → Mat) (R : Mat) :
+    krausRank (fun i ↦ K i * R) ≤ krausRank K ∧
+      Module.finrank ℂ (confusabilitySpan fun i ↦ K i * R) ≤
+        Module.finrank ℂ (confusabilitySpan K) := by
+  constructor
+  · have hmap : wordSpan (fun i ↦ K i * R) 1 = (wordSpan K 1).map (LinearMap.mulRight ℂ R) := by
+      rw [wordSpan_one, wordSpan_one, Submodule.map_span, ← Set.range_comp]
+      rfl
+    rw [krausRank, hmap]
+    exact Submodule.finrank_map_le _ _
+  · have hmap : confusabilitySpan (fun i ↦ K i * R) =
+        (confusabilitySpan K).map (rectTwoSidedMul Rᴴ R) := by
+      rw [confusabilitySpan, confusabilitySpan, Submodule.map_span, ← Set.range_comp]
+      congr 2; ext1 p
+      change (K p.1 * R)ᴴ * (K p.2 * R) = Rᴴ * ((K p.1)ᴴ * K p.2) * R
+      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    rw [hmap]
+    exact Submodule.finrank_map_le _ _
+
+/-- A `k`-shot zero-error pair of the family `K i * R` with `R` left-invertible gives one of `K`:
+apply the `k`-th tensor power of `R` to both vectors. -/
+private theorem hasKShotZeroErrorBit_of_mul_right {ι : Type*} [Fintype ι] (K : ι → Mat)
+    {R S : Mat} (hSR : S * R = 1) {k : ℕ}
+    (h : HasKShotZeroErrorBit k (mapLM fun i ↦ K i * R)) : HasKShotZeroErrorBit k (mapLM K) := by
+  rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow] at h ⊢
+  obtain ⟨φ, ψ, hφ, hψ, horth⟩ := h
+  have hinj : ∀ v, v ≠ 0 → (tensorPowMatrix fun _ : Fin k ↦ R) *ᵥ v ≠ 0 := fun v hv h0 ↦ hv (by
+    simpa [Matrix.mulVec_mulVec, tensorPowMatrix_mul, hSR, tensorPowMatrix_one] using
+      congrArg ((tensorPowMatrix fun _ : Fin k ↦ S) *ᵥ ·) h0)
+  refine ⟨_, _, hinj φ hφ, hinj ψ hψ, fun N hN ↦ ?_⟩
+  have h := horth (fun j ↦ Rᴴ * N j * R)
+    fun j ↦ conjTranspose_mul_mul_mem_confusabilitySpan K R (hN j)
+  rwa [← tensorPowMatrix_mul, ← tensorPowMatrix_mul, ← tensorPowMatrix_conjTranspose,
+    Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+    ← Matrix.star_mulVec] at h
+
+/-- **Gauge equivalence to trace preservation for positivity-improving Kraus families.**
+For any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\), the Gram operator
+\(G = \sum_i K_i^\dagger K_i\) is positive definite, and rescaling \(\tilde{K}_i = K_i G^{-1/2}\)
+produces a trace-preserving, positivity-improving Kraus family with identical Kraus rank,
+confusability-span dimension, complement dimension, and \(k\)-shot zero-error transmission for
+every \(k \in \mathbb{N}\). -/
+theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
+    ∃ K' : ι → Mat,
+      IsTP K' ∧
+      IsPositivityImproving (mapLM K') ∧
+      krausRank K' = krausRank K ∧
+      Module.finrank ℂ (confusabilitySpan K') = Module.finrank ℂ (confusabilitySpan K) ∧
+      Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K')) =
+        Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ∧
+      (∀ k : ℕ, HasKShotZeroErrorBit k (mapLM K') ↔ HasKShotZeroErrorBit k (mapLM K)) := by
+  set G : Mat := ∑ i : ι, (K i)ᴴ * K i
+  have hG : G.PosDef := by
+    rw [Matrix.posDef_iff_dotProduct_mulVec]
+    refine ⟨by simp [Matrix.IsHermitian, G, Matrix.conjTranspose_sum], fun v hv ↦ ?_⟩
+    have hpos := hPI _ (Matrix.posSemidef_vecMulVec_self_star v) (by simpa using hv)
+    have : Nonempty (Fin D) := ⟨(Function.ne_iff.mp hv).choose⟩
+    convert hpos.trace_pos using 1
+    simp only [G, Matrix.sum_mulVec, dotProduct_sum, mapLM_apply, map_apply, Matrix.trace_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.trace_vecMulVec,
+      dotProduct_comm (K i *ᵥ v), ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]
+  set S : Mat := CFC.sqrt G
+  have hS := hG.isUnit_det_cfc_sqrt
+  have hRS : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul _ hS
+  have hSR : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv _ hS
+  have hback : (fun i ↦ K i * S⁻¹ * S) = K := by
+    ext1 i; rw [Matrix.mul_assoc, hRS, Matrix.mul_one]
+  have hle := finrank_spans_mul_right_le K S⁻¹
+  have hge := finrank_spans_mul_right_le (fun i ↦ K i * S⁻¹) S
+  rw [hback] at hge
+  have hSdim := le_antisymm hle.2 hge.2
+  refine ⟨fun i ↦ K i * S⁻¹, ?_, fun ρ hρ hρne ↦ ?_, le_antisymm hle.1 hge.1, hSdim, ?_, fun k ↦
+    ⟨hasKShotZeroErrorBit_of_mul_right K hSR, fun h ↦ ?_⟩⟩
+  · rw [IsTP, ← Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef G hG]
+    simp only [Matrix.conjTranspose_mul, G, Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc, S]
+  · have hmap : mapLM (fun i ↦ K i * S⁻¹) ρ = mapLM K (S⁻¹ * ρ * S⁻¹ᴴ) := by
+      simp only [mapLM_apply, map_apply, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    rw [hmap]
+    refine hPI _ (hρ.mul_mul_conjTranspose_same _) fun h0 ↦ hρne ?_
+    have h1 : S⁻¹ᴴ * Sᴴ = 1 := by rw [← Matrix.conjTranspose_mul, hSR, Matrix.conjTranspose_one]
+    calc ρ = (S * S⁻¹) * ρ * (S⁻¹ᴴ * Sᴴ) := by rw [hSR, h1, Matrix.one_mul, Matrix.mul_one]
+      _ = S * (S⁻¹ * ρ * S⁻¹ᴴ) * Sᴴ := by simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
+  · have h1 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
+    have h2 := finrank_orthogonal_confusabilitySpan_add_finrank_sq fun i ↦ K i * S⁻¹
+    omega
+  · exact hasKShotZeroErrorBit_of_mul_right _ hRS (by rwa [hback])
 
 end Kraus
 
