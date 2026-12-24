@@ -345,6 +345,26 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     the two-block statement.
 \end{proof}
 
+\begin{lemma}[Parking schedule]
+    \label{lem:port_parking_schedule}
+    \lean{QuantumCircuit.exists_parking_schedule}
+    \leanok
+    \uses{def:circuits_ring_geometry, def:circuits_dim_bounded}
+    Let $M\ge 2$. Suppose that the data of each of the $M$ blocks are parked at one of the two ends
+    of the block, that a layer of depth $\delta$ is carried out in depth $a\delta$ whenever each of
+    its gates on blocks $b,b+1$ finds the data of $b$ at the right end and those of $b+1$ at the
+    left end, and that the data can be parked anew in depth $s$. Then an unbranched
+    trace-preserving circuit of depth $T\ge 1$ on the ring of $M$ blocks is carried out between
+    parked data in depth at most $aT+s(T-1)$, and one of depth $0$ in depth $0$.
+\end{lemma}
+\begin{proof}\leanok
+    The gates of a layer are disjoint and $M\ge 2$, so block $b+1$ carries no gate when block $b$
+    does. Hence parking the data of $b$ at the right end exactly when $b$ carries a gate serves
+    every gate of the layer. Before each layer with a gate, other than the first, park the data as
+    that layer requires; a layer without gates serves any parking and needs no change. Each of the
+    $T$ layers with gates costs $a$, and the $T-1$ changes of parking between them cost $s$ each.
+\end{proof}
+
 \begin{theorem}[Unblocking layers and protocols on the ring]
     \label{thm:port_unblock_ring}
     \lean{QuantumCircuit.Layer.exists_unblock_ring,
@@ -385,26 +405,21 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_ring_blocking, thm:circuits_coarsen, def:protocols_protocol,
-        thm:protocols_comp, thm:port_unblock_arith}
-    For any layer $L$ on the $M$-block ring, pairwise disjointness of its active cells on the ring
-    of $M\ge 2$ blocks ensures that whenever block $b$ is active, block $b+1$ is not active, so a
-    Boolean anchor assignment placing active blocks $b$ at their right boundary $bq+(q-1)$ and all
-    other blocks at their left boundary maps every active two-block cell into the single
-    nearest-neighbour boundary cell between blocks $b$ and $b+1$. By coarsening
-    (Theorem~\ref{thm:circuits_coarsen}), $L$ executes in $\operatorname{depth}(L)$ layers on the
-    anchored registers, and wrapping with $q-1$ gather layers before and $q-1$ scatter layers
-    after yields part~(1).
+        thm:protocols_comp, thm:port_unblock_arith, lem:port_parking_schedule}
+    Park the data of a block, all on one site, at an end site of the block. A gate on blocks
+    $b,b+1$ whose data are parked at the right end of $b$ and at the left end of $b+1$ acts on one
+    nearest-neighbour cell, so by coarsening (Theorem~\ref{thm:circuits_coarsen}) a layer is
+    carried out in its own depth. Moving the data of all blocks from one end to the other takes
+    $q-1$ layers, as do gathering the data of the blocks at the chosen ends and scattering them
+    again. A single layer therefore needs depth $2(q-1)+\operatorname{depth}(L)$, which is part~(1).
 
-    For a depth-$T$ unbranched circuit, induction along its layers maintains each block parked at
-    one of its two endpoints, shuttling between consecutive active layers in $q-1$
-    nearest-neighbour layers inside each block and using $0$ shuttling depth across depth-$0$
-    layers. Thus $T\ge 1$ active layers execute on anchored registers in depth at most
-    $qT-(q-1)$, and depth-$0$ circuits execute in depth $0$. Wrapping with $q-1$ initial gather
-    layers and $q-1$ final scatter layers gives total depth at most
+    By Lemma~\ref{lem:port_parking_schedule} with $a=1$ and $s=q-1$, a circuit of depth $T\ge 1$ is
+    carried out between parked data in depth $T+(q-1)(T-1)=qT-(q-1)$. With the first gathering and
+    the last scattering the depth is at most
     \begin{align}
-        (q-1) + \bigl(qT-(q-1)\bigr) + (q-1) & = qT + (q-1) \le \max\bigl(2(q-1),\, qT+(q-1)\bigr).
-        \notag
+        (q-1) + \bigl(qT-(q-1)\bigr) + (q-1) & = qT + (q-1) \notag
     \end{align}
+    for $T\ge 1$, and $2(q-1)$ for $T=0$.
     Every intermediate site holds either a single block or a sub-block thereof, so the dimension
     bound $B$ is preserved verbatim. Part~(2) for $T\ge 1$ follows from
     Theorem~\ref{thm:port_unblock_arith}.
@@ -805,22 +820,20 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         lem:protocols_port_recode, lem:protocols_dilation_id, thm:protocols_dilation,
         thm:protocols_dilation_comp, lem:protocols_perm_layer, thm:qccc_port_ring,
         thm:port_unblock_direct_arith, lem:port_unblock_perm_circ, lem:port_unblock_routing,
-        lem:port_unblock_gate_encoding}
+        lem:port_unblock_gate_encoding, lem:port_parking_schedule}
     First recode the sitewise input code $a$ at depth $0$ (Lemma~\ref{lem:protocols_port_recode})
     so that each physical site $s$ stores its $d$-level basis in data wire $1+(s\bmod q)$, and
     apply the bucket-brigade gather circuit of depth $q(q-1)/2$
     (Lemma~\ref{lem:port_unblock_routing} and Lemma~\ref{lem:port_unblock_perm_circ}) to park
     every block $j\in\Fin{M}$ in the $q$ data wires of a chosen endpoint site $\alpha(j)$.
-    Inducting along the unbranched circuit witnessing $\Phi$: each active layer $L$ on the
-    $M$-block ring is coarsened (Theorem~\ref{thm:circuits_coarsen}) onto the anchored endpoints
-    so every active cell lies on an adjacent inter-block pair, encoded into $q$-qudit registers
+    A layer $L$ on the $M$-block ring whose gates find their data at adjacent ends is coarsened
+    (Theorem~\ref{thm:circuits_coarsen}) onto those ends, encoded into $q$-qudit registers
     ($B\le d^q$, Theorem~\ref{thm:protocols_encoded_layer}), and compiled onto the port ring in
-    intersite depth $2q\operatorname{depth}(L)$ by Lemma~\ref{lem:protocols_port_routing}; between
-    consecutive active layers, re-anchoring between left and right block endpoints costs one
-    scatter-and-gather shuttle of depth $q(q-1)$ (and $0$ depth via
-    Lemma~\ref{lem:protocols_dilation_id} when endpoints match or across depth-$0$ layers). A
-    circuit of depth $T'\ge 1$ therefore executes between parked encodings in depth at most
-    $2q T' + q(q-1)(T'-1) = (q^2+q)T' - q(q-1)$, and a depth-$0$ circuit recodes in depth $0$.
+    intersite depth $2q\operatorname{depth}(L)$ by Lemma~\ref{lem:protocols_port_routing}. Parking
+    the data anew costs one scattering and one gathering, of depth $q(q-1)$ together. By
+    Lemma~\ref{lem:port_parking_schedule} with $a=2q$ and $s=q(q-1)$, a circuit of depth $T'\ge 1$
+    is carried out between parked encodings in depth
+    $2qT'+q(q-1)(T'-1)=(q^2+q)T'-q(q-1)$, and one of depth $0$ is a recoding of depth $0$.
     Wrapping with the initial gather ($q(q-1)/2$), final scatter ($q(q-1)/2$), and depth-$0$ output
     recoding to $b$ via Theorem~\ref{thm:protocols_dilation_comp} yields total intersite depth at
     most $\max\bigl(q(q-1),\,(q^2+q)T'\bigr)\le\max\bigl(q(q-1),\,(q^2+q)T\bigr)$. Passing from a
