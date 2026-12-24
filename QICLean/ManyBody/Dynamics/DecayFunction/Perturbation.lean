@@ -20,7 +20,7 @@ perturbation.
 
 ## Main results
 
-* `ManyBody.HasDecayBound.append` — two interactions on the same system.
+* `ManyBody.HasDecayBound.sumElim` — two interactions on the same system.
 * `ManyBody.exists_hasDecayBound_append` — a uniformly local interaction with a perturbation.
 
 ## References

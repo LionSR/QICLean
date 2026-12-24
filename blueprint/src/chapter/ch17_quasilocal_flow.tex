@@ -81,17 +81,18 @@ filtered operator of Definition~\ref{def:filter_integral}.
         ManyBody.graphNeighborhood_eq_of_card_le,
         ManyBody.regionExpectation_graphNeighborhood_eq_self,
         ManyBody.isHermitian_regionShell, ManyBody.continuous_regionShell,
-        ManyBody.norm_regionShell_le}
+        ManyBody.norm_regionShell_le, ManyBody.commute_regionShell}
     \leanok
     \uses{def:region_shell}
-    The shell $\sigma_l(A)$ is supported on $N_l(S)$, is Hermitian if $A$ is, and depends
-    continuously on $A$. Let $c>0$ and $0<\alpha\le1$. If
+    The shell $\sigma_l(A)$ is supported on $N_l(S)$, is Hermitian if $A$ is, commutes with every
+    product of on-site unitaries that commutes with $A$, and depends continuously on $A$. Let $c>0$ and $0<\alpha\le1$. If
     $\lVert A-E_{N_l(S)}(A)\rVert\le Ke^{-cl^\alpha}$ for all $l$, then
     $\sum_{l\le\lvert V\rvert}\sigma_l(A)=A$, and if also $\lVert A\rVert\le a$, then
     $\lVert\sigma_l(A)\rVert\le(a+2Ke^c)e^{-cl^\alpha}$.
 \end{lemma}
 \begin{proof}\leanok
-    The sum telescopes to $E_{N_l(S)}(A)$ with $l=\lvert V\rvert$. A shortest path has fewer
+    The region expectation is covariant under products of on-site unitaries, which gives the
+    commutation. The sum telescopes to $E_{N_l(S)}(A)$ with $l=\lvert V\rvert$. A shortest path has fewer
     than $\lvert V\rvert$ edges, so $N_l(S)$ is the same set for all $l\ge\lvert V\rvert$, and
     the hypothesis for $l\to\infty$ gives $A=E_{N_l(S)}(A)$. The bound follows from
     $l^\alpha\le(l-1)^\alpha+1$ for $l\ge1$.
@@ -111,6 +112,8 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \begin{align}
         \lVert\Omega_{i,l}(s)\rVert & \le\lVert\Psi_i(s)\rVert\,Ce^{-cl^{p/(p+1)}}.\notag
     \end{align}
+    A product of on-site unitaries that commutes with all $\Phi_i(s)$ and $\Psi_i(s)$ commutes with
+    all $\Omega_{i,l}(s)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:quasilocal_generator, lem:region_shell, thm:spectral_flow_generator}
@@ -123,6 +126,44 @@ filtered operator of Definition~\ref{def:filter_integral}.
 \section{The quasi-local spectral flow}
 \label{sec:quasilocal_flow_theorem}
 
+In this section $\delta>0$, $R,v_R,k\in\N$ and $b_0,b_1,\mathcal K\in\R$ are fixed, and
+$\Phi(s)$, $0\le s\le1$, are uniformly local interactions with the constants
+$R,v_R,b_0,\mathcal K,k$ and Hermitian, continuously differentiable terms. There are numbers
+$\beta_i$ with $\lVert\Phi_i'(s)\rVert\le\beta_i$ for all $s$ and
+$\sum_{i:x\in T_i}\beta_i\le b_1$ for every site $x$. The Hamiltonian of $\Phi(s)$ is $H(s)$, and
+$P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\delta$.
+
+\begin{theorem}[The interaction that generates the flow]
+    \label{thm:spectral_flow_interaction}
+    \lean{ManyBody.exists_interaction_spectralFlow}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:spectral_patch, def:decay_bound,
+        def:stretched_decay_function, def:dynamics_graph_neighborhood}
+    \cite{BachmannMichalakisNachtergaeleSims2012}.
+    There are $b\ge0$, $c>0$ and $0<\alpha\le1$, depending on
+    $\delta,R,v_R,b_0,b_1,\mathcal K,k$ only, unitaries $U(s)$, and an interaction with Hermitian
+    terms $\Omega_{i,l}(s)$ on $N_l(T_i)$, $l\le\lvert V\rvert$, continuous in $s$, such that
+    \begin{align}
+        U(0)=1,\quad U'(s)=i\Bigl(\sum_{i,l}\Omega_{i,l}(s)\Bigr)U(s),\quad
+        P(s)=U(s)P(0)U(s)^\dagger.\notag
+    \end{align}
+    The norms $\lVert\Omega_{i,l}(s)\rVert$ are bounded by numbers $\beta'_{i,l}$, independent
+    of $s$, with the $F_{c,\alpha,k+2}$-decay bound $b$. A matrix that commutes with $H(s)$ for all
+    $s$ commutes with $U(s)$ for all $s$. A product of on-site unitaries that commutes with all
+    $\Phi_i(s)$ commutes with all $\Omega_{i,l}(s)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow, thm:spectral_flow_symmetry, thm:flow_interaction,
+        thm:decay_bound_neighborhoods}
+    Let $U$ be the spectral flow of Theorem~\ref{thm:spectral_flow} with $p=1$. By
+    Theorem~\ref{thm:flow_interaction} its generator is the Hamiltonian of an interaction
+    whose terms on $N_l(T_i)$ have norm at most $\beta'_{i,l}=\beta_iCe^{-cl^{1/2}}$, and
+    Theorem~\ref{thm:decay_bound_neighborhoods} gives a decay bound proportional to
+    $\lvert b_1\rvert$. A matrix that commutes with $\Phi_i(s)$ for all $s$ commutes with the
+    derivative $\Phi_i'(s)$. The remaining claims are Theorems~\ref{thm:spectral_flow_symmetry}
+    and~\ref{thm:flow_interaction}.
+\end{proof}
+
 \begin{theorem}[Quasi-local spectral flow]
     \label{thm:quasilocal_spectral_flow}
     \lean{ManyBody.exists_quasilocal_spectralFlow}
@@ -130,14 +171,8 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \uses{def:gap_stability_uniformly_local, def:spectral_patch,
         def:sites_region_expectation, def:dynamics_graph_neighborhood}
     \cite{BachmannMichalakisNachtergaeleSims2012}.
-    Let $\delta>0$, $R,v_R,k\in\N$ and $b_0,b_1,\mathcal K\in\R$. There are $C,c>0$ and
-    $0<\alpha\le1$, depending on these numbers only, with the following property. Let
-    $\Phi(s)$, $0\le s\le1$, be uniformly local interactions with the constants
-    $R,v_R,b_0,\mathcal K,k$ and Hermitian, continuously differentiable terms, and let $\beta_i$
-    be numbers with $\lVert\Phi_i'(s)\rVert\le\beta_i$ for all $s$ and
-    $\sum_{i:x\in T_i}\beta_i\le b_1$ for every site $x$. Let $H(s)$ be the Hamiltonian of
-    $\Phi(s)$ and let $P(s)$ be a continuous family of spectral patches of $H(s)$ with
-    separation $\delta$. Then there are unitaries $U(s)$ with $U(0)=1$ and
+    There are $C,c>0$ and $0<\alpha\le1$, depending on
+    $\delta,R,v_R,b_0,b_1,\mathcal K,k$ only, and unitaries $U(s)$ with $U(0)=1$ and
     \begin{align}
         P(s) & =U(s)P(0)U(s)^\dagger,\notag \\
         \lVert U(s)^\dagger AU(s)-E_{N_l(S)}(U(s)^\dagger AU(s))\rVert
@@ -148,15 +183,33 @@ filtered operator of Definition~\ref{def:filter_integral}.
     commutes with $H(s)$ for all $s$ commutes with $U(s)$ for all $s$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:spectral_flow, thm:spectral_flow_symmetry, thm:flow_interaction,
-        thm:decay_bound_neighborhoods, thm:decaying_localization}
-    Let $U$ be the spectral flow of Theorem~\ref{thm:spectral_flow} with $p=1$. By
-    Theorem~\ref{thm:flow_interaction} its generator is the Hamiltonian of an interaction
-    whose terms on $N_l(T_i)$ have norm at most $\beta_iCe^{-cl^{1/2}}$. By
-    Theorem~\ref{thm:decay_bound_neighborhoods} this family has a stretched-exponential
-    decay bound proportional to $b_1$, and~(\ref{eq:quasilocal_flow}) is
-    Theorem~\ref{thm:decaying_localization}. The last claim is
-    Theorem~\ref{thm:spectral_flow_symmetry}.
+    \uses{thm:spectral_flow_interaction, thm:decaying_localization}
+    Apply Theorem~\ref{thm:decaying_localization} to the interaction of
+    Theorem~\ref{thm:spectral_flow_interaction}.
+\end{proof}
+
+\begin{theorem}[The spectral flow on a ring, cut at the ends of an arc]
+    \label{thm:cut_spectral_flow_ring}
+    \lean{ManyBody.exists_cut_spectralFlow_cycleGraph}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:spectral_patch, def:sites_region_expectation,
+        def:dynamics_graph_ball}
+    Let $\mathcal G$ be the cycle with $N$ sites, $\mathcal K=2$ and $k=0$. There are $C,c>0$ and
+    $0<\alpha\le1$, depending on $\delta,R,v_R,b_0,b_1$ only, and unitaries $U(s)$ with all the
+    properties of Theorem~\ref{thm:quasilocal_spectral_flow} and the following one. Let $I$ be
+    the arc from $a$ to $a'$ or its complement, $a+1+2l\le a'$ and $a'+1+2l\le a+N$. There are
+    unitaries $U_I(s)$, $U_{I^c}(s)$, $K_1(s)$, $K_2(s)$, supported on $I$, $I^c$, $b_a(l)$ and
+    $b_{a'}(l)$, with
+    \begin{align}
+        \lVert U(s)-U_I(s)U_{I^c}(s)K_1(s)K_2(s)\rVert & \le Ce^{-cl^\alpha}\notag
+    \end{align}
+    for $0\le s\le1$. A product of on-site unitaries that commutes with all $\Phi_i(s)$ commutes
+    with these four unitaries.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_interaction, thm:decaying_localization, thm:cut_factorization_ring}
+    Apply Theorems~\ref{thm:decaying_localization} and~\ref{thm:cut_factorization_ring} to the
+    interaction of Theorem~\ref{thm:spectral_flow_interaction}.
 \end{proof}
 
 \section{Quasi-local operators about balls}

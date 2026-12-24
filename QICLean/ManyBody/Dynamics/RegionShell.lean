@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.RegionExpectation
@@ -101,6 +102,17 @@ theorem sum_regionShell (N : ℕ) :
   induction N with
   | zero => simp [regionShell]
   | succ N ih => rw [Finset.sum_range_succ, ih, regionShell, add_sub_cancel]
+
+variable {A} in
+/-- The shells of an operator that commutes with a product of on-site unitaries commute with it. -/
+theorem commute_regionShell {w : (v : V) → Matrix (X v) (X v) ℂ}
+    (hw : ∀ v, w v ∈ unitaryGroup (X v) ℂ) (hA : Commute (piKronecker w) A) (r : ℕ) :
+    Commute (piKronecker w) (regionShell G S A r) := by
+  cases r with
+  | zero => exact commute_regionExpectation_of_commute_piKronecker hw hA
+  | succ r =>
+    exact (commute_regionExpectation_of_commute_piKronecker hw hA).sub_right
+      (commute_regionExpectation_of_commute_piKronecker hw hA)
 
 variable {A} in
 /-- The shells of a Hermitian operator are Hermitian. -/

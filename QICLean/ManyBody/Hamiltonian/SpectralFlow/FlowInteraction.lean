@@ -45,7 +45,8 @@ universe uV uX uk
 /-- **The generator is a quasi-local interaction.** Bachmann, Michalakis, Nachtergaele and Sims,
 arXiv:1102.0842, the interaction `Ψ_Λ` of Section `sec:proof`, for interactions of bounded range
 along a path. The constants depend on the listed parameters only, and the terms are continuous in
-the path parameter where the given ones are. -/
+the path parameter where the given ones are. A product of on-site unitaries that commutes with all
+given terms commutes with the terms of the generator. -/
 theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
@@ -59,8 +60,12 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
         (∀ k, ContinuousOn (fun s ↦ (Ω s).term k) I) ∧ ∀ s ∈ I,
           (∀ k, ((Ω s).term k).IsHermitian) ∧
           (Ω s).hamiltonian = spectralFlowGenerator p δ (Φ s).hamiltonian (Ψ s).hamiltonian ∧
-          ∀ k, ‖(Ω s).term k‖ ≤ ‖(Ψ s).term k.1‖ *
-            (C * Real.exp (-(c * ((k.2 : ℕ) : ℝ) ^ ((p : ℝ) / (p + 1))))) := by
+          (∀ k, ‖(Ω s).term k‖ ≤ ‖(Ψ s).term k.1‖ *
+            (C * Real.exp (-(c * ((k.2 : ℕ) : ℝ) ^ ((p : ℝ) / (p + 1)))))) ∧
+          ∀ w : (v : V) → Matrix (X v) (X v) ℂ, (∀ v, w v ∈ unitaryGroup (X v) ℂ) →
+            (∀ i, Commute (piKronecker w) ((Φ s).term i)) →
+            (∀ i, Commute (piKronecker w) ((Ψ s).term i)) →
+            ∀ k, Commute (piKronecker w) ((Ω s).term k) := by
   obtain ⟨C, c, hC, hc, h⟩ :=
     exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg
   set α : ℝ := (p : ℝ) / (p + 1) with hαdef
@@ -84,7 +89,9 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
         ‖(Ψ s).term i‖ * C * Real.exp (-(c * (l : ℝ) ^ α)) :=
     (h G (Φ s) hΦ hΦh (T i) (hΦ.card_le i) _ ((Ψ s).mem i) l).trans_eq (mul_assoc _ _ _).symm
   refine ⟨fun k ↦ isHermitian_regionShell _ _ (isHermitian_spectralFlowGenerator p δ hH (hΨh _)) _,
-    ?_, fun k ↦ ?_⟩
+    ?_, fun k ↦ ?_, fun w hw hwΦ hwΨ k ↦ commute_regionShell _ _ hw
+      (commute_spectralFlowGenerator hp hδ hH (Commute.sum_right _ _ _ fun i _ ↦ hwΦ i)
+        (hwΨ _)) _⟩
   · rw [hamiltonian_shellInteraction hc hα hloc]
     exact (spectralFlowGenerator_sum hp hδ hH _ _).symm
   · refine (norm_regionShell_le (by positivity) hc.le hα hα1
