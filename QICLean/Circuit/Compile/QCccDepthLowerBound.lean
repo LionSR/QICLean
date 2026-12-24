@@ -47,16 +47,13 @@ over branches by trace preservation yields:
   (`not_isQCccAsymptoticConversion_portRing_bellState_unbounded`,
   `not_isQCccAsymptoticConversion_portChain_bellState_unbounded`).
 
-**Scope restriction (physical-port `QCcc` depth obstruction vs. full source classification):**
-The lower bounds and asymptotic separation proved here apply to the full multi-block fixed-port
-`IsQCccProtocol` and `IsQCccAsymptoticConversion` model on `Geometry.portRing` and
-`Geometry.portChain` with arbitrary onsite ancillas on `D` disjoint from `portWires` and adaptive
-sequential sitewise LOCC inside every block. Together with
-`IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent`, this places bounded-base
-enlarged-site phase equivalence strictly inside physical-port `QCcc` phase equivalence while
-separating unrestricted enlarged-site conversion from the fixed-port source relation; the full
-classification of translation-invariant matrix product states in the trivial source phase remains
-open. Documented in `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
+The lower bounds and the asymptotic separation hold for the multi-block fixed-port model
+`IsQCccProtocol` and `IsQCccAsymptoticConversion` on `Geometry.portRing` and `Geometry.portChain`,
+with arbitrary onsite ancillas on `D` disjoint from `portWires` and adaptive sequential sitewise
+LOCC inside every block. Phase equivalence on enlarged sites with bounded bases is contained in
+this relation (`IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent`); conversion on
+enlarged sites with unbounded bases is not. The two relations are compared in
+`docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 
 ## Main results
 
