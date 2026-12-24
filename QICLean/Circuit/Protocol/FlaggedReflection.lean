@@ -381,12 +381,14 @@ theorem exists_flaggedWord_circuit {J : Type*} (z : Config X) {R C : Finset S}
   have hinj : l.Pairwise fun i j ↦ c i ≠ c j := List.pairwise_map.mp hl
   have hV : IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) R (L * K₀) (M * K₀) V :=
     (IsUnitaryCircuitWithin.list_prod_of_coloring sitesAndPairs_cell_nonempty
-      (fun j ↦ insert (c j) (D j)) G col
+      (fun j ↦ insert (c j) (D j)) G (fun _ ↦ K₀) col
       (fun j ↦ Finset.insert_subset (hCR (hc j)) (hDR j)) L l hcol hcolL
       (hdisj.imp₂ (fun i j h h' hij ↦ by
         rw [Finset.disjoint_insert_left, Finset.disjoint_insert_right, Finset.mem_insert, not_or]
         exact ⟨⟨h', hcD i j⟩, hcD j i, h hij⟩) hinj) fun j _ ↦ hGc j).mono subset_rfl le_rfl
-        (Nat.mul_le_mul_right _ hlM)
+        (by
+        rw [List.map_const', List.sum_replicate, smul_eq_mul]
+        exact Nat.mul_le_mul_right _ hlM)
   refine ⟨V, hV, flaggedWord z hpD hDC hc hGs hGP l hl, fun Y hCY hDY ↦ ?_, fun v hpv ↦ ?_⟩
   · refine list_prod_mem fun M hM ↦ ?_
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hM
