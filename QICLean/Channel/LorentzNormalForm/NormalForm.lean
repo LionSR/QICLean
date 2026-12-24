@@ -17,16 +17,12 @@ This module proves the two generic normal-form propositions of Wolf Chapter 2
 positive-definite operator on `ℂ^{d₂} ⊗ ℂ^{d₁}` has a trace-minimizing
 representative under determinant-one local filtering whose two partial traces
 are scalar.  The Choi--Jamiolkowski correspondence then gives the corresponding
-normal form for a completely positive map with full Kraus rank.  The square and
-rectangular CP-map forms are both given; the square form is the equal-dimension
-specialization.
+normal form for a completely positive map with full Kraus rank.
 
 ## Main results
 
 * `Wolf.exists_normal_form_generic_tau` — the positive-definite operator normal
   form, Wolf Proposition 2.8
-* `Wolf.exists_normal_form_generic` — the generic normal form for
-  `T : M_D(ℂ) → M_D(ℂ)`
 * `Wolf.exists_normal_form_generic_rect` — the generic normal form for
   `T : M_{d₁}(ℂ) → M_{d₂}(ℂ)` with independent dimensions
 
@@ -167,8 +163,7 @@ The proof applies `exists_normal_form_generic_tau`, Wolf's preceding operator
 normal form, to the rectangular Choi matrix of `T`.  The Choi transformation
 rule identifies its minimizing local filters with `Φ₂ ∘ T ∘ Φ₁`, and the two
 scalar partial-trace identities are exactly the two clauses of
-`DoublyStochasticRect`.  The square case `d₁ = d₂` is
-`exists_normal_form_generic` below. -/
+`DoublyStochasticRect`. -/
 theorem exists_normal_form_generic_rect [NeZero d₁] [NeZero d₂]
     (T : Matrix (Fin d₁) (Fin d₁) ℂ →ₗ[ℂ] Matrix (Fin d₂) (Fin d₂) ℂ)
     (_hCP : IsCPMap T)
@@ -242,39 +237,5 @@ theorem exists_normal_form_generic_rect [NeZero d₁] [NeZero d₂]
           rw [Matrix.transpose_smul, Matrix.transpose_one]
 
 end RectangularNormalForm
-
-/-! ### Generic normal form (Wolf Proposition 2.9, square specialization) -/
-
-section GenericNormalForm
-
-variable {D : ℕ}
-
--- Source: Notes/WolfNoteTexSource/ch02_representations.tex lines 923–929 (Wolf Proposition 2.9).
-/-- **Wolf Proposition 2.9: generic normal form for CP maps with full Kraus rank.**
-
-Let `T : M_D(ℂ) → M_D(ℂ)` be a completely positive map with full Kraus rank
-(equivalently, its Choi matrix is positive-definite).  Then there exist
-SL(D, ℂ)-filterings Φ₁, Φ₂ such that `Φ₂ ∘ T ∘ Φ₁` is doubly-stochastic.
-
-**Scope restriction (square case):** this is the equal-dimension case
-`T : Mₚ(ℂ) → Mₚ(ℂ)` (here `D × D → D × D`) of Wolf Proposition 2.9; the source
-(Wolf, *Quantum Channels & Operations*, Section 2.4) states it for a general
-`T : M_{d₁}(ℂ) → M_{d₂}(ℂ)` with separate filterings on each factor, which is
-`exists_normal_form_generic_rect`.  Documented
-in `docs/paper-gaps/wolf_prop28_square_case.tex`. -/
-theorem exists_normal_form_generic
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (_hCP : IsCPMap T)
-    (hFullRank : (choiMatrix T).PosDef) :
-    ∃ (Φ₁ Φ₂ : SLFiltering D),
-      DoublyStochasticRect (Φ₂.map ∘ₗ T ∘ₗ Φ₁.map) := by
-  rcases Nat.eq_zero_or_pos D with hD0 | hDpos
-  · subst hD0
-    exact ⟨SLFiltering.id 0, SLFiltering.id 0,
-      ⟨0, Subsingleton.elim _ _⟩, ⟨0, Subsingleton.elim _ _⟩⟩
-  have : NeZero D := ⟨hDpos.ne'⟩
-  exact exists_normal_form_generic_rect T _hCP hFullRank
-
-end GenericNormalForm
 
 end Wolf

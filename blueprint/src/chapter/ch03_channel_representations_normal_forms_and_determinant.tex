@@ -1116,48 +1116,6 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     factors gives $\tr_1[\tau']\propto\Id_{d_2}$ in the same way.
 \end{proof}
 
-% Lean: Wolf.exists_normal_form_generic
-\begin{theorem}[Generic normal form for CP maps]\label{thm:exists_normal_form_generic}
-    \lean{Wolf.exists_normal_form_generic}
-    \leanok
-    \uses{def:sl_filtering, def:doubly_stochastic_rect, lem:infimum_is_attained,
-    lem:trace_det_amgm}
-    Let $T : \MN{D} \to \MN{D}$ be a completely positive map whose Choi matrix
-    is positive-definite (equivalently, $T$ has full Kraus rank). Then there
-    exist SL-filterings $\Phi_{1},\Phi_{2}$ such that
-    $\Phi_{2}\circ T\circ\Phi_{1}$ is doubly-stochastic.
-
-    This is the equal-dimension (square) case $T : \MN{D} \to \MN{D}$ of
-    \cite[Proposition~2.9]{Wolf2012Quantum}; the rectangular form with
-    independent dimensions is
-    Theorem~\ref{thm:exists_normal_form_generic_rect}.
-    % See docs/paper-gaps/wolf_prop28_square_case.tex (restriction resolved)
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:infimum_is_attained, lem:trace_det_amgm}
-    Let $\tau$ be the Choi matrix of $T$ and take the minimiser
-    $(S_{1},S_{2})$ of
-    \begin{align}
-        \tr\!\left[(S_{2}\otimes_{k}S_{1})\tau
-            (S_{2}\otimes_{k}S_{1})^{\dagger}\right]
-        \notag
-    \end{align}
-    over $\det S_{1}=\det S_{2}=1$ from
-    Lemma~\ref{lem:infimum_is_attained}. Set $\Phi_{1},\Phi_{2}$ to be the
-    filterings with matrices $S_{1}^{\mathsf T}$ and $S_{2}$, so that the Choi
-    matrix of $\Phi_{2}\circ T\circ\Phi_{1}$ equals
-    $(S_{2}\otimes_{k}S_{1})\tau
-    (S_{2}\otimes_{k}S_{1})^{\dagger}$. Holding one filtering factor fixed,
-    the minimiser is optimal in the other coordinate, so each partial trace
-    minimises a functional $\tr(SMS^{\dagger})$ over $\det S=1$ for a
-    positive-semidefinite $M$, where
-    $\tr(SMS^{\dagger})\geq D(\det M)^{1/D}$, with equality at the minimiser;
-    by the equality case of Lemma~\ref{lem:trace_det_amgm}, this forces
-    $SMS^{\dagger}\propto\Id$, hence both partial traces are proportional to
-    the identity, which is exactly the doubly-stochastic condition.
-\end{proof}
-
 \begin{definition}[Doubly-stochastic map between matrix algebras]
     \label{def:doubly_stochastic_rect}
     \lean{Wolf.DoublyStochasticRect}\leanok

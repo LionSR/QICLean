@@ -74,27 +74,9 @@ theorem norm_sq_apply_le_re_trace_mul_conjTranspose
       (Finset.single_le_sum (f := fun j' ↦ ∑ i', ‖R i' j'‖ ^ 2)
         (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
 
-/-- Entrywise bounds on two square matrices give the corresponding elementary bound
-on every entry of their product. -/
-theorem norm_mul_apply_le_card_mul_of_entry_norm_le
-    {n : Type*} [Fintype n] (A B : Matrix n n ℂ) {α β : ℝ}
-    (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
-    (hα : 0 ≤ α) (i j : n) :
-    ‖(A * B) i j‖ ≤ Fintype.card n * α * β := by
-  rw [Matrix.mul_apply]
-  calc
-    ‖∑ k, A i k * B k j‖ ≤ ∑ k, ‖A i k * B k j‖ := norm_sum_le _ _
-    _ ≤ ∑ _k : n, α * β := by
-      exact Finset.sum_le_sum fun k _ ↦ by
-        rw [norm_mul]
-        exact mul_le_mul (hA i k) (hB k j) (norm_nonneg _) hα
-    _ = Fintype.card n * α * β := by
-      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      ring
-
 /-- Entrywise bounds on rectangular matrices give the elementary bound on every
 entry of their product. -/
-theorem norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+theorem norm_mul_apply_le_card_mul_of_entry_norm_le
     {m n p : Type*} [Fintype n] (A : Matrix m n ℂ) (B : Matrix n p ℂ) {α β : ℝ}
     (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
     (hα : 0 ≤ α) (i : m) (j : p) :
@@ -122,7 +104,7 @@ theorem norm_trace_mul_le_card_sq_mul_of_entry_norm_le
     ‖∑ i, (A * B) i i‖ ≤ ∑ i, ‖(A * B) i i‖ := norm_sum_le _ _
     _ ≤ ∑ _i : n, Fintype.card n * C * θ := by
       exact Finset.sum_le_sum fun i _ ↦
-        norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hC i i
+        norm_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hC i i
     _ = (Fintype.card n : ℝ) ^ 2 * C * θ := by
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
@@ -347,19 +329,19 @@ theorem norm_compressedBoundaryLM_sub_apply_le_of_entry_norm_le
         · have hleft : ∀ k l, ‖((Z - Q) * A) k l‖ ≤ n * θ * C := by
             intro k l
             simpa only [Fintype.card_fin] using
-              norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+              norm_mul_apply_le_card_mul_of_entry_norm_le
                 (Z - Q) A hclose hA hθ k l
           simpa only [Fintype.card_fin] using
-            norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+            norm_mul_apply_le_card_mul_of_entry_norm_le
               ((Z - Q) * A) Zᴴ hleft hstarZ
                 (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hθ) hC) i j
         · have hleft : ∀ k l, ‖(Q * A) k l‖ ≤ n * (M + θ) * C := by
             intro k l
             simpa only [Fintype.card_fin] using
-              norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+              norm_mul_apply_le_card_mul_of_entry_norm_le
                 Q A hQ hA (add_nonneg hM hθ) k l
           simpa only [Fintype.card_fin] using
-            norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+            norm_mul_apply_le_card_mul_of_entry_norm_le
               (Q * A) (Z - Q)ᴴ hleft hstarDiff
                 (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) (add_nonneg hM hθ)) hC) i j
   rw [compressedBoundaryLM_apply, compressedBoundaryLM_apply]
