@@ -161,14 +161,6 @@ theorem strict_future_of_lorentz_mulVec {L : Matrix (Fin 4) (Fin 4) ℝ}
 
 /-! ### Future-cone positivity of the Pauli transfer matrix -/
 
-theorem isPositiveMap_of_isCPMap {T : QubitMap} (hCP : IsCPMap T) : IsPositiveMap T := by
-  obtain ⟨r, K, hK⟩ := hCP
-  intro X hX
-  rw [hK X]
-  refine Finset.sum_induction (fun i ↦ K i * X * (K i)ᴴ) Matrix.PosSemidef
-    (fun _ _ ha hb ↦ ha.add hb) Matrix.PosSemidef.zero fun i _ ↦ ?_
-  exact hX.mul_mul_conjTranspose_same (K i)
-
 theorem pauliMatrixOfMinkowski_pauliTransferMatrixReal_mulVec {T : QubitMap}
     (hHerm : ∀ M : QubitMatrix, M.IsHermitian → (T M).IsHermitian) (y : Fin 4 → ℝ) :
     pauliMatrixOfMinkowski (pauliTransferMatrixReal T *ᵥ y) = T (pauliMatrixOfMinkowski y) := by
@@ -291,162 +283,44 @@ theorem pauliTransferMatrixReal_gram_cone_nonneg {T : QubitMap} (hPos : IsPositi
 
 /-! ### Three-dimensional `SO(3)` completion and four-dimensional Lorentz frames -/
 
-private def cross3 (x y : Fin 3 → ℝ) : Fin 3 → ℝ :=
-  ![x 1 * y 2 - x 2 * y 1, x 2 * y 0 - x 0 * y 2, x 0 * y 1 - x 1 * y 0]
-
-private theorem dotProduct_cross3_left (x y : Fin 3 → ℝ) : dotProduct x (cross3 x y) = 0 := by
-  simp [cross3, dotProduct, Fin.sum_univ_three]; ring
-
-private theorem dotProduct_cross3_right (x y : Fin 3 → ℝ) : dotProduct y (cross3 x y) = 0 := by
-  simp [cross3, dotProduct, Fin.sum_univ_three]; ring
-
-private theorem dotProduct_cross3_self (x y : Fin 3 → ℝ) :
-    dotProduct (cross3 x y) (cross3 x y) =
-      dotProduct x x * dotProduct y y - dotProduct x y ^ 2 := by
-  simp [cross3, dotProduct, Fin.sum_univ_three]; ring
-
-private theorem vec3_eq_zero_of_dotProduct_self_eq_zero {v : Fin 3 → ℝ}
-    (hv : dotProduct v v = 0) : v = 0 := by
-  simp only [dotProduct, Fin.sum_univ_three, Fin.isValue] at hv
-  ext i
-  fin_cases i
-  · change v 0 = 0; nlinarith only [hv]
-  · change v 1 = 0; nlinarith only [hv]
-  · change v 2 = 0; nlinarith only [hv]
-
-private theorem exists_orthonormal_pair_of_unit (e : Fin 3 → ℝ) (he : dotProduct e e = 1) :
-    ∃ f g : Fin 3 → ℝ,
-      dotProduct f f = 1 ∧ dotProduct g g = 1 ∧
-      dotProduct e f = 0 ∧ dotProduct e g = 0 ∧ dotProduct f g = 0 := by
-  have he_sum : e 0 ^ 2 + e 1 ^ 2 + e 2 ^ 2 = 1 := by
-    simp only [dotProduct, Fin.sum_univ_three, Fin.isValue] at he; linarith
-  let a : Fin 3 → ℝ := if e 0 ^ 2 < 1 / 2 then ![1, 0, 0] else ![0, 1, 0]
-  have ha_sq : dotProduct a a = 1 := by
-    by_cases h : e 0 ^ 2 < 1 / 2
-    · simp only [a, h, ↓reduceIte, dotProduct, Fin.sum_univ_three, Fin.isValue,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-        Matrix.tail_cons]; norm_num
-    · simp only [a, h, ↓reduceIte, dotProduct, Fin.sum_univ_three, Fin.isValue,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-        Matrix.tail_cons]; norm_num
-  have hea_lt : dotProduct e a ^ 2 < 1 := by
-    by_cases h : e 0 ^ 2 < 1 / 2
-    · have : dotProduct e a = e 0 := by
-        simp only [a, h, ↓reduceIte, dotProduct, Fin.sum_univ_three, Fin.isValue,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-          Matrix.tail_cons]; ring
-      rw [this]; linarith
-    · have : dotProduct e a = e 1 := by
-        simp only [a, h, ↓reduceIte, dotProduct, Fin.sum_univ_three, Fin.isValue,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-          Matrix.tail_cons]; ring
-      rw [this]; linarith [sq_nonneg (e 2)]
-  let w : Fin 3 → ℝ := a - dotProduct e a • e
-  have hew : dotProduct e w = 0 := by
-    simp only [w, dotProduct_sub, dotProduct_smul, smul_eq_mul, he, mul_one, sub_self]
-  have hww : dotProduct w w = 1 - dotProduct e a ^ 2 := by
-    simp only [w, dotProduct_sub, sub_dotProduct, dotProduct_smul, smul_dotProduct, smul_eq_mul,
-      ha_sq, he, dotProduct_comm a e]; ring
-  have hww_pos : 0 < dotProduct w w := by linarith
-  let c : ℝ := (Real.sqrt (dotProduct w w))⁻¹
-  let f : Fin 3 → ℝ := c • w
-  have hff : dotProduct f f = 1 := by
-    simp only [f, dotProduct_smul, smul_dotProduct, smul_eq_mul, c]
-    have hsq := Real.sq_sqrt hww_pos.le
-    have hne := (Real.sqrt_pos.mpr hww_pos).ne'
-    field_simp [hne]; linarith
-  have hef : dotProduct e f = 0 := by
-    simp only [f, dotProduct_smul, smul_eq_mul, hew, mul_zero]
-  let g : Fin 3 → ℝ := cross3 e f
-  refine ⟨f, g, hff, ?_, hef, dotProduct_cross3_left e f, dotProduct_cross3_right e f⟩
-  rw [dotProduct_cross3_self, he, hff, hef]; norm_num
-
-private theorem orthonormal_of_triple {a b c : Fin 3 → ℝ}
-    (ha : dotProduct a a = 1) (hb : dotProduct b b = 1) (hc : dotProduct c c = 1)
-    (hab : dotProduct a b = 0) (hac : dotProduct a c = 0) (hbc : dotProduct b c = 0) :
-    ∀ i j, dotProduct (![a, b, c] i) (![a, b, c] j) = if i = j then 1 else 0 := by
-  intro i j
-  fin_cases i <;> fin_cases j <;>
-    simp [ha, hb, hc, hab, hac, hbc, dotProduct_comm b a, dotProduct_comm c a, dotProduct_comm c b]
-
+/-- Pairwise orthogonal vectors with squared lengths `d k` are `√(d k)` times an orthonormal
+frame: normalize the nonzero ones and extend them to an orthonormal basis. -/
 private theorem exists_orthonormal_triple_of_pairwise_orth
     (v : Fin 3 → Fin 3 → ℝ) (d : Fin 3 → ℝ) (hd : ∀ k, 0 ≤ d k)
     (horth : ∀ i j, dotProduct (v i) (v j) = if i = j then d i else 0) :
     ∃ q : Fin 3 → Fin 3 → ℝ,
       (∀ i j, dotProduct (q i) (q j) = if i = j then 1 else 0) ∧
       (∀ k, v k = Real.sqrt (d k) • q k) := by
-  let u : Fin 3 → Fin 3 → ℝ := fun k ↦ (Real.sqrt (d k))⁻¹ • v k
-  have hnorm : ∀ k, d k ≠ 0 → dotProduct (u k) (u k) = 1 ∧ v k = Real.sqrt (d k) • u k := by
-    intro k hk
-    have hpos : 0 < d k := lt_of_le_of_ne (hd k) (Ne.symm hk)
-    have hne : Real.sqrt (d k) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
-    have hsq : Real.sqrt (d k) ^ 2 = d k := Real.sq_sqrt hpos.le
-    refine ⟨?_, ?_⟩
-    · simp only [u, dotProduct_smul, smul_dotProduct, smul_eq_mul, horth k k, ↓reduceIte]
-      field_simp [hne]; linarith
-    · simp only [u, smul_smul, mul_inv_cancel₀ hne, one_smul]
-  have horth_u : ∀ i j, i ≠ j → dotProduct (u i) (u j) = 0 := fun i j hij ↦ by
-    simp only [u, dotProduct_smul, smul_dotProduct, smul_eq_mul, horth i j, hij, ↓reduceIte,
-      mul_zero]
-  have hzero : ∀ k, d k = 0 → ∀ w : Fin 3 → ℝ, v k = Real.sqrt (d k) • w := fun k hk w ↦ by
-    rw [hk, Real.sqrt_zero, zero_smul]
-    exact vec3_eq_zero_of_dotProduct_self_eq_zero (by simpa [hk] using horth k k)
-  by_cases h0 : d 0 = 0 <;> by_cases h1 : d 1 = 0 <;> by_cases h2 : d 2 = 0
-  · refine ⟨![![1, 0, 0], ![0, 1, 0], ![0, 0, 1]], fun i j ↦ ?_, fun k ↦ ?_⟩
-    · fin_cases i <;> fin_cases j <;> simp [dotProduct, Fin.sum_univ_three]
-    · fin_cases k
-      · exact hzero 0 h0 _
-      · exact hzero 1 h1 _
-      · exact hzero 2 h2 _
-  · obtain ⟨h22, hv2⟩ := hnorm 2 h2
-    obtain ⟨f, g, hff, hgg, h2f, h2g, hfg⟩ := exists_orthonormal_pair_of_unit _ h22
-    refine ⟨![f, g, u 2],
-      orthonormal_of_triple hff hgg h22 hfg (by rwa [dotProduct_comm]) (by rwa [dotProduct_comm]),
-      fun k ↦ by fin_cases k; exacts [hzero 0 h0 _, hzero 1 h1 _, hv2]⟩
-  · obtain ⟨h11, hv1⟩ := hnorm 1 h1
-    obtain ⟨f, g, hff, hgg, h1f, h1g, hfg⟩ := exists_orthonormal_pair_of_unit _ h11
-    refine ⟨![f, u 1, g],
-      orthonormal_of_triple hff h11 hgg (by rwa [dotProduct_comm]) hfg h1g,
-      fun k ↦ by fin_cases k; exacts [hzero 0 h0 _, hv1, hzero 2 h2 _]⟩
-  · obtain ⟨h11, hv1⟩ := hnorm 1 h1
-    obtain ⟨h22, hv2⟩ := hnorm 2 h2
-    have h12 := horth_u 1 2 (by decide)
-    let f := cross3 (u 1) (u 2)
-    have hff : dotProduct f f = 1 := by rw [dotProduct_cross3_self, h11, h22, h12]; norm_num
-    refine ⟨![f, u 1, u 2],
-      orthonormal_of_triple hff h11 h22
-        (by rw [dotProduct_comm]; exact dotProduct_cross3_left _ _)
-        (by rw [dotProduct_comm]; exact dotProduct_cross3_right _ _) h12,
-      fun k ↦ by fin_cases k; exacts [hzero 0 h0 _, hv1, hv2]⟩
-  · obtain ⟨h00, hv0⟩ := hnorm 0 h0
-    obtain ⟨f, g, hff, hgg, h0f, h0g, hfg⟩ := exists_orthonormal_pair_of_unit _ h00
-    refine ⟨![u 0, f, g], orthonormal_of_triple h00 hff hgg h0f h0g hfg,
-      fun k ↦ by fin_cases k; exacts [hv0, hzero 1 h1 _, hzero 2 h2 _]⟩
-  · obtain ⟨h00, hv0⟩ := hnorm 0 h0
-    obtain ⟨h22, hv2⟩ := hnorm 2 h2
-    have h02 := horth_u 0 2 (by decide)
-    let f := cross3 (u 0) (u 2)
-    have hff : dotProduct f f = 1 := by rw [dotProduct_cross3_self, h00, h22, h02]; norm_num
-    refine ⟨![u 0, f, u 2],
-      orthonormal_of_triple h00 hff h22 (dotProduct_cross3_left _ _) h02
-        (by rw [dotProduct_comm]; exact dotProduct_cross3_right _ _),
-      fun k ↦ by fin_cases k; exacts [hv0, hzero 1 h1 _, hv2]⟩
-  · obtain ⟨h00, hv0⟩ := hnorm 0 h0
-    obtain ⟨h11, hv1⟩ := hnorm 1 h1
-    have h01 := horth_u 0 1 (by decide)
-    let f := cross3 (u 0) (u 1)
-    have hff : dotProduct f f = 1 := by rw [dotProduct_cross3_self, h00, h11, h01]; norm_num
-    refine ⟨![u 0, u 1, f],
-      orthonormal_of_triple h00 h11 hff h01 (dotProduct_cross3_left _ _)
-        (dotProduct_cross3_right _ _),
-      fun k ↦ by fin_cases k; exacts [hv0, hv1, hzero 2 h2 _]⟩
-  · obtain ⟨h00, hv0⟩ := hnorm 0 h0
-    obtain ⟨h11, hv1⟩ := hnorm 1 h1
-    obtain ⟨h22, hv2⟩ := hnorm 2 h2
-    refine ⟨![u 0, u 1, u 2],
-      orthonormal_of_triple h00 h11 h22 (horth_u 0 1 (by decide)) (horth_u 0 2 (by decide))
-        (horth_u 1 2 (by decide)),
-      fun k ↦ by fin_cases k; exacts [hv0, hv1, hv2]⟩
+  let w : Fin 3 → EuclideanSpace ℝ (Fin 3) := fun k ↦ WithLp.toLp 2 ((Real.sqrt (d k))⁻¹ • v k)
+  have hinner : ∀ x y : Fin 3 → ℝ,
+      inner ℝ (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin 3)) (WithLp.toLp 2 y) = dotProduct x y :=
+    fun x y ↦ by simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
+  have hw : ∀ i j, d i ≠ 0 → d j ≠ 0 →
+      inner ℝ (w i) (w j) = if i = j then 1 else 0 := by
+    intro i j hi hj
+    have hi' := (Real.sqrt_pos.mpr (lt_of_le_of_ne (hd i) (Ne.symm hi))).ne'
+    rw [hinner, dotProduct_smul, smul_dotProduct, horth]
+    split_ifs with hij
+    · subst hij
+      simp only [smul_eq_mul]
+      have hsq := Real.sq_sqrt (hd i)
+      field_simp
+      exact hsq.symm
+    · simp
+  obtain ⟨b, hb⟩ := Orthonormal.exists_orthonormalBasis_extension_of_card_eq (𝕜 := ℝ)
+    (s := {k | d k ≠ 0}) (v := w) (by simp)
+    ⟨fun ⟨k, hk⟩ ↦ by
+      rw [@norm_eq_sqrt_real_inner, Set.domRestrict_apply, hw k k hk hk]
+      simp,
+     fun ⟨i, hi⟩ ⟨j, hj⟩ hij ↦ by
+      simpa [Subtype.ext_iff.not.mp hij] using hw i j hi hj⟩
+  refine ⟨fun k ↦ (b k).ofLp, fun i j ↦ ?_, fun k ↦ ?_⟩
+  · rw [← hinner, WithLp.toLp_ofLp, WithLp.toLp_ofLp, b.inner_eq_ite]
+  · by_cases hk : d k = 0
+    · rw [hk, Real.sqrt_zero, zero_smul]
+      exact dotProduct_self_eq_zero.mp (by simpa [hk] using horth k k)
+    · have hne := (Real.sqrt_pos.mpr (lt_of_le_of_ne (hd k) (Ne.symm hk))).ne'
+      simp only [hb k hk, w, smul_smul, mul_inv_cancel₀ hne, one_smul]
 
 private theorem exists_so3_of_pairwise_orth
     (v : Fin 3 → Fin 3 → ℝ) (d : Fin 3 → ℝ) (hd : ∀ k, 0 ≤ d k)
