@@ -17,204 +17,57 @@
 
 \section{Source statement}
 
-For an integer $n\geq1$, define the reduction map
-\begin{align}
-    T_n(X)&=\tr(X)\Id-\frac{1}{n}X.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_reduction_map}
-\end{align}
-The reduction-criterion discussion in
-\path{Notes/WolfNoteTexSource/ch03_positive_not_completely.tex}, lines
-329--338, states that $T_n$ is $n$-positive and self-dual
-\cite{Wolf2012Quantum}.
-
-Let $\rho$ be a bipartite state, and let $\rho_1$ and $\rho_2$ be its reduced
-density matrices on the first and second factors. Equation~(3.18) of
-Ref.~\cite{Wolf2012Quantum} states that Schmidt number at most $n$ implies
+For an integer $n\geq1$ let $T_n(X)=\tr(X)\Id-n^{-1}X$. Let $\rho$ be a bipartite
+state with reduced densities $\rho_1$ and $\rho_2$ on the first and second
+factors. Equation~(3.18) of Ref.~\cite{Wolf2012Quantum} states that a state of
+Schmidt number at most $n$ satisfies
 \begin{align}
     n\rho_1\otimes\Id&\geq\rho,
-    \label{eq:wolf_reduction_criterion_schmidt_premise_source_left}\\
+    &
     n\Id\otimes\rho_2&\geq\rho.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_source_right}
+    \label{eq:wolf_reduction_criterion_schmidt_premise_source_inequalities}
 \end{align}
-Writing $\operatorname{sn}(\rho)$ for the Schmidt number, the source assertion
-is
-\begin{align}
-    \operatorname{sn}(\rho)\leq n
-        &\Longrightarrow
-        \left(n\rho_1\otimes\Id\geq\rho
-            \ \text{and}\
-            n\Id\otimes\rho_2\geq\rho\right).
-    \label{eq:wolf_reduction_criterion_schmidt_premise_source_implication}
-\end{align}
-
-The source proof has two steps. A state of Schmidt number at most $n$ is a
-convex combination of pure-state projectors whose vectors have Schmidt rank at
-most $n$. The $n$-positivity of $T_n$ therefore gives
-\begin{align}
-    \operatorname{sn}(\rho)\leq n
-        &\Longrightarrow
-        (T_n\otimes\operatorname{id})(\rho)\geq0.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_schmidt_to_positivity}
-\end{align}
-The algebraic identity
+The local source is
+\path{Notes/WolfNoteTexSource/ch03_positive_not_completely.tex}, lines
+329--338. The proof has two steps. The $n$-positivity of $T_n$ gives
+$(T_n\otimes\operatorname{id})(\rho)\geq0$ from the Schmidt-number premise, and
 \begin{align}
     (T_n\otimes\operatorname{id})(\rho)
-        &=\Id\otimes\rho_2-\frac{1}{n}\rho
+        &=\Id\otimes\rho_2-n^{-1}\rho
     \label{eq:wolf_reduction_criterion_schmidt_premise_tensor_identity}
 \end{align}
-then implies
-\begin{align}
-    (T_n\otimes\operatorname{id})(\rho)\geq0
-        &\Longrightarrow
-        n\Id\otimes\rho_2\geq\rho.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_operator_step}
-\end{align}
-Applying the same argument after swapping the tensor factors gives
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_source_left}).
+then gives the second inequality. The first one follows after swapping the
+factors.
 
-\section{The initially formalized operator step}
+\section{Point at issue and resolution}
 
-The first formal theorems established only the implication in
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_operator_step}).\footnote{Formal
-declarations:
-    \leanid{Matrix.reductionCriterion_left} and
-    \leanid{Matrix.reductionCriterion_right} in
-    \doclink{QICLean/Channel/Positive/ReductionCriterion}.}
-For a bipartite matrix $\rho$ and $n\geq1$, they prove
-\begin{align}
-    (T_n\otimes\operatorname{id})(\rho)\geq0
-        &\Longrightarrow
-        n\Id\otimes\rho_2\geq\rho,
-    \label{eq:wolf_reduction_criterion_schmidt_premise_formal_left}\\
-    (T_n\otimes\operatorname{id})(\rho^F)\geq0
-        &\Longrightarrow
-        n\rho_1\otimes\Id\geq\rho,
-    \label{eq:wolf_reduction_criterion_schmidt_premise_formal_right}
-\end{align}
-where $\rho^F$ is obtained by swapping the tensor factors. The second
-hypothesis is the swapped form of
-$(\operatorname{id}\otimes T_n)(\rho)\geq0$. The identity
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_tensor_identity}) is also
-formalized.\footnote{Formal declaration:
-    \leanid{Matrix.tensorMapId_tEta_eq}.}
-
-\section{Resolution of the Schmidt-number premise}
-
-The formal predicate
+The operator step alone, \leanid{Matrix.reductionCriterion_left} and
+\leanid{Matrix.reductionCriterion_right} in
+\doclink{QICLean/Channel/Positive/ReductionCriterion}, assumes
+$(T_n\otimes\operatorname{id})(\rho)\geq0$ and is therefore not the source
+statement. The source statement is proved in
+\doclink{QICLean/Channel/Entanglement/SchmidtNumber}. There
 \leanid{Matrix.HasSchmidtNumberLE} records that $\rho$ is a finite sum of
-pure-state projectors whose vectors have Schmidt rank at most $n$.\footnote{The
-declaration is in \doclink{QICLean/Channel/Entanglement/SchmidtNumber}.}
-This is the convex decomposition used in Ref.~\cite{Wolf2012Quantum}, up to
-normalization. At $n=1$, the predicate is equivalent to
-separability.\footnote{Formal declaration:
-    \leanid{Matrix.hasSchmidtNumberLE_one_iff_isSeparable}.}
-
-For $1\leq n<d$ on a general bipartite system $\C^d\otimes\C^{d'}$, the
-pure-state theorem states that
-\begin{align}
-    \operatorname{SR}(\psi)\leq n
-        &\Longrightarrow
-        (T_n\otimes\operatorname{id}_{d'})
-        \!\left(\ketbra{\psi}{\psi}\right)\geq0.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_pure_state_step}
-\end{align}
-This is
-\leanid{Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE}, obtained
-directly from the rectangular forward step
-\leanid{Matrix.tensorMapId_posSemidef_of_hasSchmidtRankLE} and the
-$n$-positivity of $T_n$.
-
-Applying the rectangular mixed-state forward step
-\leanid{Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef} with $T=T_n$ proves
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_schmidt_to_positivity}) on
-$\C^d\otimes\C^{d'}$ for $1\leq n<d$.\footnote{Formal declaration:
-    \leanid{Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef}.}
-Composing that result with
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_formal_left}) and
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_formal_right}) yields
-Equation~(3.18) of Ref.~\cite{Wolf2012Quantum} with its Schmidt-number
-premise on $\C^d\otimes\C^{d'}$ (requiring $1\leq n<d$ for the left form and
-$1\leq n<d'$ for the right form).\footnote{Formal declarations:
-    \leanid{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE} and
-    \leanid{Matrix.reductionCriterion_right_of_hasSchmidtNumberLE}.}
-
-The required positivity threshold is
-\begin{align}
-    1\leq n<d
-        &\Longrightarrow T_n\ \text{is $n$-positive}.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_positivity_threshold}
-\end{align}
-This is formalized by
-\leanid{Matrix.isNPositiveMap_tEta_iff} in
-\doclink{QICLean/Channel/Positive/NPositivityChainStrict}; the reduction map is
-$T_\eta$ at $\eta=n$ by \leanid{Matrix.reductionMap_eq_tEta}.
-
-\section{The rectangular forward theorem}
-
-The general forward step allows independent dimensions. Let
-$T:M_d(\C)\to M_r(\C)$ be $n$-positive, and let
-$\psi\in\C^d\otimes\C^k$ have Schmidt rank at most $n$. Write $\psi$ using a
-normalized maximally entangled vector and a rectangular right-factor matrix
-$X\in M_{d\times k}(\C)$ satisfying
-\begin{align}
-    \operatorname{rank}(X)
-        &=\operatorname{SR}(\psi).
-    \label{eq:wolf_reduction_criterion_schmidt_premise_rectangular_rank}
-\end{align}
-The ampliation of $\ketbra{\psi}{\psi}$ is a right-factor compression of the
-rectangular Choi matrix of $T$. Its quadratic form pulls back to a Choi
-quadratic form on a vector of Schmidt rank at most
-$\operatorname{rank}(X)$. Hence
-\begin{align}
-    \operatorname{SR}(\psi)\leq n
-        &\Longrightarrow
-        (T\otimes\operatorname{id}_k)
-        \!\left(\ketbra{\psi}{\psi}\right)\geq0.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_rectangular_pure_step}
-\end{align}
-Summing over a Schmidt-number decomposition gives
+pure-state projectors whose vectors have Schmidt rank at most $n$, which is the
+convex decomposition of Ref.~\cite{Wolf2012Quantum} up to normalization. The
+implication
 \begin{align}
     \operatorname{sn}(\rho)\leq n
         &\Longrightarrow
-        (T\otimes\operatorname{id}_k)(\rho)\geq0.
-    \label{eq:wolf_reduction_criterion_schmidt_premise_rectangular_mixed_step}
+        (T\otimes\operatorname{id})(\rho)\geq0
+    \label{eq:wolf_reduction_criterion_schmidt_premise_forward_step}
 \end{align}
-These results are formalized by
-\leanid{Matrix.tensorMapId_posSemidef_of_hasSchmidtRankLE} and
-\leanid{Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef} in
-\doclink{QICLean/Channel/Entanglement/SchmidtNumber}.
+holds for every $n$-positive map $T$, with independent input, output and
+bystander dimensions, by \leanid{Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef}.
 
 \section{Classification}
 
-The bipartite-dimension scope restriction is resolved. The general implication
-in
-(\ref{eq:wolf_reduction_criterion_schmidt_premise_rectangular_mixed_step})
-holds for every $n$-positive map with independent input, output, and bystander
-dimensions through
-\leanid{Matrix.HasSchmidtNumberLE.tensorMapId_posSemidef}.
-
-The specialized reduction criterion is also dimension-general. The inequalities
-\begin{align}
-    n\Id\otimes\rho_2&\geq\rho,
-    \label{eq:wolf_reduction_criterion_schmidt_premise_general_left_result}\\
-    n\rho_1\otimes\Id&\geq\rho
-    \label{eq:wolf_reduction_criterion_schmidt_premise_general_right_result}
-\end{align}
-are proved on a general space $\C^d\otimes\C^{d'}$ directly by
+\emph{Resolved.} The theorems
 \leanid{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE} and
-\leanid{Matrix.reductionCriterion_right_of_hasSchmidtNumberLE} in
-\doclink{QICLean/Channel/Entanglement/SchmidtNumber}. These
-theorems compose the rectangular forward result with
-\leanid{Matrix.reductionCriterion_left} and
-\leanid{Matrix.reductionCriterion_right}.
-
-The only residual scope concerns the positivity threshold of $T_n$: the left
-inequality requires $1\leq n<d$, and the right inequality requires
-$1\leq n<d'$, as in Equation~(3.11) of
-Ref.~\cite{Wolf2012Quantum}. The complete-positivity endpoints $n=d$ and
-$n=d'$, respectively, are documented in
-\path{docs/paper-gaps/wolf_t_eta_top_index_scope.tex}. The dimension
-restriction recorded in this note is fully eliminated.
+\leanid{Matrix.reductionCriterion_right_of_hasSchmidtNumberLE} prove
+(\ref{eq:wolf_reduction_criterion_schmidt_premise_source_inequalities}) from the
+Schmidt-number premise for every $n\geq1$ on $\C^d\otimes\C^{d'}$, with no
+relation between $n$, $d$ and $d'$.
 
 \bibliographystyle{alpha}
 \bibliography{references}

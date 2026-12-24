@@ -31,7 +31,7 @@ configuration glued from its two sides is the pair of the two side readings.
 
 ## Main results
 
-* `QuantumCircuit.Party.partyReadout_refl`, `QuantumCircuit.Party.norm_partyReadout_le_one`.
+* `QuantumCircuit.Party.partyReadout_refl`.
 * `QuantumCircuit.Party.kronecker_toMatrix_mul_partyReadout_mulVec`,
   `QuantumCircuit.Party.regionalPartyReadout_mulVec`.
 * `QuantumCircuit.Party.conjTranspose_cutMatrix_mul_self`.
@@ -79,11 +79,6 @@ of the private registers being the discarded factor. Source: `04-compression.tex
 lines 148–150. -/
 def partyReadout : Matrix (Config (fun p ↦ Fin (d p)) × Config G) (Config Y) ℂ :=
   (partyReadoutEquiv e).symm.toPEquiv.toMatrix
-
-/-- The party readout is a contraction. -/
-theorem norm_partyReadout_le_one [∀ p, Fintype (G p)] : ‖partyReadout e‖ ≤ 1 := by
-  classical
-  exact l2_opNorm_toMatrix_toPEquiv_le _
 
 /-- The party readout reads a vector at the configuration with the given two parts. -/
 theorem partyReadout_mulVec (x : Config Y → ℂ) (a : Config (fun p ↦ Fin (d p)) × Config G) :

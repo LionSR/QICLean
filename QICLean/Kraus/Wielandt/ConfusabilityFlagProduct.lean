@@ -38,9 +38,8 @@ For a positivity-improving finite Kraus family \(K = (K_i)_{i \in \iota}\) on \(
    obeys \(\dim_{\mathbb{C}}\{A \in S_1(K) : A P = 0\} \le 3\) and
    \(\dim_{\mathbb{C}}\{A \in S_1(K) : P A = 0\} \le 3\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** these structural obstructions govern the
-remaining \(D = 6, r \in \{11, 12\}\) frontier and arbitrary-dimension flag geometry of
-\(S(K)^\perp\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
@@ -344,9 +343,7 @@ theorem one_lt_rank_restrict_ker_of_eq_six_of_eleven_le_codim {ι : Type*} [Fint
   set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
   set K₃ := LinearMap.ker Z₃.mulVecLin
   have hK₃ : Module.finrank ℂ K₃ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker Z₃.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker Z₃
     change Z₃.rank + Module.finrank ℂ K₃ = 6 at hrn
     omega
   let g := Z₂.mulVecLin.domRestrict K₃
@@ -399,9 +396,8 @@ theorem one_lt_rank_restrict_ker_of_eq_six_of_eleven_le_codim {ι : Type*} [Fint
   have hres1_eq1 : (res ⟨Z₁, hZ₁W⟩).rank = 1 :=
     le_antisymm hres1_le1 (one_le_rank_of_ne_zero hres1_ne)
   have hker1_ne : LinearMap.ker (res ⟨Z₁, hZ₁W⟩).mulVecLin ≠ ⊥ := fun h0 ↦ by
-    have hrn := LinearMap.finrank_range_add_finrank_ker (res ⟨Z₁, hZ₁W⟩).mulVecLin
-    rw [h0, finrank_bot, add_zero, Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker (res ⟨Z₁, hZ₁W⟩)
+    rw [h0, finrank_bot, add_zero] at hrn
     omega
   obtain ⟨c₀, hc₀ker, hc₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker1_ne
   obtain ⟨c₁, hc₁ne⟩ := exists_mulVec_ne_zero hres1_ne

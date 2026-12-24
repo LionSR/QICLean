@@ -68,7 +68,7 @@ private theorem atom_colTotal (ij : α × β) :
 `card α + card β - 1` weighted pairs. The finite index allows direct use
 as a Kraus index in the cyclic root-selection argument for
 arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_probability_coupling [Nonempty α] [Nonempty β]
+theorem exists_probability_coupling [Nonempty α]
     (a : α → ℝ) (b : β → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
     (haSum : ∑ i, a i = 1) (hbSum : ∑ j, b j = 1) :
     ∃ (r : ℕ) (row : Fin r → α) (col : Fin r → β) (w : Fin r → ℝ),
@@ -158,7 +158,7 @@ coupling on at most the sum of their lengths minus one weighted pairs.
 This supplies the sparse classical transport used to preserve a residual
 map's trace functional and prepared-state output in the cyclic case of
 arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_positive_mass_coupling [Nonempty α] [Nonempty β]
+theorem exists_positive_mass_coupling [Nonempty α]
     (a : α → ℝ) (b : β → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
     (hMass : ∑ i, a i = ∑ j, b j) (hPos : 0 < ∑ i, a i) :
     ∃ (r : ℕ) (row : Fin r → α) (col : Fin r → β) (w : Fin r → ℝ),

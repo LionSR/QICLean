@@ -87,6 +87,13 @@ theorem traceNorm_diagonal_ofReal (x : Fin n → ℝ) :
   rw [traceNorm_eq_re_trace_abs, habs]
   simp [B, trace_diagonal, Complex.re_sum]
 
+/-- Embedding nonnegative real coordinates of unit sum gives a diagonal density matrix. -/
+theorem diagonal_ofReal_mem_densityMatrices {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hs : ∑ i, p i = 1) : diagonal (fun i ↦ (p i : ℂ)) ∈ densityMatrices n := by
+  constructor
+  · exact posSemidef_diagonal_iff.mpr fun i ↦ Complex.nonneg_iff.mpr ⟨hp i, rfl⟩
+  · rw [trace_diagonal, ← Complex.ofReal_sum, hs, Complex.ofReal_one]
+
 end Matrix
 
 namespace POVM

@@ -311,10 +311,7 @@ omit [DecidableEq Ω] in
 private theorem trace_piKronecker_const (htr : ρ.trace = 1) (k : ℕ) :
     (piKronecker (fun _ : Fin k => ρ)).trace = 1 := by
   classical
-  change (∑ x : Fin k → Ω, ∏ j : Fin k, ρ (x j) (x j)) = 1
-  rw [← Fintype.prod_sum (fun (_ : Fin k) (i : Ω) => ρ i i)]
-  change (∏ _ : Fin k, ρ.trace) = 1
-  simp [htr]
+  simp [trace_piKronecker, htr]
 
 private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) {k : ℕ} (hk : 0 < k)

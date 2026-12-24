@@ -137,17 +137,8 @@ theorem exists_orthogonal_fixed_densities [NeZero D] (E : Mat →ₗ[ℂ] Mat) (
     apply hX0
     have hP0 : X⁺ = 0 := (hP.trace_eq_zero_iff).mp (by rw [htrPN, h, trace_zero])
     rw [hdecomp, h, hP0, sub_zero]
-  have hdens : ∀ {A : Mat}, A.PosSemidef → A ≠ 0 →
-      ((A.trace)⁻¹ • A) ∈ densityMatrices D := by
-    intro A hA hA0
-    have htr0 : A.trace ≠ 0 := fun h ↦ hA0 ((hA.trace_eq_zero_iff).mp h)
-    refine ⟨hA.smul ?_, ?_⟩
-    · rw [hreal hA, ← Complex.ofReal_inv]
-      exact Complex.zero_le_real.mpr (inv_nonneg.mpr (by
-        have := (Complex.nonneg_iff.mp hA.trace_nonneg).1
-        simpa using this))
-    · rw [trace_smul, smul_eq_mul, inv_mul_cancel₀ htr0]
-  refine ⟨_, hdens hP hPne, _, hdens hN hNne, ?_, ?_, ?_⟩
+  refine ⟨_, hP.inv_trace_smul_mem_densityMatrices hPne, _,
+    hN.inv_trace_smul_mem_densityMatrices hNne, ?_, ?_, ?_⟩
   · rw [LinearMap.map_smul, hPfix]
   · rw [LinearMap.map_smul, hNfix]
   · rw [Matrix.smul_mul, Matrix.mul_smul, CFC.posPart_mul_negPart, smul_zero, smul_zero,

@@ -24,8 +24,6 @@ The matrix is their eigenvalue-weighted sum.
   the chosen orthonormal eigenbasis.
 * `Matrix.IsHermitian.eigenvectorProjection_mul_eq_zero_of_ne`: projections
   associated with distinct basis vectors are orthogonal.
-* `Matrix.IsHermitian.sum_eigenvectorProjection`: the eigenvector projections
-  sum to the identity.
 * `Matrix.IsHermitian.eq_sum_eigenvalues_smul_eigenvectorProjection`: the
   rank-one form of the finite-dimensional spectral theorem.
 -/
@@ -88,17 +86,6 @@ theorem eigenvectorProjection_mul_eq_zero_of_ne
     ← Matrix.mul_assoc (Matrix.single j j 1) (Matrix.single k k 1),
     Matrix.single_mul_single_of_ne (c := (1 : ℂ)) j j k hjk (1 : ℂ),
     Matrix.zero_mul, Matrix.mul_zero]
-
-/-- The rank-one eigenvector projections form a resolution of the identity. -/
-theorem sum_eigenvectorProjection (hA : A.IsHermitian) :
-    ∑ k, hA.eigenvectorProjection k = 1 := by
-  let U := (hA.eigenvectorUnitary : Matrix n n ℂ)
-  calc
-    ∑ k, hA.eigenvectorProjection k =
-        U * (∑ k : n, Matrix.single k k (1 : ℂ)) * star U := by
-      simp [eigenvectorProjection, U, Finset.mul_sum, Finset.sum_mul]
-    _ = U * 1 * star U := by rw [Matrix.sum_single_one]
-    _ = 1 := by simp [U]
 
 /-- The standard finite-dimensional spectral theorem in rank-one projection
 form: a Hermitian matrix is the eigenvalue-weighted sum of its eigenvector

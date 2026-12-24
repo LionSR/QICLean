@@ -402,22 +402,4 @@ theorem norm_starProjection_starProjection_le_of_friedrichs_bound_of_mem
     _ = η * ‖U.starProjection v‖ := by
       rw [U.norm_starProjection_apply hvU]
 
-/-- For projections onto \(K^\perp\) and \(L^\perp\), a Friedrichs bound on
-these kernel complements gives directional compression on the reduced range of
-the first projection.
-
-This is the form in which the generic geometry can be applied to local
-excitation projections. The source is arXiv:2011.12127 §IV.C,
-eq:4:martingale-2; the MPS-specific input is the Kastoryano–Lucia 2018
-principal-angle estimate, whose comparison is recorded in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv21_martingale_overlap.pdf`. -/
-theorem norm_starProjection_orthogonal_comp_le_of_friedrichs_bound
-    (K L : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η)
-    (hAngle : IsFriedrichsBound Kᗮ Lᗮ η)
-    {v : E} (hvK : v ∈ Kᗮ) (hvInter : v ∈ (Kᗮ ⊓ Lᗮ)ᗮ) :
-    ‖Kᗮ.starProjection (Lᗮ.starProjection v)‖ ≤
-      η * ‖Kᗮ.starProjection v‖ :=
-  norm_starProjection_starProjection_le_of_friedrichs_bound_of_mem
-    Kᗮ Lᗮ hη hAngle hvK hvInter
-
 end Submodule

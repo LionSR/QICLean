@@ -68,79 +68,22 @@ theorem exists_equivalent_rank_le_finrank
   set m := Module.finrank ℂ V
   let e := Module.finBasis ℂ V
   let α : Matrix (Fin G.r) (Fin m) ℂ := fun j k => (e.repr ⟨G.L j, hV j⟩) k
-  have hL_expand : ∀ j, G.L j = ∑ k : Fin m, α j k • (e k : Mat) := by
-    intro j
-    have hrepr : (⟨G.L j, hV j⟩ : V) =
-        ∑ k, (e.repr ⟨G.L j, hV j⟩) k • e k := by
-      rw [← e.sum_equivFun ⟨G.L j, hV j⟩]
-      simp [Basis.equivFun_apply]
-    have hval := congrArg Subtype.val hrepr
-    simp only [Submodule.coe_sum, Submodule.coe_smul] at hval
-    exact hval
-  have hC_psd : (αᴴ * α).PosSemidef :=
-    Matrix.posSemidef_conjTranspose_mul_self α
-  set B := CFC.sqrt (αᴴ * α)
-  have hC_factor : (αᴴ * α) = Bᴴ * B := by
-    have hB_psd := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (αᴴ * α))
-    rw [hB_psd.isHermitian.eq]
-    simpa using
-      (CFC.sqrt_mul_sqrt_self _ (Matrix.nonneg_iff_posSemidef.mpr hC_psd)).symm
-  let L' : Fin m → Mat := fun i => ∑ k : Fin m, B i k • (e k : Mat)
-  refine ⟨⟨m, G.H, L', G.H_hermitian⟩, ?_, le_refl m⟩
-  let f : Fin m → Mat := fun k => (e k : Mat)
-  have hsum_expand : ∀ N : Mat,
-      ∑ j : Fin G.r, G.L j * N * (G.L j)ᴴ =
-      ∑ j : Fin G.r, (∑ k, α j k • f k) * N * (∑ k, α j k • f k)ᴴ := by
-    intro N
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hL_expand j]
-  have hadj_expand :
-      ∑ j : Fin G.r, (G.L j)ᴴ * G.L j =
-      ∑ j : Fin G.r, (∑ k, α j k • f k)ᴴ * (∑ k, α j k • f k) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hL_expand j]
-  have hcp_eq : ∀ N : Mat,
-      ∑ j : Fin G.r, G.L j * N * (G.L j)ᴴ =
-      ∑ i : Fin m, L' i * N * (L' i)ᴴ := by
-    intro N
-    rw [hsum_expand N, kraus_sum_eq_double_sum α f N]
-    rw [show (∑ i : Fin m, L' i * N * (L' i)ᴴ) =
-      ∑ k, ∑ l, (Bᴴ * B) l k • (f k * N * (f l)ᴴ) from
-        kraus_sum_eq_double_sum B f N]
-    rw [hC_factor]
-  have hadj_eq :
-      ∑ j : Fin G.r, (G.L j)ᴴ * G.L j =
-      ∑ i : Fin m, (L' i)ᴴ * L' i := by
-    rw [hadj_expand, adj_kraus_sum_eq_double_sum α f]
-    rw [show (∑ i : Fin m, (L' i)ᴴ * L' i) =
-      ∑ l, ∑ k, (Bᴴ * B) l k • ((f l)ᴴ * f k) from
-        adj_kraus_sum_eq_double_sum B f]
-    rw [hC_factor]
-  ext1 ρ
-  simp only [LindbladForm.toLinearMap, LinearMap.coe_mk, AddHom.coe_mk]
-  congr 1
-  simp only [dissipator]
-  simp_rw [Finset.sum_sub_distrib]
-  congr 1
-  · congr 1
-    · exact (hcp_eq ρ).symm
-    · rw [← Finset.smul_sum, ← Finset.smul_sum,
-          ← Finset.sum_mul, ← Finset.sum_mul, hadj_eq]
-  · rw [← Finset.smul_sum, ← Finset.smul_sum,
-        ← Finset.mul_sum, ← Finset.mul_sum, hadj_eq]
+  have hL_expand (j : Fin G.r) : G.L j = ∑ k : Fin m, α j k • (e k : Mat) := by
+    simpa only [Submodule.coe_sum, Submodule.coe_smul] using
+      congrArg Subtype.val (e.sum_repr ⟨G.L j, hV j⟩).symm
+  let K : KossakowskiForm D := ⟨m, G.H, fun k ↦ (e k : Mat), αᴴ * α, G.H_hermitian,
+    Matrix.posSemidef_conjTranspose_mul_self α⟩
+  refine ⟨_, (K.toLinearMap_eq_lindblad_of_factor _
+    K.C_eq_conjTranspose_sqrt_mul_sqrt).symm.trans
+    ((K.toLinearMap_eq_lindblad_of_factor α rfl).trans ?_), le_refl m⟩
+  exact congrArg (fun L' ↦ (LindbladForm.mk G.r G.H L' G.H_hermitian).toLinearMap)
+    (funext hL_expand).symm
 
 /-- The span of a family of `F.r` Lindblad operators has dimension at most
 `F.r`. -/
 theorem finrank_lindbladSpan_le_rank (F : LindbladForm D) :
-    Module.finrank ℂ (lindbladSpan F) ≤ F.r := by
-  calc
-    Module.finrank ℂ (lindbladSpan F) ≤
-        (Set.range F.L).toFinset.card := finrank_span_le_card (Set.range F.L)
-    _ = Fintype.card (Set.range F.L) := Set.toFinset_card _
-    _ ≤ Fintype.card (Fin F.r) := Fintype.card_range_le F.L
-    _ = F.r := Fintype.card_fin F.r
+    Module.finrank ℂ (lindbladSpan F) ≤ F.r :=
+  (finrank_range_le_card F.L).trans_eq (Fintype.card_fin F.r)
 
 /-- Every member of a zero-padded Lindblad family belongs to the span of the
 original family. -/
@@ -199,91 +142,40 @@ rank of Wolf's Kossakowski matrix `C`. -/
 theorem TracelessBasisKossakowskiForm.finrank_lindbladSpan_sqrtLindbladForm
     (K : TracelessBasisKossakowskiForm D) :
     Module.finrank ℂ (lindbladSpan K.sqrtLindbladForm) = K.C.rank := by
-  let B : Matrix (Fin (D ^ 2 - 1)) (Fin (D ^ 2 - 1)) ℂ := CFC.sqrt K.C
-  let E : (Fin (D ^ 2 - 1) → ℂ) ≃ₗ[ℂ] tracelessMatrixSubspace D :=
-    K.F.equivFun.symm
-  let ι : tracelessMatrixSubspace D →ₗ[ℂ] Mat :=
-    (tracelessMatrixSubspace D).subtype
-  let S : Submodule ℂ (Fin (D ^ 2 - 1) → ℂ) :=
-    Submodule.span ℂ (Set.range B.row)
-  have hL : K.sqrtLindbladForm.L = fun j ↦ ι (E (B.row j)) := by
-    funext j
-    simp [TracelessBasisKossakowskiForm.sqrtLindbladForm, B, E, ι,
-      TracelessBasisKossakowskiForm.toKossakowskiForm,
-      Basis.equivFun_symm_apply]
+  let f : (Fin (D ^ 2 - 1) → ℂ) →ₗ[ℂ] Mat :=
+    (tracelessMatrixSubspace D).subtype ∘ₗ (K.F.equivFun.symm : _ →ₗ[ℂ] _)
+  have hf : Function.Injective f :=
+    (tracelessMatrixSubspace D).injective_subtype.comp K.F.equivFun.symm.injective
+  have hf_apply (v : Fin (D ^ 2 - 1) → ℂ) : ∑ k, v k • (K.F k : Mat) = f v := by
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Basis.equivFun_symm_apply, map_sum]
     rfl
-  have hspan :
-      lindbladSpan K.sqrtLindbladForm =
-        Submodule.map ι (Submodule.map (E : _ →ₗ[ℂ] _) S) := by
-    rw [lindbladSpan, hL, ← Submodule.map_comp, Submodule.map_span]
-    congr 1
+  have hL : Set.range K.sqrtLindbladForm.L = f '' Set.range (CFC.sqrt K.C).row := by
     rw [← Set.range_comp]
-    rfl
-  have hfinrank :
-      Module.finrank ℂ (lindbladSpan K.sqrtLindbladForm) =
-        Module.finrank ℂ S := by
-    rw [hspan, Submodule.finrank_map_subtype_eq,
-      LinearEquiv.finrank_map_eq]
-  have hC_factor : K.C = Bᴴ * B := by
-    exact K.C_eq_conjTranspose_sqrt_mul_sqrt
-  calc
-    Module.finrank ℂ (lindbladSpan K.sqrtLindbladForm) =
-        Module.finrank ℂ S := hfinrank
-    _ = B.rank := Matrix.finrank_span_range_row B
-    _ = K.C.rank := by
-      rw [hC_factor, Matrix.rank_conjTranspose_mul_self]
+    exact congrArg Set.range (funext fun j ↦ hf_apply _)
+  have hC := K.toKossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt
+  rw [lindbladSpan, hL, ← Submodule.map_span,
+    (Submodule.equivMapOfInjective f hf _).symm.finrank_eq, Matrix.finrank_span_range_row,
+    ← Matrix.rank_conjTranspose_mul_self]
+  exact congrArg Matrix.rank hC.symm
 
 /-- For Wolf's basis-level representation, the minimum number of Lindblad
 operators is exactly the rank of the Kossakowski matrix `C`. -/
 theorem TracelessBasisKossakowskiForm.kossakowskiRank_toLinearMap_eq_rank
     (K : TracelessBasisKossakowskiForm D) :
     kossakowskiRank K.toLinearMap = K.C.rank := by
-  apply le_antisymm
-  · have hsqrt_mem : ∀ j : Fin K.sqrtLindbladForm.r,
-        K.sqrtLindbladForm.L j ∈ lindbladSpan K.sqrtLindbladForm := fun j ↦
-      Submodule.subset_span (Set.mem_range_self j)
-    obtain ⟨F, hF, hFr⟩ :=
-      K.sqrtLindbladForm.exists_equivalent_rank_le_finrank
-        (lindbladSpan K.sqrtLindbladForm) hsqrt_mem
-    calc
-      kossakowskiRank K.toLinearMap ≤ F.r := by
-        apply Nat.sInf_le
-        exact ⟨F, hF.trans K.toLinearMap_eq_sqrtLindbladForm.symm, rfl⟩
-      _ ≤ Module.finrank ℂ (lindbladSpan K.sqrtLindbladForm) := hFr
-      _ = K.C.rank := K.finrank_lindbladSpan_sqrtLindbladForm
-  · by_cases hD : D = 0
-    · subst D
-      have hCrank : K.C.rank = 0 := by
-        have hle := Matrix.rank_le_card_width K.C
-        simpa using Nat.eq_zero_of_le_zero hle
-      rw [hCrank]
-      exact Nat.zero_le _
-    · let _ : NeZero D := ⟨hD⟩
-      have hrepresentations :
-          {n : ℕ | ∃ F : LindbladForm D,
-            F.toLinearMap = K.toLinearMap ∧ F.r = n}.Nonempty := by
-        refine ⟨K.sqrtLindbladForm.r, K.sqrtLindbladForm, ?_, rfl⟩
-        exact K.toLinearMap_eq_sqrtLindbladForm.symm
-      have hminimum :
-          kossakowskiRank K.toLinearMap ∈
-            {n : ℕ | ∃ F : LindbladForm D,
-              F.toLinearMap = K.toLinearMap ∧ F.r = n} := by
-        exact Nat.sInf_mem hrepresentations
-      obtain ⟨F, hF, hFr⟩ := hminimum
-      obtain ⟨Ftr, hFtr, htr, -, hFtr_r⟩ :=
-        F.exists_traceless_in_submodule_same_rank ⊤ (by simp) (fun _ ↦ by simp)
-      have hFtr_sqrt : Ftr.toLinearMap = K.sqrtLindbladForm.toLinearMap :=
-        hFtr.trans (hF.trans K.toLinearMap_eq_sqrtLindbladForm)
-      have hspan : lindbladSpan Ftr = lindbladSpan K.sqrtLindbladForm :=
-        Ftr.lindbladSpan_eq_of_toLinearMap_eq_of_hasTracelessKraus
-          K.sqrtLindbladForm hFtr_sqrt htr
-          K.sqrtLindbladForm_hasTracelessKraus
-      calc
-        K.C.rank = Module.finrank ℂ (lindbladSpan K.sqrtLindbladForm) :=
-          K.finrank_lindbladSpan_sqrtLindbladForm.symm
-        _ = Module.finrank ℂ (lindbladSpan Ftr) := by rw [hspan]
-        _ ≤ Ftr.r := Ftr.finrank_lindbladSpan_le_rank
-        _ = F.r := hFtr_r
-        _ = kossakowskiRank K.toLinearMap := hFr
+  have hsqrt := K.toLinearMap_eq_sqrtLindbladForm
+  rw [← K.finrank_lindbladSpan_sqrtLindbladForm]
+  refine le_antisymm ?_ ?_
+  · obtain ⟨F, hF, hFr⟩ := K.sqrtLindbladForm.exists_equivalent_rank_le_finrank
+      (lindbladSpan K.sqrtLindbladForm) fun j ↦ Submodule.subset_span (Set.mem_range_self j)
+    exact le_trans (show kossakowskiRank K.toLinearMap ≤ F.r from
+      Nat.sInf_le ⟨F, hF.trans hsqrt.symm, rfl⟩) hFr
+  · obtain ⟨F, hF, hFr⟩ := Nat.sInf_mem (s := {n : ℕ | ∃ F : LindbladForm D,
+      F.toLinearMap = K.toLinearMap ∧ F.r = n}) ⟨_, K.sqrtLindbladForm, hsqrt.symm, rfl⟩
+    obtain ⟨G, hG, htr, -, hr⟩ := F.exists_traceless_in_submodule ⊤ trivial fun _ ↦ trivial
+    rw [← G.lindbladSpan_eq_of_toLinearMap_eq_of_hasTracelessKraus K.sqrtLindbladForm
+      (hG.trans (hF.trans hsqrt)) htr K.sqrtLindbladForm_hasTracelessKraus, kossakowskiRank,
+      ← hFr, ← hr]
+    exact G.finrank_lindbladSpan_le_rank
 
 end -- noncomputable section

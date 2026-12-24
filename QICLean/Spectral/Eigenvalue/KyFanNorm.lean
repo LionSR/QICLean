@@ -17,7 +17,7 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 
 For a Hermitian matrix `A` this module studies the sum of its `k` largest
 (signed) eigenvalues, counted with multiplicity.  This quantity is the subject
-of Ky Fan's maximum principle: for `k < card n` it equals the maximum of the
+of Ky Fan's maximum principle: for `k ≤ card n` it equals the maximum of the
 real trace `tr(P A)` over all orthogonal projections `P` of rank exactly `k`.
 The rank-`k` constraint is essential, since for a Hermitian matrix with negative
 tail eigenvalues a lower-rank projection can give a larger trace.  When `k`
@@ -42,7 +42,7 @@ the singular-value norm agree
 
 This module sets up the definition, its basic properties, the achievability half
 of the maximum principle (a rank-`k` projection attaining the sum), and the full
-maximum principle for `k < card n`.
+maximum principle for `k ≤ card n`.
 
 ## Main definitions
 
@@ -66,9 +66,9 @@ maximum principle for `k < card n`.
 * `Matrix.IsHermitian.exists_isProj_trace_eq_kyFanNorm` -- a rank-`min k (card n)`
   orthogonal projection attains the Ky-Fan `k`-norm as a trace.
 * `Matrix.IsHermitian.trace_mul_re_le_kyFanNorm` -- the upper bound: every rank-`k`
-  orthogonal projection `P` with `k < card n` satisfies `(tr(P A)).re ≤ kyFanNorm k`.
+  orthogonal projection `P` satisfies `(tr(P A)).re ≤ kyFanNorm k`.
 * `Matrix.IsHermitian.kyFanNorm_eq_sup_trace` -- the Ky-Fan maximum principle: for
-  `k < card n` the Ky-Fan `k`-norm is the greatest value of `(tr(P A)).re` over
+  `k ≤ card n` the Ky-Fan `k`-norm is the greatest value of `(tr(P A)).re` over
   rank-`k` orthogonal projections `P`.
 
 ## References
@@ -83,19 +83,23 @@ maximum principle for `k < card n`.
 open scoped BigOperators Matrix ComplexOrder
 
 /-- **Top-`k` weighted-sum bound.** If `μ` is nonincreasing on `[0, N)`, the
-weights `w` lie in `[0, 1]`, and they sum to `k` over `[0, N)` with `k < N`, then
-the weighted sum `∑ μ w` is bounded by the sum of the first `k` values of `μ`.
+weights `w` lie in `[0, 1]`, and they sum to `k` over `[0, N)`, then the weighted sum
+`∑ μ w` is bounded by the sum of the first `k` values of `μ`.
 This is the real-analytic core of the Ky-Fan maximum principle. -/
 private theorem sum_mul_weight_le_sum_top (N k : ℕ) (μ w : ℕ → ℝ)
     (hμ : ∀ i j, i ≤ j → j < N → μ j ≤ μ i)
     (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∀ i, w i ≤ 1)
-    (hsum : ∑ i ∈ Finset.range N, w i = (k : ℝ)) (hkN : k < N) :
+    (hsum : ∑ i ∈ Finset.range N, w i = (k : ℝ)) :
     ∑ i ∈ Finset.range N, μ i * w i ≤ ∑ i ∈ Finset.range k, μ i := by
-  set c := μ k with hc
+  have hkN : k ≤ N := by
+    have h := Finset.sum_le_sum fun i (_ : i ∈ Finset.range N) ↦ hw1 i
+    rw [hsum] at h
+    exact_mod_cast (by simpa using h : (k : ℝ) ≤ N)
+  set c := μ (min k (N - 1)) with hc
   have hck : ∑ i ∈ Finset.range N, c * w i = ∑ i ∈ Finset.range k, c := by
     rw [← Finset.mul_sum, hsum, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_comm]
   rw [← sub_nonneg]
-  have hsub : Finset.range k ⊆ Finset.range N := Finset.range_mono (le_of_lt hkN)
+  have hsub : Finset.range k ⊆ Finset.range N := Finset.range_mono hkN
   have hrewrite :
       (∑ i ∈ Finset.range k, μ i) - ∑ i ∈ Finset.range N, μ i * w i
         = (∑ i ∈ Finset.range k, (μ i - c) * (1 - w i))
@@ -122,11 +126,11 @@ private theorem sum_mul_weight_le_sum_top (N k : ℕ) (μ w : ℕ → ℝ)
   refine add_nonneg ?_ ?_
   · refine Finset.sum_nonneg fun i hi => ?_
     rw [Finset.mem_range] at hi
-    exact mul_nonneg (by have := hμ i k (le_of_lt hi) hkN; linarith)
+    exact mul_nonneg (by have := hμ i (min k (N - 1)) (by omega) (by omega); linarith)
       (by have := hw1 i; linarith)
   · refine Finset.sum_nonneg fun i hi => ?_
     rw [Finset.mem_sdiff, Finset.mem_range, Finset.mem_range, not_lt] at hi
-    exact mul_nonneg (by have := hμ k i hi.2 hi.1; linarith) (hw0 i)
+    exact mul_nonneg (by have := hμ (min k (N - 1)) i (by omega) hi.1; linarith) (hw0 i)
 
 /-- The diagonal entries of a Hermitian idempotent (orthogonal projection) are
 real and lie in the interval `[0, 1]`. -/
@@ -521,9 +525,9 @@ theorem conjEigenvectorUnitary_trace (hA : A.IsHermitian) (P : Matrix n n ℂ) :
   rw [Matrix.trace_mul_cycle (star U) P U, hU, Matrix.one_mul]
 
 /-- **Upper bound of the Ky-Fan maximum principle** (Wolf Ch. 3, Lemma 3.1).
-For any orthogonal projection `P` (Hermitian, idempotent) of rank `k < card n`,
+For any orthogonal projection `P` (Hermitian, idempotent) of rank `k`,
 the real trace `tr(P A)` is at most the Ky-Fan `k`-norm of `A`. -/
-theorem trace_mul_re_le_kyFanNorm (hA : A.IsHermitian) {k : ℕ} (hk : k < Fintype.card n)
+theorem trace_mul_re_le_kyFanNorm (hA : A.IsHermitian) {k : ℕ}
     {P : Matrix n n ℂ} (hPh : P.IsHermitian) (hPi : P * P = P)
     (hrank : (P.trace).re = (k : ℝ)) :
     (Matrix.trace (P * A)).re ≤ hA.kyFanNorm k := by
@@ -568,24 +572,24 @@ theorem trace_mul_re_le_kyFanNorm (hA : A.IsHermitian) {k : ℕ} (hk : k < Finty
     rw [descEigenvalue, descEigenvalue, dite_eq_left (lt_of_le_of_lt hij hjN), dite_eq_left hjN]
     exact hA.eigenvalues₀_antitone (by exact_mod_cast hij)
   have hbound := sum_mul_weight_le_sum_top (Fintype.card n) k
-    (fun j => hA.descEigenvalue j) W hμanti hwge hwle hwsum hk
+    (fun j => hA.descEigenvalue j) W hμanti hwge hwle hwsum
   calc ∑ j ∈ Finset.range (Fintype.card n), hA.descEigenvalue j * W j
       = ∑ j ∈ Finset.range (Fintype.card n), (fun j => hA.descEigenvalue j) j * W j := rfl
     _ ≤ ∑ j ∈ Finset.range k, hA.descEigenvalue j := hbound
     _ = hA.kyFanNorm k := rfl
 
-/-- **The Ky-Fan maximum principle** (Wolf Ch. 3, Lemma 3.1) for rank `k < card n`:
+/-- **The Ky-Fan maximum principle** (Wolf Ch. 3, Lemma 3.1) for rank `k ≤ card n`:
 the Ky-Fan `k`-norm equals the maximum real trace `tr(P A)` over orthogonal
 projections `P` of rank `k`. -/
-theorem kyFanNorm_eq_sup_trace (hA : A.IsHermitian) {k : ℕ} (hk : k < Fintype.card n) :
+theorem kyFanNorm_eq_sup_trace (hA : A.IsHermitian) {k : ℕ} (hk : k ≤ Fintype.card n) :
     IsGreatest {r : ℝ | ∃ P : Matrix n n ℂ, P.IsHermitian ∧ P * P = P ∧
         (P.trace).re = (k : ℝ) ∧ (Matrix.trace (P * A)).re = r} (hA.kyFanNorm k) := by
   constructor
   · obtain ⟨P, hPh, hPi, hPr, hPt⟩ := hA.exists_isProj_trace_eq_kyFanNorm k
     refine ⟨P, hPh, hPi, ?_, hPt⟩
-    rw [hPr, min_eq_left (by exact_mod_cast le_of_lt hk)]
+    rw [hPr, min_eq_left (by exact_mod_cast hk)]
   · rintro r ⟨P, hPh, hPi, hPr, rfl⟩
-    exact trace_mul_re_le_kyFanNorm hA hk hPh hPi hPr
+    exact trace_mul_re_le_kyFanNorm hA hPh hPi hPr
 
 end Matrix.IsHermitian
 
@@ -623,5 +627,58 @@ theorem kyFanNorm_le_succ (hA : A.PosSemidef) (k : ℕ) :
 /-- The Ky-Fan norm of a positive semidefinite matrix is monotone in `k`. -/
 theorem kyFanNorm_mono (hA : A.PosSemidef) : Monotone hA.isHermitian.kyFanNorm :=
   monotone_nat_of_le_succ (hA.kyFanNorm_le_succ)
+
+/-- The descending eigenvalues of a positive semidefinite matrix are antitone, including
+past the dimension, where they vanish. -/
+theorem descEigenvalue_antitone (hA : A.PosSemidef) :
+    Antitone hA.isHermitian.descEigenvalue := by
+  intro i j hij
+  by_cases hj : j < Fintype.card n
+  · rw [IsHermitian.descEigenvalue, IsHermitian.descEigenvalue,
+      dite_eq_left (lt_of_le_of_lt hij hj), dite_eq_left hj]
+    exact hA.isHermitian.eigenvalues₀_antitone (by exact_mod_cast hij)
+  · rw [IsHermitian.descEigenvalue, dite_eq_right hj]
+    exact hA.descEigenvalue_nonneg i
+
+/-- The Ky Fan norm of a positive semidefinite matrix is at most its real trace. -/
+theorem kyFanNorm_le_trace_re (hA : A.PosSemidef) (k : ℕ) :
+    hA.isHermitian.kyFanNorm k ≤ (A.trace).re := by
+  rw [← hA.isHermitian.kyFanNorm_card_eq_trace_re]
+  by_cases hk : k ≤ Fintype.card n
+  · exact hA.kyFanNorm_mono hk
+  · have hle : Fintype.card n ≤ k := (Nat.lt_of_not_le hk).le
+    rw [IsHermitian.kyFanNorm, IsHermitian.kyFanNorm,
+      ← Finset.sum_range_add_sum_Ico _ hle, add_le_iff_nonpos_right]
+    refine (Finset.sum_eq_zero fun i hi => ?_).le
+    rw [IsHermitian.descEigenvalue, dite_eq_right (by simp at hi; omega)]
+
+/-- The Ky Fan norm grows by at most `j` times the `(k + 1)`-st eigenvalue from `k` to
+`k + j`. -/
+theorem kyFanNorm_add_le (hA : A.PosSemidef) (k j : ℕ) :
+    hA.isHermitian.kyFanNorm (k + j) ≤
+      hA.isHermitian.kyFanNorm k + j * hA.isHermitian.descEigenvalue k := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    rw [← add_assoc, hA.isHermitian.kyFanNorm_succ]
+    have := hA.descEigenvalue_antitone (Nat.le_add_right k j)
+    push_cast
+    linarith
+
+/-- The Ky Fan `k`-norm is at most `k` times the largest eigenvalue. -/
+theorem kyFanNorm_le_mul_one (hA : A.PosSemidef) (k : ℕ) :
+    hA.isHermitian.kyFanNorm k ≤ k * hA.isHermitian.kyFanNorm 1 := by
+  simpa [Matrix.IsHermitian.kyFanNorm] using hA.kyFanNorm_add_le 0 k
+
+/-- The `(k + 1)`-st eigenvalue of a positive semidefinite matrix is at most its real
+trace divided by `k + 1`. -/
+theorem succ_mul_descEigenvalue_le_trace_re (hA : A.PosSemidef) (k : ℕ) :
+    ((k : ℝ) + 1) * hA.isHermitian.descEigenvalue k ≤ (A.trace).re := by
+  refine le_trans ?_ (hA.kyFanNorm_le_trace_re (k + 1))
+  have h : ∑ _i ∈ Finset.range (k + 1), hA.isHermitian.descEigenvalue k ≤
+      hA.isHermitian.kyFanNorm (k + 1) :=
+    Finset.sum_le_sum fun i hi =>
+      hA.descEigenvalue_antitone (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
+  simpa [Finset.sum_const, nsmul_eq_mul] using h
 
 end Matrix.PosSemidef

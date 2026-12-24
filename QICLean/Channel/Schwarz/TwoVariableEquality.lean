@@ -34,8 +34,6 @@ Eq. (5.5).
 
 ## Main results
 
-* `hasSchwarzInequalityFor_of_is2PositiveMap`: a 2-positive map satisfies
-  the per-`B` hypothesis for every `B` (Theorem 5.3).
 * `schwarz_equality_criterion`: Wolf's Eq. (5.5), the equality criterion.
 
 ## References
@@ -72,13 +70,6 @@ equality is attained in Eq. (5.4).
 Source: Wolf, Ch5, line 198. -/
 def equalityAttaining (E : Mat →ₗ[ℂ] Mat) (B : Mat) : Set Mat :=
   {A | E (Aᴴ * B) * Douglas.pinv (E (Bᴴ * B)) * E (Bᴴ * A) = E (Aᴴ * A)}
-
-/-- A 2-positive map satisfies Wolf's per-`B` hypothesis for every `B`
-(Theorem 5.3, Eq. (5.4) unconditionally). -/
-theorem hasSchwarzInequalityFor_of_is2PositiveMap
-    {E : Mat →ₗ[ℂ] Mat} (h2pos : Is2PositiveMap E) (B : Mat) :
-    HasSchwarzInequalityFor E B :=
-  fun A => schwarz_two_variable_unconditional E h2pos A B
 
 /-- The quadratic form of the two-variable Schwarz inequality:
 `QQ E B U V = E(U†V) - E(U†B) · pinv(E(B†B)) · E(B†V)`, the difference whose

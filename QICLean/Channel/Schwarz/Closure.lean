@@ -13,7 +13,8 @@ import QICLean.Channel.Schwarz.PositiveMapProperties
 # Closure properties for positive, trace-preserving, and Schwarz maps
 
 This file collects the composition, power, and finite-dimensional pointwise
-limit closures used in Wolf's recurrent-projection argument.  It also records
+limit closures used in Wolf's recurrent-projection argument; those of positive maps under
+composition and powers are `IsPositiveMap.comp` and `IsPositiveMap.pow`. It also records
 that trace-pairing adjoints commute with powers and pointwise limits.
 
 The Schwarz results are orientation-specific: applying them to a map and to
@@ -29,23 +30,7 @@ noncomputable section
 
 namespace IsPositiveMap
 
-variable {n : Type*} {S T : Module.End ℂ (Matrix n n ℂ)}
-
-/-- Positive matrix endomorphisms are closed under composition. -/
-theorem comp (hS : IsPositiveMap S) (hT : IsPositiveMap T) :
-    IsPositiveMap (S.comp T) := by
-  intro X hX
-  exact hS _ (hT X hX)
-
-/-- Every natural power of a positive matrix endomorphism is positive. -/
-theorem pow (hT : IsPositiveMap T) (m : ℕ) : IsPositiveMap (T ^ m) := by
-  induction m with
-  | zero =>
-      intro X hX
-      simpa using hX
-  | succ m ih =>
-      rw [pow_succ', Module.End.mul_eq_comp]
-      exact hT.comp ih
+variable {n : Type*}
 
 /-- A pointwise finite-dimensional limit of positive matrix endomorphisms is
 positive. -/

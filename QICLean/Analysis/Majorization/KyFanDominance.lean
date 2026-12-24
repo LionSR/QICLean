@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Unitarily invariant norms and Ky Fan dominance

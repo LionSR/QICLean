@@ -18,10 +18,9 @@ finite-product marginal with `ManyBody.regionState`. All identities are exact,
 including for complex matrices that are not Hermitian. Empty regions, empty site
 sets and empty local alphabets need no separate hypotheses.
 
-The expectation formula of a placed operator is owned here, together with the canonical
-identification `dependentGlobalConfigEquiv` of the full-region configurations of the regional
-contraction with the global configurations. Variational outputs and their normalization
-remain in `Entropy.Filter.Regularized.Marginal`; no optimization or commutation statement is used.
+The expectation formula of a placed operator is owned here. Variational outputs and their
+normalization remain in `Entropy.Filter.Regularized.Marginal`; no optimization or commutation
+statement is used.
 
 ## References
 
@@ -83,15 +82,6 @@ namespace ManyBody
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Out : V → Type*}
-
-/-- The canonical identification of the full-region configurations of the regional
-contraction with the global configurations: forget the redundant membership witness. -/
-def dependentGlobalConfigEquiv :
-    ((v : (Finset.univ : Finset V)) → Out v.val) ≃ ((v : V) → Out v) where
-  toFun σ v := σ ⟨v, Finset.mem_univ v⟩
-  invFun σ v := σ v.val
-  left_inv σ := by funext v; rfl
-  right_inv σ := rfl
 
 variable [∀ v, Fintype (Out v)] [∀ v, DecidableEq (Out v)]
 

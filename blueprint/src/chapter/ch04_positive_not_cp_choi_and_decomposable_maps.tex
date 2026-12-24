@@ -496,15 +496,13 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 
 \begin{lemma}[Conditional passage to the totalized boundary value]
     \label{lem:yamagami_conditional_totalized_boundary}
-    \lean{Yamagami.functional_le_of_strictlyPositive,
-        Yamagami.functional_le_card_ratio_of_strictlyPositive}
+    \lean{Yamagami.functional_le_of_strictlyPositive}
     \leanok
     \uses{def:yamagami_stride_one_reciprocal}
     Suppose that $N\ge1$ and $m<s$.  If $f_{N,m,s}(y)\le B$ for every
     strictly positive vector $y$, then the same inequality holds for every
-    nonnegative vector when a literal $0/0$ summand is assigned Lean's
-    totalized value zero.  In particular, the conclusion holds with $B=N/s$
-    once the strictly positive inequality has been proved.
+    nonnegative vector when a literal $0/0$ summand is assigned the value
+    zero.  The case $B=N/s$ is the cyclic inequality itself.
 \end{lemma}
 
 \begin{proof}

@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Init.EmptyIndex
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Permutation representations of a finite group on matrices
@@ -315,15 +316,6 @@ and 168–181).
 open MonoidAlgebra Matrix
 
 namespace PermutationRepresentation
-
-theorem exists_mulVec_ne_zero {X : Type*} [Fintype X] {M : Matrix X X ℂ}
-    (h : M ≠ 0) : ∃ x, M *ᵥ x ≠ 0 := by
-  classical
-  by_contra! hx
-  apply h
-  ext i j
-  have := congrFun (hx (Pi.single j 1)) i
-  simpa [mulVec_single_one] using this
 
 variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
 

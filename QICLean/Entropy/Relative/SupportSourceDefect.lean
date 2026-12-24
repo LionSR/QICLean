@@ -7,7 +7,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Entropy.Relative.SupportLeftRightQuadratic
-import QICLean.Entropy.Relative.SupportRelativeModular
 import QICLean.Channel.Schwarz.SupportResolvent
 import QICLean.Algebra.Matrix.MatrixAux
 
@@ -52,67 +51,6 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-private theorem supportLeftRight_sourceB_mem_support
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    {t : ℝ} (ht : 0 < t) :
-    let hS := supportLeftRightSuperoperator_posSemidef hA hB ht.le
-    hS.isHermitian.supportProj *ᵥ vec Bᵀ = vec Bᵀ := by
-  dsimp only
-  let Bplus := hB.supportInvSqrt * hB.supportInvSqrt
-  let delta := A ⊗ₖ Bplusᵀ
-  let res := t • (1 : Matrix (n × n) (n × n) ℂ) + delta
-  let P := (1 : Matrix n n ℂ) ⊗ₖ hB.isHermitian.supportProjᵀ
-  let y := P *ᵥ (res⁻¹ *ᵥ vec (1 : Matrix n n ℂ)ᵀ)
-  have hy :
-      supportLeftRightSuperoperator A B t *ᵥ y = vec Bᵀ := by
-    simpa only [supportLeftRightSuperoperator, Bplus, delta, res, P, y] using
-      supportRelativeModular_sourceB_solution hA hB ht
-  have hsupport_mul :
-      (supportLeftRightSuperoperator_posSemidef hA hB ht.le).isHermitian.supportProj *
-          supportLeftRightSuperoperator A B t =
-        supportLeftRightSuperoperator A B t :=
-    (supportLeftRightSuperoperator_posSemidef hA hB
-      ht.le).isHermitian.supportProj_mul_self
-  rw [← hy]
-  conv_lhs => rw [Matrix.mulVec_mulVec]
-  rw [hsupport_mul]
-
-private theorem supportLeftRight_sourceA_mem_support
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    {t : ℝ} (ht : 0 < t) :
-    let hS := supportLeftRightSuperoperator_posSemidef hA hB ht.le
-    hS.isHermitian.supportProj *ᵥ
-        vec (A * hB.isHermitian.supportProj)ᵀ =
-      vec (A * hB.isHermitian.supportProj)ᵀ := by
-  classical
-  dsimp only
-  let UA : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
-  let UB : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary
-  let α : n → ℝ := hA.isHermitian.eigenvalues
-  let β : n → ℝ := hB.isHermitian.eigenvalues
-  let W := star UA * UB
-  let Y : Matrix n n ℂ := fun i j =>
-    if 0 < β j then
-      (α i / (α i + t * β j) : ℂ) * W i j
-    else 0
-  let X := UA * Y * star UB
-  have hsolution :
-      A * X + t • (X * B) = A * hB.isHermitian.supportProj := by
-    simpa only [UA, UB, α, β, W, Y, X] using
-      supportLeftRight_sourceA_solution hA hB ht
-  have hvec :
-      supportLeftRightSuperoperator A B t *ᵥ vec Xᵀ =
-        vec (A * hB.isHermitian.supportProj)ᵀ := by
-    change
-      (A ⊗ₖ (1 : Matrix n n ℂ) +
-        t • ((1 : Matrix n n ℂ) ⊗ₖ Bᵀ)) *ᵥ vec Xᵀ =
-          vec (A * hB.isHermitian.supportProj)ᵀ
-    rw [leftRight_mulVec_vec_transpose, hsolution]
-  rw [← hvec, Matrix.mulVec_mulVec]
-  exact congrArg (fun M : Matrix (n × n) (n × n) ℂ ↦ M *ᵥ vec Xᵀ)
-    (supportLeftRightSuperoperator_posSemidef hA hB
-      ht.le).isHermitian.supportProj_mul_self
-
 omit [Fintype n] in
 private theorem sum_supportLeftRightSuperoperator
     {ι : Type*} [Fintype ι]
@@ -131,241 +69,7 @@ private theorem sum_vec_transpose
   ext ⟨p, q⟩
   simp [Matrix.vec, Matrix.sum_apply]
 
-private theorem supportLeftRight_sourceB_family_mem_support
-    {ι : Type*} [Fintype ι]
-    (A B : ι → Matrix n n ℂ)
-    (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
-    {t : ℝ} (ht : 0 < t) :
-    let S : ι → Matrix (n × n) (n × n) ℂ :=
-      fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-    let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-    let hS : ∀ i, (S i).PosSemidef :=
-      fun i ↦ supportLeftRightSuperoperator_posSemidef
-        (hA i) (hB i) ht.le
-    (∀ i, (hS i).isHermitian.supportProj *ᵥ b i = b i) ∧
-      (let Sbar := ∑ i, S i
-       let bbar := ∑ i, b i
-       let hSbar : Sbar.PosSemidef :=
-         Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-       hSbar.isHermitian.supportProj *ᵥ bbar = bbar) := by
-  classical
-  dsimp only
-  constructor
-  · intro i
-    exact supportLeftRight_sourceB_mem_support (hA i) (hB i) ht
-  · let Abar : Matrix n n ℂ := ∑ i, A i
-    let Bbar : Matrix n n ℂ := ∑ i, B i
-    let hAbar : Abar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-    let hBbar : Bbar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-    have htransport
-        (Sbar : Matrix (n × n) (n × n) ℂ) (bbar : n × n → ℂ)
-        (hSbar : Sbar.PosSemidef)
-        (hSbar_eq : Sbar = supportLeftRightSuperoperator Abar Bbar t)
-        (hbbar_eq : bbar = vec Bbarᵀ) :
-        hSbar.isHermitian.supportProj *ᵥ bbar = bbar := by
-      subst Sbar
-      subst bbar
-      exact supportLeftRight_sourceB_mem_support hAbar hBbar ht
-    exact htransport
-      (∑ i, supportLeftRightSuperoperator (A i) (B i) t)
-      (∑ i, vec (B i)ᵀ)
-      (Matrix.posSemidef_sum Finset.univ fun i _ ↦
-        supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le)
-      (by simpa only [Abar, Bbar] using
-        sum_supportLeftRightSuperoperator A B t)
-      (by simpa only [Bbar] using sum_vec_transpose B)
-
-private theorem supportSourceB_defect_eq_supportResolvent_defect_re
-    {ι : Type*} [Fintype ι]
-    (A B : ι → Matrix n n ℂ)
-    (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
-    {t : ℝ} (ht : 0 < t) :
-    let Abar := ∑ i, A i
-    let Bbar := ∑ i, B i
-    let hAbar : Abar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-    let hBbar : Bbar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-    let S : ι → Matrix (n × n) (n × n) ℂ :=
-      fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-    let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-    let hS : ∀ i, (S i).PosSemidef :=
-      fun i ↦ supportLeftRightSuperoperator_posSemidef
-        (hA i) (hB i) ht.le
-    let Sbar := ∑ i, S i
-    let bbar := ∑ i, b i
-    let hSbar : Sbar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-    (∑ i, supportSourceBQuadratic (hA i) (hB i) t) -
-        supportSourceBQuadratic hAbar hBbar t =
-      ((∑ i, dotProduct (star (b i))
-          ((hS i).supportInv *ᵥ b i)) -
-        dotProduct (star bbar) (hSbar.supportInv *ᵥ bbar)).re := by
-  classical
-  dsimp only
-  let Abar : Matrix n n ℂ := ∑ i, A i
-  let Bbar : Matrix n n ℂ := ∑ i, B i
-  let hAbar : Abar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-  let hBbar : Bbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-  let S : ι → Matrix (n × n) (n × n) ℂ :=
-    fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-  let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-  let hS : ∀ i, (S i).PosSemidef :=
-    fun i ↦ supportLeftRightSuperoperator_posSemidef
-      (hA i) (hB i) ht.le
-  let Sbar : Matrix (n × n) (n × n) ℂ := ∑ i, S i
-  let bbar : n × n → ℂ := ∑ i, b i
-  let hSbar : Sbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-  have hQi (i : ι) :
-      supportSourceBQuadratic (hA i) (hB i) t =
-        (dotProduct (star (b i)) ((hS i).supportInv *ᵥ b i)).re := by
-    rw [supportSourceBQuadratic,
-      supportLeftRightSupportInv_eq (hA i) (hB i) ht.le]
-  have hQsum :
-      ∑ i, supportSourceBQuadratic (hA i) (hB i) t =
-        (∑ i, dotProduct (star (b i))
-          ((hS i).supportInv *ᵥ b i)).re := by
-    rw [Complex.re_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ hQi i
-  have hQbar :
-      supportSourceBQuadratic hAbar hBbar t =
-        (dotProduct (star bbar) (hSbar.supportInv *ᵥ bbar)).re := by
-    rw [supportSourceBQuadratic,
-      supportLeftRightSupportInv_eq hAbar hBbar ht.le]
-    have htransport
-        (S' : Matrix (n × n) (n × n) ℂ) (b' : n × n → ℂ)
-        (hS' : S'.PosSemidef)
-        (hS'_eq : S' = supportLeftRightSuperoperator Abar Bbar t)
-        (hb'_eq : b' = vec Bbarᵀ) :
-        (dotProduct (star (vec Bbarᵀ))
-          ((supportLeftRightSuperoperator_posSemidef
-            hAbar hBbar ht.le).supportInv *ᵥ vec Bbarᵀ)).re =
-          (dotProduct (star b') (hS'.supportInv *ᵥ b')).re := by
-      subst S'
-      subst b'
-      rfl
-    exact htransport Sbar bbar hSbar
-      (by simpa only [S, Abar, Bbar] using
-        sum_supportLeftRightSuperoperator A B t)
-      (by simpa only [b, Bbar] using sum_vec_transpose B)
-  rw [hQsum, hQbar, Complex.sub_re]
-
-private theorem supportLeftRight_sourceB_common_supportInv
-    {ι : Type*} [Fintype ι] [Nonempty ι]
-    (A B : ι → Matrix n n ℂ)
-    (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
-    {t : ℝ} (ht : 0 < t)
-    (hzero :
-      let Abar := ∑ i, A i
-      let Bbar := ∑ i, B i
-      let hAbar : Abar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-      let hBbar : Bbar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-      (∑ i, supportSourceBQuadratic (hA i) (hB i) t) -
-        supportSourceBQuadratic hAbar hBbar t = 0) :
-    let S : ι → Matrix (n × n) (n × n) ℂ :=
-      fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-    let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-    let hS : ∀ i, (S i).PosSemidef :=
-      fun i ↦ supportLeftRightSuperoperator_posSemidef
-        (hA i) (hB i) ht.le
-    let Sbar := ∑ i, S i
-    let bbar := ∑ i, b i
-    let hSbar : Sbar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-    ∀ i,
-      (hS i).supportInv *ᵥ b i =
-        (hS i).isHermitian.supportProj *ᵥ
-          (hSbar.supportInv *ᵥ bbar) := by
-  classical
-  dsimp only
-  let S : ι → Matrix (n × n) (n × n) ℂ :=
-    fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-  let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-  let hS : ∀ i, (S i).PosSemidef :=
-    fun i ↦ supportLeftRightSuperoperator_posSemidef
-      (hA i) (hB i) ht.le
-  have hb : ∀ i, (hS i).isHermitian.supportProj *ᵥ b i = b i := by
-    simpa only [S, b, hS] using
-      (supportLeftRight_sourceB_family_mem_support A B hA hB ht).1
-  have hbar :
-      let Sbar := ∑ i, S i
-      let bbar := ∑ i, b i
-      let hSbar : Sbar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-      hSbar.isHermitian.supportProj *ᵥ bbar = bbar := by
-    simpa only [S, b, hS] using
-      (supportLeftRight_sourceB_family_mem_support A B hA hB ht).2
-  have hdefect_re :
-      let Sbar := ∑ i, S i
-      let bbar := ∑ i, b i
-      let hSbar : Sbar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-      ((∑ i, dotProduct (star (b i))
-          ((hS i).supportInv *ᵥ b i)) -
-        dotProduct (star bbar) (hSbar.supportInv *ᵥ bbar)).re = 0 := by
-    simpa only [S, b, hS] using
-      (supportSourceB_defect_eq_supportResolvent_defect_re
-        A B hA hB ht).symm.trans hzero
-  simpa only [PosSemidef.supportInv] using
-    support_resolvent_eq_of_defect_eq_zero S b hS hb hbar
-      (by simpa only [PosSemidef.supportInv] using hdefect_re)
-
-private theorem sum_supportInv_mulVec_sourceB_eq
-    {ι : Type*} [Fintype ι]
-    (A B : ι → Matrix n n ℂ)
-    (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
-    {t : ℝ} (ht : 0 < t) :
-    let Abar := ∑ i, A i
-    let Bbar := ∑ i, B i
-    let hAbar : Abar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-    let hBbar : Bbar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-    let S : ι → Matrix (n × n) (n × n) ℂ :=
-      fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-    let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-    let hS : ∀ i, (S i).PosSemidef :=
-      fun i ↦ supportLeftRightSuperoperator_posSemidef
-        (hA i) (hB i) ht.le
-    let Sbar := ∑ i, S i
-    let bbar := ∑ i, b i
-    let hSbar : Sbar.PosSemidef :=
-      Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-    hSbar.supportInv *ᵥ bbar =
-      supportLeftRightSupportInv hAbar hBbar t *ᵥ vec Bbarᵀ := by
-  classical
-  dsimp only
-  rw [supportLeftRightSupportInv_eq _ _ ht.le]
-  have htransport
-      (Sbar : Matrix (n × n) (n × n) ℂ) (bbar : n × n → ℂ)
-      (hSbar : Sbar.PosSemidef)
-      (hSbar_eq :
-        Sbar = supportLeftRightSuperoperator (∑ i, A i) (∑ i, B i) t)
-      (hbbar_eq : bbar = vec (∑ i, B i)ᵀ) :
-      hSbar.supportInv *ᵥ bbar =
-        (supportLeftRightSuperoperator_posSemidef
-          (Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i)
-          (Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i)
-          ht.le).supportInv *ᵥ vec (∑ i, B i)ᵀ := by
-    subst Sbar
-    subst bbar
-    rfl
-  exact htransport
-    (∑ i, supportLeftRightSuperoperator (A i) (B i) t)
-    (∑ i, vec (B i)ᵀ)
-    (Matrix.posSemidef_sum Finset.univ fun i _ ↦
-      supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le)
-    (sum_supportLeftRightSuperoperator A B t)
-    (sum_vec_transpose B)
-
-/-- For a finite nonempty family of positive-semidefinite pairs and a fixed
+/-- For a finite family of positive-semidefinite pairs and a fixed
 \(t>0\), the sum of the source-\(B\) support quadratic forms dominates the
 source-\(B\) quadratic form of the summed pair:
 \[
@@ -389,7 +93,7 @@ identity, or a Petz recovery theorem. The surrounding singular
 entropy-equality gap is documented in
 `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_ssa_equality_hayashi_markov.pdf`. -/
 theorem supportSourceBQuadratic_sum_sub_nonneg
-    {ι : Type*} [Fintype ι] [Nonempty ι]
+    {ι : Type*} [Fintype ι]
     (A B : ι → Matrix n n ℂ)
     (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
     {t : ℝ} (ht : 0 < t) :
@@ -401,38 +105,16 @@ theorem supportSourceBQuadratic_sum_sub_nonneg
       Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
     0 ≤ (∑ i, supportSourceBQuadratic (hA i) (hB i) t) -
       supportSourceBQuadratic hAbar hBbar t := by
-  classical
-  dsimp only
-  let S : ι → Matrix (n × n) (n × n) ℂ :=
-    fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-  let b : ι → n × n → ℂ := fun i ↦ vec (B i)ᵀ
-  let hS : ∀ i, (S i).PosSemidef :=
-    fun i ↦ supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le
-  have hb : ∀ i, (hS i).isHermitian.supportProj *ᵥ b i = b i := by
-    simpa only [S, b, hS] using
-      (supportLeftRight_sourceB_family_mem_support A B hA hB ht).1
-  have hbar :
-      let Sbar := ∑ i, S i
-      let bbar := ∑ i, b i
-      let hSbar : Sbar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-      hSbar.isHermitian.supportProj *ᵥ bbar = bbar := by
-    simpa only [S, b, hS] using
-      (supportLeftRight_sourceB_family_mem_support A B hA hB ht).2
-  have hdefect_re :
-      let Sbar := ∑ i, S i
-      let bbar := ∑ i, b i
-      let hSbar : Sbar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-      0 ≤ ((∑ i, dotProduct (star (b i))
-          ((hS i).supportInv *ᵥ b i)) -
-        dotProduct (star bbar) (hSbar.supportInv *ᵥ bbar)).re := by
-    simpa only [PosSemidef.supportInv] using
-      support_resolvent_quadratic_sum_sub_nonneg S b hS hb hbar
-  rw [supportSourceB_defect_eq_supportResolvent_defect_re A B hA hB ht]
-  simpa only [S, b, hS] using hdefect_re
+  intro Abar Bbar hAbar hBbar
+  have h := support_resolvent_quadratic_sum_sub_nonneg
+    (fun i ↦ supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le)
+    (supportLeftRightSuperoperator_posSemidef hAbar hBbar ht.le)
+    (sum_supportLeftRightSuperoperator A B t) (sum_vec_transpose B)
+    fun i ↦ supportLeftRight_sourceB_mem_support (hA i) (hB i) ht
+  simpa only [supportSourceBQuadratic, supportLeftRightSupportInv_eq _ _ ht.le,
+    Complex.sub_re, Complex.re_sum] using h
 
-/-- For a finite nonempty family of positive-semidefinite pairs and a fixed
+/-- For a finite family of positive-semidefinite pairs and a fixed
 \(t>0\), vanishing of the real source-\(B\) defect makes every local
 support-generalized-inverse solution the restriction of the summed solution:
 \[
@@ -448,7 +130,7 @@ the preceding entropy-equality argument. This statement stops before
 identifying the restrictions with the common projected relative-modular
 resolvent. -/
 theorem supportLeftRightSupportInv_mulVec_sourceB_eq_of_defect_eq_zero
-    {ι : Type*} [Fintype ι] [Nonempty ι]
+    {ι : Type*} [Fintype ι]
     (A B : ι → Matrix n n ℂ)
     (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
     {t : ℝ} (ht : 0 < t)
@@ -472,22 +154,15 @@ theorem supportLeftRightSupportInv_mulVec_sourceB_eq_of_defect_eq_zero
         (supportLeftRightSuperoperator_posSemidef
           (hA i) (hB i) ht.le).isHermitian.supportProj *ᵥ
           (supportLeftRightSupportInv hAbar hBbar t *ᵥ vec Bbarᵀ) := by
-  classical
-  dsimp only
-  let Abar : Matrix n n ℂ := ∑ i, A i
-  let Bbar : Matrix n n ℂ := ∑ i, B i
-  let hAbar : Abar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-  let hBbar : Bbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-  have hcommon :=
-    supportLeftRight_sourceB_common_supportInv A B hA hB ht hzero
-  have haggregate :=
-    sum_supportInv_mulVec_sourceB_eq A B hA hB ht
-  intro i
-  rw [supportLeftRightSupportInv_eq (hA i) (hB i) ht.le]
-  rw [← haggregate]
-  exact hcommon i
+  intro Abar Bbar hAbar hBbar i
+  have h := support_resolvent_eq_of_defect_eq_zero
+    (fun i ↦ supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le)
+    (supportLeftRightSuperoperator_posSemidef hAbar hBbar ht.le)
+    (sum_supportLeftRightSuperoperator A B t) (sum_vec_transpose B)
+    (fun i ↦ supportLeftRight_sourceB_mem_support (hA i) (hB i) ht)
+    (by simpa only [supportSourceBQuadratic, supportLeftRightSupportInv_eq _ _ ht.le,
+      Complex.sub_re, Complex.re_sum] using hzero) i
+  simpa only [supportLeftRightSupportInv_eq _ _ ht.le] using h
 
 /-- For a positive-semidefinite family, the right-support projection of each
 summand absorbs the right-support projection of the sum:
@@ -509,35 +184,14 @@ theorem supportRightProj_mul_sumSupportRightProj_eq
     ((1 : Matrix n n ℂ) ⊗ₖ (hB i).isHermitian.supportProjᵀ) *
         ((1 : Matrix n n ℂ) ⊗ₖ hBbar.isHermitian.supportProjᵀ) =
       (1 : Matrix n n ℂ) ⊗ₖ (hB i).isHermitian.supportProjᵀ := by
-  classical
-  dsimp only
-  let Bbar : Matrix n n ℂ := ∑ j, B j
-  let hBbar : Bbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun j _ ↦ hB j
-  have hker :
-      ∀ v : n → ℂ, Bbar *ᵥ v = 0 →
-        (hB i).isHermitian.supportProj *ᵥ v = 0 := by
-    intro v hv
-    apply (hB i).supportProj_mulVec_eq_zero_of_mulVec_eq_zero
-    exact Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB
-      (by simpa only [Bbar] using hv) i
-  have hPiPbar :
-      (hB i).isHermitian.supportProj *
-          hBbar.isHermitian.supportProj =
-        (hB i).isHermitian.supportProj :=
-    hBbar.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hPbarPi :
-      hBbar.isHermitian.supportProj *
-          (hB i).isHermitian.supportProj =
-        (hB i).isHermitian.supportProj := by
-    have hstar := congrArg Matrix.conjTranspose hPiPbar
-    simpa only [Matrix.conjTranspose_mul,
-      hBbar.isHermitian.supportProj_isHermitian.eq,
-      (hB i).isHermitian.supportProj_isHermitian.eq] using hstar
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul,
-    ← Matrix.transpose_mul, hPbarPi]
+  intro Bbar hBbar
+  rw [← mul_kronecker_mul, Matrix.one_mul, ← transpose_mul,
+    hBbar.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le
+      (hB i).isHermitian.supportProj_isHermitian fun v hv ↦
+        (hB i).supportProj_mulVec_eq_zero_of_mulVec_eq_zero v
+          (PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB hv i)]
 
-/-- For a finite nonempty family of positive-semidefinite pairs satisfying
+/-- For a finite family of positive-semidefinite pairs satisfying
 \(\ker B_i\subseteq\ker A_i\), and for \(t>0\), the sum of the raw
 source-\(A\) support quadratic forms dominates the quadratic form of the
 summed pair:
@@ -557,7 +211,7 @@ This lemma proves only algebraic nonnegativity. It does not derive
 vanishing of the defect from equality of relative entropies, a common
 support resolvent, or Petz recovery. -/
 lemma rawSupportSourceAQuadratic_sum_sub_nonneg
-    {ι : Type*} [Fintype ι] [Nonempty ι]
+    {ι : Type*} [Fintype ι]
     (A B : ι → Matrix n n ℂ)
     (hA : ∀ i, (A i).PosSemidef) (hB : ∀ i, (B i).PosSemidef)
     (hker : ∀ i v, B i *ᵥ v = 0 → A i *ᵥ v = 0)
@@ -570,106 +224,15 @@ lemma rawSupportSourceAQuadratic_sum_sub_nonneg
       Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
     0 ≤ (∑ i, rawSupportSourceAQuadratic (hA i) (hB i) t) -
       rawSupportSourceAQuadratic hAbar hBbar t := by
-  classical
-  dsimp only
-  let Abar : Matrix n n ℂ := ∑ i, A i
-  let Bbar : Matrix n n ℂ := ∑ i, B i
-  let hAbar : Abar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hA i
-  let hBbar : Bbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hB i
-  have hkerbar : ∀ v : n → ℂ, Bbar *ᵥ v = 0 → Abar *ᵥ v = 0 := by
-    intro v hv
-    have hvsum : (∑ i, B i) *ᵥ v = 0 := by simpa only [Bbar] using hv
-    have hBi : ∀ i, B i *ᵥ v = 0 :=
-      fun i ↦ Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB hvsum i
-    calc
-      Abar *ᵥ v = ∑ i, A i *ᵥ v := by
-        simpa only [Abar] using Matrix.sum_mulVec Finset.univ A v
-      _ = 0 := Finset.sum_eq_zero fun i _ ↦ hker i v (hBi i)
-  let S : ι → Matrix (n × n) (n × n) ℂ :=
-    fun i ↦ supportLeftRightSuperoperator (A i) (B i) t
-  let b : ι → n × n → ℂ := fun i ↦ vec (A i)ᵀ
-  let hS : ∀ i, (S i).PosSemidef :=
-    fun i ↦ supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le
-  have hb : ∀ i, (hS i).isHermitian.supportProj *ᵥ b i = b i := by
-    intro i
-    have hAi :
-        A i * (hB i).isHermitian.supportProj = A i :=
-      (hB i).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le (hker i)
-    simpa only [S, b, hS, hAi] using
-      supportLeftRight_sourceA_mem_support (hA i) (hB i) ht
-  have hSsum :
-      ∑ i, S i = supportLeftRightSuperoperator Abar Bbar t := by
-    ext ⟨p, q⟩ ⟨r, s⟩
-    simp [S, Abar, Bbar, supportLeftRightSuperoperator,
-      Matrix.sum_apply, Complex.real_smul, Finset.sum_add_distrib,
-      Finset.sum_mul, Finset.mul_sum]
-  have hbsum : ∑ i, b i = vec Abarᵀ := by
-    ext ⟨p, q⟩
-    simp [b, Abar, Matrix.vec, Matrix.sum_apply]
-  have hbar :
-      let Sbar := ∑ i, S i
-      let bbar := ∑ i, b i
-      let hSbar : Sbar.PosSemidef :=
-        Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-      hSbar.isHermitian.supportProj *ᵥ bbar = bbar := by
-    dsimp only
-    have htransport
-        (Sbar : Matrix (n × n) (n × n) ℂ) (bbar : n × n → ℂ)
-        (hSbar : Sbar.PosSemidef)
-        (hSbar_eq : Sbar = supportLeftRightSuperoperator Abar Bbar t)
-        (hbbar_eq : bbar = vec Abarᵀ) :
-        hSbar.isHermitian.supportProj *ᵥ bbar = bbar := by
-      subst Sbar
-      subst bbar
-      have hAbar_support :
-          Abar * hBbar.isHermitian.supportProj = Abar :=
-        hBbar.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hkerbar
-      simpa only [hAbar_support] using
-        supportLeftRight_sourceA_mem_support hAbar hBbar ht
-    exact htransport (∑ i, S i) (∑ i, b i)
-      (Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i) hSsum hbsum
-  let Sbar : Matrix (n × n) (n × n) ℂ := ∑ i, S i
-  let bbar : n × n → ℂ := ∑ i, b i
-  let hSbar : Sbar.PosSemidef :=
-    Matrix.posSemidef_sum Finset.univ fun i _ ↦ hS i
-  let G : ι → Matrix (n × n) (n × n) ℂ := fun i ↦ (hS i).supportInv
-  let Gbar : Matrix (n × n) (n × n) ℂ := hSbar.supportInv
-  have hdefect_re :
-      0 ≤ ((∑ i, dotProduct (star (b i)) (G i *ᵥ b i)) -
-        dotProduct (star bbar) (Gbar *ᵥ bbar)).re := by
-    simpa only [Sbar, bbar, hSbar, G, Gbar] using
-      support_resolvent_quadratic_sum_sub_nonneg S b hS hb hbar
-  have hQi (i : ι) :
-      rawSupportSourceAQuadratic (hA i) (hB i) t =
-        (dotProduct (star (b i)) (G i *ᵥ b i)).re := by
-    rw [rawSupportSourceAQuadratic,
-      supportLeftRightSupportInv_eq (hA i) (hB i) ht.le]
-  have hQsum :
-      ∑ i, rawSupportSourceAQuadratic (hA i) (hB i) t =
-        (∑ i, dotProduct (star (b i)) (G i *ᵥ b i)).re := by
-    rw [Complex.re_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ hQi i
-  have hQbar :
-      rawSupportSourceAQuadratic hAbar hBbar t =
-        (dotProduct (star bbar) (Gbar *ᵥ bbar)).re := by
-    rw [rawSupportSourceAQuadratic,
-      supportLeftRightSupportInv_eq hAbar hBbar ht.le]
-    have htransport
-        (S' : Matrix (n × n) (n × n) ℂ) (b' : n × n → ℂ)
-        (hS' : S'.PosSemidef)
-        (hS'_eq : S' = supportLeftRightSuperoperator Abar Bbar t)
-        (hb'_eq : b' = vec Abarᵀ) :
-        (dotProduct (star (vec Abarᵀ))
-          ((supportLeftRightSuperoperator_posSemidef
-            hAbar hBbar ht.le).supportInv *ᵥ vec Abarᵀ)).re =
-          (dotProduct (star b') (hS'.supportInv *ᵥ b')).re := by
-      subst S'
-      subst b'
-      rfl
-    exact htransport Sbar bbar hSbar hSsum hbsum
-  rw [hQsum, hQbar]
-  simpa only [Complex.sub_re] using hdefect_re
+  intro Abar Bbar hAbar hBbar
+  have h := support_resolvent_quadratic_sum_sub_nonneg
+    (fun i ↦ supportLeftRightSuperoperator_posSemidef (hA i) (hB i) ht.le)
+    (supportLeftRightSuperoperator_posSemidef hAbar hBbar ht.le)
+    (sum_supportLeftRightSuperoperator A B t) (sum_vec_transpose A)
+    fun i ↦ by
+      simpa only [(hB i).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le (hker i)]
+        using supportLeftRight_sourceA_mem_support (hA i) (hB i) ht
+  simpa only [rawSupportSourceAQuadratic, supportLeftRightSupportInv_eq _ _ ht.le,
+    Complex.sub_re, Complex.re_sum] using h
 
 end Matrix

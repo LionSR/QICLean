@@ -36,8 +36,6 @@ interface used in Wolf's determinant-rigidity argument.
 * `channelDet_eq_linearMap_det` — `channelDet` agrees with `LinearMap.det`.
 * `channelDet_ne_zero_iff_injective`, `channelDet_ne_zero_iff_bijective` —
   determinant nonvanishing is equivalent to invertibility.
-* `channelDet_eq_zero_iff_not_bijective` — determinant zero iff the channel is
-  not bijective as a linear map.
 * `unitaryChannel_isPositiveMap`, `unitaryChannel_isCPMap`,
   `unitaryChannel_isTracePreserving`, `unitaryChannel_isChannel` — the basic
   positivity and trace-preservation facts for unitary conjugation.
@@ -112,12 +110,6 @@ theorem channelDet_ne_zero_iff_bijective (T : MatrixEnd d) :
   have hbij : Function.Injective T ↔ Function.Bijective T :=
     ⟨fun hT => ⟨hT, (LinearMap.injective_iff_surjective (f := T)).1 hT⟩, (·.1)⟩
   exact (channelDet_ne_zero_iff_injective (T := T)).trans hbij
-
-/-- Wolf Theorem 6.1: `det T = 0` iff `T` is not invertible as a linear map on `M_d(ℂ)`. -/
-theorem channelDet_eq_zero_iff_not_bijective (T : MatrixEnd d) :
-    channelDet T = 0 ↔ ¬ Function.Bijective T := by
-  simpa only [ne_eq, Decidable.not_not] using
-    not_congr (channelDet_ne_zero_iff_bijective (d := d) T)
 
 /-- The determinant of the identity channel is `1`. -/
 @[simp]

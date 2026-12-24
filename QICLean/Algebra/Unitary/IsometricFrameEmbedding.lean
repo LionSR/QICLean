@@ -259,48 +259,6 @@ theorem sigmaBlockRow_conjTranspose
   ext a x
   simp [sigmaBlockRow]
 
-/-- Left multiplication of a block row by a block-diagonal matrix acts on
-each row sector separately. -/
-theorem blockDiagonal'_mul_sigmaBlockRow
-    (B : (k : Fin r) → Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
-    (W : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ) :
-    blockDiagonal' B * sigmaBlockRow W =
-      fun x a ↦ (B x.1 * (W x.1)ᴴ) x.2 a := by
-  classical
-  ext ⟨k, x⟩ a
-  simp only [Matrix.mul_apply, ← Finset.univ_sigma_univ, Finset.sum_sigma]
-  rw [Fintype.sum_eq_single k]
-  · simp [sigmaBlockRow]
-  · intro l hl
-    apply Finset.sum_eq_zero
-    intro y hy
-    rw [blockDiagonal'_apply_ne B x y hl.symm]
-    exact zero_mul _
-
-/-- Multiplication of the adjoint block row by a matrix with the same row
-sectors is the sum of the corresponding sector products. -/
-theorem sigmaBlockRow_conjTranspose_mul
-    (W : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ)
-    (C : (k : Fin r) → Matrix (Fin (dim k)) (Fin d) ℂ) :
-    (sigmaBlockRow W)ᴴ *
-        (show Matrix ((k : Fin r) × Fin (dim k)) (Fin d) ℂ from
-          fun x a ↦ C x.1 x.2 a) =
-      ∑ k, W k * C k := by
-  classical
-  ext a b
-  calc
-    ((sigmaBlockRow W)ᴴ *
-        (show Matrix ((k : Fin r) × Fin (dim k)) (Fin d) ℂ from
-          fun x a ↦ C x.1 x.2 a)) a b =
-        ∑ x : (k : Fin r) × Fin (dim k), W x.1 a x.2 * C x.1 x.2 b := by
-      rw [sigmaBlockRow_conjTranspose]
-      rfl
-    _ = ∑ k : Fin r, ∑ j : Fin (dim k), W k a j * C k j b :=
-      Fintype.sum_sigma _
-    _ = (∑ k, W k * C k) a b := by
-      rw [Matrix.sum_apply]
-      exact Finset.sum_congr rfl fun k _ => rfl
-
 /-- The Gram matrix of a block row is block diagonal when the ranges of its
 constituent isometries are pairwise orthogonal. -/
 theorem sigmaBlockRow_mul_conjTranspose
@@ -377,25 +335,6 @@ theorem sigmaBlockRow_conjugation {α : Type*}
     rw [hiso k, one_mul, blockDiagonal'_apply_eq]
   · rw [horth k l hkl, Matrix.zero_mul, blockDiagonal'_apply_ne _ _ _ hkl]
     rfl
-
-/-- A literal sum of orthogonal sector corners is reconstructed by the
-block-row coisometry and the corresponding block-diagonal matrix.
-
-This conditional reverse identity follows directly from the assumed literal
-sector decomposition; it is not a separate assertion attributed to the source. -/
-theorem sigmaBlockRow_reconstruction {α : Type*}
-    (T : α → Matrix (Fin d) (Fin d) ℂ)
-    (B : (k : Fin r) → α → Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
-    (W : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ)
-    (hreconstruct : ∀ v, T v = ∑ k, W k * B k v * (W k)ᴴ) :
-    ∀ v, T v =
-      (sigmaBlockRow W)ᴴ * blockDiagonal' (fun k ↦ B k v) * sigmaBlockRow W := by
-  classical
-  intro v
-  rw [hreconstruct v, Matrix.mul_assoc,
-    blockDiagonal'_mul_sigmaBlockRow (fun k ↦ B k v) W,
-    sigmaBlockRow_conjTranspose_mul W (fun k ↦ B k v * (W k)ᴴ)]
-  simp_rw [← Matrix.mul_assoc]
 
 end Matrix
 

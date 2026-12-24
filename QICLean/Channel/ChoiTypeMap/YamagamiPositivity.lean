@@ -37,7 +37,7 @@ open Filter Finset Nowosad
 namespace Yamagami
 
 private theorem forwardDenominator_comp_add
-    (N m : ℕ) [NeZero N] (s : ℝ) (x : ZMod N → ℝ) (a i : ZMod N) :
+    (N m : ℕ) (s : ℝ) (x : ZMod N → ℝ) (a i : ZMod N) :
     forwardDenominator N m s (fun j ↦ x (j + a)) i =
       forwardDenominator N m s x (i + a) := by
   unfold forwardDenominator
@@ -66,7 +66,7 @@ private theorem tendsto_functional_of_denominators_ne
     tendsto_summand_of_denominator_ne m s x a hx i (hden i)
 
 private theorem forwardDenominator_pos_of_positive
-    (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
+    (N m : ℕ) (hmN : m < N) (x : ZMod N → ℝ)
     (hx : ∀ i, 0 < x i) (i : ZMod N) :
     0 < forwardDenominator N m (N : ℝ) x i := by
   have hcoeff : 0 < (N : ℝ) - (m : ℝ) := by
@@ -359,12 +359,12 @@ end Yamagami
 
 namespace Matrix
 
-variable {d n : ℕ} [NeZero d]
+variable {d n : ℕ}
 
 /-- In the middle of Wolf's range, the reciprocal sum of the Choi rank-one
 weights is at most one.  Negating the cyclic index converts Yamagami's forward
 window into the backward window in `choiTypeRankOneWeight`. -/
-theorem choiTypeRankOneWeight_reciprocal_sum_middle
+theorem choiTypeRankOneWeight_reciprocal_sum_middle [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 2 ≤ n) (hn₂ : n ≤ d - 3) (v : ZMod d → ℂ) :
     ∑ i, ‖v i‖ ^ 2 / choiTypeRankOneWeight d n v i ≤ 1 := by
   let x : ZMod d → ℝ := fun i ↦ ‖v i‖ ^ 2
@@ -375,7 +375,7 @@ theorem choiTypeRankOneWeight_reciprocal_sum_middle
 
 /-- Rank-one positivity for the Choi-type map in the middle range
 `2 ≤ n ≤ d - 3`. -/
-theorem choiTypeMap_vecMulVec_posSemidef_middle
+theorem choiTypeMap_vecMulVec_posSemidef_middle [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 2 ≤ n) (hn₂ : n ≤ d - 3) (v : ZMod d → ℂ) :
     (choiTypeMap d n (vecMulVec v (star v))).PosSemidef := by
   refine choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one n v (by omega) ?_
@@ -384,7 +384,7 @@ theorem choiTypeMap_vecMulVec_posSemidef_middle
 /-- Positivity of the Choi-type map throughout Wolf's range
 `1 ≤ n ≤ d - 2`.  The two endpoints use their direct proofs; the remaining
 case is Yamagami's cyclic inequality followed by the rank-one criterion. -/
-theorem choiTypeMap_isPositiveMap
+theorem choiTypeMap_isPositiveMap [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 1 ≤ n) (hn₂ : n ≤ d - 2) :
     IsPositiveMap (choiTypeMap d n) := by
   by_cases hnBottom : n = 1

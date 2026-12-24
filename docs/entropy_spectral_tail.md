@@ -2,7 +2,7 @@
 
 `QICLean.Entropy.VonNeumann.SpectralTail` connects a density-matrix entropy bound to the
 canonical projector `Matrix.spectralProjectionGE σ t`, reusing the spectral
-projection and counting theorem from `Analysis.ShiftedDensityTruncation`.
+projection and counting theorem from `Spectral.Projection.ShiftedDensityTruncation`.
 
 For `0 < t < 1`, the excluded mass is at most `S(σ) / (-log t)`. With
 `S(σ) ≤ M`, `M > 0`, and `c > 0`, cutoff `exp(-c M)` gives rank at most
@@ -19,7 +19,7 @@ manuscript's explicit **full** trace-norm bound `traceNorm (ρ - σ) ≤ 1/16`.
 Its excluded mass is at most `1/8` (the stronger intermediate bound is `3/32`).
 The projector always comes from `σ`; it is not replaced by a projector of `ρ`.
 
-The final regulator corollary invokes `Analysis.PatchRegulator` directly.
+The final regulator corollary invokes `Analysis.TraceInequality.PatchRegulator` directly.
 It assumes the entropy bound, closeness, density order and commutation where
 needed. It does not prove the original ground state's global-gap area law,
 the filtered state's physical closeness, or the complete PEPS theorem.

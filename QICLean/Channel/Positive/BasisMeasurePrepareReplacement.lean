@@ -88,7 +88,7 @@ theorem tensorMapId_basisMeasurePrepare (σ : Fin a → Mat b) (X : BiMat a r) :
     Matrix.submatrix_apply, mul_comm]
 
 /-- With density preparations the map is a trace-preserving Kraus channel. -/
-theorem basisMeasurePrepare_isChannel [NeZero a] (σ : Fin a → Mat b)
+theorem basisMeasurePrepare_isChannel (σ : Fin a → Mat b)
     (hσ : ∀ i, σ i ∈ densityMatrices b) : IsChannel (basisMeasurePrepare σ) := by
   constructor
   · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2

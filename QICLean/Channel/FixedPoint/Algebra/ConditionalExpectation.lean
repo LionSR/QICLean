@@ -367,7 +367,6 @@ proof of Theorem 6.14; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
 lines 226–269 and 1488–1492. -/
 theorem meanErgodicAdjoint_isConditionalExpectation
-    [NeZero D]
     (T : Mat →ₗ[ℂ] Mat) (hT_pos : IsPositiveMap T) (hT_tp : IsTracePreservingMap T)
     (hTstar_schwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : T ρ = ρ) :

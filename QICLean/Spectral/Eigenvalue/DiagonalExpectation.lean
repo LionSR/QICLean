@@ -20,7 +20,8 @@ eigenvalues or assuming a nondegenerate spectrum.
 
 The scalar-shift operator norm in the same basis is the maximum distance between a diagonal
 entry and the scalar. Thus optimal scalar approximation is the smallest enclosing disk
-problem for the finite spectrum.
+problem for the finite spectrum; the unique optimal scalar of an arbitrary matrix is
+`Matrix.existsUnique_min_l2_opNorm_sub_scalar`.
 
 The spectral reduction for unitary discrimination is described in
 [Watrous, *The Theory of Quantum Information*, Theorem 3.57][Watrous2018TheoryQuantumInformation].
@@ -168,84 +169,5 @@ theorem l2_opNorm_unitary_diagonal_sub_scalar_le_iff (U : unitaryGroup ι ℂ)
       ∀ i, ‖ev i - c‖ ≤ R := by
   rw [l2_opNorm_unitary_diagonal_sub_scalar]
   exact pi_norm_le_iff_of_nonneg (x := fun i => ev i - c) hR
-
-omit [DecidableEq ι] in
-/-- If the spectral disk has two candidate centers, its midpoint improves the squared
-radius by one quarter of their squared separation, compared with the mean squared radius. -/
-theorem norm_shift_midpoint_sq_le [Nonempty ι] (ev : ι → ℂ) (c d : ℂ) :
-    ‖fun i => ev i - (c + d) / 2‖ ^ 2 + ‖c - d‖ ^ 2 / 4 ≤
-      (‖fun i => ev i - c‖ ^ 2 + ‖fun i => ev i - d‖ ^ 2) / 2 := by
-  let R : ℝ := ((‖fun i => ev i - c‖ ^ 2 + ‖fun i => ev i - d‖ ^ 2) / 2) - ‖c - d‖ ^ 2 / 4
-  have hmid (z : ℂ) : ‖z - (c + d) / 2‖ ^ 2 + ‖c - d‖ ^ 2 / 4 =
-      (‖z - c‖ ^ 2 + ‖z - d‖ ^ 2) / 2 := by
-    have hc : (c + d) / 2 = ((1 / 2 : ℝ) : ℂ) * (c + d) := by
-      push_cast
-      ring
-    simp only [hc, Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-      Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.add_re, Complex.add_im]
-    ring
-  -- Take the bound coordinatewise and use nonemptiness to obtain a nonnegative radius.
-  have hi (i : ι) : ‖ev i - (c + d) / 2‖ ^ 2 ≤ R := by
-    have h₁ := pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm (fun j => ev j - c) i) 2
-    have h₂ := pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm (fun j => ev j - d) i) 2
-    dsimp only [R]
-    linarith [hmid (ev i)]
-  have hR : 0 ≤ R := (sq_nonneg _).trans (hi (Classical.choice ‹Nonempty ι›))
-  have h : ‖fun i => ev i - (c + d) / 2‖ ≤ Real.sqrt R :=
-    (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg R)).mpr
-      fun i => Real.le_sqrt_of_sq_le (hi i)
-  have := pow_le_pow_left₀ (norm_nonneg _) h 2
-  rw [Real.sq_sqrt hR] at this
-  dsimp only [R] at this
-  linarith
-
-/-- A nonempty finite spectrum admits a unique center minimizing the operator-norm
-distance to scalar matrices. Existence uses compactness of the disk of centers whose
-distance to one fixed spectral point is no larger than the objective at zero. -/
-theorem existsUnique_minimizing_scalar_unitary_diagonal [Nonempty ι]
-    (U : unitaryGroup ι ℂ) (ev : ι → ℂ) :
-    ∃! c : ℂ, ∀ d : ℂ,
-      ‖(U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) - c • 1‖ ≤
-        ‖(U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) - d • 1‖ := by
-  simp only [l2_opNorm_unitary_diagonal_sub_scalar]
-  let i : ι := Classical.choice ‹Nonempty ι›
-  let f : ℂ → ℝ := fun c => ‖fun j => ev j - c‖
-  let S : Set ℂ := Metric.closedBall (ev i) (f 0)
-  have hS (c : ℂ) (hc : f c ≤ f 0) : c ∈ S := by
-    rw [show S = Metric.closedBall (ev i) (f 0) from rfl, Metric.mem_closedBall, dist_comm,
-      dist_eq_norm]
-    exact (norm_le_pi_norm (fun j => ev j - c) i).trans hc
-  have hf : Continuous f :=
-    (continuous_pi fun j => continuous_const.sub continuous_id).norm
-  obtain ⟨c, _, hc⟩ :=
-    (isCompact_closedBall (ev i) (f 0)).exists_isMinOn ⟨0, hS 0 le_rfl⟩ hf.continuousOn
-  have hmin (d : ℂ) : f c ≤ f d := by
-    by_cases hd : f d ≤ f 0
-    · exact hc (hS d hd)
-    · exact (hc (hS 0 le_rfl)).trans (le_of_not_ge hd)
-  refine ⟨c, hmin, fun d hd => ?_⟩
-  have hval : f d = f c := le_antisymm (hd c) (hmin d)
-  have hsq := pow_le_pow_left₀ (norm_nonneg _) (hmin ((c + d) / 2)) 2
-  have hm := norm_shift_midpoint_sq_le ev c d
-  change f ((c + d) / 2) ^ 2 + ‖c - d‖ ^ 2 / 4 ≤ (f c ^ 2 + f d ^ 2) / 2 at hm
-  rw [hval] at hm
-  have hz : ‖c - d‖ = 0 := by nlinarith only [hsq, hm]
-  exact (sub_eq_zero.mp (norm_eq_zero.mp hz)).symm
-
-/-- The gap in squared operator-norm error for a displaced scalar controls the
-squared displacement from the optimal center. -/
-theorem sq_norm_scalar_shift_add_half_sq_le_of_minimum [Nonempty ι]
-    (U : unitaryGroup ι ℂ) (ev : ι → ℂ) {c : ℂ}
-    (hc : ∀ a : ℂ,
-      ‖(U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) - c • 1‖ ≤
-        ‖(U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) - a • 1‖)
-    (d : ℂ) :
-    ‖(U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) - c • 1‖ ^ 2 +
-        ‖c - d‖ ^ 2 / 2 ≤
-      ‖(U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) - d • 1‖ ^ 2 := by
-  simp only [l2_opNorm_unitary_diagonal_sub_scalar] at hc ⊢
-  have h := pow_le_pow_left₀ (norm_nonneg _) (hc ((c + d) / 2)) 2
-  linarith [norm_shift_midpoint_sq_le ev c d]
 
 end Matrix

@@ -486,7 +486,7 @@ theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, a `D`-positive map is completely positive. -/
-theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
+theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
   refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef E).mpr ?_
@@ -499,7 +499,7 @@ theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, complete positivity is equivalent to `D`-positivity. -/
-theorem isCPMap_iff_isNPositiveMap_card {D : ℕ} [NeZero D]
+theorem isCPMap_iff_isNPositiveMap_card {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} :
     IsCPMap E ↔ IsNPositiveMap D E := by
   constructor

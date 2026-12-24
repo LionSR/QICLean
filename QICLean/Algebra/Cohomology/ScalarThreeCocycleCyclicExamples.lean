@@ -56,7 +56,7 @@ namespace ScalarCohomology
 /-- Source: arXiv:2405.00439, line 2040.
 The three-cocycle `ω_j(a,b,c) = exp{2πi j a (b + c − [b + c]) / n²}` of `ℤ_n`, with
 residues represented in `{0, …, n − 1}`. -/
-def cyclicCocycle (n j : ℕ) [NeZero n] :
+def cyclicCocycle (n j : ℕ) :
     Multiplicative (ZMod n) × Multiplicative (ZMod n) × Multiplicative (ZMod n) → ℂˣ :=
   fun ⟨a, b, c⟩ ↦ Units.mk0
     (Complex.exp (2 * Real.pi * Complex.I * j * (Multiplicative.toAdd a).val *

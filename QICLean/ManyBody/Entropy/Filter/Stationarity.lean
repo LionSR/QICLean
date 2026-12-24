@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.RegionState
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Exponential.ExpConjugation
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -59,18 +60,6 @@ namespace Entropy
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-/-- The derivative at zero of `z ↦ exp (z B) K exp (-z B)` is `B K - K B`. -/
-theorem hasDerivAt_exp_conj (B K : Matrix m m ℂ) :
-    HasDerivAt (fun z : ℂ ↦ NormedSpace.exp (z • B) * K * NormedSpace.exp ((-z) • B))
-      (B * K - K * B) 0 := by
-  have h1 := hasDerivAt_exp_smul_const (𝕂 := ℂ) B (0 : ℂ)
-  have h2 : HasDerivAt (fun z : ℂ ↦ NormedSpace.exp ((-z) • B)) (-B) 0 := by
-    have := (hasDerivAt_exp_smul_const (𝕂 := ℂ) B (-0 : ℂ)).scomp (0 : ℂ) (hasDerivAt_neg 0)
-    simpa [Function.comp_def] using this
-  have h := (h1.mul_const K).mul h2
-  convert h using 1
-  simp [sub_eq_add_neg]
-
 /-- The continuous linear map `X ↦ (A Φ(X)) w` for a linear map `Φ`. -/
 noncomputable def mulApplyCLM {p : Type*} [Fintype p] [DecidableEq p]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix p p ℂ) (A : Matrix p p ℂ) (w : EuclideanSpace ℂ p) :
@@ -91,7 +80,11 @@ theorem re_inner_commutator_eq_zero_of_isLocalExtr {p : Type*} [Fintype p] [Deci
     (hext : IsLocalExtr (fun t : ℝ ↦ ‖toEuclideanLin (A * Φ (NormedSpace.exp ((t : ℂ) • B) * K *
       NormedSpace.exp ((-(t : ℂ)) • B))) w‖ ^ 2) 0) :
     (⟪toEuclideanLin (A * Φ K) w, toEuclideanLin (A * Φ (B * K - K * B)) w⟫_ℂ).re = 0 := by
-  have hMF := ((hasDerivAt_exp_conj B K).hasFDerivAt.restrictScalars ℝ)
+  have hd : HasDerivAt (fun z : ℂ ↦ NormedSpace.exp (z • B) * K * NormedSpace.exp ((-z) • B))
+      (B * K - K * B) 0 := by
+    simpa only [smul_neg, ← neg_smul, Matrix.mul_neg, ← sub_eq_add_neg] using
+      hasDerivAt_exp_mul_mul_exp (𝕂 := ℂ) B K (-B)
+  have hMF := (hd.hasFDerivAt.restrictScalars ℝ)
   have hMF' : HasFDerivAt (fun z : ℂ ↦ NormedSpace.exp (z • B) * K * NormedSpace.exp ((-z) • B))
       ((ContinuousLinearMap.toSpanSingleton ℂ (B * K - K * B)).restrictScalars ℝ)
       ((fun t : ℝ ↦ (t : ℂ)) 0) := by simpa using hMF

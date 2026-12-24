@@ -117,7 +117,7 @@ theorem orthogonal_trace_pos_of_growth
     · have ht_pos : 0 < t := Nat.pos_iff_ne_zero.mpr ht0
       have ht_le : t ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
       have hterm_nonneg : 0 ≤ Matrix.trace (B * ((E ^ t) A)) :=
-        Matrix.PosSemidef.trace_mul_nonneg hB (iterate_posSemidef hE hA t)
+        Matrix.PosSemidef.trace_mul_nonneg hB (hE.pow t _ hA)
       have hterm_not_pos : ¬ 0 < Matrix.trace (B * ((E ^ t) A)) := by
         intro hpos
         exact hno ⟨t, ht_pos, ht_le, hpos⟩

@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Analysis.Majorization.KyFanDominance
 public import QICLean.Analysis.TraceInequality.SchattenVariational
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
@@ -179,28 +180,10 @@ private lemma rank_eq_card_pos_abs_eigenvalues (A : Matrix (Fin d) (Fin d) ℂ) 
           congrArg (U * ·) hPs
       _ = (U * E) * diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ)) * Eᴴ := by
           simp only [Matrix.mul_assoc]
-  have hrank_mul_unit (M V : Matrix (Fin d) (Fin d) ℂ) (hV : V ∈ unitaryGroup (Fin d) ℂ) :
-      (V * M).rank = M.rank ∧ (M * V).rank = M.rank := by
-    have hV_unit : IsUnit V := isUnit_iff_exists_inv.mpr
-      ⟨Vᴴ, by simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hV⟩
-    have hV'_unit : IsUnit Vᴴ := isUnit_iff_exists_inv.mpr
-      ⟨V, by simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hV⟩
-    constructor
-    · apply le_antisymm
-      · exact Matrix.rank_mul_le_right V M
-      · calc M.rank = (Vᴴ * (V * M)).rank := by
-              rw [← Matrix.mul_assoc, show Vᴴ * V = 1 from by
-                simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hV, Matrix.one_mul]
-          _ ≤ (V * M).rank := Matrix.rank_mul_le_right Vᴴ (V * M)
-    · apply le_antisymm
-      · exact Matrix.rank_mul_le_left M V
-      · calc M.rank = ((M * V) * Vᴴ).rank := by
-              rw [Matrix.mul_assoc, show V * Vᴴ = 1 from by
-                simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hV, Matrix.mul_one]
-          _ ≤ (M * V).rank := Matrix.rank_mul_le_left (M * V) Vᴴ
   have hrank_eq : A.rank = (diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ))).rank := by
-    rw [hspec, (hrank_mul_unit _ Eᴴ hE').2,
-      (hrank_mul_unit _ (U * E) (Submonoid.mul_mem _ hU hE)).1]
+    rw [hspec]
+    exact rank_mul_mul_eq_of_mul_eq_one (Unitary.star_mul_self_of_mem (Submonoid.mul_mem _ hU hE))
+      (Unitary.mul_star_self_of_mem hE') _
   rw [hrank_eq]
   have hdiag_rank : (diagonal (fun i : Fin d ↦ (hP.isHermitian.eigenvalues i : ℂ))).rank =
       (Finset.univ.filter fun i : Fin d ↦ (hP.isHermitian.eigenvalues i : ℂ) ≠ 0).card := by

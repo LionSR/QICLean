@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Data.Fintype.Card
 public import QICLean.Channel.Choi.Rectangular
 public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
@@ -43,6 +44,8 @@ is the specialization `d = d'`.
   the upper bound `choiRank T ≤ r`.
 * `Channel.choiRank_le_of_hasKrausRankLE` — the same upper bound for bounded
   Kraus-rank witnesses.
+* `ChoiRectangular.exists_kraus_orthogonal_of_isCPMap` — a completely positive map has a
+  Hilbert–Schmidt orthogonal Kraus family with exactly `choiRank T` nonzero operators.
 * `Channel.hasKrausCard_choiRank_of_cp` — a completely positive map has a Kraus
   family with exactly `choiRank T` operators.
 * `Channel.hasKrausRankLE_choiRank_of_cp` /
@@ -123,66 +126,15 @@ theorem rank_le_card_of_eq_sum_vecMulVec {r : ℕ}
     (M : Matrix n n ℂ) (v : Fin r → n → ℂ)
     (hM : M = ∑ i, Matrix.vecMulVec (v i) (star (v i))) :
     M.rank ≤ r := by
-  classical
-  let : Fintype n := Fintype.ofFinite n
-  rw [hM, ← Matrix.finrank_span_range_col]
-  have hcols :
-      Submodule.span ℂ
-          (Set.range (fun j : n => (∑ i, Matrix.vecMulVec (v i) (star (v i))).col j)) ≤
-        Submodule.span ℂ (Set.range v) := by
-    refine Submodule.span_le.mpr ?_
-    rintro _ ⟨j, rfl⟩
-    have hcol :
-        (∑ i, Matrix.vecMulVec (v i) (star (v i))).col j =
-          ∑ i, star (v i j) • v i := by
-      ext x
-      simp [Matrix.col_apply, Matrix.sum_apply, Matrix.vecMulVec_apply, mul_comm]
-    simpa [hcol] using
-      (Submodule.sum_mem (Submodule.span ℂ (Set.range v)) fun i _ =>
-        Submodule.smul_mem _ _ <| Submodule.subset_span ⟨i, rfl⟩)
-  have hfinrank := Submodule.finrank_mono hcols
-  have hspan_card :
-      Module.finrank ℂ ↥(Submodule.span ℂ (Set.range v)) ≤ (Set.range v).toFinset.card := by
-    simpa using (finrank_span_le_card (R := ℂ) (s := Set.range v))
-  have hrange_finset : (Set.range v).toFinset = Finset.univ.image v := by
-    ext x
-    simp
-  have hcard_range : (Set.range v).toFinset.card ≤ r := by
-    rw [hrange_finset]
-    exact (Finset.card_image_le).trans_eq (by simp)
-  exact hfinrank.trans (hspan_card.trans hcard_range)
+  have h : M = Matrix.of (fun x i ↦ v i x) * (Matrix.of fun x i ↦ v i x)ᴴ := by
+    rw [hM]
+    ext x y
+    simp [Matrix.mul_apply, Matrix.sum_apply, Matrix.vecMulVec_apply]
+  rw [h]
+  exact (Matrix.rank_mul_le_left _ _).trans
+    ((Matrix.rank_le_card_width _).trans_eq (Fintype.card_fin r))
 
 end RankBounds
-
-/-- The Choi matrix of a Kraus map is a sum of rank-one outer products
-(Wolf, Theorem 2.1, proof, Equation (2.9):
-`τ = ∑ⱼ |ψⱼ⟩⟨ψⱼ|` with `|ψⱼ⟩ = (Kⱼ ⊗ 𝟙)|Ω⟩`). -/
-theorem choiMatrix_eq_sum_vecMulVec_of_kraus {r : ℕ}
-    (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hT : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ) :
-    ChoiRectangular.choiMatrix T =
-      ∑ j : Fin r,
-        Matrix.vecMulVec
-          (fun p : Fin d' × Fin d => ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) * K j p.1 p.2)
-          (star fun p : Fin d' × Fin d => ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) * K j p.1 p.2) := by
-  classical
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [ChoiRectangular.choiMatrix_apply, hT,
-    MaximallyEntangled.omegaSlice_eq_single (d := d) i₂ j₂,
-    Matrix.sum_apply i₁ j₁, Matrix.sum_apply (i₁, i₂) (j₁, j₂)]
-  change ∑ x : Fin r,
-      (K x * Matrix.single i₂ j₂ (c * star c) * (K x)ᴴ) i₁ j₁ =
-    ∑ x : Fin r,
-      Matrix.vecMulVec (fun p : Fin d' × Fin d => c * K x p.1 p.2)
-        (star (fun p : Fin d' × Fin d => c * K x p.1 p.2)) (i₁, i₂) (j₁, j₂)
-  refine Finset.sum_congr rfl ?_
-  intro x _
-  simpa [Matrix.vecMulVec_apply] using
-    congrArg (fun M => M i₁ j₁)
-      (Matrix.mul_single_mul_conjTranspose_eq_vecMulVec
-        (K := K x) (c := c) i₂ j₂)
 
 /-- The square Choi matrix of `Kraus.mapLM K` is the normalized sum of the outer
 products of the vectorized Kraus operators. This specializes
@@ -197,29 +149,6 @@ theorem choiMatrix_mapLM_eq_sum_vecMulVec {r D : ℕ}
             ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * K j p.1 p.2) :=
   choiMatrix_eq_sum_vecMulVec_of_kraus K (Kraus.mapLM K) fun X => by
     rw [Kraus.mapLM_apply, Kraus.map_apply]
-
-/-- A Choi-matrix decomposition into rank-one outer products yields a Kraus
-family indexed by the same finite type. -/
-private theorem hasKrausCard_of_choiMatrix_eq_sum_vecMulVec [NeZero d]
-    {ι : Type*} [Fintype ι]
-    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (v : ι → (Fin d' × Fin d) → ℂ)
-    (hchoi : ChoiRectangular.choiMatrix T =
-      ∑ m : ι, Matrix.vecMulVec (v m) (star (v m))) :
-    HasKrausCard T (Fintype.card ι) := by
-  classical
-  obtain ⟨K, hK⟩ :=
-    ChoiRectangular.exists_kraus_of_choiMatrix_eq_sum_vecMulVec
-      (T := T) (ι := ι) v hchoi
-  refine ⟨fun α => K ((Fintype.equivFin ι).symm α), ?_⟩
-  intro X
-  calc
-    T X = ∑ m : ι, K m * X * (K m)ᴴ := hK X
-    _ = ∑ α : Fin (Fintype.card ι),
-          K ((Fintype.equivFin ι).symm α) * X * (K ((Fintype.equivFin ι).symm α))ᴴ := by
-            refine Fintype.sum_equiv (Fintype.equivFin ι) _ _ ?_
-            intro m
-            simp
 
 /-- Any `r`-operator Kraus representation bounds the Kraus rank by `r`
 (Wolf, Theorem 2.1, proof: `r ≥ rank(τ)`). -/
@@ -239,54 +168,70 @@ theorem choiRank_le_of_hasKrausRankLE
   rcases hT with ⟨s, hs, hT⟩
   exact (choiRank_le_of_hasKrausCard hT).trans hs
 
+end Channel
+
+namespace ChoiRectangular
+
+variable {d d' : ℕ}
+
+/-- **Orthogonal minimal Kraus family** (Wolf, Theorem 2.1 item 3): every
+completely positive map admits a representation with `r = rank(τ)`
+Hilbert–Schmidt orthogonal Kraus operators, `tr[Kᵢ†Kⱼ] ∝ δᵢⱼ`; the
+off-diagonal traces vanish and the diagonal traces are nonzero. -/
+theorem exists_kraus_orthogonal_of_isCPMap
+    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
+    (hT : IsCPMap T) :
+    ∃ K : Fin (Channel.choiRank T) → Matrix (Fin d') (Fin d) ℂ,
+      (∀ X, T X = ∑ i : Fin (Channel.choiRank T), K i * X * (K i)ᴴ) ∧
+      (∀ i j : Fin (Channel.choiRank T), i ≠ j → ((K i)ᴴ * K j).trace = 0) ∧
+      (∀ i : Fin (Channel.choiRank T), ((K i)ᴴ * K i).trace ≠ 0) := by
+  classical
+  have hτ : (choiMatrix T).PosSemidef := (isCPMap_iff_choiMatrix_posSemidef T).1 hT
+  let v (i : {j // hτ.1.eigenvalues j ≠ 0}) (p : Fin d' × Fin d) : ℂ :=
+    (Real.sqrt (hτ.1.eigenvalues i.val) : ℂ) * hτ.1.eigenvectorUnitary p i.val
+  have hgram (m n : {j // hτ.1.eigenvalues j ≠ 0}) :
+      ((krausOfChoiDecomp v m)ᴴ * krausOfChoiDecomp v n).trace =
+        d * (if m = n then (hτ.1.eigenvalues m.val : ℂ) else 0) := by
+    have hU : (hτ.1.eigenvectorUnitary : Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ)ᴴ *
+        (hτ.1.eigenvectorUnitary : Matrix (Fin d' × Fin d) (Fin d' × Fin d) ℂ) = 1 := by
+      simpa [star_eq_conjTranspose] using UnitaryGroup.star_mul_self hτ.1.eigenvectorUnitary
+    have hv : star (v m) ⬝ᵥ v n = Real.sqrt (hτ.1.eigenvalues m.val) *
+        Real.sqrt (hτ.1.eigenvalues n.val) * if m = n then 1 else 0 := by
+      rw [← show (if m.val = n.val then (1 : ℂ) else 0) = if m = n then 1 else 0 by
+        simp only [Subtype.ext_iff],
+        ← Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one _ hU, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      simp only [v, Pi.star_apply, star_mul', RCLike.star_def, Complex.conj_ofReal]
+      ring
+    rw [trace_conjTranspose_krausOfChoiDecomp_mul, hv]
+    split_ifs with h
+    · rw [h, ← Complex.ofReal_mul, Real.mul_self_sqrt (hτ.eigenvalues_nonneg _), mul_one]
+    · rw [mul_zero]
+  let e : Fin (Channel.choiRank T) ≃ {j // hτ.1.eigenvalues j ≠ 0} :=
+    (finCongr hτ.1.rank_eq_card_non_zero_eigs).trans (Fintype.equivFin _).symm
+  refine ⟨fun α ↦ krausOfChoiDecomp v (e α), fun X ↦ ?_, fun i j hij ↦ ?_, fun i ↦ ?_⟩
+  · rw [krausOfChoiDecomp_spec v hτ.eq_sum_vecMulVec_nonzero_eigs X]
+    exact (e.sum_comp fun m ↦ krausOfChoiDecomp v m * X * (krausOfChoiDecomp v m)ᴴ).symm
+  · rw [hgram, ite_eq_right (e.injective.ne hij), mul_zero]
+  · rw [hgram, ite_eq_left rfl]
+    exact mul_ne_zero (Nat.cast_ne_zero.2 (Fin.pos (e i).val.2).ne')
+      (Complex.ofReal_ne_zero.2 (e i).property)
+
+end ChoiRectangular
+
+namespace Channel
+
+variable {d d' : ℕ}
+
 /-- A completely positive map admits a Kraus representation whose cardinality is
 exactly the rank of its Choi matrix (Wolf, Theorem 2.1, proof: "equality can be
 achieved", using the spectral decomposition of `τ ≥ 0`). -/
 theorem hasKrausCard_choiRank_of_cp
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     (hT : IsCPMap T) :
-    HasKrausCard T (choiRank T) := by
-  classical
-  by_cases hd : d = 0
-  · -- When `d = 0` the input matrix algebra is a subsingleton, so `T` vanishes
-    -- on every input and the Kraus family indexed by `Fin 0` is a trivial
-    -- witness.
-    subst hd
-    have hzero : ∀ X : Matrix (Fin 0) (Fin 0) ℂ, X = 0 := fun X => by
-      ext i _; exact i.elim0
-    have h0 : HasKrausCard T 0 :=
-      ⟨Fin.elim0, fun X => by rw [hzero X, map_zero]; simp⟩
-    have hrank : choiRank T = 0 :=
-      Nat.le_zero.mp (choiRank_le_of_hasKrausCard h0)
-    rw [hrank]; exact h0
-  · have : NeZero d := ⟨hd⟩
-    have hτpsd : (ChoiRectangular.choiMatrix T).PosSemidef :=
-      (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T := T)).mp hT
-    let hτ : (ChoiRectangular.choiMatrix T).IsHermitian := hτpsd.1
-    let v : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} → (Fin d' × Fin d) → ℂ :=
-      fun i p => ((Real.sqrt (hτ.eigenvalues i.val) : ℂ)) * hτ.eigenvectorUnitary p i.val
-    have hchoi' : ChoiRectangular.choiMatrix T =
-        ∑ i : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-          Matrix.vecMulVec (v i) (fun p => star (v i p)) := by
-      simpa [hτ, v] using
-        Matrix.PosSemidef.eq_sum_vecMulVec_nonzero_eigs
-          (A := ChoiRectangular.choiMatrix T) hτpsd
-    have hchoi : ChoiRectangular.choiMatrix T =
-        ∑ i : {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0},
-          Matrix.vecMulVec (v i) (star (v i)) := by
-      refine hchoi'.trans ?_
-      apply Finset.sum_congr rfl
-      intro i _
-      congr 1
-    have hcard : Fintype.card {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0} =
-        choiRank T := by
-      unfold choiRank
-      simpa [hτ] using (hτ.rank_eq_card_non_zero_eigs).symm
-    have hK : HasKrausCard T
-        (Fintype.card {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0}) :=
-      hasKrausCard_of_choiMatrix_eq_sum_vecMulVec
-        (T := T) (ι := {j : Fin d' × Fin d // hτ.eigenvalues j ≠ 0}) v hchoi
-    rwa [hcard] at hK
+    HasKrausCard T (choiRank T) :=
+  let ⟨K, hK, _⟩ := ChoiRectangular.exists_kraus_orthogonal_of_isCPMap hT
+  ⟨K, hK⟩
 
 /-- In particular, a completely positive map has Kraus rank at most its Choi
 rank. -/

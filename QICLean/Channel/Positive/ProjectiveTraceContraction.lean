@@ -577,24 +577,9 @@ theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
     let R : Mat[D] →ₗ[ℂ] Mat[D'] :=
       (LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight σ ∘ₗ Matrix.traceLinearMap (Fin D) ℂ ℂ
     have hR (X : Mat[D]) : R X = X.trace • σ := rfl
-    have hpsd (X : Mat[D]) (hX : X.PosSemidef) : T X = R X := by
-      by_cases h0 : X = 0
-      · simp [h0]
-      let x := HermitianMatrix.ofMatrix _ X hX.isHermitian
-      have hx : x ≠ 0 := fun h ↦ h0 (by simpa [x] using congrArg (HermitianMatrix.toMatrix _) h)
-      obtain ⟨a, ha, t, _, ht⟩ := exists_pos_smul_density (D := D) (show x ∈ Cone[D] from hX) hx
-      have hs : X = (t : ℂ) • HermitianMatrix.toMatrix _ a := by
-        simpa [x, Complex.coe_smul] using congrArg (HermitianMatrix.toMatrix _) ht
-      rw [hs, map_smul, map_smul, hconstant _ ha, hR, ha.2, one_smul]
-    have htop : Submodule.span ℂ {X : Mat[D] | X.PosSemidef} = ⊤ := by
-      simpa only [Matrix.nonneg_iff_posSemidef] using (CStarAlgebra.span_nonneg (A := Mat[D]))
-    refine ⟨σ, hσ, fun X ↦ ?_⟩
-    have hx : X ∈ Submodule.span ℂ {X : Mat[D] | X.PosSemidef} := by
-      rw [htop]
-      exact Submodule.mem_top
-    have h := Submodule.span_le.2 (fun Y hY ↦
-      LinearMap.mem_eqLocus.2 (hpsd Y hY)) hx
-    exact (LinearMap.mem_eqLocus.1 h).trans (hR X)
+    have hTR : T = R := Matrix.linearMap_ext_of_density fun ρ hρ ↦ by
+      simpa only [hR, hρ.2, one_smul] using hconstant ρ hρ
+    exact ⟨σ, hσ, fun X ↦ by rw [hTR, hR]⟩
   · rintro ⟨σ, _, hσT⟩
     apply le_antisymm _ bot_le
     refine (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦ ?_

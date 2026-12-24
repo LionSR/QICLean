@@ -59,17 +59,12 @@ theorem PosSemidef.eq_expansion_compression_of_kernel_le_of_mul_conjTranspose_eq
     (V : Matrix n m ℂ)
     (hRange : V * Vᴴ = hω.supportProj) :
     V * (Vᴴ * ρ * V) * Vᴴ = ρ := by
-  have hright : ρ * hω.supportProj = ρ :=
-    hω.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hleft : hω.supportProj * ρ = ρ := by
-    have hadj := congrArg Matrix.conjTranspose hright
-    simpa only [Matrix.conjTranspose_mul, hω.supportProj_isHermitian.eq,
-      hρ.isHermitian.eq] using hadj
   calc
     V * (Vᴴ * ρ * V) * Vᴴ = (V * Vᴴ) * ρ * (V * Vᴴ) := by
       simp only [Matrix.mul_assoc]
     _ = hω.supportProj * ρ * hω.supportProj := by rw [hRange]
-    _ = ρ := by rw [hleft, hright]
+    _ = ρ := hω.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+      hρ.isHermitian hker
 
 end Matrix
 

@@ -44,6 +44,7 @@ variable {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
 variable {K : ι → Matrix (Fin D) (Fin D) ℂ}
 variable {ρ : Matrix (Fin D) (Fin D) ℂ}
 
+omit [NeZero D] in
 /-- If the finite Kraus map is irreducible, the nonzero positive-semidefinite fixed point
 in complementary-gap data is positive definite. -/
 theorem HasComplementaryFixedPointGap.posDef_of_isIrreducibleMap
@@ -71,6 +72,7 @@ theorem HasComplementaryFixedPointGap.isIrreducibleMap_of_posDef
     (mapLM K) (isPositiveMap_mapLM K) (isTracePreservingMap_mapLM_of_isTP K hP.norm)
     ρ hρ_pd hP.fixedPoint_is_fixed huniq
 
+omit [NeZero D] in
 /-- If the Kraus family is irreducible, the fixed point in complementary-gap data is
 positive definite. -/
 theorem HasComplementaryFixedPointGap.posDef_of_isIrreducibleFamily

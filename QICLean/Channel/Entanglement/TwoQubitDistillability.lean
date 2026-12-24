@@ -8,7 +8,6 @@ module
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 import QICLean.Channel.Entanglement.QubitRecurrence
-import QICLean.Channel.Choi.Jamiolkowski
 
 /-!
 # Two-qubit NPT filtering and the finite-copy uniform-cap obstruction

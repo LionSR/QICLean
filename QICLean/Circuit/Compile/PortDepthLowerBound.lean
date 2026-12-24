@@ -479,7 +479,7 @@ theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (
     Matrix.mul_assoc (basisInclusion _ * _), ← conjTranspose_mul,
     basisInclusion_mul_basisInclusion, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
 
-private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] [NeZero d]
+private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero B]
     (hN : 2 ≤ N) (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
     {F : Fin N × Fin W → Type} [∀ s, Fintype (F s)]
     {φ' : Config (Qudits (Fin N × Fin W) d) → ℂ}
@@ -578,7 +578,7 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero W] [NeZero B] 
     exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
   exact bell_rank_approx_lower_bound hη_sq ((Matrix.rank_submatrix_le _ _ _).trans hΩ_rank) hfrob
 
-private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero W] [NeZero B] [NeZero d]
+private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero B] [NeZero d]
     (hN : 2 ≤ N) {Γ : Geometry (Fin N × Fin W)} {D : Finset (Fin N × Fin W)} {T : ℕ}
     {Φ' : Module.End ℂ (Matrix (Config (Qudits (Fin N × Fin W) d))
         (Config (Qudits (Fin N × Fin W) d)) ℂ)}
@@ -744,7 +744,7 @@ end DepthLowerBound
 
 section AsymptoticSeparation
 
-private theorem not_polylog_of_approx_bound {d c : ℕ} [NeZero d] (hd : 2 ≤ d) (hc : 0 < c)
+private theorem not_polylog_of_approx_bound {d c : ℕ} (hd : 2 ≤ d) (hc : 0 < c)
     {P : (N : ℕ) → 2 ≤ N → ℕ → ℝ → Prop}
     (hbound : ∀ N (hN : 2 ≤ N) T ε,
       P N hN T ε → (1 - 2 * ε) * ((d ^ N : ℕ) : ℝ) ≤ (d : ℝ) ^ (c * T)) :

@@ -395,17 +395,6 @@ theorem tendsto_endEquiv_pow_peripheralProjection
 
 /-! ### Positivity, trace preservation, and complete positivity of `T_φ` -/
 
-omit [NeZero D] in
-/-- Powers of a positive map stay positive on positive-semidefinite inputs. -/
-private theorem pow_posSemidef_of_isPositiveMap (hPos : IsPositiveMap T)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.PosSemidef) (m : ℕ) :
-    ((T ^ m) X).PosSemidef := by
-  induction m with
-  | zero => simpa using hX
-  | succ m ih =>
-      rw [pow_succ', Module.End.mul_eq_comp, LinearMap.comp_apply]
-      exact hPos _ ih
-
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
 map is positive: it is a pointwise limit of the positive maps `T ^ (n i)`, and
 the positive-semidefinite cone is closed. -/
@@ -415,7 +404,7 @@ theorem peripheralProjection_isPositiveMap
   intro X hX
   obtain ⟨n, -, -, hn⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
   exact isClosed_setOfPred_posSemidef.mem_of_tendsto (hn X)
-    (Filter.Eventually.of_forall fun i ↦ pow_posSemidef_of_isPositiveMap hPos hX (n i))
+    (Filter.Eventually.of_forall fun i ↦ hPos.pow (n i) _ hX)
 
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
 map is trace-preserving: every iterate preserves the trace, and continuity of

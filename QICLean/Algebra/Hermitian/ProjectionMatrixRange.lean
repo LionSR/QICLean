@@ -65,6 +65,21 @@ theorem projectionMatrix_range_of_isStarProjection
     (P.property.map (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)))
   exact (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).symm_apply_eq.mpr heq.symm
 
+/-- Every subspace of `n → ℂ` is the range of a Hermitian idempotent matrix. -/
+theorem exists_isHermitian_idempotent_range_eq {n : Type*} [Fintype n] (S : Submodule ℂ (n → ℂ)) :
+    ∃ P : Matrix n n ℂ, P.IsHermitian ∧ P * P = P ∧ LinearMap.range P.mulVecLin = S := by
+  classical
+  let e := (WithLp.linearEquiv 2 ℂ (n → ℂ)).symm
+  let P := (toEuclideanCLM (n := n) (𝕜 := ℂ)).symm (S.map e.toLinearMap).starProjection
+  have hP : IsStarProjection P := isStarProjection_starProjection.map _
+  have hT : toEuclideanCLM (n := n) (𝕜 := ℂ) P = (S.map e.toLinearMap).starProjection :=
+    StarAlgEquiv.apply_symm_apply _ _
+  refine ⟨P, hP.isSelfAdjoint, hP.isIdempotentElem, ?_⟩
+  apply Submodule.map_injective_of_injective e.injective
+  rw [← range_toEuclideanLin_eq_map_range_mulVecLin]
+  exact (congrArg (fun T : _ →L[ℂ] _ ↦ LinearMap.range T.toLinearMap) hT).trans
+    (Submodule.range_starProjection _)
+
 /-- Hermitian idempotent matrices with the same range are equal.
 
 This is the uniqueness fact used to identify the projector onto the

@@ -481,13 +481,6 @@ private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
   · exact (Circuit.kraus_seq_map _ _ _ _ (fun a _ ↦ kraus_routeLayer d C hring hC a) p).trans
       (routeKraus d C hC _)
 
-private theorem forall_isUnitary_adjoint {S : Type} [DecidableEq S]
-    {Γ : Geometry S} {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {L : Layer Γ KrausGate X Y}
-    (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
-
 /-- The backward routing circuit: the adjoint layers of the forward one, in reverse order. -/
 private def backwardCircuit (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
@@ -509,13 +502,13 @@ private theorem isUnitaryDilation_backwardCircuit [NeZero d] (C : Finset (Fin N)
     Circuit.forall_seq _ _ fun L hL ↦ by
       obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
       obtain ⟨a, -, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hL')
-      exact forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a)
+      exact Layer.forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a)
   have hne : ∀ L ∈ ((routeIndex (List.finRange k)).map (routeLayer d C hring hC)).reverse.map
       Layer.adjoint, Nonempty L.Index := fun L hL ↦ by
     obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
     obtain ⟨a, -, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hL')
     exact nonempty_index_of_forall_isUnitary
-      (forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
+      (Layer.forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP)
     (Circuit.isUnbranched_seq _) (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
     (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,

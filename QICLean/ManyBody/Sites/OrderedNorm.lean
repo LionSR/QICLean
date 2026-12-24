@@ -574,7 +574,7 @@ private theorem sum_star_rootOfUnity_mul (d : ℕ) [NeZero d] (b b' : Fin d) :
       rw [Fin.sum_univ_eq_sum_range (fun k ↦ r ^ k), geom_sum_mul, hrd, sub_self]
     exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hr1)
 
-private noncomputable def weylUnitary (d : ℕ) [NeZero d] (a b : Fin d) :
+private noncomputable def weylUnitary (d : ℕ) (a b : Fin d) :
     Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j ↦ if i + a = j then rootOfUnity d ^ (b.val * i.val) else 0
 

@@ -43,13 +43,6 @@ theorem density_diagonal_probability {C : Mat 3} (hC : C ∈ densityMatrices 3) 
   refine ⟨fun i ↦ (Complex.nonneg_iff.mp (hC.1.diag_nonneg (i := i))).1, ?_⟩
   simpa only [trace, diag, Complex.re_sum, Complex.one_re] using congrArg Complex.re hC.2
 
-/-- Embedding nonnegative real coordinates of unit sum gives a diagonal density matrix. -/
-theorem diagonal_ofReal_mem_densityMatrices {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i)
-    (hs : ∑ i, p i = 1) : diagonal (fun i ↦ (p i : ℂ)) ∈ densityMatrices n := by
-  constructor
-  · exact posSemidef_diagonal_iff.mpr fun i ↦ Complex.nonneg_iff.mpr ⟨hp i, rfl⟩
-  · rw [trace_diagonal, ← Complex.ofReal_sum, hs, Complex.ofReal_one]
-
 /-- Discarding the off-diagonal entries of a Hermitian matrix cannot increase its trace norm. -/
 theorem traceNorm_diagonal_diag_le {H : Mat n} (hH : H.IsHermitian) :
     traceNorm (diagonal H.diag) ≤ traceNorm H := by

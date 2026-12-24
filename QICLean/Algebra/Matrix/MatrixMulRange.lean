@@ -33,8 +33,7 @@ Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Compression/UniquenessMatrixFo
 
 ## Main results
 
-* `LinearMap.exists_linearEquiv_comp_eq_of_range_eq`,
-  `Matrix.exists_isUnit_mul_eq_of_range_mulVecLin_eq`: equal-range endomorphisms.
+* `LinearMap.exists_linearEquiv_comp_eq_of_range_eq`: equal-range endomorphisms.
 -/
 
 @[expose] public section
@@ -226,8 +225,6 @@ statement with an invertible right factor.
 
 * `LinearMap.exists_linearEquiv_comp_eq_of_range_eq`: equal-range endomorphisms differ by
   precomposition with a linear equivalence.
-* `Matrix.exists_isUnit_mul_eq_of_range_mulVecLin_eq`: square matrices with the same column
-  space differ by an invertible right factor.
 -/
 
 open Module
@@ -273,23 +270,5 @@ theorem exists_linearEquiv_comp_eq_of_range_eq (A B : Module.End K E)
     B.mem_ker.mp z.2.property, add_zero]
 
 end LinearMap
-
-namespace Matrix
-
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-
-/-- Square matrices with the same column space differ by an invertible right factor. -/
-theorem exists_isUnit_mul_eq_of_range_mulVecLin_eq (A B : Matrix n n K)
-    (h : LinearMap.range A.mulVecLin = LinearMap.range B.mulVecLin) :
-    ∃ Y : Matrix n n K, IsUnit Y ∧ A * Y = B := by
-  obtain ⟨e, he⟩ := LinearMap.exists_linearEquiv_comp_eq_of_range_eq A.toLin' B.toLin' h
-  let Y := e.toLinearMap.toMatrix'
-  refine ⟨Y, ?_, ?_⟩
-  · rw [LinearMap.isUnit_toMatrix'_iff, Module.End.isUnit_iff]
-    exact e.bijective
-  · apply Matrix.toLin'.injective
-    simpa [Y] using he
-
-end Matrix
 
 end EqualRangeRightFactor

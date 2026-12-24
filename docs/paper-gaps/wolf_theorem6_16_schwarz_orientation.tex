@@ -6,119 +6,86 @@
 
 \input{command}
 
-\title{Wolf Theorem~6.16: The Two Schwarz Orientations in the Printed Proof}
+\title{Wolf Theorem~6.16: Which Schwarz Inequality the Proof Uses}
 \author{}
-\date{2026-08-24}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
 \gapnote{local-correction}{resolved}
 
-\section{Statement and invoked fixed-point theorem}
+\section{The printed argument}
 
 Let $T:\MN{d}\to\MN{d}$ be positive and trace preserving, and let $T^*$ be its
-trace-pairing adjoint. Theorem~6.16 of Ref.~\cite{Wolf2012Quantum} assumes that
-$T$ satisfies the Schwarz inequality. It concludes that the peripheral space
-has the weighted matrix-block form in source Equations~(6.66)--(6.67), and
-that $T$ acts through the block permutation and unitary conjugations in source
-Equation~(6.68). The local source is
+adjoint for the trace pairing. Theorem~6.16 of Ref.~\cite{Wolf2012Quantum}
+assumes that $T$ satisfies the Schwarz inequality and describes the asymptotic
+image $\mathcal X_T$ by density blocks, with $T$ acting by a permutation of
+the blocks and unitary conjugations.\footnote{Local source
 \path{Notes/WolfNoteTexSource/ch06_spectral_properties.tex},
-lines~1592--1624.
+lines~1597--1664.}
 
-The proof takes a subsequential limit of powers,
+The proof takes a limit $I=\lim_iT^{n_i}$ of powers, whose fixed points are
+$\mathcal X_T$, and applies Theorem~6.14 to $I$. That theorem requires the
+Schwarz inequality for $I^*$. The hypothesis on $T$ gives it for $I$ only, and
+the printed proof does not say how to pass from one to the other. The Schwarz
+inequality for $T$ itself is used again at the end, to exclude matrix
+transpositions.
+
+\section{The printed statement is correct}
+
+A trace-preserving Schwarz map is unital, since $B=T(\Id)$ satisfies
+$0\preceq B^2\preceq B$ and $\tr B=d$. Hence $I$ is a unital Schwarz map and
+$I^*(\Id)=\Id$. Theorem~6.12 of Ref.~\cite{Wolf2012Quantum}, which assumes the
+Schwarz inequality for the map whose fixed points are studied, applies to $I$
+and gives
 \begin{align}
-  I
-    &=\lim_{i\to\infty}T^{n_i},
-  \label{eq:wolf_theorem6_16_schwarz_orientation_recurrent_projection}
+  \mathcal X_T
+    &=W\Bigl(\bigoplus_k\Id_{m_k}\otimes\MN{d_k}\Bigr)W^\dagger
+  \label{eq:wolf_theorem6_16_schwarz_orientation_algebra}
 \end{align}
-and states that $I$ remains Schwarz because the Schwarz property is preserved
-under composition. It later excludes matrix transposition because $T$, and
-therefore each induced block map $T_k$, is Schwarz. These steps use the
-Schwarz inequality for $T$ itself; see local source lines~1626--1633 and
-1660--1663.
+with $W$ unitary. This is Equation~(6.66) with $\rho_k=\Id_{m_k}/m_k$ and no
+zero summand. So Theorem~6.16 holds as printed, with Theorem~6.12 in place of
+Theorem~6.14.\footnote{Formal declaration:
+\leanid{IsPositiveMap.exists_peripheralSubspace_blocks_of_isSchwarzMap} in
+\doclink{QICLean/Channel/Peripheral/Asymptotic/CycleStructure}.}
 
-The same proof identifies the peripheral space with $\operatorname{Fix}(I)$
-and invokes Theorem~6.14 of Ref.~\cite{Wolf2012Quantum} to obtain the weighted
-matrix-block structure. That theorem assumes that the trace adjoint of its
-trace-preserving map is Schwarz. Applied to $I$, the required hypothesis is
+\section{The version for quantum channels}
+
+Under the printed hypothesis the density matrices $\rho_k$ and the zero
+summand of Equation~(6.66) are never needed. They occur when the Schwarz
+inequality is assumed for $T^*$ instead, which holds for every quantum
+channel. Then $I^*$ is a limit of powers of $T^*$ and is Schwarz, Theorem~6.14
+applies to $I$ as in the printed proof, and the conclusion holds with
+arbitrary positive definite density matrices and a zero
+summand.\footnote{Formal declaration:
+\leanid{IsPositiveMap.exists_peripheralSubspace_densityBlocks} in the same
+file.}
+
+Transpositions are excluded in both cases by one argument. In block
+coordinates $T$ and its inverse on $\mathcal X_T$, respectively their
+adjoints, are mutually inverse Schwarz maps of $\bigoplus_k\MN{d_k}$. Such
+maps are $*$-automorphisms, and the $*$-automorphisms of this algebra are the
+block permutations followed by unitary conjugations.
+
+\section{Dimensions}
+
+Two places in the source are imprecise about dimensions. First, the remark
+after Theorem~6.14 (line~1499) writes the invariant state as
+$\bigoplus_k\Id_{m_k}\otimes\rho_k$, while the factor carrying the identity has
+dimension $d_k$ in the notation of the theorem. Second, Theorem~6.16
+(lines~1614--1616) lets $\pi$ permute blocks $\mathcal H_k$ of equal dimension.
+What the proof gives, and what Equation~(6.68) needs, is
+$d_{\pi(k)}=d_k$ for the first tensor factors. The second factors also have equal
+dimensions when $T$ is Schwarz, because $T$ preserves the trace and
+$\rho_k=\Id_{m_k}/m_k$. When only $T^*$ is Schwarz they need not: the channel
 \begin{align}
-  I^*(A^\dagger A)
-    &\succeq I^*(A^\dagger)I^*(A)
-    \qquad\text{for every }A\in\MN{d}.
-  \label{eq:wolf_theorem6_16_schwarz_orientation_required_adjoint_schwarz}
+  T(X)
+    &=(X_{22}+X_{33})\,\lvert1\rangle\langle1\rvert
+      +\tfrac12X_{11}\bigl(\lvert2\rangle\langle2\rvert
+      +\lvert3\rangle\langle3\rvert\bigr)
+  \label{eq:wolf_theorem6_16_schwarz_orientation_unequal}
 \end{align}
-The local source for this hypothesis is lines~1467--1474. Closure under powers
-gives the Schwarz inequality for $I$ from the corresponding inequality for
-$T$, but it does not give
-(\ref{eq:wolf_theorem6_16_schwarz_orientation_required_adjoint_schwarz}).
-The printed proof supplies no argument that changes the orientation.
-
-\section{Corrected proof contract}
-
-The minimal explicit correction that validates the printed proof is to assume
-both Schwarz inequalities:
-\begin{align}
-  T(A^\dagger A)
-    &\succeq T(A^\dagger)T(A)
-    \qquad\text{for every }A\in\MN{d},
-  \label{eq:wolf_theorem6_16_schwarz_orientation_map_schwarz}\\
-  T^*(A^\dagger A)
-    &\succeq T^*(A^\dagger)T^*(A)
-    \qquad\text{for every }A\in\MN{d}.
-  \label{eq:wolf_theorem6_16_schwarz_orientation_adjoint_schwarz}
-\end{align}
-The first orientation is used for the block dynamics and the exclusion of
-transposition. The second is stable under powers and finite-dimensional
-limits. Indeed,
-\begin{align}
-  (T^n)^*
-    &=(T^*)^n,
-  \label{eq:wolf_theorem6_16_schwarz_orientation_adjoint_power}\\
-  I^*
-    &=\lim_{i\to\infty}(T^*)^{n_i}.
-  \label{eq:wolf_theorem6_16_schwarz_orientation_adjoint_limit}
-\end{align}
-Thus
-(\ref{eq:wolf_theorem6_16_schwarz_orientation_adjoint_schwarz}) implies
-(\ref{eq:wolf_theorem6_16_schwarz_orientation_required_adjoint_schwarz}), and
-Theorem~6.14 may be applied to $I$ with its literal source hypothesis.
-
-This correction does not claim that the conclusion of Theorem~6.16 is false
-under the single printed Schwarz hypothesis. A different proof might establish
-the required fixed-point structure. The correction records only the contract
-supported by the proof as written. In particular, a formal theorem following
-that route cannot infer that the trace-pairing adjoint of an arbitrary Schwarz
-map is Schwarz.
-
-\section{Formalization boundary}
-
-The source-general fixed-point theorem has the literal interface of
-Theorem~6.14 of Ref.~\cite{Wolf2012Quantum}: the map $S$ is positive and trace
-preserving, and $S^*$ satisfies the Schwarz inequality.\footnote{Formal
-declaration:
-\leanid{IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero} in
-\doclink{QICLean/Channel/FixedPoint/DensityBlock/SupportCompressedDensityBlocks}.}
-
-The completed source-facing assembly for Theorem~6.16 exposes both
-orientations. Its recurrent-projection component passes the adjoint orientation
-to the fixed-point theorem, while its block-classification component retains
-the orientation for the original map.\footnote{Formal declaration:
-\leanid{IsPositiveMap.exists_wolfTheorem616} in
-\doclink{QICLean/Channel/Peripheral/Cycles/DensityBlockSchwarz}. It preserves the exact
-zero-extended density-block membership form and proves the output-indexed
-unitary action in source Equation~(6.68) of
-Ref.~\cite{Wolf2012Quantum}.}
-The construction is organized by \ghissue{40}; this contract audit is
-\ghissue{407}.
-
-\section{Conclusion}
-
-The printed proof of Theorem~6.16 uses both Schwarz orientations but states
-only the one for $T$ \cite[Theorem~6.16]{Wolf2012Quantum}. Adding the Schwarz
-inequality for $T^*$ is a local hypothesis correction that validates the
-invocation of Theorem~6.14 without changing the source terminology, block
-notation, or proof order. Unless a separately sourced derivation removes the
-extra assumption, both orientations remain the source-facing formal contract.
+on $\MN{3}$ exchanges two blocks with $d_1=d_2=1$, $m_1=1$, and $m_2=2$.
 
 \bibliographystyle{alpha}
 \bibliography{references}

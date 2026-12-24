@@ -7,30 +7,40 @@ module
 
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Channel.FixedPoint.DirectSum.DirectSumInverseKraus
+public import QICLean.Analysis.Order.SchwarzIsomorphism
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
-# Simple summands of inverse completely positive maps
+# Isomorphisms between direct sums of matrix algebras
 
-This file identifies the simple matrix summands carried into one another by a
-star-algebra equivalence between two finite products. It then applies this
-classification to the star-algebra equivalence associated with mutually
-inverse completely positive trace-preserving maps.
+A star-algebra isomorphism between two finite direct sums of full matrix algebras matches their
+summands, and acts on each matched pair, which has equal dimensions, by conjugation with a unitary.
 
-This is the sector-relabeling and dimension-matching part of
-arXiv:1606.00608, Appendix C.4, line 1997. The cited proof in
-Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8, source lines 322--324, first
-permutes summands of equal matrix dimension and only then identifies the map
-inside each summand. The present file proves the resulting blockwise-unitary
-formula first for the trace-adjoint star-algebra equivalence and then for the
-original mutually inverse maps. The transported MPDO specialization is stated
-separately.
+Two mutually inverse linear maps between such direct sums whose trace adjoints both satisfy the
+Schwarz inequality are star-algebra isomorphisms, and hence have this form. In particular this
+applies to mutually inverse completely positive trace-preserving maps.
+
+This is the relabelling and dimension-matching step of arXiv:1606.00608, Appendix C.4, line 1997,
+for which that paper cites Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8, source lines 306--324.
+The cited proof uses extreme states; here the Schwarz inequality for the map and its inverse gives
+multiplicativity directly.
+
+## Main results
+
+* `Matrix.exists_blockEquiv_unitary_of_starAlgEquiv_pi_matrix`,
+  `Matrix.exists_perm_unitary_of_starAlgEquiv_pi_matrix`: the form of a star-algebra isomorphism,
+  indexed by the source and by the target summands.
+* `Matrix.exists_starAlgEquiv_of_traceAdjoint_schwarz`: mutually inverse maps with Schwarz trace
+  adjoints are star-algebra isomorphisms.
+* `Matrix.exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_sum_maps`: the
+  form of mutually inverse completely positive trace-preserving maps.
 -/
 
 @[expose] public section
 
-open scoped Matrix
+open scoped Matrix MatrixOrder ComplexOrder
 
 noncomputable section
 
@@ -91,162 +101,159 @@ theorem exists_blockEquiv_dim_eq_of_starAlgEquiv_pi_matrix
   simp only [Module.finrank_self, Fintype.card_fin, mul_one] at hfinrank
   exact Nat.mul_self_inj.mp hfinrank
 
-/-- A star-algebra equivalence between finite products of nonzero full matrix
-algebras acts by unitary conjugation inside the simple summands selected by its
-block-ideal matching.
+/-- **Star-algebra isomorphisms of direct sums of matrix algebras.** A star-algebra isomorphism
+between finite products of nonzero full matrix algebras carries each summand onto its matched
+summand, of the same dimension, by conjugation with a unitary, and its inverse acts by the inverse
+conjugations.
 
-This is the blockwise-unitary portion of arXiv:1606.00608, Appendix C.4,
-line 1997, following Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8,
-source lines 322--324. The companion formula for the inverse map is not
-asserted here. -/
-theorem exists_blockEquiv_dim_eq_unitary_of_starAlgEquiv_pi_matrix
-    (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃⋆ₐ[ℂ]
+This is the blockwise-unitary step of arXiv:1606.00608, Appendix C.4, line 1997, following
+Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8, source lines 322--324. -/
+theorem exists_blockEquiv_unitary_of_starAlgEquiv_pi_matrix
+    (E : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃⋆ₐ[ℂ]
       (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)) :
     ∃ sigma : ι ≃ κ, ∃ hDim : ∀ i, d i = e (sigma i),
-      (∀ i, T.toRingEquiv.mapTwoSidedIdeal
-        (TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (d k)) (Fin (d k)) ℂ) i) =
-          TwoSidedIdeal.blockIdeal
-            (fun k ↦ Matrix (Fin (e k)) (Fin (e k)) ℂ) (sigma i)) ∧
       ∃ U : ∀ i, Matrix.unitaryGroup (Fin (e (sigma i))) ℂ,
-        ∀ (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ),
-          T (Pi.single i M) (sigma i) =
-            (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
-                (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ := by
-  obtain ⟨sigma, hsigma, hDim⟩ :=
-    exists_blockEquiv_dim_eq_of_starAlgEquiv_pi_matrix T
-  exact ⟨sigma, hDim, hsigma,
-    Matrix.exists_unitary_block_implementers_of_starAlgEquiv_pi_matrix
-      T sigma hsigma hDim⟩
-
-/-- A star-algebra equivalence whose action on its matched simple summands is
-implemented by unitaries preserves the sum of the block traces.
-
-This is the trace-preservation calculation implicit in the unitary formula of
-CPSV16, arXiv:1606.00608, Appendix C.4, line 1997. -/
-theorem isTracePreservingBetweenDirectSums_of_unitary_block_implementers
-    [Fintype ι] [Fintype κ]
-    (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃⋆ₐ[ℂ]
-      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ))
-    (sigma : ι ≃ κ)
-    (hsigma : ∀ i, T.toRingEquiv.mapTwoSidedIdeal
-      (TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (d k)) (Fin (d k)) ℂ) i) =
-        TwoSidedIdeal.blockIdeal
-          (fun k ↦ Matrix (Fin (e k)) (Fin (e k)) ℂ) (sigma i))
-    (hDim : ∀ i, d i = e (sigma i))
-    (U : ∀ i, Matrix.unitaryGroup (Fin (e (sigma i))) ℂ)
-    (hU : ∀ (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ),
-      T (Pi.single i M) (sigma i) =
-        (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
+        (∀ (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ),
+            E (Pi.single i M) = Pi.single (sigma i)
+              ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
+                Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
+                  (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ)) ∧
+          ∀ (i : ι) (N : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ),
+            E.symm (Pi.single (sigma i) N) = Pi.single i
+              ((Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i))).symm
+                ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ * N *
+                  (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ))) := by
+  obtain ⟨sigma, hsigma, hDim⟩ := exists_blockEquiv_dim_eq_of_starAlgEquiv_pi_matrix E
+  obtain ⟨U, hU⟩ :=
+    Matrix.exists_unitary_block_implementers_of_starAlgEquiv_pi_matrix E sigma hsigma hDim
+  have hE (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ) :
+      E (Pi.single i M) = Pi.single (sigma i)
+        ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
           Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
-            (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ) :
-    IsTracePreservingDirectSumMap T.toAlgEquiv.toLinearEquiv.toLinearMap := by
+            (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ) := by
+    funext j
+    obtain rfl | hj := eq_or_ne j (sigma i)
+    · rw [Pi.single_eq_same, hU]
+    · rw [Pi.single_eq_of_ne hj]
+      exact TwoSidedIdeal.ringEquiv_maps_single_support_between E.toRingEquiv sigma hsigma M j hj
+  refine ⟨sigma, hDim, U, hE, fun i N ↦ E.symm_apply_eq.2 ?_⟩
+  have hUU : (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) * (U i).valᴴ = 1 :=
+    Matrix.mem_unitaryGroup_iff.1 (U i).property
+  rw [hE, AlgEquiv.apply_symm_apply, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    hUU, Matrix.one_mul, Matrix.mul_assoc, hUU, Matrix.mul_one]
+
+omit [DecidableEq ι] [DecidableEq κ] in
+/-- The action of a star-algebra isomorphism of direct sums of matrix algebras, read off in each
+target summand: `(E X)ₖ = Vₖ X_{π(k)} Vₖ†`, where the summands `π(k)` and `k` have equal
+dimensions. -/
+theorem exists_perm_unitary_of_starAlgEquiv_pi_matrix
+    (E : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃⋆ₐ[ℂ]
+      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)) :
+    ∃ (π : κ ≃ ι) (hπ : ∀ k, d (π k) = e k) (V : ∀ k, Matrix.unitaryGroup (Fin (e k)) ℂ),
+      ∀ X k, E X k = (V k : Matrix (Fin (e k)) (Fin (e k)) ℂ) *
+        Matrix.reindex (finCongr (hπ k)) (finCongr (hπ k)) (X (π k)) *
+          (V k : Matrix (Fin (e k)) (Fin (e k)) ℂ)ᴴ := by
   classical
-  have hSingle (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ) :
-      ∑ j, (T (Pi.single i M) j).trace = M.trace := by
-    rw [Finset.sum_eq_single (sigma i)]
-    · let V : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ := U i
-      let R : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ :=
-        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M
-      rw [show T (Pi.single i M) (sigma i) = V * R * Vᴴ from hU i M]
-      have hUnitary : Vᴴ * V = 1 := by
-        simpa only [Matrix.star_eq_conjTranspose] using
-          (Matrix.mem_unitaryGroup_iff'.mp (U i).property)
-      calc
-        (V * R * Vᴴ).trace = R.trace := by
-          rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUnitary, Matrix.one_mul]
-        _ = M.trace := Matrix.trace_reindex (finCongr (hDim i)) M
-    · intro j _ hj
-      have hzero : T (Pi.single i M) j = 0 := by
-        exact TwoSidedIdeal.ringEquiv_maps_single_support_between
-          T.toRingEquiv sigma hsigma M j hj
-      rw [hzero, Matrix.trace_zero]
-    · intro hnot
-      exact (hnot (Finset.mem_univ _)).elim
+  have := Fintype.ofFinite ι
+  obtain ⟨sigma, hDim, U, hE, -⟩ := exists_blockEquiv_unitary_of_starAlgEquiv_pi_matrix E
+  have h (k : κ) : ∃ (h : d (sigma.symm k) = e k) (V : Matrix.unitaryGroup (Fin (e k)) ℂ),
+      ∀ X, E X k = (V : Matrix (Fin (e k)) (Fin (e k)) ℂ) *
+        Matrix.reindex (finCongr h) (finCongr h) (X (sigma.symm k)) *
+          (V : Matrix (Fin (e k)) (Fin (e k)) ℂ)ᴴ := by
+    obtain ⟨i, rfl⟩ := sigma.surjective k
+    suffices ∀ i', i' = i → ∃ (h : d i' = e (sigma i))
+        (V : Matrix.unitaryGroup (Fin (e (sigma i))) ℂ),
+        ∀ X, E X (sigma i) = (V : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
+          Matrix.reindex (finCongr h) (finCongr h) (X i') *
+            (V : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ from
+      this _ (sigma.symm_apply_apply i)
+    rintro _ rfl
+    refine ⟨hDim _, U _, fun X ↦ ?_⟩
+    conv_lhs => rw [← Finset.univ_sum_single X, map_sum, Finset.sum_apply]
+    rw [Finset.sum_eq_single_of_mem _ (Finset.mem_univ _) fun j _ hj ↦ ?_, hE, Pi.single_eq_same]
+    · rfl
+    · rw [hE, Pi.single_eq_of_ne (sigma.injective.ne hj.symm)]
+  choose hπ V hV using h
+  exact ⟨sigma.symm, hπ, V, fun X k ↦ hV k X⟩
+
+omit [DecidableEq ι] [DecidableEq κ] in
+/-- A star-algebra isomorphism of direct sums of matrix algebras preserves the total trace. -/
+theorem isTracePreservingDirectSumMap_of_starAlgEquiv [Fintype ι] [Fintype κ]
+    (E : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃⋆ₐ[ℂ]
+      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)) :
+    IsTracePreservingDirectSumMap E.toAlgEquiv.toLinearEquiv.toLinearMap := by
+  obtain ⟨π, hπ, V, hV⟩ := exists_perm_unitary_of_starAlgEquiv_pi_matrix E
   intro X
-  calc
-    ∑ j, (T X j).trace =
-        ∑ j, (T (∑ i, Pi.single i (X i)) j).trace := by
-      rw [Finset.univ_sum_single]
-    _ = ∑ j, ((∑ i, T (Pi.single i (X i))) j).trace := by
-      rw [map_sum]
-    _ = ∑ j, ∑ i, (T (Pi.single i (X i)) j).trace := by
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [Finset.sum_apply, Matrix.trace_sum]
-    _ = ∑ i, ∑ j, (T (Pi.single i (X i)) j).trace :=
-      Finset.sum_comm
-    _ = ∑ i, (X i).trace :=
-      Finset.sum_congr rfl fun i _ ↦ hSingle i (X i)
+  rw [← π.sum_comp fun i ↦ (X i).trace]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  change (E X k).trace = _
+  rw [hV, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
+  have hVV : (V k : Matrix (Fin (e k)) (Fin (e k)) ℂ)ᴴ * (V k).val = 1 :=
+    Matrix.mem_unitaryGroup_iff'.1 (V k).property
+  rw [hVV, Matrix.one_mul, Matrix.trace_reindex]
 
-/-- Mutually inverse completely positive trace-preserving maps between two
-finite products of nonzero full matrix algebras match their simple summands
-and the corresponding matrix dimensions.
-
-This is the simple-summand matching conclusion in arXiv:1606.00608,
-Appendix C.4, line 1997, following Wolf--Perez-Garcia,
-arXiv:1005.4545, Theorem 8, source lines 322--324.
-
-**Scope restriction (simple summands):** This theorem does not construct the
-unitary action within each paired summand. The unitary strengthening is stated
-separately below. -/
-theorem exists_blockEquiv_dim_eq_of_mutual_inverse_kraus_direct_sum_maps
-    [Fintype ι] [Fintype κ]
-    (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ))
-    (S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
-      (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
-    (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingDirectSumMap T)
-    (hSTP : IsTracePreservingDirectSumMap S)
+/-- **Mutually inverse maps with Schwarz trace adjoints are isomorphisms.** Let `T` and `S` be
+mutually inverse linear maps between finite direct sums of full matrix algebras whose trace
+adjoints satisfy the Schwarz inequality. Then `T` is a star-algebra isomorphism with inverse `S`:
+the trace adjoints are star-algebra isomorphisms, hence preserve the trace, and the trace adjoint
+of a trace-preserving isomorphism is its inverse. -/
+theorem exists_starAlgEquiv_of_traceAdjoint_schwarz [Fintype ι] [Fintype κ]
+    {T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ] (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ)}
+    {S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ] (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ)}
+    (hT : ∀ Y, star (directSumTraceAdjointMap T Y) * directSumTraceAdjointMap T Y ≤
+      directSumTraceAdjointMap T (star Y * Y))
+    (hS : ∀ X, star (directSumTraceAdjointMap S X) * directSumTraceAdjointMap S X ≤
+      directSumTraceAdjointMap S (star X * X))
     (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
-    let E := (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
-    ∃ σ : ι ≃ κ,
-      (∀ i, E.toRingEquiv.mapTwoSidedIdeal
-        (TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (d k)) (Fin (d k)) ℂ) i) =
-          TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (e k)) (Fin (e k)) ℂ) (σ i)) ∧
-      ∀ i, d i = e (σ i) := by
-  exact exists_blockEquiv_dim_eq_of_starAlgEquiv_pi_matrix
-    (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
+    ∃ E : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) ≃⋆ₐ[ℂ] (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ),
+      (∀ X, E X = T X) ∧ ∀ Y, E.symm Y = S Y := by
+  have h₁ : (directSumTraceAdjointMap T).comp (directSumTraceAdjointMap S) = LinearMap.id := by
+    rw [← directSumTraceAdjointMap_comp, hST, directSumTraceAdjointMap_id]
+  have h₂ : (directSumTraceAdjointMap S).comp (directSumTraceAdjointMap T) = LinearMap.id := by
+    rw [← directSumTraceAdjointMap_comp, hTS, directSumTraceAdjointMap_id]
+  let F := StarAlgEquiv.ofSchwarz (directSumTraceAdjointMap T) (directSumTraceAdjointMap S)
+    (LinearMap.congr_fun h₂) (LinearMap.congr_fun h₁) hT hS
+  have hF := directSumTraceAdjointMap_starAlgEquiv_eq_symm F
+    (isTracePreservingDirectSumMap_of_starAlgEquiv F)
+  have hF' := directSumTraceAdjointMap_starAlgEquiv_eq_symm F.symm
+    (isTracePreservingDirectSumMap_of_starAlgEquiv F.symm)
+  rw [show F.toAlgEquiv.toLinearEquiv.toLinearMap = directSumTraceAdjointMap T from rfl,
+    directSumTraceAdjointMap_involutive] at hF
+  rw [show F.symm.toAlgEquiv.toLinearEquiv.toLinearMap = directSumTraceAdjointMap S from rfl,
+    directSumTraceAdjointMap_involutive] at hF'
+  exact ⟨F.symm, fun X ↦ (LinearMap.congr_fun hF X).symm, fun Y ↦ (LinearMap.congr_fun hF' Y).symm⟩
 
-/-- The trace-adjoint star-algebra equivalence associated with mutually inverse
-completely positive trace-preserving maps acts by unitary conjugation on its
-matched simple matrix summands.
-
-This is the algebraic blockwise-unitary step in arXiv:1606.00608,
-Appendix C.4, line 1997. It does not specialize the formula to transported
-MPDO sectors or assert the later multiplicity and coefficient relations. -/
-theorem exists_blockEquiv_dim_eq_unitary_of_mutual_inverse_kraus_direct_sum_maps
-    [Fintype ι] [Fintype κ]
-    (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
-      (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ))
-    (S : (∀ j, Matrix (Fin (e j)) (Fin (e j)) ℂ) →ₗ[ℂ]
-      (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ))
-    (hT : IsKrausDirectSumMap T) (hS : IsKrausDirectSumMap S)
-    (hTTP : IsTracePreservingDirectSumMap T)
-    (hSTP : IsTracePreservingDirectSumMap S)
-    (hST : S.comp T = LinearMap.id) (hTS : T.comp S = LinearMap.id) :
-    let E := (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
-    ∃ sigma : ι ≃ κ, ∃ hDim : ∀ i, d i = e (sigma i),
-      (∀ i, E.toRingEquiv.mapTwoSidedIdeal
-        (TwoSidedIdeal.blockIdeal (fun k ↦ Matrix (Fin (d k)) (Fin (d k)) ℂ) i) =
-          TwoSidedIdeal.blockIdeal
-            (fun k ↦ Matrix (Fin (e k)) (Fin (e k)) ℂ) (sigma i)) ∧
-      ∃ U : ∀ i, Matrix.unitaryGroup (Fin (e (sigma i))) ℂ,
-        ∀ (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ),
-          E (Pi.single i M) (sigma i) =
-            (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
-                (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ := by
-  exact exists_blockEquiv_dim_eq_unitary_of_starAlgEquiv_pi_matrix
-    (directSumTraceAdjointStarAlgEquiv T S hT hS hTTP hSTP hST hTS).symm
+omit [Finite ι] [DecidableEq ι] [Finite κ] in
+/-- The trace adjoint of a completely positive trace-preserving map between finite direct sums of
+full matrix algebras satisfies the Schwarz inequality. -/
+theorem IsKrausDirectSumMap.traceAdjoint_star_mul_self_le {n : ι → Type*} {m : κ → Type*}
+    [Fintype ι] [Fintype κ] [∀ i, Fintype (n i)] [∀ j, Fintype (m j)]
+    {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ] (∀ j, Matrix (m j) (m j) ℂ)}
+    (hT : IsKrausDirectSumMap T) (hTP : IsTracePreservingDirectSumMap T)
+    (Y : ∀ j, Matrix (m j) (m j) ℂ) :
+    star (Matrix.directSumTraceAdjointMap T Y) * Matrix.directSumTraceAdjointMap T Y ≤
+      Matrix.directSumTraceAdjointMap T (star Y * Y) := by
+  classical
+  have hone : directSumExtension (Matrix.directSumTraceAdjointMap T) 1 = 1 := by
+    have hm : directSumDiagonalEmbedding (1 : ∀ j, Matrix (m j) (m j) ℂ) = 1 :=
+      Matrix.blockDiagonal'_one
+    have hn : directSumDiagonalEmbedding (1 : ∀ i, Matrix (n i) (n i) ℂ) = 1 :=
+      Matrix.blockDiagonal'_one
+    rw [← hm, directSumExtension_apply, directSumDiagonalCompression_embedding,
+      hTP.directSumTraceAdjointMap_one, hn]
+  have h := IsCPMap.kadison_schwarz_of_map_one_eq_one hT.directSumTraceAdjointMap hone
+    (directSumDiagonalEmbedding Y)
+  simp only [directSumExtension_apply, directSumDiagonalCompression_embedding,
+    ← directSumDiagonalEmbedding_conjTranspose, ← directSumDiagonalEmbedding_mul, ← map_sub] at h
+  intro i
+  have hi := directSumDiagonalCompression_posSemidef h i
+  rw [directSumDiagonalCompression_embedding] at hi
+  exact Matrix.le_iff.2 hi
 
 /-- Mutually inverse completely positive trace-preserving maps act on paired
 simple matrix summands by conjugation with the same unitaries.
 
-Unlike the trace-adjoint formulation above, this statement gives the formulas
-for both original maps. This is the form used for the transported maps in
-arXiv:1606.00608, Appendix C.4, line 1997. -/
+This is the form used for the transported maps in arXiv:1606.00608, Appendix C.4, line 1997. -/
 theorem exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_sum_maps
     [Fintype ι] [Fintype κ]
     (T : (∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) →ₗ[ℂ]
@@ -269,87 +276,8 @@ theorem exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_
               ((Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i))).symm
                 ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ * N *
                   (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ))) := by
-  let E := (directSumTraceAdjointStarAlgEquiv
-    T S hT hS hTTP hSTP hST hTS).symm
-  obtain ⟨sigma, hDim, hsigma, U, hU⟩ :=
-    exists_blockEquiv_dim_eq_unitary_of_mutual_inverse_kraus_direct_sum_maps
-      T S hT hS hTTP hSTP hST hTS
-  have hETP : IsTracePreservingDirectSumMap
-      E.toAlgEquiv.toLinearEquiv.toLinearMap :=
-    isTracePreservingBetweenDirectSums_of_unitary_block_implementers
-      E sigma hsigma hDim U hU
-  have hElinear : E.toAlgEquiv.toLinearEquiv.toLinearMap =
-      directSumTraceAdjointMap S := by
-    apply LinearMap.ext
-    intro A
-    exact directSumTraceAdjointStarAlgEquiv_symm_apply
-      T S hT hS hTTP hSTP hST hTS A
-  have hEsymm : E.symm.toAlgEquiv.toLinearEquiv.toLinearMap = S := by
-    rw [← directSumTraceAdjointMap_starAlgEquiv_eq_symm E hETP,
-      hElinear, directSumTraceAdjointMap_involutive]
-  have hSinjective : Function.Injective S := by
-    have hLeft : Function.LeftInverse T S := fun X ↦
-      LinearMap.congr_fun hTS X
-    exact hLeft.injective
-  have hEeqT (X : ∀ i, Matrix (Fin (d i)) (Fin (d i)) ℂ) : E X = T X := by
-    apply hSinjective
-    calc
-      S (E X) = E.symm (E X) :=
-        (LinearMap.congr_fun hEsymm (E X)).symm
-      _ = X := E.symm_apply_apply X
-      _ = S (T X) := (LinearMap.congr_fun hST X).symm
-  have hTforward (i : ι) (M : Matrix (Fin (d i)) (Fin (d i)) ℂ) :
-      T (Pi.single i M) = Pi.single (sigma i)
-        ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) *
-          Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) M *
-            (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ) := by
-    rw [← hEeqT]
-    funext j
-    by_cases hj : j = sigma i
-    · subst j
-      rw [Pi.single_eq_same, hU]
-    · have hzero : E (Pi.single i M) j = 0 := by
-        exact TwoSidedIdeal.ringEquiv_maps_single_support_between
-          E.toRingEquiv sigma hsigma M j hj
-      rw [hzero, Pi.single_eq_of_ne hj]
-  have hSinverse (i : ι)
-      (N : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ) :
-      S (Pi.single (sigma i) N) = Pi.single i
-        ((Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i))).symm
-          ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ * N *
-            (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ))) := by
-    let V : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ := U i
-    let X : Matrix (Fin (d i)) (Fin (d i)) ℂ :=
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i))).symm (Vᴴ * N * V)
-    have hVright : V * Vᴴ = 1 := by
-      simpa only [V, Matrix.star_eq_conjTranspose] using
-        (Matrix.mem_unitaryGroup_iff.mp (U i).property)
-    have hEX : E (Pi.single i X) = Pi.single (sigma i) N := by
-      funext j
-      by_cases hj : j = sigma i
-      · subst j
-        rw [Pi.single_eq_same, hU]
-        change V * Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) X * Vᴴ = N
-        rw [show Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) X = Vᴴ * N * V by
-          exact (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i))).apply_symm_apply _]
-        calc
-          V * (Vᴴ * N * V) * Vᴴ = (V * Vᴴ) * N * (V * Vᴴ) := by
-            simp only [mul_assoc]
-          _ = N := by rw [hVright, one_mul, mul_one]
-      · have hzero : E (Pi.single i X) j = 0 := by
-          exact TwoSidedIdeal.ringEquiv_maps_single_support_between
-            E.toRingEquiv sigma hsigma X j hj
-        rw [hzero, Pi.single_eq_of_ne hj]
-    have hEsm : E.symm (Pi.single (sigma i) N) = Pi.single i X := by
-      rw [← hEX, E.symm_apply_apply]
-    calc
-      S (Pi.single (sigma i) N) = E.symm (Pi.single (sigma i) N) :=
-        (LinearMap.congr_fun hEsymm (Pi.single (sigma i) N)).symm
-      _ = Pi.single i X := hEsm
-      _ = Pi.single i
-          ((Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i))).symm
-            ((U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ)ᴴ * N *
-              (U i : Matrix (Fin (e (sigma i))) (Fin (e (sigma i))) ℂ))) := rfl
-  exact ⟨sigma, hDim, U, hTforward, hSinverse⟩
+  obtain ⟨E, hE, hE'⟩ := exists_starAlgEquiv_of_traceAdjoint_schwarz
+    (hT.traceAdjoint_star_mul_self_le hTTP) (hS.traceAdjoint_star_mul_self_le hSTP) hST hTS
+  simpa only [hE, hE'] using exists_blockEquiv_unitary_of_starAlgEquiv_pi_matrix E
 
 end Matrix

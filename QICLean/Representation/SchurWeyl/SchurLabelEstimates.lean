@@ -21,10 +21,15 @@ labels with partitions:
 * part 1: the labels occurring in `Q^{⊗k}` are the partitions with at most `q` rows; for
   them `d_λ = k! ∏_{i<j}(l_i - l_j)/∏_i l_i!` with `l_i = λ_i + q - 1 - i` (rows indexed
   from `0`), and `|log d_λ - k H(λ/k)| ≤ (q² + q + 1)(log(k + q + 2) + 1)`;
-* part 6: the full label `λ` and the first-`(k-1)` label `ν` are compatible precisely along
-  the removable-row branches `ν = λ - e_i`; in any permutation-invariant state, conditional
-  on `λ`, the branch has probability `d_ν / d_λ = (l_i/k) ∏_{j ≠ i} (l_i - 1 - l_j)/(l_i - l_j)
-  ≤ 2^q l_i / k`; and the star operator has eigenvalue `(λ_i - 1 - i)/k` on the branch.
+* part 6: in any permutation-invariant state, conditional on the full label `λ`, the branch
+  `ν = λ - e_i` of the first-`(k-1)` label has probability
+  `d_ν / d_λ = (l_i/k) ∏_{j ≠ i} (l_i - 1 - l_j)/(l_i - l_j) ≤ 2^q l_i / k`.
+
+The other two assertions of part 6 hold for every permutation representation: the labels are
+compatible precisely along the removable-row branches
+(`PermutationRepresentation.labelProj_mul_labelProj_firstCopies_ne_zero_iff`), and the star
+operator has eigenvalue `(λ_i - 1 - i)/k` on the branch
+(`PermutationRepresentation.starOp_mul_branch`).
 
 The remaining assertion of part 1, `dim V^{(q)}_λ = ∏_{i<j} (l_i - l_j)/(j - i)`, is
 `TensorPower.schur_multiplicity_eq_weylFormula`; the polynomial bounds on the number of
@@ -35,8 +40,7 @@ labels and on the total multiplicity are `TensorPower.card_labelProj_ne_zero_le`
 
 * `TensorPower.labelPart_eq_zero_of_labelProj_ne_zero` — at most `q` rows.
 * `TensorPower.schur_dim_eq_hookFormula`, `TensorPower.schur_abs_log_dim_sub_le`.
-* `TensorPower.schur_branch_compatible_iff`, `TensorPower.schur_branch_probability`,
-  `TensorPower.schur_starOp_eigenvalue`.
+* `TensorPower.schur_branch_probability`.
 -/
 
 @[expose] public section
@@ -78,17 +82,6 @@ theorem schur_abs_log_dim_sub_le {l : IrrepLabel (Equiv.Perm (Fin k))}
   rw [hsum] at this
   rwa [schur_dim_eq_hookFormula hl]
 
-/-- **Lemma 6.1(6), compatible branches**: on `(ℂ^q)^{⊗(m+1)}`, the full label `λ` and the
-label `ν` of the first `m` copies are compatible exactly when `λ` occurs and `ν = λ - e_i`
-for some row `i`. -/
-theorem schur_branch_compatible_iff (l : IrrepLabel (Equiv.Perm (Fin (m + 1))))
-    (n : IrrepLabel (Equiv.Perm (Fin m))) :
-    labelProj (copyPerm (Fin q) (m + 1)) l *
-        labelProj ((copyPerm (Fin q) (m + 1)).comp (firstCopies m)) n ≠ 0 ↔
-      labelProj (copyPerm (Fin q) (m + 1)) l ≠ 0 ∧
-        ∃ i, labelPart l = Function.update (labelPart n) i (labelPart n i + 1) :=
-  labelProj_mul_labelProj_firstCopies_ne_zero_iff _ l n
-
 /-- **Lemma 6.1(6), branch probabilities** (`05-replicas.tex`, equation
 `replicas:branch-probability`): for any operator `ρ` on `(ℂ^q)^{⊗(m+1)}` commuting with the
 copy permutations (for instance a permutation-invariant density matrix), on the branch
@@ -120,19 +113,5 @@ theorem schur_branch_probability {ρ : Matrix (Fin (m + 1) → Fin q) (Fin (m + 
     omega
   exact ⟨hi, trace_mul_labelProj_mul_labelProj_firstCopies _ hρ ⟨i, h⟩,
     dim_div_dim_eq h hrows hi, dim_div_dim_le h hrows hi⟩
-
-/-- **Lemma 6.1(6), star operator** (`05-replicas.tex`, equation `replicas:star-definition`):
-on the branch `ν = λ - e_i`, the normalized star operator `J = (1/k) ∑_{j<k} U((j k))` acts
-on `(ℂ^q)^{⊗k}`, `k = m + 1`, by `(λ_i - 1 - i)/k` (rows indexed from `0`). -/
-theorem schur_starOp_eigenvalue {l : IrrepLabel (Equiv.Perm (Fin (m + 1)))}
-    {n : IrrepLabel (Equiv.Perm (Fin m))} {i : ℕ}
-    (h : labelPart l = Function.update (labelPart n) i (labelPart n i + 1)) :
-    starOp (copyPerm (Fin q) (m + 1)) *
-        (labelProj (copyPerm (Fin q) (m + 1)) l *
-          labelProj ((copyPerm (Fin q) (m + 1)).comp (firstCopies m)) n) =
-      (((labelPart l i : ℂ) - 1 - i) / (m + 1 : ℕ)) •
-        (labelProj (copyPerm (Fin q) (m + 1)) l *
-          labelProj ((copyPerm (Fin q) (m + 1)).comp (firstCopies m)) n) :=
-  starOp_mul_branch _ h
 
 end TensorPower

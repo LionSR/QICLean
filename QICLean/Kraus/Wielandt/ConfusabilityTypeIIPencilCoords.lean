@@ -20,9 +20,9 @@ Constructs the canonical \(3 \times 6\) Type II Kronecker pencil \(L_1 \oplus L_
 
 * `Kraus.typeIIBase1` and `Kraus.typeIIBase2` — the canonical \(3 \times 6\) pencil blocks
   \(L_1 \oplus L_2 \oplus 0_{3 \times 1}\);
-* `Kraus.typeIISliceLin` and `Kraus.typeIISliceLin_inj` — the linear slice embedding sending
+* `Kraus.typeIISliceLin` — the linear slice embedding sending
   \((a \mid b \mid d) \in M_3(\mathbb{C})\) to \((u a \mid v a \mid u^2 b \mid u v b \mid v^2 b
-  \mid d) \in M_{3 \times 6}(\mathbb{C})\), injective for \((u, v) \neq (0, 0)\);
+  \mid d) \in M_{3 \times 6}(\mathbb{C})\);
 * `Kraus.exists_typeII_pair_of_three_dim_leftKernel` — every subspace \(K_L\) of dimension at
   least \(3\) of rank-\(3\) operators killed on the left by a rank-\(3\) idempotent \(Q'\) with
   pairwise \(\dim_{\mathbb{C}}(\ker C_1 \cap \ker C_2) \le 1\) contains a Type II pair with
@@ -40,7 +40,6 @@ These coordinate constructions support the \(D = 6\) Type II pencil obstruction;
 * `Kraus.typeIIBase2`
 * `Kraus.typeIISliceLin`
 * `Kraus.typeIISliceLin_apply`
-* `Kraus.typeIISliceLin_inj`
 * `Kraus.exists_typeII_pair_of_three_dim_leftKernel`
 * `Kraus.exists_typeII_adapted_basis`
 
@@ -108,35 +107,6 @@ lemma typeIISliceLin_apply (u v : ℂ) (M : Mat3) (i : Fin 3) (j : Fin 6) :
       else if j.val = 3 then u * v * M i 1
       else if j.val = 4 then v ^ 2 * M i 1
       else M i 2 := rfl
-
-/-- Injectivity of `typeIISliceLin u v` whenever \((u, v) \neq (0, 0)\). -/
-lemma typeIISliceLin_inj {u v : ℂ} (huv : u ≠ 0 ∨ v ≠ 0) :
-    Function.Injective (typeIISliceLin u v) := by
-  intro A B h
-  ext i j
-  fin_cases j
-  · rcases huv with hu | hv
-    · have h0 := congrFun (congrFun h i) 0
-      simp only [typeIISliceLin_apply] at h0
-      norm_num at h0
-      exact h0.resolve_right hu
-    · have h1 := congrFun (congrFun h i) 1
-      simp only [typeIISliceLin_apply] at h1
-      norm_num at h1
-      exact h1.resolve_right hv
-  · rcases huv with hu | hv
-    · have h2 := congrFun (congrFun h i) 2
-      simp only [typeIISliceLin_apply] at h2
-      norm_num at h2
-      exact h2.resolve_right hu
-    · have h4 := congrFun (congrFun h i) 4
-      simp only [typeIISliceLin_apply] at h4
-      norm_num at h4
-      exact h4.resolve_right hv
-  · have h5 := congrFun (congrFun h i) 5
-    simp only [typeIISliceLin_apply] at h5
-    norm_num at h5
-    exact h5
 
 /-! ### Existence of a Type II pair inside a \(3\)-dimensional left kernel -/
 
@@ -383,26 +353,18 @@ private lemma exists_typeII_columns {Q' C₁ C₂ : Mat6}
   have hP'C₁ : P' * C₁ = C₁ := by simp [P', sub_mul, hQ'C₁]
   have hP'C₂ : P' * C₂ = C₂ := by simp [P', sub_mul, hQ'C₂]
   have hranC₁ : LinearMap.range C₁.mulVecLin = LinearMap.range P'.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_eq
-      (by rintro _ ⟨v, rfl⟩; exact ⟨C₁ *ᵥ v, by
-            change P' *ᵥ (C₁ *ᵥ v) = C₁ *ᵥ v; rw [mulVec_mulVec, hP'C₁]⟩)
-      (by simp only [Matrix.finrank_range_mulVecLin, hC₁3, hP'3])
+    range_eq_of_mul_eq_self_of_rank_le hP'C₁ (hP'3.trans hC₁3.symm).le
   have hranC₂ : LinearMap.range C₂.mulVecLin = LinearMap.range P'.mulVecLin :=
-    Submodule.eq_of_le_of_finrank_eq
-      (by rintro _ ⟨v, rfl⟩; exact ⟨C₂ *ᵥ v, by
-            change P' *ᵥ (C₂ *ᵥ v) = C₂ *ᵥ v; rw [mulVec_mulVec, hP'C₂]⟩)
-      (by simp only [Matrix.finrank_range_mulVecLin, hC₂3, hP'3])
+    range_eq_of_mul_eq_self_of_rank_le hP'C₂ (hP'3.trans hC₂3.symm).le
   set K₁ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₁.mulVecLin
   set K₂ : Submodule ℂ (Fin 6 → ℂ) := LinearMap.ker C₂.mulVecLin
   set K₀ : Submodule ℂ (Fin 6 → ℂ) := K₁ ⊓ K₂
   have hK₁3 : Module.finrank ℂ K₁ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C₁.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker C₁
     change C₁.rank + Module.finrank ℂ K₁ = 6 at hrn
     omega
   have hK₂3 : Module.finrank ℂ K₂ = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker C₂.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker C₂
     change C₂.rank + Module.finrank ℂ K₂ = 6 at hrn
     omega
   have hKsup5 : Module.finrank ℂ (K₁ ⊔ K₂ : Submodule ℂ (Fin 6 → ℂ)) = 5 := by

@@ -9,11 +9,13 @@ public import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 public import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Order.SchwarzIsomorphism
 import QICLean.Algebra.StarSubalgebra.BlockForm
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support-corner fixed points for positive maps
@@ -30,11 +32,10 @@ algebra. Wolf states the result for a maximum-rank stationary point; the proof
 here works for every positive-semidefinite stationary point, and hence includes
 that source case.
 
-The multiplication proof follows the support-compression route of Wolf
-Corollary 6.6: compress `T` to the support of
-`ρ`, identify the displayed set with the fixed points of the compressed trace
-adjoint, apply the full-support Schwarz fixed-point algebra theorem, and extend
-the product back through the support isometry.
+Wolf compresses `T` to the support of `ρ` and applies the theorem for a map with a full-rank fixed
+point. The argument of that theorem applies directly in the corner: for a fixed point `Y`, the
+Schwarz inequality gives `Q T*(Y†Y) Q ≥ Y†Y`, and the difference vanishes since its trace against
+`ρ` is zero.
 
 ## Main declarations
 
@@ -67,126 +68,85 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 namespace IsPositiveMap
 
+/-- If `T ρ = ρ` and `ρ B` has trace zero for a positive semidefinite matrix `B`, then the support
+projection of `ρ` annihilates `B`. -/
+private theorem supportProj_mul_eq_zero {ρ B : Mat} (hρ : ρ.PosSemidef) (hB : B.PosSemidef)
+    (h : (ρ * B).trace = 0) : hρ.supportProj * B = 0 := by
+  change hρ.isHermitian.supportProj * B = 0
+  rw [← hρ.supportInv_mul_self, Matrix.mul_assoc, hρ.mul_eq_zero_of_trace_mul_eq_zero hB h,
+    Matrix.mul_zero]
+
+/-- The corner fixed-point equation is preserved by the conjugate transpose. -/
+private theorem stationaryCornerAdjointFixed_star {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
+    {ρ : Mat} (hρ : ρ.PosSemidef) {Y : Mat}
+    (hY : hρ.supportProj * Matrix.traceAdjointMap T Y * hρ.supportProj = Y) :
+    hρ.supportProj * Matrix.traceAdjointMap T Yᴴ * hρ.supportProj = Yᴴ := by
+  have h := congrArg conjTranspose hY
+  rwa [conjTranspose_mul, conjTranspose_mul, hρ.supportProj_isHermitian.eq, ← Matrix.mul_assoc,
+    ← hT.traceAdjointMap.map_conjTranspose] at h
+
 /-- Multiplication closure for the support-corner fixed points of the trace
 adjoint of a positive map whose trace adjoint is Schwarz. Trace preservation, which
 Wolf assumes, is not needed for this step.
 
-The proof is the support-compression route in Wolf Corollary 6.6: the
-compressed map has a positive-definite stationary point, so Wolf Theorem 6.12
-applies to its trace adjoint. Source: local Wolf TeX, lines 1423--1437. -/
+For a fixed point `Y`, the Schwarz inequality gives `Q T*(Y†Y) Q ≥ Y†Y`, and the difference has
+zero trace against `ρ`, so it vanishes; polarization gives the products of two fixed points.
+Source: Wolf Corollary 6.6; local Wolf TeX, lines 1423--1437. -/
 theorem stationaryCornerAdjointFixed_mul
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
     {Y₁ Y₂ : Mat}
-    (hY₁mem : hρ.supportProj * Y₁ * hρ.supportProj = Y₁)
-    (hY₂mem : hρ.supportProj * Y₂ * hρ.supportProj = Y₂)
     (hY₁fix : hρ.supportProj * Matrix.traceAdjointMap T Y₁ *
       hρ.supportProj = Y₁)
     (hY₂fix : hρ.supportProj * Matrix.traceAdjointMap T Y₂ *
       hρ.supportProj = Y₂) :
     hρ.supportProj * Matrix.traceAdjointMap T (Y₁ * Y₂) *
       hρ.supportProj = Y₁ * Y₂ := by
-  classical
-  let Q : Mat := hρ.supportProj
-  obtain ⟨n, V, hV, hVrange⟩ :=
-    (hρ.isOrthogonalProjection_supportProj).exists_range_isometry
-  let T' : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
-    stationarySupportCompression T V
-  let E : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
-    Matrix.traceAdjointMap T'
-  have hT'pos : IsPositiveMap T' :=
-    stationarySupportCompression_isPositiveMap hT V
-  have hEpos : IsPositiveMap E := hT'pos.traceAdjointMap
-  have hESchwarz : IsSchwarzMap E := by
-    simpa only [E, T'] using
-      hSchwarz.traceAdjointMap_stationarySupportCompression hT V hV
-  obtain ⟨σ, hσpd, hσfix⟩ :=
-    exists_posDef_fixedPoint_stationarySupportCompression
-      hρ hρfix V hV hVrange
-  have hσEfix : Matrix.traceAdjointMap E σ = σ := by
-    change Matrix.traceAdjointMap (Matrix.traceAdjointMap T') σ = σ
-    rw [Matrix.traceAdjointMap_traceAdjointMap]
-    simpa only [T'] using hσfix
-  have hEapply (X : Matrix (Fin n) (Fin n) ℂ) :
-      E X = Vᴴ * Matrix.traceAdjointMap T (V * X * Vᴴ) * V := by
-    change Matrix.traceAdjointMap T' X = _
-    rw [Matrix.traceAdjointMap_stationarySupportCompression]
-    rfl
-  have hexpand {Y : Mat} (hY : Q * Y * Q = Y) :
-      V * (Vᴴ * Y * V) * Vᴴ = Y := by
-    calc
-      V * (Vᴴ * Y * V) * Vᴴ = (V * Vᴴ) * Y * (V * Vᴴ) := by
-        simp only [Matrix.mul_assoc]
-      _ = Q * Y * Q := by rw [hVrange]
-      _ = Y := hY
-  have hcompressFixed {Y : Mat}
-      (hYmem : Q * Y * Q = Y)
-      (hYfix : Q * Matrix.traceAdjointMap T Y * Q = Y) :
-      E (Vᴴ * Y * V) = Vᴴ * Y * V := by
-    rw [hEapply]
-    rw [hexpand hYmem]
-    calc
-      Vᴴ * Matrix.traceAdjointMap T Y * V =
-          Vᴴ * (Q * Matrix.traceAdjointMap T Y * Q) * V := by
-        rw [show Q = V * Vᴴ by simpa only [Q] using hVrange.symm]
-        calc
-          Vᴴ * Matrix.traceAdjointMap T Y * V =
-              (Vᴴ * V) * Vᴴ * Matrix.traceAdjointMap T Y * V * (Vᴴ * V) := by
-            rw [hV]
-            simp
-          _ = Vᴴ * ((V * Vᴴ) * Matrix.traceAdjointMap T Y * (V * Vᴴ)) * V := by
-            simp only [Matrix.mul_assoc]
-      _ = Vᴴ * Y * V := by rw [hYfix]
-  let X₁ : Matrix (Fin n) (Fin n) ℂ := Vᴴ * Y₁ * V
-  let X₂ : Matrix (Fin n) (Fin n) ℂ := Vᴴ * Y₂ * V
-  have hX₁fix : E X₁ = X₁ := by
-    simpa only [X₁] using hcompressFixed hY₁mem hY₁fix
-  have hX₂fix : E X₂ = X₂ := by
-    simpa only [X₂] using hcompressFixed hY₂mem hY₂fix
-  have hX₁₂fix : E (X₁ * X₂) = X₁ * X₂ :=
-    SchwarzMap.mul_mem_fixedPoints E hEpos hESchwarz hσpd hσEfix hX₁fix hX₂fix
-  have hQidem : Q * Q = Q := by
-    simpa only [Q] using (hρ.isOrthogonalProjection_supportProj).2
-  have hQY₁ : Q * Y₁ = Y₁ := by
-    conv_lhs => rw [← hY₁mem]
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hQidem]
-    exact hY₁mem
-  have hY₂Q : Y₂ * Q = Y₂ := by
-    conv_lhs => rw [← hY₂mem]
-    rw [Matrix.mul_assoc, hQidem]
-    exact hY₂mem
-  have hY₁Q : Y₁ * Q = Y₁ := by
-    conv_lhs => rw [← hY₁mem]
-    rw [Matrix.mul_assoc, hQidem]
-    exact hY₁mem
-  have hmulExpand : V * (X₁ * X₂) * Vᴴ = Y₁ * Y₂ := by
-    dsimp only [X₁, X₂]
-    calc
-      V * ((Vᴴ * Y₁ * V) * (Vᴴ * Y₂ * V)) * Vᴴ =
-          (V * Vᴴ) * Y₁ * (V * Vᴴ) * Y₂ * (V * Vᴴ) := by
-        simp only [Matrix.mul_assoc]
-      _ = Q * Y₁ * Q * Y₂ * Q := by rw [hVrange]
-      _ = Y₁ * Y₂ := by
-        calc
-          Q * Y₁ * Q * Y₂ * Q = (Q * Y₁) * Q * (Y₂ * Q) := by
-            simp only [Matrix.mul_assoc]
-          _ = Y₁ * Y₂ := by rw [hQY₁, hY₁Q, hY₂Q]
-  calc
-    Q * Matrix.traceAdjointMap T (Y₁ * Y₂) * Q =
-        (V * Vᴴ) * Matrix.traceAdjointMap T
-          (V * (X₁ * X₂) * Vᴴ) * (V * Vᴴ) := by
-      rw [hVrange, hmulExpand]
-    _ = V * (Vᴴ * Matrix.traceAdjointMap T
-          (V * (X₁ * X₂) * Vᴴ) * V) * Vᴴ := by
-      simp only [Matrix.mul_assoc]
-    _ = V * E (X₁ * X₂) * Vᴴ := by rw [hEapply]
-    _ = V * (X₁ * X₂) * Vᴴ := by rw [hX₁₂fix]
-    _ = Y₁ * Y₂ := hmulExpand
+  set Q := hρ.supportProj with hQdef
+  have hQ : IsOrthogonalProjection Q := hρ.isOrthogonalProjection_supportProj
+  set E := Matrix.traceAdjointMap T
+  let L : Mat →ₗ[ℂ] Mat :=
+    LinearMap.mulLeft ℂ Q ∘ₗ LinearMap.mulRight ℂ Q ∘ₗ E - LinearMap.id
+  have hL (Y : Mat) : L Y = Q * E Y * Q - Y := by simp [L, Matrix.mul_assoc]
+  have hsq (Y : Mat) (hY : L Y = 0) : L (star Y * Y) = 0 := by
+    rw [hL, sub_eq_zero] at hY
+    have hYY : star Y * Y = Q * (E Y)ᴴ * Q * E Y * Q := by
+      conv_lhs => rw [← hY]
+      simp only [star_eq_conjTranspose, conjTranspose_mul, hQ.1.eq]
+      simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Q Q, hQ.2]
+    have hG : L (star Y * Y) = Qᴴ * (E (Yᴴ * Y) - E Yᴴ * E Y) * Q +
+        ((1 - Q) * E Y * Q)ᴴ * ((1 - Q) * E Y * Q) := by
+      have hP : (1 - Q) * ((1 - Q) * (E Y * Q)) = (1 - Q) * (E Y * Q) := by
+        rw [← Matrix.mul_assoc, hQ.one_sub.2]
+      rw [hL]
+      nth_rw 2 [hYY]
+      rw [star_eq_conjTranspose, conjTranspose_mul, conjTranspose_mul, hQ.one_sub.1.eq, hQ.1.eq,
+        hT.traceAdjointMap.map_conjTranspose]
+      simp only [Matrix.mul_assoc, hP]
+      noncomm_ring
+    have hpos : (L (star Y * Y)).PosSemidef := by
+      rw [hG]
+      exact ((hSchwarz Y).conjTranspose_mul_mul_same Q).add (posSemidef_conjTranspose_mul_self _)
+    have htr : (ρ * L (star Y * Y)).trace = 0 := by
+      rw [hL, Matrix.mul_sub, trace_sub, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+        hρ.mul_supportProj_self, trace_mul_comm, ← Matrix.mul_assoc, hρ.supportProj_mul_self,
+        trace_mul_comm, Matrix.trace_traceAdjointMap_mul, hρfix, trace_mul_comm, sub_self]
+    have hQL : Q * L (star Y * Y) = L (star Y * Y) := by
+      rw [hL, hYY]
+      simp only [Matrix.mul_sub, ← Matrix.mul_assoc, hQ.2]
+    rw [← hQL]
+    exact supportProj_mul_eq_zero hρ hpos htr
+  have h₁ : L (star Y₁) = 0 := by
+    rw [hL, sub_eq_zero]
+    exact stationaryCornerAdjointFixed_star hT hρ hY₁fix
+  have h₂ : L Y₂ = 0 := by rw [hL, hY₂fix, sub_self]
+  have h := L.map_star_mul_eq_zero (hsq _ h₁) (hsq _ h₂) (hsq _ (by rw [map_add, h₁, h₂, add_zero]))
+    (hsq _ (by rw [map_add, map_smul, h₁, h₂, smul_zero, add_zero]))
+  rwa [star_star, hL, sub_eq_zero] at h
 
 /-- The support projection is the unit of the support-corner adjoint fixed
-points. This is unitality of the trace adjoint after stationary-support
-compression. -/
+points: `T*(1 - Q)` has zero trace against `ρ`, so `Q T*(1 - Q) = 0`. -/
 theorem stationaryCornerAdjointFixed_one
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (hTP : IsTracePreservingMap T)
@@ -194,36 +154,14 @@ theorem stationaryCornerAdjointFixed_one
     hρ.supportProj *
         Matrix.traceAdjointMap T (hρ.supportProj) *
       hρ.supportProj = hρ.supportProj := by
-  classical
-  let Q : Mat := hρ.supportProj
-  obtain ⟨n, V, hV, hVrange⟩ :=
-    (hρ.isOrthogonalProjection_supportProj).exists_range_isometry
-  let T' : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
-    stationarySupportCompression T V
-  have hT'tp : IsTracePreservingMap T' :=
-    stationarySupportCompression_isTracePreservingMap
-      hT hTP hρ hρfix V hV hVrange
-  have hEone : Matrix.traceAdjointMap T' (1 : Matrix (Fin n) (Fin n) ℂ) = 1 :=
-    isTracePreservingMap_iff_traceAdjointMap_one.mp hT'tp
-  have hEapply :
-      Matrix.traceAdjointMap T' (1 : Matrix (Fin n) (Fin n) ℂ) =
-        Vᴴ * Matrix.traceAdjointMap T
-          (V * (1 : Matrix (Fin n) (Fin n) ℂ) * Vᴴ) * V := by
-    rw [Matrix.traceAdjointMap_stationarySupportCompression]
-    rfl
-  change hρ.supportProj *
-      Matrix.traceAdjointMap T (hρ.supportProj) *
-    hρ.supportProj = hρ.supportProj
-  rw [← hVrange]
-  calc
-    (V * Vᴴ) * Matrix.traceAdjointMap T (V * Vᴴ) * (V * Vᴴ) =
-        V * (Vᴴ * Matrix.traceAdjointMap T
-          (V * (1 : Matrix (Fin n) (Fin n) ℂ) * Vᴴ) * V) * Vᴴ := by
-      simp [Matrix.mul_assoc]
-    _ = V * Matrix.traceAdjointMap T'
-          (1 : Matrix (Fin n) (Fin n) ℂ) * Vᴴ := by rw [hEapply]
-    _ = V * (1 : Matrix (Fin n) (Fin n) ℂ) * Vᴴ := by rw [hEone]
-    _ = V * Vᴴ := by rw [Matrix.mul_one]
+  have hQ := hρ.isOrthogonalProjection_supportProj
+  have h := supportProj_mul_eq_zero hρ
+    (hT.traceAdjointMap _ (isOrthogonalProjection_posSemidef hQ.one_sub)) (by
+      rw [trace_mul_comm, Matrix.trace_traceAdjointMap_mul, hρfix, Matrix.sub_mul, Matrix.one_mul,
+        hρ.supportProj_mul_self, sub_self, trace_zero])
+  rw [map_sub, isTracePreservingMap_iff_traceAdjointMap_one.mp hTP, Matrix.mul_sub, Matrix.mul_one,
+    sub_eq_zero] at h
+  rw [← h, hQ.2]
 
 /-- **Wolf Corollary 6.6, Equation (6.61).**
 
@@ -233,7 +171,7 @@ Let `T` be positive and trace preserving, with Schwarz trace adjoint, and let
 `{Y ∈ Q M_D(ℂ) Q | Q T*(Y) Q = Y}` is a star-subalgebra of the corner
 algebra `Q M_D(ℂ) Q`.
 
-Wolf chooses `ρ` of maximum rank. The support-compression proof only uses that
+Wolf chooses `ρ` of maximum rank. The proof only uses that
 `ρ` is positive semidefinite and stationary, so this statement strengthens the
 choice of support while retaining exactly the source hypotheses on `T`. No
 complete positivity or Kraus representation is assumed. -/
@@ -242,64 +180,17 @@ noncomputable def stationaryCornerAdjointFixedPointsStarSubalgebra
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ) :
-    letI hQ : IsIdempotentElem (hρ.supportProj) :=
-      (hρ.isOrthogonalProjection_supportProj).2
-    letI : Semiring hQ.Corner := instSemiringCorner _ hQ
-    letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
-    letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (hρ.isOrthogonalProjection_supportProj).1.eq
-    letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (hρ.isOrthogonalProjection_supportProj).1.eq
-    letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-      (hρ.isOrthogonalProjection_supportProj).1.eq
-    StarSubalgebra ℂ hQ.Corner :=
-  letI hQ : IsIdempotentElem (hρ.supportProj) :=
-    (hρ.isOrthogonalProjection_supportProj).2
-  letI : Semiring hQ.Corner := instSemiringCorner _ hQ
-  letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
-  letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-    (hρ.isOrthogonalProjection_supportProj).1.eq
-  letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-    (hρ.isOrthogonalProjection_supportProj).1.eq
-  letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-    (hρ.isOrthogonalProjection_supportProj).1.eq
-  let Q : Mat := hρ.supportProj
-  have hQherm : Qᴴ = Q :=
-    (hρ.isOrthogonalProjection_supportProj).1.eq
-  { carrier := {Y : hQ.Corner |
-      Q * Matrix.traceAdjointMap T Y.val * Q = Y.val}
-    zero_mem' := by
-      change Q * Matrix.traceAdjointMap T (0 : Mat) * Q = (0 : Mat)
-      simp
-    add_mem' := by
-      intro X Y hX hY
-      change Q * Matrix.traceAdjointMap T (X.val + Y.val) * Q = X.val + Y.val
-      rw [map_add, Matrix.mul_add, Matrix.add_mul, hX, hY]
-    one_mem' := by
-      change Q * Matrix.traceAdjointMap T Q * Q = Q
-      exact stationaryCornerAdjointFixed_one hT hTP hρ hρfix
-    mul_mem' := by
-      intro X Y hX hY
-      change Q * Matrix.traceAdjointMap T (X.val * Y.val) * Q = X.val * Y.val
-      have hXmem : Q * X.val * Q = X.val := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp X.property
-        rw [Matrix.mul_assoc, hR, hL]
-      have hYmem : Q * Y.val * Q = Y.val := by
-        obtain ⟨hL, hR⟩ := (Subsemigroup.mem_corner_iff hQ).mp Y.property
-        rw [Matrix.mul_assoc, hR, hL]
-      exact stationaryCornerAdjointFixed_mul
-        hT hSchwarz hρ hρfix hXmem hYmem hX hY
-    algebraMap_mem' := by
-      intro c
-      change Q * Matrix.traceAdjointMap T (c • Q) * Q = c • Q
-      rw [map_smul, Matrix.mul_smul, Matrix.smul_mul,
-        stationaryCornerAdjointFixed_one hT hTP hρ hρfix]
-    star_mem' := by
-      intro X hX
-      change Q * Matrix.traceAdjointMap T X.valᴴ * Q = X.valᴴ
-      rw [hT.traceAdjointMap.map_conjTranspose]
-      have h := congrArg Matrix.conjTranspose hX
-      simpa [Matrix.conjTranspose_mul, hQherm, Matrix.mul_assoc] using h }
+    StarSubalgebra ℂ hρ.SupportCorner where
+  carrier := {Y | hρ.supportProj * Matrix.traceAdjointMap T Y.val * hρ.supportProj = Y.val}
+  mul_mem' := stationaryCornerAdjointFixed_mul hT hSchwarz hρ hρfix
+  add_mem' {X Y} hX hY := by
+    change _ * Matrix.traceAdjointMap T (X.val + Y.val) * _ = X.val + Y.val
+    rw [map_add, Matrix.mul_add, Matrix.add_mul, hX, hY]
+  algebraMap_mem' c := by
+    change _ * Matrix.traceAdjointMap T (c • hρ.supportProj) * _ = c • hρ.supportProj
+    rw [map_smul, Matrix.mul_smul, Matrix.smul_mul,
+      stationaryCornerAdjointFixed_one hT hTP hρ hρfix]
+  star_mem' := by exact stationaryCornerAdjointFixed_star hT hρ
 
 /-- Membership in the source-general corner fixed-point star-algebra is exactly
 the displayed condition `Q T*(Y) Q = Y` of Wolf Equation (6.61). -/
@@ -307,22 +198,9 @@ the displayed condition `Q T*(Y) Q = Y` of Wolf Equation (6.61). -/
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
-    {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
-    (hQ : IsIdempotentElem (hρ.supportProj) :=
-      (hρ.isOrthogonalProjection_supportProj).2)
-    (Y : hQ.Corner) :
-    letI : Semiring hQ.Corner := instSemiringCorner _ hQ
-    letI : Algebra ℂ hQ.Corner := MatrixCorner.instAlgebraComplexCorner hQ
-    letI : Star hQ.Corner := MatrixCorner.cornerStar hQ
-      (hρ.isOrthogonalProjection_supportProj).1.eq
-    letI : StarRing hQ.Corner := MatrixCorner.cornerStarRing hQ
-      (hρ.isOrthogonalProjection_supportProj).1.eq
-    letI : StarModule ℂ hQ.Corner := MatrixCorner.cornerStarModuleComplex hQ
-      (hρ.isOrthogonalProjection_supportProj).1.eq
-    Y ∈ stationaryCornerAdjointFixedPointsStarSubalgebra
-      hT hTP hSchwarz hρ hρfix ↔
-      hρ.supportProj * Matrix.traceAdjointMap T Y.val *
-        hρ.supportProj = Y.val :=
+    {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ) (Y : hρ.SupportCorner) :
+    Y ∈ stationaryCornerAdjointFixedPointsStarSubalgebra hT hTP hSchwarz hρ hρfix ↔
+      hρ.supportProj * Matrix.traceAdjointMap T Y.val * hρ.supportProj = Y.val :=
   Iff.rfl
 
 /-- **Block form of the support-corner adjoint fixed points.** Let `T` be a
@@ -359,113 +237,60 @@ theorem stationaryCornerAdjointFixedPoints_blockDiagonal_iff
               (Matrix.blockDiagonal' fun k =>
                 (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * Wᴴ := by
   classical
-  let Q : Mat := hρ.supportProj
   obtain ⟨r, V, hV, hVrange⟩ :=
     (hρ.isOrthogonalProjection_supportProj).exists_range_isometry
-  let T' : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ :=
-    stationarySupportCompression T V
-  let E : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin r) (Fin r) ℂ :=
-    Matrix.traceAdjointMap T'
-  have hT'pos : IsPositiveMap T' := stationarySupportCompression_isPositiveMap hT V
-  have hT'tp : IsTracePreservingMap T' :=
-    stationarySupportCompression_isTracePreservingMap hT hTP hρ hρfix V hV hVrange
-  have hEpos : IsPositiveMap E := hT'pos.traceAdjointMap
-  have hEone : E 1 = 1 := isTracePreservingMap_iff_traceAdjointMap_one.mp hT'tp
-  have hESchwarz : IsSchwarzMap E := by
-    simpa only [E, T'] using
-      hSchwarz.traceAdjointMap_stationarySupportCompression hT V hV
-  obtain ⟨σ, hσpd, hσfix⟩ :=
-    exists_posDef_fixedPoint_stationarySupportCompression hρ hρfix V hV hVrange
-  have hσEfix : Matrix.traceAdjointMap E σ = σ := by
-    change Matrix.traceAdjointMap (Matrix.traceAdjointMap T') σ = σ
-    rw [Matrix.traceAdjointMap_traceAdjointMap]
-    simpa only [T'] using hσfix
-  have hEapply (X : Matrix (Fin r) (Fin r) ℂ) :
-      E X = Vᴴ * Matrix.traceAdjointMap T (V * X * Vᴴ) * V := by
-    change Matrix.traceAdjointMap T' X = _
-    rw [Matrix.traceAdjointMap_stationarySupportCompression]
-    rfl
-  obtain ⟨n, dims, mult, e, U, hUmem, hdims, hmult, hUiff⟩ :=
-    (SchwarzMap.fixedPointsStarSubalgebra E hEpos hEone hESchwarz hσpd
-      hσEfix).exists_unitary_conj_blockDiagonal_iff
+  -- The fixed points in the coordinates of the support form a star-subalgebra of `M_r(ℂ)`.
+  let A : StarSubalgebra ℂ (Matrix (Fin r) (Fin r) ℂ) :=
+    { carrier := {X | hρ.supportProj * Matrix.traceAdjointMap T (V * X * Vᴴ) *
+        hρ.supportProj = V * X * Vᴴ}
+      mul_mem' {X Y} hX hY := by
+        have h := stationaryCornerAdjointFixed_mul hT hSchwarz hρ hρfix hX hY
+        rwa [show V * X * Vᴴ * (V * Y * Vᴴ) = V * (X * (Vᴴ * V) * Y) * Vᴴ by
+          simp only [Matrix.mul_assoc], hV, Matrix.mul_one] at h
+      add_mem' {X Y} hX hY := by
+        change _ * Matrix.traceAdjointMap T (V * (X + Y) * Vᴴ) * _ = V * (X + Y) * Vᴴ
+        rw [Matrix.mul_add, Matrix.add_mul, map_add, Matrix.mul_add, Matrix.add_mul, hX, hY]
+      algebraMap_mem' c := by
+        change _ * Matrix.traceAdjointMap T (V * algebraMap ℂ _ c * Vᴴ) * _ =
+          V * algebraMap ℂ _ c * Vᴴ
+        rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
+          hVrange, map_smul, Matrix.mul_smul, Matrix.smul_mul,
+          stationaryCornerAdjointFixed_one hT hTP hρ hρfix]
+      star_mem' {X} hX := by
+        have h := stationaryCornerAdjointFixed_star hT hρ hX
+        rwa [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
+          ← Matrix.mul_assoc] at h }
+  obtain ⟨n, dims, mult, e, U, hUmem, hdims, hmult, hU⟩ := A.exists_unitary_conj_blockDiagonal_iff
   have hU1 : star U * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hUmem
   have hU2 : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hUmem
-  let W : Matrix (Fin D) (Fin r) ℂ := V * U
-  have hWH : Wᴴ = star U * Vᴴ := by
-    rw [Matrix.conjTranspose_mul, Matrix.star_eq_conjTranspose]
-  have hWtW : Wᴴ * W = 1 := by
-    rw [hWH]
-    calc star U * Vᴴ * (V * U) = star U * (Vᴴ * V) * U := by simp only [Matrix.mul_assoc]
-      _ = star U * U := by rw [hV, Matrix.mul_one]
-      _ = 1 := hU1
-  have hWWt : W * Wᴴ = Q := by
-    rw [hWH]
-    calc V * U * (star U * Vᴴ) = V * (U * star U) * Vᴴ := by simp only [Matrix.mul_assoc]
-      _ = V * Vᴴ := by rw [hU2, Matrix.mul_one]
-      _ = Q := hVrange
-  have hrD : r ≤ D := by
-    have hinj : Function.Injective (Matrix.mulVecLin V) := by
-      intro x y hxy
-      have h1 : (Vᴴ * V).mulVec x = (Vᴴ * V).mulVec y := by
-        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-        exact congrArg _ hxy
-      simpa [hV] using h1
-    simpa using LinearMap.finrank_le_finrank_of_injective hinj
-  refine ⟨r, n, dims, mult, e, W, hrD, hWtW, hWWt, hdims, hmult, fun Y => ?_⟩
-  constructor
-  · rintro ⟨hYmem, hYfix⟩
-    let X : Matrix (Fin r) (Fin r) ℂ := Vᴴ * Y * V
-    have hVXV : V * X * Vᴴ = Y := by
-      calc V * (Vᴴ * Y * V) * Vᴴ = (V * Vᴴ) * Y * (V * Vᴴ) := by simp only [Matrix.mul_assoc]
-        _ = Q * Y * Q := by rw [hVrange]
-        _ = Y := hYmem
-    have hXfix : E X = X := by
-      rw [hEapply, hVXV]
-      calc Vᴴ * Matrix.traceAdjointMap T Y * V
-          = (Vᴴ * V) * Vᴴ * Matrix.traceAdjointMap T Y * V * (Vᴴ * V) := by
-            rw [hV]; simp
-        _ = Vᴴ * ((V * Vᴴ) * Matrix.traceAdjointMap T Y * (V * Vᴴ)) * V := by
-            simp only [Matrix.mul_assoc]
-        _ = Vᴴ * (Q * Matrix.traceAdjointMap T Y * Q) * V := by rw [hVrange]
-        _ = Vᴴ * Y * V := by rw [hYfix]
-    obtain ⟨B, hB⟩ := (hUiff X).mp hXfix
-    refine ⟨B, ?_⟩
-    have hXeq : X = U * Matrix.reindex e e
-        (Matrix.blockDiagonal' fun k =>
-          (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * star U := by
-      calc X = (U * star U) * X * (U * star U) := by rw [hU2]; simp
-        _ = U * (star U * X * U) * star U := by simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hB]
-    calc Y = V * X * Vᴴ := hVXV.symm
-      _ = W * Matrix.reindex e e
-            (Matrix.blockDiagonal' fun k =>
-              (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k) * Wᴴ := by
-          rw [hXeq, hWH]; simp only [W, Matrix.mul_assoc]
-  · rintro ⟨B, hYeq⟩
-    let Dblock : Matrix (Fin r) (Fin r) ℂ := Matrix.reindex e e
-      (Matrix.blockDiagonal' fun k =>
-        (1 : Matrix (Fin (mult k)) (Fin (mult k)) ℂ) ⊗ₖ B k)
-    let X : Matrix (Fin r) (Fin r) ℂ := U * Dblock * star U
-    have hXBd : star U * X * U = Dblock := by
-      calc star U * (U * Dblock * star U) * U
-          = (star U * U) * Dblock * (star U * U) := by simp only [Matrix.mul_assoc]
-        _ = Dblock := by rw [hU1]; simp
-    have hXfix : E X = X := (hUiff X).mpr ⟨B, hXBd⟩
-    have hYX : Y = V * X * Vᴴ := by
-      rw [hYeq, hWH]; simp only [W, X, Dblock, Matrix.mul_assoc]
-    have hYmem : Q * Y * Q = Y := by
-      rw [hYX, show Q = V * Vᴴ from hVrange.symm]
-      calc (V * Vᴴ) * (V * X * Vᴴ) * (V * Vᴴ)
-          = V * (Vᴴ * V) * X * (Vᴴ * V) * Vᴴ := by simp only [Matrix.mul_assoc]
-        _ = V * X * Vᴴ := by rw [hV]; simp
-    refine ⟨hYmem, ?_⟩
-    calc Q * Matrix.traceAdjointMap T Y * Q
-        = (V * Vᴴ) * Matrix.traceAdjointMap T (V * X * Vᴴ) * (V * Vᴴ) := by
-          rw [show Q = V * Vᴴ from hVrange.symm, hYX]
-      _ = V * (Vᴴ * Matrix.traceAdjointMap T (V * X * Vᴴ) * V) * Vᴴ := by
-          simp only [Matrix.mul_assoc]
-      _ = V * E X * Vᴴ := by rw [hEapply]
-      _ = V * X * Vᴴ := by rw [hXfix]
-      _ = Y := hYX.symm
+  have hWtW : (V * U)ᴴ * (V * U) = 1 := by
+    rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul]
+    exact hU1
+  have hmem (X : Matrix (Fin r) (Fin r) ℂ) : X ∈ A ↔ hρ.supportProj *
+      Matrix.traceAdjointMap T (V * X * Vᴴ) * hρ.supportProj = V * X * Vᴴ := Iff.rfl
+  refine ⟨r, n, dims, mult, e, V * U, by simpa using IsIsometry.card_le V hV, hWtW, ?_, hdims,
+    hmult, fun Y => ?_⟩
+  · rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc U, ← star_eq_conjTranspose U, hU2,
+      Matrix.one_mul, hVrange]
+  · have hconj (M : Matrix (Fin r) (Fin r) ℂ) :
+        V * U * M * (V * U)ᴴ = V * (U * M * star U) * Vᴴ := by
+      simp only [conjTranspose_mul, star_eq_conjTranspose, Matrix.mul_assoc]
+    constructor
+    · rintro ⟨hYQ, hY⟩
+      have hYV : V * (Vᴴ * Y * V) * Vᴴ = Y := by
+        conv_rhs => rw [← hYQ, ← hVrange]
+        simp only [Matrix.mul_assoc]
+      obtain ⟨B, hB⟩ := (hU _).1 ((hmem (Vᴴ * Y * V)).2 (by rw [hYV, hY]))
+      refine ⟨B, ?_⟩
+      rw [← hB, hconj, show U * (star U * (Vᴴ * Y * V) * U) * star U =
+        (U * star U) * (Vᴴ * Y * V) * (U * star U) by simp only [Matrix.mul_assoc], hU2,
+        Matrix.one_mul, Matrix.mul_one, hYV]
+    · rintro ⟨B, rfl⟩
+      rw [hconj]
+      refine ⟨?_, (hmem _).1 ((hU _).2 ⟨B, ?_⟩)⟩
+      · rw [← hVrange]
+        simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
+      · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hU1, Matrix.one_mul, Matrix.mul_assoc, hU1,
+          Matrix.mul_one]
 
 end IsPositiveMap

@@ -574,28 +574,6 @@ theorem distillableEntanglement_eq_zero_of_uniformBellOverlapCap
   distillableEntanglement_eq_zero_iff.mpr fun _ hr ↦
     not_isAchievableDistillationRate_of_uniformBellOverlapCap hP_tp hP_sep hρ_tr hc hcap hr
 
-/-- Convenience corollary for any protocol class contained in `IsSeparableTPChannel`. -/
-theorem distillableEntanglement_eq_zero_of_classLe_isSeparableTPChannel
-    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    {P : BipartiteProtocolClass}
-    (hP : ClassLe P IsSeparableTPChannel)
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1)
-    {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
-    distillableEntanglement P ρ = 0 :=
-  distillableEntanglement_eq_zero_of_uniformBellOverlapCap
-    (isTracePreservingClass_isSeparableTPChannel.of_classLe hP)
-    (isContainedInSeparable_isSeparableTPChannel.of_classLe hP)
-    hρ_tr hc hcap
-
-/-- Specialization of the uniform Bell-overlap-cap criterion to finite-round bipartite LOCC. -/
-theorem distillableEntanglement_isBipartiteFiniteRoundLOCC_eq_zero_of_uniformBellOverlapCap
-    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1)
-    {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
-    distillableEntanglement IsBipartiteFiniteRoundLOCC ρ = 0 :=
-  distillableEntanglement_eq_zero_of_classLe_isSeparableTPChannel
-    classLe_isBipartiteFiniteRoundLOCC_isSeparableTPChannel hρ_tr hc hcap
-
 /-- Continuity of the linear map of any `SeparableOperation` on finite-dimensional matrices. -/
 private theorem continuous_separableOperation_map {A B Aout Bout : Type}
     [Fintype A] [Fintype B]

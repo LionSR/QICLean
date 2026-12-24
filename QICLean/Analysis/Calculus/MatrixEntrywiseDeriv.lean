@@ -16,6 +16,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import QICLean.Init.EmptyIndex
+public import Mathlib.LinearAlgebra.Complex.Module
 import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -138,7 +139,7 @@ theorem hasDerivAt_entries_of_eventually_eq_mul {κ : Type*}
   rw [this]
   exact (hdiff i j).hasDerivAt
 
-open scoped Matrix.Norms.L2Operator in
+open scoped Matrix.Norms.L2Operator ComplexStarModule in
 /-- The derivative at the identity of a differentiable family of unitarily inner
 matrix actions is the commutator with a Hermitian generator, multiplied by `i`.
 No regularity of the unitary witnesses is assumed. -/
@@ -187,27 +188,15 @@ theorem exists_hermitian_generator_of_differentiable_innerAction
     simp only [Matrix.conjTranspose_conjTranspose, hδ, Matrix.conjTranspose_sub,
       Matrix.conjTranspose_mul] at h
     linear_combination (norm := noncomm_ring) h
-  let H : Matrix (Fin D) (Fin D) ℂ := (-Complex.I / 2) • (Z - Zᴴ)
-  have hH : H.IsHermitian := by
-    change Hᴴ = H
-    simp only [H, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
-      Matrix.conjTranspose_conjTranspose]
-    rw [show Zᴴ - Z = -(Z - Zᴴ) from (neg_sub _ _).symm, smul_neg]
-    simp [neg_div]
-  refine ⟨H, hH, fun M => (hα M).hasDerivAt.congr_deriv ?_⟩
+  have hZ : Z = ℜ Z + Complex.I • ℑ Z := (realPart_add_I_smul_imaginaryPart Z).symm
+  refine ⟨ℑ Z, (ℑ Z).property, fun M => (hα M).hasDerivAt.congr_deriv ?_⟩
+  have h : (ℜ Z : Matrix (Fin D) (Fin D) ℂ) * M = M * ℜ Z := by
+    rw [realPart_apply_coe, Matrix.smul_mul, Matrix.mul_smul]
+    exact congrArg _ (hcenter M)
   change δ M = _
   rw [hδ]
-  have h := hcenter M
-  dsimp [H]
-  simp only [Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, smul_smul]
-  have hscalar : Complex.I * (-Complex.I / 2) = (1 / 2 : ℂ) := by
-    norm_num [div_eq_mul_inv, ← mul_assoc]
-  rw [hscalar]
-  apply (smul_right_injective _ (by norm_num : (2 : ℂ) ≠ 0)).eq_iff.mp
-  simp only [smul_smul, show (2 : ℂ) * (1 / 2) = 1 by norm_num, one_smul,
-    Matrix.sub_mul, Matrix.mul_sub]
-  change (2 : ℂ) • (Z * M - M * Z) = _
-  simp only [smul_sub, two_smul]
-  linear_combination (norm := noncomm_ring) h
+  nth_rw 1 2 [hZ]
+  rw [Matrix.add_mul, Matrix.mul_add, h, Matrix.smul_mul, Matrix.mul_smul, smul_sub]
+  abel
 
 end Matrix

@@ -7,8 +7,8 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Channel.Semigroup.Primitivity.Helpers
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
@@ -32,8 +32,8 @@ Chapter 7, Proposition 7.5, lines 279--280.
 
 @[expose] public section
 
-open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal TNOperatorSpace
-open Matrix Finset NormedSpace
+open scoped Matrix Matrix.Norms.Operator
+open Matrix
 
 noncomputable section
 
@@ -41,14 +41,11 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-/-- The generator commutes with each member of its exponential semigroup. -/
-theorem generator_comm_expSemigroup
-    (L : Mat →ₗ[ℂ] Mat) (t : ℝ) :
-    Commute L (expSemigroup L t) := by
-  rw [Commute]
-  apply endEquiv.injective
-  rw [map_mul, map_mul, expSemigroup_toCLM]
-  exact (expSemigroupCLM_mul_generator_comm (endEquiv L) t).symm
+/-- A common eigenvector of `L` and `exp(tL)` relates the two eigenvalues by the exponential. -/
+private theorem exp_eq_of_apply_eq_smul {L : Mat →ₗ[ℂ] Mat} {t : ℝ} {μ ν : ℂ} {Y : Mat}
+    (hY : Y ≠ 0) (hLY : L Y = μ • Y) (hEY : expSemigroup L t Y = ν • Y) :
+    Complex.exp ((t : ℂ) * μ) = ν :=
+  smul_left_injective ℂ hY ((expSemigroup_apply_eigenvector L Y μ hLY t).symm.trans hEY)
 
 /-- **Reverse spectral mapping for eigenvalues.** Every eigenvalue `λ` of
 `exp(tL)` is `exp(tμ)` for an eigenvalue `μ` of the generator `L`.
@@ -62,59 +59,12 @@ theorem exists_generator_eigenvalue_of_expSemigroup_hasEigenvalue
     ∃ μ : ℂ, Module.End.HasEigenvalue L μ ∧
       Complex.exp ((t : ℂ) * μ) = ν := by
   obtain ⟨X, hX⟩ := hν.exists_hasEigenvector
-  have hEX : expSemigroup L t X = ν • X :=
-    Module.End.mem_eigenspace_iff.mp hX.1
-  let q : Module.End ℂ Mat := expSemigroup L t - ν • 1
-  have hqX : q X = 0 := by
-    simp [q, hEX]
-  have hLq : Commute L q := by
-    exact (generator_comm_expSemigroup L t).sub_right
-      ((Commute.one_right L).smul_right ν)
   obtain ⟨μ, Y, hY_ne, hqY, hLY⟩ :=
-    Module.End.exists_eigenvector_mem_ker_of_commute L q hLq hX.2 hqX
-  have hEY : expSemigroup L t Y = ν • Y := by
-    apply sub_eq_zero.mp
-    simpa [q] using hqY
-  have hExpY := expSemigroup_apply_eigenvector L Y μ hLY t
-  have hscalar : Complex.exp ((t : ℂ) * μ) = ν := by
-    have hsmul : (Complex.exp ((t : ℂ) * μ) - ν) • Y = 0 := by
-      rw [sub_smul, ← hExpY, hEY, sub_self]
-    exact sub_eq_zero.mp ((smul_eq_zero.mp hsmul).resolve_right hY_ne)
-  exact ⟨μ, hasEigenvalue_of_eigenvector_eq L μ Y hLY hY_ne, hscalar⟩
-
-/-- If `L Y = 0`, then the integral of its exponential semigroup sends `Y`
-to `t Y`. -/
-theorem intervalIntegral_expSemigroupCLM_apply_of_generator_apply_eq_zero
-    (L : Mat →ₗ[ℂ] Mat) (t : ℝ) {Y : Mat} (hLY : L Y = 0) :
-    intervalIntegral (fun s : ℝ => expSemigroupCLM (endEquiv L) s)
-        0 t MeasureTheory.volume Y = (t : ℂ) • Y := by
-  -- Evaluation at `Y`, built from the finite-dimensional linear map rather than
-  -- `ContinuousLinearMap.apply`, which needs an `IsNormableSpace` instance for `Mat`.
-  let evalY : MatrixCLM (Fin D) →L[ℝ] Mat :=
-    (LinearMap.toContinuousLinearMap
-      ({ toFun := fun f => f Y
-         map_add' := fun _ _ => rfl
-         map_smul' := fun _ _ => rfl } : MatrixCLM (Fin D) →ₗ[ℂ] Mat)).restrictScalars ℝ
-  have hInt : IntervalIntegrable
-      (fun s : ℝ => expSemigroupCLM (endEquiv L) s)
-      MeasureTheory.volume 0 t :=
-    (expSemigroupCLM_continuous (endEquiv L)).intervalIntegrable 0 t
-  have hfix (s : ℝ) : expSemigroupCLM (endEquiv L) s Y = Y := by
-    change expSemigroup L s Y = Y
-    rw [expSemigroup_apply_eigenvector L Y 0 (by simpa using hLY)]
-    simp
-  calc
-    intervalIntegral (fun s : ℝ => expSemigroupCLM (endEquiv L) s)
-          0 t MeasureTheory.volume Y =
-        evalY (intervalIntegral (fun s : ℝ => expSemigroupCLM (endEquiv L) s)
-          0 t MeasureTheory.volume) := rfl
-    _ = intervalIntegral
-          (fun s : ℝ => evalY (expSemigroupCLM (endEquiv L) s))
-          0 t MeasureTheory.volume := (evalY.intervalIntegral_comp_comm hInt).symm
-    _ = intervalIntegral (fun _ : ℝ => Y) 0 t MeasureTheory.volume := by
-          exact intervalIntegral.integral_congr fun s _ => hfix s
-    _ = (t : ℂ) • Y := by
-          simp [intervalIntegral.integral_const]
+    Module.End.exists_eigenvector_mem_ker_of_commute L (expSemigroup L t - ν • 1)
+      (((Commute.refl L).expSemigroup_right t).sub_right ((Commute.one_right L).smul_right ν))
+      hX.2 (sub_eq_zero.2 hX.apply_eq_smul)
+  exact ⟨μ, hasEigenvalue_of_eigenvector_eq L μ Y hLY hY_ne,
+    exp_eq_of_apply_eq_smul hY_ne hLY (sub_eq_zero.1 hqY)⟩
 
 /-- **Reverse fixed-space resonance.** Let `t ≠ 0`. If `X` is fixed by
 `exp(tL)` but `L X ≠ 0`, then `L` has a nonzero eigenvalue `μ` satisfying
@@ -129,58 +79,30 @@ theorem exists_nonzero_generator_eigenvalue_of_expSemigroup_fixed_not_generator_
     (hX_fix : expSemigroup L t X = X) (hLX_ne : L X ≠ 0) :
     ∃ μ : ℂ, μ ≠ 0 ∧ Module.End.HasEigenvalue L μ ∧
       Complex.exp ((t : ℂ) * μ) = 1 := by
-  let L' : MatrixCLM (Fin D) := endEquiv L
-  let P : MatrixCLM (Fin D) :=
-    intervalIntegral (fun s : ℝ => expSemigroupCLM L' s)
-      0 t MeasureTheory.volume
-  have hPLX : P (L X) = 0 := by
-    have hzero : (expSemigroupCLM L' t - 1) X = 0 := by
-      have hX_fix' : expSemigroupCLM L' t X = X := by
-        change endEquiv (expSemigroup L t) X = X
-        rw [expSemigroup_toCLM]
-        exact hX_fix
-      simpa using sub_eq_zero.mpr hX_fix'
-    rw [expSemigroupCLM_sub_one_eq_intervalIntegral_mul] at hzero
-    change P (L' X) = 0
-    simpa [P] using hzero
-  have hLP : Commute L P.toLinearMap := by
-    rw [Commute]
-    apply LinearMap.ext
-    intro Y
-    change endEquiv L (P Y) = P (endEquiv L Y)
-    have hcomm := DFunLike.congr_fun
-      (intervalIntegral_expSemigroupCLM_mul_generator_comm L' t).symm Y
-    simpa [L', P, Module.End.mul_eq_comp, LinearMap.comp_apply,
-      mul_apply_eq_comp] using hcomm
+  let P : MatrixCLM (Fin D) := ∫ s in (0 : ℝ)..t, expSemigroupCLM (endEquiv L) s
+  have hfactor (Y : Mat) : expSemigroup L t Y - Y = P (L Y) := by
+    have h := expSemigroupCLM_sub_one_eq_intervalIntegral_mul (endEquiv L) t
+    rw [← expSemigroup_toCLM] at h
+    exact DFunLike.congr_fun h Y
+  have hLP : Commute L P.toLinearMap := LinearMap.ext fun Y ↦
+    (DFunLike.congr_fun (intervalIntegral_expSemigroupCLM_mul_generator_comm (endEquiv L) t) Y).symm
   obtain ⟨μ, Y, hY_ne, hPY, hLY⟩ :=
-    Module.End.exists_eigenvector_mem_ker_of_commute
-      L P.toLinearMap hLP hLX_ne hPLX
-  have hμ_ne : μ ≠ 0 := by
-    intro hμ
-    subst μ
-    have hLY_zero : L Y = 0 := by simpa using hLY
-    have hPY_eq :=
-      intervalIntegral_expSemigroupCLM_apply_of_generator_apply_eq_zero L t hLY_zero
-    have ht_complex : (t : ℂ) ≠ 0 := by exact_mod_cast ht
-    apply hY_ne
-    apply (smul_eq_zero.mp ?_).resolve_left ht_complex
-    rw [← hPY_eq]
-    exact hPY
-  have hY_fix : expSemigroup L t Y = Y := by
-    have hPY' : P Y = 0 := hPY
-    have hzero : (expSemigroupCLM L' t - 1) Y = 0 := by
-      rw [expSemigroupCLM_sub_one_eq_intervalIntegral_mul]
-      change P (L Y) = 0
-      rw [hLY, map_smul, hPY', smul_zero]
-    have hfix' : expSemigroupCLM L' t Y = Y := sub_eq_zero.mp hzero
-    change endEquiv (expSemigroup L t) Y = Y
-    rw [expSemigroup_toCLM]
-    exact hfix'
-  have hExpY := expSemigroup_apply_eigenvector L Y μ hLY t
-  have hroot : Complex.exp ((t : ℂ) * μ) = 1 := by
-    have hsmul : (Complex.exp ((t : ℂ) * μ) - 1) • Y = 0 := by
-      rw [sub_smul, one_smul, ← hExpY, hY_fix, sub_self]
-    exact sub_eq_zero.mp ((smul_eq_zero.mp hsmul).resolve_right hY_ne)
-  exact ⟨μ, hμ_ne, hasEigenvalue_of_eigenvector_eq L μ Y hLY hY_ne, hroot⟩
+    Module.End.exists_eigenvector_mem_ker_of_commute L P.toLinearMap hLP hLX_ne
+      ((hfactor X).symm.trans (sub_eq_zero.2 hX_fix))
+  refine ⟨μ, ?_, hasEigenvalue_of_eigenvector_eq L μ Y hLY hY_ne,
+    exp_eq_of_apply_eq_smul hY_ne hLY ?_⟩
+  · rintro rfl
+    have hPY' : P Y = (t : ℂ) • Y := by
+      have hfix (s : ℝ) : expSemigroupCLM (endEquiv L) s Y = Y := by
+        rw [← expSemigroup_toCLM]
+        exact (expSemigroup_apply_eigenvector L Y 0 hLY s).trans (by simp)
+      refine (ContinuousLinearMap.intervalIntegral_apply
+        ((expSemigroupCLM_continuous (endEquiv L)).intervalIntegrable 0 t) Y).trans ?_
+      exact (intervalIntegral.integral_congr fun s _ ↦ hfix s).trans (by simp)
+    exact smul_ne_zero (Complex.ofReal_ne_zero.2 ht) hY_ne (hPY'.symm.trans hPY)
+  · rw [one_smul]
+    refine sub_eq_zero.1 ((hfactor Y).trans ?_)
+    rw [hLY, map_smul]
+    exact (congrArg (μ • ·) hPY).trans (smul_zero μ)
 
 end -- noncomputable section

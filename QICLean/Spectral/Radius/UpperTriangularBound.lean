@@ -283,7 +283,7 @@ lemma countN_snoc_true {n : ℕ} (w : Fin n → Bool) :
     exact Fin.castSucc_ne_last j h
   rw [Finset.card_union_of_disjoint h_disjoint, Finset.card_map, Finset.card_singleton]
 
-lemma wordProd_apply_eq_zero_of_shift [NeZero D] (Λ N : Matrix (Fin D) (Fin D) R)
+lemma wordProd_apply_eq_zero_of_shift (Λ N : Matrix (Fin D) (Fin D) R)
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
     {n : ℕ} (w : Fin n → Bool) (i j : Fin D)
     (hshift : (j : ℕ) < (i : ℕ) + countN w) :
@@ -324,7 +324,7 @@ lemma wordProd_apply_eq_zero_of_shift [NeZero D] (Λ N : Matrix (Fin D) (Fin D) 
         omega
       rw [ih w' i k hk_shift, zero_mul]
 
-lemma wordProd_eq_zero_of_N_count_ge_D [NeZero D] (Λ N : Matrix (Fin D) (Fin D) R)
+lemma wordProd_eq_zero_of_N_count_ge_D (Λ N : Matrix (Fin D) (Fin D) R)
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
     {n : ℕ} (w : Fin n → Bool)
     (hcount : D ≤ countN w) :

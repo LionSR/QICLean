@@ -297,10 +297,6 @@ namespace IsInjectionPoly
 
 variable {Y Y' : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ} {ψ ψ' : (Ω → ℂ) → ℂ}
 
-theorem single (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
-    IsInjectionPoly (fun k => injectionAverage k m G) (coherentExpect G) :=
-  ⟨1, fun _ => ⟨m, G⟩, fun k => by simp, fun θ => by simp⟩
-
 theorem const (c : ℂ) : IsInjectionPoly (Ω := Ω) (fun _ => c • 1) (fun _ => c) := by
   refine ⟨1, fun _ => ⟨0, c • 1⟩, fun k => ?_, fun θ => ?_⟩
   · simp [injectionAverage_zero]

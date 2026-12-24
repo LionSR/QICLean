@@ -43,6 +43,8 @@ zero and hence it cannot satisfy the printed strict-positive condition
 
 ## Main declarations
 
+* `IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef`: a positive trace-preserving
+  map whose stationary density matrices are all positive definite is irreducible.
 * `isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique`:
   a positive trace-preserving map with a positive-definite fixed point and no
   independent positive-semidefinite fixed point is irreducible.
@@ -73,51 +75,26 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ## Positive trace-preserving fixed-point criterion -/
 
-/-- If `P` is a nonzero orthogonal projection and `ρ > 0`, then `P * ρ * P ≠ 0`. -/
-private theorem proj_mul_posDef_mul_proj_ne_zero
-    {P ρ : Mat}
-    (hP_herm : P.IsHermitian)
-    (hP_ne : P ≠ 0)
-    (hρ_pd : ρ.PosDef) :
-    P * ρ * P ≠ 0 := by
-  intro h0
-  apply hP_ne
-  have hPv_zero : ∀ v : Fin D → ℂ, P *ᵥ v = 0 := by
-    intro v
-    by_contra hne
-    set w := P *ᵥ v
-    have hρ_pos : (0 : ℂ) < star w ⬝ᵥ (ρ.mulVec w) :=
-      hρ_pd.dotProduct_mulVec_pos hne
-    have h_zero : star v ⬝ᵥ ((P * ρ * P) *ᵥ v) = 0 := by
-      rw [h0]
-      simp [zero_mulVec, dotProduct_zero]
-    have h_expand : (P * ρ * P) *ᵥ v = P *ᵥ (ρ *ᵥ w) := by
-      change (P * ρ * P) *ᵥ v = P *ᵥ (ρ *ᵥ (P *ᵥ v))
-      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-    rw [h_expand] at h_zero
-    rw [Matrix.dotProduct_mulVec] at h_zero
-    have h_key : Matrix.vecMul (star v) P = star w := by
-      apply star_injective
-      rw [star_star]
-      have := star_vecMul P (star v)
-      rw [star_star, hP_herm.eq] at this
-      exact this
-    rw [h_key] at h_zero
-    linarith
-  ext i j
-  have h := congr_fun (hPv_zero (Pi.single j 1)) i
-  simp only [Matrix.mulVec, dotProduct, Pi.single_apply, mul_boole, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true] at h
-  simpa using h
+/-- A positive trace-preserving map whose stationary density matrices are all positive definite is
+irreducible.
+
+This is the fixed-point contradiction at the heart of Wolf's proof of Theorem 6.4. If an invariant
+projection `P ≠ 0` existed, the Cesàro mean inside the corner `P M_D P` would produce a stationary
+density matrix supported in that corner; as this matrix is invertible, so is `P`, hence `P = 1`. -/
+theorem IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef
+    {E : Mat →ₗ[ℂ] Mat} (hE : IsPositiveMap E) (hTP : IsTracePreservingMap E)
+    (hfixed : ∀ ρ ∈ densityMatrices D, E ρ = ρ → ρ.PosDef) :
+    IsIrreducibleMap E := by
+  refine fun P hP hpres ↦ or_iff_not_imp_left.2 fun hP0 ↦ ?_
+  obtain ⟨ρ, hρ, hcorner, hfix⟩ :=
+    IsPositiveMap.exists_fixed_density_of_preserves_compression E hE hTP hP hP0 hpres
+  refine (IsIdempotentElem.iff_eq_one_of_isUnit ?_).1 hP.2
+  have hunit := (hfixed ρ hρ hfix).isUnit
+  rw [← hcorner, mul_assoc] at hunit
+  exact isUnit_of_mul_isUnit_left hunit
 
 /-- A positive trace-preserving map with a positive-definite fixed point and no
-other PSD fixed points except scalar multiples of it is irreducible.
-
-This is the fixed-point contradiction at the heart of Wolf's proof of
-Theorem 6.4.  If a nontrivial invariant projection `P` existed, the Cesàro mean
-inside the corner `P M_D P` would produce a density-matrix fixed point supported
-in that corner.  It cannot be a scalar multiple of a positive-definite fixed
-point on the whole space. -/
+other PSD fixed points except scalar multiples of it is irreducible (Wolf, Theorem 6.4). -/
 theorem isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
     [NeZero D]
     (E : Mat →ₗ[ℂ] Mat)
@@ -128,42 +105,11 @@ theorem isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
     (huniq : ∀ σ : Mat,
       σ.PosSemidef → E σ = σ → ∃ c : ℂ, σ = c • ρ) :
     IsIrreducibleMap E := by
-  intro P hP_proj hP_inv
-  by_cases hP0 : P = 0
-  · exact Or.inl hP0
-  by_cases hP1 : P = 1
-  · exact Or.inr hP1
-  obtain ⟨σ, hσ_mem, hσ_corner, hσ_fix⟩ :=
-    IsPositiveMap.exists_fixed_density_of_preserves_compression
-      (E := E) hE hTP hP_proj hP0 hP_inv
-  have hσ_ne : σ ≠ 0 := by
-    intro hσ0
-    have htr : Matrix.trace σ = 1 := hσ_mem.2
-    rw [hσ0, Matrix.trace_zero (Fin D) ℂ] at htr
-    exact zero_ne_one htr
-  obtain ⟨c, hσ_eq⟩ := huniq σ hσ_mem.1 hσ_fix
-  have hc_ne : c ≠ 0 := by
-    intro hc
-    apply hσ_ne
-    simp [hσ_eq, hc]
-  have hρ_corner_scaled : c • (P * ρ * P) = c • ρ := by
-    simpa [hσ_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc] using hσ_corner
-  have hρ_corner : P * ρ * P = ρ := by
-    have h := congrArg (fun M => (c⁻¹ : ℂ) • M) hρ_corner_scaled
-    simpa [smul_smul, hc_ne, Matrix.mul_assoc] using h
-  have hQ_proj : IsOrthogonalProjection (1 - P) := hP_proj.one_sub
-  have hQ_ne : 1 - P ≠ 0 := by
-    intro hQ0
-    apply hP1
-    exact (sub_eq_zero.mp hQ0).symm
-  have hPQ : P * (1 - P) = 0 := IsIdempotentElem.mul_one_sub_self hP_proj.2
-  have hQρQ_zero : (1 - P) * ρ * (1 - P) = 0 := by
-    calc
-      (1 - P) * ρ * (1 - P)
-          = (1 - P) * (P * ρ * P) * (1 - P) := by rw [hρ_corner]
-      _ = 0 := by simp [Matrix.mul_assoc, hPQ]
-  exfalso
-  exact (proj_mul_posDef_mul_proj_ne_zero hQ_proj.1 hQ_ne hρ_pd) hQρQ_zero
+  refine hE.isIrreducibleMap_of_forall_fixed_density_posDef hTP fun σ hσ hfix ↦ ?_
+  obtain ⟨c, rfl⟩ := huniq σ hσ.1 hfix
+  have hc : c = ρ.trace⁻¹ :=
+    eq_inv_of_mul_eq_one_left (by simpa only [Matrix.trace_smul, smul_eq_mul] using hσ.2)
+  exact hρ_pd.smul (hc ▸ inv_pos.2 hρ_pd.trace_pos)
 
 /-! ## Reverse spectral criterion from positive-definite right and left eigenvectors -/
 

@@ -173,7 +173,7 @@ theorem power_eq_vec_mul_vec_of_fixed (data : StabilizedRankOneData E bound)
 
 /-- Construct stabilized rank-one data from one equality of consecutive powers
 and the trace-one normalization at that power. -/
-noncomputable def of_power_succ_eq [Nonempty ι]
+noncomputable def of_power_succ_eq
     (J bound : ℕ) (hJpos : 0 < J) (hJle : J ≤ bound)
     (hstep : E ^ (J + 1) = E ^ J) (htrace : Matrix.trace (E ^ J) = 1) :
     StabilizedRankOneData E bound := by

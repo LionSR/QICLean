@@ -78,17 +78,8 @@ theorem maxEntangledOverlap_two_eq_of_isHermitian
     simp only [Matrix.conjTranspose_apply] at h
     rw [← h, Complex.star_def, Complex.conj_re]
   rw [Matrix.maxEntangledOverlap_def]
-  have hsq2 : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
-    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  have hω : ∀ i j k l : Fin 2,
-      Matrix.omegaProj 2 (i, j) (k, l) =
-        if i = j ∧ k = l then (2 : ℂ)⁻¹ else 0 := by
-    intro i j k l
-    simp only [Matrix.omegaProj_apply, Matrix.omegaVec_apply]
-    by_cases h1 : i = j <;> by_cases h2 : k = l <;> simp [h1, h2, hsq2]
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
-    hω]
+    Matrix.omegaProj_apply_ite, Nat.cast_ofNat]
   norm_num [Complex.add_re, Complex.mul_re, h1100]
   ring
 

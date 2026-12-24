@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
-import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Algebra.Matrix.TraceFormDuality
-import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Sylvester-inertia Kraus-rank ceiling and sharp confusability-span bounds
@@ -35,41 +36,36 @@ bounds linking \(r = \operatorname{krausRank}(K) = \dim_{\mathbb{C}} S_1(K)\) an
      \(\dim_{\mathbb{C}} W \le (b - 1)(D - 1) + \min\bigl((D - b - 2)(D - 2),\;
      (b - 1)(D - b - 1) + \mathbf{1}_{4 \le D - b}(D - b - 2)^2\bigr)\).
    * At \(D = 4\), every nonzero \(Z \in W\) has rank \(4\), forcing
-     \(\dim_{\mathbb{C}} W \le 1\) and \(\dim_{\mathbb{C}} S(K) \ge 15\).
+     \(\dim_{\mathbb{C}} W \le 1\).
    * At \(D = 5\), splitting on rank-three elements in \(W\) gives
-     \(\dim_{\mathbb{C}} W \le 6\) and \(\dim_{\mathbb{C}} S(K) \ge 19\).
-   * When \(D \ge 4\) and \(r \ge 2D + 3\), \(\dim_{\mathbb{C}} W \le (D - 2)^2 - 3\), and at
-     \(D = 6\) with \(r \ge 15\) the adjoint-kernel bound sharpens this to
-     \(\dim_{\mathbb{C}} W \le 12\).
+     \(\dim_{\mathbb{C}} W \le 6\).
+   * When \(D \ge 4\) and \(r \ge 2D + 3\), \(\dim_{\mathbb{C}} W \le (D - 2)^2 - 3\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** this module closes \(r > D(D - 2)\) in all
-dimensions, sharpens \(\dim_{\mathbb{C}} S(K^{[n]})^\perp\) to \(\le 1\) at \(D = 4\),
-\(\le 6\) at \(D = 5\), and \(\le 12\) at \(D = 6\) when \(r \ge 15\). Multi-shot vanishing for
-\(k \ge 3\) when \(D \ge 6\) with irreducible non-commuting \(S(K^{[n]})^\perp\) of dimension at
-least \(9\) and \(r \le D(D - 2)\), together with \(k = 2\) when \(D \ge 8\) and
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.krausRank_le_mul_sub_max_inertia_of_isHermitian_orth`,
   `Kraus.krausRank_le_mul_sub_two_of_confusabilitySpan_ne_top`,
   `Kraus.confusabilitySpan_eq_top_of_mul_sub_two_lt_krausRank`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_mul_sub_two_lt_krausRank`:
-  Sylvester-inertia ceiling and full-span / capacity-vanishing corollaries.
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank`: Sylvester-inertia ceiling
+  and full-span / capacity-vanishing corollaries.
 * `Kraus.finrank_ker_mulRight_wordSpan_one_ge`,
   `Kraus.exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three`,
   `Kraus.exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three`:
   right-multiplication kernel bound and rank-three annihilator extraction.
-* `Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel`: adjoint-kernel refinement.
+* `Kraus.finrank_projSupportedSubmodule_eq_zero_of_rank_le_three`: supported slices of rank at
+  most three vanish.
+* `Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel`,
+  `Kraus.finrank_orthogonal_confusabilitySpan_le_adjoint_kernel_projSlice`: adjoint-kernel
+  refinement, without and with the dimension of the supported slice.
 * `Kraus.rank_eq_four_of_mem_orthogonal_confusabilitySpan_of_eq_four`,
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_one_of_le_four`,
-  `Kraus.fifteen_le_finrank_confusabilitySpan_of_eq_four`: sharp \(D = 4\) bounds.
-* `Kraus.finrank_orthogonal_confusabilitySpan_le_six_of_le_five`,
-  `Kraus.nineteen_le_finrank_confusabilitySpan_of_eq_five`: sharpened \(D = 5\) bounds.
-* `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRank_ge`,
-  `Kraus.finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_fifteen_le_krausRank`:
+  `Kraus.finrank_orthogonal_confusabilitySpan_le_one_of_le_four`: sharp \(D = 4\) bounds.
+* `Kraus.finrank_orthogonal_confusabilitySpan_le_six_of_le_five`: sharpened \(D = 5\) bounds.
+* `Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRank_ge`:
   high-Kraus-rank (\(r \ge 2D + 3\)) codimension sharpening.
 
 ## References
@@ -95,128 +91,43 @@ variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-/-! ### Shared private helpers -/
-
 /-! ### Theorem A: Sylvester-inertia Kraus-rank ceiling -/
-
-private lemma krausRank_le_mul_sub_of_weighted_norm_sq_zero {ι : Type*} (K : ι → Mat)
-    (U : Matrix.unitaryGroup (Fin D) ℂ) (f : Fin D → ℝ)
-    (hquad : ∀ A ∈ wordSpan K 1,
-      ∑ a : Fin D, f a * (∑ b : Fin D, ‖(A *ᵥ fun c ↦ (U : Mat) c a) b‖ ^ 2) = 0) :
-    krausRank K ≤ D * (D - (Finset.univ.filter fun a : Fin D ↦ 0 < f a).card) := by
-  classical
-  let Spos : Finset (Fin D) := Finset.univ.filter fun a ↦ 0 < f a
-  let Snonpos : Finset (Fin D) := Finset.univ.filter fun a ↦ ¬ (0 < f a)
-  have hcard_add : Spos.card + Snonpos.card = D := by
-    have hun : Spos ∪ Snonpos = Finset.univ := by
-      ext a
-      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, Spos, Snonpos,
-        iff_true]
-      exact em (0 < f a)
-    have hdisj : Disjoint Spos Snonpos :=
-      Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ h2 h1
-    rw [← Finset.card_union_of_disjoint hdisj, hun, Finset.card_univ, Fintype.card_fin]
-  let Φ : wordSpan K 1 →ₗ[ℂ] ({a : Fin D // a ∈ Snonpos} → (Fin D → ℂ)) :=
-    { toFun := fun A a ↦ A.val *ᵥ fun c ↦ (U : Mat) c a.val
-      map_add' := fun A B ↦ by funext a b; simp [Matrix.add_mulVec]
-      map_smul' := fun s A ↦ by funext a b; simp [Matrix.smul_mulVec] }
-  have hΦ_inj : Function.Injective Φ := by
-    rw [injective_iff_map_eq_zero]
-    rintro ⟨A, hA⟩ h0
-    apply Subtype.ext; dsimp only
-    have hnonpos : ∀ a ∈ Snonpos, A *ᵥ (fun c ↦ (U : Mat) c a) = 0 := fun a ha ↦
-      congrFun h0 ⟨a, ha⟩
-    have hq := hquad A hA
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun a : Fin D ↦ 0 < f a)] at hq
-    have hsum_nonpos : ∑ a ∈ Snonpos,
-        f a * (∑ b : Fin D, ‖(A *ᵥ fun c ↦ (U : Mat) c a) b‖ ^ 2) = 0 :=
-      Finset.sum_eq_zero fun a ha ↦ by simp [hnonpos a ha]
-    change (∑ a ∈ Spos, _) + (∑ a ∈ Snonpos, _) = 0 at hq
-    rw [hsum_nonpos, add_zero] at hq
-    have hpos_zero : ∀ a ∈ Spos, A *ᵥ (fun c ↦ (U : Mat) c a) = 0 := fun a ha ↦ by
-      have hterm := (Finset.sum_eq_zero_iff_of_nonneg fun x hx ↦
-        mul_nonneg (le_of_lt (Finset.mem_filter.mp hx).2)
-          (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).mp hq a ha
-      have hsq0 : ∑ b : Fin D, ‖(A *ᵥ fun c ↦ (U : Mat) c a) b‖ ^ 2 = 0 :=
-        (mul_eq_zero.mp hterm).resolve_left (ne_of_gt (Finset.mem_filter.mp ha).2)
-      funext b
-      exact norm_eq_zero.mp (sq_eq_zero_iff.mp
-        ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hsq0 b (Finset.mem_univ b)))
-    have hall : ∀ a : Fin D, A *ᵥ (fun c ↦ (U : Mat) c a) = 0 := fun a ↦ by
-      by_cases hp : 0 < f a
-      · exact hpos_zero a (Finset.mem_filter.mpr ⟨Finset.mem_univ a, hp⟩)
-      · exact hnonpos a (Finset.mem_filter.mpr ⟨Finset.mem_univ a, hp⟩)
-    have hAU : A * (U : Mat) = 0 := by
-      ext b a
-      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (hall a) b
-    have hUUh : (U : Mat) * (U : Mat)ᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
-    calc A = A * ((U : Mat) * (U : Mat)ᴴ) := by rw [hUUh, Matrix.mul_one]
-      _ = (A * (U : Mat)) * (U : Mat)ᴴ := by rw [Matrix.mul_assoc]
-      _ = 0 := by rw [hAU, Matrix.zero_mul]
-  have hle : krausRank K ≤
-      Module.finrank ℂ ({a : Fin D // a ∈ Snonpos} → (Fin D → ℂ)) :=
-    LinearMap.finrank_le_finrank_of_injective hΦ_inj
-  have hcod : Module.finrank ℂ ({a : Fin D // a ∈ Snonpos} → (Fin D → ℂ)) =
-      Snonpos.card * D := by
-    simp [Module.finrank_pi_fintype]
-  rw [hcod, mul_comm, show Snonpos.card = D - Spos.card by omega] at hle
-  exact hle
 
 /-- **Sylvester-inertia Kraus-rank ceiling (all dimensions, without trace preservation).**
 For any finite Kraus family \(K\) on \(M_D(\mathbb{C})\) and any Hermitian matrix
 \(H \in S(K)^\perp\) having \(p\) strictly positive and \(q\) strictly negative eigenvalues,
-\(\operatorname{krausRank}(K) \le D(D - \max(p, q))\). -/
+\(\operatorname{krausRank}(K) \le D(D - \max(p, q))\); here \(p\) and \(q\) are the ranks of the
+positive and negative parts \(H^\pm\). Indeed, if \(A \in S_1(K)\) vanishes on
+\((\operatorname{ran} H^+)^\perp\), then \(A H^- = 0\), hence \(A H^+ = 0\) and \(A = 0\). -/
 theorem krausRank_le_mul_sub_max_inertia_of_isHermitian_orth
     {ι : Type*} (K : ι → Mat) {H : Mat} (hH : H.IsHermitian)
     (hHorth : ∀ X ∈ confusabilitySpan K, (X * H).trace = 0) :
-    krausRank K ≤ D * (D - max
-      (Finset.univ.filter fun a : Fin D ↦ 0 < hH.eigenvalues a).card
-      (Finset.univ.filter fun a : Fin D ↦ hH.eigenvalues a < 0).card) := by
-  classical
-  let U : Matrix.unitaryGroup (Fin D) ℂ := hH.eigenvectorUnitary
-  let e : Fin D → Fin D → ℂ := fun a c ↦ (U : Mat) c a
-  have hHeq : H =
-      ∑ a : Fin D, ((hH.eigenvalues a : ℝ) : ℂ) • vecMulVec (e a) (star (e a)) := by
-    have hspec : H = (U : Mat) *
-        Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hH.eigenvalues) * (U : Mat)ᴴ := by
-      simpa only [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
-        hH.spectral_theorem
-    conv_lhs => rw [hspec]
-    ext b c
-    simp only [Matrix.mul_apply, Matrix.diagonal_apply, Matrix.conjTranspose_apply,
-      Matrix.sum_apply, Matrix.smul_apply, vecMulVec_apply, Pi.star_apply, smul_eq_mul,
-      Function.comp_apply, RCLike.ofReal_eq_complex_ofReal, mul_ite, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, e]
-    exact Finset.sum_congr rfl fun a _ ↦ by ring
-  have hquad : ∀ A ∈ wordSpan K 1,
-      ∑ a : Fin D, hH.eigenvalues a * (∑ b : Fin D, ‖(A *ᵥ e a) b‖ ^ 2) = 0 := by
-    intro A hA
-    have htr0 : (Aᴴ * A * H).trace = 0 :=
-      hHorth (Aᴴ * A) (conjTranspose_mul_mem_confusabilitySpan K hA hA)
-    rw [hHeq] at htr0
-    have htr : ∀ a : Fin D, (Aᴴ * A * vecMulVec (e a) (star (e a))).trace =
-        ((∑ b : Fin D, ‖(A *ᵥ e a) b‖ ^ 2 : ℝ) : ℂ) := fun a ↦ by
-      rw [Matrix.trace_mul_comm, Matrix.trace_vecMulVec_mul, ← Matrix.mulVec_mulVec,
-        Matrix.dotProduct_mulVec, ← Matrix.star_mulVec, dotProduct_star_self_eq_sum_norm_sq]
-    simp only [Finset.mul_sum, Matrix.mul_smul, trace_sum, Matrix.trace_smul, smul_eq_mul,
-      htr] at htr0
-    have hcast : ((∑ a : Fin D, hH.eigenvalues a *
-        (∑ b : Fin D, ‖(A *ᵥ e a) b‖ ^ 2) : ℝ) : ℂ) = 0 := by
-      simpa only [Complex.ofReal_sum, Complex.ofReal_mul] using htr0
-    exact_mod_cast hcast
-  have hpos := krausRank_le_mul_sub_of_weighted_norm_sq_zero K U hH.eigenvalues hquad
-  have hneg_raw := krausRank_le_mul_sub_of_weighted_norm_sq_zero K U
-    (fun a ↦ -hH.eigenvalues a) (fun A hA ↦ by
-      simp only [neg_mul, Finset.sum_neg_distrib, neg_eq_zero]; exact hquad A hA)
-  have hneg : krausRank K ≤
-      D * (D - (Finset.univ.filter fun a : Fin D ↦ hH.eigenvalues a < 0).card) := by
-    simpa only [Left.neg_pos_iff] using hneg_raw
-  rcases max_choice
-      (Finset.univ.filter fun a : Fin D ↦ 0 < hH.eigenvalues a).card
-      (Finset.univ.filter fun a : Fin D ↦ hH.eigenvalues a < 0).card with h | h <;>
-    rw [h]
-  · exact hpos
-  · exact hneg
+    krausRank K ≤ D * (D - max H⁺.rank H⁻.rank) := by
+  have key {S T : Mat} (hS : S.IsHermitian) (hST : S * T = 0)
+      (h : ∀ A ∈ wordSpan K 1, A * S = 0 → A * T = 0) : krausRank K ≤ D * (D - T.rank) := by
+    obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
+      exists_orthProj_onto_submodule (LinearMap.range T.mulVecLin)
+    have hPS : P * S = 0 := by
+      simpa [conjTranspose_mul, hPh, hS.eq] using
+        congrArg conjTranspose ((mul_eq_zero_iff_of_range_eq hPrange S).2 hST)
+    have h₁ := finrank_map_add_inf_ker (wordSpan K 1) (LinearMap.mulRight ℂ (1 - P))
+    have h₂ := finrank_map_mulRight_le (wordSpan K 1) (1 - P)
+    have h₃ : wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ (1 - P)) = ⊥ :=
+      (Submodule.eq_bot_iff _).2 fun A ⟨hA, hA0⟩ ↦ by
+        have hAP : A = A * P := sub_eq_zero.1 <| by
+          rw [← hA0.out]; exact (mul_one_sub A P).symm
+        rw [hAP, mul_eq_zero_iff_of_range_eq hPrange]
+        exact h A hA (by rw [hAP, Matrix.mul_assoc, hPS, Matrix.mul_zero])
+    rw [h₃, finrank_bot, add_zero] at h₁
+    rw [rank_one_sub_idem hPidem, hPrank, finrank_range_mulVecLin, h₁] at h₂
+    exact h₂
+  rcases max_choice H⁺.rank H⁻.rank with h | h <;> rw [h]
+  · exact key (nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H)).isHermitian
+      (CFC.negPart_mul_posPart H)
+      fun A hA ↦ (mul_posPart_eq_zero_iff_mul_negPart_eq_zero K hH hHorth hA).2
+  · exact key (nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H)).isHermitian
+      (CFC.posPart_mul_negPart H)
+      fun A hA ↦ (mul_posPart_eq_zero_iff_mul_negPart_eq_zero K hH hHorth hA).1
 
 /-- **Kraus-rank ceiling for non-full confusability span (all dimensions, without trace
 preservation).** If \(E_K\) is positivity-improving on \(M_D(\mathbb{C})\) and
@@ -224,46 +135,20 @@ preservation).** If \(E_K\) is positivity-improving on \(M_D(\mathbb{C})\) and
 theorem krausRank_le_mul_sub_two_of_confusabilitySpan_ne_top {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) (hne : confusabilitySpan K ≠ ⊤) :
     krausRank K ≤ D * (D - 2) := by
-  classical
-  have hexZ : ∃ Z : Mat,
+  obtain ⟨Z, hZmem, hZne⟩ : ∃ Z : Mat,
       Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ∧ Z ≠ 0 := by
     by_contra hall; push Not at hall
     apply hne
     refine Matrix.eq_top_of_trace_separating fun Z hZ ↦ hall Z ?_
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro X hX; rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact hZ X hX
-  obtain ⟨Z, hZmem, hZne⟩ := hexZ
   obtain ⟨H, hHmem, hHH, hHne⟩ :=
     exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan K hZmem hZne
   have hHorth : ∀ X ∈ confusabilitySpan K, (X * H).trace = 0 :=
     (LinearMap.BilinForm.mem_orthogonal_iff).mp hHmem
-  have h4 := four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving
-    K hPI hHH hHne hHorth
-  have hbound := krausRank_le_mul_sub_max_inertia_of_isHermitian_orth K hHH hHorth
-  let U : Mat := hHH.eigenvectorUnitary
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hHH.eigenvectorUnitary.property
-  have hspec : H =
-      U * Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hHH.eigenvalues) * Uᴴ := by
-    simpa only [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
-      hHH.spectral_theorem
-  have hrank_le_diag :
-      H.rank ≤ (Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hHH.eigenvalues)).rank := by
-    conv_lhs => rw [hspec]
-    exact (Matrix.rank_mul_le_left _ Uᴴ).trans (Matrix.rank_mul_le_right U _)
-  rw [Matrix.rank_diagonal, Fintype.card_subtype] at hrank_le_diag
-  let Spos := Finset.univ.filter fun a : Fin D ↦ 0 < hHH.eigenvalues a
-  let Sneg := Finset.univ.filter fun a : Fin D ↦ hHH.eigenvalues a < 0
-  have hunion :
-      (Finset.univ.filter fun a : Fin D ↦
-        (RCLike.ofReal (K := ℂ) ∘ hHH.eigenvalues) a ≠ 0) = Spos ∪ Sneg := by
-    ext a; simp only [Spos, Sneg, Finset.mem_union, Finset.mem_filter, Finset.mem_univ,
-      Function.comp_apply, RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_ne_zero, true_and]
-    rw [or_comm, ← ne_iff_lt_or_gt]
-  rw [hunion, Finset.card_union_of_disjoint
-    (Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ lt_asymm h1 h2)] at hrank_le_diag
-  have hmax2 : 2 ≤ max Spos.card Sneg.card := by
-    change H.rank ≤ Spos.card + Sneg.card at hrank_le_diag; omega
-  exact hbound.trans (Nat.mul_le_mul_left D (Nat.sub_le_sub_left hmax2 D))
+  exact (krausRank_le_mul_sub_max_inertia_of_isHermitian_orth K hHH hHorth).trans
+    (Nat.mul_le_mul_left D (Nat.sub_le_sub_left
+      ((two_le_rank_posPart_negPart K hPI hHH hHne hHorth).1.trans (le_max_left _ _)) D))
 
 /-- **Full confusability span above the Kraus-rank threshold \(D(D - 2)\) (all dimensions, without
 trace preservation).** If \(E_K\) is positivity-improving on \(M_D(\mathbb{C})\) and
@@ -286,43 +171,21 @@ theorem not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank {ι : Ty
   not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top K
     (confusabilitySpan_eq_top_of_mul_sub_two_lt_krausRank K hPI hr)
 
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank`: if
-\(E_K^n\) is positivity-improving and \(\operatorname{krausRank}(K^{[n]}) > D(D - 2)\), then
-\(C_0(E_K^n) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_mul_sub_two_lt_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hr : D * (D - 2) < krausRank (block K n)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_mul_sub_two_lt_krausRank (block K n) hPI hr
-
 /-! ### Theorem B: Right-multiplication kernel, adjoint-kernel bound, and sharp \(D = 4, 5\) -/
 
 /-- **Right-multiplication kernel bound in \(S_1(K)\) (all dimensions, without trace
 preservation).** For a positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) and any
-\(Z \in S(K)^\perp\), the kernel of \(B \mapsto B Z\) on \(S_1(K)\) has dimension at least
-\(\operatorname{krausRank}(K) - (D - 1)(\operatorname{rank}(Z) - 1)\). -/
+\(Z \in S(K)^\perp\), the matrices \(B \in S_1(K)\) with \(B Z = 0\) form a space of dimension at
+least \(\operatorname{krausRank}(K) - (D - 1)(\operatorname{rank}(Z) - 1)\). -/
 theorem finrank_ker_mulRight_wordSpan_one_ge {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) {Z : Mat}
     (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
     krausRank K - (D - 1) * (Z.rank - 1) ≤
       Module.finrank ℂ
-        (LinearMap.ker ((LinearMap.mulRight ℂ Z).domRestrict (wordSpan K 1))) := by
-  let g : wordSpan K 1 →ₗ[ℂ] Mat := (LinearMap.mulRight ℂ Z).domRestrict (wordSpan K 1)
-  have hrn : Module.finrank ℂ (LinearMap.range g) + Module.finrank ℂ (LinearMap.ker g) =
-      krausRank K := LinearMap.finrank_range_add_finrank_ker g
-  have hrange_le : LinearMap.range g ≤ LinearMap.range (rectTwoSidedMul (1 : Mat) Z) := by
-    rintro _ ⟨⟨B, _⟩, rfl⟩
-    exact ⟨B, by simp [g, rectTwoSidedMul]⟩
-  have hrange_rank : ∀ M ∈ LinearMap.range g, M ≠ 0 → 1 < M.rank := by
-    rintro _ ⟨⟨B, hB⟩, rfl⟩ hne
-    exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (mul_mem_orth_conjKrausSpan K hB hZ) hne
-  have hrange_bound : Module.finrank ℂ (LinearMap.range g) ≤ (D - 1) * (Z.rank - 1) := by
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := Z) (t := 1)
-      hrange_le hrange_rank
-    rwa [rank_one_mat] at h
-  change krausRank K - (D - 1) * (Z.rank - 1) ≤ Module.finrank ℂ (LinearMap.ker g)
+        (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ Z) : Submodule ℂ Mat) := by
+  have hrn := finrank_map_add_inf_ker (wordSpan K 1) (LinearMap.mulRight ℂ Z)
+  have hran := finrank_map_mulRight_wordSpan_one_le K hPI hZ
+  change _ = krausRank K at hrn
   omega
 
 /-- **Rank-three right-annihilator extraction in \(S_1(K)\) (without trace preservation).**
@@ -336,19 +199,14 @@ theorem exists_mem_wordSpan_one_mul_eq_zero_of_rank_eq_three {ι : Type*} [Finty
     ∃ B ∈ wordSpan K 1, B ≠ 0 ∧ B * Z = 0 ∧ B.rank ≤ D - 3 := by
   have hkr := two_mul_sub_one_le_krausRank_of_isPositivityImproving K hPI
   have hD3 : 3 ≤ D := hZ3 ▸ Matrix.rank_le_height Z
-  let g : wordSpan K 1 →ₗ[ℂ] Mat := (LinearMap.mulRight ℂ Z).domRestrict (wordSpan K 1)
   have hker := finrank_ker_mulRight_wordSpan_one_ge K hPI hZ
   rw [hZ3] at hker
-  have hker_pos : 0 < Module.finrank ℂ (LinearMap.ker g) := by
-    change krausRank K - (D - 1) * (3 - 1) ≤ Module.finrank ℂ (LinearMap.ker g) at hker
-    omega
-  have hne_bot : LinearMap.ker g ≠ ⊥ := fun h0 ↦ by rw [h0, finrank_bot] at hker_pos; omega
-  obtain ⟨⟨B, hB⟩, hBker, hBne_sub⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne_bot
-  have hBne : B ≠ 0 := fun h0 ↦ hBne_sub (Subtype.ext h0)
-  have hBZ : B * Z = 0 := hBker
-  have hBrank : B.rank ≤ D - 3 := by
-    have hsum := rank_add_le_of_mul_eq_zero hBZ; omega
-  exact ⟨B, hB, hBne, hBZ, hBrank⟩
+  obtain ⟨B, ⟨hB, hBZ⟩, hBne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
+    (p := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ Z))
+    fun h0 ↦ by rw [h0, finrank_bot] at hker; omega
+  have hsum := rank_add_rank_le_card_of_mul_eq_zero (show B * Z = 0 from hBZ)
+  rw [Fintype.card_fin] at hsum
+  exact ⟨B, hB, hBne, hBZ, by omega⟩
 
 /-- **High-Kraus-rank (\(r \ge 2D + 3\)) rank-three right-annihilator extraction (without trace
 preservation).** If \(E_K\) is positivity-improving with \(\operatorname{krausRank}(K) \ge 2D + 3\)
@@ -362,42 +220,91 @@ theorem exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three {ι : Type*} [
     ∃ B ∈ wordSpan K 1, B ≠ 0 ∧ B * Z = 0 ∧ B.rank ≤ D - 4 := by
   have hD4 : 4 ≤ D := by
     by_contra hlt
-    have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three' (by omega) K hPI
+    have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three (by omega) K hPI
     have hZ0 : Z = 0 := (Matrix.trace_mul_right_eq_zero_iff Z).mp fun X ↦ by
       rw [Matrix.trace_mul_comm]
       exact (LinearMap.BilinForm.mem_orthogonal_iff).mp hZ X (htop ▸ Submodule.mem_top)
     rw [hZ0, Matrix.rank_zero] at hZ3; omega
-  let g : wordSpan K 1 →ₗ[ℂ] Mat := (LinearMap.mulRight ℂ Z).domRestrict (wordSpan K 1)
   have hker := finrank_ker_mulRight_wordSpan_one_ge K hPI hZ
-  rw [hZ3] at hker
-  have hker5 : 5 ≤ Module.finrank ℂ (LinearMap.ker g) := by
-    change krausRank K - (D - 1) * (3 - 1) ≤ Module.finrank ℂ (LinearMap.ker g) at hker
-    omega
-  obtain ⟨Q, hQrank, hQZ⟩ := exists_proj_onto_ker_mulVecLin Zᵀ
-  have hQTrank : Qᵀ.rank = D - 3 := by
-    rw [Matrix.rank_transpose, hQrank, Matrix.rank_transpose, hZ3]
-  let Ksub : Submodule ℂ Mat := (LinearMap.ker g).map (wordSpan K 1).subtype
-  have hKfin : Module.finrank ℂ Ksub = Module.finrank ℂ (LinearMap.ker g) :=
-    Submodule.finrank_map_subtype_eq (wordSpan K 1) (LinearMap.ker g)
-  have hKle : Ksub ≤ LinearMap.range (rectTwoSidedMul (1 : Mat) Qᵀ) := by
-    rintro _ ⟨⟨B, _⟩, hBZ, rfl⟩
-    refine ⟨B, ?_⟩
-    have hZTB : Zᵀ * Bᵀ = 0 := by
-      rw [← Matrix.transpose_mul, show B * Z = 0 from hBZ, Matrix.transpose_zero]
-    have hPQ : B * Qᵀ = B := by
-      have h1 := congrArg Matrix.transpose (hQZ Bᵀ hZTB)
-      simpa only [Matrix.transpose_mul, Matrix.transpose_transpose] using h1
-    simpa [rectTwoSidedMul] using hPQ
+  obtain ⟨Q, hQh, hQidem, -, hQrange⟩ := exists_orthProj_onto_submodule (LinearMap.ker Zᴴ.mulVecLin)
+  have hQrank := rank_add_rank_of_range_eq_ker hQrange
+  rw [Matrix.rank_conjTranspose, hZ3] at hQrank
   by_contra hall; push Not at hall
-  have hKrank : ∀ M ∈ Ksub, M ≠ 0 → D - 4 < M.rank := by
-    rintro _ ⟨⟨B, hB⟩, hBZ, rfl⟩ hne
-    exact hall B hB hne hBZ
-  have hle := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := Qᵀ)
-    (t := D - 4) hKle hKrank
-  rw [hKfin, rank_one_mat, hQTrank] at hle
-  have hmul : (D - (D - 4)) * (D - 3 - (D - 4)) = 4 := by
-    rw [show D - (D - 4) = 4 by omega, show D - 3 - (D - 4) = 1 by omega]
+  have hle := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := Q) (t := D - 4)
+    (U := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ Z))
+    (fun B hB ↦ ⟨B, by
+      have h := proj_mul_eq_self_of_range_eq_ker hQidem hQrange (Z := Bᴴ) <| by
+        rw [← Matrix.conjTranspose_mul, show B * Z = 0 from hB.2, Matrix.conjTranspose_zero]
+      simpa [rectTwoSidedMul, Matrix.conjTranspose_mul, hQh] using congrArg conjTranspose h⟩)
+    fun B hB hne ↦ hall B hB.1 hne hB.2
+  rw [rank_one_mat, show D - (D - 4) = 4 by omega, show Q.rank - (D - 4) = 1 by omega] at hle
+  rw [hZ3] at hker
   omega
+
+/-- **Vanishing of rank-at-most-three Hermitian projection slices (without trace preservation).**
+For any positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) and any Hermitian matrix
+\(P \in M_D(\mathbb{C})\) of rank at most \(3\), the \(P\)-supported slice of \(S(K)^\perp\) is
+trivial. -/
+theorem finrank_projSupportedSubmodule_eq_zero_of_rank_le_three {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
+    {P : Mat} (hPh : Pᴴ = P) (hP3 : P.rank ≤ 3) :
+    Module.finrank ℂ (projSupportedSubmodule
+      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P) = 0 := by
+  let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
+  let WP := projSupportedSubmodule W P
+  have hbot : WP = ⊥ := by
+    rw [Submodule.eq_bot_iff]; intro Z hZ; by_contra hZne
+    have hWP_adj : ∀ X ∈ WP, Xᴴ ∈ WP := fun X hX ↦
+      ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hX.1,
+        by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hX.2.2,
+        by simpa [Matrix.conjTranspose_mul, hPh] using congrArg Matrix.conjTranspose hX.2.1⟩
+    obtain ⟨H, hHWP, hHH, hHne⟩ := Matrix.exists_isHermitian_mem_ne_zero hWP_adj hZ hZne
+    have hH4 :=
+      four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving
+        K hPI hHH hHne ((LinearMap.BilinForm.mem_orthogonal_iff).mp hHWP.1)
+    have hHle : H.rank ≤ P.rank := by
+      rw [← hHWP.2.1]; exact Matrix.rank_mul_le_left P H
+    omega
+  change Module.finrank ℂ WP = 0; rw [hbot, finrank_bot]
+
+/-- Let the space \(W\) be closed under adjoints and let \(P\) be the orthogonal projection onto
+\(\ker B\). Left multiplication by \(B\) on the adjoints of the matrices \(Z \in W\) with
+\(B Z = 0\) has its kernel in the \(P\)-supported slice \(W_P\). -/
+lemma finrank_inf_ker_mulLeft_le_add_projSlice {W : Submodule ℂ Mat} (hW : ∀ Z ∈ W, Zᴴ ∈ W)
+    {B P : Mat} (hPh : Pᴴ = P) (hPidem : P * P = P)
+    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
+    Module.finrank ℂ (W ⊓ LinearMap.ker (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat) ≤
+      Module.finrank ℂ ((W ⊓ LinearMap.range (rectTwoSidedMul (1 : Mat) Pᴴ)).map
+        (LinearMap.mulLeft ℂ B)) + Module.finrank ℂ (projSupportedSubmodule W P) := by
+  rw [← finrank_inf_ker_mulRight_conjTranspose hW,
+    ← finrank_map_add_inf_ker (W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ))
+      (LinearMap.mulLeft ℂ B)]
+  have hZP : ∀ Z ∈ W ⊓ LinearMap.ker (LinearMap.mulRight ℂ Bᴴ), Z * P = Z := fun Z hZ ↦
+    mul_proj_eq_self_of_range_eq_ker hPh hPidem hPrange hZ.2
+  refine Nat.add_le_add (Submodule.finrank_mono (Submodule.map_mono fun Z hZ ↦ ⟨hZ.1, Z, ?_⟩))
+    (Submodule.finrank_mono fun Z hZ ↦
+      ⟨hZ.1.1, proj_mul_eq_self_of_range_eq_ker hPidem hPrange hZ.2, hZP Z hZ.1⟩)
+  change 1 * Z * Pᴴ = Z
+  rw [Matrix.one_mul, hPh, hZP Z hZ]
+
+/-- **Adjoint-kernel bound.** Let \(B \in S_1(K)\) and let \(P\) be the orthogonal projection onto
+\(\ker B\). Left multiplication by \(B\) on the adjoints of the matrices \(Z \in S(K)^\perp\) with
+\(B Z = 0\) has its kernel in the \(P\)-supported slice \(W_P\), so that space has dimension at most
+\((\operatorname{rank}(B) - 1)(D - \operatorname{rank}(B) - 1) + \dim_{\mathbb{C}} W_P\). -/
+lemma finrank_orth_inf_ker_mulLeft_le_add_projSlice {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
+    {B P : Mat} (hB : B ∈ wordSpan K 1) (hPh : Pᴴ = P) (hPidem : P * P = P)
+    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
+        LinearMap.ker (LinearMap.mulLeft ℂ B) : Submodule ℂ Mat) ≤
+      (B.rank - 1) * (D - B.rank - 1) + Module.finrank ℂ (projSupportedSubmodule
+        ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P) := by
+  have hPrank := rank_add_rank_of_range_eq_ker hPrange
+  have hran := finrank_map_mulLeft_orth_inf_range_le K hPI (1 : Mat) P hB
+  rw [Matrix.mul_one, show P.rank = D - B.rank by omega] at hran
+  exact (finrank_inf_ker_mulLeft_le_add_projSlice
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hPh hPidem hPrange).trans
+      (Nat.add_le_add_right hran _)
 
 /-- **Adjoint-kernel refinement of the low-rank Kraus element bound (all dimensions, without trace
 preservation).** For a positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) and any
@@ -411,142 +318,45 @@ theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel {ι : Type*} [Fin
         min ((D - B.rank - 2) * (D - 2))
           ((B.rank - 1) * (D - B.rank - 1) +
             if 4 ≤ D - B.rank then (D - B.rank - 2) ^ 2 else 0) := by
-  let W : Submodule ℂ Mat := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
-  let f : W →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict W
-  have hrn : Module.finrank ℂ (LinearMap.range f) + Module.finrank ℂ (LinearMap.ker f) =
-      Module.finrank ℂ W := LinearMap.finrank_range_add_finrank_ker f
-  have hrange_le : LinearMap.range f ≤ LinearMap.range (rectTwoSidedMul B (1 : Mat)) := by
-    rintro _ ⟨⟨Z, _⟩, rfl⟩; exact ⟨Z, by simp [f, rectTwoSidedMul]⟩
-  have hrange_rank : ∀ M ∈ LinearMap.range f, M ≠ 0 → 1 < M.rank := by
-    rintro _ ⟨⟨Z, hZW⟩, rfl⟩ hne
-    exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (mul_mem_orth_conjKrausSpan K hB hZW) hne
-  have hrange_bound : Module.finrank ℂ (LinearMap.range f) ≤ (B.rank - 1) * (D - 1) := by
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := (1 : Mat)) (t := 1)
-      hrange_le hrange_rank
-    rwa [rank_one_mat] at h
-  obtain ⟨P, hPrank, hPZ⟩ := exists_proj_onto_ker_mulVecLin B
-  let KB : Submodule ℂ Mat := (LinearMap.ker f).map W.subtype
-  have hKB_fin : Module.finrank ℂ KB = Module.finrank ℂ (LinearMap.ker f) :=
-    Submodule.finrank_map_subtype_eq W (LinearMap.ker f)
-  have hKB_mem : ∀ Z, Z ∈ KB ↔ Z ∈ W ∧ B * Z = 0 := fun Z ↦ by
-    simp only [KB, Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-      Submodule.coe_subtype, f, LinearMap.mulLeft_apply]
-    exact ⟨by rintro ⟨⟨Z, hZW⟩, hBZ, rfl⟩; exact ⟨hZW, hBZ⟩,
-      fun ⟨hZW, hBZ⟩ ↦ ⟨⟨Z, hZW⟩, hBZ, rfl⟩⟩
-  have hker_bound1 : Module.finrank ℂ (LinearMap.ker f) ≤ (D - B.rank - 2) * (D - 2) := by
-    have hKle : KB ≤ LinearMap.range (rectTwoSidedMul P (1 : Mat)) := by
-      intro Z hZ
-      exact ⟨Z, by simpa [rectTwoSidedMul] using hPZ Z ((hKB_mem Z).mp hZ).2⟩
-    have hKrank : ∀ M ∈ KB, M ≠ 0 → 2 < M.rank := fun M hM hne ↦ by
-      have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
-        ((LinearMap.BilinForm.mem_orthogonal_iff).mp ((hKB_mem M).mp hM).1)
-      omega
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := (1 : Mat)) (t := 2)
-      hKle hKrank
-    rwa [hKB_fin, hPrank, rank_one_mat] at h
-  let KBadj : Submodule ℂ Mat :=
-    { carrier := {Z | Z ∈ W ∧ Z * Bᴴ = 0}
-      add_mem' := fun {Z₁ Z₂} h1 h2 ↦
-        ⟨W.add_mem h1.1 h2.1, by rw [Matrix.add_mul, h1.2, h2.2, add_zero]⟩
-      zero_mem' := ⟨W.zero_mem, by simp⟩
-      smul_mem' := fun c {Z} hZ ↦
-        ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
-  have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ by
-        obtain ⟨hMW, hBM⟩ := (hKB_mem M).mp hM
-        exact ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, by
-          rw [← Matrix.conjTranspose_mul, hBM, Matrix.conjTranspose_zero]⟩)
-      (fun M hM ↦ (hKB_mem Mᴴ).mpr ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        have h := congrArg Matrix.conjTranspose hM.2
-        simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-          Matrix.conjTranspose_zero] using h⟩)
-  let f' : KBadj →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict KBadj
-  have hrn' : Module.finrank ℂ (LinearMap.range f') + Module.finrank ℂ (LinearMap.ker f') =
-      Module.finrank ℂ KBadj := LinearMap.finrank_range_add_finrank_ker f'
-  have hPh_fix : ∀ Z ∈ KBadj, Z * Pᴴ = Z := fun Z hZ ↦ by
-    have hBZh : B * Zᴴ = 0 := by
-      have h := congrArg Matrix.conjTranspose hZ.2
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-        Matrix.conjTranspose_zero] using h
-    have h1 := congrArg Matrix.conjTranspose (hPZ Zᴴ hBZh)
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h1
-  have hrange'_bound : Module.finrank ℂ (LinearMap.range f') ≤
-      (B.rank - 1) * (D - B.rank - 1) := by
-    have hle' : LinearMap.range f' ≤ LinearMap.range (rectTwoSidedMul B Pᴴ) := by
-      rintro _ ⟨⟨Z, hZ⟩, rfl⟩
-      exact ⟨Z, by simp [f', rectTwoSidedMul, Matrix.mul_assoc, hPh_fix Z hZ]⟩
-    have hrank' : ∀ M ∈ LinearMap.range f', M ≠ 0 → 1 < M.rank := by
-      rintro _ ⟨⟨Z, hZ⟩, rfl⟩ hne
-      exact one_lt_rank_of_mem_orth_conjKrausSpan K hPI (mul_mem_orth_conjKrausSpan K hB hZ.1) hne
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := B) (B := Pᴴ) (t := 1)
-      hle' hrank'
-    rwa [Matrix.rank_conjTranspose, hPrank] at h
-  let J : Submodule ℂ Mat := (LinearMap.ker f').map KBadj.subtype
-  have hJ_fin : Module.finrank ℂ J = Module.finrank ℂ (LinearMap.ker f') :=
-    Submodule.finrank_map_subtype_eq KBadj (LinearMap.ker f')
-  have hJ_mem : ∀ Z, Z ∈ J ↔ Z ∈ W ∧ B * Z = 0 ∧ Z * Bᴴ = 0 := fun Z ↦ by
-    simp only [J, Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-      Submodule.coe_subtype, f', LinearMap.mulLeft_apply]
-    exact ⟨by rintro ⟨⟨Z, hZW, hZB⟩, hBZ, rfl⟩; exact ⟨hZW, hBZ, hZB⟩,
-      fun ⟨hZW, hBZ, hZB⟩ ↦ ⟨⟨Z, hZW, hZB⟩, hBZ, rfl⟩⟩
-  have hJ_le : J ≤ LinearMap.range (rectTwoSidedMul P Pᴴ) := by
-    intro Z hZ
-    obtain ⟨hZW, hBZ, hZB⟩ := (hJ_mem Z).mp hZ
-    refine ⟨Z, ?_⟩
-    change P * Z * Pᴴ = Z
-    rw [hPZ Z hBZ, hPh_fix Z ⟨hZW, hZB⟩]
-  have hker'_bound : Module.finrank ℂ (LinearMap.ker f') ≤
-      if 4 ≤ D - B.rank then (D - B.rank - 2) ^ 2 else 0 := by
+  obtain ⟨P, hPh, hPidem, -, hPrange⟩ := exists_orthProj_onto_submodule (LinearMap.ker B.mulVecLin)
+  have hPrank := rank_add_rank_of_range_eq_ker hPrange
+  have hrn := finrank_map_add_inf_ker
+    ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) (LinearMap.mulLeft ℂ B)
+  have hran := finrank_map_mulLeft_orth_le K hPI hB
+  have hker := finrank_orth_inf_ker_mulLeft_le K hPI B
+  have hker' := finrank_orth_inf_ker_mulLeft_le_add_projSlice K hPI hB hPh hPidem hPrange
+  have hslice : Module.finrank ℂ (projSupportedSubmodule
+      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P) ≤
+        if 4 ≤ D - B.rank then (D - B.rank - 2) ^ 2 else 0 := by
     split_ifs with h4
-    · have hJrank : ∀ M ∈ J, M ≠ 0 → 2 < M.rank := fun M hM hne ↦ by
-        have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
-          ((LinearMap.BilinForm.mem_orthogonal_iff).mp ((hJ_mem M).mp hM).1)
-        omega
-      have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := Pᴴ) (t := 2)
-        hJ_le hJrank
-      rw [hJ_fin, Matrix.rank_conjTranspose, hPrank, ← sq] at h
-      exact h
-    · have hJbot : J = ⊥ := by
-        rw [Submodule.eq_bot_iff]; intro Z hZ; by_contra hZne
-        have hJ_adj : ∀ M ∈ J, Mᴴ ∈ J := fun M hM ↦ by
-          obtain ⟨hMW, hBM, hMB⟩ := (hJ_mem M).mp hM
-          refine (hJ_mem Mᴴ).mpr ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hMW, ?_, ?_⟩
-          · have h := congrArg Matrix.conjTranspose hMB
-            simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-              Matrix.conjTranspose_zero] using h
-          · rw [← Matrix.conjTranspose_mul, hBM, Matrix.conjTranspose_zero]
-        have hZh : Zᴴ ∈ J := hJ_adj Z hZ
-        let H₁ : Mat := Z + Zᴴ
-        let H₂ : Mat := Complex.I • (Z - Zᴴ)
-        have hH : ∃ H ∈ J, H.IsHermitian ∧ H ≠ 0 := by
-          by_cases h10 : H₁ = 0
-          · refine ⟨H₂, J.smul_mem _ (J.sub_mem hZ hZh),
-              by simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg],
-              fun h20 ↦ ?_⟩
-            apply hZne
-            have hsub : Z - Zᴴ = 0 := (smul_eq_zero.mp h20).resolve_left Complex.I_ne_zero
-            have h2 : (2 : ℂ) • Z = 0 := by
-              have : (2 : ℂ) • Z = H₁ + (Z - Zᴴ) := by simp only [H₁, two_smul]; abel
-              rw [this, h10, hsub, add_zero]
-            exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
-          · exact ⟨H₁, J.add_mem hZ hZh, by simp [Matrix.IsHermitian, H₁, add_comm], h10⟩
-        obtain ⟨H, hHJ, hHH, hHne⟩ := hH
-        have hH4 :=
-          four_le_rank_of_isHermitian_mem_orthogonal_confusabilitySpan_of_isPositivityImproving
-            K hPI hHH hHne ((LinearMap.BilinForm.mem_orthogonal_iff).mp ((hJ_mem H).mp hHJ).1)
-        obtain ⟨C, hC⟩ := hJ_le hHJ
-        have hHle : H.rank ≤ D - B.rank := by
-          rw [← hC]; change (P * C * Pᴴ).rank ≤ D - B.rank
-          rw [Matrix.mul_assoc]
-          exact (Matrix.rank_mul_le_left P (C * Pᴴ)).trans_eq hPrank
-        omega
-      rw [← hJ_fin, hJbot, finrank_bot]
-  have hker_bound2 : Module.finrank ℂ (LinearMap.ker f) ≤
-      (B.rank - 1) * (D - B.rank - 1) +
-        if 4 ≤ D - B.rank then (D - B.rank - 2) ^ 2 else 0 := by omega
-  have hker_min := le_min hker_bound1 hker_bound2
-  change Module.finrank ℂ W ≤ _
+    · have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := P) (B := P) (t := 2)
+        (U := projSupportedSubmodule
+          ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P)
+        (fun Z hZ ↦ ⟨Z, by change P * Z * P = Z; rw [hZ.2.1, hZ.2.2]⟩) fun Z hZ hne ↦ by
+          have := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
+            ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1)
+          omega
+      rwa [show P.rank = D - B.rank by omega, ← sq] at h
+    · exact (finrank_projSupportedSubmodule_eq_zero_of_rank_le_three K hPI hPh (by omega)).le
+  have hmin := le_min hker (hker'.trans (Nat.add_le_add_left hslice _))
+  omega
+
+/-- **Slice-refined adjoint-kernel bound (all dimensions, without trace preservation).**
+Replaces \((D - b - 2)^2\) in `finrank_orthogonal_confusabilitySpan_le_adjoint_kernel` by the
+exact supported slice \(\dim_{\mathbb{C}} W_P\) of the orthogonal projection \(P\) onto
+\(\ker B\). -/
+theorem finrank_orthogonal_confusabilitySpan_le_adjoint_kernel_projSlice {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
+    {B P : Mat} (hB : B ∈ wordSpan K 1) (hPh : Pᴴ = P) (hPidem : P * P = P)
+    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤
+      (B.rank - 1) * (D - 1) + (B.rank - 1) * (D - B.rank - 1) +
+        Module.finrank ℂ (projSupportedSubmodule
+          ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P) := by
+  have hrn := finrank_map_add_inf_ker
+    ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) (LinearMap.mulLeft ℂ B)
+  have hran := finrank_map_mulLeft_orth_le K hPI hB
+  have hker := finrank_orth_inf_ker_mulLeft_le_add_projSlice K hPI hB hPh hPidem hPrange
   omega
 
 /-- **No rank-three element in \(S(K)^\perp\) at \(D = 4\) (without trace preservation).**
@@ -584,7 +394,7 @@ theorem finrank_orthogonal_confusabilitySpan_le_one_of_le_four (hD : D ≤ 4)
     Module.finrank ℂ
       ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤ 1 := by
   by_cases hD3 : D ≤ 3
-  · have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three' hD3 K hPI
+  · have htop := confusabilitySpan_eq_top_of_isPositivityImproving_of_le_three hD3 K hPI
     have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
     have hfin : Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
       rw [htop, finrank_top, Module.finrank_matrix]; simp [sq]
@@ -597,17 +407,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_one_of_le_four (hD : D ≤ 4)
         rw [rank_eq_four_of_mem_orthogonal_confusabilitySpan_of_eq_four K hPI hZ hZne]
         omega
     simpa using h
-
-/-- **Exact sharp confusability-span lower bound at \(D = 4\) (without trace preservation).**
-Every positivity-improving finite Kraus family \(K\) on \(M_4(\mathbb{C})\) satisfies
-\(\dim_{\mathbb{C}} S(K) \ge 15\). -/
-theorem fifteen_le_finrank_confusabilitySpan_of_eq_four
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 4) (Fin 4) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) :
-    15 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have horth := finrank_orthogonal_confusabilitySpan_le_one_of_le_four (le_refl 4) K hPI
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-  omega
 
 private lemma finrank_orth_le_sub_three_sq_of_no_rank_three {ι : Type*} [Fintype ι]
     (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
@@ -644,16 +443,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_six_of_le_five (hD : D ≤ 5)
     · push Not at hex3
       exact (finrank_orth_le_sub_three_sq_of_no_rank_three K hPI hex3).trans (by norm_num)
 
-/-- **Sharpened confusability-span lower bound at \(D = 5\) (without trace preservation).**
-Every positivity-improving finite Kraus family \(K\) on \(M_5(\mathbb{C})\) satisfies
-\(\dim_{\mathbb{C}} S(K) \ge 19\). -/
-theorem nineteen_le_finrank_confusabilitySpan_of_eq_five
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 5) (Fin 5) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) :
-    19 ≤ Module.finrank ℂ (confusabilitySpan K) := by
-  have horth := finrank_orthogonal_confusabilitySpan_le_six_of_le_five (le_refl 5) K hPI
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K; omega
-
 /-- **High-Kraus-rank (\(r \ge 2D + 3\)) codimension sharpening (without trace preservation).**
 For \(D \ge 4\) and any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with
 \(\operatorname{krausRank}(K) \ge 2D + 3\),
@@ -684,27 +473,6 @@ theorem finrank_orthogonal_confusabilitySpan_le_sub_two_sq_sub_three_of_krausRan
     have halg : (D - 3) * (D - 3) ≤ (D - 2) ^ 2 - 3 := by
       zify [show 3 ≤ D by omega, show 2 ≤ D by omega, hsq]; linarith
     exact h.trans halg
-
-/-- **Sharpened \(D = 6\) codimension ceiling for \(\operatorname{krausRank}(K) \ge 15\)
-(without trace preservation).** If \(E_K\) is positivity-improving on \(M_6(\mathbb{C})\) and
-\(\operatorname{krausRank}(K) \ge 15\), then \(\dim_{\mathbb{C}} S(K)^\perp \le 12\). -/
-theorem finrank_orthogonal_confusabilitySpan_le_twelve_of_eq_six_of_fifteen_le_krausRank
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ)
-    (hPI : IsPositivityImproving (mapLM K)) (hr : 15 ≤ krausRank K) :
-    Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)) ≤ 12 := by
-  by_cases hex3 :
-      ∃ Z ∈ (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K), Z.rank = 3
-  · obtain ⟨Z, hZ, hZ3⟩ := hex3
-    obtain ⟨B, hB, hBne, _, hBrank_le⟩ :=
-      exists_mem_wordSpan_one_rank_le_sub_four_of_rank_eq_three K hPI (by omega) hZ hZ3
-    have hBpos := one_le_rank_of_ne_zero hBne
-    have hWle := finrank_orthogonal_confusabilitySpan_le_adjoint_kernel K hPI hB
-    rcases (show B.rank = 1 ∨ B.rank = 2 by omega) with hB1 | hB2
-    · rw [hB1] at hWle; norm_num at hWle; omega
-    · rw [hB2] at hWle; norm_num at hWle; omega
-  · push Not at hex3
-    exact (finrank_orth_le_sub_three_sq_of_no_rank_three K hPI hex3).trans (by norm_num)
 
 end Kraus
 

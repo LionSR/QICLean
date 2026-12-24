@@ -62,13 +62,6 @@ def adjointDissipator (Lop : Mat) (A : Mat) : Mat :=
   (1 / 2 : ℂ) • (Lopᴴ * Lop * A) -
   (1 / 2 : ℂ) • (A * (Lopᴴ * Lop))
 
-@[simp] theorem adjointDissipator_conjTranspose (Lop : Mat) (A : Mat) :
-    adjointDissipator Lop Aᴴ = (adjointDissipator Lop A)ᴴ := by
-  simp only [adjointDissipator, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
-    Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-    one_div, star_inv₀, star_ofNat, Matrix.mul_assoc]
-  abel_nf
-
 /-- The adjoint / Heisenberg generator attached to a Lindblad form.
 
 It is characterized below by the trace-pairing identity
@@ -88,100 +81,27 @@ def toAdjointLinearMap (F : LindbladForm D) :
 theorem toAdjointLinearMap_apply (F : LindbladForm D) (A : Mat) :
     F.toAdjointLinearMap A =
       Complex.I • (F.H * A - A * F.H) + ∑ j : Fin F.r, adjointDissipator (F.L j) A := by
-  rw [toAdjointLinearMap_apply_raw]
-  simp only [Kraus.adjointMap, LindbladForm.toGeneratorDecomp]
-  set S : Mat := ∑ j : Fin F.r, (F.L j)ᴴ * F.L j with hS_def
-  have hS_herm : Sᴴ = S := by
-    rw [hS_def, Matrix.conjTranspose_sum]
-    congr 1
-    ext j
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-  have hκ_conj :
-      (Complex.I • F.H + (1 / 2 : ℂ) • S)ᴴ =
-        (-Complex.I) • F.H + (1 / 2 : ℂ) • S := by
-    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_smul,
-      F.H_hermitian, hS_herm]
-    congr 1
-    · rw [Complex.star_def, Complex.conj_I, neg_smul]
-    · simp only [one_div, star_inv₀, star_ofNat]
-  have hsum :
-      (∑ j : Fin F.r, adjointDissipator (F.L j) A) =
-        (∑ j : Fin F.r, (F.L j)ᴴ * A * F.L j) -
-          (1 / 2 : ℂ) • (S * A) -
-          (1 / 2 : ℂ) • (A * S) := by
-    simp only [adjointDissipator, Finset.sum_sub_distrib]
-    congr 1
-    · congr 1
-      rw [← Finset.smul_sum]
-      congr 1
-      rw [hS_def, Finset.sum_mul]
-    · rw [← Finset.smul_sum]
-      congr 1
-      rw [hS_def, Finset.mul_sum]
-  rw [hS_def] at hsum
-  rw [show (Complex.I • F.H + (1 / 2 : ℂ) • ∑ j : Fin F.r, (F.L j)ᴴ * F.L j)ᴴ =
-      (-Complex.I) • F.H + (1 / 2 : ℂ) • S by simpa [hS_def] using hκ_conj]
-  rw [hsum]
-  rw [mul_add, add_mul, mul_smul_comm, mul_smul_comm, smul_mul_assoc, smul_mul_assoc,
-    smul_sub]
-  simp only [sub_eq_add_neg, neg_smul]
-  abel
+  rw [toAdjointLinearMap_apply_raw, F.conjTranspose_κ, LindbladForm.toGeneratorDecomp,
+    Kraus.adjointMap]
+  simp only [adjointDissipator, Finset.sum_sub_distrib, ← Finset.smul_sum, ← Finset.sum_mul,
+    ← Finset.mul_sum, add_mul, mul_add, neg_mul, smul_mul_assoc, mul_smul_comm]
+  module
 
 /-- The trace-pairing identity characterizing `toAdjointLinearMap`. -/
 theorem trace_mul_toAdjointLinearMap_eq_trace_toLinearMap_mul
     (F : LindbladForm D) (ρ A : Mat) :
     Matrix.trace (ρ * F.toAdjointLinearMap A) = Matrix.trace (F.toLinearMap ρ * A) := by
-  rw [F.toLinearMap_eq_generatorDecomp]
-  have hcp :
-      Matrix.trace (ρ * Kraus.adjointMap F.L A) =
-        Matrix.trace ((∑ j : Fin F.r, F.L j * ρ * (F.L j)ᴴ) * A) := by
-    simpa [Kraus.map, Kraus.adjointMap, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
-      using
-        (Kraus.trace_mul_map_eq_trace_adjointMap_mul
-          (K := fun j : Fin F.r => (F.L j)ᴴ) ρ A)
-  have hright :
-      Matrix.trace (ρ * (A * F.toGeneratorDecomp.κ)) =
-        Matrix.trace ((F.toGeneratorDecomp.κ * ρ) * A) := by
-    simpa [Matrix.mul_assoc] using
-      (Matrix.trace_mul_cycle ρ A F.toGeneratorDecomp.κ)
-  have hleft :
-      Matrix.trace (ρ * (F.toGeneratorDecomp.κᴴ * A)) =
-        Matrix.trace ((ρ * F.toGeneratorDecomp.κᴴ) * A) := by
-    simp only [Matrix.mul_assoc]
-  calc
-    Matrix.trace (ρ * F.toAdjointLinearMap A)
-        = Matrix.trace (ρ * Kraus.adjointMap F.L A) -
-            Matrix.trace (ρ * (A * F.toGeneratorDecomp.κ)) -
-            Matrix.trace (ρ * (F.toGeneratorDecomp.κᴴ * A)) := by
-          rw [toAdjointLinearMap_apply_raw, Matrix.mul_sub, Matrix.mul_sub,
-            Matrix.trace_sub, Matrix.trace_sub]
-    _ = Matrix.trace ((∑ j : Fin F.r, F.L j * ρ * (F.L j)ᴴ) * A) -
-          Matrix.trace ((F.toGeneratorDecomp.κ * ρ) * A) -
-          Matrix.trace ((ρ * F.toGeneratorDecomp.κᴴ) * A) := by
-        rw [hcp, hright, hleft]
-    _ = Matrix.trace (F.toGeneratorDecomp.toLinearMap ρ * A) := by
-        rw [GeneratorDecomp.toLinearMap_apply, Matrix.sub_mul, Matrix.sub_mul,
-          Matrix.trace_sub, Matrix.trace_sub]
-        rfl
+  have hφ : trace (ρ * Kraus.adjointMap F.L A) = trace (F.toGeneratorDecomp.φ ρ * A) := by
+    rw [trace_mul_comm, ← Kraus.trace_mul_map_eq_trace_adjointMap_mul, trace_mul_comm]
+    rfl
+  rw [F.toLinearMap_eq_generatorDecomp, GeneratorDecomp.toLinearMap_apply,
+    toAdjointLinearMap_apply_raw]
+  simp only [Matrix.mul_sub, Matrix.sub_mul, trace_sub, hφ, trace_mul_cycle' ρ A, Matrix.mul_assoc]
 
 @[simp] theorem toAdjointLinearMap_conjTranspose (F : LindbladForm D) (A : Mat) :
     F.toAdjointLinearMap Aᴴ = (F.toAdjointLinearMap A)ᴴ := by
-  rw [toAdjointLinearMap_apply, toAdjointLinearMap_apply]
-  simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
-    Matrix.conjTranspose_mul, Matrix.conjTranspose_sum, adjointDissipator_conjTranspose]
-  rw [F.H_hermitian]
-  congr 1
-  calc
-    Complex.I • (F.H * Aᴴ - Aᴴ * F.H)
-        = Complex.I • (-(Aᴴ * F.H - F.H * Aᴴ)) := by
-            congr 1
-            abel
-    _ = -(Complex.I • (Aᴴ * F.H - F.H * Aᴴ)) := by
-            rw [smul_neg]
-    _ = (-Complex.I) • (Aᴴ * F.H - F.H * Aᴴ) := by
-            rw [← neg_smul]
-    _ = star Complex.I • (Aᴴ * F.H - F.H * Aᴴ) := by
-            simp only [Complex.star_def, Complex.conj_I]
+  simp only [toAdjointLinearMap_apply_raw, conjTranspose_sub, conjTranspose_mul,
+    conjTranspose_conjTranspose, Kraus.adjointMap_conjTranspose, sub_right_comm]
 
 /-- The commutant of the Hamiltonian, the Lindblad operators, and their adjoints. -/
 def commutant (F : LindbladForm D) : Set Mat :=
@@ -205,270 +125,82 @@ def adjointKernel (F : LindbladForm D) : Set Mat :=
 private theorem adjointDissipator_eq_zero_of_commute {Lop A : Mat}
     (hL : A * Lop = Lop * A) (hLstar : A * Lopᴴ = Lopᴴ * A) :
     adjointDissipator Lop A = 0 := by
-  unfold adjointDissipator
-  have h1 : Lopᴴ * A * Lop = Lopᴴ * Lop * A := by
-    calc
-      Lopᴴ * A * Lop = Lopᴴ * (A * Lop) := by simp [Matrix.mul_assoc]
-      _ = Lopᴴ * (Lop * A) := by rw [hL]
-      _ = Lopᴴ * Lop * A := by simp [Matrix.mul_assoc]
-  have h2 : A * (Lopᴴ * Lop) = Lopᴴ * Lop * A := by
-    calc
-      A * (Lopᴴ * Lop) = (A * Lopᴴ) * Lop := by simp [Matrix.mul_assoc]
-      _ = (Lopᴴ * A) * Lop := by rw [hLstar]
-      _ = Lopᴴ * (A * Lop) := by simp [Matrix.mul_assoc]
-      _ = Lopᴴ * (Lop * A) := by rw [hL]
-      _ = Lopᴴ * Lop * A := by simp [Matrix.mul_assoc]
-  rw [h1, h2]
-  let M : Mat := Lopᴴ * Lop * A
-  change M - (1 / 2 : ℂ) • M - (1 / 2 : ℂ) • M = 0
-  calc
-    M - (1 / 2 : ℂ) • M - (1 / 2 : ℂ) • M
-        = ((1 : ℂ) • M - (1 / 2 : ℂ) • M) - (1 / 2 : ℂ) • M := by
-          simp only [one_smul]
-    _ = (((1 : ℂ) - (1 / 2 : ℂ)) • M) - (1 / 2 : ℂ) • M := by
-          rw [← sub_smul]
-    _ = (((1 : ℂ) - (1 / 2 : ℂ) - (1 / 2 : ℂ)) • M) := by
-          rw [← sub_smul]
-    _ = 0 := by
-          norm_num
+  have h1 : Lopᴴ * A * Lop = Lopᴴ * Lop * A := by rw [mul_assoc, hL, ← mul_assoc]
+  have h2 : A * (Lopᴴ * Lop) = Lopᴴ * Lop * A := by rw [← mul_assoc, hLstar, h1]
+  rw [adjointDissipator, h1, h2]
+  module
 
 /-- Wolf Theorem 7.2, easy direction: the commutant lies in the kernel of the
 adjoint generator. -/
 theorem mem_adjointKernel_of_mem_commutant (F : LindbladForm D) {A : Mat}
     (hA : A ∈ F.commutant) :
     A ∈ F.adjointKernel := by
-  rcases hA with ⟨hH, hL⟩
-  rw [adjointKernel, Set.mem_ofPred_eq, toAdjointLinearMap_apply]
-  have hHterm : Complex.I • (F.H * A - A * F.H) = 0 := by
-    rw [← hH]
-    simp only [sub_self, smul_zero]
-  have hsum : ∑ j : Fin F.r, adjointDissipator (F.L j) A = 0 := by
-    refine Finset.sum_eq_zero ?_
-    intro j _hj
-    exact adjointDissipator_eq_zero_of_commute (hL j).1 (hL j).2
-  simp only [hHterm, hsum, zero_add]
+  rw [mem_adjointKernel, toAdjointLinearMap_apply, hA.1, sub_self, smul_zero, zero_add]
+  exact Finset.sum_eq_zero fun j _ ↦ adjointDissipator_eq_zero_of_commute (hA.2 j).1 (hA.2 j).2
 
-/-- Wolf Theorem 7.2, easy direction as a set inclusion. -/
-theorem commutant_subset_adjointKernel (F : LindbladForm D) :
-    F.commutant ⊆ F.adjointKernel := by
-  intro A hA
-  exact F.mem_adjointKernel_of_mem_commutant hA
-
-/-- `κ + κ† = Σⱼ Lⱼ†Lⱼ` for the generator decomposition of a Lindblad form.
-This follows from `κ = iH + ½S` and `κ† = −iH + ½S` with `S = Σⱼ Lⱼ†Lⱼ`. -/
-private theorem κ_add_conjTranspose_κ (F : LindbladForm D) :
-    F.toGeneratorDecomp.κ + F.toGeneratorDecomp.κᴴ =
-      ∑ j : Fin F.r, (F.L j)ᴴ * F.L j := by
-  set S : Mat := ∑ j : Fin F.r, (F.L j)ᴴ * F.L j with hS_def
-  have hS_herm : Sᴴ = S := by
-    rw [hS_def, Matrix.conjTranspose_sum]
-    congr 1; ext j
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-  change Complex.I • F.H + (1 / 2 : ℂ) • S +
-    (Complex.I • F.H + (1 / 2 : ℂ) • S)ᴴ = S
-  rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_smul,
-    F.H_hermitian, hS_herm]
-  simp only [Complex.star_def, Complex.conj_I, one_div, star_inv₀, star_ofNat]
-  have h1 : (-(Complex.I : ℂ)) • F.H = -Complex.I • F.H := rfl
-  rw [h1, neg_smul]
-  have h2 : Complex.I • F.H + (2 : ℂ)⁻¹ • S + (-(Complex.I • F.H) + (2 : ℂ)⁻¹ • S) =
-      (2 : ℂ)⁻¹ • S + (2 : ℂ)⁻¹ • S := by abel
-  rw [h2, ← two_smul ℂ ((2 : ℂ)⁻¹ • S), smul_smul]
-  norm_num
-
-/-- **Lindblad identity** (Wolf Equation 7.27 variant).
-
-For any `A` in the adjoint kernel of a Lindblad form `F`, we have
-`F.toAdjointLinearMap (Aᴴ * A) = ∑ⱼ (A * F.L j − F.L j * A)ᴴ * (A * F.L j − F.L j * A)`.
-
-The proof uses `L*(A) = 0`, hence `φ*(A) = A κ + κ† A`, and expands both sides
-to verify they coincide. -/
-private theorem toAdjointLinearMap_conjTranspose_mul_self_eq_sum_commutator
-    (F : LindbladForm D) {A : Mat}
-    (hA : F.toAdjointLinearMap A = 0) :
+/-- **Dissipation identity** (Wolf Equation 7.27):
+`L*(A†A) = A† L*(A) + L*(A)† A + ∑ⱼ [A, Lⱼ]† [A, Lⱼ]`. -/
+private theorem toAdjointLinearMap_conjTranspose_mul_self (F : LindbladForm D) (A : Mat) :
     F.toAdjointLinearMap (Aᴴ * A) =
-      ∑ j : Fin F.r,
-        (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) := by
-  -- Set up notation
-  set κ := F.toGeneratorDecomp.κ
-  set φ := Kraus.adjointMap F.L
-  set S := ∑ j : Fin F.r, (F.L j)ᴴ * F.L j with hS_def
-  -- Key fact: κ + κ† = S
-  have hκS : κ + κᴴ = S := F.κ_add_conjTranspose_κ
-  -- From L*(A) = 0: φ(A) = Aκ + κ†A
-  have hφA : φ A = A * κ + κᴴ * A := by
-    have h := hA
-    rw [toAdjointLinearMap_apply_raw] at h
-    have hsub : φ A - A * κ - κᴴ * A = 0 := h
-    have : φ A = φ A - A * κ - κᴴ * A + (A * κ + κᴴ * A) := by abel
-    rw [this, hsub, zero_add]
-  -- From L*(A†) = 0: φ(A†) = A†κ + κ†A†
-  have hφAstar : φ Aᴴ = Aᴴ * κ + κᴴ * Aᴴ := by
-    have hAstar_ker : F.toAdjointLinearMap Aᴴ = 0 := by
-      rw [toAdjointLinearMap_conjTranspose]; simp [hA]
-    rw [toAdjointLinearMap_apply_raw] at hAstar_ker
-    have hsub : φ Aᴴ - Aᴴ * κ - κᴴ * Aᴴ = 0 := hAstar_ker
-    have : φ Aᴴ = φ Aᴴ - Aᴴ * κ - κᴴ * Aᴴ + (Aᴴ * κ + κᴴ * Aᴴ) := by abel
-    rw [this, hsub, zero_add]
-  -- Strategy: show LHS = φ(A†A) - φ(A†)·A - A†·φ(A) + A†·S·A = RHS
-  -- where the middle identity uses hφA, hφAstar, hκS.
-  -- Part 1: Expand the RHS into sums
-  have hRHS_expand : ∀ j : Fin F.r,
-      (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) =
-      (F.L j)ᴴ * (Aᴴ * A) * F.L j - ((F.L j)ᴴ * Aᴴ * F.L j) * A -
-      Aᴴ * ((F.L j)ᴴ * A * F.L j) + Aᴴ * ((F.L j)ᴴ * F.L j) * A := by
-    intro j
-    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul,
-      Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
+      Aᴴ * F.toAdjointLinearMap A + (F.toAdjointLinearMap A)ᴴ * A +
+        ∑ j : Fin F.r, (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) := by
+  have hsum : ∑ j : Fin F.r, (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) =
+      Kraus.adjointMap F.L (Aᴴ * A) - Kraus.adjointMap F.L Aᴴ * A -
+        Aᴴ * Kraus.adjointMap F.L A +
+          Aᴴ * (F.toGeneratorDecomp.κ + F.toGeneratorDecomp.κᴴ) * A := by
+    simp only [F.κ_add_conjTranspose_κ, Kraus.adjointMap, Finset.sum_mul, Finset.mul_sum,
+      ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    simp only [conjTranspose_sub, conjTranspose_mul, Matrix.mul_sub, Matrix.sub_mul,
+      Matrix.mul_assoc]
     abel
-  -- Part 2: Sum the expansion and factor into φ, S
-  have hRHS_sum :
-      (∑ j, (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A)) =
-      φ (Aᴴ * A) - φ Aᴴ * A - Aᴴ * φ A + Aᴴ * S * A := by
-    simp_rw [hRHS_expand]
-    simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, φ, Kraus.adjointMap]
-    rw [← Finset.sum_mul, ← Finset.mul_sum]
-    rw [← Finset.sum_mul, ← Finset.mul_sum, hS_def]
-  -- Part 3: Connect LHS to the same expression
-  rw [toAdjointLinearMap_apply_raw, hRHS_sum]
-  -- Goal: φ(A†A) - A†A·κ - κ†·A†A = φ(A†A) - φ(A†)·A - A†·φ(A) + A†·S·A
-  -- Substitute φ(A) and φ(A†) and use κ + κ† = S
-  rw [hφA, hφAstar]
-  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc]
-  -- Cancel using κ + κ† = S
-  -- Goal should now be a pure matrix additive identity with φ(A†A), κ, κᴴ, S
-  -- The key cancellation: A†κA + A†κ†A = A†SA (since κ + κ† = S)
-  rw [show S = κ + κᴴ from hκS.symm]
-  simp only [Matrix.add_mul, Matrix.mul_add]
+  rw [hsum, ← toAdjointLinearMap_conjTranspose]
+  simp only [toAdjointLinearMap_apply_raw, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add,
+    Matrix.add_mul, Matrix.mul_assoc]
   abel
 
-/-- Sum of `[A, Lⱼ]ᴴ [A, Lⱼ]` is positive semidefinite. -/
-private theorem posSemidef_sum_commutator_conjTranspose_mul_self
-    (F : LindbladForm D) (A : Mat) :
-    (∑ j : Fin F.r,
-      (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A)).PosSemidef :=
-  Matrix.posSemidef_sum _ fun _ _ =>
-    Matrix.posSemidef_conjTranspose_mul_self _
-
-/-- Each commutator `[A, Lⱼ] = 0` when the sum of squares vanishes. -/
-private theorem each_commutator_eq_zero_of_sum_eq_zero
-    (F : LindbladForm D) (A : Mat)
-    (h : ∑ j : Fin F.r,
-      (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) = 0) :
-    ∀ j : Fin F.r, A * F.L j = F.L j * A := by
-  intro j
-  have hj : A * F.L j - F.L j * A = 0 := by
-    have h_psd_j := Matrix.posSemidef_conjTranspose_mul_self (A * F.L j - F.L j * A)
-    have h_each_nonneg : ∀ k : Fin F.r,
-        0 ≤ ((A * F.L k - F.L k * A)ᴴ * (A * F.L k - F.L k * A)).trace.re :=
-      fun k => (RCLike.nonneg_iff.mp
-        (Matrix.posSemidef_conjTranspose_mul_self
-          (A * F.L k - F.L k * A)).trace_nonneg).1
-    have h_tr_sum_re :
-        (∑ k : Fin F.r,
-          ((A * F.L k - F.L k * A)ᴴ * (A * F.L k - F.L k * A)).trace.re) = 0 := by
-      rw [← Complex.re_sum, ← Matrix.trace_sum, h]; simp
-    have h_tr_re :
-        ((A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A)).trace.re = 0 :=
-      le_antisymm
-        (le_of_eq <| congrFun (Fintype.sum_eq_zero_iff_of_nonneg
-          (fun k => h_each_nonneg k) |>.mp h_tr_sum_re) j)
-        (h_each_nonneg j)
-    have h_tr_zero :
-        ((A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A)).trace = 0 :=
-      Complex.ext h_tr_re (RCLike.nonneg_iff.mp h_psd_j.trace_nonneg).2
-    exact Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp h_tr_zero
-  exact sub_eq_zero.mp hj
+/-- An element of the adjoint kernel commutes with the Lindblad operators if there is a faithful
+stationary state `ρ`: the dissipation identity gives `L*(A†A) = ∑ⱼ [A, Lⱼ]† [A, Lⱼ] ≥ 0`, and
+`tr(ρ L*(A†A)) = tr(L(ρ) A†A) = 0`. -/
+private theorem mul_L_eq_of_mem_adjointKernel (F : LindbladForm D) {ρ A : Mat} (hρ : ρ.PosDef)
+    (hker : F.toLinearMap ρ = 0) (hA : F.toAdjointLinearMap A = 0) (j : Fin F.r) :
+    A * F.L j = F.L j * A := by
+  have hid := F.toAdjointLinearMap_conjTranspose_mul_self A
+  rw [hA, conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, zero_add, zero_add] at hid
+  have hpsd : (F.toAdjointLinearMap (Aᴴ * A)).PosSemidef :=
+    hid ▸ posSemidef_sum _ fun _ _ ↦ posSemidef_conjTranspose_mul_self _
+  have hzero := posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd hρ (by
+    rw [trace_mul_toAdjointLinearMap_eq_trace_toLinearMap_mul, hker, Matrix.zero_mul, trace_zero])
+  exact sub_eq_zero.1 (eq_zero_of_sum_conjTranspose_mul_self_eq_zero _ (hid.symm.trans hzero) j)
 
 /-- Wolf Theorem 7.2, faithful direction.
 
-The proof uses the direct algebraic approach (Wolf Equation 7.27):
-
-1. From `L*(A) = 0`, derive `L*(Aᴴ) = 0` (conjugation property).
-2. Prove the **Lindblad identity**: `L*(Aᴴ A) = Σⱼ [A, Lⱼ]ᴴ [A, Lⱼ]`.
-3. The RHS is PSD (sum of `X†X`), hence `L*(Aᴴ A) ≥ 0`.
-4. By the trace pairing: `tr(ρ · L*(Aᴴ A)) = tr(L(ρ) · Aᴴ A) = 0`.
-5. By faithfulness of ρ: `L*(Aᴴ A) = 0`, hence `Σⱼ [A, Lⱼ]ᴴ [A, Lⱼ] = 0`.
-6. Each `[A, Lⱼ] = 0` (sum of PSD = 0 ⇒ each = 0).
-7. Similarly, `[Aᴴ, Lⱼ] = 0` implies `[A, Lⱼᴴ] = 0`.
-8. From `L*(A) = 0` and `[A, Lⱼ] = [A, Lⱼᴴ] = 0`, get `[H, A] = 0`. -/
+The dissipation identity (Wolf Equation 7.27) shows that `A` and `A†` commute with every `Lⱼ`, so
+`L*(A) = 0` reduces to `[H, A] = 0`. -/
 theorem mem_commutant_of_mem_adjointKernel_of_hasFaithfulStationaryState
     (F : LindbladForm D)
     (hstat : HasFaithfulStationaryState (D := D) F.toLinearMap)
     {A : Mat} (hA : A ∈ F.adjointKernel) :
     A ∈ F.commutant := by
-  -- Extract the faithful stationary state
-  obtain ⟨ρ, hρ_dm, hρ_pd, hρ_ker⟩ := hstat
-  -- Extract L*(A) = 0
-  have hLA : F.toAdjointLinearMap A = 0 := hA
-  -- Step 1: L*(A†) = 0
-  have hLAstar : F.toAdjointLinearMap Aᴴ = 0 := by
-    rw [toAdjointLinearMap_conjTranspose, hLA]; simp
-  -- Step 2: L*(A†A) = Σⱼ [A,Lⱼ]†[A,Lⱼ]
-  have hid := toAdjointLinearMap_conjTranspose_mul_self_eq_sum_commutator F hLA
-  -- Step 3: L*(A†A) is PSD
-  have hpsd : (F.toAdjointLinearMap (Aᴴ * A)).PosSemidef := by
-    rw [hid]; exact posSemidef_sum_commutator_conjTranspose_mul_self F A
-  -- Step 4: trace(ρ · L*(A†A)) = 0
-  have htr : Matrix.trace (ρ * F.toAdjointLinearMap (Aᴴ * A)) = 0 := by
-    rw [trace_mul_toAdjointLinearMap_eq_trace_toLinearMap_mul, hρ_ker, Matrix.zero_mul,
-      Matrix.trace_zero]
-  -- Step 5: L*(A†A) = 0
-  have hLAA : F.toAdjointLinearMap (Aᴴ * A) = 0 :=
-    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd hρ_pd htr
-  -- Step 6: Each [A, Lⱼ] = 0
-  have hcomm_sum_zero : ∑ j : Fin F.r,
-      (A * F.L j - F.L j * A)ᴴ * (A * F.L j - F.L j * A) = 0 := by
-    rw [← hid, hLAA]
-  have hAL : ∀ j : Fin F.r, A * F.L j = F.L j * A :=
-    each_commutator_eq_zero_of_sum_eq_zero F A hcomm_sum_zero
-  -- Step 7: Similarly for A†, get [A†, Lⱼ] = 0, hence [A, Lⱼ†] = 0
-  have hid' := toAdjointLinearMap_conjTranspose_mul_self_eq_sum_commutator F hLAstar
-  simp only [Matrix.conjTranspose_conjTranspose] at hid'
-  have hpsd' : (F.toAdjointLinearMap (A * Aᴴ)).PosSemidef := by
-    rw [hid']; exact posSemidef_sum_commutator_conjTranspose_mul_self F Aᴴ
-  have htr' : Matrix.trace (ρ * F.toAdjointLinearMap (A * Aᴴ)) = 0 := by
-    rw [trace_mul_toAdjointLinearMap_eq_trace_toLinearMap_mul, hρ_ker, Matrix.zero_mul,
-      Matrix.trace_zero]
-  have hLAAstar : F.toAdjointLinearMap (A * Aᴴ) = 0 :=
-    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd' hρ_pd htr'
-  have hcomm_sum_zero' : ∑ j : Fin F.r,
-      (Aᴴ * F.L j - F.L j * Aᴴ)ᴴ * (Aᴴ * F.L j - F.L j * Aᴴ) = 0 := by
-    rw [← hid', hLAAstar]
-  have hAstarL : ∀ j : Fin F.r, Aᴴ * F.L j = F.L j * Aᴴ :=
-    each_commutator_eq_zero_of_sum_eq_zero F Aᴴ hcomm_sum_zero'
-  -- From [A†, Lⱼ] = 0, take conjugate transpose to get [Lⱼ†, A] = 0
-  have hALstar : ∀ j : Fin F.r, A * (F.L j)ᴴ = (F.L j)ᴴ * A := by
-    intro j
-    have h := congrArg Matrix.conjTranspose (hAstarL j)
-    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] at h
-    exact h.symm
-  -- Step 8: [H, A] = 0
-  have hHA : A * F.H = F.H * A := by
-    have hLAexp := hLA
-    rw [toAdjointLinearMap_apply] at hLAexp
-    have hsum_zero : ∑ j : Fin F.r, adjointDissipator (F.L j) A = 0 :=
-      Finset.sum_eq_zero fun j _ => adjointDissipator_eq_zero_of_commute (hAL j) (hALstar j)
-    rw [hsum_zero, add_zero] at hLAexp
-    -- hLAexp : Complex.I • (F.H * A - A * F.H) = 0
-    have h : F.H * A - A * F.H = 0 := by
-      rwa [smul_eq_zero, or_iff_right Complex.I_ne_zero] at hLAexp
-    exact eq_of_sub_eq_zero h |>.symm
-  -- Assemble the commutant membership
-  rw [mem_commutant]
-  exact ⟨hHA, fun j => ⟨hAL j, hALstar j⟩⟩
+  obtain ⟨ρ, -, hρ, hker⟩ := hstat
+  have hL := F.mul_L_eq_of_mem_adjointKernel hρ hker hA
+  have hLstar (j : Fin F.r) : A * (F.L j)ᴴ = (F.L j)ᴴ * A := by
+    have h := F.mul_L_eq_of_mem_adjointKernel hρ hker (A := Aᴴ)
+      (by rw [toAdjointLinearMap_conjTranspose, hA, conjTranspose_zero]) j
+    simpa using (congrArg conjTranspose h).symm
+  refine ⟨?_, fun j ↦ ⟨hL j, hLstar j⟩⟩
+  rw [mem_adjointKernel, toAdjointLinearMap_apply,
+    Finset.sum_eq_zero fun j _ ↦ adjointDissipator_eq_zero_of_commute (hL j) (hLstar j), add_zero,
+    smul_eq_zero, or_iff_right Complex.I_ne_zero] at hA
+  exact (sub_eq_zero.1 hA).symm
 
 /-- Wolf Theorem 7.2: under a faithful stationary state, the adjoint kernel equals
 the commutant. -/
 theorem adjointKernel_eq_commutant_of_hasFaithfulStationaryState
     (F : LindbladForm D)
     (hstat : HasFaithfulStationaryState (D := D) F.toLinearMap) :
-    F.adjointKernel = F.commutant := by
-  ext A
-  constructor
-  · intro hA
-    exact F.mem_commutant_of_mem_adjointKernel_of_hasFaithfulStationaryState hstat hA
-  · intro hA
-    exact F.mem_adjointKernel_of_mem_commutant hA
+    F.adjointKernel = F.commutant :=
+  Set.ext fun _ ↦ ⟨F.mem_commutant_of_mem_adjointKernel_of_hasFaithfulStationaryState hstat,
+    F.mem_adjointKernel_of_mem_commutant⟩
 
 end LindbladForm

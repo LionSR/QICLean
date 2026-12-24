@@ -110,6 +110,40 @@ theorem norm_le_of_forall_floor (D : ℕ → Finset V) (a : ℕ → ℝ) (ha : �
   have hy0 : ∀ i, 0 ≤ y j i := fun i ↦ by simpa using hy j i
   exact isFeasibleFilter_floorRaise hδ.2.le (hU j) hy0 (hs j)
 
+/-- A bound `c ‖L_{m-1} ⋯ L_0 Ω‖ ≤ B` for the optimum over filters of positive floor extends to
+filters at floor zero, provided `c` and `B` do not depend on the floors. -/
+private theorem mul_norm_le_of_zero_floor (D : ℕ → Finset V) {a : ℕ → ℝ} (ha : ∀ j, 0 < a j)
+    {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} (hΩ : ‖Ω‖ = 1) {m : ℕ} {c B : ℝ} (hc : 0 < c)
+    (hopt : ∀ f : ℕ → ℝ, (∀ j, 0 < f j) →
+      (∀ j, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1) →
+      c * chainOptimum D f a m Ω ≤ B)
+    {K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ}
+    (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
+    c * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤ B := by
+  have hcoord : WithLp.ofLp Ω ≠ 0 := fun h0 ↦ by
+    simp [(WithLp.ofLp_eq_zero 2).mp h0] at hΩ
+  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
+  have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
+      ⟨fun v ↦ σ₀ v⟩
+  have hcardpos : ∀ j, (0 : ℝ) < Fintype.card
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦ by
+    have := hne j
+    exact_mod_cast Fintype.card_pos
+  rw [mul_comm, ← le_div_iff₀ hc]
+  refine norm_le_of_forall_floor D a (fun j ↦ (ha j).le) (fun j ↦ hne j) Ω
+    (fun δ hδ0 hδ1 K' hK' ↦ ?_) hK
+  set f : ℕ → ℝ := fun j ↦ δ / Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
+  have hf : ∀ j, 0 < f j := fun j ↦ div_pos hδ0 (hcardpos j)
+  have hcard : ∀ j, Fintype.card
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1 := fun j ↦ by
+    simp only [f]
+    rw [mul_div_cancel₀ _ (hcardpos j).ne']
+    exact hδ1
+  rw [le_div_iff₀ hc, mul_comm]
+  exact (mul_le_mul_of_nonneg_left (norm_le_chainOptimum D f a (fun j ↦ (hf j).le)
+    (fun j ↦ (ha j).le) (fun j ↦ hne j) (fun j ↦ (hcard j).le) Ω hK') hc.le).trans (hopt f hf hcard)
+
 /-- The quadratic norm comparison with coefficient `κ ≥ 1` extends to filters at floor
 zero, provided the common energy budget satisfies `E < Δ`. The passage to zero uses
 bounds uniform in all positive floors.
@@ -138,33 +172,11 @@ theorem pow_sqrt_mul_norm_le_of_zero_floor_quadratic (D : ℕ → Finset V)
     (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
     √(1 - E / Δ) ^ m * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤
       ∏ k ∈ Finset.range m, x k := by
-  have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 :=
-    fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
-  have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
-      ⟨fun v ↦ σ₀ v⟩
-  have hcardpos : ∀ j, (0 : ℝ) < Fintype.card
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦ by
-    have := hne j
-    exact_mod_cast Fintype.card_pos
-  have hs : 0 < √(1 - E / Δ) := Real.sqrt_pos.mpr (by rw [sub_pos, div_lt_one hΔ]; exact hEΔ)
-  have hsm : 0 < √(1 - E / Δ) ^ m := pow_pos hs m
-  rw [mul_comm, ← le_div_iff₀ hsm]
-  refine norm_le_of_forall_floor D a (fun j ↦ (ha j).le) (fun j ↦ hne j) Ω
-    (fun δ hδ0 hδ1 K' hK' ↦ ?_) hK
-  set f : ℕ → ℝ := fun j ↦ δ / Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-  have hf : ∀ j, 0 < f j := fun j ↦ div_pos hδ0 (hcardpos j)
-  have hcard : ∀ j, Fintype.card
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1 := fun j ↦ by
-    simp only [f]
-    rw [mul_div_cancel₀ _ (hcardpos j).ne']
-    exact hδ1
-  have hopt := pow_sqrt_mul_chainOptimum_le_quadratic D hD f a hf ha ha2 hcard hΩ
+  refine mul_norm_le_of_zero_floor D ha hΩ
+    (pow_pos (Real.sqrt_pos.mpr (by rw [sub_pos, div_lt_one hΔ]; exact hEΔ)) m)
+    (fun f hf hcard ↦ ?_) hK
+  exact pow_sqrt_mul_chainOptimum_le_quadratic D hD f a hf ha ha2 hcard hΩ
     h S hsupp hherm hnorm hsingle hΔ heig hgap hκ hE hx0 fun k hk L hL ↦ hx k hk (f k) (hf k) L hL
-  rw [le_div_iff₀ hsm, mul_comm]
-  refine (mul_le_mul_of_nonneg_left (norm_le_chainOptimum D f a (fun j ↦ (hf j).le)
-    (fun j ↦ (ha j).le) (fun j ↦ hne j) (fun j ↦ (hcard j).le) Ω hK') hsm.le).trans hopt
 
 /-- **The first norm comparison at floor zero.** Under the hypotheses of
 `pow_sqrt_mul_chainOptimum_le` with `E < Δ`, and bounds `‖L Ω‖ ≤ x_k` for filters on `D_k`
@@ -224,33 +236,11 @@ theorem pow_sqrt_mul_norm_le_of_zero_floor_logarithmic (D : ℕ → Finset V)
     (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
     √(1 - E / Δ) ^ m * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤
       ∏ k ∈ Finset.range m, x k := by
-  have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 := by
-    exact fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
-  have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
-      ⟨fun v ↦ σ₀ v⟩
-  have hcardpos : ∀ j, (0 : ℝ) < Fintype.card
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦ by
-    have := hne j
-    exact_mod_cast Fintype.card_pos
-  have hs : 0 < √(1 - E / Δ) := Real.sqrt_pos.mpr (by rw [sub_pos, div_lt_one hΔ]; exact hEΔ)
-  have hsm : 0 < √(1 - E / Δ) ^ m := pow_pos hs m
-  rw [mul_comm, ← le_div_iff₀ hsm]
-  refine norm_le_of_forall_floor D a (fun j ↦ (ha j).le) (fun j ↦ hne j) Ω
-    (fun δ hδ0 hδ1 K' hK' ↦ ?_) hK
-  set f : ℕ → ℝ := fun j ↦ δ / Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-  have hf : ∀ j, 0 < f j := fun j ↦ div_pos hδ0 (hcardpos j)
-  have hcard : ∀ j, Fintype.card
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1 := fun j ↦ by
-    simp only [f]
-    rw [mul_div_cancel₀ _ (hcardpos j).ne']
-    exact hδ1
-  have hopt := pow_sqrt_mul_chainOptimum_le_logarithmic D hD f a hf ha hcard hΩ
+  refine mul_norm_le_of_zero_floor D ha hΩ
+    (pow_pos (Real.sqrt_pos.mpr (by rw [sub_pos, div_lt_one hΔ]; exact hEΔ)) m)
+    (fun f hf hcard ↦ ?_) hK
+  exact pow_sqrt_mul_chainOptimum_le_logarithmic D hD f a hf ha hcard hΩ
     h S hsupp hherm hnorm hsingle hΔ heig hgap hE hsmall hx0
     fun k hk L hL ↦ hx k hk (f k) (hf k) L hL
-  rw [le_div_iff₀ hsm, mul_comm]
-  refine (mul_le_mul_of_nonneg_left (norm_le_chainOptimum D f a (fun j ↦ (hf j).le)
-    (fun j ↦ (ha j).le) (fun j ↦ hne j) (fun j ↦ (hcard j).le) Ω hK') hsm.le).trans hopt
 
 end Entropy

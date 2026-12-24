@@ -30,7 +30,6 @@ proof (arXiv:0909.5347, Lemma 2(b)).
 
 ### Nilpotent index and range stabilization (Part 6)
 - `nilpIndex` : the nilpotent index (Mathlib's `maxGenEigenspaceIndex f 0`)
-- `range_pow_nilpIndex_eq` : `range(f^r) = range(f^D)` where `r = nilpIndex f`
 - `range_pow_eq_of_nilpIndex_le` : range stabilizes for all powers ≥ nilpIndex
 - `nilpIndex_pos_of_not_isUnit` : nilpIndex ≥ 1 for non-invertible f
 - `nilpIndex_le_finrank_maxGenEigenspace_zero` : nilpIndex ≤ dim(V₀)
@@ -153,9 +152,9 @@ theorem nilpotent_pow_eq_zero_on_maxGenEigenspace_zero
 
 /-! ## Part 6: Nilpotent Index and Range Stabilization
 
-The **nilpotent index** `nilpIndex f` is the least `k` with `ker(f^k) = maxGenEigenspace f 0`.
-The main theorem `range_pow_nilpIndex_eq` shows `range(f^r) = range(f^D)` where
-`r = nilpIndex f` and `D = finrank K V`. This is the key to recovering the exact
+The **nilpotent index** `nilpIndex f` is the least `k` with `ker(f^k) = maxGenEigenspace f 0`. The
+main theorem `range_pow_eq_of_nilpIndex_le` shows `range(f^k) = range(f^r)` for `r = nilpIndex f`
+and every `k ≥ r`; in particular for `k = finrank K V`. This is the key to recovering the exact
 bound `D² - D + 1` in arXiv:0909.5347, Lemma 2(b).
 -/
 
@@ -178,14 +177,6 @@ theorem nilpIndex_le_finrank
     (f : End K V) :
     nilpIndex f ≤ finrank K V :=
   End.maxUnifEigenspaceIndex_le_finrank f 0
-
-theorem ker_pow_nilpIndex_eq_ker_pow_finrank
-    {K : Type*} {V : Type*}
-    [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (f : End K V) :
-    LinearMap.ker (f ^ nilpIndex f) = LinearMap.ker (f ^ finrank K V) := by
-  rw [← maxGenEigenspace_zero_eq_ker_pow_nilpIndex f,
-      End.maxGenEigenspace_eq_genEigenspace_finrank f 0, End.genEigenspace_zero_nat]
 
 /-- Kernel stabilization at nilpIndex: `ker(f^k) = ker(f^(nilpIndex f))` for `k ≥ nilpIndex f`. -/
 theorem ker_pow_eq_of_nilpIndex_le
@@ -215,21 +206,6 @@ theorem range_pow_antitone
   calc LinearMap.range (f ^ n * f ^ k)
       = LinearMap.range ((f ^ n).comp (f ^ k)) := rfl
     _ ≤ LinearMap.range (f ^ n) := LinearMap.range_comp_le_range _ _
-
-/-- **Main theorem**: `range(f ^ nilpIndex f) = range(f ^ finrank K V)`. -/
-theorem range_pow_nilpIndex_eq
-    {K : Type*} {V : Type*}
-    [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
-    (f : End K V) :
-    LinearMap.range (f ^ nilpIndex f) = LinearMap.range (f ^ finrank K V) := by
-  symm
-  apply Submodule.eq_of_le_of_finrank_eq
-  · exact range_pow_antitone f (nilpIndex_le_finrank f)
-  · have hr := LinearMap.finrank_range_add_finrank_ker (f ^ finrank K V)
-    have hD := LinearMap.finrank_range_add_finrank_ker (f ^ nilpIndex f)
-    rw [← ker_pow_nilpIndex_eq_ker_pow_finrank f] at hr
-    omega
 
 /-- Range stabilizes for all `k ≥ nilpIndex f`. -/
 theorem range_pow_eq_of_nilpIndex_le

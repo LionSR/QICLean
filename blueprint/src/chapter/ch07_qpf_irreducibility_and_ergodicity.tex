@@ -348,6 +348,24 @@
 
 \subsection{Direct positive-map criteria for irreducibility}
 
+\begin{theorem}[Faithful stationary densities imply irreducibility]
+    \label{thm:isIrreducibleMap_fixed_density_posDef}
+    \lean{IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef}
+    \leanok
+    \uses{def:positive_map, def:trace_preserving, def:irreducible_cp}
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving. If every density
+    matrix fixed by $T$ is positive definite, then $T$ is irreducible.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:cesaro_subseq_fixed}
+    Let $P\neq0$ be an invariant orthogonal projection. Ces\`aro averaging
+    inside the corner $P\MN{D}P$ yields a density matrix $\sigma$ fixed by $T$
+    with $P\sigma P=\sigma$. Since $\sigma$ is invertible, so is $P$, and
+    $P=\Id$.
+\end{proof}
+
 \begin{theorem}[Positive trace-preserving fixed-point criterion for irreducibility]
     \label{thm:irred_from_positive_tp_fixed_point}
     \lean{isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique}
@@ -361,12 +379,10 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:cesaro_subseq_fixed}
-    If $P$ were a nontrivial invariant orthogonal projection, Ces\`aro
-    averaging inside the corner $P\MN{D}P$ would yield a stationary density
-    matrix $\sigma$ satisfying $P\sigma P=\sigma$. Proportionality to $\rho$
-    would force $P\rho P=\rho$, hence $(\Id-P)\rho(\Id-P)=0$, contradicting
-    positive definiteness of $\rho$ since $\Id-P\neq0$.
+    \uses{thm:isIrreducibleMap_fixed_density_posDef}
+    A density matrix $\sigma$ fixed by $T$ has the form $c\rho$ with
+    $c=\tr(\rho)^{-1}>0$, so it is positive definite. Apply
+    Theorem~\ref{thm:isIrreducibleMap_fixed_density_posDef}.
 \end{proof}
 
 \begin{theorem}[Positive-definite right and left eigenvectors imply irreducibility]

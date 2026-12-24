@@ -65,11 +65,7 @@ private theorem selectedUniformPair_star_dotProduct_self (E : Finset A) (hE : 0 
     Finset.univ_eq_attach, selectedUniformPair_apply, mul_ite, mul_zero, Finset.sum_ite_eq,
     Finset.mem_attach, ↓reduceIte, map_inv₀, Complex.conj_ofReal, Finset.sum_const,
     Finset.card_attach, nsmul_eq_mul]
-  have ht : (Real.sqrt (E.card : ℝ) : ℂ)⁻¹ * (Real.sqrt (E.card : ℝ) : ℂ)⁻¹ =
-      (E.card : ℂ)⁻¹ := by
-    simpa only [one_div, star_inv₀, Complex.star_def, Complex.conj_ofReal] using
-      MaximallyEntangled.omegaCoeff_eq_inv hE
-  simpa only [ht] using mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hE.ne')
+  rw [MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hE.ne')]
 
 variable (ψ : EuclideanSpace ℂ (A × B)) (E : Finset A)
 
@@ -162,9 +158,7 @@ theorem selectedBellProjection_bellPinPrevector (hz : 0 < zE) :
     ↓reduceIte, Finset.sum_const_zero, Finset.mem_attach]
   have hzs : (Real.sqrt zE : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hz).ne'
-  have ht := MaximallyEntangled.omegaCoeff_eq_inv (E.card_pos.mpr ⟨c, c.property⟩)
-  simp only [one_div, star_inv₀, Complex.star_def, Complex.conj_ofReal] at ht
-  rw [div_eq_mul_inv, ← ht]
+  rw [div_eq_mul_inv, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
   simp only [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   generalize JE a c = u, (starRingEnd ℂ) (JE i r) = v, ψ (i, b) = w,

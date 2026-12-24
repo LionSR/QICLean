@@ -169,7 +169,7 @@ private theorem sqrt_congruence_mem_densityMatrices_iff
 trace pairing form a compact set. The proof transports QICLean's compact
 set of density matrices by the inverse square-root congruence.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem isCompact_setOf_posSemidef_trace_mul_eq_one
     {Q : Matrix (Fin D) (Fin D) ℂ} (hQ : Q.PosDef) :
@@ -198,7 +198,7 @@ theorem isCompact_setOf_posSemidef_trace_mul_eq_one
 /-- The positive-semidefinite part of a real affine matrix subspace is compact
 when a fixed positive-definite matrix normalizes its trace pairing.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem isCompact_affineSubspace_inter_posSemidef
     (C : AffineSubspace ℝ (Matrix (Fin D) (Fin D) ℂ))
@@ -213,7 +213,7 @@ theorem isCompact_affineSubspace_inter_posSemidef
 /-- A positive-semidefinite maximizer of the real determinant is positive
 definite if its comparison set contains a positive-definite matrix.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem PosSemidef.posDef_of_isMaxOn_det_re
     {S : Set (Matrix (Fin D) (Fin D) ℂ)}
@@ -232,7 +232,7 @@ theorem PosSemidef.posDef_of_isMaxOn_det_re
 matrix has a positive-definite determinant maximizer. Positive-semidefinite
 determinants are real, so maximizing the real part maximizes the determinant.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem exists_posDef_isMaxOn_det_re_of_isCompact
     {S : Set (Matrix (Fin D) (Fin D) ℂ)} (hS : IsCompact S)
@@ -250,7 +250,7 @@ theorem exists_posDef_isMaxOn_det_re_of_isCompact
 matrix admits a positive-definite determinant maximizer over its entire
 positive-semidefinite part.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". This is the compactness and
 existence step; the derivative identity and circuit construction are separate. -/
 theorem exists_posDef_det_re_max_of_trace_mul_eq_one

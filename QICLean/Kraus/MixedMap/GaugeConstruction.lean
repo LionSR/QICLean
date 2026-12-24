@@ -56,9 +56,26 @@ theorem isInjective_conjugate {D : ℕ}
   Matrix.span_range_gauge_eq_top T hT.span_eq_top S hS
 
 omit [Fintype ι] in
+/-- If a nonzero matrix `X` satisfies `X * (B k)ᴴ = μ • ((A k)ᴴ * X)` for an injective family `B`,
+then `X` has trivial kernel, so the source dimension is at most the target dimension. -/
+theorem dim_le_of_gauged_intertwining [NeZero D₂]
+    (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
+    (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
+    (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
+    (hB : IsInjective B) (hX : X ≠ 0)
+    (hInter : ∀ k : ι, X * (B k)ᴴ = μ • ((A k)ᴴ * X)) :
+    D₂ ≤ D₁ := by
+  have hker (k : ι) (v : Fin D₂ → ℂ) (hv : X *ᵥ v = 0) : X *ᵥ ((B k)ᴴ *ᵥ v) = 0 := by
+    rw [Matrix.mulVec_mulVec, hInter k, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
+      hv, Matrix.mulVec_zero, smul_zero]
+  have hinj : Function.Injective X.mulVecLin :=
+    (injective_iff_map_eq_zero _).2 (Matrix.injective_of_ker_all X hX (ker_all_of_inj B hB X hker))
+  simpa using LinearMap.finrank_le_finrank_of_injective hinj
+
+omit [Fintype ι] in
 /-- Generic rectangular dimension comparison: the two intertwining relations force equality of
 dimensions once both gauged tensor families are injective. -/
-theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
+theorem dim_eq_of_gauged_intertwining [NeZero D₁] [NeZero D₂]
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
@@ -67,55 +84,10 @@ theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
     (hInter1 : ∀ k : ι, X * (B k)ᴴ = μ • ((A k)ᴴ * X))
     (hInter2 : ∀ k : ι, A k * X = μ • X * B k) :
     D₁ = D₂ := by
-  have : Fintype ι := Fintype.ofFinite ι
-  have hker_X : ∀ k : ι, ∀ v, X *ᵥ v = 0 → X *ᵥ ((B k)ᴴ *ᵥ v) = 0 := by
-    intro k v hv
-    have : X *ᵥ ((B k)ᴴ *ᵥ v) = (X * (B k)ᴴ) *ᵥ v := by
-      simp only [Matrix.mulVec_mulVec]
-    rw [this, hInter1 k, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-      hv, Matrix.mulVec_zero, smul_zero]
-  have h_D₂_le : D₂ ≤ D₁ := by
-    have hXinj : ∀ v : Fin D₂ → ℂ, X *ᵥ v = 0 → v = 0 :=
-      Matrix.injective_of_ker_all X hX (ker_all_of_inj B hB X hker_X)
-    let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := Matrix.mulVecLin X
-    have hf_inj : Function.Injective f := by
-      intro u v huv
-      have hsub : f (u - v) = 0 := by
-        rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
-    have hfinrank :
-        Module.finrank ℂ (Fin D₂ → ℂ) ≤ Module.finrank ℂ (Fin D₁ → ℂ) :=
-      LinearMap.finrank_le_finrank_of_injective hf_inj
-    simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using hfinrank
-  have hXh_ne : Xᴴ ≠ 0 := by
-    intro h
-    apply hX
-    exact Matrix.conjTranspose_eq_zero.mp h
-  have hInter2h :
-      ∀ k : ι, Xᴴ * (A k)ᴴ = (starRingEnd ℂ μ) • ((B k)ᴴ * Xᴴ) := by
-    intro k
-    have h22 := congrArg Matrix.conjTranspose (hInter2 k)
-    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul] at h22
-    simpa [smul_mul_assoc] using h22
-  have hker_Xh : ∀ k : ι, ∀ v, Xᴴ *ᵥ v = 0 → Xᴴ *ᵥ ((A k)ᴴ *ᵥ v) = 0 := by
-    intro k v hv
-    have : Xᴴ *ᵥ ((A k)ᴴ *ᵥ v) = (Xᴴ * (A k)ᴴ) *ᵥ v := by
-      simp only [Matrix.mulVec_mulVec]
-    rw [this, hInter2h k, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-      hv, Matrix.mulVec_zero, smul_zero]
-  have h_D₁_le : D₁ ≤ D₂ := by
-    have hXhinj : ∀ v : Fin D₁ → ℂ, Xᴴ *ᵥ v = 0 → v = 0 :=
-      Matrix.injective_of_ker_all Xᴴ hXh_ne (ker_all_of_inj A hA Xᴴ hker_Xh)
-    let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Matrix.mulVecLin Xᴴ
-    have hf_inj : Function.Injective f := by
-      intro u v huv
-      have hsub : f (u - v) = 0 := by
-        rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXhinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
-    have hfinrank :
-        Module.finrank ℂ (Fin D₁ → ℂ) ≤ Module.finrank ℂ (Fin D₂ → ℂ) :=
-      LinearMap.finrank_le_finrank_of_injective hf_inj
-    simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using hfinrank
-  exact le_antisymm h_D₁_le h_D₂_le
+  refine le_antisymm (dim_le_of_gauged_intertwining B A Xᴴ (star μ) hA
+    (Matrix.conjTranspose_eq_zero.not.2 hX) fun k ↦ ?_)
+      (dim_le_of_gauged_intertwining A B X μ hB hX hInter1)
+  simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul, Matrix.smul_mul,
+    Matrix.mul_smul] using congrArg Matrix.conjTranspose (hInter2 k)
 
 end Kraus

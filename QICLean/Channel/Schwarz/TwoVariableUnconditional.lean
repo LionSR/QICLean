@@ -107,11 +107,8 @@ theorem EBB_mul_pinv_mul_EBA_eq
   have hker : ∀ y : n → ℂ,
       (E (Bᴴ * B)).mulVec y = 0 → (E (Aᴴ * B)).mulVec y = 0 :=
     ker_EBB_le_ker_EAB E h2pos A B
-  have habsorb : (E (Aᴴ * B)) * hR.isHermitian.supportProj = E (Aᴴ * B) :=
-    hR.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have habsorb' : hR.isHermitian.supportProj * (E (Aᴴ * B))ᴴ = (E (Aᴴ * B))ᴴ := by
-    have h := congrArg Matrix.conjTranspose habsorb
-    rwa [Matrix.conjTranspose_mul, hR.isHermitian.supportProj_isHermitian.eq] at h
+  have habsorb' : hR.isHermitian.supportProj * (E (Aᴴ * B))ᴴ = (E (Aᴴ * B))ᴴ :=
+    hR.isHermitian.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hker
   have hpinv_eq : (E (Bᴴ * B)) * Douglas.pinv (E (Bᴴ * B)) = hR.isHermitian.supportProj :=
     SchurComplement.R_mul_pinv_eq_supportProj (E (Bᴴ * B)) hR
   rw [map_EBA_eq_conjTranspose_EAB E h2pos A B]

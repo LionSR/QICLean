@@ -134,7 +134,7 @@ namespace Complex
 
 /-- Three points on a vertical line with the same squared modulus cannot be distinct.
 This is the circle–line intersection step in the proof of Lemma 1 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem eq_or_eq_or_eq_of_re_eq_of_normSq_eq (x y z : ℂ) (hxy : x.re = y.re) (hxz : x.re = z.re)
     (hxyN : Complex.normSq x = Complex.normSq y)
     (hxzN : Complex.normSq x = Complex.normSq z) : x = y ∨ x = z ∨ y = z := by
@@ -150,7 +150,7 @@ theorem eq_or_eq_or_eq_of_re_eq_of_normSq_eq (x y z : ℂ) (hxy : x.re = y.re) (
 
 /-- A real linear functional constant on three distinct unit-circle points is zero.
 This is a step in the proof of Lemma 1 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem eq_zero_of_re_mul_eq_of_three_unit_points (k u v w : ℂ)
     (hu : Complex.normSq u = 1) (hv : Complex.normSq v = 1)
     (hw : Complex.normSq w = 1) (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
@@ -161,7 +161,7 @@ theorem eq_zero_of_re_mul_eq_of_three_unit_points (k u v w : ℂ)
 
 /-- An affine function mapping three distinct unit-circle points to the unit circle
 has a vanishing constant or linear coefficient. This is the three-value case in the
-proof of Lemma 1 of `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+proof of Lemma 1 of TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem eq_zero_or_eq_zero_of_three_unit_affine_values (a b u v w : ℂ)
     (hu : Complex.normSq u = 1) (hv : Complex.normSq v = 1)
     (hw : Complex.normSq w = 1) (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
@@ -181,7 +181,7 @@ theorem eq_zero_or_eq_zero_of_three_unit_affine_values (a b u v w : ℂ)
 /-- For a unit-modulus factorization `a i + b i * t j`, either every row has only one
 nonzero coefficient, or the unit-circle parameter `t` takes at most two values.
 This is the geometric step in the exact diagonal rank-two circuit argument in
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`, Lemma 1. It does not itself
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`, Lemma 1. It does not itself
 assert a quantum-circuit implementation. -/
 theorem unitCircle_factorization_dichotomy {ι κ : Type*} [Nonempty κ] (a b : ι → ℂ) (t : κ → ℂ)
     (ht : ∀ j, Complex.normSq (t j) = 1)

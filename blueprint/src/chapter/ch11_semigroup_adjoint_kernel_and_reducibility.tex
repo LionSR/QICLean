@@ -71,8 +71,7 @@
 
 \begin{theorem}[Commutant lies in the adjoint kernel]
     \label{thm:commutant_subset_adjointKernel_ch12}
-    \lean{LindbladForm.mem_adjointKernel_of_mem_commutant,
-        LindbladForm.commutant_subset_adjointKernel}\leanok
+    \lean{LindbladForm.mem_adjointKernel_of_mem_commutant}\leanok
     \uses{def:adjoint_generator_ch12, def:commutant_ch12, def:adjoint_kernel_ch12}
     If an observable commutes with $H$, with every $L_j$, and with every
     $L_j^\dagger$, then it lies in $\ker(L^*)$.
@@ -440,7 +439,7 @@ The four equivalent reducibility conditions of
 
 \begin{lemma}[Square-root Lindblad span]
     \label{lem:kossakowski_sqrt_lindblad_span}
-    \lean{TracelessBasisKossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt,
+    \lean{KossakowskiForm.C_eq_conjTranspose_sqrt_mul_sqrt,
         TracelessBasisKossakowskiForm.sqrtLindbladForm,
         TracelessBasisKossakowskiForm.toLinearMap_eq_sqrtLindbladForm,
         TracelessBasisKossakowskiForm.finrank_lindbladSpan_sqrtLindbladForm}

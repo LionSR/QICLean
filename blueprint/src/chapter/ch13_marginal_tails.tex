@@ -288,10 +288,10 @@ depend on the common values there.
     \]
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:homogeneous_schmidt_overlap_bound}
+    \uses{thm:homogeneous_overlap_ky_fan}
     In the overlap case, write the ground vector $\Psi$ and the unit
     witness $\Phi$ in the tensor factors of the cut. Since
-    $\SR(\Phi)\le D$, Theorem~\ref{thm:homogeneous_schmidt_overlap_bound}
+    $\SR(\Phi)\le D$, Theorem~\ref{thm:homogeneous_overlap_ky_fan}
     gives
     \[
         p\le |\langle\Psi,\Phi\rangle|^2\le\|\rho\|_{(D)}.
@@ -313,11 +313,11 @@ depend on the common values there.
     $D$ and $p=1-\delta$.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:schmidt_rank_basic_bounds, thm:homogeneous_schmidt_overlap_bound,
+    \uses{thm:schmidt_rank_basic_bounds, thm:homogeneous_overlap_ky_fan,
         thm:spectral_tail_stability}
     Let $\chi$ be the unit purification of the comparison state $\sigma$.
     Theorem~\ref{thm:schmidt_rank_basic_bounds} gives $\SR(\chi)\le D$.
-    Applying Theorem~\ref{thm:homogeneous_schmidt_overlap_bound} to $\chi$
+    Applying Theorem~\ref{thm:homogeneous_overlap_ky_fan} to $\chi$
     against itself yields
     \[
         1=|\langle\chi,\chi\rangle|^2\le\|\sigma\|_{(D)}\le\tr\sigma=1.
@@ -1374,44 +1374,6 @@ has trace two.
     $d_j=\dim\mathcal H_{D_j}$, and its product is invertible.
     Its output on $\Omega$ has positive norm, which is a lower bound
     for the output norm of the given family.
-\end{proof}
-
-\begin{theorem}[Excitation energy without a positive floor]
-    \label{thm:filter_zero_floor_energy}
-    \lean{Entropy.exists_max_feasible_chain_zero_floor_energy,
-        Entropy.exists_max_feasible_chain_zero_floor_normalized_energy}
-    \leanok
-    \uses{lem:local_lift,prop:stationary_filter_clipped}
-    Let $D_0\subseteq\cdots\subseteq D_{m-1}$ be regions of a finite system,
-    and let $0<a_j\le1/2$. Suppose $\Omega\ne0$ and $H\Omega=E_0\Omega$,
-    where $H=\sum_i h_i$, each $h_i$ is Hermitian, supported on $S_i$,
-    and $\lVert h_i\rVert\le c_0$. Assume each $S_i$ is split by at most
-    one $D_j$. Put
-    \begin{align}
-        B & =\sum_j4a_j^2\sum_{i:\,D_j\text{ splits }S_i}
-        (\dim\mathcal H_{S_i})^2c_0.
-    \end{align}
-    There is a floor-zero feasible family that maximizes the output norm
-    and has nonzero output $\psi=K_{m-1}\cdots K_0\Omega$ satisfying
-    \begin{align}
-        \operatorname{Re}\langle\psi,H\psi\rangle-E_0\lVert\psi\rVert^2
-         & \le B\lVert\psi\rVert^2.
-        \label{eq:filter_zero_floor_energy}
-    \end{align}
-    Thus $\phi=\psi/\lVert\psi\rVert$ has unit norm and
-    $\operatorname{Re}\langle\phi,H\phi\rangle-E_0\le B$.
-    The maximizing filters may be singular.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:chain_energy,thm:filter_zero_floor_closed_max,
-        lem:filter_zero_floor_nonzero,prop:filter_maximizer}
-    At every positive floor, the maximizing-family energy estimate
-    implies (\ref{eq:filter_zero_floor_energy}). Its two sides are
-    continuous functions of the filter matrices, so it defines a closed
-    set even at zero output. Theorem~\ref{thm:filter_zero_floor_closed_max}
-    supplies a maximizing family in that set.
-    Lemma~\ref{lem:filter_zero_floor_nonzero} makes its output nonzero.
-    Divide by its squared norm.
 \end{proof}
 
 \begin{lemma}[Trial filters on a disjoint union]

@@ -26,7 +26,9 @@ adc7f1241b42e322a6451854ab7e4b4c146bf78a, file
 `lean/OAI/MathematicalPhysics/PEPSMove/ConditionalCollision.lean`, all declarations of the file;
 modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replaced by
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
-spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
+spacing and line breaks are normalized.  The facts about the eigenvalue weights used for both
+spectral moments are the separate theorem `density_eigenvalue_weights`.  Statements and proofs are
+otherwise unchanged.
 -/
 
 @[expose] public section
@@ -147,19 +149,17 @@ theorem density_marginal (W : Matrix P (X × F) ℂ) (r : P → ℝ)
     Complex.re_sum, Fintype.sum_prod_type, Matrix.diagonal_apply_eq, Complex.ofReal_re] using hh
 
 omit [DecidableEq F] in
-theorem conditional_spectral_mgf [Nonempty X]
+/-- The eigenvalues of the density of a purification have sum one, their weights vanish where the
+marginal does, and their collision sum against the marginal is at most the input dimension. -/
+theorem density_eigenvalue_weights
     (W : Matrix P (X × F) ℂ) (r : P → ℝ) (hr : ∀ p, 0 ≤ r p)
-    (hW : W * W.conjTranspose = Matrix.diagonal (fun p => (r p : ℂ))) (hs : ∑ p, r p = 1)
-    (b : ℝ) (hb : 0 ≤ b) (hbhalf : b ≤ 1 / 2)
-    (hbD : b * Real.log (Fintype.card X : ℝ) ≤ 1) :
+    (hW : W * W.conjTranspose = Matrix.diagonal (fun p => (r p : ℂ))) (hs : ∑ p, r p = 1) :
     let hA := (density_pos W).isHermitian
-    ∑ j : X × P, ∑ i : X × P, hA.eigenvalues i *
-      Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i) *
-      Real.exp (b * (Real.log (hA.eigenvalues i) - Real.log (r j.2))) ≤
-        Real.exp (b * (∑ j : X × P, ∑ i : X × P, hA.eigenvalues i *
-          Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i) *
-          (Real.log (hA.eigenvalues i) - Real.log (r j.2))) +
-          3 * b ^ 2 * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
+    let u : X × P → X × P → ℝ := fun j i =>
+      Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i)
+    ∑ i, hA.eigenvalues i = 1 ∧
+      (∀ j : X × P, r j.2 = 0 → ∀ i, hA.eigenvalues i * u j i = 0) ∧
+      ∑ j : X × P, ∑ i, hA.eigenvalues i ^ 2 * u j i / r j.2 ≤ (Fintype.card X : ℝ) := by
   dsimp only
   let A := density W
   let hA := (density_pos W).isHermitian
@@ -231,9 +231,28 @@ theorem conditional_spectral_mgf [Nonempty X]
         change star (A k j) = A j k at he
         rw [← he, norm_star]
       _ ≤ (Fintype.card X : ℝ) := hh
-  exact RelativeLogMoment.spectral_mgf lam (fun j : X × P => r j.2) u
-    hp (fun j => hr j.2) hu hlamsum (MatrixEntropy.unitary_col_normSq U)
-    (fun j => (MatrixEntropy.unitary_row_normSq U j).le) hz
+  exact ⟨hlamsum, hz, hcollision⟩
+
+omit [DecidableEq F] in
+theorem conditional_spectral_mgf [Nonempty X]
+    (W : Matrix P (X × F) ℂ) (r : P → ℝ) (hr : ∀ p, 0 ≤ r p)
+    (hW : W * W.conjTranspose = Matrix.diagonal (fun p => (r p : ℂ))) (hs : ∑ p, r p = 1)
+    (b : ℝ) (hb : 0 ≤ b) (hbhalf : b ≤ 1 / 2)
+    (hbD : b * Real.log (Fintype.card X : ℝ) ≤ 1) :
+    let hA := (density_pos W).isHermitian
+    ∑ j : X × P, ∑ i : X × P, hA.eigenvalues i *
+      Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i) *
+      Real.exp (b * (Real.log (hA.eigenvalues i) - Real.log (r j.2))) ≤
+        Real.exp (b * (∑ j : X × P, ∑ i : X × P, hA.eigenvalues i *
+          Complex.normSq ((hA.eigenvectorUnitary : Matrix (X × P) (X × P) ℂ) j i) *
+          (Real.log (hA.eigenvalues i) - Real.log (r j.2))) +
+          3 * b ^ 2 * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32)) := by
+  dsimp only
+  obtain ⟨hlamsum, hz, hcollision⟩ := density_eigenvalue_weights W r hr hW hs
+  exact RelativeLogMoment.spectral_mgf _ (fun j : X × P => r j.2) _
+    (density_pos W).eigenvalues_nonneg (fun j => hr j.2) (fun _ _ => Complex.normSq_nonneg _)
+    hlamsum (MatrixEntropy.unitary_col_normSq _)
+    (fun j => (MatrixEntropy.unitary_row_normSq _ j).le) hz
     (Fintype.card X : ℝ) (by exact_mod_cast Fintype.card_pos (α := X))
     (by simp only [Fintype.sum_prod_type, hs, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
         mul_one]; exact le_rfl)

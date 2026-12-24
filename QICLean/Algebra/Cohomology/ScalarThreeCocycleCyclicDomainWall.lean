@@ -163,6 +163,7 @@ theorem orderOf_mul_val (a : Multiplicative (ZMod n)) :
   rw [hp, hq, Nat.mul_div_cancel_left _ hg, Nat.mul_div_cancel_left _ hg]
   ring
 
+omit [NeZero n] in
 /-- Source: arXiv:2405.00439, line 2042: **the printed formula**
 `∏_{k=1}^{o(a)} ω_j⁻¹(a, a^k, a) = exp{−(2πi j/n²) a ∑_{k=0}^{o(a)−1} (ka + a − [ka + a])}`,
 with `ka` the residue of `k a`. -/

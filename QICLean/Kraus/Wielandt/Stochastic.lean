@@ -58,6 +58,7 @@ namespace Kraus
 
 variable {D : ℕ} [NeZero D]
 
+omit [NeZero D] in
 /-- The normalized Choi matrix of a positive iterate of the stochastic embedding
 is diagonal, with entry `(a^(n+1))ᵢⱼ/D` at output-input pair `(i,j)`.
 Source: arXiv:0909.5347, Proposition 2, lines 478–494. -/
@@ -68,9 +69,7 @@ theorem stochasticFamily_choiMatrix_pow_succ (a : Matrix (Fin D) (Fin D) ℝ)
   ext p q
   rcases p with ⟨i, j⟩
   rcases q with ⟨k, l⟩
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (NeZero.pos D),
-    stochasticFamily_mapLM_pow_succ a ha]
+  rw [ChoiRectangular.choiMatrix_apply_single, stochasticFamily_mapLM_pow_succ a ha]
   by_cases hik : i = k <;> by_cases hjl : j = l
   all_goals
     simp [Matrix.single_apply, ite_and, hik, hjl, eq_comm,

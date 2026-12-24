@@ -19,13 +19,12 @@ the times is an admissible order (`QuantumCircuit.Qudit.IsGateOrder`): a control
 `(j, i)` acts after the Fourier gate on `i`, since `2i < i + j`, and before the Fourier gate on
 `j`, since `i + j < 2j`. The `2n - 1` layers so obtained, followed by one layer of the `n / 2`
 swaps, give a circuit of depth at most `2n` with the gates of `qft d n`, whose Kraus operator is
-the Fourier transform. The qubit circuit is the case `d = 2`.
+the Fourier transform.
 
 ## Main definitions
 
 * `QuantumCircuit.Qudit.timeCells` — the cells of the gates at one time.
 * `QuantumCircuit.Qudit.qftPar` — the Fourier transform in `2n` layers.
-* `QuantumCircuit.Qubit.qftPar` — the case `d = 2`.
 
 ## Main results
 
@@ -33,8 +32,6 @@ the Fourier transform. The qubit circuit is the case `d = 2`.
 * `QuantumCircuit.Qudit.depth_qftPar_le` — its depth is at most `2n`.
 * `QuantumCircuit.Qudit.gateCount_qftPar` — it uses as many gates as `qft d n`.
 * `QuantumCircuit.Qudit.forall_isUnitary_qftPar`, `QuantumCircuit.Qudit.isUnbranched_qftPar`.
-* `QuantumCircuit.Qubit.kraus_qftPar`, `QuantumCircuit.Qubit.depth_qftPar_le`,
-  `QuantumCircuit.Qubit.gateCount_qftPar` — the case `d = 2`.
 -/
 
 @[expose] public section
@@ -366,23 +363,5 @@ theorem depth_qftPar_le (d n : ℕ) : (qftPar d n).depth ≤ 2 * n := by
       omega
 
 end Qudit
-
-namespace Qubit
-
-/-- The quantum Fourier transform on `n` qubits in `2n` layers. -/
-noncomputable abbrev qftPar (n : ℕ) :
-    Circuit (geometry n) KrausGate (Qudits (Fin n) 2) (Qudits (Fin n) 2) :=
-  Qudit.qftPar 2 n
-
-theorem kraus_qftPar (n : ℕ) (p : (qftPar n).Index) : (qftPar n).kraus KrausGate.ev p = dft n :=
-  Qudit.kraus_qftPar 2 n p
-
-theorem gateCount_qftPar (n : ℕ) : (qftPar n).gateCount = (qft n).gateCount :=
-  Qudit.gateCount_qftPar 2 n
-
-theorem depth_qftPar_le (n : ℕ) : (qftPar n).depth ≤ 2 * n :=
-  Qudit.depth_qftPar_le 2 n
-
-end Qubit
 
 end QuantumCircuit

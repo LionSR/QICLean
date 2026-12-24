@@ -257,9 +257,8 @@ theorem schur_complement_quadratic_form
   classical
   have hQ : Q * hR.supportProj = Q :=
     hR.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hQH : hR.supportProj * Qᴴ = Qᴴ := by
-    have h := congrArg Matrix.conjTranspose hQ
-    simpa [Matrix.conjTranspose_mul, hR.supportProj_isHermitian.eq] using h
+  have hQH : hR.supportProj * Qᴴ = Qᴴ :=
+    hR.isHermitian.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hker
   have hKR : Douglas.pinv R * R = hR.supportProj :=
     pinv_mul_self_eq_supportProj R hR
   have hRK : R * Douglas.pinv R = hR.supportProj :=
@@ -401,9 +400,8 @@ theorem ker_conjTranspose_subset_of_schurComplement_posSemidef
     abel
   have hQ : Q * hR.supportProj = Q :=
     hR.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hkerR
-  have hQH : hR.supportProj * Qᴴ = Qᴴ := by
-    have h := congrArg Matrix.conjTranspose hQ
-    simpa [Matrix.conjTranspose_mul, hR.supportProj_isHermitian.eq] using h
+  have hQH : hR.supportProj * Qᴴ = Qᴴ :=
+    hR.isHermitian.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hkerR
   intro v hv
   have hvB : B *ᵥ v = 0 := by
     apply hB.mulVec_eq_zero_left hS v

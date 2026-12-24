@@ -175,7 +175,7 @@ theorem localRootChannel_commutator_of_forall_commute (K : Finset ι)
 /-- An operator supported outside `K` has its commutator intertwined by the actual
 local channel. In particular this applies to every on-site unitary outside `K`
 (`09-amplification.tex`, lines 122–127). -/
-theorem localRootChannel_commutator [NeZero q] (K : Finset ι)
+theorem localRootChannel_commutator (K : Finset ι)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     {U : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hU : U ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) Kᶜ)
@@ -191,7 +191,7 @@ theorem localRootChannel_commutator [NeZero q] (K : Finset ι)
 
 /-- The zeroth shell has norm at most two, including with spectators
 (`09-amplification.tex`, lines 101–106, the case `l = 0`). -/
-theorem norm_localRootChannel_sub_self_le [NeZero q] (K : Finset ι)
+theorem norm_localRootChannel_sub_self_le (K : Finset ι)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     ‖localRootChannel K k B - B‖ ≤ 2 * ‖B‖ := by
@@ -203,7 +203,7 @@ theorem norm_localRootChannel_sub_self_le [NeZero q] (K : Finset ι)
 
 /-- Two local channels are close by their actual expectation errors from the same `k`.
 The estimate holds without nesting the regions (`09-amplification.tex`, lines 101–106). -/
-theorem norm_localRootChannel_sub_localRootChannel_le [NeZero q] (K L : Finset ι)
+theorem norm_localRootChannel_sub_localRootChannel_le (K L : Finset ι)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1) {εK εL : ℝ}
     (hK : ‖k - ManyBody.regionExpectation K k‖ ≤ εK) (hL : ‖k - ManyBody.regionExpectation L k‖ ≤
         εL)
@@ -242,7 +242,7 @@ theorem localRootChannelShell_sub (regions : ℕ → Finset ι)
 
 /-- The zeroth actual channel shell has completely bounded norm at most two
 (`09-amplification.tex`, lines 101–106). -/
-theorem norm_localRootChannelShell_zero_le [NeZero q] (regions : ℕ → Finset ι)
+theorem norm_localRootChannelShell_zero_le (regions : ℕ → Finset ι)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     ‖localRootChannelShell regions k 0 B‖ ≤ 2 * ‖B‖ :=
@@ -250,7 +250,7 @@ theorem norm_localRootChannelShell_zero_le [NeZero q] (regions : ℕ → Finset 
 
 /-- A successor shell is bounded by the two actual localization errors, uniformly in
 the spectator dimension (`09-amplification.tex`, `eq:amplification-channel-shells`). -/
-theorem norm_localRootChannelShell_succ_le [NeZero q] (regions : ℕ → Finset ι)
+theorem norm_localRootChannelShell_succ_le (regions : ℕ → Finset ι)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (l : ℕ) {εNext εPrev : ℝ}
     (hNext : ‖k - ManyBody.regionExpectation (regions (l + 1)) k‖ ≤ εNext)
@@ -262,7 +262,7 @@ theorem norm_localRootChannelShell_succ_le [NeZero q] (regions : ℕ → Finset 
 
 /-- For nested regions the actual shell vanishes on the physical regional commutant,
 with arbitrary spectators (`09-amplification.tex`, lines 107–110 and 120). -/
-theorem localRootChannelShell_eq_zero_of_forall_commute [NeZero q]
+theorem localRootChannelShell_eq_zero_of_forall_commute
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1) (l : ℕ)
     {B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ}

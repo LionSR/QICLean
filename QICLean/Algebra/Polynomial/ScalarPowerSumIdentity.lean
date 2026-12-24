@@ -86,21 +86,6 @@ theorem trace_diagonal_pow [DecidableEq n] (a : n → ℂ) (k : ℕ) :
   classical
   simp [diagonal_pow, trace_diagonal]
 
-/-- **Scalar power-sum identity** (same-cardinality support lemma for the
-Appendix argument of arXiv:1606.00608).
-
-If two families of complex scalars, indexed by the same finite type, have equal power sums for all
-positive exponents, then their characteristic polynomials (as diagonal matrices) agree. -/
-theorem sum_pow_eq_implies_charpoly_diagonal_eq
-    [DecidableEq n]
-    (a b : n → ℂ)
-    (h : ∀ k : ℕ, 0 < k → ∑ i, a i ^ k = ∑ i, b i ^ k) :
-    (diagonal a).charpoly = (diagonal b).charpoly := by
-  apply charpoly_eq_of_forall_trace_pow_eq
-  intro k hk
-  rw [trace_diagonal_pow, trace_diagonal_pow]
-  exact h k hk
-
 /-- **Bounded scalar power-sum identity** (same-cardinality part of the Appendix
 argument of arXiv:1606.00608).
 
@@ -137,19 +122,6 @@ theorem sum_pow_eq_implies_multiset_eq_of_le_card
   have hroots_b : (∏ i : n, (X - C (b i))).roots = Finset.univ.val.map b := by
     simpa using Polynomial.roots_multiset_prod_X_sub_C (Finset.univ.val.map b)
   rwa [hroots_a, hroots_b] at hroots
-
-/-- Equal power sums of two families indexed by the same finite type imply that the families
-give rise to the same multiset of values.
-
-This all-positive-power statement is the finite-range same-cardinality theorem
-with the hypothesis restricted to `1 ≤ k ≤ card n`. The Appendix lemma in
-arXiv:1606.00608 also proves equality of cardinalities when the sizes may
-differ. -/
-theorem sum_pow_eq_implies_multiset_eq
-    (a b : n → ℂ)
-    (h : ∀ k : ℕ, 0 < k → ∑ i, a i ^ k = ∑ i, b i ^ k) :
-    Finset.univ.val.map a = Finset.univ.val.map b :=
-  sum_pow_eq_implies_multiset_eq_of_le_card a b (fun k hk _ => h k hk)
 
 private def padFin (m N : ℕ) (a : Fin m → ℂ) : Fin N → ℂ :=
   fun i => if h : (i : ℕ) < m then a ⟨i, h⟩ else 0
@@ -271,7 +243,6 @@ theorem exists_sum_pow_ne_zero_of_pos_card
     (sum_pow_eq_implies_card_eq_and_multiset_eq_of_le_max_card
       m 0 a b ha hb hp).1
   exact (Nat.ne_of_gt hm) hcard
-
 
 private lemma list_pow_sum_eq_ofFn {m : ℕ} (f : Fin m → ℂ) (l : List ℂ)
     (h_ofFn : List.ofFn f = l) (k : ℕ) :

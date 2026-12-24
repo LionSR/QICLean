@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Hermitian.CornerCompression
 public import Mathlib.RingTheory.Idempotents
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
@@ -200,3 +201,26 @@ def cornerSubmoduleCornerEquiv (hP : IsIdempotentElem P) :
 end CornerSubmoduleIdentification
 
 end MatrixCorner
+
+namespace Matrix.PosSemidef
+
+variable {D : ℕ} {ρ : Matrix (Fin D) (Fin D) ℂ}
+
+theorem isIdempotentElem_supportProj (hρ : ρ.PosSemidef) : IsIdempotentElem hρ.supportProj :=
+  hρ.supportProj_idem
+
+/-- The corner algebra `Q M_D(ℂ) Q` of the support projection `Q` of `ρ`. -/
+abbrev SupportCorner (hρ : ρ.PosSemidef) : Type :=
+  hρ.isIdempotentElem_supportProj.Corner
+
+noncomputable instance (hρ : ρ.PosSemidef) : StarRing hρ.SupportCorner :=
+  MatrixCorner.cornerStarRing _ hρ.supportProj_isHermitian
+
+instance (hρ : ρ.PosSemidef) : StarModule ℂ hρ.SupportCorner :=
+  MatrixCorner.cornerStarModuleComplex _ hρ.supportProj_isHermitian
+
+theorem supportProj_mul_val_mul_supportProj (hρ : ρ.PosSemidef) (Y : hρ.SupportCorner) :
+    hρ.supportProj * Y.val * hρ.supportProj = Y.val :=
+  (MatrixCorner.cornerSubmodule_mem_iff_mem_corner hρ.supportProj_idem _).2 Y.property
+
+end Matrix.PosSemidef

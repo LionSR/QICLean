@@ -82,11 +82,7 @@ theorem IsUnitVector.isRankOneOrthogonalProjection_pureStateProj
     {psi : Fin D → ℂ} (hpsi : IsUnitVector psi) :
     IsRankOneOrthogonalProjection (pureStateProj psi) := by
   have hmem := pureStateProj_mem_densityMatrices hpsi
-  have hidem : pureStateProj psi * pureStateProj psi = pureStateProj psi := by
-    change Matrix.vecMulVec psi (fun p => star (psi p)) *
-      Matrix.vecMulVec psi (fun p => star (psi p)) =
-        Matrix.vecMulVec psi (fun p => star (psi p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hpsi, one_smul]
+  have hidem := hpsi.pureStateProj_mul_self
   refine ⟨⟨hmem.1.isHermitian, hidem⟩, ?_⟩
   have hrankTrace := hmem.1.isHermitian.rank_eq_trace_re_of_idem hidem
   rw [hmem.2] at hrankTrace

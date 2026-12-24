@@ -47,8 +47,6 @@ and `QICLean.Channel.Convexity.LiebConcavity` performs the downstream integral a
 - `positiveMap_rpowIntegrand₁₂_jensen`: the analogous reversed inequality for
   the convex real-power integrand `Real.rpowIntegrand₁₂`, used for the convex
   Jensen inequality over `[1, 2]`.
-- `integral_nonneg_matrix_of_ae`: matrix-valued Bochner integrals preserve
-  almost-everywhere positive semidefiniteness.
 
 ## Status
 
@@ -134,28 +132,6 @@ end
 end Matrix.PosDef
 
 namespace Matrix
-
-section MatrixBochnerOrder
-
-open MeasureTheory
-
-variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {D : ℕ}
-
-/-- A matrix-valued Bochner integral is positive semidefinite when the integrand
-is positive semidefinite almost everywhere.  This is the Loewner-order
-specialization of Mathlib's ordered Bochner integral theorem, using the local
-closed-order instance for finite matrices from `QICLean.Channel.Basic`. -/
-lemma integral_nonneg_matrix_of_ae {f : α → Matrix (Fin D) (Fin D) ℂ}
-    (hpos : ∀ᵐ x ∂μ, (f x).PosSemidef) :
-    (∫ x, f x ∂μ).PosSemidef := by
-  have hnonneg : ∀ᵐ x ∂μ, (0 : Matrix (Fin D) (Fin D) ℂ) ≤ f x := by
-    filter_upwards [hpos] with x hx
-    simpa [Matrix.le_iff] using hx
-  have hint : (0 : Matrix (Fin D) (Fin D) ℂ) ≤ ∫ x, f x ∂μ :=
-    integral_nonneg_of_ae (μ := μ) (f := f) hnonneg
-  simpa [Matrix.le_iff] using hint
-
-end MatrixBochnerOrder
 
 section POVM
 

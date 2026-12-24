@@ -34,19 +34,7 @@ namespace Matrix
 /-- The real dimension of the space of Hermitian matrices on a finite index set. -/
 theorem finrank_selfAdjoint_matrix (n : Type*) [Fintype n] :
     Module.finrank ℝ (selfAdjoint (Matrix n n ℂ)) = Fintype.card n ^ 2 := by
-  classical
-  let φ := toEuclideanCLM (n := n) (𝕜 := ℂ)
-  let e : selfAdjoint (Matrix n n ℂ) ≃ₗ[ℝ]
-      selfAdjoint (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n) :=
-    { toFun := fun A ↦ ⟨φ A.val, (φ.map_star' A.val).symm.trans (congrArg φ A.property)⟩
-      invFun := fun T ↦ ⟨φ.symm T.val, (φ.symm.map_star' T.val).symm.trans (congrArg φ.symm T.prop)⟩
-      left_inv := fun A ↦ Subtype.ext (φ.symm_apply_apply A.val)
-      right_inv := fun T ↦ Subtype.ext (φ.apply_symm_apply T.val)
-      map_add' := fun A B ↦ Subtype.ext (map_add φ A.val B.val)
-      map_smul' := fun c A ↦ Subtype.ext (by
-        change φ ((c : ℂ) • A.val) = (c : ℂ) • φ A.val
-        exact map_smul φ (c : ℂ) A.val) }
-  rw [e.finrank_eq, LowEnergyBasis.finrank_selfAdjoint_continuousLinearMap, finrank_euclideanSpace]
+  rw [finrank_selfAdjoint, Module.finrank_matrix, Module.finrank_self, mul_one, sq]
 
 section MeasurementConstraints
 

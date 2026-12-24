@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -66,30 +67,9 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 theorem eq_zero_of_forall_star_dotProduct_mulVec_eq_zero
     {M : Matrix n n ℂ} (h : ∀ x : n → ℂ, star x ⬝ᵥ M *ᵥ x = 0) : M = 0 := by
   classical
-  have hsum : ∀ x y : n → ℂ,
-      star x ⬝ᵥ M *ᵥ y + star y ⬝ᵥ M *ᵥ x = 0 := by
-    intro x y
-    have hxy := h (x + y)
-    rw [star_add, add_dotProduct, mulVec_add, dotProduct_add,
-      dotProduct_add] at hxy
-    linear_combination hxy - h x - h y
-  have hpair : ∀ x y : n → ℂ, star x ⬝ᵥ M *ᵥ y = 0 := by
-    intro x y
-    have hI := hsum x (Complex.I • y)
-    rw [star_smul, smul_dotProduct, mulVec_smul, dotProduct_smul,
-      Complex.star_def, Complex.conj_I, smul_eq_mul, smul_eq_mul] at hI
-    have hbase := hsum x y
-    have h2 : (2 * Complex.I) * (star x ⬝ᵥ M *ᵥ y) = 0 := by
-      linear_combination hI + Complex.I * hbase
-    exact (mul_eq_zero.mp h2).resolve_left
-      (mul_ne_zero two_ne_zero Complex.I_ne_zero)
-  ext i j
-  have hij := hpair (Pi.single i 1) (Pi.single j 1)
-  have hstar : star (Pi.single i (1 : ℂ)) = (Pi.single i 1 : n → ℂ) := by
-    ext a
-    by_cases hai : a = i <;> simp [hai]
-  rw [hstar, mulVec_single_one, single_dotProduct] at hij
-  simpa using hij
+  refine (toEuclideanLin (𝕜 := ℂ)).map_eq_zero_iff.1 ((inner_map_self_eq_zero _).1 fun x ↦ ?_)
+  rw [← inner_conj_symm, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
+  exact (congrArg _ (h x.ofLp)).trans (map_zero _)
 
 /-- A nonzero complex matrix has a nonzero quadratic-form value. -/
 theorem exists_star_dotProduct_mulVec_ne_zero
@@ -106,22 +86,11 @@ Hermitian property, so no symmetry hypothesis is needed. -/
 theorem posSemidef_of_forall_star_dotProduct_mulVec_nonneg
     {M : Matrix n n ℂ} (h : ∀ x : n → ℂ, 0 ≤ star x ⬝ᵥ M *ᵥ x) :
     M.PosSemidef := by
-  classical
-  have hreal : ∀ x : n → ℂ,
-      star (star x ⬝ᵥ M *ᵥ x) = star x ⬝ᵥ M *ᵥ x := by
-    intro x
-    rw [Complex.star_def, Complex.conj_eq_iff_im]
-    exact ((Complex.nonneg_iff.mp (h x)).2).symm
-  have hherm : M.IsHermitian := by
-    have hzero : ∀ x : n → ℂ, star x ⬝ᵥ (M - Mᴴ) *ᵥ x = 0 := by
-      intro x
-      have hMH : star x ⬝ᵥ Mᴴ *ᵥ x = star (star x ⬝ᵥ M *ᵥ x) := by
-        rw [star_dotProduct, star_mulVec, conjTranspose_conjTranspose,
-          ← dotProduct_mulVec]
-      rw [sub_mulVec, dotProduct_sub, hMH, hreal x, sub_self]
-    have hsub := eq_zero_of_forall_star_dotProduct_mulVec_eq_zero hzero
-    exact (sub_eq_zero.mp hsub).symm
-  exact Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hherm h
+  refine .of_dotProduct_mulVec_nonneg (sub_eq_zero.1 ?_) h
+  refine eq_zero_of_forall_star_dotProduct_mulVec_eq_zero fun x ↦ ?_
+  have hMH : star x ⬝ᵥ Mᴴ *ᵥ x = star (star x ⬝ᵥ M *ᵥ x) := by
+    rw [star_dotProduct, star_mulVec, conjTranspose_conjTranspose, ← dotProduct_mulVec]
+  rw [sub_mulVec, dotProduct_sub, hMH, (h x).isSelfAdjoint.star_eq, sub_self]
 
 /-- The inner product of two product vectors is the product of the inner products:
 `⟨u ⊗ v, u' ⊗ v'⟩ = ⟨u, u'⟩ ⟨v, v'⟩`. An auxiliary identity for product vectors.

@@ -187,17 +187,6 @@ def IsExpansionBounded (K : ℕ) (S : ℝ) : {X Y : P → Type} → SourceCircui
   | _, _, PartyCircuit.localOps _ => True
   | _, _, PartyCircuit.comp c c' => IsExpansionBounded K S c ∧ IsExpansionBounded K S c'
 
-/-- A circuit without gates satisfies every expansion bound. -/
-theorem isExpansionBounded_of_numGates_eq_zero (K : ℕ) (S : ℝ) :
-    {X Y : P → Type} → {c : SourceCircuit X Y} → c.numGates = 0 → IsExpansionBounded K S c
-  | _, _, PartyCircuit.done _, _ => trivial
-  | _, _, PartyCircuit.gate _ _ _, h => absurd h one_ne_zero
-  | _, _, PartyCircuit.localOp _ _ _, _ => trivial
-  | _, _, PartyCircuit.localOps _, _ => trivial
-  | _, _, PartyCircuit.comp _ _, h =>
-    ⟨isExpansionBounded_of_numGates_eq_zero K S (Nat.add_eq_zero_iff.mp h).1,
-      isExpansionBounded_of_numGates_eq_zero K S (Nat.add_eq_zero_iff.mp h).2⟩
-
 /-- Framing keeps the expansion bounds. -/
 theorem isExpansionBounded_frame (W : P → Type) [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
     {K : ℕ} {S : ℝ} : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] →

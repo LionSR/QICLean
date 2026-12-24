@@ -47,31 +47,6 @@ section ExpSemigroupClosure
 
 variable {D : ℕ}
 
-private def expSeriesCLM (x : MatrixCLM (Fin D)) : MatrixCLM (Fin D) :=
-  letI : NormedRing (MatrixCLM (Fin D)) := ContinuousLinearMap.toNormedRing
-  letI : NormedAlgebra ℂ (MatrixCLM (Fin D)) := ContinuousLinearMap.toNormedAlgebra
-  NormedSpace.exp x
-
-private def expSemigroupSeriesTerm (L : LM D) (t : ℝ) (n : ℕ) :
-    MatrixCLM (Fin D) :=
-  letI : NormedRing (MatrixCLM (Fin D)) := ContinuousLinearMap.toNormedRing
-  letI : NormedAlgebra ℂ (MatrixCLM (Fin D)) := ContinuousLinearMap.toNormedAlgebra
-  ((Nat.factorial n : ℂ)⁻¹) • (((t : ℂ) • endEquiv (D := D) L) ^ n)
-
-private theorem hasSum_expSemigroup_series
-    (L : LM D) (t : ℝ) :
-    @HasSum (MatrixCLM (Fin D)) ℕ ContinuousLinearMap.toNormedRing.toAddCommMonoid
-      PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-      (expSemigroupSeriesTerm L t)
-      (expSeriesCLM (((t : ℂ) • endEquiv (D := D) L))) (SummationFilter.unconditional ℕ) := by
-  unfold expSemigroupSeriesTerm expSeriesCLM
-  exact @NormedSpace.exp_series_hasSum_exp' ℂ (MatrixCLM (Fin D))
-    _ _ _
-    ContinuousLinearMap.toNormedRing
-    ContinuousLinearMap.toNormedAlgebra
-    inferInstance
-    (((t : ℂ) • endEquiv (D := D) L))
-
 /-- If `L` itself is completely positive, then `exp(tL)` is completely positive for all `t ≥ 0`. -/
 theorem IsCPMap.expSemigroup
     {L : LM D} (hL : IsCPMap L) :
@@ -80,77 +55,12 @@ theorem IsCPMap.expSemigroup
   by_cases hD : D = 0
   · subst hD
     exact isCPMap_finZero _
-  · have : NeZero D := ⟨hD⟩
-    let termLM : ℕ → LM D := fun n =>
-      (endEquiv (D := D)).symm (((Nat.factorial n : ℂ)⁻¹) • (((t : ℂ) • endEquiv (D := D) L) ^ n))
-    have hterm : ∀ n : ℕ, IsCPMap (termLM n) := by
-      intro n
-      have hcoef : ((t : ℂ) ^ n / Nat.factorial n : ℂ) =
-          (((t ^ n / Nat.factorial n : ℝ)) : ℂ) := by
-        calc
-          ((t : ℂ) ^ n / Nat.factorial n : ℂ) =
-              ((t ^ n : ℝ) : ℂ) / ((Nat.factorial n : ℝ) : ℂ) := by
-            norm_cast
-          _ = (((t ^ n / Nat.factorial n : ℝ)) : ℂ) := by
-            rw [← Complex.ofReal_div]
-      have hpowCP : IsCPMap (L ^ n) := hL.pow n
-      have hbase : (endEquiv (D := D)).symm (((t : ℂ) • endEquiv (D := D) L)) = ((t : ℂ) • L) := by
-        apply (endEquiv (D := D)).injective
-        simpa using (map_smul (endEquiv (D := D)) (t : ℂ) L).symm
-      have hpow_map : (endEquiv (D := D)).symm ((((t : ℂ) • endEquiv (D := D) L) ^ n)) =
-          (((t : ℂ) • L) ^ n) := by
-        calc
-          (endEquiv (D := D)).symm ((((t : ℂ) • endEquiv (D := D) L) ^ n))
-              = ((endEquiv (D := D)).symm (((t : ℂ) • endEquiv (D := D) L))) ^ n :=
-                  map_pow (endEquiv (D := D)).symm ((t : ℂ) • endEquiv (D := D) L) n
-          _ = (((t : ℂ) • L) ^ n) := by rw [hbase]
-      have hterm_eq : termLM n = (((t ^ n / Nat.factorial n : ℝ) : ℂ) • (L ^ n)) := by
-        calc
-          termLM n = ((Nat.factorial n : ℂ)⁻¹) •
-              ((endEquiv (D := D)).symm ((((t : ℂ) • endEquiv (D := D) L) ^ n))) := by
-                simp [termLM]
-          _ = ((Nat.factorial n : ℂ)⁻¹) • (((t : ℂ) • L) ^ n) := by
-                rw [hpow_map]
-          _ = (((t : ℂ) ^ n / Nat.factorial n : ℂ) • (L ^ n)) := by
-                rw [smul_pow, smul_smul, div_eq_mul_inv]
-                congr 1
-                ring
-          _ = (((t ^ n / Nat.factorial n : ℝ) : ℂ) • (L ^ n)) := by
-                rw [hcoef]
-      rw [hterm_eq]
-      exact hpowCP.smul_nonneg (by positivity)
-    let partialLM : ℕ → LM D := fun n => (Finset.range n).sum termLM
-    have hpartial : ∀ n : ℕ, IsCPMap (partialLM n) := by
-      intro n
-      exact Finset.isCPMap_sum (s := Finset.range n) termLM (fun i hi => hterm i)
-    have hlim : Filter.Tendsto (fun n => endEquiv (D := D) (partialLM n)) Filter.atTop
-        (nhds (endEquiv (D := D) (_root_.expSemigroup L t))) := by
-      have hseries :=
-        (hasSum_expSemigroup_series (D := D) L t).tendsto_sum_nat
-      have hpartial_eq :
-          ∀ n, endEquiv (D := D) (partialLM n) =
-            @Finset.sum ℕ (MatrixCLM (Fin D))
-              ContinuousLinearMap.toNormedRing.toAddCommMonoid
-              (Finset.range n) (expSemigroupSeriesTerm L t) := by
-        intro n
-        induction n with
-        | zero =>
-            simp [partialLM]
-            rfl
-        | succ n ih =>
-            simp [partialLM, termLM]
-            rfl
-      have hseries' :=
-        Filter.Tendsto.congr (fun n => (hpartial_eq n).symm) hseries
-      have hlimit :
-          expSeriesCLM (((t : ℂ) • endEquiv (D := D) L)) =
-            endEquiv (D := D) (_root_.expSemigroup L t) := by
-        change expSemigroupCLM (endEquiv (D := D) L) t =
-          endEquiv (D := D) (_root_.expSemigroup L t)
-        rw [← expSemigroup_toCLM]
-      rw [hlimit] at hseries'
-      exact hseries'
-    exact IsCPMap.of_tendsto_toCLM (D := D) hpartial hlim
+  have : NeZero D := ⟨hD⟩
+  refine IsCPMap.of_tendsto_toCLM
+    (E := fun n ↦ ∑ k ∈ Finset.range n, (k.factorial : ℂ)⁻¹ • ((t : ℂ) • L) ^ k)
+    (fun n ↦ Finset.isCPMap_sum _ _ fun k _ ↦ ?_) ?_
+  · simpa using ((hL.smul_nonneg ht).pow k).smul_nonneg (c := (k.factorial : ℝ)⁻¹) (by positivity)
+  · simpa only [map_sum] using (hasSum_expSemigroup L t).tendsto_sum_nat
 
 end ExpSemigroupClosure
 
@@ -252,25 +162,32 @@ def GeneratorDecomp.isTraceConstraint (G : GeneratorDecomp D) : Prop :=
     (∀ ρ, G.φ ρ = ∑ i, K i * ρ * (K i)ᴴ) ∧
     (∑ i : Fin r, (K i)ᴴ * K i = G.κ + G.κᴴ)
 
-/-- When the trace constraint holds, the generator is trace-annihilating. -/
-theorem GeneratorDecomp.traceAnnihilating_of_traceConstraint
-    (G : GeneratorDecomp D) (hG : G.isTraceConstraint) :
-    IsTraceAnnihilating G.toLinearMap := by
-  obtain ⟨r, K, hK_rep, hK_norm⟩ := hG
-  intro ρ
-  simp only [GeneratorDecomp.toLinearMap_apply]
-  rw [trace_sub, trace_sub, hK_rep]
-  rw [trace_sum]
-  -- tr(Kᵢ ρ Kᵢ†) = tr(Kᵢ† Kᵢ ρ) by cyclic property
-  have htrace_cycle :
-      ∀ i : Fin r, trace (K i * ρ * (K i)ᴴ) = trace ((K i)ᴴ * K i * ρ) := by
-    intro i
-    rw [Matrix.trace_mul_cycle, Matrix.mul_assoc]
-  simp_rw [htrace_cycle]
-  rw [← trace_sum, ← Finset.sum_mul, hK_norm]
-  -- tr((κ + κ†) ρ) - tr(κ ρ) - tr(ρ κ†) = 0
-  rw [Matrix.add_mul, Matrix.trace_add, Matrix.trace_mul_comm G.κᴴ ρ]
-  ring
+/-- The map `ρ ↦ ∑ᵢ Kᵢ ρ Kᵢ† - κ ρ - ρ κ†` annihilates the trace exactly when
+`∑ᵢ Kᵢ† Kᵢ = κ + κ†`. -/
+theorem forall_trace_kraus_sub_drift_eq_zero_iff {r : ℕ}
+    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) (κ : Matrix (Fin D) (Fin D) ℂ) :
+    (∀ ρ, trace (∑ i, K i * ρ * (K i)ᴴ - κ * ρ - ρ * κᴴ) = 0) ↔
+      ∑ i, (K i)ᴴ * K i = κ + κᴴ := by
+  have htrace (ρ : Matrix (Fin D) (Fin D) ℂ) :
+      trace (∑ i, K i * ρ * (K i)ᴴ - κ * ρ - ρ * κᴴ) =
+        trace ((∑ i, (K i)ᴴ * K i - (κ + κᴴ)) * ρ) := by
+    simp only [sub_mul, add_mul, Finset.sum_mul, trace_sub, trace_add, trace_sum,
+      trace_mul_cycle (K _) ρ, trace_mul_comm ρ κᴴ, sub_sub]
+  simp only [htrace, ← sub_eq_zero (a := ∑ i, (K i)ᴴ * K i), Matrix.ext_iff_trace_mul_right,
+    Matrix.zero_mul, trace_zero]
+
+/-- A generator decomposition satisfies the trace constraint exactly when its generator is
+trace-annihilating. -/
+theorem GeneratorDecomp.isTraceConstraint_iff_isTraceAnnihilating (G : GeneratorDecomp D) :
+    G.isTraceConstraint ↔ IsTraceAnnihilating G.toLinearMap := by
+  have hiff {r : ℕ} {K : Fin r → Matrix (Fin D) (Fin D) ℂ}
+      (hK : ∀ ρ, G.φ ρ = ∑ i, K i * ρ * (K i)ᴴ) :
+      IsTraceAnnihilating G.toLinearMap ↔ ∑ i, (K i)ᴴ * K i = G.κ + G.κᴴ := by
+    rw [← forall_trace_kraus_sub_drift_eq_zero_iff]
+    simp only [IsTraceAnnihilating, GeneratorDecomp.toLinearMap_apply, hK]
+  refine ⟨fun ⟨_, _, hK, hκ⟩ ↦ (hiff hK).2 hκ, fun h ↦ ?_⟩
+  obtain ⟨r, K, hK⟩ := G.φ_cp
+  exact ⟨r, K, hK, (hiff hK).1 h⟩
 
 end -- noncomputable section
 

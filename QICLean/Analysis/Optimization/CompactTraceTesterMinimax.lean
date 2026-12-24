@@ -76,19 +76,17 @@ theorem traceTesterPayoff_eq_simplexAffinePayoff (H : ι → Matrix n n ℂ)
     trace_smul, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, Finset.sum_sub_distrib]
 
-variable [Nonempty ι]
-
 omit [DecidableEq n] in
 /-- The dual trace payoff penalizes the largest real mass of a component,
 rather than its average under a chosen center. -/
-def traceTesterDualPayoff (H W : ι → Matrix n n ℂ) : ℝ :=
+def traceTesterDualPayoff [Nonempty ι] (H W : ι → Matrix n n ℂ) : ℝ :=
   (∑ i, (H i * W i).trace.re) -
     Finset.univ.sup' Finset.univ_nonempty (fun i ↦ (W i).trace.re)
 
 /-- An optimal feasible tester and a probability vector realize the same
 primal and dual values. The test set can impose common domination, trace
 constraints or any other compact convex restrictions provided by the caller. -/
-theorem exists_attained_traceTester_minimax (H : ι → Matrix n n ℂ)
+theorem exists_attained_traceTester_minimax [Nonempty ι] (H : ι → Matrix n n ℂ)
     {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
     ∃ p ∈ probabilitySimplex ι, ∃ W ∈ K,
       IsGreatest ((traceTesterPayoff H p) '' K) (traceTesterDualPayoff H W) ∧
@@ -105,7 +103,8 @@ theorem exists_attained_traceTester_minimax (H : ι → Matrix n n ℂ)
 
 /-- The primal minimax value over the probability simplex equals the dual supremum
 over the compact convex tester set. -/
-theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff (H : ι → Matrix n n ℂ)
+theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff [Nonempty ι]
+    (H : ι → Matrix n n ℂ)
     {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
     sInf ((fun p ↦ sSup ((traceTesterPayoff H p) '' K)) ''
         probabilitySimplex ι) =

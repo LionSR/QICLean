@@ -140,16 +140,6 @@ private theorem pauli_action_of_transferMatrixReal {T : QubitMap}
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
-private theorem choiMatrix_apply_of_pauli {T : QubitMap} (i₁ i₂ j₁ j₂ : Fin 2) :
-    ChoiRectangular.choiMatrix T (i₁, i₂) (j₁, j₂) =
-      ((1 : ℂ) / 2) * (T (Matrix.single i₂ j₂ (1 : ℂ))) i₁ j₁ := by
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (by norm_num : 0 < 2)]
-  have hsingle : Matrix.single i₂ j₂ (1 / ((2 : ℕ) : ℂ)) =
-      ((1 : ℂ) / 2) • Matrix.single i₂ j₂ (1 : ℂ) := by
-    ext a b; simp [Matrix.single_apply]
-  rw [hsingle, LinearMap.map_smul, Matrix.smul_apply, smul_eq_mul]
-
 private theorem matrix_single_pauli_decomp :
     Matrix.single (0 : Fin 2) 0 (1 : ℂ) = ((1 : ℂ) / 2) • (pauliMatrices 0 + pauliMatrices 3) ∧
     Matrix.single (1 : Fin 2) 1 (1 : ℂ) = ((1 : ℂ) / 2) • (pauliMatrices 0 - pauliMatrices 3) ∧
@@ -195,7 +185,7 @@ private theorem diagonalBellWeight_nonneg_of_isCPMap {T : QubitMap} (hCP : IsCPM
         | (1, 0), (0, 1) => ((s₁ - s₂ : ℝ) : ℂ) / 4
         | _, _ => 0 := by
     rintro ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    rw [choiMatrix_apply_of_pauli]
+    rw [ChoiRectangular.choiMatrix_apply_single]
     match i₂, j₂ with
     | 0, 0 =>
       rw [hE00, LinearMap.map_smul, map_add, hp0, hp3]
@@ -268,7 +258,7 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
         | (1, 0), (0, 1) => ((α - β : ℝ) : ℂ) / 4
         | _, _ => 0 := by
     rintro ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    rw [choiMatrix_apply_of_pauli]
+    rw [ChoiRectangular.choiMatrix_apply_single]
     match i₂, j₂ with
     | 0, 0 =>
       rw [hE00, LinearMap.map_smul, map_add, hp0, hp3]

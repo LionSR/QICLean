@@ -12,10 +12,9 @@ import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
 import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
-import QICLean.Kraus.Wielandt.ConfusabilityTwoShotBound
 
 /-!
-# Grassmann-adjoint slice ceilings, \(D \le 9\) codimension-10 closure, and two-shot bounds
+# Grassmann-adjoint slice ceilings, \(D \le 9\) codimension-10 closure, and a two-shot bound
 
 For a finite Kraus family \(K = (K_i)_{i \in \iota}\) on \(M_D(\mathbb{C})\) whose map \(E_K\) is
 positivity-improving (without assuming trace preservation), this file develops **Engine A** (the
@@ -30,37 +29,32 @@ Grassmann-adjoint slice ceiling) and derives all-shot and two-shot zero-error ca
    \(2 \dim_{\mathbb{C}} W_2 \le \dim_{\mathbb{C}} W + \dim_{\mathbb{C}} W_{P_X}\) (and
    symmetrically with \(P_Y\)).
 2. **Determinantal and slice corollaries:** universally
-   \(2 \dim_{\mathbb{C}} W_2 \le \dim_{\mathbb{C}} W + (\operatorname{rank}(X) - 2)_+^2\); for
+   \(2 \dim_{\mathbb{C}} W_2 \le \dim_{\mathbb{C}} W + (\operatorname{rank}(X) - 2)_+^2\); and for
    \(D \le 9\) and \(\operatorname{rank}(X) = 5\), \(2 \dim_{\mathbb{C}} W_2 \le
-   \dim_{\mathbb{C}} W + 8\); and for \(D \le 12\) and \(\operatorname{rank}(P) = 7\),
-   \(\dim_{\mathbb{C}} W_P \le 24\) gives \(2 \dim_{\mathbb{C}} W_2 \le \dim_{\mathbb{C}} W + 24\).
+   \dim_{\mathbb{C}} W + 8\).
 3. **All-shot codimension-10 closure and codimension-11 \((6, 6)\) forcing (\(D \le 9\)):**
    for every \(D \le 9\), \(\dim_{\mathbb{C}} W \le 10\) excludes all \(k\)-shot zero-error bits
    and forces \(C_0(E_K) = 0\), while at \(\dim_{\mathbb{C}} W = 11\) every minimal
    \((k + 1)\)-shot slice \((X, Y)\) obeys \(\operatorname{rank}(X) = \operatorname{rank}(Y) = 6\).
-4. **Two-shot codimension-24 (all \(D\)) and codimension-31 (\(D \le 12\)) closures:**
-   applying Engine A to both two-shot summands closes two-shot zero-error transmission whenever
-   \(\dim_{\mathbb{C}} W \le 24\) in arbitrary dimension \(D\), and whenever
-   \(\dim_{\mathbb{C}} W \le 31\) for all \(D \le 12\), together with their blocked-power forms.
+4. **Two-shot codimension-24 closure (all \(D\)):** applying Engine A to both two-shot summands
+   closes two-shot zero-error transmission whenever \(\dim_{\mathbb{C}} W \le 24\) in arbitrary
+   dimension \(D\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** the results here advance all-shot
-codimension vanishing to \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 10\) for \(D \le 9\)
-and two-shot vanishing to \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 24\) in all dimensions
-and \(\le 31\) for \(D \le 12\); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.two_mul_finrank_inf_range_rectTwoSidedMul_le` (and `_right`),
   `Kraus.two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq` (and `_right`),
-  `Kraus.finrank_projSupportedSubmodule_le_twentyFour_of_le_twelve_of_rank_eq_seven`,
-  `Kraus.two_mul_finrank_inf_range_rectTwoSidedMul_le_add_eight_of_le_nine_of_rank_eq_five`,
-  `Kraus.two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven`.
+  `Kraus.two_mul_finrank_inf_range_rectTwoSidedMul_le_add_eight_of_le_nine_of_rank_eq_five`.
 * `Kraus.exists_reshaped_succShot_avoiding_rank_one`,
   `Kraus.not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_ten`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten` (and `_pow`),
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten`,
   `Kraus.rank_eq_six_of_succShot_slice_of_le_nine_of_codim_eq_eleven`.
-* `Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour` (and `_pow`),
-  `Kraus.not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne` (and `_pow`).
+* `Kraus.not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour`.
 
 ## References
 
@@ -84,8 +78,6 @@ namespace Kraus
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-! ### Local helpers -/
 
 /-! ### Engine A: Grassmann-adjoint slice ceiling and determinantal corollaries -/
 
@@ -112,11 +104,11 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le {ι : Type*} (K : ι → Ma
     rintro Z ⟨⟨hZW, C₁, hC₁⟩, ⟨_, C₂, hC₂⟩⟩
     change X * C₁ * Yᴴ = Z at hC₁
     change Y * C₂ * Xᴴ = Z at hC₂
-    have hPZ : P * Z = Z := mul_eq_self_of_idem_range hPidem fun j ↦ by
+    have hPZ : P * Z = Z := proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
       rw [hPrange]; refine ⟨(C₁ * Yᴴ) *ᵥ Pi.single j (1 : ℂ), ?_⟩
       rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hC₁,
         Matrix.mulVec_single_one]
-    have hPZh : P * Zᴴ = Zᴴ := mul_eq_self_of_idem_range hPidem fun j ↦ by
+    have hPZh : P * Zᴴ = Zᴴ := proj_mul_eq_self_of_col_mem_range hPidem fun j ↦ by
       rw [hPrange]; refine ⟨(C₂ᴴ * Yᴴ) *ᵥ Pi.single j (1 : ℂ), ?_⟩
       have hZh : Zᴴ = X * C₂ᴴ * Yᴴ := by
         rw [← hC₂]; simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -186,22 +178,6 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq_right {ι : 
   rw [slice_swap_finrank K X Y]
   exact two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI Y X
 
-/-- **Seven-block codimension ceiling for \(D \le 12\) (without trace preservation).**
-For any positivity-improving Kraus family \(K\) on \(M_D(\mathbb{C})\) with \(D \le 12\) and any
-matrix \(P \in M_D(\mathbb{C})\) of rank \(7\), \(\dim_{\mathbb{C}} W_P \le 24\). -/
-theorem finrank_projSupportedSubmodule_le_twentyFour_of_le_twelve_of_rank_eq_seven (hD : D ≤ 12)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    {P : Mat} (hP7 : P.rank = 7) :
-    Module.finrank ℂ (projSupportedSubmodule
-      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) P) ≤ 24 := by
-  have h7D : 7 ≤ D := hP7 ▸ Matrix.rank_le_height P
-  obtain ⟨B, hB, hBPne, hBPle⟩ :=
-    exists_mem_wordSpan_one_mul_proj_rank_le K hPI (P := P) (r := 5)
-      (by omega) (by rw [hP7]; omega)
-  have hBPpos := one_le_rank_of_ne_zero hBPne
-  have hle := finrank_projSupportedSubmodule_le_of_mem_wordSpan_one K hPI P hB
-  rw [hP7] at hle; omega
-
 /-- **Rank-five Grassmann-adjoint slice ceiling for \(D \le 9\) (without trace preservation).**
 For \(D \le 9\) and \(\operatorname{rank}(X) = 5\),
 \(2 \dim_{\mathbb{C}}(W \cap \operatorname{ran}(C \mapsto X C Y^\dagger)) \le
@@ -221,27 +197,6 @@ theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_eight_of_le_nine_of_ran
   have hWP : Module.finrank ℂ (projSupportedSubmodule W P) ≤ 8 :=
     finrank_projSupportedSubmodule_le_eight_of_rank_eq_five hD K hPI
       (hPrank.trans ((Matrix.finrank_range_mulVecLin X).trans hX5))
-  omega
-
-/-- **Rank-seven Grassmann-adjoint slice ceiling for \(D \le 12\) (without trace preservation).**
-For \(D \le 12\) and \(\operatorname{rank}(X) = 7\),
-\(2 \dim_{\mathbb{C}}(W \cap \operatorname{ran}(C \mapsto X C Y^\dagger)) \le
-\dim_{\mathbb{C}} W + 24\). -/
-theorem two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
-    (hD : D ≤ 12) {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    {N : ℕ} {X Y : Matrix (Fin D) (Fin N) ℂ} (hX7 : X.rank = 7) :
-    let W := (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)
-    2 * Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤
-      Module.finrank ℂ W + 24 := by
-  intro W
-  obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
-    exists_orthProj_onto_submodule (LinearMap.range X.mulVecLin)
-  have hgrass := two_mul_finrank_inf_range_rectTwoSidedMul_le K X Y hPh hPidem hPrange
-  change 2 * Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤
-    Module.finrank ℂ W + Module.finrank ℂ (projSupportedSubmodule W P) at hgrass
-  have hWP : Module.finrank ℂ (projSupportedSubmodule W P) ≤ 24 :=
-    finrank_projSupportedSubmodule_le_twentyFour_of_le_twelve_of_rank_eq_seven
-      hD K hPI (hPrank.trans ((Matrix.finrank_range_mulVecLin X).trans hX7))
   omega
 
 /-! ### Minimal multi-shot witness reshaping and Theorem A3 / A4 (\(D \le 9\)) -/
@@ -395,15 +350,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten (hD : D �
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_le_nine_of_codim_le_ten hD K hPI hcodim k hbit
 
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_le_nine_of_codim_le_ten (hD : D ≤ 9)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 10) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_le_nine_of_codim_le_ten hD (block K n) hPI hcodim
-
 /-! ### Theorem A5: Two-shot codimension-24 (all \(D\)) and codimension-31 (\(D \le 12\)) -/
 
 /-- **Two-shot zero-error vanishing through codimension \(24\) in all dimensions (without trace
@@ -415,8 +361,7 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour {ι : Type*} [Fintyp
     ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
   intro hbit
   obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
-  obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
-  obtain ⟨hineq, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
+  obtain ⟨hX5, hY5, hineq, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
   have hsum := twoShot_dim_sum_slices K horth
   dsimp only at hsum
   have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
@@ -445,94 +390,6 @@ theorem not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour {ι : Type*} [Fintyp
     have hg2 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq_right K hPI X Y
     dsimp only at hg1 hg2
     rw [Matrix.rank_transpose, hY6] at hg1; rw [hY6] at hg2; omega
-
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_codim_le_twentyFour {ι : Type*} [Fintype ι]
-    (K : ι → Mat) {n : ℕ} (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 24) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_codim_le_twentyFour (block K n) hPI hcodim
-
-/-- **Two-shot zero-error vanishing through codimension \(31\) for \(D \le 12\) (without trace
-preservation).** If \(D \le 12\), \(E_K\) is positivity-improving, and
-\(D^2 \le \dim_{\mathbb{C}} S(K) + 31\), then \(E_K\) transmits no two-shot zero-error bit. -/
-theorem not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne (hD : D ≤ 12)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan K) + 31) :
-    ¬ HasKShotZeroErrorBit 2 (mapLM K) := by
-  intro hbit
-  obtain ⟨X, Y, hXne, hYne, horth⟩ := exists_reshaped_twoShot_ortho K hbit
-  obtain ⟨hX5, hY5⟩ := five_le_rank_of_twoShot_ortho K hPI hXne hYne horth
-  obtain ⟨_, _, _, h48⟩ := rank_bounds_of_twoShot_ortho K hPI hXne hYne horth
-  have hsum := twoShot_dim_sum_slices K horth
-  dsimp only at hsum
-  have hadd := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-  have hW31 : Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ≤ 31 := by omega
-  have h1le : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul Xᵀ (Yᵀ)ᴴ) : Submodule ℂ Mat) ≤ 31 :=
-    (Submodule.finrank_mono inf_le_left).trans hW31
-  have h2le : Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ⊓
-      LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤ 31 :=
-    (Submodule.finrank_mono inf_le_left).trans hW31
-  have h62 : X.rank * Y.rank ≤ 62 := by omega
-  have hle7 : X.rank ≤ 7 ∨ Y.rank ≤ 7 := by by_contra h; push Not at h; nlinarith only [hsum,
-    h1le, h2le, h]
-  have hnot56X : ¬ X.rank ≤ 6 := fun hX6 ↦ by
-    have hg1 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI Xᵀ Yᵀ
-    have hg2 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq K hPI X Y
-    dsimp only at hg1 hg2
-    rw [Matrix.rank_transpose] at hg1
-    have hsq : (X.rank - 2) ^ 2 ≤ 4 ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    omega
-  have hnot56Y : ¬ Y.rank ≤ 6 := fun hY6 ↦ by
-    have hg1 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq_right K hPI Xᵀ Yᵀ
-    have hg2 := two_mul_finrank_inf_range_rectTwoSidedMul_le_add_sub_two_sq_right K hPI X Y
-    dsimp only at hg1 hg2
-    rw [Matrix.rank_transpose] at hg1
-    have hsq : (Y.rank - 2) ^ 2 ≤ 4 ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    omega
-  rcases hle7 with hX7' | hY7'
-  · have hX7 : X.rank = 7 := by omega
-    by_cases hY7 : Y.rank = 7
-    · have hb1 := slice_bound_of_rank_seven_seven hD K hPI (X := Xᵀ) (Y := Yᵀ)
-        (by rwa [Matrix.rank_transpose]) (by rwa [Matrix.rank_transpose])
-      have hb2 := slice_bound_of_rank_seven_seven hD K hPI hX7 hY7
-      rw [hX7, hY7] at hsum; omega
-    · have hg1 :=
-        two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
-          hD K hPI (X := Xᵀ) (Y := Yᵀ) (by rwa [Matrix.rank_transpose])
-      have hg2 :=
-        two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
-          hD K hPI (Y := Y) hX7
-      dsimp only at hg1 hg2
-      rw [hX7] at hsum; omega
-  · have hY7 : Y.rank = 7 := by omega
-    by_cases hX7 : X.rank = 7
-    · have hb1 := slice_bound_of_rank_seven_seven hD K hPI (X := Xᵀ) (Y := Yᵀ)
-        (by rwa [Matrix.rank_transpose]) (by rwa [Matrix.rank_transpose])
-      have hb2 := slice_bound_of_rank_seven_seven hD K hPI hX7 hY7
-      rw [hX7, hY7] at hsum; omega
-    · have hg1 :=
-        two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
-          hD K hPI (X := Yᵀ) (Y := Xᵀ) (by rwa [Matrix.rank_transpose])
-      have hg2 :=
-        two_mul_finrank_inf_range_rectTwoSidedMul_le_add_twentyFour_of_le_twelve_of_rank_eq_seven
-          hD K hPI (X := Y) (Y := X) hY7
-      dsimp only at hg1 hg2
-      rw [slice_swap_finrank K Yᵀ Xᵀ] at hg1
-      rw [slice_swap_finrank K Y X] at hg2
-      rw [hY7] at hsum; omega
-
-/-- Blocked-power form of `not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne`. -/
-theorem not_hasKShotZeroErrorBit_two_pow_of_le_twelve_of_codim_le_thirtyOne (hD : D ≤ 12)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 31) :
-    ¬ HasKShotZeroErrorBit 2 ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasKShotZeroErrorBit_two_of_le_twelve_of_codim_le_thirtyOne hD (block K n) hPI hcodim
 
 end Kraus
 

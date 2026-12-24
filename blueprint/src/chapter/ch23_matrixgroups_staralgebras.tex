@@ -1146,7 +1146,9 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{theorem}[Abstract adjoint-preserving correction onto a full matrix algebra]
     \label{thm:abstract_star_upgrade_matrix}
-    \lean{StarAlgebra.exists_starAlgEquiv_of_algEquiv_matrix}
+    \lean{StarAlgebra.exists_starAlgEquiv_of_algEquiv_matrix,
+        Matrix.star_dotProduct_conjTranspose_mulVec,
+        Matrix.conjTranspose_vecMulVec_mul_mul_vecMulVec}
     \leanok
     \uses{def:matrix_innerAlgEquiv}
     Let $A$ be a unital complex $*$-algebra whose involution satisfies

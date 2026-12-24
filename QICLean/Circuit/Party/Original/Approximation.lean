@@ -34,7 +34,7 @@ expansion bounds, and within `2 δ N` of the circuit of the gates `M`, `N` its n
 * `QuantumCircuit.Party.EffectCircuit.norm_evalWithGateMaps_le_one`.
 * `nonprivateCount_rescaledOriginal`, `participants_rescaledOriginal`,
   `participation_rescaledOriginal`, `isExpansionBounded_rescaledOriginal`,
-  `isMonomialBounded_rescaledOriginal`, `isSourceBounded_rescaledOriginal`.
+  `isMonomialBounded_rescaledOriginal`.
 * `QuantumCircuit.Party.EffectCircuit.norm_rescaledOriginal_sub_evalWithGateMaps_le`.
 
 ## References
@@ -246,21 +246,6 @@ theorem isMonomialBounded_rescaledOriginal {K : ℕ} : {X Y : P → Type} →
   | _, _, _, _, PartyCircuit.comp c c', G, h, hK =>
     ⟨isMonomialBounded_rescaledOriginal c G.1 h.1 fun g ↦ hK (Sum.inl g),
       isMonomialBounded_rescaledOriginal c' G.2 h.2 fun g ↦ hK (Sum.inr g)⟩
-
-/-- The rescaled circuit keeps the pair-source bound. -/
-theorem isSourceBounded_rescaledOriginal {r : ℕ} : {X Y : P → Type} →
-    [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] → (c : EffectCircuit X Y) →
-    (G : c.GateMaps) → (h : c.IsGateApproximation δ G) → c.IsSourceBounded r →
-      (c.rescaledOriginal hδ G h).IsSourceBounded r
-  | _, _, _, _, PartyCircuit.done _, _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _, hr => fun t ht ↦ by
-    obtain ⟨t', ht', rfl⟩ := List.mem_map.mp ht
-    exact hr t' ht'
-  | _, _, _, _, PartyCircuit.localOp _ _ _, _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.localOps _, _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.comp c c', G, h, hr =>
-    ⟨isSourceBounded_rescaledOriginal c G.1 h.1 hr.1,
-      isSourceBounded_rescaledOriginal c' G.2 h.2 hr.2⟩
 
 /-- **The rescaled circuit is within `2 δ` per gate of the circuit of the gate maps**, every gate
 counted (`numGates`). Source: Theorem 5.2, `04-compression.tex`, lines 210–216 and 590–598. -/

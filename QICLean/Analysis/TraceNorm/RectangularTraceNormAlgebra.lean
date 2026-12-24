@@ -183,6 +183,17 @@ theorem matrixHermitianPart_isHermitian {k : Type*} [Fintype k]
   simp [matrixHermitianPart, Matrix.IsHermitian, Matrix.conjTranspose_add,
     Matrix.conjTranspose_smul, add_comm]
 
+/-- Against a Hermitian matrix, a matrix and its Hermitian part have the same real trace
+pairing. -/
+theorem IsHermitian.re_trace_mul_matrixHermitianPart {k : Type*} [Fintype k] {ρ : Matrix k k ℂ}
+    (hρ : ρ.IsHermitian) (X : Matrix k k ℂ) :
+    (ρ * matrixHermitianPart X).trace.re = (ρ * X).trace.re := by
+  have h1 : (ρ * Xᴴ).trace = star (ρ * X).trace := by
+    rw [← trace_conjTranspose (ρ * X), conjTranspose_mul, hρ.eq, trace_mul_comm]
+  rw [matrixHermitianPart, Matrix.mul_smul, trace_smul, Matrix.mul_add, trace_add, h1,
+    Complex.star_def, Complex.add_conj]
+  simp
+
 /-- Every square complex matrix decomposes into its Hermitian part and `I` times the Hermitian
 part of `-I • A`. -/
 theorem eq_matrixHermitianPart_add_I_smul {k : Type*} [Fintype k] (A : Matrix k k ℂ) :
@@ -203,6 +214,25 @@ theorem traceNorm_matrixHermitianPart_le (A : Matrix n n ℂ) :
   rw [traceNorm_conjTranspose] at htri
   norm_num
   linarith only [htri]
+
+/-- A linear map that multiplies the trace norms of the two Hermitian parts of `X` by at most `c`
+multiplies the trace norm of `X` by at most `2 c`. -/
+theorem traceNorm_map_le_two_mul_of_matrixHermitianPart [DecidableEq m]
+    (R : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ)
+    {c : ℝ} (hc : 0 ≤ c) {X : Matrix n n ℂ}
+    (hH : traceNorm (R (matrixHermitianPart X)) ≤ c * traceNorm (matrixHermitianPart X))
+    (hK : traceNorm (R (matrixHermitianPart (-Complex.I • X))) ≤
+      c * traceNorm (matrixHermitianPart (-Complex.I • X))) :
+    traceNorm (R X) ≤ c * (2 * traceNorm X) := by
+  have hK' : traceNorm (matrixHermitianPart (-Complex.I • X)) ≤ traceNorm X := by
+    simpa only [traceNorm_smul, norm_neg, Complex.norm_I, one_mul] using
+      traceNorm_matrixHermitianPart_le (-Complex.I • X)
+  have h := traceNorm_add_le (R (matrixHermitianPart X))
+    (Complex.I • R (matrixHermitianPart (-Complex.I • X)))
+  rw [← map_smul, ← map_add, ← eq_matrixHermitianPart_add_I_smul, map_smul, traceNorm_smul,
+    Complex.norm_I, one_mul] at h
+  linarith [mul_le_mul_of_nonneg_left (traceNorm_matrixHermitianPart_le X) hc,
+    mul_le_mul_of_nonneg_left hK' hc]
 
 omit [Fintype m] in
 /-- Relative to a Hermitian target, replacing an arbitrary matrix by its Hermitian part

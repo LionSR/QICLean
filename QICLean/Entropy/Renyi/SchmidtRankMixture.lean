@@ -71,36 +71,29 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 /-- **The Schmidt tail from one mixture.** If a mixture of pure states of Schmidt rank at most
 `K` has normalized overlap at least `1 - η` with the unit vector `Ψ`, then the eigenvalues of
 `C Cᴴ` beyond the `K` largest add up to at most `η`, where `C` is the coefficient matrix of
-`Ψ`. Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 333–345 (eq. `constraint`). -/
+`Ψ`. Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 333–345 (eq. `constraint`). The
+argument uses neither the normalization `_hΨ` nor the sign `_hη`. -/
 theorem one_sub_kyFanNorm_le_of_schmidtRank_mixture (Ψ : m × n → ℂ)
-    (hΨ : star Ψ ⬝ᵥ Ψ = 1) {K r : ℕ} {η : ℝ} (hη : 0 ≤ η) (w : Fin r → ℝ)
+    (_hΨ : star Ψ ⬝ᵥ Ψ = 1) {K r : ℕ} {η : ℝ} (_hη : 0 ≤ η) (w : Fin r → ℝ)
     (ψ : Fin r → m × n → ℂ) (hw : ∀ i, 0 ≤ w i) (hψ : ∀ i, HasSchmidtRankLE K (ψ i))
     (htot : 0 < ∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re)
     (hov : (1 - η) * ∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re ≤ ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2) :
     1 - (posSemidef_self_mul_conjTranspose (schmidtCoeffMatrix Ψ)).isHermitian.kyFanNorm K ≤
       η := by
   have hA := posSemidef_self_mul_conjTranspose (schmidtCoeffMatrix Ψ)
-  by_cases hK : K < Fintype.card m
-  · have hbound : ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2 ≤
-        (∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re) * hA.isHermitian.kyFanNorm K := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun i _ ↦ ?_
-      rw [mul_assoc]
-      have h := normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace (schmidtCoeffMatrix Ψ)
-        (schmidtCoeffMatrix (ψ i)) hK (hψ i)
-      rw [← star_dotProduct_eq_trace_conjTranspose_mul,
-        ← star_dotProduct_self_eq_trace_conjTranspose_mul, mul_comm] at h
-      exact mul_le_mul_of_nonneg_left h (hw i)
-    have h := hov.trans hbound
-    rw [mul_comm (∑ i, _) _] at h
-    linarith [le_of_mul_le_mul_right h htot]
-  · push Not at hK
-    have htrace : ((schmidtCoeffMatrix Ψ * (schmidtCoeffMatrix Ψ)ᴴ).trace).re = 1 := by
-      rw [Matrix.trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
-        Complex.one_re]
-    have h := hA.kyFanNorm_mono hK
-    rw [hA.isHermitian.kyFanNorm_card_eq_trace_re, htrace] at h
-    linarith
+  have hbound : ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2 ≤
+      (∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re) * hA.isHermitian.kyFanNorm K := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [mul_assoc]
+    have h := normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace (schmidtCoeffMatrix Ψ)
+      (schmidtCoeffMatrix (ψ i)) (hψ i)
+    rw [← star_dotProduct_eq_trace_conjTranspose_mul,
+      ← star_dotProduct_self_eq_trace_conjTranspose_mul, mul_comm] at h
+    exact mul_le_mul_of_nonneg_left h (hw i)
+  have h := hov.trans hbound
+  rw [mul_comm (∑ i, _) _] at h
+  linarith [le_of_mul_le_mul_right h htot]
 
 /-- The eigenvalues of `C Cᴴ` in descending order, for the coefficient matrix `C` of a unit
 vector, form a probability vector. -/

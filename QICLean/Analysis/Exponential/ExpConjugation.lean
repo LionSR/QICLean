@@ -20,6 +20,8 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Abel
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -46,6 +48,8 @@ positive `h` instead of a positive contraction, are added here.
 * `Matrix.norm_exp_conjugation_le_of_growth` — the conjugation bound `(1 - as)^{-R/a}` from
   the growth `∏_{j < m} (R + j a)`.
 * `Matrix.norm_exp_conjugation_le_two_of_growth` — the conjugation bound from factorial growth.
+* `Matrix.hasDerivAt_exp_mul_mul_exp`, `Matrix.hasDerivAt_star_exp_mul_mul_exp` — the derivatives of
+  `t ↦ e^{tX} P e^{tY}` and `t ↦ (e^{tX})† P e^{tX}` at zero.
 * `Matrix.norm_commutator_le_of_nonneg` — commutators with a positive matrix.
 
 ## References
@@ -57,7 +61,7 @@ positive `h` instead of a positive contraction, are added here.
 
 @[expose] public section
 
-open scoped Matrix.Norms.L2Operator BigOperators
+open scoped Matrix Matrix.Norms.L2Operator BigOperators
 
 namespace ContinuousLinearMap
 
@@ -185,6 +189,24 @@ theorem norm_exp_conjugation_le_two_of_growth {n : Type*} [Fintype n] [Decidable
 open scoped ComplexOrder MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- The derivative at zero of `t ↦ e^{tX} P e^{tY}` is `XP + PY`. -/
+theorem hasDerivAt_exp_mul_mul_exp {𝕂 : Type*} [RCLike 𝕂] [NormedAlgebra 𝕂 (Matrix n n ℂ)]
+    (X P Y : Matrix n n ℂ) :
+    HasDerivAt (fun t : 𝕂 ↦ NormedSpace.exp (t • X) * P * NormedSpace.exp (t • Y))
+      (X * P + P * Y) 0 := by
+  have hexp (Z : Matrix n n ℂ) : HasDerivAt (fun t : 𝕂 ↦ NormedSpace.exp (t • Z)) Z 0 := by
+    simpa using hasDerivAt_exp_smul_const (𝕂 := 𝕂) Z 0
+  have h := ((hexp X).mul_const P).mul (hexp Y)
+  simp only [zero_smul, NormedSpace.exp_zero, Matrix.mul_one, Matrix.one_mul] at h
+  exact h
+
+/-- The derivative at zero of the congruence `t ↦ (e^{tX})ᴴ P e^{tX}` is `XᴴP + PX`. -/
+theorem hasDerivAt_star_exp_mul_mul_exp (X P : Matrix n n ℂ) :
+    HasDerivAt (fun t : ℝ ↦ star (NormedSpace.exp (t • X)) * P * NormedSpace.exp (t • X))
+      (Xᴴ * P + P * X) 0 := by
+  simpa only [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, conjTranspose_smul,
+    star_trivial] using hasDerivAt_exp_mul_mul_exp (𝕂 := ℝ) Xᴴ P X
 
 /-- If `0 ≤ h`, then `‖hO - Oh‖ ≤ ‖h‖ ‖O‖` for every `O`: the matrix `h - ‖h‖/2` has norm at
 most `‖h‖/2`. AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`,

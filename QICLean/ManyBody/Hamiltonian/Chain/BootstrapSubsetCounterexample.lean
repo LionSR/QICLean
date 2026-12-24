@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Entropy.Surprisal.MarginalTails
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Sites.RegionState
@@ -105,20 +106,10 @@ private theorem bellUnitary_conj_siteBasisPenalty :
   rw [hpen, mul_sub, sub_mul, Matrix.mul_one, bellUnitary_mul_conjTranspose, mul_vecMulVec,
     vecMulVec_mul, bellUnitary_mulVec_single_zero, hrow, bellPairPenalty]
 
-private theorem norm_toEuclideanLin_unitary {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {U : Matrix ι ι ℂ} (hU : U ∈ unitaryGroup ι ℂ) (v : EuclideanSpace ℂ ι) :
-    ‖toEuclideanLin U v‖ = ‖v‖ := by
-  have hsq : ‖toEuclideanLin U v‖ ^ 2 = ‖v‖ ^ 2 := by
-    rw [norm_sq_eq_re_inner (𝕜 := ℂ), norm_sq_eq_re_inner (𝕜 := ℂ),
-      EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_eq_star_dotProduct,
-      dotProduct_comm _ (star (WithLp.ofLp (toEuclideanLin U v))),
-      dotProduct_comm _ (star (WithLp.ofLp v)), toLpLin_apply, star_mulVec, ← dotProduct_mulVec,
-      mulVec_mulVec, ← star_eq_conjTranspose, mem_unitaryGroup_iff'.mp hU, one_mulVec]
-  nlinarith [norm_nonneg (toEuclideanLin U v), norm_nonneg v]
-
 /-- The Bell state `|Φ⁺⟩` is a unit vector. -/
 theorem norm_bellPair : ‖bellPair‖ = 1 := by
-  have h := norm_toEuclideanLin_unitary bellUnitary_mem_unitaryGroup
+  have h := Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self
+    (mem_unitaryGroup_iff'.mp bellUnitary_mem_unitaryGroup)
     (EuclideanSpace.single (0 : Fin 2 → Fin 2) (1 : ℂ))
   have heq : toEuclideanLin bellUnitary (EuclideanSpace.single (0 : Fin 2 → Fin 2) (1 : ℂ)) =
       bellPair := WithLp.ofLp_injective 2 bellUnitary_mulVec_single_zero
@@ -300,7 +291,8 @@ private theorem toEuclideanLin_bellProductUnitary_single (m : ℕ) :
 
 /-- The `m`-fold Bell-pair state `|ψ_m⟩` is a unit vector. -/
 theorem norm_bellDimerState (m : ℕ) : ‖bellDimerState m‖ = 1 := by
-  have h := norm_toEuclideanLin_unitary (bellProductUnitary_mem_unitaryGroup m)
+  have h := Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self
+    (mem_unitaryGroup_iff'.mp (bellProductUnitary_mem_unitaryGroup m))
     (EuclideanSpace.single (0 : Fin m → Fin 2 → Fin 2) (1 : ℂ))
   rw [toEuclideanLin_bellProductUnitary_single, LinearIsometryEquiv.norm_map] at h
   simpa using h

@@ -295,9 +295,7 @@ private theorem signedPauli_transpose (i : Fin 4) : (signedPauli i)ᵀ = signedP
 
 private theorem bell_slice (a b : Fin 2) :
     bipartiteSlice (omegaProj 2) a b = single a b (2⁻¹ : ℂ) := by
-  rw [MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (by norm_num)]
-  norm_num
+  simp [bipartiteSlice_omegaProj, smul_single]
 
 private abbrev Joint := Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ
 

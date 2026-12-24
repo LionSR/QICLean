@@ -26,8 +26,7 @@ circuits built from a local circuit by the operations of the syntax.
   (`Word.partyOp_coarsen_apply_of_forall_ne`), and on a region of blocks it is the region
   operation of the preimage (`Word.regionOp_coarsen`).
 * Restriction and cells: the party operations of a restricted word are those of the word
-  (`Word.partyOp_restrict`); a local word on the parties of a cell, run inside all parties, has
-  the party operations of the word on the cell and the identity elsewhere (`Word.partyOp_onCell`).
+  (`Word.partyOp_restrict`).
 * A local circuit acts at a party that none of its operations names as the identification of
   the two equal bases (`PartyCircuit.partyOp_of_notMem_parties`); the parties of a coarsened word
   lie in the image of the parties of the word (`Word.parties_coarsen_subset`). Equality fails:
@@ -46,8 +45,8 @@ along the identification of the two (`Word.op_coarsen_frame`).
 * `QuantumCircuit.Party.PartyCircuit.partyOp_frame`, `regionOp_frame`, `isLocal_frame`.
 * `QuantumCircuit.Party.PartyCircuit.partyOp_of_notMem_parties`.
 * `QuantumCircuit.Party.Word.partyOp_coarsen`, `partyOp_coarsen_of_fiber`,
-  `partyOp_coarsen_apply_of_forall_ne`, `regionOp_coarsen`, `isLocal_coarsen`,
-  `parties_coarsen_subset`, `op_coarsen_frame`, `partyOp_onCell`.
+  `partyOp_coarsen_apply_of_forall_ne`, `regionOp_coarsen`,
+  `parties_coarsen_subset`, `op_coarsen_frame`.
 * `QuantumCircuit.Party.Word.partyOp_restrict`, `isLocal_restrict`, `op_apply_of_isEmpty`.
 
 ## References
@@ -222,16 +221,6 @@ namespace Word
 
 variable [Fintype P] {Q : Type} [DecidableEq Q] (f : P → Q)
 
-/-- **A coarsened local word is local.** -/
-theorem isLocal_coarsen : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] →
-    {w : Word X Y} → PartyCircuit.IsLocal w → PartyCircuit.IsLocal (coarsen f w)
-  | _, _, _, _, .done _, _ => trivial
-  | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ _, hw => hw.elim
-  | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => trivial
-  | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => trivial
-  | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, hw =>
-    ⟨isLocal_coarsen hw.1, isLocal_coarsen hw.2⟩
-
 /-- **The party operation at a block of a coarsened local word is the region operation of the
 word on the block.** The basis of the block `b` is the configurations of `f⁻¹{b}`. Source:
 `04-compression.tex`, lines 233–251 and 409–417. -/
@@ -388,35 +377,6 @@ theorem op_coarsen_frame [Fintype Q] (W : P → Type) [∀ p, Fintype (W p)] [�
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.trans_apply,
     Equiv.apply_symm_apply]
 
-omit [Fintype P] in
-/-- **The party operations of a local word run on its cell**: those of the word at the parties of
-the cell, and the identification of the equal bases at the other parties. -/
-theorem partyOp_onCell (D : Finset P) {X Y : P → Type} [∀ p, Fintype (X p)]
-    [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (hY : ∀ s ∉ D, Y s = X s) (w : Word (fun s : ↥D ↦ X s) (fun s : ↥D ↦ Y s))
-    (hw : PartyCircuit.IsLocal w) (p : P) :
-    (onCell D hY w).partyOp p =
-      if h : p ∈ D then w.partyOp ⟨p, h⟩ else (Equiv.cast (hY p h)).toPEquiv.toMatrix := by
-  rw [onCell, PartyCircuit.partyOp_comp, PartyCircuit.partyOp_comp, PartyCircuit.partyOp_frame,
-    partyOp_coarsen Subtype.val w hw]
-  change (cellEquiv D X Y hY p).toPEquiv.toMatrix * (((1 : Matrix (p ∉ D → X p) _ ℂ) ⊗ₖ _) *
-    (cellEquiv D X X (fun _ _ ↦ rfl) p).symm.toPEquiv.toMatrix) = _
-  rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
-  ext y x
-  simp only [submatrix_apply, id, Equiv.symm_symm, kroneckerMap_apply, Matrix.one_apply,
-    PartyCircuit.regionOp, piKronecker_apply]
-  by_cases hp : p ∈ D
-  · have hk : (⟨p, hp⟩ : ↥D) ∈ blockPreimage (Subtype.val : ↥D → P) {p} := by simp
-    have hsingle (k : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) : k = ⟨⟨p, hp⟩, hk⟩ :=
-      Subtype.ext (Subtype.ext ((mem_blockPreimage_singleton Subtype.val).mp k.property))
-    rw [dite_eq_left hp, ite_eq_left (funext fun h ↦ (h hp).elim), one_mul,
-      Fintype.prod_eq_single _ fun k hk' ↦ absurd (hsingle k) hk']
-    rfl
-  · rw [dite_eq_right hp, Finset.prod_eq_one
-      fun (k : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) _ ↦
-        (hp ((mem_blockPreimage_singleton Subtype.val).mp k.property ▸
-          k.val.property)).elim, mul_one]
-    simp [cellEquiv, PEquiv.toMatrix_apply, funext_iff, hp, eq_comm]
 end Word
 
 /-! ### Restricted words and words on no parties -/
