@@ -454,16 +454,33 @@ def IsUnitaryDilation (D : Finset S) (B T : ℕ)
 
 variable {Γ}
 
-/-- A composition of dilated maps is dilated, with the sum of the depths: the environments of
-the second map are prepared at the start and carried through the first circuit, and those of
-the first are carried through the second. -/
-theorem IsUnitaryDilation.comp {D : Finset S} {B T₁ T₂ : ℕ}
-    {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-    {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h₁ : IsUnitaryDilation Γ D B T₁ Φ₁) (h₂ : IsUnitaryDilation Γ D B T₂ Φ₂) :
-    IsUnitaryDilation Γ D B (T₁ + T₂) (Φ₂ ∘ₗ Φ₁) := by
-  obtain ⟨E₁, F₁, _, _, _, _, e₁, c₁, hD₁, hB₁, hu₁, hb₁, hd₁, rfl⟩ := h₁
-  obtain ⟨E₂, F₂, _, _, _, _, e₂, c₂, hD₂, hB₂, hu₂, hb₂, hd₂, rfl⟩ := h₂
+/-- **Two circuits with environments, one after the other.** Unitary circuits `u₁` from `X ⊗ E₁` to
+`Y ⊗ F₁` and `u₂` from `Y ⊗ E₂` to `Z ⊗ F₂` combine into one from `X ⊗ (E₁ ⊗ E₂)` to
+`Z ⊗ (F₂ ⊗ F₁)`: the environment `E₂` is prepared at the start and carried through `u₁`, and `F₁`
+is carried through `u₂`. After the partial trace over `F₁`, the output is that of `u₂` on the
+traced output of `u₁`. -/
+theorem exists_comp_unitary_circuits {D : Finset S} {B T₁ T₂ : ℕ} {E₁ F₁ E₂ F₂ : S → Type}
+    [∀ s, Fintype (E₁ s)] [∀ s, DecidableEq (E₁ s)] [∀ s, Fintype (F₁ s)]
+    [∀ s, DecidableEq (F₁ s)] [∀ s, Fintype (E₂ s)] [∀ s, DecidableEq (E₂ s)]
+    [∀ s, Fintype (F₂ s)] [∀ s, DecidableEq (F₂ s)] (e₁ : ∀ s, E₁ s) (e₂ : ∀ s, E₂ s)
+    {u₁ : Circuit Γ KrausGate (fun s ↦ X s × E₁ s) (fun s ↦ Y s × F₁ s)}
+    {u₂ : Circuit Γ KrausGate (fun s ↦ Y s × E₂ s) (fun s ↦ Z s × F₂ s)}
+    (hD₁ : ∀ s ∉ D, Subsingleton (E₁ s) ∧ Subsingleton (F₁ s))
+    (hD₂ : ∀ s ∉ D, Subsingleton (E₂ s) ∧ Subsingleton (F₂ s))
+    (hB₁ : u₁.IsDimBounded Dᶜ B) (hB₂ : u₂.IsDimBounded Dᶜ B)
+    (hu₁ : u₁.Forall KrausGate.ev KrausFamily.IsUnitary)
+    (hu₂ : u₂.Forall KrausGate.ev KrausFamily.IsUnitary)
+    (hb₁ : u₁.IsUnbranched) (hb₂ : u₂.IsUnbranched) (hd₁ : u₁.depth ≤ T₁) (hd₂ : u₂.depth ≤ T₂) :
+    ∃ u : Circuit Γ KrausGate (fun s ↦ X s × (E₁ s × E₂ s)) (fun s ↦ Z s × (F₂ s × F₁ s)),
+      (∀ s ∉ D, Subsingleton (E₁ s × E₂ s) ∧ Subsingleton (F₂ s × F₁ s)) ∧
+      u.IsDimBounded Dᶜ B ∧ u.Forall KrausGate.ev KrausFamily.IsUnitary ∧ u.IsUnbranched ∧
+      u.depth ≤ T₁ + T₂ ∧ ∀ ρ, ∃ M,
+        u.map KrausGate.ev ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ) =
+          (relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).map KrausGate.ev M ∧
+        (traceCircuit Γ (fun s ↦ Z s × F₂ s) F₁).map KrausGate.ev M =
+          u₂.map KrausGate.ev ((prepareCircuit Γ e₂).map KrausGate.ev
+            ((traceCircuit Γ Y F₁).map KrausGate.ev
+              (u₁.map KrausGate.ev ((prepareCircuit Γ e₁).map KrausGate.ev ρ)))) := by
   have i₁ := (Circuit.nonempty_unique_index KrausGate.ev (hu₁.mono fun _ h ↦ h.1)).some.default
   have i₂ := (Circuit.nonempty_unique_index KrausGate.ev (hu₂.mono fun _ h ↦ h.1)).some.default
   have hE₂ : ∀ s ∈ Dᶜ, Nat.card (E₂ s) = 1 := fun s hs ↦
@@ -476,10 +493,10 @@ theorem IsUnitaryDilation.comp {D : Finset S} {B T₁ T₂ : ℕ}
   let R₁ := relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (E₁ s) (E₂ s)).symm
   let R₂ := relabelCircuit Γ fun s ↦ swapTailEquiv (Y s) (F₁ s) (E₂ s)
   let R₃ := relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)
-  refine ⟨fun s ↦ E₁ s × E₂ s, fun s ↦ F₂ s × F₁ s, inferInstance, inferInstance, inferInstance,
-    inferInstance, fun s ↦ (e₁ s, e₂ s),
-    R₁.comp ((c₁.tensorRight E₂).comp (R₂.comp ((c₂.tensorRight F₁).comp R₃))), fun s hs ↦ ?_,
-    ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨R₁.comp ((u₁.tensorRight E₂).comp (R₂.comp ((u₂.tensorRight F₁).comp R₃))),
+    fun s hs ↦ ?_, ?_, ?_, ?_, ?_, fun ρ ↦ ⟨(u₂.tensorRight F₁).map KrausGate.ev
+      (R₂.map KrausGate.ev ((u₁.tensorRight E₂).map KrausGate.ev (R₁.map KrausGate.ev
+        ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ)))), ?_, ?_⟩⟩
   · obtain ⟨_, _⟩ := hD₁ s hs
     obtain ⟨_, _⟩ := hD₂ s hs
     exact ⟨inferInstance, inferInstance⟩
@@ -506,10 +523,27 @@ theorem IsUnitaryDilation.comp {D : Finset S} {B T₁ T₂ : ℕ}
     refine (Circuit.depth_comp _ _).trans ?_
     rw [depth_relabelCircuit, add_zero]
     exact (Circuit.depth_tensorRight _ _).trans_le hd₂
-  · refine LinearMap.ext fun ρ ↦ ?_
-    simp only [LinearMap.comp_apply, Circuit.map_comp, R₁, R₂, R₃]
-    rw [map_relabel_prepare, Circuit.map_tensorRight, map_trace_relabel,
-      map_traceCircuit_map_tensorRight, map_trace_relabel_prepare]
+  · simp only [Circuit.map_comp, LinearMap.comp_apply, R₃]
+  · rw [map_traceCircuit_map_tensorRight]
+    dsimp only [R₁, R₂]
+    rw [map_relabel_prepare, Circuit.map_tensorRight, map_trace_relabel_prepare]
+
+/-- A composition of dilated maps is dilated, with the sum of the depths: their circuits
+combine by `exists_comp_unitary_circuits`. -/
+theorem IsUnitaryDilation.comp {D : Finset S} {B T₁ T₂ : ℕ}
+    {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
+    {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h₁ : IsUnitaryDilation Γ D B T₁ Φ₁) (h₂ : IsUnitaryDilation Γ D B T₂ Φ₂) :
+    IsUnitaryDilation Γ D B (T₁ + T₂) (Φ₂ ∘ₗ Φ₁) := by
+  obtain ⟨E₁, F₁, _, _, _, _, e₁, c₁, hD₁, hB₁, hu₁, hb₁, hd₁, rfl⟩ := h₁
+  obtain ⟨E₂, F₂, _, _, _, _, e₂, c₂, hD₂, hB₂, hu₂, hb₂, hd₂, rfl⟩ := h₂
+  obtain ⟨u, hD, hB, hu, hb, hd, hmap⟩ :=
+    exists_comp_unitary_circuits e₁ e₂ hD₁ hD₂ hB₁ hB₂ hu₁ hu₂ hb₁ hb₂ hd₁ hd₂
+  refine ⟨fun s ↦ E₁ s × E₂ s, fun s ↦ F₂ s × F₁ s, inferInstance, inferInstance, inferInstance,
+    inferInstance, fun s ↦ (e₁ s, e₂ s), u, hD, hB, hu, hb, hd, LinearMap.ext fun ρ ↦ ?_⟩
+  obtain ⟨M, hM, hM'⟩ := hmap ρ
+  simp only [LinearMap.comp_apply]
+  rw [hM, map_trace_relabel, hM']
 
 omit [Fintype S] [DecidableEq S] in
 /-- The local form of a unitary dilation: the partial trace over the environment of the

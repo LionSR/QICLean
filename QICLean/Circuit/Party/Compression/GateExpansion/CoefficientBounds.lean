@@ -90,37 +90,6 @@ section Rules
 
 variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
 
-/-- The empty circuit satisfies every termwise bound. -/
-@[simp] theorem isTermwiseBounded_done (r : ℕ) (C : ℝ) :
-    IsTermwiseBounded r C (PartyCircuit.done X : EffectCircuit X X) ↔ True :=
-  Iff.rfl
-
-/-- The termwise bound of one gate: every monomial has few pair effects and a small
-coefficient. -/
-@[simp] theorem isTermwiseBounded_gate (r : ℕ) (C : ℝ) (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y) :
-    IsTermwiseBounded r C (PartyCircuit.gate D hY g : EffectCircuit X Y) ↔
-      ∀ t ∈ g.terms, t.2.effectCount ≤ r ∧ ‖t.1‖ ≤ C :=
-  Iff.rfl
-
-/-- A local operation satisfies every termwise bound. -/
-@[simp] theorem isTermwiseBounded_localOp (r : ℕ) (C : ℝ) (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (A : Matrix (Y p) (X p) ℂ) :
-    IsTermwiseBounded r C (PartyCircuit.localOp p hY A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- Local operations at every party satisfy every termwise bound. -/
-@[simp] theorem isTermwiseBounded_localOps (r : ℕ) (C : ℝ) (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    IsTermwiseBounded r C (PartyCircuit.localOps A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- A composition satisfies a termwise bound when both parts do. -/
-@[simp] theorem isTermwiseBounded_comp (r : ℕ) (C : ℝ) (c : EffectCircuit X Y)
-    (c' : EffectCircuit Y Z) :
-    IsTermwiseBounded r C (PartyCircuit.comp c c') ↔
-      IsTermwiseBounded r C c ∧ IsTermwiseBounded r C c' :=
-  Iff.rfl
-
 end Rules
 
 /-- A larger coefficient bound bounds the coefficients as well. Source: Theorem 5.2,
@@ -198,19 +167,6 @@ def IsTermwiseBounded (r : ℕ) (C : ℝ) (w : OriginalCircuit X Y) : Prop :=
 section Rules
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-/-- A composition satisfies a termwise bound when both parts do. -/
-@[simp] theorem isTermwiseBounded_comp (r : ℕ) (C : ℝ) (w : OriginalCircuit X Y)
-    (w' : OriginalCircuit Y Z) :
-    (w.comp w').IsTermwiseBounded r C ↔ w.IsTermwiseBounded r C ∧ w'.IsTermwiseBounded r C :=
-  Iff.rfl
-
-/-- The termwise bound of one original gate. -/
-@[simp] theorem isTermwiseBounded_gate (r : ℕ) (C : ℝ) (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : OriginalGate D X Y) :
-    (gate D hY g).IsTermwiseBounded r C ↔
-      ∀ t ∈ g.toWeightedGate.terms, t.2.effectCount ≤ r ∧ ‖t.1‖ ≤ C :=
-  Iff.rfl
 
 end Rules
 

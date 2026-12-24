@@ -517,49 +517,26 @@ theorem trace_twoCopyFlagProj_sandwich_flaggedHalf
           (1 / 2 : ℂ) * σ.trace := by
         simp only [← Finset.mul_sum, Matrix.trace, Matrix.diag, Fintype.sum_prod_type]
       rw [hsum, hσ, mul_one]
-  simp only [Matrix.trace, Matrix.diag, twoCopyFlagProj]
-  have hdiag : ∀ p : (Fin 2 → A ⊕ C) × (Fin 2 → B ⊕ D),
-      ((Matrix.diagonal (fun f : Fin 2 → A ⊕ C ↦
-            if (f 0).isRight = b.1 ∧ (f 1).isRight = b.2 then (1 : ℂ) else 0) ⊗ₖ
-          Matrix.diagonal (fun g : Fin 2 → B ⊕ D ↦
-            if (g 0).isRight = b.1 ∧ (g 1).isRight = b.2 then (1 : ℂ) else 0)) *
-          bipartiteCopies 2 (flaggedHalf ρ σ) *
-        (Matrix.diagonal (fun f : Fin 2 → A ⊕ C ↦
-            if (f 0).isRight = b.1 ∧ (f 1).isRight = b.2 then (1 : ℂ) else 0) ⊗ₖ
-          Matrix.diagonal (fun g : Fin 2 → B ⊕ D ↦
-            if (g 0).isRight = b.1 ∧ (g 1).isRight = b.2 then (1 : ℂ) else 0))ᴴ) p p =
-      (if (p.1 0).isRight = b.1 ∧ (p.2 0).isRight = b.1 then
-          flaggedHalf ρ σ (p.1 0, p.2 0) (p.1 0, p.2 0) else 0) *
-        (if (p.1 1).isRight = b.2 ∧ (p.2 1).isRight = b.2 then
-          flaggedHalf ρ σ (p.1 1, p.2 1) (p.1 1, p.2 1) else 0) := by
-    intro ⟨fA, fB⟩
-    rw [Matrix.diagonal_kronecker_sandwich_apply, bipartiteCopies_apply, Fin.prod_univ_two]
-    by_cases hA0 : (fA 0).isRight = b.1 <;> by_cases hA1 : (fA 1).isRight = b.2 <;>
-      by_cases hB0 : (fB 0).isRight = b.1 <;> by_cases hB1 : (fB 1).isRight = b.2 <;>
+  have hentry (p : Fin 2 → (A ⊕ C) × (B ⊕ D)) :
+      ((twoCopyFlagProj A C b ⊗ₖ twoCopyFlagProj B D b) * bipartiteCopies 2 (flaggedHalf ρ σ) *
+        (twoCopyFlagProj A C b ⊗ₖ twoCopyFlagProj B D b)ᴴ) (fun i ↦ (p i).1, fun i ↦ (p i).2)
+          (fun i ↦ (p i).1, fun i ↦ (p i).2) =
+      ∏ i, if (p i).1.isRight = ![b.1, b.2] i ∧ (p i).2.isRight = ![b.1, b.2] i then
+        flaggedHalf ρ σ (p i) (p i) else 0 := by
+    rw [twoCopyFlagProj, twoCopyFlagProj, Matrix.diagonal_kronecker_sandwich_apply,
+      bipartiteCopies_apply]
+    simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+    by_cases hA0 : (p 0).1.isRight = b.1 <;> by_cases hA1 : (p 1).1.isRight = b.2 <;>
+      by_cases hB0 : (p 0).2.isRight = b.1 <;> by_cases hB1 : (p 1).2.isRight = b.2 <;>
       simp [hA0, hA1, hB0, hB1]
-  simp_rw [hdiag]
-  let e : ((Fin 2 → A ⊕ C) × (Fin 2 → B ⊕ D)) ≃ ((A ⊕ C) × (B ⊕ D)) × ((A ⊕ C) × (B ⊕ D)) :=
-    { toFun := fun p ↦ ((p.1 0, p.2 0), (p.1 1, p.2 1))
-      invFun := fun r ↦ (![r.1.1, r.2.1], ![r.1.2, r.2.2])
-      left_inv := fun ⟨f, g⟩ ↦ by ext i <;> fin_cases i <;> rfl
-      right_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ↦ rfl }
-  rw [← e.symm.sum_comp, Fintype.sum_prod_type]
-  have hprod :
-      (∑ x : (A ⊕ C) × (B ⊕ D), ∑ y : (A ⊕ C) × (B ⊕ D),
-        (if ((e.symm (x, y)).1 0).isRight = b.1 ∧ ((e.symm (x, y)).2 0).isRight = b.1 then
-          flaggedHalf ρ σ ((e.symm (x, y)).1 0, (e.symm (x, y)).2 0)
-            ((e.symm (x, y)).1 0, (e.symm (x, y)).2 0) else 0) *
-        (if ((e.symm (x, y)).1 1).isRight = b.2 ∧ ((e.symm (x, y)).2 1).isRight = b.2 then
-          flaggedHalf ρ σ ((e.symm (x, y)).1 1, (e.symm (x, y)).2 1)
-            ((e.symm (x, y)).1 1, (e.symm (x, y)).2 1) else 0)) =
-      (∑ x : (A ⊕ C) × (B ⊕ D),
-        if x.1.isRight = b.1 ∧ x.2.isRight = b.1 then flaggedHalf ρ σ x x else 0) *
-      (∑ y : (A ⊕ C) × (B ⊕ D),
-        if y.1.isRight = b.2 ∧ y.2.isRight = b.2 then flaggedHalf ρ σ y y else 0) := by
-    rw [Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
-    simp [e]
-  rw [hprod, hsingle b.1, hsingle b.2]
+  rw [Matrix.trace, ← (Equiv.arrowProdEquivProdArrow (Fin 2) (fun _ ↦ A ⊕ C)
+    (fun _ ↦ B ⊕ D)).sum_comp]
+  have hprod := Finset.prod_univ_sum (fun _ : Fin 2 ↦ (Finset.univ : Finset ((A ⊕ C) × (B ⊕ D))))
+    fun i r ↦ if r.1.isRight = ![b.1, b.2] i ∧ r.2.isRight = ![b.1, b.2] i then
+      flaggedHalf ρ σ r r else 0
+  rw [Fintype.piFinset_univ] at hprod
+  refine ((Finset.sum_congr rfl fun p _ ↦ hentry p).trans hprod.symm).trans ?_
+  simp only [hsingle]
   norm_num
 
 /-- **Exact action of the heralded two-copy flag-01 LOCC circuit on `flaggedHalf ρ σ`.**
@@ -615,26 +592,14 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
       (flag01_complement_mul_proj_eq_zero none) (flag01_complement_mul_proj_eq_zero none)
       hmul_none hmul_none _).trans ?_
     ext ⟨oA, oB⟩ ⟨oA', oB'⟩
-    cases oA with
-    | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply]
-    | some pA =>
-      cases oB with
-      | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-          Matrix.kroneckerMap_apply]
-      | some pB =>
-        cases oA' with
-        | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-            Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply]
-        | some qA =>
-          cases oB' with
-          | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply]
-          | some qB =>
-            have h := congrFun (congrFun (flag01ExtractMat_sandwich_flaggedHalf ρ σ)
-              (pA, pB)) (qA, qB)
-            simpa [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.smul_apply] using h
+    rcases oA with _ | pA <;> rcases oB with _ | pB <;> rcases oA' with _ | qA <;>
+      rcases oB' with _ | qB
+    case some.some.some.some =>
+      have h := congrFun (congrFun (flag01ExtractMat_sandwich_flaggedHalf ρ σ) (pA, pB)) (qA, qB)
+      simpa [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
+        Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.smul_apply] using h
+    all_goals simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
+      Matrix.kroneckerMap_apply]
   have hsum_eval :
       ∀ (bA bB : Bool × Bool),
         ((next (bA, bB)).toSeparableOperation KrausGate.ev).map
@@ -670,19 +635,7 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
           (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
         else (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1
       else 0) = _
-  have hdiag_sum :
-      (∑ bA : Bool × Bool, ∑ bB : Bool × Bool,
-        if bA = bB then
-          if bA = (false, true) then
-            (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
-          else (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1
-        else 0) =
-      ∑ b : Bool × Bool,
-        if b = (false, true) then
-          (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
-        else (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1 := by
-    refine Finset.sum_congr rfl fun b _ ↦ by simp
-  rw [hdiag_sum, Fintype.sum_prod_type]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool, Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
     and_self, and_false, false_and, ↓reduceIte]
   ext p q
