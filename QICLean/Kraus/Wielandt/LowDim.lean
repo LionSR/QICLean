@@ -117,6 +117,26 @@ theorem exists_nonzero_eigenvector_mem_wordSpan_one_fin_two [Fintype ι]
   rw [wordSpan_one]
   exact Submodule.subset_span ⟨i, rfl⟩
 
+/-- A trace-preserving Kraus family on `M₃(ℂ)` cannot have a square-zero
+one-step span.  This eliminates the square-zero branch of the
+three-dimensional nilpotent-subspace classification. -/
+theorem exists_mem_wordSpan_one_sq_ne_zero_fin_three [Fintype ι]
+    (K : ι → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) :
+    ∃ M : Matrix (Fin 3) (Fin 3) ℂ, M ∈ wordSpan K 1 ∧ M ^ 2 ≠ 0 := by
+  by_contra h
+  push Not at h
+  have hsq : ∀ M ∈ wordSpan K 1, M ^ 2 = 0 := by
+    intro M hM
+    exact h M hM
+  obtain ⟨v, hv, hcommon⟩ :=
+    QICLean.exists_common_ker_of_forall_sq_eq_zero (wordSpan K 1) hsq
+  apply hv
+  apply eq_zero_of_isTP_of_forall_mulVec_eq_zero K hTP
+  intro i
+  apply hcommon (K i)
+  rw [wordSpan_one]
+  exact Submodule.subset_span ⟨i, rfl⟩
+
 /-- **A nilpotent one-step span obstructs primitivity in dimension three.** If every member of
 the one-step span of a trace-preserving Kraus family on `M₃(ℂ)` is nilpotent, then the span is
 graded, `K P₀ = P₁ K` with `P₀ + P₁ = 1`, and `P₀ - P₁` is an eigenvector of the trace adjoint
