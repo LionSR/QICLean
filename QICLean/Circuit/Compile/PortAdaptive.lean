@@ -78,19 +78,39 @@ private theorem placeSingleSite_mul_basisInclusion_eq_zero {S : Type} [Fintype S
   ext y' x; rw [piKronecker_apply, Matrix.zero_apply]
   exact Finset.prod_eq_zero (Finset.mem_univ s₀) (by simp [hK])
 
-private theorem reindex_mul_basisInclusion {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (e : α ≃ β) (A : Matrix α α ℂ) :
-    reindex e e A * basisInclusion e.toEmbedding = basisInclusion e.toEmbedding * A := by
-  ext b a
-  rw [Matrix.mul_apply, Matrix.mul_apply, Finset.sum_eq_single (e a),
-    Finset.sum_eq_single (e.symm b)]
-  · simp [reindex_apply, basisInclusion, Matrix.one_apply]
-  · intro x _ hx; rw [basisInclusion, submatrix_apply, id_eq, Matrix.one_apply,
-    Equiv.coe_toEmbedding,
-      ite_eq_right fun h ↦ hx (e.symm_apply_eq.mpr h).symm, zero_mul]
-  · exact fun h ↦ (h (Finset.mem_univ _)).elim
-  · intro y _ hy; simp [basisInclusion, hy]
-  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+/-- On encoded inputs, an encoded instrument at one site followed by outcome-dependent maps is the
+instrument before the encoding: the outcomes outside the code do not occur. -/
+theorem sum_comp_encode_comp_map_encodeCircuit {S : Type} [Fintype S] [DecidableEq S]
+    {Γ : Geometry S} {X X' : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (X' s)] [∀ s, DecidableEq (X' s)] {A : Type*} [AddCommMonoid A] [Module ℂ A]
+    (e : ∀ s, X s ↪ X' s) (s₀ : S) (M : KrausFamily (X s₀) (X s₀)) (y₀ : X' s₀)
+    (Φ : (M.encode (e s₀) (e s₀) y₀).Index → Matrix (Config X') (Config X') ℂ →ₗ[ℂ] A) :
+    (∑ q, Φ q ∘ₗ singleKrausMap (placeSingleSite s₀ ((M.encode (e s₀) (e s₀) y₀).op q))) ∘ₗ
+        (encodeCircuit Γ e).map KrausGate.ev =
+      ∑ m, Φ (Sum.inl m) ∘ₗ (encodeCircuit Γ e).map KrausGate.ev ∘ₗ
+        singleKrausMap (placeSingleSite s₀ (M.op m)) := by
+  ext1 ρ
+  let J := basisInclusion (Function.Embedding.piCongrRight e)
+  have hsand (P : Matrix (Config X') (Config X') ℂ) :
+      P * (J * ρ * Jᴴ) * Pᴴ = (P * J) * ρ * (P * J)ᴴ := by
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+  simp only [LinearMap.comp_apply, LinearMap.sum_apply, singleKrausMap_apply, map_encodeCircuit]
+  refine (Fintype.sum_sum_type _).trans ?_
+  rw [Finset.sum_eq_zero (s := (Finset.univ : Finset (X' s₀))), add_zero]
+  · refine Finset.sum_congr rfl fun m _ ↦ congrArg (Φ (Sum.inl m)) ((hsand _).trans ?_)
+    rw [placeSingleSite_mul_basisInclusion e s₀ (M.op m) _ (M.encode_op_inl_mul _ _ _ m)]
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+  · intro b _
+    rw [hsand, placeSingleSite_mul_basisInclusion_eq_zero e s₀ _ (M.encode_op_inr_mul _ _ _ b)]
+    simp
+
+/-- Conjugation by a relabelled matrix on relabelled matrices. -/
+private theorem singleKrausMap_reindex_comp {α β : Type*} [Fintype α] [Fintype β] (e : α ≃ β)
+    (K : Matrix α α ℂ) :
+    singleKrausMap (reindex e e K) ∘ₗ (reindexLinearEquiv ℂ ℂ e e).toLinearMap =
+      (reindexLinearEquiv ℂ ℂ e e).toLinearMap ∘ₗ singleKrausMap K := by
+  ext1 ρ
+  simp [singleKrausMap_apply, reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
 
 private theorem krausFamily_op_cast {α β : Type} (F G : KrausFamily α β) (h : F = G) (i : F.Index) :
     F.op i = G.op (Equiv.cast (congrArg KrausFamily.Index h) i) := by subst h; rfl
@@ -749,7 +769,6 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
     have : Nonempty (X s₀) := (Nat.card_pos_iff.mp (hX s₀).1).1
     obtain ⟨m₀⟩ := hM.nonempty_index
     let eqv := blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)
-    let emb := (Function.Embedding.piCongrRight a).trans eqv.toEmbedding
     let y₀ := a s₀ (Classical.arbitrary (X s₀))
     let M' := M.encode (a s₀) (a s₀) y₀
     choose Ψ' hΨ' hmΨ' using fun m ↦ ih m a b
@@ -757,43 +776,13 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
     refine ⟨∑ q, Ψ_ext q ∘ₗ singleKrausMap (reindex eqv eqv (placeSingleSite s₀ (M'.op q))),
       .measure s₀ hs₀ M' (hM.encode (a s₀) (a s₀) y₀) Ψ_ext
         (fun q ↦ Sum.casesOn q hΨ' fun _ ↦ hΨ' m₀), LinearMap.ext fun ρ ↦ ?_⟩
-    simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum, AlgEquiv.toLinearMap_apply]
-    change (∑ q : M.Index ⊕ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s₀, _) = _
-    rw [Fintype.sum_sum_type]
-    have hinr : (∑ z, Ψ_ext (Sum.inr z) (singleKrausMap
-        (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inr z))))
-        ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)))) =
-        0 := Finset.sum_eq_zero fun z _ ↦ by
-      have hzero : reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inr z))) *
-          ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)) =
-          0 := by
-        rw [reindex_map_encodeCircuit, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-          ← basisInclusion_mul_basisInclusion, ← Matrix.mul_assoc, reindex_mul_basisInclusion eqv,
-          Matrix.mul_assoc (basisInclusion _),
-          placeSingleSite_mul_basisInclusion_eq_zero a s₀ _
-            (M.encode_op_inr_mul (a s₀) (a s₀) y₀ z),
-          Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_mul]
-      rw [singleKrausMap_apply, hzero, Matrix.zero_mul, map_zero]
-    rw [hinr, add_zero]; refine Finset.sum_congr rfl fun m _ ↦ ?_
-    have hint : singleKrausMap (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))))
-        ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)) =
-        (reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev
-          (singleKrausMap (placeSingleSite s₀ (M.op m)) ρ)) := by
-      rw [singleKrausMap_apply, singleKrausMap_apply, reindex_map_encodeCircuit,
-        reindex_map_encodeCircuit]
-      have hK : reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb =
-          basisInclusion emb * placeSingleSite s₀ (M.op m) := by
-        rw [← basisInclusion_mul_basisInclusion, ← Matrix.mul_assoc, reindex_mul_basisInclusion eqv,
-          Matrix.mul_assoc (basisInclusion _),
-          placeSingleSite_mul_basisInclusion a s₀ (M.op m) _
-            (M.encode_op_inl_mul (a s₀) (a s₀) y₀ m), ← Matrix.mul_assoc]
-      calc _ = (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb) * ρ *
-            (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb)ᴴ := by
-            simp only [conjTranspose_mul, Matrix.mul_assoc]; rfl
-        _ = _ := by rw [hK]; simp only [conjTranspose_mul, Matrix.mul_assoc]; rfl
-    change Ψ' m (singleKrausMap _ _) = _; rw [hint]
-    simpa [LinearMap.comp_apply] using LinearMap.congr_fun (hmΨ' m)
-      (singleKrausMap (placeSingleSite s₀ (M.op m)) ρ)
+    have hsum := LinearMap.congr_fun (sum_comp_encode_comp_map_encodeCircuit
+      (Γ := Geometry.ring N) a s₀ M y₀
+      fun q ↦ Ψ_ext q ∘ₗ (reindexLinearEquiv ℂ ℂ eqv eqv).toLinearMap) ρ
+    simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum] at hsum ⊢
+    refine (Finset.sum_congr rfl fun q _ ↦ congrArg (Ψ_ext q) (LinearMap.congr_fun
+      (singleKrausMap_reindex_comp eqv _) _)).trans (hsum.trans ?_)
+    exact Finset.sum_congr rfl fun m _ ↦ LinearMap.congr_fun (hmΨ' m) _
 
 /-- **Compiling one bounded `QCcc` block to `portRing`.** -/
 theorem IsBoundedQCccBlock.exists_portRing_of_code {B T : ℕ} (hN : 2 ≤ N) (hB : B ≤ d ^ k)

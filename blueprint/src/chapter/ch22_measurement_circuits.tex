@@ -1199,8 +1199,7 @@ $N$ in asymptotic phase equivalence.
 \begin{lemma}[Uniform-rank normal form, local Bell teleportation, and site-concentrated wire encodings]
     \label{lem:qccc_normal_form_and_teleport}
     \lean{QuantumCircuit.IsUnitaryDilation.comp_isQCccBlock,
-        QuantumCircuit.decOp, QuantumCircuit.decFamily,
-        QuantumCircuit.decFamily_isTP, QuantumCircuit.decFamily_map_embed,
+        QuantumCircuit.sum_comp_encode_comp_map_encodeCircuit,
         QuantumCircuit.IsUniformNormalControl,
         QuantumCircuit.IsOrderedBoundedSequentialControl.exists_uniformNormalControl,
         QuantumCircuit.exists_square_stinespring,
@@ -1249,11 +1248,15 @@ $N$ in asymptotic phase equivalence.
     \uses{thm:qccc_port_ring, lem:qccc_sequential_locc, thm:protocols_port_code}
     For~(1), composing the two unitary dilations on disjoint auxiliary environment copies and
     combining them with the trailing sequential site local-operations subcircuit yields a single
-    depth-$(T_1+T_2)$ block. For~(2), given an injection $e\colon\alpha\hookrightarrow\beta$ with
-    basepoint $a_0\in\alpha$, projecting $\beta\setminus e(\alpha)$ onto $a_0$ defines a
-    trace-preserving left inverse to the isometric embedding; inducting on the fixed-order control
-    derivation commutes unmeasured-site channels past single-site measurements and composes
-    measured-site pre-channels with the measurement Kraus operators. Part~(3) extends the stacked
+    depth-$(T_1+T_2)$ block. For~(2), the one step is that an instrument at a site followed by
+    maps in normal form is again in normal form: the rank at the measured site is the number of
+    outcomes, and the ranks of the branches are raised to their maxima over the outcomes by adding
+    zero operators. An onsite channel applied before an instrument at $s$ is absorbed there, its
+    Kraus operators at $s$ being multiplied into those of the instrument, while its factors at the
+    other sites act afterwards; by induction it reaches the leaves. Finally, a local space embedded
+    in $\Fin{B}$ is decoded by the adjoint of the embedding together with operators sending the
+    rest of $\Fin{B}$ to a fixed basis vector, and an instrument is extended in the same way; the
+    added outcomes do not occur on encoded inputs. Part~(3) extends the stacked
     isometry of a trace-preserving Kraus family to a unitary matrix on a finite-dimensional Hilbert
     space. For $B$-dimensional Bell teleportation, setting
     $U_{\mathrm{Bell}}=C_{\mathrm{add}}(F_B\otimes I_B)$,

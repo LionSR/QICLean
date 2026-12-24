@@ -491,10 +491,10 @@ private theorem exists_siteWire_code {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ 
   have hd (p : Fin N × Fin W) (_ : p ∉ nonPortWires N W) :
       0 < Nat.card (Qudits (Fin N × Fin W) d p) ∧ Nat.card (Qudits (Fin N × Fin W) d p) ≤ d :=
     ⟨by simpa [Qudits] using NeZero.pos d, by simp [Qudits]⟩
-  let K i := decFamily (emb i) ((siteWireCellEquiv w₂ X i).symm (Classical.arbitrary _))
+  let K i := KrausFamily.decode (emb i) ((siteWireCellEquiv w₂ X i).symm (Classical.arbitrary _))
   refine ⟨_, _, wholeSiteLayer_isUnitaryDilation _ hD hX hd (fun i ↦ KrausFamily.embed (emb i))
       fun _ ↦ KrausFamily.isTP_embed _,
-    wholeSiteLayer_isUnitaryDilation _ hD hd hX K fun _ ↦ decFamily_isTP _ _,
+    wholeSiteLayer_isUnitaryDilation _ hD hd hX K fun _ ↦ KrausFamily.isTP_decode _ _,
     LinearMap.ext fun ρ ↦ ?_, ?_⟩
   · simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
     dsimp only [KrausFamily.embed]
@@ -535,7 +535,7 @@ private theorem exists_siteWire_code {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ 
           ((piKronecker A).submatrix (siteCellsEquiv _) (siteCellsEquiv _))) =
             (piKronecker A).submatrix (siteCellsEquiv _) (siteCellsEquiv _)
       rw [wholeSiteLayer_map_piKronecker, wholeSiteLayer_map_piKronecker]
-      simp only [K, decFamily_map_embed]
+      simp only [K, KrausFamily.map_decode_map_embed]
     refine LinearMap.ext fun ρ ↦ ?_
     exact LinearMap.congr_fun h (ρ.submatrix (siteCellsEquiv _).symm (siteCellsEquiv _).symm)
 

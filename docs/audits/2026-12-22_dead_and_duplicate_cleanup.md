@@ -535,6 +535,11 @@ metrics. No statement that is kept gained a hypothesis.
   are one argument for any geometry whose cells of cost `0` lie in the blocks of a grouping of the
   sites, by `Layer.exists_coarsen`. Removed: `QuantumCircuit.isTP_prodKraus`, which is
   `KrausFamily.IsTP.prodFamily`.
+- **Uniform normal form of bounded control.** An instrument followed by maps in normal form is in
+  normal form; the onsite channels, the measurements and the leaves use this one step. The decoding
+  and the extended instrument are `KrausFamily.decode` and `KrausFamily.encode`, and the outcomes
+  outside the code are dropped by `sum_comp_encode_comp_map_encodeCircuit`, for the ring and for the
+  port ring. Removed: `decOp`, `decFamily`, `decFamily_isTP`, `decFamily_map_embed`.
 
 ## Kept although unused
 
