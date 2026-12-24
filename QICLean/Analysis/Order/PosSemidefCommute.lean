@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 
 /-!
 # Products of commuting positive-semidefinite matrices

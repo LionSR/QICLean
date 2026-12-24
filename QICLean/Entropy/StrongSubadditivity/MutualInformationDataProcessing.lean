@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Entropy.MutualInformation.ProductMarginals
-public import QICLean.Entropy.Relative.TensorAdditivity
-public import QICLean.Entropy.StrongSubadditivity.Basic
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Entropy.StrongSubadditivity.Basic
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
+import QICLean.Entropy.MutualInformation.ProductMarginals
+import QICLean.Entropy.Relative.TensorAdditivity
 
 /-!
 # Data processing for bipartite mutual information

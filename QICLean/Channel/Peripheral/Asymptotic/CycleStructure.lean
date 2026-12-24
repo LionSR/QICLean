@@ -10,6 +10,9 @@ public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBl
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
 public import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
 public import QICLean.Channel.FixedPoint.DirectSum.DensityBlockMap
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 
 /-!
 # Structure of cycles

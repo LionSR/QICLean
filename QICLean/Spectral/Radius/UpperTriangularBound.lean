@@ -14,15 +14,15 @@ public import Mathlib.Data.List.OfFn
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Lean.Elab.Tactic.Omega
-public import Mathlib.Tactic.Cases
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.Cases
+import Mathlib.Tactic.Positivity
 
 /-!
 # Upper-triangular power bound — Wolf Eqs. (8.103) and (8.105)

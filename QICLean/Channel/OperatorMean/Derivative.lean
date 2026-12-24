@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorMean.NormDerivative
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Channel.OperatorMean.Defs
+import QICLean.Channel.OperatorMean.NormDerivative
+import Aesop.Main
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.OperatorMean.PathDerivative
 
 /-!
 # The exact derivative of the filtered norm

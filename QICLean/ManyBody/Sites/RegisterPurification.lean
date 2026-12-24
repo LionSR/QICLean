@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Regional marginal monotonicity and purification on a register

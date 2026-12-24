@@ -6,17 +6,19 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.Support.MatrixFamilySupportProjection
-public import QICLean.Algebra.Matrix.MatrixCongruence
 public import QICLean.Channel.Choi.RectangularChoi
-public import QICLean.Analysis.Isometry.CoisometricCompression
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Schwarz.RussoDye
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
-public import QICLean.Analysis.Support.Compression
-
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Analysis.Support.MatrixFamilySupportProjection
+import QICLean.Algebra.Matrix.MatrixCongruence
+import QICLean.Analysis.Isometry.CoisometricCompression
+import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Analysis.Support.Compression
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Weighted Hilbert--Schmidt channel maps

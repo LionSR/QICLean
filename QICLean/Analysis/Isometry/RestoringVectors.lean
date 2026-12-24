@@ -7,9 +7,12 @@ module
 
 public import QICLean.Analysis.Isometry.RestoringOperators
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Tactic.Abel
-public import QICLean.Algebra.PartialTrace
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Algebra.PartialTrace
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
 
 /-!
 # Column and adjoint identities for restoring operators

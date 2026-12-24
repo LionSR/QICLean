@@ -7,8 +7,10 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
+public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
 
 /-!
 # Graph distance and the radius-one Hastings filter

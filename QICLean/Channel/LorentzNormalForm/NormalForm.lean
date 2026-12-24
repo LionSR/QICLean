@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.LorentzNormalForm.Basic
-public import QICLean.Channel.LorentzNormalForm.Infimum
-public import QICLean.Analysis.Support.MarginalSupport
+import QICLean.Channel.LorentzNormalForm.Infimum
 
 /-!
 # Lorentz normal form: the generic normal form for CP maps

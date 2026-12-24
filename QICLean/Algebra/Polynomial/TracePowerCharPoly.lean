@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Polynomial.NewtonGirard
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Polynomial.NewtonGirard
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Trace-Power Lemma: All Positive Traces Equal to One

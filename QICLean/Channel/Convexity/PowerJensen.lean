@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-public import QICLean.Channel.Convexity.OperatorPerspective
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Channel.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import QICLean.Channel.Convexity.OperatorPerspective
 
 /-!
 # Operator Jensen inequalities for powers, the logarithm and `x log x`

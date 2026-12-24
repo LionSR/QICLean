@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Determinant.Basic
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import QICLean.Channel.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Determinant bounds for positive trace-preserving maps

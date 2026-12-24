@@ -6,11 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.PartialTranspose
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Maximally entangled overlap, PPT upper bound, and trace-norm stability

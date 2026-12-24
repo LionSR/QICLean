@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Centered Schur-label moments from supported surprisal moments

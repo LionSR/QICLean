@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Notation.Lemmas
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Data.Finset.Max
-public import Mathlib.Algebra.Order.Ring.GeomSum
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Algebra.Notation.Lemmas
+import Mathlib.Algebra.Order.Ring.GeomSum
+import Mathlib.Tactic.Positivity
 
 /-!
 # Scalar amplification of optimized pure-state error

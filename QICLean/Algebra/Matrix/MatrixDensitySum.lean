@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import QICLean.Algebra.Matrix.InvariantBlocks
-public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.InvariantBlocks
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Mixed density matrices of finite weighted operator sums

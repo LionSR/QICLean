@@ -5,19 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Surprisal.MarginalTails
-public import QICLean.ManyBody.Sites.SupportedDecomposition
-public import QICLean.Analysis.Norm.L2OpNormReindex
 public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Sites.Support
 public import QICLean.ManyBody.Sites.RegionState
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Lattice.ChainCut
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Entropy.Surprisal.FilterMoment
 
 /-!
 # Marginal tails for interactions with designated supports

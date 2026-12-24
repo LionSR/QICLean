@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.SwapRouting
 public import QICLean.Circuit.Compile.Universality
-public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Protocol.ZeroRegister.Projection
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Geometry.Hom
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Gate counts of the zero-register reflection

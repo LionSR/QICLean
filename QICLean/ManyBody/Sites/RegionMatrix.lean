@@ -7,8 +7,9 @@ module
 
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.Algebra.PartialTrace
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Logic.Equiv.Prod
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Regional matrices of a system of sites

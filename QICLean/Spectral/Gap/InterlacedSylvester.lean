@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Tactic.Positivity
 
 /-!
 # An interlaced Sylvester counterexample in the operator norm

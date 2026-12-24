@@ -6,13 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Spectral.Jordan.BlockDirectSum
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.Tactic.NoncommRing
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Operator-norm comparison under similarity and unitary Schur triangularization

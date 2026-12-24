@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Template.Rows
-public import QICLean.ManyBody.Sites.Template.Polygons
+import QICLean.ManyBody.Sites.Template.Polygons
 
 /-!
 # Rounded row bounds from template polygons

@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.SchurWeyl.Commutant
-public import QICLean.Representation.Character.DeltaPositive
-public import QICLean.Representation.Character.Projector
+public import Mathlib.RepresentationTheory.Character
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Highest weights in tensor powers

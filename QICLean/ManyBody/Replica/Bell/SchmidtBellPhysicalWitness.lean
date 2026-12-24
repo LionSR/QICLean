@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.CompressedTypicalCommonRetainedMass
-public import QICLean.ManyBody.Replica.CompressedPhysicalMatchedCutoffs
-public import QICLean.Representation.Coherent.Symbol
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
+public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
+public import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
+import QICLean.ManyBody.Replica.CompressedTypicalCommonRetainedMass
+import QICLean.ManyBody.Replica.CompressedPhysicalMatchedCutoffs
+import QICLean.Representation.Coherent.Symbol
+import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # A physical test vector for the supplied Schmidt--Bell label

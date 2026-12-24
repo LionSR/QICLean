@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Entropy.Classical.ProbabilityEntropy
+import QICLean.Algebra.Combinatorics.FinSum
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Mutual information of a finite joint distribution

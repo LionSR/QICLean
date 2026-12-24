@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.PoissonWord.Jump
-public import QICLean.ManyBody.PoissonWord.Thinning
+public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
+import QICLean.Probability.PoissonWord.Jump
+import QICLean.ManyBody.PoissonWord.Thinning
+import QICLean.Probability.PoissonWord.RealOccupation
 
 /-!
 # Omitting events from physical channel words

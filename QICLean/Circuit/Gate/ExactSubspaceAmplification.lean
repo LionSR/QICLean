@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Positivity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Positivity
 
 /-!
 # Exact amplification of an isometric subspace

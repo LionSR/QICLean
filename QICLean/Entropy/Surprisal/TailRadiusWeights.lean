@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Surprisal.GapSurprisal
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Harmonic weights inside the tail radius

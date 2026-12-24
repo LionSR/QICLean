@@ -5,14 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Hamiltonian.PlaneLocality
 public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.ManyBody.Hamiltonian.PlaneLocality
+import QICLean.Spectral.Gap.PositiveGapUniqueness
 
 /-!
 # Positive constraints and truncation on an induced lattice domain

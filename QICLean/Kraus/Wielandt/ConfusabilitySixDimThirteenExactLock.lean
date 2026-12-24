@@ -5,7 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenLeftKernel
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenLeftKernel
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
+import QICLean.Kraus.Wielandt.ConfusabilityFlagProduct
+import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
+import QICLean.Kraus.Wielandt.ConfusabilitySixDimCodimThirteen
+import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenRightKernel
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilObstruction
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencil
+import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
 
 /-!
 # \(D = 6, \dim W = 13\) annihilator closure (\(\dim K_B \ge 4\)) and exact left-kernel lock

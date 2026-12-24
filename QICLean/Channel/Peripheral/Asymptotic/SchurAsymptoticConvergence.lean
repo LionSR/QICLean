@@ -5,17 +5,20 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Spectral.Jordan.Similarity
-public import QICLean.Spectral.Radius.UpperTriangularBound
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Channel.TraceNormContractivity
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Channel.Determinant.Bound
-public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 public import QICLean.Channel.Peripheral.Projection.SpectralProjection
 public import QICLean.Channel.TransferMatrix.Basic
-public import QICLean.Analysis.Norm.L2OpNormReindex
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+import QICLean.Spectral.Jordan.Similarity
+import QICLean.Spectral.Radius.UpperTriangularBound
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Schur-form asymptotic convergence

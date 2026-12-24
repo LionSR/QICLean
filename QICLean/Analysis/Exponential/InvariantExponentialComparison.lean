@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import Mathlib.Algebra.Star.StarProjection
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 
 /-!
 # Removing a compressed exponential from a commuting product

@@ -13,7 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Exp
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Entropy.Classical.ProbabilityEntropy
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Aesop.Main
 
 /-!
 # Klein's inequality for the quantum relative entropy

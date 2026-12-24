@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Closure properties for positive, trace-preserving, and Schwarz maps
@@ -23,7 +24,7 @@ its trace-pairing adjoint requires two separate Schwarz hypotheses.
 @[expose] public section
 
 open Filter Matrix
-open scoped Topology TNOperatorSpace Matrix ComplexOrder MatrixOrder
+open scoped Topology Matrix ComplexOrder MatrixOrder
 
 noncomputable section
 

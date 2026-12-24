@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
 public import QICLean.ManyBody.Entropy.RegionEntropy
 public import QICLean.ManyBody.Sites.ReplicaSwap
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Regional entropies of a product over two systems of sites

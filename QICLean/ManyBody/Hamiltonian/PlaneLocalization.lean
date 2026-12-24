@@ -5,14 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.PlaneLocality
-public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-public import QICLean.ManyBody.Sites.ReplicaSwap
-public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Lattice.Plane
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.PairSwap
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.ManyBody.Hamiltonian.PlaneLocality
+import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+import QICLean.ManyBody.Sites.ReplicaSwap
+import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 
 /-!
 # Localization of an operator on an arbitrary physical region

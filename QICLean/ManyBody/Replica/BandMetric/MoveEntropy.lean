@@ -6,12 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.BandMetric.Setup
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Tauto
+import QICLean.ManyBody.Entropy.MovementEtaRegional
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The entropy of a move of a partition

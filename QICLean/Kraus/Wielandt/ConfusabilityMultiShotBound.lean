@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Multi-shot zero-error capacity vanishing from rectangular determinantal compression

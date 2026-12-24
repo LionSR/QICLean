@@ -5,12 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.GammaRatio
 public import QICLean.Representation.Partition.Alternant
 public import QICLean.Representation.Partition.ReplicaWeight
-public import Mathlib.MeasureTheory.Integral.Pi
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
+import QICLean.Analysis.Real.GammaRatio
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import QICLean.Representation.Partition.WeylRecursion
 
 /-!
 # The gamma integral of the replica metrics

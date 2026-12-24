@@ -5,13 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.Commutant
 public import QICLean.Representation.TensorPower.Action
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Representation.TensorPower.SiteOperators
 
 /-!
 # One-copy operators on a tensor power of a finite tensor product
@@ -36,7 +32,7 @@ the area-law paper (*A two-dimensional area law from a global spectral gap*,
 
 @[expose] public section
 
-open Matrix PermutationRepresentation Entropy
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator
 
 namespace TensorPower

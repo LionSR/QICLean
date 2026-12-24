@@ -6,14 +6,13 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Spectral.Gap.ScalarShiftSylvester
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Gap.ScalarShiftSylvester
 
 /-!
 # A fixed spectral gap with unbounded Frobenius Sylvester amplification

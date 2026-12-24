@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.TensorPower.InjectionProduct
-public import QICLean.Representation.Coherent.UniformHusimi
+public import QICLean.Representation.Coherent.Measure
+public import QICLean.Representation.TensorPower.InjectionAverage
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Representation.TensorPower.InjectionProduct
+import QICLean.Representation.Coherent.UniformHusimi
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Representation.Coherent.HusimiIdentity
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Finite sums of injection averages and their coherent symbols

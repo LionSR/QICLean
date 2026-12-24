@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Algebra.Ring.Idempotent
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -17,6 +16,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Maximally entangled state and SWAP operator

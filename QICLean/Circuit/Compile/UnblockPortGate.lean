@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.PortCode
-public import QICLean.Circuit.Compile.UnblockPortRouting
+public import QICLean.Circuit.Compile.UnblockPortPerm
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Circuit.Compile.UnblockPortRouting
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Single-gate and unit-block direct physical-port unblocking

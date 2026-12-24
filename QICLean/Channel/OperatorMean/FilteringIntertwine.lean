@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.Defs
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Filtering along a rectangular intertwiner

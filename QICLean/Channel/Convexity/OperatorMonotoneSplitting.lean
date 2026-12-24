@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
-public import QICLean.Channel.Convexity.IntegralJensen
-public import QICLean.Channel.Convexity.OperatorMonotoneDual
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
+import QICLean.Channel.Convexity.IntegralJensen
+import QICLean.Channel.Convexity.OperatorMonotoneDual
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.DividedDifferenceDerivative
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
+import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
 
 /-!
 # Smooth mollification and Hansen's splitting lemma for operator-monotone functions

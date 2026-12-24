@@ -6,7 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.ManyBody.Replica.Metric.Metric
 public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 
 /-!
 # An explicit sharp lower norm bound in the original physical coordinates

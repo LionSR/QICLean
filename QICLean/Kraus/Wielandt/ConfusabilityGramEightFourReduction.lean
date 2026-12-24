@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Kraus.Wielandt.ConfusabilityGramBlocks
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Irreducibility and strict diagonal distinctness in \(M_4(\mathbb{C})\)

@@ -5,12 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.SourceSampling.GaussianError
-public import QICLean.Circuit.Party.Compression.SourceSampling.Integrability
-public import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
 public import QICLean.Circuit.Party.Compression.PhysicalReadout.PartySplit
 public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
-public import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
+public import QICLean.Analysis.Real.SampleCount
+public import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
+public import QICLean.Circuit.Party.Compression.SourceSampling.Law
+public import QICLean.Circuit.Party.Compression.SourceSampling.SchmidtCoordinates
+public import QICLean.Circuit.Party.Effect.Resources
+import QICLean.Circuit.Party.Compression.SourceSampling.GaussianError
+import QICLean.Circuit.Party.Compression.SourceSampling.Integrability
+import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
+import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Sampling the sources of a source circuit: the statements of Theorem 5.2

@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 
 /-!
 # Canonical range frames in prescribed finite coordinates

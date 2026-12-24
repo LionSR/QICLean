@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.Isometry.IsometricCompression
-public import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.Isometry.IsometricCompression
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Cross-band commutation in fixed symmetric coordinates

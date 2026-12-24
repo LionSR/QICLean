@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.Kronecker.TensorMap
-public import Mathlib.Analysis.InnerProductSpace.Positive
 public import QICLean.Analysis.TensorProduct.ProductSource
+public import QICLean.Channel.Basic
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Channel associated with a supported bipartite marginal

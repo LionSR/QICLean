@@ -9,7 +9,7 @@ public import QICLean.Algebra.PartialTrace
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # A positive matrix is dominated by its marginal

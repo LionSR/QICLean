@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 public import QICLean.Channel.OperatorMean.TreeDerivative
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Channel.OperatorMean.GeometricMeanDerivativeIntertwine
+import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import QICLean.Channel.OperatorMean.GeometricMeanDerivativeIntertwine
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Rectangular transport of mean-tree derivative maps

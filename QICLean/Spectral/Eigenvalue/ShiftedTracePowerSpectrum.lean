@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Polynomial.TracePowerCharPoly
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Polynomial.TracePowerCharPoly
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Trace Powers Above One Determine the Characteristic Polynomial

@@ -5,8 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
-public import QICLean.Kraus.Wielandt.ConfusabilityBilinearProduct
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # Bilinear flag bounds, eigenvector compression, and complete \(D = 6, r \ge 13\) closure

@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
-public import QICLean.Analysis.Isometry.FramePerturbation
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import QICLean.Analysis.Isometry.FramePerturbation
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
 # Square-root channels of positive contractions

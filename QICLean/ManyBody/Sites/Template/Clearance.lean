@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.Rows
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 
 /-!
 # Strict clearance of dyadic cells in separated templates

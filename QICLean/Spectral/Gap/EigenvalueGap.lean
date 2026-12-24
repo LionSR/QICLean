@@ -5,17 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.Topology.MatrixRankClosed
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Spectral.Perturbation.KernelGapPerturbation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Perturbation.KernelGapPerturbation
 
 /-!
 # The gap above the kernel in eigenvalue, quadratic and norm form

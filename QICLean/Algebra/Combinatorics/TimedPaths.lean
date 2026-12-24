@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
-public import Mathlib.Tactic.Linarith
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Interval.Finset.Nat
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Linarith
 
 /-!
 # Counting chronologically labelled charge paths

@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Probability.Process.Filtration
-public import QICLean.Channel.Positive.TraceMemoryIndependentBlocks
+public import QICLean.Channel.Positive.TraceMemoryPullback
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+import QICLean.Channel.Positive.TraceMemoryIndependentBlocks
+import QICLean.Channel.Positive.TraceMemoryRates
 
 /-!
 # Trace-memory rates for adapted blocks

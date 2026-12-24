@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Positive.PositiveSkolemNoether
 public import QICLean.Channel.Entanglement.DecomposableWitness
-public import QICLean.Channel.Entanglement.PositiveMapDetection
-public import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Positive.PositiveSkolemNoether
+import QICLean.Channel.Entanglement.PositiveMapDetection
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.Entanglement.EntanglementWitness
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # PPT entangled states and indecomposable positive maps

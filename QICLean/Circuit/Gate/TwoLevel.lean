@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Algebra.Star.Unitary
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Two-level unitaries

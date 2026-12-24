@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.InformationTheory.KullbackLeibler.KLFun
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.InformationTheory.KullbackLeibler.KLFun
 
 /-!
 # Entropy of a finite probability distribution

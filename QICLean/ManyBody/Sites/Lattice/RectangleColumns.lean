@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Rectangle
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # Column intervals of a rectangle

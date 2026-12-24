@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Product.RetainedProduct
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.Algebra.Combinatorics.ConnectedSetCount
 public import QICLean.Algebra.Combinatorics.OverlapGraph
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.Lattice.Plane
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
+import QICLean.ManyBody.Sites.Lattice.SupportCounting
 
 /-!
 # The colour-ordered sweep on a planar domain and the radius of its light cone

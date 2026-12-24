@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Amplified scalar trace functionals

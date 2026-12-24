@@ -7,6 +7,8 @@ module
 
 public import Mathlib.LinearAlgebra.Projection
 public import QICLean.Kraus.Word
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Finite certificates for word compression

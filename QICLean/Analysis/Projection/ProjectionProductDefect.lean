@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Topology.Algebra.Order.Field
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Defects of products of orthogonal projections

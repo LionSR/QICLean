@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.SampleCount
-public import Mathlib.MeasureTheory.Integral.Average
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Average
 
 /-!
 # Sampling bounds for finite correction expansions

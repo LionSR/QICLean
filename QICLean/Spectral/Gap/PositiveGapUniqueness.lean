@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.Norm.ApproximateProjector
-public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniqueness from a strictly positive global gap

@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # An attained energy and a restricted residual

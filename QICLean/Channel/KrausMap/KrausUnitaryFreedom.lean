@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Channel.KrausMap.KrausFreedom
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Unitary freedom of Kraus representations (Wolf Theorem 2.1(4) / Eq. (2.10))

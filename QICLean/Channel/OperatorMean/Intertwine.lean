@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.Defs
-public import QICLean.Analysis.Isometry.CoisometricCompression
-public import QICLean.Channel.OperatorMean.MeanTreeDerivativeIntertwine
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Analysis.Isometry.CoisometricCompression
+import QICLean.Channel.OperatorMean.MeanTreeDerivativeIntertwine
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Rectangular transport of the mean-tree states

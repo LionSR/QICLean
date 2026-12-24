@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Representation.Permutation.MergeDimensions
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.Representation.Permutation.MergeDimensions
 
 /-!
 # Exponentials of merge deficits

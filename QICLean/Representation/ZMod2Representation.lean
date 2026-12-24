@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Group.TypeTags.Basic
-public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Data.ZMod.Defs
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Group.TypeTags.Finite
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Binary groups and representations by commuting involutions

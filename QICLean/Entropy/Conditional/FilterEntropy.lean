@@ -7,7 +7,8 @@ module
 
 public import QICLean.Entropy.Conditional.Collision
 public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Analysis.TraceInequality.EntropyHolder
 
 /-!
 # One-filter entropy bound

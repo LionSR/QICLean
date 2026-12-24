@@ -10,6 +10,7 @@ public import Mathlib.Data.Matrix.Basis
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exchanging the middle factor of an operator decomposition

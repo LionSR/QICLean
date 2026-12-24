@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.Slope
-public import Mathlib.Data.Finset.Sort
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Basic.Real.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.Slope
+import Mathlib.Tactic.Linarith
+import Mathlib.Data.Finset.Sort
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Finite piecewise-linear representations of convex and concave functions on `[0, ∞)`

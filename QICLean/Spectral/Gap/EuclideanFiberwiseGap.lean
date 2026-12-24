@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.Spectral.Gap.IsometricConjugationGap
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # Gaps of operators applied on the fibers of a finite product

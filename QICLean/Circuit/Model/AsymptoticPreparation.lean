@@ -7,11 +7,10 @@ module
 
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Measurement
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.Spectral.Eigenvalue.TailTraceNorm
-public import QICLean.Channel.Positive.TraceNormContractionCoefficient
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Asymptotic preparation of sequences of states with measurements

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Preparing a vector on a fresh factor, and contracting a factor with a bra

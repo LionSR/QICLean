@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Analysis.Complex.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Dependent block-diagonal matrices

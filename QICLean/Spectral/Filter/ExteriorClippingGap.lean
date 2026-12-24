@@ -6,11 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.EnergyTruncation
-public import QICLean.Spectral.Gap.CodimensionOneGap
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Spectral.Projection.ExponentialDrop
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
-public import QICLean.Analysis.Projection.DetectabilityLemma
+import QICLean.Spectral.Gap.CodimensionOneGap
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Projection.ExponentialDrop
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Analysis.Projection.DetectabilityLemma
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Gap of a sum of three commuting positive operators after exterior clipping

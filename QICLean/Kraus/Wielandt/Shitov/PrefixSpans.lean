@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.Shitov.BasicLanguage
+public import QICLean.Kraus.Wielandt.Shitov.ColumnSpaces
+public import QICLean.Kraus.Wielandt.Shitov.WordBasis
+public import QICLean.Kraus.Wielandt.Shitov.WordLanguage
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Kraus.Wielandt.Shitov.Prefixes
 
 /-!
 # The span attached to one head

@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.KrausMap.KrausAction
+public import Aesop
+public import QICLean.Channel.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Finite Kraus families

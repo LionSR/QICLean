@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Init.EmptyIndex
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
 # Off-diagonal parts in an eigenbasis

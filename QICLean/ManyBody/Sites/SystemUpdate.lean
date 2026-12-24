@@ -7,8 +7,10 @@ module
 
 public import QICLean.ManyBody.Sites.Block
 public import QICLean.ManyBody.Sites.Subregion
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Systems changed on a region, and placement between two systems

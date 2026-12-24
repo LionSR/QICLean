@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # The classes of the cyclic three-cocycles in `H³(ℤ_n, ℂˣ)`

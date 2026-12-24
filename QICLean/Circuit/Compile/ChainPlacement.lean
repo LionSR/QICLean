@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.SwapRouting
 public import QICLean.Circuit.Model.CleanWorkspace
-public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Circuit.Geometry.Graph
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Circuits on an open chain placed in a longer open chain

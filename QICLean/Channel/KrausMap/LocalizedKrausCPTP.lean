@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Basic
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Localized trace-preserving completely positive maps

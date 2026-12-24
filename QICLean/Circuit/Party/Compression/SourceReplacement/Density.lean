@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
 public import QICLean.Algebra.PartialTrace
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
+public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
+import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Source-replaced densities of a source circuit

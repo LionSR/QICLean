@@ -5,10 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.ChannelWord.LocalOscillation
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 
 /-!
 # Full-channel oscillation from exact component support

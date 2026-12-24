@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Finite-order Rényi entropy and the von Neumann bound

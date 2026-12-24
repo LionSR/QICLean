@@ -6,12 +6,16 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Sites.PairSwap
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.Support
-public import QICLean.ManyBody.Sites.Twirl
 public import QICLean.Spectral.Gap.DoubledSystemGap
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.ManyBody.Sites.PairSwap
+public import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # Operations on interactions

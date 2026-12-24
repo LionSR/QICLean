@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import QICLean.Algebra.Cohomology.KleinCocycleTable
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The eight three-cocycle classes of the Klein four-group

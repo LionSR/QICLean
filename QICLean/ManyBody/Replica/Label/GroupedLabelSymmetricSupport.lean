@@ -6,11 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
-public import QICLean.Representation.Permutation.MergeExponential
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
-public import QICLean.Representation.Permutation.TrivialLabel
-public import QICLean.Representation.TensorPower.SchurLabelCommutation
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Representation.TensorPower.Action
+import QICLean.Representation.Permutation.MergeExponential
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Signed subgroup labels on the simultaneous symmetric subspace

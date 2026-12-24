@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.TransferMatrix.Basic
 public import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Self-dual channels (Wolf §2.3, Proposition 2.6)

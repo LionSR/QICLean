@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Iterating the choice of a basis over levels

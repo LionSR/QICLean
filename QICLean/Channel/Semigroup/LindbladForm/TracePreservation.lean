@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Semigroup.LindbladForm.Basic
 public import QICLean.Channel.Basic
 public import QICLean.Channel.Semigroup.Basic
-public import Mathlib.Analysis.Calculus.MeanValue
+public import QICLean.Channel.Semigroup.CPClosure
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Lindblad Form — Trace-preserving semigroups and trace-annihilating generators

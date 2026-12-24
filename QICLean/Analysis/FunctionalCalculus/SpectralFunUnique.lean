@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Complex spectral functions of Hermitian matrices are basis independent

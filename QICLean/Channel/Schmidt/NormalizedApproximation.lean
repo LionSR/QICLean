@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Analysis.Projection.PhaseError
+import QICLean.Analysis.Projection.ProductOverlapReplacement
 
 /-!
 # Normalized approximations of a unit target

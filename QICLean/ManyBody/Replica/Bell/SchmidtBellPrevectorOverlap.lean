@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Replica.Bell.SchmidtBellSitePin
 public import Mathlib.Analysis.Matrix.Hermitian
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+import QICLean.Entropy.Typical.BellPinPowers
 
 /-!
 # The overlap with a supplied-label physical prevector

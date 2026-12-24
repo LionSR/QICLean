@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
 public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
+public import QICLean.ManyBody.Sites.Config
+import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
 
 /-!
 # Joint density on the good physical and auxiliary copies

@@ -8,6 +8,9 @@ module
 public import Mathlib.Algebra.Order.Star.Basic
 public import Mathlib.Algebra.Star.StarAlgHom
 public import QICLean.Algebra.Hermitian.HermitianPartSum
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.Abel
 
 /-!
 # Schwarz maps with a Schwarz inverse are star isomorphisms

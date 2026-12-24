@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.Layers
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.Layers
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Entropy cost of a partial template depth row

@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.ManyBody.Dynamics.CommutatorRecursion
-public import QICLean.ManyBody.Dynamics.GraphLocalization
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Sites.Twirl
 public import QICLean.Spectral.Filter.FilterLocality
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.RegionExpectation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import QICLean.ManyBody.Dynamics.GraphLocalization
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 
 /-!
 # Positive quasi-local constraints from a global gap

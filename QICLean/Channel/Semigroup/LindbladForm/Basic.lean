@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Lindblad Form — Basic Definitions and Properties

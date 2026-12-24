@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausMap
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Kraus embedding of a classical stochastic matrix

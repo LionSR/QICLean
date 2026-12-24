@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.JointIsotypic
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Representation.Permutation.JointIsotypic
 
 /-!
 # Merging the labels of disjoint subsystems

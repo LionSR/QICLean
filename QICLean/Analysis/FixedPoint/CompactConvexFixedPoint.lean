@@ -5,14 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Convex.Topology
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
-public import QICLean.Analysis.FixedPoint.BrouwerProduct
 public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.Normed.Group.Constructions
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Analysis.FixedPoint.BrouwerProduct
 
 /-!
 # Fixed points on compact convex sets

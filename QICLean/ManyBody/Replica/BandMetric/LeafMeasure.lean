@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.MeasureTheory.Integral.Prod
-public import QICLean.Channel.OperatorMean.ErrorFourier
-public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-public import QICLean.ManyBody.Replica.BandMetric.States
 public import QICLean.Representation.Coherent.SphereMeasure
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Channel.OperatorMean.ErrorFourier
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+import QICLean.ManyBody.Replica.BandMetric.States
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Fourier-weighted coherent measures of transport states

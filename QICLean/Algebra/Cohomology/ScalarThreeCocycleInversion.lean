@@ -8,6 +8,7 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.LinearCombination
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Inversion cochains of a scalar three-cocycle

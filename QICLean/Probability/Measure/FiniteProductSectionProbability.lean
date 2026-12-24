@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.Measure.AdaptiveSamplingProbability
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.Init.EmptyIndex
+import QICLean.Probability.Measure.AdaptiveSamplingProbability
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Failure sections in a finite independent product

@@ -6,10 +6,17 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Analysis.Real.LogPowerAbsorption
-public import QICLean.Circuit.Compile.QCccLightCone
-public import QICLean.Circuit.Model.ProductPreparation
-public import QICLean.Circuit.Protocol.WeightedGHZ
+public import QICLean.Circuit.Compile.PortLightCone
+public import QICLean.Circuit.Model.QCcc
+public import QICLean.Circuit.Protocol.GHZ
+import QICLean.Analysis.Real.LogPowerAbsorption
+import QICLean.Circuit.Compile.QCccLightCone
+import QICLean.Circuit.Model.ProductPreparation
+import QICLean.Circuit.Protocol.WeightedGHZ
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Circuit.Model.Conversion
+import QICLean.Circuit.Model.QCccOneRound
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Classical-feedforward light-cone violations and `QCcc` phase separation

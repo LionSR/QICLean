@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Comparison of unitary factorizations

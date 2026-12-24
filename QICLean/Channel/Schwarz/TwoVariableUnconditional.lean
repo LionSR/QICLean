@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schwarz.TwoVariable
-public import QICLean.Channel.Schwarz.SchurComplement
+public import QICLean.Channel.Schwarz.Douglas
+public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.Schwarz.TwoVariable
+import QICLean.Channel.Schwarz.SchurComplement
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # The unconditional two-variable operator Schwarz inequality

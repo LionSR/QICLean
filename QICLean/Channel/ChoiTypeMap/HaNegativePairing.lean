@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Channel.ChoiTypeMap.Basic
 
 /-!
 # Ha's negative pairing

@@ -6,10 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Norm.BipartiteDecomposition
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Sites.Support
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # One-sided and product decompositions of supported operators across a cut

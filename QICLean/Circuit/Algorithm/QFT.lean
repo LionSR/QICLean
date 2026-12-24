@@ -6,8 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Core.Qudit
-public import QICLean.Circuit.Core.Parallel
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Cost
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Circuit.Core.Parallel
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Circuit.Core.Seq
 
 /-!
 # The quantum Fourier transform

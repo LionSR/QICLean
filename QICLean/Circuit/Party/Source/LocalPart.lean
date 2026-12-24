@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Source.PreparedSourceGate
-public import QICLean.Circuit.Party.Syntax.CoarsenLocal
+public import QICLean.Circuit.Party.Source.Preparation
+public import QICLean.Circuit.Party.Syntax.OnCell
+import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # The local part of a word at one party

@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Entanglement.Superactivation
-public import QICLean.Circuit.Model.BipartiteRateTransfer
-public import QICLean.Circuit.Model.HashingDistillation
-public import QICLean.Circuit.Model.OperationalDistillability
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.Separable
+public import QICLean.Channel.Entanglement.SeparableOperationTensor
+public import QICLean.Circuit.Model.Distillation
+import QICLean.Channel.Entanglement.Superactivation
+import QICLean.Circuit.Model.BipartiteRateTransfer
+import QICLean.Circuit.Model.HashingDistillation
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
 # Positive-rate distillability equivalence and Shor–Smolin–Terhal nonadditivity / nonconvexity

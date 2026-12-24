@@ -7,7 +7,8 @@ module
 
 public import QICLean.Spectral.Gap.ContractionWordDecay
 public import QICLean.Probability.PoissonWord.Partition
-public import QICLean.Probability.PoissonWord.RealOccupation
+import QICLean.Probability.PoissonWord.RealOccupation
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # One clock realization for the full, retained and truncated products

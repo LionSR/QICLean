@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
 public import QICLean.Channel.OperatorMean.MeanDerivative
+import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Rectangular intertwining of a geometric-mean derivative

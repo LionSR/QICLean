@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Order
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The action of a finite Kraus family

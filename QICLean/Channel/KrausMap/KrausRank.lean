@@ -8,11 +8,11 @@ module
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Data.Fintype.Card
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import QICLean.Channel.Choi.Rectangular
 public import QICLean.Channel.KrausMap.KrausAction
 public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Kraus-cardinality and Choi-rank correspondence

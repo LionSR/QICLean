@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Dimension.Finite
+public import QICLean.Channel.Basic
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 
 /-!
 # Fixed-point subspace spanned by positive-semidefinite fixed points

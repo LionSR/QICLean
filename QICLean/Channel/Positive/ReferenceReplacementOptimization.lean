@@ -5,10 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Channel.Basic
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Attainment and stability of finite-reference replacement error

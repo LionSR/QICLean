@@ -5,12 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.CardEmbedding
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.Representation.Coherent.MarkedSymbol
 public import QICLean.Representation.SchurWeyl.StarOperator
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # The marked symbol of a star operator

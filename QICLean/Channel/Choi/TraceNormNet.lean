@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.OperatorNormFrobenius
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # A finite net for the trace-norm unit ball

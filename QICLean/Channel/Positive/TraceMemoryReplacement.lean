@@ -6,10 +6,14 @@ Authors: Sirui Lu, QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.UnitDyadTesting
 public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.UnitDyadTesting
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Trace-memory coefficient and replacement

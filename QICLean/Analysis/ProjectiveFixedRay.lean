@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
-public import QICLean.Analysis.Order.ConePairInterpolation
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 public import QICLean.Analysis.Real.ProjectiveDiameterConventions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+import QICLean.Analysis.Order.ConePairInterpolation
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
 /-!
 # Positive eigenrays at finite interior projective diameter

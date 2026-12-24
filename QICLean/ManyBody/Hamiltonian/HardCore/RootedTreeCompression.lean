@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeGap
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeInteraction
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
 
 /-!
 # Ground-space compression of the Hastings tree interaction

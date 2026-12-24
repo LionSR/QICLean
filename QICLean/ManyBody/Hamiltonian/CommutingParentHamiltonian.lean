@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Sites.RegionMatrix
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Commuting parent Hamiltonians on three regions

@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.BlockDiagonalNorm
-public import QICLean.Spectral.Jordan.BlockComparison
+public import QICLean.Spectral.Jordan.BlockPower
+import QICLean.Analysis.Norm.BlockDiagonalNorm
+import QICLean.Spectral.Jordan.BlockComparison
+import QICLean.Spectral.Jordan.BlockAsymptotics
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Finite sums of genuine Jordan blocks

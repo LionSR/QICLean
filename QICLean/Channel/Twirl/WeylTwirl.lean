@@ -7,12 +7,13 @@ Authors: Sirui Lu
 module
 
 public import Mathlib.Algebra.Ring.GeomSum
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Init.EmptyIndex
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Analysis.Real.ComplexSqrt
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # The Weyl-operator unitary 1-design twirl

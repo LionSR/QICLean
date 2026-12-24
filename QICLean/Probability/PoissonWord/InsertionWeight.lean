@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.PoissonWord.Basic
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
 # Time-integrated weights for insertion into Poissonized words

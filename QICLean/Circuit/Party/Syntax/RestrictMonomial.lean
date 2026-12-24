@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Party.Syntax.EffectCircuit
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.Party.Syntax.OwnerMap
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Monomials and weighted gates acting inside a subset of their cell

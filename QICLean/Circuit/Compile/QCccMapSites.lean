@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
 public import QICLean.Circuit.Core.Dimension
 public import QICLean.Circuit.Core.Map
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Compile.QCccAdaptiveEquiv
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Zero-overhead site-morphism lifting for `QCcc` protocols

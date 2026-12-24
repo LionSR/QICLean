@@ -7,7 +7,7 @@ module
 
 public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
 public import QICLean.Channel.Positive.Examples
-public import QICLean.Channel.Semigroup.CPClosure
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Pauli-block truncation of qubit maps

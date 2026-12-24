@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
 # Grouping the irreducible pieces of a star-subalgebra by isomorphism type

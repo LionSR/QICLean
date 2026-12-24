@@ -5,11 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Vec
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Representation.Permutation.LabelProjectors
-public import QICLean.Representation.TensorPower.Action
+import Mathlib.LinearAlgebra.Matrix.Vec
+import QICLean.Representation.TensorPower.Action
 
 /-!
 # Schur labels on the repeated uniform auxiliary pair

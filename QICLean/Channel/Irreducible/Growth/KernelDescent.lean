@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
 public import QICLean.Channel.Irreducible.Basic
-public import QICLean.Channel.Irreducible.Growth.Preservation
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Channel.Basic
+import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
+import QICLean.Channel.Irreducible.Growth.Preservation
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # One-step structural lemma and kernel-descent proof of the growth condition

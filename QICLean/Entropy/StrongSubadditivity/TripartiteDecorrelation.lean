@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-public import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.LinearAlgebra.Complex.Module
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Tripartite support projectors for decorrelation

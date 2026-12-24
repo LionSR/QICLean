@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.ProductFormula
-public import QICLean.ManyBody.Dynamics.TruncatedEvolution
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+import QICLean.ManyBody.Dynamics.TruncatedEvolution
 
 /-!
 # Spatial truncation error of Trotter circuits

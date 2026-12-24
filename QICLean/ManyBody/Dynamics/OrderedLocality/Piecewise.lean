@@ -6,12 +6,17 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
-public import QICLean.ManyBody.Sites.OrderedNorm
-public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import QICLean.ManyBody.Dynamics.Interaction
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Aesop.Main
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Piecewise-constant local Hamiltonians and piecewise calculus

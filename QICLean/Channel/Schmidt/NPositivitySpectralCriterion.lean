@@ -5,8 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Channel.Schmidt.MaximalOverlap
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Spectral criterion for n-positivity

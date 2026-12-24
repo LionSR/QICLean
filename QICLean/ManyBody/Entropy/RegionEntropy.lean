@@ -5,16 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.SpectralTail
-public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
-public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.Entropy.VonNeumann.Bipartite
-public import QICLean.Entropy.StrongSubadditivity.Basic
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.Relabel
 public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Entropy.VonNeumann.SpectralTail
+import QICLean.Entropy.VonNeumann.Bipartite
+import QICLean.Entropy.StrongSubadditivity.Basic
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Entropies of regions and strong subadditivity

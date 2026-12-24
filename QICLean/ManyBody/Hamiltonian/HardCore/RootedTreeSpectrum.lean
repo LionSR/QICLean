@@ -7,8 +7,11 @@ module
 
 public import Mathlib.Analysis.Matrix.PosDef
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
-public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
+import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The vertex-space spectral gap of the rooted-tree incidence

@@ -5,14 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.GroupedInverse
-public import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
-public import QICLean.Representation.Permutation.TrivialLabel
-public import QICLean.Analysis.Order.FloorPin
-public import QICLean.Spectral.Projection.ExponentialDrop
-public import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
-public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
-public import QICLean.Analysis.Order.InverseCompressionLowerPin
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Metric.GroupedInverse
+import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Analysis.Order.FloorPin
+import QICLean.Spectral.Projection.ExponentialDrop
+import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
+import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+import QICLean.Analysis.Order.InverseCompressionLowerPin
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # A polynomial floor on simultaneous symmetric copies

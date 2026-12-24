@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-public import QICLean.Channel.Dilation.EnvironmentDilation
-public import QICLean.Entropy.Relative.EffectRelativeEntropy
-public import QICLean.Entropy.Relative.Relations
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Relative.EffectRelativeEntropy
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
+import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 
 /-!
 # CPTP data processing and tensor additivity for quantum relative entropy

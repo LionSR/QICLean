@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.Permutation.PermutationRepresentation
 
 /-!
 # Operators on single copies and tensor powers

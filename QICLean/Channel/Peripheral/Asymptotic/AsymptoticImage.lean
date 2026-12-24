@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
 public import QICLean.Channel.FixedPoint.Stationary.StationarySpan
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The asymptotic image — Wolf's proposition on `X_T`

@@ -9,6 +9,11 @@ public import QICLean.Channel.Schwarz.SupportedMarginalChannel
 public import QICLean.Channel.Schwarz.WeightedHilbertSchmidt
 public import QICLean.Channel.Choi.RectangularChoi
 public import QICLean.Analysis.TraceNorm.WeightedRectangular
+public import QICLean.Algebra.Matrix.MatrixCongruence
+import Aesop.Main
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Channel.KrausMap.SingleKrausPositivity
 
 /-!
 # Whitened bipartite operators as Choi matrices

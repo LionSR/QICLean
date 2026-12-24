@@ -7,10 +7,12 @@ module
 
 public import QICLean.ManyBody.Replica.Metric.Similarity
 public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
-public import QICLean.ManyBody.Replica.Metric.StarFunction
 public import QICLean.Representation.Coherent.Symbol
 public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
 public import Mathlib.Topology.ContinuousMap.Weierstrass
+import QICLean.ManyBody.Replica.Metric.StarFunction
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
 
 /-!
 # The coherent symbol of the similarity transform

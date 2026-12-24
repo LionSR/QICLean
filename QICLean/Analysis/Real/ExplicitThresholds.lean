@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Algebra.Order.Floor.Semiring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Explicit thresholds for elementary limits

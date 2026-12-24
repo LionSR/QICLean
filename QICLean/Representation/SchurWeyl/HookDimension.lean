@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.SchurWeyl.BranchingPieri
-public import QICLean.Representation.Partition.HookRecursion
+public import QICLean.Representation.Partition.HookFormula
+import QICLean.Representation.Partition.HookRecursion
 
 /-!
 # The dimension formula for the labels of `S_k`

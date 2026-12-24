@@ -8,6 +8,9 @@ module
 public import Mathlib.Topology.Instances.EReal.Lemmas
 public import QICLean.Entropy.Relative.Relations
 public import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Entropy.Relative.KleinInequality
 
 /-!
 # Extended-real relations among relative entropies

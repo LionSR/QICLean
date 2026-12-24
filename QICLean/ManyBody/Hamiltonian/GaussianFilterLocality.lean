@@ -6,12 +6,16 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.MetricGraph
 public import QICLean.ManyBody.Hamiltonian.GaussianFilter
-public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Dynamics.GraphLocalization
+import Aesop.Main
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # Locality of Gaussian-filtered terms

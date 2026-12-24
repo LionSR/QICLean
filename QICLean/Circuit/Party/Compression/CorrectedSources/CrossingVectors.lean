@@ -7,8 +7,9 @@ module
 
 public import QICLean.Circuit.Party.Compression.CorrectedSources.Partition
 public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
-public import QICLean.Circuit.Party.Original.Density
-public import QICLean.Channel.Schmidt.Decomposition
+public import QICLean.Analysis.TensorProduct.ProductSource
+import QICLean.Circuit.Party.Original.Density
+import QICLean.Channel.Schmidt.Decomposition
 
 /-!
 # Schmidt frames of the product of crossing sources

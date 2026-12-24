@@ -5,14 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.BigOperators.Pi
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Complex.Exponential
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Finite integer boxes `Λ ⊆ ℤ^D`, `ℓ¹` geometry, and exponential decay sums

@@ -8,8 +8,8 @@ module
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
 public import QICLean.Channel.Schmidt.SurprisalMoment
-public import QICLean.ManyBody.Entropy.RegionEntropy
 public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # The original physical marginals in regional coordinates

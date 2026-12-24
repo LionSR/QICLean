@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Analysis.Projection.ProductOverlapReplacement
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Geometric Schmidt tails from a fixed invariant vector

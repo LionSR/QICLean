@@ -5,15 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Dirichlet's simultaneous approximation theorem

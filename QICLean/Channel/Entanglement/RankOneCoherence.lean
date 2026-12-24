@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-public import QICLean.Channel.Entanglement.TraceNormCoherence
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Entanglement.BipartiteCopies
+import QICLean.Analysis.Order.PowerAmplification
+import QICLean.Channel.Entanglement.LocalTensorCopies
+import QICLean.Spectral.Projection.TwoForms
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+import QICLean.Channel.Entanglement.TraceNormCoherence
 
 /-!
 # Dimension-independent rank-one coherence bound for locally factorized maps

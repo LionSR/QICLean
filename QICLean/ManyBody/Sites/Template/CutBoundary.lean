@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 public import QICLean.ManyBody.Sites.Template.AmbientBoundary
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Physical boundaries of separated templates

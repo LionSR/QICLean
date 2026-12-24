@@ -7,6 +7,8 @@ module
 
 public import QICLean.Channel.BoundarySDP.RationalCertificateTests
 public import QICLean.Channel.BoundarySDP.RationalMatrixHeights
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Exact rational matrix representations

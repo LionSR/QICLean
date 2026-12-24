@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
 public import QICLean.ManyBody.Replica.Metric.Metric
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Replica metrics for nested regional bands

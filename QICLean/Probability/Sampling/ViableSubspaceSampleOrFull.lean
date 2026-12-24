@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
+public import QICLean.Probability.Haar.Projection
+import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 
 /-!
 # Sampling a viable space or retaining its whole dimension

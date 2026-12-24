@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 public import QICLean.ManyBody.Sites.SiteOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 
 /-!
 # Actual channel shells controlled by physical site oscillations

@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.Isometry.CompressedPartialSwap
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Product overlap and reduced-state purity

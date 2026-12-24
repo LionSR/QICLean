@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Partition.WeylRecursion
-
-public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import QICLean.Representation.Partition.HookRecursion
+import QICLean.Representation.Partition.WeylRecursion
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Alternants and the vertical-strip Pieri rule

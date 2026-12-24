@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.Defs
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Transport states and the commutant of the inputs

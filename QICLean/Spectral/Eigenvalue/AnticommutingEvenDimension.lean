@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Tactic.LinearCombination
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Determinant
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.LocalRing.Basic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Anticommuting invertible operators force even dimension

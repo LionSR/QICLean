@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationSingletonMoment
-public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The original three physical marginal densities and entropy difference

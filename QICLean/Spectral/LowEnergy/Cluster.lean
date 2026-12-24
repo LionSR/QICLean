@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Spectral.Perturbation.GroundEnergyResidual
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import Mathlib.Tactic.Linarith
@@ -15,7 +14,14 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Ring
-public import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.TensorProduct.OperatorPower
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # A low-energy cluster from restricted residual estimates

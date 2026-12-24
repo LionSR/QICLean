@@ -7,7 +7,8 @@ module
 
 public import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
 public import QICLean.Circuit.Party.Monomial.Stack
-public import QICLean.Circuit.Party.Syntax.CoarsenLocal
+public import QICLean.Circuit.Party.Source.Preparation
+import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # Products of local operators on source endpoints

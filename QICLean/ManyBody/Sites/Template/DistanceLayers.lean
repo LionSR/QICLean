@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 public import QICLean.ManyBody.Sites.Template.Defs
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Contacts with the initial dummy neighborhood

@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorMean.ErrorFourier
+public import QICLean.Channel.OperatorMean.Defs
 public import QICLean.Analysis.Exponential.ExpConjugation
+import QICLean.Channel.OperatorMean.ErrorFourier
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.BlockDiagonal
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The auxiliary block tree and the energy of the filtered vector

@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Onsite penalties selecting a basis configuration

@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Combinatorics.OverlapGraph
-public import QICLean.Algebra.Combinatorics.PathGraphConnected
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import Mathlib.Algebra.Order.Floor.Semiring
@@ -16,6 +15,7 @@ public import Mathlib.Data.Nat.Dist
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+import QICLean.Algebra.Combinatorics.PathGraphConnected
 
 /-!
 # The chain of `L` sites: intervals and supports of range `R`

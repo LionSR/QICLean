@@ -5,9 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
-public import QICLean.Spectral.Jordan.JordanUniqueness
 public import QICLean.Spectral.Radius.SubperipheralSpectrum
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import QICLean.Spectral.Jordan.ConditionNumber
+import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+import QICLean.Spectral.Jordan.JordanUniqueness
+import QICLean.Analysis.Norm.BlockDiagonalNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Channel.Determinant.Bound
+import QICLean.Spectral.Jordan.JordanBasis
+import QICLean.Spectral.Jordan.Similarity
 
 /-!
 # Jordan-form asymptotic convergence (Wolf Equations (8.106)--(8.109))

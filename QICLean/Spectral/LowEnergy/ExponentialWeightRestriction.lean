@@ -5,20 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
 public import Mathlib.Analysis.Normed.Algebra.Exponential
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NoncommRing
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
-public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-public import QICLean.Analysis.Projection.WeightedProjection
-public import QICLean.Spectral.Filter.EnergyTruncation
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Projection.WeightedProjection
 
 /-!
 # Exponential weights restricted to a spectral subspace

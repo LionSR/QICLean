@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Rayleigh
-public import QICLean.Analysis.Projection.DetectabilityLemma
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-public import QICLean.Analysis.Projection.ProductOverlapReplacement
-public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Projection.DetectabilityLemma
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Analysis.Projection.ProductOverlapReplacement
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Power iteration for a density matrix with a dominant eigenvalue

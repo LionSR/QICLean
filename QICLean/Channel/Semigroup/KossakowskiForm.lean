@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Module.LinearMap.DivisionRing
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Semigroup.LindbladForm
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Kossakowski Matrix Form — Wolf Theorem 7.1, Equation (7.23)

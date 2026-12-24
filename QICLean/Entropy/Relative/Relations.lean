@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import QICLean.Entropy.Relative.KleinInequality
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Relations among relative entropies

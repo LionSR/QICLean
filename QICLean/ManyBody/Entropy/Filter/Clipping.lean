@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.Optimization.DensitySimplex
-public import QICLean.Analysis.Real.LogClipping
 public import QICLean.ManyBody.Entropy.Filter.Stationarity
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.Optimization.DensitySimplex
+import QICLean.Analysis.Real.LogClipping
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-!
 # Clipping of a stationary filter

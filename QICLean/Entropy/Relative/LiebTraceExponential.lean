@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Relative.KleinInequality
-public import QICLean.Entropy.Relative.SupportIntegral
-public import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Entropy.Relative.SupportIntegral
+import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Lieb's concavity theorem for the trace exponential

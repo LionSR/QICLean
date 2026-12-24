@@ -13,6 +13,7 @@ public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Prescribed middle factors of two-marker coefficients

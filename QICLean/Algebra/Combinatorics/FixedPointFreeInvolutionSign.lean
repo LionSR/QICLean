@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.SetTheory.Cardinal.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.SetTheory.Cardinal.Order
+import Mathlib.Algebra.Ring.CharZero
 
 /-!
 # Signs for fixed-point-free involutions

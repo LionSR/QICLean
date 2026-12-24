@@ -8,6 +8,7 @@ module
 public import QICLean.Kraus.Blocking
 public import QICLean.Channel.KrausMap.KrausAction
 public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Kraus.Transfer
 
 /-!
 # Transfer maps of blocked and relabelled families

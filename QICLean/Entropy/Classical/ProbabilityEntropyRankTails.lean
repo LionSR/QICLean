@@ -10,15 +10,15 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
-public import Lean.Elab.Tactic.Omega
 public import Mathlib.Data.Nat.Find
 public import QICLean.Entropy.Classical.ProbabilityEntropy
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Entropy from finite rank-tail bounds
