@@ -12,10 +12,10 @@ public import QICLean.ManyBody.Sites.GraphBall
 
 The qubits of the toric code sit on the edges of the `L × L` square lattice with periodic boundary
 conditions. The edge `(x, 0)` joins the vertex `x` to `x + (1, 0)`, and the edge `(x, 1)` joins `x`
-to `x + (0, 1)`. The box of radius `r` about `x` consists of the edges `(y, d)` whose base point `y`
-differs from `x` by at most `r` in each coordinate. The boxes of radius at least one are the balls of
-the graph in which two edges are adjacent when their base points differ by at most one in each
-coordinate.
+to `x + (0, 1)`. The box of radius `r` about `x` consists of the edges `(y, d)` with base point `y`
+that differs from `x` by at most `r` in each coordinate. The boxes of radius at least one are the
+balls of the graph in which two edges are adjacent when their base points differ by at most one in
+each coordinate.
 
 ## Main definitions
 

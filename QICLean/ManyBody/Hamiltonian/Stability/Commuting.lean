@@ -119,8 +119,8 @@ end Interaction
 universe uV uX uk
 
 /-- **Stability of the gap for commuting projections.** Let `Φ` be an interaction whose terms are
-commuting projections with a common zero vector. Suppose that every operator on a ball of radius
-`r ≤ M`, compressed to the ground space of the ball of radius `r + l` with `c ≤ l ≤ M`, is a multiple
+commuting projections with a common zero vector. Suppose that every operator on a ball of radius `r
+≤ M`, compressed to the ground space of the ball of radius `r + l` with `c ≤ l ≤ M`, is a multiple
 of the identity. Under every perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`, a
 patch `P` of the spectrum of the dimension of the ground space, of a width that tends to zero with
 the linear size `M` of the system, is separated by `1 / 2` from the rest of the spectrum. Neither
