@@ -1067,10 +1067,9 @@ $N$ in asymptotic phase equivalence.
 
 \begin{definition}[Fixed-order bounded adaptive protocols and phase equivalence]
     \label{def:qccc_ordered_bounded_adaptive}
-    \lean{QuantumCircuit.IsOrderedBoundedSequentialControl,
+    \lean{QuantumCircuit.IsOrderedBoundedSequentialControl, QuantumCircuit.orderedControl,
         QuantumCircuit.IsOrderedBoundedQCccBlock,
         QuantumCircuit.IsOrderedBoundedAdaptiveProtocol,
-        QuantumCircuit.IsOrderedBoundedAdaptiveApproxConversion,
         QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion,
         QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent}
     \leanok
@@ -1086,11 +1085,10 @@ $N$ in asymptotic phase equivalence.
               (iii)~measuring a site $s_0\notin\pi'$ via a single-site trace-preserving
               Kraus family and branching on the outcome to a fixed-order continuation along the
               same remaining list $\pi'$.
-        \item A \emph{fixed-order bounded block} of depth $T$ composes a $B$-bounded protocol of
-              depth at most $T$ on the ring with fixed-order bounded sequential classical control
-              along some site list $\pi$; a \emph{$K$-block fixed-order bounded adaptive
-              protocol} of total quantum depth $T$ composes $K$ fixed-order bounded blocks with a
-              trailing $B$-bounded protocol whose depths sum to at most $T$.
+        \item \emph{Fixed-order bounded blocks} and \emph{$K$-block fixed-order bounded adaptive
+              protocols} are the blocks and $K$-block protocols of
+              Definition~\ref{def:port_bounded_adaptive} over the class of fixed-order bounded
+              sequential classical controls along some site list $\pi$.
         \item A state $\rho$ admits a \emph{fixed-order bounded adaptive $\varepsilon$-approximate
               conversion} to $\sigma$ with parameters $(B,K,T)$ if there exists a $K$-block
               $B$-bounded fixed-order adaptive protocol $\Phi$ of depth at most $T$ satisfying
@@ -1109,16 +1107,11 @@ $N$ in asymptotic phase equivalence.
         QuantumCircuit.IsOrderedBoundedSequentialControl.mono,
         QuantumCircuit.IsOrderedBoundedSequentialControl.comp_left_onsite,
         QuantumCircuit.IsOrderedBoundedSequentialControl.isBoundedSequentialControl,
+        QuantumCircuit.isControlFamily_orderedControl,
+        QuantumCircuit.orderedControl.boundedControl,
         QuantumCircuit.IsOrderedBoundedQCccBlock.isBoundedQCccBlock,
-        QuantumCircuit.IsOrderedBoundedQCccBlock.mono,
         QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.dimension_bounds,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.isAdaptiveProtocol,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.mono,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.comp,
         QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.isBoundedAdaptiveAsymptoticConversion,
-        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.refl,
-        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.trans,
         QuantumCircuit.isOrderedBoundedAdaptivePhaseEquivalent_equivalence}
     \leanok
     \uses{def:qccc_ordered_bounded_adaptive, def:port_bounded_adaptive,
@@ -1145,21 +1138,15 @@ $N$ in asymptotic phase equivalence.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qccc_ordered_bounded_adaptive, lem:port_bounded_adaptive_props,
-        lem:random_kraus_trace_norm_contraction}
+        thm:port_adaptive_asymptotic}
     Part~(1) follows by structural induction on the derivation of fixed-order bounded sequential
     classical control: the base case assumes duplicate-freeness and dimension bounds, onsite
     prefixing preserves $\pi$ and composes on the left directly by the onsite clause,
     and each measurement step prepends $s_0\notin\pi'$ while shrinking the unmeasured
-    site budget in bounded sequential control. Part~(2) follows by induction on $K$, merging the
-    trailing quantum circuit of the first protocol into the leading circuit of the second and
-    lifting monotonicity and the forgetful inclusions from~(1) and
-    Lemma~\ref{lem:port_bounded_adaptive_props}. For~(3), forgetfulness transfers each fixed-order
-    protocol directly to a bounded adaptive protocol; reflexivity on a fixed $d$-level qudit
-    alphabet uses the $0$-block depth-$0$ identity protocol with bound $B=d$; transitivity composes
-    the protocols via~(2) and sums the trace-norm errors by trace-norm contractivity
-    (Lemma~\ref{lem:random_kraus_trace_norm_contraction}) with parameters
-    $(\max(B_1,B_2),K_1+K_2)$; and mutual convertibility therefore forms an equivalence relation on
-    families over a single shared qudit dimension $d\ge1$.
+    site budget in bounded sequential control. By~(1) the fixed-order controls form a control
+    family contained in the bounded sequential controls, so
+    Lemma~\ref{lem:port_bounded_adaptive_props} gives~(2). Reflexivity and transitivity in~(3) are
+    those of Theorem~\ref{thm:port_adaptive_asymptotic}, with $B=d$ for reflexivity.
 \end{proof}
 
 \begin{theorem}[Embedding of environment-free ring $\mathrm{QCcc}$ into fixed-order bounded adaptive protocols]

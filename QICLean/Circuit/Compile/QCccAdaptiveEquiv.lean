@@ -28,7 +28,6 @@ Forward compilation into `(K + 1)`-block `QCcc` on `Geometry.portRing N (2 * m +
 
 * `QuantumCircuit.IsOrderedBoundedSequentialControl`, `QuantumCircuit.IsOrderedBoundedQCccBlock`,
   `QuantumCircuit.IsOrderedBoundedAdaptiveProtocol`,
-  `QuantumCircuit.IsOrderedBoundedAdaptiveApproxConversion`,
   `QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion`,
   `QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent`.
 * `QuantumCircuit.IsSequentialSiteLOCC.isOrderedBoundedSequentialControl`,
@@ -242,121 +241,53 @@ theorem IsOrderedBoundedSequentialControl.isBoundedSequentialControl {order : Li
       rw [List.toFinset_cons, Finset.erase_insert (List.mem_toFinset.not.mpr hs₀)]
     exact .measure s₀ (by simp) M hM hX Ψ fun m ↦ herase ▸ ih m
 
+/-- The bounded sequential classical controls along some site list fixed in advance. -/
+def orderedControl (N B : ℕ) : SiteMapClass N :=
+  fun _ _ _ _ _ _ Φ ↦ ∃ order : List (Fin N), IsOrderedBoundedSequentialControl N B order Φ
+
+theorem isControlFamily_orderedControl : IsControlFamily orderedControl where
+  mono hB _ _ _ _ _ _ _ := fun ⟨order, h⟩ ↦ ⟨order, h.mono hB⟩
+  id hX := ⟨[], .done List.nodup_nil hX⟩
+  isAdaptiveProtocol := fun ⟨_, h⟩ ↦ h.isBoundedSequentialControl.isAdaptiveProtocol
+
+/-- A control along a fixed list is one whose measurement order may depend on the outcomes. -/
+theorem orderedControl.boundedControl (h : orderedControl N B Φ) : boundedControl N B Φ :=
+  let ⟨_, h⟩ := h
+  h.isBoundedSequentialControl.mono le_rfl (Finset.subset_univ _)
+
 variable (N B) in
 /-- **One fixed-order bounded `QCcc` block on the ring.** -/
-def IsOrderedBoundedQCccBlock (T : ℕ)
+abbrev IsOrderedBoundedQCccBlock (T : ℕ)
     (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ (order : List (Fin N)) (Y : Fin N → Type) (_ : ∀ s, Fintype (Y s)) (_ : ∀ s, DecidableEq (Y s))
-    (Φ_Q : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ)
-    (Φ_C : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ),
-    order.Nodup ∧ IsBoundedProtocol (Geometry.ring N) B T Φ_Q ∧
-    IsOrderedBoundedSequentialControl N B order Φ_C ∧ Φ = Φ_C ∘ₗ Φ_Q
+  IsControlBlock N B (orderedControl N B) T Φ
 
+variable (N B) in
 /-- **`K`-block fixed-order bounded adaptive protocol on the ring.** -/
-inductive IsOrderedBoundedAdaptiveProtocol (N B : ℕ) :
-    (K T : ℕ) → {X Z : Fin N → Type} →
-    [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
-    [∀ s, Fintype (Z s)] → [∀ s, DecidableEq (Z s)] →
-    (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop
-  | zero {T : ℕ} {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-      [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-      {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
-      IsBoundedProtocol (Geometry.ring N) B T Φ → IsOrderedBoundedAdaptiveProtocol N B 0 T Φ
-  | succ {K T₁ T₂ T : ℕ} {X Y Z : Fin N → Type}
-      [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-      [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-      [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-      {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-      {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
-      IsOrderedBoundedQCccBlock N B T₁ Φ₁ → IsOrderedBoundedAdaptiveProtocol N B K T₂ Φ₂ →
-      T₁ + T₂ ≤ T → IsOrderedBoundedAdaptiveProtocol N B (K + 1) T (Φ₂ ∘ₗ Φ₁)
+abbrev IsOrderedBoundedAdaptiveProtocol (K T : ℕ)
+    (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
+  IsControlProtocol N B (orderedControl N B) K T Φ
 
 theorem IsOrderedBoundedQCccBlock.isBoundedQCccBlock {T : ℕ}
-    (h : IsOrderedBoundedQCccBlock N B T Φ) : IsBoundedQCccBlock N B T Φ := by
-  obtain ⟨_, Y, i₁, i₂, Φ_Q, Φ_C, -, hQ, hC, rfl⟩ := h
-  exact ⟨Y, i₁, i₂, Φ_Q, Φ_C, hQ, hC.isBoundedSequentialControl.mono le_rfl (Finset.subset_univ _),
-    rfl⟩
-
-theorem IsOrderedBoundedQCccBlock.mono {B' T T' : ℕ} (h : IsOrderedBoundedQCccBlock N B T Φ)
-    (hB : B ≤ B') (hT : T ≤ T') : IsOrderedBoundedQCccBlock N B' T' Φ := by
-  obtain ⟨order, Y, i₁, i₂, Φ_Q, Φ_C, hnd, hQ, hC, rfl⟩ := h
-  exact ⟨order, Y, i₁, i₂, Φ_Q, Φ_C, hnd, hQ.mono hB hT, hC.mono hB, rfl⟩
+    (h : IsOrderedBoundedQCccBlock N B T Φ) : IsBoundedQCccBlock N B T Φ :=
+  h.imp (fun _ _ _ _ _ _ _ ↦ orderedControl.boundedControl) le_rfl le_rfl
 
 theorem IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol {K T : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) : IsBoundedAdaptiveProtocol N B K T Φ := by
-  induction h with
-  | zero hΦ => exact .zero hΦ
-  | succ h₁ _ hsum ih => exact .succ h₁.isBoundedQCccBlock ih hsum
-
-theorem IsOrderedBoundedAdaptiveProtocol.dimension_bounds {K T : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) :
-    (∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) ∧
-      ∀ s, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := h.isBoundedAdaptiveProtocol.dimension_bounds
-
-theorem IsOrderedBoundedAdaptiveProtocol.isAdaptiveProtocol {K T : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) : IsAdaptiveProtocol (Geometry.ring N) T Φ :=
-  h.isBoundedAdaptiveProtocol.isAdaptiveProtocol
-
-theorem IsOrderedBoundedAdaptiveProtocol.mono {B' K K' T T' : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) (hB : B ≤ B') (hK : K ≤ K') (hT : T ≤ T') :
-    IsOrderedBoundedAdaptiveProtocol N B' K' T' Φ := by
-  obtain ⟨dK, rfl⟩ := Nat.exists_eq_add_of_le hK; clear hK
-  have hbase : IsOrderedBoundedAdaptiveProtocol N B' K T' Φ := by
-    clear dK
-    induction h generalizing T' with
-    | zero hΦ => exact .zero (hΦ.mono hB hT)
-    | succ h₁ _ hsum ih => exact .succ (h₁.mono hB le_rfl) (ih le_rfl) (hsum.trans hT)
-  induction dK with
-  | zero => exact hbase
-  | succ dK ih =>
-    have hX' := ih.dimension_bounds.1
-    have hid : IsOrderedBoundedQCccBlock N B' 0
-        (LinearMap.id : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] _) :=
-      ⟨[], X, inferInstance, inferInstance, LinearMap.id, LinearMap.id, List.nodup_nil,
-        IsBoundedProtocol.id hX', .done List.nodup_nil hX', by simp⟩
-    rw [show K + (dK + 1) = (K + dK) + 1 by omega]
-    simpa using IsOrderedBoundedAdaptiveProtocol.succ hid ih (by omega)
-
-theorem IsOrderedBoundedAdaptiveProtocol.comp {K₁ K₂ T₁ T₂ : ℕ}
-    {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-    {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h₁ : IsOrderedBoundedAdaptiveProtocol N B K₁ T₁ Φ₁)
-    (h₂ : IsOrderedBoundedAdaptiveProtocol N B K₂ T₂ Φ₂) :
-    IsOrderedBoundedAdaptiveProtocol N B (K₁ + K₂) (T₁ + T₂) (Φ₂ ∘ₗ Φ₁) := by
-  induction h₁ with
-  | @zero T₁' X₁ Y₁ _ _ _ _ Φ₁' hΦ₁ =>
-    cases h₂ with
-    | zero hΦ₂ => exact .zero (hΦ₁.comp hΦ₂)
-    | @succ K₂' T₂a T₂b T₂' _ Y' _ _ _ _ _ _ _ Φ₂a Φ₂b h₂a h₂b hsum =>
-      obtain ⟨ord, W, iW₁, iW₂, Φ_Q, Φ_C, hnd, hQ, hC, rfl⟩ := h₂a
-      simpa [zero_add, LinearMap.comp_assoc] using IsOrderedBoundedAdaptiveProtocol.succ
-        ⟨ord, W, iW₁, iW₂, Φ_Q ∘ₗ Φ₁', Φ_C, hnd, hΦ₁.comp hQ, hC, by simp⟩ h₂b (by omega)
-  | @succ K₁' T₁a T₁b T₁' _ Y' _ _ _ _ _ _ _ Φ₁a Φ₁b h₁a h₁b hsum ih =>
-    rw [show K₁' + 1 + K₂ = (K₁' + K₂) + 1 by omega, ← LinearMap.comp_assoc]
-    exact .succ h₁a (ih h₂) (by omega)
-
-/-- Approximate conversion by a `K`-block fixed-order bounded adaptive protocol on the ring. -/
-def IsOrderedBoundedAdaptiveApproxConversion (N B K T : ℕ) (ε : ℝ)
-    {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-    (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  IsApproxConversionBy (IsOrderedBoundedAdaptiveProtocol N B K T) ε ρ σ
+    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) : IsBoundedAdaptiveProtocol N B K T Φ :=
+  h.imp (fun _ _ _ _ _ _ _ ↦ orderedControl.boundedControl) le_rfl le_rfl
 
 section OrderedAsymptotic
 
-variable {X Y Z : ∀ N, Fin N → Type}
+variable {X Z : ∀ N, Fin N → Type}
   [∀ N s, Fintype (X N s)] [∀ N s, DecidableEq (X N s)]
-  [∀ N s, Fintype (Y N s)] [∀ N s, DecidableEq (Y N s)]
   [∀ N s, Fintype (Z N s)] [∀ N s, DecidableEq (Z N s)]
 
 /-- **Uniform-`(B, K)` fixed-order bounded adaptive asymptotic conversion on the ring.**
 Both `B` and `K` are quantified strictly before `N`. Source: arXiv:2103.13367, paragraph
 "Phases of matter". -/
-def IsOrderedBoundedAdaptiveAsymptoticConversion
+abbrev IsOrderedBoundedAdaptiveAsymptoticConversion
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ B K : ℕ, IsPolylogAsymptoticBy fun N T ε ↦
-    IsOrderedBoundedAdaptiveApproxConversion N B K T ε (ρ N) (σ N)
+  IsControlAsymptoticConversion orderedControl ρ σ
 
 /-- **Fixed-order bounded adaptive phase equivalence:** mutual asymptotic conversion. -/
 def IsOrderedBoundedAdaptivePhaseEquivalent
@@ -373,29 +304,7 @@ theorem IsOrderedBoundedAdaptiveAsymptoticConversion.isBoundedAdaptiveAsymptotic
   obtain ⟨B, K, p, C, ε, hC, hε, hev⟩ := h
   refine ⟨B, K, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev] with N ⟨T, hT, Φ, hΦ, herr⟩
-  exact ⟨T, hT, Φ, hΦ.isBoundedAdaptiveProtocol, herr⟩
-
-theorem IsOrderedBoundedAdaptiveAsymptoticConversion.refl
-    {B : ℕ} (hX : ∀ᶠ N in atTop, ∀ s, 0 < Nat.card (X N s) ∧ Nat.card (X N s) ≤ B)
-    (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
-    IsOrderedBoundedAdaptiveAsymptoticConversion ρ ρ :=
-  ⟨B, 0, IsPolylogAsymptoticBy.refl <| hX.mono fun N hXN ↦
-    ⟨LinearMap.id, .zero (IsBoundedProtocol.id hXN), by simp [traceNorm_zero]⟩⟩
-
-theorem IsOrderedBoundedAdaptiveAsymptoticConversion.trans
-    {ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ}
-    {σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ}
-    {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
-    (h₁ : IsOrderedBoundedAdaptiveAsymptoticConversion ρ σ)
-    (h₂ : IsOrderedBoundedAdaptiveAsymptoticConversion σ τ) :
-    IsOrderedBoundedAdaptiveAsymptoticConversion ρ τ :=
-  let ⟨B₁, K₁, h₁⟩ := h₁
-  let ⟨B₂, K₂, h₂⟩ := h₂
-  ⟨max B₁ B₂, K₁ + K₂, IsPolylogAsymptoticBy.trans_add h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦
-    IsApproxConversionBy.trans
-      (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
-        (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl))
-      (fun hΦ₂ ↦ hΦ₂.isAdaptiveProtocol.traceNorm_map_le) h₁ h₂⟩
+  exact ⟨T, hT, Φ, IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol hΦ, herr⟩
 
 end OrderedAsymptotic
 
@@ -410,7 +319,8 @@ theorem isOrderedBoundedAdaptivePhaseEquivalent_equivalence {d : ℕ} [NeZero d]
       Eventually.of_forall fun _ _ ↦ ⟨by simpa [Qudits] using NeZero.pos d, by simp [Qudits]⟩
     ⟨.refl hX ρ, .refl hX ρ⟩
   symm h := ⟨h.2, h.1⟩
-  trans h₁ h₂ := ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩
+  trans h₁ h₂ := ⟨h₁.1.trans isControlFamily_orderedControl h₂.1,
+    h₂.2.trans isControlFamily_orderedControl h₁.2⟩
 
 end OrderedBoundedAdaptive
 
@@ -465,7 +375,7 @@ theorem IsSequentialSiteLOCC.isBoundedSequentialControl {sites : List (Fin N)}
 /-- Every `QCcc` block on `Geometry.ring N` with `D = ∅` is a fixed-order bounded `QCcc` block. -/
 theorem IsQCccBlock.isOrderedBoundedQCccBlock_empty {ℓ : ℕ}
     (h : IsQCccBlock (Geometry.ring N) ∅ B ℓ Φ) : IsOrderedBoundedQCccBlock N B ℓ Φ := by
-  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, hD, hdim, hu, hub, hd, hnd, hlocc, rfl⟩ := h
+  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, hD, hdim, hu, hub, hd, -, hlocc, rfl⟩ := h
   have hdim' : u.IsDimBounded Finset.univ B := by simpa using hdim
   have hE1 : ∀ s, Nat.card (E s) = 1 := fun s ↦
     have := (hD s (Finset.notMem_empty s)).1
@@ -494,9 +404,9 @@ theorem IsQCccBlock.isOrderedBoundedQCccBlock_empty {ℓ : ℕ}
           Circuit.depth_comp _ _
       _ = u.depth := by rw [Circuit.depth_ofLayer, qcccPrepareLayer, Layer.depth_ofOnsite, zero_add]
       _ ≤ ℓ := hd
-  exact ⟨sites, fun s ↦ Z s × F s, inferInstance, inferInstance, _, _, hnd, hQ,
-    (hlocc.isOrderedBoundedSequentialControl hZF).comp_left_onsite
-      (fun s ↦ KrausFamily.traceRight (Z s) (F s)) (fun _ ↦ KrausFamily.isTP_traceRight) hZ,
+  exact ⟨fun s ↦ Z s × F s, inferInstance, inferInstance, _, _, hQ,
+    ⟨sites, (hlocc.isOrderedBoundedSequentialControl hZF).comp_left_onsite
+      (fun s ↦ KrausFamily.traceRight (Z s) (F s)) (fun _ ↦ KrausFamily.isTP_traceRight) hZ⟩,
     by simp [qcccTraceLayer, LinearMap.comp_assoc]⟩
 
 /-- Every `QCcc` block on `Geometry.ring N` with `D = ∅` is a bounded `QCcc` block. -/
@@ -514,7 +424,7 @@ theorem IsQCccProtocol.isOrderedBoundedAdaptiveProtocol_empty {k ℓ : ℕ}
   | zero _ => rw [zero_mul]; exact .zero (IsBoundedProtocol.id hX)
   | @succ k' ℓ _ _ _ _ _ _ _ _ _ _ _ h₁ _ ih =>
     have h₁' := h₁.isOrderedBoundedQCccBlock_empty
-    have ⟨_, _, _, _, _, _, _, _, hC, _⟩ := h₁'
+    have ⟨_, _, _, _, _, _, ⟨_, hC⟩, _⟩ := h₁'
     exact .succ h₁' (ih hC.dimension_bounds.2) (by rw [Nat.succ_mul]; omega)
 
 /-- Every `k`-block `QCcc` protocol on `Geometry.ring N` with `D = ∅` and input bases in `1..B`
@@ -523,7 +433,8 @@ theorem IsQCccProtocol.isBoundedAdaptiveProtocol_empty {k ℓ : ℕ}
     (h : IsQCccProtocol (Geometry.ring N) ∅ B k ℓ Φ)
     (hX : ∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) :
     IsBoundedAdaptiveProtocol N B k (k * ℓ) Φ :=
-  (h.isOrderedBoundedAdaptiveProtocol_empty hX).isBoundedAdaptiveProtocol
+  IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol
+    (h.isOrderedBoundedAdaptiveProtocol_empty hX)
 
 section ConverseAsymptotic
 

@@ -69,7 +69,7 @@ theorem IsOrderedBoundedQCccBlock.exists_portRing_isQCccBlock
   have hw₂0 : w₂ ≠ 0 := by simp [w₂, Fin.ext_iff]
   have hD : ∀ i : Fin N, ∃ w : Fin W, (i, w) ∈ nonPortWires N W := fun i ↦
     ⟨⟨1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [Fin.ext_iff]⟩⟩
-  obtain ⟨order, Y, _, _, Φ_Q, Φ_C, -, hQ, hC, rfl⟩ := h
+  obtain ⟨Y, _, _, Φ_Q, Φ_C, hQ, ⟨order, hC⟩, rfl⟩ := h
   have hX := hQ.dimension_bounds.1
   have hY := hC.dimension_bounds.1
   have hZ := hC.dimension_bounds.2
@@ -194,7 +194,7 @@ private theorem exists_portRing_isQCccAsymptoticConversion_of_ordered_uniform
     (ρ σ : ∀ N : ℕ, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ)
     (hconv : ∃ (p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
       ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-        IsOrderedBoundedAdaptiveApproxConversion N B K T (ε N) (ρ N) (σ N)) :
+        IsApproxConversionBy (IsOrderedBoundedAdaptiveProtocol N B K T) (ε N) (ρ N) (σ N)) :
     let enc (N : ℕ) :
         Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
           Matrix (Config (Qudits (Fin N × Fin (2 * m + 1)) d))
@@ -209,7 +209,8 @@ private theorem exists_portRing_isQCccAsymptoticConversion_of_ordered_uniform
   refine ⟨K + 1, p, (2 * m : ℝ) * C, ε, by positivity, hε, ?_⟩
   filter_upwards [hN, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨Φ', hΦ', hm'⟩ :=
-    hΦ.exists_portRing_isQCccProtocol hN2 hm hB (portWireEmbedding N m d) (portWireEmbedding N m d)
+    IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol hN2 hm hB hΦ
+      (portWireEmbedding N m d) (portWireEmbedding N m d)
   refine ⟨2 * m * T, ?_, Φ', hΦ', ?_⟩
   · push_cast
     calc

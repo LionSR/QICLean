@@ -964,7 +964,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \begin{definition}[Bounded sequential control and $K$-block adaptive protocols]
     \label{def:port_bounded_adaptive}
     \lean{QuantumCircuit.placeSingleSite, QuantumCircuit.placeSingleSite_single_eq_diagonal,
-        QuantumCircuit.IsBoundedSequentialControl,
+        QuantumCircuit.IsBoundedSequentialControl, QuantumCircuit.SiteMapClass,
+        QuantumCircuit.IsControlFamily, QuantumCircuit.IsControlBlock,
+        QuantumCircuit.IsControlProtocol, QuantumCircuit.boundedControl,
         QuantumCircuit.IsBoundedQCccBlock, QuantumCircuit.IsBoundedAdaptiveProtocol}
     \leanok
     \uses{def:protocols_protocol, def:circuits_layer, def:sites_place}
@@ -981,13 +983,18 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               outcome $m$ to a bounded sequential classical-control continuation on the reduced
               budget $R\setminus\{s_0\}$. This enforces internal causal ordering and the
               one-measurement-per-site rule of~\cite{Piroli2021LOCC}.
-        \item A \emph{bounded quantum-circuit-with-classical-communication block} of depth $T$ is
-              the composition $\Phi_C\circ\Phi_Q$ of a $B$-bounded protocol $\Phi_Q$ of depth at
-              most $T$ on the ring followed by bounded sequential classical control $\Phi_C$ with
-              full site budget $\Fin{N}$.
-        \item A \emph{$K$-block bounded adaptive protocol} of total quantum depth $T$ is the
-              composition of $K$ bounded blocks (with a trailing $B$-bounded quantum protocol at
-              $K=0$) whose quantum depths sum to at most $T$.
+        \item Let $\mathcal C$ be a class of linear maps between operators on the ring. A
+              \emph{block over $\mathcal C$} of depth $T$ is the composition
+              $\Phi_C\circ\Phi_Q$ of a $B$-bounded protocol $\Phi_Q$ of depth at most $T$ on the
+              ring followed by a map $\Phi_C\in\mathcal C$. A \emph{$K$-block protocol over
+              $\mathcal C$} of total quantum depth $T$ is the composition of $K$ such blocks and
+              a trailing $B$-bounded quantum protocol whose depths sum to at most $T$. The classes
+              $\mathcal C_{N,B}$ form a \emph{control family} if they increase with $B$, contain
+              the identity on bases of cardinality in $[1,B]$, and consist of adaptive protocols
+              of depth $0$.
+        \item \emph{Bounded quantum-circuit-with-classical-communication blocks} and
+              \emph{$K$-block bounded adaptive protocols} are those over the class of bounded
+              sequential classical controls with full site budget $\Fin{N}$.
     \end{enumerate}
 \end{definition}
 
@@ -996,24 +1003,23 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \lean{QuantumCircuit.IsBoundedSequentialControl.dimension_bounds,
         QuantumCircuit.IsBoundedSequentialControl.mono,
         QuantumCircuit.IsBoundedSequentialControl.isAdaptiveProtocol,
-        QuantumCircuit.IsBoundedProtocol.isBoundedAdaptiveProtocol,
-        QuantumCircuit.IsBoundedAdaptiveProtocol.dimension_bounds,
-        QuantumCircuit.IsBoundedQCccBlock.isBoundedAdaptiveProtocol,
-        QuantumCircuit.IsBoundedQCccBlock.mono,
-        QuantumCircuit.IsBoundedAdaptiveProtocol.mono,
-        QuantumCircuit.IsBoundedAdaptiveProtocol.comp,
-        QuantumCircuit.IsBoundedAdaptiveProtocol.isAdaptiveProtocol}
+        QuantumCircuit.isControlFamily_boundedControl,
+        QuantumCircuit.IsControlBlock.imp, QuantumCircuit.IsControlProtocol.imp,
+        QuantumCircuit.IsControlProtocol.dimension_bounds,
+        QuantumCircuit.IsControlProtocol.mono, QuantumCircuit.IsControlProtocol.comp,
+        QuantumCircuit.IsControlProtocol.isAdaptiveProtocol,
+        QuantumCircuit.IsBoundedQCccBlock.isBoundedAdaptiveProtocol}
     \leanok
     \uses{def:port_bounded_adaptive, thm:protocols_comp, lem:protocols_feedforward,
         lem:port_bounded_protocol_basic}
     Every bounded sequential classical-control map has input and output dimensions in $[1,B]$, is
-    monotone in $B$ and $R$, and is an adaptive protocol of depth $0$ on the ring. Every
-    $K$-block bounded adaptive protocol of depth $T$ has input and output dimensions in $[1,B]$, is
-    monotone in $(B,K,T)$, is an adaptive protocol of depth $T$ on the ring, and composes
-    additively: the composition of a $K_1$-block depth-$T_1$ protocol with a $K_2$-block
-    depth-$T_2$ protocol is a $(K_1+K_2)$-block protocol of depth $T_1+T_2$. Every non-adaptive
-    bounded protocol is a $0$-block protocol, and every single bounded block is a $1$-block
-    protocol of the same depth.
+    monotone in $B$ and $R$, and is an adaptive protocol of depth $0$ on the ring; hence these
+    maps form a control family. For every control family, a $K$-block protocol of depth $T$ has
+    input and output dimensions in $[1,B]$, is monotone in $(B,K,T)$ and in the class, is an
+    adaptive protocol of depth $T$ on the ring, and composes additively: the composition of a
+    $K_1$-block depth-$T_1$ protocol with a $K_2$-block depth-$T_2$ protocol is a
+    $(K_1+K_2)$-block protocol of depth $T_1+T_2$. Every single bounded block is a $1$-block
+    bounded adaptive protocol of the same depth.
 \end{lemma}
 \begin{proof}\leanok
     Each measurement step in bounded sequential classical control is a single onsite layer of depth
@@ -1128,9 +1134,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \begin{theorem}[Uniform-$(B,K)$ asymptotic adaptive compilation]
     \label{thm:port_adaptive_asymptotic}
     \lean{QuantumCircuit.IsAdaptiveProtocol.traceNorm_map_le,
-        QuantumCircuit.IsBoundedAdaptiveApproxConversion,
+        QuantumCircuit.IsControlAsymptoticConversion,
+        QuantumCircuit.IsControlAsymptoticConversion.refl,
+        QuantumCircuit.IsControlAsymptoticConversion.trans,
         QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion,
-        QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.trans,
         QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.exists_portRing}
     \leanok
     \uses{thm:port_adaptive_compile, lem:port_bounded_adaptive_props}
@@ -1139,7 +1146,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     before $N$), $p\in\N$, $C\ge 0$, and $\varepsilon_N\to 0$ such that for all sufficiently large
     $N$, some $K$-block $B$-bounded adaptive protocol $\Phi_N$ of quantum depth
     $T_N\le C(1+\log(N+1))^p$ satisfies $\lVert\Phi_N(\rho_N)-\sigma_N\rVert_1\le\varepsilon_N$.
-    Such conversions compose with bounds $(\max(B_1,B_2), K_1+K_2)$.
+    The same definition applies to protocols over any control family. Such conversions are
+    reflexive on families whose local dimensions eventually lie in $[1,B]$, and compose with
+    bounds $(\max(B_1,B_2), K_1+K_2)$.
 
     Moreover, for $d\ge 2$ and state families on $N$ physical $d$-level qudits, every uniform
     $(B,K)$-bounded adaptive asymptotic conversion compiles---with $k=\lceil\log_d B\rceil\ge 1$

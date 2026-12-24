@@ -517,6 +517,20 @@ metrics. No statement that is kept gained a hypothesis.
   and its logarithmic spectrum is a clipped multiple of that of the state) were spelled out in
   twelve statements. They are now the predicate `Entropy.IsClippedFilter`, by definition the same
   conjunction.
+- **Bounded adaptive protocols.** The protocols of `K` blocks whose classical control visits the
+  sites in an arbitrary order and those with one fixed order per block were developed in parallel.
+  They are now the cases `boundedControl` and `orderedControl` of `IsControlProtocol`, and what
+  their composition uses is `IsControlFamily`. The predicates `IsBoundedQCccBlock`,
+  `IsBoundedAdaptiveProtocol`, `IsBoundedAdaptiveAsymptoticConversion` and their ordered
+  counterparts keep their names and meaning. Removed, in favour of `IsControlBlock.imp`,
+  `IsControlProtocol.{imp,dimension_bounds,comp,mono,isAdaptiveProtocol}` and
+  `IsControlAsymptoticConversion.{refl,trans}`: `IsBoundedProtocol.isBoundedAdaptiveProtocol`,
+  `IsBoundedQCccBlock.mono`, `IsBoundedAdaptiveProtocol.{dimension_bounds,mono,comp,isAdaptiveProtocol}`,
+  `IsBoundedAdaptiveApproxConversion`, `IsBoundedAdaptiveAsymptoticConversion.trans`, and
+  `IsOrderedBoundedQCccBlock.mono`,
+  `IsOrderedBoundedAdaptiveProtocol.{dimension_bounds,isAdaptiveProtocol,mono,comp}`,
+  `IsOrderedBoundedAdaptiveApproxConversion`,
+  `IsOrderedBoundedAdaptiveAsymptoticConversion.{refl,trans}`.
 
 ## Kept although unused
 
