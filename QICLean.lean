@@ -88,6 +88,7 @@ public import QICLean.Algebra.Kronecker.MatrixRealignment
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import QICLean.Algebra.Kronecker.OverlappingLiftAlgebra
 public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Algebra.Kronecker.PauliString
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 public import QICLean.Algebra.Kronecker.PiKroneckerRange
@@ -1676,6 +1677,9 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
+public import QICLean.ManyBody.Hamiltonian.Stability.Commuting
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
@@ -1686,6 +1690,10 @@ public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
 public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Basic
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Homology
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Lattice
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Stability
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
 public import QICLean.ManyBody.Hamiltonian.VariationalBound
@@ -2199,6 +2207,7 @@ public import QICLean.Spectral.Perturbation.GapPerturbation
 public import QICLean.Spectral.Perturbation.GroundEnergyResidual
 public import QICLean.Spectral.Perturbation.KernelGapPerturbation
 public import QICLean.Spectral.Perturbation.ResidualComparison
+public import QICLean.Spectral.Projection.CommutingProjections
 public import QICLean.Spectral.Projection.ContinuousSpectralProjection
 public import QICLean.Spectral.Projection.EigenvectorProjection
 public import QICLean.Spectral.Projection.ExponentialDrop
@@ -2208,6 +2217,7 @@ public import QICLean.Spectral.Projection.KernelProjection
 public import QICLean.Spectral.Projection.ProjectionBounds
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 public import QICLean.Spectral.Projection.SpectralCutoff
+public import QICLean.Spectral.Projection.SpectralPatch
 public import QICLean.Spectral.Projection.TwoForms
 public import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 public import QICLean.Spectral.Radius.PowerDecay

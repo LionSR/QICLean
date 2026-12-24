@@ -1,0 +1,432 @@
+\chapter{Stability of the toric code}
+\label{ch:commuting_stability}
+
+Bravyi, Hastings and Michalakis~\cite{BravyiHastingsMichalakis2010} proved that the topological
+order of Hamiltonians of commuting projections is stable under small quasi-local perturbations.
+This chapter applies the stability theorem of Michalakis and
+Zwolak~\cite{Michalakis2013Stability}, Theorem~\ref{thm:gap_stability}, to such Hamiltonians.
+The gap conditions hold automatically, and local topological quantum order reduces to a condition on
+local operators, which for Pauli operators becomes a question on linear algebra over the field
+$\mathbb F_2$ with two elements. For the toric code on a torus the question is whether closed chains
+in a box are boundaries. The result is Theorem~\ref{thm:toric_code_stability}: the fourfold
+degeneracy of the toric code and its gap are stable, uniformly in the size of the torus.
+
+\section{Commuting projections}
+\label{sec:commuting_stability_criterion}
+
+The notation is that of Chapter~\ref{ch:gap_stability}: $\Phi=(h_i)_{i\in I}$ is an interaction
+with supports $T_i$ on the sites $V$ of a finite graph, $b_u(r)$ is the ball of radius $r$ about
+$u$, and $P_B$ is the projection onto the kernel of $H_B=\sum_{T_i\subseteq B}h_i$.
+
+\begin{lemma}[The gap of a sum of commuting projections]
+    \label{lem:commuting_projections_gap}
+    \lean{Matrix.sum_le_sum_mul_sum_of_commute, Matrix.one_sub_kernelProjection_le_of_le_mul_self,
+        Matrix.one_sub_kernelProjection_sum_le}
+    \leanok
+    \uses{def:kernel_completion}
+    Let $h_1,\dots,h_n$ be pairwise commuting orthogonal projections and $H=\sum_ih_i$. Then
+    $H\le H^2$. Every positive semidefinite $H$ with $H\le H^2$ satisfies
+    $1-\Pi_{\ker H}\le H$.
+\end{lemma}
+\begin{proof}\leanok
+    We have $H^2-H=\sum_{i\ne j}h_ih_j$, and $h_ih_j$ is an orthogonal projection when $h_i$ and
+    $h_j$ commute. If $H\ge0$ and $H\le H^2$, every eigenvalue $t$ of $H$ satisfies $t=0$ or
+    $t\ge1$, so $1-\mathbf 1_{\{0\}}(t)\le t$ on the spectrum of $H$.
+\end{proof}
+
+\begin{lemma}[Local gaps of commuting projections]
+    \label{lem:commuting_local_gap}
+    \lean{ManyBody.Interaction.one_sub_regionGroundProjection_le,
+        ManyBody.Interaction.hasLocalGap_of_commute}
+    \leanok
+    \uses{def:gap_stability_region_projection, def:gap_stability_local_gap}
+    Let the terms of $\Phi$ be pairwise commuting orthogonal projections. Then $1-P_B\le H_B$ for
+    every region $B$. In particular, $\Phi$ has local gaps $1$ up to every scale.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:commuting_projections_gap}
+    Apply Lemma~\ref{lem:commuting_projections_gap} to the terms supported in $B$.
+\end{proof}
+
+\begin{lemma}[Local topological quantum order from compressions]
+    \label{lem:commuting_local_tqo}
+    \lean{ManyBody.Interaction.hasLocalTQO_of_compression, ManyBody.hasRapidDecay_ite_lt}
+    \leanok
+    \uses{def:gap_stability_local_tqo, def:gap_stability_rapid_decay}
+    Let $c,M\in\N$. Suppose that for all $u\in V$, $r\le M$, $c\le l\le M$ and
+    $O\in\mathcal A_{b_u(r)}$ there is $z\in\C$ with
+    \begin{align*}
+        P_{b_u(r+l)}\,O\,P_{b_u(r+l)}=z\,P_{b_u(r+l)} .
+    \end{align*}
+    Then $\Phi$ has local topological quantum order $\Delta$ up to the scale $M$, where
+    $\Delta(l)=2$ for $l<c$ and $\Delta(l)=0$ for $l\ge c$. This $\Delta$ decays rapidly.
+\end{lemma}
+\begin{proof}\leanok
+    Write $P=P_{b_u(r+l)}$. For $l\ge c$ the trace of $POP=zP$ gives $z\tr P=\tr(PO)$, so
+    $POP=\frac{\tr(PO)}{\tr P}P$. For $l<c$ use $\lVert POP\rVert\le\lVert O\rVert$ and
+    $\lvert\tr(PO)\rvert\le\lVert O\rVert\tr P$.
+\end{proof}
+
+\begin{theorem}[Stability of the gap for commuting projections]
+    \label{thm:commuting_gap_stability}
+    \lean{ManyBody.exists_gap_stability_of_commute}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_region_projection,
+        def:hamiltonians_zero_space}
+    Let $R,v_R,k,c\in\N$ and $b_0,\mathcal K\in\R$, and let $0\le f(r)\le C_fe^{-c_fr^\alpha}$
+    with $c_f>0$ and $0<\alpha\le1$. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with
+    $\varepsilon(M)\to0$ and $M_0\in\N$, depending on these data only, with the following property.
+
+    Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$, let its terms be
+    pairwise commuting orthogonal projections with a nonzero common kernel, let $H_0$ be its
+    Hamiltonian and $P_0$ the projection onto the kernel of $H_0$. Let $M\ge M_0$ be such that
+    $\lvert V\rvert\le\mathcal K(M+1)^k$, and suppose that for $r\le M$ and $c\le l\le M$ the
+    compression of every operator on $b_u(r)$ by $P_{b_u(r+l)}$ is a multiple of $P_{b_u(r+l)}$.
+    Let $W=\sum_{u,r}V_{u,r}$ with Hermitian $V_{u,r}\in\mathcal A_{b_u(r)}$ of norm at most
+    $Jf(r)$, $0\le J\le J_0$. Then there are an orthogonal projection $P$ commuting with $H_0+W$
+    and $e\in\R$ with
+    \begin{align}
+        \tr P=\tr P_0,\quad
+        \lVert(H_0+W-e)P\rVert\le\varepsilon(M),\quad
+        \bigl(e+\tfrac12\bigr)(1-P)\le(H_0+W)(1-P).\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gap_stability, lem:commuting_local_gap, lem:commuting_local_tqo}
+    By Lemmas~\ref{lem:commuting_local_gap} and~\ref{lem:commuting_local_tqo} the hypotheses of
+    Theorem~\ref{thm:gap_stability} hold with $\gamma=g_0=1$ and $m=0$.
+\end{proof}
+
+\section{Pauli strings}
+\label{sec:commuting_stability_pauli}
+
+Let $V$ be a finite set of qubits. The basis vectors of $(\C^2)^{\otimes V}$ are $\ket\tau$ with
+$\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
+
+\begin{definition}[Pauli strings]
+    \label{def:pauli_string}
+    \lean{Matrix.bitSign, Matrix.pauliString, Matrix.pauliString_eq_piKronecker}
+    \leanok
+    For $a,b\in\mathbb F_2^V$ the Pauli string $X^aZ^b$ is the matrix with
+    $X^aZ^b\ket\tau=(-1)^{b\cdot\tau}\ket{\tau+a}$. It is the tensor product over $v\in V$ of the
+    matrices $X^{a_v}Z^{b_v}$.
+\end{definition}
+
+\begin{lemma}[Algebra of Pauli strings]
+    \label{lem:pauli_string_algebra}
+    \lean{Matrix.pauliString_mul, Matrix.pauliString_mul_comm, Matrix.commute_pauliString,
+        Matrix.conjTranspose_pauliString, Matrix.trace_pauliString,
+        Matrix.sum_trace_mul_pauliString}
+    \leanok
+    \uses{def:pauli_string}
+    For $a,b,a',b'\in\mathbb F_2^V$,
+    \begin{align*}
+        X^aZ^b\,X^{a'}Z^{b'} & =(-1)^{b\cdot a'}X^{a+a'}Z^{b+b'}
+        =(-1)^{a\cdot b'+b\cdot a'}X^{a'}Z^{b'}\,X^aZ^b, \\
+        (X^aZ^b)^\dagger     & =(-1)^{a\cdot b}X^aZ^b .
+    \end{align*}
+    The trace of $X^aZ^b$ is $2^{\lvert V\rvert}$ if $a=b=0$ and zero otherwise. Every matrix $A$
+    satisfies $2^{\lvert V\rvert}A=\sum_{a,b}\tr\bigl((X^aZ^b)^\dagger A\bigr)X^aZ^b$.
+\end{lemma}
+\begin{proof}\leanok
+    The products follow from the action on the basis. The trace is
+    $\delta_{a,0}\sum_\tau(-1)^{b\cdot\tau}$. For the expansion it suffices to compare entries, and
+    $\sum_b(-1)^{b\cdot(\tau+\sigma)}=2^{\lvert V\rvert}\delta_{\sigma\tau}$.
+\end{proof}
+
+\begin{lemma}[Pauli strings and supports]
+    \label{lem:pauli_string_support}
+    \lean{ManyBody.pauliString_mem_supportedOperators,
+        ManyBody.trace_conjTranspose_pauliString_mul_eq_zero}
+    \leanok
+    \uses{def:pauli_string, thm:sites_supported_subalgebra}
+    If $a$ and $b$ vanish outside $D\subseteq V$, then $X^aZ^b\in\mathcal A_D$. If
+    $O\in\mathcal A_D$ and $a_v\ne0$ or $b_v\ne0$ for some $v\notin D$, then
+    $\tr\bigl((X^aZ^b)^\dagger O\bigr)=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:pauli_string_algebra}
+    The first claim follows from the tensor product. For the second, one of the two Pauli matrices
+    $X$ and $Z$ at the site $v$ anticommutes with $X^aZ^b$; call it $Q$. It commutes with $O$ and
+    $Q^2=1$, so the trace equals its own negative by cyclicity.
+\end{proof}
+
+\begin{theorem}[Compressions to the ground space of a stabilizer Hamiltonian]
+    \label{thm:stabilizer_compression}
+    \lean{ManyBody.Interaction.exists_compression_eq_smul_of_pauli,
+        ManyBody.exists_pauliString_mul_eq_smul_of_mem_span}
+    \leanok
+    \uses{def:pauli_string, def:gap_stability_region_projection}
+    Let the terms of $\Phi$ be orthogonal projections $h_i=\frac12(1-c_iX^{x_i}Z^{z_i})$ with
+    $c_i\in\C$, and let $B,B'\subseteq V$. Suppose that every $(a,b)$ such that $a$ and $b$ vanish
+    outside $B$ and $a\cdot z_i+b\cdot x_i=0$ for all $i$ with $T_i\subseteq B'$ is a sum of pairs
+    $(x_i,z_i)$ with $T_i\subseteq B'$. Then for every $O\in\mathcal A_B$ there is $w\in\C$ with
+    $P_{B'}OP_{B'}=wP_{B'}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pauli_string_algebra, lem:pauli_string_support,
+        lem:gap_stability_region_projection}
+    By Lemmas~\ref{lem:pauli_string_algebra} and~\ref{lem:pauli_string_support} it suffices to take
+    $O=X^aZ^b$ with $a$ and $b$ vanishing outside $B$. Write $S_i=c_iX^{x_i}Z^{z_i}$; then
+    $S_iP_{B'}=P_{B'}S_i=P_{B'}$ when $T_i\subseteq B'$. If $O$ anticommutes with some such $S_i$, then
+    $P_{B'}OP_{B'}=P_{B'}S_iOP_{B'}=-P_{B'}OS_iP_{B'}=-P_{B'}OP_{B'}$ vanishes. Otherwise $O$ is, up to a
+    scalar, a product of strings $S_i$ with $T_i\subseteq B'$, so $OP_{B'}$ is a multiple of $P_{B'}$.
+\end{proof}
+
+\section{Generators of type \texorpdfstring{$X$}{X} and of type \texorpdfstring{$Z$}{Z}}
+\label{sec:commuting_stability_css}
+
+\begin{definition}[Hamiltonian of generators of two types]
+    \label{def:css_interaction}
+    \lean{ManyBody.bitSupport, ManyBody.cssInteraction,
+        ManyBody.isStarProjection_cssInteraction_term, ManyBody.commute_cssInteraction_term}
+    \leanok
+    \uses{def:pauli_string, def:dynamics_interaction}
+    Let $(x_i)_{i\in I}$ and $(z_j)_{j\in J}$ be finite families in $\mathbb F_2^V$. The associated
+    interaction has the terms $\frac12(1-X^{x_i})$ and $\frac12(1-Z^{z_j})$, supported on the sets of
+    qubits where $x_i$ and $z_j$ are nonzero. The terms are orthogonal projections, and they
+    commute if $x_i\cdot z_j=0$ for all $i$ and $j$.
+\end{definition}
+
+\begin{lemma}[Compressions for generators of two types]
+    \label{lem:css_compression}
+    \lean{ManyBody.exists_compression_cssInteraction}
+    \leanok
+    \uses{def:css_interaction, def:gap_stability_region_projection}
+    Let $B,B'\subseteq V$. Suppose that every $a$ that vanishes outside $B$ and satisfies
+    $a\cdot z_j=0$ for all $z_j$ supported in $B'$ is a sum of vectors $x_i$ supported in $B'$, and
+    likewise with the two types exchanged. Then $P_{B'}OP_{B'}$ is a multiple of $P_{B'}$ for every
+    $O\in\mathcal A_B$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:stabilizer_compression}
+    The condition of Theorem~\ref{thm:stabilizer_compression} separates into one for $a$ and one
+    for $b$.
+\end{proof}
+
+\begin{theorem}[Dimension of the ground space]
+    \label{thm:css_ground_dimension}
+    \lean{ManyBody.trace_regionGroundProjection_cssInteraction}
+    \leanok
+    \uses{def:css_interaction, def:gap_stability_region_projection}
+    Suppose that $x_i\cdot z_j=0$ for all $i$ and $j$, and let $P_0$ be the projection onto the
+    kernel of the Hamiltonian. Then
+    \begin{align*}
+        2^{\lvert I\rvert+\lvert J\rvert}\tr P_0=2^{\lvert V\rvert}\,
+        \Bigl\lvert\Bigl\{c\in\mathbb F_2^I:\sum_ic_ix_i=0\Bigr\}\Bigr\rvert\,
+        \Bigl\lvert\Bigl\{d\in\mathbb F_2^J:\sum_jd_jz_j=0\Bigr\}\Bigr\rvert .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pauli_string_algebra, lem:gap_stability_kernel_projection}
+    Let $E=\sum_{c,d}X^{\sum_ic_ix_i}Z^{\sum_jd_jz_j}$. Multiplication by $X^{x_i}$ or $Z^{z_j}$
+    permutes the summands, so $X^{x_i}E=E=Z^{z_j}E$ and $P_0E=E$. Every summand acts on the range of
+    $P_0$ as the identity, so $P_0E=2^{\lvert I\rvert+\lvert J\rvert}P_0$. Hence
+    $E=2^{\lvert I\rvert+\lvert J\rvert}P_0$, and Lemma~\ref{lem:pauli_string_algebra} gives the
+    trace of $E$.
+\end{proof}
+
+\section{The toric code}
+\label{sec:toric_code}
+
+Let $L\ge1$ and let $\Z_L=\Z/L\Z$. The edges of the $L\times L$ square lattice on a torus are
+$E_L=\Z_L^2\times\{0,1\}$: the edge $(y,0)$ joins $y$ to $y+e_1$, and $(y,1)$ joins $y$ to $y+e_2$,
+where $e_1=(1,0)$ and $e_2=(0,1)$. For $t\in\Z_L$ let $\lvert t\rvert$ be its distance from zero
+on the circle.
+
+\begin{definition}[Boxes of edges]
+    \label{def:toric_code_box}
+    \lean{ManyBody.ToricCode.Qubit, ManyBody.ToricCode.IsNear, ManyBody.ToricCode.box,
+        ManyBody.ToricCode.edgeGraph}
+    \leanok
+    The box $\Lambda_x(r)$ of radius $r$ about $x\in\Z_L^2$ consists of the edges $(y,d)$ with
+    $\lvert y_1-x_1\rvert\le r$ and $\lvert y_2-x_2\rvert\le r$. In the graph of edges two distinct
+    edges $(y,d)$ and $(y',d')$ are adjacent if $\lvert y_1-y'_1\rvert\le1$ and
+    $\lvert y_2-y'_2\rvert\le1$.
+\end{definition}
+
+\begin{lemma}[Balls of the graph of edges]
+    \label{lem:toric_code_balls}
+    \lean{ManyBody.ToricCode.graphBall_edgeGraph_subset, ManyBody.ToricCode.box_subset_graphBall,
+        ManyBody.ToricCode.card_box_le}
+    \leanok
+    \uses{def:toric_code_box, def:dynamics_graph_ball}
+    The ball of radius $r$ about $(x,d)$ in the graph of edges lies in $\Lambda_x(r)$, with equality
+    for $r\ge1$. The box $\Lambda_x(r)$ has at most $2(2r+1)^2$ edges.
+\end{lemma}
+\begin{proof}\leanok
+    A path of length $r$ changes each coordinate by at most $r$. Conversely, a path that changes both
+    coordinates by at most one in each step reaches every edge of $\Lambda_x(r)$ in at most
+    $\max(r,1)$ steps.
+\end{proof}
+
+\begin{definition}[The toric code]
+    \label{def:toric_code}
+    \lean{ManyBody.ToricCode.star, ManyBody.ToricCode.plaquette,
+        ManyBody.ToricCode.starOperator, ManyBody.ToricCode.plaquetteOperator,
+        ManyBody.ToricCode.hamiltonian, ManyBody.ToricCode.interaction,
+        ManyBody.ToricCode.hamiltonian_interaction}
+    \leanok
+    \uses{def:css_interaction, def:toric_code_box}
+    There is a qubit on every edge in $E_L$. The star of a vertex $s\in\Z_L^2$ consists of the four
+    edges $(s,0)$, $(s-e_1,0)$, $(s,1)$, $(s-e_2,1)$ at $s$, and the boundary of the plaquette
+    $p\in\Z_L^2$ consists of the four edges $(p,0)$, $(p+e_2,0)$, $(p,1)$, $(p+e_1,1)$. Let
+    $\mathrm s_s,\partial p\in\mathbb F_2^{E_L}$ be the sums of the unit vectors of these edges, and
+    let $A_s=X^{\mathrm s_s}$ and $B_p=Z^{\partial p}$. The Hamiltonian of the toric code
+    is~\cite{BravyiHastingsMichalakis2010}
+    \begin{align*}
+        H_0=\sum_{s\in\Z_L^2}\tfrac12(1-A_s)+\sum_{p\in\Z_L^2}\tfrac12(1-B_p).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Stars and plaquettes]
+    \label{lem:toric_code_relations}
+    \lean{ManyBody.ToricCode.star_dotProduct_plaquette,
+        ManyBody.ToricCode.commute_interaction_term,
+        ManyBody.ToricCode.sum_smul_star_eq_zero_iff,
+        ManyBody.ToricCode.sum_smul_plaquette_eq_zero_iff}
+    \leanok
+    \uses{def:toric_code}
+    For all $s,p\in\Z_L^2$, $\mathrm s_s\cdot\partial p=0$, so the terms of $H_0$ commute. For
+    $c:\Z_L^2\to\mathbb F_2$ each of the equations $\sum_sc_s\mathrm s_s=0$ and
+    $\sum_pc_p\partial p=0$ holds if and only if $c$ is constant.
+\end{lemma}
+\begin{proof}\leanok
+    A star and the boundary of a plaquette have an even number of edges in common. The value of
+    $\sum_sc_s\mathrm s_s$ at the edge from $y$ to $y+e_i$ is $c_y+c_{y+e_i}$, and the value of
+    $\sum_pc_p\partial p$ at $(y,0)$ and $(y,1)$ is $c_y+c_{y-e_2}$ and $c_y+c_{y-e_1}$.
+\end{proof}
+
+\begin{theorem}[Ground space of the toric code]
+    \label{thm:toric_code_ground_dimension}
+    \lean{ManyBody.ToricCode.trace_regionGroundProjection,
+        ManyBody.ToricCode.zeroSpace_interaction_ne_bot}
+    \leanok
+    \uses{def:toric_code, def:gap_stability_region_projection}
+    For every $L\ge1$ the kernel of $H_0$ has dimension four.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:css_ground_dimension, lem:toric_code_relations}
+    There are $2L^2$ qubits, $L^2$ generators of each type and, by
+    Lemma~\ref{lem:toric_code_relations}, two relations among the generators of each type. By
+    Theorem~\ref{thm:css_ground_dimension}, $2^{2L^2}\tr P_0=2^{2L^2}\cdot2\cdot2$.
+\end{proof}
+
+\begin{theorem}[Closed chains in a box are boundaries]
+    \label{thm:toric_code_filling}
+    \lean{ManyBody.ToricCode.exists_eq_sum_plaquette, ManyBody.ToricCode.exists_eq_sum_star}
+    \leanok
+    \uses{def:toric_code, def:toric_code_box}
+    Let $4r+2\le L$ and let $a\in\mathbb F_2^{E_L}$ vanish outside $\Lambda_x(r)$. If
+    $a\cdot\mathrm s_s=0$ for every star contained in $\Lambda_x(r+1)$, then $a$ is a sum of
+    boundaries $\partial p$ with $\lvert p_i-x_i\rvert\le r$ for $i=1,2$. If $a\cdot\partial p=0$ for
+    every plaquette with boundary contained in $\Lambda_x(r+1)$, then $a$ is a sum of
+    $\mathrm s_s$ with $\lvert s_i-x_i\rvert\le r$ for $i=1,2$.
+\end{theorem}
+\begin{proof}\leanok
+    A star that is not contained in $\Lambda_x(r+1)$ does not meet $\Lambda_x(r)$, so
+    $a\cdot\mathrm s_s=0$ for all $s$. Let $n=2r+1$ and
+    $\sigma(y)=\sum_{k<n}a(y-ke_2,0)$. The sums telescope to
+    \begin{align*}
+        \sigma(y)+\sigma(y-e_2)=a(y,0)+a(y-ne_2,0),\qquad
+        \sigma(y)+\sigma(y-e_1)=a(y,1)+a(y-ne_2,1),
+    \end{align*}
+    where the second identity uses $a\cdot\mathrm s_{y-ke_2}=0$ for $k<n$. Put $c_y=\sigma(y)$ if
+    $\lvert y_2-x_2\rvert\le r$ and $c_y=0$ otherwise. If $\lvert y_2-x_2\rvert\le r$, then
+    $y-ne_2$ lies outside these rows because $4r+2\le L$, so the last terms vanish. For the top row
+    $y_2=x_2+r$ the sum $\sigma(y)$ runs over all rows of the box; by the second identity it does
+    not depend on $y_1$, and it vanishes for $y_1$ outside the box. It follows that $c$ vanishes
+    outside the box and that $c_y+c_{y-e_2}=a(y,0)$ and $c_y+c_{y-e_1}=a(y,1)$ for all $y$, that is,
+    $a=\sum_pc_p\partial p$. The second claim follows by the reflection
+    $(y,0)\mapsto(-y,1)$ and $(y,1)\mapsto(-y,0)$ of the edges, which exchanges the star of $s$ with
+    the boundary of the plaquette $-s$.
+\end{proof}
+
+\begin{theorem}[Local topological quantum order of the toric code]
+    \label{thm:toric_code_tqo}
+    \lean{ManyBody.ToricCode.exists_compression, ManyBody.ToricCode.isUniformlyLocal_interaction}
+    \leanok
+    \uses{def:toric_code, def:gap_stability_region_projection, def:gap_stability_uniformly_local}
+    For $L\ge2$ the toric code is uniformly local on the graph of edges with the constants $R=1$,
+    $v_R=18$, $b_0=18$, $\mathcal K=50$ and $k=2$. Let $4r+2\le L$ and $l\ge1$, and let $O$ be an
+    operator on the ball of radius $r$ about an edge $u$. Then $P_{b_u(r+l)}OP_{b_u(r+l)}$ is a
+    multiple of $P_{b_u(r+l)}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:css_compression, thm:toric_code_filling, lem:toric_code_balls}
+    Apply Lemma~\ref{lem:css_compression} with $B=b_u(r)$ and $B'=b_u(r+l)$. The ball $B$ lies in a
+    box $\Lambda_x(r)$, and $B'=\Lambda_x(r+l)$ contains $\Lambda_x(r+1)$. The stars and plaquettes that
+    Theorem~\ref{thm:toric_code_filling} provides have their edges in $\Lambda_x(r+1)\subseteq B'$.
+\end{proof}
+
+\section{Stability}
+\label{sec:toric_code_stability}
+
+\begin{lemma}[A separated patch of the spectrum]
+    \label{lem:spectral_patch_eigenvalues}
+    \lean{Matrix.IsHermitian.eigenvalues_of_patch, Matrix.IsHermitian.card_eigenvalues_of_patch}
+    \leanok
+    Let $H$ be Hermitian and let $P$ be an orthogonal projection commuting with $H$ such that
+    $\lVert(H-e)P\rVert\le\varepsilon$ and $(e+\delta)(1-P)\le H(1-P)$ with $\varepsilon<\delta$. Then
+    $H$ has exactly $\tr P$ eigenvalues within $\varepsilon$ of $e$, counted with multiplicity, and
+    its other eigenvalues are at least $e+\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    Let $Hv=tv$ with $v\ne0$. Since $P$ commutes with $H$, both $Pv$ and $(1-P)v$ are zero or
+    eigenvectors for $t$. If $Pv\ne0$, then $\lvert t-e\rvert\le\varepsilon$; if $(1-P)v\ne0$, then
+    $t\ge e+\delta$. As $\varepsilon<\delta$, exactly one of the two holds, and $Pv=v$ or
+    $Pv=0$. In an orthonormal basis of eigenvectors, $\tr P$ counts the vectors with $Pv=v$.
+\end{proof}
+
+\begin{theorem}[Stability of the toric code]
+    \label{thm:toric_code_stability}
+    \lean{ManyBody.ToricCode.exists_stability, ManyBody.ToricCode.exists_stability_eigenvalues}
+    \leanok
+    \uses{def:toric_code, def:toric_code_box}
+    Let $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$. There are $J_0>0$, a
+    function $\varepsilon:\N\to\R$ with $\varepsilon(L)\to0$ and $L_0\in\N$ with the following property.
+    Let $L\ge L_0$ and let $H_0$ be the Hamiltonian of the toric code on the $L\times L$ torus. Let
+    $V=\sum_{x\in\Z_L^2}\sum_{r<N}V_{x,r}$, where $V_{x,r}$ is a Hermitian operator on the box
+    $\Lambda_x(r)$ with $\lVert V_{x,r}\rVert\le Jf(r)$ and $0\le J\le J_0$. Then there is $e\in\R$
+    such that $H_0+V$ has exactly four eigenvalues in
+    $[e-\varepsilon(L),e+\varepsilon(L)]$, counted with multiplicity, and all its other eigenvalues are
+    at least $e+\frac12$. For the projection $P$ onto the span of the corresponding eigenvectors,
+    \begin{align*}
+        \tr P=4,\qquad\lVert(H_0+V-e)P\rVert\le\varepsilon(L),\qquad
+        \bigl(e+\tfrac12\bigr)(1-P)\le(H_0+V)(1-P).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:commuting_gap_stability, thm:toric_code_tqo, thm:toric_code_ground_dimension,
+        lem:toric_code_relations, lem:toric_code_balls, lem:spectral_patch_eigenvalues}
+    Let $M$ be the largest integer with $4M+2\le L$. Then
+    $\lvert E_L\rvert=2L^2\le50(M+1)^2$. By Theorem~\ref{thm:toric_code_tqo} the hypotheses of
+    Theorem~\ref{thm:commuting_gap_stability} hold up to the scale $M$ with $c=1$ and constants that
+    do not depend on $L$. The box $\Lambda_x(r)$ lies in the ball of radius $r+1$ about $(x,0)$, and
+    $r\mapsto f(r-1)$ still satisfies a bound of the same form. The projection $P$ of
+    Theorem~\ref{thm:commuting_gap_stability} has trace four by
+    Theorem~\ref{thm:toric_code_ground_dimension}, and
+    Lemma~\ref{lem:spectral_patch_eigenvalues} gives the statement on the eigenvalues.
+\end{proof}
+
+\begin{corollary}[Exponentially decaying perturbations]
+    \label{cor:toric_code_stability_exp}
+    \lean{ManyBody.ToricCode.exists_stability_of_exp_decay}
+    \leanok
+    \uses{def:toric_code, def:toric_code_box}
+    Let $\mu>0$. The conclusion of Theorem~\ref{thm:toric_code_stability} holds for perturbations with
+    $\lVert V_{x,r}\rVert\le Je^{-\mu r}$, with $J_0$, $\varepsilon$ and $L_0$ depending on $\mu$ only.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:toric_code_stability}
+    Take $f(r)=e^{-\mu r}$.
+\end{proof}
+
+\begin{remark}
+    For the class of perturbations in Corollary~\ref{cor:toric_code_stability_exp}, the main theorem of
+    Bravyi, Hastings and Michalakis~\cite{BravyiHastingsMichalakis2010} says more: the whole spectrum
+    of $H_0+V$ lies in bands $[k(1-c_1J)-\delta,k(1+c_1J)+\delta]$ around the eigenvalues $k$ of
+    $H_0$, up to a common shift, with $\delta$ at most a polynomial in $L$ times
+    $e^{-c_2L^{3/8}}$. Only the statement on the lowest band and the gap above it is proved here, and
+    without a rate for $\varepsilon(L)$.
+\end{remark}

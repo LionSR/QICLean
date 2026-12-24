@@ -75,7 +75,7 @@ noncomputable abbrev interaction :
   cssInteraction star plaquette
 
 theorem hamiltonian_interaction : (interaction L).hamiltonian = hamiltonian L := by
-  simp [Interaction.hamiltonian, hamiltonian, starOperator, plaquetteOperator]
+  simp [LocalInteraction.hamiltonian, hamiltonian, starOperator, plaquetteOperator]
 
 /-- The terms of the toric code commute. -/
 theorem commute_interaction_term (i j) :

@@ -80,7 +80,7 @@ private theorem hamiltonian_boxInteraction {L N : ℕ} [NeZero L]
     (V : ZMod L × ZMod L → Fin N → Matrix (Qubit L → ZMod 2) (Qubit L → ZMod 2) ℂ)
     (hV : ∀ x (r : Fin N), V x r ∈ supportedOperators (fun _ : Qubit L ↦ ZMod 2) (box x r)) :
     (boxInteraction V hV).hamiltonian = ∑ x, ∑ r, V x r := by
-  simp [Interaction.hamiltonian, boxInteraction, Fintype.sum_prod_type, Fin.sum_univ_succ]
+  simp [LocalInteraction.hamiltonian, boxInteraction, Fintype.sum_prod_type, Fin.sum_univ_succ]
 
 /-- **Stability of the toric code.** Let `f ≥ 0` decay like a stretched exponential. There are a
 threshold `J₀ > 0`, a function `ε` with `ε L → 0`, and a size `L₀` such that the following holds on

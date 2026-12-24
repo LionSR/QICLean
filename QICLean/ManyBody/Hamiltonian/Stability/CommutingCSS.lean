@@ -194,7 +194,8 @@ theorem trace_regionGroundProjection_cssInteraction (h : ∀ i j, x i ⬝ᵥ z j
       (Finset.mem_univ j) fun k _ hk ↦ by rw [Pi.single_eq_of_ne hk, zero_smul]]
     rw [Pi.single_eq_same, one_smul, add_left_comm, h2, add_zero]
   have hKE : K * E = E := by
-    rw [hKdef, kernelProjection_mul_eq_self_iff hH, hHdef, Interaction.hamiltonian, Finset.sum_mul]
+    rw [hKdef, kernelProjection_mul_eq_self_iff hH, hHdef, LocalInteraction.hamiltonian,
+      Finset.sum_mul]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
     obtain i | j := i
     · rw [cssInteraction_term_inl, Matrix.smul_mul, Matrix.sub_mul, Matrix.one_mul, hx, sub_self,
