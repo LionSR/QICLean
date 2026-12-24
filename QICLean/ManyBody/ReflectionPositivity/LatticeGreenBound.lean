@@ -14,13 +14,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # A bound for the lattice Green function uniform in the volume
 
 In dimension `d ≥ 3` the average over the nonzero wave vectors of `1/(1 - u(k))`, with
-`u(k) = d⁻¹ ∑ⱼ cos kⱼ`, is bounded uniformly in the side length of the torus. The proof bounds
+`u(k) = d⁻¹ ∑ⱼ cos kⱼ`, is bounded uniformly in the side length of the torus. The same holds for
+`(1 - u(k))^{-p}` if `2p < d`. The proof bounds
 `1 - u(k)` below by a constant multiple of `ℓ^{-2} ∏ⱼ max(1, |nⱼ|)^{2/d}` for `kⱼ = 2π nⱼ/ℓ`, with
 the inequality of the arithmetic and geometric means, so that the sum factorizes.
 
 ## Main results
 
-* `ManyBody.exists_sum_one_div_one_sub_meanCos_le`
+* `ManyBody.exists_sum_one_sub_meanCos_rpow_le`, `ManyBody.exists_sum_one_div_one_sub_meanCos_le`
 -/
 
 @[expose] public section
@@ -184,56 +185,71 @@ private theorem one_sub_meanCos_ge {d : ℕ} [NeZero d] {k : Torus d ℓ} (hk : 
         gcongr; exact hamgm.trans (by gcongr)
     _ = _ := by field_simp
 
+/-- **Uniform bounds for powers of the lattice Green function.** For `0 ≤ 2p < d` there is a
+constant `C` such that `ℓ^{-d} ∑_{k≠0} (1 - u(k))^{-p} ≤ C` for all side lengths `ℓ`. -/
+theorem exists_sum_one_sub_meanCos_rpow_le {d : ℕ} {p : ℝ} (hp : 0 ≤ p) (hd : 2 * p < d) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (ℓ : ℕ) [NeZero ℓ],
+      ∑ k : Torus d ℓ with k ≠ 0, (1 - meanCos k) ^ (-p) ≤ C * (ℓ : ℝ) ^ d := by
+  have hd0 : (0 : ℝ) < d := by linarith
+  have : NeZero d := ⟨fun h ↦ by simp [h] at hd0⟩
+  set s : ℝ := 2 * p / d with hs
+  have hs0 : 0 ≤ s := by positivity
+  have hs1 : s < 1 := by rw [hs, div_lt_one hd0]; exact hd
+  have hs1' : 0 < 1 - s := by linarith
+  refine ⟨(((d : ℝ) + 1) / 8) ^ p * (3 / (1 - s)) ^ d, by positivity, fun ℓ _ ↦ ?_⟩
+  have hℓ : (0 : ℝ) < ℓ := Nat.cast_pos.mpr (NeZero.pos ℓ)
+  have hterm : ∀ k : Torus d ℓ, k ≠ 0 → (1 - meanCos k) ^ (-p) ≤
+      (((d : ℝ) + 1) / 8) ^ p * (ℓ : ℝ) ^ (2 * p) *
+        ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) := by
+    intro k hk
+    have hP : 0 < ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (2 / (d : ℝ)) :=
+      Finset.prod_pos fun j _ ↦ by positivity
+    refine (Real.rpow_le_rpow_of_nonpos (by positivity) (one_sub_meanCos_ge hk)
+      (neg_nonpos.mpr hp)).trans (le_of_eq ?_)
+    rw [Real.mul_rpow (by positivity) hP.le,
+      ← Real.finsetProd_rpow _ _ fun j _ ↦ by positivity]
+    congr 1
+    · rw [show 8 / (((d : ℝ) + 1) * (ℓ : ℝ) ^ 2) = (((d : ℝ) + 1) / 8 * (ℓ : ℝ) ^ 2)⁻¹ by
+        field_simp, Real.inv_rpow (by positivity), Real.rpow_neg (by positivity), inv_inv,
+        Real.mul_rpow (by positivity) (by positivity), Real.rpow_mul hℓ.le, Real.rpow_two]
+    · refine Finset.prod_congr rfl fun j _ ↦ ?_
+      rw [← Real.rpow_mul (by positivity)]
+      congr 1
+      rw [hs]; ring
+  have hprod : ∑ k : Torus d ℓ, ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) =
+      (∑ a : ZMod ℓ, (max 1 (cycDist a : ℝ)) ^ (-s)) ^ d := by
+    exact (Fintype.sum_pow (fun a : ZMod ℓ ↦ (max 1 (cycDist a : ℝ)) ^ (-s)) d).symm
+  have hpow : ((ℓ : ℝ) ^ (1 - s)) ^ d * (ℓ : ℝ) ^ (2 * p) = (ℓ : ℝ) ^ d := by
+    rw [← Real.rpow_natCast ((ℓ : ℝ) ^ (1 - s)), ← Real.rpow_mul hℓ.le,
+      ← Real.rpow_add hℓ, ← Real.rpow_natCast _ d]
+    congr 1
+    rw [hs]; field_simp; ring
+  calc ∑ k : Torus d ℓ with k ≠ 0, (1 - meanCos k) ^ (-p)
+      ≤ ∑ k : Torus d ℓ with k ≠ 0, (((d : ℝ) + 1) / 8) ^ p * (ℓ : ℝ) ^ (2 * p) *
+          ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) :=
+        Finset.sum_le_sum fun k hk ↦ hterm k (Finset.mem_filter.mp hk).2
+    _ ≤ ∑ k : Torus d ℓ, (((d : ℝ) + 1) / 8) ^ p * (ℓ : ℝ) ^ (2 * p) *
+          ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun k _ _ ↦
+          mul_nonneg (by positivity) (Finset.prod_nonneg fun j _ ↦ by positivity)
+    _ = (((d : ℝ) + 1) / 8) ^ p * (ℓ : ℝ) ^ (2 * p) *
+          (∑ a : ZMod ℓ, (max 1 (cycDist a : ℝ)) ^ (-s)) ^ d := by rw [← Finset.mul_sum, hprod]
+    _ ≤ (((d : ℝ) + 1) / 8) ^ p * (ℓ : ℝ) ^ (2 * p) *
+          (3 / (1 - s) * (ℓ : ℝ) ^ (1 - s)) ^ d := by
+        gcongr
+        exact sum_weight_le hs0 hs1
+    _ = (((d : ℝ) + 1) / 8) ^ p * (3 / (1 - s)) ^ d *
+          (((ℓ : ℝ) ^ (1 - s)) ^ d * (ℓ : ℝ) ^ (2 * p)) := by
+        rw [mul_pow]; ring
+    _ = _ := by rw [hpow]
+
 /-- **Uniform bound for the lattice Green function.** For `d ≥ 3` there is a constant `C` such that
 `ℓ^{-d} ∑_{k≠0} 1/(1 - u(k)) ≤ C` for all side lengths `ℓ`. -/
 theorem exists_sum_one_div_one_sub_meanCos_le {d : ℕ} (hd : 3 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (ℓ : ℕ) [NeZero ℓ],
       ∑ k : Torus d ℓ with k ≠ 0, 1 / (1 - meanCos k) ≤ C * (ℓ : ℝ) ^ d := by
-  have : NeZero d := ⟨by omega⟩
   have hd3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hd0 : (0 : ℝ) < d := by linarith
-  set s : ℝ := 2 / d with hs
-  have hs0 : 0 ≤ s := by positivity
-  have hs1 : s < 1 := by rw [hs, div_lt_one hd0]; linarith
-  have hs1' : 0 < 1 - s := by linarith
-  refine ⟨((d : ℝ) + 1) / 8 * (3 / (1 - s)) ^ d, by positivity, fun ℓ _ ↦ ?_⟩
-  have hℓ : (0 : ℝ) < ℓ := Nat.cast_pos.mpr (NeZero.pos ℓ)
-  have hterm : ∀ k : Torus d ℓ, k ≠ 0 → 1 / (1 - meanCos k) ≤
-      ((d : ℝ) + 1) * (ℓ : ℝ) ^ 2 / 8 * ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) := by
-    intro k hk
-    have hP : 0 < ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ s :=
-      Finset.prod_pos fun j _ ↦ by positivity
-    have h := one_div_le_one_div_of_le (by positivity) (one_sub_meanCos_ge hk)
-    refine h.trans (le_of_eq ?_)
-    have hinv : ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) =
-        (∏ j, (max 1 (cycDist (k j) : ℝ)) ^ s)⁻¹ := by
-      rw [← Finset.prod_inv_distrib]
-      exact Finset.prod_congr rfl fun j _ ↦ Real.rpow_neg (by positivity) _
-    rw [hinv, ← hs]
-    field_simp
-  have hprod : ∑ k : Torus d ℓ, ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) =
-      (∑ a : ZMod ℓ, (max 1 (cycDist a : ℝ)) ^ (-s)) ^ d := by
-    exact (Fintype.sum_pow (fun a : ZMod ℓ ↦ (max 1 (cycDist a : ℝ)) ^ (-s)) d).symm
-  have hpow : ((ℓ : ℝ) ^ (1 - s)) ^ d * (ℓ : ℝ) ^ 2 = (ℓ : ℝ) ^ d := by
-    rw [← Real.rpow_natCast ((ℓ : ℝ) ^ (1 - s)), ← Real.rpow_mul hℓ.le, ← Real.rpow_natCast _ 2,
-      ← Real.rpow_add hℓ, ← Real.rpow_natCast _ d]
-    congr 1
-    rw [hs]; push_cast; field_simp; ring
-  calc ∑ k : Torus d ℓ with k ≠ 0, 1 / (1 - meanCos k)
-      ≤ ∑ k : Torus d ℓ with k ≠ 0, ((d : ℝ) + 1) * (ℓ : ℝ) ^ 2 / 8 *
-          ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) :=
-        Finset.sum_le_sum fun k hk ↦ hterm k (Finset.mem_filter.mp hk).2
-    _ ≤ ∑ k : Torus d ℓ, ((d : ℝ) + 1) * (ℓ : ℝ) ^ 2 / 8 *
-          ∏ j, (max 1 (cycDist (k j) : ℝ)) ^ (-s) :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun k _ _ ↦
-          mul_nonneg (by positivity) (Finset.prod_nonneg fun j _ ↦ by positivity)
-    _ = ((d : ℝ) + 1) * (ℓ : ℝ) ^ 2 / 8 *
-          (∑ a : ZMod ℓ, (max 1 (cycDist a : ℝ)) ^ (-s)) ^ d := by rw [← Finset.mul_sum, hprod]
-    _ ≤ ((d : ℝ) + 1) * (ℓ : ℝ) ^ 2 / 8 * (3 / (1 - s) * (ℓ : ℝ) ^ (1 - s)) ^ d := by
-        gcongr
-        exact sum_weight_le hs0 hs1
-    _ = ((d : ℝ) + 1) / 8 * (3 / (1 - s)) ^ d * (((ℓ : ℝ) ^ (1 - s)) ^ d * (ℓ : ℝ) ^ 2) := by
-        rw [mul_pow]; ring
-    _ = _ := by rw [hpow]
+  simpa only [Real.rpow_neg_one, one_div] using
+    exists_sum_one_sub_meanCos_rpow_le (p := 1) zero_le_one (by linarith)
 
 end ManyBody

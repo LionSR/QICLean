@@ -10,8 +10,9 @@ second order is an infrared bound for the Duhamel two-point function; the
 Falk--Bruch inequality turns it into a bound for the usual two-point function,
 and a sum rule gives long-range order. The main results are
 Theorem~\ref{thm:rp_lro_low_temperature}, for all spins and with constants
-independent of the volume, and N\'eel order of the Heisenberg antiferromagnet,
-Theorem~\ref{thm:rp_neel_order}.
+independent of the volume, N\'eel order of the Heisenberg antiferromagnet,
+Theorem~\ref{thm:rp_neel_order}, and long-range order of the ground states in
+dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
 
 \section{Quantum spin systems}
 \label{sec:rp_spin_systems}
@@ -365,45 +366,60 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     \label{lem:rp_binomial_bounds}
     \lean{Real.centralProb, Real.trinomialProb, Real.one_div_sqrt_one_sub_le,
         Real.centralProb_sq_le, Real.trinomialProb_le,
-        Real.sum_centralProb_sq_mul_le, Real.sum_centralProb_mul_succ_le}
+        Real.sum_centralProb_sq_mul_le, Real.sum_centralProb_mul_succ_le,
+        Real.one_div_sqrt_one_sub_le', Real.tendsto_centralProb,
+        Real.sum_centralProb_cube_le, Real.sum_centralProb_mul_succ_sq_le}
     \leanok
     Let $q_i=4^{-i}\binom{2i}i$ and
     $r_i=9^{-i}\sum_b\binom ib^2\binom{2b}b$. For $0\le t<1$ and $M\ge0$,
     \begin{align}
-        \frac1{\sqrt{1-t}}\le\sum_{i<M}q_it^i+\frac{q_Mt^M}{1-t}.
+        \frac1{\sqrt{1-t}}\le\sum_{i<M}q_it^i+\frac{q_Mt^M}{1-t},\qquad
+        \frac1{\sqrt{1-t}}\le\sum_{i<M}q_it^i+\frac{\sqrt{q_M}}{(1-t)^{3/4}}.
         \label{eq:rp_taylor_remainder}
     \end{align}
     Moreover $q_i^2\le1/(3i+1)$ and $r_i\le6/(7i+6)$, and for every $M$
     \begin{align}
         \sum_{i<M}q_i^2r_i\le1.1694,\qquad
-        \sum_{i<M}q_iq_{i+1}r_{i+1}\le0.2672.
-        \label{eq:rp_explicit_sums}
+        \sum_{i<M}q_iq_{i+1}r_{i+1}\le0.2672,
+        \label{eq:rp_explicit_sums}\\
+        \sum_{i<M}q_i^3\le1.3936,\qquad
+        \sum_{i<M}q_iq_{i+1}^2\le0.5518.
+        \label{eq:rp_explicit_sums_planar}
     \end{align}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The product of $\sqrt{1-t}$ and the right side
-    of~\eqref{eq:rp_taylor_remainder} is increasing and equals $1$ at $t=0$. The
+    The product of $\sqrt{1-t}$ and the right side of the first inequality
+    in~\eqref{eq:rp_taylor_remainder} is increasing and equals $1$ at $t=0$. So
+    the difference of $(1-t)^{-1/2}$ and the sum is at most $q_M(1-t)^{-1}$; it is
+    also at most $(1-t)^{-1/2}$, and the second inequality follows from the
+    product of the two bounds. The
     number $r_i$ is the sum of the squares of the probabilities
     $i!/(a!\,b!\,c!\,3^i)$, hence at most the largest of them, which is bounded
     by induction on $i$ by removing an element from the largest part. In
     \eqref{eq:rp_explicit_sums} the first twelve terms are evaluated in rational
-    arithmetic, and the others are at most $\frac27\frac1{i(i+1)}$.
+    arithmetic, and the others are at most $\frac27\frac1{i(i+1)}$. For
+    \eqref{eq:rp_explicit_sums_planar} the first sixty terms are evaluated. The
+    others are at most $q_i^3$, and since $(i+\frac12)q_i^2$ decreases and
+    $q_i-q_{i+1}=q_i/(2i+2)$, the sum of $q_i^3$ over $i\ge m$ is at most
+    $2(m+1)q_m^3$.
 \end{proof}
 
 \begin{lemma}[Even moments]
     \label{lem:rp_even_moments}
-    \lean{ManyBody.meanCos, ManyBody.sum_meanCos_pow_le}
+    \lean{ManyBody.meanCos, ManyBody.sum_meanCos_pow_le,
+        ManyBody.sum_meanCos_pow_two}
     \leanok
     \uses{lem:rp_binomial_bounds}
     If $d\ge3$ and $2i<\ell$, then
-    $\ell^{-d}\sum_ku(k)^{2i}\le q_ir_i$.
+    $\ell^{-d}\sum_ku(k)^{2i}\le q_ir_i$. If $d=2$ and $2i<\ell$, then
+    $\ell^{-2}\sum_ku(k)^{2i}=q_i^2$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For $d=3$ equality holds: the odd moments of $\cos k_1$ of order less than
+    For $d=2$ and $d=3$ equality holds: the odd moments of $\cos k_1$ of order less than
     $\ell$ vanish, the even ones are the $q_a$, and the multinomial sum is
     evaluated with Vandermonde's identity. For $d>3$, $u$ is an average of means
     of three cosines, and Jensen's inequality applies.
@@ -411,10 +427,12 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
 
 \begin{lemma}[Uniform bound for the lattice Green function]
     \label{lem:rp_green_bound}
-    \lean{ManyBody.exists_sum_one_div_one_sub_meanCos_le}
+    \lean{ManyBody.exists_sum_one_sub_meanCos_rpow_le,
+        ManyBody.exists_sum_one_div_one_sub_meanCos_le}
     \leanok
-    For $d\ge3$ there is a constant $C_d$ with
-    $\ell^{-d}\sum_{k\ne0}(1-u(k))^{-1}\le C_d$ for all $\ell$.
+    For $0\le2p<d$ there is a constant $C_{d,p}$ with
+    $\ell^{-d}\sum_{k\ne0}(1-u(k))^{-p}\le C_{d,p}$ for all $\ell$. In
+    particular this holds for $d\ge3$ and $p=1$.
 \end{lemma}
 
 \begin{proof}
@@ -423,17 +441,19 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     $k\ne0$ the inequalities $1-\cos\theta\ge2\theta^2/\pi^2$ and
     $\sum_ja_j^2\le(d+1)\sum_jn_j^2$ and the inequality of the arithmetic and
     geometric means give
-    $1-u(k)\ge\frac8{(d+1)\ell^2}\prod_ja_j^{2/d}$. The sum over $k$ of the inverse
-    factorizes, and $\sum_{n\le\ell}n^{-2/d}\le\ell^{1-2/d}/(1-2/d)$.
+    $1-u(k)\ge\frac8{(d+1)\ell^2}\prod_ja_j^{2/d}$. The sum over $k$ of the power
+    $-p$ of the right side factorizes, and
+    $\sum_{n\le\ell}n^{-s}\le\ell^{1-s}/(1-s)$ for $s=2p/d<1$.
 \end{proof}
 
 \begin{theorem}[Numerical bounds for the lattice sums]
     \label{thm:rp_lattice_sums}
-    \lean{ManyBody.exists_latticeSum_le}
+    \lean{ManyBody.exists_latticeSum_le, ManyBody.exists_latticeSum_two_le}
     \leanok
     \uses{thm:rp_lro_neighbour}
     Let $d\ge3$. For all sufficiently large even $\ell$, $I_\ell\le1.17$ and
-    $\tilde I_\ell\le0.414$.
+    $\tilde I_\ell\le0.414$. For $d=2$ and all sufficiently large even $\ell$,
+    $I_\ell\le1.394$ and $\tilde I_\ell\le0.7147$.
 \end{theorem}
 
 \begin{proof}
@@ -443,9 +463,11 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     $I_\ell=\ell^{-d}\sum_{k\ne0,\pi}(1-u^2)^{-1/2}$ and
     $\tilde I_\ell=\frac12\ell^{-d}\sum_{k\ne0,\pi}(|u|+u^2)(1-u^2)^{-1/2}$. The
     term with $|u|$ is bounded by the Cauchy--Schwarz inequality. Expand
-    $(1-u^2)^{-1/2}$ by~\eqref{eq:rp_taylor_remainder}: the moments are bounded
-    by Lemma~\ref{lem:rp_even_moments} and~\eqref{eq:rp_explicit_sums}, and the
-    remainder is at most $q_MC_d$, which tends to $0$ as $M\to\infty$.
+    $(1-u^2)^{-1/2}$ by the second inequality in~\eqref{eq:rp_taylor_remainder}:
+    the moments are bounded by Lemma~\ref{lem:rp_even_moments}
+    and~\eqref{eq:rp_explicit_sums}, or~\eqref{eq:rp_explicit_sums_planar} if
+    $d=2$. The remainder is at most $2\sqrt{q_M}\,C_{d,3/4}$ by
+    Lemma~\ref{lem:rp_green_bound}, and it tends to $0$ as $M\to\infty$.
 \end{proof}
 
 \begin{theorem}[Long-range order]
@@ -472,7 +494,7 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     by Theorem~\ref{thm:rp_lattice_sums}, the bound~\eqref{eq:rp_lro_first}
     without its last term is at least $10^{-3}$ if $\sqrt\alpha\le0.42$,
     and~\eqref{eq:rp_lro_second} without its last term is at least $10^{-3}$ if
-    $\sqrt\alpha\ge0.42$. The last terms are at most $C_d/(4d\beta)$ by
+    $\sqrt\alpha\ge0.42$. The last terms are at most $C_{d,1}/(4d\beta)$ by
     Lemma~\ref{lem:rp_green_bound}. For the finitely many remaining $\ell$, all
     correlations $\langle S^{(3)}_0S^{(3)}_x\rangle$ are nonnegative, and the
     term $x=0$ alone gives $S(S+1)/(3\ell^d)$.
@@ -502,4 +524,94 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     axis. By Lemma~\ref{lem:rp_rotations} the couplings become $(1,-1,1)$, and
     the sum in~\eqref{eq:rp_neel_order} becomes the one
     in~\eqref{eq:rp_lro_low_temperature}.
+\end{proof}
+
+\section{Ground states}
+\label{sec:rp_ground_states}
+
+\begin{definition}[Ground-state correlations]
+    \label{def:rp_ground_correlation}
+    \lean{Matrix.groundProjection, ManyBody.groundCorrelation,
+        ManyBody.groundOrderParameter, ManyBody.groundStaggeredOrderParameter}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Let $P$ be the projection onto the eigenspace of the least eigenvalue of the
+    Hamiltonian without magnetic field. The ground-state average of an operator
+    $A$ is $\langle A\rangle_\infty=\operatorname{tr}(PA)/\operatorname{tr}P$.
+\end{definition}
+
+\begin{lemma}[Limit of zero temperature]
+    \label{lem:rp_zero_temperature}
+    \lean{Matrix.IsHermitian.tendsto_exp_neg_smul,
+        Matrix.IsHermitian.tendsto_trace_exp_mul_div,
+        ManyBody.tendsto_spinCorrelation}
+    \leanok
+    \uses{def:rp_ground_correlation}
+    On a fixed torus, the two-point functions at inverse temperature $\beta$ tend
+    to $\langle S^{(i)}_xS^{(i)}_y\rangle_\infty$ as $\beta\to\infty$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    If $E_0$ is the least eigenvalue of $H$, then $e^{-\beta(H-E_0)}\to P$ by the
+    functional calculus, since the spectrum is finite. The factor $e^{-\beta E_0}$
+    cancels in the quotient of the traces, and $\operatorname{tr}P>0$.
+\end{proof}
+
+\begin{theorem}[Long-range order in the ground state]
+    \label{thm:rp_ground_order}
+    \lean{ManyBody.exists_groundOrderParameter_ge,
+        ManyBody.exists_groundOrderParameter_xy_ge}
+    \leanok
+    \uses{def:rp_ground_correlation}
+    Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge\frac12$, all
+    nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$, with
+    $J^{(2)}=0$ if $d=2$ and $S=\frac12$, and every even $\ell\ge2$,
+    \begin{align}
+        \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}
+        \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
+        \label{eq:rp_ground_order}
+    \end{align}
+    In particular this holds for the XY model and every spin. The source allows
+    $-J^{(2)}/J^{(1)}\le0.109$ for $d=2$ and
+    $S=\frac12$~\cite{gap:bu22_planar_spin_half}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:rp_zero_temperature, thm:rp_lro_neighbour, thm:rp_lattice_sums,
+        thm:rp_lro_low_temperature, lem:rp_correlation_inequality}
+    For $d\ge3$ let $\beta\to\infty$ in Theorem~\ref{thm:rp_lro_low_temperature}.
+    Let $d=2$. On a fixed torus the last terms of the
+    bounds~\eqref{eq:rp_lro_first} and~\eqref{eq:rp_lro_second} vanish as
+    $\beta\to\infty$. For large $\ell$ and by Theorem~\ref{thm:rp_lattice_sums},
+    one of the bounds is positive uniformly in $\ell$: for $S\ge1$ distinguish
+    $\sqrt\alpha\le0.8$ and $\sqrt\alpha\ge0.8$, using $S(S+1)/3\ge\frac23$ and
+    $1-J^{(2)}/J^{(1)}\le2$; for $S=\frac12$ and $J^{(2)}=0$ distinguish
+    $\sqrt\alpha\le0.358$ and $\sqrt\alpha\ge0.358$. For the finitely many
+    remaining $\ell$ the term $x=0$ gives a positive lower bound, as in the proof
+    of Theorem~\ref{thm:rp_lro_low_temperature}.
+\end{proof}
+
+\begin{theorem}[N\'eel order in the ground state]
+    \label{thm:rp_ground_neel_order}
+    \lean{ManyBody.exists_groundStaggeredOrderParameter_heisenberg_ge}
+    \leanok
+    \uses{def:rp_ground_correlation}
+    Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge1$, and for
+    $S=\frac12$ if $d\ge3$, and for every even $\ell\ge2$, the ground states of the
+    model with $J^{(1)}=J^{(2)}=J^{(3)}=-1$ between nearest neighbours satisfy
+    \begin{align}
+        \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}(-1)^{|x|}
+        \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
+        \label{eq:rp_ground_neel_order}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_ground_order, lem:rp_rotations, lem:rp_zero_temperature}
+    Rotate the spins of the odd sublattice by the angle $\pi$ about the second
+    axis, as in Theorem~\ref{thm:rp_neel_order}, and apply
+    Theorem~\ref{thm:rp_ground_order} to the couplings $(1,-1,1)$.
 \end{proof}

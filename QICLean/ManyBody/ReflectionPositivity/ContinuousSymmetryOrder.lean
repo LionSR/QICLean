@@ -49,7 +49,7 @@ variable {d m : ℕ} [NeZero m] [NeZero d]
 
 omit [NeZero d] in
 /-- The bound `ℓ^d ⟨order⟩ ≥ S(S+1)/3` from the nonnegativity of the correlations. -/
-private theorem orderParameter_ge_div (n : ℕ) {β : ℝ} (hβ : 0 ≤ β) {c : Fin 3 → ℝ}
+theorem orderParameter_ge_div (n : ℕ) {β : ℝ} (hβ : 0 ≤ β) {c : Fin 3 → ℝ}
     (h1 : 0 ≤ -c 1) (h01 : -c 1 ≤ c 0) (h02 : c 0 ≤ c 2) :
     (n : ℝ) / 2 * ((n : ℝ) / 2 + 1) / 3 / ((2 * m : ℕ) : ℝ) ^ d ≤
       orderParameter n β (neighbourCoupling (d := d) (ℓ := 2 * m) c) := by
@@ -74,22 +74,26 @@ private theorem orderParameter_ge_div (n : ℕ) {β : ℝ} (hβ : 0 ≤ β) {c :
   gcongr
   exact h0.trans (Finset.single_le_sum (fun x _ ↦ hnn x) (Finset.mem_univ 0))
 
-private theorem casimir_ge {n : ℕ} (hn : 1 ≤ n) :
+theorem casimir_ge {n : ℕ} (hn : 1 ≤ n) :
     1 / 4 ≤ (n : ℝ) / 2 * ((n : ℝ) / 2 + 1) / 3 := by
   have : (1 : ℝ) ≤ n := by exact_mod_cast hn
   nlinarith
 
-/-- The two lower bounds together, for a large torus. -/
-private theorem orderParameter_ge_of_large {n : ℕ} (hn : 1 ≤ n) {β : ℝ} (hβ : 0 < β)
+/-- The two lower bounds together, on a large torus. With `S(S+1)/3 ≥ κ`, `J²/J¹ ≥ -r`,
+`I_ℓ ≤ a`, `Ĩ_ℓ ≤ b` and `√2/ℓ^d ≤ η`, the first bound is used for `√α ≤ t` and the second one for
+`√α ≥ t`. -/
+theorem orderParameter_ge_of_large (n : ℕ) {β : ℝ} (hβ : 0 < β)
     {c : Fin 3 → ℝ} (h2 : c 2 = 1) (h02 : c 0 ≤ 1) (h01 : -c 1 ≤ c 0) (h1 : 0 ≤ -c 1)
-    (hI : latticeSum d m ≤ 117 / 100) (hI' : latticeSumPos d m ≤ 414 / 1000)
-    (hL2 : √2 / ((2 * m : ℕ) : ℝ) ^ d ≤ 1 / 100) {δ : ℝ}
+    {κ r a b η t γ δ : ℝ} (hκ : κ ≤ (n : ℝ) / 2 * ((n : ℝ) / 2 + 1) / 3) (hr : -r ≤ c 1 / c 0)
+    (hI : latticeSum d m ≤ a) (hI' : latticeSumPos d m ≤ b)
+    (hη : √2 / ((2 * m : ℕ) : ℝ) ^ d ≤ η)
+    (ht1 : 1 / 2 * (a + η) * t ≤ κ - γ) (ht0 : 1 / 2 * b ≤ t / (1 + r))
+    (ht2 : γ ≤ t * (t / (1 + r) - 1 / 2 * b))
     (hδ : 1 / (2 * β * ((2 * m : ℕ) : ℝ) ^ d) *
       ∑ k : Torus d (2 * m) with k ≠ 0, 1 / dispersion nearestNeighbour k ≤ δ) :
-    1 / 1000 - δ ≤ orderParameter n β (neighbourCoupling (d := d) (ℓ := 2 * m) c) := by
+    γ - δ ≤ orderParameter n β (neighbourCoupling (d := d) (ℓ := 2 * m) c) := by
   have hA := orderParameter_neighbour_ge (d := d) (m := m) n hβ h2 h02 h01 h1
   have hB := orderParameter_neighbour_ge' (d := d) (m := m) n hβ h2 h02 h01 h1
-  have hcas := casimir_ge hn
   have hL : (0 : ℝ) < ((2 * m : ℕ) : ℝ) ^ d := by have := NeZero.pos m; positivity
   set s := √(neighbourEnergy d (2 * m) n β c)
   have hs : 0 ≤ s := Real.sqrt_nonneg _
@@ -104,25 +108,28 @@ private theorem orderParameter_ge_of_large {n : ℕ} (hn : 1 ≤ n) {β : ℝ} (
     · exact max_le ((abs_le.mp (abs_meanCos_le_one k)).2) zero_le_one
   have hδ' := (mul_le_mul_of_nonneg_left hsum
     (by positivity : 0 ≤ 1 / (2 * β * ((2 * m : ℕ) : ℝ) ^ d))).trans hδ
-  rcases le_total s (42 / 100) with h | h
+  rcases le_total s t with h | h
   · -- a small nearest-neighbour energy: the first bound
+    have hI0 : 0 ≤ latticeSum d m := by unfold latticeSum; positivity
+    have hη0 : 0 ≤ √2 / ((2 * m : ℕ) : ℝ) ^ d := by positivity
+    have hq : 0 ≤ 1 / 2 * (a + η) := by linarith
     have h3 : 1 / 2 * (latticeSum d m + √2 / ((2 * m : ℕ) : ℝ) ^ d) * s ≤
-        1 / 2 * (118 / 100) * (42 / 100) := by
-      gcongr
-      linarith
+        1 / 2 * (a + η) * t := by gcongr
     linarith
   · -- a large nearest-neighbour energy: the second bound
-    have hratio : -1 ≤ c 1 / c 0 := by
-      rcases (h1.trans h01).eq_or_lt with h0 | h0
-      · rw [← h0, div_zero]; norm_num
-      · rw [le_div_iff₀ h0]; linarith
     have hratio' : c 1 / c 0 ≤ 0 := div_nonpos_of_nonpos_of_nonneg (neg_nonneg.mp h1) (h1.trans h01)
-    have h3 : s / 2 ≤ s / (1 - c 1 / c 0) := by
-      apply div_le_div_of_nonneg_left hs <;> linarith
-    have h4 : 3 / 1000 ≤ s / (1 - c 1 / c 0) - 1 / 2 * latticeSumPos d m := by linarith
-    have h5 : 42 / 100 * (3 / 1000) ≤
-        s * (s / (1 - c 1 / c 0) - 1 / 2 * latticeSumPos d m) := by gcongr
+    have h3 : t / (1 + r) ≤ s / (1 - c 1 / c 0) := by
+      apply div_le_div₀ hs h <;> linarith
+    have h5 : t * (t / (1 + r) - 1 / 2 * b) ≤
+        s * (s / (1 - c 1 / c 0) - 1 / 2 * latticeSumPos d m) :=
+      mul_le_mul h (by linarith) (by linarith) hs
     linarith
+
+/-- `J²/J¹ ≥ -1`, where the quotient is `0` if `J¹ = 0`. -/
+theorem neg_one_le_div {c : Fin 3 → ℝ} (h01 : -c 1 ≤ c 0) (h1 : 0 ≤ -c 1) : -1 ≤ c 1 / c 0 := by
+  rcases (h1.trans h01).eq_or_lt with h0 | h0
+  · rw [← h0, div_zero]; norm_num
+  · rw [le_div_iff₀ h0]; linarith
 
 end Order
 
@@ -175,7 +182,9 @@ theorem exists_orderParameter_ge {d : ℕ} (hd : 3 ≤ d) :
         _ = C / (4 * (β * d)) := by field_simp; ring
         _ ≤ 1 / 2000 := by
             rw [div_le_iff₀ (by positivity)]; linarith
-    have h := orderParameter_ge_of_large (d := d) (m := m) hn hβ0 h2 h02 h01 h1 hI hI' hL2 hδ
+    have h := orderParameter_ge_of_large (d := d) (m := m) n hβ0 h2 h02 h01 h1 (casimir_ge hn)
+      (neg_one_le_div h01 h1) hI hI' hL2 (t := 42 / 100) (γ := 1 / 1000) (by norm_num)
+      (by norm_num) (by norm_num) hδ
     exact (min_le_left _ _).trans (by linarith)
 
 /-- **Long-range order of the XY model** in dimension `d ≥ 3`, for every spin: the couplings are

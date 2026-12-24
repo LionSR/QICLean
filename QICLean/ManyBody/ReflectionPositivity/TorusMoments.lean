@@ -16,11 +16,11 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 For `d ≥ 3` and `2i < ℓ`, the average of `u(k)^{2i}` over the wave vectors `k` of the torus
 `(ℤ/ℓ)^d`, where `u(k) = d⁻¹ ∑ⱼ cos kⱼ`, is at most its value in three dimensions, which is
 `qᵢ rᵢ` with the probabilities of `QICLean.Analysis.Real.CentralBinomialBounds`. It is the return
-probability after `2i` steps of the simple random walk.
+probability after `2i` steps of the simple random walk. In dimension two the average is `qᵢ²`.
 
 ## Main results
 
-* `ManyBody.sum_meanCos_pow_le`
+* `ManyBody.sum_meanCos_pow_le`, `ManyBody.sum_meanCos_pow_two`
 -/
 
 @[expose] public section
@@ -220,6 +220,28 @@ private theorem sum_comp_injective {d r : ℕ} {e : Fin r → Fin d} (he : Funct
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun k _ ↦ Equiv.sum_comp (Equiv.addLeft (k ∘ e)) F
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
+
+/-- In dimension two and for `2i < ℓ`, the average of `u(k)^{2i}` is `qᵢ²`. -/
+theorem sum_meanCos_pow_two {i : ℕ} (hi : 2 * i < ℓ) :
+    ∑ k : Torus 2 ℓ, meanCos k ^ (2 * i) = (ℓ : ℝ) ^ 2 * (centralProb i * centralProb i) := by
+  have hcos : ∀ (k : Torus 2 ℓ) j, torusCos k (Pi.single j 1) = cosZ (k j) := fun k j ↦ by
+    rw [torusCos, torusPhase, cosZ, Finset.sum_eq_single j
+      (fun i _ hi ↦ by rw [Pi.single_eq_of_ne hi, mul_zero])
+      (fun h ↦ (h (Finset.mem_univ j)).elim), Pi.single_eq_same, mul_one]
+  have h := sum_two_pow hi
+  rw [ite_eq_left (even_two_mul i), Nat.mul_div_cancel_left _ two_pos] at h
+  have h4 : ∑ k : Torus 2 ℓ, meanCos k ^ (2 * i) =
+      1 / 4 ^ i * ∑ x : ZMod ℓ, ∑ y : ZMod ℓ, (cosZ x + cosZ y) ^ (2 * i) := by
+    rw [← Fintype.sum_prod_type' fun x y : ZMod ℓ ↦ (cosZ x + cosZ y) ^ (2 * i),
+      ← Equiv.sum_comp (finTwoArrowEquiv (ZMod ℓ)).symm fun k : Torus 2 ℓ ↦ meanCos k ^ (2 * i),
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    have e : (1 / 2 : ℝ) ^ 2 = 1 / 4 := by norm_num
+    rw [meanCos, Fin.sum_univ_two, hcos, hcos, Nat.cast_ofNat, mul_pow, pow_mul (1 / 2 : ℝ), e,
+      one_div_pow]
+    rfl
+  rw [h4, h, centralProb]
+  field_simp
 
 /-- For `d ≥ 3` and `2i < ℓ`, the average of `u(k)^{2i}` is at most `qᵢ rᵢ`. -/
 theorem sum_meanCos_pow_le {d : ℕ} (hd : 3 ≤ d) {i : ℕ} (hi : 2 * i < ℓ) :

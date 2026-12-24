@@ -21,13 +21,15 @@ The numbers `qᵢ = C(2i, i)/4ⁱ` are the Taylor coefficients of `(1 - t)^{-1/2
 `rᵢ = 9^{-i} ∑_b C(i, b)² C(2b, b)` is the sum of the squares of the trinomial probabilities
 `i!/(a! b! c! 3ⁱ)`. We prove an upper bound of `(1 - t)^{-1/2}` by a Taylor polynomial and an
 explicit remainder, the bounds `qᵢ² ≤ 1/(3i+1)` and `rᵢ ≤ 6/(7i+6)`, and deduce rational upper
-bounds, uniform in `M`, for `∑_{i<M} qᵢ² rᵢ` and `∑_{i<M} qᵢ qᵢ₊₁ rᵢ₊₁`.
+bounds, uniform in `M`, for `∑_{i<M} qᵢ² rᵢ` and `∑_{i<M} qᵢ qᵢ₊₁ rᵢ₊₁`, and for the sums
+`∑_{i<M} qᵢ³` and `∑_{i<M} qᵢ qᵢ₊₁²` of dimension two.
 
 ## Main results
 
-* `Real.one_div_sqrt_one_sub_le`
+* `Real.one_div_sqrt_one_sub_le`, `Real.one_div_sqrt_one_sub_le'`
 * `Real.centralProb_sq_le`, `Real.trinomialProb_le`
 * `Real.sum_centralProb_sq_mul_le`, `Real.sum_centralProb_mul_succ_le`
+* `Real.sum_centralProb_cube_le`, `Real.sum_centralProb_mul_succ_sq_le`
 -/
 
 @[expose] public section
@@ -156,6 +158,44 @@ theorem one_div_sqrt_one_sub_le (M : ℕ) {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) 
     nth_rewrite 1 [← hsq]
     field_simp
   rw [add_mul, h2, mul_comm (∑ i ∈ Finset.range M, _)]
+
+/-- A Taylor polynomial with a remainder that is integrable in dimension two:
+`(1 - t)^{-1/2} ≤ ∑_{i<M} qᵢ tⁱ + √q_M (1 - t)^{-3/4}` for `0 ≤ t < 1`. -/
+theorem one_div_sqrt_one_sub_le' (M : ℕ) {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
+    1 / √(1 - t) ≤ ∑ i ∈ Finset.range M, centralProb i * t ^ i +
+      √(centralProb M) * (1 - t) ^ (-(3 / 4) : ℝ) := by
+  have h2 : 0 < 1 - t := by linarith
+  have hq := centralProb_pos M
+  have hS : 0 ≤ ∑ i ∈ Finset.range M, centralProb i * t ^ i :=
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (centralProb_pos i).le (pow_nonneg h0 i)
+  have hb := one_div_sqrt_one_sub_le M h0 h1
+  have hb' : centralProb M * t ^ M / (1 - t) ≤ centralProb M / (1 - t) := by
+    gcongr; exact mul_le_of_le_one_right hq.le (pow_le_one₀ h0 h1.le)
+  set x := 1 / √(1 - t) with hx
+  have hx0 : 0 < x := by positivity
+  set a := x - ∑ i ∈ Finset.range M, centralProb i * t ^ i with ha
+  suffices a ≤ √(centralProb M) * (1 - t) ^ (-(3 / 4) : ℝ) by linarith
+  rcases le_or_gt a 0 with h | h
+  · exact h.trans (by positivity)
+  refine le_of_sq_le_sq ?_ (by positivity)
+  have e1 : ((1 - t) ^ (-(3 / 4) : ℝ)) ^ 2 = x * (1 / (1 - t)) := by
+    rw [hx, sqrt_eq_rpow, one_div (_ ^ _), one_div (1 - t), ← rpow_neg h2.le,
+      ← rpow_neg_one (1 - t),
+      ← rpow_add h2, ← rpow_natCast, ← rpow_mul h2.le]
+    norm_num
+  rw [mul_pow, sq_sqrt hq.le, e1, sq]
+  calc a * a ≤ x * (centralProb M / (1 - t)) :=
+        mul_le_mul (by linarith) (by linarith) h.le hx0.le
+    _ = _ := by ring
+
+/-- `qᵢ → 0`. -/
+theorem tendsto_centralProb : Filter.Tendsto centralProb Filter.atTop (nhds 0) := by
+  have h1 : Filter.Tendsto (fun i : ℕ ↦ √(1 / ((i : ℝ) + 1))) Filter.atTop (nhds 0) := by
+    simpa using tendsto_one_div_add_atTop_nhds_zero_nat.sqrt
+  refine squeeze_zero (fun i ↦ (centralProb_pos i).le) (fun i ↦ le_sqrt_of_sq_le ?_) h1
+  refine (centralProb_sq_le i).trans ?_
+  gcongr
+  linarith [i.cast_nonneg (α := ℝ)]
 
 /-! ### Trinomial probabilities -/
 
@@ -361,5 +401,93 @@ theorem sum_centralProb_mul_succ_le (M : ℕ) :
     have h' := (Rat.cast_le (K := ℝ)).mpr h
     push_cast at h'
     exact h'
+
+/-- `(i + 1/2) qᵢ²` is decreasing. -/
+private theorem centralProb_sq_mul_le_of_le {m i : ℕ} (h : m ≤ i) :
+    centralProb i ^ 2 * (i + 1 / 2) ≤ centralProb m ^ 2 * (m + 1 / 2) := by
+  induction i, h using Nat.le_induction with
+  | base => exact le_rfl
+  | succ i _ ih =>
+    refine le_trans ?_ ih
+    have h3 := centralProb_succ i
+    have h5 : centralProb (i + 1) = (i + 1 / 2) * centralProb i / (i + 1) := by
+      rw [eq_div_iff (by positivity), mul_comm]; exact h3
+    rw [h5, div_pow, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    push_cast
+    have hc : 0 ≤ centralProb i ^ 2 * ((i : ℝ) + 1 / 2) := by positivity
+    nlinarith
+
+/-- `∑_{i<M} fᵢ ≤ ∑_{i<m} fᵢ + 2(m+1) q_m³` if `0 ≤ fᵢ ≤ qᵢ³`: for `i ≥ m`, `qᵢ³` is at most
+`(m + 1/2) q_m² qᵢ/(i + 1/2)`, and `qᵢ/(2(i+1)) = qᵢ - qᵢ₊₁`. -/
+private theorem sum_range_le_of_le_cube {f : ℕ → ℝ} (hf : ∀ i, 0 ≤ f i)
+    (h : ∀ i, f i ≤ centralProb i ^ 3) (m M : ℕ) :
+    ∑ i ∈ Finset.range M, f i ≤
+      ∑ i ∈ Finset.range m, f i + 2 * (m + 1) * centralProb m ^ 3 := by
+  have key : ∀ k, ∑ i ∈ Finset.range (m + k), f i ≤ ∑ i ∈ Finset.range m, f i +
+      2 * (m + 1) * centralProb m ^ 2 * (centralProb m - centralProb (m + k)) := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [← Nat.add_assoc, Finset.sum_range_succ]
+      have h1 := h (m + k)
+      have hq := centralProb_pos (m + k)
+      have hqm := centralProb_pos m
+      have h2 := centralProb_sq_mul_le_of_le (Nat.le_add_right m k)
+      have hk : (0 : ℝ) ≤ k := k.cast_nonneg
+      have hm : (0 : ℝ) ≤ m := m.cast_nonneg
+      have h5 : centralProb (m + k + 1) =
+          ((m + k : ℕ) + 1 / 2) * centralProb (m + k) / ((m + k : ℕ) + 1) := by
+        rw [eq_div_iff (by positivity), mul_comm]; exact centralProb_succ (m + k)
+      have h4 : centralProb (m + k) ^ 3 ≤ 2 * (m + 1) * centralProb m ^ 2 *
+          (centralProb (m + k) - centralProb (m + k + 1)) := by
+        rw [h5]
+        push_cast at h2 ⊢
+        have h6 : centralProb (m + k) ^ 2 ≤
+            (m + 1) * centralProb m ^ 2 / ((m : ℝ) + k + 1) := by
+          rw [le_div_iff₀ (by positivity)]
+          have h7 : centralProb (m + k) ^ 2 ≤ centralProb m ^ 2 := by
+            refine le_of_mul_le_mul_right (h2.trans ?_) (by positivity : (0 : ℝ) < m + k + 1 / 2)
+            gcongr
+            linarith
+          linarith
+        calc _ = centralProb (m + k) ^ 2 * centralProb (m + k) := by ring
+          _ ≤ (m + 1) * centralProb m ^ 2 / ((m : ℝ) + k + 1) * centralProb (m + k) := by gcongr
+          _ = _ := by field_simp; ring
+      linarith
+  have hsub : ∑ i ∈ Finset.range M, f i ≤ ∑ i ∈ Finset.range (m + M), f i :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega)) fun i _ _ ↦ hf i
+  have : 0 ≤ 2 * ((m : ℝ) + 1) * centralProb m ^ 2 * centralProb (m + M) := by
+    have := centralProb_pos (m + M)
+    positivity
+  linarith [key M]
+
+/-- `∑_{i<M} qᵢ³ ≤ 1.3936`, uniformly in `M`. -/
+theorem sum_centralProb_cube_le (M : ℕ) :
+    ∑ i ∈ Finset.range M, centralProb i ^ 3 ≤ 13936 / 10000 := by
+  refine (sum_range_le_of_le_cube (fun i ↦ pow_nonneg (centralProb_pos i).le 3)
+    (fun i ↦ le_rfl) 60 M).trans ?_
+  have h : (∑ i ∈ Finset.range 60, ((i.centralBinom : ℚ) / 4 ^ i) ^ 3 : ℚ) +
+      2 * (60 + 1) * (((60 : ℕ).centralBinom : ℚ) / 4 ^ 60) ^ 3 ≤ 13936 / 10000 := by decide +kernel
+  have h' := (Rat.cast_le (K := ℝ)).mpr h
+  push_cast at h'
+  exact h'
+
+/-- `∑_{i<M} qᵢ qᵢ₊₁² ≤ 0.5518`, uniformly in `M`. -/
+theorem sum_centralProb_mul_succ_sq_le (M : ℕ) :
+    ∑ i ∈ Finset.range M, centralProb i * centralProb (i + 1) ^ 2 ≤ 5518 / 10000 := by
+  refine (sum_range_le_of_le_cube
+    (fun i ↦ mul_nonneg (centralProb_pos i).le (sq_nonneg _)) (fun i ↦ ?_) 60 M).trans ?_
+  · rw [show centralProb i ^ 3 = centralProb i * centralProb i ^ 2 by ring]
+    have := centralProb_pos (i + 1)
+    have := centralProb_pos i
+    gcongr
+    exact centralProb_succ_le i
+  have h : (∑ i ∈ Finset.range 60, ((i.centralBinom : ℚ) / 4 ^ i) *
+      (((i + 1).centralBinom : ℚ) / 4 ^ (i + 1)) ^ 2 : ℚ) +
+      2 * (60 + 1) * (((60 : ℕ).centralBinom : ℚ) / 4 ^ 60) ^ 3 ≤ 5518 / 10000 := by decide +kernel
+  have h' := (Rat.cast_le (K := ℝ)).mpr h
+  push_cast at h'
+  exact h'
 
 end Real

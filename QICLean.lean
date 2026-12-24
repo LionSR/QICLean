@@ -1697,6 +1697,7 @@ public import QICLean.ManyBody.PoissonWord.Thinning
 public import QICLean.ManyBody.ReflectionPositivity.ContinuousSymmetryOrder
 public import QICLean.ManyBody.ReflectionPositivity.CorrelationInequality
 public import QICLean.ManyBody.ReflectionPositivity.GaussianDomination
+public import QICLean.ManyBody.ReflectionPositivity.GroundStateOrder
 public import QICLean.ManyBody.ReflectionPositivity.InfraredBound
 public import QICLean.ManyBody.ReflectionPositivity.LatticeGreenBound
 public import QICLean.ManyBody.ReflectionPositivity.LatticeSums
@@ -2192,6 +2193,7 @@ public import QICLean.Spectral.Perturbation.ResidualComparison
 public import QICLean.Spectral.Projection.ContinuousSpectralProjection
 public import QICLean.Spectral.Projection.EigenvectorProjection
 public import QICLean.Spectral.Projection.ExponentialDrop
+public import QICLean.Spectral.Projection.GroundProjection
 public import QICLean.Spectral.Projection.KernelCompletion
 public import QICLean.Spectral.Projection.KernelProjection
 public import QICLean.Spectral.Projection.ProjectionBounds
