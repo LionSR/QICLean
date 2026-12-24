@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
-public import QICLean.ManyBody.ChargeTransport.TorusGapped
+public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.Dynamics.DecayFunction
+import QICLean.ManyBody.ChargeTransport.TorusGapped
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 import QICLean.ManyBody.Dynamics.RapidDecay

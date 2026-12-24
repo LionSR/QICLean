@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.ChargeTransport.TorusConnected
+public import QICLean.ManyBody.ChargeTransport.Fluctuations
+public import QICLean.ManyBody.ChargeTransport.Torus
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.ManyBody.ChargeTransport.TorusConnected
+import QICLean.ManyBody.ChargeTransport.TorusGapped
 import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!

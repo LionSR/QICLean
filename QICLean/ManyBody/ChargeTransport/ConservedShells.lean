@@ -7,7 +7,6 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.Dynamics.RegionShell
-import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The region expectation and the conserved charge
