@@ -114,19 +114,19 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \section{Averages of the Heisenberg evolution}
 \label{sec:spectral_flow_averages}
 
-\begin{definition}[Averages, generator and cutoff]
+\begin{definition}[Averages and the generator]
     \label{def:spectral_flow_generator}
     \lean{ManyBody.heisenbergAverage, ManyBody.spectralFlowGenerator,
-        ManyBody.spectralCutoffAverage, ManyBody.spectralFlowGenerator_eq,
-        ManyBody.spectralCutoffAverage_eq}
+        ManyBody.spectralFlowGenerator_eq,
+        ManyBody.filterIntegral_eq_heisenbergAverage}
     \leanok
-    \uses{def:spectral_flow_kernel, def:spectral_kernel, def:dynamics_heisenberg}
+    \uses{def:spectral_flow_kernel, def:filter_integral, def:dynamics_heisenberg}
     For a real function $f$ on $\R$ and square matrices $H,K$, let
     $A_f(H,K)=\int_{\R}f(t)\,e^{itH}Ke^{-itH}\,dt$. The \emph{generator of the
     spectral flow} is $D(H,K)=A_W(H,K)$
     \cite[Corollary~2.7]{BachmannMichalakisNachtergaeleSims2012}, and the
-    \emph{spectral cutoff} of $K$ is $F(H,K)=A_w(H,K)$
-    \cite{MichalakisZwolak2013}.
+    filtered operator of Definition~\ref{def:filter_integral} is
+    $\mathcal F_H(K)=A_w(H,K)$ \cite{MichalakisZwolak2013}.
 \end{definition}
 
 \begin{lemma}[Properties of the averages]
@@ -168,7 +168,7 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     $|f(t)|\sup\|K\|$ near a given $s$.
 \end{proof}
 
-\begin{theorem}[The generator and the cutoff]
+\begin{theorem}[Properties of the generator]
     \label{thm:spectral_flow_generator}
     \lean{ManyBody.norm_spectralFlowGenerator_le,
         ManyBody.isHermitian_spectralFlowGenerator,
@@ -177,33 +177,23 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
         ManyBody.commute_spectralFlowGenerator,
         ManyBody.continuousOn_spectralFlowGenerator,
         ManyBody.dotProduct_spectralFlowGenerator_mulVec,
-        ManyBody.norm_spectralCutoffAverage_le,
-        ManyBody.isHermitian_spectralCutoffAverage,
-        ManyBody.spectralCutoffAverage_add, ManyBody.spectralCutoffAverage_smul,
-        ManyBody.spectralCutoffAverage_sum,
-        ManyBody.spectralCutoffAverage_of_commute,
-        ManyBody.spectralCutoffAverage_self,
-        ManyBody.commute_spectralCutoffAverage_of_commute,
-        ManyBody.continuousOn_spectralCutoffAverage,
-        ManyBody.dotProduct_spectralCutoffAverage_mulVec}
+        ManyBody.commute_filterIntegral_of_commute,
+        ManyBody.continuousOn_filterIntegral}
     \leanok
     \uses{def:spectral_flow_generator, def:spectral_cutoff}
-    For Hermitian $H$, the matrices $D(H,K)$ and $F(H,K)$ are linear in $K$,
-    Hermitian for Hermitian $K$, bounded by $\|K\|\int|W|$ and $\|K\|\int|w|$,
-    continuous in $H$ and $K$, and commute with every matrix commuting with $H$
-    and $K$. Moreover $F(H,K)=K$ when $K$ commutes with $H$, so $F(H,H)=H$. If
-    $Hu=Eu$ and $Hv=E'v$, then
-    $\langle u,F(H,K)v\rangle=\chi(E-E')\langle u,Kv\rangle$, and
+    For Hermitian $H$, the matrix $D(H,K)$ is linear in $K$, Hermitian for
+    Hermitian $K$ and bounded by $\|K\|\int|W|$. Both $D(H,K)$ and
+    $\mathcal F_H(K)$ are continuous in $H$ and $K$, and commute with every
+    matrix commuting with $H$ and $K$. If $Hu=Eu$ and $Hv=E'v$, then
     $\langle u,D(H,K)v\rangle$ is
     $(1-\chi(E-E'))\frac{i}{E-E'}\langle u,Kv\rangle$ for $E\ne E'$ and $0$ for
     $E=E'$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:heisenberg_average, thm:spectral_flow_kernel_decay,
-        thm:spectral_flow_kernel_transform, thm:quasilocal_filter}
-    Apply Lemma~\ref{lem:heisenberg_average} to $W$ and $w$, with
-    $\int w=1$, $\int w(t)e^{i\omega t}\,dt=\chi(\omega)$
-    and~(\ref{eq:spectral_flow_transform}).
+        thm:spectral_flow_kernel_transform, thm:spectral_kernel_decay}
+    Apply Lemma~\ref{lem:heisenberg_average} to $W$ and $w$,
+    with~(\ref{eq:spectral_flow_transform}).
 \end{proof}
 
 \begin{theorem}[Commutator with the generator]
@@ -211,15 +201,16 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     \lean{ManyBody.mul_spectralFlowGenerator_sub,
         ManyBody.spectralFlowGenerator_commutator}
     \leanok
-    \uses{def:spectral_flow_generator}
+    \uses{def:spectral_flow_generator, def:filter_integral}
     For Hermitian $H$ and every $K$,
     \begin{align}
-        [H,D(H,K)] & =D(H,[H,K])=i\,(K-F(H,K)).
+        [H,D(H,K)] & =D(H,[H,K])=i\,(K-\mathcal F_H(K)).
         \label{eq:spectral_flow_commutator}
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:spectral_flow_generator, lem:heisenberg_average}
+    \uses{thm:spectral_flow_generator, lem:heisenberg_average,
+        thm:filter_integral_multiplier}
     Between eigenvectors with energies $E\ne E'$ the first expression has the
     matrix element
     $(E-E')(1-\chi(E-E'))\frac{i}{E-E'}\langle u,Kv\rangle$, which is that of the
@@ -240,20 +231,20 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     in the kernel of $P$.
 \end{definition}
 
-\begin{theorem}[The cutoff preserves a patch]
+\begin{theorem}[The filtered operator preserves a patch]
     \label{thm:spectral_cutoff_commute}
-    \lean{ManyBody.commute_spectralCutoffAverage}
+    \lean{ManyBody.commute_filterIntegral}
     \leanok
-    \uses{def:spectral_patch, def:spectral_flow_generator}
+    \uses{def:spectral_patch, def:filter_integral}
     \cite{MichalakisZwolak2013}.
     If $P$ is a spectral patch of the Hermitian matrix $H$ with separation
-    $\delta$, then $[F(H,K),P]=0$ for every $K$.
+    $\delta$, then $[\mathcal F_H(K),P]=0$ for every $K$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:spectral_flow_generator}
+    \uses{thm:filter_integral_multiplier}
     Take an orthonormal basis of common eigenvectors of $H$ and $P$. If $u$ is in
     the range and $v$ in the kernel of $P$, or conversely, then
-    $\langle u,F(H,K)v\rangle=\chi(E-E')\langle u,Kv\rangle=0$, since
+    $\langle u,\mathcal F_H(K)v\rangle=\chi(E-E')\langle u,Kv\rangle=0$, since
     $|E-E'|\ge\delta$.
 \end{proof}
 
@@ -278,8 +269,8 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     \uses{thm:spectral_cutoff_commute, thm:spectral_flow_commutator,
         lem:heisenberg_average, thm:spectral_flow_generator}
     Fix $s$, write $H=H(s)$, $P=P(s)$, $\Delta=P(r)-P$, and for a matrix $X$ let
-    $X_{\mathrm o}=PX(1-P)+(1-P)XP$. Since $F(H,X)$ commutes with $P$,
-    $F(H,X)_{\mathrm o}=0$, and~(\ref{eq:spectral_flow_commutator}) gives
+    $X_{\mathrm o}=PX(1-P)+(1-P)XP$. Since $\mathcal F_H(X)$ commutes with $P$,
+    $\mathcal F_H(X)_{\mathrm o}=0$, and~(\ref{eq:spectral_flow_commutator}) gives
     $X_{\mathrm o}=-i\,D(H,[H,X])_{\mathrm o}$. As $[H(r),P(r)]=0$ and $[H,P]=0$,
     one has $[H,\Delta]=[P(r),H(r)-H]$. Hence
     \begin{align}

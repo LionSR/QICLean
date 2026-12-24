@@ -18,9 +18,10 @@ and jointly continuous in `H` and `K`. A matrix commuting with `H` can be taken 
 Between eigenvectors of `H` with eigenvalues `E` and `E'` the average multiplies the matrix element
 of `K` by `∫ f(t) e^{it(E - E')} dt`.
 
-The generator `D(H, K)` of the spectral flow and the spectral cutoff `F(H, K)` are the averages for
-the kernels `W` and `w`. The multipliers are `(1 - χ(E - E')) i/(E - E')` and `χ(E - E')`, which
-gives `H D(H, K) - D(H, K) H = i (K - F(H, K))`. Nothing here involves sites.
+The generator `D(H, K)` of the spectral flow and the filtered operator `F(H, K)` of
+`SpectralFilter.filterIntegral` are the averages for the kernels `W` and `w`. The multipliers are
+`(1 - χ(E - E')) i/(E - E')` and `χ(E - E')`, which gives
+`H D(H, K) - D(H, K) H = i (K - F(H, K))`. Nothing here involves sites.
 
 ## Main definitions
 
@@ -30,8 +31,9 @@ gives `H D(H, K) - D(H, K) H = i (K - F(H, K))`. Nothing here involves sites.
 
 * `ManyBody.isHermitian_spectralFlowGenerator`, `ManyBody.norm_spectralFlowGenerator_le`,
   `ManyBody.commute_spectralFlowGenerator`, `ManyBody.continuousOn_spectralFlowGenerator`, the
-  linearity lemmas, and the same for `ManyBody.spectralCutoffAverage`.
-* `ManyBody.spectralCutoffAverage_self` — `F(H, H) = H`.
+  linearity lemmas.
+* `ManyBody.commute_filterIntegral_of_commute`, `ManyBody.continuousOn_filterIntegral` — two
+  properties of the filtered operator that follow from those of the average.
 * `ManyBody.dotProduct_spectralFlowGenerator_mulVec` — the matrix elements of `D(H, K)`.
 * `ManyBody.mul_spectralFlowGenerator_sub` — the commutator of `H` with `D(H, K)`.
 
@@ -82,7 +84,7 @@ theorem heisenbergEvolution_conjTranspose {H : Matrix n n ℂ} (hH : H.IsHermiti
 /-! ### Averages against an arbitrary function -/
 
 /-- The average `∫ f(t) e^{itH} K e^{-itH} dt` of the Heisenberg evolution against a real
-function. The generator of the spectral flow and the spectral cutoff are the cases `f = W` and
+function. The generator of the spectral flow and the filtered operator are the cases `f = W` and
 `f = w`. -/
 noncomputable def heisenbergAverage (f : ℝ → ℝ) (H K : Matrix n n ℂ) : Matrix n n ℂ :=
   ∫ t : ℝ, f t • heisenbergEvolution H t K
@@ -91,9 +93,10 @@ noncomputable def heisenbergAverage (f : ℝ → ℝ) (H K : Matrix n n ℂ) : M
 theorem spectralFlowGenerator_eq (p : ℕ) (δ : ℝ) (H K : Matrix n n ℂ) :
     spectralFlowGenerator p δ H K = heisenbergAverage (spectralFlowKernel p δ) H K := rfl
 
-/-- The spectral cutoff is the average against `w`. -/
-theorem spectralCutoffAverage_eq (p : ℕ) (δ : ℝ) (H K : Matrix n n ℂ) :
-    spectralCutoffAverage p δ H K = heisenbergAverage (spectralKernel p δ) H K := rfl
+/-- The filtered operator of `SpectralFilter.filterIntegral` is the average against `w`. -/
+theorem filterIntegral_eq_heisenbergAverage (p : ℕ) (δ : ℝ) (H K : Matrix n n ℂ) :
+    filterIntegral p δ H K = heisenbergAverage (spectralKernel p δ) H K := by
+  simp only [filterIntegral, heisenbergAverage, heisenbergEvolution, Complex.coe_smul]
 
 section Average
 
@@ -290,70 +293,22 @@ theorem dotProduct_spectralFlowGenerator_mulVec (hp : 1 ≤ p) (hδ : 0 < δ) (h
     dotProduct_heisenbergAverage_mulVec (integrable_spectralFlowKernel hp hδ) hH K hv hw,
     integral_spectralFlowKernel_mul_exp' hp hδ]
 
-/-! ### The spectral cutoff -/
+/-! ### The filtered operator -/
 
-/-- `‖F(H, K)‖ ≤ (∫ |w|) ‖K‖`. -/
-theorem norm_spectralCutoffAverage_le (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
-    (K : Matrix n n ℂ) :
-    ‖spectralCutoffAverage p δ H K‖ ≤ (∫ t, |spectralKernel p δ t|) * ‖K‖ :=
-  norm_heisenbergAverage_le (integrable_spectralKernel hp hδ) hH K
-
-/-- The cutoff is Hermitian for Hermitian `H` and `K`. -/
-theorem isHermitian_spectralCutoffAverage (p : ℕ) (δ : ℝ) (hH : H.IsHermitian)
-    {K : Matrix n n ℂ} (hK : K.IsHermitian) : (spectralCutoffAverage p δ H K).IsHermitian :=
-  isHermitian_heisenbergAverage _ hH hK
-
-/-- The cutoff is additive in `K`. -/
-theorem spectralCutoffAverage_add (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
-    (K L : Matrix n n ℂ) : spectralCutoffAverage p δ H (K + L) =
-      spectralCutoffAverage p δ H K + spectralCutoffAverage p δ H L :=
-  heisenbergAverage_add (integrable_spectralKernel hp hδ) hH K L
-
-/-- The cutoff is homogeneous in `K`. -/
-theorem spectralCutoffAverage_smul (p : ℕ) (δ : ℝ) (H : Matrix n n ℂ) (c : ℂ) (K : Matrix n n ℂ) :
-    spectralCutoffAverage p δ H (c • K) = c • spectralCutoffAverage p δ H K :=
-  heisenbergAverage_smul _ H c K
-
-/-- The cutoff is additive over finite sums in `K`. -/
-theorem spectralCutoffAverage_sum (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian) {ι : Type*}
-    (s : Finset ι) (K : ι → Matrix n n ℂ) : spectralCutoffAverage p δ H (∑ i ∈ s, K i) =
-      ∑ i ∈ s, spectralCutoffAverage p δ H (K i) :=
-  map_sum (heisenbergAverageₗ (integrable_spectralKernel hp hδ) hH) K s
-
-/-- The cutoff fixes every operator commuting with `H`, because `∫ w = 1`. -/
-theorem spectralCutoffAverage_of_commute (hp : 1 ≤ p) (hδ : 0 < δ) {K : Matrix n n ℂ}
-    (h : Commute K H) : spectralCutoffAverage p δ H K = K := by
-  rw [spectralCutoffAverage_eq, heisenbergAverage_of_commute _ h, integral_spectralKernel hp hδ,
-    one_smul]
-
-/-- The cutoff of the Hamiltonian is the Hamiltonian, `F(H, H) = H`. -/
-theorem spectralCutoffAverage_self (hp : 1 ≤ p) (hδ : 0 < δ) (H : Matrix n n ℂ) :
-    spectralCutoffAverage p δ H H = H :=
-  spectralCutoffAverage_of_commute hp hδ (Commute.refl H)
-
-/-- The cutoff commutes with every matrix that commutes with `H` and `K`. -/
-theorem commute_spectralCutoffAverage_of_commute (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
+/-- The filtered operator commutes with every matrix that commutes with `H` and `K`. -/
+theorem commute_filterIntegral_of_commute (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
     {M K : Matrix n n ℂ} (h : Commute M H) (hK : Commute M K) :
-    Commute M (spectralCutoffAverage p δ H K) :=
-  commute_heisenbergAverage (integrable_spectralKernel hp hδ) hH h hK
+    Commute M (filterIntegral p δ H K) := by
+  rw [filterIntegral_eq_heisenbergAverage]
+  exact commute_heisenbergAverage (integrable_spectralKernel hp hδ) hH h hK
 
-/-- The cutoff is continuous where `H` and `K` are. -/
-theorem continuousOn_spectralCutoffAverage {α : Type*} [TopologicalSpace α]
+/-- The filtered operator is continuous where `H` and `K` are. -/
+theorem continuousOn_filterIntegral {α : Type*} [TopologicalSpace α]
     [FirstCountableTopology α] (hp : 1 ≤ p) (hδ : 0 < δ) {S : Set α} {H K : α → Matrix n n ℂ}
     (hH : ∀ s ∈ S, (H s).IsHermitian) (hHc : ContinuousOn H S) (hKc : ContinuousOn K S) :
-    ContinuousOn (fun s ↦ spectralCutoffAverage p δ (H s) (K s)) S :=
-  continuousOn_heisenbergAverage (integrable_spectralKernel hp hδ) hH hHc hKc
-
-/-- **Matrix elements of the cutoff** between eigenvectors of `H`: the matrix element of `K` is
-multiplied by `χ(E - E')`. -/
-theorem dotProduct_spectralCutoffAverage_mulVec (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
-    (K : Matrix n n ℂ) {v w : n → ℂ} {E E' : ℝ} (hv : H *ᵥ v = (E : ℂ) • v)
-    (hw : H *ᵥ w = (E' : ℂ) • w) :
-    star v ⬝ᵥ (spectralCutoffAverage p δ H K *ᵥ w) =
-      (spectralCutoff p δ (E - E') : ℂ) * (star v ⬝ᵥ (K *ᵥ w)) := by
-  rw [spectralCutoffAverage_eq,
-    dotProduct_heisenbergAverage_mulVec (integrable_spectralKernel hp hδ) hH K hv hw,
-    integral_spectralKernel_mul_exp hp hδ]
+    ContinuousOn (fun s ↦ filterIntegral p δ (H s) (K s)) S := by
+  simp only [filterIntegral_eq_heisenbergAverage]
+  exact continuousOn_heisenbergAverage (integrable_spectralKernel hp hδ) hH hHc hKc
 
 /-! ### The commutator with the Hamiltonian -/
 
@@ -371,7 +326,7 @@ eigenbasis of `H` both sides have the matrix elements `i (1 - χ(E - E')) K_{EE'
 theorem mul_spectralFlowGenerator_sub (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
     (K : Matrix n n ℂ) :
     H * spectralFlowGenerator p δ H K - spectralFlowGenerator p δ H K * H =
-      Complex.I • (K - spectralCutoffAverage p δ H K) := by
+      Complex.I • (K - filterIntegral p δ H K) := by
   set U : Matrix n n ℂ := (hH.eigenvectorUnitary : Matrix n n ℂ) with hU
   have hUU : U * star U = 1 := Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.property
   have hinj (A B : Matrix n n ℂ) (h : star U * A * U = star U * B * U) : A = B := by
@@ -393,7 +348,7 @@ theorem mul_spectralFlowGenerator_sub (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHe
   rw [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hl, mulVec_smul, dotProduct_sub, hvec,
     dotProduct_smul, smul_mulVec, sub_mulVec, dotProduct_smul, dotProduct_sub,
     dotProduct_spectralFlowGenerator_mulVec hp hδ hH K hk hl,
-    dotProduct_spectralCutoffAverage_mulVec hp hδ hH K hk hl, smul_eq_mul, smul_eq_mul]
+    dotProduct_filterIntegral_mulVec hp hδ hH K hk hl, smul_eq_mul, smul_eq_mul]
   rcases eq_or_ne (hH.eigenvalues k) (hH.eigenvalues l) with h | h
   · simp [h, spectralCutoff_zero p hδ]
   · have hne : ((hH.eigenvalues k - hH.eigenvalues l : ℝ) : ℂ) ≠ 0 := by
@@ -402,11 +357,11 @@ theorem mul_spectralFlowGenerator_sub (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHe
     field_simp
 
 /-- The generator of a commutator with `H`, `D(H, [H, Y]) = i (Y - F(H, Y))`. The generator thus
-inverts the commutator with `H` on the operators whose cutoff vanishes. -/
+inverts the commutator with `H` on the operators whose filtered operator vanishes. -/
 theorem spectralFlowGenerator_commutator (hp : 1 ≤ p) (hδ : 0 < δ) (hH : H.IsHermitian)
     (Y : Matrix n n ℂ) :
     spectralFlowGenerator p δ H (H * Y - Y * H) =
-      Complex.I • (Y - spectralCutoffAverage p δ H Y) := by
+      Complex.I • (Y - filterIntegral p δ H Y) := by
   have hW := integrable_spectralFlowKernel hp hδ
   rw [← mul_spectralFlowGenerator_sub hp hδ hH Y, spectralFlowGenerator_eq,
     ← heisenbergAverageₗ_apply hW hH, map_sub, heisenbergAverageₗ_apply, heisenbergAverageₗ_apply,

@@ -9,12 +9,12 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
-# Spectral patches: the cutoff and the derivative along a path
+# Spectral patches: the filtered operator and the derivative along a path
 
-Let `P` be a spectral patch of a Hermitian matrix `H` with separation `δ`. The cutoff `F(H, K)` has
-no matrix elements between the patch and its complement, so it commutes with `P`. The commutator
-identity `D(H, [H, X]) = i (X - F(H, X))` then recovers the off-diagonal blocks of any `X` from
-`[H, X]`.
+Let `P` be a spectral patch of a Hermitian matrix `H` with separation `δ`. The filtered operator
+`F(H, K)`, `SpectralFilter.filterIntegral`, has no matrix elements between the patch and its
+complement, so it commutes with `P`. The commutator identity `D(H, [H, X]) = i (X - F(H, X))` then
+recovers the off-diagonal blocks of any `X` from `[H, X]`.
 
 Along a differentiable path `H(s)` with a continuous family `P(s)` of spectral patches this gives
 the derivative `P' = i [D(H, H'), P]`. With `Δ = P(r) - P(s)` one has the exact identity
@@ -25,7 +25,7 @@ set of energies at any value of `s`.
 
 ## Main results
 
-* `ManyBody.commute_spectralCutoffAverage` — the cutoff commutes with a spectral patch.
+* `ManyBody.commute_filterIntegral` — the filtered operator commutes with a spectral patch.
 * `ManyBody.hasDerivWithinAt_of_isSpectralPatch` — the derivative of a family of spectral patches.
 
 ## References
@@ -44,11 +44,11 @@ namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {p : ℕ} {δ : ℝ}
 
-/-- **The cutoff of an operator commutes with a spectral patch.** Michalakis and Zwolak,
+/-- **The filtered operator commutes with a spectral patch.** Michalakis and Zwolak,
 arXiv:1109.1588, Lemma `lemma:global` (ii). -/
-theorem commute_spectralCutoffAverage (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matrix n n ℂ}
+theorem commute_filterIntegral (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matrix n n ℂ}
     (hH : H.IsHermitian) (hP : IsSpectralPatch H P δ) (K : Matrix n n ℂ) :
-    Commute (spectralCutoffAverage p δ H K) P := by
+    Commute (filterIntegral p δ H K) P := by
   have hPh : P.IsHermitian := hP.isStarProjection.isSelfAdjoint
   obtain ⟨U, a, b, hU, hU', hHd, hPd⟩ : ∃ (U : Matrix n n ℂ) (a b : n → ℝ), Uᴴ * U = 1 ∧
       U * Uᴴ = 1 ∧ H = U * diagonal (fun j ↦ (a j : ℂ)) * Uᴴ ∧
@@ -82,7 +82,7 @@ theorem commute_spectralCutoffAverage (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matri
     rcases eq_or_ne (b k) 0 with h | h
     · exact Or.inl h
     · exact Or.inr (mul_left_cancel₀ h (h3.trans (mul_one _).symm))
-  set F := spectralCutoffAverage p δ H K
+  set F := filterIntegral p δ H K
   -- In the common eigenbasis `F` vanishes between the two sides of the patch.
   have hF (k l : n) (hkl : b k ≠ b l) : (Uᴴ * F * U) k l = 0 := by
     have h1 : (Uᴴ * F * U) k l = star (U.col k) ⬝ᵥ (F *ᵥ U.col l) := star_mul_mul_apply U F k l
@@ -95,7 +95,7 @@ theorem commute_spectralCutoffAverage (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matri
       · exact hP.separated _ _ _ _ (hne k) (hne l) (hcol hHd k) (by simp [hcol hPd, hk])
           (hcol hHd l) (by simp [hcol hPd, hl])
       · exact absurd (hk.trans hl.symm) hkl
-    rw [h1, dotProduct_spectralCutoffAverage_mulVec hp hδ hH K (hcol hHd k) (hcol hHd l),
+    rw [h1, dotProduct_filterIntegral_mulVec hp hδ hH K (hcol hHd k) (hcol hHd l),
       spectralCutoff_eq_zero_of_le_abs p hsep, Complex.ofReal_zero, zero_mul]
   have hcomm : (Uᴴ * F * U) * diagonal (fun j ↦ (b j : ℂ)) =
       diagonal (fun j ↦ (b j : ℂ)) * (Uᴴ * F * U) := by
@@ -123,8 +123,8 @@ private theorem offDiagonal_eq (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matrix n n �
     offDiagonal P X =
       -(Complex.I • offDiagonal P (spectralFlowGenerator p δ H (H * X - X * H))) := by
   have hPP : P * P = P := hP.isStarProjection.isIdempotentElem.eq
-  have hc := (commute_spectralCutoffAverage hp hδ hH hP X).eq
-  set F := spectralCutoffAverage p δ H X
+  have hc := (commute_filterIntegral hp hδ hH hP X).eq
+  set F := filterIntegral p δ H X
   have hF : offDiagonal P F = 0 := by
     have h1 : P * F * (1 - P) = 0 := by rw [← hc, mul_assoc, mul_sub, mul_one, hPP, sub_self,
       mul_zero]
