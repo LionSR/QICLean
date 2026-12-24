@@ -71,7 +71,7 @@ theorem sqrt (hf : HasRapidDecay f) : HasRapidDecay fun r ↦ √(f r) := fun q 
   refine ⟨√C, fun r ↦ ?_⟩
   have hr : (0 : ℝ) < (r : ℝ) + 1 := by positivity
   rw [abs_of_nonneg (Real.sqrt_nonneg _), ← Real.sqrt_sq (pow_pos hr q).le, ← Real.sqrt_div' _
-    (sq_nonneg _), ← pow_mul, mul_comm q 2]
+    (sq_nonneg _), ← _root_.pow_mul, mul_comm q 2]
   exact Real.sqrt_le_sqrt ((le_abs_self _).trans (hC r))
 
 /-- Rapid decay is preserved when the radius `r` is replaced by `φ r` with `r ≤ 2 φ r + 1`. -/

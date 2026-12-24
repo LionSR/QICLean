@@ -23,6 +23,8 @@ smaller projection.
 
 * `Matrix.IsHermitian.le_smul_one_sub_of_mul_eq_zero` — `W ≤ w (1 - P)` for `‖W‖ ≤ w`.
 * `Matrix.norm_mul_projection_sq_le_of_compression` — the comparison of `‖O P‖` and `‖O P₀‖`.
+* `Matrix.IsHermitian.norm_compression_sub_compression_le` — the difference of the compressions to
+  the complements of two nested projections.
 
 ## References
 
@@ -96,5 +98,54 @@ theorem norm_mul_projection_sq_le_of_compression {O P P₀ : Matrix n n ℂ}
   rw [norm_smul, ← hsq hP] at h3
   have h4 : ‖c‖ * ‖P‖ ≤ ‖c‖ := mul_le_of_le_one_right (norm_nonneg _) hP.norm_le
   linarith
+
+/-- Multiplication by an orthogonal projection does not increase the norm. -/
+theorem norm_mul_projection_le (A : Matrix n n ℂ) {P : Matrix n n ℂ} (hP : IsStarProjection P) :
+    ‖A * P‖ ≤ ‖A‖ :=
+  (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hP.norm_le)
+
+/-- Multiplication by an orthogonal projection does not increase the norm. -/
+theorem norm_projection_mul_le (A : Matrix n n ℂ) {P : Matrix n n ℂ} (hP : IsStarProjection P) :
+    ‖P * A‖ ≤ ‖A‖ :=
+  (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hP.norm_le)
+
+/-- For Hermitian `A` and an orthogonal projection `P`, `‖P A‖ = ‖A P‖`. -/
+theorem IsHermitian.norm_projection_mul_eq {A P : Matrix n n ℂ} (hA : A.IsHermitian)
+    (hP : IsStarProjection P) : ‖P * A‖ = ‖A * P‖ := by
+  rw [← norm_star (P * A), star_mul, hA.isSelfAdjoint.star_eq, hP.isSelfAdjoint.star_eq]
+
+/-- Cutting an orthogonal projection `P` out of a Hermitian matrix `A` costs at most
+`2 ‖A P‖`. -/
+theorem IsHermitian.norm_sub_compression_le {A P : Matrix n n ℂ} (hA : A.IsHermitian)
+    (hP : IsStarProjection P) : ‖A - (1 - P) * A * (1 - P)‖ ≤ 2 * ‖A * P‖ := by
+  have h1 : A - (1 - P) * A * (1 - P) = P * A + (1 - P) * (A * P) := by noncomm_ring
+  rw [h1, two_mul]
+  refine (norm_add_le _ _).trans (add_le_add (hA.norm_projection_mul_eq hP).le ?_)
+  exact norm_projection_mul_le _ hP.one_sub
+
+/-- **One step of a telescoping sum of compressions.** For projections `P' ≤ P` and Hermitian
+matrices `A` and `A'`, the compressions of `A'` to `1 - P'` and of `A` to `1 - P` differ by at most
+`‖A' - A‖ + 2 ‖A P‖`. -/
+theorem IsHermitian.norm_compression_sub_compression_le {A P P' : Matrix n n ℂ}
+    (A' : Matrix n n ℂ) (hA : A.IsHermitian) (hP : IsStarProjection P)
+    (hP' : IsStarProjection P') (h : P * P' = P') (h' : P' * P = P') :
+    ‖(1 - P') * A' * (1 - P') - (1 - P) * A * (1 - P)‖ ≤ ‖A' - A‖ + 2 * ‖A * P‖ := by
+  have hE : P - P' = P * (1 - P') := by rw [Matrix.mul_sub, h, Matrix.mul_one]
+  have hE' : P - P' = (1 - P') * P := by rw [Matrix.sub_mul, h', Matrix.one_mul]
+  have h1 : (1 - P') * A' * (1 - P') - (1 - P) * A * (1 - P) =
+      (1 - P') * ((A' - A) * (1 - P')) + ((1 - P') * ((P * A) * (1 - P')) +
+        (1 - P) * ((A * P) * (1 - P'))) := by
+    rw [show (1 - P') * ((P * A) * (1 - P')) = (P - P') * A * (1 - P') by
+        rw [hE']; simp only [Matrix.mul_assoc],
+      show (1 - P) * ((A * P) * (1 - P')) = (1 - P) * A * (P - P') by
+        rw [hE]; simp only [Matrix.mul_assoc]]
+    noncomm_ring
+  rw [h1, two_mul]
+  have hb (B : Matrix n n ℂ) {R : Matrix n n ℂ} (hR : IsStarProjection R) :
+      ‖R * (B * (1 - P'))‖ ≤ ‖B‖ :=
+    (norm_projection_mul_le _ hR).trans (norm_mul_projection_le _ hP'.one_sub)
+  refine (norm_add_le _ _).trans (add_le_add (hb _ hP'.one_sub)
+    ((norm_add_le _ _).trans (add_le_add ?_ (hb _ hP.one_sub))))
+  exact (hb _ hP'.one_sub).trans (hA.norm_projection_mul_eq hP).le
 
 end Matrix
