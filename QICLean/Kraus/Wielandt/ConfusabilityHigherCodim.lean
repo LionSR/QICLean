@@ -356,45 +356,29 @@ theorem rank_bounds_of_twoShot_ortho {ι : Type*} [Fintype ι]
     5 ≤ X.rank ∧ 5 ≤ Y.rank ∧ X.rank * Y.rank ≤ 2 * ((X.rank - 2) * (Y.rank - 2)) ∧
       7 ≤ max X.rank Y.rank ∧ 14 ≤ X.rank + Y.rank ∧ 48 ≤ X.rank * Y.rank := by
   set S := confusabilitySpan K
-  let W : Submodule ℂ Mat := (Matrix.traceBilinForm (Fin D)).orthogonal S
-  let Φ : Mat →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Yᴴ).comp (LinearMap.mulRight ℂ X)
-  let Ψ : Mat →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ X).comp (LinearMap.mulRight ℂ Yᴴ)
-  let W₁ : Submodule ℂ Mat := S.map Φ
-  let W₂ : Submodule ℂ Mat := W ⊓ LinearMap.range Ψ
-  have hdim_sum : Module.finrank ℂ W₁ + Module.finrank ℂ W₂ = X.rank * Y.rank :=
-    finrank_map_add_finrank_inf_range_eq S X Y
-  have hW₁_le_range : W₁ ≤ LinearMap.range Φ := by
-    rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩
-  have hW₁_rank : ∀ Z ∈ W₁, Z ≠ 0 → 2 < Z.rank := by
-    rintro _ ⟨A, hA, rfl⟩ hne
-    have hTne : (Φ A)ᵀ ≠ 0 := fun h0 ↦
-      hne (by rw [← Matrix.transpose_transpose (Φ A), h0]; simp)
-    have hTorth : ∀ B ∈ S, (B * (Φ A)ᵀ).trace = 0 := fun B hB ↦ by
-      have ht : (B * (Φ A)ᵀ).trace = (Φ A * Bᵀ).trace := by
-        rw [← Matrix.trace_transpose, Matrix.transpose_mul, Matrix.transpose_transpose]
-      rw [ht]; change (Yᴴ * (A * X) * Bᵀ).trace = 0
-      rw [← Matrix.mul_assoc Yᴴ A X]; exact horth A hA B hB
+  have h₁ : ∀ A ∈ S, Yᴴ * A * X ≠ 0 → 2 < (Yᴴ * A * X).rank := by
+    intro A hA hne
+    have hTne : (Yᴴ * A * X)ᵀ ≠ 0 := fun h0 ↦
+      hne (by rw [← Matrix.transpose_transpose (Yᴴ * A * X), h0]; simp)
+    have hTorth : ∀ B ∈ S, (B * (Yᴴ * A * X)ᵀ).trace = 0 := fun B hB ↦ by
+      rw [← Matrix.trace_transpose, Matrix.transpose_mul, Matrix.transpose_transpose]
+      exact horth A hA B hB
     have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hTne hTorth
     rw [Matrix.rank_transpose] at h3; omega
-  have hW₂_rank : ∀ Z ∈ W₂, Z ≠ 0 → 2 < Z.rank := fun Z hZ hne ↦ by
+  have h₂ : ∀ Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal S,
+      Z ∈ LinearMap.range (rectTwoSidedMul X Yᴴ) → Z ≠ 0 → 2 < Z.rank := fun Z hZ _ hne ↦ by
     have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
-      ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1)
+      ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ)
     omega
-  have hYh_rank : Yᴴ.rank = Y.rank := Matrix.rank_conjTranspose Y
-  have hW₁_le : Module.finrank ℂ W₁ ≤ (X.rank - 2) * (Y.rank - 2) := by
-    have h := finrank_le_mul_sub_of_le_range_mulLeft_mulRight (A := Yᴴ) (B := X) (r := 2)
-      hW₁_le_range hW₁_rank
-    rwa [hYh_rank, mul_comm] at h
-  have hW₂_le : Module.finrank ℂ W₂ ≤ (X.rank - 2) * (Y.rank - 2) := by
-    have h := finrank_le_mul_sub_of_le_range_mulLeft_mulRight (A := X) (B := Yᴴ) (r := 2)
-      inf_le_right hW₂_rank
-    rwa [hYh_rank] at h
-  have hineq : X.rank * Y.rank ≤ 2 * ((X.rank - 2) * (Y.rank - 2)) := by omega
+  have hineq : X.rank * Y.rank ≤ 2 * ((X.rank - 2) * (Y.rank - 2)) := by
+    have := rank_mul_rank_le_of_rank_gt S X Y h₁ h₂
+    omega
   have hpos : 0 < (X.rank - 2) * (Y.rank - 2) := by
     have h := Nat.mul_pos (one_le_rank_of_ne_zero hXne) (one_le_rank_of_ne_zero hYne)
     omega
   have hX3 : 2 < X.rank := Nat.lt_of_sub_pos (Nat.pos_of_mul_pos_right hpos)
   have hY3 : 2 < Y.rank := Nat.lt_of_sub_pos (Nat.pos_of_mul_pos_left hpos)
+  -- Write x = X.rank, y = Y.rank; then (x - 4)(y - 4) ≥ 8 with x, y ≥ 3.
   have hz : (8 : ℤ) ≤ ((X.rank : ℤ) - 4) * ((Y.rank : ℤ) - 4) := by
     zify [hX3.le, hY3.le] at hineq
     linarith
@@ -404,38 +388,14 @@ theorem rank_bounds_of_twoShot_ortho {ι : Type*} [Fintype ι]
   have hY5 : 5 ≤ Y.rank := by
     by_contra hlt; push Not at hlt
     zify at hlt hX3 hY3; nlinarith
-  set a : ℕ := X.rank - 4
-  set b : ℕ := Y.rank - 4
-  have hquad : 8 ≤ a * b := by
-    have ha' : (a : ℤ) = (X.rank : ℤ) - 4 := by omega
-    have hb' : (b : ℤ) = (Y.rank : ℤ) - 4 := by omega
-    zify; rwa [ha', hb']
-  have hmax : 7 ≤ max X.rank Y.rank := by
-    by_contra hlt
-    have hm6 : max X.rank Y.rank ≤ 6 := by omega
-    have hx6 : X.rank ≤ 6 := (le_max_left _ _).trans hm6
-    have hy6 : Y.rank ≤ 6 := (le_max_right _ _).trans hm6
-    have : a * b ≤ 2 * 2 := Nat.mul_le_mul (by omega) (by omega)
-    omega
   have hsum : 14 ≤ X.rank + Y.rank := by
-    by_contra hlt
-    have hsq : (a + b) ^ 2 ≤ 5 ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    have ham : 4 * (a * b) ≤ (a + b) ^ 2 := by
-      zify; linarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
-    omega
-  have hprod : 48 ≤ X.rank * Y.rank := by
-    have h48 : 48 ≤ (a + 4) * (b + 4) := by
-      rcases (show a = 1 ∨ a = 2 ∨ 3 ≤ a by omega) with ha1 | ha2 | ha3
-      · rw [ha1] at hquad ⊢; linarith
-      · rw [ha2] at hquad ⊢; linarith
-      · rcases (show b = 1 ∨ b = 2 ∨ 3 ≤ b by omega) with hb1 | hb2 | hb3
-        · rw [hb1] at hquad ⊢; linarith
-        · rw [hb2] at hquad ⊢; linarith
-        · linarith
-    have hx : a + 4 = X.rank := by omega
-    have hy : b + 4 = Y.rank := by omega
-    rwa [hx, hy] at h48
-  exact ⟨hX5, hY5, hineq, hmax, hsum, hprod⟩
+    zify; nlinarith [sq_nonneg ((X.rank : ℤ) - Y.rank)]
+  refine ⟨hX5, hY5, hineq, ?_, hsum, ?_⟩
+  · rw [le_max_iff]
+    by_contra h; push Not at h
+    obtain ⟨hx, hy⟩ := h
+    zify at hx hy hX5 hY5; nlinarith
+  · zify at hX5 hY5 hsum ⊢; nlinarith
 
 /-- **Two-shot zero-error vanishing through codimension 23 (all dimensions, without trace
 preservation).** If \(E_K\) is positivity-improving on \(M_D(\mathbb{C})\) and
