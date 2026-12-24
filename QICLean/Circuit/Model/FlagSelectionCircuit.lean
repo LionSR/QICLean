@@ -592,26 +592,14 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
       (flag01_complement_mul_proj_eq_zero none) (flag01_complement_mul_proj_eq_zero none)
       hmul_none hmul_none _).trans ?_
     ext ⟨oA, oB⟩ ⟨oA', oB'⟩
-    cases oA with
-    | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply]
-    | some pA =>
-      cases oB with
-      | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-          Matrix.kroneckerMap_apply]
-      | some pB =>
-        cases oA' with
-        | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-            Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply]
-        | some qA =>
-          cases oB' with
-          | none => simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply]
-          | some qB =>
-            have h := congrFun (congrFun (flag01ExtractMat_sandwich_flaggedHalf ρ σ)
-              (pA, pB)) (qA, qB)
-            simpa [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
-              Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.smul_apply] using h
+    rcases oA with _ | pA <;> rcases oB with _ | pB <;> rcases oA' with _ | qA <;>
+      rcases oB' with _ | qB
+    case some.some.some.some =>
+      have h := congrFun (congrFun (flag01ExtractMat_sandwich_flaggedHalf ρ σ) (pA, pB)) (qA, qB)
+      simpa [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
+        Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.smul_apply] using h
+    all_goals simp [embedSomeBipartite, flag01HeraldedExtractKraus, Matrix.mul_apply,
+      Matrix.kroneckerMap_apply]
   have hsum_eval :
       ∀ (bA bB : Bool × Bool),
         ((next (bA, bB)).toSeparableOperation KrausGate.ev).map
@@ -647,19 +635,7 @@ theorem toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf
           (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
         else (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1
       else 0) = _
-  have hdiag_sum :
-      (∑ bA : Bool × Bool, ∑ bB : Bool × Bool,
-        if bA = bB then
-          if bA = (false, true) then
-            (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
-          else (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1
-        else 0) =
-      ∑ b : Bool × Bool,
-        if b = (false, true) then
-          (1 / 4 : ℂ) • embedSomeBipartite (bipartiteTensor ρ σ)
-        else (1 / 4 : ℂ) • Matrix.single (none, none) (none, none) 1 := by
-    refine Finset.sum_congr rfl fun b _ ↦ by simp
-  rw [hdiag_sum, Fintype.sum_prod_type]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Fintype.sum_prod_type]
   simp only [Fintype.sum_bool, Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
     and_self, and_false, false_and, ↓reduceIte]
   ext p q
