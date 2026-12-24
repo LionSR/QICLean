@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.TensorPower.SiteOperators
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # Real powers of tensor powers

@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-public import QICLean.Entropy.Typical.BellPinPowers
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
 
 /-!
 # The selected Bell insertion in witness coordinates

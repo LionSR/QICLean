@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Typical.BellPin
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Bell projections on finitely many copies

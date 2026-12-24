@@ -5,13 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Probability.Independence.Basic
-public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
-public import QICLean.Entropy.Relative.LiebTraceExponential
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Analysis.Real.BernsteinScalar
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import QICLean.Entropy.Relative.LiebTraceExponential
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Subadditivity of matrix cumulant generating functions

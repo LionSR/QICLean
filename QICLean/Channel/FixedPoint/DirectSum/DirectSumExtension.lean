@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Extension of maps on finite sums of matrix algebras

@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Dynamics.BirkhoffSum.NormedSpace
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Average
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Dynamics.BirkhoffSum.NormedSpace
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Finite-dimensional mean-ergodic projection

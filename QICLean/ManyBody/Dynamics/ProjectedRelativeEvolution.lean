@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Exponential.ProjectedEvolution
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Exponential.ProjectedEvolution
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # A supported projected relative evolution

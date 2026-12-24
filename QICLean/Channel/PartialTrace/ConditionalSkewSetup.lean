@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import QICLean.Analysis.Support.Power
-public import QICLean.Analysis.Resolvent.Defect
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Analysis.Resolvent.Defect
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # The scalar function of the conditional skew estimate

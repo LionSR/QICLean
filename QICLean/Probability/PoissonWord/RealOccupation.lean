@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.PoissonWord.Occupation
 public import QICLean.Probability.PoissonWord.Partition
+import QICLean.Probability.PoissonWord.Occupation
+import QICLean.Probability.PoissonWord.Insertion
+import QICLean.Probability.PoissonWord.InsertionWeight
 
 /-!
 # Integrable real occupation of Poissonized prefixes

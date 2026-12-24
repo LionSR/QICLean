@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import QICLean.Kraus.Wielandt.Shitov.ColumnSpaces
 public import QICLean.Kraus.Wielandt.Shitov.WordBasis
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Prefixes of long basic words

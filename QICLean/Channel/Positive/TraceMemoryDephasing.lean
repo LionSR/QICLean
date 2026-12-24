@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 public import QICLean.Algebra.Hermitian.FrameOperator
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.Positive.StateMinorization
 public import QICLean.Channel.Positive.TraceMemoryRates
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Exact trace-memory loss from complementary dephasings

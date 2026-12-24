@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.TensorPower.MergeMoment
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 
 /-!
 # Merge moments on paired copy spaces

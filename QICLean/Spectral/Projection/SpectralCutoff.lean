@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Spectral cut-offs at an absolute threshold

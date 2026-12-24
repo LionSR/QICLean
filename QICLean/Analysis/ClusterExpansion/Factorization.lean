@@ -6,10 +6,12 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-public import Mathlib.Combinatorics.Enumerative.InclusionExclusion
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import QICLean.Analysis.ClusterExpansion.Truncation
-public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # The cluster expansion as a sum of products over clusters

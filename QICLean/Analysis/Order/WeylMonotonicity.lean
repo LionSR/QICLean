@@ -13,8 +13,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Data.List.GetD
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Data.List.GetD
 
 /-!
 # Weyl monotonicity for finite Hermitian matrices

@@ -9,6 +9,7 @@ public import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Minimax for compact families of trace testers

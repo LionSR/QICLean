@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Algorithm.QFT
+public import QICLean.Circuit.Core.Parallel
+import QICLean.Circuit.Core.Seq
 
 /-!
 # The quantum Fourier transform in linear depth

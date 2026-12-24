@@ -5,9 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Poisson
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import QICLean.Channel.Convexity.LoewnerRepresentation
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Poisson
+import QICLean.Channel.Convexity.LoewnerRepresentation
+import Mathlib.MeasureTheory.Measure.DiracProba
+import Mathlib.MeasureTheory.Measure.Prokhorov
 
 /-!
 # Herglotz and Nevanlinna--Pick integral representations

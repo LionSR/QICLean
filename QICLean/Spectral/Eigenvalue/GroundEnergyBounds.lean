@@ -5,15 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Analysis.Matrix.Spectrum
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Positive matrices and ground energies

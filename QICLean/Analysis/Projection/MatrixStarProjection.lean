@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Matrices of orthogonal projections

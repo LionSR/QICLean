@@ -10,16 +10,18 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.LinearAlgebra.PID
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.RingTheory.SimpleModule.Rank
 public import QICLean.Algebra.Module.CoveringMatching
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.PID
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # Subquotients of nested submodules
@@ -209,7 +211,7 @@ private lemma flagCoord_eq_zero_of_mem {V : Type*} [AddCommGroup V] [Module ℂ 
     (ψ : ∀ k, Submodule.subquot (H k.castSucc) (H k.succ) ≃ₗ[ℂ] (Fin (n k) → ℂ))
     (σ : ∀ k, Submodule.subquot (H k.castSucc) (H k.succ) →ₗ[ℂ] H k.succ)
     (hσ : ∀ k (x : Submodule.subquot (H k.castSucc) (H k.succ)),
-      Submodule.Quotient.mk (σ k x) = x)
+      Submodule.Quotient.mk (p := (H k.castSucc).comap (H k.succ).subtype) (σ k x) = x)
     (p : Fin (r + 1)) (x : (Σ k : Fin r, Fin (n k)) → ℂ)
     (hx : ∑ k : Fin r, ((σ k ((ψ k).symm (fun j => x ⟨k, j⟩)) : H k.succ) : V) ∈ H p) :
     ∀ m : Fin r, p ≤ m.castSucc → ∀ j, x ⟨m, j⟩ = 0 := by

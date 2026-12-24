@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.CfcComplex
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Complex powers vanishing on the kernel

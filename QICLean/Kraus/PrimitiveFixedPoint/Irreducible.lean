@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Irreducible.Growth.KernelDescent
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 
 /-!
 # Irreducibility and primitive fixed points of finite Kraus families

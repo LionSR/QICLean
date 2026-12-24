@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.ManyBody.Sites.Relabel
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 
 /-!
 # A supported unitary polar correction

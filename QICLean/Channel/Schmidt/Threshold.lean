@@ -7,6 +7,8 @@ module
 
 public import QICLean.Channel.Schmidt.Trimming
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Aesop.Main
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Trimming a bipartite vector at a threshold on its Schmidt coefficients

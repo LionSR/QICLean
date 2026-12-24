@@ -5,14 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Spectral.Perturbation.GroundEnergyResidual
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Ritz extraction from a space close to the full ground space

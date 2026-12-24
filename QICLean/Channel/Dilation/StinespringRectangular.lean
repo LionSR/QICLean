@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.KrausMap.KrausRectangular
 public import QICLean.Channel.Dilation.Stinespring
+public import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Channel.KrausMap.KrausRectangular
 
 /-!
 # Stinespring representation for rectangular completely positive maps

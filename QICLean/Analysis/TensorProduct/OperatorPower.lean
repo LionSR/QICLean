@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.WordMultiplicity
 public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+import QICLean.Algebra.Word.WordMultiplicity
 
 /-!
 # Actual operator words in powers of a tensor decomposition

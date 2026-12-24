@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.ContractionWordDecaySpectator
 public import QICLean.Probability.PoissonWord.Basic
+public import QICLean.Spectral.Gap.ContractionWordDecay
+import QICLean.Spectral.Gap.ContractionWordDecaySpectator
 
 /-!
 # Excited-state decay for the concrete Poissonized word law

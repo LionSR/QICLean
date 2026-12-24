@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.Basic
+public import QICLean.Init.EmptyIndex
+public import Mathlib.NumberTheory.Height.NumberField
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational scalar coordinates and arithmetic heights

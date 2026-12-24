@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Projection.TwoProjectionAngleBlock
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Compression spectrum for the two-projection decomposition

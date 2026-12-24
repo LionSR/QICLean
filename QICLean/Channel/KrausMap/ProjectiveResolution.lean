@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Channels controlled by a projective resolution

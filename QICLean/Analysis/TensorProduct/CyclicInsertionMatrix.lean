@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.TensorProduct.CyclicInsertion
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.VectorPreparation
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Matrices of the cyclic insertion maps

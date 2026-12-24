@@ -14,6 +14,8 @@ public import Mathlib.RingTheory.MatrixAlgebra
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Bipartite support algebras

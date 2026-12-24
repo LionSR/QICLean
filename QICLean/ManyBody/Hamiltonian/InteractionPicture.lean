@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.ProjectedEvolution
-public import QICLean.Analysis.Norm.ApproximateProjector
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Analysis.Exponential.ProjectedEvolution
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # The interaction picture in step five of Hastings' Lemma 1

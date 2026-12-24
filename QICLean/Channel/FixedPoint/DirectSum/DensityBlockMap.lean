@@ -9,6 +9,7 @@ public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 public import QICLean.Analysis.Order.SchwarzIsomorphism
 public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Density-weighted block matrices

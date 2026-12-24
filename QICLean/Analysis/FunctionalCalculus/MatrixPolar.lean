@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Aesop.Main
 
 /-!
 # Polar decomposition of a rectangular complex matrix

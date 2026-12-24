@@ -5,7 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.DyadicRows
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.DyadicRows
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 
 /-!
 # Mixed-square estimates for actual templates and their shells

@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Channel.Schmidt.Threshold
-public import QICLean.Channel.Schmidt.TrimmingEnergy
-public import QICLean.Channel.Schmidt.TrimmedWitness
 public import QICLean.ManyBody.Entropy.Cut.CutEnvironment
+import QICLean.Channel.Schmidt.Threshold
+import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.Channel.Schmidt.TrimmedWitness
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Trimming a viable subspace cut by cut

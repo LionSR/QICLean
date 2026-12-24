@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Projection.ExponentialDrop
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+import QICLean.Spectral.Projection.ExponentialDrop
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
 
 /-!
 # Removing the physical deficit on the actual good density

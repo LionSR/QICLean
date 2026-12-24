@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Entropy of a finite probability distribution

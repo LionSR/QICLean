@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausRepresentation
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rectangular Kraus freedom (Wolf Theorem 2.1 item 4, necessary direction)

@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.MixedSquares
 public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
 public import Mathlib.Algebra.Field.GeomSum
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.MixedSquares
+import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # Weighted dyadic coverings of template shells

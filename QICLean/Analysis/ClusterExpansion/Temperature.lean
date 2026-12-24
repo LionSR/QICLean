@@ -5,11 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.Percolation
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.Variational
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.Variational
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # The truncated expansion at every temperature

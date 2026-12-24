@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Channel.POVM.Basic
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Uniqueness properties of concrete Naimark dilations

@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 public import QICLean.Channel.BoundarySDP.GramMeshes
+public import QICLean.Channel.BoundarySDP.Basic
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Semidefinite minimization and density repair

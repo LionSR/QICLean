@@ -6,13 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.Spectral.Gap.ContractionWordDecay
 public import QICLean.Probability.PoissonWord.Partition
-public import QICLean.Probability.PoissonWord.RealOccupation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Probability.PoissonWord.ContractionWord
-public import QICLean.ManyBody.PoissonWord.LatticeOmission
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.Probability.PoissonWord.ContractionWord
+import QICLean.ManyBody.PoissonWord.LatticeOmission
+import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # Local constraint products

@@ -5,13 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import Mathlib.Analysis.Complex.Hadamard
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import QICLean.Analysis.Norm.ContractionChain
-public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import Aesop.Main
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Multi-factor Hölder inequality for traces with positive semidefinite factors

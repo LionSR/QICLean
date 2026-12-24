@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Semigroup.ReducibleQDS.FixedDensity
-public import QICLean.Channel.Semigroup.ReducibleQDS.GeneratorCompression
 public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+import QICLean.Channel.Semigroup.ReducibleQDS.FixedDensity
+import QICLean.Channel.Semigroup.ReducibleQDS.GeneratorCompression
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Semigroup.Kernel
 
 /-!
 # Reducibility Definition and Full Equivalence (Wolf Proposition 7.6)

@@ -7,10 +7,9 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 public import QICLean.Channel.Basic
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Choi-type positive maps

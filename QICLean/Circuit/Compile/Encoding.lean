@@ -7,7 +7,8 @@ module
 
 public import QICLean.Channel.KrausMap.KrausFamilyEncoding
 public import QICLean.Circuit.Model.Protocol
-public import QICLean.Circuit.Model.Channel
+public import QICLean.Circuit.Core.Parallel
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Encoding circuits into larger bases

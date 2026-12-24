@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 public import QICLean.Channel.ChoiTypeMap.Basic
+import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 
 /-!
 # Positivity of the first Choi-type map

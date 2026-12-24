@@ -9,7 +9,7 @@ public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Int.Interval
-public import QICLean.ManyBody.Sites.GraphBoundary
+public import QICLean.ManyBody.Sites.Cut
 
 /-!
 # Finite domains of the square lattice

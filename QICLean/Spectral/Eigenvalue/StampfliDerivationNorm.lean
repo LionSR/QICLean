@@ -6,11 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
-public import QICLean.Spectral.Eigenvalue.NumericalRange
-public import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Spectral.Eigenvalue.NumericalRange
+import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stampfli's unconditional derivation norm theorem

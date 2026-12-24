@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Source.LocalPart
+public import QICLean.Circuit.Party.Source.Preparation
+public import QICLean.Circuit.Party.Syntax.Coarsen
+import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # The local part of a coarsened word at a one-party block

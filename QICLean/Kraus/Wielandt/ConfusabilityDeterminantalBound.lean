@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-public import Mathlib.RingTheory.Nullstellensatz
 public import Mathlib.RingTheory.Polynomial.Basic
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.RingTheory.Nullstellensatz
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Sharp determinantal bound for spaces of matrices avoiding small rank

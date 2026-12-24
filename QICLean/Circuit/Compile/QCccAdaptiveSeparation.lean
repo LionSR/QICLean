@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
+public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
+import QICLean.Circuit.Compile.QCccAdaptiveObstruction
 
 /-!
 # Adaptive measurement-order separation from depth-zero `QCcc`

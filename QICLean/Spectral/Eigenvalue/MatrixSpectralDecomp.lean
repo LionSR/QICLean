@@ -5,15 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Tactic.Ring
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 public import Mathlib.LinearAlgebra.Complex.Module
 public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # Spectral decomposition lemmas for complex matrices

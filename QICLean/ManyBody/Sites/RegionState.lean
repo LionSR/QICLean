@@ -5,15 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.RegionUnion
 public import QICLean.ManyBody.Sites.RegionMatrix
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Channel.Schmidt.SurprisalMoment
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import QICLean.Entropy.VonNeumann.SpectralTail
+public import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Entropy.VonNeumann.SpectralTail
 
 /-!
 # Regional pure states and expectations

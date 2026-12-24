@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Data.List.NodupEquivFin
 public import Mathlib.Data.Nat.Choose.Bounds
-public import Mathlib.Data.Sym.Card
 public import QICLean.Circuit.Party.Syntax.Gates
+import Mathlib.Data.Sym.Card
 
 /-!
 # Source slots indexed by unordered pairs of parties

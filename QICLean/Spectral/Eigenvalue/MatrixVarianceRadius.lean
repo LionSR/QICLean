@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Right matrix variance and best scalar approximation

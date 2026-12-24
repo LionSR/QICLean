@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Translated dyadic neighborhoods and their layers

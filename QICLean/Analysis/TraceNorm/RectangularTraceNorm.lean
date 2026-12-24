@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
-public import QICLean.Analysis.Isometry.FramePerturbation
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Order.OrderClosed
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Contraction duality and triangle inequality for the trace norm

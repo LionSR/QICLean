@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Metric.Similarity
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The relative metric of a move
@@ -34,7 +35,7 @@ The proofs are written from the paper; no Lean source was adapted.
 
 @[expose] public section
 
-open Matrix PermutationRepresentation Entropy
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace TensorPower

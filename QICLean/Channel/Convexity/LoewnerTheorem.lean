@@ -5,13 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.MeasureTheory.Measure.RegularityCompacts
-public import QICLean.Channel.Convexity.HerglotzNevanlinna
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.RegularityCompacts
+import QICLean.Channel.Convexity.HerglotzNevanlinna
+import Mathlib.Topology.Separation.CompletelyRegular
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.IntegralJensen
+import QICLean.Channel.Convexity.LoewnerKreinMilman
+import QICLean.Channel.Convexity.LoewnerRepresentation
+import QICLean.Channel.Convexity.OperatorMonotoneDual
 
 /-!
 # Loewner's Theorem (Wolf, Theorem 5.9)

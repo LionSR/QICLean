@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.DFinsupp
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Init.EmptyIndex
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Overlap of a subspace with a finite sum of subspaces

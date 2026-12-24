@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Metric.BallKernel
-public import QICLean.Analysis.Real.StretchedExponentialSummability
+import QICLean.Analysis.Real.StretchedExponentialSummability
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Stretched-exponential sums of ball incidence kernels

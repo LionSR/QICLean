@@ -9,6 +9,7 @@ public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Complete positivity from positivity, commutative side (Wolf Proposition 1.6)

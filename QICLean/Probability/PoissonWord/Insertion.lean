@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.PoissonWord.PoissonWordMarked
-public import QICLean.Probability.PoissonWord.InsertionWeight
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
+import QICLean.Probability.PoissonWord.PoissonWordMarked
+import QICLean.Probability.PoissonWord.InsertionWeight
 
 /-!
 # Insertion into Poissonized finite words

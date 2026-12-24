@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.GeneralizedCocycle
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Inversion of permutation-coefficient cochains

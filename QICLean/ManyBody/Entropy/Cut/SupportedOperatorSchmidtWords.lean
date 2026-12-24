@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
 # Operator Schmidt rank of ordered local products

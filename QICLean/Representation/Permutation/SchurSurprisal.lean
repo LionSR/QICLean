@@ -6,11 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Representation.Permutation.CommutantDimension
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Representation.Permutation.IsotypicDimension
+import QICLean.Representation.Permutation.CommutantDimension
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # The label observable bounds the surprisal of permutation-invariant states

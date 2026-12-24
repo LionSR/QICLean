@@ -7,7 +7,11 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Action
 public import Mathlib.RingTheory.SimpleModule.Basic
-public import QICLean.Algebra.StarSubalgebra.Spatial
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
 # A star-closed matrix algebra acts semisimply

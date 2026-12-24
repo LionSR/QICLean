@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
 public import QICLean.Channel.Irreducible.Basic
-public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Irreducibility and the trace adjoint

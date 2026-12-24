@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.CertificateRounding
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Finite rational certificate search

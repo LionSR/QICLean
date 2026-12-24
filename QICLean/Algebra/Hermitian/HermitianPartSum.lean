@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Algebra.Star.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Replacing local terms by their Hermitian parts

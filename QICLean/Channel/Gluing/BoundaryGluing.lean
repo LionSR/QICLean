@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Gluing a left state to a right half through its boundary contraction

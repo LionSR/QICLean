@@ -5,9 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Basis.Prod
-public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Algebra.Star.SelfAdjoint
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Topology.UniformSpace.Cauchy
+import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Compressions to subspaces and spectral splits

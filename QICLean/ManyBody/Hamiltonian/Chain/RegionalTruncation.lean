@@ -5,13 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Spectral.Filter.EnergyTruncation
-public import QICLean.Spectral.Projection.ExponentialDrop
-public import QICLean.Algebra.Combinatorics.FinSum
 public import Mathlib.Tactic.FinCases
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.LowEnergy.WeightedLowRestriction
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Projection.ExponentialDrop
+import QICLean.Algebra.Combinatorics.FinSum
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 
 /-!
 # Spectral tails and truncation on a chain

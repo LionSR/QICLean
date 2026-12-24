@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Pure outputs of a unitary dilation

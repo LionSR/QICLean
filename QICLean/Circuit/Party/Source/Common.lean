@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Source.Preparation
 public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Circuit.Party.Source.Inventory
+import QICLean.Circuit.Party.Source.Preparation
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Common slot bases for a finite family of source inventories

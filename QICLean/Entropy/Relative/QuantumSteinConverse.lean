@@ -5,11 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import QICLean.Channel.Positive.QuantumChernoff
-public import QICLean.Channel.Schwarz.PetzOverlapReverse
-public import QICLean.Entropy.Relative.Relations
-public import QICLean.Entropy.Relative.TensorAdditivity
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Channel.Positive.QuantumChernoff
+import QICLean.Channel.Schwarz.PetzOverlapReverse
+import QICLean.Entropy.Relative.Relations
+import QICLean.Entropy.Relative.TensorAdditivity
+import Aesop.Main
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Entropy.Relative.KleinInequality
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Quantum Stein converse and error functional

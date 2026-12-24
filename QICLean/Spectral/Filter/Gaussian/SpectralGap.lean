@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.PositiveGapUniqueness
-public import QICLean.Analysis.Exponential.MatrixFilter
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Gaussian spectral decay across a positive gap

@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
-public import QICLean.ManyBody.Sites.Template.CutBoundary
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.Clearance
 
 /-!
 # Safe native rectangles in template coverings

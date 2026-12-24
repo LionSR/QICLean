@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.GroupTheory.Perm.ViaEmbedding
-public import QICLean.Analysis.Norm.L2OpNormReindex
 public import QICLean.ManyBody.Sites.RegionUnion
 public import QICLean.ManyBody.Sites.Relabel
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Placement along an injection of sites

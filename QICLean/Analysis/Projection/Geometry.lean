@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Projection-geometry lemmas for martingale estimates

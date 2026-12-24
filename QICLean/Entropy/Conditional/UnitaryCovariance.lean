@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Entropy.Conditional.SingularInterpolation
+public import QICLean.Entropy.Conditional.DoubleCurve
+import QICLean.Entropy.Conditional.SingularInterpolation
+import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Unitary covariance and the coefficient-matrix movement estimate

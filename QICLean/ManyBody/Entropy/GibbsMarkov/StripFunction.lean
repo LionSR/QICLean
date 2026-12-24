@@ -7,7 +7,10 @@ module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 public import QICLean.ManyBody.Sites.OrderedNorm
-public import QICLean.Analysis.Exponential.ProductFormula
+import QICLean.Analysis.Exponential.ProductFormula
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
 
 /-!
 # Hirschman strip functional for the Markov entropy decomposition

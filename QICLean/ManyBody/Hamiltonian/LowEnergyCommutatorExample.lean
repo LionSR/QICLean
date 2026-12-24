@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Data.Nat.Dist
-public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Low-energy commutators need not vanish without translation invariance

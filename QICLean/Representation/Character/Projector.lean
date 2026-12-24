@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.LinearMap
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.RepresentationTheory.Character
-public import Mathlib.RepresentationTheory.Maschke
-public import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Algebra.Torsor.Defs
+import Mathlib.Algebra.DirectSum.LinearMap
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RepresentationTheory.Maschke
 
 /-!
 # Character projectors of a complex representation of a finite group

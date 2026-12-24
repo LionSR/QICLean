@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-public import QICLean.Spectral.Gap.PositiveGapUniqueness
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.Positive
-public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Ground spaces and spectral gaps

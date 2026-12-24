@@ -7,6 +7,7 @@ module
 
 public import QICLean.Probability.Gaussian.Basic
 public import Mathlib.Probability.Moments.Basic
+import Aesop.Main
 
 /-!
 # The lower tail of a complex Gaussian coordinate ratio

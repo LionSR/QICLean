@@ -6,7 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Metric.MarkedRatio
-public import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Representation.Replica.ReplicaRatio
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Inverse estimates for the marked ratio on symmetric vectors

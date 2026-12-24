@@ -7,7 +7,9 @@ module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Unit approximations from viable subspaces

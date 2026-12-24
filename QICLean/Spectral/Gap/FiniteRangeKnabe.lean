@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.ZModCyclicSums
-public import QICLean.Analysis.Projection.Geometry
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.ZModCyclicSums
+import QICLean.Analysis.Projection.Geometry
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Finite-range Knabe inequality for cyclic families of projections

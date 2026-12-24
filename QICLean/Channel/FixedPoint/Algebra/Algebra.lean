@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.KrausMap.KrausAction
 public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.Schwarz.Basic
 

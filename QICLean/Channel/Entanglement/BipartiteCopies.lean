@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Channel.Dilation.Stinespring
 public import QICLean.Channel.Entanglement.SeparableOperation
 public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Party-major bipartite tensor copies and local copy discard

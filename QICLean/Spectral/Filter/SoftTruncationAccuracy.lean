@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.SoftTruncationCoercivity
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Archimedean.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # An explicit order for the corrected soft-truncation residual

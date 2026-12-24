@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.Kraus.Wielandt.ConfusabilityGramBlocks
 public import QICLean.Kraus.Wielandt.ConfusabilityGramIrreducible
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Gram spans of matrix spaces of dimension three

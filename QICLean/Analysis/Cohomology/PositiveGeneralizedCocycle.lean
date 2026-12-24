@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
+public import QICLean.Algebra.Cohomology.GeneralizedCocycle
 
 /-!
 # Positive permutation two-cocycles

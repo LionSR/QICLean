@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import QICLean.Kraus.Wielandt.Shitov.Quadratic
+import QICLean.Kraus.Wielandt.Shitov.Quadratic
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Shitov's quadratic bound for Kraus word spans

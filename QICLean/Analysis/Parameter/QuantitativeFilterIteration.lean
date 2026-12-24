@@ -6,11 +6,12 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
+import QICLean.Analysis.TensorProduct.OperatorPower
 
 /-!
 # A logarithmic bound for repeated filtering, trimming, and untrimmed powers

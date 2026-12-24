@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Sharp operator-norm bound for the Hermitian Sylvester map

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Protocol.Teleportation.Hop
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # Teleportation along chains of hops in one round

@@ -6,10 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.VectorPreparation
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Splitting data and the canonical map of a birth

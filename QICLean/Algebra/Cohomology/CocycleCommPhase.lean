@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The commutator phase of a scalar two-cocycle is a bicharacter

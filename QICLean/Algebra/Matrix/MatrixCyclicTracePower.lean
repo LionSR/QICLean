@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.PerronFrobenius.RankOne
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Cyclic expansions of matrix powers

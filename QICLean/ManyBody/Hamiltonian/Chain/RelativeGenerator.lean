@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Hamiltonian.Chain.Doubled
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # Localization and Gaussian averaging for the relative evolution on a chain

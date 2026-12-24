@@ -7,7 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Original.Frame
 public import QICLean.Circuit.Party.Syntax.Local
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Finite sequences of original circuits

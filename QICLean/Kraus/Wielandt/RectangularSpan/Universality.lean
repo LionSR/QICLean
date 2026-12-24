@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+public import QICLean.Spectral.Jordan.FittingDecomposition
+import QICLean.Kraus.Wielandt.RectangularSpan.Growth
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+import Mathlib.Algebra.Order.Ring.Star
+import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # Rectangular span universality for finite matrix families

@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.RepresentationTheory.Invariants
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Probability.Haar.UnitaryHaar
-public import QICLean.Representation.Twirl.UnitaryCommutant
-public import QICLean.Representation.SchurWeyl.Commutant
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.SiteOperators
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.RepresentationTheory.Invariants
+import QICLean.Representation.Twirl.UnitaryCommutant
+import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Finite-group averages of unitary representations

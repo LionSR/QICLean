@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.ConjFinite
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import QICLean.Representation.Character.Delta
+import Mathlib.Algebra.Group.ConjFinite
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Twirled representation operators and isotypic projectors

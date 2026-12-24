@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Cyclic shift of the Kraus operators across the cyclic projections

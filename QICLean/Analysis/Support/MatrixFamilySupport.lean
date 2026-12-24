@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Support.MatrixFamilySupportProjection
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Joint column supports of Kronecker-product families

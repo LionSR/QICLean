@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Geometry.Hom
-public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # The ring geometry

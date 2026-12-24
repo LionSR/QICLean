@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Module.FinSpanOfFinrank
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Self-adjoint matrix spaces of dimension three without a common eigenvector

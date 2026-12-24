@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Syntax.Word
-public import QICLean.Analysis.Norm.PiKroneckerNorm
+import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
 # Party circuits without gates act party by party

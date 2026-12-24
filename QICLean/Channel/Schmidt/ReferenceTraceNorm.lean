@@ -5,11 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
-public import QICLean.Channel.Schmidt.Decomposition
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
+import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Stabilization of trace-norm tests on density inputs

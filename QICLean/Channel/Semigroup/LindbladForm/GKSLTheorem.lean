@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.LindbladForm.Basic
-public import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 public import QICLean.Channel.Semigroup.LindbladForm.ConditionalPositivity
+import QICLean.Channel.Semigroup.LindbladForm.TracePreservation
 
 /-!
 # Lindblad Form — GKSL Theorem (Wolf Theorem 7.1)

@@ -6,12 +6,24 @@ Authors: QICLean contributors
 module
 
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import QICLean.Representation.Coherent.Measure
-public import QICLean.Representation.Coherent.Symbol
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Coherent.Symbol
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Permutation.IsotypicDimension
 
 /-!
 # The logarithmic passage from a rank-one pin to every symmetric state

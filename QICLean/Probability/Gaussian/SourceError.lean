@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.Gaussian.IndependentSlots
-public import QICLean.Probability.Concentration.WeightedSourceError
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+import QICLean.Probability.Concentration.WeightedSourceError
 
 /-!
 # Expected trace error of independent Gaussian source corrections

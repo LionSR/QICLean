@@ -12,9 +12,10 @@ public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.LinearAlgebra.TensorProduct.Submodule
 public import Mathlib.RingTheory.MatrixAlgebra
-public import Mathlib.RingTheory.SimpleRing.Congr
 public import Mathlib.RingTheory.SimpleRing.Matrix
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import Mathlib.RingTheory.SimpleRing.Congr
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Products of commuting star-subalgebras

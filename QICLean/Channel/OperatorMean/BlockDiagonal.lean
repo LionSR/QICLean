@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.TreeDerivative
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Block-diagonal inputs of finite mean trees

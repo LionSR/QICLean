@@ -9,8 +9,8 @@ public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import QICLean.Algebra.Module.CommonFixedSubmodule
-public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 public import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Common fixed subspace of a family of monomial operators on hypercube fibers

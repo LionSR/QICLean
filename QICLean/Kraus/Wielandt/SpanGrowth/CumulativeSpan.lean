@@ -7,8 +7,9 @@ module
 
 public import QICLean.Kraus.WordSpan
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Cumulative spans of words in a finite Kraus family

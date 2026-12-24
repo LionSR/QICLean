@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Convex.Cone.InnerDual
 public import Mathlib.Analysis.InnerProductSpace.Dual
-public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Data.EReal.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.ProdL2
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Conic programs and corrected Slater duality

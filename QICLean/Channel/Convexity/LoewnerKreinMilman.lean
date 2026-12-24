@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.KreinMilman
-public import Mathlib.MeasureTheory.Measure.DiracProba
-public import Mathlib.MeasureTheory.Measure.Prokhorov
-public import QICLean.Analysis.Order.SuperoperatorResolvent
-public import QICLean.Channel.Convexity.OperatorMonotoneSplitting
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+import Mathlib.Analysis.Convex.KreinMilman
+import Mathlib.MeasureTheory.Measure.DiracProba
+import Mathlib.MeasureTheory.Measure.Prokhorov
+import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Channel.Convexity.OperatorMonotoneSplitting
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.OperatorMonotoneDual
 
 /-!
 # Krein--Milman integral representation on `[0, ∞)` for operator-monotone functions

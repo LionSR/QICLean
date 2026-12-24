@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import QICLean.Spectral.Jordan.JordanBasis
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Spectral.Jordan.ConditionNumber
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Jordan.JordanBasis
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
 # Uniqueness of complex Jordan normal form, norm invariance, and block dimensions

@@ -6,11 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Placement.RegionPlacement
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.ManyBody.Sites.Cylinder.Cylinder
-public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
 # Minimum norm of regularized regional filters

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Monomial.EffectStacks
 public import QICLean.Circuit.Party.Monomial.EffectChain
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The chain form of a circuit of pair sources and pair effects

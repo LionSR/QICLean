@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 
 /-!
 # General spectral-radius identities

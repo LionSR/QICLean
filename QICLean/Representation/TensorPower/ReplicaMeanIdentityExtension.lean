@@ -6,9 +6,9 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Representation.TensorPower.SiteOperators
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 public import Mathlib.Logic.Equiv.Prod
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Identity extensions of replica means

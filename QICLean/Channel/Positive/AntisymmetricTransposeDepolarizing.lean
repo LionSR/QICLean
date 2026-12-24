@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.FrameOperator
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.Positive.Examples
 public import QICLean.Channel.Positive.StateMinorization
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Strict contraction without state minorization

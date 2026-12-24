@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.TwoFamilies
 public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+import QICLean.ManyBody.Entropy.TwoFamilies
 
 /-!
 # Conditional information from two ordered families

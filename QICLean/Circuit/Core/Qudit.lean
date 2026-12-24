@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import QICLean.Channel.Twirl.WeylTwirl
 public import QICLean.Circuit.Core.LocalGate
 public import QICLean.Circuit.Gate.Controlled
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Registers of qudits and a gate set

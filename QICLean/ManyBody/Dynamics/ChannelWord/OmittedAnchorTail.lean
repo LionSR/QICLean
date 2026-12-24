@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Metric.ExponentialDistanceProfile
-public import QICLean.Analysis.Real.StretchedExponentialSummability
-public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.Analysis.Real.StretchedExponentialSummability
+import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Exponential tails for omitted graph anchors

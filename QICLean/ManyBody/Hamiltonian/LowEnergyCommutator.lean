@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
+import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # Low-energy commutators of filtered terms

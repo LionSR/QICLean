@@ -8,7 +8,9 @@ module
 public import QICLean.Circuit.Party.Monomial.Chain
 public import QICLean.Circuit.Party.Monomial.Elimination
 public import QICLean.Circuit.Party.Syntax.EffectCircuit
-public import QICLean.Circuit.Party.Source.PartyMaps
+public import QICLean.Circuit.Party.Source.InventoryExpansion
+import QICLean.Circuit.Party.Source.PartyMaps
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Pair-effect elimination for weighted gates

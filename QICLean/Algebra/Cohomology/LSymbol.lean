@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Matrix.Mul
 public import QICLean.Algebra.Cohomology.PermutationCochains
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar L-symbols as permutation-coefficient two-cochains

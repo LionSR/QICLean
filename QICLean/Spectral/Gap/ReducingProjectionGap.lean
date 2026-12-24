@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.PositiveComparisonGap
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Gap transfer across a reducing projection

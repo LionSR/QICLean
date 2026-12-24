@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.UnitModulusPowerSum
 public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.Analysis.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Real.UnitModulusPowerSum
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Cesàro means over `1 ≤ n ≤ N` and orthogonality of unit-modulus phases

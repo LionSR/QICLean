@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import Aesop.Main
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Powers and traces of finite tensor products

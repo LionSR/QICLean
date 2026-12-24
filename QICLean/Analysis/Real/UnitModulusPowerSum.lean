@@ -5,14 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Field.GeomSum
 public import Mathlib.Analysis.CStarAlgebra.Basic
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.LinearAlgebra.Vandermonde
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Power-sum non-decay for unit-modulus complex families

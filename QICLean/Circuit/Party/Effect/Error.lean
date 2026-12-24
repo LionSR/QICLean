@@ -8,6 +8,11 @@ module
 public import QICLean.Circuit.Party.Effect.Replacement
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Error of the source-only replacement, operators and physical densities

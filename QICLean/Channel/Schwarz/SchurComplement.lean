@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Data.Matrix.Block
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.Schwarz.Douglas
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Block Schur complements

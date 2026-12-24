@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
-public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
 
 /-!
 # Label observables under a split of the copies

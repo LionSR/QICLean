@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Stochastic
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Channel.Choi.Jamiolkowski
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # The classical positive-power criterion for stochastic Kraus words

@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Entanglement.BellBasis
-public import QICLean.Circuit.Model.LOCCRecurrence
+public import QICLean.Circuit.Model.BipartiteCircuit
 
 /-!
 # One-way bilateral Bell hashing circuits (BDSW 1996)

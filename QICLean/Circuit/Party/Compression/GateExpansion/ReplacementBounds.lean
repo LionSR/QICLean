@@ -8,7 +8,7 @@ module
 public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Circuit.Party.Effect.Resources
 public import QICLean.Circuit.Party.Original.Density
-public import QICLean.Circuit.Party.Source.PairIndex
+import QICLean.Circuit.Party.Source.PairIndex
 
 /-!
 # Polynomial resources of the source-only replacement

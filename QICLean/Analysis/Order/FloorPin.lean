@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Tactic.Module
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import QICLean.Init.EmptyIndex
 
 /-! # Matrix lower bounds under averaging and identity extension
 

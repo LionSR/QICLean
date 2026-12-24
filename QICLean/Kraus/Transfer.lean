@@ -5,23 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Kraus.Word
-public import QICLean.Kraus.Tactic.Attr
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import Mathlib.Basic.Complex.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.TransferMatrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Kraus.Injectivity
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Channel.Irreducible.Basic
 public import QICLean.Channel.Basic
 public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Kraus.Tactic.Attr
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Transfer maps of finite Kraus families

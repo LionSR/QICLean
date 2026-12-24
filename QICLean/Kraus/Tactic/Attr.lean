@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Tactic.Attr.Register
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Simp attribute sets for finite-Kraus-family proofs

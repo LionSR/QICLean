@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
-public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 
 /-!
 # Native family images of arbitrary coordinate matrix ranges

@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Coherent.Symbol
-public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
 public import Mathlib.Topology.ContinuousMap.Weierstrass
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # Continuous functions of sequences with coherent symbols

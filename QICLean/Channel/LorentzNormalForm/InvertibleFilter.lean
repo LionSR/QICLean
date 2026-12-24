@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 public import QICLean.Channel.KrausMap.KrausRank
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
 public import QICLean.Channel.LorentzNormalForm.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # Invertible Kraus-rank-one filtering operations

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Tensor coordinates for viable subspaces

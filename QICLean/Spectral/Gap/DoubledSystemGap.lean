@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Analysis.Isometry.CompressedPartialSwap
-public import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Projector-gap bounds on tensor products

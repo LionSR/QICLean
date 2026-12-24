@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Resolvent.PhaseGap
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import QICLean.Analysis.Resolvent.DefectIntegral
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The phase gap of a compression is controlled by the logarithmic gap

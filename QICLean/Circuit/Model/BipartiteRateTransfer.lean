@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Circuit.Model.DistillationNonadditivity
-public import QICLean.Circuit.Model.FlagSelectionCircuit
+public import QICLean.Channel.Entanglement.SeparableOperationTensor
+public import QICLean.Circuit.Model.OperationalDistillability
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Circuit.Model.FlagSelectionCircuit
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Parallel finite-round LOCC distillation rate transfer

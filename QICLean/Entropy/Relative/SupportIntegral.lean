@@ -8,6 +8,8 @@ module
 
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Entropy.Relative.ResolventIntegral
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Support-domain spectral integral of relative entropy

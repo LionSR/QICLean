@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-public import QICLean.Analysis.Real.WeightedCesaroMean
 public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.Irreducible.Basic
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Analysis.Real.WeightedCesaroMean
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 
 /-!
 # Time averages and ergodicity of irreducible positive trace-preserving maps

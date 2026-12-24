@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Basic
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # The expectation onto a region

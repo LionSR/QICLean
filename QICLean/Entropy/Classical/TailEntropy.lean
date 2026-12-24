@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Classical.ProbabilityEntropy
-public import Mathlib.Algebra.Order.Field.GeomSum
 public import Mathlib.Analysis.Convex.Jensen
-public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Entropy under geometric tail constraints

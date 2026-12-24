@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Analysis.Real.SoftTruncation
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 
 /-!
 # The finite heat expansion of soft truncation

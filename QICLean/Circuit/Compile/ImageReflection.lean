@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.FramePerturbation
 public import QICLean.Circuit.Gate.UniformPostselection
 public import QICLean.Circuit.Model.Unitary
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Reflections about implemented images, and conversion of encoders

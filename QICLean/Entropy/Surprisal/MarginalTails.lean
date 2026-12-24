@@ -9,7 +9,7 @@ public import QICLean.Entropy.Surprisal.GapSurprisal
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
-public import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # Marginal moment and tail bounds under a global spectral gap

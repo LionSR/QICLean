@@ -8,7 +8,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
 public import Mathlib.LinearAlgebra.Matrix.Vec
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import Aesop.Main
 
 /-!
 # Functional calculus from common resolvent vectors

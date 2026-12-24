@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Trace normalization of feasible filters
