@@ -23,7 +23,7 @@ feasible filters.
 ## Main results
 
 * `Entropy.norm_le_of_forall_floor`: the passage to floor zero.
-* `Entropy.pow_sqrt_mul_norm_le_of_zero_floor`: the first norm comparison at floor zero.
+* `Entropy.pow_sqrt_mul_norm_le_of_zero_floor_quadratic`: the first norm comparison at floor zero.
 * `Entropy.pow_sqrt_mul_norm_le_of_zero_floor_logarithmic`: the comparison with
   a logarithmic energy budget uniform in the raised floor.
 
@@ -121,9 +121,8 @@ private theorem mul_norm_le_of_zero_floor (D : ℕ → Finset V) {a : ℕ → �
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ}
     (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
     c * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤ B := by
-  have hcoord : WithLp.ofLp Ω ≠ 0 := fun h0 ↦ by
-    simp [(WithLp.ofLp_eq_zero 2).mp h0] at hΩ
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
+  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
       ⟨fun v ↦ σ₀ v⟩
   have hcardpos : ∀ j, (0 : ℝ) < Fintype.card
@@ -144,9 +143,10 @@ private theorem mul_norm_le_of_zero_floor (D : ℕ → Finset V) {a : ℕ → �
   exact (mul_le_mul_of_nonneg_left (norm_le_chainOptimum D f a (fun j ↦ (hf j).le)
     (fun j ↦ (ha j).le) (fun j ↦ hne j) (fun j ↦ (hcard j).le) Ω hK') hc.le).trans (hopt f hf hcard)
 
-/-- The quadratic norm comparison with coefficient `κ ≥ 1` extends to filters at floor
-zero, provided the common energy budget satisfies `E < Δ`. The passage to zero uses
-bounds uniform in all positive floors.
+/-- **The first norm comparison at floor zero.** Under the hypotheses of
+`pow_sqrt_mul_chainOptimum_le_quadratic` with `E < Δ`, and bounds `‖L Ω‖ ≤ x_k` for filters on
+`D_k` feasible at any positive floor, every family of `m` filters feasible at floor zero
+satisfies `√(1 - E/Δ)^m ‖L_{m-1} ⋯ L_0 Ω‖ ≤ ∏_{k<m} x_k`.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–505; TNLean
 one-dimensional note, `part1_arealaw.tex`, `eq:energy`, lines 517–522. -/
 theorem pow_sqrt_mul_norm_le_of_zero_floor_quadratic (D : ℕ → Finset V)
@@ -177,36 +177,6 @@ theorem pow_sqrt_mul_norm_le_of_zero_floor_quadratic (D : ℕ → Finset V)
     (fun f hf hcard ↦ ?_) hK
   exact pow_sqrt_mul_chainOptimum_le_quadratic D hD f a hf ha ha2 hcard hΩ
     h S hsupp hherm hnorm hsingle hΔ heig hgap hκ hE hx0 fun k hk L hL ↦ hx k hk (f k) (hf k) L hL
-
-/-- **The first norm comparison at floor zero.** Under the hypotheses of
-`pow_sqrt_mul_chainOptimum_le` with `E < Δ`, and bounds `‖L Ω‖ ≤ x_k` for filters on `D_k`
-feasible at any positive floor, every family of `m` filters feasible at floor zero satisfies
-`√(1 - E/Δ)^m ‖L_{m-1} ⋯ L_0 Ω‖ ≤ ∏_{k<m} x_k`.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–505. -/
-theorem pow_sqrt_mul_norm_le_of_zero_floor (D : ℕ → Finset V)
-    (hD : ∀ i j, i ≤ j → D i ⊆ D j) (a : ℕ → ℝ) (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2)
-    {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} (hΩ : ‖Ω‖ = 1)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ D j) ∧ ∃ v ∈ S i, v ∉ D j) →
-      ((∃ v ∈ S i, v ∈ D j') ∧ ∃ v ∈ S i, v ∉ D j') → j = j')
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    {m : ℕ} {E : ℝ} (hEΔ : E < Δ) (hE : ∑ j ∈ Finset.range m,
-      4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀ ≤ E)
-    {x : ℕ → ℝ} (hx0 : ∀ k, 0 ≤ x k)
-    (hx : ∀ k < m, ∀ f, 0 < f → ∀ L, IsFeasibleFilter f (a k) L →
-      ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ≤ x k)
-    {K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ}
-    (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
-    √(1 - E / Δ) ^ m * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤
-      ∏ k ∈ Finset.range m, x k := by
-  exact pow_sqrt_mul_norm_le_of_zero_floor_quadratic (κ := 4) D hD a ha ha2 hΩ h S hsupp
-    hherm hnorm hsingle hΔ heig hgap (by norm_num) hEΔ hE hx0 hx hK
 
 /-- The logarithmic norm comparison at floor zero, with an energy budget uniform in the
 positive floors. Area-law manuscript, `02-initial.tex`, lines 443–505; TNLean

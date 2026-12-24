@@ -134,11 +134,7 @@ theorem exists_selectedBellPost_sharp_tree_bounds
   refine ⟨C₀ + d, add_nonneg hC₀ hd, ?_⟩
   intro k G ι _ _ U Y hXU hXY hUY hnest hmoment T ell ι₀ p P q hq W ext D M φ S L
   obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
   have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.mp fun he ↦ by
     simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz

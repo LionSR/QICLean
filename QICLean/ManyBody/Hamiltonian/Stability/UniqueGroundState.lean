@@ -10,6 +10,8 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Dynamics.DecayFunction
 import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Analysis.Real.StretchedExponentialSummability
+import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 
 /-!
@@ -17,11 +19,13 @@ import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 
 If the frustration-free Hamiltonian of the stability theorem has a nondegenerate ground state, the
 patch of the spectrum that the theorem provides is one eigenvalue. So the perturbed Hamiltonian has
-a nondegenerate ground state and a gap at least `γ / 4` on every system that is large enough.
+a nondegenerate ground state and a gap at least `γ / 4` on every system that is large enough. On the
+finitely many smaller sizes the perturbation is small in norm, and the conclusion is the same.
 
 ## Main results
 
 * `ManyBody.exists_isGapped_of_patch`: a patch with one state is a ground state.
+* `ManyBody.exists_isGapped_add_of_norm_le`: a perturbation small in norm.
 * `ManyBody.exists_gap_stability_of_unique`: stability of a unique gapped ground state.
 
 ## References
@@ -33,7 +37,7 @@ a nondegenerate ground state and a gap at least `γ / 4` on every system that is
 public section
 
 open Matrix
-open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder Topology
+open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder Topology ComplexConjugate
 
 namespace ManyBody
 
@@ -124,42 +128,214 @@ theorem exists_isGapped_of_patch {H P : Matrix n n ℂ} (hH : H.IsHermitian)
       (by rw [mulVec_sub, mulVec_mulVec, hc.eq, ← mulVec_mulVec, hHw, mulVec_smul, smul_sub])
     linarith
 
+/-- **A small perturbation of a unique gapped ground state.** Let `P` be a projection of trace one
+that `H` annihilates, with `H ≥ γ (1 - P)`. If `‖V‖ ≤ η` and `2η < γ`, then `H + V` has a
+nondegenerate ground state and a gap at least `γ - 2η`. -/
+theorem exists_isGapped_add_of_norm_le {H V P : Matrix n n ℂ} (hH : H.IsHermitian)
+    (hV : V.IsHermitian) (hP : IsStarProjection P) (htr : P.trace = 1) (hHP : H * P = 0)
+    {γ η : ℝ} (hγ : (γ : ℂ) • (1 - P) ≤ H) (hVη : ‖V‖ ≤ η) (hη : 2 * η < γ) :
+    ∃ E : ℝ, IsGapped (H + V) E (γ - 2 * η) ∧ Module.finrank ℂ (groundSpace (H + V) E) = 1 := by
+  have hK := hH.add hV
+  have hPne : P ≠ 0 := by rintro rfl; simp at htr
+  obtain ⟨a, b, hab⟩ :=
+    Matrix.hasRankOneFactorization_of_mul_self_eq_self hP.isIdempotentElem htr
+  have hPv (v : n → ℂ) : P *ᵥ v = (b ⬝ᵥ v) • a := by
+    rw [hab, vecMulVec_mulVec, op_smul_eq_smul]
+  have ha : a ≠ 0 := by rintro rfl; exact hPne (by rw [hab, zero_vecMulVec])
+  have hPa : P *ᵥ a = a := by
+    rw [hPv, dotProduct_comm, ← trace_vecMulVec, ← hab, htr, one_smul]
+  have hHa : H *ᵥ a = 0 := by rw [← hPa, mulVec_mulVec, hHP, zero_mulVec]
+  have hsq (v : n → ℂ) : 0 ≤ (star v ⬝ᵥ v).re :=
+    (Complex.nonneg_iff.mp (dotProduct_star_self_nonneg v)).1
+  have hpos {v : n → ℂ} (hv : v ≠ 0) : 0 < (star v ⬝ᵥ v).re :=
+    (Complex.pos_iff.mp (dotProduct_star_self_pos_iff.mpr hv)).1
+  -- the quadratic form of the perturbation
+  have hVq (v : n → ℂ) : |(star v ⬝ᵥ V *ᵥ v).re| ≤ η * (star v ⬝ᵥ v).re := by
+    have h1 := (Complex.abs_re_le_norm _).trans
+      (norm_inner_le_norm (𝕜 := ℂ) (WithLp.toLp 2 v) (WithLp.toLp 2 (V *ᵥ v)))
+    have h2 := l2_opNorm_mulVec V (WithLp.toLp 2 v)
+    have h3 : (star v ⬝ᵥ v).re = ‖WithLp.toLp 2 v‖ ^ 2 := by
+      rw [← inner_self_eq_norm_sq (𝕜 := ℂ), EuclideanSpace.inner_eq_star_dotProduct,
+        dotProduct_comm]; rfl
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h1
+    rw [h3]
+    calc _ ≤ _ := h1
+      _ ≤ ‖WithLp.toLp 2 v‖ * (‖V‖ * ‖WithLp.toLp 2 v‖) := by gcongr; exact h2
+      _ ≤ ‖WithLp.toLp 2 v‖ * (η * ‖WithLp.toLp 2 v‖) := by gcongr
+      _ = _ := by ring
+  -- off the unperturbed ground vector the perturbed operator is at least `γ - η`
+  have hker {u : n → ℂ} (hu : P *ᵥ u = 0) :
+      (γ - η) * (star u ⬝ᵥ u).re ≤ (star u ⬝ᵥ (H + V) *ᵥ u).re := by
+    have h1 := (Complex.nonneg_iff.mp ((Matrix.le_iff.mp hγ).dotProduct_mulVec_nonneg u)).1
+    have h2 := (abs_le.mp (hVq u)).1
+    rw [sub_mulVec, smul_mulVec, sub_mulVec, one_mulVec, hu, sub_zero, dotProduct_sub,
+      dotProduct_smul, smul_eq_mul, Complex.sub_re, Complex.re_ofReal_mul] at h1
+    rw [add_mulVec, dotProduct_add, Complex.add_re]
+    linarith
+  -- the least eigenvalue
+  have : Nonempty n := by
+    by_contra h
+    exact ha (funext fun i ↦ (not_nonempty_iff.mp h).elim i)
+  obtain ⟨k, hk⟩ := Finite.exists_min hK.eigenvalues
+  set E := hK.eigenvalues k with hEdef
+  set v : n → ℂ := WithLp.ofLp (hK.eigenvectorBasis k) with hvdef
+  have hKv : (H + V) *ᵥ v = (E : ℂ) • v := hK.mulVec_eigenvectorBasis k
+  have hv0 : v ≠ 0 := fun h0 ↦ hK.eigenvectorBasis.orthonormal.ne_zero k
+    ((WithLp.ofLp_eq_zero 2).mp h0)
+  have hEη : E ≤ η := by
+    have h1 : algebraMap ℝ (Matrix n n ℂ) E ≤ H + V := by
+      rw [algebraMap_le_iff_le_spectrum (a := H + V) hK.isSelfAdjoint]
+      intro x hx
+      rw [hK.spectrum_real_eq_range_eigenvalues] at hx
+      obtain ⟨i, rfl⟩ := hx
+      exact hk i
+    have h2 := (Complex.nonneg_iff.mp ((Matrix.le_iff.mp h1).dotProduct_mulVec_nonneg a)).1
+    have h3 := (abs_le.mp (hVq a)).2
+    rw [Algebra.algebraMap_eq_smul_one, sub_mulVec, add_mulVec, hHa, zero_add, smul_mulVec,
+      one_mulVec, dotProduct_sub, dotProduct_smul, Complex.sub_re, Complex.real_smul,
+      Complex.re_ofReal_mul] at h2
+    exact le_of_mul_le_mul_right (by linarith) (hpos ha)
+  have hquad {t : ℝ} {w : n → ℂ} (hw : (H + V) *ᵥ w = (t : ℂ) • w) :
+      (star w ⬝ᵥ (H + V) *ᵥ w).re = t * (star w ⬝ᵥ w).re := by
+    rw [hw, dotProduct_smul, smul_eq_mul, Complex.re_ofReal_mul]
+  have hPv0 : b ⬝ᵥ v ≠ 0 := by
+    intro h0
+    have h1 := hker (u := v) (by rw [hPv, h0, zero_smul])
+    rw [hquad hKv] at h1
+    linarith [le_of_mul_le_mul_right h1 (hpos hv0)]
+  refine ⟨E, ⟨?_, fun μ hμ ↦ ?_⟩, ?_⟩
+  · exact (Submodule.ne_bot_iff _).mpr ⟨WithLp.toLp 2 v, mem_groundSpace_iff_mulVec.mpr hKv,
+      by simpa using hv0⟩
+  · obtain ⟨j, rfl⟩ := hK.hasEigenvalue_toEuclideanLin_iff.mp hμ
+    set t := hK.eigenvalues j
+    refine or_iff_not_imp_left.mpr fun htE ↦ Complex.real_le_real.mpr ?_
+    set w : n → ℂ := WithLp.ofLp (hK.eigenvectorBasis j) with hwdef
+    have hKw : (H + V) *ᵥ w = (t : ℂ) • w := hK.mulVec_eigenvectorBasis j
+    have hjk : j ≠ k := by rintro rfl; exact htE rfl
+    have hvw : star v ⬝ᵥ w = 0 := by
+      have h : inner ℂ (hK.eigenvectorBasis k) (hK.eigenvectorBasis j) = 0 :=
+        hK.eigenvectorBasis.orthonormal.2 hjk.symm
+      rwa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h
+    have hwv : star w ⬝ᵥ v = 0 := by
+      rw [← star_star v, star_dotProduct_star, hvw, star_zero]
+    -- the combination of the two eigenvectors in the kernel of `P`
+    set c : ℂ := (b ⬝ᵥ w) / (b ⬝ᵥ v) with hc
+    have hcc : conj c * c = ((‖c‖ ^ 2 : ℝ) : ℂ) := by
+      rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq]
+    have h1 := hker (u := w - c • v) (by
+      rw [hPv, dotProduct_sub, dotProduct_smul, smul_eq_mul, hc, div_mul_cancel₀ _ hPv0, sub_self,
+        zero_smul])
+    have h2 : (star (w - c • v) ⬝ᵥ (w - c • v)).re =
+        (star w ⬝ᵥ w).re + ‖c‖ ^ 2 * (star v ⬝ᵥ v).re := by
+      have h : star (w - c • v) ⬝ᵥ (w - c • v) =
+          star w ⬝ᵥ w + (conj c * c) * (star v ⬝ᵥ v) := by
+        simp only [star_sub, star_smul, sub_dotProduct, dotProduct_sub, smul_dotProduct,
+          dotProduct_smul, hvw, hwv, smul_eq_mul, RCLike.star_def]
+        ring
+      rw [h, hcc, Complex.add_re, Complex.re_ofReal_mul]
+    have h3 : (star (w - c • v) ⬝ᵥ (H + V) *ᵥ (w - c • v)).re =
+        t * (star w ⬝ᵥ w).re + ‖c‖ ^ 2 * (E * (star v ⬝ᵥ v).re) := by
+      have h : star (w - c • v) ⬝ᵥ (H + V) *ᵥ (w - c • v) =
+          t * (star w ⬝ᵥ w) + (conj c * c) * (E * (star v ⬝ᵥ v)) := by
+        rw [mulVec_sub, mulVec_smul, hKv, hKw]
+        simp only [star_sub, star_smul, sub_dotProduct, dotProduct_sub, smul_dotProduct,
+          dotProduct_smul, hvw, hwv, smul_eq_mul, RCLike.star_def]
+        ring
+      rw [h, hcc, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul,
+        Complex.re_ofReal_mul]
+    rw [h2, h3] at h1
+    have hw0 : w ≠ 0 := fun h0 ↦ hK.eigenvectorBasis.orthonormal.ne_zero j
+      ((WithLp.ofLp_eq_zero 2).mp h0)
+    have h4 : 0 ≤ ‖c‖ ^ 2 * (star v ⬝ᵥ v).re := mul_nonneg (sq_nonneg _) (hsq v)
+    have h5 : (γ - η) * (star w ⬝ᵥ w).re ≤ t * (star w ⬝ᵥ w).re := by
+      nlinarith [mul_nonneg h4 (by linarith : 0 ≤ γ - η - E)]
+    linarith [le_of_mul_le_mul_right h5 (hpos hw0)]
+  · refine finrank_eq_one_iff'.mpr
+      ⟨⟨WithLp.toLp 2 v, mem_groundSpace_iff_mulVec.mpr hKv⟩, by simpa using hv0, fun w ↦ ?_⟩
+    obtain ⟨w, hw⟩ := w
+    have hKw : (H + V) *ᵥ WithLp.ofLp w = (E : ℂ) • WithLp.ofLp w :=
+      mem_groundSpace_iff_mulVec.mp hw
+    refine ⟨(b ⬝ᵥ WithLp.ofLp w) / (b ⬝ᵥ v), Subtype.ext ((WithLp.ofLp_injective 2) ?_)⟩
+    change ((b ⬝ᵥ WithLp.ofLp w) / (b ⬝ᵥ v)) • v = WithLp.ofLp w
+    by_contra h3
+    set u : n → ℂ := WithLp.ofLp w - ((b ⬝ᵥ WithLp.ofLp w) / (b ⬝ᵥ v)) • v with hu
+    have hu0 : u ≠ 0 := sub_ne_zero.mpr (Ne.symm h3)
+    have h4 := hker (u := u) (by
+      rw [hPv, hu, dotProduct_sub, dotProduct_smul, smul_eq_mul, div_mul_cancel₀ _ hPv0, sub_self,
+        zero_smul])
+    rw [hquad (t := E) (by rw [hu, mulVec_sub, mulVec_smul, hKv, hKw, smul_sub, smul_comm])] at h4
+    linarith [le_of_mul_le_mul_right h4 (hpos hu0)]
+
 end Patch
 
 universe uV uX uk
 
 /-- **Stability of a unique gapped ground state.** Under the hypotheses of `exists_gap_stability`,
 let the ground space of the frustration-free Hamiltonian be a line. For all perturbations on balls
-with terms of norm at most `J f r`, `J ≤ J₀`, on all systems of linear size at least `M₀`, the
-ground space of the perturbed Hamiltonian is a line and its gap is at least `γ / 4`. Michalakis and
-Zwolak, arXiv:1109.1588, Theorem `thm:main_result`. -/
+with terms of norm at most `J f r`, `J ≤ J₀`, the ground space of the perturbed Hamiltonian is a
+line and its gap is at least `γ / 4`. Michalakis and Zwolak, arXiv:1109.1588, Theorem
+`thm:main_result`. The system need not be large: on the systems below the size in that theorem the
+norm of the perturbation is at most a constant times `J`. -/
 theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ} (hγ : 0 < γ)
     (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} {Cf cf α : ℝ} (hcf : 0 < cf)
     (hα : 0 < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ M₀ : ℕ,
+    ∃ J₀ : ℝ, 0 < J₀ ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
         (∀ i, (Φ.term i).PosSemidef) → Φ.zeroSpace ≠ ⊥ →
         (Φ.regionGroundProjection Finset.univ).trace = 1 →
         (γ : ℂ) • (1 - Φ.regionGroundProjection Finset.univ) ≤ Φ.hamiltonian →
-        ∀ M ≥ M₀, (Fintype.card V : ℝ) ≤ Kg * ((M : ℝ) + 1) ^ kg → Φ.HasLocalTQO G Δ M →
+        ∀ M : ℕ, (Fintype.card V : ℝ) ≤ Kg * ((M : ℝ) + 1) ^ kg → Φ.HasLocalTQO G Δ M →
         Φ.HasLocalGap G (fun r ↦ g₀ / ((r : ℝ) + 1) ^ m) M →
         ∀ (N : ℕ) (Ψ : Interaction X (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ))) (J : ℝ),
         0 ≤ J → J ≤ J₀ → (∀ k, (Ψ.term k).IsHermitian) → (∀ k, ‖Ψ.term k‖ ≤ J * f k.2) →
         ∃ E : ℝ, IsGapped (Φ.hamiltonian + Ψ.hamiltonian) E (γ / 4) ∧
           Module.finrank ℂ (groundSpace (Φ.hamiltonian + Ψ.hamiltonian) E) = 1 := by
-  obtain ⟨J₀, hJ₀, ε, hε, M₀, h⟩ := exists_gap_stability.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ
+  obtain ⟨J₀, hJ₀, ε, hε, M₁, h⟩ := exists_gap_stability.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ
     hcf hα hα1 hf hf0
-  obtain ⟨M₁, hM₁⟩ := Filter.eventually_atTop.mp (hε.eventually_le_const (by linarith : 0 < γ / 4))
-  refine ⟨J₀, hJ₀, max M₀ M₁, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hΦ0 htr hΦγ M hM hV hTQO hLG N Ψ J hJ hJ1 hΨh hΨ
-  obtain ⟨P, e, hP, hc, hPtr, h1, h2⟩ := h G Φ hΦ hΦp hΦ0 hΦγ M ((le_max_left _ _).trans hM) hV
-    hTQO hLG N Ψ J hJ hJ1 hΨh hΨ
-  obtain ⟨E, -, hE, hE1⟩ := exists_isGapped_of_patch
-    ((Interaction.isHermitian_hamiltonian fun i ↦ (hΦp i).isHermitian).add
-      (Interaction.isHermitian_hamiltonian hΨh)) hP hc (hPtr.trans htr)
-    (h1.trans (hM₁ M ((le_max_right _ _).trans hM))) h2 (by linarith)
-  exact ⟨E, by convert hE using 1; ring, hE1⟩
+  obtain ⟨M₂, hM₂⟩ := Filter.eventually_atTop.mp (hε.eventually_le_const (by linarith : 0 < γ / 4))
+  set M₀ := max M₁ M₂
+  have hfs : Summable f := .of_nonneg_of_le hf0 hf <| by
+    simpa using (Real.summable_nat_pow_mul_exp_neg_mul_rpow 0 hcf hα).mul_left Cf
+  -- on the systems of linear size less than `M₀` the perturbation is small in norm
+  set B : ℝ := |Kg| * ((M₀ : ℝ) + 1) ^ kg * ∑' r, f r with hB
+  have hf1 : 0 ≤ ∑' r, f r := tsum_nonneg hf0
+  have hB0 : 0 ≤ B := by positivity
+  refine ⟨min J₀ (γ / (8 * (B + 1))), lt_min hJ₀ (by positivity), ?_⟩
+  intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hΦ0 htr hΦγ M hV hTQO hLG N Ψ J hJ hJ1 hΨh hΨ
+  have hΦh := Interaction.isHermitian_hamiltonian fun i ↦ (hΦp i).isHermitian
+  have hΨH := Interaction.isHermitian_hamiltonian hΨh
+  obtain hM | hM := le_or_gt M₀ M
+  · obtain ⟨P, e, hP, hc, hPtr, h1, h2⟩ := h G Φ hΦ hΦp hΦ0 hΦγ M ((le_max_left _ _).trans hM) hV
+      hTQO hLG N Ψ J hJ (hJ1.trans (min_le_left _ _)) hΨh hΨ
+    obtain ⟨E, -, hE, hE1⟩ := exists_isGapped_of_patch (hΦh.add hΨH) hP hc (hPtr.trans htr)
+      (h1.trans (hM₂ M ((le_max_right _ _).trans hM))) h2 (by linarith)
+    exact ⟨E, by convert hE using 1; ring, hE1⟩
+  have hcard : (Fintype.card V : ℝ) ≤ |Kg| * ((M₀ : ℝ) + 1) ^ kg :=
+    hV.trans (by gcongr; exact le_abs_self Kg)
+  have hΨn : ‖Ψ.hamiltonian‖ ≤ γ / 8 := by
+    calc ‖Ψ.hamiltonian‖ ≤ ∑ k, ‖Ψ.term k‖ := norm_sum_le _ _
+      _ ≤ ∑ k : V × Fin N, J * f k.2 := Finset.sum_le_sum fun k _ ↦ hΨ k
+      _ = J * (Fintype.card V * ∑ r ∈ Finset.range N, f r) := by
+        rw [Fintype.sum_prod_type]
+        simp [← Finset.mul_sum, Finset.sum_range]
+        ring
+      _ ≤ J * B := by
+        rw [hB]
+        gcongr
+        · exact Finset.sum_nonneg fun r _ ↦ hf0 r
+        · exact hfs.sum_le_tsum _ fun r _ ↦ hf0 r
+      _ ≤ γ / (8 * (B + 1)) * (B + 1) := by
+        gcongr
+        · exact hJ1.trans (min_le_right _ _)
+        · linarith
+      _ = γ / 8 := by field_simp
+  have hHP : Φ.hamiltonian * Φ.regionGroundProjection Finset.univ = 0 := by
+    simpa using Interaction.partialHamiltonian_mul_regionGroundProjection hΦp Finset.univ
+  obtain ⟨E, hE, hE1⟩ := exists_isGapped_add_of_norm_le
+    hΦh hΨH (Φ.isStarProjection_regionGroundProjection _) htr
+    hHP hΦγ hΨn (by linarith)
+  exact ⟨E, hE.mono (by linarith), hE1⟩
 
 end ManyBody
