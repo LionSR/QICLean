@@ -1323,15 +1323,26 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
 \begin{proof}
     \leanok
     \uses{thm:gm_gibbs_variational, thm:gm_med_reduction}
-    For (\ref{eq:gm_decoupling_med}), let $\sigma_A = \tr_B(\omega_{AB})$ and
-    test $F^\star \le F(\tau)$ against the product state
-    $\tau = \sigma_A \otimes \omega_{BC}$. By additivity of entropy on product
-    states and subadditivity $S(\omega_{AB}) \le S(\sigma_A) + S(\omega_B)$,
-    the entropy difference is nonpositive, while every interaction term not
-    crossing $\partial A$ has identical expectation in $\tau$ and in
-    $(\omega_{AB}, \omega_{BC})$; each crossing term contributes at most
-    $2\|h_i\|$. The same construction with
-    $\tau = \rho_A \otimes \rho_{BC}$ yields (\ref{eq:gm_decoupling_cmi}). When
+    Let $\sigma_A = \tr_B(\omega_{AB})$ and test $F^\star \le F(\tau)$ against
+    the product state $\tau = \sigma_A \otimes \omega_{BC}$. By additivity of
+    entropy on product states and subadditivity
+    $S(\omega_{AB}) \le S(\sigma_A) + S(\omega_B)$, the entropy of $\tau$ is at
+    least $S(\omega_{AB}) + S(\omega_{BC}) - S(\omega_B)$. A term $h_i$ that does
+    not cross $\partial A$ acts on $A$ or on $B \cup C$, and has in $\tau$ the
+    expectation it has in $\omega_{AB}$ or in $\omega_{BC}$; the expectation of
+    a crossing term in $\tau$ is at most $\|h_i\|$. Hence
+    \begin{align}
+        F^\star \le \beta \sum_i e_i
+        - \bigl(S(\omega_{AB}) + S(\omega_{BC}) - S(\omega_B)\bigr)
+        + 2\beta \sum_{\substack{i \\ S_i \cap A \ne \emptyset,\; S_i \not\subseteq A}}
+        \|h_i\| \notag
+    \end{align}
+    whenever $e_i$ is that expectation for the terms not crossing $\partial A$,
+    and $e_i \ge -\|h_i\|$ for the others. Taking for $e_i$ the expectations of
+    the terms of $H_L$ in $\omega_{AB}$ and of those of $H_R$ in $\omega_{BC}$
+    gives (\ref{eq:gm_decoupling_med}). Taking $e_i = \tr(\rho h_i)$ and the
+    marginals of $\rho$ gives (\ref{eq:gm_decoupling_cmi}), because
+    $D(\rho \,\|\, \sigma_\beta(H_\Phi)) = F(\rho) - F^\star$. When
     $\beta = 0$ or $\Phi = 0$, (\ref{eq:gm_decoupling_med}) gives
     $F^\star - F^\star_{A:C|B} \le 0$, and testing against the maximally mixed
     state gives equality.
