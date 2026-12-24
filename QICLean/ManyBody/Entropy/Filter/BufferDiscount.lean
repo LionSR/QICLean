@@ -36,7 +36,7 @@ Averaging over the Schmidt index with concavity of the entropy gives
 * `Entropy.neg_sum_le_log_of_trial`: the trial-norm lower bound `eq:initial-trial-norm`.
 * `Entropy.sum_norm_sq_mul_regionEntropy_le`: concavity over the Schmidt terms.
 * `Entropy.neg_two_mul_log_le_entropy`: `-2 log B ≤ S(X) + ∑_j a_j S(T_j)`.
-* `Entropy.sum_mul_condEntropy_le`: the two comparisons combined.
+* `Entropy.sum_mul_condEntropy_le_quadratic`: the two comparisons combined.
 * `Entropy.two_mul_condEntropy_le`: the entropy discount `2 S(X | T) ≤ S(X) + error`.
 * `Entropy.sum_mul_condEntropy_le_logarithmic`, `Entropy.two_mul_condEntropy_le_logarithmic`:
   the same conclusions with a logarithmic interaction-energy budget.
@@ -436,10 +436,15 @@ private theorem sum_mul_condEntropy_le_of_norm_comparison (X : Finset V) (T : �
   rw [hlhs]
   linarith
 
-/-- Combining the two norm comparisons with a quadratic energy budget of coefficient
-`κ ≥ 1` gives the weighted conditional-entropy bound, with loss `-m log (1 - E/Δ)`.
-The norm comparison is derived for the same zero-floor family used in the entropy
-argument.
+/-- **The two norm comparisons combined.** Let `X` be a region, `T_0 ⊆ T_1 ⊆ ⋯` regions
+disjoint from `X`, and `D_j = X ∪ T_j`, with weights `0 < a_j ≤ 1/2`. Let `Ω` be a unit vector
+with `H Ω = E₀ Ω` and `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)`, `Δ > 0`, where `H = ∑_i h_i` with `h_i`
+Hermitian, supported on `S_i`, `‖h_i‖ ≤ c₀`, and every `S_i` split by at most one `D_j`. Suppose
+that for some `κ ≥ 1` the energy budget `∑_{j<m} κ a_j² ∑_{i crossing D_j} d_i² c₀` is at most
+`E < Δ`, and every `a_j/(1-a_j)` is admissible for the cut `D_j`. Then, with `ϑ = c₀/Δ` and
+`ℬ_j` the cut parameter of `D_j`,
+`∑_{j<m} a_j (S(D_j) - S(T_j)) ≤ S(X) + ∑_{j<m} 1024 e ϑ ℬ_j a_j² - m log (1 - E/Δ)`.
+The manuscript has `κ = 4`.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–556; TNLean
 one-dimensional note, `part1_arealaw.tex`, `eq:energy`, lines 517–522. -/
 theorem sum_mul_condEntropy_le_quadratic (X : Finset V) (T : ℕ → Finset V)
@@ -470,39 +475,6 @@ theorem sum_mul_condEntropy_le_quadratic (X : Finset V) (T : ℕ → Finset V)
   exact pow_sqrt_mul_norm_le_of_zero_floor_quadratic (fun j ↦ X ∪ T j)
     (fun i j hij ↦ Finset.union_subset_union le_rfl (hT i j hij)) a ha ha2 hΩ
     h S hsupp hherm hnorm hsingle hΔ heig hgap hκ hEΔ hE hx0 hx hK
-
-/-- **The two norm comparisons combined.** Let `X` be a region, `T_0 ⊆ T_1 ⊆ ⋯` regions
-disjoint from `X`, and `D_j = X ∪ T_j`, with weights `0 < a_j ≤ 1/2`. Let `Ω` be a unit vector
-with `H Ω = E₀ Ω` and `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)`, `Δ > 0`, where `H = ∑_i h_i` with `h_i`
-Hermitian, supported on `S_i`, `‖h_i‖ ≤ c₀`, and every `S_i` split by at most one `D_j`. Suppose
-the energy budget `∑_{j<m} 4 a_j² ∑_{i crossing D_j} d_i² c₀` is at most `E < Δ` and every
-`a_j/(1-a_j)` is admissible for the cut `D_j`. Then, with `ϑ = c₀/Δ` and `ℬ_j` the cut
-parameter of `D_j`,
-`∑_{j<m} a_j (S(D_j) - S(T_j)) ≤ S(X) + ∑_{j<m} 1024 e ϑ ℬ_j a_j² - m log (1 - E/Δ)`.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–556. -/
-theorem sum_mul_condEntropy_le (X : Finset V) (T : ℕ → Finset V)
-    (hT : ∀ i j, i ≤ j → T i ⊆ T j) (hXT : ∀ j, Disjoint X (T j)) (a : ℕ → ℝ)
-    (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : ‖Ω‖ = 1) {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hc₀ : 0 ≤ c₀) (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ X ∪ T j) ∧ ∃ v ∈ S i, v ∉ X ∪ T j) →
-      ((∃ v ∈ S i, v ∈ X ∪ T j') ∧ ∃ v ∈ S i, v ∉ X ∪ T j') → j = j')
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    {m : ℕ} {E : ℝ} (hEΔ : E < Δ) (hE : ∑ j ∈ Finset.range m,
-      4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j), supportDim n (S i) ^ 2 * c₀ ≤ E)
-    (hu : ∀ j < m, a j / (1 - a j) ≤
-      tailRadius (c₀ / Δ) (ManyBody.cutLogBudget S n (X ∪ T j))) :
-    ∑ j ∈ Finset.range m, a j *
-        (ManyBody.regionEntropy Ω (X ∪ T j) - ManyBody.regionEntropy Ω (T j)) ≤
-      ManyBody.regionEntropy Ω X + ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (c₀ / Δ) *
-        ManyBody.cutLogBudget S n (X ∪ T j) * a j ^ 2 -
-        m * Real.log (1 - E / Δ) := by
-  exact sum_mul_condEntropy_le_quadratic (κ := 4) X T hT hXT a ha ha2 hΩ h S hsupp hherm hc₀
-    hnorm hsingle hΔ heig hgap (by norm_num) hEΔ hE hu
 
 /-- If the weights sum to two, strong subadditivity turns the quadratic weighted bound
 with coefficient `κ ≥ 1` into the buffer inequality
@@ -540,9 +512,9 @@ theorem two_mul_condEntropy_le_quadratic (X : Finset V) (T : ℕ → Finset V)
   refine Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left ?_ (ha j).le
   exact regionEntropy_cond_anti hXT' (hTT' j (Finset.mem_range.mp hj)) Ω
 
-/-- **The entropy discount from a buffer.** Under the hypotheses of `sum_mul_condEntropy_le`,
-if the weights have total mass `∑_{j<m} a_j = 2` and every `T_j` lies in a region `T` disjoint
-from `X`, then
+/-- **The entropy discount from a buffer.** Under the hypotheses of
+`sum_mul_condEntropy_le_quadratic` with `κ = 4`, if the weights have total mass
+`∑_{j<m} a_j = 2` and every `T_j` lies in a region `T` disjoint from `X`, then
 `2 S(X | T) ≤ S(X) + ∑_{j<m} 1024 e ϑ ℬ_j a_j² - m log (1 - E/Δ)`,
 where `S(X | T) = S(X ∪ T) - S(T)`.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 556–568, the step to
