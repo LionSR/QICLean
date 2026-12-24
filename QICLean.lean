@@ -1258,6 +1258,7 @@ public import QICLean.Circuit.Protocol.ContractionWordDilation
 public import QICLean.Circuit.Protocol.FlaggedReflection
 public import QICLean.Circuit.Protocol.GHZ
 public import QICLean.Circuit.Protocol.GroundStateReflection
+public import QICLean.Circuit.Protocol.LocalExpectation
 public import QICLean.Circuit.Protocol.PolylogEvolution
 public import QICLean.Circuit.Protocol.PowerSeriesWord
 public import QICLean.Circuit.Protocol.ProductFormulaEvolution
