@@ -80,18 +80,17 @@ theorem groupAlgebraRep_mulVec_mem [Finite G] {W : Submodule ℂ (X → ℂ)}
   rw [groupAlgebraRep_eq_sum, sum_mulVec]
   exact W.sum_mem fun g _ => by rw [smul_mulVec]; exact W.smul_mem _ (hW g w hw)
 
-/-- **Eigenvalue repetition.** A nonzero subspace of the `λ`-isotypic component that is
-invariant under the permutation operators has dimension at least `d_λ`
-(`05-replicas.tex`, lines 223–226). -/
-theorem dim_le_finrank_of_invariant (l : IrrepLabel G) {W : Submodule ℂ (X → ℂ)}
-    (hW : ∀ g, ∀ w ∈ W, permOp φ g *ᵥ w ∈ W) (hl : ∀ w ∈ W, labelProj φ l *ᵥ w = w)
-    (hne : W ≠ ⊥) : l.dim ≤ finrank ℂ W := by
-  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+/-- An invariant subspace containing a vector with nonzero `λ`-component has dimension at
+least `d_λ`: the vectors `e^λ_{ji} w` lie in it and are linearly independent for an index `i`
+with `e^λ_{ii} w ≠ 0`. -/
+theorem dim_le_finrank_of_labelProj_mulVec_ne_zero (l : IrrepLabel G)
+    {W : Submodule ℂ (X → ℂ)} (hW : ∀ g, ∀ w ∈ W, permOp φ g *ᵥ w ∈ W) {w : X → ℂ}
+    (hwW : w ∈ W) (hw : labelProj φ l *ᵥ w ≠ 0) : l.dim ≤ finrank ℂ W := by
   -- Some diagonal matrix unit does not annihilate `w`.
   obtain ⟨i, hi⟩ : ∃ i, matrixUnitOp φ l i i *ᵥ w ≠ 0 := by
     by_contra! h
-    apply hw0
-    rw [← hl w hwW, ← sum_matrixUnitOp_diag, sum_mulVec]
+    apply hw
+    rw [← sum_matrixUnitOp_diag, sum_mulVec]
     exact Finset.sum_eq_zero fun i _ => h i
   -- The vectors `E_{ji} w` are linearly independent in `W`.
   let v : Fin l.dim → W := fun j =>
@@ -108,6 +107,15 @@ theorem dim_le_finrank_of_invariant (l : IrrepLabel G) {W : Submodule ℂ (X →
     · intro j _ hj; simp [Ne.symm hj]
     · simp
   simpa using hv.fintype_card_le_finrank
+
+/-- **Eigenvalue repetition.** A nonzero subspace of the `λ`-isotypic component that is
+invariant under the permutation operators has dimension at least `d_λ`
+(`05-replicas.tex`, lines 223–226). -/
+theorem dim_le_finrank_of_invariant (l : IrrepLabel G) {W : Submodule ℂ (X → ℂ)}
+    (hW : ∀ g, ∀ w ∈ W, permOp φ g *ᵥ w ∈ W) (hl : ∀ w ∈ W, labelProj φ l *ᵥ w = w)
+    (hne : W ≠ ⊥) : l.dim ≤ finrank ℂ W := by
+  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  exact dim_le_finrank_of_labelProj_mulVec_ne_zero φ l hW hwW (by rwa [hl w hwW])
 
 /-- The multiplicity `m_λ` of the irreducible representation `λ` in `ℂ^X`: the rank of
 the image of the matrix unit `e^λ_{00}`. -/
