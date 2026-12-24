@@ -6,7 +6,9 @@ Zwolak~\cite{Michalakis2013Stability} that do not involve the spectral flow: the
 relative boundedness of perturbations annihilated by local ground projections, the
 decomposition of an operator commuting with the ground projection into such local
 operators, and the continuity argument that closes the proof. The first two concern an
-interaction on a finite graph; the third concerns matrices only.
+interaction on a finite graph; the third concerns matrices only. The last section combines
+them: the gap is stable once a unitary makes the perturbation a sum of quasi-local
+operators that commute with the ground projection.
 
 Throughout, $\Phi=(h_i)_{i\in I}$ is an interaction with finitely many terms
 $h_i\ge0$ and supports $T_i$ on the sites $V$ of a finite graph $\mathcal G$, $b_u(r)$ is
@@ -28,18 +30,21 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \label{lem:gap_stability_rapid_decay_operations}
     \lean{ManyBody.HasRapidDecay.mono, ManyBody.HasRapidDecay.add,
         ManyBody.HasRapidDecay.const_mul, ManyBody.HasRapidDecay.pow_mul,
-        ManyBody.HasRapidDecay.sqrt, ManyBody.HasRapidDecay.comp_of_le}
+        ManyBody.HasRapidDecay.sqrt, ManyBody.HasRapidDecay.comp_of_le,
+        ManyBody.HasRapidDecay.tendsto_zero}
     \leanok
     \uses{def:gap_stability_rapid_decay}
     Let $f$ and $g$ decay rapidly, $a\in\R$ and $k\in\N$. Then $f+g$, $af$,
     $(r+1)^kf(r)$ and $\sqrt{f}$ decay rapidly, where the square root of a negative number
     is $0$; so does every function dominated by $\lvert f\rvert$, and so does
     $r\mapsto f(\varphi(r))$ for every $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$.
+    Moreover, $f(r)\to0$ as $r\to\infty$.
 \end{lemma}
 \begin{proof}\leanok
     The product uses the exponent $q+k$ and the square root the exponent $2q$. For the
     last claim, $r+1\le2(\varphi(r)+1)$, so $\lvert f(\varphi(r))\rvert\le
-        C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$.
+        C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$. The limit is the case $q=1$ of the
+    definition.
 \end{proof}
 
 \begin{lemma}[Nonincreasing majorants]
@@ -376,10 +381,8 @@ ordered eigenvalues.
 \section{The continuity argument}
 \label{sec:gap_stability_continuity}
 
-For Hermitian $H$ and $\delta\in\R$, a spectral patch of $H$ with separation $\delta$ is
-an orthogonal projection $P$ commuting with $H$ such that $\lvert a-b\rvert\ge\delta$
-whenever $a$ is an eigenvalue of $H$ with an eigenvector in the range of $P$ and $b$ one with
-an eigenvector in the kernel of $P$.
+Spectral patches with separation $\delta$ are those of
+Definition~\ref{def:spectral_patch}.
 
 \begin{lemma}[Energies after the transformation]
     \label{lem:gap_stability_transformed_energies}
@@ -406,6 +409,7 @@ an eigenvector in the kernel of $P$.
     \label{thm:gap_stability_continuity}
     \lean{ManyBody.exists_gap_of_transformation}
     \leanok
+    \uses{def:spectral_patch}
     Let $H_0$ and $K$ be Hermitian matrices, $\gamma>0$, and $P_0$ an orthogonal projection
     with $H_0P_0=0$ and $\gamma(1-P_0)\le H_0$. Let $c\le1/3$ and $\eta\le\gamma/13$, and
     write $H(s)=H_0+sK$. Suppose that for every $s_0\in[0,1]$ and every continuous family
@@ -444,4 +448,71 @@ an eigenvector in the kernel of $P$.
     If $g(s)\le\gamma/2$ for some $s\in[0,1]$, let $t$ be the least such $s$. The intermediate
     value theorem gives $g\ge\gamma/2$ on $[0,t]$, so $g(t)>\gamma/2$, a contradiction.
     Hence $g>\gamma/2$ on $[0,1]$, and the family of patches exists on $[0,1]$.
+\end{proof}
+
+\section{The gap from a quasi-local transformation}
+\label{sec:gap_stability_transformation}
+
+\begin{definition}[Uniformly local interaction]
+    \label{def:gap_stability_uniformly_local}
+    \lean{ManyBody.IsUniformlyLocal}
+    \leanok
+    \uses{def:dynamics_interaction}
+    Let $R,v_R,k\in\N$ and $b_0,\mathcal K\in\R$. The interaction $\Phi$ is uniformly local with
+    these constants if every support $T_i$ is nonempty, has at most $v_R$ sites and graph
+    diameter at most $R$, if $\sum_{i:x\in T_i}\lVert h_i\rVert\le b_0$ for every $x\in V$, and
+    if every sphere of radius $d$ in $\mathcal G$ has at most $\mathcal K(d+1)^k$ sites.
+\end{definition}
+
+\begin{theorem}[Stability of the gap, given the transformation]
+    \label{thm:gap_stability_transformation}
+    \lean{ManyBody.exists_gap_of_quasilocal_transformation}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+        def:gap_stability_local_gap, def:gap_stability_rapid_decay, def:spectral_patch,
+        def:hamiltonians_zero_space}
+    Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$, $\gamma,g_0>0$, and let $\Delta$ and $f\ge0$
+    decay rapidly. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with
+    $\varepsilon(M)\to0$, and $M_0\in\N$, depending on these data only, with the following
+    property. Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
+    nonzero zero space, let $\gamma(1-P_0)\le H$, and let $M\ge M_0$ be such that
+    $\lvert V\rvert\le\mathcal K(M+1)^k$ and $\Phi$ has local topological quantum order $\Delta$
+    and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $K$ be Hermitian and
+    $0\le J\le J_0$. Suppose that for every $s_0\in[0,1]$ and every continuous family $P(s)$,
+    $s\in[0,s_0]$, of spectral patches of $H+sK$ with separation $\gamma/2$ and $P(0)=P_0$
+    there are a unitary $U$, a number $N\in\N$ and Hermitian $Z_u(r)\in\mathcal A_{b_u(r)}$ with
+    $\lVert Z_u(r)\rVert\le Jf(r)$ such that $\sum_{r<N}Z_u(r)$ commutes with $P_0$ for every
+    $u\in V$ and
+    \begin{align*}
+        P(s_0)=UP_0U^\dagger,\quad
+        U^\dagger(H+s_0K)U=H+\sum_{u\in V}\sum_{r<N}Z_u(r).
+    \end{align*}
+    Then there are an orthogonal projection $P$ commuting with $H+K$ and $e\in\R$ with
+    $\tr P=\tr P_0$, $\lVert(H+K-e)P\rVert\le\varepsilon(M)$ and
+    $(e+\gamma/2)(1-P)\le(H+K)(1-P)$. This is the argument
+    of~\cite{Michalakis2013Stability} after the construction of the unitary.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gap_stability_block_decomposition, thm:gap_stability_relative_bound,
+        thm:gap_stability_continuity, lem:gap_stability_rapid_decay_operations,
+        lem:gap_stability_rapid_decay_majorants, lem:gap_stability_region_projection}
+    Let $w$ be the function of Theorem~\ref{thm:gap_stability_block_decomposition}. The
+    function $(r+1)^{m+k+1}w(r)$ decays rapidly, so by
+    Lemma~\ref{lem:gap_stability_rapid_decay_majorants} there is $S\ge0$ with
+    \begin{align*}
+        \sum_{r\le M}\frac{w(r)}{g_0(r+1)^{-m}}\lvert\mathcal K\rvert(r+1)^{k+1}\le S
+    \end{align*}
+    for every $M$. Put $J_0=1/(3(S+1))$ and
+    $\varepsilon(M)=\lvert\mathcal K\rvert(M+1)^kJ_0w(M)$, which tends to $0$, and let $M_0$ be
+    such that $\varepsilon(M)\le\gamma/13$ for $M\ge M_0$.
+
+    Apply Theorem~\ref{thm:gap_stability_block_decomposition} at every $u$ to obtain
+    $\sum_{r<N}Z_u(r)=\sum_{r\le M}W_u(r)+D_u+e_u1$, and let
+    $W=\sum_u\sum_{r\le M}W_u(r)$, $D=\sum_uD_u$ and $e=\sum_ue_u$. A ball of radius $r$ has at
+    most $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites, because it is the union of $r+1$ spheres. By
+    Theorem~\ref{thm:gap_stability_relative_bound} with $\lVert W_u(r)\rVert\le Jw(r)$,
+    $-JSH\le W\le JSH$, and $JS\le1/3$. Moreover,
+    $\lVert D\rVert\le\lvert V\rvert Jw(M)\le\varepsilon(M)\le\gamma/13$. Hence the hypothesis of
+    Theorem~\ref{thm:gap_stability_continuity} holds with $c=JS$ and $\eta=\varepsilon(M)$,
+    and that theorem gives the claim.
 \end{proof}

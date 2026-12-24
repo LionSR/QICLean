@@ -1658,6 +1658,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff

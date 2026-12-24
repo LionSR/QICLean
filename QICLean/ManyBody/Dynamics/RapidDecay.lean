@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Functions of rapid decay
@@ -20,6 +21,7 @@ nonincreasing majorants of the function and of its tail sums.
 * `ManyBody.HasRapidDecay.add`, `ManyBody.HasRapidDecay.const_mul`,
   `ManyBody.HasRapidDecay.pow_mul`, `ManyBody.HasRapidDecay.sqrt`.
 * `ManyBody.HasRapidDecay.comp_of_le` — the radius `r` replaced by `φ r` with `r ≤ 2 φ r + 1`.
+* `ManyBody.HasRapidDecay.tendsto_zero` — rapid decay implies convergence to zero.
 * `ManyBody.HasRapidDecay.exists_antitone_majorant` — a nonincreasing majorant.
 * `ManyBody.HasRapidDecay.exists_antitone_tail` — a nonincreasing majorant of the tail sums.
 -/
@@ -85,6 +87,13 @@ theorem comp_of_le (hf : HasRapidDecay f) {φ : ℕ → ℕ} (hφ : ∀ r, r ≤
     linarith
   rw [div_le_div_iff₀ (by positivity) (by positivity), mul_assoc, ← mul_pow]
   gcongr
+
+/-- A function of rapid decay tends to zero. -/
+theorem tendsto_zero (hf : HasRapidDecay f) : Filter.Tendsto f Filter.atTop (nhds 0) := by
+  obtain ⟨C, hC⟩ := hf 1
+  refine squeeze_zero_norm (a := fun r : ℕ ↦ C * (1 / ((r : ℝ) + 1))) (fun r ↦ ?_) ?_
+  · simpa [div_eq_mul_inv] using hC r
+  · simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C
 
 /-- **A nonincreasing majorant** of a function of rapid decay, again of rapid decay. Its value at
 `0` can be taken at least `1`. -/
