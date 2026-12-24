@@ -1,0 +1,265 @@
+\chapter{Thermal states of lattice systems}
+\label{chap:thermal_states}
+
+For a finite system of sites and a Hamiltonian $H$, the thermal state at
+inverse temperature $\beta$ is $\rho=e^{-\beta H}/\Tr e^{-\beta H}$. This
+chapter bounds the correlations in $\rho$. The first part follows Wolf,
+Verstraete, Hastings and Cirac~\cite{Wolf2008AreaLaws}: at every temperature
+the mutual information of a region with its complement is at most
+$2\beta$ times the norm of the interaction across the boundary, and for every
+state the mutual information bounds all connected correlations.
+
+\section{Quantum Pinsker inequality and correlations}
+\label{sec:thermal_pinsker}
+
+\begin{lemma}[Two-point Pinsker inequality]
+    \label{lem:binary_pinsker}
+    \lean{two_mul_sub_sq_le_binaryRelativeEntropy}
+    \leanok
+    For $a\in[0,1]$ and $b\in(0,1)$, the relative entropy of the two-point
+    distributions $(a,1-a)$ and $(b,1-b)$ satisfies
+    \begin{align}
+        2(a-b)^2\le a\log\frac ab+(1-a)\log\frac{1-a}{1-b}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The function $x\mapsto x\log x+(1-x)\log(1-x)-2x^2$ is convex on $[0,1]$,
+    since its second derivative is $1/(x(1-x))-4\ge0$ in the interior. The
+    inequality states that its graph lies above its tangent at $b$.
+\end{proof}
+
+\begin{theorem}[Quantum Pinsker inequality]
+    \label{thm:quantum_pinsker}
+    \lean{Matrix.half_mul_traceNorm_sub_sq_le_quantumRelativeEntropy}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    Let $\rho$ and $\sigma$ be density matrices with
+    $\ker\sigma\subseteq\ker\rho$. Then
+    \begin{align}
+        \tfrac12\|\rho-\sigma\|_1^2\le D(\rho\,\|\,\sigma).
+        \label{eq:quantum_pinsker}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:binary_pinsker}
+    Let $P$ be the projection onto the support of $(\rho-\sigma)_+$, and put
+    $a=\tr(\rho P)$ and $b=\tr(\sigma P)$. Then
+    $\|\rho-\sigma\|_1=2(a-b)$. The relative entropy does not increase under
+    the measurement of $P$, so $D(\rho\,\|\,\sigma)$ is at least the relative
+    entropy of $(a,1-a)$ and $(b,1-b)$, and Lemma~\ref{lem:binary_pinsker}
+    applies when $0<b<1$. If $b\in\{0,1\}$, the kernel condition gives $a=b$.
+\end{proof}
+
+\begin{theorem}[Correlations of a bipartite state]
+    \label{thm:bipartite_correlation_mutual_information}
+    \lean{Matrix.half_mul_traceNorm_sub_sq_le_mutualInformation,
+        Matrix.norm_correlation_sq_le_mutualInformation}
+    \leanok
+    \uses{def:mutual_information}
+    Let $\rho$ be a density matrix on $\C^L\otimes\C^R$ with marginals
+    $\rho_L$ and $\rho_R$. Then
+    $\frac12\|\rho-\rho_L\otimes\rho_R\|_1^2\le I(L:R)$, and for all matrices
+    $M_L$ and $M_R$,
+    \begin{align}
+        \bigl|\tr\bigl(\rho(M_L\otimes M_R)\bigr)
+        -\tr(\rho_LM_L)\tr(\rho_RM_R)\bigr|^2
+        \le2\|M_L\|^2\|M_R\|^2\,I(L:R).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:quantum_pinsker, thm:relative_entropy_product_marginals}
+    By Theorem~\ref{thm:relative_entropy_product_marginals},
+    $I(L:R)=D(\rho\,\|\,\rho_L\otimes\rho_R)$, and
+    Theorem~\ref{thm:quantum_pinsker} gives the first bound. The correlation is
+    $\tr((\rho-\rho_L\otimes\rho_R)(M_L\otimes M_R))$, which is at most
+    $\|\rho-\rho_L\otimes\rho_R\|_1\|M_L\|\|M_R\|$.
+\end{proof}
+
+\section{Mutual information of regions}
+\label{sec:thermal_mutual_information}
+
+\begin{definition}[Mutual information of two regions]
+    \label{def:state_mutual_information}
+    \lean{ManyBody.stateMutualInformation,
+        ManyBody.stateMutualInformation_comm,
+        ManyBody.regionEntropyOf_univ}
+    \leanok
+    \uses{def:von_neumann_entropy}
+    Let $\rho$ be a density matrix of a finite system of sites, with marginal
+    $\rho_R$ on a region $R$. For regions $A$ and $B$,
+    \begin{align}
+        I(A:B)=S(\rho_A)+S(\rho_B)-S(\rho_{A\cup B}).
+        \notag
+    \end{align}
+    It is symmetric in $A$ and $B$, and the entropy of the region of all sites
+    is $S(\rho)$.
+\end{definition}
+
+\begin{theorem}[Correlations are bounded by the mutual information]
+    \label{thm:state_mutual_information_correlation}
+    \lean{ManyBody.stateMutualInformation_nonneg,
+        ManyBody.norm_correlation_sq_le_stateMutualInformation}
+    \leanok
+    \uses{def:state_mutual_information}
+    Let $A$ and $B$ be disjoint regions. Then $I(A:B)\ge0$, and for all
+    operators $M_A$ on $A$ and $M_B$ on $B$, the connected correlation
+    $C=\tr(\rho M_AM_B)-\tr(\rho M_A)\tr(\rho M_B)$
+    satisfies~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        |C|^2\le2\|M_A\|^2\|M_B\|^2\,I(A:B).
+        \label{eq:thermal_correlation_mutual_information}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:bipartite_correlation_mutual_information,
+        thm:region_matrix_entropy_subadditivity}
+    Nonnegativity is subadditivity of the entropy. For the correlation, apply
+    Theorem~\ref{thm:bipartite_correlation_mutual_information} to
+    $\rho_{A\cup B}$, whose marginals are $\rho_A$ and $\rho_B$.
+\end{proof}
+
+\begin{theorem}[Area law from a correlation length]
+    \label{thm:mutual_information_correlation_length}
+    \lean{ManyBody.stateMutualInformation_union_le,
+        ManyBody.stateMutualInformation_le_four_mul_entropy,
+        ManyBody.regionEntropyOf_le_card_mul_log,
+        ManyBody.stateMutualInformation_le_card_mul_log}
+    \leanok
+    \uses{def:state_mutual_information}
+    Let $C$ be a region disjoint from $A$ and from $B$. Then
+    \begin{align}
+        I(A:B\cup C)\le I(A:B)+2S(\rho_C).
+        \label{eq:thermal_buffer}
+    \end{align}
+    Consequently, if removing the buffer $C$ leaves at most half of the mutual
+    information, $I(A:B)\le\frac12I(A:B\cup C)$,
+    then~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        I(A:B\cup C)\le4S(\rho_C)\le4|C|\log d,
+        \label{eq:thermal_correlation_length_area}
+    \end{align}
+    where $d$ bounds the dimension of every site of $C$. When $C$ is the set of
+    sites outside $A$ within distance $\xi$ of $A$, the number of sites of $C$
+    is at most $\xi$ times a multiple of the size of the boundary of $A$ on a
+    lattice.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:region_matrix_entropy_subadditivity, thm:ssa_unnormalized}
+    Subadditivity gives $S(\rho_{B\cup C})\le S(\rho_B)+S(\rho_C)$, and the
+    Araki--Lieb inequality gives
+    $S(\rho_{A\cup B})\le S(\rho_{A\cup B\cup C})+S(\rho_C)$. Adding them
+    gives~(\ref{eq:thermal_buffer}). The second statement follows by
+    rearranging, and $S(\rho_C)\le\log\dim\mathcal H_C$.
+\end{proof}
+
+\section{The area law for the mutual information}
+\label{sec:thermal_area_law}
+
+In this section $A$ and $B$ are complementary regions and
+$H=H_A+H_\partial+H_B$ is Hermitian, where $H_A$ acts on $A$, $H_B$ acts on
+$B$, and $H_\partial$ is arbitrary; $\rho$ is the thermal state of $H$ at the
+inverse temperature $\beta$, a real number.
+
+\begin{lemma}[The product of the marginals]
+    \label{lem:product_of_marginals}
+    \lean{ManyBody.productOfMarginals,
+        ManyBody.productOfMarginals_posSemidef,
+        ManyBody.trace_productOfMarginals,
+        ManyBody.trace_productOfMarginals_mul_left,
+        ManyBody.trace_productOfMarginals_mul_right}
+    \leanok
+    For a density matrix $\rho$, the matrix $\rho_A\otimes\rho_B$ is a density
+    matrix, and it gives the same expectation as $\rho$ to every operator
+    supported on $A$ and to every operator supported on $B$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The marginals of $\rho_A\otimes\rho_B$ are $\rho_A$ and $\rho_B$.
+\end{proof}
+
+\begin{theorem}[Thermal area law, exact form]
+    \label{thm:thermal_area_law_exact}
+    \lean{ManyBody.stateMutualInformation_gibbsState_add_relativeEntropy}
+    \leanok
+    \uses{def:state_mutual_information, lem:product_of_marginals,
+        def:quantum_relative_entropy}
+    \begin{align}
+        I(A:B)+D(\rho_A\otimes\rho_B\,\|\,\rho)
+        =\beta\,\tr\bigl(H_\partial(\rho_A\otimes\rho_B-\rho)\bigr).
+        \label{eq:thermal_area_law_exact}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:product_of_marginals}
+    Let $F(\sigma)=\beta\tr(\sigma H)-S(\sigma)$. For every density matrix
+    $\sigma$, $D(\sigma\,\|\,\rho)=F(\sigma)+\log\Tr e^{-\beta H}$, and
+    $F(\rho)=-\log\Tr e^{-\beta H}$. For $\sigma=\rho_A\otimes\rho_B$ the
+    entropy is $S(\rho_A)+S(\rho_B)$, so
+    $D(\sigma\,\|\,\rho)+I(A:B)=\beta\tr((\sigma-\rho)H)$. By
+    Lemma~\ref{lem:product_of_marginals} the terms $H_A$ and $H_B$ do not
+    contribute.
+\end{proof}
+
+\begin{theorem}[Thermal area law]
+    \label{thm:thermal_area_law}
+    \lean{ManyBody.stateMutualInformation_gibbsState_le,
+        ManyBody.stateMutualInformation_gibbsState_le_norm}
+    \leanok
+    \uses{def:state_mutual_information}
+    The mutual information in the thermal state
+    satisfies~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        I(A:B)\le\beta\,\tr\bigl(H_\partial(\rho_A\otimes\rho_B-\rho)\bigr)
+        \le2|\beta|\,\|H_\partial\|.
+        \label{eq:thermal_area_law}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_area_law_exact, thm:klein_inequality}
+    The relative entropy in~(\ref{eq:thermal_area_law_exact}) is nonnegative by
+    Klein's inequality, and the expectation of $H_\partial$ in a density matrix
+    is at most $\|H_\partial\|$ in absolute value.
+\end{proof}
+
+\begin{corollary}[Thermal area law for an interaction]
+    \label{cor:thermal_area_law_interaction}
+    \lean{ManyBody.Interaction.exists_hamiltonian_eq_add_crossing,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_sum_norm,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_card}
+    \leanok
+    \uses{def:state_mutual_information, def:sites_crossing_terms}
+    Let $H=\sum_{i\in I}h_i$ be Hermitian, with $h_i$ supported on a set $S_i$ of
+    sites, and let $\partial A$ be the set of the terms whose support meets both
+    $A$ and its complement. Then
+    \begin{align}
+        I(A:A^c)\le2|\beta|\sum_{i\in\partial A}\|h_i\|.
+        \notag
+    \end{align}
+    If $\|h_i\|\le J$ for every $i$, then
+    $I(A:A^c)\le2|\beta|J\,|\partial A|$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_area_law}
+    A term outside $\partial A$ is supported on $A$ or on its complement. Apply
+    Theorem~\ref{thm:thermal_area_law} with
+    $H_\partial=\sum_{i\in\partial A}h_i$.
+\end{proof}
