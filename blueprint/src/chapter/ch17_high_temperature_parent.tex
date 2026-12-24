@@ -1,0 +1,120 @@
+\chapter{Parent Hamiltonians of Gibbs states at high temperature}
+\label{chap:high_temperature_parent}
+
+Let $H=\sum_\lambda h_\lambda$ be a Hamiltonian with terms that need not
+commute, and let $P_\mu$ be projections on disjoint regions. The purified Gibbs
+state of $H$ is annihilated by the operators
+\begin{align}
+    G_\mu=e^{tH}P_\mu e^{-2tH}P_\mu e^{tH},\qquad t=\beta/2,
+    \label{eq:high_temperature_parent_term}
+\end{align}
+where $1-P_\mu$ are projections onto maximally entangled pairs. This chapter
+proves that at high temperature $\sum_\mu G_\mu$ is close to a sum of
+polynomially many terms on clusters of logarithmic size, and that it has the gap
+$1/2$. The source is the last section of the Supplemental Material
+of~\cite{Ge2016Rapid}. Throughout, $\|h_\lambda\|\le1$, $t\ge0$, and $\Delta$
+bounds the degrees of the overlap graph of the supports of all $h_\lambda$ and
+$P_\mu$.
+
+\begin{definition}[Möbius transform]
+    \label{def:high_temperature_mobius}
+    \lean{ClusterExpansion.mobius, ClusterExpansion.sum_powerset_mobius,
+        ClusterExpansion.mobius_sum_powerset}
+    \leanok
+    For a function $f$ of finite sets put
+    \begin{align}
+        \check f(\Omega)=\sum_{\Theta\subseteq\Omega}
+            (-1)^{|\Omega\setminus\Theta|}f(\Theta).
+        \label{eq:high_temperature_mobius}
+    \end{align}
+    Then $\sum_{\Theta\subseteq\Omega}\check f(\Theta)=f(\Omega)$, and
+    the Möbius transform of $\Omega\mapsto\sum_{\Theta\subseteq\Omega}g(\Theta)$
+    is $g$.
+\end{definition}
+
+\begin{lemma}[The cluster expansion]
+    \label{lem:high_temperature_clusters}
+    \lean{ManyBody.HighTemperature.sandwich,
+        ManyBody.HighTemperature.partialTerm,
+        ManyBody.HighTemperature.sum_mobius_partialTerm,
+        ManyBody.HighTemperature.mobius_partialTerm_eq_zero,
+        ManyBody.HighTemperature.norm_mobius_partialTerm_le,
+        ManyBody.HighTemperature.mobius_partialTerm_mem}
+    \leanok
+    \uses{def:high_temperature_mobius}
+    Let $f_\mu(\Omega)$ be~(\ref{eq:high_temperature_parent_term}) with $H$
+    replaced by $\sum_{\lambda\in\Omega}h_\lambda$. Then
+    $G_\mu=\sum_\Omega\check f_\mu(\Omega)$. The term $\check f_\mu(\Omega)$ is
+    supported on the supports of $P_\mu$ and of the $h_\lambda$ with
+    $\lambda\in\Omega$, it vanishes unless $\Omega\cup\{\mu\}$ is connected in the
+    overlap graph, and $\|\check f_\mu(\Omega)\|\le(e^{4t}-1)^{|\Omega|}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The expansion is Möbius inversion. If $\Omega\cup\{\mu\}$ is not connected,
+    the component without $\mu$ commutes with everything else and cancels
+    in~(\ref{eq:high_temperature_parent_term}), so the alternating sum vanishes.
+    Say that $\varphi$ majorizes $f$ if
+    $\|\check f(\Omega)\|\le\check\varphi(\Omega)$ for all $\Omega$. Majorants
+    multiply and pass to exponentials, so $f_\mu$ has the majorant
+    $e^{4t|\Omega|}$, whose Möbius transform is $(e^{4t}-1)^{|\Omega|}$.
+\end{proof}
+
+\begin{theorem}[Local approximation]
+    \label{thm:high_temperature_local}
+    \lean{ManyBody.HighTemperature.card_connected_cluster_le,
+        ManyBody.HighTemperature.norm_parentTerm_sub_truncatedTerm_le,
+        ManyBody.HighTemperature.norm_parentHamiltonian_le,
+        ManyBody.HighTemperature.exists_log_local_approximation}
+    \leanok
+    \uses{lem:high_temperature_clusters}
+    Put $y=\Delta^2(e^{4t}-1)$ and suppose $y<1$. The clusters with at least $r$
+    terms contribute at most $y^r/(1-y)$ to $G_\mu$, and for $N$ projections
+    $\|\sum_\mu G_\mu\|\le N/(1-y)$. If $y\le1/2$, then for every $a$ there is a
+    sum of at most $CN^p$ terms, each on the supports of one $P_\mu$ and at most
+    $(a+1)\lceil\log_2N\rceil$ of the $h_\lambda$, within $N^{-a}$ of
+    $\sum_\mu G_\mu$, where $C$ and $p$ depend only on $\Delta$ and $a$. This is
+    Theorem \texttt{thm:clusterLogLocal} of the Supplemental Material
+    of~\cite{Ge2016Rapid}, except for the statement on the time needed to
+    compute the terms.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    At most $\Delta^{2m}$ sets $\Omega$ of $m$ terms are connected together with
+    $\mu$. Lemma~\ref{lem:high_temperature_clusters} and a geometric series give
+    the first two claims, and $r=O(\log N)$ gives the third.
+\end{proof}
+
+\begin{theorem}[Gap at high temperature]
+    \label{thm:high_temperature_gap}
+    \lean{ManyBody.HighTemperature.parentHamiltonian,
+        ManyBody.HighTemperature.anticommutator_lower_bound,
+        ManyBody.HighTemperature.exists_isGapped_parentHamiltonian,
+        ManyBody.isGapped_zero_of_smul_le_mul_self}
+    \leanok
+    For every $\Delta$ there is $t_0>0$ such that for $0\le t\le t_0$ the operator
+    $\sum_\mu G_\mu$ has the gap $1/2$ above its kernel, for Hermitian terms
+    $h_\lambda$ of norm at most $1$ and projections $P_\mu$ on disjoint regions
+    with a common zero vector. This is Theorem \texttt{thm:gap} of the
+    Supplemental Material of~\cite{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:high_temperature_local}
+    It suffices to show $(\sum G_\mu)^2\ge\frac12\sum G_\mu$. The kernels of
+    $\sum_{\mu\in s}G_\mu$ and $\sum_{\mu\in s}P_\mu$ have the same dimension and
+    the operators are close, so for $|s|\le2$ the nonzero eigenvalues of the
+    former are at least $1-|s|/4$. For $\mu\ne\nu$ at distance at least $2m$ the
+    terms truncated at $m$ commute; shifted by the truncation error they are
+    positive, so the anticommutator satisfies
+    \begin{align}
+        G_\mu G_\nu+G_\nu G_\mu\ge-60y^m(G_\mu+G_\nu).
+        \label{eq:high_temperature_anticommutator}
+    \end{align}
+    For small $y$ the sum of the right sides over all pairs is at least
+    $-\frac14\sum_\mu G_\mu$, since the number of $\nu$ at a given distance from
+    $\mu$ grows at most exponentially.
+\end{proof}

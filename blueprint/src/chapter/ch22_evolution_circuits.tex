@@ -1,0 +1,128 @@
+\chapter{Circuits for smooth local evolutions}
+\label{chap:evolution_circuits}
+
+This chapter constructs circuits of one- and two-site gates for the solutions of
+$x'=-i\tau H(s)x$, $0\le s\le1$, when $H(s)$ is a sum of constant terms on small
+regions and one smooth term on a small region. The method is that of Berry,
+Childs, Cleve, Kothari and Somma \cite{Berry2014Simulating}, which
+\cite{Ge2016Rapid} cites for its gate counts; no oracle is assumed, and the count
+includes the gates for every operation on the registers.
+
+\begin{lemma}[Dilation of a word of contractions]
+    \label{lem:evolution_word_dilation}
+    \lean{QuantumCircuit.IsMatrixUnits, QuantumCircuit.dilationWord,
+        QuantumCircuit.corner_dilationWord}
+    \leanok
+    Let $f_{ab}$ be matrix units that commute with contractions
+    $C_1,\dots,C_k$. Let $W_i$ be the unitary that acts as the Halmos dilation
+    of $C_i$ in the slots $0$ and $i$ of the register. Then
+    $f_{00}W_1\cdots W_kf_{00}=f_{00}C_1\cdots C_k$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    By induction on $k$: a component that leaves the slot $0$ in step $i$ stays
+    in the slot $i$.
+\end{proof}
+
+\begin{lemma}[The power series of a propagator as a word]
+    \label{lem:evolution_series_word}
+    \lean{QuantumCircuit.unipotentWord, QuantumCircuit.seriesWord,
+        QuantumCircuit.corner_seriesWord,
+        QuantumCircuit.corner_dilationWord_normalizedWord,
+        PowerSeriesPropagator.norm_partialSum_apply_sub_le}
+    \leanok
+    \uses{lem:evolution_word_dilation}
+    Let $Y_P(h)=\sum_{n\le P}h^nY_n$ be the truncated power series of the
+    propagator of $\sum_jt^jA_j$ with $A_j=\sum_\ell a_{j\ell}$, so that
+    $(n+1)Y_{n+1}=\sum_{j\le n}A_jY_{n-j}$. On a register with $P+1$ slots there
+    is a word of factors $1+e_{pq}x$ with $p\ne q$, each $x$ a multiple of the
+    identity or of one $a_{j\ell}$, whose corner at the slot $0$ is $Y_P(h)$. The
+    factors divided by $1+\|x\|$ are contractions, and if the product of the
+    normalizations is at most $2$, the dilation of the word has the corner
+    $\frac12Y_P(h)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The factors with second slot $k+1$ compute the coefficient of order $k+1$
+    from the earlier ones by the recursion. One more contraction, a multiple of
+    the identity, adjusts the total normalization to $2$, and
+    Lemma~\ref{lem:evolution_word_dilation} applies.
+\end{proof}
+
+\begin{lemma}[One round of amplification]
+    \label{lem:evolution_amplification}
+    \lean{QuantumCircuit.amplify, QuantumCircuit.norm_amplify_mul_sub_le,
+        QuantumCircuit.norm_amplify_mul_sub_le_four_mul}
+    \leanok
+    Let $\Pi$ be a projection, $W$ a unitary with
+    $\Pi W\Pi=\frac12\Pi Y$, where $Y$ commutes with $\Pi$, and $R=1-2\Pi$. For
+    $S=-WRW^*RW$ and every $U$,
+    $\|S\Pi-U\Pi\|\le\|Y-U\|+\|1-Y^*Y\|$. If $U$ is unitary, $\|Y\|\le2$ and
+    $\|Y-U\|\le\eta$, this is at most $4\eta$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Expanding both factors $R=1-2\Pi$ gives $S\Pi=Y\Pi+W(1-Y^*Y)\Pi$.
+\end{proof}
+
+\begin{theorem}[Circuit for a smooth evolution]
+    \label{thm:evolution_circuit}
+    \lean{QuantumCircuit.exists_segment_circuit,
+        QuantumCircuit.exists_evolution_circuit}
+    \leanok
+    Let $H(s)=\sum_{\ell\in L}g_\ell+v(s)$ be Hermitian, with $g_\ell$ on a region
+    $D_\ell$ and $v$ on a region $D_0$, and let
+    $\|v^{(k)}(s)\|\le Bk!\gamma^k$ for $k\le P$, where $P\ge1$. Let $E$ and $F$ be two registers
+    with at least $P+1$ and $P+P^2(|L|+1)+2$ basis states, and let $K$ bound the
+    number of two-site gates of a unitary on $E\cup F$ and one of the regions
+    $D_\ell$, $D_0$. Put $a\ge\tau(B+\sum_\ell\|g_\ell\|)$ and let the integer
+    $M\ge1$ satisfy $M\ge4\gamma$ and $M\ge16Pa$. There is a circuit with at most
+    $M\big(3(P+P^2(|L|+1)+1)+2\big)K$ two-site gates which maps $x(0)$ to $x(1)$
+    up to $4a(2+P(P+1))2^{-P}\|x(0)\|$ for every solution $x$ with both registers
+    in their initial states.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:evolution_series_word, lem:evolution_amplification}
+    Divide $[0,1]$ into $M$ steps. On each step replace $v$ by its Taylor
+    polynomial of degree less than $P$. The truncated power series is within
+    $O(2^{-P})$ of the propagator, and Lemmas~\ref{lem:evolution_series_word}
+    and~\ref{lem:evolution_amplification} give a unitary close to it. This
+    unitary is a product of factors on the registers and one of the regions,
+    each compiled exactly into at most $K$ gates. The errors of the steps add up
+    to the stated bound, which does not depend on $M$.
+\end{proof}
+
+\begin{theorem}[Polylogarithmic cost]
+    \label{thm:evolution_polylog}
+    \lean{QuantumCircuit.unitaryGateCount_union_le,
+        QuantumCircuit.exists_polylog_evolution_circuit}
+    \leanok
+    Let $\tau(\ell)$ and $m(\ell)$ grow at most polynomially in $\ell$ and fix
+    $t,B,c,\alpha,\sigma,d$. There are functions $p_1,p_2,K$ of polynomial growth
+    such that the following holds for $\ell\ge1$. Let
+    $H(s)=\sum_{i=1}^{m}g_i+v(s)$ be Hermitian with $m\le m(\ell)$ terms on at
+    most $\sigma$ sites of dimension at most $d$, $\|g_i\|\le t$, and $v$ on at
+    most $\sigma$ sites with
+    $\|v^{(k)}(s)\|\le Bc^k(k!)^{1+\alpha}/(k+1)^2$ for $k\ge0$. With
+    $p_1(\ell)+p_2(\ell)$ ancilla qubits, a circuit with at most $K(\ell)$
+    two-site gates carries $x(0)$ to $x(1)$ for the solutions of
+    $x'=-i\tau(\ell)Hx$ with the ancillas in their initial state, up to
+    $e^{-\ell}\|x(0)\|$. This is the statement of~\cite{Ge2016Rapid} that one
+    localized evolution is simulated by a polylogarithmic number of gates.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:evolution_circuit}
+    For $k\le P$ the Gevrey bound gives
+    $(k!)^{1+\alpha}\le k!\,P^{\alpha k}$, so Theorem~\ref{thm:evolution_circuit}
+    applies with $\gamma=cP^\alpha$. A suitable $P=P(\ell)$ of polynomial growth
+    makes the error at most $e^{-\ell}$. The registers then have dimension
+    polynomial in $\ell$, and the synthesis bound for a unitary on boundedly many
+    sites and logarithmically many qubits is polynomial in $\ell$.
+\end{proof}
