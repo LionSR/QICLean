@@ -744,6 +744,42 @@ kernel, either from the quadratic form or from the norm.
     Summing over $i$ permutes the terms.
 \end{proof}
 
+\begin{theorem}[A symmetric local operator for symmetric Hamiltonians]
+    \label{thm:hamiltonians_symmetric_representative}
+    \lean{ManyBody.piKronecker_mul_placeAlong,
+        ManyBody.Interaction.hamiltonian_translationInvariant_add,
+        ManyBody.Interaction.hamiltonian_translationInvariant_conjTranspose,
+        ManyBody.Interaction.piKronecker_mul_translationInvariant_term,
+        ManyBody.Interaction.hamiltonian_translationInvariant_piKronecker_conj,
+        ManyBody.Interaction.exists_symmetric_representative}
+    \leanok
+    \uses{def:hamiltonians_translation_invariant}
+    Let $H_N(h)$ be the Hamiltonian on the ring of $N$ sites of the translation-invariant
+    interaction of an operator $h$ on $k$ sites. There is a linear map $S$ on the operators
+    on $k$ sites such that, for every $h$,
+    \begin{enumerate}
+        \item $H_N(S(h))=H_N(h)$ for all $N\ge1$;
+        \item $S(h)$ is Hermitian if $h$ is;
+        \item if $u$ is a unitary on one site and $[H_N(h),u^{\otimes N}]=0$ for all
+              $N\ge1$, then $[S(h),u^{\otimes k}]=0$.
+    \end{enumerate}
+    The commutation of the Hamiltonians, which is the symmetry condition
+    of~\cite{Schuch2011Phases}, does not imply that $h$ commutes with $u^{\otimes k}$: the
+    operator $x\otimes\mathbf 1-\mathbf 1\otimes x$ has $H_N=0$ for all $N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:sites_place_along}
+    Let $V$ be the subspace of the operators $v$ on $k$ sites with $H_N(v)=0$ for all $N$,
+    and let $S$ be the orthogonal projection onto $V^\perp$ for the inner product
+    $\operatorname{tr}(x^*y)$. Then $S(h)-h\in V$, which is the first claim. Placement along
+    a window gives $H_N(h^*)=H_N(h)^*$ and
+    $H_N(u^{\otimes k}hu^{*\otimes k})=u^{\otimes N}H_N(h)u^{*\otimes N}$, so $V$ and
+    $V^\perp$ are invariant under the adjoint and under conjugation by $u^{\otimes k}$ for
+    every unitary $u$. If $h$ is Hermitian, $S(h)^*-S(h)$ lies in $V$ and in $V^\perp$, so it
+    vanishes. In the third claim, $u^{\otimes k}hu^{*\otimes k}-h\in V$, and hence
+    $u^{\otimes k}S(h)u^{*\otimes k}-S(h)$ lies in $V$ and in $V^\perp$ and vanishes.
+\end{proof}
+
 \begin{definition}[Translates on the open chain]
     \label{def:hamiltonians_chain_translates}
     \lean{ManyBody.Interaction.chainTranslates,
