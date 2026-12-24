@@ -309,55 +309,6 @@ end SmoothMollification
 
 section HansenSplitting
 
-private theorem isOperatorConvexOn_comp_add_const {I J : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
-    (hf : IsOperatorConvexOn J f) (hshift : ∀ x ∈ I, x + c ∈ J) :
-    IsOperatorConvexOn I (fun x ↦ f (x + c)) := by
-  intro m A B hA hB hspecA hspecB t ht
-  have hAc : (A + (c : ℂ) • 1).IsHermitian := hA.add (isHermitian_one.smul (Complex.conj_ofReal c))
-  have hBc : (B + (c : ℂ) • 1).IsHermitian := hB.add (isHermitian_one.smul (Complex.conj_ofReal c))
-  have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcomb : t • (A + (c : ℂ) • 1) + (1 - t) • (B + (c : ℂ) • 1) =
-      (t • A + (1 - t) • B) + (c : ℂ) • 1 := by
-    ext i j; simp [Complex.real_smul]; ring
-  rw [cfc_comp_add_const hAB_herm, cfc_comp_add_const hA, cfc_comp_add_const hB, ← hcomb]
-  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hspecA hshift)
-    (spectrum_add_smul_one_subset hspecB hshift) t ht
-
-private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
-    (hf : IsOperatorConvexOn I f) (c : ℝ) : IsOperatorConvexOn I (fun x ↦ f x + c) := by
-  intro m A B hA hB hspecA hspecB t ht
-  have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hrew : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
-      cfc (fun x ↦ f x + c) M = cfc f M + algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
-    intro M hM
-    rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
-    have hconst : algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c =
-        (hM.eigenvectorUnitary : Matrix (Fin m) (Fin m) ℂ) * diagonal (fun _ ↦ (c : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin m) (Fin m) ℂ) := by
-      have hd : diagonal (fun _ : Fin m ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [hd, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-        Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.property, Algebra.algebraMap_eq_smul_one]
-      ext i j; simp [Complex.real_smul]
-    rw [hconst, ← Matrix.add_mul, ← Matrix.mul_add]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hrew _ hAB_herm, hrew A hA, hrew B hB, smul_add, smul_add]
-  have h1 : t • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c +
-      (1 - t) • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c =
-      algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
-    rw [← add_smul, add_sub_cancel, one_smul]
-  have hrhs : t • cfc f A + t • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c +
-      ((1 - t) • cfc f B + (1 - t) • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c) =
-      (t • cfc f A + (1 - t) • cfc f B) + algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
-    conv_rhs => rw [← h1]
-    abel
-  rw [hrhs]
-  have h0 := hf m A B hA hB hspecA hspecB t ht
-  rw [Matrix.le_iff] at h0 ⊢
-  simpa [add_sub_add_right_eq_sub] using h0
-
 private theorem deriv_neg_dualOpMon_add_one {f : ℝ → ℝ}
     (hf_smooth : ContDiff ℝ ∞ f) (hf1 : f 1 = 1) :
     deriv (fun s : ℝ ↦ -dualOpMon f (s + 1) + 1) 0 = deriv f 1 - 1 := by
@@ -397,11 +348,11 @@ private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ →
     IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - dividedDiff f t 1) := by
   let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
   have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
-    have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
+    have h1 := hf_mon.isOperatorConvexOn_neg_Ioi.comp_add_const
       (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
         have hs' : -1 - ε < s := hs
         change -ε < s + 1; linarith
-    exact isOperatorConvexOn_add_const h1 1
+    exact h1.add_const 1
   have hφ_smooth : ContDiffOn ℝ 5 φ (Set.Ioi (-1 - ε)) :=
     (((hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp
       (contDiff_id.add contDiff_const)).neg.add contDiff_const).contDiffOn
@@ -460,11 +411,11 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
       hfStar_mon.isOperatorConvexOn_neg.subset Set.Ioi_subset_Ici_self
     let ψ : ℝ → ℝ := fun s ↦ -fStar (s + 1) + 1
     have hψ_conv : IsOperatorConvexOn (Set.Ioi (-1 : ℝ)) ψ := by
-      have h1 := isOperatorConvexOn_comp_add_const hfStar_conv (I := Set.Ioi (-1 : ℝ)) (c := 1)
+      have h1 := hfStar_conv.comp_add_const (I := Set.Ioi (-1 : ℝ)) (c := 1)
         fun s hs ↦ by
           have hs' : -1 < s := hs
           change 0 < s + 1; linarith
-      exact isOperatorConvexOn_add_const h1 1
+      exact h1.add_const 1
     have hψ_smooth : ContDiffOn ℝ 5 ψ (Set.Ioi (-1 : ℝ)) := by
       have hEq : Set.EqOn ψ (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) (Set.Ioi (-1 : ℝ)) := by
         intro s hs

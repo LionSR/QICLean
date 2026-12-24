@@ -109,127 +109,6 @@ private theorem abs_opConvexKernel_le {x s : ℝ} (hx : 0 ≤ x) (hs : 0 ≤ s) 
       mul_le_mul_of_nonneg_left habs hxpos.le
     nlinarith only [hx, hs, hmul]
 
-private theorem isOperatorConvexOn_const_mul {I : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
-    (hf : IsOperatorConvexOn I f) (hc : 0 ≤ c) :
-    IsOperatorConvexOn I (fun x ↦ c * f x) := by
-  intro d A B hA hB hspA hspB t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x ↦ c * f x) M = c • cfc f M := fun M hM ↦ by
-    rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
-    have hdiag : diagonal (fun i : Fin d ↦ ((c * f (hM.eigenvalues i) : ℝ) : ℂ)) =
-        c • diagonal (fun i : Fin d ↦ ((f (hM.eigenvalues i) : ℝ) : ℂ)) := by
-      ext i j; by_cases hij : i = j <;> simp [hij, Complex.real_smul]
-    rw [hdiag, Matrix.mul_smul, Matrix.smul_mul]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB, smul_comm t c, smul_comm (1 - t) c, ← smul_add]
-  have h0 := hf d A B hA hB hspA hspB t ht
-  rw [Matrix.le_iff] at h0 ⊢
-  simpa [smul_sub] using h0.smul hc
-
-private theorem isOperatorConvexOn_add {I : Set ℝ} {f g : ℝ → ℝ}
-    (hf : IsOperatorConvexOn I f) (hg : IsOperatorConvexOn I g) :
-    IsOperatorConvexOn I (fun x ↦ f x + g x) := by
-  intro d A B hA hB hspA hspB t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x ↦ f x + g x) M = cfc f M + cfc g M := fun M hM ↦ by
-    rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
-    have hdiag :
-        diagonal (fun i : Fin d ↦ ((f (hM.eigenvalues i) + g (hM.eigenvalues i) : ℝ) : ℂ)) =
-        diagonal (fun i : Fin d ↦ ((f (hM.eigenvalues i) : ℝ) : ℂ)) +
-          diagonal (fun i : Fin d ↦ ((g (hM.eigenvalues i) : ℝ) : ℂ)) := by
-      ext i j; by_cases hij : i = j <;> simp [hij]
-    rw [hdiag, Matrix.mul_add, Matrix.add_mul]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB]
-  have h1 := hf d A B hA hB hspA hspB t ht
-  have h2 := hg d A B hA hB hspA hspB t ht
-  rw [Matrix.le_iff] at h1 h2 ⊢
-  have hrew : t • (cfc f A + cfc g A) + (1 - t) • (cfc f B + cfc g B) -
-      (cfc f (t • A + (1 - t) • B) + cfc g (t • A + (1 - t) • B)) =
-      (t • cfc f A + (1 - t) • cfc f B - cfc f (t • A + (1 - t) • B)) +
-      (t • cfc g A + (1 - t) • cfc g B - cfc g (t • A + (1 - t) • B)) := by
-    simp only [smul_add]; abel
-  rw [hrew]
-  exact h1.add h2
-
-private theorem isOperatorConvexOn_affine (I : Set ℝ) (a b : ℝ) :
-    IsOperatorConvexOn I (fun x ↦ a + b * x) := by
-  intro d A B hA hB _ _ t _
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x ↦ a + b * x) M = (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) + b • M := by
-    intro M hM
-    rw [hM.cfc_eq, hM.cfc_form]
-    have hU : (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_mul_star_self hM.eigenvectorUnitary
-    have h1 : (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) =
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) * diagonal (fun _ ↦ (a : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      have hda : diagonal (fun _ : Fin d ↦ (a : ℂ)) = (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [hda, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hU]
-    have h2 : b • M = (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        diagonal (fun i : Fin d ↦ ((b * hM.eigenvalues i : ℝ) : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      conv_lhs => rw [hM.spectral_theorem]
-      simp only [Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
-      rw [← Matrix.mul_smul, ← Matrix.smul_mul]
-      congr 2
-      ext i j; by_cases hij : i = j <;> simp [hij, Complex.real_smul]
-    rw [h1, h2]
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_add, ← Matrix.add_mul]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB]
-  have heq : (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) + b • (t • A + (1 - t) • B) =
-      t • ((a : ℂ) • 1 + b • A) + (1 - t) • ((a : ℂ) • 1 + b • B) := by
-    ext i j; simp [Complex.real_smul]; ring
-  rw [heq]
-
-private theorem isOperatorConvexOn_sq (I : Set ℝ) :
-    IsOperatorConvexOn I (fun x : ℝ ↦ x ^ 2) := by
-  intro d A B hA hB _ _ t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x : ℝ ↦ x ^ 2) M = M * M := fun M hM ↦ by
-    rw [hM.cfc_eq, hM.cfc_form]
-    conv_rhs => rw [hM.spectral_theorem]
-    simp only [Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
-    have hU' : star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_star_mul_self hM.eigenvectorUnitary
-    have hmid : diagonal (RCLike.ofReal ∘ hM.eigenvalues) *
-        (star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-          ((hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            (diagonal (RCLike.ofReal ∘ hM.eigenvalues) *
-              star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)))) =
-        diagonal (fun i : Fin d ↦ ((hM.eigenvalues i ^ 2 : ℝ) : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      rw [← Matrix.mul_assoc (star _), hU', Matrix.one_mul, ← Matrix.mul_assoc,
-        diagonal_mul_diagonal]
-      congr 1; ext i j; by_cases hij : i = j <;> simp [hij, sq]
-    rw [hmid]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB, Matrix.le_iff]
-  have hdiff : t • (A * A) + (1 - t) • (B * B) -
-      (t • A + (1 - t) • B) * (t • A + (1 - t) • B) =
-      (t * (1 - t)) • ((A - B)ᴴ * (A - B)) := by
-    have hAB_sub : (A - B)ᴴ = A - B := by
-      rw [conjTranspose_sub, hA.eq, hB.eq]
-    rw [hAB_sub]
-    ext i j
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply,
-      Complex.real_smul, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    push_cast; ring
-  rw [hdiff]
-  exact (Matrix.posSemidef_conjTranspose_mul_self (A - B)).smul
-    (mul_nonneg ht.1 (sub_nonneg.mpr ht.2))
-
 private theorem isOperatorConvexOn_Ici_congr {f g : ℝ → ℝ}
     (hf : IsOperatorConvexOn (Set.Ici (0 : ℝ)) f) (hfg : Set.EqOn f g (Set.Ici (0 : ℝ))) :
     IsOperatorConvexOn (Set.Ici (0 : ℝ)) g := by
@@ -262,8 +141,8 @@ private theorem isOperatorConvexOn_opConvexKernel {s : ℝ} (hs : 0 ≤ s) :
       exact isOperatorConvexOn_Ici_congr hmon fun x _ ↦ by ring
     have hcomb : IsOperatorConvexOn (Set.Ici (0 : ℝ))
         (fun x ↦ (-(1 + s ^ 2) + s * x) + (s * (1 + s ^ 2)) * (x + s)⁻¹) :=
-      isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-(1 + s ^ 2)) s)
-        (isOperatorConvexOn_const_mul hinv (by positivity))
+      IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-(1 + s ^ 2)) s)
+        (IsOperatorConvexOn.const_mul hinv (by positivity))
     refine isOperatorConvexOn_Ici_congr hcomb fun x hx ↦ ?_
     rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
     · simp only [opConvexKernel, ↓reduceIte, mul_zero, add_zero, zero_add]
@@ -317,7 +196,7 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
   let f₀ : ℝ → ℝ := fun x ↦ f x - f 0
   have hf₀ : IsOperatorConvexOn (Set.Ici (0 : ℝ)) f₀ :=
     isOperatorConvexOn_Ici_congr
-      (isOperatorConvexOn_add hf (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-f 0) 0))
+      (hf.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-f 0) 0))
       fun x _ ↦ by dsimp [f₀]; ring
   intro d A B hA hB hspA hspB hAB
   have hA_pd : A.PosDef := hA.posDef_iff_eigenvalues_pos.mpr fun i ↦
@@ -543,9 +422,9 @@ theorem isOperatorConvexOn_Ici_iff_integral_representation (f : ℝ → ℝ) :
       exact isOperatorConvexOn_setIntegral measurableSet_Ici hK_int hK_meas
         fun s hs ↦ isOperatorConvexOn_opConvexKernel hs
     have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
-      isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
-        (isOperatorConvexOn_const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
-    exact isOperatorConvexOn_Ici_congr (isOperatorConvexOn_add hpoly hInt_conv)
+      IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
+        (IsOperatorConvexOn.const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
+    exact isOperatorConvexOn_Ici_congr (hpoly.add hInt_conv)
       fun x hx ↦ (hrep x hx).symm
 
 /-- **Endpoint continuity criterion:** In the integral representation of an operator-convex
@@ -646,9 +525,9 @@ theorem isOperatorConvexOn_of_wolf_eq518 {f : ℝ → ℝ} {a b c : ℝ} {μ : M
       have hmon := (isOperatorMonotoneOn_neg_inv_add (I := Set.Ici (0 : ℝ)) (c := y)
         fun x hx ↦ by have : 0 ≤ x := hx; linarith).isOperatorConvexOn_neg
       exact isOperatorConvexOn_Ici_congr hmon fun x _ ↦ by ring
-    have hcomb := isOperatorConvexOn_add
+    have hcomb := IsOperatorConvexOn.add
       (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-(y ^ 2)) y)
-      (isOperatorConvexOn_const_mul hinv (by positivity : (0 : ℝ) ≤ y ^ 3))
+      (IsOperatorConvexOn.const_mul hinv (by positivity : (0 : ℝ) ≤ y ^ 3))
     refine isOperatorConvexOn_Ici_congr hcomb fun x hx ↦ ?_
     have hden : x + y ≠ 0 := by have : 0 ≤ x := hx; linarith
     dsimp [K]
@@ -671,9 +550,9 @@ theorem isOperatorConvexOn_of_wolf_eq518 {f : ℝ → ℝ} {a b c : ℝ} {μ : M
       (fun x ↦ ∫ y in Set.Ioi (0 : ℝ), K y x ∂μ) :=
     isOperatorConvexOn_setIntegral measurableSet_Ioi hK_int hK_meas hK_conv
   have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
-    isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
-      (isOperatorConvexOn_const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
-  exact isOperatorConvexOn_Ici_congr (isOperatorConvexOn_add hpoly hInt_conv)
+    IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
+      (IsOperatorConvexOn.const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
+  exact isOperatorConvexOn_Ici_congr (hpoly.add hInt_conv)
     fun x hx ↦ (hrep x hx).symm
 
 /-- **Counterexample refuting the printed finite-measure necessity in Wolf, Theorem 5.8,

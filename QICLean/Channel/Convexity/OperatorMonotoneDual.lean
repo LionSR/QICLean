@@ -54,32 +54,24 @@ namespace Matrix
 section ClosureProps
 
 private theorem cfc_add_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) (f g : ℝ → ℝ) :
-    cfc (fun x ↦ f x + g x) A = cfc f A + cfc g A := by
-  rw [hA.cfc_eq, hA.cfc_form, hA.cfc_eq, hA.cfc_form, hA.cfc_eq, hA.cfc_form,
-    ← Matrix.add_mul, ← Matrix.mul_add]
-  congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
+    {A : Matrix n n ℂ} (_hA : A.IsHermitian) (f g : ℝ → ℝ) :
+    cfc (fun x ↦ f x + g x) A = cfc f A + cfc g A :=
+  cfc_add (a := A) f g (A.finite_real_spectrum.continuousOn _)
+    (A.finite_real_spectrum.continuousOn _)
 
 private theorem cfc_const_mul_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) (c : ℝ) (f : ℝ → ℝ) :
-    cfc (fun x ↦ c * f x) A = c • cfc f A := by
-  rw [hA.cfc_eq, hA.cfc_form, hA.cfc_eq, hA.cfc_form, ← Matrix.smul_mul, ← Matrix.mul_smul]
-  congr 2; ext i j; by_cases hij : i = j <;> simp [hij, Complex.real_smul]
+    {A : Matrix n n ℂ} (_hA : A.IsHermitian) (c : ℝ) (f : ℝ → ℝ) :
+    cfc (fun x ↦ c * f x) A = c • cfc f A :=
+  cfc_const_mul c f A (A.finite_real_spectrum.continuousOn _)
 
 private theorem cfc_const_eq {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) (c : ℝ) :
-    cfc (fun _ ↦ c) A = algebraMap ℝ (Matrix n n ℂ) c := by
-  rw [hA.cfc_eq, hA.cfc_form]
-  have hdiag : diagonal (fun _ : n ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix n n ℂ) := by
-    ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hdiag, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-    Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.property, Algebra.algebraMap_eq_smul_one]
-  ext i j; simp [Complex.real_smul]
+    cfc (fun _ ↦ c) A = algebraMap ℝ (Matrix n n ℂ) c :=
+  cfc_const c A hA.isSelfAdjoint
 
 private theorem cfc_id_eq {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.IsHermitian) : cfc (id : ℝ → ℝ) A = A := by
-  rw [hA.cfc_eq, hA.cfc_form]
-  exact hA.spectral_form.symm
+    {A : Matrix n n ℂ} (hA : A.IsHermitian) : cfc (id : ℝ → ℝ) A = A :=
+  cfc_id ℝ A hA.isSelfAdjoint
 
 /-- Pointwise convergence on `I` implies convergence of `cfc` on every Hermitian matrix with
 spectrum in `I`. -/
@@ -183,23 +175,8 @@ theorem IsOperatorMonotoneOn.congr {I : Set ℝ} {f g : ℝ → ℝ}
 theorem cfc_comp_add_const {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) (f : ℝ → ℝ) (c : ℝ) :
     cfc (fun x ↦ f (x + c)) A = cfc f (A + (c : ℂ) • 1) := by
-  let U : Matrix n n ℂ := hA.eigenvectorUnitary
-  have hU_mul : U * star U = 1 := Unitary.coe_mul_star_self hA.eigenvectorUnitary
-  have hAc_diag : A + (c : ℂ) • 1 =
-      U * diagonal (fun i ↦ ((hA.eigenvalues i + c : ℝ) : ℂ)) * star U := by
-    conv_lhs => rw [hA.spectral_form]
-    have h1 : (c : ℂ) • (1 : Matrix n n ℂ) = U * diagonal (fun _ ↦ (c : ℂ)) * star U := by
-      have : diagonal (fun _ : n ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix n n ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [this, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hU_mul]
-    rw [h1, ← Matrix.add_mul, ← Matrix.mul_add]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  have hD_herm : (diagonal (fun i ↦ ((hA.eigenvalues i + c : ℝ) : ℂ))).IsHermitian :=
-    isHermitian_diagonal_ofReal (fun i ↦ hA.eigenvalues i + c)
-  have hcfc_rhs : cfc f (A + (c : ℂ) • 1) =
-      U * diagonal (fun i ↦ (f (hA.eigenvalues i + c) : ℂ)) * star U := by
-    rw [hAc_diag, cfc_conj_unitary hD_herm f hA.eigenvectorUnitary, cfc_diagonal_real]
-  rw [hA.cfc_eq, hA.cfc_form, hcfc_rhs]
+  simpa only [Complex.ofReal_neg, neg_smul, sub_neg_eq_add] using
+    (hA.cfc_sub_smul_one f (-c)).symm
 
 /-- Adding a real scalar shifts the spectrum of a matrix by that scalar. -/
 theorem spectrum_add_smul_one_subset {n : Type*} [Fintype n] [DecidableEq n]
@@ -261,6 +238,80 @@ theorem isOperatorMonotoneOn_id (I : Set ℝ) : IsOperatorMonotoneOn I id := by
   intro m A B hA hB _ _ hAB
   rw [cfc_id_eq hA, cfc_id_eq hB]
   exact hAB
+
+/-- Nonnegative scalar multiplication preserves operator convexity. -/
+theorem IsOperatorConvexOn.const_mul {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOperatorConvexOn I f)
+    {c : ℝ} (hc : 0 ≤ c) : IsOperatorConvexOn I (fun x ↦ c * f x) := by
+  intro m A B hA hB hspecA hspecB t ht
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
+  rw [cfc_const_mul_eq hAB, cfc_const_mul_eq hA, cfc_const_mul_eq hB, smul_comm t c,
+    smul_comm (1 - t) c, ← smul_add]
+  exact smul_le_smul_of_nonneg_left (hf m A B hA hB hspecA hspecB t ht) hc
+
+/-- Sum of two operator-convex functions is operator convex. -/
+theorem IsOperatorConvexOn.add {I : Set ℝ} {f g : ℝ → ℝ}
+    (hf : IsOperatorConvexOn I f) (hg : IsOperatorConvexOn I g) :
+    IsOperatorConvexOn I (fun x ↦ f x + g x) := by
+  intro m A B hA hB hspecA hspecB t ht
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
+  rw [cfc_add_eq hAB, cfc_add_eq hA, cfc_add_eq hB, smul_add, smul_add, add_add_add_comm]
+  exact add_le_add (hf m A B hA hB hspecA hspecB t ht) (hg m A B hA hB hspecA hspecB t ht)
+
+/-- Affine functions are operator convex on any set. -/
+theorem isOperatorConvexOn_affine (I : Set ℝ) (a b : ℝ) :
+    IsOperatorConvexOn I (fun x ↦ a + b * x) := by
+  intro m A B hA hB _ _ t _
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
+  have hcfc : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
+      cfc (fun x ↦ a + b * x) M = algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) a + b • M :=
+    fun M hM ↦ by
+      rw [cfc_const_add a (fun x ↦ b * x) M (M.finite_real_spectrum.continuousOn _)
+        hM.isSelfAdjoint, cfc_const_mul_id b M hM.isSelfAdjoint]
+  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB, Algebra.algebraMap_eq_smul_one]
+  exact le_of_eq (by module)
+
+/-- Adding a constant preserves operator convexity. -/
+theorem IsOperatorConvexOn.add_const {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : IsOperatorConvexOn I f) (c : ℝ) : IsOperatorConvexOn I (fun x ↦ f x + c) := by
+  simpa only [zero_mul, add_zero] using hf.add (isOperatorConvexOn_affine I c 0)
+
+/-- The square is operator convex on any set. -/
+theorem isOperatorConvexOn_sq (I : Set ℝ) : IsOperatorConvexOn I (fun x : ℝ ↦ x ^ 2) := by
+  intro m A B hA hB _ _ t ht
+  have hAB : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
+  rw [cfc_pow_id _ 2 hAB.isSelfAdjoint, cfc_pow_id _ 2 hA.isSelfAdjoint,
+    cfc_pow_id _ 2 hB.isSelfAdjoint, Matrix.le_iff]
+  -- `t A² + (1 - t) B² - (t A + (1 - t) B)² = t (1 - t) (A - B)ᴴ (A - B)`.
+  have hdiff : t • A ^ 2 + (1 - t) • B ^ 2 - (t • A + (1 - t) • B) ^ 2 =
+      (t * (1 - t)) • ((A - B)ᴴ * (A - B)) := by
+    rw [conjTranspose_sub, hA.eq, hB.eq]
+    simp only [sq, Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub,
+      Matrix.smul_mul, Matrix.mul_smul]
+    module
+  rw [hdiff]
+  exact (Matrix.posSemidef_conjTranspose_mul_self (A - B)).smul
+    (mul_nonneg ht.1 (sub_nonneg.mpr ht.2))
+
+/-- Translation preserves operator convexity: if `f` is operator convex on `J` and
+`x ∈ I → x + c ∈ J`, then `x ↦ f (x + c)` is operator convex on `I`. -/
+theorem IsOperatorConvexOn.comp_add_const {I J : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
+    (hf : IsOperatorConvexOn J f) (hshift : ∀ x ∈ I, x + c ∈ J) :
+    IsOperatorConvexOn I (fun x ↦ f (x + c)) := by
+  intro m A B hA hB hspecA hspecB t ht
+  have hAc : (A + (c : ℂ) • 1).IsHermitian := hA.add (isHermitian_one.smul (Complex.conj_ofReal c))
+  have hBc : (B + (c : ℂ) • 1).IsHermitian := hB.add (isHermitian_one.smul (Complex.conj_ofReal c))
+  have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
+    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
+  have hcomb : t • (A + (c : ℂ) • 1) + (1 - t) • (B + (c : ℂ) • 1) =
+      (t • A + (1 - t) • B) + (c : ℂ) • 1 := by
+    ext i j; simp [Complex.real_smul]; ring
+  rw [cfc_comp_add_const hAB_herm, cfc_comp_add_const hA, cfc_comp_add_const hB, ← hcomb]
+  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hspecA hshift)
+    (spectrum_add_smul_one_subset hspecB hshift) t ht
 
 end ClosureProps
 
