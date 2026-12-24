@@ -417,3 +417,40 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     transformation that Theorem~\ref{thm:gap_stability_transformation} requires, with the
     profile $Ce^{-cq^{\alpha/2}}$, which decays rapidly.
 \end{proof}
+
+\begin{lemma}[A patch with one state]
+    \label{lem:gap_stability_patch_rank_one}
+    \lean{ManyBody.exists_isGapped_of_patch}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $H$ be Hermitian and let $P$ be an orthogonal projection with $\tr P=1$ that commutes
+    with $H$. Suppose that $\lVert(H-e)P\rVert\le\eta$ and $(e+\delta)(1-P)\le H(1-P)$ with
+    $\eta<\delta$. Then $H$ has a nondegenerate ground state, its energy $E$ satisfies
+    $\lvert E-e\rvert\le\eta$, and the gap above it is at least $\delta-\eta$.
+\end{lemma}
+\begin{proof}\leanok
+    The range of $P$ is a line $\C a$, and $H$ maps it to itself, so $Ha=Ea$ with $E$ real and
+    $\lvert E-e\rvert\lVert a\rVert=\lVert(H-e)Pa\rVert\le\eta\lVert a\rVert$. Let $Hw=tw$ with
+    $w\ne0$. If $Pw\ne0$, then $H(Pw)=tPw$ gives $t=E$. If $Pw=0$, the second bound gives
+    $t\ge e+\delta\ge E+\delta-\eta>E$. If $Hw=Ew$, the vector $w-Pw$ satisfies the same equation
+    and is annihilated by $P$, so it vanishes and $w\in\C a$.
+\end{proof}
+
+\begin{theorem}[Stability of a unique gapped ground state]
+    \label{thm:gap_stability_unique}
+    \lean{ManyBody.exists_gap_stability_of_unique}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+        def:gap_stability_local_gap, def:gap_stability_rapid_decay,
+        def:hamiltonians_zero_space, def:hamiltonians_gap}
+    \cite{Michalakis2013Stability}.
+    In the situation of Theorem~\ref{thm:gap_stability}, with $\tr P_0=1$, there are $J_0>0$ and
+    $M_0\in\N$, depending on the same data only, such that for $M\ge M_0$ and $0\le J\le J_0$ the
+    Hamiltonian $H_0+W$ has a nondegenerate ground state and a gap at least $\gamma/4$ above it.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gap_stability, lem:gap_stability_patch_rank_one}
+    Take $M_0$ so large that $\varepsilon(M)\le\gamma/4$ for $M\ge M_0$ in
+    Theorem~\ref{thm:gap_stability}, and apply Lemma~\ref{lem:gap_stability_patch_rank_one} with
+    $\delta=\gamma/2$ and $\eta=\gamma/4$.
+\end{proof}

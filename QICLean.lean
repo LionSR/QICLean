@@ -1677,6 +1677,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
 public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
+public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 public import QICLean.ManyBody.Hamiltonian.Translation
