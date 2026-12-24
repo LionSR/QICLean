@@ -160,7 +160,7 @@ theorem exists_isGapped_add_of_norm_le {H V P : Matrix n n ℂ} (hH : H.IsHermit
     rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h1
     rw [h3]
     calc _ ≤ _ := h1
-      _ ≤ ‖WithLp.toLp 2 v‖ * (‖V‖ * ‖WithLp.toLp 2 v‖) := by gcongr; exact h2
+      _ ≤ ‖WithLp.toLp 2 v‖ * (‖V‖ * ‖WithLp.toLp 2 v‖) := by gcongr
       _ ≤ ‖WithLp.toLp 2 v‖ * (η * ‖WithLp.toLp 2 v‖) := by gcongr
       _ = _ := by ring
   -- off the unperturbed ground vector the perturbed operator is at least `γ - η`
