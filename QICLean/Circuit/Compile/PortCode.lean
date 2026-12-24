@@ -234,6 +234,37 @@ theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
     ← basisInclusion_mul_basisInclusion]
   simp only [conjTranspose_mul, Matrix.mul_assoc]
 
+omit [NeZero d] in
+/-- **Coding the sites keeps the error of a conversion.** If `Φ'` acts on coded states as `Φ`
+acts on the states, then it converts the code of `ρ` into the code of `σ` with the error with which
+`Φ` converts `ρ` into `σ`: the code is an isometry. -/
+theorem traceNorm_map_encode_sub_encode {α β : Fin N → Type} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)] {Γ : Geometry (Fin N)}
+    {a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i}
+    {b : ∀ i, β i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i}
+    {Φ : Matrix (Config α) (Config α) ℂ →ₗ[ℂ] Matrix (Config β) (Config β) ℂ}
+    {Φ' : Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
+        (Config (Qudits (Fin N × Fin (2 * k + 1)) d)) ℂ →ₗ[ℂ]
+      Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
+        (Config (Qudits (Fin N × Fin (2 * k + 1)) d)) ℂ}
+    (h : Φ' ∘ₗ (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit Γ a).map KrausGate.ev =
+        (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit Γ b).map KrausGate.ev ∘ₗ Φ)
+    (ρ : Matrix (Config α) (Config α) ℂ) (σ : Matrix (Config β) (Config β) ℂ) :
+    traceNorm (Φ' (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))
+          ((encodeCircuit Γ a).map KrausGate.ev ρ)) -
+        reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))
+          ((encodeCircuit Γ b).map KrausGate.ev σ)) = traceNorm (Φ ρ - σ) := by
+  have hact := LinearMap.congr_fun h ρ
+  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
+  rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
+    ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _
+      (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
+
 /-- **Changing the code of the sites is free on the ring with ports.** For any two codes `a`
 and `a'` of a nonempty basis at every site into the wires of the site, some map with a unitary
 dilation of depth `0` on the ring with ports, with environments at the wires of a set `D`
@@ -543,13 +574,7 @@ theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd :
   obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
     (portWireEmbedding N k d) (portWireEmbedding N k d)
     (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
-  refine ⟨T, Φ', hT, hΦ', ?_⟩
-  have hact := LinearMap.congr_fun hm (ρ N)
-  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
-  rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
-    ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _
-      (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
-  exact herr
+  exact ⟨T, Φ', hT, hΦ', (traceNorm_map_encode_sub_encode hm _ _).trans_le herr⟩
 
 /-- **Pure unit-product form of uniform-`B` asymptotic compilation to `portRing`.** For unit pure
 states `ψ N` and `φ N` on `Qudits (Fin N) d` (`2 ≤ d`), a uniform-`B` bounded asymptotic

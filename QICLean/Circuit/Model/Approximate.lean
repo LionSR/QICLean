@@ -111,6 +111,18 @@ theorem IsPolylogAsymptoticBy.refl {Q : ℕ → ℕ → ℝ → Prop}
     (h : ∀ᶠ N in atTop, Q N 0 0) : IsPolylogAsymptoticBy Q :=
   ⟨0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds, h.mono fun _ hN ↦ ⟨0, by simp, hN⟩⟩
 
+/-- A polylogarithmic asymptotic conversion is translated into another one that, for large `N`,
+costs a fixed factor in the depth and nothing in the error. -/
+theorem IsPolylogAsymptoticBy.mul_depth {Q Q' : ℕ → ℕ → ℝ → Prop} (h : IsPolylogAsymptoticBy Q)
+    (c : ℕ) (hstep : ∀ᶠ N in atTop, ∀ T ε, Q N T ε → Q' N (c * T) ε) :
+    IsPolylogAsymptoticBy Q' := by
+  obtain ⟨p, C, ε, hC, hε, hN⟩ := h
+  refine ⟨p, c * C, ε, by positivity, hε, ?_⟩
+  filter_upwards [hN, hstep] with N ⟨T, hT, hQ⟩ hs
+  refine ⟨c * T, ?_, hs T (ε N) hQ⟩
+  rw [Nat.cast_mul, mul_assoc]
+  exact mul_le_mul_of_nonneg_left hT c.cast_nonneg
+
 /-- Composition of polylogarithmic asymptotic conversions when depths and errors add. -/
 theorem IsPolylogAsymptoticBy.trans_add {Q₁ Q₂ Q : ℕ → ℕ → ℝ → Prop}
     (h₁ : IsPolylogAsymptoticBy Q₁) (h₂ : IsPolylogAsymptoticBy Q₂)

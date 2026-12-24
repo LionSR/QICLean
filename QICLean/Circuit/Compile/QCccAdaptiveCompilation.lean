@@ -205,30 +205,14 @@ private theorem exists_portRing_isQCccAsymptoticConversion_of_ordered_uniform
     IsQCccAsymptoticConversion (fun N ↦ Geometry.portRing N (2 * m + 1))
       (fun N ↦ nonPortWires N (2 * m + 1)) d (fun N ↦ enc N (ρ N)) (fun N ↦ enc N (σ N)) := by
   intro enc
-  obtain ⟨p, C, ε, hC, hε, hN⟩ := hconv
-  refine ⟨K + 1, p, (2 * m : ℝ) * C, ε, by positivity, hε, ?_⟩
-  filter_upwards [hN, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
+  refine ⟨K + 1, IsPolylogAsymptoticBy.mul_depth (Q := fun N T ε ↦
+    IsApproxConversionBy (IsOrderedBoundedAdaptiveProtocol N B K T) ε (ρ N) (σ N))
+    hconv (2 * m) ?_⟩
+  filter_upwards [eventually_ge_atTop 2] with N hN T ε ⟨Φ, hΦ, herr⟩
   obtain ⟨Φ', hΦ', hm'⟩ :=
-    IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol hN2 hm hB hΦ
+    IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol hN hm hB hΦ
       (portWireEmbedding N m d) (portWireEmbedding N m d)
-  refine ⟨2 * m * T, ?_, Φ', hΦ', ?_⟩
-  · push_cast
-    calc
-      (2 : ℝ) * (m : ℝ) * (T : ℝ)
-        ≤ (2 : ℝ) * (m : ℝ) * (C * (1 + Real.log ((N : ℝ) + 1)) ^ p) :=
-          mul_le_mul_of_nonneg_left hT (by positivity)
-      _ = (2 * (m : ℝ)) * C * (1 + Real.log ((N : ℝ) + 1)) ^ p := by ring
-  · have hcomm : Φ' (enc N (ρ N)) = enc N (Φ (ρ N)) := by
-      simpa only [LinearMap.comp_apply, enc] using LinearMap.congr_fun hm' (ρ N)
-    rw [hcomm, ← map_sub]
-    let emb : Config (Qudits (Fin N) d) ↪ Config (Qudits (Fin N × Fin (2 * m + 1)) d) :=
-      (Function.Embedding.piCongrRight (portWireEmbedding N m d)).trans
-        (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * m + 1)) d)).toEmbedding
-    have henc_eq : enc N (Φ (ρ N) - σ N) = (KrausFamily.embed emb).map (Φ (ρ N) - σ N) := by
-      simp only [enc, emb, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply,
-        reindex_map_encodeCircuit, KrausFamily.map_embed_apply]
-    rw [henc_eq]
-    exact ((KrausFamily.isTP_embed emb).traceNorm_map_le _).trans herr
+  exact ⟨Φ', hΦ', (traceNorm_map_encode_sub_encode hm' _ _).trans_le herr⟩
 
 /-- **Fixed-order bounded adaptive asymptotic conversion embeds into constant-block physical-port
 `QCcc` asymptotic conversion.** Taking `m = Nat.clog d B ≥ 1`, the `portWireEmbedding`-encoded
