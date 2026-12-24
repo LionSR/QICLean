@@ -113,7 +113,8 @@ theorem exists_cut_factorization_cycleGraph (b₁ : ℝ) {c c' α : ℝ} (hc' : 
       ∃ UI UC K₁ K₂ : ℝ → Matrix (Config X) (Config X) ℂ,
         IsCutPropagator Φ I (nearCrossingTerms (SimpleGraph.cycleGraph N) T I {a} (l / 2))
           (nearCrossingTerms (SimpleGraph.cycleGraph N) T I {b'} (l / 2))
-          (graphBall (SimpleGraph.cycleGraph N) a l) (graphBall (SimpleGraph.cycleGraph N) b' l) UI UC K₁ K₂ ∧
+          (graphBall (SimpleGraph.cycleGraph N) a l) (graphBall (SimpleGraph.cycleGraph N) b' l)
+          UI UC K₁ K₂ ∧
         (∀ t ∈ Set.Icc (0 : ℝ) 1,
           (UI t ∈ unitaryGroup (Config X) ℂ ∧ UC t ∈ unitaryGroup (Config X) ℂ ∧
             K₁ t ∈ unitaryGroup (Config X) ℂ ∧ K₂ t ∈ unitaryGroup (Config X) ℂ) ∧
