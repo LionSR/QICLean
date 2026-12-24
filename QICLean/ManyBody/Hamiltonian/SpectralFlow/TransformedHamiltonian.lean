@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.Analysis.Exponential.MatrixFilter
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # The Hamiltonian in the frame of the spectral flow

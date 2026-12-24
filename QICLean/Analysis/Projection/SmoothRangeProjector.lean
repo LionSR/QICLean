@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.InjectiveRangeProjector
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import QICLean.Analysis.Projection.InjectiveRangeProjector
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Differentiable families of range projections

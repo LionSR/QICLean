@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.Analysis.Exponential.MatrixFilter
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+import QICLean.Analysis.FilterFunction.FlowKernelDecay
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Spectral patches: the filtered operator and the derivative along a path

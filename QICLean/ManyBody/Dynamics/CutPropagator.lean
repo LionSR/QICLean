@@ -5,11 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.CutPropagatorBoundary
-public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
-public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.CutPropagatorSupport
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # Cutting an evolution along a region

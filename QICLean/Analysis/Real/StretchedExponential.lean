@@ -7,8 +7,8 @@ module
 
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.MeanInequalitiesPow
-public import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # Sums of powers against stretched exponentials

@@ -6,10 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Init.EmptyIndex
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Algebra.Star.StarProjection
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Norm and order bounds with an orthogonal projection

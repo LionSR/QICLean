@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.RegionShell
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Quasi-local operators about the balls of one centre

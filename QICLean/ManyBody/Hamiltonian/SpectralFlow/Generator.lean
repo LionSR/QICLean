@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.MatrixFilter
-public import QICLean.Analysis.FilterFunction.FlowKernelTransform
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+import QICLean.Analysis.FilterFunction.FlowKernelTransform
+import QICLean.Analysis.FilterFunction.FlowKernelDecay
+import QICLean.Analysis.FilterFunction.Decay
+import QICLean.Init.EmptyIndex
 
 /-!
 # Averages of the Heisenberg evolution and the generator of the spectral flow

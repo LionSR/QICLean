@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # A symmetric term for a symmetric Hamiltonian on rings

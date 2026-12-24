@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.RegionShell
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+import QICLean.ManyBody.Dynamics.RegionShell
 
 /-!
 # The generator of the spectral flow as an interaction

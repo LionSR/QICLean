@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixStabilization
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
-public import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Dynamics.DecayFunction
 import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 
 /-!
 # Stability of a unique gapped ground state

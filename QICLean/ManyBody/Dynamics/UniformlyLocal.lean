@@ -6,8 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Sites.GraphBall
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # Uniformly local interactions

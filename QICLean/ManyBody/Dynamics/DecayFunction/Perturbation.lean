@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 
 /-!
 # Decay bounds for a perturbed interaction

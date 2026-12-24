@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Interactions with decaying tails on a graph

@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
-public import QICLean.Spectral.Projection.ProjectionBounds
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
+import QICLean.Spectral.Projection.ProjectionBounds
 
 /-!
 # Relative boundedness of block-diagonal perturbations

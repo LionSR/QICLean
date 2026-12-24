@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
-public import QICLean.Spectral.Filter.KernelLocality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.Spectral.Filter.KernelLocality
+import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Dynamics.GraphLocalization
+import QICLean.Analysis.FilterFunction.FlowKernelDecay
 
 /-!
 # Locality of the generator of the spectral flow

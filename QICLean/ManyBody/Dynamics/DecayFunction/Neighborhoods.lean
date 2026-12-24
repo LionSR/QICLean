@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
-public import QICLean.ManyBody.Dynamics.GraphGrowth
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.GraphGrowth
+import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+import QICLean.Analysis.Real.StretchedExponential
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Decay bounds for terms on neighbourhoods and balls

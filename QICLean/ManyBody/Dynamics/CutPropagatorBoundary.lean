@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+import QICLean.Analysis.Real.StretchedExponential
 
 /-!
 # The weight of the terms that cross a cut

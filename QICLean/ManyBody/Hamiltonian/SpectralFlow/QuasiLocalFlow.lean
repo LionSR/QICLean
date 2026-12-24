@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
-public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
 import Mathlib.Analysis.Calculus.Deriv.Star
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
+import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
+import QICLean.ManyBody.Dynamics.DecayPropagation
+import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 
 /-!
 # Quasi-local spectral flow along a gapped path

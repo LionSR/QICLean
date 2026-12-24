@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
-public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Dynamics.DecayFunction
+import QICLean.ManyBody.Hamiltonian.Stability.Transformation
+import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
+import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
 # Stability of the gap of a frustration-free Hamiltonian

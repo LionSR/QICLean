@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.StretchedExponential
 public import QICLean.ManyBody.Dynamics.DecayFunction
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-public import Mathlib.Analysis.MeanInequalitiesPow
+import QICLean.Analysis.Real.StretchedExponential
+import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # The stretched-exponential decay functions

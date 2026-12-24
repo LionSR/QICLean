@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+import QICLean.Analysis.Real.StretchedExponential
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # Conjugation of quasi-local operators by quasi-local unitaries

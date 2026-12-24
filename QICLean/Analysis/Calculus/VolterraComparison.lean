@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.Volterra
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import QICLean.Analysis.Calculus.Volterra
 
 /-!
 # Comparison of a Volterra system with a supersolution

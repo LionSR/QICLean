@@ -5,13 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.VolterraComparison
-public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-public import QICLean.ManyBody.Dynamics.CommutatorRecursion
 public import QICLean.ManyBody.Dynamics.DecayFunction
-public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
+import QICLean.Analysis.Calculus.VolterraComparison
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Propagation bounds for time-dependent interactions with decaying tails

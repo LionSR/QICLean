@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Projection.KernelCompletion
-public import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # The kernel projection of a Hermitian matrix as a projection

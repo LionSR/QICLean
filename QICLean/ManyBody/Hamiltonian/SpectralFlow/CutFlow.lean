@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.CutPropagatorRing
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
+import QICLean.ManyBody.Dynamics.CutPropagatorRing
+import QICLean.ManyBody.Dynamics.CutPropagatorDecay
+import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 
 /-!
 # The spectral flow on a ring, cut at the ends of an arc

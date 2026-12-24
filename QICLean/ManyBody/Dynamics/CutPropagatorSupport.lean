@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-public import QICLean.ManyBody.Sites.PairSwap
-public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.ManyBody.Sites.PairSwap
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # Evolutions supported on a region, and product unitaries

@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.Projection.KernelProjection
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Projection.KernelProjection
+import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # The ground projections of regions

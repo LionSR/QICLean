@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
-public import QICLean.Spectral.Projection.ContinuousSpectralProjection
-public import QICLean.Spectral.Projection.ProjectionBounds
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Projection.ContinuousSpectralProjection
+import QICLean.Spectral.Projection.ProjectionBounds
+import Mathlib.Analysis.Normed.Algebra.GelfandRadius
 
 /-!
 # The continuity argument for the stability of the gap

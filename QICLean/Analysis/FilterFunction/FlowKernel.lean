@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FilterFunction.Decay
+public import QICLean.Analysis.FilterFunction.Kernel
 
 /-!
 # The odd kernel of the spectral flow

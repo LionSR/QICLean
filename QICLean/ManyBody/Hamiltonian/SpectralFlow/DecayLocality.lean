@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
-public import QICLean.Spectral.Filter.KernelLocality
+public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.Spectral.Filter.KernelLocality
+import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
+import QICLean.Analysis.FilterFunction.FlowKernelDecay
 
 /-!
 # Locality of the spectral flow for interactions with decaying tails

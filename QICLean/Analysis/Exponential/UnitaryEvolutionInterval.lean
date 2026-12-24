@@ -5,12 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.UnitaryEvolution
-public import Mathlib.Tactic.NoncommRing
-import Mathlib.Analysis.Calculus.MeanValue
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.ODE.PicardLindelof
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!

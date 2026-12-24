@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.CutPropagatorDecay
-public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Dynamics.CutPropagator
+public import QICLean.ManyBody.Dynamics.DecayFunction
+import QICLean.ManyBody.Sites.Lattice.Ring
+import QICLean.ManyBody.Dynamics.CutPropagatorDecay
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Cutting an evolution on a ring at the two ends of an arc

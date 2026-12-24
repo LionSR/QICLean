@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.ManyBody.Dynamics.DecayFunction
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecificLimits.Basic
+import QICLean.Analysis.Real.StretchedExponentialSummability
+import Mathlib.Analysis.PSeries
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Functions of rapid decay

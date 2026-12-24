@@ -6,7 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.CutPropagator
-public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
+public import QICLean.ManyBody.Dynamics.DecayFunction
+import QICLean.ManyBody.Dynamics.DecayPropagationInverse
+import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
+import QICLean.ManyBody.Dynamics.CutPropagatorBoundary
+import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+import QICLean.Analysis.Real.StretchedExponential
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # The error of cutting an evolution along a region

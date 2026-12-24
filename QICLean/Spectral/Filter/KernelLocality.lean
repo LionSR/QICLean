@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.FilterLocality
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Spectral.Filter.FilterLocality
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Aesop.Main
 
 /-!
 # Locality of time averages against kernels with stretched-exponential decay

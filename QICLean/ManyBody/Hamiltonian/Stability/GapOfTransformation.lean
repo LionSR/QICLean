@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
-public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
-public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
-public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Dynamics.DecayFunction
+import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
+import QICLean.ManyBody.Hamiltonian.Stability.Continuity
+import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
+import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
+import QICLean.Spectral.Projection.KernelProjection
+import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 
 /-!
 # The gap from a quasi-local transformation

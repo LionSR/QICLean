@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # The spectral flow

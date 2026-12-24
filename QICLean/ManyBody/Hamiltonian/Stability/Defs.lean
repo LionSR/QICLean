@@ -6,10 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import QICLean.ManyBody.Dynamics.DecayFunction
-public import QICLean.ManyBody.Dynamics.UniformlyLocal
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.Spectral.Projection.KernelCompletion
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # The hypotheses of the stability theorem for frustration-free Hamiltonians

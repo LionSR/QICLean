@@ -7,8 +7,10 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
-public import QICLean.Spectral.Projection.KernelProjection
-public import QICLean.Spectral.Projection.ProjectionBounds
+public import QICLean.Spectral.Projection.KernelCompletion
+import QICLean.Spectral.Projection.ProjectionBounds
+import QICLean.Spectral.Projection.KernelProjection
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Ground projections of gapped Hamiltonians

@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
-public import QICLean.ManyBody.Dynamics.DecayPropagation
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.ManyBody.Dynamics.DecayPropagation
+import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # Locality of the evolution by a decaying interaction

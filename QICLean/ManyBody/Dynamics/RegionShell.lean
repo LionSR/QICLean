@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Metric.ExponentialDistanceProfile
-public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.RegionExpectation
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import QICLean.ManyBody.Dynamics.CutPropagatorSupport
+import QICLean.Analysis.Metric.ExponentialDistanceProfile
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Quasi-local operators as interactions

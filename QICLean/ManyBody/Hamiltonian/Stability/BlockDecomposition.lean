@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.RapidDecay
-public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
-public import QICLean.Spectral.Projection.ProjectionBounds
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Dynamics.DecayFunction
+import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
+import QICLean.Spectral.Projection.ProjectionBounds
+import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
 # The local block decomposition

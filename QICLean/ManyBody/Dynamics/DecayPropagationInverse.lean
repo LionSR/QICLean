@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
-public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.ManyBody.Dynamics.InteractionOperations
+import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # Locality of the inverse evolution
