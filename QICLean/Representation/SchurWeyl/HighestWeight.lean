@@ -54,26 +54,6 @@ namespace PermutationRepresentation
 
 variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X] (φ : G →* Equiv.Perm X)
 
-/-- A matrix invariant under the diagonal action commutes with the permutation operators. -/
-theorem mem_commutant_of_apply_eq {M : Matrix X X ℂ}
-    (hM : ∀ g x y, M (φ g x) (φ g y) = M x y) : M ∈ commutant φ := by
-  intro g
-  ext x y
-  simp only [Matrix.mul_apply, permOp_apply_apply]
-  have e1 : (φ g) ((φ g)⁻¹ x) = x := by
-    rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-  have e2 : ∀ z, (φ g)⁻¹ ((φ g) z) = z := fun z => by
-    rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
-  rw [Finset.sum_eq_single ((φ g)⁻¹ x), Finset.sum_eq_single (φ g y)]
-  · rw [e1, ← hM g ((φ g)⁻¹ x) y, e1]
-    simp
-  · intro z _ hz; simp [Ne.symm hz]
-  · simp
-  · intro z _ hz
-    have : φ g z ≠ x := fun h => hz (by rw [← h, e2])
-    simp [this]
-  · simp
-
 end PermutationRepresentation
 
 namespace TensorPower
@@ -179,7 +159,7 @@ theorem diagOp_mul_sub_mul (A B : Matrix Ω Ω ℂ) :
 
 theorem diagOp_mem_commutant (A : Matrix Ω Ω ℂ) :
     diagOp (k := k) A ∈ commutant (copyPerm Ω k) := by
-  refine mem_commutant_of_apply_eq _ fun σ x y => ?_
+  refine fun σ => (commute_permOp_iff _ σ).mpr fun x y => ?_
   simp only [diagOp, Matrix.sum_apply, siteOp_apply, copyPerm_apply]
   refine Fintype.sum_equiv σ.symm _ _ fun j => ?_
   have h : (∀ i, i ≠ j → x (σ⁻¹ i) = y (σ⁻¹ i)) ↔ (∀ i, i ≠ σ.symm j → x i = y i) := by
@@ -500,7 +480,7 @@ theorem weight_comp_perm (x : Fin k → Fin q) (σ : Equiv.Perm (Fin k)) :
 
 theorem weightProj_mem_commutant (μ : Fin q → ℤ) :
     weightProj (k := k) μ ∈ commutant (copyPerm (Fin q) k) := by
-  refine mem_commutant_of_apply_eq _ fun σ x y => ?_
+  refine fun σ => (commute_permOp_iff _ σ).mpr fun x y => ?_
   have h : weight ((copyPerm (Fin q) k σ) x) = weight x := weight_comp_perm x σ⁻¹
   simp only [weightProj, diagonal_apply, EmbeddingLike.apply_eq_iff_eq, h]
 
@@ -612,7 +592,7 @@ theorem relabel_mulVec_apply (τ : Equiv.Perm (Fin q)) (u : (Fin k → Fin q) �
 
 theorem relabel_mem_commutant (τ : Equiv.Perm (Fin q)) :
     relabel (k := k) τ ∈ commutant (copyPerm (Fin q) k) := by
-  refine mem_commutant_of_apply_eq _ fun σ x y => ?_
+  refine fun σ => (commute_permOp_iff _ σ).mpr fun x y => ?_
   simp only [relabel]
   congr 1
   apply propext
