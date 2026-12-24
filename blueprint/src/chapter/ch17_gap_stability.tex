@@ -1,0 +1,447 @@
+\chapter{Stability of the gap of frustration-free Hamiltonians}
+\label{ch:gap_stability}
+
+This chapter proves the parts of the stability theorem of Michalakis and
+Zwolak~\cite{Michalakis2013Stability} that do not involve the spectral flow: the
+relative boundedness of perturbations annihilated by local ground projections, the
+decomposition of an operator commuting with the ground projection into such local
+operators, and the continuity argument that closes the proof. The first two concern an
+interaction on a finite graph; the third concerns matrices only.
+
+Throughout, $\Phi=(h_i)_{i\in I}$ is an interaction with finitely many terms
+$h_i\ge0$ and supports $T_i$ on the sites $V$ of a finite graph $\mathcal G$, $b_u(r)$ is
+the ball of radius $r$ about $u\in V$, and $A\le B$ means that $B-A$ is positive
+semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
+
+\section{Functions of rapid decay}
+\label{sec:gap_stability_decay}
+
+\begin{definition}[Rapid decay]
+    \label{def:gap_stability_rapid_decay}
+    \lean{ManyBody.HasRapidDecay}
+    \leanok
+    A function $f:\N\to\R$ decays rapidly if for every $q\in\N$ there is a constant $C$
+    with $\lvert f(r)\rvert\le C(r+1)^{-q}$ for all $r$.
+\end{definition}
+
+\begin{lemma}[Operations on functions of rapid decay]
+    \label{lem:gap_stability_rapid_decay_operations}
+    \lean{ManyBody.HasRapidDecay.mono, ManyBody.HasRapidDecay.add,
+        ManyBody.HasRapidDecay.const_mul, ManyBody.HasRapidDecay.pow_mul,
+        ManyBody.HasRapidDecay.sqrt, ManyBody.HasRapidDecay.comp_of_le}
+    \leanok
+    \uses{def:gap_stability_rapid_decay}
+    Let $f$ and $g$ decay rapidly, $a\in\R$ and $k\in\N$. Then $f+g$, $af$,
+    $(r+1)^kf(r)$ and $\sqrt{f}$ decay rapidly, where the square root of a negative number
+    is $0$; so does every function dominated by $\lvert f\rvert$, and so does
+    $r\mapsto f(\varphi(r))$ for every $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$.
+\end{lemma}
+\begin{proof}\leanok
+    The product uses the exponent $q+k$ and the square root the exponent $2q$. For the
+    last claim, $r+1\le2(\varphi(r)+1)$, so $\lvert f(\varphi(r))\rvert\le
+        C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$.
+\end{proof}
+
+\begin{lemma}[Nonincreasing majorants]
+    \label{lem:gap_stability_rapid_decay_majorants}
+    \lean{ManyBody.HasRapidDecay.exists_antitone_majorant,
+        ManyBody.HasRapidDecay.exists_antitone_tail}
+    \leanok
+    \uses{def:gap_stability_rapid_decay}
+    Let $f$ decay rapidly. There is a nonincreasing $F\ge0$ of rapid decay with
+    $F(0)\ge1$ and $\lvert f\rvert\le F$. If $f\ge0$, there is a nonincreasing $F\ge0$ of
+    rapid decay with $\sum_{q\le r<N}f(r)\le F(q)$ for all $q$ and $N$.
+\end{lemma}
+\begin{proof}\leanok
+    For the first claim take $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$. For the
+    second take $F(q)=\sum_{r\ge0}f(q+r)$. The exponent $p+2$ gives
+    $f(q+r)\le C(q+1)^{-p}(r+1)^{-2}$, so the series converges and
+    $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$.
+\end{proof}
+
+\section{Projections and norms}
+\label{sec:gap_stability_projections}
+
+\begin{lemma}[The kernel projection of a Hermitian matrix]
+    \label{lem:gap_stability_kernel_projection}
+    \lean{Matrix.isStarProjection_kernelProjection, Matrix.mul_kernelProjection_self,
+        Matrix.one_sub_kernelProjection_eq, Matrix.kernelProjection_mul_eq_self_iff,
+        Matrix.kernelProjection_mulVec_eq_self_iff,
+        Matrix.kernelProjection_mul_kernelProjection_of_ker_le}
+    \leanok
+    \uses{def:kernel_completion}
+    Let $A$ be Hermitian and let $\Pi_{\ker A}$ be its kernel projection. It is an
+    orthogonal projection, $A\Pi_{\ker A}=0$, and $\Pi_{\ker A}v=v$ if and only if $Av=0$;
+    likewise $\Pi_{\ker A}M=M$ if and only if $AM=0$ for a matrix $M$. If $B$ is Hermitian
+    and $\ker B\subseteq\ker A$, then $\Pi_{\ker A}\Pi_{\ker B}=\Pi_{\ker B}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:kernel_completion_rpow}
+    With $g(t)=t^{-1}$ for $t\ne0$ and $g(0)=0$, the functional calculus gives
+    $1-\Pi_{\ker A}=g(A)A$. Hence $AM=0$ implies $(1-\Pi_{\ker A})M=0$, and the converse
+    follows from $A\Pi_{\ker A}=0$. The last claim is the case $M=\Pi_{\ker B}$.
+\end{proof}
+
+\begin{lemma}[Order bound from a kernel]
+    \label{lem:gap_stability_order_bound}
+    \lean{Matrix.IsHermitian.le_smul_one_sub_of_mul_eq_zero}
+    \leanok
+    Let $P$ be an orthogonal projection and $W$ a Hermitian matrix with $WP=0$ and
+    $\lVert W\rVert\le w$. Then $W\le w(1-P)$.
+\end{lemma}
+\begin{proof}\leanok
+    Conjugate $W\le w1$ by $1-P$ and use $(1-P)W(1-P)=W$.
+\end{proof}
+
+\begin{lemma}[Norms on nested projections]
+    \label{lem:gap_stability_nested_norms}
+    \lean{Matrix.norm_mul_projection_sq_le_of_compression}
+    \leanok
+    Let $P_0\ne0$ and $P$ be orthogonal projections with $P_0P=P_0$, let $O$ be a matrix, and
+    suppose $\lVert PO^\dagger OP-cP\rVert\le\varepsilon$ for some $c\in\C$. Then
+    $\lVert OP\rVert^2\le\lVert OP_0\rVert^2+2\varepsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    Compressing to $P_0$ gives $\lVert P_0O^\dagger OP_0-cP_0\rVert\le\varepsilon$, so
+    $\lvert c\rvert\le\lVert OP_0\rVert^2+\varepsilon$ because $\lVert P_0\rVert=1$. Hence
+    $\lVert OP\rVert^2=\lVert PO^\dagger OP\rVert\le\lvert c\rvert+\varepsilon$.
+\end{proof}
+
+\begin{lemma}[Compressions to the complement of a projection]
+    \label{lem:gap_stability_compressions}
+    \lean{Matrix.norm_mul_projection_le, Matrix.norm_projection_mul_le,
+        Matrix.IsHermitian.norm_projection_mul_eq,
+        Matrix.IsHermitian.norm_sub_compression_le,
+        Matrix.IsHermitian.norm_compression_sub_compression_le}
+    \leanok
+    Let $A$ be Hermitian and $P$ an orthogonal projection. Then
+    $\lVert PA\rVert=\lVert AP\rVert\le\lVert A\rVert$ and
+    $\lVert A-(1-P)A(1-P)\rVert\le2\lVert AP\rVert$. If $P'$ is an orthogonal projection with
+    $PP'=P'P=P'$ and $A'$ is a matrix, then
+    \begin{align*}
+        \lVert(1-P')A'(1-P')-(1-P)A(1-P)\rVert\le\lVert A'-A\rVert+2\lVert AP\rVert.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    The first estimate follows from $A-(1-P)A(1-P)=PA+(1-P)AP$. For the second, use
+    $P-P'=P(1-P')=(1-P')P$ to write the difference as
+    $(1-P')(A'-A)(1-P')+(1-P')PA(1-P')+(1-P)AP(1-P')$.
+\end{proof}
+
+\section{Ground projections of regions}
+\label{sec:gap_stability_regions}
+
+\begin{definition}[Ground projection of a region]
+    \label{def:gap_stability_region_projection}
+    \lean{ManyBody.Interaction.regionGroundProjection}
+    \leanok
+    \uses{def:dynamics_partial_hamiltonian, def:kernel_completion}
+    For $B\subseteq V$ let $H_B=\sum_{T_i\subseteq B}h_i$, and let $P_B$ be the projection
+    onto $\ker H_B$~\cite{Michalakis2013Stability}. Write $P_0=P_V$.
+\end{definition}
+
+\begin{lemma}[Properties of the ground projections]
+    \label{lem:gap_stability_region_projection}
+    \lean{ManyBody.Interaction.isStarProjection_regionGroundProjection,
+        ManyBody.Interaction.regionGroundProjection_mem_supportedOperators,
+        ManyBody.Interaction.regionGroundProjection_univ,
+        ManyBody.Interaction.partialHamiltonian_mul_regionGroundProjection,
+        ManyBody.Interaction.regionGroundProjection_mulVec_eq_self_iff,
+        ManyBody.Interaction.regionGroundProjection_mul_of_subset,
+        ManyBody.Interaction.regionGroundProjection_mul_of_superset,
+        ManyBody.Interaction.regionGroundProjection_univ_mulVec_eq_self_iff,
+        ManyBody.Interaction.regionGroundProjection_univ_ne_zero}
+    \leanok
+    \uses{def:gap_stability_region_projection, thm:sites_supported_subalgebra,
+        def:hamiltonians_zero_space}
+    The matrix $P_B$ is an orthogonal projection in $\mathcal A_B$ with $H_BP_B=0$, and
+    $P_Bv=v$ if and only if $h_iv=0$ for every $i$ with $T_i\subseteq B$. If
+    $B\subseteq B'$, then $P_BP_{B'}=P_{B'}P_B=P_{B'}$. The projection $P_0$ is the kernel
+    projection of the Hamiltonian $H$, its range is the zero space of $\Phi$, and
+    $P_0\ne0$ when the zero space is nonzero.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_kernel_projection, cor:sites_cfc_support}
+    The functional calculus preserves supports, which gives $P_B\in\mathcal A_B$. A sum of
+    positive semidefinite matrices annihilates a vector exactly when every summand does,
+    which gives the description of the range; the range of $P_{B'}$ is therefore contained
+    in that of $P_B$ for $B\subseteq B'$.
+\end{proof}
+
+\section{Relative boundedness}
+\label{sec:gap_stability_relative}
+
+\begin{definition}[Local gaps]
+    \label{def:gap_stability_local_gap}
+    \lean{ManyBody.Interaction.HasLocalGap}
+    \leanok
+    \uses{def:gap_stability_region_projection, def:dynamics_graph_ball}
+    The interaction has local gaps $g:\N\to\R$ up to the scale $M$ if
+    $g(r)(1-P_{b_u(r)})\le H_{b_u(r)}$ for all $u\in V$ and
+    $r\le M$~\cite{Michalakis2013Stability}.
+\end{definition}
+
+\begin{lemma}[The balls cover each term boundedly often]
+    \label{lem:gap_stability_ball_cover}
+    \lean{ManyBody.Interaction.sum_partialHamiltonian_graphBall_le}
+    \leanok
+    \uses{def:gap_stability_region_projection, def:dynamics_graph_ball}
+    If every $T_i$ is nonempty and every ball of radius $r$ has at most $b$ sites, then
+    $\sum_{u\in V}H_{b_u(r)}\le bH$.
+\end{lemma}
+\begin{proof}\leanok
+    The sum is $\sum_in_ih_i$ with $n_i=\lvert\{u:T_i\subseteq b_u(r)\}\rvert$. For
+    $x\in T_i$, the inclusion $T_i\subseteq b_u(r)$ implies $u\in b_x(r)$, so $n_i\le b$.
+\end{proof}
+
+\begin{theorem}[Relative boundedness]
+    \label{thm:gap_stability_relative_bound}
+    \lean{ManyBody.relative_bound_of_mul_regionGroundProjection_eq_zero}
+    \leanok
+    \uses{def:gap_stability_local_gap}
+    Let every $T_i$ be nonempty, let $\Phi$ have local gaps $g$ up to the scale $M$ with
+    $g(r)>0$ for $r\le M$, and let the balls of radius $r\le M$ have at most $b(r)$ sites. For
+    $u\in V$ and $r\le M$ let $W_u(r)$ be Hermitian with $W_u(r)P_{b_u(r)}=0$ and
+    $\lVert W_u(r)\rVert\le w(r)$. If $\sum_{r\le M}w(r)b(r)/g(r)\le c$, then
+    \begin{align*}
+        -cH\le\sum_{u\in V}\sum_{r\le M}W_u(r)\le cH.
+    \end{align*}
+    This is the relative bound of~\cite{Michalakis2013Stability} on a finite graph.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_order_bound, lem:gap_stability_ball_cover,
+        lem:gap_stability_region_projection}
+    By Lemma~\ref{lem:gap_stability_order_bound} and the local gaps,
+    $W_u(r)\le w(r)(1-P_{b_u(r)})\le(w(r)/g(r))H_{b_u(r)}$. Summing over $u$ with
+    Lemma~\ref{lem:gap_stability_ball_cover} and then over $r$ gives the upper bound; the
+    lower bound is the upper bound for $-W_u(r)$.
+\end{proof}
+
+\section{The local block decomposition}
+\label{sec:gap_stability_blocks}
+
+\begin{definition}[Local topological quantum order]
+    \label{def:gap_stability_local_tqo}
+    \lean{ManyBody.Interaction.HasLocalTQO}
+    \leanok
+    \uses{def:gap_stability_region_projection, def:dynamics_graph_ball,
+        thm:sites_supported_subalgebra}
+    The interaction has local topological quantum order $\Delta:\N\to\R$ up to the scale
+    $M$ if for all $u\in V$, $r\le M$, $1\le l\le M$ and $O\in\mathcal A_{b_u(r)}$ the
+    projection $P=P_{b_u(r+l)}$ satisfies~\cite{Michalakis2013Stability}
+    \begin{align*}
+        \Bigl\lVert POP-\frac{\tr(PO)}{\tr P}P\Bigr\rVert\le\lVert O\rVert\Delta(l).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Consequences on the ground space]
+    \label{lem:gap_stability_tqo_consequences}
+    \lean{ManyBody.Interaction.HasLocalTQO.exists_real_norm_compression_sub_le,
+        ManyBody.Interaction.HasLocalTQO.norm_mul_regionGroundProjection_sq_le}
+    \leanok
+    \uses{def:gap_stability_local_tqo, def:hamiltonians_zero_space}
+    Let $\Phi$ have local topological quantum order $\Delta$ up to the scale $M$ and a nonzero
+    zero space, and let $r\le M$, $1\le l\le M$ and $O\in\mathcal A_{b_u(r)}$. If $O$ is
+    Hermitian, there is $e\in\R$ with $\lvert e\rvert\le\lVert O\rVert(1+\Delta(l))$ and
+    $\lVert P_0(O-e)P_0\rVert\le\lVert O\rVert\Delta(l)$. For every $O$,
+    \begin{align*}
+        \lVert OP_{b_u(r+l)}\rVert^2\le\lVert OP_0\rVert^2+2\lVert O\rVert^2\Delta(l).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_region_projection, lem:gap_stability_nested_norms}
+    Put $P=P_{b_u(r+l)}$ and $e=\tr(PO)/\tr P$, which is real for Hermitian $O$. Since
+    $P_0P=P_0$, the condition compressed to $P_0$ gives the second estimate, and the first
+    follows from $eP_0=P_0OP_0-P_0(O-e)P_0$ and $\lVert P_0\rVert=1$. The last claim is
+    Lemma~\ref{lem:gap_stability_nested_norms} with the condition for
+    $O^\dagger O\in\mathcal A_{b_u(r)}$.
+\end{proof}
+
+\begin{lemma}[A telescoping sum of compressions]
+    \label{lem:gap_stability_telescoping}
+    \lean{ManyBody.Interaction.exists_telescoping_compressions}
+    \leanok
+    \uses{def:gap_stability_region_projection, def:dynamics_graph_ball,
+        thm:sites_supported_subalgebra}
+    Let $P_q=P_{b_u(q)}$ and let $A_q\in\mathcal A_{b_u(q)}$ be Hermitian for $q\in\N$. There
+    are Hermitian $W_q\in\mathcal A_{b_u(q)}$ with $W_qP_q=0$,
+    $\sum_{q\le m}W_q=(1-P_m)A_m(1-P_m)$ for every $m$, $\lVert W_0\rVert\le\lVert A_0\rVert$ and
+    $\lVert W_{q+1}\rVert\le\lVert A_{q+1}-A_q\rVert+2\lVert A_qP_q\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_region_projection, lem:gap_stability_compressions}
+    Let $B_q=(1-P_q)A_q(1-P_q)$, $W_0=B_0$ and $W_{q+1}=B_{q+1}-B_q$. For $q\le q'$ one has
+    $(1-P_q)P_{q'}=0$, so $B_qP_{q'}=0$ and $W_qP_q=0$. The norm bound is
+    Lemma~\ref{lem:gap_stability_compressions}.
+\end{proof}
+
+\begin{theorem}[Local block decomposition]
+    \label{thm:gap_stability_block_decomposition}
+    \lean{ManyBody.exists_local_block_decomposition}
+    \leanok
+    \uses{def:gap_stability_local_tqo, def:gap_stability_rapid_decay,
+        def:hamiltonians_zero_space}
+    Let $\Delta$ and $f\ge0$ decay rapidly. There is a function $w\ge0$ of rapid decay,
+    depending on $\Delta$ and $f$ only, with the following property. Let $\Phi$ have a nonzero
+    zero space and local topological quantum order $\Delta$ up to the scale $M$. Let $u\in V$,
+    $N\in\N$ and $J\ge0$, and let $Z_r\in\mathcal A_{b_u(r)}$ be Hermitian with
+    $\lVert Z_r\rVert\le Jf(r)$ such that $\sum_{r<N}Z_r$ commutes with $P_0$. Then
+    \begin{align*}
+        \sum_{r<N}Z_r=\sum_{r\le M}W_r+D+e1
+    \end{align*}
+    with $e\in\R$, Hermitian $W_r\in\mathcal A_{b_u(r)}$ satisfying $W_rP_{b_u(r)}=0$ and
+    $\lVert W_r\rVert\le Jw(r)$, and a Hermitian $D$ with $\lVert D\rVert\le Jw(M)$. This is
+    the last step of the transformation of the perturbation
+    in~\cite{Michalakis2013Stability}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_rapid_decay_operations,
+        lem:gap_stability_rapid_decay_majorants, lem:gap_stability_tqo_consequences,
+        lem:gap_stability_telescoping, lem:gap_stability_compressions}
+    Let $F$ be the majorant of the tail sums of $f$ and $E$ that of $\Delta$ from
+    Lemma~\ref{lem:gap_stability_rapid_decay_majorants}. Put $X=\sum_{r<N}Z_r$,
+    $S_q=\sum_{r\le q,\,r<N}Z_r$ and $P_q=P_{b_u(q)}$, so that
+    $\lVert X-S_q\rVert\le JF(q)$. For $M\ge1$ let $e$ be the constant of
+    Lemma~\ref{lem:gap_stability_tqo_consequences} for $S_{\lfloor M/2\rfloor}$ and
+    $l=M-\lfloor M/2\rfloor$; for $M=0$ let $e=0$. Put $A_q=S_q-e$ and $K=F(0)(2+E(0))$;
+    then $\lVert A_q\rVert\le JK$. Since $X$ commutes with $P_0$,
+    \begin{align*}
+        \lVert(X-e)P_0\rVert=\lVert P_0(X-e)P_0\rVert\le J\kappa(M),
+        \quad \kappa(m)=F(\lfloor m/2\rfloor)+F(0)E(m-\lfloor m/2\rfloor).
+    \end{align*}
+    Let $1\le q\le M$ and $j=\lfloor q/2\rfloor$. As $\kappa$ is nonincreasing,
+    $\lVert A_jP_0\rVert\le J(\kappa(q)+F(j))$, and
+    Lemma~\ref{lem:gap_stability_tqo_consequences} with $l=q-j$ gives
+    \begin{align*}
+        \lVert A_qP_q\rVert\le J\beta(q),\quad
+        \beta(q)=\kappa(q)+2F(j)+K\sqrt{2E(q-j)}.
+    \end{align*}
+    This also holds for $q=0$, because $E(0)\ge1$. Apply
+    Lemma~\ref{lem:gap_stability_telescoping} to $A_q$. Then
+    $\lVert W_{q+1}\rVert\le J(f(q+1)+2\beta(q))$ and
+    \begin{align*}
+        D=X-e-\sum_{q\le M}W_q=(X-S_M)+\bigl(A_M-(1-P_M)A_M(1-P_M)\bigr)
+    \end{align*}
+    has norm at most $J(F(M)+2\beta(M))$. Hence
+    $w(q)=f(q)+F(q)+2\beta(\max(q-1,0))+2\beta(q)$ has the required properties.
+\end{proof}
+
+\section{Continuous spectral projections}
+\label{sec:gap_stability_continuous}
+
+For a Hermitian $N\times N$ matrix $A$ let $\lambda_0(A)\ge\dots\ge\lambda_{N-1}(A)$ be its
+ordered eigenvalues.
+
+\begin{lemma}[Functional calculus and eigenvectors]
+    \label{lem:gap_stability_eigenvectors}
+    \lean{Matrix.cfc_mulVec_of_mulVec_eq_smul,
+        Matrix.IsHermitian.exists_eigenvalues₀_eq_of_mulVec_eq_smul,
+        Matrix.IsHermitian.exists_mulVec_eq_eigenvalues₀_smul,
+        Matrix.IsHermitian.ext_of_mulVec_eigenvector}
+    \leanok
+    Let $A$ be Hermitian. If $Av=xv$ with $x\in\R$, then $f(A)v=f(x)v$ for every
+    $f:\R\to\R$. The eigenvalues of $A$ are exactly the numbers $\lambda_i(A)$, and two
+    matrices that agree on all eigenvectors of $A$ are equal.
+\end{lemma}
+\begin{proof}\leanok
+    With $q(t)=(f(t)-f(x))/(t-x)$ for $t\ne x$ and $q(x)=0$ one has
+    $f(A)=q(A)(A-x)+f(x)$, which gives the first claim. If $x$ is not an eigenvalue
+    $\lambda_i(A)$, then the indicator function of $x$ gives $0$ at $A$, while it fixes
+    $v$, so $v=0$. The remaining claims follow from an orthonormal eigenbasis.
+\end{proof}
+
+\begin{theorem}[Continuous spectral projections]
+    \label{thm:gap_stability_continuous_projection}
+    \lean{Matrix.IsHermitian.continuousOn_eigenvalues₀,
+        Matrix.exists_continuousOn_spectralProjection_of_gap}
+    \leanok
+    Let $Y$ be a topological space, $I\subseteq Y$, and let $H(s)$, $s\in Y$, be Hermitian
+    matrices depending continuously on $s\in I$. The ordered eigenvalues
+    $\lambda_i(H(s))$ are continuous on $I$. Let $\delta>0$ and let $i$ be an index with
+    $\lambda_{i+1}(H(s))+\delta\le\lambda_i(H(s))$ for all $s\in I$. Then there are
+    orthogonal projections $P(s)$, continuous in $s\in I$ and commuting with $H(s)$, such
+    that every eigenvector $v$ of $H(s)$ with eigenvalue $x$ satisfies either
+    $x\le\lambda_{i+1}(H(s))$ and $P(s)v=v$, or $x\ge\lambda_i(H(s))$ and $P(s)v=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_eigenvectors}
+    The first claim is Weyl's perturbation bound. Let
+    $m(s)=(\lambda_i(H(s))+\lambda_{i+1}(H(s)))/2$ and
+    $\varphi(t)=\max(0,\min(1,\tfrac12-t/\delta))$, and put $P(s)=\varphi(H(s)-m(s))$. The
+    function $\varphi$ is continuous, so $P$ is continuous on $I$. It equals $1$ for
+    $t\le-\delta/2$ and $0$ for $t\ge\delta/2$, so $\varphi(x-m(s))$ is $1$ for the
+    eigenvalues $x\le\lambda_{i+1}(H(s))$ and $0$ for all others.
+\end{proof}
+
+\section{The continuity argument}
+\label{sec:gap_stability_continuity}
+
+For Hermitian $H$ and $\delta\in\R$, a spectral patch of $H$ with separation $\delta$ is
+an orthogonal projection $P$ commuting with $H$ such that $\lvert a-b\rvert\ge\delta$
+whenever $a$ is an eigenvalue of $H$ with an eigenvector in the range of $P$ and $b$ one with
+an eigenvector in the kernel of $P$.
+
+\begin{lemma}[Energies after the transformation]
+    \label{lem:gap_stability_transformed_energies}
+    \lean{ManyBody.gap_of_unitary_transformation}
+    \leanok
+    Let $H_0$ be Hermitian and $P_0$ an orthogonal projection with $H_0P_0=0$ and
+    $\gamma(1-P_0)\le H_0$. Let $H$ be Hermitian and $U$ unitary with
+    $U^\dagger HU=H_0+W+D+e1$, where $e\in\R$, $-cH_0\le W\le cH_0$, $c\le1$ and
+    $\lVert D\rVert\le\eta$. If $H$ commutes with $P=UP_0U^\dagger$, then
+    $\lVert(H-e)P\rVert\le\eta$ and $(e+(1-c)\gamma-\eta)(1-P)\le H(1-P)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_order_bound}
+    For $v$ in the range of $P_0$ both $\langle v,(cH_0+W)v\rangle$ and
+    $\langle v,(cH_0-W)v\rangle$ are nonnegative, and $H_0v=0$, so
+    $\langle v,(cH_0+W)v\rangle=0$ and $Wv=0$. Hence $A=H_0+W+D$ satisfies $AP_0=DP_0$, and
+    $(H-e)P=UDP_0U^\dagger$ gives the first claim. Since $H$ commutes with $P$, $A$ commutes
+    with $P_0$. From $A\ge(1-c)H_0-\eta\ge(1-c)\gamma(1-P_0)-\eta$, conjugation with $1-P_0$
+    gives $A(1-P_0)\ge((1-c)\gamma-\eta)(1-P_0)$, and conjugation with $U$ gives the second
+    claim.
+\end{proof}
+
+\begin{theorem}[The continuity argument]
+    \label{thm:gap_stability_continuity}
+    \lean{ManyBody.exists_gap_of_transformation}
+    \leanok
+    Let $H_0$ and $K$ be Hermitian matrices, $\gamma>0$, and $P_0$ an orthogonal projection
+    with $H_0P_0=0$ and $\gamma(1-P_0)\le H_0$. Let $c\le1/3$ and $\eta\le\gamma/13$, and
+    write $H(s)=H_0+sK$. Suppose that for every $s_0\in[0,1]$ and every continuous family
+    $P(s)$, $s\in[0,s_0]$, of spectral patches of $H(s)$ with separation $\gamma/2$ and
+    $P(0)=P_0$ there are a unitary $U$, matrices $W$ and $D$ and $e\in\R$ with
+    \begin{align*}
+        P(s_0)=UP_0U^\dagger,\quad U^\dagger H(s_0)U=H_0+W+D+e1,\quad
+        -cH_0\le W\le cH_0,\quad\lVert D\rVert\le\eta.
+    \end{align*}
+    Then there are an orthogonal projection $P$ commuting with $H_0+K$ and $e\in\R$ with
+    $\tr P=\tr P_0$, $\lVert(H_0+K-e)P\rVert\le\eta$ and
+    $(e+\gamma/2)(1-P)\le(H_0+K)(1-P)$. This is the final argument
+    of~\cite{Michalakis2013Stability}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_transformed_energies, lem:gap_stability_eigenvectors,
+        thm:gap_stability_continuous_projection}
+    It suffices to find a continuous family of patches on $[0,1]$; the claims then follow
+    from Lemma~\ref{lem:gap_stability_transformed_energies} at $s_0=1$, because
+    $(1-c)\gamma-\eta\ge\tfrac{23}{39}\gamma$. An eigenvector of $H_0$ has eigenvalue $0$ and
+    lies in the range of $P_0$, or has eigenvalue at least $\gamma$ and lies in the kernel of
+    $P_0$. If only one of the two cases occurs, then $P_0\in\{0,1\}$ and the constant family
+    is one of patches. Otherwise there is an index $i$ with
+    $\lambda_i(H_0)\ge\gamma$ and $\lambda_{i+1}(H_0)=0$. Let
+    $g(s)=\lambda_i(H(s))-\lambda_{i+1}(H(s))$, a continuous function with
+    $g(0)\ge\gamma$.
+
+    Suppose $g\ge\gamma/2$ on $[0,s_0]$. Theorem~\ref{thm:gap_stability_continuous_projection}
+    gives a continuous family $P(s)$ of patches with separation $\gamma/2$ on $[0,s_0]$, and
+    $P(0)=P_0$ because both agree on the eigenvectors of $H_0$. By
+    Lemma~\ref{lem:gap_stability_transformed_energies}, applied to eigenvectors for the two
+    eigenvalues, $\lambda_{i+1}(H(s_0))\le e+\eta$ and
+    $\lambda_i(H(s_0))\ge e+(1-c)\gamma-\eta$, so
+    $g(s_0)\ge(1-c)\gamma-2\eta\ge\tfrac{20}{39}\gamma>\gamma/2$.
+
+    If $g(s)\le\gamma/2$ for some $s\in[0,1]$, let $t$ be the least such $s$. The intermediate
+    value theorem gives $g\ge\gamma/2$ on $[0,t]$, so $g(t)>\gamma/2$, a contradiction.
+    Hence $g>\gamma/2$ on $[0,1]$, and the family of patches exists on $[0,1]$.
+\end{proof}

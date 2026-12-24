@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.Spectral.Projection.KernelCompletion
 
@@ -21,12 +22,11 @@ The Hamiltonian of a region is the sum of the terms supported in it, acting on a
 
 The source takes the terms to be projections supported on balls of radius one of a periodic lattice
 and remarks that neither restriction matters. Here the supports have bounded diameter and
-cardinality, and the spheres of the graph have polynomial size.
+cardinality, and the spheres of the graph have polynomial size (`ManyBody.IsUniformlyLocal`).
 
 ## Main definitions
 
 * `ManyBody.Interaction.regionGroundProjection` — the projection `P_B` onto the kernel of `H_B`.
-* `ManyBody.IsUniformlyLocal` — the constants of a family of finite systems.
 * `ManyBody.Interaction.HasLocalTQO` — local topological quantum order up to a scale.
 * `ManyBody.Interaction.HasLocalGap` — the local gaps up to a scale.
 
@@ -45,24 +45,6 @@ namespace ManyBody
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
-
-/-- **The constants of a family of finite systems.** The supports are nonempty, of graph diameter
-at most `R` and of at most `vR` sites; the norms of the terms at one site sum to at most `b₀`; the
-sphere of radius `d` has at most `Kg (d + 1) ^ kg` sites. Michalakis and Zwolak, arXiv:1109.1588,
-Section `sec:ham`, item 1, for the balls of a lattice. -/
-structure IsUniformlyLocal (G : SimpleGraph V) (Φ : Interaction X T) (R vR : ℕ) (b₀ Kg : ℝ)
-    (kg : ℕ) : Prop where
-  /-- The supports are nonempty. -/
-  nonempty : ∀ i, (T i).Nonempty
-  /-- The supports have graph diameter at most `R`. -/
-  edist_le : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, G.edist x y ≤ R
-  /-- The supports have at most `vR` sites. -/
-  card_le : ∀ i, (T i).card ≤ vR
-  /-- The norms of the terms at one site sum to at most `b₀`. -/
-  sum_norm_le : ∀ x, ∑ i with x ∈ T i, ‖Φ.term i‖ ≤ b₀
-  /-- The spheres of the graph grow polynomially. -/
-  card_sphere_le : ∀ x (d : ℕ),
-    ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg
 
 namespace Interaction
 
