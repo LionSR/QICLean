@@ -631,6 +631,10 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_exchange_words, def:party_sheet, def:sites_pair_swap}
+    Exchanging one tensor factor of two copies of a product vector does nothing. The isometry
+    $V_\sigma$ of the splitting data turns $\Omega$ into a product vector up to the error
+    $\varepsilon_\sigma(\Omega)$, and the exchange of the two sheets is, up to this isometry, such
+    an exchange of one factor.
     Since $A\subseteq Y$, the exchanges compose to $F_AF_Y=F_{Y\setminus A}$, and
     $Y\setminus(Y\setminus Z)=Z\cap Y=T$, which is~(\ref{eq:party_exchange_net}). The word $c$ is
     the correction word, and Theorem~\ref{thm:party_exchange_words} gives its properties and the

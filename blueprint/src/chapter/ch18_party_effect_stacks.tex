@@ -700,6 +700,9 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped} below via pairwise combi
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_pair_combine, def:party_source_inventory_prepare}
+    Two sources on the same pair of parties are one source with larger bases, so preparing the two
+    is preparing the one and then relabelling the registers of each party. The rest of the proof
+    applies this repeatedly.
     If $s$ and $t$ share the same unordered pair of parties, let $t'=t$ if their
     ordered endpoints agree and $t'=t^{\mathrm{rev}}$ otherwise (so $\|t'\|=\|t\|=1$
     and $\mathrm{op}(\mathrm{prep}_{t::T}(X))=\mathrm{op}(v_{\mathrm{rev}})\,\mathrm{op}(\mathrm{prep}_{t'::T}(X))$

@@ -17,6 +17,16 @@ the compression of the output density by sampled sources of
 \cite[Lemmas~6.5 and~6.6]{OpenAI2026PolynomialPEPS}, and stacks of sheets as
 used in \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
 
+Three ideas carry the chapter. An effect, which would lose norm, is traded for the insertion of a
+register into a random slot of a stack of copies of its vector; the error is $m^{-1/2}$ for $m$
+copies (Theorem~\ref{thm:party_effect_chain_replace}). Without effects a circuit is a word of
+sources and local contractions, so its output density is an average over the Schmidt indices of its
+sources, and sampled indices approximate it: the number of samples per source is polynomial in the
+number of sources, and exponential only in the number of gates in which one party takes part
+(Theorem~\ref{thm:party_source_sampling}). Finally, a region of a state whose boundary splits can
+be exchanged between two copies by operations of one party
+(Theorem~\ref{thm:party_exchange}).
+
 \input{chapter/ch18_party_syntax}
 \input{chapter/ch18_party_syntax_operations}
 \input{chapter/ch18_party_effect_elimination}

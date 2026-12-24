@@ -748,6 +748,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \begin{proof}\leanok
     \uses{lem:protocols_perm_layer, thm:protocols_dilation, thm:port_unblock_direct_arith,
         lem:port_unblock_perm_circ, lem:port_unblock_routing, lem:port_unblock_gate_encoding}
+    Gather the registers on which a gate acts at one site, apply the gate there at no cost, and
+    undo the routing. Outside the last case, which needs no routing, all of the depth is that of
+    the routing, counted twice.
     Partition the $2q+1$ wires at each physical site into the port wire $0$, $q$ data wires
     $\{1,\dots,q\}$, and $q$ scratch wires $\{q+1,\dots,2q\}$. A zero-cost onsite permutation
     (Lemma~\ref{lem:port_unblock_perm_circ} and Lemma~\ref{lem:port_unblock_routing}) first moves

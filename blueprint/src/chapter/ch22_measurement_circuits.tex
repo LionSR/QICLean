@@ -717,6 +717,9 @@ $N$ in asymptotic phase equivalence.
 \begin{proof}\leanok
     \uses{thm:qccc_circuit_dim_bounded, thm:port_circuit_light_cone,
         thm:qccc_bell_overlap_cut_rank, thm:measurement_adaptive, thm:boundary_gluing}
+    Measurements and feedforward produce a mixture, but every single branch is a circuit of small
+    depth, and a vector of cut rank $R$ overlaps with $\ket{\Phi_B}$ at most $R/B$. The mixture
+    overlaps no more than its branches.
     By Theorem~\ref{thm:qccc_circuit_dim_bounded}, $\Phi'$ is realised by a single branching
     trace-preserving circuit $c$ of depth at most $k\ell$ whose bases on the port wires (which lie
     in $D^c$) stay bounded by $d$. Letting $\ket{\psi'}=J_a\ket{0\cdots0}$ (which has cut rank at

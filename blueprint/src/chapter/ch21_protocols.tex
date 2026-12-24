@@ -749,6 +749,10 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
         thm:circuits_coarsen, thm:circuits_composition, thm:circuits_cost_subadditive,
         lem:circuits_duality, lem:circuits_local_gate_unitary, lem:kraus_family_channel,
         thm:protocols_comp}
+    Cells of $\Gamma'$ of one colour are disjoint, so the gates of a layer that lie in them form
+    one layer on the blocks; a layer therefore becomes at most $r$ layers. To split a
+    layer in this way its input and output systems must agree, and this is arranged by encoding
+    both in one register.
     A block has at most $k$ sites, so a basis with between $1$ and $B$ elements at every site has
     between $1$ and $B^k$ elements on every block. The circuit of $\Phi$ is unbranched, and
     protocols on the blocks compose (Theorem~\ref{thm:protocols_comp}), so it suffices to realise
@@ -992,6 +996,10 @@ its costs do not change.
     \uses{thm:kraus_family_unitary_dilation, lem:circuits_layer_entry, lem:kraus_family_channel,
         lem:circuits_layer_factorization, lem:kraus_family_prod, lem:circuits_dim_bounded,
         lem:circuits_tp_nonempty}
+    Dilate every gate and onsite family that is not already unitary by itself. The only choice is
+    where to put the environment of a gate: at a site of $D$ in its cell, which exists because a
+    gate on a cell disjoint from $D$ is unitary. The map of a layer is a product over its cells
+    and free sites, so tracing out the environment is done factor by factor.
     The dilating circuit is one layer of unitary gates on the same cells. Keep every unitary
     gate and onsite family, with a one-element environment (relabelled along
     $a\mapsto(a,*)$ it stays unitary, Lemma~\ref{lem:kraus_family_prod}), and replace every other one by its
@@ -1264,6 +1272,10 @@ holding a local memory of qudits.
         thm:protocols_encoded_layer, lem:protocols_encoding, lem:protocols_unitary_off,
         thm:protocols_local_dilation, thm:protocols_dilation_layer, lem:protocols_dilation_id,
         thm:protocols_dilation_comp, lem:circuits_dim_bounded}
+    Exchange the registers of $j$, one qudit at a time, through the ports until they lie at the
+    site $j+1$; there the gate on $\{j,j+1\}$ acts on wires of one site and costs nothing; then
+    undo the exchanges. Only the exchanges of ports have cost, $k$ of them on the way there and
+    $k$ on the way back.
     Let $C$ be the set of the left ends $j$ of the cells $\{j,j+1\}$ of $L$. Since $N\ge2$ the
     sites $j$ and $j+1$ are distinct, so the disjointness of the cells gives $j+1\notin C$ for
     $j\in C$. For each $t<k$ run three layers of exchanges of wires: the port with the wire
