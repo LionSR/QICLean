@@ -118,9 +118,10 @@
         \label{eq:mpug_circle_phase_residual}
     \end{align}
     Then $u$ is a cocycle, $r$ is a positive coboundary, and hence $\omega$
-    is cohomologous to the inclusion of $u$.  The inclusion map is injective
-    for every group because pointwise phase is its left inverse; finiteness is
-    used only to prove surjectivity.
+    is cohomologous to the inclusion of $u$.  The induced map
+    $H^n(G,U(1))\to H^n(G,\C^\times)$ is injective for every group and every
+    degree $n$, because the phase induces a left inverse; finiteness is used
+    only to prove surjectivity in degree two.
 
     As recorded in \cite{gap:fbc25_circle_complex_units_cohomology}, this
     algebraic group-cohomology statement for a finite discrete group replaces
@@ -138,6 +139,7 @@
     positive cocycle.  Applying
     Lemma~\ref{thm:mpug_positive_generalized_cocycle} to the one-point label
     set writes $r=d\chi$.  Therefore $\omega\sim u$, which proves
-    surjectivity of coefficient inclusion on degree-two classes.  Its left
-    inverse induced by $q$ proves injectivity.
+    surjectivity of coefficient inclusion on degree-two classes.  By
+    functoriality $q$ induces a left inverse of coefficient inclusion on
+    $H^n$ for every $n$, which proves injectivity.
 \end{proof}
