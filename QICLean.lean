@@ -1480,6 +1480,7 @@ public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
+public import QICLean.ManyBody.Dynamics.BallDecomposition
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
@@ -1493,6 +1494,7 @@ public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+public import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
@@ -1511,6 +1513,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
