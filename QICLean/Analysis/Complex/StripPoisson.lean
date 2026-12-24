@@ -14,6 +14,8 @@ import QICLean.Analysis.Real.SinhIntegral
 import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Strip Poisson kernel, Hirschman bound, and derivative limit
