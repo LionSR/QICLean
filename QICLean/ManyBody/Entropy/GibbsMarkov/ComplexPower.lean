@@ -210,16 +210,13 @@ theorem norm_trace_conjTranspose_mul_le (A B : Matrix α β ℂ) :
     ‖(Aᴴ * B).trace‖ ≤
       Real.sqrt (Matrix.frobeniusNormSq A) * Real.sqrt (Matrix.frobeniusNormSq B) := by
   rw [← Matrix.inner_frobeniusEquivEuclidean A B]
-  have hcs := norm_inner_le_norm (𝕜 := ℂ) (Matrix.frobeniusEquivEuclidean α β A)
-    (Matrix.frobeniusEquivEuclidean α β B)
   have hnorm (X : Matrix α β ℂ) :
       ‖Matrix.frobeniusEquivEuclidean α β X‖ = Real.sqrt (Matrix.frobeniusNormSq X) := by
-    rw [← Real.sqrt_sq (norm_nonneg _)]
-    congr 1
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ), Matrix.inner_frobeniusEquivEuclidean,
-      Matrix.trace_mul_comm, RCLike.re_eq_complex_re,
-      ← Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose]
-  simpa only [hnorm] using hcs
+    let := Matrix.frobeniusNormedAddCommGroup (m := α) (n := β) (α := ℂ)
+    exact ((Matrix.frobeniusEquivEuclidean α β).norm_map X).trans
+      (Real.sqrt_sq (norm_nonneg X)).symm
+  simpa only [hnorm] using norm_inner_le_norm (𝕜 := ℂ)
+    (Matrix.frobeniusEquivEuclidean α β A) (Matrix.frobeniusEquivEuclidean α β B)
 
 theorem frobeniusNormSq_conjTranspose (A : Matrix α β ℂ) :
     Matrix.frobeniusNormSq Aᴴ = Matrix.frobeniusNormSq A := by

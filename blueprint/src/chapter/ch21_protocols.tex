@@ -245,8 +245,11 @@ The protocols of this chapter are unbranched and their onsite families may enlar
 bases, while every layer using a cell of positive cost is counted once whatever the sizes of
 the bases. This differs from the protocols assisted by measurements and classical
 communication of~\cite{Piroli2021LOCC}, whose intersite gates act on physical qudits of fixed
-dimension; no simulation or inclusion between the two relations is proved, and the
-definitions below are those of the present model.
+dimension. On the ring, if the dimensions of the bases are bounded independently of the size,
+phase equivalence in the present model implies phase equivalence in theirs, after an encoding
+into a fixed number of qudits per site (Theorem~\ref{thm:qccc_bounded_phase_inclusion});
+without such a bound a conversion in the present model need not be one in theirs
+(Theorem~\ref{thm:qccc_unbounded_separation}).
 % Scope restriction: docs/paper-gaps/psc21_local_channel_phase_scope.tex.
 
 \begin{definition}[Approximate conversion]

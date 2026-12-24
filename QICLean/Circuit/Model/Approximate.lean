@@ -27,8 +27,9 @@ is an equivalence relation.
 `QuantumCircuit.IsProtocol`: unbranched circuits of trace-preserving plain gates, whose onsite
 families may enlarge the local bases, with every layer of cells of positive cost counted once
 whatever the size of the bases, and with no classical feedforward. The source's intersite gates
-act on fixed physical qudits and its protocols allow classical communication. With bases bounded
-independently of the size the relation here is contained in the source's
+act on fixed physical qudits and its protocols allow classical communication. On the ring, with
+bases bounded independently of the size, equivalence here implies equivalence in the source's sense
+after an encoding into a fixed number of wires per site
 (`IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent`); without a bound it is not
 (`not_isQCccAsymptoticConversion_portRing_bellState_unbounded`). Documented in
 `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
