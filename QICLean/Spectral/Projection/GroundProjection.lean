@@ -47,9 +47,10 @@ theorem groundProjection_mul_self (H : Matrix n n ℂ) :
     groundProjection H * groundProjection H = groundProjection H :=
   kernelProjection_mul_kernelProjection _
 
+omit [Fintype n] in
 private theorem isHermitian_sub_smul {H : Matrix n n ℂ} (hH : H.IsHermitian) (e : ℝ) :
     (H - e • 1).IsHermitian :=
-  hH.isSelfAdjoint.sub ((IsSelfAdjoint.all e).smul (IsSelfAdjoint.one (Matrix n n ℂ)))
+  hH.sub (isHermitian_one.smul (IsSelfAdjoint.all e))
 
 /-- `H P = E₀ P` for the ground projection `P` and the least eigenvalue `E₀`. -/
 theorem IsHermitian.mul_groundProjection {H : Matrix n n ℂ} (hH : H.IsHermitian) :
