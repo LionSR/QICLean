@@ -47,6 +47,7 @@ module only for the notation or the tactic extensions declared in it can be igno
 | `ManyBody/Sites` | matrix foundations, single-system channels |
 | `ManyBody/Dynamics` | matrix foundations, channels, Sites |
 | `ManyBody/Hamiltonian` | matrix foundations, channels, Sites, Dynamics |
+| `ManyBody/ChargeTransport` | matrix foundations, channels, Sites, Dynamics, Hamiltonian |
 | `ManyBody/PoissonWord` | matrix foundations, channels, Entropy, Probability, Sites, Dynamics, Hamiltonian |
 | `ManyBody/ReflectionPositivity` | matrix foundations, channels, Entropy, Sites, Dynamics, Hamiltonian, `ManyBody/Entropy` (Gibbs states) |
 | `Circuit/Gate` | matrix foundations |
