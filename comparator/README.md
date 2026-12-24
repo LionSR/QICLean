@@ -9,7 +9,8 @@ Each directory pairs a short statement file (`Challenge.lean`) with its proof (`
 | `QICLeanComparator/GKSL` | The Gorini–Kossakowski–Sudarshan–Lindblad theorem |
 | `QICLeanComparator/StrongSubadditivity` | Strong subadditivity of the von Neumann entropy |
 | `QICLeanComparator/LiebRobinson` | The Lieb–Robinson bound on finite graphs, in the form of Hastings and Koma |
-| `GlobalMarkov` | Kim's global Markov property of quantum Gibbs states |
+| `QICLeanComparator/GlobalMarkov` | Kim's global Markov property of quantum Gibbs states |
+| `GlobalMarkov` | The same theorems, stated with the definitions of QICLean |
 
 The statements under `QICLeanComparator` import Mathlib only and carry the metadata
 (`formalization.yaml`) that the [Palomar registry](https://palomar-registry.org) requires. The

@@ -1,0 +1,80 @@
+version: v0.4
+project:
+  name: The global Markov property of quantum Gibbs states
+  description: For a quantum system on a finite box in Z^D with a local Hamiltonian of range r and
+    strength J, let sigma be the Gibbs state at inverse temperature beta, let A, B, C partition the
+    box, and set epsilon = M (1 + beta J) |boundary of A| (beta J / (1 + beta J))^(c dist(A, C)),
+    where M and c depend only on D, the largest local dimension and r. Then the conditional mutual
+    information I(A:C|B) of sigma is at most epsilon; for every density matrix rho it is at most
+    D(rho || sigma) + epsilon; and if dist(A, C) > r, the free energy exceeds its relaxation to
+    consistent pairs of density matrices on AB and BC (the Markov entropy decomposition) by at most
+    epsilon. The proof follows Kim. It bounds the free-energy gap by complex interpolation on a
+    strip and controls the boundary values by locality estimates for the dynamics.
+  authors:
+  - Maximilian Lutz
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: Global Markov property of quantum Gibbs states
+  authors:
+  - Isaac H. Kim
+  id: https://hexagonmath.org/2612.03328v1
+  type: paper
+  location: Theorems 1, 2 and 3
+  relationship: formalizes
+  note: Preprint hexagon:2612.03328v1.
+related_formalizations: []
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  msc2020:
+  - 82B10
+  - 81P17
+  - 94A17
+status:
+  scope: Finite boxes in Z^D with finite-dimensional sites and Hermitian terms of range at most r,
+    r >= 1. The constants are stated to exist and are not given in the statements.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: GlobalMarkov.conditionalMutualInfo_gibbsState_le
+    file: comparator/QICLeanComparator/GlobalMarkov/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/GlobalMarkov/comparator.json
+  - declaration: GlobalMarkov.conditionalMutualInfo_le_relativeEntropy_add
+    file: comparator/QICLeanComparator/GlobalMarkov/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/GlobalMarkov/comparator.json
+  - declaration: GlobalMarkov.optimalFreeEnergy_sub_optimalMarkovFreeEnergy_le
+    file: comparator/QICLeanComparator/GlobalMarkov/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/GlobalMarkov/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the authors has reviewed the correspondence with the source.
+alignment:
+  statements:
+  - source: Kim, Theorem 1
+    lean: GlobalMarkov.conditionalMutualInfo_gibbsState_le
+    module: QICLeanComparator.GlobalMarkov.Solution
+    status: proved
+  - source: Kim, Theorem 2
+    lean: GlobalMarkov.conditionalMutualInfo_le_relativeEntropy_add
+    module: QICLeanComparator.GlobalMarkov.Solution
+    status: proved
+  - source: Kim, Theorem 3
+    lean: GlobalMarkov.optimalFreeEnergy_sub_optimalMarkovFreeEnergy_le
+    module: QICLeanComparator.GlobalMarkov.Solution
+    status: proved
