@@ -609,3 +609,14 @@ metrics. No statement that is kept gained a hypothesis.
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and
   Yamagami estimates for Choi-type maps.
+
+## Later removal of the zero-error case analysis
+
+The modules `Kraus/Wielandt/Confusability*` named in the sections above, other than
+`ConfusabilitySpan`, `ConfusabilityDeterminantalBound`, `ConfusabilityHigherCodim`,
+`ConfusabilityMultiShotBound` and `ConfusabilityKrausRankBound`, were later removed (47 files,
+20,783 lines). They held the case analysis for dimensions 6 and 8 of the open zero-error question
+in `docs/paper-gaps/spwc10_zero_error_capacity.tex`, which closed no dimension and had no other
+users. `Kraus.exists_isTracePreserving_same_zeroError_of_isPositivityImproving` moved from
+`ConfusabilityDualCompression` to `ConfusabilityKrausRankBound`. The removed modules remain in the
+history at commit `fe90125`.
