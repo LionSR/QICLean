@@ -234,13 +234,6 @@ omit [DecidableEq P] in
 theorem affectedOwner_true_ne_none (p : P) : affectedOwner (fun _ ↦ true) p ≠ none := by
   simp
 
-omit [DecidableEq P] in
-/-- When every party is affected, no party goes to the exterior party: the parties sent there
-form an empty type. -/
-instance isEmpty_affectedOwner_true_eq_none :
-    IsEmpty {p : P // affectedOwner (fun _ ↦ true) p = none} :=
-  ⟨fun p ↦ affectedOwner_true_ne_none p.val p.property⟩
-
 /-- When every party is affected, the exterior block contains no party, so it has exactly one
 configuration. Source: Theorem 5.2, `04-compression.tex`, lines 357–361. -/
 @[instance_reducible] def uniqueBlockSystemNone [Fintype P] (X : P → Type) :

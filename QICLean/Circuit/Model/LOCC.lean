@@ -57,8 +57,7 @@ infinite-round LOCC is made here.
   becomes binary Kronecker product `⊗ₖ` under `boolConfigEquiv`.
 * `QuantumCircuit.Circuit.toSeparableOperation_op`,
   `QuantumCircuit.Circuit.toSeparableOperation_map`,
-  `QuantumCircuit.Circuit.isTP_toSeparableOperation`,
-  `QuantumCircuit.Circuit.isTraceNonincreasing_toSeparableOperation` — exact branchwise,
+  `QuantumCircuit.Circuit.isTP_toSeparableOperation` — exact branchwise,
   channel-level, and normalization agreement between a bipartite circuit and its packaged
   `SeparableOperation`.
 * `QuantumCircuit.IsFiniteRoundLOCC.exists_separableOperation` — every bipartite finite-round
@@ -267,24 +266,6 @@ theorem Circuit.toSeparableOperation_map [∀ b, Fintype (Z b)] (ev : Interpreta
     rw [hρ, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
   rfl
 
-/-- Channel-level agreement on configuration matrices: `c.map ev` is the map of
-`c.toSeparableOperation ev` conjugated back along `boolConfigEquiv`. -/
-theorem Circuit.map_eq_submatrix_toSeparableOperation_map [∀ b, Fintype (Z b)]
-    (ev : Interpretation G) (c : Circuit (Geometry.sites Bool) G X Z)
-    (σ : Matrix (Config X) (Config X) ℂ) :
-    c.map ev σ =
-      ((c.toSeparableOperation ev).map
-        (σ.submatrix (boolConfigEquiv X).symm (boolConfigEquiv X).symm)).submatrix
-        (boolConfigEquiv Z) (boolConfigEquiv Z) := by
-  rw [c.toSeparableOperation_map ev]
-  have hσ : (σ.submatrix (boolConfigEquiv X).symm (boolConfigEquiv X).symm).submatrix
-      (boolConfigEquiv X) (boolConfigEquiv X) = σ := by
-    ext a b
-    simp
-  rw [hσ]
-  ext a b
-  simp
-
 /-- If every local Kraus family of a bipartite circuit is trace-preserving, then its packaged
 `SeparableOperation` is trace-preserving. -/
 theorem Circuit.isTP_toSeparableOperation [∀ b, Fintype (Z b)] (ev : Interpretation G)
@@ -292,26 +273,6 @@ theorem Circuit.isTP_toSeparableOperation [∀ b, Fintype (Z b)] (ev : Interpret
     (c.toSeparableOperation ev).IsTP := by
   rw [QuantumInfo.SeparableOperation.IsTP, c.toSeparableOperation_toKrausFamily ev]
   exact (c.isTP_krausFamily ev h).reindex (boolConfigEquiv X).symm (boolConfigEquiv Z).symm
-
-/-- If every local Kraus family of a bipartite circuit is trace-nonincreasing, then its packaged
-`SeparableOperation` is trace-nonincreasing. -/
-theorem Circuit.isTraceNonincreasing_toSeparableOperation [∀ b, Fintype (Z b)]
-    (ev : Interpretation G) (c : Circuit (Geometry.sites Bool) G X Z)
-    (h : c.Forall ev KrausFamily.IsTraceNonincreasing) :
-    (c.toSeparableOperation ev).IsTraceNonincreasing := by
-  rw [QuantumInfo.SeparableOperation.IsTraceNonincreasing,
-    c.toSeparableOperation_toKrausFamily ev, KrausFamily.IsTraceNonincreasing,
-    KrausFamily.effect_reindex]
-  have hle : (c.krausFamily ev).effect ≤ 1 := c.isTraceNonincreasing_krausFamily ev h
-  rw [Matrix.le_iff] at hle ⊢
-  have hsub : (1 : Matrix (X false × X true) (X false × X true) ℂ) -
-      (c.krausFamily ev).effect.submatrix (boolConfigEquiv X).symm (boolConfigEquiv X).symm =
-      (1 - (c.krausFamily ev).effect).submatrix
-        (boolConfigEquiv X).symm (boolConfigEquiv X).symm := by
-    ext a b
-    simp [Matrix.one_apply]
-  rw [hsub]
-  exact hle.submatrix (boolConfigEquiv X).symm
 
 end Bipartite
 

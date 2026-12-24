@@ -1,0 +1,314 @@
+\section{Compression of the output density}
+\label{sec:party_compression}
+
+A circuit on parties keeps private registers of unbounded dimension until
+its end. This section proves the sampling part of
+\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}: after the private registers are
+traced out, the output density is approximated in trace norm by replacing
+every pair source by an average of $k$ products of local operators, where $k$
+depends only on the number of gates, their coefficients, the participation of
+a party and the physical dimensions. The proof has four steps.
+\begin{enumerate}
+    \item Every gate is replaced by a gate whose only entangled resources are
+          pair sources (Section~\ref{sec:party_effect_stacks}). The error is a
+          fixed fraction of $\epsilon$.
+    \item Every source operator is replaced by a Gaussian average with the
+          correct mean. The error is a sum over the nonempty sets $S$ of
+          source positions that carry a correction.
+    \item For one set $S$, only the gates that meet the endpoints of $S$ are
+          expanded. The affected parties and the exterior are then joined only
+          by registers of the sources, and the expected trace norm of the
+          correction is at most $Q^{|S|}k^{-|S|/2}$, with no private dimension.
+    \item The sum over $S$ is binomial, so a large enough $k$ gives a small
+          expected error, and some sample does at least as well.
+\end{enumerate}
+
+\subsection{Physical densities and the reduction to sources}
+
+\begin{definition}[Distributed constructions]
+    \label{def:party_distributed_construction}
+    \lean{QuantumCircuit.Party.DistributedConstructionData,
+        QuantumCircuit.Party.DistributedConstruction,
+        QuantumCircuit.Party.DistributedConstruction.physicalDensity}
+    \leanok
+    \uses{def:party_original_circuit}
+    A distributed construction on a nonempty finite set $P$ of parties consists of
+    a unit vector $\phi_p\in\C^{X_p}$ for each party, and an original circuit $w$
+    from $X$ to the system with the basis $\{1,\dots,d_p\}\times V_p$ at $p$. The
+    first factor is the physical register of $p$, the second its private register.
+    With $\psi=\bigotimes_p\phi_p$, its physical density is
+    \begin{align}
+        \rho_w & =\Tr_V\bigl(T_w\ketbra{\psi}{\psi}T_w^\dagger\bigr).
+        \label{eq:party_physical_density}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[The physical density is subnormalized]
+    \label{thm:party_physical_density}
+    \lean{QuantumCircuit.Party.DistributedConstruction.physicalDensity_posSemidef,
+        QuantumCircuit.Party.DistributedConstruction.trace_physicalDensity_le_one,
+        QuantumCircuit.Party.DistributedConstruction.traceNorm_compression_sub_pure_le}
+    \leanok
+    \uses{def:party_distributed_construction}
+    The matrix $\rho_w$ is positive semidefinite and $\Tr\rho_w\le1$. If
+    $\lVert\sigma-\rho_w\rVert_1\le\kappa$ and
+    $\lVert\rho_w-\ketbra{\Omega}{\Omega}\rVert_1\le\eta$ for a unit vector $\Omega$,
+    then $\lVert\sigma-\ketbra{\Omega}{\Omega}\rVert_1\le\kappa+\eta$ and
+    $1-\eta\le\Tr\rho_w$ \cite[Remark~5.3]{OpenAI2026PolynomialPEPS}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_original_op}
+    The operator $T_w$ is a contraction and $\psi$ is a unit vector, so
+    $\Tr\rho_w=\lVert T_w\psi\rVert^2\le1$. The two estimates are the triangle
+    inequality and $\lvert\Tr(\rho_w-\ketbra{\Omega}{\Omega})\rvert\le
+    \lVert\rho_w-\ketbra{\Omega}{\Omega}\rVert_1$.
+\end{proof}
+
+A source circuit is a party circuit in which every gate is a finite sum
+$\sum_\xi c_\xi M_\xi$ of the following form: the monomials $M_\xi$ prepare pair
+sources in the same slots, with vectors $\eta^\xi_s$ that depend on the label
+$\xi$, and then apply local contractions. A source position $s$ is a slot of
+a gate occurrence; its endpoints are two parties of the cell. Every original
+circuit $w$ with $M$ nonprivate gates has a source circuit $R$ as its replacement:
+the elimination of pair effects is applied to every gate, and the additional
+registers it creates are kept to the end and traced out with the private ones.
+
+\begin{theorem}[Reduction to source circuits]
+    \label{thm:party_source_only_density}
+    \lean{QuantumCircuit.Party.sourceGateBudget,
+        QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_density_sub_le_half,
+        QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_density_sub_le_half_of_count_le}
+    \leanok
+    \uses{def:party_distributed_construction, thm:party_pair_effect_elimination_grouped}
+    Let $\epsilon>0$ and let $w$ be an original circuit with at most $M$ nonprivate
+    gates, whose expansions have monomials with at most $r$ pair effects and absolute
+    coefficient sums at most $B$. If every gate is replaced with the error
+    $\delta=\epsilon/(8\max(1,M))$, then, for every contractive readout and
+    every input of norm at most one, the physical densities of $w$ and of its
+    replacement differ by at most $\epsilon/2$ in trace norm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_pair_effect_elimination, def:party_rescale}
+    A replaced gate is within $\delta$ of the original gate followed by a fixed unit
+    vector in the additional registers. Dividing it by $1+\delta$ makes it a
+    contraction and at most doubles the error. The errors of successive contractions
+    add, so the output vectors differ by at most $2M\delta$. A partial trace
+    contracts the trace norm, and
+    $\lVert\ketbra{x}{x}-\ketbra{y}{y}\rVert_1\le2\lVert x-y\rVert$ for vectors of norm
+    at most one. This gives $4M\delta\le\epsilon/2$. The fixed unit vector does not
+    change the partial trace.
+\end{proof}
+
+\subsection{Corrections on sets of source positions}
+
+Let $R$ be a source circuit. Expand all gates on the ket and on the bra side. At a
+source position $s$ of a gate with ket label $\xi$ and bra label $\zeta$, the density
+depends linearly on the source operator
+$X_s^{\xi\zeta}=\ketbra{\eta_s^\xi}{\eta_s^\zeta}$. Replacing these operators by
+arbitrary matrices $T_s^{\xi\zeta}$ defines the source-replaced density $\rho_R[T]$,
+and $\rho_R[X]=\rho_R$.
+
+\begin{theorem}[Subset expansion]
+    \label{thm:party_subset_expansion}
+    \lean{QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity,
+        QuantumCircuit.Party.SourceCircuit.physicalCorrectedSourceTerm,
+        QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_sub_exact}
+    \leanok
+    \uses{def:party_distributed_construction}
+    For all matrices $\Delta_s^{\xi\zeta}$,
+    \begin{align}
+        \rho_R[X+\Delta]-\rho_R[X] & =\sum_{S\neq\varnothing}\rho_{R,S}[\Delta],
+        \label{eq:party_subset_expansion}
+    \end{align}
+    where $S$ runs over the nonempty sets of source positions, and $\rho_{R,S}[\Delta]$
+    carries $\Delta$ at the positions of $S$ and $X$ at all others.
+\end{theorem}
+\begin{proof}\leanok
+    The density is linear in the operator at each position separately. Expand the
+    product over the positions; the empty set gives $\rho_R[X]$.
+\end{proof}
+
+Now sample. Let $\eta_s^\xi=\sum_a\sqrt{\lambda^\xi_a}\ket{u^\xi_a}\ket{v^\xi_a}$ be a
+Schmidt decomposition. For each position $s$ and each pair $(\xi,\zeta)$ of labels of
+its gate, take $k$ independent arrays of standard complex Gaussian variables, and let
+$\widehat X_s^{\xi\zeta}$ be the average~(\ref{eq:source_sampled}) of $k$ products
+$U_j\otimes V_j$ for the weights $\lambda^\xi$ and $\lambda^\zeta$, read in the
+Schmidt vectors. Each product is one operator at each endpoint of $s$.
+
+\begin{theorem}[The sampled sources are unbiased, with small covariance]
+    \label{thm:party_sampled_sources}
+    \lean{QuantumCircuit.Party.SourceCircuit.sampledSourceMatrix,
+        QuantumCircuit.Party.SourceCircuit.sourceGaussianLaw,
+        QuantumCircuit.Party.SourceCircuit.integral_sampledSourceMatrix,
+        QuantumCircuit.Party.SourceCircuit.integral_sourceCorrection_product_mul_conj}
+    \leanok
+    \uses{def:source_product}
+    For $k\ge1$, $\mathbb E\widehat X_s^{\xi\zeta}=X_s^{\xi\zeta}$. Fix a set $S$ of
+    positions and labels $\xi_s,\zeta_s$ for $s\in S$. In Schmidt coordinates the
+    products over $s\in S$ of entries of $\widehat X_s-X_s$, with ket index
+    $i=(a_s,b_s)_s$ and bra index $l=(c_s,d_s)_s$, are pairwise orthogonal, and have
+    the second moments
+    \begin{align}
+        k^{-|S|}\sqrt{p_i\widetilde p_l},\qquad
+        p_i=\prod_s\lambda^{\xi_s}_{a_s}\lambda^{\xi_s}_{b_s},\quad
+        \widetilde p_l=\prod_s\lambda^{\zeta_s}_{c_s}\lambda^{\zeta_s}_{d_s}.
+        \label{eq:party_correction_covariance}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:source_unbiased, thm:random_gaussian_slots}
+    For one position this is Theorem~\ref{thm:source_unbiased}, carried to the slot
+    by the isometries of Schmidt vectors. Fixed labels at different positions select
+    independent samples, so the moments multiply over $S$.
+\end{proof}
+
+\subsection{One set of corrected positions}
+
+Fix $S\neq\varnothing$ and let $A$ be the set of the endpoints of its positions. These are
+the affected parties, and $|A|\le2|S|$. Expand only the gates whose cell meets $A$, and
+keep every other gate whole.
+
+\begin{theorem}[The cost of the expansion]
+    \label{thm:party_corrected_cost}
+    \lean{QuantumCircuit.Party.SourceCircuit.coefficient_physical_cost_le}
+    \leanok
+    Suppose that every party of $A$ takes part in at most $b$ gates, that every
+    expanded gate has absolute coefficient sum at most $B\ge1$, and that every party
+    of $A$ has physical dimension at most $D\ge1$. The absolute sum of the products of
+    ket and bra coefficients of the branches, times $\prod_{p\in A}d_p^2$, is at most
+    $Q^{|S|}$, where
+    \begin{align}
+        Q & =B^{4b}D^4.
+        \label{eq:party_compression_cost}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    At most $b|A|\le2b|S|$ gates are expanded. Their coefficient sums multiply, once
+    for the ket and once for the bra, which gives $B^{4b|S|}$. The product of the
+    squared dimensions is at most $D^{2|A|}\le D^{4|S|}$.
+\end{proof}
+
+\begin{theorem}[The affected parties and the exterior]
+    \label{thm:party_branch_partition}
+    \lean{QuantumCircuit.Party.SourceCircuit.hasSchmidtOutput_partialSchmidtOutput}
+    \leanok
+    \uses{thm:party_op_coarsen, thm:party_source_commutes}
+    Let the local operations of $R$ be contractions, and let the input be prepared by
+    local contractions. In every branch, there are a contraction on the
+    registers of $A$ and a contraction on the registers of the exterior, independent of
+    the vectors at the positions of $S$, such that the output of the branch is obtained
+    by applying their tensor product to the sources of $S$ and the sources with one
+    endpoint in $A$ and the other outside.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_op_coarsen, thm:party_source_commutes}
+    Prepare all sources first; this is possible because a fresh source commutes with
+    the operations on the old registers. A source whose endpoints lie on the same side
+    of $A$ is prepared by an isometry of that side. The remaining operations are the
+    local operations, the local parts of the expanded gates, and the gates that were
+    not expanded; the latter act outside $A$. Hence each of them acts on one side.
+\end{proof}
+
+\begin{theorem}[Expected error of one set]
+    \label{thm:party_corrected_term_error}
+    \lean{QuantumCircuit.Party.SourceCircuit.integral_actualCorrectedSourceTerm_le_lifetime}
+    \leanok
+    \uses{thm:party_subset_expansion, thm:party_sampled_sources}
+    Under the hypotheses of Theorems~\ref{thm:party_corrected_cost}
+    and~\ref{thm:party_branch_partition}, for the sampled corrections
+    $\Delta=\widehat X-X$,
+    \begin{align}
+        \mathbb E\lVert\rho_{R,S}[\Delta]\rVert_1 & \le Q^{|S|}k^{-|S|/2}.
+        \label{eq:party_corrected_term_error}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_corrected_cost, thm:party_branch_partition,
+        thm:source_covariance_error}
+    Fix a ket branch, a bra branch and physical indices $x,y$ of the affected parties.
+    Tracing the private registers of $A$ pairs the two affected contractions of
+    Theorem~\ref{thm:party_branch_partition} into one contraction $O$ between the free
+    source registers. The exterior contractions and the exterior partial trace do not
+    increase the trace norm. What remains is the operator $Z$ of
+    Theorem~\ref{thm:source_covariance_error}, whose weights $\tau,\widetilde\tau$ are
+    the squared Schmidt coefficients of the crossing sources and whose random
+    coefficients have the covariance~(\ref{eq:party_correction_covariance}). So its
+    expected trace norm is at most $k^{-|S|/2}$, whatever the private dimensions are.
+    Summing over the $\prod_{p\in A}d_p^2$ pairs $(x,y)$ and over the branches gives the
+    factor $Q^{|S|}$ of Theorem~\ref{thm:party_corrected_cost}.
+\end{proof}
+
+\subsection{Choosing one sample}
+
+\begin{theorem}[Sampling the sources of a source circuit]
+    \label{thm:party_source_sampling}
+    \lean{QuantumCircuit.Party.SourceCircuit.exists_sourceSample_lifetime_error_le}
+    \leanok
+    \uses{thm:party_sampled_sources, thm:random_sample_count}
+    Let $R$ be a source circuit with contractive local operations and $N$ source
+    positions, in which every party takes part in at most $b$ gates, every gate has
+    absolute coefficient sum at most $B\ge1$ and every physical dimension is at most
+    $D\ge1$. Let $0<\epsilon\le1$, let $Q=B^{4b}D^4$, and let
+    $k=\lceil(8\max(1,N)Q/\epsilon)^2\rceil+1$. For an input prepared by local
+    contractions, some sample satisfies
+    $\lVert\rho_R[\widehat X]-\rho_R\rVert_1\le\epsilon/4$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_subset_expansion, thm:party_corrected_term_error,
+        thm:random_sample_count, thm:random_expected_corrections}
+    By~(\ref{eq:party_subset_expansion}) and~(\ref{eq:party_corrected_term_error}) the
+    expected error is at most
+    $\sum_{S\neq\varnothing}(Q/\sqrt k)^{|S|}=(1+Q/\sqrt k)^N-1$, which is at most
+    $\epsilon/4$ by the choice of $k$. Some sample is at most the expectation.
+\end{proof}
+
+\begin{theorem}[Compression of an original circuit]
+    \label{thm:party_compression_sampling}
+    \lean{QuantumCircuit.Party.OriginalCircuit.exists_sourceSample_original_error_le}
+    \leanok
+    \uses{def:party_distributed_construction, thm:party_source_sampling}
+    Let $w$ be the circuit of a distributed construction with at most $M$ nonprivate
+    gates, in which every party takes part in at most $b$ of them, whose expansions have
+    monomials with at most $r$ pair effects and absolute coefficient sums at most
+    $B\ge1$, and whose physical dimensions are at most $D\ge1$. Let $0<\epsilon\le1$, let $R$
+    be its replacement with the gate error $\epsilon/(8\max(1,M))$, let $N$ be the number
+    of source positions of $R$, and let $Q$ and $k$ be as in
+    Theorem~\ref{thm:party_source_sampling}. Some sample satisfies
+    \begin{align}
+        \lVert\rho_R[\widehat X]-\rho_w\rVert_1 & \le\tfrac34\epsilon.
+        \label{eq:party_compression_error}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_source_only_density, thm:party_source_sampling}
+    The replacement keeps the participation of every party, and the absolute
+    coefficient sums stay at most $B$. Add the error $\epsilon/2$ of
+    Theorem~\ref{thm:party_source_only_density} and the error $\epsilon/4$ of
+    Theorem~\ref{thm:party_source_sampling}.
+\end{proof}
+
+\begin{theorem}[Compression with approximate gate expansions]
+    \label{thm:party_compression_approximate}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_budget,
+        QuantumCircuit.Party.EffectCircuit.exists_sourceSample_approximate_error_le}
+    \leanok
+    \uses{thm:party_compression_sampling}
+    Consider a circuit of contractive local operations and at most $M$ gates, none of them
+    on a single party. Let the gates be arbitrary contractions, each within
+    $\epsilon/(16\max(1,M))$ of a gate expansion by allowed monomials, and let the
+    remaining hypotheses of Theorem~\ref{thm:party_compression_sampling} hold for these
+    expansions. Rescale the expansions to contractions. Then some sample of the replacement of
+    the rescaled circuit is within $\epsilon$ in trace norm of the physical density of the
+    circuit of the exact gates.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_compression_sampling}
+    Rescaling an expansion within $\delta$ of a contraction by $(1+\delta)^{-1}$ gives a
+    contraction within $2\delta$ of it. As in the proof of
+    Theorem~\ref{thm:party_source_only_density}, the physical densities differ by at most
+    $4M\delta\le\epsilon/4$. Add~(\ref{eq:party_compression_error}).
+\end{proof}
+
+No private dimension enters $k$. For fixed branch labels and fixed terms of the averages, all
+operators are products over the parties. So $\rho_R[\widehat X]$ is a contraction of one
+tensor per party, whose links carry the branch labels and the $k$ terms of the averages.

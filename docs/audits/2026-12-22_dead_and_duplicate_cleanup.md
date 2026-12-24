@@ -482,6 +482,129 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   operator on Euclidean space (`Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self`). The
   callers now use the public lemma.
 
+## Ninth pass
+
+One development for each idea of the party circuits, the regional entropies and the replica
+metrics. No statement that is kept gained a hypothesis.
+
+- **Births and deaths of sheets.** The birth and the death of Lemma 6.5 were developed twice, for
+  the environment of all sites not owned by \(P_\circ\) and for an arbitrary environment disjoint
+  from \(T\); only the second was used. It now carries the names `Sheet.birthWord`,
+  `Sheet.deathChain`, `Sheet.birthEquivP`, `Sheet.birthEquivP'` and
+  `Sheet.configBirthOp_apply_changeOwner`, and the death is defined by the adjoints of the local
+  operations of the birth, so that `op_deathChain` is the adjoint of `op_birthWord`. The case in
+  which \(T\) stays at \(P_\circ\) is one local operation, by `Sheet.exists_privateBirthWord` and
+  `Sheet.exists_privateDeathChain`, because the canonical map is a contraction supported on sites
+  of \(P_\circ\). Removed: the modules `Sheet/Environment`, `Sheet/EnvironmentBirth` and
+  `Sheet/EnvironmentDeath`; `privateBirthFamily`, `privateBirthWord` and `privateDeathChain` with
+  their lemmas; `deathFamily`, `birthEquivSelf`, `changeOwner_owner_eq_self_iff`,
+  `changeOwner_self_owner_eq_iff`, `mem_sdiff_birthEnv_iff` and
+  `configBirthOp_apply_changeOwner_self`.
+
+- **Depth lower bounds for the Bell pair.** A unitary dilation is one `QCcc` block without
+  measurements, so its depth lower bounds and its asymptotic separation are now the one-block case
+  of those for `QCcc` protocols, and stand after them in `Circuit/Compile/QCccDepthLowerBound`. The
+  overlap of a vector of small cut rank with the encoded Bell pair is Wolf's Lemma 3.1 (new
+  `ManyBody.sq_norm_inner_le_cutRank_mul`) instead of two projection arguments. No public
+  declaration was removed.
+- **Changes of the sheet stack.** The closure properties were stated for changes with and without
+  a bound on the pair sources. Every change of the schedule has the bound, so only that version
+  stays, with `HasSourceBoundedChange.hasBoundedChange` to forget it. Removed:
+  `HasBoundedChange.mono`, `HasBoundedChange.perm_left`, `HasBoundedChange.perm_right`,
+  `hasBoundedChange_of_perm`, `hasBoundedChange_refl`, `hasBoundedChange_liftOne`,
+  `hasBoundedChange_liftTwo`, `hasBoundedChange_activate`, `hasBoundedChange_perm_liftOne`.
+- **Clipped filters.** The properties of a maximizing filter (it commutes with the regional state
+  and its logarithmic spectrum is a clipped multiple of that of the state) were spelled out in
+  twelve statements. They are now the predicate `Entropy.IsClippedFilter`, by definition the same
+  conjunction.
+- **Bounded adaptive protocols.** The protocols of `K` blocks whose classical control visits the
+  sites in an arbitrary order and those with one fixed order per block were developed in parallel.
+  They are now the cases `boundedControl` and `orderedControl` of `IsControlProtocol`, and what
+  their composition uses is `IsControlFamily`. The predicates `IsBoundedQCccBlock`,
+  `IsBoundedAdaptiveProtocol`, `IsBoundedAdaptiveAsymptoticConversion` and their ordered
+  counterparts keep their names and meaning. Removed, in favour of `IsControlBlock.imp`,
+  `IsControlProtocol.{imp,dimension_bounds,comp,mono,isAdaptiveProtocol}` and
+  `IsControlAsymptoticConversion.{refl,trans}`: `IsBoundedProtocol.isBoundedAdaptiveProtocol`,
+  `IsBoundedQCccBlock.mono`, `IsBoundedAdaptiveProtocol.{dimension_bounds,mono,comp,isAdaptiveProtocol}`,
+  `IsBoundedAdaptiveApproxConversion`, `IsBoundedAdaptiveAsymptoticConversion.trans`, and
+  `IsOrderedBoundedQCccBlock.mono`,
+  `IsOrderedBoundedAdaptiveProtocol.{dimension_bounds,isAdaptiveProtocol,mono,comp}`,
+  `IsOrderedBoundedAdaptiveApproxConversion`,
+  `IsOrderedBoundedAdaptiveAsymptoticConversion.{refl,trans}`.
+- **Depth-zero coarsening of `QCcc` protocols.** The coarsening on the port ring and on the ring
+  are one argument for any geometry whose cells of cost `0` lie in the blocks of a grouping of the
+  sites, by `Layer.exists_coarsen`. Removed: `QuantumCircuit.isTP_prodKraus`, which is
+  `KrausFamily.IsTP.prodFamily`.
+- **Uniform normal form of bounded control.** An instrument followed by maps in normal form is in
+  normal form; the onsite channels, the measurements and the leaves use this one step. The decoding
+  and the extended instrument are `KrausFamily.decode` and `KrausFamily.encode`, and the outcomes
+  outside the code are dropped by `sum_comp_encode_comp_map_encodeCircuit`, for the ring and for the
+  port ring. Removed: `decOp`, `decFamily`, `decFamily_isTP`, `decFamily_map_embed`.
+- **Declarations no result reaches.** The dependency graph of the built library, with every
+  declaration outside the party, model, compilation, site, entropy and replica modules, every name
+  in the blueprint and the paper-gap notes, and every use in the five downstream libraries as
+  roots, does not reach the following; most restate by `rfl` a definition by recursion on
+  circuits. Results with content of their own that are unreached are kept. In
+  `QuantumCircuit.Geometry`: `portChain_cell_inl`, `portChain_cell_inr`, `portChain_cost_inl`,
+  `portChain_cost_inr`. In `QuantumCircuit.Circuit`: `map_eq_submatrix_toSeparableOperation_map`,
+  `isTraceNonincreasing_toSeparableOperation`. In `QuantumCircuit.Party.EffectCircuit`:
+  `isTermwiseBounded_done`, `isTermwiseBounded_gate`, `isTermwiseBounded_localOp`,
+  `isTermwiseBounded_localOps`, `isTermwiseBounded_comp`,
+  `traceNorm_rescaledOriginal_density_sub_le_inv_pow`, `expandMessageGateLists_gate`,
+  `expandMessageGateLists_comp`, `isMessageResourceBounded_gate`, `isMessageResourceBounded_comp`,
+  `isMessageGateApproximation_gate`, `isMessageGateApproximation_comp`, `reexpand_done`,
+  `reexpand_gate`, `reexpand_localOp`, `reexpand_localOps`, `reexpand_comp`,
+  `reexpandGateMaps_gate`, `reexpandGateMaps_comp`, `auxiliary_done`, `auxiliary_gate`,
+  `auxiliary_localOp`, `auxiliary_localOps`, `auxiliary_comp`, `numGates_replacement`,
+  `evalWithGateMaps_done`, `evalWithGateMaps_gate`, `evalWithGateMaps_comp`,
+  `rescaledOriginal_comp`, `isExpansionBounded_done`, `isExpansionBounded_gate`,
+  `isExpansionBounded_localOp`, `isExpansionBounded_localOps`, `isMonomialBounded_done`,
+  `isMonomialBounded_localOp`, `isMonomialBounded_localOps`, `isMonomialBounded_gate`,
+  `isSourceBounded_done`, `isSourceBounded_localOp`, `isSourceBounded_localOps`,
+  `isSourceBounded_gate`, `monomialCount_gate`, `monomialCount_comp_inl`,
+  `monomialCount_comp_inr`. In `QuantumCircuit.Party.OriginalCircuit`: `isTermwiseBounded_comp`,
+  `isTermwiseBounded_gate`, `numGates_replacement`, `nonprivateCount_sourceCircuit`,
+  `nonprivateCount_effectCircuit`, `nonprivateCount_done`, `nonprivateCount_gate`,
+  `nonprivateCount_localOp`, `nonprivateCount_localOps`, `isExpansionBounded_gate`,
+  `isMonomialBounded_gate`, `isSourceBounded_gate`. In `QuantumCircuit.Party`:
+  `gateApproximation_error_inv_pow_le`, `partyReadoutEquiv_apply`, `card_affectedSides_false`,
+  `isEmpty_affectedOwner_true_eq_none`. In `QuantumCircuit.Party.MessageMonomial`:
+  `messageDimensions_segment`, `messageDimensions_comp`, `effectCount_segment`, `expand_segment`,
+  `expand_comp`, `messageDimensions_transfer`, `effectCount_transfer`, `expand_transfer`,
+  `op_segment`, `op_transfer`, `isAllowed_segment`, `isAllowed_transfer`, `isAllowed_comp`. In
+  `QuantumCircuit.Party.SourceCircuit`: `choiceAt_comp_inl`, `choiceAt_comp_inr`,
+  `emptyGateScalar_done`, `emptyGateScalar_localOp`, `emptyGateScalar_localOps`,
+  `sourceOrder_done`, `sourceOrder_localOp`, `sourceOrder_localOps`, `sourceVectorAt_comp_inl`,
+  `sourceVectorAt_comp_inr`, `sourceAt_comp_inl`, `sourceAt_comp_inr`,
+  `partialSourceGlobalMatrix_eq_piKronecker`, `selectedPartialSlotEquiv_apply`,
+  `partialSourceWord_sampled_none_partialTrace_eq_scalar_smul_one`, `gateLocations_done`,
+  `gateLocations_comp`, `gateLocations_localOp`, `gateLocations_localOps`, `gateLocations_gate`,
+  `participants_gate`, `slotCount_gate`, `slotCount_comp_inl`, `slotCount_comp_inr`,
+  `endpoints_comp_inl`, `endpoints_comp_inr`, `branchLabels_gate`, `branchLabels_comp_inl`,
+  `branchLabels_comp_inr`, `leftBasis_comp_inl`, `leftBasis_comp_inr`, `rightBasis_comp_inl`,
+  `rightBasis_comp_inr`, `sourceDims_comp_inl`, `sourceDims_comp_inr`, `choices_done`,
+  `choices_comp`, `choices_localOp`, `choices_localOps`, `coefficient_done`,
+  `coefficient_localOp`, `coefficient_localOps`, `partialWord_done`. In
+  `QuantumCircuit.Party.PreparedSourceGate`: `branchWithSources_vector`. In
+  `QuantumCircuit.Party.Word`: `preparedMatrix_gate_density_eq_sum_single`,
+  `toOriginalCircuit_done`, `toOriginalCircuit_comp`, `isAllowed_combineSources`,
+  `sources_combineSources`, `localPartOp_done`, `localPartOp_localOps`, `isLocal_restrict`. In
+  `QuantumCircuit.Party.Monomial`: `toOriginalCircuit_done`, `toOriginalCircuit_comp`,
+  `nonprivateCount_toOriginalCircuit`. In `QuantumCircuit.Party.SourceGate`:
+  `vector_restrictCell`. In `QuantumCircuit.Party.PairEffectGate`: `vector_restrictCell`. In
+  `QuantumCircuit.Party.OriginalGate`: `toWeightedGate_ofChainGate`. In
+  `QuantumCircuit.Party.ChainGate`: `effectCount_toMonomial_inl`, `effectCount_toMonomial_inr`,
+  `sourceCount_toMonomial_inl`, `sourceCount_toMonomial_inr`. In `QuantumCircuit.Party.Sheet`:
+  `isAllowed_taggedExchangeWord`, `sourceCount_taggedExchangeWord`, `op_taggedExchangeWord`. In
+  `QuantumCircuit.Party.SourceInventory`: `systemEquivOfEqNil_nil`. In
+  `QuantumCircuit.Party.PreparedGate`: `ι_frame`, `coeff_frame`. In
+  `QuantumCircuit.Party.PartyCircuit`: `partyOp_gate`, `isLocal_frame`. In `Entropy`:
+  `cutEnvEquiv_symm_apply`. In `ManyBody`: `supDist_add_right`, `innerPart_glueConfig`. In
+  `QuantumCircuit`: `spectatorConfigEquiv_symm_apply_none`,
+  `spectatorConfigEquiv_symm_apply_some`.
+`QuantumCircuit.layerCrossingCells`, `QuantumCircuit.layerCrossingLeft` and `QuantumCircuit.Layer.cutSchmidtRank_mulVec_le` repeated `QuantumCircuit.Layer.crossingLeftSites` and `QuantumCircuit.Layer.cutRank_kraus_mulVec_le`; `QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le` is now `QuantumCircuit.Layer.cutRank_conjTranspose_kraus_mulVec_le`.
+`QuantumCircuit.prodEntry_mul_placeSingleSite`: the block compiler now multiplies product matrices site by site with `Matrix.piKronecker_mul`.
+
 ## Kept although unused
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and

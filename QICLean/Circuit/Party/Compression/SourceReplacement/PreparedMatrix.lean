@@ -38,8 +38,7 @@ families spanning proper subspaces.
 * `QuantumCircuit.Party.SourceInventory.op_prepareSlots`,
   `QuantumCircuit.Party.SourceInventory.op_prepareSlots_sum_smul`,
   `QuantumCircuit.Party.SourceInventory.op_prepareSlots_eq_sum_single`.
-* `QuantumCircuit.Party.Word.preparedMatrix_density_sum_smul`,
-  `QuantumCircuit.Party.Word.preparedMatrix_gate_density_eq_sum_single`.
+* `QuantumCircuit.Party.Word.preparedMatrix_density_sum_smul`.
 * `QuantumCircuit.Party.Word.preparedMatrix_mul_euclideanOuterProduct`.
 
 ## References
@@ -325,24 +324,6 @@ theorem preparedMatrix_density_eq_sum_single (η ζ : ∀ i, EuclideanSpace ℂ 
             (fun _ a ↦ EuclideanSpace.single a 1) v' ρ a b := by
   rw [v.preparedMatrix_eq_sum_single R B X, v'.preparedMatrix_eq_sum_single R B X]
   exact finite_source_density_expansion _ _ _ _ ρ
-
-/-- **The density of a weighted gate is the sum over both branches and their coordinates in
-the slot bases.** Every coefficient is retained, conjugated on the bra branch. Source:
-Theorem 5.2, `04-compression.tex`, lines 233–267 and 279–355. -/
-theorem preparedMatrix_gate_density_eq_sum_single {ι : Type} [Fintype ι] (c : ι → ℂ)
-    (η : ι → ∀ i, EuclideanSpace ℂ (B.left i × B.right i))
-    (v : ι → Word (SourceInventory.slotSystem R B X) Y) (ρ : Matrix (Config X) (Config X) ℂ) :
-    (∑ ξ, c ξ • (v ξ).preparedMatrix R B (η ξ) X) * ρ *
-        (∑ ξ, c ξ • (v ξ).preparedMatrix R B (η ξ) X)ᴴ =
-      ∑ ξ, ∑ ζ, (c ξ * conj (c ζ)) •
-        ∑ a : ∀ i, B.left i × B.right i, ∑ b : ∀ i, B.left i × B.right i,
-          (∏ i, η ξ i (a i) * conj (η ζ i (b i))) •
-            (v ξ).preparedDensityCoefficient R B X (fun _ a ↦ EuclideanSpace.single a 1)
-              (fun _ a ↦ EuclideanSpace.single a 1) (fun _ a ↦ EuclideanSpace.single a 1)
-              (fun _ a ↦ EuclideanSpace.single a 1) (v ζ) ρ a b := by
-  rw [Matrix.sum_smul_mul_mul_conjTranspose]
-  refine Finset.sum_congr rfl fun ξ _ ↦ Finset.sum_congr rfl fun ζ _ ↦ ?_
-  rw [(v ξ).preparedMatrix_density_eq_sum_single R B X (η ξ) (η ζ) (v ζ) ρ]
 
 /-- A matrix product around an outer product of two vectors is the outer product of their
 images. -/

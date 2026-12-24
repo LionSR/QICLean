@@ -54,10 +54,8 @@ This is an auxiliary for ALVV, arXiv:1602.08828v2, the resampling description
 at lines 749–755, the bootstrap at lines 1065–1074, and the reference
 argument at lines 1801–1813.
 
-**Local fix (sampling and trimming constants):** The probability and trim
-errors retain the corrected constants documented in
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex` and
-`docs/paper-gaps/alvv16_trimming_constant.tex`.
+**Local fix (sampling constants):** The probability retains the corrected
+constants documented in `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 **Scope restriction (one fixed-input sampling step):** one
 half-dimensional sample is drawn from a fixed input space and the success
 event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
@@ -79,8 +77,6 @@ The same sampled space, operator image and trimming projections are retained.
 This supports ALVV, arXiv:1602.08828v2, the resampling description at
 lines 749–755, the bootstrap at lines 1065–1074, and the reference argument
 at lines 1801–1813.
-**Local fix (trimming constant):** The estimate retains the corrected
-increment recorded in `docs/paper-gaps/alvv16_trimming_constant.tex`.
 **Scope restriction (one fixed-input sampling step):** one
 half-dimensional sample is drawn from a fixed input space and the success
 event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
