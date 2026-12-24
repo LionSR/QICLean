@@ -174,42 +174,15 @@ theorem exists_reshaped_succShot_rank_bounds {ι : Type*} [Fintype ι]
       simpa [Fin.cons_self_tail] using h
   have hYne : Y ≠ 0 := hne_of φ hφ
   have hXne : X ≠ 0 := hne_of ψ hψ
-  have hrank_pos : ∀ {M : Matrix (Fin D) (Fin (D ^ k)) ℂ}, M ≠ 0 → 1 ≤ M.rank := by
-    intro M hM; by_contra h0
-    have hbot : LinearMap.range M.mulVecLin = ⊥ :=
-      Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-    apply hM; ext a j
-    have hz : M *ᵥ Pi.single j (1 : ℂ) = 0 := by
-      have hm : M *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin D → ℂ)) :=
-        hbot ▸ LinearMap.mem_range_self M.mulVecLin (Pi.single j 1)
-      rwa [Submodule.mem_bot] at hm
-    simpa [Matrix.mulVec_single_one] using congrFun hz a
   set S := confusabilitySpan K
   let W : Submodule ℂ Mat := (Matrix.traceBilinForm (Fin D)).orthogonal S
-  let Φ := rectTwoSidedMul Yᴴ X
-  let Ψ := rectTwoSidedMul X Yᴴ
-  let W₁ : Submodule ℂ (Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ) := S.map Φ
-  let W₂ : Submodule ℂ Mat := W ⊓ LinearMap.range Ψ
-  have hdim_sum : Module.finrank ℂ W₁ + Module.finrank ℂ W₂ = X.rank * Y.rank :=
-    finrank_map_add_finrank_inf_range_rect_eq S X Y
-  have hW₁_le_range : W₁ ≤ LinearMap.range Φ := by
-    rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩
-  have hW₁_rank : ∀ Z ∈ W₁, Z ≠ 0 → 1 < Z.rank := by
-    rintro _ ⟨A, hA, rfl⟩ hne
+  have hW₁_rank : ∀ A ∈ S, Yᴴ * A * X ≠ 0 → 1 < (Yᴴ * A * X).rank := by
+    intro A hA hne
     by_contra hle
-    have hrank1 : (Φ A).rank = 1 := by
-      have hpos : 0 < (Φ A).rank := by
-        by_contra h0
-        have hbot : LinearMap.range (Φ A).mulVecLin = ⊥ :=
-          Submodule.finrank_eq_zero.mp (by rw [Matrix.finrank_range_mulVecLin]; omega)
-        apply hne; ext i j
-        have hz : (Φ A) *ᵥ Pi.single j (1 : ℂ) = 0 := by
-          have hm : (Φ A) *ᵥ Pi.single j (1 : ℂ) ∈ (⊥ : Submodule ℂ (Fin (D ^ k) → ℂ)) :=
-            hbot ▸ LinearMap.mem_range_self (Φ A).mulVecLin (Pi.single j 1)
-          rwa [Submodule.mem_bot] at hm
-        simpa [Matrix.mulVec_single_one] using congrFun hz i
+    have hrank1 : (Yᴴ * A * X).rank = 1 := by
+      have := Matrix.one_le_rank_of_ne_zero hne
       omega
-    obtain ⟨u, w, hu, hw, hZeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one (Φ A) hrank1
+    obtain ⟨u, w, hu, hw, hZeq⟩ := Matrix.exists_eq_vecMulVec_of_rank_eq_one _ hrank1
     apply hprev
     rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow]
     refine ⟨fun b ↦ star (u (e b)), fun d ↦ w (e d), ?_, ?_, fun M hM ↦ ?_⟩
@@ -219,31 +192,28 @@ theorem exists_reshaped_succShot_rank_bounds {ι : Type*} [Fintype ι]
     · intro h0; apply hw; funext s
       have := congrFun h0 (e.symm s)
       simpa using this
-    · rw [← vecMulVec_trace_transpose_eq e u w M, ← hZeq]
-      change (Yᴴ * A * X *
-        (Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s))ᵀ).trace = 0
-      rw [succShot_trace_eq e φ ψ A M]
+    · rw [← vecMulVec_trace_transpose_eq e u w M, ← hZeq, succShot_trace_eq e φ ψ A M]
       exact horth (Fin.cons A M) (Fin.cases hA hM)
-  have hW₂_rank : ∀ Z ∈ W₂, Z ≠ 0 → 2 < Z.rank := fun Z hZ hne ↦ by
+  have hW₂_rank : ∀ Z ∈ W, Z ∈ LinearMap.range (rectTwoSidedMul X Yᴴ) → Z ≠ 0 →
+      2 < Z.rank := fun Z hZ _ hne ↦ by
     have h3 := rank_ge_three_of_mem_orthogonal_confusabilitySpan K hPI hne
-      ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ.1)
+      ((LinearMap.BilinForm.mem_orthogonal_iff).mp hZ)
     omega
-  have hYh_rank : Yᴴ.rank = Y.rank := Matrix.rank_conjTranspose Y
-  have hW₁_le : Module.finrank ℂ W₁ ≤ (X.rank - 1) * (Y.rank - 1) := by
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := Yᴴ) (B := X) (t := 1)
-      hW₁_le_range hW₁_rank
-    rwa [hYh_rank, mul_comm] at h
-  have hW₂_le_det : Module.finrank ℂ W₂ ≤ (X.rank - 2) * (Y.rank - 2) := by
-    have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := X) (B := Yᴴ) (t := 2)
-      inf_le_right hW₂_rank
-    rwa [hYh_rank] at h
-  have hW₂_le_W : Module.finrank ℂ W₂ ≤ Module.finrank ℂ W :=
-    Submodule.finrank_mono inf_le_left
-  have hineq : X.rank * Y.rank ≤ (X.rank - 1) * (Y.rank - 1) + (X.rank - 2) * (Y.rank - 2) := by
+  have hineq := rank_mul_rank_le_of_rank_gt S X Y hW₁_rank hW₂_rank
+  have hcod : X.rank * Y.rank ≤ (X.rank - 1) * (Y.rank - 1) + Module.finrank ℂ W := by
+    have hsum : Module.finrank ℂ (S.map (rectTwoSidedMul Yᴴ X)) +
+        Module.finrank ℂ (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) =
+        X.rank * Y.rank := finrank_map_add_finrank_inf_range_rect_eq S X Y
+    have hW₁ := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (t := 1)
+      (U := S.map (rectTwoSidedMul Yᴴ X)) (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩)
+      (by rintro _ ⟨A, hA, rfl⟩ hne; exact hW₁_rank A hA hne)
+    have hW₂ := Submodule.finrank_mono
+      (inf_le_left : (W ⊓ LinearMap.range (rectTwoSidedMul X Yᴴ) : Submodule ℂ Mat) ≤ W)
+    rw [Matrix.rank_conjTranspose, mul_comm] at hW₁
     omega
-  have hcod : X.rank * Y.rank ≤ (X.rank - 1) * (Y.rank - 1) + Module.finrank ℂ W := by omega
   obtain ⟨hx4, hy4, hmax, hsum, hprod, hw9⟩ :=
-    rank_arithmetic_of_succShot_ineq (hrank_pos hXne) (hrank_pos hYne) hineq hcod
+    rank_arithmetic_of_succShot_ineq (Matrix.one_le_rank_of_ne_zero hXne)
+      (Matrix.one_le_rank_of_ne_zero hYne) hineq hcod
   exact ⟨X, Y, hXne, hYne, hineq, hx4, hy4, hmax, hsum, hprod, hw9⟩
 
 /-! ### Unconditional all-shot and regularized vanishing through codimension 8 -/
