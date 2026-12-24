@@ -181,6 +181,29 @@ private theorem map_vecMulVec_ofLayer {S : Type} [Fintype S] [DecidableEq S] {Γ
     (L.kraus KrausGate.ev p)ᴴ = _
   simp_rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
 
+/-- The maximally entangled vector on the sites of `D`: equal amplitudes on the configurations with
+the same letter at every site. -/
+private noncomputable def equalAmplitude {S : Type} (B : ℕ) (D : Finset S) :
+    RegionConfig (Qudits S B) D → ℂ :=
+  fun σ ↦ if ∃ z : Fin B, σ = fun _ ↦ z then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ else 0
+
+private theorem sum_star_equalAmplitude_mul {S : Type} [DecidableEq S] {B : ℕ} [NeZero B]
+    {D : Finset S} (hD : D.Nonempty) :
+    ∑ σ, star (equalAmplitude B D σ) * equalAmplitude B D σ = 1 := by
+  have hBpos : (0 : ℝ) < B := Nat.cast_pos.mpr (NeZero.pos B)
+  have hinj : Function.Injective fun (z : Fin B) (_ : D) ↦ z := fun _ _ h ↦
+    congrFun h ⟨_, hD.choose_spec⟩
+  rw [← Fintype.sum_of_injective _ hinj (fun _ ↦ (B : ℂ)⁻¹) _
+    (fun σ hσ ↦ by
+      have h : equalAmplitude B D σ = 0 := ite_eq_right fun ⟨z, h⟩ ↦ hσ ⟨z, h.symm⟩
+      rw [h, mul_zero]) fun z ↦ ?_]
+  · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne B))]
+  · rw [equalAmplitude, ite_eq_left ⟨z, rfl⟩, star_inv₀, Complex.star_def, Complex.conj_ofReal,
+      ← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt hBpos.le, Complex.ofReal_natCast]
+
+/-- One layer prepares the pair: the gate on the cell `{0, 1}` resets it to the maximally entangled
+vector, and every other site is reset to `0`. -/
 private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [NeZero d]
     (hN : 2 ≤ N) {Γ : Geometry (Fin N)} (b₀ : Γ.Cell)
     (hb₀ : Γ.cell b₀ = {⟨0, by omega⟩, ⟨1, by omega⟩}) :
@@ -189,140 +212,70 @@ private theorem isBoundedProtocol_bellState_of_cell {N B d : ℕ} [NeZero B] [Ne
           (star (Pi.single (0 : Config (Qudits (Fin N) d)) 1))) =
         vecMulVec (bellState N B hN) (star (bellState N B hN)) := by
   let e0 : Fin B → ℂ := Pi.single (0 : Fin B) (1 : ℂ)
-  have h0sum : ∑ y : Fin B, star (e0 y) * e0 y = 1 := by
-    rw [Finset.sum_eq_single 0] <;> simp [e0, Pi.single_apply]
-  let L₀ : Layer Γ KrausGate (Qudits (Fin N) d) (Qudits (Fin N) B) :=
-    Layer.ofOnsite fun _ ↦ resetFamily e0
-  let vCell : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀) → ℂ := fun σ ↦
-    if σ ⟨⟨0, by omega⟩, hb₀ ▸ Finset.mem_insert_self _ _⟩ =
-        σ ⟨⟨1, by omega⟩, hb₀ ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩
-    then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ else 0
-  have hvCell : ∑ σ : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀),
-      star (vCell σ) * vCell σ = 1 := by
-    have hBpos : (0 : ℝ) < B := Nat.cast_pos.mpr (NeZero.pos B)
-    let eCell : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀) ≃ Fin B × Fin B :=
-      { toFun := fun σ ↦ (σ ⟨⟨0, by omega⟩, hb₀ ▸ Finset.mem_insert_self _ _⟩,
-          σ ⟨⟨1, by omega⟩,
-            hb₀ ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)
-        invFun := fun p v ↦ if v.val.val = 0 then p.1 else p.2
-        left_inv := fun σ ↦ funext fun ⟨v, hv⟩ ↦ by
-          rw [hb₀, Finset.mem_insert, Finset.mem_singleton] at hv
-          rcases hv with rfl | rfl <;> simp
-        right_inv := fun ⟨_, _⟩ ↦ by simp }
-    rw [← eCell.symm.sum_comp, Fintype.sum_prod_type]
-    have hterm (a : Fin B) :
-        ∑ b : Fin B, star (vCell (eCell.symm (a, b))) * vCell (eCell.symm (a, b)) =
-          (B : ℂ)⁻¹ := by
-      rw [Finset.sum_eq_single a]
-      · rw [show vCell (eCell.symm (a, a)) = ((Real.sqrt (B : ℝ) : ℂ))⁻¹ by simp [vCell, eCell],
-          star_inv₀, Complex.star_def, Complex.conj_ofReal, ← mul_inv, ← Complex.ofReal_mul,
-          Real.mul_self_sqrt hBpos.le, Complex.ofReal_natCast]
-      · intro b _ hba; simp [vCell, eCell, Ne.symm hba]
-      · intro h; exact (h (Finset.mem_univ a)).elim
-    simp_rw [hterm]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne B))]
-  let L₁ : Layer Γ KrausGate (Qudits (Fin N) B) (Qudits (Fin N) B) :=
-    Layer.single b₀ (resetFamily vCell)
-  let circ : Circuit Γ KrausGate (Qudits (Fin N) d) (Qudits (Fin N) B) :=
-    (Circuit.ofLayer L₀).comp (Circuit.ofLayer L₁)
-  refine ⟨circ.map KrausGate.ev, ⟨circ, ?_, ?_, rfl, ?_, ?_⟩, ?_⟩
-  · refine Circuit.Forall.comp _ ⟨Layer.forall_ofOnsite _ fun _ ↦ isTP_resetFamily h0sum,
-      fun _ ↦ trivial⟩
-      ⟨⟨fun ⟨b, hb⟩ ↦ by obtain rfl := Finset.mem_singleton.mp hb; exact isTP_resetFamily hvCell,
-        fun _ ↦ (KrausFamily.isUnitary_single (one_mem _)).isTP⟩, fun _ ↦ trivial⟩
-  · refine (Circuit.depth_comp _ _).trans ?_
-    rw [Circuit.depth_ofLayer, Circuit.depth_ofLayer, Layer.depth_ofOnsite, zero_add]
+  let L : Layer Γ KrausGate (Qudits (Fin N) d) (Qudits (Fin N) B) :=
+    { cells := {b₀}
+      pairwiseDisjoint := by simp
+      gate := fun b ↦ resetFamily (equalAmplitude B (Γ.cell b))
+      onsite := fun _ ↦ resetFamily e0 }
+  refine ⟨(Circuit.ofLayer L).map KrausGate.ev, ⟨Circuit.ofLayer L, ?_, ?_, rfl,
+    Circuit.isUnbranched_ofLayer L, Circuit.isDimBounded_ofLayer L (by simp [Qudits, NeZero.pos])
+      (by simp [Qudits, NeZero.pos])⟩, ?_⟩
+  · refine ⟨⟨fun b ↦ isTP_resetFamily (sum_star_equalAmplitude_mul ?_),
+      fun _ ↦ isTP_resetFamily (by simp [e0, Pi.single_apply])⟩, fun _ ↦ trivial⟩
+    rw [Finset.mem_singleton.mp b.property, hb₀]
+    exact Finset.insert_nonempty _ _
+  · rw [Circuit.depth_ofLayer]
     exact Layer.depth_le_one _
-  · exact (Circuit.isUnbranched_ofLayer _).comp (Circuit.isUnbranched_ofLayer _)
-  · refine (Circuit.isDimBounded_ofLayer L₀ (fun _ _ ↦ ?_) (fun _ _ ↦ ?_)).comp
-      (Circuit.isDimBounded_ofLayer L₁ (fun _ _ ↦ ?_) (fun _ _ ↦ ?_)) <;>
-      simp [Qudits, NeZero.pos]
-  · rw [Circuit.map_comp, LinearMap.comp_apply]
-    let p₀ : L₀.Index := (fun b ↦ (Finset.notMem_empty _ b.property).elim, fun _ ↦ (0 : Fin d))
-    have hL₀ : (Circuit.ofLayer L₀).map KrausGate.ev
-        (vecMulVec (Pi.single (0 : Config (Qudits (Fin N) d)) 1)
-          (star (Pi.single (0 : Config (Qudits (Fin N) d)) 1))) =
-        vecMulVec (Pi.single (0 : Config (Qudits (Fin N) B)) 1)
-          (star (Pi.single (0 : Config (Qudits (Fin N) B)) 1)) := by
-      rw [map_vecMulVec_ofLayer, Finset.sum_eq_single p₀]
-      · have hp₀ : L₀.kraus KrausGate.ev p₀ *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) 1 =
-            Pi.single (0 : Config (Qudits (Fin N) B)) 1 := by
-          funext y; simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply]
-          dsimp only [L₀]; rw [Layer.kraus_ofOnsite, piKronecker_apply]
-          change (∏ s : Fin N, if (0 : Fin d) = 0 then e0 (y s) else 0) = _
-          by_cases hy : y = 0
-          · subst hy; simp [e0]
-          · obtain ⟨s, hs⟩ := Function.ne_iff.mp hy
-            rw [Pi.single_eq_of_ne hy]
-            exact Finset.prod_eq_zero (Finset.mem_univ s) (by simpa [e0, Pi.single_apply] using hs)
-        rw [hp₀]
-      · intro p _ hp
-        have ⟨s, hs⟩ : ∃ s : L₀.Free, p.2 s ≠ (0 : Fin d) := by
-          by_contra hall; push Not at hall
-          exact hp (Prod.ext (funext fun b ↦ (Finset.notMem_empty _ b.property).elim) (funext hall))
-        have hz : L₀.kraus KrausGate.ev p *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) 1 = 0 := by
-          funext y; simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply]
-          dsimp only [L₀]; rw [Layer.kraus_ofOnsite, piKronecker_apply]
-          let x : Fin d := p.2 s
-          exact Finset.prod_eq_zero (Finset.mem_univ s.val) (by
-            change (if (0 : Fin d) = x then e0 (y s.val) else 0) = 0
-            exact ite_eq_right fun h ↦ hs h.symm)
-        rw [hz, star_zero, vecMulVec_zero]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    rw [hL₀, map_vecMulVec_ofLayer]
-    let : Unique L₁.cells := ⟨⟨⟨b₀, Finset.mem_singleton_self b₀⟩⟩,
+  · let : Unique L.cells := ⟨⟨⟨b₀, Finset.mem_singleton_self b₀⟩⟩,
       fun b ↦ Subtype.ext (Finset.mem_singleton.mp b.property)⟩
-    let q₀ : L₁.Index := (fun ⟨b', hb'⟩ ↦ by
-      obtain rfl := Finset.mem_singleton.mp hb'
-      exact (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b')), fun _ ↦ ())
-    have hq₀_def : q₀.1 default = (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀)) := rfl
-    rw [Finset.sum_eq_single q₀]
-    · have hq₀_vec : L₁.kraus KrausGate.ev q₀ *ᵥ Pi.single (0 : Config (Qudits (Fin N) B)) 1 =
-          bellState N B hN := by
-        funext y
-        simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, Layer.kraus_apply]
-        rw [Fintype.prod_unique]
-        have hcell : (L₁.gate default).ev (q₀.1 default) (fun v ↦ y v.val) (fun _ ↦ 0) =
-            vCell (fun v ↦ y v.val) := by
-          let x : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀) := q₀.1 default
-          change (if (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀)) = x then
-            vCell (fun v ↦ y v.val) else 0) = _
-          have hx : x = 0 := hq₀_def; simp only [hx, ↓reduceIte]
-        have hiff (i : Fin N) : i ∉ L₁.cells.biUnion Γ.cell ↔ 2 ≤ i.val := by
-          rw [Layer.free_single_iff, hb₀, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff,
-            Fin.ext_iff]; change ¬ (i.val = 0 ∨ i.val = 1) ↔ 2 ≤ i.val; omega
-        have hfree : (∏ s : L₁.Free, (L₁.onsite s).op (q₀.2 s) (y s.val) 0) =
-            if ∀ i : Fin N, 2 ≤ i.val → y i = 0 then 1 else 0 := by
-          have h1 (s : L₁.Free) : (L₁.onsite s).op (q₀.2 s) (y s.val) 0 =
-              if y s.val = 0 then 1 else 0 := by
-            change (1 : Matrix (Fin B) (Fin B) ℂ) (y s.val) 0 = _; exact Matrix.one_apply
-          simp_rw [h1]
-          by_cases hc : ∀ i : Fin N, 2 ≤ i.val → y i = 0
-          · rw [ite_eq_left hc]
-            exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.val ((hiff s.val).mp s.property))
-          · rw [ite_eq_right hc]; push Not at hc; obtain ⟨i, hi, hne⟩ := hc
-            exact Finset.prod_eq_zero (Finset.mem_univ ⟨i, (hiff i).mpr hi⟩) (ite_eq_right hne)
-        change (L₁.gate default).ev (q₀.1 default) (fun v ↦ y v.val) (fun _ ↦ 0) *
-          (∏ s : L₁.Free, (L₁.onsite s).op (q₀.2 s) (y s.val) 0) = _
-        rw [hcell, hfree]; simp only [bellState, vCell]
-        by_cases h1 : y ⟨0, by omega⟩ = y ⟨1, by omega⟩ <;>
-          by_cases h2 : ∀ i : Fin N, 2 ≤ i.val → y i = 0 <;> simp [h1, h2]
-      rw [hq₀_vec]
-    · intro q _ hq
-      have hne : q.1 default ≠ (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀)) := fun heq ↦
-        hq (Prod.ext (funext fun b ↦ by rw [Unique.eq_default b]; exact heq.trans hq₀_def.symm)
-          (funext fun s ↦ show q.2 s = q₀.2 s from Subsingleton.elim (α := PUnit) _ _))
-      have hz : L₁.kraus KrausGate.ev q *ᵥ Pi.single (0 : Config (Qudits (Fin N) B)) 1 = 0 := by
-        funext y
-        simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, Layer.kraus_apply]
-        rw [Fintype.prod_unique]
-        let x : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀) := q.1 default
-        change (if (0 : RegionConfig (Qudits (Fin N) B) (Γ.cell b₀)) = x
-          then vCell (fun v ↦ y v.val) else 0) * _ = 0
-        rw [ite_eq_right fun heq ↦ hne heq.symm, zero_mul]
+    let q : L.Index := (fun b ↦ (0 : RegionConfig (Qudits (Fin N) d) (Γ.cell b)),
+      fun _ ↦ (0 : Fin d))
+    have hentry (p : L.Index) (y : Config (Qudits (Fin N) B)) :
+        (L.kraus KrausGate.ev p *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) 1) y =
+          (if (0 : RegionConfig (Qudits (Fin N) d) (Γ.cell b₀)) = p.1 default then
+            equalAmplitude B (Γ.cell b₀) (fun v ↦ y v) else 0) *
+          ∏ s : L.Free, if (0 : Fin d) = p.2 s then e0 (y s) else 0 := by
+      simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, Layer.kraus_apply]
+      rw [Fintype.prod_unique]
+      rfl
+    have hfree (i : Fin N) : i ∉ L.cells.biUnion Γ.cell ↔ 2 ≤ i.val := by
+      simp only [L, Finset.singleton_biUnion, hb₀, Finset.mem_insert, Finset.mem_singleton,
+        Fin.ext_iff]
+      omega
+    have hq : L.kraus KrausGate.ev q *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) 1 =
+        bellState N B hN := by
+      funext y
+      have hcell : (∃ z : Fin B, (fun v : Γ.cell b₀ ↦ y v) = fun _ ↦ z) ↔
+          y ⟨0, by omega⟩ = y ⟨1, by omega⟩ := by
+        refine ⟨fun ⟨z, hz⟩ ↦ (congrFun hz ⟨_, by simp [hb₀]⟩).trans
+          (congrFun hz ⟨_, by simp [hb₀]⟩).symm, fun h ↦ ⟨y ⟨0, by omega⟩, funext fun v ↦ ?_⟩⟩
+        have hv : v.val = ⟨0, by omega⟩ ∨ v.val = ⟨1, by omega⟩ := by
+          simpa [hb₀] using v.property
+        rcases hv with hv | hv <;> rw [hv]
+        exact h.symm
+      have hrest : ∏ s : L.Free, e0 (y s) =
+          if ∀ i : Fin N, 2 ≤ i.val → y i = 0 then 1 else 0 := by
+        simp only [e0, Pi.single_apply, Finset.prod_ite_zero, Finset.prod_const_one,
+          Finset.mem_univ, true_implies, Subtype.forall, hfree]
+      rw [hentry]
+      change (if (0 : RegionConfig (Qudits (Fin N) d) (Γ.cell b₀)) = 0 then _ else 0) *
+        (∏ s : L.Free, if (0 : Fin d) = 0 then e0 (y s) else 0) = _
+      simp only [↓reduceIte, hrest, equalAmplitude, hcell, bellState, ite_and, mul_ite, mul_one,
+        mul_zero]
+      split_ifs <;> rfl
+    rw [map_vecMulVec_ofLayer, Finset.sum_eq_single q (fun p _ hp ↦ ?_)
+      fun h ↦ (h (Finset.mem_univ _)).elim, hq]
+    suffices hz : L.kraus KrausGate.ev p *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) 1 = 0 by
       rw [hz, star_zero, vecMulVec_zero]
-    · intro h; exact (h (Finset.mem_univ _)).elim
+    funext y
+    rw [hentry, Pi.zero_apply]
+    by_contra hne
+    obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.mp hne
+    refine hp (Prod.ext (funext fun b ↦ ?_) (funext fun s ↦ ?_))
+    · rw [Unique.eq_default b]
+      exact (not_not.mp fun h ↦ h₁ (ite_eq_right h)).symm
+    · exact (not_not.mp fun h ↦ Finset.prod_ne_zero_iff.mp h₂ s (Finset.mem_univ s)
+        (ite_eq_right h)).symm
 
 /-- **Depth-`1` enlarged-site preparation of the `B`-Bell pair on the ring.** -/
 theorem isBoundedProtocol_bellState_ring {N B d : ℕ} [NeZero B] [NeZero d] (hN : 2 ≤ N) :
