@@ -184,22 +184,6 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
       hstar_linear
     _ = Matrix.toEuclideanLin (V * Vᴴ) := hsum_rankOne.symm
 
-/-- The linear map represented by a rectangular product is the composition of
-the two represented linear maps. -/
-lemma toEuclideanLin_mul_rect {D k : ℕ}
-    (P : Matrix (Fin D) (Fin D) ℂ) (X : Matrix (Fin D) (Fin k) ℂ) :
-    Matrix.toEuclideanLin (P * X) =
-      (Matrix.toEuclideanLin P).comp (Matrix.toEuclideanLin X) := by
-  change Matrix.toLin (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-      (EuclideanSpace.basisFun (Fin D) ℂ).toBasis (P * X) =
-    (Matrix.toLin (EuclideanSpace.basisFun (Fin D) ℂ).toBasis
-      (EuclideanSpace.basisFun (Fin D) ℂ).toBasis P).comp
-      (Matrix.toLin (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-        (EuclideanSpace.basisFun (Fin D) ℂ).toBasis X)
-  exact Matrix.toLin_mul (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-    (EuclideanSpace.basisFun (Fin D) ℂ).toBasis
-    (EuclideanSpace.basisFun (Fin D) ℂ).toBasis P X
-
 /-- If `k ≤ D`, then every rectangular matrix `X : M_{D,k}(ℂ)` is fixed by
 some rank-`k` Hermitian idempotent on the left.  The projection is the
 orthogonal projection onto a `k`-dimensional subspace containing the column
@@ -235,7 +219,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
   · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mp
       (by simpa [P, p] using U.starProjection_isSymmetric)
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul_rect]
+    rw [Matrix.toEuclideanLin_mul]
     have hp : p.IsSymmetricProjection := by
       dsimp [p]
       exact Submodule.isSymmetricProjection_starProjection U
@@ -260,7 +244,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
         _ = U := by simp [p, Submodule.range_starProjection U]
     rw [hrank_range0, hrange, hUfin]
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul_rect]
+    rw [Matrix.toEuclideanLin_mul]
     ext v
     have hvW : Matrix.toEuclideanLin X v ∈ W := by
       exact ⟨v, rfl⟩

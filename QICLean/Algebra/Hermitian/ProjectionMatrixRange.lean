@@ -45,13 +45,10 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Multiplicativity of `Matrix.toEuclideanLin`: matrix multiplication becomes
 composition of Euclidean linear maps. -/
-theorem toEuclideanLin_mul (A B : Matrix n n ℂ) :
-    toEuclideanLin (A * B) = (toEuclideanLin A).comp (toEuclideanLin B) := by
-  change Matrix.toLin (EuclideanSpace.basisFun n ℂ).toBasis
-      (EuclideanSpace.basisFun n ℂ).toBasis (A * B) = _
-  exact Matrix.toLin_mul (EuclideanSpace.basisFun n ℂ).toBasis
-    (EuclideanSpace.basisFun n ℂ).toBasis
-    (EuclideanSpace.basisFun n ℂ).toBasis A B
+theorem toEuclideanLin_mul {l m : Type*} [Fintype m] [DecidableEq m]
+    (A : Matrix l m ℂ) (B : Matrix m n ℂ) :
+    toEuclideanLin (A * B) = (toEuclideanLin A).comp (toEuclideanLin B) :=
+  toLpLin_mul_same 2 A B
 
 /-- The matrix of the orthogonal projection onto the range of an actual
 orthogonal projection matrix is that same matrix. Extracted unchanged
