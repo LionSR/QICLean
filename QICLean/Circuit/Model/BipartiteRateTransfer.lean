@@ -33,8 +33,6 @@ keeps some of the copies of a state, and proves parallel rate transfer under
 
 ## Main definitions
 
-* `QuantumCircuit.splitAddCopiesEquiv` — equivalence splitting `Fin (k + rem) → X`
-  into `(Fin k → X) × (Fin rem → X)`.
 * `QuantumCircuit.keepPrefixCopiesCircuit` — finite-round LOCC circuit keeping
   the first `k ≤ n` party-major copies and tracing out the rest.
 
@@ -61,38 +59,6 @@ open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal
 namespace QuantumCircuit
 
 section CopyCombinators
-
-/-- Equivalence splitting `Fin (k + rem) → X` into prefix and suffix copy tuples. -/
-def splitAddCopiesEquiv (k rem : ℕ) (X : Type) :
-    (Fin (k + rem) → X) ≃ (Fin k → X) × (Fin rem → X) where
-  toFun f := (fun i ↦ f (Fin.castAdd rem i), fun j ↦ f (Fin.natAdd k j))
-  invFun p i :=
-    if h : (i : ℕ) < k then p.1 ⟨i, h⟩ else p.2 ⟨i - k, by omega⟩
-  left_inv f := funext fun i ↦ by
-    by_cases h : (i : ℕ) < k
-    · simp [h]
-    · simp only [h, ↓reduceDIte]; congr 1; ext; dsimp; omega
-  right_inv p := by
-    rcases p with ⟨p1, p2⟩
-    refine Prod.ext (funext fun i ↦ by simp [i.isLt]) (funext fun j ↦ ?_)
-    have hnot : ¬(k + (j : ℕ) < k) := by omega
-    simp [hnot]
-
-private theorem bipartiteCopies_splitAdd {A B : Type} (k rem : ℕ)
-    (ρ : Matrix (A × B) (A × B) ℂ) :
-    (bipartiteCopies (k + rem) ρ).submatrix
-        (Equiv.prodCongr (splitAddCopiesEquiv k rem A).symm (splitAddCopiesEquiv k rem B).symm)
-        (Equiv.prodCongr (splitAddCopiesEquiv k rem A).symm (splitAddCopiesEquiv k rem B).symm) =
-      bipartiteTensor (bipartiteCopies k ρ) (bipartiteCopies rem ρ) := by
-  ext ⟨⟨x1A, x2A⟩, ⟨x1B, x2B⟩⟩ ⟨⟨y1A, y2A⟩, ⟨y1B, y2B⟩⟩
-  simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-    bipartiteCopies_apply, bipartiteTensor_apply]
-  rw [Fin.prod_univ_add]
-  congr 1
-  · refine Finset.prod_congr rfl fun i _ ↦ by simp [splitAddCopiesEquiv, i.isLt]
-  · refine Finset.prod_congr rfl fun j _ ↦ ?_
-    have hnot : ¬(k + (j : ℕ) < k) := by omega
-    simp [splitAddCopiesEquiv, hnot]
 
 /-- Finite-round LOCC circuit keeping the first `k ≤ n` party-major copies and discarding the
 trailing `n - k` copies. -/
@@ -126,16 +92,8 @@ theorem toSeparableOperation_map_keepPrefixCopiesCircuit {A B : Type}
   rw [toSeparableOperation_map_comp, toSeparableOperation_map_comp,
     toSeparableOperation_map_bipartiteReindexCircuit
       (castCopiesEquiv hEq A) (castCopiesEquiv hEq B)]
-  have hcast :
-      (bipartiteCopies n ρ).submatrix
-        (Equiv.prodCongr (castCopiesEquiv hEq A).symm (castCopiesEquiv hEq B).symm)
-        (Equiv.prodCongr (castCopiesEquiv hEq A).symm (castCopiesEquiv hEq B).symm) =
-      bipartiteCopies (k + (n - k)) ρ := by
-    ext ⟨a, b⟩ ⟨a', b'⟩
-    simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-      bipartiteCopies_apply, castCopiesEquiv]
-    exact (finCongr hEq).prod_comp fun i : Fin (k + (n - k)) ↦ ρ (a i, b i) (a' i, b' i)
-  rw [hcast, toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_splitAdd,
+  rw [bipartiteCopies_submatrix_cast_symm,
+    toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_submatrix_splitAdd_symm,
     toSeparableOperation_map_discardRightBipartiteCircuit, trace_bipartiteCopies_eq_one _ hρtr,
     one_smul]
 
@@ -280,7 +238,7 @@ theorem isAchievableDistillationRate_bipartiteTensor_of_lt_add
       Finset.prod_mul_distrib]
   have hjoin : J (bipartiteTensor (bellPairTarget k₁) (bellPairTarget k₂)) =
       bellPairTarget (k₁ + k₂) := by
-    rw [hJmap, bellPairTarget, bellPairTarget, ← bipartiteCopies_splitAdd]
+    rw [hJmap, bellPairTarget, bellPairTarget, ← bipartiteCopies_submatrix_splitAdd_symm]
     ext ⟨a, b⟩ ⟨a', b'⟩
     simp [bellPairTarget]
   refine ⟨Φ, hΦ, (hle _).trans ?_⟩

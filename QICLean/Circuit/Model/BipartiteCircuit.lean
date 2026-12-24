@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Channel.Entanglement.SeparableOperationTensor
 public import QICLean.Circuit.Core.TensorRight
 public import QICLean.Circuit.Model.Distillation
 
@@ -35,6 +36,67 @@ open Matrix ManyBody QuantumInfo
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
 namespace QuantumCircuit
+
+/-! ### Regrouping copies -/
+
+/-- Equivalence splitting `Fin (k + rem) → X` into prefix and suffix copy tuples. -/
+def splitAddCopiesEquiv (k rem : ℕ) (X : Type) :
+    (Fin (k + rem) → X) ≃ (Fin k → X) × (Fin rem → X) where
+  toFun f := (fun i ↦ f (Fin.castAdd rem i), fun j ↦ f (Fin.natAdd k j))
+  invFun p i :=
+    if h : (i : ℕ) < k then p.1 ⟨i, h⟩ else p.2 ⟨i - k, by omega⟩
+  left_inv f := funext fun i ↦ by
+    by_cases h : (i : ℕ) < k
+    · simp [h]
+    · simp only [h, ↓reduceDIte]; congr 1; ext; dsimp; omega
+  right_inv p := by
+    rcases p with ⟨p1, p2⟩
+    refine Prod.ext (funext fun i ↦ by simp [i.isLt]) (funext fun j ↦ ?_)
+    have hnot : ¬(k + (j : ℕ) < k) := by omega
+    simp [hnot]
+
+/-- Changing the number of copies along an equality. -/
+theorem bipartiteCopies_submatrix_cast_symm {A B : Type} {m n : ℕ} (h : m = n)
+    (ρ : Matrix (A × B) (A × B) ℂ) :
+    (bipartiteCopies m ρ).submatrix
+        (Equiv.prodCongr (castCopiesEquiv h A).symm (castCopiesEquiv h B).symm)
+        (Equiv.prodCongr (castCopiesEquiv h A).symm (castCopiesEquiv h B).symm) =
+      bipartiteCopies n ρ := by
+  rw [bipartiteCopies_cast_eq_submatrix h ρ]
+  ext ⟨a, b⟩ ⟨a', b'⟩
+  simp
+
+/-- `m * n` copies are `m` copies of `n` copies. -/
+theorem bipartiteCopies_submatrix_cast_flatten_symm {A B : Type} {l m n : ℕ} (h : l = m * n)
+    (ρ : Matrix (A × B) (A × B) ℂ) :
+    (bipartiteCopies l ρ).submatrix
+        (Equiv.prodCongr ((castCopiesEquiv h A).trans (flattenCopiesEquiv m n A)).symm
+          ((castCopiesEquiv h B).trans (flattenCopiesEquiv m n B)).symm)
+        (Equiv.prodCongr ((castCopiesEquiv h A).trans (flattenCopiesEquiv m n A)).symm
+          ((castCopiesEquiv h B).trans (flattenCopiesEquiv m n B)).symm) =
+      bipartiteCopies m (bipartiteCopies n ρ) := by
+  rw [bipartiteCopies_cast_eq_submatrix h ρ, bipartiteCopies_mul_eq_submatrix]
+  ext ⟨a, b⟩ ⟨a', b'⟩
+  simp
+
+/-- `k + rem` copies are `k` copies next to `rem` copies. -/
+theorem bipartiteCopies_submatrix_splitAdd_symm {A B : Type} (k rem : ℕ)
+    (ρ : Matrix (A × B) (A × B) ℂ) :
+    (bipartiteCopies (k + rem) ρ).submatrix
+        (Equiv.prodCongr (splitAddCopiesEquiv k rem A).symm (splitAddCopiesEquiv k rem B).symm)
+        (Equiv.prodCongr (splitAddCopiesEquiv k rem A).symm (splitAddCopiesEquiv k rem B).symm) =
+      bipartiteTensor (bipartiteCopies k ρ) (bipartiteCopies rem ρ) := by
+  ext ⟨⟨x1A, x2A⟩, ⟨x1B, x2B⟩⟩ ⟨⟨y1A, y2A⟩, ⟨y1B, y2B⟩⟩
+  simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
+    bipartiteCopies_apply, bipartiteTensor_apply]
+  rw [Fin.prod_univ_add]
+  congr 1
+  · refine Finset.prod_congr rfl fun i _ ↦ by simp [splitAddCopiesEquiv, i.isLt]
+  · refine Finset.prod_congr rfl fun j _ ↦ ?_
+    have hnot : ¬(k + (j : ℕ) < k) := by omega
+    simp [splitAddCopiesEquiv, hnot]
+
+/-! ### Circuits of the two parties -/
 
 /-- Any locally trace-preserving bipartite circuit on `Geometry.sites Bool` belongs to
 `IsBipartiteFiniteRoundLOCC`. -/

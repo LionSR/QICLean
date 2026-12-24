@@ -495,6 +495,7 @@ public import QICLean.Analysis.Real.HilbertMetricUniqueness
 public import QICLean.Analysis.Real.HopfOrderOscillation
 public import QICLean.Analysis.Real.HopfOscillationSharpness
 public import QICLean.Analysis.Real.HopfProjectiveSpectrum
+public import QICLean.Analysis.Real.IndependentSums
 public import QICLean.Analysis.Real.InformationResetScalar
 public import QICLean.Analysis.Real.IteratedPowerDepth
 public import QICLean.Analysis.Real.LogClipping

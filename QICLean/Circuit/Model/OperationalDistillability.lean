@@ -227,28 +227,12 @@ private theorem toSeparableOperation_map_prepareZeroFromEmpty {A B : Type}
     KrausFamily.single, Matrix.submatrix_apply, Matrix.single_apply, Prod.mk.injEq]
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp
 
+private theorem succ_mul_eq_add (R M : ℕ) : (R + 1) * M = M + R * M := by ring
+
+/-- Separates the first of `R + 1` blocks of `M` copies from the others. -/
 private def splitFirstBlockEquiv (R M : ℕ) (X : Type) :
     (Fin ((R + 1) * M) → X) ≃ (Fin M → X) × (Fin (R * M) → X) :=
-  let h : (R + 1) * M = M + R * M := by ring
-  (castCopiesEquiv h X).trans
-    { toFun := fun f ↦ (fun i ↦ f (Fin.castAdd (R * M) i), fun j ↦ f (Fin.natAdd M j))
-      invFun := fun p k ↦
-        if hk : (k : ℕ) < M then p.1 ⟨k, hk⟩
-        else p.2 ⟨k - M, by omega⟩
-      left_inv := fun f ↦ by
-        funext k
-        by_cases hk : (k : ℕ) < M
-        · simp [hk]
-        · simp only [hk, ↓reduceDIte]
-          congr 1
-          ext
-          dsimp
-          omega
-      right_inv := fun ⟨p1, p2⟩ ↦ by
-        refine Prod.ext (funext fun i ↦ ?_) (funext fun j ↦ ?_)
-        · simp [i.isLt]
-        · have hnot : ¬ (M + (j : ℕ) < M) := by omega
-          simp [hnot] }
+  (castCopiesEquiv (succ_mul_eq_add R M) X).trans (splitAddCopiesEquiv M (R * M) X)
 
 private theorem bipartiteCopies_splitFirstBlock {A B : Type} (R M : ℕ)
     (ρ : Matrix (A × B) (A × B) ℂ) :
@@ -256,17 +240,9 @@ private theorem bipartiteCopies_splitFirstBlock {A B : Type} (R M : ℕ)
         (Equiv.prodCongr (splitFirstBlockEquiv R M A).symm (splitFirstBlockEquiv R M B).symm)
         (Equiv.prodCongr (splitFirstBlockEquiv R M A).symm (splitFirstBlockEquiv R M B).symm) =
       bipartiteTensor (bipartiteCopies M ρ) (bipartiteCopies (R * M) ρ) := by
-  have h : (R + 1) * M = M + R * M := by ring
-  ext ⟨⟨x1A, x2A⟩, ⟨x1B, x2B⟩⟩ ⟨⟨y1A, y2A⟩, ⟨y1B, y2B⟩⟩
-  simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-    bipartiteCopies_apply, bipartiteTensor_apply]
-  rw [← (finCongr h).symm.prod_comp, Fin.prod_univ_add]
-  congr 1
-  · refine Finset.prod_congr rfl fun i _ ↦ ?_
-    simp [splitFirstBlockEquiv, castCopiesEquiv, i.isLt]
-  · refine Finset.prod_congr rfl fun j _ ↦ ?_
-    have hnot : ¬ (M + (j : ℕ) < M) := by omega
-    simp [splitFirstBlockEquiv, castCopiesEquiv, hnot]
+  rw [← bipartiteCopies_submatrix_splitAdd_symm,
+    ← bipartiteCopies_submatrix_cast_symm (succ_mul_eq_add R M)]
+  rfl
 
 /-- Adaptive repeat-until-success finite-round LOCC circuit running `circ` up to `R` times on
 independent blocks of `M` copies, halting upon the first outcome satisfying `succ`. -/
@@ -343,15 +319,7 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
   | zero =>
     dsimp only [repeatUntilSuccess]
     rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteReindexCircuit]
-    have hsub :
-        (bipartiteCopies (0 * M) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (zero_mul M) A).symm
-            (castCopiesEquiv (zero_mul M) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (zero_mul M) A).symm
-            (castCopiesEquiv (zero_mul M) B).symm) = bipartiteCopies 0 ρ := by
-      rw [bipartiteCopies_cast_eq_submatrix (zero_mul M) ρ]
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp
-    rw [hsub, toSeparableOperation_map_prepareZeroFromEmpty]
+    rw [bipartiteCopies_submatrix_cast_symm, toSeparableOperation_map_prepareZeroFromEmpty]
     simp
   | succ R ih =>
     dsimp only [repeatUntilSuccess]

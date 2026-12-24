@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Circuit.Model.BellHashing
+public import QICLean.Analysis.Real.IndependentSums
 public import Mathlib.Algebra.Order.Floor.Semifield
 
 /-!
@@ -539,139 +540,33 @@ private theorem sum_prod_isoWeight (n : ℕ) (f : ℝ) :
   rw [← Fintype.prod_sum]
   simp [sum_isoWeight]
 
-/-- Exact variance of `hammingWeight` under i.i.d. `isoWeight f` equals `n * (1 - f) * f`. -/
-private theorem chebyshev_variance_isoWeight (n : ℕ) (f : ℝ) :
-    (∑ x : Fin n → BellBit,
-      (∏ j : Fin n, isoWeight f (x j)) *
-        ((hammingWeight x : ℝ) - (n : ℝ) * (1 - f)) ^ 2) =
-      (n : ℝ) * (1 - f) * f := by
-  let ind (b : BellBit) : ℝ := if b = (false, false) then 0 else 1
-  let d (b : BellBit) : ℝ := ind b - (1 - f)
-  have hmean : ∑ b : BellBit, isoWeight f b * d b = 0 := by
-    simp only [Fintype.sum_prod_type, Fintype.sum_bool, isoWeight, d, ind, Prod.mk.injEq]
-    norm_num
-    ring
-  have hvar : ∑ b : BellBit, isoWeight f b * (d b * d b) = (1 - f) * f := by
-    simp only [Fintype.sum_prod_type, Fintype.sum_bool, isoWeight, d, ind, Prod.mk.injEq]
-    norm_num
-    ring
-  have hdiff : ∀ x : Fin n → BellBit,
-      (hammingWeight x : ℝ) - (n : ℝ) * (1 - f) = ∑ j : Fin n, d (x j) := by
-    intro x
-    have hwt : (hammingWeight x : ℝ) = ∑ j : Fin n, ind (x j) := by
-      simp only [hammingWeight, ind]
-      rw [← Finset.sum_boole]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      by_cases h : x j = (false, false) <;> simp [h]
-    rw [hwt, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul]
-  simp_rw [hdiff, sq, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  have houter : ∀ i : Fin n,
-      (∑ x : Fin n → BellBit, ∑ j : Fin n,
-        (∏ k : Fin n, isoWeight f (x k)) * (d (x i) * d (x j))) = (1 - f) * f := by
-    intro i
-    rw [Finset.sum_comm]
-    rw [Finset.sum_eq_single i]
-    · have hfact : ∀ x : Fin n → BellBit,
-          (∏ k : Fin n, isoWeight f (x k)) * (d (x i) * d (x i)) =
-            ∏ k : Fin n, if k = i then isoWeight f (x k) * (d (x k) * d (x k))
-              else isoWeight f (x k) := by
-        intro x
-        rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-          ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-        simp only [↓reduceIte]
-        have hrest :
-            (∏ k ∈ Finset.univ.erase i,
-              if k = i then isoWeight f (x k) * (d (x k) * d (x k)) else isoWeight f (x k)) =
-              ∏ k ∈ Finset.univ.erase i, isoWeight f (x k) :=
-          Finset.prod_congr rfl fun k hk ↦ by simp [Finset.ne_of_mem_erase hk]
-        rw [hrest]; ring
-      simp_rw [hfact]
-      rw [(Fintype.prod_sum fun k b ↦
-        if k = i then isoWeight f b * (d b * d b) else isoWeight f b).symm,
-        ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-      simp only [↓reduceIte, hvar]
-      have hrest :
-          (∏ k ∈ Finset.univ.erase i,
-            ∑ b : BellBit, if k = i then isoWeight f b * (d b * d b) else isoWeight f b) = 1 :=
-        Finset.prod_eq_one fun k hk ↦ by simp [Finset.ne_of_mem_erase hk, sum_isoWeight]
-      rw [hrest, mul_one]
-    · intro j _ hji
-      have hfact : ∀ x : Fin n → BellBit,
-          (∏ k : Fin n, isoWeight f (x k)) * (d (x i) * d (x j)) =
-            ∏ k : Fin n, if k = i ∨ k = j then isoWeight f (x k) * d (x k)
-              else isoWeight f (x k) := by
-        intro x
-        rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-          ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
-        have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hji, Finset.mem_univ j⟩
-        rw [← Finset.mul_prod_erase _ _ hj_mem, ← Finset.mul_prod_erase _ _ hj_mem]
-        simp only [true_or, or_true, ↓reduceIte]
-        have hrest :
-            (∏ k ∈ (Finset.univ.erase i).erase j,
-              if k = i ∨ k = j then isoWeight f (x k) * d (x k) else isoWeight f (x k)) =
-              ∏ k ∈ (Finset.univ.erase i).erase j, isoWeight f (x k) := by
-          refine Finset.prod_congr rfl fun k hk ↦ ?_
-          have hkj : k ≠ j := Finset.ne_of_mem_erase hk
-          have hki : k ≠ i := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hk)
-          simp [hki, hkj]
-        rw [hrest]; ring
-      simp_rw [hfact]
-      rw [(Fintype.prod_sum fun k b ↦
-        if k = i ∨ k = j then isoWeight f b * d b else isoWeight f b).symm]
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hmean])
-    · simp
-  have hsum_all :
-      (∑ i : Fin n, ∑ x : Fin n → BellBit, ∑ j : Fin n,
-        (∏ k : Fin n, isoWeight f (x k)) * (d (x i) * d (x j))) = (n : ℝ) * (1 - f) * f := by
-    simp_rw [houter, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
-  exact hsum_all
-
-/-- Chebyshev tail bound: for `99 / 100 ≤ f ≤ 1` and `n ≥ 1`, the probability mass outside
+/-- **Chebyshev bound.** For `99 / 100 ≤ f ≤ 1`, the mass of the Bell-error strings outside
 `typicalBall n` is at most `100 / n`. -/
 private theorem tailMass_typicalBall_le {n : ℕ} (hn : 1 ≤ n) {f : ℝ}
     (hf_ge : 99 / 100 ≤ f) (hf_le : f ≤ 1) :
     (∑ x ∈ Finset.univ \ typicalBall n, ∏ j : Fin n, isoWeight f (x j)) ≤ 100 / (n : ℝ) := by
-  have hf0 : 0 ≤ f := by linarith
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hterm : ∀ x ∈ Finset.univ \ typicalBall n,
-      ((n : ℝ) / 100) ^ 2 * (∏ j : Fin n, isoWeight f (x j)) ≤
-        (∏ j : Fin n, isoWeight f (x j)) *
-          ((hammingWeight x : ℝ) - (n : ℝ) * (1 - f)) ^ 2 := by
-    intro x hx
-    have hnot : ¬ (50 * hammingWeight x ≤ n) := by
+  let d (b : BellBit) : ℝ := (if b = (false, false) then 0 else 1) - (1 - f)
+  have hmean : ∑ b, isoWeight f b * d b = 0 := by
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, isoWeight, d, Prod.mk.injEq]
+    norm_num
+    ring
+  have hvar : ∑ b, isoWeight f b * d b ^ 2 = (1 - f) * f := by
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, isoWeight, d, Prod.mk.injEq]
+    norm_num
+    ring
+  have hd (x : Fin n → BellBit) : ∑ j, d (x j) = (hammingWeight x : ℝ) - n * (1 - f) := by
+    simp [d, hammingWeight, Finset.sum_sub_distrib, Finset.sum_ite, mul_sub]
+  refine (Fintype.sum_prod_le_div_sq_of_le_abs (isoWeight_nonneg (by linarith) hf_le)
+    (sum_isoWeight f) hmean (t := n / 100) (by positivity) _ fun x hx ↦ ?_).trans ?_
+  · have hnot : ¬ (50 * hammingWeight x ≤ n) := by
       simpa [typicalBall] using (Finset.mem_sdiff.mp hx).2
     have hgt : (n : ℝ) < 50 * (hammingWeight x : ℝ) := by exact_mod_cast (not_le.mp hnot)
-    have hdev : (n : ℝ) / 100 ≤ (hammingWeight x : ℝ) - (n : ℝ) * (1 - f) := by
-      nlinarith only [hf_ge, hgt]
-    have hsq : ((n : ℝ) / 100) ^ 2 ≤ ((hammingWeight x : ℝ) - (n : ℝ) * (1 - f)) ^ 2 :=
-      pow_le_pow_left₀ (by positivity) hdev 2
-    have hw : 0 ≤ ∏ j : Fin n, isoWeight f (x j) :=
-      Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)
-    nlinarith only [hsq, hw]
-  have hsum_le :
-      ((n : ℝ) / 100) ^ 2 *
-          (∑ x ∈ Finset.univ \ typicalBall n, ∏ j : Fin n, isoWeight f (x j)) ≤
-        (n : ℝ) * (1 - f) * f := by
-    rw [Finset.mul_sum, ← chebyshev_variance_isoWeight n f]
-    calc (∑ x ∈ Finset.univ \ typicalBall n,
-            ((n : ℝ) / 100) ^ 2 * ∏ j : Fin n, isoWeight f (x j))
-        ≤ ∑ x ∈ Finset.univ \ typicalBall n,
-            (∏ j : Fin n, isoWeight f (x j)) *
-              ((hammingWeight x : ℝ) - (n : ℝ) * (1 - f)) ^ 2 :=
-            Finset.sum_le_sum hterm
-      _ ≤ ∑ x : Fin n → BellBit,
-            (∏ j : Fin n, isoWeight f (x j)) *
-              ((hammingWeight x : ℝ) - (n : ℝ) * (1 - f)) ^ 2 :=
-            Finset.sum_le_univ_sum_of_nonneg fun x ↦ mul_nonneg
-              (Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)) (sq_nonneg _)
-  have hrhs : (n : ℝ) * (1 - f) * f ≤ (n : ℝ) / 100 := by
-    have h1 : 0 ≤ (n : ℝ) * (1 - f) := by nlinarith only [hf_le]
-    have h2 : (n : ℝ) * (1 - f) * f ≤ (n : ℝ) * (1 - f) * 1 := by nlinarith only [hf_le, h1]
-    nlinarith only [hf_ge, h2]
-  rw [le_div_iff₀ hn_pos]
-  nlinarith
+    rw [hd]
+    exact le_abs.mpr (Or.inl (by nlinarith only [hf_ge, hgt]))
+  · have hf : (1 - f) * f ≤ 1 / 100 := by nlinarith only [hf_ge, hf_le]
+    rw [hvar, div_le_div_iff₀ (by positivity) hn_pos]
+    nlinarith only [mul_le_mul_of_nonneg_left hf (sq_nonneg (n : ℝ))]
 
 end ConcentrationAndBall
 
@@ -690,49 +585,19 @@ theorem isAchievableDistillationRate_half_isotropicState2 {f : ℝ}
         (9 / 10 : ℝ) < 1))).const_mul 2
   refine isAchievableDistillationRate_of_tendsto hε ?_
   filter_upwards [eventually_ge_atTop 1] with n hn m hm
-  obtain rfl : m = n / 2 := by
+  have hm' : m = n / 2 := by
     rw [hm, ← Nat.floor_div_eq_div (K := ℝ)]
     congr 1; push_cast; ring
-  set m := n / 2
-  set r := n - n / 2
-  have hmr : n = m + r := (Nat.add_sub_of_le (Nat.div_le_self n 2)).symm
-  let w : (Fin (m + r) → BellBit) → ℝ := fun x ↦ ∏ j : Fin (m + r), isoWeight f (x j)
-  have hw_nonneg : ∀ x, 0 ≤ w x := fun x ↦
-    Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)
-  have hw_tot : ∑ x, w x = 1 := sum_prod_isoWeight (m + r) f
-  obtain ⟨C, hCTP, hCerr⟩ :=
-    exists_hashingCircuit_traceNorm_le (typicalBall (m + r)) w hw_nonneg hw_tot
-  let eCast := castCopiesEquiv hmr (Fin 2)
-  let C' := (bipartiteReindexCircuit eCast eCast).comp C
-  have hC'TP : C'.Forall KrausGate.ev KrausFamily.IsTP :=
-    (forall_isTP_bipartiteReindexCircuit eCast eCast).comp _ hCTP
-  have hsub :
-      ((bipartiteReindexCircuit eCast eCast).toSeparableOperation KrausGate.ev).map
-          (bipartiteCopies n (isotropicState2 f)) =
-        bipartiteCopies (m + r) (isotropicState2 f) := by
-    rw [toSeparableOperation_map_bipartiteReindexCircuit]
-    ext ⟨a, b⟩ ⟨a', b'⟩
-    simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-      bipartiteCopies_apply, eCast, castCopiesEquiv]
-    exact (finCongr hmr).prod_comp fun i : Fin (m + r) ↦
-      isotropicState2 f (a i, b i) (a' i, b' i)
-  have hC'map :
-      (C'.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (isotropicState2 f)) =
-        (C.toSeparableOperation KrausGate.ev).map
-          (∑ x : Fin (m + r) → BellBit, (w x : ℂ) • bellTensorProj x) := by
-    rw [toSeparableOperation_map_comp, hsub,
-      bipartiteCopies_isotropicState2_eq_sum_bellTensorProj]
-  refine ⟨_, isBipartiteFiniteRoundLOCC_toSeparableOperation C' hC'TP, ?_⟩
-  rw [hC'map]
+  obtain ⟨r, rfl⟩ : ∃ r, n = m + r := ⟨n - m, by omega⟩
+  obtain ⟨C, hCTP, hCerr⟩ := exists_hashingCircuit_traceNorm_le (typicalBall (m + r))
+    (fun x ↦ ∏ j, isoWeight f (x j))
+    (fun x ↦ Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j))
+    (sum_prod_isoWeight (m + r) f)
+  refine ⟨_, isBipartiteFiniteRoundLOCC_toSeparableOperation C hCTP, ?_⟩
+  rw [bipartiteCopies_isotropicState2_eq_sum_bellTensorProj]
   have htail := tailMass_typicalBall_le (n := m + r) (by omega) hf_ge hf_le
   have hball := typicalBall_card_div_le (m + r)
-  have hr_eq : m + r - (m + r) / 2 = r := by omega
-  rw [hr_eq] at hball
-  have hnmr : ((m + r : ℕ) : ℝ) = (n : ℝ) := by exact_mod_cast hmr.symm
-  have hpow : (9 / 10 : ℝ) ^ (m + r) = (9 / 10 : ℝ) ^ n := by rw [← hmr]
-  rw [hnmr] at htail
-  rw [hpow] at hball
-  dsimp only [w] at hCerr
+  rw [show m + r - (m + r) / 2 = r by omega] at hball
   linarith
 
 /-- **BDSW 1996 One-Way Hashing (arbitrary high-fidelity two-qubit states):** every two-qubit
