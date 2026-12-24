@@ -272,6 +272,7 @@ public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.Analysis.Exponential.InvariantExponentialComparison
 public import QICLean.Analysis.Exponential.KroneckerExponential
+public import QICLean.Analysis.Exponential.LayeredConjugation
 public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
@@ -279,6 +280,7 @@ public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProjectedEvolution
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
+public import QICLean.Analysis.Exponential.RelativeExponential
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
@@ -1498,6 +1500,7 @@ public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound

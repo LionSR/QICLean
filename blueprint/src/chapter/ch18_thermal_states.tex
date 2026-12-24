@@ -674,6 +674,174 @@ connected if it is connected in the graph joining terms whose supports meet.
     containing the site together with a matrix unit.
 \end{proof}
 
+\section{Imaginary-time evolution in one dimension}
+\label{sec:thermal_araki}
+
+In dimension two and higher the operator $e^{zH}Ae^{-zH}$ can grow with the
+size of the system once $|z|$ exceeds a fixed value. In one dimension it is
+bounded uniformly in the size for every complex $z$, and its part far from $A$
+decays faster than every exponential. This is a theorem of
+Araki~\cite{Araki1969Gibbs} for finite-range interactions of the infinite
+chain; the statements below are for finite systems, with constants that do not
+depend on the size. The following lemma contains the argument.
+
+\begin{lemma}[Conjugation by a layered exponential]
+    \label{lem:layered_conjugation}
+    \lean{Matrix.norm_exp_conjugation_layers_le,
+        Matrix.norm_exp_conjugation_layers_sub_le}
+    \leanok
+    Let $W_0,W_1,\dots$ be complex matrices with $\|W_j\|\le w$ such that
+    $W_i$ and $W_j$ commute for $|i-j|\ge2$, and let $A$ commute with $W_j$
+    for every $j\ge1$. Put $H_N=\sum_{j<N}W_j$. Then for every $N$ and every
+    $z\in\C$,
+    \begin{align}
+        \|e^{zH_N}Ae^{-zH_N}\|\le\|A\|\exp\bigl(e^{2w|z|}-1\bigr),
+        \label{eq:layered_conjugation}
+    \end{align}
+    and for $N\le N'$ and $0<\theta\le1$,
+    \begin{align}
+        \|e^{zH_{N'}}Ae^{-zH_{N'}}-e^{zH_N}Ae^{-zH_N}\|
+        \le2\|A\|\,\theta^N\exp\bigl(e^{2w|z|/\theta}-1\bigr).
+        \label{eq:layered_conjugation_local}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Suppose that $B$ commutes with $W_j$ for all $j>p$. In
+    $[H_N,B]=\sum_{j<p}[W_j,B]+[W_p,B]$ the first sum again commutes with
+    $W_j$ for $j>p$, and the last commutator commutes with $W_j$ for $j>p+1$.
+    Both facts use that layers at distance at least two commute. Hence the
+    $m$-th iterated commutator of $B$ with $H_N$ has norm at most
+    $(2w)^m b_{m,p}\|B\|$, where $b_{0,p}=1$ and
+    $b_{m+1,p}=p\,b_{m,p}+b_{m,p+1}$. The solution is
+    $b_{m,p}=e^{-1}\sum_k(k+p)^m/k!$, so that $b_{m,0}$ is the $m$-th Bell
+    number, and $\sum_m b_{m,0}x^m/m!=\exp(e^x-1)$. This gives
+    \eqref{eq:layered_conjugation}. The iterated commutators of order
+    $m\le N$ are the same for $H_N$ and $H_{N'}$; for $m>N$ each term is
+    multiplied by at most $\theta^{N-m}\ge1$, which gives
+    \eqref{eq:layered_conjugation_local}.
+\end{proof}
+
+\begin{theorem}[Araki's bound for a finite system]
+    \label{thm:araki_levels}
+    \lean{ManyBody.Interaction.norm_exp_conjugation_levels_le,
+        ManyBody.Interaction.norm_exp_conjugation_levels_sub_le}
+    \leanok
+    \uses{def:dynamics_interaction}
+    Let $H=\sum_ih_i$ be the sum of the terms of an interaction on a finite
+    set of sites $V$, and let $\delta:V\to\N$ vary by at most $r\ge1$ on the
+    support of each term. Suppose that for every $j$ the norms of the terms
+    whose supports meet $\{\delta=j\}$ sum to at most $J$. If $A$ is supported
+    on $\{\delta=0\}$, then for every $z\in\C$,
+    \begin{align}
+        \|e^{zH}Ae^{-zH}\|\le\|A\|\exp\bigl(e^{2(r+1)J|z|}-1\bigr).
+        \notag
+    \end{align}
+    Let $H_N$ be the sum of the terms supported on $\{\delta\le Nr\}$. For
+    $N\ge1$ and $0<\theta\le1$,
+    \begin{align}
+        \|e^{zH}Ae^{-zH}-e^{zH_N}Ae^{-zH_N}\|
+        \le2\|A\|\,\theta^N\exp\bigl(e^{2(r+1)J|z|/\theta}-1\bigr).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:layered_conjugation}
+    Terms of empty support are scalars and do not contribute. Let $W_0$ be the
+    sum of the terms with $\max\delta\le r$ on their support, and $W_j$, for
+    $j\ge1$, the sum of those with $jr<\max\delta\le(j+1)r$. A term of $W_j$
+    with $j\ge1$ lives on levels larger than $(j-1)r$ and at most $(j+1)r$.
+    Therefore $W_j$ commutes with $A$ for $j\ge1$, and layers at distance at
+    least two commute. Each term of $W_j$ meets one of at most $r+1$ levels,
+    so $\|W_j\|\le(r+1)J$. Since $H_N=\sum_{j<N}W_j$ up to a scalar,
+    Lemma~\ref{lem:layered_conjugation} applies.
+\end{proof}
+
+\begin{corollary}[The chain]
+    \label{cor:araki_chain}
+    \lean{ManyBody.Interaction.norm_exp_conjugation_chain_le,
+        ManyBody.Interaction.norm_exp_conjugation_chain_sub_le}
+    \leanok
+    \uses{def:dynamics_interaction}
+    Let an interaction on a chain of $L$ sites have terms of range $R\ge1$
+    whose norms, at every site, sum to at most $J$, and let $A$ be supported
+    on the sites $[a,b)$. Then for every $z\in\C$,
+    \begin{align}
+        \|e^{zH}Ae^{-zH}\|
+        \le\|A\|\exp\bigl(e^{2(R+1)\max(b-a,2)J|z|}-1\bigr).
+        \notag
+    \end{align}
+    Replacing $H$ by the sum of the terms supported on $[a-NR,b+NR)$, with
+    $N\ge1$, changes $e^{zH}Ae^{-zH}$ by at most
+    $2\|A\|\,\theta^N\exp\bigl(e^{2(R+1)\max(b-a,2)J|z|/\theta}-1\bigr)$ for
+    every $0<\theta\le1$. The bounds do not depend on $L$ or on the dimensions
+    of the sites.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:araki_levels}
+    Apply Theorem~\ref{thm:araki_levels} to the distance $\delta$ from
+    $[a,b)$. The level $0$ has at most $b-a$ sites and every other level at
+    most two.
+\end{proof}
+
+\begin{lemma}[Relative exponentials]
+    \label{lem:relative_exponential}
+    \lean{NormedSpace.norm_exp_mul_exp_neg_add_le,
+        NormedSpace.norm_exp_add_mul_exp_neg_le,
+        NormedSpace.norm_exp_mul_exp_neg_add_sub_le}
+    \leanok
+    Let $x$, $y$ and $p$ be elements of a Banach algebra whose unit has norm
+    one, and suppose that $\|e^{sx}pe^{-sx}\|\le K$ and
+    $\|e^{sy}pe^{-sy}\|\le K$ for $0\le s\le1$. Then $e^xe^{-(x+p)}$ and its
+    inverse have norm at most $e^K$. If in addition
+    $\|e^{sx}pe^{-sx}-e^{sy}pe^{-sy}\|\le\varepsilon$ for $0\le s\le1$, then
+    $\|e^xe^{-(x+p)}-e^ye^{-(y+p)}\|\le\varepsilon e^{2K}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The function $U_s=e^{sx}e^{-s(x+p)}$ solves
+    $U_s'=-(e^{sx}pe^{-sx})U_s$ with $U_0=1$, and its inverse solves the
+    corresponding equation with the coefficient on the right. The difference
+    of two such solutions solves the first equation with an inhomogeneity of
+    norm at most $\varepsilon e^K$. Gr\"onwall's inequality gives the three
+    bounds.
+\end{proof}
+
+\begin{theorem}[Relative exponentials in one dimension]
+    \label{thm:araki_relative_exponential}
+    \lean{ManyBody.Interaction.norm_exp_mul_exp_neg_add_levels_le,
+        ManyBody.Interaction.norm_exp_add_mul_exp_neg_levels_le,
+        ManyBody.Interaction.norm_exp_mul_exp_neg_add_levels_sub_le}
+    \leanok
+    \uses{def:dynamics_interaction}
+    In the setting of Theorem~\ref{thm:araki_levels}, let $P$ be supported on
+    $\{\delta=0\}$, and put
+    $K=|z|\,\|P\|\exp\bigl(e^{2(r+1)J|z|}-1\bigr)$. Then
+    $U=e^{zH}e^{-z(H+P)}$ satisfies $\|U\|\le e^K$ and $\|U^{-1}\|\le e^K$.
+    Let $U_N$ be the same operator for $H_N$. For $N\ge1$ and
+    $0<\theta\le1$,
+    \begin{align}
+        \|U-U_N\|\le2|z|\,\|P\|\,\theta^N
+        \exp\bigl(e^{2(r+1)J|z|/\theta}-1\bigr)e^{2K}.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:araki_levels, lem:relative_exponential}
+    By Theorem~\ref{thm:araki_levels}, $\|e^{szH}(zP)e^{-szH}\|\le K$ for
+    $0\le s\le1$, and the same operator for $H_N$ differs from it by at most
+    $2|z|\|P\|\theta^N\exp(e^{2(r+1)J|z|/\theta}-1)$. Apply
+    Lemma~\ref{lem:relative_exponential}.
+\end{proof}
+
 \section{The KMS condition}
 \label{sec:thermal_kms}
 
