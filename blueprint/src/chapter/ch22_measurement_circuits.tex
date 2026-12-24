@@ -1216,7 +1216,7 @@ $N$ in asymptotic phase equivalence.
         QuantumCircuit.exists_siteWire_to_qudits, QuantumCircuit.exists_qudits_to_siteWire,
         QuantumCircuit.twoWireSiteEquiv, QuantumCircuit.swapBell,
         QuantumCircuit.swapBell_mem_unitaryGroup, QuantumCircuit.swapBell_apply_zero,
-        QuantumCircuit.prodEntry_mul_placeSingleSite, QuantumCircuit.map_block_preparation}
+        QuantumCircuit.map_block_preparation}
     \leanok
     \uses{def:qccc_protocol, def:qccc_ordered_bounded_adaptive, def:protocols_port_ring,
         thm:protocols_port_code}
@@ -1310,22 +1310,29 @@ $N$ in asymptotic phase equivalence.
 \begin{proof}\leanok
     \uses{lem:qccc_normal_form_and_teleport, thm:qccc_port_ring, thm:protocols_port_code,
         thm:port_bounded_asymptotic_compile, lem:random_kraus_trace_norm_contraction}
-    For~(1), because $2m+1\ge3$, each site $i$ carries two non-port ancilla wires $w_1=1$ and
-    $w_2=2$ in $D_N$. At depth $0$, a whole-site unitary layer prepares a $B$-dimensional Bell
-    pair across $(i,w_1)$ and $(i,w_2)$ for each measured site $i\in\pi$ while moving
-    the logical state from $(i,w_2)$ onto $(i,w_1)$. Sequential single-site local operations along
-    the wire list $\{(i,w_1)\colon i\in\pi\}$ then apply the outcome-conditioned
-    Stinespring dilation and Bell-basis measurement unitary on $(i,w_1)$, measure wire $(i,w_1)$
-    once, and apply the inverse Pauli teleportation frame on $(i,w_2)$, followed at the leaves by
-    the leaf Stinespring unitaries on $(i,w_2)$; tracing out the environment registers in $D_N$
-    recovers the exact normal-form channel by Lemma~\ref{lem:qccc_normal_form_and_teleport}(3).
-    Prepending each block's compiled depth-$2mT_1$ unitary dilation via
-    Lemma~\ref{lem:qccc_normal_form_and_teleport}(1) and~(2) yields~(2). Composing $K$ such
-    single blocks with the depth-$0$ input decoding and output re-encoding of
-    Lemma~\ref{lem:qccc_normal_form_and_teleport}(4) plus one trailing block for the final quantum
-    circuit yields~(3) with block count $K+1$ independent of $N$. Choosing
-    $m=\lceil\log_d B\rceil\ge1$ (and $m=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ for mutual
-    conversions) and applying trace-norm contractivity under the isometric port encoding yields~(4).
+    The point of~(1) is that a block may measure each wire only once and act on it no more,
+    whereas a normal-form control map acts again at a site that it has measured. Teleportation
+    separates the two: the measured state is moved to one wire and its continuation lives on
+    another. Since $2m+1\ge3$, each site $i$ has two wires $w_1=1$ and $w_2=2$ in $D_N$. At depth
+    $0$, a unitary inside each measured site $i\in\pi$ moves the logical state from $(i,w_2)$ to
+    $(i,w_1)$ and leaves a $B$-dimensional Bell pair across $(i,w_1)$ and $(i,w_2)$. At the turn of
+    site $i$, the dilated instrument chosen by the earlier outcomes is applied on $(i,w_1)$, and
+    this wire is measured in the Bell basis together with the outcome register of the instrument.
+    Undoing the Pauli frame on $(i,w_2)$ leaves there the state after the instrument, with an
+    amplitude $B^{-1}$ that does not depend on the outcome. All states and operators
+    are products over the sites, so this is the identity of
+    Lemma~\ref{lem:qccc_normal_form_and_teleport}(3) at the site $i$ alone. After the last
+    measurement the leaf operators are applied through their dilations on the wires $(i,w_2)$, and
+    tracing out the environment sums over their outcomes.
+
+    For~(2), bring the control of the block into the normal form of
+    Lemma~\ref{lem:qccc_normal_form_and_teleport}(2), and prepend the depth-$2mT_1$ unitary dilation
+    of its circuit to the block of~(1) by Lemma~\ref{lem:qccc_normal_form_and_teleport}(1). For~(3),
+    compose the $K$ blocks and one more for the final circuit; the input is decoded at depth $0$
+    inside the first block and the output is coded in the last. For~(4), take
+    $m=\lceil\log_d B\rceil$, or $m=\lceil\log_d\max(B_1,B_2)\rceil$ for both directions. The code of
+    the sites is an isometry, so it keeps the trace-norm error, and the depth is multiplied by the
+    constant $2m$.
 \end{proof}
 
 \begin{definition}[Sitewise product-LOCC channels, adaptive measurement chains, and control-selected gadgets]

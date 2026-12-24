@@ -603,6 +603,7 @@ metrics. No statement that is kept gained a hypothesis.
   `QuantumCircuit`: `spectatorConfigEquiv_symm_apply_none`,
   `spectatorConfigEquiv_symm_apply_some`.
 `QuantumCircuit.layerCrossingCells`, `QuantumCircuit.layerCrossingLeft` and `QuantumCircuit.Layer.cutSchmidtRank_mulVec_le` repeated `QuantumCircuit.Layer.crossingLeftSites` and `QuantumCircuit.Layer.cutRank_kraus_mulVec_le`; `QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le` is now `QuantumCircuit.Layer.cutRank_conjTranspose_kraus_mulVec_le`.
+`QuantumCircuit.prodEntry_mul_placeSingleSite`: the block compiler now multiplies product matrices site by site with `Matrix.piKronecker_mul`.
 
 ## Kept although unused
 
