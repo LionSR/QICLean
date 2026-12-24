@@ -1932,10 +1932,12 @@ public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
 public import QICLean.ManyBody.Thermal.AreaLaw
+public import QICLean.ManyBody.Thermal.Chain.Blocks
 public import QICLean.ManyBody.Thermal.Chain.Contraction
 public import QICLean.ManyBody.Thermal.Chain.Cut
 public import QICLean.ManyBody.Thermal.Chain.Decay
 public import QICLean.ManyBody.Thermal.Chain.Mass
+public import QICLean.ManyBody.Thermal.Chain.OrderedProduct
 public import QICLean.ManyBody.Thermal.Chain.RegionTrace
 public import QICLean.ManyBody.Thermal.Chain.Transfer
 public import QICLean.ManyBody.Thermal.Clustering
