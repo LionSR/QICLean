@@ -221,27 +221,6 @@ noncomputable def prodChannel {N : ℕ} {Y Y' : Fin N → Type}
   (⟨∀ s, (K s).Index, fun f ↦ piKronecker fun s ↦ (K s).op (f s)⟩ :
     KrausFamily (Config Y) (Config Y')).map
 
-/-- Sitewise Kraus products preserve trace when each factor does. -/
-theorem isTP_prodKraus {N : ℕ} {Y Y' : Fin N → Type}
-    [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Y' s)]
-    (K : ∀ s : Fin N, KrausFamily (Y s) (Y' s)) (hK : ∀ s, (K s).IsTP) :
-    (⟨∀ s, (K s).Index, fun f ↦ piKronecker fun s ↦ (K s).op (f s)⟩ :
-      KrausFamily (Config Y) (Config Y')).IsTP := by
-  change ∑ f : ∀ s, (K s).Index,
-      (piKronecker fun s ↦ (K s).op (f s))ᴴ * piKronecker (fun s ↦ (K s).op (f s)) = 1
-  simp_rw [conjTranspose_piKronecker, piKronecker_mul]
-  ext x y
-  simp only [Matrix.sum_apply, piKronecker_apply, Matrix.one_apply]
-  rw [← Fintype.prod_sum fun s idx ↦ (((K s).op idx)ᴴ * (K s).op idx) (x s) (y s)]
-  have hsite : ∀ s : Fin N, (∑ idx : (K s).Index, ((K s).op idx)ᴴ * (K s).op idx) (x s) (y s) =
-      if x s = y s then 1 else 0 := fun s ↦ by rw [hK s, Matrix.one_apply]
-  simp_rw [← Matrix.sum_apply, hsite]
-  by_cases hxy : x = y
-  · subst hxy; simp
-  · rw [ite_eq_right hxy]
-    obtain ⟨s, hs⟩ := Function.ne_iff.mp hxy
-    exact Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)
-
 /-- Fixed-order sitewise product-LOCC channels along a site measurement list `seq : List (Fin N)`:
 arbitrary sitewise product TP channels (`onsite`) interleaved with sequential single-site TP
 instruments (`measure`) whose classical outcomes branch along the fixed order `seq`.
@@ -280,7 +259,7 @@ theorem IsSiteProductLOCC.isChannel {N : ℕ} {seq : List (Fin N)}
   induction h with
   | id => exact isChannel_id
   | onsite K hK _ ih =>
-    exact isChannel_comp (KrausFamily.isChannel_map (isTP_prodKraus K hK)) ih
+    exact isChannel_comp (KrausFamily.isChannel_map (KrausFamily.IsTP.prodFamily hK)) ih
   | measure s₀ M hM Ψ _ ih =>
     rw [isChannel_iff_exists_kraus_normalized]
     choose r A hA hTP using fun idx ↦ (ih idx).exists_kraus_normalized

@@ -531,6 +531,10 @@ metrics. No statement that is kept gained a hypothesis.
   `IsOrderedBoundedAdaptiveProtocol.{dimension_bounds,isAdaptiveProtocol,mono,comp}`,
   `IsOrderedBoundedAdaptiveApproxConversion`,
   `IsOrderedBoundedAdaptiveAsymptoticConversion.{refl,trans}`.
+- **Depth-zero coarsening of `QCcc` protocols.** The coarsening on the port ring and on the ring
+  are one argument for any geometry whose cells of cost `0` lie in the blocks of a grouping of the
+  sites, by `Layer.exists_coarsen`. Removed: `QuantumCircuit.isTP_prodKraus`, which is
+  `KrausFamily.IsTP.prodFamily`.
 
 ## Kept although unused
 

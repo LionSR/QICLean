@@ -1504,13 +1504,17 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qccc_locc_no_info_gain_and_properties, lem:qccc_sequential_locc}
-    For~(1) and~(2), every depth-$0$ circuit on the port ring (or ring) uses only cost-$0$
-    single-site cells, so its environment preparation, unitary circuit, and environment trace-out
-    each factor as sitewise product channels; each single-wire measurement in sequential site
-    local operations along a duplicate-free wire list projects onto the host site in $\Fin{N}$,
-    giving at most $W$ occurrences per site per block (hence at most $kW$ across $k$ blocks on the
-    port ring, and a duplicate-free list on the single-wire ring). For~(3), matching each
+    \uses{lem:qccc_locc_no_info_gain_and_properties, lem:qccc_sequential_locc,
+        thm:circuits_coarsen}
+    Parts~(1) and~(2) are one argument. Group the sites of a geometry into $\Fin{N}$ so that
+    every cell of cost $0$ lies in one group: by host site on the port ring, and trivially on the
+    ring, all of whose cells have positive cost. A layer of depth $0$ then coarsens to a layer
+    whose cells are single groups (Theorem~\ref{thm:circuits_coarsen}), which is a product of
+    channels over the groups. So the preparation of the environments, the unitary circuit and the
+    partial trace are sitewise product channels, and the measurement of a wire is an instrument on
+    its group. The sequential measurements visit distinct wires, so a group of $W$ wires is visited
+    at most $W$ times in one block and at most $kW$ times in $k$ blocks, and on the ring no site
+    is visited twice. For~(3), matching each
     $\iota_D(\sigma(j))$ to the index of its earliest compatible occurrence in $\pi$ maps each
     valid permutation injectively into the Cartesian product of the sets of positions of
     $\iota_D(i)$ in $\pi$, whose cardinality is $\prod_{i=0}^{m-1}\operatorname{count}(\pi,\iota_D(i))$.

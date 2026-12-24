@@ -404,22 +404,29 @@ private theorem place_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S] 
         (congrFun hy ⟨v, hv⟩).symm.trans (congrFun hz ⟨v, hv⟩) else h1 v hv)
     · rw [ite_eq_right h1]
 
+/-- A diagonal matrix placed at the site `s₀` is diagonal. -/
+theorem placeSingleSite_diagonal {S : Type} [Fintype S] [DecidableEq S]
+    {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] (s₀ : S) (d : X s₀ → ℂ) :
+    placeSingleSite s₀ (Matrix.diagonal d) = Matrix.diagonal fun y : Config X ↦ d (y s₀) := by
+  ext y z; rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]; by_cases hyz : y = z
+  · subst hyz; rw [ite_eq_left rfl, Finset.prod_eq_single s₀]
+    · simp
+    · intro s _ hs; simp [hs]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  · rw [ite_eq_right hyz]; obtain ⟨s, hs⟩ := Function.ne_iff.mp hyz
+    refine Finset.prod_eq_zero (Finset.mem_univ s) ?_; by_cases hss : s = s₀
+    · subst hss; simp [hs]
+    · simp [hss, hs]
+
 /-- Placing the rank-one basis projector `Matrix.single x x 1` at site `s₀` yields the diagonal
 projector onto configurations taking value `x` at `s₀`. -/
 theorem placeSingleSite_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
     {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] (s₀ : S) (x : X s₀) :
     placeSingleSite s₀ (single x x (1 : ℂ)) =
       Matrix.diagonal fun y : Config X ↦ if y s₀ = x then 1 else 0 := by
-  ext y z; rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]; by_cases hyz : y = z
-  · subst hyz; rw [ite_eq_left rfl, Finset.prod_eq_single s₀]
-    · simp [single_apply, eq_comm]
-    · intro s _ hs; simp [hs]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  · rw [ite_eq_right hyz]; obtain ⟨s, hs⟩ := Function.ne_iff.mp hyz
-    refine Finset.prod_eq_zero (Finset.mem_univ s) ?_; by_cases hss : s = s₀
-    · subst hss; simp only [↓reduceDIte, single_apply]
-      exact ite_eq_right fun ⟨h1, h2⟩ ↦ hs (h1.symm.trans h2)
-    · simp [hss, hs]
+  rw [← placeSingleSite_diagonal s₀ fun y : X s₀ ↦ if y = x then (1 : ℂ) else 0]
+  congr 1; ext a b
+  rw [single_apply, Matrix.diagonal_apply]; grind
 
 private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
