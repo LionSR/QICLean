@@ -128,26 +128,6 @@ theorem IsNormal.gram_eq_pos_smul_one_of_gram_conj_eq
       simpa using hgram i)
   exact ⟨ω, hω, by simpa using hGram⟩
 
-/-- An invertible gauge whose Gram conjugation fixes a normal finite Kraus
-family becomes unitary after division by the square root of its positive Gram
-scalar.
-
-Source: arXiv:1606.00608, proof of Proposition 4.13, lines 1903--1921. -/
-theorem IsNormal.exists_unitary_normalization_of_gram_conj_eq
-    {A : ι → Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : IsUnit X.det)
-    (hgram : ∀ i, Xᴴ * X * A i * (Xᴴ * X)⁻¹ = A i) :
-    ∃ ω : ℝ, 0 < ω ∧
-      ((Real.sqrt ω : ℂ))⁻¹ • X ∈ Matrix.unitaryGroup (Fin D) ℂ := by
-  obtain ⟨ω, hω, hGram⟩ :=
-    hA.gram_eq_pos_smul_one_of_gram_conj_eq hX hgram
-  have hOne : IsUnit (1 : Matrix (Fin D) (Fin D) ℂ).det := by
-    simp
-  have hUnit := Matrix.smul_mul_nonsing_inv_mem_unitaryGroup_of_gram_eq_smul
-    (X := X) (Y := (1 : Matrix (Fin D) (Fin D) ℂ)) hOne hω
-    (by simpa using hGram)
-  exact ⟨ω, hω, by simpa using hUnit⟩
-
 /-- **Conditional relative equation eq3 from a common dressed target.** If two
 invertible gauges dress every member of a normal finite Kraus family to the
 same target, then their Gram matrices differ by a positive real scalar. The
@@ -165,21 +145,6 @@ theorem IsNormal.gram_eq_pos_smul_gram_of_common_dressed_target
   hA.gram_eq_pos_smul_gram_of_gram_conj_eq hX hY fun i =>
     Matrix.gram_conj_eq_gram_conj_of_common_dressed_target
       hX hY (hdX i) (hdY i)
-
-/-- The relative gauge of the preceding theorem becomes unitary after
-division by the square root of its positive Gram scalar.  In the normalization
-$Y=\Id$, this is $\omega^{-1/2}X$ from arXiv:1606.00608, lines 1904--1908. -/
-theorem IsNormal.smul_mul_nonsing_inv_mem_unitaryGroup_of_common_dressed_target
-    {A C : ι → Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A)
-    {X Y : Matrix (Fin D) (Fin D) ℂ} (hX : IsUnit X.det) (hY : IsUnit Y.det)
-    (hdX : ∀ i, X * A i * X⁻¹ = X⁻¹ᴴ * C i * Xᴴ)
-    (hdY : ∀ i, Y * A i * Y⁻¹ = Y⁻¹ᴴ * C i * Yᴴ) :
-    ∃ ω : ℝ, 0 < ω ∧
-      ((Real.sqrt ω : ℂ))⁻¹ • (X * Y⁻¹) ∈ Matrix.unitaryGroup (Fin D) ℂ := by
-  obtain ⟨ω, hω, hgram⟩ :=
-    hA.gram_eq_pos_smul_gram_of_common_dressed_target hX hY hdX hdY
-  exact ⟨ω, hω,
-    Matrix.smul_mul_nonsing_inv_mem_unitaryGroup_of_gram_eq_smul hY hω hgram⟩
 
 /-- **Equation eq3:proof.IV.12 in the normalization $X_{\alpha,1} = \Id$.**
 If $X \ne 0$ and the Gram matrix $X^\dagger X$ commutes with every matrix of
