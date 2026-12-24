@@ -201,7 +201,7 @@ private theorem spectralFlowGenerator_eq_sum_pertGen (hp : 1 ≤ p) (hδ : 0 < �
     (hΦ : ∀ i, (Φ.term i).IsHermitian) (hΨ : ∀ k, (Ψ.term k).IsHermitian) (s : ℝ) :
     spectralFlowGenerator p δ (pertPath Ψ Φ s₀ s) ((s₀ : ℂ) • Ψ.hamiltonian) =
       ∑ u, ∑ r ∈ Finset.range N, pertGen Ψ p δ Φ s₀ s u r := by
-  rw [Interaction.hamiltonian, Finset.smul_sum,
+  rw [LocalInteraction.hamiltonian, Finset.smul_sum,
     spectralFlowGenerator_sum hp hδ (isHermitian_pertPath hΦ hΨ s)]
   exact sum_apply_term Ψ fun M ↦ spectralFlowGenerator p δ (pertPath Ψ Φ s₀ s) ((s₀ : ℂ) • M)
 
@@ -328,7 +328,7 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
       fun k ↦ ballShell_mem_supportedOperators _ _ _ _⟩
   have hΩH (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) : (Ω s).hamiltonian =
       spectralFlowGenerator p δ (pertPath Ψ Φ s₀ s) ((s₀ : ℂ) • Ψ.hamiltonian) := by
-    rw [spectralFlowGenerator_eq_sum_pertGen hp hδ hΦh hΨh, Interaction.hamiltonian,
+    rw [spectralFlowGenerator_eq_sum_pertGen hp hδ hΦh hΨh, LocalInteraction.hamiltonian,
       Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun u _ ↦ ?_
     rw [← sum_ballShell hc₂ hα' (fun r hr ↦ pertGen_of_le s u hr) (hDloc s hs u)]
@@ -415,7 +415,7 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
   have hP'c : ContinuousOn (fun s ↦ P (s * s₀)) (Set.Icc 0 1) :=
     hPc.comp (by fun_prop) hmem
   have hsum : ∑ k, (s₀ : ℂ) • Ψ.term k = (s₀ : ℂ) • Ψ.hamiltonian := by
-    rw [Interaction.hamiltonian, Finset.smul_sum]
+    rw [LocalInteraction.hamiltonian, Finset.smul_sum]
   obtain ⟨U, hU0, hUu, hU, hPU⟩ := exists_spectralFlow hp hδ (fun s _ ↦ hHh s)
     (fun s _ ↦ hasDerivWithinAt_pertPath (Ψ := Ψ) (Φ := Φ) (s₀ := s₀) (Set.Icc 0 1) s)
     continuousOn_const hP' hP'c

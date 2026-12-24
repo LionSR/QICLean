@@ -174,7 +174,7 @@ theorem totalHam_ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset (int
     (hlocal : ∀ x : integerBox a b,
       ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J) :
     (ofInteraction Φ hHerm hdiam hlocal).totalHam = Φ.hamiltonian := by
-  simp only [totalHam, hamOf, ofInteraction, Interaction.hamiltonian, Finset.filter_true]
+  simp only [totalHam, hamOf, ofInteraction, LocalInteraction.hamiltonian, Finset.filter_true]
   exact Finset.sum_fiberwise_of_maps_to (fun _ _ ↦ Finset.mem_univ _) _
 
 theorem hamOf_conj (K : LocalTermFamily X r_H J) (W : Matrix (Config X) (Config X) ℂ)

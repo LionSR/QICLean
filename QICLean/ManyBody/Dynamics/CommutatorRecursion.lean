@@ -468,7 +468,7 @@ theorem heisenbergCommutatorNorm_le_integral {κ : Type*} [Fintype κ] {T : κ �
     · simpa only [ite_eq_left hj] using (hHerm j).isSelfAdjoint
     · simp [hj, IsSelfAdjoint]
   have hLocal : K - L = ∑ j, J j := by
-    dsimp only [K, L, J, Interaction.hamiltonian]
+    dsimp only [K, L, J, LocalInteraction.hamiltonian]
     rw [← smul_sub, ← Finset.sum_sub_distrib, Finset.smul_sum]
     apply Finset.sum_congr rfl
     intro j _
@@ -594,7 +594,7 @@ theorem commute_heisenbergEvolution_of_closed {κ : Type*} [Fintype κ] {T : κ 
     · exact commute_of_mem_supportedOperators_of_disjoint (Φ.mem j) hM
         ((hClosed j).resolve_left hj)
   have hSplit : Φ.hamiltonian = HC + HO := by
-    rw [Interaction.hamiltonian, ← Finset.sum_add_distrib]
+    rw [LocalInteraction.hamiltonian, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     split_ifs <;> simp
   have hCO : Commute HC HO := (hHOcomm HC hHC).symm
