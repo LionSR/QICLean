@@ -1664,6 +1664,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Commuting
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingGauge
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingStabilizer
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
@@ -1855,6 +1856,8 @@ public import QICLean.ManyBody.Sites.Lattice.SupDistance
 public import QICLean.ManyBody.Sites.Lattice.SupportChainSeries
 public import QICLean.ManyBody.Sites.Lattice.SupportColouring
 public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.Lattice.TorusBox
+public import QICLean.ManyBody.Sites.Lattice.TorusConnection
 public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.ManyBody.Sites.OperatorSchmidtRank
