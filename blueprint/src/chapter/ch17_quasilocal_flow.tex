@@ -383,18 +383,18 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
 \section{Stability of the gap}
 \label{sec:quasilocal_flow_stability}
 
-\begin{theorem}[Stability of the gap of a frustration-free Hamiltonian]
-    \label{thm:gap_stability}
-    \lean{ManyBody.exists_gap_stability}
+\begin{theorem}[Stability of the spectrum of a frustration-free Hamiltonian]
+    \label{thm:band_stability}
+    \lean{ManyBody.exists_band_stability}
     \leanok
     \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
         def:gap_stability_local_gap, def:gap_stability_rapid_decay,
-        def:hamiltonians_zero_space}
-    \cite{Michalakis2013Stability}.
+        def:gap_stability_stretched_rate, def:hamiltonians_zero_space}
     Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$ and $\gamma,g_0>0$, let $\Delta$ decay rapidly and
-    let $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$. There are $J_0>0$,
-    a function $\varepsilon:\N\to\R$ with $\varepsilon(M)\to0$ and $M_0\in\N$, depending on
-    these data only, with the following property.
+    let $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$. Let
+    $0<\beta<\alpha$. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of rapid
+    decay and $M_0\in\N$, depending on these data only, with the following property. If
+    $\Delta$ has the stretched-exponential rate $\beta$, so has $\varepsilon$.
 
     Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and terms
     $h_i\ge0$, with Hamiltonian $H_0$ and a nonzero common kernel of its terms, and let
@@ -407,15 +407,44 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     \begin{align}
         \tr P=\tr P_0,\quad
         \lVert(H_0+W-e)P\rVert\le\varepsilon(M),\quad
-        \bigl(e+\tfrac\gamma2\bigr)(1-P)\le(H_0+W)(1-P).\notag
+        \bigl(e+\tfrac\gamma2\bigr)(1-P)\le(H_0+W)(1-P),\notag
+    \end{align}
+    and the eigenvalues in decreasing order satisfy, for all $i$,
+    \begin{align}
+        \lvert\lambda_i(H_0+W)-e-\lambda_i(H_0)\rvert\le c_1J\lambda_i(H_0)+\varepsilon(M).\notag
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:quasilocal_transformation, thm:gap_stability_transformation,
-        lem:gap_stability_rapid_decay_operations}
-    Theorem~\ref{thm:quasilocal_transformation} with $p=1$ and $\delta=\gamma/2$ gives the
-    transformation that Theorem~\ref{thm:gap_stability_transformation} requires, with the
-    profile $Ce^{-cq^{\alpha/2}}$, which decays rapidly.
+        lem:gap_stability_stretched_rate_operations}
+    Choose $p\ge1$ with $\alpha p/(p+1)\ge\beta$. Theorem~\ref{thm:quasilocal_transformation} with
+    this $p$ and $\delta=\gamma/2$ gives the transformation that
+    Theorem~\ref{thm:gap_stability_transformation} requires, with the profile
+    $Ce^{-cq^{\alpha p/(p+1)}}$, which has the rate $\beta$.
+\end{proof}
+
+\begin{theorem}[Stability of the gap of a frustration-free Hamiltonian]
+    \label{thm:gap_stability}
+    \lean{ManyBody.exists_gap_stability}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+        def:gap_stability_local_gap, def:gap_stability_rapid_decay,
+        def:hamiltonians_zero_space}
+    \cite{Michalakis2013Stability}.
+    Let $R,v_R,k,m$, $b_0,\mathcal K,\gamma,g_0$, $\Delta$ and $f$ be as in
+    Theorem~\ref{thm:band_stability}. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with
+    $\varepsilon(M)\to0$ and $M_0\in\N$, depending on these data only, such that for all $\Phi$,
+    $M$ and $W$ as in that theorem there are an orthogonal projection $P$ commuting with $H_0+W$ and
+    $e\in\R$ with
+    \begin{align}
+        \tr P=\tr P_0,\quad
+        \lVert(H_0+W-e)P\rVert\le\varepsilon(M),\quad
+        \bigl(e+\tfrac\gamma2\bigr)(1-P)\le(H_0+W)(1-P).\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:band_stability, lem:gap_stability_rapid_decay_operations}
+    Apply Theorem~\ref{thm:band_stability} with $\beta=\alpha/2$.
 \end{proof}
 
 \begin{lemma}[A patch with one state]
