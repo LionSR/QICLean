@@ -1678,6 +1678,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
 public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
+public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
 public import QICLean.ManyBody.Hamiltonian.VariationalBound
@@ -1843,6 +1844,7 @@ public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
+public import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
 public import QICLean.ManyBody.Sites.Placement.RegionPlacement
 public import QICLean.ManyBody.Sites.Product.ProductFamily
 public import QICLean.ManyBody.Sites.Product.ProductForm
