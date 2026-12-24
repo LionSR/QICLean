@@ -26,6 +26,33 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     with $\lvert f(r)\rvert\le C(r+1)^{-q}$ for all $r$.
 \end{definition}
 
+\begin{definition}[Stretched-exponential rate]
+    \label{def:gap_stability_stretched_rate}
+    \lean{ManyBody.HasStretchedRate}
+    \leanok
+    A function $f:\N\to\R$ has the stretched-exponential rate $\alpha>0$ if there are $C\ge0$ and
+    $c>0$ with $\lvert f(r)\rvert\le Ce^{-cr^\alpha}$ for all $r$.
+\end{definition}
+
+\begin{lemma}[Operations on stretched-exponential rates]
+    \label{lem:gap_stability_stretched_rate_operations}
+    \lean{ManyBody.HasStretchedRate.add, ManyBody.HasStretchedRate.const_mul,
+        ManyBody.HasStretchedRate.sqrt, ManyBody.HasStretchedRate.pow_mul,
+        ManyBody.HasStretchedRate.comp_of_le, ManyBody.HasStretchedRate.of_le_exponent,
+        ManyBody.HasStretchedRate.hasRapidDecay}
+    \leanok
+    \uses{def:gap_stability_stretched_rate, def:gap_stability_rapid_decay}
+    Let $f$ and $g$ have the rate $\alpha>0$, and let $a\in\R$ and $k\in\N$. Then $f+g$, $af$
+    and $\sqrt f$ have the rate $\alpha$, $f$ has every rate $\beta\in(0,\alpha]$, and $f$ decays
+    rapidly. If $\alpha\le1$, then $(r+1)^kf(r)$ and $f(\varphi(r))$ have the rate $\alpha$ for every
+    $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$.
+\end{lemma}
+\begin{proof}\leanok
+    The function $(r+1)^ke^{-cr^\alpha/2}$ is bounded, which gives the statements on the product and
+    on rapid decay. For the last claim, $r^\alpha\le(2\varphi(r)+1)^\alpha\le2\varphi(r)^\alpha+1$
+    for $\alpha\le1$. The others are immediate.
+\end{proof}
+
 \begin{lemma}[Operations on functions of rapid decay]
     \label{lem:gap_stability_rapid_decay_operations}
     \lean{ManyBody.HasRapidDecay.mono, ManyBody.HasRapidDecay.add,
@@ -52,16 +79,18 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \lean{ManyBody.HasRapidDecay.exists_antitone_majorant,
         ManyBody.HasRapidDecay.exists_antitone_tail}
     \leanok
-    \uses{def:gap_stability_rapid_decay}
+    \uses{def:gap_stability_rapid_decay, def:gap_stability_stretched_rate}
     Let $f$ decay rapidly. There is a nonincreasing $F\ge0$ of rapid decay with
     $F(0)\ge1$ and $\lvert f\rvert\le F$. If $f\ge0$, there is a nonincreasing $F\ge0$ of
-    rapid decay with $\sum_{q\le r<N}f(r)\le F(q)$ for all $q$ and $N$.
+    rapid decay with $\sum_{q\le r<N}f(r)\le F(q)$ for all $q$ and $N$. In both cases $F$ has every
+    stretched-exponential rate $\alpha\in(0,1]$ that $f$ has.
 \end{lemma}
 \begin{proof}\leanok
     For the first claim take $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$. For the
     second take $F(q)=\sum_{r\ge0}f(q+r)$. The exponent $p+2$ gives
     $f(q+r)\le C(q+1)^{-p}(r+1)^{-2}$, so the series converges and
-    $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$.
+    $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$. If $f(r)\le Ce^{-cr^\alpha}$, use
+    $(q+r)^\alpha\ge\frac12(q^\alpha+r^\alpha)$ and the summability of $e^{-cr^\alpha/2}$.
 \end{proof}
 
 \section{Projections and norms}
@@ -285,9 +314,10 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \lean{ManyBody.exists_local_block_decomposition}
     \leanok
     \uses{def:gap_stability_local_tqo, def:gap_stability_rapid_decay,
-        def:hamiltonians_zero_space}
+        def:gap_stability_stretched_rate, def:hamiltonians_zero_space}
     Let $\Delta$ and $f\ge0$ decay rapidly. There is a function $w\ge0$ of rapid decay,
-    depending on $\Delta$ and $f$ only, with the following property. Let $\Phi$ have a nonzero
+    depending on $\Delta$ and $f$ only, which has every stretched-exponential rate
+    $\alpha\in(0,1]$ that both $\Delta$ and $f$ have, with the following property. Let $\Phi$ have a nonzero
     zero space and local topological quantum order $\Delta$ up to the scale $M$. Let $u\in V$,
     $N\in\N$ and $J\ge0$, and let $Z_r\in\mathcal A_{b_u(r)}$ be Hermitian with
     $\lVert Z_r\rVert\le Jf(r)$ such that $\sum_{r<N}Z_r$ commutes with $P_0$. Then
@@ -300,7 +330,7 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     in~\cite{Michalakis2013Stability}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:gap_stability_rapid_decay_operations,
+    \uses{lem:gap_stability_rapid_decay_operations, lem:gap_stability_stretched_rate_operations,
         lem:gap_stability_rapid_decay_majorants, lem:gap_stability_tqo_consequences,
         lem:gap_stability_telescoping, lem:gap_stability_compressions}
     Let $F$ be the majorant of the tail sums of $f$ and $E$ that of $\Delta$ from
@@ -405,13 +435,32 @@ Definition~\ref{def:spectral_patch}.
     claim.
 \end{proof}
 
+\begin{lemma}[Eigenvalues after the transformation]
+    \label{lem:gap_stability_transformed_eigenvalues}
+    \lean{ManyBody.abs_eigenvalues₀_sub_le_of_unitary_transformation,
+        Matrix.IsHermitian.eigenvalues₀_conjTranspose_mul_mul}
+    \leanok
+    Let $H_0$ and $H$ be Hermitian, let $U$ be unitary, $e\in\R$ and $0\le c\le1$, and suppose that
+    $U^\dagger HU=H_0+W+D+e1$ with $-cH_0\le W\le cH_0$ and $\lVert D\rVert\le\eta$. Then the
+    eigenvalues in decreasing order satisfy, for all $i$,
+    \begin{align*}
+        \lvert\lambda_i(H)-e-\lambda_i(H_0)\rvert\le c\lambda_i(H_0)+\eta .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    The matrices $H$ and $U^\dagger HU$ have the same eigenvalues. By Weyl's inequality
+    $\lvert\lambda_i(U^\dagger HU)-e-\lambda_i(H_0+W)\rvert\le\lVert D\rVert$, and
+    $(1-c)H_0\le H_0+W\le(1+c)H_0$ gives
+    $(1-c)\lambda_i(H_0)\le\lambda_i(H_0+W)\le(1+c)\lambda_i(H_0)$.
+\end{proof}
+
 \begin{theorem}[The continuity argument]
     \label{thm:gap_stability_continuity}
     \lean{ManyBody.exists_gap_of_transformation}
     \leanok
     \uses{def:spectral_patch}
     Let $H_0$ and $K$ be Hermitian matrices, $\gamma>0$, and $P_0$ an orthogonal projection
-    with $H_0P_0=0$ and $\gamma(1-P_0)\le H_0$. Let $c\le1/3$ and $\eta\le\gamma/13$, and
+    with $H_0P_0=0$ and $\gamma(1-P_0)\le H_0$. Let $0\le c\le1/3$ and $\eta\le\gamma/13$, and
     write $H(s)=H_0+sK$. Suppose that for every $s_0\in[0,1]$ and every continuous family
     $P(s)$, $s\in[0,s_0]$, of spectral patches of $H(s)$ with separation $\gamma/2$ and
     $P(0)=P_0$ there are a unitary $U$, matrices $W$ and $D$ and $e\in\R$ with
@@ -421,14 +470,17 @@ Definition~\ref{def:spectral_patch}.
     \end{align*}
     Then there are an orthogonal projection $P$ commuting with $H_0+K$ and $e\in\R$ with
     $\tr P=\tr P_0$, $\lVert(H_0+K-e)P\rVert\le\eta$ and
-    $(e+\gamma/2)(1-P)\le(H_0+K)(1-P)$. This is the final argument
+    $(e+\gamma/2)(1-P)\le(H_0+K)(1-P)$. Moreover,
+    $\lvert\lambda_i(H_0+K)-e-\lambda_i(H_0)\rvert\le c\lambda_i(H_0)+\eta$ for the eigenvalues in
+    decreasing order. The statement on $P$ is the final argument
     of~\cite{Michalakis2013Stability}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_stability_transformed_energies, lem:gap_stability_eigenvectors,
-        thm:gap_stability_continuous_projection}
+        lem:gap_stability_transformed_eigenvalues, thm:gap_stability_continuous_projection}
     It suffices to find a continuous family of patches on $[0,1]$; the claims then follow
-    from Lemma~\ref{lem:gap_stability_transformed_energies} at $s_0=1$, because
+    from Lemmas~\ref{lem:gap_stability_transformed_energies}
+    and~\ref{lem:gap_stability_transformed_eigenvalues} at $s_0=1$, because
     $(1-c)\gamma-\eta\ge\tfrac{23}{39}\gamma$. An eigenvector of $H_0$ has eigenvalue $0$ and
     lies in the range of $P_0$, or has eigenvalue at least $\gamma$ and lies in the kernel of
     $P_0$. If only one of the two cases occurs, then $P_0\in\{0,1\}$ and the constant family
@@ -469,12 +521,13 @@ Definition~\ref{def:spectral_patch}.
     \lean{ManyBody.exists_gap_of_quasilocal_transformation}
     \leanok
     \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
-        def:gap_stability_local_gap, def:gap_stability_rapid_decay, def:spectral_patch,
-        def:hamiltonians_zero_space}
+        def:gap_stability_local_gap, def:gap_stability_rapid_decay,
+        def:gap_stability_stretched_rate, def:spectral_patch, def:hamiltonians_zero_space}
     Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$, $\gamma,g_0>0$, and let $\Delta$ and $f\ge0$
-    decay rapidly. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with
-    $\varepsilon(M)\to0$, and $M_0\in\N$, depending on these data only, with the following
-    property. Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
+    decay rapidly. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of rapid decay
+    and $M_0\in\N$, depending on these data only, with the following property. The function
+    $\varepsilon$ has every stretched-exponential rate $\alpha\in(0,1]$ that both $\Delta$ and $f$
+    have. Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
     nonzero zero space, let $\gamma(1-P_0)\le H$, and let $M\ge M_0$ be such that
     $\lvert V\rvert\le\mathcal K(M+1)^k$ and $\Phi$ has local topological quantum order $\Delta$
     and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $K$ be Hermitian and
@@ -489,12 +542,15 @@ Definition~\ref{def:spectral_patch}.
     \end{align*}
     Then there are an orthogonal projection $P$ commuting with $H+K$ and $e\in\R$ with
     $\tr P=\tr P_0$, $\lVert(H+K-e)P\rVert\le\varepsilon(M)$ and
-    $(e+\gamma/2)(1-P)\le(H+K)(1-P)$. This is the argument
+    $(e+\gamma/2)(1-P)\le(H+K)(1-P)$, and
+    $\lvert\lambda_i(H+K)-e-\lambda_i(H)\rvert\le c_1J\lambda_i(H)+\varepsilon(M)$ for the eigenvalues
+    in decreasing order. The statement on $P$ is the argument
     of~\cite{Michalakis2013Stability} after the construction of the unitary.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gap_stability_block_decomposition, thm:gap_stability_relative_bound,
         thm:gap_stability_continuity, lem:gap_stability_rapid_decay_operations,
+        lem:gap_stability_stretched_rate_operations,
         lem:gap_stability_rapid_decay_majorants, lem:gap_stability_region_projection}
     Let $w$ be the function of Theorem~\ref{thm:gap_stability_block_decomposition}. The
     function $(r+1)^{m+k+1}w(r)$ decays rapidly, so by
@@ -502,8 +558,8 @@ Definition~\ref{def:spectral_patch}.
     \begin{align*}
         \sum_{r\le M}\frac{w(r)}{g_0(r+1)^{-m}}\lvert\mathcal K\rvert(r+1)^{k+1}\le S
     \end{align*}
-    for every $M$. Put $J_0=1/(3(S+1))$ and
-    $\varepsilon(M)=\lvert\mathcal K\rvert(M+1)^kJ_0w(M)$, which tends to $0$, and let $M_0$ be
+    for every $M$. Put $J_0=1/(3(S+1))$, $c_1=S$ and
+    $\varepsilon(M)=\lvert\mathcal K\rvert(M+1)^kJ_0w(M)$, which decays rapidly, and let $M_0$ be
     such that $\varepsilon(M)\le\gamma/13$ for $M\ge M_0$.
 
     Apply Theorem~\ref{thm:gap_stability_block_decomposition} at every $u$ to obtain
