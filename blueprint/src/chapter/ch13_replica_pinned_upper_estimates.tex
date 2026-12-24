@@ -139,6 +139,11 @@ are computed from the original full system.
         thm:replica_pinned_factor_exp_upper,
         thm:compressed_typical_exponential_domination,
         thm:iid_schur_exponential_moments}
+    The metric factor is below an exponential of three label entropies
+    whose signs are those of $S_U+S_{U\cup Y}-S_Y$; H\"older separates
+    them, and each is then a moment of one label entropy in the original
+    state, known up to a quadratic error in $a$.
+
     The original-family metric comparison, evaluated against
     $|p_k\rangle\langle p_k|$, bounds the expectation by
     $(k+2)^C\langle p_k,e^{a(F_U+F_{U\cup Y}-F_Y)}p_k\rangle$.
@@ -498,10 +503,9 @@ inclusions in their union.
     $C=C_0+\sum_{Q\subseteq V}(\dim H_Q)^2/6$.
     Since $\log(k+1)\leq\log(k+2)$, this one fixed coefficient absorbs
     every leaf's dimensional remainder. Apply the sharp leaf estimate
-    to the literal same $\Omega$ and $E$, multiply by $w_j\geq0$ and
+    to $\Omega$ and $E$ for every leaf, multiply by $w_j\geq0$ and
     sum. The identity $\sum_jw_j=1$ leaves one cost $-k\log z$ per band.
-    The two multi-band inequalities then give the conclusions without
-    changing the projection, its mass, or any terminal weight.
+    The two multi-band inequalities then give the conclusions.
 \end{proof}
 
 \section{Exact mass and physical transport in the selected sector}

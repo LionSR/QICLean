@@ -23,6 +23,15 @@ section. The assembled estimate is first proved assuming their conclusions in th
 form used at a single band; both forms are then derived from the replica lemmas,
 which gives the proposition without hypotheses beyond those of the source.
 
+The idea of the entropy part is that a bound on the tensor powers $\theta^{\otimes k}$ alone is
+enough. For each move, the relative coherent pin (Theorem~\ref{thm:relative_pin}) bounds the
+relative metric below by $e^{ka\eta_\theta-\cdots}P_{\theta,k}$ for every $\theta$. Averaging over
+$\theta$ and taking the logarithm inside the average
+(Lemma~\ref{lem:replica_coherent_log_jensen}) bounds its logarithm below by the coherent integral
+of $ka\eta-\cdots$, at the cost of $\log\dim\mathcal S_k$, which is only logarithmic in $k$.
+In the energy part, each term of the Hamiltonian meets one band only, and the skew bound of that
+band controls its commutator with the metric.
+
 \input{chapter/replica_transport_measures}
 
 \section{The logarithmic passage}
