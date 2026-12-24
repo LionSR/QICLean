@@ -5,12 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.ChargeTransport.PatchIndex
+public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
+public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.ManyBody.ChargeTransport.ConservedShells
 import QICLean.ManyBody.ChargeTransport.Index
+import QICLean.ManyBody.ChargeTransport.PatchIndex
+import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
 # The rational index with topological order

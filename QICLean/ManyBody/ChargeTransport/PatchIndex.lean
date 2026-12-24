@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
-public import QICLean.ManyBody.Dynamics.RapidDecay
+public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.GraphBall
@@ -15,6 +15,7 @@ import QICLean.Analysis.Exponential.CommutingTransportTrace
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.ChargeTransport.Index
+import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection

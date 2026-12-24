@@ -20,6 +20,7 @@ the region expectation of an operator commuting with the total charge commutes w
 ## Main results
 
 * `ManyBody.regionExpectation_mul_comm` — `E_D(B A) = E_D(A B)` for `B` supported outside `D`.
+* `ManyBody.regionExpectation_mem_of_mem` — the region expectation does not enlarge supports.
 * `ManyBody.commute_regionExpectation_regionCharge` — the region expectation preserves charge
   conservation.
 * `ManyBody.commute_regionShell_regionCharge` — so do the shells.

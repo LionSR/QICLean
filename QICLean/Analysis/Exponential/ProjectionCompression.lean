@@ -5,15 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Analysis.Exponential.CommutingTransport
-import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Compression of nearly commuting unitary matrices to a subspace

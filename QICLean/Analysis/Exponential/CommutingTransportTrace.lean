@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.CommutingTransport
-import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.ProjectionCompression

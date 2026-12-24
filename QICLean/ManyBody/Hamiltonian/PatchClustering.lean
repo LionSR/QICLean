@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Calculus.Kernel
-public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Exponential.MatrixFilter
