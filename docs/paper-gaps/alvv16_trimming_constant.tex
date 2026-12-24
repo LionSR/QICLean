@@ -13,8 +13,7 @@
 
 \section{The printed statement}
 
-Arad--Landau--Vazirani--Vidick,
-\href{https://arxiv.org/abs/1602.08828}{arXiv:1602.08828v2}, trim a viable
+Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} trim a viable
 subspace cut by cut. Let $S\subseteq\mathcal H_A=\mathcal H_A^1\otimes\cdots
 \otimes\mathcal H_A^\ell$ have the orthonormal basis $u_1,\dots,u_s$ and put
 $\psi=\sum_iu_i\otimes|i\rangle$. For $j=1,\dots,\ell-1$ the projection
@@ -86,12 +85,12 @@ holds,
     \notag\\
     \|w\|^2-\mu^2
     &\le(c\mu+\sigma q)^2-\mu^2
-     =\sigma\bigl(2c\mu q+\sigma(q^2-\mu^2)\bigr)
-     \le\sigma(\mu^2+q^2)\le\varepsilon .
+     =\sigma\bigl(2c\mu q+\sigma(q^2-\mu^2)\bigr).
     \notag
 \end{align}
-The last line but one uses Cauchy--Schwarz for the vectors $(c,\sigma)$ and
-$(2\mu q,q^2-\mu^2)$, of lengths $1$ and $\mu^2+q^2$. Therefore
+The vectors $(c,\sigma)$ and $(2\mu q,q^2-\mu^2)$ have lengths $1$ and
+$\mu^2+q^2$, so Cauchy--Schwarz bounds the last expression by
+$\sigma(\mu^2+q^2)\le\varepsilon$. Therefore
 $\|Pv\|^2\ge\mu^2\ge1-\delta-\varepsilon$, which is
 (\ref{eq:alvv_trim_proved}). It implies (\ref{eq:alvv_trim_printed}) for
 $s\ge1$; for $s=0$ trimming changes nothing.
@@ -119,4 +118,7 @@ $2\sqrt{(\ell-1)b}\,\xi$, which is larger than needed.
 The lemma is applied in the merge process and in the algorithms (lines 1636,
 1670, 1801, 1814 and 1839) with $\xi$ chosen polynomially small, so that the
 trimming error is below a fixed constant, so the factor $2$ is harmless.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}
