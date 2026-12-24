@@ -681,7 +681,6 @@ public import QICLean.Channel.Convexity.LoewnerTheorem
 public import QICLean.Channel.Convexity.OperatorConvexCounterexamples
 public import QICLean.Channel.Convexity.OperatorConvexIntegral
 public import QICLean.Channel.Convexity.OperatorConvexJensen
-public import QICLean.Channel.Convexity.OperatorJensenAux
 public import QICLean.Channel.Convexity.OperatorMonotoneDual
 public import QICLean.Channel.Convexity.OperatorMonotoneJensen
 public import QICLean.Channel.Convexity.OperatorMonotoneSplitting
