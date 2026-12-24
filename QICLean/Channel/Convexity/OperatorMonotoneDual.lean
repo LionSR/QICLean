@@ -572,6 +572,22 @@ private theorem posDef_inv_eq_rpow_neg_one {n : Type*} [Fintype n] [DecidableEq 
     {A : Matrix n n ℂ} (hA : A.PosDef) : A⁻¹ = A ^ (-1 : ℝ) := by
   rw [Matrix.nonsing_inv_eq_ringInverse, CFC.inverse_eq_rpow_neg_one]
 
+/-- For `0 < A ≤ B`, the matrix `K = A^{1/2} B^{-1/2}` is a contraction: `Kᴴ K ≤ 1`. This is the
+congruence of the Hansen--Pedersen argument. -/
+theorem PosDef.rpow_half_mul_rpow_neg_half_contraction {n : Type*} [Fintype n] [DecidableEq n]
+    {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) (hAB : A ≤ B) :
+    (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ)))ᴴ * (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))) ≤ 1 := by
+  have hB_inv : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) = 1 := by
+    calc B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ))
+        = B ^ (-(1 / 2 : ℝ)) * B ^ (1 : ℝ) * B ^ (-(1 / 2 : ℝ)) := by rw [hB.rpow_one]
+      _ = B ^ (-(1 / 2 : ℝ) + 1 + -(1 / 2 : ℝ)) := by rw [hB.rpow_mul_rpow, hB.rpow_mul_rpow]
+      _ = 1 := by norm_num [hB.rpow_zero]
+  rw [conjTranspose_mul, (hA.rpow_isHermitian _).eq, (hB.rpow_isHermitian _).eq,
+    Matrix.mul_assoc, ← Matrix.mul_assoc (A ^ (1 / 2 : ℝ)), hA.rpow_half_mul_rpow_half,
+    ← Matrix.mul_assoc, ← hB_inv, Matrix.le_iff]
+  have hconj := (Matrix.le_iff.mp hAB).conjTranspose_mul_mul_same (B ^ (-(1 / 2 : ℝ)))
+  rwa [(hB.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+
 private theorem posDef_rpow_half_mul_cfc_inv_mul {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) (h : ℝ → ℝ) :
     A ^ (1 / 2 : ℝ) * cfc h A⁻¹ * A ^ (1 / 2 : ℝ) = cfc (fun t ↦ t * h t⁻¹) A := by
@@ -618,19 +634,10 @@ theorem IsOperatorMonotoneOn.dual {h : ℝ → ℝ}
         map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.add_mul]
         map_smul' := fun c X ↦ by simp }
     have hT_pos : IsPositiveMap T := fun _ hX ↦ hX.conjTranspose_mul_mul_same K
-    have hB_half_inv : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) = 1 := by
-      calc B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ))
-          = B ^ (-(1 / 2 : ℝ)) * B ^ (1 : ℝ) * B ^ (-(1 / 2 : ℝ)) := by rw [hB.rpow_one]
-        _ = B ^ (-(1 / 2 : ℝ) + 1 + -(1 / 2 : ℝ)) := by rw [hB.rpow_mul_rpow, hB.rpow_mul_rpow]
-        _ = 1 := by norm_num [hB.rpow_zero]
     have hT_sub : T 1 ≤ 1 := by
       change Kᴴ * 1 * K ≤ 1
-      rw [Matrix.mul_one, hKh, Matrix.mul_assoc, ← Matrix.mul_assoc (A ^ (1 / 2 : ℝ)),
-        hA.rpow_half_mul_rpow_half, ← Matrix.mul_assoc, ← hB_half_inv]
-      have hsub : (B - A).PosSemidef := Matrix.le_iff.mp hAB
-      have hconj := hsub.conjTranspose_mul_mul_same (B ^ (-(1 / 2 : ℝ)))
-      rw [(hB.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
-      exact Matrix.le_iff.mpr hconj
+      rw [Matrix.mul_one]
+      exact hA.rpow_half_mul_rpow_neg_half_contraction hB hAB
     have hTAinv : T A⁻¹ = B⁻¹ := by
       change Kᴴ * A⁻¹ * K = B⁻¹
       rw [hKh, posDef_inv_eq_rpow_neg_one hA, posDef_inv_eq_rpow_neg_one hB]

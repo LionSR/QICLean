@@ -200,18 +200,7 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
     rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_zero
   have hA_inv' : A ^ (1 / 2 : ℝ) * A ^ (-(1 / 2 : ℝ)) = 1 := by
     rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_zero
-  have hKK_le : Kᴴ * K ≤ 1 := by
-    rw [hK_conj]
-    have hprod : (B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ)) * (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))) =
-        B ^ (-(1 / 2 : ℝ)) * A * B ^ (-(1 / 2 : ℝ)) := by
-      simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (A ^ (1 / 2 : ℝ)), hA_sq]
-    rw [hprod, ← hB_inv, Matrix.le_iff]
-    have hsub : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) -
-        B ^ (-(1 / 2 : ℝ)) * A * B ^ (-(1 / 2 : ℝ)) =
-        (B ^ (-(1 / 2 : ℝ)))ᴴ * (B - A) * B ^ (-(1 / 2 : ℝ)) := by
-      rw [(hB_pd.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul]
-    rw [hsub]
-    exact (Matrix.le_iff.mp hAB).conjTranspose_mul_mul_same _
+  have hKK_le : Kᴴ * K ≤ 1 := hA_pd.rpow_half_mul_rpow_neg_half_contraction hB_pd hAB
   have hKK_sub : K * Kᴴ ≤ 1 := contraction_mul_conjTranspose_le_one K hKK_le
   let T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
     { toFun := fun X ↦ K * X * Kᴴ
