@@ -34,6 +34,18 @@ namespace ManyBody
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {D : Finset V}
 
+/-- A matrix that commutes with a unitary commutes with its adjoint; here for the adjoint of the
+matrix. -/
+theorem commute_conjTranspose_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n]
+    {W A : Matrix n n ℂ} (hW : W ∈ unitaryGroup n ℂ) (h : Commute W A) : Commute W Aᴴ := by
+  have h1 : Commute (star W) A := by
+    calc star W * A = star W * (A * W) * star W := by
+          rw [mul_assoc, mul_assoc A, Unitary.mul_star_self_of_mem hW, mul_one]
+      _ = A * star W := by
+          rw [← h.eq, ← mul_assoc (star W), Unitary.star_mul_self_of_mem hW, one_mul]
+  rw [← star_star W]
+  exact h1.star_star
+
 /-- The solution of `U' = i G U`, `U(0) = 1`, is supported on `D` when `G` is. -/
 theorem mem_supportedOperators_of_hasDerivWithinAt_Icc {T : ℝ}
     {G U : ℝ → Matrix (Config X) (Config X) ℂ} (hGc : ContinuousOn G (Icc 0 T))
