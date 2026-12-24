@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Convexity.OperatorConvexJensen
+import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import QICLean.Channel.Convexity.IntegralJensen
 import QICLean.Channel.Convexity.OperatorMonotoneDual
@@ -152,7 +153,7 @@ private theorem exists_smooth_approx_opMon {h : ℝ → ℝ}
       (L := ContinuousLinearMap.lsmul ℝ ℝ) (μ := volume) (χ k).contDiff_normed ?_
     exact (hhExt_cont.comp (continuous_id.add continuous_const)).locallyIntegrable
   have hM_opMon : ∀ k, IsOperatorMonotoneOn (Set.Ioi (-ε k)) (hM k) := by
-    intro k m A B hA hB hspecA hspecB hAB
+    intro k
     let K : ℝ → ℝ → ℝ := fun y x ↦ ρ k y * hExt (x - y + 2 * ε k)
     have hM_eq : hM k = fun x ↦ ∫ y, K y x ∂volume := by
       ext x
@@ -161,118 +162,36 @@ private theorem exists_smooth_approx_opMon {h : ℝ → ℝ}
       refine Continuous.integrable_of_hasCompactSupport
         ((χ k).continuous_normed.mul (hhExt_cont.comp (by fun_prop))) ?_
       exact (χ k).hasCompactSupport_normed.mul_right
-    have hK_le : ∀ y : ℝ, cfc (K y) A ≤ cfc (K y) B := by
-      intro y
-      by_cases hy : ε k ≤ |y|
-      · have hρ0 : ρ k y = 0 := by
-          simp only [ρ, ContDiffBump.normed_def,
-            (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hy), zero_div]
-        have hK0 : K y = fun _ ↦ 0 := funext fun x ↦ by simp [K, hρ0]
-        rw [hK0, cfc_const (0 : ℝ) A, cfc_const (0 : ℝ) B]
-      · have hylt : |y| < ε k := not_le.mp hy
-        have hρ_nonneg : 0 ≤ ρ k y := (χ k).nonneg_normed y
-        have hshift : ∀ x ∈ Set.Ioi (-ε k), x + (2 * ε k - y) ∈ Set.Ici (0 : ℝ) := by
-          intro x hx
-          have hx' : -ε k < x := hx
-          have hy' : y < ε k := (abs_lt.mp hylt).2
-          change 0 ≤ x + (2 * ε k - y); linarith
-        have hmon_y : IsOperatorMonotoneOn (Set.Ioi (-ε k))
-            (fun x ↦ ρ k y * h (x + (2 * ε k - y))) :=
-          (hh.comp_add_const hshift).const_mul hρ_nonneg
-        have hcongr_y : Set.EqOn (fun x ↦ ρ k y * h (x + (2 * ε k - y))) (K y)
-            (Set.Ioi (-ε k)) := by
-          intro x hx
-          have hpos : 0 ≤ x - y + 2 * ε k := by
-            have hx' : 0 ≤ x + (2 * ε k - y) := hshift x hx
-            linarith
-          simp only [K, hExt, max_eq_right hpos]
-          congr 2; ring
-        exact (hmon_y.congr hcongr_y) m A B hA hB hspecA hspecB hAB
-    rw [hM_eq, hA.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _),
-      hB.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _)]
-    have hInt : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
-        Integrable (fun y ↦ cfc (K y) M) volume := by
-      intro M hM'
-      have hcont : Continuous (fun y ↦ cfc (K y) M) := by
-        simp_rw [hM'.cfc_eq, hM'.cfc_form]
-        refine (continuous_const.mul ?_).mul continuous_const
-        refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
-        by_cases hij : i = j
-        · subst hij
-          simp only [diagonal_apply_eq]
-          exact Complex.continuous_ofReal.comp
-            ((χ k).continuous_normed.mul (hhExt_cont.comp (by fun_prop)))
-        · simp only [diagonal_apply_ne _ hij]; exact continuous_const
-      refine hcont.integrable_of_hasCompactSupport ?_
-      refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℝ) (ε k)) ?_
-      intro y hy
-      by_contra hnot
-      rw [Metric.mem_closedBall, Real.dist_eq, sub_zero, not_le] at hnot
-      have hρ0 : ρ k y = 0 := by
+    rw [hM_eq]
+    refine isOperatorMonotoneOn_integral (Eventually.of_forall fun y ↦ ?_) fun x _ ↦ hK_int x
+    by_cases hy : ε k ≤ |y|
+    · have hρ0 : ρ k y = 0 := by
         simp only [ρ, ContDiffBump.normed_def,
-          (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hnot.le), zero_div]
-      have hK0 : K y = fun _ ↦ 0 := funext fun x ↦ by simp [K, hρ0]
-      exact hy (by dsimp only; rw [hK0, cfc_const (0 : ℝ) M]; simp)
-    exact Matrix.integral_le_map_integral LinearMap.id (hInt B hB) (hInt A hA)
-      (Filter.Eventually.of_forall hK_le)
+          (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hy), zero_div]
+      exact ((isOperatorMonotoneOn_id _).const_mul le_rfl).congr fun x _ ↦ by simp [K, hρ0]
+    · have hylt : |y| < ε k := not_le.mp hy
+      have hρ_nonneg : 0 ≤ ρ k y := (χ k).nonneg_normed y
+      have hshift : ∀ x ∈ Set.Ioi (-ε k), x + (2 * ε k - y) ∈ Set.Ici (0 : ℝ) := by
+        intro x hx
+        have hx' : -ε k < x := hx
+        have hy' : y < ε k := (abs_lt.mp hylt).2
+        change 0 ≤ x + (2 * ε k - y); linarith
+      refine ((hh.comp_add_const hshift).const_mul hρ_nonneg).congr fun x hx ↦ ?_
+      have hpos : 0 ≤ x - y + 2 * ε k := by
+        have hx' : 0 ≤ x + (2 * ε k - y) := hshift x hx
+        linarith
+      simp only [K, hExt, max_eq_right hpos]
+      congr 2; ring
   have hM_lim : ∀ x ≥ 0, Tendsto (fun k ↦ hM k x) atTop (𝓝 (h x)) := by
     intro x hx
-    rw [Metric.tendsto_atTop]
-    intro η hη
-    obtain ⟨δ, hδ, hclose⟩ := Metric.continuousAt_iff.mp (hhExt_cont.continuousAt (x := x))
-      (η / 2) (half_pos hη)
-    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hε_lim) (δ / 4) (by positivity)
-    refine ⟨N, fun k hk ↦ ?_⟩
-    have hεk : ε k < δ / 4 := by
-      have := hN k hk
-      rwa [Real.dist_eq, sub_zero, abs_of_pos (hε_pos k)] at this
-    have hint1 : ∫ y, ρ k y ∂volume = 1 := (χ k).integral_normed
-    have hint_diff : hM k x - h x = ∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume := by
-      have h1 : Integrable (fun y ↦ ρ k y * hExt (x - y + 2 * ε k)) volume :=
-        ((χ k).continuous_normed.mul
-          (hhExt_cont.comp (by fun_prop))).integrable_of_hasCompactSupport
-          (χ k).hasCompactSupport_normed.mul_right
-      have h2 : Integrable (fun y ↦ ρ k y * h x) volume :=
-        ((χ k).integrable_normed).mul_const (h x)
-      have hsub : ∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume =
-          (∫ y, ρ k y * hExt (x - y + 2 * ε k) ∂volume) - (∫ y, ρ k y * h x ∂volume) := by
-        simp_rw [mul_sub]
-        exact integral_sub h1 h2
-      rw [hsub, integral_mul_const, hint1, one_mul]
-      rfl
-    rw [Real.dist_eq, hint_diff]
-    have hbd : ∀ y : ℝ, ‖ρ k y * (hExt (x - y + 2 * ε k) - h x)‖ ≤ ρ k y * (η / 2) := by
-      intro y
-      by_cases hy : ε k ≤ |y|
-      · have hρ0 : ρ k y = 0 := by
-          simp only [ρ, ContDiffBump.normed_def,
-            (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hy), zero_div]
-        simp [hρ0]
-      · have hylt : |y| < ε k := not_le.mp hy
-        have hdist : dist (x - y + 2 * ε k) x < δ := by
-          rw [Real.dist_eq]
-          have : x - y + 2 * ε k - x = 2 * ε k - y := by ring
-          rw [this]
-          calc |2 * ε k - y| ≤ |2 * ε k| + |y| := abs_sub _ _
-            _ = 2 * ε k + |y| := by rw [abs_of_pos (by linarith [hε_pos k])]
-            _ < 3 * ε k := by linarith
-            _ < δ := by linarith
-        have hlt := hclose hdist
-        simp only [hExt, max_eq_right hx] at hlt
-        rw [norm_mul, Real.norm_of_nonneg ((χ k).nonneg_normed y), Real.norm_eq_abs]
-        exact mul_le_mul_of_nonneg_left (le_of_lt (by simpa [Real.dist_eq, hExt] using hlt))
-          ((χ k).nonneg_normed y)
-    have hle : |∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume| ≤
-        ∫ y, ρ k y * (η / 2) ∂volume := by
-      calc |∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume|
-          = ‖∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ∫ y, ‖ρ k y * (hExt (x - y + 2 * ε k) - h x)‖ ∂volume :=
-            norm_integral_le_integral_norm _
-        _ ≤ ∫ y, ρ k y * (η / 2) ∂volume :=
-            integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-              (((χ k).integrable_normed).mul_const (η / 2)) (Filter.Eventually.of_forall hbd)
-    rw [integral_mul_const, hint1, one_mul] at hle
-    linarith
+    have hval : hExt x = h x := by simp only [hExt, max_eq_right hx]
+    rw [← hval]
+    have hshift : Tendsto (fun p : ℕ × ℝ ↦ p.2 + 2 * ε p.1) (atTop ×ˢ 𝓝 x) (𝓝 x) := by
+      simpa using tendsto_snd.add ((hε_lim.comp tendsto_fst).const_mul 2)
+    exact ContDiffBump.convolution_tendsto_right (φ := χ) (g := fun k s ↦ hExt (s + 2 * ε k))
+      hε_lim (Eventually.of_forall fun k ↦
+        (hhExt_cont.comp (continuous_id.add continuous_const)).aestronglyMeasurable)
+      ((hhExt_cont.tendsto x).comp hshift) tendsto_const_nhds
   have hden_lim : Tendsto (fun k ↦ hM k 1 - hM k 0) atTop (𝓝 1) := by
     simpa [hh1, hh0] using (hM_lim 1 zero_le_one).sub (hM_lim 0 le_rfl)
   obtain ⟨N₀, hN₀⟩ := (Metric.tendsto_atTop.mp hden_lim) (1 / 2) (by norm_num)
@@ -308,55 +227,6 @@ end SmoothMollification
 /-! ### Hansen's splitting lemma -/
 
 section HansenSplitting
-
-private theorem isOperatorConvexOn_comp_add_const {I J : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
-    (hf : IsOperatorConvexOn J f) (hshift : ∀ x ∈ I, x + c ∈ J) :
-    IsOperatorConvexOn I (fun x ↦ f (x + c)) := by
-  intro m A B hA hB hspecA hspecB t ht
-  have hAc : (A + (c : ℂ) • 1).IsHermitian := hA.add (isHermitian_one.smul (Complex.conj_ofReal c))
-  have hBc : (B + (c : ℂ) • 1).IsHermitian := hB.add (isHermitian_one.smul (Complex.conj_ofReal c))
-  have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcomb : t • (A + (c : ℂ) • 1) + (1 - t) • (B + (c : ℂ) • 1) =
-      (t • A + (1 - t) • B) + (c : ℂ) • 1 := by
-    ext i j; simp [Complex.real_smul]; ring
-  rw [cfc_comp_add_const hAB_herm, cfc_comp_add_const hA, cfc_comp_add_const hB, ← hcomb]
-  exact hf m _ _ hAc hBc (spectrum_add_smul_one_subset hspecA hshift)
-    (spectrum_add_smul_one_subset hspecB hshift) t ht
-
-private theorem isOperatorConvexOn_add_const {I : Set ℝ} {f : ℝ → ℝ}
-    (hf : IsOperatorConvexOn I f) (c : ℝ) : IsOperatorConvexOn I (fun x ↦ f x + c) := by
-  intro m A B hA hB hspecA hspecB t ht
-  have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hrew : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
-      cfc (fun x ↦ f x + c) M = cfc f M + algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
-    intro M hM
-    rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
-    have hconst : algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c =
-        (hM.eigenvectorUnitary : Matrix (Fin m) (Fin m) ℂ) * diagonal (fun _ ↦ (c : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin m) (Fin m) ℂ) := by
-      have hd : diagonal (fun _ : Fin m ↦ (c : ℂ)) = (c : ℂ) • (1 : Matrix (Fin m) (Fin m) ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [hd, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-        Unitary.mul_star_self_of_mem hM.eigenvectorUnitary.property, Algebra.algebraMap_eq_smul_one]
-      ext i j; simp [Complex.real_smul]
-    rw [hconst, ← Matrix.add_mul, ← Matrix.mul_add]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hrew _ hAB_herm, hrew A hA, hrew B hB, smul_add, smul_add]
-  have h1 : t • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c +
-      (1 - t) • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c =
-      algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
-    rw [← add_smul, add_sub_cancel, one_smul]
-  have hrhs : t • cfc f A + t • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c +
-      ((1 - t) • cfc f B + (1 - t) • algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c) =
-      (t • cfc f A + (1 - t) • cfc f B) + algebraMap ℝ (Matrix (Fin m) (Fin m) ℂ) c := by
-    conv_rhs => rw [← h1]
-    abel
-  rw [hrhs]
-  have h0 := hf m A B hA hB hspecA hspecB t ht
-  rw [Matrix.le_iff] at h0 ⊢
-  simpa [add_sub_add_right_eq_sub] using h0
 
 private theorem deriv_neg_dualOpMon_add_one {f : ℝ → ℝ}
     (hf_smooth : ContDiff ℝ ∞ f) (hf1 : f 1 = 1) :
@@ -397,11 +267,11 @@ private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ →
     IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - dividedDiff f t 1) := by
   let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
   have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
-    have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
+    have h1 := hf_mon.isOperatorConvexOn_neg_Ioi.comp_add_const
       (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
         have hs' : -1 - ε < s := hs
         change -ε < s + 1; linarith
-    exact isOperatorConvexOn_add_const h1 1
+    exact h1.add_const 1
   have hφ_smooth : ContDiffOn ℝ 5 φ (Set.Ioi (-1 - ε)) :=
     (((hf_smooth.of_le (by simp : (5 : WithTop ℕ∞) ≤ ∞)).comp
       (contDiff_id.add contDiff_const)).neg.add contDiff_const).contDiffOn
@@ -428,10 +298,9 @@ private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ →
           h2.neg.add_const 1
         exact h3
       exact hd.deriv
-    simp [dividedDiff, hderiv]; ring
+    simp [hderiv]; ring
   · have hne : t + -1 ≠ 0 := by intro h; exact ht1 (by linarith)
-    simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1),
-      ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne), φ, sub_zero, hf1]
+    simp only [dividedDiff_of_ne _ ht1, dividedDiff_of_ne _ hne, φ, sub_zero, hf1]
     have hsub1 : t + -1 + 1 = t := by ring
     have hsub2 : t + -1 = t - 1 := by ring
     rw [hsub1, hsub2, zero_add, hf1]
@@ -460,11 +329,11 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
       hfStar_mon.isOperatorConvexOn_neg.subset Set.Ioi_subset_Ici_self
     let ψ : ℝ → ℝ := fun s ↦ -fStar (s + 1) + 1
     have hψ_conv : IsOperatorConvexOn (Set.Ioi (-1 : ℝ)) ψ := by
-      have h1 := isOperatorConvexOn_comp_add_const hfStar_conv (I := Set.Ioi (-1 : ℝ)) (c := 1)
+      have h1 := hfStar_conv.comp_add_const (I := Set.Ioi (-1 : ℝ)) (c := 1)
         fun s hs ↦ by
           have hs' : -1 < s := hs
           change 0 < s + 1; linarith
-      exact isOperatorConvexOn_add_const h1 1
+      exact h1.add_const 1
     have hψ_smooth : ContDiffOn ℝ 5 ψ (Set.Ioi (-1 : ℝ)) := by
       have hEq : Set.EqOn ψ (fun s ↦ -((s + 1) * f (s + 1)⁻¹) + 1) (Set.Ioi (-1 : ℝ)) := by
         intro s hs
@@ -494,12 +363,11 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
       · subst hu1
         have hderiv_ψ : deriv ψ 0 = deriv f 1 - 1 :=
           deriv_neg_dualOpMon_add_one hf_smooth hf1
-        simp [g, dividedDiff, hderiv_ψ]
+        simp [g, hderiv_ψ]
       · have hne : u + -1 ≠ 0 := by intro h; exact hu1 (by linarith)
         have huinv_ne : u⁻¹ ≠ 1 := fun h ↦ hu1 (by rw [← inv_inv u, h, inv_one])
         have h1_not_le : ¬((1 : ℝ) ≤ 0) := by norm_num
-        simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne),
-          ite_eq_right_iff.mpr (fun heq ↦ absurd heq huinv_ne), ψ, sub_zero, zero_add,
+        simp only [g, dividedDiff_of_ne _ hne, dividedDiff_of_ne _ huinv_ne, ψ, sub_zero, zero_add,
           show u + -1 + 1 = u by ring, fStar, dualOpMon,
           ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hu')),
           ite_eq_right_iff.mpr (fun hle ↦ absurd hle h1_not_le), hf1]
@@ -539,7 +407,7 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           have hv1 : v⁻¹ ≠ 1 := fun h ↦ by
             have : v = 1 := by rw [← inv_inv v, h, inv_one]
             linarith [hv.2]
-          simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hv1), hf1]
+          simp only [g, dividedDiff_of_ne _ hv1, hf1]
           have h1v : 1 - v ≠ 0 := by linarith [hv.2]
           have hv1' : v⁻¹ - 1 ≠ 0 := sub_ne_zero.mpr hv1
           field_simp [hv0, h1v, hv1']
@@ -587,7 +455,7 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           have hs1 : s⁻¹ ≠ 1 := fun h ↦ by
             have : s = 1 := by rw [← inv_inv s, h, inv_one]
             linarith
-          simp [g, dividedDiff, hs1, hf1]
+          simp [g, dividedDiff_of_ne _ hs1, hf1]
         have hnum : Tendsto (fun s : ℝ ↦ r s) atTop (𝓝 (1 + (-L))) := by
           refine (hgs_lim.add tendsto_const_nhds).congr' ?_
           filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with s hs
@@ -617,8 +485,8 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           (Set.mem_Ici.mpr (by linarith)) ht'.le))
     · have hmono := h1g_mon.monotoneOn
       have hle := hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr zero_le_one) zero_le_one
-      have hg0 : g 0 = 1 := by simp [g, dividedDiff, hf0, hf1]
-      have hg1 : g 1 = deriv f 1 := by simp [g, dividedDiff]
+      have hg0 : g 0 = 1 := by simp [g, dividedDiff_of_ne _ (zero_ne_one (α := ℝ)), hf0, hf1]
+      have hg1 : g 1 = deriv f 1 := by simp [g]
       linarith
   exact ⟨h1g_mon, htg_mon, hderiv_mem⟩
 
@@ -650,8 +518,8 @@ theorem IsOperatorMonotoneOn.exists_dividedDiff_split {h : ℝ → ℝ}
     refine tendsto_const_nhds.sub ?_
     by_cases ht1 : t = 1
     · subst ht1
-      simpa [dividedDiff] using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
-    · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
+      simpa using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
+    · simp only [dividedDiff_of_ne _ ht1, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
       exact (((hflim t ht).comp hσ_mono.tendsto_atTop).sub tendsto_const_nhds).div_const (t - 1)
   · refine isOperatorMonotoneOn_of_tendsto (l := atTop)
       (f := fun k t ↦ t * dividedDiff (f (σ k)) t 1)
@@ -659,8 +527,8 @@ theorem IsOperatorMonotoneOn.exists_dividedDiff_split {h : ℝ → ℝ}
     refine tendsto_const_nhds.mul ?_
     by_cases ht1 : t = 1
     · subst ht1
-      simpa [dividedDiff] using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
-    · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
+      simpa using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
+    · simp only [dividedDiff_of_ne _ ht1, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
       exact (((hflim t ht).comp hσ_mono.tendsto_atTop).sub tendsto_const_nhds).div_const (t - 1)
 
 end HansenSplitting
