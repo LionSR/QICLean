@@ -530,6 +530,7 @@ public import QICLean.Analysis.Real.RecurrenceAmplification
 public import QICLean.Analysis.Real.RenyiSlack
 public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Analysis.Real.ScaleRecurrence
+public import QICLean.Analysis.Real.SinePowerSums
 public import QICLean.Analysis.Real.SinhIntegral
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.Analysis.Real.StretchedBallKernel
