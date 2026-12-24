@@ -211,7 +211,7 @@ private lemma flagCoord_eq_zero_of_mem {V : Type*} [AddCommGroup V] [Module ℂ 
     (ψ : ∀ k, Submodule.subquot (H k.castSucc) (H k.succ) ≃ₗ[ℂ] (Fin (n k) → ℂ))
     (σ : ∀ k, Submodule.subquot (H k.castSucc) (H k.succ) →ₗ[ℂ] H k.succ)
     (hσ : ∀ k (x : Submodule.subquot (H k.castSucc) (H k.succ)),
-      Submodule.Quotient.mk (σ k x) = x)
+      Submodule.Quotient.mk (p := (H k.castSucc).comap (H k.succ).subtype) (σ k x) = x)
     (p : Fin (r + 1)) (x : (Σ k : Fin r, Fin (n k)) → ℂ)
     (hx : ∑ k : Fin r, ((σ k ((ψ k).symm (fun j => x ⟨k, j⟩)) : H k.succ) : V) ∈ H p) :
     ∀ m : Fin r, p ≤ m.castSucc → ∀ j, x ⟨m, j⟩ = 0 := by

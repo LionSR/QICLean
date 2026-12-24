@@ -132,44 +132,77 @@ def rotationGenerator (n : Fin 3 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
     rotationGenerator n i.succ j.succ = rotationGenerator3 n i j := by
   simp [rotationGenerator]
 
+private theorem pauliVector_eq (n : Fin 3 → ℝ) :
+    pauliVector n = !![(n 2 : ℂ), n 0 - n 1 * Complex.I; n 0 + n 1 * Complex.I, -n 2] := by
+  rw [pauliVector, Fin.sum_univ_three, SpinCover.pauli_zero, SpinCover.pauli_one,
+    SpinCover.pauli_two]
+  simp [sub_eq_add_neg]
+
+private theorem ofReal_sum_sq_eq_one {n : Fin 3 → ℝ} (hn : ∑ k, n k ^ 2 = 1) :
+    (n 0 : ℂ) ^ 2 + (n 1 : ℂ) ^ 2 + (n 2 : ℂ) ^ 2 = 1 := by
+  rw [Fin.sum_univ_three] at hn
+  exact_mod_cast hn
+
+private theorem of_fin_two_congr {R : Type*} {a b c d a' b' c' d' : R} (ha : a = a') (hb : b = b')
+    (hc : c = c') (hd : d = d') : !![a, b; c, d] = !![a', b'; c', d'] := by
+  rw [ha, hb, hc, hd]
+
 /-- A unit spatial Pauli contraction squares to the identity. -/
 theorem pauliVector_sq (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
     pauliVector n ^ 2 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pauliVector, SpinCover.pauli, pow_two, Matrix.mul_apply, Fin.sum_univ_two,
-      Fin.sum_univ_three] at hn ⊢ <;>
-    ring_nf at hn ⊢ <;> simp_all [Complex.I_sq]
-  all_goals norm_cast
-  linarith [hn]
+  have h := ofReal_sum_sq_eq_one hn
+  rw [pow_two, pauliVector_eq, Matrix.mul_fin_two, Matrix.one_fin_two]
+  apply of_fin_two_congr
+  · linear_combination h - (n 1 : ℂ) ^ 2 * Complex.I_sq
+  · ring
+  · ring
+  · linear_combination h - (n 1 : ℂ) ^ 2 * Complex.I_sq
 
 /-- A unit boost generator satisfies `(n·B)³ = n·B`. -/
 theorem boostGenerator_cube (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
     boostGenerator n ^ 3 = boostGenerator n := by
-  have h0 := congrArg (fun x : ℝ ↦ n 0 * x) hn
-  have h1 := congrArg (fun x : ℝ ↦ n 1 * x) hn
-  have h2 := congrArg (fun x : ℝ ↦ n 2 * x) hn
-  simp only [Fin.sum_univ_three, mul_one] at h0 h1 h2
+  have hn' : ∑ k, n k * n k = 1 := by simpa only [pow_two] using hn
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three,
-      boostGenerator] at hn ⊢ <;>
-    ring_nf at hn ⊢
-  all_goals linarith [h0, h1, h2]
+  rw [pow_succ, pow_two]
+  cases i using Fin.cases <;> cases j using Fin.cases <;>
+    simp only [Matrix.mul_apply, Fin.sum_univ_succ (n := 3), boostGenerator_zero_zero,
+      boostGenerator_zero_succ, boostGenerator_succ_zero, boostGenerator_succ_succ, mul_zero,
+      zero_mul, zero_add, add_zero, Finset.sum_const_zero, hn', one_mul, mul_assoc,
+      ← Finset.mul_sum, mul_one]
 
 /-- A unit rotation generator satisfies `(n·R)³ = -(n·R)`. -/
 theorem rotationGenerator_cube (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
     rotationGenerator n ^ 3 = -rotationGenerator n := by
-  have h0 := congrArg (fun x : ℝ ↦ n 0 * x) hn
-  have h1 := congrArg (fun x : ℝ ↦ n 1 * x) hn
-  have h2 := congrArg (fun x : ℝ ↦ n 2 * x) hn
-  simp only [Fin.sum_univ_three, mul_one] at h0 h1 h2
+  rw [Fin.sum_univ_three] at hn
+  have h3 : rotationGenerator3 n * rotationGenerator3 n * rotationGenerator3 n =
+      -rotationGenerator3 n := by
+    rw [rotationGenerator3, Matrix.mul_fin_three, Matrix.mul_fin_three]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+    · ring
+    · linear_combination n 2 * hn
+    · linear_combination -n 1 * hn
+    · linear_combination -n 2 * hn
+    · ring
+    · linear_combination n 0 * hn
+    · linear_combination n 1 * hn
+    · linear_combination -n 0 * hn
+    · ring
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_four, rotationGenerator,
-      rotationGenerator3, Fin.sum_univ_three] at hn ⊢ <;>
-    ring_nf at hn ⊢
-  all_goals linarith [h0, h1, h2]
+  rw [pow_succ, pow_two]
+  cases i using Fin.cases with
+  | zero => simp only [Matrix.mul_apply, rotationGenerator_zero_apply, Matrix.neg_apply, zero_mul,
+      Finset.sum_const_zero, neg_zero]
+  | succ i =>
+    cases j using Fin.cases with
+    | zero => simp only [Matrix.mul_apply, rotationGenerator_apply_zero, Matrix.neg_apply,
+        mul_zero, Finset.sum_const_zero, neg_zero]
+    | succ j =>
+      have hij := congrFun₂ h3 i j
+      simp only [Matrix.mul_apply, Matrix.neg_apply] at hij
+      simp only [Matrix.mul_apply, Matrix.neg_apply, Fin.sum_univ_succ (n := 3),
+        rotationGenerator_zero_apply, rotationGenerator_apply_zero, rotationGenerator_succ_succ,
+        mul_zero, zero_add, hij]
 
 
 /-! ### Closed forms for exponentials of quadratic and cubic generators -/
@@ -381,32 +414,24 @@ def rotationExpMatrix (n : Fin 3 → ℝ) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ
 /-- The boost exponential has determinant one for a unit axis. -/
 theorem boostExpMatrix_det (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
     (boostExpMatrix n t).det = 1 := by
-  rw [Matrix.det_fin_two]
-  simp only [boostExpMatrix, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply]
-  have h := Real.cosh_sq_sub_sinh_sq (t / 2)
-  have hn' : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
-    simpa [Fin.sum_univ_three] using hn
-  have hsn := congrArg (fun x : ℝ ↦ Real.sinh (t / 2) ^ 2 * x) hn'
-  simp only [mul_one] at hsn
-  apply Complex.ext <;> simp [-Complex.ofReal_cosh, -Complex.ofReal_sinh]
-  · ring_nf at hn hsn h ⊢
-    linear_combination h - hsn
-  · ring
+  have hn' := ofReal_sum_sq_eq_one hn
+  have h : (Real.cosh (t / 2) : ℂ) ^ 2 - (Real.sinh (t / 2) : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.cosh_sq_sub_sinh_sq (t / 2)
+  rw [boostExpMatrix, Matrix.det_fin_two_of]
+  push_cast [-Complex.ofReal_cosh, -Complex.ofReal_sinh]
+  linear_combination h - (Real.sinh (t / 2) : ℂ) ^ 2 * hn' +
+    (Real.sinh (t / 2) : ℂ) ^ 2 * (n 1 : ℂ) ^ 2 * Complex.I_sq
 
 /-- The rotation exponential has determinant one for a unit axis. -/
 theorem rotationExpMatrix_det (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
     (rotationExpMatrix n t).det = 1 := by
-  rw [Matrix.det_fin_two]
-  simp only [rotationExpMatrix, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply]
-  have h := Real.cos_sq_add_sin_sq (t / 2)
-  have hn' : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
-    simpa [Fin.sum_univ_three] using hn
-  have hsn := congrArg (fun x : ℝ ↦ Real.sin (t / 2) ^ 2 * x) hn'
-  simp only [mul_one] at hsn
-  apply Complex.ext <;> simp [-Complex.ofReal_cos, -Complex.ofReal_sin]
-  · ring_nf at hn hsn h ⊢
-    linear_combination h + hsn
-  · ring
+  have hn' := ofReal_sum_sq_eq_one hn
+  have h : (Real.cos (t / 2) : ℂ) ^ 2 + (Real.sin (t / 2) : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.cos_sq_add_sin_sq (t / 2)
+  rw [rotationExpMatrix, Matrix.det_fin_two_of]
+  push_cast [-Complex.ofReal_cos, -Complex.ofReal_sin]
+  linear_combination h + (Real.sin (t / 2) : ℂ) ^ 2 * hn' -
+    (Real.sin (t / 2) : ℂ) ^ 2 * ((n 0 : ℂ) ^ 2 + (n 2 : ℂ) ^ 2) * Complex.I_sq
 
 /-- `exp(t n·σ/2)` as an element of `SL(2,ℂ)`. -/
 def boostExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) : SL(2, ℂ) :=
@@ -419,51 +444,87 @@ def rotationExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) : SL(
 /-- The closed boost spinor is the matrix exponential `exp(t n·σ/2)`. -/
 theorem boostExpSL2_coe_eq_exp (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
     (boostExpSL2 n hn t).val = NormedSpace.exp ((t / 2) • pauliVector n) := by
-  rw [exp_smul_pauliVector n hn]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [boostExpSL2, boostExpMatrix, pauliVector, SpinCover.pauli, Fin.sum_univ_three] <;>
-    ring
+  rw [exp_smul_pauliVector n hn, pauliVector_eq, Matrix.one_fin_two]
+  simp only [boostExpSL2, boostExpMatrix, Matrix.smul_of, Matrix.smul_cons, Matrix.smul_empty,
+    Matrix.of_add_of, Matrix.cons_add_cons, Matrix.empty_add_empty, Complex.real_smul,
+    smul_zero, mul_one, zero_add]
+  push_cast [-Complex.ofReal_cosh, -Complex.ofReal_sinh]
+  apply of_fin_two_congr <;> ring
 
 /-- The closed rotation spinor is the matrix exponential `exp(-i t n·σ/2)`. -/
 theorem rotationExpSL2_coe_eq_exp (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
     (rotationExpSL2 n hn t).val =
       NormedSpace.exp ((t / 2) • ((-Complex.I) • pauliVector n)) := by
-  rw [exp_neg_I_smul_pauliVector n hn]
-  ext i j
-  fin_cases i <;> fin_cases j
-  all_goals
-    apply Complex.ext <;>
-      simp [rotationExpSL2, rotationExpMatrix, pauliVector, SpinCover.pauli,
-        Fin.sum_univ_three, Complex.mul_re, Complex.mul_im] <;>
-      ring
+  rw [exp_neg_I_smul_pauliVector n hn, pauliVector_eq, Matrix.one_fin_two]
+  simp only [rotationExpSL2, rotationExpMatrix, Matrix.smul_of, Matrix.smul_cons,
+    Matrix.smul_empty, Matrix.of_add_of, Matrix.cons_add_cons, Matrix.empty_add_empty,
+    Complex.real_smul, smul_eq_mul, smul_zero, mul_one, zero_add]
+  push_cast [-Complex.ofReal_cos, -Complex.ofReal_sin]
+  apply of_fin_two_congr
+  · ring
+  · linear_combination -(Real.sin (t / 2) : ℂ) * n 1 * Complex.I_sq
+  · linear_combination (Real.sin (t / 2) : ℂ) * n 1 * Complex.I_sq
+  · ring
+
+private theorem pauliMatrixOfMinkowski_eq (x : MinkowskiSpace) :
+    pauliMatrixOfMinkowski x =
+      !![(x 0 : ℂ) + x 3, x 1 - x 2 * Complex.I; x 1 + x 2 * Complex.I, x 0 - x 3] := by
+  rw [pauliMatrixOfMinkowski, Fin.sum_univ_four]
+  simp only [pauliMatrices, Matrix.smul_of, Matrix.smul_cons, Matrix.smul_empty,
+    Matrix.of_add_of, Matrix.cons_add_cons, Matrix.empty_add_empty, smul_eq_mul]
+  apply of_fin_two_congr <;> ring
 
 /-- Wolf's boost identity in Equation (2.44): the spinor map sends
 `exp(t n·σ/2)` to `exp(t n·B)`. -/
 theorem spinorMatrix_boostExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) (t : ℝ) :
     spinorMatrix (boostExpSL2 n hn t) = NormedSpace.exp (t • boostGenerator n) := by
-  rw [exp_smul_boostGenerator n hn]
-  have hc : Real.cosh t = Real.cosh (t / 2) ^ 2 + Real.sinh (t / 2) ^ 2 := by
-    convert Real.cosh_two_mul (t / 2) using 1; ring_nf
+  have hu : minkowskiQuadratic (rapidityMinkowski n t) = 1 := by
+    rw [Fin.sum_univ_three] at hn
+    change Real.cosh t ^ 2 - (Real.sinh t * n 0) ^ 2 - (Real.sinh t * n 1) ^ 2 -
+      (Real.sinh t * n 2) ^ 2 = 1
+    linear_combination Real.cosh_sq_sub_sinh_sq t - Real.sinh t ^ 2 * hn
+  have hu0 : 0 < rapidityMinkowski n t 0 := Real.cosh_pos t
+  have hc : Real.cosh t = 2 * Real.cosh (t / 2) ^ 2 - 1 := by
+    have h := Real.cosh_two_mul (t / 2)
+    rw [mul_div_cancel₀ t two_ne_zero] at h
+    linear_combination h - Real.cosh_sq_sub_sinh_sq (t / 2)
   have hs : Real.sinh t = 2 * Real.sinh (t / 2) * Real.cosh (t / 2) := by
-    convert Real.sinh_two_mul (t / 2) using 1; ring_nf
-  have hu : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
-    simpa [Fin.sum_univ_three] using hn
-  have hh := Real.cosh_sq_sub_sinh_sq (t / 2)
-  have hk : Real.cosh t = 1 + 2 * Real.sinh (t / 2) ^ 2 := by
-    linarith [hc, hh]
-  have hus := congrArg (fun x : ℝ ↦ Real.sinh (t / 2) ^ 2 * x) hu
-  simp only [mul_one] at hus
-  ext i j
-  rw [spinorMatrix_apply]
-  fin_cases i <;> fin_cases j <;>
-    simp [boostExpSL2, boostExpMatrix, pauliMatrices,
-      Matrix.trace_fin_two, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two, Fin.sum_univ_four, boostGenerator, pow_two,
-      -Complex.ofReal_cosh, -Complex.ofReal_sinh] <;>
-    simp only [hk, hs]
-  all_goals ring_nf at hu hh hus ⊢
-  all_goals linarith [hh, hus]
+    have h := Real.sinh_two_mul (t / 2)
+    rwa [mul_div_cancel₀ t two_ne_zero] at h
+  have hsqrt : Real.sqrt (2 * (1 + rapidityMinkowski n t 0)) = 2 * Real.cosh (t / 2) := by
+    rw [rapidityMinkowski_zero, hc, show 2 * (1 + (2 * Real.cosh (t / 2) ^ 2 - 1)) =
+      (2 * Real.cosh (t / 2)) ^ 2 by ring, Real.sqrt_sq (by positivity)]
+  have hne : ((2 * Real.cosh (t / 2) : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by positivity)
+  have hX : boostExpSL2 n hn t = boostSpinorSL2 (rapidityMinkowski n t) hu hu0 := by
+    apply Subtype.ext
+    rw [boostSpinorSL2_coe, boostSpinor, hsqrt, eq_comm, inv_smul_eq_iff₀ hne,
+      pauliMatrixOfMinkowski_eq, Matrix.one_fin_two]
+    have h0 : rapidityMinkowski n t 0 = 2 * Real.cosh (t / 2) ^ 2 - 1 := hc
+    have h1 (k : Fin 3) : rapidityMinkowski n t k.succ =
+        2 * Real.sinh (t / 2) * Real.cosh (t / 2) * n k := by
+      rw [rapidityMinkowski_succ, hs]
+    rw [h0, show rapidityMinkowski n t 1 = _ from h1 0,
+      show rapidityMinkowski n t 2 = _ from h1 1, show rapidityMinkowski n t 3 = _ from h1 2]
+    simp only [boostExpSL2, boostExpMatrix, Matrix.smul_of, Matrix.smul_cons, Matrix.smul_empty,
+      Matrix.of_add_of, Matrix.cons_add_cons, Matrix.empty_add_empty, smul_eq_mul]
+    push_cast [-Complex.ofReal_cosh, -Complex.ofReal_sinh]
+    apply of_fin_two_congr <;> ring
+  rw [hX, spinorMatrix_boostSpinorSL2, lorentzBoost_rapidityMinkowski_eq_exp n hn]
+
+private theorem rotationGenerator_mulVec (n : Fin 3 → ℝ) (x : Fin 4 → ℝ) :
+    rotationGenerator n *ᵥ x =
+      ![0, n 1 * x 3 - n 2 * x 2, n 2 * x 1 - n 0 * x 3, n 0 * x 2 - n 1 * x 1] := by
+  have h (i : Fin 3) : (rotationGenerator n *ᵥ x) i.succ =
+      ∑ k : Fin 3, rotationGenerator3 n i k * x k.succ := by
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_succ (n := 3),
+      rotationGenerator_apply_zero, rotationGenerator_succ_succ, zero_mul, zero_add]
+  ext i
+  cases i using Fin.cases with
+  | zero => simp [Matrix.mulVec, dotProduct]
+  | succ i =>
+    rw [h, Fin.sum_univ_three]
+    fin_cases i <;> simp [rotationGenerator3] <;> ring
 
 /-- Corrected-sign rotation identity for Wolf, Equation (2.44): with the
 printed generators `Rᵢ`, the congruence action sends `exp(-i t n·σ/2)` to
@@ -476,27 +537,51 @@ theorem spinorMatrix_rotationExpSL2 (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1
     spinorMatrix (rotationExpSL2 n hn t) =
       NormedSpace.exp (t • rotationGenerator n) := by
   rw [exp_smul_rotationGenerator n hn]
-  have hc : Real.cos t = 2 * Real.cos (t / 2) ^ 2 - 1 := by
-    convert Real.cos_two_mul (t / 2) using 1; ring_nf
+  have hn' := ofReal_sum_sq_eq_one hn
+  have h : (Real.cos (t / 2) : ℂ) ^ 2 + (Real.sin (t / 2) : ℂ) ^ 2 = 1 := by
+    exact_mod_cast Real.cos_sq_add_sin_sq (t / 2)
+  have hc : 1 - Real.cos t = 2 * Real.sin (t / 2) ^ 2 := by
+    have h := Real.cos_two_mul (t / 2)
+    rw [mul_div_cancel₀ t two_ne_zero] at h
+    linear_combination -h - 2 * Real.cos_sq_add_sin_sq (t / 2)
   have hs : Real.sin t = 2 * Real.sin (t / 2) * Real.cos (t / 2) := by
-    convert Real.sin_two_mul (t / 2) using 1; ring_nf
-  have hu : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
-    simpa [Fin.sum_univ_three] using hn
-  have hh := Real.cos_sq_add_sin_sq (t / 2)
-  have hk : Real.cos t = 1 - 2 * Real.sin (t / 2) ^ 2 := by
-    linarith [hc, hh]
-  have hus := congrArg (fun x : ℝ ↦ Real.sin (t / 2) ^ 2 * x) hu
-  simp only [mul_one] at hus
-  ext i j
-  rw [spinorMatrix_apply]
-  fin_cases i <;> fin_cases j <;>
-    simp [rotationExpSL2, rotationExpMatrix, pauliMatrices,
-      Matrix.trace_fin_two, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two, Fin.sum_univ_four, rotationGenerator,
-      rotationGenerator3, pow_two, -Complex.ofReal_cos, -Complex.ofReal_sin] <;>
-    try simp only [hk, hs]
-  all_goals ring_nf at hu hh hus ⊢
-  all_goals linarith [hh, hus]
+    have h := Real.sin_two_mul (t / 2)
+    rwa [mul_div_cancel₀ t two_ne_zero] at h
+  have hX : (rotationExpMatrix n t)ᴴ =
+      !![(Real.cos (t / 2) : ℂ) + Complex.I * (Real.sin (t / 2) * n 2 : ℝ),
+          (Real.sin (t / 2) * n 1 : ℝ) + Complex.I * (Real.sin (t / 2) * n 0 : ℝ);
+        (-Real.sin (t / 2) * n 1 : ℝ) + Complex.I * (Real.sin (t / 2) * n 0 : ℝ),
+          (Real.cos (t / 2) : ℂ) - Complex.I * (Real.sin (t / 2) * n 2 : ℝ)] := by
+    rw [Matrix.eta_fin_two (_ᴴ)]
+    simp [rotationExpMatrix, -Complex.ofReal_cos, -Complex.ofReal_sin, sub_eq_add_neg]
+  apply Matrix.mulVec_injective
+  funext x
+  apply pauliMatrixOfMinkowski_injective
+  rw [pauliMatrixOfMinkowski_spinorMatrix_mulVec]
+  change rotationExpMatrix n t * _ * (rotationExpMatrix n t)ᴴ = _
+  rw [hX, rotationExpMatrix, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec,
+    Matrix.smul_mulVec, Matrix.smul_mulVec, pow_two, ← Matrix.mulVec_mulVec,
+    rotationGenerator_mulVec n x, rotationGenerator_mulVec, hc, hs, pauliMatrixOfMinkowski_eq,
+    pauliMatrixOfMinkowski_eq, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val]
+  push_cast [-Complex.ofReal_cos, -Complex.ofReal_sin]
+  generalize (Real.cos (t / 2) : ℂ) = c at h ⊢
+  generalize (Real.sin (t / 2) : ℂ) = s at h ⊢
+  apply of_fin_two_congr
+  · linear_combination ((x 0 : ℂ) + x 3) * (h + s ^ 2 * hn') - s * (2 * c * n 0 * x 2 +
+      s * ((n 0 : ℂ) ^ 2 * (x 0 - x 3) + 2 * n 0 * n 2 * x 1 + 2 * n 1 * n 2 * x 2 +
+        (n 2 : ℂ) ^ 2 * (x 0 + x 3))) * Complex.I_sq
+  · linear_combination ((x 1 : ℂ) - x 2 * Complex.I) * (h + s ^ 2 * hn') -
+      s * (-2 * c * n 2 * x 2 + s * (((n 0 : ℂ) ^ 2 + (n 2 : ℂ) ^ 2) * x 2 * Complex.I +
+        2 * n 0 * n 1 * x 2 + 2 * n 0 * n 2 * x 3 + ((n 0 : ℂ) ^ 2 - (n 2 : ℂ) ^ 2) * x 1)) *
+        Complex.I_sq
+  · linear_combination ((x 1 : ℂ) + x 2 * Complex.I) * (h + s ^ 2 * hn') -
+      s * (-2 * c * n 2 * x 2 + s * (-((n 0 : ℂ) ^ 2 + (n 2 : ℂ) ^ 2) * x 2 * Complex.I +
+        2 * n 0 * n 1 * x 2 + 2 * n 0 * n 2 * x 3 + ((n 0 : ℂ) ^ 2 - (n 2 : ℂ) ^ 2) * x 1)) *
+        Complex.I_sq
+  · linear_combination ((x 0 : ℂ) - x 3) * (h + s ^ 2 * hn') - s * (-2 * c * n 0 * x 2 +
+      s * ((n 0 : ℂ) ^ 2 * (x 0 + x 3) - 2 * n 0 * n 2 * x 1 - 2 * n 1 * n 2 * x 2 +
+        (n 2 : ℂ) ^ 2 * (x 0 - x 3))) * Complex.I_sq
 
 end Wolf
 end

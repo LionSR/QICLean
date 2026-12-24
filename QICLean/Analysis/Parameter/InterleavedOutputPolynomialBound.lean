@@ -168,9 +168,9 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
   let Z := ((L : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta)
   have hA : 0 < A := hgamma.trans_le hgammaA
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
   have hr1 : (1 : ℝ) ≤ (r : ℝ) + 1 := by linarith only [hrR]
-  have heta1 : 1 ≤ 1 + 1 / eta := by linarith [one_div_pos.mpr heta]
+  have heta1 : 1 ≤ 1 + 1 / eta := by linarith only [one_div_pos.mpr heta]
   have hLR : 1 ≤ ((L : ℝ) + 1) * ((r : ℝ) + 1) :=
     one_le_mul_of_one_le_of_one_le hL1 hr1
   have hZ : 1 ≤ Z := one_le_mul_of_one_le_of_one_le hLR heta1
@@ -225,7 +225,7 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
   have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
   have hb0 : 1 ≤ b0 := by
     dsimp only [b0]
-    linarith [log_nonneg hgInv, log_nonneg (show 1 ≤ 32 * Kcost by linarith only [hKcost])]
+    linarith only [log_nonneg hgInv, log_nonneg (show 1 ≤ 32 * Kcost by linarith only [hKcost])]
   have ha0 : 0 ≤ a0 := by dsimp only [a0]; positivity
   have ha1 : 0 ≤ a1 := by dsimp only [a1]; positivity
   have hX : 1 ≤ (Z ^ Q) ^ 5 := one_le_pow₀ hZQ
