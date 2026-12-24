@@ -29,6 +29,7 @@ two regions of a spin system and to the even algebras of two regions of a fermio
 
 ## Main results
 
+* `Matrix.hermitianUnitaryPath_two_pi_eq_one` — `e^{2πi A} = 1` when `A` has integer eigenvalues.
 * `Matrix.exists_int_norm_inner_transport_sub_le` — the integrality of the transport.
 
 ## References
@@ -65,6 +66,23 @@ theorem hermitianUnitaryPath_conjTranspose_mul_mul {U : Matrix n n ℂ} (hU : U 
   rw [hermitianUnitaryPath, hermitianUnitaryPath, ← h2, ← exp_conj' U _ h3]
   congr 1
   simp only [mul_smul_comm, smul_mul_assoc]
+
+/-- **Integer eigenvalues.** A Hermitian matrix `A` with integer eigenvalues has `e^{2πi A} = 1`. -/
+theorem hermitianUnitaryPath_two_pi_eq_one {A : Matrix n n ℂ} (hA : A.IsHermitian)
+    (hspec : spectrum ℂ A ⊆ Set.range ((↑) : ℤ → ℂ)) : e A (2 * Real.pi) = 1 := by
+  refine (toEuclideanCLM (n := n) (𝕜 := ℂ)).injective ?_
+  refine ContinuousLinearMap.coe_injective (hA.eigenvectorBasis.toBasis.ext fun i ↦ ?_)
+  obtain ⟨k, hk⟩ := hspec (hA.spectrum_eq_image_range ▸ ⟨_, ⟨i, rfl⟩, rfl⟩ :
+    ((hA.eigenvalues i : ℝ) : ℂ) ∈ spectrum ℂ A)
+  have h : T (e A (2 * Real.pi)) (hA.eigenvectorBasis i) =
+      Complex.exp ((2 * Real.pi : ℝ) * hA.eigenvalues i * Complex.I) • hA.eigenvectorBasis i :=
+    WithLp.ofLp_injective 2
+      (SpectralFilter.hermitianUnitaryPath_mulVec (hA.mulVec_eigenvectorBasis i) _)
+  rw [OrthonormalBasis.coe_toBasis]
+  change T (e A (2 * Real.pi)) (hA.eigenvectorBasis i) = T 1 (hA.eigenvectorBasis i)
+  rw [h, ← hk, show ((2 * Real.pi : ℝ) : ℂ) * k * Complex.I = k * (2 * Real.pi * Complex.I) by
+      push_cast; ring, Complex.exp_int_mul_two_pi_mul_I, one_smul, map_one]
+  rfl
 
 section Core
 
