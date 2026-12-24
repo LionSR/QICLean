@@ -2179,3 +2179,110 @@ supports of bounded range on them.
     finite sums follows by induction on $T$ from linearity of matrix addition
     and the real part in~(\ref{eq:sites_even_orbit_expectation}).
 \end{proof}
+
+\section{Spaces with an infinite basis}
+\label{sec:sites_infinite_basis}
+
+The state space of one site may have an infinite basis, as for a link of a lattice gauge theory
+with a compact gauge group. The states are then the finite linear combinations of the basis
+vectors, and the statements below concern complex vector spaces without a chosen norm.
+
+\begin{definition}[The inner product of a basis]
+    \label{def:sites_coord_inner}
+    \lean{Module.Basis.coordInner, Module.Basis.coordInner_apply,
+        Module.Basis.coordInner_eq_sum}
+    \leanok
+    Let $(b_k)$ be a basis of a complex vector space $M$, and let $u_k$ be the coefficients of
+    $u\in M$. Put $\langle u,v\rangle_b=\sum_k\overline{u_k}\,v_k$, a finite sum, which is
+    conjugate-linear in $u$ and linear in $v$.
+\end{definition}
+
+\begin{lemma}[Properties of the inner product of a basis]
+    \label{lem:sites_coord_inner}
+    \lean{Module.Basis.coordInner_basis, Module.Basis.coordInner_self_nonneg,
+        Module.Basis.coordInner_self_eq_zero_iff,
+        Module.Basis.linearIndependent_of_coordInner, Module.Basis.coordInner_map_left,
+        DFinsupp.basis_apply, Module.Basis.coordInner_dfinsuppBasis,
+        Submodule.exists_basis_star_dotProduct_eq_ite}
+    \leanok
+    \uses{def:sites_coord_inner}
+    The basis is orthonormal for $\langle\cdot,\cdot\rangle_b$, which is positive definite, and
+    orthonormal vectors are linearly independent. If a linear map $P$ satisfies
+    $Pb_k\in\{b_k,0\}$ for every $k$, then $\langle Pu,v\rangle_b=\langle u,Pv\rangle_b$. The
+    inner product of a direct sum with the union of the bases is the sum of the inner products of
+    the summands. Every subspace of $\C^X$, for a finite set $X$, has a basis orthonormal for
+    $\sum_x\overline{u_x}\,v_x$.
+\end{lemma}
+\begin{proof}\leanok
+    All but the last statement are read off the coefficients. The last one is Gram--Schmidt
+    orthonormalization.
+\end{proof}
+
+\begin{lemma}[Blocks for a basis sorted into sectors]
+    \label{lem:sites_sector_blocks}
+    \lean{Module.Basis.sectorBlock, Module.Basis.ext_sectorBlock, Module.Basis.sectorOp,
+        Module.Basis.sectorBlock_sectorOp, Module.Basis.sectorBlock_sectorOp_of_ne,
+        Module.Basis.finiteBlockOperators, Module.Basis.eq_sum_sectorOp,
+        Module.Basis.commute_iff_sectorBlock}
+    \leanok
+    Let $W$ have a basis $b_{s,a}$ with $s$ in any set and $a$ in a finite set $Y_s$. A linear
+    operator $O$ on $W$ is determined by its blocks
+    $(O_{ss'})_{aa'}=b_{s,a}^*(Ob_{s',a'})$, where $b_{s,a}^*$ is the coefficient of
+    $b_{s,a}$. If only finitely many blocks are nonzero, $O$ is the sum
+    of the operators that have one of these blocks and vanish elsewhere. If
+    $Ub_{s,a}=\sum_{a'}(A_s)_{a'a}b_{s,a'}$, then $U$ commutes with $O$ exactly when
+    $A_sO_{ss'}=O_{ss'}A_{s'}$ for all $s,s'$.
+\end{lemma}
+\begin{proof}\leanok
+    Two operators with the same coefficients on basis vectors are equal, and the $(s,s')$ blocks
+    of $UO$ and $OU$ are $A_sO_{ss'}$ and $O_{ss'}A_{s'}$.
+\end{proof}
+
+\begin{lemma}[Product functionals]
+    \label{lem:sites_product_functional}
+    \lean{PiTensorProduct.cofiniteProd, PiTensorProduct.productFunctional,
+        PiTensorProduct.productFunctional_tprod,
+        PiTensorProduct.productFunctional_tprod_of_eq_one,
+        PiTensorProduct.productFunctional_tprod_update}
+    \leanok
+    Let $f_i$ be a linear functional on $M_i$ for every $i$ in an arbitrary set $I$. There is a
+    linear functional on $\bigotimes_iM_i$ whose value on $\bigotimes_im_i$ is
+    $\prod_if_i(m_i)$ if $f_i(m_i)=1$ for all but finitely many $i$, and $0$ otherwise.
+\end{lemma}
+\begin{proof}\leanok
+    Changing one factor does not change which of the two cases occurs, so the value is linear in
+    each factor.
+\end{proof}
+
+\begin{lemma}[Ladder and phase relations]
+    \label{lem:sites_ladder_phase}
+    \lean{IsLadder, IsLadder.mul_eq, IsLadder.add, IsLadder.mul, IsLadder.map,
+        IsLadder.add_left, IsLadder.sum_left, IsPhased, IsPhased.conj_eq, IsPhased.add,
+        IsPhased.mul, IsPhased.mul_left, IsPhased.map, IsPhased.dotProduct_mulVec}
+    \leanok
+    In an algebra, let $NX-XN=cX$ and $NY-YN=dY$ with scalars $c,d$. Then $NX=X(N+c)$ and
+    $NXY-XYN=(c+d)XY$, and if $N'X-XN'=c'X$, then $N+N'$ satisfies the relation with $c+c'$. Let
+    $VX=\zeta XV$ and $VY=\eta YV$. Then $VXY=\zeta\eta XYV$, and if $V'X=\zeta'XV'$, then
+    $VV'X=\zeta\zeta'XVV'$. For fixed scalars the solutions $X$ of either relation form a
+    subspace, and homomorphisms of algebras preserve both relations
+    \cite{ZoharFaraceReznikCirac2017}.
+\end{lemma}
+\begin{proof}\leanok
+    Each identity follows by moving $N$ or $V$ through one factor at a time.
+\end{proof}
+
+\begin{lemma}[Weight vectors]
+    \label{lem:sites_weight_vectors}
+    \lean{Module.End.eq_zero_of_sum_eq_zero_of_weight,
+        Module.End.noncommProd_apply_eq_smul}
+    \leanok
+    Let $(T_\theta)$ be linear maps on a vector space, and let $T_\theta m_i=\chi_i(\theta)m_i$
+    for every $\theta$ and every $i$ in a finite set, with pairwise distinct functions $\chi_i$.
+    If $\sum_im_i=0$, then every $m_i=0$. If commuting maps $f_1,\dots,f_n$ satisfy
+    $f_jx=c_jx$, then $f_1\cdots f_nx=c_1\cdots c_nx$.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on the number of vectors. Subtracting $\chi_a(\theta)$ times the relation from its
+    image under $T_\theta$ removes $m_a$ and multiplies $m_i$ by $\chi_i(\theta)-\chi_a(\theta)$,
+    which is nonzero for a suitable $\theta$. The second statement is an induction on $n$.
+\end{proof}
