@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Channel.KrausMap.ProjectiveResolution
 public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
 public import QICLean.Circuit.Core.Qudit
 public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
@@ -40,7 +41,7 @@ Provides the algebraic primitives and channel class underlying `QCccAdaptiveObst
 @[expose] public section
 
 open Matrix ManyBody Complex
-open scoped BigOperators Kronecker
+open scoped BigOperators ComplexOrder Kronecker
 
 namespace QuantumCircuit
 
@@ -51,10 +52,7 @@ section LOCCBase
 theorem star_mulVec_dotProduct {α β : Type} [Fintype α] [Fintype β]
     (A : Matrix β α ℂ) (u : α → ℂ) (w : β → ℂ) :
     star (A *ᵥ u) ⬝ᵥ w = star u ⬝ᵥ (Aᴴ *ᵥ w) := by
-  simp only [dotProduct, mulVec, Pi.star_apply, star_sum, star_mul', conjTranspose_apply,
-    Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [star_mulVec, dotProduct_mulVec]
 
 /-- **No-information-gain lemma for a qubit:** if `Kᴴ * K` has vanishing off-diagonal entry in both
 the `Z` basis and the `X` (Hadamard) basis, then `Kᴴ * K = c • 1` for some real `c ≥ 0`. -/
@@ -88,20 +86,23 @@ theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
 theorem singleKrausMap_vecMulVec {α β : Type} [Fintype α]
     (K : Matrix β α ℂ) (u : α → ℂ) :
     K * vecMulVec u (star u) * Kᴴ = vecMulVec (K *ᵥ u) (star (K *ᵥ u)) := by
-  ext x y
-  simp only [Matrix.mul_apply, vecMulVec_apply, conjTranspose_apply, mulVec, dotProduct,
-    Finset.sum_mul, Finset.mul_sum, Pi.star_apply, star_sum, star_mul']
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+
+private theorem sum_kraus_vecMulVec_diag {α β : Type} [Fintype α] {k : ℕ}
+    (A : Fin k → Matrix β α ℂ) (u : α → ℂ) (z : β) :
+    (∑ a, A a * vecMulVec u (star u) * (A a)ᴴ) z z =
+      ((∑ a, Complex.normSq ((A a *ᵥ u) z) : ℝ) : ℂ) := by
+  rw [Matrix.sum_apply, Complex.ofReal_sum]
+  exact Finset.sum_congr rfl fun a _ ↦ by
+    rw [singleKrausMap_vecMulVec, vecMulVec_apply, Pi.star_apply, Complex.star_def,
+      Complex.mul_conj]
 
 theorem isChannel_vecMulVec_diag {α β : Type} [Fintype α] [Fintype β]
     {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hΦ : IsChannel Φ) (u : α → ℂ) (z : β) :
     ∃ r : ℝ, 0 ≤ r ∧ Φ (vecMulVec u (star u)) z z = (r : ℂ) := by
   obtain ⟨k, A, hA⟩ := hΦ.cp
-  refine ⟨∑ a : Fin k, Complex.normSq ((A a *ᵥ u) z),
-    Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _, ?_⟩
-  rw [hA, Matrix.sum_apply, Complex.ofReal_sum]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [singleKrausMap_vecMulVec, vecMulVec_apply, Pi.star_apply, Complex.star_def, Complex.mul_conj]
+  exact ⟨_, Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _,
+    (congrFun (congrFun (hA _) z) z).trans (sum_kraus_vecMulVec_diag A u z)⟩
 
 theorem eq_zero_of_sum_isChannel_vecMulVec_diag {ι α β : Type} [Fintype ι]
     [Fintype α] [Fintype β]
@@ -129,34 +130,21 @@ theorem dotProduct_eq_zero_of_disjoint_support {α β : Type} [Fintype α] [Fint
     star u₀ ⬝ᵥ u₁ = 0 := by
   classical
   obtain ⟨k, A, hA, hTP⟩ := hΦ.exists_kraus_normalized
-  have hdiag : ∀ (u : α → ℂ) (z : β),
-      Φ (vecMulVec u (star u)) z z = ((∑ a : Fin k, Complex.normSq ((A a *ᵥ u) z) : ℝ) : ℂ) :=
-    fun u z ↦ by
-      rw [hA, Matrix.sum_apply, Complex.ofReal_sum]
-      exact Finset.sum_congr rfl fun a _ ↦ by
-        rw [singleKrausMap_vecMulVec, vecMulVec_apply, Pi.star_apply, Complex.star_def,
-          Complex.mul_conj]
-  have hvan : ∀ (a : Fin k) (z : β), star ((A a *ᵥ u₀) z) * (A a *ᵥ u₁) z = 0 := fun a z ↦ by
-    by_cases hz : S z
-    · have hsum : ∑ a' : Fin k, Complex.normSq ((A a' *ᵥ u₁) z) = 0 :=
-        Complex.ofReal_eq_zero.mp (by rw [← hdiag u₁ z, h1 z hz])
-      have ha : (A a *ᵥ u₁) z = 0 := Complex.normSq_eq_zero.mp
-        ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _).mp hsum a
-          (Finset.mem_univ a))
-      rw [ha, mul_zero]
-    · have hsum : ∑ a' : Fin k, Complex.normSq ((A a' *ᵥ u₀) z) = 0 :=
-        Complex.ofReal_eq_zero.mp (by rw [← hdiag u₀ z, h0 z hz])
-      have ha : (A a *ᵥ u₀) z = 0 := Complex.normSq_eq_zero.mp
-        ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _).mp hsum a
-          (Finset.mem_univ a))
-      rw [ha, star_zero, zero_mul]
+  have hvan (u : α → ℂ) (z : β) (h : Φ (vecMulVec u (star u)) z z = 0) (a : Fin k) :
+      (A a *ᵥ u) z = 0 := by
+    rw [hA, sum_kraus_vecMulVec_diag, Complex.ofReal_eq_zero,
+      Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Complex.normSq_nonneg _] at h
+    exact Complex.normSq_eq_zero.mp (h a (Finset.mem_univ a))
   calc
     star u₀ ⬝ᵥ u₁ = star u₀ ⬝ᵥ ((1 : Matrix α α ℂ) *ᵥ u₁) := by rw [one_mulVec]
     _ = star u₀ ⬝ᵥ ((∑ a : Fin k, (A a)ᴴ * A a) *ᵥ u₁) := by rw [hTP]
     _ = ∑ a : Fin k, star (A a *ᵥ u₀) ⬝ᵥ (A a *ᵥ u₁) := by
         rw [sum_mulVec, dotProduct_sum]
         exact Finset.sum_congr rfl fun a _ ↦ by rw [star_mulVec_dotProduct, mulVec_mulVec]
-    _ = 0 := Finset.sum_eq_zero fun a _ ↦ Finset.sum_eq_zero fun z _ ↦ hvan a z
+    _ = 0 := Finset.sum_eq_zero fun a _ ↦ Finset.sum_eq_zero fun z _ ↦ by
+        by_cases hz : S z
+        · rw [hvan u₁ z (h1 z hz) a, mul_zero]
+        · rw [Pi.star_apply, hvan u₀ z (h0 z hz) a, star_zero, zero_mul]
 
 theorem placeSingleSite_mulVec_productVector {N : ℕ} {Y : Fin N → Type} [∀ s, Fintype (Y s)]
     [∀ s, DecidableEq (Y s)]
@@ -179,29 +167,13 @@ theorem exists_kraus_apply_pos {α β : Type} [Fintype α] [DecidableEq α] [Fin
     (K : KrausFamily α β) (hK : K.IsTP) (v : α → ℂ) (hv : star v ⬝ᵥ v = 1) :
     ∃ (idx : K.Index) (c : ℝ), 0 < c ∧
       star (K.op idx *ᵥ v) ⬝ᵥ (K.op idx *ᵥ v) = (c : ℂ) := by
-  have hnorm : ∀ idx : K.Index,
-      star (K.op idx *ᵥ v) ⬝ᵥ (K.op idx *ᵥ v) =
-        ((∑ y : β, Complex.normSq ((K.op idx *ᵥ v) y) : ℝ) : ℂ) := fun idx ↦ by
-    simp only [dotProduct, Pi.star_apply, Complex.ofReal_sum]
-    exact Finset.sum_congr rfl fun y _ ↦ by rw [mul_comm, Complex.star_def, Complex.mul_conj]
-  have hsum : ∑ idx : K.Index, ∑ y : β, Complex.normSq ((K.op idx *ᵥ v) y) = 1 := by
-    have hC : ((∑ idx : K.Index, ∑ y : β, Complex.normSq ((K.op idx *ᵥ v) y) : ℝ) : ℂ) = 1 := by
-      rw [Complex.ofReal_sum]
-      calc
-        ∑ idx : K.Index, ((∑ y : β, Complex.normSq ((K.op idx *ᵥ v) y) : ℝ) : ℂ)
-          = ∑ idx : K.Index, star (K.op idx *ᵥ v) ⬝ᵥ (K.op idx *ᵥ v) :=
-              Finset.sum_congr rfl fun idx _ ↦ (hnorm idx).symm
-        _ = star v ⬝ᵥ ((∑ idx : K.Index, (K.op idx)ᴴ * K.op idx) *ᵥ v) := by
-              rw [sum_mulVec, dotProduct_sum]
-              exact Finset.sum_congr rfl fun idx _ ↦ by rw [star_mulVec_dotProduct, mulVec_mulVec]
-        _ = 1 := by rw [hK, one_mulVec, hv]
-    exact Complex.ofReal_eq_one.mp hC
-  by_contra hall; push Not at hall
-  have hzero : ∑ idx : K.Index, ∑ y : β, Complex.normSq ((K.op idx *ᵥ v) y) = 0 :=
-    Finset.sum_eq_zero fun idx _ ↦ le_antisymm
-      (not_lt.mp fun hpos ↦ hall idx _ hpos (hnorm idx))
-      (Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _)
-  linarith
+  have hsum : ∑ i, star (K.op i *ᵥ v) ⬝ᵥ (K.op i *ᵥ v) = 1 := by
+    simp only [star_mulVec_dotProduct, mulVec_mulVec]
+    rw [← dotProduct_sum, ← sum_mulVec, show ∑ i, (K.op i)ᴴ * K.op i = 1 from hK, one_mulVec, hv]
+  obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hsum.trans_ne one_ne_zero)
+  have hpos : 0 < star (K.op i *ᵥ v) ⬝ᵥ (K.op i *ᵥ v) :=
+    (dotProduct_star_self_nonneg _).lt_of_ne' hi
+  exact ⟨i, _, (Complex.pos_iff.mp hpos).1, Complex.eq_re_of_ofReal_le hpos.le⟩
 
 theorem star_invSqrt_smul_dotProduct {α : Type} [Fintype α]
     {v : α → ℂ} {c : ℝ} (hc : 0 < c) (hv : star v ⬝ᵥ v = (c : ℂ)) :
@@ -251,6 +223,35 @@ inductive IsSiteProductLOCC (N : ℕ) : List (Fin N) →
       IsSiteProductLOCC N (s₀ :: rest)
         (∑ idx : M.Index, Ψ idx ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op idx)))
 
+private theorem sum_conjTranspose_mul_placeSingleSite {N : ℕ} {Y : Fin N → Type}
+    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] (s₀ : Fin N) {M : KrausFamily (Y s₀) (Y s₀)}
+    (hM : M.IsTP) :
+    ∑ idx, (placeSingleSite s₀ (M.op idx))ᴴ * placeSingleSite s₀ (M.op idx) = 1 := by
+  simp_rw [placeSingleSite, conjTranspose_piKronecker, piKronecker_mul]
+  ext x y
+  simp only [Matrix.sum_apply, piKronecker_apply, Matrix.one_apply]
+  have hterm : ∀ idx : M.Index,
+      (∏ s : Fin N, ((if h : s = s₀ then h ▸ M.op idx else 1)ᴴ *
+        (if h : s = s₀ then h ▸ M.op idx else 1)) (x s) (y s)) =
+      ((M.op idx)ᴴ * M.op idx) (x s₀) (y s₀) *
+        ∏ s ∈ Finset.univ.erase s₀, if x s = y s then 1 else 0 := fun idx ↦ by
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀)]
+    simp only [↓reduceDIte]
+    congr 1
+    exact Finset.prod_congr rfl fun s hs ↦ by
+      simp [(Finset.mem_erase.mp hs).1, Matrix.one_apply]
+  simp_rw [hterm, ← Finset.sum_mul, ← Matrix.sum_apply,
+    show ∑ idx : M.Index, (M.op idx)ᴴ * M.op idx = 1 from hM, Matrix.one_apply]
+  by_cases hxy : x = y
+  · subst hxy; simp
+  · rw [ite_eq_right hxy]
+    by_cases hs0 : x s₀ = y s₀
+    · obtain ⟨s, hs⟩ := Function.ne_iff.mp hxy
+      have hne : s ≠ s₀ := fun h ↦ hs (h ▸ hs0)
+      rw [Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hne, Finset.mem_univ s⟩)
+        (ite_eq_right hs), mul_zero]
+    · rw [ite_eq_right hs0, zero_mul]
+
 theorem IsSiteProductLOCC.isChannel {N : ℕ} {seq : List (Fin N)}
     {Y Z : Fin N → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
@@ -261,74 +262,12 @@ theorem IsSiteProductLOCC.isChannel {N : ℕ} {seq : List (Fin N)}
   | onsite K hK _ ih =>
     exact isChannel_comp (KrausFamily.isChannel_map (KrausFamily.IsTP.prodFamily hK)) ih
   | measure s₀ M hM Ψ _ ih =>
-    rw [isChannel_iff_exists_kraus_normalized]
-    choose r A hA hTP using fun idx ↦ (ih idx).exists_kraus_normalized
-    let e := Fintype.equivFin (Σ idx : M.Index, Fin (r idx))
-    refine ⟨Fintype.card (Σ idx : M.Index, Fin (r idx)),
-      fun p ↦ A (e.symm p).1 (e.symm p).2 * placeSingleSite s₀ (M.op (e.symm p).1),
-      fun X ↦ ?_, ?_⟩
-    · simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply]
-      calc
-        ∑ idx : M.Index, Ψ idx (placeSingleSite s₀ (M.op idx) * X *
-            (placeSingleSite s₀ (M.op idx))ᴴ)
-          = ∑ idx : M.Index, ∑ j : Fin (r idx),
-              (A idx j * placeSingleSite s₀ (M.op idx)) * X *
-                (A idx j * placeSingleSite s₀ (M.op idx))ᴴ :=
-            Finset.sum_congr rfl fun idx _ ↦ by
-              rw [hA idx]
-              exact Finset.sum_congr rfl fun j _ ↦ by
-                simp only [conjTranspose_mul, Matrix.mul_assoc]
-        _ = ∑ p : (Σ idx : M.Index, Fin (r idx)),
-              (A p.1 p.2 * placeSingleSite s₀ (M.op p.1)) * X *
-                (A p.1 p.2 * placeSingleSite s₀ (M.op p.1))ᴴ :=
-            (Fintype.sum_sigma fun p : (Σ idx : M.Index, Fin (r idx)) ↦
-              (A p.1 p.2 * placeSingleSite s₀ (M.op p.1)) * X *
-                (A p.1 p.2 * placeSingleSite s₀ (M.op p.1))ᴴ).symm
-        _ = _ := Fintype.sum_equiv e _ _ fun p ↦ by rw [Equiv.symm_apply_apply]
-    · calc
-        ∑ p : Fin (Fintype.card (Σ idx : M.Index, Fin (r idx))),
-            (A (e.symm p).1 (e.symm p).2 * placeSingleSite s₀ (M.op (e.symm p).1))ᴴ *
-              (A (e.symm p).1 (e.symm p).2 * placeSingleSite s₀ (M.op (e.symm p).1))
-          = ∑ p : (Σ idx : M.Index, Fin (r idx)),
-              (A p.1 p.2 * placeSingleSite s₀ (M.op p.1))ᴴ *
-                (A p.1 p.2 * placeSingleSite s₀ (M.op p.1)) :=
-            (Fintype.sum_equiv e _ _ fun p ↦ by rw [Equiv.symm_apply_apply]).symm
-        _ = ∑ idx : M.Index, ∑ j : Fin (r idx),
-              (A idx j * placeSingleSite s₀ (M.op idx))ᴴ *
-                (A idx j * placeSingleSite s₀ (M.op idx)) := Fintype.sum_sigma _
-        _ = ∑ idx : M.Index, (placeSingleSite s₀ (M.op idx))ᴴ *
-              (∑ j : Fin (r idx), (A idx j)ᴴ * A idx j) * placeSingleSite s₀ (M.op idx) := by
-              refine Finset.sum_congr rfl fun idx _ ↦ ?_
-              rw [Matrix.mul_sum, Matrix.sum_mul]
-              exact Finset.sum_congr rfl fun j _ ↦ by
-                simp only [conjTranspose_mul, Matrix.mul_assoc]
-        _ = ∑ idx : M.Index, (placeSingleSite s₀ (M.op idx))ᴴ * placeSingleSite s₀ (M.op idx) :=
-              Finset.sum_congr rfl fun idx _ ↦ by rw [hTP idx, Matrix.mul_one]
-        _ = 1 := by
-              simp_rw [placeSingleSite, conjTranspose_piKronecker, piKronecker_mul]
-              ext x y
-              simp only [Matrix.sum_apply, piKronecker_apply, Matrix.one_apply]
-              have hterm : ∀ idx : M.Index,
-                  (∏ s : Fin N, ((if h : s = s₀ then h ▸ M.op idx else 1)ᴴ *
-                    (if h : s = s₀ then h ▸ M.op idx else 1)) (x s) (y s)) =
-                  ((M.op idx)ᴴ * M.op idx) (x s₀) (y s₀) *
-                    ∏ s ∈ Finset.univ.erase s₀, if x s = y s then 1 else 0 := fun idx ↦ by
-                rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀)]
-                simp only [↓reduceDIte]
-                congr 1
-                exact Finset.prod_congr rfl fun s hs ↦ by
-                  simp [(Finset.mem_erase.mp hs).1, Matrix.one_apply]
-              simp_rw [hterm, ← Finset.sum_mul, ← Matrix.sum_apply,
-                show ∑ idx : M.Index, (M.op idx)ᴴ * M.op idx = 1 from hM, Matrix.one_apply]
-              by_cases hxy : x = y
-              · subst hxy; simp
-              · rw [ite_eq_right hxy]
-                by_cases hs0 : x s₀ = y s₀
-                · obtain ⟨s, hs⟩ := Function.ne_iff.mp hxy
-                  have hne : s ≠ s₀ := fun h ↦ hs (h ▸ hs0)
-                  rw [Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hne, Finset.mem_univ s⟩)
-                    (ite_eq_right hs), mul_zero]
-                · rw [ite_eq_right hs0, zero_mul]
+    refine ⟨isCPMap_sum_comp_singleKrausMap _ Ψ fun idx ↦ (ih idx).cp, fun X ↦ ?_⟩
+    simp only [LinearMap.sum_apply, LinearMap.comp_apply, trace_sum, (ih _).tp _,
+      singleKrausMap_apply]
+    simp only [Matrix.trace_mul_comm _ (placeSingleSite s₀ _)ᴴ, ← Matrix.mul_assoc,
+      ← trace_sum, ← Matrix.sum_mul]
+    rw [sum_conjTranspose_mul_placeSingleSite s₀ hM, Matrix.one_mul]
 
 theorem IsSiteProductLOCC.comp {N : ℕ} {seq₁ seq₂ : List (Fin N)}
     {X Y Z : Fin N → Type}
