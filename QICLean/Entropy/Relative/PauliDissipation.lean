@@ -30,9 +30,6 @@ Schatten one-norm, rather than the ambient operator norm.
 
 ## References
 
-- `Notes/OpenProblemsQC/problems/q3_two_of_three_pauli_dissipation.tex`
-  gives the complete mathematical argument and fixes the normalization of the
-  generator and the logarithmic time bound.
 - Li Gao and Cambyse Rouzé, *Complete entropic inequalities for quantum Markov
   chains*, arXiv:2102.04146, Theorems 1.1 and 3.3, gives the CMLSI estimate used
   as an explicit hypothesis below.
@@ -94,10 +91,7 @@ def twoPauliGenerator (a b : Fin 3) (γa γb : ℝ) :
     twoPauliGenerator a b γa γb (1 : QubitMat) = 0 := by
   simp [twoPauliGenerator, dissipator_pauli]
 
-/-- Exact diagonal action on the three Pauli basis vectors.
-
-This is equation `eq:q3-pauli-spectrum` in
-`Notes/OpenProblemsQC/problems/q3_two_of_three_pauli_dissipation.tex`. -/
+/-- Exact diagonal action on the three Pauli basis vectors. -/
 theorem twoPauliGenerator_pauli (a b k : Fin 3) (γa γb : ℝ) :
     twoPauliGenerator a b γa γb (SpinCover.pauli k) =
       ((-2 * ((if a = k then 0 else γa) + (if b = k then 0 else γb)) : ℝ) : ℂ) •
@@ -389,9 +383,7 @@ theorem q3_exp_threshold_of_logarithmic_time
       rw [Real.exp_log hn, Real.exp_log hc]
     _ = Real.exp (Real.log n * (-2 * p)) / (2 * (n * Real.log 2)) := by ring
 
-/-- Conditional `n`-qubit Q3 estimate at the logarithmic time in
-`Notes/OpenProblemsQC/problems/q3_two_of_three_pauli_dissipation.tex`,
-equation `eq:q3-threshold`. The explicit inputs are entropy decay with the
+/-- Conditional `n`-qubit Q3 estimate at the logarithmic time. The explicit inputs are entropy decay with the
 CMLSI lower-bound rate `γstar / 2`, the `n log 2` initial entropy bound, and
 quantum Pinsker. -/
 theorem q3_traceNorm_le_rpow_of_logarithmic_time
