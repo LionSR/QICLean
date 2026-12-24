@@ -285,10 +285,11 @@ private theorem isUnbranched_tensorRight {W : S → Type} [∀ s, Fintype (W s)]
 
 /-- A circuit with one branch acts as conjugation by its Kraus operator. -/
 private theorem map_eq_singleKrausMap {Z : S → Type} [∀ s, Fintype (Z s)]
-    [∀ s, DecidableEq (Z s)] {c : Circuit Γ KrausGate X Z}
+    {c : Circuit Γ KrausGate X Z}
     (hc : c.Forall KrausGate.ev fun K ↦ Nonempty (Unique K.Index))
     {V : Matrix (Config Z) (Config X) ℂ} (hV : ∀ p, c.kraus KrausGate.ev p = V) :
     c.map KrausGate.ev = singleKrausMap V := by
+  classical
   obtain ⟨u⟩ := Circuit.nonempty_unique_index KrausGate.ev hc
   let _ : Unique (c.krausFamily KrausGate.ev).Index := u
   refine LinearMap.ext fun ρ ↦ ?_

@@ -78,22 +78,6 @@ def choiceAt : {X Y : P → Type} → (w : SourceCircuit X Y) → Choices A w �
 
 variable {X Y Z : P → Type}
 
-/-- An occurrence of the first part of a composition keeps its selected label. -/
-@[simp] theorem choiceAt_comp_inl [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (ξ : Choices A (PartyCircuit.comp w w')) (g : w.gateLocations)
-    (h : IsTouched A (PartyCircuit.comp w w') (Sum.inl g)) :
-    choiceAt A (PartyCircuit.comp w w') ξ (Sum.inl g) h = choiceAt A w ξ.1 g h :=
-  rfl
-
-/-- An occurrence of the second part of a composition keeps its selected label. -/
-@[simp] theorem choiceAt_comp_inr [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (ξ : Choices A (PartyCircuit.comp w w')) (g : w'.gateLocations)
-    (h : IsTouched A (PartyCircuit.comp w w') (Sum.inr g)) :
-    choiceAt A (PartyCircuit.comp w w') ξ (Sum.inr g) h = choiceAt A w' ξ.2 g h :=
-  rfl
-
 /-- Whether an occurrence is touched is decidable. -/
 instance instDecidablePredIsTouched (w : SourceCircuit X Y) : DecidablePred (IsTouched A w) :=
   fun g ↦ inferInstanceAs (Decidable (∃ p ∈ w.participants g, A p = true))

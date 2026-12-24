@@ -626,11 +626,13 @@ theorem exists_isQCccBlock_depth_zero_reset {S : Type} [Fintype S] [DecidableEq 
         ρ.trace • piKronecker (fun _ : S ↦ Matrix.single (0 : Fin d) 0 (1 : ℂ)) := by
   have hX : ∀ s ∈ Dᶜ, 0 < Nat.card (Qudits S d s) ∧ Nat.card (Qudits S d s) ≤ B := fun s _ ↦
     ⟨by simpa [Qudits] using NeZero.pos d, by simpa [Qudits] using hdB⟩
-  -- Measure every site and swap the outcome with `0`: the Kraus operators are multiples of `|0⟩⟨x|`.
+  -- Measure every site and swap the outcome with `0`: the Kraus operators are
+  -- multiples of `|0⟩⟨x|`.
   let V (m : RegionConfig (Qudits S d) Finset.univ) (s : S) : Matrix (Fin d) (Fin d) ℂ :=
     (Equiv.swap (0 : Fin d) (m ⟨s, Finset.mem_univ s⟩)).permMatrix ℂ
   obtain ⟨Φ, hΦ, ι, _, K, hK, hKm⟩ := exists_isQCccBlock_measure_correct (Γ := Γ) hX
-    (IsUnitaryCircuit.one _ _ 0) Finset.univ (V := V) fun _ _ ↦ Equiv.Perm.permMatrix_mem_unitaryGroup _
+    (IsUnitaryCircuit.one _ _ 0) Finset.univ (V := V)
+    fun _ _ ↦ Equiv.Perm.permMatrix_mem_unitaryGroup _
   refine ⟨Φ, hΦ, fun ρ ↦ ?_⟩
   let z₀ : Config (Qudits S d) := fun _ ↦ 0
   have hKv (v : Config (Qudits S d) → ℂ) (p : ι) : ∃ c : ℂ, K p *ᵥ v = c • Pi.single z₀ 1 := by
@@ -642,7 +644,8 @@ theorem exists_isQCccBlock_depth_zero_reset {S : Type} [Fintype S] [DecidableEq 
       congr 1; funext s; ext a b
       have hiff : m ⟨s, Finset.mem_univ s⟩ = Equiv.swap 0 (m ⟨s, Finset.mem_univ s⟩) a ↔ 0 = a := by
         rw [← Equiv.symm_apply_eq, Equiv.symm_swap, Equiv.swap_apply_right]
-      simp [V, x, z₀, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_mul, Matrix.single_apply, hiff]
+      simp [V, x, z₀, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_mul, Matrix.single_apply,
+        hiff]
     refine ⟨c * v x, ?_⟩
     rw [hc, Matrix.mul_one, h0, Matrix.smul_mulVec, Matrix.single_mulVec, one_mul, mul_smul]
     rw [← Pi.single_smul, smul_eq_mul, mul_one]; rfl

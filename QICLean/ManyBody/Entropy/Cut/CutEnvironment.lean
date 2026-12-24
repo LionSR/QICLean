@@ -59,14 +59,6 @@ def cutEnvEquiv (n : V → ℕ) (D : Finset V) (β : Type*) :
       ((v : {v // v ∈ D}) → Fin (n v)) × (((v : {v // v ∉ D}) → Fin (n v)) × β) :=
   ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).prodCongr (Equiv.refl β)).trans (Equiv.prodAssoc _ _ _)
 
-omit [Fintype V] [Fintype β] in
-@[simp]
-theorem cutEnvEquiv_symm_apply (D : Finset V) (x : (v : {v // v ∈ D}) → Fin (n v))
-    (y : (v : {v // v ∉ D}) → Fin (n v)) (b : β) :
-    (cutEnvEquiv n D β).symm (x, (y, b)) =
-        ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) D).symm (x, y), b) :=
-  rfl
-
 /-- A vector of `ℂ^σ ⊗ ℂ^β` in the cut coordinates at `D`. -/
 noncomputable def cutEnvVector (D : Finset V) :
     EuclideanSpace ℂ ((∀ v, Fin (n v)) × β) ≃ₗᵢ[ℂ]

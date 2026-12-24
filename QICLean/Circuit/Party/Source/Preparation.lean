@@ -253,11 +253,6 @@ def localPartOp : {X Y : P → Type} → [∀ p, DecidableEq (X p)] → (w : Wor
 
 variable {X Y Z : P → Type} [∀ p, DecidableEq (X p)]
 
-/-- The local part of the empty word is the identity. -/
-@[simp] theorem localPartOp_done (p : P) :
-    localPartOp (PartyCircuit.done X : Word X X) p = (1 : Matrix (X p) (X p) ℂ) :=
-  rfl
-
 /-- The local part of one pair source relabels its output into the canonical form `addPair`. -/
 @[simp] theorem localPartOp_gate [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] {D : Finset P}
     (hY : ∀ s ∉ D, Y s = X s) (g : SourceGate D X Y) (p : P) :
@@ -268,12 +263,6 @@ variable {X Y Z : P → Type} [∀ p, DecidableEq (X p)]
 @[simp] theorem localPartOp_localOp [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (q : P)
     (hY : ∀ s ≠ q, Y s = X s) (A : Matrix (Y q) (X q) ℂ) :
     localPartOp (PartyCircuit.localOp q hY A : Word X Y) = PartyCircuit.localOpFamily q hY A :=
-  rfl
-
-/-- The local part of local operations at every party is themselves. -/
-@[simp] theorem localPartOp_localOps [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    localPartOp (PartyCircuit.localOps A : Word X Y) = A :=
   rfl
 
 /-- The local part of a composition: the local part of the first word run beside the fresh

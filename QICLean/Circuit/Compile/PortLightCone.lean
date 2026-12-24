@@ -77,17 +77,6 @@ def portChain (N W : ℕ) [NeZero W] : Geometry (Fin N × Fin W) where
 
 variable {N W : ℕ} [NeZero W]
 
-@[simp] theorem portChain_cell_inl (i : Fin N) :
-    (portChain N W).cell (.inl i) = {i} ×ˢ Finset.univ := rfl
-
-@[simp] theorem portChain_cell_inr (j : Fin (N - 1)) :
-    (portChain N W).cell (.inr j) =
-      {(⟨j.val, by omega⟩, 0), (⟨j.val + 1, by omega⟩, 0)} := rfl
-
-@[simp] theorem portChain_cost_inl (i : Fin N) : (portChain N W).cost (.inl i) = 0 := rfl
-
-@[simp] theorem portChain_cost_inr (j : Fin (N - 1)) : (portChain N W).cost (.inr j) = 1 := rfl
-
 end Geometry
 
 /-- The physical port wires `(i, 0)` across all `N` sites. -/

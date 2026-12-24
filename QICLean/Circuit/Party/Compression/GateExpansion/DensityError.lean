@@ -19,9 +19,8 @@ physical densities is at most four times the gate error budget times the number 
 (`traceNorm_rescaledOriginal_density_sub_le`). The densities are subnormalized and no
 output norm is divided out.
 
-The remaining results choose the gate error budget. An accuracy `L^(-(n+p+1))` absorbs a gate
-count `N ≤ C L^n` once `L ≥ max 1 (16 C)`; for a real target exponent the fixed integer accuracy
-exponent `n + ⌈p⌉ + ⌈16 C⌉` works for every `L ≥ 2`, and it lies below the gate budget
+The remaining results choose the gate error budget for a gate count `N ≤ C L^n`: the integer
+accuracy exponent `n + ⌈p⌉ + ⌈16 C⌉` works for every `L ≥ 2`, and it lies below the gate budget
 `sourceGateBudget (L^(-p) / 2) M`.
 
 ## Main definitions
@@ -31,9 +30,9 @@ exponent `n + ⌈p⌉ + ⌈16 C⌉` works for every `L ≥ 2`, and it lies below
 ## Main results
 
 * `QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le` and
-  its forms `_budget`, `_inv_pow`, `_real_pow`.
-* `QuantumCircuit.Party.gateApproximation_error_inv_pow_le`,
-  `gateApproximation_error_real_pow_le`, `inversePower_le_sourceGateBudget_half`.
+  its forms `_budget`, `_real_pow`.
+* `QuantumCircuit.Party.gateApproximation_error_real_pow_le`,
+  `inversePower_le_sourceGateBudget_half`.
 * `QuantumCircuit.Party.EffectCircuit.IsGateApproximation.mono`,
   `isGateApproximation_budget_of_power_bound`.
 
@@ -53,23 +52,6 @@ open scoped Matrix.Norms.L2Operator
 namespace QuantumCircuit.Party
 
 /-! ### Arithmetic of the gate error budget -/
-
-/-- One more inverse power absorbs the coefficient of a polynomial bound on the number of gates,
-with an explicit threshold independent of the private dimensions. Source: Theorem 5.2,
-`04-compression.tex`, lines 590–598. -/
-theorem gateApproximation_error_inv_pow_le (L C : ℝ) (N n p : ℕ) (hL : 1 ≤ L)
-    (hC : 16 * C ≤ L) (hN : (N : ℝ) ≤ C * L ^ n) :
-    4 * (L ^ (n + p + 1))⁻¹ * N ≤ (L ^ p)⁻¹ / 4 := by
-  have hLp : 0 < L := lt_of_lt_of_le zero_lt_one hL
-  calc
-    _ ≤ 4 * (L ^ (n + p + 1))⁻¹ * (C * L ^ n) := mul_le_mul_of_nonneg_left hN (by positivity)
-    _ = (16 * C / L) * ((L ^ p)⁻¹ / 4) := by
-      rw [pow_succ, pow_add]
-      field_simp
-      ring
-    _ ≤ 1 * ((L ^ p)⁻¹ / 4) :=
-      mul_le_mul_of_nonneg_right ((div_le_one hLp).mpr hC) (by positivity)
-    _ = (L ^ p)⁻¹ / 4 := one_mul _
 
 /-- For a real target exponent, a fixed integer accuracy exponent absorbs a polynomial number of
 gates at every size at least two. Source: Theorem 5.2, `04-compression.tex`, lines 137–175 and
@@ -202,21 +184,6 @@ theorem traceNorm_rescaledOriginal_density_sub_le_budget [DecidableEq Phys]
     G h K hK x hx).trans ((mul_le_mul_of_nonneg_left hc
       (mul_nonneg (by norm_num) (sourceGateBudget_pos hε M).le)).trans
         (sourceGateBudget_spec hε.le M))
-
-/-- Gate expansions at a fixed higher inverse-power accuracy give a rescaled original circuit
-within a quarter of the requested physical error, compared with the gate maps themselves. Source:
-Theorem 5.2, `04-compression.tex`, lines 590–598. -/
-theorem traceNorm_rescaledOriginal_density_sub_le_inv_pow [DecidableEq Phys]
-    (w : EffectCircuit X Y) (G : w.GateMaps) (L C : ℝ) (n p : ℕ) (hL : 1 ≤ L)
-    (hC : 16 * C ≤ L) (hN : (w.numGates : ℝ) ≤ C * L ^ n)
-    (h : w.IsGateApproximation (L ^ (n + p + 1))⁻¹ G) (K : Matrix (Phys × Env) (Config Y) ℂ)
-    (hK : ‖K‖ ≤ 1) (x : EuclideanSpace ℂ (Config X)) (hx : ‖x‖ ≤ 1) :
-    let hδ : 0 ≤ (L ^ (n + p + 1))⁻¹ := by positivity
-    traceNorm ((w.rescaledOriginal hδ G h).physicalDensity K x -
-      w.physicalDensityWithGateMaps G K x) ≤ (L ^ p)⁻¹ / 4 := by
-  intro hδ
-  exact (w.traceNorm_rescaledOriginal_density_sub_le hδ G h K hK x hx).trans
-    (gateApproximation_error_inv_pow_le L C _ n p hL hC hN)
 
 /-- Gate expansions at one fixed integer accuracy exponent give a quarter of the requested real
 inverse-power error, uniformly for all `L ≥ 2` and independently of private dimensions. Source:

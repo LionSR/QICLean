@@ -540,6 +540,68 @@ metrics. No statement that is kept gained a hypothesis.
   and the extended instrument are `KrausFamily.decode` and `KrausFamily.encode`, and the outcomes
   outside the code are dropped by `sum_comp_encode_comp_map_encodeCircuit`, for the ring and for the
   port ring. Removed: `decOp`, `decFamily`, `decFamily_isTP`, `decFamily_map_embed`.
+- **Declarations no result reaches.** The dependency graph of the built library, with every
+  declaration outside the party, model, compilation, site, entropy and replica modules, every name
+  in the blueprint and the paper-gap notes, and every use in the five downstream libraries as
+  roots, does not reach the following; most restate by `rfl` a definition by recursion on
+  circuits. Results with content of their own that are unreached are kept. In
+  `QuantumCircuit.Geometry`: `portChain_cell_inl`, `portChain_cell_inr`, `portChain_cost_inl`,
+  `portChain_cost_inr`. In `QuantumCircuit.Circuit`: `map_eq_submatrix_toSeparableOperation_map`,
+  `isTraceNonincreasing_toSeparableOperation`. In `QuantumCircuit.Party.EffectCircuit`:
+  `isTermwiseBounded_done`, `isTermwiseBounded_gate`, `isTermwiseBounded_localOp`,
+  `isTermwiseBounded_localOps`, `isTermwiseBounded_comp`,
+  `traceNorm_rescaledOriginal_density_sub_le_inv_pow`, `expandMessageGateLists_gate`,
+  `expandMessageGateLists_comp`, `isMessageResourceBounded_gate`, `isMessageResourceBounded_comp`,
+  `isMessageGateApproximation_gate`, `isMessageGateApproximation_comp`, `reexpand_done`,
+  `reexpand_gate`, `reexpand_localOp`, `reexpand_localOps`, `reexpand_comp`,
+  `reexpandGateMaps_gate`, `reexpandGateMaps_comp`, `auxiliary_done`, `auxiliary_gate`,
+  `auxiliary_localOp`, `auxiliary_localOps`, `auxiliary_comp`, `numGates_replacement`,
+  `evalWithGateMaps_done`, `evalWithGateMaps_gate`, `evalWithGateMaps_comp`,
+  `rescaledOriginal_comp`, `isExpansionBounded_done`, `isExpansionBounded_gate`,
+  `isExpansionBounded_localOp`, `isExpansionBounded_localOps`, `isMonomialBounded_done`,
+  `isMonomialBounded_localOp`, `isMonomialBounded_localOps`, `isMonomialBounded_gate`,
+  `isSourceBounded_done`, `isSourceBounded_localOp`, `isSourceBounded_localOps`,
+  `isSourceBounded_gate`, `monomialCount_gate`, `monomialCount_comp_inl`,
+  `monomialCount_comp_inr`. In `QuantumCircuit.Party.OriginalCircuit`: `isTermwiseBounded_comp`,
+  `isTermwiseBounded_gate`, `numGates_replacement`, `nonprivateCount_sourceCircuit`,
+  `nonprivateCount_effectCircuit`, `nonprivateCount_done`, `nonprivateCount_gate`,
+  `nonprivateCount_localOp`, `nonprivateCount_localOps`, `isExpansionBounded_gate`,
+  `isMonomialBounded_gate`, `isSourceBounded_gate`. In `QuantumCircuit.Party`:
+  `gateApproximation_error_inv_pow_le`, `partyReadoutEquiv_apply`, `card_affectedSides_false`,
+  `isEmpty_affectedOwner_true_eq_none`. In `QuantumCircuit.Party.MessageMonomial`:
+  `messageDimensions_segment`, `messageDimensions_comp`, `effectCount_segment`, `expand_segment`,
+  `expand_comp`, `messageDimensions_transfer`, `effectCount_transfer`, `expand_transfer`,
+  `op_segment`, `op_transfer`, `isAllowed_segment`, `isAllowed_transfer`, `isAllowed_comp`. In
+  `QuantumCircuit.Party.SourceCircuit`: `choiceAt_comp_inl`, `choiceAt_comp_inr`,
+  `emptyGateScalar_done`, `emptyGateScalar_localOp`, `emptyGateScalar_localOps`,
+  `sourceOrder_done`, `sourceOrder_localOp`, `sourceOrder_localOps`, `sourceVectorAt_comp_inl`,
+  `sourceVectorAt_comp_inr`, `sourceAt_comp_inl`, `sourceAt_comp_inr`,
+  `partialSourceGlobalMatrix_eq_piKronecker`, `selectedPartialSlotEquiv_apply`,
+  `partialSourceWord_sampled_none_partialTrace_eq_scalar_smul_one`, `gateLocations_done`,
+  `gateLocations_comp`, `gateLocations_localOp`, `gateLocations_localOps`, `gateLocations_gate`,
+  `participants_gate`, `slotCount_gate`, `slotCount_comp_inl`, `slotCount_comp_inr`,
+  `endpoints_comp_inl`, `endpoints_comp_inr`, `branchLabels_gate`, `branchLabels_comp_inl`,
+  `branchLabels_comp_inr`, `leftBasis_comp_inl`, `leftBasis_comp_inr`, `rightBasis_comp_inl`,
+  `rightBasis_comp_inr`, `sourceDims_comp_inl`, `sourceDims_comp_inr`, `choices_done`,
+  `choices_comp`, `choices_localOp`, `choices_localOps`, `coefficient_done`,
+  `coefficient_localOp`, `coefficient_localOps`, `partialWord_done`. In
+  `QuantumCircuit.Party.PreparedSourceGate`: `branchWithSources_vector`. In
+  `QuantumCircuit.Party.Word`: `preparedMatrix_gate_density_eq_sum_single`,
+  `toOriginalCircuit_done`, `toOriginalCircuit_comp`, `isAllowed_combineSources`,
+  `sources_combineSources`, `localPartOp_done`, `localPartOp_localOps`, `isLocal_restrict`. In
+  `QuantumCircuit.Party.Monomial`: `toOriginalCircuit_done`, `toOriginalCircuit_comp`,
+  `nonprivateCount_toOriginalCircuit`. In `QuantumCircuit.Party.SourceGate`:
+  `vector_restrictCell`. In `QuantumCircuit.Party.PairEffectGate`: `vector_restrictCell`. In
+  `QuantumCircuit.Party.OriginalGate`: `toWeightedGate_ofChainGate`. In
+  `QuantumCircuit.Party.ChainGate`: `effectCount_toMonomial_inl`, `effectCount_toMonomial_inr`,
+  `sourceCount_toMonomial_inl`, `sourceCount_toMonomial_inr`. In `QuantumCircuit.Party.Sheet`:
+  `isAllowed_taggedExchangeWord`, `sourceCount_taggedExchangeWord`, `op_taggedExchangeWord`. In
+  `QuantumCircuit.Party.SourceInventory`: `systemEquivOfEqNil_nil`. In
+  `QuantumCircuit.Party.PreparedGate`: `ι_frame`, `coeff_frame`. In
+  `QuantumCircuit.Party.PartyCircuit`: `partyOp_gate`, `isLocal_frame`. In `Entropy`:
+  `cutEnvEquiv_symm_apply`. In `ManyBody`: `supDist_add_right`, `innerPart_glueConfig`. In
+  `QuantumCircuit`: `spectatorConfigEquiv_symm_apply_none`,
+  `spectatorConfigEquiv_symm_apply_some`.
 
 ## Kept although unused
 

@@ -106,55 +106,7 @@ section Rules
 
 variable {X Y Z : P → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
 
-/-- At one gate the messages of its expansion are expanded. -/
-@[simp] theorem expandMessageGateLists_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) (lists : MessageGate D (fun s ↦ X s) (fun s ↦ Y s)) :
-    expandMessageGateLists (PartyCircuit.gate D hY g : EffectCircuit X Y) lists =
-      ⟨MessageGate.expand lists⟩ :=
-  rfl
-
-/-- The messages of a composition are expanded part by part. -/
-@[simp] theorem expandMessageGateLists_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (lists : MessageGateLists (PartyCircuit.comp c c')) :
-    expandMessageGateLists (PartyCircuit.comp c c') lists =
-      (expandMessageGateLists c lists.1, expandMessageGateLists c' lists.2) :=
-  rfl
-
-/-- The resource bounds of one gate. -/
-@[simp] theorem isMessageResourceBounded_gate (r m K : ℕ) (Dm C : ℝ) (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y)
-    (lists : MessageGate D (fun s ↦ X s) (fun s ↦ Y s)) :
-    IsMessageResourceBounded r m K Dm C (PartyCircuit.gate D hY g : EffectCircuit X Y) lists ↔
-      lists.length ≤ K ∧ ∀ t ∈ lists, t.2.effectCount ≤ r ∧ ‖t.1‖ ≤ C ∧
-        t.2.messageDimensions.length ≤ m ∧ ∀ d ∈ t.2.messageDimensions, (d : ℝ) ≤ Dm :=
-  Iff.rfl
-
-/-- A composition satisfies the resource bounds when both parts do. -/
-@[simp] theorem isMessageResourceBounded_comp (r m K : ℕ) (Dm C : ℝ) (c : EffectCircuit X Y)
-    (c' : EffectCircuit Y Z) (lists : MessageGateLists (PartyCircuit.comp c c')) :
-    IsMessageResourceBounded r m K Dm C (PartyCircuit.comp c c') lists ↔
-      IsMessageResourceBounded r m K Dm C c lists.1 ∧
-        IsMessageResourceBounded r m K Dm C c' lists.2 :=
-  Iff.rfl
-
 variable [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-
-/-- The approximation condition at one gate. -/
-@[simp] theorem isMessageGateApproximation_gate (δ : ℝ) (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y)
-    (lists : MessageGate D (fun s ↦ X s) (fun s ↦ Y s))
-    (G : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
-    IsMessageGateApproximation δ (PartyCircuit.gate D hY g : EffectCircuit X Y) lists G ↔
-      D.card ≠ 1 ∧ (∀ t ∈ lists, t.2.IsAllowed) ∧ ‖G‖ ≤ 1 ∧ ‖MessageGate.op lists - G‖ ≤ δ :=
-  Iff.rfl
-
-/-- A composition satisfies the approximation condition when both parts do. -/
-@[simp] theorem isMessageGateApproximation_comp (δ : ℝ) (c : EffectCircuit X Y)
-    (c' : EffectCircuit Y Z) (lists : MessageGateLists (PartyCircuit.comp c c'))
-    (G : GateMaps (PartyCircuit.comp c c')) :
-    IsMessageGateApproximation δ (PartyCircuit.comp c c') lists G ↔
-      IsMessageGateApproximation δ c lists.1 G.1 ∧ IsMessageGateApproximation δ c' lists.2 G.2 :=
-  Iff.rfl
 
 end Rules
 

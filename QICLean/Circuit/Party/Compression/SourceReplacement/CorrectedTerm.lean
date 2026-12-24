@@ -139,14 +139,6 @@ noncomputable def selectedPartialSlotEquiv (w : SourceCircuit X Y) (S : Finset w
       ((partialSlotEquiv A w).apply_symm_apply ⟨e.val, hS e.val e.property⟩)
     exact Subtype.ext h
 
-/-- The position of a selected slot. -/
-@[simp] theorem selectedPartialSlotEquiv_apply (w : SourceCircuit X Y)
-    (S : Finset w.sourceLocations)
-    (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true)
-    (i : selectedPartialSlots A w S) :
-    (selectedPartialSlotEquiv A w S hS i).val = (partialSlotEquiv A w i.val).val :=
-  rfl
-
 /-- The basis elements at the selected slots read at the selected positions. Source: Theorem 5.2,
 `04-compression.tex`, lines 351–417. -/
 noncomputable def selectedSourceCoordinateEquiv (w : SourceCircuit X Y)

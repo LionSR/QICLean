@@ -19,7 +19,7 @@ result of the two groupings. The configurations of a set of sides are those of t
 these sides (`affectedSideEquiv`, `exteriorSideEquiv`, in the shape of the cut of the side
 `true`), so the physical system `fun p ↦ Fin (d p)` keeps the product
 of the original local dimensions on each side, even when these differ from party to party, and
-no discarded dimension enters (`card_affectedSides_true`, `card_affectedSides_false`). For the
+no discarded dimension enters (`card_affectedSides_true`). For the
 physical system with discarded registers `physicalSystem d V`, a set of sides is read as its
 physical configuration and the configuration of its discarded registers
 (`affectedSideReadout`, `exteriorSideReadout`).
@@ -33,7 +33,7 @@ physical configuration and the configuration of its discarded registers
 
 ## Main results
 
-* `QuantumCircuit.Party.card_affectedSides_true`, `QuantumCircuit.Party.card_affectedSides_false`.
+* `QuantumCircuit.Party.card_affectedSides_true`.
 
 ## References
 
@@ -94,15 +94,6 @@ theorem card_affectedSides_true (d : P → ℕ) (A : Finset P) :
     Fintype.card (RegionConfig (affectedSides (fun p ↦ decide (p ∈ A)) fun p ↦ Fin (d p))
       {true}) = ∏ p ∈ A, d p := by
   rw [Fintype.card_congr (affectedSideEquiv A _), card_regionConfig_fin]
-
-/-- The physical configurations of the exterior side after both groupings are the product of
-the original local dimensions outside the affected set; no discarded dimension enters. Source:
-Theorem 5.2, `04-compression.tex`, lines 137–151 and 356–381. -/
-theorem card_affectedSides_false (d : P → ℕ) (A : Finset P) :
-    Fintype.card (ComplConfig (affectedSides (fun p ↦ decide (p ∈ A)) fun p ↦ Fin (d p))
-      {true}) = ∏ p ∈ Aᶜ, d p := by
-  rw [Fintype.card_congr ((exteriorSideEquiv A _).trans (complementEquiv _ _)),
-    card_regionConfig_fin]
 
 section Readout
 

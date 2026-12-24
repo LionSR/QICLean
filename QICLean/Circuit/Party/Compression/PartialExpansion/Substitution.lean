@@ -64,12 +64,6 @@ def branchWithSources (G : PreparedSourceGate c X Y) (ξ : ι)
   (SourceInventory.prepareSlots G.slots G.bases η X).comp (G.remaining ξ)
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- With the vectors of the gate, the branch is the branch of the gate. -/
-@[simp] theorem branchWithSources_vector (G : PreparedSourceGate c X Y) (ξ : ι) :
-    G.branchWithSources ξ (G.vector ξ) = G.branchWord ξ :=
-  rfl
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- The sources of a branch with prescribed vectors are the slots with these vectors. -/
 theorem sources_branchWithSources (G : PreparedSourceGate c X Y) (ξ : ι)
     (η : ∀ i, EuclideanSpace ℂ (G.bases.left i × G.bases.right i)) :

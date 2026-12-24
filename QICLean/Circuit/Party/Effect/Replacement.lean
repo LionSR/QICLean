@@ -119,33 +119,6 @@ section Rules
 variable (m : ℕ) {X Y Z : P → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
 
-/-- The empty circuit has trivial auxiliary registers. -/
-@[simp] theorem auxiliary_done : auxiliary m (PartyCircuit.done X : EffectCircuit X X) =
-    fun _ ↦ Unit :=
-  rfl
-
-/-- The auxiliary registers of one gate are its stack factors on its cell. -/
-@[simp] theorem auxiliary_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) :
-    auxiliary m (PartyCircuit.gate D hY g : EffectCircuit X Y) =
-      updateOn (fun _ ↦ PUnit) D (WeightedGate.auxFactor m g.terms) :=
-  rfl
-
-/-- A local operation has trivial auxiliary registers. -/
-@[simp] theorem auxiliary_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (A : Matrix (Y p) (X p) ℂ) :
-    auxiliary m (PartyCircuit.localOp p hY A : EffectCircuit X Y) = fun _ ↦ Unit :=
-  rfl
-
-/-- Local operations at every party have trivial auxiliary registers. -/
-@[simp] theorem auxiliary_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    auxiliary m (PartyCircuit.localOps A : EffectCircuit X Y) = fun _ ↦ Unit :=
-  rfl
-
-/-- The auxiliary registers of a composition are those of both parts, the first in front. -/
-@[simp] theorem auxiliary_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z) :
-    auxiliary m (PartyCircuit.comp c c') = fun p ↦ auxiliary m c p × auxiliary m c' p :=
-  rfl
-
 end Rules
 
 /-- The configurations of the auxiliary factor of one gate are the inventory of its replaced gate.

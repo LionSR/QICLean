@@ -203,54 +203,16 @@ noncomputable def partialWord [Fintype P] (A : P → Bool) : {X Y : P → Type} 
 
 variable (A : P → Bool) {X Y Z : P → Type} [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit has one choice. -/
-@[simp] theorem choices_done : Choices A (PartyCircuit.done X : SourceCircuit X X) = Unit :=
-  rfl
-
-/-- A choice of a composition is a choice of each part. -/
-@[simp] theorem choices_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z) :
-    Choices A (PartyCircuit.comp w w') = (Choices A w × Choices A w') :=
-  rfl
-
-/-- A local operation has one choice. -/
-@[simp] theorem choices_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (U : Matrix (Y p) (X p) ℂ) :
-    Choices A (PartyCircuit.localOp p hY U : SourceCircuit X Y) = Unit :=
-  rfl
-
-/-- Local operations at every party have one choice. -/
-@[simp] theorem choices_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ) :
-    Choices A (PartyCircuit.localOps U : SourceCircuit X Y) = Unit :=
-  rfl
-
 /-- The choices at one gate: its labels when the gate is touched, one choice otherwise. -/
 @[simp] theorem choices_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y) :
     Choices A (PartyCircuit.gate D hY g : SourceCircuit X Y) =
       if PreparedGate.IsTouched A D then g.ι else Unit :=
   rfl
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The coefficient of the empty circuit is `1`. -/
-@[simp] theorem coefficient_done (ξ : Choices A (PartyCircuit.done X : SourceCircuit X X)) :
-    coefficient A (PartyCircuit.done X : SourceCircuit X X) ξ = 1 :=
-  rfl
-
 /-- The coefficient of a composition is the product of the coefficients of its parts. -/
 @[simp] theorem coefficient_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (ξ : Choices A (PartyCircuit.comp w w')) :
     coefficient A (PartyCircuit.comp w w') ξ = coefficient A w ξ.1 * coefficient A w' ξ.2 :=
-  rfl
-
-/-- The coefficient of a local operation is `1`. -/
-@[simp] theorem coefficient_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (U : Matrix (Y p) (X p) ℂ) (ξ : Choices A (PartyCircuit.localOp p hY U : SourceCircuit X Y)) :
-    coefficient A (PartyCircuit.localOp p hY U : SourceCircuit X Y) ξ = 1 :=
-  rfl
-
-/-- The coefficient of local operations at every party is `1`. -/
-@[simp] theorem coefficient_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ)
-    (ξ : Choices A (PartyCircuit.localOps U : SourceCircuit X Y)) :
-    coefficient A (PartyCircuit.localOps U : SourceCircuit X Y) ξ = 1 :=
   rfl
 
 /-- The coefficient at a gate: the coefficient of the chosen label when the gate is touched. -/
@@ -263,12 +225,6 @@ theorem coefficient_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Prepa
 section PartialWord
 
 variable [Fintype P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The branch of the empty circuit is the empty word. -/
-@[simp] theorem partialWord_done (ξ : Choices A (PartyCircuit.done X : SourceCircuit X X)) :
-    partialWord A (PartyCircuit.done X : SourceCircuit X X) ξ = PartyCircuit.done _ :=
-  rfl
 
 /-- The branch of a composition is the composition of the branches of its parts. -/
 @[simp] theorem partialWord_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
