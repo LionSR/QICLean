@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ReflectionPositivity.InfraredBound
+public import QICLean.ManyBody.ReflectionPositivity.MeanCosine
 import QICLean.ManyBody.ReflectionPositivity.CorrelationInequality
 
 /-!
@@ -132,14 +133,6 @@ theorem neighbourCoupling_neg (c : Fin 3 → ℝ) (i : Fin 3) (z : Torus d ℓ) 
 
 variable [NeZero ℓ]
 
-/-- The mean `d⁻¹ ∑ⱼ cos kⱼ` of the cosines of the components of a wave vector. -/
-noncomputable def meanCos (k : Torus d ℓ) : ℝ :=
-  1 / (d : ℝ) * ∑ j, torusCos k (Pi.single j 1)
-
-theorem meanCos_zero [NeZero d] : meanCos (0 : Torus d ℓ) = 1 := by
-  have : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
-  simp [meanCos, this]
-
 /-- `ε(k) = 2J³ ∑ⱼ (1 - cos kⱼ)`. -/
 theorem dispersion_neighbourCoupling [NeZero d] (c : Fin 3 → ℝ) (i : Fin 3) (k : Torus d ℓ) :
     dispersion (neighbourCoupling c i) k = c i * (2 * d * (1 - meanCos k)) := by
@@ -152,43 +145,6 @@ theorem dispersion_neighbourCoupling [NeZero d] (c : Fin 3 → ℝ) (i : Fin 3) 
   simp only [torusCos_neg, ← two_mul, ← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, meanCos]
   field_simp
-
-theorem abs_torusCos_le_one (k x : Torus d ℓ) : |torusCos k x| ≤ 1 :=
-  abs_le_one_iff_mul_self_le_one.mpr (by
-    nlinarith [torusCos_sq_add_torusSin_sq k x, sq_nonneg (torusSin k x)])
-
-theorem abs_meanCos_le_one (k : Torus d ℓ) : |meanCos k| ≤ 1 := by
-  rw [meanCos, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 1 / (d : ℝ))]
-  have h : |∑ j, torusCos k (Pi.single j 1)| ≤ d :=
-    (Finset.abs_sum_le_sum_abs _ _).trans <|
-      (Finset.sum_le_sum fun j _ ↦ abs_torusCos_le_one k _).trans (by simp)
-  rcases eq_or_ne (d : ℝ) 0 with hd | hd
-  · simp [hd]
-  · calc 1 / (d : ℝ) * _ ≤ 1 / d * d := by gcongr
-      _ = 1 := by field_simp
-
-/-- `d⁻¹ ∑ⱼ cos kⱼ < 1` for `k ≠ 0`. -/
-theorem meanCos_lt_one {k : Torus d ℓ} (hk : k ≠ 0) : meanCos k < 1 := by
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hk
-  have hd : (0 : ℝ) < d := Nat.cast_pos.mpr j.pos
-  have hlt : torusCos k (Pi.single j 1) < 1 := by
-    refine lt_of_le_of_ne (torusCos_le_one _ _) fun h ↦ hj ?_
-    have hs : torusSin k (Pi.single j 1) = 0 := by
-      have := torusCos_sq_add_torusSin_sq k (Pi.single j 1)
-      rw [h] at this
-      exact pow_eq_zero_iff two_ne_zero |>.mp (by linarith)
-    have hp : torusPhase k (Pi.single j 1) = 1 := Complex.ext h hs
-    have hsum : ∑ i, k i * (Pi.single j 1 : Torus d ℓ) i = k j := by
-      rw [Finset.sum_eq_single j (fun i _ hi ↦ by rw [Pi.single_eq_of_ne hi, mul_zero])
-        (fun h ↦ (h (Finset.mem_univ j)).elim), Pi.single_eq_same, mul_one]
-    rw [torusPhase, hsum, ← AddChar.map_zero_eq_one (ZMod.stdAddChar (N := ℓ))] at hp
-    exact ZMod.injective_stdAddChar hp
-  have h : ∑ i, torusCos k (Pi.single i 1) < d := by
-    have h1 : ∑ i, torusCos k (Pi.single i 1) < ∑ _i : Fin d, (1 : ℝ) :=
-      Finset.sum_lt_sum (fun i _ ↦ torusCos_le_one _ _) ⟨j, Finset.mem_univ j, hlt⟩
-    simpa using h1
-  calc meanCos k < 1 / d * d := by rw [meanCos]; gcongr
-    _ = 1 := by field_simp
 
 theorem dispersion_neighbourCoupling_pos [NeZero d] {c : Fin 3 → ℝ} {i : Fin 3} (hc : 0 < c i)
     {k : Torus d ℓ} (hk : k ≠ 0) : 0 < dispersion (neighbourCoupling c i) k := by
@@ -279,43 +235,6 @@ section NeighbourBounds
 
 variable {d m : ℕ} [NeZero m]
 
-/-- The wave vector `(π, …, π)`. -/
-def antiferromagneticVector (d m : ℕ) : Torus d (2 * m) := fun _ ↦ m
-
-omit [NeZero m] in
-private theorem two_antiferromagneticVector :
-    antiferromagneticVector d m + antiferromagneticVector d m = 0 := by
-  funext j
-  have : ((2 * m : ℕ) : ZMod (2 * m)) = 0 := ZMod.natCast_self _
-  push_cast at this
-  simp only [Pi.add_apply, antiferromagneticVector, Pi.zero_apply]
-  linear_combination this
-
-private theorem torusCos_antiferromagneticVector (j : Fin d) :
-    torusCos (antiferromagneticVector d m) (Pi.single j 1) = -1 := by
-  have hm := NeZero.pos m
-  have hm' : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
-  rw [torusCos_single, antiferromagneticVector, ZMod.val_natCast_of_lt (by omega), ← Real.cos_pi]
-  congr 1
-  push_cast
-  field_simp
-
-/-- `cos(kⱼ + π) = -cos kⱼ`. -/
-theorem meanCos_add_antiferromagneticVector (k : Torus d (2 * m)) :
-    meanCos (k + antiferromagneticVector d m) = -meanCos k := by
-  rw [meanCos, meanCos, ← mul_neg, ← Finset.sum_neg_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  have hs : torusSin (antiferromagneticVector d m) (Pi.single j 1) = 0 := by
-    have h := torusCos_sq_add_torusSin_sq (antiferromagneticVector d m) (Pi.single j 1)
-    rw [torusCos_antiferromagneticVector] at h
-    exact pow_eq_zero_iff two_ne_zero |>.mp (by linarith)
-  have hs' : torusSin (Pi.single j 1) (antiferromagneticVector d m) = 0 := by
-    rw [torusSin, torusPhase_comm]; exact hs
-  rw [torusCos_comm, torusCos_add, hs', torusCos_comm _ (antiferromagneticVector d m),
-    torusCos_antiferromagneticVector, torusCos_comm _ k]
-  ring
-
 /-- The sum `I_ℓ = ℓ^{-d} ∑_{k≠0} √(ε(k+π)/ε(k))` (arXiv:2204.12896, before equation
 `I and I`), with `ε(k) = 2 ∑ⱼ (1 - cos kⱼ)` and `ℓ = 2m`. -/
 noncomputable def latticeSum (d m : ℕ) [NeZero m] : ℝ :=
@@ -379,24 +298,14 @@ private theorem sum_sqrt_le {a g : ℝ} (hg : |g| ≤ a) :
       √a * (∑ k : Torus d (2 * m) with k ≠ 0, √((1 + meanCos k) / (1 - meanCos k)) + 1) := by
   set π := antiferromagneticVector d m with hπ
   have ha : 0 ≤ a := (abs_nonneg g).trans hg
-  have hππ : π + π = 0 := two_antiferromagneticVector
-  have huπ : meanCos π = -1 := by
-    have := meanCos_add_antiferromagneticVector (0 : Torus d (2 * m))
-    rwa [zero_add, meanCos_zero] at this
-  have hπ0 : π ≠ 0 := fun h ↦ by rw [h, meanCos_zero] at huπ; norm_num at huπ
+  have huπ : meanCos π = -1 := meanCos_antiferromagneticVector
+  have hπ0 : π ≠ 0 := antiferromagneticVector_ne_zero
   set s : Finset (Torus d (2 * m)) := (Finset.univ.filter (· ≠ 0)).erase π with hs
   have hmem : ∀ k, k ∈ s ↔ k ≠ π ∧ k ≠ 0 := fun k ↦ by simp [hs]
+  have hs' : s = Finset.univ.filter fun k ↦ k ≠ π ∧ k ≠ 0 := by
+    ext k; rw [hmem]; simp
   have hshift : ∀ f : Torus d (2 * m) → ℝ, ∑ k ∈ s, f (k + π) = ∑ k ∈ s, f k := fun f ↦ by
-    refine Finset.sum_nbij' (· + π) (· + π) (fun k hk ↦ ?_) (fun k hk ↦ ?_) (fun k _ ↦ ?_)
-      (fun k _ ↦ ?_) (fun k _ ↦ rfl)
-    · rw [hmem] at hk ⊢
-      exact ⟨fun h ↦ hk.2 (by simpa using h), fun h ↦ hk.1 (by
-        rw [eq_neg_of_add_eq_zero_left h, neg_eq_of_add_eq_zero_left hππ])⟩
-    · rw [hmem] at hk ⊢
-      exact ⟨fun h ↦ hk.2 (by simpa using h), fun h ↦ hk.1 (by
-        rw [eq_neg_of_add_eq_zero_left h, neg_eq_of_add_eq_zero_left hππ])⟩
-    · simp only [add_assoc, hππ, add_zero]
-    · simp only [add_assoc, hππ, add_zero]
+    rw [hs']; exact sum_add_antiferromagneticVector f
   have hle : ∑ k ∈ s, √((a - g * meanCos k) / (1 - meanCos k)) ≤
       √a * ∑ k ∈ s, √((1 + meanCos k) / (1 - meanCos k)) := by
     have h1 := hshift fun k ↦ √((a - g * meanCos k) / (1 - meanCos k))
@@ -407,11 +316,7 @@ private theorem sum_sqrt_le {a g : ℝ} (hg : |g| ≤ a) :
         √((a + g * meanCos k) / (1 + meanCos k))) ≤ ∑ k ∈ s, √a *
           (√((1 + meanCos k) / (1 - meanCos k)) + √((1 - meanCos k) / (1 + meanCos k))) := by
       refine Finset.sum_le_sum fun k hk ↦ sqrt_pair_le hg (abs_lt.mpr ⟨?_, ?_⟩)
-      · have hk' : k + π ≠ 0 := fun h ↦ ((hmem k).mp hk).1 (by
-          rw [eq_neg_of_add_eq_zero_left h, neg_eq_of_add_eq_zero_left hππ])
-        have := meanCos_lt_one hk'
-        rw [hπ, meanCos_add_antiferromagneticVector] at this
-        linarith
+      · exact neg_one_lt_meanCos ((hmem k).mp hk).1
       · exact meanCos_lt_one ((hmem k).mp hk).2
     rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib, h1, h2] at h3
     linarith
