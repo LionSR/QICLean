@@ -5,11 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Algebra.Star.StarProjection
 public import QICLean.Init.EmptyIndex
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Counting the eigenvalues of a separated patch of the spectrum

@@ -6,9 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.PiKronecker
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.LinearCombination
 
 /-!

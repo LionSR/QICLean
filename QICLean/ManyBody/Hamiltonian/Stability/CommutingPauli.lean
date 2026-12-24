@@ -7,9 +7,7 @@ module
 
 public import QICLean.Algebra.Kronecker.PauliString
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
-import Mathlib.Algebra.CharP.Two
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
-import QICLean.Spectral.Projection.KernelProjection
 
 /-!
 # Local topological quantum order of stabilizer Hamiltonians

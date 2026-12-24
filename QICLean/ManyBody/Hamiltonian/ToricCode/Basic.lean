@@ -9,10 +9,7 @@ public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Homology
-import Mathlib.Algebra.CharP.Two
-import Mathlib.LinearAlgebra.Dimension.Finrank
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
-import QICLean.Spectral.Projection.KernelProjection
 
 /-!
 # The toric code

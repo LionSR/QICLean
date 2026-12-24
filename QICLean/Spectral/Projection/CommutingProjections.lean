@@ -7,8 +7,6 @@ module
 
 public import QICLean.Spectral.Projection.KernelCompletion
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Algebra.Star.StarProjection
-import QICLean.Spectral.Projection.KernelProjection
 
 /-!
 # The gap of a sum of commuting projections

@@ -6,8 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Lattice
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.LinearCombination
 
 /-!

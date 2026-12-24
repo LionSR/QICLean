@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
-import Mathlib.Algebra.CharP.Two
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.Spectral.Projection.KernelProjection
 

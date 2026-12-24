@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.Spectral.Projection.CommutingProjections
+import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 
 /-!
 # Stability of Hamiltonians of commuting projections
