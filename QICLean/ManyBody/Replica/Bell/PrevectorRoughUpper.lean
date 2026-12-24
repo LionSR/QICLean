@@ -236,48 +236,11 @@ theorem eventually_suppliedReplicaPrevector_rough_upper {S : Type*} [Finite S]
     (S := S) β Ω X E hΩ hz regions hnested hdisjoint ell ht hmass
   refine ⟨c, hc, hu.mono fun k hk n Z hZ hZZ K U Y hUY hnest hXY
     T Bsh Bexc hsh hmatch s hs ↦ ?_⟩
-  let e : TensorPower.Config k ι₀ ≃
-      TensorPower.Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card)) :=
-    Equiv.piCongrRight fun _ : Fin k ↦ Equiv.piCongrRight fun o ↦
-      match o with
-      | none => Equiv.refl (Fin E.card)
-      | some none => (Finset.equivFin E).symm
-      | some (some v) => Equiv.refl (β v)
-  let ZE := Z.submatrix e.symm (id : Fin n → Fin n)
-  have hZE : ZEᴴ * ZE = 1 := by
-    simpa only [ZE, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
-      Matrix.submatrix_id_id] using hZ
-  have hSymm :
-      symProj (copyPerm ((o : Option (Option V)) →
-        addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k) =
-      (symProj (copyPerm ((o : Option (Option V)) → ι₀ o) k)).submatrix e.symm e.symm := by
-    simpa only [Matrix.reindex_apply] using
-      (symProj_of_intertwine e
-        (φ := copyPerm ((o : Option (Option V)) → ι₀ o) k)
-        (ψ := copyPerm ((o : Option (Option V)) →
-          addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k)
-        (fun σ x ↦ funext fun j ↦ rfl))
-  have hZEZ : ZE * ZEᴴ = symProj (copyPerm ((o : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k) := by
-    simpa only [ZE, Matrix.conjTranspose_submatrix, Equiv.coe_refl] using
-      ((Matrix.submatrix_mul_equiv Z Zᴴ e.symm (Equiv.refl (Fin n)) e.symm).trans
-        (congrArg (fun P : Matrix (TensorPower.Config k ι₀) (TensorPower.Config k ι₀) ℂ ↦
-          P.submatrix e.symm e.symm) hZZ)).trans hSymm.symm
-  have hp :
-      toEuclideanLin Zᴴ (WithLp.toLp 2
-        (replicaPrevector Ω E.card k (ell k) ∘
-          globalReplicaCopiesEquiv β (Fin E.card) (Fin E.card) k)) =
-      toEuclideanLin ZEᴴ (WithLp.toLp 2
-        (schmidtBellSitePrevector β X E k ΩX (ell k) ∘
-          schmidtBellWitnessEquiv β X E k)) := by
-    simpa only [ZE, e, ΩX, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
-      WithLp.ofLp_toLp] using!
-      congrArg (WithLp.toLp 2)
-        (schmidtBellSitePrevector_compressed_enumerate_C β Ω X E k n Z (ell k))
+  obtain ⟨ZE, hZE, hZEZ, hM, hp⟩ :=
+    exists_symmetric_isometry_enumerate_C β Ω X E k n Z hZ hZZ (ell k) t K U Y T
   have hNsq := congrArg₂
     (fun (P : Matrix (Fin n) (Fin n) ℂ) (u : EuclideanSpace ℂ (Fin n)) ↦
-      ‖toEuclideanLin (P ^ (-s)) u‖ ^ 2)
-    (replicaMetric_compressed_bandProduct_enumerate_C β X E k n Z t K U Y T).2 hp
+      ‖toEuclideanLin (P ^ (-s)) u‖ ^ 2) hM hp
   exact Eq.mp (congrArg (fun r : ℝ ↦ 0 < r ∧ -Real.log r / (k : ℝ) ≤
     2 * Real.log (E.card : ℝ) - Real.log z +
       8 * s * t * (K : ℝ) * (Bsh / z + Bexc) +

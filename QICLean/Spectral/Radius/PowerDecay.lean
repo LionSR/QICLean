@@ -30,7 +30,6 @@ strictly below one converge to zero.  This follows from Gelfand's formula
 - `geometric_apply_bound_of_spectralRadius_lt_one`
 - `spectralRadius_lt_one_of_eigenvalues_lt_one`
 - `uniform_eigenvalue_gap_of_finite_lt_one`
-- `uniform_eigenvalue_gap_of_finiteDimensional_lt_one`
 -/
 
 @[expose] public section
@@ -162,13 +161,3 @@ theorem uniform_eigenvalue_gap_of_finite_lt_one
       Finset.mem_image.mpr ⟨μ, hSfin.mem_toFinset.mpr hμS, rfl⟩
     linarith [Finset.le_max' norms ‖μ‖ hμ_norm_mem]
   · exact ⟨1, one_pos, fun μ hμ hne => absurd ⟨μ, hμ, hne⟩ hS⟩
-
-/-- A finite-dimensional endomorphism whose non-unit eigenvalues have modulus below one
-has a uniform eigenvalue gap. -/
-theorem uniform_eigenvalue_gap_of_finiteDimensional_lt_one
-    {K V : Type*} [NormedField K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V]
-    {E : V →ₗ[K] V}
-    (hlt : ∀ μ, Module.End.HasEigenvalue E μ → μ ≠ 1 → ‖μ‖ < 1) :
-    ∃ δ > 0, ∀ μ, Module.End.HasEigenvalue E μ → μ ≠ 1 → ‖μ‖ ≤ 1 - δ :=
-  uniform_eigenvalue_gap_of_finite_lt_one (Module.End.finite_hasEigenvalue E) hlt

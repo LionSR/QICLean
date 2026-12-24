@@ -205,22 +205,11 @@ theorem mixed_cut_spectral_probability
           rw [eCut.norm_map, hρ.isHermitian.eigenvectorBasis.orthonormal.1 k, one_pow,
             mul_one] at hproj
           exact mul_le_mul_of_nonneg_right hproj (hρ.eigenvalues_nonneg k)
-  have hmass : 1 - δ ≤ hρσ.isHermitian.kyFanNorm R := htraceLower.trans (by
-    by_cases hlt : Module.finrank ℂ S < Fintype.card σ
-    · have hPstar := S.isStarProjection_starProjectionMatrix
-      have hPtr : P.trace.re = (Module.finrank ℂ S : ℝ) := by
-        simp [P, trace_starProjectionMatrix]
-      exact (hρσ.isHermitian.trace_mul_re_le_kyFanNorm hlt hPstar.isSelfAdjoint
-        hPstar.isIdempotentElem.eq hPtr).trans (hρσ.kyFanNorm_mono hSR)
-    · have hcardLe : Fintype.card σ ≤ Module.finrank ℂ S := le_of_not_gt hlt
-      have hStop : S = ⊤ := eq_top_of_finrank_eq (le_antisymm
-        (by simpa [finrank_euclideanSpace] using finrank_le S)
-        (by simpa [finrank_euclideanSpace] using hcardLe))
-      have hP1 : P = 1 := Matrix.toEuclideanLin.injective (by
-        rw [toEuclideanLin_starProjectionMatrix, hStop, starProjection_top, Matrix.toLpLin_one]
-        rfl)
-      rw [hP1, Matrix.one_mul,
-        hρσ.isHermitian.kyFanNorm_eq_trace_re_of_card_le (hcardLe.trans hSR)])
+  have hPstar := S.isStarProjection_starProjectionMatrix
+  have hmass : 1 - δ ≤ hρσ.isHermitian.kyFanNorm R := htraceLower.trans
+    ((hρσ.isHermitian.trace_mul_re_le_kyFanNorm hPstar.isSelfAdjoint
+      hPstar.isIdempotentElem.eq (by simp [trace_starProjectionMatrix])).trans
+        (hρσ.kyFanNorm_mono hSR))
   refine ⟨hmass, ?_⟩
   change (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card σ) ↦ R ≤ a.val),
     hρσ.isHermitian.eigenvalues₀ a) ≤ δ

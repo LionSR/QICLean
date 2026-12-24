@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Hermitian.CornerCompression
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Dimension of the span of Wolf's positive-semidefinite cone C(P)
@@ -67,15 +68,8 @@ theorem mem_psdConeFace_iff (P A : MatrixAlg D) (hP : P.PosSemidef) :
       have hcAv : (c • A) *ᵥ v = 0 :=
         Matrix.PosSemidef.mulVec_eq_zero_left hcA hsub v hsum
       simpa [Matrix.smul_mulVec, ne_of_gt hc] using hcAv
-    have hright : A * hP.supportProj = A :=
-      hP.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-    have hleft : hP.supportProj * A = A := by
-      have hcongr := congrArg Matrix.conjTranspose hright
-      simpa [Matrix.conjTranspose_mul, hP.supportProj_isHermitian.eq,
-        hA.isHermitian.eq] using hcongr
-    refine ⟨hA, ?_⟩
-    change hP.supportProj * A * hP.supportProj = A
-    rw [hleft, hright]
+    exact ⟨hA, hP.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+      hA.isHermitian hker⟩
   · rintro ⟨hA, hcorner⟩
     have hker : ∀ v : Fin D → ℂ, P *ᵥ v = 0 → A *ᵥ v = 0 := by
       intro v hv
@@ -110,10 +104,7 @@ theorem span_psdConeFace_eq_cornerSubmodule_supportProj
     exact ((mem_psdConeFace_iff P A hP).mp hA).2
   · intro A hA
     have hall : A ∈ Submodule.span ℂ {B : MatrixAlg D | B.PosSemidef} := by
-      have htop : Submodule.span ℂ {B : MatrixAlg D | B.PosSemidef} = ⊤ := by
-        simpa only [Matrix.nonneg_iff_posSemidef] using
-          (CStarAlgebra.span_nonneg (A := MatrixAlg D))
-      rw [htop]
+      rw [Matrix.span_posSemidef]
       exact Submodule.mem_top
     have hcompressed :
         hP.supportProj * A * hP.supportProj ∈ Submodule.span ℂ (psdConeFace P) := by

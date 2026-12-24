@@ -191,7 +191,7 @@ private theorem map_ofOnsite_reindex_index {S : Type} [Fintype S] [DecidableEq S
 /-- **Uniform-rank normal form for fixed-order sequential classical control on `Qudits (Fin N) B`.**
 Every internal branch at site `s₀` has uniform Kraus rank `R_m s₀` and every leaf applies an onsite
 trace-preserving layer of uniform Kraus rank `R_l s` at each site `s`. -/
-inductive IsUniformNormalControl (N B : ℕ) [NeZero B] (Z : Fin N → Type)
+inductive IsUniformNormalControl (N B : ℕ) (Z : Fin N → Type)
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] (R_m R_l : Fin N → ℕ) :
     List (Fin N) →
     (Matrix (Config (Qudits (Fin N) B)) (Config (Qudits (Fin N) B)) ℂ →ₗ[ℂ]
@@ -210,7 +210,7 @@ inductive IsUniformNormalControl (N B : ℕ) [NeZero B] (Z : Fin N → Type)
       IsUniformNormalControl N B Z R_m R_l (s₀ :: rest)
         (∑ r, Ψ r ∘ₗ singleKrausMap (placeSingleSite s₀ (M r)))
 
-private theorem IsUniformNormalControl.congr_ranks {N B : ℕ} [NeZero B] {Z : Fin N → Type}
+private theorem IsUniformNormalControl.congr_ranks {N B : ℕ} {Z : Fin N → Type}
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] {R_m R_m' R_l : Fin N → ℕ}
     {order : List (Fin N)}
     {Φ : Matrix (Config (Qudits (Fin N) B)) (Config (Qudits (Fin N) B)) ℂ →ₗ[ℂ]

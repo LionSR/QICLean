@@ -41,6 +41,8 @@ Extracted from various files for reusability.
   AM--GM lower bound for the Hilbert--Schmidt trace form
 - `Matrix.PosSemidef.trace_mul_nonneg`: the trace product of two positive
   semidefinite matrices is nonnegative
+- `Matrix.PosSemidef.mul_eq_zero_of_trace_mul_eq_zero`: two positive semidefinite
+  matrices whose product has trace zero have product zero
 - `Matrix.PosSemidef.of_forall_trace_mul_nonneg`: self-duality of the positive
   semidefinite cone for the trace pairing
 - `Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero`: faithfulness of a
@@ -57,6 +59,8 @@ Extracted from various files for reusability.
   for finite sums over a finite set
 - `Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero`: the finite-family
   specialization
+- `Matrix.PosSemidef.sum_mulVec_eq_zero_of_kernel_le`: kernel inclusions of the
+  summands pass to the sums
 - `Matrix.PosSemidef.mulVec_eq_zero_left/right`: binary specializations of kernel
   containment for positive-semidefinite sums
 - `Matrix.PosSemidef.eq_nonneg_smul_vecMulVec_of_le_smul_vecMulVec`: a positive
@@ -92,21 +96,6 @@ theorem star_dotProduct_mulVec {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℂ) (x : m → ℂ) (y : n → ℂ) :
     star x ⬝ᵥ (A *ᵥ y) = star (Aᴴ *ᵥ x) ⬝ᵥ y := by
   rw [star_mulVec, conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
-
-/-- A Hermitian matrix in the complex span of linearly independent Hermitian matrices is a real
-linear combination of them. -/
-theorem exists_real_coeff_of_conjTranspose_eq {ι n : Type*} [Fintype ι]
-    {B : ι → Matrix n n ℂ} (hB : ∀ k, (B k)ᴴ = B k) (hli : LinearIndependent ℂ B)
-    {X : Matrix n n ℂ} (hX : X ∈ Submodule.span ℂ (Set.range B)) (hXh : Xᴴ = X) :
-    ∃ r : ι → ℝ, X = ∑ k, (r k : ℂ) • B k := by
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hX
-  have hc_adj : ∑ k, star (c k) • B k = X := by
-    rw [← hXh, ← hc, conjTranspose_sum]
-    exact Finset.sum_congr rfl fun k _ ↦ by rw [conjTranspose_smul, hB]
-  have hzero := Fintype.linearIndependent_iff.mp hli (fun k ↦ star (c k) - c k) (by
-    simp only [sub_smul, Finset.sum_sub_distrib, hc_adj, hc, sub_self])
-  refine ⟨fun k ↦ (c k).re, hc.symm.trans (Finset.sum_congr rfl fun k _ ↦ ?_)⟩
-  rw [Complex.conj_eq_iff_re.mp (sub_eq_zero.mp (hzero k))]
 
 /-! ## Euclidean norms and the L² operator norm -/
 
@@ -229,8 +218,7 @@ theorem reindex_mulVec {α β : Type*} [Fintype α] [Fintype β]
 /-! ## Uniform density matrices -/
 
 /-- The faithful uniform density matrix on a nonempty finite index space. -/
-noncomputable def faithfulDensity (α : Type*) [Fintype α] [DecidableEq α]
-    [Nonempty α] : Matrix α α ℂ :=
+noncomputable def faithfulDensity (α : Type*) [Fintype α] [DecidableEq α] : Matrix α α ℂ :=
   ((Fintype.card α : ℂ)⁻¹) • 1
 
 /-- The uniform density matrix on a nonempty finite index space is positive
@@ -382,7 +370,7 @@ end FrobeniusKronecker
 
 section FrobeniusDeterminant
 
-variable {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **Determinant AM--GM lower bound for the Hilbert--Schmidt trace form.**
 
@@ -392,7 +380,7 @@ Frobenius norm is at least the dimension.  Equivalently,
 
 This is the singular-value AM--GM estimate used in Wolf's compactness argument
 for Lorentz normal forms. -/
-theorem card_le_trace_conjTranspose_mul_self_re_of_det_norm_eq_one
+theorem card_le_trace_conjTranspose_mul_self_re_of_det_norm_eq_one [Nonempty n]
     (A : Matrix n n ℂ) (hdet : ‖A.det‖ = 1) :
     (Fintype.card n : ℝ) ≤ (trace (Aᴴ * A)).re := by
   classical
@@ -502,6 +490,21 @@ theorem of_forall_trace_mul_nonneg {A : Matrix n n ℂ}
 
 end PosSemidef
 
+/-- Positive semidefinite matrices with zero trace pairing have zero product: if `A = S†S` and
+`B = R†R`, then `tr(AB)` is the squared Frobenius norm of `SR†`.
+
+This is the matrix support fact used in Wolf's complementary-slackness equation. -/
+theorem PosSemidef.mul_eq_zero_of_trace_mul_eq_zero {A B : Matrix n n ℂ} (hA : A.PosSemidef)
+    (hB : B.PosSemidef) (htrace : trace (A * B) = 0) : A * B = 0 := by
+  classical
+  obtain ⟨S, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.1 hA.nonneg
+  obtain ⟨R, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.1 hB.nonneg
+  simp only [star_eq_conjTranspose] at htrace ⊢
+  have h0 : S * Rᴴ = 0 := trace_conjTranspose_mul_self_eq_zero_iff.1 <| by
+    rw [← htrace, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc, trace_mul_comm]
+    simp only [Matrix.mul_assoc]
+  rw [Matrix.mul_assoc, ← Matrix.mul_assoc S, h0, Matrix.zero_mul, Matrix.mul_zero]
+
 /-- If `M` is positive semidefinite, `ρ` is positive definite, and
 `tr(ρ * M) = 0`, then `M = 0`.
 
@@ -510,27 +513,7 @@ theorem posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
     {ρ M : Matrix n n ℂ} (hM : M.PosSemidef) (hρ : ρ.PosDef)
     (htr : trace (ρ * M) = 0) : M = 0 := by
   classical
-  rcases CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.mp
-      (Matrix.isStrictlyPositive_iff_posDef.mpr hρ) with ⟨S, hS_unit, hρ_eq⟩
-  have hSMS_psd : (S * M * Sᴴ).PosSemidef :=
-    hM.mul_mul_conjTranspose_same (B := S)
-  have htr' : trace (S * M * Sᴴ) = 0 := by
-    have hcycle : trace (S * M * Sᴴ) = trace (Sᴴ * S * M) :=
-      trace_mul_cycle S M Sᴴ
-    have htr'' : trace (Sᴴ * S * M) = 0 := by
-      simpa [hρ_eq, mul_assoc, ← star_eq_conjTranspose] using htr
-    exact hcycle.trans htr''
-  have hSMS_zero : S * M * Sᴴ = 0 :=
-    hSMS_psd.trace_eq_zero_iff.mp htr'
-  have hMS_zero : M * Sᴴ = 0 := by
-    have : S * (M * Sᴴ) = S * 0 := by
-      simpa [mul_assoc] using hSMS_zero
-    exact IsUnit.mul_left_cancel hS_unit this
-  have hSstar_unit : IsUnit (Sᴴ) := by
-    simpa [star_eq_conjTranspose] using hS_unit.star
-  have : M * Sᴴ = 0 * Sᴴ := by
-    simpa [zero_mul] using hMS_zero
-  exact IsUnit.mul_right_cancel hSstar_unit this
+  exact hρ.isUnit.mul_right_eq_zero.1 (hρ.posSemidef.mul_eq_zero_of_trace_mul_eq_zero hM htr)
 
 /-- A positive-definite matrix has strictly positive trace pairing with every
 nonzero positive-semidefinite matrix. -/
@@ -656,6 +639,18 @@ theorem mulVec_eq_zero_of_sum_mulVec_eq_zero
     B i *ᵥ v = 0 :=
   mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (s := Finset.univ) (fun j _ ↦ hB j) hv (Finset.mem_univ i)
+
+/-- If \(\ker B_i\subseteq\ker A_i\) for a finite family of positive-semidefinite
+matrices \(B_i\), then \(\ker\sum_i B_i\subseteq\ker\sum_i A_i\). -/
+theorem sum_mulVec_eq_zero_of_kernel_le
+    {ι m : Type*} [Fintype ι] {A : ι → Matrix m n ℂ} {B : ι → Matrix n n ℂ}
+    (hB : ∀ i, (B i).PosSemidef)
+    (hker : ∀ i v, B i *ᵥ v = 0 → A i *ᵥ v = 0)
+    {v : n → ℂ} (hv : (∑ i, B i) *ᵥ v = 0) :
+    (∑ i, A i) *ᵥ v = 0 := by
+  rw [sum_mulVec]
+  exact Finset.sum_eq_zero fun i _ ↦
+    hker i v (mulVec_eq_zero_of_sum_mulVec_eq_zero hB hv i)
 
 /-- For PSD matrices `A` and `B`, `ker(A + B) ⊆ ker(A)`.
 Proof: `v†(A+B)v = v†Av + v†Bv = 0` with both nonneg implies `v†Av = 0`. -/

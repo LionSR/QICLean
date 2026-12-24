@@ -515,7 +515,7 @@ left-endpoint dressings `T(a,b) = Zₐ X^[a,b]` and the printed cut order.
 Project counterexample to the arbitrary-truncation reading of arXiv:2405.00439,
 `detectG`, lines 2108–2117. The six-factor matrix identity is formalized here;
 the fixed-circuit identification and the general even-order extension are separate
-claims in `docs/audits/2026-11-15_finite_group_detector_endpoints.md`. -/
+claims in TNLean `docs/audits/2026-11-15_finite_group_detector_endpoints.md`. -/
 theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
     {a₀ a₁ a₂ b₀ b₁ b₂ : Fin N}
     (h₀ : a₀ < a₂) (h₁ : a₂ < a₁) (h₂ : a₁ < b₀)

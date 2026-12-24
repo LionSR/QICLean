@@ -42,7 +42,7 @@ zero, so disconnected components cause no additional assumption.
 
 This graph estimate with natural radius is an ingredient of the localization
 bound in the TNLean one-dimensional note, Lemma `lem:LR`
-(`docs/notes/one_dimensional_note/part2a_mps_information.tex`, lines 267–309).
+(`gapped-2d-notes/one_dimensional_area_law_and_mps/part2a_mps_information.tex`, lines 267–309).
 The chain metric and interaction-budget specializations are separate.
 
 Moved from TNLean, `TNLean/Circuit/LiebRobinson/GraphLocalization.lean` at commit

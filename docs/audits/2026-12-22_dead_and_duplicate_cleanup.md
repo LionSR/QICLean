@@ -17,7 +17,12 @@
   off `linter.longDeclaration`, and gave every module a standard copyright header.
 - A third pass emptied the namespace `TNLean`, removed second names of the same theorem and
   the import cycles between directories, and corrected stale references.
-- Net change in Lean sources: 761 files, +8,851/−15,884 lines, a reduction of 7,033.
+- A fourth pass removed 118 further unused declarations and 117 results of the search for zero-error
+  capacity that later theorems contain.
+- A fifth and a sixth pass replaced long proofs of standard facts by short ones and stated repeated
+  arguments once.
+- Net change in Lean sources: 761 files, +8,851/−15,884 lines in the first three passes, and 156
+  files, +581/−5,761 lines in the fourth: a reduction of 12,213 lines.
 
 Results with independent content that merely lack a user were kept; see the last section.
 
@@ -27,8 +32,6 @@ The statements of all surviving declarations were compared with the previous one
 gained a hypothesis. These lost one that the proof never used:
 
 - `stationaryCornerAdjointFixed_mul` no longer assumes trace preservation.
-- `fixedPoint_eq_trace_smul_of_irreducible_channel` no longer assumes `V ≠ 0`; the blueprint
-  statement was changed to match.
 - `localRootChannel_commutator_of_forall_commute` and `localRootChannel_commutator` no longer
   assume `0 ≤ k` and `k ≤ 1`.
 - `isCPMap_of_krausMapLM` and `transferMap_reindexPhysical_equiv` no longer assume decidable
@@ -36,7 +39,7 @@ gained a hypothesis. These lost one that the proof never used:
 - `sum_character_inv_mul_character_translate` and
   `sum_character_inv_mul_character_translate_eq_zero` no longer assume that `V` is finite
   dimensional.
-- 39 further statements, with ten private lemmas behind them, lose hypotheses that were written with
+- 38 further statements, with ten private lemmas behind them, lose hypotheses that were written with
   a leading underscore because the proof did not use them, or that only served such an argument:
   `cornerCompressionExpand_invFun`, `strip_deriv_le_sinh_integral`, `diag_lieb_integrand_ae_eq`,
   `complementary_slackness`, `complementary_slackness_supports`, `le_of_pow_le_const_mul_pow`,
@@ -51,7 +54,6 @@ gained a hypothesis. These lost one that the proof never used:
   `exists_instrument_of_isConvexDecomposition`, `compl_eigenvalue_norm_lt_one_of_primitive`,
   `petzOverlap_data_processing`, `petzOverlap_data_processing_nonpos`,
   `ker_conjTranspose_subset_of_schurComplement_posSemidef`,
-  `exists_irreducible_time_of_simple_kernel`,
   `generatorPreservesCompression_of_semigroupPreservesCompression`,
   `re_trace_posPart_map_le_of_scaledTrace`, `traceNorm_map_le_of_positive_of_scaledTrace`,
   `bridgePerm_fwdMid`, `hiai_petz`, `q3_exp_threshold_of_logarithmic_time`, `Steady.step_right`,
@@ -184,27 +186,22 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 | `evalWord_ofFn_one_eq` | `evalWord_ofFn_one` (`Universality`) |
 | `exists_block_ker_vec` | `exists_two_block_ker_vec` (`ConfusabilityGramEightFourDimThreeScalar`) |
 | `exists_mulVec_ne_zero` | `exists_mulVec_ne_zero_bf` (`ConfusabilityBilinearFlag`), `exists_mulVec_ne_zero_fp` (`ConfusabilityFlagProduct`), `exists_mulVec_ne_zero_fsp` (`ConfusabilityFullSpanProduct`) |
-| `exists_rank_le_two_in_rect` | `exists_rank_le_two_in_rect_el` (`ConfusabilitySixDimThirteenExactLock`), `exists_rank_le_two_in_rect_six` (`ConfusabilitySixDimTwelveBlockLock`) |
 | `exists_unitary_diag_of_commute_hermitian` | `exists_unitary_diag_of_commute_hermitian'` (`ConfusabilityBlockVanishing`) |
 | `finrank_conjKrausSpan` | `finrank_conjKrausSpan_eq_fp` (`ConfusabilityFlagProduct`) |
-| `finrank_eq_of_conjLinearEquiv` | `finrank_eq_of_conjLinearEquiv_tp` (`ConfusabilityTwoShotProjection`) |
 | `finrank_eq_of_conjTranspose_iff` | `finrank_eq_of_conjTranspose_iff_as` (`ConfusabilityAsymmetricSlice`), `finrank_eq_of_conjTranspose_iff_dc` (`ConfusabilityDualCompression`), `finrank_eq_of_conjTranspose_iff_fp` (`ConfusabilityFlagProduct`), `finrank_eq_of_conjTranspose_iff_fr` (`ConfusabilityFullRankForcing`), `finrank_eq_of_conjTranspose_iff_gs` (`ConfusabilityGrassmannSlice`), `finrank_eq_of_conjTranspose_iff_kc` (`ConfusabilityKernelCompression`), `finrank_eq_of_conjTranspose_iff_os` (`ConfusabilityOutputSupportCompression`), `finrank_eq_of_conjTranspose_iff_ts` (`ConfusabilityTwoShotSlice`) |
 | `finrank_map_add_inf_ker` | `finrank_map_add_inf_ker_fp` (`ConfusabilityFlagProduct`), `finrank_map_add_inf_ker_fr` (`ConfusabilityFullRankForcing`), `finrank_map_add_inf_ker_tp` (`ConfusabilityTwoShotProjection`) |
 | `finrank_map_of_inj` | `finrank_map_of_inj_bf` (`ConfusabilityBilinearFlag`), `finrank_map_of_inj_tp` (`ConfusabilityTwoShotProjection`) |
 | `finrank_orth_conjKrausSpan_inf_range_mulLeft_eq` | `finrank_orth_conjKrausSpan_inf_range_mulLeft_eq_six` (`ConfusabilityFullRankForcing`) |
 | `finrank_orth_inf_range_rectTwoSidedMul_eq` | `finrank_orth_inf_range_rectTwoSidedMul_t2` (`ConfusabilitySixDimCodimThirteen`), `finrank_orth_rect_add_map_eq_nine_el` (`ConfusabilitySixDimThirteenExactLock`), `finrank_orth_rect_add_map_eq_nine` (`ConfusabilitySixDimThirteenLeftKernel`), `finrank_orth_conjKrausSpan_inf_rect_eq_nine` (`ConfusabilitySixDimTwelveBlockLock`) |
-| `finrank_range_rectTwoSidedMul_eq` | `finrank_range_rectTwoSidedMul_six` (`ConfusabilitySixDimThirteenRightKernel`) |
 | `forall_isTP_discardRightBipartiteCircuit` | `forall_isTP_discardRightCircuit` (`OperationalDistillability`) |
 | `inj_on_range_of_mul_proj_zero_rank` | `inj_on_range_of_mul_proj_zero_rank_bf` (`ConfusabilityBilinearFlag`), `inj_on_range_of_mul_proj_zero_rank_bp` (`ConfusabilityBilinearProduct`), `inj_on_range_of_mul_proj_zero_rank_kc` (`ConfusabilityKernelCompression`), `inj_on_range_of_mul_proj_zero_rank_os` (`ConfusabilityOutputSupportCompression`), `inj_on_range_of_mul_proj_zero_rank_tp` (`ConfusabilityTwoShotProjection`) |
 | `inlined` | `filter_le_eq_insert_filter_lt` (`Subquotient`) |
 | `isUnit_of_forall_mulVec_eq_zero` | `isUnit_of_forall_mulVec_eq_zero_t2` (`ConfusabilityTypeIIPencilCoords`) |
 | `mem_orth_twoCopyOutputSupport_iff` | `mem_orth_twoCopyOutputSupport_iff_tp` (`ConfusabilityTwoShotProjection`) |
-| `mul_eq_self_of_idem_range` | `mul_eq_self_of_idem_range_gs` (`ConfusabilityGrassmannSlice`) |
 | `not_slice_five_five` | `not_slice_five_five_gs` (`ConfusabilityGrassmannSlice`) |
 | `physicalRegionExchange` | `physicalExchange` (`GoodConfigurationMergeMoment`) |
 | `prod_ofFn_smul` | `prod_ofFn_smul` (`Temperature`) |
 | `proj_mul_eq_self_of_col_mem_range` | `proj_mul_eq_self_of_col_mem_range_bf` (`ConfusabilityBilinearFlag`), `proj_mul_eq_self_of_col_mem_range_fr` (`ConfusabilityFullRankForcing`), `proj_mul_eq_self_of_col_mem_range_os` (`ConfusabilityOutputSupportCompression`), `proj_mul_eq_self_of_col_mem_range_tp` (`ConfusabilityTwoShotProjection`) |
-| `rank_add_le_of_mul_eq_zero` | `rank_add_le_of_mul_eq_zero_ts` (`ConfusabilityTwoShotSlice`) |
 | `rank_mul_eq_of_range_eq` | `rank_mul_eq_of_range_eq_tp` (`ConfusabilityTwoShotProjection`) |
 | `rank_one_mat` | `rank_one_mat_as` (`ConfusabilityAsymmetricSlice`), `rank_one_mat_bf` (`ConfusabilityBilinearFlag`), `rank_one_mat_bp` (`ConfusabilityBilinearProduct`), `rank_one_mat_dc` (`ConfusabilityDualCompression`), `rank_one_mat_kc` (`ConfusabilityKernelCompression`), `rank_one_mat_os` (`ConfusabilityOutputSupportCompression`), `rank_one_mat'` (`ConfusabilitySharpBounds`), `rank_one_mat_ts` (`ConfusabilityTwoShotSlice`) |
 | `rank_one_sub_idem` | `rank_one_sub_idem_bf` (`ConfusabilityBilinearFlag`), `rank_one_sub_idem_bp` (`ConfusabilityBilinearProduct`), `rank_one_sub_idem_dc` (`ConfusabilityDualCompression`), `rank_one_sub_idem_fp` (`ConfusabilityFlagProduct`), `rank_one_sub_idem_fr` (`ConfusabilityFullRankForcing`), `rank_one_sub_idem_kc` (`ConfusabilityKernelCompression`), `rank_one_sub_idem_os` (`ConfusabilityOutputSupportCompression`), `rank_one_sub_idem_tp` (`ConfusabilityTwoShotProjection`) |
@@ -216,6 +213,9 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 | `tensorPowMatrix_one` | `tensorPowMatrix_one_dc` (`ConfusabilityDualCompression`) |
 | `twoShot_dim_sum_slices` | `twoShot_dim_sum_slices_gs` (`ConfusabilityGrassmannSlice`) |
 | `two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight` | `two_lt_rank_of_mem_confSpan_twoShot_eight_fifteen` (`ConfusabilityTwoShotEightFifteenLock`) |
+
+Five helpers merged here were replaced in later passes by general rank and dimension lemmas and are
+no longer listed.
 
 ## Second pass
 
@@ -324,6 +324,163 @@ intermediate steps of arXiv:0909.5347, Lemma 2(b), superseded by
 - **Layer document.** `docs/library_layers.md` listed module counts of November, of which nine in
   ten were out of date, and the history of the reorganization. It now describes the present
   directories only.
+
+## Fourth pass
+
+- **Unused auxiliary results.** 118 further declarations without a user in QICLean or TNLean were
+  deleted. About 25 of them were weaker than a theorem that is kept, for instance the Birkhoff
+  corollaries for doubly substochastic matrices, the singular value decomposition of an invertible
+  transfer matrix, and `Matrix.exists_starAlgEquiv_of_algEquiv_matrix`. The existential forms
+  `RelativePinBound` and `SplitSkewBound` of two hypotheses of the replica transport theorem are
+  gone with the theorems stated for them; the theorems with explicit constants are kept.
+- **Zero-error capacity.** The modules `Kraus/Wielandt/Confusability*` recorded each stage of the
+  search for the regularized form of Theorem 2 of arXiv:0909.5347. 117 declarations are gone:
+  - the forms for a power \(E^n\) of a positivity-improving map, which are the theorem for the
+    blocked family \(K^{[n]}\), by `Kraus.transferMap_block`;
+  - bounds on \(\dim S(K)\) that restate the bound on \(\dim S(K)^\perp\);
+  - results for codimension 7, 9, 12 and 27, for \(D \le 3\), \(D \le 4\) and \(D \le 6\), and
+    for Kraus rank 14 and 18, which later theorems of the same modules contain.
+
+  `Kraus.rank_bounds_of_twoShot_ortho` now also gives rank at least five for both witnesses, and
+  is proved from the determinantal bound alone. The elementary dimension bounds that preceded the
+  determinantal bound are gone. The remaining contents of `ConfusabilityLowDim` and
+  `ConfusabilityTwoShotBound` moved to `ConfusabilityKrausRankBound` and `ConfusabilityHigherCodim`.
+  Each module docstring listed the progress of the whole search; it now states what the module
+  proves. The paper-gap note `spwc10_zero_error_capacity` is reduced from 2,488 to 126 lines: the
+  source statement, what is proved, the open window, and the known restrictions on it. The
+  blueprint keeps the proofs.
+
+## Fifth pass
+
+This pass looked for long proofs of results that have a short one, and for arguments repeated inside
+proofs. Statements changed only by losing hypotheses or by covering more cases.
+
+| Result | Present proof |
+|--------|---------------|
+| Wolf, Chapter 1, extension of completely positive maps from operator systems | Krein's extension theorem for a positive functional on a finite direct sum of matrix algebras, `Submodule.exists_nonneg_extension`; the separate theorem for one summand is gone |
+| Wolf Propositions 1.6 and 5.1, Theorems 5.5 and 5.6 | simultaneous diagonalization of commuting normal matrices |
+| Wolf Theorem 6.16, structure of cycles | on the asymptotic image, the map and its inverse are Schwarz maps in block coordinates and hence star-automorphisms. Two theorems, for a Schwarz map and for a map with a Schwarz trace adjoint, replace one that assumed both |
+| Wolf Theorems 7.1 and 7.2, Propositions 7.2 to 7.4 and 7.6, Corollary 7.2 | one theory of the exponential series and of continuous semigroups in a Banach algebra; the trace condition on a generator is stated once for every drift |
+| Wolf Proposition 7.5 | the spectrum of the generator on the imaginary axis |
+| Ky Fan's maximum principle, Wolf Lemma 3.1 and Proposition 3.2 | proved for every index; the versions for the largest index are gone |
+| Wolf Equations (3.11) and (3.18) for the reduction map | one definition of the map, without restriction on the dimension |
+| Bounds with a support resolvent in `Entropy/Relative` | one proof, without two redundant hypotheses |
+
+- **Modules removed.** `Channel/OperatorSystem/{ExtensionDirectSum,ExtensionStarSubalgebra}`, the
+  six modules of `Channel/Peripheral/Cycles` (the theorem is in
+  `Channel/Peripheral/Asymptotic/CycleStructure`), `Channel/FixedPoint/DirectSum/DirectSumInverseKraus`,
+  `Channel/Schwarz/PositiveOnAbelian/{Basic,CompletePositivity}`,
+  `Channel/Semigroup/LindbladForm/EulerStep` and
+  `Channel/Semigroup/Primitivity/{Helpers,IrreducibleAnalysis}`.
+- **Arguments stated once.** Rank and nullity of a matrix, the span of an independent family of full
+  size, a Hermitian element outside a star-closed subspace, the entries of the Choi matrix, a linear
+  map determined by its values on density matrices, and the absorption of a matrix by its support
+  projection. The last section of `CLAUDE.md` lists the lemmas.
+- **Dimensions.** More than 25 statements no longer assume that a dimension is nonzero.
+- **Dropped with their proofs.** The permutation of the extreme points of the states under a mutually
+  inverse pair of positive trace-preserving maps, and the connectedness of the set of pure states.
+
+## Sixth pass
+
+The same search as in the fifth pass, now over the zero-error modules, the fixed points of Schwarz
+maps, and the bounds with support projections: 154 Lean files, +4,839/−11,025 lines. No statement that
+is kept gained a hypothesis.
+
+| Result | Present proof |
+|--------|---------------|
+| Wolf Corollaries 6.6 and 6.7 | the fixed points on the support corner of a stationary state of maximal rank, `Matrix.PosSemidef.SupportCorner`; two modules of 1,197 lines have now 492 |
+| Wolf Propositions 6.9 to 6.11 | absorption of the support projection of a matrix below a multiple of another, `Matrix.PosSemidef.supportProj_absorb_of_le_smul` |
+| Normal form of a matrix under unitary congruence | functional calculus commutes with transposition, `Matrix.transpose_cfc` |
+| Fuchs--van de Graaf bound for a pure target | stated for every unit vector, `Matrix.traceNorm_sub_vecMulVec_le_two_sqrt` |
+| Hermitian matrices in \(S(K)^\perp\) have at least two positive and two negative eigenvalues | the bound \(\dim S_1(K)X \ge D + \operatorname{rank}(X) - 1\), applied to the matrix and to its positive and negative parts |
+| Universal lower bound \(2D-1\) on the Kraus rank | the same bound for \(X = 1\) |
+| Spans of products of matrices | `Kraus.finrank_mulSpan_ge_of_two_drops`, in place of two bounds that used an eigenvector |
+| Compressions \(Q S(K)^\perp Q\) | `Kraus.two_mul_finrank_rightKernel_add_finrank_le_of_vecMulVec_mem` for every \(D\), in place of a proof at \(D = 6\) |
+| Kraus matrices from \(\ker B\) to \(\operatorname{ran} B\) | `Kraus.rangeCompress_orthogonal_offDiagonal` for every \(D\), in place of bounds at \(D = 6\) and \(D = 8\) |
+| \(S(K)^\perp\) contains no block copies, and no Gram-preserving spectral bijection exists | for every \(D\) and every block size, by the rank obstruction |
+
+- **Arguments stated once.** The dimension of the image of a subspace under a map injective on it,
+  rank and kernel of an orthogonal projection with prescribed range, transport of the span of the
+  products \(A^\dagger B\) (`Kraus.gramSpan`), subadditivity of the rank, the ranks of the positive
+  and negative parts, the zero trace pairing of positive semidefinite matrices, the derivative of a
+  conjugation by an exponential, and matrices \(W(\bigoplus_k \sigma_k \otimes X_k)W^\dagger\) as a
+  function of the blocks.
+- **New modules.** `Channel/FixedPoint/DirectSum/DensityBlockMap` and
+  `Kraus/Wielandt/ConfusabilityBilinearBounds`, both with contents of existing modules.
+- **Instance arguments.** About 60 modules lost instance arguments that no proof used.
+
+## Seventh pass
+
+The Gram-span bounds of the zero-error chapter: 36 Lean files, +2,959/−9,938 lines. No statement
+that is kept gained a hypothesis; three were stated for any row index type of the right size.
+
+| Result | Present proof |
+|--------|---------------|
+| \(\dim \operatorname{span}\{A^\dagger B\} \ge 4\) for a constant-rank subspace of dimension at least \(3\) in \(M_{2n\times n}(\mathbb{C})\) | one proof for \(n = 3\) and for \(n = 4\) without ranks \(1, 2\) in the Gram span, `Kraus.four_le_finrank_gramSpan_of_three_le_finrank`, in place of a proof at \((6,3)\) by congruence reflections and one at \((8,4)\) by matching graphs, Pauli tensors and weighted master equations |
+| A self-adjoint space of dimension at most \(3\) without common eigenvector, with \(n = 3\) or \(n = 4\) | it acts irreducibly and has no nonzero element of square zero, `Kraus.irreducible_of_no_common_eigenvector` |
+| The scalar branch at \((8,4)\) | a traceless normal form with real diagonal middle block, `Kraus.ScalarNormalForm`, whose support graph is a \(4\)-cycle |
+| Orthogonal pairs in block coordinates | `Kraus.exists_block_coordinates_of_orthogonal_pair` for every \(n\), with the transport of the rank hypotheses stated once |
+| Gauge to a trace-preserving family in the dual compression | simultaneous congruence of two positive definite matrices, `Matrix.PosDef.exists_simulDiag` |
+| Real dimension of the Hermitian part of a self-adjoint subspace | `Submodule.finrank_inf_selfAdjoint`, in place of a slice definition and two dimension counts |
+
+- **Removed modules.** `ConfusabilityGramReflection`, `ConfusabilityGramDiagonalRigidity`,
+  `ConfusabilityGramScalarRigidity` and the \((8,4)\) modules `Matching`, `DimThree`, `Pauli`,
+  `ScalarPauli`, `ScalarGraph`, `DimThreeScalar`, `DimThreeWeighted` and `DimThreeSubspace`:
+  together about 7,000 lines, replaced by `ConfusabilityGramIrreducible` and
+  `ConfusabilityGramThreeDim` (about 1,100 lines).
+- **Block matrices.** The \(8 \times 4\) stacking of two \(4 \times 4\) blocks is now Mathlib's
+  `Matrix.fromRows`, with the Gram product and kernel of a block column in
+  `ConfusabilityGramBlocks`.
+- **New modules.** `Algebra/Module/PencilKernel` (a pencil of maps between spaces of equal dimension
+  has a kernel; every complex square matrix has an eigenvector) and
+  `Analysis/FunctionalCalculus/SimultaneousCongruence`.
+
+## Eighth pass
+
+- **One Grassmann slice bound.** The bound
+  \(\dim V(1,1) + \dim V(1,0) + \dim V(0,1) \le \dim V_P + \dim(V(1,0) \cap V(0,1))\) for the
+  slices of a subspace of \(M_{3\times 6}(\mathbb{C})\) is
+  `Kraus.finrank_comap_horizStack3PairLin_add_le`, in place of a private copy in each of the type I
+  pencil and the \(D = 6\), codimension-13 modules.
+- **Shared lemmas at their call sites.** Eigenvectors of complex matrices come from
+  `Matrix.exists_mulVec_eq_smul`; the dimension of an image under a map injective on a subspace
+  from `Kraus.finrank_map_of_inj` and `Kraus.finrank_map_of_forall_eq_zero`, instead of
+  `domRestrict` and `LinearMap.finrank_range_of_inj`; a private copy of
+  `Kraus.mulVecLin_injective_of_rank_eq` is gone.
+- **Unused declarations.** Fourteen declarations that nothing in either library, the blueprints
+  or the docs names: reindexing and conjugation helpers (`sum_finSigmaFinEquiv`,
+  `blockDiagonal'_conj`, `submatrix_left_conj_equiv`, `Finset.sum_sum_star_mul_mul_eq_star`,
+  `blockDiagonal'_mul_sigmaBlockRow`, `sigmaBlockRow_conjTranspose_mul`), a private Hermiticity
+  lemma, `sigmaBlockRow_reconstruction` (it restates its hypothesis),
+  `commute_gram_of_dressed_adjoint_of_conjTranspose_eq` (a variant the source does not use),
+  `Matrix.IsHermitian.opposite_corner_eq_zero`, `card_regionConfig_fin_le`, a rescaling transfer
+  of the fourth-power coherence bound, and two specializations of the Bell-overlap criterion for
+  distillable entanglement.
+- **More unused declarations.** The two-window family of bond sums with its three lemmas (the
+  five-part sum identity and its alphabet form stay), `dyadicBlock_zero`,
+  `sum_single_kronecker_submatrix`, the square-root reformulation of the filtered block
+  Cauchy--Schwarz bound, and `trace_square_mul_le`, which nothing used after its adaptation.
+- **Private copies replaced by one shared lemma.** Powers of a positive map are positive,
+  `IsPositiveMap.pow`, now beside the definition, in place of two private copies and the public
+  duplicate `iterate_posSemidef`; the real inner product on a complex Euclidean space,
+  `EuclideanSpace.real_inner_eq_re_inner`, in place of three private copies (Mathlib's
+  `real_inner_eq_re_inner` concerns the other real structure); the random subspace under a
+  linear isometric equivalence, `Submodule.randomSubspace_map_linearIsometryEquiv`, in place of
+  two; the trace of a Kronecker power from `Matrix.trace_piKronecker`; the adjoint of a unitary
+  layer, `QuantumCircuit.Layer.forall_isUnitary_adjoint`, now beside the adjoint, in place of a
+  public statement and a private copy in modules that did not import each other.
+- **Private copies of public lemmas.** Ten private lemmas restated a public one, under another
+  name or as a verbatim copy: the operator-Schmidt rank under the swap of factors
+  (`operatorSchmidtRank_reindex_prodComm`), composition and sums of positive maps
+  (`IsPositiveMap.comp`, `IsPositiveMap.add`), positive multiples of a positive map
+  (`IsPositiveMap.nonneg_smul`), the real part of a quadratic form
+  (`Matrix.abs_re_inner_toEuclideanLin_le`), the vanishing of the lower corner of an invariant
+  projection (`invariance_implies_lowerZero`), diagonal density matrices
+  (`Matrix.diagonal_ofReal_mem_densityMatrices`, moved down to the trace-memory module so that
+  both POVM modules see it), the corner of an isometric compression
+  (`conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry`), and the norm of a unitary as an
+  operator on Euclidean space (`Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self`). The
+  callers now use the public lemma.
 
 ## Kept although unused
 

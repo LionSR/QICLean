@@ -6,12 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 public import QICLean.Entropy.Surprisal.MarginalTails
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.SupportedDecomposition
 public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Spectral.LowEnergy.HierarchicalProjection
 
 /-!
 # Upper bounds for the gap of an open chain
@@ -35,6 +35,8 @@ in particular a unique ground vector, has `γ ≤ 1`.
 
 ## Main results
 
+* `ManyBody.Interaction.gap_le_sum_of_mem` — the gap above a unique ground vector is at most the
+  energy change of the terms containing one site of dimension at least two.
 * `ManyBody.ChainInteraction.gap_le_four_mul_of_range_one` — `Δ ≤ 4J` for a range-one
   interaction.
 * `ManyBody.BondInteraction.gap_le_one_of_nonneg_of_le_one` — `Δ ≤ 1` for positive bond terms of
@@ -63,6 +65,68 @@ open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator ComplexOrder 
 
 namespace ManyBody
 
+/-- The gap above a unique ground vector is at most the total change of the energies of the terms
+whose support contains one given site of dimension at least two. A unitary on that site carries the
+ground vector to an orthogonal unit trial vector and changes no other term. -/
+theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+    [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {S : ι → Finset V}
+    {Φ : Interaction X S} (hh : ∀ i, (Φ.term i).IsHermitian) (x : V)
+    (hx : 2 ≤ Fintype.card (X x)) {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1)
+    (hgap : IsGapped Φ.hamiltonian E₀ Δ)
+    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω}) {w : ι → ℝ}
+    (hw : ∀ i, ∀ φ ψ : EuclideanSpace ℂ (Config X), ‖φ‖ = 1 → ‖ψ‖ = 1 →
+      (⟪φ, toEuclideanLin (Φ.term i) φ⟫_ℂ).re - (⟪ψ, toEuclideanLin (Φ.term i) ψ⟫_ℂ).re ≤ w i) :
+    Δ ≤ ∑ i with x ∈ S i, w i := by
+  classical
+  obtain ⟨U, hU⟩ := Matrix.IsHermitian.exists_unitary_trace_mul_eq_zero
+    (regionState_isHermitian (X := X) {x} Ω)
+      (by simpa [RegionConfig, Fintype.card_pi] using hx)
+  let K := place (X := X) {x} (U : Matrix _ _ ℂ)
+  have hUunit :
+      (U : Matrix (RegionConfig X {x}) (RegionConfig X {x}) ℂ)ᴴ * (U : Matrix _ _ ℂ) = 1 := by
+    convert U.property.1 using 1
+    ext i j
+    simp only [Matrix.one_apply]
+    split_ifs <;> rfl
+  have hK : Kᴴ * K = 1 := by
+    simpa only [K, place_mul, place_conjTranspose, place_one] using
+      congrArg (place (X := X) {x}) hUunit
+  have hφ : ‖toEuclideanLin K Ω‖ = 1 :=
+    (Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
+  have horth : ⟪Ω, toEuclideanLin K Ω⟫_ℂ = 0 := by
+    simpa only [K, inner_place] using hU
+  have hgap : Δ ≤
+      (⟪toEuclideanLin K Ω, toEuclideanLin Φ.hamiltonian (toEuclideanLin K Ω)⟫_ℂ).re - E₀ := by
+    simpa [hφ, horth] using
+      (hgap.posSemidef_sub_smul_one (Interaction.isHermitian_hamiltonian hh) hΩ
+          hspan).gap_le (toEuclideanLin K Ω)
+  have hE : (⟪Ω, toEuclideanLin Φ.hamiltonian Ω⟫_ℂ).re = E₀ := by
+    have heig : toEuclideanLin Φ.hamiltonian Ω = (E₀ : ℂ) • Ω := by
+      rw [← coe_toEuclideanCLM_eq_toEuclideanLin]
+      exact (mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _))
+    rw [heig, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
+    simp
+  have hsame (i : ι) (hi : x ∉ S i) :
+      ⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ =
+        ⟪Ω, toEuclideanLin (Φ.term i) Ω⟫_ℂ := by
+    have hc := commute_of_mem_supportedOperators_of_disjoint
+      (place_mem_supportedOperators (X := X) (U : Matrix _ _ ℂ)) (Φ.mem i)
+      (Finset.disjoint_singleton_left.mpr hi)
+    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
+      ← Entropy.toEuclideanLin_mul_apply, ← Entropy.toEuclideanLin_mul_apply, Matrix.mul_assoc,
+      ← hc.eq, ← Matrix.mul_assoc, hK, Matrix.one_mul]
+  have hsum := Finset.sum_le_sum (s := Finset.univ) (f := fun i ↦
+      (⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ).re -
+        (⟪Ω, toEuclideanLin (Φ.term i) Ω⟫_ℂ).re) (g := fun i ↦ if x ∈ S i then w i else 0)
+    fun i _ ↦ by
+      split_ifs with hi
+      · exact hw i _ _ hφ hΩ
+      · simp only [hsame i hi, sub_self, le_refl]
+  refine hgap.trans ?_
+  rw [← hE, Finset.sum_filter]
+  simpa only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
+    Complex.re_sum, Finset.sum_sub_distrib] using hsum
+
 section TrialVector
 
 variable {L q : ℕ} {J E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -76,61 +140,6 @@ theorem ChainInteraction.gap_le_four_mul_of_range_one (h : ChainInteraction L q 
     Δ ≤ 4 * J := by
   classical
   let x : Fin L := ⟨0, hL⟩
-  obtain ⟨U, hU⟩ := Matrix.IsHermitian.exists_unitary_trace_mul_eq_zero
-    (regionState_isHermitian (X := fun _ ↦ Fin q) {x} Ω)
-      (by simpa [RegionConfig, Fintype.card_pi] using hq)
-  let K := place (X := fun _ ↦ Fin q) {x} (U : Matrix _ _ ℂ)
-  have hUunit :
-      (U : Matrix (RegionConfig (fun _ ↦ Fin q) {x})
-        (RegionConfig (fun _ ↦ Fin q) {x}) ℂ)ᴴ * (U : Matrix _ _ ℂ) = 1 := by
-    convert U.property.1 using 1
-    ext i j
-    simp only [Matrix.one_apply]
-    split_ifs <;> rfl
-  have hK : Kᴴ * K = 1 := by
-    simpa only [K, place_mul, place_conjTranspose,
-      place_one] using
-      congrArg (place (X := fun _ ↦ Fin q) {x}) hUunit
-  have hφ : ‖toEuclideanLin K Ω‖ = 1 :=
-    (Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
-  have horth : ⟪Ω, toEuclideanLin K Ω⟫_ℂ = 0 := by
-    simpa only [K, inner_place] using hU
-  have hgap : Δ ≤
-      (⟪toEuclideanLin K Ω, toEuclideanLin h.hamiltonian (toEuclideanLin K Ω)⟫_ℂ).re - E₀ := by
-    simpa [hφ, horth] using
-      (hgap.posSemidef_sub_smul_one (Interaction.isHermitian_hamiltonian hh) hΩ
-          hspan).gap_le (toEuclideanLin K Ω)
-  have hE : (⟪Ω, toEuclideanLin h.hamiltonian Ω⟫_ℂ).re = E₀ := by
-    have heig : toEuclideanLin h.hamiltonian Ω = (E₀ : ℂ) • Ω := by
-      rw [← coe_toEuclideanCLM_eq_toEuclideanLin]
-      exact (mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _))
-    rw [heig, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
-    simp
-  have hnorm (X : ChainSupport L 1) (v : EuclideanSpace ℂ (Fin L → Fin q))
-      (hv : ‖v‖ = 1) : |(⟪v, toEuclideanLin (h.term X) v⟫_ℂ).re| ≤ J := by
-    calc
-      |(⟪v, toEuclideanLin (h.term X) v⟫_ℂ).re|
-          ≤ ‖⟪v, toEuclideanLin (h.term X) v⟫_ℂ‖ := Complex.abs_re_le_norm _
-      _ ≤ ‖v‖ * ‖toEuclideanLin (h.term X) v‖ := norm_inner_le_norm _ _
-      _ ≤ ‖v‖ * (‖h.term X‖ * ‖v‖) :=
-        mul_le_mul_of_nonneg_left (Entropy.norm_toEuclideanLin_le _ _) (norm_nonneg _)
-      _ ≤ J := by simpa only [hv, mul_one, one_mul] using hhJ X
-  have hsame (X : ChainSupport L 1) (hx : x ∉ X.val) :
-      ⟪toEuclideanLin K Ω, toEuclideanLin (h.term X) (toEuclideanLin K Ω)⟫_ℂ =
-        ⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ := by
-    have hc := commute_of_mem_supportedOperators_of_disjoint
-      (place_mem_supportedOperators (X := fun _ ↦ Fin q) (U : Matrix _ _ ℂ)) (h.mem X)
-      (Finset.disjoint_singleton_left.mpr hx)
-    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
-      ← Entropy.toEuclideanLin_mul_apply, ← Entropy.toEuclideanLin_mul_apply, Matrix.mul_assoc,
-      ← hc.eq, ← Matrix.mul_assoc, hK, Matrix.one_mul]
-  have hdiff (X : ChainSupport L 1) :
-      (⟪toEuclideanLin K Ω, toEuclideanLin (h.term X) (toEuclideanLin K Ω)⟫_ℂ).re -
-        (⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ).re ≤ if x ∈ X.val then 2 * J else 0 := by
-    split_ifs with hx
-    · linarith [(abs_le.mp (hnorm X (toEuclideanLin K Ω) hφ)).2,
-        (abs_le.mp (hnorm X Ω hΩ)).1]
-    · simp only [hsame X hx, sub_self, le_refl]
   have hcard : (Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card ≤ 2 := by
     let t := Finset.univ.filter (fun y : Fin L ↦ y.val = 1)
     have ht : t.card ≤ 1 := Finset.card_le_one.mpr fun a ha b hb ↦
@@ -150,26 +159,16 @@ theorem ChainInteraction.gap_le_four_mul_of_range_one (h : ChainInteraction L q 
     exact hbound.trans (by
       simpa only [Finset.card_powerset, pow_one] using
         Nat.pow_le_pow_right (by decide : 1 ≤ 2) ht)
-  have hsum :
-      (∑ X : ChainSupport L 1,
-        ((⟪toEuclideanLin K Ω, toEuclideanLin (h.term X) (toEuclideanLin K Ω)⟫_ℂ).re -
-          (⟪Ω, toEuclideanLin (h.term X) Ω⟫_ℂ).re)) ≤
-        ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card : ℝ) * (2 * J) := by
-    simpa only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul] using
-      Finset.sum_le_sum (s := Finset.univ) (fun X _ ↦ hdiff X)
-  have hmul : ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card : ℝ) *
-      (2 * J) ≤ 4 * J := by
-    calc
-      _ ≤ 2 * (2 * J) := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
-        (mul_nonneg (by norm_num) (h.norm_bound_nonneg hhJ x))
-      _ = 4 * J := by ring
-  have henergy :
-      (⟪toEuclideanLin K Ω, toEuclideanLin h.hamiltonian (toEuclideanLin K Ω)⟫_ℂ).re - E₀ ≤
-        4 * J := by
-    rw [← hE]
-    simpa only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
-      Complex.re_sum, Finset.sum_sub_distrib] using hsum.trans hmul
-  exact hgap.trans henergy
+  calc
+    Δ ≤ ∑ X : ChainSupport L 1 with x ∈ X.val, 2 * J :=
+      h.gap_le_sum_of_mem hh x (by simpa using hq) hΩ hgap hspan fun X φ ψ hφ hψ ↦ by
+        linarith [(abs_le.mp ((abs_re_inner_toEuclideanLin_le (h.term X) hφ).trans (hhJ X))).2,
+          (abs_le.mp ((abs_re_inner_toEuclideanLin_le (h.term X) hψ).trans (hhJ X))).1]
+    _ = ((Finset.univ.filter (fun X : ChainSupport L 1 ↦ x ∈ X.val)).card : ℝ) * (2 * J) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ 2 * (2 * J) := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
+      (mul_nonneg (by norm_num) (h.norm_bound_nonneg hhJ x))
+    _ = 4 * J := by ring
 
 /-- An open chain with local dimension at least two and positive nearest-neighbour
 contractions has gap at most one above a unique ground vector. This proves the
@@ -185,86 +184,25 @@ theorem BondInteraction.gap_le_one_of_nonneg_of_le_one {L q : ℕ} (hL : 0 < L) 
     (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω}) : Δ ≤ 1 := by
   classical
   let x : Fin L := ⟨0, hL⟩
-  obtain ⟨U, hU⟩ := Matrix.IsHermitian.exists_unitary_trace_mul_eq_zero
-    (regionState_isHermitian (X := fun _ ↦ Fin q) {x} Ω)
-      (by simpa [RegionConfig, Fintype.card_pi] using hq)
-  let K := place (X := fun _ ↦ Fin q) {x} (U : Matrix _ _ ℂ)
-  have hUunit :
-      (U : Matrix (RegionConfig (fun _ ↦ Fin q) {x})
-        (RegionConfig (fun _ ↦ Fin q) {x}) ℂ)ᴴ * (U : Matrix _ _ ℂ) = 1 := by
-    convert U.property.1 using 1
-    ext i j
-    simp only [Matrix.one_apply]
-    split_ifs <;> rfl
-  have hK : Kᴴ * K = 1 := by
-    simpa only [K, place_mul, place_conjTranspose,
-      place_one] using
-      congrArg (place (X := fun _ ↦ Fin q) {x}) hUunit
-  have hφ : ‖toEuclideanLin K Ω‖ = 1 :=
-    (Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
-  have horth : ⟪Ω, toEuclideanLin K Ω⟫_ℂ = 0 := by
-    simpa only [K, inner_place] using hU
-  have hgap : Δ ≤
-      (⟪toEuclideanLin K Ω, toEuclideanLin Φ.hamiltonian (toEuclideanLin K Ω)⟫_ℂ).re - E₀ := by
-    simpa [hφ, horth, Interaction.hamiltonian] using (hgap.posSemidef_sub_smul_one
-      (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian hΩ
-      hspan).gap_le (toEuclideanLin K Ω)
-  have hnonneg (i : Fin (L - 1)) (v : EuclideanSpace ℂ (Fin L → Fin q)) :
-      0 ≤ (⟪v, toEuclideanLin (Φ.term i) v⟫_ℂ).re := by
-    simpa only [RCLike.re_to_complex] using
-      (isPositive_toEuclideanLin_iff.mpr (h0 i).posSemidef).re_inner_nonneg_right v
-  have hnorm (i : Fin (L - 1)) (v : EuclideanSpace ℂ (Fin L → Fin q))
-      (hv : ‖v‖ = 1) : |(⟪v, toEuclideanLin (Φ.term i) v⟫_ℂ).re| ≤ 1 := by
-    calc
-      |(⟪v, toEuclideanLin (Φ.term i) v⟫_ℂ).re| ≤ ‖⟪v, toEuclideanLin (Φ.term i) v⟫_ℂ‖ :=
-        Complex.abs_re_le_norm _
-      _ ≤ ‖v‖ * ‖toEuclideanLin (Φ.term i) v‖ := norm_inner_le_norm _ _
-      _ ≤ ‖v‖ * (‖Φ.term i‖ * ‖v‖) :=
-        mul_le_mul_of_nonneg_left (Entropy.norm_toEuclideanLin_le _ _) (norm_nonneg _)
-      _ ≤ 1 := by
-        simpa only [hv, mul_one, one_mul] using
-          (CStarAlgebra.norm_le_one_iff_of_nonneg _ (h0 i)).mpr (h1 i)
-  have hsame (i : Fin (L - 1)) (hi : i.val ≠ 0) :
-      ⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ =
-        ⟪Ω, toEuclideanLin (Φ.term i) Ω⟫_ℂ := by
-    have hx : x ∉ interval L i.val (i.val + 2) := by
-      simp only [mem_interval, x]
+  have hcard : (Finset.univ.filter
+      (fun i : Fin (L - 1) ↦ x ∈ interval L i.val (i.val + 2))).card ≤ 1 :=
+    Finset.card_le_one.mpr fun i hi j hj ↦ Fin.ext <| by
+      have hi := mem_interval.mp (Finset.mem_filter.mp hi).2
+      have hj := mem_interval.mp (Finset.mem_filter.mp hj).2
+      simp only [x] at hi hj
       omega
-    have hc := commute_of_mem_supportedOperators_of_disjoint
-      (place_mem_supportedOperators (X := fun _ ↦ Fin q) (U : Matrix _ _ ℂ)) (Φ.mem i)
-      (Finset.disjoint_singleton_left.mpr hx)
-    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
-      ← Entropy.toEuclideanLin_mul_apply, ← Entropy.toEuclideanLin_mul_apply, Matrix.mul_assoc,
-      ← hc.eq, ← Matrix.mul_assoc, hK, Matrix.one_mul]
-  have hdiff (i : Fin (L - 1)) :
-      (⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ).re -
-        (⟪Ω, toEuclideanLin (Φ.term i) Ω⟫_ℂ).re ≤ if i.val = 0 then 1 else 0 := by
-    split_ifs with hi
-    · linarith [hnonneg i Ω, (abs_le.mp (hnorm i (toEuclideanLin K Ω) hφ)).2]
-    · simp only [hsame i hi, sub_self, le_refl]
-  have hE : (⟪Ω, toEuclideanLin Φ.hamiltonian Ω⟫_ℂ).re = E₀ := by
-    have heig : toEuclideanLin Φ.hamiltonian Ω = (E₀ : ℂ) • Ω := by
-      rw [← coe_toEuclideanCLM_eq_toEuclideanLin]
-      exact (mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _))
-    rw [heig, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
-    simp
-  have hcard : (Finset.univ.filter (fun i : Fin (L - 1) ↦ i.val = 0)).card ≤ 1 :=
-    Finset.card_le_one.mpr fun i hi j hj ↦
-      Fin.ext ((Finset.mem_filter.mp hi).2.trans (Finset.mem_filter.mp hj).2.symm)
-  have hsum :
-      (∑ i : Fin (L - 1),
-        ((⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ).re -
-          (⟪Ω, toEuclideanLin (Φ.term i) Ω⟫_ℂ).re)) ≤
-        ((Finset.univ.filter (fun i : Fin (L - 1) ↦ i.val = 0)).card : ℝ) := by
-    simpa only [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one] using
-      Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ hdiff i)
-  have henergy :
-      (⟪toEuclideanLin K Ω, toEuclideanLin Φ.hamiltonian (toEuclideanLin K Ω)⟫_ℂ).re - E₀ ≤
-        1 := by
-    rw [← hE]
-    simpa only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
-      Complex.re_sum, Finset.sum_sub_distrib] using hsum.trans (by exact_mod_cast hcard)
-  exact hgap.trans henergy
+  calc
+    Δ ≤ ∑ i : Fin (L - 1) with x ∈ interval L i.val (i.val + 2), (1 : ℝ) :=
+      Φ.gap_le_sum_of_mem (fun i ↦ (Matrix.nonneg_iff_posSemidef.mp (h0 i)).isHermitian) x
+        (by simpa using hq) hΩ hgap hspan fun i φ ψ hφ _ ↦ by
+          have hψ : 0 ≤ (⟪ψ, toEuclideanLin (Φ.term i) ψ⟫_ℂ).re := by
+            simpa only [RCLike.re_to_complex] using
+              (isPositive_toEuclideanLin_iff.mpr (h0 i).posSemidef).re_inner_nonneg_right ψ
+          linarith [(abs_le.mp ((abs_re_inner_toEuclideanLin_le (Φ.term i) hφ).trans
+            ((CStarAlgebra.norm_le_one_iff_of_nonneg _ (h0 i)).mpr (h1 i)))).2]
+    _ ≤ 1 := by
+      rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+      exact_mod_cast hcard
 
 end TrialVector
 

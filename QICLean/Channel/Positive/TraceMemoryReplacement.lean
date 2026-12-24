@@ -161,32 +161,12 @@ theorem inducedTraceNorm_sub_tracePrepare_le_four_mul_traceMemoryCoefficient
   have hk : 0 ≤ k := traceMemoryCoefficient_nonneg T
   apply inducedTraceNorm_le R (mul_nonneg (by norm_num) hk)
   intro X
-  let H := matrixHermitianPart X
-  let K := matrixHermitianPart (-Complex.I • X)
-  have heq : X = H + Complex.I • K := eq_matrixHermitianPart_add_I_smul X
-  have hH : traceNorm H ≤ traceNorm X :=
-    traceNorm_matrixHermitianPart_le X
-  have hK : traceNorm K ≤ traceNorm X := by
-    simpa only [traceNorm_smul, norm_neg, Complex.norm_I, one_mul]
-      using traceNorm_matrixHermitianPart_le (-Complex.I • X)
-  calc
-    traceNorm (R X) = traceNorm (R H + Complex.I • R K) := by
-      rw [← R.map_smul, ← R.map_add, ← heq]
-    _ ≤ traceNorm (R H) + traceNorm (R K) := by
-      simpa only [traceNorm_smul, Complex.norm_I, one_mul] using
-        traceNorm_add_le (R H) (Complex.I • R K)
-    _ ≤ (2 * k) * traceNorm H + (2 * k) * traceNorm K :=
-      add_le_add
-        (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
-          (matrixHermitianPart_isHermitian X))
-        (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
-          (matrixHermitianPart_isHermitian (-Complex.I • X)))
-    _ ≤ 4 * k * traceNorm X := by
-      have h2k : 0 ≤ 2 * k := mul_nonneg (by norm_num) hk
-      calc
-        _ ≤ (2 * k) * traceNorm X + (2 * k) * traceNorm X :=
-          add_le_add (mul_le_mul_of_nonneg_left hH h2k) (mul_le_mul_of_nonneg_left hK h2k)
-        _ = _ := by ring
+  refine (traceNorm_map_le_two_mul_of_matrixHermitianPart R (mul_nonneg zero_le_two hk)
+    (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
+      (matrixHermitianPart_isHermitian X))
+    (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
+      (matrixHermitianPart_isHermitian (-Complex.I • X)))).trans_eq ?_
+  ring
 
 /-- The best induced trace-norm error among all replacement states. -/
 def bestReplacementError (T : Mat a →ₗ[ℂ] Mat b) : ℝ :=

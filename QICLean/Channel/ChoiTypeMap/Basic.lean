@@ -152,7 +152,7 @@ theorem choiTypeMap_vecMulVec
   · simp [Matrix.sum_apply, vecMulVec_apply, h, smul_eq_mul]
 
 /-- The real diagonal weight appearing in the rank-one Choi-type image. -/
-noncomputable def choiTypeRankOneWeight (d n : ℕ) [NeZero d] (v : ZMod d → ℂ)
+noncomputable def choiTypeRankOneWeight (d n : ℕ) (v : ZMod d → ℂ)
     (i : ZMod d) : ℝ :=
   ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 +
     ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2

@@ -132,71 +132,22 @@ theorem compression_on_support_posDef
   -- Apply the pointwise strict positivity lemma.
   exact hρ.dotProduct_mulVec_pos_of_supportProj_fixed hu_ne hPu
 
-/-- The positive square root commutes with compression to the support. -/
-theorem sqrt_compression_on_support
-    {k : ℕ} {V : Matrix (Fin D) (Fin k) ℂ}
-    (hVrange : V * Vᴴ = hρ.supportProj) :
-    CFC.sqrt (Vᴴ * ρ * V) = Vᴴ * CFC.sqrt ρ * V := by
-  have hq : (CFC.sqrt ρ).PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg ρ)
-  have hsqrt_eq : CFC.sqrt ρ = hρ.isHermitian.cfc Real.sqrt := by
-    rw [CFC.sqrt_eq_real_sqrt ρ hρ.nonneg, cfcₙ_eq_cfc, hρ.isHermitian.cfc_eq]
-  have hPq : hρ.supportProj * CFC.sqrt ρ = CFC.sqrt ρ := by
-    rw [hsqrt_eq]
-    exact hρ.supportProj_mul_cfc_sqrt
-  have hb : (0 : Matrix (Fin k) (Fin k) ℂ) ≤ Vᴴ * CFC.sqrt ρ * V :=
-    (hq.conjTranspose_mul_mul_same V).nonneg
-  refine CFC.sqrt_unique ?_ hb
-  calc
-    (Vᴴ * CFC.sqrt ρ * V) * (Vᴴ * CFC.sqrt ρ * V) =
-        Vᴴ * (CFC.sqrt ρ * (V * Vᴴ) * CFC.sqrt ρ) * V := by
-      simp [Matrix.mul_assoc]
-    _ = Vᴴ * (CFC.sqrt ρ * hρ.supportProj * CFC.sqrt ρ) * V := by
-      rw [hVrange]
-    _ = Vᴴ * (CFC.sqrt ρ * CFC.sqrt ρ) * V := by
-      have hinner : CFC.sqrt ρ * hρ.supportProj * CFC.sqrt ρ =
-          CFC.sqrt ρ * CFC.sqrt ρ := by
-        rw [Matrix.mul_assoc, hPq]
-      rw [hinner]
-    _ = Vᴴ * ρ * V := by rw [CFC.sqrt_mul_sqrt_self ρ hρ.nonneg]
-
 /-- The support inverse square root becomes the ordinary inverse square root
 after compression to the support. -/
 theorem supportInvSqrt_compression_on_support
     {k : ℕ} (V : Matrix (Fin D) (Fin k) ℂ) (hV : Vᴴ * V = 1)
     (hVrange : V * Vᴴ = hρ.supportProj) :
     Vᴴ * hρ.supportInvSqrt * V = (CFC.sqrt (Vᴴ * ρ * V))⁻¹ := by
-  have hsqrt := hρ.sqrt_compression_on_support hVrange
-  have hsqrt_eq : CFC.sqrt ρ = hρ.isHermitian.cfc Real.sqrt := by
-    rw [CFC.sqrt_eq_real_sqrt ρ hρ.nonneg, cfcₙ_eq_cfc, hρ.isHermitian.cfc_eq]
-  have hPq : hρ.supportProj * CFC.sqrt ρ = CFC.sqrt ρ := by
-    rw [hsqrt_eq]
-    exact hρ.supportProj_mul_cfc_sqrt
-  have hAq : hρ.supportInvSqrt * CFC.sqrt ρ = hρ.supportProj := by
-    rw [hsqrt_eq]
-    exact hρ.supportInvSqrt_mul_cfc_sqrt
-  apply Eq.symm
-  apply Matrix.inv_eq_left_inv
-  rw [hsqrt]
+  refine (Matrix.inv_eq_left_inv ?_).symm
+  rw [hρ.cfc_sqrt_compression V hVrange]
   calc
     (Vᴴ * hρ.supportInvSqrt * V) * (Vᴴ * CFC.sqrt ρ * V) =
-        Vᴴ * hρ.supportInvSqrt * (V * Vᴴ) * CFC.sqrt ρ * V := by
+        Vᴴ * (hρ.supportInvSqrt * ((V * Vᴴ) * CFC.sqrt ρ)) * V := by
       simp only [Matrix.mul_assoc]
-    _ = Vᴴ * hρ.supportInvSqrt * hρ.supportProj * CFC.sqrt ρ * V := by
-      rw [hVrange]
-    _ = Vᴴ * hρ.supportInvSqrt * CFC.sqrt ρ * V := by
-      have hinner : hρ.supportInvSqrt * hρ.supportProj * CFC.sqrt ρ =
-          hρ.supportInvSqrt * CFC.sqrt ρ := by
-        rw [Matrix.mul_assoc, hPq]
-      simpa only [Matrix.mul_assoc] using
-        congrArg (fun X ↦ Vᴴ * X * V) hinner
-    _ = Vᴴ * hρ.supportProj * V := by
-      simpa only [Matrix.mul_assoc] using
-        congrArg (fun X ↦ Vᴴ * X * V) hAq
-    _ = 1 := by
-      rw [← hVrange]
+    _ = (Vᴴ * V) * (Vᴴ * V) := by
+      rw [hVrange, hρ.supportProj_mul_sqrt, hρ.supportInvSqrt_mul_sqrt, ← hVrange]
       simp only [Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc Vᴴ V, hV, Matrix.one_mul]
+    _ = 1 := by rw [hV, Matrix.one_mul]
 
 /-- The support-restricted negative quarter power becomes the ordinary
 negative quarter power after compression to the support. -/
@@ -211,7 +162,7 @@ theorem supportInvFourthRoot_compression_on_support
     rw [hρ.supportProj_cfc_sqrt]
     exact hVrange
   have hinv := hq.supportInvSqrt_compression_on_support V hV hqrange
-  have hsqrt := hρ.sqrt_compression_on_support hVrange
+  have hsqrt := hρ.cfc_sqrt_compression V hVrange
   change Vᴴ * hq.supportInvSqrt * V = _
   have hquarter := congrArg (fun X ↦ (CFC.sqrt X)⁻¹) hsqrt
   exact hinv.trans hquarter.symm

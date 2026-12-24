@@ -628,13 +628,9 @@ private theorem supportProj_le_of_subunital
         exact h2.symm
       exact Complex.ext hre him
     exact hTPA_psd.dotProduct_mulVec_zero_iff.mp hq
-  have hmul_PTA : T PA * PTA = T PA :=
-    (hT A hA).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hPTA_mul : PTA * T PA = T PA := by
-    have := congrArg Matrix.conjTranspose hmul_PTA
-    rwa [conjTranspose_mul, hTPA_psd.isHermitian.eq,
-      (hT A hA).isHermitian.supportProj_isHermitian.eq] at this
-  have hTPA_PTA : PTA * T PA * PTA = T PA := by rw [hPTA_mul, hmul_PTA]
+  have hTPA_PTA : PTA * T PA * PTA = T PA :=
+    (hT A hA).isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+      hTPA_psd.isHermitian hker
   rw [← hTPA_PTA, Matrix.le_iff]
   have hconj := (Matrix.le_iff.mp hTPA_le_one).conjTranspose_mul_mul_same PTA
   rwa [(hT A hA).isHermitian.supportProj_isHermitian.eq, Matrix.mul_sub, Matrix.sub_mul,

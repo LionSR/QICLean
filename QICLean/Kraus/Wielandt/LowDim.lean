@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Algebra.Nilpotent.SubspaceThree
 public import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
 public import QICLean.Channel.Irreducible.AdjointFamily
@@ -76,16 +77,13 @@ theorem exists_nonzero_eigenvector_fin_two_of_not_isNilpotent
   · have hdet : M.det ≠ 0 := by
       intro hdet
       exact hM (isNilpotent_fin_two_of_trace_eq_zero_of_det_eq_zero htr hdet)
-    obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (Matrix.toLin' M)
-    obtain ⟨φ, hφ⟩ := hμ.exists_hasEigenvector
-    have heig : M *ᵥ φ = μ • φ := by
-      simpa [Matrix.toLin'_apply'] using hφ.apply_eq_smul
+    obtain ⟨φ, hφ0, μ, heig⟩ := Matrix.exists_mulVec_eq_smul M
     have hμ0 : μ ≠ 0 := by
       intro hzero
       subst μ
       have hker : M *ᵥ φ = 0 := by simpa using heig
-      exact hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨φ, hφ.2, hker⟩)
-    exact ⟨μ, φ, hμ0, hφ.2, heig⟩
+      exact hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨φ, hφ0, hker⟩)
+    exact ⟨μ, φ, hμ0, hφ0, heig⟩
   · exact exists_eigenvector_of_trace_ne_zero M htr
 
 /-- **Wolf's low-dimensional Kraus-span conclusion in dimension two.**

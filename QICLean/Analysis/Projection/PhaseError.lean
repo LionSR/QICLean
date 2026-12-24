@@ -23,8 +23,6 @@ polynomial PEPS manuscripts.
 * `norm_sub_exp_smul_sq` expands `‖x - e^{iθ} y‖²`.
 * `exists_isMinOn_norm_sub_exp_smul` produces a minimizing phase together with
   the minimal value `‖x‖² + ‖y‖² - 2 |⟨x, y⟩|`.
-* `iInf_norm_sub_exp_smul_sq` states the same minimal value as an infimum over
-  all phases.
 * `norm_inner_ge_mul_sub_sqrt`, `one_sub_two_mul_add_le_norm_inner`: overlaps of unit vectors close
   to a common vector.
 
@@ -92,13 +90,6 @@ theorem exists_isMinOn_norm_sub_exp_smul (x y : E) :
   have h := norm_sq_add_norm_sq_sub_le_norm_sub_exp_smul_sq x y φ
   rw [← norm_sub_exp_neg_arg_smul_sq] at h
   exact pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero |>.mp h
-
-/-- The minimum over all phases of `‖x - e^{iθ} y‖²` is `‖x‖² + ‖y‖² - 2 |⟨x, y⟩|`. -/
-theorem iInf_norm_sub_exp_smul_sq (x y : E) :
-    ⨅ θ : ℝ, ‖x - exp (θ * I) • y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 - 2 * ‖⟪x, y⟫_ℂ‖ := by
-  refine le_antisymm ?_ (le_ciInf (norm_sq_add_norm_sq_sub_le_norm_sub_exp_smul_sq x y))
-  rw [← norm_sub_exp_neg_arg_smul_sq]
-  exact ciInf_le ⟨0, by rintro _ ⟨θ, rfl⟩; positivity⟩ _
 
 end PhaseError
 

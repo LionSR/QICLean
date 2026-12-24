@@ -12,9 +12,9 @@ public import QICLean.ManyBody.Replica.EtaForms
 # The relative coherent pin in the form used by the transport estimate
 
 The transport estimate (Proposition 7.4 of the area-law paper, *A two-dimensional area law
-from a global spectral gap*, `06-transport.tex`, lines 377–434) was proved assuming
-Lemma 6.3 (`lem:relative-pin`, `05-replicas.tex`, lines 486–505) in the form
-`TensorPower.ReplicaTransport.RelativePinBound`: a Loewner bound on the band metrics for each
+from a global spectral gap*, `06-transport.tex`, lines 377–434) uses Lemma 6.3
+(`lem:relative-pin`, `05-replicas.tex`, lines 486–505) in the form
+`TensorPower.ReplicaTransport.RelativePinBoundAt`: a Loewner bound on the band metrics for each
 move of one band, with the entropy `I_θ(x:F|P)` for a move to `P` and `I_θ(x:P|F)` for a move
 to `F` (`06-transport.tex`, display `transport:move-eta`, lines 315–328). This file proves that
 proposition from `TensorPower.relativePin_regionalMovementEta`, and hence states
@@ -27,9 +27,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `Matrix.smul_vecMulVec_le_of_forall` — a rank-one Loewner bound from quadratic forms.
 * `TensorPower.ReplicaTransport.relativePinBoundAt` — Lemma 6.3 in the form
   `RelativePinBoundAt`, at the named constants.
-* `TensorPower.ReplicaTransport.relativePinBound` — Lemma 6.3 in the form `RelativePinBound`.
-* `TensorPower.ReplicaTransport.transport_of_splitSkewBound` — Proposition 7.4 assuming only
-  the split-leaf skew bound, and `transport_of_splitSkewBoundAt` at explicit constants.
+* `TensorPower.ReplicaTransport.transport_of_splitSkewBoundAt` — Proposition 7.4 assuming only
+  the split-leaf skew bound, at explicit constants.
 -/
 
 @[expose] public section
@@ -133,7 +132,7 @@ theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
           (mul_le_mul_of_nonneg_left hl2 (abs_nonneg _))
     _ = (|Real.log K| + 2 * |N|) * Real.log (↑k + 1) := by ring
 
-/-- From a quadratic-form pin to the Loewner bound of `RelativePinBound`. -/
+/-- From a quadratic-form pin to the Loewner bound of `RelativePinBoundAt`. -/
 theorem smul_coherentProj_le_of_pin {k : ℕ} {M : Matrix (Config k fun v => Fin (n v))
     (Config k fun v => Fin (n v)) ℂ} (hM : M.IsHermitian) {K N e : ℝ} (hK : 0 < K)
     {θ : (∀ v, Fin (n v)) → ℂ}
@@ -239,15 +238,6 @@ theorem relativePinBoundAt :
     rw [regionalMovementEta_eq_cmi_left h4.swap, ← logDim_eq] at this
     simpa [moveEta, Move.subsystem, Real.rpow_two] using this
 
-/-- **Lemma 6.3 in the form used by the transport estimate** (`05-replicas.tex`, display
-`replicas:relative-pin`, lines 486–505, read with the entropy `transport:move-eta` of
-`06-transport.tex`, lines 315–328): `RelativePinBound` holds. For a move to `P` the exponent
-`η_θ = S_θ(x|P) + S_θ(x|Y \ x)` of `TensorPower.relativePin_regionalMovementEta` is
-`I_θ(x:F|P)`; for a move to `F` the outer parts are exchanged; a choice making no move has
-relative metric `I`. -/
-theorem relativePinBound : RelativePinBound.{u} :=
-  ⟨_, _, _, conditionalMovementThreshold_pos, relativePinBoundAt⟩
-
 /-- **Proposition 7.4 assuming only the split-leaf skew bound, at explicit constants**
 (area-law paper, `prop:transport`, `06-transport.tex` lines 377--434): the relative coherent
 pin enters at its named constants (`relativePinBoundAt`), and the skew bound in the form
@@ -280,36 +270,5 @@ theorem transport_of_splitSkewBoundAt {cskew Csym esym : ℝ}
                 2 * E₀ + 3 / 2 * max Csym 0 * a ^ 2 * ℓ ^ max esym 0 *
                   D.energyError E (a / 2) k pre p + r k :=
   transport_of_relativePinBoundAt_of_splitSkewBoundAt relativePinBoundAt hskew
-
-/-- **Proposition 7.4, entropy and energy transport, assuming only the split-leaf skew bound**
-(area-law paper, `prop:transport`, `06-transport.tex` lines 377--434): the relative coherent
-pin is `TensorPower.ReplicaTransport.relativePinBound`. -/
-theorem transport_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ h c g, logDim n (D.move h c g).subsystem ≤ ℓ) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ β r : ℕ → ℝ, (β =O[atTop] fun k : ℕ => Real.log (k + 1)) ∧ Tendsto r atTop (𝓝 0) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
-              HasDerivAt
-                (fun q => -Real.log (Transport.filteredNormSq (D.rootPath n (a / 2) k q) pre))
-                (D.exactDerivative n (a / 2) k pre p) p ∧
-              (k : ℝ) * a * D.entropyGain n (a / 2) k pre p -
-                  Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
-                D.exactDerivative n (a / 2) k pre p ∧
-              ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-                let v := Transport.filteredVector (D.rootPath n (a / 2) k p) pre
-                (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-                  2 * E₀ + Cen * a ^ 2 * ℓ ^ een * D.energyError E (a / 2) k pre p + r k := by
-  obtain ⟨_, _, _, hc, h⟩ := hskew
-  exact ⟨_, _, _, _, _, lt_min (lt_min conditionalMovementThreshold_pos (by norm_num))
-    (lt_min hc (by norm_num)), transport_of_splitSkewBoundAt h⟩
 
 end TensorPower.ReplicaTransport

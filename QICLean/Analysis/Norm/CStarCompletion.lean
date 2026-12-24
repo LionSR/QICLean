@@ -227,7 +227,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Every square complex matrix has a unitary polar factor, including when it is
 singular. This is the polar-completion step in
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. -/
 theorem exists_unitary_polar_factor (E : Matrix n n ℂ) :
     ∃ V : Matrix.unitaryGroup n ℂ,
       E = (V : Matrix n n ℂ) * CFC.sqrt (Eᴴ * E) := by
@@ -237,7 +237,7 @@ theorem exists_unitary_polar_factor (E : Matrix n n ℂ) :
 
 /-- Equal unitary conjugations of a matrix imply that the relative unitary
 commutes with it. This is the algebraic cancellation in
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. -/
 theorem commute_of_unitary_conj_eq (V W : Matrix.unitaryGroup n ℂ) (H : Matrix n n ℂ)
     (hconj : (V : Matrix n n ℂ) * H * (V : Matrix n n ℂ)ᴴ =
       (W : Matrix n n ℂ) * H * (W : Matrix n n ℂ)ᴴ) :
@@ -276,7 +276,7 @@ theorem mul_conjTranspose_eq_of_unitary_polar_factor (E : Matrix n n ℂ)
 same unitary conjugation of the first input Gram matrix.
 
 This is the identity before the relative-polar commutation conclusion in
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. -/
 theorem unitary_polar_conj_eq_of_two_kraus
     (E F : Matrix n n ℂ) (V W : Matrix.unitaryGroup n ℂ)
     (htrace : Eᴴ * E + Fᴴ * F = 1) (hunital : E * Eᴴ + F * Fᴴ = 1)
@@ -301,7 +301,7 @@ theorem unitary_polar_conj_eq_of_two_kraus
 unitary polar factors whose relative unitary commutes with the first Gram matrix.
 
 This is the first structural reduction in
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. Simultaneous
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Lemma 1. Simultaneous
 diagonalization and the resulting circuit theorem are separate statements. -/
 theorem exists_commuting_unitary_polar_factors
     (E F : Matrix n n ℂ) (htrace : Eᴴ * E + Fᴴ * F = 1)

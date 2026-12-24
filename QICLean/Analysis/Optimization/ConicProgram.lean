@@ -460,7 +460,7 @@ private theorem ereal_iSup_eq_of_isLUB {I : Type*} [Nonempty I] (f : I → ℝ) 
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V'] in
 /-- A finite extended-real infimum of a nonempty real family is its real greatest lower bound. -/
-private theorem isGLB_of_ereal_iInf_eq {I : Type*} [Nonempty I] (f : I → ℝ) (p : ℝ)
+private theorem isGLB_of_ereal_iInf_eq {I : Type*} (f : I → ℝ) (p : ℝ)
     (hp : (⨅ i, (f i : EReal)) = (p : EReal)) : IsGLB (Set.range f) p := by
   constructor
   · rintro _ ⟨i, rfl⟩
@@ -475,7 +475,7 @@ private theorem isGLB_of_ereal_iInf_eq {I : Type*} [Nonempty I] (f : I → ℝ) 
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V'] in
 /-- A finite extended-real supremum of a nonempty real family is its real least upper bound. -/
-private theorem isLUB_of_ereal_iSup_eq {I : Type*} [Nonempty I] (f : I → ℝ) (p : ℝ)
+private theorem isLUB_of_ereal_iSup_eq {I : Type*} (f : I → ℝ) (p : ℝ)
     (hp : (⨆ i, (f i : EReal)) = (p : EReal)) : IsLUB (Set.range f) p := by
   constructor
   · rintro _ ⟨i, rfl⟩

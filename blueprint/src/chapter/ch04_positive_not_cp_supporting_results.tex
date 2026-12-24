@@ -322,7 +322,7 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
     \leanok
     \uses{def:ky_fan_norm}
     For every Hermitian $A\in\MN{D}$ and every orthogonal projection $P$ of
-    rank $k<D$, one has $\re\tr(PA)\le S_k(A)$.
+    rank $k$, one has $\re\tr(PA)\le S_k(A)$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -330,7 +330,7 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
     Conjugating $P$ by $U$ gives an orthogonal projection $Q$ of the same
     rank, and $\re\tr(PA)=\sum_iw_i\lambda_i$, where $w_i$ are the diagonal
     entries of $Q$. Each $w_i$ lies in $[0,1]$ and the weights sum to
-    $\tr(P)=k$. With the threshold $c=\lambda_{k+1}$,
+    $\tr(P)=k$. With the threshold $c=\lambda_{\min(k+1,D)}$,
     \begin{align}
         \sum_{i\le k}\lambda_i-\sum_iw_i\lambda_i
          & =\sum_{i\le k}(\lambda_i-c)(1-w_i)

@@ -35,6 +35,8 @@ These coordinate constructions support the \(D = 6\) Type I pencil slice invaria
 * `Kraus.topHalf36Lin`
 * `Kraus.horizStack3PairLin`
 * `Kraus.horizStack3PairLin_inj`
+* `Kraus.finrank_horizStack3_sup`, `Kraus.mem_horizStack3_sup_iff`
+* `Kraus.finrank_comap_horizStack3PairLin_add_le`
 * `Kraus.rank_horizStack3_pair`
 * `Kraus.rank_mul_of_isUnit`
 * `Kraus.rank_topHalf36_of_bot_eq_zero`
@@ -105,6 +107,88 @@ lemma horizStack3PairLin_inj {u v : ℂ} (huv : u ≠ 0 ∨ v ≠ 0) :
     have hj : (⟨j.val + 3 - 3, by omega⟩ : Fin 3) = j :=
       Fin.ext (show j.val + 3 - 3 = j.val by omega)
     rw [hj] at h1; exact mul_left_cancel₀ hv h1
+
+/-- The images of \(A\) in the left and of \(B\) in the right block are independent. -/
+lemma finrank_horizStack3_sup {A B : Submodule ℂ Mat3} :
+    Module.finrank ℂ (A.map (horizStack3PairLin 1 0) ⊔ B.map (horizStack3PairLin 0 1) :
+      Submodule ℂ Mat36) = Module.finrank ℂ A + Module.finrank ℂ B := by
+  have hdisj : A.map (horizStack3PairLin 1 0) ⊓ B.map (horizStack3PairLin 0 1) = ⊥ := by
+    rw [eq_bot_iff]; rintro Y ⟨⟨M₁, _, rfl⟩, ⟨M₂, _, hEq⟩⟩; rw [Submodule.mem_bot]
+    have hM₁ : M₁ = 0 := Matrix.ext fun i j ↦ by
+      have h1 := congrFun (congrFun hEq i) ⟨j.val, by omega⟩
+      simpa [horizStack3PairLin, horizStack3, j.isLt] using h1.symm
+    rw [hM₁, map_zero]
+  have h1 := finrank_map_of_inj (horizStack3PairLin 1 0)
+    (horizStack3PairLin_inj (.inl one_ne_zero)) A
+  have h2 := finrank_map_of_inj (horizStack3PairLin 0 1)
+    (horizStack3PairLin_inj (.inr one_ne_zero)) B
+  have hgr := Submodule.finrank_sup_add_finrank_inf_eq
+    (A.map (horizStack3PairLin 1 0)) (B.map (horizStack3PairLin 0 1))
+  rw [hdisj, finrank_bot, add_zero, h1, h2] at hgr; exact hgr
+
+/-- Membership of \((M_1 \mid M_2)\) in the sum of the block images of \(A\) and \(B\). -/
+lemma mem_horizStack3_sup_iff {A B : Submodule ℂ Mat3} (M₁ M₂ : Mat3) :
+    horizStack3 M₁ M₂ ∈ A.map (horizStack3PairLin 1 0) ⊔ B.map (horizStack3PairLin 0 1) ↔
+      M₁ ∈ A ∧ M₂ ∈ B := by
+  constructor
+  · intro hmem
+    rcases Submodule.mem_sup.mp hmem with ⟨_, ⟨X, hX, rfl⟩, _, ⟨Y, hY, rfl⟩, hEq⟩
+    have h1 : X = M₁ := Matrix.ext fun i j ↦ by
+      have h := congrFun (congrFun hEq i) ⟨j.val, by omega⟩
+      simpa [horizStack3PairLin, horizStack3, j.isLt] using h
+    have h2 : Y = M₂ := Matrix.ext fun i j ↦ by
+      have h := congrFun (congrFun hEq i) ⟨j.val + 3, by omega⟩
+      simpa [horizStack3PairLin, horizStack3, show ¬ (j.val + 3 < 3) by omega] using h
+    exact ⟨h1 ▸ hX, h2 ▸ hY⟩
+  · rintro ⟨h1, h2⟩
+    exact Submodule.mem_sup.mpr ⟨horizStack3PairLin 1 0 M₁, ⟨M₁, h1, rfl⟩,
+      horizStack3PairLin 0 1 M₂, ⟨M₂, h2, rfl⟩, by
+        ext i j; by_cases hj : j.val < 3 <;> simp [horizStack3PairLin, horizStack3, hj]⟩
+
+/-- **Grassmann bound for the slices of \(V_P\).** With
+\(V(u, v) = \{M : (u M \mid v M) \in V_P\}\),
+\(\dim V(1, 1) + \dim V(1, 0) + \dim V(0, 1) \le \dim V_P + \dim(V(1, 0) \cap V(0, 1))\). -/
+theorem finrank_comap_horizStack3PairLin_add_le (VP : Submodule ℂ Mat36) :
+    Module.finrank ℂ (VP.comap (horizStack3PairLin 1 1)) +
+      Module.finrank ℂ (VP.comap (horizStack3PairLin 1 0)) +
+      Module.finrank ℂ (VP.comap (horizStack3PairLin 0 1)) ≤
+    Module.finrank ℂ VP +
+      Module.finrank ℂ (VP.comap (horizStack3PairLin 1 0) ⊓
+        VP.comap (horizStack3PairLin 0 1) : Submodule ℂ Mat3) := by
+  let V₁₀ := VP.comap (horizStack3PairLin 1 0)
+  let V₀₁ := VP.comap (horizStack3PairLin 0 1)
+  let V₁₁ := VP.comap (horizStack3PairLin 1 1)
+  let W₁₀ : Submodule ℂ Mat36 := V₁₀.map (horizStack3PairLin 1 0)
+  let W₀₁ : Submodule ℂ Mat36 := V₀₁.map (horizStack3PairLin 0 1)
+  let W₁₁ : Submodule ℂ Mat36 := V₁₁.map (horizStack3PairLin 1 1)
+  have hW₁₁_dim : Module.finrank ℂ W₁₁ = Module.finrank ℂ V₁₁ :=
+    finrank_map_of_inj _ (horizStack3PairLin_inj (Or.inl one_ne_zero)) _
+  have hsup_dim : Module.finrank ℂ (W₁₀ ⊔ W₀₁ : Submodule ℂ Mat36) =
+      Module.finrank ℂ V₁₀ + Module.finrank ℂ V₀₁ := finrank_horizStack3_sup
+  have hleVP : W₁₁ ⊔ (W₁₀ ⊔ W₀₁) ≤ VP := sup_le
+    (by rintro _ ⟨M, hM, rfl⟩; exact hM)
+    (sup_le (by rintro _ ⟨M, hM, rfl⟩; exact hM) (by rintro _ ⟨M, hM, rfl⟩; exact hM))
+  have hinter_eq : W₁₁ ⊓ (W₁₀ ⊔ W₀₁) =
+      (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) := by
+    ext Y; constructor
+    · rintro ⟨⟨M, _, rfl⟩, hsup⟩
+      have hM : horizStack3 M M ∈ W₁₀ ⊔ W₀₁ := by simpa [horizStack3PairLin] using hsup
+      exact ⟨M, (mem_horizStack3_sup_iff M M).mp hM, rfl⟩
+    · rintro ⟨M, ⟨hM10, hM01⟩, rfl⟩
+      have hsum : horizStack3PairLin 1 1 M =
+          horizStack3PairLin 1 0 M + horizStack3PairLin 0 1 M := by
+        ext i j; by_cases h : j.val < 3 <;> simp [horizStack3PairLin, horizStack3, h]
+      refine ⟨⟨M, ?_, rfl⟩, Submodule.mem_sup.mpr
+        ⟨_, ⟨M, hM10, rfl⟩, _, ⟨M, hM01, rfl⟩, hsum.symm⟩⟩
+      change horizStack3PairLin 1 1 M ∈ VP; rw [hsum]; exact VP.add_mem hM10 hM01
+  have hinter_dim : Module.finrank ℂ (W₁₁ ⊓ (W₁₀ ⊔ W₀₁) : Submodule ℂ Mat36) =
+      Module.finrank ℂ (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3) := by
+    rw [hinter_eq, finrank_map_of_inj _ (horizStack3PairLin_inj (Or.inl one_ne_zero))]
+  have hgr2 := Submodule.finrank_sup_add_finrank_inf_eq W₁₁ (W₁₀ ⊔ W₀₁)
+  have hle := Submodule.finrank_mono hleVP
+  change Module.finrank ℂ V₁₁ + Module.finrank ℂ V₁₀ + Module.finrank ℂ V₀₁ ≤
+    Module.finrank ℂ VP + Module.finrank ℂ (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3)
+  omega
 
 /-- Rank preservation \(\operatorname{rank}(u M \mid v M) = \operatorname{rank}(M)\) whenever
 \((u, v) \neq (0, 0)\). -/
@@ -186,8 +270,7 @@ private lemma range_mulVecLin_eq_of_mul_eq_self_of_rank_eq {C P : Mat6}
 
 private lemma finrank_ker_of_rank_three {C : Mat6} (hC : C.rank = 3) :
     Module.finrank ℂ (LinearMap.ker C.mulVecLin) = 3 := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker C.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
+  have hrn := Matrix.rank_add_finrank_ker C
   omega
 
 /-- **Adapted Type I basis construction.** Given a rank-\(3\) orthogonal projection

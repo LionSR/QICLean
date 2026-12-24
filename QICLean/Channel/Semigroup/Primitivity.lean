@@ -6,7 +6,5 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.Primitivity.Basic
-public import QICLean.Channel.Semigroup.Primitivity.Helpers
-public import QICLean.Channel.Semigroup.Primitivity.IrreducibleAnalysis
 public import QICLean.Channel.Semigroup.Primitivity.MainTheorem
 public import QICLean.Channel.Semigroup.Primitivity.SpectralMapping

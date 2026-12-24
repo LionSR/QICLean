@@ -39,9 +39,8 @@ for \((u, v) \neq (0, 0)\):
    (`Kraus.not_typeI_nine_dim_slices_eq_four_of_dagClosed`):** combines the Grassmann inequality
    \(3 \le \dim I \le 4\) with Subcases A and B.
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the pure \(M_{3 \times 6}
-(\mathbb{C})\) Type I pencil obstruction closing \(d_- = 2\) on the \(D = 6, \dim W = 13\)
-frontier; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+The use of these results for zero-error capacities is described in
+`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
@@ -157,95 +156,6 @@ private lemma topHalf36_mul_embedTop36_right (G Z : Mat6) :
   simp only [topHalf36, botHalf36, topLeft3, Matrix.mul_apply, embedTop36, horizStack3,
     Fin.sum_univ_six, Fin.sum_univ_three]
   norm_num; simp [Matrix.one_apply]
-
-private lemma finrank_horizStack3_sup {A B : Submodule ℂ Mat3} :
-    Module.finrank ℂ (A.map (horizStack3PairLin 1 0) ⊔ B.map (horizStack3PairLin 0 1) :
-      Submodule ℂ Mat36) = Module.finrank ℂ A + Module.finrank ℂ B := by
-  have hdisj : A.map (horizStack3PairLin 1 0) ⊓ B.map (horizStack3PairLin 0 1) = ⊥ := by
-    rw [eq_bot_iff]; rintro Y ⟨⟨M₁, _, rfl⟩, ⟨M₂, _, hEq⟩⟩; rw [Submodule.mem_bot]
-    have hM₁ : M₁ = 0 := Matrix.ext fun i j ↦ by
-      have h1 := congrFun (congrFun hEq i) ⟨j.val, by omega⟩
-      simpa [horizStack3PairLin, horizStack3, j.isLt] using h1.symm
-    rw [hM₁, map_zero]
-  have h1 : Module.finrank ℂ (A.map (horizStack3PairLin 1 0)) = Module.finrank ℂ A := by
-    rw [show A.map (horizStack3PairLin 1 0) =
-          LinearMap.range ((horizStack3PairLin 1 0).domRestrict A) by ext Y; simp,
-      LinearMap.finrank_range_of_inj
-        (fun _ _ h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-  have h2 : Module.finrank ℂ (B.map (horizStack3PairLin 0 1)) = Module.finrank ℂ B := by
-    rw [show B.map (horizStack3PairLin 0 1) =
-          LinearMap.range ((horizStack3PairLin 0 1).domRestrict B) by ext Y; simp,
-      LinearMap.finrank_range_of_inj
-        (fun _ _ h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inr one_ne_zero) h))]
-  have hgr := Submodule.finrank_sup_add_finrank_inf_eq
-    (A.map (horizStack3PairLin 1 0)) (B.map (horizStack3PairLin 0 1))
-  rw [hdisj, finrank_bot, add_zero, h1, h2] at hgr; exact hgr
-
-private lemma mem_horizStack3_sup_iff {A B : Submodule ℂ Mat3} (M₁ M₂ : Mat3) :
-    horizStack3 M₁ M₂ ∈ A.map (horizStack3PairLin 1 0) ⊔ B.map (horizStack3PairLin 0 1) ↔
-      M₁ ∈ A ∧ M₂ ∈ B := by
-  constructor
-  · intro hmem
-    rcases Submodule.mem_sup.mp hmem with ⟨_, ⟨X, hX, rfl⟩, _, ⟨Y, hY, rfl⟩, hEq⟩
-    have h1 : X = M₁ := Matrix.ext fun i j ↦ by
-      have h := congrFun (congrFun hEq i) ⟨j.val, by omega⟩
-      simpa [horizStack3PairLin, horizStack3, j.isLt] using h
-    have h2 : Y = M₂ := Matrix.ext fun i j ↦ by
-      have h := congrFun (congrFun hEq i) ⟨j.val + 3, by omega⟩
-      simpa [horizStack3PairLin, horizStack3, show ¬ (j.val + 3 < 3) by omega] using h
-    exact ⟨h1 ▸ hX, h2 ▸ hY⟩
-  · rintro ⟨h1, h2⟩
-    exact Submodule.mem_sup.mpr ⟨horizStack3PairLin 1 0 M₁, ⟨M₁, h1, rfl⟩,
-      horizStack3PairLin 0 1 M₂, ⟨M₂, h2, rfl⟩, by
-        ext i j; by_cases hj : j.val < 3 <;> simp [horizStack3PairLin, horizStack3, hj]⟩
-
-private lemma finrank_typeI_grassmann_core (VP : Submodule ℂ Mat36) :
-    Module.finrank ℂ (VP.comap (horizStack3PairLin 1 1)) +
-      Module.finrank ℂ (VP.comap (horizStack3PairLin 1 0)) +
-      Module.finrank ℂ (VP.comap (horizStack3PairLin 0 1)) ≤
-    Module.finrank ℂ VP +
-      Module.finrank ℂ (VP.comap (horizStack3PairLin 1 0) ⊓
-        VP.comap (horizStack3PairLin 0 1) : Submodule ℂ Mat3) := by
-  let V₁₀ := VP.comap (horizStack3PairLin 1 0)
-  let V₀₁ := VP.comap (horizStack3PairLin 0 1)
-  let V₁₁ := VP.comap (horizStack3PairLin 1 1)
-  let W₁₀ : Submodule ℂ Mat36 := V₁₀.map (horizStack3PairLin 1 0)
-  let W₀₁ : Submodule ℂ Mat36 := V₀₁.map (horizStack3PairLin 0 1)
-  let W₁₁ : Submodule ℂ Mat36 := V₁₁.map (horizStack3PairLin 1 1)
-  have hW₁₁_dim : Module.finrank ℂ W₁₁ = Module.finrank ℂ V₁₁ := by
-    rw [show W₁₁ = LinearMap.range ((horizStack3PairLin 1 1).domRestrict V₁₁) by ext Y; simp [W₁₁],
-      LinearMap.finrank_range_of_inj
-        (fun _ _ h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-  have hsup_dim : Module.finrank ℂ (W₁₀ ⊔ W₀₁ : Submodule ℂ Mat36) =
-      Module.finrank ℂ V₁₀ + Module.finrank ℂ V₀₁ := finrank_horizStack3_sup
-  have hleVP : W₁₁ ⊔ (W₁₀ ⊔ W₀₁) ≤ VP := sup_le
-    (by rintro _ ⟨M, hM, rfl⟩; exact hM)
-    (sup_le (by rintro _ ⟨M, hM, rfl⟩; exact hM) (by rintro _ ⟨M, hM, rfl⟩; exact hM))
-  have hinter_eq : W₁₁ ⊓ (W₁₀ ⊔ W₀₁) =
-      (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) := by
-    ext Y; constructor
-    · rintro ⟨⟨M, _, rfl⟩, hsup⟩
-      have hM : horizStack3 M M ∈ W₁₀ ⊔ W₀₁ := by simpa [horizStack3PairLin] using hsup
-      exact ⟨M, (mem_horizStack3_sup_iff M M).mp hM, rfl⟩
-    · rintro ⟨M, ⟨hM10, hM01⟩, rfl⟩
-      have hsum : horizStack3PairLin 1 1 M =
-          horizStack3PairLin 1 0 M + horizStack3PairLin 0 1 M := by
-        ext i j; by_cases h : j.val < 3 <;> simp [horizStack3PairLin, horizStack3, h]
-      refine ⟨⟨M, ?_, rfl⟩, Submodule.mem_sup.mpr
-        ⟨_, ⟨M, hM10, rfl⟩, _, ⟨M, hM01, rfl⟩, hsum.symm⟩⟩
-      change horizStack3PairLin 1 1 M ∈ VP; rw [hsum]; exact VP.add_mem hM10 hM01
-  have hinter_dim : Module.finrank ℂ (W₁₁ ⊓ (W₁₀ ⊔ W₀₁) : Submodule ℂ Mat36) =
-      Module.finrank ℂ (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3) := by
-    rw [hinter_eq,
-      show (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3).map (horizStack3PairLin 1 1) =
-        LinearMap.range ((horizStack3PairLin 1 1).domRestrict (V₁₀ ⊓ V₀₁)) by ext Y; simp,
-      LinearMap.finrank_range_of_inj
-        (fun _ _ h ↦ Subtype.ext (horizStack3PairLin_inj (Or.inl one_ne_zero) h))]
-  have hgr2 := Submodule.finrank_sup_add_finrank_inf_eq W₁₁ (W₁₀ ⊔ W₀₁)
-  have hle := Submodule.finrank_mono hleVP
-  change Module.finrank ℂ V₁₁ + Module.finrank ℂ V₁₀ + Module.finrank ℂ V₀₁ ≤
-    Module.finrank ℂ VP + Module.finrank ℂ (V₁₀ ⊓ V₀₁ : Submodule ℂ Mat3)
-  omega
 
 /-! ### Subcase A: \(\dim(V(1, 0) \cap V(0, 1)) = 3\) -/
 
@@ -587,10 +497,7 @@ theorem not_typeI_nine_dim_slices_eq_four_of_inter_eq_four_dagClosed
     simpa only [← Matrix.mul_assoc, Matrix.mul_nonsing_inv G₁₁ hGdet, Matrix.one_mul] using hmul
   let Vhat : Submodule ℂ Mat36 := VP.map mulGinv
   have hVhat_dim : Module.finrank ℂ Vhat = 9 := by
-    have hinj : Function.Injective (mulGinv.domRestrict VP) :=
-      hmulGinv_inj.comp Subtype.val_injective
-    rw [show Vhat = VP.map mulGinv from rfl, ← LinearMap.range_domRestrict,
-      LinearMap.finrank_range_of_inj hinj, hVP_dim]
+    rw [show Vhat = VP.map mulGinv from rfl, finrank_map_of_inj _ hmulGinv_inj, hVP_dim]
   have hVhat_no1 : ∀ Y ∈ Vhat, Y ≠ 0 → 2 ≤ Y.rank := by
     rintro _ ⟨Y, hYVP, rfl⟩ hne
     have hYne : Y ≠ 0 := fun h0 ↦ hne (by simp [mulGinv, h0])
@@ -664,11 +571,8 @@ theorem not_typeI_nine_dim_slices_eq_four_of_inter_eq_four_dagClosed
   have hIhat_01 : Vhat.comap (horizStack3PairLin 0 1) = Ihat := by
     rw [hslice_map 0 1, ← hV₁₀_eq_V₀₁, ← hslice_map 1 0]
   have hIhat_dim : Module.finrank ℂ Ihat = 4 := by
-    have hinj : Function.Injective
-        ((LinearMap.mulLeft ℂ G₁₁⁻¹).domRestrict (VP.comap (horizStack3PairLin 1 0))) :=
-      hmul3_inj.comp Subtype.val_injective
     rw [show Ihat = Vhat.comap (horizStack3PairLin 1 0) from rfl, hslice_map 1 0,
-      ← LinearMap.range_domRestrict, LinearMap.finrank_range_of_inj hinj, hV₁₀_dim]
+      finrank_map_of_inj _ hmul3_inj, hV₁₀_dim]
   exact not_typeI_common_slice_in_normalized_coordinates hWtilde_dag hVhat_top htop_Vhat
     hbot_Vhat hVhat_dim hVhat_no1 rfl hIhat_01 hIhat_dim
 
@@ -691,7 +595,7 @@ theorem not_typeI_nine_dim_slices_eq_four_of_dagClosed
     (hVP_no1 : ∀ Y ∈ VP, Y ≠ 0 → 2 ≤ Y.rank)
     (hslice4 : ∀ u v : ℂ, u ≠ 0 ∨ v ≠ 0 →
       Module.finrank ℂ (VP.comap (horizStack3PairLin u v)) = 4) : False := by
-  have hgrass := finrank_typeI_grassmann_core VP
+  have hgrass := finrank_comap_horizStack3PairLin_add_le VP
   have hV₁₀ := hslice4 1 0 (Or.inl one_ne_zero)
   have hV₀₁ := hslice4 0 1 (Or.inr one_ne_zero)
   have hV₁₁ := hslice4 1 1 (Or.inl one_ne_zero)

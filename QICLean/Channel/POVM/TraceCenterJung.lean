@@ -47,11 +47,6 @@ private theorem traceNorm_readout_sub_diagonal_eq_l1 {P : Mat d} (hP : P ∈ den
   change traceNorm (diagonal (fun i ↦ ((E.probabilities P i : ℂ) - (p i : ℂ)))) = _
   simp only [← Complex.ofReal_sub, traceNorm_diagonal_ofReal, ProbabilitySimplex.l1Distance]
 
-private theorem diagonal_mem_density {p : Fin n → ℝ} (hp : p ∈ probabilitySimplex _) :
-    diagonal (fun i ↦ (p i : ℂ)) ∈ densityMatrices n := by
-  refine ⟨PosSemidef.diagonal fun i ↦ Complex.nonneg_iff.mpr ⟨hp.1 i, rfl⟩, ?_⟩
-  rw [trace_diagonal, ← Complex.ofReal_sum, hp.2, Complex.ofReal_one]
-
 /-- Every bound on the pairwise output diameter gives a diagonal density
 center with error at most (1-1/n) times that bound. -/
 theorem exists_diagonal_density_center_of_diameter [Nonempty (Fin n)]
@@ -73,7 +68,7 @@ theorem exists_diagonal_density_center_of_diameter [Nonempty (Fin n)]
       diagonal (fun i ↦ ((E.ops i * Q).trace.re : ℂ))) ≤ D
     rw [← E.effectReadoutMap_apply_density hQ]
     exact hdiam P hP Q hQ)
-  refine ⟨p, diagonal_mem_density hp, fun P hP ↦ ?_⟩
+  refine ⟨p, diagonal_ofReal_mem_densityMatrices hp.1 hp.2, fun P hP ↦ ?_⟩
   have hh := hclose (E.probabilities P) ⟨P, hP, rfl⟩
   rw [E.traceNorm_readout_sub_diagonal_eq_l1 hP]
   rw [ProbabilitySimplex.l1Distance_comm]

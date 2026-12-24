@@ -29,21 +29,19 @@ open scoped Matrix Kronecker ComplexOrder
 
 namespace ChoiJamiolkowski
 
-open ChoiRectangular (choiMatrix choiMatrix_apply)
+open ChoiRectangular (choiMatrix choiMatrix_apply_single)
 
 /-- The normalized Choi matrix of a trace-factorized map is the tensor product
 of its output matrix and the transpose of its input matrix, divided by the
 matrix dimension. No positivity hypothesis is needed. -/
-theorem choiMatrix_eq_kronecker_of_eq_trace_smul {D : ℕ} [NeZero D]
+theorem choiMatrix_eq_kronecker_of_eq_trace_smul {D : ℕ}
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (L R : Matrix (Fin D) (Fin D) ℂ)
     (hT : ∀ X, T X = Matrix.trace (L * X) • R) :
     choiMatrix T = (D : ℂ)⁻¹ • (R ⊗ₖ Lᵀ) := by
   ext ⟨i, j⟩ ⟨k, l⟩
-  rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (NeZero.pos D), hT]
-  simp [Matrix.trace_mul_single, Matrix.kroneckerMap_apply, mul_comm, mul_left_comm,
-    mul_assoc]
+  rw [choiMatrix_apply_single, hT]
+  simp [Matrix.trace_mul_single, Matrix.kroneckerMap_apply, mul_comm, mul_assoc]
 
 /-- Positive-definite trace factors give a positive-definite Choi matrix. -/
 theorem choiMatrix_posDef_of_eq_trace_smul {D : ℕ} [NeZero D]

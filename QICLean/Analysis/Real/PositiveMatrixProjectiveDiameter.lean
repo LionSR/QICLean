@@ -389,7 +389,7 @@ theorem projectiveEDist_cols_le_diameter [Fintype ι] [Nonempty ι]
 bounded by `log R` exactly when every entry cross ratio is at most `R`.
 The diameter-to-entry implication tests two standard basis vectors via the boundary
 diameter theorem, not by treating them as interior points. -/
-theorem projectiveDiameter_mulVecLin_le_log_iff [Fintype ι] [Nonempty ι] [Nonempty κ]
+theorem projectiveDiameter_mulVecLin_le_log_iff [Fintype ι]
     (A : Matrix ι κ ℝ) (hA : ∀ i k, 0 < A i k) {R : ℝ} (hR : 1 ≤ R) :
     Orth[κ].projectiveDiameter Orth[ι] A.mulVecLin ≤ ENNReal.ofReal (Real.log R) ↔
       ∀ i j k l, A i k * A j l ≤ R * (A j k * A i l) :=

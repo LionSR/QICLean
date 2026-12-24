@@ -215,8 +215,7 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     \label{thm:qft_cost}
     \lean{QuantumCircuit.Qudit.isUnbranched_qft, QuantumCircuit.Qudit.forall_isUnitary_qft,
         QuantumCircuit.Qudit.gateCount_qftCore, QuantumCircuit.Qudit.gateCount_qft,
-        QuantumCircuit.Qudit.depth_qft_le, QuantumCircuit.Qubit.gateCount_qft,
-        QuantumCircuit.Qubit.depth_qft_le}
+        QuantumCircuit.Qudit.depth_qft_le}
     \leanok
     \uses{def:qft_circuit, def:circuits_costs, def:circuits_local}
     The Fourier circuit is unbranched and locally unitary. Without the swaps it uses
@@ -241,8 +240,7 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
         QuantumCircuit.Qudit.listLayer, QuantumCircuit.Qudit.timeLayer,
         QuantumCircuit.Qudit.swapLayer, QuantumCircuit.Qudit.parLayers,
         QuantumCircuit.Qudit.qftPar, QuantumCircuit.Qudit.isGateOrder_parCells,
-        QuantumCircuit.Qudit.parCells_nodup, QuantumCircuit.Qudit.toFinset_parCells,
-        QuantumCircuit.Qubit.qftPar}
+        QuantumCircuit.Qudit.parCells_nodup, QuantumCircuit.Qudit.toFinset_parCells}
     \leanok
     \uses{def:qft_order, def:circuits_of_cells}
     Place the Fourier gate on the qudit $i$ at time $2i$ and the controlled phase of
@@ -258,8 +256,7 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     \label{thm:qft_parallel}
     \lean{QuantumCircuit.Qudit.kraus_qftPar, QuantumCircuit.Qudit.depth_qftPar_le,
         QuantumCircuit.Qudit.gateCount_qftPar, QuantumCircuit.Qudit.forall_isUnitary_qftPar,
-        QuantumCircuit.Qudit.isUnbranched_qftPar, QuantumCircuit.Qubit.kraus_qftPar,
-        QuantumCircuit.Qubit.depth_qftPar_le, QuantumCircuit.Qubit.gateCount_qftPar}
+        QuantumCircuit.Qudit.isUnbranched_qftPar}
     \leanok
     \uses{def:qft_parallel, def:circuits_costs, def:circuits_local}
     The Kraus operator of the scheduled circuit is the Fourier matrix $F$. It is

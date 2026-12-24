@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.FunctionalCalculus.SimultaneousCongruence
 public import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
 public import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 
@@ -40,10 +41,10 @@ all-shot and regularized zero-error closure:
    identical Kraus rank, confusability-span dimension, complement dimension, and \(k\)-shot
    zero-error transmission for every \(k \in \mathbb{N}\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** this module closes \(D = 6\) completely
-whenever \(S_1(K^{[n]})\) contains a nonzero matrix of rank at most \(2\) and establishes that
-the trace-preservation hypothesis carries no obstruction for positivity-improving zero-error
-capacity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
@@ -52,7 +53,7 @@ capacity; see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
   `Kraus.finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt`,
   `Kraus.finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt`.
 * `Kraus.not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two` (and `_pow`).
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two`.
 * `Kraus.exists_isTracePreserving_same_zeroError_of_isPositivityImproving`.
 
 ## References
@@ -152,6 +153,23 @@ theorem three_le_rank_of_mem_confusabilitySpan_of_fullRank_twoShot {ι : Type*} 
   rw [Matrix.rank_transpose, hrank] at h3
   exact h3
 
+/-- **Duality count for compressions.** For Hermitian \(Q \in M_D(\mathbb{C})\) and
+\(W = S(K)^\perp\),
+\(\dim_{\mathbb{C}}(Q W Q) + \dim_{\mathbb{C}}(S(K) \cap Q M_D(\mathbb{C}) Q) =
+\operatorname{rank}(Q)^2\). -/
+theorem finrank_projCompress_add_finrank_confusabilitySpan_inf {ι : Type*} (K : ι → Mat)
+    {Q : Mat} (hQh : Qᴴ = Q) :
+    Module.finrank ℂ (((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)).map
+        (rectTwoSidedMul Q Q)) +
+      Module.finrank ℂ (confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q) :
+        Submodule ℂ Mat) = Q.rank ^ 2 := by
+  have hsum := finrank_map_add_finrank_inf_range_eq
+    ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) Q Q
+  dsimp only at hsum
+  rwa [hQh, LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
+    traceBilinForm_isRefl (confusabilitySpan K), mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q,
+    ← sq] at hsum
+
 /-- **Dual compression lower bound on \(Q W Q\).** If every nonzero matrix in \(S(K)\) has rank
 strictly exceeding \(s\) and \(Q \in M_D(\mathbb{C})\) is Hermitian, then
 \(\operatorname{rank}(Q)^2 \le \dim_{\mathbb{C}}(Q W Q) + (\operatorname{rank}(Q) - s)_+^2\),
@@ -163,21 +181,15 @@ theorem finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt {ι : Type*} 
     Q.rank ^ 2 ≤
       Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + (Q.rank - s) ^ 2 := by
   intro W
-  have hsum := finrank_map_add_finrank_inf_range_eq W Q Q
-  dsimp only at hsum
-  have horthW : (Matrix.traceBilinForm (Fin D)).orthogonal W = confusabilitySpan K :=
-    LinearMap.BilinForm.orthogonal_orthogonal Matrix.traceBilinForm_nondegenerate
-      traceBilinForm_isRefl (confusabilitySpan K)
-  have hmul_eq : (LinearMap.mulLeft ℂ Q).comp (LinearMap.mulRight ℂ Q) =
-      rectTwoSidedMul Q Q := mulLeft_comp_mulRight_eq_rectTwoSidedMul Q Q
-  rw [hQh, horthW, hmul_eq] at hsum
+  have hsum := finrank_projCompress_add_finrank_confusabilitySpan_inf K hQh
+  change Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + _ = _ at hsum
   have hle : Module.finrank ℂ
       (confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul Q Q) : Submodule ℂ Mat) ≤
       (Q.rank - s) ^ 2 := by
     rw [sq]
     exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := Q) (B := Q) (t := s)
       inf_le_right fun A hA hne ↦ hS A hA.1 hne
-  rw [sq]; omega
+  omega
 
 /-- **Master inverted compression filtration inequality.** If every nonzero matrix in \(S(K)\) has
 rank strictly exceeding \(s\) and \(P \in M_D(\mathbb{C})\) is the orthogonal projection onto
@@ -194,39 +206,10 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
       2 * Module.finrank ℂ (W.map (LinearMap.mulLeft ℂ B)) +
         Module.finrank ℂ (projSupportedSubmodule W P) + (B.rank - s) ^ 2 := by
   intro W
+  obtain ⟨hQrank, -, hsum, hKB⟩ := finrank_eq_projCompress_filtration (W := W)
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hPh hPidem hPrange
   set Q : Mat := 1 - P
   have hQh : Qᴴ = Q := by simp [Q, hPh]
-  have hQrank : Q.rank = B.rank := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin] at hrn
-    have hPrank : P.rank = Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
-      rw [← Matrix.finrank_range_mulVecLin, hPrange]
-    have h1 := rank_one_sub_idem hPidem
-    rw [Matrix.finrank_range_mulVecLin] at hrn
-    change Q.rank = D - P.rank at h1; omega
-  have hBP : B * P = 0 := by
-    ext i j
-    have hcol : P.col j ∈ LinearMap.ker B.mulVecLin := hPrange ▸ ⟨Pi.single j 1, by ext a; simp⟩
-    have h2 : (B * P) i j = (B *ᵥ P.col j) i := by
-      rw [← Matrix.mulVec_single_one P j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-    rw [h2, show B *ᵥ P.col j = 0 from hcol]; rfl
-  have hBQ : B * Q = B := by simp [Q, Matrix.mul_sub, hBP]
-  have hQB_iff : ∀ Z : Mat, Q * Z = 0 ↔ B * Z = 0 := fun Z ↦ by
-    constructor
-    · intro hQZ; rw [← hBQ, Matrix.mul_assoc, hQZ, Matrix.mul_zero]
-    · intro hBZ
-      have hPZ : P * Z = Z := by
-        ext i j
-        have hcol : Z.col j ∈ LinearMap.range P.mulVecLin := by
-          rw [hPrange]; change B *ᵥ Z.col j = 0
-          rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, hBZ, Matrix.zero_mulVec]
-        obtain ⟨v, hv⟩ := hcol
-        have hfix : P *ᵥ Z.col j = Z.col j := by
-          rw [← hv, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hPidem]
-        have h2 : (P * Z) i j = (P *ᵥ Z.col j) i := by
-          rw [← Matrix.mulVec_single_one Z j, Matrix.mulVec_mulVec, Matrix.mulVec_single_one]; rfl
-        rw [h2, congrFun hfix i]; rfl
-      simp [Q, Matrix.sub_mul, hPZ]
   let fB : W →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ B).domRestrict W
   have hrnB := LinearMap.finrank_range_add_finrank_ker fB
   have hranB : LinearMap.range fB = W.map (LinearMap.mulLeft ℂ B) := by ext M; simp [fB]
@@ -238,69 +221,11 @@ theorem finrank_orthogonal_confusabilitySpan_le_of_confusabilitySpan_rank_gt {ι
       fun ⟨hZW, hBZ⟩ ↦ ⟨⟨Z, hZW⟩, hBZ, rfl⟩⟩
   have hkerB_fin : Module.finrank ℂ (LinearMap.ker fB) = Module.finrank ℂ KB := by
     rw [← Submodule.finrank_map_subtype_eq W (LinearMap.ker fB), hkerB]
-  let f₁ : W →ₗ[ℂ] Mat := (rectTwoSidedMul Q Q).domRestrict W
-  have hrn₁ := LinearMap.finrank_range_add_finrank_ker f₁
-  have hran₁ : LinearMap.range f₁ = W.map (rectTwoSidedMul Q Q) := by ext M; simp [f₁]
-  let W₀ : Submodule ℂ Mat := (LinearMap.ker f₁).map W.subtype
-  have hW₀_fin : Module.finrank ℂ W₀ = Module.finrank ℂ (LinearMap.ker f₁) :=
-    Submodule.finrank_map_subtype_eq W (LinearMap.ker f₁)
-  have hW₀_mem : ∀ Z, Z ∈ W₀ ↔ Z ∈ W ∧ Q * Z * Q = 0 := fun Z ↦ by
-    simp only [W₀, Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-      Submodule.coe_subtype, f₁, rectTwoSidedMul, LinearMap.coe_mk, AddHom.coe_mk]
-    exact ⟨by rintro ⟨⟨Z, hZW⟩, hQZQ, rfl⟩; exact ⟨hZW, hQZQ⟩,
-      fun ⟨hZW, hQZQ⟩ ↦ ⟨⟨Z, hZW⟩, hQZQ, rfl⟩⟩
-  let f₂ : W₀ →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Q).domRestrict W₀
-  let U' : Submodule ℂ Mat := W₀.map (LinearMap.mulLeft ℂ Q)
-  have hrn₂ := LinearMap.finrank_range_add_finrank_ker f₂
-  have hran₂ : LinearMap.range f₂ = U' := by ext M; simp [f₂, U']
-  have hker₂ : (LinearMap.ker f₂).map W₀.subtype = KB := by
-    ext Z; simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.domRestrict_apply,
-      Submodule.coe_subtype, f₂, LinearMap.mulLeft_apply, KB, Submodule.mem_inf]
-    constructor
-    · rintro ⟨⟨Z, hZ₀⟩, hQZ, rfl⟩; exact ⟨((hW₀_mem Z).mp hZ₀).1, (hQB_iff Z).mp hQZ⟩
-    · rintro ⟨hZW, hBZ⟩
-      have hQZ : Q * Z = 0 := (hQB_iff Z).mpr hBZ
-      exact ⟨⟨Z, (hW₀_mem Z).mpr ⟨hZW, by rw [hQZ, Matrix.zero_mul]⟩⟩, hQZ, rfl⟩
-  have hker₂_fin : Module.finrank ℂ (LinearMap.ker f₂) = Module.finrank ℂ KB := by
-    rw [← Submodule.finrank_map_subtype_eq W₀ (LinearMap.ker f₂), hker₂]
-  let KBadj : Submodule ℂ Mat :=
-    { carrier := {Z | Z ∈ W ∧ Z * Bᴴ = 0}
-      add_mem' := fun h1 h2 ↦ ⟨W.add_mem h1.1 h2.1, by rw [Matrix.add_mul, h1.2, h2.2, add_zero]⟩
-      zero_mem' := ⟨W.zero_mem, by simp⟩
-      smul_mem' := fun c _ hZ ↦ ⟨W.smul_mem c hZ.1, by rw [Matrix.smul_mul, hZ.2, smul_zero]⟩ }
-  have hKBadj_fin : Module.finrank ℂ KBadj = Module.finrank ℂ KB :=
-    finrank_eq_of_conjTranspose_iff
-      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        rw [← Matrix.conjTranspose_mul, show B * M = 0 from hM.2, Matrix.conjTranspose_zero]⟩)
-      (fun M hM ↦ ⟨conjTranspose_mem_orthogonal_confusabilitySpan K hM.1, by
-        change B * Mᴴ = 0
-        simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hM.2⟩)
-  have hZP : ∀ Z ∈ KBadj, Z * P = Z := fun Z hZ ↦ by
-    have hBZh : B * Zᴴ = 0 := by
-      simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hZ.2
-    have hQZh : Q * Zᴴ = 0 := (hQB_iff Zᴴ).mpr hBZh
-    have hPZh : P * Zᴴ = Zᴴ := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZh)).symm
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hPh] using
-      congrArg Matrix.conjTranspose hPZh
-  let gQ : KBadj →ₗ[ℂ] Mat := (LinearMap.mulLeft ℂ Q).domRestrict KBadj
-  have hrngQ := LinearMap.finrank_range_add_finrank_ker gQ
-  have hgQ_ran : Module.finrank ℂ (LinearMap.range gQ) ≤ Module.finrank ℂ U' := by
-    refine Submodule.finrank_mono ?_
-    rintro _ ⟨⟨Z, hZ⟩, rfl⟩
-    have hZQ : Z * Q = 0 := by simp [Q, Matrix.mul_sub, hZP Z hZ]
-    exact ⟨Z, (hW₀_mem Z).mpr ⟨hZ.1, by rw [Matrix.mul_assoc, hZQ, Matrix.mul_zero]⟩, rfl⟩
-  have hgQ_ker :
-      Module.finrank ℂ (LinearMap.ker gQ) ≤ Module.finrank ℂ (projSupportedSubmodule W P) := by
-    rw [← Submodule.finrank_map_subtype_eq KBadj (LinearMap.ker gQ)]
-    refine Submodule.finrank_mono ?_
-    rintro _ ⟨⟨Z, hZ⟩, hQZ, rfl⟩
-    have hQZ' : Q * Z = 0 := hQZ
-    have hPZ : P * Z = Z := (sub_eq_zero.mp (by simpa [Q, Matrix.sub_mul] using hQZ')).symm
-    exact ⟨hZ.1, hPZ, hZP Z hZ⟩
   have hdual := finrank_range_projCompress_ge_of_confusabilitySpan_rank_gt K hS hQh
   change Q.rank ^ 2 ≤ Module.finrank ℂ (W.map (rectTwoSidedMul Q Q)) + (Q.rank - s) ^ 2 at hdual
   rw [hQrank] at hdual
-  rw [hranB] at hrnB; rw [hran₁] at hrn₁; rw [hran₂] at hrn₂
+  rw [hranB] at hrnB
+  simp only [KB] at hkerB_fin
   omega
 
 /-! ### Theorem B3: Complete \(D = 6\) rank-\(\le 2\) Kraus closure (all \(r\), no TP) -/
@@ -336,9 +261,7 @@ theorem not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two {ι : Type*} [F
         obtain ⟨P, hPh, hPidem, hPrank, hPrange⟩ :=
           exists_orthProj_onto_submodule (LinearMap.ker A.mulVecLin)
         have hP4 : P.rank = 4 := by
-          have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-          rw [Module.finrank_pi, Fintype.card_fin] at hrn
-          rw [Matrix.finrank_range_mulVecLin] at hrn
+          have hrn := Matrix.rank_add_finrank_ker A
           omega
         have hWP3 := finrank_projSupportedSubmodule_le_three_of_eq_six_of_rank_eq_four K hPI hP4
         set W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
@@ -371,104 +294,45 @@ theorem not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_eq_six_of_exists_rank_le_two K hPI hA hAne hA2 k hbit
 
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two`. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_eq_six_of_exists_rank_le_two
-    {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin 6) (Fin 6) ℂ) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    {A : Matrix (Fin 6) (Fin 6) ℂ} (hA : A ∈ wordSpan (block K n) 1) (hAne : A ≠ 0)
-    (hA2 : A.rank ≤ 2) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_eq_six_of_exists_rank_le_two
-    (block K n) hPI hA hAne hA2
-
 /-! ### Engine E: Gauge equivalence to trace preservation -/
 
-private theorem exists_hermitian_whitener (G : Mat) (hGpos : G.PosDef) :
-    ∃ R S : Mat, Rᴴ = R ∧ Sᴴ = S ∧ R * S = 1 ∧ S * R = 1 ∧ Rᴴ * G * R = 1 := by
-  have hGh := hGpos.isHermitian
-  let U : Matrix.unitaryGroup (Fin D) ℂ := hGh.eigenvectorUnitary
-  let Um : Mat := U
-  have hU_mul : Um * Umᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
-  have hUh_mul : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
-  have hGspec : G = Um * Matrix.diagonal (RCLike.ofReal ∘ hGh.eigenvalues) * Umᴴ := by
-    simpa only [Um, U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
-      hGh.spectral_theorem
-  have heig_pos : ∀ j : Fin D, 0 < hGh.eigenvalues j := hGpos.eigenvalues_pos
-  let dR : Fin D → ℂ := fun j ↦ ((Real.sqrt (hGh.eigenvalues j))⁻¹ : ℝ)
-  let dS : Fin D → ℂ := fun j ↦ (Real.sqrt (hGh.eigenvalues j) : ℝ)
-  let R : Mat := Um * Matrix.diagonal dR * Umᴴ
-  let S : Mat := Um * Matrix.diagonal dS * Umᴴ
-  have hRh : Rᴴ = R := by
-    simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    rw [show star dR = dR from funext fun j ↦ by simp [dR]]
-  have hSh : Sᴴ = S := by
-    simp only [S, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    rw [show star dS = dS from funext fun j ↦ by simp [dS]]
-  have hRS : R * S = 1 := by
-    have hdiag : Matrix.diagonal dR * Matrix.diagonal dS = 1 := by
-      rw [Matrix.diagonal_mul_diagonal]
-      ext i j; by_cases hij : i = j
-      · subst hij
-        have hne : (Real.sqrt (hGh.eigenvalues i) : ℂ) ≠ 0 := by
-          exact_mod_cast (Real.sqrt_pos.mpr (heig_pos i)).ne'
-        simp [dR, dS, inv_mul_cancel₀ hne]
-      · simp [hij]
-    calc R * S
-        = Um * (Matrix.diagonal dR * ((Umᴴ * Um) * Matrix.diagonal dS)) * Umᴴ := by
-            simp only [R, S, Matrix.mul_assoc]
-      _ = Um * (Matrix.diagonal dR * Matrix.diagonal dS) * Umᴴ := by rw [hUh_mul, Matrix.one_mul]
-      _ = 1 := by rw [hdiag, Matrix.mul_one, hU_mul]
-  have hSR : S * R = 1 := by
-    have hdiag : Matrix.diagonal dS * Matrix.diagonal dR = 1 := by
-      rw [Matrix.diagonal_mul_diagonal]
-      ext i j; by_cases hij : i = j
-      · subst hij
-        have hne : (Real.sqrt (hGh.eigenvalues i) : ℂ) ≠ 0 := by
-          exact_mod_cast (Real.sqrt_pos.mpr (heig_pos i)).ne'
-        simp [dR, dS, mul_inv_cancel₀ hne]
-      · simp [hij]
-    calc S * R
-        = Um * (Matrix.diagonal dS * ((Umᴴ * Um) * Matrix.diagonal dR)) * Umᴴ := by
-            simp only [R, S, Matrix.mul_assoc]
-      _ = Um * (Matrix.diagonal dS * Matrix.diagonal dR) * Umᴴ := by rw [hUh_mul, Matrix.one_mul]
-      _ = 1 := by rw [hdiag, Matrix.mul_one, hU_mul]
-  have hRGR : Rᴴ * G * R = 1 := by
-    have hdiag : Matrix.diagonal dR * Matrix.diagonal (RCLike.ofReal ∘ hGh.eigenvalues) *
-        Matrix.diagonal dR = 1 := by
-      rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-      ext i j; by_cases hij : i = j
-      · subst hij
-        have hpos := heig_pos i
-        have hsq : Real.sqrt (hGh.eigenvalues i) * Real.sqrt (hGh.eigenvalues i) =
-            hGh.eigenvalues i := Real.mul_self_sqrt hpos.le
-        have hne : (Real.sqrt (hGh.eigenvalues i) : ℂ) ≠ 0 := by
-          exact_mod_cast (Real.sqrt_pos.mpr hpos).ne'
-        have hsqC : (Real.sqrt (hGh.eigenvalues i) : ℂ) * (Real.sqrt (hGh.eigenvalues i) : ℂ) =
-            (hGh.eigenvalues i : ℂ) := by exact_mod_cast hsq
-        simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq, dR, Function.comp_apply,
-          Complex.coe_algebraMap, Complex.ofReal_inv]
-        calc (Real.sqrt (hGh.eigenvalues i) : ℂ)⁻¹ * (hGh.eigenvalues i : ℂ) *
-              (Real.sqrt (hGh.eigenvalues i) : ℂ)⁻¹
-            = (Real.sqrt (hGh.eigenvalues i) : ℂ)⁻¹ *
-                ((Real.sqrt (hGh.eigenvalues i) : ℂ) * (Real.sqrt (hGh.eigenvalues i) : ℂ)) *
-                (Real.sqrt (hGh.eigenvalues i) : ℂ)⁻¹ := by rw [hsqC]
-          _ = 1 := by field_simp [hne]
-      · simp [hij]
-    rw [hRh]
-    calc R * G * R
-        = Um * (Matrix.diagonal dR * ((Umᴴ * Um) *
-            Matrix.diagonal (RCLike.ofReal ∘ hGh.eigenvalues) *
-            ((Umᴴ * Um) * Matrix.diagonal dR))) * Umᴴ := by
-            conv_lhs => rw [hGspec]
-            simp only [R, Matrix.mul_assoc]
-      _ = Um * (Matrix.diagonal dR * Matrix.diagonal (RCLike.ofReal ∘ hGh.eigenvalues) *
-            Matrix.diagonal dR) * Umᴴ := by
-            simp only [hUh_mul, Matrix.one_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hdiag, Matrix.mul_one, hU_mul]
-  exact ⟨R, S, hRh, hSh, hRS, hSR, hRGR⟩
+/-- Right multiplication of a Kraus family by one matrix does not increase the Kraus rank or the
+dimension of the confusability span. -/
+private theorem finrank_spans_mul_right_le {ι : Type*} (K : ι → Mat) (R : Mat) :
+    krausRank (fun i ↦ K i * R) ≤ krausRank K ∧
+      Module.finrank ℂ (confusabilitySpan fun i ↦ K i * R) ≤
+        Module.finrank ℂ (confusabilitySpan K) := by
+  constructor
+  · have hmap : wordSpan (fun i ↦ K i * R) 1 = (wordSpan K 1).map (LinearMap.mulRight ℂ R) := by
+      rw [wordSpan_one, wordSpan_one, Submodule.map_span, ← Set.range_comp]
+      rfl
+    rw [krausRank, hmap]
+    exact Submodule.finrank_map_le _ _
+  · have hmap : confusabilitySpan (fun i ↦ K i * R) =
+        (confusabilitySpan K).map (rectTwoSidedMul Rᴴ R) := by
+      rw [confusabilitySpan, confusabilitySpan, Submodule.map_span, ← Set.range_comp]
+      congr 2; ext1 p
+      change (K p.1 * R)ᴴ * (K p.2 * R) = Rᴴ * ((K p.1)ᴴ * K p.2) * R
+      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    rw [hmap]
+    exact Submodule.finrank_map_le _ _
+
+/-- A `k`-shot zero-error pair of the family `K i * R` with `R` left-invertible gives one of `K`:
+apply the `k`-th tensor power of `R` to both vectors. -/
+private theorem hasKShotZeroErrorBit_of_mul_right {ι : Type*} [Fintype ι] (K : ι → Mat)
+    {R S : Mat} (hSR : S * R = 1) {k : ℕ}
+    (h : HasKShotZeroErrorBit k (mapLM fun i ↦ K i * R)) : HasKShotZeroErrorBit k (mapLM K) := by
+  rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow] at h ⊢
+  obtain ⟨φ, ψ, hφ, hψ, horth⟩ := h
+  have hinj : ∀ v, v ≠ 0 → (tensorPowMatrix fun _ : Fin k ↦ R) *ᵥ v ≠ 0 := fun v hv h0 ↦ hv (by
+    simpa [Matrix.mulVec_mulVec, tensorPowMatrix_mul, hSR, tensorPowMatrix_one] using
+      congrArg ((tensorPowMatrix fun _ : Fin k ↦ S) *ᵥ ·) h0)
+  refine ⟨_, _, hinj φ hφ, hinj ψ hψ, fun N hN ↦ ?_⟩
+  have h := horth (fun j ↦ Rᴴ * N j * R)
+    fun j ↦ conjTranspose_mul_mul_mem_confusabilitySpan K R (hN j)
+  rwa [← tensorPowMatrix_mul, ← tensorPowMatrix_mul, ← tensorPowMatrix_conjTranspose,
+    Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+    ← Matrix.star_mulVec] at h
 
 /-- **Gauge equivalence to trace preservation for positivity-improving Kraus families.**
 For any positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\), the Gram operator
@@ -486,167 +350,43 @@ theorem exists_isTracePreserving_same_zeroError_of_isPositivityImproving {ι : T
       Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K')) =
         Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) ∧
       (∀ k : ℕ, HasKShotZeroErrorBit k (mapLM K') ↔ HasKShotZeroErrorBit k (mapLM K)) := by
-  let G : Mat := ∑ i : ι, (K i)ᴴ * K i
-  have hGh : G.IsHermitian := by
-    simp only [Matrix.IsHermitian, G, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
-      Matrix.conjTranspose_conjTranspose]
-  have hGpos : G.PosDef := by
+  set G : Mat := ∑ i : ι, (K i)ᴴ * K i
+  have hG : G.PosDef := by
     rw [Matrix.posDef_iff_dotProduct_mulVec]
-    refine ⟨hGh, fun v hv ↦ ?_⟩
-    have hspread : vectorSpreadSpan K v 1 = ⊤ :=
-      (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan K 1).mp
-        (by simpa only [pow_one] using hPI) v hv
-    have hex : ∃ i₀ : ι, K i₀ *ᵥ v ≠ 0 := by
-      by_contra hall; push Not at hall
-      have hle_bot : vectorSpreadSpan K v 1 ≤ ⊥ := by
-        rw [vectorSpreadSpan, Submodule.span_le]
-        rintro _ ⟨σ, rfl⟩; simp [evalWord, List.ofFn_succ, hall (σ 0)]
-      exact hv ((Submodule.mem_bot ℂ).mp (hle_bot (hspread ▸ Submodule.mem_top)))
-    obtain ⟨i₀, hi₀⟩ := hex
-    obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hi₀
-    have hdot : dotProduct (star v) (G *ᵥ v) =
-        ((∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [G, Matrix.sum_mulVec, dotProduct_sum, Complex.ofReal_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.star_mulVec,
-        dotProduct_star_self_eq_sum_norm_sq, Complex.ofReal_sum]
-    have hreal : (0 : ℝ) < ∑ i : ι, ∑ a : Fin D, ‖(K i *ᵥ v) a‖ ^ 2 :=
-      Finset.sum_pos' (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        ⟨i₀, Finset.mem_univ i₀,
-          Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
-            ⟨a₀, Finset.mem_univ a₀, sq_pos_of_pos (norm_pos_iff.mpr ha₀)⟩⟩
-    rw [hdot]; exact_mod_cast hreal
-  obtain ⟨R, S, hRh, hSh, hRS, hSR, hRGR⟩ := exists_hermitian_whitener G hGpos
-  let K' : ι → Mat := fun i ↦ K i * R
-  have hTP : IsTP K' := by
-    unfold IsTP
-    calc ∑ i : ι, (K' i)ᴴ * K' i
-        = Rᴴ * (∑ i : ι, (K i)ᴴ * K i) * R := by
-            simp only [K', Matrix.conjTranspose_mul, Finset.mul_sum, Finset.sum_mul,
-              Matrix.mul_assoc]
-      _ = 1 := hRGR
-  have hPI' : IsPositivityImproving (mapLM K') := by
-    intro ρ hρpsd hρne
-    have hmap : mapLM K' ρ = mapLM K (R * ρ * Rᴴ) := by
-      simp only [mapLM_apply, map_apply, K', Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    refine ⟨by simp [Matrix.IsHermitian, G, Matrix.conjTranspose_sum], fun v hv ↦ ?_⟩
+    have hpos := hPI _ (Matrix.posSemidef_vecMulVec_self_star v) (by simpa using hv)
+    have : Nonempty (Fin D) := ⟨(Function.ne_iff.mp hv).choose⟩
+    convert hpos.trace_pos using 1
+    simp only [G, Matrix.sum_mulVec, dotProduct_sum, mapLM_apply, map_apply, Matrix.trace_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.trace_vecMulVec,
+      dotProduct_comm (K i *ᵥ v), ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]
+  set S : Mat := CFC.sqrt G
+  have hS := hG.isUnit_det_cfc_sqrt
+  have hRS : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul _ hS
+  have hSR : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv _ hS
+  have hback : (fun i ↦ K i * S⁻¹ * S) = K := by
+    ext1 i; rw [Matrix.mul_assoc, hRS, Matrix.mul_one]
+  have hle := finrank_spans_mul_right_le K S⁻¹
+  have hge := finrank_spans_mul_right_le (fun i ↦ K i * S⁻¹) S
+  rw [hback] at hge
+  have hSdim := le_antisymm hle.2 hge.2
+  refine ⟨fun i ↦ K i * S⁻¹, ?_, fun ρ hρ hρne ↦ ?_, le_antisymm hle.1 hge.1, hSdim, ?_, fun k ↦
+    ⟨hasKShotZeroErrorBit_of_mul_right K hSR, fun h ↦ ?_⟩⟩
+  · rw [IsTP, ← Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef G hG]
+    simp only [Matrix.conjTranspose_mul, G, Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc, S]
+  · have hmap : mapLM (fun i ↦ K i * S⁻¹) ρ = mapLM K (S⁻¹ * ρ * S⁻¹ᴴ) := by
+      simp only [mapLM_apply, map_apply, Matrix.conjTranspose_mul, Matrix.mul_assoc]
     rw [hmap]
-    refine hPI (R * ρ * Rᴴ) (hρpsd.mul_mul_conjTranspose_same R) fun h0 ↦ hρne ?_
-    calc ρ = S * (R * ρ * Rᴴ) * Sᴴ := by
-          rw [hRh, hSh]; simp only [Matrix.mul_assoc, ← Matrix.mul_assoc S R, hSR, Matrix.one_mul]
-          rw [hRS, Matrix.mul_one]
+    refine hPI _ (hρ.mul_mul_conjTranspose_same _) fun h0 ↦ hρne ?_
+    have h1 : S⁻¹ᴴ * Sᴴ = 1 := by rw [← Matrix.conjTranspose_mul, hSR, Matrix.conjTranspose_one]
+    calc ρ = (S * S⁻¹) * ρ * (S⁻¹ᴴ * Sᴴ) := by rw [hSR, h1, Matrix.one_mul, Matrix.mul_one]
+      _ = S * (S⁻¹ * ρ * S⁻¹ᴴ) * Sᴴ := by simp only [Matrix.mul_assoc]
       _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
-  have hkr : krausRank K' = krausRank K := by
-    let eR : Mat ≃ₗ[ℂ] Mat :=
-      { toFun := fun M ↦ M * R
-        invFun := fun M ↦ M * S
-        left_inv := fun M ↦ by dsimp only; rw [Matrix.mul_assoc, hRS, Matrix.mul_one]
-        right_inv := fun M ↦ by dsimp only; rw [Matrix.mul_assoc, hSR, Matrix.mul_one]
-        map_add' := fun _ _ ↦ Matrix.add_mul _ _ _
-        map_smul' := fun _ _ ↦ Matrix.smul_mul _ _ _ }
-    have hmap : (wordSpan K 1).map eR.toLinearMap = wordSpan K' 1 := by
-      rw [wordSpan_one, wordSpan_one, Submodule.map_span]
-      congr 1; ext M; simp [eR, K']
-    change Module.finrank ℂ (wordSpan K' 1) = Module.finrank ℂ (wordSpan K 1)
-    rw [← hmap, LinearEquiv.finrank_map_eq]
-  have hSdim :
-      Module.finrank ℂ (confusabilitySpan K') = Module.finrank ℂ (confusabilitySpan K) := by
-    let eC : Mat ≃ₗ[ℂ] Mat :=
-      { toFun := fun M ↦ Rᴴ * M * R
-        invFun := fun M ↦ Sᴴ * M * S
-        left_inv := fun M ↦ by
-          dsimp only; rw [hRh, hSh]
-          calc S * (R * M * R) * S = (S * R) * M * (R * S) := by simp only [Matrix.mul_assoc]
-            _ = M := by rw [hSR, hRS, Matrix.one_mul, Matrix.mul_one]
-        right_inv := fun M ↦ by
-          dsimp only; rw [hRh, hSh]
-          calc R * (S * M * S) * R = (R * S) * M * (S * R) := by simp only [Matrix.mul_assoc]
-            _ = M := by rw [hRS, hSR, Matrix.one_mul, Matrix.mul_one]
-        map_add' := fun _ _ ↦ by simp [Matrix.mul_add, Matrix.add_mul]
-        map_smul' := fun _ _ ↦ by simp }
-    have hmap : (confusabilitySpan K).map eC.toLinearMap = confusabilitySpan K' := by
-      rw [confusabilitySpan, confusabilitySpan, Submodule.map_span]
-      congr 1; ext M
-      simp only [Set.mem_image, Set.mem_range, eC, LinearMap.coe_mk, AddHom.coe_mk,
-        confusabilityKraus, K']
-      constructor
-      · rintro ⟨_, ⟨p, rfl⟩, rfl⟩
-        exact ⟨p, by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]⟩
-      · rintro ⟨p, rfl⟩
-        exact ⟨(K p.1)ᴴ * K p.2, ⟨p, rfl⟩, by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]⟩
-    rw [← hmap, LinearEquiv.finrank_map_eq]
-  have hWdim :
-      Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K')) =
-        Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) := by
-    have h1 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
-    have h2 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K'
+  · have h1 := finrank_orthogonal_confusabilitySpan_add_finrank_sq K
+    have h2 := finrank_orthogonal_confusabilitySpan_add_finrank_sq fun i ↦ K i * S⁻¹
     omega
-  have hconf_mem : ∀ X ∈ confusabilitySpan K, Rᴴ * X * R ∈ confusabilitySpan K' := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨p, rfl⟩ := hx
-        have heq : Rᴴ * confusabilityKraus K p * R = confusabilityKraus K' p := by
-          simp [confusabilityKraus, K', Matrix.conjTranspose_mul, Matrix.mul_assoc]
-        exact heq ▸ Submodule.subset_span ⟨p, rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-  have hconf_mem' : ∀ X ∈ confusabilitySpan K', Sᴴ * X * S ∈ confusabilitySpan K := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨p, rfl⟩ := hx
-        have heq : Sᴴ * confusabilityKraus K' p * S = confusabilityKraus K p := by
-          simp only [confusabilityKraus, K', Matrix.conjTranspose_mul, hRh, hSh, Matrix.mul_assoc]
-          rw [← Matrix.mul_assoc S R, hSR, Matrix.one_mul, hRS, Matrix.mul_one]
-        exact heq ▸ Submodule.subset_span ⟨p, rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul _ _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-  have hbit_iff : ∀ k : ℕ,
-      HasKShotZeroErrorBit k (mapLM K') ↔ HasKShotZeroErrorBit k (mapLM K) := fun k ↦ by
-    rw [hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow,
-      hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow]
-    let Rk : Matrix (Fin k → Fin D) (Fin k → Fin D) ℂ := tensorPowMatrix fun _ ↦ R
-    let Sk : Matrix (Fin k → Fin D) (Fin k → Fin D) ℂ := tensorPowMatrix fun _ ↦ S
-    have hRkSk : Rk * Sk = 1 := by
-      simp only [Rk, Sk, tensorPowMatrix_mul, hRS, tensorPowMatrix_one]
-    have hSkRk : Sk * Rk = 1 := by
-      simp only [Rk, Sk, tensorPowMatrix_mul, hSR, tensorPowMatrix_one]
-    have hRkh : Rkᴴ = Rk := by simp only [Rk, tensorPowMatrix_conjTranspose, hRh]
-    have hSkh : Skᴴ = Sk := by simp only [Sk, tensorPowMatrix_conjTranspose, hSh]
-    constructor
-    · rintro ⟨φ, ψ, hφ, hψ, horth⟩
-      refine ⟨Rk *ᵥ φ, Rk *ᵥ ψ,
-        fun h0 ↦ hφ (by simpa [Matrix.mulVec_mulVec, hSkRk] using congrArg (Sk *ᵥ ·) h0),
-        fun h0 ↦ hψ (by simpa [Matrix.mulVec_mulVec, hSkRk] using congrArg (Sk *ᵥ ·) h0),
-        fun N hN ↦ ?_⟩
-      have hconj : Rkᴴ * tensorPowMatrix N * Rk =
-          tensorPowMatrix fun j ↦ Rᴴ * N j * R := by
-        simp only [Rk, tensorPowMatrix_conjTranspose, tensorPowMatrix_mul]
-      calc dotProduct (star (Rk *ᵥ φ)) (tensorPowMatrix N *ᵥ (Rk *ᵥ ψ))
-          = dotProduct (star φ) ((Rkᴴ * tensorPowMatrix N * Rk) *ᵥ ψ) := by
-              rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-                Matrix.mulVec_mulVec, Matrix.mul_assoc]
-        _ = dotProduct (star φ) (tensorPowMatrix (fun j ↦ Rᴴ * N j * R) *ᵥ ψ) := by rw [hconj]
-        _ = 0 := horth (fun j ↦ Rᴴ * N j * R) fun j ↦ hconf_mem (N j) (hN j)
-    · rintro ⟨φ, ψ, hφ, hψ, horth⟩
-      refine ⟨Sk *ᵥ φ, Sk *ᵥ ψ,
-        fun h0 ↦ hφ (by simpa [Matrix.mulVec_mulVec, hRkSk] using congrArg (Rk *ᵥ ·) h0),
-        fun h0 ↦ hψ (by simpa [Matrix.mulVec_mulVec, hRkSk] using congrArg (Rk *ᵥ ·) h0),
-        fun N hN ↦ ?_⟩
-      have hconj : Skᴴ * tensorPowMatrix N * Sk =
-          tensorPowMatrix fun j ↦ Sᴴ * N j * S := by
-        simp only [Sk, tensorPowMatrix_conjTranspose, tensorPowMatrix_mul]
-      calc dotProduct (star (Sk *ᵥ φ)) (tensorPowMatrix N *ᵥ (Sk *ᵥ ψ))
-          = dotProduct (star φ) ((Skᴴ * tensorPowMatrix N * Sk) *ᵥ ψ) := by
-              rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-                Matrix.mulVec_mulVec, Matrix.mul_assoc]
-        _ = dotProduct (star φ) (tensorPowMatrix (fun j ↦ Sᴴ * N j * S) *ᵥ ψ) := by rw [hconj]
-        _ = 0 := horth (fun j ↦ Sᴴ * N j * S) fun j ↦ hconf_mem' (N j) (hN j)
-  exact ⟨K', hTP, hPI', hkr, hSdim, hWdim, hbit_iff⟩
+  · exact hasKShotZeroErrorBit_of_mul_right _ hRS (by rwa [hback])
 
 end Kraus
 

@@ -24,7 +24,6 @@ a binomial sum, together with the positivity-preservation of the iterate `E^n`.
 * `idPlusE_posSemidef` — `A + E A` is PSD when `A` is PSD and `E` is positive.
 * `idPlusE_ne_zero` — `A + E A ≠ 0` for nonzero PSD `A` and positive `E`.
 * `idPlusE_posDef` — `A + E A` is PosDef when `A` is PosDef and `E` is positive.
-* `iterate_posSemidef` — `E^n A` is PSD when `A` is PSD and `E` is positive.
 * `idPlusE_pow_apply_eq_sum` — `(id + E)^n A = Σ_{k ≤ n} (n.choose k) • E^k A`.
 
 ## References
@@ -100,18 +99,6 @@ theorem idPlusE_posDef
 end Preservation
 
 /-! ## Iterates and binomial expansion -/
-
-/-- The iterate `E^n A` is PSD when `A` is PSD and `E` is a positive map. -/
-theorem iterate_posSemidef
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hE : IsPositiveMap E)
-    {A : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosSemidef) (n : ℕ) :
-    ((E ^ n) A).PosSemidef := by
-  induction n with
-  | zero => simpa only [pow_zero, one_apply_eq_self]
-  | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp]
-      exact hE _ ih
 
 /-- Binomial expansion: `(id + E)^n A = Σ_{k ≤ n} (n.choose k) • E^k A`.
 Derived from `Commute.add_pow` on the endomorphism algebra. -/

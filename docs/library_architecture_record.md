@@ -7,10 +7,8 @@ mention and to their imports, names what still sits above its objects, orders
 the remaining cleanup into bounded batches, and records the decision on a
 separate many-body library. The layers themselves, and the order inside each
 layer, are fixed in `docs/library_layers.md`; the many-body and circuit layers
-in `docs/import_structure.md`. The per-module classification made when the
-layers were introduced is `docs/library_layers_inventory.md`; its counts are
-historical and are kept apart from the counts below, which are read from the
-import graph of this revision.
+in `docs/import_structure.md`. The counts below are read from the import graph
+of this revision.
 
 ## How the counts were taken
 
@@ -24,8 +22,7 @@ later move, and the scripts below reproduce them.
   that import each other, and the order inside each layer.
 
 The historical counts of #1053 (the imports between directories before the
-layers existed) and of `docs/library_layers_inventory.md` (the classification
-of 2026-11-21) are not repeated here; where this record cites one, it says so.
+layers existed) are not repeated here; where this record cites one, it says so.
 
 ## The objects of each layer
 

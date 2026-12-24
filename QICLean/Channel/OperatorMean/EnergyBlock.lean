@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.ErrorFourier
+public import QICLean.Analysis.Exponential.ExpConjugation
 
 /-!
 # The auxiliary block tree and the energy of the filtered vector
@@ -286,18 +287,6 @@ section Rotation
 open NormedSpace Set
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
-
-theorem hasDerivAt_star_exp_mul_mul_exp (X P : Matrix m m ℂ) :
-    HasDerivAt (fun t : ℝ => star (exp (t • X)) * P * exp (t • X)) (Xᴴ * P + P * X) 0 := by
-  have hexp : ∀ Y : Matrix m m ℂ, HasDerivAt (fun t : ℝ => exp (t • Y)) Y 0 := fun Y => by
-    simpa using hasDerivAt_exp_smul_const (𝕂 := ℝ) Y 0
-  have hstar : ∀ t : ℝ, star (exp (t • X)) = exp (t • Xᴴ) := by
-    intro t
-    rw [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, conjTranspose_smul, star_trivial]
-  simp_rw [hstar]
-  have := ((hexp Xᴴ).mul_const P).mul (hexp X)
-  simp only [zero_smul, NormedSpace.exp_zero, Matrix.mul_one, Matrix.one_mul] at this
-  exact this
 
 theorem posDef_star_mul_mul {P S : Matrix m m ℂ} (hP : P.PosDef) (hS : IsUnit S) :
     (star S * P * S).PosDef :=

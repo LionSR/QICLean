@@ -70,32 +70,13 @@ theorem traceNorm_pow_apply_le_of_contracts_traceless
     (hcontr : ∀ H : Mat, H.IsHermitian → H.trace = 0 →
       traceNorm (T H) ≤ q * traceNorm H)
     (n : ℕ) {X : Mat} (hX : X.trace = 0) :
-    traceNorm ((T ^ n) X) ≤ q ^ n * (2 * traceNorm X) := by
-  let H := matrixHermitianPart X
-  let K := matrixHermitianPart (-Complex.I • X)
-  have heq : X = H + Complex.I • K := eq_matrixHermitianPart_add_I_smul X
-  have hH₀ := trace_matrixHermitianPart_eq_zero hX
-  have hK₀ : K.trace = 0 := trace_matrixHermitianPart_eq_zero (by simp [trace_smul, hX])
-  have hH := traceNorm_pow_apply_le_of_contracts_traceless_hermitian hherm htr
-    hq hcontr n (matrixHermitianPart_isHermitian X) hH₀
-  have hK := traceNorm_pow_apply_le_of_contracts_traceless_hermitian hherm htr
-    hq hcontr n (matrixHermitianPart_isHermitian (-Complex.I • X)) hK₀
-  have hH_le : traceNorm H ≤ traceNorm X :=
-    traceNorm_matrixHermitianPart_le X
-  have hK_le : traceNorm K ≤ traceNorm X := by
-    have h := traceNorm_matrixHermitianPart_le (-Complex.I • X)
-    simpa only [traceNorm_smul, norm_neg, Complex.norm_I, one_mul] using h
-  calc
-    _ = traceNorm ((T ^ n) H + Complex.I • (T ^ n) K) := by
-      rw [← map_smul, ← map_add, ← heq]
-    _ ≤ traceNorm ((T ^ n) H) + traceNorm (Complex.I • (T ^ n) K) :=
-      traceNorm_add_le _ _
-    _ ≤ q ^ n * traceNorm H + q ^ n * traceNorm K := by
-      rw [traceNorm_smul, Complex.norm_I, one_mul]
-      exact add_le_add hH hK
-    _ ≤ q ^ n * (2 * traceNorm X) := by
-      rw [← mul_add, two_mul]
-      exact mul_le_mul_of_nonneg_left (add_le_add hH_le hK_le) (pow_nonneg hq _)
+    traceNorm ((T ^ n) X) ≤ q ^ n * (2 * traceNorm X) :=
+  traceNorm_map_le_two_mul_of_matrixHermitianPart (T ^ n) (pow_nonneg hq n)
+    (traceNorm_pow_apply_le_of_contracts_traceless_hermitian hherm htr hq hcontr n
+      (matrixHermitianPart_isHermitian X) (trace_matrixHermitianPart_eq_zero hX))
+    (traceNorm_pow_apply_le_of_contracts_traceless_hermitian hherm htr hq hcontr n
+      (matrixHermitianPart_isHermitian (-Complex.I • X))
+      (trace_matrixHermitianPart_eq_zero (by simp [trace_smul, hX])))
 
 /-- The modulus of an eigenvalue with a nonzero traceless eigenvector
 is at most the uniform contraction factor on traceless Hermitian matrices. -/

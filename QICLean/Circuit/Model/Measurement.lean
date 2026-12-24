@@ -503,11 +503,6 @@ theorem UnitaryCircuit.rounds_toCircuit {X : S → Type} [∀ s, Fintype (X s)]
   have := (Layer.nonempty_unique_index_of_forall_isUnitary (c.isUnitary L hL)).some
   exact L.branching_eq_zero
 
-namespace Circuit
-
-
-end Circuit
-
 /-! ### Deterministic conversions -/
 
 section Conversion

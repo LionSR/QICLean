@@ -412,7 +412,7 @@ theorem siteOscillation_eq_zero_of_not_mem_support (K : Finset ι)
 /-- The literal initial oscillation bound, with the indicator of the physical
 support and no spectator dimension factor. Source: area law,
 `09-amplification.tex`, line 173, using the elementary bound at line 127. -/
-theorem siteOscillation_le_support_indicator [NeZero q] (K : Finset ι)
+theorem siteOscillation_le_support_indicator (K : Finset ι)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ)
     (hB : ∀ a b : Aux, (Matrix.of fun σ τ => B (σ, a) (τ, b)) ∈
       ManyBody.supportedOperators (fun _ ↦ Fin q) K) (y : ι) :

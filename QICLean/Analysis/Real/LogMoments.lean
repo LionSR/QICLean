@@ -29,7 +29,9 @@ adc7f1241b42e322a6451854ab7e4b4c146bf78a, file
 `lean/OAI/MathematicalPhysics/PEPSMove/LogMoments.lean`, all declarations of the file;
 modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replaced by
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
-spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
+spacing and line breaks are normalized.  The estimates common to the exponential and the second
+moment are the separate theorem `RelativeLogMoment.logRatio_exp_moments`.  Statements and proofs
+are otherwise unchanged.
 -/
 
 @[expose] public section
@@ -208,17 +210,20 @@ namespace RelativeLogMoment
 open scoped BigOperators
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-theorem spectral_mgf
+/-- The weights `p i * u j i` have total mass one, and the exponentials of the log-ratios
+`log (p i) - log (r j)` and of their negatives have mean at most `D`. -/
+theorem logRatio_exp_moments
     (p : ι → ℝ) (r : κ → ℝ) (u : κ → ι → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hr : ∀ j, 0 ≤ r j) (hu : ∀ j i, 0 ≤ u j i)
     (hs : ∑ i, p i = 1) (hcol : ∀ i, ∑ j, u j i = 1) (hrow : ∀ j, ∑ i, u j i ≤ 1)
     (hzero : ∀ j, r j = 0 → ∀ i, p i * u j i = 0)
     (D : ℝ) (hD : 1 ≤ D) (htr : ∑ j, r j ≤ D)
-    (hcollision : ∑ j, ∑ i, (p i) ^ 2 * u j i / r j ≤ D)
-    (b : ℝ) (hb : 0 ≤ b) (hbhalf : b ≤ 1 / 2) (hbD : b * Real.log D ≤ 1) :
-    ∑ j, ∑ i, p i * u j i * Real.exp (b * (Real.log (p i) - Real.log (r j))) ≤
-      Real.exp (b * (∑ j, ∑ i, p i * u j i * (Real.log (p i) - Real.log (r j))) +
-        3 * b ^ 2 * (16 * Real.exp 1 * (Real.log D) ^ 2 + 32)) := by
+    (hcollision : ∑ j, ∑ i, (p i) ^ 2 * u j i / r j ≤ D) :
+    ∑ ji : κ × ι, p ji.2 * u ji.1 ji.2 = 1 ∧
+      (∑ ji : κ × ι, p ji.2 * u ji.1 ji.2 *
+        Real.exp (Real.log (p ji.2) - Real.log (r ji.1)) ≤ Real.exp (Real.log D)) ∧
+      ∑ ji : κ × ι, p ji.2 * u ji.1 ji.2 *
+        Real.exp (-(Real.log (p ji.2) - Real.log (r ji.1))) ≤ Real.exp (Real.log D) := by
   classical
   have hDp : 0 < D := lt_of_lt_of_le zero_lt_one hD
   have hplus (j : κ) (i : ι) :
@@ -266,6 +271,21 @@ theorem spectral_mgf
         rw [← Finset.mul_sum]
         simpa only [mul_one] using mul_le_mul_of_nonneg_left (hrow j) (hr j)
       _ ≤ D := htr
+  exact ⟨hsum, hpos, hneg⟩
+
+theorem spectral_mgf
+    (p : ι → ℝ) (r : κ → ℝ) (u : κ → ι → ℝ)
+    (hp : ∀ i, 0 ≤ p i) (hr : ∀ j, 0 ≤ r j) (hu : ∀ j i, 0 ≤ u j i)
+    (hs : ∑ i, p i = 1) (hcol : ∀ i, ∑ j, u j i = 1) (hrow : ∀ j, ∑ i, u j i ≤ 1)
+    (hzero : ∀ j, r j = 0 → ∀ i, p i * u j i = 0)
+    (D : ℝ) (hD : 1 ≤ D) (htr : ∑ j, r j ≤ D)
+    (hcollision : ∑ j, ∑ i, (p i) ^ 2 * u j i / r j ≤ D)
+    (b : ℝ) (hb : 0 ≤ b) (hbhalf : b ≤ 1 / 2) (hbD : b * Real.log D ≤ 1) :
+    ∑ j, ∑ i, p i * u j i * Real.exp (b * (Real.log (p i) - Real.log (r j))) ≤
+      Real.exp (b * (∑ j, ∑ i, p i * u j i * (Real.log (p i) - Real.log (r j))) +
+        3 * b ^ 2 * (16 * Real.exp 1 * (Real.log D) ^ 2 + 32)) := by
+  obtain ⟨hsum, hpos, hneg⟩ :=
+    logRatio_exp_moments p r u hp hr hu hs hcol hrow hzero D hD htr hcollision
   simpa only [Fintype.sum_prod_type] using
     mgf_bound (fun ji : κ × ι => p ji.2 * u ji.1 ji.2)
       (fun ji => Real.log (p ji.2) - Real.log (r ji.1))

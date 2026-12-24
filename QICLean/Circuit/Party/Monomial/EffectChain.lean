@@ -180,11 +180,11 @@ def replace (m : ℕ) : {X : Type} → (M : EffectChain X Y) → Matrix (Y × M.
           (cyclicInsertionMatrix η m ⊗ₖ (1 : Matrix S S ℂ)) * F)
 
 /-- One term of the expansion of the replaced monomial: the effect occurrence number `i` is
-replaced by the insertion at position `κ i`.  The definition applies no pair bra: it composes
-the pieces `F_i` of the monomial with insertions, which are preparations of copies of the
-normalized pair vector followed by register permutations (`CyclicInsertion.insertAt_zero`,
-`CyclicInsertion.insertAt_perm`).  When the pieces `F_i` are local contractions on parties, each
-term is therefore the operator of a word of local contractions and normalized pair sources.
+replaced by the insertion at position `κ i`. The definition applies no pair bra: it composes the
+pieces `F_i` of the monomial with insertions, which are preparations of copies of the normalized
+pair vector followed by register permutations (`CyclicInsertion.insertAt_perm`). When the pieces
+`F_i` are local contractions on parties, each term is therefore the operator of a word of local
+contractions and normalized pair sources.
 
 Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 96–98 and
 121–123. -/

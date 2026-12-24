@@ -5,17 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.RankOneFactorization
-public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Multi-shot zero-error capacity vanishing from rectangular determinantal compression
 
 This file applies the rectangular two-sided rank-nullity identity
-(`Kraus.finrank_map_add_finrank_inf_range_rect_eq` in
-`QICLean/Kraus/Wielandt/ConfusabilityHigherCodim.lean`) and sharp rectangular determinantal
-compression (`Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul` in
-`QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean`) to rectangular reshapings
+(`Kraus.finrank_map_add_finrank_inf_range_rect_eq`) and sharp rectangular determinantal
+compression (`Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul`), both in
+`QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean`, to rectangular reshapings
 \(X, Y \in M_{D \times D^k}(\mathbb{C})\) of \((k + 1)\)-copy orthogonal pure states, yielding
 an inductive multi-shot obstruction for any positivity-improving finite Kraus family \(K\) on
 \(M_D(\mathbb{C})\) (without assuming trace preservation):
@@ -27,41 +25,23 @@ an inductive multi-shot obstruction for any positivity-improving finite Kraus fa
    \(y = \operatorname{rank}(Y)\) satisfy \(xy \le (x - 1)(y - 1) + (x - 2)(y - 2)\),
    \(x, y \ge 4\), \(\max(x, y) \ge 5\), \(x + y \ge 10\), \(xy \ge 25\), and
    \(\dim_{\mathbb{C}} S(K)^\perp \ge 9\).
-2. **Unconditional all-shot and regularized vanishing for \(D \le 4\) and through
-   codimension 8:** induction on \(k\) closes all tensor powers \(k \ge 1\) (and hence
-   \(C_0(E_K) = 0\)) for every positivity-improving finite Kraus family \(K\) with \(D \le 4\) or
-   with \(\operatorname{codim}_{\mathbb{C}} S(K) \le 8\) in any dimension, without assuming trace
-   preservation. Passing to blocked powers upgrades the unconditional regularized zero-error
-   dichotomy at the exact positivity-improving index \(q(E)\) to all \(1 \le D \le 4\).
+2. **All-shot and regularized vanishing through codimension 8:** induction on \(k\) closes all
+   tensor powers \(k \ge 1\) (and hence \(C_0(E_K) = 0\)) for every positivity-improving finite
+   Kraus family \(K\) with \(\operatorname{codim}_{\mathbb{C}} S(K) \le 8\) in any dimension,
+   without assuming trace preservation.
 
-**Scope restriction (general dimension \(D \ge 6\)):** the all-shot vanishing theorems proved here
-close every positivity-improving map unconditionally for \(D \le 4\) and through
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 8\) in every dimension (without trace
-preservation), while `QICLean/Kraus/Wielandt/ConfusabilityDeterminantalBound.lean` closes \(k = 2\)
-for \(D \le 6\) and through \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \le 23\), and
-`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean` upgrades all-shot and regularized
-vanishing unconditionally to all \(D \le 5\) (including the regularized dichotomy at \(q(E)\) for
-\(1 \le D \le 5\)) and two-shot vanishing unconditionally to all \(D \le 7\) (with
-\(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) for
-\(D \ge 3\)). Multi-shot vanishing for \(k \ge 3\) when \(D \ge 6\) with non-commuting
-\(S(K^{[n]})^\perp\) of dimension at least 9, together with \(k = 2\) when \(D \ge 8\) and
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\), remains open; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 
 * `Kraus.exists_reshaped_succShot_rank_bounds`: inductive \((k + 1)\)-shot witness rank and
   codimension lower bounds (\(\max(x, y) \ge 5\), \(x + y \ge 10\), \(xy \ge 25\),
   \(\dim_{\mathbb{C}} S(K)^\perp \ge 9\)).
-* `Kraus.not_hasKShotZeroErrorBit_of_le_four`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four`:
-  unconditional all-shot and regularized zero-error vanishing for \(D \le 4\).
-* `Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_four`: unconditional
-  regularized zero-error dichotomy at the exact index \(q(E)\) for \(1 \le D \le 4\).
 * `Kraus.not_hasKShotZeroErrorBit_of_codim_le_eight`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_eight`,
-  `Kraus.not_hasRegularizedZeroErrorCapacity_pow_of_codim_le_eight`: unconditional all-shot and
+  `Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_eight`: unconditional all-shot and
   regularized zero-error vanishing through codimension 8 in all dimensions.
 
 ## References
@@ -264,70 +244,6 @@ theorem exists_reshaped_succShot_rank_bounds {ι : Type*} [Fintype ι]
     rank_arithmetic_of_succShot_ineq (hrank_pos hXne) (hrank_pos hYne) hineq hcod
   exact ⟨X, Y, hXne, hYne, hineq, hx4, hy4, hmax, hsum, hprod, hw9⟩
 
-/-! ### Unconditional all-shot vanishing and dichotomy for \(D \le 4\) -/
-
-/-- **Unconditional all-shot zero-error vanishing for \(D \le 4\) (without trace preservation).**
-Every positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with \(D \le 4\)
-transmits no \(k\)-shot zero-error bit for any \(k \in \mathbb{N}\). -/
-theorem not_hasKShotZeroErrorBit_of_le_four (hD : D ≤ 4)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) (k : ℕ) :
-    ¬ HasKShotZeroErrorBit k (mapLM K) := by
-  induction k with
-  | zero => exact not_hasKShotZeroErrorBit_zero (mapLM K)
-  | succ k ih =>
-      intro hbit
-      obtain ⟨X, Y, _, _, _, _, _, hmax, _, _, _⟩ :=
-        exists_reshaped_succShot_rank_bounds K hPI ih hbit
-      have hXle : X.rank ≤ D := Matrix.rank_le_height X
-      have hYle : Y.rank ≤ D := Matrix.rank_le_height Y
-      have hmax_le : max X.rank Y.rank ≤ 4 := max_le (hXle.trans hD) (hYle.trans hD)
-      omega
-
-/-- **Unconditional regularized zero-error vanishing for \(D \le 4\) (without trace
-preservation).** Every positivity-improving finite Kraus family \(K\) on \(M_D(\mathbb{C})\) with
-\(D \le 4\) has zero regularized zero-error classical capacity: \(C_0(E_K) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four (hD : D ≤ 4)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) (hPI : IsPositivityImproving (mapLM K)) :
-    ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
-  rintro ⟨k, _, hbit⟩
-  exact not_hasKShotZeroErrorBit_of_le_four hD K hPI k hbit
-
-/-- Blocked-power form of
-`not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four`: if \(D \le 4\) and
-\(E_K^n\) is positivity-improving (without assuming trace preservation), then
-\(C_0(E_K^n) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four (hD : D ≤ 4)
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n)) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_isPositivityImproving_of_le_four hD (block K n) hPI
-
-open Classical in
-/-- **Unconditional regularized zero-error dichotomy at the exact positivity-improving index
-\(q(E)\) for \(D \le 4\).** For a trace-preserving finite Kraus family of Kraus rank
-\(r = \dim_{\mathbb{C}} S_1(K)\) (`Module.finrank ℂ (wordSpan K 1)`) on \(M_D(\mathbb{C})\)
-with \(1 \le D \le 4\) whose channel \(E\) has a full-rank fixed point, either every power
-\(E^n\) has nonzero regularized zero-error classical capacity, or \(E\) is irreducible and
-primitive with \(q(E) \le i(K) \le (D^2 - r + 1) D^2\), \(E^{q(E)}\) is positivity-improving,
-and every power \(E^n\) with \(n \ge q(E)\) satisfies \(C_0(E^n) = 0\).
-Source: arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`), proved unconditionally for
-\(D \le 4\). -/
-theorem regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_four
-    [NeZero D] (hD : D ≤ 4) {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hTP : IsTP K)
-    {ρ : Mat} (hρ : IsUnit ρ) (hρfix : mapLM K ρ = ρ) :
-    (∀ n : ℕ, HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) ∨
-      (IsIrreducibleMap (mapLM K) ∧
-        IsPrimitive (mapLM K) ∧
-        IsPositivityImproving ((mapLM K) ^ positivityImprovingIndex (mapLM K)) ∧
-        positivityImprovingIndex (mapLM K) ≤ wielandtIndex K ∧
-        wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2 ∧
-        ∀ n ≥ positivityImprovingIndex (mapLM K),
-          ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n)) :=
-  regularizedZeroError_dichotomy_positivityImprovingIndex_of K hTP hρ hρfix fun _ hPIn ↦
-    not_hasRegularizedZeroErrorCapacity_pow_of_isPositivityImproving_of_le_four hD K hPIn
-
 /-! ### Unconditional all-shot and regularized vanishing through codimension 8 -/
 
 /-- **All-shot zero-error vanishing through codimension 8 (all dimensions, without trace
@@ -358,17 +274,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_eight {ι : Type*} [Fint
     ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
   rintro ⟨k, _, hbit⟩
   exact not_hasKShotZeroErrorBit_of_codim_le_eight K hPI hcodim k hbit
-
-/-- Blocked-power form of `not_hasRegularizedZeroErrorCapacity_of_codim_le_eight`: if \(E_K^n\) is
-positivity-improving and \(D^2 \le \dim_{\mathbb{C}} S(K^{[n]}) + 8\), then
-\(C_0(E_K^n) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_codim_le_eight {ι : Type*} [Fintype ι]
-    (K : ι → Mat) {n : ℕ}
-    (hPI : IsPositivityImproving ((mapLM K) ^ n))
-    (hcodim : D ^ 2 ≤ Module.finrank ℂ (confusabilitySpan (block K n)) + 8) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n] at hPI ⊢
-  exact not_hasRegularizedZeroErrorCapacity_of_codim_le_eight (block K n) hPI hcodim
 
 end Kraus
 

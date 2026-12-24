@@ -7,6 +7,8 @@ module
 
 public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Analysis.Exponential.ExpConjugation
 
 /-!
 # Trimming a bipartite vector to its leading Schmidt terms
@@ -87,254 +89,55 @@ open scoped Matrix ComplexOrder
 
 namespace Matrix
 
-/-! ### Ky Fan bounds for projections of arbitrary rank -/
-
-namespace PosSemidef
-
-variable {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-
-/-- The descending eigenvalues of a positive semidefinite matrix are antitone, including
-past the dimension, where they vanish. -/
-theorem descEigenvalue_antitone (hA : A.PosSemidef) :
-    Antitone hA.isHermitian.descEigenvalue := by
-  intro i j hij
-  by_cases hj : j < Fintype.card n
-  · rw [IsHermitian.descEigenvalue, IsHermitian.descEigenvalue,
-      dite_eq_left (lt_of_le_of_lt hij hj), dite_eq_left hj]
-    exact hA.isHermitian.eigenvalues₀_antitone (by exact_mod_cast hij)
-  · rw [IsHermitian.descEigenvalue, dite_eq_right hj]
-    exact hA.descEigenvalue_nonneg i
-
-/-- The Ky Fan norm of a positive semidefinite matrix is at most its real trace. -/
-theorem kyFanNorm_le_trace_re (hA : A.PosSemidef) (k : ℕ) :
-    hA.isHermitian.kyFanNorm k ≤ (A.trace).re := by
-  rw [← hA.isHermitian.kyFanNorm_card_eq_trace_re]
-  by_cases hk : k ≤ Fintype.card n
-  · exact hA.kyFanNorm_mono hk
-  · have hle : Fintype.card n ≤ k := (Nat.lt_of_not_le hk).le
-    rw [IsHermitian.kyFanNorm, IsHermitian.kyFanNorm,
-      ← Finset.sum_range_add_sum_Ico _ hle, add_le_iff_nonpos_right]
-    refine (Finset.sum_eq_zero fun i hi => ?_).le
-    rw [IsHermitian.descEigenvalue, dite_eq_right (by simp at hi; omega)]
-
-/-- The Ky Fan norm grows by at most `j` times the `(k + 1)`-st eigenvalue from `k` to
-`k + j`. -/
-theorem kyFanNorm_add_le (hA : A.PosSemidef) (k j : ℕ) :
-    hA.isHermitian.kyFanNorm (k + j) ≤
-      hA.isHermitian.kyFanNorm k + j * hA.isHermitian.descEigenvalue k := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [← add_assoc, hA.isHermitian.kyFanNorm_succ]
-    have := hA.descEigenvalue_antitone (Nat.le_add_right k j)
-    push_cast
-    linarith
-
-/-- The `(k + 1)`-st eigenvalue of a positive semidefinite matrix is at most its real
-trace divided by `k + 1`. -/
-theorem succ_mul_descEigenvalue_le_trace_re (hA : A.PosSemidef) (k : ℕ) :
-    ((k : ℝ) + 1) * hA.isHermitian.descEigenvalue k ≤ (A.trace).re := by
-  refine le_trans ?_ (hA.kyFanNorm_le_trace_re (k + 1))
-  have h : ∑ _i ∈ Finset.range (k + 1), hA.isHermitian.descEigenvalue k ≤
-      hA.isHermitian.kyFanNorm (k + 1) :=
-    Finset.sum_le_sum fun i hi =>
-      hA.descEigenvalue_antitone (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
-  simpa [Finset.sum_const, nsmul_eq_mul] using h
-
-omit [DecidableEq n] in
-/-- An orthogonal projection pairs with a positive semidefinite matrix to at most its
-real trace. -/
-theorem trace_mul_re_le_trace_re_of_isHermitian_idem (hA : A.PosSemidef)
-    {R : Matrix n n ℂ} (hRh : R.IsHermitian) (hRi : R * R = R) :
-    (R * A).trace.re ≤ (A.trace).re := by
-  classical
-  have hQh : (1 - R)ᴴ = 1 - R := by
-    rw [conjTranspose_sub, conjTranspose_one, hRh.eq]
-  have hQi : (1 - R) * (1 - R) = 1 - R := by
-    simp [sub_mul, mul_sub, hRi]
-  have hpsd : ((1 - R)ᴴ * A * (1 - R)).PosSemidef := hA.conjTranspose_mul_mul_same _
-  have htr : (A.trace).re - (R * A).trace.re = ((1 - R)ᴴ * A * (1 - R)).trace.re := by
-    rw [hQh, trace_mul_comm ((1 - R) * A) (1 - R), ← Matrix.mul_assoc, hQi, sub_mul,
-      one_mul, trace_sub, Complex.sub_re]
-  have := (Complex.nonneg_iff.mp hpsd.trace_nonneg).1
-  linarith
-
-/-- **Ky Fan's maximum principle for projections of bounded rank.** For a positive
-semidefinite matrix `A` and an orthogonal projection `R` of rank at most `k`, the real
-trace `tr(R A)` is at most the Ky Fan `k`-norm of `A`.  Unlike
-`Matrix.PosSemidef.trace_mul_re_le_kyFanNorm_of_rank_le`, `k` may reach or exceed the
-dimension. -/
-theorem trace_mul_re_le_kyFanNorm_of_isHermitian_idem (hA : A.PosSemidef)
-    {R : Matrix n n ℂ} (hRh : R.IsHermitian) (hRi : R * R = R) {k : ℕ}
-    (hRk : R.rank ≤ k) :
-    (R * A).trace.re ≤ hA.isHermitian.kyFanNorm k := by
-  by_cases hk : k < Fintype.card n
-  · exact hA.trace_mul_re_le_kyFanNorm_of_rank_le hRk hk hRh hRi
-      (hRh.rank_eq_trace_re_of_idem hRi).symm
-  · calc (R * A).trace.re ≤ (A.trace).re :=
-          hA.trace_mul_re_le_trace_re_of_isHermitian_idem hRh hRi
-      _ = hA.isHermitian.kyFanNorm (Fintype.card n) :=
-          (hA.isHermitian.kyFanNorm_card_eq_trace_re).symm
-      _ ≤ hA.isHermitian.kyFanNorm k := hA.kyFanNorm_mono (Nat.le_of_not_lt hk)
-
-end PosSemidef
-
 /-! ### Projections maximizing a trace commute with the matrix -/
 
 namespace IsHermitian
 
 variable {n : Type*} [Fintype n] {ρ P : Matrix n n ℂ}
 
+open scoped Matrix.Norms.L2Operator in
 /-- **A trace-maximizing projection commutes with the matrix.**  Let `ρ` be Hermitian and
 `P` an orthogonal projection such that no orthogonal projection `R` of the same trace
 has a larger real trace `tr(R ρ)`.  Then `P` commutes with `ρ`.
 
-If `P ρ (1 - P)` were nonzero, it would map some vector to a nonzero `y`; with
-`z = (1 - P) v` and `y = P ρ z` one has `⟨y, ρ z⟩ = ‖y‖²`.  Replacing the line through
-`y` in the range of `P` by the line through `y + t z` gives a projection of the same
-trace, whose trace against `ρ` exceeds that of `P` by a positive multiple of
-`2 t ‖y‖⁴ + O(t²)`, which is positive for small `t > 0`. -/
+The commutator `K = Pρ - ρP` is skew-Hermitian, so `t ↦ tr((e^{tK})ᴴ P e^{tK} ρ)` runs over
+projections of the trace of `P` and is maximal at `t = 0`.  Its derivative there is `tr(K Kᴴ)`,
+which therefore vanishes. -/
 theorem commute_of_forall_trace_mul_re_le (hρ : ρ.IsHermitian) (hPh : P.IsHermitian)
     (hPi : P * P = P)
     (hmax : ∀ R : Matrix n n ℂ, R.IsHermitian → R * R = R → R.trace = P.trace →
       (R * ρ).trace.re ≤ (P * ρ).trace.re) :
     Commute P ρ := by
   classical
-  have hPQ : P * (1 - P) = 0 := by rw [mul_sub, mul_one, hPi, sub_self]
-  have hX : P * ρ * (1 - P) = 0 := by
-    by_contra hX
-    obtain ⟨v, hv⟩ : ∃ v, (P * ρ * (1 - P)) *ᵥ v ≠ 0 := by
-      by_contra h
-      simp only [ne_eq, not_exists, not_not] at h
-      exact hX (ext_of_mulVec_single fun i => by rw [h, zero_mulVec])
-    set z := (1 - P) *ᵥ v with hz
-    set y := P *ᵥ (ρ *ᵥ z) with hy
-    have hy0 : y ≠ 0 := by rwa [hy, hz, mulVec_mulVec, mulVec_mulVec]
-    -- Bookkeeping for `y ∈ range P` and `z ∈ ker P`.
-    have hPy : P *ᵥ y = y := by rw [hy, mulVec_mulVec, hPi]
-    have hPz : P *ᵥ z = 0 := by rw [hz, mulVec_mulVec, hPQ, zero_mulVec]
-    have hyP : star y ᵥ* P = star y := by rw [← hPh.eq, ← star_mulVec, hPy]
-    have hzP : star z ᵥ* P = 0 := by rw [← hPh.eq, ← star_mulVec, hPz, star_zero]
-    have hyz : star y ⬝ᵥ z = 0 := by rw [← hyP, ← dotProduct_mulVec, hPz, dotProduct_zero]
-    have hzy : star z ⬝ᵥ y = 0 := by rw [← hPy, dotProduct_mulVec, hzP, zero_dotProduct]
-    have hyρz : star y ⬝ᵥ ρ *ᵥ z = star y ⬝ᵥ y := by
-      conv_lhs => rw [← hyP, ← dotProduct_mulVec]
-    -- The scalars of the computation are real.
-    have hreal : ∀ x : ℂ, x.im = 0 → x = (x.re : ℂ) := fun x hx => Complex.ext (by simp)
-      (by simp [hx])
-    set a := (star y ⬝ᵥ y).re with ha_def
-    set b := (star z ⬝ᵥ z).re with hb_def
-    set c := (star y ⬝ᵥ ρ *ᵥ y).re with hc_def
-    set e := (star z ⬝ᵥ ρ *ᵥ z).re with he_def
-    have ha : star y ⬝ᵥ y = a :=
-      hreal _ (Complex.nonneg_iff.mp (dotProduct_star_self_nonneg y)).2.symm
-    have hb : star z ⬝ᵥ z = b :=
-      hreal _ (Complex.nonneg_iff.mp (dotProduct_star_self_nonneg z)).2.symm
-    have hc : star y ⬝ᵥ ρ *ᵥ y = c := hreal _ (hρ.im_star_dotProduct_mulVec_self y)
-    have he : star z ⬝ᵥ ρ *ᵥ z = e := hreal _ (hρ.im_star_dotProduct_mulVec_self z)
-    have hzρy : star z ⬝ᵥ ρ *ᵥ y = a := by
-      rw [← hρ.star_dotProduct_mulVec_comm y z, hyρz, ha, Complex.star_def, Complex.conj_ofReal]
-    have ha0 : 0 < a := by
-      have h := (dotProduct_star_self_pos_iff (v := y)).mpr hy0
-      rw [ha] at h
-      exact_mod_cast h
-    have hb0 : 0 ≤ b := by
-      have h := dotProduct_star_self_nonneg z
-      rw [hb] at h
-      exact_mod_cast h
-    -- The rotation parameter.
-    set t : ℝ := a ^ 2 / (|a * e - c * b| + 1) with ht
-    have ht0 : 0 < t := by positivity
-    set w := y + (t : ℂ) • z with hw
-    set s : ℝ := a + t ^ 2 * b with hs
-    have hs0 : 0 < s := by positivity
-    have hstarw : star w = star y + (t : ℂ) • star z := by
-      rw [hw, star_add, star_smul, Complex.star_def, Complex.conj_ofReal]
-    have hPw : P *ᵥ w = y := by rw [hw, mulVec_add, mulVec_smul, hPy, hPz, smul_zero, add_zero]
-    have hwP : star w ᵥ* P = star y := by
-      rw [hstarw, add_vecMul, smul_vecMul, hyP, hzP, smul_zero, add_zero]
-    have hyw : star y ⬝ᵥ w = a := by
-      rw [hw, dotProduct_add, dotProduct_smul, hyz, smul_zero, add_zero, ha]
-    have hwy : star w ⬝ᵥ y = a := by
-      rw [hstarw, add_dotProduct, smul_dotProduct, hzy, smul_zero, add_zero, ha]
-    have hww : star w ⬝ᵥ w = s := by
-      rw [hstarw, hw]
-      simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, hyz, hzy, ha,
-        hb, smul_eq_mul, hs]
-      push_cast
+  set K := P * ρ - ρ * P with hK
+  have hKs : Kᴴ = -K := by
+    rw [hK, conjTranspose_sub, conjTranspose_mul, conjTranspose_mul, hPh.eq, hρ.eq, neg_sub]
+  have hU (t : ℝ) : NormedSpace.exp (t • K) * star (NormedSpace.exp (t • K)) = 1 := by
+    rw [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, conjTranspose_smul, star_trivial, hKs,
+      smul_neg, ← Matrix.exp_add_of_commute _ _ (Commute.refl (t • K)).neg_right, add_neg_cancel,
+      NormedSpace.exp_zero]
+  have hd : HasDerivAt (fun t : ℝ ↦ ((star (NormedSpace.exp (t • K)) * P *
+      NormedSpace.exp (t • K)) * ρ).trace.re) ((Kᴴ * P + P * K) * ρ).trace.re 0 :=
+    ((Complex.reCLM.comp ((traceLinearMap n ℂ ℂ ∘ₗ
+      LinearMap.mulRight ℂ ρ).toContinuousLinearMap.restrictScalars ℝ)).hasFDerivAt.comp_hasDerivAt
+        (0 : ℝ) (hasDerivAt_star_exp_mul_mul_exp K P))
+  have h0 := IsLocalMax.hasDerivAt_eq_zero (Filter.Eventually.of_forall fun t ↦ ?_) hd
+  · have h : ((Kᴴ * P + P * K) * ρ).trace = (K * Kᴴ).trace := by
+      rw [Matrix.add_mul, trace_add, Matrix.mul_assoc P, trace_mul_comm P, hKs, Matrix.mul_neg,
+        ← Matrix.mul_neg K K, show -K = ρ * P - P * ρ by rw [hK, neg_sub], Matrix.mul_sub,
+        trace_sub, ← neg_sub (P * ρ), ← hK]
+      simp only [Matrix.neg_mul, trace_neg, Matrix.mul_assoc]
       ring
-    have hwρw : star w ⬝ᵥ ρ *ᵥ w = c + 2 * t * a + t ^ 2 * e := by
-      rw [hstarw, hw]
-      simp only [mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, smul_dotProduct,
-        dotProduct_smul, hc, hyρz, ha, hzρy, he, smul_eq_mul]
-      ring
-    -- The rotated projection.
-    set R : Matrix n n ℂ := P - (a : ℂ)⁻¹ • vecMulVec y (star y) +
-      (s : ℂ)⁻¹ • vecMulVec w (star w) with hR
-    have hRh : R.IsHermitian := by
-      rw [IsHermitian, hR, conjTranspose_add, conjTranspose_sub, conjTranspose_smul,
-        conjTranspose_smul, conjTranspose_vecMulVec, conjTranspose_vecMulVec, star_star,
-        star_star, hPh.eq]
-      simp only [star_inv₀, Complex.star_def, Complex.conj_ofReal]
-    have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha0.ne'
-    have hs' : (s : ℂ) ≠ 0 := by exact_mod_cast hs0.ne'
-    have hRi : R * R = R := by
-      rw [hR]
-      simp only [Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
-        Matrix.mul_smul]
-      simp only [vecMulVec_mul_vecMulVec, hyw, hwy, ha, hww, vecMulVec_smul]
-      simp only [hPi, mul_vecMulVec, vecMulVec_mul, hPy, hPw, hyP, hwP]
-      match_scalars <;> field_simp <;> ring
-    have hRt : R.trace = P.trace := by
-      rw [hR, trace_add, trace_sub, trace_smul, trace_smul, trace_vecMulVec, trace_vecMulVec,
-        dotProduct_comm y, dotProduct_comm w, ha, hww, smul_eq_mul, smul_eq_mul,
-        inv_mul_cancel₀ ha', inv_mul_cancel₀ hs', sub_add_cancel]
-    have hRρ : (R * ρ).trace = (P * ρ).trace - (a : ℂ)⁻¹ * c +
-        (s : ℂ)⁻¹ * (c + 2 * t * a + t ^ 2 * e) := by
-      rw [hR, Matrix.add_mul, Matrix.sub_mul, Matrix.smul_mul, Matrix.smul_mul, vecMulVec_mul,
-        vecMulVec_mul, trace_add, trace_sub, trace_smul, trace_smul, trace_vecMulVec,
-        trace_vecMulVec, dotProduct_comm y, dotProduct_comm w, ← dotProduct_mulVec,
-        ← dotProduct_mulVec, hc, hwρw, smul_eq_mul, smul_eq_mul]
-    have hle := hmax R hRh hRi hRt
-    rw [hRρ] at hle
-    have hle' : -c / a + (c + 2 * t * a + t ^ 2 * e) / s ≤ 0 := by
-      have h : ((P * ρ).trace - (a : ℂ)⁻¹ * c + (s : ℂ)⁻¹ * (c + 2 * t * a + t ^ 2 * e)).re =
-          (P * ρ).trace.re + (-c / a + (c + 2 * t * a + t ^ 2 * e) / s) := by
-        rw [show (P * ρ).trace - (a : ℂ)⁻¹ * c + (s : ℂ)⁻¹ * (c + 2 * t * a + t ^ 2 * e) =
-          (P * ρ).trace + ((-c / a + (c + 2 * t * a + t ^ 2 * e) / s : ℝ) : ℂ) by
-            push_cast; ring]
-        rw [Complex.add_re, Complex.ofReal_re]
-      rw [h] at hle
-      linarith
-    -- Clearing denominators: `2 t a² + t² (a e - c b) ≤ 0`.
-    have hkey : 2 * a ^ 2 + t * (a * e - c * b) ≤ 0 := by
-      have hexp : -c / a + (c + 2 * t * a + t ^ 2 * e) / s =
-          t * (2 * a ^ 2 + t * (a * e - c * b)) / (a * s) := by
-        rw [hs]
-        field_simp
-        ring
-      rw [hexp, div_nonpos_iff] at hle'
-      rcases hle' with ⟨_, h⟩ | ⟨h, _⟩
-      · linarith [mul_pos ha0 hs0]
-      · by_contra hneg
-        rw [not_le] at hneg
-        linarith [mul_pos ht0 hneg]
-    have hsmall : t * |a * e - c * b| < a ^ 2 := by
-      rw [ht, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-      linarith [abs_nonneg (a * e - c * b), sq_pos_of_pos ha0]
-    have hlow : -(t * |a * e - c * b|) ≤ t * (a * e - c * b) := by
-      rw [← mul_neg]
-      exact mul_le_mul_of_nonneg_left (neg_abs_le _) ht0.le
-    linarith [sq_pos_of_pos ha0]
-  -- From `P ρ (1 - P) = 0`: `P ρ = P ρ P`, which is Hermitian, so `ρ P = P ρ`.
-  have hPρ : P * ρ = P * ρ * P := by
-    rw [mul_sub, mul_one, sub_eq_zero] at hX
-    exact hX
-  have hρP : ρ * P = P * ρ * P := by
-    have h : (P * ρ)ᴴ = (P * ρ * P)ᴴ := by rw [← hPρ]
-    rwa [conjTranspose_mul, conjTranspose_mul, conjTranspose_mul, hPh.eq, hρ.eq,
-      ← Matrix.mul_assoc] at h
-  exact hPρ.trans hρP.symm
+    have hzero : (K * Kᴴ).trace = 0 := Complex.ext (h ▸ h0)
+      (Complex.nonneg_iff.1 (posSemidef_self_mul_conjTranspose K).trace_nonneg).2.symm
+    exact sub_eq_zero.1 (trace_mul_conjTranspose_self_eq_zero_iff.1 hzero)
+  · simp only [zero_smul, NormedSpace.exp_zero, star_one, Matrix.one_mul, Matrix.mul_one]
+    refine hmax _ ?_ ?_ ?_
+    · rw [star_eq_conjTranspose]
+      exact isHermitian_conjTranspose_mul_mul _ hPh
+    · rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ (_ * P), ← Matrix.mul_assoc _ (star _), hU,
+        Matrix.one_mul, ← Matrix.mul_assoc, Matrix.mul_assoc (star _), hPi]
+    · rw [Matrix.trace_mul_cycle, hU, Matrix.one_mul]
 
 end IsHermitian
 
@@ -636,18 +439,10 @@ private theorem norm_inner_sub_leftApply_sq_le {u : EuclideanSpace ℂ (m × n)}
   have hRi : (P + T) * (P + T) = P + T := by
     rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, hP.mul_self, hPT, hTP, hTi, add_zero,
       zero_add]
-  have hTrank : (T.rank : ℝ) ≤ D := by
-    rw [hTh.rank_eq_trace_re_of_idem hTi, hT, hYY.supportProj_trace, rank_self_mul_conjTranspose,
-      Complex.natCast_re]
-    exact_mod_cast (rank_mul_le_right Q B).trans hv
-  have hRrank : (P + T).rank ≤ k + D := by
-    have h : ((P + T).rank : ℝ) ≤ k + D := by
-      rw [hRh.rank_eq_trace_re_of_idem hRi, trace_add, Complex.add_re,
-        ← hP.isHermitian.rank_eq_trace_re_of_idem hP.mul_self,
-        ← hTh.rank_eq_trace_re_of_idem hTi]
-      have : (P.rank : ℝ) ≤ k := by exact_mod_cast hP.rank_le
-      linarith
-    exact_mod_cast h
+  have hTrank : T.rank ≤ D :=
+    (hYY.supportProj_rank.trans (rank_self_mul_conjTranspose _)).trans_le
+      ((rank_mul_le_right Q B).trans hv)
+  have hRrank : (P + T).rank ≤ k + D := (rank_add_le P T).trans (add_le_add hP.rank_le hTrank)
   have hKF := hρ.trace_mul_re_le_kyFanNorm_of_isHermitian_idem hRh hRi hRrank
   rw [Matrix.add_mul, trace_add, Complex.add_re, hP.trace_mul_leftMarginal] at hKF
   have hgrow := hρ.kyFanNorm_add_le k D

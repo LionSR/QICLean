@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import QICLean.Init.Irreducible
+public import QICLean.Analysis.Exponential.ExponentialSeries
 
 /-!
 # Product formulas in a Banach algebra
@@ -61,40 +62,11 @@ The one-step estimates for two elements, `norm_exp_mul_exp_sub_exp_add_le` and
 * `ProductFormula.norm_step_sub_exp_le`, `ProductFormula.norm_lie_sub_exp_le` — first order.
 * `ProductFormula.norm_symmStep_sub_exp_le`, `ProductFormula.norm_strang_sub_exp_le` — second
   order.
-* `norm_exp_le_real_exp_norm` — `‖exp x‖ ≤ exp ‖x‖`.
 -/
 
 @[expose] public section
 
 open NormedSpace Set
-
-/-- The norm of an exponential is bounded by the scalar exponential of the norm. -/
-theorem norm_exp_le_real_exp_norm {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
-    [CompleteSpace A] [NormOneClass A] (x : A) :
-    ‖NormedSpace.exp x‖ ≤ Real.exp ‖x‖ := by
-  have hsumx : HasSum (fun n : ℕ => ((Nat.factorial n : ℂ)⁻¹) • x ^ n) (NormedSpace.exp x) :=
-    NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) x
-  rw [← hsumx.tsum_eq]
-  have hsum : Summable (fun n : ℕ => ‖((Nat.factorial n : ℂ)⁻¹) • x ^ n‖) := by
-    simpa using (NormedSpace.norm_expSeries_summable' (𝕂 := ℂ) x)
-  calc
-    ‖∑' n : ℕ, ((Nat.factorial n : ℂ)⁻¹) • x ^ n‖
-        ≤ ∑' n : ℕ, ‖((Nat.factorial n : ℂ)⁻¹) • x ^ n‖ :=
-          norm_tsum_le_tsum_norm hsum
-    _ ≤ ∑' n : ℕ, ‖x‖ ^ n / Nat.factorial n := by
-          exact Summable.tsum_le_tsum (fun n => by
-            calc
-              ‖((Nat.factorial n : ℂ)⁻¹) • x ^ n‖
-                  = ‖((Nat.factorial n : ℂ)⁻¹)‖ * ‖x ^ n‖ := norm_smul _ _
-              _ ≤ ‖((Nat.factorial n : ℂ)⁻¹)‖ * ‖x‖ ^ n := by
-                    gcongr
-                    exact norm_pow_le _ _
-              _ = ‖x‖ ^ n / Nat.factorial n := by
-                    simp [div_eq_mul_inv, mul_comm])
-            hsum (Real.summable_pow_div_factorial ‖x‖)
-    _ = Real.exp ‖x‖ := by
-          simpa [Real.exp_eq_exp_ℝ] using
-            (congrFun (NormedSpace.exp_eq_tsum_div (𝔸 := ℝ)) ‖x‖).symm
 
 namespace ProductFormula
 

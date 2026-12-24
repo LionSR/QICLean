@@ -104,37 +104,9 @@ lemma choiMatrix_tracePrepareMap (d d' : ℕ)
     (Y : Matrix (Fin d') (Fin d') ℂ) :
     ChoiRectangular.choiMatrix (tracePrepareMap (α := Fin d) Y) =
       (1 / (d : ℂ)) • (kroneckerMap (· * ·) Y (1 : Matrix (Fin d) (Fin d) ℂ)) := by
-  by_cases hd : d = 0
-  · subst hd
-    ext ⟨a, i⟩ ⟨b, j⟩
-    exact Fin.elim0 i
-  · have : NeZero d := ⟨hd⟩
-    have hdpos : 0 < d := Nat.pos_of_ne_zero hd
-    ext ⟨a, i⟩ ⟨b, j⟩
-    calc
-      ChoiRectangular.choiMatrix (tracePrepareMap (α := Fin d) Y) (a, i) (b, j)
-          = (tracePrepareMap (α := Fin d) Y
-              (Matrix.bipartiteSlice (Matrix.omegaProj d) i j)) a b := by
-        rw [ChoiRectangular.choiMatrix_apply]
-      _ = (Matrix.trace (Matrix.bipartiteSlice (Matrix.omegaProj d) i j) • Y) a b := by
-        rw [tracePrepareMap_apply]
-      _ = Matrix.trace (Matrix.bipartiteSlice (Matrix.omegaProj d) i j) * Y a b := by
-        rw [Matrix.smul_apply, smul_eq_mul]
-      _ = Matrix.trace ((1 / (d : ℂ)) • Matrix.single i j (1 : ℂ)) * Y a b := by
-        have h := MaximallyEntangled.omegaSlice_eq_single (d := d) i j
-        rw [h, MaximallyEntangled.omegaCoeff_eq_inv hdpos]
-        simp [Matrix.smul_single]
-      _ = ((1 / (d : ℂ)) * Matrix.trace (Matrix.single i j (1 : ℂ))) * Y a b := by
-        rw [Matrix.trace_smul, smul_eq_mul]
-      _ = (1 / (d : ℂ)) * (kroneckerMap (· * ·) Y (1 : Matrix (Fin d) (Fin d) ℂ))
-            (a, i) (b, j) := by
-        by_cases hij : i = j
-        · subst hij
-          simp [kroneckerMap_apply]
-        · simp [kroneckerMap_apply, hij]
-      _ = ((1 / (d : ℂ)) • (kroneckerMap (· * ·) Y (1 : Matrix (Fin d) (Fin d) ℂ)))
-            (a, i) (b, j) := by
-        rw [Matrix.smul_apply, smul_eq_mul]
+  ext ⟨a, i⟩ ⟨b, j⟩
+  rw [ChoiRectangular.choiMatrix_apply_single, tracePrepareMap_apply]
+  by_cases hij : i = j <;> simp [kroneckerMap_apply, hij]
 
 /-- **Choi-dominated Doeblin contraction.**
 

@@ -65,7 +65,7 @@ noncomputable def gibbsState {α : Type*} [Fintype α] [DecidableEq α]
   E.trace.re⁻¹ • E
 
 /-- The Gibbs state of a Hermitian Hamiltonian is Hermitian. -/
-theorem gibbsState_isHermitian {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+theorem gibbsState_isHermitian {α : Type*} [Fintype α] [DecidableEq α]
     (β : ℝ) {H : Matrix α α ℂ} (hH : H.IsHermitian) :
     (gibbsState β H).IsHermitian := by
   have hneg : (-(β : ℝ) • H).IsHermitian := by
@@ -359,7 +359,7 @@ theorem medFreeEnergy_bddBelow [∀ v, Nonempty (X v)] {A B C : Finset V}
     (by rw [Matrix.trace_partialTraceLeft, Matrix.trace_submatrix_equiv, hcons.1.2])
   linarith
 
-private theorem maximallyMixed_posSemidef {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n] :
+private theorem maximallyMixed_posSemidef {n : Type*} [Fintype n] [DecidableEq n] :
     ((Fintype.card n : ℝ)⁻¹ • (1 : Matrix n n ℂ)).PosSemidef :=
   Matrix.PosSemidef.one.smul (inv_nonneg.mpr (Nat.cast_nonneg _))
 

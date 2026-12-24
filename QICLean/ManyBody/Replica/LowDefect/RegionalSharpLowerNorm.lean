@@ -5,12 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
-public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
 public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
-public import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
-public import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
 
 /-!
 # An explicit sharp lower norm bound in the original physical coordinates
@@ -117,48 +113,15 @@ theorem exists_replicaMetric_symProj_bandProduct_sharp_lower_norm
             -Real.log (‖w‖ ^ 2) := by
   obtain ⟨c, hc, hlower⟩ :=
     exists_globalReplicaLowDefectProjection_sharp_lower_pin β C R ht
-  let : ∀ x, Nonempty (ι₀ x) := fun
-    | none => ‹Nonempty R›
-    | some none => ‹Nonempty C›
-    | some (some x) => ‹∀ x, Nonempty (β x)› x
-  obtain ⟨Cf, hCf, hfloor⟩ :=
-    exists_replicaMetric_symProj_isometric_floor ι₀ ht
+  obtain ⟨Cf, hCf, hnorm⟩ := exists_replicaMetric_symProj_bandProduct_lower_norm β C R ht
   refine ⟨c, Cf, hc, hCf, ?_⟩
   intro k n hk H Ω E₀ gap hgap hΩ hgap_pos Z hZ hZZ J _ _ G Q Y hdisj hnest
     K rMom hmoment htr htone hK T ellC ellR S ε s hlabel hs ξ hξ hξnorm hsym hC hR
     W L F E A B M w φ v δ entropyGap gaps gmax d r b
-  obtain ⟨_, hw, _, hv, hδ, hmass⟩ :=
-    replicaMetric_normalized_symProj_bandProduct_lowDefect_mass_ge
-      β C R hgap hΩ hgap_pos k n hk Z hZ hZZ ht.le
-      G Q Y hdisj hnest T ellC ellR s ξ hξ hsym hC hR
+  obtain ⟨hw, hv, hδ, hrates⟩ := hnorm k n hk H Ω E₀ gap hgap hΩ hgap_pos Z hZ hZZ J G Q Y
+    hdisj hnest T ellC ellR s hs ξ hξ hξnorm hsym hC hR
   refine ⟨hw, hv, hδ, fun τ hτ hτhalf ↦ ?_⟩
   intro rate
-  obtain ⟨hLE, hfar, hnestL⟩ :
-      (∀ j g, Disjoint (L j g) (E j g)) ∧
-        (∀ j g, F j g = (L j g ∪ E j g)ᶜ) ∧
-          ∀ j j' g h, g < h → L j g ∪ E j g ⊆ L j' h :=
-    replicaMetric_lifted_region_geometry G Q Y hdisj hnest
-  have hB (j : J) (g : Fin G) : (B j g).PosDef := by
-    simpa only [B, A, W, hfar] using
-      ((replicaMetric_symProj_compressions_posDef_commute
-        ι₀ k n Z hZ hZZ ht.le G L E hLE hnestL).1 j g).1
-  have hcomm (g h : Fin G) (hgh : g ≠ h) :
-      Commute (T.eval (B · g)) (T.eval (B · h)) := by
-    simpa only [B, A, W, hfar] using
-      (replicaMetric_symProj_meanTree_roots_commute
-        ι₀ k n Z hZ hZZ ht.le G L E hLE hnestL).2 g h hgh T T
-  have hfloorB (j : J) (g : Fin G) :
-      (2 * b) • (1 : Matrix (Fin n) (Fin n) ℂ) ≤ B j g := by
-    simpa only [b, mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0), B, A, W,
-      (regionalOriginalRegion_metric_regions (Q j g) (Y j g) (hdisj j g)).1,
-      (regionalOriginalRegion_metric_regions (Q j g) (Y j g) (hdisj j g)).2.1,
-      (regionalOriginalRegion_metric_regions (Q j g) (Y j g) (hdisj j g)).2.2] using
-      (hfloor k _ _ _
-        (regionalOriginalRegion_metric_partition (Q j g) (Y j g)).1
-        (regionalOriginalRegion_metric_partition (Q j g) (Y j g)).2.1
-        (regionalOriginalRegion_metric_partition (Q j g) (Y j g)).2.2.1
-        ((Finset.union_assoc _ _ _).trans <| (Finset.union_left_comm _ _ _).trans
-          (regionalOriginalRegion_metric_partition (Q j g) (Y j g)).2.2.2) n Z hZ hZZ).2
   let leafRate := fun (j : J) (g : Fin G) ↦
     2 * S + (1 - τ) * entropyGap j g - τ * d -
       (3 + 1 / (2 * t)) * Real.binEntropy τ - 50 * K * t
@@ -184,9 +147,6 @@ theorem exists_replicaMetric_symProj_bandProduct_sharp_lower_norm
       [pinCoeff, Real.log_mul, Real.log_exp, Real.log_rpow, r, leafRate]
     field_simp [ht.ne']
     ring
-  have hcoefficient (j : J) (g : Fin G) :
-      (pinCoeff j g)⁻¹ = Real.exp (2 * t * (k : ℝ) * leafRate j g - r) := by
-    rw [← Real.exp_log (hpinCoeff j g), ← Real.exp_neg, hlog, neg_sub]
   have hmax0 : 0 ≤ gmax :=
     Finset.le_max' (insert (0 : ℝ) gaps) 0 (Finset.mem_insert_self 0 gaps)
   have hmax (f : J × Fin G → ℝ) (p : J × Fin G) :
@@ -213,22 +173,6 @@ theorem exists_replicaMetric_symProj_bandProduct_sharp_lower_norm
               (sub_nonneg.mpr (hτhalf.trans (by norm_num)))).trans
               ((mul_le_mul_of_nonneg_right (sub_le_self 1 hτ.le) hmax0).trans_eq
                 (one_mul gmax))) (2 * S))))
-  have hpNorm : ‖toEuclideanLin Zᴴ ξ‖ ≤ 1 :=
-    (l2_opNorm_mulVec Zᴴ ξ).trans
-      ((mul_le_mul
-        ((l2_opNorm_conjTranspose Z).le.trans
-          (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hZ))
-        hξnorm (norm_nonneg ξ) zero_le_one).trans (one_mul (1 : ℝ)).le)
-  have hp : toEuclideanLin Zᴴ ξ ≠ 0 :=
-    fun h ↦ hw ((congrArg (toEuclideanLin (M ^ (-s))) h).trans (map_zero _))
-  have hnorm := MeanTree.explicit_lower_norm_of_exponential_projection_lower_bound
-    (fun _ : Fin G ↦ T) hB hcomm
-    (fun _ ↦ (hmass τ hτ).1) (fun _ ↦ show 0 < b by positivity)
-    (fun _ ↦ show 0 ≤ 2 * t * (k : ℝ) by positivity)
-    leafRate (fun _ ↦ 2 * S + gmax) (fun _ ↦ r) hrate
-    hfloorB (fun j g ↦ hcoefficient j g ▸ hpinB j g)
-    hs (toEuclideanLin Zᴴ ξ) hp hpNorm
-    (fun _ ↦ div_nonneg hδ hτ.le) (fun _ ↦ (hmass τ hτ).2)
   have hlinear (g : Fin G) :
       (∑ j, T.weight j * ((1 - τ) * entropyGap j g)) =
         (1 - τ) * (∑ j, T.weight j * entropyGap j g) :=
@@ -240,6 +184,7 @@ theorem exists_replicaMetric_symProj_bandProduct_sharp_lower_norm
       (∑ j, T.weight j * leafRate j g) = rate g := by
     simp only [leafRate, rate, mul_add, mul_sub, Finset.sum_add_distrib,
       Finset.sum_sub_distrib, ← Finset.sum_mul, T.sum_weight, one_mul, hlinear]
-  simpa only [hrate_sum, M, w] using! hnorm
+  simpa only [hrate_sum, M, w] using!
+    hrates τ hτ r (2 * S + gmax) leafRate pinCoeff hrate hpinCoeff hlog hpinB
 
 end Matrix

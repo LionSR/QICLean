@@ -504,6 +504,7 @@ theorem choiType_cyclic_reciprocal_one_of_nonneg (hd : 2 ≤ d) (x : ZMod d → 
         exact_mod_cast hscard
       _ = 1 := div_self hd1pos.ne'
 
+omit [NeZero d] in
 /-- **Wolf Chapter 3, Example 3.1, equation (3.20), case `n = 1`.**  The
 rank-one diagonal weight is
 \(a_i=(d-1)|v_i|^2+|v_{i-1}|^2\). -/

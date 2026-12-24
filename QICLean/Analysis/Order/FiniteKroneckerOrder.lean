@@ -195,13 +195,3 @@ theorem Matrix.piKronecker_add_sub_posSemidef
         Matrix.submatrix_sub, Pi.sub_apply, Pi.sub_apply, Matrix.piKronecker_submatrix_cons,
         Matrix.piKronecker_submatrix_cons]
       exact h.2
-
-/-- Tensor-copy specialization of two-sided PSD domination, including zero copies. -/
-theorem Matrix.piKronecker_const_add_sub_posSemidef
-    {n : Type*} [Finite n] (N : ℕ) {A B : Matrix n n ℂ}
-    (hadd : (A + B).PosSemidef) (hsub : (A - B).PosSemidef) :
-    (Matrix.piKronecker (fun _ : Fin N ↦ A) +
-      Matrix.piKronecker (fun _ : Fin N ↦ B)).PosSemidef ∧
-    (Matrix.piKronecker (fun _ : Fin N ↦ A) -
-      Matrix.piKronecker (fun _ : Fin N ↦ B)).PosSemidef :=
-  Matrix.piKronecker_add_sub_posSemidef _ _ (fun _ ↦ hadd) (fun _ ↦ hsub)

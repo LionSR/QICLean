@@ -270,7 +270,8 @@ variable [∀ j, Fintype (m j)] [∀ j, DecidableEq (m j)]
 variable [∀ l, Fintype (p l)] [∀ l, DecidableEq (p l)]
 
 omit [DecidableEq ι] [(i : ι) → DecidableEq (n i)] in
-private theorem eq_of_sum_trace_mul_eq
+/-- The total trace pairing on a finite sum of matrix algebras is nondegenerate. -/
+theorem eq_of_sum_trace_mul_eq
     {A B : ∀ i, Matrix (n i) (n i) ℂ}
     (h : ∀ X : ∀ i, Matrix (n i) (n i) ℂ,
       ∑ i, (A i * X i).trace = ∑ i, (B i * X i).trace) :

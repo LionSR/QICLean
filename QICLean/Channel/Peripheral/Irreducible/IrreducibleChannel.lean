@@ -28,7 +28,8 @@ peripheral spectrum from Wolf Chapter 6.
   `0` is `0`
 * `IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz`:
   peripheral eigenvalues of an irreducible positive trace-preserving map whose
-  trace adjoint satisfies the Schwarz inequality are roots of unity
+  trace adjoint satisfies the Schwarz inequality are roots of unity;
+  `IsChannel.peripheral_isRootOfUnity_of_irreducible` is the case of a channel
 * `compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel`:
   every eigenvalue of the complementary map has modulus below one
 * `spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel`:
@@ -89,6 +90,17 @@ theorem IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_sc
     hE.traceAdjointMap (isTracePreservingMap_iff_traceAdjointMap_one.mp hTP)
     hSchwarz (hIrr.traceAdjointMap hE)
     ⟨(Matrix.traceAdjointMap_hasEigenvalue_iff E μ).mpr hμ.1, hμ.2⟩
+
+/-- Peripheral eigenvalues of an irreducible channel are roots of unity: complete positivity gives
+the Schwarz inequality for the trace adjoint. -/
+theorem IsChannel.peripheral_isRootOfUnity_of_irreducible [NeZero D]
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    (hE : IsChannel E) (hIrr : IsIrreducibleMap E) {μ : ℂ} (hμ : μ ∈ peripheralEigenvalues E) :
+    ∃ p : ℕ, 0 < p ∧ μ ^ p = 1 := by
+  refine hE.pos.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz hE.tp hIrr
+    (fun Y ↦ ?_) μ hμ
+  simpa only [hE.cp.traceAdjointMap.isPositiveMap.map_conjTranspose Y] using
+    hE.cp.traceAdjointMap.kadison_schwarz_of_map_one_eq_one hE.traceAdjointMap_one Y
 
 /-- Channel-level formulation for `compl_eigenvalue_norm_lt_one_of_primitive`.
 

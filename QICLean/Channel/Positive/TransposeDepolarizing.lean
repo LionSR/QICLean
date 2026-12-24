@@ -58,14 +58,11 @@ theorem trace_symmetricTransposeDepolarizing (A : Mat) :
 
 /-- The normalized Choi matrix of the endpoint is a positive scalar
 multiple of the sum of the identity and the swap matrix. -/
-theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
+theorem choiMatrix_symmetricTransposeDepolarizing :
     ChoiRectangular.choiMatrix (symmetricTransposeDepolarizing d) =
       (((q : ℝ) : ℂ) * (d : ℂ)⁻¹) • (1 + swapMatrix d) := by
   ext ⟨i, k⟩ ⟨j, l⟩
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne d))]
-  rw [one_div, show Matrix.single k l ((d : ℂ)⁻¹) =
-    (d : ℂ)⁻¹ • Matrix.single k l 1 by simp, map_smul]
+  rw [ChoiRectangular.choiMatrix_apply_single]
   have ht : (Matrix.single k l (1 : ℂ)).trace = if k = l then 1 else 0 := by
     split_ifs with h
     · subst l
@@ -84,7 +81,7 @@ theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
   ring
 
 /-- The normalized symmetric endpoint is a quantum channel. -/
-theorem symmetricTransposeDepolarizing_isChannel [NeZero d] :
+theorem symmetricTransposeDepolarizing_isChannel :
     IsChannel (symmetricTransposeDepolarizing d) := by
   constructor
   · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2

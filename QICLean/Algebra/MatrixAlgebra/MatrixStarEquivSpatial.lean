@@ -119,7 +119,7 @@ Its coordinate spaces need not have the same index type. Their equal
 cardinalities and the implementing unitary are both derived.
 Source: Schumacher--Werner, bruleU and bruleV, lines 980--1001;
 Skolem--Noether in CPSV16, Appendix C.4. -/
-theorem exists_unitary_conj_of_starAlgEquiv_matrix_between [Nonempty m] [Nonempty n]
+theorem exists_unitary_conj_of_starAlgEquiv_matrix_between [Nonempty n]
     (f : Matrix m m ℂ ≃⋆ₐ[ℂ] Matrix n n ℂ) :
     ∃ U : Matrix n m ℂ, U.IsUnitaryBetween ∧
       ∀ A : Matrix m m ℂ, f A = U * A * Uᴴ := by

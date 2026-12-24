@@ -75,14 +75,8 @@ theorem posDef_of_ker_subset_irreducible
   have hQproj : IsOrthogonalProjection Q := by
     simpa [Q] using hA.isOrthogonalProjection_supportProj
   have hEA : (E A).PosSemidef := hE A hA
-  have hEAQ : E A * Q = E A := by
-    simpa [Q, Matrix.PosSemidef.supportProj] using
-      hA.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hQEA : Q * E A = E A := by
-    have hstar := congrArg Matrix.conjTranspose hEAQ
-    simpa [Matrix.conjTranspose_mul, hEA.isHermitian.eq, hQproj.1.eq] using hstar
-  have hEAsupport : Q * E A * Q = E A := by
-    rw [hQEA, hEAQ]
+  have hEAsupport : Q * E A * Q = E A :=
+    hA.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le hEA.isHermitian hker
   have hQinvariant :
       ∀ X : Matrix (Fin D) (Fin D) ℂ,
         Q * E (Q * X * Q) * Q = E (Q * X * Q) := by

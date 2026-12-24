@@ -102,8 +102,7 @@ theorem finrank_le_four_of_typeII_cols234_zero {H : Submodule ℂ Mat36}
       · exact hc.2.2
       · exact congrFun (congrFun h0 i) 2
   have hdim_eq : Module.finrank ℂ (H.map π) = Module.finrank ℂ H := by
-    rw [show H.map π = LinearMap.range (π.domRestrict H) by ext M; simp,
-      LinearMap.finrank_range_of_inj hπ_inj]
+    rw [← LinearMap.range_domRestrict, LinearMap.finrank_range_of_inj hπ_inj]
   have hle := finrank_le_mul_sub_of_forall_rank_gt (m := 3) (n := 3) (r := 1) (H.map π) <| by
     rintro _ ⟨Y, hY, rfl⟩ hne
     have hYne : Y ≠ 0 := fun h0 ↦ hne (by rw [h0, map_zero])

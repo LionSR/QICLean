@@ -321,7 +321,7 @@ namespace QuantumCircuit.IsCleanImplementation
 
 /-- The ambient initialized columns determine the exact logical initialized columns.
 
-See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5. -/
+See TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5. -/
 theorem logical_columns_of_ambient {ι κ μ : Type*}
     [Fintype ι] [Fintype κ] [DecidableEq κ]
     {J : Matrix ι κ ℂ} {C : Matrix ι ι ℂ} {Z : Matrix κ κ ℂ}

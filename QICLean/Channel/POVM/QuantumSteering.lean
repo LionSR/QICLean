@@ -138,12 +138,6 @@ theorem partialTraceRight_idTensorMap_vecMulVec {dB' : ℕ} (ψ : Fin dA × Fin 
 
 variable {n : ℕ} {ρ : Matrix (Fin dA) (Fin dA) ℂ}
 
-/-- A real scalar multiple of a positive-semidefinite matrix is Hermitian. -/
-private theorem isHermitian_smul_of_posSemidef {α : Type*}
-    {A : Matrix α α ℂ} (hA : A.PosSemidef) (c : ℝ) : (c • A).IsHermitian := by
-  rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-  exact hA.isHermitian.smul (isSelfAdjoint_iff.mpr (by simp))
-
 /-- The support projection of `ρ` absorbs each weighted summand of a convex
 decomposition of `ρ`, on both sides. -/
 private theorem supportProj_mul_smul_mul_supportProj {α : Type*} [Fintype α] [DecidableEq α]
@@ -155,15 +149,8 @@ private theorem supportProj_mul_smul_mul_supportProj {α : Type*} [Fintype α] [
   have hB : ∀ j, (lam j • rho' j).PosSemidef := fun j => (hrho' j).smul (hlam0 j)
   have hker : ∀ v : α → ℂ, ρ *ᵥ v = 0 → (lam i • rho' i) *ᵥ v = 0 := fun v hv =>
     Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB (by rwa [hsum]) i
-  have hright : (lam i • rho' i) * hρ.isHermitian.supportProj = lam i • rho' i :=
-    hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hleft : hρ.isHermitian.supportProj * (lam i • rho' i) = lam i • rho' i := by
-    have h := congrArg Matrix.conjTranspose hright
-    simpa only [Matrix.conjTranspose_mul, hρ.isHermitian.supportProj_isHermitian.eq,
-      (isHermitian_smul_of_posSemidef (hrho' i) (lam i)).eq] using h
-  change hρ.isHermitian.supportProj * (lam i • rho' i) * hρ.isHermitian.supportProj =
-    lam i • rho' i
-  rw [hleft, hright]
+  exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+    (hB i).isHermitian hker
 
 /-- A right pseudo-inverse of the coefficient matrix `C` of a purification of
 `ρ`, built from the generalized inverse of `ρ` on its support:
@@ -279,14 +266,8 @@ theorem exists_povm_of_sum_posSemidef
     intro i
     have hker : ∀ v : α → ℂ, ρ *ᵥ v = 0 → sigma i *ᵥ v = 0 := fun v hv =>
       Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hsigma (by rwa [hsum]) i
-    have hright : sigma i * hρ.isHermitian.supportProj = sigma i :=
-      hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-    have hleft : hρ.isHermitian.supportProj * sigma i = sigma i := by
-      have h := congrArg Matrix.conjTranspose hright
-      simpa only [Matrix.conjTranspose_mul, hρ.isHermitian.supportProj_isHermitian.eq,
-        (hsigma i).isHermitian.eq] using h
-    change hρ.isHermitian.supportProj * sigma i * hρ.isHermitian.supportProj = sigma i
-    rw [hleft, hright]
+    exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+      (hsigma i).isHermitian hker
   have hCX : ∀ i, C * X i * Cᴴ = sigma i := by
     intro i
     have hstep : C * X i * Cᴴ = (C * Cinv) * sigma i * (Cinvᴴ * Cᴴ) := by

@@ -6,11 +6,11 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
 public import QICLean.Channel.Schwarz.TwoPositive
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Choi compression for the rank-one test
@@ -71,10 +71,6 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
-
-namespace Matrix
-
-end Matrix
 
 namespace Submodule
 
@@ -561,51 +557,26 @@ theorem tensorMapIdLM_rankOne_eq_rightCompression
     Matrix.tensorMapIdLM (δ := Fin k) T
         (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))) =
       rightCompression T X := by
-  classical
   ext ⟨i, p⟩ ⟨j, q⟩
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
   have hblock :
       (Matrix.of fun a b =>
           Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
             (a, p) (b, q)) =
-        ∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
-    calc
-      (Matrix.of fun a b =>
-          Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
-            (a, p) (b, q))
-          = Matrix.of fun a b => (X a p * star (X b q)) * (c * star c) := by
-            ext a b
-            simp [compressedOmegaVector, c, Matrix.vecMulVec_apply]
-            ring
-      _ = ∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
-            rw [Matrix.matrix_eq_sum_single
-              (Matrix.of fun a b => (X a p * star (X b q)) * (c * star c))]
-            simp [MaximallyEntangled.omegaSlice_eq_single, c, Matrix.smul_single,
-              smul_eq_mul]
-  calc
-    Matrix.tensorMapIdLM (δ := Fin k) T
-        (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X)))
-        (i, p) (j, q)
-        = T (Matrix.of fun a b =>
-            Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
-              (a, p) (b, q)) i j := rfl
-    _ = T (∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b) i j := by
-        rw [hblock]
-    _ = (∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • T (Matrix.bipartiteSlice (Matrix.omegaProj d) a b)) i j := by
-        simp [map_sum]
-    _ = rightCompression T X (i, p) (j, q) := by
-        rw [rightCompression_apply]
-        simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-          ChoiRectangular.choiMatrix_apply]
-        apply Finset.sum_congr rfl
-        intro a _
-        apply Finset.sum_congr rfl
-        intro b _
-        ring_nf
+        ∑ a, ∑ b, (X a p * star (X b q) * (d : ℂ)⁻¹) • Matrix.single a b (1 : ℂ) := by
+    simp only [Matrix.smul_single, smul_eq_mul, mul_one]
+    refine Eq.trans ?_ (Matrix.matrix_eq_sum_single
+      (Matrix.of fun a b ↦ X a p * star (X b q) * (d : ℂ)⁻¹))
+    ext a b
+    simp [compressedOmegaVector, Matrix.vecMulVec_apply,
+      ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
+    ring
+  change T (Matrix.of fun a b =>
+    Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
+      (a, p) (b, q)) i j = _
+  rw [hblock, rightCompression_apply]
+  simp only [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    ChoiRectangular.choiMatrix_apply_single]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
 
 /-- Rectangular compression form of Wolf, Proposition 3.1, equation (3.4):
 when `d > 0`, `k`-positivity of a map from `M_d(ℂ)` to `M_{d'}(ℂ)` is

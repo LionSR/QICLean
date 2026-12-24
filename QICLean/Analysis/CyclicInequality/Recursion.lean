@@ -48,18 +48,6 @@ def coordinateSum (x : ι → ℝ) : ℝ := ∑ i, x i
 /-- The Euclidean pairing written in coordinate-algebra notation. -/
 def coordinatePairing (x y : ι → ℝ) : ℝ := ∑ i, x i * y i
 
-/-- The null space `N = {x | f(x*x) = 0}` in Nowosad's construction is zero
-for the faithful coordinate sum.  Thus equation (1.29) descends without an
-error term in the finite coordinate algebra. -/
-theorem coordinate_null_eq_zero {x : ι → ℝ}
-    (hx : coordinateSum (x * x) = 0) : x = 0 := by
-  funext i
-  have hi : x i * x i = 0 := by
-    apply (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ ↦ mul_self_nonneg (x j))).mp _ i (Finset.mem_univ i)
-    simpa [coordinateSum] using hx
-  simpa using (mul_self_eq_zero.mp hi)
-
 /-- The quadratic form obtained from the second variation at the unit after
 subtracting the multiplication part of the operator. -/
 def minimumQuadraticForm (A : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (x : ι → ℝ) : ℝ :=

@@ -10,7 +10,9 @@ public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Support.InverseSandwich
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Maximal support for fixed points of positive maps
@@ -23,8 +25,6 @@ special case.
 
 ## Main declarations
 
-* `Kraus.stationaryProj_absorb_of_le_smul` -- scalar domination transfers support.
-* `Kraus.stationaryProj_absorb_of_le` -- Loewner domination transfers support.
 * `IsPositiveMap.exists_maximalSupport_fixedPoint_of_hasBoundedOrbits` -- the
   bounded-orbit form of maximal support.
 * `IsPositiveMap.exists_maximalSupport_fixedPoint` -- the trace-preserving
@@ -45,91 +45,7 @@ section MaximalSupportBasic
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex
 
-namespace Kraus
-
-variable {D : ℕ}
-
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
-/-- **Domination by a scalar multiple transfers the support.** For positive
-semidefinite matrices $P$ and $\rho$, if $P\preceq c\rho$, then the support
-projection $Q$ of $\rho$ absorbs $P$ on both sides. -/
-theorem stationaryProj_absorb_of_le_smul {ρ P : Mat} (hρ : ρ.PosSemidef)
-    (hP : P.PosSemidef) (c : ℂ) (hle : P ≤ c • ρ) :
-    hρ.supportProj * P = P ∧ P * hρ.supportProj = P := by
-  set Q : Mat := hρ.supportProj
-  have hQproj : IsOrthogonalProjection Q := hρ.isOrthogonalProjection_supportProj
-  have hQherm : Qᴴ = Q := hQproj.1.eq
-  have h1Q : (1 - Q)ᴴ = 1 - Q := by
-    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hQherm]
-  have hQρ : Q * ρ = ρ := by
-    simpa [Q] using hρ.supportProj_mul_self
-  have hρzero : (1 - Q) * (c • ρ) * (1 - Q) = 0 := by
-    have h : (1 - Q) * ρ = 0 := by
-      rw [Matrix.sub_mul, Matrix.one_mul, hQρ, sub_self]
-    rw [Matrix.mul_smul, h, smul_zero, Matrix.zero_mul]
-  have hPzero : (1 - Q) * P * (1 - Q) = 0 := by
-    have hupper : (1 - Q) * P * (1 - Q) ≤ 0 := by
-      have hconj : (1 - Q) * P * (1 - Q) ≤ (1 - Q) * (c • ρ) * (1 - Q) := by
-        rw [← sub_nonneg] at hle ⊢
-        have hpsd : ((1 - Q)ᴴ * (c • ρ - P) * (1 - Q)).PosSemidef :=
-          hle.posSemidef.conjTranspose_mul_mul_same (1 - Q)
-        rw [h1Q] at hpsd
-        have heq :
-            (1 - Q) * (c • ρ) * (1 - Q) - (1 - Q) * P * (1 - Q) =
-              (1 - Q) * (c • ρ - P) * (1 - Q) := by
-          rw [mul_sub (1 - Q) (c • ρ) P,
-            sub_mul ((1 - Q) * (c • ρ)) ((1 - Q) * P) (1 - Q)]
-        rw [heq]
-        exact hpsd.nonneg
-      calc
-        (1 - Q) * P * (1 - Q) ≤ (1 - Q) * (c • ρ) * (1 - Q) := hconj
-        _ = 0 := hρzero
-    have hlower : (0 : Mat) ≤ (1 - Q) * P * (1 - Q) := by
-      have hpsd : ((1 - Q)ᴴ * P * (1 - Q)).PosSemidef :=
-        hP.conjTranspose_mul_mul_same (1 - Q)
-      rw [h1Q] at hpsd
-      exact hpsd.nonneg
-    exact le_antisymm hupper hlower
-  have hS_herm : (CFC.sqrt P)ᴴ = CFC.sqrt P := by
-    simpa [Matrix.star_eq_conjTranspose] using
-      (CFC.sqrt_nonneg (a := P)).isSelfAdjoint.star_eq
-  have hSS : CFC.sqrt P * CFC.sqrt P = P :=
-    CFC.sqrt_mul_sqrt_self P hP.nonneg
-  have hMzero : ((1 - Q) * CFC.sqrt P) * ((1 - Q) * CFC.sqrt P)ᴴ = 0 := by
-    rw [Matrix.conjTranspose_mul, hS_herm, h1Q]
-    calc
-      (1 - Q) * CFC.sqrt P * (CFC.sqrt P * (1 - Q)) =
-          (1 - Q) * (CFC.sqrt P * CFC.sqrt P) * (1 - Q) := by
-            simp [Matrix.mul_assoc]
-      _ = (1 - Q) * P * (1 - Q) := by rw [hSS]
-      _ = 0 := hPzero
-  have hMsqrt : (1 - Q) * CFC.sqrt P = 0 :=
-    Matrix.self_mul_conjTranspose_eq_zero.mp hMzero
-  have hQP : Q * P = P := by
-    have h : (1 - Q) * P = 0 := by
-      calc
-        (1 - Q) * P = ((1 - Q) * CFC.sqrt P) * CFC.sqrt P := by
-          rw [Matrix.mul_assoc, hSS]
-        _ = 0 := by rw [hMsqrt, Matrix.zero_mul]
-    rw [Matrix.sub_mul, Matrix.one_mul] at h
-    exact (sub_eq_zero.mp h).symm
-  refine ⟨hQP, ?_⟩
-  have h := congrArg Matrix.conjTranspose hQP
-  rwa [Matrix.conjTranspose_mul, hQherm, hP.isHermitian.eq] at h
-
-/-- **Loewner domination transfers the support.** If $P\preceq\rho$ for
-positive semidefinite matrices, the support projection of $\rho$ absorbs $P$. -/
-theorem stationaryProj_absorb_of_le {ρ P : Mat} (hρ : ρ.PosSemidef)
-    (hP : P.PosSemidef) (hle : P ≤ ρ) :
-    hρ.supportProj * P = P ∧ P * hρ.supportProj = P := by
-  simpa using stationaryProj_absorb_of_le_smul hρ hP 1 (by simpa using hle)
-
-end Kraus
-
 namespace IsPositiveMap
-
-open Kraus
 
 variable {D : ℕ}
 
@@ -180,36 +96,15 @@ theorem exists_maximalSupport_fixedPoint_of_hasBoundedOrbits
       have hsupported (A : Matrix (Fin D) (Fin D) ℂ) (hA : A.PosSemidef) :
           hρ₀psd.supportProj * P A * hρ₀psd.supportProj = P A := by
         have hPA : (P A).PosSemidef := hPpos A hA
-        obtain ⟨hQA, hAQ⟩ := stationaryProj_absorb_of_le_smul
-          hρ₀psd hPA A.trace (hbound A hA)
+        obtain ⟨hQA, hAQ⟩ := hPA.supportProj_absorb_of_le_smul hρ₀psd (hbound A hA)
         rw [Matrix.mul_assoc, hAQ, hQA]
-      have hHermitianSupport (H : Matrix (Fin D) (Fin D) ℂ)
-          (hH : H.IsHermitian) (hHfix : T H = H) :
-          hρ₀psd.supportProj * H * hρ₀psd.supportProj = H := by
-        let A : Matrix (Fin D) (Fin D) ℂ := H⁺
-        let B : Matrix (Fin D) (Fin D) ℂ := H⁻
-        have hA : A.PosSemidef :=
-          Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H)
-        have hB : B.PosSemidef :=
-          Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H)
-        have hdecomp : H = A - B := by
-          simpa only [A, B] using
-            (CFC.posPart_sub_negPart H (isSelfAdjoint_iff.mpr hH)).symm
-        rw [← hPfixed H hHfix, hdecomp, P.map_sub, Matrix.mul_sub,
-          Matrix.sub_mul, hsupported A hA, hsupported B hB]
-      obtain ⟨H₁, H₂, hH₁def, hH₂def, hH₁herm, hH₂herm, hXeq⟩ :=
-        Matrix.exists_isHermitian_decomposition X
-      have hXstar : T Xᴴ = Xᴴ := by
-        rw [hT.map_conjTranspose, hXfix]
-      have hH₁fix : T H₁ = H₁ := by
-        rw [hH₁def, T.map_add, hXfix, hXstar]
-      have hH₂fix : T H₂ = H₂ := by
-        rw [hH₂def, T.map_smul, T.map_sub, hXfix, hXstar]
-      have hH₁support := hHermitianSupport H₁ hH₁herm hH₁fix
-      have hH₂support := hHermitianSupport H₂ hH₂herm hH₂fix
-      conv_lhs => rw [hXeq]
-      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_smul, Matrix.smul_mul, hH₁support, hH₂support, ← hXeq]
+      have h : (LinearMap.mulLeft ℂ hρ₀psd.supportProj ∘ₗ
+          LinearMap.mulRight ℂ hρ₀psd.supportProj) ∘ₗ P = P :=
+        Matrix.linearMap_ext_of_posSemidef fun A hA =>
+          (Matrix.mul_assoc _ _ _).symm.trans (hsupported A hA)
+      have hX := LinearMap.congr_fun h X
+      rw [LinearMap.comp_apply, hPfixed X hXfix] at hX
+      exact (Matrix.mul_assoc _ _ _).trans hX
 
 /-- **Maximal support of fixed points.** Let $T$ be a positive trace-preserving
 endomorphism and $T_\infty$ its mean-ergodic projection. Then
@@ -261,8 +156,9 @@ local notation "Mat" => Matrix (Fin D) (Fin D) Complex
 entire fixed-point space of a positive trace-preserving map.
 
 This is the exact `every maximum rank` support step used in Wolf Corollary
-6.7.  The proof compares the chosen matrix with the canonical maximal-support
-point through ranks of their support projections. -/
+6.7.  The kernel of `rho` contains that of the canonical maximal-support point
+`rho0`; since the ranks agree, the two kernels, and hence the two support
+projections, coincide. -/
 theorem maximalSupport_of_maximalRank
     {T : Mat →ₗ[Complex] Mat} (hT : IsPositiveMap T)
     (hTP : IsTracePreservingMap T)
@@ -272,137 +168,30 @@ theorem maximalSupport_of_maximalRank
     ∀ X : Mat, T X = X →
       hrho.supportProj * X * hrho.supportProj = X := by
   classical
-  let hbounded := hT.hasBoundedOrbits_of_tracePreserving hTP
-  let rho0 := LinearMap.meanErgodicProjection
-    (𝕜 := ℂ) (E := Matrix (Fin D) (Fin D) ℂ) T hbounded 1
-  obtain ⟨hrho0, hrho0Fix, hmax⟩ :
-      ∃ hrho0 : rho0.PosSemidef, T rho0 = rho0 ∧
-        ∀ X : Mat, T X = X →
-          hrho0.supportProj * X * hrho0.supportProj = X := by
-    simpa only [rho0, hbounded] using hT.exists_maximalSupport_fixedPoint hTP
-  set Q0 : Mat := hrho0.supportProj
-  set P : Mat := hrho.supportProj
-  have hQ0herm : Q0ᴴ = Q0 :=
-    (hrho0.isOrthogonalProjection_supportProj).1.eq
-  have hPherm : Pᴴ = P :=
-    (hrho.isOrthogonalProjection_supportProj).1.eq
-  have hQ0idem : Q0 * Q0 = Q0 :=
-    (hrho0.isOrthogonalProjection_supportProj).2
-  have hPidem : P * P = P :=
-    (hrho.isOrthogonalProjection_supportProj).2
-  rcases eq_or_ne rho0 0 with hrho0Zero | hrho0Ne
-  · have hQ0zero : Q0 = 0 := by
-      refine Matrix.ext_of_mulVec_single fun j ↦ ?_
-      rw [show Q0 = hrho0.supportProj from rfl, Matrix.zero_mulVec]
-      exact hrho0.supportProj_mulVec_eq_zero_of_mulVec_eq_zero _ (by
-        rw [hrho0Zero, Matrix.zero_mulVec])
-    intro X hX
-    have hXzero : X = 0 := by
-      have h := hmax X hX
-      rw [hQ0zero] at h
-      simpa using h.symm
-    rw [hXzero, Matrix.mul_zero, Matrix.zero_mul]
-  · have hcNonneg : (0 : Complex) ≤ rho0.trace := hrho0.trace_nonneg
-    have hcNe : rho0.trace ≠ 0 := by
-      intro hzero
-      have hSstar : (CFC.sqrt rho0)ᴴ = CFC.sqrt rho0 :=
-        Matrix.conjTranspose_cfc_sqrt rho0
-      have hSS : CFC.sqrt rho0 * CFC.sqrt rho0 = rho0 :=
-        CFC.sqrt_mul_sqrt_self rho0 hrho0.nonneg
-      have htrace : ((CFC.sqrt rho0)ᴴ * CFC.sqrt rho0).trace = 0 := by
-        rw [hSstar, hSS]
-        exact hzero
-      have hsqrtZero : CFC.sqrt rho0 = 0 :=
-        Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp htrace
-      exact hrho0Ne (by rw [← hSS, hsqrtZero, Matrix.mul_zero])
-    have him : rho0.trace.im = 0 :=
-      ((Complex.nonneg_iff.mp hcNonneg).2).symm
-    have hreNonneg : 0 ≤ rho0.trace.re :=
-      (Complex.nonneg_iff.mp hcNonneg).1
-    have hreNe : rho0.trace.re ≠ 0 := by
-      intro h
-      exact hcNe (Complex.ext h him)
-    have htraceReal : rho0.trace = ((rho0.trace.re : Real) : Complex) :=
-      Complex.ext rfl (by simp [him])
-    let c : Real := (rho0.trace.re)⁻¹
-    have hcNonnegReal : 0 ≤ c := inv_nonneg.mpr hreNonneg
-    have hcNeReal : c ≠ 0 := inv_ne_zero hreNe
-    let sigma : Mat := ((c : Real) : Complex) • rho0
-    have hsigmaPsd : sigma.PosSemidef := by
-      have h := hrho0.conjTranspose_mul_mul_same
-        (((Real.sqrt c : Real) : Complex) • (1 : Mat))
-      have heq : (((Real.sqrt c : Real) : Complex) • (1 : Mat))ᴴ * rho0 *
-          (((Real.sqrt c : Real) : Complex) • (1 : Mat)) = sigma := by
-        rw [show sigma = ((c : Real) : Complex) • rho0 from rfl,
-          Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
-          Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, Matrix.mul_one,
-          smul_smul]
-        congr 1
-        rw [show star (((Real.sqrt c : Real) : Complex)) =
-          ((Real.sqrt c : Real) : Complex) by simp]
-        rw [← Complex.ofReal_mul, Real.mul_self_sqrt hcNonnegReal]
-      rw [← heq]
-      exact h
-    have hsigmaTrace : sigma.trace = 1 := by
-      rw [show sigma = ((c : Real) : Complex) • rho0 from rfl,
-        Matrix.trace_smul, htraceReal, smul_eq_mul, ← Complex.ofReal_mul,
-        inv_mul_cancel₀ hreNe, Complex.ofReal_one]
-    have hsigmaFix : T sigma = sigma := by
-      rw [show sigma = ((c : Real) : Complex) • rho0 from rfl,
-        T.map_smul, hrho0Fix]
-    have hsigmaRank : sigma.rank = rho0.rank := by
-      rw [show sigma = ((c : Real) : Complex) • rho0 from rfl,
-        Matrix.smul_eq_diagonal_mul]
-      refine Matrix.rank_mul_eq_right_of_det_ne_zero _ _ ?_
-      rw [Matrix.det_diagonal, Finset.prod_const]
-      exact pow_ne_zero _ (Complex.ofReal_ne_zero.mpr hcNeReal)
-    have hrankLower : rho0.rank ≤ rho.rank :=
-      hsigmaRank ▸ hrhoMax sigma hsigmaPsd hsigmaTrace hsigmaFix
-    have hQ0rhoQ0 : Q0 * rho * Q0 = rho := hmax rho hrhoFix
-    have hrankUpper : rho.rank ≤ rho0.rank := by
-      calc
-        rho.rank = (Q0 * rho * Q0).rank := by rw [hQ0rhoQ0]
-        _ ≤ (Q0 * rho).rank := Matrix.rank_mul_le_left _ _
-        _ ≤ Q0.rank := Matrix.rank_mul_le_left _ _
-        _ = rho0.rank := hrho0.supportProj_rank
-    have hrankEq : rho.rank = rho0.rank :=
-      le_antisymm hrankUpper hrankLower
-    have hrhoQ0 : rho * Q0 = rho := by
-      conv_lhs => rw [← hQ0rhoQ0]
-      rw [Matrix.mul_assoc, Matrix.mul_assoc, hQ0idem, ← Matrix.mul_assoc]
-      exact hQ0rhoQ0
-    have hPQ0 : P * Q0 = P := by
-      have hsub : P * (1 - Q0) = 0 := by
-        refine Matrix.ext_of_mulVec_single fun j ↦ ?_
-        rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
-        refine hrho.supportProj_mulVec_eq_zero_of_mulVec_eq_zero _ ?_
-        rw [Matrix.mulVec_mulVec,
-          show rho * (1 - Q0) = 0 by
-            rw [Matrix.mul_sub, Matrix.mul_one, hrhoQ0, sub_self],
-          Matrix.zero_mulVec]
-      rw [Matrix.mul_sub, Matrix.mul_one] at hsub
-      exact (sub_eq_zero.mp hsub).symm
-    have hQ0P : Q0 * P = P := by
-      have h := congrArg Matrix.conjTranspose hPQ0
-      rwa [Matrix.conjTranspose_mul, hQ0herm, hPherm] at h
-    have hR : (Q0 - P) * (Q0 - P) = Q0 - P := by
-      rw [mul_sub (Q0 - P) Q0 P, sub_mul Q0 P Q0,
-        sub_mul Q0 P P, hQ0idem, hPQ0, hQ0P, hPidem]
-      abel
-    have hRstar : (Q0 - P)ᴴ = Q0 - P := by
-      rw [Matrix.conjTranspose_sub, hQ0herm, hPherm]
-    have hRtrace : ((Q0 - P)ᴴ * (Q0 - P)).trace = 0 := by
-      rw [hRstar, hR, Matrix.trace_sub,
-        show Q0 = hrho0.supportProj from rfl,
-        show P = hrho.supportProj from rfl,
-        hrho0.supportProj_trace, hrho.supportProj_trace,
-        hrankEq, sub_self]
-    have hPeq : P = Q0 := by
-      have h := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hRtrace
-      exact (sub_eq_zero.mp h).symm
-    intro X hX
-    rw [hPeq]
-    exact hmax X hX
+  obtain ⟨hrho0, hrho0Fix, hmax⟩ := hT.exists_maximalSupport_fixedPoint hTP
+  set rho0 := LinearMap.meanErgodicProjection (𝕜 := ℂ) (E := Matrix (Fin D) (Fin D) ℂ) T
+    (hT.hasBoundedOrbits_of_tracePreserving hTP) 1
+  have hrank : rho0.rank ≤ rho.rank := by
+    rcases eq_or_ne rho0 0 with h0 | h0
+    · simp [h0]
+    · have hd := hrho0.inv_trace_smul_mem_densityMatrices h0
+      have hc : rho0.trace⁻¹ ≠ 0 :=
+        inv_ne_zero fun h ↦ h0 (hrho0.trace_eq_zero_iff.1 h)
+      rw [← rank_smul_of_mem_nonZeroDivisors rho0 (mem_nonZeroDivisors_of_ne_zero hc)]
+      exact hrhoMax _ hd.1 hd.2 (by rw [T.map_smul, hrho0Fix])
+  have hker0 (v : Fin D → ℂ) (hv : rho0 *ᵥ v = 0) : rho *ᵥ v = 0 := by
+    rw [← hmax rho hrhoFix, ← Matrix.mulVec_mulVec,
+      hrho0.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v hv, Matrix.mulVec_zero]
+  have hle : LinearMap.ker rho0.mulVecLin ≤ LinearMap.ker rho.mulVecLin := hker0
+  have hker := Submodule.eq_of_le_of_finrank_le hle (by
+    have h1 := rho.rank_add_finrank_ker
+    have h2 := rho0.rank_add_finrank_ker
+    omega)
+  intro X hX
+  have hQ : hrho.supportProj = hrho0.supportProj :=
+    hrho.isHermitian.supportProj_eq_of_mulVec_eq_zero_iff hrho0.isHermitian
+      fun v ↦ (SetLike.ext_iff.1 hker v).symm
+  rw [hQ, hmax X hX]
 
 end IsPositiveMap
 

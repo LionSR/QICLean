@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -13,6 +12,8 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Complex.Module
+public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Spectral decomposition lemmas for complex matrices
@@ -22,11 +23,10 @@ matrix to outer-product sums over its spectral data.
 
 ## Main results
 
-* `Matrix.mul_single_mul_conjTranspose_eq_vecMulVec` — conjugating a scaled
-  matrix unit `(c · c') · E_{i,j}` by `K` and `Kᴴ` yields the rank-one outer
-  product of the corresponding columns of `K`.
 * `Matrix.PosSemidef.exists_compact_spectral_isometry` — an isometric
-  diagonal factorization indexed by the matrix rank.
+  diagonal factorization indexed by the matrix rank;
+  `Matrix.PosSemidef.exists_eq_mul_conjTranspose_of_rank_eq` — a factorization \(E E^\dagger\)
+  with as many columns as the rank.
 * `Matrix.trace_eq_sum_spectral_weights` — the trace of an isometric
   diagonal factorization.
 * `Matrix.PosSemidef.eq_sum_vecMulVec_nonzero_eigs` — a positive semidefinite
@@ -57,42 +57,19 @@ open Matrix Finset BigOperators
 
 namespace Matrix
 
-/-- Conjugating a scaled matrix unit by `K` and `Kᴴ` gives the
-correspondingly scaled outer product of columns of `K`. -/
-theorem mul_single_mul_conjTranspose_eq_smul_vecMulVec
-    {m n : Type*} [Fintype n] [DecidableEq n]
-    (K : Matrix m n ℂ) (c : ℂ) (i₂ j₂ : n) :
-    K * Matrix.single i₂ j₂ c * Kᴴ =
-      c • Matrix.vecMulVec (fun i₁ : m => K i₁ i₂)
-        (fun j₁ : m => star (K j₁ j₂)) := by
-  rw [show Matrix.single i₂ j₂ c =
-      c • Matrix.vecMulVec (Pi.single i₂ (1 : ℂ)) (Pi.single j₂ 1) by
-    rw [← Matrix.single_eq_single_vecMulVec_single i₂ j₂]
-    simp]
-  rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
-  ext i₁ j₁
-  simp [Matrix.vecMulVec_apply, Matrix.conjTranspose_apply, Matrix.col, Matrix.row]
-
-/-- Conjugating the scaled matrix unit `(c · star c) · E_{i,j}` by `K` and `Kᴴ`
-yields the rank-one outer product of the scaled columns of `K`:
-`K * ((c * star c) · E_{i,j}) * Kᴴ = (c · K_col(i)) (c · K_col(j))†`, where
-the second factor is the conjugate-scaled column. The operator `K` may be
-rectangular: the conjugated matrix unit acts on the column index type of
-`K`. -/
-theorem mul_single_mul_conjTranspose_eq_vecMulVec
-    {m n : Type*} [Fintype n] [DecidableEq n]
-    (K : Matrix m n ℂ) (c : ℂ) (i₂ j₂ : n) :
-    K * Matrix.single i₂ j₂ (c * star c) * Kᴴ =
-      Matrix.vecMulVec (fun i₁ : m => c * K i₁ i₂)
-        (fun j₁ : m => star (c * K j₁ j₂)) := by
-  rw [show Matrix.single i₂ j₂ (c * star c) =
-      (c * star c) • Matrix.vecMulVec (Pi.single i₂ (1 : ℂ)) (Pi.single j₂ 1) by
-    rw [← Matrix.single_eq_single_vecMulVec_single i₂ j₂]
-    simp]
-  rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
-  ext i₁ j₁
-  simp [Matrix.vecMulVec_apply, Matrix.conjTranspose_apply, Matrix.col, Matrix.row]
-  ring_nf
+/-- The weighted spectral decomposition of a positive semidefinite matrix into
+rank-one projectors onto the unit eigenvectors. -/
+theorem PosSemidef.eq_sum_eigenvalue_smul_eigenprojector
+    {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+    (hA : A.PosSemidef) :
+    A = ∑ i : n, (hA.1.eigenvalues i : ℂ) •
+      Matrix.vecMulVec (fun p => hA.1.eigenvectorUnitary p i)
+        (fun p => star (hA.1.eigenvectorUnitary p i)) := by
+  ext p q
+  conv_lhs => rw [IsHermitian.spectral_form hA.1]
+  simp only [Matrix.mul_apply (M := _ * _), mul_diagonal, Matrix.sum_apply, Matrix.smul_apply,
+    vecMulVec_apply, smul_eq_mul, star_apply]
+  exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- A positive semidefinite matrix equals the sum of the rank-one outer
 products coming from its nonzero eigenvalues and eigenvectors. -/
@@ -108,101 +85,17 @@ theorem PosSemidef.eq_sum_vecMulVec_nonzero_eigs
           (fun p : n =>
             star (((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
               hApsd.1.eigenvectorUnitary p i.val)) := by
-  let hA : A.IsHermitian := hApsd.1
-  let c : n → ℂ := fun i => (Real.sqrt (hA.eigenvalues i) : ℂ)
-  let term : n → Matrix n n ℂ := fun i =>
-    Matrix.vecMulVec (fun p : n => c i * hA.eigenvectorUnitary p i)
-      (fun p : n => star (c i * hA.eigenvectorUnitary p i))
-  have hsum_all : A = ∑ i : n, term i := by
-    calc
-      A =
-          hA.eigenvectorUnitary *
-            Matrix.diagonal (fun i => (hA.eigenvalues i : ℂ)) *
-            star hA.eigenvectorUnitary := by
-              simpa [Unitary.conjStarAlgAut_apply, Function.comp_def, hA] using
-                hA.spectral_theorem
-      _ =
-          hA.eigenvectorUnitary *
-            (∑ i : n, Matrix.single i i ((hA.eigenvalues i : ℂ))) *
-            star hA.eigenvectorUnitary := by
-              rw [Matrix.sum_single_eq_diagonal]
-      _ =
-          ∑ i : n,
-            hA.eigenvectorUnitary * Matrix.single i i ((hA.eigenvalues i : ℂ)) *
-              star hA.eigenvectorUnitary := by
-              rw [Matrix.mul_sum, Matrix.sum_mul]
-      _ = ∑ i : n, term i := by
-            refine Finset.sum_congr rfl ?_
-            intro i _
-            have hEig : (hA.eigenvalues i : ℂ) = c i * star (c i) := by
-              calc
-                (hA.eigenvalues i : ℂ)
-                    = (((Real.sqrt (hA.eigenvalues i)) ^ 2 : ℝ) : ℂ) := by
-                        rw [Real.sq_sqrt (hApsd.eigenvalues_nonneg i)]
-                _ = c i * star (c i) := by
-                        simp [c, pow_two]
-            rw [hEig]
-            simpa [term, c, ← Matrix.star_eq_conjTranspose] using
-              (mul_single_mul_conjTranspose_eq_vecMulVec
-                (K := (hA.eigenvectorUnitary : Matrix n n ℂ)) (c := c i) i i)
-  have hsplit :
-      (∑ i : {j // hA.eigenvalues j ≠ 0}, term i.val) +
-      ∑ i : {j // ¬ hA.eigenvalues j ≠ 0}, term i.val =
-        ∑ i : n, term i := by
-    simpa using
-      (Fintype.sum_subtype_add_sum_subtype (p := fun j => hA.eigenvalues j ≠ 0) term)
-  have hzero :
-      ∑ i : {j // ¬ hA.eigenvalues j ≠ 0}, term i.val = 0 := by
-    exact Fintype.sum_eq_zero (fun i : {j // ¬ hA.eigenvalues j ≠ 0} => term i.val) <| by
-      intro i
-      have hi : hA.eigenvalues i.val = 0 := by simpa using i.property
-      ext a b
-      dsimp [term, c]
-      simp [Matrix.vecMulVec_apply, hi]
-  have hsubtype :
-      ∑ i : {j // hA.eigenvalues j ≠ 0}, term i.val = ∑ i : n, term i := by
-    simpa [hzero] using hsplit
-  calc
-    A = ∑ i : n, term i := hsum_all
-    _ = ∑ i : {j // hA.eigenvalues j ≠ 0}, term i.val := hsubtype.symm
-    _ =
-        ∑ i : {j // hApsd.1.eigenvalues j ≠ 0},
-          Matrix.vecMulVec
-            (fun p : n =>
-              ((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
-                hApsd.1.eigenvectorUnitary p i.val)
-            (fun p : n =>
-              star (((Real.sqrt (hApsd.1.eigenvalues i.val) : ℂ)) *
-                hApsd.1.eigenvectorUnitary p i.val)) := by
-          simp [term, c]
-
-/-- The weighted spectral decomposition of a positive semidefinite matrix into
-rank-one projectors onto the unit eigenvectors. -/
-theorem PosSemidef.eq_sum_eigenvalue_smul_eigenprojector
-    {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-    (hA : A.PosSemidef) :
-    A = ∑ i : n, (hA.1.eigenvalues i : ℂ) •
-      Matrix.vecMulVec (fun p => hA.1.eigenvectorUnitary p i)
-        (fun p => star (hA.1.eigenvectorUnitary p i)) := by
-  calc
-    A = hA.1.eigenvectorUnitary *
-        Matrix.diagonal (fun i => (hA.1.eigenvalues i : ℂ)) *
-        star hA.1.eigenvectorUnitary := by
-      simpa [Unitary.conjStarAlgAut_apply, Function.comp_def] using hA.1.spectral_theorem
-    _ = hA.1.eigenvectorUnitary *
-        (∑ i : n, Matrix.single i i (hA.1.eigenvalues i : ℂ)) *
-        star hA.1.eigenvectorUnitary := by rw [Matrix.sum_single_eq_diagonal]
-    _ = ∑ i : n, hA.1.eigenvectorUnitary *
-        Matrix.single i i (hA.1.eigenvalues i : ℂ) *
-        star hA.1.eigenvectorUnitary := by rw [Matrix.mul_sum, Matrix.sum_mul]
-    _ = ∑ i : n, (hA.1.eigenvalues i : ℂ) •
-        Matrix.vecMulVec (fun p => hA.1.eigenvectorUnitary p i)
-          (fun p => star (hA.1.eigenvectorUnitary p i)) := by
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      simpa [← Matrix.star_eq_conjTranspose] using
-        (mul_single_mul_conjTranspose_eq_smul_vecMulVec
-          (K := (hA.1.eigenvectorUnitary : Matrix n n ℂ))
-          (c := (hA.1.eigenvalues i : ℂ)) i i)
+  refine hApsd.eq_sum_eigenvalue_smul_eigenprojector.trans (Fintype.sum_of_injective Subtype.val
+    Subtype.val_injective _ _ (fun i hi ↦ ?_) fun i ↦ ?_).symm
+  · have h : hApsd.1.eigenvalues i = 0 := by simpa using hi
+    rw [h, Complex.ofReal_zero, zero_smul]
+  · ext p q
+    have h : (√(hApsd.1.eigenvalues i) : ℂ) * √(hApsd.1.eigenvalues i) =
+        hApsd.1.eigenvalues i := by
+      rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hApsd.eigenvalues_nonneg i)]
+    simp only [vecMulVec_apply, star_mul', Complex.star_def, Complex.conj_ofReal,
+      Matrix.smul_apply, smul_eq_mul, ← h]
+    ring
 
 /-- A positive semidefinite matrix has an isometric spectral factorization
 indexed by its rank, with strictly positive diagonal weights. -/
@@ -212,55 +105,43 @@ theorem PosSemidef.exists_compact_spectral_isometry {n : Type*} [Fintype n]
       (∀ i, 0 < a i) ∧ Uᴴ * U = 1 ∧
       A = U * Matrix.diagonal (fun i => (a i : ℂ)) * Uᴴ := by
   classical
-  let I := {j : n // hA.isHermitian.eigenvalues j ≠ 0}
+  let e : Fin A.rank ≃ {j : n // hA.isHermitian.eigenvalues j ≠ 0} :=
+    Fintype.equivOfCardEq (by simp [hA.isHermitian.rank_eq_card_non_zero_eigs])
   let V : Matrix n n ℂ := hA.1.eigenvectorUnitary
-  let term : n → Matrix n n ℂ := fun j =>
-    (hA.1.eigenvalues j : ℂ) •
-      vecMulVec (fun p => V p j) (fun p => star (V p j))
-  have hAll := hA.eq_sum_eigenvalue_smul_eigenprojector
-  change A = ∑ j : n, term j at hAll
-  have hSplit := Fintype.sum_subtype_add_sum_subtype
-    (p := fun j : n => hA.isHermitian.eigenvalues j ≠ 0) term
-  have hZero : ∑ j : {j : n // ¬ hA.isHermitian.eigenvalues j ≠ 0}, term j = 0 := by
-    apply Finset.sum_eq_zero
-    intro j _
-    have hj : hA.isHermitian.eigenvalues j = 0 := by simpa using j.property
-    simp [term, hj]
-  have hTrim : A = ∑ j : I, term j :=
-    hAll.trans (by simpa only [hZero, add_zero] using hSplit.symm)
-  have hCard : Fintype.card I = A.rank := hA.isHermitian.rank_eq_card_non_zero_eigs.symm
-  let e : Fin A.rank ≃ I := Fintype.equivOfCardEq (by simpa using hCard.symm)
-  let a : Fin A.rank → ℝ := fun i => hA.isHermitian.eigenvalues (e i)
-  let U : Matrix n (Fin A.rank) ℂ := fun p i => V p (e i)
-  have he : Function.Injective (fun i : Fin A.rank => (e i).val) :=
-    Subtype.val_injective.comp e.injective
-  have hU : Uᴴ * U = 1 := by
-    ext i j : 2
-    have h := congrArg (fun M : Matrix n n ℂ => M (e i) (e j))
-      (Unitary.coe_star_mul_self hA.1.eigenvectorUnitary)
-    change (∑ k, star (V k (e i)) * V k (e j)) = if i = j then 1 else 0
-    simpa only [Matrix.star_eq_conjTranspose, Matrix.mul_apply,
-      Matrix.conjTranspose_apply, Matrix.one_apply, he.eq_iff] using h
-  refine ⟨a, U, fun i => (hA.eigenvalues_nonneg (e i)).lt_of_ne (e i).property.symm,
-    hU, ?_⟩
-  have hSum : A = ∑ i : Fin A.rank,
-      (a i : ℂ) • vecMulVec (fun p => U p i) (fun p => star (U p i)) := by
-    calc
-      A = ∑ j : I, term j := hTrim
-      _ = ∑ i : Fin A.rank, term (e i) :=
-        (Fintype.sum_equiv e _ _ (fun i => rfl)).symm
-  calc
-    A = ∑ i : Fin A.rank,
-        (a i : ℂ) • vecMulVec (fun p => U p i) (fun p => star (U p i)) := hSum
-    _ = U * Matrix.diagonal (fun i => (a i : ℂ)) * Uᴴ := by
-      ext p q : 2
-      simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply,
-        smul_eq_mul]
-      rw [Matrix.mul_apply]
-      simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
+  refine ⟨fun i ↦ hA.isHermitian.eigenvalues (e i), V.submatrix id fun i ↦ (e i).val,
+    fun i ↦ (hA.eigenvalues_nonneg (e i)).lt_of_ne (e i).property.symm, ?_, ?_⟩
+  · ext i j
+    simpa only [star_eq_conjTranspose, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply,
+      Subtype.val_inj, EmbeddingLike.apply_eq_iff_eq, submatrix_apply, id_eq] using
+      congrFun₂ (Unitary.coe_star_mul_self hA.1.eigenvectorUnitary) (e i) (e j)
+  · ext p q
+    conv_lhs => rw [hA.eq_sum_eigenvalue_smul_eigenprojector]
+    simp only [Matrix.mul_apply (M := _ * _), mul_diagonal, Matrix.sum_apply, Matrix.smul_apply,
+      vecMulVec_apply, smul_eq_mul, conjTranspose_apply, submatrix_apply, id_eq]
+    refine (Fintype.sum_of_injective (fun i ↦ (e i).val)
+      (Subtype.val_injective.comp e.injective) _ _ (fun j hj ↦ ?_) fun _ ↦ by ring).symm
+    have h : hA.1.eigenvalues j = 0 := by
+      by_contra h
+      exact hj ⟨e.symm ⟨j, h⟩, by simp⟩
+    rw [h, Complex.ofReal_zero, zero_mul]
+
+/-- A positive semidefinite matrix \(A\) of rank \(r\) is \(E E^\dagger\) for a matrix \(E\) with
+\(r\) columns. -/
+theorem PosSemidef.exists_eq_mul_conjTranspose_of_rank_eq {n : Type*} [Finite n]
+    {A : Matrix n n ℂ} (hA : A.PosSemidef) {r : ℕ} (hr : A.rank = r) :
+    ∃ E : Matrix n (Fin r) ℂ, A = E * Eᴴ := by
+  have := Fintype.ofFinite n
+  subst hr
+  obtain ⟨a, U, ha, _, h⟩ := hA.exists_compact_spectral_isometry
+  refine ⟨U * diagonal fun i ↦ ((Real.sqrt (a i) : ℝ) : ℂ), ?_⟩
+  have hsq : (diagonal fun i ↦ ((Real.sqrt (a i) : ℝ) : ℂ)) *
+      (diagonal fun i ↦ ((Real.sqrt (a i) : ℝ) : ℂ))ᴴ = diagonal fun i ↦ (a i : ℂ) := by
+    rw [diagonal_conjTranspose, diagonal_mul_diagonal]
+    congr 1
+    ext i
+    simp [← Complex.ofReal_mul, Real.mul_self_sqrt (ha i).le]
+  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ Uᴴ, hsq, ← Matrix.mul_assoc]
+  exact h
 
 /-- The trace of an isometric diagonal factorization is the sum of its
 real spectral weights, including the rank-zero case. -/
@@ -288,6 +169,8 @@ is collected from orthonormal bases of the nonzero joint eigenspaces.
 ### Main results
 
 * `Matrix.exists_unitary_diagonal_of_commute`.
+* `Matrix.exists_unitary_diagonal_of_commute_conjTranspose`, for families commuting with each
+  other's adjoints; for one matrix, the diagonalization of a normal matrix.
 
 ### References
 
@@ -386,6 +269,36 @@ theorem exists_unitary_diagonal_of_commute {A B : Matrix n n ℂ} (hA : A.IsHerm
     · exact Commute.refl _
   obtain ⟨U, c, hU, hU', hdiag⟩ := exists_unitary_diagonal_of_pairwise_commute F hF hcomm
   exact ⟨U, c false, c true, hU, hU', hdiag false, hdiag true⟩
+
+open scoped ComplexStarModule in
+/-- A finite family of matrices commuting with each other and with each other's adjoints is
+diagonal in a common orthonormal basis. For one matrix this is the diagonalization of a normal
+matrix. -/
+theorem exists_unitary_diagonal_of_commute_conjTranspose {ι : Type*} [Finite ι]
+    (A : ι → Matrix n n ℂ) (hA : ∀ i j, Commute (A i) (A j))
+    (hA' : ∀ i j, Commute (A i) (A j)ᴴ) :
+    ∃ (U : Matrix n n ℂ) (c : ι → n → ℂ), Uᴴ * U = 1 ∧ U * Uᴴ = 1 ∧
+      ∀ i, A i = U * diagonal (c i) * Uᴴ := by
+  let H (p : ι × Bool) : selfAdjoint (Matrix n n ℂ) := if p.2 then ℜ (A p.1) else ℑ (A p.1)
+  have hcomm {i : ι} {B : Matrix n n ℂ} (h : Commute (A i) B) (h' : Commute (A i)ᴴ B)
+      (b : Bool) : Commute (H (i, b) : Matrix n n ℂ) B := by
+    cases b
+    · change Commute (ℑ (A i) : Matrix n n ℂ) B
+      rw [imaginaryPart_apply_coe]
+      exact ((h.sub_left h').smul_left _).smul_left _
+    · change Commute (ℜ (A i) : Matrix n n ℂ) B
+      rw [realPart_apply_coe]
+      exact (h.add_left h').smul_left _
+  obtain ⟨U, a, hU, hU', h⟩ := exists_unitary_diagonal_of_pairwise_commute
+    (fun p ↦ (H p : Matrix n n ℂ)) (fun p ↦ (H p).property) fun p q ↦
+      hcomm (hcomm (hA q.1 p.1) (hA' p.1 q.1).symm q.2).symm
+        (hcomm (hA' q.1 p.1) (commute_star_star.2 (hA q.1 p.1)) q.2).symm p.2
+  refine ⟨U, fun i k ↦ a (i, true) k + Complex.I * a (i, false) k, hU, hU', fun i ↦ ?_⟩
+  have h1 : (ℜ (A i) : Matrix n n ℂ) = _ := h (i, true)
+  have h2 : (ℑ (A i) : Matrix n n ℂ) = _ := h (i, false)
+  conv_lhs => rw [← realPart_add_I_smul_imaginaryPart (A i), h1, h2]
+  rw [← smul_mul_assoc, ← mul_smul_comm, ← add_mul, ← mul_add, ← diagonal_smul, diagonal_add]
+  rfl
 
 end Matrix
 

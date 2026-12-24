@@ -64,9 +64,8 @@ theorem singleKrausMap_cfc_sqrt_projectivePairNormalize {A B : Mat}
   let S := hA.isHermitian.cfc Real.sqrt
   let P := hA.supportProj
   have hBP : B * P = B := hA.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hk
-  have hPB : P * B = B := by
-    simpa only [conjTranspose_mul, hA.supportProj_isHermitian.eq, hB.isHermitian.eq, P]
-      using congrArg conjTranspose hBP
+  have hPB : P * B = B :=
+    hA.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hB.isHermitian hk
   have hSK : S * K = P := hA.cfc_sqrt_mul_supportInvSqrt
   have hKS : K * S = P := hA.supportInvSqrt_mul_cfc_sqrt
   have hSP : S * P = S := hA.cfc_sqrt_mul_supportProj

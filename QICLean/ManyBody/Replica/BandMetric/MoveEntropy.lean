@@ -37,8 +37,7 @@ normalized there.
 * `TensorPower.ReplicaTransport.moveEta_nonneg`
 * `TensorPower.ReplicaTransport.moveEta_toP_eq_entropy_difference`,
   `TensorPower.ReplicaTransport.moveEta_toF_eq_entropy_difference`
-* `TensorPower.ReplicaTransport.regionEntropy_le_logDim_of_subset`,
-  `TensorPower.ReplicaTransport.moveEta_le_two_mul_logDim`
+* `TensorPower.ReplicaTransport.regionEntropy_le_logDim_of_subset`
 
 ## References
 
@@ -151,25 +150,5 @@ theorem regionEntropy_le_logDim_of_subset (θ : EuclideanSpace ℂ (∀ v, Fin (
   refine (ManyBody.regionEntropy_le_log_card _ hθ R).trans (hlog.trans ?_)
   rw [logDim, Real.log_mul (Real.exp_pos 1).ne' hprod.ne', Real.log_exp]
   linarith
-
-/-- A valid move has entropy at most twice the logarithmic dimension of its moved
-subsystem (`06-transport.tex`, lines 315–322; `08-scanner.tex`, lines 434–440). -/
-theorem moveEta_le_two_mul_logDim (π : PYF V) (hπ : π.IsPartition) (m : Move V)
-    (hm : m.IsValid π) (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (hθ : ‖θ‖ = 1) :
-    moveEta n π m θ ≤ 2 * logDim n m.subsystem := by
-  cases m with
-  | stay => simp [moveEta, Move.subsystem, logDim]
-  | toP x =>
-    have hxY : x ⊆ π.Y := hm
-    exact (ManyBody.conditionalMutualInformation_le_two_regionEntropy _ θ hθ x π.F π.P
-      (hπ.2.2.1.mono_left hxY) (hπ.1.symm.mono_left hxY)).trans
-      (mul_le_mul_of_nonneg_left (regionEntropy_le_logDim_of_subset n θ hθ subset_rfl)
-        (by norm_num))
-  | toF x =>
-    have hxY : x ⊆ π.Y := hm
-    exact (ManyBody.conditionalMutualInformation_le_two_regionEntropy _ θ hθ x π.P π.F
-      (hπ.1.symm.mono_left hxY) (hπ.2.2.1.mono_left hxY)).trans
-      (mul_le_mul_of_nonneg_left (regionEntropy_le_logDim_of_subset n θ hθ subset_rfl)
-        (by norm_num))
 
 end TensorPower.ReplicaTransport

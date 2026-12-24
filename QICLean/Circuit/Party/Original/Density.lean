@@ -147,13 +147,6 @@ theorem card_regionConfig_fin (A : Finset P) :
     Fintype.card (RegionConfig (fun p ↦ Fin (d p)) A) = ∏ p ∈ A, d p := by
   simp only [RegionConfig, Fintype.card_pi, Fintype.card_fin, Finset.prod_coe_sort]
 
-omit [Fintype P] in
-/-- A uniform bound on the physical dimensions. -/
-theorem card_regionConfig_fin_le (A : Finset P) {D : ℕ} (hD : ∀ p ∈ A, d p ≤ D) :
-    Fintype.card (RegionConfig (fun p ↦ Fin (d p)) A) ≤ D ^ A.card := by
-  rw [card_regionConfig_fin d A]
-  simpa only [Finset.prod_const] using Finset.prod_le_prod hD
-
 end Readout
 
 /-! ### The product input -/

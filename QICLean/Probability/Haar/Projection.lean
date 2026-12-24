@@ -377,6 +377,20 @@ theorem finrank_randomSubspace (b : OrthonormalBasis ι ℂ W) (A : Finset ι)
     finrank_span_eq_card hli]
   simp
 
+omit [FiniteDimensional ℂ M] in
+/-- Carrying the basis along a linear isometric equivalence carries the random subspace along
+with it. -/
+theorem randomSubspace_map_linearIsometryEquiv {M' : Type*} [NormedAddCommGroup M']
+    [InnerProductSpace ℂ M'] (b : OrthonormalBasis ι ℂ W) (I : M ≃ₗᵢ[ℂ] M') (A : Finset ι)
+    (U : unitaryGroup ι ℂ) :
+    randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
+      (randomSubspace b A U).map I.toLinearMap := by
+  have hEmb : (basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap =
+      I.toLinearMap.comp (basisEmbedding b).toLinearMap := by
+    ext x
+    rfl
+  simp only [randomSubspace, hEmb, Submodule.map_comp]
+
 end Submodule
 
 end RandomSubspace

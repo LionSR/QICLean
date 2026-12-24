@@ -252,19 +252,9 @@ theorem traceNorm_pureStateProj_sub_eq_two {ψ φ : Fin D → ℂ}
   let Q := pureStateProj φ
   have hPH : P.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian
   have hQH : Q.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
-  have hPP : P * P = P := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
-      vecMulVec ψ (fun p => star (ψ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hψ, one_smul]
-  have hQQ : Q * Q = Q := by
-    change vecMulVec φ (fun p => star (φ p)) * vecMulVec φ (fun p => star (φ p)) =
-      vecMulVec φ (fun p => star (φ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hφ, one_smul]
-  have hPQ : P * Q = 0 := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec φ (fun p => star (φ p)) = 0
-    rw [Matrix.vecMulVec_mul_vecMulVec, horth, zero_smul]
-    ext
-    simp [Matrix.vecMulVec_apply]
+  have hPP : P * P = P := hψ.pureStateProj_mul_self
+  have hQQ : Q * Q = Q := hφ.pureStateProj_mul_self
+  have hPQ : P * Q = 0 := horth.pureStateProj_mul
   have hQP : Q * P = 0 := by
     have hs := congrArg star hPQ
     simpa [star_mul, Matrix.star_eq_conjTranspose, hPH.eq, hQH.eq] using hs
@@ -281,14 +271,8 @@ theorem traceNorm_pureStateProj_sub_eq_two {ψ φ : Fin D → ℂ}
       abel
     · exact hnonneg
   rw [traceNorm_eq_re_trace_abs, habs, trace_add, Complex.add_re]
-  have hPtr : P.trace = 1 := by
-    change (pureStateProj ψ).trace = 1
-    rw [trace_pureStateProj, dotProduct_comm]
-    exact hψ
-  have hQtr : Q.trace = 1 := by
-    change (pureStateProj φ).trace = 1
-    rw [trace_pureStateProj, dotProduct_comm]
-    exact hφ
+  have hPtr : P.trace = 1 := (pureStateProj_mem_densityMatrices hψ).2
+  have hQtr : Q.trace = 1 := (pureStateProj_mem_densityMatrices hφ).2
   rw [hPtr, hQtr]
   norm_num
 
@@ -306,32 +290,16 @@ def orthogonalPureStateTraceNorms
     IsUnitVector ψ ∧ IsUnitVector φ ∧ AreOrthogonal ψ φ ∧
     r = traceNorm (T (pureStateProj ψ - pureStateProj φ))}
 
-/-- The projector onto a unit vector is a density matrix. -/
-lemma pureStateProj_mem_densityMatrices {ψ : Fin D → ℂ} (hψ : IsUnitVector ψ) :
-    pureStateProj ψ ∈ densityMatrices D := by
-  refine ⟨Matrix.posSemidef_vecMulVec_self_star ψ, ?_⟩
-  rw [trace_pureStateProj, dotProduct_comm]
-  exact hψ
-
 /-- The projectors onto a unit vector and an orthogonal vector are distinct. -/
 lemma pureStateProj_ne_of_areOrthogonal {ψ φ : Fin D → ℂ}
     (hψ : IsUnitVector ψ) (horth : AreOrthogonal ψ φ) :
     pureStateProj ψ ≠ pureStateProj φ := by
   intro heq
-  have hzero : pureStateProj ψ * pureStateProj φ = 0 := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec φ (fun p => star (φ p)) = 0
-    rw [Matrix.vecMulVec_mul_vecMulVec, horth, zero_smul]
-    ext
-    simp [Matrix.vecMulVec_apply]
-  have hidem : pureStateProj ψ * pureStateProj ψ = pureStateProj ψ := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
-      vecMulVec ψ (fun p => star (ψ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hψ, one_smul]
   have : pureStateProj ψ = 0 := by
     calc
-      pureStateProj ψ = pureStateProj ψ * pureStateProj ψ := hidem.symm
+      pureStateProj ψ = pureStateProj ψ * pureStateProj ψ := hψ.pureStateProj_mul_self.symm
       _ = pureStateProj ψ * pureStateProj φ := congrArg (pureStateProj ψ * ·) heq
-      _ = 0 := hzero
+      _ = 0 := horth.pureStateProj_mul
   have htr := congrArg Matrix.trace this
   rw [(pureStateProj_mem_densityMatrices hψ).2, trace_zero] at htr
   norm_num at htr

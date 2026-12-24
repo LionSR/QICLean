@@ -51,7 +51,6 @@ No continuity in the interpolation parameter is asserted.
 * `TensorPower.ReplicaTransport.TransportData.entropyGain_eq_sum_oldFourierCoherentIntegral`
 * `TensorPower.ReplicaTransport.TransportData.entropyGain_nonneg`
 * `TensorPower.ReplicaTransport.TransportData.intervalIntegrable_entropyGain`
-* `TensorPower.ReplicaTransport.TransportData.choiceEntropySymbol_le_of_logDim_move_le`
 * `TensorPower.ReplicaTransport.TransportData.intervalIntegrable_sum_oldFourierCoherentIntegral`
 
 ## References
@@ -193,7 +192,7 @@ theorem leafFourierCoherentIntegral_eq_integral_hermPart (hD : D.IsAdmissible)
     D.leafFourierCoherentIntegral n t k pre p j F =
       ∫ u, Matrix.Transport.fourierWeight u *
         (D.state n t k pre p j u *
-          hermPart (coherentAverage k (base n) F)).trace.re := by
+          matrixHermitianPart (coherentAverage k (base n) F)).trace.re := by
   unfold leafFourierCoherentIntegral
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun u => by
@@ -201,8 +200,8 @@ theorem leafFourierCoherentIntegral_eq_integral_hermPart (hD : D.IsAdmissible)
         realCoherentIntegral k (base n) (D.state n t k pre p j u) F =
       Matrix.Transport.fourierWeight u *
         (D.state n t k pre p j u *
-          hermPart (coherentAverage k (base n) F)).trace.re
-    rw [re_trace_mul_hermPart (D.posSemidef_state hD ht hcomm pre p j u).isHermitian,
+          matrixHermitianPart (coherentAverage k (base n) F)).trace.re
+    rw [(D.posSemidef_state hD ht hcomm pre p j u).isHermitian.re_trace_mul_matrixHermitianPart,
       trace_mul_coherentAverage k (base n) hF]
 
 /-- For a continuous symbol and an interpolation parameter in `(0, 1)`, the leaf
@@ -213,13 +212,13 @@ theorem abs_leafFourierCoherentIntegral_le (hD : D.IsAdmissible)
     (pre : Config k (fun v => Fin (n v)) → ℂ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
     (j : Σ h, Option (C h)) {F : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hF : Continuous F) :
     |D.leafFourierCoherentIntegral n t k pre p j F| ≤
-      ‖hermPart (coherentAverage k (base n) F)‖ / 2 := by
+      ‖matrixHermitianPart (coherentAverage k (base n) F)‖ / 2 := by
   by_cases hpre : pre = 0
   · subst pre
     rw [leafFourierCoherentIntegral_zero_pre, abs_zero]
     positivity
   · rw [D.leafFourierCoherentIntegral_eq_integral_hermPart n hD ht hcomm pre p j hF]
-    exact D.abs_integral_state_le hD ht hcomm hpre hp j (isHermitian_hermPart _)
+    exact D.abs_integral_state_le hD ht hcomm hpre hp j (matrixHermitianPart_isHermitian _)
 
 end LeafIntegral
 
@@ -311,7 +310,7 @@ theorem oldFourierCoherentIntegral_eq_integral_hermPart (hD : D.IsAdmissible)
     D.oldFourierCoherentIntegral n t k pre p h F =
       ∫ u, Matrix.Transport.fourierWeight u *
         (D.state n t k pre p ⟨h, none⟩ u *
-          hermPart (coherentAverage k (base n) F)).trace.re :=
+          matrixHermitianPart (coherentAverage k (base n) F)).trace.re :=
   D.leafFourierCoherentIntegral_eq_integral_hermPart n hD ht hcomm pre p ⟨h, none⟩ hF
 
 /-- For a continuous symbol, `p ↦ J_h(F)` is almost everywhere strongly measurable on
@@ -328,7 +327,7 @@ theorem aestronglyMeasurable_oldFourierCoherentIntegral (hD : D.IsAdmissible)
       (aestronglyMeasurable_const : AEStronglyMeasurable (fun _ : ℝ => (0 : ℝ))
         (volume.restrict (Ioo 0 1)))
   · refine (D.aestronglyMeasurable_integral_state hD ht hcomm hpre h
-      (isHermitian_hermPart (coherentAverage k (base n) F))).congr ?_
+      (matrixHermitianPart_isHermitian (coherentAverage k (base n) F))).congr ?_
     exact Filter.Eventually.of_forall fun p =>
       (D.oldFourierCoherentIntegral_eq_integral_hermPart n hD ht hcomm pre p h hF).symm
 
@@ -339,7 +338,7 @@ theorem abs_oldFourierCoherentIntegral_le (hD : D.IsAdmissible)
     (pre : Config k (fun v => Fin (n v)) → ℂ) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
     (h : H) {F : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hF : Continuous F) :
     |D.oldFourierCoherentIntegral n t k pre p h F| ≤
-      ‖hermPart (coherentAverage k (base n) F)‖ / 2 :=
+      ‖matrixHermitianPart (coherentAverage k (base n) F)‖ / 2 :=
   D.abs_leafFourierCoherentIntegral_le n hD ht hcomm pre hp ⟨h, none⟩ hF
 
 /-- For a continuous symbol, `p ↦ J_h(F)` is integrable on `(0, 1)`. -/
@@ -350,7 +349,7 @@ theorem integrableOn_Ioo_oldFourierCoherentIntegral (hD : D.IsAdmissible)
     IntegrableOn (fun p => D.oldFourierCoherentIntegral n t k pre p h F) (Ioo 0 1) := by
   refine ⟨D.aestronglyMeasurable_oldFourierCoherentIntegral n hD ht hcomm pre h hF,
     HasFiniteIntegral.restrict_of_bounded
-      (C := ‖hermPart (coherentAverage k (base n) F)‖ / 2) (by simp) ?_⟩
+      (C := ‖matrixHermitianPart (coherentAverage k (base n) F)‖ / 2) (by simp) ?_⟩
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with p hp
   rw [Real.norm_eq_abs]
   exact D.abs_oldFourierCoherentIntegral_le n hD ht hcomm pre hp h hF
@@ -519,25 +518,5 @@ theorem intervalIntegrable_entropyGain {n : V → ℕ} [∀ v, NeZero (n v)] [Fi
   convert hsum using 1
   ext p
   simp only [↓reduceIte, D.entropyGain_eq_sum_oldFourierCoherentIntegral n t k pre p]
-
-/-- The choice-averaged move entropy is at most `2Kℓ` on unit vectors when every move has
-logarithmic dimension at most `ℓ`: each of the `K` bands contributes one probability average
-of move entropies (`08-scanner.tex`, lines 434–440). -/
-theorem choiceEntropySymbol_le_of_logDim_move_le (n : V → ℕ) [∀ v, NeZero (n v)]
-    [∀ h, Fintype (C h)] (D : TransportData V K H C) (hD : D.IsAdmissible) {ℓ : ℝ}
-    (hmove : ∀ h c g, logDim n (D.move h c g).subsystem ≤ ℓ) (h : H)
-    (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (hθ : ‖θ‖ = 1) :
-    D.choiceEntropySymbol n h (fun x => θ x) ≤ K * (2 * ℓ) := by
-  classical
-  unfold choiceEntropySymbol
-  calc
-    _ ≤ ∑ _g : Fin K, ∑ c, (D.choiceTree h).weight c * (2 * ℓ) := by
-      refine Finset.sum_le_sum fun g _ => Finset.sum_le_sum fun c _ => ?_
-      refine mul_le_mul_of_nonneg_left ?_ ((D.choiceTree h).weight_nonneg c)
-      exact (moveEta_le_two_mul_logDim n _ (hD.old_isPartition h g) _
-        (hD.move_isValid h c g) θ hθ).trans
-        (mul_le_mul_of_nonneg_left (hmove h c g) (by norm_num))
-    _ = K * (2 * ℓ) := by
-      simp [← Finset.sum_mul, (D.choiceTree h).sum_weight]
 
 end TensorPower.ReplicaTransport.TransportData

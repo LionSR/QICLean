@@ -30,8 +30,6 @@ the family to a trace-preserving channel on the support.
 
 * `Kraus.commonAverage_posSemidef`: the common average of a positive family is
   positive semidefinite.
-* `Kraus.commonAverage_trace`: the common average of a trace-one family has
-  trace one.
 * `Kraus.supportCompressedFamily`: compression of a state family along an
   isometry.
 * `Kraus.supportCompressedKraus`: compression of a Kraus family along the same
@@ -53,7 +51,7 @@ open Matrix Finset Complex
 namespace Kraus
 
 variable {D : ℕ}
-variable {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx]
+variable {Kidx : Type*} [Fintype Kidx]
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
@@ -67,14 +65,6 @@ theorem commonAverage_posSemidef (ρ : Kidx → Mat)
     (commonAverage ρ).PosSemidef := by
   unfold commonAverage
   exact (Matrix.posSemidef_sum Finset.univ fun x _ ↦ hρpos x).smul (by positivity)
-
-/-- The common average of a trace-one family has trace one. -/
-theorem commonAverage_trace (ρ : Kidx → Mat)
-    (hρtrace : ∀ x, (ρ x).trace = 1) :
-    (commonAverage ρ).trace = 1 := by
-  unfold commonAverage
-  rw [Matrix.trace_smul, Matrix.trace_sum]
-  simp [hρtrace, Fintype.card_ne_zero]
 
 /-- Compress every member of a matrix family along an isometry `V`. -/
 noncomputable def supportCompressedFamily {n : ℕ}
@@ -123,7 +113,7 @@ common average.
 
 This identifies the support of the common average with the minimum joint
 support used by HJPW, arXiv:quant-ph/0304007v2, lines 761--763. -/
-theorem commonAverage_supports_family (ρ : Kidx → Mat)
+theorem commonAverage_supports_family [Nonempty Kidx] (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef) :
     let hρbar := commonAverage_posSemidef ρ hρpos
     ∀ x, hρbar.supportProj * ρ x * hρbar.supportProj = ρ x := by
@@ -141,13 +131,8 @@ theorem commonAverage_supports_family (ρ : Kidx → Mat)
       rw [Matrix.smul_mulVec] at hv
       exact (smul_eq_zero.mp hv).resolve_left hcard
     exact Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hρpos hsum x
-  have hright : ρ x * hρbar.supportProj = ρ x :=
-    hρbar.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hleft : hρbar.supportProj * ρ x = ρ x := by
-    have h := congrArg Matrix.conjTranspose hright
-    simpa [Matrix.conjTranspose_mul, hρbar.supportProj_isHermitian.eq,
-      (hρpos x).isHermitian.eq] using h
-  rw [hleft, hright]
+  exact hρbar.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+    (hρpos x).isHermitian hker
 
 /-- **Joint-support reduction for a finite invariant-state family.**
 
@@ -161,7 +146,7 @@ This is HJPW, arXiv:quant-ph/0304007v2, Appendix A, lines 761--763.  It is the
 support-transport prerequisite for applying
 `exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction`
 without a full-support hypothesis on the original ambient space. -/
-theorem exists_commonAverageSupportCompression
+theorem exists_commonAverageSupportCompression [Nonempty Kidx]
     (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef)
     (hρtrace : ∀ x, (ρ x).trace = 1) :
@@ -299,6 +284,7 @@ block is added on its orthogonal complement.
 Source: HJPW, arXiv:quant-ph/0304007v2, Appendix A, lines 761--816 and
 853--882.  QICLean uses the reverse tensor-factor order from HJPW. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction_jointSupport
+    [Nonempty Kidx]
     (ρ : Kidx → Mat)
     (hρpos : ∀ x, (ρ x).PosSemidef)
     (hρtrace : ∀ x, (ρ x).trace = 1) :

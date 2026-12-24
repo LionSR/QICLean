@@ -36,8 +36,8 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   partial trace
 * `Matrix.partialTraceLeft_apply`: elementwise formula for the general left
   partial trace
-* `Matrix.partialTraceRightLM`, `Matrix.partialTraceLeftLM`: the general partial
-  traces as complex linear maps
+* `Matrix.partialTraceRightLM`: the general right partial trace as a complex
+  linear map
 * `Matrix.trace_partialTraceRight`: the full trace is preserved by the general
   right partial trace
 * `Matrix.trace_partialTraceLeft`: the full trace is preserved by the general
@@ -63,10 +63,6 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   decomposition of the right factor
 * `Matrix.partialTraceLeft_one`, `Matrix.partialTraceRight_one`: partial traces
   of the identity matrix
-* `Matrix.PosSemidef.right_of_one_kronecker`: positivity of `1 ⊗ₖ B`
-  reflects to `B` when the identity factor is nonzero
-* `Matrix.kronecker_eq_one_of_left_trace_eq_one`: a trace-one left factor in
-  a Kronecker factorization of the identity is maximally mixed
 * `Matrix.traceA_ABC_isHermitian`, `Matrix.traceC_ABC_isHermitian`,
   `Matrix.traceAC_ABC_isHermitian`: tripartite partial traces preserve Hermiticity
 * `Matrix.PosSemidef.partialTraceLeft`, `Matrix.PosSemidef.partialTraceRight`:
@@ -331,13 +327,6 @@ theorem partialTraceLeft_smul (c : ℂ) (X : Matrix (α × β) (α × β) ℂ) :
     partialTraceLeft (c • X) = c • partialTraceLeft X := by
   ext i j; simp [partialTraceLeft_apply, Finset.mul_sum]
 
-/-- The partial trace over the first factor as a complex linear map. -/
-noncomputable def partialTraceLeftLM {α β : Type*} [Fintype α] :
-    Matrix (α × β) (α × β) ℂ →ₗ[ℂ] Matrix β β ℂ where
-  toFun := partialTraceLeft
-  map_add' := partialTraceLeft_add
-  map_smul' := partialTraceLeft_smul
-
 /-- The partial trace of the identity over the first factor is the cardinality
 of the traced factor times the identity on the retained factor:
 \(\operatorname{tr}_\alpha\mathbf 1 = |\alpha|\,\mathbf 1\). -/
@@ -517,14 +506,14 @@ end GeneralLeft
 
 section KroneckerPosDef
 
-variable {α β : Type*} [Fintype α] [Finite β] [Nonempty α] [Nonempty β]
+variable {α β : Type*} [Fintype α] [Finite β]
 
 /-- If a Kronecker product is positive definite and its left factor has trace
 one, then the left factor is positive definite.
 
 The first partial trace shows that the right factor is positive definite.  The
 second partial trace is then a positive scalar multiple of the left factor. -/
-theorem PosDef.left_of_kronecker_of_trace_eq_one
+theorem PosDef.left_of_kronecker_of_trace_eq_one [Nonempty β] [Nonempty α]
     {A : Matrix α α ℂ} {B : Matrix β β ℂ}
     (hAB : (A ⊗ₖ B).PosDef) (hAtrace : A.trace = 1) : A.PosDef := by
   cases nonempty_fintype β
@@ -595,55 +584,6 @@ theorem partialTraceRight_submatrix_prod_equiv
       (Z.submatrix (Prod.map eα.symm id) (Prod.map eα.symm id)),
     Matrix.submatrix_submatrix]
   congr 1
-
-/-! ### Kronecker reflection and identity factors -/
-
-/-- Positive semidefiniteness of `1 ⊗ₖ B` reflects to the right factor when
-the identity factor is nonzero.
-
-This auxiliary fact supports Wolf Theorem 6.16's omitted scalar step and is
-not separately stated there. Source:
-`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1660--1663. -/
-theorem PosSemidef.right_of_one_kronecker {m d : ℕ} [NeZero m]
-    {B : Matrix (Fin d) (Fin d) ℂ}
-    (h : ((1 : Matrix (Fin m) (Fin m) ℂ) ⊗ₖ B).PosSemidef) :
-    B.PosSemidef := by
-  have hpartial := h.partialTraceLeft
-  rw [partialTraceLeft_kronecker, Matrix.trace_one, Fintype.card_fin] at hpartial
-  have hmpos : (0 : ℂ) < m := by
-    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne m)
-  have hrescaled := hpartial.smul (inv_pos.mpr hmpos).le
-  simpa only [smul_smul, inv_mul_cancel₀ (ne_of_gt hmpos), one_smul] using hrescaled
-
-/-- If a trace-one left factor tensored with `X` is the identity, then the
-left factor is maximally mixed and `X` is the compensating scalar identity.
-
-This auxiliary fact supports Wolf Theorem 6.16's omitted scalar step and is
-not separately stated there. Source:
-`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1660--1663. -/
-theorem kronecker_eq_one_of_left_trace_eq_one {m d : ℕ} [NeZero m] [NeZero d]
-    {sigma : Matrix (Fin m) (Fin m) ℂ}
-    {X : Matrix (Fin d) (Fin d) ℂ}
-    (hsigmaTrace : sigma.trace = 1) (h : sigma ⊗ₖ X = 1) :
-    sigma = (m : ℂ)⁻¹ • 1 ∧ X = (m : ℂ) • 1 := by
-  have hX : X = (m : ℂ) • 1 := by
-    have hleft := congrArg partialTraceLeft h
-    rw [partialTraceLeft_kronecker, hsigmaTrace, one_smul, partialTraceLeft_one,
-      Fintype.card_fin] at hleft
-    exact hleft
-  constructor
-  · have hright := congrArg partialTraceRight h
-    rw [partialTraceRight_kronecker, partialTraceRight_one, hX, Matrix.trace_smul,
-      Matrix.trace_one, Fintype.card_fin] at hright
-    have hcancel : (d : ℂ) • ((m : ℂ) • sigma) = (d : ℂ) • 1 := by
-      simpa only [smul_smul, smul_eq_mul, mul_comm] using hright
-    have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
-    have hmSigma : (m : ℂ) • sigma = 1 :=
-      smul_right_injective _ hdne hcancel
-    have hmne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
-    have hrescaled := congrArg (fun Y ↦ (m : ℂ)⁻¹ • Y) hmSigma
-    simpa only [smul_smul, inv_mul_cancel₀ hmne, one_smul] using hrescaled
-  · exact hX
 
 end Matrix
 

@@ -8,13 +8,14 @@ module
 public import QICLean.Channel.Convexity.LiebConvexity
 
 /-!
-# Joint operator convexity and concavity of tensor powers
+# Joint operator convexity of tensor powers
 
-Wolf Corollary 5.5(1,3), following Theorem 5.14, follows from the trace
-Ando--Lieb inequalities by testing against every vector. The vectorization
-identity is Wolf Equation (5.48). The concave region allows positive semidefinite
-inputs; in the convex region the second input is positive definite because its
-exponent can be negative. The domain convention is recorded in
+Wolf Corollary 5.5(3), following Theorem 5.14, follows from the trace
+Ando--Lieb inequality by testing against every vector. The vectorization
+identity is Wolf Equation (5.48). In the convex region the second input is positive
+definite because its exponent can be negative. The concave region, Corollary 5.5(1), is
+`Matrix.rpow_kronecker_rpow_concave_general`, for positive semidefinite inputs of
+possibly different dimensions. The domain convention is recorded in
 `docs/paper-gaps/wolf_ch5_lieb_convexity_domain.tex`.
 -/
 
@@ -58,28 +59,6 @@ private theorem tensor_rpow_isHermitian (A B : Mat) (x y : ℝ) :
     ((A ^ x) ⊗ₖ (B ^ y)).IsHermitian :=
   ((nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A) (y := x))).kronecker
     (nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := B) (y := y)))).isHermitian
-
-/-- Wolf Corollary 5.5(1): joint operator concavity of two tensor powers
-on positive semidefinite pairs for `x, y ≥ 0` and `x + y ≤ 1`. -/
-theorem rpow_kronecker_rpow_concave {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hxy : x + y ≤ 1) {A₁ A₂ B₁ B₂ : Mat}
-    (hA₁ : A₁.PosSemidef) (hA₂ : A₂.PosSemidef)
-    (hB₁ : B₁.PosSemidef) (hB₂ : B₂.PosSemidef)
-    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    t • ((A₁ ^ x) ⊗ₖ (B₁ ^ y)) + (1 - t) • ((A₂ ^ x) ⊗ₖ (B₂ ^ y)) ≤
-      ((t • A₁ + (1 - t) • A₂) ^ x) ⊗ₖ ((t • B₁ + (1 - t) • B₂) ^ y) := by
-  apply le_of_re_vec_transpose_quadratic_le
-    (((tensor_rpow_isHermitian A₁ B₁ x y).smul (IsSelfAdjoint.all t)).add
-      ((tensor_rpow_isHermitian A₂ B₂ x y).smul (IsSelfAdjoint.all (1 - t))))
-    (tensor_rpow_isHermitian _ _ x y)
-  intro K
-  have h := lieb_concavity_subboundary hx hy hxy hA₁ hA₂ hB₁.transpose hB₂.transpose
-    (K := K) ht
-  have hB := (hB₁.smul ht.1).add (hB₂.smul (sub_nonneg.mpr ht.2))
-  simpa only [add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul,
-    Complex.add_re, Complex.smul_re, smul_eq_mul, vec_transpose_kronecker_quadratic,
-    ← transpose_smul, ← transpose_add, hB₁.rpow_transpose, hB₂.rpow_transpose,
-    hB.rpow_transpose] using h
 
 /-- Wolf Corollary 5.5(3), in the equivalent full convex exponent region.
 The first input may be singular; the second must be positive definite.

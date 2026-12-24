@@ -45,7 +45,7 @@ is at distance at least `n` from `y`. One may take
 `C = 2 + 4 |b₀| exp(2μR)` and `v = 2 v_R |b₀| exp(2μR) + 1`.
 No diameter bound on `S` is required. This is the propagation estimate in the
 TNLean one-dimensional note, Lemma `lem:LR`
-(`docs/notes/one_dimensional_note/part2a_mps_information.tex`, lines 267–309);
+(`gapped-2d-notes/one_dimensional_area_law_and_mps/part2a_mps_information.tex`, lines 267–309);
 the chain and localization statements are separate specializations.
 One may instead take the numerical prefactor `C = 4` and
 velocity `v = 4 v_R |b₀| exp(2μR)`. The same constants also hold when the

@@ -39,8 +39,7 @@ of the readout conjugates the physical partial trace.
   `QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_mixed_word`.
 * `QuantumCircuit.Party.SourceCircuit.sourceContraction_preparedDensityCoefficient_pure_eq_mul`,
   `QuantumCircuit.Party.SourceCircuit.sourceReplacedDensity_pure_eq_sum_actualColumns`,
-  `QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces`,
-  `QuantumCircuit.Party.SourceCircuit.partialTraceRight_kronecker_mul_actualColumns`.
+  `QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces`.
 
 ## References
 
@@ -374,33 +373,6 @@ theorem physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces {Phys Env :
   exact (map_sum (partialTraceRightLM (α := Phys) (β := Env)) _ _).trans
     (Finset.sum_congr rfl fun ξ _ ↦ (map_sum partialTraceRightLM _ _).trans
       (Finset.sum_congr rfl fun ζ _ ↦ LinearMap.map_smul _ _ _))
-
-/-- **Changing the physical and discarded coordinates of the mixed column products**: reading the
-output through `(U ⊗ V) * K` for a matrix `U` of the physical factor and an isometry `V` of the
-discarded factor (possibly onto a larger index type) conjugates the physical partial trace by
-`U`, for every middle matrix `M`: the reduced mixed column operator does not depend on the
-coordinates of the discarded factor and changes with those of the physical factor by
-conjugation. Source: Theorem 5.2,
-`04-compression.tex`, lines 279–355, 409–434 and 565–588. -/
-theorem partialTraceRight_kronecker_mul_actualColumns {Phys Env Phys' Env' : Type}
-    [Fintype Phys] [Fintype Env] [DecidableEq Env] [Fintype Env'] (w : SourceCircuit X Y)
-    (φ : ∀ p, EuclideanSpace ℂ (X p)) (ξ ζ : Choices (fun _ ↦ true) w)
-    (K : Matrix (Phys × Env) (Config Y) ℂ) (U : Matrix Phys' Phys ℂ) (V : Matrix Env' Env ℂ)
-    (hV : Vᴴ * V = 1)
-    (M : Matrix (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
-        (partialSlotBases (fun _ ↦ true) w).right i)
-      (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
-        (partialSlotBases (fun _ ↦ true) w).right i) ℂ) :
-    partialTraceRight ((U ⊗ₖ V) * K * (partialSourceGlobalMatrix w φ ξ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id * M *
-        ((U ⊗ₖ V) * K * (partialSourceGlobalMatrix w φ ζ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id)ᴴ) =
-      U * partialTraceRight (K * (partialSourceGlobalMatrix w φ ξ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id * M *
-        (K * (partialSourceGlobalMatrix w φ ζ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id)ᴴ) * Uᴴ := by
-  rw [← partialTraceRight_kronecker_conj_of_right_isometry U V hV]
-  simp only [conjTranspose_mul, Matrix.mul_assoc]
 
 end SourceCircuit
 

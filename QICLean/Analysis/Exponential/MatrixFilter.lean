@@ -9,6 +9,7 @@ public import QICLean.Analysis.FilterFunction.Inversion
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Exponential.ExponentialSeries
 
 /-!
 # Spectral filtering of a finite matrix
@@ -70,24 +71,13 @@ theorem norm_hermitianUnitaryPath_conj {H : Matrix n n ℂ} (hH : H.IsHermitian)
 /-- A matrix exponential acts on an eigenvector by the exponential of the eigenvalue. -/
 theorem exp_mulVec_of_mulVec_eq_smul (X : Matrix n n ℂ) {w : n → ℂ} {c : ℂ}
     (h : X *ᵥ w = c • w) : NormedSpace.exp X *ᵥ w = Complex.exp c • w := by
-  have hpow : ∀ k : ℕ, (X ^ k) *ᵥ w = c ^ k • w := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul, pow_succ,
-        mul_comm]
-  let Lin : Matrix n n ℂ →ₗ[ℂ] (n → ℂ) :=
-    { toFun := fun M => M *ᵥ w
-      map_add' := fun M N => Matrix.add_mulVec M N w
-      map_smul' := fun c M => Matrix.smul_mulVec c M w }
-  let L : Matrix n n ℂ →L[ℂ] (n → ℂ) := LinearMap.toContinuousLinearMap Lin
-  have hL : ∀ M : Matrix n n ℂ, L M = M *ᵥ w := fun M => rfl
-  rw [NormedSpace.exp_eq_tsum ℂ, ← hL, L.map_tsum (NormedSpace.expSeries_summable' X)]
-  simp_rw [map_smul, hL, hpow, smul_smul]
-  rw [Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum ℂ]
-  simpa only [smul_eq_mul] using
-    ((NormedSpace.expSeries_summable' (𝕂 := ℂ) c).tsum_smul_const w)
+  refine (LinearMap.toContinuousLinearMap
+    ((Matrix.mulVecBilin ℂ ℂ).flip w)).map_exp_of_map_pow_eq_smul (x := X) fun k ↦ ?_
+  change (X ^ k) *ᵥ w = c ^ k • w
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
 
 theorem hermitianUnitaryPath_mulVec {H : Matrix n n ℂ} {w : n → ℂ} {E : ℝ}
     (hw : H *ᵥ w = (E : ℂ) • w) (t : ℝ) :
