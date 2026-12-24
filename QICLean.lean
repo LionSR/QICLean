@@ -220,6 +220,7 @@ public import QICLean.Analysis.Calculus.SinhRatioFourier
 public import QICLean.Analysis.Calculus.SinhRatioShift
 public import QICLean.Analysis.Calculus.SpectralCornerRamp
 public import QICLean.Analysis.Calculus.Volterra
+public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.Analysis.ClusterExpansion.Path
@@ -268,9 +269,12 @@ public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
+public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
 public import QICLean.Analysis.FilterFunction.FlowKernel
+public import QICLean.Analysis.FilterFunction.FlowKernelDecay
+public import QICLean.Analysis.FilterFunction.FlowKernelTransform
 public import QICLean.Analysis.FilterFunction.Inversion
 public import QICLean.Analysis.FilterFunction.Kernel
 public import QICLean.Analysis.FilterFunction.Profile
@@ -517,6 +521,7 @@ public import QICLean.Analysis.Real.ScaleRecurrence
 public import QICLean.Analysis.Real.SinhIntegral
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.Analysis.Real.StretchedBallKernel
+public import QICLean.Analysis.Real.StretchedExponential
 public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.Analysis.Real.TypicalTailScales
 public import QICLean.Analysis.Real.UnitModulusPowerSum
@@ -1487,6 +1492,10 @@ public import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
 public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+public import QICLean.ManyBody.Dynamics.DecayPropagation
+public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
@@ -1503,8 +1512,10 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.RapidDecay
+public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
 public import QICLean.ManyBody.Entropy.ChainInterval
 public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
@@ -1639,6 +1650,11 @@ public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
@@ -2060,6 +2076,7 @@ public import QICLean.Spectral.Filter.Gaussian.Quadrature
 public import QICLean.Spectral.Filter.Gaussian.Reindex
 public import QICLean.Spectral.Filter.Gaussian.SpectralGap
 public import QICLean.Spectral.Filter.GroundSpaceAffineFilter
+public import QICLean.Spectral.Filter.KernelLocality
 public import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
 public import QICLean.Spectral.Filter.PositiveReplacement
 public import QICLean.Spectral.Filter.ShiftedPowerDerivative

@@ -22,26 +22,47 @@ the statements are proved.
 | Module | Content |
 |---|---|
 | `QICLean/Analysis/FilterFunction/FlowKernel.lean` | the odd kernel `W` |
-| `QICLean/ManyBody/Hamiltonian/SpectralFlow/Defs.lean` | the generator, the cutoff average, spectral patches |
+| `QICLean/ManyBody/Hamiltonian/SpectralFlow/Defs.lean` | the generator, spectral patches; the average against the even kernel is `SpectralFilter.filterIntegral` |
 | `QICLean/ManyBody/Dynamics/DecayFunction.lean` | decay functions, decay bounds, stretched-exponential and rapid decay |
-| `QICLean/ManyBody/Hamiltonian/Stability/Defs.lean` | uniform locality, local topological quantum order, local gaps |
+| `QICLean/ManyBody/Dynamics/UniformlyLocal.lean` | the constants of a family of finite systems |
+| `QICLean/ManyBody/Hamiltonian/Stability/Defs.lean` | local topological quantum order, local gaps |
 
 These modules are shared. A package that finds one of these definitions, or a statement in the
 skeleton, to be wrong or unusable says so before it changes it.
 
-## Packages
+## State
 
-| Package | Targets | New modules |
+Proved:
+
+| Package | Content | Modules |
 |---|---|---|
-| A | the kernel `W`; the derivative of a spectral patch; the unitary flow; the cutoff average commutes with the patch | `Analysis/FilterFunction/FlowKernel*.lean`, `ManyBody/Hamiltonian/SpectralFlow/{Generator,Projection,Unitary}.lean` |
-| B | locality of the generator and of the cutoff average; the generator as an interaction | `ManyBody/Hamiltonian/SpectralFlow/{Locality,FlowInteraction}.lean` |
-| C | decay functions on graphs; propagation bounds for time-dependent interactions with decaying tails; locality of the flow; factorization of the flow across a cut | `ManyBody/Dynamics/DecayFunction/*.lean`, `ManyBody/Dynamics/DecayPropagation*.lean` |
-| D | relative boundedness; the local block decomposition; the continuity argument | `ManyBody/Hamiltonian/Stability/{RelativeBound,BlockDecomposition,Continuity}.lean` |
+| A | the kernel `W`; the derivative of a spectral patch; the unitary flow; `filterIntegral` commutes with the patch | `Analysis/FilterFunction/FlowKernel*.lean`, `Analysis/Exponential/UnitaryEvolutionInterval.lean`, `ManyBody/Hamiltonian/SpectralFlow/{Generator,Projection,Unitary}.lean` |
+| B | locality of the generator; quasi-local operators as interactions; the generator of a path of interactions of bounded range | `Spectral/Filter/KernelLocality.lean`, `ManyBody/Dynamics/RegionShell.lean`, `ManyBody/Hamiltonian/SpectralFlow/{Locality,FlowInteraction}.lean` |
+| C | decay functions on graphs; propagation bounds for time-dependent interactions with decaying tails; locality of the flow | `ManyBody/Dynamics/DecayFunction/*.lean`, `ManyBody/Dynamics/DecayPropagation*.lean` |
+| D | relative boundedness; the local block decomposition; the continuity argument | `ManyBody/Dynamics/RapidDecay.lean`, `ManyBody/Hamiltonian/Stability/{RegionProjection,RelativeBound,BlockDecomposition,Continuity}.lean` |
+
+Open, with the statements in the skeleton:
+
+| Package | Content | New modules |
+|---|---|---|
+| A2 | the Hamiltonian in the frame of the flow | `ManyBody/Hamiltonian/SpectralFlow/TransformedHamiltonian.lean` |
+| C2 | locality of the evolution, the generator and the cutoff for Hamiltonians with decaying tails; factorization of the flow across a cut | `ManyBody/Dynamics/DecayPropagationLocalization.lean`, `ManyBody/Hamiltonian/SpectralFlow/DecayLocality.lean` |
+| D2 | the gap from a quasi-local transformation | `ManyBody/Hamiltonian/Stability/GapOfTransformation.lean` |
+| G | the first milestone; the transformation of a perturbed frustration-free Hamiltonian; the second milestone | `ManyBody/Dynamics/BallDecomposition.lean`, `ManyBody/Hamiltonian/SpectralFlow/QuasiLocalFlow.lean`, `ManyBody/Hamiltonian/Stability/{Transformation,GapStability}.lean` |
 | E (TNLean) | local topological quantum order and local gaps of parent Hamiltonians of injective matrix product states | `TNLean/MPS/ParentHamiltonian/LocalIndistinguishability/` |
 | F (TNLean) | the class in `H²(G, U(1))` under symmetric quasi-local unitaries | `TNLean/MPS/Symmetry/QuasiLocalFlow/` |
 
-Packages A to F do not depend on one another. After them come the two theorems at the end of the
-skeleton, the application to matrix product states, and the toric code.
+After them come the application to matrix product states and the toric code.
+
+### How the second milestone is assembled
+
+For `H(s) = H₀ + s V` with `V = ∑ₖ Vₖ`, the generator `D(s) = D(H(s), V)` satisfies
+`V + i [H(s), D(s)] = F(H(s), V)`, the cutoff of `V`. Hence `U(s)ᴴ H(s) U(s)` has the derivative
+`U(s)ᴴ F(H(s), V) U(s)`, and `U(1)ᴴ H(1) U(1) = H₀ + ∑ₖ Xₖ` with
+`Xₖ = ∫₀¹ U(s)ᴴ F(H(s), Vₖ) U(s) ds`. Every `Xₖ` commutes with the ground projection `P₀`, is of
+the size of `Vₖ`, and is quasi-local about the support of `Vₖ`. This replaces the comparison of the
+terms of `H(s)` and `H₀` in MZ, Section `sec:perturbation`. The `Xₖ` with one centre `u` are
+rearranged into operators `Z u r` on the balls about `u`, to which package D applies.
 
 ## Conventions
 
