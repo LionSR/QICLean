@@ -14,6 +14,7 @@ import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Channel.Dilation.Stinespring
 import QICLean.Circuit.Model.FlagSelectionCircuit
 import QICLean.Circuit.Model.HashingDistillation
+import QICLean.Analysis.Real.IndependentSums
 
 /-!
 # Flag-01 distillation rate transfer
@@ -113,105 +114,25 @@ private theorem uniform_flag01_tail_le {M : ℕ} (hM : 0 < M) {c : ℝ} (hc : c 
           ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M).card : ℝ) /
         (4 : ℝ) ^ M) ≤
       (3 / 16 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2) := by
-  let g : Bool × Bool → ℝ := fun x ↦ (if x = (false, true) then (1 : ℝ) else 0) - 1 / 4
-  have hg_sum : ∑ x : Bool × Bool, g x = 0 := by
-    rw [Fintype.sum_prod_type]
-    simp only [g, Fintype.sum_bool, Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
-      and_self, and_false, false_and, ↓reduceIte]
-    norm_num
-  have hg_sq : ∑ x : Bool × Bool, g x ^ 2 = 3 / 4 := by
-    rw [Fintype.sum_prod_type]
-    simp only [g, Fintype.sum_bool, Prod.mk.injEq, Bool.false_eq_true, Bool.true_eq_false,
-      and_self, and_false, false_and, ↓reduceIte]
-    norm_num
-  have hvar :
-      ∑ b : Fin M → Bool × Bool, (∑ j : Fin M, g (b j)) ^ 2 =
-        (M : ℝ) * (3 / 16 : ℝ) * (4 : ℝ) ^ M := by
-    have hexp : ∀ b : Fin M → Bool × Bool,
-        (∑ j : Fin M, g (b j)) ^ 2 = ∑ j₁ : Fin M, ∑ j₂ : Fin M, g (b j₁) * g (b j₂) := fun b ↦ by
-      rw [sq, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j₁ _ ↦ Finset.mul_sum ..
-    simp_rw [hexp]
-    rw [Finset.sum_comm]
-    have hinner : ∀ j₁ : Fin M,
-        ∑ b : Fin M → Bool × Bool, ∑ j₂ : Fin M, g (b j₁) * g (b j₂) =
-          (3 / 16 : ℝ) * (4 : ℝ) ^ M := by
-      intro j₁
-      rw [Finset.sum_comm, Finset.sum_eq_single j₁]
-      · simp_rw [← sq]
-        have hfun : ∀ b : Fin M → Bool × Bool,
-            g (b j₁) ^ 2 = ∏ j : Fin M, if j = j₁ then g (b j) ^ 2 else 1 := fun b ↦ by
-          rw [Finset.prod_eq_single j₁]
-          · simp
-          · intro j _ hj; simp [hj]
-          · simp
-        simp_rw [hfun]
-        rw [← Fintype.prod_sum (fun j x ↦ if j = j₁ then g x ^ 2 else 1),
-          ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j₁)]
-        have h1 : (∑ x : Bool × Bool, if j₁ = j₁ then g x ^ 2 else 1) = 3 / 4 := by
-          simpa using hg_sq
-        have h2 : ∏ j ∈ Finset.univ.erase j₁,
-            (∑ x : Bool × Bool, if j = j₁ then g x ^ 2 else 1) = (4 : ℝ) ^ (M - 1) := by
-          have hconst : ∀ j ∈ Finset.univ.erase j₁,
-              (∑ x : Bool × Bool, if j = j₁ then g x ^ 2 else 1) = (4 : ℝ) := fun j hj ↦ by
-            have hne : j ≠ j₁ := Finset.ne_of_mem_erase hj
-            simp [hne]
-          rw [Finset.prod_congr rfl hconst, Finset.prod_const, Finset.card_erase_of_mem
-            (Finset.mem_univ j₁), Finset.card_univ, Fintype.card_fin]
-        rw [h1, h2]
-        have hpow : (4 : ℝ) ^ M = 4 * (4 : ℝ) ^ (M - 1) := by
-          conv_lhs => rw [← Nat.sub_add_cancel hM, pow_succ']
-        rw [hpow]; ring
-      · intro j₂ _ hne
-        let F : Fin M → Bool × Bool → ℝ := fun j x ↦ if j = j₁ ∨ j = j₂ then g x else 1
-        have hfun : ∀ b : Fin M → Bool × Bool, g (b j₁) * g (b j₂) = ∏ j : Fin M, F j (b j) := by
-          intro b
-          have hmem2 : j₂ ∈ Finset.univ.erase j₁ :=
-            Finset.mem_erase.mpr ⟨hne, Finset.mem_univ _⟩
-          rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ F j (b j)) (Finset.mem_univ j₁),
-            ← Finset.mul_prod_erase (Finset.univ.erase j₁) (fun j ↦ F j (b j)) hmem2]
-          have hrest : ∏ j ∈ (Finset.univ.erase j₁).erase j₂, F j (b j) = 1 :=
-            Finset.prod_eq_one fun j hj ↦ by
-              have h2 := Finset.ne_of_mem_erase hj
-              have h1 := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hj)
-              simp [F, h1, h2]
-          simp [F, hrest]
-        simp_rw [hfun]
-        rw [← Fintype.prod_sum,
-          ← Finset.mul_prod_erase Finset.univ (fun j ↦ ∑ x, F j x) (Finset.mem_univ j₁)]
-        have h0 : ∑ x : Bool × Bool, F j₁ x = 0 := by simpa [F] using hg_sum
-        rw [h0, zero_mul]
-      · intro h; exact absurd (Finset.mem_univ j₁) h
-    simp_rw [hinner]
-    simp [mul_assoc]
-  set bad := Finset.univ.filter fun b : Fin M → Bool × Bool ↦
-    ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M
+  let g (x : Bool × Bool) : ℝ := (if x = (false, true) then 1 else 0) - 1 / 4
+  have hmean : ∑ x, (1 / 4 : ℝ) * g x = 0 := by
+    simp [Fintype.sum_prod_type, g]; norm_num
+  have hvar : ∑ x, (1 / 4 : ℝ) * g x ^ 2 = 3 / 16 := by
+    simp [Fintype.sum_prod_type, g]; norm_num
+  have hg (b : Fin M → Bool × Bool) :
+      ∑ j, g (b j) = ((Finset.univ.filter fun j ↦ b j = (false, true)).card : ℝ) - M * (1 / 4) := by
+    simp [g, Finset.sum_sub_distrib]
   have hMpos : (0 : ℝ) < M := Nat.cast_pos.mpr hM
   have hδ : (0 : ℝ) < 1 / 4 - c := by linarith
-  have hpoint : ∀ b ∈ bad, ((M : ℝ) * (1 / 4 - c)) ^ 2 ≤ (∑ j : Fin M, g (b j)) ^ 2 := by
-    intro b hb
-    have hlt : ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M :=
-      (Finset.mem_filter.mp hb).2
-    have hsum_g : ∑ j : Fin M, g (b j) =
-        ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) -
-          (M : ℝ) * (1 / 4) := by
-      simp only [g, Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_const, Finset.card_univ,
-        Fintype.card_fin, nsmul_eq_mul]
-    have hneg : (M : ℝ) * (1 / 4 - c) < -(∑ j : Fin M, g (b j)) := by linarith
-    nlinarith only [hlt, hsum_g, mul_pos hMpos hδ]
-  have hsum_le : (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c)) ^ 2 ≤
-      (M : ℝ) * (3 / 16 : ℝ) * (4 : ℝ) ^ M := by
-    calc (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c)) ^ 2
-        = ∑ _ ∈ bad, ((M : ℝ) * (1 / 4 - c)) ^ 2 := by simp
-      _ ≤ ∑ b ∈ bad, (∑ j : Fin M, g (b j)) ^ 2 := Finset.sum_le_sum hpoint
-      _ ≤ ∑ b : Fin M → Bool × Bool, (∑ j : Fin M, g (b j)) ^ 2 :=
-        Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
-      _ = (M : ℝ) * (3 / 16 : ℝ) * (4 : ℝ) ^ M := hvar
-  have h4pos : (0 : ℝ) < (4 : ℝ) ^ M := by positivity
-  rw [div_le_div_iff₀ h4pos (mul_pos hMpos (sq_pos_of_pos hδ))]
-  have hmul : (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c) ^ 2) * (M : ℝ) =
-      (bad.card : ℝ) * ((M : ℝ) * (1 / 4 - c)) ^ 2 := by ring
-  nlinarith only [hMpos, hsum_le]
+  have h := Fintype.sum_prod_le_div_sq_of_le_abs (w := fun _ ↦ (1 / 4 : ℝ)) (d := g)
+    (fun _ ↦ by norm_num) (by simp) hmean (mul_pos hMpos hδ)
+    (Finset.univ.filter fun b : Fin M → Bool × Bool ↦
+      ((Finset.univ.filter fun j : Fin M ↦ b j = (false, true)).card : ℝ) < c * M) fun b hb ↦ by
+        rw [hg]
+        exact le_abs.mpr (Or.inr (by linarith [(Finset.mem_filter.mp hb).2]))
+  rw [hvar] at h
+  refine (le_of_eq ?_).trans (h.trans_eq (by field_simp))
+  simp [div_eq_mul_inv]
 
 /-- Single-pair post-measurement branch matrix for outcomes `bA, bB` on
 `bipartiteCopies 2 (flaggedHalf ρ σ)`. -/
@@ -712,23 +633,13 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     {r r' : ℝ≥0} (hr' : (r' : ℝ) < (r : ℝ) / 8)
     (hach : IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC (bipartiteTensor ρ σ) r) :
     IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC (flaggedHalf ρ σ) r' := by
-  have hA : Nonempty A := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (A × B) := inferInstance
-    simp [Matrix.trace] at hρtr
-  have hB : Nonempty B := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (A × B) := inferInstance
-    simp [Matrix.trace] at hρtr
-  have hC : Nonempty C := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (C × D) := inferInstance
-    simp [Matrix.trace] at hσtr
-  have hD : Nonempty D := by
-    by_contra h; rw [not_nonempty_iff] at h
-    have : IsEmpty (C × D) := inferInstance
-    simp [Matrix.trace] at hσtr
-  obtain ⟨a₀⟩ := hA; obtain ⟨b₀⟩ := hB; obtain ⟨c₀⟩ := hC; obtain ⟨d₀⟩ := hD
+  have hne : ∀ {X Y : Type} [Fintype X] [Fintype Y] {τ : Matrix (X × Y) (X × Y) ℂ},
+      τ.trace = 1 → Nonempty (X × Y) := fun h ↦ by
+    by_contra hE
+    rw [not_nonempty_iff] at hE
+    simp [Matrix.trace] at h
+  obtain ⟨a₀, b₀⟩ := hne hρtr
+  obtain ⟨c₀, d₀⟩ := hne hσtr
   have hrpos : (0 : ℝ) < (r : ℝ) := by
     have : (0 : ℝ) ≤ (r' : ℝ) := r'.property
     linarith
@@ -738,83 +649,41 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
   have hc_lt : c < 1 / 4 := by dsimp only [c]; linarith
   have hc_gt : 2 * (r' : ℝ) / (r : ℝ) < c := by dsimp only [c]; linarith
   have hc_pos : 0 < c := lt_of_le_of_lt (by positivity) hc_gt
-  obtain ⟨Λ, hΛP, hΛerr⟩ := hach
-  rw [isAchievableDistillationRate_iff_tendsto_minDistillationError]
-  let mOf : ℕ → ℕ := fun n ↦ Nat.floor (c * ((n / 2 : ℕ) : ℝ))
-  have hm_tendsto : Tendsto mOf atTop atTop := tendsto_floor_mul_half_atTop hc_pos
-  have herr_sum :
-      Tendsto (fun n : ℕ ↦
-        ENNReal.ofReal
-          (Matrix.traceNorm
-            (Λ (mOf n) (bipartiteCopies (mOf n) (bipartiteTensor ρ σ)) -
-              bellPairTarget (Nat.floor ((r : ℝ) * (mOf n)))) +
-          (3 / 8 : ℝ) / (((n / 2 : ℕ) : ℝ) * (1 / 4 - c) ^ 2)))
-        atTop (𝓝 0) := by
-    have h1 := (hΛerr.comp hm_tendsto).add (tendsto_flag01_tail_bound hc_lt)
-    rw [add_zero] at h1
-    simpa [Function.comp_def, ENNReal.ofReal_zero] using
-      (ENNReal.continuous_ofReal.tendsto 0).comp h1
+  obtain ⟨Λ, hΛ, herr⟩ := hach
+  have hm_tendsto := tendsto_floor_mul_half_atTop hc_pos
+  have hε := (herr.comp hm_tendsto).add (tendsto_flag01_tail_bound hc_lt)
+  rw [add_zero] at hε
+  refine isAchievableDistillationRate_of_tendsto hε ?_
   have hgap : (0 : ℝ) < (r : ℝ) * (c / 2) - (r' : ℝ) := by
     have h1 : 2 * (r' : ℝ) < c * (r : ℝ) := (div_lt_iff₀ hrpos).mp hc_gt
     linarith
   obtain ⟨N₀, hN₀⟩ :=
     exists_nat_gt (max 4 ((2 + (r : ℝ) * (1 + c)) / ((r : ℝ) * (c / 2) - (r' : ℝ))))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds herr_sum
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [hm_tendsto.eventually hΛP, eventually_ge_atTop N₀] with n hPm hn
+  filter_upwards [hm_tendsto.eventually hΛ, eventually_ge_atTop N₀] with n hPm hn
+  rintro _ rfl
   set M := n / 2
-  set m := mOf n
-  set k := Nat.floor ((r' : ℝ) * n)
-  set km := Nat.floor ((r : ℝ) * m)
+  set m := Nat.floor (c * (M : ℝ))
   have hMpos : 0 < M := by
     have : (4 : ℝ) < (N₀ : ℝ) := lt_of_le_of_lt (le_max_left _ _) hN₀
     have : 4 < N₀ := by exact_mod_cast this
     omega
-  have h2M_le : M * 2 ≤ n := Nat.div_mul_le_self n 2
   have hm_le_M : m ≤ M := by
     have : c * (M : ℝ) ≤ (M : ℝ) := by nlinarith only [hc_lt]
     exact Nat.floor_le_of_le this
-  have hk_le_km : k ≤ km := floor_mul_le_floor_mul_floor_half hrpos r'.property hc_pos hgap
+  have hk_le := floor_mul_le_floor_mul_floor_half hrpos r'.property hc_pos hgap
     ((lt_of_le_of_lt (le_max_right _ _) hN₀).trans_le (Nat.cast_le.mpr hn))
-  obtain ⟨Ψ, hLOCC, hΨeq⟩ := hPm
-  obtain ⟨H, hHTP, rfl⟩ := isFiniteRoundLOCC_iff.mp hLOCC
-  have hHmap : (H.toSeparableOperation KrausGate.ev).map = Λ m :=
-    LinearMap.ext fun X ↦ (H.toSeparableOperation_map KrausGate.ev X).trans (hΨeq X).symm
-  let cPre := keepPrefixCopiesCircuit (A ⊕ C) (B ⊕ D) h2M_le
-  let cGroup := bipartiteReindexCircuit
-    (flattenCopiesEquiv M 2 (A ⊕ C)) (flattenCopiesEquiv M 2 (B ⊕ D))
-  let cSel := flag01SelectionCircuit a₀ b₀ c₀ d₀ hm_le_M hk_le_km H
-  let cFull := (cPre.comp cGroup).comp cSel
-  have hFullTP : cFull.Forall KrausGate.ev KrausFamily.IsTP :=
-    ((forall_isTP_keepPrefixCopiesCircuit _ _ h2M_le).comp _
-      (forall_isTP_bipartiteReindexCircuit _ _)).comp _
-        (forall_isTP_flag01SelectionCircuit a₀ b₀ c₀ d₀ hm_le_M hk_le_km hHTP)
-  have hpre :
-      ((cPre.comp cGroup).toSeparableOperation KrausGate.ev).map
-          (bipartiteCopies n (flaggedHalf ρ σ)) =
-        bipartiteCopies M (bipartiteCopies 2 (flaggedHalf ρ σ)) := by
-    rw [toSeparableOperation_map_comp,
-      toSeparableOperation_map_keepPrefixCopiesCircuit h2M_le (trace_flaggedHalf ρ σ hρtr hσtr),
-      toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_mul_eq_submatrix]
-    ext ⟨a, b⟩ ⟨a', b'⟩
-    simp [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply]
-  have htotal_dist :
-      Matrix.traceNorm
-          ((cFull.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (flaggedHalf ρ σ)) -
-            bellPairTarget k) ≤
-        Matrix.traceNorm
-          (Λ m (bipartiteCopies m (bipartiteTensor ρ σ)) - bellPairTarget km) +
-        (3 / 8 : ℝ) / ((M : ℝ) * (1 / 4 - c) ^ 2) := by
-    have hsel := traceNorm_flag01SelectionCircuit_sub_bellPairTarget_le hρtr hσtr
-      a₀ b₀ c₀ d₀ hm_le_M hk_le_km H
-    rw [toSeparableOperation_map_comp, hpre, ← hHmap]
-    refine hsel.trans (add_le_add le_rfl ?_)
-    refine (mul_le_mul_of_nonneg_right (card_flag01_lt_floor_div_le hMpos hc_lt)
-      zero_le_two).trans_eq ?_
-    ring
-  have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC (flaggedHalf ρ σ)
-    (n := n) (k := k) (isBipartiteFiniteRoundLOCC_toSeparableOperation cFull hFullTP)
-  exact hmin.trans (ENNReal.ofReal_le_ofReal htotal_dist)
+  obtain ⟨H, hH, hHmap⟩ := hPm.exists_circuit
+  obtain ⟨F, hF, hFmap⟩ := exists_isBipartiteFiniteRoundLOCC_blocks
+    (trace_flaggedHalf ρ σ hρtr hσtr) (Nat.div_mul_le_self n 2)
+  refine ⟨_, (isBipartiteFiniteRoundLOCC_toSeparableOperation _
+    (forall_isTP_flag01SelectionCircuit a₀ b₀ c₀ d₀ hm_le_M hk_le hH)).comp hF, ?_⟩
+  have hsel := traceNorm_flag01SelectionCircuit_sub_bellPairTarget_le hρtr hσtr
+    a₀ b₀ c₀ d₀ hm_le_M hk_le H
+  rw [← hFmap, hHmap] at hsel
+  refine hsel.trans (add_le_add le_rfl ?_)
+  refine (mul_le_mul_of_nonneg_right (card_flag01_lt_floor_div_le hMpos hc_lt)
+    zero_le_two).trans_eq ?_
+  ring
 
 /-- **Quantitative `1 / 8` distillable-entanglement lower bound from two-copy flag-01 extraction:**
 `(1 / 8) * E_D^{LOCC_ℕ}(ρ ⊠ σ) ≤ E_D^{LOCC_ℕ}(flaggedHalf ρ σ)`. -/
@@ -836,28 +705,9 @@ theorem eighth_mul_distillableEntanglement_bipartiteTensor_le_flaggedHalf
     rw [show (1 / 8 : ℝ≥0∞) = ((1 / 8 : ℝ≥0) : ℝ≥0∞) by norm_num, ← ENNReal.coe_mul]
     congr 1; ring
   rw [h18]
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
-  by_cases hr0 : r = 0
-  · subst hr0; simp
-  · set r8 : ℝ≥0 := r / 8
-    have hr8pos : 0 < r8 := div_pos (pos_iff_ne_zero.mpr hr0) (by norm_num)
-    set δ : ℝ≥0 := min (r8 / 2) (ε / 2)
-    have hδpos : 0 < δ := lt_min (half_pos hr8pos) (half_pos hε)
-    have hδlt : δ < r8 := (min_le_left _ _).trans_lt (half_lt_self hr8pos)
-    set r' : ℝ≥0 := r8 - δ
-    have hr'lt : (r' : ℝ) < (r : ℝ) / 8 := by
-      have : r' < r8 := tsub_lt_self hr8pos hδpos
-      exact_mod_cast this
-    have hach := isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
-      hρtr hσtr hr'lt hr
-    have hle : (r' : ℝ≥0∞) ≤ distillableEntanglement IsBipartiteFiniteRoundLOCC (flaggedHalf ρ σ) :=
-      le_distillableEntanglement_of_achievable hach
-    have hδle : (δ : ℝ≥0∞) ≤ (ε : ℝ≥0∞) :=
-      ENNReal.coe_le_coe.mpr ((min_le_right _ _).trans (half_le_self bot_le))
-    have hadd : (r8 : ℝ≥0∞) = (r' : ℝ≥0∞) + (δ : ℝ≥0∞) := by
-      rw [← ENNReal.coe_add, tsub_add_cancel_of_le hδlt.le]
-    rw [hadd]
-    exact add_le_add hle hδle
+  refine ENNReal.le_of_forall_nnreal_lt fun r' hr' ↦ le_distillableEntanglement_of_achievable
+    (isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor hρtr hσtr ?_ hr)
+  exact_mod_cast hr'
 
 end Flag01RateTransfer
 

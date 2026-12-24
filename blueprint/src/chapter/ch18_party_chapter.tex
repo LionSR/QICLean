@@ -11,13 +11,25 @@ the geometry of all finite sets of parties, and its operator is the Kraus
 operator of its single branch. Pair sources prepare a normalized vector on
 fresh registers at two parties, and pair effects contract such registers. The
 chapter first sets up this syntax and the operations on it, then proves the
-elimination of pair effects of \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}, and
-closes with ownership sheets, their births, deaths and exchanges
+elimination of pair effects of \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS} and
+the compression of the output density by sampled sources of
+\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, and closes with ownership sheets, their births, deaths and exchanges
 \cite[Lemmas~6.5 and~6.6]{OpenAI2026PolynomialPEPS}, and stacks of sheets as
 used in \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
+
+Three ideas carry the chapter. An effect, which would lose norm, is traded for the insertion of a
+register into a random slot of a stack of copies of its vector; the error is $m^{-1/2}$ for $m$
+copies (Theorem~\ref{thm:party_effect_chain_replace}). Without effects a circuit is a word of
+sources and local contractions, so its output density is an average over the Schmidt indices of its
+sources, and sampled indices approximate it: the number of samples per source is polynomial in the
+number of sources, and exponential only in the number of gates in which one party takes part
+(Theorem~\ref{thm:party_source_sampling}). Finally, a region of a state whose boundary splits can
+be exchanged between two copies by operations of one party
+(Theorem~\ref{thm:party_exchange}).
 
 \input{chapter/ch18_party_syntax}
 \input{chapter/ch18_party_syntax_operations}
 \input{chapter/ch18_party_effect_elimination}
 \input{chapter/ch18_party_effect_stacks}
+\input{chapter/ch18_party_compression}
 \input{chapter/ch18_party_sheets}

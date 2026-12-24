@@ -4,17 +4,16 @@
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
 \input{command}
-\title{The constant in the trimming lemma}
+\title{The last step in the proof of the trimming lemma}
 \author{}
-\date{2026-10-26}
+\date{2026-10-26; revised 2026-12-24}
 \begin{document}
 \maketitle
 \gapnote{local-correction}{resolved}
 
 \section{The printed statement}
 
-Arad--Landau--Vazirani--Vidick,
-\href{https://arxiv.org/abs/1602.08828}{arXiv:1602.08828v2}, trim a viable
+Arad, Landau, Vazirani and Vidick~\cite{Arad2016RigorousRG} trim a viable
 subspace cut by cut. Let $S\subseteq\mathcal H_A=\mathcal H_A^1\otimes\cdots
 \otimes\mathcal H_A^\ell$ have the orthonormal basis $u_1,\dots,u_s$ and put
 $\psi=\sum_iu_i\otimes|i\rangle$. For $j=1,\dots,\ell-1$ the projection
@@ -51,24 +50,60 @@ $\sum_j\|w_j\|\le\sqrt{\ell-1}\,\|v\|$ and the trimmed vector $u'$ satisfies
     \notag
 \end{align}
 The source then states that the claimed bound follows. Squaring the
-overlap gives instead $(\sqrt{1-\delta}-\varepsilon)^2\ge1-\delta-2\varepsilon$,
-that is
+overlap gives only $(\sqrt{1-\delta}-\varepsilon)^2\ge1-\delta-2\varepsilon$,
+that is $\delta'\le\delta+2\sqrt{(\ell-1)b}\,\xi$. This is the printed bound
+(\ref{eq:alvv_trim_printed}) when $\ell s\ge4(\ell-1)$, in particular for
+$s\ge4$, but not for smaller $s$.
+
+\section{The missing step}
+
+The printed bound holds for every $s$, because the factor $2$ can be removed:
 \begin{align}
-    \delta'&\le\delta+2\sqrt{(\ell-1)b}\,\xi .
+    \delta'&\le\delta+\sqrt{(\ell-1)b}\,\xi .
     \label{eq:alvv_trim_proved}
 \end{align}
-The printed bound (\ref{eq:alvv_trim_printed}) does not follow from the
-printed argument. The two bounds are not comparable in general: the factor
-$s$ disappears and a factor $2$ appears. Whether
-(\ref{eq:alvv_trim_printed}) holds is not settled here.
+Let $\|v\|=1$, let $w$ be the projection of $v$ onto $S\otimes\mathcal H_B$,
+so that $\|w\|^2\ge1-\delta$, let $Q$ be the product of the trimming
+projections and let $q=\|(1-Q)v\|$. The pieces $w_j$ satisfy
+$\sum_j\|w_j\|^2=q^2$, not only $\le1$, so the argument above gives
+\begin{align}
+    |\langle(1-Q)w,v\rangle|&\le\varepsilon\,\|w\|\,q .
+    \notag
+\end{align}
+Hence the overlap can drop by $\varepsilon\|w\|$ only if $q$ is close to $1$,
+and then $Qw$ pairs with the short vector $Qv$. Let $P$ be the projection onto
+$\operatorname{Trim}_\xi(S)\otimes\mathcal H_B$ and
+$\mu=\min(\|Qv\|,\|Pv\|)$. Then $\mu^2+q^2\le1$ and
+$|\langle Qw,v\rangle|\le\|Qw\|\,\mu$, since $Qw$ lies in the range of both
+projections. Put $\sigma=\min(\|(1-Q)w\|/\|w\|,\varepsilon)$ and
+$c=\sqrt{1-\sigma^2}$. As $|\langle(1-Q)w,v\rangle|\le\|(1-Q)w\|\,q$ also
+holds,
+\begin{align}
+    \|w\|^2
+    &=\operatorname{Re}\langle Qw,v\rangle+\operatorname{Re}\langle(1-Q)w,v\rangle
+     \le\|w\|\,(c\mu+\sigma q),
+    \notag\\
+    \|w\|^2-\mu^2
+    &\le(c\mu+\sigma q)^2-\mu^2
+     =\sigma\bigl(2c\mu q+\sigma(q^2-\mu^2)\bigr).
+    \notag
+\end{align}
+The vectors $(c,\sigma)$ and $(2\mu q,q^2-\mu^2)$ have lengths $1$ and
+$\mu^2+q^2$, so Cauchy--Schwarz bounds the last expression by
+$\sigma(\mu^2+q^2)\le\varepsilon$. Therefore
+$\|Pv\|^2\ge\mu^2\ge1-\delta-\varepsilon$, which is
+(\ref{eq:alvv_trim_proved}). It implies (\ref{eq:alvv_trim_printed}) for
+$s\ge1$; for $s=0$ trimming changes nothing.
 
 \section{The formal statement}
 
-The formalization proves (\ref{eq:alvv_trim_proved}) for $\xi>0$, with
+The formalization proves (\ref{eq:alvv_trim_proved}) and
+(\ref{eq:alvv_trim_printed}) for $\xi>0$, with
 $\mathcal H_A$ the configurations of a finite set of sites, any nested
 family of $m$ cuts in place of the $\ell-1$ cuts of a chain, and the
 environment $\mathcal H_B$ on the right of every
-cut.\footnote{\leanid{Entropy.isCloseTo_prodExt_trimSubspace} in
+cut.\footnote{\leanid{Entropy.isCloseTo_prodExt_trimSubspace} and
+    \leanid{Entropy.isCloseTo_prodExt_trimSubspace_printed} in
     \doclink{QICLean/ManyBody/Subspace/Trimming}.} The threshold
 $\xi$ is positive in the source, which writes $s\xi^{-2}$. The second
 statement of the lemma, that each trimmed basis vector has Schmidt rank at
@@ -78,9 +113,12 @@ running-time clause is not formalized.
 
 \section{Effect on the later arguments}
 
+The formal versions of the later arguments carry the increment
+$2\sqrt{(\ell-1)b}\,\xi$, which is larger than needed.
 The lemma is applied in the merge process and in the algorithms (lines 1636,
 1670, 1801, 1814 and 1839) with $\xi$ chosen polynomially small, so that the
-trimming error is below a fixed constant. A constant factor in the error is
-absorbed by rescaling $\xi$ by a constant, which changes the trimmed rank
-$s\xi^{-2}$ only by a constant factor, so these uses are unaffected.
+trimming error is below a fixed constant, so the factor $2$ is harmless.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}

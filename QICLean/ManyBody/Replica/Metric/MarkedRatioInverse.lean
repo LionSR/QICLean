@@ -325,36 +325,35 @@ theorem exists_branch_data [∀ f, Nonempty (ι f)] {t : ℝ} (ht : 0 ≤ t) {m 
   rw [heq]
   exact mul_le_mul_of_nonneg_right h5 (labelWeight_nonneg ι Q z p.1)
 
+/-- `r⁻² x ≤ C² x^{1-2t}` when `r ≥ C⁻¹ x^t`. -/
+private theorem inv_sq_mul_le_rpow {r x C t : ℝ} (hC : 1 ≤ C) (hx0 : 0 < x)
+    (hr : C⁻¹ * x ^ t ≤ r) : (r⁻¹) ^ 2 * x ≤ C ^ 2 * x ^ (1 - 2 * t) := by
+  have hxt : 0 < x ^ t := Real.rpow_pos_of_pos hx0 t
+  have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
+  have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
+    rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
+    exact hr
+  have hsq : (r⁻¹) ^ 2 ≤ (C * (x ^ t)⁻¹) ^ 2 := pow_le_pow_left₀ (inv_nonneg.mpr hr0.le) hinv 2
+  have hpow : ((x ^ t)⁻¹) ^ 2 * x = x ^ (1 - 2 * t) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_neg hx0.le, ← Real.rpow_mul hx0.le,
+      ← Real.rpow_add_one hx0.ne']
+    congr 1
+    push_cast
+    ring
+  calc (r⁻¹) ^ 2 * x ≤ (C * (x ^ t)⁻¹) ^ 2 * x := mul_le_mul_of_nonneg_right hsq hx0.le
+    _ = C ^ 2 * (((x ^ t)⁻¹) ^ 2 * x) := by ring
+    _ = C ^ 2 * x ^ (1 - 2 * t) := by rw [hpow]
+
 /-- Scalar estimate for the inverse bound: if `r ≥ C⁻¹ x^t` with `0 < x ≤ 1 + d` and
 `0 < t < 1/2`, then `r⁻² x ≤ C² (1 + d)`. -/
 private theorem inv_sq_mul_le {r x C d t : ℝ} (hC : 1 ≤ C) (hd : 0 ≤ d) (hx0 : 0 < x)
     (hxd : x ≤ 1 + d)
     (ht0 : 0 < t) (ht1 : t < 1 / 2) (hr : C⁻¹ * x ^ t ≤ r) :
     (r⁻¹) ^ 2 * x ≤ C ^ 2 * (1 + d) := by
-  have hxt : 0 < x ^ t := Real.rpow_pos_of_pos hx0 t
-  have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
-  have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
-    rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
-    exact hr
-  have h1 : (r⁻¹) ^ 2 * x ≤ C ^ 2 * (x ^ (1 - 2 * t)) := by
-    have hsq : (r⁻¹) ^ 2 ≤ (C * (x ^ t)⁻¹) ^ 2 :=
-      pow_le_pow_left₀ (inv_nonneg.mpr hr0.le) hinv 2
-    have hpow : ((x ^ t)⁻¹) ^ 2 * x = x ^ (1 - 2 * t) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_neg hx0.le, ← Real.rpow_mul hx0.le,
-        ← Real.rpow_add_one hx0.ne']
-      congr 1
-      push_cast
-      ring
-    calc (r⁻¹) ^ 2 * x ≤ (C * (x ^ t)⁻¹) ^ 2 * x := mul_le_mul_of_nonneg_right hsq hx0.le
-      _ = C ^ 2 * (((x ^ t)⁻¹) ^ 2 * x) := by ring
-      _ = C ^ 2 * x ^ (1 - 2 * t) := by rw [hpow]
-  refine h1.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-  rcases le_or_gt x 1 with hx1 | hx1
-  · calc x ^ (1 - 2 * t) ≤ 1 := Real.rpow_le_one hx0.le hx1 (by linarith)
-      _ ≤ 1 + d := by linarith
-  · calc x ^ (1 - 2 * t) ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1.le (by linarith)
-      _ = x := Real.rpow_one x
-      _ ≤ 1 + d := hxd
+  refine (inv_sq_mul_le_rpow hC hx0 hr).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  calc x ^ (1 - 2 * t) ≤ (1 + d) ^ (1 - 2 * t) := Real.rpow_le_rpow hx0.le hxd (by linarith)
+    _ ≤ (1 + d) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+    _ = 1 + d := Real.rpow_one _
 
 /-- **Lemma 6.2, inverse bound on symmetric vectors** (`05-replicas.tex`, lines 324–325 and
 418–425): for `0 < t < 1/2` there is `C` with `‖R_{Q,k}^{-1} z‖ ≤ C ‖z‖` for every symmetric
@@ -442,25 +441,6 @@ private theorem abs_inv_sub_rpow_neg_le {r x e δ C η t : ℝ} (hC : 1 ≤ C) (
         have : (0 : ℝ) < δ ^ (2 * t) := by positivity
         field_simp
     _ ≤ C * η * (δ ^ (2 * t))⁻¹ * (r * e ^ t) := by gcongr
-
-/-- `r⁻² x ≤ C² x^{1-2t}` when `r ≥ C⁻¹ x^t`. -/
-private theorem inv_sq_mul_le_rpow {r x C t : ℝ} (hC : 1 ≤ C) (hx0 : 0 < x)
-    (hr : C⁻¹ * x ^ t ≤ r) : (r⁻¹) ^ 2 * x ≤ C ^ 2 * x ^ (1 - 2 * t) := by
-  have hxt : 0 < x ^ t := Real.rpow_pos_of_pos hx0 t
-  have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
-  have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
-    rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
-    exact hr
-  have hsq : (r⁻¹) ^ 2 ≤ (C * (x ^ t)⁻¹) ^ 2 := pow_le_pow_left₀ (inv_nonneg.mpr hr0.le) hinv 2
-  have hpow : ((x ^ t)⁻¹) ^ 2 * x = x ^ (1 - 2 * t) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_neg hx0.le, ← Real.rpow_mul hx0.le,
-      ← Real.rpow_add_one hx0.ne']
-    congr 1
-    push_cast
-    ring
-  calc (r⁻¹) ^ 2 * x ≤ (C * (x ^ t)⁻¹) ^ 2 * x := mul_le_mul_of_nonneg_right hsq hx0.le
-    _ = C ^ 2 * (((x ^ t)⁻¹) ^ 2 * x) := by ring
-    _ = C ^ 2 * x ^ (1 - 2 * t) := by rw [hpow]
 
 /-- The finite-copy form of the clipped inverse estimate: for symmetric `z`,
 `‖(R_{Q,k}^{-1} - max(J_{Q,k}, δ)^{-t}) z‖² ≤ (A_k + d B_k) ‖z‖²` with
