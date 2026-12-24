@@ -5,11 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Support
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.Support
 import QICLean.Analysis.Exponential.CommutingTransport
-import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # On-site charges with integer eigenvalues

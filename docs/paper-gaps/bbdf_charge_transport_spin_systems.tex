@@ -42,6 +42,24 @@ and it is proved for any two $*$-algebras of matrices satisfying (\ref{eq:bbdf_l
 a fermionic system satisfy (\ref{eq:bbdf_locality}). What is missing for the fermionic theorem is a
 definition of these algebras for a finite set of sites, with the on-site charges as even elements.
 
+\section{Unitary operators connected to the identity}
+Proposition \texttt{prop:Nu if connected to 1} and Corollary \texttt{cor: u connected} of the source
+concern the unitary $U$ at the end of the evolution
+\begin{align}
+    -i\,\partial_sU(s) & =G(s)U(s), \qquad U(0)=1 ,
+    \label{eq:bbdf_flow}
+\end{align}
+where $G(s)$ is a local charge-conserving Hamiltonian that may depend on $s$. The theorem
+\leanid{ManyBody.exists_hasRapidDecay_regionTransport} in
+\doclink{QICLean/ManyBody/ChargeTransport/TorusConnected} treats a generator that does not depend on
+$s$, so that $U(s)$ in (\ref{eq:bbdf_flow}) is an exponential. This case suffices for Bloch's
+theorem, \leanid{ManyBody.exists_hasRapidDecay_current}, and for the Hall conductance,
+\leanid{ManyBody.exists_hasRapidDecay_hallConductance}, whose generators are constant in the source as
+well. Generators that depend on time occur in the Thouless pump, Example 4 of the source. Their
+treatment needs the Lieb--Robinson bound for the flow (\ref{eq:bbdf_flow}) in place of the bound for
+an exponential; the rest of the argument is the comparison of two flows by Duhamel's formula and does
+not change.
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
