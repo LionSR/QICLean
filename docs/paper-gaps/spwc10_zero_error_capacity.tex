@@ -113,6 +113,56 @@ in the modules
   element of $S_1(K)$ are determined.
 \end{itemize}
 
+\section{Equivalent forms of the open question}
+The following reformulations are proved here on paper and are not formalized.
+
+\paragraph{Products of different channels.} Let $E_j \colon \MN{a_j} \to
+\MN{b_j}$, $j = 1, \dots, k$, be positivity-improving channels and suppose
+that two inputs of $E_1 \otimes \cdots \otimes E_k$ have orthogonal outputs.
+Then there is a positivity-improving channel $H$ on some $\MN{N}$ which
+transmits a bit without error in $k$ uses, so the regularized form fails for
+$H$ at $n = q(H) = 1$ (and $C_0(H^n) = 0$ for $n \ge i(K)$ by item~2).
+Indeed, the channel $R_c(\rho) = \operatorname{tr}(\rho)\,\mathbf 1/c$ to
+$\MN{c}$ keeps positivity improvement and orthogonality of outputs under
+$E_j \mapsto E_j \otimes R_c$, so all $E_j$ may be taken with one output space
+$\C^N$, $N \ge \sum_j a_j$. Write
+$\C^N = \C^{a_1} \oplus \cdots \oplus \C^{a_k} \oplus \C^{a_0}$ with inclusions
+$V_j$, put $E_0 = R_N$ on the last summand and
+$H(\rho) = \sum_{j=0}^{k} E_j(V_j^\dagger \rho V_j)$. Then $H$ is trace
+preserving, $H(\psi\psi^\dagger) = \sum_j E_j(\psi_j\psi_j^\dagger)$ for
+$\psi = \sum_j V_j \psi_j$, so $H$ is positivity-improving, and on inputs
+supported on $V_1\C^{a_1} \otimes \cdots \otimes V_k\C^{a_k}$ the channel
+$H^{\otimes k}$ acts as $E_1 \otimes \cdots \otimes E_k$. Conversely a
+counterexample $F$ gives $E_1 = \cdots = E_k = F$. Hence the regularized form
+holds in every dimension if and only if no finite tensor product of
+positivity-improving channels, with arbitrary and possibly different input and
+output dimensions, has two inputs with orthogonal outputs.
+
+\paragraph{Complementary channel.} For Kraus operators
+$K_1, \dots, K_r \in M_{b \times a}(\C)$ let
+$E^c(\rho) = \sum_{i,j} \operatorname{tr}(K_j^\dagger K_i \rho)\,
+\ket{i}\bra{j}$. Then $W = \ker E^c$, and $E^c(\psi\psi^\dagger)$ has the
+same nonzero spectrum as $E(\psi\psi^\dagger)$. So $E$ is
+positivity-improving if and only if every nonzero matrix in the Kraus span of
+$E^c$ (a $b$-dimensional subspace of $M_{r \times a}(\C)$) is injective. The
+question is thus whether a completely positive map whose Kraus span consists
+of injective matrices can have a kernel $W$ for which
+$W \otimes M_a + M_a \otimes W$, or a higher analogue, contains a matrix of
+rank one.
+
+\paragraph{A parameter count.} Fix $W$ closed under adjoints with
+$\dim_\C W = w$. The Kraus spans $S_1(K)$ of dimension $r$ form a
+Grassmannian of real dimension $2r(ab - r)$, and $S(K) \perp W$ imposes
+$w r^2$ real conditions. Positivity improvement needs $r \ge a + b - 1$, so
+for $W$ in general position solutions require
+$w \le 2(ab - r)/r < 2(a - 1)$, whereas a bit in two uses requires
+$w \ge 25$ (the bounds above). This count is heuristic: it does not exclude
+non-generic $W$, but it shows that a counterexample, if any, is highly
+structured. Random search over Kraus families in small dimensions, and over
+families of Weyl operators $\{W_g : g \in T\}$ on $\C^p$ for primes $p \le 13$
+(where positivity improvement forces $T$ to meet every line of the affine
+plane, and then $T - T$ was the whole plane in every search), found none.
+
 \section{Elimination}
 It remains either to prove that a positivity-improving Kraus map has
 $C_0 = 0$ for every $D \ge 6$, that is, that
