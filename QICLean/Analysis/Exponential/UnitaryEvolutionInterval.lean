@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.UnitaryEvolution
+public import Mathlib.Tactic.NoncommRing
 
 /-!
 # Unitary evolutions on a closed interval
@@ -28,6 +29,7 @@ generator is only continuous, and only on the interval.
 * `MatrixEvolution.norm_sub_le_of_hasDerivWithinAt_Icc`: Duhamel's bound for two generators.
 * `MatrixEvolution.norm_le_of_hasDerivWithinAt_commutator_add`: along `C' = i [C, G] + r` the norm
   grows at most by the integral of a bound on `‖r‖`.
+* `MatrixEvolution.norm_commutator_le_add_integral`: the commutator with an evolved matrix.
 -/
 
 @[expose] public section
@@ -327,5 +329,51 @@ theorem norm_le_of_hasDerivWithinAt_commutator_add (hGc : ContinuousOn G (Icc 0 
   rw [hnorm] at h2
   simp only [hW0, Matrix.conjTranspose_one, one_mul, mul_one] at h
   linarith
+
+/-- **The commutator with an evolved matrix.** Let `U' = i G U` with a Hermitian generator, and let
+`K` be a continuous Hermitian family with the same commutator with `A` as `G`. If the commutators
+of `B` with the evolved `K` are bounded by `φ`, then
+`‖[U(t)ᴴ A U(t), B]‖ ≤ ‖[A, B]‖ + ∫₀ᵗ 2 ‖A‖ φ`. In a propagation bound `K` is the sum of the terms
+of the Hamiltonian that meet the support of `A`. Nachtergaele, Sims and Young, arXiv:1810.02428,
+Section 3. -/
+theorem norm_commutator_le_add_integral {K : ℝ → Matrix n n ℂ} {A B : Matrix n n ℂ}
+    (hG : ∀ t ∈ Icc 0 T, (G t).IsHermitian) (hKc : ContinuousOn K (Icc 0 T))
+    (hK : ∀ t ∈ Icc 0 T, (K t).IsHermitian) (hU0 : U 0 = 1)
+    (hU : ∀ t ∈ Icc 0 T, HasDerivWithinAt U (Complex.I • (G t * U t)) (Icc 0 T) t)
+    (hcomm : ∀ t ∈ Icc 0 T, A * G t - G t * A = A * K t - K t * A) {φ : ℝ → ℝ}
+    (hφ : Continuous φ)
+    (hb : ∀ t ∈ Icc 0 T, ‖(U t)ᴴ * K t * U t * B - B * ((U t)ᴴ * K t * U t)‖ ≤ φ t) {t : ℝ}
+    (ht : t ∈ Icc 0 T) :
+    ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤
+      ‖A * B - B * A‖ + ∫ s in (0 : ℝ)..t, 2 * ‖A‖ * φ s := by
+  have hUu (s : ℝ) (hs : s ∈ Icc 0 T) := mem_unitaryGroup_of_hasDerivWithinAt_Icc hG hU0 hU hs
+  have hUc : ContinuousOn U (Icc 0 T) := fun s hs ↦ (hU s hs).continuousWithinAt
+  have hUU (s : ℝ) (hs : s ∈ Icc 0 T) (M : Matrix n n ℂ) : U s * ((U s)ᴴ * M) = M := by
+    rw [← mul_assoc, ← Matrix.star_eq_conjTranspose, Unitary.mul_star_self_of_mem (hUu s hs),
+      one_mul]
+  set a : ℝ → Matrix n n ℂ := fun s ↦ (U s)ᴴ * A * U s with ha
+  set h : ℝ → Matrix n n ℂ := fun s ↦ (U s)ᴴ * K s * U s with hh
+  have hder (s : ℝ) (hs : s ∈ Icc 0 T) :
+      HasDerivWithinAt a (Complex.I • (a s * h s - h s * a s)) (Icc 0 T) s := by
+    refine (hasDerivWithinAt_conjTranspose_mul_mul (hG s hs) (hU s hs)
+      (hasDerivWithinAt_const s (Icc 0 T) A) (hU s hs)).congr_deriv ?_
+    rw [add_zero, hcomm s hs]
+    simp only [ha, hh, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul, mul_assoc, hUU s hs]
+  have hmain := norm_le_of_hasDerivWithinAt_commutator_add (G := h)
+    (r := fun s ↦ Complex.I • (a s * (h s * B - B * h s) - (h s * B - B * h s) * a s))
+    (C := fun s ↦ a s * B - B * a s) (φ := fun s ↦ 2 * ‖A‖ * φ s) ((hUc.star.mul hKc).mul hUc)
+    (fun s hs ↦ Matrix.isHermitian_conjTranspose_mul_mul _ (hK s hs))
+    (fun s hs ↦ (((hder s hs).mul_const B).sub ((hder s hs).const_mul B)).congr_deriv ?_)
+    (continuous_const.mul hφ) (fun s hs ↦ ?_) ht
+  · simpa [ha, hU0] using hmain
+  · simp only [mul_smul_comm, smul_mul_assoc, ← smul_sub, ← smul_add]
+    congr 1
+    noncomm_ring
+  · rw [norm_smul, Complex.norm_I, one_mul]
+    have hnA : ‖a s‖ = ‖A‖ := norm_conjTranspose_mul_mul_eq (hUu s hs) (hUu s hs) A
+    calc _ ≤ ‖a s‖ * ‖h s * B - B * h s‖ + ‖h s * B - B * h s‖ * ‖a s‖ :=
+          (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+      _ = 2 * ‖A‖ * ‖h s * B - B * h s‖ := by rw [hnA]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (hb s hs) (by positivity)
 
 end MatrixEvolution

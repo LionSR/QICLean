@@ -220,6 +220,7 @@ public import QICLean.Analysis.Calculus.SinhRatioFourier
 public import QICLean.Analysis.Calculus.SinhRatioShift
 public import QICLean.Analysis.Calculus.SpectralCornerRamp
 public import QICLean.Analysis.Calculus.Volterra
+public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.Analysis.ClusterExpansion.Path
@@ -520,6 +521,7 @@ public import QICLean.Analysis.Real.ScaleRecurrence
 public import QICLean.Analysis.Real.SinhIntegral
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.Analysis.Real.StretchedBallKernel
+public import QICLean.Analysis.Real.StretchedExponential
 public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.Analysis.Real.TypicalTailScales
 public import QICLean.Analysis.Real.UnitModulusPowerSum
@@ -1490,6 +1492,10 @@ public import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
 public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+public import QICLean.ManyBody.Dynamics.DecayPropagation
+public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
