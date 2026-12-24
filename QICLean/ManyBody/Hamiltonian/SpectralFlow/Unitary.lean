@@ -7,6 +7,9 @@ module
 
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The spectral flow

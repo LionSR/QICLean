@@ -8,6 +8,10 @@ module
 public import QICLean.Analysis.FilterFunction.FlowKernel
 public import QICLean.Analysis.FilterFunction.Inversion
 public import QICLean.Analysis.Real.StretchedExponentialSummability
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Symmetry, decay and moments of the kernel of the spectral flow

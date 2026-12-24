@@ -10,6 +10,8 @@ public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Sites.Twirl
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Propagation bounds for time-dependent interactions with decaying tails

@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Matrix.MatrixStabilization
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Stability of a unique gapped ground state

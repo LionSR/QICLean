@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Sites.Twirl
 public import QICLean.Spectral.Projection.KernelProjection
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The ground projections of regions

@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Quasi-local spectral flow along a gapped path

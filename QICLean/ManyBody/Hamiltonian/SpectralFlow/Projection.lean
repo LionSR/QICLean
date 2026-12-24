@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Spectral patches: the filtered operator and the derivative along a path

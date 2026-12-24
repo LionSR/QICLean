@@ -6,6 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FilterFunction.FlowKernelDecay
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # The Fourier transform of the kernel of the spectral flow
