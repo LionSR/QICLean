@@ -127,7 +127,7 @@ theorem pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing {α : Type*} [Fi
     simp only [F, reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
   have hsum : F * doubledHamiltonian Φ.hamiltonian * Fᴴ - doubledHamiltonian Φ.hamiltonian =
       ∑ i, (F * doubledHamiltonian (Φ.term i) * Fᴴ - doubledHamiltonian (Φ.term i)) := by
-    rw [Interaction.hamiltonian, doubledHamiltonian_sum, Finset.mul_sum, Finset.sum_mul,
+    rw [LocalInteraction.hamiltonian, doubledHamiltonian_sum, Finset.mul_sum, Finset.sum_mul,
       ← Finset.sum_sub_distrib]
   rw [hsum]
   exact (Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ hcancel i hi).symm
@@ -160,7 +160,7 @@ theorem norm_lieEvolution_sub_hamiltonian_le (hH : ∀ k, (Φ.term k).IsHermitia
     {order : List κ} (ho : order.Perm Finset.univ.toList) (t : ℝ) {n : ℕ} (hn : 0 < n) :
     ‖lieEvolution Φ.term order t n - hermitianUnitaryPath Φ.hamiltonian (-t)‖ ≤
       t ^ 2 / (2 * n) * commSum Φ.term order := by
-  rw [hamiltonian, ← gen_eq_sum _ ho]
+  rw [LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_lieEvolution_sub_le hH order t hn
 
 /-- **Second-order Trotter error.** For Hermitian terms and an order listing every index once,
@@ -169,7 +169,7 @@ theorem norm_strangEvolution_sub_hamiltonian_le (hH : ∀ k, (Φ.term k).IsHermi
     {order : List κ} (ho : order.Perm Finset.univ.toList) (t : ℝ) {n : ℕ} (hn : 0 < n) :
     ‖strangEvolution Φ.term order t n - hermitianUnitaryPath Φ.hamiltonian (-t)‖ ≤
       |t| ^ 3 / (2 * n ^ 2) * commSum Φ.term order * normSum Φ.term order := by
-  rw [hamiltonian, ← gen_eq_sum _ ho]
+  rw [LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_strangEvolution_sub_le hH order t hn
 
 /-- **First-order Trotter error, Heisenberg picture.**
@@ -180,7 +180,7 @@ theorem norm_lieEvolution_heisenberg_sub_le (hH : ∀ k, (Φ.term k).IsHermitian
     ‖(lieEvolution Φ.term order t n)ᴴ * A * lieEvolution Φ.term order t n -
         heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * ‖A‖ * (t ^ 2 / (2 * n) * commSum Φ.term order) := by
-  rw [heisenbergEvolution, hamiltonian, ← gen_eq_sum _ ho]
+  rw [heisenbergEvolution, LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_lieEvolution_conj_sub_le hH order t hn A
 
 /-- **Second-order Trotter error, Heisenberg picture.**
@@ -191,7 +191,7 @@ theorem norm_strangEvolution_heisenberg_sub_le (hH : ∀ k, (Φ.term k).IsHermit
     ‖(strangEvolution Φ.term order t n)ᴴ * A * strangEvolution Φ.term order t n -
         heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * ‖A‖ * (|t| ^ 3 / (2 * n ^ 2) * commSum Φ.term order * normSum Φ.term order) := by
-  rw [heisenbergEvolution, hamiltonian, ← gen_eq_sum _ ho]
+  rw [heisenbergEvolution, LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_strangEvolution_conj_sub_le hH order t hn A
 
 /-! ### The matrix product form of the product formula -/

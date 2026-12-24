@@ -234,38 +234,69 @@ lemma~\cite[Lemma 6.1]{OpenAI2026AreaLaw}.
 \begin{lemma}[Invariant subspaces of an isotypic component]
     \label{lem:isotypic_dimension}
     \lean{PermutationRepresentation.matrixUnitOp,
+        PermutationRepresentation.dim_le_finrank_of_labelProj_mulVec_ne_zero,
         PermutationRepresentation.dim_le_finrank_of_invariant,
         PermutationRepresentation.multiplicity,
         PermutationRepresentation.trace_labelProj}
     \leanok
     \uses{lem:label_projectors}
-    A nonzero subspace of the range of $\pi^\lambda$ invariant under all
-    permutation operators has dimension at least $d_\lambda$. Moreover
+    A subspace invariant under all permutation operators and containing a
+    vector $w$ with $\pi^\lambda w\ne0$ has dimension at least $d_\lambda$;
+    in particular so has a nonzero invariant subspace of the range of
+    $\pi^\lambda$. Moreover
     $\tr\pi^\lambda=d_\lambda m_\lambda$, where $m_\lambda$ is the rank of the
     image of the matrix unit $e^\lambda_{11}$, the multiplicity of $\lambda$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $E_{ij}$ be the images of the matrix units. For $w\ne0$ in the
-    subspace, $w=\sum_iE_{ii}w$, so some $E_{ii}w\ne0$. The vectors $E_{ji}w$
+    Let $E_{ij}$ be the images of the matrix units. Since
+    $\pi^\lambda w=\sum_iE_{ii}w\ne0$, some $E_{ii}w\ne0$. The vectors $E_{ji}w$
     lie in the subspace and are linearly independent: applying $E_{ik}$ to a
     vanishing combination $\sum_jc_jE_{ji}w$ gives $c_kE_{ii}w=0$. For the
     trace, $\tr E_{ii}=\tr E_{i1}E_{1i}=\tr E_{1i}E_{i1}=\tr E_{11}$, and the
     trace of an idempotent is its rank.
 \end{proof}
 
+\begin{lemma}[The commutant of a finite group of matrices]
+    \label{lem:pair_orbit_commutant}
+    \lean{Matrix.commute_toPEquiv_toMatrix_iff, Matrix.commute_toPerm_symm_iff,
+        PermutationRepresentation.commute_permOp_iff, Matrix.centralizerPermEquiv,
+        Matrix.finrank_centralizer_toPerm, Matrix.finrank_centralizer_toPerm_mul,
+        Matrix.finrank_centralizer_mul_card, PermutationRepresentation.finrank_commutant}
+    \leanok
+    Let a group $K$ act on a finite set $X$, and let $O$ be a matrix indexed by $X$.
+    \begin{enumerate}
+        \item $O$ commutes with the permutation matrix of $k$ exactly when
+            $O_{kx,ky}=O_{xy}$ for all $x,y$. The matrices commuting with all of $K$ are
+            the functions on the orbits of $K$ on $X\times X$, and the dimension of their
+            space is the number of these orbits.
+        \item If $K$ is finite, this dimension times $|K|$ is
+            $\sum_{k\in K}|\{x:kx=x\}|^2$.
+        \item If $K$ is finite, $\rho$ is a representation of $K$ by invertible matrices over a
+            field, and $|K|$ is invertible there, then the dimension of the
+            commutant of $\rho(K)$ times $|K|$ is
+            $\sum_{k\in K}\tr\rho(k)\tr\rho(k^{-1})$ in the field.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the permutation matrix $P_k$ one has $(P_kO)_{kx,y}=O_{x,y}$ and
+    $(OP_k)_{kx,y}=O_{kx,ky}$, which gives item 1. A pair is fixed by $k$ exactly when both members are, so item 2 is
+    Burnside's count of the orbits on $X\times X$. For item 3, the commutant is the space of
+    invariants of the representation $M\mapsto\rho(k)M\rho(k)^{-1}$, whose character is
+    $\tr\rho(k)\tr\rho(k^{-1})$.
+\end{proof}
+
 \begin{lemma}[Polynomial multiplicity count]
     \label{lem:multiplicity_count}
     \lean{PermutationRepresentation.commutant,
         PermutationRepresentation.sum_multiplicity_le_finrank_commutant,
-        PermutationRepresentation.finrank_commutant_le_card_pairOrbits,
         TensorPower.card_pairOrbits_le, TensorPower.sum_multiplicity_le,
         TensorPower.card_labelProj_ne_zero_le}
     \leanok
-    \uses{lem:isotypic_dimension}
+    \uses{lem:isotypic_dimension, lem:pair_orbit_commutant}
     For any permutation action, $\sum_\lambda m_\lambda$ is at most the
-    dimension of the commutant of the permutation operators, which is at most
-    the number of orbits of pairs. For the copy permutations of
+    dimension of the commutant of the permutation operators, which is
+    the number of orbits of pairs (Lemma~\ref{lem:pair_orbit_commutant}). For the copy permutations of
     $(\C^q)^{\otimes k}$ this number is at most $(k+1)^{q^2}$. Hence the total
     multiplicity, and the number of labels occurring, are at most
     $(k+1)^{q^2}$.
@@ -374,7 +405,7 @@ lemma~\cite[Lemma 6.1]{OpenAI2026AreaLaw}.
         PermutationRepresentation.dim_le_mul_dim_of_compatible,
         PermutationRepresentation.dim_le_mul_dim_of_compatible'}
     \leanok
-    \uses{lem:joint_blocks, thm:schur_label_commutation}
+    \uses{lem:joint_blocks, thm:schur_label_commutation, lem:isotypic_dimension}
     If $Q,E$ are disjoint and their labels $\lambda,\mu$ are compatible with
     the label $\nu$ on $QE$, then $d_\nu\le d_\lambda d_\mu$ and
     $d_\lambda\le d_\nu d_\mu$.
@@ -383,15 +414,15 @@ lemma~\cite[Lemma 6.1]{OpenAI2026AreaLaw}.
 \begin{proof}\leanok
     A joint block of $\lambda,\mu$ meeting the $\nu$-isotypic component is
     invariant under $U_{QE}(\pi)=U_Q(\pi)U_E(\pi)$ and has dimension at most
-    $d_\lambda d_\mu$; its image under $\pi^\nu$ has dimension at least
-    $d_\nu$. For the second inequality, let $S_k$ act on matrices by
+    $d_\lambda d_\mu$; it contains a vector with nonzero $\nu$-component, so
+    by Lemma~\ref{lem:isotypic_dimension} its dimension is at least $d_\nu$. For the second inequality, let $S_k$ act on matrices by
     $M\mapsto U_{QE}(\pi)MU_E(\pi)^{-1}$; with $P=\pi^\lambda\pi^\mu\pi^\nu$
     this sends $P$ to $PU_Q(\pi)$, so the $\lambda$-projection of $P$ is $P$.
     Writing $P=\sum_{j,b}E^\nu_{jo}NE^\mu_{ob}$ with
     $N=E^\nu_{oj}PE^\mu_{bo}$, some span of the matrices
     $E^\nu_{j'o}NE^\mu_{ob'}$ is invariant, of dimension at most
-    $d_\nu d_\mu$, and has nonzero $\lambda$-projection, of dimension at least
-    $d_\lambda$. This replaces the duality argument of the source.
+    $d_\nu d_\mu$, and contains a matrix with nonzero $\lambda$-projection, so
+    its dimension is at least $d_\lambda$ by the same lemma. This replaces the duality argument of the source.
 \end{proof}
 
 \begin{theorem}[Schur-label estimates, part 3: merge moment]

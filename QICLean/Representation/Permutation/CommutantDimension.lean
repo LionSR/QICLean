@@ -19,7 +19,7 @@ dimension combine into a polynomial bound on the total multiplicity of the
 irreducible representations occurring in a tensor power:
 
 * `∑_λ m_λ ≤ dim (commutant)`, using the matrix units of each isotypic component;
-* `dim (commutant) ≤` the number of orbits of the diagonal action on `X × X`, since a
+* `dim (commutant) =` the number of orbits of the diagonal action on `X × X`, since a
   commuting operator has constant matrix entries along orbits.
 
 For the copy permutations of `(ℂ^q)^{⊗k}` the number of orbits of pairs is at most
@@ -32,7 +32,7 @@ total multiplicity are polynomially bounded in `k` for fixed `q`.
 
 * `PermutationRepresentation.commutant φ` — the commutant of the permutation operators.
 * `PermutationRepresentation.sum_multiplicity_le_finrank_commutant`.
-* `PermutationRepresentation.finrank_commutant_le_card_pairOrbits`.
+* `PermutationRepresentation.finrank_commutant`.
 * `TensorPower.sum_multiplicity_le` — `∑_λ m_λ ≤ (k+1)^{q²}` for `(ℂ^q)^{⊗k}`.
 * `Matrix.exists_eq_smul_of_commute_corner`,
   `PermutationRepresentation.exists_eq_sum_labelProj_of_commute`: operators central for a
@@ -208,56 +208,22 @@ theorem sum_multiplicity_le_finrank_commutant :
   simpa [Fintype.card_sigma] using this
 
 /-- The orbit relation of the diagonal action on pairs. -/
-def pairSetoid : Setoid (X × X) where
-  r p q := ∃ g, φ g p.1 = q.1 ∧ φ g p.2 = q.2
-  iseqv :=
-    { refl := fun p => ⟨1, by simp, by simp⟩
-      symm := fun ⟨g, h1, h2⟩ => ⟨g⁻¹, by rw [← h1, map_inv]; simp,
-        by rw [← h2, map_inv]; simp⟩
-      trans := fun ⟨g, h1, h2⟩ ⟨g', h1', h2'⟩ => ⟨g' * g, by rw [map_mul, Equiv.Perm.mul_apply,
-        h1, h1'], by rw [map_mul, Equiv.Perm.mul_apply, h2, h2']⟩ }
+def pairSetoid : Setoid (X × X) :=
+  let _ := MulAction.compHom X φ
+  MulAction.orbitRel G (X × X)
 
 omit [Fintype G] in
-/-- A matrix commuting with the permutation operators is invariant under the diagonal
-action. -/
-theorem apply_eq_of_mem_commutant {M : Matrix X X ℂ} (hM : M ∈ commutant φ) (g : G)
-    (x y : X) : M (φ g x) (φ g y) = M x y := by
-  have h := congrFun (congrFun (hM g) (φ g x)) y
-  simp only [Matrix.mul_apply, permOp_apply_apply] at h
-  rw [Finset.sum_eq_single x, Finset.sum_eq_single (φ g y)] at h
-  · simpa using h.symm
-  · intro z _ hz; simp [Ne.symm hz]
-  · simp
-  · intro z _ hz
-    have : φ g z ≠ φ g x := fun e => hz ((φ g).injective e)
-    simp [this]
-  · simp
-
-omit [Fintype G] in
-/-- **Commutant dimension.** The commutant has dimension at most the number of orbits of
-pairs. -/
-theorem finrank_commutant_le_card_pairOrbits :
-    finrank ℂ (commutant φ) ≤ Nat.card (Quotient (pairSetoid φ)) := by
-  classical
-  have := Fintype.ofFinite (Quotient (pairSetoid φ))
-  let L : commutant φ →ₗ[ℂ] (Quotient (pairSetoid φ) → ℂ) :=
-    { toFun := fun M q => (M : Matrix X X ℂ) q.out.1 q.out.2
-      map_add' := fun M N => by ext q; simp
-      map_smul' := fun c M => by ext q; simp }
-  have hL : Function.Injective L := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro M hM
-    apply Subtype.ext
-    ext x y
-    obtain ⟨g, h1, h2⟩ := Quotient.mk_out (s := pairSetoid φ) (x, y)
-    have := congrFun hM (Quotient.mk (pairSetoid φ) (x, y))
-    simp only [L, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at this
-    rw [← apply_eq_of_mem_commutant φ M.property g] at this
-    simpa [h1, h2] using this
-  calc finrank ℂ (commutant φ) ≤ finrank ℂ (Quotient (pairSetoid φ) → ℂ) :=
-        LinearMap.finrank_le_finrank_of_injective hL
-    _ = Nat.card (Quotient (pairSetoid φ)) := by
-        rw [Module.finrank_fintype_fun_eq_card, Nat.card_eq_fintype_card]
+/-- **Commutant dimension.** The dimension of the commutant is the number of orbits of pairs. -/
+theorem finrank_commutant :
+    finrank ℂ (commutant φ) = Nat.card (Quotient (pairSetoid φ)) := by
+  let _ := MulAction.compHom X φ
+  have h : commutant φ = Subalgebra.toSubmodule (Subalgebra.centralizer ℂ (Set.range fun g : G ↦
+      ((MulAction.toPerm g : Equiv.Perm X).symm.toPEquiv.toMatrix : Matrix X X ℂ))) := by
+    ext M
+    rw [Subalgebra.mem_toSubmodule, Subalgebra.mem_centralizer_iff, Set.forall_mem_range]
+    exact forall_congr' fun g ↦ (commute_permOp_iff φ g).trans (commute_toPerm_symm_iff g M).symm
+  rw [h]
+  exact finrank_centralizer_toPerm
 
 end PermutationRepresentation
 
@@ -315,13 +281,15 @@ theorem card_pairOrbits_le :
     Nat.card (Quotient (pairSetoid (copyPerm Ω k))) ≤ (k + 1) ^ (Fintype.card Ω ^ 2) := by
   classical
   let T : Quotient (pairSetoid (copyPerm Ω k)) → (Ω × Ω → Fin (k + 1)) :=
-    Quotient.lift (pairType Ω k) fun p q ⟨σ, h1, h2⟩ => by
-      rw [← pairType_copyPerm Ω k σ p, h1, h2]
+    Quotient.lift (pairType Ω k) fun p q ⟨σ, h⟩ => by
+      rw [← h]
+      exact pairType_copyPerm Ω k σ q
   have hT : Function.Injective T := by
     intro a b hab
     induction a using Quotient.inductionOn
     induction b using Quotient.inductionOn
-    exact Quotient.sound (exists_copyPerm_of_pairType_eq Ω k hab)
+    obtain ⟨σ, h1, h2⟩ := exists_copyPerm_of_pairType_eq Ω k hab.symm
+    exact Quotient.sound ⟨σ, Prod.ext h1 h2⟩
   calc Nat.card (Quotient (pairSetoid (copyPerm Ω k)))
       ≤ Nat.card (Ω × Ω → Fin (k + 1)) := Nat.card_le_card_of_injective T hT
     _ = (k + 1) ^ (Fintype.card Ω ^ 2) := by
@@ -333,7 +301,7 @@ representations of `S_k` is at most `(k+1)^{q²}`. -/
 theorem sum_multiplicity_le :
     ∑ l, multiplicity (copyPerm Ω k) l ≤ (k + 1) ^ (Fintype.card Ω ^ 2) :=
   (sum_multiplicity_le_finrank_commutant _).trans
-    ((finrank_commutant_le_card_pairOrbits _).trans (card_pairOrbits_le Ω k))
+    ((finrank_commutant _).trans_le (card_pairOrbits_le Ω k))
 
 /-- The number of labels of `S_k` occurring in `(ℂ^q)^{⊗k}` is at most `(k+1)^{q²}`
 (`05-replicas.tex`, lines 101–103). -/

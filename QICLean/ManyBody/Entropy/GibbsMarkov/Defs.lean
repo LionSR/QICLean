@@ -601,7 +601,7 @@ private theorem optimalFreeEnergy_le_add_crossing [∀ v, Nonempty (X v)]
   have hdiff_le : (τ * Φ.hamiltonian).trace.re - ∑ i, e i ≤
       ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)),
         2 * ‖Φ.term i‖ := by
-    rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum,
+    rw [LocalInteraction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum,
       ← Finset.sum_sub_distrib]
     refine sum_le_crossing_of_eq_zero (S := S) A _ _ (fun i hnc ↦ sub_eq_zero.mpr ?_) fun i ↦ by
       linarith [(abs_le.mp (abs_re_trace_mul_le_norm hτ_psd hτ_tr (Φ.term i))).2, he i]
@@ -692,7 +692,7 @@ theorem mixedCMI_le_relativeEntropy_add_crossing [∀ v, Nonempty (X v)]
       (supportedOperators_mono hi (Φ.mem i))).symm)
     fun i ↦ (abs_le.mp (abs_re_trace_mul_le_norm hρ hρ1 (Φ.term i))).1
   have hE : ∑ i, (ρ * Φ.term i).trace.re = (ρ * Φ.hamiltonian).trace.re := by
-    rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
+    rw [LocalInteraction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
   unfold restrictRight at h
   rw [hE, vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ A B hpart.disjoint_AB) _
     (Matrix.partialTraceRight_isHermitian (hρ.isHermitian.submatrix (cutEquiv X B).symm))] at h

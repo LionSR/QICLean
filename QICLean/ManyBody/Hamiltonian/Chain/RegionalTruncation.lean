@@ -360,7 +360,7 @@ theorem hamiltonian_eq_sum_threeRegionHamiltonians_add_crossings {L q l r : ℕ}
     omega
   have hsum := Fin.sum_eq_five_internal_add_crossings
     (L := L) (k1 := l) (k2 := l) (k3 := r) (k4 := r) le_rfl hlr le_rfl Φ.term
-  rw [ManyBody.Interaction.hamiltonian, hsum]
+  rw [ManyBody.LocalInteraction.hamiltonian, hsum]
   simp [threeRegionHamiltonians, Fin.sum_univ_three, hempty]
   abel
 

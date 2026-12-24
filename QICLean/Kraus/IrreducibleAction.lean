@@ -38,120 +38,47 @@ lemma isIrreducibleAction_of_isIrreducibleFamily
     Matrix.IsIrreducibleAction (D := D) K := by
   classical
   intro W hW
-  -- Assume `W` is a nontrivial proper invariant submodule; derive a contradiction.
   by_contra hWT
   push Not at hWT
-  obtain ⟨hW_ne_bot, hW_ne_top⟩ := hWT
-  -- Work in the finite-dimensional Hilbert space `EuclideanSpace ℂ (Fin D)`.
-  let E := EuclideanSpace ℂ (Fin D)
-  let e : (Fin D → ℂ) ≃ₗ[ℂ] E :=
-    (WithLp.linearEquiv (p := (2 : ENNReal)) (K := ℂ) (V := (Fin D → ℂ))).symm
-  let W' : Submodule ℂ E := W.map e.toLinearMap
-  have hW'_ne_bot : W' ≠ ⊥ := by
-    intro h
-    have : W = ⊥ :=
-      (Submodule.map_eq_bot_iff (p := W) (e := e)).1 (by simpa [W'] using h)
-    exact hW_ne_bot this
-  have hW'_ne_top : W' ≠ ⊤ := by
-    intro h
-    have : W = ⊤ :=
-      (Submodule.map_eq_top_iff (p := W) (e := e)).1 (by simpa [W'] using h)
-    exact hW_ne_top this
-  have : W'.HasOrthogonalProjection := by infer_instance
-  let p' : E →L[ℂ] E := W'.starProjection
-  -- Convert the orthogonal projection to a matrix via `Matrix.toEuclideanLin.symm`.
-  let P : Matrix (Fin D) (Fin D) ℂ :=
-    (Matrix.toEuclideanLin : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] E →ₗ[ℂ] E).symm p'.toLinearMap
-  -- `W'` is invariant under `K i` (transported to `EuclideanSpace`).
-  have hW' : ∀ i : ι, ∀ v ∈ W', (Matrix.toEuclideanLin (K i)) v ∈ W' := by
-    intro i v hv
-    rcases (Submodule.mem_map).1 hv with ⟨u, huW, rfl⟩
-    have huW' : (K i).mulVec u ∈ W := hW i u huW
-    have : e.toLinearMap ((K i).mulVec u) ∈ W' :=
-      Submodule.mem_map_of_mem (f := e.toLinearMap) huW'
-    convert this using 1
-    rw [Matrix.toEuclideanLin, Matrix.toLpLin_apply]
-    rfl
-  -- The matrix `P` is Hermitian.
-  have hHerm : P.IsHermitian := by
-    have hSymm : (Matrix.toEuclideanLin P).IsSymmetric := by
-      simpa [P, p'] using (Submodule.starProjection_isSymmetric (K := W'))
-    exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P) (𝕜 := ℂ) (n := Fin D)).mp hSymm
-  -- The matrix `P` is idempotent.
-  have hPP : P * P = P := by
-    apply (Matrix.toEuclideanLin : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] E →ₗ[ℂ] E).injective
-    apply LinearMap.ext
-    intro x
-    simp [Matrix.toEuclideanLin, P, p']
-    have hx : W'.starProjection x ∈ W' := by
-      simp
-    have : W'.starProjection (W'.starProjection x) = W'.starProjection x :=
-      (Submodule.starProjection_eq_self_iff (K := W') (v := W'.starProjection x)).2 hx
-    simpa using this
-  have horth : IsOrthogonalProjection P := ⟨hHerm, hPP⟩
-  -- `P` is nontrivial.
+  -- Transport `W` to the Hilbert space `EuclideanSpace ℂ (Fin D)` and take its projection.
+  let e : (Fin D → ℂ) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin D) := (WithLp.linearEquiv 2 ℂ (Fin D → ℂ)).symm
+  let W' := W.map e.toLinearMap
+  let T := (Matrix.toEuclideanLin : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] _)
+  let P : Matrix (Fin D) (Fin D) ℂ := T.symm W'.starProjection.toLinearMap
+  have hTmul : ∀ A B : Matrix (Fin D) (Fin D) ℂ, T (A * B) = T A ∘ₗ T B :=
+    Matrix.toLpLin_mul_same 2
+  have hT1 : T 1 = LinearMap.id := Matrix.toLpLin_one 2
+  have hTP : ∀ x, T P x = W'.starProjection x := fun x ↦ by simp [P]
+  have hmem : ∀ x, T P x ∈ W' := fun x ↦ by rw [hTP]; exact W'.starProjection_apply_mem x
+  have hfix : ∀ v ∈ W', T P v = v := fun v hv ↦ by
+    rw [hTP]; exact Submodule.starProjection_eq_self_iff.mpr hv
+  have hW' : ∀ i, ∀ v ∈ W', T (K i) v ∈ W' := by
+    rintro i _ ⟨u, huW, rfl⟩
+    exact ⟨_, hW i u huW, rfl⟩
+  have hPP : P * P = P := T.injective <| LinearMap.ext fun x ↦ by
+    rw [hTmul, LinearMap.comp_apply, hfix _ (hmem x)]
+  have hHerm : P.IsHermitian :=
+    (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mp <| by
+      simpa [T, P] using W'.starProjection_isSymmetric
   have hP_ne0 : P ≠ 0 := by
-    intro hP0
-    have hp0 : p'.toLinearMap = 0 := by
-      have : Matrix.toEuclideanLin P = 0 := by
-        simp [hP0]
-      simpa [P] using this
-    have : W' = (⊥ : Submodule ℂ E) := by
-      have : (p' : E →L[ℂ] E).range = (⊥ : Submodule ℂ E) := by
-        simp [p', hp0]
-      simpa [p'] using this
-    exact hW'_ne_bot this
+    rintro hP0
+    obtain ⟨v, hvW, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWT.1
+    have := hfix (e v) (Submodule.mem_map_of_mem hvW)
+    rw [hP0, map_zero, LinearMap.zero_apply] at this
+    exact hv0 (e.injective (this.symm.trans (map_zero e).symm))
   have hP_ne1 : P ≠ 1 := by
-    intro hP1
-    have hp1 : p'.toLinearMap = (LinearMap.id : E →ₗ[ℂ] E) := by
-      have : Matrix.toEuclideanLin P = Matrix.toEuclideanLin (1 : Matrix (Fin D) (Fin D) ℂ) := by
-        simp [hP1]
-      simpa [Matrix.toEuclideanLin, P] using this
-    have : W' = (⊤ : Submodule ℂ E) := by
-      have : (p' : E →L[ℂ] E).range = (⊤ : Submodule ℂ E) := by
-        -- `p'` is the identity map.
-        have hp1' : (p' : E →L[ℂ] E) = ContinuousLinearMap.id ℂ E := by
-          -- Avoid `ext` (which would unfold `EuclideanSpace` to pointwise goals).
-          apply ContinuousLinearMap.ext
-          intro x
-          simpa using congrArg (fun f : E →ₗ[ℂ] E => f x) hp1
-        simp [hp1']
-      simpa [p'] using this
-    exact hW'_ne_top this
-  -- Invariance: `(1 - P) * K i * P = 0` for all `i`.
-  have hPinv : ∀ i : ι, (1 - P) * K i * P = 0 := by
-    intro i
-    apply (Matrix.toEuclideanLin : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] E →ₗ[ℂ] E).injective
-    apply LinearMap.ext
-    intro x
-    -- Expand the triple product using the `Matrix.toLpLin` linear equivalence.
-    simp [Matrix.toEuclideanLin]
-    -- Show the intermediate vector lies in `W'`.
-    have hP_lin : Matrix.toEuclideanLin P = p'.toLinearMap := by
-      simp [P]
-    have hy : (Matrix.toEuclideanLin P) x ∈ W' := by
-      -- The orthogonal projection always lands in the submodule.
-      rw [hP_lin]
-      change p' x ∈ W'
-      simp [p']
-    have hz : (Matrix.toEuclideanLin (K i)) ((Matrix.toEuclideanLin P) x) ∈ W' :=
-      hW' i ((Matrix.toEuclideanLin P) x) hy
-    -- `P` fixes vectors in `W'`.
-    have hfix : (Matrix.toEuclideanLin P)
-        ((Matrix.toEuclideanLin (K i)) ((Matrix.toEuclideanLin P) x)) =
-        (Matrix.toEuclideanLin (K i)) ((Matrix.toEuclideanLin P) x) := by
-      have : W'.starProjection
-          ((Matrix.toEuclideanLin (K i)) ((Matrix.toEuclideanLin P) x)) =
-          (Matrix.toEuclideanLin (K i)) ((Matrix.toEuclideanLin P) x) :=
-        (Submodule.starProjection_eq_self_iff (K := W')
-          (v := (Matrix.toEuclideanLin (K i)) ((Matrix.toEuclideanLin P) x))).2 hz
-      simpa [P, p'] using this
-    -- Now `toEuclideanLin (1 - P)` kills vectors in `W'`.
-    simp [Matrix.toEuclideanLin, hfix]
-  -- Build `Kraus.HasInvariantProj K`, contradicting `Kraus.IsIrreducibleFamily K`.
-  have : Kraus.HasInvariantProj K :=
-    ⟨P, horth, hP_ne0, hP_ne1, hPinv⟩
-  exact hIrr this
+    rintro hP1
+    obtain ⟨v, hv⟩ : ∃ v, v ∉ W := by
+      by_contra! h
+      exact hWT.2 (eq_top_iff.mpr fun v _ ↦ h v)
+    have := hmem (e v)
+    rw [hP1, hT1, LinearMap.id_apply] at this
+    obtain ⟨u, hu, huv⟩ := this
+    exact hv (e.injective huv ▸ hu)
+  refine hIrr ⟨P, ⟨hHerm, hPP⟩, hP_ne0, hP_ne1, fun i ↦ T.injective <| LinearMap.ext fun x ↦ ?_⟩
+  rw [hTmul, hTmul, map_sub, hT1, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply,
+    hfix _ (hW' i _ (hmem x)), sub_self, map_zero, LinearMap.zero_apply]
 
 /-- `IsIrreducibleAction` implies `Kraus.IsIrreducibleFamily`.
 

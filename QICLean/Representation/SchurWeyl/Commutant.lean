@@ -234,7 +234,7 @@ theorem eq_smul_sum_symTensor_of_mem_commutant {M : Matrix (Fin k → Ω) (Fin k
     intro σ
     rw [sum_eq_single (fun j => z (σ.symm j)), sum_eq_single (fun j => w (σ.symm j))]
     · rw [ite_eq_left (by simp), mul_one]
-      have := apply_eq_of_mem_commutant (copyPerm Ω k) hM σ z w
+      have := (commute_permOp_iff (copyPerm Ω k) σ).mp (hM σ) z w
       exact congrArg _ this
     · intro y _ hy
       rw [ite_eq_right, mul_zero, mul_zero]
