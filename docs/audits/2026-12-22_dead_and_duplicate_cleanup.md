@@ -602,6 +602,7 @@ metrics. No statement that is kept gained a hypothesis.
   `cutEnvEquiv_symm_apply`. In `ManyBody`: `supDist_add_right`, `innerPart_glueConfig`. In
   `QuantumCircuit`: `spectatorConfigEquiv_symm_apply_none`,
   `spectatorConfigEquiv_symm_apply_some`.
+`QuantumCircuit.layerCrossingCells`, `QuantumCircuit.layerCrossingLeft` and `QuantumCircuit.Layer.cutSchmidtRank_mulVec_le` repeated `QuantumCircuit.Layer.crossingLeftSites` and `QuantumCircuit.Layer.cutRank_kraus_mulVec_le`; `QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le` is now `QuantumCircuit.Layer.cutRank_conjTranspose_kraus_mulVec_le`.
 
 ## Kept although unused
 

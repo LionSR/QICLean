@@ -1471,55 +1471,17 @@ and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt ra
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:gate_basis_inclusion_isometry}
-    A factorised vector gives a rank-one outer product across $(A,S\setminus A)$. For
-    $\psi\otimes\eta$, the bipartition matrix is the Kronecker product
-    $M_A(\psi)\otimes M_A(\eta)$: fixing a nonzero entry of $M_A(\eta)$ extracts $M_A(\psi)$ as
-    a submatrix, giving $\mathrm{SR}_A(\psi)\le\mathrm{SR}_A(\psi\otimes\eta)$, while
-    $\mathrm{rank}(M_A(\varphi))\le1$ writes $M_A(\varphi)\otimes M_A(\eta)$ as a Kronecker
-    product with a rank-one matrix, bounding its rank by $\mathrm{SR}_A(\eta)$. By
-    Lemma~\ref{lem:gate_basis_inclusion_isometry}, a sitewise injective embedding embeds
-    $M_A(\psi)$ into $M_A(J_e\psi)$ by zero-padding rows and columns, which preserves rank.
-\end{proof}
-
-\begin{lemma}[Layer crossing cells and Schmidt-rank growth]
-    \label{lem:protocols_layer_schmidt_rank}
-    \lean{QuantumCircuit.layerCrossingCells, QuantumCircuit.layerCrossingLeft,
-        QuantumCircuit.Layer.cutSchmidtRank_mulVec_le,
-        QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le}
-    \leanok
-    \uses{def:sites_cut_matrix, def:circuits_layer}
-    For a layer $L$ from $X$ to $Y$ and a region $A\subseteq S$, let $\mathcal C_{\mathrm{cross}}(L,A)$
-    be the set of cells of $L$ that meet both $A$ and $S\setminus A$, and let
-    $A_{\mathrm{cross}}(L,A)$ be the union of $C\cap A$ over $C\in\mathcal C_{\mathrm{cross}}(L,A)$.
-    Then for every Kraus index $i$ of $L$ and every vector $\psi\in\mathcal H_X$,
+    \uses{lem:gate_basis_inclusion_isometry, thm:sites_cut_rank_local, lem:sites_cut_rank_tensor}
+    The cut matrix of a factorised vector is an outer product. The cut matrix of $\psi\otimes\eta$
+    is the Kronecker product $M_A(\psi)\otimes M_A(\eta)$, so
     \begin{align}
-        \mathrm{SR}_A(L_i\psi)
-        &\le\Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert Y_s\rvert\Bigr)
-        \Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert X_s\rvert\Bigr)
-        \mathrm{SR}_A(\psi),
+        \mathrm{SR}_A(\psi\otimes\eta)&=\mathrm{SR}_A(\psi)\,\mathrm{SR}_A(\eta),
         \notag
     \end{align}
-    and symmetrically for every $\psi\in\mathcal H_Y$,
-    \begin{align}
-        \mathrm{SR}_A(L_i^\dagger\psi)
-        &\le\Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert X_s\rvert\Bigr)
-        \Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}\lvert Y_s\rvert\Bigr)
-        \mathrm{SR}_A(\psi).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:circuits_layer_entry}
-    Partition the cells and free sites of $L$ into those contained in $A$, those contained in
-    $S\setminus A$, and the crossing cells $\mathcal C_{\mathrm{cross}}(L,A)$. Expanding the
-    crossing-cell gate entries over the input and output configurations on
-    $A_{\mathrm{cross}}(L,A)$ writes $M_A(L_i\psi)=\sum_t P_t M_A(\psi) Q_t^{\mathsf T}$, where
-    $t$ ranges over the pairs of configurations of $Y$ and $X$ on $A_{\mathrm{cross}}(L,A)$.
-    Factorising $M_A(\psi)=UV$ with inner dimension $r=\mathrm{SR}_A(\psi)$ expresses this sum as
-    a single matrix product whose inner index set is the product of the crossing-configuration
-    pairs with $\{0,\dots,r-1\}$, yielding the rank bound. Applying the same factorisation to the
-    conjugate transpose gives the adjoint bound.
+    and a nonzero vector has cut Schmidt rank at least $1$; this gives (2) and (3). A sitewise
+    inclusion $J_e$ is a product operator across the cut, and so is $J_e^\dagger$. Neither
+    increases the cut Schmidt rank (Theorem~\ref{thm:sites_cut_rank_local}), and
+    $J_e^\dagger J_e=\Id$ by Lemma~\ref{lem:gate_basis_inclusion_isometry}, which gives (4).
 \end{proof}
 
 \begin{theorem}[Entanglement capacity and environment entanglement lower bound on the port ring]
@@ -1529,7 +1491,7 @@ and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt ra
         QuantumCircuit.Circuit.cutSchmidtRank_portRing_conjTranspose_le,
         QuantumCircuit.Circuit.cutSchmidtRank_env_lower_bound_of_portRing}
     \leanok
-    \uses{lem:protocols_layer_schmidt_rank, lem:protocols_cut_schmidt_rank_basic,
+    \uses{lem:port_layer_light_cone, lem:protocols_cut_schmidt_rank_basic,
         def:protocols_port_ring, def:circuits_dim_bounded}
     Let $W,d\ge1$, and let $D\subseteq\Z_N\times\{0,\dots,W-1\}$ be a set of wires excluding
     every physical port $(i,0)$. For a region $S_0\subseteq\Z_N$, let $b(S_0)$ be the number of
@@ -1557,17 +1519,15 @@ and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt ra
     a product state $\varphi$ cannot leave the output environment $\eta$ site-factorized.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:protocols_layer_schmidt_rank, lem:protocols_cut_schmidt_rank_basic, thm:circuits_tp}
-    Every cell of the port ring either consists of all wires of one site (contained wholly inside
-    $\widetilde S_0$ or wholly outside $\widetilde S_0$, hence never crossing) or is a pair of
-    ports $\{(i,0),(i+1,0)\}$ of cost $1$. Thus a layer with no cost-$1$ cells has no crossing
-    cells and preserves cut Schmidt rank, while any layer with at least one crossing cell has
-    depth $1$ and touches at most $b(S_0)$ port wires inside $\widetilde S_0$, each outside $D$
-    and therefore of input and output dimension at most $d$. Applying
-    Lemma~\ref{lem:protocols_layer_schmidt_rank} inductively along the circuit gives both the
-    forward and adjoint capacity bounds. For the environment lower bound, apply the adjoint
-    capacity bound to $U^\dagger(\varphi\otimes\eta)=\psi\otimes e_0$ and combine with
-    Lemma~\ref{lem:protocols_cut_schmidt_rank_basic}.
+    \uses{lem:port_layer_light_cone, lem:protocols_cut_schmidt_rank_basic, thm:circuits_tp}
+    Across $\widetilde S_0$ a cell of cost $0$ never crosses, and a port pair crosses only at one
+    of the $b(S_0)$ boundary edges, where it meets $\widetilde S_0$ in one port wire of input and
+    output dimension at most $d$. As in Theorem~\ref{thm:port_circuit_light_cone}, $K_p$ is
+    therefore a sum of at most $d^{2b(S_0)\,\mathrm{depth}(c)}$ products across the cut, and so is
+    $K_p^\dagger$; this gives both capacity bounds. For the environment, apply the bound for the
+    adjoint to $U^\dagger(\varphi\otimes\eta)=\psi\otimes e_0$. By
+    Lemma~\ref{lem:protocols_cut_schmidt_rank_basic} the vector $\psi\otimes e_0$ has at least the
+    cut Schmidt rank of $\psi$, and $\varphi\otimes\eta$ at most that of $\eta$.
 \end{proof}
 
 \begin{theorem}[Port-depth separation for unbounded local dimensions]

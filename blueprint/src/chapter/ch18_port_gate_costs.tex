@@ -70,6 +70,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \label{lem:port_layer_light_cone}
     \lean{QuantumCircuit.Layer.crossingLeftSites, QuantumCircuit.Layer.crossingLeftSites_subset,
         QuantumCircuit.Layer.cutRank_kraus_mulVec_le,
+        QuantumCircuit.Layer.cutRank_conjTranspose_kraus_mulVec_le,
         QuantumCircuit.Layer.operatorSchmidtRank_cutOperator_kraus_le,
         QuantumCircuit.Layer.cutRank_kraus_mulVec_le_of_depth_zero}
     \leanok
@@ -86,7 +87,8 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item for arbitrary finite input and output bases $X_s, Y_s$ and every vector $\psi$, the
               cut rank of $K\psi$ across $C$ is at most
               $\bigl(\prod_{s\in S_{\mathrm{cross}}(L,C)} |Y_s|\,|X_s|\bigr)$ times the cut rank
-              of $\psi$ across $C$.
+              of $\psi$ across $C$; the same factor bounds the cut rank of $K^\dagger\psi$ for
+              $\psi$ over the output bases.
     \end{enumerate}
     In particular, if every cell straddling $C$ has positive cost and $L$ has depth $0$, then
     $S_{\mathrm{cross}}(L,C)=\emptyset$, so the cut rank of $K\psi$ across $C$ is at most the cut
@@ -96,20 +98,16 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_factorization}
-    Partition the blocks of $L$ into those contained in $C$, those disjoint from $C$, and those
-    meeting both $C$ and $S\setminus C$. Every block contained in $C$ or disjoint from $C$ (in
-    particular every free onsite family) acts on a single side of the bipartition
-    $(C, S\setminus C)$. Summing over all input and output configurations on
-    $S_{\mathrm{cross}}(L,C)$ yields a rectangular Kronecker decomposition
-    $\sum_{t=1}^{r} A_t \otimes B_t$ of $K$ across $(C, S\setminus C)$ with
-    $r = \prod_{s\in S_{\mathrm{cross}}(L,C)} |Y_s|\,|X_s|$. When $Y_s = X_s$ for every
-    $s\in S$, this is an operator-Schmidt decomposition of length
-    $\prod_{s\in S_{\mathrm{cross}}(L,C)} |X_s|^2$, establishing~(1). For arbitrary $X_s, Y_s$ and
-    any vector $\psi$ with cut matrix $M$, the cut matrix of $K\psi$ is
-    $\sum_{t=1}^{r} A_t M B_t^{\mathsf T}$, whose rank is at most $r\,\operatorname{rank}(M)$,
-    establishing~(2). Finally, if every straddling cell has positive cost and $L$ has depth $0$,
-    then no cell of $L$ can straddle $C$, so $S_{\mathrm{cross}}(L,C)=\emptyset$ and the empty
-    product equals $1$.
+    A gate or onsite family whose sites lie in $C$, or outside $C$, acts on one side of the cut.
+    The other gates read the configurations of $C$ only on $S_{\mathrm{cross}}(L,C)$. Once the
+    input and output configurations there are fixed, all matrix entries of $K$ factor across the
+    cut, so $K=\sum_{t=1}^{r}A_t\otimes B_t$ with
+    $r=\prod_{s\in S_{\mathrm{cross}}(L,C)}|Y_s|\,|X_s|$. For equal bases this is an
+    operator-Schmidt decomposition, which is~(1). For~(2), let $M$ be the cut matrix of $\psi$;
+    that of $K\psi$ is $\sum_{t=1}^{r}A_tMB_t^{\mathsf T}$, of rank at most
+    $r\operatorname{rank}(M)$. The adjoint $K^\dagger=\sum_tA_t^\dagger\otimes B_t^\dagger$ has a
+    decomposition of the same length. If every straddling cell has positive cost and $L$ has depth
+    $0$, no cell of $L$ straddles $C$, and the empty product is $1$.
 \end{proof}
 
 \begin{theorem}[Depth-$T$ cut Schmidt-rank light cones on port chains and rings]
@@ -139,21 +137,16 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     wires~\cite{Piroli2021LOCC}.
 \end{theorem}
 \begin{proof}\leanok
-    By induction on the layers of $c$, tracking a rectangular Kronecker decomposition
-    $\sum_{t=1}^{r} A_t \otimes B_t$ across the site cut $C$ (which composes multiplicatively
-    under matrix multiplication of successive layers, even when intermediate bases vary). Every
-    onsite cell of cost $0$ is contained entirely inside a single site and hence never crosses a
-    site cut $I\times\Fin{W}$. On the port chain, a prefix cut $\{i<m\}\times\Fin{W}$ has at most
-    one boundary port-pair bond $\{(m-1,0),(m,0)\}$, contributing at most one crossing port wire
-    inside the cut, of input and output dimensions at most $d$; thus each layer of depth $1$
-    multiplies the rectangular Kronecker rank by at most $d^2$, while depth-$0$ layers multiply by
-    $1$. On the port ring, an interval cut $\{a\le i<b\}\times\Fin{W}$ has at most two boundary
-    port-pair bonds, so each layer of depth $1$ contributes at most two crossing port wires inside
-    the cut and multiplies the rectangular Kronecker rank by at most $d^4$. Thus $K$ admits a
-    rectangular Kronecker decomposition of length at most $d^{2T}$ on the port chain and $d^{4T}$
-    on the port ring. When $Z_w = X_w$ for every wire $w$, this is an operator-Schmidt
-    decomposition of $K$, yielding~(1); for arbitrary $X_w, Z_w$, acting on any vector $\psi$
-    multiplies its cut rank by at most the decomposition length, yielding~(2).
+    Decompositions $\sum_{t=1}^{r}A_t\otimes B_t$ across a cut multiply: the product of two
+    operators with $r$ and $r'$ terms has one with $rr'$ terms. By
+    Lemma~\ref{lem:port_layer_light_cone} it remains to count, for one layer, the crossing sites
+    inside the cut. An onsite cell lies in a single site and never crosses. A port pair crosses at
+    a boundary bond of the cut and contributes the port wire of its end inside the cut, whose input
+    and output dimensions are at most $d$. A prefix of the chain has one boundary bond and an
+    interval of the ring at most two, so a layer of depth $1$ contributes a factor $d^2$ on the
+    chain and $d^4$ on the ring, and a layer of depth $0$ contributes $1$. Hence $K$ has a
+    decomposition with at most $d^{2T}$ terms on the chain and $d^{4T}$ on the ring, which bounds
+    the operator-Schmidt rank in~(1) and the growth of the cut rank in~(2).
 \end{proof}
 
 \section{Depth lower bounds, compiler tightness, and unbounded-dimension separation}
