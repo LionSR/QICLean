@@ -436,6 +436,30 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     and is annihilated by $P$, so it vanishes and $w\in\C a$.
 \end{proof}
 
+\begin{lemma}[A small perturbation of a unique gapped ground state]
+    \label{lem:gap_stability_small_norm}
+    \lean{ManyBody.exists_isGapped_add_of_norm_le}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $H$ and $V$ be Hermitian and let $P$ be an orthogonal projection with $\tr P=1$, $HP=0$ and
+    $\gamma(1-P)\le H$. If $\lVert V\rVert\le\eta$ and $2\eta<\gamma$, then $H+V$ has a
+    nondegenerate ground state and a gap at least $\gamma-2\eta$ above it.
+\end{lemma}
+\begin{proof}\leanok
+    Let $\C a$ be the range of $P$, and let $E$ be the least eigenvalue of $H+V$, with eigenvector
+    $v$. The quadratic form of $H+V$ at $a$ is at most $\eta\lVert a\rVert^2$, so $E\le\eta$. If
+    $Pu=0$, then $\langle u,(H+V)u\rangle\ge(\gamma-\eta)\lVert u\rVert^2$. Since
+    $\eta<\gamma-\eta$, this gives $Pv\ne0$. Let $w\perp v$ be an eigenvector with eigenvalue $t$,
+    and choose $c\in\C$ with $P(w-cv)=0$. Then
+    \[
+        (\gamma-\eta)\bigl(\lVert w\rVert^2+\lvert c\rvert^2\lVert v\rVert^2\bigr)
+        \le t\lVert w\rVert^2+E\lvert c\rvert^2\lVert v\rVert^2,
+    \]
+    and $E\le\gamma-\eta$ gives $t\ge\gamma-\eta\ge E+\gamma-2\eta$. In the same way, for
+    every $w$ with $(H+V)w=Ew$ the vector $w-cv$ in the kernel of $P$ vanishes, so the ground space
+    is $\C v$.
+\end{proof}
+
 \begin{theorem}[Stability of a unique gapped ground state]
     \label{thm:gap_stability_unique}
     \lean{ManyBody.exists_gap_stability_of_unique}
@@ -444,13 +468,16 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
         def:gap_stability_local_gap, def:gap_stability_rapid_decay,
         def:hamiltonians_zero_space, def:hamiltonians_gap}
     \cite{Michalakis2013Stability}.
-    In the situation of Theorem~\ref{thm:gap_stability}, with $\tr P_0=1$, there are $J_0>0$ and
-    $M_0\in\N$, depending on the same data only, such that for $M\ge M_0$ and $0\le J\le J_0$ the
+    In the situation of Theorem~\ref{thm:gap_stability}, with $\tr P_0=1$, there is $J_0>0$,
+    depending on the same data only, such that for every $M\in\N$ and $0\le J\le J_0$ the
     Hamiltonian $H_0+W$ has a nondegenerate ground state and a gap at least $\gamma/4$ above it.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:gap_stability, lem:gap_stability_patch_rank_one}
-    Take $M_0$ so large that $\varepsilon(M)\le\gamma/4$ for $M\ge M_0$ in
-    Theorem~\ref{thm:gap_stability}, and apply Lemma~\ref{lem:gap_stability_patch_rank_one} with
-    $\delta=\gamma/2$ and $\eta=\gamma/4$.
+    \uses{thm:gap_stability, lem:gap_stability_patch_rank_one, lem:gap_stability_small_norm}
+    Take $M_0$ so large that Theorem~\ref{thm:gap_stability} applies with
+    $\varepsilon(M)\le\gamma/4$ for $M\ge M_0$. For these $M$ apply
+    Lemma~\ref{lem:gap_stability_patch_rank_one} with $\delta=\gamma/2$ and $\eta=\gamma/4$. If
+    $M<M_0$, the number of sites is at most a constant $K$ that depends on $M_0$ and on the growth
+    of the balls, so $\lVert W\rVert\le JK\sum_rf(r)$, which is at most $\gamma/8$ for $J_0$ small.
+    Apply Lemma~\ref{lem:gap_stability_small_norm} with $\eta=\gamma/8$.
 \end{proof}
