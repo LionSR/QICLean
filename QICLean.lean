@@ -252,6 +252,7 @@ public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
+public import QICLean.Analysis.Exponential.ContinuousUnitaryEvolution
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
 public import QICLean.Analysis.Exponential.HermitianDilation
@@ -271,6 +272,8 @@ public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
 public import QICLean.Analysis.FilterFunction.FlowKernel
+public import QICLean.Analysis.FilterFunction.FlowKernelDecay
+public import QICLean.Analysis.FilterFunction.FlowKernelTransform
 public import QICLean.Analysis.FilterFunction.Inversion
 public import QICLean.Analysis.FilterFunction.Kernel
 public import QICLean.Analysis.FilterFunction.Profile
@@ -1638,6 +1641,9 @@ public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.Translation
