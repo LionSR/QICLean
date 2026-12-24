@@ -547,38 +547,8 @@ that these are the only two points in every fibre. -/
 /-- Metric preservation in the row-action convention printed in Wolf,
 Equation (2.42): `L η Lᵀ = η`. -/
 theorem spinorMatrix_mul_metric_mul_transpose (X : SL(2, ℂ)) :
-    spinorMatrix X * minkowskiMetric * (spinorMatrix X)ᵀ = minkowskiMetric := by
-  let A := spinorMatrix X
-  let B := spinorMatrix X⁻¹
-  have hAB : A * B = 1 := by
-    change spinorMatrix X * spinorMatrix X⁻¹ = 1
-    rw [← spinorMatrix_mul]
-    simp
-  have hmetric : Aᵀ * minkowskiMetric * A = minkowskiMetric :=
-    spinorMatrix_transpose_mul_metric_mul X
-  have htranspose_metric : Aᵀ * minkowskiMetric = minkowskiMetric * B := by
-    calc
-      Aᵀ * minkowskiMetric = (Aᵀ * minkowskiMetric) * 1 := by rw [Matrix.mul_one]
-      _ = (Aᵀ * minkowskiMetric) * (A * B) := by rw [hAB]
-      _ = (Aᵀ * minkowskiMetric * A) * B := by
-        simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * B := by rw [hmetric]
-  have htranspose : Aᵀ = minkowskiMetric * B * minkowskiMetric := by
-    calc
-      Aᵀ = Aᵀ * 1 := by rw [Matrix.mul_one]
-      _ = Aᵀ * (minkowskiMetric * minkowskiMetric) := by
-        rw [minkowskiMetric_mul_self]
-      _ = (Aᵀ * minkowskiMetric) * minkowskiMetric := by
-        simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * B * minkowskiMetric := by rw [htranspose_metric]
-  change A * minkowskiMetric * Aᵀ = minkowskiMetric
-  rw [htranspose]
-  calc
-    A * minkowskiMetric * (minkowskiMetric * B * minkowskiMetric) =
-        A * (minkowskiMetric * minkowskiMetric) * B * minkowskiMetric := by
-      simp only [Matrix.mul_assoc]
-    _ = A * B * minkowskiMetric := by rw [minkowskiMetric_mul_self, Matrix.mul_one]
-    _ = minkowskiMetric := by rw [hAB, Matrix.one_mul]
+    spinorMatrix X * minkowskiMetric * (spinorMatrix X)ᵀ = minkowskiMetric :=
+  Matrix.transpose_mul_minkowskiMetric_mul_eq_iff.mp (spinorMatrix_transpose_mul_metric_mul X)
 
 /-- The three defining conditions of the special orthochronous Lorentz group
 printed in Wolf, Equation (2.42). -/
@@ -750,12 +720,6 @@ theorem pauliTransferMatrixReal_slFiltering
         spinorMatrix Phi₁.toSL2 := by
   rw [Phi₂.map_eq, Phi₁.map_eq]
   exact pauliTransferMatrixReal_two_sided_filtering Phi₂.toSL2 T Phi₁.toSL2
-
-/-- The spinor matrices form a monoid homomorphism. -/
-noncomputable def spinorMap : SL(2, ℂ) →* Matrix (Fin 4) (Fin 4) ℝ where
-  toFun := spinorMatrix
-  map_one' := spinorMatrix_one
-  map_mul' := spinorMatrix_mul
 
 /-! ### The kernel of the spinor action
 

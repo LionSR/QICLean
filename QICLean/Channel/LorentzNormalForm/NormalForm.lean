@@ -118,7 +118,8 @@ theorem exists_normal_form_generic_tau [NeZero d₁] [NeZero d₂]
             (X ⊗ₖ (1 : Matrix (Fin d₁) (Fin d₁) ℂ))ᴴ := by
       rw [hρ₁, hfactor, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
-    rw [hsplit, traceRight_kron_one_conj]
+    rw [hsplit, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
+      Matrix.partialTraceRight_kronecker_one_mul_mul]
   have hM₁pd : (Matrix.partialTraceLeft ρ₂).PosDef := hρ₂pd.partialTraceLeft
   have hM₂pd : (Matrix.partialTraceRight ρ₁).PosDef := hρ₁pd.partialTraceRight
   have hN₂ : ∃ κ₂ : ℂ,
