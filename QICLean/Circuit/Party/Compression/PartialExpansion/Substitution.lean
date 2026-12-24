@@ -31,7 +31,8 @@ positions with an affected endpoint are substituted (`SourceCircuit.selectedSour
 
 * `QuantumCircuit.Party.SourceCircuit.opWithSources_original`,
   `QuantumCircuit.Party.SourceCircuit.partialWithSources_original`.
-* `QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWithSources`,
+* `QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWord`,
+  `QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWithSources`,
   `QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWithSources_selected`.
 
 ## References
@@ -239,8 +240,16 @@ theorem sum_coefficient_smul_op_partialWithSources : {X Y : P → Type} → [∀
           reindex_apply, submatrix_apply]
     · obtain rfl : η = sourceVectorAt (PartyCircuit.gate D hY g : SourceCircuit _ _) :=
         funext fun e ↦ funext fun ξ ↦ hη e ξ h
-      rw [opWithSources_original]
-      exact sum_coefficient_smul_op_partialWord A _
+      let e : Choices A (PartyCircuit.gate D hY g : SourceCircuit _ _) ≃ Unit :=
+        Equiv.cast (ite_eq_right h)
+      rw [opWithSources_original, SourceCircuit.op_gate]
+      refine (Fintype.sum_equiv e _
+        (fun _ ↦ reindex (blockConfigEquiv (affectedOwner A) _).symm
+          (blockConfigEquiv (affectedOwner A) _).symm (placeBetween D hY g.gate.eval))
+        fun ξ ↦ by
+          rw [coefficient_gate, dite_eq_right h, one_smul, partialWithSources_original,
+            op_partialWord_gate_of_not_isTouched A D hY g h]).trans ?_
+      exact Fintype.sum_unique _
   | _, _, _, _, PartyCircuit.localOp p hY U, _, _ => by
     change ∑ _ξ : Unit, (1 : ℂ) • Word.op (Word.coarsen (affectedOwner A)
       (PartyCircuit.localOp p hY U : Word _ _)) = _
@@ -266,6 +275,19 @@ theorem sum_coefficient_smul_op_partialWithSources : {X Y : P → Type} → [∀
     rw [key, sum_coefficient_smul_op_partialWithSources c _ fun e ξ h ↦ hη ⟨Sum.inl e.1, e.2⟩ ξ h,
       sum_coefficient_smul_op_partialWithSources c' _ fun e ξ h ↦ hη ⟨Sum.inr e.1, e.2⟩ ξ h,
       reindex_apply, reindex_apply, submatrix_mul_equiv, reindex_apply, opWithSources_comp]
+
+omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
+/-- **The partial expansion sums to the circuit.** The weighted sum, over the choices of branch
+labels at the gates meeting the affected parties `A`, of the branches of the partial expansion is
+the operator of the source circuit, read on the affected parties and the exterior party along
+`blockConfigEquiv`: this is the case of no substitution. Source: Theorem 5.2,
+`04-compression.tex`, lines 353–361 and 415–417. -/
+theorem sum_coefficient_smul_op_partialWord (w : SourceCircuit X Y) :
+    ∑ ξ, coefficient A w ξ • Word.op (partialWord A w ξ) =
+      reindex (blockConfigEquiv (affectedOwner A) Y).symm
+        (blockConfigEquiv (affectedOwner A) X).symm w.op := by
+  simpa only [partialWithSources_original, opWithSources_original] using
+    sum_coefficient_smul_op_partialWithSources A w w.sourceVectorAt fun _ _ _ ↦ rfl
 
 open Classical in
 /-- Vectors replaced at the positions of a set `S` and kept elsewhere. Source: Theorem 5.2,
