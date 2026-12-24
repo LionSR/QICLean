@@ -231,7 +231,9 @@ public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.Analysis.ClusterExpansion.SetFunction
 public import QICLean.Analysis.ClusterExpansion.Temperature
+public import QICLean.Analysis.ClusterExpansion.ThermalCovariance
 public import QICLean.Analysis.ClusterExpansion.Truncation
 public import QICLean.Analysis.Cohomology.CircleCohomology
 public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
@@ -1920,7 +1922,14 @@ public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
 public import QICLean.ManyBody.Thermal.AreaLaw
+public import QICLean.ManyBody.Thermal.Clustering
+public import QICLean.ManyBody.Thermal.ConnectingDistance
+public import QICLean.ManyBody.Thermal.GeneralizedCovariance
+public import QICLean.ManyBody.Thermal.KMS
+public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MutualInformation
+public import QICLean.ManyBody.Thermal.PerturbationFormula
+public import QICLean.ManyBody.Thermal.ProductApproximation
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
