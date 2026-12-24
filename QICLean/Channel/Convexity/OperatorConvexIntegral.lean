@@ -273,51 +273,11 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
 
 /-! ### Exact integral characterization of operator convexity on `[0, ∞)` -/
 
-private theorem integrable_cfc_of_bounded {d : ℕ} {μ : Measure ℝ}
-    {S : Set ℝ} {K : ℝ → ℝ → ℝ}
-    (hK_int : ∀ x ∈ Set.Ici (0 : ℝ), IntegrableOn (fun s ↦ K s x) S μ)
-    (hK_meas : ∀ x ∈ Set.Ici (0 : ℝ), AEStronglyMeasurable (fun s ↦ K s x) (μ.restrict S))
-    {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hspM : spectrum ℝ M ⊆ Set.Ici (0 : ℝ)) :
-    Integrable (fun s ↦ cfc (K s) M) (μ.restrict S) := by
-  let U : Matrix (Fin d) (Fin d) ℂ := (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)
-  let P : Fin d → Matrix (Fin d) (Fin d) ℂ := fun i ↦
-    U * diagonal (fun j ↦ if j = i then (1 : ℂ) else 0) * star U
-  have hdecomp : ∀ s : ℝ, cfc (K s) M = ∑ i : Fin d, (K s (hM.eigenvalues i)) • P i := by
-    intro s
-    rw [hM.cfc_eq, hM.cfc_form]
-    have hdiag : diagonal (fun i : Fin d ↦ (K s (hM.eigenvalues i) : ℂ)) =
-        ∑ i : Fin d, (K s (hM.eigenvalues i)) •
-          diagonal (fun j : Fin d ↦ if j = i then (1 : ℂ) else 0) := by
-      ext r t
-      simp only [Matrix.sum_apply, Matrix.smul_apply, Complex.real_smul]
-      by_cases hrt : r = t
-      · subst hrt; simp [diagonal_apply_eq]
-      · simp [diagonal_apply_ne _ hrt]
-    rw [hdiag, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    dsimp [P, U]; rw [Matrix.mul_smul, Matrix.smul_mul]
-  simp_rw [hdecomp]
-  have hterm : ∀ i : Fin d,
-      Integrable (fun s ↦ (K s (hM.eigenvalues i)) • P i) (μ.restrict S) := fun i ↦ by
-    have hki := hK_int _ (hspM (hM.eigenvalues_mem_spectrum_real i))
-    have hcont_smul : Continuous (fun r : ℝ ↦ r • P i) := continuous_id.smul continuous_const
-    have hsm : AEStronglyMeasurable (fun s : ℝ ↦ (K s (hM.eigenvalues i)) • P i) (μ.restrict S) :=
-      hcont_smul.comp_aestronglyMeasurable
-        (hK_meas _ (hspM (hM.eigenvalues_mem_spectrum_real i)))
-    refine ⟨hsm, (hki.norm.mul_const ‖P i‖).hasFiniteIntegral.mono' ?_⟩
-    exact Eventually.of_forall fun s ↦ by rw [norm_smul]
-  induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    simp_rw [Finset.sum_insert hi]
-    exact (hterm i).add ih
-
 /-- An integral over nonnegative parameters of functions that are operator convex on `[0, ∞)`
 is operator convex on `[0, ∞)`. -/
 private theorem isOperatorConvexOn_setIntegral {μ : Measure ℝ} {S : Set ℝ}
     (hS : MeasurableSet S) {K : ℝ → ℝ → ℝ}
     (hK_int : ∀ x ∈ Set.Ici (0 : ℝ), IntegrableOn (fun s ↦ K s x) S μ)
-    (hK_meas : ∀ x ∈ Set.Ici (0 : ℝ), AEStronglyMeasurable (fun s ↦ K s x) (μ.restrict S))
     (hK_conv : ∀ s ∈ S, IsOperatorConvexOn (Set.Ici (0 : ℝ)) (K s)) :
     IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ ∫ s in S, K s x ∂μ) := by
   intro d A B hA hB hspA hspB t ht
@@ -330,9 +290,12 @@ private theorem isOperatorConvexOn_setIntegral {μ : Measure ℝ} {S : Set ℝ}
   have hC : (t • A + (1 - t) • B).IsHermitian := hCpsd.isHermitian
   have hspC : spectrum ℝ (t • A + (1 - t) • B) ⊆ Set.Ici (0 : ℝ) := fun x hx ↦
     spectrum_nonneg_of_nonneg hCpsd.nonneg hx
-  have hA_int := integrable_cfc_of_bounded hK_int hK_meas hA hspA
-  have hB_int := integrable_cfc_of_bounded hK_int hK_meas hB hspB
-  have hC_int := integrable_cfc_of_bounded hK_int hK_meas hC hspC
+  have hA_int := hA.integrable_cfc_of_eigenvalues K
+    (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i)))
+  have hB_int := hB.integrable_cfc_of_eigenvalues K
+    (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))
+  have hC_int := hC.integrable_cfc_of_eigenvalues K
+    (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i)))
   rw [hC.cfc_integral_of_eigenvalues K
       (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i))),
     hA.cfc_integral_of_eigenvalues K
@@ -419,7 +382,7 @@ theorem isOperatorConvexOn_Ici_iff_integral_representation (f : ℝ → ℝ) :
         fun x hx ↦ Integrable.of_bound (hK_meas x hx) (x ^ 2 + 1)
           ((ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun s hs ↦ by
             rw [Real.norm_eq_abs]; exact abs_opConvexKernel_le hx hs))
-      exact isOperatorConvexOn_setIntegral measurableSet_Ici hK_int hK_meas
+      exact isOperatorConvexOn_setIntegral measurableSet_Ici hK_int
         fun s hs ↦ isOperatorConvexOn_opConvexKernel hs
     have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
       IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
@@ -548,7 +511,7 @@ theorem isOperatorConvexOn_of_wolf_eq518 {f : ℝ → ℝ} {a b c : ℝ} {μ : M
         nlinarith [sq_nonneg x]))
   have hInt_conv : IsOperatorConvexOn (Set.Ici (0 : ℝ))
       (fun x ↦ ∫ y in Set.Ioi (0 : ℝ), K y x ∂μ) :=
-    isOperatorConvexOn_setIntegral measurableSet_Ioi hK_int hK_meas hK_conv
+    isOperatorConvexOn_setIntegral measurableSet_Ioi hK_int hK_conv
   have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
     IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
       (IsOperatorConvexOn.const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)

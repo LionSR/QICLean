@@ -153,7 +153,7 @@ private theorem exists_smooth_approx_opMon {h : ℝ → ℝ}
       (L := ContinuousLinearMap.lsmul ℝ ℝ) (μ := volume) (χ k).contDiff_normed ?_
     exact (hhExt_cont.comp (continuous_id.add continuous_const)).locallyIntegrable
   have hM_opMon : ∀ k, IsOperatorMonotoneOn (Set.Ioi (-ε k)) (hM k) := by
-    intro k m A B hA hB hspecA hspecB hAB
+    intro k
     let K : ℝ → ℝ → ℝ := fun y x ↦ ρ k y * hExt (x - y + 2 * ε k)
     have hM_eq : hM k = fun x ↦ ∫ y, K y x ∂volume := by
       ext x
@@ -162,40 +162,26 @@ private theorem exists_smooth_approx_opMon {h : ℝ → ℝ}
       refine Continuous.integrable_of_hasCompactSupport
         ((χ k).continuous_normed.mul (hhExt_cont.comp (by fun_prop))) ?_
       exact (χ k).hasCompactSupport_normed.mul_right
-    have hK_le : ∀ y : ℝ, cfc (K y) A ≤ cfc (K y) B := by
-      intro y
-      by_cases hy : ε k ≤ |y|
-      · have hρ0 : ρ k y = 0 := by
-          simp only [ρ, ContDiffBump.normed_def,
-            (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hy), zero_div]
-        have hK0 : K y = fun _ ↦ 0 := funext fun x ↦ by simp [K, hρ0]
-        rw [hK0, cfc_const (0 : ℝ) A, cfc_const (0 : ℝ) B]
-      · have hylt : |y| < ε k := not_le.mp hy
-        have hρ_nonneg : 0 ≤ ρ k y := (χ k).nonneg_normed y
-        have hshift : ∀ x ∈ Set.Ioi (-ε k), x + (2 * ε k - y) ∈ Set.Ici (0 : ℝ) := by
-          intro x hx
-          have hx' : -ε k < x := hx
-          have hy' : y < ε k := (abs_lt.mp hylt).2
-          change 0 ≤ x + (2 * ε k - y); linarith
-        have hmon_y : IsOperatorMonotoneOn (Set.Ioi (-ε k))
-            (fun x ↦ ρ k y * h (x + (2 * ε k - y))) :=
-          (hh.comp_add_const hshift).const_mul hρ_nonneg
-        have hcongr_y : Set.EqOn (fun x ↦ ρ k y * h (x + (2 * ε k - y))) (K y)
-            (Set.Ioi (-ε k)) := by
-          intro x hx
-          have hpos : 0 ≤ x - y + 2 * ε k := by
-            have hx' : 0 ≤ x + (2 * ε k - y) := hshift x hx
-            linarith
-          simp only [K, hExt, max_eq_right hpos]
-          congr 2; ring
-        exact (hmon_y.congr hcongr_y) m A B hA hB hspecA hspecB hAB
-    rw [hM_eq, hA.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _),
-      hB.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _)]
-    have hInt : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
-        Integrable (fun y ↦ cfc (K y) M) volume :=
-      fun M hM' ↦ hM'.integrable_cfc_of_eigenvalues K fun _ ↦ hK_int _
-    exact Matrix.integral_le_map_integral LinearMap.id (hInt B hB) (hInt A hA)
-      (Filter.Eventually.of_forall hK_le)
+    rw [hM_eq]
+    refine isOperatorMonotoneOn_integral (Eventually.of_forall fun y ↦ ?_) fun x _ ↦ hK_int x
+    by_cases hy : ε k ≤ |y|
+    · have hρ0 : ρ k y = 0 := by
+        simp only [ρ, ContDiffBump.normed_def,
+          (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hy), zero_div]
+      exact ((isOperatorMonotoneOn_id _).const_mul le_rfl).congr fun x _ ↦ by simp [K, hρ0]
+    · have hylt : |y| < ε k := not_le.mp hy
+      have hρ_nonneg : 0 ≤ ρ k y := (χ k).nonneg_normed y
+      have hshift : ∀ x ∈ Set.Ioi (-ε k), x + (2 * ε k - y) ∈ Set.Ici (0 : ℝ) := by
+        intro x hx
+        have hx' : -ε k < x := hx
+        have hy' : y < ε k := (abs_lt.mp hylt).2
+        change 0 ≤ x + (2 * ε k - y); linarith
+      refine ((hh.comp_add_const hshift).const_mul hρ_nonneg).congr fun x hx ↦ ?_
+      have hpos : 0 ≤ x - y + 2 * ε k := by
+        have hx' : 0 ≤ x + (2 * ε k - y) := hshift x hx
+        linarith
+      simp only [K, hExt, max_eq_right hpos]
+      congr 2; ring
   have hM_lim : ∀ x ≥ 0, Tendsto (fun k ↦ hM k x) atTop (𝓝 (h x)) := by
     intro x hx
     have hval : hExt x = h x := by simp only [hExt, max_eq_right hx]
