@@ -108,7 +108,9 @@ is a product of generators in the ball of radius `r + w`, up to phases. Under ev
 balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of `H₀` becomes `e + λᵢ`,
 up to an error `J c₁ λᵢ + ε M` with `ε M ≤ C e^{-c M^β}`, and the states that come from the ground
 space are separated by `1 / 2` from the rest of the spectrum. Bravyi, Hastings and Michalakis,
-arXiv:1001.0344, Theorem `thm:main` with Section `subs:stabilizer`. -/
+arXiv:1001.0344, Theorem `thm:main` with Section `subs:stabilizer`. The source works on a lattice,
+with cubes in place of the balls of a graph of polynomial growth, exponential decay, `α = 1`, and
+the exponent `β = 3 / 8`. -/
 theorem exists_band_stability_of_stabilizer (R vR w : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ}
     {Cf cf α β : ℝ} (hcf : 0 < cf) (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1)
     (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
