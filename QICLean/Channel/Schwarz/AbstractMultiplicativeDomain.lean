@@ -10,7 +10,6 @@ public import QICLean.Channel.Basic
 public import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Analysis.TraceInequality.TracePurity
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Multiplicative domains of abstract Schwarz maps

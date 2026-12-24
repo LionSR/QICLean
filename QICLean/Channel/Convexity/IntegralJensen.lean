@@ -8,7 +8,6 @@ module
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
 public import QICLean.Channel.Basic
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Integral assembly for operator Jensen inequalities

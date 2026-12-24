@@ -10,7 +10,6 @@ public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Algebra.Order.Monoid.Prod
 public import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Algebra.Order.Ring.Prod
 
 /-!
 # A boundary fixed point does not bound the spectrum

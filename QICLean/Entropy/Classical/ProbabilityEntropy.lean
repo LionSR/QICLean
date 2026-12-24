@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import QICLean.Init.EmptyIndex
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.InformationTheory.KullbackLeibler.KLFun
 
 /-!

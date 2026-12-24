@@ -12,7 +12,6 @@ public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Spectral.Filter.ChebyshevSpectralProjector
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 
 /-!
 # Chebyshev improvement of viable subspaces from a common polynomial family

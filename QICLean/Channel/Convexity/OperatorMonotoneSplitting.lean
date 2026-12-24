@@ -14,7 +14,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Convexity.DividedDifferenceDerivative
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
-import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
 
 /-!
 # Smooth mollification and Hansen's splitting lemma for operator-monotone functions

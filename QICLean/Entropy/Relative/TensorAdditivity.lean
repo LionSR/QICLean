@@ -9,7 +9,6 @@ public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.EffectRelativeEntropy
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Dilation.Stinespring
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing

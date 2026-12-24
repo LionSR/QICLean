@@ -13,7 +13,6 @@ import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 import QICLean.Entropy.Relative.TensorAdditivity
 

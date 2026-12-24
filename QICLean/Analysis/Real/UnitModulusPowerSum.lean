@@ -15,7 +15,6 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Tactic.NormNum.BigOperators
 import Mathlib.Tactic.Positivity.Finset
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Power-sum non-decay for unit-modulus complex families

@@ -7,7 +7,6 @@ module
 
 public import QICLean.Channel.Schwarz.Douglas
 public import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.Schwarz.TwoVariableUnconditional
 import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!

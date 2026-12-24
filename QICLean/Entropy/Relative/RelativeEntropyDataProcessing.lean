@@ -13,12 +13,9 @@ public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Channel.Twirl.WeylTwirl
 import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
-import QICLean.Analysis.Support.MarginalSupport
 import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!

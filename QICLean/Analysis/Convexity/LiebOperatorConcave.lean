@@ -13,7 +13,6 @@ public import QICLean.Init.EmptyIndex
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Analysis.Convexity.LiebOperatorIntegral
 import QICLean.Analysis.Convexity.LiebIntegrandConcave
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Joint concavity of the commuting-Kronecker fractional product

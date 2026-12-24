@@ -7,9 +7,7 @@ module
 
 public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.KleinInequality
-import QICLean.Entropy.Relative.SupportIntegral
-import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Entropy.Relative.RelativeEntropyConvexity
 
 /-!
 # Lieb's concavity theorem for the trace exponential

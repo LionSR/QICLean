@@ -16,7 +16,6 @@ import QICLean.Analysis.Order.PosSemidefCommute
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import Aesop.Main
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
 # Real powers of positive definite matrices

@@ -8,7 +8,6 @@ module
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.Dilation.Stinespring
 import QICLean.Entropy.StrongSubadditivity.Basic
 import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 import QICLean.Entropy.MutualInformation.ProductMarginals

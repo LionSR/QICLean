@@ -14,8 +14,6 @@ public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.LinearAlgebra.Dimension.Localization
 import Mathlib.Tactic.NoncommRing
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Square-zero subspaces of 3×3 complex matrices

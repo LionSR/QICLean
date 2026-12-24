@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
