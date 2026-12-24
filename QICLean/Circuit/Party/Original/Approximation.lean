@@ -85,25 +85,6 @@ section EvalRules
 variable [Fintype P] {X Y Z : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
   [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit of gate maps is the identity. -/
-@[simp] theorem evalWithGateMaps_done (G : GateMaps (PartyCircuit.done X : EffectCircuit X X)) :
-    evalWithGateMaps (PartyCircuit.done X : EffectCircuit X X) G = 1 :=
-  rfl
-
-/-- One gate map is placed on its cell. -/
-@[simp] theorem evalWithGateMaps_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) (G : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
-    evalWithGateMaps (PartyCircuit.gate D hY g : EffectCircuit X Y) G = placeBetween D hY G :=
-  rfl
-
-/-- The gate maps of a composition act one after the other, the later on the left. -/
-@[simp] theorem evalWithGateMaps_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (G : GateMaps (PartyCircuit.comp c c')) :
-    evalWithGateMaps (PartyCircuit.comp c c') G =
-      evalWithGateMaps c' G.2 * evalWithGateMaps c G.1 :=
-  rfl
-
 end EvalRules
 
 /-- The local hypotheses of an approximate expansion: the local operations and the gate maps are
@@ -162,15 +143,6 @@ def rescaledOriginal {δ : ℝ} (hδ : 0 ≤ δ) : {X Y : P → Type} → [∀ p
     (rescaledOriginal hδ c G.1 h.1).comp (rescaledOriginal hδ c' G.2 h.2)
 
 variable {δ : ℝ} (hδ : 0 ≤ δ)
-
-/-- The rescaled circuit of a composition is the composition of the rescaled circuits. -/
-@[simp] theorem rescaledOriginal_comp {X Y Z : P → Type} [∀ p, Fintype (X p)]
-    [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (c : EffectCircuit X Y) (c' : EffectCircuit Y Z) (G : GateMaps (PartyCircuit.comp c c'))
-    (h : IsGateApproximation δ (PartyCircuit.comp c c') G) :
-    rescaledOriginal hδ (PartyCircuit.comp c c') G h =
-      (rescaledOriginal hδ c G.1 h.1).comp (rescaledOriginal hδ c' G.2 h.2) :=
-  rfl
 
 /-- The rescaled circuit has the gate occurrences of the circuit. -/
 def rescaledLocationsEquiv : {X Y : P → Type} → [∀ p, Fintype (X p)] →

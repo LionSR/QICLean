@@ -43,56 +43,24 @@ theorem not_realizesChain_id {N : ℕ} {Y : Fin N → Type}
   have hmarg : ∀ (v : ∀ s : Fin N, Y s → ℂ) (hv : ∀ s, star (v s) ⬝ᵥ v s = 1)
       (b : Fin 2), OutputsAt LinearMap.id (productVector v) out (zbit out b) →
       Complex.normSq (v out (zbit out b)) = 1 := fun v hv b hout ↦ by
-    have htot : ∑ z : Config Y, (vecMulVec (productVector v) (star (productVector v))) z z = 1 := by
-      have h : ∑ z : Config Y, (vecMulVec (productVector v) (star (productVector v))) z z =
-          star (productVector v) ⬝ᵥ productVector v :=
-        Finset.sum_congr rfl fun z _ ↦ by simp [vecMulVec_apply, mul_comm]
-      rw [h, star_productVector_dotProduct]
-      exact Finset.prod_eq_one fun s _ ↦ hv s
-    have hsplit : ∑ z : Config Y, (vecMulVec (productVector v) (star (productVector v))) z z =
-        (v out (zbit out b) * star (v out (zbit out b))) *
-          ∏ s ∈ Finset.univ.erase out, (star (v s) ⬝ᵥ v s) := by
-      rw [← Finset.sum_filter_add_sum_filter_not (p := fun z : Config Y ↦ z out = zbit out b)]
-      have hflt0 : ∑ z ∈ Finset.univ.filter (fun z : Config Y ↦ ¬ z out = zbit out b),
-          vecMulVec (productVector v) (star (productVector v)) z z = 0 :=
-        Finset.sum_eq_zero fun z hz ↦ by
-          simpa only [LinearMap.id_apply] using hout z (Finset.mem_filter.mp hz).2
-      rw [hflt0, add_zero]
-      let e := Equiv.piSplitAt out Y
-      let eSub : {x // x ∈ Finset.univ.erase out} ≃ {j // j ≠ out} :=
-        { toFun := fun x ↦ ⟨x.val, (Finset.mem_erase.mp x.property).1⟩
-          invFun := fun x ↦ ⟨x.val, Finset.mem_erase.mpr ⟨x.property, Finset.mem_univ _⟩⟩
-          left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
-      let emb : ((s : {j // j ≠ out}) → Y s.val) ↪ Config Y :=
-        ⟨fun rest ↦ e.symm (zbit out b, rest),
-          fun r₁ r₂ h ↦ (Prod.mk.inj (e.symm.injective h)).2⟩
-      have hemb_eq : ∀ rest, emb rest = e.symm (zbit out b, rest) := fun _ ↦ rfl
-      have hflt : (Finset.univ.filter fun z : Config Y ↦ z out = zbit out b) =
-          Finset.univ.map emb := by
-        ext z; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-        refine ⟨fun hz ↦ ⟨fun s ↦ z s.val, by
-          rw [hemb_eq]; funext s; by_cases hs : s = out
-          · subst hs; simpa [e] using hz.symm
-          · simp [e, hs]⟩, fun ⟨r, hr⟩ ↦ by rw [← hr, hemb_eq]; simp [e]⟩
-      rw [hflt, Finset.sum_map]
-      have hterm : ∀ r : (s : {j // j ≠ out}) → Y s.val,
-          vecMulVec (productVector v) (star (productVector v)) (emb r) (emb r) =
-          (v out (zbit out b) * star (v out (zbit out b))) *
-            ∏ s : {j // j ≠ out}, (star (v s.val (r s)) * v s.val (r s)) := fun r ↦ by
-        rw [hemb_eq, vecMulVec_productVector, piKronecker_apply,
-          ← Finset.mul_prod_erase _ _ (Finset.mem_univ out)]
-        simp only [e, Equiv.piSplitAt_symm_apply, ↓reduceDIte, vecMulVec_apply, Pi.star_apply]
-        congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
-        exact Fintype.prod_equiv eSub _ _ fun x ↦ by
-          simp [eSub, (Finset.mem_erase.mp x.property).1, mul_comm]
-      simp_rw [hterm, ← Finset.mul_sum]
-      rw [← Fintype.prod_sum (fun (s : {j // j ≠ out}) (y : Y s.val) ↦
-          star (v s.val y) * v s.val y)]
-      congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
-      exact (Fintype.prod_equiv eSub _ _ fun _ ↦ rfl).symm
-    rw [hsplit, Finset.prod_eq_one (fun s _ ↦ hv s), mul_one, Complex.star_def,
-      Complex.mul_conj] at htot
-    exact Complex.ofReal_eq_one.mp htot
+    have hne (s : Fin N) : ∃ y, v s y ≠ 0 := by
+      by_contra h
+      push Not at h
+      simpa [funext h] using hv s
+    choose w hw using hne
+    have hzero (y : Y out) (hy : y ≠ zbit out b) : v out y = 0 := by
+      have h := hout (Function.update w out y) (by simpa using hy)
+      rw [LinearMap.id_apply, vecMulVec_apply, Pi.star_apply, mul_eq_zero, star_eq_zero, or_self]
+        at h
+      obtain ⟨s, -, hs⟩ := Finset.prod_eq_zero_iff.mp h
+      obtain rfl | hso := eq_or_ne s out
+      · simpa using hs
+      · exact (hw s (by simpa [hso] using hs)).elim
+    have h := hv out
+    rw [dotProduct, Finset.sum_eq_single (zbit out b) (fun y _ hy ↦ by rw [hzero y hy, mul_zero])
+      fun h ↦ (h (Finset.mem_univ _)).elim, Pi.star_apply, Complex.star_def, mul_comm,
+      Complex.mul_conj] at h
+    exact Complex.ofReal_eq_one.mp h
   have hbit : ∀ b : Fin 2, Complex.normSq (hR.φ_bg out (zbit out b)) = 1 := fun b ↦ by
     have hout_ne : out ≠ sHead := fun h ↦ hR.hout (h ▸ List.mem_cons_self)
     have hout_tail : out ∉ tail := fun h ↦ hR.hout (List.mem_cons_of_mem _ h)
