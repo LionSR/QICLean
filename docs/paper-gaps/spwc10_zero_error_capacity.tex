@@ -33,7 +33,8 @@ Schmidt rank at least three once $D \ge 4$, so the step needs an argument.
   $q(E)$, in every dimension.\footnote{See
   \leanid{Kraus.zeroError_dichotomy_positivityImprovingIndex}.}
 
-  \item \emph{Regularized form at the word-span index.} Let $K$ be a Kraus
+  \item \emph{Regularized form at the word-span index.}
+  \label{item:spwc10_zero_error_capacity_word_span_index} Let $K$ be a Kraus
   family of $E$ and let $i(K) \ge q(E)$ be the least $n$ for which the Kraus
   words of length $n$ span $\MD$. Either $C_0(E^n) > 0$ for every $n$, or
   $C_0(E^n) = 0$ for every $n \ge i(K)$. The inequality $q(E) \le i(K)$ can be
@@ -49,7 +50,8 @@ Schmidt rank at least three once $D \ge 4$, so the step needs an argument.
   and
   \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five}.}
 
-  \item \emph{Reduction for general $D$.} The regularized form at $q(E)$
+  \item \emph{Reduction for general $D$.}
+  \label{item:spwc10_zero_error_capacity_reduction} The regularized form at $q(E)$
   follows in dimension $D$ as soon as every positivity-improving Kraus map on
   $\MD$ has $C_0 = 0$.\footnote{See
   \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of}.}
@@ -57,7 +59,7 @@ Schmidt rank at least three once $D \ge 4$, so the step needs an argument.
 
 \section{The gap}
 The regularized form is open for $D \ge 6$ in the window $q(E) \le n < i(K)$.
-By item~4 above it is equivalent to ask whether some positivity-improving
+By item~\ref{item:spwc10_zero_error_capacity_reduction} of the list of formalized results it is equivalent to ask whether some positivity-improving
 Kraus map $F = E_K$ on $\MD$ has $C_0(F) > 0$. Trace preservation is
 immaterial here: replacing $K_i$ by $K_i G^{-1/2}$ with
 $G = \sum_i K_i^\dagger K_i$ gives a trace-preserving family with the same
@@ -121,18 +123,47 @@ The following reformulations are proved here on paper and are not formalized.
 that two inputs of $E_1 \otimes \cdots \otimes E_k$ have orthogonal outputs.
 Then there is a positivity-improving channel $H$ on some $\MN{N}$ which
 transmits a bit without error in $k$ uses, so the regularized form fails for
-$H$ at $n = q(H) = 1$ (and $C_0(H^n) = 0$ for $n \ge i(K)$ by item~2).
+$H$ at $n = q(H) = 1$ (and $C_0(H^n) = 0$ for $n \ge i(K)$ by
+item~\ref{item:spwc10_zero_error_capacity_word_span_index} of the list of
+formalized results).
 Indeed, the channel $R_c(\rho) = \operatorname{tr}(\rho)\,\mathbf 1/c$ to
 $\MN{c}$ keeps positivity improvement and orthogonality of outputs under
 $E_j \mapsto E_j \otimes R_c$, so all $E_j$ may be taken with one output space
 $\C^N$, $N \ge \sum_j a_j$. Write
 $\C^N = \C^{a_1} \oplus \cdots \oplus \C^{a_k} \oplus \C^{a_0}$ with inclusions
 $V_j$, put $E_0 = R_N$ on the last summand and
-$H(\rho) = \sum_{j=0}^{k} E_j(V_j^\dagger \rho V_j)$. Then $H$ is trace
-preserving, $H(\psi\psi^\dagger) = \sum_j E_j(\psi_j\psi_j^\dagger)$ for
-$\psi = \sum_j V_j \psi_j$, so $H$ is positivity-improving, and on inputs
-supported on $V_1\C^{a_1} \otimes \cdots \otimes V_k\C^{a_k}$ the channel
-$H^{\otimes k}$ acts as $E_1 \otimes \cdots \otimes E_k$. Conversely a
+\begin{align}
+  H(\rho)
+    &= \sum_{j=0}^{k} E_j(V_j^\dagger \rho V_j).
+  \label{eq:spwc10_zero_error_capacity_block_channel}
+\end{align}
+The channel (\ref{eq:spwc10_zero_error_capacity_block_channel}) is trace
+preserving because $\sum_j V_j V_j^\dagger = \mathbf 1$. Since
+$V_j^\dagger V_l = \delta_{jl}\mathbf 1$, every vector
+$\psi = \sum_j V_j \psi_j$ gives
+\begin{align}
+  H(\psi\psi^\dagger)
+    &= \sum_{j=0}^{k} E_j\Bigl(\sum_{l,l'} V_j^\dagger V_l \psi_l
+       \psi_{l'}^\dagger V_{l'}^\dagger V_j\Bigr)
+     = \sum_{j=0}^{k} E_j(\psi_j\psi_j^\dagger).
+  \label{eq:spwc10_zero_error_capacity_block_pure_output}
+\end{align}
+Each summand in (\ref{eq:spwc10_zero_error_capacity_block_pure_output}) is
+positive semidefinite, and the summand of a nonzero $\psi_j$ is positive
+definite, so $H$ is positivity-improving. For inputs $\rho$ supported on
+$V_1\C^{a_1} \otimes \cdots \otimes V_k\C^{a_k}$ only the summand with
+$j_1 = 1, \dots, j_k = k$ of $H^{\otimes k}$ survives, and
+\begin{align}
+  H^{\otimes k}(\rho)
+    &= (E_1 \otimes \cdots \otimes E_k)
+       \bigl((V_1 \otimes \cdots \otimes V_k)^\dagger \rho\,
+       (V_1 \otimes \cdots \otimes V_k)\bigr).
+  \label{eq:spwc10_zero_error_capacity_block_tensor_action}
+\end{align}
+By (\ref{eq:spwc10_zero_error_capacity_block_tensor_action}), the two inputs
+of $E_1 \otimes \cdots \otimes E_k$ with orthogonal outputs, embedded by
+$V_1 \otimes \cdots \otimes V_k$, are inputs of $H^{\otimes k}$ with
+orthogonal outputs. Conversely a
 counterexample $F$ gives $E_1 = \cdots = E_k = F$. Hence the regularized form
 holds in every dimension if and only if no finite tensor product of
 positivity-improving channels, with arbitrary and possibly different input and
@@ -155,8 +186,19 @@ $\dim_\C W = w$. The Kraus spans $S_1(K)$ of dimension $r$ form a
 Grassmannian of real dimension $2r(ab - r)$, and $S(K) \perp W$ imposes
 $w r^2$ real conditions. Positivity improvement needs $r \ge a + b - 1$, so
 for $W$ in general position solutions require
-$w \le 2(ab - r)/r < 2(a - 1)$, whereas a bit in two uses requires
-$w \ge 25$ (the bounds above). This count is heuristic: it does not exclude
+\begin{align}
+  w r^2
+    &\le 2r(ab - r),
+  \notag\\
+  w
+    &\le \frac{2(ab - r)}{r}
+     < 2(a - 1),
+  \label{eq:spwc10_zero_error_capacity_parameter_count}
+\end{align}
+where the last inequality is equivalent to $b < r$, which holds since
+$r \ge a + b - 1$ and $a \ge 2$. A bit in two uses requires
+$\dim_\C W \ge 25$, by the two-use restriction listed in the section on the
+gap. This count is heuristic: it does not exclude
 non-generic $W$, but it shows that a counterexample, if any, is highly
 structured. Random search over Kraus families in small dimensions, and over
 families of Weyl operators $\{W_g : g \in T\}$ on $\C^p$ for primes $p \le 13$
@@ -173,7 +215,7 @@ plane, and then $T - T$ was the whole plane in every search), found none.
   \item \emph{Real channels and the maximally entangled input.} For real
   $K$, a bit in two uses with input $\sum_a e_a \otimes e_a$ exists if and only
   if $\operatorname{span}\{AB : A, B \in S(K)\} \neq \MD$; the parameter count
-  above is against this too.
+  (\ref{eq:spwc10_zero_error_capacity_parameter_count}) is against this too.
   \item \emph{Two-dimensional outputs.} For positivity-improving $E_1, E_2$
   with two-dimensional outputs, every output of $E_1 \otimes E_2$ has rank at
   least $3$, so no two outputs are orthogonal; this rules out the smallest
