@@ -34,6 +34,8 @@ a sum over the crossing terms of operators localized near them.
 
 ## Main results
 
+* `ManyBody.exists_apply_eq_smul_of_commute` — a unique ground state is an eigenvector of every
+  conserved quantity.
 * `ManyBody.exists_apply_sub_spectralFlowGenerator_eq_smul` — the ground state is an eigenvector of
   `Q - D(H, -i [H, Q])`.
 * `ManyBody.exists_vectorVariance_sub_localFluctuation_le` — local charge fluctuations.
@@ -55,6 +57,18 @@ section Matrices
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {p : ℕ} {δ E : ℝ}
 
+/-- **Conserved quantities of a unique ground state.** A matrix commuting with `H` has the vector
+spanning the ground space of `H` as an eigenvector. -/
+theorem exists_apply_eq_smul_of_commute {H A : Matrix n n ℂ} (hA : Commute A H)
+    {Ω : EuclideanSpace ℂ n} (hline : groundSpace H E = Submodule.span ℂ {Ω}) :
+    ∃ a : ℂ, toEuclideanCLM (𝕜 := ℂ) A Ω = a • Ω := by
+  have h : WithLp.toLp 2 (A *ᵥ WithLp.ofLp Ω) ∈ groundSpace H E := by
+    rw [mem_groundSpace_iff_mulVec, WithLp.ofLp_toLp, mulVec_mulVec, ← hA.eq, ← mulVec_mulVec,
+      mulVec_eq_of_groundSpace_eq_span hline, mulVec_smul]
+  rw [hline] at h
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h
+  exact ⟨a, by rw [ha]; rfl⟩
+
 /-- The part of a Hermitian operator that is not resolved by the commutator with a gapped `H` has
 the unique ground state as an eigenvector: `(Q - D(H, -i [H, Q])) Ω` is a multiple of `Ω`. Bachmann,
 Bols, De Roeck and Fraas, arXiv:1810.07351, proof of Proposition `prop:Ks`. -/
@@ -67,16 +81,16 @@ theorem exists_apply_sub_spectralFlowGenerator_eq_smul (hp : 1 ≤ p) (hδ : 0 <
       filterIntegral p δ H Q := by
     rw [spectralFlowGenerator_smul, spectralFlowGenerator_commutator hp hδ hH, smul_smul,
       neg_mul, Complex.I_mul_I, neg_neg, one_smul, sub_sub_cancel]
-  have hΩ : WithLp.toLp 2 (WithLp.ofLp Ω) ∈ groundSpace H E := by
-    rw [hline]; exact Submodule.mem_span_singleton_self Ω
-  have h2 := (groundProjection_mulVec_eq_self_iff hH).mpr hΩ
+  rw [h1]
+  have h2 := (groundProjection_mulVec_eq_self_iff hH (v := WithLp.ofLp Ω)).mpr
+    (hline ▸ Submodule.mem_span_singleton_self Ω)
   have h3 := (commute_filterIntegral hp hδ hH (isSpectralPatch_groundProjection hH hgap) Q).eq
   have h4 : WithLp.toLp 2 (filterIntegral p δ H Q *ᵥ WithLp.ofLp Ω) ∈ groundSpace H E := by
     refine (groundProjection_mulVec_eq_self_iff hH).mp ?_
     rw [mulVec_mulVec, ← h3, ← mulVec_mulVec, h2]
   rw [hline] at h4
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h4
-  exact ⟨a, by rw [h1, ha]; rfl⟩
+  exact ⟨a, by rw [ha]; rfl⟩
 
 end Matrices
 
