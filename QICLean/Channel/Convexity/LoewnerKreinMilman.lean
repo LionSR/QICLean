@@ -15,6 +15,7 @@ import QICLean.Channel.Convexity.OperatorMonotoneSplitting
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Convexity.OperatorMonotoneDual
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
 
 /-!
 # Krein--Milman integral representation on `[0, ∞)` for operator-monotone functions
