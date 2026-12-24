@@ -169,12 +169,11 @@ theorem linearIndependent_fun_prod {Y : V → Type*} [∀ v, Finite (Y v)] {κ :
     intro v
     obtain ⟨g, hg⟩ := (Submodule.span ℂ (Set.range (b v))).subtype.exists_leftInverse_of_injective
       (Submodule.ker_subtype _)
-    refine ⟨fun i ↦ Finsupp.lapply i ∘ₗ (hb v).repr ∘ₗ g, fun i i' ↦ ?_⟩
+    refine ⟨fun i ↦ FunLike.evalLinearMap ℂ (κ v →₀ ℂ) i ∘ₗ (hb v).repr ∘ₗ g, fun i i' ↦ ?_⟩
     have hg' : g (b v i') = ⟨b v i', Submodule.subset_span ⟨i', rfl⟩⟩ :=
       LinearMap.congr_fun hg ⟨b v i', Submodule.subset_span ⟨i', rfl⟩⟩
     rw [LinearMap.comp_apply, LinearMap.comp_apply, hg', (hb v).repr_eq_single i' _ rfl,
-      Finsupp.lapply_apply, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl
+      FunLike.evalLinearMap_apply, Finsupp.single_apply]
   choose φ hφ using hdual
   -- the dual vector of a choice `σ`
   set w : (∀ v, κ v) → (∀ v, Y v) → ℂ :=

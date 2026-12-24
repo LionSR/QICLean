@@ -78,7 +78,7 @@ def coordInner (b : Module.Basis κ ℂ M) : M →ₗ⋆[ℂ] M →ₗ[ℂ] ℂ 
     (fun c u v ↦ by
       rw [smul_eq_mul, Finsupp.mul_sum]
       refine Finsupp.sum_congr fun k _ ↦ ?_
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, RingHom.id_apply]
+      simp only [map_smul, _root_.smul_apply, smul_eq_mul, RingHom.id_apply]
       ring)
 
 theorem coordInner_apply (b : Module.Basis κ ℂ M) (u v : M) :
@@ -98,7 +98,7 @@ theorem coordInner_basis [DecidableEq κ] (b : Module.Basis κ ℂ M) (i j : κ)
     coordInner b (b i) (b j) = if i = j then 1 else 0 := by
   rw [coordInner_apply, b.repr_self, Finsupp.sum_single_index (by simp), b.repr_self,
     Finsupp.single_apply]
-  simp [eq_comm]
+  simp
 
 /-- **Vectors orthonormal for the inner product of a basis are linearly independent.** -/
 theorem linearIndependent_of_coordInner (b : Module.Basis κ ℂ M) {α : Type*} [DecidableEq α]
@@ -132,10 +132,9 @@ theorem repr_map_apply_of_diagonal (b : Module.Basis κ ℂ M) {p : κ → Prop}
     {P : M →ₗ[ℂ] M} (hP : ∀ k, P (b k) = if p k then b k else 0) (u : M) (k : κ) :
     b.repr (P u) k = if p k then b.repr u k else 0 := by
   classical
-  have h : (Finsupp.lapply k ∘ₗ b.repr.toLinearMap ∘ₗ P : M →ₗ[ℂ] ℂ) =
-      if p k then Finsupp.lapply k ∘ₗ b.repr.toLinearMap else 0 := by
+  have h : (b.coord k ∘ₗ P : M →ₗ[ℂ] ℂ) = if p k then b.coord k else 0 := by
     refine b.ext fun j ↦ ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, hP, LinearEquiv.coe_toLinearMap]
+    simp only [LinearMap.coe_comp, Function.comp_apply, hP]
     by_cases hj : p j <;> by_cases hk : p k <;> by_cases hjk : j = k <;>
       simp_all
   have := LinearMap.congr_fun h u
