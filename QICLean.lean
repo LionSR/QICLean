@@ -462,6 +462,7 @@ public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 public import QICLean.Analysis.Projection.ProjectionProductDefect
 public import QICLean.Analysis.Projection.ProjectorSumConvergence
 public import QICLean.Analysis.Projection.RegionalEnergyCalibration
+public import QICLean.Analysis.Projection.SmoothRangeProjector
 public import QICLean.Analysis.Projection.SupportedRangeProjector
 public import QICLean.Analysis.Projection.SweepContraction
 public import QICLean.Analysis.Projection.TwoProjectionAngleBlock
