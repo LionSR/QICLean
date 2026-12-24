@@ -207,8 +207,8 @@ theorem norm_trace_gibbsState_sub_truncated_le (Φ : Interaction X T)
         split_ifs
         · rw [sub_smul, one_smul, sub_sub_cancel]
         · rw [sub_zero]
-      rw [hamiltonian, sum_congr rfl fun k _ ↦ this k, sum_sub_distrib, ← sum_filter,
-        filter_mem_eq_inter, univ_inter, ← smul_sum]
+      rw [LocalInteraction.hamiltonian, sum_congr rfl fun k _ ↦ this k, sum_sub_distrib,
+        ← sum_filter, filter_mem_eq_inter, univ_inter, ← smul_sum]
       rfl
     rw [← hΨ, partialHamiltonian, generalizedCovariance_sum_left]
     refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ C fun k hk ↦ ?_).trans_eq

@@ -1046,26 +1046,27 @@ has trace two.
 \begin{theorem}[Excitation energy of the optimal nested product]
     \label{thm:chain_energy}
     \lean{Entropy.regionState_smul, Entropy.clipped_smul, Entropy.toEuclideanLin_conj_apply_eq,
-        Entropy.re_inner_sub_le_of_chain, Entropy.re_inner_sub_le_of_max}
+        Entropy.re_inner_sub_le_of_max}
     \leanok
     \uses{thm:patch_sharp_chain, thm:all_filters_clipped, prop:filter_maximizer}
     Let feasible filters $K_j$ on nested regions $D_j$, with floors $f_j>0$,
-    $\#\cdot f_j<1$ and weights $0<a_j\le\tfrac12$, maximize
+    $\#\cdot f_j<1$ and weights $0<a_j\le1$, maximize
     $\lVert L_{m-1}\cdots L_0\Omega\rVert$, where $\Omega\ne0$ satisfies $H\Omega=E_0\Omega$
     for $H=\sum_ih_i$ with $h_i$ Hermitian, supported on $S_i$, $\lVert h_i\rVert\le c_0$, and
-    every $S_i$ split by at most one region. Then the normalized output
+    every $S_i$ split by at most one region. Then for every real $\kappa\ge1$ the normalized output
     $\varphi=K\Omega/\lVert K\Omega\rVert$ satisfies
     \[
         \Re\langle\varphi,H\varphi\rangle-E_0
-        \le\sum_j4a_j^2\sum_{i\text{ crossing }D_j}d_{S_i}^2c_0 .
+        \le\sum_j\kappa a_j^2\sum_{i\text{ crossing }D_j}d_{S_i}^2c_0 .
     \]
+    The area-law manuscript has $\kappa=4$ and $a_j\le\tfrac12$.
 \end{theorem}
 \begin{proof}\leanok
     Since $KHK^{-1}\varphi=E_0\varphi$, the left side is the sum over $i$ of
     $\Re\bigl(\langle\varphi,h_i\varphi\rangle-\langle\varphi,Kh_iK^{-1}\varphi\rangle\bigr)$.
     By Theorem~\ref{thm:all_filters_clipped} every filter commutes with the regional state of
     $\varphi$ and is clipped relative to it, so Theorem~\ref{thm:patch_sharp_chain} bounds each
-    term by $\sum_ja_j^2d_{S_i\cap D_j}^2c_0$. Bound this by $\sum_j4a_j^2d_{S_i}^2c_0$ and
+    term by $\sum_ja_j^2d_{S_i\cap D_j}^2c_0$. Bound this by $\sum_j\kappa a_j^2d_{S_i}^2c_0$ and
     exchange the two sums.
 \end{proof}
 
@@ -1105,8 +1106,7 @@ has trace two.
         Entropy.pow_sqrt_mul_chainOptimum_le_quadratic}
     \lean{Entropy.chainOptimum, Entropy.chainOptimum_zero, Entropy.exists_eq_chainOptimum,
         Entropy.norm_le_chainOptimum, Entropy.pow_mul_le_prod_of_step,
-        Entropy.sq_norm_inner_ge_of_gap, Entropy.sqrt_mul_chainOptimum_succ_le,
-        Entropy.pow_sqrt_mul_chainOptimum_le}
+        Entropy.sq_norm_inner_ge_of_gap}
     \leanok
     \uses{lem:prefix_step, prop:filter_maximizer}
     Let $V$ and $I$ be finite sets, let $\mathcal H=\bigotimes_{v\in V}\mathbb C^{n_v}$,
@@ -1163,8 +1163,7 @@ has trace two.
 \begin{theorem}[The first norm comparison at floor zero]
     \label{thm:zero_floor_comparison}
     \lean{Entropy.pow_sqrt_mul_norm_le_of_zero_floor_quadratic}
-    \lean{Entropy.isFeasibleFilter_floorRaise, Entropy.norm_le_of_forall_floor,
-        Entropy.pow_sqrt_mul_norm_le_of_zero_floor}
+    \lean{Entropy.isFeasibleFilter_floorRaise, Entropy.norm_le_of_forall_floor}
     \leanok
     \uses{thm:first_norm_comparison}
     Retain the regions, weights, Hamiltonian hypotheses and coefficient
@@ -1457,7 +1456,7 @@ has trace two.
         Entropy.two_mul_condEntropy_le_quadratic}
     \lean{Entropy.IsFeasibleFilter.mono_floor, Entropy.exists_trial_filter,
         Entropy.neg_sum_le_log_of_trial, Entropy.sum_norm_sq_mul_regionEntropy_le,
-        Entropy.neg_two_mul_log_le_entropy, Entropy.sum_mul_condEntropy_le,
+        Entropy.neg_two_mul_log_le_entropy,
         Entropy.two_mul_condEntropy_le}
     \leanok
     \uses{thm:zero_floor_comparison,lem:region_filter_norm,lem:trial_filters,

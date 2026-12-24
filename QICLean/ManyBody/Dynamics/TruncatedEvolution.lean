@@ -191,7 +191,7 @@ theorem norm_heisenbergEvolution_sub_spatial_truncation_le
     (Finset.univ.filter (fun j ↦ ¬ T j ⊆ L))
     ((isSelfAdjoint_sum _ fun j _ ↦ (hHerm j).isSelfAdjoint).isHermitian) ?_ S hA μ hμ d ?_ t
   · apply sub_eq_iff_eq_add.mpr
-    simpa [Interaction.hamiltonian, add_comm] using
+    simpa [LocalInteraction.hamiltonian, add_comm] using
       (Finset.sum_filter_add_sum_filter_not Finset.univ (fun j ↦ T j ⊆ L) Φ.term).symm
   · intro j hj x hx y hy
     exact le_edist_of_not_subset G R hDiam L S d hd (Finset.mem_filter.mp hj).2 hx hy
@@ -239,7 +239,7 @@ theorem norm_heisenbergEvolution_sub_spatial_truncation_le_boundary
     split_ifs
     exacts [Φ.mem j, zero_mem _]⟩
   have hΨ : Ψ.hamiltonian = ∑ j ∈ Finset.univ.filter (fun j ↦ T j ⊆ L), Φ.term j := by
-    simp only [Interaction.hamiltonian, Ψ, Finset.sum_filter]
+    simp only [LocalInteraction.hamiltonian, Ψ, Finset.sum_filter]
   have hΨHerm (j : ι) : (Ψ.term j).IsHermitian := by
     change (if T j ⊆ L then Φ.term j else 0).IsHermitian
     split_ifs
@@ -260,7 +260,7 @@ theorem norm_heisenbergEvolution_sub_spatial_truncation_le_boundary
     simpa only [sub_zero] using Set.abs_sub_left_of_mem_uIcc hs
   let D := Finset.univ.filter (fun j ↦ ¬ T j ⊆ L)
   have hDiff : Ψ.hamiltonian - Φ.hamiltonian = ∑ j ∈ D, -Φ.term j := by
-    rw [Finset.sum_neg_distrib, hΨ, Interaction.hamiltonian,
+    rw [Finset.sum_neg_distrib, hΨ, LocalInteraction.hamiltonian,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun j ↦ T j ⊆ L) Φ.term]
     abel
   have h := norm_heisenbergEvolution_sub_le_of_sum_commutator_bound D (fun j ↦ -Φ.term j)

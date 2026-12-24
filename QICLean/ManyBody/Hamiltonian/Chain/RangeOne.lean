@@ -71,7 +71,7 @@ theorem ChainInteraction.norm_hamiltonian_le_of_range_one {L q : ℕ} {J : ℝ}
       have := card_chainSupport_range_one_le 0
       omega
     let := Fintype.card_eq_zero_iff.mp hcard
-    simp [Interaction.hamiltonian]
+    simp [LocalInteraction.hamiltonian]
   · have hJ := h.norm_bound_nonneg hhJ ⟨0, by omega⟩
     calc
       ‖h.hamiltonian‖ ≤ ∑ X, ‖h.term X‖ := norm_sum_le _ _

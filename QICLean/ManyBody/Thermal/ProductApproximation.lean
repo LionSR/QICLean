@@ -152,8 +152,8 @@ theorem Interaction.exists_productForm_traceNorm_gibbsState_sub_le [Nonempty V]
   have hHh : H.IsHermitian := isHermitian_hamiltonian hΨh
   have hgibbs : gibbsState β Φ.hamiltonian = gibbsState β H := by
     have : H = Φ.hamiltonian + (Fintype.card κ * c) • 1 := by
-      rw [hH, hamiltonian, sum_add_distrib, sum_const, card_univ, ← Nat.cast_smul_eq_nsmul ℝ,
-        smul_smul]
+      rw [hH, LocalInteraction.hamiltonian, sum_add_distrib, sum_const, card_univ,
+        ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
       rfl
     rw [this, gibbsState_add_smul_one]
   set Z := (NormedSpace.exp (-β • H)).trace.re with hZ

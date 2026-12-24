@@ -19,8 +19,8 @@ labels `λ, μ` are compatible with the label `ν` on `QE`, then `d_ν ≤ d_λ 
 
 The argument is stated for two pointwise-commuting permutation actions `φ_Q, φ_E` of a
 finite group and their product action `φ_{QE} = φ_Q φ_E`: a joint block of `λ` and `μ`
-has dimension at most `d_λ d_μ`, is invariant under the product action, and its image
-under `π^ν` is a nonzero invariant subspace of the `ν`-isotypic component.
+has dimension at most `d_λ d_μ`, is invariant under the product action, and contains a
+vector with nonzero `ν`-component, so its dimension is at least `d_ν`.
 
 ## Main declarations
 
@@ -83,25 +83,10 @@ theorem dim_le_mul_dim_of_compatible (hcomm : ∀ g h, Commute (φQ g) (φE h))
     rw [permOp_of_eq_mul φQ φE φQE hprod g, ← mulVec_mulVec]
     exact permOp_mulVec_mem_pairBlockSpan_left φQ φE l μ w g
       (permOp_mulVec_mem_pairBlockSpan_right hcomm l μ w g hy)
-  set V := Submodule.map (toLin' (labelProj φQE ν)) W
-  have hVinv : ∀ g, ∀ y ∈ V, permOp φQE g *ᵥ y ∈ V := by
-    rintro g _ ⟨y, hy, rfl⟩
-    refine ⟨permOp φQE g *ᵥ y, hWinv g y hy, ?_⟩
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec,
-      (commute_labelProj_permOp φQE ν g).eq]
-  have hVν : ∀ y ∈ V, labelProj φQE ν *ᵥ y = y := by
-    rintro _ ⟨y, -, rfl⟩
-    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
-  have hVne : V ≠ ⊥ := by
-    intro hbot
-    have hmem : labelProj φQE ν *ᵥ
-        ((matrixUnitOp φQ l i ol * matrixUnitOp φE μ a oμ) *ᵥ w) ∈ V :=
-      ⟨_, Submodule.subset_span ⟨(i, a), rfl⟩, rfl⟩
-    rw [hbot, Submodule.mem_bot] at hmem
-    apply hx
-    simpa [w, mulVec_mulVec, mul_assoc] using hmem
-  calc ν.dim ≤ finrank ℂ V := dim_le_finrank_of_invariant φQE ν hVinv hVν hVne
-    _ ≤ finrank ℂ W := Submodule.finrank_map_le _ _
+  calc ν.dim ≤ finrank ℂ W :=
+        dim_le_finrank_of_labelProj_mulVec_ne_zero φQE ν hWinv
+          (Submodule.subset_span ⟨(i, a), rfl⟩) fun h ↦ hx (by
+            simpa only [w, mulVec_mulVec, mul_assoc] using h)
     _ ≤ l.dim * μ.dim := finrank_pairBlockSpan_le φQ φE l μ w
 
 /-- The action on pairs `σ • (x, y) = (φ σ x, ψ σ y)`; on matrices it is
@@ -251,23 +236,8 @@ theorem dim_le_mul_dim_of_compatible' (hcomm : ∀ g h, Commute (φQ g) (φE h))
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p', q'), rfl⟩)
     · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
     · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
-  set V := Submodule.map (toLin' (labelProj (pairAction φQE φE) l)) W
-  have hVinv : ∀ σ, ∀ y ∈ V, permOp (pairAction φQE φE) σ *ᵥ y ∈ V := by
-    rintro σ _ ⟨y, hy, rfl⟩
-    refine ⟨permOp (pairAction φQE φE) σ *ᵥ y, hWinv σ y hy, ?_⟩
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec,
-      (commute_labelProj_permOp (pairAction φQE φE) l σ).eq]
-  have hVl : ∀ y ∈ V, labelProj (pairAction φQE φE) l *ᵥ y = y := by
-    rintro _ ⟨y, -, rfl⟩
-    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
-  have hVne : V ≠ ⊥ := by
-    intro hbot
-    have hmem : labelProj (pairAction φQE φE) l *ᵥ f (j, b) ∈ V :=
-      ⟨_, Submodule.subset_span ⟨(j, b), rfl⟩, rfl⟩
-    rw [hbot, Submodule.mem_bot] at hmem
-    exact hjb hmem
-  calc l.dim ≤ finrank ℂ V := dim_le_finrank_of_invariant (pairAction φQE φE) l hVinv hVl hVne
-    _ ≤ finrank ℂ W := Submodule.finrank_map_le _ _
+  calc l.dim ≤ finrank ℂ W := dim_le_finrank_of_labelProj_mulVec_ne_zero (pairAction φQE φE) l
+        hWinv (Submodule.subset_span ⟨(j, b), rfl⟩) hjb
     _ ≤ Fintype.card (Fin ν.dim × Fin μ.dim) := finrank_range_le_card f
     _ = ν.dim * μ.dim := by simp
 

@@ -414,13 +414,13 @@ $O_k=A_k^{-1/2}\bar hA_k^{1/2}$.
 
 \begin{lemma}[One-copy operators on replicas]
     \label{lem:replica_site_operators}
-    \lean{PermutationRepresentation.commute_permOp_of_apply_eq,
-        TensorPower.siteOp_apply_of_isSupportedOn,
+    \lean{TensorPower.siteOp_apply_of_isSupportedOn,
         TensorPower.commute_permOp_subsystemPerm_siteOp_of_disjoint,
         TensorPower.commute_permOp_subsystemPerm_siteOp_of_fix,
         TensorPower.permOp_copyPerm_mul_siteOp, TensorPower.siteOp_eq_reindex,
         TensorPower.l2_opNorm_siteOp_le, ManyBody.IsSupportedOn.exists_sum_mul}
     \leanok
+    \uses{lem:pair_orbit_commutant}
     The operator $h^{(j)}$ commutes with the copy permutations of every subsystem
     disjoint from the support of $h$, and with every copy permutation of a subsystem
     that fixes the copy $j$. A permutation $\tau$ of entire copies conjugates $h^{(j)}$

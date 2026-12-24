@@ -128,7 +128,7 @@ theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X
       · simp only [hsame i hi, sub_self, le_refl]
   refine hgap.trans ?_
   rw [← hE, Finset.sum_filter]
-  simpa only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
+  simpa only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
     Complex.re_sum, Finset.sum_sub_distrib] using hsum
 
 section TrialVector
