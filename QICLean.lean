@@ -129,6 +129,7 @@ public import QICLean.Algebra.Matrix.RankOneSandwich
 public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 public import QICLean.Algebra.Matrix.TraceFormDuality
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
+public import QICLean.Algebra.MatrixAlgebra.LadderPhase
 public import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
 public import QICLean.Algebra.MatrixAlgebra.MatrixAlgebraCoordinates
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
@@ -140,11 +141,15 @@ public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 public import QICLean.Algebra.Module.BipartiteSumUniqueness
 public import QICLean.Algebra.Module.CommonFixedSubmodule
+public import QICLean.Algebra.Module.CoordInner
 public import QICLean.Algebra.Module.CoveringMatching
 public import QICLean.Algebra.Module.FinSpanOfFinrank
 public import QICLean.Algebra.Module.PencilKernel
+public import QICLean.Algebra.Module.ProductFunctional
 public import QICLean.Algebra.Module.QuadraticFormRadical
+public import QICLean.Algebra.Module.SectorBlocks
 public import QICLean.Algebra.Module.Subquotient
+public import QICLean.Algebra.Module.WeightVectors
 public import QICLean.Algebra.MonoidAux
 public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
 public import QICLean.Algebra.Nilpotent.SubspaceThree
@@ -2008,6 +2013,7 @@ public import QICLean.Representation.Permutation.JointIsotypic
 public import QICLean.Representation.Permutation.LabelProjectors
 public import QICLean.Representation.Permutation.MergeDimensions
 public import QICLean.Representation.Permutation.MergeExponential
+public import QICLean.Representation.Permutation.PairOrbitCommutant
 public import QICLean.Representation.Permutation.PermutationRepresentation
 public import QICLean.Representation.Permutation.RegularBlocking
 public import QICLean.Representation.Permutation.SchurLabelMoments

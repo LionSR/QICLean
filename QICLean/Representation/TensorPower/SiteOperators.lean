@@ -240,7 +240,7 @@ theorem conjTranspose_tensorPow (A : Matrix Ω Ω ℂ) :
 /-- Tensor powers commute with the copy permutations. -/
 theorem commute_permOp_copyPerm_tensorPow (A : Matrix Ω Ω ℂ) (σ : Equiv.Perm (Fin k)) :
     Commute (permOp (copyPerm Ω k) σ) (tensorPow A) := by
-  refine commute_permOp_of_apply_eq _ σ fun x y => ?_
+  refine (commute_permOp_iff _ σ).mpr fun x y => ?_
   simp only [tensorPow_apply, copyPerm_apply]
   exact Fintype.prod_equiv σ⁻¹ _ _ fun j => rfl
 
