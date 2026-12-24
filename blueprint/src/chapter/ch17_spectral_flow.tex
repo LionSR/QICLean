@@ -1,0 +1,427 @@
+\chapter{The spectral flow}
+\label{chap:spectral_flow}
+
+Along a differentiable path of Hermitian matrices whose spectrum contains a
+separated patch, the spectral projections of the patch are related by the
+unitary evolution of an explicit generator, the time average of the Heisenberg
+evolution of the derivative against an odd integrable kernel. This chapter
+constructs the kernel, the generator and the evolution, after Bachmann,
+Michalakis, Nachtergaele and Sims \cite{BachmannMichalakisNachtergaeleSims2012}.
+No system of sites is involved.
+
+Throughout, $p\ge1$ is an integer, $\delta>0$, $\chi$ is the cutoff of
+Definition~\ref{def:spectral_cutoff} and $w$ is the kernel $f$ of
+Definition~\ref{def:spectral_kernel}, so that $\chi(\omega)=\int w(t)e^{i\omega t}\,dt$
+and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
+
+\section{The kernel}
+\label{sec:spectral_flow_kernel}
+
+\begin{definition}[Kernel of the spectral flow]
+    \label{def:spectral_flow_kernel}
+    \lean{SpectralFilter.spectralFlowKernel}
+    \leanok
+    \uses{def:spectral_kernel}
+    Let $W(t)=\int_t^\infty w(\xi)\,d\xi$ for $t\ge0$ and
+    $W(t)=-\int_{-\infty}^t w(\xi)\,d\xi$ for $t<0$.
+\end{definition}
+
+\begin{lemma}[Symmetry and derivative of the kernel]
+    \label{lem:spectral_flow_kernel_basic}
+    \lean{SpectralFilter.spectralFlowKernel_neg,
+        SpectralFilter.spectralFlowKernel_of_nonneg,
+        SpectralFilter.spectralFlowKernel_of_neg,
+        SpectralFilter.hasDerivAt_integral_Ioi_spectralKernel,
+        SpectralFilter.measurable_spectralFlowKernel,
+        SpectralFilter.abs_spectralFlowKernel_le}
+    \leanok
+    \uses{def:spectral_flow_kernel}
+    Put $G(t)=\int_t^\infty w$. Then $G'=-w$, $W(t)=G(t)$ for $t\ge0$ and
+    $W(t)=G(t)-1$ for $t<0$. The kernel $W$ is Borel measurable, satisfies
+    $W(-t)=-W(t)$ for $t\ne0$, and $|W(t)|\le\int|w|$ for all $t$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:spectral_kernel_moments, thm:quasilocal_filter}
+    The kernel $w$ is continuous and even with $\int w=1$, so
+    $-\int_{-\infty}^tw=\int_t^\infty w-1$ and
+    $\int_{-\infty}^{-t}w=\int_t^\infty w$.
+\end{proof}
+
+\begin{lemma}[Moments of stretched exponentials]
+    \label{lem:stretched_exponential_moments}
+    \lean{Real.integrable_pow_abs_mul_exp_neg_mul_rpow}
+    \leanok
+    For $c,\alpha>0$ and $k\in\N$, the function $|t|^ke^{-c|t|^\alpha}$ is
+    integrable on $\R$.
+\end{lemma}
+\begin{proof}\leanok
+    The function $(1+|t|)^{k+2}e^{-c|t|^\alpha}$ is bounded, and
+    $(1+|t|)^{-2}$ is integrable.
+\end{proof}
+
+\begin{theorem}[Decay of the kernel]
+    \label{thm:spectral_flow_kernel_decay}
+    \lean{SpectralFilter.exists_abs_spectralFlowKernel_le_exp,
+        SpectralFilter.integrable_pow_abs_mul_abs_spectralFlowKernel,
+        SpectralFilter.integrable_spectralFlowKernel}
+    \leanok
+    \uses{def:spectral_flow_kernel}
+    There are $C,c>0$ with $|W(t)|\le Ce^{-c|t|^{p/(p+1)}}$ for all $t$. Hence
+    $W$ and $|t|^k|W(t)|$, for every $k\in\N$, are integrable. The corresponding
+    bound for another kernel is
+    \cite[Lemma~2.6]{BachmannMichalakisNachtergaeleSims2012}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_kernel_decay, lem:spectral_flow_kernel_basic,
+        lem:stretched_exponential_moments}
+    Let $|w(\xi)|\le C_0e^{-c_0|\xi|^\alpha}$ with $\alpha=p/(p+1)$. For
+    $\xi\ge t\ge0$ one has
+    $e^{-c_0\xi^\alpha}\le e^{-c_0t^\alpha/2}e^{-c_0\xi^\alpha/2}$, so
+    $|W(t)|\le C_0e^{-c_0t^\alpha/2}\int e^{-c_0|\xi|^\alpha/2}\,d\xi$.
+    Negative $t$ follow from $W(-t)=-W(t)$.
+\end{proof}
+
+\begin{theorem}[Fourier transform of the kernel]
+    \label{thm:spectral_flow_kernel_transform}
+    \lean{SpectralFilter.integral_spectralFlowKernel_mul_exp,
+        SpectralFilter.integral_spectralFlowKernel,
+        SpectralFilter.integral_spectralFlowKernel_mul_exp'}
+    \leanok
+    \uses{def:spectral_flow_kernel, def:spectral_cutoff}
+    For $\omega\ne0$,
+    \begin{align}
+        \int_{\R}W(t)e^{i\omega t}\,dt & =(1-\chi(\omega))\,\frac{i}{\omega},
+        \label{eq:spectral_flow_transform}
+    \end{align}
+    and $\int_{\R}W=0$. In particular the transform is $i/\omega$ for
+    $|\omega|\ge\delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:spectral_flow_kernel_basic, thm:spectral_flow_kernel_decay,
+        thm:quasilocal_filter}
+    Integrating by parts on the two half-lines, where $W'=-w$ and $W$ vanishes
+    at infinity,
+    \begin{align}
+        \int_0^\infty We^{i\omega t}\,dt    & =\frac{1}{i\omega}\Bigl(-G(0)
+        +\int_0^\infty we^{i\omega t}\,dt\Bigr),                            \notag \\
+        \int_{-\infty}^0 We^{i\omega t}\,dt & =\frac{1}{i\omega}\Bigl(G(0)-1
+        +\int_{-\infty}^0 we^{i\omega t}\,dt\Bigr),                         \notag
+    \end{align}
+    and the sum is $(\chi(\omega)-1)/(i\omega)$. The integral of $W$ vanishes
+    because $W$ is odd.
+\end{proof}
+
+\section{Averages of the Heisenberg evolution}
+\label{sec:spectral_flow_averages}
+
+\begin{definition}[Averages and the generator]
+    \label{def:spectral_flow_generator}
+    \lean{ManyBody.heisenbergAverage, ManyBody.spectralFlowGenerator,
+        ManyBody.spectralFlowGenerator_eq,
+        ManyBody.filterIntegral_eq_heisenbergAverage}
+    \leanok
+    \uses{def:spectral_flow_kernel, def:filter_integral, def:dynamics_heisenberg}
+    For a real function $f$ on $\R$ and square matrices $H,K$, let
+    $A_f(H,K)=\int_{\R}f(t)\,e^{itH}Ke^{-itH}\,dt$. The \emph{generator of the
+    spectral flow} is $D(H,K)=A_W(H,K)$
+    \cite[Corollary~2.7]{BachmannMichalakisNachtergaeleSims2012}, and the
+    filtered operator of Definition~\ref{def:filter_integral} is
+    $\mathcal F_H(K)=A_w(H,K)$ \cite{Michalakis2013Stability}.
+\end{definition}
+
+\begin{lemma}[Properties of the averages]
+    \label{lem:heisenberg_average}
+    \lean{ManyBody.continuous_heisenbergEvolution,
+        ManyBody.heisenbergEvolution_mul_left,
+        ManyBody.heisenbergEvolution_mul_right,
+        ManyBody.heisenbergEvolution_conjTranspose,
+        ManyBody.integrable_smul_heisenbergEvolution,
+        ManyBody.norm_heisenbergAverage_le, ManyBody.heisenbergAverage_add,
+        ManyBody.heisenbergAverage_smul,
+        ManyBody.heisenbergAverage_mul_left,
+        ManyBody.heisenbergAverage_mul_right,
+        ManyBody.commute_heisenbergAverage,
+        ManyBody.heisenbergAverage_of_commute,
+        ManyBody.heisenbergAverage_conjTranspose,
+        ManyBody.isHermitian_heisenbergAverage,
+        ManyBody.dotProduct_heisenbergAverage_mulVec,
+        ManyBody.continuousOn_heisenbergAverage}
+    \leanok
+    \uses{def:spectral_flow_generator}
+    Let $f$ be integrable and $H$ Hermitian. Then $A_f(H,K)$ is linear in $K$,
+    $\|A_f(H,K)\|\le\|K\|\int|f|$, and $A_f(H,K^\dagger)=A_f(H,K)^\dagger$. If
+    $M$ commutes with $H$, then $A_f(H,MK)=MA_f(H,K)$ and
+    $A_f(H,KM)=A_f(H,K)M$, and $A_f(H,M)=(\int f)M$; if $M$ commutes with $H$
+    and $K$, it commutes with $A_f(H,K)$. If $Hu=Eu$ and $Hv=E'v$, then
+    \begin{align}
+        \langle u,A_f(H,K)v\rangle & =\Bigl(\int_{\R}f(t)e^{it(E-E')}\,dt\Bigr)
+        \langle u,Kv\rangle.
+        \label{eq:heisenberg_average_elements}
+    \end{align}
+    If $H(s)$, Hermitian, and $K(s)$ are continuous in $s$, so is
+    $A_f(H(s),K(s))$.
+\end{lemma}
+\begin{proof}\leanok
+    The evolution preserves the norm, commutes with multiplication by $M$, and
+    multiplies $\langle u,Kv\rangle$ by $e^{it(E-E')}$; each statement follows by
+    integration. Continuity is dominated convergence with the bound
+    $|f(t)|\sup\|K\|$ near a given $s$.
+\end{proof}
+
+\begin{theorem}[Properties of the generator]
+    \label{thm:spectral_flow_generator}
+    \lean{ManyBody.norm_spectralFlowGenerator_le,
+        ManyBody.isHermitian_spectralFlowGenerator,
+        ManyBody.spectralFlowGenerator_add, ManyBody.spectralFlowGenerator_smul,
+        ManyBody.spectralFlowGenerator_sum,
+        ManyBody.commute_spectralFlowGenerator,
+        ManyBody.continuousOn_spectralFlowGenerator,
+        ManyBody.dotProduct_spectralFlowGenerator_mulVec,
+        ManyBody.commute_filterIntegral_of_commute,
+        ManyBody.continuousOn_filterIntegral}
+    \leanok
+    \uses{def:spectral_flow_generator, def:spectral_cutoff}
+    For Hermitian $H$, the matrix $D(H,K)$ is linear in $K$, Hermitian for
+    Hermitian $K$ and bounded by $\|K\|\int|W|$. Both $D(H,K)$ and
+    $\mathcal F_H(K)$ are continuous in $H$ and $K$, and commute with every
+    matrix commuting with $H$ and $K$. If $Hu=Eu$ and $Hv=E'v$, then
+    $\langle u,D(H,K)v\rangle$ is
+    $(1-\chi(E-E'))\frac{i}{E-E'}\langle u,Kv\rangle$ for $E\ne E'$ and $0$ for
+    $E=E'$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:heisenberg_average, thm:spectral_flow_kernel_decay,
+        thm:spectral_flow_kernel_transform, thm:spectral_kernel_decay}
+    Apply Lemma~\ref{lem:heisenberg_average} to $W$ and $w$,
+    with~(\ref{eq:spectral_flow_transform}).
+\end{proof}
+
+\begin{theorem}[Commutator with the generator]
+    \label{thm:spectral_flow_commutator}
+    \lean{ManyBody.mul_spectralFlowGenerator_sub,
+        ManyBody.spectralFlowGenerator_commutator}
+    \leanok
+    \uses{def:spectral_flow_generator, def:filter_integral}
+    For Hermitian $H$ and every $K$,
+    \begin{align}
+        [H,D(H,K)] & =D(H,[H,K])=i\,(K-\mathcal F_H(K)).
+        \label{eq:spectral_flow_commutator}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_generator, lem:heisenberg_average,
+        thm:filter_integral_multiplier}
+    Between eigenvectors with energies $E\ne E'$ the first expression has the
+    matrix element
+    $(E-E')(1-\chi(E-E'))\frac{i}{E-E'}\langle u,Kv\rangle$, which is that of the
+    last one. For $E=E'$ both vanish, since $\chi(0)=1$. The first equality holds
+    because $H$ commutes with itself.
+\end{proof}
+
+\section{The flow of a spectral patch}
+\label{sec:spectral_flow_patch}
+
+\begin{definition}[Spectral patch]
+    \label{def:spectral_patch}
+    \lean{ManyBody.IsSpectralPatch}
+    \leanok
+    An orthogonal projection $P$ is a \emph{spectral patch of $H$ with separation
+    $\delta$} if $[H,P]=0$ and $|a-b|\ge\delta$ whenever $a$ is an eigenvalue of
+    $H$ with an eigenvector in the range of $P$ and $b$ one with an eigenvector
+    in the kernel of $P$.
+\end{definition}
+
+\begin{theorem}[Ground projections along a gapped path]
+    \label{thm:ground_projection_patch}
+    \lean{ManyBody.groundProjection_mulVec_eq_self_iff,
+        ManyBody.IsGapped.eq_or_le_of_mulVec_eq, ManyBody.isSpectralPatch_groundProjection,
+        ManyBody.abs_sub_le_of_isGapped, ManyBody.norm_groundProjection_sub_le,
+        ManyBody.continuousOn_groundProjection}
+    \leanok
+    \uses{def:spectral_patch, def:hamiltonians_gap}
+    Let $H$ and $H'$ be Hermitian with ground energies $E$ and $E'$ and all other eigenvalues
+    at least $E+\delta$ and $E'+\delta$, $\delta>0$, and let $P$ and $P'$ be the projections
+    onto their ground spaces. Then $P$ is a spectral patch of $H$ with separation $\delta$, and
+    \begin{align}
+        |E-E'|\le\lVert H-H'\rVert,\quad
+        \lVert P-P'\rVert\le\frac{4\lVert H-H'\rVert}{\delta}.\notag
+    \end{align}
+    Hence along a continuous path of Hermitian matrices with a uniform gap above the ground
+    energy the projections onto the ground spaces are continuous.
+\end{theorem}
+\begin{proof}\leanok
+    From $H\ge E$ and $H'\ge H-\lVert H-H'\rVert$ follows $E'\ge E-\lVert H-H'\rVert$, and
+    the first bound follows by symmetry. The gap gives
+    $\lVert(1-P)X\rVert\le\delta^{-1}\lVert(H-E)X\rVert$ for every $X$. For $X=P'$,
+    $(H-E)P'=(H-H'-E+E')P'$, so $\lVert(1-P)P'\rVert\le2\lVert H-H'\rVert/\delta$. The same
+    holds with $H$ and $H'$ exchanged, and $P-P'=P(1-P')-(1-P)P'$.
+\end{proof}
+
+\begin{theorem}[The filtered operator preserves a patch]
+    \label{thm:spectral_cutoff_commute}
+    \lean{ManyBody.commute_filterIntegral}
+    \leanok
+    \uses{def:spectral_patch, def:filter_integral}
+    \cite{Michalakis2013Stability}.
+    If $P$ is a spectral patch of the Hermitian matrix $H$ with separation
+    $\delta$, then $[\mathcal F_H(K),P]=0$ for every $K$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:filter_integral_multiplier}
+    Take an orthonormal basis of common eigenvectors of $H$ and $P$. If $u$ is in
+    the range and $v$ in the kernel of $P$, or conversely, then
+    $\langle u,\mathcal F_H(K)v\rangle=\chi(E-E')\langle u,Kv\rangle=0$, since
+    $|E-E'|\ge\delta$.
+\end{proof}
+
+\begin{theorem}[Derivative of a spectral patch]
+    \label{thm:spectral_patch_derivative}
+    \lean{ManyBody.hasDerivWithinAt_of_isSpectralPatch,
+        ManyBody.hasDerivWithinAt_of_isSpectralPatch_at}
+    \leanok
+    \uses{def:spectral_patch, def:spectral_flow_generator}
+    Let $H(s)$, $0\le s\le1$, be a differentiable path of Hermitian matrices and
+    let $P(s)$ be a continuous family of spectral patches of $H(s)$ with
+    separation $\delta$. Then $P$ is differentiable and
+    \begin{align}
+        P'(s) & =i\,[D(H(s),H'(s)),P(s)].
+        \label{eq:spectral_patch_derivative}
+    \end{align}
+    At a given $s$ the separation is needed only at $s$; at the other points
+    $P(r)$ may be any orthogonal projection commuting with $H(r)$, as long as $P$
+    is continuous at $s$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_cutoff_commute, thm:spectral_flow_commutator,
+        lem:heisenberg_average, thm:spectral_flow_generator}
+    Fix $s$, write $H=H(s)$, $P=P(s)$, $\Delta=P(r)-P$, and for a matrix $X$ let
+    $X_{\mathrm o}=PX(1-P)+(1-P)XP$. Since $\mathcal F_H(X)$ commutes with $P$,
+    $\mathcal F_H(X)_{\mathrm o}=0$, and~(\ref{eq:spectral_flow_commutator}) gives
+    $X_{\mathrm o}=-i\,D(H,[H,X])_{\mathrm o}$. As $[H(r),P(r)]=0$ and $[H,P]=0$,
+    one has $[H,\Delta]=[P(r),H(r)-H]$. Hence
+    \begin{align}
+        \frac{\Delta_{\mathrm o}}{r-s}
+         & =-i\,D\Bigl(H,\Bigl[P(r),\frac{H(r)-H}{r-s}\Bigr]\Bigr)_{\mathrm o}
+        \longrightarrow-i\,D(H,[P,H'(s)])_{\mathrm o}=i\,[D(H,H'(s)),P],\notag
+    \end{align}
+    because $P$ commutes with $H$ and $[P,D]$ has no diagonal blocks. Since $P$
+    and $P(r)$ are projections,
+    $\Delta-\Delta_{\mathrm o}=(1-P)\Delta^2(1-P)-P\Delta^2P$, of norm at most
+    $2\|\Delta\|^2$. As $\Delta\to0$, the difference quotients
+    $\Delta/(r-s)$ and $\Delta_{\mathrm o}/(r-s)$ have the same limit.
+\end{proof}
+
+\begin{theorem}[The spectral flow]
+    \label{thm:spectral_flow}
+    \lean{ManyBody.exists_spectralFlow,
+        ManyBody.eq_mul_mul_conjTranspose_of_spectralFlow,
+        ManyBody.isHermitian_spectralFlowGenerator_path}
+    \leanok
+    \uses{def:spectral_patch, def:spectral_flow_generator}
+    \cite[Proposition~2.4 and Corollary~2.7]{BachmannMichalakisNachtergaeleSims2012}.
+    Let $H(s)$, $0\le s\le1$, be a continuously differentiable path of Hermitian
+    matrices with a continuous family $P(s)$ of spectral patches of separation
+    $\delta$. There are unitary matrices $U(s)$ with $U(0)=1$ and
+    \begin{align}
+        U'(s) & =i\,D(H(s),H'(s))\,U(s),\label{eq:spectral_flow_unitary} \\
+        P(s)  & =U(s)P(0)U(s)^\dagger.\label{eq:spectral_flow_transport}
+    \end{align}
+    Every solution of~(\ref{eq:spectral_flow_unitary}) with $U(0)=1$
+    satisfies~(\ref{eq:spectral_flow_transport}).
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_patch_derivative, thm:spectral_flow_generator}
+    The generator $D(H(s),H'(s))$ is Hermitian and continuous in $s$, so the
+    linear equation~(\ref{eq:spectral_flow_unitary}) has a unitary solution.
+    By~(\ref{eq:spectral_patch_derivative}), $U(s)^\dagger P(s)U(s)$ has
+    derivative zero, and it equals $P(0)$ at $s=0$.
+\end{proof}
+
+\begin{theorem}[Symmetries of the flow]
+    \label{thm:spectral_flow_symmetry}
+    \lean{ManyBody.commute_spectralFlow}
+    \leanok
+    \uses{def:spectral_flow_generator}
+    Let $H(s)$, $0\le s\le1$, be a continuously differentiable path of Hermitian
+    matrices and let $U$ solve~(\ref{eq:spectral_flow_unitary}) with $U(0)=1$. A
+    matrix that commutes with $H(s)$ for every $s$ commutes with $U(s)$ for every
+    $s$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_generator}
+    If $M$ commutes with $H(s)$ for all $s$, it commutes with $H'(s)$, hence with
+    the generator. Then $MU$ and $UM$ solve the same linear equation with the same
+    initial value.
+\end{proof}
+
+\section{The Hamiltonian in the frame of the flow}
+\label{sec:spectral_flow_frame}
+
+\begin{theorem}[Derivative of the transformed Hamiltonian]
+    \label{thm:spectral_flow_frame_derivative}
+    \lean{ManyBody.hasDerivWithinAt_conj_spectralFlow}
+    \leanok
+    \uses{def:spectral_flow_generator, def:filter_integral}
+    Let $H(s)$, $0\le s\le1$, be a differentiable path of Hermitian matrices and
+    let $U$ solve~(\ref{eq:spectral_flow_unitary}). Then
+    \begin{align}
+        \frac{d}{ds}\bigl(U(s)^\dagger H(s)U(s)\bigr)
+         & =U(s)^\dagger\mathcal F_{H(s)}(H'(s))U(s).
+        \label{eq:spectral_flow_frame_derivative}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_commutator, thm:spectral_flow_generator}
+    Since the generator $D=D(H(s),H'(s))$ is Hermitian, the derivative is
+    $U^\dagger(H'+i[H,D])U$, and $i[H,D]=\mathcal F_H(H')-H'$
+    by~(\ref{eq:spectral_flow_commutator}).
+\end{proof}
+
+\begin{theorem}[The Hamiltonian in the frame of the flow]
+    \label{thm:spectral_flow_frame}
+    \lean{ManyBody.conj_spectralFlow_eq_add_sum,
+        ManyBody.commute_integral_conj_filterIntegral,
+        ManyBody.continuousOn_conj_filterIntegral}
+    \leanok
+    \uses{def:spectral_patch, def:spectral_flow_generator, def:filter_integral}
+    Let $H(s)$, $0\le s\le1$, be a path of Hermitian matrices with
+    $H'(s)=\sum_kK_k(s)$, a finite sum of continuous matrix functions, and let
+    $P(s)$ be spectral patches of $H(s)$ with separation $\delta$. Let the unitary
+    matrices $U(s)$ solve~(\ref{eq:spectral_flow_unitary}) with $U(0)=1$ and
+    satisfy~(\ref{eq:spectral_flow_transport}). Put
+    \begin{align}
+        X_k & =\int_0^1U(s)^\dagger\mathcal F_{H(s)}(K_k(s))U(s)\,ds.
+        \label{eq:spectral_flow_frame_term}
+    \end{align}
+    Then $U(1)^\dagger H(1)U(1)=H(0)+\sum_kX_k$, and $[X_k,P(0)]=0$ for every $k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_frame_derivative, thm:spectral_cutoff_commute,
+        thm:filter_integral_basic, lem:heisenberg_average}
+    Integrate~(\ref{eq:spectral_flow_frame_derivative}) over $[0,1]$; the
+    integrand is continuous, and $\mathcal F_H$ is linear. Since
+    $\mathcal F_{H(s)}(K_k(s))$ commutes with $P(s)=U(s)P(0)U(s)^\dagger$, the
+    integrand of~(\ref{eq:spectral_flow_frame_term}) commutes with $P(0)$ for
+    every $s$, and so does the integral.
+\end{proof}
+
+\begin{theorem}[Size of the transformed terms]
+    \label{thm:spectral_flow_frame_bound}
+    \lean{ManyBody.norm_integral_conj_filterIntegral_le,
+        ManyBody.isHermitian_integral_conj_filterIntegral}
+    \leanok
+    \uses{def:filter_integral}
+    Let $H(s)$ be Hermitian and $U(s)$ unitary for $0\le s\le1$, and
+    suppose $\|K(s)\|\le a$ for $0\le s\le1$. Then
+    \begin{align}
+        \Bigl\|\int_0^1U(s)^\dagger\mathcal F_{H(s)}(K(s))U(s)\,ds\Bigr\|
+         & \le a\int_{\mathbb R}|w(t)|\,dt.\notag
+    \end{align}
+    If every $K(s)$ is Hermitian, so is the integral.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:filter_integral_basic}
+    The integrand has the norm of $\mathcal F_{H(s)}(K(s))$, which is at most
+    $\|w\|_1\|K(s)\|$. If $K(s)$ is Hermitian, so is $\mathcal F_{H(s)}(K(s))$, and
+    hence the integrand.
+\end{proof}
