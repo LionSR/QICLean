@@ -137,6 +137,17 @@ theorem le_natAbs_valMinAbs_sub_of_mem_torusStrip {j : Fin d} {w w' : ℕ} {x y 
 
 end
 
+/-- A region of the torus `ℤ_L^d` has at most `(L + 1)^d` sites. -/
+theorem card_finset_torus_le [NeZero L] (S : Finset (Fin d → ZMod L)) :
+    (S.card : ℝ) ≤ ((L : ℝ) + 1) ^ d := by
+  have h1 : (S.card : ℝ) ≤ Fintype.card (Fin d → ZMod L) := by
+    exact_mod_cast Finset.card_le_univ S
+  refine h1.trans ?_
+  rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
+  push_cast
+  gcongr
+  linarith
+
 /-! ### The index theorem -/
 
 /-- **The index theorem.** Fix the dimension of the torus, a function `f` of rapid decay and
@@ -232,14 +243,7 @@ theorem exists_hasRapidDecay_transportedCharge (d : ℕ) {f : ℕ → ℝ} (hf :
   beta_reduce
   rw [ite_eq_right (by omega), zero_add]
   -- the geometry of the strips
-  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := by
-    have h1 : (S.card : ℝ) ≤ Fintype.card (Fin d → ZMod L) := by
-      exact_mod_cast Finset.card_le_univ S
-    refine h1.trans ?_
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, hP]
-    push_cast
-    gcongr
-    linarith
+  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := card_finset_torus_le S
   have hCcard : C * (Fintype.card (Fin d → ZMod L) : ℝ) ≤ |C| * P L := by
     refine (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans ?_
     gcongr
