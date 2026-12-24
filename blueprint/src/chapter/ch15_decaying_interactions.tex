@@ -276,6 +276,64 @@ of $U'=iHU$, $U(0)=1$.
     bounded by Lemma~\ref{lem:stretched_decay_tail}.
 \end{proof}
 
+\begin{theorem}[Localization at all times]
+    \label{thm:decaying_localization_all_times}
+    \lean{ManyBody.norm_heisenbergEvolution_sub_regionExpectation_le,
+        ManyBody.exists_norm_heisenbergEvolution_sub_graphNeighborhood_le}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function, def:dynamics_heisenberg,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $\Phi$ be a Hermitian interaction that does not depend on time, with
+    $\beta_i=\lVert h_i\rVert$, Hamiltonian $H$ and Heisenberg evolution $\tau_t$, and
+    let $b\ge0$. The first bound of Theorem~\ref{thm:decaying_localization} holds for
+    $\tau_t(A)$ at every real $t$, with $|t|$ in place of $t$. For all $K_G$, $k$, $b_1$,
+    $c>0$ and $0<\alpha\le1$ there are $C',v>0$ such that on every finite graph whose
+    spheres have at most $K_G(r+1)^k$ sites, for $F=F_{c,\alpha,k+2}$, $b\le b_1$, $A$
+    supported on $S$, $l\in\N$ and $t\in\R$,
+    \begin{align}
+        \lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\le
+        \lVert A\rVert\,|S|\,C'e^{v|t|-cl^\alpha}.
+        \label{eq:decaying_velocity}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation, thm:stretched_decay_function,
+        lem:stretched_decay_tail}
+    The proof of Theorem~\ref{thm:decaying_localization} applies at every real time.
+    With $C$ the convolution constant, $e^{2bC|t|}-1\le e^{v|t|}$ for
+    $v=2|b_1|C+1$.
+\end{proof}
+
+\begin{theorem}[Locality of the generator of the spectral flow]
+    \label{thm:decaying_generator_locality}
+    \lean{ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasDecayBound,
+        ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound}
+    \leanok
+    \uses{def:spectral_flow_generator, def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $0<\alpha,\beta\le1$, $c,c_0>0$, $C_0\ge0$ and $b_1\in\R$. There are $C',c'>0$,
+    depending on these numbers and on $K_G$ and $k$, such that for every interaction as
+    in Theorem~\ref{thm:decaying_localization_all_times}, every real function $f$ with
+    $|f(t)|\le C_0e^{-c_0|t|^\beta}$, every $A$ supported on $S$ and every $l\in\N$, the
+    average $B=\int f(t)\tau_t(A)\,dt$ satisfies
+    \begin{align}
+        \lVert B-E_{N_l(S)}(B)\rVert\le
+        \lVert A\rVert(|S|+1)\,C'e^{-c'l^{\alpha\beta}}. \notag
+    \end{align}
+    For $\delta>0$ and an integer $p\ge1$, this holds with $\beta=p/(p+1)$ for the
+    generator $D(H,A)$ of the spectral flow and for the filtered operator
+    $\mathcal F_H(A)$, with constants depending also on $p$ and $\delta$. Compare the
+    locality of the generator in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization_all_times, thm:spectral_flow_kernel_decay,
+        thm:spectral_kernel_decay}
+    For $|t|\le cl^\alpha/(2v)$ the bound (\ref{eq:decaying_velocity}) is at most
+    $\lVert A\rVert|S|C'e^{-cl^\alpha/2}$. For larger $|t|$ the integrand has norm at most
+    $2\lVert A\rVert|f(t)|$, and the tail of $f$ is a stretched exponential in
+    $(l^\alpha)^\beta$. The two kernels have the required decay.
+\end{proof}
+
 \section{Cutting an evolution along a region}
 \label{sec:decaying_cut}
 
