@@ -482,6 +482,25 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   operator on Euclidean space (`Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self`). The
   callers now use the public lemma.
 
+## Ninth pass
+
+One development for each idea of the party circuits, the regional entropies and the replica
+metrics. No statement that is kept gained a hypothesis.
+
+- **Births and deaths of sheets.** The birth and the death of Lemma 6.5 were developed twice, for
+  the environment of all sites not owned by \(P_\circ\) and for an arbitrary environment disjoint
+  from \(T\); only the second was used. It now carries the names `Sheet.birthWord`,
+  `Sheet.deathChain`, `Sheet.birthEquivP`, `Sheet.birthEquivP'` and
+  `Sheet.configBirthOp_apply_changeOwner`, and the death is defined by the adjoints of the local
+  operations of the birth, so that `op_deathChain` is the adjoint of `op_birthWord`. The case in
+  which \(T\) stays at \(P_\circ\) is one local operation, by `Sheet.exists_privateBirthWord` and
+  `Sheet.exists_privateDeathChain`, because the canonical map is a contraction supported on sites
+  of \(P_\circ\). Removed: the modules `Sheet/Environment`, `Sheet/EnvironmentBirth` and
+  `Sheet/EnvironmentDeath`; `privateBirthFamily`, `privateBirthWord` and `privateDeathChain` with
+  their lemmas; `deathFamily`, `birthEquivSelf`, `changeOwner_owner_eq_self_iff`,
+  `changeOwner_self_owner_eq_iff`, `mem_sdiff_birthEnv_iff` and
+  `configBirthOp_apply_changeOwner_self`.
+
 ## Kept although unused
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Sheet.EnvironmentDeath
+public import QICLean.Circuit.Party.Sheet.BirthDeath
 public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
 public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
@@ -115,13 +115,13 @@ theorem exists_birthWord_of_environment {E : Finset ι}
   · subst Q
     have hS := S.changeOwner_eq_self hTP
     rw [hS] at herr ⊢
-    obtain ⟨w, hA, hR, hn, hop⟩ := exists_privateBirthWord_of_environment hTP hU σ
+    obtain ⟨w, hA, hR, hn, hop⟩ := exists_privateBirthWord hTP hU σ
     exact ⟨w, hA, hR.mono (by simp), hn.trans_le zero_le_one, hop, herr w hop⟩
-  · let w := environmentBirthWord hTE hTP hU hQP σ
-    have hop := op_environmentBirthWord hTE hTP hU hQP σ
-    exact ⟨w, isAllowed_environmentBirthWord hTE hTP hU hQP σ,
-      usesOnly_environmentBirthWord hTE hTP hU hQP σ,
-      (sourceCount_environmentBirthWord hTE hTP hU hQP σ).le, hop, herr w hop⟩
+  · let w := birthWord hTE hTP hU hQP σ
+    have hop := op_birthWord hTE hTP hU hQP σ
+    exact ⟨w, isAllowed_birthWord hTE hTP hU hQP σ,
+      usesOnly_birthWord hTE hTP hU hQP σ,
+      (sourceCount_birthWord hTE hTP hU hQP σ).le, hop, herr w hop⟩
 
 /-- A death with a prescribed environment is an allowed circuit using only
 the two parties of the death, with at most one pair effect and no pair
@@ -153,14 +153,14 @@ theorem exists_deathChain_of_environment {E : Finset ι}
   · subst Q
     have hS := S.changeOwner_eq_self hTP
     rw [hS] at herr ⊢
-    obtain ⟨M, hA, hR, hG, hn, hop⟩ := exists_privateDeathChain_of_environment hTP hU σ
+    obtain ⟨M, hA, hR, hG, hn, hop⟩ := exists_privateDeathChain hTP hU σ
     exact ⟨M, hA, hR.mono (by simp), hG, hn.trans_le zero_le_one, hop, herr M hop⟩
-  · let M := environmentDeathChain hTE hTP hU hQP σ
-    have hop := op_environmentDeathChain hTE hTP hU hQP σ
-    exact ⟨M, isAllowed_environmentDeathChain hTE hTP hU hQP σ,
-      usesOnly_environmentDeathChain hTE hTP hU hQP σ,
-      forallGate_isRight_environmentDeathChain hTE hTP hU hQP σ,
-      (numGates_environmentDeathChain hTE hTP hU hQP σ).le, hop, herr M hop⟩
+  · let M := deathChain hTE hTP hU hQP σ
+    have hop := op_deathChain hTE hTP hU hQP σ
+    exact ⟨M, isAllowed_deathChain hTE hTP hU hQP σ,
+      usesOnly_deathChain hTE hTP hU hQP σ,
+      forallGate_isRight_deathChain hTE hTP hU hQP σ,
+      (numGates_deathChain hTE hTP hU hQP σ).le, hop, herr M hop⟩
 
 /-- **Lemma `lem:birth` (birth) for given splitting data: the birth is a bounded change
 involving only `P∘` and `Q∘`.** In a sheet `S`, let `T` be a set of sites owned by `P∘`, `E`

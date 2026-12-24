@@ -1199,9 +1199,6 @@ public import QICLean.Circuit.Party.Original.Sequence
 public import QICLean.Circuit.Party.Sheet.BirthDeath
 public import QICLean.Circuit.Party.Sheet.BoundedChanges
 public import QICLean.Circuit.Party.Sheet.Defs
-public import QICLean.Circuit.Party.Sheet.Environment
-public import QICLean.Circuit.Party.Sheet.EnvironmentBirth
-public import QICLean.Circuit.Party.Sheet.EnvironmentDeath
 public import QICLean.Circuit.Party.Sheet.Initialization
 public import QICLean.Circuit.Party.Sheet.Placement
 public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
