@@ -768,7 +768,6 @@ sheets with $X^S$ and $r_S=\Omega_S$ are one instance.
         QuantumCircuit.Party.OriginalCircuit.IsBoundedChange.mono,
         QuantumCircuit.Party.HasBoundedChange, QuantumCircuit.Party.HasSourceBoundedChange,
         QuantumCircuit.Party.HasSourceBoundedChange.hasBoundedChange,
-        QuantumCircuit.Party.HasBoundedChange.mono,
         QuantumCircuit.Party.HasSourceBoundedChange.mono}
     \leanok
     \uses{def:party_original_frame_sequence, def:party_sheet_stack}
@@ -789,8 +788,9 @@ sheets with $X^S$ and $r_S=\Omega_S$ are one instance.
     $\omega_{\mathbf F}(\xi)$ to $\omega_{\mathbf F'}(\xi)$, and a source-bounded change with
     constant $r_s$ if moreover that circuit satisfies the pair-source bound $r_s$
     \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}, \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
-    A source-bounded change is a bounded change, and all three notions persist when $S$ is
-    enlarged and $r$, $K$, $\varepsilon$ and $r_s$ are increased.
+    A source-bounded change is a bounded change; bounded changes of circuits and source-bounded
+    changes of lists persist when $S$ is enlarged and $r$, $K$, $\varepsilon$ and $r_s$ are
+    increased.
 \end{definition}
 
 \begin{theorem}[Bounded changes and circuits without nonprivate gates]
@@ -863,31 +863,22 @@ sheets with $X^S$ and $r_S=\Omega_S$ are one instance.
 \begin{theorem}[Bounded changes of the stack of sheets]
     \label{thm:party_stack_bounded_change}
     \lean{QuantumCircuit.Party.hasSourceBoundedChange_of_perm,
-        QuantumCircuit.Party.hasBoundedChange_of_perm,
         QuantumCircuit.Party.hasSourceBoundedChange_refl,
-        QuantumCircuit.Party.hasBoundedChange_refl,
         QuantumCircuit.Party.HasSourceBoundedChange.perm_left,
-        QuantumCircuit.Party.HasBoundedChange.perm_left,
         QuantumCircuit.Party.HasSourceBoundedChange.perm_right,
-        QuantumCircuit.Party.HasBoundedChange.perm_right,
         QuantumCircuit.Party.isBoundedChange_liftOne,
-        QuantumCircuit.Party.hasBoundedChange_liftOne,
         QuantumCircuit.Party.hasSourceBoundedChange_liftOne,
         QuantumCircuit.Party.isBoundedChange_liftTwo,
-        QuantumCircuit.Party.hasBoundedChange_liftTwo,
         QuantumCircuit.Party.hasSourceBoundedChange_liftTwo,
-        QuantumCircuit.Party.hasBoundedChange_activate,
         QuantumCircuit.Party.hasSourceBoundedChange_activate,
-        QuantumCircuit.Party.hasBoundedChange_perm_liftOne,
         QuantumCircuit.Party.hasSourceBoundedChange_perm_liftOne}
     \leanok
     \uses{def:party_bounded_change, def:party_sheet_stack}
     Fix an idle system $W$ and $\xi\in\mathcal H_W$.
     \begin{enumerate}
         \item If $\mathbf F'$ is a permutation of $\mathbf F$, then $\mathbf F$, $\mathbf F'$ have
-              a source-bounded change, hence a bounded change, for every $S$, $r$, $K$, $r_s$ and
-              $\varepsilon\geq0$; in particular every list has the identity change. A
-              (source-)bounded change from $\mathbf G$ to $\mathbf F'$ is one from every
+              a source-bounded change for every $S$, $r$, $K$, $r_s$ and $\varepsilon\geq0$; in
+              particular every list has the identity change. A source-bounded change from $\mathbf G$ to $\mathbf F'$ is one from every
               permutation $\mathbf F$ of $\mathbf G$, and one from $\mathbf F$ to $\mathbf G$ is one
               from $\mathbf F$ to every permutation $\mathbf F'$ of $\mathbf G$, with the same
               constants.
@@ -895,13 +886,13 @@ sheets with $X^S$ and $r_S=\Omega_S$ are one instance.
               a bounded change of $F$ into $F'$ from $r_F$ to $r_{F'}$, then $L_1(c)$ is a bounded
               change from $\omega_{(\mathbf G,F,\mathbf H)}(\xi)$ to
               $\omega_{(\mathbf G,F',\mathbf H)}(\xi)$ with the same participants, bounds and
-              error, and a source-bounded one with constant $r_s$ if $c$ satisfies the pair-source
+              error; the lists have a source-bounded change with constant $r_s$ if $c$ satisfies the pair-source
               bound $r_s$. The same holds for $L_2(c)$ when $c$ is a bounded change of $F_1,F_2$
               into $F_1',F_2'$ from $r_{F_1}\otimes r_{F_2}$ to $r_{F_1'}\otimes r_{F_2'}$.
         \item Under the norm conditions of the second item, if $\mathbf F$ is a permutation of
               $(\mathbf G,F_1,F_2,\mathbf H)$, for instance with an idle auxiliary sheet $F_2$ moved
               next to the main sheet $F_1$, a bounded change of the two adjacent sheets as in the
-              second item gives a (source-)bounded change from $\mathbf F$ to
+              second item gives a source-bounded change from $\mathbf F$ to
               $(\mathbf G,F_1',F_2',\mathbf H)$; likewise, if $\mathbf F$ is a permutation of
               $(\mathbf G,F,\mathbf H)$, a bounded change of $F$ gives one from $\mathbf F$ to
               $(\mathbf G,F',\mathbf H)$.

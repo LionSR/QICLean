@@ -507,6 +507,12 @@ metrics. No statement that is kept gained a hypothesis.
   overlap of a vector of small cut rank with the encoded Bell pair is Wolf's Lemma 3.1 (new
   `ManyBody.sq_norm_inner_le_cutRank_mul`) instead of two projection arguments. No public
   declaration was removed.
+- **Changes of the sheet stack.** The closure properties were stated for changes with and without
+  a bound on the pair sources. Every change of the schedule has the bound, so only that version
+  stays, with `HasSourceBoundedChange.hasBoundedChange` to forget it. Removed:
+  `HasBoundedChange.mono`, `HasBoundedChange.perm_left`, `HasBoundedChange.perm_right`,
+  `hasBoundedChange_of_perm`, `hasBoundedChange_refl`, `hasBoundedChange_liftOne`,
+  `hasBoundedChange_liftTwo`, `hasBoundedChange_activate`, `hasBoundedChange_perm_liftOne`.
 
 ## Kept although unused
 
