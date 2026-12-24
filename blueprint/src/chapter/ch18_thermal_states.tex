@@ -263,3 +263,414 @@ inverse temperature $\beta$, a real number.
     Theorem~\ref{thm:thermal_area_law} with
     $H_\partial=\sum_{i\in\partial A}h_i$.
 \end{proof}
+
+\section{Perturbation of a thermal state}
+\label{sec:thermal_perturbation}
+
+This section and the next follow Kliesch, Gogolin, Kastoryano, Riera and
+Eisert~\cite{Kliesch2014Locality}.
+
+\begin{definition}[Generalized covariance]
+    \label{def:generalized_covariance}
+    \lean{ManyBody.generalizedCovariance,
+        ManyBody.generalizedCovariance_comm,
+        ManyBody.generalizedCovariance_one,
+        ManyBody.generalizedCovariance_sum_left}
+    \leanok
+    For a positive definite density matrix $\rho$, $\tau\in[0,1]$ and matrices
+    $A$ and $B$,
+    \begin{align}
+        \operatorname{cov}_\rho^\tau(A,B)
+        =\tr\bigl(\rho^\tau A\rho^{1-\tau}B\bigr)-\tr(\rho A)\tr(\rho B).
+        \label{eq:generalized_covariance}
+    \end{align}
+    It is additive in $A$, satisfies
+    $\operatorname{cov}_\rho^\tau(A,B)=\operatorname{cov}_\rho^{1-\tau}(B,A)$,
+    and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$.
+\end{definition}
+
+\begin{lemma}[Covariance through exponentials]
+    \label{lem:generalized_covariance_gibbs}
+    \lean{ManyBody.gibbsState_add_smul_one,
+        ManyBody.posDefPow_gibbsState,
+        ManyBody.generalizedCovariance_gibbsState_eq}
+    \leanok
+    \uses{def:generalized_covariance}
+    Let $H$ be Hermitian, let $c\in\R$, and let $Y=-\beta H+c\,\mathbf 1$. In
+    the thermal state of $H$ at inverse temperature $\beta$,
+    \begin{align}
+        \operatorname{cov}_\rho^\tau(A,B)=
+        \frac{\Tr\bigl(Ae^{(1-\tau)Y}Be^{\tau Y}\bigr)\Tr e^Y
+        -\Tr(Ae^Y)\Tr(Be^Y)}{(\Tr e^Y)^2}.
+        \label{eq:generalized_covariance_gibbs}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The thermal state is $e^Y/\Tr e^Y$ for every $c$, and
+    $\rho^\tau=(\Tr e^Y)^{-\tau}e^{\tau Y}$.
+\end{proof}
+
+\begin{lemma}[Derivative of the exponential along a line]
+    \label{lem:exp_line_derivative}
+    \lean{NormedSpace.exp_sub_exp_eq_integral,
+        NormedSpace.hasDerivAt_exp_add_smul}
+    \leanok
+    In a real Banach algebra,
+    $e^y-e^x=\int_0^1e^{\tau y}(y-x)e^{(1-\tau)x}\,d\tau$, and
+    \begin{align}
+        \frac{d}{ds}e^{x+sw}=\int_0^1e^{\tau(x+sw)}\,w\,e^{(1-\tau)(x+sw)}\,d\tau.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The derivative of $\tau\mapsto e^{\tau y}e^{(1-\tau)x}$ is
+    $e^{\tau y}(y-x)e^{(1-\tau)x}$. For the second formula apply the first to
+    $x+sw$ and $x+tw$, divide by $t-s$, and let $t\to s$; the integral depends
+    continuously on $t$.
+\end{proof}
+
+\begin{theorem}[Perturbation formula]
+    \label{thm:thermal_perturbation_formula}
+    \lean{ManyBody.hasDerivAt_trace_gibbsState_mul,
+        ManyBody.trace_gibbsState_sub_eq_integral_generalizedCovariance}
+    \leanok
+    \uses{def:generalized_covariance}
+    Let $H_0$ and $H$ be Hermitian, and let $\rho_s$ be the thermal state of
+    $H_0+s(H-H_0)$ at inverse temperature $\beta\in\R$. For every matrix
+    $A$~\cite{Kliesch2014Locality},
+    \begin{align}
+        \tr(\rho_0A)-\tr(\rho_1A)
+        =\beta\int_0^1\!\int_0^1
+        \operatorname{cov}_{\rho_s}^\tau(H-H_0,A)\,ds\,d\tau.
+        \label{eq:thermal_perturbation_formula}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:exp_line_derivative, lem:generalized_covariance_gibbs}
+    Put $V=H-H_0$ and $K_s=-\beta(H_0+sV)$. By
+    Lemma~\ref{lem:exp_line_derivative} the derivative of $\Tr(e^{K_s}A)$ is
+    $-\beta\int_0^1\Tr(e^{\tau K_s}Ve^{(1-\tau)K_s}A)\,d\tau$, and that of
+    $\Tr e^{K_s}$ is $-\beta\Tr(Ve^{K_s})$. The quotient rule and
+    Lemma~\ref{lem:generalized_covariance_gibbs} give
+    $\frac{d}{ds}\tr(\rho_sA)=
+    -\beta\int_0^1\operatorname{cov}_{\rho_s}^\tau(V,A)\,d\tau$. Integrate over
+    $s$; the integrand is continuous, so the integrals may be exchanged.
+\end{proof}
+
+\begin{theorem}[Truncation formula]
+    \label{thm:thermal_truncation_formula}
+    \lean{ManyBody.regionMatrix_gibbsState_place,
+        ManyBody.Interaction.trace_truncated_sub_eq_integral}
+    \leanok
+    \uses{def:generalized_covariance, def:sites_crossing_terms}
+    Let $H=\sum_kh_k$ with $h_k$ Hermitian and supported on a set $T_k$ of
+    sites. For a region $R$ let $H_R$ be the sum of the terms with
+    $T_k\subseteq R$, let $H_{\partial R}$ be the sum of the terms crossing the
+    boundary of $R$, and let $\rho_s$ be the thermal state of
+    $H-(1-s)H_{\partial R}$. For every operator $A$ on
+    $R$~\cite{Kliesch2014Locality},
+    \begin{align}
+        \tr(\rho[H_R]A)-\tr(\rho[H]A)
+        =\beta\int_0^1\!\int_0^1
+        \operatorname{cov}_{\rho_s}^\tau(H_{\partial R},A)\,ds\,d\tau.
+        \label{eq:thermal_truncation_formula}
+    \end{align}
+    The marginal on $R$ of the thermal state of $H_R$ on all sites is the
+    thermal state of $H_R$ on $R$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_perturbation_formula}
+    Apply Theorem~\ref{thm:thermal_perturbation_formula} with
+    $H_0=H-H_{\partial R}=H_R+H'$, where $H'$ is the sum of the terms that are
+    not contained in $R$ and do not cross its boundary. These act on the
+    complement of $R$, so the thermal state of $H_0$ is a product and gives $A$
+    the same expectation as the thermal state of $H_R$.
+\end{proof}
+
+\section{Clustering of correlations at high temperature}
+\label{sec:thermal_clustering}
+
+In this section $H=\sum_{k\in K}h_k$ is a finite sum of Hermitian terms with
+$\|h_k\|\le J$, where $h_k$ is supported on a set $T_k$ of sites, and $\rho$ is
+its thermal state at inverse temperature $\beta\in\R$. A set of terms is
+connected if it is connected in the graph joining terms whose supports meet.
+
+\begin{definition}[Distance and growth constant]
+    \label{def:terms_distance_growth}
+    \lean{ManyBody.Connects,
+        ManyBody.connectingDist,
+        ManyBody.termsDist,
+        ManyBody.HasGrowthConstant,
+        ManyBody.hasGrowthConstant_of_degree_le}
+    \leanok
+    \uses{def:hastings_cluster_of_terms, def:sites_crossing_terms}
+    The \emph{distance} $d(R,R')$ of two regions is $0$ if they meet, and
+    otherwise the smallest size of a connected set of terms, one of which meets
+    $R$ and one of which meets $R'$; it is $\infty$ if there is none. The
+    distance of a region $R$ and a set $F$ of terms is
+    $\min_{k\in F}d(R,T_k)$. The supports have \emph{growth constant} at most
+    $\alpha$ if for every term $k$ and every $m$ at most $\alpha^m$ connected
+    sets of $m$ terms contain $k$~\cite{Kliesch2014Locality}. If every support
+    meets at most $\Delta$ others, $\max(1,\Delta^2)$ is a growth constant.
+\end{definition}
+
+\begin{lemma}[Sum over the connecting sets]
+    \label{lem:sum_connecting_sets}
+    \lean{ManyBody.Connects.exists_mem_crossingTerms,
+        ManyBody.sum_connects_pow_le,
+        ManyBody.sum_connected_pow_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let the growth constant be at most $\alpha$, and let $w\ge0$ with
+    $\alpha w<1$. If $R$ and $R'$ are disjoint and $d(R,R')\ge L$, then the sum
+    of $w^{|C|}$ over the connected sets $C$ joining $R$ and $R'$ is at most
+    \begin{align}
+        \min(|\partial R|,|\partial R'|)\,\frac{(\alpha w)^L}{1-\alpha w}.
+        \notag
+    \end{align}
+    The sum of $w^{|C|}$ over all connected sets of at least $L\ge1$ terms is at
+    most $|K|(\alpha w)^L/(1-\alpha w)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A connected set joining $R$ to a region disjoint from it contains a term
+    crossing the boundary of $R$; otherwise every term meeting $R$ would lie in
+    $R$, and so would every term of the set. Hence at most
+    $|\partial R|\alpha^m$ of the sets have $m$ terms, and $m\ge L$. Sum the
+    geometric series.
+\end{proof}
+
+\begin{lemma}[Alternating sums of a function of sets]
+    \label{lem:set_function_parts}
+    \lean{ClusterExpansion.setPart,
+        ClusterExpansion.setPart_eq_sum,
+        ClusterExpansion.sum_admissible_setPart_eq_zero,
+        ClusterExpansion.norm_sum_nonempty_admissible_le,
+        ClusterExpansion.norm_le_exp_sum_largeConnected_sub_one}
+    \leanok
+    \uses{def:hastings_truncated_expansion}
+    Let $g$ be a function on the subsets of $K$ with values in a normed space,
+    and for disjoint $B,C\subseteq K$ put
+    $g_{B,C}=\sum_{D\subseteq C}(-1)^{|D|}g\bigl(K\setminus(B\cup D)\bigr)$. Let
+    the family of large sets be closed under passing to larger sets, and suppose
+    that $g(D)=0$ whenever no cluster of $D$ is large. If
+    $\|g_{B,C}\|\le M w^{|C|}$ for all disjoint $B$ and $C$, then
+    \begin{align}
+        \|g(K)\|\le M\Bigl(\exp\Bigl(\sum_Cw^{|C|}\Bigr)-1\Bigr),
+        \label{eq:set_function_parts}
+    \end{align}
+    where $C$ runs over the large connected sets.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_word_large_clusters}
+    Write $g(S)=\sum_{E\subseteq S}f(E)$. Then $g_{B,C}$ is the sum of $f(E)$
+    over the sets $E$ containing $C$ and disjoint from $B$, and $f(E)=0$ if no
+    cluster of $E$ is large, since the same holds for every subset of $E$. By
+    Lemma~\ref{thm:hastings_word_large_clusters}, the sum of
+    $(-1)^{|U|}g_{B,C}$ over the admissible families $U$ of large connected
+    sets, with $C=\bigcup U$ and $B$ the union of the boundaries, vanishes. The
+    empty family contributes $g(K)$, and the others at most
+    $M\prod_{C\in U}w^{|C|}$ each.
+\end{proof}
+
+\begin{lemma}[Alternating sum of a trace with two factors]
+    \label{lem:trace_two_factor_alternating}
+    \lean{Matrix.norm_trace_sum_powerset_mul_exp_mul_mul_exp_le,
+        ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le}
+    \leanok
+    \uses{lem:set_function_parts}
+    Let $y_k\ge0$ with $\|y_k\|\le c$ for $k\in K$, let $p,q\ge0$ with $p+q=1$,
+    and let $g(S)=\Tr(O_1e^{pY_S}O_2e^{qY_S})$ with $Y_S=\sum_{k\in S}y_k$. For
+    disjoint $B$ and $C$,
+    \begin{align}
+        |g_{B,C}|\le\|O_1\|\,\|O_2\|\,(e^c-1)^{|C|}\,\Tr e^{Y_K}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Expanding both exponentials in the terms of $C$ by Duhamel's formula and
+    using H\"older's inequality for the resulting product bounds the
+    alternating sum by
+    $\|O_1\|\|O_2\|\prod_{k\in C}(e^{\|y_k\|}-1)\Tr e^{Y_S}$ with
+    $S=K\setminus(B\cup C)$. Since $y_k\ge0$, $\Tr e^{Y_S}\le\Tr e^{Y_K}$.
+\end{proof}
+
+\begin{lemma}[Covariance without a connecting cluster]
+    \label{lem:covariance_no_connecting_cluster}
+    \lean{ManyBody.trace_mul_mul_trace_one_of_disjoint,
+        ManyBody.trace_mul_exp_mul_trace_exp_eq_of_disjoint,
+        ManyBody.thermalCovarianceNumerator_eq_zero_of_noLargeCluster}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $A$ and $B$ act on disjoint regions $R$ and $R'$, let $y_k$ act on
+    $T_k$, let $p+q=1$, and let $D$ be a set of terms none of whose clusters
+    joins $R$ and $R'$. With $Y=\sum_{k\in D}y_k$,
+    \begin{align}
+        \Tr\bigl(Ae^{pY}Be^{qY}\bigr)\Tr e^Y=\Tr(Ae^Y)\Tr(Be^Y).
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $Y_1$ be the sum of the terms in the clusters that meet $R$, and $Y_2$
+    the sum of the others. Then $A$ and $Y_1$ act on one region, and $B$ and
+    $Y_2$ on a region disjoint from it. The two groups commute, and the
+    normalized trace of a product over disjoint regions is the product of the
+    normalized traces.
+\end{proof}
+
+\begin{theorem}[Clustering of correlations with modified constants]
+    \label{thm:thermal_clustering}
+    \lean{ClusterExpansion.trace_doubled_eq,
+        ClusterExpansion.norm_thermalCovarianceNumerator_le,
+        ManyBody.clusteringRatio_lt_one_iff,
+        ManyBody.Interaction.norm_generalizedCovariance_le_exp_sub_one,
+        ManyBody.Interaction.norm_generalizedCovariance_le}
+    \leanok
+    \uses{def:generalized_covariance, def:terms_distance_growth}
+    Let the growth constant be at most $\alpha>0$, let $J>0$, and put
+    \begin{align}
+        \beta^*=\frac{\ln(1+1/\alpha)}{4J},\qquad
+        \xi=\bigl|\ln\bigl(\alpha(e^{4|\beta|J}-1)\bigr)\bigr|^{-1}.
+        \label{eq:thermal_clustering_constants}
+    \end{align}
+    Let $0<|\beta|<\beta^*$. Let $A$ and $B$ act on disjoint regions $R$ and
+    $R'$, let $a=\min(|\partial R|,|\partial R'|)$, and let $L\le d(R,R')$. For
+    every $\tau\in[0,1]$,
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le
+        2\|A\|\|B\|\Bigl(\exp\Bigl(\frac{a\,e^{-L/\xi}}{1-e^{-1/\xi}}\Bigr)-1\Bigr).
+        \label{eq:thermal_clustering_exp}
+    \end{align}
+    If moreover $a\,e^{-L/\xi}\le\ln3\,(1-e^{-1/\xi})$, then
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le
+        \frac{4a\,\|A\|\|B\|}{\ln3\,(1-e^{-1/\xi})}\,e^{-L/\xi}.
+        \label{eq:thermal_clustering}
+    \end{align}
+    The constants $\beta^*$ and $\xi$ do not depend on the number of sites. The
+    source~\cite{Kliesch2014Locality} states~(\ref{eq:thermal_clustering}) with
+    $\alpha e^{2|\beta|J}(e^{2|\beta|J}-1)$ in place of
+    $\alpha(e^{4|\beta|J}-1)$; its proof omits the cost of the boundary of a
+    cluster \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:generalized_covariance_gibbs, lem:sum_connecting_sets,
+        lem:set_function_parts, lem:trace_two_factor_alternating,
+        lem:covariance_no_connecting_cluster}
+    Put $y_k=-\beta h_k+|\beta|J\,\mathbf 1$, so that $0\le y_k$ and
+    $\|y_k\|\le2|\beta|J$. By Lemma~\ref{lem:generalized_covariance_gibbs} the
+    covariance is the quotient~(\ref{eq:generalized_covariance_gibbs}) with
+    $Y=\sum_ky_k$. On two copies of the system, with
+    $\hat A=A\otimes\mathbf 1-\mathbf 1\otimes A$ and
+    $\hat y_k=y_k\otimes\mathbf 1+\mathbf 1\otimes y_k$, twice its numerator is
+    $\Tr(\hat Ae^{(1-\tau)\hat Y}\hat Be^{\tau\hat Y})$. Consider this trace as
+    a function of the set of terms, and call a set of terms large if it has a
+    term meeting $R$ and a term meeting $R'$. By
+    Lemma~\ref{lem:covariance_no_connecting_cluster} the function vanishes on
+    sets without a large cluster. Lemma~\ref{lem:trace_two_factor_alternating}
+    with $c=4|\beta|J$ and Lemma~\ref{lem:set_function_parts} bound it, and
+    Lemma~\ref{lem:sum_connecting_sets} bounds the sum over the connecting
+    sets. This is~(\ref{eq:thermal_clustering_exp}). By convexity
+    $e^x-1\le2x/\ln3$ for $0\le x\le\ln3$, which
+    gives~(\ref{eq:thermal_clustering}).
+\end{proof}
+
+\begin{corollary}[Locality of temperature with modified constants]
+    \label{cor:locality_of_temperature}
+    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le,
+        ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $\alpha$, $J$, $\beta$ and $\xi$ be as in
+    Theorem~\ref{thm:thermal_clustering}. Let $S\subseteq R$ be regions, let
+    $1\le L\le d(S,\partial R)$, and let
+    $|\partial S|e^{-L/\xi}\le\ln3\,(1-e^{-1/\xi})$. The marginals on $S$ of
+    the thermal states of $H$ and of the truncated Hamiltonian $H_R$ satisfy
+    \begin{align}
+        \|\rho[H]_S-\rho[H_R]_S\|_1\le
+        \frac{4|\partial S||\partial R|}{\ln3}\,
+        \frac{|\beta|J}{1-e^{-1/\xi}}\,e^{-L/\xi}.
+        \label{eq:locality_of_temperature}
+    \end{align}
+    The source~\cite{Kliesch2014Locality} states this with the constants
+    described in Theorem~\ref{thm:thermal_clustering}
+    \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_truncation_formula, thm:thermal_clustering}
+    Every Hamiltonian $H-(1-s)H_{\partial R}$ with $s\in[0,1]$ is a sum of terms
+    of norm at most $J$ with the same supports. Apply
+    Theorem~\ref{thm:thermal_clustering} to each of the terms
+    of $H_{\partial R}$ in~(\ref{eq:thermal_truncation_formula}), and take the
+    supremum over the operators $A$ on $S$ with $\|A\|\le1$.
+\end{proof}
+
+\section{Approximation by operators in product form}
+\label{sec:thermal_product_form}
+
+\begin{theorem}[Approximation of a thermal state with modified constants]
+    \label{thm:thermal_product_form}
+    \lean{ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le,
+        ManyBody.ClusterExpansion.exists_productForm_smul_truncatedExp_card_index,
+        ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $\|h_k\|\le J$ for the $N$ terms of $H$, let the growth constant be at
+    most $\alpha$, and let $r=\alpha(e^{2|\beta|J}-1)<1$. For every $L\ge1$
+    there is a Hermitian operator $\rho_L$ with
+    \begin{align}
+        \|\rho-\rho_L\|_1\le\exp\Bigl(\frac{N\,r^L}{1-r}\Bigr)-1
+        \label{eq:thermal_product_form}
+    \end{align}
+    of the form
+    \begin{align}
+        \rho_L=\sum_k\Bigl(\prod_xa_x(k)\Bigr)\bigotimes_xb_x(k_x),
+        \notag
+    \end{align}
+    where $a_x(k)$ depends only on the indices $k_{x'}$ at sites $x'$ with
+    $d(x,x')<L$. The index $k_x$ takes at most $(2^{M_x}+1)d_x^2$ values, where
+    $d_x$ is the dimension at $x$ and $M_x$ is the number of terms acting on a
+    site at distance less than $L$ from $x$. The
+    source~\cite{Kliesch2014Locality,Hastings2006Solving} has
+    $\alpha e^{|\beta|J}(e^{|\beta|J}-1)$ in place of $r$, and $d_x^2$ values of
+    the index \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_truncation_inclusion_exclusion,
+        lem:trace_two_factor_alternating, lem:sum_connecting_sets,
+        lem:set_function_parts}
+    Shift the terms by a multiple of the identity so that
+    $y_k=-\beta h_k\ge0$ and $\|y_k\|\le2|\beta|J$; the thermal state does not
+    change. Call a set of terms large if its supports contain two sites at
+    distance at least $L$; a large connected set has at least $L$ terms. Let
+    $\rho_L$ be the truncated operator of
+    Definition~\ref{def:hastings_truncated_expansion} divided by $\Tr e^{-\beta H}$. By
+    Lemma~\ref{thm:hastings_truncation_inclusion_exclusion} the difference is a
+    signed sum over nonempty admissible families of large connected sets.
+    Pair it with an operator of norm at most $1$ and apply
+    Lemma~\ref{lem:trace_two_factor_alternating} with $p=1$, $q=0$ and
+    $O_2=\mathbf 1$, and then Lemma~\ref{lem:sum_connecting_sets}. The product
+    form is that of Hastings: the index at a site is the label of the cluster
+    containing the site together with a matrix unit.
+\end{proof}
