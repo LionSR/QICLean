@@ -17,10 +17,10 @@ import Mathlib.LinearAlgebra.Pi
 /-!
 # Algebraic obstruction for weighted lowering operators
 
-This file formalizes the new finite-dimensional algebraic step in the solution of
-`Notes/OpenProblemsQC/problems/q1_weighted_lowering_arbitrary_drive.tex`.  It does **not**
-formalize relaxed-control compactness, trace-norm differentiation, or the full analytic
-Hamiltonian-independent contractivity statement.
+This file proves the finite-dimensional algebraic step in the contractivity of a weighted lowering
+operator under an arbitrary Hamiltonian drive.  It does **not** formalize relaxed-control
+compactness, trace-norm differentiation, or the full analytic Hamiltonian-independent
+contractivity statement.
 
 The abstract part proves that a nilpotent endomorphism whose kernel is one-dimensional forces
 all nonzero invariant subspaces to contain the same kernel line.  Consequently, it admits no

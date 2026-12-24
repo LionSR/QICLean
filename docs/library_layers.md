@@ -156,7 +156,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Spectral/Perturbation` | perturbation of eigenvalues and spectral clusters |
 | `Spectral/Projection` | spectral projections and cutoffs |
 | `Spectral/Radius` | spectral radius and power decay |
-| `Channel` | 2 top-level modules: the definitions of positive, completely positive and trace-preserving maps and their general properties, and complete positivity on C⋆-matrices |
+| `Channel` | the definitions of positive, completely positive and trace-preserving maps and their general properties, and complete positivity on C⋆-matrices |
 | `Channel/BoundarySDP` | semidefinite constraints on boundary matrices: approximate certificates, rational search, rounding and cost |
 | `Channel/Choi` | Choi and Jamiołkowski matrices, Doeblin minorization, decomposition into completely positive maps, a net of the trace-norm ball |
 | `Channel/ChoiTypeMap` | Choi-type positive maps: positivity, atomicity, indecomposability |
@@ -199,7 +199,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/Twirl` | Weyl twirls |
 | `Channel/Wigner` | Wigner's theorem, rank preservers of the positive cone |
 | `Channel/Wigner/Upstream` | rigidity of maps of projective space that preserve transition probabilities |
-| `Kraus` | 14 top-level modules: words, word spans, transfer maps, blocking, injectivity |
+| `Kraus` | words, word spans, transfer maps, blocking, injectivity |
 | `Kraus/MixedMap` | mixed transfer maps of two families and their gaps |
 | `Kraus/PrimitiveFixedPoint` | fixed points of primitive families |
 | `Kraus/Tactic` | the simplification set of word evaluation |

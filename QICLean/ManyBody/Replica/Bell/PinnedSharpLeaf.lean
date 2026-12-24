@@ -459,11 +459,7 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
             Real.log ((k : ℝ) + 1) := by
   classical
   obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
   have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.mp fun he ↦ by
     simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz

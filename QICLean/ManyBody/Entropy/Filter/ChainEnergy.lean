@@ -33,7 +33,7 @@ energy estimate. Since `K H K⁻¹ φ = E₀ φ` whenever `H Ω = E₀ Ω`, summ
 * `Entropy.abs_re_inner_sub_chain_conj_le_sharp`: the estimate for one term of the Hamiltonian.
 * `Entropy.abs_re_inner_sub_conj_localLift_le_logarithmic`: the supported logarithmic bound.
 * `Entropy.abs_re_inner_sub_chain_conj_le_logarithmic`: its single-splitting chain version.
-* `Entropy.re_inner_sub_le_of_chain`: the excitation energy of a stationary nested product.
+* `Entropy.re_inner_sub_le_of_chain_sharp`: the excitation energy of a stationary nested product.
 * `Entropy.re_inner_sub_le_of_chain_logarithmic`: its logarithmic support-dimension bound.
 * `Entropy.re_inner_sub_le_of_max_logarithmic`: the logarithmic bound for the actual maximizer.
 * `Entropy.re_inner_sub_le_of_max`: the excitation energy of the optimal nested product.
@@ -209,18 +209,19 @@ theorem abs_re_inner_sub_conj_localLift_le_sharp {B S : Finset V}
       gcongr
       exact_mod_cast hM
 
-/-- The sharp count is at most the support dimension: for `a` real and `c₀ ≥ 0`,
-`a² (card (InnerConfig n B S)² c₀) ≤ 4 a² (supportDim n S² c₀)` when every site of `S` has
+/-- The sharp count is at most the support dimension: for `a` real, `c₀ ≥ 0` and `κ ≥ 1`,
+`a² (card (InnerConfig n B S)² c₀) ≤ κ a² (supportDim n S² c₀)` when every site of `S` has
 positive dimension. -/
 private theorem sq_mul_card_innerConfig_sq_mul_le {B S : Finset V} (hn : ∀ v ∈ S, 1 ≤ n v) (a : ℝ)
-    {c₀ : ℝ} (hc₀ : 0 ≤ c₀) :
+    {c₀ κ : ℝ} (hc₀ : 0 ≤ c₀) (hκ : 1 ≤ κ) :
     a ^ 2 * (Fintype.card (ManyBody.InnerConfig n B S) ^ 2 * c₀) ≤
-      4 * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
+      κ * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
   have hdim : (Fintype.card (ManyBody.InnerConfig n B S) : ℝ) ^ 2 ≤ supportDim n S ^ 2 := by
     exact_mod_cast Nat.pow_le_pow_left (ManyBody.card_innerConfig_le hn) 2
   calc _ ≤ a ^ 2 * (supportDim n S ^ 2 * c₀) := by gcongr
-    _ ≤ 4 * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
-      linarith [mul_nonneg (sq_nonneg a) (mul_nonneg (sq_nonneg (supportDim n S : ℝ)) hc₀)]
+    _ ≤ κ * a ^ 2 * (supportDim n S ^ 2 * c₀) := by
+      gcongr
+      exact le_mul_of_one_le_left (sq_nonneg a) hκ
 
 /-- The supported logarithmic conjugation bound, with the actual marginal and filter.
 TNLean one-dimensional note, `part1_arealaw.tex`, lines 711–734 (`rem:sharper`);
@@ -549,43 +550,6 @@ theorem re_inner_sub_le_of_chain_sharp (D : ℕ → Finset V) (hD : ∀ i j : Fi
       (hsupp i) (hherm i) σ₀ (hnorm i) (hsingle i))
   simpa only [Finset.mul_sum] using h
 
-/-- **Excitation energy of a stationary nested product.** Let `K_j` be invertible filters on
-nested regions `D_j`, each commuting with the regional state of the unit vector `φ` and clipped
-relative to it, with weights `a_j ≤ 1/2`. Let `H = ∑_i h_i` with `h_i` Hermitian, supported on
-`S_i`, `‖h_i‖ ≤ c₀`, every `S_i` split by at most one region, and suppose
-`K H K⁻¹ φ = E₀ φ`. Then
-`Re ⟨φ, H φ⟩ - E₀ ≤ ∑_j 4 a_j² ∑_{i crossing D_j} d_i² c₀`, `d_i = ∏_{v ∈ S_i} n_v`.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 407–441,
-`eq:initial-product-energy`. -/
-theorem re_inner_sub_le_of_chain (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
-    (a : Fin m → ℝ) (ha : ∀ j, a j ≤ 1 / 2)
-    (hcl : ∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j))
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    (σ₀ : (∀ v, Fin (n v))) {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
-    {E₀ : ℝ}
-    (heig : toEuclideanLin (liftProd (chainList D K fun _ ↦ True) * (∑ i, h i) *
-      liftProdInv (chainList D K fun _ ↦ True)) φ = (E₀ : ℂ) • φ) :
-    (⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀ ≤
-      ∑ j : Fin m, 4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2
-          * c₀ := by
-  classical
-  refine (re_inner_sub_le_of_chain_sharp D hD K hunit hφ a
-    (fun j ↦ by linarith [ha j]) hcl h S hsupp hherm σ₀ hnorm hsingle heig).trans ?_
-  have hn : ∀ v, 1 ≤ n v := fun v ↦ Nat.one_le_iff_ne_zero.mpr fun h0 ↦ by
-    have hv := σ₀ v
-    rw [h0] at hv
-    exact hv.elim0
-  simp only [Finset.mul_sum]
-  refine Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun i _ ↦ ?_
-  exact sq_mul_card_innerConfig_sq_mul_le (fun v _ ↦ hn v) (a j)
-    ((norm_nonneg (h i)).trans (hnorm i))
-
 /-- The logarithmic excitation-energy bound for a stationary nested product.
 Smallness is required only at actual crossing pairs. TNLean one-dimensional note,
 `part1_arealaw.tex`, lines 711–734 (`rem:sharper`); area-law manuscript,
@@ -664,47 +628,9 @@ private theorem normalized_chain_data_of_max (D : ℕ → Finset V)
     fun j ↦ clipped_smul hc (forall_clipped_of_max D hD f a hf ha hcard K hK Ω σ₀ hmax hψ j),
     hinv⟩
 
-/-- **Excitation energy of the optimal nested product.** Let feasible filters `K_j` on nested
-regions `D_j`, with floors `f_j > 0`, `card · f_j < 1` and weights `0 < a_j ≤ 1/2`, maximize
-`‖L_{m-1} ⋯ L_0 Ω‖`, where `Ω ≠ 0` satisfies `H Ω = E₀ Ω` for `H = ∑_i h_i` with `h_i`
-Hermitian, supported on `S_i`, `‖h_i‖ ≤ c₀`, and every `S_i` split by at most one region. Then
-the normalized output `φ = K Ω / ‖K Ω‖` satisfies
-`Re ⟨φ, H φ⟩ - E₀ ≤ ∑_j 4 a_j² ∑_{i crossing D_j} d_i² c₀`.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 342–441,
-`eq:initial-product-energy`. -/
-theorem re_inner_sub_le_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
-    {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
-    (⟪((‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖⁻¹ : ℝ) : ℂ) •
-        toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω,
-      toEuclideanLin (∑ i, h i)
-        (((‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖⁻¹ : ℝ) : ℂ) •
-          toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω)⟫_ℂ).re - E₀ ≤
-      ∑ j : Fin m, 4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2
-          * c₀ := by
-  obtain ⟨hunit, hφ, hcl, hinv⟩ :=
-    normalized_chain_data_of_max D hD f a hf ha hcard K hK hΩ σ₀ hmax
-  exact re_inner_sub_le_of_chain D hD K hunit hφ a ha2 hcl
-    h S hsupp hherm σ₀ hnorm hsingle (toEuclideanLin_conj_apply_eq heig hinv _)
-
 /-- A positive-floor norm-maximizing family obeys the inside-support energy estimate
 for the full range `0 < a_j ≤ 1`. This applies the sharp stationary-chain theorem to
-the existing clipping conclusion, without changing the compatibility theorem above.
+the clipping of a maximizing family.
 Compare OpenAI's `EnergyOptimizer.lean`, lines 29–60, at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`; this estimate is independently written
 using QICLean's positive-floor feasible sets. -/
@@ -738,6 +664,51 @@ theorem re_inner_sub_le_of_max_sharp (D : ℕ → Finset V) (hD : ∀ i j : Fin 
     normalized_chain_data_of_max D hD f a hf ha hcard K hK hΩ σ₀ hmax
   exact re_inner_sub_le_of_chain_sharp D hD K hunit hφ a ha1 hcl
     h S hsupp hherm σ₀ hnorm hsingle (toEuclideanLin_conj_apply_eq heig hinv _)
+
+/-- **Excitation energy of the optimal nested product.** Let feasible filters `K_j` on nested
+regions `D_j`, with floors `f_j > 0`, `card · f_j < 1` and weights `0 < a_j ≤ 1`, maximize
+`‖L_{m-1} ⋯ L_0 Ω‖`, where `Ω ≠ 0` satisfies `H Ω = E₀ Ω` for `H = ∑_i h_i` with `h_i`
+Hermitian, supported on `S_i`, `‖h_i‖ ≤ c₀`, and every `S_i` split by at most one region. Then
+for every `κ ≥ 1` the normalized output `φ = K Ω / ‖K Ω‖` satisfies
+`Re ⟨φ, H φ⟩ - E₀ ≤ ∑_j κ a_j² ∑_{i crossing D_j} d_i² c₀`, `d_i = ∏_{v ∈ S_i} n_v`.
+The manuscript has `κ = 4` and `a_j ≤ 1/2`.
+Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 342–441,
+`eq:initial-product-energy`. -/
+theorem re_inner_sub_le_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
+    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
+    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
+    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
+    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
+    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
+    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
+      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
+      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
+        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
+    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
+        (hherm : ∀ i, (h i).IsHermitian)
+    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
+    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
+    {κ : ℝ} (hκ : 1 ≤ κ) {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
+    (⟪((‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖⁻¹ : ℝ) : ℂ) •
+        toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω,
+      toEuclideanLin (∑ i, h i)
+        (((‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖⁻¹ : ℝ) : ℂ) •
+          toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω)⟫_ℂ).re - E₀ ≤
+      ∑ j : Fin m, κ * a j ^ 2 *
+        ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀ := by
+  refine (re_inner_sub_le_of_max_sharp D hD f a hf ha ha1 hcard K hK hΩ σ₀ hmax
+    h S hsupp hherm hnorm hsingle heig).trans ?_
+  have hn : ∀ v, 1 ≤ n v := fun v ↦ Nat.one_le_iff_ne_zero.mpr fun h0 ↦ by
+    have hv := σ₀ v
+    rw [h0] at hv
+    exact hv.elim0
+  simp only [Finset.mul_sum]
+  exact Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun i _ ↦
+    sq_mul_card_innerConfig_sq_mul_le (fun v _ ↦ hn v) (a j)
+      ((norm_nonneg (h i)).trans (hnorm i)) hκ
 
 /-- The same positive-floor maximizer has a two-sided sharp energy bound.
 Apply the one-sided bound to the terms `h_i` and `-h_i`; feasibility and maximality
