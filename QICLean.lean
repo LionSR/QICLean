@@ -1658,6 +1658,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
