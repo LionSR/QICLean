@@ -467,10 +467,7 @@ theorem compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
       traceNorm_add_le _ _
     _ = traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
         traceNorm (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-      rw [show -(compressedBoundaryLM Z A - compressedBoundaryLM Q A) =
-        (-1 : ℂ) • (compressedBoundaryLM Z A - compressedBoundaryLM Q A) by module,
-        traceNorm_smul]
-      norm_num
+      rw [traceNorm_neg]
     _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) :=
       add_le_add hresidual hperturb
@@ -526,8 +523,7 @@ theorem compressedBoundaryResidual_traceNorm_le_of_boundary_center_approximation
         traceNorm (-(X - Q)) := traceNorm_add_le _ _
     _ = traceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
         traceNorm (X - Q) := by
-      rw [show -(X - Q) = (-1 : ℂ) • (X - Q) by module, traceNorm_smul]
-      norm_num
+      rw [traceNorm_neg]
     _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
       add_le_add hresidual hcenter
 

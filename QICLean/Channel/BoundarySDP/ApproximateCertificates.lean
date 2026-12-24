@@ -491,29 +491,17 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
   have hAA' : traceNorm (A - A') ≤ (n : ℝ) ^ 2 * θA := by
     simpa only [Fintype.card_fin] using
       traceNorm_le_card_sq_mul_of_entry_norm_le (A - A') hAclose
-  have hA'A : traceNorm (A' - A) ≤ (n : ℝ) ^ 2 * θA := by
-    have heq : A' - A = (-1 : ℂ) • (A - A') := by module
-    rw [heq, traceNorm_smul]
-    norm_num
-    exact hAA'
+  have hA'A : traceNorm (A' - A) ≤ (n : ℝ) ^ 2 * θA := traceNorm_sub_comm A' A ▸ hAA'
   have hPP' : traceNorm (P - P') ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θb :=
     traceNorm_le_card_sq_mul_of_entry_norm_le (P - P') hPclose
   have hP'P : traceNorm (P' - P) ≤
-      (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
-    have heq : P' - P = (-1 : ℂ) • (P - P') := by module
-    rw [heq, traceNorm_smul]
-    norm_num
-    simpa only [Fintype.card_prod, Nat.cast_mul] using hPP'
+      (Fintype.card (s × b) : ℝ) ^ 2 * θb := traceNorm_sub_comm P' P ▸ hPP'
   have hNN' : traceNorm (N - N') ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θb :=
     traceNorm_le_card_sq_mul_of_entry_norm_le (N - N') hNclose
   have hN'N : traceNorm (N' - N) ≤
-      (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
-    have heq : N' - N = (-1 : ℂ) • (N - N') := by module
-    rw [heq, traceNorm_smul]
-    norm_num
-    simpa only [Fintype.card_prod, Nat.cast_mul] using hNN'
+      (Fintype.card (s × b) : ℝ) ^ 2 * θb := traceNorm_sub_comm N' N ▸ hNN'
   have hmap := (compressedBoundaryLM_distance_le Z hZ A A').trans hA'A
   have hresidualIdentity :
       (compressedBoundaryLM Z A' - X) - (P' - N') =
@@ -539,24 +527,19 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
       _ ≤ (traceNorm
               (((compressedBoundaryLM Z A - X) - (P - N)) +
                 (compressedBoundaryLM Z A' - compressedBoundaryLM Z A)) +
-              traceNorm (-(P' - P))) + traceNorm (N' - N) := by
+              traceNorm (P' - P)) + traceNorm (N' - N) := by
         gcongr
-        simpa only [sub_eq_add_neg] using traceNorm_add_le
+        simpa only [sub_eq_add_neg, traceNorm_neg] using traceNorm_add_le
           (((compressedBoundaryLM Z A - X) - (P - N)) +
             (compressedBoundaryLM Z A' - compressedBoundaryLM Z A)) (-(P' - P))
       _ ≤ ((traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
               traceNorm
                 (compressedBoundaryLM Z A' - compressedBoundaryLM Z A)) +
-              traceNorm (-(P' - P))) + traceNorm (N' - N) := by
+              traceNorm (P' - P)) + traceNorm (N' - N) := by
         gcongr
         exact traceNorm_add_le _ _
       _ ≤ δ + (n : ℝ) ^ 2 * θA +
           2 * (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
-        rw [show -(P' - P) = (-1 : ℂ) • (P' - P) by module,
-          traceNorm_smul]
-        norm_num
-        rw [Fintype.card_prod] at hP'P hN'N
-        push_cast at hP'P hN'N
         linarith [h.hresidual, hmap, hP'P, hN'N]
   have henergy :=
     (compressedDensity_trace_energy_perturbation A A' K ((n : ℝ) ^ 2 * θA) hA'A).2
