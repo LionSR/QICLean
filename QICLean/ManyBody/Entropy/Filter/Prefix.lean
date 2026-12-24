@@ -269,9 +269,9 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
     (hΔ : 0 < Δ)
     (hgap : (H - (E₀ : ℂ) • 1 -
       (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    (henergy : ∀ K : (i : Fin (k + 1)) →
+    (henergy : ∀ (_ : ∀ v, Fin (n v)) (K : (i : Fin (k + 1)) →
         Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-            (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
+            (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ),
       (∀ j : Fin (k + 1), IsFeasibleFilter (f j) (a j) (K j)) →
       (∀ K' : (i : Fin (k + 1)) →
           Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
@@ -301,7 +301,7 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
   have hφ : ‖(((‖ψ‖⁻¹ : ℝ)) : ℂ) • ψ‖ = 1 := by
     rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hψ)]
-  have hen := henergy K hK hmax
+  have hen := henergy σ₀ K hK hmax
   have hov2 := sq_norm_inner_ge_of_gap hΔ hgap hφ hen
   have hov : √(1 - E / Δ) ≤ ‖⟪Ω, (((‖ψ‖⁻¹ : ℝ)) : ℂ) • ψ⟫_ℂ‖ := by
     calc √(1 - E / Δ) ≤ √(‖⟪Ω, (((‖ψ‖⁻¹ : ℝ)) : ℂ) • ψ⟫_ℂ‖ ^ 2) := Real.sqrt_le_sqrt hov2
@@ -345,11 +345,8 @@ theorem sqrt_mul_chainOptimum_succ_le_quadratic (D : ℕ → Finset V) (hD : ∀
     √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤ x * chainOptimum D f a k Ω := by
   refine sqrt_mul_chainOptimum_succ_le_of_max_energy D f a hf (fun j ↦ (ha j).le)
     hcard hΩ hΔ hgap ?_ hx
-  intro K hK hmax
+  intro σ₀ K hK hmax
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 :=
-    fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
   have hsingle' : ∀ i, ∀ j ∈ splitIndices (S i) D (k + 1),
       ∀ j' ∈ splitIndices (S i) D (k + 1), j = j' :=
     fun i j hj j' hj' ↦
@@ -441,11 +438,8 @@ theorem sqrt_mul_chainOptimum_succ_le_logarithmic (D : ℕ → Finset V)
     √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤ x * chainOptimum D f a k Ω := by
   refine sqrt_mul_chainOptimum_succ_le_of_max_energy D f a hf (fun j ↦ (ha j).le)
     hcard hΩ hΔ hgap ?_ hx
-  intro K hK hmax
+  intro σ₀ K hK hmax
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 := by
-    exact fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
   have hsingle' : ∀ i, ∀ j ∈ splitIndices (S i) D (k + 1), ∀ j' ∈ splitIndices (S i) D (k + 1),
       j = j' := fun i j hj j' hj' ↦
     Fin.ext (hsingle i j j' (mem_splitIndices.mp hj) (mem_splitIndices.mp hj'))

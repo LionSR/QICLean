@@ -1,0 +1,456 @@
+\chapter{The quasi-local spectral flow and the stability of the gap}
+\label{ch:quasilocal_flow}
+
+For interactions on a finite graph the spectral flow of
+Chapter~\ref{chap:spectral_flow} is quasi-local, with constants that do not depend on
+the number of sites. This chapter proves the theorem of Bachmann, Michalakis,
+Nachtergaele and Sims~\cite{BachmannMichalakisNachtergaeleSims2012} for interactions of
+bounded range, and then the stability theorem of Michalakis and
+Zwolak~\cite{Michalakis2013Stability}: the gap of a frustration-free Hamiltonian with
+local topological quantum order and local gaps persists under small perturbations whose
+range has a stretched-exponential tail.
+
+The site spaces are arbitrary finite-dimensional spaces, and no constant depends on their
+dimension. $\mathcal G$ is a finite graph with sites $V$, $N_l(S)$ is the neighbourhood of
+radius $l$ of $S\subseteq V$, $b_u(r)$ is the ball of radius $r$ about $u$, and $E_S$ is
+the region expectation onto $S$. For an integer $p\ge1$ and $\delta>0$, $D(H,K)$ is the
+generator of Definition~\ref{def:spectral_flow_generator} and $\mathcal F_H(K)$ the
+filtered operator of Definition~\ref{def:filter_integral}.
+
+\section{Locality of the generator}
+\label{sec:quasilocal_flow_generator}
+
+\begin{lemma}[Averages of functions with a light cone]
+    \label{lem:kernel_locality}
+    \lean{SpectralFilter.exists_norm_map_integral_smul_le}
+    \leanok
+    Let $0<\alpha\le1$, $C_0\ge0$ and $c_0,v>0$. There are $C,c>0$ with the following
+    property. Let $\lvert k(t)\rvert\le C_0e^{-c_0\lvert t\rvert^\alpha}$ on $\R$, let $f$ be a
+    function from $\R$ to a Banach space with $kf$ integrable, let $L$ be a bounded linear
+    map to a Banach space, and let $K,m\ge0$. If $\lVert Lf(t)\rVert\le a$ and
+    $\lVert Lf(t)\rVert\le Ke^{v\lvert t\rvert-m}$ for all $t$, then
+    \begin{align}
+        \Bigl\lVert L\int_\R k(t)f(t)\,dt\Bigr\rVert & \le(K+a)\,Ce^{-cm^\alpha}.\notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    For $\lvert t\rvert\le m/(2v)$ the second bound is at most $Ke^{-m/2}$, and
+    $m/2\ge cm^\alpha-\tfrac12$ for $c\le\tfrac12$. For larger $\lvert t\rvert$ use the first
+    bound and half of the exponent of the kernel, which is at least
+    $\tfrac{c_0}2(m/2v)^\alpha$. The other half is integrable.
+\end{proof}
+
+\begin{theorem}[Locality of the generator]
+    \label{thm:quasilocal_generator}
+    \lean{ManyBody.exists_norm_spectralFlowGenerator_sub_regionExpectation_le,
+        ManyBody.exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le}
+    \leanok
+    \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    There are $C,c>0$, depending on $p$, $\delta$ and the constants
+    $R,v_R,b_0,\mathcal K,k$ only, such that for every uniformly local interaction with these
+    constants, Hermitian terms and Hamiltonian $H$, every $S\subseteq V$ with
+    $\lvert S\rvert\le v_R$, every $A$ supported on $S$ and every $l\in\N$,
+    \begin{align}
+        \lVert D(H,A)-E_{N_l(S)}(D(H,A))\rVert & \le\lVert A\rVert\,Ce^{-cl^{p/(p+1)}}.\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:kernel_locality, thm:spectral_flow_kernel_decay}
+    The Lieb--Robinson bound on graph neighbourhoods has the form
+    $\lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\le B\lVert A\rVert e^{v\lvert t\rvert-l/2}$. Apply
+    Lemma~\ref{lem:kernel_locality} to $f(t)=\tau_t(A)$, $L=1-E_{N_l(S)}$ and the kernel of
+    the flow, which decays as a stretched exponential with exponent $p/(p+1)$.
+\end{proof}
+
+\section{Quasi-local operators as interactions}
+\label{sec:quasilocal_flow_shells}
+
+\begin{definition}[Shells of an operator about a region]
+    \label{def:region_shell}
+    \lean{ManyBody.regionShell}
+    \leanok
+    \uses{def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    The shells of an operator $A$ about $S\subseteq V$ are
+    $\sigma_0(A)=E_{S}(A)$ and $\sigma_{l+1}(A)=E_{N_{l+1}(S)}(A)-E_{N_l(S)}(A)$.
+\end{definition}
+
+\begin{lemma}[Sum and size of the shells]
+    \label{lem:region_shell}
+    \lean{ManyBody.regionShell_mem_supportedOperators, ManyBody.sum_regionShell,
+        ManyBody.graphNeighborhood_eq_of_card_le,
+        ManyBody.regionExpectation_graphNeighborhood_eq_self,
+        ManyBody.isHermitian_regionShell, ManyBody.continuous_regionShell,
+        ManyBody.norm_regionShell_le, ManyBody.commute_regionShell}
+    \leanok
+    \uses{def:region_shell}
+    The shell $\sigma_l(A)$ is supported on $N_l(S)$, is Hermitian if $A$ is, commutes with every
+    product of on-site unitaries that commutes with $A$, and depends continuously on $A$. Let $c>0$ and $0<\alpha\le1$. If
+    $\lVert A-E_{N_l(S)}(A)\rVert\le Ke^{-cl^\alpha}$ for all $l$, then
+    $\sum_{l\le\lvert V\rvert}\sigma_l(A)=A$, and if also $\lVert A\rVert\le a$, then
+    $\lVert\sigma_l(A)\rVert\le(a+2Ke^c)e^{-cl^\alpha}$.
+\end{lemma}
+\begin{proof}\leanok
+    The region expectation is covariant under products of on-site unitaries, which gives the
+    commutation. The sum telescopes to $E_{N_l(S)}(A)$ with $l=\lvert V\rvert$. A shortest path has fewer
+    than $\lvert V\rvert$ edges, so $N_l(S)$ is the same set for all $l\ge\lvert V\rvert$, and
+    the hypothesis for $l\to\infty$ gives $A=E_{N_l(S)}(A)$. The bound follows from
+    $l^\alpha\le(l-1)^\alpha+1$ for $l\ge1$.
+\end{proof}
+
+\begin{theorem}[The generator as an interaction]
+    \label{thm:flow_interaction}
+    \lean{ManyBody.exists_interaction_spectralFlowGenerator}
+    \leanok
+    \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local}
+    There are $C,c>0$, depending on $p$, $\delta$, $R,v_R,b_0,\mathcal K,k$ only, with the
+    following property. Let $\Phi(s)$ be uniformly local interactions with these constants
+    and $\Psi(s)$ interactions with the same supports $T_i$, both with Hermitian terms that
+    are continuous in $s$. Then $D(H_{\Phi(s)},H_{\Psi(s)})$ is the Hamiltonian of an
+    interaction with Hermitian terms $\Omega_{i,l}(s)$ on $N_l(T_i)$, $l\le\lvert V\rvert$,
+    that are continuous in $s$ and satisfy
+    \begin{align}
+        \lVert\Omega_{i,l}(s)\rVert & \le\lVert\Psi_i(s)\rVert\,Ce^{-cl^{p/(p+1)}}.\notag
+    \end{align}
+    A product of on-site unitaries that commutes with all $\Phi_i(s)$ and $\Psi_i(s)$ commutes with
+    all $\Omega_{i,l}(s)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:quasilocal_generator, lem:region_shell, thm:spectral_flow_generator}
+    The generator is linear in its second argument, so it is the sum of the operators
+    $D(H_{\Phi(s)},\Psi_i(s))$. Let $\Omega_{i,l}(s)$ be the shells of this operator about
+    $T_i$, and apply Theorem~\ref{thm:quasilocal_generator} and
+    Lemma~\ref{lem:region_shell}.
+\end{proof}
+
+\section{The quasi-local spectral flow}
+\label{sec:quasilocal_flow_theorem}
+
+In this section $\delta>0$, $R,v_R,k\in\N$ and $b_0,b_1,\mathcal K\in\R$ are fixed, and
+$\Phi(s)$, $0\le s\le1$, are uniformly local interactions with the constants
+$R,v_R,b_0,\mathcal K,k$ and Hermitian, continuously differentiable terms. There are numbers
+$\beta_i$ with $\lVert\Phi_i'(s)\rVert\le\beta_i$ for all $s$ and
+$\sum_{i:x\in T_i}\beta_i\le b_1$ for every site $x$. The Hamiltonian of $\Phi(s)$ is $H(s)$, and
+$P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\delta$.
+
+\begin{theorem}[The interaction that generates the flow]
+    \label{thm:spectral_flow_interaction}
+    \lean{ManyBody.exists_interaction_spectralFlow}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:spectral_patch, def:decay_bound,
+        def:stretched_decay_function, def:dynamics_graph_neighborhood}
+    \cite{BachmannMichalakisNachtergaeleSims2012}.
+    There are $b\ge0$, $c>0$ and $0<\alpha\le1$, depending on
+    $\delta,R,v_R,b_0,b_1,\mathcal K,k$ only, unitaries $U(s)$, and an interaction with Hermitian
+    terms $\Omega_{i,l}(s)$ on $N_l(T_i)$, $l\le\lvert V\rvert$, continuous in $s$, such that
+    \begin{align}
+        U(0)=1,\quad U'(s)=i\Bigl(\sum_{i,l}\Omega_{i,l}(s)\Bigr)U(s),\quad
+        P(s)=U(s)P(0)U(s)^\dagger.\notag
+    \end{align}
+    The norms $\lVert\Omega_{i,l}(s)\rVert$ are bounded by numbers $\beta'_{i,l}$, independent
+    of $s$, with the $F_{c,\alpha,k+2}$-decay bound $b$. A matrix that commutes with $H(s)$ for all
+    $s$ commutes with $U(s)$ for all $s$. A product of on-site unitaries that commutes with all
+    $\Phi_i(s)$ commutes with all $\Omega_{i,l}(s)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow, thm:spectral_flow_symmetry, thm:flow_interaction,
+        thm:decay_bound_neighborhoods}
+    Let $U$ be the spectral flow of Theorem~\ref{thm:spectral_flow} with $p=1$. By
+    Theorem~\ref{thm:flow_interaction} its generator is the Hamiltonian of an interaction
+    whose terms on $N_l(T_i)$ have norm at most $\beta'_{i,l}=\beta_iCe^{-cl^{1/2}}$, and
+    Theorem~\ref{thm:decay_bound_neighborhoods} gives a decay bound proportional to
+    $\lvert b_1\rvert$. A matrix that commutes with $\Phi_i(s)$ for all $s$ commutes with the
+    derivative $\Phi_i'(s)$. The remaining claims are Theorems~\ref{thm:spectral_flow_symmetry}
+    and~\ref{thm:flow_interaction}.
+\end{proof}
+
+\begin{theorem}[Quasi-local spectral flow]
+    \label{thm:quasilocal_spectral_flow}
+    \lean{ManyBody.exists_quasilocal_spectralFlow}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:spectral_patch,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    \cite{BachmannMichalakisNachtergaeleSims2012}.
+    There are $C,c>0$ and $0<\alpha\le1$, depending on
+    $\delta,R,v_R,b_0,b_1,\mathcal K,k$ only, and unitaries $U(s)$ with $U(0)=1$ and
+    \begin{align}
+        P(s) & =U(s)P(0)U(s)^\dagger,\notag \\
+        \lVert U(s)^\dagger AU(s)-E_{N_l(S)}(U(s)^\dagger AU(s))\rVert
+             & \le\lVert A\rVert\,\lvert S\rvert\,Ce^{-cl^\alpha}
+        \label{eq:quasilocal_flow}
+    \end{align}
+    for every $S\subseteq V$, every $A$ supported on $S$ and every $l\in\N$. A matrix that
+    commutes with $H(s)$ for all $s$ commutes with $U(s)$ for all $s$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_interaction, thm:decaying_localization}
+    Apply Theorem~\ref{thm:decaying_localization} to the interaction of
+    Theorem~\ref{thm:spectral_flow_interaction}.
+\end{proof}
+
+\begin{theorem}[The spectral flow on a ring, cut at the ends of an arc]
+    \label{thm:cut_spectral_flow_ring}
+    \lean{ManyBody.exists_cut_spectralFlow_cycleGraph}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:spectral_patch, def:sites_region_expectation,
+        def:dynamics_graph_ball}
+    Let $\mathcal G$ be the cycle with $N$ sites, $\mathcal K=2$ and $k=0$. There are $C,c>0$ and
+    $0<\alpha\le1$, depending on $\delta,R,v_R,b_0,b_1$ only, and unitaries $U(s)$ with all the
+    properties of Theorem~\ref{thm:quasilocal_spectral_flow} and the following one. Let $I$ be
+    the arc from $a$ to $a'$ or its complement, $a+1+2l\le a'$ and $a'+1+2l\le a+N$. There are
+    unitaries $U_I(s)$, $U_{I^c}(s)$, $K_1(s)$, $K_2(s)$, supported on $I$, $I^c$, $b_a(l)$ and
+    $b_{a'}(l)$, with
+    \begin{align}
+        \lVert U(s)-U_I(s)U_{I^c}(s)K_1(s)K_2(s)\rVert & \le Ce^{-cl^\alpha}\notag
+    \end{align}
+    for $0\le s\le1$. The product $U_0=U_I(s)U_{I^c}(s)$ satisfies~(\ref{eq:quasilocal_flow}) with
+    $U_0AU_0^\dagger$ in place of $U(s)^\dagger AU(s)$. A product of on-site unitaries that
+    commutes with all $\Phi_i(s)$ commutes with these four unitaries.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_interaction, thm:decaying_localization, thm:cut_factorization_ring,
+        thm:cut_conjugation_locality}
+    Apply Theorems~\ref{thm:decaying_localization}, \ref{thm:cut_factorization_ring}
+    and~\ref{thm:cut_conjugation_locality} to the interaction of Theorem~\ref{thm:spectral_flow_interaction}.
+\end{proof}
+
+\section{Quasi-local operators about balls}
+\label{sec:quasilocal_flow_balls}
+
+\begin{definition}[Collected shells]
+    \label{def:ball_shell}
+    \lean{ManyBody.ballShell}
+    \leanok
+    \uses{def:region_shell}
+    Let $Y_0,Y_1,\dots$ be operators and $u\in V$. The collected shell of radius $q$ is
+    $Z_u(q)=\sum_{r+l=q}\sigma_l^{(r)}(Y_r)$, where $\sigma_l^{(r)}$ are the shells about
+    $b_u(r)$.
+\end{definition}
+
+\begin{lemma}[Properties of the collected shells]
+    \label{lem:ball_shell}
+    \lean{ManyBody.graphNeighborhood_graphBall_subset,
+        ManyBody.ballShell_mem_supportedOperators, ManyBody.isHermitian_ballShell,
+        ManyBody.continuousOn_ballShell, ManyBody.sum_ballShell, ManyBody.norm_ballShell_le,
+        ManyBody.exists_norm_ballShell_le}
+    \leanok
+    \uses{def:ball_shell}
+    The operator $Z_u(q)$ is supported on $b_u(q)$, is Hermitian if all $Y_r$ are, and is
+    continuous in a parameter if all $Y_r$ are. Let $Y_r=0$ for $r\ge N$.
+    \begin{enumerate}
+        \item If $\lVert Y_r-E_{N_l(b_u(r))}(Y_r)\rVert\le K_re^{-cl^\alpha}$ with
+              $c,\alpha>0$, then
+              $\sum_{q<N+\lvert V\rvert}Z_u(q)=\sum_{r<N}Y_r$.
+        \item Let $0<\alpha'\le\alpha\le1$, $c_f,c>0$, $a,K\ge0$ and $n\in\N$. There are
+              $C,c'>0$ such that, for every $f\ge0$ with
+              $f(r)\le C_fe^{-c_fr^\alpha}$ and every $J\ge0$, the bounds
+              $\lVert Y_r\rVert\le Jf(r)a$ and
+              $\lVert Y_r-E_{N_l(b_u(r))}(Y_r)\rVert\le Jf(r)(r+1)^nKe^{-cl^{\alpha'}}$ imply
+              $\lVert Z_u(q)\rVert\le J\,Ce^{-c'q^{\alpha'}}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:region_shell}
+    The ball $b_u(r+l)$ contains $N_l(b_u(r))$. The first part rearranges a finite double sum
+    and uses Lemma~\ref{lem:region_shell} for every $r$. For the second, absorb $(r+1)^n$ in
+    half of the exponent of $f$. By Lemma~\ref{lem:region_shell} the term with $r+l=q$ is at
+    most a constant times $Je^{-c_3(r^{\alpha'}+l^{\alpha'})}\le Je^{-c_3q^{\alpha'}}$ with
+    $c_3=\min(c,c_f/2)$, and the number $q+1$ of terms is absorbed in half of this
+    exponent.
+\end{proof}
+
+\begin{lemma}[Conjugation by a quasi-local unitary]
+    \label{lem:quasilocal_conjugation}
+    \lean{ManyBody.exists_norm_conj_sub_regionExpectation_graphBall_le}
+    \leanok
+    \uses{def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $C\ge0$, $c>0$ and $0<\alpha\le1$, and let the spheres of radius $d$ in $\mathcal G$
+    have at most $\mathcal K(d+1)^k$ sites. There are $C',c'>0$, depending on these numbers
+    only, with the following property. Let $U$ be a unitary with
+    \begin{align}
+        \lVert U^\dagger AU-E_{N_l(S)}(U^\dagger AU)\rVert
+         & \le\lVert A\rVert\,\lvert S\rvert\,Ce^{-cl^\alpha}\notag
+    \end{align}
+    for all $S$, all $A$ supported on $S$ and all $l$. Let $Y$ be an operator with
+    $\lVert Y\rVert\le a$ and
+    $\lVert Y-E_{N_l(b_u(r))}(Y)\rVert\le Ke^{-cl^\alpha}$ for all $l$. Then
+    \begin{align}
+        \lVert U^\dagger YU-E_{N_l(b_u(r))}(U^\dagger YU)\rVert
+         & \le\bigl(a(r+1)^{k+1}+K\bigr)C'e^{-c'l^\alpha}.\notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Let $m=\lfloor l/2\rfloor$ and $Y_0=E_{N_m(b_u(r))}(Y)$. The operator $U^\dagger YU$
+    differs from $U^\dagger Y_0U$ by at most $Ke^{-cm^\alpha}$ in norm. The latter is
+    localized on $N_m(N_m(b_u(r)))\subseteq N_l(b_u(r))$ up to
+    $a\lvert N_m(b_u(r))\rvert Ce^{-cm^\alpha}$, and
+    $\lvert N_m(b_u(r))\rvert\le\lvert\mathcal K\rvert(r+1)^{k+1}(m+1)^{k+1}$. For $B$
+    supported on a region $S'$, $\lVert Z-E_{S'}(Z)\rVert\le2\lVert Z-B\rVert$. Finally,
+    $l^\alpha\le1+2m^\alpha$.
+\end{proof}
+
+\section{The transformation of a perturbed Hamiltonian}
+\label{sec:quasilocal_flow_perturbation}
+
+A perturbation on balls is a family of Hermitian operators $V_{u,r}$ supported on
+$b_u(r)$, $u\in V$, $r<N$. It has strength $J$ and profile $f$ if
+$\lVert V_{u,r}\rVert\le Jf(r)$.
+
+\begin{lemma}[Decay bound of a perturbed interaction]
+    \label{lem:perturbed_decay_bound}
+    \lean{ManyBody.HasDecayBound.sumElim, ManyBody.exists_hasDecayBound_append}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function,
+        def:gap_stability_uniformly_local}
+    Let $c_f>0$ and $0<\alpha\le1$. There are $b,c>0$, depending on these numbers, on $C_f$
+    and on $R,v_R,b_0,\mathcal K,k$, with the following property. Let $\Phi$ be uniformly local
+    with the constants $R,v_R,b_0,\mathcal K,k$, and let $(V_{u,r})$ be a perturbation on balls of
+    strength $J\le1$ and profile $f(r)\le C_fe^{-c_fr^\alpha}$. For $\lvert s\rvert\le1$ the terms
+    of $\Phi$ together with $(sV_{u,r})$ have an $F_{c,\alpha,k+2}$-decay bound $b$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decay_bound_neighborhoods}
+    Decay bounds of two families add. Theorem~\ref{thm:decay_bound_neighborhoods} gives one
+    for the supports of $\Phi$, with neighbourhoods of radius $0$, and one for balls.
+\end{proof}
+
+\begin{theorem}[Locality of the flow of a perturbed Hamiltonian]
+    \label{thm:perturbed_flow_locality}
+    \lean{ManyBody.exists_norm_perturbedFlow_sub_regionExpectation_le}
+    \leanok
+    \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local,
+        def:sites_region_expectation}
+    \cite{Michalakis2013Stability}.
+    Let $c_f>0$, $0<\alpha\le1$ and $\alpha'=\alpha p/(p+1)$. There are $C,c>0$, depending on
+    these numbers, on $C_f$, $\delta$ and on $R,v_R,b_0,\mathcal K,k$, with the following property.
+    Let $\Phi$ and $(V_{u,r})$ be as in Lemma~\ref{lem:perturbed_decay_bound}, with Hermitian
+    terms and $f\ge0$, let $H_0$ be the Hamiltonian of $\Phi$ and $W=\sum_{u,r}V_{u,r}$, and let
+    $s_0\in[0,1]$. If $U(0)=1$ and $U'(s)=i\,D(H_0+ss_0W,s_0W)\,U(s)$ on $[0,1]$, then
+    \begin{align}
+        \lVert U(s)^\dagger AU(s)-E_{N_l(S)}(U(s)^\dagger AU(s))\rVert
+         & \le\lVert A\rVert\,\lvert S\rvert\,Ce^{-cl^{\alpha'}}\notag
+    \end{align}
+    for $0\le s\le1$, $S\subseteq V$, $A$ supported on $S$ and $l\in\N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:perturbed_decay_bound, thm:decaying_generator_locality, lem:ball_shell,
+        thm:decay_bound_neighborhoods, thm:decaying_localization}
+    Let $Y_{u,r}(s)=D(H_0+ss_0W,s_0V_{u,r})$. By Lemma~\ref{lem:perturbed_decay_bound},
+    Theorem~\ref{thm:decaying_generator_locality} applies to $H_0+ss_0W$. Since a ball of
+    radius $r$ has at most $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites, $Y_{u,r}(s)$ is localized
+    on $N_l(b_u(r))$ up to a constant times $Jf(r)(r+1)^{k+1}e^{-cl^{\alpha'}}$. By
+    Lemma~\ref{lem:ball_shell} the generator is the Hamiltonian of an interaction on balls
+    whose terms on $b_u(q)$ have norm at most $JCe^{-c'q^{\alpha'}}$, uniformly in $s$. This
+    interaction has a decay bound proportional to $J\le1$, and
+    Theorem~\ref{thm:decaying_localization} gives the claim.
+\end{proof}
+
+\begin{theorem}[The transformation]
+    \label{thm:quasilocal_transformation}
+    \lean{ManyBody.exists_quasilocal_transformation}
+    \leanok
+    \uses{def:spectral_patch, def:gap_stability_uniformly_local}
+    In the situation of Theorem~\ref{thm:perturbed_flow_locality} there are $C,c>0$,
+    depending on the same numbers, with the following property. Let $P(s)$,
+    $0\le s\le s_0$, be a continuous family of spectral patches of $H_0+sW$ with
+    separation $\delta$. There are a unitary $U$, a number $N'\in\N$ and Hermitian operators
+    $Z_u(q)$ supported on $b_u(q)$ with $\lVert Z_u(q)\rVert\le J\,Ce^{-cq^{\alpha'}}$ such
+    that $\sum_{q<N'}Z_u(q)$ commutes with $P(0)$ for every $u\in V$ and
+    \begin{align}
+        P(s_0)=UP(0)U^\dagger,\quad
+        U^\dagger(H_0+s_0W)U=H_0+\sum_{u\in V}\sum_{q<N'}Z_u(q).\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow, thm:spectral_flow_frame, thm:spectral_flow_frame_bound,
+        thm:perturbed_flow_locality, thm:decaying_generator_locality,
+        lem:perturbed_decay_bound, lem:quasilocal_conjugation, lem:ball_shell}
+    Let $U(s)$ be the spectral flow of the path $s\mapsto H_0+ss_0W$, $0\le s\le1$, and
+    $U=U(1)$. By Theorem~\ref{thm:spectral_flow_frame},
+    $U^\dagger(H_0+s_0W)U=H_0+\sum_{u,r}X_{u,r}$ with
+    \begin{align}
+        X_{u,r} & =\int_0^1U(s)^\dagger\mathcal F_{H_0+ss_0W}(s_0V_{u,r})U(s)\,ds,\notag
+    \end{align}
+    and every $X_{u,r}$ commutes with $P(0)$. By
+    Theorem~\ref{thm:spectral_flow_frame_bound}, $\lVert X_{u,r}\rVert$ is at most
+    $\lVert w\rVert_1Jf(r)$. The filtered operator is localized about $b_u(r)$ by
+    Theorem~\ref{thm:decaying_generator_locality}, so its conjugate by $U(s)$ is by
+    Lemma~\ref{lem:quasilocal_conjugation}, up to a constant times
+    $Jf(r)(r+1)^{k+1}e^{-cl^{\alpha'}}$ for every $s$, and so is the integral. The $Z_u(q)$
+    are the collected shells of the $X_{u,r}$, and Lemma~\ref{lem:ball_shell} applies.
+\end{proof}
+
+\section{Stability of the gap}
+\label{sec:quasilocal_flow_stability}
+
+\begin{theorem}[Stability of the gap of a frustration-free Hamiltonian]
+    \label{thm:gap_stability}
+    \lean{ManyBody.exists_gap_stability}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+        def:gap_stability_local_gap, def:gap_stability_rapid_decay,
+        def:hamiltonians_zero_space}
+    \cite{Michalakis2013Stability}.
+    Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$ and $\gamma,g_0>0$, let $\Delta$ decay rapidly and
+    let $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$. There are $J_0>0$,
+    a function $\varepsilon:\N\to\R$ with $\varepsilon(M)\to0$ and $M_0\in\N$, depending on
+    these data only, with the following property.
+
+    Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and terms
+    $h_i\ge0$, with Hamiltonian $H_0$ and a nonzero common kernel of its terms, and let
+    $P_0$ be the projection onto the kernel of $H_0$. Suppose that $\gamma(1-P_0)\le H_0$.
+    Let $M\ge M_0$ be such that $\lvert V\rvert\le\mathcal K(M+1)^k$ and $\Phi$ has local
+    topological quantum order $\Delta$ and local gaps $g_0(r+1)^{-m}$ up to the scale $M$.
+    Let $W=\sum_{u,r}V_{u,r}$ be a perturbation on balls with Hermitian terms of norm at most
+    $Jf(r)$, $0\le J\le J_0$. Then there are an orthogonal projection $P$ commuting with
+    $H_0+W$ and $e\in\R$ with
+    \begin{align}
+        \tr P=\tr P_0,\quad
+        \lVert(H_0+W-e)P\rVert\le\varepsilon(M),\quad
+        \bigl(e+\tfrac\gamma2\bigr)(1-P)\le(H_0+W)(1-P).\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:quasilocal_transformation, thm:gap_stability_transformation,
+        lem:gap_stability_rapid_decay_operations}
+    Theorem~\ref{thm:quasilocal_transformation} with $p=1$ and $\delta=\gamma/2$ gives the
+    transformation that Theorem~\ref{thm:gap_stability_transformation} requires, with the
+    profile $Ce^{-cq^{\alpha/2}}$, which decays rapidly.
+\end{proof}
+
+\begin{lemma}[A patch with one state]
+    \label{lem:gap_stability_patch_rank_one}
+    \lean{ManyBody.exists_isGapped_of_patch}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $H$ be Hermitian and let $P$ be an orthogonal projection with $\tr P=1$ that commutes
+    with $H$. Suppose that $\lVert(H-e)P\rVert\le\eta$ and $(e+\delta)(1-P)\le H(1-P)$ with
+    $\eta<\delta$. Then $H$ has a nondegenerate ground state, its energy $E$ satisfies
+    $\lvert E-e\rvert\le\eta$, and the gap above it is at least $\delta-\eta$.
+\end{lemma}
+\begin{proof}\leanok
+    The range of $P$ is a line $\C a$, and $H$ maps it to itself, so $Ha=Ea$ with $E$ real and
+    $\lvert E-e\rvert\lVert a\rVert=\lVert(H-e)Pa\rVert\le\eta\lVert a\rVert$. Let $Hw=tw$ with
+    $w\ne0$. If $Pw\ne0$, then $H(Pw)=tPw$ gives $t=E$. If $Pw=0$, the second bound gives
+    $t\ge e+\delta\ge E+\delta-\eta>E$. If $Hw=Ew$, the vector $w-Pw$ satisfies the same equation
+    and is annihilated by $P$, so it vanishes and $w\in\C a$.
+\end{proof}
+
+\begin{theorem}[Stability of a unique gapped ground state]
+    \label{thm:gap_stability_unique}
+    \lean{ManyBody.exists_gap_stability_of_unique}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+        def:gap_stability_local_gap, def:gap_stability_rapid_decay,
+        def:hamiltonians_zero_space, def:hamiltonians_gap}
+    \cite{Michalakis2013Stability}.
+    In the situation of Theorem~\ref{thm:gap_stability}, with $\tr P_0=1$, there are $J_0>0$ and
+    $M_0\in\N$, depending on the same data only, such that for $M\ge M_0$ and $0\le J\le J_0$ the
+    Hamiltonian $H_0+W$ has a nondegenerate ground state and a gap at least $\gamma/4$ above it.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gap_stability, lem:gap_stability_patch_rank_one}
+    Take $M_0$ so large that $\varepsilon(M)\le\gamma/4$ for $M\ge M_0$ in
+    Theorem~\ref{thm:gap_stability}, and apply Lemma~\ref{lem:gap_stability_patch_rank_one} with
+    $\delta=\gamma/2$ and $\eta=\gamma/4$.
+\end{proof}

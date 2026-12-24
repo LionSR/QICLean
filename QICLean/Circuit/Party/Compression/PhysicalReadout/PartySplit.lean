@@ -66,12 +66,6 @@ lines 148–150. -/
 def partyReadoutEquiv : Config Y ≃ Config (fun p ↦ Fin (d p)) × Config G :=
   (Equiv.piCongrRight e).trans (Equiv.arrowProdEquivProdArrow P (fun p ↦ Fin (d p)) G)
 
-omit [Fintype P] [DecidableEq P] in
-/-- The two parts of a configuration at a party are the two components of its register. -/
-@[simp] theorem partyReadoutEquiv_apply (y : Config Y) :
-    partyReadoutEquiv e y = ((fun p ↦ (e p (y p)).1), fun p ↦ (e p (y p)).2) :=
-  rfl
-
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
 /-- The party readout: the coordinates of `Y` read along `partyReadoutEquiv`, the configuration
