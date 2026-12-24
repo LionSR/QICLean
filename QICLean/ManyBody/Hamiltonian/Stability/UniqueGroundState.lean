@@ -78,7 +78,7 @@ theorem exists_isGapped_of_patch {H P : Matrix n n ℂ} (hH : H.IsHermitian)
       rw [← mulVec_mulVec, hPa, sub_mulVec, smul_mulVec, one_mulVec, hHa, ← sub_smul,
         Complex.ofReal_sub]
     have h4 := l2_opNorm_mulVec ((H - (e : ℂ) • 1) * P) (WithLp.toLp 2 a)
-    rw [WithLp.ofLp_toLp, h3, map_smul, norm_smul, Complex.norm_real,
+    rw [WithLp.ofLp_toLp, h3, WithLp.toLp_smul, norm_smul, Complex.norm_real,
       Real.norm_eq_abs] at h4
     exact (le_of_mul_le_mul_right h4 (norm_pos_iff.mpr (by simpa using ha))).trans h1
   -- an eigenvector in the kernel of `P` lies above the gap
