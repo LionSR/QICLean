@@ -1406,9 +1406,9 @@ under the kept terms instead, only the terms crossing the boundary of $L$ enter.
 Write $\operatorname{ad}_H(X)=HX-XH$. This section proves the conjugation lemma
 of~\cite[lines 795--880]{Arad2014Connecting}: for a sum $H$ of positive terms of
 bounded support and norm-weighted degree, it bounds the imaginary-time conjugation
-$e^{tH}Ae^{-tH}$ by $(1-gkt)^{-R/(gk)}\lVert A\rVert$. The set of terms not commuting
-with $A$ is read as in the printed proof~\cite{gap:akl14_hadamard_bound_scope}. For
-observables on at most $k$ sites it gives the bound $2\lVert O\rVert$ at $t\le1/(2gk)$,
+$e^{tH}Ae^{-tH}$ by $(1-gkt)^{-R/(gk)}\lVert A\rVert$. The printed proof
+assumes slightly more than the printed lemma; both are proved
+here~\cite{gap:akl14_hadamard_bound_scope}. For observables on at most $k$ sites it gives the bound $2\lVert O\rVert$ at $t\le1/(2gk)$,
 and for a finite sum of interaction terms $\sum_{j\in J}h_j$ it gives
 $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractions).
 
@@ -1450,7 +1450,8 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
 
 \begin{theorem}[Commutators with positive terms]
     \label{thm:positive_contraction_commutator}
-    \lean{Matrix.norm_commutator_le_of_nonneg,
+    \lean{Matrix.norm_sub_half_norm_le,
+        Matrix.norm_commutator_le_of_nonneg,
         ManyBody.Interaction.commutator_sum_eq_sum_filter_not_disjoint,
         ManyBody.Interaction.norm_commutator_sum_le_card}
     \leanok
@@ -1521,23 +1522,65 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
     $1$, so a count degree $g\in\N$ gives norm-weighted degree $g$.
 \end{proof}
 
+\begin{theorem}[Conjugation in the interaction picture]
+    \label{thm:interaction_picture_conjugation}
+    \lean{Matrix.norm_exp_conjugation_le_of_commute_right}
+    \leanok
+    Let $P,K,A$ be complex square matrices with $KA=AK$, let $a>0$, $R\in\R$ and
+    $t\ge0$ with $at<1$, and put $P_u=e^{uK}Pe^{-uK}$. If
+    $\lVert[P_u,Z]\rVert\le\frac{R}{1-au}\lVert Z\rVert$ for every $0\le u\le t$ and
+    every matrix $Z$, then
+    \begin{align}
+        \lVert e^{t(P+K)}Ae^{-t(P+K)}\rVert\le(1-at)^{-R/a}\lVert A\rVert.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Put $F(u)=e^{(t-u)K}e^{u(P+K)}Ae^{-u(P+K)}e^{-(t-u)K}$. Then $F(0)=A$, since $K$
+    commutes with $A$, and $F(t)$ is the conjugate of $A$. Differentiating,
+    $F'(u)=[P_{t-u},F(u)]$, so $\lVert F'(u)\rVert\le\frac{R}{1-a(t-u)}\lVert F(u)\rVert$.
+    By Gr\"onwall's inequality
+    \begin{align}
+        \lVert F(t)\rVert
+        \le\lVert A\rVert\exp\int_0^t\frac{R}{1-a(t-u)}\,\mathrm{d}u
+        =(1-at)^{-R/a}\lVert A\rVert.
+    \end{align}
+\end{proof}
+
 \begin{theorem}[The Hadamard bound]
     \label{thm:bounded_degree_hadamard_bound}
-    \lean{ManyBody.Interaction.norm_exp_conjugation_le}
+    \lean{ManyBody.Interaction.norm_exp_conjugation_le_of_sum_commutator,
+        ManyBody.Interaction.norm_exp_conjugation_le}
     \leanok
-    \uses{thm:bounded_degree_commutator_growth, thm:factorial_growth_rate_conjugation}
-    In the setting of Theorem~\ref{thm:bounded_degree_commutator_growth}, let
-    $0\le t<1/(gk)$. Then
+    \uses{def:dynamics_interaction}
+    Let $H=\sum_{i\in s}h_i$ be a finite sum of terms $h_i\ge0$, each supported on at
+    most $k$ sites, such that at every site the norms of the terms whose support
+    contains it sum to at most $g$. Let $A$ be an operator, let $E\subseteq s$ satisfy
+    $[H,A]=\sum_{i\in E}[h_i,A]$, and put $R=\sum_{i\in E}\lVert h_i\rVert$. Then for
+    $0\le t<1/(gk)$
     \begin{align}
         \bigl\lVert e^{tH}Ae^{-tH}\bigr\rVert\le\lVert A\rVert\,(1-gkt)^{-R/(gk)}.
     \end{align}
-    This is~\cite[Lemma~3.1, lines 795--880]{Arad2014Connecting},
-    with every term outside $E$ commuting with $A$, as the printed proof
-    uses~\cite{gap:akl14_hadamard_bound_scope}.
+    This is~\cite[Lemma~3.1, lines 795--880]{Arad2014Connecting}. The hypothesis on $E$
+    holds in particular when every term outside $E$ commutes with $A$, the case treated
+    by the printed proof~\cite{gap:akl14_hadamard_bound_scope}.
 \end{theorem}
 \begin{proof}\leanok
-    Here $gk>0$. Theorem~\ref{thm:factorial_growth_rate_conjugation} with $a=gk$ and the
-    growth bound of Theorem~\ref{thm:bounded_degree_commutator_growth}.
+    \uses{thm:bounded_degree_commutator_growth, thm:factorial_growth_rate_conjugation,
+        thm:interaction_picture_conjugation, thm:positive_contraction_commutator}
+    Here $gk>0$. When every term outside $E$ commutes with $A$, use
+    Theorem~\ref{thm:factorial_growth_rate_conjugation} with $a=gk$ and the growth bound
+    of Theorem~\ref{thm:bounded_degree_commutator_growth}. In general put
+    $P=\sum_{i\in E}h_i$ and $K=\sum_{i\in s\setminus E}h_i$; the hypothesis says that $K$
+    commutes with $A$. For $i\in E$ the norms of the terms of $K$ meeting the support of
+    $h_i$ sum to at most $gk$, and every other term of $K$ commutes with
+    $h_i-\frac12\lVert h_i\rVert$, so the case already proved, for $K$, gives
+    \begin{align}
+        \bigl\lVert e^{uK}\bigl(h_i-\tfrac12\lVert h_i\rVert\bigr)e^{-uK}\bigr\rVert
+        \le\tfrac12\lVert h_i\rVert\,(1-gku)^{-1}.
+    \end{align}
+    A scalar shift does not change a commutator, so
+    $\lVert[e^{uK}Pe^{-uK},Z]\rVert\le\frac{R}{1-gku}\lVert Z\rVert$ for every $Z$.
+    Conclude by Theorem~\ref{thm:interaction_picture_conjugation} with $a=gk$.
 \end{proof}
 
 \begin{theorem}[Short imaginary-time conjugation for bounded support and degree]

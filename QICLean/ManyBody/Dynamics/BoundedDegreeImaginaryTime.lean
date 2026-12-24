@@ -14,6 +14,8 @@ import QICLean.Algebra.Combinatorics.GateIncidence
 import QICLean.Analysis.Exponential.ExpConjugation
 import QICLean.Spectral.Eigenvalue.VariationalBound
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Imaginary-time conjugation for interactions of bounded support and degree
@@ -39,9 +41,9 @@ When every term is a positive contraction `0 ≤ hᵢ ≤ 1` and every site lies
 supports, the norm-weighted degree is at most `g` and the sum bound specializes to `2 |J|`. The
 Hamiltonian `Φ.hamiltonian` is the case `s = univ`.
 
-**Local fix (the set `E_A`):** in `norm_exp_conjugation_le` and the commutator growth behind
-it, every term outside `E` commutes with the operator, where the printed lemma assumes only
-`[H, A] = ∑_{X ∈ E_A} [h_X, A]`; the printed proof uses the stronger form. See
+The same bound holds when only `[H, A] = ∑_{i ∈ E} [hᵢ, A]` is assumed, as in the printed lemma,
+although its proof uses the stronger condition: the sum `K` of the terms outside `E` commutes with
+`A`, and one works in the interaction picture of `K`. See
 `docs/paper-gaps/akl14_hadamard_bound_scope.tex`.
 
 Moved from TNLean, `TNLean/Lattice/BoundedDegreeImaginaryTime.lean` at commit `e41c3b63`,
@@ -58,7 +60,9 @@ dropped. The norm-weighted degree, the set `E` and the binomial bound are added 
 * `ManyBody.Interaction.norm_commutator_iterate_le_prod`,
   `ManyBody.Interaction.norm_commutator_iterate_le_weighted`,
   `ManyBody.Interaction.norm_commutator_iterate_le` — growth of commutator iterates.
-* `ManyBody.Interaction.norm_exp_conjugation_le` — the Hadamard bound.
+* `ManyBody.Interaction.norm_exp_conjugation_le`,
+  `ManyBody.Interaction.norm_exp_conjugation_le_of_sum_commutator` — the Hadamard bound, for
+  commuting terms and as printed.
 * `ManyBody.Interaction.norm_exp_conjugation_shift_le_two_weighted`,
   `ManyBody.Interaction.norm_exp_conjugation_shift_le_two` — the short imaginary-time bound.
 * `ManyBody.Interaction.norm_exp_conjugation_shift_sum_le_weighted`,
@@ -300,19 +304,15 @@ theorem norm_commutator_iterate_le (Φ : Interaction X T) (s : Finset ι)
   simpa only [Nat.cast_mul] using
     norm_commutator_iterate_le_weighted Φ s hpos hk hgw (Nat.cast_nonneg g) hO hS₀ m
 
-/-- **The Hadamard bound** (AKL14, Lemma `lem:Hadamard-bound`). Let the terms of `Φ` be
-positive and supported on at most `k` sites, and let the norms of the terms with index in `s`
-whose support contains any given site sum to at most `g`. For an operator `A` and a finite set
-`E` of indices such that every term with index in `s \ E` commutes with `A`, put
-`R = ∑_{i ∈ E} ‖hᵢ‖` and `H = ∑_{i ∈ s} hᵢ`. Then for `0 ≤ t < 1/(g k)`,
+/-- **The Hadamard bound for commuting terms.** Let the terms of `Φ` be positive and supported on
+at most `k` sites, and let the norms of the terms with index in `s` whose support contains any
+given site sum to at most `g`. For an operator `A` and a finite set `E` of indices such that
+every term with index in `s \ E` commutes with `A`, put `R = ∑_{i ∈ E} ‖hᵢ‖` and
+`H = ∑_{i ∈ s} hᵢ`. Then for `0 ≤ t < 1/(g k)`,
 `‖e^{tH} A e^{-tH}‖ ≤ ‖A‖ (1 - g k t)^{-R/(g k)}`.
 
-**Local fix (the set `E_A`):** the printed lemma assumes `[H, A] = ∑_{X ∈ E_A} [h_X, A]`; its
-proof uses that every term outside `E_A` commutes with `A`, which is the hypothesis here. See
-`docs/paper-gaps/akl14_hadamard_bound_scope.tex`.
-
-AKL14, arXiv:1406.3898, `lem:Hadamard-bound`, `low70.tex`, lines 795–880, in the setting of
-`sec:settings`, lines 400–445. -/
+This is the case of AKL14, arXiv:1406.3898, `lem:Hadamard-bound`, treated by the printed proof,
+`low70.tex`, lines 804–877; `norm_exp_conjugation_le_of_sum_commutator` is the printed lemma. -/
 theorem norm_exp_conjugation_le (Φ : Interaction X T) (s : Finset ι)
     {k : ℕ} {g : ℝ} (hpos : ∀ i, 0 ≤ Φ.term i) (hk : ∀ i, (T i).card ≤ k)
     (hg : ∀ v, ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g)
@@ -330,6 +330,96 @@ theorem norm_exp_conjugation_le (Φ : Interaction X T) (s : Finset ι)
   exact Matrix.norm_exp_conjugation_le_of_growth _ A hgk ht0
     (by rw [lt_div_iff₀ hgk] at ht; linarith)
     (norm_commutator_iterate_le_prod Φ s hpos hk hg hg0 E hE)
+
+/-- **The Hadamard bound** (AKL14, Lemma `lem:Hadamard-bound`). Let the terms of `Φ` be
+positive and supported on at most `k` sites, and let the norms of the terms with index in `s`
+whose support contains any given site sum to at most `g`. Put `H = ∑_{i ∈ s} hᵢ`. For an
+operator `A` and a set `E ⊆ s` with `[H, A] = ∑_{i ∈ E} [hᵢ, A]`, put `R = ∑_{i ∈ E} ‖hᵢ‖`.
+Then for `0 ≤ t < 1/(g k)`, `‖e^{tH} A e^{-tH}‖ ≤ ‖A‖ (1 - g k t)^{-R/(g k)}`.
+
+The printed proof treats the case where every term outside `E` commutes with `A`. In general
+only the sum `K` of these terms commutes with `A`. Each `e^{uK} (hᵢ - ‖hᵢ‖/2) e^{-uK}` has norm
+at most `‖hᵢ‖/2 · (1 - g k u)^{-1}` by the case already proved, and
+`Matrix.norm_exp_conjugation_le_of_commute_right` gives the same bound. See
+`docs/paper-gaps/akl14_hadamard_bound_scope.tex`.
+
+AKL14, arXiv:1406.3898, `lem:Hadamard-bound`, `low70.tex`, lines 795–880, in the setting of
+`sec:settings`, lines 400–445. -/
+theorem norm_exp_conjugation_le_of_sum_commutator (Φ : Interaction X T) (s : Finset ι)
+    {k : ℕ} {g : ℝ} (hpos : ∀ i, 0 ≤ Φ.term i) (hk : ∀ i, (T i).card ≤ k)
+    (hg : ∀ v, ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g)
+    {A : Matrix (Config X) (Config X) ℂ} {E : Finset ι} (hEs : E ⊆ s)
+    (hE : (∑ i ∈ s, Φ.term i) * A - A * ∑ i ∈ s, Φ.term i =
+      ∑ i ∈ E, (Φ.term i * A - A * Φ.term i)) {t : ℝ} (ht0 : 0 ≤ t)
+    (ht : t < 1 / (g * k)) :
+    ‖NormedSpace.exp ((t : ℂ) • ∑ i ∈ s, Φ.term i) * A *
+      NormedSpace.exp (-((t : ℂ) • ∑ i ∈ s, Φ.term i))‖ ≤
+      ‖A‖ * (1 - g * k * t) ^ (-((∑ i ∈ E, ‖Φ.term i‖) / (g * k))) := by
+  classical
+  have hgk : 0 < g * k := one_div_pos.mp (ht0.trans_lt ht)
+  have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  have hg0 : 0 ≤ g := (pos_of_mul_pos_left hgk hk0).le
+  have hsplit := Finset.sum_sdiff (f := Φ.term) hEs
+  set K := ∑ i ∈ s \ E, Φ.term i with hK
+  have hKA : Commute K A := by
+    rw [← hsplit, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum] at hE
+    rw [commute_iff_eq, ← sub_eq_zero]
+    rw [add_mul, mul_add] at hE
+    rw [← sub_eq_zero.mpr hE]
+    abel
+  rw [← hsplit, add_comm K]
+  simp only [Complex.coe_smul]
+  refine Matrix.norm_exp_conjugation_le_of_commute_right _ K A hKA hgk ht0
+    (by rwa [lt_div_iff₀ hgk, mul_comm] at ht) fun u hu Z ↦ ?_
+  have hu1 : g * k * u < 1 := by
+    rw [mul_comm, ← lt_div_iff₀ hgk]; exact hu.2.trans_lt ht
+  have hy : 0 < 1 - g * k * u := by linarith
+  have hy1 : 1 - g * k * u ≤ 1 := by linarith [mul_nonneg hgk.le hu.1]
+  have hg' (v : V) : ∑ i ∈ s \ E with v ∈ T i, ‖Φ.term i‖ ≤ g :=
+    (Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.filter_subset_filter _ Finset.sdiff_subset) fun _ _ _ ↦ norm_nonneg _).trans (hg v)
+  set e := NormedSpace.exp (u • K)
+  set e' := NormedSpace.exp (-(u • K))
+  have hee : e * e' = 1 := by
+    rw [← Matrix.exp_add_of_commute _ _ (Commute.refl (u • K)).neg_right, add_neg_cancel,
+      NormedSpace.exp_zero]
+  have hterm (i : ι) : ‖e * Φ.term i * e' * Z - Z * (e * Φ.term i * e')‖ ≤
+      ‖Φ.term i‖ / (1 - g * k * u) * ‖Z‖ := by
+    set c : Matrix (Config X) (Config X) ℂ := (‖Φ.term i‖ / 2 : ℝ) • 1
+    have hB : ‖e * (Φ.term i - c) * e'‖ ≤ ‖Φ.term i‖ / 2 * (1 - g * k * u)⁻¹ := by
+      let D := (s \ E).filter fun j ↦ ¬Disjoint (T j) (T i)
+      have hD : ∀ j ∈ s \ E, j ∉ D → Commute (Φ.term j) (Φ.term i - c) := fun j hj hjD ↦
+        (commute_of_mem_supportedOperators_of_disjoint (Φ.mem j) (Φ.mem i)
+          (not_not.mp fun hd ↦ hjD (Finset.mem_filter.mpr ⟨hj, hd⟩))).sub_right
+          ((Commute.one_right _).smul_right _)
+      have hR : ∑ j ∈ D, ‖Φ.term j‖ ≤ g * k := by
+        refine (Finset.sum_filter_not_disjoint_le T (fun i ↦ norm_nonneg _) hg' (T i)).trans ?_
+        have : ((T i).card : ℝ) ≤ k := by exact_mod_cast hk i
+        nlinarith only [hg0, this]
+      have h := norm_exp_conjugation_le Φ (s \ E) hpos hk hg' D hD hu.1 (hu.2.trans_lt ht)
+      simp only [Complex.coe_smul] at h
+      refine h.trans (mul_le_mul (Matrix.norm_sub_half_norm_le _ (hpos i)) ?_
+        (Real.rpow_nonneg hy.le _) (by positivity))
+      rw [← Real.rpow_neg_one]
+      exact Real.rpow_le_rpow_of_exponent_ge hy hy1
+        (neg_le_neg ((div_le_one hgk).mpr hR))
+    have hcomm : e * Φ.term i * e' * Z - Z * (e * Φ.term i * e') =
+        e * (Φ.term i - c) * e' * Z - Z * (e * (Φ.term i - c) * e') := by
+      have : e * (Φ.term i - c) * e' = e * Φ.term i * e' - c := by
+        simp [c, mul_sub, sub_mul, hee]
+      rw [this]
+      simp [c, mul_sub, sub_mul]
+    rw [hcomm]
+    calc _ ≤ ‖e * (Φ.term i - c) * e'‖ * ‖Z‖ + ‖Z‖ * ‖e * (Φ.term i - c) * e'‖ :=
+          (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+      _ ≤ _ := by
+        have := mul_le_mul_of_nonneg_right hB (norm_nonneg Z)
+        rw [div_eq_mul_inv]; linarith
+  have hsum : e * (∑ i ∈ E, Φ.term i) * e' * Z - Z * (e * (∑ i ∈ E, Φ.term i) * e') =
+      ∑ i ∈ E, (e * Φ.term i * e' * Z - Z * (e * Φ.term i * e')) := by
+    simp only [Finset.mul_sum, Finset.sum_mul, Finset.sum_sub_distrib]
+  rw [hsum, Finset.sum_div, Finset.sum_mul]
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ hterm i)
 
 /-- **Short imaginary-time conjugation for bounded support and norm-weighted degree.** Let the
 terms of `Φ` be positive on at most `k` sites, and let the norms of the terms with index in `s`

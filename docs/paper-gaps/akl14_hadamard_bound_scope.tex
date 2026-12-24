@@ -6,7 +6,7 @@
 \input{command}
 \title{The Scope of the Imaginary-Time Conjugation Bound for Interactions of Bounded Degree}
 \author{}
-\date{2026-11-20}
+\date{2026-12-24}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
@@ -35,44 +35,61 @@ $\lVert[h_X,O]\rVert\le\lVert h_X\rVert\,\lVert O\rVert$ for $h_X\ge0$, and
 bounds the norm sum of the terms entering the $j$-th commutator by
 $R+(j-1)gk$.
 
-\section{The formalized statement}
+The printed proof uses more than the printed hypothesis. It bounds the $j$-th
+commutator by the terms ``that do not commute with either $A$ or one of
+$h_{X_1},\dots,h_{X_{j-1}}$'' (lines 849--853), and the norms of the terms not
+commuting with $A$ are bounded by $R$ only if
+\begin{align}
+    [h_X,A]=0\qquad\text{for every }X\notin E_A.
+    \label{eq:akl14_hadamard_commuting}
+\end{align}
+This implies $[H,A]=\sum_{X\in E_A}[h_X,A]$ but is not implied by it: the
+commutators $[h_Y,A]$ with $Y\notin E_A$ may be nonzero and cancel in the sum.
+Such an $h_Y$ is not accounted for at the second level of the expansion.
 
-The formal statement\footnote{Formal declarations:
+\section{The printed lemma holds}
+
+The lemma is true as printed, with the same constant, and is formalized with the
+printed hypotheses.\footnote{Formal declarations:
+    \leanid{ManyBody.Interaction.norm_exp_conjugation_le_of_sum_commutator},
     \leanid{ManyBody.Interaction.norm_exp_conjugation_le} and
     \leanid{ManyBody.Interaction.norm_commutator_iterate_le_prod} in
     \doclink{QICLean/ManyBody/Dynamics/BoundedDegreeImaginaryTime}, and
-    \leanid{Matrix.norm_exp_conjugation_le_of_growth} in
+    \leanid{Matrix.norm_exp_conjugation_le_of_growth} and
+    \leanid{Matrix.norm_exp_conjugation_le_of_commute_right} in
     \doclink{QICLean/Analysis/Exponential/ExpConjugation}.}
-has the printed hypotheses $h_X\ge0$, $|X|\le k$ and
-\eqref{eq:akl14_hadamard_degree}, the printed range $0\le s<1/(gk)$ and the
-printed conclusion \eqref{eq:akl14_hadamard_bound}, with one change in the
-hypothesis on $E_A$. It assumes
-\begin{align}
-    [h_X,A]=0\qquad\text{for every }X\notin E_A,
-    \label{eq:akl14_hadamard_commuting}
-\end{align}
-which implies $[H,A]=\sum_{X\in E_A}[h_X,A]$ but is not implied by it. The
-printed proof uses \eqref{eq:akl14_hadamard_commuting}: it bounds the
-$j$-th commutator by the terms ``that do not commute with either $A$ or one
-of $h_{X_1},\dots,h_{X_{j-1}}$'' (lines 849--853), and the norms of the terms
-not commuting with $A$ are bounded by $R$ only under
-\eqref{eq:akl14_hadamard_commuting}. With the printed hypothesis alone, a
-term $h_Y$ outside $E_A$ with $[h_Y,A]\ne0$ that meets the support of $h_{X_1}$
-but whose commutator with $A$ is cancelled in $[H,A]$ by other terms is not
-accounted for at the second level. The formal statement therefore reads
-$E_A$ as the source's proof does, a local correction of the hypothesis. The
-lemma in its printed form is neither proved nor refuted here.
 
-The proof is the printed one. The iterate $\operatorname{ad}_H^m(A)$ is the
-sum of the nested commutators $[h_{X_m},[\cdots,[h_{X_1},A]]]$ with
-$X_{j+1}$ in $E_A$ or meeting $X_1\cup\cdots\cup X_j$. A term outside $E_A$
-that meets none of $X_1,\dots,X_j$ commutes with $A$ and with every
-$h_{X_l}$, hence with the nested commutator. The norms of the admissible
-$X_{j+1}$ sum to at most $R+jgk$ by \eqref{eq:akl14_hadamard_degree}, so
-$\lVert\operatorname{ad}_H^m(A)\rVert\le\prod_{j<m}(R+jgk)\,\lVert A\rVert$,
-and the binomial series
-$\sum_m r(r+1)\cdots(r+m-1)x^m/m!=(1-x)^{-r}$, with $r=R/(gk)$ and
-$x=gks$, gives \eqref{eq:akl14_hadamard_bound}.
+\paragraph{Commuting terms.} Assume \eqref{eq:akl14_hadamard_commuting}. Then the
+printed proof applies. The iterate $\operatorname{ad}_H^m(A)$ is the sum of the
+nested commutators $[h_{X_m},[\cdots,[h_{X_1},A]]]$ with $X_{j+1}$ in $E_A$ or
+meeting $X_1\cup\cdots\cup X_j$, since a term outside $E_A$ that meets none of
+$X_1,\dots,X_j$ commutes with $A$ and with every $h_{X_l}$. The norms of the
+admissible $X_{j+1}$ sum to at most $R+jgk$ by \eqref{eq:akl14_hadamard_degree},
+so $\lVert\operatorname{ad}_H^m(A)\rVert\le\prod_{j<m}(R+jgk)\,\lVert A\rVert$,
+and the binomial series $\sum_m r(r+1)\cdots(r+m-1)x^m/m!=(1-x)^{-r}$, with
+$r=R/(gk)$ and $x=gks$, gives \eqref{eq:akl14_hadamard_bound}.
+
+\paragraph{The general case.} Put $P=\sum_{X\in E_A}h_X$ and
+$K=\sum_{X\notin E_A}h_X$. The printed hypothesis says exactly that $[K,A]=0$.
+Fix $s$ and let
+\begin{align}
+    F(u)=e^{(s-u)K}e^{uH}Ae^{-uH}e^{-(s-u)K},\qquad 0\le u\le s.
+\end{align}
+Then $F(0)=A$, $F(s)=e^{sH}Ae^{-sH}$ and
+$F'(u)=\bigl[e^{(s-u)K}Pe^{-(s-u)K},F(u)\bigr]$. For $X\in E_A$ the operator
+$B_X=h_X-\frac12\lVert h_X\rVert$ has norm at most $\frac12\lVert h_X\rVert$, and
+the terms of $K$ not commuting with $B_X$ meet $X$, so their norms sum to at most
+$gk$. The case of commuting terms, applied to $K$ and $B_X$, gives
+\begin{align}
+    \lVert e^{tK}B_Xe^{-tK}\rVert\le\tfrac12\lVert h_X\rVert\,(1-gkt)^{-1}.
+\end{align}
+The scalar $\frac12\lVert h_X\rVert$ does not contribute to a commutator, so
+$\lVert F'(u)\rVert\le R\,(1-gk(s-u))^{-1}\lVert F(u)\rVert$, and by
+Gr\"onwall's inequality
+\begin{align}
+    \lVert F(s)\rVert\le\lVert A\rVert\exp\int_0^s\frac{R}{1-gkt}\,\mathrm{d}t
+    =\lVert A\rVert\,(1-gks)^{-R/(gk)}.
+\end{align}
 
 \section{The short imaginary-time form and hard truncation}
 
