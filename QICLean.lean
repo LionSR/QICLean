@@ -214,6 +214,7 @@ public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
 public import QICLean.Analysis.Calculus.MonotoneGronwall
 public import QICLean.Analysis.Calculus.NeumannInverse
+public import QICLean.Analysis.Calculus.PowerSeriesPropagator
 public import QICLean.Analysis.Calculus.RectangleSimplePoles
 public import QICLean.Analysis.Calculus.SinhRatioDensity
 public import QICLean.Analysis.Calculus.SinhRatioFourier
@@ -1144,6 +1145,7 @@ public import QICLean.Circuit.Model.QCccOneRound
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.Circuit.Model.UnitaryResources
 public import QICLean.Circuit.Model.UnitaryRing
 public import QICLean.Circuit.Party.Compression.Construction
 public import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
@@ -1249,8 +1251,13 @@ public import QICLean.Circuit.Party.Syntax.RestrictMonomial
 public import QICLean.Circuit.Party.Syntax.UsesOnly
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.ProductFormula
+public import QICLean.Circuit.Protocol.ContractionWordDilation
 public import QICLean.Circuit.Protocol.GHZ
+public import QICLean.Circuit.Protocol.PowerSeriesWord
 public import QICLean.Circuit.Protocol.QCccLightConeSeparation
+public import QICLean.Circuit.Protocol.QubitAncillas
+public import QICLean.Circuit.Protocol.SegmentSimulation
+public import QICLean.Circuit.Protocol.SmoothEvolution
 public import QICLean.Circuit.Protocol.Teleportation.BridgedChains
 public import QICLean.Circuit.Protocol.Teleportation.Chains
 public import QICLean.Circuit.Protocol.Teleportation.GeneralLongRangeGates

@@ -73,6 +73,28 @@ section Region
 variable {S : Type} [Fintype S] [DecidableEq S] {X : S → Type} [∀ s, Fintype (X s)]
   [∀ s, DecidableEq (X s)]
 
+omit [Fintype S] in
+/-- A unitary on the configurations of a nonempty set `T` of sites is a product of gates on the
+cells inside `T` of cost at most `unitaryGateCount T · c₂`. -/
+theorem isGateProduct_restrict_sitesAndPairs (c₁ c₂ : ℕ) {T : Finset S} (hT : T.Nonempty)
+    [∀ s, Nonempty (X s)] {V : Matrix (RegionConfig X T) (RegionConfig X T) ℂ}
+    (hV : V ∈ unitaryGroup _ ℂ) :
+    IsGateProduct ((Geometry.sitesAndPairs S c₁ c₂).restrict T)
+      (unitaryGateCount {s // s ∈ T} (fun s ↦ X s.val) * c₂) V := by
+  have : Nonempty {s // s ∈ T} := hT.to_subtype
+  refine isGateProduct_unitaryGateCount (fun s t hst Z' hZ'u hZ' ↦ ?_) hV
+  have hsub : (Geometry.sitesAndPairs S c₁ c₂).cell
+      (Sum.inr ⟨(s.val, t.val), fun h ↦ hst (Subtype.ext h)⟩) ⊆ T := by
+    intro v hv
+    rcases Geometry.mem_sitesAndPairs_cell_inr.mp hv with rfl | rfl
+    exacts [s.property, t.property]
+  have hcell : ((Geometry.sitesAndPairs S c₁ c₂).restrict T).cell
+      ⟨Sum.inr ⟨(s.val, t.val), fun h ↦ hst (Subtype.ext h)⟩, hsub⟩ = {s, t} := by
+    ext v
+    simp only [Geometry.restrict, Finset.mem_subtype, Finset.mem_union, Finset.mem_insert,
+      Finset.mem_singleton, Subtype.ext_iff]
+  exact IsGateProduct.of_mem_supportedOperators hZ'u (hcell ▸ hZ')
+
 /-- **Unitaries on a set of sites.** A unitary supported on a nonempty set `T` of sites is a
 product of gates on sites and ordered pairs of cost at most `unitaryGateCount T · c₂`, where `c₂`
 is the cost of a pair; the bound holds for any one-site cost `c₁`. -/
@@ -83,21 +105,8 @@ theorem IsGateProduct.sitesAndPairs_of_mem_supportedOperators (c₁ c₂ : ℕ) 
       (unitaryGateCount {s // s ∈ T} (fun s ↦ X s.val) * c₂) Z := by
   by_cases hne : ∀ s, Nonempty (X s)
   · obtain ⟨V, rfl⟩ := exists_eq_place_of_mem_supportedOperators hZ
-    have hV : V ∈ unitaryGroup _ ℂ := place_mem_unitaryGroup_iff.mp hZu
-    have : Nonempty {s // s ∈ T} := hT.to_subtype
-    refine IsGateProduct.of_restrict (isGateProduct_unitaryGateCount
-      (fun s t hst Z' hZ'u hZ' ↦ ?_) hV)
-    have hsub : (Geometry.sitesAndPairs S c₁ c₂).cell
-        (Sum.inr ⟨(s.val, t.val), fun h ↦ hst (Subtype.ext h)⟩) ⊆ T := by
-      intro v hv
-      rcases Geometry.mem_sitesAndPairs_cell_inr.mp hv with rfl | rfl
-      exacts [s.property, t.property]
-    have hcell : ((Geometry.sitesAndPairs S c₁ c₂).restrict T).cell
-        ⟨Sum.inr ⟨(s.val, t.val), fun h ↦ hst (Subtype.ext h)⟩, hsub⟩ = {s, t} := by
-      ext v
-      simp only [Geometry.restrict, Finset.mem_subtype, Finset.mem_union, Finset.mem_insert,
-        Finset.mem_singleton, Subtype.ext_iff]
-    exact IsGateProduct.of_mem_supportedOperators hZ'u (hcell ▸ hZ')
+    exact (isGateProduct_restrict_sitesAndPairs c₁ c₂ hT
+      (place_mem_unitaryGroup_iff.mp hZu)).of_restrict
   · push Not at hne
     obtain ⟨s, hs⟩ := hne
     have : IsEmpty (Config X) := ⟨fun σ ↦ hs.false (σ s)⟩

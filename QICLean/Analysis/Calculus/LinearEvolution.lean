@@ -24,6 +24,7 @@ public import Mathlib.Topology.Algebra.Order.Floor
   `‖r‖ ≤ B`, then `‖x(t)‖ ≤ ‖x(0)‖ + B t`.
 * `LinearEvolution.norm_eq_of_selfAdjoint`, `LinearEvolution.eq_of_selfAdjoint` — conservation of
   the norm and uniqueness for `x' = -i h(t) x`.
+* `LinearEvolution.exists_propagator` — the propagator of `x' = -i h(t) x` is an isometry.
 -/
 
 @[expose] public section
@@ -205,6 +206,30 @@ theorem eq_of_selfAdjoint {b : ℝ} {h : ℝ → E →L[ℂ] E}
       have h := (hx s hs).fun_sub (hy s hs)
       rwa [← smul_sub, ← map_sub] at h) ht
   simpa [h0, sub_eq_zero] using this
+
+/-- The solutions of `x' = -i h(t) x` on `[0, b]` are the images of their initial values under one
+linear isometry. -/
+theorem exists_propagator [CompleteSpace E] {b : ℝ} (hb : 0 ≤ b) {h : ℝ → E →L[ℂ] E}
+    (hh : ∀ t ∈ Icc 0 b, (h t : E →ₗ[ℂ] E).IsSymmetric) (hc : ContinuousOn h (Icc 0 b)) :
+    ∃ U : E →ₗᵢ[ℂ] E, ∀ x : ℝ → E,
+      (∀ t ∈ Icc 0 b, HasDerivWithinAt x (-Complex.I • h t (x t)) (Icc 0 b) t) →
+        x b = U (x 0) := by
+  have hc' : ContinuousOn (fun t ↦ ((-Complex.I) • h t).restrictScalars ℝ) (Icc 0 b) :=
+    (ContinuousLinearMap.restrictScalarsL ℂ E E ℝ ℝ).continuous.comp_continuousOn
+      (hc.fun_const_smul _)
+  choose u hu0 hu using fun x₀ ↦ exists_solution hb hc' x₀
+  have hbm : b ∈ Icc 0 b := ⟨hb, le_rfl⟩
+  refine ⟨⟨⟨⟨fun x₀ ↦ u x₀ b, fun x₀ y₀ ↦ ?_⟩, fun c x₀ ↦ ?_⟩, fun x₀ ↦ ?_⟩, fun x hx ↦ ?_⟩
+  · refine eq_of_selfAdjoint hh (hu (x₀ + y₀)) (y := fun t ↦ u x₀ t + u y₀ t) (fun t ht ↦ ?_)
+      (by simp only [hu0]) hbm
+    refine ((hu x₀ t ht).fun_add (hu y₀ t ht)).congr_deriv ?_
+    exact (map_add ((-Complex.I) • h t) _ _).symm
+  · refine eq_of_selfAdjoint hh (hu (c • x₀)) (y := fun t ↦ c • u x₀ t) (fun t ht ↦ ?_)
+      (by simp only [hu0]) hbm
+    refine ((hu x₀ t ht).const_smul c).congr_deriv ?_
+    exact (map_smul ((-Complex.I) • h t) _ _).symm
+  · exact (norm_eq_of_selfAdjoint hh (hu x₀) hbm).trans (by rw [hu0])
+  · exact eq_of_selfAdjoint hh hx (hu (x 0)) (hu0 _).symm hbm
 
 end Norm
 
