@@ -16,14 +16,16 @@ public import QICLean.Circuit.Geometry.Ring
 
 A blocking of a geometry `Γ` into a geometry `Γ'` along a map of sites `f`, with `r` colours,
 turns a protocol of depth `T` on `Γ` into a protocol of depth `r * T` on `Γ'`, read on the blocked
-systems (`IsProtocol.block`). Layer by layer: a layer on `Γ` is encoded into the sums
-`X s ⊕ Y s` of its input and output bases, so that all its parts act on one system; its gates
-are split into the `r` colour classes of their covering cells, each a layer whose cells have
-pairwise disjoint covering cells, and its onsite families into a layer of their own; every part
-is coarsened to a layer on `Γ'` (`Layer.exists_coarsen`), the encoding, the onsite families and
-the decoding at depth zero; and the circuits of the layers are assembled by unbranched
-substitution (`Circuit.exists_substitute`). A conversion followed by a conversion on the blocks
-is a conversion on the blocks (`IsConversion.block_trans`).
+systems (`IsProtocol.block`). Layer by layer: a layer on `Γ` with bases of at most `B` elements is
+encoded into `Fin B` at every site, so that all its parts act on one system; its gates are split
+into the `r` colour classes of their covering cells, each a layer whose cells have pairwise
+disjoint covering cells, and its onsite families into a layer of their own; every part is
+coarsened to a layer on `Γ'` (`Layer.exists_coarsen`), the encoding, the onsite families and the
+decoding at depth zero; and the circuits of the layers are composed along the unbranched circuit
+of the protocol. The bases on the blocks of `k` sites have at most `B ^ k` elements
+(`IsBoundedProtocol.block`). Every protocol on nonempty bases is bounded by some `B`, so the
+unbounded theorem is a corollary. A conversion followed by a conversion on the blocks is a
+conversion on the blocks (`IsConversion.block_trans`).
 
 On the ring, with the blocking `Geometry.ringBlocking`, a protocol of depth `T` on `M * k`
 sites is a protocol of depth `2T` (`M` even) or `3T` (`M` odd) on the `M` blocks of `k`
@@ -235,139 +237,11 @@ private theorem map_ofCells_eq_prod (cells : Finset Γ.Cell)
 
 end Split
 
-section Block
-
-variable {S' : Type} [Fintype S'] [DecidableEq S'] {Γ' : Geometry S'} {f : S → S'} {r : ℕ}
-
-/-- The linear map `A` is realised on the blocks of `f` by a protocol of depth at most `n` on
-`Γ'`: there is such a protocol intertwining the blockings of the matrices. -/
-private def IsBlocked (Γ' : Geometry S') (f : S → S') (n : ℕ) {X Y : S → Type}
-    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (A : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ) : Prop :=
-  ∃ Φ', IsProtocol Γ' n Φ' ∧
-    Φ' ∘ₗ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X).symm).toLinearMap =
-      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f Y).symm).toLinearMap ∘ₗ A
-
-variable {X Y Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-
-private theorem IsBlocked.comp {n m : ℕ}
-    {A : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-    {B : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (hA : IsBlocked Γ' f n A) (hB : IsBlocked Γ' f m B) : IsBlocked Γ' f (n + m) (B ∘ₗ A) := by
-  obtain ⟨Φ, hΦ, hΦA⟩ := hA
-  obtain ⟨Ψ, hΨ, hΨB⟩ := hB
-  refine ⟨Ψ ∘ₗ Φ, hΦ.comp hΨ, ?_⟩
-  rw [LinearMap.comp_assoc, hΦA, ← LinearMap.comp_assoc, hΨB, LinearMap.comp_assoc]
-
-private theorem IsBlocked.mono {n m : ℕ}
-    {A : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-    (hA : IsBlocked Γ' f n A) (hnm : n ≤ m) : IsBlocked Γ' f m A :=
-  let ⟨Φ, hΦ, hΦA⟩ := hA
-  ⟨Φ, hΦ.mono hnm, hΦA⟩
-
-/-- A product of maps each realised on the blocks in depth one is realised in depth the number
-of factors. -/
-private theorem isBlocked_prod
-    (l : List (Module.End ℂ (Matrix (Config X) (Config X) ℂ)))
-    (hl : ∀ A ∈ l, IsBlocked Γ' f 1 A) : IsBlocked Γ' f l.length l.prod := by
-  induction l with
-  | nil =>
-    refine ⟨LinearMap.id, IsProtocol.id, ?_⟩
-    rw [List.prod_nil, Module.End.one_eq_id, LinearMap.id_comp, LinearMap.comp_id]
-  | cons A l ih =>
-    rw [List.prod_cons, Module.End.mul_eq_comp, List.length_cons]
-    exact (ih fun B hB ↦ hl B (List.mem_cons_of_mem _ hB)).comp (hl A List.mem_cons_self)
-
-/-- A trace-preserving layer whose cells have pairwise disjoint covering cells is realised on the
-blocks in depth one, and in depth zero when it has no cells. -/
-private theorem isBlocked_layer (hB : Γ.Blocking Γ' f r) (L : Layer Γ KrausGate X Y)
-    (hL : ∀ b₁ ∈ L.cells, ∀ b₂ ∈ L.cells, hB.cover b₁ ≠ hB.cover b₂ →
-      Disjoint (Γ'.cell (hB.cover b₁)) (Γ'.cell (hB.cover b₂)))
-    (hTP : L.Forall KrausGate.ev KrausFamily.IsTP) :
-    IsBlocked Γ' f (if L.cells = ∅ then 0 else 1) ((Circuit.ofLayer L).map KrausGate.ev) := by
-  obtain ⟨L', hcells, hTP', hmap⟩ :=
-    L.exists_coarsen f hB.cover (fun b _ ↦ hB.image_subset b) hL
-  refine ⟨_, ⟨Circuit.ofLayer L', ⟨hTP' hTP, fun _ ↦ trivial⟩, ?_, rfl,
-    Circuit.isUnbranched_ofLayer L'⟩, hmap⟩
-  rw [Circuit.depth_ofLayer, Layer.depth]
-  split_ifs with h₁ h₂ <;> try omega
-  rw [hcells, h₂, Finset.image_empty, Finset.filter_empty] at h₁
-  exact absurd h₁ Finset.not_nonempty_empty
-
-omit [Fintype S] [Fintype S'] [DecidableEq S'] in
+omit [Fintype S] in
 /-- An onsite layer has no cells. -/
 private theorem cells_ofOnsite {X Y : S → Type} (o : (s : S) → KrausFamily (X s) (Y s)) :
     (ofOnsite (Γ := Γ) (G := KrausGate) o).cells = ∅ :=
   rfl
-
-/-- A trace-preserving layer on nonempty bases is realised on the blocks in `r` times its depth.
-The layer is encoded into the sums of its input and output bases, split into its onsite families
-and the `r` colour classes of its gates, and each part is coarsened. -/
-private theorem exists_block_layer (hB : Γ.Blocking Γ' f r) [∀ s, Nonempty (X s)]
-    (L : Layer Γ KrausGate X Y) (hTP : L.Forall KrausGate.ev KrausFamily.IsTP) :
-    ∃ c' : Circuit Γ' KrausGate (blockSystem f X) (blockSystem f Y), c'.IsUnbranched ∧
-      c'.Forall KrausGate.ev KrausFamily.IsTP ∧ c'.depth ≤ r * L.depth ∧
-      c'.map KrausGate.ev ∘ₗ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X).symm).toLinearMap =
-        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f Y).symm).toLinearMap ∘ₗ
-          (Circuit.ofLayer L).map KrausGate.ev := by
-  suffices h : IsBlocked Γ' f (r * L.depth) ((Circuit.ofLayer L).map KrausGate.ev) by
-    obtain ⟨_, ⟨c', hTP', hd, rfl, hu⟩, hm⟩ := h
-    exact ⟨c', hu, hTP', hd, hm⟩
-  by_cases hcells : L.cells = ∅
-  · refine (isBlocked_layer hB L (by simp [hcells]) hTP).mono ?_
-    rw [ite_eq_left hcells]
-    exact Nat.zero_le _
-  have hdepth : L.depth = 1 := by
-    obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.symm.mpr hcells
-    exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, hB.cost_pos b⟩⟩
-  rw [hdepth, mul_one]
-  have := L.nonempty_output_of_forall_isTP KrausGate.ev hTP
-  let W : S → Type := fun s ↦ X s ⊕ Y s
-  let e : ∀ s, X s ↪ W s := fun _ ↦ Function.Embedding.inl
-  let e' : ∀ s, Y s ↪ W s := fun _ ↦ Function.Embedding.inr
-  let y₀ : ∀ s, Y s := fun _ ↦ Classical.arbitrary _
-  obtain ⟨L', hcells', hTP', hL'⟩ := L.exists_encoded hTP e e'
-  have hmap : (Circuit.ofLayer L).map KrausGate.ev =
-      (decodeCircuit Γ e' y₀).map KrausGate.ev ∘ₗ
-        ((Circuit.ofLayer (freeLayer L')).map KrausGate.ev ∘ₗ
-          ((List.ofFn fun c ↦ (Circuit.ofLayer (colourLayer L'.cells L'.pairwiseDisjoint L'.gate
-            (hB.colour ∘ hB.cover) c)).map KrausGate.ev).prod ∘ₗ
-              (encodeCircuit Γ e).map KrausGate.ev)) := by
-    calc (Circuit.ofLayer L).map KrausGate.ev
-        = (decodeCircuit Γ e' y₀).map KrausGate.ev ∘ₗ ((encodeCircuit Γ e').map KrausGate.ev ∘ₗ
-            (Circuit.ofLayer L).map KrausGate.ev) := by
-          rw [← LinearMap.comp_assoc, map_decodeCircuit_comp_map_encodeCircuit, LinearMap.id_comp]
-      _ = (decodeCircuit Γ e' y₀).map KrausGate.ev ∘ₗ ((Circuit.ofLayer L').map KrausGate.ev ∘ₗ
-            (encodeCircuit Γ e).map KrausGate.ev) := by rw [hL']
-      _ = _ := by
-          rw [map_split L', map_ofCells_eq_prod _ _ _ (hB.colour ∘ hB.cover)]
-          simp only [LinearMap.comp_assoc]
-  rw [hmap]
-  refine IsBlocked.mono (n := 0 + r + 0 + 0)
-    (IsBlocked.comp (IsBlocked.comp (IsBlocked.comp ?_ ?_) ?_) ?_) (by omega)
-  · refine (isBlocked_layer hB _ (by simp [cells_ofOnsite])
-      ⟨fun b ↦ absurd b.property (by simp [ofOnsite]),
-      fun _ ↦ KrausFamily.isTP_embed _⟩).mono ?_
-    simp [cells_ofOnsite]
-  · refine (isBlocked_prod _ fun A hA ↦ ?_).mono (List.length_ofFn).le
-    obtain ⟨c, rfl⟩ := List.mem_ofFn.mp hA
-    refine (isBlocked_layer hB _ (fun b₁ hb₁ b₂ hb₂ hne ↦ hB.disjoint _ _ ?_ hne) ?_).mono ?_
-    · exact ((Finset.mem_filter.mp hb₁).2.trans (Finset.mem_filter.mp hb₂).2.symm :)
-    · refine forall_ofCells KrausGate.ev
-        (fun {α} _ _ ↦ (KrausFamily.isUnitary_single (one_mem _)).isTP) _ _ _ fun b ↦ ?_
-      exact hTP'.1 ⟨b.val, (Finset.mem_filter.mp b.property).1⟩
-    · split_ifs <;> omega
-  · refine (isBlocked_layer hB _ (by simp [cells_ofOnsite])
-      ⟨fun b ↦ absurd b.property (by simp [ofOnsite]),
-      fun s ↦ isTP_freeFamily L' hTP'.2 s.val⟩).mono ?_
-    simp [cells_ofOnsite]
-  · refine (isBlocked_layer hB _ (by simp [cells_ofOnsite])
-      ⟨fun b ↦ absurd b.property (by simp [ofOnsite]),
-      fun _ ↦ KrausFamily.isTP_decode _ _⟩).mono ?_
-    simp [cells_ofOnsite]
-
-end Block
 
 end Layer
 
@@ -376,59 +250,6 @@ section Block
 variable {S' : Type} [Fintype S'] [DecidableEq S'] {Γ' : Geometry S'} {f : S → S'} {r : ℕ}
   {X Y Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-
-omit [∀ s, DecidableEq (Z s)] in
-/-- **Blocking a protocol.** Let `Γ` be blocked into `Γ'` along `f` with `r` colours. A protocol of
-depth `T` on `Γ` from `X` to `Z` is, read on the blocks, a protocol of depth `r * T` on `Γ'` from
-the blocked system of `X` to that of `Z`: its map is `Φ` conjugated by the identifications of the
-configurations of the systems with those of the blocked systems.
-
-The input bases are nonempty: the layers are realised one at a time along the unbranched circuit
-of the protocol, and on an empty basis the empty Kraus family is trace-preserving, so a layer
-would have no branch to continue along (`Circuit.exists_substitute`). On the ring, with
-`Geometry.ringBlocking`, the depth is `2T` for an even number of blocks and `3T` for an odd one.
-
-This theorem is formalization-side: it is the blocking of arXiv:2103.13367v3, `main.tex`,
-lines 287–289, for any blocking of geometries. -/
-theorem IsProtocol.block [∀ s, Nonempty (X s)] (hB : Γ.Blocking Γ' f r) {T : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsProtocol Γ T Φ) :
-    IsProtocol Γ' (r * T)
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv f Z).symm).toLinearMap ∘ₗ Φ ∘ₗ
-        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X)).toLinearMap) := by
-  let : ∀ s, DecidableEq (Z s) := fun _ ↦ Classical.decEq _
-  obtain ⟨c, hTP, hd, rfl, hu⟩ := h
-  let Ψ : SystemMap S S' := ⟨blockSystem f, fun _ _ ↦ inferInstance, fun _ _ ↦ inferInstance⟩
-  obtain ⟨c', hu', hTP', hd', hm⟩ := Circuit.exists_substitute (Γ' := Γ') Ψ
-    (fun X _ _ ↦ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X).symm).toLinearMap) r
-    (fun _ _ _ _ _ _ _ L hL ↦ Layer.exists_block_layer hB L hL) c hu hTP
-  refine ⟨c', hTP', hd'.trans (Nat.mul_le_mul_left r hd), ?_, hu'⟩
-  have hid : (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X).symm).toLinearMap ∘ₗ
-      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X)).toLinearMap = LinearMap.id := by
-    refine LinearMap.ext fun ρ ↦ ?_
-    simp
-  rw [← LinearMap.comp_id (c'.map KrausGate.ev), ← hid, ← LinearMap.comp_assoc, hm,
-    LinearMap.comp_assoc]
-
-/-- **A conversion followed by a conversion on the blocks.** If `ρ` is converted into `σ` in depth
-`T` on `Γ`, and the blocked `σ` is converted into `τ` in depth `U` on `Γ'`, then the blocked `ρ`
-is converted into `τ` in depth `r * T + U` on `Γ'`. The input bases are nonempty, as in
-`IsProtocol.block`.
-
-Source: arXiv:2103.13367v3, `main.tex`, lines 287–289 (a state is converted, its sites are
-grouped into blocks, and the blocked state is converted further). -/
-theorem IsConversion.block_trans [∀ s, Nonempty (X s)] (hB : Γ.Blocking Γ' f r) {T U : ℕ}
-    {Z' : S' → Type} [∀ s, Fintype (Z' s)] {ρ : Matrix (Config X) (Config X) ℂ}
-    {σ : Matrix (Config Y) (Config Y) ℂ} {τ : Matrix (Config Z') (Config Z') ℂ}
-    (h₁ : IsConversion Γ T ρ σ)
-    (h₂ : IsConversion Γ' U
-      (reindex (blockConfigEquiv f Y).symm (blockConfigEquiv f Y).symm σ) τ) :
-    IsConversion Γ' (r * T + U)
-      (reindex (blockConfigEquiv f X).symm (blockConfigEquiv f X).symm ρ) τ := by
-  obtain ⟨Φ, hΦ, rfl⟩ := h₁
-  obtain ⟨Ψ, hΨ, rfl⟩ := h₂
-  refine ⟨_, (hΦ.block hB).comp hΨ, ?_⟩
-  simp
 
 omit [DecidableEq S] [Fintype S'] in
 private theorem card_blockSystem_bounds {B k : ℕ} (hB1 : 1 ≤ B)
@@ -642,13 +463,11 @@ and suppose every block preimage `blockPreimage f {t}` has at most `k` sites. A 
 of local dimension bound `B ≥ 1` and depth `T` on `Γ` is, read on the blocks, a bounded protocol
 of local dimension bound `B ^ k` and depth `r * T` on `Γ'`.
 
-Encoding each nontrivial layer into `Fin B` instead of `X s ⊕ Y s` keeps the blocked local
-dimension bound sharp at `B ^ k` (without an extra factor of `2 ^ k`). On the ring of `M * k`
-sites with `Geometry.ringBlocking M k`, every block preimage has cardinality `k`, giving bound
-`B ^ k` and depth `2T` (`M` even) or `3T` (`M` odd).
-
-Source: arXiv:2103.13367v3, `main.tex`, lines 287–289 (grouping blocks of `k` neighbouring sites
-scales a uniform local dimension bound `B` to `B ^ k`). -/
+Encoding each nontrivial layer into `Fin B` keeps the blocked local dimension bound at `B ^ k`. On
+the ring of `M * k` sites with `Geometry.ringBlocking M k`, every block preimage has cardinality
+`k`, giving bound `B ^ k` and depth `2T` (`M` even) or `3T` (`M` odd). Source: arXiv:2103.13367v3,
+`main.tex`, lines 287–289 (grouping blocks of `k` neighbouring sites scales a uniform local
+dimension bound `B` to `B ^ k`). -/
 theorem IsBoundedProtocol.block {B k T : ℕ} (hB1 : 1 ≤ B)
     (hcard : ∀ t : S', (blockPreimage f {t}).card ≤ k) (hB : Γ.Blocking Γ' f r)
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
@@ -666,6 +485,53 @@ theorem IsBoundedProtocol.block {B k T : ℕ} (hB1 : 1 ≤ B)
     simp
   rw [← LinearMap.comp_id (c'.map KrausGate.ev), ← hid, ← LinearMap.comp_assoc, hm,
     LinearMap.comp_assoc]
+
+omit [∀ s, DecidableEq (Z s)] in
+/-- **Blocking a protocol.** Let `Γ` be blocked into `Γ'` along `f` with `r` colours. A protocol of
+depth `T` on `Γ` from `X` to `Z` is, read on the blocks, a protocol of depth `r * T` on `Γ'` from
+the blocked system of `X` to that of `Z`: its map is `Φ` conjugated by the identifications of the
+configurations of the systems with those of the blocked systems.
+
+The input bases are nonempty, so that the circuit of the protocol has some local dimension bound
+(`Circuit.exists_isDimBounded`), and the depth in `IsBoundedProtocol.block` does not depend on the
+bound; on an empty basis the empty Kraus family is trace-preserving, and a layer may have no branch
+to continue along. On the ring, with
+`Geometry.ringBlocking`, the depth is `2T` for an even number of blocks and `3T` for an odd one.
+
+This theorem is formalization-side: it is the blocking of arXiv:2103.13367v3, `main.tex`,
+lines 287–289, for any blocking of geometries. -/
+theorem IsProtocol.block [∀ s, Nonempty (X s)] (hB : Γ.Blocking Γ' f r) {T : ℕ}
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsProtocol Γ T Φ) :
+    IsProtocol Γ' (r * T)
+      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv f Z).symm).toLinearMap ∘ₗ Φ ∘ₗ
+        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv f X)).toLinearMap) := by
+  obtain ⟨c, hTP, hd, hmap, hu⟩ := h
+  obtain ⟨B, hdim⟩ := c.exists_isDimBounded hTP
+  obtain ⟨c', hTP', hd', hmap', hu', -⟩ := IsBoundedProtocol.block (le_max_right B 1)
+    (fun _ ↦ Finset.card_le_univ _) hB
+    ⟨c, hTP, hd, hmap, hu, hdim.mono subset_rfl (le_max_left B 1)⟩
+  exact ⟨c', hTP', hd', hmap', hu'⟩
+
+/-- **A conversion followed by a conversion on the blocks.** If `ρ` is converted into `σ` in depth
+`T` on `Γ`, and the blocked `σ` is converted into `τ` in depth `U` on `Γ'`, then the blocked `ρ`
+is converted into `τ` in depth `r * T + U` on `Γ'`. The input bases are nonempty, as in
+`IsProtocol.block`.
+
+Source: arXiv:2103.13367v3, `main.tex`, lines 287–289 (a state is converted, its sites are
+grouped into blocks, and the blocked state is converted further). -/
+theorem IsConversion.block_trans [∀ s, Nonempty (X s)] (hB : Γ.Blocking Γ' f r) {T U : ℕ}
+    {Z' : S' → Type} [∀ s, Fintype (Z' s)] {ρ : Matrix (Config X) (Config X) ℂ}
+    {σ : Matrix (Config Y) (Config Y) ℂ} {τ : Matrix (Config Z') (Config Z') ℂ}
+    (h₁ : IsConversion Γ T ρ σ)
+    (h₂ : IsConversion Γ' U
+      (reindex (blockConfigEquiv f Y).symm (blockConfigEquiv f Y).symm σ) τ) :
+    IsConversion Γ' (r * T + U)
+      (reindex (blockConfigEquiv f X).symm (blockConfigEquiv f X).symm ρ) τ := by
+  obtain ⟨Φ, hΦ, rfl⟩ := h₁
+  obtain ⟨Ψ, hΨ, rfl⟩ := h₂
+  refine ⟨_, (hΦ.block hB).comp hΨ, ?_⟩
+  simp
 
 private theorem card_blockPreimage_divNat {M k : ℕ} [NeZero M] [NeZero k] (s' : Fin M) :
     (blockPreimage (Fin.divNat (m := M) (n := k)) {s'}).card = k := by

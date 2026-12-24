@@ -729,33 +729,36 @@ depth $rT$ on the blocks, where $r$ is the number of colours. For the ring of $M
 blocked into $M$ blocks of $k$ consecutive sites (Definition~\ref{def:circuits_ring_blocking})
 the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
 
-\begin{theorem}[Blocking a protocol]
-    \label{thm:protocols_block}
-    \lean{QuantumCircuit.IsProtocol.block}
+\begin{theorem}[Blocking a dimension-bounded protocol]
+    \label{thm:protocols_block_bounded}
+    \lean{QuantumCircuit.IsBoundedProtocol.block}
     \leanok
-    \uses{def:protocols_protocol, def:circuits_blocking, def:sites_block}
-    Let $\Gamma$ be blocked into $\Gamma'$ along $f$ with $r$ colours, let the bases of $X$ be
-    nonempty, and let $\Phi$ from the matrices on $\mathcal H_X$ to those on $\mathcal H_Z$ be
-    realised by a protocol of depth at most $T$ on $\Gamma$. Then $\pi_Z\circ\Phi\circ\pi_X^{-1}$
-    is realised by a protocol of depth at most $rT$ on $\Gamma'$, where $\pi_X$ identifies the
-    matrices on $\mathcal H_X$ with those on the blocked system.
+    \uses{def:protocols_protocol, def:circuits_dim_bounded,
+        def:circuits_blocking, def:sites_block}
+    Let $B\ge1$, let $\Gamma$ be blocked into $\Gamma'$ along $f\colon S\to S'$ with $r$ colours
+    such that every fibre $f^{-1}(\{t\})$ has at most $k$ sites, and let $\Phi$ from the matrices on
+    $\mathcal H_X$ to those on $\mathcal H_Z$ be realised on $\Gamma$ by a protocol of depth at
+    most $T$ bounded by $B$. Then $\pi_Z\circ\Phi\circ\pi_X^{-1}$ is realised on $\Gamma'$ by a protocol of depth at most $rT$
+    bounded by $B^k$, where $\pi_X$ identifies the matrices on $\mathcal H_X$ with those on the
+    blocked system.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:circuits_substitute, def:circuits_layer_map, lem:circuits_tp_nonempty,
+    \uses{def:circuits_layer_map, lem:circuits_tp_nonempty, lem:circuits_dim_bounded,
         def:protocols_encoding, lem:protocols_encoding, thm:protocols_encoded_layer,
         def:circuits_of_cells, thm:circuits_of_cells, def:circuits_layer, def:circuits_costs,
         thm:circuits_coarsen, thm:circuits_composition, thm:circuits_cost_subadditive,
         lem:circuits_duality, lem:circuits_local_gate_unitary, lem:kraus_family_channel,
         thm:protocols_comp}
-    By Theorem~\ref{thm:circuits_substitute}, applied to the blocking of systems with the
-    identifications $\pi_X$ and $K=r$, it suffices to realise a single trace-preserving layer
-    $L$ from $X$ to $Y$ on nonempty bases by a protocol on $\Gamma'$ of depth at most $r$
-    times the depth of $L$, intertwining $\pi_X$ and $\pi_Y$. If $L$ has no cells,
-    Theorem~\ref{thm:circuits_coarsen} gives a layer on $\Gamma'$ with no cells, of depth $0$.
-    Otherwise $L$ has depth $1$, since the cells of $\Gamma$ have positive cost. The bases
-    of $Y$ are nonempty by Lemma~\ref{lem:circuits_tp_nonempty}; let $W_s=X_s\sqcup Y_s$, and
-    let $\mathcal E$ and $\mathcal D$ be the sitewise encoding of $X$ and decoding of $Y$
-    along the two inclusions into $W$ (Definition~\ref{def:protocols_encoding}).
+    A block has at most $k$ sites, so a basis with between $1$ and $B$ elements at every site has
+    between $1$ and $B^k$ elements on every block. The circuit of $\Phi$ is unbranched, and
+    protocols on the blocks compose (Theorem~\ref{thm:protocols_comp}), so it suffices to realise
+    a single trace-preserving layer $L$ from $X$ to $Y$ by a protocol on $\Gamma'$ bounded by
+    $B^k$ of depth at most $r$ times the depth of $L$, intertwining $\pi_X$ and $\pi_Y$. If $L$
+    has no cells, Theorem~\ref{thm:circuits_coarsen} gives a layer on $\Gamma'$ with no cells, of
+    depth $0$. Otherwise $L$ has depth $1$, since the cells of $\Gamma$ have positive cost, and
+    all its parts are first made to act on one system. Let $W_s=\{0,\dots,B-1\}$ at every site,
+    and let $\mathcal E$, $\mathcal E_Y$ be the sitewise encodings of $X$ and $Y$ into $W$ and
+    $\mathcal D$ the decoding of $Y$ (Definition~\ref{def:protocols_encoding}).
     Theorem~\ref{thm:protocols_encoded_layer} gives a trace-preserving layer $L'$ on $W$ with
     the cells of $L$ and $\Phi_{L'}\circ\mathcal E=\mathcal E_Y\circ\Phi_L$, so
     $\Phi_L=\mathcal D\circ\Phi_{L'}\circ\mathcal E$ by Lemma~\ref{lem:protocols_encoding}.
@@ -782,7 +785,27 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
     trace-preserving layer whose cells have pairwise disjoint covering cells, those of one
     colour, so Theorem~\ref{thm:circuits_coarsen} gives a layer on $\Gamma'$ realising it,
     of depth $0$ for $\mathcal E$, $O$ and $\mathcal D$, which have no cells, and at most $1$
-    for each $L'_c$. Composing these layers gives a protocol of depth at most $r$.
+    for each $L'_c$. Composing these layers gives a protocol of depth at most $r$
+    bounded by $B^k$.
+\end{proof}
+
+\begin{theorem}[Blocking a protocol]
+    \label{thm:protocols_block}
+    \lean{QuantumCircuit.IsProtocol.block}
+    \leanok
+    \uses{def:protocols_protocol, def:circuits_blocking, def:sites_block}
+    Let $\Gamma$ be blocked into $\Gamma'$ along $f$ with $r$ colours, let the bases of $X$ be
+    nonempty, and let $\Phi$ from the matrices on $\mathcal H_X$ to those on $\mathcal H_Z$ be
+    realised by a protocol of depth at most $T$ on $\Gamma$. Then $\pi_Z\circ\Phi\circ\pi_X^{-1}$
+    is realised by a protocol of depth at most $rT$ on $\Gamma'$, where $\pi_X$ identifies the
+    matrices on $\mathcal H_X$ with those on the blocked system.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:protocols_block_bounded, lem:circuits_dim_bounded}
+    The circuit of the protocol is trace-preserving on nonempty bases, so its bases have between
+    $1$ and $B$ elements for some $B$ (Lemma~\ref{lem:circuits_dim_bounded}). The depth in
+    Theorem~\ref{thm:protocols_block_bounded} does not depend on $B$, nor on the size
+    $k\le\lvert S\rvert$ of the blocks.
 \end{proof}
 
 \begin{theorem}[A conversion followed by a conversion on the blocks]
@@ -801,38 +824,6 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
     \uses{thm:protocols_block, thm:protocols_comp}
     Theorem~\ref{thm:protocols_block} realises the first conversion, read on the blocks, in
     depth $rT$, and composition with the second adds the depths.
-\end{proof}
-
-\begin{theorem}[Blocking a dimension-bounded protocol]
-    \label{thm:protocols_block_bounded}
-    \lean{QuantumCircuit.IsBoundedProtocol.block}
-    \leanok
-    \uses{thm:protocols_block, def:protocols_protocol, def:circuits_dim_bounded,
-        def:circuits_blocking, def:sites_block}
-    Let $B\ge1$, let $\Gamma$ be blocked into $\Gamma'$ along $f\colon S\to S'$ with $r$ colours
-    such that every fibre $f^{-1}(\{t\})$ has at most $k$ sites, and let $\Phi$ be realised on
-    $\Gamma$ by a protocol of depth at most $T$ bounded by $B$. Then
-    $\pi_Z\circ\Phi\circ\pi_X^{-1}$ is realised on $\Gamma'$ by a protocol of depth at most $rT$
-    bounded by $B^k$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:protocols_encoded_layer, thm:circuits_of_cells, thm:circuits_coarsen,
-        lem:circuits_tp_nonempty, lem:circuits_dim_bounded, lem:protocols_encoding,
-        thm:protocols_comp}
-    By structural induction on the unbranched circuit of $\Phi$. The empty circuit is the identity
-    on the blocks, where each blocked basis has cardinality
-    $\prod_{s\in f^{-1}(\{t\})}\lvert X_s\rvert\le B^k$. For a step layer $L$ from $X$ to $V$
-    followed by a continuation, every basis of $X$ and $V$ has between $1$ and $B$ elements
-    (Lemma~\ref{lem:circuits_tp_nonempty}). If $L$ has no cells, coarsening $L$ directly along $f$
-    (Theorem~\ref{thm:circuits_coarsen}) gives a depth-$0$ layer bounded by $B^k$. Otherwise,
-    encode $L$ onto the fixed register $\{0,\dots,B-1\}$ at every site
-    (Theorem~\ref{thm:protocols_encoded_layer}), split the encoded layer into its onsite part and
-    $r$ colour layers (Theorem~\ref{thm:circuits_of_cells}), coarsen each part along $f$
-    (Theorem~\ref{thm:circuits_coarsen}), and decode back to $V$ on the blocks
-    (Lemma~\ref{lem:protocols_encoding}). Every intermediate blocked register has cardinality
-    $\prod_{s\in f^{-1}(\{t\})}B\le B^k$ (using $B\ge1$), and composing the blocked layer of
-    depth at most $r$ with the inductive blocked continuation (Theorem~\ref{thm:protocols_comp})
-    gives depth at most $rT$ and dimension bound $B^k$.
 \end{proof}
 
 \section{Unitary dilation}
