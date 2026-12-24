@@ -141,33 +141,15 @@ theorem forall_clipped_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
       ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
         ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
     (hψ : toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω ≠ 0) (j : Fin m) :
-    K j * ManyBody.regionState (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω) (D j) =
-        ManyBody.regionState (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω)
-            (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω) (D j) =
-          W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)| := by
+    IsClippedFilter (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω) (D j) (a j)
+      (K j) := by
   set ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
   have hunit : ∀ i, IsUnit (K i).det := fun i ↦
     (Matrix.isUnit_iff_isUnit_det _).mp ((hK i).posDef (hf i)).isUnit
   -- one step: stationarity at `j` given stationarity of the outer filters
   have step : ∀ j : Fin m, (∀ i : Fin m, j < i →
       K i * ManyBody.regionState ψ (D i) = ManyBody.regionState ψ (D i) * K i) →
-      K j * ManyBody.regionState ψ (D j) = ManyBody.regionState ψ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState ψ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)| := by
+      IsClippedFilter ψ (D j) (a j) (K j) := by
     intro j hout
     have hsplit := liftProd_chainList_split D K j
     have hψeq : ψ = toEuclideanLin (liftProd (chainList D K (j < ·)) * ManyBody.place (D j) (K j) *

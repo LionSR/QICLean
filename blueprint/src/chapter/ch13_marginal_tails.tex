@@ -734,7 +734,8 @@ depend on the common values there.
     \label{prop:stationary_filter_clipped}
     \lean{Entropy.IsFeasibleFilter, Entropy.IsFeasibleFilter.conj,
         Entropy.IsFeasibleFilter.posDef, Entropy.trace_cfc_conj_diagonal,
-        Entropy.IsFeasibleFilter.of_common_basis, Entropy.exists_clipped_of_max_feasible}
+        Entropy.IsFeasibleFilter.of_common_basis, Entropy.IsClippedFilter,
+        Entropy.exists_clipped_of_max_feasible}
     \leanok
     \uses{lem:filter_stationarity, lem:filter_clipping, lem:commuting_hermitian}
     A filter on $D$ is feasible at floor $f>0$ and weight $a>0$ when it is
@@ -742,9 +743,10 @@ depend on the common values there.
     Let a feasible filter $K$ maximize the output norm of
     $A(K\otimes1)Cw$ among feasible filters, where $A$ is a product of filters
     on regions containing $D$, each commuting with its regional state of the
-    output $\psi\ne0$, and let $\#\cdot f<1$. Then $K$ commutes with
-    $\rho_{\psi,D}$, and in a common eigenbasis $K=W\operatorname{diag}(l)W^*$,
-    $\rho_{\psi,D}=W\operatorname{diag}(q)W^*$ with
+    output $\psi\ne0$, and let $\#\cdot f<1$. Then $K$ is \emph{clipped with weight $a$}
+    relative to $\psi$: it commutes with $\rho_{\psi,D}$, and in a common eigenbasis
+    $K=W\operatorname{diag}(l)W^*$ with $l>0$,
+    $\rho_{\psi,D}=W\operatorname{diag}(q)W^*$ and
     $|\log(l_i/l_k)|\le\frac a2|\log(q_i/q_k)|$ for positive $q_i,q_k$.
 \end{proposition}
 \begin{proof}\leanok

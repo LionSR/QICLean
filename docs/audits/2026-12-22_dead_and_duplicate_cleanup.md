@@ -513,6 +513,10 @@ metrics. No statement that is kept gained a hypothesis.
   `HasBoundedChange.mono`, `HasBoundedChange.perm_left`, `HasBoundedChange.perm_right`,
   `hasBoundedChange_of_perm`, `hasBoundedChange_refl`, `hasBoundedChange_liftOne`,
   `hasBoundedChange_liftTwo`, `hasBoundedChange_activate`, `hasBoundedChange_perm_liftOne`.
+- **Clipped filters.** The properties of a maximizing filter (it commutes with the regional state
+  and its logarithmic spectrum is a clipped multiple of that of the state) were spelled out in
+  twelve statements. They are now the predicate `Entropy.IsClippedFilter`, by definition the same
+  conjunction.
 
 ## Kept although unused
 

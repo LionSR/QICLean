@@ -381,15 +381,7 @@ theorem abs_re_inner_sub_chain_conj_le_sharp (D : ℕ → Finset V)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
     (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
     (a : Fin m → ℝ) (ha : ∀ j, a j ≤ 1)
-    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
+    (hcl : ∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j))
     {S : Finset V} {X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ}
         (hX : ManyBody.IsSupportedOn X S)
     (hXh : X.IsHermitian) (σ₀ : (∀ v, Fin (n v))) {c₀ : ℝ}
@@ -417,15 +409,7 @@ theorem abs_re_inner_sub_chain_conj_le_logarithmic (D : ℕ → Finset V)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
     (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
     (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
-    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
+    (hcl : ∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j))
     {S : Finset V} {X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ}
     (hX : ManyBody.IsSupportedOn X S) (hXh : X.IsHermitian) (σ₀ : (∀ v, Fin (n v)))
     {c₀ : ℝ} (hXn : ‖X‖ ≤ c₀)
@@ -463,27 +447,11 @@ theorem clipped_smul {D : Finset V}
     {L : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
     (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ}
     {ψ : EuclideanSpace ℂ (∀ v, Fin (n v))} {a : ℝ} {c : ℂ} (hc : c ≠ 0)
-    (h : L * ManyBody.regionState ψ D = ManyBody.regionState ψ D * L ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
-          (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ L = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState ψ D = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)|) :
-    L * ManyBody.regionState (c • ψ) D = ManyBody.regionState (c • ψ) D * L ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
-          (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ L = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState (c • ψ) D = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)| := by
+    (h : IsClippedFilter ψ D a L) :
+    IsClippedFilter (c • ψ) D a L := by
   obtain ⟨hcomm, W, l, q, hW, hl, hL, hρ, hclip⟩ := h
   have hs : 0 < ‖c‖ ^ 2 := by positivity
-  rw [regionState_smul]
+  rw [IsClippedFilter, regionState_smul]
   refine ⟨by rw [Matrix.mul_smul, Matrix.smul_mul, hcomm], W, l, fun i ↦ ‖c‖ ^ 2 * q i, hW, hl,
     hL, ?_, fun i k hi hk ↦ ?_⟩
   · beta_reduce
@@ -557,15 +525,7 @@ theorem re_inner_sub_le_of_chain_sharp (D : ℕ → Finset V) (hD : ∀ i j : Fi
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
     (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
     (a : Fin m → ℝ) (ha : ∀ j, a j ≤ 1)
-    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
+    (hcl : ∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j))
     {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
         (hherm : ∀ i, (h i).IsHermitian)
@@ -597,15 +557,7 @@ theorem re_inner_sub_le_of_chain (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
     (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
     (a : Fin m → ℝ) (ha : ∀ j, a j ≤ 1 / 2)
-    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
+    (hcl : ∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j))
     {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
         (hherm : ∀ i, (h i).IsHermitian)
@@ -639,15 +591,7 @@ theorem re_inner_sub_le_of_chain_logarithmic (D : ℕ → Finset V)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
     (hunit : ∀ i, IsUnit (K i).det) {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (hφ : ‖φ‖ = 1)
     (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
-    (hcl : ∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|)
+    (hcl : ∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j))
     {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
         (hherm : ∀ i, (h i).IsHermitian)
@@ -694,15 +638,7 @@ private theorem normalized_chain_data_of_max (D : ℕ → Finset V)
     let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
     let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
     (∀ j, IsUnit (K j).det) ∧ ‖φ‖ = 1 ∧
-    (∀ j, K j * ManyBody.regionState φ (D j) = ManyBody.regionState φ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState φ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)|) ∧
+    (∀ j : Fin m, IsClippedFilter φ (D j) (a j) (K j)) ∧
     liftProdInv (chainList D K fun _ ↦ True) *
       liftProd (chainList D K fun _ ↦ True) = 1 := by
   set ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
