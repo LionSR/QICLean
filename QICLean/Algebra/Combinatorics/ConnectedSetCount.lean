@@ -33,6 +33,8 @@ the namespace `SimpleGraph`.
 
 * `SimpleGraph.card_connected_induce_mem_le` — the connected sets of size `n` through a vertex.
 * `SimpleGraph.card_connected_induce_le_exponential` — all connected sets of size `n`.
+* `SimpleGraph.connected_induce_insert`, `SimpleGraph.exists_connected_induce_erase` — a connected
+  set through a vertex is built, and taken apart, one vertex at a time.
 * `SimpleGraph.exists_coloring_list_of_forall_degree_le`,
   `SimpleGraph.colorable_succ_of_forall_degree_le`: greedy colouring of a graph of bounded degree.
 -/
@@ -116,6 +118,55 @@ theorem exists_closedWalk_support_toFinset_eq [DecidableEq V] (G : SimpleGraph V
       by rw [card_insert_of_notMem hdT', hT], q, by rw [hq, hp]; omega, ?_⟩
     ext x
     simp [hqsupp, ← hpT, or_comm]
+
+/-- A connected vertex set stays connected when a neighbour of one of its vertices is added. -/
+theorem connected_induce_insert (G : SimpleGraph V) {S : Set V} {x b : V}
+    (hS : (G.induce S).Connected) (hx : x ∈ S) (h : G.Adj x b) :
+    (G.induce (insert b S)).Connected := by
+  have h1 := G.induce_union_connected hS.preconnected
+    (G.induce_pair_connected_of_adj h).preconnected ⟨x, hx, by simp⟩
+  have h2 : insert b S = S ∪ {x, b} := by
+    ext y
+    simp only [Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff]
+    exact ⟨by tauto, by rintro (h | rfl | h) <;> tauto⟩
+  rwa [h2]
+
+/-- A connected finite vertex set with at least two vertices contains, for each of its vertices
+`v`, a vertex `b ≠ v` whose removal leaves a connected set with a neighbour of `b`. -/
+theorem exists_connected_induce_erase [DecidableEq V] (G : SimpleGraph V) {S : Finset V} {v : V}
+    (hv : v ∈ S) (hS : (G.induce (S : Set V)).Connected) (h2 : 2 ≤ #S) :
+    ∃ b ∈ S, b ≠ v ∧ (G.induce (S.erase b : Set V)).Connected ∧
+      ∃ x ∈ S.erase b, G.Adj x b := by
+  have hgrow : ∀ T ⊆ S, v ∈ T → #T < #S → ∃ x ∈ T, ∃ b ∈ S, b ∉ T ∧ G.Adj x b := by
+    intro T hTS hvT hT
+    obtain ⟨b, hbS, hbT⟩ : ∃ b ∈ S, b ∉ T := not_subset.1 fun h ↦
+      by have := card_le_card h; omega
+    obtain ⟨W⟩ := hS.preconnected (⟨v, by simpa using hv⟩ : (S : Set V)) ⟨b, by simp [hbS]⟩
+    obtain ⟨d, -, hdT, hdT'⟩ := W.exists_boundary_dart {x | x.val ∈ T}
+      (by simpa using hvT) (by simpa using hbT)
+    exact ⟨_, hdT, _, by simp, hdT', d.adj⟩
+  have key : ∀ k, 1 ≤ k → k ≤ #S →
+      ∃ T ⊆ S, v ∈ T ∧ #T = k ∧ (G.induce (T : Set V)).Connected := by
+    intro k hk
+    induction k, hk using Nat.le_induction with
+    | base =>
+      exact fun _ ↦ ⟨{v}, by simpa using hv, by simp, by simp, by
+        rw [coe_singleton]; exact connected_iff_exists_forall_reachable _ |>.mpr
+          ⟨⟨v, rfl⟩, fun ⟨w, hw⟩ ↦ by cases Set.mem_singleton_iff.mp hw; exact .refl _⟩⟩
+    | succ k hk ih =>
+      intro hkS
+      obtain ⟨T, hTS, hvT, hT, hc⟩ := ih (by omega)
+      obtain ⟨x, hx, b, hbS, hbT, hadj⟩ := hgrow T hTS hvT (by omega)
+      refine ⟨insert b T, insert_subset hbS hTS, mem_insert_of_mem hvT,
+        by rw [card_insert_of_notMem hbT, hT], ?_⟩
+      rw [coe_insert]
+      exact G.connected_induce_insert hc hx hadj
+  obtain ⟨T, hTS, hvT, hT, hc⟩ := key (#S - 1) (by omega) (by omega)
+  obtain ⟨x, hx, b, hbS, hbT, hadj⟩ := hgrow T hTS hvT (by omega)
+  have hTb : T = S.erase b := eq_of_subset_of_card_le
+    (fun y hy ↦ mem_erase.mpr ⟨fun h ↦ hbT (h ▸ hy), hTS hy⟩) (by rw [card_erase_of_mem hbS]; omega)
+  subst hTb
+  exact ⟨b, hbS, fun h ↦ hbT (h ▸ hvT), hc, x, hx, hadj⟩
 
 variable [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
