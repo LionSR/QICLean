@@ -32,6 +32,7 @@ BELOW = {
     "ManyBody.Entropy": "ManyBody.Hamiltonian",
     "ManyBody.Subspace": "ManyBody.Entropy Probability",
     "ManyBody.Replica": "ManyBody.Entropy Representation",
+    "ManyBody.ReflectionPositivity": "ManyBody.Entropy",
     "ManyBody.PoissonWord": "ManyBody.Hamiltonian Probability",
     "Circuit.Gate": "Spectral",
     "Circuit": "Circuit.Gate ManyBody.Sites",
