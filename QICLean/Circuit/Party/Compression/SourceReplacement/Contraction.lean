@@ -241,6 +241,43 @@ private theorem sum_selected_pairs {S : Type} [Fintype S] [DecidableEq S] {A A' 
   rw [← Fintype.sum_prod_type']
   exact Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow S A A') _ _ fun _ ↦ rfl
 
+/-- If the matrix of every selected slot is a combination of the rank-one matrices of the vectors
+`p i a` (ket) and `p' i b` (bra), then the source contraction is the same combination of the
+prepared densities with these vectors at the selected slots. -/
+private theorem sourceContraction_selected_of_eq_sum
+    {K K' : Fin R.length → Type} [∀ i, Fintype (K i)] [∀ i, Fintype (K' i)]
+    (p : ∀ i, K i → EuclideanSpace ℂ (B.left i × B.right i))
+    (p' : ∀ i, K' i → EuclideanSpace ℂ (B.left i × B.right i))
+    (η ζ : ∀ i, EuclideanSpace ℂ (B.left i × B.right i)) (S : Finset (Fin R.length))
+    (E : ∀ i, Matrix (B.left i × B.right i) (B.left i × B.right i) ℂ)
+    (M : ∀ i, Matrix (K i) (K' i) ℂ)
+    (hE : ∀ i, E i = ∑ z : K i × K' i,
+      M i z.1 z.2 • vecMulVec (fun a ↦ p i z.1 a) (fun a ↦ conj (p' i z.2 a)))
+    (v v' : Word (SourceInventory.slotSystem R B X) Y) (ρ : Matrix (Config X) (Config X) ℂ) :
+    sourceContraction
+        (fun x ↦ v.preparedDensityCoefficient R B X (fun _ a ↦ EuclideanSpace.single a 1)
+          (fun _ a ↦ EuclideanSpace.single a 1) (fun _ a ↦ EuclideanSpace.single a 1)
+          (fun _ a ↦ EuclideanSpace.single a 1) v' ρ (fun i ↦ (x i).1) (fun i ↦ (x i).2))
+        (fun i ↦ if i ∈ S then E i else vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) =
+      ∑ a : ∀ i : S, K i, ∑ b : ∀ i : S, K' i, (∏ i : S, M i (a i) (b i)) •
+        (v.preparedMatrix R B (fun i ↦ if h : i ∈ S then p i (a ⟨i, h⟩) else η i) X * ρ *
+          (v'.preparedMatrix R B (fun i ↦ if h : i ∈ S then p' i (b ⟨i, h⟩) else ζ i) X)ᴴ) := by
+  classical
+  have hpw : (fun i ↦ if i ∈ S then E i
+      else vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) =
+      S.piecewise (fun i ↦ ∑ z : K i × K' i,
+        M i z.1 z.2 • vecMulVec (fun a ↦ p i z.1 a) (fun a ↦ conj (p' i z.2 a)))
+        (fun i ↦ vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) := by
+    funext i
+    simp only [Finset.piecewise, hE]
+  rw [hpw, MultilinearMap.map_piecewise_sum_smul]
+  refine (Finset.sum_congr rfl fun (z : ∀ i : S, K i × K' i) _ ↦ congrArg (_ • ·)
+    (sourceContraction_single_dite R B X S η ζ (fun i ↦ p i (z i).1)
+      (fun i ↦ p' i (z i).2) v v' ρ)).trans ?_
+  exact sum_selected_pairs (fun a b ↦ (∏ i : S, M i (a i) (b i)) •
+    (v.preparedMatrix R B (fun i ↦ if h : i ∈ S then p i (a ⟨i, h⟩) else η i) X * ρ *
+      (v'.preparedMatrix R B (fun i ↦ if h : i ∈ S then p' i (b ⟨i, h⟩) else ζ i) X)ᴴ))
+
 /-- **Expanding only the selected slots in the coordinates of the slot bases** is the source
 contraction with arbitrary matrices on those slots and the rank-one matrices of the slot vectors
 elsewhere. No normalization, allowedness or positivity condition is imposed. Source: Theorem 5.2,
@@ -261,34 +298,14 @@ theorem sourceContraction_preparedDensityCoefficient_selected
             (v'.preparedMatrix R B
               (fun i ↦ if h : i ∈ S then EuclideanSpace.single (b ⟨i, h⟩) 1 else ζ i) X)ᴴ) := by
   classical
-  have hE (i : Fin R.length) :
-      ∑ z : (B.left i × B.right i) × (B.left i × B.right i),
-        E i z.1 z.2 • vecMulVec (fun a ↦ EuclideanSpace.single z.1 (1 : ℂ) a)
-          (fun a ↦ conj (EuclideanSpace.single z.2 (1 : ℂ) a)) = E i := by
-    rw [Fintype.sum_prod_type]
-    conv_rhs => rw [Matrix.matrix_eq_sum_single (E i)]
-    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
-    ext s t
-    by_cases ha : s = a <;> by_cases hb : t = b <;>
-      simp_all [vecMulVec_apply, PiLp.single_apply, eq_comm]
-  have hpw : (fun i ↦ if i ∈ S then E i
-      else vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) =
-      S.piecewise (fun i ↦ ∑ z : (B.left i × B.right i) × (B.left i × B.right i),
-        E i z.1 z.2 • vecMulVec (fun a ↦ EuclideanSpace.single z.1 (1 : ℂ) a)
-          (fun a ↦ conj (EuclideanSpace.single z.2 (1 : ℂ) a)))
-        (fun i ↦ vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) := by
-    funext i
-    simp only [Finset.piecewise, hE]
-  rw [hpw, MultilinearMap.map_piecewise_sum_smul]
-  refine (Finset.sum_congr rfl fun (z : ∀ i : S, (B.left i × B.right i) ×
-      (B.left i × B.right i)) _ ↦ congrArg (_ • ·)
-    (sourceContraction_single_dite R B X S η ζ (fun i ↦ EuclideanSpace.single (z i).1 1)
-      (fun i ↦ EuclideanSpace.single (z i).2 1) v v' ρ)).trans ?_
-  exact sum_selected_pairs (fun a b ↦ (∏ i : S, E i (a i) (b i)) •
-    (v.preparedMatrix R B
-        (fun i ↦ if h : i ∈ S then EuclideanSpace.single (a ⟨i, h⟩) 1 else η i) X * ρ *
-      (v'.preparedMatrix R B
-        (fun i ↦ if h : i ∈ S then EuclideanSpace.single (b ⟨i, h⟩) 1 else ζ i) X)ᴴ))
+  refine sourceContraction_selected_of_eq_sum R B X (fun _ a ↦ EuclideanSpace.single a 1)
+    (fun _ a ↦ EuclideanSpace.single a 1) η ζ S E E (fun i ↦ ?_) v v' ρ
+  rw [Fintype.sum_prod_type]
+  conv_lhs => rw [Matrix.matrix_eq_sum_single (E i)]
+  refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+  ext s t
+  by_cases ha : s = a <;> by_cases hb : t = b <;>
+    simp_all [vecMulVec_apply, PiLp.single_apply, eq_comm]
 
 /-- **The selected source matrices may be read in arbitrary endpoint frames**: a matrix `M i`
 sandwiched between the coordinate matrices of the frames `uU i, uV i` (ket) and `uU' i, uV' i`
@@ -323,28 +340,13 @@ theorem sourceContraction_preparedDensityCoefficient_selected_frames
               (fun i ↦ if h : i ∈ S then
                 EuclideanSpace.vecKron (uU' i (b ⟨i, h⟩).1) (uV' i (b ⟨i, h⟩).2)
               else ζ i) X)ᴴ) := by
-  classical
-  have hpw : (fun i ↦ if i ∈ S then
-      kroneckerSandwich (Matrix.of fun a j ↦ uU i j a) (Matrix.of fun a j ↦ uV i j a)
-        (Matrix.of fun a j ↦ uU' i j a) (Matrix.of fun a j ↦ uV' i j a) (M i)
-      else vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) =
-      S.piecewise (fun i ↦ ∑ z : (K i × K i) × (K' i × K' i), M i z.1 z.2 •
-          vecMulVec (fun a ↦ EuclideanSpace.vecKron (uU i z.1.1) (uV i z.1.2) a)
-            (fun a ↦ conj (EuclideanSpace.vecKron (uU' i z.2.1) (uV' i z.2.2) a)))
-        (fun i ↦ vecMulVec (fun a ↦ η i a) (fun b ↦ conj (ζ i b))) := by
-    funext i
-    simp only [Finset.piecewise, kroneckerSandwich_eq_sum_vecMulVec]
-    rfl
-  rw [hpw, MultilinearMap.map_piecewise_sum_smul]
-  refine (Finset.sum_congr rfl fun (z : ∀ i : S, (K i × K i) × (K' i × K' i)) _ ↦
-    congrArg (_ • ·) (sourceContraction_single_dite R B X S η ζ
-      (fun i ↦ EuclideanSpace.vecKron (uU i (z i).1.1) (uV i (z i).1.2))
-      (fun i ↦ EuclideanSpace.vecKron (uU' i (z i).2.1) (uV' i (z i).2.2)) v v' ρ)).trans ?_
-  exact sum_selected_pairs (fun a b ↦ (∏ i : S, M i (a i) (b i)) •
-    (v.preparedMatrix R B (fun i ↦ if h : i ∈ S then
-        EuclideanSpace.vecKron (uU i (a ⟨i, h⟩).1) (uV i (a ⟨i, h⟩).2) else η i) X * ρ *
-      (v'.preparedMatrix R B (fun i ↦ if h : i ∈ S then
-        EuclideanSpace.vecKron (uU' i (b ⟨i, h⟩).1) (uV' i (b ⟨i, h⟩).2) else ζ i) X)ᴴ))
+  refine sourceContraction_selected_of_eq_sum R B X
+    (K := fun i ↦ K i × K i) (K' := fun i ↦ K' i × K' i)
+    (fun i a ↦ EuclideanSpace.vecKron (uU i a.1) (uV i a.2))
+    (fun i b ↦ EuclideanSpace.vecKron (uU' i b.1) (uV' i b.2)) η ζ S
+    (fun i ↦ kroneckerSandwich (Matrix.of fun a j ↦ uU i j a) (Matrix.of fun a j ↦ uV i j a)
+      (Matrix.of fun a j ↦ uU' i j a) (Matrix.of fun a j ↦ uV' i j a) (M i)) M (fun i ↦ ?_) v v' ρ
+  exact kroneckerSandwich_eq_sum_vecMulVec _ _ _ _ _
 
 end Word
 
