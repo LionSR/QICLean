@@ -284,30 +284,10 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to_fixed_data_a
     (hXclose : ∀ i j, ‖(X - QX) i j‖ ≤ θX) :
     IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z QK QX η
       (E + (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK)
-      κ ε εb (δ + (Fintype.card (s × b) : ℝ) ^ 2 * θX) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
-  have hentry := h.entry_norm_bounds |>.1
-  have hobjective : |(A * K).trace.re - (A * QK).trace.re| ≤
-      (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
-    simpa only [Fintype.card_fin] using
-      abs_re_trace_mul_sub_le_of_entry_norm_le A K QK hentry hKclose hC
-  have henergy : (A * QK).trace.re ≤
-      E + (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
-    have hdiff : (A * QK).trace.re - (A * K).trace.re ≤
-        (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
-      rw [abs_sub_comm] at hobjective
-      exact (le_abs_self _).trans hobjective
-    linarith [h.henergy]
-  have hXclose' : ∀ i j, ‖(QX - X) i j‖ ≤ θX := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hXclose i j
-  refine { h with hresidual := ?_, henergy := henergy }
-  exact compressedBoundaryResidual_traceNorm_le_of_boundary_center_approximation
-    Z A QX X P N hXclose' h.hresidual
+      κ ε εb (δ + (Fintype.card (s × b) : ℝ) ^ 2 * θX) A P N :=
+  h.of_fixed_data_approximation (K := QK) (QK := K) (X := QX) (QX := X)
+    (fun i j ↦ by rw [← norm_neg, ← Matrix.neg_apply, neg_sub]; exact hKclose i j)
+    (fun i j ↦ by rw [← norm_neg, ← Matrix.neg_apply, neg_sub]; exact hXclose i j)
 
 /-- Bounded objective and boundary-center matrices admit rational fixed-data
 approximations that are uniformly sound for every candidate in the approximate SDP
