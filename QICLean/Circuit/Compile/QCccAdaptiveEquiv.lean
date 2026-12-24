@@ -654,54 +654,18 @@ theorem IsUnitaryDilation.comp_isQCccBlock {D : Finset S} {B T₁ T₂ : ℕ}
   obtain ⟨E₁, F₁, _, _, _, _, e₁, u₁, hD₁, hB₁, hu₁, hb₁, hd₁, rfl⟩ := h₁
   obtain ⟨E₂, F₂, _, _, _, _, e₂, u₂, sites, c₂, hD₂, hB₂, hu₂, hb₂, hd₂, hnd, hlocc₂, rfl⟩ := h₂
   obtain ⟨c, hlocc, hcmap⟩ := lift_isSequentialSiteLOCC (F₁ := F₁) hlocc₂
-  have i₁ := (Circuit.nonempty_unique_index KrausGate.ev (hu₁.mono fun _ h ↦ h.1)).some.default
-  have i₂ := (Circuit.nonempty_unique_index KrausGate.ev (hu₂.mono fun _ h ↦ h.1)).some.default
-  have hE₂ : ∀ s ∈ Dᶜ, Nat.card (E₂ s) = 1 := fun s hs ↦
-    have := (hD₂ s (Finset.mem_compl.1 hs)).1; Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨e₂ s⟩⟩
-  have hF₁ : ∀ s ∈ Dᶜ, Nat.card (F₁ s) = 1 := fun s hs ↦
-    have := (hD₁ s (Finset.mem_compl.1 hs)).2
-    Nat.card_eq_one_iff_unique.2
-      ⟨inferInstance, ⟨(Nat.card_pos_iff.1 (hB₁.output i₁ s hs).1).1.some.2⟩⟩
-  let R₁ := relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (E₁ s) (E₂ s)).symm
-  let R₂ := relabelCircuit Γ fun s ↦ swapTailEquiv (Y s) (F₁ s) (E₂ s)
-  let R₃ := relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)
+  obtain ⟨u, hD, hB, hu, hb, hd, hmap⟩ :=
+    exists_comp_unitary_circuits e₁ e₂ hD₁ hD₂ hB₁ hB₂ hu₁ hu₂ hb₁ hb₂ hd₁ hd₂
   refine ⟨fun s ↦ E₁ s × E₂ s, fun s ↦ F₂ s × F₁ s, inferInstance, inferInstance, inferInstance,
-    inferInstance, fun s ↦ (e₁ s, e₂ s),
-    R₁.comp ((u₁.tensorRight E₂).comp (R₂.comp ((u₂.tensorRight F₁).comp R₃))),
-    sites, c, fun s hs ↦ ?_, ?_, ?_, ?_, ?_, hnd, hlocc, ?_⟩
-  · obtain ⟨_, _⟩ := hD₁ s hs; obtain ⟨_, _⟩ := hD₂ s hs; exact ⟨inferInstance, inferInstance⟩
-  · refine (isDimBounded_relabelCircuit _ fun s hs ↦ ?_).comp ((hB₁.tensorRight E₂ hE₂).comp
-      ((isDimBounded_relabelCircuit _ fun s hs ↦ ?_).comp ((hB₂.tensorRight F₁ hF₁).comp
-        (isDimBounded_relabelCircuit _ fun s hs ↦ ?_))))
-    · rw [Nat.card_prod, Nat.card_prod, hE₂ s hs, mul_one, ← Nat.card_prod]; exact hB₁.input s hs
-    · rw [Nat.card_prod _ (E₂ s), hE₂ s hs, mul_one]; exact hB₁.output i₁ s hs
-    · rw [Nat.card_prod _ (F₁ s), hF₁ s hs, mul_one]; exact hB₂.output i₂ s hs
-  · exact (forall_isUnitary_relabelCircuit _).comp _ ((Circuit.forall_isUnitary_tensorRight _
-      hu₁).comp _ ((forall_isUnitary_relabelCircuit _).comp _
-        ((Circuit.forall_isUnitary_tensorRight _ hu₂).comp _ (forall_isUnitary_relabelCircuit _))))
-  · exact (isUnbranched_relabelCircuit _).comp ((Circuit.isUnbranched_mapLayers _ hb₁).comp
-      ((isUnbranched_relabelCircuit _).comp ((Circuit.isUnbranched_mapLayers _ hb₂).comp
-        (isUnbranched_relabelCircuit _))))
-  · refine (Circuit.depth_comp _ _).trans ?_; rw [depth_relabelCircuit, zero_add]
-    refine (Circuit.depth_comp _ _).trans (add_le_add ((Circuit.depth_tensorRight _ _).trans_le hd₁)
-      ((Circuit.depth_comp _ _).trans ?_))
-    rw [depth_relabelCircuit, zero_add]; refine (Circuit.depth_comp _ _).trans ?_
-    rw [depth_relabelCircuit, add_zero]; exact (Circuit.depth_tensorRight _ _).trans_le hd₂
-  · refine LinearMap.ext fun ρ ↦ ?_
-    simp only [LinearMap.comp_apply, Circuit.map_comp]
-    rw [show Circuit.ofLayer (qcccTraceLayer Γ Z F₂) = traceCircuit Γ Z F₂ from rfl,
-      show Circuit.ofLayer (qcccTraceLayer Γ Z fun s ↦ F₂ s × F₁ s) =
-        traceCircuit Γ Z fun s ↦ F₂ s × F₁ s from rfl,
-      show Circuit.ofLayer (qcccPrepareLayer Γ e₂) = prepareCircuit Γ e₂ from rfl,
-      show Circuit.ofLayer (qcccPrepareLayer Γ fun s ↦ (e₁ s, e₂ s)) =
-        prepareCircuit Γ fun s ↦ (e₁ s, e₂ s) from rfl]
-    symm
-    have hcm := LinearMap.congr_fun hcmap ((u₂.tensorRight F₁).map KrausGate.ev
-      (R₂.map KrausGate.ev ((u₁.tensorRight E₂).map KrausGate.ev
-        (R₁.map KrausGate.ev ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ)))))
-    simp only [LinearMap.comp_apply] at hcm
-    rw [hcm, map_traceCircuit_map_tensorRight]; dsimp only [R₁, R₂]
-    rw [map_relabel_prepare, Circuit.map_tensorRight, map_trace_relabel_prepare]
+    inferInstance, fun s ↦ (e₁ s, e₂ s), u, sites, c, hD, hB, hu, hb, hd, hnd, hlocc,
+    LinearMap.ext fun ρ ↦ ?_⟩
+  obtain ⟨M, hM, hM'⟩ := hmap ρ
+  have hcm := LinearMap.congr_fun hcmap M
+  simp only [LinearMap.comp_apply] at hcm ⊢
+  change _ = (traceCircuit Γ Z fun s ↦ F₂ s × F₁ s).map KrausGate.ev (c.map KrausGate.ev
+    (u.map KrausGate.ev ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ)))
+  rw [hM, hcm, hM']
+  rfl
 
 end CompDilationBlock
 
