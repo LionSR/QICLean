@@ -1,0 +1,213 @@
+\chapter{Local circuits for reflections about ground states}
+\label{chap:ground_state_reflections}
+
+This chapter constructs circuits for the operators $1-b|v\rangle\langle v|$,
+$|1-b|=1$, where $v$ is the unique ground vector of a frustration-free
+Hamiltonian with a gap. For a gap $\gamma$ and an error $\eta$ the depth is
+proportional to $\log(1/\eta)/\gamma$. On vectors that violate only the terms near
+a given region the circuit may be restricted to a neighbourhood of this region
+without a further error. Two such operators carry a unit vector exactly to any
+other one with overlap at least $1/2$
+(Lemma~\ref{lem:reflections_two_phases}). Together these facts replace an
+adiabatic evolution between neighbouring ground states.
+
+\begin{lemma}[Two phase reflections]
+    \label{lem:reflections_two_phases}
+    \lean{phaseReflection, norm_phaseReflection_coeff_le,
+        exists_phaseReflection_eq}
+    \leanok
+    Let $u$ and $v$ be unit vectors with $|\langle v,u\rangle|\ge\frac12$. There
+    are complex numbers $a$ and $b$ with $|1-a|=|1-b|=1$ such that
+    \begin{align}
+        (1-a|u\rangle\langle u|)(1-b|v\rangle\langle v|)u=\mu v,\qquad|\mu|=1.
+        \label{eq:reflections_two_phases}
+    \end{align}
+    Every $b$ with $|1-b|=1$ satisfies $|b|\le2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Put $t=|\langle v,u\rangle|^2$. The left side
+    of~(\ref{eq:reflections_two_phases}) is
+    $\big(1-a(1-bt)\big)u-b\langle v,u\rangle v$. Since $t\ge\frac14$, there is $b$
+    with $\operatorname{Re}b=1/(2t)$ and $|b|^2=1/t$. Then $|1-b|=1$ and
+    $|1-bt|^2=t=|bt|^2$, so $a=1/(1-bt)$ removes $u$ and satisfies
+    $|1-a|=|bt|/|1-bt|=1$.
+\end{proof}
+
+\begin{definition}[Words of commuting layers]
+    \label{def:reflections_word}
+    \lean{LayeredWord.layer, LayeredWord.word}
+    \leanok
+    Let $Q_e$ be a finite family of operators. A layer is a list of indices and a
+    word $w$ is a list of layers. For a set $K$ of indices let $W_K$ be the ordered
+    product of the operators $Q_e$ along $w$ in which only the factors with $e\in K$
+    are kept.
+\end{definition}
+
+\begin{lemma}[Light cone of a word]
+    \label{lem:reflections_light_cone}
+    \lean{LayeredWord.layer_cons, LayeredWord.word_cons,
+        LayeredWord.commute_layer, LayeredWord.layer_apply_eq_self,
+        LayeredWord.layer_eq_mul, LayeredWord.word_apply_eq}
+    \leanok
+    \uses{def:reflections_word}
+    Let the operators of each layer commute, let $M_0\subseteq M_1\subseteq\cdots$
+    be sets of indices such that $Q_e$ commutes with $Q_f$ for $e\notin M_{j+1}$ and
+    $f\in M_j$, and let $Q_ex=x$ for all $e\notin M_0$. If $w$ has $n$ layers and
+    $M_n\subseteq K$, then $W_Kx=W_{M_n}x$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    By induction on $n$. The operators of the last layer whose index is not in $M_n$
+    commute with the remaining word, whose indices are in $M_{n-1}$, and fix $x$.
+\end{proof}
+
+\begin{theorem}[Convergence of the sweeps]
+    \label{thm:reflections_sweeps}
+    \lean{LayeredWord.norm_word_sub_le}
+    \leanok
+    \uses{def:reflections_word}
+    Let the projections $h_e$ annihilate the unit vector $v$, let each of them fail
+    to commute with at most $d$ others, and let
+    $\langle x,\sum_eh_ex\rangle\ge\gamma\|x\|^2$ for $x$ orthogonal to $v$. If $W$ is
+    the product of all $Q_e=1-h_e$ in any order, then
+    \begin{align}
+        \big\|W^t-|v\rangle\langle v|\big\|
+            \le\Big(1+\frac{\gamma}{(d+1)^2}\Big)^{-t/2}.
+        \label{eq:reflections_sweeps}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The operator $W$ fixes $v$ and leaves its complement invariant. On the
+    complement $\|Wx\|^2\le(1+\gamma/(d+1)^2)^{-1}\|x\|^2$ by the detectability lemma
+    in the form of~\cite{Anshu2016Simple}.
+\end{proof}
+
+\begin{lemma}[Coherent measurement of a word of projections]
+    \label{lem:reflections_flags}
+    \lean{QuantumCircuit.ctrlProj_union, QuantumCircuit.exists_flagGate,
+        QuantumCircuit.exists_zeroTest_circuit}
+    \leanok
+    \begin{enumerate}
+        \item For a projection $p$ on a region $D$ and a qubit $c\notin D$ there is a
+            unitary $G$ on $D\cup\{c\}$ with $Gp=p$ and
+            $\langle0|_cG|0\rangle_c=p$.
+        \item Let $F$ be a set of $m$ qubits, $1\le m\le2^k$, and $W$ a disjoint set of
+            $m-1$ qubits in the state $|0\cdots0\rangle$. There is a circuit on
+            $F\cup W$ of depth $O(k)$ with $O(m)$ two-site gates and a qubit $c$ which
+            is in the state $|0\rangle$ after the circuit exactly on the part of the
+            initial state with $F$ in the state $|0\cdots0\rangle$. The circuit fixes
+            this part.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For the first claim take $G=p+(1-p)X_c$, where $X_c$ exchanges the two basis
+    states of $c$. For the second, combine the qubits of $F$ in a binary tree. Each
+    node is a unitary on three qubits which stores in a fresh qubit whether both of
+    its inputs are $|0\rangle$.
+\end{proof}
+
+\begin{theorem}[Circuit for a phase reflection]
+    \label{thm:reflections_phase_circuit}
+    \lean{QuantumCircuit.exists_phaseReflection_circuit}
+    \leanok
+    \uses{lem:reflections_flags}
+    Let $p_1,\dots,p_m$ be projections on at most $\sigma$ sites of dimension at most
+    $d$, ordered in $L$ layers with disjoint supports, and let $m\le M\le2^k$,
+    $M\ge1$. For $|1-b|=1$ there is a circuit $U$ on their supports and $2M-1$ qubits
+    with depth at most $(2L+2k+1)c$ and at most $5Mc$ two-site gates, where $c$
+    depends only on $\sigma$ and $d$, such that the following holds. If $p_jv=v$ for
+    all $j$ and $\|p_1\cdots p_mx-\gamma v\|\le\eta$, then
+    \begin{align}
+        \big\|U(x\otimes|0\cdots0\rangle)-(x-b\gamma v)\otimes|0\cdots0\rangle\big\|
+            \le|b|\eta.
+        \label{eq:reflections_phase_circuit}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:reflections_flags}
+    Measure each letter coherently with its own qubit and test with the binary tree
+    whether all these qubits are $|0\rangle$. Multiply the part that passes the test
+    by $1-b$ and reverse the computation. If $V$ is the first half, the result is
+    $V^*(1-b\Pi)V=1-bV^*\Pi V$ with the projection $\Pi$ of the test. Now
+    $\Pi V(x\otimes|0\cdots0\rangle)=p_1\cdots p_mx\otimes|0\cdots0\rangle$ up to
+    the action of the tree, which fixes this vector, and $V$ fixes
+    $v\otimes|0\cdots0\rangle$. The letters of one layer are carried out in parallel.
+\end{proof}
+
+\begin{theorem}[Local circuit for the reflection about a ground state]
+    \label{thm:reflections_ground_state}
+    \lean{QuantumCircuit.exists_groundStateReflection_circuit}
+    \leanok
+    \uses{def:reflections_word}
+    Let $h_e$ be projections on regions $D_e$ of at most $\sigma$ sites of dimension
+    at most $d$. Let them be coloured with $\chi$ colours such that regions of equal
+    colour are disjoint, and let every $D_e$ meet at most $g$ of the regions. Let
+    $h_ev=0$ for all $e$, $\|v\|=1$, and
+    $\langle x,\sum_eh_ex\rangle\ge\gamma\|x\|^2$ for $x$ orthogonal to $v$,
+    $\gamma\ge0$. Let $K_0\subseteq K_1\subseteq\cdots$ be sets of indices such that
+    $D_e\cap D_f=\emptyset$ for $e\notin K_{j+1}$ and $f\in K_j$. For $t\ge0$ and
+    $\max(1,t|K_{t\chi}|)\le M\le2^k$ and $|1-b|=1$ there is a circuit $U$ on
+    $\bigcup_{e\in K_{t\chi}}D_e$ and $2M-1$ qubits with depth $O(t\chi+k)$ and $O(M)$
+    two-site gates, with constants that depend only on $\sigma$ and $d$, such that
+    \begin{align}
+        \big\|U(x\otimes|0\cdots0\rangle)
+            -(x-b\langle v,x\rangle v)\otimes|0\cdots0\rangle\big\|
+            \le2\Big(1+\frac{\gamma}{(g+1)^2}\Big)^{-t/2}\|x\|
+        \label{eq:reflections_ground_state}
+    \end{align}
+    for all $x$ with $h_ex=0$ for $e\notin K_0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:reflections_light_cone, thm:reflections_sweeps,
+        thm:reflections_phase_circuit, lem:reflections_two_phases}
+    Take $t$ sweeps through the projections $1-h_e$, colour by colour. By
+    Theorem~\ref{thm:reflections_sweeps} the word is close to
+    $|v\rangle\langle v|$. By Lemma~\ref{lem:reflections_light_cone} it acts on $x$
+    in the same way as the word with only the indices in $K_{t\chi}$. Apply
+    Theorem~\ref{thm:reflections_phase_circuit} to the shorter word, and use
+    $|b|\le2$.
+\end{proof}
+
+\begin{lemma}[Local expectation values with ancilla qubits]
+    \label{lem:reflections_local_expectation}
+    \lean{QuantumCircuit.norm_expectation_sub_le,
+        QuantumCircuit.expectation_smul,
+        QuantumCircuit.expectation_apply_unitary,
+        QuantumCircuit.conjTranspose_mul_mul_eq_self,
+        QuantumCircuit.conjTranspose_mul_mul_mem_union,
+        QuantumCircuit.norm_conjTranspose_mul_mul_le,
+        QuantumCircuit.IsUnitaryCircuitWithin.mem_supportedOperators,
+        QuantumCircuit.exists_zeroExpectation}
+    \leanok
+    \begin{enumerate}
+        \item If $\|x\|,\|y\|\le1$, then
+            $|\langle x,Ox\rangle-\langle y,Oy\rangle|\le2\|O\|\|x-y\|$. A phase does
+            not change an expectation value.
+        \item $\langle Ux,OUx\rangle=\langle x,U^*OUx\rangle$. If $U$ is a unitary on
+            $R$ and $O$ acts on $D$, then $U^*OU$ acts on $R\cup D$, has norm at most
+            $\|O\|$, and equals $O$ if $R\cap D=\emptyset$. A circuit whose gates are
+            in $R$ is an operator on $R$.
+        \item For an operator $O$ on a region $D$ and on ancilla qubits, the operator
+            $O'=\langle0\cdots0|O|0\cdots0\rangle$ acts on $D$, satisfies
+            $\|O'\|\le\|O\|$, and has the expectation value of $O$ in
+            $x\otimes|0\cdots0\rangle$ as its expectation value in $x$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The first claim follows from
+    $\langle x,Ox\rangle-\langle y,Oy\rangle=\langle x-y,Ox\rangle+\langle
+    y,O(x-y)\rangle$. The others are immediate from the definitions.
+\end{proof}
