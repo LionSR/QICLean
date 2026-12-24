@@ -90,7 +90,8 @@ theorem QuantumInfo.rankOne_coherence_pow_four_le_of_smul
   rcases isEmpty_or_nonempty ((Fin N → A_out) × (Fin N → B_out)) with h | ⟨⟨i, j⟩⟩
   · simp [p00, p01, p10, p11, dotProduct]
   have hbase := QuantumInfo.traceNorm_coherence_pow_four_le_of_smul hL hM hC hadd hsub hcop hu
-    hc hρ N (Matrix.vecMulVec (Pi.single i 1) (star a₀)) (Matrix.vecMulVec (Pi.single i 1) (star a₁))
+    hc hρ N
+    (Matrix.vecMulVec (Pi.single i 1) (star a₀)) (Matrix.vecMulVec (Pi.single i 1) (star a₁))
     (Matrix.vecMulVec (Pi.single j 1) (star b₀)) (Matrix.vecMulVec (Pi.single j 1) (star b₁))
   simp only [Matrix.kronecker, trace_rankOne_filter] at hbase
   refine le_trans (pow_le_pow_left₀ (norm_nonneg _) ?_ 4) hbase

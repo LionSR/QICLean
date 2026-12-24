@@ -62,7 +62,7 @@ written with the tensor lifts on `A × (X × B)`; the proofs follow that file.
 
 @[expose] public section
 
-open Matrix hiding liftA
+open Matrix
 open TripartiteDecorrelation
 open scoped Kronecker
 
