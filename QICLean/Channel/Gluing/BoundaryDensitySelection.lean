@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 public import QICLean.Channel.Gluing.BoundaryGluing
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 public import Mathlib.Topology.Order.Compact
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # A leading eigenvector of a minimizing feasible density matrix

@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.Decomposition
-public import QICLean.Probability.Gaussian.ProductSource
+public import QICLean.Probability.Gaussian.Basic
+import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Probability.Gaussian.ProductSource
 
 /-!
 # Ambient transport of the Gaussian product source

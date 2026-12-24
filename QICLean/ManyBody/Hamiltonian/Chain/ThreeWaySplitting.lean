@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 
 /-!
 # The three-way splitting of a chain Hamiltonian at a cut

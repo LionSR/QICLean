@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Additivity on a Hilbert projective segment

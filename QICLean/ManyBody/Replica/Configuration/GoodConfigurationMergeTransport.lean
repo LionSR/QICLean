@@ -7,10 +7,10 @@ module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
 public import QICLean.Representation.TensorPower.PairMergeDeficit
-public import QICLean.ManyBody.Replica.Metric.Metric
 public import QICLean.ManyBody.Replica.Label.SubsystemTransport
 public import QICLean.Representation.Permutation.PermutationRepresentation
-public import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Exponential.KroneckerExponential
 
 /-!
 # The two merge deficits in the actual good-copy coordinates

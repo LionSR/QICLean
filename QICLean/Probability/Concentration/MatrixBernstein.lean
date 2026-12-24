@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Probability.IdentDistrib
-public import QICLean.Analysis.Exponential.HermitianDilation
-public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Analysis.Real.BernsteinScalar
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.HermitianDilation
+import QICLean.Probability.Concentration.MatrixBernsteinOneSided
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
 
 /-!
 # The matrix Bernstein inequality

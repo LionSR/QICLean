@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar values of inhomogeneous three-cochains

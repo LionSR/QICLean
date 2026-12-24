@@ -6,11 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Channel.Schwarz.Basic
-public import Mathlib.Analysis.Normed.Operator.CompleteCodomain
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.KrausMap
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Radius.PowerDecay
+import Mathlib.Analysis.Normed.Operator.CompleteCodomain
 
 /-!
 # Primitive fixed points of finite Kraus families

@@ -5,15 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 public import QICLean.Kraus.Injectivity
 public import QICLean.Kraus.Wielandt.PrimitiveCriterion
-public import QICLean.Kraus.Blocking
-public import QICLean.Kraus.Wielandt.RectangularSpan.Universality
 public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-public import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
-public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.Wielandt.RectangularSpan.Universality
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Wolf's quantum Wielandt inequality

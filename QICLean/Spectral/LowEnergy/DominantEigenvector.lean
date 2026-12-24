@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Spectral.Eigenvalue.KyFanNorm
-public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-public import QICLean.Analysis.Projection.DetectabilityLemma
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Analysis.Projection.DetectabilityLemma
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # A dominant low-energy eigenvector of a low-energy density matrix

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Combinatorics.OverlapGraph
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The truncated high-temperature expansion

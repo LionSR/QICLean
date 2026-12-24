@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Syntax.OwnerMap
-public import QICLean.Circuit.Party.Syntax.Local
+public import QICLean.Circuit.Party.Syntax.Word
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
 # Words read on blocks of parties

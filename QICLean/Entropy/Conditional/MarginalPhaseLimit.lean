@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.MarginalPhaseApprox
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import QICLean.Analysis.Resolvent.PhaseBound
+import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Limits of spectral functions and of the phase rate

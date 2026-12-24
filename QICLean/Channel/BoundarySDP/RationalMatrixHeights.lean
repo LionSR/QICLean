@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.RationalCoordinates
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Channel.Gluing.CompressedBoundary
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational matrix entries and height bounds

@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Algebra.PerronFrobenius.Idempotent
-public import QICLean.Algebra.PerronFrobenius.Substochastic
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.PerronFrobenius.Idempotent
 
 /-!
 # Perron eigenvector for a primitive matrix with `T² = T³`

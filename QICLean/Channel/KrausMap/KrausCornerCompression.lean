@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.CornerCompression
-public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.KrausMap.KrausAction
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Compression of a finite Kraus family to a projection corner

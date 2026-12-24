@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Algebra.BigOperators.Field
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Harmonic weights of total mass two

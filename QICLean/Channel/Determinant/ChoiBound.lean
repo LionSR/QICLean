@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
-public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.Determinant.Basic
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 
 /-!
 # Determinant of a linear map and the purity of its Choi operator

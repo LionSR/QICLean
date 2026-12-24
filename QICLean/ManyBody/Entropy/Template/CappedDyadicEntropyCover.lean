@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Algebra.Combinatorics.OrderedSetFunction
 
 /-!
 # Entropy subadditivity on the actual capped dyadic partition

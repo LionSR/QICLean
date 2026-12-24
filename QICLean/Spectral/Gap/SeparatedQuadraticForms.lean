@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Perturbation.GapPerturbation
-public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # Sylvester estimates from separated quadratic forms

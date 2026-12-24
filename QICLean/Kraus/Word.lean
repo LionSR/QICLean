@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.List.OfFn
@@ -14,6 +13,9 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Matrix.Block
+public import Mathlib.Tactic.Continuity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Word evaluation for finite Kraus families

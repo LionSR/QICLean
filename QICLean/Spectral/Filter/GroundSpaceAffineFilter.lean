@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # The affine filter on the full isolated ground space

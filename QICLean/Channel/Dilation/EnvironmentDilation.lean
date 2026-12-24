@@ -7,8 +7,9 @@ module
 
 public import QICLean.Channel.Dilation.EnvironmentEmbedding
 public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Channel.Dilation.StinespringRectangular
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Dilation.StinespringRectangular
+import QICLean.Channel.KrausMap.KrausRectangular
 
 /-!
 # Local channels with fresh pure environments

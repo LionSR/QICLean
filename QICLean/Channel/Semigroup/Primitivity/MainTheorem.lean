@@ -6,10 +6,15 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.Primitivity.Basic
-public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Semigroup.Kernel
 public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 public import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
 public import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.Irreducible.CollatzWielandt
 
 /-!
 # Irreducible quantum dynamical semigroups are primitive — Proposition 7.5

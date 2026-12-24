@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Kraus.Wielandt.ConfusabilityGramBlocks
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Traceless normal form in the scalar branch at \((8, 4)\)

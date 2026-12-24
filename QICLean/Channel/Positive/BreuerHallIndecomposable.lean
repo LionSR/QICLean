@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Channel.Positive.BreuerHallMap
-public import QICLean.Channel.Positive.PositiveSkolemNoether
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.PartialTranspose
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.Positive.PositiveSkolemNoether
 
 /-!
 # Indecomposability of the Breuer-Hall map

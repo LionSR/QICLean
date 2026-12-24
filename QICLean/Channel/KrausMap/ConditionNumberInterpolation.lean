@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Channel.KrausMap.SupportCompletion
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Channel.KrausMap.SupportCompletion
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Completely positive interpolation and the condition number

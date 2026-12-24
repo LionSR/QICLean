@@ -5,13 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Order
 public import QICLean.ManyBody.Entropy.Cut.CutEnvironment
-public import QICLean.ManyBody.Entropy.Cut.RegionRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Operators on the complementary cut factor

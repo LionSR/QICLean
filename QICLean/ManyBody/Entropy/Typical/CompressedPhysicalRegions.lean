@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.List.Pairwise
+public import QICLean.Entropy.Typical.Density
+public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Physical regions and their actual compressed-state thresholds

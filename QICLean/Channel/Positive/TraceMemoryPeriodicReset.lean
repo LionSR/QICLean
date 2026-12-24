@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.TraceMemoryDephasing
-public import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Periodic qubit reset and flip

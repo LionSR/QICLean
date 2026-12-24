@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Data.NNRat.Floor
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Uniform certificate rounding and rational arithmetic

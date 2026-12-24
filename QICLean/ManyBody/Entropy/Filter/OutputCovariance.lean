@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import QICLean.ManyBody.Entropy.Filter.FilterFeasibility
-public import QICLean.ManyBody.Entropy.Filter.Maximizer
 public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Entropy.Filter.Chain
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.ManyBody.Entropy.Filter.FilterFeasibility
+import QICLean.ManyBody.Entropy.Filter.Maximizer
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Ordered filter outputs under site relabelling

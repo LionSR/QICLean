@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.FlagSelectionDistillation
+public import QICLean.Channel.Entanglement.DistillationNonadditivity
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.Separable
+public import QICLean.Circuit.Model.Distillation
+import QICLean.Circuit.Model.FlagSelectionDistillation
+import QICLean.Channel.Entanglement.TwoQubitDistillability
+import QICLean.Circuit.Model.DistillationNonadditivity
+import QICLean.Circuit.Model.DistillationRateEquivalence
 
 /-!
 # Superadditivity and nonconvexity from the flag-01 rate transfer

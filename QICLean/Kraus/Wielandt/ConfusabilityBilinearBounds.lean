@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Bilinear span bounds and rank-one matrices in spaces of small codimension

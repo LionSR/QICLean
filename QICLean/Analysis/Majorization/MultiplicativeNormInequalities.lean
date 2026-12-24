@@ -5,10 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Majorization.CompoundMatrix
-public import QICLean.Analysis.Order.SuperoperatorResolvent
-public import QICLean.Analysis.TraceInequality.SchattenVariational
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Majorization.KyFanDominance
+import QICLean.Analysis.Majorization.CompoundMatrix
+import QICLean.Analysis.TraceInequality.SchattenVariational
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Multiplicative inequalities for unitarily invariant norms

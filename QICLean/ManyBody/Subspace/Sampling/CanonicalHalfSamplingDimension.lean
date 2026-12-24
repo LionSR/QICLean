@@ -8,8 +8,9 @@ module
 public import Mathlib.Data.Nat.Log
 public import QICLean.Probability.Haar.VariableRankSampleProjection
 public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
-public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
-public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 
 /-!
 # Unconditional dimensions of stopped half-sampling rounds

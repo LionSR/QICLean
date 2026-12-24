@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.BoundarySDP.Basic
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Finite meshes for Hermitian matrices and Gram factors

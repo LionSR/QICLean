@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Distance after normalization near a unit vector
@@ -79,7 +80,7 @@ theorem norm_inv_norm_smul_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 section
 
-open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNReal InnerProductSpace
+open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal ENNReal InnerProductSpace
 
 
 /-- For two unit vectors, the deficit of the real inner product is half their

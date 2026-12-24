@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
-public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # The native stopped-resampling parent with its terminal full-family trim

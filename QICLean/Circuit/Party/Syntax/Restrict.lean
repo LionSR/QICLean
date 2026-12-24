@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Syntax.Coarsen
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+public import QICLean.Circuit.Party.Syntax.Word
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Words acting inside a set of parties

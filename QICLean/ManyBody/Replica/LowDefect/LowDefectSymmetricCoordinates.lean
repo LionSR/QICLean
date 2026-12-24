@@ -7,8 +7,9 @@ module
 
 public import QICLean.Representation.Replica.LowDefectProjection
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The actual low-defect projection in symmetric coordinates

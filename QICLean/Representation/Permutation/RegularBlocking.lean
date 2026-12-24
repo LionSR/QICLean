@@ -8,8 +8,10 @@ module
 public import Mathlib.Algebra.Group.Action.End
 public import Mathlib.Algebra.Group.Action.Pi
 public import Mathlib.Algebra.Group.Action.Prod
-public import QICLean.Algebra.Matrix.MonomialMatrix
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Blocking copies of the left regular representation

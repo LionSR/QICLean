@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
-public import QICLean.Channel.OperatorMean.Derivative
-public import QICLean.Channel.OperatorMean.Commutant
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.Channel.OperatorMean.Derivative
+import QICLean.Channel.OperatorMean.Commutant
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.NormDerivative
 
 /-!
 # Metrics, transport states and the exact derivative for replica histories

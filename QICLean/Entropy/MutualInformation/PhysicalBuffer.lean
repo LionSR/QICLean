@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import QICLean.Spectral.Gap.DoubledSystemGap
-public import QICLean.Spectral.Filter.Gaussian.GroundEstimate
 public import QICLean.Entropy.MutualInformation.EffectMutualInformation
 public import Mathlib.Analysis.CStarAlgebra.Spectrum
-public import QICLean.Analysis.Parameter.ParameterChoice
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Spectral.Filter.Gaussian.GroundEstimate
+import QICLean.Analysis.Parameter.ParameterChoice
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaussian filtering on the original physical buffer

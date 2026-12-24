@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.StretchedExponentialSummability
-public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.SiteOscillation
+import QICLean.Analysis.Real.StretchedExponentialSummability
+import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
 
 /-!
 # Uniform weighted rows of the actual graph-ball incidence kernel

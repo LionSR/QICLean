@@ -7,11 +7,11 @@ module
 
 public import QICLean.ManyBody.Subspace.Trimming
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
 public import QICLean.Channel.Schmidt.Trimming
-public import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
-public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
+import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # One stable step of filtering and collective trimming

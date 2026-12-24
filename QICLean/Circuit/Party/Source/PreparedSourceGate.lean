@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Source.PartyMaps
-public import QICLean.Circuit.Party.Syntax.OnCell
+public import QICLean.Circuit.Party.Source.Common
+public import QICLean.Circuit.Party.Syntax.Frame
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Circuit.Party.Source.PartyMaps
 
 /-!
 # Source-prepared gates

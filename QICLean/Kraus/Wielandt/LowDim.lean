@@ -5,13 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Module.PencilKernel
-public import QICLean.Algebra.Nilpotent.SubspaceThree
-public import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
-public import QICLean.Channel.Irreducible.AdjointFamily
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 public import QICLean.Kraus.Wielandt.PrimitiveCriterion
+public import QICLean.Algebra.Module.PencilKernel
+import QICLean.Algebra.Nilpotent.SubspaceThree
+import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Nilpotent.SubspaceTwo
 
 /-!
 # Low-dimensional obstructions for the quantum Wielandt corollary

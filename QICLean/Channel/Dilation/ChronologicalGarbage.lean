@@ -7,9 +7,10 @@ module
 
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Analysis.Norm.VectorPreparation
+public import Aesop
+public import Mathlib.Tactic.Linter.HaveILetI
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Chronological accumulation of idle garbage registers

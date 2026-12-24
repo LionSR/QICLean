@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 public import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
 public import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
 public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Physical traces of sampled column contractions

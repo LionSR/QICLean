@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.InvariantBlocks
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-public import QICLean.Channel.Positive.TransposeDepolarizingProjective
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Algebra.Matrix.InvariantBlocks
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Parallel symmetric transpose-depolarizing maps

@@ -8,7 +8,8 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # The Hermitian dilation of a rectangular matrix

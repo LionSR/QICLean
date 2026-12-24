@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import Mathlib.Data.List.Chain
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Union
+public import QICLean.ManyBody.Sites.Lattice.Plane
 
 /-!
 # Counting spatial charge-label paths

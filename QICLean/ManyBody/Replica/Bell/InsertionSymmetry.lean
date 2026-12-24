@@ -6,11 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
-public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
-public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionSymmetry
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.Representation.Permutation.TrivialLabel
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
+import QICLean.ManyBody.Replica.AddedSite.TensorInsertionSymmetry
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Norm, copy symmetry, and the retained auxiliary label in physical Bell coordinates

@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Tactic.FunProp
 public import Mathlib.Tactic.FieldSimp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Weighted Volterra comparison for finite systems

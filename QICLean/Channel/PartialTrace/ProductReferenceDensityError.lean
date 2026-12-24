@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Density error relative to a subnormalized product reference

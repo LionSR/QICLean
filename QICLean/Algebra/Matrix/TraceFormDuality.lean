@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Span criteria from nondegenerate trace pairings

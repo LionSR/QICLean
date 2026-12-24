@@ -5,8 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
-public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotProjection
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotProjection
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # Right-projection rigidity, exact \(D = 8\) two-shot filtration, and \((8, 4)\) Gram-span reduction

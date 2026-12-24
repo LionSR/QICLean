@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Jordan.BlockDirectSum
-public import QICLean.Spectral.Jordan.Similarity
+import QICLean.Spectral.Jordan.Similarity
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The Jordan condition number

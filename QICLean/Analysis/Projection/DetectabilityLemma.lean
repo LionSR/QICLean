@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # The detectability lemma and its converse

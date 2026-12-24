@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Convexity.LoewnerKreinMilman
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Channel.Convexity.LoewnerKreinMilman
+import Mathlib.MeasureTheory.Measure.Prokhorov
+import Mathlib.Topology.Separation.CompletelyRegular
+import QICLean.Channel.Convexity.OperatorMonotoneDual
 
 /-!
 # Loewner integral representation on `(0, ∞)` via shift-and-limit

@@ -5,8 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Schatten one-norm of a finite complex matrix

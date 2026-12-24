@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.ExpConjugation
-public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
-public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.Analysis.Exponential.ExpConjugation
+import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The inverse replica metric after splitting the copies

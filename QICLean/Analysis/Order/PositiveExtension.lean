@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.Convex.Cone.Extension
 public import Mathlib.Analysis.RCLike.Extend

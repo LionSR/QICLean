@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Uniqueness of a density matrix eigenvector above one half

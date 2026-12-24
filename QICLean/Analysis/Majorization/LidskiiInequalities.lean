@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
-public import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Majorization.KyFanDominance
+import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
+import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Ky Fan eigenvalue maximum principle and Lidskii's inequalities

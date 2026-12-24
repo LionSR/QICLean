@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Support.ProjectiveUpperScale
 public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Support.ProjectiveUpperScale
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Channel.KrausMap.SupportCompletion
 
 /-!
 # Full-rank completion of a pair on a common support

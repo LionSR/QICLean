@@ -7,6 +7,9 @@ module
 
 public import QICLean.Entropy.Typical.PureState
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Selected Schmidt vectors on the selected coordinate space

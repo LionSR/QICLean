@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Prefix
-public import Mathlib.Analysis.Complex.Hadamard
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Analysis.Optimization.DensitySimplex
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-!
 # Complex powers of filters and the vector three-lines argument

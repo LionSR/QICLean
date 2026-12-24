@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-public import QICLean.Channel.Schwarz.TwoPositive
-public import QICLean.Algebra.StarSubalgebra.BlockForm
+import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # The fixed-point algebra from a full-rank fixed point

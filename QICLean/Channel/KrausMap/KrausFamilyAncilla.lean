@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Ancillas in mixed states, and classical feedforward after an instrument

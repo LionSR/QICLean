@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Syntax.CoarsenLocal
+public import QICLean.Circuit.Party.Syntax.Coarsen
+import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Words that split into two local contractions across two sides

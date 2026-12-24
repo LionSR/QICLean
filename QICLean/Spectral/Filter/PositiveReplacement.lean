@@ -6,9 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.MatrixFilter
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 
 /-!
 # Positive replacement of a gapped Hamiltonian

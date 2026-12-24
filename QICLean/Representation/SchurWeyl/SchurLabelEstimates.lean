@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.BranchProbability
+public import QICLean.Representation.SchurWeyl.HookDimension
+public import QICLean.Representation.SchurWeyl.StarOperator
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # Lemma 6.1, parts 1 and 6, on `(ℂ^q)^{⊗k}`

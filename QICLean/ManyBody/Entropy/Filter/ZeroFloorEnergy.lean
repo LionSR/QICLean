@@ -7,7 +7,11 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.Sequences
-public import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.ManyBody.Entropy.Filter.Maximizer
+import QICLean.ManyBody.Entropy.Filter.ZeroFloor
 
 /-!
 # Excitation energy of a maximizing product without a positive floor

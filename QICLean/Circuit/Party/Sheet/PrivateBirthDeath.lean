@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Sheet.BirthDeath
+public import QICLean.Circuit.Party.Sheet.Placement
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Births and deaths of a sheet at one party

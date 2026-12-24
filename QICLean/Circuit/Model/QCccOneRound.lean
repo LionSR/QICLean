@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Model.QCcc
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Embedding unitary circuits and one-round conversions into `QCcc`

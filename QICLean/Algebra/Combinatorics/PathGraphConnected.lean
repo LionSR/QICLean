@@ -8,8 +8,10 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Order.SuccPred.Archimedean
-public import Mathlib.Order.SuccPred.Fin
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
+import Mathlib.Order.SuccPred.Fin
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Order.SuccPred.LinearLocallyFinite
 
 /-!
 # Connected vertex sets of the path graph

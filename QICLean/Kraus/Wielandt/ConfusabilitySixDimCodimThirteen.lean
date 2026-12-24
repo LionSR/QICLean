@@ -5,8 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencil
-public import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilObstruction
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+public import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilCoords
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencil
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilObstruction
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausLeftKernel
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausUnconditional
+import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
+import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
+import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # Unconditional \(D = 6\) codimension-\(13\) ceiling via the Type II pencil obstruction

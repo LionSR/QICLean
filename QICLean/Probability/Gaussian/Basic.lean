@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import QICLean.Analysis.TensorProduct.ProductSource
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Circular complex Gaussian coordinates

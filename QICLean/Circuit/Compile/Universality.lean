@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.InformationTheory.Hamming
 public import QICLean.Circuit.Core.SiteControlled
-public import QICLean.Circuit.Gate.Givens
 public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Core.LocalGate
+import Mathlib.InformationTheory.Hamming
+import QICLean.Circuit.Gate.Givens
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Universality of two-site gates, with gate counts

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Extended projective distance and Birkhoff's diameter coefficient

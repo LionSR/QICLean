@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Exact kernel and gap transport under an isometric conjugacy

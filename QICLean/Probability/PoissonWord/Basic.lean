@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Poissonized finite words

@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schwarz.SchwarzNormal
+public import QICLean.Channel.Basic
 public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Schwarz.SchwarzNormal
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Schwarz inequalities for subnormal and commuting dominant operators

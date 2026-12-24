@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Trace-nonincreasing maps on finite sums of matrix algebras

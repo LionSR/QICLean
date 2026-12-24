@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Algebra.Operations
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.LinearAlgebra.Matrix.StdBasis
 public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # From vector spanning to fixed-length matrix spanning

@@ -7,7 +7,8 @@ module
 
 public import QICLean.Analysis.Projection.TwoProjectionAngleOrthogonality
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.InnerProductSpace.Semisimple
+import Mathlib.Analysis.InnerProductSpace.Semisimple
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Orthogonal sum of two-projection defect blocks

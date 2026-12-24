@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Radius.PowerDecay
 public import QICLean.Channel.Basic
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Primitive Quantum Channels

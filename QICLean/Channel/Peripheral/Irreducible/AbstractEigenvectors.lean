@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-public import QICLean.Channel.Irreducible.CollatzWielandt
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Peripheral eigenvectors of irreducible positive unital Schwarz maps

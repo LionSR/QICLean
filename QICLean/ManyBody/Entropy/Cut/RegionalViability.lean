@@ -7,8 +7,7 @@ module
 
 public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
+import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 
 /-!
 # Actual tensor coordinates for regional viable spaces

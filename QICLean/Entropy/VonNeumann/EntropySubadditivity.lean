@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Unnormalized entropy: scaling, direct sums and subadditivity

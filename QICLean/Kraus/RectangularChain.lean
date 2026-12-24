@@ -6,10 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.Word.OrderedProduct
 public import QICLean.Channel.KrausMap.OrderedRectangular
-public import QICLean.Kraus.Transfer
 public import QICLean.Kraus.Word
+public import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Ordered rectangular Kraus products

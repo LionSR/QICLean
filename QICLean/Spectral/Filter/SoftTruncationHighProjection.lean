@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Spectral.Filter.SoftTruncationHardResidual
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # A high-energy floor for the actual soft truncation

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Approximate
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Protocols on the ring

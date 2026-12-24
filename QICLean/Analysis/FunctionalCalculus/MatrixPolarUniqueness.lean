@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Uniqueness of the polar decomposition

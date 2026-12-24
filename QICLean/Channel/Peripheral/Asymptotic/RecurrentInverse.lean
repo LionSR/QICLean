@@ -9,6 +9,7 @@ public import QICLean.Channel.Peripheral.Asymptotic.AsymptoticImage
 public import QICLean.Channel.Determinant.Bound
 public import QICLean.Channel.Schwarz.Closure
 public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The recurrent inverse on Wolf's asymptotic image

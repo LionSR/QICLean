@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-public import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 public import Mathlib.Data.List.Forall2
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-public import QICLean.Analysis.OperatorMean.MeanTreeUniformExpectation
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+import QICLean.ManyBody.Replica.Metric.Similarity
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.OperatorMean.MeanTreeUniformExpectation
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The actual Bell pin and the weighted mean tree

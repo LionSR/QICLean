@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
 public import QICLean.Representation.Permutation.PermutationRepresentation
 public import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 
 /-!
 # The common Bell witness in the original physical coordinates

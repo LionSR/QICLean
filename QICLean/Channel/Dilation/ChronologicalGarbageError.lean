@@ -7,6 +7,8 @@ module
 
 public import QICLean.Analysis.TraceNorm.SourceOnlyDensityError
 public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Marked approximation with actual chronological garbage

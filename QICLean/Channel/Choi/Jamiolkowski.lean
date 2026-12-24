@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Choi–Jamiolkowski isomorphism (Wolf Section 2.1, Proposition 2.1)

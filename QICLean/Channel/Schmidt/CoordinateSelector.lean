@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Sharp separation between density and arbitrary inputs

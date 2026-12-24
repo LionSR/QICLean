@@ -6,6 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.RationalCoordinates
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Tactic.Linter.HaveILetI
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational comparisons and finite certificate selection

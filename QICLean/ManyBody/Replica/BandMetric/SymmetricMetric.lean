@@ -6,9 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.BandMetric.Setup
-public import QICLean.Representation.Coherent.Symbol
-public import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
 public import QICLean.Channel.OperatorMean.Defs
+import QICLean.Representation.Coherent.Symbol
+import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Band metrics on the symmetric subspace

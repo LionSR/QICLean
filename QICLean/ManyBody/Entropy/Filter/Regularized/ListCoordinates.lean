@@ -7,11 +7,11 @@ module
 
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
 public import QICLean.ManyBody.Entropy.Filter.PatchStationarity
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.Optimization.DensitySimplex
-public import QICLean.Analysis.Convexity.LiebOperatorIntegral
-public import QICLean.Analysis.Real.LogClipping
+public import QICLean.ManyBody.Entropy.Filter.Chain
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Convexity.LiebOperatorIntegral
+import QICLean.Analysis.Real.LogClipping
 
 /-!
 # Ordered patch outputs in canonical coordinates

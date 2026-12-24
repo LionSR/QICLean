@@ -7,8 +7,12 @@ module
 
 public import QICLean.ManyBody.Entropy.Cut.RegionSplit
 public import QICLean.Entropy.Conditional.SkewPhase
-public import QICLean.ManyBody.Replica.Symbol.MarkedSimilaritySymbol
-public import QICLean.Entropy.VonNeumann.EntropySubadditivity
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
+public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
+import QICLean.ManyBody.Replica.Symbol.MarkedSimilaritySymbol
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # The skew bound of Lemma 6.4

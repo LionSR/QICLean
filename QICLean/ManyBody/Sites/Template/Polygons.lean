@@ -12,6 +12,7 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Supporting slabs of allowed template polygons

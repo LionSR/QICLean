@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.Birkhoff
 public import Mathlib.Data.Matrix.Block
+public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
+public import Mathlib.Analysis.Convex.Extreme
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.Birkhoff
 
 /-!
 # Doubly substochastic matrices and partial permutations

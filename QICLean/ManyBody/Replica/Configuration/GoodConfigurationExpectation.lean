@@ -9,6 +9,7 @@ public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 public import QICLean.ManyBody.Replica.Configuration.GroupedConfigurationTransport
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Good-copy expectations in the actual five-factor density

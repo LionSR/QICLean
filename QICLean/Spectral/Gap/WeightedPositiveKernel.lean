@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.Positive
-public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Weighted sums of positive operators

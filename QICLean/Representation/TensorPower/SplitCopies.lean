@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.CardEmbedding
 public import QICLean.Representation.Partition.Alternant
 public import QICLean.Representation.Permutation.JointIsotypic
 public import QICLean.Representation.TensorPower.SiteOperators
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # Splitting `m + r` copies into the first `m` and the last `r`

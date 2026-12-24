@@ -6,8 +6,11 @@ Authors: Sirui Lu
 module
 
 public import Mathlib.Analysis.LocallyConvex.Separation
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Channel.Entanglement.SchmidtNumberCompact
+public import QICLean.Channel.Entanglement.SchmidtNumber
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Entanglement.SchmidtNumberCompact
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Entanglement witnesses from a separating hyperplane

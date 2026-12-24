@@ -7,11 +7,11 @@ module
 
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Channel.Basic
-public import QICLean.Channel.Semigroup.CPClosure
 public import QICLean.Channel.Dilation.Stinespring
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # POVMs, instruments, and the Naimark dilation (Wolf Section 2.1, Theorem 2.6 / Neumark)

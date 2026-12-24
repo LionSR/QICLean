@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Chebyshev
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Algebra.Matrix.KroneckerEmbed
+import Mathlib.Algebra.Order.Chebyshev
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Closeness of low-energy subspaces under a perturbation on the low spectrum

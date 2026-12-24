@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
 public import QICLean.Circuit.Party.Monomial.Stack
+public import QICLean.Circuit.Party.Source.Preparation
 
 /-!
 # The residual of a partial expansion in the common slots

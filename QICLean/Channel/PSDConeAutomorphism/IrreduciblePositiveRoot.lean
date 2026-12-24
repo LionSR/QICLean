@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Schwarz.Closure
-public import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Rigidity and rank bounds for roots of irreducible positive maps

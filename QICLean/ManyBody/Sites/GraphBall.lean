@@ -6,14 +6,16 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.Group.Action.TypeTags
-public import QICLean.Algebra.Combinatorics.ZModDisplacement
-public import Mathlib.Combinatorics.SimpleGraph.Circulant
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.SuccPred.ENat
 public import Mathlib.Basic.Real.ENatENNReal
 public import Mathlib.Topology.EMetricSpace.Defs
 public import QICLean.ManyBody.Sites.Cut
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Data.ZMod.ValMinAbs
+import QICLean.Algebra.Combinatorics.ZModDisplacement
+import Mathlib.Combinatorics.SimpleGraph.Circulant
 
 /-!
 # Graph balls and neighbourhoods as regions

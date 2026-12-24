@@ -5,10 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.MarginalPhaseLimit
-public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Resolvent.PhaseBound
+public import QICLean.Entropy.Conditional.MarginalPhaseApprox
+public import QICLean.Entropy.Conditional.MarginalPhaseQuantities
+public import QICLean.Entropy.Relative.MarginalPhaseSupport
+import QICLean.Entropy.Conditional.MarginalPhaseLimit
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Entropy.Conditional.MarginalPhaseComparison
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The marginal-phase comparison for arbitrary states

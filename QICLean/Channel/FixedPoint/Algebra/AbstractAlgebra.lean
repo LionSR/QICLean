@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Matrix.MatrixTracePairing
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Fixed points of abstract unital Schwarz maps

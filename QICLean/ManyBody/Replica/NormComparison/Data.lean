@@ -5,20 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-public import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
-public import QICLean.ManyBody.Entropy.RegionEntropy
 public import QICLean.Entropy.Typical.PureCompression
 public import QICLean.Entropy.Typical.Density
-public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
-public import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
-public import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-public import QICLean.Channel.OperatorMean.TreeDerivative
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Representation.Bell.ReplicaPrevector
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 
 /-!
 # Data of the norm comparisons from an auxiliary pair

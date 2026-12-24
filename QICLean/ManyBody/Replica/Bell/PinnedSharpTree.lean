@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.PinnedSharpLeaf
-public import QICLean.Analysis.OperatorMean.MeanTreeProjectionUpper
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Replica.Bell.PinnedSharpLeaf
+import QICLean.Analysis.OperatorMean.MeanTreeProjectionUpper
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Terminal-weighted sharp bounds for the actual selected Bell postvector

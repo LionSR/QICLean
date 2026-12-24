@@ -8,14 +8,15 @@ module
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
-public import QICLean.Spectral.Filter.EnergyTruncation
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Spectral.Gap.SeparatedQuadraticForms
-public import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
-public import QICLean.Analysis.Projection.WeightedProjection
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Spectral.Filter.SoftTruncationHardResidual
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import QICLean.Spectral.Gap.SeparatedQuadraticForms
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+import QICLean.Analysis.Projection.WeightedProjection
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Filter.SoftTruncationHardResidual
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 
 /-!
 # Regional truncation error from a conjugation bound

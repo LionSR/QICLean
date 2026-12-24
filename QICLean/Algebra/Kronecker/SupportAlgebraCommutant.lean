@@ -14,7 +14,8 @@ public import QICLean.Algebra.Kronecker.SupportAlgebra
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.StarSubalgebra.CommutingProduct
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.StarSubalgebra.CommutingProduct
 
 /-!
 # Commutants and transport of bipartite support algebras

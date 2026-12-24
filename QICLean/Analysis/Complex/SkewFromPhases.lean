@@ -5,10 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Complex.StripQuadratic
-public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Analysis.Calculus.Deriv.Star
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Complex.StripQuadratic
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Departure from the positive axis from phase control

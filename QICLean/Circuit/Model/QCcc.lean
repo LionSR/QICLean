@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausFamilyEncoding
-public import QICLean.Circuit.Geometry.Port
 public import QICLean.Circuit.Model.Approximate
 public import QICLean.Circuit.Model.Measurement
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Source `QCcc` blocks, sequential site LOCC, and fixed-block asymptotic phases

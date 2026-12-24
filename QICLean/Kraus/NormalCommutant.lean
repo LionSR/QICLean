@@ -5,15 +5,20 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramConjugation
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import QICLean.Kraus.Injectivity
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.Algebra.Module.Submodule.Range
 public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.Unitary.MatrixGramConjugation
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Commutant rigidity for normal finite Kraus families

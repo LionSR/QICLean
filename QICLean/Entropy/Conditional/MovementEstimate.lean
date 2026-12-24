@@ -7,8 +7,9 @@ module
 
 public import QICLean.Spectral.Projection.KernelCompletion
 public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.Entropy.Conditional.UnitaryCovariance
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Entropy.Conditional.FilterSlack
+import QICLean.Entropy.Conditional.UnitaryCovariance
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The conditional movement estimate

@@ -6,11 +6,18 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 
 /-!
 # Duhamel identities for unitary matrix exponential paths

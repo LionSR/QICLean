@@ -8,7 +8,6 @@ module
 public import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
 public import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
-public import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
 
 /-!
 # The corrected and crossing sources as free inputs

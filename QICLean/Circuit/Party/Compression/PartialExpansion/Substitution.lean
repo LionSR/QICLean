@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
+public import QICLean.Circuit.Party.Compression.PartialExpansion.SourceOrder
 
 /-!
 # Substituted source vectors

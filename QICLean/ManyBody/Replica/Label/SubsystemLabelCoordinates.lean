@@ -6,17 +6,16 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 public import QICLean.Representation.Permutation.SchurSurprisal
 public import QICLean.Representation.Permutation.PermutationRepresentation
 public import QICLean.Representation.TensorPower.Action
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Representation.Permutation.IsotypicDimension
-public import QICLean.Representation.Permutation.MergeDimensions
-public import QICLean.Representation.TensorPower.MergeMoment
-public import QICLean.Representation.TensorPower.SchurLabelCommutation
-public import QICLean.Entropy.Surprisal.MarginalTails
 public import Mathlib.Data.Finset.SymmDiff
+import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Representation.TensorPower.SchurLabelCommutation
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-!
 # Regional copy permutations in split coordinates

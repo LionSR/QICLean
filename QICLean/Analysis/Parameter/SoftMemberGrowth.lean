@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Parameter.SoftFamilyCalibration
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! # Scalar order estimates for the calibrated soft family
 

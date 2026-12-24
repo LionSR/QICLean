@@ -7,6 +7,10 @@ module
 
 public import QICLean.Entropy.Conditional.Collision
 public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Analysis.Real.LogMoments
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Conditional phase continuity

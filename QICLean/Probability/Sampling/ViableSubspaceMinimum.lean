@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 public import Mathlib.Tactic.Choose
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 
 /-!
 # Least dimensions of viable subspaces

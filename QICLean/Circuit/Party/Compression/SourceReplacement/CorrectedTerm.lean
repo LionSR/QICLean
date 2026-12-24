@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
-public import QICLean.Algebra.Matrix.MatrixDensitySum
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
+import QICLean.Algebra.Matrix.MatrixDensitySum
 
 /-!
 # Corrected source terms of a source circuit

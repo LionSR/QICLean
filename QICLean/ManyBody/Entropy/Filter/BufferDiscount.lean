@@ -5,9 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Power
-public import QICLean.ManyBody.Entropy.Filter.ZeroFloor
-public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import QICLean.ManyBody.Sites.Cut
+import QICLean.ManyBody.Entropy.Filter.Power
+import QICLean.ManyBody.Entropy.Filter.ZeroFloor
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.Surprisal.FilterMoment
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # The entropy discount from a buffer

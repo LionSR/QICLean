@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 public import QICLean.Spectral.Eigenvalue.RitzCompression
-public import QICLean.Analysis.TensorProduct.Weights
-public import QICLean.Analysis.Subspace.FamilyImage
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Analysis.TensorProduct.Weights
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Scalar lower bounds and actual compressed energies

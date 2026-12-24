@@ -8,8 +8,10 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import QICLean.Algebra.Combinatorics.ConnectedSetCount
 public import QICLean.Analysis.ClusterExpansion.Truncation
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Hastings' percolation bound

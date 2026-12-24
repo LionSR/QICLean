@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Gap.FiniteRangeKnabe
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Translates of one local matrix on the ring and on the open chain

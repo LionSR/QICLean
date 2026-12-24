@@ -7,7 +7,8 @@ module
 
 public import QICLean.Analysis.Majorization.VectorMajorization
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The orthostochastic characterization of majorization

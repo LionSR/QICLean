@@ -5,14 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
-public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
-public import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
-public import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
-public import QICLean.Analysis.Parameter.RoughLowerCoefficient
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
+import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
+import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
+import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+import QICLean.Analysis.Parameter.RoughLowerCoefficient
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
 
 /-!
 # An explicit rough lower norm bound in the original physical coordinates

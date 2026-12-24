@@ -8,10 +8,12 @@ module
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Analysis.TraceInequality.PatchRegulator
-public import QICLean.Entropy.Classical.ProbabilityEntropyConcentration
-public import QICLean.Spectral.Eigenvalue.TailTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.TraceInequality.PatchRegulator
+import QICLean.Entropy.Classical.ProbabilityEntropyConcentration
+import QICLean.Spectral.Eigenvalue.TailTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy bounds for canonical spectral tails

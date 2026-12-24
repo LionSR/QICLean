@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Support.InverseSandwich
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Support.InverseSandwich
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Optimal upper order scales for positive semidefinite matrices

@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.PowerAmplification
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.Entanglement.CoherenceCopies
+public import QICLean.Channel.Entanglement.BipartiteCopies
+import QICLean.Analysis.Order.PowerAmplification
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Entanglement.CoherenceCopies
 
 /-! # Amplification of dimension-free trace-norm coherence bounds -/
 

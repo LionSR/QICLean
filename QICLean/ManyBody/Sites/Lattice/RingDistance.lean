@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # The distance between two sets of sites of the ring

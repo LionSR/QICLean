@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.LowDefectProjection
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Physical coordinate covariance of the actual low-defect projection

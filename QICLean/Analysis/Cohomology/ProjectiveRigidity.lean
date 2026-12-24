@@ -11,17 +11,16 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 public import Mathlib.Analysis.Normed.Module.Convex
 public import Mathlib.Analysis.Normed.Module.RCLike.Real
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.LinearAlgebra.Matrix.Vec
 public import Mathlib.Tactic.Linarith
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 
 /-!
 # Uniform rigidity of unitary projective classes

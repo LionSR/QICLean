@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Analysis.Convex.StrictCombination
-public import Mathlib.Analysis.Fourier.ZMod
 public import Mathlib.Tactic.NormNum
-public import Lean.Elab.Tactic.Omega
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.StrictCombination
+import Mathlib.Analysis.Fourier.ZMod
 
 /-!
 # Yamagami's cyclic reciprocal functional

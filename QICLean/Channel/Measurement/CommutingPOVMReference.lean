@@ -8,8 +8,11 @@ module
 public import QICLean.Channel.POVM.ProjectiveDiameter
 public import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
 public import QICLean.Channel.Positive.TransposeDepolarizingReference
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Commuting measurement readout with a reference

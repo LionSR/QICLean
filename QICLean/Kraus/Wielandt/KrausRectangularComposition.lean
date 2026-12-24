@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Kraus.Transfer
+public import Mathlib.LinearAlgebra.Trace
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Kraus.Word
+import QICLean.Kraus.Transfer
 
 /-!
 # Composition, iteration and operator trace of rectangular Kraus maps

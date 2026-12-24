@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.Convexity.OperatorConvexJensen
-public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
-public import Mathlib.Analysis.Convex.Continuous
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+import Mathlib.Analysis.Convex.Continuous
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.InvariantBlocks
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # General operator monotonicity and positive-map Jensen inequalities
