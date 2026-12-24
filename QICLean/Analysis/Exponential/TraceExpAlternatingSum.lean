@@ -743,6 +743,31 @@ private theorem claim_of_isHermitian (S : Finset κ)
 
 end Induction
 
+/-- **An alternating sum over two thermal factors at once.** For Hermitian `Y` and `h_i`, `i ∈ S`,
+and weights `p, q ≥ 0` with `p + q = 1`,
+`|Tr ∑_{E ⊆ S} (-1)^{|S| - |E|} O₁ e^{-p (Y + h_E)} O₂ e^{-q (Y + h_E)}|
+  ≤ ‖O₁‖ ‖O₂‖ ∏_{i ∈ S} (e^{‖h_i‖} - 1) Tr e^{-Y}`. -/
+theorem norm_trace_sum_powerset_mul_exp_mul_mul_exp_le (S : Finset κ)
+    {Y : Matrix ι ι ℂ} (hY : Y.IsHermitian) (h : κ → Matrix ι ι ℂ)
+    (hh : ∀ i ∈ S, (h i).IsHermitian) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p + q = 1)
+    (O₁ O₂ : Matrix ι ι ℂ) :
+    ‖(∑ E ∈ S.powerset, (-1 : ℂ) ^ (S.card - E.card) •
+        (O₁ * NormedSpace.exp (p • -(Y + ∑ i ∈ E, h i)) *
+          (O₂ * NormedSpace.exp (q • -(Y + ∑ i ∈ E, h i))))).trace‖ ≤
+      ‖O₁‖ * ‖O₂‖ * (∏ i ∈ S, (Real.exp ‖h i‖ - 1)) * (NormedSpace.exp (-Y)).trace.re := by
+  have key := claim_of_isHermitian (home := fun _ ↦ ()) S hh [⟨O₁, Y, p, ()⟩, ⟨O₂, Y, q, ()⟩]
+    (fun x hx ↦ by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl
+      exacts [⟨hY, hp⟩, ⟨hY, hq⟩]) (by simpa [listWeight] using hpq)
+  have hT := hpq ▸ Real.rpow_add_of_nonneg hY.neg.re_trace_exp_nonneg hp hq
+  rw [Real.rpow_one] at hT
+  simp only [altSumT, prodAt, ShiftFactor.mat, listBound, ShiftFactor.bd, shiftWeight,
+    ShiftFactor.sa, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, List.sum_cons,
+    List.sum_nil, Finset.sum_apply, Pi.single_eq_same, mul_one, add_zero, ite_true, hpq] at key
+  refine key.trans_eq ?_
+  linear_combination -(‖O₁‖ * ‖O₂‖ * (∏ i ∈ S, (Real.exp ‖h i‖ - 1))) * hT
+
 /-- **Alternating sums of shifted exponentials.** For Hermitian `Y` and Hermitian `h_i`, `i ∈ S`,
 write `h_E = ∑_{i ∈ E} h_i`. Then for every matrix `O`,
 `|Tr (O ∑_{E ⊆ S} (-1)^{|S| - |E|} e^{-(Y + h_E)})|
@@ -758,22 +783,19 @@ theorem norm_trace_mul_sum_powerset_exp_le (S : Finset κ)
     ‖(O * ∑ E ∈ S.powerset,
         (-1 : ℂ) ^ (S.card - E.card) • NormedSpace.exp (-(Y + ∑ i ∈ E, h i))).trace‖ ≤
       ‖O‖ * (∏ i ∈ S, (Real.exp ‖h i‖ - 1)) * (NormedSpace.exp (-Y)).trace.re := by
-  have key := claim_of_isHermitian (home := fun _ ↦ ()) S hh [⟨O, Y, 1, ()⟩]
-    (fun x hx ↦ by
-      rw [List.mem_singleton] at hx
-      subst hx
-      exact ⟨hY, zero_le_one⟩)
-    (by simp [listWeight])
-  have e1 : altSumT S h (fun _ ↦ ()) (prodAt [⟨O, Y, 1, ()⟩]) = O * ∑ E ∈ S.powerset,
-      (-1 : ℂ) ^ (S.card - E.card) • NormedSpace.exp (-(Y + ∑ i ∈ E, h i)) := by
-    simp [altSumT, prodAt, ShiftFactor.mat, Finset.mul_sum, Finset.sum_apply]
-  have e2 : listBound [(⟨O, Y, 1, ()⟩ : ShiftFactor Unit ι)] =
-      ‖O‖ * (NormedSpace.exp (-Y)).trace.re := by
-    simp [listBound, ShiftFactor.bd]
-  have e3 : shiftWeight () [(⟨O, Y, 1, ()⟩ : ShiftFactor Unit ι)] = 1 := by
-    simp [shiftWeight, ShiftFactor.sa]
-  simp only [e1, e2, e3, mul_one] at key
-  exact key.trans_eq (by ring)
+  simpa [Finset.mul_sum] using (norm_trace_sum_powerset_mul_exp_mul_mul_exp_le S hY h hh
+    zero_le_one le_rfl (add_zero 1) O 1).trans (by
+      have h2 := hY.neg.re_trace_exp_nonneg
+      have h3 : 0 ≤ ∏ i ∈ S, (Real.exp ‖h i‖ - 1) := Finset.prod_nonneg fun i _ ↦ by simp
+      gcongr
+      exact mul_le_of_le_one_right (norm_nonneg _) l2_opNorm_one_le)
+
+private theorem prod_exp_mul_norm_sub_one_le_pow (S : Finset κ) (h : κ → Matrix ι ι ℂ) {q J : ℝ}
+    (hq : 0 ≤ q) (hJ : ∀ i ∈ S, ‖h i‖ ≤ J) :
+    ∏ i ∈ S, (Real.exp (q * ‖h i‖) - 1) ≤ (Real.exp (q * J) - 1) ^ S.card := by
+  rw [← Finset.prod_const]
+  exact Finset.prod_le_prod₀ (fun i _ ↦ sub_nonneg.2 (Real.one_le_exp (by positivity)))
+    fun i hi ↦ by gcongr; exact hJ i hi
 
 /-- **Uniform form.** If moreover `‖h_i‖ ≤ J` for all `i ∈ S`, then
 `|Tr (O ∑_{E ⊆ S} (-1)^{|S| - |E|} e^{-(Y + h_E)})| ≤ ‖O‖ (e^J - 1)^{|S|} Tr e^{-Y}`. -/
@@ -785,10 +807,7 @@ theorem norm_trace_mul_sum_powerset_exp_le_pow (S : Finset κ)
         (-1 : ℂ) ^ (S.card - E.card) • NormedSpace.exp (-(Y + ∑ i ∈ E, h i))).trace‖ ≤
       ‖O‖ * (Real.exp J - 1) ^ S.card * (NormedSpace.exp (-Y)).trace.re := by
   refine (norm_trace_mul_sum_powerset_exp_le S hY h hh O).trans ?_
-  have hprod : ∏ i ∈ S, (Real.exp ‖h i‖ - 1) ≤ (Real.exp J - 1) ^ S.card := by
-    rw [← Finset.prod_const]
-    exact Finset.prod_le_prod₀ (fun i _ ↦ sub_nonneg.2 (Real.one_le_exp (norm_nonneg _)))
-      fun i hi ↦ by gcongr; exact hJ i hi
+  have hprod := by simpa only [one_mul] using prod_exp_mul_norm_sub_one_le_pow S h zero_le_one hJ
   gcongr
   exact hY.neg.re_trace_exp_nonneg
 
@@ -883,11 +902,7 @@ theorem norm_trace_mul_exp_mul_sum_powerset_exp_mul_exp_le_pow (S : Finset κ)
         (NormedSpace.exp (-X)).trace.re ^ (p + r) * (NormedSpace.exp (-Y)).trace.re ^ q := by
   refine (norm_trace_mul_exp_mul_sum_powerset_exp_mul_exp_le S hX hY h hh hp hq hr hpqr O).trans
     ?_
-  have hprod : ∏ i ∈ S, (Real.exp (q * ‖h i‖) - 1) ≤ (Real.exp (q * J) - 1) ^ S.card := by
-    rw [← Finset.prod_const]
-    exact Finset.prod_le_prod₀
-      (fun i _ ↦ sub_nonneg.2 (Real.one_le_exp (mul_nonneg hq (norm_nonneg _))))
-      fun i hi ↦ by gcongr; exact hJ i hi
+  have hprod := prod_exp_mul_norm_sub_one_le_pow S h hq hJ
   have h1 := Real.rpow_nonneg hX.neg.re_trace_exp_nonneg (p + r)
   have h2 := Real.rpow_nonneg hY.neg.re_trace_exp_nonneg q
   gcongr
@@ -976,12 +991,7 @@ theorem norm_trace_list_prod_mul_sum_powerset_exp_le_pow {n : ℕ} (B Y : Fin n 
   · exact mul_nonneg (mul_nonneg (norm_nonneg _) (Finset.prod_nonneg fun i _ ↦ sub_nonneg.2
       (Real.one_le_exp (mul_nonneg (hq j) (norm_nonneg _)))))
       (Real.rpow_nonneg (hY j).neg.re_trace_exp_nonneg _)
-  · have hprod : ∏ i ∈ S j, (Real.exp (q j * ‖h j i‖) - 1) ≤
-        (Real.exp (q j * J) - 1) ^ (S j).card := by
-      rw [← Finset.prod_const]
-      exact Finset.prod_le_prod₀
-        (fun i _ ↦ sub_nonneg.2 (Real.one_le_exp (mul_nonneg (hq j) (norm_nonneg _))))
-        fun i hi ↦ by gcongr; exacts [hq j, hJ j i hi]
+  · have hprod := prod_exp_mul_norm_sub_one_le_pow (S j) (h j) (hq j) (hJ j)
     have := Real.rpow_nonneg (hY j).neg.re_trace_exp_nonneg (q j)
     gcongr
 
