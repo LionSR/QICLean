@@ -358,7 +358,7 @@ theorem Polynomial.coeff_pow_C_add_C_mul_X_mem_span_commuting_gaps
 arXiv:1301.1162v1, Lemma l:agsp, lines 646–657.
 **Local fix (count):** The source omits the additional `+1`. The corrected count
 is recorded in `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`:
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf. -/
+docs/paper-gaps/aklv13_interpolation_and_word_count.tex. -/
 theorem Finset.card_piAntidiag_univ_fin_prod_bool (m k : ℕ) :
     (Finset.piAntidiag (Finset.univ : Finset (Fin (k + 1) × Bool)) m).card =
       (m + 2 * k + 1).choose (2 * k + 1) := by

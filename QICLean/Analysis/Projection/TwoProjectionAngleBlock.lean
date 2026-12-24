@@ -40,11 +40,7 @@ def rangeCompression {P Q : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection) :
 
 This is the compression used in the two-projection argument of
 arXiv:1703.09188, Proposition IV.5 (`prop:continuity-index`),
-`Papers/1703.09188/paper_v2.tex`, lines 756–764.
-
-**Local fix (projector label):** Source line 762 repeats `P` for the second
-projector, where the surrounding argument requires `Q`; see
-`https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`. -/
+`Papers/1703.09188/paper_v2.tex`, lines 756–764. -/
 theorem rangeCompression_isSymmetric {P Q : E →ₗ[ℂ] E}
     (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection) :
     (rangeCompression hP (Q := Q)).IsSymmetric := by
@@ -67,10 +63,6 @@ def angleDefect (Q : E →ₗ[ℂ] E) (μ : ℝ) (x : E) : E :=
 
 /-- Exact formulas for the possibly degenerate angle block determined by a unit
 compression eigenvector.
-
-**Local fix (projector label):** Source line 762 repeats `P` for the second projector; the
-surrounding argument requires `Q`. See
-`https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 
 Writing \(d=Qx-μx\), the conclusions include
 \(Pd=0\), \(Qx=μx+d\),
@@ -132,9 +124,6 @@ theorem angleDefect_block {P Q : E →ₗ[ℂ] E}
       _ = μ * (1 - μ) := by rw [hQxDefect, hxDefect]; norm_num
 
 /-- Normalized form of `angleDefect_block`.
-
-**Local fix (projector label):** The second projector in arXiv:1703.09188, line 762 is `Q`, not
-the repeated `P`; see `https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 
 The vectors `x,w` are orthonormal; on their two-dimensional span, `P` acts as
 the projection onto `x`, while `Q`

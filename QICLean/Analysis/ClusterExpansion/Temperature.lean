@@ -172,10 +172,6 @@ semidefinite.
 and each `ρ(β, C) = ∑_{D ⊆ C} (-1)^{|D|} e^{-β (H - H_B - H_D)}` is a sum of exponentials of
 Hermitian operators with real coefficients.
 
-**Local fix (positivity at every temperature):** the source states that `ρ(β, l_proj)` is
-positive definite. The result here is positive semidefiniteness, as in the first section.
-Documented in `docs/paper-gaps/hastings05_mplt_positivity.tex`.
-
 ### Main results
 
 * `ClusterExpansion.isHermitian_clusterPart`: `ρ(β, C)` is Hermitian.

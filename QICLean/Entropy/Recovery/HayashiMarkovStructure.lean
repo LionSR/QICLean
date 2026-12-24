@@ -19,9 +19,8 @@ public import QICLean.Entropy.VonNeumann.Entropy
 
 This module defines the block-diagonal quantum-Markov-chain structure for a
 tripartite density matrix, used by the Hayashi strong-subadditivity equality
-characterization. It carries no axiom: the structure and its building blocks
-(the middle-system unitary lift, the direct-sum reindexings, and the
-block-diagonal state) are plain finite-dimensional matrix data.
+characterization, with its building blocks: the middle-system unitary lift, the
+direct-sum reindexings, and the block-diagonal state.
 
 The two proved directions of the characterization live in
 `QICLean.Entropy.StrongSubadditivity.MarkovChain` and

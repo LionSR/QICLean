@@ -356,7 +356,7 @@ the matrix dimension is at least two.
 
 **Local fix (one-dimensional equality families):** Wolf's concluding
 linear-independence assertion fails for `d = 1` and `n > 1`; see
-`https://sirui-lu.com/QICLean/paper-gaps/wolf_sic_povm_linear_independence.pdf`
+`docs/paper-gaps/wolf_sic_povm_linear_independence.tex`
 (QICLean paper-gap note). The hypothesis `2 ≤ d`
 is exactly the nondegeneracy condition needed by the coefficient equation.
 
@@ -455,7 +455,7 @@ independent.
 
 **Local fix (one-dimensional equality families):** This is the `n = 1` branch
 of the corrected nondegeneracy condition; see
-`https://sirui-lu.com/QICLean/paper-gaps/wolf_sic_povm_linear_independence.pdf`
+`docs/paper-gaps/wolf_sic_povm_linear_independence.tex`
 (QICLean paper-gap note).
 
 Source context: Wolf, *Quantum Channels & Operations*, Chapter 2, Proposition

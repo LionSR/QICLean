@@ -304,8 +304,8 @@ Auxiliary to ALVV, arXiv:1602.08828v2, Theorem `thm:Cheby-AGSP`, lines 789–853
 Lemma `l:er`, lines 606–622, and Theorem `t:ais`, lines 1010–1024.
 
 The closed spectral convention and `δ < 1` are those of the companion notes
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf
-and https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
+docs/paper-gaps/alvv16_spectral_projector_boundary.tex
+and docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex.
 This is an auxiliary composition, not the physical DG existence theorem. -/
 theorem chebyshev_viability_of_actual_cluster_polynomial_family
     {σ ι m e : Type*}

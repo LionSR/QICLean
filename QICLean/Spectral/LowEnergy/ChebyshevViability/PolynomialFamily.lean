@@ -36,8 +36,8 @@ consequences in this module use the closed low/high spectral conditions and
 unsquared Chebyshev filter. These points are documented in
 `docs/paper-gaps/alvv16_spectral_projector_boundary.tex` and
 `docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex`, published at
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf and
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
+docs/paper-gaps/alvv16_spectral_projector_boundary.tex and
+docs/paper-gaps/alvv16_chebyshev_filter_positivity.tex.
 -/
 
 @[expose] public section

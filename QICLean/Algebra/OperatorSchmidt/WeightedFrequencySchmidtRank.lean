@@ -364,8 +364,7 @@ lines 604–617 and 646–657. The Hamiltonian coefficient identification,
 local supports, and geometric movement of the chain cut are separate steps.
 
 **Local fix (count):** The count includes the additional `+1` omitted in the source.
-See `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`:
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+See `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 -/
 
 private theorem rank_one_le {l n : Type*} [Fintype l] [Finite n]
@@ -458,8 +457,7 @@ coefficients is assumed.
 
 **Local fix (count):** The stars-and-bars factor retains the additional `+1` missing
 from AKLV's printed count, as recorded in
-`docs/paper-gaps/aklv13_interpolation_and_word_count.tex`:
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+`docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 
 Supporting algebra for AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`),
 source lines 626--662. The local tensor form is explicit in this algebraic auxiliary;

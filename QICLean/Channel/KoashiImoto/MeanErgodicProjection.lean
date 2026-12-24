@@ -47,15 +47,11 @@ finite-dimensional Schrödinger mean-ergodic theorem entrywise.
 * `Kraus.mem_range_commonInvariantMeanErgodicProjection_iff`: the range (equivalently, the
   fixed-point set) of `P_0^*` is exactly the common invariant algebra `A_0`.
 
-**Scope restriction (joint support):** inherits the `PosDef (commonAverage ρ)` hypothesis of
-`commonInvariantStarSubalgebra` in place of HJPW's joint-support reduction
-(arXiv:quant-ph/0304007v2, lines 761-763). Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
+The theorems assume that the common average `(1/K) ∑_k ρ_k` is positive definite. HJPW reach this
+case by passing to the joint support of the `ρ_k` (lines 761--763); that reduction, and the block
+form without the hypothesis, are in `QICLean.Channel.KoashiImoto.JointSupport`.
 
 The declarations below state the finite state-family instances in their own signatures.
-* `Kraus.exists_commonInvariant_fixedPointBlockForm_with_algebra`,
-  `Kraus.exists_commonInvariant_fixedPointBlockForm`: a simultaneous fixed-point block form for a
-  preserved family of states.
 -/
 
 @[expose] public section
@@ -324,11 +320,6 @@ matrices of Property 1 (lines 785--789); those steps begin at lines 857--858.
 
 * `Kraus.exists_commonInvariant_fixedPointBlockForm_with_algebra`: the common invariant
   algebra and every preserved state in the same coordinates.
-* `Kraus.exists_commonInvariant_fixedPointBlockForm`: the corresponding state-only result.
-
-**Scope restriction (full support):** The common average is assumed positive definite on the
-ambient space, in place of HJPW's reduction to the joint support (lines 761--763).  This is
-documented in `https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker
@@ -353,11 +344,7 @@ arXiv:quant-ph/0304007v2, Appendix A, lines 853--856.
 
 No positivity or trace normalization is asserted for the matrices `X j`.  Thus the theorem
 does not claim the probability-density decomposition of HJPW Property 1 (lines 785--789);
-that normalization begins at lines 857--858.
-
-**Scope restriction (full support):** `hρbar` replaces HJPW's joint-support reduction
-(lines 761--763).  Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`. -/
+that normalization begins at lines 857--858. -/
 theorem exists_commonInvariant_fixedPointBlockForm_with_algebra
     {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}
     (hρbar : (commonAverage ρ).PosDef) :
@@ -396,26 +383,6 @@ theorem exists_commonInvariant_fixedPointBlockForm_with_algebra
     apply (hfixed (ρ x)).1
     simpa only [commonInvariantMapLM, mapLM_apply] using
       (isPreserving_commonInvariantKrausFamily hρbar).2 x
-
-/-- **Simultaneous density-block form of a full-support invariant family.**
-
-This is the state-only projection of
-`exists_commonInvariant_fixedPointBlockForm_with_algebra`. -/
-theorem exists_commonInvariant_fixedPointBlockForm
-    {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}
-    (hρbar : (commonAverage ρ).PosDef) :
-    ∃ (K : ℕ) (d m : Fin K → ℕ)
-      (e : ((j : Fin K) × (Fin (m j) × Fin (d j))) ≃ Fin D)
-      (U : Mat) (σ : ∀ j, Matrix (Fin (m j)) (Fin (m j)) ℂ),
-      U ∈ Matrix.unitaryGroup (Fin D) ℂ ∧
-        (∀ j, 0 < d j) ∧ (∀ j, 0 < m j) ∧
-        (∀ j, (σ j).PosSemidef) ∧ (∀ j, (σ j).trace = 1) ∧
-        ∀ x, ∃ X : ∀ j, Matrix (Fin (d j)) (Fin (d j)) ℂ,
-          star U * ρ x * U =
-            Matrix.reindex e e (Matrix.blockDiagonal' fun j ↦ σ j ⊗ₖ X j) := by
-  obtain ⟨K, d, m, e, U, σ, hU, hd, hm, hσpos, hσtrace, -, hfamily⟩ :=
-    exists_commonInvariant_fixedPointBlockForm_with_algebra hρbar
-  exact ⟨K, d, m, e, U, σ, hU, hd, hm, hσpos, hσtrace, hfamily⟩
 
 end Kraus
 

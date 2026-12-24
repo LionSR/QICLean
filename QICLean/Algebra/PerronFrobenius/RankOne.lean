@@ -49,6 +49,14 @@ tensors on one side of the pairing turns this into `T * T = T`.  The theorem
 `Matrix.hasRankOneFactorization_of_pairing_idempotent` combines the two steps
 into the rank-one conclusion of Lemma C.5 (lines 1484--1502).
 
+**Scope restriction (linear independence):** these three theorems assume that the tensors
+on one side of the pairing are linearly independent. The source lemma
+(arXiv:1606.00608, Lemma SALZCL, lines 1484--1502) neither assumes nor derives this; its
+proof uses primitivity of the trace matrix, obtained from injectivity of K in the preceding
+construction (lines 1457--1470), in a Perron--Frobenius trace-power argument, and
+primitivity does not entail the independence. Documented in
+`docs/paper-gaps/cpgsv17_pf_rank_one.tex`, §3.1.
+
 Without any independence hypothesis, `Matrix.trace_pow_mul_comm` gives the cyclic identity between
 the positive trace powers of the two products of a rectangular pair.
 `Matrix.trace_pow_eq_trace_of_rectangular_idempotent` specializes it to a
@@ -174,15 +182,7 @@ own square; this is the zero-correlation-length identity
 sum_k |l_k)(r_k| = sum_{k,h} T_{k,h} |l_k)(r_h| of arXiv:1606.00608,
 Appendix C.2, lines 1489--1497.  If the vectors `l k` are linearly independent,
 then `T * T = T`.  This is the operator-to-matrix step of Lemma SALZCL,
-lines 1484--1502.
-
-**Scope restriction (linear independence):** the source lemma
-(arXiv:1606.00608, Lemma SALZCL, lines 1484--1502) neither assumes nor derives
-linear independence of the sector tensors; its proof instead uses primitivity
-of the trace matrix, obtained from injectivity of K in the preceding
-construction (lines 1457--1470), in a Perron--Frobenius trace-power argument,
-and primitivity does not entail the independence. Documented in
-`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf`, §3.1. -/
+lines 1484--1502. -/
 theorem mul_self_eq_self_of_pairing_idempotent
     {l : Fin n → V} {r : Fin n → Module.Dual R V} {T : Matrix (Fin n) (Fin n) R}
     (hT : ∀ k h, T k h = r k (l h)) (hl : LinearIndependent R l)
@@ -206,15 +206,7 @@ theorem mul_self_eq_self_of_pairing_idempotent
 independence placed on the functionals `r k` instead of the vectors `l k`.  The
 proof passes to the dual space, where the functionals become the vectors of the
 pairing, evaluation at `l k` provides the functionals, and the pairing matrix
-becomes the transpose of `T`.
-
-**Scope restriction (linear independence):** the source lemma
-(arXiv:1606.00608, Lemma SALZCL, lines 1484--1502) neither assumes nor derives
-linear independence of the sector tensors; its proof instead uses primitivity
-of the trace matrix, obtained from injectivity of K in the preceding
-construction (lines 1457--1470), in a Perron--Frobenius trace-power argument,
-and primitivity does not entail the independence. Documented in
-`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf`, §3.1. -/
+becomes the transpose of `T`. -/
 theorem mul_self_eq_self_of_pairing_idempotent_dual
     {l : Fin n → V} {r : Fin n → Module.Dual R V} {T : Matrix (Fin n) (Fin n) R}
     (hT : ∀ k h, T k h = r k (l h)) (hr : LinearIndependent R r)
@@ -249,15 +241,7 @@ end PairingIdempotence
 Combining the idempotence `T * T = T` obtained from the zero-correlation-length
 identity of arXiv:1606.00608, Appendix C.2, lines 1489--1497 with the trace
 normalization gives the rank-one factorization of the sector trace matrix
-asserted by Lemma SALZCL, lines 1484--1502.
-
-**Scope restriction (linear independence):** the source lemma
-(arXiv:1606.00608, Lemma SALZCL, lines 1484--1502) neither assumes nor derives
-linear independence of the sector tensors; its proof instead uses primitivity
-of the trace matrix, obtained from injectivity of K in the preceding
-construction (lines 1457--1470), in a Perron--Frobenius trace-power argument,
-and primitivity does not entail the independence. Documented in
-`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf`, §3.1. -/
+asserted by Lemma SALZCL, lines 1484--1502. -/
 theorem hasRankOneFactorization_of_pairing_idempotent
     {V : Type*} [AddCommGroup V] [Module ℝ V]
     {l : Fin n → V} {r : Fin n → Module.Dual ℝ V} {T : Matrix (Fin n) (Fin n) ℝ}
