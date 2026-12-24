@@ -327,3 +327,75 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     the generator. Then $MU$ and $UM$ solve the same linear equation with the same
     initial value.
 \end{proof}
+
+\section{The Hamiltonian in the frame of the flow}
+\label{sec:spectral_flow_frame}
+
+\begin{theorem}[Derivative of the transformed Hamiltonian]
+    \label{thm:spectral_flow_frame_derivative}
+    \lean{ManyBody.hasDerivWithinAt_conj_spectralFlow}
+    \leanok
+    \uses{def:spectral_flow_generator, def:filter_integral}
+    Let $H(s)$, $0\le s\le1$, be a differentiable path of Hermitian matrices and
+    let $U$ solve~(\ref{eq:spectral_flow_unitary}). Then
+    \begin{align}
+        \frac{d}{ds}\bigl(U(s)^\dagger H(s)U(s)\bigr)
+         & =U(s)^\dagger\mathcal F_{H(s)}(H'(s))U(s).
+        \label{eq:spectral_flow_frame_derivative}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_commutator, thm:spectral_flow_generator}
+    Since the generator $D=D(H(s),H'(s))$ is Hermitian, the derivative is
+    $U^\dagger(H'+i[H,D])U$, and $i[H,D]=\mathcal F_H(H')-H'$
+    by~(\ref{eq:spectral_flow_commutator}).
+\end{proof}
+
+\begin{theorem}[The Hamiltonian in the frame of the flow]
+    \label{thm:spectral_flow_frame}
+    \lean{ManyBody.conj_spectralFlow_eq_add_sum,
+        ManyBody.commute_integral_conj_filterIntegral,
+        ManyBody.continuousOn_conj_filterIntegral}
+    \leanok
+    \uses{def:spectral_patch, def:spectral_flow_generator, def:filter_integral}
+    Let $H(s)$, $0\le s\le1$, be a path of Hermitian matrices with
+    $H'(s)=\sum_kK_k(s)$, a finite sum of continuous matrix functions, and let
+    $P(s)$ be spectral patches of $H(s)$ with separation $\delta$. Let the unitary
+    matrices $U(s)$ solve~(\ref{eq:spectral_flow_unitary}) with $U(0)=1$ and
+    satisfy~(\ref{eq:spectral_flow_transport}). Put
+    \begin{align}
+        X_k & =\int_0^1U(s)^\dagger\mathcal F_{H(s)}(K_k(s))U(s)\,ds.
+        \label{eq:spectral_flow_frame_term}
+    \end{align}
+    Then $U(1)^\dagger H(1)U(1)=H(0)+\sum_kX_k$, and $[X_k,P(0)]=0$ for every $k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_frame_derivative, thm:spectral_cutoff_commute,
+        thm:filter_integral_basic, lem:heisenberg_average}
+    Integrate~(\ref{eq:spectral_flow_frame_derivative}) over $[0,1]$; the
+    integrand is continuous, and $\mathcal F_H$ is linear. Since
+    $\mathcal F_{H(s)}(K_k(s))$ commutes with $P(s)=U(s)P(0)U(s)^\dagger$, the
+    integrand of~(\ref{eq:spectral_flow_frame_term}) commutes with $P(0)$ for
+    every $s$, and so does the integral.
+\end{proof}
+
+\begin{theorem}[Size of the transformed terms]
+    \label{thm:spectral_flow_frame_bound}
+    \lean{ManyBody.norm_integral_conj_filterIntegral_le,
+        ManyBody.isHermitian_integral_conj_filterIntegral}
+    \leanok
+    \uses{def:filter_integral}
+    Let $H(s)$ be Hermitian and $U(s)$ unitary for $0\le s\le1$, and
+    suppose $\|K(s)\|\le a$ for $0\le s\le1$. Then
+    \begin{align}
+        \Bigl\|\int_0^1U(s)^\dagger\mathcal F_{H(s)}(K(s))U(s)\,ds\Bigr\|
+         & \le a\int_{\mathbb R}|w(t)|\,dt.\notag
+    \end{align}
+    If every $K(s)$ is Hermitian, so is the integral.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:filter_integral_basic}
+    The integrand has the norm of $\mathcal F_{H(s)}(K(s))$, which is at most
+    $\|w\|_1\|K(s)\|$. If $K(s)$ is Hermitian, so is $\mathcal F_{H(s)}(K(s))$, and
+    hence the integrand.
+\end{proof}
