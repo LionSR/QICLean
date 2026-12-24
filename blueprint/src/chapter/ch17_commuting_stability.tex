@@ -273,6 +273,39 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
     scalar, a product of strings $S_i$ with $T_i\subseteq B'$, so $OP_{B'}$ is a multiple of $P_{B'}$.
 \end{proof}
 
+\begin{theorem}[Stability of stabilizer Hamiltonians]
+    \label{thm:stabilizer_stability}
+    \lean{ManyBody.exists_band_stability_of_stabilizer,
+        ManyBody.Interaction.exists_compression_of_stabilizer}
+    \leanok
+    \uses{def:pauli_string, def:gap_stability_uniformly_local, def:gap_stability_stretched_rate,
+        def:gap_stability_region_projection, def:hamiltonians_zero_space, def:dynamics_graph_ball}
+    \cite{BravyiHastingsMichalakis2010}. Let $R,v_R,k,w\in\N$ and $b_0,\mathcal K\in\R$, let
+    $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$, and let $0<\beta<\alpha$.
+    There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of stretched-exponential rate
+    $\beta$ and $M_0\in\N$, depending on these data only, such that the conclusion of
+    Theorem~\ref{thm:commuting_band_stability} holds for every interaction $\Phi$ of qubits with the
+    following properties. It is uniformly local with the constants $R,v_R,b_0,\mathcal K,k$, its
+    terms are projections $\frac12(1-c_iX^{x_i}Z^{z_i})$ with commuting Pauli strings on $T_i$ and
+    $c_i\in\C$, and they have a nonzero common kernel. Moreover, for some $M\ge M_0$ with
+    $\lvert V\rvert\le\mathcal K(M+1)^k$ and every ball $b_u(r)$ with $r\le M$:
+    \begin{itemize}
+        \item every Pauli string on $b_u(r)$ that commutes with all $X^{x_i}Z^{z_i}$ is, up to a
+              phase, a product of these strings;
+        \item every product of the strings $X^{x_i}Z^{z_i}$ that is supported on $b_u(r)$ is, up to a
+              phase, a product of those with $T_i\subseteq b_u(r+w)$.
+    \end{itemize}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:commuting_band_stability, thm:stabilizer_compression, lem:pauli_string_algebra}
+    Let $l\ge R+w$. If $T_i$ is not contained in $b_u(r+l)$, it does not meet $b_u(r)$, so
+    $X^{x_i}Z^{z_i}$ commutes with every Pauli string on $b_u(r)$. Hence a Pauli string on $b_u(r)$
+    that commutes with the generators in $b_u(r+l)$ commutes with all of them, and by the two
+    conditions it is a product of generators in $b_u(r+w)\subseteq b_u(r+l)$ up to a phase.
+    Theorem~\ref{thm:stabilizer_compression} gives the hypothesis on compressions of
+    Theorem~\ref{thm:commuting_band_stability} with $c=R+w$.
+\end{proof}
+
 \section{Generators of type \texorpdfstring{$X$}{X} and of type \texorpdfstring{$Z$}{Z}}
 \label{sec:commuting_stability_css}
 
