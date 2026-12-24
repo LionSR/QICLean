@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.VectorVariance
+public import QICLean.Analysis.Exponential.VectorVariance
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.UnitaryEvolution

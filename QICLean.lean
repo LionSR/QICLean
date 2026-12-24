@@ -252,6 +252,7 @@ public import QICLean.Analysis.CyclicInequality.Recursion
 public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
+public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
@@ -270,6 +271,7 @@ public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
+public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
 public import QICLean.Analysis.FilterFunction.FlowKernel
@@ -1478,6 +1480,12 @@ public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
+public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.Fluctuations
+public import QICLean.ManyBody.ChargeTransport.GappedIndex
+public import QICLean.ManyBody.ChargeTransport.Index
+public import QICLean.ManyBody.ChargeTransport.Torus
+public import QICLean.ManyBody.ChargeTransport.TorusGapped
 public import QICLean.ManyBody.Dynamics.BallDecomposition
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
@@ -1607,6 +1615,7 @@ public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
 public import QICLean.ManyBody.Hamiltonian.GaussianFilter

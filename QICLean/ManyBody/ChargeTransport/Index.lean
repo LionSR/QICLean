@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
-public import QICLean.Analysis.Norm.VectorVariance
+public import QICLean.Analysis.Exponential.VectorVariance
 import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Analysis.Exponential.CommutingTransport
