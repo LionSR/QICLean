@@ -138,36 +138,14 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
   have hFXsum : ∑ i : ι, A i * X * (B i)ᴴ = μ • X := by
     simpa only [mixedMapLM_apply] using hFX
   have hFX' : ∑ i : ι, A' i * X' * (B' i)ᴴ = μ • X' := by
-    have hterm :
-        ∀ i : ι,
-          A' i * X' * (B' i)ᴴ = SA⁻¹ * (A i * X * (B i)ᴴ) * (SBᴴ)⁻¹ := by
+    have hterm : ∀ i : ι, A' i * X' * (B' i)ᴴ = SA⁻¹ * (A i * X * (B i)ᴴ) * (SBᴴ)⁻¹ := by
       intro i
-      have hBstar : (B' i)ᴴ = SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹ := by
-        change (SB⁻¹ * B i * SB)ᴴ = SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹
-        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
-          Matrix.mul_assoc]
-      calc
-        A' i * X' * (B' i)ᴴ
-            = (SA⁻¹ * A i * SA) * (SA⁻¹ * X * (SBᴴ)⁻¹) *
-                (SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹) := by
-                simp only [A', gaugeFamily, X', gaugeMixedEigenvector, hBstar]
-        _ = SA⁻¹ * (A i * X * (B i)ᴴ) * (SBᴴ)⁻¹ := by
-            simp only [Matrix.mul_assoc]
-            rw [Matrix.mul_nonsing_inv_cancel_left _ _ hSA_u,
-              Matrix.nonsing_inv_mul_cancel_left _ _ hSBh_u]
-    simp_rw [hterm]
-    simp_rw [← Matrix.sum_mul (s := (Finset.univ : Finset (ι)))
-      (f := fun i : ι => SA⁻¹ * (A i * X * (B i)ᴴ)) (M := (SBᴴ)⁻¹)]
-    simp_rw [← Matrix.mul_sum (s := (Finset.univ : Finset (ι)))
-      (f := fun i : ι => A i * X * (B i)ᴴ) (M := SA⁻¹)]
-    rw [hFXsum]
-    have h1 : SA⁻¹ * (μ • X) = μ • (SA⁻¹ * X) := by
-      simp only [Matrix.mul_smul]
-    rw [h1]
-    have h2 : (μ • (SA⁻¹ * X)) * (SBᴴ)⁻¹ = μ • ((SA⁻¹ * X) * (SBᴴ)⁻¹) := by
-      simp only [Matrix.smul_mul]
-    rw [h2]
-    simp only [X', gaugeMixedEigenvector]
+      simp only [A', B', X', gaugeFamily, gaugeMixedEigenvector, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_nonsing_inv, Matrix.mul_assoc]
+      rw [Matrix.mul_nonsing_inv_cancel_left _ _ hSA_u,
+        Matrix.nonsing_inv_mul_cancel_left _ _ hSBh_u]
+    rw [Finset.sum_congr rfl fun i _ ↦ hterm i, ← Matrix.sum_mul, ← Matrix.mul_sum, hFXsum]
+    simp only [X', gaugeMixedEigenvector, Matrix.mul_smul, Matrix.smul_mul]
   let K : ι → Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ :=
     fun i => Matrix.fromBlocks (A' i) 0 0 (B' i)
   let M : Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ :=
@@ -224,15 +202,15 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
         simp [Kraus.adjointMap, K, rhoT, Matrix.sum_apply, Matrix.fromBlocks_multiply,
           Matrix.fromBlocks_conjTranspose]
     rw [hAdj, hAblock, hBblock]
-  have hKS_M : map K (Mᴴ * M) = (map K M)ᴴ * map K M :=
-    ks_equality_of_peripheral_eigenvector_of_fixedPoint
-      K hK_unital hrhoT_pd hrhoT_fix M μ hEigM hμ
-  have hComm_M : ∀ i : ι, M * (K i)ᴴ = (K i)ᴴ * map K M :=
-    kraus_commute_of_ks_equality K hK_unital M hKS_M
+  -- Kadison–Schwarz equality for a peripheral eigenvector `N` of the block family.
+  have hcomm : ∀ (N : Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ) (ν : ℂ),
+      map K N = ν • N → ‖ν‖ = 1 → ∀ k, N * (K k)ᴴ = (K k)ᴴ * (ν • N) := fun N ν hN hν k ↦ by
+    rw [kraus_commute_of_ks_equality K hK_unital N
+      (ks_equality_of_peripheral_eigenvector_of_fixedPoint K hK_unital hrhoT_pd hrhoT_fix N ν
+        hN hν) k, hN]
   have hInter1 : ∀ k : ι, X' * (B' k)ᴴ = μ • ((A' k)ᴴ * X') := by
     intro k
-    have h' : M * (K k)ᴴ = (K k)ᴴ * (μ • M) := by
-      rw [hComm_M k, hEigM]
+    have h' : M * (K k)ᴴ = (K k)ᴴ * (μ • M) := hcomm M μ hEigM hμ k
     have hL : M * (K k)ᴴ = Matrix.fromBlocks 0 (X' * (B' k)ᴴ) 0 0 := by
       simp [M, K, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
     have hR : (K k)ᴴ * (μ • M) = Matrix.fromBlocks 0 (μ • ((A' k)ᴴ * X')) 0 0 := by
@@ -249,16 +227,11 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
       _ = (μ • M)ᴴ := by rw [hEigM]
       _ = (starRingEnd ℂ μ) • Mᴴ := by
         simp only [Matrix.conjTranspose_smul, starRingEnd_apply]
-  have hKS_Ms : map K (Mᴴᴴ * Mᴴ) = (map K Mᴴ)ᴴ * map K Mᴴ :=
-    ks_equality_of_peripheral_eigenvector_of_fixedPoint
-      K hK_unital hrhoT_pd hrhoT_fix Mᴴ (starRingEnd ℂ μ) hEigMstar hμ_conj
-  have hComm_Ms : ∀ i : ι, Mᴴ * (K i)ᴴ = (K i)ᴴ * map K Mᴴ :=
-    kraus_commute_of_ks_equality K hK_unital Mᴴ hKS_Ms
   have hInter2h :
       ∀ k : ι, X'ᴴ * (A' k)ᴴ = (starRingEnd ℂ μ) • ((B' k)ᴴ * X'ᴴ) := by
     intro k
-    have h' : Mᴴ * (K k)ᴴ = (K k)ᴴ * ((starRingEnd ℂ μ) • Mᴴ) := by
-      rw [hComm_Ms k, hEigMstar]
+    have h' : Mᴴ * (K k)ᴴ = (K k)ᴴ * ((starRingEnd ℂ μ) • Mᴴ) :=
+      hcomm Mᴴ _ hEigMstar hμ_conj k
     have hL : Mᴴ * (K k)ᴴ = Matrix.fromBlocks 0 0 (X'ᴴ * (A' k)ᴴ) 0 := by
       simp [M, K, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
     have hR :

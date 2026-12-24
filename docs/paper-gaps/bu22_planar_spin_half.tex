@@ -1,0 +1,60 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+
+\title{Ground-State Order in Two Dimensions for Spin One Half}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+For nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$,
+Bj\"ornberg and Ueltschi~\cite{BjornbergUeltschi2022} derive long-range order
+from Theorem~\texttt{thm LRO nn} under the condition
+\begin{align}
+    1-\frac{J^{(2)}}{J^{(1)}} &< \frac{\frac43S(S+1)}{I^{(d)}\,\tilde I^{(d)}},
+    \label{eq:bu22_order_condition}
+\end{align}
+where $I^{(d)}$ and $\tilde I^{(d)}$ are integrals over the Brillouin zone. For
+$d=2$ the conclusion concerns the ground states. The numerical values
+$I^{(2)}=1.393$ and $\tilde I^{(2)}=0.6468$ of the source
+give~\eqref{eq:bu22_order_condition} for all $S\ge1$, and for $S=\frac12$ if
+$-J^{(2)}/J^{(1)}\le0.109$.
+
+The formal theorem has the conclusion for $d=2$ and all $S\ge1$, and for
+$S=\frac12$ only if $J^{(2)}=0$, which includes the XY
+model.\footnote{Formal declaration:
+    \leanid{ManyBody.exists_groundOrderParameter_ge} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/GroundStateOrder}.}
+The restriction comes from the bound for $\tilde I^{(2)}$. Let $u(k)$ be the
+mean of $\cos k_1$ and $\cos k_2$, and let $\langle\cdot\rangle$ be the average
+over the Brillouin zone. Then
+\begin{align}
+    \tilde I^{(2)} &= \frac12\Bigl\langle\frac{|u|+u^2}{\sqrt{1-u^2}}\Bigr\rangle
+        \le\frac12\Bigl(\sqrt{\Bigl\langle\frac1{\sqrt{1-u^2}}\Bigr\rangle
+        \Bigl\langle\frac{u^2}{\sqrt{1-u^2}}\Bigr\rangle}
+        +\Bigl\langle\frac{u^2}{\sqrt{1-u^2}}\Bigr\rangle\Bigr)
+        \le0.7147,
+    \label{eq:bu22_planar_sum_bound}
+\end{align}
+and $I^{(2)}\le1.394$ by the same Taylor expansion.\footnote{Formal declaration:
+    \leanid{ManyBody.exists_latticeSum_two_le} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/LatticeSums}.}
+With these bounds the right side of~\eqref{eq:bu22_order_condition} for
+$S=\frac12$ is greater than $1$ but less than $1.004$.
+
+To remove the restriction, replace the Cauchy--Schwarz inequality
+in~\eqref{eq:bu22_planar_sum_bound} by an upper bound of $|u|$ by a polynomial
+in $u^2$ of higher degree. The moments of $u$ are known exactly, so this gives
+rational upper bounds for $\tilde I^{(2)}$ as close to $0.6468$ as needed.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

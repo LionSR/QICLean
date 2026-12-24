@@ -38,6 +38,7 @@ flowchart BT
   RE["Representation<br/>group actions on tensor powers, Schur–Weyl, characters"]
   S["ManyBody/Sites, Dynamics, Hamiltonian<br/>docs/import_structure.md"]
   ME["ManyBody/Entropy<br/>entropy of regions, filters on regions, regional typical states"]
+  RP["ManyBody/ReflectionPositivity<br/>quantum spin systems on the torus, infrared bounds, long-range order"]
   MS["ManyBody/Subspace<br/>viable subspaces of a many-body system and their sampling"]
   MR["ManyBody/Replica<br/>copies of a many-body system: metrics, labels, Bell insertions"]
   MP["ManyBody/PoissonWord<br/>Poisson words of local channels on a many-body system"]
@@ -45,6 +46,7 @@ flowchart BT
   AL --> AN --> SP --> CH --> KR --> EN --> PR --> RE
   EN --> S
   S --> ME
+  ME --> RP
   ME --> MS
   ME --> MR
   PR --> MS
@@ -73,6 +75,7 @@ import the single-system layers up to `Entropy` and `ManyBody/Sites`; the party 
 | `Probability` | measures, random variables, Haar and Gaussian random matrices and subspaces, Poisson words, concentration, measurability | the layers above |
 | `Representation` | permutation and unitary group actions, Schur–Weyl duality, characters, Young diagrams, coherent states, copies of a system | the layers above |
 | `ManyBody/Entropy` | entropy and information of regions, filters supported on regions, typical states of regions, cuts of the regional tensor product | single systems up to Entropy, Sites, Dynamics, Hamiltonian |
+| `ManyBody/ReflectionPositivity` | quantum spin systems on the torus: reflections, Gaussian domination, infrared bounds, long-range order | as ManyBody/Entropy, with ManyBody/Entropy |
 | `ManyBody/Subspace` | viable subspaces of a many-body system, their trimming and sampling | as ManyBody/Entropy, with Probability and ManyBody/Entropy |
 | `ManyBody/Replica` | copies of a many-body system: replica metrics, labels of subsystems, Bell insertions, band metrics | as ManyBody/Entropy, with Probability, Representation and ManyBody/Entropy |
 | `ManyBody/PoissonWord` | words of local channels on a many-body system under Poisson clocks: their thinning, omission of far events, spatial growth and local constraint products | single systems up to Entropy, Probability, Sites, Dynamics, Hamiltonian |
@@ -235,10 +238,12 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Representation/Bell` | Schur labels on tensor powers of the maximally entangled pair |
 | `Representation/Character` | characters, irreducible labels, regular trace |
 | `Representation/Coherent` | coherent states, Husimi functions, symbols |
+| `Representation/Matrix` | matrix representations on column vectors, their contragredients and Kronecker products, invariants and intertwining matrices |
 | `Representation/Partition` | Young diagrams, the hook recursion and the Weyl dimension formula |
 | `Representation/Permutation` | permutation representations, irreducible labels, label projectors, isotypic parts |
 | `Representation/Replica` | copies of a tripartite system with copy permutations, no regions |
 | `Representation/SchurWeyl` | Schur–Weyl duality and highest weights, the hook dimension formula, Casimir and Jucys–Murphy elements, branching probabilities |
+| `Representation/SpecialUnitary` | intertwiners of tensor powers of the special unitary group: matchings and determinant tensors |
 | `Representation/TensorPower` | actions on tensor powers, splitting and merging copies, commutation of Schur labels |
 | `Representation/Twirl` | unitary twirls |
 | `Representation/YoungSubgroup` | Young subgroups acting on grouped copies |
@@ -250,6 +255,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `ManyBody/Entropy/Template` | entropy of an ordered decomposition of a region |
 | `ManyBody/Entropy/Typical` | typical projections of regional states |
 | `ManyBody/PoissonWord` | words of local channels under Poisson clocks: omission of distant events, local constraint products, retained channels |
+| `ManyBody/ReflectionPositivity` | spin Hamiltonians on the torus, reflection positivity, infrared bounds and long-range order |
 | `ManyBody/Replica` | `AddedSite`, `BandMetric`, `Bell`, `CompressedSite`, `Configuration`, `Label`, `LowDefect`, `Metric`, `Symbol` |
 | `ManyBody/Replica/AddedSite` | inserting a tensor power at an additional site |
 | `ManyBody/Replica/BandMetric` | metrics of nested bands and the transport estimate: entropy gain, coherent integrals, energy |

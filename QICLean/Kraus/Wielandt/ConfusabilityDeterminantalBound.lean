@@ -36,6 +36,8 @@ of \(\{A C B\}\) the numbers \(m\) and \(n\) are replaced by the ranks of \(A\) 
   `Kraus.finrank_le_mul_sub_of_le_range_mulLeft_mulRight`: the bound for subspaces of
   \(\{A C B\}\); `Kraus.exists_rank_le_of_lt_finrank_of_le_range_rectTwoSidedMul` is the resulting
   existence of a nonzero matrix of small rank.
+* `Kraus.rank_mul_rank_le_of_rank_gt`: the two bounds together on the two parts of the
+  rank--nullity identity, the rank product bound for split zero-error witnesses.
 * `Kraus.finrank_le_finrank_inf_ker_mulRight_add`: a lower bound on right kernels.
 
 ## References
@@ -816,6 +818,29 @@ theorem finrank_le_mul_sub_of_le_range_rectTwoSidedMul {p q r s t : ℕ}
     exists_rank_preserving_submodule_of_le_range_rectTwoSidedMul hU_le hU_rank
   rw [← hVfin]
   exact finrank_le_mul_sub_of_forall_rank_gt V hVrank
+
+/-- **Rank product bound from the two halves of a reshaped witness.** Let
+\(X, Y \in M_{m \times n}(\mathbb{C})\) and \(S \subseteq M_m(\mathbb{C})\). If every nonzero
+\(Y^\dagger A X\) with \(A \in S\) has rank greater than \(s\), and every nonzero element of
+\(S^\perp\) of the form \(X C Y^\dagger\) has rank greater than \(t\), then
+\(xy \le (x - s)(y - s) + (x - t)(y - t)\) for \(x = \operatorname{rank}(X)\) and
+\(y = \operatorname{rank}(Y)\). -/
+theorem rank_mul_rank_le_of_rank_gt {m n s t : ℕ}
+    (S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)) (X Y : Matrix (Fin m) (Fin n) ℂ)
+    (h₁ : ∀ A ∈ S, Yᴴ * A * X ≠ 0 → s < (Yᴴ * A * X).rank)
+    (h₂ : ∀ Z ∈ (Matrix.traceBilinForm (Fin m)).orthogonal S,
+      Z ∈ LinearMap.range (rectTwoSidedMul X Yᴴ) → Z ≠ 0 → t < Z.rank) :
+    X.rank * Y.rank ≤ (X.rank - s) * (Y.rank - s) + (X.rank - t) * (Y.rank - t) := by
+  have hsum := finrank_map_add_finrank_inf_range_rect_eq S X Y
+  have hY : Yᴴ.rank = Y.rank := Matrix.rank_conjTranspose Y
+  have hW₁ := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (t := s)
+    (U := S.map (rectTwoSidedMul Yᴴ X)) (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩)
+    (by rintro _ ⟨A, hA, rfl⟩ hne; exact h₁ A hA hne)
+  have hW₂ := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (t := t) inf_le_right
+    fun Z hZ hne ↦ h₂ Z hZ.1 hZ.2 hne
+  rw [hY] at hW₁ hW₂
+  simp only at hsum
+  nlinarith [Nat.mul_comm (Y.rank - s) (X.rank - s)]
 
 /-- **Low-rank elements of large rectangular slices.** A subspace of the matrices \(A C B\) of
 dimension greater than \((\operatorname{rank}(A) - t)_+ (\operatorname{rank}(B) - t)_+\) contains

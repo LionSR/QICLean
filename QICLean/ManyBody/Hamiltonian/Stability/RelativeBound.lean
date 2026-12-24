@@ -63,7 +63,7 @@ theorem Interaction.sum_partialHamiltonian_graphBall_le (G : SimpleGraph V)
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [← Finset.sum_filter, Finset.sum_const, Complex.ofReal_natCast, Nat.cast_smul_eq_nsmul]
-  rw [h1, Interaction.hamiltonian, Finset.smul_sum]
+  rw [h1, LocalInteraction.hamiltonian, Finset.smul_sum]
   refine Finset.sum_le_sum fun i _ ↦ ofReal_smul_mono (hΦ i) ?_
   obtain ⟨x, hx⟩ := hT i
   refine le_trans ?_ (hb x)
@@ -84,7 +84,7 @@ private theorem sum_le_smul_hamiltonian (G : SimpleGraph V)
     ∑ u, ∑ r ∈ Finset.range (M + 1), W u r ≤ (c : ℂ) • Φ.hamiltonian := by
   rcases isEmpty_or_nonempty V with hV | ⟨⟨u₀⟩⟩
   · have hι : IsEmpty ι := ⟨fun i ↦ isEmptyElim (hT i).choose⟩
-    simp [Interaction.hamiltonian]
+    simp [LocalInteraction.hamiltonian]
   have hw (r : ℕ) (hr : r ≤ M) : 0 ≤ w r := (norm_nonneg _).trans (hWn u₀ r hr)
   have hterm (u : V) (r : ℕ) (hr : r ≤ M) :
       W u r ≤ ((w r / g r : ℝ) : ℂ) • Φ.partialHamiltonian {i | T i ⊆ graphBall G u r} := by

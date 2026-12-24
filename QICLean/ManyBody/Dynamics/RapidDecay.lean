@@ -172,4 +172,31 @@ theorem HasStretchedDecay.hasRapidDecay {f : ℕ → ℝ} {C c α : ℝ} (hf : H
     _ = |C| * (((r : ℝ) + 1) ^ q * Real.exp (-(c * (r : ℝ) ^ α))) := by ring
     _ ≤ |C| * M := mul_le_mul_of_nonneg_left (hM r (Nat.cast_nonneg r)) (abs_nonneg C)
 
+/-- A function that vanishes from some point on decays rapidly. -/
+theorem hasRapidDecay_ite (N : ℕ) : HasRapidDecay fun L ↦ if L < N then (1 : ℝ) else 0 := by
+  refine fun q ↦ ⟨((N : ℝ) + 1) ^ q, fun r ↦ ?_⟩
+  rw [le_div_iff₀ (by positivity)]
+  beta_reduce
+  split_ifs with h
+  · rw [abs_one, one_mul]
+    gcongr
+  · rw [abs_zero, zero_mul]
+    positivity
+
+/-- Rapid decay in `r / 2` is rapid decay in `r`. -/
+theorem HasRapidDecay.half {f : ℕ → ℝ} (hf : HasRapidDecay f) :
+    HasRapidDecay fun r ↦ f (r / 2) :=
+  hf.comp_of_le fun r ↦ by omega
+
+/-- The absolute value of a function of rapid decay decays rapidly. -/
+theorem HasRapidDecay.abs {f : ℕ → ℝ} (hf : HasRapidDecay f) :
+    HasRapidDecay fun r ↦ |f r| :=
+  hf.mono fun _ ↦ (abs_abs _).le
+
+/-- Exponential decay is rapid. -/
+theorem hasRapidDecay_exp {c : ℝ} (hc : 0 < c) :
+    HasRapidDecay fun r ↦ Real.exp (-(c * r)) :=
+  HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1) (fun r ↦ by simp) hc one_pos
+    fun _ ↦ (Real.exp_pos _).le
+
 end ManyBody
