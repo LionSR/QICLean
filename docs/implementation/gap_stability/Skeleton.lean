@@ -1,3 +1,4 @@
+import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.FilterFunction.Inversion
 import QICLean.ManyBody.Dynamics.GraphLocalization
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
@@ -63,9 +64,9 @@ theorem exists_spectralFlow {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
       ∀ s ∈ Set.Icc (0 : ℝ) 1, P s = U s * P 0 * (U s)ᴴ := sorry
 
 /-- The cutoff of an operator commutes with a spectral patch. MZ, Lemma `lemma:global` (ii). -/
-theorem commute_spectralCutoffAverage {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
+theorem commute_filterIntegral {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     {H P : Matrix n n ℂ} (hH : H.IsHermitian) (hP : IsSpectralPatch H P δ) (K : Matrix n n ℂ) :
-    Commute (spectralCutoffAverage p δ H K) P := sorry
+    Commute (filterIntegral p δ H K) P := sorry
 
 end OneMatrix
 
@@ -73,7 +74,7 @@ section Sites
 
 universe uV uX uk
 
-/-! ## Package B: locality of the filtered operators -/
+/-! ## Package B: locality of the generator -/
 
 /-- Locality of the generator from a propagation bound with velocity `v`. BMNS, the use of
 Assumption `ass:unilrb` in Section `sec:lemma`. -/
@@ -86,18 +87,6 @@ theorem exists_norm_spectralFlowGenerator_sub_regionExpectation_le {p : ℕ} (hp
       (∀ t : ℝ, ‖heisenbergEvolution H t A - regionExpectation D (heisenbergEvolution H t A)‖ ≤
         K * Real.exp (v * |t| - m)) →
       ‖spectralFlowGenerator p δ H A - regionExpectation D (spectralFlowGenerator p δ H A)‖ ≤
-        (K + ‖A‖) * (C * Real.exp (-(c * m ^ ((p : ℝ) / (p + 1))))) := sorry
-
-/-- The same bound for the cutoff average. MZ, Lemma `lemma:local`. -/
-theorem exists_norm_spectralCutoffAverage_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ}
-    (hδ : 0 < δ) {v : ℝ} (hv : 0 < v) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {H : Matrix (Config X) (Config X) ℂ},
-      H.IsHermitian → ∀ (A : Matrix (Config X) (Config X) ℂ) (D : Finset V) (K m : ℝ), 0 ≤ K →
-      0 ≤ m →
-      (∀ t : ℝ, ‖heisenbergEvolution H t A - regionExpectation D (heisenbergEvolution H t A)‖ ≤
-        K * Real.exp (v * |t| - m)) →
-      ‖spectralCutoffAverage p δ H A - regionExpectation D (spectralCutoffAverage p δ H A)‖ ≤
         (K + ‖A‖) * (C * Real.exp (-(c * m ^ ((p : ℝ) / (p + 1))))) := sorry
 
 /-- **The generator is a quasi-local interaction.** BMNS, the interaction `Ψ_Λ` of Section

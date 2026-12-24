@@ -14,8 +14,9 @@ public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 For a Hermitian matrix `H` and a matrix `K`, the generator of the spectral flow is
 `D(H, K) = ∫ W(t) e^{itH} K e^{-itH} dt`, with the odd kernel `W` of
 `SpectralFilter.spectralFlowKernel`; along a differentiable path `H(s)` it is used with
-`K = H'(s)`. The average `F(H, K) = ∫ w(t) e^{itH} K e^{-itH} dt` against the even kernel removes
-the matrix elements of `K` between energies at distance at least `δ`. A spectral patch of `H` with
+`K = H'(s)`. The average `∫ w(t) e^{itH} K e^{-itH} dt` against the even kernel, which removes the
+matrix elements of `K` between energies at distance at least `δ` (Michalakis and Zwolak,
+arXiv:1109.1588, eq. `F:operator`), is `SpectralFilter.filterIntegral`. A spectral patch of `H` with
 separation `δ` is an orthogonal projection commuting with `H` whose energies are at distance at
 least `δ` from the other energies of `H`. The energies of the patch need not be the lowest, and the
 patch may contain several of them. Nothing here involves sites.
@@ -23,14 +24,12 @@ patch may contain several of them. Nothing here involves sites.
 ## Main definitions
 
 * `ManyBody.spectralFlowGenerator` — the generator `D(H, K)`.
-* `ManyBody.spectralCutoffAverage` — the average `F(H, K)`.
 * `ManyBody.IsSpectralPatch` — a spectral projection of `H` separated from the rest by `δ`.
 
 ## References
 
 * Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Assumption `Assump:Hbd`,
   Proposition `prop:main` and eq. `eq:D_S`.
-* Michalakis and Zwolak, arXiv:1109.1588, eq. `F:operator`.
 -/
 
 @[expose] public section
@@ -46,11 +45,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, eq. `eq:D_S`, with `K = H'(s)`. -/
 noncomputable def spectralFlowGenerator (p : ℕ) (δ : ℝ) (H K : Matrix n n ℂ) : Matrix n n ℂ :=
   ∫ t : ℝ, spectralFlowKernel p δ t • heisenbergEvolution H t K
-
-/-- **The spectral cutoff of an operator**, `F(H, K) = ∫ w(t) e^{itH} K e^{-itH} dt`. Michalakis and
-Zwolak, arXiv:1109.1588, eq. `F:operator`. -/
-noncomputable def spectralCutoffAverage (p : ℕ) (δ : ℝ) (H K : Matrix n n ℂ) : Matrix n n ℂ :=
-  ∫ t : ℝ, spectralKernel p δ t • heisenbergEvolution H t K
 
 /-- **A spectral patch with separation `δ`.** The orthogonal projection `P` commutes with `H`, and
 an energy of `H` on the range of `P` is at distance at least `δ` from every energy of `H` on the
