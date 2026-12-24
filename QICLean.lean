@@ -252,7 +252,6 @@ public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
-public import QICLean.Analysis.Exponential.ContinuousUnitaryEvolution
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
 public import QICLean.Analysis.Exponential.HermitianDilation
@@ -269,6 +268,7 @@ public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
+public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
 public import QICLean.Analysis.FilterFunction.FlowKernel
