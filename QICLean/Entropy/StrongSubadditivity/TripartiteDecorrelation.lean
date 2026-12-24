@@ -453,6 +453,30 @@ theorem IsDecorrelated.reverse_marginals_mul_complement_mul_eq_zero
       rw [hdec.reverse hPherm (Matrix.single l b 1) (Matrix.single a k 1),
         Matrix.mul_zero, Matrix.zero_mul]
 
+/-- The support projector of a Hermitian matrix \(M\) factors as \(g(M) M\), where
+\(g(0)=0\) and \(g(x)=x^{-1}\) for \(x\ne0\). -/
+private theorem supportProj_eq_cfc_recip_mul {R : Type*} [Fintype R] [DecidableEq R]
+    {ρR : Matrix R R ℂ} (hρR : ρR.IsHermitian) :
+    hρR.supportProj = hρR.cfc (fun x => if x ≠ 0 then x⁻¹ else 0) * ρR := by
+  classical
+  rw [show (hρR.cfc (fun x => if x ≠ 0 then x⁻¹ else 0) * ρR)
+        = hρR.cfc (fun x => (if x ≠ 0 then x⁻¹ else 0) * x) from by
+    nth_rewrite 2 [← hρR.cfc_id]
+    exact (Matrix.IsHermitian.cfc_mul hρR (fun x => if x ≠ 0 then x⁻¹ else 0) id).symm]
+  rw [Matrix.IsHermitian.supportProj_eq, Matrix.IsHermitian.cfc]
+  congr 2
+  funext i j
+  simp only [Matrix.diagonal_apply, Function.comp_apply]
+  by_cases hij : i = j
+  · subst hij
+    simp only [ite_true]
+    by_cases hxi : hρR.eigenvalues i = 0
+    · rw [ite_eq_right (by simp [hxi]), ite_eq_right (by simp [hxi])]
+      simp
+    · rw [ite_eq_left (by simp [hxi]), ite_eq_left hxi, inv_mul_cancel₀ hxi]
+      norm_num
+  · simp [hij]
+
 /-- The support projector of a Hermitian matrix \(M\) factors as \(M g(M)\), where
 \(g(0)=0\) and \(g(x)=x^{-1}\) for \(x\ne0\). -/
 private theorem supportProj_eq_mul_cfc_recip
@@ -461,7 +485,7 @@ private theorem supportProj_eq_mul_cfc_recip
     hM.supportProj = M * hM.cfc (fun x => if x ≠ 0 then x⁻¹ else 0) := by
   let f : ℝ → ℝ := fun x => if x ≠ 0 then x⁻¹ else 0
   calc
-    hM.supportProj = hM.cfc f * M := SSAPosDef.supportProj_eq_cfc_recip_mul hM
+    hM.supportProj = hM.cfc f * M := supportProj_eq_cfc_recip_mul hM
     _ = hM.cfc f * hM.cfc id := by rw [hM.cfc_id]
     _ = hM.cfc (fun x => f x * id x) := (hM.cfc_mul f id).symm
     _ = hM.cfc (fun x => id x * f x) := by
@@ -515,7 +539,7 @@ theorem IsDecorrelated.supports_mul_complement_mul_eq_zero
       supportProj_eq_mul_cfc_recip hAX
   have hXBfactor : supportXB hPherm = TXB * Matrix.partialTraceLeft P := by
     simpa only [supportXB, hXB, TXB] using
-      SSAPosDef.supportProj_eq_cfc_recip_mul hXB
+      supportProj_eq_cfc_recip_mul hXB
   rw [hXBfactor, hAXfactor, liftXB_mul, liftAX_mul]
   calc
     (liftXB TXB * liftXB (Matrix.partialTraceLeft P)) * (1 - P) *
@@ -546,7 +570,7 @@ theorem IsDecorrelated.reverse_supports_mul_complement_mul_eq_zero
   let TXB := hXB.cfc (fun x => if x ≠ 0 then x⁻¹ else 0)
   have hAXfactor : supportAX hPherm = TAX * marginalAX P := by
     simpa only [supportAX, marginalAX, hAX, TAX] using
-      SSAPosDef.supportProj_eq_cfc_recip_mul hAX
+      supportProj_eq_cfc_recip_mul hAX
   have hXBfactor : supportXB hPherm = Matrix.partialTraceLeft P * TXB := by
     simpa only [supportXB, hXB, TXB] using
       supportProj_eq_mul_cfc_recip hXB

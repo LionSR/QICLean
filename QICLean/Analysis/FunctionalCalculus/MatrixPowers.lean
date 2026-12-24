@@ -73,9 +73,6 @@ Applying `CFC.log` to both sides and using `CFC.log_exp` returns the sum.
 
 * The general-algebra statement is a TODO in
   `Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic`.
-* Algebraic input to the layer-5 ancilla-additivity step of the relative-entropy
-  elimination route for strong subadditivity,
-  `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_ssa_from_lieb_route.pdf`.
 -/
 
 open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator

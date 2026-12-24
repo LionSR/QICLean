@@ -21,9 +21,9 @@ assumptions:
   any rectangular CPTP map `T` on a nonempty input space and positive
   semidefinite `ρ, σ` with `ker σ ⊆ ker ρ`,
   `quantumRelativeEntropy (T ρ) (T σ) ≤ quantumRelativeEntropy ρ σ`.
-* Tensor-product and `N`-fold tensor-power additivity
-  (`Matrix.quantumRelativeEntropy_kronecker_of_ker_le`,
-  `Matrix.quantumRelativeEntropy_piKronecker_of_ker_le`), together with kernel
+* `N`-fold tensor-power additivity
+  (`Matrix.quantumRelativeEntropy_piKronecker_of_ker_le`, by induction from
+  `Matrix.quantumRelativeEntropy_kronecker_of_ker_le`), together with kernel
   inclusion transport (`Matrix.ker_kronecker_le`, `Matrix.ker_piKronecker_le`).
 
 ## Scope and support conventions
@@ -99,7 +99,7 @@ theorem quantumRelativeEntropy_map_le_of_ker_le [Nonempty m]
     have h2 := hsupp _ h1
     simp [← mulVec_mulVec, h2]
   rw [hT_eq ρ, hT_eq σ]
-  have hdp := quantumRelativeEntropy_partialTraceRight_le_general_support
+  have hdp := quantumRelativeEntropy_partialTraceRight_le_support
     (hρ.mul_mul_conjTranspose_same V) (hσ.mul_mul_conjTranspose_same V) hsuppV
   rwa [quantumRelativeEntropy_conj_isometry hρ.isHermitian hσ.isHermitian V hV] at hdp
 
@@ -324,44 +324,6 @@ theorem ker_piKronecker_le {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ :
     simpa [Matrix.mulVec, dotProduct] using h
 
 /-! ### Tensor additivity of `quantumRelativeEntropy` -/
-
-/-- If `ker σᵢ ⊆ ker ρᵢ`, then
-`tr[(ρ₁ ⊗ ρ₂) log(σ₁ ⊗ σ₂)] = tr[ρ₂] tr[ρ₁ log σ₁] + tr[ρ₁] tr[ρ₂ log σ₂]`: the support projections
-in the logarithm of `σ₁ ⊗ σ₂` are absorbed by `ρ₁` and `ρ₂`. -/
-private lemma re_trace_kronecker_mul_log_kronecker
-    {ρ₁ σ₁ : Matrix m m ℂ} {ρ₂ σ₂ : Matrix n n ℂ}
-    (hρ₁ : ρ₁.PosSemidef) (hσ₁ : σ₁.PosSemidef)
-    (hρ₂ : ρ₂.PosSemidef) (hσ₂ : σ₂.PosSemidef)
-    (h₁ : ∀ v : m → ℂ, σ₁ *ᵥ v = 0 → ρ₁ *ᵥ v = 0)
-    (h₂ : ∀ w : n → ℂ, σ₂ *ᵥ w = 0 → ρ₂ *ᵥ w = 0) :
-    ((ρ₁ ⊗ₖ ρ₂) * CFC.log (σ₁ ⊗ₖ σ₂)).trace.re =
-      ρ₂.trace.re * (ρ₁ * CFC.log σ₁).trace.re +
-        ρ₁.trace.re * (ρ₂ * CFC.log σ₂).trace.re := by
-  have him₁ : ρ₁.trace.im = 0 := (Complex.nonneg_iff.mp hρ₁.trace_nonneg).2.symm
-  have him₂ : ρ₂.trace.im = 0 := (Complex.nonneg_iff.mp hρ₂.trace_nonneg).2.symm
-  rw [log_kronecker_posSemidef hσ₁ hσ₂, Matrix.mul_add, ← mul_kronecker_mul, ← mul_kronecker_mul,
-    hσ₁.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le h₁,
-    hσ₂.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le h₂,
-    trace_add, trace_kronecker, trace_kronecker, Complex.add_re, Complex.mul_re, Complex.mul_re,
-    him₁, him₂]
-  ring
-
-/-- **Additivity of quantum relative entropy under tensor products on
-`ker σᵢ ⊆ ker ρᵢ`.** Positive definiteness is not required. -/
-theorem quantumRelativeEntropy_kronecker_of_ker_le
-    {ρ₁ σ₁ : Matrix m m ℂ} {ρ₂ σ₂ : Matrix n n ℂ}
-    (hρ₁ : ρ₁.PosSemidef) (hσ₁ : σ₁.PosSemidef)
-    (hρ₂ : ρ₂.PosSemidef) (hσ₂ : σ₂.PosSemidef)
-    (h₁ : ∀ v : m → ℂ, σ₁ *ᵥ v = 0 → ρ₁ *ᵥ v = 0)
-    (h₂ : ∀ w : n → ℂ, σ₂ *ᵥ w = 0 → ρ₂ *ᵥ w = 0) :
-    quantumRelativeEntropy (ρ₁ ⊗ₖ ρ₂) (σ₁ ⊗ₖ σ₂) =
-      ρ₂.trace.re * quantumRelativeEntropy ρ₁ σ₁ +
-        ρ₁.trace.re * quantumRelativeEntropy ρ₂ σ₂ := by
-  rw [quantumRelativeEntropy_eq_trace_mul_log_sub, quantumRelativeEntropy_eq_trace_mul_log_sub,
-    quantumRelativeEntropy_eq_trace_mul_log_sub,
-    re_trace_kronecker_mul_log_kronecker hρ₁ hρ₁ hρ₂ hρ₂ (fun _ h ↦ h) (fun _ h ↦ h),
-    re_trace_kronecker_mul_log_kronecker hρ₁ hσ₁ hρ₂ hσ₂ h₁ h₂]
-  ring
 
 /-- **Additivity of quantum relative entropy under `N`-fold tensor powers.** -/
 theorem quantumRelativeEntropy_piKronecker_of_ker_le {ρ σ : Matrix m m ℂ}

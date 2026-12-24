@@ -29,7 +29,7 @@ $V = \sum_k |k\rangle \otimes |k\rangle \otimes M_k$ carries $\rho$ to an operat
 whose partial trace over the last two factors is
 $\operatorname{diag}(\operatorname{tr}\rho E_0, \operatorname{tr}\rho E_1)$. Relative
 entropy is invariant under isometric conjugation and does not increase under the
-partial trace (`Matrix.quantumRelativeEntropy_partialTraceRight_le_general_support`).
+partial trace (`Matrix.quantumRelativeEntropy_partialTraceRight_le_support`).
 
 ## Convention on supports
 
@@ -325,7 +325,7 @@ theorem binaryRelativeEntropy_le_quantumRelativeEntropy
     have h2 := hsupp _ h1
     simp [← mulVec_mulVec, h2]
   -- data processing
-  have hdp := quantumRelativeEntropy_partialTraceRight_le_general_support
+  have hdp := quantumRelativeEntropy_partialTraceRight_le_support
     (hρ.mul_mul_conjTranspose_same V) (hσ.mul_mul_conjTranspose_same V) hsuppV
   rw [quantumRelativeEntropy_conj_isometry hρ.isHermitian hσ.isHermitian V hV,
     hρout, hσout, quantumRelativeEntropy_diagonal_fin_two] at hdp

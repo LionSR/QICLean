@@ -396,212 +396,116 @@
     result.
 \end{proof}
 
-\begin{theorem}[Klein's inequality]\label{thm:klein_inequality}
-    \lean{quantumRelativeEntropy_nonneg}
-    \leanok
-    \uses{def:quantum_relative_entropy, lem:quantum_relative_entropy_trace_split}
-    Let $\rho,\sigma\in\MN{D}$ be density matrices with $\sigma$ of full rank.
-    Then the relative entropy is non-negative, $D(\rho\Vert\sigma)\ge0$.
-\end{theorem}
-
-\begin{proof}\leanok
-    Diagonalize $\rho=\sum_i p_i\ketbra{e_i}{e_i}$ and
-    $\sigma=\sum_j q_j\ketbra{f_j}{f_j}$ in their eigenbases, with all
-    $q_j>0$ since $\sigma$ has full rank. The overlap numbers
-    $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$ are non-negative with row sums and
-    column sums equal to $1$, because the two eigenbases are orthonormal. A trace
-    computation gives
-    \begin{align}
-        \re\tr(\rho\log\rho)
-         & =\sum_i p_i\log p_i,
-        \notag                                              \\
-        \re\tr(\rho\log\sigma)
-         & =\sum_{i,j}p_iP_{ij}\log q_j,
-        \notag                                              \\
-        D(\rho\Vert\sigma)
-         & =\sum_i p_i\log p_i-\sum_{i,j}p_iP_{ij}\log q_j.
-        \notag
-    \end{align}
-    The row and column sums, together with the trace-one normalizations, give
-    $\sum_{i,j}P_{ij}(p_i-q_j)=\sum_i p_i-\sum_jq_j=0$. Hence
-    \begin{align}
-        D(\rho\Vert\sigma)
-         & =\sum_{i,j}P_{ij}
-        \bigl[p_i\log p_i-p_i\log q_j-(p_i-q_j)\bigr].
-        \notag
-    \end{align}
-    Each bracket is non-negative. If $p_i>0$, put $x=q_j/p_i>0$; the bracket
-    is $p_i(x-1-\log x)\geq0$ by $\log x\leq x-1$. If $p_i=0$, the bracket
-    equals $q_j>0$. Therefore $D(\rho\Vert\sigma)\geq0$.
-\end{proof}
-
-\begin{theorem}[Klein's inequality, support form]\label{thm:klein_inequality_general}
-    \lean{quantumRelativeEntropy_nonneg_general}
+\begin{lemma}[Klein's inequality before normalization]
+    \label{lem:klein_inequality_trace}
+    \lean{Matrix.quantumRelativeEntropy_eq_double_sum,
+        Matrix.re_trace_sub_re_trace_le_quantumRelativeEntropy,
+        Matrix.quantumRelativeEntropy_eq_re_trace_sub_re_trace_iff}
     \leanok
     \uses{def:quantum_relative_entropy}
-    Let $\rho,\sigma\in\MN{D}$ be density matrices satisfying the support
-    condition $\ker\sigma\subseteq\ker\rho$, that is, every vector annihilated by
-    $\sigma$ is annihilated by $\rho$. Then the relative entropy is non-negative,
-    $D(\rho\Vert\sigma)\ge0$.
+    Let $\rho,\sigma\in\MN{D}$ be positive semidefinite with
+    $\ker\sigma\subseteq\ker\rho$. Then
+    $\tr\rho-\tr\sigma\le D(\rho\Vert\sigma)$, with equality if and only if
+    $\rho=\sigma$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:quantum_relative_entropy_self}
+    Diagonalize $\rho=\sum_i p_i\ketbra{e_i}{e_i}$ and
+    $\sigma=\sum_j q_j\ketbra{f_j}{f_j}$, and put
+    $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$. The row and column sums of $P$ are
+    $1$. If $q_j=0$, then $\ket{f_j}\in\ker\sigma\subseteq\ker\rho$, so
+    $p_iP_{ij}=0$ for all $i$. Hence
+    \begin{align}
+        D(\rho\Vert\sigma)-(\tr\rho-\tr\sigma)
+         & =\sum_{i,j}P_{ij}
+        \bigl[p_i(\log p_i-\log q_j)-(p_i-q_j)\bigr].
+        \label{eq:entropy_klein_double_sum}
+    \end{align}
+    Let $P_{ij}\ne0$. If $q_j=0$, then $p_i=0$ and the bracket vanishes. If
+    $q_j>0$, the bracket is $q_j\,\phi(p_i/q_j)$ with
+    $\phi(x)=x\log x+1-x\ge0$ on $[0,\infty)$, and $\phi$ vanishes only at $x=1$.
+    This proves the inequality. In the equality case $p_i=q_j$ whenever
+    $\braket{e_i}{f_j}\ne0$, so
+    \begin{align}
+        \bra{e_i}\sigma\ket{f_j}
+         & =q_j\braket{e_i}{f_j}
+        =p_i\braket{e_i}{f_j}
+        =\bra{e_i}\rho\ket{f_j}
+        \notag
+    \end{align}
+    for all $i,j$, and $\rho=\sigma$. Conversely $D(\rho\Vert\rho)=0$.
+\end{proof}
+
+\begin{theorem}[Klein's inequality]\label{thm:klein_inequality}
+    \lean{quantumRelativeEntropy_nonneg_general, quantumRelativeEntropy_nonneg}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    Let $\rho,\sigma\in\MN{D}$ be density matrices with
+    $\ker\sigma\subseteq\ker\rho$; this holds in particular when $\sigma$ has full
+    rank. Then $D(\rho\Vert\sigma)\ge0$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:klein_inequality}
-    Regularize $\sigma$ by the trace-one perturbation
-    $\sigma_\varepsilon'=(1+\varepsilon D)^{-1}(\sigma+\varepsilon\Id)$,
-    which is positive definite for every $\varepsilon>0$, hence of full rank. The
-    full-rank Klein inequality (Theorem~\ref{thm:klein_inequality}) gives
-    $D(\rho\Vert\sigma_\varepsilon')\ge0$. The perturbation shares the
-    eigenbasis $\{\ket{f_j}\}$ of $\sigma$, so the cross term reduces to a scalar
-    sum over the eigenvalues $q_j$ of $\sigma$,
-    \begin{align}
-        \re\tr(\rho\log\sigma_\varepsilon')
-         & =\sum_j\bra{f_j}\rho\ket{f_j}
-        \log\!((1+\varepsilon D)^{-1}(q_j+\varepsilon)).
-        \notag
-    \end{align}
-    For $q_j>0$ the scalar logarithm converges to $\log q_j$; for $q_j=0$ the
-    eigenvector $\ket{f_j}$ lies in $\ker\sigma\subseteq\ker\rho$, so its diagonal
-    weight $\bra{f_j}\rho\ket{f_j}$ vanishes and the summand is identically zero.
-    No eigenvalue-continuity input is needed, so
-    $D(\rho\Vert\sigma_\varepsilon')\to D(\rho\Vert\sigma)$ as
-    $\varepsilon\to0^+$ and the inequality passes to the limit.
+    \uses{lem:klein_inequality_trace}
+    Lemma~\ref{lem:klein_inequality_trace} with $\tr\rho=\tr\sigma=1$.
 \end{proof}
 
 \begin{theorem}[Equality case of Klein's inequality]
     \label{thm:klein_inequality_equality}
-    \lean{quantumRelativeEntropy_eq_zero_iff}
+    \lean{quantumRelativeEntropy_eq_zero_iff_general,
+        quantumRelativeEntropy_eq_zero_iff}
     \leanok
-    \uses{thm:klein_inequality}
-    Let $\rho,\sigma\in\MN{D}$ be density matrices with $\sigma$ of full rank.
-    Then the relative entropy vanishes exactly when the states coincide,
-    $D(\rho\Vert\sigma)=0\iff\rho=\sigma$.
-    Together with nonnegativity, this is the order property that makes $D$ a
-    divergence.
+    \uses{def:quantum_relative_entropy}
+    Let $\rho,\sigma\in\MN{D}$ be density matrices with
+    $\ker\sigma\subseteq\ker\rho$; this holds in particular when $\sigma$ has full
+    rank. Then $D(\rho\Vert\sigma)=0$ if and only if $\rho=\sigma$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:quantum_relative_entropy_self}
-    If $\rho=\sigma$ then $\log\rho-\log\sigma=0$ and
-    $D(\rho\Vert\sigma)=0$.
-    For the converse, diagonalize $\rho=\sum_i p_i\ketbra{e_i}{e_i}$ and
-    $\sigma=\sum_j q_j\ketbra{f_j}{f_j}$, with all $q_j>0$ by full rank, and set
-    $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$. As in
-    Theorem~\ref{thm:klein_inequality},
-    \begin{align}
-        D(\rho\Vert\sigma)
-         & =\sum_{i,j}P_{ij}
-            [p_i\log p_i-p_i\log q_j-(p_i-q_j)],
-        \notag
-    \end{align}
-    a sum of non-negative terms: each is bounded below by the tangent inequality
-    $\log x\le x-1$ at $x=q_j/p_i$, while the linear remainder telescopes through
-    the doubly stochastic row and column sums,
-    $\sum_{i,j}P_{ij}(p_i-q_j)=\sum_ip_i-\sum_jq_j=0$.
-    If the total vanishes then every term vanishes. On a row with $p_i=0$ the term
-    reads $P_{ij}q_j$, so $P_{ij}=0$; on a row with $p_i>0$ the term forces the
-    tangent inequality to be tight,
-    $\log(q_j/p_i)=q_j/p_i-1$, and strict concavity of the logarithm
-    ($\log x<x-1$ for $x\neq1$) gives $q_j=p_i$. Hence $q_j=p_i$ whenever
-    $\braket{e_i}{f_j}\neq0$. Writing $W=U_\rho^\dagger U_\sigma$ for the overlap
-    of the eigenvector unitaries, this matching says
-    $W\diag(q)=\diag(p)W$. Thus, conjugating $\sigma$ into the eigenbasis of
-    $\rho$ and using the unitarity $WW^\dagger=1$,
-    \begin{align}
-        U_\rho^\dagger\sigma U_\rho
-         & =W\diag(q)W^\dagger
-        =\diag(p)WW^\dagger
-        =\diag(p),
-        \notag
-    \end{align}
-    the spectral diagonal of $\rho$. Therefore
-    $\sigma=U_\rho\diag(p)U_\rho^\dagger=\rho$.
+    \uses{lem:klein_inequality_trace}
+    Lemma~\ref{lem:klein_inequality_trace} with $\tr\rho=\tr\sigma=1$.
 \end{proof}
 
 \begin{theorem}[Joint convexity of the relative entropy]
     \label{thm:relative_entropy_joint_convexity}
-    \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy}
+    \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support,
+        RelativeEntropyConvexity.convexOn_quantumRelativeEntropy}
     \leanok
-    \uses{def:quantum_relative_entropy, cor:lieb_concavity_id}
-    On pairs of positive definite matrices in $\MN{D}$, the map
-    $(\rho,\sigma)\mapsto D(\rho\Vert\sigma)$ is jointly convex.
+    \uses{def:quantum_relative_entropy, thm:lieb_concavity_psd}
+    On pairs of positive semidefinite matrices in $\MN{D}$ with
+    $\ker\sigma\subseteq\ker\rho$, the map
+    $(\rho,\sigma)\mapsto D(\rho\Vert\sigma)$ is jointly convex. In particular it
+    is jointly convex on pairs of positive definite matrices.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{cor:lieb_concavity_id}
-    For $s\in[0,1)$ consider the approximant
+    \uses{thm:lieb_concavity_psd}
+    The domain is convex: for $a,b>0$ and positive semidefinite
+    $\sigma_1,\sigma_2$,
+    \begin{align}
+        \ker(a\sigma_1+b\sigma_2)
+         & =\ker\sigma_1\cap\ker\sigma_2
+        \subseteq\ker\rho_1\cap\ker\rho_2.
+        \notag
+    \end{align}
+    For $s\in[0,1)$ put
     \begin{align}
         g_s(\rho,\sigma)
          & =\frac{\tr\rho-\re\tr(\rho^s\sigma^{1-s})}{1-s}.
         \label{eq:entropy_convex_approximant}
     \end{align}
-    The trace $\tr\rho$ is real-affine in the pair, hence convex,
-    while $(\rho,\sigma)\mapsto\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by
-    the $K=\Id$ case of the Lieb concavity theorem
-    (Corollary~\ref{cor:lieb_concavity_id}). Their difference, scaled by the
-    non-negative factor $(1-s)^{-1}$, is therefore jointly convex, so each
-    $g_s$ is convex.
+    The trace is linear and $\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by the
+    Lieb concavity theorem (Theorem~\ref{thm:lieb_concavity_psd} with $K=\Id$), so
+    $g_s$ is jointly convex on all pairs of positive semidefinite matrices.
 
-    Writing $\rho$ and $\sigma$ in their eigenbases with eigenvalues $p_i,q_j>0$
-    and overlap weights $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$, the approximant
-    becomes the double sum
-    $g_s(\rho,\sigma)=\sum_{i,j}(1-s)^{-1}(p_i-p_i^sq_j^{1-s})P_{ij}$. As
-    $s\to1^-$ each per-pair term converges, via the scalar limit
-    $(c^u-1)/u\to\log c$, to
-    $p_i(\log p_i-\log q_j)P_{ij}$, whose sum equals
-    $D(\rho\Vert\sigma)$. Thus $g_s\to D$ pointwise on positive definite pairs,
-    and since the pointwise limit of convex functions is convex, $D$ is jointly
-    convex.
-\end{proof}
-
-\begin{theorem}[Joint convexity on the support domain]
-    \label{thm:relative_entropy_joint_convexity_support}
-    \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}
-    \leanok
-    \uses{def:quantum_relative_entropy, thm:relative_entropy_joint_convexity}
-    On pairs of density matrices $(\rho,\sigma)$ in $\MN{D}$ satisfying the support
-    condition $\ker\sigma\subseteq\ker\rho$, the map
-    $(\rho,\sigma)\mapsto D(\rho\Vert\sigma)$ is jointly convex.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:relative_entropy_joint_convexity}
-    The domain is convex: for a strict convex combination of two such pairs the
-    kernel of $a\sigma_1+b\sigma_2$ is $\ker\sigma_1\cap\ker\sigma_2$, since the
-    quadratic forms of the positive semidefinite summands are non-negative and
-    their positively weighted sum vanishes only when each does, and a positive
-    semidefinite matrix annihilates exactly the vectors of zero quadratic form;
-    the two pointwise support inclusions then give
-    $\ker\sigma_1\cap\ker\sigma_2\subseteq\ker\rho_1\cap\ker\rho_2$.
-
-    Regularize both arguments through the affine trace-one perturbation
-    $M_\varepsilon=(1+\varepsilon N)^{-1}(M+\varepsilon\Id)$, where $N$
-    is the matrix dimension, which is positive definite for every
-    $\varepsilon>0$. Because the perturbation is affine, it commutes with the
-    convex combination, so the four regularized endpoints and the regularized
-    mixture all lie in the positive definite domain and the positive definite
-    joint convexity (Theorem~\ref{thm:relative_entropy_joint_convexity}) gives
-    the two-point inequality for the regularized pairs. As
-    $\varepsilon\to0^+$, the regularized relative entropy converges on each pair
-    of the support domain:
-    $D(\rho_\varepsilon\Vert\sigma_\varepsilon)
-        \to D(\rho\Vert\sigma)$.
-    Indeed the perturbation shares the eigenbasis of its argument, so each
-    trace-logarithm term is the diagonal sum
-    $\sum_jw_j(\varepsilon)
-        \log((1+\varepsilon N)^{-1}(q_j+\varepsilon))$,
-    where $q_j$ runs over the eigenvalues of $\sigma$ and
-    $w_j(\varepsilon)$ is the corresponding diagonal weight. For $q_j>0$, the
-    scalar factor converges to $\log q_j$, while at a zero eigenvalue the support
-    condition makes the weight vanish, with
-    $w_j(\varepsilon)=(1+\varepsilon N)^{-1}\varepsilon$, so the summand is
-    \begin{align}
-         & (1+\varepsilon N)^{-1}\varepsilon
-        \log((1+\varepsilon N)^{-1}\varepsilon)\longrightarrow0
-        \notag
-    \end{align}
-    by $x\log x\to0$ as $x\to0^+$. The two-point inequality therefore passes to
-    the limit, giving joint convexity on the support domain.
+    With eigenvalues $p_i,q_j$ and overlaps
+    $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$ of the eigenbases,
+    $g_s(\rho,\sigma)=\sum_{i,j}(1-s)^{-1}(p_i-p_i^sq_j^{1-s})P_{ij}$. The terms
+    with $q_j=0$ vanish on the domain, because then $p_iP_{ij}=0$. In the others
+    $(c^u-1)/u\to\log c$ as $u\to0$ gives the limit
+    $p_i(\log p_i-\log q_j)P_{ij}$ as $s\to1^-$. Hence $g_s\to D$ pointwise on the
+    domain, and a pointwise limit of convex functions is convex.
 \end{proof}
 
 \begin{lemma}[Functional calculus under unitary conjugation]
@@ -672,58 +576,43 @@
     $U^\dagger U=1$.
 \end{proof}
 
-\begin{lemma}[Logarithm of a tensor product of positive definite matrices]
-    \label{lem:log_kronecker}
-    \lean{Matrix.log_kronecker}
+\begin{theorem}[Additivity of the quantum relative entropy]
+    \label{thm:relative_entropy_ancilla_additivity_support}
+    \lean{Matrix.quantumRelativeEntropy_kronecker_of_ker_le,
+        Matrix.quantumRelativeEntropy_kronecker_support}
     \leanok
-    For positive definite matrices $\rho$ and $\tau$,
+    \uses{def:quantum_relative_entropy}
+    Let $\rho_i,\sigma_i$ be positive semidefinite matrices with
+    $\ker\sigma_i\subseteq\ker\rho_i$ for $i=1,2$. Then
     \begin{align}
-        \log(\rho\otimes\tau)
-         & =\log\rho\otimes\Id+\Id\otimes\log\tau.
-        \label{eq:entropy_log_tensor}
+        D(\rho_1\otimes\rho_2\Vert\sigma_1\otimes\sigma_2)
+         & =\tr(\rho_2)\,D(\rho_1\Vert\sigma_1)+\tr(\rho_1)\,D(\rho_2\Vert\sigma_2).
+        \label{eq:entropy_tensor_additivity}
     \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    The tensor product factors as
-    $\rho\otimes\tau=(\rho\otimes\Id)(\Id\otimes\tau)$ into a
-    pair of commuting positive definite matrices, so the logarithm of the product
-    is the sum of the logarithms of the factors. Each unital embedding
-    $A\mapsto A\otimes\Id$ and $B\mapsto\Id\otimes B$ is a
-    continuous star-algebra homomorphism, hence commutes with the functional
-    calculus, which carries each logarithm onto its factor:
-    $\log(\rho\otimes\Id)=\log\rho\otimes\Id$ and
-    $\log(\Id\otimes\tau)=\Id\otimes\log\tau$.
-\end{proof}
-
-\begin{theorem}[Ancilla additivity of the quantum relative entropy]
-    \label{thm:relative_entropy_ancilla_additivity}
-    \lean{quantumRelativeEntropy_kronecker}
-    \leanok
-    \uses{def:quantum_relative_entropy, lem:log_kronecker}
-    For positive definite matrices $\rho,\sigma$ and a positive definite matrix
-    $\tau$ of unit trace,
+    In particular, for a positive semidefinite $\tau$ with $\tr\tau=1$,
     \begin{align}
-        D(\rho\otimes\tau\Vert\sigma\otimes\tau)
-         & =D(\rho\Vert\sigma).
-        \label{eq:entropy_ancilla_additivity}
+        D(\rho_1\otimes\tau\Vert\sigma_1\otimes\tau)
+         & =D(\rho_1\Vert\sigma_1).
+        \label{eq:entropy_ancilla_additivity_support}
     \end{align}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:log_kronecker}
-    Splitting each tensor logarithm by Lemma~\ref{lem:log_kronecker}, the common
-    $\Id\otimes\log\tau$ terms cancel in the difference, leaving
-    $\log(\rho\otimes\tau)-\log(\sigma\otimes\tau)
-        =(\log\rho-\log\sigma)\otimes\Id$. Hence
+    \uses{def:hermitian_support_projection,
+        thm:mpdo_support_log_kronecker,
+        thm:support_projection_absorption_kernel_inclusion}
+    Let $P_i$ be the support projection of $\sigma_i$. The logarithm of the tensor
+    product is
+    $\log(\sigma_1\otimes\sigma_2)
+        =\log\sigma_1\otimes P_2+P_1\otimes\log\sigma_2$,
+    and $\rho_iP_i=\rho_i$ by the kernel inclusion. Hence
     \begin{align}
-        D(\rho\otimes\tau\Vert\sigma\otimes\tau)
-         & =\re\tr\!((\rho(\log\rho-\log\sigma))\otimes\tau)
-        =\re(\tr(\rho(\log\rho-\log\sigma))\cdot\tr\tau),
+        \tr((\rho_1\otimes\rho_2)\log(\sigma_1\otimes\sigma_2))
+         & =\tr(\rho_2)\tr(\rho_1\log\sigma_1)+\tr(\rho_1)\tr(\rho_2\log\sigma_2).
         \notag
     \end{align}
-    where the trace of a tensor product factors as a product of traces. As
-    $\tr\tau=1$, the right-hand side is $D(\rho\Vert\sigma)$.
+    Subtract this from the same identity with $\sigma_i=\rho_i$. For
+    $\rho_2=\sigma_2=\tau$ use $D(\tau\Vert\tau)=0$.
 \end{proof}
 
 \begin{lemma}[Root-of-unity character-sum orthogonality]
@@ -931,52 +820,12 @@
 \end{proof}
 
 \begin{theorem}[Data-processing inequality under the partial trace]
-    \label{thm:relative_entropy_data_processing}
-    \lean{Matrix.quantumRelativeEntropy_partialTraceRight_le}
-    \leanok
-    \uses{def:quantum_relative_entropy, thm:relative_entropy_ancilla_additivity,
-        thm:relative_entropy_unitary_invariance, thm:relative_entropy_joint_convexity,
-        lem:relative_entropy_submatrix_equiv, lem:twirl_partial_trace}
-    For positive definite matrices $\rho,\sigma$ on a tensor product of a system
-    factor and an ancilla factor,
-    \begin{align}
-        D(\tr_C\rho\Vert\tr_C\sigma)
-         & \le D(\rho\Vert\sigma),
-        \label{eq:entropy_data_processing}
-    \end{align}
-    where $\tr_C$ is the partial trace over the ancilla factor. This is the
-    positive-definite base case; the source inequality on the support domain
-    $\ker\sigma\subseteq\ker\rho$ is
-    Theorem~\ref{thm:relative_entropy_data_processing_support}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:relative_entropy_ancilla_additivity,
-        thm:relative_entropy_unitary_invariance, thm:relative_entropy_joint_convexity,
-        lem:twirl_partial_trace}
-    By ancilla additivity (Theorem~\ref{thm:relative_entropy_ancilla_additivity})
-    the reduced-state relative entropy equals
-    $D\bigl((\tr_C\rho)\otimes(\Id_C/d_C)\Vert
-        (\tr_C\sigma)\otimes(\Id_C/d_C)\bigr)$. By
-    Lemma~\ref{lem:twirl_partial_trace} each tensored reduced state is the uniform
-    average of the conjugations by the $d_C^2$ unitaries
-    $U_{ab}=\Id_S\otimes W(a,b)$, so this is the relative entropy of a
-    convex combination of the conjugated pairs
-    $(U_{ab}\rho U_{ab}^\dagger,U_{ab}\sigma U_{ab}^\dagger)$ with equal
-    weights $d_C^{-2}$. Joint convexity bounds it above by the same convex
-    combination of the per-term relative entropies, each of which equals
-    $D(\rho\Vert\sigma)$ by unitary invariance
-    (Theorem~\ref{thm:relative_entropy_unitary_invariance}). As the weights sum to
-    one, the bound is $D(\rho\Vert\sigma)$.
-\end{proof}
-
-\begin{theorem}[Data-processing inequality on the support domain]
     \label{thm:relative_entropy_data_processing_support}
     \lean{Matrix.quantumRelativeEntropy_partialTraceRight_le_support}
     \leanok
-    \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing}
+    \uses{def:quantum_relative_entropy}
     For positive semidefinite $\rho,\sigma$ on a tensor product of a system factor
-    and an ancilla factor of dimension $d_C$, with the support condition
+    and an ancilla factor of dimension $d_C\ge1$ with
     $\ker\sigma\subseteq\ker\rho$,
     \begin{align}
         D(\tr_C\rho\Vert\tr_C\sigma)
@@ -987,46 +836,22 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:relative_entropy_data_processing}
-    Let $N$ be the dimension of the joint space. Regularize both arguments through
-    the affine trace-shrinking perturbation
-    $M_\varepsilon=(1+N\varepsilon)^{-1}(M+\varepsilon\Id)$, which is
-    positive definite for every $\varepsilon>0$, so the positive-definite
-    data-processing inequality
-    (Theorem~\ref{thm:relative_entropy_data_processing}) gives
-    \begin{align}
-        D(\tr_C\rho_\varepsilon\Vert\tr_C\sigma_\varepsilon)
-         & \le D(\rho_\varepsilon\Vert\sigma_\varepsilon).
-        \notag
-    \end{align}
-    The right-hand side converges to $D(\rho\Vert\sigma)$ as
-    $\varepsilon\to0^+$, by the same shared-eigenbasis scalar-limit argument as the
-    joint convexity on the support domain
-    (Theorem~\ref{thm:relative_entropy_joint_convexity_support}).
-
-    For the left-hand side, the partial trace of the regularization is a
-    differently scaled regularization of the marginal: because the partial trace is
-    linear and $\tr_C\Id=d_C\Id$,
-    \begin{align}
-        \tr_C((1+N\varepsilon)^{-1}(M+\varepsilon\Id))
-         & =(1+N\varepsilon)^{-1}
-        (\tr_C M+d_C\varepsilon\Id).
-        \notag
-    \end{align}
-    This is the affine regularization of $\tr_C M$ with the same scaling rate $N$
-    but shift rate $d_C$ and the smaller identity on the system factor. The support
-    condition transfers to the marginals,
-    $\ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho)$: a vector annihilated by
-    $\tr_C\sigma$ has vanishing marginal quadratic form, which splits into the
-    non-negative joint quadratic forms of its single-ancilla lifts, so each lift lies
-    in $\ker\sigma$, hence in $\ker\rho$, and reassembling the ancilla sum shows
-    the vector lies in $\ker(\tr_C\rho)$. With this support condition the
-    arbitrary-rate affine regularization has the same both-arguments limit:
-    \begin{align}
-        D(\tr_C\rho_\varepsilon\Vert\tr_C\sigma_\varepsilon)
-         & \longrightarrow D(\tr_C\rho\Vert\tr_C\sigma)
-        \quad\text{as }\varepsilon\to0^+.
-        \notag
-    \end{align}
-    Passing the inequality through the two limits gives the support-domain bound.
+    \uses{thm:relative_entropy_ancilla_additivity_support,
+        thm:partial_trace_kernel_inclusion,
+        thm:relative_entropy_unitary_invariance, thm:relative_entropy_joint_convexity,
+        lem:twirl_partial_trace}
+    The marginals satisfy $\ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho)$. By additivity
+    (Theorem~\ref{thm:relative_entropy_ancilla_additivity_support}) the left-hand
+    side is
+    $D\bigl((\tr_C\rho)\otimes(\Id_C/d_C)\Vert
+        (\tr_C\sigma)\otimes(\Id_C/d_C)\bigr)$. By
+    Lemma~\ref{lem:twirl_partial_trace} this is the relative entropy of the average,
+    with weights $d_C^{-2}$, of the pairs
+    $(U_{ab}\rho U_{ab}^\dagger,U_{ab}\sigma U_{ab}^\dagger)$ for the unitaries
+    $U_{ab}=\Id_S\otimes W(a,b)$. Each of these pairs satisfies the kernel
+    condition. Joint convexity
+    (Theorem~\ref{thm:relative_entropy_joint_convexity}) bounds it by the average
+    of $D(U_{ab}\rho U_{ab}^\dagger\Vert U_{ab}\sigma U_{ab}^\dagger)$, and each of
+    these equals $D(\rho\Vert\sigma)$ by unitary invariance
+    (Theorem~\ref{thm:relative_entropy_unitary_invariance}).
 \end{proof}
