@@ -28,8 +28,7 @@ trace of its readout. No scalar is divided out; the scalar may vanish.
 
 In the namespace `QuantumCircuit.Party.SourceCircuit`:
 
-* `partialSourceWord_sampled_none_partialTrace_eq_scalar`,
-  `partialSourceWord_sampled_none_partialTrace_eq_scalar_smul_one`.
+* `partialSourceWord_sampled_none_partialTrace_eq_scalar`.
 * `partialSourceGlobalMatrix_sampled_partialTrace_eq_scalar_smul_physicalSum`.
 * `physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_physicalSum`.
 
@@ -149,29 +148,6 @@ theorem partialSourceWord_sampled_none_partialTrace_eq_scalar
     rfl
   rw [hE, Matrix.mul_one, hmid, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
     partialTraceRight_smul]
-
-/-- The exterior factor for an isometric readout into a one-element physical basis: the
-squared modulus of the exterior scalar. This is the case of an orthonormal basis of the
-exterior output, and the value does not depend on the isometry. Source: Theorem 5.2,
-`04-compression.tex`, lines 137–139, 246–267 and 565–588. -/
-theorem partialSourceWord_sampled_none_partialTrace_eq_scalar_smul_one
-    (φ : ∀ p, EuclideanSpace ℂ (X p)) (ξ ζ : Choices A w)
-    (L : ∀ i, Matrix ((B).left i) ((B).left i) ℂ) (M : ∀ i, Matrix ((B).right i) ((B).right i) ℂ)
-    {Phys Env : Type} [Unique Phys] [DecidableEq Phys] [Fintype Env]
-    (K : Matrix (Phys × Env) (blockSystem (affectedOwner A) Y none) ℂ) (hK : Kᴴ * K = 1) :
-    partialTraceRight (K * (PartyCircuit.partyOp (partialSourceWord w φ ξ) none *
-        PartyCircuit.partyOp (SourceInventory.endpointWord Z R B L M) none *
-        (PartyCircuit.partyOp (partialSourceWord w φ ζ) none)ᴴ) * Kᴴ) =
-      (w.emptyGateScalar * conj w.emptyGateScalar) • (1 : Matrix Phys Phys ℂ) := by
-  rw [partialSourceWord_sampled_none_partialTrace_eq_scalar]
-  congr 1
-  let _ : Unique (blockSystem (affectedOwner A) Y none) := uniqueBlockSystemNone Y
-  ext i j
-  have ht : (partialTraceRight (K * Kᴴ)).trace = 1 := by
-    rw [trace_partialTraceRight, Matrix.trace_mul_comm, hK, Matrix.trace_one,
-      Fintype.card_unique, Nat.cast_one]
-  rw [Matrix.trace, Fintype.sum_unique, Matrix.diag_apply] at ht
-  rw [Subsingleton.elim i default, Subsingleton.elim j default, ht, one_apply_eq]
 
 /-- A product of local matrices whose exterior factor is the exterior scalar factor: the
 scalar leaves the product, the partial trace of the exterior readout stays. -/

@@ -101,6 +101,22 @@ def blockRegionConfigEquiv (X : V → Type) (D' : Finset V') :
     exact key _ ((mem_blockPreimage_singleton f).mp hv) _ _
   right_inv _ := rfl
 
+/-- The configurations outside a region `D'` of the blocked system are those outside its
+preimage. -/
+def blockComplConfigEquiv (X : V → Type) (D' : Finset V') :
+    ComplConfig (blockSystem f X) D' ≃ ComplConfig X (blockPreimage f D') where
+  toFun z v := z ⟨f v, fun h ↦ v.property (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)⟩
+    ⟨v, by simp⟩
+  invFun a b v := a ⟨v, fun h ↦ b.property
+    ((mem_blockPreimage_singleton f).mp v.property ▸ (Finset.mem_filter.mp h).2)⟩
+  left_inv z := by
+    funext ⟨b, hb⟩ ⟨v, hv⟩
+    have key : ∀ b' (_ : b' = b) (hb' : b' ∉ D') (hv' : v ∈ blockPreimage f {b'}),
+        z ⟨b', hb'⟩ ⟨v, hv'⟩ = z ⟨b, hb⟩ ⟨v, hv⟩ := by
+      rintro _ rfl _ _; rfl
+    exact key _ ((mem_blockPreimage_singleton f).mp hv) _ _
+  right_inv _ := rfl
+
 /-! ### A block of one site -/
 
 section Fiber

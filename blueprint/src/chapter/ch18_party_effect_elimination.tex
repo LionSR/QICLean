@@ -301,6 +301,11 @@ $e_*$ is the unit vector of a one-point set.
     \uses{def:party_effect_matrices, thm:party_effect_chain_contraction,
         thm:party_insertion_matrix_norms, thm:detailed_balance_tensor_norm,
         def:construction_idle_gates}
+    An effect becomes harmless when, instead of being contracted, its register is inserted into a
+    stack of $m$ copies of $\eta$: averaged over the slot, the insertion is close to the ideal
+    operation $P_m$, which contracts the register with $\eta$ and prepares a full stack. The
+    effects are replaced one at a time; each replacement costs
+    $\lVert T_m-P_m\rVert\le1/\sqrt m$, and everything around it is a contraction.
     The identity~(\ref{eq:party_chain_ideal}) compares entries, using
     $(P_m)_{f,i}=\eta^{\otimes m}_f\overline{\eta_i}$. The bound is proved
     by induction on the chain; for a chain without effects both sides
@@ -441,6 +446,8 @@ $e_*$ is the unit vector of a one-point set.
     \uses{thm:party_effect_chain_replace, thm:party_effect_chain_expansion,
         thm:party_effect_chain_contraction, def:party_effect_matrices,
         lem:kronecker_vectors}
+    The error adds over the monomials, because the only operations around a replaced chain are
+    preparations of unit vectors, which are contractions.
     Every clause is proved by induction on the list. The vector $\Gamma_m$
     is a tensor product of the unit vectors $\Gamma_m(M_\xi)$ of
     Theorem~\ref{thm:party_effect_chain_contraction}. For the error, the

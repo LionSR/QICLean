@@ -80,11 +80,6 @@ def restrictCell (g : SourceGate D X Y) :
   rightEquiv := g.rightEquiv
   outside s hs := absurd (Finset.mem_univ s) hs
 
-/-- Reading the gate on its cell keeps its vector. -/
-@[simp] theorem vector_restrictCell (g : SourceGate D X Y) :
-    g.restrictCell.vector = g.vector :=
-  rfl
-
 end SourceGate
 
 namespace PairEffectGate
@@ -109,11 +104,6 @@ def restrictCell (g : PairEffectGate D X Y) :
   leftEquiv := g.leftEquiv
   rightEquiv := g.rightEquiv
   outside s hs := absurd (Finset.mem_univ s) hs
-
-/-- Reading the gate on its cell keeps its vector. -/
-@[simp] theorem vector_restrictCell (g : PairEffectGate D X Y) :
-    g.restrictCell.vector = g.vector :=
-  rfl
 
 end PairEffectGate
 
@@ -218,12 +208,6 @@ noncomputable def ofChainGate (g : ChainGate D X Y) (hg : ‖g.pairSource.vector
       exact PartyCircuit.norm_op_le_one (P := ↥D) (G := ChainGate) chainEv
         (g.isAllowed_toMonomial hg))
 
-/-- The gate expansion of one pair source or effect is the one-gate monomial. -/
-@[simp] theorem toWeightedGate_ofChainGate (g : ChainGate D X Y)
-    (hg : ‖g.pairSource.vector‖ = 1) :
-    (ofChainGate g hg).toWeightedGate = WeightedGate.single g.toMonomial :=
-  rfl
-
 end OriginalGate
 
 /-! ### One pair source or effect as an original circuit -/
@@ -267,18 +251,6 @@ theorem op_effectCircuit (g : PairEffectGate D X Y) (hg : ‖g.vector‖ = 1) :
     ← PairEffectGate.op_gate_eq_effectMatrix g, PartyCircuit.op_gate]
   rfl
 
-omit [Fintype P] in
-/-- One pair source is one nonprivate gate. -/
-@[simp] theorem nonprivateCount_sourceCircuit (g : SourceGate D X Y) (hg : ‖g.vector‖ = 1) :
-    (sourceCircuit g hg).nonprivateCount = 1 :=
-  nonprivateCount_gate _ _ _
-
-omit [Fintype P] in
-/-- One pair effect is one nonprivate gate. -/
-@[simp] theorem nonprivateCount_effectCircuit (g : PairEffectGate D X Y) (hg : ‖g.vector‖ = 1) :
-    (effectCircuit g hg).nonprivateCount = 1 :=
-  nonprivateCount_gate _ _ _
-
 end OriginalCircuit
 
 /-! ### Facts on the one-gate monomials -/
@@ -286,26 +258,6 @@ end OriginalCircuit
 namespace ChainGate
 
 variable {D : Finset P} {X Y : P → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-/-- The one-gate monomial of a pair source has no pair effect. -/
-@[simp] theorem effectCount_toMonomial_inl (g : SourceGate D X Y) :
-    (ChainGate.toMonomial (.inl g : ChainGate D X Y)).effectCount = 0 :=
-  rfl
-
-/-- The one-gate monomial of a pair effect has one pair effect. -/
-@[simp] theorem effectCount_toMonomial_inr (g : PairEffectGate D X Y) :
-    (ChainGate.toMonomial (.inr g : ChainGate D X Y)).effectCount = 1 :=
-  rfl
-
-/-- The one-gate monomial of a pair source has one pair source. -/
-@[simp] theorem sourceCount_toMonomial_inl (g : SourceGate D X Y) :
-    (ChainGate.toMonomial (.inl g : ChainGate D X Y)).sourceCount = 1 :=
-  rfl
-
-/-- The one-gate monomial of a pair effect has no pair source. -/
-@[simp] theorem sourceCount_toMonomial_inr (g : PairEffectGate D X Y) :
-    (ChainGate.toMonomial (.inr g : ChainGate D X Y)).sourceCount = 0 :=
-  rfl
 
 /-- A one-gate monomial has at most one pair effect. -/
 theorem effectCount_toMonomial_le_one (g : ChainGate D X Y) : g.toMonomial.effectCount ≤ 1 := by

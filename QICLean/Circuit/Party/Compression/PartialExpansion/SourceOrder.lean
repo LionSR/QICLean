@@ -76,11 +76,6 @@ def sourceOrder : {X Y : P → Type} → (w : SourceCircuit X Y) → List w.sour
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit has no position. -/
-@[simp] theorem sourceOrder_done : sourceOrder (PartyCircuit.done X : SourceCircuit X X) = [] :=
-  rfl
-
 /-- The positions of one gate are its slots in their order. Source: Theorem 5.2,
 `04-compression.tex`, lines 342–355. -/
 theorem sourceOrder_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y) :
@@ -88,17 +83,6 @@ theorem sourceOrder_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Prepa
       (List.finRange g.gate.slots.length).map
         (β := sourceLocations (PartyCircuit.gate D hY g : SourceCircuit X Y)) fun i ↦ ⟨(), i⟩ :=
   List.ofFn_eq_map
-
-/-- A local operation has no position. -/
-@[simp] theorem sourceOrder_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (U : Matrix (Y p) (X p) ℂ) :
-    sourceOrder (PartyCircuit.localOp p hY U : SourceCircuit X Y) = [] :=
-  rfl
-
-/-- Local operations at every party have no position. -/
-@[simp] theorem sourceOrder_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ) :
-    sourceOrder (PartyCircuit.localOps U : SourceCircuit X Y) = [] :=
-  rfl
 
 /-- The positions of a composition: those of the later part, then those of the earlier part.
 Source: Theorem 5.2, `04-compression.tex`, lines 351–355. -/
@@ -160,18 +144,6 @@ def sourceVectorAt : {X Y : P → Type} → (w : SourceCircuit X Y) → (e : w.s
   | _, _, PartyCircuit.comp c c' => fun
     | ⟨Sum.inl g, i⟩ => sourceVectorAt c ⟨g, i⟩
     | ⟨Sum.inr g, i⟩ => sourceVectorAt c' ⟨g, i⟩
-
-/-- A position of the first part of a composition keeps its vectors. -/
-@[simp] theorem sourceVectorAt_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) (i : Fin (w.slotCount g)) (ξ : w.branchLabels g) :
-    sourceVectorAt (PartyCircuit.comp w w') ⟨Sum.inl g, i⟩ ξ = w.sourceVectorAt ⟨g, i⟩ ξ :=
-  rfl
-
-/-- A position of the second part of a composition keeps its vectors. -/
-@[simp] theorem sourceVectorAt_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) (i : Fin (w'.slotCount g)) (ξ : w'.branchLabels g) :
-    sourceVectorAt (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ ξ = w'.sourceVectorAt ⟨g, i⟩ ξ :=
-  rfl
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- Every vector of a gate is normalized. Source: Theorem 5.2, `04-compression.tex`,
@@ -236,18 +208,6 @@ def sourceAt : {X Y : P → Type} → (w : SourceCircuit X Y) → Choices A w �
   | _, _, PartyCircuit.comp c c' => fun ξ e ↦ match e with
     | ⟨Sum.inl g, i⟩ => sourceAt c ξ.1 ⟨g, i⟩
     | ⟨Sum.inr g, i⟩ => sourceAt c' ξ.2 ⟨g, i⟩
-
-/-- A position of the first part of a composition keeps its source. -/
-@[simp] theorem sourceAt_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (ξ : Choices A (PartyCircuit.comp w w')) (g : w.gateLocations) (i : Fin (w.slotCount g)) :
-    sourceAt A (PartyCircuit.comp w w') ξ ⟨Sum.inl g, i⟩ = sourceAt A w ξ.1 ⟨g, i⟩ :=
-  rfl
-
-/-- A position of the second part of a composition keeps its source. -/
-@[simp] theorem sourceAt_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (ξ : Choices A (PartyCircuit.comp w w')) (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
-    sourceAt A (PartyCircuit.comp w w') ξ ⟨Sum.inr g, i⟩ = sourceAt A w' ξ.2 ⟨g, i⟩ :=
-  rfl
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- **The kept source is the pair source of the position with the vector of the chosen label**,

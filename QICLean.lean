@@ -495,6 +495,7 @@ public import QICLean.Analysis.Real.HilbertMetricUniqueness
 public import QICLean.Analysis.Real.HopfOrderOscillation
 public import QICLean.Analysis.Real.HopfOscillationSharpness
 public import QICLean.Analysis.Real.HopfProjectiveSpectrum
+public import QICLean.Analysis.Real.IndependentSums
 public import QICLean.Analysis.Real.InformationResetScalar
 public import QICLean.Analysis.Real.IteratedPowerDepth
 public import QICLean.Analysis.Real.LogClipping
@@ -1199,9 +1200,6 @@ public import QICLean.Circuit.Party.Original.Sequence
 public import QICLean.Circuit.Party.Sheet.BirthDeath
 public import QICLean.Circuit.Party.Sheet.BoundedChanges
 public import QICLean.Circuit.Party.Sheet.Defs
-public import QICLean.Circuit.Party.Sheet.Environment
-public import QICLean.Circuit.Party.Sheet.EnvironmentBirth
-public import QICLean.Circuit.Party.Sheet.EnvironmentDeath
 public import QICLean.Circuit.Party.Sheet.Initialization
 public import QICLean.Circuit.Party.Sheet.Placement
 public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
@@ -1713,6 +1711,7 @@ public import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
 public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
 public import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
 public import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
+public import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass
@@ -1750,6 +1749,7 @@ public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap
 public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.CutOverlap
 public import QICLean.ManyBody.Sites.Cylinder.Cylinder
 public import QICLean.ManyBody.Sites.Cylinder.NestedCylinder
 public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
