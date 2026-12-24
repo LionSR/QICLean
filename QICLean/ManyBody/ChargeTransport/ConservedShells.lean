@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.Dynamics.RegionShell
+import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # The region expectation and the conserved charge
@@ -58,6 +59,28 @@ theorem regionExpectation_mul_comm {D' : Finset V} (hD : Disjoint D' D)
     rw [hZ, sub_mul, trace_sub, htr _ hZs, htr _ hZs, mul_assoc, trace_mul_comm B, mul_assoc,
       mul_assoc, (commute_of_mem_supportedOperators_of_disjoint hB hZs hD).eq, sub_self]
   exact sub_eq_zero.mp (trace_mul_conjTranspose_self_eq_zero_iff.mp h0)
+
+open scoped Matrix.Norms.L2Operator in
+/-- The region expectation does not enlarge the support of an operator. -/
+theorem regionExpectation_mem_of_mem {S : Finset V} {A : Matrix (Config X) (Config X) ℂ}
+    (hA : A ∈ supportedOperators X S) : regionExpectation D A ∈ supportedOperators X S := by
+  have h := norm_sub_regionExpectation_le S (regionExpectation D A) 0 fun y hy U hU _ ↦ by
+    have hcomm : regionExpectation D A * U = U * regionExpectation D A := by
+      by_cases hyD : y ∈ D
+      · have hUD := supportedOperators_mono (Finset.singleton_subset_iff.mpr hyD) hU
+        have h1 := regionExpectation_mul_mul (A := A) (one_mem (supportedOperators X D)) hUD
+        have h2 := regionExpectation_mul_mul (A := A) hUD (one_mem (supportedOperators X D))
+        rw [one_mul, one_mul] at h1
+        rw [mul_one, mul_one] at h2
+        rw [← h1, ← h2, (commute_of_mem_supportedOperators_of_disjoint hA hU
+          (Finset.disjoint_singleton_right.mpr hy)).eq]
+      · exact (commute_of_mem_supportedOperators_of_disjoint
+          (regionExpectation_mem_supportedOperators D A) hU
+          (Finset.disjoint_singleton_right.mpr hyD)).eq
+    rw [hcomm, sub_self, norm_zero, Pi.zero_apply]
+  simp only [Pi.zero_apply, Finset.sum_const_zero, norm_le_zero_iff, sub_eq_zero] at h
+  rw [h]
+  exact regionExpectation_mem_supportedOperators S _
 
 variable {q : V → Matrix (Config X) (Config X) ℂ}
 

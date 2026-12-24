@@ -259,6 +259,7 @@ public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.ApproximateEigenvector
 public import QICLean.Analysis.Exponential.CommutingTransport
+public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
 public import QICLean.Analysis.Exponential.DuhamelDerivative
 public import QICLean.Analysis.Exponential.EntrywiseNonneg
@@ -274,6 +275,7 @@ public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProjectedEvolution
+public import QICLean.Analysis.Exponential.ProjectionCompression
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
@@ -1459,6 +1461,8 @@ public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
+public import QICLean.ManyBody.ChargeTransport.PatchIndex
+public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
@@ -1636,6 +1640,7 @@ public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleLowerEndpoint
 public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Hamiltonian.PlaneLocality
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 public import QICLean.ManyBody.Hamiltonian.PositiveTerm

@@ -7,10 +7,10 @@ module
 
 public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.UnitaryEvolution
-import QICLean.ManyBody.Sites.RegionExpectation
 
 /-!
 # The index of charge transport
@@ -45,7 +45,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 local notation "T" => toEuclideanCLM (n := Config X) (𝕜 := ℂ)
 
 /-- The Hermitian part of an approximation of a Hermitian matrix is as good. -/
-private theorem norm_sub_half_add_conjTranspose_le {n : Type*} [Fintype n] [DecidableEq n]
+theorem norm_sub_half_add_conjTranspose_le {n : Type*} [Fintype n] [DecidableEq n]
     {A R : Matrix n n ℂ} (hA : A.IsHermitian) {ε : ℝ} (h : ‖A - R‖ ≤ ε) :
     ‖A - (2⁻¹ : ℂ) • (R + Rᴴ)‖ ≤ ε := by
   have h1 : ‖A - Rᴴ‖ ≤ ε := by
@@ -118,12 +118,11 @@ theorem exists_int_norm_transportedCharge_sub_le (hq : IsOnSiteCharge q) (hS : D
 
 /-! ### The choice of the transported charge -/
 
-/-- An operator supported on `S₁` which is close to an operator supported on a disjoint region is
-close to a multiple of the identity. -/
-private theorem exists_norm_sub_smul_one_le [Nonempty (Config X)]
-    {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S₁) (hB : B ∈ supportedOperators X S₂) (hS : Disjoint S₁ S₂) :
-    ∃ c : ℂ, ‖A - c • 1‖ ≤ 2 * ‖A - B‖ := by
+/-- The region expectation of an operator supported on a disjoint region is a multiple of the
+identity. -/
+theorem exists_regionExpectation_eq_smul_one [Nonempty (Config X)]
+    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S₁)
+    (hS : Disjoint S₁ S₂) : ∃ c : ℂ, regionExpectation S₂ A = c • 1 := by
   have hX (v : V) : Nonempty (X v) := ⟨Classical.arbitrary (Config X) v⟩
   obtain ⟨K, hK⟩ := exists_eq_place_of_mem_supportedOperators
     (regionExpectation_mem_supportedOperators S₂ A)
@@ -137,9 +136,16 @@ private theorem exists_norm_sub_smul_one_le [Nonempty (Config X)]
     refine place_injective S₂ ?_
     rw [place_mul, place_mul, ← hK, ← h2, h1]
   obtain ⟨c, hc⟩ := mem_range_scalar_iff_commute_single'.mpr fun i j ↦ (hcomm (single i j 1)).symm
+  exact ⟨c, by rw [hK, ← hc, scalar_apply, ← smul_one_eq_diagonal, place_smul, place_one]⟩
+
+/-- An operator supported on `S₁` which is close to an operator supported on a disjoint region is
+close to a multiple of the identity. -/
+private theorem exists_norm_sub_smul_one_le [Nonempty (Config X)]
+    {A B : Matrix (Config X) (Config X) ℂ}
+    (hA : A ∈ supportedOperators X S₁) (hB : B ∈ supportedOperators X S₂) (hS : Disjoint S₁ S₂) :
+    ∃ c : ℂ, ‖A - c • 1‖ ≤ 2 * ‖A - B‖ := by
+  obtain ⟨c, h3⟩ := exists_regionExpectation_eq_smul_one hA hS
   refine ⟨c, ?_⟩
-  have h3 : regionExpectation S₂ A = c • 1 := by
-    rw [hK, ← hc, scalar_apply, ← smul_one_eq_diagonal, place_smul, place_one]
   rw [← h3]
   exact norm_sub_regionExpectation_le_two_mul_norm_sub S₂ A B hB
 
