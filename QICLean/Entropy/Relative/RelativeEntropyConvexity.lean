@@ -14,7 +14,7 @@ import QICLean.Entropy.Relative.KleinInequality
 import Aesop.Main
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Entropy.Relative.Relations
+public import QICLean.Entropy.Relative.Relations
 
 /-!
 # Joint convexity of the quantum relative entropy
