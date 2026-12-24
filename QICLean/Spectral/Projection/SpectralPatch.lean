@@ -43,7 +43,8 @@ private theorem eigenvector_of_patch {H P : Matrix n n ℂ} (hP : IsStarProjecti
       rw [← mulVec_mulVec, mulVec_mulVec v P P, hP.isIdempotentElem.eq, sub_mulVec, smul_mulVec,
         one_mulVec, hu, ← sub_smul, Complex.ofReal_sub]
     have h4 := l2_opNorm_mulVec ((H - (e : ℂ) • 1) * P) (WithLp.toLp 2 (P *ᵥ v))
-    rw [WithLp.ofLp_toLp, h3, map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs] at h4
+    rw [WithLp.ofLp_toLp, h3, WithLp.toLp_smul, norm_smul, Complex.norm_real,
+      Real.norm_eq_abs] at h4
     exact (le_of_mul_le_mul_right h4 (norm_pos_iff.mpr (by simpa using h0))).trans h1
   have hfar (h0 : v - P *ᵥ v ≠ 0) : e + δ ≤ t := by
     set w := v - P *ᵥ v with hw
