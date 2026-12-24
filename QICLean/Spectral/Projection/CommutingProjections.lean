@@ -7,6 +7,7 @@ module
 
 public import QICLean.Spectral.Projection.KernelCompletion
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # The gap of a sum of commuting projections
@@ -35,16 +36,16 @@ namespace Matrix
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 omit [DecidableEq n] in
-/-- A sum `H` of pairwise commuting orthogonal projections satisfies `H ≤ H²`. -/
+/-- A sum `H` of pairwise commuting positive semidefinite matrices `hᵢ` with `hᵢ ≤ hᵢ²` satisfies
+`H ≤ H²`. -/
 theorem sum_le_sum_mul_sum_of_commute {ι : Type*} (s : Finset ι) {h : ι → Matrix n n ℂ}
-    (hp : ∀ i ∈ s, IsStarProjection (h i))
+    (hp : ∀ i ∈ s, (h i).PosSemidef) (hg : ∀ i ∈ s, h i ≤ h i * h i)
     (hc : ∀ i ∈ s, ∀ j ∈ s, Commute (h i) (h j)) :
     ∑ i ∈ s, h i ≤ (∑ i ∈ s, h i) * ∑ i ∈ s, h i := by
   rw [Finset.sum_mul_sum]
   refine Finset.sum_le_sum fun i hi ↦ ?_
-  calc h i = h i * h i := (hp i hi).isIdempotentElem.eq.symm
-    _ ≤ ∑ j ∈ s, h i * h j := Finset.single_le_sum (f := fun j ↦ h i * h j)
-      (fun j hj ↦ ((hp i hi).mul (hp j hj) (hc i hi j hj)).nonneg) hi
+  exact (hg i hi).trans (Finset.single_le_sum (f := fun j ↦ h i * h j)
+    (fun j hj ↦ ((hp i hi).mul_of_commute (hp j hj) (hc i hi j hj)).nonneg) hi)
 
 /-- A positive semidefinite matrix with `H ≤ H²` has no eigenvalue strictly between zero and one:
 `1 - Π_{ker H} ≤ H`. Bravyi, Hastings and Michalakis, arXiv:1001.0344, Section `subs:ffc`, state the
@@ -69,13 +70,15 @@ theorem one_sub_kernelProjection_le_of_le_mul_self {H : Matrix n n ℂ} (hH : H.
     simp only [Pi.one_apply, ht0, ite_false, sub_zero]
     nlinarith [h1 t ht]
 
-/-- **A sum of commuting projections has gap one**: `1 - Π_{ker H} ≤ H` for `H = ∑ᵢ hᵢ`. -/
+/-- **A sum of commuting terms of gap one has gap one**: `1 - Π_{ker H} ≤ H` for `H = ∑ᵢ hᵢ` if the
+`hᵢ` are pairwise commuting positive semidefinite matrices with `hᵢ ≤ hᵢ²`, for instance
+projections. -/
 theorem one_sub_kernelProjection_sum_le {ι : Type*} (s : Finset ι) {h : ι → Matrix n n ℂ}
-    (hp : ∀ i ∈ s, IsStarProjection (h i))
+    (hp : ∀ i ∈ s, (h i).PosSemidef) (hg : ∀ i ∈ s, h i ≤ h i * h i)
     (hc : ∀ i ∈ s, ∀ j ∈ s, Commute (h i) (h j)) :
     1 - kernelProjection (∑ i ∈ s, h i) ≤ ∑ i ∈ s, h i :=
   one_sub_kernelProjection_le_of_le_mul_self
     (nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i hi ↦ (hp i hi).nonneg))
-    (sum_le_sum_mul_sum_of_commute s hp hc)
+    (sum_le_sum_mul_sum_of_commute s hp hg hc)
 
 end Matrix
