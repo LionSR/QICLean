@@ -18,6 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import QICLean.Analysis.Exponential.DuhamelDerivative
 
 /-!
 # Duhamel identities for unitary matrix exponential paths
@@ -184,56 +185,18 @@ theorem cfc_eq_tsum_hermitianUnitaryPath {A : Matrix n n ℂ} (hA : A.IsHermitia
 
 /-! ### First and second Duhamel identities -/
 
-private theorem hasDerivAt_hermitianUnitaryPath_scale (H : Matrix n n ℂ) (ξ s : ℝ) :
-    HasDerivAt (fun u : ℝ ↦ hermitianUnitaryPath H (u * ξ))
-      (hermitianUnitaryPath H (s * ξ) * (ξ • (Complex.I • H))) s := by
-  have h1 : HasDerivAt (fun u : ℝ ↦ u * ξ) ξ s := by simpa using (hasDerivAt_id s).mul_const ξ
-  have h2 := (hasDerivAt_exp_smul_const (𝕂 := ℝ) (Complex.I • H) (s * ξ)).scomp s h1
-  refine h2.congr_deriv ?_
-  simp only [hermitianUnitaryPath, Matrix.mul_smul]
-
-private theorem hasDerivAt_hermitianUnitaryPath_one_sub_scale (H : Matrix n n ℂ) (ξ s : ℝ) :
-    HasDerivAt (fun u : ℝ ↦ hermitianUnitaryPath H ((1 - u) * ξ))
-      (-(ξ • (Complex.I • H)) * hermitianUnitaryPath H ((1 - s) * ξ)) s := by
-  have h1 : HasDerivAt (fun u : ℝ ↦ (1 - u) * ξ) (-ξ) s := by
-    simpa using ((hasDerivAt_id s).const_sub 1).mul_const ξ
-  have h2 := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (Complex.I • H) ((1 - s) * ξ)).scomp s h1
-  refine h2.congr_deriv ?_
-  simp only [hermitianUnitaryPath, neg_smul, Matrix.neg_mul, Matrix.smul_mul]
-
 /-- First-order Duhamel formula for `hermitianUnitaryPath`. -/
 theorem duhamel_first (A B : Matrix n n ℂ) (ξ : ℝ) :
     hermitianUnitaryPath B ξ - hermitianUnitaryPath A ξ =
       (Complex.I * ξ) • ∫ s in (0 : ℝ)..1,
         hermitianUnitaryPath B (s * ξ) * (B - A) * hermitianUnitaryPath A ((1 - s) * ξ) := by
-  let g : ℝ → Matrix n n ℂ := fun s ↦
-    hermitianUnitaryPath B (s * ξ) * hermitianUnitaryPath A ((1 - s) * ξ)
-  have hderiv : ∀ s ∈ uIcc (0 : ℝ) 1,
-      HasDerivAt g ((Complex.I * ξ) •
-        (hermitianUnitaryPath B (s * ξ) * (B - A) * hermitianUnitaryPath A ((1 - s) * ξ))) s := by
-    intro s _
-    have hd := (hasDerivAt_hermitianUnitaryPath_scale B ξ s).mul
-      (hasDerivAt_hermitianUnitaryPath_one_sub_scale A ξ s)
-    refine hd.congr_deriv ?_
-    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc,
-      Matrix.neg_mul, Matrix.mul_neg, ← Complex.coe_smul, smul_smul, mul_comm (ξ : ℂ) Complex.I]
-    rw [smul_sub]; abel
-  have hint : IntervalIntegrable (fun s : ℝ ↦ (Complex.I * ξ) •
-      (hermitianUnitaryPath B (s * ξ) * (B - A) * hermitianUnitaryPath A ((1 - s) * ξ)))
-      volume 0 1 := by
-    refine Continuous.intervalIntegrable ?_ 0 1
-    have hB : Continuous (fun s : ℝ ↦ hermitianUnitaryPath B (s * ξ)) :=
-      (continuous_hermitianUnitaryPath B).comp (continuous_id.mul continuous_const)
-    have hA : Continuous (fun s : ℝ ↦ hermitianUnitaryPath A ((1 - s) * ξ)) :=
-      (continuous_hermitianUnitaryPath A).comp
-        ((continuous_const.sub continuous_id).mul continuous_const)
-    exact ((hB.mul continuous_const).mul hA).const_smul (Complex.I * (ξ : ℂ))
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
-  rw [intervalIntegral.integral_smul] at hftc
-  have hg1 : g 1 = hermitianUnitaryPath B ξ := by simp [g]
-  have hg0 : g 0 = hermitianUnitaryPath A ξ := by simp [g]
-  rw [hg1, hg0] at hftc
-  exact hftc.symm
+  rw [hermitianUnitaryPath, hermitianUnitaryPath, exp_sub_exp_eq_integral,
+    ← intervalIntegral.integral_smul]
+  refine intervalIntegral.integral_congr fun s _ ↦ ?_
+  simp only [hermitianUnitaryPath, smul_smul, ← smul_sub, Matrix.mul_smul, Matrix.smul_mul,
+    ← Complex.coe_smul, mul_comm s ξ, mul_comm (1 - s) ξ]
+  push_cast
+  ring_nf
 
 /-- First-order Duhamel formula along an affine perturbation `A + t H`. -/
 theorem duhamel_first_add_smul (A H : Matrix n n ℂ) (t ξ : ℝ) :
@@ -252,45 +215,25 @@ theorem hasDerivAt_hermitianUnitaryPath_add_smul (A H : Matrix n n ℂ) (ξ t₀
       ((Complex.I * ξ) • ∫ s in (0 : ℝ)..1,
         hermitianUnitaryPath (A + (t₀ : ℂ) • H) (s * ξ) * H *
           hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - s) * ξ)) t₀ := by
-  rw [hasDerivAt_iff_tendsto_slope]
-  have hrew : ∀ t ≠ t₀,
-      slope (fun u : ℝ ↦ hermitianUnitaryPath (A + (u : ℂ) • H) ξ) t₀ t =
-        (Complex.I * ξ) • ∫ s in (0 : ℝ)..1,
-          hermitianUnitaryPath (A + (t : ℂ) • H) (s * ξ) * H *
-            hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - s) * ξ) := by
-    intro t ht
-    rw [slope_def_module]
-    have hsplit : A + (t : ℂ) • H = (A + (t₀ : ℂ) • H) + ((t - t₀ : ℝ) : ℂ) • H := by
-      push_cast; rw [sub_smul]; abel
-    rw [hsplit, duhamel_first_add_smul (A + (t₀ : ℂ) • H) H (t - t₀) ξ, ← hsplit]
-    have hne : ((t : ℂ) - (t₀ : ℂ)) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast ht)
-    rw [← Complex.coe_smul, smul_smul]
-    congr 1; push_cast; field_simp [hne]
-  have hlim : Tendsto (fun t : ℝ ↦ (Complex.I * ξ) • ∫ s in (0 : ℝ)..1,
-      hermitianUnitaryPath (A + (t : ℂ) • H) (s * ξ) * H *
-        hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - s) * ξ))
-      (𝓝[≠] t₀)
-      (𝓝 ((Complex.I * ξ) • ∫ s in (0 : ℝ)..1,
+  have hfun : (fun t : ℝ ↦ hermitianUnitaryPath (A + (t : ℂ) • H) ξ) =
+      fun t : ℝ ↦ exp (ξ • (Complex.I • A) + t • (ξ • (Complex.I • H))) := by
+    funext t
+    simp only [hermitianUnitaryPath, ← Complex.coe_smul, smul_smul, smul_add]
+    ring_nf
+  have hint : ((Complex.I * ξ) • ∫ s in (0 : ℝ)..1,
         hermitianUnitaryPath (A + (t₀ : ℂ) • H) (s * ξ) * H *
-          hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - s) * ξ))) := by
-    refine Tendsto.const_smul ?_ (Complex.I * ξ)
-    let _ : NormedAlgebra ℚ (Matrix n n ℂ) := NormedAlgebra.restrictScalars ℚ ℝ (Matrix n n ℂ)
-    have hcont : Continuous (Function.uncurry fun t s : ℝ ↦
-        hermitianUnitaryPath (A + (t : ℂ) • H) (s * ξ) * H *
-          hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - s) * ξ)) := by
-      change Continuous (fun p : ℝ × ℝ ↦
-        hermitianUnitaryPath (A + (p.1 : ℂ) • H) (p.2 * ξ) * H *
-          hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - p.2) * ξ))
-      have h1 : Continuous (fun p : ℝ × ℝ ↦
-          hermitianUnitaryPath (A + (p.1 : ℂ) • H) (p.2 * ξ)) :=
-        (NormedSpace.exp_continuous (𝔸 := Matrix n n ℂ)).comp (by fun_prop)
-      have h2 : Continuous (fun p : ℝ × ℝ ↦
-          hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - p.2) * ξ)) :=
-        (continuous_hermitianUnitaryPath _).comp (by fun_prop)
-      exact (h1.mul continuous_const).mul h2
-    exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hcont 0 1).tendsto
-      t₀ |>.mono_left nhdsWithin_le_nhds
-  exact hlim.congr' (by filter_upwards [self_mem_nhdsWithin] with t ht; exact (hrew t ht).symm)
+          hermitianUnitaryPath (A + (t₀ : ℂ) • H) ((1 - s) * ξ)) =
+      ∫ s in (0 : ℝ)..1, exp (s • (ξ • (Complex.I • A) + t₀ • (ξ • (Complex.I • H)))) *
+        (ξ • (Complex.I • H)) *
+          exp ((1 - s) • (ξ • (Complex.I • A) + t₀ • (ξ • (Complex.I • H)))) := by
+    rw [← intervalIntegral.integral_smul]
+    refine intervalIntegral.integral_congr fun s _ ↦ ?_
+    simp only [hermitianUnitaryPath, ← Complex.coe_smul, smul_smul, smul_add, Matrix.mul_smul,
+      Matrix.smul_mul]
+    push_cast
+    ring_nf
+  rw [hfun, hint]
+  exact hasDerivAt_exp_add_smul _ _ t₀
 
 /-- Operator-norm bound for the first Duhamel derivative integral. -/
 theorem norm_duhamel_deriv_le {A H : Matrix n n ℂ} (hA : A.IsHermitian) (ξ : ℝ) :
