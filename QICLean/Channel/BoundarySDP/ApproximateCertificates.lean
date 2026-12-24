@@ -246,10 +246,8 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_fixed_data_a
     IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z K X η
       (E + (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK)
       κ ε εb (δ + (Fintype.card (s × b) : ℝ) ^ 2 * θX) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
+  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε :=
+    (approxSDPDensityEntryBound_pos (Fintype.card_fin n ▸ Fintype.card_pos) h.hε).le
   have hentry := h.entry_norm_bounds |>.1
   have hobjective : |(A * K).trace.re - (A * QK).trace.re| ≤
       (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
@@ -339,10 +337,8 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_coordinate_a
       (δ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ *
           approxSDPDensityEntryBound n κ ε * (2 + θ))) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
+  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε :=
+    (approxSDPDensityEntryBound_pos (Fintype.card_fin n ▸ Fintype.card_pos) h.hε).le
   have hentry := h.entry_norm_bounds |>.1
   refine { h with hresidual := ?_ }
   simpa only [one_mul, mul_one] using
@@ -370,10 +366,8 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to_coordinate_a
       (δ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ *
           approxSDPDensityEntryBound n κ ε * (2 + θ))) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
+  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε :=
+    (approxSDPDensityEntryBound_pos (Fintype.card_fin n ▸ Fintype.card_pos) h.hε).le
   have hentry := h.entry_norm_bounds |>.1
   refine { h with hresidual := ?_ }
   simpa only [one_mul, mul_one] using
