@@ -20,8 +20,9 @@ public import Mathlib.Topology.Algebra.Order.Floor
 
 * `LinearEvolution.exists_solution` — a linear equation `x' = T(t) x` with continuous bounded
   coefficients on `[0, b]` has a solution on all of `[0, b]`.
-* `LinearEvolution.norm_le_of_forced` — if `x' = -i h(t) x + r(t)` with `h(t)` self-adjoint and
-  `‖r‖ ≤ B`, then `‖x(t)‖ ≤ ‖x(0)‖ + B t`.
+* `LinearEvolution.norm_le_of_forced_deriv` — if `x' = -i h(t) x + r(t)` with `h(t)` self-adjoint
+  and `‖r‖ ≤ F'`, then `‖x(t)‖ ≤ ‖x(0)‖ + F(t) - F(0)`; `LinearEvolution.norm_le_of_forced` is the
+  case of a constant bound.
 * `LinearEvolution.norm_eq_of_selfAdjoint`, `LinearEvolution.eq_of_selfAdjoint` — conservation of
   the norm and uniqueness for `x' = -i h(t) x`.
 * `LinearEvolution.exists_propagator` — the propagator of `x' = -i h(t) x` is an isometry.
@@ -115,12 +116,15 @@ section Norm
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- Growth of the norm under a self-adjoint generator and a bounded force. -/
-theorem norm_le_of_forced {b B : ℝ} {h : ℝ → E →L[ℂ] E}
+/-- The norm grows at most by the integral of the forcing term: `F` is an antiderivative of a bound
+`B` of `‖r‖`. -/
+theorem norm_le_of_forced_deriv {b : ℝ} {B F : ℝ → ℝ} {h : ℝ → E →L[ℂ] E}
     (hh : ∀ t ∈ Icc 0 b, (h t : E →ₗ[ℂ] E).IsSymmetric) {x r : ℝ → E}
     (hx : ∀ t ∈ Icc 0 b, HasDerivWithinAt x (-Complex.I • h t (x t) + r t) (Icc 0 b) t)
-    (hr : ∀ t ∈ Icc 0 b, ‖r t‖ ≤ B) {t : ℝ} (ht : t ∈ Icc 0 b) : ‖x t‖ ≤ ‖x 0‖ + B * t := by
-  have key : ∀ δ : ℝ, 0 < δ → ‖x t‖ ≤ ‖x 0‖ + δ + B * t := by
+    (hF : ∀ t ∈ Icc 0 b, HasDerivWithinAt F (B t) (Icc 0 b) t)
+    (hr : ∀ t ∈ Icc 0 b, ‖r t‖ ≤ B t) {t : ℝ} (ht : t ∈ Icc 0 b) :
+    ‖x t‖ ≤ ‖x 0‖ + (F t - F 0) := by
+  have key : ∀ δ : ℝ, 0 < δ → ‖x t‖ ≤ ‖x 0‖ + δ + (F t - F 0) := by
     intro δ hδ
     let f : ℝ → ℝ := fun s ↦ Real.sqrt (‖x s‖ ^ 2 + δ ^ 2)
     have hpos (s : ℝ) : 0 < ‖x s‖ ^ 2 + δ ^ 2 := by positivity
@@ -150,33 +154,44 @@ theorem norm_le_of_forced {b B : ℝ} {h : ℝ → E →L[ℂ] E}
         rw [inner_self_eq_norm_sq_to_K]; norm_cast
       simp only [h2] at h1
       exact (h1.add_const (δ ^ 2)).sqrt (hpos s).ne'
-    have hbound : ∀ s ∈ Icc 0 b, (2 * (inner ℂ (x s) (r s)).re) / (2 * f s) ≤ B := by
+    have hbound : ∀ s ∈ Icc 0 b, (2 * (inner ℂ (x s) (r s)).re) / (2 * f s) ≤ B s := by
       intro s hs
       have hfpos : 0 < f s := Real.sqrt_pos.mpr (hpos s)
       rw [div_le_iff₀ (by positivity)]
       have h1 : (inner ℂ (x s) (r s) : ℂ).re ≤ ‖x s‖ * ‖r s‖ :=
         (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
       have h2 : ‖x s‖ ≤ f s := Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg δ])
-      have h3 : ‖x s‖ * ‖r s‖ ≤ f s * B := by gcongr; exact hr s hs
+      have h3 : ‖x s‖ * ‖r s‖ ≤ f s * B s := by gcongr; exact hr s hs
       linarith
     have hmono := Convex.image_sub_le_mul_sub_of_deriv_le (convex_Icc 0 b)
-      (fun s hs ↦ (hf s hs).continuousWithinAt)
+      (fun s hs ↦ ((hf s hs).sub (hF s hs)).continuousWithinAt)
       (fun s hs ↦ by
         rw [interior_Icc] at hs ⊢
-        exact ((hf s (Ioo_subset_Icc_self hs)).mono Ioo_subset_Icc_self).differentiableWithinAt)
-      (C := B) (fun s hs ↦ by
+        exact (((hf s (Ioo_subset_Icc_self hs)).sub (hF s (Ioo_subset_Icc_self hs))).mono
+          Ioo_subset_Icc_self).differentiableWithinAt)
+      (C := 0) (fun s hs ↦ by
         rw [interior_Icc] at hs
-        rw [((hf s (Ioo_subset_Icc_self hs)).hasDerivAt (Icc_mem_nhds hs.1 hs.2)).deriv]
-        exact hbound s (Ioo_subset_Icc_self hs))
+        have hs' := Ioo_subset_Icc_self hs
+        rw [(((hf s hs').sub (hF s hs')).hasDerivAt (Icc_mem_nhds hs.1 hs.2)).deriv]
+        exact sub_nonpos.mpr (hbound s hs'))
       0 ⟨le_rfl, ht.1.trans ht.2⟩ t ht ht.1
     have h0 : f 0 ≤ ‖x 0‖ + δ := by
       refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
       nlinarith [norm_nonneg (x 0), mul_nonneg (norm_nonneg (x 0)) hδ.le]
     have h1 : ‖x t‖ ≤ f t := Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg δ])
-    simp only [sub_zero] at hmono
+    simp only [sub_zero, zero_mul, Pi.sub_apply] at hmono
     linarith
   refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
   linarith [key δ hδ]
+
+/-- The norm grows at most linearly under a bounded forcing term. -/
+theorem norm_le_of_forced {b B : ℝ} {h : ℝ → E →L[ℂ] E}
+    (hh : ∀ t ∈ Icc 0 b, (h t : E →ₗ[ℂ] E).IsSymmetric) {x r : ℝ → E}
+    (hx : ∀ t ∈ Icc 0 b, HasDerivWithinAt x (-Complex.I • h t (x t) + r t) (Icc 0 b) t)
+    (hr : ∀ t ∈ Icc 0 b, ‖r t‖ ≤ B) {t : ℝ} (ht : t ∈ Icc 0 b) : ‖x t‖ ≤ ‖x 0‖ + B * t := by
+  have := norm_le_of_forced_deriv hh hx (F := fun t ↦ B * t) (B := fun _ ↦ B)
+    (fun s _ ↦ by simpa using ((hasDerivAt_id s).const_mul B).hasDerivWithinAt) hr ht
+  simpa using this
 
 /-- The norm is conserved by a self-adjoint generator. -/
 theorem norm_eq_of_selfAdjoint {b : ℝ} {h : ℝ → E →L[ℂ] E}

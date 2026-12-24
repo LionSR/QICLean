@@ -9,7 +9,10 @@ derivatives of $G$ vanish at both ends and $G$ is of Gevrey class. It also
 proves that a local change of a frustration-free Hamiltonian may be carried out
 with the terms near the change only, and that the errors of a sequence of such
 evolutions add up. The source is the Supplemental Material of
-\cite{Ge2016Rapid}; the argument there follows Nenciu and Hagedorn--Joye.
+\cite{Ge2016Rapid}; the argument there follows Nenciu and Hagedorn--Joye. For a
+path with two derivatives only, the chapter proves the bound of Jansen, Ruskai
+and Seiler~\cite{Jansen2007Bounds}, whose error is of order $1/\tau$ with explicit
+powers of the gap.
 
 \section{Paths of Gevrey class}
 \label{sec:adiabatic_gevrey}
@@ -200,6 +203,155 @@ $K,c$ if $\|G^{(k)}(s)\|\le Kc^kw_\alpha(k)$ for $k\ge1$.
     Write $Rx=av_0+y$ with $y\perp v_0$. Then $x-aw$ is mapped to $y$, so
     $\|y\|\ge\|x-aw\|\ge\|x\|$, and
     $\langle Rx,H_0Rx\rangle=\langle y,H_0y\rangle\ge\delta\|y\|^2$.
+\end{proof}
+
+\section{Quadratic bounds in the gap}
+\label{sec:adiabatic_gap_bound}
+
+The theorem which~\cite{Ge2016Rapid} compares with, and uses for a runtime
+polynomial in the number of sites, is due to Jansen, Ruskai and
+Seiler~\cite{Jansen2007Bounds}. It needs two derivatives only, and allows a band
+of several eigenvalues. Let $H(s)$, $0\le s\le1$, be a twice continuously
+differentiable path of bounded self-adjoint operators on a Hilbert space, and let
+$a<b$ be continuous functions such that $a(s)$ and $b(s)$ stay at a positive
+distance from the spectrum of $H(s)$. Suppose that $[a(s),b(s)]$ contains $m(s)$
+points of the spectrum, at distance at least $g(s)>0$ from the rest. Let $P(s)$ be
+the spectral projection of $[a(s),b(s)]$ and $Q=1-P$. Let $U'=-i\tau HU$, $U(0)=1$,
+with $\tau>0$, and $P_\tau(s)=U(s)P(0)U(s)^*$.
+
+\begin{lemma}[Commutator equations across the gap]
+    \label{lem:adiabatic_band_commutator}
+    \lean{Adiabatic.IsBand.norm_le_of_commutator,
+        Adiabatic.IsBand.blockSolve_spec, Adiabatic.IsBand.norm_blockSolve_le}
+    \leanok
+    Let $h$ be a self-adjoint element of a $C^*$-algebra with a band of $m$ points
+    of the spectrum, separated by $g$ from the rest, and let $p$ be its spectral
+    projection. For every $x$ there is $z=(1-p)zp$ with $hz-zh=(1-p)xp$, and every
+    such $z$ satisfies
+    \begin{align}
+        \|z\|\le\frac{\sqrt m}g\|(1-p)xp\|.
+        \label{eq:adiabatic_band_commutator}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $p_j$ be the spectral projection of the $j$-th point $\lambda_j$ of the
+    band. Then $zp_j=r_j(1-p)xp_j$, where $r_j$ is the inverse of $h-\lambda_j$ on
+    the range of $1-p$ and $\|r_j\|\le1/g$. The $C^*$-identity and the
+    orthogonality of the $p_j$ give
+    $\|z\|^2=\|\sum_jzp_jz^*\|\le mg^{-2}\|(1-p)xp\|^2$.
+\end{proof}
+
+\begin{lemma}[Derivatives of the spectral projection]
+    \label{lem:adiabatic_band_derivative}
+    \lean{Adiabatic.BandPath.contDiffOn_proj₁,
+        Adiabatic.BandPath.norm_proj₁_le,
+        Adiabatic.BandPath.norm_block_proj₂_le,
+        Adiabatic.BandPath.contDiffOn_potential,
+        Adiabatic.BandPath.norm_potential_le,
+        Adiabatic.BandPath.norm_block_potential₁_le}
+    \leanok
+    The projection $P$ is twice continuously differentiable, and
+    \begin{align}
+        \|P'\|\le\frac{\sqrt m}g\|H'\|,\qquad
+        \|QP''P\|\le\frac{\sqrt m}g\|H''\|+\frac{4m}{g^2}\|H'\|^2.
+        \label{eq:adiabatic_band_derivative}
+    \end{align}
+    The solution $Z=QZP$ of $HZ-ZH=QP'P$ is continuously differentiable, and
+    \begin{align}
+        \|Z\|\le\frac{\sqrt m}g\|P'\|,\qquad
+        \|QZ'P\|\le\frac{\sqrt m}g\|QP''P\|+\frac{2m}{g^2}\|H'\|\|P'\|.
+        \label{eq:adiabatic_band_potential}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:adiabatic_band_commutator}
+    The projection is continuous, because near each point it is one fixed
+    continuous function of $H$. For $s$ and $t$ close,
+    $H(t)Y-YH(s)=Q(t)(H(t)-H(s))P(s)$ for $Y=Q(t)P(s)$, and the inverse of this
+    equation is continuous in $s$ and $t$. This gives the derivative of $P$ as
+    $-(W+W^*)$ with $W=QWP$ and $HW-WH=QH'P$. The right side is continuously
+    differentiable once $P$ is. The bounds follow
+    from~(\ref{eq:adiabatic_band_commutator}), applied to the derivatives of
+    $HP=PH$ and of $HZ-ZH=QP'P$.
+\end{proof}
+
+\begin{theorem}[Adiabatic theorem of Jansen, Ruskai and Seiler]
+    \label{thm:adiabatic_gap_bound}
+    \lean{Adiabatic.BandPath.norm_evolved_proj_sub_le,
+        Adiabatic.BandPath.norm_evolved_proj_sub_le',
+        Adiabatic.BandPath.bound_le,
+        Adiabatic.BandPath.transition_le,
+        Adiabatic.BandPath.exists_propagator}
+    \leanok
+    Put $f|_{0,s}=f(0)+f(s)$. For $0\le s\le1$,
+    \begin{align}
+        \|P_\tau(s)-P(s)\|&\le A(s),\qquad
+        |\langle U(s)\psi,Q(s)U(s)\psi\rangle|\le A(s)^2
+        \label{eq:adiabatic_gap_bound}
+    \end{align}
+    for every unit vector $\psi$ in the range of $P(0)$, where
+    \begin{align}
+        A(s)&=\frac1\tau\frac{\sqrt m\|P'\|}g\Big|_{0,s}
+            +\frac1\tau\int_0^s\Big(\sqrt m\frac{\|QP''P\|+\|P'\|^2}g
+            +2m\frac{\|H'\|\|P'\|}{g^2}\Big)\notag\\
+        &\le\frac1\tau\frac{m\|H'\|}{g^2}\Big|_{0,s}
+            +\frac1\tau\int_0^s\Big(\frac{m\|H''\|}{g^2}
+            +7m\sqrt m\frac{\|H'\|^2}{g^3}\Big),
+        \label{eq:adiabatic_gap_bound_value}
+    \end{align}
+    whenever the integrands are integrable. This is Theorem~3
+    of~\cite{Jansen2007Bounds}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:adiabatic_band_derivative}
+    Let $\psi$ solve $\psi'=-i\tau H\psi$ with $\psi(0)$ in the range of $P(0)$, and
+    put $x=Q\psi+(i\tau)^{-1}Z\psi$. The equation for $Z$ cancels the term
+    $QP'P\psi$ in the derivative, and
+    \begin{align}
+        x'=\big(-i\tau H+[P',P]\big)x+\frac1{i\tau}\big(QZ'P+ZP'Q\big)\psi.
+        \label{eq:adiabatic_gap_bound_equation}
+    \end{align}
+    The generator in brackets is anti-Hermitian, so $\|x\|$ grows by at most the
+    integral of the last term, and
+    \begin{align}
+        \|Q(s)\psi(s)\|\le\frac1\tau\Big(\|Z\|\Big|_{0,s}
+            +\int_0^s\big(\|QZ'P\|+\|Z\|\|P'\|\big)\Big)\|\psi(0)\|.
+        \notag
+    \end{align}
+    This bounds $QP_\tau$, and the same argument with $P$ and $Q$ exchanged and
+    $Z$ replaced by $Z^*$ bounds $PU(s)Q(0)U(s)^*$. The norm of the difference of
+    two projections is the larger of the two. Now
+    insert~(\ref{eq:adiabatic_band_potential})
+    and~(\ref{eq:adiabatic_band_derivative}). For the transition probability use
+    $QU(s)\psi=(P_\tau-P)U(s)\psi$.
+\end{proof}
+
+\begin{corollary}[Order of the error and sufficient runtime]
+    \label{cor:adiabatic_gap_bound_constant}
+    \lean{Adiabatic.BandPath.exists_norm_evolved_proj_sub_le,
+        Adiabatic.BandPath.norm_evolved_proj_sub_le_of_gap}
+    \leanok
+    There is a constant $C$, which does not depend on $\tau$ and $s$, with
+    $\|P_\tau(s)-P(s)\|\le C/\tau$; for bounded operators this is Theorem~1
+    of~\cite{Jansen2007Bounds}. If $m(s)\le m$, $g(s)\ge\Delta>0$, $\|H'\|\le B_1$ and
+    $\|H''\|\le B_2$, then one may take
+    \begin{align}
+        C=\frac{2mB_1+mB_2}{\Delta^2}+\frac{7m\sqrt mB_1^2}{\Delta^3}.
+        \label{eq:adiabatic_gap_bound_constant}
+    \end{align}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:adiabatic_gap_bound}
+    The functions $\|Z\|$, $\|QZ'P\|$ and $\|P'\|$ are continuous on $[0,1]$, hence
+    bounded. The second claim is~(\ref{eq:adiabatic_gap_bound_value}).
 \end{proof}
 
 \section{Local changes and sequences of evolutions}
