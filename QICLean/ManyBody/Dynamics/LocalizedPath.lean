@@ -12,8 +12,8 @@ public import QICLean.Analysis.Exponential.MatrixFilter
 /-!
 # Localizing a local change of a frustration-free Hamiltonian
 
-Let `G̃(s) = ∑ᵢ gᵢ(s)`, `s ∈ [0, 1]`, be a path of Hamiltonians of local terms that changes only on a
-region `Y`, and let `φ₀` be annihilated by every term at `s = 0`. Replace `G̃` by the sum `G` of
+Let `G̃(s) = ∑ᵢ gᵢ(s)`, `s ∈ [0, 1]`, be a path of Hamiltonians of local terms that changes only
+on a region `Y`, and let `φ₀` be annihilated by every term at `s = 0`. Replace `G̃` by the sum `G` of
 the terms in a set `M` containing all changing terms. If the omitted terms are at graph distance
 at least `n` from `Y`, then the solutions of `ψ' = -i τ G̃ ψ` and `ψ' = -i τ G ψ` starting at `φ₀`
 differ by at most a multiple of `τ² e^{vτ - μn}`.
@@ -212,7 +212,8 @@ theorem norm_localized_path_sub_le {κ : Type*} [Fintype κ] [DecidableEq κ] {T
     (x := fun s ↦ ψ₁ s - ψ₂ s)
     (r := fun s ↦ -Complex.I • (τ : ℂ) •
       ∑ k ∈ Mᶜ, toEuclideanCLM (𝕜 := ℂ) ((Φ 0).term k) (ψ₂ s))
-    (B := τ * ∑ k ∈ Mᶜ, τ * (4 * vR * ‖(Φ 0).term k‖ * f * Real.exp (v * τ - μ * n)) * ‖ψ₂ 0‖)
+    (B := τ * ∑ k ∈ Mᶜ,
+      τ * (4 * vR * ‖(Φ 0).term k‖ * f * Real.exp (v * τ - μ * n)) * ‖ψ₂ 0‖)
     (fun s hs ↦ hsym ?_) (fun s hs ↦ ?_) (fun s hs ↦ ?_) (t := 1) ⟨zero_le_one, le_rfl⟩
   · rw [h₀, sub_self, norm_zero, zero_add, mul_one] at hcmp
     refine hcmp.trans (le_of_eq ?_)

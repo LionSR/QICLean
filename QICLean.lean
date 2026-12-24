@@ -305,8 +305,10 @@ public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.Analysis.Gevrey.InterpolatedInverse
 public import QICLean.Analysis.Gevrey.Jet
 public import QICLean.Analysis.Gevrey.ReducedResolvent
+public import QICLean.Analysis.Gevrey.Reparametrization
 public import QICLean.Analysis.Isometry.CoisometricCompression
 public import QICLean.Analysis.Isometry.CompressedPartialSwap
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
@@ -2034,8 +2036,10 @@ public import QICLean.Representation.YoungSubgroup.GroupedCopies
 public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
 public import QICLean.Representation.ZMod2Representation
 public import QICLean.Spectral.Adiabatic.Coefficients
+public import QICLean.Spectral.Adiabatic.CongruenceGap
 public import QICLean.Spectral.Adiabatic.Expansion
 public import QICLean.Spectral.Adiabatic.Gevrey
+public import QICLean.Spectral.Adiabatic.Sequential
 public import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 public import QICLean.Spectral.Eigenvalue.CompactSVD
 public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
