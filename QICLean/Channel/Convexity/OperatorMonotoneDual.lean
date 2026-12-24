@@ -135,32 +135,6 @@ private theorem le_add_right_matrix {n : Type*}
   rw [Matrix.le_iff] at hAB ⊢
   simpa [add_sub_add_right_eq_sub] using hAB
 
-/-- Every operator-monotone function on `I` is scalar monotone on `I`. -/
-theorem IsOperatorMonotoneOn.monotoneOn {I : Set ℝ} {f : ℝ → ℝ}
-    (hf : IsOperatorMonotoneOn I f) : MonotoneOn f I := by
-  intro x hx y hy hxy
-  let A : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (x : ℂ))
-  let B : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (y : ℂ))
-  have hA : A.IsHermitian := isHermitian_diagonal_ofReal _
-  have hB : B.IsHermitian := isHermitian_diagonal_ofReal _
-  have hspA : spectrum ℝ A ⊆ I := by
-    rw [spectrum_real_diagonal_ofReal]; rintro _ ⟨_, rfl⟩; exact hx
-  have hspB : spectrum ℝ B ⊆ I := by
-    rw [spectrum_real_diagonal_ofReal]; rintro _ ⟨_, rfl⟩; exact hy
-  have hAB : A ≤ B := by
-    rw [Matrix.le_iff]
-    have : B - A = diagonal (fun _ ↦ ((y - x : ℝ) : ℂ)) := by
-      ext i j; fin_cases i; fin_cases j; simp [A, B]
-    rw [this]
-    exact PosSemidef.diagonal fun _ ↦
-      Complex.nonneg_iff.mpr ⟨by simp [sub_nonneg.mpr hxy], by simp⟩
-  have hle := (Matrix.posSemidef_iff_dotProduct_mulVec.mp
-    (Matrix.le_iff.mp (hf 1 A B hA hB hspA hspB hAB))).2 (fun _ ↦ 1)
-  have hre := (Complex.nonneg_iff.mp hle).1
-  rw [cfc_diagonal_real (fun _ : Fin 1 ↦ x) f, cfc_diagonal_real (fun _ : Fin 1 ↦ y) f] at hre
-  simp [dotProduct, Matrix.mulVec] at hre
-  linarith
-
 /-- Congruence of `IsOperatorMonotoneOn` for functions agreeing on `I`. -/
 theorem IsOperatorMonotoneOn.congr {I : Set ℝ} {f g : ℝ → ℝ}
     (hf : IsOperatorMonotoneOn I f) (hfg : Set.EqOn f g I) :

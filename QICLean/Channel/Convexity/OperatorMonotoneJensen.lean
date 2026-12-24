@@ -104,33 +104,32 @@ lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq 
     simpa only [nnNorm_star, mul_self_le_one_iff] using h_norm_sq
   exact (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
 
-private lemma scalar_monotoneOn_of_isOperatorMonotoneOn {f : ℝ → ℝ}
-    (hf : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f) :
-    MonotoneOn f (Set.Ici (0 : ℝ)) := by
-  intro a ha b hb hab
-  let A : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (a : ℂ))
-  let B : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (b : ℂ))
-  have hA : A.PosSemidef := PosSemidef.diagonal fun _ ↦ Complex.le_def.mpr ⟨ha, rfl⟩
-  have hB : B.PosSemidef := PosSemidef.diagonal fun _ ↦ Complex.le_def.mpr ⟨hb, rfl⟩
+/-- Every operator-monotone function on `I` is scalar monotone on `I`. -/
+theorem IsOperatorMonotoneOn.monotoneOn {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : IsOperatorMonotoneOn I f) : MonotoneOn f I := by
+  intro x hx y hy hxy
+  let A : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (x : ℂ))
+  let B : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (y : ℂ))
+  have hA : A.IsHermitian := isHermitian_diagonal_ofReal _
+  have hB : B.IsHermitian := isHermitian_diagonal_ofReal _
+  have hspA : spectrum ℝ A ⊆ I := by
+    rw [spectrum_real_diagonal_ofReal]; rintro _ ⟨_, rfl⟩; exact hx
+  have hspB : spectrum ℝ B ⊆ I := by
+    rw [spectrum_real_diagonal_ofReal]; rintro _ ⟨_, rfl⟩; exact hy
   have hAB : A ≤ B := by
     rw [Matrix.le_iff]
-    have hEq : B - A = diagonal (fun _ ↦ ((b - a : ℝ) : ℂ)) := by
+    have : B - A = diagonal (fun _ ↦ ((y - x : ℝ) : ℂ)) := by
       ext i j; fin_cases i; fin_cases j; simp [A, B]
-    rw [hEq]
-    exact PosSemidef.diagonal fun _ ↦ Complex.le_def.mpr ⟨sub_nonneg.mpr hab, rfl⟩
-  have h := hf 1 A B hA.isHermitian hB.isHermitian
-    ((spectrum_subset_Ici_zero_iff_posSemidef hA.isHermitian).mpr hA)
-    ((spectrum_subset_Ici_zero_iff_posSemidef hB.isHermitian).mpr hB) hAB
+    rw [this]
+    exact PosSemidef.diagonal fun _ ↦
+      Complex.nonneg_iff.mpr ⟨by simp [sub_nonneg.mpr hxy], by simp⟩
+  have hle := (Matrix.posSemidef_iff_dotProduct_mulVec.mp
+    (Matrix.le_iff.mp (hf 1 A B hA hB hspA hspB hAB))).2 (fun _ ↦ 1)
+  have hre := (Complex.nonneg_iff.mp hle).1
   rw [cfc_diagonal _ f ((Set.finite_range _).continuousOn f),
-    cfc_diagonal _ f ((Set.finite_range _).continuousOn f)] at h
-  have hq := (Matrix.le_iff.mp h).dotProduct_mulVec_nonneg (fun _ ↦ (1 : ℂ))
-  have hval : star (fun _ : Fin 1 ↦ (1 : ℂ)) ⬝ᵥ
-      ((diagonal (fun _ ↦ (f b : ℂ)) - diagonal (fun _ ↦ (f a : ℂ))) *ᵥ
-        fun _ ↦ (1 : ℂ)) =
-      ((f b - f a : ℝ) : ℂ) := by
-    simp [dotProduct, Matrix.mulVec]
-  rw [hval, Complex.le_def] at hq
-  simpa using hq.1
+    cfc_diagonal _ f ((Set.finite_range _).continuousOn f)] at hre
+  simp [dotProduct, Matrix.mulVec] at hre
+  linarith
 
 /-- Composition of the real continuous functional calculus with negation on a Hermitian matrix. -/
 theorem cfc_comp_neg_eq {n : Type*} [Fintype n] [DecidableEq n]
@@ -297,7 +296,7 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
 theorem IsOperatorMonotoneOn.concaveOn_Ioi {f : ℝ → ℝ}
     (hf : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f) :
     ConcaveOn ℝ (Set.Ioi (0 : ℝ)) f := by
-  have hmono_scalar := scalar_monotoneOn_of_isOperatorMonotoneOn hf
+  have hmono_scalar := hf.monotoneOn
   have hmid_eps : ∀ {x y : ℝ}, 0 ≤ x → 0 ≤ y →
       ∀ {t : ℝ}, t ∈ Set.Icc (0 : ℝ) 1 →
       ∀ {ε : ℝ}, 0 < ε → t * f x + (1 - t) * f y ≤ f (t * x + (1 - t) * y + ε) := by
@@ -650,7 +649,7 @@ theorem IsOperatorMonotoneOn.jensen_subunital {f : ℝ → ℝ}
     {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsPositiveMap T) (hSub : T 1 ≤ 1)
     {A : Matrix m m ℂ} (hA : A.PosSemidef) :
     T (cfc f A) ≤ cfc f (T A) := by
-  have hmono_scalar := scalar_monotoneOn_of_isOperatorMonotoneOn hf
+  have hmono_scalar := hf.monotoneOn
   let c0 : ℝ := sInf (f '' Set.Ioi (0 : ℝ))
   have hbdd : BddBelow (f '' Set.Ioi (0 : ℝ)) :=
     ⟨f 0, by
