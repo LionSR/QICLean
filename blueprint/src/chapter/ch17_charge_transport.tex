@@ -1,0 +1,621 @@
+\chapter{The index of charge transport}
+\label{ch:charge_transport}
+
+A unitary operator which conserves a charge with integer eigenvalues moves charge through the two
+boundaries of a region. In a state which the operator leaves invariant, the expectation of the
+charge moved through one of them is an integer, provided that the fluctuations of the charge in the
+state are local and that the correlations between the two boundaries are small. This chapter
+proves this theorem of Bachmann, Bols, De Roeck and
+Fraas~\cite{BachmannBolsDeRoeckFraas2020} with explicit errors. For a matrix $A$ and $t\in\R$,
+$e^{itA}$ is the exponential, and $\langle\cdot,\cdot\rangle$ is conjugate linear in the first
+argument.
+
+\section{The variance in a vector}
+\label{sec:charge_transport_variance}
+
+\begin{definition}[Variance in a vector]
+    \label{def:vector_variance}
+    \lean{Matrix.vectorVariance}
+    \leanok
+    The variance of a matrix $A$ in a unit vector $\psi$ is
+    $\operatorname{Var}_\psi(A)=\lVert(A-\langle\psi,A\psi\rangle)\psi\rVert^2$.
+\end{definition}
+
+\begin{lemma}[Variance and approximate eigenvectors]
+    \label{lem:vector_variance_basic}
+    \lean{Matrix.vectorVariance_nonneg, Matrix.norm_apply_sub_le_of_vectorVariance_le,
+        Matrix.norm_apply_sub_smul_sq, Matrix.vectorVariance_le, Matrix.norm_inner_sub_le,
+        Matrix.norm_apply_of_mem_unitaryGroup, Matrix.vectorVariance_eq_of_mem_unitaryGroup}
+    \leanok
+    \uses{def:vector_variance}
+    Let $\psi$ be a unit vector. For every $a\in\C$,
+    \begin{align}
+        \lVert A\psi-a\psi\rVert^2 & =
+        \operatorname{Var}_\psi(A)+\lvert\langle\psi,A\psi\rangle-a\rvert^2 .\notag
+    \end{align}
+    Hence $\operatorname{Var}_\psi(A)$ is the least value of $\lVert A\psi-a\psi\rVert^2$, and
+    $\lvert\langle\psi,A\psi\rangle-a\rvert\le\lVert A\psi-a\psi\rVert$. If $W$ is unitary, then
+    $\operatorname{Var}_\psi(W)=1-\lvert\langle\psi,W\psi\rangle\rvert^2$.
+\end{lemma}
+\begin{proof}\leanok
+    The vector $A\psi-\langle\psi,A\psi\rangle\psi$ is orthogonal to $\psi$. For a unitary matrix
+    take $a=0$ and use $\lVert W\psi\rVert=1$.
+\end{proof}
+
+\begin{lemma}[Products and a common approximate eigenvector]
+    \label{lem:vector_variance_product}
+    \lean{Matrix.norm_ofFn_prod_apply_sub_le}
+    \leanok
+    Let $M\ge1$, let $A_1,\dots,A_k$ be matrices of norm at most $M$ and $a_1,\dots,a_k$ numbers of
+    modulus at most $M$, and let $\lVert A_i\psi-a_i\psi\rVert\le\delta$ for all $i$. Then
+    $\lVert A_1\cdots A_k\psi-a_1\cdots a_k\psi\rVert\le kM^{k-1}\delta$.
+\end{lemma}
+\begin{proof}\leanok
+    By induction on $k$, with
+    $A_1P\psi-a_1p\psi=A_1(P\psi-p\psi)+p(A_1\psi-a_1\psi)$ for $P=A_2\cdots A_k$ and
+    $p=a_2\cdots a_k$.
+\end{proof}
+
+\begin{lemma}[Factors of a product of unitary matrices]
+    \label{lem:vector_variance_factor}
+    \lean{Matrix.vectorVariance_left_le_of_mul}
+    \leanok
+    \uses{def:vector_variance}
+    Let $W_1$ and $W_2$ be unitary matrices and $\psi$ a unit vector with
+    $\lvert\langle\psi,W_1W_2\psi\rangle-\langle\psi,W_1\psi\rangle\langle\psi,W_2\psi\rangle\rvert
+        \le\zeta$. Then $\operatorname{Var}_\psi(W_1)\le\operatorname{Var}_\psi(W_1W_2)+2\zeta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:vector_variance_basic}
+    By Lemma~\ref{lem:vector_variance_basic} the claim is
+    $\lvert\langle\psi,W_1W_2\psi\rangle\rvert^2\le\lvert\langle\psi,W_1\psi\rangle\rvert^2+2\zeta$,
+    and $\lvert\langle\psi,W_1W_2\psi\rangle\rvert\le\lvert\langle\psi,W_1\psi\rangle\rvert+\zeta$.
+\end{proof}
+
+\begin{lemma}[Functions of a Hermitian matrix]
+    \label{lem:vector_variance_function}
+    \lean{Matrix.vectorVariance_cfcC_le, Matrix.norm_hermitianUnitaryPath_apply_sub_le}
+    \leanok
+    \uses{def:vector_variance}
+    Let $A$ be Hermitian and $\psi$ a unit vector. If $f\colon\R\to\C$ has Lipschitz constant $K$,
+    then $\operatorname{Var}_\psi(f(A))\le K^2\operatorname{Var}_\psi(A)$. For all $l,t\in\R$ and
+    every vector $x$, $\lVert e^{itA}x-e^{itl}x\rVert\le\lvert t\rvert\,\lVert Ax-lx\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:vector_variance_basic}
+    Compare the coefficients of $(f(A)-f(l))x$ and $(A-l)x$ in an orthonormal basis of eigenvectors
+    of $A$. For the first claim take $l=\langle\psi,A\psi\rangle$ and use that the variance is a
+    minimum.
+\end{proof}
+
+\section{Transport between two commuting algebras}
+\label{sec:charge_transport_algebras}
+
+\begin{lemma}[Phases close to one]
+    \label{lem:phase_near_one}
+    \lean{Complex.exists_int_abs_sub_le_of_norm_exp_sub_one_le,
+        Matrix.hermitianUnitaryPath_two_pi_eq_one}
+    \leanok
+    If $\lvert e^{2\pi ix}-1\rvert\le\varepsilon$ for a real number $x$, then $x$ is within
+    $\varepsilon/4$ of an integer. If a Hermitian matrix $A$ has integer eigenvalues, then
+    $e^{2\pi iA}=1$.
+\end{lemma}
+\begin{proof}\leanok
+    For $\lvert y\rvert\le\tfrac12$ one has
+    $\lvert e^{2\pi iy}-1\rvert=2\lvert\sin\pi y\rvert\ge4\lvert y\rvert$. The second claim holds
+    on each eigenvector.
+\end{proof}
+
+\begin{lemma}[Exponentials in an algebra]
+    \label{lem:transport_exponentials}
+    \lean{Matrix.hermitianUnitaryPath_mem, Matrix.hermitianUnitaryPath_conjTranspose_mul_mul}
+    \leanok
+    If $A$ belongs to a $*$-algebra $\mathcal A$ of matrices, so does $e^{itA}$. If $U$ is unitary,
+    then $e^{itU^\dagger AU}=U^\dagger e^{itA}U$.
+\end{lemma}
+\begin{proof}\leanok
+    The algebra is closed. Conjugation by $U$ respects products and limits.
+\end{proof}
+
+\begin{theorem}[Integrality of the transport]
+    \label{thm:transport_two_algebras}
+    \lean{Matrix.exists_int_norm_inner_transport_sub_le}
+    \leanok
+    \uses{def:vector_variance}
+    Let $\mathcal A$ and $\mathcal B$ be commuting $*$-algebras of matrices. Let
+    $Q=Q_1+Q_{\mathrm m}+Q_2$ with Hermitian matrices $Q_1\in\mathcal A$, $Q_2\in\mathcal B$ and
+    $Q_{\mathrm m}$ commuting with both algebras, such that the exponentials $e^{2\pi iQ_1}$,
+    $e^{2\pi iQ_{\mathrm m}}$ and $e^{2\pi iQ_2}$ are $1$. Let $U$ be unitary, let
+    $T_1,K_1,K_1'\in\mathcal A$ and $T_2,K_2,K_2'\in\mathcal B$ be Hermitian, and let $\Omega$ be a
+    unit vector. Assume
+    \begin{align}
+        \lVert U^\dagger QU-Q-T_1-T_2\rVert                                  & \le\varepsilon_T, &
+        \lVert e^{2\pi i(Q+T_1)}-1\rVert                                     & \le\varepsilon_c,\notag \\
+        \lVert U^\dagger K_jU-K_j'\rVert                                     & \le\varepsilon_U, &
+        \operatorname{Var}_\Omega(U)                                         & \le\nu^2,\notag         \\
+        \operatorname{Var}_\Omega(Q-K_1-K_2)                                 & \le\kappa^2,      &
+        \lvert\langle\Omega,AB\Omega\rangle-\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle\rvert
+                                                                             & \le\zeta\lVert A\rVert\lVert B\rVert\notag
+    \end{align}
+    for $j=1,2$, $A\in\mathcal A$ and $B\in\mathcal B$, with $\nu,\kappa\ge0$. If
+    $\lVert T_1\rVert,\lVert K_1\rVert\le M$, there is an integer $m$ with
+    \begin{align}
+        \lvert\langle\Omega,T_1\Omega\rangle-m\rvert & \le
+        125(1+M)\bigl(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu+\kappa+\sqrt\zeta\bigr).\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:vector_variance_basic, lem:vector_variance_factor, lem:vector_variance_function,
+        lem:phase_near_one, lem:transport_exponentials}
+    Put $A=Q_1-K_1$, $B=Q_2-K_2$, $A'=Q_1+T_1-K_1'$ and $B'=Q_2+T_2-K_2'$. By hypothesis $\Omega$
+    is an approximate eigenvector of $A+Q_{\mathrm m}+B$. Since $\Omega$ is one of $U$ as well, and
+    $A'+Q_{\mathrm m}+B'$ is within $\varepsilon_T+2\varepsilon_U$ of
+    $U^\dagger(A+Q_{\mathrm m}+B)U$, the exponentials of both sums act on $\Omega$ approximately
+    by the same phase. For $E\in\mathcal A$ and $0\le t\le2\pi$ this gives
+    \begin{align}
+        \langle\Omega,e^{itA'}Ee^{-itA}\Omega\rangle & \approx
+        \langle\Omega,e^{-itB'}Ee^{itB}\Omega\rangle
+        \approx\langle\Omega,E\Omega\rangle\langle\Omega,e^{-itB'}e^{itB}\Omega\rangle ,
+        \label{eq:transport_transfer}
+    \end{align}
+    where the second step uses that $E$ commutes with $\mathcal B$ and that the correlations are
+    small. Let $\chi(t)=\langle\Omega,e^{itA'}e^{-itA}\Omega\rangle$ and $D=A'-A\in\mathcal A$. Then
+    $\chi'(t)=i\langle\Omega,e^{itA'}De^{-itA}\Omega\rangle$, and (\ref{eq:transport_transfer}) with
+    $E=D$ and $E=1$ gives $\chi'\approx i\langle\Omega,D\Omega\rangle\chi$. Hence
+    $\chi(2\pi)\approx e^{2\pi i\langle\Omega,D\Omega\rangle}$.
+
+    On the other hand let $W=e^{2\pi iA}$. The choice of $T_1$ gives
+    $e^{2\pi iA'}\approx U^\dagger WU$. Since $We^{2\pi iB}=e^{2\pi i(A+Q_{\mathrm m}+B)}$,
+    Lemma~\ref{lem:vector_variance_factor} shows that $\Omega$ is an approximate eigenvector of $W$,
+    and it is one of $U$. Therefore
+    $\chi(2\pi)\approx\langle\Omega,U^\dagger WUW^\dagger\Omega\rangle\approx1$, and
+    $\langle\Omega,D\Omega\rangle$ is close to an integer by Lemma~\ref{lem:phase_near_one}.
+    Finally $D=T_1+K_1-K_1'$, and $\langle\Omega,K_1'\Omega\rangle\approx
+        \langle U\Omega,K_1U\Omega\rangle\approx\langle\Omega,K_1\Omega\rangle$.
+\end{proof}
+
+\section{The index theorem}
+\label{sec:charge_transport_index}
+
+\begin{definition}[On-site charges]
+    \label{def:onsite_charge}
+    \lean{ManyBody.IsOnSiteCharge, ManyBody.regionCharge}
+    \leanok
+    \uses{def:sites_supported}
+    On-site charges are Hermitian operators $q_v$, one for each site $v$, with $q_v$ supported on
+    $\{v\}$ and with integer eigenvalues. The charge of a region $D$ is $Q_D=\sum_{v\in D}q_v$.
+\end{definition}
+
+\begin{lemma}[Charge of a region]
+    \label{lem:region_charge}
+    \lean{ManyBody.IsOnSiteCharge.regionCharge_mem,
+        ManyBody.IsOnSiteCharge.isHermitian_regionCharge, ManyBody.IsOnSiteCharge.commute,
+        ManyBody.IsOnSiteCharge.commute_regionCharge,
+        ManyBody.IsOnSiteCharge.hermitianUnitaryPath_two_pi, ManyBody.regionCharge_union,
+        ManyBody.regionCharge_eq_add}
+    \leanok
+    \uses{def:onsite_charge}
+    The charge $Q_D$ is Hermitian, supported on $D$, commutes with every $Q_{D'}$, and satisfies
+    $e^{2\pi iQ_D}=1$. If $D\cap D'=\emptyset$, then $Q_{D\cup D'}=Q_D+Q_{D'}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:phase_near_one, lem:sites_supported_mono, lem:sites_supported_commute}
+    The charges of different sites commute, so $e^{2\pi iQ_D}$ is the product of the
+    $e^{2\pi iq_v}$, and Lemma~\ref{lem:phase_near_one} applies.
+\end{proof}
+
+\begin{theorem}[Index of charge transport, one finite system]
+    \label{thm:charge_transport_index}
+    \lean{ManyBody.exists_int_norm_transportedCharge_sub_le}
+    \leanok
+    \uses{def:onsite_charge, def:vector_variance}
+    Let $Q$ be the charge of a region $\Gamma$ of a finite spin system, $S_1$ and $S_2$ disjoint
+    regions, $U$ a unitary operator and $\Omega$ a unit vector. Let $T_j$ and $K_j$ be Hermitian
+    operators supported on $S_j$, for $j=1,2$, and assume that
+    \begin{enumerate}
+        \item $U^\dagger K_jU$ is within $\varepsilon_U$ of an operator supported on $S_j$;
+        \item $\lVert U^\dagger QU-Q-T_1-T_2\rVert\le\varepsilon_T$ and
+              $\lVert e^{2\pi i(Q+T_1)}-1\rVert\le\varepsilon_c$;
+        \item $\operatorname{Var}_\Omega(U)\le\nu^2$;
+        \item $\operatorname{Var}_\Omega(Q-K_1-K_2)\le\kappa^2$;
+        \item $\lvert\langle\Omega,AB\Omega\rangle
+                  -\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle\rvert
+                  \le\zeta\lVert A\rVert\lVert B\rVert$ for $A$ supported on $S_1$ and $B$ supported on
+              $S_2$.
+    \end{enumerate}
+    If $\lVert T_1\rVert,\lVert K_1\rVert\le M$, then $\langle\Omega,T_1\Omega\rangle$ is within
+    $125(1+M)(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu+\kappa+\sqrt\zeta)$ of an integer.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:transport_two_algebras, lem:region_charge}
+    Apply Theorem~\ref{thm:transport_two_algebras} to the algebras of operators supported on $S_1$
+    and on $S_2$, with $Q_j=Q_{\Gamma\cap S_j}$ and
+    $Q_{\mathrm m}=Q_{\Gamma\setminus(S_1\cup S_2)}$. The Hermitian part of an operator which
+    approximates the Hermitian operator $U^\dagger K_jU$ approximates it equally well.
+\end{proof}
+
+\begin{theorem}[Choice of the transported charge]
+    \label{thm:charge_transport_choice}
+    \lean{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}
+    \leanok
+    \uses{def:onsite_charge}
+    Let $Q$ be the charge of a region, $S_1$ and $S_2$ disjoint regions, $U$ a unitary operator,
+    and $T_1$, $T_2$ Hermitian operators supported on $S_1$ and $S_2$ with
+    $\lVert U^\dagger QU-Q-T_1-T_2\rVert\le\varepsilon$. There is $\nu\in[0,1]$ with
+    $\lVert e^{2\pi i(Q+T_1-\nu)}-1\rVert\le8\pi\varepsilon$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:region_charge, lem:transport_exponentials, thm:sites_region_expectation}
+    Let $E=e^{2\pi i(Q_{\Gamma\cap S_1}+T_1)}$ and $F=e^{2\pi i(Q_{\Gamma\cap S_2}+T_2)}$. Then
+    $e^{2\pi i(Q+T_1)}=E$, and $EF=e^{2\pi i(Q+T_1+T_2)}$ is within $2\pi\varepsilon$ of
+    $U^\dagger e^{2\pi iQ}U=1$, so $\lVert E-F^\dagger\rVert\le2\pi\varepsilon$. The region
+    expectation of $E$ onto $S_2$ commutes with all operators on $S_2$ and is a multiple $c$ of the
+    identity, while $F^\dagger$ is its own expectation. Hence
+    $\lVert E-c\rVert\le4\pi\varepsilon$, and $c$ is within $4\pi\varepsilon$ of a number
+    $e^{2\pi i\nu}$ of modulus one.
+\end{proof}
+
+\begin{definition}[Strips of the discrete torus]
+    \label{def:torus_strips}
+    \lean{ManyBody.torusGraph, ManyBody.torusStrip, ManyBody.halfTorus}
+    \leanok
+    The discrete torus $\Z_L^d$ is a graph in which two sites are adjacent when they differ by a
+    unit vector. Let $1\le j\le d$. The strip of half width $w$ around $a\in\Z_L$ in the direction
+    $j$ is the set of $x$ whose coordinate $x_j$ is at distance at most $w$ from $a$ on the circle
+    $\Z_L$. The half torus in the direction $j$ is $\{0\le x_j<L/2\}$.
+\end{definition}
+
+\begin{lemma}[Distances between strips]
+    \label{lem:torus_strips}
+    \lean{ManyBody.mem_torusStrip, ManyBody.natAbs_valMinAbs_sub_le, ManyBody.torusStrip_subset,
+        ManyBody.natAbs_valMinAbs_sub_le_torusGraph_edist,
+        ManyBody.graphNeighborhood_torusStrip_subset, ManyBody.natAbs_valMinAbs_half,
+        ManyBody.le_natAbs_valMinAbs_sub_of_mem_torusStrip}
+    \leanok
+    \uses{def:torus_strips, def:dynamics_graph_neighborhood}
+    The distance of the $j$-th coordinates of two sites is at most their graph distance. The
+    neighbourhood of radius $r$ of a strip of half width $w$ is contained in the strip of half width
+    $w+r$ with the same centre. If $x$ and $y$ belong to the strips of half widths $w$ and $w'$
+    around $0$ and $\lfloor L/2\rfloor$, the distance of $x_j$ and $y_j$ is at least
+    $\lfloor L/2\rfloor-w-w'$.
+\end{lemma}
+\begin{proof}\leanok
+    Each edge changes $x_j$ by at most one, and the distance on the circle satisfies the triangle
+    inequality.
+\end{proof}
+
+\begin{theorem}[Index of charge transport on the torus]
+    \label{thm:charge_transport_torus}
+    \lean{ManyBody.exists_hasRapidDecay_transportedCharge}
+    \leanok
+    \uses{def:onsite_charge, def:vector_variance, def:torus_strips, def:gap_stability_rapid_decay}
+    Let $d\in\N$, let $f$ be a function of rapid decay, and let $C\in\R$ and $c>0$. There is a function
+    $g$ of rapid decay such that the following holds for every $L\ge1$, every direction $j$ and every
+    spin system on $\Lambda=\Z_L^d$ with on-site charges. Let $Q$ be the charge of the half torus, let $S_-$ and
+    $S_+$ be the strips of half width $L/8$ around $0$ and $L/2$, let $U$ be a unitary operator and
+    $\Omega$ a unit vector. Assume that
+    \begin{enumerate}
+        \item for every region $S$, every $A$ supported on $S$ and every $n\in\N$ there is $R$
+              supported on the neighbourhood of radius $n$ of $S$ with
+              $\lVert U^\dagger AU-R\rVert\le f(n)\lVert A\rVert\lvert S\rvert$;
+        \item $\lVert U^\dagger QU-Q-T_--T_+\rVert\le f(L)$ and
+              $\lVert e^{2\pi i(Q+T_-)}-1\rVert\le f(L)$ for Hermitian operators $T_\pm$ supported on
+              $S_\pm$, with $\lVert T_-\rVert\le C\lvert\Lambda\rvert$;
+        \item $\operatorname{Var}_\Omega(U)\le f(L)$;
+        \item $\operatorname{Var}_\Omega(Q-K_--K_+)\le f(L)$ for Hermitian operators $K_-$ and $K_+$
+              supported on the neighbourhoods of radius $L/16$ of $\{x_j=0\}$ and of
+              $\{x_j=L/2-1\}$, with $\lVert K_\pm\rVert\le C\lvert\Lambda\rvert$;
+        \item $\lvert\langle\Omega,AB\Omega\rangle
+                  -\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle\rvert
+                  \le C\lVert A\rVert\lVert B\rVert\lvert S\rvert\lvert S'\rvert e^{-cr}$ whenever $A$ and
+              $B$ are supported on $S$ and $S'$ and the $j$-th coordinates of the sites of $S$ and of $S'$
+              are at distance at least $r$.
+    \end{enumerate}
+    Then $\langle\Omega,T_-\Omega\rangle$ is within $g(L)$ of an integer. This
+    is~\cite[Section~2.2]{BachmannBolsDeRoeckFraas2020} for spin systems.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_index, lem:torus_strips, lem:gap_stability_rapid_decay_operations}
+    For $L\ge32$ the operators $K_\pm$ are supported on the strips of half width $L/16+1$ around $0$
+    and $L/2$, and (1) with $n=L/16-1$ gives approximations of $U^\dagger K_\pm U$ supported on
+    $S_\pm$. The $j$-th coordinates of the sites of $S_-$ and $S_+$ are at distance at least $L/4$.
+    Theorem~\ref{thm:charge_transport_index} gives an error which is a polynomial in $L$ times a sum
+    of functions of rapid decay and their square roots. For $L<32$ use that every real number is
+    within $\tfrac12$ of an integer.
+\end{proof}
+
+\section{Unique gapped ground states}
+\label{sec:charge_transport_gapped}
+
+In this section $H=\sum_i\Phi_i$ is the Hamiltonian of an interaction with Hermitian terms $\Phi_i$
+supported on finite sets $T_i$ of sites of a finite graph, and the interaction is uniformly local
+with constants $R$, $v_R$, $b_0$, $K$, $k$ in the sense of
+Definition~\ref{def:gap_stability_uniformly_local}. The Hamiltonian is gapped with gap $\delta>0$,
+and its ground space is spanned by a unit vector $\Omega$.
+
+\begin{theorem}[Exponential clustering]
+    \label{thm:exponential_clustering}
+    \lean{ManyBody.exists_norm_ground_correlation_le}
+    \leanok
+    \uses{def:hamiltonians_gap, def:gap_stability_uniformly_local}
+    There are $C,c>0$, depending only on $\delta$, $R$, $v_R$ and $b_0$, such that
+    \[
+        \lvert\langle\Omega,AB\Omega\rangle-\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle
+        \rvert\le C(\lvert S\rvert+1)e^{-cr}\lVert A\rVert\lVert B\rVert
+    \]
+    for all $A$ and $B$ supported on regions $S$ and $S'$ at graph distance at least $r$. This is the
+    clustering theorem of Hastings and Koma~\cite{HastingsKoma2006SpectralGap} for a unique ground state and
+    interactions of bounded range.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
+    Subtract from $A$ and $B$ their expectations in $\Omega$. The correlation of the centred
+    operators is bounded by a Gaussian average of the commutator $[A(t),B]$ plus an error
+    $e^{-\delta^2/(4\alpha)}$ with $\alpha$ the Gaussian parameter. Take $\alpha$ proportional to
+    $1/r$. For $\lvert t\rvert$ at most a small multiple of $r$ the Lieb--Robinson bound controls the
+    commutator, and for larger $\lvert t\rvert$ the Gaussian does.
+\end{proof}
+
+\begin{definition}[Charge currents and local fluctuation operators]
+    \label{def:charge_current}
+    \lean{ManyBody.chargeCurrent, ManyBody.localFluctuation}
+    \leanok
+    \uses{def:onsite_charge, def:spectral_flow_generator, def:sites_region_expectation}
+    Let $Q_\Gamma$ be the charge of a region $\Gamma$. The current of the term $\Phi_i$ is
+    $J_i=-i[\Phi_i,Q_\Gamma]$. For a set $I$ of terms and a radius $l$ the local fluctuation operator
+    is
+    \[
+        K_I=\sum_{i\in I}\mathbb E_{T_i^{(l)}}\bigl(D(H,J_i)\bigr),
+    \]
+    where $D(H,\cdot)$ is the generator of the spectral flow for the gap $\delta$, $T_i^{(l)}$ is the
+    neighbourhood of radius $l$ of $T_i$ and $\mathbb E$ is the region expectation.
+\end{definition}
+
+\begin{lemma}[Properties of the currents]
+    \label{lem:charge_current}
+    \lean{ManyBody.isHermitian_chargeCurrent, ManyBody.chargeCurrent_eq_inter,
+        ManyBody.chargeCurrent_mem, ManyBody.norm_regionCharge_le, ManyBody.norm_chargeCurrent_le,
+        ManyBody.chargeCurrent_eq_zero, ManyBody.sum_chargeCurrent,
+        ManyBody.isHermitian_localFluctuation, ManyBody.localFluctuation_mem,
+        ManyBody.IsUniformlyLocal.sum_norm_term_le}
+    \leanok
+    \uses{def:charge_current, def:gap_stability_uniformly_local}
+    The current $J_i$ is Hermitian and supported on $T_i$, and $\sum_iJ_i=-i[H,Q_\Gamma]$. If the
+    on-site charges have norm at most $m$, then $\lVert J_i\rVert\le2v_Rm\lVert\Phi_i\rVert$. If
+    $\Phi_i$ commutes with the total charge and $T_i$ is contained in $\Gamma$ or disjoint from it,
+    then $J_i=0$. The operator $K_I$ is Hermitian, and it is supported on the neighbourhood of radius
+    $l$ of every region containing all $T_i$ with $i\in I$. Moreover
+    $\sum_i\lVert\Phi_i\rVert\le b_0\lvert V\rvert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:region_charge}
+    The charge of $\Gamma\setminus T_i$ commutes with $\Phi_i$, so $J_i=-i[\Phi_i,Q_{\Gamma\cap T_i}]$.
+    If $T_i\subseteq\Gamma$ this equals $-i[\Phi_i,Q_V]=0$.
+\end{proof}
+
+\begin{theorem}[The ground state and the spectral flow of the charge]
+    \label{thm:charge_generator_eigenvector}
+    \lean{ManyBody.exists_apply_sub_spectralFlowGenerator_eq_smul}
+    \leanok
+    \uses{def:spectral_flow_generator, def:hamiltonians_gap}
+    For every matrix $Q$ the vector $\Omega$ is an eigenvector of $Q-D(H,-i[H,Q])$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow_commutator, thm:ground_projection_patch, thm:spectral_cutoff_commute}
+    By Theorem~\ref{thm:spectral_flow_commutator} the operator $Q-D(H,-i[H,Q])$ is the filtered
+    operator of $Q$. It commutes with the projection onto the ground space, which is the line through
+    $\Omega$.
+\end{proof}
+
+\begin{theorem}[Local charge fluctuations]
+    \label{thm:local_charge_fluctuations}
+    \lean{ManyBody.exists_vectorVariance_sub_localFluctuation_le}
+    \leanok
+    \uses{def:charge_current, def:vector_variance, def:gap_stability_uniformly_local}
+    Let the on-site charges have norm at most $m$. There are $C,c>0$, depending only on $\delta$, $m$
+    and the constants of the interaction, with the following property. Assume that every $\Phi_i$
+    commutes with the total charge, and let $I_1$ and $I_2$ be disjoint sets of terms such that
+    $T_i\subseteq\Gamma$ or $T_i\cap\Gamma=\emptyset$ for all $i\notin I_1\cup I_2$. Then, for every
+    $l$, $\lVert K_{I_1}\rVert,\lVert K_{I_2}\rVert\le C\lvert V\rvert$ and
+    \[
+        \operatorname{Var}_\Omega(Q_\Gamma-K_{I_1}-K_{I_2})
+            \le\bigl(C\lvert V\rvert e^{-c\sqrt l}\bigr)^2 .
+    \]
+    This is~\cite[Proposition~2.4]{BachmannBolsDeRoeckFraas2020} with explicit errors.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:charge_current, thm:charge_generator_eigenvector, thm:quasilocal_generator,
+        lem:vector_variance_basic}
+    Only the terms in $I_1\cup I_2$ have a nonzero current, so
+    $D(H,-i[H,Q_\Gamma])=\sum_{i\in I_1\cup I_2}D(H,J_i)$. By the locality of the generator each
+    summand differs from its region expectation by at most a constant times
+    $\lVert J_i\rVert e^{-c\sqrt l}$. Now use Theorem~\ref{thm:charge_generator_eigenvector} and that
+    the variance is the least squared distance of $A\Omega$ from the multiples of $\Omega$.
+\end{proof}
+
+\begin{theorem}[Index for a unique gapped ground state]
+    \label{thm:charge_transport_gapped}
+    \lean{ManyBody.exists_int_norm_transportedCharge_sub_le_of_isGapped}
+    \leanok
+    \uses{def:onsite_charge, def:vector_variance, def:hamiltonians_gap,
+        def:gap_stability_uniformly_local}
+    Under the assumptions of Theorem~\ref{thm:local_charge_fluctuations} on the charges and the
+    interaction there are $C,c>0$, depending only on the constants, with the following property. Let
+    every $T_i$ be contained in $\Gamma$, disjoint from $\Gamma$, or contained in one of two regions
+    $B_1$ and $B_2$. Let $S_j$ contain the neighbourhood of radius $l$ of $B_j$, and let $S_1$ and
+    $S_2$ be at distance at least $r\ge1$. Let $U$ be unitary such that for every $A$ supported on
+    the neighbourhood of radius $l$ of $B_j$ there is $A'$ supported on $S_j$ with
+    $\lVert U^\dagger AU-A'\rVert\le\varepsilon_U\lVert A\rVert$. Let $T_1$ and $T_2$ be Hermitian and
+    supported on $S_1$ and $S_2$ with
+    \[
+        \lVert U^\dagger Q_\Gamma U-Q_\Gamma-T_1-T_2\rVert\le\varepsilon_T,\qquad
+        \lVert e^{2\pi i(Q_\Gamma+T_1)}-1\rVert\le\varepsilon_c,\qquad
+        \lVert T_1\rVert\le M,\qquad \operatorname{Var}_\Omega(U)\le\nu^2 .
+    \]
+    Then $\langle\Omega,T_1\Omega\rangle$ is within
+    \[
+        C(1+M)(1+\lvert V\rvert)^2\bigl(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu
+            +e^{-c\sqrt l}+e^{-cr}\bigr)
+    \]
+    of an integer.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_index, thm:local_charge_fluctuations, thm:exponential_clustering}
+    Apply Theorem~\ref{thm:charge_transport_index} with the local fluctuation operators of the terms
+    in $B_1$ and of the remaining terms in $B_2$. Their approximate localization is
+    Theorem~\ref{thm:local_charge_fluctuations}, and the correlations between $S_1$ and $S_2$ are
+    bounded by Theorem~\ref{thm:exponential_clustering}.
+\end{proof}
+
+\begin{lemma}[Interactions on the torus]
+    \label{lem:torus_interactions}
+    \lean{ManyBody.card_graphBall_torusGraph_le, ManyBody.card_edist_eq_torusGraph_le,
+        ManyBody.isUniformlyLocal_torusGraph, ManyBody.subset_halfTorus_or_subset_torusStrip}
+    \leanok
+    \uses{def:torus_strips, def:gap_stability_uniformly_local}
+    A ball of radius $r$ in $\Z_L^d$ has at most $(2r+1)^d$ sites. If the terms of an interaction on
+    the torus have distinct nonempty supports of diameter at most $R$ and norms at most $J$, then the
+    interaction is uniformly local with constants depending only on $d$, $R$ and $J$. A set of
+    diameter at most $R$ is contained in the half torus, disjoint from it, or contained in one of the
+    strips of half width $2R$ around $0$ and $\lfloor L/2\rfloor$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:torus_strips}
+    Every coordinate moves by at most the graph distance. If $0\le a<\lfloor L/2\rfloor\le b<L$ and
+    $a$ and $b$ are at distance at most $R$ on the circle, then $a$ is within $R$ of $0$ or of
+    $\lfloor L/2\rfloor$.
+\end{proof}
+
+\begin{theorem}[Index for a unique gapped ground state on the torus]
+    \label{thm:charge_transport_torus_gapped}
+    \lean{ManyBody.exists_hasRapidDecay_transportedCharge_of_isGapped}
+    \leanok
+    \uses{def:onsite_charge, def:vector_variance, def:torus_strips, def:hamiltonians_gap,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
+    Fix $d$, the gap $\delta$, the constants of the interaction, the bound $m$ on the on-site charges,
+    a function $f$ of rapid decay and $C\in\R$. There is a function $g$ of rapid decay such that the
+    following holds for every $L\ge1$ and every direction. Let $\Omega$ be the unique gapped ground
+    state of the Hamiltonian of a uniformly local interaction on $\Z_L^d$ whose terms commute with the
+    total charge, and let the unitary operator $U$ and the operators $T_\pm$ satisfy conditions (1),
+    (2) and (3) of Theorem~\ref{thm:charge_transport_torus}. Then $\langle\Omega,T_-\Omega\rangle$ is
+    within $g(L)$ of an integer.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_gapped, lem:torus_interactions,
+        lem:gap_stability_rapid_decay_operations}
+    For large $L$ apply Theorem~\ref{thm:charge_transport_gapped} to the strips of half width $2R$ and
+    $L/8$ around $0$ and $L/2$, with $l=r=\lfloor L/16\rfloor$.
+\end{proof}
+
+\section{The Lieb--Schultz--Mattis theorem}
+\label{sec:charge_transport_lsm}
+
+In this section all sites of the torus $\Z_L^d$ carry the same finite-dimensional space, and
+$W_j$ is the unitary operator that translates all spins by one site in the direction $j$. The slice
+$\{x_j=a\}$ is denoted by $[a]$.
+
+\begin{lemma}[Transport by the translation]
+    \label{lem:torus_translation}
+    \lean{ManyBody.torusShift, ManyBody.torusSlice, ManyBody.torusSlice_subset_torusStrip,
+        ManyBody.image_torusShift_subset, ManyBody.sum_halfTorus_torusShift}
+    \leanok
+    \uses{def:torus_strips}
+    The translation moves every site by at most one step, so that it maps the strip of half width $w$
+    into the strip of half width $w+1$. For on-site charges with
+    $W_jq_vW_j^\dagger=q_{v+e_j}$ and the half torus $\Gamma$ in the direction $j$,
+    \[
+        W_jQ_\Gamma W_j^\dagger-Q_\Gamma=Q_{[\lfloor L/2\rfloor]}-Q_{[0]} .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The translate of $\{0\le x_j<\lfloor L/2\rfloor\}$ is $\{1\le x_j<\lfloor L/2\rfloor+1\}$.
+\end{proof}
+
+\begin{theorem}[Lieb--Schultz--Mattis theorem in every dimension]
+    \label{thm:charge_transport_lsm}
+    \lean{ManyBody.exists_hasRapidDecay_sliceCharge}
+    \leanok
+    \uses{def:onsite_charge, lem:torus_translation, def:hamiltonians_gap,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
+    Fix $d$, the gap $\delta$, the constants of the interaction and the bound $m$ on the on-site
+    charges. There is a function $g$ of rapid decay such that the following holds for every $L\ge1$
+    and every direction $j$. Let the terms of a uniformly local interaction on $\Z_L^d$ commute with
+    the total charge, let its Hamiltonian commute with $W_j$, let $W_jq_vW_j^\dagger=q_{v+e_j}$ for
+    every site $v$, and let $\Omega$ be the unique ground state of the Hamiltonian, with a gap at
+    least $\delta$. Then $\langle\Omega,Q_{[0]}\Omega\rangle$ is within $g(L)$ of an
+    integer~\cite[Section~3]{BachmannBolsDeRoeckFraas2020}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_torus_gapped, lem:torus_translation}
+    Apply Theorem~\ref{thm:charge_transport_torus_gapped} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and
+    $T_+=Q_{[\lfloor L/2\rfloor]}$. The operator $Q_\Gamma-Q_{[0]}$ is a sum of on-site charges, so
+    that its eigenvalues are integers. Since $W_j$ commutes with the Hamiltonian, $\Omega$ is an
+    eigenvector of $U$.
+\end{proof}
+
+\begin{lemma}[Conserved quantities of a unique ground state]
+    \label{lem:conserved_ground_state}
+    \lean{ManyBody.exists_apply_eq_smul_of_commute}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    If the ground space of $H$ is the line through $\Omega$ and $A$ commutes with $H$, then $\Omega$
+    is an eigenvector of $A$.
+\end{lemma}
+\begin{proof}\leanok
+    The vector $A\Omega$ belongs to the ground space.
+\end{proof}
+
+\begin{theorem}[Integer filling]
+    \label{thm:charge_transport_integer_filling}
+    \lean{ManyBody.exists_forall_charge_eq_mul}
+    \leanok
+    \uses{thm:charge_transport_lsm}
+    There is $L_0$, depending only on the constants in Theorem~\ref{thm:charge_transport_lsm}, such
+    that in the situation of that theorem with $L\ge L_0$ there is an integer $k$ with
+    $Q\Omega=Lk\,\Omega$ for the total charge $Q$ and $\langle\Omega,Q_{[0]}\Omega\rangle=k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_lsm, lem:conserved_ground_state}
+    By Lemma~\ref{lem:conserved_ground_state} the vector $\Omega$ is an eigenvector of $Q$ and of
+    $W_j$. The eigenvalue $N$ of $Q$ is an integer, and all slices have the same expected charge
+    $N/L$. The distance from $N/L$ to the integer $k$ in
+    Theorem~\ref{thm:charge_transport_lsm} is a multiple of $1/L$, and it is smaller than $1/L$ for
+    large $L$.
+\end{proof}
+
+\begin{theorem}[No uniform gap at noninteger filling]
+    \label{thm:charge_transport_no_gap}
+    \lean{ManyBody.exists_forall_not_isGapped_of_not_dvd}
+    \leanok
+    \uses{thm:charge_transport_lsm}
+    For every $\delta>0$ and all values of the constants in
+    Theorem~\ref{thm:charge_transport_lsm} there is $L_0$ with the following property. Let
+    $L\ge L_0$, and let the interaction, the Hamiltonian and the charges satisfy the locality,
+    conservation and translation invariance assumed there. If a ground state has total charge $N$ and
+    $N/L$ is not an integer, then the Hamiltonian does not have a unique ground state with a gap
+    $\delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_integer_filling}
+    Otherwise $N=Lk$ by Theorem~\ref{thm:charge_transport_integer_filling}.
+\end{proof}
+
+\begin{theorem}[No uniform gap for half-odd-integer spins]
+    \label{thm:charge_transport_half_integer_spin}
+    \lean{ManyBody.exists_forall_not_isGapped_of_halfOddInteger}
+    \leanok
+    \uses{thm:charge_transport_lsm}
+    For every $\delta>0$ and all values of the constants there is $L_0$ with the following property.
+    Let $S_v$ be Hermitian operators at the sites $v$ whose eigenvalues belong to $\Z+\tfrac12$, with
+    $\lVert S_v\rVert\le m$ and $W_jS_vW_j^\dagger=S_{v+e_j}$. Let the terms of a uniformly local
+    interaction commute with $\sum_vS_v$, let its Hamiltonian commute with $W_j$ and with an
+    invertible operator $R$ such that $R\sum_vS_v=-\sum_vS_v\,R$. If $L\ge L_0$ and $L^{d-1}$ is odd,
+    then the Hamiltonian does not have a unique ground state with a gap $\delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_integer_filling, lem:conserved_ground_state}
+    The operators $q_v=S_v+\tfrac12$ are on-site charges. A unique ground state $\Omega$ is an
+    eigenvector of $\sum_vS_v$ and of $R$, so that the eigenvalue of $\sum_vS_v$ is $0$ and that of
+    $Q$ is $L^d/2$. By Theorem~\ref{thm:charge_transport_integer_filling} it is $Lk$, and
+    $L^{d-1}=2k$ is even.
+\end{proof}
