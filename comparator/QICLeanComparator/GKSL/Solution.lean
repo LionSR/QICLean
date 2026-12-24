@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
