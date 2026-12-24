@@ -1986,6 +1986,9 @@ public import QICLean.Representation.Coherent.SphereMeasure
 public import QICLean.Representation.Coherent.Symbol
 public import QICLean.Representation.Coherent.UniformHusimi
 public import QICLean.Representation.GaussOperator
+public import QICLean.Representation.Matrix.Intertwining
+public import QICLean.Representation.Matrix.MulVec
+public import QICLean.Representation.Matrix.PiKronecker
 public import QICLean.Representation.Partition.Alternant
 public import QICLean.Representation.Partition.HookFormula
 public import QICLean.Representation.Partition.HookRecursion
@@ -1994,6 +1997,7 @@ public import QICLean.Representation.Partition.ReplicaGammaIntegral
 public import QICLean.Representation.Partition.ReplicaWeight
 public import QICLean.Representation.Partition.WeylRecursion
 public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.Permutation.DoubleCommutant
 public import QICLean.Representation.Permutation.FiniteGroupCommutant
 public import QICLean.Representation.Permutation.IrrepLabels
 public import QICLean.Representation.Permutation.IsotypicDimension
@@ -2033,6 +2037,8 @@ public import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 public import QICLean.Representation.SchurWeyl.StarOperator
 public import QICLean.Representation.SchurWeyl.WeylCharacter
 public import QICLean.Representation.SchurWeyl.WeylDimension
+public import QICLean.Representation.SpecialUnitary.Junction
+public import QICLean.Representation.SpecialUnitary.Matching
 public import QICLean.Representation.TensorPower.Action
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
 public import QICLean.Representation.TensorPower.InjectionAverage
