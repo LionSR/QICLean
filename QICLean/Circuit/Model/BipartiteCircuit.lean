@@ -604,4 +604,85 @@ theorem toSeparableOperation_map_bipartiteTensorRight {A B Aout Bout C D : Type}
   simp only [Matrix.sum_apply, bipartiteTensor_apply, SeparableOperation.map_apply, Finset.sum_mul]
   rfl
 
+/-! ### Finite-round LOCC maps -/
+
+namespace IsBipartiteFiniteRoundLOCC
+
+variable {A B C D : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+  [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+
+/-- A finite-round LOCC map is the map of a trace-preserving circuit of the two parties. -/
+theorem exists_circuit {Φ : BipartiteSuperoperator A B C D} (h : IsBipartiteFiniteRoundLOCC Φ) :
+    ∃ c : Circuit (Geometry.sites Bool) KrausGate (bipartiteBasis A B) (bipartiteBasis C D),
+      c.Forall KrausGate.ev KrausFamily.IsTP ∧ (c.toSeparableOperation KrausGate.ev).map = Φ := by
+  obtain ⟨_, hΨ, hΦ⟩ := h
+  obtain ⟨c, hc, rfl⟩ := isFiniteRoundLOCC_iff.mp hΨ
+  exact ⟨c, hc, LinearMap.ext fun X ↦ (c.toSeparableOperation_map KrausGate.ev X).trans (hΦ X).symm⟩
+
+/-- Finite-round LOCC maps compose. -/
+theorem comp {A' B' : Type} [Fintype A'] [DecidableEq A'] [Fintype B'] [DecidableEq B']
+    {Ψ : BipartiteSuperoperator C D A' B'} {Φ : BipartiteSuperoperator A B C D}
+    (hΨ : IsBipartiteFiniteRoundLOCC Ψ) (hΦ : IsBipartiteFiniteRoundLOCC Φ) :
+    IsBipartiteFiniteRoundLOCC (Ψ ∘ₗ Φ) := by
+  obtain ⟨c, hc, rfl⟩ := hΦ.exists_circuit
+  obtain ⟨c', hc', rfl⟩ := hΨ.exists_circuit
+  convert isBipartiteFiniteRoundLOCC_toSeparableOperation (c.comp c') (hc.comp _ hc')
+  exact LinearMap.ext fun X ↦ (toSeparableOperation_map_comp c c' X).symm
+
+/-- A finite-round LOCC map does not increase the trace norm. -/
+theorem traceNorm_map_le {Φ : BipartiteSuperoperator A B C D} (h : IsBipartiteFiniteRoundLOCC Φ)
+    (X : Matrix (A × B) (A × B) ℂ) : (Φ X).traceNorm ≤ X.traceNorm := by
+  obtain ⟨c, hc, rfl⟩ := h.exists_circuit
+  exact (c.isTP_toSeparableOperation KrausGate.ev hc).traceNorm_map_le X
+
+/-- A finite-round LOCC map preserves the trace. -/
+theorem trace_map {Φ : BipartiteSuperoperator A B C D} (h : IsBipartiteFiniteRoundLOCC Φ)
+    (X : Matrix (A × B) (A × B) ℂ) : (Φ X).trace = X.trace := by
+  obtain ⟨c, hc, rfl⟩ := h.exists_circuit
+  exact KrausFamily.trace_map (K := (c.toSeparableOperation KrausGate.ev).toKrausFamily)
+    (c.isTP_toSeparableOperation KrausGate.ev hc) X
+
+/-- A finite-round LOCC map preserves positivity. -/
+theorem posSemidef_map {Φ : BipartiteSuperoperator A B C D} (h : IsBipartiteFiniteRoundLOCC Φ)
+    {X : Matrix (A × B) (A × B) ℂ} (hX : X.PosSemidef) : (Φ X).PosSemidef := by
+  obtain ⟨c, -, rfl⟩ := h.exists_circuit
+  rw [SeparableOperation.map_apply]
+  exact Matrix.posSemidef_sum _ fun i _ ↦ hX.mul_mul_conjTranspose_same _
+
+/-- Relabelling the local bases is a finite-round LOCC map. -/
+theorem exists_submatrix (e : A ≃ C) (f : B ≃ D) :
+    ∃ Φ : BipartiteSuperoperator A B C D, IsBipartiteFiniteRoundLOCC Φ ∧
+      ∀ X, Φ X = X.submatrix (e.symm.prodCongr f.symm) (e.symm.prodCongr f.symm) :=
+  ⟨_, isBipartiteFiniteRoundLOCC_toSeparableOperation _ (forall_isTP_bipartiteReindexCircuit e f),
+    toSeparableOperation_map_bipartiteReindexCircuit e f⟩
+
+/-- Two finite-round LOCC maps act side by side by a finite-round LOCC map. -/
+theorem exists_bipartiteTensor {A₁ B₁ C₁ D₁ : Type} [Fintype A₁] [DecidableEq A₁]
+    [Fintype B₁] [DecidableEq B₁] [Fintype C₁] [DecidableEq C₁] [Fintype D₁] [DecidableEq D₁]
+    {Φ : BipartiteSuperoperator A B C D} {Ψ : BipartiteSuperoperator A₁ B₁ C₁ D₁}
+    (hΦ : IsBipartiteFiniteRoundLOCC Φ) (hΨ : IsBipartiteFiniteRoundLOCC Ψ) :
+    ∃ Θ : BipartiteSuperoperator (A × A₁) (B × B₁) (C × C₁) (D × D₁),
+      IsBipartiteFiniteRoundLOCC Θ ∧
+        ∀ X Y, Θ (bipartiteTensor X Y) = bipartiteTensor (Φ X) (Ψ Y) := by
+  obtain ⟨c, hc, rfl⟩ := hΦ.exists_circuit
+  obtain ⟨c', hc', rfl⟩ := hΨ.exists_circuit
+  obtain ⟨S₁, hS₁, h₁⟩ := exists_submatrix (Equiv.prodComm C A₁) (Equiv.prodComm D B₁)
+  obtain ⟨S₂, hS₂, h₂⟩ := exists_submatrix (Equiv.prodComm C₁ C) (Equiv.prodComm D₁ D)
+  refine ⟨_, hS₂.comp ((isBipartiteFiniteRoundLOCC_toSeparableOperation _
+    (forall_isTP_bipartiteTensorRight hc')).comp (hS₁.comp
+      (isBipartiteFiniteRoundLOCC_toSeparableOperation _
+        (forall_isTP_bipartiteTensorRight hc)))), fun X Y ↦ ?_⟩
+  simp only [LinearMap.comp_apply]
+  rw [toSeparableOperation_map_bipartiteTensorRight, h₁]
+  have hswap : ∀ {A B C D : Type} (M : Matrix (A × B) (A × B) ℂ) (N : Matrix (C × D) (C × D) ℂ),
+      (bipartiteTensor M N).submatrix
+        ((Equiv.prodComm A C).symm.prodCongr (Equiv.prodComm B D).symm)
+        ((Equiv.prodComm A C).symm.prodCongr (Equiv.prodComm B D).symm) = bipartiteTensor N M :=
+    fun M N ↦ by
+      ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
+      simp [bipartiteTensor_apply, mul_comm]
+  rw [hswap, toSeparableOperation_map_bipartiteTensorRight, h₂, hswap]
+
+end IsBipartiteFiniteRoundLOCC
+
 end QuantumCircuit

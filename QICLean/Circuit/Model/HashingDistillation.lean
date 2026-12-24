@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Circuit.Model.BellHashing
+public import Mathlib.Algebra.Order.Floor.Semifield
 
 /-!
 # Positive-rate finite-round LOCC hashing distillation (BDSW 1996)
@@ -683,83 +684,56 @@ theorem isAchievableDistillationRate_half_isotropicState2 {f : ℝ}
     (hf_ge : 99 / 100 ≤ f) (hf_le : f ≤ 1) :
     IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC (isotropicState2 f) (1 / 2 : ℝ≥0) := by
   have hf0 : 0 ≤ f := by linarith
-  rw [isAchievableDistillationRate_iff_tendsto_minDistillationError]
-  have hfloor : ∀ n : ℕ, Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (n : ℝ)) = n / 2 := by
-    intro n
-    rw [Nat.floor_eq_iff (by positivity)]
-    have hdiv : n = 2 * (n / 2) + n % 2 := (Nat.div_add_mod n 2).symm
-    have hmod : n % 2 < 2 := Nat.mod_lt n (by decide)
-    have hdivR : (n : ℝ) = 2 * ((n / 2 : ℕ) : ℝ) + ((n % 2 : ℕ) : ℝ) := by exact_mod_cast hdiv
-    have hmodR : ((n % 2 : ℕ) : ℝ) < 2 := by exact_mod_cast hmod
-    have hmod0 : (0 : ℝ) ≤ ((n % 2 : ℕ) : ℝ) := by positivity
-    push_cast
-    constructor <;> linarith
-  simp_rw [hfloor]
-  have hbound : ∀ n : ℕ, 1 ≤ n →
-      minDistillationError IsBipartiteFiniteRoundLOCC (isotropicState2 f) n (n / 2) ≤
-        ENNReal.ofReal (2 * (100 / (n : ℝ) + (9 / 10 : ℝ) ^ n)) := by
-    intro n hn
-    set m := n / 2
-    set r := n - n / 2
-    have hmr : n = m + r := (Nat.add_sub_of_le (Nat.div_le_self n 2)).symm
-    let w : (Fin (m + r) → BellBit) → ℝ := fun x ↦ ∏ j : Fin (m + r), isoWeight f (x j)
-    have hw_nonneg : ∀ x, 0 ≤ w x := fun x ↦
-      Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)
-    have hw_tot : ∑ x, w x = 1 := sum_prod_isoWeight (m + r) f
-    obtain ⟨C, hCTP, hCerr⟩ :=
-      exists_hashingCircuit_traceNorm_le (typicalBall (m + r)) w hw_nonneg hw_tot
-    let eCast := castCopiesEquiv hmr (Fin 2)
-    let C' := (bipartiteReindexCircuit eCast eCast).comp C
-    have hC'TP : C'.Forall KrausGate.ev KrausFamily.IsTP :=
-      (forall_isTP_bipartiteReindexCircuit eCast eCast).comp _ hCTP
-    have hsub :
-        ((bipartiteReindexCircuit eCast eCast).toSeparableOperation KrausGate.ev).map
-            (bipartiteCopies n (isotropicState2 f)) =
-          bipartiteCopies (m + r) (isotropicState2 f) := by
-      rw [toSeparableOperation_map_bipartiteReindexCircuit]
-      ext ⟨a, b⟩ ⟨a', b'⟩
-      simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-        bipartiteCopies_apply, eCast, castCopiesEquiv]
-      exact (finCongr hmr).prod_comp fun i : Fin (m + r) ↦
-        isotropicState2 f (a i, b i) (a' i, b' i)
-    have hC'map :
-        (C'.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (isotropicState2 f)) =
-          (C.toSeparableOperation KrausGate.ev).map
-            (∑ x : Fin (m + r) → BellBit, (w x : ℂ) • bellTensorProj x) := by
-      rw [toSeparableOperation_map_comp, hsub,
-        bipartiteCopies_isotropicState2_eq_sum_bellTensorProj]
-    have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC (isotropicState2 f)
-      (n := n) (k := m) (isBipartiteFiniteRoundLOCC_toSeparableOperation C' hC'TP)
-    refine hmin.trans (ENNReal.ofReal_le_ofReal ?_)
-    rw [hC'map]
-    have htail := tailMass_typicalBall_le (n := m + r) (by omega) hf_ge hf_le
-    have hball := typicalBall_card_div_le (m + r)
-    have hr_eq : m + r - (m + r) / 2 = r := by omega
-    rw [hr_eq] at hball
-    have hnmr : ((m + r : ℕ) : ℝ) = (n : ℝ) := by exact_mod_cast hmr.symm
-    have hpow : (9 / 10 : ℝ) ^ (m + r) = (9 / 10 : ℝ) ^ n := by rw [← hmr]
-    rw [hnmr] at htail
-    rw [hpow] at hball
-    dsimp only [w] at hCerr
-    linarith
-  have htend_rhs :
-      Tendsto (fun n : ℕ ↦ ENNReal.ofReal (2 * (100 / (n : ℝ) + (9 / 10 : ℝ) ^ n)))
-        atTop (𝓝 0) := by
-    have hreal : Tendsto (fun n : ℕ ↦ 2 * (100 / (n : ℝ) + (9 / 10 : ℝ) ^ n)) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun n : ℕ ↦ (100 : ℝ) / (n : ℝ)) atTop (𝓝 0) := by
-        simpa using tendsto_const_div_atTop_nhds_zero_nat (100 : ℝ)
-      have h2 : Tendsto (fun n : ℕ ↦ (9 / 10 : ℝ) ^ n) atTop (𝓝 0) :=
-        tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-      have hsum := h1.add h2
-      rw [add_zero] at hsum
-      simpa using hsum.const_mul (2 : ℝ)
-    have hcomp := (ENNReal.continuous_ofReal.tendsto 0).comp hreal
-    rw [ENNReal.ofReal_zero] at hcomp
-    exact hcomp
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htend_rhs
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  exact hbound n hn
+  have hε : Tendsto (fun n : ℕ ↦ 2 * (100 / (n : ℝ) + (9 / 10 : ℝ) ^ n)) atTop (𝓝 0) := by
+    simpa using ((tendsto_const_div_atTop_nhds_zero_nat (100 : ℝ)).add
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num :
+        (9 / 10 : ℝ) < 1))).const_mul 2
+  refine isAchievableDistillationRate_of_tendsto hε ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn m hm
+  obtain rfl : m = n / 2 := by
+    rw [hm, ← Nat.floor_div_eq_div (K := ℝ)]
+    congr 1; push_cast; ring
+  set m := n / 2
+  set r := n - n / 2
+  have hmr : n = m + r := (Nat.add_sub_of_le (Nat.div_le_self n 2)).symm
+  let w : (Fin (m + r) → BellBit) → ℝ := fun x ↦ ∏ j : Fin (m + r), isoWeight f (x j)
+  have hw_nonneg : ∀ x, 0 ≤ w x := fun x ↦
+    Finset.prod_nonneg fun j _ ↦ isoWeight_nonneg hf0 hf_le (x j)
+  have hw_tot : ∑ x, w x = 1 := sum_prod_isoWeight (m + r) f
+  obtain ⟨C, hCTP, hCerr⟩ :=
+    exists_hashingCircuit_traceNorm_le (typicalBall (m + r)) w hw_nonneg hw_tot
+  let eCast := castCopiesEquiv hmr (Fin 2)
+  let C' := (bipartiteReindexCircuit eCast eCast).comp C
+  have hC'TP : C'.Forall KrausGate.ev KrausFamily.IsTP :=
+    (forall_isTP_bipartiteReindexCircuit eCast eCast).comp _ hCTP
+  have hsub :
+      ((bipartiteReindexCircuit eCast eCast).toSeparableOperation KrausGate.ev).map
+          (bipartiteCopies n (isotropicState2 f)) =
+        bipartiteCopies (m + r) (isotropicState2 f) := by
+    rw [toSeparableOperation_map_bipartiteReindexCircuit]
+    ext ⟨a, b⟩ ⟨a', b'⟩
+    simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
+      bipartiteCopies_apply, eCast, castCopiesEquiv]
+    exact (finCongr hmr).prod_comp fun i : Fin (m + r) ↦
+      isotropicState2 f (a i, b i) (a' i, b' i)
+  have hC'map :
+      (C'.toSeparableOperation KrausGate.ev).map (bipartiteCopies n (isotropicState2 f)) =
+        (C.toSeparableOperation KrausGate.ev).map
+          (∑ x : Fin (m + r) → BellBit, (w x : ℂ) • bellTensorProj x) := by
+    rw [toSeparableOperation_map_comp, hsub,
+      bipartiteCopies_isotropicState2_eq_sum_bellTensorProj]
+  refine ⟨_, isBipartiteFiniteRoundLOCC_toSeparableOperation C' hC'TP, ?_⟩
+  rw [hC'map]
+  have htail := tailMass_typicalBall_le (n := m + r) (by omega) hf_ge hf_le
+  have hball := typicalBall_card_div_le (m + r)
+  have hr_eq : m + r - (m + r) / 2 = r := by omega
+  rw [hr_eq] at hball
+  have hnmr : ((m + r : ℕ) : ℝ) = (n : ℝ) := by exact_mod_cast hmr.symm
+  have hpow : (9 / 10 : ℝ) ^ (m + r) = (9 / 10 : ℝ) ^ n := by rw [← hmr]
+  rw [hnmr] at htail
+  rw [hpow] at hball
+  dsimp only [w] at hCerr
+  linarith
 
 /-- **BDSW 1996 One-Way Hashing (arbitrary high-fidelity two-qubit states):** every two-qubit
 density matrix `τ` with `99 / 100 ≤ Matrix.maxEntangledOverlap 2 τ` achieves asymptotic
@@ -779,34 +753,11 @@ theorem isAchievableDistillationRate_half_of_maxEntangledOverlap_ge
     have htr_pos : 0 < τ.trace.re := by linarith
     rw [htwirlMap τ, isotropicTwirl12_map_of_posSemidef hτ htr_pos]
     simp [f, htr_re]
-  obtain ⟨Λ, hΛP, hΛerr⟩ := isAchievableDistillationRate_half_isotropicState2 hov hf_le
-  rw [isAchievableDistillationRate_iff_tendsto_minDistillationError]
-  have htend_iso :
-      Tendsto (fun n : ℕ ↦ ENNReal.ofReal (Matrix.traceNorm
-        (Λ n (bipartiteCopies n (isotropicState2 f)) -
-          bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (n : ℝ)))))) atTop (𝓝 0) := by
-    have hcomp := (ENNReal.continuous_ofReal.tendsto 0).comp hΛerr
-    rw [ENNReal.ofReal_zero] at hcomp
-    exact hcomp
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htend_iso
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [hΛP] with n hPn
-  obtain ⟨Ψ, hLOCC, hΨeq⟩ := hPn
-  obtain ⟨C, hCTP, rfl⟩ := isFiniteRoundLOCC_iff.mp hLOCC
-  have hCmap : (C.toSeparableOperation KrausGate.ev).map = Λ n := by
-    apply LinearMap.ext
-    intro X
-    exact (C.toSeparableOperation_map KrausGate.ev X).trans (hΨeq X).symm
-  let D := (bipartiteTensorCopies twirl n).comp C
-  have hDTP : D.Forall KrausGate.ev KrausFamily.IsTP :=
-    (forall_isTP_bipartiteTensorCopies htwirlTP n).comp _ hCTP
-  have hDmap :
-      (D.toSeparableOperation KrausGate.ev).map (bipartiteCopies n τ) =
-        Λ n (bipartiteCopies n (isotropicState2 f)) := by
-    rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteTensorCopies,
-      htwirl_τ, hCmap]
-  rw [← hDmap]
-  exact minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC τ
-    (isBipartiteFiniteRoundLOCC_toSeparableOperation D hDTP)
+  obtain ⟨Λ, hΛ, herr⟩ := isAchievableDistillationRate_half_isotropicState2 hov hf_le
+  refine isAchievableDistillationRate_of_tendsto herr (hΛ.mono ?_)
+  rintro n hn _ rfl
+  refine ⟨_, hn.comp (isBipartiteFiniteRoundLOCC_toSeparableOperation _
+    (forall_isTP_bipartiteTensorCopies htwirlTP n)), le_of_eq ?_⟩
+  rw [LinearMap.comp_apply, toSeparableOperation_map_bipartiteTensorCopies, htwirl_τ]
 
 end QuantumCircuit

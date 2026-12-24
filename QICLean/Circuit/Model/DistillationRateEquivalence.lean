@@ -61,146 +61,37 @@ namespace QuantumCircuit
 
 section BlockRateTransfer
 
-private lemma floor_div_nat (n : ℕ) {k : ℕ} (hk : 0 < k) :
-    Nat.floor ((n : ℝ) / (k : ℝ)) = n / k := by
-  have hkR : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
-  rw [Nat.floor_eq_iff (div_nonneg (Nat.cast_nonneg n) hkR.le)]
-  constructor
-  · rw [le_div_iff₀ hkR]
-    exact_mod_cast Nat.div_mul_le_self n k
-  · rw [div_lt_iff₀ hkR]
-    have hlt : n < (n / k + 1) * k := by
-      have hmod := Nat.mod_lt n hk
-      have hdm := Nat.div_add_mod n k
-      linarith
-    exact_mod_cast hlt
-
-/-- Block-rate transfer: if a TP finite-round LOCC circuit maps `M > 0` copies of a unit-trace
-state `ρ` to a two-qubit state `τ` achieving distillation rate `1 / 2` under
-`IsBipartiteFiniteRoundLOCC`, then `ρ` achieves rate `(4 * M)⁻¹` under
-`IsBipartiteFiniteRoundLOCC`. -/
+/-- Block-rate transfer: if a finite-round LOCC map turns `M > 0` copies of a unit-trace state `ρ`
+into a two-qubit state achieving distillation rate `1 / 2` under `IsBipartiteFiniteRoundLOCC`,
+then `ρ` achieves rate `(4 * M)⁻¹`. The factor `4` in place of `2` absorbs the rounding. -/
 private theorem isAchievableDistillationRate_inv_four_mul_of_prep
     {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρtr : ρ.trace = 1)
-    {M : ℕ} (hM : 0 < M)
-    (C : Circuit (Geometry.sites Bool) KrausGate
-      (bipartiteBasis (Fin M → A) (Fin M → B)) (bipartiteBasis (Fin 2) (Fin 2)))
-    (hCTP : C.Forall KrausGate.ev KrausFamily.IsTP)
-    (hτ_rate : IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC
-      ((C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ)) (1 / 2 : ℝ≥0)) :
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρtr : ρ.trace = 1) {M : ℕ} (hM : 0 < M)
+    {Φ : BipartiteSuperoperator (Fin M → A) (Fin M → B) (Fin 2) (Fin 2)}
+    (hΦ : IsBipartiteFiniteRoundLOCC Φ)
+    (hτ : IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC
+      (Φ (bipartiteCopies M ρ)) (1 / 2 : ℝ≥0)) :
     IsAchievableDistillationRate IsBipartiteFiniteRoundLOCC ρ (((4 * M : ℕ) : ℝ≥0)⁻¹) := by
-  set τ := (C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ)
-  obtain ⟨Λ, hΛP, hΛerr⟩ := hτ_rate
-  rw [isAchievableDistillationRate_iff_tendsto_minDistillationError]
-  have hfloor_rho : ∀ n : ℕ,
-      Nat.floor (((((4 * M : ℕ) : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (n : ℝ)) = n / (4 * M) := by
-    intro n
-    have hmul : (((((4 * M : ℕ) : ℝ≥0)⁻¹ : ℝ≥0) : ℝ) * (n : ℝ)) =
-        (n : ℝ) / ((4 * M : ℕ) : ℝ) := by
-      push_cast
-      ring
-    rw [hmul, floor_div_nat n (by positivity)]
-  have hfloor_tau : ∀ q : ℕ, Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)) = q / 2 := by
-    intro q
-    have hmul : (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)) = (q : ℝ) / ((2 : ℕ) : ℝ) := by
-      push_cast; ring
-    rw [hmul, floor_div_nat q (by norm_num)]
-  simp_rw [hfloor_rho]
-  have hdiv_tendsto : Tendsto (fun n : ℕ ↦ n / M) atTop atTop := by
-    rw [tendsto_atTop_atTop]
-    intro b
-    refine ⟨b * M, fun n hn ↦ ?_⟩
-    exact (Nat.le_div_iff_mul_le hM).mpr hn
-  have herr_comp :
-      Tendsto (fun n : ℕ ↦
-        ENNReal.ofReal (Matrix.traceNorm
-          (Λ (n / M) (bipartiteCopies (n / M) τ) -
-            bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * ((n / M : ℕ) : ℝ))))))
-        atTop (𝓝 0) := by
-    have h1 := hΛerr.comp hdiv_tendsto
-    simpa [Function.comp_def, ENNReal.ofReal_zero] using
-      (ENNReal.continuous_ofReal.tendsto 0).comp h1
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds herr_comp
-    (Eventually.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [hdiv_tendsto.eventually hΛP] with n hPq
-  set q := n / M
-  have hqM_le : q * M ≤ n := Nat.div_mul_le_self n M
-  have hk_le : n / (4 * M) ≤ q / 2 := by
-    have hdiv : n / (4 * M) = q / 4 := by
-      rw [mul_comm 4 M, ← Nat.div_div_eq_div_mul]
-    rw [hdiv]
-    exact Nat.div_le_div_left (by decide : 2 ≤ 4) (by decide : 0 < 2)
-  obtain ⟨Ψ, hLOCC, hΨeq⟩ := hPq
-  obtain ⟨H, hHTP, rfl⟩ := isFiniteRoundLOCC_iff.mp hLOCC
-  have hHmap : (H.toSeparableOperation KrausGate.ev).map = Λ q := by
-    apply LinearMap.ext
-    intro X
-    exact (H.toSeparableOperation_map KrausGate.ev X).trans (hΨeq X).symm
-  have hH_out : Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)) = q / 2 := hfloor_tau q
-  let cPre := keepPrefixCopiesCircuit A B hqM_le
-  let cUnflat := bipartiteReindexCircuit
-    (flattenCopiesEquiv q M A) (flattenCopiesEquiv q M B)
-  let cPrep := bipartiteTensorCopies C q
-  let cCastOut := bipartiteReindexCircuit
-    (castCopiesEquiv hH_out (Fin 2)) (castCopiesEquiv hH_out (Fin 2))
-  let cKeep := keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le
-  let D := (((cPre.comp cUnflat).comp cPrep).comp H).comp (cCastOut.comp cKeep)
-  have hDTP : D.Forall KrausGate.ev KrausFamily.IsTP :=
-    ((((forall_isTP_keepPrefixCopiesCircuit A B hqM_le).comp _
-      (forall_isTP_bipartiteReindexCircuit _ _)).comp _
-      (forall_isTP_bipartiteTensorCopies hCTP q)).comp _ hHTP).comp _
-      ((forall_isTP_bipartiteReindexCircuit _ _).comp _
-        (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le))
-  have hpre :
-      ((cPre.comp cUnflat).toSeparableOperation KrausGate.ev).map (bipartiteCopies n ρ) =
-        bipartiteCopies q (bipartiteCopies M ρ) := by
-    rw [toSeparableOperation_map_comp, toSeparableOperation_map_keepPrefixCopiesCircuit hqM_le hρtr,
-      toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_mul_eq_submatrix]
-    ext ⟨a, b⟩ ⟨a', b'⟩
-    simp [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply]
-  have hD_mid :
-      ((((cPre.comp cUnflat).comp cPrep).comp H).toSeparableOperation KrausGate.ev).map
-          (bipartiteCopies n ρ) =
-        Λ q (bipartiteCopies q τ) := by
-    rw [toSeparableOperation_map_comp, toSeparableOperation_map_comp, hpre,
-      toSeparableOperation_map_bipartiteTensorCopies, hHmap]
-  have hpost_target :
-      ((cCastOut.comp cKeep).toSeparableOperation KrausGate.ev).map
-          (bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)))) =
-        bellPairTarget (n / (4 * M)) := by
-    rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteReindexCircuit]
-    have hcast :
-        (bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)))).submatrix
-          (Equiv.prodCongr (castCopiesEquiv hH_out (Fin 2)).symm
-            (castCopiesEquiv hH_out (Fin 2)).symm)
-          (Equiv.prodCongr (castCopiesEquiv hH_out (Fin 2)).symm
-            (castCopiesEquiv hH_out (Fin 2)).symm) =
-        bellPairTarget (q / 2) := by
-      ext ⟨a, b⟩ ⟨a', b'⟩
-      simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply, bellPairTarget,
-        bipartiteCopies_apply, castCopiesEquiv]
-      exact (finCongr hH_out).prod_comp fun i : Fin (q / 2) ↦
-        Matrix.omegaProj 2 (a i, b i) (a' i, b' i)
-    rw [hcast]
-    exact toSeparableOperation_map_keepPrefixCopiesCircuit hk_le
-      (Matrix.trace_omegaProj (d := 2) (by decide))
-  have hpost_TP : (cCastOut.comp cKeep).Forall KrausGate.ev KrausFamily.IsTP :=
-    (forall_isTP_bipartiteReindexCircuit _ _).comp _
-      (forall_isTP_keepPrefixCopiesCircuit (Fin 2) (Fin 2) hk_le)
-  have hcontract :
-      Matrix.traceNorm
-          ((D.toSeparableOperation KrausGate.ev).map (bipartiteCopies n ρ) -
-            bellPairTarget (n / (4 * M))) ≤
-        Matrix.traceNorm
-          (Λ q (bipartiteCopies q τ) -
-            bellPairTarget (Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * (q : ℝ)))) := by
-    dsimp only [D]
-    rw [toSeparableOperation_map_comp, hD_mid, ← hpost_target, ← map_sub]
-    exact ((cCastOut.comp cKeep).isTP_toSeparableOperation KrausGate.ev
-      hpost_TP).traceNorm_map_le _
-  have hmin := minDistillationError_le_of_mem IsBipartiteFiniteRoundLOCC ρ
-    (n := n) (k := n / (4 * M)) (isBipartiteFiniteRoundLOCC_toSeparableOperation D hDTP)
-  exact hmin.trans (ENNReal.ofReal_le_ofReal hcontract)
+  obtain ⟨Λ, hΛ, herr⟩ := hτ
+  obtain ⟨C, hC, rfl⟩ := hΦ.exists_circuit
+  have hdiv : Tendsto (fun n : ℕ ↦ n / M) atTop atTop := Nat.tendsto_div_const_atTop hM.ne'
+  refine isAchievableDistillationRate_of_tendsto (herr.comp hdiv)
+    ((hdiv.eventually hΛ).mono fun n hq k hk ↦ ?_)
+  have hk_le : k ≤ Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * ((n / M : ℕ) : ℝ)) := by
+    have h₁ : k = n / (4 * M) := by
+      rw [hk, ← Nat.floor_div_eq_div (K := ℝ)]; congr 1; push_cast; ring
+    have h₂ : Nat.floor (((1 / 2 : ℝ≥0) : ℝ) * ((n / M : ℕ) : ℝ)) = n / M / 2 := by
+      generalize n / M = q
+      rw [← Nat.floor_div_eq_div (K := ℝ)]; congr 1; push_cast; ring
+    rw [h₁, h₂, mul_comm 4 M, ← Nat.div_div_eq_div_mul]
+    exact Nat.div_le_div_left (by decide) (by decide)
+  obtain ⟨F, hF, hFmap⟩ := exists_isBipartiteFiniteRoundLOCC_blocks hρtr (Nat.div_mul_le_self n M)
+  obtain ⟨Φ', hΦ', hle⟩ := (hq.comp ((isBipartiteFiniteRoundLOCC_toSeparableOperation _
+    (forall_isTP_bipartiteTensorCopies hC (n / M))).comp hF)).exists_fewer_pairs hk_le
+  refine ⟨Φ', hΦ', (hle _).trans_eq ?_⟩
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, hFmap,
+    toSeparableOperation_map_bipartiteTensorCopies]
+  rfl
 
 end BlockRateTransfer
 
@@ -226,40 +117,16 @@ theorem distillableEntanglement_pos_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDi
       (classLe_isBipartiteFiniteRoundLOCC_isBipartiteLOCCClosure h))
     hρ hρtr).mp hop
   obtain ⟨M, hM, Φ, hΦ, herr⟩ := htwo (1 / 100) (by norm_num)
-  obtain ⟨Ψ, hLOCC, hΨeq⟩ := hΦ
-  obtain ⟨C, hCTP, rfl⟩ := isFiniteRoundLOCC_iff.mp hLOCC
-  have hCmap : (C.toSeparableOperation KrausGate.ev).map = Φ := by
-    apply LinearMap.ext
-    intro X
-    exact (C.toSeparableOperation_map KrausGate.ev X).trans (hΨeq X).symm
-  set τ := (C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ)
-  have hτ_psd : τ.PosSemidef := by
-    change ((C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ)).PosSemidef
-    rw [SeparableOperation.map_apply]
-    refine Finset.sum_induction _ Matrix.PosSemidef (fun _ _ ha hb ↦ ha.add hb)
-      Matrix.PosSemidef.zero fun i _ ↦ ?_
-    exact (bipartiteCopies_posSemidef M hρ).mul_mul_conjTranspose_same _
-  have hτ_tr : τ.trace = 1 := by
-    have htp := C.isTP_toSeparableOperation KrausGate.ev hCTP
-    change ((C.toSeparableOperation KrausGate.ev).toKrausFamily.map (bipartiteCopies M ρ)).trace = 1
-    rw [KrausFamily.trace_map htp, trace_bipartiteCopies_eq_one M hρtr]
-  have hov : 99 / 100 ≤ Matrix.maxEntangledOverlap 2 τ := by
-    have hge := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide) τ
-    have hτ_eq : τ = Φ (bipartiteCopies M ρ) := by
-      dsimp only [τ]
-      rw [hCmap]
-    rw [hτ_eq] at hge
-    rw [← hτ_eq] at hge
-    have hnorm : Matrix.traceNorm (τ - Matrix.omegaProj 2) < 1 / 100 := by
-      rwa [hτ_eq]
-    linarith
-  have hτ_rate := isAchievableDistillationRate_half_of_maxEntangledOverlap_ge hτ_psd hτ_tr hov
-  have hρ_rate := isAchievableDistillationRate_inv_four_mul_of_prep hρtr hM C hCTP hτ_rate
-  have hr_pos : (0 : ℝ≥0) < ((4 * M : ℕ) : ℝ≥0)⁻¹ := by
-    have h4M : 0 < 4 * M := by omega
-    exact inv_pos.mpr (by exact_mod_cast h4M)
-  exact lt_of_lt_of_le (ENNReal.coe_pos.mpr hr_pos)
-    (le_distillableEntanglement_of_achievable hρ_rate)
+  have hov : 99 / 100 ≤ Matrix.maxEntangledOverlap 2 (Φ (bipartiteCopies M ρ)) := by
+    linarith [Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+      (Φ (bipartiteCopies M ρ))]
+  have hτ := isAchievableDistillationRate_half_of_maxEntangledOverlap_ge
+    (hΦ.posSemidef_map (bipartiteCopies_posSemidef M hρ))
+    ((hΦ.trace_map _).trans (trace_bipartiteCopies_eq_one M hρtr)) hov
+  have hr_pos : (0 : ℝ≥0) < ((4 * M : ℕ) : ℝ≥0)⁻¹ :=
+    inv_pos.mpr (by exact_mod_cast (by omega : 0 < 4 * M))
+  exact lt_of_lt_of_le (ENNReal.coe_pos.mpr hr_pos) (le_distillableEntanglement_of_achievable
+    (isAchievableDistillationRate_inv_four_mul_of_prep hρtr hM hΦ hτ))
 
 /-- **Master positive-rate equivalence across all protocol classes `LOCC_ℕ ≤ P ≤ cl(SEP)`:**
 a bipartite density matrix has strictly positive asymptotic distillable entanglement `E_D^P(ρ) > 0`
