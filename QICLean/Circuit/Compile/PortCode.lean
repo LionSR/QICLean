@@ -719,11 +719,13 @@ theorem portZeroEncode_apply (N W d : ℕ) [NeZero W] [NeZero d]
 
 /-- For `W = 2 * k + 1`, `portZeroEncode N (2 * k + 1) d` coincides with the `portWireEmbedding`
 encoding of `PortCode`. -/
-theorem portZeroEncode_eq_portWireEmbedding (N k d : ℕ) [NeZero d]
-    (ρ : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ) :
-    portZeroEncode N (2 * k + 1) d ρ =
-      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev ρ) := by
+theorem portZeroEncode_eq_portWireEmbedding (N k d : ℕ) [NeZero d] :
+    portZeroEncode N (2 * k + 1) d =
+      (reindexAlgEquiv ℂ ℂ
+        (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+        (encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev := by
+  ext1 ρ
+  change _ = reindexAlgEquiv ℂ ℂ _ ((encodeCircuit _ _).map KrausGate.ev ρ)
   rw [reindex_map_encodeCircuit, portZeroEncode, KrausFamily.map_embed_apply]
   rfl
 
