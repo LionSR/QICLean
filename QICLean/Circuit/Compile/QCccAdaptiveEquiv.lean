@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Compile.PortAdaptive
 public import QICLean.Circuit.Compile.QCccPort
+public import QICLean.Circuit.Model.QCccOneRound
 public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
@@ -77,25 +78,11 @@ theorem singleSiteMeasureLayer_kraus {Y : S → Type} [∀ s, Fintype (Y s)]
     (singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i =
       placeSingleSite s₀ (Matrix.single (singleSiteMeasureLayerIndexEquiv s₀ i)
         (singleSiteMeasureLayerIndexEquiv s₀ i) (1 : ℂ)) := by
-  have hk := Layer.kraus_ofOnsite (Γ := Γ) (G := KrausGate) KrausGate.ev
-    (fun s ↦ if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1) i
-  refine hk.trans ?_
-  rw [placeSingleSite]
-  congr 1; funext s
-  by_cases h : s = s₀
-  · subst h
-    simp only [↓reduceDIte]
-    have key : ∀ (F : KrausFamily (Y s) (Y s)) (hF : F = KrausFamily.measure (Y s))
-        (j : F.Index), F.op j =
-        Matrix.single (cast (congrArg KrausFamily.Index hF) j : Y s)
-          (cast (congrArg KrausFamily.Index hF) j : Y s) (1 : ℂ) := by
-      rintro _ rfl _; rfl
-    exact key _ (ite_eq_left rfl) _
-  · rw [dite_eq_right h]
-    have key : ∀ (F : KrausFamily (Y s) (Y s))
-        (hF : F = KrausFamily.single (1 : Matrix (Y s) (Y s) ℂ)) (j : F.Index), F.op j = 1 := by
-      rintro _ rfl _; rfl
-    exact key _ (ite_eq_right h) _
+  ext y x
+  rw [kraus_singleSiteMeasureLayer, placeSingleSite_single_eq_diagonal, Matrix.diagonal_apply]
+  by_cases h : y = x
+  · subst h; simp
+  · simp [h]
 
 /-- Prepending an onsite unitary layer to a sequential site LOCC circuit preserves its site list. -/
 theorem IsSequentialSiteLOCC.prependOnsiteUnitary {Y : S → Type}
@@ -496,8 +483,8 @@ variable {Γ Z F₂ F₁}
 
 private theorem forgetEnv_apply (M : Matrix (Config fun s ↦ Z s × (F₂ s × F₁ s))
     (Config fun s ↦ Z s × (F₂ s × F₁ s)) ℂ) (y y' : Config fun s ↦ Z s × F₂ s) :
-    forgetEnv Γ Z F₂ F₁ M y y' =
-      ∑ f : Config F₁, M (fun s ↦ ((y s).1, ((y s).2, f s))) fun s ↦ ((y' s).1, ((y' s).2, f s)) := by
+    forgetEnv Γ Z F₂ F₁ M y y' = ∑ f : Config F₁,
+      M (fun s ↦ ((y s).1, ((y s).2, f s))) fun s ↦ ((y' s).1, ((y' s).2, f s)) := by
   rw [forgetEnv, LinearMap.comp_apply, map_traceCircuit_apply]
   exact Finset.sum_congr rfl fun f _ ↦ map_relabelCircuit_apply _ M _ _
 

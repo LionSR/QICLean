@@ -34,8 +34,8 @@ a reference vector `ref F` of norm at most one.
   second; the second also bounds the pair sources of every monomial.
 
 The closure properties of `HasSourceBoundedChange` are: weaker bounds; reorderings of the sheets,
-before or after a change, and identity changes; a change of one sheet or of two adjacent sheets, lifted to the
-whole stack; and the activation of an auxiliary sheet. The words of the births
+before or after a change, and identity changes; a change of one sheet or of two adjacent sheets,
+lifted to the whole stack; and the activation of an auxiliary sheet. The words of the births
 (`Word.isBoundedChange_toOriginalCircuit`), the words without gates of the exchanges
 (`Word.isBoundedChange_toOriginalCircuit_of_sourceCount_eq_zero`) and the chains of the deaths
 (`Monomial.isBoundedChange_toOriginalCircuit`) are bounded changes.
