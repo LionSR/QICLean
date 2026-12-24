@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Thermal.MutualInformation
 import QICLean.Entropy.Relative.KleinInequality
