@@ -276,6 +276,23 @@ of $U'=iHU$, $U(0)=1$.
     bounded by Lemma~\ref{lem:stretched_decay_tail}.
 \end{proof}
 
+\begin{theorem}[Localization of the inverse evolution]
+    \label{thm:decaying_inverse_localization}
+    \lean{ManyBody.hasDerivWithinAt_reversed_propagator,
+        ManyBody.exists_norm_inverse_propagator_sub_regionExpectation_le}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    The second bound of Theorem~\ref{thm:decaying_localization} holds with the same constant
+    for $U(t)AU(t)^\dagger$ in place of $U(t)^\dagger AU(t)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization}
+    The unitaries $W(s)=U(t(1-s))U(t)^\dagger$ satisfy $W(0)=1$, $W(1)=U(t)^\dagger$ and
+    $W'(s)=i\,(-t)H(t(1-s))\,W(s)$. The interaction $-t\,\Phi(t(1-s))$ has the same decay
+    bound, since $t\le1$.
+\end{proof}
+
 \begin{theorem}[Localization at all times]
     \label{thm:decaying_localization_all_times}
     \lean{ManyBody.norm_heisenbergEvolution_sub_regionExpectation_le,
@@ -499,6 +516,29 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
     $b|D_j|(m+1)^{k+1}e^{-cm^\alpha}$, since the sites of $N_m(D_j)$ have distance
     greater than $m$ from the complement of $Z_j$. The power of $m$ is absorbed in the
     rate $2^\alpha c'<c$, and $l^\alpha\le2^\alpha m^\alpha+1$.
+\end{proof}
+
+\begin{theorem}[Conjugation by the uncut factor]
+    \label{thm:cut_conjugation_locality}
+    \lean{ManyBody.IsCutPropagator.hasDerivWithinAt_mul_restrict,
+        ManyBody.exists_norm_cut_conj_sub_regionExpectation_le}
+    \leanok
+    \uses{def:cut_propagator, def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    For all $K_G$, $k$, $b_1$, $c>0$ and $0<\alpha\le1$ there is $C>0$ such that on every
+    finite graph whose spheres have at most $K_G(r+1)^k$ sites, for an
+    $F_{c,\alpha,k+2}$-decay bound $0\le b\le b_1$, the product
+    $U_0(t)=U_I(t)U_{I^c}(t)$ satisfies
+    \begin{align}
+        \lVert U_0(t)AU_0(t)^\dagger-E_{N_l(S)}(U_0(t)AU_0(t)^\dagger)\rVert
+        \le b\lVert A\rVert|S|\,Ce^{-cl^\alpha} \notag
+    \end{align}
+    for every $I$, $S$, every $A$ supported on $S$, $l\in\N$ and $t\in[0,1]$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cut_propagator_properties, thm:decaying_inverse_localization}
+    $U_0$ is the propagator of the terms that do not cross $I$. Apply
+    Theorem~\ref{thm:decaying_inverse_localization} to them.
 \end{proof}
 
 \begin{theorem}[Cutting a ring at the ends of an arc]

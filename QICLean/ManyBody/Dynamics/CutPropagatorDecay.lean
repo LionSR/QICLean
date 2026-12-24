@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.CutPropagator
+public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 
 /-!
 # The error of cutting an evolution along a region
@@ -24,6 +25,8 @@ total weight at most `b (|D₁| + |D₂|) M e^{-c'' m^α}`. The other crossing t
 * `ManyBody.norm_partialHamiltonian_sub_regionExpectation_le`: the localization of the evolved
   terms supported in a region, for a general decay function.
 * `ManyBody.exists_norm_propagator_sub_cut_le`: the error of the factorization.
+* `ManyBody.exists_norm_cut_conj_sub_regionExpectation_le`: conjugation by the factor
+  `U_I U_{Iᶜ}` is quasi-local.
 * `ManyBody.exists_cut_factorization`: the factorization with the properties of its factors.
 
 ## References
@@ -203,12 +206,8 @@ theorem exists_norm_propagator_sub_cut_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c 
   -- the propagator of the terms that do not cross
   set Φ₀ : ℝ → Interaction X T := fun s ↦ (Φ s).restrict (· ∉ crossingTerms T I) with hΦ₀
   have hU₀ (s : ℝ) (hs : s ∈ Set.Icc (0 : ℝ) 1) : HasDerivWithinAt (fun s ↦ UI s * UC s)
-      (Complex.I • ((Φ₀ s).hamiltonian * (UI s * UC s))) (Set.Icc 0 1) s := by
-    have h := hK.hasDerivWithinAt_mul hcont hs
-    have h1 := (Φ s).partialHamiltonian_inside_add_outside_add_crossing I
-    have h2 := (Φ s).partialHamiltonian_filter_add_filter_not (· ∉ crossingTerms T I)
-    simp only [not_not, Finset.filter_univ_mem] at h2
-    rwa [add_right_cancel (h1.trans h2.symm), ← Interaction.hamiltonian_restrict] at h
+      (Complex.I • ((Φ₀ s).hamiltonian * (UI s * UC s))) (Set.Icc 0 1) s :=
+    hK.hasDerivWithinAt_mul_restrict hcont hs
   -- the localization of the terms near one part of the boundary
   have hloc (D Z : Finset V) (hDZ : graphNeighborhood G D l ⊆ Z) (s : ℝ)
       (hs : s ∈ Set.Icc (0 : ℝ) 1) :
@@ -338,5 +337,43 @@ theorem exists_cut_factorization (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c c' α : �
     hK.mem_supportedOperators hcont ht, h G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU I D₁ D₂ Z₁
       Z₂ l hD hZ₁ hZ₂ hZ UI UC K₁ K₂ hK t ht⟩,
     fun w hw hΦ t ht ↦ hK.commute_piKronecker hcont hw hΦ ht⟩
+
+/-- **Conjugation by the uncut factor is quasi-local.** The product `U₀ = U_I U_{Iᶜ}` of the
+propagators of the terms on the two sides of a cut is the propagator of an interaction with the same
+decay. Hence `A ↦ U₀ A U₀ᴴ` maps an operator on `S` to an operator approximated on the
+neighbourhoods of `S`, with an error independent of the cut. -/
+theorem exists_norm_cut_conj_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c α : ℝ}
+    (hc : 0 < c) (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
+      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+      (G : SimpleGraph V),
+      (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+        Kg * ((d : ℝ) + 1) ^ kg) →
+      ∀ (Φ : ℝ → Interaction X T) (β : κ → ℝ) (b : ℝ), 0 ≤ b → b ≤ b₁ →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian) →
+      (∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)) →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) →
+      HasDecayBound G T β (stretchedDecayFunction c α (kg + 2)) b →
+      ∀ (I : Finset V) (P₁ P₂ : Finset κ) (Z₁ Z₂ : Finset V)
+        (UI UC K₁ K₂ : ℝ → Matrix (Config X) (Config X) ℂ),
+      IsCutPropagator Φ I P₁ P₂ Z₁ Z₂ UI UC K₁ K₂ →
+      ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        ‖UI t * UC t * A * (UI t * UC t)ᴴ -
+            regionExpectation (graphNeighborhood G S l) (UI t * UC t * A * (UI t * UC t)ᴴ)‖ ≤
+          b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
+  obtain ⟨C, hC, h⟩ := exists_norm_inverse_propagator_sub_regionExpectation_le.{uV, uX, uk} Kg kg
+    b₁ hc hα hα1
+  refine ⟨C, hC, ?_⟩
+  intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb I P₁ P₂ Z₁ Z₂ UI UC K₁ K₂ hK S A hA
+    l t ht
+  classical
+  refine h G hG (fun s ↦ (Φ s).restrict (· ∉ crossingTerms T I)) β b hb0 hb₁
+    (fun r hr k ↦ Interaction.isHermitian_restrict_term (hHerm r hr k)) (fun k ↦ ?_)
+    (fun r hr k ↦ (Interaction.norm_restrict_term_le _ _ k).trans (hβ r hr k)) hb
+    (fun s ↦ UI s * UC s) (by simp [hK.inside_zero, hK.outside_zero])
+    (fun s hs ↦ hK.hasDerivWithinAt_mul_restrict hcont hs) S A hA l t ht
+  by_cases hk : k ∈ crossingTerms T I
+  · simpa [hk] using continuousOn_const
+  · simpa [hk] using hcont k
 
 end ManyBody

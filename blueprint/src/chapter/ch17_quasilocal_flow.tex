@@ -203,13 +203,15 @@ $P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\de
     \begin{align}
         \lVert U(s)-U_I(s)U_{I^c}(s)K_1(s)K_2(s)\rVert & \le Ce^{-cl^\alpha}\notag
     \end{align}
-    for $0\le s\le1$. A product of on-site unitaries that commutes with all $\Phi_i(s)$ commutes
-    with these four unitaries.
+    for $0\le s\le1$. The product $U_0=U_I(s)U_{I^c}(s)$ satisfies~(\ref{eq:quasilocal_flow}) with
+    $U_0AU_0^\dagger$ in place of $U(s)^\dagger AU(s)$. A product of on-site unitaries that
+    commutes with all $\Phi_i(s)$ commutes with these four unitaries.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:spectral_flow_interaction, thm:decaying_localization, thm:cut_factorization_ring}
-    Apply Theorems~\ref{thm:decaying_localization} and~\ref{thm:cut_factorization_ring} to the
-    interaction of Theorem~\ref{thm:spectral_flow_interaction}.
+    \uses{thm:spectral_flow_interaction, thm:decaying_localization, thm:cut_factorization_ring,
+        thm:cut_conjugation_locality}
+    Apply Theorems~\ref{thm:decaying_localization}, \ref{thm:cut_factorization_ring}
+    and~\ref{thm:cut_conjugation_locality} to the interaction of Theorem~\ref{thm:spectral_flow_interaction}.
 \end{proof}
 
 \section{Quasi-local operators about balls}

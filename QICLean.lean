@@ -1502,6 +1502,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 public import QICLean.ManyBody.Dynamics.DecayPropagation
+public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.GraphGrowth
@@ -1662,6 +1663,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.DecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow

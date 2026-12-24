@@ -293,6 +293,21 @@ theorem hasDerivWithinAt_mul (h : IsCutPropagator Φ I P₁ P₂ Z₁ Z₂ UI UC
       ((Φ t).partialHamiltonian_mem_supportedOperators fun _ hk ↦
         Finset.subset_compl_iff_disjoint_right.mpr (mem_outsideTerms.mp hk).2) disjoint_compl_right)
 
+open Classical in
+/-- The product `U₀ = U_I U_{Iᶜ}` is the propagator of the restriction of the interaction to the
+terms that do not cross `I`. -/
+theorem hasDerivWithinAt_mul_restrict (h : IsCutPropagator Φ I P₁ P₂ Z₁ Z₂ UI UC K₁ K₂)
+    (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Icc 0 1)) {t : ℝ}
+    (ht : t ∈ Icc (0 : ℝ) 1) :
+    HasDerivWithinAt (fun t ↦ UI t * UC t)
+      (Complex.I • (((Φ t).restrict (· ∉ crossingTerms T I)).hamiltonian * (UI t * UC t)))
+      (Icc 0 1) t := by
+  have h0 := h.hasDerivWithinAt_mul hcont ht
+  have h1 := (Φ t).partialHamiltonian_inside_add_outside_add_crossing I
+  have h2 := (Φ t).partialHamiltonian_filter_add_filter_not (· ∉ crossingTerms T I)
+  simp only [not_not, Finset.filter_univ_mem] at h2
+  rwa [add_right_cancel (h1.trans h2.symm), ← Interaction.hamiltonian_restrict] at h0
+
 /-- **The exact factor of the crossing terms.** With `U₀ = U_I U_{Iᶜ}`, the evolution is
 `U = U₀ K` where `K = U₀ᴴ U` solves `K' = i (U₀ᴴ H_∂ U₀) K` and `H_∂` is the sum of the terms that
 meet both `I` and its complement. -/

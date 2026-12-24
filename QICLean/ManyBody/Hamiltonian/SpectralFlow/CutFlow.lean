@@ -43,8 +43,8 @@ universe uX uk
 /-- **The spectral flow on a ring factorizes at the ends of an arc.** The flow of
 `ManyBody.exists_quasilocal_spectralFlow` on the cycle graph, for the arc from `a` to `a'` or its
 complement, when the two arcs between `a` and `a'` have at least `2 l` inner sites each. The
-constants depend on `δ` and on the parameters of the interactions, and not on the length of the ring
-or on the arc. -/
+conjugation `A ↦ U₀ A U₀ᴴ` by the factor `U₀ = U_I U_{Iᶜ}` is quasi-local. The constants depend on
+`δ` and on the parameters of the interactions, and not on the length of the ring or on the arc. -/
 theorem exists_cut_spectralFlow_cycleGraph {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ b₁ : ℝ) :
     ∃ C c α : ℝ, 0 < C ∧ 0 < c ∧ 0 < α ∧ α ≤ 1 ∧
       ∀ {N : ℕ} [NeZero N] {X : Fin N → Type uX} [∀ v, Fintype (X v)]
@@ -77,7 +77,12 @@ theorem exists_cut_spectralFlow_cycleGraph {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ
                 (UI s ∈ supportedOperators X I ∧ UC s ∈ supportedOperators X Iᶜ ∧
                   K₁ s ∈ supportedOperators X (graphBall (SimpleGraph.cycleGraph N) a l) ∧
                   K₂ s ∈ supportedOperators X (graphBall (SimpleGraph.cycleGraph N) a' l)) ∧
-                ‖U s - UI s * UC s * (K₁ s * K₂ s)‖ ≤ C * Real.exp (-(c * (l : ℝ) ^ α))) ∧
+                ‖U s - UI s * UC s * (K₁ s * K₂ s)‖ ≤ C * Real.exp (-(c * (l : ℝ) ^ α)) ∧
+                ∀ (S : Finset (Fin N)), ∀ A ∈ supportedOperators X S, ∀ m : ℕ,
+                  ‖UI s * UC s * A * (UI s * UC s)ᴴ -
+                      regionExpectation (graphNeighborhood (SimpleGraph.cycleGraph N) S m)
+                        (UI s * UC s * A * (UI s * UC s)ᴴ)‖ ≤
+                    ‖A‖ * S.card * (C * Real.exp (-(c * (m : ℝ) ^ α)))) ∧
               ∀ w : (v : Fin N) → Matrix (X v) (X v) ℂ, (∀ v, w v ∈ unitaryGroup (X v) ℂ) →
                 (∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ i, Commute (piKronecker w) ((Φ s).term i)) →
                 ∀ s ∈ Set.Icc (0 : ℝ) 1, Commute (piKronecker w) (UI s) ∧
@@ -94,32 +99,40 @@ theorem exists_cut_spectralFlow_cycleGraph {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ
     exists_norm_propagator_sub_regionExpectation_le.{0, uX, uk} 2 0 b hc hα hα1
   obtain ⟨C₂, hC₂, hcut⟩ := exists_cut_factorization_cycleGraph.{uX, uk} b
     (by positivity : 0 ≤ c / 4) hrate hα hα1
-  refine ⟨b * C₁ + b * C₂ + 1, c / 4, α, by positivity, by positivity, hα, hα1, ?_⟩
+  obtain ⟨C₃, hC₃, hconj⟩ :=
+    exists_norm_cut_conj_sub_regionExpectation_le.{0, uX, uk} 2 0 b hc hα hα1
+  refine ⟨b * C₁ + b * C₂ + b * C₃ + 1, c / 4, α, by positivity, by positivity, hα, hα1, ?_⟩
   intro N _ X _ _ ι _ T Φ Φ' β P hI hβ hΦ'c hPc
   obtain ⟨U, Ω, β', ⟨hU0, hU⟩, ⟨hΩc, hΩ, hdecay⟩, hsymm, hw⟩ :=
     hflow (SimpleGraph.cycleGraph N) Φ Φ' β P hI hβ hΦ'c hPc
-  refine ⟨U, hU0, fun s hs ↦ ⟨(hU s hs).2.1, (hU s hs).2.2, fun S A hA l ↦ ?_⟩, hsymm,
-    fun I a a' l hIa h₁ h₂ ↦ ?_⟩
-  · refine (hloc _ (hI 0 ⟨le_rfl, zero_le_one⟩).1.card_sphere_le Ω β' b hb le_rfl
-      (fun t ht k ↦ (hΩ t ht k).1) hΩc (fun t ht k ↦ (hΩ t ht k).2) hdecay U hU0
-      (fun t ht ↦ (hU t ht).1) S A hA l s hs).trans ?_
-    have hexp : Real.exp (-(c * (l : ℝ) ^ α)) ≤ Real.exp (-(c / 4 * (l : ℝ) ^ α)) := by
-      gcongr
-      linarith
-    calc b * ‖A‖ * S.card * (C₁ * Real.exp (-(c * (l : ℝ) ^ α)))
-        = ‖A‖ * S.card * (b * C₁ * Real.exp (-(c * (l : ℝ) ^ α))) := by ring
-      _ ≤ ‖A‖ * S.card * ((b * C₁ + b * C₂ + 1) * Real.exp (-(c / 4 * (l : ℝ) ^ α))) := by
+  have hsphere := (hI 0 ⟨le_rfl, zero_le_one⟩).1.card_sphere_le
+  have h₁ := mul_nonneg hb hC₁.le
+  have h₂ := mul_nonneg hb hC₂.le
+  have h₃ := mul_nonneg hb hC₃.le
+  -- a localization bound with the constants of the interaction, in terms of the final ones
+  have hweak {C' x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hC' : b * C' ≤ b * C₁ + b * C₂ + b * C₃ + 1)
+      (m : ℕ) : b * x * y * (C' * Real.exp (-(c * (m : ℝ) ^ α))) ≤
+        x * y * ((b * C₁ + b * C₂ + b * C₃ + 1) * Real.exp (-(c / 4 * (m : ℝ) ^ α))) := by
+    calc b * x * y * (C' * Real.exp (-(c * (m : ℝ) ^ α)))
+        = x * y * (b * C' * Real.exp (-(c * (m : ℝ) ^ α))) := by ring
+      _ ≤ x * y * ((b * C₁ + b * C₂ + b * C₃ + 1) * Real.exp (-(c / 4 * (m : ℝ) ^ α))) := by
           gcongr
-          have := mul_nonneg hb hC₂.le
           linarith
-  · obtain ⟨UI, UC, K₁, K₂, -, hbd, hcomm⟩ := hcut Ω β' b hb le_rfl
+  refine ⟨U, hU0, fun s hs ↦ ⟨(hU s hs).2.1, (hU s hs).2.2, fun S A hA l ↦ ?_⟩, hsymm,
+    fun I a a' l hIa hl hl' ↦ ?_⟩
+  · exact (hloc _ hsphere Ω β' b hb le_rfl (fun t ht k ↦ (hΩ t ht k).1) hΩc
+      (fun t ht k ↦ (hΩ t ht k).2) hdecay U hU0 (fun t ht ↦ (hU t ht).1) S A hA l s hs).trans
+      (hweak (norm_nonneg _) (Nat.cast_nonneg _) (by linarith) l)
+  · obtain ⟨UI, UC, K₁, K₂, hK, hbd, hcomm⟩ := hcut Ω β' b hb le_rfl
       (fun t ht k ↦ (hΩ t ht k).1) hΩc (fun t ht k ↦ (hΩ t ht k).2) hdecay U hU0
-      (fun t ht ↦ (hU t ht).1) I a a' l hIa h₁ h₂
-    refine ⟨UI, UC, K₁, K₂, fun s hs ↦ ⟨(hbd s hs).1, (hbd s hs).2.1, (hbd s hs).2.2.trans ?_⟩,
+      (fun t ht ↦ (hU t ht).1) I a a' l hIa hl hl'
+    refine ⟨UI, UC, K₁, K₂, fun s hs ↦ ⟨(hbd s hs).1, (hbd s hs).2.1, (hbd s hs).2.2.trans ?_,
+      fun S A hA m ↦ (hconj _ hsphere Ω β' b hb le_rfl (fun t ht k ↦ (hΩ t ht k).1) hΩc
+        (fun t ht k ↦ (hΩ t ht k).2) hdecay I _ _ _ _ UI UC K₁ K₂ hK S A hA m s hs).trans
+        (hweak (norm_nonneg _) (Nat.cast_nonneg _) (by linarith) m)⟩,
       fun w hwu hΦw ↦ hcomm w hwu (hw w hwu hΦw)⟩
     rw [← mul_assoc]
     gcongr
-    have := mul_nonneg hb hC₁.le
     linarith
 
 end ManyBody

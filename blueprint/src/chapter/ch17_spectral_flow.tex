@@ -231,6 +231,32 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     in the kernel of $P$.
 \end{definition}
 
+\begin{theorem}[Ground projections along a gapped path]
+    \label{thm:ground_projection_patch}
+    \lean{ManyBody.groundProjection_mulVec_eq_self_iff,
+        ManyBody.IsGapped.eq_or_le_of_mulVec_eq, ManyBody.isSpectralPatch_groundProjection,
+        ManyBody.abs_sub_le_of_isGapped, ManyBody.norm_groundProjection_sub_le,
+        ManyBody.continuousOn_groundProjection}
+    \leanok
+    \uses{def:spectral_patch, def:hamiltonians_gap}
+    Let $H$ and $H'$ be Hermitian with ground energies $E$ and $E'$ and all other eigenvalues
+    at least $E+\delta$ and $E'+\delta$, $\delta>0$, and let $P$ and $P'$ be the projections
+    onto their ground spaces. Then $P$ is a spectral patch of $H$ with separation $\delta$, and
+    \begin{align}
+        |E-E'|\le\lVert H-H'\rVert,\quad
+        \lVert P-P'\rVert\le\frac{4\lVert H-H'\rVert}{\delta}.\notag
+    \end{align}
+    Hence along a continuous path of Hermitian matrices with a uniform gap above the ground
+    energy the projections onto the ground spaces are continuous.
+\end{theorem}
+\begin{proof}\leanok
+    From $H\ge E$ and $H'\ge H-\lVert H-H'\rVert$ follows $E'\ge E-\lVert H-H'\rVert$, and
+    the first bound follows by symmetry. The gap gives
+    $\lVert(1-P)X\rVert\le\delta^{-1}\lVert(H-E)X\rVert$ for every $X$. For $X=P'$,
+    $(H-E)P'=(H-H'-E+E')P'$, so $\lVert(1-P)P'\rVert\le2\lVert H-H'\rVert/\delta$. The same
+    holds with $H$ and $H'$ exchanged, and $P-P'=P(1-P')-(1-P)P'$.
+\end{proof}
+
 \begin{theorem}[The filtered operator preserves a patch]
     \label{thm:spectral_cutoff_commute}
     \lean{ManyBody.commute_filterIntegral}
