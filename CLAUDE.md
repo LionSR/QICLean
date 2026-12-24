@@ -113,8 +113,7 @@ wrappers for downstream notation.
 ## Blueprint
 
 `blueprint/` holds the reader-facing mathematical account, extracted from
-TNLean's blueprint (see `docs/extraction/interface_edges.md` for the
-severed cross-boundary edges left by that extraction). `blueprint/src/content.tex`
+TNLean's blueprint. `blueprint/src/content.tex`
 arranges the chapters in eight parts, ordered by dependency as far as
 possible; the first three parts follow M. Wolf's *Quantum Channels &
 Operations: A Guided Tour*, Chapters 1--7. The comment at the top of that file
