@@ -506,3 +506,116 @@ and its ground space is spanned by a unit vector $\Omega$.
     For large $L$ apply Theorem~\ref{thm:charge_transport_gapped} to the strips of half width $2R$ and
     $L/8$ around $0$ and $L/2$, with $l=r=\lfloor L/16\rfloor$.
 \end{proof}
+
+\section{The Lieb--Schultz--Mattis theorem}
+\label{sec:charge_transport_lsm}
+
+In this section all sites of the torus $\Z_L^d$ carry the same finite-dimensional space, and
+$W_j$ is the unitary operator that translates all spins by one site in the direction $j$. The slice
+$\{x_j=a\}$ is denoted by $[a]$.
+
+\begin{lemma}[Transport by the translation]
+    \label{lem:torus_translation}
+    \lean{ManyBody.torusShift, ManyBody.torusSlice, ManyBody.torusSlice_subset_torusStrip,
+        ManyBody.image_torusShift_subset, ManyBody.sum_halfTorus_torusShift}
+    \leanok
+    \uses{def:torus_strips}
+    The translation moves every site by at most one step, so that it maps the strip of half width $w$
+    into the strip of half width $w+1$. For on-site charges with
+    $W_jq_vW_j^\dagger=q_{v+e_j}$ and the half torus $\Gamma$ in the direction $j$,
+    \[
+        W_jQ_\Gamma W_j^\dagger-Q_\Gamma=Q_{[\lfloor L/2\rfloor]}-Q_{[0]} .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The translate of $\{0\le x_j<\lfloor L/2\rfloor\}$ is $\{1\le x_j<\lfloor L/2\rfloor+1\}$.
+\end{proof}
+
+\begin{theorem}[Lieb--Schultz--Mattis theorem in every dimension]
+    \label{thm:charge_transport_lsm}
+    \lean{ManyBody.exists_hasRapidDecay_sliceCharge}
+    \leanok
+    \uses{def:onsite_charge, lem:torus_translation, def:hamiltonians_gap,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
+    Fix $d$, the gap $\delta$, the constants of the interaction and the bound $m$ on the on-site
+    charges. There is a function $g$ of rapid decay such that the following holds for every $L\ge1$
+    and every direction $j$. Let the terms of a uniformly local interaction on $\Z_L^d$ commute with
+    the total charge, let its Hamiltonian commute with $W_j$, let $W_jq_vW_j^\dagger=q_{v+e_j}$ for
+    every site $v$, and let $\Omega$ be the unique ground state of the Hamiltonian, with a gap at
+    least $\delta$. Then $\langle\Omega,Q_{[0]}\Omega\rangle$ is within $g(L)$ of an
+    integer~\cite[Section~3]{BachmannBolsDeRoeckFraas2020}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_torus_gapped, lem:torus_translation}
+    Apply Theorem~\ref{thm:charge_transport_torus_gapped} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and
+    $T_+=Q_{[\lfloor L/2\rfloor]}$. The operator $Q_\Gamma-Q_{[0]}$ is a sum of on-site charges, so
+    that its eigenvalues are integers. Since $W_j$ commutes with the Hamiltonian, $\Omega$ is an
+    eigenvector of $U$.
+\end{proof}
+
+\begin{lemma}[Conserved quantities of a unique ground state]
+    \label{lem:conserved_ground_state}
+    \lean{ManyBody.exists_apply_eq_smul_of_commute}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    If the ground space of $H$ is the line through $\Omega$ and $A$ commutes with $H$, then $\Omega$
+    is an eigenvector of $A$.
+\end{lemma}
+\begin{proof}\leanok
+    The vector $A\Omega$ belongs to the ground space.
+\end{proof}
+
+\begin{theorem}[Integer filling]
+    \label{thm:charge_transport_integer_filling}
+    \lean{ManyBody.exists_forall_charge_eq_mul}
+    \leanok
+    \uses{thm:charge_transport_lsm}
+    There is $L_0$, depending only on the constants in Theorem~\ref{thm:charge_transport_lsm}, such
+    that in the situation of that theorem with $L\ge L_0$ there is an integer $k$ with
+    $Q\Omega=Lk\,\Omega$ for the total charge $Q$ and $\langle\Omega,Q_{[0]}\Omega\rangle=k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_lsm, lem:conserved_ground_state}
+    By Lemma~\ref{lem:conserved_ground_state} the vector $\Omega$ is an eigenvector of $Q$ and of
+    $W_j$. The eigenvalue $N$ of $Q$ is an integer, and all slices have the same expected charge
+    $N/L$. The distance from $N/L$ to the integer $k$ in
+    Theorem~\ref{thm:charge_transport_lsm} is a multiple of $1/L$, and it is smaller than $1/L$ for
+    large $L$.
+\end{proof}
+
+\begin{theorem}[No uniform gap at noninteger filling]
+    \label{thm:charge_transport_no_gap}
+    \lean{ManyBody.exists_forall_not_isGapped_of_not_dvd}
+    \leanok
+    \uses{thm:charge_transport_lsm}
+    For every $\delta>0$ and all values of the constants in
+    Theorem~\ref{thm:charge_transport_lsm} there is $L_0$ with the following property. Let
+    $L\ge L_0$, and let the interaction, the Hamiltonian and the charges satisfy the locality,
+    conservation and translation invariance assumed there. If a ground state has total charge $N$ and
+    $N/L$ is not an integer, then the Hamiltonian does not have a unique ground state with a gap
+    $\delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_integer_filling}
+    Otherwise $N=Lk$ by Theorem~\ref{thm:charge_transport_integer_filling}.
+\end{proof}
+
+\begin{theorem}[No uniform gap for half-odd-integer spins]
+    \label{thm:charge_transport_half_integer_spin}
+    \lean{ManyBody.exists_forall_not_isGapped_of_halfOddInteger}
+    \leanok
+    \uses{thm:charge_transport_lsm}
+    For every $\delta>0$ and all values of the constants there is $L_0$ with the following property.
+    Let $S_v$ be Hermitian operators at the sites $v$ whose eigenvalues belong to $\Z+\tfrac12$, with
+    $\lVert S_v\rVert\le m$ and $W_jS_vW_j^\dagger=S_{v+e_j}$. Let the terms of a uniformly local
+    interaction commute with $\sum_vS_v$, let its Hamiltonian commute with $W_j$ and with an
+    invertible operator $R$ such that $R\sum_vS_v=-\sum_vS_v\,R$. If $L\ge L_0$ and $L^{d-1}$ is odd,
+    then the Hamiltonian does not have a unique ground state with a gap $\delta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_transport_integer_filling, lem:conserved_ground_state}
+    The operators $q_v=S_v+\tfrac12$ are on-site charges. A unique ground state $\Omega$ is an
+    eigenvector of $\sum_vS_v$ and of $R$, so that the eigenvalue of $\sum_vS_v$ is $0$ and that of
+    $Q$ is $L^d/2$. By Theorem~\ref{thm:charge_transport_integer_filling} it is $Lk$, and
+    $L^{d-1}=2k$ is even.
+\end{proof}

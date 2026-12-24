@@ -1484,6 +1484,7 @@ public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.Index
+public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
 public import QICLean.ManyBody.Dynamics.BallDecomposition
