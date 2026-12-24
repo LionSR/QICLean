@@ -379,10 +379,9 @@ private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ →
           h2.neg.add_const 1
         exact h3
       exact hd.deriv
-    simp [dividedDiff, hderiv]; ring
+    simp [hderiv]; ring
   · have hne : t + -1 ≠ 0 := by intro h; exact ht1 (by linarith)
-    simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1),
-      ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne), φ, sub_zero, hf1]
+    simp only [dividedDiff_of_ne _ ht1, dividedDiff_of_ne _ hne, φ, sub_zero, hf1]
     have hsub1 : t + -1 + 1 = t := by ring
     have hsub2 : t + -1 = t - 1 := by ring
     rw [hsub1, hsub2, zero_add, hf1]
@@ -445,12 +444,11 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
       · subst hu1
         have hderiv_ψ : deriv ψ 0 = deriv f 1 - 1 :=
           deriv_neg_dualOpMon_add_one hf_smooth hf1
-        simp [g, dividedDiff, hderiv_ψ]
+        simp [g, hderiv_ψ]
       · have hne : u + -1 ≠ 0 := by intro h; exact hu1 (by linarith)
         have huinv_ne : u⁻¹ ≠ 1 := fun h ↦ hu1 (by rw [← inv_inv u, h, inv_one])
         have h1_not_le : ¬((1 : ℝ) ≤ 0) := by norm_num
-        simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hne),
-          ite_eq_right_iff.mpr (fun heq ↦ absurd heq huinv_ne), ψ, sub_zero, zero_add,
+        simp only [g, dividedDiff_of_ne _ hne, dividedDiff_of_ne _ huinv_ne, ψ, sub_zero, zero_add,
           show u + -1 + 1 = u by ring, fStar, dualOpMon,
           ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hu')),
           ite_eq_right_iff.mpr (fun hle ↦ absurd hle h1_not_le), hf1]
@@ -490,7 +488,7 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           have hv1 : v⁻¹ ≠ 1 := fun h ↦ by
             have : v = 1 := by rw [← inv_inv v, h, inv_one]
             linarith [hv.2]
-          simp only [g, dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hv1), hf1]
+          simp only [g, dividedDiff_of_ne _ hv1, hf1]
           have h1v : 1 - v ≠ 0 := by linarith [hv.2]
           have hv1' : v⁻¹ - 1 ≠ 0 := sub_ne_zero.mpr hv1
           field_simp [hv0, h1v, hv1']
@@ -538,7 +536,7 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           have hs1 : s⁻¹ ≠ 1 := fun h ↦ by
             have : s = 1 := by rw [← inv_inv s, h, inv_one]
             linarith
-          simp [g, dividedDiff, hs1, hf1]
+          simp [g, dividedDiff_of_ne _ hs1, hf1]
         have hnum : Tendsto (fun s : ℝ ↦ r s) atTop (𝓝 (1 + (-L))) := by
           refine (hgs_lim.add tendsto_const_nhds).congr' ?_
           filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with s hs
@@ -568,8 +566,8 @@ private theorem smooth_dividedDiff_split {ε : ℝ} (hε : 0 < ε) {f : ℝ → 
           (Set.mem_Ici.mpr (by linarith)) ht'.le))
     · have hmono := h1g_mon.monotoneOn
       have hle := hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr zero_le_one) zero_le_one
-      have hg0 : g 0 = 1 := by simp [g, dividedDiff, hf0, hf1]
-      have hg1 : g 1 = deriv f 1 := by simp [g, dividedDiff]
+      have hg0 : g 0 = 1 := by simp [g, dividedDiff_of_ne _ (zero_ne_one (α := ℝ)), hf0, hf1]
+      have hg1 : g 1 = deriv f 1 := by simp [g]
       linarith
   exact ⟨h1g_mon, htg_mon, hderiv_mem⟩
 
@@ -601,8 +599,8 @@ theorem IsOperatorMonotoneOn.exists_dividedDiff_split {h : ℝ → ℝ}
     refine tendsto_const_nhds.sub ?_
     by_cases ht1 : t = 1
     · subst ht1
-      simpa [dividedDiff] using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
-    · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
+      simpa using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
+    · simp only [dividedDiff_of_ne _ ht1, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
       exact (((hflim t ht).comp hσ_mono.tendsto_atTop).sub tendsto_const_nhds).div_const (t - 1)
   · refine isOperatorMonotoneOn_of_tendsto (l := atTop)
       (f := fun k t ↦ t * dividedDiff (f (σ k)) t 1)
@@ -610,8 +608,8 @@ theorem IsOperatorMonotoneOn.exists_dividedDiff_split {h : ℝ → ℝ}
     refine tendsto_const_nhds.mul ?_
     by_cases ht1 : t = 1
     · subst ht1
-      simpa [dividedDiff] using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
-    · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
+      simpa using show Tendsto (fun k ↦ deriv (f (σ k)) 1) atTop (𝓝 α) from hα_lim
+    · simp only [dividedDiff_of_ne _ ht1, ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1), hf1]
       exact (((hflim t ht).comp hσ_mono.tendsto_atTop).sub tendsto_const_nhds).div_const (t - 1)
 
 end HansenSplitting

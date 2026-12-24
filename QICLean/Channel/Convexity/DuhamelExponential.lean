@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -55,9 +56,17 @@ namespace Matrix
 
 /-! ### Divided differences -/
 
-/-- The first divided difference of `g : ℝ → ℝ`, extended by `deriv g x` on the diagonal. -/
+/-- The first divided difference of `g : ℝ → ℝ`, extended by `deriv g x` on the diagonal:
+Mathlib's `dslope g y x`, with the arguments in the order of the divided difference. -/
 noncomputable def dividedDiff (g : ℝ → ℝ) (x y : ℝ) : ℝ :=
-  if x = y then deriv g x else (g x - g y) / (x - y)
+  dslope g y x
+
+@[simp] theorem dividedDiff_self (g : ℝ → ℝ) (x : ℝ) : dividedDiff g x x = deriv g x :=
+  dslope_same g x
+
+theorem dividedDiff_of_ne (g : ℝ → ℝ) {x y : ℝ} (h : x ≠ y) :
+    dividedDiff g x y = (g x - g y) / (x - y) := by
+  rw [dividedDiff, dslope_of_ne g h, slope_def_field]
 
 /-! ### Spectral representation and norm bounds for unitary exponential paths -/
 
