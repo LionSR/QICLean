@@ -16,8 +16,6 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.TraceNormAbs
-import Mathlib.Data.NNRat.Floor
-import Mathlib.NumberTheory.Height.NumberField
 
 /-!
 # Semidefinite boundary constraints and matrix perturbation bounds
