@@ -16,7 +16,7 @@ On a fixed torus the correlations at inverse temperature `β` tend, as `β → �
 the ground states. The terms with `1/β` in the lower bounds of Theorem `thm LRO nn` vanish in this
 limit, so the bounds are useful in dimension two as well. For nearest-neighbour couplings
 `J³ = 1 ≥ J¹ ≥ -J² ≥ 0` this gives long-range order of the ground states in every dimension `d ≥ 2`,
-for every spin `S ≥ 1`, and for `S = 1/2` if `d ≥ 3` or `J² = 0`.
+for every spin `S ≥ 1`, and for `S = 1/2` if `d ≥ 3` or `-J² ≤ 0.109 J¹`.
 
 ## Main definitions
 
@@ -97,22 +97,22 @@ theorem tendsto_staggeredOrderParameter (n : ℕ) (c : Fin 3 → ℝ) :
 private theorem groundOrderParameter_two_ge (n : ℕ) {c : Fin 3 → ℝ} (h2 : c 2 = 1) (h02 : c 0 ≤ 1)
     (h01 : -c 1 ≤ c 0) (h1 : 0 ≤ -c 1) {κ r t : ℝ}
     (hκ : κ ≤ (n : ℝ) / 2 * ((n : ℝ) / 2 + 1) / 3) (hr : -r ≤ c 1 / c 0)
-    (hI : latticeSum 2 m ≤ 1394 / 1000) (hI' : latticeSumPos 2 m ≤ 7147 / 10000)
-    (hm : 100 ≤ m)
-    (ht1 : 1 / 2 * (1394 / 1000 + 1 / 2000) * t ≤ κ - 1 / 10000)
-    (ht0 : 1 / 2 * (7147 / 10000) ≤ t / (1 + r))
-    (ht2 : 1 / 10000 ≤ t * (t / (1 + r) - 1 / 2 * (7147 / 10000))) :
-    1 / 10000 ≤ groundOrderParameter n (neighbourCoupling (d := 2) (ℓ := 2 * m) c) := by
-  have hη : √2 / ((2 * m : ℕ) : ℝ) ^ 2 ≤ 1 / 2000 := by
+    (hI : latticeSum 2 m ≤ 13934 / 10000) (hI' : latticeSumPos 2 m ≤ 6471 / 10000)
+    (hm : 1000 ≤ m)
+    (ht1 : 1 / 2 * (13934 / 10000 + 1 / 2000000) * t ≤ κ - 1 / 1000000)
+    (ht0 : 1 / 2 * (6471 / 10000) ≤ t / (1 + r))
+    (ht2 : 1 / 1000000 ≤ t * (t / (1 + r) - 1 / 2 * (6471 / 10000))) :
+    1 / 1000000 ≤ groundOrderParameter n (neighbourCoupling (d := 2) (ℓ := 2 * m) c) := by
+  have hη : √2 / ((2 * m : ℕ) : ℝ) ^ 2 ≤ 1 / 2000000 := by
     have h2 : √2 ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
-    have h3 : (200 : ℝ) ≤ ((2 * m : ℕ) : ℝ) := by exact_mod_cast (by omega : 200 ≤ 2 * m)
+    have h3 : (2000 : ℝ) ≤ ((2 * m : ℕ) : ℝ) := by exact_mod_cast (by omega : 2000 ≤ 2 * m)
     rw [div_le_iff₀ (by positivity)]
     nlinarith
   set K := 1 / (2 * ((2 * m : ℕ) : ℝ) ^ 2) *
     ∑ k : Torus 2 (2 * m) with k ≠ 0, 1 / dispersion nearestNeighbour k
-  have hlim : Tendsto (fun β : ℝ ↦ 1 / 10000 - K * β⁻¹) atTop (𝓝 (1 / 10000)) := by
+  have hlim : Tendsto (fun β : ℝ ↦ 1 / 1000000 - K * β⁻¹) atTop (𝓝 (1 / 1000000)) := by
     simpa only [mul_zero, sub_zero] using
-      (tendsto_inv_atTop_zero.const_mul K).const_sub (1 / 10000)
+      (tendsto_inv_atTop_zero.const_mul K).const_sub (1 / 1000000)
   refine le_of_tendsto_of_tendsto hlim (tendsto_orderParameter n c) ?_
   filter_upwards [eventually_gt_atTop 0] with β hβ
   refine orderParameter_ge_of_large (d := 2) (m := m) n hβ h2 h02 h01 h1 hκ hr hI hI' hη ht1 ht0 ht2
@@ -123,22 +123,19 @@ private theorem groundOrderParameter_two_ge (n : ℕ) {c : Fin 3 → ℝ} (h2 : 
 /-- **Long-range order in the ground state.** In dimension `d ≥ 2` there is `c > 0` such that, for
 every spin `S = n/2 ≥ 1/2`, all nearest-neighbour couplings `J³ = 1 ≥ J¹ ≥ -J² ≥ 0` and all tori of
 even side length `ℓ = 2m`, the ground states satisfy `ℓ^{-d} ∑ₓ ⟨S³₀S³ₓ⟩ ≥ c`. For `d = 2` and
-`S = 1/2` it is assumed that `J² = 0`, which includes the XY model (arXiv:2204.12896, the
-discussion after Theorem `thm LRO nn`).
-
-**Scope restriction (two dimensions, spin 1/2):** the source states the result for
-`-J²/J¹ ≤ 0.109`; see `docs/paper-gaps/bu22_planar_spin_half.tex`. -/
+`S = 1/2` it is assumed that `-J² ≤ 0.109 J¹`, as in the source; this includes the XY model
+(arXiv:2204.12896, the discussion after Theorem `thm LRO nn`). -/
 theorem exists_groundOrderParameter_ge (hd : 2 ≤ d) :
     ∃ c > 0, ∀ n : ℕ, 1 ≤ n → ∀ J : Fin 3 → ℝ, J 2 = 1 → J 0 ≤ 1 → -J 1 ≤ J 0 → 0 ≤ -J 1 →
-      (d = 2 → n = 1 → J 1 = 0) → ∀ (m : ℕ) [NeZero m],
+      (d = 2 → n = 1 → -J 1 ≤ 109 / 1000 * J 0) → ∀ (m : ℕ) [NeZero m],
         c ≤ groundOrderParameter n (neighbourCoupling (d := d) (ℓ := 2 * m) J) := by
   rcases hd.eq_or_lt with rfl | hd
   · obtain ⟨m₀, hm₀⟩ := exists_latticeSum_two_le
-    set N : ℕ := max m₀ 100 with hN
+    set N : ℕ := max m₀ 1000 with hN
     have hNpos : (0 : ℝ) < ((2 * N : ℕ) : ℝ) ^ 2 := by
       have : 0 < N := by omega
       positivity
-    refine ⟨min (1 / 10000) (1 / 4 / ((2 * N : ℕ) : ℝ) ^ 2), lt_min (by norm_num) (by positivity),
+    refine ⟨min (1 / 1000000) (1 / 4 / ((2 * N : ℕ) : ℝ) ^ 2), lt_min (by norm_num) (by positivity),
       fun n hn J h2 h02 h01 h1 h m _ ↦ ?_⟩
     have hL : (0 : ℝ) < ((2 * m : ℕ) : ℝ) ^ 2 := by have := NeZero.pos m; positivity
     rcases le_total m N with hmN | hmN
@@ -149,12 +146,15 @@ theorem exists_groundOrderParameter_ge (hd : 2 ≤ d) :
       have hle : ((2 * m : ℕ) : ℝ) ^ 2 ≤ ((2 * N : ℕ) : ℝ) ^ 2 := by gcongr
       exact div_le_div₀ (by positivity) (casimir_ge hn) hL hle
     · obtain ⟨hI, hI'⟩ := hm₀ m ((le_max_left _ _).trans hmN)
-      have hm : 100 ≤ m := (le_max_right _ _).trans hmN
+      have hm : 1000 ≤ m := (le_max_right _ _).trans hmN
       refine (min_le_left _ _).trans ?_
       rcases hn.eq_or_lt with hn1 | hn2
-      · refine groundOrderParameter_two_ge n h2 h02 h01 h1 (casimir_ge hn) (r := 0)
-          (t := 358 / 1000) ?_ hI hI' hm (by norm_num) (by norm_num) (by norm_num)
-        rw [h rfl hn1.symm]; simp
+      · refine groundOrderParameter_two_ge n h2 h02 h01 h1 (casimir_ge hn) (r := 109 / 1000)
+          (t := 358825 / 1000000) ?_ hI hI' hm (by norm_num) (by norm_num) (by norm_num)
+        have h3 := h rfl hn1.symm
+        rcases (h1.trans h01).eq_or_lt with h0 | h0
+        · rw [← h0, div_zero]; norm_num
+        · rw [le_div_iff₀ h0]; linarith
       · have hn2' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
         exact groundOrderParameter_two_ge n h2 h02 h01 h1 (κ := 2 / 3) (by nlinarith)
           (neg_one_le_div h01 h1) (t := 8 / 10) hI hI' hm (by norm_num) (by norm_num) (by norm_num)
@@ -169,7 +169,8 @@ theorem exists_groundOrderParameter_xy_ge (hd : 2 ≤ d) :
     ∃ c > 0, ∀ n : ℕ, 1 ≤ n → ∀ (m : ℕ) [NeZero m],
       c ≤ groundOrderParameter n (neighbourCoupling (d := d) (ℓ := 2 * m) ![1, 0, 1]) := by
   obtain ⟨c, hc, h⟩ := exists_groundOrderParameter_ge hd
-  exact ⟨c, hc, fun n hn m _ ↦ h n hn _ (by simp) (by simp) (by simp) (by simp) (by simp) m⟩
+  exact ⟨c, hc, fun n hn m _ ↦ h n hn _ (by simp) (by simp) (by simp) (by simp)
+    (fun _ _ ↦ by norm_num) m⟩
 
 /-- **Néel order in the ground state of the Heisenberg antiferromagnet** in dimension `d ≥ 2`, for
 every spin `S = n/2 ≥ 1`, and for `S = 1/2` if `d ≥ 3`: the couplings are `J¹ = J² = J³ = -1`

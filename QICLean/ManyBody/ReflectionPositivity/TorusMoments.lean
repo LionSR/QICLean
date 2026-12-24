@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.CentralBinomialBounds
+public import QICLean.Analysis.Real.SinePowerSums
 public import QICLean.ManyBody.ReflectionPositivity.MeanCosine
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Data.Nat.Choose.Vandermonde
@@ -16,16 +16,19 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 For `d ≥ 3` and `2i < ℓ`, the average of `u(k)^{2i}` over the wave vectors `k` of the torus
 `(ℤ/ℓ)^d`, where `u(k) = d⁻¹ ∑ⱼ cos kⱼ`, is at most its value in three dimensions, which is
 `qᵢ rᵢ` with the probabilities of `QICLean.Analysis.Real.CentralBinomialBounds`. It is the return
-probability after `2i` steps of the simple random walk. In dimension two the average is `qᵢ²`.
+probability after `2i` steps of the simple random walk. In dimension two the average is `qᵢ²`,
+and since `u = cos a cos b` with `a, b = (k₁ ± k₂)/2`, the average of `|u|ⁿ` is at most
+`(wₙ + 2nπ/ℓ)²` with the mean `wₙ` of `|sin πx|ⁿ`.
 
 ## Main results
 
-* `ManyBody.sum_meanCos_pow_le`, `ManyBody.sum_meanCos_pow_two`
+* `ManyBody.sum_meanCos_pow_le`, `ManyBody.sum_meanCos_pow_two`,
+  `ManyBody.sum_abs_meanCos_pow_two_le`
 -/
 
 @[expose] public section
 
-open Real (centralProb trinomialProb)
+open Real (centralProb trinomialProb sinePowerMean)
 
 namespace ManyBody
 
@@ -33,6 +36,12 @@ variable {ℓ : ℕ} [NeZero ℓ]
 
 /-- `cos(2πa/ℓ)` for a residue `a` modulo `ℓ`. -/
 private noncomputable def cosZ (a : ZMod ℓ) : ℝ := (ZMod.stdAddChar a).re
+
+private theorem torusCos_eq_cosZ {d : ℕ} (k : Torus d ℓ) (j : Fin d) :
+    torusCos k (Pi.single j 1) = cosZ (k j) := by
+  rw [torusCos, torusPhase, cosZ, Finset.sum_eq_single j
+    (fun i _ hi ↦ by rw [Pi.single_eq_of_ne hi, mul_zero])
+    (fun h ↦ (h (Finset.mem_univ j)).elim), Pi.single_eq_same, mul_one]
 
 /-- The moments of the cosine. -/
 private theorem sum_cosZ_pow {n : ℕ} (hn : n < ℓ) :
@@ -224,10 +233,6 @@ private theorem sum_comp_injective {d r : ℕ} {e : Fin r → Fin d} (he : Funct
 /-- In dimension two and for `2i < ℓ`, the average of `u(k)^{2i}` is `qᵢ²`. -/
 theorem sum_meanCos_pow_two {i : ℕ} (hi : 2 * i < ℓ) :
     ∑ k : Torus 2 ℓ, meanCos k ^ (2 * i) = (ℓ : ℝ) ^ 2 * (centralProb i * centralProb i) := by
-  have hcos : ∀ (k : Torus 2 ℓ) j, torusCos k (Pi.single j 1) = cosZ (k j) := fun k j ↦ by
-    rw [torusCos, torusPhase, cosZ, Finset.sum_eq_single j
-      (fun i _ hi ↦ by rw [Pi.single_eq_of_ne hi, mul_zero])
-      (fun h ↦ (h (Finset.mem_univ j)).elim), Pi.single_eq_same, mul_one]
   have h := sum_two_pow hi
   rw [ite_eq_left (even_two_mul i), Nat.mul_div_cancel_left _ two_pos] at h
   have h4 : ∑ k : Torus 2 ℓ, meanCos k ^ (2 * i) =
@@ -237,11 +242,136 @@ theorem sum_meanCos_pow_two {i : ℕ} (hi : 2 * i < ℓ) :
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
     have e : (1 / 2 : ℝ) ^ 2 = 1 / 4 := by norm_num
-    rw [meanCos, Fin.sum_univ_two, hcos, hcos, Nat.cast_ofNat, mul_pow, pow_mul (1 / 2 : ℝ), e,
-      one_div_pow]
+    rw [meanCos, Fin.sum_univ_two, torusCos_eq_cosZ, torusCos_eq_cosZ, Nat.cast_ofNat, mul_pow,
+      pow_mul (1 / 2 : ℝ), e, one_div_pow]
     rfl
   rw [h4, h, centralProb]
   field_simp
+
+/-! ### Odd moments in dimension two -/
+
+/-- `|cos(πa/ℓ)|` for a residue `a` modulo `ℓ`. -/
+private noncomputable def absCosHalf (a : ZMod ℓ) : ℝ := |Real.cos (Real.pi * (a.val / ℓ))|
+
+private theorem absCosHalf_intCast (c : ℤ) :
+    absCosHalf (c : ZMod ℓ) = |Real.cos (Real.pi * (c / ℓ))| := by
+  have hℓ : (ℓ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne ℓ)
+  have h1 : (((c : ZMod ℓ).val : ℤ) : ℝ) = c - ℓ * (c / ℓ : ℤ) := by
+    rw [ZMod.val_intCast, eq_sub_iff_add_eq]
+    exact_mod_cast Int.emod_add_mul_ediv c ℓ
+  have h2 : Real.pi * ((c : ℝ) / ℓ) =
+      Real.pi * (((c : ZMod ℓ).val : ℝ) / ℓ) + (c / ℓ : ℤ) * Real.pi := by
+    rw [Int.cast_natCast] at h1
+    rw [h1]
+    field_simp
+    ring
+  rw [h2, Real.cos_add_int_mul_pi, abs_mul, abs_neg_one_zpow, one_mul, absCosHalf]
+
+/-- `(cos k₁ + cos k₂)/2 = cos((k₁ + k₂)/2) cos((k₁ - k₂)/2)`, up to the sign. -/
+private theorem abs_cosZ_add_cosZ (x y : ZMod ℓ) :
+    |1 / 2 * (cosZ x + cosZ y)| = absCosHalf (x + y) * absCosHalf (x - y) := by
+  have hcos : ∀ a : ZMod ℓ, cosZ a = Real.cos (2 * (Real.pi * (a.val / ℓ))) := fun a ↦ by
+    have h := torusCos_single (fun _ : Fin 1 ↦ a) 0
+    rw [torusCos_eq_cosZ] at h
+    rw [h]
+    ring_nf
+  have hx : ((x.val : ℤ) : ZMod ℓ) = x := by simp
+  have hy : ((y.val : ℤ) : ZMod ℓ) = y := by simp
+  have h1 : absCosHalf (x + y) = |Real.cos (Real.pi * (x.val / ℓ) + Real.pi * (y.val / ℓ))| := by
+    rw [← hx, ← hy, ← Int.cast_add, absCosHalf_intCast, hx, hy]
+    push_cast
+    ring_nf
+  have h2 : absCosHalf (x - y) = |Real.cos (Real.pi * (x.val / ℓ) - Real.pi * (y.val / ℓ))| := by
+    rw [← hx, ← hy, ← Int.cast_sub, absCosHalf_intCast, hx, hy]
+    push_cast
+    ring_nf
+  rw [h1, h2, ← abs_mul, hcos, hcos, Real.cos_add, Real.cos_sub, Real.cos_two_mul,
+    Real.cos_two_mul]
+  congr 1
+  linear_combination Real.sin (Real.pi * (y.val / ℓ)) ^ 2 *
+      Real.sin_sq_add_cos_sq (Real.pi * (x.val / ℓ)) +
+    (1 - Real.cos (Real.pi * (x.val / ℓ)) ^ 2) * Real.sin_sq_add_cos_sq (Real.pi * (y.val / ℓ))
+
+private theorem sum_zmod_eq_sum_range (f : ℕ → ℝ) :
+    ∑ a : ZMod ℓ, f a.val = ∑ j ∈ Finset.range ℓ, f j := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne ℓ)
+  exact Fin.sum_univ_eq_sum_range f (n + 1)
+
+/-- In dimension two and for even `ℓ`, the average of `|u(k)|ⁿ` is at most `(wₙ + 2nπ/ℓ)²`. -/
+theorem sum_abs_meanCos_pow_two_le {m : ℕ} [NeZero m] (n : ℕ) :
+    ∑ k : Torus 2 (2 * m), |meanCos k| ^ n ≤
+      (((2 * m : ℕ) : ℝ) * sinePowerMean n + 2 * n * Real.pi) ^ 2 := by
+  have hm : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
+  have hπ := Real.pi_pos
+  have hw := Real.sinePowerMean_nonneg n
+  let G : ZMod (2 * m) → ℝ := fun a ↦ absCosHalf a ^ n
+  have hG : ∀ a, 0 ≤ G a := fun a ↦ pow_nonneg (abs_nonneg _) n
+  have h1 : ∑ k : Torus 2 (2 * m), |meanCos k| ^ n =
+      ∑ x : ZMod (2 * m), ∑ y : ZMod (2 * m), G (x + y) * G (x - y) := by
+    rw [← Fintype.sum_prod_type' fun x y : ZMod (2 * m) ↦ G (x + y) * G (x - y),
+      ← Equiv.sum_comp (finTwoArrowEquiv (ZMod (2 * m))).symm
+        fun k : Torus 2 (2 * m) ↦ |meanCos k| ^ n]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    rw [← mul_pow, ← abs_cosZ_add_cosZ, meanCos, Fin.sum_univ_two, torusCos_eq_cosZ,
+      torusCos_eq_cosZ, Nat.cast_ofNat]
+    rfl
+  -- the sum over the lines `x + y = z`
+  have h2 : ∑ x : ZMod (2 * m), ∑ y : ZMod (2 * m), G (x + y) * G (x - y) =
+      ∑ z, G z * ∑ y, G (z - 2 * y) := by
+    simp only [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    conv_rhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun y _ ↦ ?_
+    rw [← Equiv.sum_comp (Equiv.addRight y) fun z ↦ G z * G (z - 2 * y)]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    simp only [Equiv.coe_addRight]
+    rw [show x + y - 2 * y = x - y by ring]
+  have hcos : ∀ x : ℝ, |Real.cos (Real.pi * x)| = |Real.sin (Real.pi * (-(x + 1 / 2)))| := by
+    intro x
+    rw [show Real.pi * (-(x + 1 / 2)) = -(Real.pi * x + Real.pi / 2) by ring, Real.sin_neg,
+      Real.sin_add_pi_div_two, abs_neg]
+  have h3 : ∑ z, G z ≤ ((2 * m : ℕ) : ℝ) * sinePowerMean n + n * Real.pi := by
+    refine le_trans (le_of_eq ?_) (Real.sum_abs_sin_pow_le n (2 * m) (1 / 2))
+    rw [← sum_zmod_eq_sum_range fun j ↦
+      |Real.sin (Real.pi * (1 / 2 + (j : ℝ) / ((2 * m : ℕ) : ℝ)))| ^ n]
+    refine Finset.sum_congr rfl fun z _ ↦ ?_
+    simp only [G, absCosHalf]
+    rw [hcos, mul_neg, Real.sin_neg, abs_neg, add_comm]
+  have h4 : ∀ z, ∑ y, G (z - 2 * y) ≤
+      ((2 * m : ℕ) : ℝ) * sinePowerMean n + 2 * n * Real.pi := by
+    intro z
+    let θ : ℝ := -((z.val : ℝ) / ((2 * m : ℕ) : ℝ) + 1 / 2)
+    have h5 : ∑ y, G (z - 2 * y) =
+        ∑ j ∈ Finset.range (2 * m), |Real.sin (Real.pi * (θ + j / m))| ^ n := by
+      rw [← sum_zmod_eq_sum_range fun j ↦ |Real.sin (Real.pi * (θ + (j : ℝ) / m))| ^ n]
+      refine Finset.sum_congr rfl fun y _ ↦ ?_
+      have h6 : z - 2 * y = (((z.val : ℤ) - 2 * (y.val : ℤ) : ℤ) : ZMod (2 * m)) := by simp
+      simp only [G]
+      rw [h6, absCosHalf_intCast, hcos]
+      congr 4
+      simp only [θ]
+      push_cast
+      field_simp
+      ring
+    have h7 := Real.sum_abs_sin_pow_le n m θ
+    have h8 := Real.sum_abs_sin_pow_le n m (θ + 1)
+    have h9 : ∀ j ∈ Finset.range m, |Real.sin (Real.pi * (θ + ((m + j : ℕ) : ℝ) / m))| ^ n =
+        |Real.sin (Real.pi * (θ + 1 + (j : ℝ) / m))| ^ n := fun j _ ↦ by
+      rw [show θ + ((m + j : ℕ) : ℝ) / m = θ + 1 + (j : ℝ) / m by push_cast; field_simp; ring]
+    rw [h5, two_mul, Finset.sum_range_add, Finset.sum_congr rfl h9]
+    push_cast
+    linarith
+  have h0 : 0 ≤ ((2 * m : ℕ) : ℝ) * sinePowerMean n + 2 * n * Real.pi := by positivity
+  rw [h1, h2]
+  calc _ ≤ ∑ z, G z * (((2 * m : ℕ) : ℝ) * sinePowerMean n + 2 * n * Real.pi) :=
+        Finset.sum_le_sum fun z _ ↦ mul_le_mul_of_nonneg_left (h4 z) (hG z)
+    _ ≤ _ := by
+        rw [← Finset.sum_mul, sq]
+        refine mul_le_mul_of_nonneg_right (h3.trans ?_) h0
+        have : 0 ≤ (n : ℝ) * Real.pi := by positivity
+        linarith
+
+/-! ### Dimension at least three -/
 
 /-- For `d ≥ 3` and `2i < ℓ`, the average of `u(k)^{2i}` is at most `qᵢ rᵢ`. -/
 theorem sum_meanCos_pow_le {d : ℕ} (hd : 3 ≤ d) {i : ℕ} (hi : 2 * i < ℓ) :
@@ -249,10 +379,6 @@ theorem sum_meanCos_pow_le {d : ℕ} (hd : 3 ≤ d) {i : ℕ} (hi : 2 * i < ℓ)
   have : NeZero d := ⟨by omega⟩
   have hd0 : (0 : ℝ) < d := Nat.cast_pos.mpr (by omega)
   have hℓ : (0 : ℝ) < ℓ := Nat.cast_pos.mpr (NeZero.pos ℓ)
-  have hcos : ∀ (k : Torus d ℓ) j, torusCos k (Pi.single j 1) = cosZ (k j) := fun k j ↦ by
-    rw [torusCos, torusPhase, cosZ, Finset.sum_eq_single j
-      (fun i _ hi ↦ by rw [Pi.single_eq_of_ne hi, mul_zero])
-      (fun h ↦ (h (Finset.mem_univ j)).elim), Pi.single_eq_same, mul_one]
   -- the mean of the cosines as an average of means of three cosines
   let e : Fin d → Fin 3 → Fin d := fun j a ↦ j + Fin.castLE hd a
   have he : ∀ j, Function.Injective (e j) := fun j a b h ↦
@@ -262,8 +388,9 @@ theorem sum_meanCos_pow_le {d : ℕ} (hd : 3 ≤ d) {i : ℕ} (hi : 2 * i < ℓ)
     rw [← Finset.mul_sum, ← Finset.mul_sum, Finset.sum_comm]
     have h : ∀ a : Fin 3, ∑ j, cosZ ((k ∘ e j) a) = ∑ j, cosZ (k j) := fun a ↦
       Equiv.sum_comp (Equiv.addRight (Fin.castLE hd a)) fun j ↦ cosZ (k j)
-    rw [Finset.sum_congr rfl fun a _ ↦ h a, meanCos, Finset.sum_congr rfl fun j _ ↦ hcos k j,
-      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [Finset.sum_congr rfl fun a _ ↦ h a, meanCos,
+      Finset.sum_congr rfl fun j _ ↦ torusCos_eq_cosZ k j, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
     push_cast; ring
   have hjensen : ∀ k : Torus d ℓ, meanCos k ^ (2 * i) ≤
       ∑ j : Fin d, 1 / (d : ℝ) * (1 / 3 * ∑ a, cosZ ((k ∘ e j) a)) ^ (2 * i) := fun k ↦ by
