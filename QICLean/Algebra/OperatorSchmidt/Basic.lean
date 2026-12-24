@@ -250,7 +250,8 @@ theorem card_le_operatorSchmidtRank_of_linearIndependent
       _ = ∑ t, (if t = t₀ then (1 : R) else 0) • B t := Finset.sum_congr rfl fun t _ ↦ by
           have h1 := LinearMap.congr_fun hg (Module.Basis.span hA t)
           rw [LinearMap.comp_apply, Submodule.coe_subtype, Module.Basis.coord_apply,
-            Module.Basis.repr_self, Module.Basis.span_apply, Finsupp.single_apply, eq_comm] at h1
+            Module.Basis.repr_self, Module.Basis.span_apply, Finsupp.single_apply,
+            eq_comm (a := t₀), eq_comm] at h1
           rw [h1]
       _ = B t₀ := by simp
   let B' : ι → LinearMap.range (operatorSchmidtMap M) := fun t ↦ ⟨B t, hmem t⟩

@@ -51,7 +51,7 @@ variable [Fintype ι]
 /-- The letter multiplicities sum to the word length. -/
 lemma sum_counts (w : Fin m → ι) : (∑ i, countsFinsupp w i) = m := by
   classical
-  simp only [countsFinsupp, Finsupp.finsetSum_apply]
+  simp only [countsFinsupp, sum_apply]
   rw [Finset.sum_comm]
   simp
 
@@ -84,8 +84,8 @@ lemma card_counts_eq (m : ℕ) (n : ι → ℕ) :
   have h := MvPolynomial.coeff_sum_X_pow_of_fintype (R := ℕ) d m
   rw [sum_monomial_counts, MvPolynomial.coeff_sum, hd, hmult] at h
   simp only [MvPolynomial.coeff_monomial, Nat.cast_id] at h
-  have heq (w : Fin m → ι) : countsFinsupp w = d ↔ (countsFinsupp w : ι → ℕ) = n := by
-    exact ⟨fun h ↦ congrArg DFunLike.coe h, fun h ↦ DFunLike.coe_injective h⟩
+  have heq (w : Fin m → ι) : d = countsFinsupp w ↔ (countsFinsupp w : ι → ℕ) = n :=
+    ⟨fun h ↦ congrArg DFunLike.coe h.symm, fun h ↦ (DFunLike.coe_injective h).symm⟩
   simp_rw [heq] at h
   simpa only [Fintype.card_subtype, Finset.sum_boole, Nat.cast_id] using h
 
@@ -121,7 +121,7 @@ theorem countsFinsupp_equiv {ι κ : Type*} (e : ι ≃ κ) {degree : ℕ}
     (w : Fin degree → ι) (a : ι) :
     countsFinsupp (fun p ↦ e (w p)) (e a) = countsFinsupp w a := by
   classical
-  simp only [countsFinsupp, Finsupp.finsetSum_apply, Finsupp.single_apply,
+  simp only [countsFinsupp, sum_apply, Finsupp.single_apply,
     e.injective.eq_iff]
 
 end WordMultiplicity
@@ -254,8 +254,8 @@ private theorem word_polynomial {ι R : Type*} [Fintype ι] [Semiring R] [Algebr
           (List.ofFn (fun p ↦ Option.elim' T H (w p))).prod) := by
   have hd : (List.ofFn (fun p ↦ if w p = none then 1 else 0)).sum =
       WordMultiplicity.countsFinsupp w none := by
-    simp [Fin.sum_ofFn, WordMultiplicity.countsFinsupp, Finsupp.finsetSum_apply,
-      Finsupp.single_apply]
+    simp [Fin.sum_ofFn, WordMultiplicity.countsFinsupp, sum_apply,
+      Finsupp.single_apply, eq_comm]
   simpa only [List.map_ofFn, Function.comp_def, hd, word_weight] using
     list_monomial_factor H T z (List.ofFn w)
 
@@ -292,6 +292,7 @@ theorem coeff_pow_sum_smul_add_C_mul_X_eq_sum_counts
       simp only [Fintype.sum_option, hw] at hs
       omega, fun _ _ ↦ Finset.mem_univ _⟩
   rw [← Finset.sum_filter]
+  simp_rw [@eq_comm _ k]
   rw [← Finset.sum_fiberwise_of_maps_to
     (s := Finset.univ.filter (fun w : Fin (m + k) → Option ι ↦
       WordMultiplicity.countsFinsupp w none = k))

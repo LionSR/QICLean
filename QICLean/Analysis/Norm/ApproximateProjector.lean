@@ -111,7 +111,7 @@ theorem norm_mul_conjTranspose_mul_self_mul_sub_le {B P Q : Matrix n n ℂ} {ε 
     noncomm_ring
     rw [hPP]
     abel
-  have hPn : ‖P‖ ≤ 1 := hP.norm_le P
+  have hPn : ‖P‖ ≤ 1 := hP.norm_le
   have hEs : ‖Eᴴ‖ ≤ ε := by rwa [← star_eq_conjTranspose, norm_star]
   rw [hid]
   calc ‖Eᴴ * P + P * E + Eᴴ * E‖ ≤ ‖Eᴴ‖ * ‖P‖ + ‖P‖ * ‖E‖ + ‖Eᴴ‖ * ‖E‖ :=

@@ -440,21 +440,21 @@ theorem Module.End.exists_jordanBasis_of_isNilpotent {V : Type*}
   · subst hpq
     rw [dite_eq_left rfl]
     by_cases hq0 : (qj : ℕ) = 0
-    · rw [dite_eq_left hq0, map_zero, Finsupp.coe_zero, Pi.zero_apply]
+    · rw [dite_eq_left hq0, map_zero, FunLike.coe_zero, Pi.zero_apply]
       simp [jordanBlock, nilpotentShift_apply, hq0]
     · rw [dite_eq_right hq0, b.repr_self, Finsupp.single_apply]
       simp only [jordanBlock, zero_smul, zero_add, nilpotentShift_apply, Sigma.mk.injEq,
         true_and, heq_eq_eq, Fin.ext_iff, cast_eq]
       by_cases h : (qj : ℕ) = (pj : ℕ) + 1
       · simp [h]
-      · have h1 : ¬ (qj : ℕ) - 1 = (pj : ℕ) := by omega
+      · have h1 : ¬ (pj : ℕ) = (qj : ℕ) - 1 := by omega
         simp [h, h1]
   · rw [dite_eq_right hpq]
     by_cases hq0 : (qj : ℕ) = 0
-    · rw [dite_eq_left hq0, map_zero, Finsupp.coe_zero, Pi.zero_apply]
+    · rw [dite_eq_left hq0, map_zero, FunLike.coe_zero, Pi.zero_apply]
     · rw [dite_eq_right hq0, b.repr_self, Finsupp.single_apply]
-      have hne : (⟨qi, ⟨(qj : ℕ) - 1, by omega⟩⟩ : Σ i, Fin (D i)) ≠ ⟨pi, pj⟩ :=
-        fun h ↦ hpq (congrArg Sigma.fst h).symm
+      have hne : (⟨pi, pj⟩ : Σ i, Fin (D i)) ≠ ⟨qi, ⟨(qj : ℕ) - 1, by omega⟩⟩ :=
+        fun h ↦ hpq (congrArg Sigma.fst h)
       simp [hne]
 
 end NilpotentJordanBasis
@@ -631,34 +631,34 @@ theorem Module.End.exists_jordanBasis {V : Type*}
     simpa only [D] using hbμ (eK.symm k).1 (eK.symm k).2 j
   refine ⟨K, D, a, b, hD_pos, ?_⟩
   ext ⟨pi, pj⟩ ⟨qi, qj⟩
-  rw [LinearMap.toMatrix_apply, hb_apply qi qj, map_add, map_smul, Finsupp.coe_add,
-    Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, b.repr_self,
+  rw [LinearMap.toMatrix_apply, hb_apply qi qj, map_add, map_smul, FunLike.coe_add,
+    FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, b.repr_self,
     jordanBlockDirectSum, blockDiagonal'_apply]
   by_cases hpq : pi = qi
   · subst hpq
     rw [dite_eq_left rfl, Finsupp.single_apply]
     by_cases hq0 : (qj : ℕ) = 0
-    · rw [dite_eq_left hq0, map_zero, Finsupp.coe_zero, Pi.zero_apply, add_zero]
+    · rw [dite_eq_left hq0, map_zero, FunLike.coe_zero, Pi.zero_apply, add_zero]
       simp [jordanBlock, nilpotentShift_apply, hq0, Matrix.one_apply, Sigma.mk.injEq, eq_comm]
     · rw [dite_eq_right hq0, b.repr_self, Finsupp.single_apply]
       simp only [jordanBlock, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
         nilpotentShift_apply, Sigma.mk.injEq, true_and, heq_eq_eq, Fin.ext_iff, cast_eq]
       by_cases h1 : (qj : ℕ) = (pj : ℕ)
-      · have h3 : ¬ (pj : ℕ) - 1 = (pj : ℕ) := by omega
+      · have h3 : ¬ (pj : ℕ) = (pj : ℕ) - 1 := by omega
         simp [h1, h3]
       · by_cases h2 : (qj : ℕ) = (pj : ℕ) + 1
         · simp [h2]
-        · have h3 : ¬ (qj : ℕ) - 1 = (pj : ℕ) := by omega
-          simp [h1, Ne.symm h1, h2, h3]
+        · have h3 : ¬ (pj : ℕ) = (qj : ℕ) - 1 := by omega
+          simp [Ne.symm h1, h2, h3]
   · rw [dite_eq_right hpq, Finsupp.single_apply]
-    have hne1 : (⟨qi, qj⟩ : Σ i, Fin (D i)) ≠ ⟨pi, pj⟩ :=
-      fun h ↦ hpq (congrArg Sigma.fst h).symm
+    have hne1 : (⟨pi, pj⟩ : Σ i, Fin (D i)) ≠ ⟨qi, qj⟩ :=
+      fun h ↦ hpq (congrArg Sigma.fst h)
     by_cases hq0 : (qj : ℕ) = 0
-    · rw [dite_eq_left hq0, map_zero, Finsupp.coe_zero, Pi.zero_apply, add_zero]
+    · rw [dite_eq_left hq0, map_zero, FunLike.coe_zero, Pi.zero_apply, add_zero]
       simp [hne1]
     · rw [dite_eq_right hq0, b.repr_self, Finsupp.single_apply]
-      have hne2 : (⟨qi, ⟨(qj : ℕ) - 1, by omega⟩⟩ : Σ i, Fin (D i)) ≠ ⟨pi, pj⟩ :=
-        fun h ↦ hpq (congrArg Sigma.fst h).symm
+      have hne2 : (⟨pi, pj⟩ : Σ i, Fin (D i)) ≠ ⟨qi, ⟨(qj : ℕ) - 1, by omega⟩⟩ :=
+        fun h ↦ hpq (congrArg Sigma.fst h)
       simp [hne1, hne2]
 
 end ComplexJordanBasis

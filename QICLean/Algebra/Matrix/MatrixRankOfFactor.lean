@@ -38,7 +38,7 @@ theorem rank_eq_card_of_eq_mul_of_submatrix_eq_one (M : Matrix m n R) (A : Matri
   refine le_antisymm ?_ ?_
   · rw [hM]
     exact (rank_mul_le_left A B).trans (rank_le_card_width A)
-  · have h := rank_submatrix_le M r c
+  · have h := rank_submatrix_le_of_finite_width M r c
     rwa [hsub, rank_one] at h
 
 end Matrix
@@ -97,7 +97,7 @@ theorem card_range_le_pow_of_rank_le [Finite n] (M : Matrix m n K) (S : Finset K
     (Set.range M).Finite ∧ Nat.card (Set.range M) ≤ S.card ^ D := by
   exact ⟨(M.card_range_le_pow_rank S hM).1,
     (M.card_range_le_pow_rank S hM).2.trans
-      (pow_le_pow_right' (Finset.one_le_card.mpr hS) hD)⟩
+      (pow_le_pow_right (Finset.one_le_card.mpr hS) hD)⟩
 
 /-- A factorization through a finite bond bounds the number of finite-alphabet cut rows. -/
 theorem card_range_mul_le_pow [Finite n] (b : Type*) [Fintype b] (A : Matrix m b K)

@@ -298,7 +298,7 @@ theorem mem_kroneckerSubmodule_iff [Finite n]
   · rintro ⟨hleft, hright⟩
     let b := Module.finBasis ℂ T
     let coord : (Fin (Module.finrank ℂ T)) → T →ₗ[ℂ] ℂ :=
-      fun k ↦ Finsupp.lapply k ∘ₗ b.repr
+      fun k ↦ b.coord k
     choose g hg using fun k ↦ LinearMap.exists_extend (coord k)
     let A : Fin (Module.finrank ℂ T) → Matrix m m ℂ :=
       fun k p q ↦ g k (operatorBlock X p q)

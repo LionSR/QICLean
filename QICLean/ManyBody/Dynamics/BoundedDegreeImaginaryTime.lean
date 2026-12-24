@@ -98,7 +98,7 @@ theorem commutator_sum_eq_sum_filter_not_disjoint (Φ : Interaction X T) (s : Fi
 private theorem norm_le_one_of_nonneg_le_one {A : Matrix (Config X) (Config X) ℂ} (h0 : 0 ≤ A)
     (h1 : A ≤ 1) : ‖A‖ ≤ 1 :=
   (CStarAlgebra.norm_le_norm_of_le_of_nonneg h1 h0).trans
-    (IsStarProjection.norm_le _ (IsStarProjection.one _))
+    (IsStarProjection.norm_le (IsStarProjection.one _))
 
 /-- If the terms of `Φ` are positive contractions and `O` is supported on `S`, then
 `‖[∑_{i ∈ s} hᵢ, O]‖` is at most the number of indices `i ∈ s` with `T i` meeting `S`,

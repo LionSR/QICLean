@@ -343,7 +343,7 @@ def nonnegOrthant3 : ProperCone ℝ (Fin 3 → ℝ) where
   carrier := {x | ∀ i, 0 ≤ x i}
   zero_mem' _ := le_rfl
   add_mem' hx hy i := add_nonneg (hx i) (hy i)
-  smul_mem' c _ hx i := mul_nonneg c.property (hx i)
+  smul_mem' c _ hx i := mul_nonneg c.val_nonneg (hx i)
   isClosed' := by
     simpa only [Set.ofPred_forall] using
       isClosed_iInter fun i : Fin 3 => isClosed_le continuous_const (continuous_apply i)

@@ -88,12 +88,12 @@ theorem groupAlgebraRep_regular_mulVec [DecidableEq G] (b : MonoidAlgebra ℂ G)
   have hv : coordEquiv.symm v = ∑ y, single y (v y) := by
     apply coordEquiv.injective
     funext g
-    rw [LinearEquiv.apply_symm_apply, coordEquiv_apply, coeff_sum, Finset.sum_apply',
+    rw [LinearEquiv.apply_symm_apply, coordEquiv_apply, coeff_sum, sum_apply,
       sum_eq_single g]
     · simp [coeff_single]
     · intro h _ hh; simp [coeff_single, hh]
     · simp
-  rw [hv, mul_sum, coeff_sum, Finset.sum_apply']
+  rw [hv, mul_sum, coeff_sum, sum_apply]
   simp only [mulVec, dotProduct, groupAlgebraRep_regular_apply]
   refine sum_congr rfl fun y _ => ?_
   rw [coeff_mul_single_apply]
@@ -220,7 +220,7 @@ theorem characterSum_eq :
       ∑ l, ((Fintype.card G : ℂ) * multiplicity φ l / l.dim) • IrrepLabel.centralIdem l := by
   apply coeff_injective
   ext g
-  simp only [coeff_sum, coeff_smul, Finset.sum_apply', Finsupp.smul_apply, smul_eq_mul]
+  simp only [coeff_sum, coeff_smul, sum_apply, _root_.smul_apply, smul_eq_mul]
   rw [sum_eq_single g]
   · rw [coeff_single, Finsupp.single_eq_same, mul_one, trace_groupAlgebraRep]
     refine sum_congr rfl fun l _ => ?_

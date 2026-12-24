@@ -606,7 +606,7 @@ private def dualAsPrimalCone (K : ProperCone ℝ V) :
     intro a x hx
     change x.snd ∈ ProperCone.innerDual (K : Set V) at hx
     change (a : ℝ) • x.snd ∈ ProperCone.innerDual (K : Set V)
-    exact (ProperCone.innerDual (K : Set V)).smul_mem hx a.property
+    exact (ProperCone.innerDual (K : Set V)).smul_mem hx a.val_nonneg
 
 /-- The equality map `(y, z) ↦ T† y + z` for the dual problem written as a primal problem. -/
 private def dualAsPrimalMap (T : V →ₗ[ℝ] V') : WithLp 2 (V' × V) →ₗ[ℝ] V :=

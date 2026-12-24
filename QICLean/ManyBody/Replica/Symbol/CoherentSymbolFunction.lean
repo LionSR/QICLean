@@ -49,7 +49,7 @@ theorem abs_eigenvalues_le (hA : A.IsHermitian) (i : m) : |hA.eigenvalues i| ≤
   have hn : ‖hA.eigenvectorBasis i‖ = 1 := hA.eigenvectorBasis.orthonormal.1 i
   have h := A.l2_opNorm_mulVec (hA.eigenvectorBasis i)
   rw [hv, hn, mul_one] at h
-  have e : (EuclideanSpace.equiv m ℂ).symm (hA.eigenvalues i • (hA.eigenvectorBasis i).ofLp) =
+  have e : WithLp.toLp 2 (hA.eigenvalues i • (hA.eigenvectorBasis i).ofLp) =
       hA.eigenvalues i • hA.eigenvectorBasis i := rfl
   rwa [e, norm_smul, hn, mul_one, Real.norm_eq_abs] at h
 

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import QICLean.Channel.OperatorMean.PathDerivative
 public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
 public import QICLean.Analysis.Order.ProjectionQuadraticBound

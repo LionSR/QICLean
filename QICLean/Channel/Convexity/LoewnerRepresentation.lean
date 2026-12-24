@@ -274,7 +274,7 @@ private theorem loewner_weak_limit_support
     have hint0 : ∫ v, φ v ∂(ρ : Measure _) = 0 :=
       mapClusterPt_eq_of_tendsto (g := fun μ : ProbabilityMeasure (Set.Icc (0 : ℝ) 1) ↦
           ∫ v, φ v ∂(μ : Measure _))
-        hρ_cl (ProbabilityMeasure.continuous_integral_continuousMap φ)
+        hρ_cl (ProbabilityMeasure.continuous_integral_of_compactSpace φ)
         (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
     have hint_φ : Integrable φ (ρ : Measure _) :=
       φ.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -671,7 +671,7 @@ theorem IsOperatorMonotoneOn.exists_loewner_integral_representation {f : ℝ →
       have hρ_φx : ∫ v, φx v ∂(ρ : Measure _) = (f x - f 1) / Δ :=
         mapClusterPt_eq_of_tendsto (g := fun μ : ProbabilityMeasure (Set.Icc (0 : ℝ) 1) ↦
             ∫ v, φx v ∂(μ : Measure _))
-          hρ_cl (ProbabilityMeasure.continuous_integral_continuousMap φx)
+          hρ_cl (ProbabilityMeasure.continuous_integral_of_compactSpace φx)
           (tendsto_const_nhds.congr' (hev_const.mono fun _ h ↦ h.symm))
       have hr_ge : (1 / 2 : ℝ) ≤ r := by
         dsimp [r]

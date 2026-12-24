@@ -9,6 +9,7 @@ public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!

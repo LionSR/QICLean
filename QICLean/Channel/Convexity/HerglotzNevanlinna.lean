@@ -580,7 +580,7 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
         ⟨fun θ ↦ (K θ).re, Complex.continuous_re.comp hK_cont⟩
       refine mapClusterPt_eq_of_tendsto (g := fun μ : ProbabilityMeasure (Set.Icc (0 : ℝ) (2 * π)) ↦
           ∫ θ, φ θ ∂(μ : Measure _))
-        hρ_cl (ProbabilityMeasure.continuous_integral_continuousMap φ) ?_
+        hρ_cl (ProbabilityMeasure.continuous_integral_of_compactSpace φ) ?_
       have hre_lim := (Complex.continuous_re.tendsto target).comp hK_lim
       refine hre_lim.congr fun k ↦ ?_
       have hint := hK_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -591,7 +591,7 @@ theorem herglotz_representation_ball {g : ℂ → ℂ}
         ⟨fun θ ↦ (K θ).im, Complex.continuous_im.comp hK_cont⟩
       refine mapClusterPt_eq_of_tendsto (g := fun μ : ProbabilityMeasure (Set.Icc (0 : ℝ) (2 * π)) ↦
           ∫ θ, φ θ ∂(μ : Measure _))
-        hρ_cl (ProbabilityMeasure.continuous_integral_continuousMap φ) ?_
+        hρ_cl (ProbabilityMeasure.continuous_integral_of_compactSpace φ) ?_
       have him_lim := (Complex.continuous_im.tendsto target).comp hK_lim
       refine him_lim.congr fun k ↦ ?_
       have hint := hK_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)

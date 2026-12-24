@@ -62,7 +62,7 @@ theorem exists_dual_isolating
     ∃ ψ : W →ₗ[ℂ] ℂ, ∀ μ : K, ψ (f μ) = if μ = μ₀ then 1 else 0 := by
   classical
   set φ : (Submodule.span ℂ (Set.range f)) →ₗ[ℂ] ℂ :=
-    (Finsupp.lapply μ₀ : (K →₀ ℂ) →ₗ[ℂ] ℂ).comp (hf.repr) with hφ
+    (FunLike.evalLinearMap ℂ (K →₀ ℂ) μ₀ : (K →₀ ℂ) →ₗ[ℂ] ℂ).comp (hf.repr) with hφ
   obtain ⟨ψ, hψ⟩ := φ.exists_extend
   refine ⟨ψ, fun μ => ?_⟩
   have hmem : f μ ∈ Submodule.span ℂ (Set.range f) :=
@@ -71,7 +71,7 @@ theorem exists_dual_isolating
     have := congrArg (fun L => L ⟨f μ, hmem⟩) hψ
     simpa using this
   rw [key, hφ]
-  simp only [LinearMap.comp_apply, Finsupp.lapply_apply]
+  simp only [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
   rw [hf.repr_eq_single μ ⟨f μ, hmem⟩ rfl]
   simp [Finsupp.single_apply, eq_comm]
 

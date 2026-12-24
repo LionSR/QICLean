@@ -71,7 +71,7 @@ theorem norm_one_sub_mul_star_mul_le {B P Q : H →L[ℂ] H} {ε : ℝ}
     change (P * P) x = P x
     rw [hP.isIdempotentElem.eq]
   have hφx : ‖φ‖ ≤ ‖x‖ :=
-    (le_opNorm P x).trans (mul_le_of_le_one_left (norm_nonneg _) (hP.norm_le P))
+    (le_opNorm P x).trans (mul_le_of_le_one_left (norm_nonneg _) hP.norm_le)
   have hyφ : ‖y‖ ≤ ‖φ‖ := by
     refine (le_opNorm _ φ).trans (mul_le_of_le_one_left (norm_nonneg _) ?_)
     rwa [norm_star]
@@ -110,9 +110,9 @@ theorem norm_star_mul_self_mul_sub_le {B P Q : H →L[ℂ] H} {ε : ℝ}
     (hBQP : ‖B * Q - P‖ ≤ ε) :
     ‖star B * B * Q - P‖ ≤ √(1 - (1 - ε) ^ 2) + 3 * ε + ε ^ 2 := by
   have hε0 : 0 ≤ ε := (norm_nonneg _).trans hBQP
-  have hPn : ‖P‖ ≤ 1 := hP.norm_le P
-  have hQn : ‖Q‖ ≤ 1 := hQ.norm_le Q
-  have hQ'n : ‖1 - Q‖ ≤ 1 := hQ.one_sub.norm_le _
+  have hPn : ‖P‖ ≤ 1 := hP.norm_le
+  have hQn : ‖Q‖ ≤ 1 := hQ.norm_le
+  have hQ'n : ‖1 - Q‖ ≤ 1 := hQ.one_sub.norm_le
   have hBs : ‖star B‖ ≤ 1 := by rwa [norm_star]
   rcases le_or_gt ε 1 with hε1 | hε1
   · set E := B * Q - P with hE

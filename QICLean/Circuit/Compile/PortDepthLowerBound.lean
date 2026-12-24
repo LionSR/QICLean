@@ -134,7 +134,7 @@ theorem cutRank_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
             rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hne, one_smul,
               Matrix.one_mul]
         _ ≤ _ := Matrix.rank_mul_le_left _ _
-    exact hle.trans (hsub ▸ Matrix.rank_submatrix_le _ _ _)
+    exact hle.trans (hsub ▸ Matrix.rank_submatrix_le_of_finite_width _ _ _)
 
 private abbrev resetFamily {α β : Type} [Fintype α] [DecidableEq α] (v : β → ℂ) :
     KrausFamily α β where
@@ -574,7 +574,8 @@ private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero B]
       (f := fun w ↦ ‖Ω w - φ' (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2)
       (g := pairMap) fun _ _ _ _ h ↦ pairMap.injective h]
     exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
-  exact bell_rank_approx_lower_bound hη_sq ((Matrix.rank_submatrix_le _ _ _).trans hΩ_rank) hfrob
+  exact bell_rank_approx_lower_bound hη_sq
+    ((Matrix.rank_submatrix_le_of_finite_width _ _ _).trans hΩ_rank) hfrob
 
 private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero B] [NeZero d]
     (hN : 2 ≤ N) {Γ : Geometry (Fin N × Fin W)} {D : Finset (Fin N × Fin W)} {T : ℕ}

@@ -193,7 +193,7 @@ reused.
 -/
 
 open Matrix PermutationRepresentation
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TensorPower
 

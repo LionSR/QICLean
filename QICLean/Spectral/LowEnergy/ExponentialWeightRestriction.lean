@@ -190,7 +190,7 @@ theorem norm_projection_conjugated_mul_projection_le
     {n : Type*} [Fintype n] [DecidableEq n]
     (Q W Y Winv : Matrix n n ℂ) (hQ : IsStarProjection Q) :
     ‖Q * W * Y * Winv * Q‖ ≤ ‖W * Y * Winv‖ := by
-  have hQnorm : ‖Q‖ ≤ 1 := IsStarProjection.norm_le Q hQ
+  have hQnorm : ‖Q‖ ≤ 1 := IsStarProjection.norm_le hQ
   have hbound : ‖Q * (W * Y * Winv) * Q‖ ≤ 1 * ‖W * Y * Winv‖ * 1 :=
     norm_mul_le_of_le (norm_mul_le_of_le hQnorm le_rfl) hQnorm
   simpa only [one_mul, mul_one, mul_assoc] using hbound
@@ -210,7 +210,7 @@ theorem norm_weighted_projection_forcing_le
       WeightedProjection.forcing_identity Y W Winv Q (1 : Matrix n n ℂ) hWQ hInv
   have hleft : ‖Q * (W * Y * Winv)‖ ≤ ‖W * Y * Winv‖ := by
     simpa only [one_mul] using
-      norm_mul_le_of_le (IsStarProjection.norm_le Q hQ)
+      norm_mul_le_of_le (IsStarProjection.norm_le hQ)
         (le_rfl : ‖W * Y * Winv‖ ≤ ‖W * Y * Winv‖)
   rw [hfactor]
   exact norm_mul_le_of_le hleft le_rfl

@@ -587,7 +587,7 @@ theorem exists_loewnerElem_integral_of_mem_loewnerSlice {h : ℝ → ℝ} (hh : 
   let Φ : ProbabilityMeasure (Set.Icc (0 : ℝ) 1) → (ℝ → ℝ) :=
     fun ν t ↦ ∫ u : Set.Icc (0 : ℝ) 1, loewnerElem u.val t ∂(ν : Measure _)
   have hΦ_cont : Continuous Φ :=
-    continuous_pi fun t ↦ ProbabilityMeasure.continuous_integral_continuousMap
+    continuous_pi fun t ↦ ProbabilityMeasure.continuous_integral_of_compactSpace
       (⟨fun u ↦ loewnerElem u.val t, continuous_loewnerElem_param t⟩ :
         C(Set.Icc (0 : ℝ) 1, ℝ))
   have hrange_closed : IsClosed (Set.range Φ) := by

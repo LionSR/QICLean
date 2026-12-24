@@ -265,7 +265,7 @@ theorem exists_identity_traceless_basis {d : ℕ} [NeZero d] :
     have h := congrArg (fun f : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] ℂ ↦
       f (b (es.symm a))) hcoord
     simp only [LinearMap.smul_apply, smul_eq_mul, Module.Basis.coord_apply,
-      Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hne] at h
+      Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hne.symm] at h
     simpa [b', tr, traceLinearMap_apply] using h
 
 /-- Projection of a finite matrix onto the traceless hyperplane along the identity. -/

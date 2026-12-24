@@ -30,7 +30,7 @@ noncomputable section
 namespace ProjectiveDiameterCounterexample
 
 /-- The closed positive quadrant. -/
-def quadrant : ProperCone ℝ (ℝ × ℝ) := ProperCone.positive ℝ (ℝ × ℝ)
+def quadrant : ProperCone ℝ (ℝ × ℝ) := ProperCone.nonneg ℝ (ℝ × ℝ)
 
 /-- A positive diagonal map with a fixed boundary ray and an expanding ray. -/
 def diagonalMap : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) where

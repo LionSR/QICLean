@@ -127,7 +127,7 @@ theorem isStarProjection_lowering_number (v : ι) :
     simp
 
 theorem norm_lowering_le_one (v : ι) : ‖lowering v‖ ≤ 1 := by
-  have hp := IsStarProjection.norm_le _ (isStarProjection_lowering_number v)
+  have hp := IsStarProjection.norm_le (isStarProjection_lowering_number v)
   have he := CStarRing.norm_star_mul_self (x := lowering v)
   change ‖(lowering v)ᴴ * lowering v‖ = ‖lowering v‖ * ‖lowering v‖ at he
   nlinarith [norm_nonneg (lowering v)]

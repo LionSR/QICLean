@@ -723,7 +723,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
     simp [Matrix.trace] at hσtr
   obtain ⟨a₀⟩ := hA; obtain ⟨b₀⟩ := hB; obtain ⟨c₀⟩ := hC; obtain ⟨d₀⟩ := hD
   have hrpos : (0 : ℝ) < (r : ℝ) := by
-    have : (0 : ℝ) ≤ (r' : ℝ) := r'.property
+    have : (0 : ℝ) ≤ (r' : ℝ) := r'.val_nonneg
     linarith
   set c : ℝ := (1 / 4 + 2 * (r' : ℝ) / (r : ℝ)) / 2
   have hratio_lt : 2 * (r' : ℝ) / (r : ℝ) < 1 / 4 := by
@@ -767,7 +767,7 @@ theorem isAchievableDistillationRate_flaggedHalf_of_bipartiteTensor
   have hm_le_M : m ≤ M := by
     have : c * (M : ℝ) ≤ (M : ℝ) := by nlinarith only [hc_lt]
     exact Nat.floor_le_of_le this
-  have hk_le_km : k ≤ km := floor_mul_le_floor_mul_floor_half hrpos r'.property hc_pos hgap
+  have hk_le_km : k ≤ km := floor_mul_le_floor_mul_floor_half hrpos r'.val_nonneg hc_pos hgap
     ((lt_of_le_of_lt (le_max_right _ _) hN₀).trans_le (Nat.cast_le.mpr hn))
   obtain ⟨Ψ, hLOCC, hΨeq⟩ := hPm
   obtain ⟨H, hHTP, rfl⟩ := isFiniteRoundLOCC_iff.mp hLOCC

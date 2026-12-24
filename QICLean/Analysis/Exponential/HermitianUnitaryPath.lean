@@ -27,8 +27,7 @@ of their paths as the path of their sum (`Matrix.hermitianUnitaryPath_add_of_com
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/GaussianFilter/GridEvolution.lean` at commit
 `6a5afb57c2`).
 
-Two facts about unitaries of any C*-ring sit at the end: `CStarRing.norm_le_one_of_mem_unitary`
-(a unitary has norm at most one, also in the zero ring) and
+A fact about unitaries of any C*-ring sits at the end:
 `CStarRing.norm_star_mul_mul_sub_star_mul_mul_le` (conjugating by two unitaries,
 `‖U⋆ A U - W⋆ A W‖ ≤ 2 ‖A‖ ‖U - W‖`).
 -/
@@ -187,13 +186,6 @@ end Matrix
 namespace CStarRing
 
 variable {E : Type*} [NormedRing E] [StarRing E] [CStarRing E]
-
-/-- A unitary has norm at most one; it is one unless the ring is zero. -/
-theorem norm_le_one_of_mem_unitary {U : E} (hU : U ∈ unitary E) : ‖U‖ ≤ 1 := by
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · rw [Subsingleton.elim U 0, norm_zero]
-    exact zero_le_one
-  · exact (CStarRing.norm_of_mem_unitary hU).le
 
 /-- Conjugating by two unitaries: `‖U⋆ A U - W⋆ A W‖ ≤ 2 ‖A‖ ‖U - W‖`. -/
 theorem norm_star_mul_mul_sub_star_mul_mul_le {U W : E} (hU : U ∈ unitary E)

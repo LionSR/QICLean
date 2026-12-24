@@ -497,7 +497,7 @@ theorem bilinear_orth_zeroDiagBlock_of_succShot_eq_six_of_twelve_le_krausRank
         simpa [Fin.sum_univ_two, C₁, C₂] using ha
       have hr0 := congrArg (fun x ↦ bK.repr x i0) h0
       have hr1 := congrArg (fun x ↦ bK.repr x i1) h0
-      simp only [map_add, LinearEquiv.map_smul, map_zero, Finsupp.coe_add, Finsupp.coe_smul,
+      simp only [map_add, LinearEquiv.map_smul, map_zero, FunLike.coe_add, FunLike.coe_smul,
         Pi.add_apply, Pi.smul_apply, smul_eq_mul, bK.repr_self, Finsupp.single_eq_same,
         Finsupp.single_eq_of_ne h01, Finsupp.single_eq_of_ne h01.symm,
         mul_one, mul_zero, add_zero, zero_add] at hr0 hr1

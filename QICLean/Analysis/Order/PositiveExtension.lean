@@ -57,7 +57,7 @@ theorem Submodule.exists_nonneg_extension {A : Type*} [CStarAlgebra A] [PartialO
     { carrier := {x | 0 ≤ (x : A)}
       add_mem' := fun hx hy ↦ add_nonneg hx hy
       zero_mem' := le_rfl
-      smul_mem' := fun c _ hx ↦ smul_nonneg c.property hx }
+      smul_mem' := fun c _ hx ↦ smul_nonneg c.val_nonneg hx }
   obtain ⟨g, hgf, hgs⟩ := riesz_extension s f
     (fun x hx ↦ (Complex.nonneg_iff.1 (hφ ⟨x, x.property⟩ hx)).1) fun y ↦
       ⟨⟨‖(y : A)‖ • 1, M.smul_mem (‖(y : A)‖ : ℂ) h1⟩, hunit y y.property⟩

@@ -65,7 +65,7 @@ private theorem norm_sub_half_one_le {n : Type*} [Fintype n] [DecidableEq n]
         norm_num [norm_smul]
       _ ≤ (1 / 2 : ℝ) * 1 :=
         mul_le_mul_of_nonneg_left
-          (IsStarProjection.norm_le _ (IsStarProjection.one (Matrix n n ℂ))) (by norm_num)
+          (IsStarProjection.norm_le (IsStarProjection.one (Matrix n n ℂ))) (by norm_num)
       _ = 1 / 2 := by ring
   exact hb.trans (by simpa only [norm_neg, max_self] using hnorm)
 

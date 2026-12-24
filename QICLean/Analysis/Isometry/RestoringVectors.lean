@@ -388,7 +388,7 @@ private theorem projection_norm_apply_le {A : Type*} [Fintype A] [DecidableEq A]
     ‖Matrix.toEuclideanCLM (n := A) (𝕜 := ℂ) P v‖ ≤ ‖v‖ := by
   calc
     _ ≤ ‖P‖ * ‖v‖ := P.l2_opNorm_mulVec v
-    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right (IsStarProjection.norm_le P hP) (norm_nonneg v)
+    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right (IsStarProjection.norm_le hP) (norm_nonneg v)
     _ = ‖v‖ := one_mul _
 
 private theorem three_contractions_error {H : Type*} [NormedAddCommGroup H]

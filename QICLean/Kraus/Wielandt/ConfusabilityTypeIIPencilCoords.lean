@@ -128,7 +128,7 @@ private lemma exists_independent_triple_in_leftKernel {KL : Submodule ℂ Mat6}
       simpa [Fin.sum_univ_three, A₁, A₂, A₃, add_assoc] using hc
     have hr := fun idx ↦ congrArg (fun x ↦ b.repr x idx) h0
     have hr0 := hr i0; have hr1 := hr i1; have hr2 := hr i2
-    simp only [map_add, LinearEquiv.map_smul, map_zero, Finsupp.coe_add, Finsupp.coe_smul,
+    simp only [map_add, LinearEquiv.map_smul, map_zero, FunLike.coe_add, FunLike.coe_smul,
       Pi.add_apply, Pi.smul_apply, smul_eq_mul, b.repr_self, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne h01, Finsupp.single_eq_of_ne h01.symm,
       Finsupp.single_eq_of_ne h02, Finsupp.single_eq_of_ne h02.symm,
