@@ -22,7 +22,7 @@ the statements are proved.
 | Module | Content |
 |---|---|
 | `QICLean/Analysis/FilterFunction/FlowKernel.lean` | the odd kernel `W` |
-| `QICLean/ManyBody/Hamiltonian/SpectralFlow/Defs.lean` | the generator, the cutoff average, spectral patches |
+| `QICLean/ManyBody/Hamiltonian/SpectralFlow/Defs.lean` | the generator, spectral patches; the average against the even kernel is `SpectralFilter.filterIntegral` |
 | `QICLean/ManyBody/Dynamics/DecayFunction.lean` | decay functions, decay bounds, stretched-exponential and rapid decay |
 | `QICLean/ManyBody/Hamiltonian/Stability/Defs.lean` | uniform locality, local topological quantum order, local gaps |
 
@@ -33,8 +33,8 @@ skeleton, to be wrong or unusable says so before it changes it.
 
 | Package | Targets | New modules |
 |---|---|---|
-| A | the kernel `W`; the derivative of a spectral patch; the unitary flow; the cutoff average commutes with the patch | `Analysis/FilterFunction/FlowKernel*.lean`, `ManyBody/Hamiltonian/SpectralFlow/{Generator,Projection,Unitary}.lean` |
-| B | locality of the generator and of the cutoff average; the generator as an interaction | `ManyBody/Hamiltonian/SpectralFlow/{Locality,FlowInteraction}.lean` |
+| A | the kernel `W`; the derivative of a spectral patch; the unitary flow; `filterIntegral` commutes with the patch | `Analysis/FilterFunction/FlowKernel*.lean`, `ManyBody/Hamiltonian/SpectralFlow/{Generator,Projection,Unitary}.lean` |
+| B | locality of the generator (that of `filterIntegral` is in `Spectral/Filter/FilterLocality.lean`); the generator as an interaction | `Spectral/Filter/KernelLocality.lean`, `ManyBody/Hamiltonian/SpectralFlow/{Locality,FlowInteraction}.lean` |
 | C | decay functions on graphs; propagation bounds for time-dependent interactions with decaying tails; locality of the flow; factorization of the flow across a cut | `ManyBody/Dynamics/DecayFunction/*.lean`, `ManyBody/Dynamics/DecayPropagation*.lean` |
 | D | relative boundedness; the local block decomposition; the continuity argument | `ManyBody/Hamiltonian/Stability/{RelativeBound,BlockDecomposition,Continuity}.lean` |
 | E (TNLean) | local topological quantum order and local gaps of parent Hamiltonians of injective matrix product states | `TNLean/MPS/ParentHamiltonian/LocalIndistinguishability/` |
