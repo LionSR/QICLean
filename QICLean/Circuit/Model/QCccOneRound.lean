@@ -120,29 +120,25 @@ theorem kraus_singleSiteMeasureLayer (s₀ : S)
       have hj : cast (by simp [KrausFamily.measure]) j = m₀ := rfl
       rw [ite_measure_op_eq_single (p := s = s) rfl, hj, Matrix.single_apply, ite_eq_left rfl]
     · rw [ite_single_one_op_eq_one (p := s = s₀) hs, Matrix.one_apply, ite_eq_right hs]
-  by_cases hcond : y = x ∧ x s₀ = m₀
-  · rcases hcond with ⟨rfl, hxm⟩
-    rw [ite_eq_left ⟨rfl, hxm⟩]
-    refine Finset.prod_eq_one fun s _ ↦ ?_
-    rw [hfactor s]
+  have hfactor' : ∀ s : S, (if s = s₀ then (if m₀ = y s₀ ∧ m₀ = x s₀ then (1 : ℂ) else 0)
+      else if y s = x s then 1 else 0) = if y s = x s ∧ (s = s₀ → x s₀ = m₀) then 1 else 0 := by
+    intro s
     by_cases hs : s = s₀
-    · subst hs; simp [hxm]
+    · subst hs
+      simp only [↓reduceIte, true_imp_iff]
+      exact if_congr ⟨fun h ↦ ⟨h.1.symm.trans h.2, h.2.symm⟩,
+        fun h ↦ ⟨(h.1.trans h.2).symm, h.2.symm⟩⟩ rfl rfl
     · simp [hs]
-  · rw [ite_eq_right hcond]
-    by_cases hxy : y = x
-    · subst hxy
-      have hne : y s₀ ≠ m₀ := fun hm ↦ hcond ⟨rfl, hm⟩
-      refine Finset.prod_eq_zero (Finset.mem_univ s₀) ?_
-      rw [hfactor s₀]
-      simp [Ne.symm hne]
-    · obtain ⟨s, hs⟩ := Function.ne_iff.mp hxy
-      refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
-      rw [hfactor s]
-      by_cases hss₀ : s = s₀
-      · subst hss₀
-        have hne : ¬ (m₀ = y s ∧ m₀ = x s) := fun h ↦ hs (h.1.symm.trans h.2)
-        simp [hne]
-      · simp [hss₀, hs]
+  rw [Finset.prod_congr rfl fun s _ ↦ (hfactor s).trans (hfactor' s), Fintype.prod_boole]
+  exact if_congr ⟨fun h ↦ ⟨funext fun s ↦ (h s).1, (h s₀).2 rfl⟩,
+    fun h s ↦ ⟨congrFun h.1 s, fun _ ↦ h.2⟩⟩ rfl rfl
+
+/-- The projection onto the basis vectors with a property is diagonal. -/
+private theorem of_ite_eq_and {α : Type} [DecidableEq α] (p : α → Prop) [DecidablePred p] :
+    (Matrix.of fun y x : α ↦ if y = x ∧ p x then (1 : ℂ) else 0) =
+      Matrix.diagonal fun x ↦ if p x then 1 else 0 := by
+  ext y x
+  by_cases h : y = x <;> simp [h]
 
 /-- Every branch `p` of `seqMeasureCircuit sites corr` (with `sites.Nodup`) yields the
 outcome-conditioned unitary `piKronecker (corr f)` composed with the computational-basis
@@ -200,38 +196,20 @@ theorem exists_outcome_kraus_seqMeasureCircuit (sites : List S) (hsites : sites.
       exact piKronecker_one
     rw [hstep1, hstep2, hone, Matrix.mul_one, hf_rest, Matrix.mul_assoc]
     congr 1
-    ext y x
-    simp only [Matrix.mul_apply, Matrix.of_apply, kraus_singleSiteMeasureLayer s₀ i₂]
-    rw [Finset.sum_eq_single x]
-    · by_cases hxy : y = x
-      · subst hxy
-        have hiff : (∀ s (hs : s ∈ rest), y s = f_rest s hs) ∧ y s₀ = m₀ ↔
-            ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := by
-          constructor
-          · rintro ⟨hr, h0⟩ t ht
-            by_cases hts : t = s₀
-            · subst hts; simpa [f] using h0
-            · simpa [f, hts] using hr t ((List.mem_cons.mp ht).resolve_left hts)
-          · intro hall
-            refine ⟨fun t ht ↦ ?_, by simpa [f] using hall s₀ List.mem_cons_self⟩
-            have hts : t ≠ s₀ := fun h ↦ hnotmem (h ▸ ht)
-            simpa [f, hts] using hall t (List.mem_cons_of_mem s₀ ht)
-        by_cases h1 : ∀ s (hs : s ∈ rest), y s = f_rest s hs <;>
-          by_cases h2 : y s₀ = m₀
-        · have h2' : y s₀ = singleSiteMeasureLayerIndexEquiv (Γ := Γ) s₀ i₂ := h2
-          simp only [true_and, ite_eq_left h1, ite_eq_left h2', ite_eq_left (hiff.mp ⟨h1, h2⟩),
-            mul_one]
-        · have h2' : y s₀ ≠ singleSiteMeasureLayerIndexEquiv (Γ := Γ) s₀ i₂ := h2
-          have hno : ¬ ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := fun hall ↦ h2 (hiff.mpr hall).2
-          simp only [true_and, ite_eq_left h1, ite_eq_right h2', ite_eq_right hno, mul_zero]
-        · have hno : ¬ ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := fun hall ↦ h1 (hiff.mpr hall).1
-          simp only [true_and, ite_eq_right h1, ite_eq_right hno, zero_mul]
-        · have hno : ¬ ∀ s (hs : s ∈ s₀ :: rest), y s = f s hs := fun hall ↦ h1 (hiff.mpr hall).1
-          simp only [true_and, ite_eq_right h1, ite_eq_right hno, zero_mul]
-      · simp [hxy]
-    · intro z _ hzx
-      simp [hzx]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    rw [show (singleSiteMeasureLayer (Y := X) Γ s₀).kraus KrausGate.ev i₂ =
+      Matrix.of fun y x ↦ if y = x ∧ x s₀ = m₀ then 1 else 0 from
+        Matrix.ext (kraus_singleSiteMeasureLayer s₀ i₂), of_ite_eq_and, of_ite_eq_and,
+      of_ite_eq_and, Matrix.diagonal_mul_diagonal]
+    refine congrArg _ (funext fun x ↦ ?_)
+    rw [ite_zero_mul_ite_zero, mul_one]
+    refine if_congr ⟨?_, fun hall ↦ ⟨fun t ht ↦ ?_, by simpa [f] using hall s₀ List.mem_cons_self⟩⟩
+      rfl rfl
+    · rintro ⟨hr, h0⟩ t ht
+      by_cases hts : t = s₀
+      · subst hts; simpa [f] using h0
+      · simpa [f, hts] using hr t ((List.mem_cons.mp ht).resolve_left hts)
+    · have hts : t ≠ s₀ := fun h ↦ hnotmem (h ▸ ht)
+      simpa [f, hts] using hall t (List.mem_cons_of_mem s₀ ht)
 
 /-! ### One-dimensional ancillas -/
 
