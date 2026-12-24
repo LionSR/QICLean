@@ -526,8 +526,6 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
       (hM.rpow_isHermitian _).eq, Matrix.mulVec_mulVec, hM.rpow_neg_mul_rpow,
       Matrix.one_mulVec, smul_eq_mul, Complex.re_ofReal_mul, hv1, mul_one]
   -- the integrated symbol cost at one split term--leaf pair
-  have hm : MeasureTheory.Integrable Transport.fourierWeight :=
-    Real.integrable_sinhRatioDensity ⟨by norm_num, by norm_num⟩
   have hint : ∀ i, ∀ j ∈ D.splitLeaves E i,
       ∫ u, Transport.fourierWeight u *
           (Transport.transportState T' A v j u * Transport.skewSquare (A j) (h i)).trace.re ≤
@@ -535,44 +533,18 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
           realCoherentIntegral k (base n) (D.state n (a / 2) k pre p j u) (fun θ =>
             D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))) + r k / 2 := by
     intro i j hj
-    set Q := coherentAverage k (base n) (fun θ =>
-      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
-    have hX : ∀ u, realCoherentIntegral k (base n) (D.state n (a / 2) k pre p j u) (fun θ =>
-        D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ)) =
-        (Transport.transportState T' A v j u * Q).trace.re := fun u =>
-      (trace_mul_coherentAverage k (base n) (D.continuous_splitEta_rpow E i j) _).symm
-    simp_rw [hX]
-    have i1 := integrable_fourierWeight_mul_trace_transportState T' A v j
-      (Transport.skewSquare (A j) (h i))
-    have i2 := integrable_fourierWeight_mul_trace_transportState T' A v j Q
-    calc ∫ u, Transport.fourierWeight u *
-          (Transport.transportState T' A v j u * Transport.skewSquare (A j) (h i)).trace.re
-        ≤ ∫ u, (κ * (Transport.fourierWeight u *
-            (Transport.transportState T' A v j u * Q).trace.re) +
-            r k * Transport.fourierWeight u) := by
-          refine MeasureTheory.integral_mono i1 ((i2.const_mul κ).add (hm.const_mul (r k)))
-            fun u => ?_
-          have hb : (Transport.transportState T' A v j u *
-              Transport.skewSquare (A j) (h i)).trace.re ≤
-              κ * (Transport.transportState T' A v j u * Q).trace.re + r k := by
-            rw [← hX u]
-            exact hbound k i j hj _ (D.posSemidef_state hD ht (hcomm k) pre p j u)
-              (D.trace_state hD ht (hcomm k) hpre hp j u)
-              (D.symProj_mul_state hD ht (hcomm k) hsym p j u)
-          have hm0 : 0 ≤ Transport.fourierWeight u :=
-            (Real.sinhRatioDensity_pos ⟨by norm_num, by norm_num⟩ u).le
-          calc Transport.fourierWeight u *
-                (Transport.transportState T' A v j u * Transport.skewSquare (A j) (h i)).trace.re
-              ≤ Transport.fourierWeight u *
-                (κ * (Transport.transportState T' A v j u * Q).trace.re + r k) :=
-                mul_le_mul_of_nonneg_left hb hm0
-            _ = _ := by ring
-      _ = κ * (∫ u, Transport.fourierWeight u *
-            (Transport.transportState T' A v j u * Q).trace.re) + r k / 2 := by
-          rw [MeasureTheory.integral_add (i2.const_mul κ) (hm.const_mul _),
-            MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
-            Real.integral_sinhRatioDensity ⟨by norm_num, by norm_num⟩]
-          ring
+    refine integral_fourierWeight_mul_le
+      (integrable_fourierWeight_mul_trace_transportState T' A v j
+        (Transport.skewSquare (A j) (h i)))
+      ((integrable_fourierWeight_mul_trace_transportState T' A v j
+        (coherentAverage k (base n) fun θ =>
+          D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))).congr
+        (Filter.Eventually.of_forall fun u => ?_)) fun u => ?_
+    · exact congrArg _ (trace_mul_coherentAverage k (base n)
+        (D.continuous_splitEta_rpow E i j) _)
+    · exact hbound k i j hj _ (D.posSemidef_state hD ht (hcomm k) pre p j u)
+        (D.trace_state hD ht (hcomm k) hpre hp j u)
+        (D.symProj_mul_state hD ht (hcomm k) hsym p j u)
   -- one term
   have hW0 : ∀ i, 0 ≤ W i := fun i => Finset.sum_nonneg fun j _ => (hw j).le
   have hW1 : ∀ i, W i ≤ 1 := fun i => by

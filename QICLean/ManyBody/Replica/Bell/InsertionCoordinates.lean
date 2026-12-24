@@ -99,6 +99,34 @@ Source: area-law manuscript, `07-comparators.tex`, lines 283–308. -/
 def bellInsertionCopyEquiv (k : ℕ) : Config k ι₀ ≃ Config k ι₁ :=
   Equiv.piCongrRight fun _ : Fin k ↦ bellInsertionSiteEquiv β X C R
 
+omit [Fintype V] in
+/-- **A copy permutation in the Bell coordinates.** If the sites `X` and `C` lie all in `Q` or
+all outside it, then permuting the copies of `Q` permutes the copies of the bundled Bell
+coordinate, if these sites are in `Q`, together with those of the other sites of `Q`. -/
+theorem bellInsertionCopyEquiv_subsystemPerm (k : ℕ) (Q : Finset (Option (Option V)))
+    (Q' : Finset (Option (Option {v // v ∉ X})))
+    (hX : ∀ v ∈ X, some (some v) ∈ Q ↔ none ∈ Q') (hC : some none ∈ Q ↔ none ∈ Q')
+    (hR : none ∈ Q ↔ some none ∈ Q')
+    (hext : ∀ v : {v // v ∉ X}, some (some v.val) ∈ Q ↔ some (some v) ∈ Q')
+    (σ : Equiv.Perm (Fin k)) (x : Config k ι₀) :
+    bellInsertionCopyEquiv β X C R k (subsystemPerm k ι₀ Q σ x) =
+      subsystemPerm k ι₁ Q' σ (bellInsertionCopyEquiv β X C R k x) := by
+  funext j o
+  rw [subsystemPerm_apply]
+  match o with
+  | none =>
+    refine Prod.ext (funext fun v ↦ ?_) ?_
+    · change subsystemPerm k ι₀ Q σ x j (some (some v)) = _
+      rw [subsystemPerm_apply]; simp only [hX v v.property]; split_ifs <;> rfl
+    · change subsystemPerm k ι₀ Q σ x j (some none) = _
+      rw [subsystemPerm_apply]; simp only [hC]; split_ifs <;> rfl
+  | some none =>
+    change subsystemPerm k ι₀ Q σ x j none = _
+    rw [subsystemPerm_apply]; simp only [hR]; rfl
+  | some (some v) =>
+    change subsystemPerm k ι₀ Q σ x j (some (some v)) = _
+    rw [subsystemPerm_apply]; simp only [hext v]; rfl
+
 /-- The actual C ∪ X ∪ U permutation becomes the permutation of the bundled
 Bell coordinate and the exterior part of U. No disjointness is necessary for
 this coordinate identity.
@@ -109,40 +137,11 @@ theorem bellInsertionCopyEquiv_subsystemPerm_withPin (k : ℕ) (U : Finset V)
       (subsystemPerm k ι₀
         (insert (some none) ((X ∪ U).image fun v ↦ some (some v))) σ x) =
       subsystemPerm k ι₁ (insert none ((ManyBody.exteriorRegion X U).image some)) σ
-        (bellInsertionCopyEquiv β X C R k x) := by
-  funext j o
-  cases o with
-  | none =>
-    change ((fun v : X ↦ subsystemPerm k ι₀
-        (insert (some none) ((X ∪ U).image fun v ↦ some (some v))) σ x j
-          (some (some v))),
-        subsystemPerm k ι₀
-          (insert (some none) ((X ∪ U).image fun v ↦ some (some v))) σ x j
-            (some none)) =
-      if none ∈ insert none ((ManyBody.exteriorRegion X U).image some) then
-        (fun v : X ↦ x (σ⁻¹ j) (some (some v)), x (σ⁻¹ j) (some none)) else
-        (fun v : X ↦ x j (some (some v)), x j (some none))
-    rw [ite_eq_left (Finset.mem_insert_self _ _)]
-    apply Prod.ext
-    · funext v
-      simp [subsystemPerm_apply, Finset.mem_image, v.property]
-    · simp [subsystemPerm_apply]
-  | some o =>
-    cases o with
-    | none =>
-      change (if none ∈ insert (some none)
-          ((X ∪ U).image fun v ↦ some (some v)) then x (σ⁻¹ j) none else x j none) =
-        if some none ∈ insert none ((ManyBody.exteriorRegion X U).image some) then
-          x (σ⁻¹ j) none else x j none
-      simp [ManyBody.exteriorRegion, Finset.mem_image]
-    | some v =>
-      change (if some (some (v : V)) ∈ insert (some none)
-          ((X ∪ U).image fun v ↦ some (some v)) then
-            x (σ⁻¹ j) (some (some v)) else x j (some (some v))) =
-        if some (some v) ∈ insert none ((ManyBody.exteriorRegion X U).image some) then
-          x (σ⁻¹ j) (some (some v)) else x j (some (some v))
-      by_cases hv : (v : V) ∈ U <;>
-        simp [ManyBody.exteriorRegion, Finset.mem_image, v.property, hv]
+        (bellInsertionCopyEquiv β X C R k x) :=
+  bellInsertionCopyEquiv_subsystemPerm β X C R k _ _
+    (fun v hv ↦ by simp [hv, ManyBody.exteriorRegion]) (by simp [ManyBody.exteriorRegion])
+    (by simp [ManyBody.exteriorRegion])
+    (fun v ↦ by simp [ManyBody.exteriorRegion, v.property]) σ x
 
 /-- Permuting the original exterior part of U leaves both the bundled Bell
 coordinate and R fixed. Source: area-law manuscript, `07-comparators.tex`,
@@ -152,37 +151,11 @@ theorem bellInsertionCopyEquiv_subsystemPerm_exterior (k : ℕ) (U : Finset V)
     bellInsertionCopyEquiv β X C R k
       (subsystemPerm k ι₀ ((U \ X).image fun v ↦ some (some v)) σ x) =
       subsystemPerm k ι₁ ((ManyBody.exteriorRegion X U).image some) σ
-        (bellInsertionCopyEquiv β X C R k x) := by
-  funext j o
-  cases o with
-  | none =>
-    change ((fun v : X ↦ subsystemPerm k ι₀
-        ((U \ X).image fun v ↦ some (some v)) σ x j (some (some v))),
-        subsystemPerm k ι₀ ((U \ X).image fun v ↦ some (some v)) σ x j
-          (some none)) =
-      if none ∈ (ManyBody.exteriorRegion X U).image some then
-        (fun v : X ↦ x (σ⁻¹ j) (some (some v)), x (σ⁻¹ j) (some none)) else
-        (fun v : X ↦ x j (some (some v)), x j (some none))
-    rw [ite_eq_right (by simp)]
-    apply Prod.ext
-    · funext v
-      simp [subsystemPerm_apply, Finset.mem_image, v.property]
-    · simp [subsystemPerm_apply, Finset.mem_image]
-  | some o =>
-    cases o with
-    | none =>
-      change (if none ∈ (U \ X).image (fun v ↦ some (some v)) then
-          x (σ⁻¹ j) none else x j none) =
-        if some none ∈ (ManyBody.exteriorRegion X U).image some then
-          x (σ⁻¹ j) none else x j none
-      simp [ManyBody.exteriorRegion, Finset.mem_image]
-    | some v =>
-      change (if some (some (v : V)) ∈ (U \ X).image (fun v ↦ some (some v)) then
-          x (σ⁻¹ j) (some (some v)) else x j (some (some v))) =
-        if some (some v) ∈ (ManyBody.exteriorRegion X U).image some then
-          x (σ⁻¹ j) (some (some v)) else x j (some (some v))
-      by_cases hv : (v : V) ∈ U <;>
-        simp [ManyBody.exteriorRegion, Finset.mem_image, v.property, hv]
+        (bellInsertionCopyEquiv β X C R k x) :=
+  bellInsertionCopyEquiv_subsystemPerm β X C R k _ _
+    (fun v hv ↦ by simp [hv, ManyBody.exteriorRegion]) (by simp [ManyBody.exteriorRegion])
+    (by simp [ManyBody.exteriorRegion])
+    (fun v ↦ by simp [ManyBody.exteriorRegion, v.property]) σ x
 
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]

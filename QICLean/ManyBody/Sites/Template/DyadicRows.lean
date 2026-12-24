@@ -30,26 +30,6 @@ open ManyBody (ambientDilation mem_ambientDilation_iff)
 
 namespace ManyBody
 
-/-- The four integer supporting strips give a nearby sampled point on any
-occupied row, with no positivity or width assumption on the sampled piece. -/
-theorem Template.exists_sample_in_row_within {Ctpl : ℝ} {n s₀ : ℕ}
-    (T : Template Ctpl n s₀) (i : Fin T.pieceCount) {x y z d : ℤ}
-    (hp : (x, y) ∈ T.sample i) (hyz : y - d ≤ z ∧ z ≤ y + d)
-    (hz : (latticeRow (T.sample i) z).Nonempty) :
-    ∃ w : ℤ, (w, z) ∈ T.sample i ∧ x - d ≤ w ∧ w ≤ x + d := by
-  obtain ⟨lx, ux, ly, uy, ls, us, ld, ud, h⟩ := T.exists_sample_four_strip_bounds i
-  have hp' := (h x y).mp hp
-  obtain ⟨w, hw⟩ := hz
-  have hw' := (h w z).mp (mem_latticeRow.mp hw)
-  let L := max lx (max (ls - z) (ld + z))
-  let U := min ux (min (us - z) (ud + z))
-  have hLU : L ≤ U := by dsimp [L, U]; omega
-  have hL : L ≤ x + d := by dsimp [L]; omega
-  have hU : x - d ≤ U := by dsimp [U]; omega
-  refine ⟨max L (min x U), (h _ z).mpr ?_, by omega, by omega⟩
-  dsimp [L, U] at *
-  omega
-
 /-- Exact integer dilation preserves the occupied-row displacement bound.
 The proof clamps an actual source row and then an actual integer coordinate. -/
 theorem Template.exists_dilation_in_row_within {Ctpl : ℝ} {n s₀ : ℕ}
