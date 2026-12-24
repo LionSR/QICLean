@@ -441,8 +441,8 @@ satisfy `∑_i o(i) ≤ (m - 1) β_{L-1} ∑_{ℓ < L} C' ‖h_{j ℓ}‖`, wher
 `K = 2 J²` and `K_B = 1`, and `C'` is the constant of `sum_norm_groundCompression_commutator_le`.
 There is no factor counting the number of sites or terms; uniformity also requires uniform
 control of the displayed spectral constants and the number of levels. The basis and separation
-are hypotheses here. `LowEnergyBasisConstruction.lean` constructs a basis without them and
-displays the corresponding commutator conditioning. Hastings, arXiv:cond-mat/0508554v3,
+are hypotheses here. `QICLean/Spectral/LowEnergy/Basis/Construction.lean` constructs a basis without
+them and displays the corresponding commutator conditioning. Hastings, arXiv:cond-mat/0508554v3,
 `proj3new.tex`, eq. `oibu` (lines 1689–1694) and lines 1695–1708. -/
 theorem sum_norm_offDiagonalPartFamily_le_oibu_levels (Kg : ℝ) (kg : ℕ)
     (hGrowth : ∀ x (r : ℕ),
