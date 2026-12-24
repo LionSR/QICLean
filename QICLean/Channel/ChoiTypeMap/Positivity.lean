@@ -22,7 +22,9 @@ the rank-one formula `Matrix.choiTypeMap_vecMulVec`, and then uses spectral
 decomposition to pass from rank-one projectors to all positive semidefinite
 matrices.
 
-The middle range \(2\le n\le d-3\) and indecomposability are not proved here.
+The middle range \(2\le n\le d-3\) is proved in
+`QICLean.Channel.ChoiTypeMap.YamagamiPositivity`, and indecomposability in
+`QICLean.Channel.ChoiTypeMap.Indecomposable`.
 
 ## References
 
@@ -455,7 +457,8 @@ Example 3.1, equation (3.20) (ch03 lines 357–365).
 
 **Scope restriction:** See
 `docs/paper-gaps/wolf_ex3_1_choi_positivity_subcase_scope.tex`.  The theorem
-covers the full bottom slice `n = 1`, not the middle range `2 ≤ n ≤ d - 3`. -/
+covers the full bottom slice `n = 1`, not the middle range `2 ≤ n ≤ d - 3`,
+which is `Matrix.choiTypeRankOneWeight_reciprocal_sum_middle`. -/
 theorem choiType_cyclic_reciprocal_one_of_nonneg (hd : 2 ≤ d) (x : ZMod d → ℝ)
     (hx : ∀ i, 0 ≤ x i) :
     ∑ i, x i / (((d : ℝ) - 1) * x i + x (i - 1)) ≤ 1 := by

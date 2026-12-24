@@ -162,9 +162,7 @@ so it is not simple under either reading, and its canonical-form weight
 $1/\sqrt2$ is beside the point. See
 \path{docs/paper-gaps/cpsv16_simple_tensor_nilpotency.tex}. The library
 therefore treats line~246 as an available source normalization, not as a clause
-of Definition~4.7. The predicates that once separated these readings, and the
-counterexample module that separated them, were removed; see
-\path{docs/audits/2026-08-24_degenerate_readings_wave_2.md}.
+of Definition~4.7.
 
 By contrast, \leanid{MPOTensor.IsSimpleCanonicalForm} is a predicate on one
 displayed canonical-form representative and supplies the Appendix~C.2
@@ -381,9 +379,9 @@ The component results and their conjunction are in
 \path{TNLean/MPS/Examples/MPDOCounterexamples/CaseIIAbsorptionCounterexample.lean}, culminating in
 \leanid{MPOTensor.CaseIIAbsorptionCounterexample.%
 ambient_isSAL_isSimpleCanonicalForm_and_firstAbsorbed_not_isNormalTensor}.
-This repairs the previously missing full-condition counterexample statement
-and classifies the printed absorption inference as \emph{proof-path drift}. It
-does not decide the claimed all-sector factorization.
+Thus the absorbed representative of the printed argument need not be normal.
+This example alone does not decide the factorization claimed for every
+representative.
 
 The non-Cartesian witness in
 \path{TNLean/MPS/Examples/NonCartesianSectors/NonCartesianActiveSectorCounterexample.lean} refutes the
@@ -419,8 +417,9 @@ Ref.~\cite{Cirac2016MPDO_arXiv} constructs the representative maps from the
 neighboring-trace factorization, and Proposition~\texttt{prop2to5} combines
 them after projecting onto the orthogonal outer subspaces. Both steps are
 valid once the factorization is supplied. The latter
-combination is formalized in \tnlissue{6632}. The direct sector-mixing
-alternative formerly tracked in \tnlissue{6793} is not a separate source step.
+combination is
+\leanid{MPOTensor.%
+blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports}.
 
 \section{Unequal raw copies refute Theorem~4.9(iv)$\Rightarrow$(v)}
 
@@ -463,10 +462,9 @@ printed_theorem49_iv_to_v_is_false}, kernel-checks explicit component witnesses
 for all standing data, MPDO positivity of the blocked tensor, and the failure
 in Eq.~(\ref{eq:uw_repeated_copy_false_trace_equality}) in one conjunction.
 Thus the literal implication (iv)$\Rightarrow$(v) in Theorem~4.9 of
-Ref.~\cite{Cirac2016MPDO_arXiv} is refuted and classified as an
-\emph{unfaithful statement}. The printed route exhibits \emph{proof-path
-drift}: condition~(iv) does not constrain repeated-copy weights, so no
-outer-sector assembly can repair the claim.
+Ref.~\cite{Cirac2016MPDO_arXiv} is false as printed: condition~(iv) does not
+constrain repeated-copy weights, so no combination of the outer sectors can
+repair the claim.
 
 The source also asserts (ii)$\Rightarrow$(v). In the earlier
 Case-II argument, lines~1646--1665 of Ref.~\cite{Cirac2016MPDO_arXiv} use
@@ -475,10 +473,19 @@ sector equal and absorb their common value. The repeated-copy tensor in
 Eq.~(\ref{eq:uw_repeated_copy_local_matrix}) fails condition~(ii), because
 $\operatorname{diag}(1,1/2)$ is not idempotent. Consequently, it does not
 contradict Proposition~\texttt{prop2to5} of
-Ref.~\cite{Cirac2016MPDO_arXiv}. The printed per-representative factorization
-fails in general, so a proof of (ii)$\Rightarrow$(v) needs another construction
-of the same blocked channel pairs, followed by their projector-controlled
-combination after common-weight absorption.
+Ref.~\cite{Cirac2016MPDO_arXiv}. That proposition and the implication
+(ii)$\Rightarrow$(v) are refuted by a different tensor. There is a five-letter
+tensor $K$ in simple block-injective canonical form, with coefficients
+$(\mu,1)$ and $0<|\mu|<1$, which generates positive semidefinite periodic
+operators of positive trace, satisfies SAL and
+$\mathcal T_K^2=\mathcal T_K$, and for which no trace-preserving completely
+positive map sends the two-site closure to the three-site closure for every
+virtual boundary matrix. The same holds from two to four sites, so the
+two-site block of $K$ fails Definition~4.1. This is
+\leanid{MPOTensor.CPSVBlockingChannelCounterexample.%
+printed_propositionC15_and_theorem49_ii_to_v_are_false} in
+\path{TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelAmbientCounterexample.lean};
+see also \path{docs/paper-gaps/cpgsv17_pf_rank_one.tex}.
 
 \section{The vertical one-label identity}
 

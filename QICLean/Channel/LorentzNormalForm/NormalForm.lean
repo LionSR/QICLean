@@ -259,7 +259,8 @@ SL(D, ℂ)-filterings Φ₁, Φ₂ such that `Φ₂ ∘ T ∘ Φ₁` is doubly-s
 **Scope restriction (square case):** this is the equal-dimension case
 `T : Mₚ(ℂ) → Mₚ(ℂ)` (here `D × D → D × D`) of Wolf Proposition 2.9; the source
 (Wolf, *Quantum Channels & Operations*, Section 2.4) states it for a general
-`T : M_{d₁}(ℂ) → M_{d₂}(ℂ)` with separate filterings on each factor.  Documented
+`T : M_{d₁}(ℂ) → M_{d₂}(ℂ)` with separate filterings on each factor, which is
+`exists_normal_form_generic_rect`.  Documented
 in `docs/paper-gaps/wolf_prop28_square_case.tex`. -/
 theorem exists_normal_form_generic
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)

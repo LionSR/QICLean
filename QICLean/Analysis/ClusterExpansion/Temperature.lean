@@ -273,7 +273,8 @@ factors. For the source's `n`, the smallest even integer with `β/n ≤ β₀`, 
 every `n > 0`. Documented in `docs/paper-gaps/hastings05_temperature_factor_count.tex`.
 
 **Local fix (size threshold):** the percolation form takes the threshold `l` on the number of
-terms of a large connected set, not on its diameter. Documented in
+terms of a large connected set, not on its diameter; the forms for `IsLargeDiam` derive it from
+the diameter as `l = ⌊l_proj/(2R)⌋`. Documented in
 `docs/paper-gaps/hastings05_percolation_cluster_size.tex`.
 
 ### Main results

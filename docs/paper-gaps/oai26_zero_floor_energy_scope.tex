@@ -86,14 +86,13 @@ For one-site and two-site nearest-neighbor interactions, no one-site term
 crosses a cut, and each crossing two-site support has exactly one inside
 endpoint. Thus $d_{ij}=q$ for each crossing term and
 $B_{\mathrm{in}}=q^2J\sum_j b_j a_j^2$. The generic weight range and
-dimension coefficient now agree with those of
+dimension coefficient agree with those of
 (\ref{eq:zero_floor_source_energy}). The exact nearest-neighbor
-counting identity is already established separately in TNLean; it is
-not reproved here.\footnote{See
+counting identity is proved in TNLean.\footnote{See
 \leanid{TNLean.PEPS.AreaLaw.nearestNeighbor_crossing_budget} in
 \href{https://github.com/LionSR/TNLean/blob/0afd1775b8ef7861082bab9a4d0fcb5f006792ac/TNLean/PEPS/AreaLaw/EdgeCrossingBudget.lean\#L154-L172}{EdgeCrossingBudget.lean}.}
 
-For each positive weight $a$, the floor-zero feasible matrices are now
+For each positive weight $a$, the floor-zero feasible matrices are
 characterized as the positive-semidefinite matrices with
 $\operatorname{Tr} K^{2/a}=1$. Equivalently, their nonnegative eigenvalues satisfy
 $\sum_i\lambda_i^{2/a}=1$. This includes singular matrices and empty
@@ -114,16 +113,10 @@ zero, real continuous functional calculus instead gives the identity.}
 This characterizes the same matrix condition as the source's trace-power
 normalization. It does not assert a literal equality with an unimported
 source filter type or a bijection of its nonunique spectral coordinates.
-The generic ordered-output comparison now identifies successive local
-matrix actions with the reverse product. Site and local-basis bijections
-preserve the local lifts, the ordered output, its inverse-norm normalization,
-and comparison against every feasible competitor. These identities allow
-singular filters, empty regions and chains, and zero outputs; no second
-maximizer is selected.\footnote{See
-\leanid{Matrix.foldl_toEuclideanCLM_eq_reverse_prod} in
-\doclink{QICLean/Algebra/Matrix/MatrixCyclicPathSum}, and
-\leanid{Entropy.localLift_relabel},
-\leanid{Entropy.relabelVector_normalized_liftProd_chainList}, and
+The ordered output, its normalization and the comparison with every feasible
+competitor are preserved by bijections of the sites and of the local
+bases.\footnote{See
+\leanid{Entropy.relabelVector_normalized_liftProd_chainList} and
 \leanid{Entropy.forall_norm_liftProd_chainList_le_relabel_iff} in
 \doclink{QICLean/ManyBody/Entropy/Filter/OutputCovariance}.}
 

@@ -138,10 +138,11 @@ theorem PosSemidef.trace_sq_re_le_trace_re_sq
 Let `A` be Hermitian with nonnegative real trace. If
 `(d - 1) Re tr(A ^ 2) ≤ (Re tr A)^2`, then `A` is positive semidefinite.
 
-**Local fix (trace sign):** The printed squared converse omits a sign condition:
-negative scalar matrices satisfy the squared inequality but are not positive
-semidefinite.  This declaration proves the future-cone form with nonnegative
-real trace; see `docs/paper-gaps/wolf_ch3_lorentz_cone_trace_sign.tex`. -/
+**Corrected (false-source, trace sign):** The printed converse
+`tr(A)^2 ≥ (d - 1) tr(A^2) ⇒ A ≥ 0` is false: for `d ≥ 1` the matrix `A = -1` satisfies
+the inequality but is not positive semidefinite.  The present statement assumes in
+addition that the trace is nonnegative; see
+`docs/paper-gaps/wolf_ch3_lorentz_cone_trace_sign.tex`. -/
 theorem IsHermitian.posSemidef_of_trace_re_nonneg_of_card_sub_one_mul_trace_sq_re_le
     {A : Matrix n n ℂ} (hA : A.IsHermitian)
     (htrace_nonneg : 0 ≤ (Matrix.trace A).re)

@@ -65,14 +65,17 @@ so the residual must be compared with `Ψ_a`. If consecutive normalized vectors 
 most `2 b_j`, the triangle inequality gives distance at most `2 ∑_{j<m} b_j`. This yields
 an accumulated scalar majorant `(ε + 2 ∑_{j<m} b_j)^s`, whose coefficient bound grows like
 `3^{m-1}`. It does not establish the source's smaller recurrence, nor show that a sharper
-argument is impossible. The identification of either majorant with the complete hierarchy
-remains open. The recursion theorems below concern the printed scalar recurrence only.
+argument is impossible. Neither majorant is identified with the deficiencies of the complete
+hierarchy. `QICLean.Spectral.LowEnergy.HierarchyLevels` bounds all levels by a different
+recurrence, measuring every deficiency against `Ψ_a`. The recursion theorems below concern the
+printed scalar recurrence only.
 Documented in
 `docs/paper-gaps/hastings05_hierarchical_projection.tex`.
 
-Not formalized here: the supersite grouping of lines 609–628, the energy bound eq. `hchy` and
-the count of at most `2n` final states (lines 709–730), which the source states with "one may
-show", and the extensions to higher dimensions (lines 745–756).
+The energy bound eq. `hchy` and the count of at most `2n` final states (lines 709–730), which
+the source states with "one may show", are in `QICLean.Spectral.LowEnergy.HierarchyEnergy`. Not
+formalized here: the supersite grouping of lines 609–628 and the extensions to higher
+dimensions (lines 745–756).
 
 ## Main statements
 
@@ -523,8 +526,8 @@ section Recursion
 
 /-- The scalar recurrence stated for the deficiencies in arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 696–704: `b₀ = 0` and `b_{m+1} = (ε + a b_m)^s`. The source takes `a = 2` and
-`s = 1 - 1/h`, so that `b₁ = ε^{1 - 1/h}`. Identifying this sequence with the
-deficiencies of the complete hierarchy remains open; see the module docstring. -/
+`s = 1 - 1/h`, so that `b₁ = ε^{1 - 1/h}`. This sequence is not identified with the
+deficiencies of the complete hierarchy; see the module docstring. -/
 noncomputable def levelDeficiency (ε a s : ℝ) : ℕ → ℝ
   | 0 => 0
   | m + 1 => (ε + a * levelDeficiency ε a s m) ^ s

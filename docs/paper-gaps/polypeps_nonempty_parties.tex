@@ -38,7 +38,9 @@ $|1 - 1/4| = 3/4$ and cannot be made arbitrarily close.
 \section{The formal convention}
 
 The formalization builds the nonemptiness of the party set into the definition
-of a distributed construction. All other features match the paper: each party
+of a distributed construction.\footnote{Formal declaration: the field
+\leanid{QuantumCircuit.Party.DistributedConstructionData.nonemptyParties} in
+\doclink{QICLean/Circuit/Party/Compression/Construction}.} All other features match the paper: each party
 holds a finite-dimensional memory, the initial state is a tensor product of
 normalized party vectors, and the circuit retains the private output registers
 until the final partial trace~\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}

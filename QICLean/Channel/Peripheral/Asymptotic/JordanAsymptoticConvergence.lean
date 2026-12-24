@@ -760,6 +760,14 @@ theorem IsPositiveMap.exists_pos_l2_opNorm_pow_sub_peripheralWeightedProjection_
 positive subperipheral modulus `0 < μ`: packages the existential lower bound
 for all `0 < n`, the displayed explicit constant `C₁` for `d_μ - 1 ≤ n`, and
 the existential upper bound for all `0 < n`.
+
+**Corrected (false-source, zero subperipheral modulus):** Wolf prints Equation
+(8.107) without excluding `μ = 0`, where it fails at `n = 1` as soon as zero has
+a Jordan block of dimension at least two. The corrected statement assumes
+`0 < μ`; for `μ = 0` it is replaced by
+`IsPositiveMap.pow_sub_peripheralWeightedProjection_pow_eq_zero_of_subperipheralModulus_eq_zero`.
+Documented in
+`docs/paper-gaps/wolf_thm823_jordan_scaling_qualifications.tex`.
 Source: Wolf (2012), Chapter 8, Equations (8.106)--(8.107), lines 1225--1267. -/
 theorem IsPositiveMap.asymptotic_convergence_jordan
     [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}

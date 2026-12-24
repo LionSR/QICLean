@@ -483,7 +483,7 @@ eigenvalue and j indexes the unique non-positive eigenvalue ν₋, all other
 eigenvalues being strictly positive, so that the bound reads
 ν + (ν₋ − ν) ‖ρ₋‖₍ₙ₎.
 
-**Scope restriction (Schmidt rank at most n):** the infimum is over the
+**Reading of the source (Schmidt rank at most n):** the infimum is over the
 normalized vectors of Schmidt rank at most n, the set named by the source.  On
 the alternative reading, in which only the vectors of Schmidt rank exactly n
 compete, the bound remains true but the infimum is in general not attained: the

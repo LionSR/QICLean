@@ -60,7 +60,8 @@ not commuting with $A$ are bounded by $R$ only under
 term $h_Y$ outside $E_A$ with $[h_Y,A]\ne0$ that meets the support of $h_{X_1}$
 but whose commutator with $A$ is cancelled in $[H,A]$ by other terms is not
 accounted for at the second level. The formal statement therefore reads
-$E_A$ as the source's proof does, a local correction of the hypothesis.
+$E_A$ as the source's proof does, a local correction of the hypothesis. The
+lemma in its printed form is neither proved nor refuted here.
 
 The proof is the printed one. The iterate $\operatorname{ad}_H^m(A)$ is the
 sum of the nested commutators $[h_{X_m},[\cdots,[h_{X_1},A]]]$ with
@@ -99,9 +100,8 @@ every site lies in at most $g$ supports. The hard truncation of a
 region\footnote{Formal declaration:
     \leanid{ManyBody.Interaction.exists_region_hard_truncation_spectral_comparison}
     in \doclink{QICLean/ManyBody/Hamiltonian/DisjointRegionalGround}.}
-now uses the norm-weighted-degree form directly, with $h_X\ge0$,
+uses the norm-weighted-degree form directly, with $h_X\ge0$,
 $\sum_{X\ni i}\lVert h_X\rVert\le g$, and
-$b=\sum_{X\in\mathrm{crossing}}\lVert h_X\rVert$, so the contraction and
-count-degree restriction is eliminated; only the local
-correction~\eqref{eq:akl14_hadamard_commuting} on $E_A$ remains.
+$b=\sum_{X\in\mathrm{crossing}}\lVert h_X\rVert$, and assumes neither
+contractions nor a bound on the number of terms at a site.
 \end{document}

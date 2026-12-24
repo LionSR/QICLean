@@ -93,73 +93,30 @@ on one port qudit of each of two neighbouring sites, a protocol of depth $T$
 is realised in depth $2kT$ on the registers encoded in the data
 qudits.\footnote{Formal declaration:
     \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing} in
-    \doclink{QICLean/Circuit/Compile/PortCode}.} The factor $2k$ is
-formalization-side. Likewise, the reverse unblocking step of the
-Supplement (lines~287--289) is proved both on the enlarged-site ring and
-directly on the fixed-dimension physical-port ring. On the $q$-blocked ring of
-$M\ge 2$ blocks, every one- or two-block gate compiles back to the
-original ring of $Mq$ sites in depth at most $2q-1<2q^2$ and gate count
-at most $4q-3<2q^2$, every $B$-bounded depth-$T$ blocked protocol
-compiles to a $B$-bounded protocol on the original ring of depth at most
-$\max(2(q-1),\,qT+q-1)$ (at most $(2q-1)T<2q^2 T$ for $T\ge 1$), and
-when $B\le d^k$ it lifts to a unitary dilation on the original physical
-port ring of $Mq$ sites with intersite depth at most
-$2k\max(2(q-1),\,qT+q-1)$.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.exists_unblock_ring_twoBlock_gate},
-    \leanid{QuantumCircuit.exists_unblock_ring_oneBlock_gate},
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_ring}, and
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_of_code} in
-    \doclink{QICLean/Circuit/Compile/BlockedGateCompile}.}
-Directly on the physical-port ring of $Mq$ sites with $2q+1$ wires of fixed
-dimension $d\ge 1$ per site (for $M\ge 2$ and $q\ge 1$, with any environment
-wire set $D$ containing at least one wire at every physical site), every
-trace-preserving one-block gate and full one-block layer compiles in depth at
-most $q(q-1)<q^2$ (with port gate count at most $q(q-1)$ for a single gate and
-$Mq(q-1)$ for a full layer, preserving unitarity), every unitary two-block layer
-at $q=1$ compiles in depth at most $1<2$ and port gate count at most the number
-of active cells, every trace-preserving two-block gate compiles in depth at most
-$q(q-1)+2q=q^2+q$ (strictly less than $2q^2$ for $q\ge 2$) and port gate count
-at most $2q^2$, every full blocked layer $L$ compiles in depth at most
-$q(q-1)+2q\operatorname{depth}(L)$, and every $B$-bounded depth-$T$ blocked
-protocol with $B\le d^q$ and input/output site bases of cardinality at most $d$
-compiles directly into a unitary dilation and single $\mathrm{QCcc}$ block of
-intersite depth at most $\max(q(q-1),\,(q^2+q)T)$ (strictly less than $2q^2 T$
-for $q\ge 2$ and $T\ge 1$).\footnote{Formal declarations:
-    \leanid{QuantumCircuit.mul_pred_lt_sq},
-    \leanid{QuantumCircuit.sq_add_self_lt_two_mul_sq}, and
-    \leanid{QuantumCircuit.unblock_portRing_depth_lt} in
-    \doclink{QICLean/Circuit/Compile/UnblockPortPerm};
-    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_gate},
-    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_gate}, and
-    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_unitary_one} in
-    \doclink{QICLean/Circuit/Compile/UnblockPortGate};
-    \leanid{QuantumCircuit.exists_unblock_portRing_oneBlock_layer},
-    \leanid{QuantumCircuit.Layer.exists_unblock_portRing},
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct}, and
-    \leanid{QuantumCircuit.IsBoundedProtocol.unblock_portRing_direct_isQCccBlock} in
-    \doclink{QICLean/Circuit/Compile/UnblockPort}.}
-Conversely, on the one-dimensional physical-port chain
-$\mathbb{Z}\times\{0,\dots,W-1\}$ ($W\ge 1$), an $\ell^1$ site-distance
-potential argument shows that in any sequential physical-port schedule built
-from free site-preserving wire permutations and unit-cost nearest-neighbour port
-swaps, gathering $2q$ qudits initially at consecutive sites $0,\dots,2q-1$ onto
-any single host site requires at least $q^2$ port swaps, and gathering and
-scattering them back onto $\{0,\dots,2q-1\}$ (up to any permutation) requires at
-least $2q^2$ port swaps.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.gather_portSwapCount_ge_sq} and
-    \leanid{QuantumCircuit.gatherScatter_portSwapCount_ge_two_mul_sq} in
-    \doclink{QICLean/Circuit/Compile/UnblockPortLowerBound}.}
-This tightly matches the $2q^2$ port gate count of the direct two-block gate
-compilation and isolates the exact off-by-one local fix to the strict $<2q^2$
-phrasing of the Supplement (line~289): strict $<2q^2$ holds for intersite depth
-whenever $q\ge 2$ (and for $q=1$ unitary layers), whereas the sequential
-swap-to-one-site port gate count is tightly $2q^2$. Section~\ref{sec:psc21_qccc_boundary}
-establishes the exact boundary between the enlarged-site and fixed-port
-asymptotic relations: imposing a uniform local dimension bound $B$ before $N$
-yields a direct inclusion into fixed-block physical-port $\mathrm{QCcc}$ phase
-equivalence, whereas removing that bound produces an asymptotic separation.
+    \doclink{QICLean/Circuit/Compile/PortCode}.} The factor $2k$ does not
+appear in the source.
 
-\section{Fixed-block \textit{QCcc} model, bounded-base inclusion, and entanglement-capacity separation}
+The unblocking step of the Supplement (lines~287--289) holds with one
+correction. On the port ring of $Mq$ sites with $2q+1$ wires of dimension $d$
+per site, $M\ge2$ and $q\ge1$, a trace-preserving gate on two neighbouring
+blocks of $q$ sites compiles in depth at most $q^2+q$, which is less than $2q^2$
+for $q\ge2$, and with at most $2q^2$ port gates.\footnote{Formal declaration:
+    \leanid{QuantumCircuit.exists_unblock_portRing_twoBlock_gate} in
+    \doclink{QICLean/Circuit/Compile/UnblockPortGate}. For whole layers and
+    protocols see \doclink{QICLean/Circuit/Compile/UnblockPort}, and for the
+    enlarged-site ring \doclink{QICLean/Circuit/Compile/BlockedGateCompile}.}
+Conversely, on the port chain $\mathbb{Z}\times\{0,\dots,W-1\}$, any sequence of
+free site-preserving wire permutations and nearest-neighbour port swaps that
+gathers the qudits of $2q$ consecutive sites at one site and scatters them back
+onto the same sites, in any order, uses at least $2q^2$ port
+swaps.\footnote{Formal declaration:
+    \leanid{QuantumCircuit.gatherScatter_portSwapCount_ge_two_mul_sq} in
+    \doclink{QICLean/Circuit/Compile/UnblockPortLowerBound}.} The bound
+``$<2q^2$'' of the Supplement (line~289) is therefore correct for the intersite
+depth when $q\ge2$, but for the number of port gates of a sequential gathering
+it must read $\le2q^2$.
+
+\section{The fixed-block \textit{QCcc} relation and its boundary with the enlarged-site relation}
 \label{sec:psc21_qccc_boundary}
 
 For block count $k\in\mathbb{N}$ and per-block quantum depth $\ell\in\mathbb{N}$,
@@ -186,372 +143,115 @@ $\mathrm{QCcc}$ phase equivalence, which is an equivalence relation.\footnote{Fo
     \leanid{QuantumCircuit.IsQCccPhaseEquivalent}, and
     \leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence} in
     \doclink{QICLean/Circuit/Model/QCcc}.}
-On the ring of $N\ge 2$ sites, for $K\in\mathbb{N}$, $K$-block adaptive
-protocols of depth $T$ with uniform local dimension bound $B\le d^m$ ($d\ge 1$,
-$m\ge 1$) likewise compile to $K$-block adaptive protocols on the physical-port
-ring with $2m+1$ wires of dimension $d$ per site and intersite depth at most
-$2mT$, lifting uniform-$(B,K)$ bounded adaptive asymptotic conversions to
-polylogarithmic-depth physical-port adaptive protocols.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.IsBoundedSequentialControl},
-    \leanid{QuantumCircuit.IsBoundedQCccBlock},
-    \leanid{QuantumCircuit.IsBoundedAdaptiveProtocol},
-    \leanid{QuantumCircuit.IsBoundedAdaptiveProtocol.exists_portRing_of_code},
-    \leanid{QuantumCircuit.IsPortAdaptiveProtocol}, and
-    \leanid{QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.exists_portRing} in
-    \doclink{QICLean/Circuit/Compile/PortAdaptive}.}
 
 When the local dimension bound $B$ in the enlarged-site model is quantified
 uniformly before $N$, the resulting uniformly bounded asymptotic conversion and
 bounded phase equivalence relations on physical $d$-level qudits ($d\ge 2$)
 embed directly into the fixed-block physical-port $\mathrm{QCcc}$
-relation.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion},
-    \leanid{QuantumCircuit.IsBoundedPhaseEquivalent}, and
-    \leanid{QuantumCircuit.isBoundedPhaseEquivalent_equivalence} in
-    \doclink{QICLean/Circuit/Model/Approximate};
-    \leanid{QuantumCircuit.Circuit.isUnitaryDilation} in
-    \doclink{QICLean/Circuit/Compile/Dilation}; and
-    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing} in
-    \doclink{QICLean/Circuit/Compile/PortCode}.}
-Specifically, every unitary dilation is a single $\mathrm{QCcc}$ block with no
-measurements, so every $B$-bounded depth-$T$ ring protocol with $B\le d^m$
-compiles into a $1$-block physical-port $\mathrm{QCcc}$ protocol of depth at
-most $2mT$ on the port ring with $2m+1$ wires per site, environments restricted
-to the non-port wires $D_N=\{(i,w)\in\{0,\dots,N-1\}\times\{0,\dots,2m\}\colon w\ne 0\}$,
-and port dimension $d$.
-Taking $m=\lceil\log_d B\rceil\ge 1$ for a single conversion, and
-$m=\lceil\log_d\max(B_1,B_2)\rceil\ge 1$ for mutual conversion with directional
-uniform bounds $B_1$ and $B_2$, places the port-encoded states directly inside
-$1$-block physical-port $\mathrm{QCcc}$ asymptotic conversion and
-$\mathrm{QCcc}$ phase equivalence on the common port ring of $2m+1$ wires per
-site.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.IsUnitaryDilation.isQCccBlock},
-    \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock},
-    \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound},
-    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion},
+relation. Every unitary dilation is a single $\mathrm{QCcc}$ block without
+measurements, so every $B$-bounded depth-$T$ ring protocol with $B\le d^m$,
+$m\ge1$, compiles into a one-block protocol of depth at most $2mT$ on the port
+ring with $2m+1$ wires per site, environments on the non-port wires and port
+dimension $d$. For a mutual conversion with uniform bounds $B_1$ and $B_2$, one
+$m$ with $\max(B_1,B_2)\le d^m$ places the port-encoded families in the same
+$\mathrm{QCcc}$ phase.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsBoundedAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion}
     and
     \leanid{QuantumCircuit.IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent} in
     \doclink{QICLean/Circuit/Compile/QCccPort}.}
 
-Conversely, the uniform-$B$ restriction is strictly necessary, even with
-arbitrary onsite ancillas and arbitrary multi-block adaptive classical
-feedforward. On both the physical-port ring and the open physical-port chain of
-$N\ge 2$ sites with $W\ge 1$ wires per site and port dimension $d\ge 1$, every
-branching depth-$T$ circuit whose port wires $\{(i,0)\colon i\in\{0,\dots,N-1\}\}$
-carry local dimension at most $d$ multiplies the cut Schmidt rank across any
-interval cut of the port ring by at most $d^{4T}$ and across any prefix cut of
-the port chain by at most $d^{2T}$, independently of all non-port ancilla
-dimensions.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portRing} and
-    \leanid{QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portChain} in
-    \doclink{QICLean/Circuit/Compile/PortLightCone}.}
-Every $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ with
-environments on a wire set $D$ disjoint from the physical port wires is
-realised by a single branching trace-preserving circuit of depth at most
-$k\ell$ preserving the port bound $d$. Across the single-site cut
-$\{0\}\times\{0,\dots,W-1\}$, for any $B\ge 1$ and $R\in\mathbb{N}$, any vector
-$w$ of cut rank at most $R$ has squared overlap at most $(R/B)\lVert w\rVert^2$
-with any sitewise-encoded $B$-dimensional Bell pair
-$\ket{\Phi_B}=B^{-1/2}\sum_{x=0}^{B-1}\ket{x}_0\ket{x}_1\otimes\ket{0}^{\otimes(N-2)}$
-on sites $0$ and $1$. Summing over all measurement branches by trace
-preservation and applying trace-norm duality shows that approximating the
-port-encoded $\ket{\Phi_B}$ from a port-encoded product state to trace-norm
-error $\varepsilon$ requires $(1-\varepsilon)B\le d^{4k\ell}$ on the port ring
-and $(1-\varepsilon)B\le d^{2k\ell}$ on the port chain, sharpening the
-depth-$T$ unitary-dilation bounds $(1-2\varepsilon)B\le d^{4T}$ and
-$(1-2\varepsilon)B\le d^{2T}$ while holding for arbitrary multi-block adaptive
-$\mathrm{QCcc}$ protocols with arbitrary onsite ancillas. Taking $d\ge 2$ and
-$B(N)=d^N$, the unrestricted enlarged-site model prepares $\ket{\Phi_{d^N}}$ at
-depth $1$, whereas these bounds rule out both polylogarithmic-depth
-physical-port unitary dilations and the full fixed-block physical-port
-$\mathrm{QCcc}$ asymptotic conversion relation on both the port ring and the
-port chain.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.IsUnitaryDilation.bellState_approx_bound_portRing},
-    \leanid{QuantumCircuit.IsUnitaryDilation.bellState_approx_bound_portChain},
-    \leanid{QuantumCircuit.isAsymptoticConversion_bellState_unbounded_ring},
-    \leanid{QuantumCircuit.not_polylog_portRing_bellState_unbounded}, and
-    \leanid{QuantumCircuit.not_polylog_portChain_bellState_unbounded} in
-    \doclink{QICLean/Circuit/Compile/PortDepthLowerBound};
-    \leanid{QuantumCircuit.IsQCccBlock.exists_circuit_isDimBounded},
-    \leanid{QuantumCircuit.IsQCccProtocol.exists_circuit_isDimBounded},
-    \leanid{QuantumCircuit.sq_norm_inner_portEncoded_bellState_le_of_cutRank},
+The uniform bound cannot be dropped, even with arbitrary onsite ancillas on the
+non-port wires and several adaptive blocks. A branching circuit of depth $T$ whose port wires have
+dimension at most $d$ multiplies the Schmidt rank across an interval cut of the
+port ring by at most $d^{4T}$, whatever the dimensions of the ancillas. If a
+$k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$, with
+environments off the port wires, prepares a
+port-encoded Bell pair of dimension $B$ between two sites from a port-encoded
+product state to trace-norm error $\varepsilon$, then
+\begin{align}
+    (1-\varepsilon)B & \le d^{4k\ell},
+    \label{eq:psc21_local_channel_phase_scope_bell_depth_bound}
+\end{align}
+and $d^{2k\ell}$ replaces $d^{4k\ell}$ on the open port chain. The enlarged-site
+model prepares the Bell pair of dimension $B(N)=d^N$ at depth $1$, whereas
+(\ref{eq:psc21_local_channel_phase_scope_bell_depth_bound}) excludes a
+$\mathrm{QCcc}$ asymptotic conversion for $d\ge2$. The unrestricted
+enlarged-site relation is therefore different from the source's
+relation.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portRing} in
+    \doclink{QICLean/Circuit/Compile/PortLightCone};
+    \leanid{QuantumCircuit.isAsymptoticConversion_bellState_unbounded_ring} in
+    \doclink{QICLean/Circuit/Compile/PortDepthLowerBound}; and
     \leanid{QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portRing},
-    \leanid{QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portChain},
-    \leanid{QuantumCircuit.IsQCccProtocol.bellState_depth_lower_bound_portRing},
-    \leanid{QuantumCircuit.IsQCccProtocol.bellState_depth_lower_bound_portChain},
-    \leanid{QuantumCircuit.not_isQCccAsymptoticConversion_portRing_bellState_unbounded}, and
-    \leanid{QuantumCircuit.not_isQCccAsymptoticConversion_portChain_bellState_unbounded} in
+    \leanid{QuantumCircuit.IsQCccProtocol.bellState_approx_bound_portChain}, and
+    \leanid{QuantumCircuit.not_isQCccAsymptoticConversion_portRing_bellState_unbounded} in
     \doclink{QICLean/Circuit/Compile/QCccDepthLowerBound}.}
 
-\section{Physical-port light-cone factorization and strict separation of adaptive \textit{QCcc} phases}
+\section{The effect of classical feedforward}
 \label{sec:psc21_qccc_light_cone}
 
-Light-cone correlation factorization extends directly to the physical-port ring
-despite its zero-cost within-site cells: because every within-site cell
-$\{i\}\times\{0,\dots,W-1\}$ preserves site-aligned wire cuts
-$C(R)=R\times\{0,\dots,W-1\}$, every unbranched depth-$T$ port-ring protocol
-expands the Heisenberg support of any operator on $C(R)$ by at most $T$ steps
-in the cycle graph on $N$ sites. In particular, every depth-$T$ unitary
-dilation (at separation $2T$) and every measurement-free $k$-block
-$\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ (at separation
-$2k\ell$) satisfies exact and approximate correlation factorization on
-site-aligned cuts from both wirewise and sitewise unit-trace product inputs,
-independently of arbitrary onsite ancillas on $D$.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.Layer.lightCone_siteCut_portRing},
-    \leanid{QuantumCircuit.Circuit.lightCone_siteCut_portRing},
-    \leanid{QuantumCircuit.IsProtocol.traceAdjointMap_mem_supportedOperators_siteCut_portRing},
-    \leanid{QuantumCircuit.IsProtocol.traceAdjointMap_mul_of_isGraphSeparated_portRing},
-    \leanid{QuantumCircuit.IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing},
-    \leanid{QuantumCircuit.IsProtocol.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing},
-    \leanid{QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing},
-    \leanid{QuantumCircuit.IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing},
-    \leanid{QuantumCircuit.IsUnitaryDilation.isProtocol},
-    \leanid{QuantumCircuit.isUnitaryDilation_of_isQCccBlock_nil},
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol},
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.isQCccProtocol},
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.isProtocol},
-    \leanid{QuantumCircuit.IsUnitaryDilation.trace_mul_mul_eq_of_isGraphSeparated_portRing},
-    \leanid{QuantumCircuit.IsUnitaryDilation.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing},
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing},
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_siteProduct_portRing},
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSeparated_portRing}, and
-    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.norm_trace_mul_mul_sub_le_of_isGraphSeparated_siteProduct_portRing} in
-    \doclink{QICLean/Circuit/Compile/QCccLightCone}.}
+Without measurements, the light-cone factorization of correlations holds on the
+port ring as on the enlarged-site ring, for a $k$-block protocol of per-block
+depth at most $\ell$ at separation $2k\ell$ and with arbitrary onsite
+ancillas.\footnote{Formal declaration:
+    \leanid{QuantumCircuit.IsMeasurementFreeQCccProtocol.trace_mul_mul_eq_of_isGraphSeparated_portRing}
+    in \doclink{QICLean/Circuit/Compile/QCccLightCone}.} With classical
+feedforward it fails. The product state $\ketbra{0\cdots0}{0\cdots0}$ and the
+$\mathrm{GHZ}$ state interleaved with qubits in $\ket0$ are $\mathrm{QCcc}$ phase
+equivalent on the ring of $2M$ qubits, although neither the bounded nor the
+unbounded relation without feedforward identifies them.\footnote{Formal
+    declarations:
+    \leanid{QuantumCircuit.isQCccPhaseEquivalent_zero_withZeroAncillas_ghzState},
+    \leanid{QuantumCircuit.not_isPhaseEquivalent_zero_withZeroAncillas_ghzState}, and
+    \leanid{QuantumCircuit.not_isBoundedPhaseEquivalent_zero_withZeroAncillas_ghzState} in
+    \doclink{QICLean/Circuit/Protocol/QCccLightConeSeparation}.}
 
-Conversely, unconditional light-cone correlation factorization fails as soon as
-adaptive single-site measurements and classical feedforward are permitted inside
-a $\mathrm{QCcc}$ block, and this yields a strict phase separation from
-non-adaptive protocols:
-\begin{enumerate}
-    \item \emph{Minimal mixed-state obstruction ($k=1$, $\ell=0$).} For every
-          $N\ge2$, $W\ge1$, $d\ge2$, ancilla set $D$, and site $j\ne0$, a single
-          depth-$0$ $\mathrm{QCcc}$ block on the port ring (Hadamard on
-          $\{0,1\}$ at $(0,0)$, computational-basis measurement at $(0,0)$, and
-          conditional $0\leftrightarrow1$ swap at $(j,0)$) produces connected
-          correlation $\frac{1}{4}$ between unit-norm single-wire projectors on
-          $C(\{0\})$ and $C(\{j\})$. Choosing $j=\lfloor N/2\rfloor$ gives a
-          zero-depth, zero-error asymptotic $\mathrm{QCcc}$ conversion whose
-          antipodal connected correlation stays $\frac{1}{4}$ across distance
-          $\lfloor N/2\rfloor-1\to\infty$, ruling out non-adaptive asymptotic
-          conversion on the port ring.
-    \item \emph{Pure-state $\mathrm{GHZ}$ obstruction ($k=1$, $\ell=2$) and
-              strict phase separation.} Compressing the $(T_1=2,T_2=0)$ one-round
-          $\mathrm{GHZ}$ protocol into a single depth-$2$ $\mathrm{QCcc}$ block
-          on the $2M$-qubit ring ($D=\emptyset$, $B=2$) prepares the pure
-          zero-ancilla-interleaved $\mathrm{GHZ}$ state with connected
-          correlation $\frac{1}{4}$ at separation $2\lfloor M/2\rfloor-1\to\infty$.
-          Paired with a single depth-$0$ measure-and-reset $\mathrm{QCcc}$
-          block, $\ketbra{0\cdots0}{0\cdots0}$ and the interleaved
-          $\mathrm{GHZ}$ state are $\mathrm{QCcc}$ phase equivalent yet admit
-          neither non-adaptive asymptotic conversion nor (bounded or unbounded)
-          non-adaptive phase equivalence.\footnote{Formal declarations:
-              \leanid{QuantumCircuit.IsOneRoundConversion.exists_isQCccBlock_of_depth_zero} and
-              \leanid{QuantumCircuit.exists_isQCccBlock_depth_zero_reset} in
-              \doclink{QICLean/Circuit/Compile/QCccLightCone};
-              \leanid{QuantumCircuit.exists_isQCccBlock_depth_zero_correlated_portRing},
-              \leanid{QuantumCircuit.exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portRing},
-              \leanid{QuantumCircuit.exists_isQCccBlock_withZeroAncillas_ghzState},
-              \leanid{QuantumCircuit.exists_isQCccProtocol_ghzState_connectedCorrelation},
-              \leanid{QuantumCircuit.isQCccPhaseEquivalent_zero_withZeroAncillas_ghzState},
-              \leanid{QuantumCircuit.not_isAsymptoticConversion_zero_withZeroAncillas_ghzState},
-              \leanid{QuantumCircuit.not_isBoundedAsymptoticConversion_zero_withZeroAncillas_ghzState},
-              \leanid{QuantumCircuit.not_isPhaseEquivalent_zero_withZeroAncillas_ghzState}, and
-              \leanid{QuantumCircuit.not_isBoundedPhaseEquivalent_zero_withZeroAncillas_ghzState} in
-              \doclink{QICLean/Circuit/Protocol/QCccLightConeSeparation}.}
-\end{enumerate}
-
-\section{Unification of fixed-order adaptive protocols and constant-block \textit{QCcc}}
+\section{The order of the measurements}
 \label{sec:psc21_adaptive_unification}
 
-To relate the whole-site bounded adaptive hierarchy of
-\doclink{QICLean/Circuit/Compile/PortAdaptive} directly to the wire-level
-fixed-block $\mathrm{QCcc}$ architecture of
-\doclink{QICLean/Circuit/Model/QCcc}, restrict sequential classical control to
-the \emph{fixed-order} subclass in which every measurement branch follows the
-same duplicate-free site list $\pi$ in $\{0,\dots,N-1\}$:
-\begin{enumerate}
-    \item \emph{Converse embedding ($D=\emptyset$).} On the ring of $N$ sites
-          with empty environment set $D=\emptyset$ and dimension bound $B$,
-          every sequential single-site local-operations subcircuit, every
-          depth-$\ell$ $\mathrm{QCcc}$ block, every $k$-block depth-$\ell$
-          $\mathrm{QCcc}$ protocol (with input dimensions in $[1,B]$), and
-          every environment-free asymptotic $\mathrm{QCcc}$ conversion embeds
-          directly into the fixed-order (and hence general) bounded adaptive
-          hierarchy with block count $k$ and total quantum depth $k\ell$.
-    \item \emph{Constant-block forward compilation on the port ring.} For every
-          $N\ge2$, $d\ge1$, $m\ge1$, and $B\le d^m$, every $K$-block
-          fixed-order bounded adaptive protocol of total quantum depth $T$ on
-          the ring compiles---between arbitrary sitewise wire codes---into a
-          $(K+1)$-block wire-level $\mathrm{QCcc}$ protocol of per-block depth
-          at most $2mT$ on the port ring with $2m+1$ wires per site,
-          environments restricted to the non-port wires
-          $D_N=\{(i,w)\colon w\ne0\}$, and port dimension bound $d$. The
-          compiled block count $K+1$ depends only on $K$ and is independent
-          of $N$. The compilation passes through a uniform-rank normal
-          form (local dimension $B$ at every site), within-site Stinespring dilations, and $B$-dimensional Bell
-          teleportation across the two non-port ancilla wires $w_1=1$ and
-          $w_2=2$ at each site. Consequently, for $d\ge2$, fixed-order bounded
-          adaptive asymptotic conversion and phase equivalence lift directly to
-          physical-port $\mathrm{QCcc}$ asymptotic conversion and phase
-          equivalence on the port ring with
-          $2\lceil\log_d B\rceil+1$ (respectively
-          $2\lceil\log_d\max(B_1,B_2)\rceil+1$) wires per site.\footnote{Formal
-              declarations:
-              \leanid{QuantumCircuit.IsOrderedBoundedSequentialControl},
-              \leanid{QuantumCircuit.IsOrderedBoundedQCccBlock},
-              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveProtocol},
-              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion},
-              \leanid{QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent},
-              \leanid{QuantumCircuit.isOrderedBoundedAdaptivePhaseEquivalent_equivalence},
-              \leanid{QuantumCircuit.IsQCccProtocol.isOrderedBoundedAdaptiveProtocol_empty}, and
-              \leanid{QuantumCircuit.IsQCccAsymptoticConversion.isOrderedBoundedAdaptiveAsymptoticConversion_empty} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveEquiv};
-              \leanid{QuantumCircuit.IsOrderedBoundedSequentialControl.exists_uniformNormalControl} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveNormalForm};
-              \leanid{QuantumCircuit.bell_teleport_entry} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveTeleport};
-              \leanid{QuantumCircuit.IsUniformNormalControl.exists_portRing_isQCccBlock_zero} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveBlockCompile}; and
-              \leanid{QuantumCircuit.IsOrderedBoundedQCccBlock.exists_portRing_isQCccBlock},
-              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol},
-              \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.exists_portRing_isQCccAsymptoticConversion}, and
-              \leanid{QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent.exists_portRing_isQCccPhaseEquivalent} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveCompilation}.}
-    \item \emph{Sharp separation for branch-dependent measurement order.}
-          The fixed-order restriction in item~(2) is strictly necessary for
-          depth-$0$, constant-block wire-level $\mathrm{QCcc}$ simulation.
-          In wire-level sequential local operations, the measurement site list $\pi$ is fixed
-          statically before branching on outcomes, whereas whole-site bounded
-          sequential control may choose the next
-          measured site adaptively from prior outcomes. Any sitewise
-          product-LOCC channel along $\pi$ realizing an adaptive $Z/X$
-          measurement chain along a duplicate-free site list $(s_0,s_1,\dots,s_r)$ to a
-          disjoint output qubit must contain $(s_0,s_1,\dots,s_r)$ as a sublist of $\pi$
-          (by the $2\times 2$ no-information-gain identity
-          $K^\dagger K=c\,\Id_2$ whenever a premature measurement leaves both
-          $Z$- and $X$-basis correlations distinguishable). Every $k$-block
-          depth-$0$ $\mathrm{QCcc}$ protocol on the port ring with $W\ge1$
-          wires per site coarsens to a sitewise product-LOCC channel with
-          $\operatorname{count}(\pi,i)\le kW$ (and every depth-$0$ ring
-          $\mathrm{QCcc}$ block coarsens to a duplicate-free list), admitting
-          at most $\prod_i\operatorname{count}(\pi,\iota_D(i))$ permutations of
-          $m$ data sites as sublists. Consequently, using a control-selected
-          permutation-chain gadget on $N$ qubits:
-          \begin{itemize}
-              \item For every $k\in\mathbb{N}$, $W\ge1$, and $d\ge1$, taking
-                    $L=\max(1,kW)$, $m=2L^2+1$, $C=m^2$, and $N=C+1+m$ yields a
-                    $1$-block depth-$0$, $B=2$ bounded adaptive protocol on $N$
-                    qubits that cannot be simulated between any sitewise wire
-                    codes by any $k$-block depth-$0$ $\mathrm{QCcc}$ protocol
-                    on the port ring of $N$ sites and $W$ wires per site
-                    (since $L^m<m!$).
-              \item On the $4$-qubit ring ($C=1$, $m=2$, $2!>1^2$), a single
-                    depth-$0$, $B=2$ bounded $\mathrm{QCcc}$ block is not
-                    realized by any depth-$0$ $\mathrm{QCcc}$ block on the
-                    $4$-site ring for any environment set $D$ and dimension
-                    bound $B$.
-          \end{itemize}
-          Thus simulating branch-dependent measurement order inside
-          wire-level $\mathrm{QCcc}$ requires either non-constant block count
-          growing with $N$ or positive intersite circuit depth.\footnote{Formal
-              declarations:
-              \leanid{QuantumCircuit.conjTranspose_mul_self_eq_smul_one},
-              \leanid{QuantumCircuit.IsSiteProductLOCC},
-              \leanid{QuantumCircuit.RealizesChain}, and
-              \leanid{QuantumCircuit.tail_kraus_is_scaled_isometry} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveLOCCBase};
-              \leanid{QuantumCircuit.IsSiteProductLOCC.not_realizesChain_of_not_sublist} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveObstruction};
-              \leanid{QuantumCircuit.isSiteProductLOCC_of_portRing_isQCccProtocol_depthZero},
-              \leanid{QuantumCircuit.isSiteProductLOCC_of_ring_isQCccBlock_depthZero},
-              \leanid{QuantumCircuit.card_sublist_perms_le}, and
-              \leanid{QuantumCircuit.pow_lt_factorial_two_mul_sq_add_one} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveCoarsen}; and
-              \leanid{QuantumCircuit.ctrlMap},
-              \leanid{QuantumCircuit.ctrlMap_isBoundedQCccBlock},
-              \leanid{QuantumCircuit.exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol}, and
-              \leanid{QuantumCircuit.exists_ring4_boundedAdaptive_not_depthZero_isQCccBlock} in
-              \doclink{QICLean/Circuit/Compile/QCccAdaptiveSeparation}.}
-\end{enumerate}
+In a $\mathrm{QCcc}$ block the list of measured sites is fixed in advance. For
+bounded adaptive protocols on whole sites with this property, a $K$-block
+protocol of total depth $T$ with $1\le B\le d^m$ compiles to a $(K+1)$-block
+$\mathrm{QCcc}$ protocol of per-block depth at most $2mT$ on the port ring with
+$2m+1$ wires per site, and the corresponding phase equivalences embed into
+$\mathrm{QCcc}$ phase equivalence.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.exists_portRing_isQCccProtocol}
+    and
+    \leanid{QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent.exists_portRing_isQCccPhaseEquivalent} in
+    \doclink{QICLean/Circuit/Compile/QCccAdaptiveCompilation}.} If the next
+measured site may depend on earlier outcomes, this fails at depth zero. For
+every $k$, $W\ge1$ and $d\ge1$ there are a system size $N$ and a one-block
+adaptive protocol of depth $0$ on $N$ qubits that no $k$-block depth-$0$
+$\mathrm{QCcc}$ protocol on the port ring with $W$ wires per site simulates
+between sitewise wire codes.\footnote{Formal declaration:
+    \leanid{QuantumCircuit.exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol} in
+    \doclink{QICLean/Circuit/Compile/QCccAdaptiveSeparation}.}
 
-\section{Zero-overhead site-morphism lifting and resolution}
+\section{Resolution}
 \label{sec:psc21_map_sites_and_resolution}
 
-Every fixed-block $\mathrm{QCcc}$ protocol lifts along any site equivalence
-$e\colon S'\xrightarrow{\sim}S\sqcup R$ and cost-nonincreasing geometry
-morphism $h\colon\Gamma\to\Gamma'$ with zero overhead: the block count $k$,
-per-block quantum depth $\ell$, and non-environment dimension bound $B$ are
-preserved verbatim whenever $D\subseteq S$ and $D'\subseteq S'$ satisfy
-$\iota(D)\subseteq D'$ (for $\iota(s)=e^{-1}(\mathrm{inl}(s))$) and every idle
-site $e^{-1}(\mathrm{inr}(r))\notin D'$ has basis cardinality in $[1,B]$, while
-the lifted channel acts as $\Phi\otimes\mathrm{id}$ on all idle sites $R$.
-Specializing to the cost-preserving geometry morphism from the $N$-site ring
-into the physical-port ring of wire width $W\ge1$ lifts every environment-free
-($D=\emptyset$) ring $\mathrm{QCcc}$ block, protocol, approximate conversion,
-asymptotic conversion, and phase equivalence verbatim under the
-zero-initialized port encoding $\mathcal{E}_{\mathrm{port},0}$ (which places
-each logical $d$-level qudit on port wire $0$, initializes all non-port wires
-in $\ketbra{0}{0}$, coincides with the port-wire encoding whenever $W=2m+1$
-($m\in\mathbb{N}$), and maps $\ketbra{0\cdots0}{0\cdots0}$ to
-$\ketbra{0\cdots0}{0\cdots0}$). The
-lift holds for every $W\ge1$, every $d\ge1$, and every environment wire set
-$D'_N$ obeying $d\le B$ on excluded non-port wires (automatic for the non-port
-wire set $D'_N=\{(i,w)\colon w\ne0\}$, and for every $D'_N$ including
-$\emptyset$ whenever $d\le B$).\footnote{Formal declarations:
-    \leanid{QuantumCircuit.Circuit.IsDimBounded.mapSites},
-    \leanid{QuantumCircuit.Layer.depth_mapSites_le},
-    \leanid{QuantumCircuit.Circuit.depth_mapSites_le},
-    \leanid{QuantumCircuit.Circuit.forall_isUnitary_mapSites},
-    \leanid{QuantumCircuit.IsSequentialSiteLOCC.exists_relabel},
-    \leanid{QuantumCircuit.IsSequentialSiteLOCC.exists_mapSites},
-    \leanid{QuantumCircuit.IsQCccBlock.reindex},
-    \leanid{QuantumCircuit.IsQCccProtocol.reindex},
-    \leanid{QuantumCircuit.IsQCccBlock.exists_mapSites},
-    \leanid{QuantumCircuit.IsQCccProtocol.exists_mapSites},
-    \leanid{QuantumCircuit.Geometry.ringToPortRingEquiv},
-    \leanid{QuantumCircuit.Geometry.ringToPortRingHom},
-    \leanid{QuantumCircuit.portZeroEmbedding},
-    \leanid{QuantumCircuit.portZeroEncode},
-    \leanid{QuantumCircuit.portZeroEncode_eq_portWireEmbedding},
-    \leanid{QuantumCircuit.portZeroEncode_single_zero},
-    \leanid{QuantumCircuit.IsQCccBlock.exists_portRing_of_ring},
-    \leanid{QuantumCircuit.IsQCccProtocol.exists_portRing_of_ring},
-    \leanid{QuantumCircuit.IsQCccApproxConversion.portRing_of_ring},
-    \leanid{QuantumCircuit.IsQCccAsymptoticConversion.portRing_of_ring}, and
-    \leanid{QuantumCircuit.IsQCccPhaseEquivalent.portRing_of_ring} in
-    \doclink{QICLean/Circuit/Compile/QCccMapSites}.}
+The source's relation is the fixed-block $\mathrm{QCcc}$ relation of
+Section~\ref{sec:psc21_qccc_boundary}, which is formalized without restriction
+on the onsite environments. The enlarged-site relation without feedforward is
+a different relation: with a uniform dimension bound it embeds into the
+$\mathrm{QCcc}$ relation, and without that bound it does not.
 
-All components of the source framework of~\cite{Piroli2021LOCC} documented in
-this note are now resolved. First, the unrestricted enlarged-site phase
-relation is sharply separated from the fixed-port $\mathrm{QCcc}$ relation: its
-uniform-$B$ bounded restriction embeds into $1$-block physical-port
-$\mathrm{QCcc}$ phase equivalence, whereas allowing $B(N)$ to grow with $N$
-violates the fixed-port $\mathrm{QCcc}$ entanglement-capacity bound. Second,
-physical-port light-cone correlation factorization holds for all
-measurement-free $\mathrm{QCcc}$ protocols and unitary dilations, while
-adaptive classical feedforward strictly separates $\mathrm{QCcc}$ phase
-equivalence from non-adaptive phase equivalence (already at $k=1$, $\ell=0$ for
-mixed states and $k=1$, $\ell=2$ for pure $\mathrm{GHZ}$ states). Third,
-fixed-order whole-site bounded adaptive protocols unify bidirectionally with
-constant-block wire-level $\mathrm{QCcc}$ protocols, while branch-dependent
-measurement order strictly separates depth-$0$ whole-site adaptive control from
-constant-block depth-$0$ wire-level $\mathrm{QCcc}$. Finally, the matrix
-product state classification showing that every translation-invariant matrix
-product state family with positive bond dimension and eventually nonvanishing
-periodic norm belongs to the trivial fixed-block $\mathrm{QCcc}$ phase is
-proved in
-the companion tensor-network library, and the zero-overhead ring-to-port-ring
-lift above transports it directly to the physical-port ring for every $W\ge1$
-and $d\ge1$ with preserved block counts and depths.\footnote{Proved in the
-    companion tensor-network library:
+For the $\mathrm{QCcc}$ relation, the classification of translation-invariant
+matrix product states is proved in TNLean. Every translation-invariant family
+of matrix product states whose periodic vectors are nonzero for all large sizes
+is phase equivalent to the product state, and any two such families of the same
+physical dimension are phase equivalent.\footnote{Formal declarations:
     \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct}
     and \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState} in
-    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Preparation/Measurement/MPSQCccClassification.html}{\path{TNLean/MPS/Preparation/Measurement/MPSQCccClassification}}
-    (\href{https://github.com/LionSR/TNLean/pull/11129}{TNLean PR~\#11129}),
-    with companion resolved notes
-    \href{https://sirui-lu.com/TNLean/paper-gaps/psc21_local_channel_phase_scope.pdf}{\path{psc21_local_channel_phase_scope}}
-    and
-    \href{https://sirui-lu.com/TNLean/paper-gaps/psc21_mps_classification_scope.pdf}{\path{psc21_mps_classification_scope}}.}
+    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Preparation/Measurement/MPSQCccClassification.html}{\path{TNLean/MPS/Preparation/Measurement/MPSQCccClassification}}.
+    See also the TNLean note
+    \url{https://sirui-lu.com/TNLean/paper-gaps/psc21_mps_classification_scope.pdf}.}
+The statement concerns the ring without separate port wires. It transfers to
+the port ring of any width $W\ge1$ with the same number of blocks and the same
+depth when the environments of the ring protocols are empty.\footnote{Formal
+    declaration:
+    \leanid{QuantumCircuit.IsQCccPhaseEquivalent.portRing_of_ring} in
+    \doclink{QICLean/Circuit/Compile/QCccMapSites}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

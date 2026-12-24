@@ -124,17 +124,11 @@ the intended decaying expression, since their values are fixed here.
 Only the truncated-side bound is refuted by this example; the
 original-side projection is not used.
 
-Both the actual-chain counterexample to the unrestricted cutoff $t>\eta$ in
-TNLean's \path{TNLean/MPS/Examples/HardTruncationCutoff.lean} and the
-explicit-cutoff physical comparison ($t\ge\eta+3b+1$) in
-\doclink{QICLean/ManyBody/Hamiltonian/DisjointRegionalGround}
-(\leanid{ManyBody.Interaction.exists_region_hard_truncation_spectral_comparison},
-detailed in the next section) are formally verified and merged on
-\path{main}. The generic conditional spectral-window theorem above is
-unchanged and does not assert the physical estimate without its restricted
-perturbation premise; tracking in
-\href{https://github.com/LionSR/TNLean/issues/9844}{TNLean issue \#9844} is
-closed.
+The generic spectral-window theorem of the first section assumes the
+perturbation estimate as a hypothesis, so this example does not contradict it.
+The chain example is formalized in TNLean's
+\path{TNLean/MPS/Examples/HardTruncationCutoff.lean}.
+
 \section{An explicit cutoff for interactions of bounded support and degree}
 
 Theorem~2.6 of

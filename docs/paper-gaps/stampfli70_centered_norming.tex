@@ -26,8 +26,10 @@ argument~\cite[Lemma~2]{Stampfli1970NormDerivation}, characterizes the unique
 optimal scalar shift~\cite[Theorem~2]{Stampfli1970NormDerivation}, and applies
 the reflection test $J_v=2vv^*-I$~\cite[Lemma~3]{Stampfli1970NormDerivation}
 to certify both $\lVert D_A\rVert=2\lVert A-cI\rVert$ and optimality of $c$.
+The formalization concerns finite complex matrices. The theorem for
+infinite-dimensional Hilbert spaces is not formalized.
 
-\section{The original scope-restricted statements}
+\section{The certificate with a centered norming vector}
 
 The reflection certification theorems\footnote{Formal declarations:
     \leanid{Matrix.norm_commutatorCLM_eq_of_centered_norming} and
@@ -40,43 +42,32 @@ with optimality of $c$.
 
 \section{Resolution}
 
-The centered-norming scope restriction is now discharged unconditionally for
-every finite complex square matrix $A$ in
+The centered norming vector exists for every nonempty finite complex square
+matrix $A$, so the finite-dimensional theorem holds without this hypothesis. The
+proof is in
 \doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.
 
 \begin{enumerate}
     \item \emph{Support compression and Toeplitz--Hausdorff pure-state lifting.}
-          In positive dimension $d>0$, let $\rho$ be a density matrix maximizing
+          In positive dimension, let $\rho$ be a density matrix maximizing
           the right variance $V_A(\rho)=\operatorname{Re}\operatorname{tr}(A^*A\rho)
-              -\lvert\operatorname{tr}(A\rho)\rvert^2$ with expectation
-          $c=\operatorname{tr}(A\rho)$ and shifted matrix $B=A-cI$. The
-          maximizing-variance Gram characterization
-          (\leanid{Matrix.rightVariance_maximizer_iff_centered_gram_mul} in
-          \doclink{QICLean/Spectral/Eigenvalue/MatrixVarianceRadius}) gives
-          $(B^*B)\rho=\lVert B\rVert^2\rho$. Support compression
-          (\leanid{Matrix.exists_density_compression_lifting_norming_vectors} in
-          \doclink{QICLean/Spectral/Eigenvalue/SupportCompressionNorming}) yields
-          an isometry $U$ onto the support of $\rho$ and a positive definite
-          density $D$ on the support coordinates such that
+              -\lvert\operatorname{tr}(A\rho)\rvert^2$, and put
+          $c=\operatorname{tr}(A\rho)$ and $B=A-cI$. Maximality gives
+          $(B^*B)\rho=\lVert B\rVert^2\rho$. Let $U$ be an isometry onto the
+          support of $\rho$ and $D$ the density matrix of $\rho$ in the support
+          coordinates. Then
           \begin{align}
               \operatorname{tr}\bigl((U^*BU)D\bigr)
-              =\operatorname{tr}(\rho B)
               =\operatorname{tr}\bigl((A-cI)\rho\bigr)
               =0,
               \label{eq:stampfli70_compressed_zero}
           \end{align}
-          and every unit vector $w$ in the support lifts to a norming unit vector
-          $v=Uw$ for $B$ preserving expectations. By
-          \eqref{eq:stampfli70_compressed_zero} and the Toeplitz--Hausdorff
-          density-image theorem (\leanid{Matrix.trace_mul_mem_numericalRange} in
-          \doclink{QICLean/Spectral/Eigenvalue/NumericalRange}), $0$ lies in the
-          numerical range of $U^*BU$, providing a unit vector $w$ with
-          $w^*(U^*BU)w=0$. Its lift $v=Uw$ satisfies $\langle v,Bv\rangle=0$,
-          $\lVert Bv\rVert=\lVert B\rVert$, and $V_A(vv^*)=V_A(\rho)=\lVert B\rVert^2$.
-          Reindexing from $\{0,\dots,d-1\}$ transfers this to every nonempty
-          finite index set.\footnote{Formal declarations:
-              \leanid{Matrix.exists_pureState_centered_norming_of_rightVariance_maximizer},
-              \leanid{Matrix.exists_pureState_rightVariance_maximizer}, and
+          and every unit vector $w$ in the support coordinates gives a norming
+          vector $Uw$ of $B$. By \eqref{eq:stampfli70_compressed_zero} and the
+          Toeplitz--Hausdorff theorem, $0$ lies in the numerical range of
+          $U^*BU$, so some unit vector $w$ satisfies $w^*(U^*BU)w=0$. The vector
+          $v=Uw$ satisfies $\langle v,Bv\rangle=0$ and
+          $\lVert Bv\rVert=\lVert B\rVert$.\footnote{Formal declaration:
               \leanid{Matrix.exists_centered_norming_pair} in
               \doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.}
 
@@ -116,11 +107,6 @@ every finite complex square matrix $A$ in
               \leanid{Matrix.norm_commutatorCLM_eq_two_mul_sqrt_sSup_pureVariance} in
               \doclink{QICLean/Spectral/Eigenvalue/StampfliDerivationNorm}.}
 \end{enumerate}
-
-The reflection certification theorems in
-\doclink{QICLean/Analysis/Exponential/ReflectedCommutatorNorm} remain available as
-the lower-layer reflection argument; their centered-norming hypothesis is no longer
-an open restriction.
 
 \bibliographystyle{alpha}
 \bibliography{references}

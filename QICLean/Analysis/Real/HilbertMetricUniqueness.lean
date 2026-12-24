@@ -17,15 +17,16 @@ Equation (8.90) (`Notes/WolfNoteTexSource/ch08_distance_measures.tex`,
 lines 1011–1024), following Kohlberg and Pratt (1982), *Contraction mappings in
 the Hilbert projective metric*, Math. Oper. Res. 7(2), 198–210.
 
-**Scope restriction (interior domain and uniform contraction):** Wolf prints
-Theorem 8.19 on `C × C` under "strict contraction w.r.t. `D'`" without
-restricting the representation `D' = f(D)` to the interior `C° × C°` and
-without distinguishing uniform Banach contraction (`∃ k < 1, D'(Tx, Ty) ≤ k *
-D'(x, y)` with strict decrease on non-proportional interior pairs) from
-pointwise decrease (`D'(Tx, Ty) < D'(x, y)`). Documented in
+**Corrected (false-source, interior domain and uniform contraction):** Wolf
+prints Theorem 8.19 on `C × C` under "strict contraction w.r.t. `D'`". It is
+false on the boundary of the cone, and it is false on the interior when "strict
+contraction" means only pointwise decrease (`D'(Tx, Ty) < D'(x, y)`).
+Counterexamples to both readings are formalized in
+`QICLean.Analysis.Real.HilbertMetricCounterexamples`. The corrected theorem
+represents `D' = f(D)` on `C° × C°` and assumes a uniform Banach contraction
+(`∃ k < 1, D'(Tx, Ty) ≤ k * D'(x, y)`) with strict decrease on non-proportional
+interior pairs. Documented in
 `docs/paper-gaps/wolf_thm819_uniqueness_boundary_and_contraction_gap.tex`.
-Counterexamples refuting both literal readings are formalized in
-`QICLean.Analysis.Real.HilbertMetricCounterexamples`.
 -/
 
 @[expose] public section

@@ -32,7 +32,8 @@ extension argument.
 
 **Scope restriction (coordinate direct sum):** Arbitrary unitary change of
 coordinates and codomain corestriction are not part of this construction. The
-relationship with the full unitarily transported statement is recorded in
+classification for arbitrary unital star subalgebras is
+`StarSubalgebra.exists_block_densities_of_positive_retraction`. Documented in
 `docs/paper-gaps/wolf_prop1_5_one_factor_scope.tex`.
 
 ## Main definitions

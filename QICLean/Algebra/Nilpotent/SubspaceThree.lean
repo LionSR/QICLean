@@ -21,12 +21,11 @@ This file proves the square-zero branch of the three-dimensional nilpotent-subsp
 classification: if every matrix in a complex linear subspace of `3 × 3` matrices
 squares to zero, then the matrices have a common nonzero kernel vector.
 
-The complete classification invoked without proof by Wolf's low-dimensional quantum
-Wielandt corollary is not established here.  In particular, the branch containing a
-matrix of nilpotency index three and the exceptional two-dimensional family remain to
-be formalized.  That missing argument is external to Wolf, *Quantum Channels &
-Operations*, Chapter 6, `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`
-lines 1115–1126.
+The branch containing a matrix of nilpotency index three, with the exceptional
+two-dimensional family, is treated in `QICLean/Algebra/Nilpotent/SubspaceThreeGrading.lean`.
+Wolf's low-dimensional quantum Wielandt corollary invokes the classification without proof:
+*Quantum Channels & Operations*, Chapter 6,
+`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1115–1126.
 
 ## Main result
 

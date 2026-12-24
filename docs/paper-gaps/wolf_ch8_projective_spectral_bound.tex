@@ -8,16 +8,17 @@
 \date{2026-11-16}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{false-source}{resolved}
 
-\section{The proposed extension}
+\section{Source statement}
 Wolf's spectral bound on projective diameter
 \cite[Equation (8.91)]{Wolf2012Quantum}, local source
 \path{Notes/WolfNoteTexSource/ch08_distance_measures.tex}, lines 1028--1037,
 assumes a positive linear map on a proper cone and a nonzero fixed vector
 $c$ in the cone. It asserts $|\lambda|\le\tanh(\Delta(T)/4)$ for an eigenvector
-not proportional to $c$. The bracketed note explicitly asks whether the
-conditions $c\in C^\circ$ and $\Delta(T)<\infty$ can both be dropped.
+not proportional to $c$. The theorem requires neither $c\in C^\circ$ nor
+$\Delta(T)<\infty$; a bracketed remark after it says that both conditions were
+dropped as seemingly superfluous and asks for a proof.
 
 \section{Counterexample}
 Take $C=\mathbb R_+^2$ and $T(x,y)=(x,2y)$. This cone is closed, convex,
@@ -48,13 +49,12 @@ Since $\log t$ is unbounded for $t\ge1$, (\ref{eq:wolf_diameter_log_distance})
 shows that the projective diameter is infinite. With the usual limiting convention
 $\tanh(+\infty)=1$, the claimed bound would read $2\le1$.
 Without an extended-real convention, the displayed expression is undefined
-on this example, so the example is not a counterexample to a finite-valued
-interpretation of that formula. It refutes only the broadened extension
-allowing both a boundary fixed point and infinite diameter with
-$\tanh(+\infty)=1$. It does not refute the finite-diameter or
-interior-fixed-point theorem.
+on this example. Thus the printed theorem is false with the convention and
+meaningless without it when a boundary fixed point and infinite diameter are
+both allowed. The example does not refute
+the statement with finite diameter or with an interior fixed point.
 
-\section{A sufficient corrected scope}
+\section{Corrected statement}
 Let $C$ be closed and salient with nonempty interior, and let $T$ be a
 continuous positive endomorphism fixing $c\in C\setminus\{0\}$. The
 complex eigenvalue estimate holds when either the projective diameter is
@@ -95,10 +95,13 @@ claimed modulus bound. The zero eigenvalue needs no comparison.
 
 \section{Formal verification}
 \doclink{QICLean/Analysis/Order/ProjectiveDiameterCounterexample}
-proves the expanding eigenvalue and the unbounded logarithmic distances
-in the counterexample above.
+proves the expanding eigenvalue
+(\leanid{ProjectiveDiameterCounterexample.boundary_fixed_point_counterexample})
+and the unbounded logarithmic distances in the counterexample above.
 \doclink{QICLean/Analysis/Real/HopfProjectiveSpectrum} proves the
-corrected estimate, using the real and imaginary eigenvector equations.
+corrected estimate,
+\leanid{ProperCone.norm_le_diameter_factor_of_complex_eigenpair}, using the
+real and imaginary eigenvector equations.
 
 The example does not challenge Birkhoff's contraction theorem or the
 trace-preserving matrix-channel bound (8.92): $T$ here does not preserve

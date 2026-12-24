@@ -58,9 +58,12 @@ this factor it belongs in the coefficient instead.
 
 \section{Scope}
 The variational lower bound holds for every finite real choice of the
-commutator coefficients and is unaffected by this correction. The corrected infinite
-Gaussian expansion is formalized in QICLean independently of the
-finite-polynomial variational theorem. The variance parameter may be zero;
+commutator coefficients and is unaffected by this correction. The corrected
+expansion (\ref{eq:hastings05_gaussian_commutator_expansion}) is
+formalized.\footnote{Declarations:
+\leanid{GaussianFilter.gaussianIntertwiner_eq_exp_commutator} and
+\leanid{GaussianFilter.hasSum_gaussianIntertwiner_commutator} in
+\doclink{QICLean/Spectral/Filter/Gaussian/MatrixIntegral}.} The variance parameter may be zero;
 no spectral-gap hypothesis is required.
 \bibliographystyle{unsrt}
 \bibliography{references}

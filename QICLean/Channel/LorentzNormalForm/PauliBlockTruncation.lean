@@ -18,6 +18,13 @@ the reduction map `Θ(X) = tr(X) 1 - X`; averaging a map with its double
 time-reversal sandwich deletes precisely the two off-diagonal blocks of its
 Pauli transfer matrix.  Positivity and complete positivity are preserved.
 
+**Corrected (false-source, converse implications):** Wolf prints Proposition
+2.10 as two equivalences.  Both converses are false: for
+`T(X) = tr(X) diag(3/2, -1/2)` the truncation is the completely depolarizing
+map, while `T` is not positive.  The corrected statement consists of the two
+forward implications.  Documented in
+`docs/paper-gaps/wolf_prop2_10_block_truncation_converse.tex`.
+
 ## References
 
 * `Notes/WolfNoteTexSource/ch02_representations.tex`, Section 2.4,

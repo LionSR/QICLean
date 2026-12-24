@@ -11,6 +11,8 @@
 \maketitle
 \gapnote{false-source}{resolved}
 
+\section{The bootstrapping step}
+
 The bootstrapping estimate of Arad, Landau, Vazirani and Vidick is stated in
 Proposition \texttt{prop:albootstrap-dg} of
 \href{https://arxiv.org/abs/1602.08828}{arXiv:1602.08828v2}, source lines
@@ -20,7 +22,8 @@ $W$ is $0.04$-viable for the subspace $\tilde T$ of Theorem \texttt{t:ais},
 samples a random $W'\subseteq W$ of dimension $s=q/(2D^2)$, applies the
 operators $A_1,\dots,A_{D^2}$, and contradicts minimality. Within the interval
 setting, three quantitative details need adjustment; none changes the dimension
-bound. The region restriction is explained below.
+bound. The proposition is false for arbitrary regions, as shown in the next
+section.
 
 \emph{The target of the sample.} Line 1068 applies Lemma \texttt{l:rs} to
 obtain a sample viable for $T$, but the next step applies the $A_i$, which
@@ -55,8 +58,8 @@ proposition, which replaces the minimality argument by repeated halving
 from the whole factor. The explicit threshold $rD^{24}$, with
 $r=\dim T'\ge1$, is supplied by
 \leanid{Submodule.exists_isViable_finrank_lt_rank_mul_pow} under the same
-improving-family assumptions. The physical interval construction and full
-sample-once recursion are established in the companion tensor-network library
+improving-family assumptions. The physical interval
+construction is not part of this library
 (Section~\ref{sec:bootstrap_resolution}).
 
 \section{The region in the physical proposition}
@@ -108,101 +111,37 @@ This restriction suffices for the original area-law deduction: line 1080
 uses only the left and right intervals determined by a single cut.
 In the example above, any single cut crosses at most one Bell pair, so
 the Schmidt rank at that cut is at most two.
-The restriction leaves the abstract bootstrapping results unchanged, since those
-results assume an improving operator family for the specified tensor
-factor. Their quantitative corrections above are resolved. A physical
-interval theorem must retain its stated region restriction; it does not
-formalize the printed arbitrary-subset proposition.
+The abstract bootstrapping results of the first section assume an improving
+operator family for the specified tensor factor and are unaffected.
 
-\section{One common event for resampling and reference trimming}
+\section{Repeated resampling and the sample-once merge}
 
-The informal merge at source lines 711--755 describes repeated
-amplification followed by trimming. The formal development treats a
-repeated-resampling variant of it: the sampling step of amplification is
-retained literally at each round. This is a different operation from
-Figure \texttt{fig:merge-prime}, lines 1664--1673, which samples once
-before its loop. The abstract sample-once procedure of Figure
-\texttt{fig:merge-prime} is formalized separately in
-Section~\ref{sec:sample_once_merge_prime}; nothing in this section
-identifies the two procedures, and the physical sample-once recursion and
-Ritz extraction of Theorem \texttt{t:alg1} are assembled in the companion
-tensor-network library (Section~\ref{sec:bootstrap_resolution}).
+The informal merge at source lines 711--755 describes repeated amplification
+followed by trimming. Read literally, with a fresh sample in every round, it
+differs from Figure \texttt{fig:merge-prime}, lines 1664--1673, which samples
+once before its loop. Both procedures are formalized separately, and neither
+is identified with the other. The sample-once procedure is treated in
+Section~\ref{sec:sample_once_merge_prime}.
 
-Let $T_0$ be the original target and $(T_x)$ a nonempty family of improving
-targets. Suppose $T_0$ is $\varepsilon$-close to every $T_x$, every $T_x$ is
-$1/200$-close to $T_0$, and the same family of at most $D^2$ operators
-improves viability for every $T_x$. Assume $D\ge2$,
-$D^{12}\Delta\le10^{-5}$, and $\varepsilon\le(0.03/D^2)^2/100$.
-For a $0.04$-viable current space of dimension $q\ge4D^2$, put
-$s=\lfloor q/(2D^2)\rfloor$ and $\alpha=0.96s/(8q)$.
-One Borel sampling-success event for the fixed target $T_0$ has complement
-measure at most $(1+2/\sqrt\alpha)^{2\dim T_0}q e^{-s/16}$.
-On this event, weighted composition with parameter $\alpha/4$ makes the
-same sample $(1-\alpha/2)$-viable for every $T_x$. Its single common-family
-image therefore has error $4\Delta/\alpha^2$ for every $T_x$, and error
-at most $27/2500=0.0108$ for $T_0$.\footnote{Formal theorem:
-\leanid{Submodule.exists_measurable_half_sample_uniform_image_event}.}
-
-A reference to $T_0$, rather than to the improving targets, suffices for
-the subsequent trim. If its two directed errors are at most $10^{-5}$,
-its vectors have Schmidt rank at most $b$ at the $m$ cuts, and
-$\xi\sqrt{mb}\le10^{-3}$, weighted reference trimming with parameter
-$1/20$ bounds the final error by
-\[
-\begin{aligned}
- &(21/20)^2(27/2500)+(21/20)21\cdot10^{-5}\\
- &\qquad{}+21\cdot10^{-5}+(21/10)10^{-3}
-   =0.0144375<0.015.
-\end{aligned}
-\]
-Both the common-family image and its literal collective trim have
-dimension at most $q/2$ for every unitary, including unsuccessful samples.
-The event is chosen for a fixed target; no assertion that an uncountable
-intersection over centers is Borel is required.\footnote{Formal theorem:
+In the repeated-resampling variant, one round takes a half-dimensional sample
+from a fixed input space, applies the common improving family and trims against
+a reference of bounded Schmidt rank. The success event is chosen for that
+input space and a fixed target, as in the proof of Proposition
+\texttt{prop:albootstrap-dg}, lines 1065--1074; no measurable choice of events
+as the input varies is asserted.\footnote{Formal theorems:
+\leanid{Submodule.exists_measurable_half_sample_uniform_image_event} and
 \leanid{Entropy.exists_measurable_half_sample_reference_trim_event}.}
-
-\paragraph{The terminal deterministic step.}
-A stopped resampling process may take no active round. Its retained
-$0.04$-viability therefore needs one final amplification and trim before
-claiming $0.015$-viability. If the original target and every improving target
-are mutually $1/200$-close, the current space is $9/100$-viable for every
-improving target. Apply the same full family once, without another sample.
-Its same image has exact error $\Delta/(91/100)^2$ for every improving
-target. Under $D\ge2$ and $D^{12}\Delta\le10^{-5}$ this is at most $10^{-4}$;
-no nonnegative-error premise is needed. Transfer back and the preceding
-original-reference trimming budgets give final error at most
-$3/200$.\footnote{Formal theorem:
-\leanid{Entropy.isCloseTo_terminal_family_reference_trim}.}
-Unconditionally, both the full image and its literal trim have dimension
-at most $|I|\dim W\le D^2\dim W$.\footnote{Formal theorem:
+A process that stops below a dimension threshold may take no active round and
+then retains only $0.04$-viability. One more application of the full family
+and one more trim, without a further sample, give the error
+$3/200$.\footnote{Formal theorems:
+\leanid{Entropy.isCloseTo_terminal_family_reference_trim} and
 \leanid{Entropy.finrank_family_image_trim_le}.}
-
-\paragraph{The stopped resampling process.}
-Under the hypotheses of the one-step event above, together with the
-reference hypotheses, the stopped process takes a fresh sample whenever the
-current rank is at least a threshold and otherwise keeps the current space.
-There is one coefficient $K\ge1$, depending only on $D$, the exponent $a$
-and $\eta>0$, and chosen before the length $N$, the target dimension bound
-$r\ge\dim T_0$ and the ambient dimension $d$, with the following property.
-For the threshold $K(r+1)(N+2)^2$ and any number $R$ of rounds with
-$d\le2^R$, the event that every state is $0.04$-viable for $T_0$ and every
-active next state is $3/200$-viable for $T_0$ is Borel for the product of
-the Haar laws and has failure probability at most $R\eta/(N+2)^a$. On every
-history the ranks do not increase and the final rank is below the
-threshold. The initial matrix need not be an orthogonal
-projection.\footnote{Formal theorem:
-\leanid{Entropy.exists_canonicalHalfSampleTrimIterate_joint_probability}.}
-Appending the terminal deterministic step gives a final space that is
-$3/200$-viable for $T_0$ except on an event of probability at most
-$R\eta/(N+2)^a$; on the same event its untrimmed image has error
-$\Delta/(91/100)^2$ for every improving target, and its dimension is at most
-$D^2$ times the final rank.\footnote{Formal theorem:
-\leanid{Entropy.canonicalHalfSamplingParent_joint_probability_of_threshold},
-for any coefficient satisfying the scalar threshold of
-\leanid{Submodule.exists_bootstrapFailure_polynomial_threshold}.}
-The proofs use only fixed-input Haar estimates and the dependence of each
-round on the preceding seeds; no measurable selection of success events is
-assumed.
+For a threshold polynomial in the length and in the target dimension, all
+rounds succeed except with probability at most the number of rounds times an
+inverse polynomial in the length.\footnote{Formal theorems:
+\leanid{Entropy.exists_canonicalHalfSampleTrimIterate_joint_probability} and
+\leanid{Entropy.canonicalHalfSamplingParent_joint_probability_of_threshold}.}
 
 \section{The abstract sample-once merge of Figure~\texttt{fig:merge-prime}}
 \label{sec:sample_once_merge_prime}
@@ -213,9 +152,8 @@ child subspaces $V_1,V_2$ on disjoint regions $A,B'$ by forming their
 regional tensor merge $W=V_1\otimes_{\mathrm{reg}}V_2$, drawing a single
 Haar-random subspace $W'\subseteq W$ of dimension $\min(s,\dim W)$, and
 running $k$ deterministic rounds of operator-family application
-interleaved with collective trimming. Formalizing this abstract procedure
-and its adaptive binary step requires six local fixes relative to the
-printed text (in addition to the collective trimming constant
+interleaved with collective trimming. The proof requires six corrections
+to the printed text (in addition to the collective trimming constant
 $2\xi\sqrt{mb}$ recorded in note \path{alvv16_trimming_constant}):
 
 \begin{enumerate}
@@ -230,7 +168,7 @@ $2\xi\sqrt{mb}$ recorded in note \path{alvv16_trimming_constant}):
   and Theorem \texttt{t:ais} by the sharp normalized contraction
   $\Delta\delta/(1-\delta+\Delta\delta)$ keeps the error strictly below
   one at every round even when the initial sample overlap $a$ is very
-  small (see the classification analysis below).
+  small (see below).
 \item \emph{Quadratic reference closeness.} At guaranteed overlap
   $a=3/(32B^{2k}s)$, weighted collective trimming with parameter
   $\theta=a/64$ bounds the additive trimming loss per round by $a/16$
@@ -266,59 +204,22 @@ $2\xi\sqrt{mb}$ recorded in note \path{alvv16_trimming_constant}):
   $s\le D^k$ and $M=D^ks\le Ds^2$ for every $s\ge2$.
 \end{enumerate}
 
-Unconditionally---for every pair of child subspaces and every unitary
-seed, including failure events---the canonical parent subspace has
-dimension at most $B^ks$ and is spanned by at most $B^ks$ recorded
-generators each of Schmidt rank at most $B^ks/\xi^2$ across every
-monotone cut $C_c$ ($c<m$). Its ambient orthogonal projection and true
-$3/200$-viability event are jointly Borel measurable in the child
-projections and product Haar seed, and combining two independent Borel
-children of failure probabilities at most $p_1,p_2$ with a fresh product
-Haar draw yields parent failure probability at most
-$p_1+p_2+\beta$.\footnote{Formalized across
-\doclink{QICLean/Analysis/Parameter/InterleavedTrimmingIteration}
-(\leanid{Real.interleaved_trim_step_bounds_of_exit},
-\leanid{Real.interleaved_trim_sequence_bounds_of_exit},
-\leanid{Real.interleaved_trim_sequence_stops_of_exit},
-\leanid{Real.interleaved_single_base_stopping_bounds},
-\leanid{Real.interleaved_single_base_sequence_stops},
-\leanid{Real.single_base_sample_overlap_lower},
-\leanid{Nat.merge_single_base_rounds_bounds},
-\leanid{Nat.merge_rounded_rounds_bounds}),
-\doclink{QICLean/ManyBody/Subspace/Sampling/InterleavedFamilyTrimming}
-(\leanid{Entropy.familyTrimStep},
-\leanid{Entropy.familyTrimIterate},
-\leanid{Entropy.finrank_familyTrimStep_le},
-\leanid{Entropy.finrank_familyTrimIterate_le},
-\leanid{Entropy.exists_spanning_schmidtRank_familyTrimIterate_succ},
-\leanid{Entropy.familyTrimStep_eq_trimMatrixRange},
-\leanid{Entropy.measurable_projectionMatrix_familyTrimStep},
-\leanid{Entropy.measurable_projectionMatrix_familyTrimIterate},
-\leanid{Entropy.isCloseTo_prodExt_familyTrimStep_of_reference},
-\leanid{Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base},
-\leanid{Entropy.isCloseTo_prodExt_familyTrimIterate_of_tensor_decomposition_sharp}),
-and
-\doclink{QICLean/ManyBody/Subspace/Sampling/SampleOnceMergePrime}
-(\leanid{Entropy.uniformMergeSampleSize},
-\leanid{Entropy.sampleOnceInterleavedTrim},
-\leanid{Entropy.exists_measurable_sampleOnceInterleavedTrim_event},
-\leanid{Entropy.canonicalSampleOnceInterleavedTrim},
-\leanid{Entropy.measurable_projectionMatrix_canonicalSampleOnceInterleavedTrim},
-\leanid{Entropy.measurableSet_isCloseTo_prodExt_canonicalSampleOnceInterleavedTrim},
-\leanid{Entropy.rankUnitaryHaar_not_isCloseTo_canonicalSampleOnceInterleavedTrim_le},
-\leanid{Entropy.rankUnitaryHaar_not_isCloseTo_canonicalSampleOnceInterleavedTrim_uniform_le},
-\leanid{Entropy.canonicalRegionalMergePrime},
+For every pair of child subspaces and every unitary seed, the parent subspace
+has dimension at most $B^ks$ and is spanned by at most $B^ks$ generators of
+Schmidt rank at most $B^ks/\xi^2$ across every cut $C_c$ ($c<m$). Two
+independent children with failure probabilities at most $p_1,p_2$ give a parent
+with failure probability at most $p_1+p_2+\beta$.\footnote{Main declarations:
+\leanid{Real.interleaved_single_base_stopping_bounds} and
+\leanid{Nat.merge_rounded_rounds_bounds} in
+\doclink{QICLean/Analysis/Parameter/InterleavedTrimmingIteration};
+\leanid{Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base} in
+\doclink{QICLean/ManyBody/Subspace/Sampling/InterleavedFamilyTrimming};
 \leanid{Entropy.finrank_and_schmidtRank_canonicalRegionalMergePrime},
-\leanid{Entropy.measurable_projectionMatrix_canonicalRegionalMergePrime},
-\leanid{Entropy.measurableSet_isViable_canonicalRegionalMergePrime},
-\leanid{Entropy.rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_le},
-\leanid{Entropy.rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_uniform_le},
-\leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_le},
-\leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_rounded_sq},
-and
-\leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale}).}
+\leanid{Entropy.rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_uniform_le}
+and \leanid{Entropy.prod_binary_failure_canonicalRegionalMergePrime_le} in
+\doclink{QICLean/ManyBody/Subspace/Sampling/SampleOnceMergePrime}.}
 
-\paragraph{Primary-source verification and classification of item~(2).}
+\paragraph{The sharp error reduction, item~(2).}
 In Lemma~\texttt{l:er} (\cite[lines~597--622]{Arad2016RigorousRG}),
 let $K$ be a $(D,\Delta)$-spectral approximate ground-state projection
 mapping the target subspace $\tilde T$ and its orthogonal complement
@@ -383,7 +284,8 @@ and the corrected collective-trimming bound of note
     \delta' &\le \delta + 2\xi\sqrt{mb} \le \delta + 2\xi\sqrt{(n-1)b}
     && \text{(corrected bound)}.
     \label{eq:bootstrap_trim_corrected}
-\end{align} First,
+\end{align}
+First,
 (\ref{eq:bootstrap_trim_alg1_printed}) replaces $\ell$ by $n$ and prints
 the ground-space dimension $r$ in place of the trimmed-subspace dimension
 $s_{\mathrm{tr}}$ appearing in (\ref{eq:bootstrap_trim_lemma_printed}).
@@ -400,8 +302,8 @@ parameter $\Delta$; in items~(3)--(4) above, the corrected bound
 per-round additive increment $\tau\le a/16$ inside the sharp recurrence
 $u_{j+1}=\delta_{\mathrm{sharp}}(u_j)+\tau$.
 
-Returning to the contraction step itself, without intermediate
-trimming, $k$ consecutive applications of $K$ collapse into the single
+\paragraph{Why the loose step does not suffice.}
+Without intermediate trimming, $k$ consecutive applications of $K$ collapse into the single
 power $K^k$ of contraction parameter $\Delta^k$, for which even the
 one-shot loose formula $\Delta^k/a^2$ stays small when
 $D^{12}\Delta\le10^{-5}$ and $D^{2k}\ge s$. Once collective trimming is
@@ -427,92 +329,24 @@ carry a round-by-round induction inside $[0,1)$, whereas
 $\delta_{\mathrm{sharp}}$ preserves $u_j\in[0,1)$ at every round and
 contracts the odds ratio $u_j/(1-u_j)$ by $\Delta$ per step.
 
-Under \path{docs/paper-gaps/policy.tex}, item~(2) remains a
-\emph{local correction} rather than a false source claim or an
-unfaithful theorem. Neither the stated bound
-$\delta'=\Delta/(1-\delta)^2$ of Lemma~\texttt{l:er} and
-Theorem~\texttt{t:ais} (which holds vacuously whenever
-$\Delta/(1-\delta)^2\ge1$) nor the conclusion of
-Theorem~\texttt{t:alg1} admits a counterexample under its stated
-hypotheses; the lapse lies only in the loose relaxation at line~618 and
-the unstated collapse of $k$ trimmed rounds at lines~1795--1805.
-Conversely, replacing $\delta_{\mathrm{unnorm}}$ by
-$\delta_{\mathrm{sharp}}$ adds no unstated hypothesis and uses only the
-normalized estimate (\ref{eq:bootstrap_sharp_error_reduction}) already
-derived inside the source's own proof of
-Lemma~\texttt{l:er}.
+The printed bound $\Delta/(1-\delta)^2$ of Lemma~\texttt{l:er} and
+Theorem~\texttt{t:ais} is true, being weaker than
+$\delta_{\mathrm{sharp}}(\delta)$. Item~(2) therefore corrects the argument
+of lines~1795--1805 and not a statement, and it adds no hypothesis.
 
 \section{Resolution}
 \label{sec:bootstrap_resolution}
 
-The false arbitrary-subset claim of Proposition~\texttt{prop:albootstrap-dg}
-is refuted by the Bell-dimer counterexample above, and all three quantitative
-adjustments to the interval bootstrapping step, the repeated-resampling
-reference-trimming step, and the sharp normalized round-by-round recurrence
-for Figure~\texttt{fig:merge-prime} are proved in this library.
-
-In the companion tensor-network library, the physical interval construction
-and sample-once binary merge recursion of Theorem~\texttt{t:alg1} are now
-proved end-to-end under Assumption~(DG) for a nearest-neighbour chain of
-length $L$ with local dimension $q$, Hamiltonian $H$, ground energy $\mu$,
-spectral gap $\gamma>0$, ground space $G=T$ of dimension $r=\dim G$, spectral
-span $A=\|H\|-\mu$, and normalized gap ratio $c=\gamma/A$. For calibrated
-cut-window length $\ell\ge 21$ and inner single-cut operator count
-$D_{\mathrm{inner}}=(\max(q,50)\,\ell^2)^{22\ell}$, every long interval
-carries a physical improving operator family of single-base count
-$D=D_{\mathrm{inner}}^2$ satisfying $D^6\Delta\le 10^{-5}$. For any per-merge
-failure target $\beta\in(0,1)$ and uniform sample size $s$, running
-$k=\lceil\log_D s\rceil$ interleaved family-and-trim rounds after a single
-Haar sample maintains the printed node dimension bound $M=D^k s\le D s^2$
-unconditionally across the full binary merge tree, with total tree failure
-probability at most $(L-1)\beta$ (giving strict tree success probability
-exceeding $1-1/L$ at $\beta=1/L^2$ for $L\ge 2$). At fixed $(q,\gamma)$,
-uniform polynomial parameters $(C,k_{\mathrm{poly}})$ independent of $L$, $r$,
-the target accuracy, and $\beta$ govern two distinct per-sample final
-raw-filter-and-trim statements on the root of every successful sample-once
-tree:\footnote{Formalized in the companion
-    tensor-network library:
-    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGSampleOnceParameters.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/DGSampleOnceParameters}},
-    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceTree.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/PhysicalDGSampleOnceTree}}
-    (including
-    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz}),
-    and
-    \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/AreaLaw/LowEnergyAlgorithm/PhysicalDGSampleOnceOutput.html}{\path{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/PhysicalDGSampleOnceOutput}}
-    (including
+The arbitrary-subset claim of Proposition~\texttt{prop:albootstrap-dg} is
+refuted by the Bell-pair counterexample. The corrected bootstrapping step for
+a given improving family, the repeated-resampling variant and the abstract
+sample-once merge are proved in this library. The physical improving family on
+an interval and the binary merge recursion of Theorem~\texttt{t:alg1} belong to
+the companion tensor-network library.\footnote{See
+    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz},
     \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
     and
-    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness};
-    \href{https://github.com/LionSR/TNLean/pull/11267}{TNLean PR~\#11267} and
-    \href{https://github.com/LionSR/TNLean/pull/11269}{TNLean PR~\#11269}).}
-\begin{enumerate}
-\item For any target accuracy $\eta>0$ (distinct from the sampling
-  failure-probability parameter $\eta$ in the preceding sections), setting
-  $Z=(L+1)(r+1)(1+1/\eta)$ and $\rho=\eta\gamma/(2A+\eta\gamma)$, running
-  $\lceil(4/c)\log(1/\rho)\rceil+1$ steps of $I-\|H\|^{-1}H$ interleaved with
-  collective trimming extracts an $r$-dimensional Ritz subspace mutually
-  $\eta/2$-close to $G$ whose vectors have open matrix product state bond
-  dimension at most $C Z^{k_{\mathrm{poly}}}$ whenever $\beta\ge(L+1)^{-2}$
-  (in particular at $\beta=1/L^2$ for $L\ge 2$; for general $\beta\in(0,1)$,
-  the same bound holds with $Z_\beta=Z(2+\sqrt{1/\beta})$), accompanied
-  simultaneously by same-family recursive regional energy estimation.
-\item Separately, for every $\delta\in(0,1/2]$, running the printed iteration
-  count $\lfloor(10\|H\|/\gamma)\log(1/\delta)\rfloor$ of the same raw filter
-  and collective trimming achieves $\delta$-closeness (and $\delta$-viability)
-  to $G$ with dimension at most $M\le D s^2$ and the corresponding uniform
-  polynomial open matrix product state bond bound in
-  $(L+1)(r+1)(1+1/\delta)$ whenever $\beta\ge(L+1)^{-2}$ (or in
-  $(L+1)(r+1)(1+1/\delta)(2+\sqrt{1/\beta})$ for general $\beta\in(0,1)$).
-  Note that $\delta$-closeness at $\delta=\eta$ alone does not suffice for
-  mutual $\eta/2$-close $r$-dimensional Ritz extraction, which requires the
-  stronger closeness target $\rho=\eta\gamma/(2A+\eta\gamma)$ of item~(1).
-\end{enumerate}
-
-Remaining physical-algorithm scope beyond the bootstrapping constants and
-sample-once merge-tree approximation---including running-time bounds,
-leaf-block size, and hard-clipped versus soft-Hamiltonian operator family
-conventions---is tracked in the companion tensor-network library's dedicated
-parameter note.\footnote{See the companion note
-    \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{\path{alvv16_approximation_parameters}}.}
+    \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_printed_step_closeness}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -31,7 +31,7 @@ of the paired part of `v` next to the trimming projection, which gives a project
 rank at most `k + D`, and compares with Ky Fan's maximum principle: the extra mass is at
 most `D` times the `(k + 1)`-st eigenvalue of `ρ`, which is at most `‖u‖² / (k + 1)`.
 
-**Local fix (trimming radius):** Lemma `l:trim1` of the source (algo53.tex,
+**Corrected (false-source, trimming radius):** Lemma `l:trim1` of the source (algo53.tex,
 lines 531–537) asserts the bound `|⟨trim_{D/ε} u, v⟩| ≥ |⟨u, v⟩| - ε` for unit `u, v`
 with `v` of Schmidt rank `D`, and this is false.  Take `u` with `D/ε + D` equal Schmidt
 coefficients and `v` the normalized sum of the `D` removed Schmidt terms: the overlap is

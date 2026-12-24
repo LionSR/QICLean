@@ -32,18 +32,14 @@ correction is necessary.
 The source PDFs are stored in \path{Notes/WolfNotePDF/}, and the local
 transcription is stored in \path{Notes/WolfNoteTexSource/}. The corresponding
 formal declarations and paper-gap records are identified below. The entries
-distinguish three cases:
+distinguish two cases:
 \begin{itemize}
     \item A \emph{source error} is a printed mathematical assertion that is
           false as stated.
     \item A \emph{well-posedness correction} makes an implicit boundary
           convention explicit without changing the substantive theorem.
-    \item A \emph{formalization scope gap} records that the current Lean
-          theorem is narrower than the source theorem or that an auxiliary
-          proof is incomplete. It is not an erratum.
 \end{itemize}
-Only the first two cases appear in the formalization-derived main body. The
-appendix treats transcription errors separately.
+The appendix treats transcription errors separately.
 
 \section{The trace sign in the Lorentz-cone converse}
 \label{sec:lorentz}
@@ -813,7 +809,7 @@ follows from the preceding source argument once $A\leq B$ is retained.
 \paragraph{Formalization trigger.}
 The logarithmic Jensen inequality
 \leanid{posMap_log_concave_jensen}, in
-\doclink{QICLean/Channel/Convexity/LiebConcavity}, assumes that the positive
+\doclink{QICLean/Channel/Convexity/PowerJensen}, assumes that the positive
 map is unital. The discrepancy is documented in
 \path{docs/paper-gaps/wolf_ch5_operator_jensen_lieb.tex}.
 
@@ -918,6 +914,7 @@ valid under the corrected hypothesis, which agrees with the printed one when
 $f$ is injective on $I$.
 
 \section{The denominator in Corollary~5.4(1)}
+\label{sec:cor54-denominator}
 
 The printed PDF, page~86, states joint convexity of $LR^{-\alpha}L$ on
 positive $L$ and Hermitian $R$, for $\alpha\in[0,1]$.
@@ -930,44 +927,41 @@ positive $R$; this differs from the PDF.
 
 The corrected result and the more general concave-denominator quadratic
 perspective are proved in \doclink{QICLean/Analysis/Convexity/QuadraticPerspective}.
-The source discrepancy, inverse-domain convention, and distinction from the
-still-open general-function perspective theorem are recorded in
-\path{docs/paper-gaps/wolf_ch5_quadratic_perspective_domain.tex}.
-
-\section{Formalization gaps that are not source corrections}
-
-The following Wolf-specific notes record formalization scope or dependency
-boundaries rather than source errata:
-\begin{itemize}
-    \item \path{wolf_prop28_square_case.tex} records that the current
-          normal-form theorem is the square-dimensional special case of
-          Wolf's rectangular statement \cite{Wolf2012Quantum}.
-    \item \path{wolf_lemma_3_1_top_index_scope.tex},
-          \path{wolf_prop_3_2_top_index_scope.tex}, and
-          \path{wolf_t_eta_top_index_scope.tex} record endpoint Schmidt-rank
-          cases that were formalization scope gaps and are now resolved.
-    \item \path{wolf_reduction_criterion_schmidt_premise.tex} records a
-          formalization dependency on the Schmidt-number premise that is now
-          resolved.
-    \item \path{wolf_ex3_1_choi_positivity_subcase_scope.tex} records that the
-          development proves selected parameter families rather than the full
-          source range.
-    \item \path{wolf_cor67_maximal_support_restriction.tex} records a resolved
-          formalization boundary rather than a false printed theorem.
-\end{itemize}
+The source discrepancy and the inverse-domain convention are recorded in
+\path{docs/paper-gaps/wolf_ch5_quadratic_perspective_domain.tex}. The domain of
+the general-function perspective theorem, Theorem~5.14, is treated in
+\path{docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex}.
 
 \section{Conclusion}
 
 The formalization-derived record identifies source errors in
 Sections~\ref{sec:lorentz}, \ref{sec:kramers-ii},
 \ref{sec:pauli-block-truncation}, \ref{sec:spinor-rotation-sign},
-\ref{sec:theorem-6-3}, \ref{sec:unitary-comparison},
-\ref{sec:cor52-log}, and \ref{sec:thm517-commutation}. It also identifies one normalization typo in
+\ref{sec:theorem-6-3}, \ref{sec:theorem-6-4}, \ref{sec:unitary-comparison},
+\ref{sec:cor52-log}, \ref{sec:thm517-commutation}, and
+\ref{sec:cor54-denominator}. It also identifies one normalization typo in
 Section~\ref{sec:ordered-cp-inverse}, one explicit boundary convention in
 Section~\ref{sec:radon-nikodym}, and one local correction to a spectrum
-shorthand in Section~\ref{sec:two-pure-state-spectrum}. These are the
-corrections exposed by the Lean development and its source-faithfulness audits
-of Ref.~\cite{Wolf2012Quantum}.
+shorthand in Section~\ref{sec:two-pure-state-spectrum}. The list is not
+exhaustive. Further corrections to Ref.~\cite{Wolf2012Quantum} are recorded only
+in the separate notes
+\path{wolf_breuer_hall_even_dim_restriction},
+\path{wolf_ch5_finite_measure_representation},
+\path{wolf_ch5_thm59_constant_pick_boundary},
+\path{wolf_ch6_eq615_deduplicated_phases},
+\path{wolf_ch8_neyman_pearson_kernel},
+\path{wolf_ch8_submajorization_nonnegative},
+\path{wolf_ch8_tsallis_negative_exponent_footnote},
+\path{wolf_ch8_variational_pnorm_constant},
+\path{wolf_eq8104_shift_norm_one_dimensional},
+\path{wolf_eq897_rectangular_failure},
+\path{wolf_prop3_1_exact_schmidt_rank_scope},
+\path{wolf_schur_complement_tfae},
+\path{wolf_sic_povm_linear_independence},
+\path{wolf_slater_attainment_conditions},
+\path{wolf_theorem6_16_schwarz_orientation},
+\path{wolf_thm819_uniqueness_boundary_and_contraction_gap}, and
+\path{wolf_thm823_jordan_scaling_qualifications}.
 
 \appendix
 \section{Corrected errors in the local LaTeX transcription}

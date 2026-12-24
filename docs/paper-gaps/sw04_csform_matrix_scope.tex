@@ -43,63 +43,37 @@ Gross, Nesme, Vogts and Werner use exactly this building-block assertion, not
 algebra $\mathcal R_x$ with trivial centre ``must be isomorphic to
 $M_{r(x)}$''~\cite[lines~1278--1282]{GrossNesmeVogtsWerner2012}.
 
-\section{The original scope restriction}
+\section{Matrix star-subalgebras}
 
-Two features originally separated the formalization from
-(\ref{eq:sw04_csform_matrix_scope_source_decomposition}).
-
-First, $\mathcal A$ is an \emph{abstract} finite-dimensional $C^\ast$-algebra,
-whereas the earlier formalized statements quantified over a concrete unital
-$*$-subalgebra
+The source concerns an \emph{abstract} finite-dimensional $C^\ast$-algebra. Two
+narrower statements concern a concrete unital $*$-subalgebra
 \begin{align}
     S
-        &\subseteq\MN{D},
+        &\subseteq\MN{D}.
     \label{eq:sw04_csform_matrix_scope_concrete_subalgebra}
 \end{align}
-already presented with a faithful finite-dimensional $*$-representation.
-
-Second, the initial formalization treated only the single-block case, assuming
-a scalar centre
-\begin{align}
-    Z(S)
-        &=\C\cdot\one,
-    \label{eq:sw04_csform_matrix_scope_scalar_centre}
-\end{align}
-to obtain a single full matrix algebra
-\begin{align}
-    S
-        &\cong\MN{r},
-        \qquad r\geq 1,
-    \label{eq:sw04_csform_matrix_scope_single_block}
-\end{align}
-as a $*$-isomorphism.\footnote{Formal declaration:
+If $Z(S)=\C\cdot\one$, then $S\cong\MN{r}$ for some $r\geq1$, as a
+$*$-isomorphism.\footnote{Formal declaration:
     \leanid{StarSubalgebra.exists_starAlgEquiv_matrix_of_isCentral} in
-    \doclink{QICLean/Algebra/StarSubalgebra/Factor}.}
-The single-block restriction was first lifted in the matrix-realized setting
-via unitary block-diagonalization, giving
+    \doclink{QICLean/Algebra/StarSubalgebra/Factor}.} Without a condition on the
+centre, unitary block-diagonalization\footnote{Formal declaration:
+    \leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} in
+    \doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}.} gives
 \begin{align}
     S
         &\cong\prod_{k=1}^{K}\MN{d_k},
-        \qquad d_k\geq 1,
+        \qquad d_k\geq 1.
     \label{eq:sw04_csform_matrix_scope_general_matrix}
 \end{align}
-for an arbitrary unital $*$-subalgebra $S\subseteq\MN{D}$ without restricting
-its centre.\footnote{Formal declarations:
-    \leanid{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff} in
-    \doclink{QICLean/Algebra/StarSubalgebra/BlockForm}, and
-    \leanid{StarSubalgebra.exists_starAlgEquiv_pi_matrix} and
-    \leanid{StarSubalgebra.blockProj} in
-    \doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}.}
-That left only the passage from an abstract finite-dimensional $C^\ast$-algebra
-to (\ref{eq:sw04_csform_matrix_scope_source_decomposition}),
-(\ref{eq:sw04_csform_matrix_scope_central_cut}), and the concrete matrix
-representation (\ref{eq:sw04_csform_matrix_scope_concrete_subalgebra}).
+These statements do not contain the passage from an abstract algebra to
+(\ref{eq:sw04_csform_matrix_scope_source_decomposition}), which is proved in the
+next section.
 
 \section{Resolution for abstract finite-dimensional \texorpdfstring{$C^\ast$}{C*}-algebras}
 
-Both restrictions are now completely eliminated for arbitrary abstract
-finite-dimensional unital complex $C^\ast$-algebras---and more generally for
-every finite-dimensional unital complex $*$-algebra $\mathcal A$ whose
+The structure theorem is proved for every abstract finite-dimensional unital
+complex $C^\ast$-algebra, and more generally for every finite-dimensional unital
+complex $*$-algebra $\mathcal A$ whose
 involution is proper ($x^\ast x=0\implies x=0$, a consequence of the
 $C^\ast$-identity $\|x^\ast x\|=\|x\|^2$).\footnote{Formal development in
     \doclink{QICLean/Algebra/StarSubalgebra/FiniteCStarStructure}.}
@@ -220,13 +194,12 @@ respect to the $L^2$ operator norm on matrix blocks.\footnote{Formal
     \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_pi_matrix},
     \leanid{CStarAlgebra.exists_isometric_starAlgEquiv_matrix_of_isCentral},
     and \leanid{CStarAlgebra.exists_isometric_starAlgHom_matrix} in
-    \doclink{QICLean/Analysis/Isometry/FiniteCStarIsometry}; consumer:
-    \ghissue{463}.}
+    \doclink{QICLean/Analysis/Isometry/FiniteCStarIsometry}.}
 
 \section{Verdict}
 
 \emph{Resolved.} Proposition~``Csform''
-\cite[lines~2082--2098]{SchumacherWerner2004} is now formalized in full
+\cite[lines~2082--2098]{SchumacherWerner2004} is formalized in full
 abstract generality for every finite-dimensional unital complex
 $C^\ast$-algebra (and more generally for every finite-dimensional proper
 $*$-algebra over $\C$), including the isometric direct-sum decomposition

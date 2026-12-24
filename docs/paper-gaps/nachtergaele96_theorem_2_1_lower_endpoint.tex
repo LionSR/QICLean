@@ -373,7 +373,7 @@ asserts it.\footnote{Formal
 The passage from C1 on $l\leq n<N$ to the sum over the threshold range
 $n_0\leq n<N$ that the printed proof estimates is available because C1 at the
 volume $\Lambda_{n_0}$ makes the omitted initial sum non-negative, while C2
-makes each retained term non-negative. The earlier full-range formulation
+makes each retained term non-negative. The full-range formulation
 \leanid{FrustrationFree.NestedGroundProjections.energy_lower_bound_of_nachtergaele_c1_c3_full_range},
 which assumes C1, C2, and C3 on every index $0\leq n<N$, is the case
 $n_0=0$ of the threshold estimate, where
@@ -388,28 +388,12 @@ $\psi$.
 
 \section{The threshold and full-range forms}
 
-Writing
-\begin{align}
-    P
-     & =\sum_{n=n_0}^{N-1}\lVert E_n\psi\rVert^2,
-     &
-    S
-     & =\sum_{m=\max\{0,n_0-l\}}^{n_0-1}\lVert E_m\psi\rVert^2,
-    \label{eq:nachtergaele96_theorem_2_1_lower_endpoint_masses}
-\end{align}
-the moving-window count over $n_0\leq n<N$ reaches down to
-$m=\max\{0,n_0-l\}$ and so is bounded by $(l+1)(S+P)$ rather than by
-$(l+1)P$. With C1 on the threshold range and C2 and C3 on $n_0\leq n<N$, the
-printed weights give
-\begin{align}
-    \frac{\gamma_{l+1}}{d_{l+1}}
-    \left(1-\epsilon_l\sqrt{l+1}\right)^2P
-     & \leq
-    \langle\psi\mid H_{\Lambda_N}\psi\rangle
-    +\frac{\gamma_{l+1}}{d_{l+1}}
-    \left(1-\epsilon_l\sqrt{l+1}\right)\epsilon_l\sqrt{l+1}\,S,
-    \label{eq:nachtergaele96_theorem_2_1_lower_endpoint_threshold_form}
-\end{align}
+Let $P$ and $S$ be the masses of
+(\ref{eq:nachtergaele96_theorem_2_1_lower_endpoint_masses}). The moving-window
+count over $n_0\leq n<N$ reaches down to $m=\max\{0,n_0-l\}$ and so is bounded
+by $(l+1)(S+P)$ rather than by $(l+1)P$. With C1 on the threshold range and C2
+and C3 on $n_0\leq n<N$, the printed weights give
+(\ref{eq:nachtergaele96_theorem_2_1_lower_endpoint_threshold_estimate}):
 the source coefficient on the martingale mass above the threshold, with a
 correction that uses the uniform multiplicity bound $l+1$ for every term of
 $S$.\footnote{Formal declaration:

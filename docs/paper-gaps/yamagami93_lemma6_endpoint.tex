@@ -137,14 +137,19 @@ Thus the corrected stride-one alternatives are
 
 \section{Scope}
 
-\textbf{Verdict: false source endpoint, resolved for the required stride-one
-range.} This correction concerns only the open-disc condition in Lemma~6 of
+\textbf{Verdict: false source endpoint, corrected in the stride-one range
+(\ref{eq:yamagami93_lemma6_endpoint_corrected_n})--%
+(\ref{eq:yamagami93_lemma6_endpoint_corrected_m}).} Two parts of Lemma~6 of
+Ref.~\cite{Yamagami1993Cyclic} are not formalized: the case $l=1$, $m=n-1$,
+$s>n$ of (\ref{eq:yamagami93_lemma6_endpoint_corrected_endpoint_range}), which
+the calculation above settles, and all strides $l\geq2$. Neither is used in
+the Choi-type application. This correction concerns only the open-disc condition in Lemma~6 of
 Ref.~\cite{Yamagami1993Cyclic}; it does not by itself prove Yamagami's cyclic
 reciprocal inequality.
 
 The finite Nowosad theorem~\cite{Nowosad1968Isoperimetric}, the uniqueness
 assertion in Lemma~3 of Ref.~\cite{Yamagami1993Cyclic}, and the
-simultaneous-singularity boundary count are now formalized. The cyclic matrix
+simultaneous-singularity boundary count are formalized. The cyclic matrix
 package in \doclink{QICLean/Analysis/CyclicInequality/ForwardMatrix} proves
 invertibility, positive semidefiniteness of the Hessian with kernel
 $\mathbb R\mathbf 1$, and the bridge from the generic Nowosad functional to the
@@ -155,8 +160,9 @@ recurrence on p.~525 of Ref.~\cite{Yamagami1993Cyclic} is formalized by
 The declaration \leanid{Yamagami.functional_card_le_one} assembles these
 ingredients. Its compact-superlevel argument produces a positive maximizer,
 and the Fourier--Hessian and Nowosad uniqueness theorem makes that maximizer
-scalar. The endpoint correction is therefore a resolved prerequisite of the
-completed positivity theorem.
+scalar. It proves the cyclic inequality at $s=N$ for $N\geq3$ and
+$1\leq m\leq N-2$, the range in which the corrected open-disc condition is
+available.
 
 \bibliographystyle{alpha}
 \bibliography{references}

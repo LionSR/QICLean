@@ -60,7 +60,9 @@ matrix is antisymmetric and contractive, but `breuerHallMap 0 = reductionMap d 1
 reduction map is completely copositive and therefore decomposable. Thus even when `d > 2`,
 not every antisymmetric contraction gives an indecomposable Breuer-Hall map.
 
-The restriction `d > 2` is necessary, not an artifact of this proof: for `d = 2` every
+**Corrected (false-source, dimension two):** Wolf states that `T_BH` is not decomposable for
+every antisymmetric unitary `U`, without a condition on `d`. This is false for `d = 2`; the
+corrected statement `breuerHallMap_isIndecomposablePositiveMap` assumes `d > 2`. For `d = 2` every
 antisymmetric unitary is a phase times `J = [[0, 1], [-1, 0]]`, and
 `J Xᵀ Jᴴ = Tr(X) 1 - X` for all `2 × 2` matrices `X`, so `T_BH` reduces to the zero map,
 which is trivially decomposable. See
@@ -636,7 +638,11 @@ theorem breuerHallMap_not_isDecomposablePositiveMap (hd : 2 < d)
 
 /-- **Wolf Chapter 3, Example 3.1.** For an antisymmetric unitary `U` in dimension
 `d > 2` (in particular for every even `d ≥ 4`, since antisymmetric unitaries require `d`
-even), the Breuer-Hall map `T_BH` is an indecomposable positive map. -/
+even), the Breuer-Hall map `T_BH` is an indecomposable positive map.
+
+**Corrected (false-source, dimension two):** the source omits the hypothesis `d > 2`; for
+`d = 2` the map vanishes and is decomposable. See
+`docs/paper-gaps/wolf_breuer_hall_even_dim_restriction.tex`. -/
 theorem breuerHallMap_isIndecomposablePositiveMap (hd : 2 < d)
     {U : Matrix (Fin d) (Fin d) ℂ} (hUanti : Uᵀ = -U) (hUunit : Uᴴ * U = 1) :
     IsIndecomposablePositiveMap (Matrix.breuerHallMap U) :=

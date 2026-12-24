@@ -40,7 +40,7 @@ refuting the printed bounded-interval and negative half-line domains live in
 
 **Corrected (false-source, half-line domain):** Wolf Theorem 5.13 is printed for `I = [0, a]` and
 Corollary 5.3(1) for an arbitrary interval `I ∋ 0`. Both fail on every bounded `[0, a]` (`a > 0`),
-and Corollary 5.3(1) also fails on `(-∞, 0]`. The true domain is `[0, ∞)`. See
+and Corollary 5.3(1) also fails on `(-∞, 0]`. Both are proved here on `[0, ∞)`. See
 `docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex`.
 -/
 

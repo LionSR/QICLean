@@ -21,7 +21,7 @@ public import Mathlib.Tactic.Ring
 # Rank-one criteria for the MPDO Perron--Frobenius trace matrix
 
 This module isolates the finite-dimensional matrix step used in Appendix C.2,
-Lemma C.4 of arXiv:1606.00608.  The bare Perron--Frobenius statement
+Lemma C.5 of arXiv:1606.00608.  The bare Perron--Frobenius statement
 "primitive plus constant trace powers implies rank one" is false, so the
 usable theorem here records the extra diagonalizability supplied by positive
 semidefiniteness.
@@ -71,7 +71,7 @@ def HasRankOneFactorization {R ι : Type*} [Mul R] (T : Matrix ι ι R) : Prop :
 
 /-- The traces of all positive powers of `T` agree with the trace of `T`
 itself. This is the matrix-theoretic consequence of the ZCL step used in
-Appendix C.2, Lemma C.4. -/
+Appendix C.2, Lemma C.5. -/
 def TracePowersConstant (T : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ k : ℕ, 0 < k → Matrix.trace (T ^ k) = Matrix.trace T
 
@@ -482,7 +482,7 @@ theorem IsHermitian.trace_sq_eq_sum_eigenvalues_sq
     _ = ∑ i, (RCLike.ofReal (hT.eigenvalues i) : 𝕜) ^ 2 := by
       simp [D, diagonal_mul_diagonal, pow_two]
 
-/-- **Corrected rank-one criterion for Lemma C.4.**
+/-- **Corrected rank-one criterion for Lemma C.5.**
 
 If a real finite matrix is positive semidefinite, has trace one, and has
 constant trace on all positive powers, then it has a rank-one factorization.

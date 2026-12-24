@@ -124,16 +124,11 @@ the full generalized-eigenvector reductions are
 \leanid{IsPositiveMap.peripheral_Jordan_trivial_of_unital}, all in
 \doclink{QICLean/Channel/Peripheral/Projection/JordanBlocks}.
 
-The unital case was formerly recorded as a scope restriction while a proof
-through the trace adjoint was under consideration. That route is unnecessary:
-the estimate in
+The estimate in
 (\ref{eq:wolf_prop62_jordan_blocks_trace_bound_first})--%
 (\ref{eq:wolf_prop62_jordan_blocks_trace_bound_dimension}) applies directly
-under either hypothesis. The unital and trace-preserving cases are therefore
-proved in parallel. The work is tracked in
-\href{https://github.com/LionSR/TNLean/issues/3984}{TNLean issue \#3984} and
-closed in
-\href{https://github.com/LionSR/TNLean/issues/5447}{TNLean issue \#5447}.
+under either hypothesis, so the unital and trace-preserving cases are proved in
+parallel, without passing to the trace adjoint.
 
 \bibliographystyle{alpha}
 \bibliography{references}
