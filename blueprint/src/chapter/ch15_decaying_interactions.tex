@@ -190,10 +190,12 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:stretched_decay_tail}
-    Two sites of $N_r(S_i)$ have distance at most $2r+R$, so
-    $e^{-cr^\alpha}\le e^{c'R^\alpha}e^{-c'd(x,y)^\alpha}
-        e^{-(c-2^\alpha c')r^\alpha}$
-    whenever $x$ and $y$ lie in $N_r(S_i)$. The weights $w_i$ with $x\in N_r(S_i)$
+    Two sites $x$ and $y$ of $N_r(S_i)$ have distance at most $2r+R$, so
+    \begin{align}
+        e^{-cr^\alpha}\le e^{c'R^\alpha}e^{-c'd(x,y)^\alpha}
+        e^{-(c-2^\alpha c')r^\alpha}. \notag
+    \end{align}
+    The weights $w_i$ with $x\in N_r(S_i)$
     sum to at most $J|N_r(x)|$, which is polynomial in $r$, and the last factor
     makes the sum over $r$ finite. The loss $2^\alpha$ in the rate comes from pairs
     of sites on opposite sides of a ball.
