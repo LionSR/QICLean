@@ -166,11 +166,12 @@ theorem edist_le_of_connected {μ : M} {Ω : Finset κ}
   rw [Walk.length_map] at h3
   exact h3.trans (by exact_mod_cast Nat.lt_succ_iff.mp h1)
 
-omit [Fintype M] in
+omit [Fintype M] [DecidableEq M] in
 /-- Truncated terms of distant projections commute. -/
 theorem commute_truncatedTerm (t : ℝ) {μ ν : M} {m : ℕ}
     (h : ((2 * m : ℕ) : ℕ∞) ≤ (graph T B).edist (.inr μ) (.inr ν)) :
     Commute (truncatedTerm Φ P t m μ) (truncatedTerm Φ P t m ν) := by
+  classical
   refine Commute.sum_left _ _ _ fun Ω hΩ ↦ Commute.sum_right _ _ _ fun Ω' hΩ' ↦ ?_
   by_cases hc : ((graph T B).induce (cluster μ Ω : Set (κ ⊕ M))).Connected
   swap
