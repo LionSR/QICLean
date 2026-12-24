@@ -133,30 +133,7 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
           ‖(Φ.hamiltonian + K - (e : ℂ) • 1) * P‖ ≤ ε M ∧
           ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (Φ.hamiltonian + K) * (1 - P) := sorry
 
-/-! ## The two theorems the packages are for -/
-
-/-- **Milestone 1: gapped ground states along a path are related by a quasi-local evolution.**
-BMNS, Theorem `thm:lrbpe`, on finite graphs. As in the source, the norms of the terms of the
-derivative are bounded uniformly along the path before they are summed over the terms at a site. -/
-theorem exists_quasilocal_spectralFlow {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ b₁ Kg : ℝ) (kg : ℕ) :
-    ∃ C c α : ℝ, 0 < C ∧ 0 < c ∧ 0 < α ∧ α ≤ 1 ∧
-      ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
-        [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
-        (G : SimpleGraph V) (Φ Φ' : ℝ → Interaction X T) (β : ι → ℝ)
-        (P : ℝ → Matrix (Config X) (Config X) ℂ),
-        (∀ s ∈ Set.Icc (0 : ℝ) 1, IsUniformlyLocal G (Φ s) R vR b₀ Kg kg ∧
-          (∀ i, ((Φ s).term i).IsHermitian) ∧ (∀ i, ‖(Φ' s).term i‖ ≤ β i) ∧
-          (∀ i, HasDerivWithinAt (fun s ↦ (Φ s).term i) ((Φ' s).term i) (Set.Icc 0 1) s) ∧
-          IsSpectralPatch (Φ s).hamiltonian (P s) δ) →
-        (∀ x, ∑ i with x ∈ T i, β i ≤ b₁) →
-        (∀ i, ContinuousOn (fun s ↦ (Φ' s).term i) (Set.Icc 0 1)) →
-        ContinuousOn P (Set.Icc 0 1) →
-        ∃ U : ℝ → Matrix (Config X) (Config X) ℂ, U 0 = 1 ∧
-          ∀ s ∈ Set.Icc (0 : ℝ) 1, U s ∈ unitaryGroup (Config X) ℂ ∧ P s = U s * P 0 * (U s)ᴴ ∧
-            ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ l : ℕ,
-              ‖(U s)ᴴ * A * U s -
-                  regionExpectation (graphNeighborhood G S l) ((U s)ᴴ * A * U s)‖ ≤
-                ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := sorry
+/-! ## The second milestone -/
 
 /-- **Milestone 2: stability of the gap of a frustration-free Hamiltonian.** From all packages.
 MZ, Theorem `thm:main_result`, for perturbations with stretched-exponential decay. The projection

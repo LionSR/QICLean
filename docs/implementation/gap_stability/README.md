@@ -41,6 +41,8 @@ Proved:
 | C | decay functions on graphs; propagation bounds for time-dependent interactions with decaying tails; locality of the flow | `ManyBody/Dynamics/DecayFunction/*.lean`, `ManyBody/Dynamics/DecayPropagation*.lean` |
 | D | relative boundedness; the local block decomposition; the continuity argument | `ManyBody/Dynamics/RapidDecay.lean`, `ManyBody/Hamiltonian/Stability/{RegionProjection,RelativeBound,BlockDecomposition,Continuity}.lean` |
 
+| G | the first milestone, the quasi-local spectral flow along a gapped path | `ManyBody/Hamiltonian/SpectralFlow/QuasiLocalFlow.lean` |
+
 Open, with the statements in the skeleton:
 
 | Package | Content | New modules |
@@ -48,7 +50,7 @@ Open, with the statements in the skeleton:
 | A2 | the Hamiltonian in the frame of the flow | `ManyBody/Hamiltonian/SpectralFlow/TransformedHamiltonian.lean` |
 | C2 | locality of the evolution, the generator and the cutoff for Hamiltonians with decaying tails; factorization of the flow across a cut | `ManyBody/Dynamics/DecayPropagationLocalization.lean`, `ManyBody/Hamiltonian/SpectralFlow/DecayLocality.lean` |
 | D2 | the gap from a quasi-local transformation | `ManyBody/Hamiltonian/Stability/GapOfTransformation.lean` |
-| G | the first milestone; the transformation of a perturbed frustration-free Hamiltonian; the second milestone | `ManyBody/Dynamics/BallDecomposition.lean`, `ManyBody/Hamiltonian/SpectralFlow/QuasiLocalFlow.lean`, `ManyBody/Hamiltonian/Stability/{Transformation,GapStability}.lean` |
+| G2 | the transformation of a perturbed frustration-free Hamiltonian; the second milestone | `ManyBody/Dynamics/BallDecomposition.lean`, `ManyBody/Hamiltonian/Stability/{Transformation,GapStability}.lean` |
 | E (TNLean) | local topological quantum order and local gaps of parent Hamiltonians of injective matrix product states | `TNLean/MPS/ParentHamiltonian/LocalIndistinguishability/` |
 | F (TNLean) | the class in `H²(G, U(1))` under symmetric quasi-local unitaries | `TNLean/MPS/Symmetry/QuasiLocalFlow/` |
 
