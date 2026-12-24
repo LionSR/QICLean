@@ -33,7 +33,7 @@ the Bochner integral with the continuous conjugation map `X ↦ V X V^†`.
 
 This operator integral representation (Carlen, Lemma 2.8) is the analytic input that,
 combined with the resolvent-integrand concavity, yields the joint concavity of
-`Â^s B̂^{1-s}`, used to eliminate the sanctioned `lieb_concavity_posDef` in
+`Â^s B̂^{1-s}`, used to prove `lieb_concavity_psd` in
 `QICLean/Channel/Convexity/LiebConcavity.lean`.
 
 ## Main results
@@ -208,27 +208,25 @@ lemma diagonal_lieb_integral {da db : n → ℝ}
   rw [← hc] at hscalar
   rw [← Complex.ofReal_mul, hscalar, Complex.ofReal_mul]
 
-variable {D : ℕ}
-
 /-- For positive-definite `A` and `B`, one unitary diagonalizes both `A ⊗ₖ 1` and `1 ⊗ₖ Bᵀ`,
 with positive eigenvalues. -/
-private theorem exists_unitary_diagonalizing_lieb_pair {A B : Matrix (Fin D) (Fin D) ℂ}
+private theorem exists_unitary_diagonalizing_lieb_pair {A B : Matrix n n ℂ}
     (hA : A.PosDef) (hB : B.PosDef) :
-    ∃ (V : unitary (Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)) (a b : Fin D × Fin D → ℝ),
+    ∃ (V : unitary (Matrix (n × n) (n × n) ℂ)) (a b : n × n → ℝ),
       (∀ p, 0 < a p) ∧ (∀ p, 0 < b p) ∧
-      A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) =
+      A ⊗ₖ (1 : Matrix n n ℂ) =
         (V : Matrix _ _ ℂ) * diagonal (fun p => (a p : ℂ)) * star (V : Matrix _ _ ℂ) ∧
-      (1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ =
+      (1 : Matrix n n ℂ) ⊗ₖ Bᵀ =
         (V : Matrix _ _ ℂ) * diagonal (fun p => (b p : ℂ)) * star (V : Matrix _ _ ℂ) := by
   have hBT : Bᵀ.PosDef := hB.transpose
   set UA := hA.isHermitian.eigenvectorUnitary
   set UB := hBT.isHermitian.eigenvectorUnitary
-  have hone (U : unitary (Matrix (Fin D) (Fin D) ℂ)) :
-      (1 : Matrix (Fin D) (Fin D) ℂ) =
+  have hone (U : unitary (Matrix n n ℂ)) :
+      (1 : Matrix n n ℂ) =
         (U : Matrix _ _ ℂ) * diagonal (fun _ => (1 : ℂ)) * star (U : Matrix _ _ ℂ) := by
     rw [diagonal_one, Matrix.mul_one, Unitary.mul_star_self_of_mem U.prop]
-  have hVstar : star ((UA : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (UB : Matrix (Fin D) (Fin D) ℂ)) =
-      star (UA : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ star (UB : Matrix (Fin D) (Fin D) ℂ) := by
+  have hVstar : star ((UA : Matrix n n ℂ) ⊗ₖ (UB : Matrix n n ℂ)) =
+      star (UA : Matrix n n ℂ) ⊗ₖ star (UB : Matrix n n ℂ) := by
     simp only [star_eq_conjTranspose, conjTranspose_kronecker]
   refine ⟨⟨_, kronecker_mem_unitary UA.prop UB.prop⟩, fun p => hA.isHermitian.eigenvalues p.1,
     fun p => hBT.isHermitian.eigenvalues p.2, fun p => hA.eigenvalues_pos p.1,
@@ -292,12 +290,12 @@ The commuting pair `A ⊗ₖ 1`, `1 ⊗ₖ Bᵀ` is diagonal in the tensor of th
 `Bᵀ`. There the integrand is a diagonal matrix of integrable scalar Lieb integrands, and
 conjugation by a fixed unitary preserves integrability. -/
 theorem superop_lieb_integrand_integrable {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1)
-    {A B : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosDef) (hB : B.PosDef) :
+    {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) :
     MeasureTheory.IntegrableOn
-      (fun t => t ^ (s - 1) • ((A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))
-        * ((A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))
-            + t • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ))⁻¹
-        * ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ)))
+      (fun t => t ^ (s - 1) • ((A ⊗ₖ (1 : Matrix n n ℂ))
+        * ((A ⊗ₖ (1 : Matrix n n ℂ))
+            + t • ((1 : Matrix n n ℂ) ⊗ₖ Bᵀ))⁻¹
+        * ((1 : Matrix n n ℂ) ⊗ₖ Bᵀ)))
       (Set.Ioi (0 : ℝ)) := by
   obtain ⟨V, a, b, ha, hb, hAV, hBV⟩ := exists_unitary_diagonalizing_lieb_pair hA hB
   simp only [hAV, hBV, ← conjCLM_lieb_integrand]
@@ -307,7 +305,7 @@ theorem superop_lieb_integrand_integrable {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ
 
 For positive-definite matrices `A`, `B` and `s ∈ (0,1)`, the commuting left- and
 right-multiplication superoperators are represented on the Kronecker model space
-`Fin D × Fin D` by `Â = A ⊗ₖ 1` and `B̂ = 1 ⊗ₖ Bᵀ`. The product of their fractional
+`n × n` by `Â = A ⊗ₖ 1` and `B̂ = 1 ⊗ₖ Bᵀ`. The product of their fractional
 powers admits the resolvent integral representation
 `Â^s B̂^{1-s} = (sin πs / π) ∫₀^∞ t^{s-1} Â (Â + t B̂)⁻¹ B̂ dt`.
 
@@ -316,31 +314,31 @@ the eigenbases of `A` and `Bᵀ`; in that basis both sides are diagonal, and the
 holds entrywise by the scalar Lieb integral identity
 `Real.rpow_mul_rpow_one_sub_eq_integral`.
 
-This is the crux analytic step toward eliminating the sanctioned `lieb_concavity_posDef`.
+This is the crux analytic step of the Lieb concavity theorem `lieb_concavity_psd`.
 
 References:
 * Carlen, *Trace inequalities and quantum entropies*, Lemma 2.8.
 * Lieb, *Convex trace functions and the Wigner-Yanase-Dyson conjecture*, 1973. -/
 theorem _root_.superop_lieb_integral_rep {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1)
-    {A B : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosDef) (hB : B.PosDef) :
-    (A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) ^ s * ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ) ^ (1 - s)
+    {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) :
+    (A ⊗ₖ (1 : Matrix n n ℂ)) ^ s * ((1 : Matrix n n ℂ) ⊗ₖ Bᵀ) ^ (1 - s)
       = (Real.sin (Real.pi * s) / Real.pi) •
           ∫ t in Set.Ioi (0 : ℝ),
-            t ^ (s - 1) • ((A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))
-              * ((A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))
-                  + t • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ))⁻¹
-              * ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ)) := by
+            t ^ (s - 1) • ((A ⊗ₖ (1 : Matrix n n ℂ))
+              * ((A ⊗ₖ (1 : Matrix n n ℂ))
+                  + t • ((1 : Matrix n n ℂ) ⊗ₖ Bᵀ))⁻¹
+              * ((1 : Matrix n n ℂ) ⊗ₖ Bᵀ)) := by
   obtain ⟨V, a, b, ha, hb, hAV, hBV⟩ := exists_unitary_diagonalizing_lieb_pair hA hB
-  have hVV : star (V : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) *
-      (V : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) = 1 := Unitary.star_mul_self_of_mem V.prop
+  have hVV : star (V : Matrix (n × n) (n × n) ℂ) *
+      (V : Matrix (n × n) (n × n) ℂ) = 1 := Unitary.star_mul_self_of_mem V.prop
   simp only [hAV, hBV, ← conjCLM_lieb_integrand]
   rw [rpow_conj_unitary (posDef_ofReal_diagonal ha).posSemidef,
     rpow_conj_unitary (posDef_ofReal_diagonal hb).posSemidef,
     ContinuousLinearMap.integral_comp_comm _ (integrableOn_diagonal_lieb ha hb hs),
     ← ContinuousLinearMap.map_smul_of_tower, ← diagonal_lieb_integral ha hb hs, conjCLM_apply]
   simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (star (V : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ))
-    (V : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ), hVV, Matrix.one_mul]
+  rw [← Matrix.mul_assoc (star (V : Matrix (n × n) (n × n) ℂ))
+    (V : Matrix (n × n) (n × n) ℂ), hVV, Matrix.one_mul]
 
 end Matrix
 

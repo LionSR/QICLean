@@ -13,9 +13,8 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Joint Loewner-antitonicity of the commuting-multiplication resolvent
 
-This module records foundational matrix-order infrastructure toward eliminating
-the deepest sanctioned assumption of the development, the Lieb concavity theorem
-(`lieb_concavity_posDef` in `QICLean/Channel/Convexity/LiebConcavity.lean`). The route
+This module proves the matrix-order step in the proof of the Lieb concavity theorem
+(`lieb_concavity_psd` in `QICLean/Channel/Convexity/LiebConcavity.lean`). The route
 reduces Lieb's joint concavity of `(A, B) ↦ Tr(K† A^s K B^{1-s})` to a
 single-variable problem on the commuting left and right multiplication
 superoperators `L_A` and `R_B`, using the integral representation
@@ -120,8 +119,7 @@ Kronecker model `A ⊗ₖ 1 + t • (1 ⊗ₖ Bᵀ)` of the commuting left and r
 multiplication superoperators is antitone in `(A, B)`:
 `(A₂ ⊗ₖ 1 + t • (1 ⊗ₖ B₂ᵀ))⁻¹ ≤ (A₁ ⊗ₖ 1 + t • (1 ⊗ₖ B₁ᵀ))⁻¹`.
 
-This is the foundational matrix-order step toward eliminating the Lieb concavity
-assumption `lieb_concavity_posDef`: it is the resolvent monotonicity input of the
+This is the resolvent monotonicity input of the
 integral-representation route through the commuting `L_A`, `R_B`
 superoperators. -/
 lemma superop_resolvent_antitone

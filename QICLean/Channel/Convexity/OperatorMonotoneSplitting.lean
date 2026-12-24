@@ -391,7 +391,8 @@ private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ →
     IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - dividedDiff f t 1) := by
   let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
   have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
-    have h1 := isOperatorConvexOn_comp_add_const hf_mon.isOperatorConvexOn_neg_Ioi
+    have h1 := isOperatorConvexOn_comp_add_const
+      (hf_mon.isOperatorConvexOn_neg_of_isUpperSet (IsUpperSet.Ioi _))
       (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
         have hs' : -1 - ε < s := hs
         change -ε < s + 1; linarith

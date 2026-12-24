@@ -14,7 +14,6 @@ public import QICLean.Algebra.Cohomology.GeneralizedCocycle
 public import QICLean.Algebra.Cohomology.GeneralizedCocycleInversion
 public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
 public import QICLean.Algebra.Cohomology.GroupCohomologyScalar
-public import QICLean.Algebra.Cohomology.KleinCocycleCircle
 public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 public import QICLean.Algebra.Cohomology.KleinCocycleTable
 public import QICLean.Algebra.Cohomology.LSymbol
@@ -227,6 +226,7 @@ public import QICLean.Analysis.ClusterExpansion.Percolation
 public import QICLean.Analysis.ClusterExpansion.Temperature
 public import QICLean.Analysis.ClusterExpansion.Truncation
 public import QICLean.Analysis.Cohomology.CircleCohomology
+public import QICLean.Analysis.Cohomology.KleinCocycleCircle
 public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
 public import QICLean.Analysis.Cohomology.ProjectiveRigidity
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
@@ -652,11 +652,11 @@ public import QICLean.Channel.Convexity.LoewnerTheorem
 public import QICLean.Channel.Convexity.OperatorConvexCounterexamples
 public import QICLean.Channel.Convexity.OperatorConvexIntegral
 public import QICLean.Channel.Convexity.OperatorConvexJensen
-public import QICLean.Channel.Convexity.OperatorJensenAux
 public import QICLean.Channel.Convexity.OperatorMonotoneDual
 public import QICLean.Channel.Convexity.OperatorMonotoneJensen
 public import QICLean.Channel.Convexity.OperatorMonotoneSplitting
 public import QICLean.Channel.Convexity.OperatorPerspective
+public import QICLean.Channel.Convexity.PowerJensen
 public import QICLean.Channel.Convexity.TensorPowerConvexity
 public import QICLean.Channel.Determinant
 public import QICLean.Channel.Determinant.Basic

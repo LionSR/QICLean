@@ -19,7 +19,8 @@ This file develops the algebraic and duality properties of operator-monotone fun
 1. Closure of `IsOperatorMonotoneOn` under pointwise limits, restriction, congruence, affine
    combinations, and translations.
 2. Operator concavity of every operator-monotone function on `[0, ∞)`
-   (`Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_neg`) and on shifted open rays `Ioi (-ε)`.
+   (`Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_neg`) and on every interval unbounded above,
+   with Wolf's Corollary 5.3(1) there.
 3. Antitonicity and limit at infinity of the slope `s ↦ h s / s` for operator-monotone `h` on
    `[0, ∞)` vanishing at `0`.
 4. Duality `Matrix.dualOpMon h t = t * h (t⁻¹)` (extended continuously at `0`), proved operator
@@ -335,71 +336,59 @@ theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg {h : ℝ → ℝ}
   rw [hcfc_neg _ hAB_herm, hcfc_neg A hA, hcfc_neg B hB, smul_neg, smul_neg, ← neg_add]
   exact neg_le_neg hcancel
 
-/-- Shifted operator concavity: if `h` is operator monotone on `Ioi (-ε)`, then `x ↦ -h x` is
-operator convex on `Ioi (-ε)`. -/
-theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg_Ioi {ε : ℝ} {h : ℝ → ℝ}
-    (hh : IsOperatorMonotoneOn (Set.Ioi (-ε)) h) :
-    IsOperatorConvexOn (Set.Ioi (-ε)) (fun x ↦ -h x) := by
+/-- Every operator-monotone function on an interval unbounded above is operator concave there. -/
+theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg_of_isUpperSet {I : Set ℝ} {h : ℝ → ℝ}
+    (hh : IsOperatorMonotoneOn I h) (hI : IsUpperSet I) :
+    IsOperatorConvexOn I (fun x ↦ -h x) := by
   intro m A B hA hB hspecA hspecB t ht
-  have hshift_le : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian → spectrum ℝ M ⊆ Set.Ioi (-ε) →
-      ∃ δ : ℝ, 0 < δ ∧ spectrum ℝ M ⊆ Set.Ici (-ε + δ) := by
-    intro M hM hspec
-    by_cases hm : m = 0
-    · refine ⟨1, zero_lt_one, fun x hx ↦ ?_⟩
-      rw [hM.spectrum_real_eq_range_eigenvalues] at hx
-      obtain ⟨i, _⟩ := hx
-      exact absurd i.isLt (by omega)
-    have : Nonempty (Fin m) := ⟨⟨0, Nat.pos_of_ne_zero hm⟩⟩
-    let μ0 := Finset.inf' Finset.univ Finset.univ_nonempty hM.eigenvalues
-    obtain ⟨i0, -, hi0⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty hM.eigenvalues
-    have hgt : -ε < μ0 := by
-      change -ε < Finset.inf' Finset.univ Finset.univ_nonempty hM.eigenvalues
-      rw [hi0]; exact hspec (hM.eigenvalues_mem_spectrum_real i0)
-    refine ⟨μ0 + ε, by linarith, fun x hx ↦ ?_⟩
-    rw [hM.spectrum_real_eq_range_eigenvalues] at hx
-    obtain ⟨i, rfl⟩ := hx
-    have hle : μ0 ≤ hM.eigenvalues i := Finset.inf'_le _ (Finset.mem_univ i)
-    change -ε + (μ0 + ε) ≤ hM.eigenvalues i
-    linarith
-  obtain ⟨δA, hδA, hspA⟩ := hshift_le A hA hspecA
-  obtain ⟨δB, hδB, hspB⟩ := hshift_le B hB hspecB
-  let δ : ℝ := min δA δB
-  have hδ : 0 < δ := lt_min hδA hδB
-  have hmon_shift : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun x ↦ h (x + (-ε + δ))) :=
-    hh.comp_add_const fun x hx ↦ by
-      have hx' : 0 ≤ x := hx
-      change -ε < x + (-ε + δ); linarith
-  have hconv_shift := hmon_shift.isOperatorConvexOn_neg
-  let c : ℝ := ε - δ
-  have hAc : (A + (c : ℂ) • 1).IsHermitian := by
+  rcases isEmpty_or_nonempty (Fin m) with hm | hm
+  · exact le_of_eq (Subsingleton.elim _ _)
+  -- Shift by the least eigenvalue `c` of `A` and `B` to reduce to `[0, ∞)`.
+  obtain ⟨c, hc, hmin⟩ := Set.exists_min_image (spectrum ℝ A ∪ spectrum ℝ B) id
+    ((Matrix.finite_real_spectrum (A := A)).union (Matrix.finite_real_spectrum (A := B)))
+    ⟨_, .inl (hA.eigenvalues_mem_spectrum_real (Classical.arbitrary _))⟩
+  have hcI : c ∈ I := hc.elim (@hspecA c) (@hspecB c)
+  have hconv := (hh.comp_add_const (I := Set.Ici 0) (c := c) fun x hx ↦
+    hI (le_add_of_nonneg_left hx) hcI).isOperatorConvexOn_neg
+  have hherm : ∀ {M : Matrix (Fin m) (Fin m) ℂ}, M.IsHermitian →
+      (M + ((-c : ℝ) : ℂ) • 1).IsHermitian := fun hM ↦ by
     rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, hA.eq]
-  have hBc : (B + (c : ℂ) • 1).IsHermitian := by
-    rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, hB.eq]
-  have hspAc : spectrum ℝ (A + (c : ℂ) • 1) ⊆ Set.Ici 0 :=
-    spectrum_add_smul_one_subset hspA fun x hx ↦ by
-      have hx' : -ε + δA ≤ x := hx
-      change 0 ≤ x + (ε - δ); linarith [min_le_left δA δB]
-  have hspBc : spectrum ℝ (B + (c : ℂ) • 1) ⊆ Set.Ici 0 :=
-    spectrum_add_smul_one_subset hspB fun x hx ↦ by
-      have hx' : -ε + δB ≤ x := hx
-      change 0 ≤ x + (ε - δ); linarith [min_le_right δA δB]
-  have hcomb : t • (A + (c : ℂ) • 1) + (1 - t) • (B + (c : ℂ) • 1) =
-      (t • A + (1 - t) • B) + (c : ℂ) • 1 := by
+      Complex.conj_ofReal, hM.eq]
+  have hspec : ∀ {M : Matrix (Fin m) (Fin m) ℂ}, spectrum ℝ M ⊆ Set.Ici c →
+      spectrum ℝ (M + ((-c : ℝ) : ℂ) • 1) ⊆ Set.Ici 0 := fun hM ↦
+    spectrum_add_smul_one_subset hM fun x hx ↦ by
+      have hx' : c ≤ x := hx
+      change 0 ≤ x + -c; linarith
+  have hrew : ∀ {M : Matrix (Fin m) (Fin m) ℂ}, M.IsHermitian →
+      cfc (fun x ↦ -h (x + c)) (M + ((-c : ℝ) : ℂ) • 1) = cfc (fun x ↦ -h x) M := fun hM ↦ by
+    rw [← cfc_comp_add_const hM (fun x ↦ -h (x + c)) (-c)]
+    simp
+  have happ := hconv m _ _ (hherm hA) (hherm hB) (hspec fun x hx ↦ hmin x (.inl hx))
+    (hspec fun x hx ↦ hmin x (.inr hx)) t ht
+  have hcomb : t • (A + ((-c : ℝ) : ℂ) • 1) + (1 - t) • (B + ((-c : ℝ) : ℂ) • 1) =
+      (t • A + (1 - t) • B) + ((-c : ℝ) : ℂ) • 1 := by
     ext i j; simp [Complex.real_smul]; ring
-  have happ := hconv_shift m _ _ hAc hBc hspAc hspBc t ht
-  rw [hcomb] at happ
-  have hrew : ∀ (M : Matrix (Fin m) (Fin m) ℂ), M.IsHermitian →
-      cfc (fun x ↦ -h (x + (-ε + δ))) (M + (c : ℂ) • 1) = cfc (fun x ↦ -h x) M := by
-    intro M hM
-    rw [← cfc_comp_add_const hM (fun x ↦ -h (x + (-ε + δ))) c]
-    refine cfc_congr fun x _ ↦ ?_
-    have : x + c + (-ε + δ) = x := by dsimp [c]; ring
-    rw [this]
-  have hAB_herm : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  rwa [hrew (t • A + (1 - t) • B) hAB_herm, hrew A hA, hrew B hB] at happ
+  rwa [hcomb, hrew ((hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))),
+    hrew hA, hrew hB] at happ
+
+/-- **Wolf Corollary 5.3(1), Equation (5.37), on an interval unbounded above.**
+For operator-monotone `f` on such an interval `I ∋ 0` with `f 0 ≥ 0`, positive `T_i` with
+`∑ i, T i 1 ≤ 1`, and Hermitian `A_i` with spectra in `I`,
+`∑ i, T i (cfc f (A i)) ≤ cfc f (∑ i, T i (A i))`.
+
+**Corrected (false-source, interval unbounded above):** Wolf states this for every interval
+`I ∋ 0`. It fails on `(-∞, 0]` and on every `[0, a]` with `a > 0`; see
+`docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex`. -/
+theorem IsOperatorMonotoneOn.jensen_sum_subunital_of_isUpperSet {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : IsOperatorMonotoneOn I f) (hI : IsUpperSet I) (h0 : (0 : ℝ) ∈ I) (hf0 : 0 ≤ f 0)
+    {ι m n : Type*} [Fintype ι] [Fintype m] [DecidableEq m]
+    [Fintype n] [DecidableEq n] {T : ι → Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
+    (hT : ∀ i, IsPositiveMap (T i)) (hSub : ∑ i, T i 1 ≤ 1)
+    {A : ι → Matrix m m ℂ} (hA : ∀ i, (A i).IsHermitian) (hspA : ∀ i, spectrum ℝ (A i) ⊆ I) :
+    ∑ i, T i (cfc f (A i)) ≤ cfc f (∑ i, T i (A i)) := by
+  have h := (hf.isOperatorConvexOn_neg_of_isUpperSet hI).jensen_sum_subunital h0
+    (neg_nonpos.mpr hf0) hT hSub hA hspA
+  simpa [cfc_neg, Finset.sum_neg_distrib] using h
 
 end OperatorConcavity
 

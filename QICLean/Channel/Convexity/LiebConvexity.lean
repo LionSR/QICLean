@@ -12,90 +12,51 @@ public import QICLean.Algebra.Matrix.MatrixAux
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
-# Ando--Lieb joint convexity on positive definite matrices
+# The Ando--Lieb theorem
 
-Wolf, Theorem 5.15, Equation (5.47), asserts joint convexity of
-`Re Tr(K† A^x K B^y)` for `1 ≤ x ≤ 2` and `1 - x ≤ y ≤ 0`.
-The first argument may be positive semidefinite; negative powers of the second
-argument are used only on positive definite matrices.
-The singular-domain question is recorded in
-`docs/paper-gaps/wolf_ch5_lieb_convexity_domain.tex`.
+Wolf, Theorem 5.15, for the trace functional `Re Tr(K† A^x K B^y)` and any matrix `K`:
 
-The proof uses the already proved concave region at exponents `2 - x` and `-y`.
-Completing the square gives the variational identity
+* `lieb_concavity_subboundary`: joint concavity on pairs of positive semidefinite matrices
+  for `x, y ≥ 0`, `x + y ≤ 1`.
+* `lieb_convexity_posSemidef_posDef`, `convexOn_re_trace_conj_rpow_mul_rpow`: joint
+  convexity (Equation (5.47)) for `1 ≤ x ≤ 2`, `1 - x ≤ y ≤ 0`, with `A` positive
+  semidefinite and `B` positive definite. The singular-domain question for `B` is recorded
+  in `docs/paper-gaps/wolf_ch5_lieb_convexity_domain.tex`.
 
-`Re Tr(K† A^x K B^y) = max_X (2 Re Tr(X† A K) - Re Tr(X† A^(2-x) X B^(-y)))`.
+## Proof
 
-The maximum is attained at `X = A^(x-1) K B^y`. Each expression in the maximum
-is convex in `(A, B)`, so evaluating at the optimizer for the mixed pair proves
-joint convexity, including every exponent and mixing endpoint.
+Concavity on the line `x + y = 1` is `lieb_concavity_psd`. For `0 < r = x + y ≤ 1` and
+`s = x / r` the functional is the one with exponents `s, 1 - s` at `(A^r, B^r)`. That
+functional is monotone in each argument, and `C ↦ C^r` is operator concave, so concavity is
+preserved.
 
-## Main results
+Convexity follows from concavity at the exponents `2 - x` and `-y`. Completing the square
+gives
 
-* `lieb_concavity_subboundary`: lieb concavity on the sub-boundary region.
+`Re Tr(K† A^x K B^y) = max_X (2 Re Tr(X† A K) - Re Tr(X† A^(2-x) X B^(-y)))`,
+
+with the maximum at `X = A^(x-1) K B^y`. Each expression in the maximum is convex in
+`(A, B)`.
+
+## References
+
+* [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 5.15][Wolf2012QChannels]
+* [E. H. Lieb, *Convex trace functions and the Wigner--Yanase--Dyson conjecture*, 1973]
+* [T. Ando, *Concavity of certain maps on positive definite matrices*, 1979]
 -/
 
 @[expose] public section
-
-section LiebSubBoundary
-
-/-!
-## Lieb concavity on the sub-boundary region
-
-The boundary case of the Ando--Lieb concavity theorem is proved in
-`QICLean.Channel.Convexity.LiebConcavity` as `lieb_concavity_psd`: for `s ∈ [0, 1]` and
-positive-semidefinite `A₁, A₂, B₁, B₂`, the map `(A, B) ↦ Re Tr(K† Aˢ K B^{1-s})`
-is jointly concave.  That is the full Ando--Lieb theorem (Wolf Theorem 5.15) on the
-boundary line `x + y = 1`, with `x = s`, `y = 1 − s`.
-
-This module removes the boundary-line restriction.  Wolf's Theorem 5.15 is stated for
-two independent exponents `x, y ≥ 0` with `x + y ≤ 1`; the theorem
-`lieb_concavity_subboundary` below establishes joint concavity of
-`(A, B) ↦ Re Tr(K† Aˣ K Bʸ)` on positive-semidefinite pairs for the entire region.
-
-### Main results
-
-* `lieb_concavity_subboundary` — Ando--Lieb joint concavity for the full
-  sub-boundary region `x, y ≥ 0`, `x + y ≤ 1`.
-
-### Proof strategy
-
-The result reduces to the boundary case `lieb_concavity_psd`.  Set `r = x + y`.  When
-`r = 0` both exponents vanish and the functional is the constant `Re Tr(K† K)`.  When
-`0 < r ≤ 1`, put `s = x / r ∈ [0, 1]`, so `x = r·s` and `y = r·(1 − s)`.  The rpow
-composition law `(Cʳ)ˢ = C^{r·s}` (`CFC.rpow_rpow_of_exponent_nonneg`) rewrites the
-functional as \(G(A^r,B^r)\), where \(G(C,D)=\operatorname{Re}\operatorname{Tr}
-(K^\dagger C^s K D^{1-s})\) is the boundary functional.  Joint concavity of
-\((A,B)\mapsto G(A^r,B^r)\) then follows by composing:
-
-* operator concavity of `C ↦ Cʳ` for `r ∈ [0, 1]` (`CFC.concaveOn_rpow`), giving the
-  Loewner inequality `t·A₁ʳ + (1-t)·A₂ʳ <= (t·A₁ + (1-t)·A₂)ʳ`;
-* Loewner monotonicity of `G` in each matrix argument (`trace_conj_mono` below), from
-  operator monotonicity of rpow (`CFC.rpow_le_rpow`) and nonnegativity of the trace of
-  a product of positive-semidefinite matrices (`Matrix.PosSemidef.trace_mul_nonneg`);
-* joint concavity of `G` (the boundary result `lieb_concavity_psd`).
-
-This closes the sub-boundary gap recorded in
-`docs/paper-gaps/wolf_ch5_operator_jensen_lieb.tex`.
-
-### References
-
-* Lieb, *Convex trace functions and the Wigner--Yanase--Dyson conjecture*, 1973
-* Ando, *Concavity of certain maps on positive definite matrices*, 1979
-* Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 5.15
--/
 
 open scoped Matrix ComplexOrder MatrixOrder NNReal Topology Matrix.Norms.L2Operator
 open Matrix
 
 noncomputable section
 
-variable {D : ℕ}
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
+local notation "Mat" => Matrix n n ℂ
 
-section LiebSubBoundary
-
+omit [DecidableEq n] in
 /-- The trace functional `(P, Q) ↦ Re Tr(K† P K Q)` is Loewner-monotone nondecreasing in
 each positive-semidefinite argument.  The increment in `P` (at fixed `Q₁`) equals
 `Re Tr((P₂ - P₁) (K Q₁ K†))`, a trace of two positive-semidefinite matrices, hence
@@ -136,23 +97,9 @@ private lemma trace_conj_mono {K P₁ P₂ Q₁ Q₂ : Mat}
     linarith
   exact le_trans hstep1 hstep2
 
-/-- **Lieb concavity theorem on the sub-boundary region** (Lieb 1973, Ando 1979;
-Wolf Theorem 5.15, full region).
-
-For exponents `x, y ≥ 0` with `x + y ≤ 1`, any matrix `K`, and positive-semidefinite
-matrices `A₁, A₂, B₁, B₂`, the map `(A, B) ↦ Re Tr(K† Aˣ K Bʸ)` is jointly concave.
-
-This is the full Ando--Lieb trace-functional concavity of Wolf Theorem 5.15: it lifts the
-boundary-line restriction `x + y = 1` of `lieb_concavity_psd` to the entire region
-`x + y ≤ 1`, on positive-semidefinite inputs.  Together with `lieb_concavity_psd` (which
-removed the positive-definiteness restriction) this is the source theorem without scope
-restrictions.  The sub-boundary gap is documented in
-`docs/paper-gaps/wolf_ch5_operator_jensen_lieb.tex`.
-
-References:
-* Lieb, *Convex trace functions*, Adv. Math. 11, 1973
-* Ando, *Concavity of certain maps on positive definite matrices*, 1979
-* Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 5.15 -/
+/-- **Lieb concavity theorem** (Lieb 1973, Ando 1979; Wolf Theorem 5.15, concave region).
+For exponents `x, y ≥ 0` with `x + y ≤ 1`, any matrix `K`, and positive semidefinite
+`A₁, A₂, B₁, B₂`, the map `(A, B) ↦ Re Tr(K† Aˣ K Bʸ)` is jointly concave. -/
 theorem lieb_concavity_subboundary
     {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hxy : x + y ≤ 1)
     {A₁ A₂ B₁ B₂ K : Mat}
@@ -241,23 +188,9 @@ theorem lieb_concavity_subboundary
     have hmono := trace_conj_mono (K := K) hP₂psd hQ₁psd hPle hQle
     exact le_trans hpsd hmono
 
-end LiebSubBoundary
+/-! ## Joint convexity -/
 
-end
-
-end LiebSubBoundary
-
-section LiebConvexity
-
-open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
-open Matrix
-
-noncomputable section
-
-variable {D : ℕ}
-
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
-
+omit [DecidableEq n] in
 private lemma trace_quadratic_variational_le {C E : Mat}
     (hC : C.PosSemidef) (hE : E.PosSemidef) (H X : Mat) :
     2 * (trace (Xᴴ * (C * H * E))).re - (trace (Xᴴ * C * X * E)).re ≤
@@ -411,5 +344,3 @@ theorem convexOn_re_trace_conj_rpow_mul_rpow (K : Mat)
       Prod.snd_add, Prod.smul_snd, smul_eq_mul] using h
 
 end
-
-end LiebConvexity

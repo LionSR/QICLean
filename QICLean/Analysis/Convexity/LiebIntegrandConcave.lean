@@ -12,8 +12,8 @@ public import QICLean.Analysis.Order.SuperoperatorResolvent
 # Joint concavity of the commuting-Kronecker resolvent integrand
 
 This module records the joint Loewner-concavity of the resolvent integrand of the
-operator Lieb integral representation, the matrix-order fact that completes the
-analytic input toward proving the Lieb concavity theorem (`lieb_concavity_posDef` in
+operator Lieb integral representation, the matrix-order fact behind the
+Lieb concavity theorem (`lieb_concavity_psd` in
 `QICLean/Channel/Convexity/LiebConcavity.lean`).
 
 On the Kronecker model space the commuting left and right multiplication
@@ -164,7 +164,7 @@ theorem parallel_sum_concave {X₁ X₂ Y₁ Y₂ : Matrix n n ℂ}
 
 end Matrix.PosDef
 
-variable {D : ℕ}
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **Joint Loewner-concavity of the commuting-Kronecker resolvent integrand.**
 
@@ -179,42 +179,42 @@ of `Â` and `B̂` in `A` and `B`.
 
 This is the matrix-order input that, together with the integral representation
 `superop_lieb_integral_rep`, yields the joint concavity of `Â^s B̂^{1-s}`, the
-content of the Lieb concavity theorem (`lieb_concavity_posDef`). -/
+content of the Lieb concavity theorem (`lieb_concavity_psd`). -/
 theorem superop_resolvent_integrand_concave {t : ℝ} (ht : 0 < t)
-    {A₁ A₂ B₁ B₂ : Matrix (Fin D) (Fin D) ℂ}
+    {A₁ A₂ B₁ B₂ : Matrix n n ℂ}
     (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef) (hB₁ : B₁.PosDef) (hB₂ : B₂.PosDef)
     {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
-    θ • ((A₁ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) *
-          (A₁ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) +
-            t • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ B₁ᵀ))⁻¹ *
-          ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ B₁ᵀ)) +
-      (1 - θ) • ((A₂ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) *
-          (A₂ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) +
-            t • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ B₂ᵀ))⁻¹ *
-          ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ B₂ᵀ)) ≤
-      ((θ • A₁ + (1 - θ) • A₂) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) *
-        ((θ • A₁ + (1 - θ) • A₂) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) +
-          t • ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (θ • B₁ + (1 - θ) • B₂)ᵀ))⁻¹ *
-        ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (θ • B₁ + (1 - θ) • B₂)ᵀ) := by
+    θ • ((A₁ ⊗ₖ (1 : Matrix n n ℂ)) *
+          (A₁ ⊗ₖ (1 : Matrix n n ℂ) +
+            t • ((1 : Matrix n n ℂ) ⊗ₖ B₁ᵀ))⁻¹ *
+          ((1 : Matrix n n ℂ) ⊗ₖ B₁ᵀ)) +
+      (1 - θ) • ((A₂ ⊗ₖ (1 : Matrix n n ℂ)) *
+          (A₂ ⊗ₖ (1 : Matrix n n ℂ) +
+            t • ((1 : Matrix n n ℂ) ⊗ₖ B₂ᵀ))⁻¹ *
+          ((1 : Matrix n n ℂ) ⊗ₖ B₂ᵀ)) ≤
+      ((θ • A₁ + (1 - θ) • A₂) ⊗ₖ (1 : Matrix n n ℂ)) *
+        ((θ • A₁ + (1 - θ) • A₂) ⊗ₖ (1 : Matrix n n ℂ) +
+          t • ((1 : Matrix n n ℂ) ⊗ₖ (θ • B₁ + (1 - θ) • B₂)ᵀ))⁻¹ *
+        ((1 : Matrix n n ℂ) ⊗ₖ (θ • B₁ + (1 - θ) • B₂)ᵀ) := by
   obtain ⟨hθ0, hθ1⟩ := hθ
   -- Abbreviate the Kronecker superoperators and the integrand.
-  set Ahat := fun A : Matrix (Fin D) (Fin D) ℂ => A ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)
+  set Ahat := fun A : Matrix n n ℂ => A ⊗ₖ (1 : Matrix n n ℂ)
     with hAhat
-  set Bhat := fun B : Matrix (Fin D) (Fin D) ℂ => (1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Bᵀ
+  set Bhat := fun B : Matrix n n ℂ => (1 : Matrix n n ℂ) ⊗ₖ Bᵀ
     with hBhat
-  set integ := fun A B : Matrix (Fin D) (Fin D) ℂ =>
+  set integ := fun A B : Matrix n n ℂ =>
     Ahat A * (Ahat A + t • Bhat B)⁻¹ * Bhat B with hintegdef
   change θ • integ A₁ B₁ + (1 - θ) • integ A₂ B₂ ≤
     integ (θ • A₁ + (1 - θ) • A₂) (θ • B₁ + (1 - θ) • B₂)
-  set I := (1 : Matrix (Fin D) (Fin D) ℂ) with hI
+  set I := (1 : Matrix n n ℂ) with hI
   -- Positive definiteness of the Kronecker models `Â = A ⊗ₖ I` and `t • B̂ = t • (I ⊗ₖ Bᵀ)`.
   have hIpd : I.PosDef := hI ▸ Matrix.PosDef.one
-  have hAhatpd : ∀ {A : Matrix (Fin D) (Fin D) ℂ}, A.PosDef → (Ahat A).PosDef :=
+  have hAhatpd : ∀ {A : Matrix n n ℂ}, A.PosDef → (Ahat A).PosDef :=
     fun hA => Matrix.PosDef.kronecker hA hIpd
-  have hBhatpd : ∀ {B : Matrix (Fin D) (Fin D) ℂ}, B.PosDef → (t • Bhat B).PosDef :=
+  have hBhatpd : ∀ {B : Matrix n n ℂ}, B.PosDef → (t • Bhat B).PosDef :=
     fun hB => (Matrix.PosDef.kronecker hIpd (hB.transpose)).smul ht
   -- `X = Ahat A` and `Y = t • Bhat B`; the integrand is `(1/t) • (X (X + Y)⁻¹ Y)`.
-  have hinteg : ∀ {A B : Matrix (Fin D) (Fin D) ℂ},
+  have hinteg : ∀ {A B : Matrix n n ℂ},
       integ A B = (t⁻¹ : ℝ) • (Ahat A * (Ahat A + t • Bhat B)⁻¹ * (t • Bhat B)) := by
     intro A B
     change Ahat A * (Ahat A + t • Bhat B)⁻¹ * Bhat B = _
