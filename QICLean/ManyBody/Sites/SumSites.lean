@@ -62,6 +62,11 @@ theorem inrOp_apply (M : Matrix (Config fun b ↦ Z (.inr b)) (Config fun b ↦ 
       M (fun b ↦ σ (.inr b)) (fun b ↦ τ (.inr b)) else 0 := by
   simp [inrOp, Matrix.one_apply]
 
+theorem inlOp_mul [∀ v, Fintype (Z v)] [DecidableEq A] [DecidableEq B]
+    (M N : Matrix (Config fun a ↦ Z (.inl a)) (Config fun a ↦ Z (.inl a)) ℂ) :
+    inlOp (M * N) = inlOp M * inlOp N := by
+  rw [inlOp, inlOp, inlOp, submatrix_mul_equiv, ← mul_kronecker_mul, Matrix.one_mul]
+
 /-- `M ⊗ 1 + 1 ⊗ N` in the coordinates of the two systems. -/
 theorem inlOp_add_inrOp
     (M : Matrix (Config fun a ↦ Z (.inl a)) (Config fun a ↦ Z (.inl a)) ℂ)

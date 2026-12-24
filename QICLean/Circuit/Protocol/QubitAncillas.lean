@@ -119,6 +119,10 @@ theorem withIdentity_apply (M : Matrix (Config X) (Config X) ℂ)
   · rw [ite_eq_left h]; exact ite_eq_left h
   · rw [ite_eq_right h]; exact ite_eq_right h
 
+theorem withIdentity_mul (M N : Matrix (Config X) (Config X) ℂ) :
+    withIdentity A (M * N) = withIdentity A M * withIdentity A N :=
+  inlOp_mul (Z := WithQubits X A) M N
+
 /-- An operator of the system acts on `x ⊗ |0 ⋯ 0⟩` through `x`. -/
 theorem withIdentity_addZeros (M : Matrix (Config X) (Config X) ℂ)
     (x : EuclideanSpace ℂ (Config X)) :

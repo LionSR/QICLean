@@ -447,10 +447,12 @@ public import QICLean.Analysis.Projection.Geometry
 public import QICLean.Analysis.Projection.HermitianFactorRepair
 public import QICLean.Analysis.Projection.InjectiveRangeProjector
 public import QICLean.Analysis.Projection.IsometricProjectorTransport
+public import QICLean.Analysis.Projection.LayeredWord
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.Analysis.Projection.MeanErgodic
 public import QICLean.Analysis.Projection.OverlapMatrix
 public import QICLean.Analysis.Projection.PhaseError
+public import QICLean.Analysis.Projection.PhaseReflection
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Analysis.Projection.PositiveContractionDetectability
 public import QICLean.Analysis.Projection.ProductOverlapReplacement
@@ -1253,7 +1255,9 @@ public import QICLean.Circuit.Party.Syntax.UsesOnly
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.ProductFormula
 public import QICLean.Circuit.Protocol.ContractionWordDilation
+public import QICLean.Circuit.Protocol.FlaggedReflection
 public import QICLean.Circuit.Protocol.GHZ
+public import QICLean.Circuit.Protocol.GroundStateReflection
 public import QICLean.Circuit.Protocol.PolylogEvolution
 public import QICLean.Circuit.Protocol.PowerSeriesWord
 public import QICLean.Circuit.Protocol.ProductFormulaEvolution
