@@ -1670,6 +1670,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Commuting
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingStabilizer
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
