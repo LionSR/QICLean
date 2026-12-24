@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.ManyBody.Sites.CutMatrix
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Overlap with a vector of small cut rank

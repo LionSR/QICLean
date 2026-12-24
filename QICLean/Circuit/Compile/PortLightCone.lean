@@ -13,6 +13,7 @@ public import QICLean.Circuit.Geometry.Port
 public import QICLean.ManyBody.Sites.Block
 public import QICLean.ManyBody.Sites.CutMatrix
 public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Cut Schmidt-rank light cones on port geometries

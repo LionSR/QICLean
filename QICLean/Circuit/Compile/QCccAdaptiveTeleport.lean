@@ -7,9 +7,9 @@ module
 
 public import QICLean.Circuit.Compile.QCccAdaptiveNormalForm
 public import QICLean.Circuit.Core.Qudit
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Channel.Dilation.Stinespring
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
 # Local Bell teleportation and site-concentrated wire encodings on `portRing`

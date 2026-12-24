@@ -7,11 +7,11 @@ module
 
 public import QICLean.Circuit.Compile.PortAdaptive
 public import QICLean.Circuit.Compile.QCccPort
-public import QICLean.Circuit.Model.QCccOneRound
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 public import QICLean.Circuit.Model.QCcc
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Circuit.Model.Channel
+import QICLean.Circuit.Model.QCccOneRound
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
 # Fixed-order bounded adaptive protocols and converse `QCcc` embedding

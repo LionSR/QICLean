@@ -6,12 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 public import QICLean.ManyBody.Entropy.RegionEntropy
 public import QICLean.Entropy.Typical.PureCompression
 public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # The vector `pre_k` and its auxiliary labels

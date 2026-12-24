@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.ManyBody.Sites.Block
 public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.Channel.Schmidt.Rank
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The coefficient matrix of a vector across a cut

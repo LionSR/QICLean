@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.IndependentSums
 public import Mathlib.Algebra.Order.Floor.Semifield
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Circuit.Model.BipartiteCircuit
@@ -13,6 +12,7 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Circuit.Model.BellHashing
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Circuit.Model.LOCCRecurrence
+import QICLean.Analysis.Real.IndependentSums
 
 /-!
 # Positive-rate finite-round LOCC hashing distillation (BDSW 1996)

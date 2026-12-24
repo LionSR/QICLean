@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
 public import QICLean.Circuit.Party.Source.PreparedGate
+import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
 
 /-!
 # The weighted sum of a partial expansion

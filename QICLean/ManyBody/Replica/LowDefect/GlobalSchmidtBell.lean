@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
 public import QICLean.Representation.Bell.ReplicaPrevector
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
 public import QICLean.Analysis.OperatorMean.FiniteTree
@@ -22,6 +21,7 @@ import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
 import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
 
 /-!
 # The rough lower comparison for one selected Schmidt--Bell sequence

@@ -14,6 +14,7 @@ import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Channel.Dilation.Stinespring
 import QICLean.Circuit.Model.FlagSelectionCircuit
 import QICLean.Circuit.Model.HashingDistillation
+import QICLean.Analysis.Real.IndependentSums
 
 /-!
 # Flag-01 distillation rate transfer

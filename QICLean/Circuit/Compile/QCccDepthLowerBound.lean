@@ -6,16 +6,16 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Circuit.Compile.PortDepthLowerBound
 public import QICLean.Circuit.Compile.PortLightCone
-public import QICLean.Circuit.Compile.QCccPort
 public import QICLean.Circuit.Model.QCcc
-public import QICLean.ManyBody.Sites.CutOverlap
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Analysis.Real.LogPowerAbsorption
+import QICLean.Circuit.Compile.QCccPort
+import QICLean.ManyBody.Sites.CutOverlap
 
 /-!
 # Multi-block `QCcc` entanglement-capacity depth lower bounds and asymptotic separation
