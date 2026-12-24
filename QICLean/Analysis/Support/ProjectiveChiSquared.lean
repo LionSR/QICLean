@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Support.ProjectiveUpperScale
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The half-parameter quantum chi-squared divergence

@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Positive disjoint replica metric products for arbitrary local spaces

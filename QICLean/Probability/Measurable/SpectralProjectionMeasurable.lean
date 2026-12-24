@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-public import QICLean.Analysis.Support.ProjectionOrder
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Support.ProjectionOrder
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 
 /-!
 # Borel spectral cutoffs of finite Hermitian matrices

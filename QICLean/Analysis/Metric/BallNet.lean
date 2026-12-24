@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.Topology.MetricSpace.CoveringNumbers
 public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Analysis.Normed.Affine.AddTorsor
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.Analysis.Normed.Affine.AddTorsor
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Nets of subsets of the unit ball by a volume argument

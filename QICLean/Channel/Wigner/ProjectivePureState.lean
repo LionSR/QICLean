@@ -6,10 +6,14 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Projectivization.Basic
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Channel.KrausMap.WolfProps
-public import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.KrausMap.WolfProps
+import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Projective rays as normalized pure-state matrices

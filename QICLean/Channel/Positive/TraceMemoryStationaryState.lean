@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.TraceMemoryMeasurability
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 
 /-!
 # Measurable stationary states from pullback memory loss

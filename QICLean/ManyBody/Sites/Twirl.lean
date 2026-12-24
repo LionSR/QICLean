@@ -6,12 +6,13 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.Tactic.NoncommRing
-public import QICLean.Analysis.Support.ProjectionOrder
 public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # Localization error of the region expectation

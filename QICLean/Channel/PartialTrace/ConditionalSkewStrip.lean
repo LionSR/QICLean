@@ -6,7 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.PartialTrace.ConditionalSkewSetup
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Analysis.Resolvent.Defect
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # The strip bound for the conditional skew function

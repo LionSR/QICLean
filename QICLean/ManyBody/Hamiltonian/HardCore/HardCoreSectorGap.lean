@@ -7,8 +7,9 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
-public import QICLean.Channel.Schmidt.TrimmingEnergy
 public import Mathlib.Analysis.Real.Sqrt
+import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A hard-core multi-particle energy estimate

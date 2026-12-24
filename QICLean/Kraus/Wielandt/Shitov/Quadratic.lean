@@ -5,9 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import QICLean.Kraus.Wielandt.Shitov.BasicPeriod
-public import QICLean.Kraus.Wielandt.Shitov.HeadQuotients
+public import Mathlib.Data.Matrix.Basic
+import QICLean.Kraus.Wielandt.Shitov.HeadQuotients
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.LocalRing.Basic
+import QICLean.Kraus.Wielandt.Shitov.BasicLanguage
+import QICLean.Kraus.Wielandt.Shitov.OrbitQuotient
+import QICLean.Kraus.Wielandt.Shitov.PrefixSpans
+import Mathlib.GroupTheory.GroupAction.Ring
 
 /-!
 # Shitov's quadratic bound for exact word spans

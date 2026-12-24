@@ -6,14 +6,16 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
-public import QICLean.Entropy.VonNeumann.SpectralTail
 public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.ManyBody.Entropy.Cut.RegionRank
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 public import QICLean.ManyBody.Sites.CutMatrix
-public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.Spectral.Eigenvalue.TailTraceNorm
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-!
 # Regional entropy from viable subspaces

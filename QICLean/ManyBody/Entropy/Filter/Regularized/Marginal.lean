@@ -8,8 +8,10 @@ module
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
 public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
-public import QICLean.ManyBody.Entropy.Filter.Stationarity
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.ManyBody.Entropy.Filter.Stationarity
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-!
 # Canonical marginals of regularized patch outputs

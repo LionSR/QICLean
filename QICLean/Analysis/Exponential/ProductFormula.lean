@@ -5,12 +5,20 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Init.EmptyIndex
 public import QICLean.Analysis.Exponential.ExponentialSeries
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Tactic.Linter.Style
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Product formulas in a Banach algebra

@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Trace distance of two isometric channel outputs

@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Eigenspaces and kernels under reindexing

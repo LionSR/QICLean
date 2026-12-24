@@ -7,26 +7,31 @@ module
 
 public import QICLean.Circuit.Party.Sheet.Placement
 public import QICLean.Circuit.Party.Syntax.Word
-public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Births and deaths of a sheet between two parties
 
 Lemma 6.5 of the polynomial-PEPS manuscript asserts that a homogeneous birth is a bounded change
-involving only `P∘` and `Q∘`. Let `T` be owned by `P∘`, `E` the sites not owned by `P∘` and
-`U = Λ ∖ (T ∪ E)`, and let splitting data `σ` give an isometry `V` from `U` to `B_T B_E` and a
-unit vector `s` on `T B_T`. The birth supplies the normalized pair state `s` on a fresh copy of
-`T` held by `Q∘` and a fresh `B_T` held by `P∘`, and then applies at `P∘` the contraction
-`Vᴴ (1_{B_T} ⊗ K)` with `K = ⟨s| (1_T ⊗ V)` from `B_T`, `T` and `U` to `U`; the copy of `T` held
-by `P∘` before the birth leaves `P∘`. The manuscript applies the contraction `⟨s| (1_T ⊗ V)`
-before the pair source; it acts on other factors than the source, so here it is applied with
-`Vᴴ` after it. The operator of the word, read in the canonical coordinates of the two sheets, is
-the canonical map `𝐁 = 1_E ⊗ Kᴴ K` of the splitting data (`Sheet.op_birthWord`).
+involving only `P∘` and `Q∘`. Let `T` be owned by `P∘`, `E` disjoint from `T` (the environment),
+and let `P∘` own every site of `U = Λ ∖ (T ∪ E)`; `E` may contain further sites of `P∘`. Let
+splitting data `σ` give an isometry `V` from `U` to `B_T B_E` and a unit vector `s` on `T B_T`.
+The birth supplies the normalized pair state `s` on a fresh copy of `T` held by `Q∘` and a fresh
+`B_T` held by `P∘`, and then applies at `P∘` the contraction `Vᴴ (1_{B_T} ⊗ K)` with
+`K = ⟨s| (1_T ⊗ V)` from `B_T`, `T` and `U` to `U`, the identity on the sites of `E` that `P∘`
+owns; the copy of `T` held by `P∘` before the birth leaves `P∘`. The manuscript applies the
+contraction `⟨s| (1_T ⊗ V)` before the pair source; it acts on other factors than the source, so
+here it is applied with `Vᴴ` after it. The operator of the word, read in the canonical
+coordinates of the two sheets, is the canonical map `𝐁 = 1_E ⊗ Kᴴ K` of the splitting data
+(`Sheet.op_birthWord`).
 
-The death runs the other way: at `Q∘` the copy of `T` leaves its sites, at `P∘` the contraction
-`(1_{B_T} ⊗ Kᴴ) V` is applied, and the normalized pair effect `⟨s|` on the copy of `T` and on
-`B_T` ends it; its operator is again `𝐁` (`Sheet.op_deathChain`). The case `Q∘ = P∘` is in
-`Sheet/PrivateBirthDeath`.
+The death is the adjoint of the birth: the adjoint local operations, then the normalized pair
+effect `⟨s|` in place of the pair source. Since `𝐁` is Hermitian its operator is again `𝐁`
+(`Sheet.op_deathChain`). The case `Q∘ = P∘` is in `Sheet/PrivateBirthDeath`.
 
 ## Main definitions
 
@@ -60,7 +65,7 @@ namespace QuantumCircuit.Party
 
 namespace Sheet
 
-variable {ι P : Type} [Fintype ι] [DecidableEq ι] [Fintype P] [DecidableEq P] {q : ℕ}
+variable {ι P : Type} [Fintype ι] [DecidableEq ι] [DecidableEq P] {q : ℕ}
 
 /-! ### The kernel of a birth -/
 
@@ -108,9 +113,8 @@ end Kernel
 
 section Birth
 
-variable {S : Sheet ι P} {T : Finset ι} {P₀ Q : P}
+variable {S : Sheet ι P} {T E : Finset ι} {P₀ Q : P}
 
-omit [Fintype P] in
 /-- In a birth, a party other than `P∘` and `Q∘` has after the birth the basis it has in the
 system with a fresh pair of factors added at `Q∘` and `P∘`. -/
 theorem birth_system_eq (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀) {r : P}
@@ -121,142 +125,74 @@ theorem birth_system_eq (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
   (system_eq_of_owner_iff S (S.changeOwner_owner_eq_iff_of_ne hTP hrQ hrP)).trans
     (addPair_of_ne hQP _ _ hrQ hrP).symm
 
+local notation "A" => RegionConfig (fun _ : ι ↦ Fin q) T
+set_option quotPrecheck false in
+local notation "U" => ComplConfig (fun _ : ι ↦ Fin q) (T ∪ E)
+local notation "VEnv" => ({x // x ∈ E ∧ S.owner x = P₀} → Fin q)
+local notation "S'" => S.changeOwner T Q
+
+variable (hTE : Disjoint T E) (hTP : ∀ x ∈ T, S.owner x = P₀)
+  (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) (hQP : Q ≠ P₀)
+
+local notation "Z" => addPair (S.system q) hQP A A
+
+/-- The basis of `P∘` with a fresh pair, read on the environment, the two copies of the born
+region and the rest. -/
+def birthInputEquiv :
+    Z P₀ ≃ VEnv × (A × (A × U)) :=
+  (addPairRight hQP A A).trans
+    ((Equiv.refl A).prodCongr (birthEquivP hTE hTP hU)) |>.trans
+    ((Equiv.prodAssoc A VEnv (A × U)).symm.trans (teuShuffle A VEnv (A × U)))
+
 /-- **The local operations of a birth after the pair source**: at `Q∘` the new copy of `T`
-joins its sites, at `P∘` the contraction `Vᴴ (1_{B_T} ⊗ K)`, and the identity elsewhere. -/
-noncomputable def birthFamily (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) (s : P) :
-    Matrix ((S.changeOwner T Q).system q s)
-      (addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T) s) ℂ :=
-  if hs : s = Q then cast (congrArg (fun r ↦ Matrix ((S.changeOwner T Q).system q r)
-      (addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T) r) ℂ) hs.symm) ((birthEquivQ hTP hQP).trans
-    (addPairLeft hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-      (RegionConfig (fun _ : ι ↦ Fin q) T)).symm).toPEquiv.toMatrix
-  else if hs' : s = P₀ then cast (congrArg (fun r ↦ Matrix ((S.changeOwner T Q).system q r)
-      (addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T) r) ℂ) hs'.symm)
-    (reindex (birthEquivP' hQP).symm ((addPairRight hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T)).trans
-          ((Equiv.refl _).prodCongr (birthEquivP hTP))).symm (birthPartyMatrix σ.V σ.s))
-  else (Equiv.cast (birth_system_eq hTP hQP hs hs')).toPEquiv.toMatrix
+joins its sites; at `P∘` the contraction `Vᴴ (1_{B_T} ⊗ K)`, with the sites of `E` that `P∘` owns
+left untouched; the identity elsewhere. -/
+noncomputable def birthFamily
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) (r : P) :
+    Matrix ((S').system q r) (Z r) ℂ :=
+  if hrQ : r = Q then
+    cast (congrArg (fun s ↦ Matrix ((S').system q s) (Z s) ℂ) hrQ.symm)
+      ((birthEquivQ hTP hQP).trans (addPairLeft hQP A A).symm).toPEquiv.toMatrix
+  else if hrP : r = P₀ then
+    cast (congrArg (fun s ↦ Matrix ((S').system q s) (Z s) ℂ) hrP.symm)
+      (reindex (birthEquivP' hTE hQP hU).symm
+        (birthInputEquiv hTE hTP hU hQP).symm
+        ((1 : Matrix VEnv VEnv ℂ) ⊗ₖ birthPartyMatrix σ.V σ.s))
+  else (Equiv.cast (birth_system_eq hTP hQP hrQ hrP)).toPEquiv.toMatrix
 
 /-- **The birth as a word** (Lemma 6.5, `Q∘ ≠ P∘`): the normalized pair source `s` on a fresh
 copy of `T` at `Q∘` and a fresh `B_T` at `P∘`, then the local operations `birthFamily`.
 Source: proof of Lemma 6.5, `05-frames.tex`, lines 414–420. -/
-noncomputable def birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    Word (S.system q) ((S.changeOwner T Q).system q) :=
-  PartyCircuit.comp (Word.sourceAt hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-      (RegionConfig (fun _ : ι ↦ Fin q) T) (WithLp.toLp 2 σ.s) (S.system q))
-    (PartyCircuit.localOps (birthFamily hTP hQP σ))
+noncomputable def birthWord
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    Word (S.system q) ((S').system q) :=
+  (Word.sourceAt hQP A A (WithLp.toLp 2 σ.s) (S.system q)).comp
+    (PartyCircuit.localOps (birthFamily hTE hTP hU hQP σ))
 
-/-- **The birth word in canonical coordinates** is the canonical map `𝐁` of the splitting
-data. Source: `05-frames.tex`, lines 420–426. -/
-theorem op_birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (birthWord hTP hQP σ).op =
-      reindex (blockConfigEquiv (S.changeOwner T Q).owner fun _ ↦ Fin q).symm
-        (blockConfigEquiv S.owner fun _ ↦ Fin q).symm
-        (configBirthOp Finset.subset_union_left σ) := by
-  ext y x
-  rw [birthWord, Word.op_comp, show Word.op (PartyCircuit.localOps (birthFamily hTP hQP σ)) =
-      piKronecker (birthFamily hTP hQP σ) from PartyCircuit.op_localOps _ _, Word.op_sourceAt,
-    reindex_apply,
-    submatrix_apply, Equiv.symm_symm, Equiv.symm_symm, Matrix.mul_apply,
-    ← (addPairConfigEquiv hQP _ _).symm.sum_comp, Fintype.sum_prod_type]
-  simp only [prepMatrix_apply, Equiv.apply_symm_apply, mul_ite, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, piKronecker_apply]
-  rw [configBirthOp_apply_changeOwner hTP hQP σ y x]
-  set c' := blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y
-  set c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
-  set e := addPairConfigEquiv (X := S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-    (RegionConfig (fun _ : ι ↦ Fin q) T)
-  -- the factor at `Q`
-  have hQ : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      birthFamily hTP hQP σ Q (y Q) (e.symm (ab, x) Q) =
-        if birthEquivQ hTP hQP (y Q) = (ab.1, x Q) then 1 else 0 := fun ab ↦ by
-    rw [birthFamily, dite_eq_left rfl, cast_eq, addPairConfigEquiv_symm_apply_left]
-    simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
-      Equiv.trans_apply, ← Equiv.eq_symm_apply, Equiv.symm_symm,
-      Equiv.apply_symm_apply]
-  -- the factor at `P∘`
-  have hP : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      birthFamily hTP hQP σ P₀ (y P₀) (e.symm (ab, x) P₀) =
-        birthPartyMatrix σ.V σ.s (birthEquivP' hQP (y P₀)) (ab.2, birthEquivP hTP (x P₀)) :=
-    fun ab ↦ by
-    rw [birthFamily, dite_eq_right (Ne.symm hQP), dite_eq_left rfl, cast_eq,
-      addPairConfigEquiv_symm_apply_right]
-    simp
-  -- the factors elsewhere
-  have hR : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      ∀ r ∈ (Finset.univ.erase Q).erase P₀,
-        birthFamily hTP hQP σ r (y r) (e.symm (ab, x) r) =
-          if ∀ v, S.owner v = r → c' v = c v then 1 else 0 := fun ab r hr ↦ by
-    have hrP : r ≠ P₀ := (Finset.mem_erase.mp hr).1
-    have hrQ : r ≠ Q := (Finset.mem_erase.mp (Finset.mem_erase.mp hr).2).1
-    rw [birthFamily, dite_eq_right hrQ, dite_eq_right hrP,
-      addPairConfigEquiv_symm_apply_of_ne _ _ _ _ hrQ hrP]
-    simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
-      Equiv.cast_apply]
-    have e₁ := system_eq_of_owner_iff (q := q) S (S.changeOwner_owner_eq_iff_of_ne hTP hrQ hrP)
-    have key : ∀ (h₁ : (S.changeOwner T Q).system q r = addPair (S.system q) hQP
-        (RegionConfig (fun _ : ι ↦ Fin q) T) (RegionConfig (fun _ : ι ↦ Fin q) T) r)
-        (h₂ : S.system q r = addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-          (RegionConfig (fun _ : ι ↦ Fin q) T) r),
-        cast h₁ (y r) = cast h₂ (x r) ↔ cast e₁ (y r) = x r := fun h₁ h₂ ↦ by
-      rw [show cast h₁ (y r) = cast h₂ (cast e₁ (y r)) from (cast_cast e₁ h₂ (y r)).symm, cast_inj]
-    exact if_congr ((key _ _).trans (cast_changeOwner_system_iff hTP hrQ hrP y x e₁)) rfl rfl
-  -- the product over the parties
-  have hprod : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      ∏ k, birthFamily hTP hQP σ k (y k) (e.symm (ab, x) k) =
-        (if birthEquivQ hTP hQP (y Q) = (ab.1, x Q) then 1 else 0) *
-          (birthPartyMatrix σ.V σ.s (birthEquivP' hQP (y P₀)) (ab.2, birthEquivP hTP (x P₀)) *
-            if ∀ r ∈ (Finset.univ.erase Q).erase P₀, ∀ v, S.owner v = r → c' v = c v then 1
-            else 0) := fun ab ↦ by
-    rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ Q),
-      ← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hQP, Finset.mem_univ P₀⟩),
-      hQ, hP, Finset.prod_congr rfl (hR ab), Finset.prod_boole]
-    congr 2
-    split_ifs <;> rfl
-  simp only [hprod]
-  rw [Fintype.sum_prod_type, Fintype.sum_eq_single (birthEquivQ hTP hQP (y Q)).1 fun t ht ↦
-    Finset.sum_eq_zero fun b _ ↦ by rw [ite_eq_right fun h ↦ ht (congrArg Prod.fst h).symm]; ring]
-  have hc : birthEquivQ hTP hQP (y Q) = ((birthEquivQ hTP hQP (y Q)).1, x Q) ↔
-      (birthEquivQ hTP hQP (y Q)).2 = x Q := by
-    simp [Prod.ext_iff]
-  rw [← sum_birthPartyMatrix_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [if_congr hc rfl rfl, ite_and]
-  by_cases hA : (birthEquivQ hTP hQP (y Q)).2 = x Q <;>
-    by_cases hB : ∀ r ∈ (Finset.univ.erase Q).erase P₀, ∀ v, S.owner v = r → c' v = c v <;>
-    simp only [hA, hB, ↓reduceIte] <;> ring
-
-omit [Fintype P] in
 /-- The birth word is allowed: the pair source is normalized and the local operations are
 contractions. -/
-theorem isAllowed_birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (birthWord hTP hQP σ).IsAllowed := by
+theorem isAllowed_birthWord
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (birthWord hTE hTP hU hQP σ).IsAllowed := by
   refine Word.IsAllowed.comp (Word.isAllowed_sourceAt hQP _ _
     (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct σ.star_s) _) fun r ↦ ?_
   by_cases hrQ : r = Q
-  · subst hrQ
+  · subst r
     rw [birthFamily, dite_eq_left rfl, cast_eq]
     exact l2_opNorm_toMatrix_toPEquiv_le _
   by_cases hrP : r = P₀
-  · subst hrP
+  · subst r
     rw [birthFamily, dite_eq_right hrQ, dite_eq_left rfl, cast_eq]
-    exact (l2_opNorm_reindex_le _ _ _).trans
-      (norm_birthPartyMatrix_le_one σ.isIsometry σ.star_s)
+    let : DecidableEq (VEnv × (A × (A × U))) := instDecidableEqProd
+    exact (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_one_kronecker_le _).trans
+      (norm_birthPartyMatrix_le_one σ.isIsometry σ.star_s))
   rw [birthFamily, dite_eq_right hrQ, dite_eq_right hrP]
   exact l2_opNorm_toMatrix_toPEquiv_le _
 
-omit [Fintype P] in
 /-- The birth word uses only `P∘` and `Q∘`. -/
-theorem usesOnly_birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (birthWord hTP hQP σ).UsesOnly {P₀, Q} := by
+theorem usesOnly_birthWord
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (birthWord hTE hTP hU hQP σ).UsesOnly {P₀, Q} := by
   refine ⟨fun r hr ↦ ?_, fun r hr ↦ ?_⟩
   · simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
       Set.mem_singleton_iff] at hr ⊢
@@ -266,187 +202,177 @@ theorem usesOnly_birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P�
     rw [birthFamily, dite_eq_right hr.2, dite_eq_right hr.1]
     simp [PEquiv.toMatrix_apply]
 
-omit [Fintype P] in
 /-- The birth word has one pair source. -/
-theorem sourceCount_birthWord (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (birthWord hTP hQP σ).sourceCount = 1 :=
+theorem sourceCount_birthWord
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (birthWord hTE hTP hU hQP σ).sourceCount = 1 :=
   rfl
 
-/-! ### The death -/
-
-/-- **The local operations of a death before the pair effect**: at `Q∘` the copy of `T` leaves
-its sites, at `P∘` the contraction `(1_{B_T} ⊗ Kᴴ) V`, and the identity elsewhere. -/
-noncomputable def deathFamily (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) (s : P) :
-    Matrix (addPair (S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T) s) ((S.changeOwner T Q).system q s) ℂ :=
-  if hs : s = Q then cast (congrArg (fun r ↦ Matrix (addPair (S.system q) hQP
-      (RegionConfig (fun _ : ι ↦ Fin q) T) (RegionConfig (fun _ : ι ↦ Fin q) T) r)
-        ((S.changeOwner T Q).system q r) ℂ) hs.symm) ((birthEquivQ hTP hQP).trans
-    (addPairLeft hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-      (RegionConfig (fun _ : ι ↦ Fin q) T)).symm).symm.toPEquiv.toMatrix
-  else if hs' : s = P₀ then cast (congrArg (fun r ↦ Matrix (addPair (S.system q) hQP
-      (RegionConfig (fun _ : ι ↦ Fin q) T) (RegionConfig (fun _ : ι ↦ Fin q) T) r)
-        ((S.changeOwner T Q).system q r) ℂ) hs'.symm)
-    (reindex ((addPairRight hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T)).trans
-          ((Equiv.refl _).prodCongr (birthEquivP hTP))).symm (birthEquivP' hQP).symm
-      (birthPartyMatrix σ.V σ.s)ᴴ)
-  else (Equiv.cast (birth_system_eq hTP hQP hs hs').symm).toPEquiv.toMatrix
-
-/-- **The death as a circuit of local operations and one pair effect** (Lemma 6.5,
-`Q∘ ≠ P∘`): from the sheet in which `T` is owned by `Q∘` to the sheet in which it is owned by
-`P∘`, the local operations `deathFamily`, then the normalized pair effect `⟨s|` on the copy of
-`T` at `Q∘` and on `B_T` at `P∘`. The contraction `Kᴴ` acts on other factors than the pair
-effect, so it is applied before it. Source: proof of Lemma 6.5, `05-frames.tex`,
-lines 439–444. -/
-noncomputable def deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    PartyCircuit (ChainGate (P := P)) ((S.changeOwner T Q).system q) (S.system q) :=
-  PartyCircuit.comp (PartyCircuit.localOps (deathFamily hTP hQP σ))
-    (PartyCircuit.gate {Q, P₀} (PairEffectGate.ofAddPair hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T) (WithLp.toLp 2 σ.s) (S.system q)).outside
-      (.inr (PairEffectGate.ofAddPair hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-        (RegionConfig (fun _ : ι ↦ Fin q) T) (WithLp.toLp 2 σ.s) (S.system q))))
-
-/-- **The death chain in canonical coordinates** is the canonical map `𝐁` of the splitting
-data. Source: `05-frames.tex`, lines 442–443. -/
-theorem op_deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (deathChain hTP hQP σ).op chainEv =
-      reindex (blockConfigEquiv S.owner fun _ ↦ Fin q).symm
-        (blockConfigEquiv (S.changeOwner T Q).owner fun _ ↦ Fin q).symm
+/-- **The birth word in canonical coordinates** is the canonical map `𝐁` of the splitting
+data. Source: `05-frames.tex`, lines 420–426. -/
+theorem op_birthWord [Fintype P]
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (birthWord hTE hTP hU hQP σ).op =
+      reindex (blockConfigEquiv (S').owner (fun _ ↦ Fin q)).symm
+        (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
         (configBirthOp Finset.subset_union_left σ) := by
-  ext x y
-  have hce : (PairEffectGate.ofAddPair hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-      (RegionConfig (fun _ : ι ↦ Fin q) T) (WithLp.toLp 2 σ.s) (S.system q)).configEquiv =
-      addPairConfigEquiv hQP _ _ :=
-    SourceGate.configEquiv_ofAddPair hQP _ _ _ _
-  rw [deathChain, PartyCircuit.op_comp (P := P) (G := ChainGate), ChainGate.op_gate_inr,
-    PartyCircuit.op_localOps, reindex_apply, submatrix_apply, Equiv.symm_symm,
-    Equiv.symm_symm, Matrix.mul_apply,
-    ← (PairEffectGate.ofAddPair hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-      (RegionConfig (fun _ : ι ↦ Fin q) T) (WithLp.toLp 2 σ.s)
-        (S.system q)).configEquiv.symm.sum_comp,
-    Fintype.sum_prod_type]
-  simp only [submatrix_apply, id, effectMatrix_apply, Equiv.apply_symm_apply, ite_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, piKronecker_apply]
-  rw [hce]
-  rw [← (configBirthOp_isHermitian Finset.subset_union_left σ).apply,
-    configBirthOp_apply_changeOwner hTP hQP σ y x]
-  set c' := blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y
-  set c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
-  set e := addPairConfigEquiv (X := S.system q) hQP (RegionConfig (fun _ : ι ↦ Fin q) T)
-    (RegionConfig (fun _ : ι ↦ Fin q) T)
-  have hQ : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      deathFamily hTP hQP σ Q (e.symm (ab, x) Q) (y Q) =
-        if birthEquivQ hTP hQP (y Q) = (ab.1, x Q) then 1 else 0 := fun ab ↦ by
-    rw [deathFamily, dite_eq_left rfl, cast_eq, addPairConfigEquiv_symm_apply_left]
+  ext y x
+  rw [birthWord, Word.op_comp, show
+    Word.op (PartyCircuit.localOps (birthFamily hTE hTP hU hQP σ)) =
+      piKronecker (birthFamily hTE hTP hU hQP σ) from PartyCircuit.op_localOps _ _,
+    Word.op_sourceAt, reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.symm_symm,
+    Matrix.mul_apply, ← (addPairConfigEquiv hQP A A).symm.sum_comp, Fintype.sum_prod_type]
+  simp only [prepMatrix_apply, Equiv.apply_symm_apply, mul_ite, mul_zero, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true, piKronecker_apply]
+  rw [configBirthOp_apply_changeOwner hTE hTP hU hQP σ y x]
+  let c' := blockConfigEquiv (S').owner (fun _ ↦ Fin q) y
+  let c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
+  let e := addPairConfigEquiv (X := S.system q) hQP A A
+  let u' := birthEquivP' hTE hQP hU (y P₀)
+  let u := birthEquivP hTE hTP hU (x P₀)
+  let z := birthEquivQ hTP hQP (y Q)
+  let f := birthFamily hTE hTP hU hQP σ
+  have hQ (ab : A × A) :
+      f Q (y Q) (e.symm (ab, x) Q) = if z = (ab.1, x Q) then 1 else 0 := by
+    dsimp only [f, e]
+    rw [birthFamily, dite_eq_left rfl, cast_eq, addPairConfigEquiv_symm_apply_left]
     simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
-      Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
-    exact if_congr ⟨fun h ↦ h ▸ (Equiv.apply_symm_apply _ _), fun h ↦ h ▸
-      (Equiv.symm_apply_apply _ _)⟩ rfl rfl
-  have hP : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      deathFamily hTP hQP σ P₀ (e.symm (ab, x) P₀) (y P₀) =
-        star (birthPartyMatrix σ.V σ.s (birthEquivP' hQP (y P₀)) (ab.2, birthEquivP hTP (x P₀))) :=
-    fun ab ↦ by
-    rw [deathFamily, dite_eq_right (Ne.symm hQP), dite_eq_left rfl, cast_eq,
+      Equiv.trans_apply, ← Equiv.eq_symm_apply, Equiv.symm_symm, Equiv.apply_symm_apply, z]
+  have hP (ab : A × A) :
+      f P₀ (y P₀) (e.symm (ab, x) P₀) =
+        (if u'.1 = u.1 then 1 else 0) * birthPartyMatrix σ.V σ.s u'.2 (ab.2, u.2) := by
+    dsimp only [f, e]
+    rw [birthFamily, dite_eq_right (Ne.symm hQP), dite_eq_left rfl, cast_eq,
       addPairConfigEquiv_symm_apply_right]
-    simp
-  have hR : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      ∀ r ∈ (Finset.univ.erase Q).erase P₀,
-        deathFamily hTP hQP σ r (e.symm (ab, x) r) (y r) =
-          if ∀ v, S.owner v = r → c' v = c v then 1 else 0 := fun ab r hr ↦ by
+    simp [reindex_apply, submatrix_apply, kroneckerMap_apply, birthInputEquiv,
+      u, u', Matrix.one_apply, teuShuffle]
+  have hR (ab : A × A) (r : P) (hr : r ∈ (Finset.univ.erase Q).erase P₀) :
+      f r (y r) (e.symm (ab, x) r) =
+        if ∀ v, S.owner v = r → c' v = c v then 1 else 0 := by
     have hrP : r ≠ P₀ := (Finset.mem_erase.mp hr).1
     have hrQ : r ≠ Q := (Finset.mem_erase.mp (Finset.mem_erase.mp hr).2).1
-    rw [deathFamily, dite_eq_right hrQ, dite_eq_right hrP,
+    dsimp only [f, e]
+    rw [birthFamily, dite_eq_right hrQ, dite_eq_right hrP,
       addPairConfigEquiv_symm_apply_of_ne _ _ _ _ hrQ hrP]
     simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
       Equiv.cast_apply]
     have e₁ := system_eq_of_owner_iff (q := q) S (S.changeOwner_owner_eq_iff_of_ne hTP hrQ hrP)
-    refine if_congr (Iff.trans ?_ (cast_changeOwner_system_iff hTP hrQ hrP y x e₁)) rfl rfl
-    rw [cast_cast]
-    constructor
-    · intro h
-      rw [← h, cast_cast, cast_eq]
-    · intro h
-      rw [← h, cast_cast, cast_eq]
-  have hprod : ∀ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-      ∏ k, deathFamily hTP hQP σ k (e.symm (ab, x) k) (y k) =
-        (if birthEquivQ hTP hQP (y Q) = (ab.1, x Q) then 1 else 0) *
-          (star (birthPartyMatrix σ.V σ.s (birthEquivP' hQP (y P₀))
-            (ab.2, birthEquivP hTP (x P₀))) *
-            if ∀ r ∈ (Finset.univ.erase Q).erase P₀, ∀ v, S.owner v = r → c' v = c v then 1
-            else 0) := fun ab ↦ by
+    have hcast (h₁ : (S').system q r = Z r) (h₂ : S.system q r = Z r) :
+        cast h₁ (y r) = cast h₂ (x r) ↔ cast e₁ (y r) = x r := by
+      rw [show cast h₁ (y r) = cast h₂ (cast e₁ (y r)) from (cast_cast e₁ h₂ (y r)).symm,
+        cast_inj]
+    exact if_congr ((hcast _ _).trans (cast_changeOwner_system_iff hTP hrQ hrP y x e₁))
+      rfl rfl
+  let D := ∀ r ∈ (Finset.univ.erase Q).erase P₀, ∀ v, S.owner v = r → c' v = c v
+  have hprod (ab : A × A) :
+      (∏ k, f k (y k) (e.symm (ab, x) k)) =
+        (if z = (ab.1, x Q) then 1 else 0) *
+          ((if u'.1 = u.1 then 1 else 0) * birthPartyMatrix σ.V σ.s u'.2 (ab.2, u.2) *
+            (if D then 1 else 0)) := by
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ Q),
       ← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hQP, Finset.mem_univ P₀⟩),
       hQ, hP, Finset.prod_congr rfl (hR ab), Finset.prod_boole]
     congr 2
     split_ifs <;> rfl
-  change ∑ ab : RegionConfig (fun _ : ι ↦ Fin q) T × RegionConfig (fun _ : ι ↦ Fin q) T,
-    star (σ.s ab) * _ = _
-  refine (Finset.sum_congr rfl fun ab _ ↦ congrArg (star (σ.s ab) * ·) (hprod ab)).trans ?_
-  rw [Fintype.sum_prod_type, Fintype.sum_eq_single (birthEquivQ hTP hQP (y Q)).1 fun t ht ↦
+  have hδ : (∀ v ∈ E, c' v = c v) ↔ z.2 = x Q ∧ u'.1 = u.1 ∧ D :=
+    forall_mem_environment_iff hTE hTP hU hQP y x
+  change (∑ ab : A × A, (∏ k, f k (y k) (e.symm (ab, x) k)) * σ.s ab) =
+    (if ∀ v ∈ E, c' v = c v then 1 else 0) *
+      ((birthKernel σ.V σ.s)ᴴ * birthKernel σ.V σ.s) (z.1, u'.2) u.2
+  simp only [hprod]
+  rw [Fintype.sum_prod_type, Fintype.sum_eq_single z.1 fun t ht ↦
     Finset.sum_eq_zero fun b _ ↦ by rw [ite_eq_right fun h ↦ ht (congrArg Prod.fst h).symm]; ring]
-  have hc : birthEquivQ hTP hQP (y Q) = ((birthEquivQ hTP hQP (y Q)).1, x Q) ↔
-      (birthEquivQ hTP hQP (y Q)).2 = x Q := by
-    simp [Prod.ext_iff]
-  rw [star_mul', ← sum_birthPartyMatrix_mul, star_sum, Finset.mul_sum]
+  have hc : z = (z.1, x Q) ↔ z.2 = x Q := by simp [Prod.ext_iff]
+  rw [if_congr hδ rfl rfl, ← sum_birthPartyMatrix_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
-  rw [if_congr hc rfl rfl, ite_and, star_mul']
-  split_ifs <;> simp only [star_one, star_zero, mul_one, mul_zero, zero_mul, one_mul]
-  ring
+  rw [if_congr hc rfl rfl, ite_and, ite_and]
+  by_cases ha : z.2 = x Q <;> by_cases hb : u'.1 = u.1 <;> by_cases hd : D <;>
+    simp only [ha, hb, hd, ↓reduceIte] <;> ring
 
-omit [Fintype P] in
+/-! ### The death -/
+
+local notation "effect" σ =>
+  PairEffectGate.ofAddPair hQP A A (WithLp.toLp 2 (SplittingData.s σ)) (S.system q)
+
+/-- **The death as a circuit of local operations and one pair effect** (Lemma 6.5,
+`Q∘ ≠ P∘`): from the sheet in which `T` is owned by `Q∘` to the sheet in which it is owned by
+`P∘`, the adjoints of the local operations of the birth, then the normalized pair effect `⟨s|` on
+the copy of `T` at `Q∘` and on `B_T` at `P∘`. The contraction `Kᴴ` acts on other factors than the
+pair effect, so it is applied before it. Source: proof of Lemma 6.5, `05-frames.tex`,
+lines 439–444. -/
+noncomputable def deathChain
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    PartyCircuit (ChainGate (P := P)) ((S').system q) (S.system q) :=
+  PartyCircuit.comp
+    (PartyCircuit.localOps (fun r ↦ (birthFamily hTE hTP hU hQP σ r)ᴴ))
+    (PartyCircuit.gate {Q, P₀} (effect σ).outside (.inr (effect σ)))
+
+/-- **The death chain in canonical coordinates** is the canonical map `𝐁` of the splitting
+data: it is the adjoint of the birth, and `𝐁` is Hermitian. Source: `05-frames.tex`,
+lines 442–443. -/
+theorem op_deathChain [Fintype P]
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (deathChain hTE hTP hU hQP σ).op chainEv =
+      reindex (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
+        (blockConfigEquiv (S').owner (fun _ ↦ Fin q)).symm
+        (configBirthOp Finset.subset_union_left σ) := by
+  have he : (PartyCircuit.gate {Q, P₀} (effect σ).outside
+      (.inr (effect σ) : ChainGate _ _ _)).op chainEv =
+        (Word.sourceAt hQP A A (WithLp.toLp 2 σ.s) (S.system q)).opᴴ := by
+    have hconfig : (effect σ).configEquiv = addPairConfigEquiv hQP A A :=
+      SourceGate.configEquiv_ofAddPair hQP A A (WithLp.toLp 2 σ.s) (S.system q)
+    rw [ChainGate.op_gate_inr, Word.op_sourceAt, conjTranspose_prepMatrix, hconfig]
+    rfl
+  have h : (deathChain hTE hTP hU hQP σ).op chainEv =
+      (birthWord hTE hTP hU hQP σ).opᴴ := by
+    rw [deathChain, PartyCircuit.op_comp (P := P) (G := ChainGate), he,
+      PartyCircuit.op_localOps, birthWord, Word.op_comp,
+      show (Word.op (PartyCircuit.localOps (birthFamily hTE hTP hU hQP σ))) =
+        piKronecker (birthFamily hTE hTP hU hQP σ) from PartyCircuit.op_localOps _ _,
+      conjTranspose_mul, conjTranspose_piKronecker]
+  rw [h, op_birthWord, conjTranspose_reindex,
+    (configBirthOp_isHermitian Finset.subset_union_left σ).eq]
+
 /-- The death chain is allowed: the pair effect is normalized and the local operations are
 contractions. -/
-theorem isAllowed_deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (deathChain hTP hQP σ).IsAllowed chainEv ChainGate.IsAllowed := by
-  have hη : ‖(WithLp.toLp 2 σ.s : EuclideanSpace ℂ (RegionConfig (fun _ : ι ↦ Fin q) T ×
-      RegionConfig (fun _ : ι ↦ Fin q) T))‖ = 1 :=
-    EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct σ.star_s
+theorem isAllowed_deathChain
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (deathChain hTE hTP hU hQP σ).IsAllowed chainEv ChainGate.IsAllowed := by
+  have hη := EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct σ.star_s
   refine ⟨fun r ↦ ?_, (PairEffectGate.norm_ev_le _ ()).trans hη.le, hη⟩
-  by_cases hrQ : r = Q
-  · subst hrQ
-    rw [deathFamily, dite_eq_left rfl, cast_eq]
-    exact l2_opNorm_toMatrix_toPEquiv_le _
-  by_cases hrP : r = P₀
-  · subst hrP
-    rw [deathFamily, dite_eq_right hrQ, dite_eq_left rfl, cast_eq]
-    exact (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_conjTranspose _).trans_le
-      (norm_birthPartyMatrix_le_one σ.isIsometry σ.star_s))
-  rw [deathFamily, dite_eq_right hrQ, dite_eq_right hrP]
-  exact l2_opNorm_toMatrix_toPEquiv_le _
+  change ‖(birthFamily hTE hTP hU hQP σ r)ᴴ‖ ≤ 1
+  rw [l2_opNorm_conjTranspose]
+  exact (isAllowed_birthWord hTE hTP hU hQP σ).2 r
 
-omit [Fintype P] in
 /-- The death chain uses only `P∘` and `Q∘`. -/
-theorem usesOnly_deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (deathChain hTP hQP σ).UsesOnly {P₀, Q} := by
-  refine ⟨fun r hr ↦ ?_, fun r hr ↦ ?_⟩
-  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hr
-    refine ⟨(birth_system_eq hTP hQP hr.2 hr.1).symm, fun y x ↦ ?_⟩
-    rw [deathFamily, dite_eq_right hr.2, dite_eq_right hr.1]
-    simp [PEquiv.toMatrix_apply]
-  · simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hr ⊢
-    tauto
+theorem usesOnly_deathChain
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (deathChain hTE hTP hU hQP σ).UsesOnly {P₀, Q} := by
+  have h := usesOnly_birthWord hTE hTP hU hQP σ
+  refine ⟨fun r hr ↦ ?_, h.1⟩
+  obtain ⟨e, he⟩ := h.2 r hr
+  refine ⟨e.symm, fun y x ↦ ?_⟩
+  change (birthFamily hTE hTP hU hQP σ r)ᴴ y x = _
+  rw [conjTranspose_apply, he]
+  have hx : cast e x = y ↔ cast e.symm y = x := by
+    constructor
+    · intro h
+      rw [← h, cast_cast, cast_eq]
+    · intro h
+      rw [← h, cast_cast, cast_eq]
+  split_ifs <;> simp_all
 
-omit [Fintype P] in
-/-- The only gate of the death chain is a pair effect. -/
-theorem forallGate_isRight_deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (deathChain hTP hQP σ).ForallGate fun _ _ _ g ↦ Sum.isRight g :=
-  ⟨trivial, rfl⟩
-
-omit [Fintype P] in
 /-- The death chain has one gate. -/
-theorem numGates_deathChain (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (deathChain hTP hQP σ).numGates = 1 :=
+theorem numGates_deathChain
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (deathChain hTE hTP hU hQP σ).numGates = 1 :=
   rfl
+
+/-- The only gate of the death chain is a pair effect. -/
+theorem forallGate_isRight_deathChain
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    (deathChain hTE hTP hU hQP σ).ForallGate fun _ _ _ g ↦ Sum.isRight g :=
+  ⟨trivial, rfl⟩
 
 end Birth
 

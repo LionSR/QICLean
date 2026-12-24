@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-public import QICLean.Analysis.Support.MarginalSupport
-public import QICLean.Analysis.Support.Compression
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.Support.MarginalSupport
+import QICLean.Analysis.Support.Compression
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Support projectors of bipartite marginals

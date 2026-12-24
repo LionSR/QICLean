@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.IsometricCompression
-public import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.InformationTheory.KullbackLeibler.KLFun
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Analysis.Isometry.IsometricCompression
+import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Relative entropy bounded below by one effect operator

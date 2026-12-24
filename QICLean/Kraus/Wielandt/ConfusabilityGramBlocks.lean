@@ -10,6 +10,7 @@ public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Analysis.FunctionalCalculus.SimultaneousCongruence
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Block coordinates for an orthogonal pair in a matrix space of constant rank

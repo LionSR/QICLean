@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.Hom
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Operator norm of a finite dependent block diagonal

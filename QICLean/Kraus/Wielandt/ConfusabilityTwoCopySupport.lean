@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Subspace slices and two-copy output-support rank obstructions

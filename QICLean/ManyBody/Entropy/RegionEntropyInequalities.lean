@@ -5,12 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # Entropy inequalities for regions of a pure state

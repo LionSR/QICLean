@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.PortCode
-public import QICLean.Circuit.Compile.UnblockPortRouting
+public import QICLean.Circuit.Compile.UnblockPortPerm
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Circuit.Compile.UnblockPortRouting
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Single-gate and unit-block direct physical-port unblocking
@@ -463,12 +466,7 @@ theorem exists_unblock_portRing_oneBlock_gate (hq : 1 ≤ q) (b : Fin M)
     exists_unblock_single_region r (rightSite M q hq b) {b} hR
       (g.reindex (siteEquiv _ b) (siteEquiv _ b)) (hg.reindex _ _) D hD
   rw [two_mul_half_mul_pred] at hdep hgc
-  have hpe : portZeroEncode (M * q) (2 * q + 1) d =
-      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-        (encodeCircuit (Geometry.ring (M * q))
-          (portWireEmbedding (M * q) q d)).map KrausGate.ev :=
-    LinearMap.ext (portZeroEncode_eq_portWireEmbedding (M * q) q d)
-  rw [hpe] at hm
+  rw [portZeroEncode_eq_portWireEmbedding] at hm
   exact ⟨c, hub, hTP, fun hgu ↦ hU (hgu.reindex _ _), hoff, hdim, hdep, hgc, hm⟩
 
 /-- **Unitary dilation corollary for a single one-block gate on the physical-port ring**
@@ -576,12 +574,7 @@ theorem exists_unblock_portRing_twoBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b :
     rw [Nat.mul_add, two_mul_half_mul_pred]
   have hg' : 2 * (q * (q - 1) + q) = 2 * q ^ 2 := by zify [hq]; ring
   rw [hd] at hdep; rw [hg'] at hgc; rw [Circuit.map_ofLayer_single]
-  have hpe : portZeroEncode (M * q) (2 * q + 1) d =
-      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-        (encodeCircuit (Geometry.ring (M * q))
-          (portWireEmbedding (M * q) q d)).map KrausGate.ev :=
-    LinearMap.ext (portZeroEncode_eq_portWireEmbedding (M * q) q d)
-  rw [hpe] at hm
+  rw [portZeroEncode_eq_portWireEmbedding] at hm
   exact ⟨c, hub, hTP, hU, hoff, hdim, hdep, hgc, hm⟩
 
 /-- **Unitary dilation corollary for a single two-block gate on the physical-port ring**

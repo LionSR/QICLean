@@ -6,7 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.SchurWeyl.ExteriorPieri
-public import QICLean.Representation.SchurWeyl.WeylDimension
+public import QICLean.Representation.SchurWeyl.HookDimension
+import QICLean.Representation.SchurWeyl.WeylDimension
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Representation.Partition.WeylRecursion
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # The Weyl character formula for the multiplicity spaces

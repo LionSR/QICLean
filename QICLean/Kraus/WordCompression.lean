@@ -7,14 +7,15 @@ module
 
 public import Mathlib.LinearAlgebra.Projection
 public import QICLean.Kraus.Word
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Finite certificates for word compression
 
 Let `B` be a `Fin n`-indexed family of matrices on `ℂ^D`, and let `A` be the
 corresponding `Fin n`-indexed family on `ℂ^d`.
-This file proves the finite-dimensional compression principle used in
-`Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/boundary_equal_modules.tex`:
+This file proves the finite-dimensional compression principle:
 if rectangular matrices `V : ℂ^d → ℂ^D` and `W : ℂ^D → ℂ^d` satisfy
 `W V = 1` and compress every nonempty word of length at most `D - d + 1`, then
 they compress every word.  The proof uses the reachable spaces

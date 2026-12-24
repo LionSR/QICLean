@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Partition.HookRecursion
+import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # The Pieri recursion for the Weyl dimension formula

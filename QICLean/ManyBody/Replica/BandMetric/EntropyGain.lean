@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Representation.Coherent.CoherentLog
 public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
-public import QICLean.ManyBody.Replica.BandMetric.States
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.Coherent.CoherentLog
+import QICLean.ManyBody.Replica.BandMetric.States
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The entropy-gain lower bound of the transport estimate
@@ -374,6 +380,31 @@ private lemma rpow_error_le_of_one_le_le {a x ℓ C e : ℝ}
     _ ≤ |C| * a ^ (1 / 4 : ℝ) * ℓ ^ max e 0 :=
       mul_le_mul_of_nonneg_left hpow (mul_nonneg (abs_nonneg _) hA)
 
+/-- A pointwise bound `f ≤ c g + r` integrates against the Fourier weight, of total mass `1/2`,
+to `∫ w f ≤ c (∫ w g) + r / 2`. -/
+theorem integral_fourierWeight_mul_le {f g : ℝ → ℝ} {c r : ℝ}
+    (hf : MeasureTheory.Integrable fun u ↦ Matrix.Transport.fourierWeight u * f u)
+    (hg : MeasureTheory.Integrable fun u ↦ Matrix.Transport.fourierWeight u * g u)
+    (h : ∀ u, f u ≤ c * g u + r) :
+    ∫ u, Matrix.Transport.fourierWeight u * f u ≤
+      c * (∫ u, Matrix.Transport.fourierWeight u * g u) + r / 2 := by
+  have hw : MeasureTheory.Integrable Matrix.Transport.fourierWeight :=
+    Real.integrable_sinhRatioDensity (s := 1 / 4) (by norm_num)
+  have hw1 : ∫ u, Matrix.Transport.fourierWeight u = 1 / 2 :=
+    (Real.integral_sinhRatioDensity (s := 1 / 4) (by norm_num)).trans (by norm_num)
+  calc ∫ u, Matrix.Transport.fourierWeight u * f u
+      ≤ ∫ u, (c * (Matrix.Transport.fourierWeight u * g u) +
+          r * Matrix.Transport.fourierWeight u) := by
+        refine MeasureTheory.integral_mono hf ((hg.const_mul c).add (hw.const_mul r)) fun u ↦
+          (mul_le_mul_of_nonneg_left (h u)
+            (Real.sinhRatioDensity_pos (s := 1 / 4) (by norm_num) u).le).trans_eq ?_
+        change Matrix.Transport.fourierWeight u * _ = _
+        ring
+    _ = _ := by
+        rw [MeasureTheory.integral_add (hg.const_mul c) (hw.const_mul r),
+          MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul, hw1]
+        ring
+
 /-- **Entropy-gain lower bound at explicit constants** (area-law paper, Proposition 7.4,
 display `transport:entropy-gain`, `06-transport.tex` lines 409--416 and 495--583). From
 Lemma 6.3 at threshold `c₁`, constant `Cpin` and exponent `epin`, the bound holds for
@@ -492,12 +523,6 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
   refine ⟨fun k => (K : ℝ) / 2 * (Real.log (symDim (∀ v, Fin (n v)) k) + L k),
     ((log_symDim_isBigO (Ω := (∀ v, Fin (n v)))).add hLO).const_mul_left _, ?_⟩
   intro k pre hsym hpre p hp
-  have hm := Real.integral_sinhRatioDensity (s := 1 / 4) (by norm_num)
-  have hmi : MeasureTheory.Integrable Matrix.Transport.fourierWeight :=
-    Real.integrable_sinhRatioDensity (s := 1 / 4) (by norm_num)
-  have hm' : ∫ u, Matrix.Transport.fourierWeight u = 1 / 2 := by
-    change ∫ u, Real.sinhRatioDensity (1 / 4) u = 1 / 2
-    rw [hm]; norm_num
   have hEint : ∀ h g, MeasureTheory.Integrable fun u => Matrix.Transport.fourierWeight u *
       realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g) := by
     intro h g
@@ -512,39 +537,20 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
         (D.state n (a / 2) k pre p ⟨h, none⟩ u * CFC.log (D.relRatio n (a / 2) k h)).trace.re := by
     intro h
     have e : ∀ u, Matrix.Transport.fourierWeight u * ((k : ℝ) * a * ∑ g,
-        realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g) - β') =
-        (∑ g, (k : ℝ) * a * (Matrix.Transport.fourierWeight u *
-          realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g))) -
-            β' * Matrix.Transport.fourierWeight u := fun u => by
-      rw [mul_sub, Finset.mul_sum, Finset.mul_sum]
-      congr 1
-      · exact Finset.sum_congr rfl fun g _ => by ring
-      · ring
-    have hsumint : MeasureTheory.Integrable fun u => ∑ g, (k : ℝ) * a *
-        (Matrix.Transport.fourierWeight u *
+        realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) =
+        ∑ g, (k : ℝ) * a * (Matrix.Transport.fourierWeight u *
           realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) :=
-      MeasureTheory.integrable_finsetSum _ fun g _ => (hEint h g).const_mul _
-    have hlowint : MeasureTheory.Integrable fun u => Matrix.Transport.fourierWeight u *
-        ((k : ℝ) * a * ∑ g,
-          realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g) - β') :=
-      (hsumint.sub (hmi.const_mul β')).congr (Filter.Eventually.of_forall fun u => (e u).symm)
-    have hlow : ∫ u, Matrix.Transport.fourierWeight u * ((k : ℝ) * a * ∑ g,
-        realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g) - β') =
-        (k : ℝ) * a * ∑ g, (∫ u, Matrix.Transport.fourierWeight u *
-          realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) -
-            β' / 2 := by
-      rw [MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall e),
-        MeasureTheory.integral_sub hsumint (hmi.const_mul _),
-        MeasureTheory.integral_finsetSum _ fun g _ => (hEint h g).const_mul _,
-        MeasureTheory.integral_const_mul, hm']
-      simp only [MeasureTheory.integral_const_mul]
-      rw [Finset.mul_sum]
-      ring
-    rw [← hlow]
-    refine MeasureTheory.integral_mono hlowint
-      (D.integrable_fourierWeight_mul_trace_state (a / 2) k pre p ⟨h, none⟩ _) fun u => ?_
-    exact mul_le_mul_of_nonneg_left (hsum k pre hsym hpre p hp h u)
-      (Real.sinhRatioDensity_pos (by norm_num) u).le
+      fun u => by simp only [Finset.mul_sum]; exact Finset.sum_congr rfl fun g _ => by ring
+    have hle := integral_fourierWeight_mul_le (c := 1) (r := β')
+      ((MeasureTheory.integrable_finsetSum _ fun g _ => (hEint h g).const_mul _).congr
+        (Filter.Eventually.of_forall fun u => (e u).symm))
+      (D.integrable_fourierWeight_mul_trace_state (a / 2) k pre p ⟨h, none⟩
+        (CFC.log (D.relRatio n (a / 2) k h)))
+      fun u => by linarith [hsum k pre hsym hpre p hp h u]
+    simp only [e] at hle
+    rw [MeasureTheory.integral_finsetSum _ fun g _ => (hEint h g).const_mul _] at hle
+    simp only [MeasureTheory.integral_const_mul, ← Finset.mul_sum] at hle
+    linarith
   have hw := D.histTree.sum_weight
   calc (k : ℝ) * a * D.entropyGain n (a / 2) k pre p -
         |Cpin| / 2 * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ max epin 0 -
@@ -552,33 +558,17 @@ theorem exists_entropyGain_le_exactDerivative_of_relativePinBoundAt {c₁ Cpin e
       = ∑ h, D.histTree.weight h * ((k : ℝ) * a * ∑ g, (∫ u, Matrix.Transport.fourierWeight u *
           realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) -
             β' / 2) := by
+        simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw, one_mul,
+          mul_left_comm (D.histTree.weight _) ((k : ℝ) * a), ← Finset.mul_sum]
         have hEG : D.entropyGain n (a / 2) k pre p = ∑ h, D.histTree.weight h * ∑ g,
             ∫ u, Matrix.Transport.fourierWeight u *
               realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g) := by
-          unfold entropyGain
-          simp only [Finset.mul_sum]
+          simp only [entropyGain, Finset.mul_sum]
           rfl
-        have hRHS : ∑ h, D.histTree.weight h * ((k : ℝ) * a * ∑ g,
-            (∫ u, Matrix.Transport.fourierWeight u *
-              realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) -
-                β' / 2) = (k : ℝ) * a * ∑ h, D.histTree.weight h * ∑ g,
-            (∫ u, Matrix.Transport.fourierWeight u *
-              realCoherentIntegral k (base n) (D.state n (a / 2) k pre p ⟨h, none⟩ u) (F h g)) -
-                β' / 2 := by
-          have e2 : ∀ (h : H) (X : ℝ), D.histTree.weight h * ((k : ℝ) * a * X - β' / 2) =
-              (k : ℝ) * a * (D.histTree.weight h * X) - D.histTree.weight h * (β' / 2) :=
-            fun h X => by ring
-          simp_rw [e2]
-          rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hw, one_mul]
         have hlogb : Real.log (bmin k) = -L k := Real.log_exp _
-        have key : ∀ S : ℝ, (k : ℝ) * a * S -
-            |Cpin| / 2 * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ max epin 0 -
-              (K : ℝ) / 2 * (Real.log (symDim (∀ v, Fin (n v)) k) + L k) =
-            (k : ℝ) * a * S - β' / 2 := fun S => by
-          simp only [β', hlogb, hErrDef]
-          ring
-        rw [hEG, hRHS]
-        exact key _
+        rw [hEG]
+        simp only [β', hlogb, hErrDef]
+        ring
     _ ≤ D.exactDerivative n (a / 2) k pre p :=
         Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (hhist h)
           (hD.histWeight_pos h).le

@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.CardEmbedding
 public import QICLean.Representation.Coherent.Symbol
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Representation.SchurWeyl.Commutant
+import QICLean.Representation.TensorPower.InjectionProduct
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Operator-valued symbols of marked-copy words

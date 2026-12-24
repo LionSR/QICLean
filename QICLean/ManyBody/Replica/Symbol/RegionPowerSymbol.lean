@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Symbol.MarkedStar
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Powers of one-copy marginals

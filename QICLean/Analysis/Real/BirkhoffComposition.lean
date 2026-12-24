@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-public import QICLean.Analysis.Real.BirkhoffHopfSharpness
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import QICLean.Analysis.Real.BirkhoffHopfSharpness
 
 /-!
 # Projective diameter and Birkhoff contraction under composition

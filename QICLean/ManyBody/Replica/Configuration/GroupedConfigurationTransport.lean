@@ -7,10 +7,10 @@ module
 
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
 public import QICLean.ManyBody.Replica.Label.SubsystemTransport
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.Spectral.Filter.Gaussian.Reindex
-public import QICLean.Analysis.Exponential.KroneckerExponential
-public import QICLean.Algebra.Combinatorics.FinSum
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Subgroup observables in the coordinates of two groups of copies

@@ -5,14 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Algebra.Operations
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.List.Lex
-public import Mathlib.Data.List.Shortlex
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Dimension.Finite
-public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.RingTheory.Finiteness.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Data.List.Shortlex
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Lexicographic bases of spaces of matrix words

@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Permutation.CommutantDimension
-public import QICLean.Representation.SchurWeyl.Commutant
-public import QICLean.Representation.SchurWeyl.HighestWeight
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import QICLean.Representation.TensorPower.SiteOperators
+import QICLean.Representation.SchurWeyl.HighestWeight
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Operators commuting with all unitary tensor powers

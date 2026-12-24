@@ -7,8 +7,13 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Normed.Module.Completion
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Batteries.Linter.Basic
+import Batteries.Linter.Misc
 
 /-!
 # C-star structures on norm completions

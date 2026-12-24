@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.SiteOscillation
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Site expectations with an untouched spectator
@@ -101,14 +102,6 @@ def spectatorConfigEquiv (q : ℕ) (ι : Type*) (Aux : Type u) :
     | some i => ULift.up (p.1 i)
   left_inv x := by funext o; cases o <;> rfl
   right_inv _ := rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype Aux] [DecidableEq Aux] in
-@[simp] theorem spectatorConfigEquiv_symm_apply_none (p : (ι → Fin q) × Aux) :
-    (spectatorConfigEquiv q ι Aux).symm p none = p.2 := rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype Aux] [DecidableEq Aux] in
-@[simp] theorem spectatorConfigEquiv_symm_apply_some (p : (ι → Fin q) × Aux) (i : ι) :
-    (spectatorConfigEquiv q ι Aux).symm p (some i) = ULift.up (p.1 i) := rfl
 
 /-- The physical sites outside `K` are the sites of the enlarged system outside `K` and the
 spectator. -/

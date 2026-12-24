@@ -7,9 +7,9 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import QICLean.Algebra.Matrix.MonomialMatrix
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import Mathlib.Algebra.Group.Int.Units
 public import Mathlib.Algebra.GroupWithZero.Units.Fintype
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Finite signed permutation representations spanning matrix algebras

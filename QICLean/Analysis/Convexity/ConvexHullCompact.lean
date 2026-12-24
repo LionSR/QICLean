@@ -5,12 +5,17 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Analysis.Optimization.ProbabilitySimplex
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.Caratheodory
-public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Optimization.ProbabilitySimplex
+import Mathlib.Analysis.Convex.Caratheodory
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import Mathlib.Analysis.Normed.Group.AddTorsor
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The convex hull of a compact set is compact in finite dimension

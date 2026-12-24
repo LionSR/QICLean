@@ -5,18 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.RingTheory.RootsOfUnity.Basic
-public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Peripheral spectrum of quantum channels

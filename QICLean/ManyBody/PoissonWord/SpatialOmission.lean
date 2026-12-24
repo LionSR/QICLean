@@ -6,11 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.PoissonWord.Omission
-public import QICLean.ManyBody.PoissonWord.SpatialGrowth
 public import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
-public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import QICLean.ManyBody.PoissonWord.SpatialGrowth
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
+import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 
 /-!
 # Spatial omission bounds for physical channel words

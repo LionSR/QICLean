@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Trace pairings with positive semidefinite matrices

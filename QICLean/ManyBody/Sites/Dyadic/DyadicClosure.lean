@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
 public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Order.Interval.Set.Disjoint
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Closures of dyadic cells and layers

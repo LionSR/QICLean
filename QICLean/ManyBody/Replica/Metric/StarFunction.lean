@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Metric.MarkedRatio
-public import QICLean.Representation.Coherent.UniformHusimi
+import QICLean.Representation.Coherent.UniformHusimi
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 
 /-!
 # Polynomial approximation of functions of the star operator

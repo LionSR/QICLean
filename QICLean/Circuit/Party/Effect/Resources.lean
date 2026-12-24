@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Effect.Replacement
+public import QICLean.Circuit.Party.Source.Locations
 
 /-!
 # Resources of the source-only replacement
@@ -239,14 +240,6 @@ theorem participants_replacementLocationsEquiv : {X Y : P → Type} → [∀ p, 
         ((congrArg _ (Equiv.apply_symm_apply _ _)).trans
           (participants_replacementLocationsEquiv c' hw.2 hb.2 g))
 
-/-- One prepared gate for each gate. -/
-theorem numGates_replacement {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-    [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (c : EffectCircuit X Y)
-    (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) (hb : IsExpansionBounded r S c) :
-    (c.replacement hδ hw hb).numGates = c.numGates := by
-  rw [← PartyCircuit.card_gateLocations, ← PartyCircuit.card_gateLocations]
-  exact (Fintype.card_congr (replacementLocationsEquiv hδ c hw hb)).symm
-
 /-- The replacement has the cells of the circuit, in chronological order. Source:
 `04-compression.tex`, line 229. -/
 theorem gateCells_replacement : {X Y : P → Type} → [∀ p, Fintype (X p)] →
@@ -348,11 +341,6 @@ theorem participationCount_replacement_le {b₀ : ℕ} (w : OriginalCircuit X Y)
     (hb : w.IsExpansionBounded r S) (hlifetime : ∀ p, w.participation p ≤ b₀) (p : P) :
     (w.replacement hδ hb).participationCount p ≤ b₀ :=
   (w.participationCount_replacement hδ hb p).trans_le (hlifetime p)
-
-/-- The replacement has one prepared gate for each nonprivate gate. -/
-theorem numGates_replacement (w : OriginalCircuit X Y) (hb : w.IsExpansionBounded r S) :
-    (w.replacement hδ hb).numGates = w.nonprivateCount :=
-  (EffectCircuit.numGates_replacement hδ _ _ hb).trans w.numGates_toEffectCircuit
 
 /-- **Every prepared gate of the replacement of an original circuit has at most `K m^r` labels and
 coefficient sum at most `S`**. Source: `04-compression.tex`, lines 199–212 and 229. -/

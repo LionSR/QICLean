@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
-public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # The bootstrapping step for viable subspaces

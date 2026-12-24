@@ -5,15 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Config
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
 public import QICLean.ManyBody.Sites.Lattice.Rectangle
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.HermitianPart
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Analysis.Norm.L2OpNormReindex
 public import Mathlib.Analysis.Complex.Basic
 
 /-!

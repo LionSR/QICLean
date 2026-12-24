@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.BumpFunction.Basic
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.Analysis.PSeries
 public import QICLean.Channel.Convexity.DuhamelExponential
 public import QICLean.Channel.Convexity.ExpDividedDiff
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.Analysis.PSeries
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 
 /-!
 # Fourier representations and divided-difference regularity

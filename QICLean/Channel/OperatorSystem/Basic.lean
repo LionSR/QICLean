@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.TensorMap
+public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Operator systems and complete positivity on operator systems

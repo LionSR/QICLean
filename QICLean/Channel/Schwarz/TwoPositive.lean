@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Basic
-public import QICLean.Channel.Choi.Jamiolkowski
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.Schwarz.Basic
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Data.Matrix.Composition
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.TensorMap
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Channel.Choi.Rectangular
 
 /-!
 # 2-Positive maps and the generalized Kadison–Schwarz inequality

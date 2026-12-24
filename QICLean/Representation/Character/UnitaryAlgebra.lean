@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.BlockDiagonal
-public import QICLean.Representation.Character.Delta
 public import Mathlib.Analysis.Normed.Lp.Matrix
-public import Mathlib.Analysis.InnerProductSpace.Trace
+public import QICLean.Algebra.StarSubalgebra.Isotypic
+public import QICLean.Representation.Character.Projector
+import QICLean.Algebra.StarSubalgebra.BlockDiagonal
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Unitary group representations, their generated star algebras, and their blocks

@@ -5,16 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationSharpMoment
-public import QICLean.ManyBody.Replica.Configuration.BadCopyExponential
-public import QICLean.ManyBody.Replica.Configuration.JointAuxiliaryExponential
-public import QICLean.ManyBody.Replica.Metric.GroupedInverse
-public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
 public import QICLean.Representation.Replica.LowDefectProjection
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
-public import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationSharpMoment
+import QICLean.ManyBody.Replica.Configuration.BadCopyExponential
+import QICLean.ManyBody.Replica.Configuration.JointAuxiliaryExponential
+import QICLean.ManyBody.Replica.Metric.GroupedInverse
+import QICLean.Analysis.Real.ExcitationSubsetCounts
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
 
 /-!
 # The sharp inverse estimate on each actual excitation component

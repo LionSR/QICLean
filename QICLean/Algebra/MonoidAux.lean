@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Group.Conj
-public import Mathlib.Algebra.Group.Commute.Hom
 public import Mathlib.Algebra.Group.Pi.Basic
-public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Util.Delaborators
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Algebra.Group.Commute.Hom
 
 /-!
 # Elementary facts on monoids and groups

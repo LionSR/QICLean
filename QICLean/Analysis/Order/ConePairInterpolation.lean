@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ConeDualRatios
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.Algebra.Group.Pointwise
+public import Mathlib.Analysis.LocallyConvex.WithSeminorms
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Analysis.Order.ConeNormBound
+import QICLean.Analysis.Order.ConeDualRatios
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Convex.Cone.Dual
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Rank-two interpolation of cone pairs

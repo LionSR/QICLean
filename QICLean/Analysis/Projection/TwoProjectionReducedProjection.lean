@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixMulRange
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MatrixMulRange
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # The reduced projection of two orthogonal projections

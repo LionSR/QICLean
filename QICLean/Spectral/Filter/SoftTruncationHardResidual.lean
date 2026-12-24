@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Spectral.Filter.EnergyTruncation
 public import QICLean.Analysis.Real.SoftTruncation
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Soft residuals controlled by hard residuals of the same matrix

@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Config
-public import QICLean.Representation.SchurWeyl.SchurLabelEstimates
+public import QICLean.Representation.SchurWeyl.BranchingPieri
+public import QICLean.Representation.TensorPower.Action
+import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 
 /-!
 # Transporting labels between subsystems and tensor powers

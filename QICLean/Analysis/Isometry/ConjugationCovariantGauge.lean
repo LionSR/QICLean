@@ -7,9 +7,11 @@ module
 
 public import QICLean.Analysis.Isometry.OrthogonalComplexStructure
 public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+import QICLean.Analysis.Isometry.UnitaryCongruence
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Orthogonal and symplectic gauges of conjugation-covariant unitaries

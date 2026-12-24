@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
-public import QICLean.Analysis.Order.PosSemidefCommute
-public import QICLean.Analysis.TraceInequality.PatchRegulator
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.TraceInequality.PatchRegulator
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Entropy.Surprisal.MarginalTails
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Stationarity of the ordered patch objective
@@ -57,7 +61,7 @@ OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, Sep
 2026, `03-patches.tex`, lines 130–205: `eq:patch-stationarity-commutation`,
 `eq:patch-trace-stripping`, `eq:patch-simplex-derivative`, `eq:patch-kkt`,
 `eq:patch-clipped-eigenvalues`; source commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-This closes the continuation recorded in
+The comparison of the two forms of the conditions is in
 `docs/paper-gaps/oai26_peps_patch_stationarity_gap.tex`.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.

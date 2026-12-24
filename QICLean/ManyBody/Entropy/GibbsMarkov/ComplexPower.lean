@@ -6,13 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Entropy.Relative.LiebTraceExponential
 
 /-!
 # Complex matrix powers and tripartition trace factorization
@@ -209,16 +210,13 @@ theorem norm_trace_conjTranspose_mul_le (A B : Matrix α β ℂ) :
     ‖(Aᴴ * B).trace‖ ≤
       Real.sqrt (Matrix.frobeniusNormSq A) * Real.sqrt (Matrix.frobeniusNormSq B) := by
   rw [← Matrix.inner_frobeniusEquivEuclidean A B]
-  have hcs := norm_inner_le_norm (𝕜 := ℂ) (Matrix.frobeniusEquivEuclidean α β A)
-    (Matrix.frobeniusEquivEuclidean α β B)
   have hnorm (X : Matrix α β ℂ) :
       ‖Matrix.frobeniusEquivEuclidean α β X‖ = Real.sqrt (Matrix.frobeniusNormSq X) := by
-    rw [← Real.sqrt_sq (norm_nonneg _)]
-    congr 1
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ), Matrix.inner_frobeniusEquivEuclidean,
-      Matrix.trace_mul_comm, RCLike.re_eq_complex_re,
-      ← Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose]
-  simpa only [hnorm] using hcs
+    let := Matrix.frobeniusNormedAddCommGroup (m := α) (n := β) (α := ℂ)
+    exact ((Matrix.frobeniusEquivEuclidean α β).norm_map X).trans
+      (Real.sqrt_sq (norm_nonneg X)).symm
+  simpa only [hnorm] using norm_inner_le_norm (𝕜 := ℂ)
+    (Matrix.frobeniusEquivEuclidean α β A) (Matrix.frobeniusEquivEuclidean α β B)
 
 theorem frobeniusNormSq_conjTranspose (A : Matrix α β ℂ) :
     Matrix.frobeniusNormSq Aᴴ = Matrix.frobeniusNormSq A := by
@@ -383,86 +381,6 @@ private theorem le_of_le_sqrt_mul_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
       le_of_mul_le_mul_left (by simpa [Real.mul_self_sqrt ha] using h) (Real.sqrt_pos.mpr hpos)
     simpa [Real.sq_sqrt ha, Real.sq_sqrt hb] using pow_le_pow_left₀ (Real.sqrt_nonneg a) hsq 2
 
-/-- Left Hilbert-Schmidt contraction bound from Kim, Section 3, Eq. (198)–(201):
-`‖ω_B^{-1/2} Tr_α(ω^{1 - i t} L)‖_F² ≤ ‖L‖²`. -/
-theorem frobeniusNormSq_partialTraceLeft_posDefPow_le [DecidableEq α] [DecidableEq β] [Nonempty α]
-    {ω : Matrix (α × β) (α × β) ℂ} (hω : ω.PosDef) (hω1 : ω.trace = 1)
-    (L : Matrix (α × β) (α × β) ℂ) (t : ℝ) :
-    Matrix.frobeniusNormSq (posDefPow (Matrix.partialTraceLeft ω) (-1 / 2) *
-      Matrix.partialTraceLeft (posDefPow ω (1 - (t : ℂ) * Complex.I) * L)) ≤ ‖L‖ ^ 2 := by
-  set z : ℂ := (t : ℂ) * Complex.I
-  set ω_B := Matrix.partialTraceLeft ω
-  have hω_B : ω_B.PosDef := hω.partialTraceLeft
-  set P := posDefPow ω_B (-1 / 2) * Matrix.partialTraceLeft (posDefPow ω (1 - z) * L)
-  set S := posDefPow ω (1 / 2)
-  set D := posDefPow ω (1 / 2 - z) * L
-  set W := S * ((1 : Matrix α α ℂ) ⊗ₖ (posDefPow ω_B (-1 / 2) * P))
-  have hS_herm : S.IsHermitian := by
-    have h := posDefPow_real_isHermitian ω (1 / 2)
-    rwa [show ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) by norm_num] at h
-  have hB_herm : (posDefPow ω_B (-1 / 2)).IsHermitian := by
-    have h := posDefPow_real_isHermitian ω_B (-1 / 2)
-    rwa [show ((-1 / 2 : ℝ) : ℂ) = (-1 / 2 : ℂ) by norm_num] at h
-  have hSD : S * D = posDefPow ω (1 - z) * L := by
-    rw [← Matrix.mul_assoc, ← posDefPow_add, show (1 / 2 : ℂ) + (1 / 2 - z) = 1 - z by ring]
-  have hB_cancel : posDefPow ω_B (-1 / 2) * ω_B * posDefPow ω_B (-1 / 2) = 1 := by
-    nth_rw 2 [← posDefPow_one hω_B]
-    rw [← posDefPow_add, ← posDefPow_add, show (-1 / 2 : ℂ) + 1 + -1 / 2 = 0 by ring,
-      posDefPow_zero]
-  have hW_frob : Matrix.frobeniusNormSq W = Matrix.frobeniusNormSq P := by
-    rw [Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose, Matrix.trace_mul_comm,
-      Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose, Matrix.trace_mul_comm P]
-    congr 1
-    calc (Wᴴ * W).trace
-        = (((1 : Matrix α α ℂ) ⊗ₖ (Pᴴ * posDefPow ω_B (-1 / 2))) * (S * S) *
-            ((1 : Matrix α α ℂ) ⊗ₖ (posDefPow ω_B (-1 / 2) * P))).trace := by
-          simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker,
-            Matrix.conjTranspose_one, hS_herm.eq, hB_herm.eq, Matrix.mul_assoc]
-      _ = (Pᴴ * (posDefPow ω_B (-1 / 2) * ω_B * posDefPow ω_B (-1 / 2)) * P).trace := by
-          rw [posDefPow_half_mul_half hω, ← Matrix.trace_partialTraceLeft,
-            partialTraceLeft_mul_one_kronecker, partialTraceLeft_one_kronecker_mul]
-          simp only [ω_B, Matrix.mul_assoc]
-      _ = (Pᴴ * P).trace := by rw [hB_cancel, Matrix.mul_one]
-  have hP_inner : Matrix.frobeniusNormSq P = (Wᴴ * D).trace.re := by
-    rw [Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose, Matrix.trace_mul_comm]
-    congr 1
-    have htr : (Pᴴ * P).trace =
-        (Matrix.partialTraceLeft (S * D) * (Pᴴ * posDefPow ω_B (-1 / 2))).trace := by
-      calc (Pᴴ * P).trace
-          = (Pᴴ * (posDefPow ω_B (-1 / 2) * Matrix.partialTraceLeft (S * D))).trace := by
-            rw [hSD]
-        _ = (Matrix.partialTraceLeft (S * D) * (Pᴴ * posDefPow ω_B (-1 / 2))).trace := by
-            rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
-    rw [htr, Matrix.trace_partialTraceLeft_mul, Matrix.trace_mul_comm]
-    simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker,
-      Matrix.conjTranspose_one, hS_herm.eq, hB_herm.eq, Matrix.mul_assoc]
-  have hP_le_D : Matrix.frobeniusNormSq P ≤ Matrix.frobeniusNormSq D :=
-    le_of_le_sqrt_mul_sqrt (Matrix.frobeniusNormSq_nonneg P) (Matrix.frobeniusNormSq_nonneg D) <|
-      calc Matrix.frobeniusNormSq P = (Wᴴ * D).trace.re := hP_inner
-        _ ≤ ‖(Wᴴ * D).trace‖ := Complex.re_le_norm _
-        _ ≤ Real.sqrt (Matrix.frobeniusNormSq W) * Real.sqrt (Matrix.frobeniusNormSq D) :=
-            norm_trace_conjTranspose_mul_le W D
-        _ = Real.sqrt (Matrix.frobeniusNormSq P) * Real.sqrt (Matrix.frobeniusNormSq D) := by
-            rw [hW_frob]
-  have hD_le : Matrix.frobeniusNormSq D ≤ ‖L‖ ^ 2 := by
-    rw [Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose, Matrix.trace_mul_comm,
-      Matrix.conjTranspose_mul, posDefPow_conjTranspose]
-    have hexp : (1 / 2 - star z) + (1 / 2 - z) = 1 := by
-      simp only [z, map_mul, Complex.star_def, Complex.conj_ofReal, Complex.conj_I]; ring
-    have htr : (Lᴴ * posDefPow ω (star (1 / 2 - z)) * (posDefPow ω (1 / 2 - z) * L)).trace =
-        (ω * (L * Lᴴ)).trace := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc (posDefPow ω (star (1 / 2 - z))),
-        ← posDefPow_add, star_sub, show star (1 / 2 : ℂ) = 1 / 2 by simp, hexp,
-        posDefPow_one hω, Matrix.trace_mul_comm Lᴴ, Matrix.mul_assoc]
-    rw [htr]
-    have hbd := hω.posSemidef.norm_trace_mul_le (L * Lᴴ)
-    rw [hω1, Complex.one_re, one_mul] at hbd
-    calc (ω * (L * Lᴴ)).trace.re ≤ ‖(ω * (L * Lᴴ)).trace‖ := Complex.re_le_norm _
-      _ ≤ ‖L * Lᴴ‖ := hbd
-      _ ≤ ‖L‖ * ‖Lᴴ‖ := norm_mul_le _ _
-      _ = ‖L‖ ^ 2 := by rw [← Matrix.star_eq_conjTranspose, norm_star, sq]
-  exact hP_le_D.trans hD_le
-
 /-- Right Hilbert-Schmidt contraction bound from Kim, Section 3, Eq. (201)–(204):
 `‖Tr_β(R ω^{1 - i t}) ω_A^{-1/2}‖_F² ≤ ‖R‖²`. -/
 theorem frobeniusNormSq_partialTraceRight_posDefPow_le [DecidableEq α] [DecidableEq β] [Nonempty β]
@@ -538,6 +456,33 @@ theorem frobeniusNormSq_partialTraceRight_posDefPow_le [DecidableEq α] [Decidab
       _ ≤ ‖Rᴴ‖ * ‖R‖ := norm_mul_le _ _
       _ = ‖R‖ ^ 2 := by rw [← Matrix.star_eq_conjTranspose, norm_star, sq]
   exact hQ_le_D.trans hD_le
+
+/-- Left Hilbert-Schmidt contraction bound from Kim, Section 3, Eq. (198)–(201):
+`‖ω_B^{-1/2} Tr_α(ω^{1 - i t} L)‖_F² ≤ ‖L‖²`. It is the adjoint of the right bound, with the two
+factors exchanged. -/
+theorem frobeniusNormSq_partialTraceLeft_posDefPow_le [DecidableEq α] [DecidableEq β] [Nonempty α]
+    {ω : Matrix (α × β) (α × β) ℂ} (hω : ω.PosDef) (hω1 : ω.trace = 1)
+    (L : Matrix (α × β) (α × β) ℂ) (t : ℝ) :
+    Matrix.frobeniusNormSq (posDefPow (Matrix.partialTraceLeft ω) (-1 / 2) *
+      Matrix.partialTraceLeft (posDefPow ω (1 - (t : ℂ) * Complex.I) * L)) ≤ ‖L‖ ^ 2 := by
+  let e := Equiv.prodComm β α
+  have h := frobeniusNormSq_partialTraceRight_posDefPow_le
+    (hω.submatrix e.injective)
+    ((Matrix.trace_submatrix_equiv e ω).trans hω1) (Lᴴ.submatrix e e) (-t)
+  rw [← posDefPow_submatrix_equiv e hω.isHermitian, Matrix.submatrix_mul_equiv,
+    norm_submatrix_equiv, Matrix.l2_opNorm_conjTranspose, ← frobeniusNormSq_conjTranspose] at h
+  convert h using 2
+  rw [Matrix.conjTranspose_mul, posDefPow_conjTranspose]
+  congr 1
+  · rw [show star (-1 / 2 : ℂ) = -1 / 2 by simp]
+    rfl
+  · rw [show posDefPow ω (1 - ((-t : ℝ) : ℂ) * Complex.I) =
+      (posDefPow ω (1 - (t : ℂ) * Complex.I))ᴴ by simp [posDefPow_conjTranspose],
+      ← Matrix.conjTranspose_mul]
+    ext i j
+    simp only [Matrix.conjTranspose_apply, Matrix.partialTraceRight_apply,
+      Matrix.partialTraceLeft_apply, Matrix.submatrix_apply, star_sum, star_star]
+    rfl
 
 end TraceHelpers
 

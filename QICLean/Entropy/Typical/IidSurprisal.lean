@@ -6,14 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Channel.Schmidt.SurprisalMoment
-public import Mathlib.MeasureTheory.Integral.Pi
-public import Mathlib.Probability.Moments.Variance
-public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Probability.Moments.SubGaussian
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import Mathlib.Probability.ProbabilityMassFunction.Integrals
+import Mathlib.Probability.Moments.SubGaussian
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Concentration of the surprisal of independent copies

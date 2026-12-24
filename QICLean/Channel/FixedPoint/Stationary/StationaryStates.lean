@@ -8,10 +8,10 @@ module
 public import QICLean.Channel.Basic
 public import QICLean.Channel.Positive.ProjectiveTraceContraction
 public import QICLean.Analysis.FixedPoint.DensityRetract
-public import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Stationary states for continuous positive trace-preserving maps

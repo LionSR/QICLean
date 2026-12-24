@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 
 /-!
 # Invariant orthogonal projections for finite matrix families

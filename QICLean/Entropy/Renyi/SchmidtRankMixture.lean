@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Classical.TailEntropy
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Entropy.Renyi.VonNeumannBound
+import QICLean.Entropy.Classical.TailEntropy
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy from overlaps with mixtures of bounded Schmidt rank

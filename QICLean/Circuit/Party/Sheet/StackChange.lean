@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Circuit.Party.Original.FromWord
 public import QICLean.Circuit.Party.Syntax.UsesOnly
 public import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Bounded changes of the sheet stack
@@ -33,9 +33,9 @@ a reference vector `ref F` of norm at most one.
   followed by the same idle system, from the reference vector of the first list to that of the
   second; the second also bounds the pair sources of every monomial.
 
-Their closure properties are: weaker bounds; reorderings of the sheets, before or after a
-change, and identity changes; a change of one sheet or of two adjacent sheets, lifted to the
-whole stack; and the activation of an auxiliary sheet. The words of the births
+The closure properties of `HasSourceBoundedChange` are: weaker bounds; reorderings of the sheets,
+before or after a change, and identity changes; a change of one sheet or of two adjacent sheets,
+lifted to the whole stack; and the activation of an auxiliary sheet. The words of the births
 (`Word.isBoundedChange_toOriginalCircuit`), the words without gates of the exchanges
 (`Word.isBoundedChange_toOriginalCircuit_of_sourceCount_eq_zero`) and the chains of the deaths
 (`Monomial.isBoundedChange_toOriginalCircuit`) are bounded changes.
@@ -258,12 +258,6 @@ theorem HasSourceBoundedChange.hasBoundedChange
   let ⟨c, hc, _⟩ := h
   ⟨c, hc⟩
 
-/-- A bounded change of the sheets stays bounded under weaker bounds. -/
-theorem HasBoundedChange.mono (h : HasBoundedChange ref Fs Fs' ξ S r K ε) (hS : S ⊆ S')
-    (hr : r ≤ r') (hK : K ≤ K') (hε : ε ≤ ε') : HasBoundedChange ref Fs Fs' ξ S' r' K' ε' :=
-  let ⟨c, hc⟩ := h
-  ⟨c, hc.mono hS hr hK hε⟩
-
 /-- A bounded change with bounded pair sources stays so under weaker bounds. -/
 theorem HasSourceBoundedChange.mono (h : HasSourceBoundedChange ref Fs Fs' ξ S r K rs ε)
     (hS : S ⊆ S') (hr : r ≤ r') (hK : K ≤ K') (hrs : rs ≤ rs') (hε : ε ≤ ε') :
@@ -281,23 +275,11 @@ theorem hasSourceBoundedChange_of_perm (h : Fs.Perm Fs') (ξ : EuclideanSpace �
   simpa [he] using OriginalCircuit.isBoundedChange_of_nonprivateCount_eq_zero
     (c := OriginalCircuit.relabel e) rfl S r K hε (stackVec ref Fs ξ)
 
-/-- **Reordering the sheets is a bounded change** without nonprivate gates and without
-error. -/
-theorem hasBoundedChange_of_perm (h : Fs.Perm Fs') (ξ : EuclideanSpace ℂ (Config W)) (S : Set P)
-    (r K : ℕ) (hε : 0 ≤ ε) : HasBoundedChange ref Fs Fs' ξ S r K ε :=
-  (hasSourceBoundedChange_of_perm h ξ S r K 0 hε).hasBoundedChange
-
 variable (ref) in
 /-- The identity change of the sheets. -/
 theorem hasSourceBoundedChange_refl (Fs : List κ) (ξ : EuclideanSpace ℂ (Config W)) (S : Set P)
     (r K rs : ℕ) (hε : 0 ≤ ε) : HasSourceBoundedChange ref Fs Fs ξ S r K rs ε :=
   hasSourceBoundedChange_of_perm (List.Perm.refl Fs) ξ S r K rs hε
-
-variable (ref) in
-/-- The identity change of the sheets. -/
-theorem hasBoundedChange_refl (Fs : List κ) (ξ : EuclideanSpace ℂ (Config W)) (S : Set P)
-    (r K : ℕ) (hε : 0 ≤ ε) : HasBoundedChange ref Fs Fs ξ S r K ε :=
-  hasBoundedChange_of_perm (List.Perm.refl Fs) ξ S r K hε
 
 /-- A reordering of the sheets followed by a bounded change is a bounded change. -/
 theorem HasSourceBoundedChange.perm_left (hp : Fs.Perm Gs)
@@ -308,13 +290,6 @@ theorem HasSourceBoundedChange.perm_left (hp : Fs.Perm Gs)
   exact ⟨(OriginalCircuit.relabel e).comp c, hc.comp_left _ rfl (he ξ),
     OriginalCircuit.isSourceBounded_of_nonprivateCount_eq_zero rfl rs, hs⟩
 
-/-- A reordering of the sheets followed by a bounded change is a bounded change. -/
-theorem HasBoundedChange.perm_left (hp : Fs.Perm Gs) (h : HasBoundedChange ref Gs Fs' ξ S r K ε) :
-    HasBoundedChange ref Fs Fs' ξ S r K ε := by
-  obtain ⟨e, he⟩ := exists_relabel_stackVec_of_perm W ref hp
-  obtain ⟨c, hc⟩ := h
-  exact ⟨(OriginalCircuit.relabel e).comp c, hc.comp_left _ rfl (he ξ)⟩
-
 /-- A bounded change followed by a reordering of the sheets is a bounded change. -/
 theorem HasSourceBoundedChange.perm_right (h : HasSourceBoundedChange ref Fs Gs ξ S r K rs ε)
     (hp : Gs.Perm Fs') : HasSourceBoundedChange ref Fs Fs' ξ S r K rs ε := by
@@ -323,14 +298,6 @@ theorem HasSourceBoundedChange.perm_right (h : HasSourceBoundedChange ref Fs Gs 
   exact ⟨c.comp (OriginalCircuit.relabel e), by
     simpa [he] using hc.comp_right (OriginalCircuit.relabel e) rfl,
     hs, OriginalCircuit.isSourceBounded_of_nonprivateCount_eq_zero rfl rs⟩
-
-/-- A bounded change followed by a reordering of the sheets is a bounded change. -/
-theorem HasBoundedChange.perm_right (h : HasBoundedChange ref Fs Gs ξ S r K ε)
-    (hp : Gs.Perm Fs') : HasBoundedChange ref Fs Fs' ξ S r K ε := by
-  obtain ⟨e, he⟩ := exists_relabel_stackVec_of_perm W ref hp
-  obtain ⟨c, hc⟩ := h
-  exact ⟨c.comp (OriginalCircuit.relabel e), by
-    simpa [he] using hc.comp_right (OriginalCircuit.relabel e) rfl⟩
 
 /-- The lift of a bounded change of one sheet to the stack. -/
 theorem isBoundedChange_liftOne {F F' : κ} (pre post : List κ)
@@ -346,18 +313,6 @@ theorem isBoundedChange_liftOne {F F' : κ} (pre post : List κ)
   isMonomialBounded := isMonomialBounded_liftOne sys W post c hc.isMonomialBounded pre
   norm_op_sub_le := (norm_op_liftOne_stackVec_sub_le W post c href hξ pre).trans
     hc.norm_op_sub_le
-
-/-- **A change of one sheet, on the whole stack.** A bounded change of the sheet `F` into `F'`,
-from `ref F` to `ref F'`, is a bounded change of the stack `pre ++ F :: post` into
-`pre ++ F' :: post`, with the same participants, bounds and error, when every reference vector
-and the idle vector have norm at most one.
-
-Source: `06-geometry.tex`, lines 39–41 and 574–583. -/
-theorem hasBoundedChange_liftOne {F F' : κ} (pre post : List κ)
-    {c : OriginalCircuit (sys F) (sys F')} (hc : c.IsBoundedChange S r K ε (ref F) (ref F'))
-    (href : ∀ F, ‖ref F‖ ≤ 1) (hξ : ‖ξ‖ ≤ 1) :
-    HasBoundedChange ref (pre ++ F :: post) (pre ++ F' :: post) ξ S r K ε :=
-  ⟨liftOne sys W post c pre, isBoundedChange_liftOne pre post hc href hξ⟩
 
 /-- **A change of one sheet, on the whole stack**, with at most `rs` pair sources in each
 monomial. Source: `06-geometry.tex`, lines 39–41 and 574–583. -/
@@ -384,18 +339,6 @@ theorem isBoundedChange_liftTwo {F₁ F₂ F₁' F₂' : κ} (pre post : List κ
   norm_op_sub_le := (norm_op_liftTwo_stackVec_sub_le W post c href hξ pre).trans
     hc.norm_op_sub_le
 
-/-- **A change of two adjacent sheets, on the whole stack.** A bounded change of the sheets
-`F₁, F₂` into `F₁', F₂'`, from `ref F₁ ⊗ ref F₂` to `ref F₁' ⊗ ref F₂'`, is a bounded change of
-the stack `pre ++ F₁ :: F₂ :: post` into `pre ++ F₁' :: F₂' :: post`.
-
-Source: `06-geometry.tex`, lines 39–41, 389–430 and 574–583. -/
-theorem hasBoundedChange_liftTwo {F₁ F₂ F₁' F₂' : κ} (pre post : List κ)
-    {c : OriginalCircuit (fun p ↦ sys F₁ p × sys F₂ p) (fun p ↦ sys F₁' p × sys F₂' p)}
-    (hc : c.IsBoundedChange S r K ε (prodVec (ref F₁) (ref F₂)) (prodVec (ref F₁') (ref F₂')))
-    (href : ∀ F, ‖ref F‖ ≤ 1) (hξ : ‖ξ‖ ≤ 1) :
-    HasBoundedChange ref (pre ++ F₁ :: F₂ :: post) (pre ++ F₁' :: F₂' :: post) ξ S r K ε :=
-  ⟨liftTwo sys W post c pre, isBoundedChange_liftTwo pre post hc href hξ⟩
-
 /-- **A change of two adjacent sheets, on the whole stack**, with at most `rs` pair sources in
 each monomial. Source: `06-geometry.tex`, lines 39–41, 389–430 and
 574–583. -/
@@ -408,19 +351,6 @@ theorem hasSourceBoundedChange_liftTwo {F₁ F₂ F₁' F₂' : κ} (pre post : 
   ⟨liftTwo sys W post c pre, isBoundedChange_liftTwo pre post hc href hξ,
     isSourceBounded_liftTwo sys W post c hs pre⟩
 
-/-- **Activating an auxiliary sheet.** If the sheets `Fs` are a reordering of
-`pre ++ F₁ :: F₂ :: post`, for instance with an idle auxiliary copy `F₂` moved next to the main
-sheet `F₁`, then a bounded change of the two adjacent sheets is a bounded change of `Fs`.
-
-Source: `06-geometry.tex`, lines 183–186, 389–430 and 658–667. -/
-theorem hasBoundedChange_activate {F₁ F₂ F₁' F₂' : κ} {pre post : List κ}
-    (hp : Fs.Perm (pre ++ F₁ :: F₂ :: post))
-    {c : OriginalCircuit (fun p ↦ sys F₁ p × sys F₂ p) (fun p ↦ sys F₁' p × sys F₂' p)}
-    (hc : c.IsBoundedChange S r K ε (prodVec (ref F₁) (ref F₂)) (prodVec (ref F₁') (ref F₂')))
-    (href : ∀ F, ‖ref F‖ ≤ 1) (hξ : ‖ξ‖ ≤ 1) :
-    HasBoundedChange ref Fs (pre ++ F₁' :: F₂' :: post) ξ S r K ε :=
-  (hasBoundedChange_liftTwo pre post hc href hξ).perm_left hp
-
 /-- **Activating an auxiliary sheet**, with at most `rs` pair sources in each monomial.
 Source: `06-geometry.tex`, lines 183–186, 389–430 and 658–667. -/
 theorem hasSourceBoundedChange_activate {F₁ F₂ F₁' F₂' : κ} {pre post : List κ}
@@ -430,14 +360,6 @@ theorem hasSourceBoundedChange_activate {F₁ F₂ F₁' F₂' : κ} {pre post :
     (hs : c.IsSourceBounded rs) (href : ∀ F, ‖ref F‖ ≤ 1) (hξ : ‖ξ‖ ≤ 1) :
     HasSourceBoundedChange ref Fs (pre ++ F₁' :: F₂' :: post) ξ S r K rs ε :=
   (hasSourceBoundedChange_liftTwo pre post hc hs href hξ).perm_left hp
-
-/-- **A one-sheet change after a reordering.** If the sheets `Fs` are a reordering of
-`pre ++ F :: post`, a bounded change of `F` is a bounded change of `Fs`. -/
-theorem hasBoundedChange_perm_liftOne {F F' : κ} {pre post : List κ}
-    (hp : Fs.Perm (pre ++ F :: post)) {c : OriginalCircuit (sys F) (sys F')}
-    (hc : c.IsBoundedChange S r K ε (ref F) (ref F')) (href : ∀ F, ‖ref F‖ ≤ 1)
-    (hξ : ‖ξ‖ ≤ 1) : HasBoundedChange ref Fs (pre ++ F' :: post) ξ S r K ε :=
-  (hasBoundedChange_liftOne pre post hc href hξ).perm_left hp
 
 /-- **A one-sheet change after a reordering**, with at most `rs` pair sources in each
 monomial. -/

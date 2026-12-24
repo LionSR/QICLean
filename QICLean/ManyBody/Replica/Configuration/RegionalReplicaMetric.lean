@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Replica metrics under regional grouping

@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Perturbation.GapPerturbation
-public import QICLean.Spectral.Eigenvalue.GlobalGap
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import QICLean.Spectral.Perturbation.GapPerturbation
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # Ground vectors of a perturbed gapped Hamiltonian

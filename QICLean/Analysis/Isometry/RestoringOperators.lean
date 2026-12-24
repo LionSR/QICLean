@@ -5,13 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Tactic.Common
 public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Finite-matrix restoring and column operators

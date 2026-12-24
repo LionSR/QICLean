@@ -7,7 +7,8 @@ module
 
 public import QICLean.Channel.Semigroup.Kernel
 public import QICLean.Channel.Semigroup.LindbladForm.Basic
-public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Kernel of the Liouvillian — Wolf Theorem 7.2

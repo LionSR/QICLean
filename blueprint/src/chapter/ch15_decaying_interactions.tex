@@ -1,0 +1,569 @@
+\chapter{Interactions with decaying tails}
+\label{ch:decaying_interactions}
+
+This chapter treats time-dependent interactions on a finite graph whose terms
+have unbounded supports and norms that decay with the diameter of the support.
+It proves the propagation bound of Bachmann, Michalakis, Nachtergaele and
+Sims~\cite{BachmannMichalakisNachtergaeleSims2012}, the localization of an
+evolved operator on a neighbourhood of its support, and the factorization of an
+evolution across the boundary of a region. All constants depend on the graph
+only through the growth of its spheres.
+
+Throughout, $G$ is a graph on the finite set $V$ of sites, $d$ is its distance,
+with the value $\infty$ between different components, and $N_l(S)$ is the
+neighbourhood of radius $l$ of a region $S$. The spheres of $G$ grow
+polynomially, with constants $K_G\in\R$ and $k\in\N$, when every sphere of
+radius $r$ has at most $K_G(r+1)^k$ sites.
+
+\section{Evolutions on a closed interval}
+\label{sec:decaying_evolution}
+
+\begin{theorem}[Unitary evolution of a continuous generator]
+    \label{thm:decaying_unitary_evolution}
+    \lean{MatrixEvolution.exists_solution_Icc,
+        MatrixEvolution.eq_of_hasDerivWithinAt_Icc,
+        MatrixEvolution.eq_of_hasDerivWithinAt_smul_Icc,
+        MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc,
+        MatrixEvolution.exists_unitary_solution_Icc,
+        MatrixEvolution.commute_of_hasDerivWithinAt_Icc}
+    \leanok
+    Let $G:[0,T]\to M_n(\C)$ be continuous. The equation $U'=iGU$, $U(0)=1$, has
+    exactly one solution on $[0,T]$. If every $G(t)$ is Hermitian, every $U(t)$
+    is unitary. A matrix that commutes with every $G(t)$ commutes with every
+    $U(t)$.
+\end{theorem}
+\begin{proof}\leanok
+    On intervals of length less than $1/(2\max\lVert G\rVert)$ the integral
+    equation has a solution by contraction, and finitely many such solutions are
+    joined. Uniqueness is Gronwall's inequality. For Hermitian $G$ the derivative
+    of $U^\dagger U$ is $U^\dagger(-iG+iG)U=0$. If $W$ commutes with every $G(t)$,
+    then $WU$ and $UW$ solve the same equation with the same initial value.
+\end{proof}
+
+\begin{theorem}[Comparison and commutation of evolutions]
+    \label{thm:decaying_evolution_comparison}
+    \lean{MatrixEvolution.norm_sub_le_of_hasDerivWithinAt_Icc,
+        MatrixEvolution.hasDerivWithinAt_mul_of_commute,
+        MatrixEvolution.hasDerivWithinAt_conjTranspose_mul,
+        MatrixEvolution.norm_sub_mul_mul_le}
+    \leanok
+    Let $U'=iGU$ and $V'=iHV$ on $[0,T]$ with $U(0)=V(0)=1$.
+    \begin{enumerate}
+        \item If $G$ and $H$ are Hermitian and $\lVert G(t)-H(t)\rVert\le\varepsilon$
+              for all $t$, then $\lVert U(t)-V(t)\rVert\le\varepsilon t$.
+        \item If $U(t)$ commutes with $H(t)$, then $(UV)'=i(G+H)UV$ at $t$.
+        \item If $G$ is Hermitian and $W'=i(G+H)W$, then $K=U^\dagger W$ solves
+              $K'=i(U^\dagger HU)K$.
+        \item Let $G$, $H$, $G_1$ and $G_2$ be Hermitian, let $W'=i(G+H)W$ and
+              $K_j'=iG_jK_j$ with initial values $1$, and let $K_1(t)$ commute with
+              $G_2(t)$. If
+              $\lVert U^\dagger HU-G_1-G_2\rVert\le\varepsilon$ on $[0,T]$, then
+              $\lVert W(t)-U(t)K_1(t)K_2(t)\rVert\le\varepsilon t$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_unitary_evolution}
+    The derivative of $U^\dagger V$ is $iU^\dagger(H-G)V$, of norm at most
+    $\varepsilon$, which gives the first claim. The second and third are the
+    product rule. For the last, $K=U^\dagger W$ has the generator $U^\dagger HU$ and
+    $K_1K_2$ has the generator $G_1+G_2$, and
+    $\lVert W-UK_1K_2\rVert=\lVert K-K_1K_2\rVert$.
+\end{proof}
+
+\begin{lemma}[Supports and product unitaries]
+    \label{lem:decaying_support_symmetry}
+    \lean{ManyBody.mem_supportedOperators_of_hasDerivWithinAt_Icc,
+        ManyBody.regionExpectation_piKronecker_conj,
+        ManyBody.commute_regionExpectation_of_commute_piKronecker}
+    \leanok
+    \uses{def:sites_region_expectation, def:sites_supported}
+    If the generator $G(t)$ is supported on $D$ for all $t$, so is the evolution
+    $U(t)$. For a product $W=\bigotimes_vw_v$ of unitaries at the sites and every
+    operator $A$, $E_D(WAW^\dagger)=WE_D(A)W^\dagger$. If $W$ commutes with $A$, it
+    commutes with $E_D(A)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_unitary_evolution, thm:sites_region_expectation}
+    An operator is supported on $D$ exactly when it commutes with all operators
+    supported on $V\setminus D$, so the first claim is the last statement of
+    Theorem~\ref{thm:decaying_unitary_evolution}. Conjugation by $W$ preserves the
+    operators supported on $D$. The operator $M=E_D(WAW^\dagger)-WE_D(A)W^\dagger$
+    is therefore supported on $D$, and $\Tr(BE_D(A))=\Tr(BA)$ for $B$ supported on
+    $D$ gives $\Tr(M^\dagger M)=0$.
+\end{proof}
+
+\section{Decay functions}
+\label{sec:decaying_functions}
+
+\begin{definition}[Decay function]
+    \label{def:decay_function}
+    \lean{ManyBody.IsDecayFunction}
+    \leanok
+    A decay function with constants $N$ and $C$ is a nonnegative nonincreasing
+    function $F$ of the distance such that, for all sites $x$ and $y$,
+    \begin{align}
+        \sum_zF(d(x,z))              & \le N, \notag                       \\
+        \sum_zF(d(x,z))F(d(z,y)) & \le C\,F(d(x,y)).
+        \label{eq:decay_convolution}
+    \end{align}
+    These are the conditions
+    of~\cite{BachmannMichalakisNachtergaeleSims2012} on the function that measures
+    the decay of an interaction.
+\end{definition}
+
+\begin{definition}[Decay bound of an interaction]
+    \label{def:decay_bound}
+    \lean{ManyBody.HasDecayBound}
+    \leanok
+    Let $(T_i)_{i\in I}$ be a finite family of regions and $(\beta_i)_{i\in I}$ real
+    weights. The family has the $F$-decay bound $b$ when
+    \begin{align}
+        \sum_{i:\,x,y\in T_i}\beta_i\le b\,F(d(x,y))
+        \label{eq:decay_bound}
+    \end{align}
+    for all sites $x$ and $y$~\cite{BachmannMichalakisNachtergaeleSims2012}.
+\end{definition}
+
+\begin{definition}[Stretched-exponential decay function]
+    \label{def:stretched_decay_function}
+    \lean{ManyBody.stretchedDecayFunction}
+    \leanok
+    For real $c$ and $\alpha$ and $q\in\N$ let
+    $F_{c,\alpha,q}(r)=e^{-cr^\alpha}(r+1)^{-q}$ for $r\in\N$ and
+    $F_{c,\alpha,q}(\infty)=0$.
+\end{definition}
+
+\begin{theorem}[Stretched exponentials are decay functions]
+    \label{thm:stretched_decay_function}
+    \lean{ManyBody.isDecayFunction_stretchedDecayFunction,
+        ManyBody.exists_isDecayFunction_stretchedDecayFunction}
+    \leanok
+    \uses{def:decay_function, def:stretched_decay_function}
+    For all $K_G$ and $k$ there are $N,C>0$ such that, on every finite graph whose
+    spheres have at most $K_G(r+1)^k$ sites, $F_{c,\alpha,k+2}$ is a decay function
+    with constants $N$ and $C$ for all $c\ge0$ and $0<\alpha\le1$.
+\end{theorem}
+\begin{proof}\leanok
+    The sum over the sites is at most $\sum_r|K_G|(r+1)^{-2}\le2|K_G|$. Since
+    $(r+s)^\alpha\le r^\alpha+s^\alpha$, the exponential factors satisfy
+    $e^{-cr^\alpha}e^{-cs^\alpha}\le e^{-ct^\alpha}$ for $t\le r+s$. For the
+    polynomial factors, $t+1\le2\max(r+1,s+1)$ gives
+    \begin{align}
+        \frac1{(r+1)^{k+2}(s+1)^{k+2}}\le\frac{2^{k+2}}{(t+1)^{k+2}}
+        \Bigl(\frac1{(r+1)^{k+2}}+\frac1{(s+1)^{k+2}}\Bigr), \notag
+    \end{align}
+    and the sum over the intermediate site is bounded as before.
+\end{proof}
+
+\begin{lemma}[Tail sums]
+    \label{lem:stretched_decay_tail}
+    \lean{ManyBody.sum_stretchedDecayFunction_le_exp,
+        ManyBody.card_graphBall_le_of_card_sphere_le}
+    \leanok
+    \uses{def:stretched_decay_function, def:dynamics_graph_ball}
+    Let the spheres of $G$ have at most $K_G(r+1)^k$ sites and let $c,\alpha\ge0$.
+    If every $y\in D$ has $d(x,y)\ge l$, then
+    $\sum_{y\in D}F_{c,\alpha,k+2}(d(x,y))\le2|K_G|e^{-cl^\alpha}$. A ball of radius
+    $r$ has at most $|K_G|(r+1)^{k+1}$ sites.
+\end{lemma}
+\begin{proof}\leanok
+    The factor $e^{-cr^\alpha}$ is at most $e^{-cl^\alpha}$ for $r\ge l$, and the
+    remaining sum is at most $2|K_G|$.
+\end{proof}
+
+\begin{theorem}[Terms on neighbourhoods]
+    \label{thm:decay_bound_neighborhoods}
+    \lean{ManyBody.exists_hasDecayBound_graphNeighborhood,
+        ManyBody.exists_hasDecayBound_graphBall}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function,
+        def:dynamics_graph_neighborhood}
+    Let $0<\alpha\le1$, $C_0\ge0$, $c'\ge0$, $2^\alpha c'<c$ and $R\in\N$. There is
+    $C'>0$, depending on these numbers and on $K_G$ and $k$, with the following
+    property on every finite graph whose spheres have at most $K_G(r+1)^k$ sites.
+    Let $(S_i)_i$ be regions of diameter at most $R$ with weights $w_i\ge0$ such
+    that $\sum_{i:\,x\in S_i}w_i\le J$ at every site $x$, and let
+    $\beta_{i,r}\le w_iC_0e^{-cr^\alpha}$ for $0\le r<M$. Then the regions $N_r(S_i)$
+    with the weights $\beta_{i,r}$ have the $F_{c',\alpha,k+2}$-decay bound $C'J$.
+    In particular, the balls $N_r(x)$ with weights at most $JC_0e^{-cr^\alpha}$,
+    where $J\ge0$, have the decay bound $C'J$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:stretched_decay_tail}
+    Two sites $x$ and $y$ of $N_r(S_i)$ have distance at most $2r+R$, so
+    \begin{align}
+        e^{-cr^\alpha}\le e^{c'R^\alpha}e^{-c'd(x,y)^\alpha}
+        e^{-(c-2^\alpha c')r^\alpha}. \notag
+    \end{align}
+    The weights $w_i$ with $x\in N_r(S_i)$
+    sum to at most $J|N_r(x)|$, which is polynomial in $r$, and the last factor
+    makes the sum over $r$ finite. The loss $2^\alpha$ in the rate comes from pairs
+    of sites on opposite sides of a ball.
+\end{proof}
+
+\section{Propagation}
+\label{sec:decaying_propagation}
+
+In this section $\Phi(t)=(h_i(t))_{i\in I}$, $t\in[0,1]$, is a family of
+interactions with supports $T_i$, with Hermitian terms that depend continuously
+on $t$, $\lVert h_i(t)\rVert\le\beta_i$ for all $t$, and $(T_i,\beta_i)$ has an
+$F$-decay bound $b$. Its Hamiltonian is $H(t)$ and its propagator is the solution
+of $U'=iHU$, $U(0)=1$.
+
+\begin{theorem}[Propagation bound]
+    \label{thm:decaying_propagation}
+    \lean{ManyBody.norm_commutator_propagator_le,
+        ManyBody.norm_commutator_heisenbergEvolution_le}
+    \leanok
+    \uses{def:decay_function, def:decay_bound, def:dynamics_interaction,
+        def:dynamics_heisenberg}
+    Let $F$ be a decay function with convolution constant $C>0$. If $A$ and $B$ are
+    supported on disjoint regions $Y$ and $Z$, then for $t\in[0,1]$
+    \begin{align}
+        \lVert[U(t)^\dagger AU(t),B]\rVert\le
+        2\lVert A\rVert\lVert B\rVert\,\frac{e^{2bCt}-1}{C}
+        \sum_{x\in Y}\sum_{y\in Z}F(d(x,y)).
+        \label{eq:decaying_propagation}
+    \end{align}
+    For an interaction that does not depend on time, with
+    $\beta_i=\lVert h_i\rVert$, the same bound holds for the Heisenberg evolution
+    at every real $t$, with $|t|$ in place of $t$. This is the propagation bound
+    of~\cite{BachmannMichalakisNachtergaeleSims2012} on a finite graph.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_unitary_evolution}
+    Let $C_A(t)$ be the norm of the commutator. The terms that do not meet $Y$
+    commute with $A$, and the interaction picture gives
+    \begin{align}
+        C_A(t)\le\lVert[A,B]\rVert+2\lVert A\rVert
+        \sum_{i:\,T_i\cap Y\ne\emptyset}\int_0^t C_{h_i(s)}(s)\,ds. \notag
+    \end{align}
+    The same inequality holds for every term $h_i(s)$ in place of $A$. By
+    (\ref{eq:decay_bound}) and (\ref{eq:decay_convolution}), the right side of
+    (\ref{eq:decaying_propagation}) for the terms, increased where the supports meet
+    $Z$, satisfies the reversed system of integral inequalities, so it bounds the
+    solution. Rescaling the time and changing the sign of the interaction gives the
+    bound for all real times.
+\end{proof}
+
+\begin{theorem}[Localization of the evolution]
+    \label{thm:decaying_localization}
+    \lean{ManyBody.norm_propagator_sub_regionExpectation_le,
+        ManyBody.exists_norm_propagator_sub_regionExpectation_le}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $b\ge0$ and let $A$ be supported on $S\subseteq D$. For a decay function $F$ with
+    convolution constant $C>0$ and $t\in[0,1]$,
+    \begin{align}
+        \lVert U(t)^\dagger AU(t)-E_D(U(t)^\dagger AU(t))\rVert\le
+        2\lVert A\rVert\,\frac{e^{2bCt}-1}{C}
+        \sum_{x\in S}\sum_{y\notin D}F(d(x,y)). \notag
+    \end{align}
+    For all $K_G$, $k$, $b_1$, $c>0$ and $0<\alpha\le1$ there is $C'>0$ such that on
+    every finite graph whose spheres have at most $K_G(r+1)^k$ sites, for
+    $F=F_{c,\alpha,k+2}$ and $0\le b\le b_1$, the left side with $D=N_l(S)$ is at most
+    $b\lVert A\rVert|S|C'e^{-cl^\alpha}$. This is the quasi-locality of the evolution
+    in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation, thm:stretched_decay_function,
+        lem:stretched_decay_tail}
+    The error of the region expectation is at most the sum over $y\notin D$ of the
+    largest norm of the commutator with a unitary at the site $y$, and
+    (\ref{eq:decaying_propagation}) bounds each. For the second claim,
+    $C^{-1}(e^{2bCt}-1)\le2be^{2b_1C}$, and the sums over $y\notin N_l(S)$ are
+    bounded by Lemma~\ref{lem:stretched_decay_tail}.
+\end{proof}
+
+\begin{theorem}[Localization of the inverse evolution]
+    \label{thm:decaying_inverse_localization}
+    \lean{ManyBody.hasDerivWithinAt_reversed_propagator,
+        ManyBody.exists_norm_inverse_propagator_sub_regionExpectation_le}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    The second bound of Theorem~\ref{thm:decaying_localization} holds with the same constant
+    for $U(t)AU(t)^\dagger$ in place of $U(t)^\dagger AU(t)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization}
+    The unitaries $W(s)=U(t(1-s))U(t)^\dagger$ satisfy $W(0)=1$, $W(1)=U(t)^\dagger$ and
+    $W'(s)=i\,(-t)H(t(1-s))\,W(s)$. The interaction $-t\,\Phi(t(1-s))$ has the same decay
+    bound, since $t\le1$.
+\end{proof}
+
+\begin{theorem}[Localization at all times]
+    \label{thm:decaying_localization_all_times}
+    \lean{ManyBody.norm_heisenbergEvolution_sub_regionExpectation_le,
+        ManyBody.exists_norm_heisenbergEvolution_sub_graphNeighborhood_le}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function, def:dynamics_heisenberg,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $\Phi$ be a Hermitian interaction that does not depend on time, with
+    $\beta_i=\lVert h_i\rVert$, Hamiltonian $H$ and Heisenberg evolution $\tau_t$, and
+    let $b\ge0$. The first bound of Theorem~\ref{thm:decaying_localization} holds for
+    $\tau_t(A)$ at every real $t$, with $|t|$ in place of $t$. For all $K_G$, $k$, $b_1$,
+    $c>0$ and $0<\alpha\le1$ there are $C',v>0$ such that on every finite graph whose
+    spheres have at most $K_G(r+1)^k$ sites, for $F=F_{c,\alpha,k+2}$, $b\le b_1$, $A$
+    supported on $S$, $l\in\N$ and $t\in\R$,
+    \begin{align}
+        \lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\le
+        \lVert A\rVert\,|S|\,C'e^{v|t|-cl^\alpha}.
+        \label{eq:decaying_velocity}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation, thm:stretched_decay_function,
+        lem:stretched_decay_tail}
+    The proof of Theorem~\ref{thm:decaying_localization} applies at every real time.
+    With $C$ the convolution constant, $e^{2bC|t|}-1\le e^{v|t|}$ for
+    $v=2|b_1|C+1$.
+\end{proof}
+
+\begin{theorem}[Locality of the generator of the spectral flow]
+    \label{thm:decaying_generator_locality}
+    \lean{ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasDecayBound,
+        ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound}
+    \leanok
+    \uses{def:spectral_flow_generator, def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $0<\alpha,\beta\le1$, $c,c_0>0$, $C_0\ge0$ and $b_1\in\R$. There are $C',c'>0$,
+    depending on these numbers and on $K_G$ and $k$, such that for every interaction as
+    in Theorem~\ref{thm:decaying_localization_all_times}, every real function $f$ with
+    $|f(t)|\le C_0e^{-c_0|t|^\beta}$, every $A$ supported on $S$ and every $l\in\N$, the
+    average $B=\int f(t)\tau_t(A)\,dt$ satisfies
+    \begin{align}
+        \lVert B-E_{N_l(S)}(B)\rVert\le
+        \lVert A\rVert(|S|+1)\,C'e^{-c'l^{\alpha\beta}}. \notag
+    \end{align}
+    For $\delta>0$ and an integer $p\ge1$, this holds with $\beta=p/(p+1)$ for the
+    generator $D(H,A)$ of the spectral flow and for the filtered operator
+    $\mathcal F_H(A)$, with constants depending also on $p$ and $\delta$. Compare the
+    locality of the generator in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization_all_times, thm:spectral_flow_kernel_decay,
+        thm:spectral_kernel_decay}
+    For $|t|\le cl^\alpha/(2v)$ the bound (\ref{eq:decaying_velocity}) is at most
+    $\lVert A\rVert|S|C'e^{-cl^\alpha/2}$. For larger $|t|$ the integrand has norm at most
+    $2\lVert A\rVert|f(t)|$, and the tail of $f$ is a stretched exponential in
+    $(l^\alpha)^\beta$. The two kernels have the required decay.
+\end{proof}
+
+\section{Cutting an evolution along a region}
+\label{sec:decaying_cut}
+
+The family $\Phi(t)$, its bounds and its propagator $U$ are as in
+Section~\ref{sec:decaying_propagation}, and $J$ is a region.
+
+\begin{definition}[Factors of a cut evolution]
+    \label{def:cut_propagator}
+    \lean{ManyBody.insideTerms, ManyBody.outsideTerms, ManyBody.nearCrossingTerms,
+        ManyBody.IsCutPropagator}
+    \leanok
+    \uses{def:sites_crossing_terms, def:dynamics_partial_hamiltonian,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $H_J$ be the sum of the terms supported in $J$, $H_{J^c}$ the sum of the
+    remaining terms supported in $J^c=V\setminus J$, and $H_\partial$ the sum of
+    the terms crossing $J$. Let $U_J$ and $U_{J^c}$ be the propagators of $H_J$ and
+    $H_{J^c}$, and $U_0=U_JU_{J^c}$. For sets $P_1$ and $P_2$ of indices and regions
+    $Z_1$ and $Z_2$, let $K_j$ be the solution of
+    \begin{align}
+        K_j'=i\,E_{Z_j}\bigl(U_0^\dagger H_{P_j}U_0\bigr)K_j,\qquad K_j(0)=1.
+        \label{eq:cut_factor}
+    \end{align}
+    The crossing terms near a set $D$ of sites, at radius $m$, are those with
+    support in $N_m(D)$.
+\end{definition}
+
+\begin{theorem}[Properties of the factors]
+    \label{thm:cut_propagator_properties}
+    \lean{ManyBody.exists_isCutPropagator,
+        ManyBody.IsCutPropagator.mem_unitaryGroup,
+        ManyBody.IsCutPropagator.mem_supportedOperators,
+        ManyBody.IsCutPropagator.commute_inside_outside,
+        ManyBody.IsCutPropagator.commute_piKronecker}
+    \leanok
+    \uses{def:cut_propagator}
+    The factors $U_J$, $U_{J^c}$, $K_1$ and $K_2$ exist and are unitary. They are
+    supported on $J$, $J^c$, $Z_1$ and $Z_2$, and $U_J$ commutes with $U_{J^c}$. A
+    product of unitaries at the sites that commutes with every term $h_i(t)$
+    commutes with the four factors.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_unitary_evolution, lem:decaying_support_symmetry}
+    The four generators are continuous and Hermitian and have the stated supports.
+    If a product unitary $W$ commutes with all terms, it commutes with $U_0$ and
+    $U_0^\dagger$, and so with the generators in (\ref{eq:cut_factor}).
+\end{proof}
+
+\begin{theorem}[The factor of the crossing terms]
+    \label{thm:cut_interaction_picture}
+    \lean{ManyBody.IsCutPropagator.hasDerivWithinAt_interactionPicture,
+        ManyBody.IsCutPropagator.hasDerivWithinAt_mul,
+        ManyBody.Interaction.partialHamiltonian_inside_add_outside_add_crossing}
+    \leanok
+    \uses{def:cut_propagator}
+    $H=H_J+H_{J^c}+H_\partial$, $U_0'=i(H_J+H_{J^c})U_0$, and $U=U_0K$ where
+    $K=U_0^\dagger U$ solves $K'=i(U_0^\dagger H_\partial U_0)K$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_evolution_comparison, thm:cut_propagator_properties}
+    The operator $U_J$ commutes with $H_{J^c}$, since their supports are disjoint.
+    The claims are the second and third parts of
+    Theorem~\ref{thm:decaying_evolution_comparison}.
+\end{proof}
+
+\begin{lemma}[Crossing terms far from the boundary]
+    \label{lem:cut_boundary_weight}
+    \lean{ManyBody.exists_sum_sum_stretchedDecayFunction_le,
+        ManyBody.exists_mem_boundary_edist_le,
+        ManyBody.HasDecayBound.sum_le_of_boundary,
+        ManyBody.exists_boundary_pair_of_not_subset}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function,
+        def:dynamics_graph_neighborhood}
+    Let $D$ contain an endpoint of every edge between $J$ and $J^c$.
+    \begin{enumerate}
+        \item If $x$ and $y$ lie on different sides of $J$ and $d(x,y)<\infty$, some
+              $z\in D$ has $d(x,z)\le d(x,y)$.
+        \item Let $D=D_1\cup D_2$ with $N_l(D_1)\cap N_l(D_2)=\emptyset$, and let
+              $2m\le l$. A support with finite distances between its sites that
+              crosses $J$ and is contained neither in $N_m(D_1)$ nor in $N_m(D_2)$
+              contains $x$ and $y$ with $d(x,y)\ge m$ and $d(x,z)\le d(x,y)$ for some
+              $z\in D$.
+        \item Let $\beta_i,b\ge0$ and let $S$ bound, for every $z$, the sum of $F(d(x,y))$ over the pairs
+              with $d(x,z)\le d(x,y)$ and $d(x,y)\ge m$. If every $i\in P$ with
+              $\beta_i\ne0$ has such a pair in $T_i$ for some $z\in D$, then
+              $\sum_{i\in P}\beta_i\le b|D|S$.
+        \item For $0\le c'<c$ and $0<\alpha\le1$, the sum in the third part for
+              $F=F_{c,\alpha,k+2}$ is at most $Me^{-c'm^\alpha}$, with $M$ depending
+              only on $K_G$, $k$, $c$, $c'$ and $\alpha$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:stretched_decay_tail}
+    A shortest path from $x$ to $y$ uses an edge between $J$ and $J^c$, which gives
+    the first part. For the second, a site $x$ of the support outside both
+    neighbourhoods and a site $y$ of the support on the other side of $J$ have a
+    $z\in D$ with $m<d(x,z)\le d(x,y)$. If there is no such site, the support has a
+    site $x\in N_m(D_1)$ and a site $y\in N_m(D_2)$, and $d(x,y)>m$ because
+    $N_{2m}(D_1)$ and $N_m(D_2)$ are disjoint. The third part is
+    (\ref{eq:decay_bound}) summed over $z$, $x$ and $y$. In the last part the sum over
+    $y$ is at most $2|K_G|e^{-c\max(d(x,z),m)^\alpha}$, and
+    $e^{-(c-c')d(x,z)^\alpha}$ is summable over $x$.
+\end{proof}
+
+\begin{lemma}[Localization of the evolved crossing terms]
+    \label{lem:cut_term_localization}
+    \lean{ManyBody.norm_partialHamiltonian_sub_regionExpectation_le}
+    \leanok
+    \uses{def:decay_bound, def:sites_region_expectation,
+        def:dynamics_partial_hamiltonian}
+    Let $F$ be a decay function with convolution constant $C>0$, let $b\ge0$, and let
+    $(g_i)$ be an interaction with the supports $T_i$ and $\lVert g_i\rVert\le\beta_i$.
+    If $T_i\subseteq N\subseteq Z$ for $i\in P$ and $g_P=\sum_{i\in P}g_i$, then for
+    $t\in[0,1]$
+    \begin{align}
+        \lVert U(t)^\dagger g_PU(t)-E_Z(U(t)^\dagger g_PU(t))\rVert\le
+        2\,\frac{e^{2bCt}-1}{C}\,b\,F(0)\sum_{x\in N}\sum_{y\notin Z}F(d(x,y)).
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization}
+    Sum the first bound of Theorem~\ref{thm:decaying_localization} over $i\in P$ and
+    exchange the sums over $i$ and $x\in T_i$. The weights of the terms containing $x$
+    sum to at most $bF(0)$.
+\end{proof}
+
+\begin{theorem}[Factorization across a cut]
+    \label{thm:cut_factorization}
+    \lean{ManyBody.IsCutPropagator.norm_sub_le,
+        ManyBody.exists_norm_propagator_sub_cut_le, ManyBody.exists_cut_factorization}
+    \leanok
+    \uses{def:cut_propagator, def:stretched_decay_function, def:decay_bound}
+    Let $K_G,b_1\in\R$, $k\in\N$, $0<\alpha\le1$, $c'\ge0$ and $2^\alpha c'<c$. There
+    is $C>0$ with the following property on every finite graph whose spheres have at
+    most $K_G(r+1)^k$ sites, for every family $\Phi(t)$ with an
+    $F_{c,\alpha,k+2}$-decay bound $0\le b\le b_1$. Let $D_1\cup D_2$ contain an
+    endpoint of every edge between $J$ and $J^c$, and let $N_l(D_1)\subseteq Z_1$ and
+    $N_l(D_2)\subseteq Z_2$ with $Z_1\cap Z_2=\emptyset$. For the factors $K_j$ of the
+    crossing terms near $D_j$ at radius $\lfloor l/2\rfloor$ and all $t\in[0,1]$,
+    \begin{align}
+        \lVert U(t)-U_J(t)U_{J^c}(t)K_1(t)K_2(t)\rVert\le
+        b\,(|D_1|+|D_2|)\,C\,e^{-c'l^\alpha}.
+        \label{eq:cut_factorization}
+    \end{align}
+    The factors are unitary, are supported on $J$, $J^c$, $Z_1$ and $Z_2$, and commute
+    with every product of unitaries at the sites that commutes with all terms.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_evolution_comparison, thm:cut_propagator_properties,
+        thm:cut_interaction_picture, lem:cut_boundary_weight,
+        lem:cut_term_localization, thm:stretched_decay_function,
+        lem:stretched_decay_tail}
+    Let $m=\lfloor l/2\rfloor$. By Theorem~\ref{thm:decaying_evolution_comparison} the
+    left side is at most the largest norm of
+    $U_0^\dagger H_\partial U_0-\sum_jE_{Z_j}(U_0^\dagger H_{P_j}U_0)$. The sets $P_1$
+    and $P_2$ are disjoint, and by Lemma~\ref{lem:cut_boundary_weight} the crossing
+    terms outside $P_1\cup P_2$ have norm at most
+    $b(|D_1|+|D_2|)Me^{-2^\alpha c'm^\alpha}$. The operator $U_0$ is the propagator
+    of the terms that do not cross $J$, which have the same decay bound. By
+    Lemma~\ref{lem:cut_term_localization} with $N=N_m(D_j)$, the error of the $j$th
+    expectation is at most a constant times
+    $b|D_j|(m+1)^{k+1}e^{-cm^\alpha}$, since the sites of $N_m(D_j)$ have distance
+    greater than $m$ from the complement of $Z_j$. The power of $m$ is absorbed in the
+    rate $2^\alpha c'<c$, and $l^\alpha\le2^\alpha m^\alpha+1$.
+\end{proof}
+
+\begin{theorem}[Conjugation by the uncut factor]
+    \label{thm:cut_conjugation_locality}
+    \lean{ManyBody.IsCutPropagator.hasDerivWithinAt_mul_restrict,
+        ManyBody.exists_norm_cut_conj_sub_regionExpectation_le}
+    \leanok
+    \uses{def:cut_propagator, def:decay_bound, def:stretched_decay_function,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    For all $K_G$, $k$, $b_1$, $c>0$ and $0<\alpha\le1$ there is $C>0$ such that on every
+    finite graph whose spheres have at most $K_G(r+1)^k$ sites, for an
+    $F_{c,\alpha,k+2}$-decay bound $0\le b\le b_1$, the product
+    $U_0(t)=U_I(t)U_{I^c}(t)$ satisfies
+    \begin{align}
+        \lVert U_0(t)AU_0(t)^\dagger-E_{N_l(S)}(U_0(t)AU_0(t)^\dagger)\rVert
+        \le b\lVert A\rVert|S|\,Ce^{-cl^\alpha} \notag
+    \end{align}
+    for every $I$, $S$, every $A$ supported on $S$, $l\in\N$ and $t\in[0,1]$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cut_propagator_properties, thm:decaying_inverse_localization}
+    $U_0$ is the propagator of the terms that do not cross $I$. Apply
+    Theorem~\ref{thm:decaying_inverse_localization} to them.
+\end{proof}
+
+\begin{theorem}[Cutting a ring at the ends of an arc]
+    \label{thm:cut_factorization_ring}
+    \lean{ManyBody.exists_cut_factorization_cycleGraph,
+        ManyBody.card_edist_eq_cycleGraph_le, ManyBody.mem_ends_of_adj_cycleGraph}
+    \leanok
+    \uses{def:cut_propagator, def:stretched_decay_function, def:decay_bound}
+    Let $b_1\in\R$, $0<\alpha\le1$, $c'\ge0$ and $2^\alpha c'<c$. There is $C>0$ with the
+    following property for every $N\ge1$ and every family $\Phi(t)$ on the cycle graph
+    with sites $0,\dots,N-1$ and with an $F_{c,\alpha,2}$-decay bound
+    $0\le b\le b_1$. Let $J$ be the arc $\{a,\dots,a'\}$ or its complement, where
+    $a+1+2l\le a'$ and $a'+1+2l\le a+N$. With $Z_1=N_l(a)$ and $Z_2=N_l(a')$, the
+    factors $K_1$ and $K_2$ of the crossing terms near $a$ and near $a'$ at radius
+    $\lfloor l/2\rfloor$ satisfy, for $t\in[0,1]$,
+    \begin{align}
+        \lVert U(t)-U_J(t)U_{J^c}(t)K_1(t)K_2(t)\rVert\le b\,C\,e^{-c'l^\alpha}. \notag
+    \end{align}
+    The factors have the supports and the symmetry of
+    Theorem~\ref{thm:cut_factorization}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cut_factorization}
+    A sphere of the cycle graph has at most two sites. An edge between the arc and its
+    complement has $a$ or $a'$ as its endpoint in the arc. The conditions on $a$ and
+    $a'$ make the balls of radius $l$ around them disjoint, so
+    Theorem~\ref{thm:cut_factorization} applies with $D_1=\{a\}$ and $D_2=\{a'\}$.
+\end{proof}

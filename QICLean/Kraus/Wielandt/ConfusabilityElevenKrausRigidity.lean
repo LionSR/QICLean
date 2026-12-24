@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityFlagProduct
-public import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+import QICLean.Kraus.Wielandt.ConfusabilityFlagProduct
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
+import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # \(D = 6\) unconditional \(\dim W \le 13\) right-kernel ceiling and exact \(\dim W = 14\) lock

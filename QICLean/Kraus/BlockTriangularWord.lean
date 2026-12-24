@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Data.Matrix.Block
 public import QICLean.Kraus.Word
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Block-triangular word products and coordinate embeddings

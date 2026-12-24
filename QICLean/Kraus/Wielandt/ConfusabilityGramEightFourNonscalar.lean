@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalar
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
 public import QICLean.Kraus.Wielandt.ConfusabilityGramThreeDim
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalar
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The non-scalar branch at \((8, 4)\)

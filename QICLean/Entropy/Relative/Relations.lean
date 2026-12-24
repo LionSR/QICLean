@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Relative.KleinInequality
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Relations among relative entropies

@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Permutation.PermutationRepresentation
-
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
-public import Mathlib.RepresentationTheory.Maschke
-public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RepresentationTheory.Maschke
+import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
 /-!
 # Irreducible-representation labels of a finite group

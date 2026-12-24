@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Nat.Choose.Sum
-public import Lean.Elab.Tactic.Omega
+public import QICLean.Init.EmptyIndex
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Jordan block: powers, nilpotent shift, and the two-sided norm estimate

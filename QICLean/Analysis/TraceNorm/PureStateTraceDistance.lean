@@ -7,11 +7,13 @@ module
 
 public import QICLean.Analysis.TraceNorm.TraceDistance
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Aesop.Main
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace distance of two pure states

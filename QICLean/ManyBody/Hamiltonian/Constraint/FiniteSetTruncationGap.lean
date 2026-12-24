@@ -7,6 +7,10 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 public import QICLean.Analysis.Parameter.TruncationRadius
+public import QICLean.Analysis.Real.StretchedExponentialSummability
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # The truncated Hamiltonian keeps a unique gapped ground vector

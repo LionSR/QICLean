@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.NeumannInverse
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Analysis.Normed.Ring.Units
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.Order.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Calculus.NeumannInverse
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Range projectors of injective finite-dimensional maps

@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Circuit.Gate.TwoLevel
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Circuit.Gate.TwoLevel
+import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Attenuating a uniform success amplitude with one binary flag

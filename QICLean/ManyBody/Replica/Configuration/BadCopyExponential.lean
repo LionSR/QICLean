@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.InvariantExponentialComparison
-public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
 public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-public import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+import QICLean.Analysis.Exponential.InvariantExponentialComparison
+import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.Replica.ExcitationSymmetry
 
 /-!
 # Removing the bad-copy exponential on an actual excitation component

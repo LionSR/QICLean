@@ -7,7 +7,9 @@ module
 
 public import QICLean.Channel.Basic
 public import QICLean.Channel.Choi.RectangularChoi
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Map-level reverse-block criterion and finite tensor-product extension

@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Fintype.Prod
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Oriented edges of a graph on an ordered vertex type

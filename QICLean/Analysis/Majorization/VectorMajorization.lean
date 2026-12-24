@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.Birkhoff
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Data.Fin.Tuple.Sort
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Algebra.Order.Rearrangement
 public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.Birkhoff
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Majorization of real vectors

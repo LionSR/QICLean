@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausFamilyEncoding
-public import QICLean.Circuit.Geometry.Port
 public import QICLean.Circuit.Model.Approximate
 public import QICLean.Circuit.Model.Measurement
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Source `QCcc` blocks, sequential site LOCC, and fixed-block asymptotic phases
@@ -343,39 +344,82 @@ theorem IsQCccBlock.mono {B B' ℓ ℓ' : ℕ} {X Z : S → Type}
   exact ⟨E, F, i₁, i₂, i₃, i₄, e₀, u, sites, c, hD, hdim.mono subset_rfl hB, hu, hub,
     hd.trans hℓ, hnd, hlocc, hmap⟩
 
-/-- Every `QCcc` block of depth `ℓ` is an adaptive protocol of depth at most `ℓ`. -/
-theorem IsQCccBlock.isAdaptiveProtocol {B ℓ : ℕ} {X Z : S → Type}
-    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+/-- The output systems of a `QCcc` block at the sites outside `D` obey its dimension bound. -/
+theorem IsQCccBlock.output_dim_bounds {B ℓ : ℕ}
+    {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsQCccBlock Γ D B ℓ Φ) : IsAdaptiveProtocol Γ ℓ Φ := by
-  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, _, _, hu, _, hd, _, hlocc, rfl⟩ := h
+    (h : IsQCccBlock Γ D B ℓ Φ) :
+    ∀ s ∈ Dᶜ, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := by
+  obtain ⟨_, F, _, _, _, _, _, u, _, _, hD, hdim, hu, -, -, -, -, -⟩ := h
+  obtain ⟨uIdx⟩ := Circuit.nonempty_unique_index KrausGate.ev (hu.mono fun _ hK ↦ hK.1)
+  intro s hs
+  have hZF := hdim.output uIdx.default s hs
+  have hne : Nonempty (F s) := ⟨(Classical.choice (Nat.card_pos_iff.mp hZF.1).1).2⟩
+  have hsub : Subsingleton (F s) := (hD s (Finset.mem_compl.mp hs)).2
+  have hcardF : Nat.card (F s) = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, hne⟩
+  have hcard : Nat.card (Z s × F s) = Nat.card (Z s) := by
+    rw [Nat.card_prod, hcardF, mul_one]
+  rwa [hcard] at hZF
+
+/-- **Dimension-bounded circuit realization of a single `QCcc` block.** Every `QCcc` block of
+quantum depth at most `ℓ` with environments restricted to `D` and non-`D` bound `B` is realized
+by a branching trace-preserving circuit of depth at most `ℓ` satisfying `c.IsDimBounded Dᶜ B`. -/
+theorem IsQCccBlock.exists_circuit_isDimBounded {B ℓ : ℕ}
+    {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsQCccBlock Γ D B ℓ Φ) :
+    ∃ c : Circuit Γ KrausGate X Z,
+      c.Forall KrausGate.ev KrausFamily.IsTP ∧
+      c.IsDimBounded Dᶜ B ∧
+      c.depth ≤ ℓ ∧
+      c.map KrausGate.ev = Φ := by
+  have hZ : ∀ s ∈ Dᶜ, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := h.output_dim_bounds
+  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, hD, hdim, hu, -, hd, -, hlocc, rfl⟩ := h
+  obtain ⟨uIdx⟩ := Circuit.nonempty_unique_index KrausGate.ev (hu.mono fun _ hK ↦ hK.1)
+  have hX : ∀ s ∈ Dᶜ, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B := fun s hs ↦ by
+    have hXE := hdim.input s hs
+    have hsub : Subsingleton (E s) := (hD s (Finset.mem_compl.mp hs)).1
+    have hcardE : Nat.card (E s) = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨e₀ s⟩⟩
+    have hcard : Nat.card (X s × E s) = Nat.card (X s) := by
+      rw [Nat.card_prod, hcardE, mul_one]
+    rwa [hcard] at hXE
   let pL := qcccPrepareLayer (X := X) Γ e₀
   let tL := qcccTraceLayer Γ Z F
   let cTot := ((Circuit.ofLayer pL).comp u).comp (c.comp (Circuit.ofLayer tL))
-  refine ⟨cTot, ?_, ?_, ?_⟩
+  refine ⟨cTot, ?_, ?_, ?_, ?_⟩
   · refine Circuit.Forall.comp KrausGate.ev
       (Circuit.Forall.comp KrausGate.ev ⟨forall_qcccPrepareLayer e₀, fun _ ↦ trivial⟩
         (hu.mono fun _ hK ↦ hK.isTP))
       (Circuit.Forall.comp KrausGate.ev hlocc.forall_isTP
         ⟨forall_qcccTraceLayer Z F, fun _ ↦ trivial⟩)
+  · exact ((Circuit.isDimBounded_ofLayer pL hX hdim.input).comp hdim).comp
+      ((hlocc.isDimBounded (hdim.output uIdx.default)).comp
+        (Circuit.isDimBounded_ofLayer tL (hdim.output uIdx.default) hZ))
   · have h1 : (Circuit.ofLayer pL).depth = 0 := by
-      rw [Circuit.depth_ofLayer]
-      exact Layer.depth_ofOnsite _
+      rw [Circuit.depth_ofLayer]; exact Layer.depth_ofOnsite _
     have h2 : (Circuit.ofLayer tL).depth = 0 := by
-      rw [Circuit.depth_ofLayer]
-      exact Layer.depth_ofOnsite _
+      rw [Circuit.depth_ofLayer]; exact Layer.depth_ofOnsite _
     have h3 : c.depth = 0 := hlocc.depth_eq_zero
     calc
       cTot.depth
-        ≤ ((Circuit.ofLayer pL).comp u).depth +
-            (c.comp (Circuit.ofLayer tL)).depth := Circuit.depth_comp _ _
-      _ ≤ ((Circuit.ofLayer pL).depth + u.depth) +
-            (c.depth + (Circuit.ofLayer tL).depth) :=
+        ≤ ((Circuit.ofLayer pL).comp u).depth + (c.comp (Circuit.ofLayer tL)).depth :=
+          Circuit.depth_comp _ _
+      _ ≤ ((Circuit.ofLayer pL).depth + u.depth) + (c.depth + (Circuit.ofLayer tL).depth) :=
           Nat.add_le_add (Circuit.depth_comp _ _) (Circuit.depth_comp _ _)
       _ = u.depth := by omega
       _ ≤ ℓ := hd
   · simp only [cTot, pL, tL, Circuit.map_comp, LinearMap.comp_assoc]
+
+/-- Every `QCcc` block of depth `ℓ` is an adaptive protocol of depth at most `ℓ`. -/
+theorem IsQCccBlock.isAdaptiveProtocol {B ℓ : ℕ} {X Z : S → Type}
+    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsQCccBlock Γ D B ℓ Φ) : IsAdaptiveProtocol Γ ℓ Φ :=
+  let ⟨c, hc, _, hd, hmap⟩ := h.exists_circuit_isDimBounded
+  ⟨c, hc, hd, hmap⟩
 
 /-- One `QCcc` block is a `1`-block `QCcc` protocol. -/
 theorem IsQCccBlock.isQCccProtocol {B ℓ : ℕ} {X Z : S → Type}

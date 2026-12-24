@@ -7,10 +7,12 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Basic.Complex.Basic
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import Mathlib.Analysis.Complex.Basic
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Partial trace on bipartite matrices

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.Representation.TensorPower.Action
 
 /-!
 # A finite site family with one auxiliary site

@@ -6,10 +6,14 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Analysis.Support.MatrixFamilySupportProjection
-public import QICLean.Probability.Measurable.SpectralProjectionMeasurable
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Probability.Measurable.SpectralProjectionMeasurable
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # Measurable joint column supports

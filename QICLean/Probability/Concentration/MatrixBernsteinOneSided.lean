@@ -5,8 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Probability.Independence.Basic
+public import QICLean.Analysis.Real.BernsteinScalar
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Unrestricted matrix cumulant subadditivity and the one-sided Hermitian matrix Bernstein inequality

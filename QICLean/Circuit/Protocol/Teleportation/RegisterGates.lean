@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.UnitaryPlacement
-public import QICLean.Circuit.Model.UnitaryRegion
 public import QICLean.Circuit.Protocol.Teleportation.Chains
+public import QICLean.Circuit.Geometry.Graph
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Gates between distant registers of several sites in constant depth with measurements

@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarNormalForm
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The scalar branch of the \((8, 4)\) Gram-span problem

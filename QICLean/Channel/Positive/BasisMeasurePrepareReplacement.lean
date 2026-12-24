@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.Positive.StateMinorization
-public import QICLean.Channel.Positive.TraceMemoryReplacement
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Channel.Choi.Rectangular
+import QICLean.Channel.Positive.StateMinorization
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Replacement error for basis-measure-and-prepare channels

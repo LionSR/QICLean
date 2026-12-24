@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
-public import QICLean.ManyBody.Sites.Template.Clearance
+import QICLean.ManyBody.Sites.Template.Clearance
 
 /-!
 # Integer rectangles of lattice dyadic squares

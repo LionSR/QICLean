@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.Dilation.Stinespring
 public import QICLean.Circuit.Model.Protocol
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Approximate and asymptotic conversions
@@ -24,8 +27,11 @@ is an equivalence relation.
 `QuantumCircuit.IsProtocol`: unbranched circuits of trace-preserving plain gates, whose onsite
 families may enlarge the local bases, with every layer of cells of positive cost counted once
 whatever the size of the bases, and with no classical feedforward. The source's intersite gates
-act on fixed physical qudits and its protocols allow classical communication; no simulation or
-inclusion between the two relations is established. Documented in
+act on fixed physical qudits and its protocols allow classical communication. On the ring, with
+bases bounded independently of the size, equivalence here implies equivalence in the source's sense
+after an encoding into a fixed number of wires per site
+(`IsBoundedPhaseEquivalent.exists_portRing_isQCccPhaseEquivalent`); without a bound it is not
+(`not_isQCccAsymptoticConversion_portRing_bellState_unbounded`). Documented in
 `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 
 ## Main definitions
@@ -108,6 +114,18 @@ def IsPolylogAsymptoticBy (Q : ℕ → ℕ → ℝ → Prop) : Prop :=
 theorem IsPolylogAsymptoticBy.refl {Q : ℕ → ℕ → ℝ → Prop}
     (h : ∀ᶠ N in atTop, Q N 0 0) : IsPolylogAsymptoticBy Q :=
   ⟨0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds, h.mono fun _ hN ↦ ⟨0, by simp, hN⟩⟩
+
+/-- A polylogarithmic asymptotic conversion is translated into another one that, for large `N`,
+costs a fixed factor in the depth and nothing in the error. -/
+theorem IsPolylogAsymptoticBy.mul_depth {Q Q' : ℕ → ℕ → ℝ → Prop} (h : IsPolylogAsymptoticBy Q)
+    (c : ℕ) (hstep : ∀ᶠ N in atTop, ∀ T ε, Q N T ε → Q' N (c * T) ε) :
+    IsPolylogAsymptoticBy Q' := by
+  obtain ⟨p, C, ε, hC, hε, hN⟩ := h
+  refine ⟨p, c * C, ε, by positivity, hε, ?_⟩
+  filter_upwards [hN, hstep] with N ⟨T, hT, hQ⟩ hs
+  refine ⟨c * T, ?_, hs T (ε N) hQ⟩
+  rw [Nat.cast_mul, mul_assoc]
+  exact mul_le_mul_of_nonneg_left hT c.cast_nonneg
 
 /-- Composition of polylogarithmic asymptotic conversions when depths and errors add. -/
 theorem IsPolylogAsymptoticBy.trans_add {Q₁ Q₂ Q : ℕ → ℕ → ℝ → Prop}
@@ -208,6 +226,49 @@ theorem isApproxConversion_zero_iff {T : ℕ} {ρ : Matrix (Config X) (Config X)
   exact (traceNorm_eq_zero_iff _).mp
     (le_antisymm herr (traceNorm_nonneg _))
 
+omit [Fintype S] [DecidableEq S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] in
+/-- If the correlations of `A` and `B` factorize exactly in `σ'`, and `σ'` is within trace norm `ε`
+of `σ`, then they factorize in `σ` up to `ε ‖A‖ ‖B‖ (1 + 2c + ε)`, where `c` bounds `‖σ'‖₁`: each
+expectation in `σ` differs from the one in `σ'` by `|tr((σ - σ') X)| ≤ ε ‖X‖`. -/
+theorem norm_trace_mul_mul_sub_le_of_exact_factorization {n : Type*}
+    [Fintype n] [DecidableEq n] {σ σ' A B : Matrix n n ℂ} {c ε : ℝ}
+    (hexact : (σ' * (A * B)).trace = (σ' * A).trace * (σ' * B).trace)
+    (hσ' : traceNorm σ' ≤ c) (herr : traceNorm (σ' - σ) ≤ ε) :
+    ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
+      ε * ‖A‖ * ‖B‖ * (1 + 2 * c + ε) := by
+  set D := σ - σ'
+  have hD : traceNorm D ≤ ε := by
+    have hneg : D = (-1 : ℂ) • (σ' - σ) := by simp [D]
+    rw [hneg, traceNorm_smul, norm_neg, norm_one, one_mul]; exact herr
+  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hD
+  have hc : 0 ≤ c := (traceNorm_nonneg _).trans hσ'
+  have hsplit (M : Matrix n n ℂ) : (σ * M).trace = (σ' * M).trace + (D * M).trace := by
+    rw [← trace_add, ← Matrix.add_mul, add_sub_cancel]
+  have hbound (Y M : Matrix n n ℂ) {r : ℝ} (hY : traceNorm Y ≤ r) :
+      ‖(Y * M).trace‖ ≤ ‖M‖ * r :=
+    (norm_trace_mul_le_l2_opNorm_mul_traceNorm Y M).trans
+      (mul_le_mul_of_nonneg_left hY (norm_nonneg M))
+  have hid : (σ * (A * B)).trace - (σ * A).trace * (σ * B).trace =
+      (D * (A * B)).trace - (σ' * A).trace * (D * B).trace -
+        (D * A).trace * (σ' * B).trace - (D * A).trace * (D * B).trace := by
+    rw [hsplit, hsplit A, hsplit B, hexact]; ring
+  have h₁ := (hbound D (A * B) hD).trans (mul_le_mul_of_nonneg_right (norm_mul_le A B) hε)
+  have h₂ := hbound σ' A hσ'
+  have h₃ := hbound D B hD
+  have h₄ := hbound D A hD
+  have h₅ := hbound σ' B hσ'
+  rw [hid]
+  calc
+    _ ≤ ‖(D * (A * B)).trace‖ + ‖(σ' * A).trace‖ * ‖(D * B).trace‖ +
+          ‖(D * A).trace‖ * ‖(σ' * B).trace‖ + ‖(D * A).trace‖ * ‖(D * B).trace‖ :=
+      (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
+        (add_le_add ((norm_sub_le _ _).trans (add_le_add le_rfl (norm_mul _ _).le))
+          (norm_mul _ _).le)) (norm_mul _ _).le)
+    _ ≤ ‖A‖ * ‖B‖ * ε + (‖A‖ * c) * (‖B‖ * ε) + (‖A‖ * ε) * (‖B‖ * c) +
+          (‖A‖ * ε) * (‖B‖ * ε) := by gcongr
+    _ = _ := by ring
+
 omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
 /-- **Approximate factorization of correlations.** On a geometry whose cells have positive
 cost, let `σ` be converted in depth `T` with error `ε` from a product `⊗ₛ σ₀ s` of unit-trace
@@ -215,8 +276,7 @@ factors, and let `c = ‖⊗ₛ σ₀ s‖₁`. For operators `A`, `B` on region
 neighbourhoods,
 `|tr(σ AB) - tr(σ A) tr(σ B)| ≤ ε ‖A‖ ‖B‖ (1 + 2c + ε)`; for states `c = 1`.
 
-The exact output `σ'` of the protocol factorizes (`IsConversion.trace_mul_mul_eq`), and each
-expectation in `σ` differs from the one in `σ'` by `|tr((σ - σ') X)| ≤ ε ‖X‖`. An input `ρ`
+The exact output `σ'` of the protocol factorizes (`IsConversion.trace_mul_mul_eq`). An input `ρ`
 within trace norm `δ` of the product is covered by composing with the identity protocol,
 which converts the product into `ρ` in depth `0` with error `δ` (`IsApproxConversion.trans`).
 
@@ -233,48 +293,8 @@ theorem IsApproxConversion.norm_trace_mul_mul_sub_le [Fintype Γ.Cell]
     ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
       ε * ‖A‖ * ‖B‖ * (1 + 2 * traceNorm (piKronecker σ₀) + ε) := by
   obtain ⟨Φ, hΦ, herr⟩ := h
-  set σ' := Φ (piKronecker σ₀)
-  set c := traceNorm (piKronecker σ₀)
-  have hexact : (σ' * (A * B)).trace = (σ' * A).trace * (σ' * B).trace :=
-    IsConversion.trace_mul_mul_eq hpos hσ₀ ⟨Φ, hΦ, rfl⟩ hRR' hA hB
-  set D := σ - σ'
-  have hD : traceNorm D ≤ ε := by
-    have hneg : D = (-1 : ℂ) • (σ' - σ) := by simp [D]
-    rw [hneg, traceNorm_smul, norm_neg, norm_one, one_mul]
-    exact herr
-  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans hD
-  have hσ' : traceNorm σ' ≤ c := hΦ.traceNorm_map_le _
-  have hc : 0 ≤ c := traceNorm_nonneg _
-  have hsplit (M : Matrix (Config Z) (Config Z) ℂ) :
-      (σ * M).trace = (σ' * M).trace + (D * M).trace := by
-    rw [← trace_add, ← Matrix.add_mul, add_sub_cancel]
-  have hbound (Y M : Matrix (Config Z) (Config Z) ℂ) {r : ℝ} (hY : traceNorm Y ≤ r) :
-      ‖(Y * M).trace‖ ≤ ‖M‖ * r :=
-    (norm_trace_mul_le_l2_opNorm_mul_traceNorm Y M).trans
-      (mul_le_mul_of_nonneg_left hY (norm_nonneg M))
-  have hid : (σ * (A * B)).trace - (σ * A).trace * (σ * B).trace =
-      (D * (A * B)).trace - (σ' * A).trace * (D * B).trace -
-        (D * A).trace * (σ' * B).trace - (D * A).trace * (D * B).trace := by
-    rw [hsplit, hsplit A, hsplit B, hexact]
-    ring
-  have hAB : ‖A * B‖ ≤ ‖A‖ * ‖B‖ := norm_mul_le A B
-  have h₁ := hbound D (A * B) hD
-  have h₂ := hbound σ' A hσ'
-  have h₃ := hbound D B hD
-  have h₄ := hbound D A hD
-  have h₅ := hbound σ' B hσ'
-  rw [hid]
-  calc
-    _ ≤ ‖(D * (A * B)).trace‖ + ‖(σ' * A).trace‖ * ‖(D * B).trace‖ +
-          ‖(D * A).trace‖ * ‖(σ' * B).trace‖ + ‖(D * A).trace‖ * ‖(D * B).trace‖ := by
-      refine (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
-        (add_le_add ((norm_sub_le _ _).trans (add_le_add le_rfl (norm_mul _ _).le))
-          (norm_mul _ _).le)) (norm_mul _ _).le)
-    _ ≤ ‖A‖ * ‖B‖ * ε + (‖A‖ * c) * (‖B‖ * ε) + (‖A‖ * ε) * (‖B‖ * c) +
-          (‖A‖ * ε) * (‖B‖ * ε) := by
-      gcongr
-      exact h₁.trans (mul_le_mul_of_nonneg_right hAB hε)
-    _ = _ := by ring
+  exact norm_trace_mul_mul_sub_le_of_exact_factorization
+    (IsConversion.trace_mul_mul_eq hpos hσ₀ ⟨Φ, hΦ, rfl⟩ hRR' hA hB) (hΦ.traceNorm_map_le _) herr
 
 end Approximate
 

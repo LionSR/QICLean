@@ -9,9 +9,9 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Order.SuccPred.Archimedean
-public import QICLean.Algebra.Combinatorics.PathGraphConnected
-public import QICLean.Algebra.Combinatorics.FinsetEnumeration
 public import QICLean.Analysis.ClusterExpansion.Factorization
+import QICLean.Algebra.Combinatorics.PathGraphConnected
+import QICLean.Algebra.Combinatorics.FinsetEnumeration
 
 /-!
 # The cluster expansion on a path of terms

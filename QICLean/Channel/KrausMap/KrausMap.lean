@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Channel.KrausMap.KrausRepresentation
 public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Completely positive maps from finite Kraus families

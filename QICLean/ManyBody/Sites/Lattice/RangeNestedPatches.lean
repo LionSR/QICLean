@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Nested square patches for interactions of range `R`

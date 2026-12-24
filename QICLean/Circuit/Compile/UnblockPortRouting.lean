@@ -283,6 +283,82 @@ theorem ring_finRotate_notMem (hM : 2 ≤ M) {C : Finset (Fin M)}
   Finset.disjoint_left.mp (hring hj hj' (ring_finRotate_ne hM j))
     (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
 
+/-- **The parking schedule.** The data of every block is parked at one of its two ends, the right
+one where `d j = true`. Let `R U V d d' n Φ` say that the channel `Φ`, from systems `U` to systems
+`V` on the blocks, is carried out in depth `n` between data parked by `d` and by `d'`. Suppose that
+a layer costs `a` per unit of depth when the data of its gates meet, that is when the left block of
+every gate is parked right and the right one left; that parking the data anew costs at most `s`;
+and that costs add. Before each nonempty layer the data are parked where its gates need them, so a
+circuit of depth `T ≥ 1` costs `a * T + s * (T - 1)`. At depth `0` nothing is moved.
+
+The bounds `𝓑` on the local dimensions are those of the circuit. -/
+theorem exists_parking_schedule (hM : 2 ≤ M) (𝓑 : Set ℕ) (a s : ℕ)
+    (R : ∀ (U V : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+      [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)], (Fin M → Bool) → (Fin M → Bool) → ℕ →
+      (Matrix (Config U) (Config U) ℂ →ₗ[ℂ] Matrix (Config V) (Config V) ℂ) → Prop)
+    (hpark : ∀ (U : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)],
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (U j) ∧ Nat.card (U j) ≤ B) → (∀ j, Nonempty (U j)) →
+      ∀ d d', R U U d d' (if d = d' then 0 else s) LinearMap.id)
+    (hlayer : ∀ (U V : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+      [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)],
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (U j) ∧ Nat.card (U j) ≤ B) →
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (V j) ∧ Nat.card (V j) ≤ B) → (∀ j, Nonempty (U j)) →
+      ∀ L : Layer (Geometry.ring M) KrausGate U V, L.Forall KrausGate.ev KrausFamily.IsTP →
+      ∀ d, (∀ b ∈ L.cells, d b = true ∧ d (finRotate M b) = false) →
+      R U V d d (a * L.depth) ((Circuit.ofLayer L).map KrausGate.ev))
+    (hcomp : ∀ (U V W : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+      [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)] [∀ j, Fintype (W j)] [∀ j, DecidableEq (W j)],
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (V j) ∧ Nat.card (V j) ≤ B) →
+      ∀ {d d' d'' m n l Φ Ψ}, R U V d d' m Φ → R V W d' d'' n Ψ → m + n ≤ l →
+      R U W d d'' l (Ψ ∘ₗ Φ)) :
+    {U V : Fin M → Type} → [∀ j, Fintype (U j)] → [∀ j, DecidableEq (U j)] →
+    [∀ j, Nonempty (U j)] → [∀ j, Fintype (V j)] → [∀ j, DecidableEq (V j)] →
+    (d₀ : Fin M → Bool) → (c : Circuit (Geometry.ring M) KrausGate U V) →
+    c.IsUnbranched → c.Forall KrausGate.ev KrausFamily.IsTP →
+    (∀ B ∈ 𝓑, c.IsDimBounded Finset.univ B) →
+    ∃ d₁ d₂, (c.depth = 0 → d₁ = d₀) ∧
+      R U V d₁ d₂ (a * c.depth + s * (c.depth - 1)) (c.map KrausGate.ev)
+  | U, _, i₁, i₂, hne, i₃, i₄, d₀, Circuit.done _, _, _, hdim => by
+    obtain rfl : i₁ = i₃ := Subsingleton.elim _ _
+    obtain rfl : i₂ = i₄ := Subsingleton.elim _ _
+    refine ⟨d₀, d₀, fun _ ↦ rfl, ?_⟩
+    have h := hpark U (fun B hB j ↦ hdim B hB j (Finset.mem_univ j)) hne d₀ d₀
+    rw [ite_eq_left rfl] at h
+    simpa [Circuit.map_done, Circuit.depth] using h
+  | U, V, _, _, hne, _, _, d₀, Circuit.step (Y := W) L next, hu, hTP, hdim => by
+    obtain ⟨i₀⟩ := L.nonempty_index_of_forall_isTP KrausGate.ev hTP.1
+    have := L.nonempty_output_of_forall_isTP KrausGate.ev hTP.1
+    have hU : ∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (U j) ∧ Nat.card (U j) ≤ B :=
+      fun B hB j ↦ (hdim B hB).1 j (Finset.mem_univ j)
+    have hW : ∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (W j) ∧ Nat.card (W j) ≤ B :=
+      fun B hB j ↦ ((hdim B hB).2 i₀).input j (Finset.mem_univ j)
+    have hdepth : (Circuit.step L next).depth = L.depth + (next i₀).depth := by
+      rw [Circuit.depth_step]; simp only [hu.1 _ i₀]; rw [Finset.sup_const ⟨i₀, Finset.mem_univ _⟩]
+    rw [hdepth, Circuit.step_eq_ofLayer_comp L hu.1 i₀, Circuit.map_comp]
+    rcases L.cells.eq_empty_or_nonempty with h | h
+    · obtain ⟨d₁, d₂, h₀, hR⟩ := exists_parking_schedule hM 𝓑 a s R hpark hlayer hcomp d₀
+        (next i₀) (hu.2 i₀) (hTP.2 i₀) fun B hB ↦ (hdim B hB).2 i₀
+      have hL : L.depth = 0 := by simp [Layer.depth, h]
+      rw [hL, Nat.zero_add]
+      exact ⟨d₁, d₂, h₀, hcomp _ _ _ hW (hlayer U W hU hW hne L hTP.1 d₁ (by simp [h])) hR
+        (by rw [hL]; omega)⟩
+    · let dL : Fin M → Bool := fun j ↦ decide (j ∈ L.cells)
+      obtain ⟨d₁, d₂, h₀, hR⟩ := exists_parking_schedule hM 𝓑 a s R hpark hlayer hcomp dL
+        (next i₀) (hu.2 i₀) (hTP.2 i₀) fun B hB ↦ (hdim B hB).2 i₀
+      have hL : L.depth = 1 := by
+        obtain ⟨b, hb⟩ := h
+        exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
+      refine ⟨dL, d₂, fun h ↦ by omega, hcomp _ _ _ hW
+        (hcomp _ _ _ hW (hlayer U W hU hW hne L hTP.1 dL fun b hb ↦ ⟨decide_eq_true hb,
+          decide_eq_false (ring_finRotate_notMem hM L.pairwiseDisjoint b hb)⟩)
+          (hpark W hW this dL d₁) le_rfl) hR ?_⟩
+      rw [hL, Nat.add_sub_cancel_left, Nat.mul_add]
+      rcases Nat.eq_zero_or_pos (next i₀).depth with h | h
+      · simp [h, (h₀ h).symm]
+      · have : s * (next i₀).depth = s * ((next i₀).depth - 1) + s := by
+          rw [← Nat.mul_succ]; congr 1; omega
+        split_ifs <;> omega
+
 /-- The edge used in block `j` by the hop number `h` towards the end of the block that `dir j`
 selects. -/
 def gatherEdge (dir : Fin M → Bool) (h : ℕ) (hh : h + 1 < q) (j : Fin M) :

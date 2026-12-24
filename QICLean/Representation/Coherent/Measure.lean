@@ -5,8 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Coherent.HusimiIdentity
-public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.Representation.Coherent.Resolution
+public import QICLean.Representation.TensorPower.Action
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Representation.Coherent.HusimiIdentity
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Representation.Permutation.TrivialLabel
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The coherent measure of a symmetric density matrix

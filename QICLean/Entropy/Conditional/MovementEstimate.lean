@@ -7,8 +7,9 @@ module
 
 public import QICLean.Spectral.Projection.KernelCompletion
 public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.Entropy.Conditional.UnitaryCovariance
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Entropy.Conditional.FilterSlack
+import QICLean.Entropy.Conditional.UnitaryCovariance
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The conditional movement estimate
@@ -50,8 +51,8 @@ vector obtained from `θ` by an operator on `xU`.
 * Two-dimensional area-law manuscript (September 24, 2026), Lemma 5.1
   (`lem:movement`), `04-conditional.tex`, lines 118–135; proof lines 137–308.
 
-The coefficient-matrix estimate and its supporting modules under
-`QICLean/Entropy/ConditionalMovement/` are adapted from openai/math; see the notices
+The coefficient-matrix estimate and its supporting modules in
+`QICLean/Entropy/Conditional/` are adapted from openai/math; see the notices
 there.  The translation in this file is written independently.
 -/
 

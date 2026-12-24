@@ -155,87 +155,6 @@ def IsTouched (A : P → Bool) (w : SourceCircuit X Y) (g : w.gateLocations) : P
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit has no gate occurrence. -/
-@[simp] theorem gateLocations_done :
-    PartyCircuit.gateLocations (PartyCircuit.done X : SourceCircuit X X) = Empty :=
-  rfl
-
-/-- The gate occurrences of a composition are those of its two parts. -/
-@[simp] theorem gateLocations_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z) :
-    PartyCircuit.gateLocations (PartyCircuit.comp w w') =
-      (w.gateLocations ⊕ w'.gateLocations) :=
-  rfl
-
-/-- A local operation has no gate occurrence. -/
-@[simp] theorem gateLocations_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (U : Matrix (Y p) (X p) ℂ) :
-    PartyCircuit.gateLocations (PartyCircuit.localOp p hY U : SourceCircuit X Y) = Empty :=
-  rfl
-
-/-- Local operations at every party have no gate occurrence. -/
-@[simp] theorem gateLocations_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ) :
-    PartyCircuit.gateLocations (PartyCircuit.localOps U : SourceCircuit X Y) = Empty :=
-  rfl
-
-/-- One gate has one gate occurrence. -/
-@[simp] theorem gateLocations_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : PreparedGate D X Y) :
-    PartyCircuit.gateLocations (PartyCircuit.gate D hY g : SourceCircuit X Y) = Unit :=
-  rfl
-
-/-- The parties of the occurrence of one gate are its cell. -/
-@[simp] theorem participants_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : PreparedGate D X Y) (o : Unit) :
-    PartyCircuit.participants (PartyCircuit.gate D hY g : SourceCircuit X Y) o = D :=
-  rfl
-
-/-- The number of source positions of one gate is its number of slots. -/
-@[simp] theorem slotCount_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : PreparedGate D X Y) (o : Unit) :
-    slotCount (PartyCircuit.gate D hY g : SourceCircuit X Y) o = g.gate.slots.length :=
-  rfl
-
-/-- A gate occurrence of the first part of a composition keeps its number of slots. -/
-@[simp] theorem slotCount_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) : slotCount (PartyCircuit.comp w w') (Sum.inl g) = w.slotCount g :=
-  rfl
-
-/-- A gate occurrence of the second part of a composition keeps its number of slots. -/
-@[simp] theorem slotCount_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) : slotCount (PartyCircuit.comp w w') (Sum.inr g) = w'.slotCount g :=
-  rfl
-
-/-- A source position of the first part of a composition keeps its endpoints. -/
-@[simp] theorem endpoints_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) (i : Fin (w.slotCount g)) :
-    endpoints (PartyCircuit.comp w w') ⟨Sum.inl g, i⟩ = w.endpoints ⟨g, i⟩ :=
-  rfl
-
-/-- A source position of the second part of a composition keeps its endpoints. -/
-@[simp] theorem endpoints_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
-    endpoints (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ = w'.endpoints ⟨g, i⟩ :=
-  rfl
-
-/-- The branch labels of the occurrence of one gate are the labels of the gate. -/
-@[simp] theorem branchLabels_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : PreparedGate D X Y) (o : Unit) :
-    branchLabels (PartyCircuit.gate D hY g : SourceCircuit X Y) o = g.ι :=
-  rfl
-
-/-- A gate occurrence of the first part of a composition keeps its branch labels. -/
-@[simp] theorem branchLabels_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) :
-    branchLabels (PartyCircuit.comp w w') (Sum.inl g) = w.branchLabels g :=
-  rfl
-
-/-- A gate occurrence of the second part of a composition keeps its branch labels. -/
-@[simp] theorem branchLabels_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) :
-    branchLabels (PartyCircuit.comp w w') (Sum.inr g) = w'.branchLabels g :=
-  rfl
-
 /-- The occurrence predicate is exactly the gate condition used by the partial monomial choices.
 Source: `04-compression.tex`, lines 356–381. -/
 theorem isTouched_gate_iff (A : P → Bool) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
@@ -354,42 +273,6 @@ def sourceDims (w : SourceCircuit X Y) (e : w.sourceLocations) : ℕ × ℕ :=
 /-! #### Computation rules of the bases -/
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-/-- A source position of the first part of a composition keeps its first basis. -/
-@[simp] theorem leftBasis_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) (i : Fin (w.slotCount g)) :
-    leftBasis (PartyCircuit.comp w w') ⟨Sum.inl g, i⟩ = w.leftBasis ⟨g, i⟩ :=
-  rfl
-
-/-- A source position of the second part of a composition keeps its first basis. -/
-@[simp] theorem leftBasis_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
-    leftBasis (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ = w'.leftBasis ⟨g, i⟩ :=
-  rfl
-
-/-- A source position of the first part of a composition keeps its second basis. -/
-@[simp] theorem rightBasis_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) (i : Fin (w.slotCount g)) :
-    rightBasis (PartyCircuit.comp w w') ⟨Sum.inl g, i⟩ = w.rightBasis ⟨g, i⟩ :=
-  rfl
-
-/-- A source position of the second part of a composition keeps its second basis. -/
-@[simp] theorem rightBasis_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
-    rightBasis (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ = w'.rightBasis ⟨g, i⟩ :=
-  rfl
-
-/-- A source position of the first part of a composition keeps its dimensions. -/
-@[simp] theorem sourceDims_comp_inl (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w.gateLocations) (i : Fin (w.slotCount g)) :
-    sourceDims (PartyCircuit.comp w w') ⟨Sum.inl g, i⟩ = w.sourceDims ⟨g, i⟩ :=
-  rfl
-
-/-- A source position of the second part of a composition keeps its dimensions. -/
-@[simp] theorem sourceDims_comp_inr (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (g : w'.gateLocations) (i : Fin (w'.slotCount g)) :
-    sourceDims (PartyCircuit.comp w w') ⟨Sum.inr g, i⟩ = w'.sourceDims ⟨g, i⟩ :=
-  rfl
 
 end SourceCircuit
 

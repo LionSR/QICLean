@@ -7,9 +7,9 @@ module
 
 public import Mathlib.LinearAlgebra.Coevaluation
 public import Mathlib.LinearAlgebra.Contraction
-public import Mathlib.LinearAlgebra.FreeModule.PID
-public import Mathlib.RingTheory.SimpleModule.Rank
 public import QICLean.Representation.Character.Delta
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # Tensor products of semi-regular representations and the invariant coevaluation vector

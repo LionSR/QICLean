@@ -3,8 +3,8 @@
 QICLean implements the lower layers of the adopted
 [TNLean many-body/circuit architecture](https://github.com/LionSR/TNLean/blob/7e8438a32f1f0435e3acec579a89656de1b3f07b/docs/many_body_circuit_architecture.md#layers),
 tracked in [TNLean #10718](https://github.com/LionSR/TNLean/issues/10718).
-The declaration-level circuit model migration map and simulation resource
-acceptance table live in
+The shared circuit interfaces and the resources of each simulation theorem are
+listed in
 [`docs/circuit_models_and_resource_acceptance.md`](circuit_models_and_resource_acceptance.md)
 ([QICLean #1061](https://github.com/LionSR/QICLean/issues/1061)).
 This check implements [QICLean #1053](https://github.com/LionSR/QICLean/issues/1053),
@@ -13,24 +13,16 @@ of a theorem, determines its intended layer.
 
 ## Library-wide settings
 
-`QICLean/Init` sits below every layer. Its modules import only each other, and every layer may
-import them. `QICLean.Init.Irreducible` makes irreducible again the Mathlib
-definitions that Mathlib #45063 changed from `irreducible_def` to `@[no_expose] def`: the
-functional calculus `cfc` and `cfcₙ`, the eigenvalues and eigenbasis of a symmetric operator,
-and the arithmetic and order of `ℝ`.
-`no_expose` hides a body only from files that use the module system. Every module of QICLean
-does, but the files of TNLean do not yet. Every module imports `QICLean.Init.Irreducible`,
-directly or through another QICLean module, so a module that imports no other QICLean module
-must import it; `scripts/check_import_layers.py` checks this. When TNLean adopts the module
-system, this module can go, and `QICLean.Init.EmptyIndex` takes its place in the rule.
-
-`QICLean.Init.EmptyIndex`, which `Init.Irreducible` imports, adds a simplification procedure to
-the default simp set: a side condition `IsEmpty α` is decided by instances alone. Mathlib's lemmas
-on empty index types otherwise start a long search for `Nonempty α` at every sum.
+`QICLean/Init` sits below every layer, and every layer may import it. Its one module,
+`QICLean.Init.EmptyIndex`, adds a simplification procedure to the default simp set: a side
+condition `IsEmpty α` is decided by instances alone. Mathlib's lemmas on empty index types
+otherwise start a long search for `Nonempty α` at every sum. Every module imports it, directly or
+through another QICLean module, so a module that imports no other QICLean module must import it;
+`scripts/check_import_layers.py` checks this.
 
 ## The module system
 
-Every file of the library begins, after the copyright comment, with `module`, then `public import`
+Every file of the library begins, after the copyright comment, with `module`, then the import
 lines, the module docstring, and `@[expose] public section`. Three rules follow from this:
 
 * Statements, and the bodies of definitions, may not mention a `private` declaration. Proofs may.
@@ -39,6 +31,14 @@ lines, the module docstring, and `@[expose] public section`. Three rules follow 
   does not rebuild them.
 * An edit of a proof or of a docstring rebuilds only the module itself. An edit of a statement or
   of the body of an exposed definition rebuilds every module that imports it.
+
+Hence an import is `public` only when a statement, or the body of an exposed definition, needs it:
+that is, when the importing modules need it too. An import that only proofs need is a plain
+`import`, after the public ones. The importing modules then neither load it nor are rebuilt when it
+changes, and a module that uses a lemma imports the module that states it. When a statement needs
+a declaration that is imported privately, Lean names the import to make public. `lake shake
+--keep-prefix QICLean` lists the imports that a module does not need; its proposals to import a
+module only for the notation or the tactic extensions declared in it can be ignored.
 
 ## New layers
 

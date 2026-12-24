@@ -6,6 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.PositiveReplacement
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import QICLean.Analysis.FilterFunction.Decay
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Locality of filtered operators and of their absolute values

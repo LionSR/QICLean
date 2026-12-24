@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
 public import QICLean.Kraus.Wielandt.ConfusabilityBilinearBounds
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
 
 /-!
 # Kernel-block compression, right-projected Kraus identity, and \(D = 5, 6\) sharpenings

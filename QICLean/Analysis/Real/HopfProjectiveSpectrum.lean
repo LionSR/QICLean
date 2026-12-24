@@ -7,6 +7,9 @@ module
 
 public import QICLean.Analysis.Real.HopfOrderOscillation
 public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Projective diameter and the complex eigenvalue bound

@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-public import QICLean.ManyBody.Replica.Metric.Metric
 
 /-!
 # Auxiliary operators in the five-factor coordinates

@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 public import Mathlib.MeasureTheory.Measure.Continuity
 public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Rational-threshold decay criteria for antitone sequences

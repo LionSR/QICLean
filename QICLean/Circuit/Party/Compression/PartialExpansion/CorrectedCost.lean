@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
 public import QICLean.Algebra.Combinatorics.GateIncidence
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
 
 /-!
 # The coefficient cost of corrected source positions

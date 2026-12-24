@@ -7,11 +7,11 @@ module
 
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
 public import QICLean.ManyBody.Entropy.Filter.PatchStationarity
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.Optimization.DensitySimplex
-public import QICLean.Analysis.Convexity.LiebOperatorIntegral
-public import QICLean.Analysis.Real.LogClipping
+public import QICLean.ManyBody.Entropy.Filter.Chain
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Convexity.LiebOperatorIntegral
+import QICLean.Analysis.Real.LogClipping
 
 /-!
 # Ordered patch outputs in canonical coordinates
@@ -563,23 +563,12 @@ theorem exists_clipped_filter_of_isMinOn_regularizedPatchObjective
       (normalizedRegularizedPatchOutput (Out := fun v ↦ Fin (n v))
           regions a b Ω x)
     ∀ j : Fin m,
-      K j * ManyBody.regionState φ (regions j) =
-          ManyBody.regionState φ (regions j) * K j ∧
-        ∃ (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j))
-            (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) ℂ)
-          (l p : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) → ℝ),
-          Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧
-          K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-          ManyBody.regionState φ (regions j) =
-            W * diagonal (fun i ↦ (p i : ℂ)) * Wᴴ ∧
-          ∀ i k, 0 < p i → 0 < p k →
-            |Real.log (l i) - Real.log (l k)| ≤
-              a j / 2 * |Real.log (p i) - Real.log (p k)| := by
+      Entropy.IsClippedFilter φ (regions j) (a j) (K j) := by
   intro K φ j
   obtain ⟨U, s, p, lam, hU, _, hxdiag, hρdiag, hlam, _, hclip⟩ :=
     exists_unitary_diagonal_clipped_of_isMinOn_regularizedPatchObjective
       regions hnested a ha hb Ω hΩ x hx hmin j
-  simpa only [K, φ, normalizedRegularizedPatchOutput_eq_patchState,
+  simpa only [K, φ, Entropy.IsClippedFilter, normalizedRegularizedPatchOutput_eq_patchState,
     normalizedRegularizedPatchMarginal_eq_regionState_patchState] using
     Matrix.exists_clipped_rpow_add_smul_one_of_diagonal_max
       hU hxdiag hρdiag hb hlam (ha j).le hclip

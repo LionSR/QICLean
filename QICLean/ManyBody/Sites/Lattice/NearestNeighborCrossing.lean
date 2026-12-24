@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Lattice.Edge
+public import QICLean.ManyBody.Sites.GraphBoundary
+public import QICLean.ManyBody.Sites.Lattice.Plane
 
 /-!
 # Exact nearest-neighbor crossing budgets

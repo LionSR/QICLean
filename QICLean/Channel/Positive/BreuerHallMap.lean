@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import QICLean.Channel.Positive.Examples
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Positivity of the Breuer-Hall map

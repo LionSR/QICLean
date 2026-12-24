@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.LabelProjectors
-
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import QICLean.Representation.Permutation.PermutationRepresentation
+import QICLean.Representation.Permutation.IrrepLabels
 
 /-!
 # Copy permutations of tensor powers and the symmetric subspace

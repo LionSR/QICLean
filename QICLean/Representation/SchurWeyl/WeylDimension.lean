@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.SchurLabelEstimates
-public import QICLean.Representation.Partition.WeylRecursion
 public import QICLean.Representation.SchurWeyl.JucysRecursion
-public import QICLean.Representation.Character.RegularTrace
+public import QICLean.Representation.SchurWeyl.HookDimension
+import QICLean.Representation.SchurWeyl.SchurLabelEstimates
+import QICLean.Representation.Partition.WeylRecursion
+import QICLean.Representation.Character.RegularTrace
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # The Weyl dimension formula for the multiplicity spaces

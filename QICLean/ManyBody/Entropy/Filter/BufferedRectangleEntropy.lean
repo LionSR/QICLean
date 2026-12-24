@@ -7,14 +7,13 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
-public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.Filter.BufferDiscount
-public import QICLean.Analysis.Real.HarmonicWeights
-public import QICLean.Entropy.Surprisal.TailRadiusWeights
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+import QICLean.Analysis.Real.HarmonicWeights
+import QICLean.Entropy.Surprisal.TailRadiusWeights
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.ManyBody.Sites.Lattice.SupportCounting
 
 /-!
 # Conditional entropy in a buffered rectangle

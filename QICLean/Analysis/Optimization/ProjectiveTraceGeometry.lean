@@ -8,7 +8,12 @@ module
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
 public import QICLean.Analysis.Order.ConeDualRatios
 public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
-public import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Hilbert projective distance bounds trace distance

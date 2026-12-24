@@ -5,14 +5,15 @@ Authors: TNLean contributors, QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import Mathlib.Data.Int.NatAbs
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Algebra.Order.Group.Abs
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Int.NatAbs
+import Mathlib.Algebra.CharP.Defs
 
 /-!
 # Lattice distance and the diamond count

@@ -7,6 +7,8 @@ module
 
 public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarNormalForm
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Diagonal middle block in the scalar branch at \((8, 4)\)

@@ -5,18 +5,20 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Spectral.Filter.EnergyTruncation
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-public import QICLean.Analysis.Order.WeylMonotonicity
-public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Sites.Cut
-public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Spectral.LowEnergy.WeightedLowRestriction
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Common ground vectors on disjoint regions

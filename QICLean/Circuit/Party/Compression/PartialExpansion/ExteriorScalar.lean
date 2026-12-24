@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
-public import QICLean.Circuit.Party.Source.LocalPartCoarsen
+import QICLean.Circuit.Party.Source.LocalPartCoarsen
+import QICLean.Circuit.Party.Source.LocalPart
+import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # The exterior scalar of the expansion along all parties
@@ -200,12 +202,6 @@ noncomputable def emptyGateScalar : {X Y : P → Type} → SourceCircuit X Y →
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit contributes `1`. -/
-@[simp] theorem emptyGateScalar_done :
-    emptyGateScalar (PartyCircuit.done X : SourceCircuit X X) = 1 :=
-  rfl
-
 /-- A gate contributes its coefficient sum when its cell is empty, `1` otherwise. -/
 theorem emptyGateScalar_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y) :
     emptyGateScalar (PartyCircuit.gate D hY g : SourceCircuit X Y) =
@@ -218,17 +214,6 @@ theorem emptyGateScalar_gate_of_not_nonempty (D : Finset P) (hY : ∀ s ∉ D, Y
     (g : PreparedGate D X Y) (hD : ¬ D.Nonempty) :
     emptyGateScalar (PartyCircuit.gate D hY g : SourceCircuit X Y) = ∑ ξ, g.coeff ξ :=
   ite_eq_right hD
-
-/-- A local operation contributes `1`. -/
-@[simp] theorem emptyGateScalar_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (U : Matrix (Y p) (X p) ℂ) :
-    emptyGateScalar (PartyCircuit.localOp p hY U : SourceCircuit X Y) = 1 :=
-  rfl
-
-/-- Local operations at every party contribute `1`. -/
-@[simp] theorem emptyGateScalar_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ) :
-    emptyGateScalar (PartyCircuit.localOps U : SourceCircuit X Y) = 1 :=
-  rfl
 
 /-- The scalar of a composition is the product of the scalars of its parts. -/
 @[simp] theorem emptyGateScalar_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z) :

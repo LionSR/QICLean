@@ -6,7 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Resolvent.Defect
-public import QICLean.Analysis.Resolvent.Mellin
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Analysis.Resolvent.Mellin
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The integral of the resolvent defect

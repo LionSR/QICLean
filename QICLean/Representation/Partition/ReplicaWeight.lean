@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.GammaRatio
 public import QICLean.Representation.Partition.HookFormula
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import QICLean.Analysis.Real.GammaRatio
 
 /-!
 # The common replica label function

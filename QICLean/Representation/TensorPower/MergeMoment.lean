@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.MergeDimensions
-public import QICLean.Representation.Permutation.CommutantDimension
 public import QICLean.Representation.TensorPower.Action
-public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Representation.Permutation.IsotypicDimension
+import QICLean.Representation.Permutation.MergeDimensions
+import QICLean.Representation.Permutation.CommutantDimension
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Representation.Permutation.JointIsotypic
 
 /-!
 # Conditional merge probabilities and the merge moment

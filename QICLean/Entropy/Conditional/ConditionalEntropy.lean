@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
 
 /-!
 # Conditional entropy and its mixture interval

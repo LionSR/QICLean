@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.TraceEffectTesting
+public import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.Optimization.TraceEffectTesting
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Quantum Neyman–Pearson: optimal discrimination of two states

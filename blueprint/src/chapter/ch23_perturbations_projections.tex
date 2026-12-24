@@ -30,6 +30,24 @@ map $T$.
     standard basis vectors.
 \end{proof}
 
+\begin{lemma}[Differentiability of injective range projectors]
+    \label{lem:smooth_injective_range_projector}
+    \lean{ContinuousLinearMap.contDiffOn_range_starProjection_of_injective}
+    \leanok
+    Let $E$ be a finite-dimensional Hilbert space, $F$ a Hilbert space, $S$ a
+    subset of a real normed space, and $T_x\colon E\to F$, $x\in S$, a family of
+    injective bounded maps that is $n$ times continuously differentiable on $S$,
+    for $n\le\infty$. Then $x\mapsto P_{T_x}$ is $n$ times continuously
+    differentiable on $S$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    On $S$ the projection is $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$. The adjoint
+    is a bounded real-linear map, the composition of bounded maps is a bounded
+    bilinear map, and inversion is infinitely differentiable at the invertible
+    elements of a Banach algebra.
+\end{proof}
+
 \begin{lemma}[Supported Gram inverses and range projections]
     \label{thm:supported_gram_projector_cancellation}
     \lean{ContinuousLinearMap.comp_supportedGramInverse_adjoint_eq_starProjection,

@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import Lean.Elab.Tactic.Omega
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
@@ -19,8 +18,9 @@ public import Mathlib.LinearAlgebra.SymplecticGroup
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Topology.GDelta.MetrizableSpace
-public import QICLean.Analysis.Isometry.UnitaryCongruence
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Isometry.UnitaryCongruence
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Real orthogonal complex structures and the skew-orthogonal normal form

@@ -7,7 +7,7 @@ module
 
 public import QICLean.Circuit.Core.Layer
 public import QICLean.ManyBody.Sites.Partition
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.Analysis.Order.FiniteKroneckerOrder
 
 /-!
 # The Heisenberg picture of a layer

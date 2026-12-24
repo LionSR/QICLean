@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
-public import QICLean.ManyBody.Entropy.Filter.Regularized.RadiusDerivative
-public import QICLean.Entropy.VonNeumann.SpectralTail
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
+import QICLean.ManyBody.Entropy.Filter.Regularized.RadiusDerivative
+import QICLean.Entropy.VonNeumann.SpectralTail
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Analysis.TraceInequality.PatchRegulator
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Stationarity of the original indexed patch minimum

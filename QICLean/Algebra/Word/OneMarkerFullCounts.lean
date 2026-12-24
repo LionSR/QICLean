@@ -8,6 +8,7 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import QICLean.Algebra.Word.WordMultiplicity
 public import Mathlib.Logic.Equiv.Option
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # One distinguished frequency in the original word family

@@ -11,12 +11,12 @@ public import QICLean.ManyBody.Sites.Lattice.IntegerBox
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.VonNeumann.EntropySubadditivity
-public import QICLean.Entropy.Relative.LiebTraceExponential
-public import QICLean.Entropy.StrongSubadditivity.Basic
-public import QICLean.Analysis.TraceInequality.TraceMulBound
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.Relative.LiebTraceExponential
+import QICLean.Entropy.StrongSubadditivity.Basic
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Gibbs states, free energy, and Markov entropy decomposition
@@ -552,23 +552,24 @@ private theorem trace_place_union_mul_place_right [∀ v, Nonempty (X v)] {A B :
   rw [trace_mul_place, hreg, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, ← mul_assoc,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero), one_mul]
 
-/-- **Product-state decoupling bound for MED free energy.**
-For any tripartition `A, B, C`, interaction `Φ`, split `H_L = ∑_{S_i ⊆ A ∪ B} h_i`,
-`H_R = H - H_L`, inverse temperature `β ≥ 0`, and consistent marginal pair `(ω_{AB}, ω_{BC})`,
-the MED free-energy gap is bounded by twice `β` times the sum of norms of terms crossing `∂A`. -/
-theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
+/-- The free energy of the product state `ω_A ⊗ ω_{BC}` bounds `F⋆` for consistent marginals.
+Here `e i` stands for the expectation of the term `h_i`: it is that of `ω_{AB}` if `h_i` acts on
+`A`, that of `ω_{BC}` if `h_i` acts on `B ∪ C`, and at least `-‖h_i‖` if `h_i` crosses `∂A`. -/
+private theorem optimalFreeEnergy_le_add_crossing [∀ v, Nonempty (X v)]
     {A B C : Finset V} (hpart : IsTripartition A B C)
     {ι : Type*} [Fintype ι] {S : ι → Finset V}
-    (Φ : Interaction X S) (hH : Φ.hamiltonian.IsHermitian)
-    {H_L H_R : Matrix (Config X) (Config X) ℂ}
-    (hHL : H_L = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B))
-    (hHR : H_R = Φ.hamiltonian - H_L) {β : ℝ} (hβ : 0 ≤ β)
+    (Φ : Interaction X S) (hH : Φ.hamiltonian.IsHermitian) {β : ℝ} (hβ : 0 ≤ β)
     {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
     {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
-    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC) :
-    optimalFreeEnergy β Φ.hamiltonian -
-      medFreeEnergy β H_L H_R hpart.disjoint_AB ω_AB ω_BC
-        hcons.1.1.isHermitian hcons.2.1.1.isHermitian ≤
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC) (e : ι → ℝ)
+    (heA : ∀ i, S i ⊆ A → e i = regionExpect (A ∪ B) ω_AB (Φ.term i))
+    (heBC : ∀ i, S i ⊆ B ∪ C → e i = regionExpect (B ∪ C) ω_BC (Φ.term i))
+    (he : ∀ i, -‖Φ.term i‖ ≤ e i) :
+    optimalFreeEnergy β Φ.hamiltonian ≤
+      β * ∑ i, e i - (vonNeumannEntropy ω_AB hcons.1.1.isHermitian +
+        vonNeumannEntropy ω_BC hcons.2.1.1.isHermitian -
+        vonNeumannEntropy (restrictRight hpart.disjoint_AB ω_AB)
+          (Matrix.partialTraceLeft_isHermitian (hcons.1.1.isHermitian.submatrix _))) +
       2 * β * ∑ i ∈ Finset.univ.filter
         (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖ := by
   have hdisj : Disjoint A (B ∪ C) :=
@@ -590,61 +591,77 @@ theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
   have hsub := Entropy.subadditivity ω_AB' (hcons.1.1.submatrix _)
     (by rw [Matrix.trace_submatrix_equiv, hcons.1.2])
   rw [vonNeumannEntropy_submatrix_equiv _ _ hcons.1.1.isHermitian] at hsub
-  let eTerm : ι → ℝ := fun i ↦ if S i ⊆ A ∪ B then
-    ((Fintype.card (ComplConfig X (A ∪ B)) : ℂ)⁻¹ * (place (A ∪ B) ω_AB * Φ.term i).trace).re
-    else ((Fintype.card (ComplConfig X (B ∪ C)) : ℂ)⁻¹ * (place (B ∪ C) ω_BC * Φ.term i).trace).re
-  have hE_med :
-      ((Fintype.card (ComplConfig X (A ∪ B)) : ℂ)⁻¹ * (place (A ∪ B) ω_AB * H_L).trace).re +
-        ((Fintype.card (ComplConfig X (B ∪ C)) : ℂ)⁻¹ * (place (B ∪ C) ω_BC * H_R).trace).re =
-        ∑ i : ι, eTerm i := by
-    have hHR_eq : H_R = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ ¬ S i ⊆ A ∪ B) := by
-      rw [hHR, hHL, ← Φ.partialHamiltonian_filter_add_filter_not (fun i ↦ S i ⊆ A ∪ B)]; abel
-    rw [hHL, hHR_eq, Interaction.partialHamiltonian, Interaction.partialHamiltonian,
-      Matrix.mul_sum, Matrix.mul_sum, Matrix.trace_sum, Matrix.trace_sum, Finset.mul_sum,
-      Finset.mul_sum, Complex.re_sum, Complex.re_sum,
-      ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i ↦ S i ⊆ A ∪ B) eTerm]
-    exact congrArg₂ (· + ·)
-      (Finset.sum_congr rfl fun i hi ↦ by simp [eTerm, (Finset.mem_filter.mp hi).2])
-      (Finset.sum_congr rfl fun i hi ↦ by simp [eTerm, (Finset.mem_filter.mp hi).2])
-  have hdiff_le : (τ * Φ.hamiltonian).trace.re - (∑ i : ι, eTerm i) ≤
+  have hdiff_le : (τ * Φ.hamiltonian).trace.re - ∑ i, e i ≤
       ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)),
         2 * ‖Φ.term i‖ := by
     rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum,
       ← Finset.sum_sub_distrib]
-    refine sum_le_crossing_of_eq_zero (S := S) A _ _ (fun i hnc ↦ sub_eq_zero.mpr ?_) fun i ↦ ?_
-    · rcases subset_or_disjoint_of_not_crossing hnc with hsubA | hdisjA
-      · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators
-          (supportedOperators_mono hsubA (Φ.mem i))
-        simp only [eTerm, ite_eq_left (hsubA.trans Finset.subset_union_left)]
-        rw [hMK, trace_place_union_mul_place_left hpart.disjoint_AB ω_AB K, trace_mul_place,
-          regionMatrix_place_mul_place_left hdisj hunion σ_A hcons.2.1.2]
-      · by_cases hAB_sub : S i ⊆ A ∪ B
-        · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators (supportedOperators_mono
-            (fun x hx ↦ (Finset.mem_union.mp (hAB_sub hx)).resolve_left (hdisjA x hx)) (Φ.mem i))
-          simp only [eTerm, ite_eq_left hAB_sub]
-          have hregτB : regionMatrix τ B = Matrix.partialTraceLeft ω_AB' := by
-            rw [← partialTraceRight_regionMatrix_union X τ B C hpart.disjoint_BC,
-              regionMatrix_place_mul_place_right hdisj hunion hσA_tr ω_BC]
-            exact hcons.2.2.symm
-          rw [hMK, trace_place_union_mul_place_right hpart.disjoint_AB ω_AB K, trace_mul_place,
-            hregτB]
-        · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators (supportedOperators_mono
-            (fun x hx ↦ (Finset.mem_union.mp (hunion.symm ▸ Finset.mem_univ x)).resolve_left
-              (hdisjA x hx)) (Φ.mem i))
-          simp only [eTerm, ite_eq_right hAB_sub]
-          rw [hMK, trace_mul_place,
-            regionMatrix_place_mul_place_right hdisj hunion hσA_tr ω_BC, trace_place_mul_place]
-    · have h1 := (abs_le.mp (abs_re_trace_mul_le_norm hτ_psd hτ_tr (Φ.term i))).2
-      have h2 : -‖Φ.term i‖ ≤ eTerm i := by
-        dsimp only [eTerm]; split_ifs
-        · exact (abs_le.mp
-            (abs_re_inv_card_mul_trace_place_mul_le (A ∪ B) hcons.1.1 hcons.1.2 _)).1
-        · exact (abs_le.mp
-            (abs_re_inv_card_mul_trace_place_mul_le (B ∪ C) hcons.2.1.1 hcons.2.1.2 _)).1
-      linarith
-  have hmul := mul_le_mul_of_nonneg_left (hE_med ▸ hdiff_le) hβ
+    refine sum_le_crossing_of_eq_zero (S := S) A _ _ (fun i hnc ↦ sub_eq_zero.mpr ?_) fun i ↦ by
+      linarith [(abs_le.mp (abs_re_trace_mul_le_norm hτ_psd hτ_tr (Φ.term i))).2, he i]
+    rcases subset_or_disjoint_of_not_crossing hnc with hsubA | hdisjA
+    · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators
+        (supportedOperators_mono hsubA (Φ.mem i))
+      rw [heA i hsubA, regionExpect, hMK,
+        trace_place_union_mul_place_left hpart.disjoint_AB ω_AB K, trace_mul_place,
+        regionMatrix_place_mul_place_left hdisj hunion σ_A hcons.2.1.2]
+    · have hsubBC : S i ⊆ B ∪ C := fun x hx ↦
+        (Finset.mem_union.mp (hunion.symm ▸ Finset.mem_univ x)).resolve_left (hdisjA x hx)
+      obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators
+        (supportedOperators_mono hsubBC (Φ.mem i))
+      rw [heBC i hsubBC, regionExpect, hMK, trace_mul_place,
+        regionMatrix_place_mul_place_right hdisj hunion hσA_tr ω_BC, trace_place_mul_place]
+  have hmul := mul_le_mul_of_nonneg_left hdiff_le hβ
   rw [← Finset.mul_sum] at hmul; unfold freeEnergy at hF_le
-  unfold medFreeEnergy regionExpect restrictRight
+  unfold restrictRight
+  linarith
+
+/-- **Product-state decoupling bound for MED free energy.**
+For any tripartition `A, B, C`, interaction `Φ`, split `H_L = ∑_{S_i ⊆ A ∪ B} h_i`,
+`H_R = H - H_L`, inverse temperature `β ≥ 0`, and consistent marginal pair `(ω_{AB}, ω_{BC})`,
+the MED free-energy gap is bounded by twice `β` times the sum of norms of terms crossing `∂A`. -/
+theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
+    {A B C : Finset V} (hpart : IsTripartition A B C)
+    {ι : Type*} [Fintype ι] {S : ι → Finset V}
+    (Φ : Interaction X S) (hH : Φ.hamiltonian.IsHermitian)
+    {H_L H_R : Matrix (Config X) (Config X) ℂ}
+    (hHL : H_L = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B))
+    (hHR : H_R = Φ.hamiltonian - H_L) {β : ℝ} (hβ : 0 ≤ β)
+    {ω_AB : Matrix (RegionConfig X (A ∪ B)) (RegionConfig X (A ∪ B)) ℂ}
+    {ω_BC : Matrix (RegionConfig X (B ∪ C)) (RegionConfig X (B ∪ C)) ℂ}
+    (hcons : IsConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC ω_AB ω_BC) :
+    optimalFreeEnergy β Φ.hamiltonian -
+      medFreeEnergy β H_L H_R hpart.disjoint_AB ω_AB ω_BC
+        hcons.1.1.isHermitian hcons.2.1.1.isHermitian ≤
+      2 * β * ∑ i ∈ Finset.univ.filter
+        (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖ := by
+  classical
+  have hB : ∀ {M : Matrix (Config X) (Config X) ℂ}, M ∈ supportedOperators X B →
+      regionExpect (A ∪ B) ω_AB M = regionExpect (B ∪ C) ω_BC M := fun hM ↦ by
+    obtain ⟨K, rfl⟩ := exists_eq_place_of_mem_supportedOperators hM
+    rw [regionExpect, regionExpect, trace_place_union_mul_place_right hpart.disjoint_AB,
+      trace_place_union_mul_place_left hpart.disjoint_BC]
+    exact congrArg (fun M ↦ (M * K).trace.re) hcons.2.2
+  let e : ι → ℝ := fun i ↦ if S i ⊆ A ∪ B then regionExpect (A ∪ B) ω_AB (Φ.term i)
+    else regionExpect (B ∪ C) ω_BC (Φ.term i)
+  have hE : regionExpect (A ∪ B) ω_AB H_L + regionExpect (B ∪ C) ω_BC H_R = ∑ i, e i := by
+    have hHR_eq : H_R = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ ¬ S i ⊆ A ∪ B) := by
+      rw [hHR, hHL, ← Φ.partialHamiltonian_filter_add_filter_not (fun i ↦ S i ⊆ A ∪ B)]; abel
+    simp only [hHL, hHR_eq, Interaction.partialHamiltonian, e, Finset.sum_ite, regionExpect,
+      Matrix.trace_sum, Finset.mul_sum, Complex.re_sum]
+  have h := optimalFreeEnergy_le_add_crossing hpart Φ hH hβ hcons e
+    (fun i hi ↦ ite_eq_left (hi.trans Finset.subset_union_left))
+    (fun i hi ↦ by
+      by_cases hAB : S i ⊆ A ∪ B
+      · refine (ite_eq_left hAB).trans (hB (supportedOperators_mono (fun x hx ↦ ?_) (Φ.mem i)))
+        exact (Finset.mem_union.mp (hAB hx)).resolve_left fun hxA ↦
+          Finset.disjoint_left.mp (Finset.disjoint_union_right.mpr
+            ⟨hpart.disjoint_AB, hpart.disjoint_AC⟩) hxA (hi hx)
+      · exact ite_eq_right hAB)
+    (fun i ↦ by
+      dsimp only [e]; split_ifs
+      · exact (abs_le.mp (abs_re_inv_card_mul_trace_place_mul_le _ hcons.1.1 hcons.1.2 _)).1
+      · exact (abs_le.mp (abs_re_inv_card_mul_trace_place_mul_le _ hcons.2.1.1 hcons.2.1.2 _)).1)
+  rw [medFreeEnergy, hE]
   linarith
 
 /-- **Wolf-type area-law decoupling bound for conditional mutual information.**
@@ -659,51 +676,22 @@ theorem mixedCMI_le_relativeEntropy_add_crossing [∀ v, Nonempty (X v)]
       quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian) +
         2 * β * ∑ i ∈ Finset.univ.filter
           (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖ := by
-  have hdisj : Disjoint A (B ∪ C) :=
-    Finset.disjoint_union_right.mpr ⟨hpart.disjoint_AB, hpart.disjoint_AC⟩
-  have hunion : A ∪ (B ∪ C) = Finset.univ := by rw [← Finset.union_assoc, hpart.union_eq_univ]
-  have hρA_tr : (regionMatrix ρ A).trace = 1 := by rw [trace_regionMatrix, hρ1]
-  have hρBC_tr : (regionMatrix ρ (B ∪ C)).trace = 1 := by rw [trace_regionMatrix, hρ1]
-  set τ := place A (regionMatrix ρ A) * place (B ∪ C) (regionMatrix ρ (B ∪ C))
-  have hτ_psd : τ.PosSemidef := posSemidef_place_mul_place hdisj hunion
-    (regionMatrix_posSemidef X hρ A) (regionMatrix_posSemidef X hρ (B ∪ C))
-  have hτ_tr : τ.trace = 1 := by
-    rw [trace_place_mul_place_of_compl hdisj hunion, hρA_tr, hρBC_tr, mul_one]
-  have hD := quantumRelativeEntropy_gibbsState_eq_freeEnergy_sub_optimal β hH hρ hρ1
-  have hF_le := optimalFreeEnergy_le_freeEnergy β hH hτ_psd hτ_tr
-  have hSτ := vonNeumannEntropy_place_mul_place hdisj hunion
-    (regionMatrix_posSemidef X hρ A) (regionMatrix_posSemidef X hρ (B ∪ C)) hρA_tr hρBC_tr
-  have hsub := Entropy.subadditivity
-    ((regionMatrix ρ (A ∪ B)).submatrix (regionUnionEquiv (β := X) hpart.disjoint_AB).symm
-      (regionUnionEquiv (β := X) hpart.disjoint_AB).symm)
-    ((regionMatrix_posSemidef X hρ (A ∪ B)).submatrix _)
-    (by rw [Matrix.trace_submatrix_equiv, trace_regionMatrix, hρ1])
-  rw [vonNeumannEntropy_submatrix_equiv _ _ (regionMatrix_posSemidef X hρ (A ∪ B)).isHermitian,
-    vonNeumannEntropy_congr (partialTraceRight_regionMatrix_union X ρ A B hpart.disjoint_AB) _
-      (regionMatrix_posSemidef X hρ A).isHermitian,
-    vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ A B hpart.disjoint_AB) _
-      (Matrix.partialTraceRight_isHermitian (hρ.isHermitian.submatrix (cutEquiv X B).symm))] at hsub
-  have hdiff_le : (τ * Φ.hamiltonian).trace.re - (ρ * Φ.hamiltonian).trace.re ≤
-      ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)),
-        2 * ‖Φ.term i‖ := by
-    rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.mul_sum, Matrix.trace_sum,
-      Matrix.trace_sum, Complex.re_sum, Complex.re_sum, ← Finset.sum_sub_distrib]
-    refine sum_le_crossing_of_eq_zero (S := S) A _ _ (fun i hnc ↦ sub_eq_zero.mpr ?_) fun i ↦
-      by linarith [(abs_le.mp (abs_re_trace_mul_le_norm hτ_psd hτ_tr (Φ.term i))).2,
-        (abs_le.mp (abs_re_trace_mul_le_norm hρ hρ1 (Φ.term i))).1]
-    rcases subset_or_disjoint_of_not_crossing hnc with hsubA | hdisjA
-    · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators
-        (supportedOperators_mono hsubA (Φ.mem i))
-      rw [hMK, trace_mul_place, trace_mul_place,
-        regionMatrix_place_mul_place_left hdisj hunion (regionMatrix ρ A) hρBC_tr]
-    · obtain ⟨K, hMK⟩ := exists_eq_place_of_mem_supportedOperators (supportedOperators_mono
-        (fun x hx ↦ (Finset.mem_union.mp (hunion.symm ▸ Finset.mem_univ x)).resolve_left
-          (hdisjA x hx)) (Φ.mem i))
-      rw [hMK, trace_mul_place, trace_mul_place,
-        regionMatrix_place_mul_place_right hdisj hunion hρA_tr (regionMatrix ρ (B ∪ C))]
-  have hmul := mul_le_mul_of_nonneg_left hdiff_le hβ
-  rw [← Finset.mul_sum] at hmul; unfold mixedCMI regionEntropyOf
-  unfold freeEnergy at hD hF_le; linarith
+  have h := optimalFreeEnergy_le_add_crossing hpart Φ hH hβ
+    (regionMatrix_isConsistentMarginals hpart.disjoint_AB hpart.disjoint_BC hρ hρ1)
+    (fun i ↦ (ρ * Φ.term i).trace.re)
+    (fun i hi ↦ congrArg Complex.re (trace_place_mul_of_mem_supportedOperators ρ _
+      (supportedOperators_mono (hi.trans Finset.subset_union_left) (Φ.mem i))).symm)
+    (fun i hi ↦ congrArg Complex.re (trace_place_mul_of_mem_supportedOperators ρ _
+      (supportedOperators_mono hi (Φ.mem i))).symm)
+    fun i ↦ (abs_le.mp (abs_re_trace_mul_le_norm hρ hρ1 (Φ.term i))).1
+  have hE : ∑ i, (ρ * Φ.term i).trace.re = (ρ * Φ.hamiltonian).trace.re := by
+    rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
+  unfold restrictRight at h
+  rw [hE, vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ A B hpart.disjoint_AB) _
+    (Matrix.partialTraceRight_isHermitian (hρ.isHermitian.submatrix (cutEquiv X B).symm))] at h
+  rw [quantumRelativeEntropy_gibbsState_eq_freeEnergy_sub_optimal β hH hρ hρ1]
+  unfold mixedCMI regionEntropyOf freeEnergy
+  linarith
 
 private theorem vonNeumannEntropy_regionMatrix_maximallyMixed [∀ v, Nonempty (X v)] (R : Finset V) :
     vonNeumannEntropy

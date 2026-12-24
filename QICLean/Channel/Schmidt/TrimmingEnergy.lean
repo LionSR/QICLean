@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Channel.Schmidt.Trimming
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The energy of a trimmed vector

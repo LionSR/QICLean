@@ -6,16 +6,16 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Support
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Algebra.Kronecker.PiKronecker
-public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Placement of a regional matrix

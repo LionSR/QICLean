@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Fourier.Inversion
-public import QICLean.Analysis.FilterFunction.Decay
+public import QICLean.Analysis.FilterFunction.Kernel
+import Mathlib.Analysis.Fourier.Inversion
+import QICLean.Analysis.FilterFunction.Decay
 
 /-!
 # Fourier inversion for the spectral filter, and Lemma 4.2

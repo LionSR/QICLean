@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Kraus.Word
 public import Mathlib.Algebra.Ring.Idempotent
+import Mathlib.Tactic.NoncommRing
 
 /-!
 # Projection-triangular word traces

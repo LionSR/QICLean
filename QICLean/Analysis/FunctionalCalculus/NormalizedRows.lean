@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.Interpolation
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Normalized rows of a coefficient matrix

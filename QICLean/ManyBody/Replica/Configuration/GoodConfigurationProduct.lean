@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-public import QICLean.ManyBody.Replica.Configuration.JointDensity
-public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Replica.Configuration.JointDensity
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
 
 /-!
 # The physical tensor power in the actual good-copy density
@@ -34,51 +35,6 @@ open scoped BigOperators Matrix Kronecker
 open TensorPower
 
 namespace Matrix
-
-/-- The good physical copies, enumerated by the chosen finite-set equivalence,
-have the original pure tensor-power density, independently of the literal
-whole auxiliary marginal. Source: `07-comparators.tex`, lines 520–549. -/
-theorem partialTraceRight_replicaExcitationComponent_goodFin_density
-    {A K : Type*} [Fintype A] [DecidableEq A] [Fintype K] [DecidableEq K]
-    (Ω : A → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1) {k : ℕ} (B : Finset (Fin k))
-    (u : (Fin k → A) × K → ℂ) :
-    let w := (replicaExcitationProjection Ω k B ⊗ₖ (1 : Matrix K K ℂ)) *ᵥ u
-    let f := fun x : ((Fin Bᶜ.card → A) × K) × (↥B → A) =>
-      w ((ManyBody.cutEquiv (fun _ : Fin k => A) B).symm
-        (x.2, fun i => x.1.1 ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))), x.1.2)
-    partialTraceRight (vecMulVec f (star f)) =
-      piKronecker (fun _ : Fin Bᶜ.card => vecMulVec Ω (star Ω)) ⊗ₖ
-        partialTraceLeft (vecMulVec w (star w)) := by
-  classical
-  intro w f
-  let e : ({i // i ∉ B} → A) ≃ (Fin Bᶜ.card → A) :=
-    Equiv.arrowCongr
-      ((Finset.complSubtypeEquiv B).trans (Finset.equivFin Bᶜ))
-      (Equiv.refl A)
-  have hd := congrArg (fun M : Matrix (({i // i ∉ B} → A) × K) (({i // i ∉ B} → A) × K) ℂ =>
-    M.submatrix (e.prodCongr (Equiv.refl K)).symm
-      (e.prodCongr (Equiv.refl K)).symm)
-    (partialTraceRight_replicaExcitationComponent_goodAuxiliary_density Ω hΩ B u)
-  rw [← partialTraceRight_submatrix_prod_equiv (e.prodCongr (Equiv.refl K))
-    (Equiv.refl (↥B → A))] at hd
-  have hprod (g : Fin Bᶜ.card → A) :
-      (∏ i : {i // i ∉ B}, Ω (g ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i)))) =
-        ∏ i, Ω (g i) :=
-    ((Finset.complSubtypeEquiv B).trans
-      (Finset.equivFin Bᶜ)).prod_comp (fun i => Ω (g i))
-  change partialTraceRight (vecMulVec f (star f)) =
-    vecMulVec
-      (fun g : Fin Bᶜ.card → A =>
-        ∏ i : {i // i ∉ B}, Ω (g ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))))
-      (star (fun g : Fin Bᶜ.card → A =>
-        ∏ i : {i // i ∉ B}, Ω (g ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))))) ⊗ₖ
-        partialTraceLeft (vecMulVec w (star w)) at hd
-  simp_rw [hprod] at hd
-  rw [hd]
-  congr 1
-  ext x y
-  simp only [vecMulVec_apply, Pi.star_apply, piKronecker_apply, star_prod,
-    Finset.prod_mul_distrib]
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1)

@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import QICLean.Algebra.Cohomology.LSymbol
+public import QICLean.Algebra.Cohomology.PermutationCochains
 
 /-!
 # Finite-group permutation two-cocycles

@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Order.IntermediateValue
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Numerical range of a complex matrix

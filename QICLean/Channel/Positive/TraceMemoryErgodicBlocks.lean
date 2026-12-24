@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Positive.TraceMemoryRates
 public import Mathlib.Dynamics.Ergodic.Ergodic
+public import QICLean.Channel.Positive.TraceMemoryPullback
+import QICLean.Channel.Positive.TraceMemoryRates
 
 /-!
 # Trace-memory loss from recurrent good blocks

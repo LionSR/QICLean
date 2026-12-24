@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.TensorPower.Action
+public import QICLean.Representation.Permutation.IrrepLabels
+import QICLean.Representation.TensorPower.Action
 
 /-!
 # The number of irreducible labels is the number of conjugacy classes

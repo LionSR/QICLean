@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.TensorPower.Rpow
-public import QICLean.ManyBody.Replica.Metric.Lift
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.Representation.TensorPower.Rpow
+import QICLean.ManyBody.Replica.Metric.Lift
+import QICLean.ManyBody.Replica.Metric.Similarity
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The compensators of a move
@@ -30,7 +33,7 @@ The proofs are written from the paper; no Lean source was adapted.
 
 @[expose] public section
 
-open Matrix PermutationRepresentation Entropy
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace TensorPower

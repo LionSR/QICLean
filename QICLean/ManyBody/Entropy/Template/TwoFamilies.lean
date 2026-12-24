@@ -7,7 +7,8 @@ module
 
 public import QICLean.ManyBody.Sites.Template.Defs
 public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.TwoFamilies
+public import QICLean.Algebra.Combinatorics.OrderedSetFunction
+import QICLean.ManyBody.Entropy.TwoFamilies
 
 /-!
 # Ordered two-family entropy cancellation on finite lattice domains

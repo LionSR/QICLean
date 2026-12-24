@@ -5,13 +5,23 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-public import QICLean.Representation.Bell.LabelDimensionRemainder
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import QICLean.Representation.Bell.ReplicaPrevector
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
-public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Spectral.Filter.PositiveReplacement
+import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import QICLean.Representation.Bell.LabelDimensionRemainder
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
 
 /-!
 # The rough lower comparison for one selected Schmidt--Bell sequence
@@ -134,60 +144,15 @@ theorem exists_global_schmidtBellPrevector
         (fun k : ℕ => (k : ℝ)) := by
   classical
   intro β split ΩX hz ψ
-  have hψ : ‖WithLp.toLp 2 ψ‖ = 1 :=
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      ((Equiv.prodComm E (ManyBody.ComplConfig β X)).trans
-        ((Equiv.refl (ManyBody.ComplConfig β X)).prodCongr
-          (Finset.equivFin E)))).norm_map
-      (compressedTypicalPureState ΩX E)).trans
-      (norm_compressedTypicalPureState ΩX E hz)
-  obtain ⟨ell, hpre, hmass, hdim⟩ :=
-    exists_label_sequence_replicaPrevector Ω hΩ ψ hψ H E₀ hE
-  refine ⟨ell, ?_, hmass, hdim⟩
-  intro k hk d eₖ ξ L I Pe
-  let u := replicaPrevector Ω d k (ell k)
-  obtain ⟨hne, hnorm, henergy, hC, hR, hsym⟩ := hpre k hk
-  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ eₖ.symm
-  have hξ : ξ = U (WithLp.toLp 2 u) := rfl
-  have hξne : ξ ≠ 0 := fun h => hne
-    (U.injective (((hξ.symm.trans h).trans U.map_zero.symm)))
-  have hξnorm : ‖ξ‖ ≤ 1 :=
-    (congrArg norm hξ).trans_le ((U.norm_map (WithLp.toLp 2 u)).trans_le hnorm)
-  have htransport
-      (K : Matrix ((Fin k → ι → Fin q) × ((Fin k → Fin d) × (Fin k → Fin d)))
-        ((Fin k → ι → Fin q) × ((Fin k → Fin d) × (Fin k → Fin d))) ℂ)
-      (c : ℂ) (hu : K *ᵥ u = c • u) :
-      K.submatrix eₖ eₖ *ᵥ ξ = c • ξ.ofLp := by
-    exact congrArg
-      (fun v : EuclideanSpace ℂ
-        (TensorPower.Config k (addedSiteSpace (addedSiteSpace β (Fin d)) (Fin d))) => v.ofLp)
-      ((toEuclideanLin_reindex_piLpCongrLeft eₖ.symm K
-        (WithLp.toLp 2 u)).trans
-        ((congrArg U (show toEuclideanLin K (WithLp.toLp 2 u) =
-            c • WithLp.toLp 2 u from WithLp.ofLp_injective 2 hu)).trans
-          (U.map_smul c (WithLp.toLp 2 u))))
-  have hjoint : symProj (replicaJointCopyPerm (ι → Fin q) (Fin d) (Fin d) k) *ᵥ u = u :=
-    symProj_mulVec_of_mem _ fun σ => by
-      rw [permOp_replicaJointCopyPerm]
-      exact hsym σ
-  have hsite : Pe *ᵥ ξ = ξ.ofLp := by
-    change symProj (copyPerm ((v : Option (Option ι)) →
-      addedSiteSpace (addedSiteSpace β (Fin d)) (Fin d) v) k) *ᵥ ξ = ξ.ofLp
-    rw [← symProj_replicaJointCopyPerm_submatrix_globalReplicaCopiesEquiv
-      β (Fin d) (Fin d) k]
-    simpa only [one_smul] using
-      htransport (symProj (replicaJointCopyPerm (ι → Fin q) (Fin d) (Fin d) k)) 1
-        (by simpa only [one_smul] using hjoint)
-  refine ⟨hξne, hξnorm,
-    htransport _ (E₀ : ℂ) henergy, hsite, ?_, ?_⟩
-  · simpa only [one_smul] using htransport
-      ((1 : Matrix (Fin k → ι → Fin q) (Fin k → ι → Fin q) ℂ) ⊗ₖ
-        (L ⊗ₖ (1 : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ))) 1
-      (by simpa only [one_smul] using hC)
-  · simpa only [one_smul] using htransport
-      ((1 : Matrix (Fin k → ι → Fin q) (Fin k → ι → Fin q) ℂ) ⊗ₖ
-        ((1 : Matrix (Fin k → Fin d) (Fin k → Fin d) ℂ) ⊗ₖ L)) 1
-      (by simpa only [one_smul] using hR)
+  have hz' : 0 < (regionState_posSemidef X Ω).isHermitian.spectralRestrictionMass E := by
+    convert hz using 2
+    exact regionState_eq_partialTraceRight_cutVector X Ω
+  have h := NormComparison.exists_prevector_labels (fun _ : ι ↦ Fin q) H Ω E₀ hΩ hE X E hz'
+  exact h.imp fun ell h ↦ ⟨fun k hk ↦
+    let ⟨hbridgeC, hbridgeR⟩ := labelProj_globalReplicaCopiesEquiv_auxiliary
+      (fun _ : ι ↦ Fin q) (Fin E.card) (Fin E.card) k (ell k) (ell k)
+    ⟨(h.1 k hk).1, (h.1 k hk).2.1, (h.1 k hk).2.2.2.1, (h.1 k hk).2.2.1,
+      hbridgeC ▸ (h.1 k hk).2.2.2.2.1, hbridgeR ▸ (h.1 k hk).2.2.2.2.2⟩, h.2⟩
 
 end ManyBody
 

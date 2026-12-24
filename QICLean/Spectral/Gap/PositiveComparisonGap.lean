@@ -7,7 +7,9 @@ module
 
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import QICLean.Spectral.Gap.EigenvalueGap
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Gap transfer through positive comparisons and support projections

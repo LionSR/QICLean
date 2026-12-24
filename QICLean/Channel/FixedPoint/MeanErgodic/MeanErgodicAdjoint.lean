@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Trace adjoints of mean-ergodic projections

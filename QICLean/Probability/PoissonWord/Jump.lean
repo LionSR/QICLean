@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.PoissonWord.RealOccupation
+public import QICLean.Probability.PoissonWord.PoissonWordMarked
+import QICLean.Probability.PoissonWord.RealOccupation
 
 /-!
 # The bounded real Poisson word jump formula

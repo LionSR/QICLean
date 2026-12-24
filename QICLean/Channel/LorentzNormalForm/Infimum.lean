@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.MetricSpace.Bounded
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Lorentz normal form: infimum attainment and the AM–GM optimality lemmas

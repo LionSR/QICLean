@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Config
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Ring.Defs
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Configurations along a partition into blocks

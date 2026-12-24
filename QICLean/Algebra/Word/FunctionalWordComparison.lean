@@ -5,16 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.Algebra.Module.Projective
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.LinearAlgebra.Span.Basic
 public import Mathlib.Data.List.Nodup
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Sum.Basic
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.LinearAlgebra.Span.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Algebra.Bilinear
+import Mathlib.Algebra.Module.Projective
 
 /-!
 # Word values of a functional under two spanning letter families

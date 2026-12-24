@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Isometry.RestoringVectors
-public import QICLean.Channel.Dilation.RestoringNorm
 public import QICLean.Channel.Dilation.RestoringMarginal
-public import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Dilation.RestoringNorm
+import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
 
 /-!
 # The physical ground component of the restoring operator

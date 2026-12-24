@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 public import QICLean.Channel.Schmidt.SurprisalMoment
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The marginal tilt of a bipartite vector

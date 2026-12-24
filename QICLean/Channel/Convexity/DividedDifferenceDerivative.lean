@@ -5,14 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Channel.Convexity.FourierDividedDiff
 public import QICLean.Channel.Convexity.OperatorConvexJensen
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import QICLean.Channel.Convexity.DuhamelExponential
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Convexity.FourierDividedDiff
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Loewner matrix positivity and Kraus's theorem

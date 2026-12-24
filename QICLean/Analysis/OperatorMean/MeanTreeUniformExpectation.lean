@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Uniform leaf bounds and inverse powers of a matrix mean tree

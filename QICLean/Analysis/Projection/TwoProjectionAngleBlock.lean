@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # A generic angle block for two orthogonal projections

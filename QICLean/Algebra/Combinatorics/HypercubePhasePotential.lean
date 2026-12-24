@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.ZMod.Basic
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import Mathlib.Data.ZMod.Defs
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Phase potentials on the hypercube

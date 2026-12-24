@@ -5,14 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
-public import QICLean.Channel.Determinant.ChoiBound
-public import QICLean.Channel.Determinant.Composition
-public import QICLean.Channel.Determinant.UnitaryCharacterization
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 public import QICLean.Channel.TransferMatrix.Basic
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Channel.Determinant.Basic
+import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+import QICLean.Channel.Determinant.ChoiBound
+import QICLean.Channel.Determinant.Composition
+import QICLean.Channel.Determinant.UnitaryCharacterization
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Determinants of positive trace-preserving maps and of transposition

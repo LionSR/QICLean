@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Representation.GaussOperator
+public import QICLean.Algebra.Unitary.UnitaryFactorizationComparison
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Prescribed defect maps and their full unitary completion class

@@ -5,7 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Sylvester-inertia Kraus-rank ceiling and sharp confusability-span bounds

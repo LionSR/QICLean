@@ -5,7 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityHermitianInertia
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+import QICLean.Kraus.Wielandt.ConfusabilityHermitianInertia
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
+import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
 
 /-!
 # Spectral bijection block-kernel bounds at \(D = 6\) and the block-copy obstruction

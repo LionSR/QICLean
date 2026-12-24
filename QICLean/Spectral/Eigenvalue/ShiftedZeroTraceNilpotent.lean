@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Shifted Zero Trace Powers Force Nilpotence

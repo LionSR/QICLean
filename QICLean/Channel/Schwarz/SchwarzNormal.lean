@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Channel.Basic
 public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 

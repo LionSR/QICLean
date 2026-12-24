@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Basic.Complex.BigOperators
-public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Basic.Complex.BigOperators
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # The spin-`½` double cover `SU(2) → SO(3)` — algebraic core

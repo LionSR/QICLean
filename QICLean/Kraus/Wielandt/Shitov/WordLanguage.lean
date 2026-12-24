@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.List.TakeDrop
 public import Mathlib.Data.Set.Card
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # Deterministic positions in a language closed under factors

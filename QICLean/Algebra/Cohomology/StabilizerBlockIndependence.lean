@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.CocycleRestriction
-public import QICLean.Algebra.Cohomology.StabilizerCocycleExtension
+public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
+import QICLean.Algebra.Cohomology.CocycleRestriction
+import QICLean.Algebra.Cohomology.StabilizerCocycleExtension
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Scalar block independence and extension of the stabilizer class

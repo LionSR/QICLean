@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Sites.Lattice.Chain
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Supports of range `R` crossing a cut of the chain

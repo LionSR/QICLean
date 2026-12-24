@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Analysis.Projection.PhaseError
-public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Analysis.Projection.PhaseError
+import QICLean.Analysis.Norm.ApproximateProjector
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Global spectral gaps and phase-minimized vector error

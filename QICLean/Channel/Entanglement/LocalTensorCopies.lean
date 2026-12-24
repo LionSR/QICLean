@@ -7,10 +7,10 @@ module
 
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.Kronecker.Vectors
-public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Party-major local tensor copies, trace-adjoint pullbacks, and rank-one multiplicativity
