@@ -258,6 +258,8 @@ public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
+public import QICLean.Analysis.Exponential.DuhamelDerivative
+public import QICLean.Analysis.Exponential.EntrywiseNonneg
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
 public import QICLean.Analysis.Exponential.HermitianDilation
@@ -271,6 +273,7 @@ public import QICLean.Analysis.Exponential.MatrixFilter
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProjectedEvolution
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
+public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
@@ -491,6 +494,7 @@ public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 public import QICLean.Analysis.Real.BirkhoffProjectiveSegment
 public import QICLean.Analysis.Real.BirkhoffSegmentScales
+public import QICLean.Analysis.Real.CentralBinomialBounds
 public import QICLean.Analysis.Real.ChebyshevFilter
 public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Analysis.Real.CycleLaplacianFourier
@@ -498,6 +502,7 @@ public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.Analysis.Real.FalkBruchFunction
 public import QICLean.Analysis.Real.GammaRatio
 public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 public import QICLean.Analysis.Real.HarmonicWeights
@@ -539,6 +544,7 @@ public import QICLean.Analysis.Resolvent.FunctionalCalculus
 public import QICLean.Analysis.Resolvent.Mellin
 public import QICLean.Analysis.Resolvent.PhaseBound
 public import QICLean.Analysis.Resolvent.PhaseGap
+public import QICLean.Analysis.Spin.SpinMatrix
 public import QICLean.Analysis.Subspace.FamilyImage
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
@@ -577,6 +583,7 @@ public import QICLean.Analysis.Topology.NewtonIdempotent
 public import QICLean.Analysis.Topology.OrthogonalGroupJoined
 public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 public import QICLean.Analysis.TraceInequality.EntropyHolder
+public import QICLean.Analysis.TraceInequality.FalkBruch
 public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 public import QICLean.Analysis.TraceInequality.PatchRegulator
 public import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
@@ -1693,6 +1700,24 @@ public import QICLean.ManyBody.PoissonWord.Omission
 public import QICLean.ManyBody.PoissonWord.SpatialGrowth
 public import QICLean.ManyBody.PoissonWord.SpatialOmission
 public import QICLean.ManyBody.PoissonWord.Thinning
+public import QICLean.ManyBody.ReflectionPositivity.ContinuousSymmetryOrder
+public import QICLean.ManyBody.ReflectionPositivity.CorrelationInequality
+public import QICLean.ManyBody.ReflectionPositivity.GaussianDomination
+public import QICLean.ManyBody.ReflectionPositivity.GroundStateOrder
+public import QICLean.ManyBody.ReflectionPositivity.InfraredBound
+public import QICLean.ManyBody.ReflectionPositivity.LatticeGreenBound
+public import QICLean.ManyBody.ReflectionPositivity.LatticeSums
+public import QICLean.ManyBody.ReflectionPositivity.LongRangeOrder
+public import QICLean.ManyBody.ReflectionPositivity.MeanCosine
+public import QICLean.ManyBody.ReflectionPositivity.OnSite
+public import QICLean.ManyBody.ReflectionPositivity.Reflection
+public import QICLean.ManyBody.ReflectionPositivity.ReflectionMaximum
+public import QICLean.ManyBody.ReflectionPositivity.SpinCorrelation
+public import QICLean.ManyBody.ReflectionPositivity.SpinHamiltonian
+public import QICLean.ManyBody.ReflectionPositivity.SpinRotation
+public import QICLean.ManyBody.ReflectionPositivity.Torus
+public import QICLean.ManyBody.ReflectionPositivity.TorusFourier
+public import QICLean.ManyBody.ReflectionPositivity.TorusMoments
 public import QICLean.ManyBody.Replica.AddedSite.TensorInsertion
 public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
 public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionSymmetry
@@ -2183,6 +2208,7 @@ public import QICLean.Spectral.Perturbation.ResidualComparison
 public import QICLean.Spectral.Projection.ContinuousSpectralProjection
 public import QICLean.Spectral.Projection.EigenvectorProjection
 public import QICLean.Spectral.Projection.ExponentialDrop
+public import QICLean.Spectral.Projection.GroundProjection
 public import QICLean.Spectral.Projection.KernelCompletion
 public import QICLean.Spectral.Projection.KernelProjection
 public import QICLean.Spectral.Projection.ProjectionBounds
