@@ -1,0 +1,70 @@
+version: v0.4
+project:
+  name: The Lieb-Robinson bound for quantum systems on finite graphs
+  description: Information spreads with bounded speed in a quantum many-body system with local interactions.
+    For a finite graph with a finite-dimensional system at each site and a Hamiltonian that is a sum
+    of Hermitian terms on regions of bounded or unbounded diameter, let s bound, at every site, the
+    sum over the terms meeting it of |support| * norm * exp(mu * diameter). Then for observables A
+    and B on disjoint regions S and Y at distance at least n, the commutator of A at time t with B
+    has norm at most 2 |S| ||A|| ||B|| exp(-mu n) (exp(2 s |t|) - 1). The bound does not depend on
+    the number of sites or on the local dimensions. The proof iterates the integral inequality for
+    the commutator norm, following Hastings and Koma.
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: Spectral gap and exponential decay of correlations
+  authors:
+  - Matthew B. Hastings
+  - Tohru Koma
+  id: arXiv:math-ph/0507008
+  type: paper
+  location: Appendix A, Theorem A.2
+  relationship: adapts
+  note: The theorem is stated here for a finite graph and with explicit constants.
+- title: The finite group velocity of quantum spin systems
+  authors:
+  - Elliott H. Lieb
+  - Derek W. Robinson
+  id: doi:10.1007/BF01645779
+  type: paper
+  relationship: background
+  note: The original bound.
+related_formalizations: []
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  msc2020:
+  - 82C10
+  - 81R15
+  - 82B20
+status:
+  scope: Finite systems on finite graphs, bounded observables, the operator norm.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: LiebRobinson.norm_commutator_evolve_le
+    file: comparator/QICLeanComparator/LiebRobinson/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/LiebRobinson/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Hastings and Koma, Theorem A.2
+    lean: LiebRobinson.norm_commutator_evolve_le
+    module: QICLeanComparator.LiebRobinson.Solution
+    status: proved
