@@ -222,6 +222,7 @@ public import QICLean.Analysis.Calculus.SpectralCornerRamp
 public import QICLean.Analysis.Calculus.Volterra
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.Analysis.ClusterExpansion.Mobius
 public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Analysis.ClusterExpansion.Percolation
 public import QICLean.Analysis.ClusterExpansion.Temperature
@@ -1638,7 +1639,11 @@ public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
 public import QICLean.ManyBody.Hamiltonian.HermitianPart
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.ParentTerm
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.Truncation
 public import QICLean.ManyBody.Hamiltonian.InteractionPicture
+public import QICLean.ManyBody.Hamiltonian.KernelDimensionGap
 public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
@@ -1663,6 +1668,7 @@ public import QICLean.ManyBody.Hamiltonian.PositiveTerm
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
+public import QICLean.ManyBody.Hamiltonian.SquareGap
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
