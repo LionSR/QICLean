@@ -169,7 +169,7 @@ variable [Fintype ι]
 theorem sum_chargeCurrent (Φ : Interaction X T) (q : V → Matrix (Config X) (Config X) ℂ)
     (Γ : Finset V) : ∑ i, chargeCurrent Φ q Γ i =
       -Complex.I • (Φ.hamiltonian * regionCharge q Γ - regionCharge q Γ * Φ.hamiltonian) := by
-  simp only [chargeCurrent, Interaction.hamiltonian, Finset.sum_mul, Finset.mul_sum,
+  simp only [chargeCurrent, LocalInteraction.hamiltonian, Finset.sum_mul, Finset.mul_sum,
     ← Finset.smul_sum, Finset.sum_sub_distrib]
 
 end Current
