@@ -199,17 +199,12 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
   have hP1 (L : ℕ) : 1 ≤ P L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
   set E : ℕ → ℝ := fun r ↦ Real.exp (-(c * (r : ℝ) ^ α)) with hE
   have hE0 (r : ℕ) : 0 < E r := Real.exp_pos _
-  have hErapid : HasRapidDecay E :=
-    HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := α) (fun r ↦ by rw [one_mul]) hc hα
-      fun _ ↦ (Real.exp_pos _).le
+  have hErapid : HasRapidDecay E := hasRapidDecay_exp_rpow hc hα
   -- the localization error, the exceptional terms and the error for the currents
   set θ : ℕ → ℝ := fun L ↦ P L * (C * Real.exp (v * |τ|)) * E (L / 64) with hθ
   set e : ℕ → ℝ := fun L ↦ 4 * (P L * |m|) * (P L * |b₁| * (P L * |b₁| * θ L +
     P L ^ 2 * |b₁| * E (L / 64)) * |τ| + P L ^ 2 * |b₁| * E (L / 64)) with he
-  have hE64 : HasRapidDecay fun L ↦ E (L / 64) := by
-    have h := hErapid.half.half.half.half.half.half
-    refine h.mono fun r ↦ le_of_eq ?_
-    simp only [Nat.div_div_eq_div_mul]
+  have hE64 : HasRapidDecay fun L ↦ E (L / 64) := hErapid.div_two_pow 6
   have hθrapid : HasRapidDecay e := by
     have h := ((((hE64.pow_mul d).pow_mul d).pow_mul d).pow_mul d)
     refine ((h.const_mul (4 * |m| * |b₁| * |b₁| * (C * Real.exp (v * |τ|)) * |τ|)).add

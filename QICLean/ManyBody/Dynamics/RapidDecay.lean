@@ -188,10 +188,23 @@ theorem HasRapidDecay.half {f : ℕ → ℝ} (hf : HasRapidDecay f) :
     HasRapidDecay fun r ↦ f (r / 2) :=
   hf.comp_of_le fun r ↦ by omega
 
+/-- Rescaling the argument by a power of two keeps the rapid decay. -/
+theorem HasRapidDecay.div_two_pow {f : ℕ → ℝ} (hf : HasRapidDecay f) (n : ℕ) :
+    HasRapidDecay fun L ↦ f (L / 2 ^ n) := by
+  induction n with
+  | zero => simpa using hf
+  | succ n ih => simpa only [Nat.div_div_eq_div_mul, ← pow_succ'] using ih.half
+
 /-- The absolute value of a function of rapid decay decays rapidly. -/
 theorem HasRapidDecay.abs {f : ℕ → ℝ} (hf : HasRapidDecay f) :
     HasRapidDecay fun r ↦ |f r| :=
   hf.mono fun _ ↦ (abs_abs _).le
+
+/-- A stretched exponential decays rapidly. -/
+theorem hasRapidDecay_exp_rpow {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
+    HasRapidDecay fun r : ℕ ↦ Real.exp (-(c * (r : ℝ) ^ α)) :=
+  HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := α) (fun r ↦ by rw [one_mul]) hc hα
+    fun _ ↦ (Real.exp_pos _).le
 
 /-- Exponential decay is rapid. -/
 theorem hasRapidDecay_exp {c : ℝ} (hc : 0 < c) :
