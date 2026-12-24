@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Integral
-public import QICLean.Analysis.Real.PowerExponential
-public import QICLean.ManyBody.Dynamics.GraphGrowth
-public import QICLean.ManyBody.Dynamics.TruncatedEvolution
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import Mathlib.Analysis.Convex.Integral
+import QICLean.ManyBody.Dynamics.GraphGrowth
+import QICLean.ManyBody.Dynamics.TruncatedEvolution
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import Aesop.Main
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # Gaussian-filtered terms under truncated dynamics

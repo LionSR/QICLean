@@ -5,14 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Representation.Permutation.CommutantDimension
-public import QICLean.Entropy.Typical.IidSurprisal
-public import QICLean.Representation.Replica.PermutationCovariance
-public import QICLean.Analysis.Real.StretchedExponentialSummability
-public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.Representation.Permutation.CommutantDimension
+import QICLean.Entropy.Typical.IidSurprisal
+import QICLean.Representation.Replica.PermutationCovariance
+import QICLean.Analysis.Real.StretchedExponentialSummability
+import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy windows for the actual Schur labels
@@ -306,10 +311,7 @@ omit [DecidableEq Ω] in
 private theorem trace_piKronecker_const (htr : ρ.trace = 1) (k : ℕ) :
     (piKronecker (fun _ : Fin k => ρ)).trace = 1 := by
   classical
-  change (∑ x : Fin k → Ω, ∏ j : Fin k, ρ (x j) (x j)) = 1
-  rw [← Fintype.prod_sum (fun (_ : Fin k) (i : Ω) => ρ i i)]
-  change (∏ _ : Fin k, ρ.trace) = 1
-  simp [htr]
+  simp [trace_piKronecker, htr]
 
 private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) {k : ℕ} (hk : 0 < k)

@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Entropy.Template.TwoFamilies
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The numerical entropy estimate for an ordered decomposition

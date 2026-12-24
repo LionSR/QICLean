@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.Normed.Algebra.Exponential

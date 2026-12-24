@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Channel.KrausMap.SupportCompletion
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Channel.KrausMap.SupportCompletion
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Completely positive interpolation and the condition number
@@ -176,16 +177,8 @@ lemma PosDef.inv_norm_inv_spec [NeZero d] {A : Matrix (Fin d) (Fin d) ℂ} (hA :
 lemma trace_singleKrausMap_pureStateProj {ψ : Fin d → ℂ} (hψ : IsUnitVector ψ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
     (singleKrausMap (pureStateProj ψ) X).trace = star ψ ⬝ᵥ (X *ᵥ ψ) := by
-  have hunit : star ψ ⬝ᵥ ψ = 1 := hψ
-  have hherm : (pureStateProj ψ)ᴴ = pureStateProj ψ := by
-    rw [pureStateProj, conjTranspose_vecMulVec]
-    congr 1
-    ext p
-    simp
-  have hidem : pureStateProj ψ * pureStateProj ψ = pureStateProj ψ := by
-    rw [pureStateProj, vecMulVec_mul_vecMulVec,
-      show (fun p => star (ψ p)) ⬝ᵥ ψ = 1 from hunit, one_smul]
-  rw [singleKrausMap_apply, hherm, Matrix.trace_mul_cycle, hidem, pureStateProj,
+  rw [singleKrausMap_apply, (pureStateProj_mem_densityMatrices hψ).1.isHermitian.eq,
+    Matrix.trace_mul_cycle, hψ.pureStateProj_mul_self, pureStateProj,
     vecMulVec_mul, trace_vecMulVec, dotProduct_comm, ← dotProduct_mulVec]
   rfl
 

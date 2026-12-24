@@ -8,8 +8,13 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import QICLean.Analysis.Parameter.ViableNodeParameters
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Nat.Log
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Parameter.ViableNodeParameters
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.Positivity
 
 /-!
 # A stopping envelope for interleaved filtering and collective trimming

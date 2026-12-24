@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Data.Fintype.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.Finset.Disjoint
 
 /-!
 # Dyadic blocks of a finite set
@@ -52,11 +56,6 @@ theorem disjoint_dyadicBlock_two_mul (blk : ι → ℕ) (m k : ℕ) :
   Finset.disjoint_left.mpr fun i h₁ h₂ ↦ by
     rw [mem_dyadicBlock] at h₁ h₂
     omega
-
-/-- At level zero a block consists of the sites of one supersite. -/
-theorem dyadicBlock_zero (blk : ι → ℕ) (k : ℕ) :
-    dyadicBlock blk 0 k = Finset.univ.filter fun i ↦ blk i = k := by
-  simp [dyadicBlock]
 
 /-- A block at level `m + 1` is the union of its two children at level `m`.
 Hastings, arXiv:cond-mat/0508554v3, Section III, lines 609–685. -/

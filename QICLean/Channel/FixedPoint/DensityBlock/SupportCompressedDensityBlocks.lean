@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
 public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Density blocks after restriction to maximal stationary support
@@ -25,8 +28,9 @@ It also contains the following results.
 
 * `IsPositiveMap.exists_block_densities_of_adjoint_meanErgodicProjection`:
   weighted block form of the adjoint Cesàro projection on full support.
-* `IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero`: fixed points of positive
-  trace-preserving maps.
+* `IsPositiveMap.exists_fixedPoints_densityBlocks_isometry`,
+  `IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero`: fixed points of positive
+  trace-preserving maps, given by an isometry or by a unitary and a zero block.
 * `IsPositiveMap.exists_block_densities_of_meanErgodicProjection_with_adjoint`,
   `IsPositiveMap.exists_block_densities_of_meanErgodicProjection`: density-block form of the
   full-support fixed points.
@@ -727,6 +731,41 @@ variable {D : ℕ}
 
 local notation "MatD" => Matrix (Fin D) (Fin D) ℂ
 
+/-- **Wolf Theorem 6.14, isometry form.** Let `T` be positive and trace preserving, and suppose
+that its trace adjoint satisfies the Schwarz inequality. Then there are an isometry
+`W : ⨁ₖ ℂ^{m k} ⊗ ℂ^{d k} → ℂ^D` and positive definite density matrices `σ k` such that the fixed
+points of `T` are the matrices `W (⨁ₖ σ k ⊗ X k) W†`. -/
+theorem IsPositiveMap.exists_fixedPoints_densityBlocks_isometry
+    {T : MatD →ₗ[ℂ] MatD} (hT : IsPositiveMap T)
+    (hTP : IsTracePreservingMap T)
+    (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T)) :
+    ∃ (K : ℕ) (d m : Fin K → ℕ)
+      (W : Matrix (Fin D) ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ)
+      (σ : ∀ k, Matrix (Fin (m k)) (Fin (m k)) ℂ),
+      Wᴴ * W = 1 ∧ (∀ k, 0 < d k) ∧ (∀ k, 0 < m k) ∧
+        (∀ k, (σ k).PosDef) ∧ (∀ k, (σ k).trace = 1) ∧
+        ∀ B : MatD, T B = B ↔ ∃ X : ∀ k, Matrix (Fin (d k)) (Fin (d k)) ℂ,
+          B = W * (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k) * Wᴴ := by
+  obtain ⟨_, n, V, _, hV, _, _, hambientFixed, K, d, m, e, U, σ, hU, hd, hm, hσ, hσtrace,
+    hcompressedFixed⟩ := hT.exists_block_densities_of_maximalSupportCompression hTP hSchwarz
+  have hUU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hU
+  have hVU : (V * U)ᴴ * (V * U) = 1 := by
+    rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul, hUU]
+  refine ⟨K, d, m, (V * U).submatrix id e, σ, Matrix.conjTranspose_mul_self_submatrix_id hVU e,
+    hd, hm, hσ, hσtrace, fun B ↦ ?_⟩
+  have hW (A : Matrix ((k : Fin K) × (Fin (m k) × Fin (d k))) _ ℂ) :
+      (V * U).submatrix id e * A * ((V * U).submatrix id e)ᴴ =
+        V * (U.submatrix id e * A * (U.submatrix id e)ᴴ) * Vᴴ := by
+    rw [Matrix.submatrix_id_mul_mul_conjTranspose, Matrix.submatrix_id_mul_mul_conjTranspose,
+      Matrix.conjTranspose_mul]
+    simp only [Matrix.mul_assoc]
+  simp only [hambientFixed, hW, hcompressedFixed, Matrix.star_mul_mul_eq_reindex_iff hU]
+  constructor
+  · rintro ⟨_, ⟨X, rfl⟩, rfl⟩
+    exact ⟨X, rfl⟩
+  · rintro ⟨X, rfl⟩
+    exact ⟨_, ⟨X, rfl⟩, rfl⟩
+
 /-- **Wolf Theorem 6.14, Equation (6.63).** Let `T` be positive and trace
 preserving, and suppose that its trace adjoint satisfies the Schwarz
 inequality.  Then, after a unitary change of basis, the fixed-point space is
@@ -759,97 +798,17 @@ theorem IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero
               (Matrix.fromBlocks 0 0 0
                 (Matrix.reindex e e
                   (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k))) := by
-  obtain ⟨_, n, V, _, hV, _, _, hambientFixed, hblocks⟩ :=
-    hT.exists_block_densities_of_maximalSupportCompression hTP hSchwarz
-  obtain ⟨K, d, m, e, Uc, σ, hUc, hd, hm, hσ, hσtrace, hcompressedFixed⟩ :=
-    hblocks
-  have hUcLeft : star Uc * Uc = 1 := Matrix.mem_unitaryGroup_iff'.mp hUc
-  have hUcRight : Uc * star Uc = 1 := Matrix.mem_unitaryGroup_iff.mp hUc
-  let W : Matrix (Fin D) (Fin n) ℂ := V * Uc
-  have hWH : Wᴴ = star Uc * Vᴴ := by
-    simp only [W, Matrix.conjTranspose_mul, Matrix.star_eq_conjTranspose]
-  have hW : Wᴴ * W = 1 := by
-    rw [hWH]
-    dsimp only [W]
-    calc
-      star Uc * Vᴴ * (V * Uc) = star Uc * (Vᴴ * V) * Uc := by
-        simp only [Matrix.mul_assoc]
-      _ = star Uc * Uc := by rw [hV]; simp
-      _ = 1 := hUcLeft
-  obtain ⟨e₀, Uunitary, hzeroExtension⟩ :=
-    Matrix.exists_unitary_zero_extension_eq W hW
-  let U : Matrix (Fin D) (Fin D) ℂ := Uunitary
-  have hU : U ∈ Matrix.unitaryGroup (Fin D) ℂ := Uunitary.property
-  have hULeft : star U * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hU
-  have hURight : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hU
-  refine ⟨n, K, d, m, e, e₀, U, σ, hU, hd, hm, hσ, hσtrace, fun B ↦ ?_⟩
-  constructor
-  · intro hBfix
-    obtain ⟨Y, hYfix, hBY⟩ := (hambientFixed B).mp hBfix
-    obtain ⟨X, hYcoord⟩ := (hcompressedFixed Y).mp hYfix
-    let A : Matrix (Fin n) (Fin n) ℂ :=
-      Matrix.reindex e e (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k)
-    have hYeq : Y = Uc * A * star Uc := by
-      calc
-        Y = (Uc * star Uc) * Y * (Uc * star Uc) := by rw [hUcRight]; simp
-        _ = Uc * (star Uc * Y * Uc) * star Uc := by
-          simp only [Matrix.mul_assoc]
-        _ = Uc * A * star Uc := by rw [hYcoord]
-    have hBzero :
-        B = U * Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) * star U := by
-      calc
-        B = V * Y * Vᴴ := hBY
-        _ = W * A * Wᴴ := by
-          rw [hYeq]
-          dsimp only [W]
-          simp only [Matrix.conjTranspose_mul, Matrix.star_eq_conjTranspose,
-            Matrix.mul_assoc]
-        _ = U * Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) * star U := by
-          simpa only [U] using hzeroExtension A
-    refine ⟨X, ?_⟩
-    change star U * B * U = Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A)
-    calc
-      star U * B * U =
-          star U *
-            (U * Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) * star U) * U := by
-        rw [hBzero]
-      _ = (star U * U) * Matrix.reindex e₀ e₀
-            (Matrix.fromBlocks 0 0 0 A) * (star U * U) := by
-        simp only [Matrix.mul_assoc]
-      _ = Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) := by
-        rw [hULeft]
-        simp
-  · rintro ⟨X, hBcoord⟩
-    let A : Matrix (Fin n) (Fin n) ℂ :=
-      Matrix.reindex e e (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k)
-    let Y : Matrix (Fin n) (Fin n) ℂ := Uc * A * star Uc
-    have hYcoord : star Uc * Y * Uc = A := by
-      dsimp only [Y]
-      calc
-        star Uc * (Uc * A * star Uc) * Uc =
-            (star Uc * Uc) * A * (star Uc * Uc) := by
-          simp only [Matrix.mul_assoc]
-        _ = A := by rw [hUcLeft]; simp
-    have hYfix : IsPositiveMap.stationarySupportCompression T V Y = Y :=
-      (hcompressedFixed Y).mpr ⟨X, hYcoord⟩
-    have hBeq : B = V * Y * Vᴴ := by
-      have hBzero :
-          B = U * Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) * star U := by
-        calc
-          B = (U * star U) * B * (U * star U) := by rw [hURight]; simp
-          _ = U * (star U * B * U) * star U := by
-            simp only [Matrix.mul_assoc]
-          _ = U * Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) * star U := by
-            rw [hBcoord]
-      calc
-        B = U * Matrix.reindex e₀ e₀ (Matrix.fromBlocks 0 0 0 A) * star U := hBzero
-        _ = W * A * Wᴴ := by
-          simpa only [U] using (hzeroExtension A).symm
-        _ = V * Y * Vᴴ := by
-          dsimp only [Y, W]
-          simp only [Matrix.conjTranspose_mul, Matrix.star_eq_conjTranspose,
-            Matrix.mul_assoc]
-    exact (hambientFixed B).mpr ⟨Y, hYfix, hBeq⟩
+  obtain ⟨K, d, m, W, σ, hW, hd, hm, hσ, hσtrace, hfix⟩ :=
+    hT.exists_fixedPoints_densityBlocks_isometry hTP hSchwarz
+  let e := Fintype.equivFin ((k : Fin K) × (Fin (m k) × Fin (d k)))
+  obtain ⟨e₀, U, hU⟩ := Matrix.exists_unitary_zero_extension_eq _
+    (Matrix.conjTranspose_mul_self_submatrix_id hW e.symm)
+  refine ⟨_, K, d, m, e, e₀, U, σ, U.property, hd, hm, hσ, hσtrace, fun B ↦ ?_⟩
+  rw [hfix]
+  refine exists_congr fun X ↦ ?_
+  rw [Matrix.star_mul_mul_eq_reindex_iff U.property, Matrix.submatrix_id_mul_mul_conjTranspose,
+    ← Matrix.star_eq_conjTranspose (U : MatD), ← hU, Matrix.submatrix_id_mul_mul_conjTranspose]
+  simp
 
 end
 

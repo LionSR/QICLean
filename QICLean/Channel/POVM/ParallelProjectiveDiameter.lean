@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixProjectiveTensor
 public import QICLean.Channel.POVM.ProjectiveDiameter
+import QICLean.Spectral.Eigenvalue.MatrixProjectiveTensor
 
 /-!
 # Projective diameter of parallel measurements

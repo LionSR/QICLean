@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
-public import QICLean.Channel.Entanglement.TwoQubitDistillability
-public import QICLean.Channel.Entanglement.PPTIndecomposable
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Channel.Entanglement.DecomposableWitness
+import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+import QICLean.Channel.Entanglement.QubitRecurrence
 
 /-!
 # Entanglement-witness characterization of `N`-distillability (KLC 2002)

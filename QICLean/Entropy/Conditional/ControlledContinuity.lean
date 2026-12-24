@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 public import QICLean.Entropy.Conditional.ConditionalEntropy
 public import QICLean.Entropy.VonNeumann.Entropy
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 
 /-!
 # Continuity of conditional entropy with a controlled system

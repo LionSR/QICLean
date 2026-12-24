@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.Plane
 public import QICLean.ManyBody.Sites.Lattice.Square
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.GraphBoundary
 
 /-!
 # The rectangle as a finite domain of the plane

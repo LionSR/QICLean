@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Subspace
 public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Martingale differences of nested ground-space projections

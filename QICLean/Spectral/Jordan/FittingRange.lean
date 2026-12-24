@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Jordan.FittingDecomposition
-
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Jordan.FittingDecomposition
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Fitting decomposition and stabilized matrix ranges

@@ -6,17 +6,17 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Normed.Module.Connected
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Topology.GDelta.MetrizableSpace
 public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.Separation.Connected
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.Topology.Separation.Connected
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Paths of invertible and of unitary complex matrices

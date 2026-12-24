@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Hadamard
-public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
-public import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.CStarAlgebra.Spectrum
 
 /-!
 # Matrix three-lines interpolation

@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.GraphPropagation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Sites.Twirl
-public import Mathlib.Algebra.Order.Field.GeomSum
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Sites.Twirl
+import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!
 # Localization of the dynamics onto graph neighborhoods
@@ -42,7 +45,7 @@ zero, so disconnected components cause no additional assumption.
 
 This graph estimate with natural radius is an ingredient of the localization
 bound in the TNLean one-dimensional note, Lemma `lem:LR`
-(`docs/notes/one_dimensional_note/part2a_mps_information.tex`, lines 267–309).
+(`gapped-2d-notes/one_dimensional_area_law_and_mps/part2a_mps_information.tex`, lines 267–309).
 The chain metric and interaction-budget specializations are separate.
 
 Moved from TNLean, `TNLean/Circuit/LiebRobinson/GraphLocalization.lean` at commit

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.BoundarySDP.CertificateSearch
 public import QICLean.Channel.BoundarySDP.InputEncoding
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Arithmetic heights and cost of finite certificate search

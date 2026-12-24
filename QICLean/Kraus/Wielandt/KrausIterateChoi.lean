@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Channel.KrausMap.KrausRank
-public import QICLean.Kraus.Transfer
 public import QICLean.Kraus.WordSpan
 public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Kraus.Transfer
 
 /-!
 # Positive-definite Choi matrices and Choi rank of finite Kraus-map iterates

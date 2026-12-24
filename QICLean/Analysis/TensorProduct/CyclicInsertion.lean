@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Cyclic insertion into a stack of copies of a unit vector
@@ -238,15 +239,6 @@ theorem insertAt_self (η : EuclideanSpace ℂ ι) (k : κ) :
     insertAt η k η = tensorPower κ η := by
   rw [insertAt_apply, Function.update_eq_self_iff.2 rfl]
   rfl
-
-/-- Insertion at the first of `n + 1` positions prepares `n` copies of `η` next to the
-input. -/
-theorem insertAt_zero {n : ℕ} (η v : EuclideanSpace ℂ ι) :
-    insertAt η (0 : Fin (n + 1)) v = piTensor (Fin.cons v fun _ => η) := by
-  rw [insertAt_apply]
-  congr 1
-  ext j : 1
-  refine Fin.cases ?_ (fun i => ?_) j <;> simp
 
 /-- Two insertions into copies of a unit vector `η`: at equal positions the inner product is
 that of the inserted vectors, and at different positions it factors through `η`. -/

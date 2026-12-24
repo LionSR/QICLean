@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Sheet.BoundedChanges
 public import QICLean.Circuit.Party.Original.Frame
 public import QICLean.Circuit.Party.Original.Sequence
 public import QICLean.Circuit.Party.Sheet.Defs
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+import QICLean.Circuit.Party.Sheet.BoundedChanges
 
 /-!
 # Birth and death beside tag registers

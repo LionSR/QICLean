@@ -5,17 +5,20 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Spectral.Jordan.Similarity
-public import QICLean.Spectral.Radius.UpperTriangularBound
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Channel.TraceNormContractivity
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Channel.Determinant.Bound
-public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 public import QICLean.Channel.Peripheral.Projection.SpectralProjection
 public import QICLean.Channel.TransferMatrix.Basic
-public import QICLean.Analysis.Norm.L2OpNormReindex
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+import QICLean.Spectral.Jordan.Similarity
+import QICLean.Spectral.Radius.UpperTriangularBound
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Schur-form asymptotic convergence
@@ -200,14 +203,6 @@ section FrobeniusNorm
 
 open scoped InnerProductSpace RealInnerProductSpace Matrix.Norms.Frobenius
 
-private theorem real_inner_frobenius_eq_complex_re
-    (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    inner ℝ (frobeniusEquivEuclidean (Fin D) (Fin D) X)
-        (frobeniusEquivEuclidean (Fin D) (Fin D) Y) =
-      (inner ℂ (frobeniusEquivEuclidean (Fin D) (Fin D) X)
-        (frobeniusEquivEuclidean (Fin D) (Fin D) Y)).re := by
-  simp [PiLp.inner_apply, RCLike.inner_apply, Complex.inner]
-
 private theorem frobenius_norm_sq_add_smul_I_of_isHermitian
     {H K : Matrix (Fin D) (Fin D) ℂ}
     (hH : H.IsHermitian) (hK : K.IsHermitian) :
@@ -218,7 +213,7 @@ private theorem frobenius_norm_sq_add_smul_I_of_isHermitian
       Matrix.conjTranspose_mul, hH.eq, hK.eq, Matrix.trace_mul_comm]
   have horth : inner ℝ (frobeniusEquivEuclidean (Fin D) (Fin D) H)
       (frobeniusEquivEuclidean (Fin D) (Fin D) (Complex.I • K)) = 0 := by
-    rw [real_inner_frobenius_eq_complex_re,
+    rw [EuclideanSpace.real_inner_eq_re_inner,
       Matrix.inner_frobeniusEquivEuclidean, hH.eq, Matrix.mul_smul,
       Matrix.trace_smul, smul_eq_mul, Complex.mul_re, htrace_im]
     norm_num

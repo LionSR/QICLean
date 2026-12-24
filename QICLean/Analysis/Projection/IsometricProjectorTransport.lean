@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Regional range projectors under a scaled partial isometry

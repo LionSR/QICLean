@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceTensor
-public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Topology.Algebra.Star
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
 # Images of finite tensor families
@@ -34,16 +34,9 @@ open TensorProduct Module
 
 namespace Submodule
 
-section General
-
-variable {𝕜 E F : Type*} [RCLike 𝕜]
-  [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E]
-  [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
-
-omit [FiniteDimensional 𝕜 E] in
 /-- The dimension of a finite supremum of subspaces is at most the sum of the dimensions. -/
-theorem finrank_iSup_le_sum {ι : Type*} [Fintype ι] (f : ι → Submodule 𝕜 E)
-    [∀ i, FiniteDimensional 𝕜 (f i)] :
+theorem finrank_iSup_le_sum {𝕜 E ι : Type*} [DivisionRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
+    [Fintype ι] (f : ι → Submodule 𝕜 E) [∀ i, FiniteDimensional 𝕜 (f i)] :
     finrank 𝕜 ↥(⨆ i, f i) ≤ ∑ i, finrank 𝕜 (f i) := by
   classical
   rw [← Finset.sup_univ_eq_iSup]
@@ -56,8 +49,6 @@ theorem finrank_iSup_le_sum {ι : Type*} [Fintype ι] (f : ι → Submodule 𝕜
       rw [Finset.sup_eq_iSup]
       infer_instance
     exact (finrank_add_le_finrank_add_finrank _ _).trans (by gcongr)
-
-end General
 
 section ImageDimension
 

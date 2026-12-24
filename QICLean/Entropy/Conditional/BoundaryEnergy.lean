@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.Purification
+public import QICLean.Entropy.Conditional.FilterSlack
+import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.Conditional.ModularDistance
 
 /-!
 # Boundary estimates of the movement interpolation
@@ -46,20 +48,6 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq
 
 theorem phase_mul_power (U : unitary (Matrix ι ι ℂ)) (p : ι → ℝ) (t : ℝ) (z : ℂ) :
     (phase U p t : Matrix ι ι ℂ) * power U p z = power U p (Complex.I * (t : ℂ) + z) := by
-  rw [phase_apply]
-  unfold power
-  rw [← map_mul]
-  congr 1
-  funext i
-  by_cases hp : p i = 0
-  · simp [SupportedCurve.scalar, hp]
-  · simp only [Pi.mul_apply, SupportedCurve.scalar, ite_eq_right hp, ← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-
-theorem power_mul_phase (U : unitary (Matrix ι ι ℂ)) (p : ι → ℝ) (t : ℝ) (z : ℂ) :
-    power U p z * (phase U p t : Matrix ι ι ℂ) = power U p (Complex.I * (t : ℂ) + z) := by
   rw [phase_apply]
   unfold power
   rw [← map_mul]

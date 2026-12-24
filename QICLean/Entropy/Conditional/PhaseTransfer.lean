@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.Optimizer
-public import QICLean.Analysis.FunctionalCalculus.PhaseContinuity
+public import QICLean.Analysis.FunctionalCalculus.Interpolation
+import QICLean.Entropy.Conditional.Optimizer
+import QICLean.Analysis.FunctionalCalculus.PhaseContinuity
 
 /-!
 # Phase transfer

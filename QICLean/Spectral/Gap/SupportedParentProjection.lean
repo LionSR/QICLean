@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.IsometricCompression
 public import QICLean.Spectral.Gap.IsometricCompressionGap
 public import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Analysis.Isometry.IsometricCompression
 
 /-!
 # Parent projections supported in a frame

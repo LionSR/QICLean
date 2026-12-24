@@ -9,7 +9,7 @@ public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Matrix.Mul
 public import QICLean.Kraus.Injectivity
 public import QICLean.Kraus.Word
-public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 
 /-!
 # Rectangular spans of finite matrix families

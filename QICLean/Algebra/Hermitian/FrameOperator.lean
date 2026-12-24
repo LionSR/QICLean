@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Finite frame operators

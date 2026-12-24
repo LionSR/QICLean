@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.SupportCompletion
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Flagged trace-preserving completion

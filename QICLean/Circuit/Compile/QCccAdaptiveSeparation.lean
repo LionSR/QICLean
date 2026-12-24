@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
+public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
+import QICLean.Circuit.Compile.QCccAdaptiveObstruction
 
 /-!
 # Adaptive measurement-order separation from depth-zero `QCcc`
@@ -791,7 +794,7 @@ Source: Piroli, Styliaris and Cirac, arXiv:2103.13367, "State transformations wi
 (showing why fixed measurement order is genuinely needed for constant-block compilation into
 wire-level `QCcc`). -/
 theorem exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol
-    (k W d : ℕ) [NeZero W] [NeZero d] :
+    (k W d : ℕ) [NeZero W] :
     ∃ (N : ℕ) (_ : 2 ≤ N)
       (Φ : Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ),

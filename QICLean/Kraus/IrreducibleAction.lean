@@ -7,7 +7,9 @@ module
 
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Matrix.Hermitian
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Irreducible actions of finite matrix families

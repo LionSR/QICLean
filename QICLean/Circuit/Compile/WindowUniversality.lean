@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Compile.GateSubstitution
-public import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Compile.GateSubstitution
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Gates on windows through neighbouring gates

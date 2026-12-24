@@ -217,10 +217,10 @@ theorem exists_isGraphSeparated_cycleGraph_singletons_notMem {T : ℕ} (hN : 4 *
 
 section Block
 
-variable {M k : ℕ} [NeZero M] [NeZero k]
+variable {M k : ℕ}
 
 /-- Moving a block by `m` moves each of its sites by `k * m`. -/
-private theorem finProdFinEquiv_add_intCast (j : Fin M) (t : Fin k) (m : ℤ) :
+private theorem finProdFinEquiv_add_intCast [NeZero k] [NeZero M] (j : Fin M) (t : Fin k) (m : ℤ) :
     finProdFinEquiv (j + (m : Fin M), t) =
       finProdFinEquiv (j, t) + (((k : ℤ) * m : ℤ) : Fin (M * k)) := by
   have hM : (0 : ℤ) < M := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne M)
@@ -250,7 +250,8 @@ of `R`.
 
 Source: arXiv:2103.13367v3, `main.tex`, line 289 (locality on the blocked chain, read on the
 unblocked chain). -/
-theorem preimage_graphNeighborhood_cycleGraph_subset (R : Finset (Fin M)) (r : ℕ) :
+theorem preimage_graphNeighborhood_cycleGraph_subset [NeZero k]
+    [NeZero M] (R : Finset (Fin M)) (r : ℕ) :
     blockPreimage (Fin.divNat (n := k)) (graphNeighborhood (SimpleGraph.cycleGraph M) R r) ⊆
       graphNeighborhood (SimpleGraph.cycleGraph (M * k))
         (blockPreimage (Fin.divNat (n := k)) R) (k * r) := by

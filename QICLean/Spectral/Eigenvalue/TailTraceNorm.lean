@@ -7,8 +7,8 @@ module
 
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
 public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Analysis.Optimization.TraceEffectTesting
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.Optimization.TraceEffectTesting
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Spectral tails and trace-norm approximation
@@ -31,9 +31,8 @@ private theorem tail_le_complement (hρ : ρ.PosSemidef) (hσ : σ.IsHermitian)
     (hrank : σ.rank ≤ k) (hk : k < n) :
     ∑ i ∈ Finset.Ico k n, hρ.isHermitian.descEigenvalue i ≤
       ((1 - hσ.supportProj) * ρ).trace.re := by
-  have hky := hρ.isHermitian.trace_mul_re_le_kyFanNorm
-    (by simpa using hrank.trans_lt hk) hσ.supportProj_isHermitian
-    hσ.supportProj_idem (by simp [hσ.supportProj_trace])
+  have hky := hρ.isHermitian.trace_mul_re_le_kyFanNorm hσ.supportProj_isHermitian
+    hσ.supportProj_idem (k := σ.rank) (by simp [hσ.supportProj_trace])
   have hmono := hρ.kyFanNorm_mono hrank
   have hsum : (∑ i ∈ Finset.range n, hρ.isHermitian.descEigenvalue i) = ρ.trace.re := by
     simpa only [Fintype.card_fin, IsHermitian.kyFanNorm] using
@@ -90,7 +89,7 @@ theorem IsHermitian.sum_descEigenvalue_tail_le_add_traceDistance
       (∑ i ∈ Finset.Ico k (Fintype.card ι), hσ.descEigenvalue i) + traceDistance ρ σ := by
   by_cases hk : k < Fintype.card ι
   · obtain ⟨P, hPh, hPi, hPtr, hPσ⟩ := hσ.exists_isProj_trace_eq_kyFanNorm k
-    have hPρ := hρ.trace_mul_re_le_kyFanNorm (by simpa using hk) hPh hPi
+    have hPρ := hρ.trace_mul_re_le_kyFanNorm hPh hPi
       (by simpa only [Fintype.card_fin, min_eq_left (Nat.cast_le.mpr hk.le :
         (k : ℝ) ≤ Fintype.card ι)] using hPtr)
     have hP : IsStarProjection P := ⟨hPi, hPh⟩

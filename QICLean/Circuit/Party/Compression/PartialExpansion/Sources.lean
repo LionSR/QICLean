@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.SourceOrder
+import QICLean.Circuit.Party.Source.Preparation
 
 /-!
 # The common source slots of a partial expansion

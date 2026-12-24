@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 public import Mathlib.Tactic.LinearCombination
+public import QICLean.ManyBody.Sites.Lattice.Plane
 
 /-!
 # Polygonal lattice templates and ordered two-family partitions

@@ -5,20 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.LinearMap
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
-public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Pi
-public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.DirectSum.LinearMap
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Spanning families indexed by the dimension bound
@@ -26,6 +23,8 @@ public import QICLean.Init.Irreducible
 A subspace of dimension at most `D` is contained in the span of a family of `D` of its own
 vectors. Applied to the slices of a bipartite vector, whose span has dimension at most the
 Schmidt rank across the cut, it gives `D` slices, indexed by `Fin D`, that span all of them.
+Conversely, a linearly independent family of vectors of a subspace bounds its dimension from
+below, and spans it when the dimension is at most the size of the family.
 
 This module also collects split-coordinate block-diagonalization for an internal direct sum
 of invariant subspaces (`LinearMap.toMatrix_ofEquivFun` and
@@ -63,6 +62,44 @@ theorem Submodule.exists_fin_span_of_finrank_le {K M : Type*} [Field K] [AddComm
   refine Eq.trans ?_ hgw
   rw [LinearMap.pi_apply_eq_sum_univ g]
   simp
+
+/-- A subspace containing a linearly independent family has at least the dimension of its
+size. -/
+theorem LinearIndependent.card_le_finrank_of_mem {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype ι] {v : ι → V}
+    (hv : LinearIndependent K v) {T : Submodule K V} (hvT : ∀ i, v i ∈ T) :
+    Fintype.card ι ≤ finrank K T := by
+  rw [← finrank_span_eq_card hv]
+  exact Submodule.finrank_mono (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
+
+/-- A linearly independent family of vectors of a subspace spans it when the dimension of the
+subspace is at most the size of the family. -/
+theorem LinearIndependent.span_range_eq_of_finrank_le {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype ι] {v : ι → V}
+    (hv : LinearIndependent K v) {T : Submodule K V} (hvT : ∀ i, v i ∈ T)
+    (hT : finrank K T ≤ Fintype.card ι) : Submodule.span K (Set.range v) = T :=
+  Submodule.eq_of_le_of_finrank_le (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
+    (hT.trans_eq (finrank_span_eq_card hv).symm)
+
+/-- A subspace of dimension larger than the size of a family of vectors has an element outside the
+span of the family. -/
+theorem Submodule.exists_mem_notMem_span_range {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [Fintype ι] (T : Submodule K V) (v : ι → V)
+    (h : Fintype.card ι < finrank K T) : ∃ x ∈ T, x ∉ Submodule.span K (Set.range v) := by
+  by_contra! hle
+  have : FiniteDimensional K (Submodule.span K (Set.range v)) :=
+    FiniteDimensional.span_of_finite K (Set.finite_range v)
+  have h1 := Submodule.finrank_mono (show T ≤ Submodule.span K (Set.range v) from hle)
+  have h2 : finrank K (Submodule.span K (Set.range v)) ≤ Fintype.card ι := finrank_range_le_card v
+  omega
+
+/-- A linearly independent family is extended by a vector of any subspace whose dimension is larger
+than the size of the family. -/
+theorem LinearIndependent.exists_snoc_mem {K V : Type*} [DivisionRing K] [AddCommGroup V]
+    [Module K V] {n : ℕ} {v : Fin n → V} (hv : LinearIndependent K v) {T : Submodule K V}
+    (h : n < finrank K T) : ∃ x ∈ T, LinearIndependent K (Fin.snoc v x : Fin (n + 1) → V) := by
+  obtain ⟨x, hx, hxv⟩ := T.exists_mem_notMem_span_range v (by simpa using h)
+  exact ⟨x, hx, linearIndependent_finSnoc.mpr ⟨hv, hxv⟩⟩
 
 section
 

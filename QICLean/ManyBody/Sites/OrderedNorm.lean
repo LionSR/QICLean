@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import QICLean.Analysis.Norm.ContractionChain
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.Placement.Basic
+import Mathlib.Analysis.Convex.Integral
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Ordered product norms and on-site unitary expansions
@@ -574,7 +574,7 @@ private theorem sum_star_rootOfUnity_mul (d : ℕ) [NeZero d] (b b' : Fin d) :
       rw [Fin.sum_univ_eq_sum_range (fun k ↦ r ^ k), geom_sum_mul, hrd, sub_self]
     exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hr1)
 
-private noncomputable def weylUnitary (d : ℕ) [NeZero d] (a b : Fin d) :
+private noncomputable def weylUnitary (d : ℕ) (a b : Fin d) :
     Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j ↦ if i + a = j then rootOfUnity d ^ (b.val * i.val) else 0
 

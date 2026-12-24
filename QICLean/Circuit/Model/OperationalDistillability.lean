@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.LOCCRecurrence
-public import QICLean.Algebra.Kronecker.KroneckerSandwich
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Circuit.Model.BipartiteCircuit
+import QICLean.Circuit.Model.LOCCRecurrence
+import QICLean.Algebra.Kronecker.KroneckerSandwich
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
 # Operational LOCC distillability and equivalence with finite-copy distillability
@@ -227,28 +231,12 @@ private theorem toSeparableOperation_map_prepareZeroFromEmpty {A B : Type}
     KrausFamily.single, Matrix.submatrix_apply, Matrix.single_apply, Prod.mk.injEq]
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp
 
+private theorem succ_mul_eq_add (R M : ℕ) : (R + 1) * M = M + R * M := by ring
+
+/-- Separates the first of `R + 1` blocks of `M` copies from the others. -/
 private def splitFirstBlockEquiv (R M : ℕ) (X : Type) :
     (Fin ((R + 1) * M) → X) ≃ (Fin M → X) × (Fin (R * M) → X) :=
-  let h : (R + 1) * M = M + R * M := by ring
-  (castCopiesEquiv h X).trans
-    { toFun := fun f ↦ (fun i ↦ f (Fin.castAdd (R * M) i), fun j ↦ f (Fin.natAdd M j))
-      invFun := fun p k ↦
-        if hk : (k : ℕ) < M then p.1 ⟨k, hk⟩
-        else p.2 ⟨k - M, by omega⟩
-      left_inv := fun f ↦ by
-        funext k
-        by_cases hk : (k : ℕ) < M
-        · simp [hk]
-        · simp only [hk, ↓reduceDIte]
-          congr 1
-          ext
-          dsimp
-          omega
-      right_inv := fun ⟨p1, p2⟩ ↦ by
-        refine Prod.ext (funext fun i ↦ ?_) (funext fun j ↦ ?_)
-        · simp [i.isLt]
-        · have hnot : ¬ (M + (j : ℕ) < M) := by omega
-          simp [hnot] }
+  (castCopiesEquiv (succ_mul_eq_add R M) X).trans (splitAddCopiesEquiv M (R * M) X)
 
 private theorem bipartiteCopies_splitFirstBlock {A B : Type} (R M : ℕ)
     (ρ : Matrix (A × B) (A × B) ℂ) :
@@ -256,17 +244,9 @@ private theorem bipartiteCopies_splitFirstBlock {A B : Type} (R M : ℕ)
         (Equiv.prodCongr (splitFirstBlockEquiv R M A).symm (splitFirstBlockEquiv R M B).symm)
         (Equiv.prodCongr (splitFirstBlockEquiv R M A).symm (splitFirstBlockEquiv R M B).symm) =
       bipartiteTensor (bipartiteCopies M ρ) (bipartiteCopies (R * M) ρ) := by
-  have h : (R + 1) * M = M + R * M := by ring
-  ext ⟨⟨x1A, x2A⟩, ⟨x1B, x2B⟩⟩ ⟨⟨y1A, y2A⟩, ⟨y1B, y2B⟩⟩
-  simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-    bipartiteCopies_apply, bipartiteTensor_apply]
-  rw [← (finCongr h).symm.prod_comp, Fin.prod_univ_add]
-  congr 1
-  · refine Finset.prod_congr rfl fun i _ ↦ ?_
-    simp [splitFirstBlockEquiv, castCopiesEquiv, i.isLt]
-  · refine Finset.prod_congr rfl fun j _ ↦ ?_
-    have hnot : ¬ (M + (j : ℕ) < M) := by omega
-    simp [splitFirstBlockEquiv, castCopiesEquiv, hnot]
+  rw [← bipartiteCopies_submatrix_splitAdd_symm,
+    ← bipartiteCopies_submatrix_cast_symm (succ_mul_eq_add R M)]
+  rfl
 
 /-- Adaptive repeat-until-success finite-round LOCC circuit running `circ` up to `R` times on
 independent blocks of `M` copies, halting upon the first outcome satisfying `succ`. -/
@@ -343,15 +323,7 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
   | zero =>
     dsimp only [repeatUntilSuccess]
     rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteReindexCircuit]
-    have hsub :
-        (bipartiteCopies (0 * M) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (zero_mul M) A).symm
-            (castCopiesEquiv (zero_mul M) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (zero_mul M) A).symm
-            (castCopiesEquiv (zero_mul M) B).symm) = bipartiteCopies 0 ρ := by
-      rw [bipartiteCopies_cast_eq_submatrix (zero_mul M) ρ]
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp
-    rw [hsub, toSeparableOperation_map_prepareZeroFromEmpty]
+    rw [bipartiteCopies_submatrix_cast_symm, toSeparableOperation_map_prepareZeroFromEmpty]
     simp
   | succ R ih =>
     dsimp only [repeatUntilSuccess]
@@ -392,29 +364,7 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
     refine Eq.trans (Finset.sum_congr rfl fun q _ ↦ hbranch q) ?_
     rw [← eIdx.symm.sum_comp]
     simp only [Equiv.apply_symm_apply]
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ succ]
-    have hsucc_sum :
-        (∑ x ∈ Finset.univ.filter succ,
-          if succ x then br x
-          else (br x).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ)) =
-        ∑ x with succ x, br x := by
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      simp only [(Finset.mem_filter.mp hx).2, ↓reduceIte]
-    have hfail_sum :
-        (∑ x ∈ Finset.univ.filter (fun x ↦ ¬ succ x),
-          if succ x then br x
-          else (br x).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ)) =
-        (∑ x with ¬ succ x, br x).trace •
-          ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-            (bipartiteCopies (R * M) ρ) := by
-      rw [Matrix.trace_sum, Finset.sum_smul]
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      simp only [(Finset.mem_filter.mp hx).2, ↓reduceIte]
-    rw [hsucc_sum, hfail_sum]
+    rw [Finset.sum_ite, ← Finset.sum_smul, ← Matrix.trace_sum]
     have hfail_tr : (∑ x with ¬ succ x, br x).trace = ((1 - p : ℝ) : ℂ) := by
       have hsum_all : (∑ x with succ x, br x) + (∑ x with ¬ succ x, br x) =
           (circ.toSeparableOperation KrausGate.ev :
@@ -536,52 +486,44 @@ private theorem isSeparableTPChannelClosure_comp_separableOperation
     {D : SeparableOperation Am Bm Aout Bout} (hD : D.IsTP) :
     IsSeparableTPChannelClosure (D.map.comp Φ) := by
   obtain ⟨Ψ, hΨsep, htend⟩ := hΦ
-  have hcontD : Continuous (D.map :
-      Matrix (Am × Bm) (Am × Bm) ℂ → Matrix (Aout × Bout) (Aout × Bout) ℂ) := by
-    refine continuous_matrix fun p q ↦ ?_
-    have hentry : ∀ X, D.map X p q = ∑ i : D.Index, ∑ u, ∑ v,
-        (D.left i ⊗ₖ D.right i) p u * X u v * (D.left i ⊗ₖ D.right i)ᴴ v q := by
-      intro X
-      simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-    simp_rw [hentry]
-    refine continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun u _ ↦ ?_
-    refine continuous_finsetSum _ fun v _ ↦ ?_
-    have hentry_cont : Continuous (fun X : Matrix (Am × Bm) (Am × Bm) ℂ ↦ X u v) :=
-      continuous_apply_apply u v
-    exact (continuous_const.mul hentry_cont).mul continuous_const
-  refine ⟨fun m ↦ D.map.comp (Ψ m), fun m ↦ ?_, fun X ↦ (hcontD.tendsto _).comp (htend X)⟩
+  refine ⟨fun m ↦ D.map.comp (Ψ m), fun m ↦ ?_, fun X ↦
+    (D.map.continuous_of_finiteDimensional.tendsto _).comp (htend X)⟩
   obtain ⟨S, hSTP, hSmap⟩ := hΨsep m
   have hcompTP : (D.comp S).IsTP := by
-    rw [SeparableOperation.IsTP, KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
-    change (∑ ij : D.Index × S.Index,
-      ((D.left ij.1 * S.left ij.2) ⊗ₖ (D.right ij.1 * S.right ij.2))ᴴ *
-        ((D.left ij.1 * S.left ij.2) ⊗ₖ (D.right ij.1 * S.right ij.2))) = 1
-    rw [Fintype.sum_prod_type, Finset.sum_comm]
-    have hD' : ∑ i : D.Index, (D.left i ⊗ₖ D.right i)ᴴ * (D.left i ⊗ₖ D.right i) = 1 := hD
-    have hS' : ∑ j : S.Index, (S.left j ⊗ₖ S.right j)ᴴ * (S.left j ⊗ₖ S.right j) = 1 := hSTP
-    have hsum : ∀ j : S.Index,
-        (∑ i : D.Index,
-          ((D.left i * S.left j) ⊗ₖ (D.right i * S.right j))ᴴ *
-            ((D.left i * S.left j) ⊗ₖ (D.right i * S.right j))) =
-          (S.left j ⊗ₖ S.right j)ᴴ * (S.left j ⊗ₖ S.right j) := by
-      intro j
-      simp_rw [Matrix.mul_kronecker_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      rw [← Matrix.mul_sum]
-      have hmid :
-          (∑ i : D.Index,
-            (D.left i ⊗ₖ D.right i)ᴴ * ((D.left i ⊗ₖ D.right i) * (S.left j ⊗ₖ S.right j))) =
-            (∑ i : D.Index, (D.left i ⊗ₖ D.right i)ᴴ * (D.left i ⊗ₖ D.right i)) *
-              (S.left j ⊗ₖ S.right j) := by
-        rw [Matrix.sum_mul]
-        refine Finset.sum_congr rfl fun i _ ↦ (Matrix.mul_assoc _ _ _).symm
-      rw [hmid, hD', Matrix.one_mul]
-    simp_rw [hsum]
-    exact hS'
+    have hD' := KrausFamily.isTP_iff_effect_eq_one.mp hD
+    rw [SeparableOperation.IsTP, KrausFamily.isTP_iff_effect_eq_one,
+      ← KrausFamily.isTP_iff_effect_eq_one.mp hSTP]
+    simp only [KrausFamily.effect] at hD' ⊢
+    refine (Fintype.sum_prod_type_right _).trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+    simp only [SeparableOperation.toKrausFamily_comp_op, Matrix.conjTranspose_mul,
+      Matrix.mul_assoc]
+    rw [← Matrix.mul_sum]
+    simp only [← Matrix.mul_assoc _ _ (S.toKrausFamily.op j)]
+    rw [← Matrix.sum_mul]
+    exact congrArg ((S.toKrausFamily.op j)ᴴ * ·)
+      ((congrArg (· * S.toKrausFamily.op j) hD').trans (Matrix.one_mul _))
   refine ⟨D.comp S, hcompTP, ?_⟩
   apply LinearMap.ext
   intro X
   rw [LinearMap.comp_apply, ← hSmap, SeparableOperation.map_comp]
+
+/-- A channel in the closure of the separable channels that turns finitely many copies of `ρ`
+into at least one Bell pair with trace-norm error below `1 / 2` witnesses finite-copy
+distillability: keep one of the pairs. -/
+private theorem isFiniteCopyDistillable_of_traceNorm_sub_bellPairTarget_lt_half
+    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.IsHermitian) (hρtr : ρ.trace = 1)
+    {n k : ℕ} (hn : 0 < n) (hk : 1 ≤ k)
+    {Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B) (Fin k → Fin 2) (Fin k → Fin 2)}
+    (hΦ : IsSeparableTPChannelClosure Φ)
+    (herr : Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k) < 1 / 2) :
+    IsFiniteCopyDistillable ρ := by
+  refine isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ hρtr hn
+    (isSeparableTPChannelClosure_comp_separableOperation hΦ (isTP_keepFirstBellPair hk)) ?_
+  rw [LinearMap.comp_apply]
+  linarith [traceNorm_keepFirstBellPair_sub_omegaProj_le hk (Φ (bipartiteCopies n ρ)),
+    Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+      ((keepFirstBellPair hk).map (Φ (bipartiteCopies n ρ)))]
 
 /-- **Constructive finite-round LOCC distillability from finite-copy distillability
 (DCLB 2000; Lewenstein et al. 2000, Thm. 6; Piroli–Styliaris–Cirac 2021).**
@@ -634,15 +576,8 @@ theorem isOperationallyDistillable_iff_isFiniteCopyDistillable_of_sandwiched
     rcases hlt with ⟨_, ⟨Φ, hP, rfl⟩, herr_en⟩
     have herr : Matrix.traceNorm (Φ (bipartiteCopies N ρ) - bellPairTarget 1) < 1 / 2 :=
       (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mp herr_en
-    let D := keepFirstBellPair (le_refl 1)
-    have hD_err :=
-      traceNorm_keepFirstBellPair_sub_omegaProj_le (le_refl 1) (Φ (bipartiteCopies N ρ))
-    have hge := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
-      (D.map (Φ (bipartiteCopies N ρ)))
-    exact isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ.1 hρtr hN
-      (isSeparableTPChannelClosure_comp_separableOperation (hhi hP) (isTP_keepFirstBellPair _))
-      (by simpa [LinearMap.comp_apply] using (by linarith :
-        (1 / 2 : ℝ) < Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies N ρ)))))
+    exact isFiniteCopyDistillable_of_traceNorm_sub_bellPairTarget_lt_half hρ.1 hρtr hN le_rfl
+      (hhi hP) herr
   · intro h
     exact (isOperationallyDistillable_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDistillable
       hρ hρtr h).mono hlo
@@ -795,38 +730,10 @@ theorem distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable
     (hundist : IsFiniteCopyUndistillable ρ) :
     distillableEntanglement P ρ = 0 := by
   rw [distillableEntanglement_eq_zero_iff]
-  rintro r hr ⟨Λ, hP_ev, herr⟩
-  have hsmall : ∀ᶠ n : ℕ in atTop,
-      Matrix.traceNorm
-        (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < 1 / 4 :=
-    herr.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))
-  have hr_pos : (0 : ℝ) < (r : ℝ) := NNReal.coe_pos.mpr hr
-  have hfloor_ge : ∀ᶠ n : ℕ in atTop, 1 ≤ Nat.floor ((r : ℝ) * n) := by
-    rw [eventually_atTop]
-    refine ⟨Nat.ceil ((r : ℝ)⁻¹) + 1, fun n hn ↦ ?_⟩
-    apply Nat.le_floor
-    have hn1 : (r : ℝ)⁻¹ ≤ (n : ℝ) :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (Nat.le_of_succ_le hn))
-    have hmul : (r : ℝ) * (r : ℝ)⁻¹ ≤ (r : ℝ) * (n : ℝ) :=
-      mul_le_mul_of_nonneg_left hn1 hr_pos.le
-    rw [mul_inv_cancel₀ hr_pos.ne'] at hmul
-    simpa using hmul
-  have hpos_n : ∀ᶠ n : ℕ in atTop, 0 < n := by
-    rw [eventually_atTop]; exact ⟨1, fun n hn ↦ hn⟩
-  obtain ⟨n, hPn, hε, hk, hn⟩ := (hP_ev.and (hsmall.and (hfloor_ge.and hpos_n))).exists
-  let D := keepFirstBellPair hk
-  have hD_err :=
-    traceNorm_keepFirstBellPair_sub_omegaProj_le hk (Λ n (bipartiteCopies n ρ))
-  have hov_ge : 3 / 4 < Matrix.maxEntangledOverlap 2 (D.map (Λ n (bipartiteCopies n ρ))) := by
-    have h1 := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
-      (D.map (Λ n (bipartiteCopies n ρ)))
-    linarith
-  have hdist : IsFiniteCopyDistillable ρ :=
-    isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ.1 hρtr hn
-      (isSeparableTPChannelClosure_comp_separableOperation (hhi hPn) (isTP_keepFirstBellPair hk))
-      (by simpa [LinearMap.comp_apply] using (by linarith :
-        (1 / 2 : ℝ) < Matrix.maxEntangledOverlap 2 (D.map (Λ n (bipartiteCopies n ρ)))))
-  exact ((isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable ρ).mp hundist) hdist
+  intro r hr h
+  obtain ⟨n, k, hn, hk, Φ, hP, herr⟩ := h.exists_traceNorm_lt hr one_half_pos
+  exact (isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable ρ).mp hundist
+    (isFiniteCopyDistillable_of_traceNorm_sub_bellPairTarget_lt_half hρ.1 hρtr hn hk (hhi hP) herr)
 
 end MainEquivalence
 

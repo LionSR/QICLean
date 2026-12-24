@@ -7,8 +7,9 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
-public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
+import QICLean.Analysis.TensorProduct.OperatorPower
 
 /-!
 # Finite matrix actions in tensor coordinates

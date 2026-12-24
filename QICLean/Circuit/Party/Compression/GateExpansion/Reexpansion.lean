@@ -88,50 +88,7 @@ section Rules
 
 variable {X Y Z : P → Type}
 
-/-- The empty circuit is its own reexpansion. -/
-@[simp] theorem reexpand_done (l : GateLists (PartyCircuit.done X : EffectCircuit X X)) :
-    reexpand (PartyCircuit.done X) l = PartyCircuit.done X :=
-  rfl
-
 variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-/-- One gate is replaced by the new expansion on the same cell. -/
-@[simp] theorem reexpand_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y)
-    (l : WeightedGate D X Y) :
-    reexpand (PartyCircuit.gate D hY g : EffectCircuit X Y) l = PartyCircuit.gate D hY l :=
-  rfl
-
-/-- A local operation is kept. -/
-@[simp] theorem reexpand_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (A : Matrix (Y p) (X p) ℂ)
-    (l : GateLists (PartyCircuit.localOp p hY A : EffectCircuit X Y)) :
-    reexpand (PartyCircuit.localOp p hY A : EffectCircuit X Y) l = PartyCircuit.localOp p hY A :=
-  rfl
-
-/-- Local operations at every party are kept. -/
-@[simp] theorem reexpand_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ)
-    (l : GateLists (PartyCircuit.localOps A : EffectCircuit X Y)) :
-    reexpand (PartyCircuit.localOps A : EffectCircuit X Y) l = PartyCircuit.localOps A :=
-  rfl
-
-/-- A composition is reexpanded part by part. -/
-@[simp] theorem reexpand_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (l : GateLists (PartyCircuit.comp c c')) :
-    reexpand (PartyCircuit.comp c c') l = PartyCircuit.comp (reexpand c l.1) (reexpand c' l.2) :=
-  rfl
-
-/-- The gate map of one gate is kept. -/
-@[simp] theorem reexpandGateMaps_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) (l : WeightedGate D X Y)
-    (G : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
-    reexpandGateMaps (PartyCircuit.gate D hY g : EffectCircuit X Y) l G = G :=
-  rfl
-
-/-- The gate maps of a composition are carried part by part. -/
-@[simp] theorem reexpandGateMaps_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (l : GateLists (PartyCircuit.comp c c')) (G : GateMaps (PartyCircuit.comp c c')) :
-    reexpandGateMaps (PartyCircuit.comp c c') l G =
-      (reexpandGateMaps c l.1 G.1, reexpandGateMaps c' l.2 G.2) :=
-  rfl
 
 end Rules
 

@@ -6,11 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
-public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
-public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionSymmetry
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.Representation.Permutation.TrivialLabel
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
+import QICLean.ManyBody.Replica.AddedSite.TensorInsertionSymmetry
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Norm, copy symmetry, and the retained auxiliary label in physical Bell coordinates
@@ -80,34 +83,9 @@ private theorem bellInsertionCopyEquiv_subsystemPerm_auxiliary (k : ℕ)
     (σ : Equiv.Perm (Fin k)) (x : Config k ι₀) :
     bellInsertionCopyEquiv β X C R k
       (subsystemPerm k ι₀ {none} σ x) =
-      subsystemPerm k ι₁ {some none} σ (bellInsertionCopyEquiv β X C R k x) := by
-  funext j o
-  cases o with
-  | none =>
-    change ((fun v : X ↦ subsystemPerm k ι₀ {none} σ x j (some (some v))),
-        subsystemPerm k ι₀ {none} σ x j (some none)) =
-      if none ∈ ({some none} : Finset (Option (Option {v // v ∉ X}))) then
-        (fun v : X ↦ x (σ⁻¹ j) (some (some v)), x (σ⁻¹ j) (some none)) else
-        (fun v : X ↦ x j (some (some v)), x j (some none))
-    rw [ite_eq_right (by simp)]
-    apply Prod.ext
-    · funext v
-      simp [subsystemPerm_apply]
-    · simp [subsystemPerm_apply]
-  | some o =>
-    cases o with
-    | none =>
-      change (if none ∈ ({none} : Finset (Option (Option V))) then
-          x (σ⁻¹ j) none else x j none) =
-        if some none ∈ ({some none} : Finset (Option (Option {v // v ∉ X}))) then
-          x (σ⁻¹ j) none else x j none
-      simp
-    | some v =>
-      change (if some (some (v : V)) ∈ ({none} : Finset (Option (Option V))) then
-          x (σ⁻¹ j) (some (some v)) else x j (some (some v))) =
-        if some (some v) ∈ ({some none} : Finset (Option (Option {v // v ∉ X}))) then
-          x (σ⁻¹ j) (some (some v)) else x j (some (some v))
-      simp
+      subsystemPerm k ι₁ {some none} σ (bellInsertionCopyEquiv β X C R k x) :=
+  bellInsertionCopyEquiv_subsystemPerm β X C R k _ _
+    (fun _ _ ↦ by simp) (by simp) (by simp) (fun _ ↦ by simp) σ x
 
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]

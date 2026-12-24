@@ -5,12 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.PartialTrace.ConditionalSkewStrip
 public import QICLean.Entropy.Conditional.MarginalPhaseSingular
-public import QICLean.Analysis.Complex.SkewFromPhases
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
 public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.PartialTrace.ConditionalSkewSetup
+import QICLean.Channel.PartialTrace.ConditionalSkewStrip
+import QICLean.Analysis.Complex.SkewFromPhases
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The conditional skew estimate

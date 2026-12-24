@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 public import QICLean.Representation.TensorPower.Action
+public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Copy coordinates for the compressed auxiliary site

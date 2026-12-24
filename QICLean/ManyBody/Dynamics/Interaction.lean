@@ -8,7 +8,6 @@ module
 public import QICLean.ManyBody.Sites.Support
 public import Mathlib.Algebra.Star.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import QICLean.Spectral.Gap.DoubledSystemGap
 public import QICLean.ManyBody.Sites.SumSites
 
 /-!

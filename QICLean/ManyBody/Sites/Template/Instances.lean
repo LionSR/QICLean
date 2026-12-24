@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 public import QICLean.ManyBody.Sites.Template.Defs
 public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Instances of polygonal lattice templates

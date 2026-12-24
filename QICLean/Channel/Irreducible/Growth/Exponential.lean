@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.Irreducible.Growth.KernelDescent
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Analysis.Exponential.ExponentialSeries
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.Growth.Preservation
 
 /-!
 # Exponential condition for irreducible positive maps
@@ -61,27 +65,7 @@ noncomputable section
 
 section Exponential
 
-open scoped Matrix.Norms.Frobenius
-
-noncomputable local instance :
-    SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.frobeniusSeminormedAddCommGroup
-
-noncomputable local instance :
-    NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.frobeniusNormedAddCommGroup
-
-noncomputable local instance :
-    NormedSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.frobeniusNormedSpace
-
-noncomputable local instance :
-    NormedRing (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.frobeniusNormedRing
-
-noncomputable local instance :
-    NormedAlgebra ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-  Matrix.frobeniusNormedAlgebra
+open scoped TNOperatorSpace
 
 private lemma endEquiv_pow_apply
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
@@ -106,90 +90,17 @@ private lemma pos_of_matrix_ne_zero
   ext i j
   exact Fin.elim0 i
 
-private theorem tsum_posDef_of_posDef_initial_segment
-    (term : ℕ → Matrix (Fin D) (Fin D) ℂ)
-    (hseries : Summable term)
-    (hterm_psd : ∀ n, (term n).PosSemidef)
-    (htrunc_pd : (∑ k ∈ Finset.range D, term k).PosDef) :
-    (∑' n : ℕ, term n).PosDef := by
-  have htail_summable : Summable (fun n : ℕ => term (n + D)) :=
-    (summable_nat_add_iff D).2 hseries
-  have htail_psd : (∑' n : ℕ, term (n + D)).PosSemidef := by
-    have hpartial_tail :
-        ∀ N : ℕ, (∑ k ∈ Finset.range N, term (k + D)).PosSemidef := by
-      intro N
-      exact Matrix.posSemidef_sum (s := Finset.range N)
-        (h := fun k _hk => hterm_psd (k + D))
-    have htail_tendsto :
-        Filter.Tendsto (fun N : ℕ => ∑ k ∈ Finset.range N, term (k + D))
-          Filter.atTop (nhds (∑' n : ℕ, term (n + D))) :=
-      (Summable.hasSum_iff_tendsto_nat htail_summable).1 htail_summable.hasSum
-    exact isClosed_setOfPred_posSemidef.mem_of_tendsto htail_tendsto
-      (Filter.Eventually.of_forall hpartial_tail)
-  have hsplit :
-      (∑' n : ℕ, term n) =
-        (∑ k ∈ Finset.range D, term k) + ∑' n : ℕ, term (n + D) :=
-    (hseries.sum_add_tsum_nat_add D).symm
-  rw [hsplit]
-  exact htrunc_pd.add_posSemidef htail_psd
-
 -- Vanishing PSD quadratic forms determine kernel vectors.
 private theorem posSemidef_mulVec_eq_zero_of_not_dot_pos
     {M : Matrix (Fin D) (Fin D) ℂ} (hM : M.PosSemidef)
     (v : Fin D → ℂ) (hnot : ¬ 0 < star v ⬝ᵥ (M *ᵥ v)) :
     M *ᵥ v = 0 := by
-  have hq_nonneg : 0 ≤ star v ⬝ᵥ (M *ᵥ v) :=
-    hM.dotProduct_mulVec_nonneg v
-  have hq_zero : star v ⬝ᵥ (M *ᵥ v) = 0 := by
-    rcases RCLike.nonneg_iff.mp hq_nonneg with ⟨hre_nonneg, him_zero⟩
-    have h_re_not_pos : ¬ 0 < (star v ⬝ᵥ (M *ᵥ v)).re := by
-      intro hre_pos
-      exact hnot (RCLike.pos_iff.2 ⟨hre_pos, him_zero⟩)
-    have h_re_zero : (star v ⬝ᵥ (M *ᵥ v)).re = 0 :=
-      le_antisymm (le_of_not_gt h_re_not_pos) hre_nonneg
-    exact Complex.ext h_re_zero him_zero
-  exact (hM.dotProduct_mulVec_zero_iff (x := v)).mp hq_zero
+  by_contra h
+  exact hnot ((hM.dotProduct_mulVec_nonneg v).lt_of_ne'
+    fun h0 ↦ h (hM.dotProduct_mulVec_zero_iff.mp h0))
 
--- Evaluates the operator exponential series at a matrix.
-private theorem exp_apply_terms_summable
-    (Φ : MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ) :
-    Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A)) := by
-  have hseries_ops : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • (Φ ^ n)) :=
-    NormedSpace.expSeries_summable' (𝕂 := ℂ) Φ
-  -- Evaluation at `A`, built from the finite-dimensional linear map rather than
-  -- `ContinuousLinearMap.apply`, which needs an `IsNormableSpace` instance.
-  let evA : MatrixCLM (Fin D) →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    LinearMap.toContinuousLinearMap
-      { toFun := fun f => f A
-        map_add' := fun _ _ => rfl
-        map_smul' := fun _ _ => rfl }
-  have h := evA.summable hseries_ops
-  change Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • evA (Φ ^ n))
-  exact h
-
--- Evaluates the exponential series identity at a matrix.
-private theorem exp_apply_eq_tsum_terms
-    (Φ : MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ) :
-    (NormedSpace.exp Φ) A =
-      ∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A) := by
-  have hseries_ops : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • (Φ ^ n)) :=
-    NormedSpace.expSeries_summable' (𝕂 := ℂ) Φ
-  -- Evaluation at `A`, built from the finite-dimensional linear map rather than
-  -- `ContinuousLinearMap.apply`, which needs an `IsNormableSpace` instance.
-  let evA : MatrixCLM (Fin D) →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    LinearMap.toContinuousLinearMap
-      { toFun := fun f => f A
-        map_add' := fun _ _ => rfl
-        map_smul' := fun _ _ => rfl }
-  have hExp :
-      NormedSpace.exp Φ = ∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • (Φ ^ n) := by
-    simpa only using congrArg (fun f => f Φ) (NormedSpace.exp_eq_tsum (𝕂 := ℂ))
-  rw [hExp]
-  have hmap := evA.map_tsum hseries_ops
-  change evA (∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • (Φ ^ n)) =
-    ∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • evA (Φ ^ n)
-  exact hmap
-
+/-- An exponential series of positive semidefinite terms with a positive-definite initial segment
+is positive definite. -/
 private theorem exp_apply_posDef_of_trunc_posDef
     (Φ : MatrixCLM (Fin D)) (A : Matrix (Fin D) (Fin D) ℂ)
     (hterm_psd : ∀ n : ℕ,
@@ -198,17 +109,12 @@ private theorem exp_apply_posDef_of_trunc_posDef
       (∑ k ∈ Finset.range D,
         ((k.factorial : ℂ)⁻¹) • ((Φ ^ k : MatrixCLM (Fin D)) A)).PosDef) :
     ((NormedSpace.exp Φ) A).PosDef := by
-  let term : ℕ → Matrix (Fin D) (Fin D) ℂ := fun n =>
-    ((n.factorial : ℂ)⁻¹) • ((Φ ^ n : MatrixCLM (Fin D)) A)
-  have hseries : Summable term :=
-    exp_apply_terms_summable (D := D) Φ A
-  have hexp_eq :
-      (NormedSpace.exp Φ) A = ∑' n, term n := by
-    exact exp_apply_eq_tsum_terms (D := D) Φ A
-  have h_tsum_pd : (∑' n : ℕ, term n).PosDef :=
-    tsum_posDef_of_posDef_initial_segment term hseries hterm_psd htrunc_pd
-  rw [hexp_eq]
-  exact h_tsum_pd
+  have htail := isClosed_setOfPred_posSemidef.mem_of_tendsto
+    ((hasSum_nat_add_iff' D).2 (ContinuousLinearMap.hasSum_exp_apply Φ A))
+    (Filter.Eventually.of_forall fun s ↦
+      Matrix.posSemidef_sum s fun k _ ↦ hterm_psd (k + D))
+  exact add_sub_cancel (∑ k ∈ Finset.range D, _) (NormedSpace.exp Φ A) ▸
+    htrunc_pd.add_posSemidef htail
 
 /-- The finite-sum step in Wolf Theorem 6.2, `(2) → (3)`: if the growth
 matrix `(id + E)^(D - 1) A` is positive definite, then for every `t > 0`
@@ -233,7 +139,7 @@ theorem exp_truncation_posDef_of_growth
     hE.nonneg_smul ht.le
   have hterm_psd : ∀ k : ℕ, (term k).PosSemidef := by
     intro k
-    simpa only using (iterate_posSemidef hF_pos hA k).smul (by positivity)
+    simpa only using (hF_pos.pow k _ hA).smul (by positivity)
   have hsum_psd : (∑ k ∈ Finset.range D, term k).PosSemidef := by
     refine Matrix.posSemidef_sum (s := Finset.range D) (x := term) ?_
     intro k hk
@@ -310,7 +216,7 @@ theorem exp_posDef_of_growth
   refine exp_apply_posDef_of_trunc_posDef (D := D) Φ A ?_ ?_
   · intro n
     rw [endEquiv_pow_apply]
-    exact (iterate_posSemidef hF_pos hA n).smul (by positivity)
+    exact (hF_pos.pow n _ hA).smul (by positivity)
   · have htrunc₀ :=
       exp_truncation_posDef_of_growth E hE A hA hA_ne h_growth ht
     have hsum_eq :
@@ -347,52 +253,27 @@ theorem irreducible_of_exp_posDef_forall
   by_cases hP0 : P = 0
   · exact Or.inl hP0
   · have hP_psd : P.PosSemidef := isOrthogonalProjection_posSemidef hP
-    -- Every power of `E` maps `P` into the invariant corner `P M_D P`.
-    have hiter : ∀ n : ℕ, P * ((E ^ n) P) * P = (E ^ n) P := by
-      intro n
-      induction n with
-      | zero =>
-          rw [pow_zero]
-          change P * P * P = P
-          rw [hP.2, hP.2]
-      | succ n ih =>
-          rw [pow_succ']
-          change P * E ((E ^ n) P) * P = E ((E ^ n) P)
-          have h := hP_inv ((E ^ n) P)
-          rwa [ih] at h
-    have hpow : ∀ n : ℕ,
-        (((endEquiv (D := D)) (((1 : ℝ) : ℂ) • E)) ^ n) P = (E ^ n) P := by
-      intro n
-      rw [endEquiv_pow_apply, Complex.ofReal_one, one_smul]
-    let compress : Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-      LinearMap.toContinuousLinearMap
-        ((LinearMap.mulLeft ℂ P).comp (LinearMap.mulRight ℂ P))
-    have hcompress : ∀ M : Matrix (Fin D) (Fin D) ℂ, compress M = P * M * P := fun M => by
-      simp [compress, Matrix.mul_assoc]
-    -- The exponential series is preserved term by term by the compression.
-    have hcompress_at_one :
-        P * (NormedSpace.exp ((endEquiv (D := D)) (((1 : ℝ) : ℂ) • E))) P * P =
-          (NormedSpace.exp ((endEquiv (D := D)) (((1 : ℝ) : ℂ) • E))) P := by
-      rw [← hcompress, exp_apply_eq_tsum_terms,
-        compress.map_tsum (exp_apply_terms_summable _ _)]
-      refine tsum_congr fun n => ?_
-      rw [map_smul, hcompress, hpow, hiter]
     have hP_exp_pd := hExp 1 zero_lt_one P hP_psd hP0
+    -- The invariant corner `P M_D P` is a closed subspace.
+    have hcorner :
+        P * (NormedSpace.exp ((endEquiv (D := D)) (((1 : ℝ) : ℂ) • E))) P * P =
+          (NormedSpace.exp ((endEquiv (D := D)) (((1 : ℝ) : ℂ) • E))) P :=
+      ContinuousLinearMap.exp_apply_mem_of_forall_apply_mem
+        (endEquiv (((1 : ℝ) : ℂ) • E)) (v := P)
+        (W := LinearMap.eqLocus ((LinearMap.mulRight ℂ P).comp (LinearMap.mulLeft ℂ P)) .id)
+        (Submodule.isClosed_of_finiteDimensional _)
+        (fun Y hY ↦ by
+          have hY' : P * Y * P = Y := hY
+          have h := hP_inv Y
+          rw [hY'] at h
+          exact Submodule.smul_mem _ _ h)
+        (show P * P * P = P by rw [hP.2, hP.2])
     generalize (NormedSpace.exp ((endEquiv (D := D)) (((1 : ℝ) : ℂ) • E))) P = M
-      at hP_exp_pd hcompress_at_one
+      at hP_exp_pd hcorner
     have h_exp_zero_on_compl : (1 - P) * M = 0 := by
-      calc
-        (1 - P) * M = (1 - P) * (P * M * P) := by rw [hcompress_at_one]
-        _ = ((1 - P) * P) * (M * P) := by simp [Matrix.mul_assoc]
-        _ = 0 := by rw [IsIdempotentElem.one_sub_mul_self hP.2, Matrix.zero_mul]
-    have h_compl_eq_zero : 1 - P = 0 := by
-      rcases Matrix.PosDef.isUnit hP_exp_pd with ⟨U, hU⟩
-      have hzero : (1 - P) * (↑U : Matrix (Fin D) (Fin D) ℂ) = 0 := by
-        simpa only [hU] using h_exp_zero_on_compl
-      have hU_unit : IsUnit (↑U : Matrix (Fin D) (Fin D) ℂ) := ⟨U, rfl⟩
-      exact IsUnit.mul_right_cancel hU_unit
-        (by simpa only [zero_mul, Units.mul_left_eq_zero] using hzero)
-    exact Or.inr (by simpa only [eq_comm] using sub_eq_zero.mp h_compl_eq_zero)
+      rw [← hcorner, Matrix.mul_assoc, ← Matrix.mul_assoc, IsIdempotentElem.one_sub_mul_self hP.2,
+        Matrix.zero_mul]
+    exact Or.inr (sub_eq_zero.mp (hP_exp_pd.isUnit.mul_left_eq_zero.mp h_exp_zero_on_compl)).symm
 
 /-- Wolf Theorem 6.2, items `(1) ↔ (3)`, at the source's positive-map scope. -/
 theorem irreducible_iff_exp_posDef_forall_of_positive

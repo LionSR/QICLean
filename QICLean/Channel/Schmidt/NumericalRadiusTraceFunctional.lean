@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Amplified scalar trace functionals
@@ -96,55 +97,25 @@ theorem exists_unitary_norm_trace_mul_eq_traceNorm (B : Matrix r r ℂ) :
     (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (Bᴴ * B))).trace_nonneg)
 
 
-/-- A unitary has a diagonalization whose diagonal entries are phases.
-Use simultaneous diagonalization of its commuting real and imaginary parts. -/
+/-- A unitary matrix is diagonal in an orthonormal basis, and its diagonal entries are phases. -/
 theorem exists_unitary_diagonal_phases {V : Matrix r r ℂ} (hV : V ∈ unitaryGroup r ℂ) :
     ∃ (W : Matrix r r ℂ) (z : r → ℂ), Wᴴ * W = 1 ∧ W * Wᴴ = 1 ∧
       V = W * diagonal z * Wᴴ ∧ ∀ i, ‖z i‖ = 1 := by
-  classical
-  let H := matrixHermitianPart V
-  let K := matrixHermitianPart (-Complex.I • V)
-  have hc : Commute V Vᴴ := (Unitary.mul_star_self_of_mem hV).trans
-    (Unitary.star_mul_self_of_mem hV).symm
-  have hcomm : Commute H K := by
-    simp only [H, K, matrixHermitianPart, conjTranspose_smul]
-    exact ((Commute.refl V).smul_right (-Complex.I) |>.add_right
-      (hc.smul_right (star (-Complex.I)))).add_left
-      ((hc.symm.smul_right (-Complex.I)).add_right
-        ((Commute.refl Vᴴ).smul_right (star (-Complex.I)))) |>.smul_left (1 / 2 : ℂ)
-          |>.smul_right (1 / 2 : ℂ)
-  obtain ⟨W, x, y, hW, hW', hx, hy⟩ := exists_unitary_diagonal_of_commute
-    (matrixHermitianPart_isHermitian V) (matrixHermitianPart_isHermitian _) hcomm.eq
-  let z (i : r) : ℂ := (x i : ℂ) + Complex.I * (y i : ℂ)
-  have heq : V = W * diagonal z * Wᴴ := by
-    calc
-      V = H + Complex.I • K := eq_matrixHermitianPart_add_I_smul V
-      _ = W * diagonal z * Wᴴ := by
-        change V.matrixHermitianPart + Complex.I • (-Complex.I • V).matrixHermitianPart = _
-        have hdiag : diagonal z =
-            diagonal (fun i ↦ (x i : ℂ)) + Complex.I • diagonal (fun i ↦ (y i : ℂ)) := by
-          ext i j
-          by_cases hij : i = j <;> simp [z, hij]
-        rw [hx, hy, hdiag, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
-  have hD : diagonal z = Wᴴ * V * W := by
-    rw [heq]
-    simp only [← Matrix.mul_assoc, hW, Matrix.one_mul]
-    rw [Matrix.mul_assoc, hW, Matrix.mul_one]
-  have hVV : Vᴴ * V = 1 := Unitary.star_mul_self_of_mem hV
-  have hD' : (diagonal z)ᴴ * diagonal z = 1 := by
-    rw [hD, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose]
-    calc
-      _ = Wᴴ * Vᴴ * (W * Wᴴ) * V * W := by simp only [Matrix.mul_assoc]
-      _ = 1 := by
-        rw [hW', Matrix.mul_one, Matrix.mul_assoc Wᴴ Vᴴ V, hVV,
-          Matrix.mul_one, hW]
-  refine ⟨W, z, hW, hW', heq, fun i ↦ ?_⟩
-  have hii := congrFun (congrFun hD' i) i
-  simp only [diagonal_conjTranspose, diagonal_mul_diagonal, diagonal_apply_eq, one_apply_eq,
-    Pi.star_apply] at hii
-  have hn := congrArg norm hii
-  rw [norm_mul, norm_star, norm_one] at hn
-  nlinarith only [hn, norm_nonneg (z i)]
+  obtain ⟨W, z, hW, hW', hVz⟩ := exists_unitary_diagonal_of_commute_conjTranspose
+    (fun _ : Unit ↦ V) (fun _ _ ↦ .refl V) fun _ _ ↦ hV.2.trans hV.1.symm
+  have heq : V = W * diagonal (z ()) * Wᴴ := hVz ()
+  refine ⟨W, z (), hW, hW', heq, fun i ↦ ?_⟩
+  have hW₀ : W ∈ unitaryGroup r ℂ := ⟨hW, hW'⟩
+  have hD : diagonal (z ()) ∈ unitaryGroup r ℂ := by
+    have hD' : diagonal (z ()) = star W * V * W := by
+      rw [heq, star_eq_conjTranspose, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hW, Matrix.one_mul,
+        Matrix.mul_assoc, hW, Matrix.mul_one]
+    rw [hD']
+    exact mul_mem (mul_mem (Unitary.star_mem hW₀) hV) hW₀
+  have hii := congrFun₂ (mem_unitaryGroup_iff'.1 hD) i i
+  rw [star_eq_conjTranspose, diagonal_conjTranspose, diagonal_mul_diagonal, diagonal_apply_eq,
+    one_apply_eq, Pi.star_apply, Complex.star_def, Complex.conj_mul'] at hii
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 (by exact_mod_cast hii)
 
 omit [DecidableEq r] in
 /-- The principal reference slices are positive and their traces sum to
@@ -310,7 +281,7 @@ theorem exists_pure_isGreatest_tensorMapId_scalarTraceFunctional {d : ℕ}
   refine ⟨ψ, hψ, fun k hk ↦ ?_⟩
   let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   let : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
-  have ht : (pureStateProj ψ).trace = 1 := by rw [trace_pureStateProj, dotProduct_comm]; exact hψ
+  have ht : (pureStateProj ψ).trace = 1 := (pureStateProj_mem_densityMatrices hψ).2
   obtain ⟨P, hp, hp', hv⟩ := exists_scalarTraceFunctional_product_witness (r := Fin k)
     A (pureStateProj ψ) (Matrix.posSemidef_vecMulVec_self_star ψ) ht
   refine ⟨⟨P, hp, hp', hv.symm⟩, ?_⟩

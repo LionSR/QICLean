@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+import QICLean.Analysis.Real.RenyiSlack
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rényi phase continuity

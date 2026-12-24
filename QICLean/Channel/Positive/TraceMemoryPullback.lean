@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.TraceMemoryReplacement
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Pullback replacement for two-sided channel products

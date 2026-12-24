@@ -7,8 +7,8 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
 public import QICLean.ManyBody.Sites.Cut
-public import QICLean.ManyBody.Sites.GraphBoundary
 public import Mathlib.Combinatorics.SimpleGraph.Density
+import QICLean.ManyBody.Sites.GraphBoundary
 
 /-!
 # Crossing supports and cut budgets

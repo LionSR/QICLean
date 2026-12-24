@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Algebra.Kronecker.PartialTranspose
-public import QICLean.Channel.Entanglement.SchmidtNumberCompact
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Channel.Entanglement.SchmidtNumber
+import QICLean.Channel.Entanglement.SchmidtNumberCompact
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Decomposable witnesses and the trace-adjoint Choi bridge
@@ -348,7 +349,6 @@ Only the witness-side input dimension `d'` must be nonzero, as required for
 injectivity and positive surjectivity of the normalized rectangular Choi
 assignment. -/
 theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableWitness
-    [NeZero d']
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     IsDecomposablePositiveMap T ↔
       Matrix.IsDecomposableWitness (choiMatrix (Matrix.traceAdjointMap T)) := by

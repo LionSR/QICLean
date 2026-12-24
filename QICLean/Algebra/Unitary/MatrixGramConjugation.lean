@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Gram conjugation identities for complex matrices
@@ -87,28 +91,6 @@ theorem commute_gram_ratio_of_gram_conj_eq
     _ = ((Yᴴ * Y)⁻¹ * (Yᴴ * Y)) * B *
         ((Yᴴ * Y)⁻¹ * (Xᴴ * X)) := by noncomm_ring
     _ = B * ((Yᴴ * Y)⁻¹ * (Xᴴ * X)) := by rw [hGYinv, Matrix.one_mul]
-
-/-- For a self-adjoint matrix, equality with its dressing by the inverse
-conjugate transpose makes the Gram matrix $X^\dagger X$ commute with it.
-
-This is a purely algebraic same-letter specialization.  The vertical-sector
-identity in arXiv:1606.00608, proof of Proposition 4.13, lines 1909--1919,
-instead exchanges the two oriented horizontal bond indices. -/
-theorem commute_gram_of_dressed_adjoint_of_conjTranspose_eq
-    {X B : Matrix n n ℂ} (hX : IsUnit X.det)
-    (hdress : X * B * X⁻¹ = X⁻¹ᴴ * Bᴴ * Xᴴ) (hB : Bᴴ = B) :
-    Xᴴ * X * B = B * (Xᴴ * X) := by
-  have hG : IsUnit (Xᴴ * X).det := by
-    rw [Matrix.det_mul, Matrix.det_conjTranspose]
-    exact hX.star.mul hX
-  have h := gram_conj_eq_of_dressed_target hX hdress
-  rw [hB] at h
-  calc
-    Xᴴ * X * B = Xᴴ * X * B * ((Xᴴ * X)⁻¹ * (Xᴴ * X)) := by
-      rw [Matrix.nonsing_inv_mul _ hG, Matrix.mul_one]
-    _ = Xᴴ * X * B * (Xᴴ * X)⁻¹ * (Xᴴ * X) := by
-      simp only [Matrix.mul_assoc]
-    _ = B * (Xᴴ * X) := by rw [h]
 
 /-- A relative Gram identity gives the unitary normalization of the relative
 gauge.  This is the two-gauge form of the normalization used in

@@ -5,9 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Effect.Resources
 public import QICLean.Circuit.Party.Effect.Error
-public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Source-only reduction of the physical density of an original circuit
@@ -146,13 +144,6 @@ omit [Fintype P] in
 theorem card_regionConfig_fin (A : Finset P) :
     Fintype.card (RegionConfig (fun p ↦ Fin (d p)) A) = ∏ p ∈ A, d p := by
   simp only [RegionConfig, Fintype.card_pi, Fintype.card_fin, Finset.prod_coe_sort]
-
-omit [Fintype P] in
-/-- A uniform bound on the physical dimensions. -/
-theorem card_regionConfig_fin_le (A : Finset P) {D : ℕ} (hD : ∀ p ∈ A, d p ≤ D) :
-    Fintype.card (RegionConfig (fun p ↦ Fin (d p)) A) ≤ D ^ A.card := by
-  rw [card_regionConfig_fin d A]
-  simpa only [Finset.prod_const] using Finset.prod_le_prod hD
 
 end Readout
 

@@ -7,7 +7,7 @@ module
 
 public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
 public import QICLean.Channel.Positive.Examples
-public import QICLean.Channel.Semigroup.CPClosure
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Pauli-block truncation of qubit maps
@@ -137,16 +137,6 @@ theorem pauliTimeReversal_isPositiveMap : IsPositiveMap pauliTimeReversal := by
   simpa [pauliTimeReversal] using
     (Matrix.reductionMap_one_isPositiveMap (D := 2))
 
-private theorem isPositiveMap_comp {S T : QubitMap}
-    (hS : IsPositiveMap S) (hT : IsPositiveMap T) : IsPositiveMap (S.comp T) := by
-  intro X hX
-  exact hS _ (hT X hX)
-
-private theorem isPositiveMap_add {S T : QubitMap}
-    (hS : IsPositiveMap S) (hT : IsPositiveMap T) : IsPositiveMap (S + T) := by
-  intro X hX
-  simpa using (hS X hX).add (hT X hX)
-
 /-- The forward positivity implication actually proved in Wolf Proposition 2.10:
 if `T` is positive, deleting its two off-diagonal Pauli blocks by time-reversal
 averaging remains positive. The source's Hermiticity-preserving hypothesis is
@@ -160,10 +150,9 @@ theorem pauliBlockDiagonalTruncation_isPositiveMap
     (hT : IsPositiveMap T) : IsPositiveMap (pauliBlockDiagonalTruncation T) := by
   rw [pauliBlockDiagonalTruncation]
   have hsandwich : IsPositiveMap (pauliTimeReversal.comp (T.comp pauliTimeReversal)) :=
-    isPositiveMap_comp pauliTimeReversal_isPositiveMap
-      (isPositiveMap_comp hT pauliTimeReversal_isPositiveMap)
+    pauliTimeReversal_isPositiveMap.comp (hT.comp pauliTimeReversal_isPositiveMap)
   intro X hX
-  have hsum := isPositiveMap_add hT hsandwich X hX
+  have hsum := hT.add hsandwich X hX
   have hhalf := hsum.smul (show (0 : ℝ) ≤ 1 / 2 by norm_num)
   convert hhalf using 1
   ext i j

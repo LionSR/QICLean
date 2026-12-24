@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
 public import QICLean.Channel.Schmidt.Rank
 public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Counterexample to the printed small-shrinking AGSP entropy bound

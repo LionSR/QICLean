@@ -9,7 +9,7 @@ public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 
 /-!
 # Coherent matrix-frame perturbation with external references

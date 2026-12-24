@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.RingTheory.Nilpotent.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Finite Sylvester inverse for shifted nilpotent coefficients

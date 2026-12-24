@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Rank-four-avoiding multi-shot and two-shot zero-error vanishing
@@ -30,12 +33,10 @@ in \(W = S(K)^\perp\) satisfies \(\operatorname{rank}(Z) \ge 4\):
    \(xy \ge 108\), and \(\dim_{\mathbb{C}} S(K)^\perp \ge 54\). This closes two-shot zero-error
    vanishing for all \(D \le 10\) and through codimension \(53\) in every dimension.
 
-**Scope restriction (general dimension \(D \ge 6\)):** the results here close all-shot vanishing
-for \(D \le 6\) and codimension \(\le 11\) and two-shot vanishing for \(D \le 10\) and
-codimension \(\le 53\) whenever \(S(K^{[n]})^\perp\) avoids rank \(3\). The remaining open
-cases in dimensions \(D \ge 6\) (for \(k \ge 3\)) and \(D \ge 8\) (for \(k = 2\)) therefore
-require \(S(K^{[n]})^\perp\) to contain rank-\(3\) elements whenever \(D \le 6\) (for all-shot)
-or \(D \le 10\) (for two-shot); see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main results
 

@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.BlockDiagonal
 public import QICLean.Channel.Measurement.InformationallyCompleteEffects
 public import QICLean.Channel.POVM.ProjectiveDiameter
-public import QICLean.Channel.Positive.MeasurePrepareBinary
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.TraceNorm.BlockDiagonal
+import QICLean.Channel.Positive.MeasurePrepareBinary
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Finite-reference error for signed measurement readouts
@@ -78,19 +82,8 @@ theorem conditionalSlice_vecMulVec_coefficients (B : Matrix (Fin r) (Fin d) ℂ)
 transpose, even when the tested matrix is not positive. -/
 theorem conditionalSlice_omegaProj (F : Mat d) :
     conditionalSlice (omegaProj d) F = ((d : ℂ)⁻¹) • Fᵀ := by
-  let c : ℂ := 1 / ((d : ℝ).sqrt : ℂ)
-  have hc : star c = c := by simp [c]
-  have hs : c * c = (d : ℂ)⁻¹ := by
-    have hh : (((d : ℝ).sqrt : ℂ) * ((d : ℝ).sqrt : ℂ)) = (d : ℂ) := by
-      exact_mod_cast Real.mul_self_sqrt (Nat.cast_nonneg d : (0 : ℝ) ≤ d)
-    dsimp only [c]
-    rw [one_div, ← mul_inv, hh]
-  have hv : omegaVec d = fun p ↦ (c • (1 : Mat d)) p.2 p.1 := by
-    funext ⟨i, j⟩
-    by_cases h : i = j <;> simp [omegaVec_apply, h, eq_comm, c, smul_eq_mul]
-  rw [omegaProj, hv, conditionalSlice_vecMulVec_coefficients]
-  rw [conjTranspose_smul, hc, conjTranspose_one, smul_mul_assoc,
-    one_mul, mul_smul_comm, mul_one, smul_smul, hs]
+  ext k l
+  simp [conditionalSlice, omegaProj_apply_ite, ite_and, mul_comm]
 
 /-- Joint signed readout is the block diagonal of the conditional
 slices, with the classical outcome put before the reference index. -/

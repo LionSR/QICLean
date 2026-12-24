@@ -5,18 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.PolynomialFilterCounts
-public import QICLean.Analysis.Real.LogPowerAbsorption
 public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Parameter.PolynomialFilterCounts
+import QICLean.Analysis.Real.LogPowerAbsorption
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Positivity
 
 /-!
 # Polynomial filter parameters

@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Algebra.Module.Submodule.Union
-public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Module.Submodule.Union
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Coefficient-graph word spaces and orthogonal noise decompositions

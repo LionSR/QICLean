@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.TraceNorm.TraceDistance
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Marginals on three systems for the marginal-phase comparison

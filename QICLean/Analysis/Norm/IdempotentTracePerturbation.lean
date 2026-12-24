@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import QICLean.Analysis.Norm.NormedRingTelescoping
+public import Mathlib.Analysis.Complex.Exponential
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Traces of powers and ordered products near an idempotent
@@ -121,10 +124,6 @@ private theorem perturbedProduct_const (Z : R) (M : ℕ) :
     perturbedProduct e (fun _ => Z) M = (e + Z) ^ M :=
   prod_range_const (e + Z) M
 
-private theorem complementProduct_const (Z : R) (M : ℕ) :
-    complementProduct e (fun _ => Z) M = ((1 - e) * Z * (1 - e)) ^ M :=
-  prod_range_const ((1 - e) * Z * (1 - e)) M
-
 private theorem product_mul_self (he : IsIdempotentElem e) (Z : ℕ → R)
     (hZ : ∀ j, e * Z j * e = 0) (P : R) (M : ℕ) :
     P * perturbedProduct e Z (M + 1) * e =
@@ -156,12 +155,6 @@ private theorem norm_mul_prod_le {f : R} (W : ℕ → R) {ζ : ℝ}
         ≤ ‖f * ((List.range M).map W).prod‖ * ‖W M‖ := norm_mul_le _ _
       _ ≤ ‖f‖ * ζ ^ M * ζ := mul_le_mul ih (hW M) (norm_nonneg _) (by positivity)
       _ = ‖f‖ * ζ ^ (M + 1) := by ring
-
-/-- `‖f (f Z f)^M‖ ≤ ‖f‖ ζ^M` when `‖f Z f‖ ≤ ζ`. -/
-theorem norm_mul_pow_le {f W : R} {ζ : ℝ} (hW : ‖W‖ ≤ ζ) (M : ℕ) :
-    ‖f * W ^ M‖ ≤ ‖f‖ * ζ ^ M := by
-  rw [← prod_range_const W M]
-  exact norm_mul_prod_le (fun _ => W) (fun _ => hW) M
 
 private theorem norm_complementProduct_le (Z : ℕ → R) {ζ : ℝ}
     (hζ : ∀ j, ‖(1 - e) * Z j * (1 - e)‖ ≤ ζ) (M : ℕ) :
@@ -222,24 +215,6 @@ private theorem norm_self_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → 
             rw [pow_succ]
             exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hρ1)
               (by positivity)
-
-section ConstantRowBounds
-
-variable {Z : R}
-
-/-- **The `e`-row of the powers.** With `e Z e = 0`, `‖f Z e‖ ≤ β`, `‖e Z f‖ ≤ β'`,
-`‖f Z f‖ ≤ ζ < 1`, and `ρ = 1 + β β' / (1 - ζ)`, the blocks of `T^M = (e + Z)^M` satisfy
-`‖e T^M e - e‖ ≤ ‖e‖ (ρ^M - 1)` and `‖e T^M f‖ ≤ ‖e‖ β' / (1 - ζ) ρ^M`. -/
-theorem norm_self_mul_add_pow_le (he : IsIdempotentElem e) (hZ : e * Z * e = 0) {β β' ζ : ℝ}
-    (hβ : ‖(1 - e) * Z * e‖ ≤ β) (hβ' : ‖e * Z * (1 - e)‖ ≤ β')
-    (hζ : ‖(1 - e) * Z * (1 - e)‖ ≤ ζ) (hζ1 : ζ < 1) (M : ℕ) :
-    ‖e * (e + Z) ^ M * e - e‖ ≤ ‖e‖ * ((1 + β * β' / (1 - ζ)) ^ M - 1) ∧
-      ‖e * (e + Z) ^ M * (1 - e)‖ ≤ ‖e‖ * β' / (1 - ζ) * (1 + β * β' / (1 - ζ)) ^ M := by
-  simpa only [perturbedProduct_const] using
-    norm_self_mul_product_le he (fun _ => Z) (fun _ => hZ)
-      (fun _ => hβ) (fun _ => hβ') (fun _ => hζ) hζ1 M
-
-end ConstantRowBounds
 
 private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → R)
     (hZ : ∀ j, e * Z j * e = 0)
@@ -326,27 +301,6 @@ private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ �
             have : 0 ≤ s * β * β' / (1 - ζ) ^ 2 * k * (1 + k) ^ M +
                 s * β / (1 - ζ) * β' * ζ ^ M := by positivity
             linarith
-
-section ConstantOneSubRowBounds
-
-variable {Z : R}
-
-/-- **The `f`-row of the powers.** In the setting of `norm_self_mul_add_pow_le`, with
-`f = 1 - e` and `W = f Z f`, the blocks of `T^M = (e + Z)^M` satisfy
-`‖f T^M e‖ ≤ ‖f‖ β / (1 - ζ) (ρ^M - ζ^M)` and
-`‖f T^M f - f W^M‖ ≤ ‖f‖ β β' / (1 - ζ)² (ρ^M - ζ^M)`. -/
-theorem norm_one_sub_mul_add_pow_le (he : IsIdempotentElem e) (hZ : e * Z * e = 0)
-    {β β' ζ : ℝ} (hβ : ‖(1 - e) * Z * e‖ ≤ β) (hβ' : ‖e * Z * (1 - e)‖ ≤ β')
-    (hζ : ‖(1 - e) * Z * (1 - e)‖ ≤ ζ) (hζ1 : ζ < 1) (M : ℕ) :
-    ‖(1 - e) * (e + Z) ^ M * e‖ ≤
-        ‖1 - e‖ * β / (1 - ζ) * ((1 + β * β' / (1 - ζ)) ^ M - ζ ^ M) ∧
-      ‖(1 - e) * (e + Z) ^ M * (1 - e) - (1 - e) * ((1 - e) * Z * (1 - e)) ^ M‖ ≤
-        ‖1 - e‖ * β * β' / (1 - ζ) ^ 2 * ((1 + β * β' / (1 - ζ)) ^ M - ζ ^ M) := by
-  simpa only [perturbedProduct_const, complementProduct_const] using
-    norm_one_sub_mul_product_le he (fun _ => Z) (fun _ => hZ)
-      (fun _ => hβ) (fun _ => hβ') (fun _ => hζ) hζ1 M
-
-end ConstantOneSubRowBounds
 
 /-- A trace splits along a complementary pair of idempotents: `tr x = tr (e x e) + tr (f x f)`
 for `f = 1 - e`. -/

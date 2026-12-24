@@ -6,12 +6,16 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.WordSpan
-public import QICLean.Channel.Schwarz.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.Algebra.Module.Submodule.Range
 public import Mathlib.Data.Matrix.Basis
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Injectivity and normality of finite Kraus families
@@ -118,24 +122,14 @@ theorem isNBlkInjective_of_isNBlkInjective_conjTranspose
     (hK : IsNBlkInjective (fun i ↦ (K i)ᴴ) L) : IsNBlkInjective K L := by
   unfold IsNBlkInjective wordSpan at hK ⊢
   refine eq_top_iff.mpr fun X _ ↦ ?_
-  have key : ∀ Y ∈ Submodule.span ℂ
-      (Set.range fun σ : Fin L → ι ↦ evalWord (fun i ↦ (K i)ᴴ) (List.ofFn σ)),
-      Yᴴ ∈ Submodule.span ℂ
-        (Set.range fun σ : Fin L → ι ↦ evalWord K (List.ofFn σ)) := by
-    intro Y hY
-    induction hY using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨σ, rfl⟩ := hx
-      refine Submodule.subset_span ⟨σ ∘ Fin.rev, ?_⟩
-      simp only [evalWord_conjTranspose, Matrix.conjTranspose_conjTranspose, List.ofFn_reverse]
-    | zero => simp
-    | add x y _ _ hx hy =>
-      rw [Matrix.conjTranspose_add]
-      exact Submodule.add_mem _ hx hy
-    | smul a x _ hx =>
-      rw [Matrix.conjTranspose_smul]
-      exact Submodule.smul_mem _ _ hx
-  simpa using key Xᴴ (by rw [hK]; exact Submodule.mem_top)
+  have hX : Xᴴ ∈ Submodule.span ℂ
+      (Set.range fun σ : Fin L → ι ↦ evalWord (fun i ↦ (K i)ᴴ) (List.ofFn σ)) :=
+    hK ▸ Submodule.mem_top
+  rw [← Matrix.conjTranspose_conjTranspose X]
+  refine Matrix.conjTranspose_mem_of_mem_span ?_ hX
+  rintro _ ⟨σ, rfl⟩
+  refine Submodule.subset_span ⟨σ ∘ Fin.rev, ?_⟩
+  simp only [evalWord_conjTranspose, Matrix.conjTranspose_conjTranspose, List.ofFn_reverse]
 
 /-- Taking the adjoint of every matrix preserves block injectivity at every length,
 including length zero and empty physical or matrix indices. -/

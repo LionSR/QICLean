@@ -5,10 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Channel.Schwarz.Closure
 public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Wielandt.Stochastic
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Channel.Schwarz.Closure
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Positivity-improving index and zero-error capacity dichotomies
@@ -21,20 +28,11 @@ regularized (tensor-power) zero-error classical capacity vanishing for all \(n \
 
 **Scope restriction (regularized capacity in the intermediate window):** in
 `Kraus.regularizedZeroError_dichotomy_eventually`, regularized zero-error vanishing is
-proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. In
-`QICLean/Kraus/Wielandt/ConfusabilitySpan.lean`,
-`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean`,
-`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean`, and
-`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean`, regularized vanishing is extended
-unconditionally across \(q(E) \le n < i(K)\) for all \(D \le 5\) and for every confusability
-span of dimension at least \(D^2 - 8\) in every dimension (including the three-Pauli witness at
-\(n = 1 = q(E) < 2 = i(K)\)), while two-shot vanishing holds unconditionally for all \(D \le 7\)
-and \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 - \lfloor\sqrt{2D - 2}\rfloor\) for
-\(D \ge 3\); the remaining open scope restriction is strictly \(D \ge 6\) with
-\(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (and non-commuting \(S(K^{[n]})^\perp\) of
-dimension at least \(9\), with \(k = 2\) open only for \(D \ge 8\) and
-\(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\)). See
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+proved for all \(n \ge i(K)\) via full Kraus span of tensor powers. The modules
+`QICLean/Kraus/Wielandt/Confusability*.lean` extend this to the window \(q(E) \le n < i(K)\):
+unconditionally for \(D \le 5\)
+(`Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five`), and for \(D \ge 6\)
+only under further hypotheses. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
 
@@ -91,10 +89,8 @@ theorem isPositivityImproving_iff_densityMatrices {D : ℕ} [NeZero D]
   · intro hE X hX hXne
     have htr : (0 : ℂ) < X.trace :=
       lt_of_le_of_ne hX.trace_nonneg (Ne.symm fun h ↦ hXne (hX.trace_eq_zero_iff.mp h))
-    have hρ : (X.trace)⁻¹ • X ∈ densityMatrices D :=
-      ⟨hX.smul (RCLike.inv_pos_of_pos htr).le,
-        by rw [trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']⟩
-    have hpd : ((X.trace)⁻¹ • E X).PosDef := by simpa only [map_smul] using hE _ hρ
+    have hpd : ((X.trace)⁻¹ • E X).PosDef := by
+      simpa only [map_smul] using hE _ (hX.inv_trace_smul_mem_densityMatrices hXne)
     simpa only [smul_smul, mul_inv_cancel₀ htr.ne', one_smul] using hpd.smul htr
 
 /-- **Persistence of positivity improvement.** If \(E\) is positive and trace-preserving

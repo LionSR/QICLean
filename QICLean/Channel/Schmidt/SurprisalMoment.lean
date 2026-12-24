@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Moment-generating functions of surprisal and their tails

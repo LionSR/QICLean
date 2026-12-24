@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.Bound
 
 /-!
 # Nonzero Trace Product at Bounded Word Length (Lemma 1)
@@ -92,7 +95,7 @@ Paper: The dimension-counting argument in Lemma 1 shows that
 T_{D²−d+1}(K) = M_D(ℂ). We use the coarser bound D² to avoid
 natural number subtraction.
 (arXiv:0909.5347, Lemma 1 proof, paragraphs 1-3) -/
-theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_bound [NeZero D]
+theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_bound
     (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
     cumulativeSpan K (D ^ 2) = ⊤ := by
@@ -215,7 +218,7 @@ the dimension would exceed D².
 Paper: "If E_A is primitive, then T_{D²−d+1}(K) = M_D(ℂ)."
 We use `dim(S₁)` instead of `d` since in general `dim(S₁) ≤ d` but
 `dim(S₁)` is the tight quantity. -/
-theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp [NeZero D]
+theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp
     (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
     (hN : wordSpan K N = ⊤) :
     cumulativeSpan K (D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1) = ⊤ := by

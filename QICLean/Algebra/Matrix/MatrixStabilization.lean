@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import QICLean.Algebra.PerronFrobenius.RankOne
 public import Mathlib.Algebra.Ring.Idempotent
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Stabilized rank-one matrix powers
@@ -171,7 +173,7 @@ theorem power_eq_vec_mul_vec_of_fixed (data : StabilizedRankOneData E bound)
 
 /-- Construct stabilized rank-one data from one equality of consecutive powers
 and the trace-one normalization at that power. -/
-noncomputable def of_power_succ_eq [Nonempty ι]
+noncomputable def of_power_succ_eq
     (J bound : ℕ) (hJpos : 0 < J) (hJle : J ≤ bound)
     (hstep : E ^ (J + 1) = E ^ J) (htrace : Matrix.trace (E ^ J) = 1) :
     StabilizedRankOneData E bound := by

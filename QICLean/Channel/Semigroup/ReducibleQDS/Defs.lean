@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.LindbladForm
-public import QICLean.Channel.Semigroup.Kernel
-public import QICLean.Channel.Irreducible.Basic
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!

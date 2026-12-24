@@ -6,18 +6,16 @@ Authors: TNLean contributors
 module
 
 
-public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Topology.Algebra.Order.Floor
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Semigroup.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Topology.Algebra.Order.Floor
+import Aesop.Main
+import Mathlib.Analysis.ODE.Gronwall
 
 /-!
 # Perturbation theory for dynamical semigroups — Wolf Section 7.1
@@ -31,7 +29,6 @@ public import QICLean.Channel.Semigroup.Basic
 * `dysonTerm_continuous` — continuity of each Dyson iterate in the time parameter
 * `norm_dysonRemainder_le` — factorial norm bound on the Dyson partial-sum remainder
 * `dyson_series_eq` — **Equation 7.13** (Dyson–Phillips series = perturbed semigroup)
-* `tsum_dysonTerm_eq` — tsum form of the Dyson series identity
 
 ## References
 
@@ -60,63 +57,11 @@ private theorem hasDerivAt_semigroup_product
       (TNOperatorSpace.instContinuousSMulRealMatrixCLM (Fin D))
       (fun u => expSemigroupCLM L (t - u) * expSemigroupCLM L' u)
       (expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s) s := by
-  have hg := by
-    have hbase :=
-      hasDerivAt_expSemigroupCLM L (t - s)
-    simpa [neg_one_smul] using
-      (HasDerivAt.comp_const_sub
-        (𝕜 := ℝ)
-        (f := fun u : ℝ => expSemigroupCLM L u)
-        (a := t) (x := s) hbase)
-  have hh :=
-    hasDerivAt_expSemigroupCLM L' s
-  let c : ℝ → MatrixCLM (Fin D) := fun u => expSemigroupCLM L (t - u)
-  let d : ℝ → MatrixCLM (Fin D) := fun u => expSemigroupCLM L' u
-  have hc := hg
-  have hd := hh
-  have hprod₀ := by
-    simpa [c, d, mul_assoc] using
-      (HasDerivAt.mul (𝕜 := ℝ) (𝔸 := MatrixCLM (Fin D)) hc hd)
-  have hprod :
-      @HasDerivAt ℝ _ (MatrixCLM (Fin D))
-        ContinuousLinearMap.addCommGroup
-        ContinuousLinearMap.module
-        ContinuousLinearMap.topologicalSpace
-        (TNOperatorSpace.instContinuousSMulRealMatrixCLM (Fin D))
-        (fun u => expSemigroupCLM L (t - u) * expSemigroupCLM L' u)
-        (-(expSemigroupCLM L (t - s) * L) * expSemigroupCLM L' s +
-          expSemigroupCLM L (t - s) * (expSemigroupCLM L' s * L')) s := by
-    refine hprod₀.congr_of_eventuallyEq ?_
-    filter_upwards with u
-    rfl
-  -- The derivative from product rule is: -(exp(...)* L) * exp(...) + exp(...) * (exp(...) * L')
-  -- We need: exp(...) * (L' - L) * exp(...)
-  suffices heq :
-      -(expSemigroupCLM L (t - s) * L) * expSemigroupCLM L' s +
-      expSemigroupCLM L (t - s) * (expSemigroupCLM L' s * L') =
-      expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s by
-    rwa [heq] at hprod
-  -- Commutativity: L' * exp(s•L') = exp(s•L') * L'
-  have hcomm : L' * expSemigroupCLM L' s =
-      expSemigroupCLM L' s * L' :=
-    by
-      have hcomm_smul : Commute ((s : ℂ) • L') L' := by
-        ext v
-        simp only [mul_apply_eq_comp, _root_.smul_apply, map_smul]
-      simpa [expSemigroupCLM] using hcomm_smul.exp_left.eq.symm
-  -- Prove the algebra at the pointwise level (avoids CLM instance diamonds with neg_mul)
-  apply ContinuousLinearMap.ext; intro v
-  -- Expand both sides using CLM operations
-  simp only [mul_apply_eq_comp, _root_.neg_apply,
-    _root_.add_apply, _root_.sub_apply, map_sub]
-  -- Use hcomm: L'(exp v) = exp(L' v), rearranged to exp(L' v) = L'(exp v)
-  have hcomm_v : expSemigroupCLM L' s (L' v) =
-      L' (expSemigroupCLM L' s v) :=
-    (DFunLike.congr_fun hcomm v).symm
-  rw [hcomm_v]
-  -- Goal: -(A(L(Cv))) + A(L'(Cv)) = A(L'(Cv)) - A(L(Cv))
-  -- This is -a + b = b - a in the additive group of matrices
-  abel
+  refine (((hasDerivAt_expSemigroupCLM L (t - s)).comp_const_sub t s).mul
+    (hasDerivAt_expSemigroupCLM L' s)).congr_deriv ?_
+  rw [expSemigroupCLM_mul_generator_comm L' s, mul_sub, sub_mul, mul_assoc _ L']
+  exact (congrArg (· + expSemigroupCLM L (t - s) * (L' * expSemigroupCLM L' s))
+    (neg_mul _ _)).trans (neg_add_eq_sub _ _)
 
 /-- **Lemma 7.1** (Duhamel formula for matrix semigroups). -/
 theorem duhamel_formula
@@ -125,41 +70,45 @@ theorem duhamel_formula
       ∫ s in Set.Icc 0 t,
         expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s := by
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ht]
-  -- Step 1: derivative
-  have hderiv : ∀ s ∈ Set.uIcc 0 t,
-      @HasDerivAt ℝ _ (MatrixCLM (Fin D))
-        ContinuousLinearMap.addCommGroup
-        ContinuousLinearMap.module
-        ContinuousLinearMap.topologicalSpace
-        (TNOperatorSpace.instContinuousSMulRealMatrixCLM (Fin D))
-        (fun u => expSemigroupCLM L (t - u) * expSemigroupCLM L' u)
-        (expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s) s :=
-    fun s _ => hasDerivAt_semigroup_product L L' t s
-  have hcont :
-      Continuous (fun s => expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s) := by
-    apply Continuous.mul
-    · apply Continuous.mul
-      · exact (expSemigroupCLM_continuous L).comp (continuous_const.sub continuous_id)
-      · exact continuous_const
-    · exact expSemigroupCLM_continuous L'
-  -- Step 2: Integrability of the derivative (continuous → integrable)
-  have hintble : IntervalIntegrable
-      (fun s => expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s)
-      MeasureTheory.volume 0 t := by
-    rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht]
-    exact hcont.continuousOn.integrableOn_Icc
-  -- Step 3: Apply FTC-2: ∫₀ᵗ f'(s) ds = f(t) - f(0)
-  -- where f(s) = expSemigroupCLM L (t - s) * expSemigroupCLM L' s
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hintble]
-  -- Simplify f(t) - f(0):
-  -- f(t) = expSemigroupCLM L (t - t) * expSemigroupCLM L' t = 1 * T' t = T' t
-  -- f(0) = expSemigroupCLM L (t - 0) * expSemigroupCLM L' 0 = T t * 1 = T t
+  have hcont : Continuous fun s ↦ expSemigroupCLM L (t - s) * (L' - L) * expSemigroupCLM L' s :=
+    (((expSemigroupCLM_continuous L).comp (continuous_const.sub continuous_id)).mul
+      continuous_const).mul (expSemigroupCLM_continuous L')
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun s _ ↦ hasDerivAt_semigroup_product L L' t s) (hcont.intervalIntegrable 0 t)]
   change expSemigroupCLM L' t - expSemigroupCLM L t =
       expSemigroupCLM L (t - t) * expSemigroupCLM L' t -
         expSemigroupCLM L (t - 0) * expSemigroupCLM L' 0
-  simp [sub_self, sub_zero, expSemigroupCLM_zero]
+  rw [sub_self, sub_zero, expSemigroupCLM_zero, expSemigroupCLM_zero, one_mul, mul_one]
 
 /-! ## Corollary 7.1 for an arbitrary submultiplicative norm -/
+
+/-- One step of the Duhamel iteration: if `‖T u‖ ≤ M` and `‖f u‖ ≤ K (u ‖Δ‖ M) ^ n / n!` on
+`[0, s]`, then `‖∫ u in [0, s], T (s - u) Δ f u‖ ≤ K (s ‖Δ‖ M) ^ (n + 1) / (n + 1)!`. -/
+private theorem norm_setIntegral_mul_mul_le_of_factorial_bound
+    {A : Type*} [NormedRing A] [NormedSpace ℝ A] (T f : ℝ → A) (Δ : A) {s M K : ℝ} (hs : 0 ≤ s)
+    (n : ℕ) (hT : ∀ u ∈ Set.Icc 0 s, ‖T u‖ ≤ M)
+    (hf : ∀ u ∈ Set.Icc 0 s, ‖f u‖ ≤ K * ((u * ‖Δ‖ * M) ^ n / n.factorial)) :
+    ‖∫ u in Set.Icc 0 s, T (s - u) * Δ * f u‖ ≤
+      K * ((s * ‖Δ‖ * M) ^ (n + 1) / (n + 1).factorial) := by
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hT 0 (Set.left_mem_Icc.2 hs))
+  set C : ℝ := M * ‖Δ‖ * K * (‖Δ‖ * M) ^ n / n.factorial with hC
+  have hpointwise (u : ℝ) (hu : u ∈ Set.Icc 0 s) : ‖T (s - u) * Δ * f u‖ ≤ C * u ^ n := by
+    calc ‖T (s - u) * Δ * f u‖ ≤ ‖T (s - u)‖ * ‖Δ‖ * ‖f u‖ := norm_mul₃_le
+      _ ≤ M * ‖Δ‖ * (K * ((u * ‖Δ‖ * M) ^ n / n.factorial)) := by
+          gcongr
+          · exact hT _ ⟨sub_nonneg.2 hu.2, sub_le_self s hu.1⟩
+          · exact hf u hu
+      _ = C * u ^ n := by rw [hC]; ring
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hs]
+  calc ‖∫ u in (0 : ℝ)..s, T (s - u) * Δ * f u‖ ≤ ∫ u in (0 : ℝ)..s, C * u ^ n :=
+        intervalIntegral.norm_integral_le_of_norm_le hs
+          (ae_of_all _ fun u hu ↦ hpointwise u (Set.Ioc_subset_Icc_self hu))
+          ((continuous_const.mul (continuous_pow n)).intervalIntegrable 0 s)
+    _ = K * ((s * ‖Δ‖ * M) ^ (n + 1) / (n + 1).factorial) := by
+        rw [intervalIntegral.integral_const_mul, integral_pow, zero_pow n.succ_ne_zero, sub_zero,
+          hC, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+        field_simp
+        ring
 
 /-- The norm estimate in Wolf Corollary 7.1 uses only the Duhamel identity,
 the triangle inequality for the Bochner integral, and submultiplicativity.
@@ -178,32 +127,8 @@ theorem perturbation_bound_of_duhamel
     (hT' : ∀ s ∈ Set.Icc 0 t, ‖T' s‖ ≤ M') :
     ‖T' t - T t‖ ≤ t * ‖Δ‖ * M * M' := by
   rw [hduhamel]
-  have hmeas : volume (Set.Icc (0 : ℝ) t) < ⊤ := by
-    rw [Real.volume_Icc]
-    exact ENNReal.ofReal_lt_top
-  have hpointwise : ∀ s ∈ Set.Icc 0 t,
-      ‖T (t - s) * Δ * T' s‖ ≤ M * ‖Δ‖ * M' := by
-    intro s hs
-    refine (norm_mul₃_le : ‖T (t - s) * Δ * T' s‖ ≤
-      ‖T (t - s)‖ * ‖Δ‖ * ‖T' s‖).trans ?_
-    have hts : t - s ∈ Set.Icc (0 : ℝ) t :=
-      ⟨sub_nonneg.mpr hs.2, sub_le_self t hs.1⟩
-    have hM : 0 ≤ M :=
-      (norm_nonneg (T 0)).trans (hT 0 (Set.left_mem_Icc.mpr ht))
-    exact mul_le_mul
-      (mul_le_mul_of_nonneg_right (hT (t - s) hts) (norm_nonneg Δ))
-      (hT' s hs) (norm_nonneg (T' s)) (mul_nonneg hM (norm_nonneg Δ))
-  have hInt := MeasureTheory.norm_setIntegral_le_of_norm_le_const hmeas hpointwise
-  have hvol : volume.real (Set.Icc (0 : ℝ) t) = t := by
-    rw [Measure.real_def, Real.volume_Icc,
-      ENNReal.toReal_ofReal (sub_nonneg.mpr ht)]
-    ring
-  calc
-    ‖∫ s in Set.Icc 0 t, T (t - s) * Δ * T' s‖
-        ≤ M * ‖Δ‖ * M' * t := by
-          rw [hvol] at hInt
-          exact hInt
-    _ = t * ‖Δ‖ * M * M' := by ring
+  exact (norm_setIntegral_mul_mul_le_of_factorial_bound T T' Δ ht 0 hT
+    (by simpa using hT')).trans_eq (by simp; ring)
 
 /-! ## Auxiliary estimate for biSup bounds -/
 
@@ -257,29 +182,8 @@ theorem perturbation_bound_unit_norm
     (hT : ∀ s ∈ Set.Icc 0 t, ‖expSemigroupCLM L s‖ ≤ 1)
     (hT' : ∀ s ∈ Set.Icc 0 t, ‖expSemigroupCLM L' s‖ ≤ 1) :
     ‖expSemigroupCLM L' t - expSemigroupCLM L t‖ ≤ t * ‖L' - L‖ := by
-  rw [duhamel_formula L L' t ht]
-  set Δ := L' - L
-  have hmeas : volume (Set.Icc (0 : ℝ) t) < ⊤ := by
-    rw [Real.volume_Icc]; exact ENNReal.ofReal_lt_top
-  have hpointwise : ∀ s ∈ Set.Icc 0 t,
-      ‖expSemigroupCLM L (t - s) * Δ * expSemigroupCLM L' s‖ ≤ ‖Δ‖ := by
-    intro s hs
-    calc ‖expSemigroupCLM L (t - s) * Δ * expSemigroupCLM L' s‖
-        ≤ ‖expSemigroupCLM L (t - s) * Δ‖ * ‖expSemigroupCLM L' s‖ := norm_mul_le _ _
-      _ ≤ ‖expSemigroupCLM L (t - s)‖ * ‖Δ‖ * ‖expSemigroupCLM L' s‖ :=
-          mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
-      _ ≤ 1 * ‖Δ‖ * 1 := by
-          apply mul_le_mul (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)) ?_
-            (norm_nonneg _) (by positivity)
-          · exact hT _ ⟨sub_nonneg.mpr hs.2, sub_le_self t hs.1⟩
-          · exact hT' _ hs
-      _ = ‖Δ‖ := by ring
-  calc ‖∫ s in Set.Icc 0 t, expSemigroupCLM L (t - s) * Δ * expSemigroupCLM L' s‖
-      ≤ ‖Δ‖ * (volume (Set.Icc (0 : ℝ) t)).toReal :=
-        norm_setIntegral_le_of_norm_le_const hmeas hpointwise
-    _ = t * ‖Δ‖ := by
-        rw [Real.volume_Icc, ENNReal.toReal_ofReal (by linarith : (0 : ℝ) ≤ t - 0)]
-        ring
+  exact (perturbation_bound_of_duhamel (expSemigroupCLM L) (expSemigroupCLM L') (L' - L)
+    t 1 1 ht (duhamel_formula L L' t ht) hT hT').trans_eq (by rw [mul_one, mul_one])
 
 /-! ## Dyson-Phillips iterates -/
 
@@ -300,16 +204,6 @@ noncomputable def dysonTerm
       ∫ s in Set.Icc 0 t,
         expSemigroupCLM L (t - s) * (L' - L) * dysonTerm L L' s n := rfl
 
-/-- Summability criterion for Dyson terms from a factorial majorant.
-This states the M-test step independently of the inductive norm proof. -/
-lemma summable_dysonTerm_of_factorial_bound
-    (L L' : MatrixCLM (Fin D)) {t M : ℝ}
-    (hbound : ∀ n, ‖dysonTerm L L' t n‖ ≤ M * ((t * ‖L' - L‖ * M) ^ n / ↑(n.factorial))) :
-    Summable (fun n => dysonTerm L L' t n) := by
-  refine Summable.of_norm_bounded ?_ hbound
-  simpa [mul_div_assoc, mul_comm, mul_left_comm, mul_assoc] using
-    (Real.summable_pow_div_factorial (t * ‖L' - L‖ * M)).mul_left M
-
 /-- Factorial norm bound for Dyson–Phillips iterates (Wolf Equation 7.13 estimate).
 For `s ∈ [0, t]` and `M = sup_{u ∈ [0,t]} ‖exp(uL)‖`:
 `‖T'ⁿ(s)‖ ≤ M · (s · ‖Δ‖ · M)ⁿ / n!`. -/
@@ -325,77 +219,16 @@ theorem norm_dysonTerm_le (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) (n
       Nat.cast_one, div_one, mul_one]
     exact norm_expSemigroup_le_biSup L ht hs
   | succ n ih =>
-    rw [dysonTerm_succ]
-    set M := ⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖ with hM_def
-    have hs0 : (0 : ℝ) ≤ s := hs.1
-    have hst : s ≤ t := hs.2
-    have hM_nn : 0 ≤ M :=
-      le_trans (norm_nonneg _)
-        (norm_expSemigroup_le_biSup L ht (Set.left_mem_Icc.mpr ht))
-    -- Constant factor in the pointwise bound
-    set C : ℝ := M * ‖L' - L‖ * M * (‖L' - L‖ * M) ^ n / ↑(n.factorial)
-      with hC_def
-    -- Pointwise bound: ‖integrand(u)‖ ≤ C · uⁿ for u ∈ [0, s]
-    have hpw : ∀ u ∈ Set.Icc 0 s,
-        ‖expSemigroupCLM L (s - u) * (L' - L) * dysonTerm L L' u n‖ ≤
-          C * u ^ n := by
-      intro u hu
-      have hu_t : u ∈ Set.Icc 0 t := ⟨hu.1, le_trans hu.2 hst⟩
-      have hsu_t : s - u ∈ Set.Icc 0 t :=
-        ⟨sub_nonneg.mpr hu.2, le_trans (sub_le_self s hu.1) hst⟩
-      calc ‖expSemigroupCLM L (s - u) * (L' - L) * dysonTerm L L' u n‖
-          ≤ ‖expSemigroupCLM L (s - u)‖ * ‖L' - L‖ *
-              ‖dysonTerm L L' u n‖ := by
-            calc _ ≤ ‖expSemigroupCLM L (s - u) * (L' - L)‖ *
-                      ‖dysonTerm L L' u n‖ := norm_mul_le _ _
-              _ ≤ _ := mul_le_mul_of_nonneg_right
-                    (norm_mul_le _ _) (norm_nonneg _)
-        _ ≤ M * ‖L' - L‖ *
-              (M * ((u * ‖L' - L‖ * M) ^ n / ↑(n.factorial))) := by
-            apply mul_le_mul
-            · exact mul_le_mul_of_nonneg_right
-                (norm_expSemigroup_le_biSup L ht hsu_t) (norm_nonneg _)
-            · exact ih hu_t
-            · exact norm_nonneg _
-            · exact mul_nonneg hM_nn (norm_nonneg _)
-        _ = C * u ^ n := by simp only [hC_def, mul_pow]; ring
-    -- Convert set integral to interval integral
-    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hs0]
-    -- Integrability of the bound function
-    have hCu_int : IntervalIntegrable (fun u => C * u ^ n) volume 0 s :=
-      (continuous_const.mul (continuous_pow n)).intervalIntegrable 0 s
-    -- Bound norm of interval integral, then compute
-    calc ‖∫ u in (0 : ℝ)..s, expSemigroupCLM L (s - u) * (L' - L) *
-            dysonTerm L L' u n‖
-        ≤ ∫ u in (0 : ℝ)..s, C * u ^ n :=
-          intervalIntegral.norm_integral_le_of_norm_le hs0
-            (ae_of_all _ fun u hu =>
-              hpw u (Set.Ioc_subset_Icc_self hu)) hCu_int
-      _ = C * (s ^ (n + 1) / ((n : ℝ) + 1)) := by
-          rw [intervalIntegral.integral_const_mul, integral_pow,
-              zero_pow (Nat.succ_ne_zero n), sub_zero]
-      _ = M * ((s * ‖L' - L‖ * M) ^ (n + 1) /
-            ↑((n + 1).factorial)) := by
-          rw [hC_def, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
-          have : (↑(n.factorial) : ℝ) ≠ 0 :=
-            Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-          have : (↑n : ℝ) + 1 ≠ 0 := by positivity
-          field_simp
-          ring
-
-/-- Factorial norm bound specialised to `s = t`. -/
-theorem norm_dysonTerm_le_at (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
-    ‖dysonTerm L L' t n‖ ≤
-      (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖) *
-      ((t * ‖L' - L‖ * (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖)) ^ n /
-        ↑(n.factorial)) :=
-  norm_dysonTerm_le L L' ht n (Set.right_mem_Icc.mpr ht)
+    exact norm_setIntegral_mul_mul_le_of_factorial_bound (expSemigroupCLM L)
+      (dysonTerm L L' · n) (L' - L) hs.1 n
+      (fun u hu ↦ norm_expSemigroup_le_biSup L ht ⟨hu.1, hu.2.trans hs.2⟩)
+      fun u hu ↦ ih ⟨hu.1, hu.2.trans hs.2⟩
 
 /-- The Dyson–Phillips series `∑ₙ T'ⁿ(t)` converges in operator norm. -/
 theorem summable_dysonTerm (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) :
     Summable (fun n => dysonTerm L L' t n) :=
-  summable_dysonTerm_of_factorial_bound L L'
-    (fun n => norm_dysonTerm_le_at L L' ht n)
+  .of_norm_bounded ((Real.summable_pow_div_factorial _).mul_left _)
+    fun n ↦ norm_dysonTerm_le L L' ht n (Set.right_mem_Icc.2 ht)
 
 /-! ## Continuity of Dyson iterates -/
 
@@ -440,41 +273,12 @@ theorem dysonTerm_continuous (L L' : MatrixCLM (Fin D)) (n : ℕ) :
 
 /-! ## Integrability of Dyson integrands -/
 
-/-- The integrand `s ↦ T_{t−s} Δ T'ⁿ(s)` is integrable on `[0, t]`. -/
-  private lemma integrableOn_dyson_integrand (L L' : MatrixCLM (Fin D)) (n : ℕ) {t : ℝ}
-    (_ : 0 ≤ t) :
-    IntegrableOn
-      (fun s => expSemigroupCLM L (t - s) * (L' - L) * dysonTerm L L' s n)
-      (Set.Icc 0 t) := by
-  have hcont :
-      Continuous (fun s => expSemigroupCLM L (t - s) * (L' - L) *
-        dysonTerm L L' s n) := by
-    apply Continuous.mul
-    · apply Continuous.mul
-      · exact ((expSemigroupCLM_continuous L).comp
-          (continuous_const.sub continuous_id))
-      · exact continuous_const
-    · exact dysonTerm_continuous L L' n
-  exact hcont.continuousOn.integrableOn_Icc
-
-/-- The integrand for the remainder is integrable on `[0, t]`. -/
-private lemma integrableOn_remainder_integrand (L L' : MatrixCLM (Fin D)) (N : ℕ)
-    {t : ℝ} (_ : 0 ≤ t) :
-    IntegrableOn
-      (fun s => expSemigroupCLM L (t - s) * (L' - L) *
-        (expSemigroupCLM L' s - ∑ n ∈ Finset.range N, dysonTerm L L' s n))
-      (Set.Icc 0 t) := by
-  have hcont :
-      Continuous (fun s => expSemigroupCLM L (t - s) * (L' - L) *
-        (expSemigroupCLM L' s - ∑ n ∈ Finset.range N, dysonTerm L L' s n)) := by
-    apply Continuous.mul
-    · apply Continuous.mul
-      · exact ((expSemigroupCLM_continuous L).comp
-          (continuous_const.sub continuous_id))
-      · exact continuous_const
-    · exact (expSemigroupCLM_continuous L').sub
-        (continuous_finsetSum _ fun n _ => dysonTerm_continuous L L' n)
-  exact hcont.continuousOn.integrableOn_Icc
+/-- The integrand `s ↦ T_{t−s} Δ f(s)` is integrable on `[0, t]` for continuous `f`. -/
+private lemma integrableOn_dyson_integrand (L Δ : MatrixCLM (Fin D)) {f : ℝ → MatrixCLM (Fin D)}
+    (hf : Continuous f) (t : ℝ) :
+    IntegrableOn (fun s ↦ expSemigroupCLM L (t - s) * Δ * f s) (Set.Icc 0 t) :=
+  ((((expSemigroupCLM_continuous L).comp (continuous_const.sub continuous_id)).mul
+    continuous_const).mul hf).continuousOn.integrableOn_Icc
 
 /-! ## Dyson series identity (Wolf Equation 7.13) -/
 
@@ -485,44 +289,16 @@ private theorem dysonRemainder_integral_eq (L L' : MatrixCLM (Fin D))
     expSemigroupCLM L' t - ∑ n ∈ Finset.range (N + 1), dysonTerm L L' t n =
       ∫ s in Set.Icc 0 t, expSemigroupCLM L (t - s) * (L' - L) *
         (expSemigroupCLM L' s - ∑ n ∈ Finset.range N, dysonTerm L L' s n) := by
-  induction N with
-  | zero =>
-    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add,
-      dysonTerm_zero, sub_zero]
-    exact duhamel_formula L L' t ht
-  | succ N ihN =>
-    -- Expand the partial sum: range(N+2) = range(N+1) ∪ {N+1}
-    rw [Finset.sum_range_succ]
-    -- T'_t - (∑_{n<N+1} + T'^{N+1}) = (T'_t - ∑_{n<N+1}) - T'^{N+1}
-    have hkey : expSemigroupCLM L' t -
-        (∑ n ∈ Finset.range (N + 1), dysonTerm L L' t n + dysonTerm L L' t (N + 1)) =
-        (expSemigroupCLM L' t - ∑ n ∈ Finset.range (N + 1), dysonTerm L L' t n) -
-        dysonTerm L L' t (N + 1) := by abel
-    rw [hkey, ihN]
-    -- RHS of IH is ∫ T Δ R_N, and T'^{N+1} = ∫ T Δ T'ᴺ
-    rw [dysonTerm_succ]
-    -- Need: ∫ T Δ R_N - ∫ T Δ T'ᴺ = ∫ T Δ (R_N - T'ᴺ)
-    -- where R_N(s) = T'_s - ∑_{n<N} T'ⁿ(s)
-    -- and R_{N+1}(s) = T'_s - ∑_{n<N+1} T'ⁿ(s) = R_N(s) - T'ᴺ(s)
-    calc
-      (∫ s in Set.Icc 0 t,
-          expSemigroupCLM L (t - s) * (L' - L) *
-            (expSemigroupCLM L' s - ∑ n ∈ Finset.range N, dysonTerm L L' s n)) -
-          ∫ s in Set.Icc 0 t,
-            expSemigroupCLM L (t - s) * (L' - L) * dysonTerm L L' s N
-          = ∫ s in Set.Icc 0 t,
-              expSemigroupCLM L (t - s) * (L' - L) *
-                (expSemigroupCLM L' s - ∑ n ∈ Finset.range N, dysonTerm L L' s n) -
-              expSemigroupCLM L (t - s) * (L' - L) * dysonTerm L L' s N := by
-              exact (MeasureTheory.integral_sub
-                (integrableOn_remainder_integrand L L' N ht)
-                (integrableOn_dyson_integrand L L' N ht)).symm
-      _ = ∫ s in Set.Icc 0 t,
-            expSemigroupCLM L (t - s) * (L' - L) *
-              (expSemigroupCLM L' s - ∑ n ∈ Finset.range (N + 1),
-                dysonTerm L L' s n) := by
-          congr 1; ext s
-          simp only [Finset.sum_range_succ, mul_sub, mul_add, sub_sub]
+  rw [Finset.sum_range_succ', dysonTerm_zero, add_comm, ← sub_sub, duhamel_formula L L' t ht]
+  have hint (n : ℕ) := integrableOn_dyson_integrand L (L' - L) (dysonTerm_continuous L L' n) t
+  have hsub := integral_sub
+    (integrableOn_dyson_integrand L (L' - L) (expSemigroupCLM_continuous L') t)
+    (integrable_finsetSum (Finset.range N) fun n _ ↦ hint n)
+  rw [integral_finsetSum _ fun n _ ↦ hint n] at hsub
+  refine hsub.symm.trans (integral_congr_ae (ae_of_all _ fun s ↦ ?_))
+  dsimp only
+  rw [mul_sub (expSemigroupCLM L (t - s) * (L' - L)), Finset.mul_sum]
+  rfl
 
 /-- **Factorial norm bound on the Dyson series remainder.**
 For `s ∈ [0,t]`, `M = sup_{u ∈ [0,t]} ‖T_u‖`, `M' = sup_{u ∈ [0,t]} ‖T'_u‖`:
@@ -539,120 +315,24 @@ theorem norm_dysonRemainder_le (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ 
       Nat.factorial_zero, Nat.cast_one, div_one, mul_one]
     exact norm_expSemigroup_le_biSup L' ht hs
   | succ N ihN =>
-    have hrep := dysonRemainder_integral_eq L L' hs.1 N
-    rw [hrep]
-    set M := ⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖
-    set M' := ⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L' u‖
-    have hs0 : (0 : ℝ) ≤ s := hs.1
-    have hst : s ≤ t := hs.2
-    have hM_nn : 0 ≤ M :=
-      le_trans (norm_nonneg _)
-        (norm_expSemigroup_le_biSup L ht (Set.left_mem_Icc.mpr ht))
-    -- Pointwise bound on the integrand
-    set C : ℝ := M * ‖L' - L‖ * M' * (‖L' - L‖ * M) ^ N / ↑(N.factorial) with hC_def
-    have hpw : ∀ u ∈ Set.Icc 0 s,
-        ‖expSemigroupCLM L (s - u) * (L' - L) *
-          (expSemigroupCLM L' u - ∑ n ∈ Finset.range N, dysonTerm L L' u n)‖ ≤
-          C * u ^ N := by
-      intro u hu
-      have hu_t : u ∈ Set.Icc 0 t := ⟨hu.1, le_trans hu.2 hst⟩
-      have hsu_t : s - u ∈ Set.Icc 0 t :=
-        ⟨sub_nonneg.mpr hu.2, le_trans (sub_le_self s hu.1) hst⟩
-      calc ‖expSemigroupCLM L (s - u) * (L' - L) *
-              (expSemigroupCLM L' u - ∑ n ∈ Finset.range N, dysonTerm L L' u n)‖
-          ≤ ‖expSemigroupCLM L (s - u)‖ * ‖L' - L‖ *
-              ‖expSemigroupCLM L' u - ∑ n ∈ Finset.range N, dysonTerm L L' u n‖ := by
-            calc _ ≤ ‖expSemigroupCLM L (s - u) * (L' - L)‖ * ‖_‖ := norm_mul_le _ _
-              _ ≤ _ := mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
-        _ ≤ M * ‖L' - L‖ *
-              (M' * ((u * ‖L' - L‖ * M) ^ N / ↑(N.factorial))) := by
-            apply mul_le_mul
-            · exact mul_le_mul_of_nonneg_right
-                (norm_expSemigroup_le_biSup L ht hsu_t) (norm_nonneg _)
-            · exact ihN hu_t
-            · exact norm_nonneg _
-            · exact mul_nonneg hM_nn (norm_nonneg _)
-        _ = C * u ^ N := by simp only [hC_def, mul_pow]; ring
-    -- Convert set integral to interval integral
-    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hs0]
-    -- Integrability of the bound function
-    have hCu_int : IntervalIntegrable (fun u => C * u ^ N) volume 0 s :=
-      (continuous_const.mul (continuous_pow N)).intervalIntegrable 0 s
-    -- Bound the norm of the integral
-    calc ‖∫ u in (0 : ℝ)..s, expSemigroupCLM L (s - u) * (L' - L) *
-            (expSemigroupCLM L' u - ∑ n ∈ Finset.range N, dysonTerm L L' u n)‖
-        ≤ ∫ u in (0 : ℝ)..s, C * u ^ N :=
-          intervalIntegral.norm_integral_le_of_norm_le hs0
-            (ae_of_all _ fun u hu =>
-              hpw u (Set.Ioc_subset_Icc_self hu)) hCu_int
-      _ = C * (s ^ (N + 1) / ((N : ℝ) + 1)) := by
-          rw [intervalIntegral.integral_const_mul, integral_pow,
-              zero_pow (Nat.succ_ne_zero N), sub_zero]
-      _ = M' * ((s * ‖L' - L‖ * M) ^ (N + 1) / ↑((N + 1).factorial)) := by
-          rw [hC_def, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
-          have : (↑(N.factorial) : ℝ) ≠ 0 :=
-            Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero N)
-          have : (↑N : ℝ) + 1 ≠ 0 := by positivity
-          field_simp
-          ring
+    rw [dysonRemainder_integral_eq L L' hs.1 N]
+    exact norm_setIntegral_mul_mul_le_of_factorial_bound (expSemigroupCLM L)
+      (fun u ↦ expSemigroupCLM L' u - ∑ n ∈ Finset.range N, dysonTerm L L' u n) (L' - L) hs.1 N
+      (fun u hu ↦ norm_expSemigroup_le_biSup L ht ⟨hu.1, hu.2.trans hs.2⟩)
+      fun u hu ↦ ihN ⟨hu.1, hu.2.trans hs.2⟩
 
 /-- **Dyson series identity** (Wolf Equation 7.13):
 the Dyson–Phillips series `∑ₙ T'⁽ⁿ⁾(t)` equals the perturbed semigroup `T'_t`.
 This completes the Dyson–Phillips expansion for matrix semigroups. -/
 theorem dyson_series_eq (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) :
     HasSum (fun n => dysonTerm L L' t n) (expSemigroupCLM L' t) := by
-  let hSeminormed : SeminormedAddCommGroup (MatrixCLM (Fin D)) :=
-    ContinuousLinearMap.toNormedAddCommGroup.toSeminormedAddCommGroup
-  change @HasSum (MatrixCLM (Fin D)) ℕ hSeminormed.toAddCommMonoid
-    PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-    (fun n => dysonTerm L L' t n) (expSemigroupCLM L' t)
-    (SummationFilter.unconditional ℕ)
-  -- The partial sums converge to the tsum (by summability).
-  -- We show they also converge to T'_t, then use uniqueness of limits.
-  -- Summable norms (for hasSum_iff_tendsto_nat)
-  have hSn : Summable (fun n => ‖dysonTerm L L' t n‖) :=
-    .of_nonneg_of_le (fun n => norm_nonneg _)
-      (fun n => norm_dysonTerm_le_at L L' ht n)
-      ((Real.summable_pow_div_factorial
-        (t * ‖L' - L‖ * (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖))).mul_left
-        (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖))
-  rw [@hasSum_iff_tendsto_nat_of_summable_norm (MatrixCLM (Fin D))
-    hSeminormed (f := fun n => dysonTerm L L' t n)
-    (a := expSemigroupCLM L' t) hSn]
-  -- Show partial sums converge to T'_t:
-  -- ‖T'_t - ∑_{n<N} T'ⁿ(t)‖ ≤ M' · (t·‖Δ‖·M)^N / N! → 0
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  set c := t * ‖L' - L‖ * (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖)
-  set M' := ⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L' u‖
-  -- c^N / N! → 0
-  have h_tend : Filter.Tendsto (fun N => M' * (c ^ N / ↑(N.factorial)))
-      Filter.atTop (nhds 0) := by
-    rw [show (0 : ℝ) = M' * 0 from (mul_zero _).symm]
-    exact Filter.Tendsto.mul tendsto_const_nhds
-      (FloorSemiring.tendsto_pow_div_factorial_atTop c)
-  rw [Metric.tendsto_atTop] at h_tend
-  obtain ⟨N₀, hN₀⟩ := h_tend ε hε
-  refine ⟨N₀, fun N hN => ?_⟩
-  rw [dist_comm, dist_eq_norm]
-  calc ‖expSemigroupCLM L' t - ∑ n ∈ Finset.range N, dysonTerm L L' t n‖
-      ≤ M' * (c ^ N / ↑(N.factorial)) :=
-        norm_dysonRemainder_le L L' ht N (Set.right_mem_Icc.mpr ht)
-    _ = |M' * (c ^ N / ↑(N.factorial)) - 0| := by
-        rw [sub_zero, abs_of_nonneg]
-        have hc_nn : 0 ≤ c := mul_nonneg (mul_nonneg ht (norm_nonneg _))
-          (le_trans (norm_nonneg _)
-            (norm_expSemigroup_le_biSup L ht (Set.left_mem_Icc.mpr ht)))
-        exact mul_nonneg
-          (le_trans (norm_nonneg _)
-            (norm_expSemigroup_le_biSup L' ht (Set.left_mem_Icc.mpr ht)))
-          (div_nonneg (pow_nonneg hc_nn _) (Nat.cast_nonneg' _))
-    _ = dist (M' * (c ^ N / ↑(N.factorial))) 0 := (Real.dist_eq _ _).symm
-    _ < ε := hN₀ N hN
-
-/-- The tsum of the Dyson–Phillips series equals the perturbed semigroup. -/
-theorem tsum_dysonTerm_eq (L L' : MatrixCLM (Fin D)) {t : ℝ} (ht : 0 ≤ t) :
-    ∑' n, dysonTerm L L' t n = expSemigroupCLM L' t :=
-  (dyson_series_eq L L' ht).tsum_eq
+  have hlim := (FloorSemiring.tendsto_pow_div_factorial_atTop
+    (t * ‖L' - L‖ * (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L u‖))).const_mul
+      (⨆ u ∈ Set.Icc 0 t, ‖expSemigroupCLM L' u‖)
+  rw [mul_zero] at hlim
+  refine (summable_dysonTerm L L' ht).hasSum_iff_tendsto_nat.2
+    (tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _) (fun N ↦ ?_) hlim))
+  rw [norm_sub_rev]
+  exact norm_dysonRemainder_le L L' ht N (Set.right_mem_Icc.2 ht)
 
 end -- noncomputable section

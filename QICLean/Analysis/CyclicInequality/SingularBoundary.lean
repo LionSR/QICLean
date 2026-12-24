@@ -12,7 +12,6 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
-public import Lean.Elab.Tactic.Omega
 
 /-!
 # Yamagami's singular-boundary estimate
@@ -489,16 +488,6 @@ theorem functional_le_of_strictlyPositive
         (summand_nonneg_and_le m s (y n) hs (hypos n) i).1
     exact hsubset.trans (hpositive (y n) (hypos n))
   exact le_of_tendsto' hregularTend hregular_le
-
-/-- The direct `0 / 0 = 0` nonnegative cyclic inequality, conditional only
-on the corresponding strictly positive inequality. -/
-theorem functional_le_card_ratio_of_strictlyPositive
-    (m : ℕ) (s : ℝ) (x : ZMod N → ℝ) (hs : (m : ℝ) < s)
-    (hx : ∀ i, 0 ≤ x i)
-    (hpositive : ∀ y : ZMod N → ℝ, (∀ i, 0 < y i) →
-      functional N m s y ≤ (N : ℝ) / s) :
-    functional N m s x ≤ (N : ℝ) / s :=
-  functional_le_of_strictlyPositive m s ((N : ℝ) / s) x hs hx hpositive
 
 end OneStepCyclicFunction
 

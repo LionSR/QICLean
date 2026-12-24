@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.WeylMonotonicity
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Closeness of actual spectral subspaces above their own ground energies

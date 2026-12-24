@@ -6,7 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Peripheral.Asymptotic.AsymptoticStateConvergence
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The converse comparison for convergence towards asymptotic states
@@ -42,7 +48,7 @@ local source `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1319--1
 
 @[expose] public section
 
-open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder
+open scoped Matrix Matrix.Norms.Frobenius ComplexOrder ComplexStarModule MatrixOrder
 
 noncomputable section
 
@@ -119,45 +125,19 @@ Source: Wolf, proof of Equation (8.117); local source
 theorem exists_four_posSemidef_frobenius_norm_le (X : Mat) :
     ∃ P : Fin 4 → Mat, (∀ j, (P j).PosSemidef ∧ ‖P j‖ ≤ ‖X‖) ∧
       X = P 0 - P 1 + Complex.I • P 2 - Complex.I • P 3 := by
-  let H : Mat := (1 / 2 : ℂ) • (X + Xᴴ)
-  let K : Mat := (1 / (2 * Complex.I)) • (X - Xᴴ)
-  have hHerm : H.IsHermitian := by
-    simp only [IsHermitian, H, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose]
-    rw [add_comm]
-    congr 1
-    simp
-  have hKerm : K.IsHermitian := by
-    simp only [IsHermitian, K, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
-    have hstar : star (1 / (2 * Complex.I)) = -(1 / (2 * Complex.I)) := by
-      simp
-    rw [hstar, neg_smul, ← smul_neg, neg_sub]
-  have hnormH : ‖H‖ ≤ ‖X‖ := by
-    calc
-      ‖H‖ ≤ ‖(1 / 2 : ℂ)‖ * ‖X + Xᴴ‖ := norm_smul_le _ _
-      _ ≤ ‖(1 / 2 : ℂ)‖ * (‖X‖ + ‖Xᴴ‖) := by gcongr; exact norm_add_le _ _
-      _ = ‖X‖ := by rw [frobenius_norm_conjTranspose]; norm_num; ring
-  have hnormK : ‖K‖ ≤ ‖X‖ := by
-    calc
-      ‖K‖ ≤ ‖(1 / (2 * Complex.I))‖ * ‖X - Xᴴ‖ := norm_smul_le _ _
-      _ ≤ ‖(1 / (2 * Complex.I))‖ * (‖X‖ + ‖Xᴴ‖) := by gcongr; exact norm_sub_le _ _
-      _ = ‖X‖ := by rw [frobenius_norm_conjTranspose]; norm_num; ring
-  obtain ⟨P0, P1, hP0, hP1, hn0, hn1, hH⟩ := hHerm.exists_posSemidef_sub
-  obtain ⟨P2, P3, hP2, hP3, hn2, hn3, hK⟩ := hKerm.exists_posSemidef_sub
+  have : NormedStarGroup Mat := frobenius_normedStarGroup
+  obtain ⟨P0, P1, hP0, hP1, hn0, hn1, hH⟩ :=
+    (show (ℜ X : Mat).IsHermitian from (ℜ X).property).exists_posSemidef_sub
+  obtain ⟨P2, P3, hP2, hP3, hn2, hn3, hK⟩ :=
+    (show (ℑ X : Mat).IsHermitian from (ℑ X).property).exists_posSemidef_sub
   refine ⟨![P0, P1, P2, P3], fun j ↦ ?_, ?_⟩
   · fin_cases j
-    · exact ⟨hP0, hn0.trans hnormH⟩
-    · exact ⟨hP1, hn1.trans hnormH⟩
-    · exact ⟨hP2, hn2.trans hnormK⟩
-    · exact ⟨hP3, hn3.trans hnormK⟩
-  · have hX : X = H + Complex.I • K := by
-      simp only [H, K, smul_smul]
-      rw [show Complex.I * (1 / (2 * Complex.I)) = (1 / 2 : ℂ) by field_simp, ← smul_add]
-      rw [show X + Xᴴ + (X - Xᴴ) = (2 : ℂ) • X by rw [two_smul]; abel, smul_smul]
-      norm_num
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-    rw [hX, hH, hK, smul_sub]
-    abel
+    · exact ⟨hP0, hn0.trans (realPart.norm_le X)⟩
+    · exact ⟨hP1, hn1.trans (realPart.norm_le X)⟩
+    · exact ⟨hP2, hn2.trans (imaginaryPart.norm_le X)⟩
+    · exact ⟨hP3, hn3.trans (imaginaryPart.norm_le X)⟩
+  · change X = P0 - P1 + Complex.I • P2 - Complex.I • P3
+    conv_lhs => rw [← realPart_add_I_smul_imaginaryPart X, hH, hK, smul_sub, ← add_sub_assoc]
 
 /-- **Wolf Equation (8.117).** If a superoperator `S` satisfies `‖S P‖₁ ≤ c` for every positive
 semidefinite `P` with `‖P‖₂ ≤ 1`, then its Hilbert--Schmidt `2 → 2` norm is at most `4 c`.

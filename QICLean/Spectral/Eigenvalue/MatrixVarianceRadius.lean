@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Right matrix variance and best scalar approximation
@@ -114,7 +115,7 @@ theorem exists_pureState_rightEnergy_eq_sq_l2_opNorm [Nonempty (Fin d)] (A : Mat
     simpa [v, Complex.coe_smul] using hA.isHermitian.mulVec_eigenvectorBasis i
   change (fun j => star (v j)) ⬝ᵥ v = 1 at hv
   refine ⟨v, hv,
-    ⟨Matrix.posSemidef_vecMulVec_self_star v, by rw [trace_pureStateProj, dotProduct_comm, hv]⟩,
+    pureStateProj_mem_densityMatrices hv,
     ?_⟩
   rw [rightEnergy, pureStateProj, mul_vecMulVec, trace_vecMulVec, he, dotProduct_comm,
     dotProduct_smul, hv, smul_eq_mul, mul_one, Complex.ofReal_re, hi,

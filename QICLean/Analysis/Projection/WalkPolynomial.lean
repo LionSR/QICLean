@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 

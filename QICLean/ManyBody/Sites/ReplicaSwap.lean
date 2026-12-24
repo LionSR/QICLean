@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Relabel
-public import QICLean.ManyBody.Sites.SumSites
 public import QICLean.ManyBody.Sites.PairSwap
+import QICLean.ManyBody.Sites.SumSites
 
 /-!
 # Two replicas, and the exchange of two copies on the sites `V ⊕ V`

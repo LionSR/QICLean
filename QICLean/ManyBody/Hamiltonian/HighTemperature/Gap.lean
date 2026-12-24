@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.GraphGrowth
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.Truncation
 public import QICLean.ManyBody.Hamiltonian.KernelDimensionGap
 public import QICLean.ManyBody.Hamiltonian.SquareGap

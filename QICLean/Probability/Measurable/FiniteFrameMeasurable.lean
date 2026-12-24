@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-public import Mathlib.MeasureTheory.Function.SpecialFunctions.RCLike
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+import Mathlib.MeasureTheory.Function.SpecialFunctions.RCLike
 
 /-!
 # Borel orthonormal frames from finite generating families

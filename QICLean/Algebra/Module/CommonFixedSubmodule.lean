@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.FixedSubmodule
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.RingTheory.Finiteness.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.RingTheory.SimpleModule.Basic
 
 /-!
 # Common fixed submodule

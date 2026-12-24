@@ -9,7 +9,6 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Dimension.Finite
-public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.StdBasis
@@ -20,9 +19,12 @@ public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.LinearAlgebra.Span.Basic
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Algebra.NonUnitalHom
+public import Mathlib.LinearAlgebra.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Trace pairing tools for finite matrix algebras
@@ -269,7 +271,7 @@ theorem exists_identity_traceless_basis {d : ℕ} [NeZero d] :
     simpa [b', tr, traceLinearMap_apply] using h
 
 /-- Projection of a finite matrix onto the traceless hyperplane along the identity. -/
-noncomputable def tracelessPart {d : ℕ} [NeZero d]
+noncomputable def tracelessPart {d : ℕ}
     (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   X - ((d : ℂ)⁻¹ * trace X) • 1
 

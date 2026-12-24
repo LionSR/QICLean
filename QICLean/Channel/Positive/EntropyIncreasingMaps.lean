@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Convex.Jensen
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Analysis.Majorization.DensityMatrixMajorization
 public import QICLean.Channel.Basic
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy increasing positive maps and doubly stochastic majorization
@@ -246,89 +246,6 @@ theorem IsPositiveMap.unital_iff_trace_strictConcave_increasing
       have hscale := congrArg (fun X : Matrix n n ℂ ↦ (Fintype.card n : ℝ) • X) hmax
       simpa [A, LinearMap.map_smul_of_tower, smul_smul, ne_of_gt hN] using hscale
 
-private lemma isTracePreserving_of_density_trace_eq {d : ℕ}
-    {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (hden : ∀ (ρ : Matrix (Fin d) (Fin d) ℂ), ρ.PosSemidef → ρ.trace = 1 → (T ρ).trace = 1) :
-    IsTracePreservingMap T := by
-  have hpsd : ∀ P : Matrix (Fin d) (Fin d) ℂ, P.PosSemidef → (T P).trace = P.trace := by
-    intro P hP
-    by_cases hP0 : P = 0
-    · simp [hP0]
-    · have htr_pos : 0 < P.trace.re := by
-        have htr_re : P.trace.re = ∑ i, hP.isHermitian.eigenvalues i := by
-          have h1 := congrArg Complex.re hP.isHermitian.trace_eq_sum_eigenvalues
-          simpa using h1
-        have hnn : 0 ≤ P.trace.re := by
-          rw [htr_re]; exact Finset.sum_nonneg fun i _ ↦ hP.eigenvalues_nonneg i
-        refine lt_of_le_of_ne hnn fun heq ↦ hP0 ?_
-        have hall : ∀ i, hP.isHermitian.eigenvalues i = 0 := fun i ↦
-          (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hP.eigenvalues_nonneg j).mp
-            (htr_re ▸ heq.symm) i (Finset.mem_univ i)
-        have hspec := hP.isHermitian.spectral_form
-        have hd0 : diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ)) = 0 := by
-          ext i j; by_cases hij : i = j <;> simp [hij, hall]
-        simpa [hd0] using hspec
-      have htr_eq : P.trace = (P.trace.re : ℂ) := by
-        have h1 := hP.isHermitian.trace_eq_sum_eigenvalues
-        have h2 := congrArg Complex.re h1
-        simp only [Complex.re_sum, RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_re] at h2
-        rw [h2, Complex.ofReal_sum]
-        simpa [RCLike.ofReal_eq_complex_ofReal] using h1
-      let c : ℝ := P.trace.re
-      let ρ : Matrix (Fin d) (Fin d) ℂ := c⁻¹ • P
-      have hρ : ρ.PosSemidef := hP.smul (inv_nonneg.mpr htr_pos.le)
-      have hρ1 : ρ.trace = 1 := by
-        rw [Matrix.trace_smul, Complex.real_smul, htr_eq, ← Complex.ofReal_mul,
-          inv_mul_cancel₀ htr_pos.ne', Complex.ofReal_one]
-      have hTρ := hden ρ hρ hρ1
-      have hsc : T P = (c : ℂ) • T ρ := by
-        have hPeq : P = (c : ℂ) • ρ := by
-          simp only [ρ]
-          rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul, RCLike.ofReal_eq_complex_ofReal,
-            ← Complex.ofReal_mul, mul_inv_cancel₀ htr_pos.ne', Complex.ofReal_one, one_smul]
-        conv_lhs => rw [hPeq]
-        exact map_smul T (c : ℂ) ρ
-      rw [hsc, Matrix.trace_smul, hTρ, smul_eq_mul, mul_one, htr_eq]
-  have hherm : ∀ H : Matrix (Fin d) (Fin d) ℂ, H.IsHermitian → (T H).trace = H.trace := by
-    intro H hH
-    let Hp : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max x 0) H
-    let Hm : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max (-x) 0) H
-    have hHp : Hp.PosSemidef := nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right x 0)
-    have hHm : Hm.PosSemidef := nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right (-x) 0)
-    have hHsplit : H = Hp - Hm := by
-      have h1 : Hp - Hm = cfc (fun x : ℝ ↦ max x 0 - max (-x) 0) H :=
-        (cfc_sub (fun x : ℝ ↦ max x 0) (fun x : ℝ ↦ max (-x) 0) H
-          (H.finite_real_spectrum.continuousOn _) (H.finite_real_spectrum.continuousOn _)).symm
-      have h2 : cfc (fun x : ℝ ↦ max x 0 - max (-x) 0) H = cfc (fun x : ℝ ↦ x) H := by
-        refine cfc_congr fun x _ ↦ ?_
-        by_cases hx : 0 ≤ x
-        · rw [max_eq_left hx, max_eq_right (by linarith), sub_zero]
-        · rw [max_eq_right (by linarith), max_eq_left (by linarith), zero_sub, neg_neg]
-      rw [h1, h2, show (fun x : ℝ ↦ x) = id from rfl, _root_.cfc_id ℝ H hH.isSelfAdjoint]
-    rw [hHsplit, map_sub, Matrix.trace_sub, Matrix.trace_sub, hpsd Hp hHp, hpsd Hm hHm]
-  intro X
-  let H₁ : Matrix (Fin d) (Fin d) ℂ := ((1 / 2 : ℂ)) • (X + Xᴴ)
-  let H₂ : Matrix (Fin d) (Fin d) ℂ := (-(Complex.I / 2)) • (X - Xᴴ)
-  have hH₁ : H₁.IsHermitian := by
-    rw [IsHermitian, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose]
-    simp only [H₁, RCLike.star_def, map_div₀, map_one, map_ofNat, add_comm]
-  have hH₂ : H₂.IsHermitian := by
-    rw [IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
-    ext i j
-    simp only [H₂, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, RCLike.star_def, map_neg,
-      map_div₀, Complex.conj_I, map_ofNat]
-    ring
-  have hX : X = H₁ + Complex.I • H₂ := by
-    ext i j
-    simp only [H₁, H₂, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
-    linear_combination (X i j - Xᴴ i j) / 2 * Complex.I_sq
-  calc (T X).trace = (T (H₁ + Complex.I • H₂)).trace := by rw [← hX]
-    _ = (T H₁).trace + Complex.I • (T H₂).trace := by
-        rw [map_add, Matrix.trace_add, map_smul T Complex.I H₂, Matrix.trace_smul]
-    _ = H₁.trace + Complex.I • H₂.trace := by rw [hherm H₁ hH₁, hherm H₂ hH₂]
-    _ = (H₁ + Complex.I • H₂).trace := by rw [Matrix.trace_add, Matrix.trace_smul Complex.I H₂]
-    _ = X.trace := by rw [← hX]
-
 /-- **Wolf Theorem 8.8 (Majorization and doubly stochastic positive maps):** for a positive linear
 endomorphism `T : M_d(ℂ) → M_d(ℂ)`, the following are equivalent:
 1. `T` is trace preserving and unital;
@@ -360,11 +277,13 @@ theorem IsPositiveMap.tracePreserving_and_unital_tfae {d : ℕ}
   tfae_have 2 → 1 := by
     intro hmaj
     have htr : IsTracePreservingMap T := by
-      refine isTracePreserving_of_density_trace_eq fun ρ hρ hρ1 ↦ ?_
+      refine LinearMap.congr_fun (Matrix.linearMap_ext_of_density
+        (f := traceLinearMap (Fin d) ℂ ℂ ∘ₗ T) (g := traceLinearMap (Fin d) ℂ ℂ) ?_)
+      rintro ρ ⟨hρ, hρ1⟩
+      change (T ρ).trace = ρ.trace
       have hsum := (hmaj ρ hρ hρ1).2
-      have h1 := (hT ρ hρ).isHermitian.trace_eq_sum_eigenvalues
-      have h2 := hρ.isHermitian.trace_eq_sum_eigenvalues
-      rw [h1, ← hρ1, h2]
+      rw [(hT ρ hρ).isHermitian.trace_eq_sum_eigenvalues,
+        hρ.isHermitian.trace_eq_sum_eigenvalues]
       simp only [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_sum, hsum]
     have hsc : StrictConcaveOn ℝ Set.univ (fun x : ℝ ↦ -(x ^ 2)) := by
       refine ⟨convex_univ, fun x _ y _ hxy a b ha hb hab ↦ ?_⟩

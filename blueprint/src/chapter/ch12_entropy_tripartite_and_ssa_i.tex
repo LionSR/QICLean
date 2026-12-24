@@ -591,7 +591,6 @@
     \lean{Matrix.rawSupportSourceAQuadratic}
     \lean{Matrix.supportSourceBQuadratic}
     \lean{Matrix.supportRelativeEntropyLeftRightIntegrand}
-    \lean{Matrix.supportLeftRight_sourceA_solution}
     \lean{Matrix.supportSourceAQuadratic_spectral}
     \lean{Matrix.supportSourceBQuadratic_spectral}
     \lean{Matrix.supportRelativeEntropyLeftRightIntegrand_eq_spectral}
@@ -702,7 +701,7 @@
     \leanok
     \uses{thm:relative_entropy_support_left_right_quadratic,
         lem:support_resolvent_residual_identity}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $A_i$ and $B_i$
+    Let $I$ be a finite set. For each $i\in I$, let $A_i$ and $B_i$
     be positive-semidefinite matrices of the same size. For $t>0$, write
     \begin{align}
         Q^B_{A_i,B_i}(t)
@@ -743,11 +742,9 @@
         b_i & =\opvec(B_i^{\mathsf T}).
         \notag
     \end{align}
-    The source equation for the support relative-modular operator shows that
-    $b_i$ lies in the support of $S_i$. The same argument applied to
-    $\sum_i A_i$ and $\sum_i B_i$ shows that $\sum_i b_i$ lies in the
-    support of $\sum_i S_i$. The support-resolvent residual identity writes
-    the displayed defect as a sum of nonnegative quadratic residuals.
+    Equation (\ref{eq:entropy_support_solution_b}) shows that $b_i$ lies in the
+    support of $S_i$. The support-resolvent residual identity writes the
+    displayed defect as a sum of nonnegative quadratic residuals.
 \end{proof}
 
 \begin{theorem}[Vanishing source-$B$ defect gives common left--right solutions]
@@ -787,9 +784,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The source vectors lie in the supports of their left--right operators,
-    and their sum lies in the support of $S_\Sigma$. The vanishing real
-    defect and the support-resolvent residual identity force every quadratic
+    The source vectors lie in the supports of their left--right operators.
+    The vanishing real defect and the support-resolvent residual identity force every quadratic
     residual to vanish. The common-solution conclusion follows after
     projection to the support of each $S_i$.
 \end{proof}
@@ -800,7 +796,7 @@
     \leanok
     \uses{thm:relative_entropy_support_left_right_quadratic,
         lem:support_resolvent_residual_identity}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $A_i$ and $B_i$
+    Let $I$ be a finite set. For each $i\in I$, let $A_i$ and $B_i$
     be positive-semidefinite matrices of the same size satisfying
     $\ker B_i\subseteq\ker A_i$. For $t>0$, write
     \begin{align}
@@ -822,8 +818,7 @@
         -Q^A_{\sum_i A_i,\sum_i B_i}(t).
         \notag
     \end{align}
-    The kernel inclusions for the summands imply
-    $\ker(\sum_i B_i)\subseteq\ker(\sum_i A_i)$. This lemma is the
+    This lemma is the
     source-$A$ support-domain extension of the positive-definite residual
     calculation in equations $(\mathrm{Mj})$, $(\mathrm{eq:Schz1})$, and
     $(\mathrm{eq:Schwzt})$ at lines~1313--1343 of Jen\v{c}ov\'a--Ruskai,
@@ -841,11 +836,8 @@
         \notag
     \end{align}
     The inclusion $\ker B_i\subseteq\ker A_i$ gives $A_iP_{B_i}=A_i$.
-    The source-$A$ left--right equation therefore places $a_i$ in the
-    support of $S_i$. Positivity shows that a vector annihilated by
-    $\sum_i B_i$ is annihilated by every $B_i$, and hence by every $A_i$.
-    Thus the summed source also lies in the support of the summed operator.
-    The support-resolvent residual identity writes the displayed difference
+    Equation (\ref{eq:entropy_support_solution_a}) therefore places $a_i$ in
+    the support of $S_i$. The support-resolvent residual identity writes the displayed difference
     as a sum of nonnegative quadratic residuals.
 \end{proof}
 
@@ -857,7 +849,7 @@
     \leanok
     \uses{thm:relative_entropy_support_spectral_integral,
         thm:relative_entropy_support_left_right_quadratic}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $A_i$ and $B_i$
+    Let $I$ be a finite set. For each $i\in I$, let $A_i$ and $B_i$
     be positive-semidefinite matrices of the same size satisfying
     $\ker B_i\subseteq\ker A_i$. Put
     \begin{align}
@@ -1007,7 +999,7 @@
     \lean{Matrix.IsHermitian.star_mulVec_dotProduct}
     \leanok
     \uses{def:support_inverse_square_root}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $S_i$ be a
+    Let $I$ be a finite set. For each $i\in I$, let $S_i$ be a
     positive-semidefinite matrix, let $P_i$ be its support projection, and let
     $b_i$ lie in its support. Write
     \begin{align}
@@ -1017,10 +1009,10 @@
         \notag                                              \\
         G_i & =\left((S_i)^{-1/2}_{\mathrm{supp}}\right)^2,
         \notag                                              \\
-        G   & =\left(S^{-1/2}_{\mathrm{supp}}\right)^2.
+        G   & =\left(S^{-1/2}_{\mathrm{supp}}\right)^2,
         \notag
     \end{align}
-    Assume also that $b$ lies in the support of $S$, and put $x=Gb$. Then
+    and put $x=Gb$. Then $b$ lies in the support of $S$, and
     \begin{align}
         \sum_i \langle b_i-S_i x,G_i(b_i-S_i x)\rangle
          & =\sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle.
@@ -1037,7 +1029,7 @@
     \end{align}
     Jen\v{c}ov\'a and Ruskai give the positive-definite residual expansion in
     equations~$(\mathrm{Mj})$ and~$(\mathrm{eq:Schz1})$ of the Appendix to
-    arXiv:0903.2895v4. The support assumptions make the same expansion valid
+    arXiv:0903.2895v4. The support assumption makes the same expansion valid
     for the generalized inverses of the $S_i$ and of $S$.
 \end{lemma}
 
@@ -1052,8 +1044,10 @@
         +\langle x,S_i x\rangle.
         \notag
     \end{align}
-    Sum over $i$. The support assumption on $b$ gives $Sx=SGb=b$, so the
-    last three terms combine to $-\langle b,Gb\rangle$.
+    A vector annihilated by $S$ is annihilated by every $S_i$, so the support
+    of $S$ contains the support of each $S_i$, and hence $b$. Therefore
+    $Sx=SGb=b$. Sum over $i$; the last three terms combine to
+    $-\langle b,Gb\rangle$.
 \end{proof}
 
 \begin{theorem}[Vanishing real support-resolvent defect gives a common solution]

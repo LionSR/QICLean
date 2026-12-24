@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.BandMetric.SplitSkewBound
-public import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
-public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-public import QICLean.Analysis.Real.LogPowerAbsorption
+public import QICLean.ManyBody.Replica.RelativePin
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+import QICLean.Analysis.Real.LogPowerAbsorption
+import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
 
 /-!
 # Entropy and energy transport
@@ -16,7 +17,7 @@ public import QICLean.Analysis.Real.LogPowerAbsorption
 Area-law paper (*A two-dimensional area law from a global spectral gap*, September 24,
 2026), Proposition 7.4 (`prop:transport`), `06-transport.tex` lines 377--434, with the
 hypotheses of the source only: the relative coherent pin and the skew bound of the replica
-section enter through `relativePinBound` and `splitSkewBound`, cross-band commutation is
+section enter through `relativePinBoundAt` and `splitSkewBoundAt`, cross-band commutation is
 commutation on `𝒮_k`, and the integrated entropy estimate uses the integrability of the
 entropy gain in the interpolation parameter (`intervalIntegrable_entropyGain`).
 

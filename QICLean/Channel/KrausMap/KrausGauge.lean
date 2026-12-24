@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.KrausMap.KrausAction
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Gauge normalizations for finite Kraus families

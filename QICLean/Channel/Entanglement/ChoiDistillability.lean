@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Entanglement.BellOverlapBound
 public import QICLean.Channel.Entanglement.ChoiCertificate
-public import QICLean.Channel.Entanglement.TwoQubitDistillability
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+import QICLean.Channel.Entanglement.BellOverlapBound
+import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
 # Bell overlap and finite-copy bounds from a Choi certificate

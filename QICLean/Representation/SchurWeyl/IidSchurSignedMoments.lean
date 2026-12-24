@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Typical.IidSurprisal
-public import QICLean.Representation.Replica.PermutationCovariance
-public import QICLean.Representation.Permutation.SchurLabelMoments
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Typical.IidSurprisal
+import QICLean.Representation.Replica.PermutationCovariance
+import QICLean.Representation.Permutation.SchurLabelMoments
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Signed Schur moments from one-copy surprisal moments

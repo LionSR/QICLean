@@ -57,12 +57,8 @@ It is represented literally by the dependent function type
 $\forall k,\MN{d_k}$. The predicates
 \leanid{Matrix.IsOperatorSystemDirectSum} and
 \leanid{Matrix.IsCPOnOperatorSystemDirectSum} define operator systems and
-complete positivity at every matrix level block by block. When $r=1$, they
-agree verbatim with the single-summand predicates
-\leanid{Matrix.IsOperatorSystem} and
-\leanid{Matrix.IsCPOnOperatorSystem}.\footnote{Direct-sum definitions:
-\doclink{QICLean/Channel/OperatorSystem/ExtensionDirectSum}. Single-summand
-definitions: \doclink{QICLean/Channel/OperatorSystem/Basic}.}
+complete positivity at every matrix level block by block.\footnote{Definitions:
+\doclink{QICLean/Channel/OperatorSystem/Basic}.}
 
 For a full matrix codomain $\MN{p}$, the extension theorem produces
 \begin{align}
@@ -76,29 +72,16 @@ For a full matrix codomain $\MN{p}$, the extension theorem produces
 Complete positivity is expressed by the blockwise predicate
 \leanid{Matrix.IsCPMapDirectSum}.\footnote{Formal declaration:
 \leanid{Matrix.exists_cp_extension_of_operatorSystem_directSum} in
-\doclink{QICLean/Channel/OperatorSystem/ExtensionDirectSum}.}
+\doclink{QICLean/Channel/OperatorSystem/Extension}.}
 
-The proof transports the single-summand extension theorem along the
-block-diagonal embedding
-\begin{align}
-    \bigoplus_k M_{d_k}(\C)
-        &\lhook\joinrel\longrightarrow M_M(\C),
-    \label{eq:wolf_ch01_operator_system_extension_matrix_scope_block_diagonal_embedding}\\
-    M
-        &=\sum_k d_k.
-    \label{eq:wolf_ch01_operator_system_extension_matrix_scope_total_matrix_dimension}
-\end{align}
-The embedding is
-\leanid{Matrix.directSumEmbedFin}, constructed from
-\leanid{Matrix.directSumDiagonalEmbedding} and the canonical reindexing
-\leanid{finSigmaFinEquiv}. It is the same block-diagonal construction used for
-the block structure in Wolf's Theorem~6.14 \cite{Wolf2012Quantum}.
-Complete positivity at every tensor level descends through the embedding
-because a block-diagonal matrix is positive semidefinite exactly when each
-diagonal block is positive semidefinite.\footnote{Single-summand extension:
-\leanid{Matrix.exists_cp_extension_of_operatorSystem} in
-\doclink{QICLean/Channel/OperatorSystem/Extension}. Tensor-level descent:
-\leanid{Matrix.bipartiteSlice_directSumEmbedFinLevel}.}
+The proof is the source's Hahn--Banach argument on the whole direct sum. The
+functional $X\mapsto p\,\langle\Omega|(T\otimes\mathrm{id}_p)(X)|\Omega\rangle$
+is positive on $S\otimes\MN{p}$ and extends to a positive functional $\psi$ on
+$\mathcal A\otimes\MN{p}$ by Krein's extension
+theorem.\footnote{\leanid{Submodule.exists_nonneg_extension} in
+\doclink{QICLean/Analysis/Order/PositiveExtension}.} The map
+$\widetilde T(A)_{ab}=\psi(A\otimes|a\rangle\langle b|)$ is completely positive
+and agrees with $T$ on $S$.
 
 \section{The formalized codomain}
 
@@ -121,7 +104,7 @@ Complete positivity is stated after the canonical inclusion
 $\mathcal B\hookrightarrow\MN{p}$, because the direct-sum complete-positivity
 predicate uses a full matrix codomain.\footnote{Formal declaration:
 \leanid{Matrix.exists_cp_extension_of_operatorSystem_directSum_starSubalgebra}
-in \doclink{QICLean/Channel/OperatorSystem/ExtensionStarSubalgebra}.}
+in \doclink{QICLean/Channel/OperatorSystem/Extension}.}
 
 The construction supplies the final step left implicit in Wolf's proof
 \cite[lines~620--626]{Wolf2012Quantum}. First, the direct-sum theorem gives an
@@ -154,8 +137,6 @@ theorem does not quantify over an abstract finite-dimensional $C^\ast$-algebra
 type without a specified matrix representation and must not be cited as such
 an abstract theorem.
 
-This result closes the matrix-algebra scope gap tracked in
-\href{https://github.com/LionSR/TNLean/issues/5645}{TNLean issue \#5645}.
 Neither the domain nor the codomain is required to be a single full matrix
 algebra.
 

@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.MixedSquares
 public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.MixedSquares
+import QICLean.ManyBody.Sites.Template.Rows
 
 /-!
 # Selected dyadic squares of the template core

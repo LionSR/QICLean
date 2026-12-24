@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.LowEnergy.Basis.Iteration
-public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
+public import QICLean.Analysis.Real.PowerExponential
+import QICLean.ManyBody.Dynamics.GraphGrowth
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 
 /-!
 # Summing the low-energy commutators

@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 public import QICLean.Representation.Partition.ReplicaWeight
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
 public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Representation.TensorPower.SchurLabelCommutation
+public import QICLean.Representation.SchurWeyl.HookDimension
+public import QICLean.Representation.TensorPower.Action
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.TensorPower.SchurLabelCommutation
+import QICLean.Representation.SchurWeyl.BranchProbability
 
 /-!
 # The replica metrics

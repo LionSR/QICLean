@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.RepresentationTheory.Invariants
 public import QICLean.Representation.Character.Projector
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Group averaging, the operator `Δ`, and semi-regular representations

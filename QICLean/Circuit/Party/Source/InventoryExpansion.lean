@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Source.Combination
-public import QICLean.Circuit.Party.Syntax.Local
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Circuit.Party.Syntax.Word
+import QICLean.Circuit.Party.Source.Combination
+import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Source inventories: preparation and expansion
@@ -169,11 +171,6 @@ def systemEquivOfEqNil : (S : SourceInventory P) → S = [] → (X : P → Type)
     S.system X p ≃ X p
   | [], _, _, _ => Equiv.refl _
   | _ :: _, h, _, _ => (List.cons_ne_nil _ _ h).elim
-
-/-- On the empty inventory the identification of the prepared system is the identity. -/
-@[simp] theorem systemEquivOfEqNil_nil (h : ([] : SourceInventory P) = []) (X : P → Type)
-    (p : P) : systemEquivOfEqNil [] h X p = Equiv.refl (X p) :=
-  rfl
 
 /-- The finiteness of the bases of a prepared system. -/
 @[instance_reducible] def systemFintype : (S : SourceInventory P) → (X : P → Type) →

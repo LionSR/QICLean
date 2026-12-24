@@ -1192,6 +1192,34 @@ $D$. This section places a matrix between two such systems.
         \overline{\psi(\sigma'\tau)}$, and $CC^*$ has the rank of $C$.
 \end{proof}
 
+\begin{lemma}[The cut rank is multiplicative]
+    \label{lem:sites_cut_rank_tensor}
+    \lean{ManyBody.cutRank_tensor}
+    \leanok
+    \uses{def:sites_cut_matrix}
+    For two vectors $\psi$ and $\eta$ on the same sites, the cut rank of
+    $\psi\otimes\eta$ across $D$ is the product of the cut ranks of $\psi$ and $\eta$.
+\end{lemma}
+\begin{proof}\leanok
+    The cut matrix of $\psi\otimes\eta$ is the Kronecker product of the two cut
+    matrices, and the rank is multiplicative under Kronecker products.
+\end{proof}
+
+\begin{lemma}[Blocking keeps the cut rank]
+    \label{lem:sites_cut_rank_blocking}
+    \lean{ManyBody.blockComplConfigEquiv, ManyBody.cutRank_comp_blockConfigEquiv}
+    \leanok
+    \uses{def:sites_cut_matrix, def:sites_block}
+    Let $f\colon V\to V'$ group the sites into blocks and let $D'\subseteq V'$.
+    A vector read on the blocks has, across $D'$, the cut rank that the vector
+    has across the preimage $f^{-1}(D')$.
+\end{lemma}
+\begin{proof}\leanok
+    The configurations of $D'$ and of its complement are those of $f^{-1}(D')$
+    and of its complement, so the two cut matrices differ by a relabelling of
+    rows and columns.
+\end{proof}
+
 \begin{theorem}[Local operators and the cut rank]
     \label{thm:sites_cut_rank_local}
     \lean{ManyBody.cutMatrix_mulVec_of_cutOperator_eq_kronecker,

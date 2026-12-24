@@ -5,7 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorMean.Derivative
+public import QICLean.Channel.OperatorMean.Defs
+import QICLean.Channel.OperatorMean.Derivative
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.Channel.OperatorMean.PathDerivative
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Transport-state expectations as derivatives of the filtered norm

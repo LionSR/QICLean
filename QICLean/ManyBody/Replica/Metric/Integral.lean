@@ -7,8 +7,11 @@ module
 
 public import QICLean.Representation.Twirl.ReplicaSpectralLaw
 public import QICLean.ManyBody.Replica.Metric.Metric
-public import QICLean.Analysis.TraceInequality.TraceCompression
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Analysis.TraceInequality.TraceCompression
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # The integral representation of the replica metrics

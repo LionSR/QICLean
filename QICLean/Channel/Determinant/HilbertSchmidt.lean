@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Determinant.Bound
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.InnerProductSpace.Positive
-public import Mathlib.Analysis.InnerProductSpace.Trace
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Determinant.Basic
+import QICLean.Channel.Determinant.Bound
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Channel.Schwarz.Basic
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Hilbert--Schmidt auxiliary lemmas for determinant saturation
@@ -267,7 +269,7 @@ variable {T : MatrixEnd d}
 namespace ChannelDeterminant
 namespace Internal
 
-private theorem heisenberg_dual_det_eq_one [NeZero d]
+private theorem heisenberg_dual_det_eq_one
     {T : MatrixEnd d} (hdet : ‖channelDet T‖ = 1)
     {r : ℕ} (K : Fin r → MatrixAlg d) (hK : ∀ X, T X = ∑ i, K i * X * (K i)ᴴ)
     (Td : MatrixEnd d) (hTd : ∀ X, Td X = ∑ i : Fin r, (K i)ᴴ * X * K i) :
@@ -410,7 +412,7 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
     Complex.ext htr_re htr_im
   exact sub_eq_zero.mp (hpsd.trace_eq_zero_iff.mp htr)
 
-private theorem heisenberg_dual_basis_commute [NeZero d]
+private theorem heisenberg_dual_basis_commute
     {r : ℕ} (K : Fin r → MatrixAlg d) (hK_tp : ∑ i : Fin r, (K i)ᴴ * K i = 1)
     (Td : MatrixEnd d) (hTd : ∀ X, Td X = ∑ i : Fin r, (K i)ᴴ * X * K i)
     (hks_stdBasis : ∀ ij : Fin d × Fin d,

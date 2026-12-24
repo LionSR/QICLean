@@ -5,14 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Floor.Defs
 
 /-!
 # Numerical margins for half-dimensional resampling and trimming
@@ -25,10 +27,9 @@ collective trimming relative to a nearby reference.
 These scalar auxiliaries support ALVV, arXiv:1602.08828v2,
 Proposition `prop:albootstrap-dg`, lines 1065–1074, and the collective
 trimming argument, lines 1801–1813.
-**Local fix (bootstrap and trimming constants):** the numerical margins
+**Local fix (bootstrap constants):** the numerical margins
 retain the corrected constants recorded in
-`docs/paper-gaps/alvv16_bootstrap_constants.tex` and
-`docs/paper-gaps/alvv16_trimming_constant.tex`.
+`docs/paper-gaps/alvv16_bootstrap_constants.tex`.
 -/
 
 @[expose] public section

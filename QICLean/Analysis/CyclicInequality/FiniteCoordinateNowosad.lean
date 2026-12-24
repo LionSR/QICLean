@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import QICLean.Analysis.CyclicInequality.Recursion
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Nowosad's local-minimum theorem in a finite coordinate algebra
@@ -347,7 +349,7 @@ theorem eq_zero_on_laurentSubalgebra_of_two_localMinOn
 /-- The finite-coordinate conclusion of Nowosad's Theorem 1.8.  If `u` and
 `v` are local minima, then on `u · P(u⁻¹v)` the operator is multiplication by
 the fixed vector `δ = u⁻¹ A u`.  The null-space error in the general theorem
-is absent because `coordinate_null_eq_zero` proves `N = 0` here. -/
+is absent because the coordinate sum is faithful, so that `N = 0` here. -/
 theorem multiplication_on_laurentSubalgebra_of_two_localMinOn
     (A : (ι → ℝ) →ₗ[ℝ] (ι → ℝ)) (u v : ι → ℝ)
     (hupos : u ∈ positiveInvertibles) (hvpos : v ∈ positiveInvertibles)

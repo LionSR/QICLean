@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Projection.JordanBlocks
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import QICLean.Spectral.Jordan.JordanBasis
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.Spectral.Jordan.JordanBasis
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Peripheral spectral projections — Wolf Equations (6.11)–(6.13)
@@ -310,7 +310,7 @@ end Module.End
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Proposition 6.2, subspace form**: for a positive trace-preserving
@@ -319,7 +319,7 @@ eigenspace (peripheral Jordan blocks are one-dimensional).
 
 Source: Wolf, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
-theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one
+theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one [NeZero D]
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) {μ : ℂ} (hμ : ‖μ‖ = 1) :
     T.maxGenEigenspace μ = T.eigenspace μ := by
   apply le_antisymm _ Module.End.eigenspace_le_maxGenEigenspace
@@ -331,7 +331,7 @@ theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one
 
 /-- **Wolf Equation (6.65) for positive trace-preserving maps**: the
 peripheral spectral subspace is the span of the peripheral eigenspaces. -/
-theorem peripheralSubspace_eq_iSup_eigenspace
+theorem peripheralSubspace_eq_iSup_eigenspace [NeZero D]
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     T.peripheralSubspace = ⨆ μ ∈ peripheralEigenvalues T, T.eigenspace μ := by
   rw [Module.End.peripheralSubspace]

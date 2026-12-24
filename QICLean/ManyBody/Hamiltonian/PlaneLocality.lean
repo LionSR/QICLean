@@ -6,11 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Config
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+import QICLean.ManyBody.Sites.Lattice.SupportCounting
+import QICLean.ManyBody.Dynamics.GraphLocalization
+import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # Graph-distance propagation for finite-domain Hamiltonians

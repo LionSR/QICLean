@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Data.Matrix.Block
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Decomposition lemmas for the von Neumann entropy

@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.MeanErgodic
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Basic
-public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Positive trace-nonincreasing mean-ergodic projections
@@ -112,51 +111,11 @@ private theorem IsPositiveMap.isBounded_orbit_of_posSemidef_of_traceNonincreasin
   obtain ⟨n, rfl⟩ := hY
   exact ⟨hiter_pos n, hiter_trace_norm n⟩
 
-/-- The forward orbit of a Hermitian matrix under a positive endomorphism is
-bounded, assuming the forward orbit of every positive semidefinite matrix is
-bounded.
-
-The matrix is the difference of its positive and negative parts.  Each part
-has a bounded positive semidefinite orbit by hypothesis, and linearity gives
-the stated bound.
-
-Source: Wolf, Proposition 6.3 and Equation (6.14), local source
-`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--256. -/
-private theorem LinearMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hpsd : ∀ {X : Matrix (Fin D) (Fin D) ℂ}, X.PosSemidef →
-      Bornology.IsBounded (Set.range fun n : ℕ ↦ T^[n] X))
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.IsHermitian) :
-    Bornology.IsBounded (Set.range fun n : ℕ ↦ T^[n] X) := by
-  let Q₁ : Matrix (Fin D) (Fin D) ℂ := X⁺
-  let Q₂ : Matrix (Fin D) (Fin D) ℂ := X⁻
-  have hQ₁ : Q₁.PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg X)
-  have hQ₂ : Q₂.PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg X)
-  have hdecomp : X = Q₁ - Q₂ := by
-    simpa only [Q₁, Q₂] using
-      (CFC.posPart_sub_negPart X (isSelfAdjoint_iff.mpr hX)).symm
-  have hb₁ := hpsd hQ₁
-  have hb₂ := hpsd hQ₂
-  rw [isBounded_iff_forall_norm_le] at hb₁ hb₂ ⊢
-  obtain ⟨C₁, hC₁⟩ := hb₁
-  obtain ⟨C₂, hC₂⟩ := hb₂
-  refine ⟨C₁ + C₂, ?_⟩
-  intro Y hY
-  obtain ⟨n, rfl⟩ := hY
-  change ‖T^[n] X‖ ≤ C₁ + C₂
-  rw [hdecomp, iterate_map_sub]
-  calc
-    ‖T^[n] Q₁ - T^[n] Q₂‖ ≤ ‖T^[n] Q₁‖ + ‖T^[n] Q₂‖ := norm_sub_le _ _
-    _ ≤ C₁ + C₂ := add_le_add (hC₁ _ ⟨n, rfl⟩) (hC₂ _ ⟨n, rfl⟩)
-
 /-- A linear matrix endomorphism whose forward orbits are bounded on every
 positive semidefinite matrix has bounded forward orbits on every matrix.
 
-For an arbitrary matrix `X`, the matrices `X + Xᴴ` and `i(X - Xᴴ)` are
-Hermitian, and each Hermitian matrix is the difference of its positive and
-negative parts, so the assumed bounds combine linearly.
+The matrices with a bounded forward orbit form a linear subspace, and the positive
+semidefinite matrices span the matrix algebra.
 
 This packages the reduction step of Wolf, Proposition 6.3 and Equation (6.14):
 a hypothesis on the map (trace-nonincreasing, trace-preserving, or unital)
@@ -168,40 +127,20 @@ theorem LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded
       Bornology.IsBounded (Set.range fun n : ℕ ↦ T^[n] X)) :
     T.HasBoundedOrbits := by
   intro X
-  let H₁ : Matrix (Fin D) (Fin D) ℂ := X + Xᴴ
-  let H₂ : Matrix (Fin D) (Fin D) ℂ := Complex.I • (X - Xᴴ)
-  have hH₁ : H₁.IsHermitian := by
-    ext i j
-    simp [H₁, add_comm]
-  have hH₂ : H₂.IsHermitian := by
-    ext i j
-    simp [H₂, sub_eq_add_neg, add_comm]
-  have hdecomp : X = (2 : ℂ)⁻¹ • (H₁ - Complex.I • H₂) := by
-    ext i j
-    simp only [H₁, H₂, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
-      smul_eq_mul]
-    ring_nf
-    rw [Complex.I_sq]
-    ring
-  have hb₁ := LinearMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded hpsd hH₁
-  have hb₂ := LinearMap.isBounded_orbit_of_isHermitian_of_posSemidef_orbit_bounded hpsd hH₂
-  rw [isBounded_iff_forall_norm_le] at hb₁ hb₂ ⊢
-  obtain ⟨C₁, hC₁⟩ := hb₁
-  obtain ⟨C₂, hC₂⟩ := hb₂
-  refine ⟨‖(2 : ℂ)⁻¹‖ * (C₁ + C₂), ?_⟩
-  intro Y hY
-  obtain ⟨n, rfl⟩ := hY
-  change ‖T^[n] X‖ ≤ ‖(2 : ℂ)⁻¹‖ * (C₁ + C₂)
-  rw [hdecomp, ← FunLike.coe_pow_eq_iterate]
-  simp only [map_smul, map_sub]
-  rw [norm_smul]
-  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-  calc
-    ‖(T ^ n) H₁ - Complex.I • (T ^ n) H₂‖ ≤
-        ‖(T ^ n) H₁‖ + ‖Complex.I • (T ^ n) H₂‖ := norm_sub_le _ _
-    _ = ‖T^[n] H₁‖ + ‖T^[n] H₂‖ := by
-      simp only [norm_smul, Complex.norm_I, one_mul, FunLike.coe_pow_eq_iterate]
-    _ ≤ C₁ + C₂ := add_le_add (hC₁ _ ⟨n, rfl⟩) (hC₂ _ ⟨n, rfl⟩)
+  have hX : X ∈ Submodule.span ℂ {A : Matrix (Fin D) (Fin D) ℂ | A.PosSemidef} := by
+    rw [Matrix.span_posSemidef]
+    exact Submodule.mem_top
+  induction hX using Submodule.span_induction with
+  | mem A hA => exact hpsd hA
+  | zero => exact hpsd Matrix.PosSemidef.zero
+  | add A B _ _ hA hB =>
+    exact (hA.add hB).subset (Set.range_subset_iff.2 fun n =>
+      ⟨_, ⟨n, rfl⟩, _, ⟨n, rfl⟩, (iterate_map_add T n A B).symm⟩)
+  | smul c A _ hA =>
+    exact (hA.smul₀ c).subset (Set.range_subset_iff.2 fun n =>
+      ⟨_, ⟨n, rfl⟩, by
+        change c • T^[n] A = T^[n] (c • A)
+        simp only [← FunLike.coe_pow_eq_iterate, map_smul]⟩)
 
 /-- A positive trace-nonincreasing matrix endomorphism has bounded forward
 orbits. Positive orbits remain in the bounded trace section determined by

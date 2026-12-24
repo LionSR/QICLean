@@ -5,14 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
-public import QICLean.Algebra.Matrix.MinkowskiReduction
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Minkowski bilinear form, signature `(1, 3)` geometry, and negative-definite eigenbases

@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Basic
-public import QICLean.Channel.Choi.Jamiolkowski
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.Schwarz.Basic
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Data.Matrix.Composition
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.TensorMap
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Channel.Choi.Rectangular
 
 /-!
 # 2-Positive maps and the generalized Kadison–Schwarz inequality
@@ -486,7 +486,7 @@ theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, a `D`-positive map is completely positive. -/
-theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
+theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
   refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef E).mpr ?_
@@ -499,7 +499,7 @@ theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, complete positivity is equivalent to `D`-positivity. -/
-theorem isCPMap_iff_isNPositiveMap_card {D : ℕ} [NeZero D]
+theorem isCPMap_iff_isNPositiveMap_card {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} :
     IsCPMap E ↔ IsNPositiveMap D E := by
   constructor

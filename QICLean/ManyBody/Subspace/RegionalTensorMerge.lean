@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
-public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
 # Merging viable spaces on actual disjoint regions

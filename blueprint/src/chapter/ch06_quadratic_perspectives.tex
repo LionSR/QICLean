@@ -107,25 +107,6 @@
     $\overline{K_{ij}}A_{ik}B_{jl}K_{kl}$, which also give the trace on the right.
 \end{proof}
 
-\begin{theorem}[Joint concavity of two tensor powers]
-    \label{thm:rpow_kronecker_rpow_concave}
-    \lean{Matrix.rpow_kronecker_rpow_concave}
-    \leanok
-    For $x,y\geq0$ with $x+y\leq1$, the map
-    $(A,B)\mapsto A^x\otimes B^y$ is jointly operator concave on pairs of
-    positive semidefinite matrices of the same size. This is
-    \cite[Corollary~5.5(1)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:vec_transpose_kronecker_quadratic, thm:lieb_concavity_subboundary}
-    Every vector of the tensor product is $v_K$ for some $K$.
-    The preceding identity identifies its quadratic form with
-    $\tr(K^\dagger A^xK(B^T)^y)$, since real powers commute with transpose.
-    The concave Ando--Lieb inequality proves the desired inequality for every
-    quadratic form, hence in the operator order.
-\end{proof}
-
 \begin{theorem}[Joint convexity of two tensor powers]
     \label{thm:rpow_kronecker_rpow_convex}
     \lean{Matrix.rpow_kronecker_rpow_convex}

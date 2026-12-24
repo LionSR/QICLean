@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 public import Mathlib.Tactic.TFAE
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # Wolf's primitive-channel criterion

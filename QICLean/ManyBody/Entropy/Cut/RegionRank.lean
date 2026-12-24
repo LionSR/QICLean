@@ -5,12 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.Bipartite
-public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Sites.RegionState
+import QICLean.Entropy.VonNeumann.Bipartite
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Ranks of reduced matrices on complementary and disjoint regions

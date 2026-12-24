@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.RankOneSandwich
-public import QICLean.Algebra.PerronFrobenius.RankOne
 public import QICLean.Analysis.TraceInequality.TracePurity
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.POVM.Basic
+import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Symmetric informationally complete measurements

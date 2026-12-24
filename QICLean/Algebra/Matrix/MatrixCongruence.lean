@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Invertible congruences of complex matrix spaces
@@ -95,23 +98,6 @@ theorem diagonal_inv_mul_diagonal {v : n → K} (hv : ∀ i, v i ≠ 0) :
   exact congrArg diagonal (funext fun i => inv_mul_cancel₀ (hv i))
 
 end Matrix
-
-end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-
-/-- The conjugate of a double sum `∑ i j, star (y i) * star (K j i) * x j` is the
-sandwich `∑ i j, star (x i) * K i j * y j`, for any kernel `K`. -/
-theorem Finset.sum_sum_star_mul_mul_eq_star {ι : Type*} [Fintype ι]
-    (K : ι → ι → ℂ) (x y : ι → ℂ) :
-    ∑ i, ∑ j, star (x i) * K i j * y j =
-      star (∑ i, ∑ j, star (y i) * star (K j i) * x j) := by
-  simp only [star_sum, star_mul', star_star]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
 
 end
 

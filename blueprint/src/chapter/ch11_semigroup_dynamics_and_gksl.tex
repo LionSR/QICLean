@@ -314,24 +314,6 @@
     by $1$.
 \end{proof}
 
-\begin{lemma}[Dyson-series summability from factorial majorant]
-    \label{lem:summable_dyson_factorial_ch12}
-    \lean{summable_dysonTerm_of_factorial_bound}\leanok
-    Assume a factorial majorant of Dyson--Phillips iterates:
-    \begin{align}
-        \|D_n(t)\|
-        &\le M\,\frac{(t\,\|L'-L\|\,M)^n}{n!}.
-        \label{eq:semigroup_dyson_majorant}
-    \end{align}
-    Then the Dyson series is summable in operator norm.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is the Weierstrass M-test step, using the scalar convergence of
-    $\sum_n a^n/n!$ and lifting via norm-bounded summability.
-\end{proof}
-
 \begin{theorem}[Factorial norm bound for Dyson iterates]
     \label{thm:norm_dysonTerm_le_ch12}
     \lean{norm_dysonTerm_le}\leanok
@@ -363,30 +345,9 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:norm_dysonTerm_le_ch12, lem:summable_dyson_factorial_ch12}
-    The bound (\ref{eq:semigroup_dyson_iterate}) gives a factorial majorant.
-    Lemma~\ref{lem:summable_dyson_factorial_ch12} then applies the Weierstrass
-    M-test.
-\end{proof}
-
-\begin{corollary}[Factorial norm bound at the final time]
-    \label{cor:norm_dysonTerm_le_at_ch12}
-    \lean{norm_dysonTerm_le_at}\leanok
     \uses{thm:norm_dysonTerm_le_ch12}
-    For $t \ge 0$, setting $s=t$ in
-    (\ref{eq:semigroup_dyson_iterate}) gives
-    \begin{align}
-        \|\widetilde{T}^{(n)}_t\|
-        &\le M\,\frac{(t\,\|\Delta\|\,M)^n}{n!},
-        \label{eq:semigroup_dyson_final}
-    \end{align}
-    where $M = \sup_{u \in [0,t]} \|e^{uL}\|$.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    This is the special case $s=t$ of
-    (\ref{eq:semigroup_dyson_iterate}).
+    The bound (\ref{eq:semigroup_dyson_iterate}) at $s=t$ gives a summable
+    factorial majorant, since $\sum_n a^n/n!$ converges for every $a\in\R$.
 \end{proof}
 
 \begin{theorem}[Continuity of Dyson iterates]
@@ -457,20 +418,6 @@
     the sum via uniqueness of limits.
 \end{proof}
 
-\begin{corollary}[Tsum form of the Dyson series]
-    \label{cor:tsum_dysonTerm_eq_ch12}
-    \lean{tsum_dysonTerm_eq}\leanok
-    \uses{thm:dyson_series_eq_ch12}
-    One has $\sum_{n=0}^{\infty}\widetilde{T}^{(n)}_t = e^{tL'}$
-    in tsum form.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    \uses{thm:dyson_series_eq_ch12}
-    The claim follows from (\ref{eq:semigroup_dyson_series}).
-\end{proof}
-
 %% ---------------------------------------------------------
 \section{GKSL/Lindblad generators}
 \label{sec:gksl_generators}
@@ -523,26 +470,27 @@ which shows that such generators have the standard Lindblad form.
     This is the condition in \cite[Equation~(7.20)]{Wolf2012Quantum}.
 \end{definition}
 
-\begin{theorem}[Trace constraint implies trace-annihilating]
+\begin{theorem}[Trace constraint and trace annihilation]
     \label{thm:traceAnnihilating_of_traceConstraint}
-    \lean{GeneratorDecomp.traceAnnihilating_of_traceConstraint}\leanok
+    \lean{GeneratorDecomp.isTraceConstraint_iff_isTraceAnnihilating,
+        forall_trace_kraus_sub_drift_eq_zero_iff}\leanok
     \uses{def:generator_decomp, def:is_trace_annihilating,
         def:is_trace_constraint}
-    If $(\phi, \kappa)$ satisfies $\phi^*(\Id) = \kappa + \kappa^\dagger$,
-    then $L(\rho) = \phi(\rho) - \kappa\rho - \rho\kappa^\dagger$ is
-    trace-annihilating.
+    The map $L(\rho) = \phi(\rho) - \kappa\rho - \rho\kappa^\dagger$ of a
+    generator decomposition $(\phi, \kappa)$ is trace-annihilating if and only
+    if $\phi^*(\Id) = \kappa + \kappa^\dagger$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Let $\phi(\rho) = \sum_i K_i\rho K_i^\dagger$.
+    Let $\phi(\rho) = \sum_i K_i\rho K_i^\dagger$, so that
+    $\phi^*(\Id)=\sum_i K_i^\dagger K_i$.
     By the cyclic property of trace,
     $\tr(L(\rho))
-        = \tr((\sum_i K_i^\dagger K_i)\rho)
-        - \tr(\kappa\rho)
-        - \tr(\kappa^\dagger\rho)
-        = \tr((\kappa+\kappa^\dagger)\rho)
-        - \tr(\kappa\rho)-\tr(\kappa^\dagger\rho)=0$.
+        = \tr\bigl((\phi^*(\Id)-\kappa-\kappa^\dagger)\rho\bigr)$,
+    and this vanishes for every $\rho$ if and only if
+    $\phi^*(\Id)=\kappa+\kappa^\dagger$, because the trace pairing is
+    nondegenerate.
 \end{proof}
 
 \subsection{The Lindblad form}
@@ -563,24 +511,6 @@ which shows that such generators have the standard Lindblad form.
     where $[A,B] = AB - BA$ and $\{A,B\}_+ = AB + BA$.
     This is \cite[Equation~(7.21)]{Wolf2012Quantum}.
 \end{definition}
-
-\begin{theorem}[Lindblad form is trace-annihilating]
-    \label{thm:lindbladForm_isTraceAnnihilating}
-    \lean{LindbladForm.isTraceAnnihilating}\leanok
-    \uses{def:lindblad_form, def:is_trace_annihilating}
-    Every Lindblad form defines a trace-annihilating linear map.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    The Hamiltonian part satisfies
-    $\tr(i[\rho,H]) = 0$ by the cyclic property.
-    Each dissipator term satisfies
-    $\tr(L_j\rho L_j^\dagger)
-        = \tr(L_j^\dagger L_j\rho)
-        = \tr(\rho L_j^\dagger L_j)$,
-    so the three terms sum to zero.
-\end{proof}
 
 \begin{theorem}[Lindblad form equals generator decomposition]
     \label{thm:lindbladForm_eq_generatorDecomp}
@@ -605,6 +535,24 @@ which shows that such generators have the standard Lindblad form.
     $i[\rho,H]+\sum_j(L_j\rho L_j^\dagger
         -\tfrac{1}{2}L_j^\dagger L_j\rho
         -\tfrac{1}{2}\rho L_j^\dagger L_j)$.
+\end{proof}
+
+\begin{theorem}[Lindblad form is trace-annihilating]
+    \label{thm:lindbladForm_isTraceAnnihilating}
+    \lean{LindbladForm.isTraceAnnihilating}\leanok
+    \uses{def:lindblad_form, def:is_trace_annihilating}
+    Every Lindblad form defines a trace-annihilating linear map.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:lindbladForm_eq_generatorDecomp,
+        thm:traceAnnihilating_of_traceConstraint}
+    By Theorem~\ref{thm:lindbladForm_eq_generatorDecomp} the map has the
+    generator decomposition with $\phi(\rho)=\sum_jL_j\rho L_j^\dagger$ and
+    $\kappa=iH+\frac12\sum_jL_j^\dagger L_j$. Since $H$ is Hermitian,
+    $\kappa+\kappa^\dagger=\sum_jL_j^\dagger L_j=\phi^*(\Id)$, and
+    Theorem~\ref{thm:traceAnnihilating_of_traceConstraint} applies.
 \end{proof}
 
 \begin{theorem}[Lindblad form is CCP]
@@ -711,8 +659,9 @@ which shows that such generators have the standard Lindblad form.
 \begin{proof}
     \leanok
     \uses{thm:choi_projected_implies_ccp}
-    From $(e^{tL}\otimes\id)(\ketbra{\Omega}{\Omega}) \ge 0$,
-    expand at infinitesimal $t$ and project onto $P$ to get
+    The difference quotients $t^{-1}(e^{tL}-\id)$, $t>0$, preserve Hermiticity. Their projected Choi
+    matrices are positive, because $P\ketbra{\Omega}{\Omega}P=0$ and $e^{tL}$ is CP. Let
+    $t\downarrow 0$ to get that $L$ preserves Hermiticity and
     $P(L\otimes\id)(\ketbra{\Omega}{\Omega})P \ge 0$.
     Then Theorem~\ref{thm:choi_projected_implies_ccp} gives CCP.
 \end{proof}
@@ -727,15 +676,15 @@ which shows that such generators have the standard Lindblad form.
 
 \begin{proof}
     \leanok
-    Approximate $e^{tL}$ by the completely positive Euler steps
+    Write $L(\rho)=\phi(\rho)-\kappa\rho-\rho\kappa^\dagger$ and, for $s>0$, let
+    $L_s(\rho)=L(\rho)+s\,\kappa\rho\kappa^\dagger$. Completing the square,
     \begin{align}
-        \rho
-        &\mapsto (\Id-h\kappa)\rho(\Id-h\kappa)^\dagger+h\phi(\rho),
-        \qquad h=\frac{t}{n+1}.
+        L_s(\rho)+s^{-1}\rho
+        &= \phi(\rho)+s^{-1}(\Id-s\kappa)\rho(\Id-s\kappa)^\dagger ,
         \notag
     \end{align}
-    Each step is CP, hence so are its powers. These powers converge in operator
-    norm to $e^{tL}$, and the cone of CP maps is closed.
+    which is a CP map $M_s$. Hence $e^{tL_s}=e^{-t/s}e^{tM_s}$ is CP. As $s\downarrow 0$, these
+    maps converge in operator norm to $e^{tL}$, and the cone of CP maps is closed.
 \end{proof}
 
 \begin{theorem}[CP semigroups iff CCP generators]
@@ -753,23 +702,6 @@ which shows that such generators have the standard Lindblad form.
 \end{proof}
 
 \subsection{Freedom in generator representation}
-
-\begin{theorem}[Traceless Kraus operators exist]
-    \label{thm:exists_traceless_kraus_shift}
-    \lean{exists_traceless_kraus_shift,
-        LindbladForm.exists_traceless_in_submodule,
-        LindbladForm.exists_traceless}\leanok
-    Assume $d > 0$. Given any Kraus operators $\{L_i\}$, there exist
-    $c_i \in \C$ such that $L_i' = L_i+c_i\Id$ is traceless.
-    Hence every Lindblad form has an equivalent one with traceless Lindblad
-    operators; shifting preserves any linear subspace that contains $\Id$.
-    This is the final assertion of \cite[Proposition~7.4(1)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Set $c_i = -\tr(L_i)/d$.
-\end{proof}
 
 \begin{theorem}[Shift invariance of generators]
     \label{thm:generator_shift_invariance}
@@ -793,6 +725,36 @@ which shows that such generators have the standard Lindblad form.
     purely imaginary scalar terms.
 \end{proof}
 
+\begin{theorem}[Traceless Kraus operators exist]
+    \label{thm:exists_traceless_kraus_shift}
+    \lean{exists_traceless_kraus_shift,
+        LindbladForm.exists_traceless_in_submodule,
+        LindbladForm.exists_traceless}\leanok
+    \uses{def:lindblad_form}
+    Given any Kraus operators $\{L_i\}$, there exist
+    $c_i \in \C$ such that $L_i' = L_i+c_i\Id$ is traceless.
+    Hence every Lindblad form has an equivalent one with the same number of
+    Lindblad operators, all traceless; shifting preserves any linear subspace
+    that contains $\Id$.
+    This is the final assertion of \cite[Proposition~7.4(1)]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:generator_shift_invariance,
+        thm:traceAnnihilating_of_traceConstraint,
+        thm:lindbladForm_eq_generatorDecomp,
+        thm:lindbladForm_isTraceAnnihilating}
+    Set $c_i = -\tr(L_i)/d$; for $d=0$ there is nothing to prove. By
+    Theorem~\ref{thm:generator_shift_invariance} the operators $L_i'$ and the
+    shifted drift $\kappa'$ define the same generator. This generator is
+    trace-annihilating, so
+    $\sum_i(L_i')^\dagger L_i'=\kappa'+(\kappa')^\dagger$ by
+    Theorem~\ref{thm:traceAnnihilating_of_traceConstraint}, and the Lindblad
+    form with operators $L_i'$ and Hamiltonian
+    $\frac{i}{2}((\kappa')^\dagger-\kappa')$ has drift $\kappa'$.
+\end{proof}
+
 \subsection{Uniqueness of the traceless Lindblad form}
 
 \begin{definition}[Traceless Kraus operators]\label{def:has_traceless_kraus}
@@ -802,52 +764,9 @@ which shows that such generators have the standard Lindblad form.
     $\tr(L_j) = 0$ for every $j$.
 \end{definition}
 
-\begin{theorem}[Uniqueness of the completely positive part]
-    \label{thm:generatorDecomp_traceless_unique_phi}
-    \lean{generatorDecomp_traceless_unique_phi}\leanok
-    \uses{def:lindblad_form, def:has_traceless_kraus, def:generator_decomp}
-    If two Lindblad forms $F,F'$ induce the same generator and
-    both have traceless Kraus operators, then their CP parts agree:
-    $\phi = \phi'$.
-    This is part of \cite[Proposition~7.4(2)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    Compare projected Choi matrices and use Choi injectivity.
-\end{proof}
-
-\begin{theorem}[Uniqueness of the drift term modulo phase]
-    \label{thm:generatorDecomp_traceless_unique_kappa}
-    \lean{generatorDecomp_traceless_unique_kappa_modPhase}\leanok
-    \uses{def:lindblad_form, def:has_traceless_kraus, def:generator_decomp,
-        thm:generatorDecomp_traceless_unique_phi}
-    If two Lindblad forms $F,F'$ induce the same generator and
-    both have traceless Kraus operators, then their drift matrices
-    differ by an imaginary scalar: $\kappa' = \kappa+i\lambda\,\Id$
-    for some $\lambda \in \R$.
-    This is part of \cite[Proposition~7.4(2)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:generatorDecomp_traceless_unique_phi}
-    After identifying $\phi = \phi'$
-    (Theorem~\ref{thm:generatorDecomp_traceless_unique_phi}),
-    the generator equality forces
-    $\Delta\kappa\cdot\rho+\rho\cdot(\Delta\kappa)^\dagger=0$
-    for all~$\rho$. Setting $\rho=\Id$ gives
-    $\Delta\kappa+(\Delta\kappa)^\dagger=0$
-    (skew-Hermiticity), which converts the equation to
-    $[\Delta\kappa,\rho]=0$ for all~$\rho$.
-    The scalar commutant lemma gives $\Delta\kappa=c\cdot\Id$,
-    and skew-Hermiticity forces $c=i\lambda$ for some $\lambda\in\R$.
-\end{proof}
-
 \begin{theorem}[Freedom between traceless representations]
     \label{thm:generatorDecomp_traceless_unique}
-    \lean{generatorDecomp_traceless_representation_freedom,
-        generatorDecomp_traceless_unique_phi_of_kraus,
-        generatorDecomp_traceless_unique_kappa_modPhase_of_kraus,
-        generatorDecomp_traceless_unique}\leanok
+    \lean{generatorDecomp_traceless_representation_freedom}\leanok
     \uses{def:generator_decomp, thm:kraus_rect_freedom}
     Suppose $(\phi,\kappa)$ and $(\phi',\kappa')$ represent the same
     generator, and let $\{L_i\}_{i=0}^{r-1}$ and
@@ -874,8 +793,10 @@ which shows that such generators have the standard Lindblad form.
     Tracelessness makes the Choi matrices of the CP parts vanish on the
     maximally entangled vector. Projecting the Choi matrix of the common
     generator onto its orthogonal complement therefore gives $\phi=\phi'$.
-    The remaining generator equality and matrix units show that
-    $\kappa-\kappa'$ is a purely imaginary scalar matrix, proving
+    With $\Delta=\kappa-\kappa'$, equality of the generators now reads
+    $\Delta\rho+\rho\Delta^\dagger=0$ for every $\rho$. For $\rho=\Id$ this
+    gives $\Delta^\dagger=-\Delta$, so $\Delta$ commutes with every matrix and
+    is a scalar matrix; its scalar is purely imaginary, proving
     (\ref{eq:semigroup_drift_unique}). Theorem~\ref{thm:kraus_rect_freedom}
     applied to the zero-padded Kraus families gives
     (\ref{eq:semigroup_kraus_unitary}).
@@ -893,9 +814,9 @@ which shows that such generators have the standard Lindblad form.
 
 \begin{proof}
     \leanok
-    For fixed $\rho$, the function $f(t)=\tr(e^{tL}(\rho))$ has derivative
-    $f'(t)=\tr(L(e^{tL}(\rho)))=0$, so $f$ is constant and
-    $\tr(e^{tL}(\rho))=f(t)=f(0)=\tr(\rho)$.
+    Since $\tr\circ L=0$, every term of the exponential series except the
+    zeroth is annihilated by the trace, so
+    $\tr(e^{tL}(\rho))=\tr(\rho)$.
 \end{proof}
 
 \begin{theorem}[Trace-preserving semigroups have trace-annihilating generators]
@@ -921,51 +842,6 @@ which shows that such generators have the standard Lindblad form.
     if $e^{tL}$ is a quantum channel (CPTP) for all $t \ge 0$.
 \end{definition}
 
-\begin{theorem}[A trace-constrained generator decomposition gives a GKSL generator]
-    \label{thm:gksl_of_generatorDecomp}
-    \lean{gksl_of_generatorDecomp_with_traceConstraint}\leanok
-    \uses{def:cp_map, def:is_gksl_generator, def:generator_decomp,
-        def:is_trace_constraint}
-    If $L(\rho)=\phi(\rho)-\kappa\rho-\rho\kappa^\dagger$ with
-    $\phi$ CP and $\phi^*(\Id)=\kappa+\kappa^\dagger$,
-    then $L$ is a GKSL generator.
-    This is \cite[Theorem~7.1, Equation~(7.20)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ccp_implies_cp_semigroup, thm:traceAnnihilating_of_traceConstraint,
-        thm:ta_implies_tp_semigroup}
-    CP follows from Theorem~\ref{thm:ccp_implies_cp_semigroup}.
-    The trace constraint implies trace-annihilation by
-    Theorem~\ref{thm:traceAnnihilating_of_traceConstraint}, so
-    Theorem~\ref{thm:ta_implies_tp_semigroup} gives trace preservation.
-\end{proof}
-
-\begin{theorem}[GKSL generators admit a trace-constrained generator decomposition]
-    \label{thm:generatorDecomp_of_gksl}
-    \lean{generatorDecomp_of_gksl}\leanok
-    \uses{def:cp_map, def:is_gksl_generator, def:generator_decomp, def:is_trace_constraint}
-    If $L$ is a GKSL generator, then there exist a CP map $\phi$ and a matrix
-    $\kappa$ such that
-    \begin{align}
-        L(\rho)
-        &= \phi(\rho)-\kappa\rho-\rho\kappa^\dagger,
-        \label{eq:semigroup_gksl_decomp}\\
-        \phi^*(\Id)
-        &= \kappa+\kappa^\dagger.
-        \label{eq:semigroup_gksl_constraint}
-    \end{align}
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:cp_semigroup_implies_ccp, thm:tp_semigroup_implies_ta}
-    Apply Theorem~\ref{thm:cp_semigroup_implies_ccp} to obtain a CCP
-    decomposition. Then apply Theorem~\ref{thm:tp_semigroup_implies_ta} to the
-    trace-preserving part of the semigroup and rewrite the resulting
-    trace-annihilation condition as (\ref{eq:semigroup_gksl_constraint}).
-\end{proof}
-
 \begin{theorem}[GKSL iff conditional complete positivity and trace annihilation]
     \label{thm:gksl_iff_ccp_ta}
     \lean{gksl_iff_ccp_and_traceAnnihilating}\leanok
@@ -981,6 +857,33 @@ which shows that such generators have the standard Lindblad form.
     Theorem~\ref{thm:tp_semigroup_implies_ta} to the TP part.
     Reverse: combine Theorem~\ref{thm:ccp_implies_cp_semigroup} with
     Theorem~\ref{thm:ta_implies_tp_semigroup}.
+\end{proof}
+
+\begin{theorem}[GKSL generators and trace-constrained decompositions]
+    \label{thm:gksl_of_generatorDecomp}
+    \lean{gksl_iff_generatorDecomp}\leanok
+    \uses{def:cp_map, def:is_gksl_generator, def:generator_decomp,
+        def:is_trace_constraint}
+    A linear map $L$ is a GKSL generator if and only if there exist a CP map
+    $\phi$ and a matrix $\kappa$ such that
+    \begin{align}
+        L(\rho)
+        &= \phi(\rho)-\kappa\rho-\rho\kappa^\dagger,
+        \label{eq:semigroup_gksl_decomp}\\
+        \phi^*(\Id)
+        &= \kappa+\kappa^\dagger.
+        \label{eq:semigroup_gksl_constraint}
+    \end{align}
+    This is \cite[Theorem~7.1, Equation~(7.20)]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gksl_iff_ccp_ta, thm:traceAnnihilating_of_traceConstraint}
+    By Theorem~\ref{thm:gksl_iff_ccp_ta}, $L$ is a GKSL generator if and only
+    if it has a decomposition (\ref{eq:semigroup_gksl_decomp}) and is
+    trace-annihilating. For such a decomposition, trace annihilation is
+    (\ref{eq:semigroup_gksl_constraint}) by
+    Theorem~\ref{thm:traceAnnihilating_of_traceConstraint}.
 \end{proof}
 
 \begin{theorem}[GKSL iff Lindblad form]
@@ -1001,10 +904,10 @@ which shows that such generators have the standard Lindblad form.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:generatorDecomp_of_gksl, thm:gksl_iff_ccp_ta,
+    \uses{thm:gksl_of_generatorDecomp, thm:gksl_iff_ccp_ta,
         thm:lindbladForm_eq_generatorDecomp, thm:lindbladForm_isCCP,
         thm:lindbladForm_isTraceAnnihilating}
-    Forward: apply Theorem~\ref{thm:generatorDecomp_of_gksl} to write
+    Forward: apply Theorem~\ref{thm:gksl_of_generatorDecomp} to write
     $L(\rho)=\phi(\rho)-\kappa\rho-\rho\kappa^\dagger$ with trace
     constraint. Choose Kraus operators $\{L_j\}$ for $\phi$, set
     $H=\frac{i}{2}(\kappa^\dagger-\kappa)$, and use

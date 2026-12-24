@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
 public import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
 
 /-!
 # Optimal reference-extended replacement of the transpose-depolarizing endpoints

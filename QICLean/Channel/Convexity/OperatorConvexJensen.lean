@@ -5,12 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import QICLean.Algebra.Matrix.InvariantBlocks
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Channel.Basic
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # General operator convexity and positive-map Jensen inequalities

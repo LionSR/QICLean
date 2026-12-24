@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Channel.Convexity.DividedDifferenceDerivative
-public import QICLean.Channel.Convexity.OperatorMonotoneJensen
-public import QICLean.Channel.Convexity.OperatorPerspective
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Channel.Convexity.DividedDifferenceDerivative
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
+import Aesop.Main
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Closure properties, operator concavity, and duality for operator-monotone functions

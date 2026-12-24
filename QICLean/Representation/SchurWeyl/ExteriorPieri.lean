@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Representation.TensorPower.SplitCopies
 public import QICLean.Representation.SchurWeyl.BranchingPieri
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Highest-weight vectors in `V_μ ⊗ Λ^r ℂ^q`

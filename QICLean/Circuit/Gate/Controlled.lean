@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Group.Idempotent
-public import Mathlib.Algebra.Ring.Idempotent
-public import Mathlib.Algebra.Ring.Commute
-public import Mathlib.Tactic.NoncommRing
-public import Mathlib.Tactic.Abel
+public import Mathlib.Algebra.Ring.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.NoncommRing
+import Mathlib.Algebra.Ring.Idempotent
 
 /-!
 # Controlled elements of a ring

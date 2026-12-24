@@ -5,8 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
-public import QICLean.ManyBody.Replica.EtaForms
+public import QICLean.Entropy.Conditional.SkewPhase
+public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
+public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
+import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
+import QICLean.ManyBody.Replica.EtaForms
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
+import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.ManyBody.Replica.BandMetric.EntropyGain
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.Representation.Coherent.CoherentLog
+import QICLean.Representation.Coherent.SphereMeasure
 
 /-!
 # The skew bound at a split leaf
@@ -16,7 +27,7 @@ from a global spectral gap*, `06-transport.tex`, lines 377–434) uses the skew 
 Lemma 6.4 (`lem:symbol`, display `replicas:skew-bound`, `05-replicas.tex`, lines 640–660) at a
 split leaf: a positive contraction `h` whose designated support `D` meets the middle part `Y`
 and exactly one outer part (`06-transport.tex`, lines 735–748). This file proves that
-specialization, `TensorPower.ReplicaTransport.SplitSkewBound`, from
+specialization, `TensorPower.ReplicaTransport.SplitSkewBoundAt`, from
 `TensorPower.SkewPartition.eventually_re_trace_skewOperator_le_regionalMovementEta` and its
 variant with the outer parts exchanged.
 
@@ -42,7 +53,6 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.mul_skewOperator_eq_mul_skewSquare` — the two skew operators agree on `𝒮_k`.
 * `TensorPower.ReplicaTransport.splitSkewBoundAt` — `SplitSkewBoundAt` holds at the named
   constants, with `C = splitSkewConst`.
-* `TensorPower.ReplicaTransport.splitSkewBound` — `SplitSkewBound` holds.
 -/
 
 @[expose] public section
@@ -190,7 +200,7 @@ theorem permOp_mul_of_symProj_mul {k : ℕ}
   rw [← hρ, ← Matrix.mul_assoc, permOp_mul_symProj]
 
 /-- **One split, for all large `k`** (`06-transport.tex`, lines 735–748, from
-`05-replicas.tex`, lines 640–660): the bound of `SplitSkewBound` with an additive `ε`. -/
+`05-replicas.tex`, lines 640–660): the bound of `SplitSkewBoundAt` with an additive `ε`. -/
 theorem eventually_re_trace_skewSquare_le [∀ v, NeZero (n v)] {π : PYF V}
     (hπ : π.IsPartition) {D : Finset V} {h : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ}
     (h0 : 0 ≤ h) (h1 : h ≤ 1) (hh : ManyBody.IsSupportedOn h D)
@@ -226,6 +236,14 @@ theorem eventually_re_trace_skewSquare_le [∀ v, NeZero (n v)] {π : PYF V}
     rw [markedSimilarity, show leafMetric n t k π.P π.Y π.F = bandMetric n t k π from rfl,
       mul_skewOperator_eq_mul_skewSquare (hL k) (commute_symProj_bandMetric t k π)
         (commute_symProj_copyMean k h) hρ.isHermitian hsym]
+  have hplace {D' : Finset V} (hDD' : D ⊆ D') :
+      ∃ K, h = ManyBody.place D' K ∧ 0 ≤ K ∧ K ≤ 1 := by
+    obtain ⟨K, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators (hh.mono hDD')
+    refine ⟨K, rfl, Matrix.nonneg_iff_posSemidef.mpr
+      (ManyBody.posSemidef_place_iff.mp (Matrix.nonneg_iff_posSemidef.mp h0)), ?_⟩
+    rw [Matrix.le_iff] at h1 ⊢
+    rw [one_sub_localLift] at h1
+    exact ManyBody.posSemidef_place_iff.mp h1
   rcases hsplit with hsp | hsp
   · -- a split towards `P`
     set P₀ := π.P ∩ D
@@ -243,13 +261,7 @@ theorem eventually_re_trace_skewSquare_le [∀ v, NeZero (n v)] {π : PYF V}
       (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_left) hDsub
     have hP₀x : Disjoint P₀ x :=
       Finset.disjoint_of_subset_left Finset.inter_subset_left (h4.Px)
-    obtain ⟨K, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators (hh.mono hDsub)
-    have hK0 : 0 ≤ K := Matrix.nonneg_iff_posSemidef.mpr
-      (ManyBody.posSemidef_place_iff.mp (Matrix.nonneg_iff_posSemidef.mp h0))
-    have hK1 : K ≤ 1 := by
-      rw [Matrix.le_iff] at h1 ⊢
-      rw [one_sub_localLift] at h1
-      exact ManyBody.posSemidef_place_iff.mp h1
+    obtain ⟨K, rfl, hK0, hK1⟩ := hplace hDsub
     have hlog : Real.log
         (Real.exp 1 * (Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) P₀) *
         Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x))) = logDim n D := by
@@ -288,13 +300,7 @@ theorem eventually_re_trace_skewSquare_le [∀ v, NeZero (n v)] {π : PYF V}
       (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_left) hDsub
     have hP₀x : Disjoint P₀ x :=
       Finset.disjoint_of_subset_left Finset.inter_subset_left (h4.xF.symm)
-    obtain ⟨K, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators (hh.mono hDsub)
-    have hK0 : 0 ≤ K := Matrix.nonneg_iff_posSemidef.mpr
-      (ManyBody.posSemidef_place_iff.mp (Matrix.nonneg_iff_posSemidef.mp h0))
-    have hK1 : K ≤ 1 := by
-      rw [Matrix.le_iff] at h1 ⊢
-      rw [one_sub_localLift] at h1
-      exact ManyBody.posSemidef_place_iff.mp h1
+    obtain ⟨K, rfl, hK0, hK1⟩ := hplace hDsub
     have hlog : Real.log
         (Real.exp 1 * (Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) P₀) *
         Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x))) = logDim n D := by
@@ -353,11 +359,5 @@ theorem splitSkewBoundAt : SplitSkewBoundAt.{u} (1 / 8) splitSkewConst 4 := by
         with k hk ρ
       linarith [hk ρ.val ρ.property.1 ρ.property.2.1 ρ.property.2.2])
   exact ⟨r, hr, fun k ρ hρ htr hs => by linarith [hle k ⟨ρ, hρ, htr, hs⟩]⟩
-
-/-- **Lemma 6.4 at a split leaf** (`05-replicas.tex`, display `replicas:skew-bound`,
-lines 640–660, in the form used by `06-transport.tex`, lines 735–748): `SplitSkewBound` holds,
-with `c = 1/8`, `C = 2 skewConst` and exponent `4`. -/
-theorem splitSkewBound : SplitSkewBound.{u} :=
-  ⟨_, _, _, by norm_num, splitSkewBoundAt⟩
 
 end TensorPower.ReplicaTransport

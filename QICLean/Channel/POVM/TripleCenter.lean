@@ -6,8 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
-public import QICLean.Channel.POVM.TraceMemory
-public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Channel.Positive.MeasurePrepareBinary
+import QICLean.Channel.POVM.TraceMemory
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Optimal replacement for three-outcome measurement readout
@@ -37,13 +42,6 @@ theorem density_diagonal_probability {C : Mat 3} (hC : C ∈ densityMatrices 3) 
     ProbabilityTriple.IsProbability (fun i ↦ (C i i).re) := by
   refine ⟨fun i ↦ (Complex.nonneg_iff.mp (hC.1.diag_nonneg (i := i))).1, ?_⟩
   simpa only [trace, diag, Complex.re_sum, Complex.one_re] using congrArg Complex.re hC.2
-
-/-- Embedding nonnegative real coordinates of unit sum gives a diagonal density matrix. -/
-theorem diagonal_ofReal_mem_densityMatrices {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i)
-    (hs : ∑ i, p i = 1) : diagonal (fun i ↦ (p i : ℂ)) ∈ densityMatrices n := by
-  constructor
-  · exact posSemidef_diagonal_iff.mpr fun i ↦ Complex.nonneg_iff.mpr ⟨hp i, rfl⟩
-  · rw [trace_diagonal, ← Complex.ofReal_sum, hs, Complex.ofReal_one]
 
 /-- Discarding the off-diagonal entries of a Hermitian matrix cannot increase its trace norm. -/
 theorem traceNorm_diagonal_diag_le {H : Mat n} (hH : H.IsHermitian) :

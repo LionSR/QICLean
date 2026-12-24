@@ -9,6 +9,10 @@ public import QICLean.Circuit.Algorithm.PhaseAmplitude
 public import QICLean.Circuit.Core.Oracle
 public import QICLean.Circuit.Core.Outcome
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.Circuit.Core.Seq
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Phase estimation

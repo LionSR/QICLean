@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.IsometricProjectorTransport
-public import QICLean.Analysis.Projection.MatrixStarProjection
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import Mathlib.Analysis.Matrix.Hermitian
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Projection.IsometricProjectorTransport
+import QICLean.Analysis.Projection.MatrixStarProjection
+import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Orthogonal range projectors in finite coordinate spaces

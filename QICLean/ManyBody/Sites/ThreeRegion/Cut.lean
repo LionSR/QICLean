@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.SupportedDecomposition
-public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Three regions of a system of sites
@@ -433,6 +435,37 @@ private theorem card_innerConfig_const (R : Finset V) :
   rw [card_innerConfig]
   simp only [Finset.prod_const]
 
+/-- **A slice of a supported operator has the rank bound of the cut.** If `K` lists the entries of
+an operator supported on `D` at the configurations glued from a configuration of `C` and one of a
+family of configurations outside `C`, then `K` has operator Schmidt rank at most
+`q ^ (2 |D ∩ C|)`: the matrix-unit decomposition across the cut at `C` restricts to the slice. -/
+private theorem operatorSchmidtRank_le_of_slice {C : Finset V}
+    {M : Matrix (V → Fin q) (V → Fin q) ℂ} (hM : M ∈ supportedOperators (fun _ ↦ Fin q) D)
+    {Z : Type*} [Finite Z] (γ : Z → ComplConfig (fun _ : V ↦ Fin q) C)
+    (K : Matrix (RegionConfig (fun _ : V ↦ Fin q) C × Z)
+      (RegionConfig (fun _ : V ↦ Fin q) C × Z) ℂ)
+    (hK : ∀ x z x' z', M ((cutEquiv (fun _ ↦ Fin q) C).symm (x, γ z))
+      ((cutEquiv (fun _ ↦ Fin q) C).symm (x', γ z')) = K (x, z) (x', z')) :
+    operatorSchmidtRank K ≤ q ^ (2 * (D ∩ C).card) := by
+  classical
+  have := Fintype.ofFinite Z
+  cases isEmpty_or_nonempty (RegionConfig (fun _ : V ↦ Fin q) C × Z) with
+  | inl _ =>
+    exact (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
+      ⟨Fin.elim0, Fin.elim0, Subsingleton.elim _ _⟩).trans (Nat.zero_le _)
+  | inr hne =>
+    obtain ⟨x₀, z₀⟩ := hne
+    obtain ⟨N, L, R, hN, hdec, _⟩ :=
+      IsSupportedOn.hasProductDecomposition_inner (n := fun _ ↦ q) (B := C) hM
+        ((cutEquiv (fun _ ↦ Fin q) C).symm (x₀, γ z₀)) (c₀ := ‖M‖) le_rfl
+    refine (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
+      ⟨L, fun s ↦ (R s).submatrix γ γ, ?_⟩).trans (hN.trans_eq ?_)
+    · ext ⟨x, z⟩ ⟨x', z'⟩
+      have hentry := congrFun (congrFun hdec (x, γ z)) (x', γ z')
+      rw [← hK]
+      simpa only [Matrix.sum_apply, kronecker_apply, submatrix_apply] using! hentry
+    · rw [card_innerConfig_const, ← pow_mul, Nat.mul_comm (D ∩ C).card 2]
+
 /-- **A supported operator inside `B` has the support-intersection rank bound across
 `A | B \ A`.** For one local dimension `q`, an operator supported on `D ⊆ B` is `K ⊗ 1_{Bᶜ}`
 with operator Schmidt rank of `K` at most `q ^ (2 |D ∩ A|)`. No state, positivity or positive
@@ -449,59 +482,32 @@ theorem exists_reindex_threeCutEquiv_eq_kronecker_one_operatorSchmidtRank_le (hD
           (ComplConfig (fun _ : V ↦ Fin q) B) ℂ) ∧
       operatorSchmidtRank K ≤ q ^ (2 * (D ∩ A).card) := by
   classical
-  set e := threeCutEquiv (fun _ : V ↦ Fin q) hAB
-  by_cases hconfig : Nonempty (V → Fin q)
-  · let σ₀ : V → Fin q := Classical.choice hconfig
-    let x₀ : RegionConfig (fun _ : V ↦ Fin q) A := fun v ↦ σ₀ v
-    let z₀ : ComplConfig (fun _ : V ↦ Fin q) B := fun v ↦ σ₀ v
-    obtain ⟨K, hK⟩ := exists_reindex_threeCutEquiv_eq_kronecker_one hAB
-      (supportedOperators_mono hDB hM)
-    let γ : RegionConfig (fun _ : V ↦ Fin q) (B \ A) → ComplConfig (fun _ : V ↦ Fin q) A :=
-      fun y v ↦ e.symm ((x₀, y), z₀) v
-    have houtside (x : RegionConfig (fun _ : V ↦ Fin q) A)
-        (y : RegionConfig (fun _ : V ↦ Fin q) (B \ A)) (v : {v // v ∉ A}) :
-        e.symm ((x, y), z₀) v = γ y v := by
-      dsimp only [γ]
-      by_cases hvB : v.val ∈ B
-      · rw [threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hvB, v.property⟩),
-          threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hvB, v.property⟩)]
-      · rw [threeCutEquiv_symm_apply_of_not_mem hAB hvB,
-          threeCutEquiv_symm_apply_of_not_mem hAB hvB]
+  obtain ⟨K, hK⟩ := exists_reindex_threeCutEquiv_eq_kronecker_one hAB
+    (supportedOperators_mono hDB hM)
+  cases isEmpty_or_nonempty (ComplConfig (fun _ : V ↦ Fin q) B) with
+  | inl _ =>
+    exact ⟨0, Subsingleton.elim _ _, (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
+      ⟨Fin.elim0, Fin.elim0, by simp⟩).trans (Nat.zero_le _)⟩
+  | inr hne =>
+    obtain ⟨z₀⟩ := hne
+    refine ⟨K, hK, operatorSchmidtRank_le_of_slice hM
+      (fun y v ↦ if h : v.val ∈ B then y ⟨v, Finset.mem_sdiff.2 ⟨h, v.property⟩⟩ else z₀ ⟨v, h⟩) K
+      fun x y x' y' ↦ ?_⟩
     have hglue (x : RegionConfig (fun _ : V ↦ Fin q) A)
         (y : RegionConfig (fun _ : V ↦ Fin q) (B \ A)) :
-        (cutEquiv (fun _ ↦ Fin q) A).symm (x, γ y) = e.symm ((x, y), z₀) := by
-      apply (cutEquiv (fun _ ↦ Fin q) A).injective
-      rw [Equiv.apply_symm_apply]
-      refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-      · exact (threeCutEquiv_symm_apply_of_mem hAB (p := ((x, y), z₀)) v.property).symm
-      · exact (houtside x y v).symm
-    have hslice (x x' : RegionConfig (fun _ : V ↦ Fin q) A)
-        (y y' : RegionConfig (fun _ : V ↦ Fin q) (B \ A)) :
-        M (e.symm ((x, y), z₀)) (e.symm ((x', y'), z₀)) = K (x, y) (x', y') := by
-      have hentry := congrFun (congrFun hK ((x, y), z₀)) ((x', y'), z₀)
-      change M (e.symm ((x, y), z₀)) (e.symm ((x', y'), z₀)) =
-        K (x, y) (x', y') * (1 : Matrix (ComplConfig (fun _ : V ↦ Fin q) B)
-          (ComplConfig (fun _ : V ↦ Fin q) B) ℂ) z₀ z₀ at hentry
-      simpa only [one_apply_eq, mul_one] using hentry
-    obtain ⟨N, L, R, hN, hdec, _⟩ :=
-      IsSupportedOn.hasProductDecomposition_inner (n := fun _ ↦ q) (B := A) hM σ₀
-        (c₀ := ‖M‖) le_rfl
-    have hKdec : HasOperatorSchmidtDecomposition K N := by
-      refine ⟨L, fun s ↦ (R s).submatrix γ γ, ?_⟩
-      ext ⟨x, y⟩ ⟨x', y'⟩
-      have hentry := congrFun (congrFun hdec (x, γ y)) (x', γ y')
-      change M ((cutEquiv (fun _ ↦ Fin q) A).symm (x, γ y))
-          ((cutEquiv (fun _ ↦ Fin q) A).symm (x', γ y')) = _ at hentry
-      rw [hglue x y, hglue x' y', hslice x x' y y'] at hentry
-      simpa only [Matrix.sum_apply, kronecker_apply, submatrix_apply] using hentry
-    refine ⟨K, hK, (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition hKdec).trans ?_⟩
-    calc N ≤ Fintype.card (InnerConfig (fun _ : V ↦ q) A D) ^ 2 := hN
-      _ = q ^ (2 * (D ∩ A).card) := by
-        rw [card_innerConfig_const, ← pow_mul, Nat.mul_comm (D ∩ A).card 2]
-  · have : IsEmpty (V → Fin q) := ⟨fun σ ↦ hconfig ⟨σ⟩⟩
-    refine ⟨0, Matrix.ext fun p ↦ isEmptyElim (e.symm p), ?_⟩
-    exact (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-      ⟨Fin.elim0, Fin.elim0, by simp⟩).trans (Nat.zero_le _)
+        (cutEquiv (fun _ ↦ Fin q) A).symm (x, fun v ↦
+          if h : v.val ∈ B then y ⟨v, Finset.mem_sdiff.2 ⟨h, v.property⟩⟩ else z₀ ⟨v, h⟩) =
+          (threeCutEquiv (fun _ ↦ Fin q) hAB).symm ((x, y), z₀) := by
+      funext v
+      by_cases hA : v ∈ A
+      · rw [cutEquiv_symm_apply_mem _ _ hA, threeCutEquiv_symm_apply_of_mem hAB hA]
+      rw [cutEquiv_symm_apply_not_mem _ _ hA]
+      by_cases hB : v ∈ B
+      · rw [threeCutEquiv_symm_apply_of_mem_sdiff hAB (Finset.mem_sdiff.2 ⟨hB, hA⟩),
+          dite_eq_left hB]
+      · rw [threeCutEquiv_symm_apply_of_not_mem hAB hB, dite_eq_right hB]
+    rw [hglue, hglue]
+    simpa using congrFun (congrFun hK ((x, y), z₀)) ((x', y'), z₀)
 
 /-- **An operator supported outside `A` has the support-intersection rank bound across
 `B \ A | Bᶜ`.** For one local dimension `q`, an operator supported on `D` disjoint from `A` is
@@ -522,58 +528,31 @@ theorem exists_reindex_threeCutEquiv_eq_reindex_one_kronecker_operatorSchmidtRan
             (RegionConfig (fun _ : V ↦ Fin q) A) ℂ) ⊗ₖ K) ∧
         operatorSchmidtRank K ≤ q ^ (2 * (D ∩ (B \ A)).card) := by
   classical
-  set e := threeCutEquiv (fun _ : V ↦ Fin q) hAB
-  by_cases hconfig : Nonempty (V → Fin q)
-  · let σ₀ : V → Fin q := Classical.choice hconfig
-    let x₀ : RegionConfig (fun _ : V ↦ Fin q) A := fun v ↦ σ₀ v
-    let y₀ : RegionConfig (fun _ : V ↦ Fin q) (B \ A) := fun v ↦ σ₀ v
-    obtain ⟨K, hK⟩ := exists_reindex_threeCutEquiv_eq_reindex_one_kronecker hAB hDA hM
-    let γ : ComplConfig (fun _ : V ↦ Fin q) B → ComplConfig (fun _ : V ↦ Fin q) (B \ A) :=
-      fun z v ↦ e.symm ((x₀, y₀), z) v
-    have houtside (y : RegionConfig (fun _ : V ↦ Fin q) (B \ A))
-        (z : ComplConfig (fun _ : V ↦ Fin q) B) (v : {v // v ∉ B \ A}) :
-        e.symm ((x₀, y), z) v = γ z v := by
-      dsimp only [γ]
-      by_cases hvA : v.val ∈ A
-      · rw [threeCutEquiv_symm_apply_of_mem hAB hvA, threeCutEquiv_symm_apply_of_mem hAB hvA]
-      · have hvB : v.val ∉ B := fun hvB ↦ v.property (Finset.mem_sdiff.2 ⟨hvB, hvA⟩)
-        rw [threeCutEquiv_symm_apply_of_not_mem hAB hvB,
-          threeCutEquiv_symm_apply_of_not_mem hAB hvB]
+  obtain ⟨K, hK⟩ := exists_reindex_threeCutEquiv_eq_reindex_one_kronecker hAB hDA hM
+  cases isEmpty_or_nonempty (RegionConfig (fun _ : V ↦ Fin q) A) with
+  | inl _ =>
+    exact ⟨0, Subsingleton.elim _ _, (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
+      ⟨Fin.elim0, Fin.elim0, by simp⟩).trans (Nat.zero_le _)⟩
+  | inr hne =>
+    obtain ⟨x₀⟩ := hne
+    let γ (z : ComplConfig (fun _ : V ↦ Fin q) B) : ComplConfig (fun _ : V ↦ Fin q) (B \ A) :=
+      fun v ↦ if h : v.val ∈ A then x₀ ⟨v, h⟩ else
+        z ⟨v, fun hB ↦ v.property (Finset.mem_sdiff.2 ⟨hB, h⟩)⟩
     have hglue (y : RegionConfig (fun _ : V ↦ Fin q) (B \ A))
         (z : ComplConfig (fun _ : V ↦ Fin q) B) :
-        (cutEquiv (fun _ ↦ Fin q) (B \ A)).symm (y, γ z) = e.symm ((x₀, y), z) := by
-      apply (cutEquiv (fun _ ↦ Fin q) (B \ A)).injective
-      rw [Equiv.apply_symm_apply]
-      refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-      · exact (threeCutEquiv_symm_apply_of_mem_sdiff hAB (p := ((x₀, y), z)) v.property).symm
-      · exact (houtside y z v).symm
-    have hslice (y y' : RegionConfig (fun _ : V ↦ Fin q) (B \ A))
-        (z z' : ComplConfig (fun _ : V ↦ Fin q) B) :
-        M (e.symm ((x₀, y), z)) (e.symm ((x₀, y'), z')) = K (y, z) (y', z') := by
-      have hentry := congrFun (congrFun hK ((x₀, y), z)) ((x₀, y'), z')
-      change M (e.symm ((x₀, y), z)) (e.symm ((x₀, y'), z')) =
-        (1 : Matrix (RegionConfig (fun _ : V ↦ Fin q) A)
-          (RegionConfig (fun _ : V ↦ Fin q) A) ℂ) x₀ x₀ * K (y, z) (y', z') at hentry
-      simpa only [one_apply_eq, one_mul] using hentry
-    obtain ⟨N, L, R, hN, hdec, _⟩ :=
-      IsSupportedOn.hasProductDecomposition_inner (n := fun _ ↦ q) (B := B \ A) hM σ₀
-        (c₀ := ‖M‖) le_rfl
-    have hKdec : HasOperatorSchmidtDecomposition K N := by
-      refine ⟨L, fun s ↦ (R s).submatrix γ γ, ?_⟩
-      ext ⟨y, z⟩ ⟨y', z'⟩
-      have hentry := congrFun (congrFun hdec (y, γ z)) (y', γ z')
-      change M ((cutEquiv (fun _ ↦ Fin q) (B \ A)).symm (y, γ z))
-          ((cutEquiv (fun _ ↦ Fin q) (B \ A)).symm (y', γ z')) = _ at hentry
-      rw [hglue y z, hglue y' z', hslice y y' z z'] at hentry
-      simpa only [Matrix.sum_apply, kronecker_apply, submatrix_apply] using hentry
-    refine ⟨K, hK, (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition hKdec).trans ?_⟩
-    calc N ≤ Fintype.card (InnerConfig (fun _ : V ↦ q) (B \ A) D) ^ 2 := hN
-      _ = q ^ (2 * (D ∩ (B \ A)).card) := by
-        rw [card_innerConfig_const, ← pow_mul, Nat.mul_comm (D ∩ (B \ A)).card 2]
-  · have : IsEmpty (V → Fin q) := ⟨fun σ ↦ hconfig ⟨σ⟩⟩
-    refine ⟨0, Matrix.ext fun p ↦ isEmptyElim (e.symm p), ?_⟩
-    exact (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-      ⟨Fin.elim0, Fin.elim0, by simp⟩).trans (Nat.zero_le _)
+        (cutEquiv (fun _ ↦ Fin q) (B \ A)).symm (y, γ z) =
+          (threeCutEquiv (fun _ ↦ Fin q) hAB).symm ((x₀, y), z) := by
+      funext v
+      by_cases hBA : v ∈ B \ A
+      · rw [cutEquiv_symm_apply_mem _ _ hBA, threeCutEquiv_symm_apply_of_mem_sdiff hAB hBA]
+      rw [cutEquiv_symm_apply_not_mem _ _ hBA]
+      by_cases hA : v ∈ A
+      · rw [threeCutEquiv_symm_apply_of_mem hAB hA]; exact dite_eq_left hA
+      · rw [threeCutEquiv_symm_apply_of_not_mem hAB fun hB ↦ hBA (Finset.mem_sdiff.2 ⟨hB, hA⟩)]
+        exact dite_eq_right hA
+    refine ⟨K, hK, operatorSchmidtRank_le_of_slice hM γ K fun y z y' z' ↦ ?_⟩
+    rw [hglue, hglue]
+    simpa using congrFun (congrFun hK ((x₀, y), z)) ((x₀, y'), z')
 
 end SchmidtRank
 

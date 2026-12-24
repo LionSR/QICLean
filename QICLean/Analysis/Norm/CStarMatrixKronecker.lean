@@ -24,7 +24,6 @@ when $n$ is nonempty.
 ## Main results
 
 * `CStarMatrix.leftKroneckerEmbed_apply_apply` — its entrywise formula.
-* `CStarMatrix.leftKroneckerEmbed_injective` — injectivity for a nonempty identity factor.
 -/
 
 @[expose] public section
@@ -46,14 +45,5 @@ theorem leftKroneckerEmbed_apply_apply (A : CStarMatrix m m ℂ) (i j : m × n) 
     leftKroneckerEmbed (n := n) A i j = A i.1 j.1 * if i.2 = j.2 then 1 else 0 := by
   change A i.1 j.1 * (1 : Matrix n n ℂ) i.2 j.2 = _
   simp [Matrix.one_apply]
-
-/-- The left Kronecker homomorphism is injective when the identity factor is nonempty. -/
-theorem leftKroneckerEmbed_injective [Nonempty n] :
-    Function.Injective (leftKroneckerEmbed (m := m) (n := n)) := by
-  intro A B h
-  ext i j
-  let k : n := Classical.choice ‹Nonempty n›
-  have hij := congrFun (congrFun h (i, k)) (j, k)
-  simpa using hij
 
 end CStarMatrix

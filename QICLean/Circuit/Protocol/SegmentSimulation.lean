@@ -9,6 +9,7 @@ public import QICLean.Circuit.Protocol.PowerSeriesWord
 public import QICLean.Circuit.Model.UnitaryResources
 public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 public import QICLean.ManyBody.Sites.Twirl
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # A circuit for a short time-dependent evolution

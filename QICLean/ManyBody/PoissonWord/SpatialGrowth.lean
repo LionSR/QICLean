@@ -6,11 +6,18 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
-public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Probability.PoissonWord.WeightedGrowth
 public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
 public import QICLean.ManyBody.Sites.GraphBall
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Probability.PoissonWord.PoissonWordMarked
+public import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
+import QICLean.Probability.PoissonWord.WeightedGrowth
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 
 /-!
 # Actual channel-family weighted rows on a finite lattice domain
@@ -150,7 +157,7 @@ after the entire prefix. Source: area law, `09-amplification.tex`, lines 161–1
   simp only [PoissonWord.append, List.ofFn_fin_append, PoissonWord.ofFn_singleton,
     spectatorRootChannelWord_append_singleton]
 
-variable [Fintype κ] [NeZero q]
+variable [Fintype κ]
 
 /-- A weighted graph kernel controlling the literal one-step physical
 oscillations gives integrability, expected spatial decay and exact vanishing
@@ -158,7 +165,7 @@ at infinite distance from the initial support. The initial coefficient is
 derived from the supported physical blocks of `B`, with no Hermiticity or
 nonempty spectator hypothesis. Source: area law, `09-amplification.tex`,
 lines 161–188. -/
-theorem integrable_and_integral_siteOscillation_le_of_graph_kernel
+theorem integrable_and_integral_siteOscillation_le_of_graph_kernel [NeZero q]
     (G : SimpleGraph ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (A : ι → ι → ℝ) {β α v : ℝ}
     (hβ : 0 ≤ β) (hα : 0 < α) (hα₁ : α ≤ 1) (hv : 0 ≤ v)
@@ -214,7 +221,7 @@ component-supported positive contractions and their localization tails. The
 cutoff covers every retained anchor, and the assumed row bound is for the
 literal graph-ball incidence kernel with the derived tail coefficient.
 Source: area law, `09-amplification.tex`, lines 139–188. -/
-theorem integrable_and_integral_siteOscillation_le_graphChannelEventKernel
+theorem integrable_and_integral_siteOscillation_le_graphChannelEventKernel [NeZero q]
     (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
     (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)

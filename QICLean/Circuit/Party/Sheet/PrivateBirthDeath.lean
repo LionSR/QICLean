@@ -5,33 +5,27 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Sheet.BirthDeath
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Circuit.Party.Sheet.Defs
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+public import QICLean.Circuit.Party.Sheet.Placement
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Births and deaths of a sheet at one party
 
 In Lemma 6.5 of the polynomial-PEPS manuscript the party `Q∘` receiving the sites `T` may be
-the party `P∘` that owns them. Then the birth needs no pair source: it is the private
-contraction `Kᴴ K` at `P∘`, with `K = ⟨s| (1_T ⊗ V)` the kernel of the splitting data `σ`
-(`Sheet.privateBirthWord`), and its operator in the canonical coordinates of the two sheets is
-again the canonical map `𝐁` of the splitting data (`Sheet.op_privateBirthWord`). The death is
-the chain of the adjoint local operations, without gates (`Sheet.privateDeathChain`); since `𝐁`
-is self-adjoint its operator is `𝐁` as well (`Sheet.op_privateDeathChain`).
-
-## Main definitions
-
-* `QuantumCircuit.Party.Sheet.privateBirthWord`, `QuantumCircuit.Party.Sheet.privateDeathChain`.
+the party `P∘` that owns them. Then the sheet does not change, and the birth needs no pair
+source: the canonical map `𝐁 = 1_E ⊗ Kᴴ K` of the splitting data is supported on the sites
+outside the environment `E`, which `P∘` owns, so it is the placement of a contraction at `P∘`.
+The death is the same contraction.
 
 ## Main results
 
-* `QuantumCircuit.Party.Sheet.op_privateBirthWord`,
-  `QuantumCircuit.Party.Sheet.isAllowed_privateBirthWord`,
-  `QuantumCircuit.Party.Sheet.usesOnly_privateBirthWord`,
-  `QuantumCircuit.Party.Sheet.sourceCount_privateBirthWord`.
-* `QuantumCircuit.Party.Sheet.op_privateDeathChain`,
-  `QuantumCircuit.Party.Sheet.isAllowed_privateDeathChain`,
-  `QuantumCircuit.Party.Sheet.usesOnly_privateDeathChain`,
-  `QuantumCircuit.Party.Sheet.numGates_privateDeathChain`.
+* `QuantumCircuit.Party.Sheet.exists_privateBirthWord`,
+  `QuantumCircuit.Party.Sheet.exists_privateDeathChain`.
 
 ## References
 
@@ -44,156 +38,100 @@ is self-adjoint its operator is `𝐁` as well (`Sheet.op_privateDeathChain`).
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
 
-namespace QuantumCircuit.Party
+namespace QuantumCircuit.Party.Sheet
 
-namespace Sheet
+variable {ι P : Type} [Fintype ι] [DecidableEq ι] [DecidableEq P]
+  {q : ℕ} {S : Sheet ι P} {T E : Finset ι} {P₀ : P}
 
-variable {ι P : Type} [Fintype ι] [DecidableEq ι] [Fintype P] [DecidableEq P] {q : ℕ}
+/-- A private birth with a prescribed environment has a local matrix at `P∘` of norm at most one
+whose operator is the canonical map of the splitting data. -/
+private theorem exists_privateBirthMatrix [Fintype P]
+    (hTP : ∀ x ∈ T, S.owner x = P₀) (hU : ∀ x ∉ T ∪ E, S.owner x = P₀)
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    ∃ L : Matrix (S.system q P₀) (S.system q P₀) ℂ, ‖L‖ ≤ 1 ∧
+      (PartyCircuit.localOp (G := SourceGate) P₀ (fun _ _ ↦ rfl) L).op SourceGate.ev =
+        reindex (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
+          (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
+          (configBirthOp Finset.subset_union_left σ) := by
+  classical
+  let X : ι → Type := fun _ ↦ Fin q
+  let D := blockPreimage S.owner {P₀}
+  have hsub : ((T ∪ E) \ T)ᶜ ⊆ D := by
+    intro x hx
+    apply (mem_blockPreimage_singleton S.owner).mpr
+    by_cases hT : x ∈ T
+    · exact hTP x hT
+    · exact hU x fun hTE' ↦ (Finset.mem_compl.mp hx) (Finset.mem_sdiff.mpr ⟨hTE', hT⟩)
+  have hsup := (isSupportedOn_configBirthOp Finset.subset_union_left σ).mono hsub
+  let e := blockConfigEquiv S.owner X
+  rcases isEmpty_or_nonempty (Config X) with he | hx
+  · let : IsEmpty (Config (S.system q)) := ⟨fun z ↦ he.false (e z)⟩
+    let L : Matrix (S.system q P₀) (S.system q P₀) ℂ := 0
+    refine ⟨L, ?_, Subsingleton.elim _ _⟩
+    simp [L]
+  · let x := Classical.choice hx
+    have hsites : ∀ _ : ι, Nonempty (Fin q) := fun v ↦ ⟨x v⟩
+    obtain ⟨K, hK⟩ := exists_eq_place_of_mem_supportedOperators hsup
+    have hn : ‖K‖ ≤ 1 := by
+      rw [← @norm_place ι _ _ (fun _ ↦ Fin q) _ D _ hsites K, ← hK]
+      exact norm_configBirthOp_le_one Finset.subset_union_left σ
+    let ε := blockRegionConfigEquiv S.owner X {P₀}
+    let M := reindex ε.symm ε.symm K
+    let a := siteEquiv (S.system q) P₀
+    let L := reindex a a M
+    have hL : ‖L‖ ≤ 1 :=
+      (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_reindex_le _ _ _).trans hn)
+    let w : Word (S.system q) (S.system q) := PartyCircuit.localOp P₀ (fun _ _ ↦ rfl) L
+    refine ⟨L, hL, ?_⟩
+    change w.op = _
+    have hop : w.op = place {P₀} M := by
+      dsimp only [w]
+      rw [Word.op, PartyCircuit.op_localOp, placeBetween_eq_place]
+      congr 1
+      ext y z
+      change M (a.symm (a y)) (a.symm (a z)) = M y z
+      simp
+    rw [hop, hK]
+    apply (reindex e e).injective
+    change reindex (blockConfigEquiv S.owner X) (blockConfigEquiv S.owner X) (place {P₀} M) =
+      reindex e e (reindex e.symm e.symm (place D K))
+    refine (reindex_blockConfigEquiv_place S.owner (X := X) {P₀} M).trans ?_
+    calc
+      place D (reindex ε ε M) = place D K :=
+        congrArg (place D) ((reindex ε ε).apply_symm_apply K)
+      _ = reindex e e (reindex e.symm e.symm (place D K)) :=
+        ((reindex e e).apply_symm_apply (place D K)).symm
 
-section Private
-
-variable {S : Sheet ι P} {T : Finset ι} {P₀ : P}
-
-/-- **The local operations of a private birth** (`Q∘ = P∘`): the contraction `Kᴴ K` at `P∘`,
-the identity elsewhere. Source: `05-frames.tex`, lines 445–446. -/
-noncomputable def privateBirthFamily (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) (s : P) :
-    Matrix ((S.changeOwner T P₀).system q s) (S.system q s) ℂ :=
-  if hs : s = P₀ then cast (congrArg (fun r ↦ Matrix ((S.changeOwner T P₀).system q r)
-      (S.system q r) ℂ) hs.symm)
-    (reindex (S.birthEquivSelf T P₀).symm (birthEquivP hTP).symm
-      ((birthKernel σ.V σ.s)ᴴ * birthKernel σ.V σ.s))
-  else (Equiv.cast (system_eq_of_owner_iff S
-    (S.changeOwner_owner_eq_iff_of_ne hTP hs hs))).toPEquiv.toMatrix
-
-/-- **The birth and the death when the two owners agree** (`Q∘ = P∘`): the private contraction
-`Kᴴ K` at `P∘`. Source: proof of Lemma 6.5, `05-frames.tex`, lines 445–446. -/
-noncomputable def privateBirthWord (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    Word (S.system q) ((S.changeOwner T P₀).system q) :=
-  PartyCircuit.localOps (privateBirthFamily hTP σ)
-
-/-- **The private birth word in canonical coordinates** is the canonical map `𝐁` of the
-splitting data. -/
-theorem op_privateBirthWord (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateBirthWord hTP σ).op =
-      reindex (blockConfigEquiv (S.changeOwner T P₀).owner fun _ ↦ Fin q).symm
-        (blockConfigEquiv S.owner fun _ ↦ Fin q).symm
+/-- If the recipient is the central party itself, the canonical birth operator is one
+allowed local contraction. The environment may contain sites of the central party.
+The contraction leaves the environment fixed. Source: polynomial-PEPS, Lemma 6.5,
+`05-frames.tex`, lines 434–446. -/
+theorem exists_privateBirthWord [Fintype P]
+    (hTP : ∀ x ∈ T, S.owner x = P₀) (hU : ∀ x ∉ T ∪ E, S.owner x = P₀)
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    ∃ w : Word (S.system q) (S.system q),
+      w.IsAllowed ∧ w.UsesOnly {P₀} ∧ w.sourceCount = 0 ∧
+      w.op = reindex (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
+        (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
         (configBirthOp Finset.subset_union_left σ) := by
-  ext y x
-  rw [privateBirthWord, show Word.op (PartyCircuit.localOps (privateBirthFamily hTP σ)) =
-      piKronecker (privateBirthFamily hTP σ) from PartyCircuit.op_localOps _ _, reindex_apply,
-    submatrix_apply, Equiv.symm_symm, Equiv.symm_symm, configBirthOp_apply_changeOwner_self hTP,
-    piKronecker_apply, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ P₀)]
-  have hP : privateBirthFamily hTP σ P₀ (y P₀) (x P₀) =
-      ((birthKernel σ.V σ.s)ᴴ * birthKernel σ.V σ.s) (S.birthEquivSelf T P₀ (y P₀))
-        (birthEquivP hTP (x P₀)) := by
-    rw [privateBirthFamily, dite_eq_left rfl, cast_eq, reindex_apply, submatrix_apply,
-      Equiv.symm_symm, Equiv.symm_symm]
-  have hR : ∀ r ∈ Finset.univ.erase P₀, privateBirthFamily hTP σ r (y r) (x r) =
-      if ∀ v, S.owner v = r → blockConfigEquiv (S.changeOwner T P₀).owner (fun _ ↦ Fin q) y v =
-        blockConfigEquiv S.owner (fun _ ↦ Fin q) x v then 1 else 0 := fun r hr ↦ by
-    have hrP : r ≠ P₀ := (Finset.mem_erase.mp hr).1
-    rw [privateBirthFamily, dite_eq_right hrP]
-    simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
-      Equiv.cast_apply]
-    exact if_congr (cast_changeOwner_system_iff hTP hrP hrP y x _) rfl rfl
-  rw [hP, Finset.prod_congr rfl hR, Finset.prod_boole, mul_comm]
-  congr 1
-  split_ifs <;> rfl
+  obtain ⟨L, hn, hop⟩ := exists_privateBirthMatrix hTP hU σ
+  exact ⟨PartyCircuit.localOp P₀ (fun _ _ ↦ rfl) L, Word.isAllowed_localOp _ _ _ hn,
+    Set.mem_singleton P₀, rfl, hop⟩
 
-omit [Fintype P] in
-/-- The private birth word is allowed. -/
-theorem isAllowed_privateBirthWord (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateBirthWord hTP σ).IsAllowed := by
-  intro r
-  by_cases hrP : r = P₀
-  · subst hrP
-    rw [privateBirthFamily, dite_eq_left rfl, cast_eq]
-    have h := norm_birthKernel_le_one σ.isIsometry σ.star_s
-    exact (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_mul_le_one _ _
-      ((l2_opNorm_conjTranspose _).trans_le h) h)
-  rw [privateBirthFamily, dite_eq_right hrP]
-  exact l2_opNorm_toMatrix_toPEquiv_le _
-
-omit [Fintype P] in
-/-- The private birth word uses only `P∘`. -/
-theorem usesOnly_privateBirthWord (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateBirthWord hTP σ).UsesOnly {P₀} := by
-  intro r hr
-  have hrP : r ≠ P₀ := hr
-  refine ⟨system_eq_of_owner_iff S (S.changeOwner_owner_eq_iff_of_ne hTP hrP hrP), fun y x ↦ ?_⟩
-  rw [privateBirthFamily, dite_eq_right hrP]
-  simp [PEquiv.toMatrix_apply]
-
-omit [Fintype P] in
-/-- The private birth word has no pair source. -/
-theorem sourceCount_privateBirthWord (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateBirthWord hTP σ).sourceCount = 0 :=
-  rfl
-
-/-- **The death when the two owners agree** (`Q∘ = P∘`): the private contraction `Kᴴ K` at
-`P∘`, as a chain without gates; its local operations are the adjoints of those of the private
-birth. Source: proof of Lemma 6.5, `05-frames.tex`, lines 442–446. -/
-noncomputable def privateDeathChain (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    PartyCircuit (ChainGate (P := P)) ((S.changeOwner T P₀).system q) (S.system q) :=
-  PartyCircuit.localOps fun r ↦ (privateBirthFamily hTP σ r)ᴴ
-
-/-- **The private death chain in canonical coordinates** is the canonical map `𝐁` of the
-splitting data, which is self-adjoint. -/
-theorem op_privateDeathChain (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateDeathChain hTP σ).op chainEv =
-      reindex (blockConfigEquiv S.owner fun _ ↦ Fin q).symm
-        (blockConfigEquiv (S.changeOwner T P₀).owner fun _ ↦ Fin q).symm
+/-- A private death with a prescribed environment is the same allowed local contraction
+as the private birth. Its chain has no pair effects. Source: polynomial-PEPS, Lemma 6.5,
+`05-frames.tex`, lines 445–446. -/
+theorem exists_privateDeathChain [Fintype P]
+    (hTP : ∀ x ∈ T, S.owner x = P₀) (hU : ∀ x ∉ T ∪ E, S.owner x = P₀)
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E)) :
+    ∃ M : PartyCircuit (ChainGate (P := P)) (S.system q) (S.system q),
+      M.IsAllowed chainEv ChainGate.IsAllowed ∧ M.UsesOnly {P₀} ∧
+      M.ForallGate (fun _ _ _ g ↦ Sum.isRight g) ∧ M.numGates = 0 ∧
+      M.op chainEv = reindex (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
+        (blockConfigEquiv S.owner (fun _ ↦ Fin q)).symm
         (configBirthOp Finset.subset_union_left σ) := by
-  rw [privateDeathChain, PartyCircuit.op_localOps, ← conjTranspose_piKronecker,
-    ← show Word.op (PartyCircuit.localOps (privateBirthFamily hTP σ)) =
-      piKronecker (privateBirthFamily hTP σ) from PartyCircuit.op_localOps _ _,
-    ← privateBirthWord, op_privateBirthWord, conjTranspose_reindex,
-    (configBirthOp_isHermitian Finset.subset_union_left σ).eq]
+  obtain ⟨L, hn, hop⟩ := exists_privateBirthMatrix hTP hU σ
+  refine ⟨PartyCircuit.localOp P₀ (fun _ _ ↦ rfl) L, hn, Set.mem_singleton P₀, trivial, rfl, ?_⟩
+  simpa only [PartyCircuit.op_localOp] using hop
 
-omit [Fintype P] in
-/-- The private death chain is allowed. -/
-theorem isAllowed_privateDeathChain (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateDeathChain hTP σ).IsAllowed chainEv ChainGate.IsAllowed := fun r ↦
-  (l2_opNorm_conjTranspose _).trans_le (isAllowed_privateBirthWord hTP σ r)
-
-omit [Fintype P] in
-/-- The private death chain uses only `P∘`. -/
-theorem usesOnly_privateDeathChain (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateDeathChain hTP σ).UsesOnly {P₀} := by
-  intro r hr
-  have hrP : r ≠ P₀ := hr
-  have e := system_eq_of_owner_iff (q := q) S (S.changeOwner_owner_eq_iff_of_ne hTP hrP hrP)
-  refine ⟨e.symm, fun x y ↦ ?_⟩
-  change (privateBirthFamily hTP σ r)ᴴ x y = _
-  rw [conjTranspose_apply, privateBirthFamily, dite_eq_right hrP]
-  simp only [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
-    Equiv.cast_apply]
-  by_cases h : x = cast e y
-  · subst h
-    simp
-  · have h₁ : ¬cast e y = x := fun h' ↦ h h'.symm
-    have h₂ : ¬cast e.symm x = y := fun h' ↦ h (by rw [← h', cast_cast, cast_eq])
-    simp only [h₁, h₂, ↓reduceIte, star_zero]
-
-omit [Fintype P] in
-/-- The private death chain has no gate. -/
-theorem numGates_privateDeathChain (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀)) :
-    (privateDeathChain hTP σ).numGates = 0 :=
-  rfl
-
-end Private
-
-end Sheet
-
-end QuantumCircuit.Party
+end QuantumCircuit.Party.Sheet

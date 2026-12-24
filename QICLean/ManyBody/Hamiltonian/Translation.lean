@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Data.ZMod.ValMinAbs
-public import Mathlib.LinearAlgebra.Eigenspace.Pi
-public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
 public import QICLean.ManyBody.Sites.SupportedUnitary
 public import QICLean.ManyBody.Sites.GraphBall
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Pi
+import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import QICLean.Algebra.Combinatorics.ZModDisplacement
 
 /-!
 # Translations, momentum sectors and supercells

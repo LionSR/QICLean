@@ -7,6 +7,9 @@ module
 
 public import QICLean.Circuit.Compile.QCccAdaptiveNormalForm
 public import QICLean.Circuit.Core.Qudit
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
 # Local Bell teleportation and site-concentrated wire encodings on `portRing`
@@ -42,7 +45,7 @@ namespace QuantumCircuit
 section LocalBellTeleportation
 
 /-- Fixed-ancilla square Stinespring unitary extending a TP instrument `M : Fin R → M_B(ℂ)`. -/
-theorem exists_square_stinespring {B R : ℕ} [NeZero B] (hR : 0 < R)
+theorem exists_square_stinespring {B R : ℕ} (hR : 0 < R)
     (M : Fin R → Matrix (Fin B) (Fin B) ℂ) (hM : ∑ r, (M r)ᴴ * M r = 1) :
     ∃ V ∈ unitaryGroup (Fin B × Fin R) ℂ,
       ∀ y x r, V (y, r) (x, ⟨0, hR⟩) = M r y x := by
@@ -139,11 +142,11 @@ theorem bellMeas_mem_unitaryGroup (B : ℕ) [NeZero B] :
   exact Unitary.star_mem (bellPrep_mem_unitaryGroup B)
 
 /-- Pauli frame unitary `P_{a,b}` on `Fin B` produced by Bell-basis outcome `(a, b)`. -/
-noncomputable def bellFrame (B : ℕ) [NeZero B] (a b : Fin B) : Matrix (Fin B) (Fin B) ℂ :=
+noncomputable def bellFrame (B : ℕ) (a b : Fin B) : Matrix (Fin B) (Fin B) ℂ :=
   fun k' x ↦ if k' = b + x then
     star (exp (2 * Real.pi * I * ((x : ℕ) * (a : ℕ) : ℂ) / B)) else 0
 
-theorem bellFrame_mem_unitaryGroup (B : ℕ) [NeZero B] (a b : Fin B) :
+theorem bellFrame_mem_unitaryGroup (B : ℕ) (a b : Fin B) :
     bellFrame B a b ∈ unitaryGroup (Fin B) ℂ := by
   rw [mem_unitaryGroup_iff', star_eq_conjTranspose]
   ext x y
@@ -427,6 +430,117 @@ private theorem siteWireCellEquiv_config_symm (w₂ : Fin W) (X : Fin N → Type
   dsimp only [siteWireCellEquiv, siteWireConfigEquiv, Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk]
   simp only [↓reduceDIte]; exact cast_cast _ _ _
 
+/-- The configurations of the wires, grouped by site. -/
+private def siteCellsEquiv (Xw : Fin N × Fin W → Type) :
+    Config Xw ≃ ∀ i : Fin N, RegionConfig Xw ((Geometry.portRing N W).cell (Sum.inl i)) where
+  toFun x _ v := x v
+  invFun f p := f p.1 ⟨p, Finset.mem_product.mpr ⟨Finset.mem_singleton_self _, Finset.mem_univ _⟩⟩
+  left_inv _ := rfl
+  right_inv f := funext fun i ↦ funext fun ⟨⟨j, w⟩, hp⟩ ↦ by
+    obtain rfl : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1
+    rfl
+
+/-- A whole-site layer acts on a product over the sites factor by factor. -/
+private theorem wholeSiteLayer_map_piKronecker {Xw Zw : Fin N × Fin W → Type}
+    [∀ p, Fintype (Xw p)] [∀ p, DecidableEq (Xw p)] [∀ p, Fintype (Zw p)]
+    [∀ p, DecidableEq (Zw p)]
+    (K : ∀ i : Fin N, KrausFamily
+      (RegionConfig Xw ((Geometry.portRing N W).cell (Sum.inl i)))
+      (RegionConfig Zw ((Geometry.portRing N W).cell (Sum.inl i))))
+    (A : ∀ i, Matrix (RegionConfig Xw ((Geometry.portRing N W).cell (Sum.inl i)))
+      (RegionConfig Xw ((Geometry.portRing N W).cell (Sum.inl i))) ℂ) :
+    (Circuit.ofLayer (wholeSiteLayer K)).map KrausGate.ev
+        ((piKronecker A).submatrix (siteCellsEquiv Xw) (siteCellsEquiv Xw)) =
+      (piKronecker fun i ↦ (K i).map (A i)).submatrix (siteCellsEquiv Zw) (siteCellsEquiv Zw) := by
+  have hk (idx : (wholeSiteLayer K).Index) : (wholeSiteLayer K).kraus KrausGate.ev idx =
+      (piKronecker fun i ↦ (K i).op (wholeSiteLayerIndexEquiv K idx i)).submatrix
+        (siteCellsEquiv Zw) (siteCellsEquiv Xw) := wholeSiteLayer_kraus_eq K idx
+  rw [Circuit.map_ofLayer, KrausFamily.map_apply]
+  change ∑ idx : (wholeSiteLayer K).Index, (wholeSiteLayer K).kraus KrausGate.ev idx * _ *
+      ((wholeSiteLayer K).kraus KrausGate.ev idx)ᴴ = _
+  simp_rw [hk, conjTranspose_submatrix, submatrix_mul_equiv, conjTranspose_piKronecker,
+    piKronecker_mul]
+  ext y y'
+  simp only [Matrix.sum_apply, submatrix_apply, piKronecker_apply, KrausFamily.map_apply]
+  rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
+  exact Fintype.sum_equiv (wholeSiteLayerIndexEquiv K) _ _ fun _ ↦ rfl
+
+/-- The encoding of `siteWire W w₂ X` into qudits along a sitewise wire code, and its left inverse,
+are whole-site layers with unitary dilations of depth `0`: the decoder inverts the encoder at each
+site. -/
+private theorem exists_siteWire_code {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w₂ ≠ 0)
+    {X : Fin N → Type} [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)] [∀ i, Nonempty (X i)]
+    (a : ∀ i, X i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
+    (hD : ∀ i, ∃ w, (i, w) ∈ nonPortWires N W) :
+    ∃ Φ_enc Φ_dec, IsUnitaryDilation (Geometry.portRing N W) (nonPortWires N W) d 0 Φ_enc ∧
+      IsUnitaryDilation (Geometry.portRing N W) (nonPortWires N W) d 0 Φ_dec ∧
+      Φ_enc ∘ₗ (reindexAlgEquiv ℂ ℂ (siteWireConfigEquiv W w₂ X).symm).toLinearMap =
+        (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d))).toLinearMap ∘ₗ
+          (encodeCircuit (Geometry.ring N) a).map KrausGate.ev ∧
+      Φ_dec ∘ₗ Φ_enc = LinearMap.id := by
+  let emb : ∀ i, RegionConfig (siteWire W w₂ X) ((Geometry.portRing N W).cell (Sum.inl i)) ↪
+      RegionConfig (Qudits (Fin N × Fin W) d) ((Geometry.portRing N W).cell (Sum.inl i)) :=
+    fun i ↦ ((siteWireCellEquiv w₂ X i).toEmbedding.trans (a i)).trans
+      (siteCellBlockEquiv (Qudits (Fin N × Fin W) d) i).symm.toEmbedding
+  have : ∀ p : Fin N × Fin W, Nonempty (siteWire W w₂ X p) := fun p ↦ by
+    unfold siteWire; split_ifs <;> infer_instance
+  have hX (p : Fin N × Fin W) (hp : p ∉ nonPortWires N W) :
+      0 < Nat.card (siteWire W w₂ X p) ∧ Nat.card (siteWire W w₂ X p) ≤ d := by
+    have hp0 : p.2 = 0 := by simpa [nonPortWires] using hp
+    rw [card_siteWire_ne X (hp0 ▸ hw₂.symm)]
+    exact ⟨Nat.one_pos, Nat.succ_le_of_lt (NeZero.pos d)⟩
+  have hd (p : Fin N × Fin W) (_ : p ∉ nonPortWires N W) :
+      0 < Nat.card (Qudits (Fin N × Fin W) d p) ∧ Nat.card (Qudits (Fin N × Fin W) d p) ≤ d :=
+    ⟨by simpa [Qudits] using NeZero.pos d, by simp [Qudits]⟩
+  let K i := KrausFamily.decode (emb i) ((siteWireCellEquiv w₂ X i).symm (Classical.arbitrary _))
+  refine ⟨_, _, wholeSiteLayer_isUnitaryDilation _ hD hX hd (fun i ↦ KrausFamily.embed (emb i))
+      fun _ ↦ KrausFamily.isTP_embed _,
+    wholeSiteLayer_isUnitaryDilation _ hD hd hX K fun _ ↦ KrausFamily.isTP_decode _ _,
+    LinearMap.ext fun ρ ↦ ?_, ?_⟩
+  · simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
+    dsimp only [KrausFamily.embed]
+    rw [wholeSiteLayer_map_single_apply, reindexAlgEquiv_eq_basisInclusion_mul,
+      reindexAlgEquiv_eq_basisInclusion_mul, map_encodeCircuit]
+    let M : Matrix (Config (Qudits (Fin N × Fin W) d)) (Config (siteWire W w₂ X)) ℂ :=
+      Matrix.of fun y x ↦ ∏ i : Fin N, basisInclusion (emb i) (fun v ↦ y v) (fun v ↦ x v)
+    have hM : M = basisInclusion (((siteCellsEquiv _).toEmbedding.trans
+        (Function.Embedding.piCongrRight emb)).trans (siteCellsEquiv _).symm.toEmbedding) := by
+      change (piKronecker fun i ↦ basisInclusion (emb i)).submatrix (siteCellsEquiv _)
+        (siteCellsEquiv _) = _
+      rw [piKronecker_basisInclusion]
+      ext y x
+      simp only [basisInclusion, submatrix_apply, id_eq, Matrix.one_apply]
+      exact if_congr (Equiv.eq_symm_apply _).symm rfl rfl
+    have hbi : M * basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding =
+        basisInclusion ((Function.Embedding.piCongrRight a).trans
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) := by
+      rw [hM, basisInclusion_mul_basisInclusion]
+      refine congrArg basisInclusion (Function.Embedding.ext fun x ↦ funext fun ⟨i, w⟩ ↦ ?_)
+      change a i (siteWireCellEquiv w₂ X i
+        (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val)) _ = a i (x i) _
+      rw [siteWireCellEquiv_config_symm]
+    calc M * (basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding * ρ *
+            (basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding)ᴴ) * Mᴴ
+        = (M * basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding) * ρ *
+            (M * basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding)ᴴ := by
+          simp only [conjTranspose_mul, Matrix.mul_assoc]
+      _ = _ := by rw [hbi, ← basisInclusion_mul_basisInclusion]; simp only [conjTranspose_mul,
+          Matrix.mul_assoc]
+  · have h : ((Circuit.ofLayer (wholeSiteLayer K)).map KrausGate.ev ∘ₗ
+          (Circuit.ofLayer (wholeSiteLayer fun i ↦ KrausFamily.embed (emb i))).map KrausGate.ev) ∘ₗ
+          (reindexAlgEquiv ℂ ℂ (siteCellsEquiv (siteWire W w₂ X)).symm).toLinearMap =
+        (reindexAlgEquiv ℂ ℂ (siteCellsEquiv (siteWire W w₂ X)).symm).toLinearMap := by
+      refine linearMap_ext_piKronecker _ _ fun A ↦ ?_
+      change (Circuit.ofLayer (wholeSiteLayer K)).map KrausGate.ev
+        ((Circuit.ofLayer (wholeSiteLayer fun i ↦ KrausFamily.embed (emb i))).map KrausGate.ev
+          ((piKronecker A).submatrix (siteCellsEquiv _) (siteCellsEquiv _))) =
+            (piKronecker A).submatrix (siteCellsEquiv _) (siteCellsEquiv _)
+      rw [wholeSiteLayer_map_piKronecker, wholeSiteLayer_map_piKronecker]
+      simp only [K, KrausFamily.map_decode_map_embed]
+    refine LinearMap.ext fun ρ ↦ ?_
+    exact LinearMap.congr_fun h (ρ.submatrix (siteCellsEquiv _).symm (siteCellsEquiv _).symm)
+
 /-- Depth-`0` unitary dilation encoding `siteWire W w₂ X` into `Qudits (Fin N × Fin W) d` along
 any sitewise wire code `a`. -/
 theorem exists_siteWire_to_qudits {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w₂ ≠ 0)
@@ -437,71 +551,9 @@ theorem exists_siteWire_to_qudits {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
       Φ_enc ∘ₗ (reindexAlgEquiv ℂ ℂ (siteWireConfigEquiv W w₂ X).symm).toLinearMap =
         (reindexAlgEquiv ℂ ℂ
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring N) a).map KrausGate.ev := by
-  let emb : ∀ i, RegionConfig (siteWire W w₂ X) ((Geometry.portRing N W).cell (Sum.inl i)) ↪
-      RegionConfig (Qudits (Fin N × Fin W) d) ((Geometry.portRing N W).cell (Sum.inl i)) :=
-    fun i ↦ ((siteWireCellEquiv w₂ X i).toEmbedding.trans (a i)).trans
-      (siteCellBlockEquiv (Qudits (Fin N × Fin W) d) i).symm.toEmbedding
-  have : ∀ p : Fin N × Fin W, Nonempty (siteWire W w₂ X p) := fun p ↦ by
-    unfold siteWire; split_ifs <;> infer_instance
-  refine ⟨(Circuit.ofLayer (wholeSiteLayer fun i ↦ KrausFamily.embed (emb i))).map KrausGate.ev,
-    wholeSiteLayer_isUnitaryDilation (nonPortWires N W) hD
-      (fun p hp ↦ by
-        have hp0 : p.2 = 0 := by simpa [nonPortWires] using hp
-        rw [card_siteWire_ne X (hp0 ▸ hw₂.symm)]
-        exact ⟨Nat.one_pos, Nat.succ_le_of_lt (NeZero.pos d)⟩)
-      (fun p _ ↦ ⟨by simpa [Qudits] using NeZero.pos d, by simp [Qudits]⟩)
-      _ fun _ ↦ KrausFamily.isTP_embed _,
-    LinearMap.ext fun ρ ↦ ?_⟩
-  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-  dsimp only [KrausFamily.embed]
-  rw [wholeSiteLayer_map_single_apply, reindexAlgEquiv_eq_basisInclusion_mul,
-    reindexAlgEquiv_eq_basisInclusion_mul, map_encodeCircuit]
-  let M : Matrix (Config (Qudits (Fin N × Fin W) d)) (Config (siteWire W w₂ X)) ℂ :=
-    Matrix.of fun y x ↦ ∏ i : Fin N, basisInclusion (emb i) (fun v ↦ y v) (fun v ↦ x v)
-  have hbi : M * basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding =
-      basisInclusion ((Function.Embedding.piCongrRight a).trans
-        (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) := by
-    ext y x
-    rw [mul_basisInclusion_apply]
-    simp only [M, Matrix.of_apply, basisInclusion, submatrix_apply, id_eq, Matrix.one_apply,
-      Function.Embedding.trans_apply, Equiv.coe_toEmbedding]
-    change (∏ i : Fin N, if (fun v ↦ y v.val) =
-        emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val) then (1 : ℂ) else 0) =
-      if y = blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun i ↦ a i (x i))
-      then 1 else 0
-    have hiff : (∀ i : Fin N, (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦ y v.val) =
-          emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val)) ↔
-        y = blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun i ↦ a i (x i)) := by
-      have hemb : ∀ i (v : (Geometry.portRing N W).cell (Sum.inl i)),
-          emb i (fun u ↦ (siteWireConfigEquiv W w₂ X).symm x u.val) v =
-            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val := by
-        intro i ⟨⟨j, w⟩, hp⟩
-        have hj : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1
-        subst hj
-        simp only [emb, Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
-          siteWireCellEquiv_config_symm, blockConfigEquiv_apply]; rfl
-      constructor
-      · intro h; funext ⟨i, w⟩
-        have hi := congrFun (h i) ⟨(i, w), Finset.mem_product.mpr
-          ⟨Finset.mem_singleton_self i, Finset.mem_univ w⟩⟩
-        rw [hemb] at hi; exact hi
-      · intro h i; subst h; funext v; exact (hemb i v).symm
-    by_cases hy : y = blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun i ↦ a i (x i))
-    · rw [ite_eq_left hy]; exact Finset.prod_eq_one fun i _ ↦ ite_eq_left (hiff.mpr hy i)
-    · rw [ite_eq_right hy]
-      have hne' : ∃ i, (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦ y v.val) ≠
-          emb i (fun v ↦ (siteWireConfigEquiv W w₂ X).symm x v.val) := by
-        by_contra hall; push Not at hall; exact hy (hiff.mp hall)
-      obtain ⟨i, hi⟩ := hne'
-      exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
-  calc M * (basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding * ρ *
-          (basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding)ᴴ) * Mᴴ
-      = (M * basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding) * ρ *
-          (M * basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding)ᴴ := by
-        simp only [conjTranspose_mul, Matrix.mul_assoc]
-    _ = _ := by rw [hbi, ← basisInclusion_mul_basisInclusion]; simp only [conjTranspose_mul,
-        Matrix.mul_assoc]
+          (encodeCircuit (Geometry.ring N) a).map KrausGate.ev :=
+  let ⟨Φ_enc, _, henc, _, hm, _⟩ := exists_siteWire_code hw₂ a hD
+  ⟨Φ_enc, henc, hm⟩
 
 /-- Depth-`0` unitary dilation decoding `Qudits (Fin N × Fin W) d` back to `siteWire W w₂ X` as a
 left inverse to any sitewise wire code `a`. -/
@@ -514,139 +566,8 @@ theorem exists_qudits_to_siteWire {d : ℕ} [NeZero d] {w₂ : Fin W} (hw₂ : w
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d))).toLinearMap ∘ₗ
           (encodeCircuit (Geometry.ring N) a).map KrausGate.ev =
         (reindexAlgEquiv ℂ ℂ (siteWireConfigEquiv W w₂ X).symm).toLinearMap := by
-  let emb : ∀ i, RegionConfig (siteWire W w₂ X) ((Geometry.portRing N W).cell (Sum.inl i)) ↪
-      RegionConfig (Qudits (Fin N × Fin W) d) ((Geometry.portRing N W).cell (Sum.inl i)) :=
-    fun i ↦ ((siteWireCellEquiv w₂ X i).toEmbedding.trans (a i)).trans
-      (siteCellBlockEquiv (Qudits (Fin N × Fin W) d) i).symm.toEmbedding
-  let K : ∀ i, KrausFamily
-      (RegionConfig (Qudits (Fin N × Fin W) d) ((Geometry.portRing N W).cell (Sum.inl i)))
-      (RegionConfig (siteWire W w₂ X) ((Geometry.portRing N W).cell (Sum.inl i))) :=
-    fun i ↦ decFamily (emb i) ((siteWireCellEquiv w₂ X i).symm (Classical.arbitrary _))
-  refine ⟨(Circuit.ofLayer (wholeSiteLayer K)).map KrausGate.ev,
-    wholeSiteLayer_isUnitaryDilation (nonPortWires N W) hD
-      (fun p _ ↦ ⟨by simpa [Qudits] using NeZero.pos d, by simp [Qudits]⟩)
-      (fun p hp ↦ by
-        have hp0 : p.2 = 0 := by simpa [nonPortWires] using hp
-        rw [card_siteWire_ne X (hp0 ▸ hw₂.symm)]
-        exact ⟨Nat.one_pos, Nat.succ_le_of_lt (NeZero.pos d)⟩) K
-      fun _ ↦ decFamily_isTP _ _,
-    LinearMap.ext fun ρ ↦ ?_⟩
-  let J := basisInclusion ((Function.Embedding.piCongrRight a).trans
-    (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding)
-  have hJ : (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)))
-      ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ) = J * ρ * Jᴴ := by
-    rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul]
-    have hmul : basisInclusion (blockConfigEquiv Prod.fst
-        (Qudits (Fin N × Fin W) d)).toEmbedding *
-        basisInclusion (Function.Embedding.piCongrRight a) = J :=
-      basisInclusion_mul_basisInclusion _ _
-    calc _ = (basisInclusion (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding *
-              basisInclusion (Function.Embedding.piCongrRight a)) * ρ *
-            (basisInclusion (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding *
-              basisInclusion (Function.Embedding.piCongrRight a))ᴴ := by
-          simp only [conjTranspose_mul, Matrix.mul_assoc]
-      _ = J * ρ * Jᴴ := by rw [hmul]
-  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-  rw [hJ, Circuit.map_ofLayer, KrausFamily.map_apply]
-  let Mf (f : ∀ i : Fin N, Option (RegionConfig (Qudits (Fin N × Fin W) d)
-      ((Geometry.portRing N W).cell (Sum.inl i)))) :
-      Matrix (Config (siteWire W w₂ X)) (Config (Qudits (Fin N × Fin W) d)) ℂ :=
-    Matrix.of fun y x ↦ ∏ i : Fin N, (K i).op (f i) (fun v ↦ y v) (fun v ↦ x v)
-  have hsum : ∑ idx : (wholeSiteLayer K).Index,
-        (wholeSiteLayer K).kraus KrausGate.ev idx * (J * ρ * Jᴴ) *
-          ((wholeSiteLayer K).kraus KrausGate.ev idx)ᴴ =
-      ∑ f : ∀ i : Fin N, Option (RegionConfig (Qudits (Fin N × Fin W) d)
-          ((Geometry.portRing N W).cell (Sum.inl i))), (Mf f * J) * ρ * (Mf f * J)ᴴ :=
-    Fintype.sum_equiv (wholeSiteLayerIndexEquiv K) _ _ fun idx ↦ by
-      rw [wholeSiteLayer_kraus_eq]
-      change Mf _ * (J * ρ * Jᴴ) * (Mf _)ᴴ = _
-      simp only [conjTranspose_mul, Matrix.mul_assoc]
-  change ∑ idx : (wholeSiteLayer K).Index,
-      (wholeSiteLayer K).kraus KrausGate.ev idx * (J * ρ * Jᴴ) *
-        ((wholeSiteLayer K).kraus KrausGate.ev idx)ᴴ = _
-  rw [hsum, Finset.sum_eq_single (fun _ : Fin N ↦ none)]
-  · have hnone : Mf (fun _ ↦ none) * J =
-        basisInclusion (siteWireConfigEquiv W w₂ X).symm.toEmbedding := by
-      ext y x
-      rw [mul_basisInclusion_apply]
-      simp only [Mf, Matrix.of_apply, K, decFamily, decOp, conjTranspose_apply, basisInclusion,
-        submatrix_apply, id_eq, Matrix.one_apply, Function.Embedding.trans_apply,
-          Equiv.coe_toEmbedding]
-      change (∏ i : Fin N, star (if (fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦
-          blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val) =
-          emb i (fun v ↦ y v.val) then (1 : ℂ) else 0)) =
-        if y = (siteWireConfigEquiv W w₂ X).symm x then 1 else 0
-      have hiff : (∀ i : Fin N, emb i (fun v ↦ y v.val) =
-            fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦
-              blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val) ↔
-          y = (siteWireConfigEquiv W w₂ X).symm x := by
-        constructor
-        · intro h; funext ⟨i, w⟩
-          by_cases hw : w = w₂
-          · subst w
-            have hi := congrFun (h i)
-            have hinj : siteWireCellEquiv w₂ X i (fun v ↦ y v.val) = x i :=
-              (a i).injective (by
-                funext ⟨⟨k, u⟩, hp⟩
-                have hk : k = i := by simpa [blockPreimage] using hp
-                subst hk
-                have := hi ⟨(k, u), Finset.mem_product.mpr ⟨Finset.mem_singleton_self k,
-                  Finset.mem_univ u⟩⟩
-                rw [blockConfigEquiv_apply] at this
-                exact this)
-            dsimp only [siteWireCellEquiv, Equiv.coe_fn_mk] at hinj
-            dsimp only [siteWireConfigEquiv, Equiv.coe_fn_symm_mk]
-            simp only [↓reduceDIte]
-            rw [← hinj, cast_cast, cast_eq]
-          · have : Subsingleton (siteWire W w₂ X (i, w)) := by
-              unfold siteWire; simp only [hw, ↓reduceIte]
-              exact instSubsingletonPUnit
-            exact Subsingleton.elim _ _
-        · intro h i; subst h; funext ⟨⟨j, w⟩, hp⟩
-          have hj : j = i := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1
-          subst hj
-          simp only [emb, Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
-            siteWireCellEquiv_config_symm, blockConfigEquiv_apply]; rfl
-      by_cases hy : y = (siteWireConfigEquiv W w₂ X).symm x
-      · rw [ite_eq_left hy]
-        exact Finset.prod_eq_one fun i _ ↦ by rw [ite_eq_left (hiff.mpr hy i).symm, star_one]
-      · rw [ite_eq_right hy]
-        have hne' : ∃ i, emb i (fun v ↦ y v.val) ≠
-            fun v : (Geometry.portRing N W).cell (Sum.inl i) ↦
-              blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val := by
-          by_contra hall; push Not at hall; exact hy (hiff.mp hall)
-        obtain ⟨i, hi⟩ := hne'
-        exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [ite_eq_right hi.symm, star_zero])
-    rw [hnone, reindexAlgEquiv_eq_basisInclusion_mul]
-  · intro f _ hf
-    have hex : ∃ i b, f i = some b := by
-      by_contra h; push Not at h
-      exact hf (funext fun i ↦ Option.eq_none_iff_forall_ne_some.mpr fun b hb ↦ h i b hb)
-    obtain ⟨i₀, b₀, hi₀⟩ := hex
-    have hzero : Mf f * J = 0 := by
-      ext y x; rw [mul_basisInclusion_apply, Matrix.zero_apply]
-      dsimp only [Mf, Matrix.of_apply]
-      refine Finset.prod_eq_zero (Finset.mem_univ i₀) ?_
-      rw [hi₀]; dsimp only [K, decFamily, decOp]
-      by_cases hr : b₀ ∈ Set.range (emb i₀)
-      · rw [ite_eq_left hr]; rfl
-      · rw [ite_eq_right hr]
-        have hmem : (fun v : (Geometry.portRing N W).cell (Sum.inl i₀) ↦
-            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val) ∈
-            Set.range (emb i₀) :=
-          ⟨(siteWireCellEquiv w₂ X i₀).symm (x i₀), by
-            funext ⟨⟨j, w⟩, hp⟩
-            have hj : j = i₀ := Finset.mem_singleton.mp (Finset.mem_product.mp hp).1
-            subst hj
-            simp only [emb, Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
-              Equiv.apply_symm_apply, blockConfigEquiv_apply]; rfl⟩
-        have hne : b₀ ≠ fun v : (Geometry.portRing N W).cell (Sum.inl i₀) ↦
-            blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d) (fun j ↦ a j (x j)) v.val :=
-          fun h ↦ hr (h ▸ hmem)
-        simp only [Matrix.single_apply]
-        exact ite_eq_right fun h ↦ hne h.2
-    rw [hzero, Matrix.zero_mul, Matrix.zero_mul]
-  · intro h; exact absurd (Finset.mem_univ _) h
+  obtain ⟨Φ_enc, Φ_dec, -, hdec, hm, hid⟩ := exists_siteWire_code hw₂ a hD
+  exact ⟨Φ_dec, hdec, by rw [← hm, ← LinearMap.comp_assoc, hid, LinearMap.id_comp]⟩
 
 end SiteWire
 

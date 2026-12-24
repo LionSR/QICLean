@@ -7,8 +7,9 @@ module
 
 public import QICLean.Channel.Positive.MeasurePrepareBinary
 public import QICLean.Channel.Measurement.InformationallyCompleteEffects
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Binary measure-and-prepare channels with a reference

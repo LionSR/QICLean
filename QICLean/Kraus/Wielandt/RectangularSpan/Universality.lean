@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+public import QICLean.Spectral.Jordan.FittingDecomposition
+import QICLean.Kraus.Wielandt.RectangularSpan.Growth
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+import Mathlib.Algebra.Order.Ring.Star
+import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # Rectangular span universality for finite matrix families
@@ -114,7 +121,6 @@ Monotonicity is now provided automatically by `rectSpan_nilpIndex_finrank_mono`
 This reduces the unconditional sharp D²-D+1 Lemma 2(b) to a single hypothesis
 about strict dimensional growth of the one-sided rectangular span. -/
 theorem rectSpan_nilpIndex_eq_range_of_strict_growth
-    [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hStrict : ∀ n,
       finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) <
@@ -506,7 +512,6 @@ matrix `|φ⟩⟨ψ|` belongs to the exact word span at length
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines
 1018--1067; arXiv:0909.5347, Lemma 2(b). -/
 theorem vecMulVec_eigenvector_mem_wordSpan_of_isNormal
-    [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hFull : IsNormal K)
     (hNotInv : ¬ IsUnit (toLin' (K i₀)))

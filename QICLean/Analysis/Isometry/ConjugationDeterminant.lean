@@ -8,7 +8,9 @@ module
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-public import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 
 /-!
 # Determinants under conjugation and sign-flip gauges

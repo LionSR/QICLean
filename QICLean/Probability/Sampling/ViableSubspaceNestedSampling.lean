@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Analysis.Parameter.NestedSamplingParameters
-public import QICLean.Probability.Sampling.ViableSubspaceMinimum
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Analysis.Parameter.PolynomialFilterCounts
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+public import QICLean.Probability.Haar.Projection
+import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import QICLean.Analysis.Parameter.NestedSamplingParameters
+import QICLean.Probability.Sampling.ViableSubspaceMinimum
+import QICLean.Analysis.Parameter.PolynomialFilterCounts
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 
 /-!
 # Sampling between two improving targets

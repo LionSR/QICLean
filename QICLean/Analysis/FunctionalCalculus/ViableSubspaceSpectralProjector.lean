@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
-public import QICLean.Analysis.Subspace.FamilyImage
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 /-!
 # Error reduction of a viable subspace by a spectral projector

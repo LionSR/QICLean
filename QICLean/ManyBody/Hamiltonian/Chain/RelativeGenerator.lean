@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Hamiltonian.Chain.Doubled
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # Localization and Gaussian averaging for the relative evolution on a chain
@@ -31,6 +34,100 @@ open Matrix MeasureTheory ProbabilityTheory
 open scoped Kronecker Matrix.Norms.L2Operator NNReal
 
 namespace ManyBody
+
+section General
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {ι : Type*} [Fintype ι] {S : ι → Finset V}
+  {q R : ℕ} {J : ℝ}
+
+/-- The conjugate `F K Fᴴ` of the doubled Hamiltonian by the exchange `F` of the two copies on
+`D` is the Hamiltonian of an interaction with the same supports and with Hermitian terms of norm
+at most `2J`. -/
+theorem Interaction.exists_hamiltonian_eq_partialSwap (Φ : Interaction (fun _ : V ↦ Fin q) S)
+    (hh : ∀ i, (Φ.term i).IsHermitian) (hhJ : ∀ i, ‖Φ.term i‖ ≤ J) (D : Finset V) :
+    let pr := Equiv.arrowProdEquivProdArrow V (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl V) finProdFinEquiv)
+    let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
+    ∃ Ψ : Interaction (fun _ : V ↦ Fin (q * q)) S,
+      Ψ.hamiltonian = F * Φ.doubledFin.hamiltonian * Fᴴ ∧
+        (∀ i, (Ψ.term i).IsHermitian) ∧ ∀ i, ‖Ψ.term i‖ ≤ 2 * J := by
+  intro pr e F
+  refine ⟨(Φ.doubled.conj (pairSwapOp (X := fun _ ↦ Fin q) D) fun i ↦
+      pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D (Φ.doubled.mem i)).relabel
+        (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _) (fun _ ↦ finProdFinEquiv) S fun _ _ ↦ Iff.rfl,
+    (Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
+      Φ D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
+      (congrArg (fun M ↦ F * M * Fᴴ) Φ.hamiltonian_doubledFin.symm), fun i ↦ ?_, fun i ↦ ?_⟩
+  · exact Interaction.isHermitian_relabel_term _ _ _ _
+      (Interaction.isHermitian_conj_term _ _ (Interaction.isHermitian_doubled_term (hh i)))
+  · exact ((Interaction.norm_relabel_term _ _ _ _ _ i).trans
+      (Interaction.norm_conj_term _ (pairSwapOp_mem_unitaryGroup D) _ i)).trans_le
+        ((Interaction.norm_doubled_term_le Φ i).trans (by linarith [hhJ i]))
+
+/-- The relative-evolution generator on a graph whose spheres have at most two sites, for supports
+of diameter `R` with at most `R + 1` sites: the generator is a sum over the supports crossing `D`,
+each localized on the neighborhood of the crossing supports. The hypothesis on the interactions
+with terms of norm at most `2J` bounds the terms containing a site, and `c n` bounds twice the
+number of the crossing supports on `n` sites. -/
+private theorem norm_relativeGenerator_sub_regionExpectation_le_of_sphere
+    (G : SimpleGraph V)
+    (hSphere : ∀ x : V, ∀ d : ℕ, (Finset.univ.filter fun y ↦ G.edist x y = d).card ≤ 2)
+    (h : Interaction (fun _ : V ↦ Fin q) S) (hh : ∀ i, (h.term i).IsHermitian)
+    (hhJ : ∀ i, ‖h.term i‖ ≤ J)
+    (hDiam : ∀ i, ∀ x ∈ S i, ∀ z ∈ S i, G.edist x z ≤ R) (hCard : ∀ i, (S i).card ≤ R + 1)
+    {b₀ : ℝ} (hBudget : ∀ Ψ : Interaction (fun _ : V ↦ Fin (q * q)) S,
+      (∀ i, ‖Ψ.term i‖ ≤ 2 * J) →
+        ∀ x : V, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Ψ.term i‖ ≤ b₀)
+    (D : Finset V) {c : ℝ}
+    (hc : ((crossingTerms S D).card : ℝ) * 2 ≤ c * Fintype.card V) (hq : 1 ≤ q) (ℓ t : ℝ) :
+    let K := h.doubledFin.hamiltonian
+    let pr := Equiv.arrowProdEquivProdArrow V (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl V) finProdFinEquiv)
+    let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
+    let K' := F * K * Fᴴ
+    let B := graphNeighborhood G ((crossingTerms S D).biUnion S) ⌊ℓ⌋₊
+    let E := heisenbergEvolution K' t (K' - K)
+    let a : ℝ := 2 * (2 + 4 * |b₀| * Real.exp (2 * R)) * Real.exp 1 /
+      (1 - Real.exp (-(1 / 2)))
+    let v : ℝ := 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1
+    ‖E - regionExpectation B E‖ ≤
+      (4 * |J| * a * (R + 1 : ℝ) ^ 2 * c) * (Fintype.card V : ℝ) *
+        Real.exp (v * |t| - ℓ / 2) := by
+  classical
+  intro K pr e F K' B E a v
+  have : NeZero (q * q) := ⟨Nat.pos_iff_ne_zero.mp (Nat.mul_pos hq hq)⟩
+  obtain ⟨Ψ, hΨ, hΨh, hΨn⟩ := h.exists_hamiltonian_eq_partialSwap hh hhJ D
+  let T (i : ι) (b : Bool) := Matrix.reindex e e
+    (if b then (1 : Matrix (V → Fin q) (V → Fin q) ℂ) ⊗ₖ h.term i
+      else h.term i ⊗ₖ (1 : Matrix (V → Fin q) (V → Fin q) ℂ))
+  let A (p : ι × Bool) := F * T p.1 p.2 * Fᴴ - T p.1 p.2
+  have hdiff : K' - K = ∑ p ∈ crossingTerms S D ×ˢ Finset.univ, A p := by
+    rw [Finset.sum_product]
+    exact h.partialSwap_difference_eq_sum_crossing D
+  have hgen := norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le G hSphere Ψ
+    hDiam hCard hΨh b₀ (hBudget Ψ hΨn) (crossingTerms S D ×ˢ Finset.univ) (fun p ↦ S p.1)
+    ((crossingTerms S D).biUnion S)
+    (fun p hp ↦ Finset.subset_biUnion_of_mem S (Finset.mem_product.mp hp).1)
+    (fun p _ ↦ hCard p.1) A
+    (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).1)
+    (2 * |J|) (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).2.2.trans
+      (mul_le_mul_of_nonneg_left (le_abs_self J) (by norm_num))) ℓ t
+  dsimp only at hgen
+  rw [hΨ, ← hdiff] at hgen
+  have hc' : ((crossingTerms S D ×ˢ (Finset.univ : Finset Bool)).card : ℝ) ≤
+      c * Fintype.card V := by
+    rw [Finset.card_product, Finset.card_univ, Fintype.card_bool]
+    exact_mod_cast hc
+  have ha : 0 ≤ a := (div_pos (by positivity)
+    (sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num)))).le
+  calc
+    _ ≤ _ := hgen
+    _ ≤ (c * Fintype.card V) *
+        (2 * (a * (R + 1 : ℝ) ^ 2 * (2 * |J|) * Real.exp (v * |t| - ℓ / 2))) :=
+      mul_le_mul_of_nonneg_right hc' (by positivity)
+    _ = _ := by ring
+
+end General
 
 /-- The relative-evolution generator is exponentially close to its
 expectation on the neighborhood of the crossing supports, with error linear
@@ -56,62 +153,17 @@ theorem ChainInteraction.norm_relativeGenerator_sub_regionExpectation_le
     ‖G - ManyBody.regionExpectation B G‖ ≤
       (4 * |J| * a * (R + 1 : ℝ) ^ 2 * (chainCrossConst R : ℝ)) *
         (L : ℝ) * Real.exp (v * |t| - ℓ / 2) := by
-  classical
-  intro K pr e F K' C Z B G b₀ a v
-  have : NeZero (q * q) := ⟨Nat.pos_iff_ne_zero.mp (Nat.mul_pos hq hq)⟩
-  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin (q * q))
-      (fun X : ChainSupport L R ↦ X.val) :=
-    (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
-        ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
-          (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : ChainSupport L R ↦ X.val) fun _ _ ↦ Iff.rfl
-  have hΦ : Φ.hamiltonian = K' :=
-    (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
-      h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
-      (congrArg (fun M ↦ F * M * Fᴴ) h.hamiltonian_doubledFin.symm)
-  have hΦh : ∀ X, (Φ.term X).IsHermitian := fun X ↦
-    ManyBody.Interaction.isHermitian_relabel_term _ _ _ _
-      (ManyBody.Interaction.isHermitian_conj_term _ _
-        (ManyBody.Interaction.isHermitian_doubled_term (hh X)))
-  have hΦn : ∀ X, ‖Φ.term X‖ ≤ 2 * J := fun X ↦
-    ((ManyBody.Interaction.norm_relabel_term _ _ _ _ _ X).trans
-      (ManyBody.Interaction.norm_conj_term _ (ManyBody.pairSwapOp_mem_unitaryGroup D) _
-        X)).trans_le ((ManyBody.Interaction.norm_doubled_term_le h X).trans
-          (by linarith [hhJ X]))
-  let T (X : ChainSupport L R) (b : Bool) := Matrix.reindex e e
-    (if b then (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ⊗ₖ h.term X
-      else h.term X ⊗ₖ (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))
-  let A (p : ChainSupport L R × Bool) := F * T p.1 p.2 * Fᴴ - T p.1 p.2
-  obtain ⟨hsum, hcount⟩ := h.partialSwap_difference_eq_sum_crossing D
-  have hdiff : K' - K = ∑ p ∈ C ×ˢ Finset.univ, A p := by
-    rw [Finset.sum_product]
-    exact hsum
-  have hgen := norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le
-    (SimpleGraph.pathGraph L) (SimpleGraph.pathGraph_card_sphere_le_two L) Φ
-    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.property.card_le) hΦh b₀
-    (ManyBody.ChainInteraction.sum_norm_terms_containing_le Φ hΦn) (C ×ˢ Finset.univ)
-        (fun p ↦ p.1.val) Z
-    (fun p hp ↦ Finset.subset_biUnion_of_mem (fun X ↦ X.val) (Finset.mem_product.mp hp).1)
-    (fun p _ ↦ p.1.property.card_le) A
-    (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).1)
-    (2 * |J|) (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).2.2.trans
-      (mul_le_mul_of_nonneg_left (le_abs_self J) (by norm_num))) ℓ t
-  dsimp only at hgen
-  rw [hΦ, ← hdiff] at hgen
   have hb : (boundaryEdges L D).card ≤ L :=
     (Finset.card_le_card fun p hp ↦ Finset.mem_range.mpr
       (by have := (ManyBody.mem_boundaryEdges.mp hp).1; omega)).trans (Finset.card_range _).le
-  have hc : ((C ×ˢ (Finset.univ : Finset Bool)).card : ℝ) ≤ (chainCrossConst R : ℝ) * L := by
-    rw [Finset.card_product, Finset.card_univ, Fintype.card_bool]
-    exact_mod_cast hcount.trans (Nat.mul_le_mul_left _ hb)
-  have ha : 0 ≤ a := (div_pos (by positivity)
-    (sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num)))).le
-  calc
-    _ ≤ _ := hgen
-    _ ≤ ((chainCrossConst R : ℝ) * L) *
-        (2 * (a * (R + 1 : ℝ) ^ 2 * (2 * |J|) * Real.exp (v * |t| - ℓ / 2))) :=
-      mul_le_mul_of_nonneg_right hc (by positivity)
-    _ = _ := by ring
+  simpa only [Fintype.card_fin] using
+    norm_relativeGenerator_sub_regionExpectation_le_of_sphere (SimpleGraph.pathGraph L)
+      (SimpleGraph.pathGraph_card_sphere_le_two L) h hh hhJ (fun X ↦ ChainSupport.edist_le X)
+      (fun X ↦ X.property.card_le) (fun Ψ hΨ ↦ ChainInteraction.sum_norm_terms_containing_le Ψ hΨ)
+      D (c := chainCrossConst R) (by
+        rw [Fintype.card_fin]
+        exact_mod_cast (h.partialSwap_difference_eq_sum_crossing D).2.trans
+          (Nat.mul_le_mul_left _ hb)) hq ℓ t
 
 /-- Natural-radius localization of the relative-evolution generator on an
 actual finite integer domain. This extends the chain localization argument of
@@ -137,60 +189,14 @@ theorem DomainInteraction.norm_relativeGenerator_sub_regionExpectation_le
     ‖G - ManyBody.regionExpectation B G‖ ≤
       (4 * |J| * a * (R + 1 : ℝ) ^ 2 * (chainCrossConst R : ℝ)) *
         (Λ.card : ℝ) * Real.exp (v * |t| - (m : ℝ) / 2) := by
-  classical
-  intro K pr e F K' C Z B G b₀ a v
-  have : NeZero (q * q) := ⟨Nat.pos_iff_ne_zero.mp (Nat.mul_pos hq hq)⟩
-  let Φ : ManyBody.Interaction (fun _ : Fin Λ.card ↦ Fin (q * q))
-      (fun X : DomainSupport Λ R ↦ X.val) :=
-    (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
-        ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
-          (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : DomainSupport Λ R ↦ X.val) fun _ _ ↦ Iff.rfl
-  have hΦ : Φ.hamiltonian = K' :=
-    (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
-      h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
-      (congrArg (fun M ↦ F * M * Fᴴ) h.hamiltonian_doubledFin.symm)
-  have hΦh : ∀ X, (Φ.term X).IsHermitian := fun X ↦
-    ManyBody.Interaction.isHermitian_relabel_term _ _ _ _
-      (ManyBody.Interaction.isHermitian_conj_term _ _
-        (ManyBody.Interaction.isHermitian_doubled_term (hh X)))
-  have hΦn : ∀ X, ‖Φ.term X‖ ≤ 2 * J := fun X ↦
-    ((ManyBody.Interaction.norm_relabel_term _ _ _ _ _ X).trans
-      (ManyBody.Interaction.norm_conj_term _ (ManyBody.pairSwapOp_mem_unitaryGroup D) _
-        X)).trans_le ((ManyBody.Interaction.norm_doubled_term_le h X).trans
-          (by linarith [hhJ X]))
-  let T (X : DomainSupport Λ R) (b : Bool) := Matrix.reindex e e
-    (if b then (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ) ⊗ₖ h.term X
-      else h.term X ⊗ₖ (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ))
-  let A (p : DomainSupport Λ R × Bool) := F * T p.1 p.2 * Fᴴ - T p.1 p.2
-  obtain ⟨hsum, hcount⟩ := h.partialSwap_difference_eq_sum_crossing D
-  have hdiff : K' - K = ∑ p ∈ C ×ˢ Finset.univ, A p := by
-    rw [Finset.sum_product]
-    exact hsum
-  have hgen := norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le
-    (lineDomainGraph Λ) (lineDomainGraph_card_sphere_le_two Λ) Φ
-    (fun X ↦ X.property.2) (fun X ↦ X.property.isChainSupport.card_le) hΦh b₀
-    (ManyBody.DomainInteraction.sum_norm_terms_containing_le Φ hΦn) (C ×ˢ Finset.univ)
-        (fun p ↦ p.1.val) Z
-    (fun p hp ↦ Finset.subset_biUnion_of_mem (fun X ↦ X.val) (Finset.mem_product.mp hp).1)
-    (fun p _ ↦ p.1.property.isChainSupport.card_le) A
-    (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).1)
-    (2 * |J|) (fun p _ ↦ (h.partialSwap_term_difference_spec hh hhJ D p.1 p.2).2.2.trans
-      (mul_le_mul_of_nonneg_left (le_abs_self J) (by norm_num))) (m : ℝ) t
-  dsimp only at hgen
-  rw [Nat.floor_natCast, hΦ, ← hdiff] at hgen
-  have hc : ((C ×ˢ (Finset.univ : Finset Bool)).card : ℝ) ≤
-      (chainCrossConst R : ℝ) * Λ.card := by
-    rw [Finset.card_product, Finset.card_univ, Fintype.card_bool]
-    exact_mod_cast hcount
-  have ha : 0 ≤ a := (div_pos (by positivity)
-    (sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num)))).le
-  calc
-    _ ≤ _ := hgen
-    _ ≤ ((chainCrossConst R : ℝ) * Λ.card) *
-        (2 * (a * (R + 1 : ℝ) ^ 2 * (2 * |J|) * Real.exp (v * |t| - (m : ℝ) / 2))) :=
-      mul_le_mul_of_nonneg_right hc (by positivity)
-    _ = _ := by ring
+  simpa only [Nat.floor_natCast, Fintype.card_fin] using
+    norm_relativeGenerator_sub_regionExpectation_le_of_sphere (lineDomainGraph Λ)
+      (lineDomainGraph_card_sphere_le_two Λ) h hh hhJ (fun X ↦ X.property.2)
+      (fun X ↦ X.property.isChainSupport.card_le)
+      (fun Ψ hΨ ↦ DomainInteraction.sum_norm_terms_containing_le Ψ hΨ)
+      D (c := chainCrossConst R) (by
+        rw [Fintype.card_fin]
+        exact_mod_cast (h.partialSwap_difference_eq_sum_crossing D).2) hq (m : ℝ) t
 
 /-- A single supported unitary path yields the localized truncated
 Gaussian integrals for every supported observable, variance and cutoff. A negative radius
@@ -241,35 +247,17 @@ theorem exists_supported_gaussian_integral (R : ℕ) (J : ℝ) :
   have hd : 0 ≤ d := by positivity
   refine ⟨a + d, 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1, by positivity, by positivity, ?_⟩
   intro q hq L h hh hhJ D ℓ K pr e F K' crossing Z N
-  let Φ : ManyBody.Interaction (fun _ : Fin L ↦ Fin (q * q))
-      (fun X : ChainSupport L R ↦ X.val) :=
-    (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
-        ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
-          (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : ChainSupport L R ↦ X.val) fun _ _ ↦ Iff.rfl
-  have hΦ : Φ.hamiltonian = K' :=
-    (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
-      h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
-      (congrArg (fun M ↦ F * M * Fᴴ) h.hamiltonian_doubledFin.symm)
-  have hΦh : ∀ X, (Φ.term X).IsHermitian := fun X ↦
-    ManyBody.Interaction.isHermitian_relabel_term _ _ _ _
-      (ManyBody.Interaction.isHermitian_conj_term _ _
-        (ManyBody.Interaction.isHermitian_doubled_term (hh X)))
-  have hΦn : ∀ X, ‖Φ.term X‖ ≤ 2 * J := fun X ↦
-    ((ManyBody.Interaction.norm_relabel_term _ _ _ _ _ X).trans
-      (ManyBody.Interaction.norm_conj_term _ (ManyBody.pairSwapOp_mem_unitaryGroup D) _
-        X)).trans_le ((ManyBody.Interaction.norm_doubled_term_le h X).trans
-          (by linarith [hhJ X]))
+  obtain ⟨Ψ, hΨ, hΨh, hΨn⟩ := h.exists_hamiltonian_eq_partialSwap hh hhJ D
   have hgen := exists_supported_gaussian_integral_graphNeighborhood
-    (SimpleGraph.pathGraph L) (SimpleGraph.pathGraph_card_sphere_le_two L) Φ
-    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.property.card_le) hΦh b₀
-    (ManyBody.ChainInteraction.sum_norm_terms_containing_le Φ hΦn)
+    (SimpleGraph.pathGraph L) (SimpleGraph.pathGraph_card_sphere_le_two L) Ψ
+    (fun X ↦ ManyBody.ChainSupport.edist_le X) (fun X ↦ X.property.card_le) hΨh b₀
+    (ManyBody.ChainInteraction.sum_norm_terms_containing_le Ψ hΨn)
         (ManyBody.Interaction.isHermitian_hamiltonian (Φ := h.doubledFin) fun X ↦
           (ManyBody.Interaction.isHermitian_doubled_term (hh X)).reindex _) Z ℓ
         d hd (fun s ↦ by
-      rw [hΦ, Fintype.card_fin]
+      rw [hΨ, Fintype.card_fin]
       exact h.norm_relativeGenerator_sub_regionExpectation_le hh hhJ D hq ℓ s)
-  simp only [hΦ, Fintype.card_fin] at hgen
+  simp only [hΨ, Fintype.card_fin] at hgen
   exact hgen
 
 /-- One supported unitary path gives the localized truncated Gaussian integrals
@@ -323,35 +311,17 @@ theorem exists_supported_gaussian_integral_domain (R : ℕ) (J : ℝ) :
   have hd : 0 ≤ d := by positivity
   refine ⟨a + d, 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1, by positivity, by positivity, ?_⟩
   intro q hq Λ h hh hhJ D m K pr e F K' crossing Z N
-  let Φ : ManyBody.Interaction (fun _ : Fin Λ.card ↦ Fin (q * q))
-      (fun X : DomainSupport Λ R ↦ X.val) :=
-    (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) D) fun X ↦
-        ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
-          (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : DomainSupport Λ R ↦ X.val) fun _ _ ↦ Iff.rfl
-  have hΦ : Φ.hamiltonian = K' :=
-    (ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
-      h D _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl).trans
-      (congrArg (fun M ↦ F * M * Fᴴ) h.hamiltonian_doubledFin.symm)
-  have hΦh : ∀ X, (Φ.term X).IsHermitian := fun X ↦
-    ManyBody.Interaction.isHermitian_relabel_term _ _ _ _
-      (ManyBody.Interaction.isHermitian_conj_term _ _
-        (ManyBody.Interaction.isHermitian_doubled_term (hh X)))
-  have hΦn : ∀ X, ‖Φ.term X‖ ≤ 2 * J := fun X ↦
-    ((ManyBody.Interaction.norm_relabel_term _ _ _ _ _ X).trans
-      (ManyBody.Interaction.norm_conj_term _ (ManyBody.pairSwapOp_mem_unitaryGroup D) _
-        X)).trans_le ((ManyBody.Interaction.norm_doubled_term_le h X).trans
-          (by linarith [hhJ X]))
+  obtain ⟨Ψ, hΨ, hΨh, hΨn⟩ := h.exists_hamiltonian_eq_partialSwap hh hhJ D
   have hgen := exists_supported_gaussian_integral_graphNeighborhood
-    (lineDomainGraph Λ) (ManyBody.lineDomainGraph_card_sphere_le_two Λ) Φ
-    (fun X ↦ X.property.2) (fun X ↦ X.property.isChainSupport.card_le) hΦh b₀
-    (ManyBody.DomainInteraction.sum_norm_terms_containing_le Φ hΦn)
+    (lineDomainGraph Λ) (ManyBody.lineDomainGraph_card_sphere_le_two Λ) Ψ
+    (fun X ↦ X.property.2) (fun X ↦ X.property.isChainSupport.card_le) hΨh b₀
+    (ManyBody.DomainInteraction.sum_norm_terms_containing_le Ψ hΨn)
         (ManyBody.Interaction.isHermitian_hamiltonian (Φ := h.doubledFin) fun X ↦
           (ManyBody.Interaction.isHermitian_doubled_term (hh X)).reindex _) Z (m : ℝ)
         d hd (fun s ↦ by
-      rw [hΦ, Nat.floor_natCast, Fintype.card_fin]
+      rw [hΨ, Nat.floor_natCast, Fintype.card_fin]
       exact h.norm_relativeGenerator_sub_regionExpectation_le hh hhJ D hq m s)
-  simp only [hΦ, Nat.floor_natCast, Fintype.card_fin] at hgen
+  simp only [hΨ, Nat.floor_natCast, Fintype.card_fin] at hgen
   exact hgen
 
 end ManyBody

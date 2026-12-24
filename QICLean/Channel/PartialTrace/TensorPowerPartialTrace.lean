@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Partial traces of regrouped tensor powers

@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Nilpotent.SubspaceThree
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Nilpotent.SubspaceThree
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Algebra.Nilpotent.SubspaceTwo
+import Mathlib.Tactic.NoncommRing
 
 /-!
 # Nilpotent subspaces of `M₃(ℂ)` without a common kernel

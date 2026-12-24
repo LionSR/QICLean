@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap

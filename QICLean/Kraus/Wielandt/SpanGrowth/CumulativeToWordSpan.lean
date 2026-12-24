@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 
 /-!
 # From cumulative spans to exact word spans

@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.TensorPower.InjectionProduct
-public import QICLean.Representation.Coherent.UniformHusimi
+public import QICLean.Representation.Coherent.Measure
+public import QICLean.Representation.TensorPower.InjectionAverage
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Representation.TensorPower.InjectionProduct
+import QICLean.Representation.Coherent.UniformHusimi
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Representation.Coherent.HusimiIdentity
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Finite sums of injection averages and their coherent symbols
@@ -288,10 +296,6 @@ def IsInjectionPoly (Y : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ) (ψ : 
 namespace IsInjectionPoly
 
 variable {Y Y' : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ} {ψ ψ' : (Ω → ℂ) → ℂ}
-
-theorem single (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
-    IsInjectionPoly (fun k => injectionAverage k m G) (coherentExpect G) :=
-  ⟨1, fun _ => ⟨m, G⟩, fun k => by simp, fun θ => by simp⟩
 
 theorem const (c : ℂ) : IsInjectionPoly (Ω := Ω) (fun _ => c • 1) (fun _ => c) := by
   refine ⟨1, fun _ => ⟨0, c • 1⟩, fun k => ?_, fun θ => ?_⟩

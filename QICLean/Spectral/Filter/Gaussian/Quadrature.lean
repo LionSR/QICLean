@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-public import QICLean.Analysis.Exponential.UnitaryEvolution
-public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+import QICLean.Analysis.Exponential.UnitaryEvolution
+import Aesop.Main
+import QICLean.Analysis.Exponential.MatrixFilter
+import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Finite Gaussian quadrature of a Hermitian propagator

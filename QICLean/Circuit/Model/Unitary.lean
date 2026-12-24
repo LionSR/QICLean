@@ -6,11 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Core.LightCone
-public import QICLean.Circuit.Core.LocalGate
 public import QICLean.Circuit.Core.Parallel
-public import QICLean.Analysis.Isometry.UnitPhaseScalar
 public import QICLean.Circuit.Core.Seq
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Unitary circuits
@@ -109,13 +108,6 @@ theorem nonempty_unique_index_of_forall_isUnitary {Y : S → Type} [∀ s, Finty
   exact ⟨{ default := (fun b ↦ (i₁ b).default, fun s ↦ (i₂ s).default)
            uniq := fun ⟨f, g⟩ ↦ Prod.ext (funext fun b ↦ (i₁ b).uniq (f b))
              (funext fun s ↦ (i₂ s).uniq (g s)) }⟩
-
-omit [Fintype S] in
-/-- The adjoint of a unitary layer is unitary. -/
-theorem forall_isUnitary_adjoint {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    {L : Layer Γ KrausGate X Y} (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
 /-- The adjoint of a layer has the depth of the layer. -/

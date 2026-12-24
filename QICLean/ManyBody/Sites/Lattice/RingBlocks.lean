@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.Nat.Dist
-public import Mathlib.Tactic.Linarith
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Linarith
 
 /-!
 # Blocks of consecutive sites of the ring

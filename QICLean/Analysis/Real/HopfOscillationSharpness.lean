@@ -6,7 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.HopfProjectiveSpectrum
-public import QICLean.Analysis.Real.BirkhoffHopfSharpness
+import QICLean.Analysis.Real.BirkhoffHopfSharpness
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Sharp contraction of order oscillation

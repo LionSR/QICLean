@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Trace of the continuous functional calculus on a Hermitian matrix
@@ -34,6 +38,7 @@ by `Matrix.PosSemidef.trace_eq_zero_iff` in Mathlib.
 * `Matrix.IsHermitian.integrable_cfc_of_eigenvalues`,
   `Matrix.IsHermitian.cfc_integral_of_eigenvalues`: integrating functional calculus on a finite
   spectrum.
+* `Matrix.PosSemidef.sqrt_eq_cfc_real_sqrt`: the two forms of the positive square root agree.
 -/
 
 @[expose] public section
@@ -268,3 +273,15 @@ theorem IsHermitian.re_trace_exp_nonneg {A : Matrix ι ι ℂ} (hA : A.IsHermiti
 end Matrix
 
 end TraceExponential
+
+section SquareRoot
+
+open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+
+/-- The continuous-functional-calculus square root of a positive-semidefinite
+matrix agrees with the Hermitian functional calculus applied to `Real.sqrt`. -/
+theorem Matrix.PosSemidef.sqrt_eq_cfc_real_sqrt {n : Type*} [Fintype n] [DecidableEq n]
+    {H : Matrix n n ℂ} (hH : H.PosSemidef) : CFC.sqrt H = hH.isHermitian.cfc Real.sqrt := by
+  rw [CFC.sqrt_eq_real_sqrt H hH.nonneg, cfcₙ_eq_cfc, hH.isHermitian.cfc_eq]
+
+end SquareRoot

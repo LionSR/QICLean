@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.RingTheory.AdjoinRoot
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # Golden integers: the ring `ℤ[σ]` with `σ = φ^{-1/2}`

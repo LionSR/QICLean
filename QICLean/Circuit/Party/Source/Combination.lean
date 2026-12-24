@@ -7,8 +7,6 @@ module
 
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Analysis.TensorProduct.CyclicInsertion
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Combining and expanding pair sources on one pair of parties
@@ -162,21 +160,6 @@ def Word.combineSources (η : EuclideanSpace ℂ (α × β))
   ((Word.sourceAt hpq α' β' η' X).comp
       (Word.sourceAt hpq α β η (addPair X hpq α' β'))).comp
     (PartyCircuit.relabel fun s ↦ (addPairAssocEquiv hpq α β α' β' s).symm)
-
-/-- Combining two normalized sources is allowed. -/
-theorem Word.isAllowed_combineSources {η : EuclideanSpace ℂ (α × β)}
-    {η' : EuclideanSpace ℂ (α' × β')} (hη : ‖η‖ = 1) (hη' : ‖η'‖ = 1) :
-    (Word.combineSources hpq α β α' β' η η' X).IsAllowed :=
-  ⟨⟨Word.isAllowed_sourceAt hpq α' β' hη' X, Word.isAllowed_sourceAt hpq α β hη _⟩,
-    Word.isAllowed_relabel _⟩
-
-/-- The sources of the combination are the two sources, the later one first. -/
-@[simp] theorem Word.sources_combineSources (η : EuclideanSpace ℂ (α × β))
-    (η' : EuclideanSpace ℂ (α' × β')) :
-    (Word.combineSources hpq α β α' β' η η' X).sources =
-      [(SourceGate.ofAddPair hpq α β η (addPair X hpq α' β')).toPairSource,
-        (SourceGate.ofAddPair hpq α' β' η' X).toPairSource] :=
-  rfl
 
 variable [Fintype P]
 

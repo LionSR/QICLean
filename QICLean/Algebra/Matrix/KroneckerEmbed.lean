@@ -5,15 +5,16 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.RingTheory.MatrixAlgebra
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Data.Matrix.PEquiv
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.Analysis.Complex.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.RingTheory.MatrixAlgebra
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Data.Matrix.PEquiv
+import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Unital Kronecker homomorphisms of complex matrix algebras
@@ -177,27 +178,6 @@ theorem Matrix.star_dotProduct_kronecker_one_mulVec_eq_sum_slices [DecidableEq �
   exact Finset.sum_comm
 
 end Slices
-
-section
-
-open scoped Matrix Kronecker BigOperators
-
-namespace Matrix
-
-/-- Reconstruct a matrix from its register blocks by tensoring each block with
-its matrix unit. This is the register identity used in the construction record
-`Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, section 0. -/
-theorem sum_single_kronecker_submatrix
-    {R r k : Type*} [CommSemiring R] [Fintype r] [DecidableEq r]
-    (Z : Matrix (r × k) (r × k) R) :
-    (∑ a : r, ∑ b : r, Matrix.single a b (1 : R) ⊗ₖ
-      Z.submatrix (fun i => (a, i)) (fun j => (b, j))) = Z := by
-  ext ⟨a, i⟩ ⟨b, j⟩
-  simp [Matrix.sum_apply, Matrix.single_apply, Matrix.submatrix_apply, ite_and]
-
-end Matrix
-
-end
 
 section
 

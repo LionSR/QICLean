@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Choi–Jamiolkowski isomorphism (Wolf Section 2.1, Proposition 2.1)
@@ -53,7 +53,8 @@ open Matrix Finset BigOperators
 
 namespace ChoiJamiolkowski
 
-open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_add choiMatrix_smul choiMatrix_neg)
+open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_apply_single choiMatrix_add
+  choiMatrix_smul choiMatrix_neg)
 
 variable {D : ℕ}
 
@@ -100,25 +101,10 @@ theorem choiMatrix_mulLeft
       Matrix.vecMulVec
         (fun p : Fin D × Fin D => ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * A p.1 p.2)
         (Matrix.omegaVec D) := by
-  let c : ℂ := (1 : ℂ) / ((D : ℝ).sqrt : ℂ)
-  have hc : star c = c := by simp [c]
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  by_cases h : j₁ = j₂
-  · subst j₂
-    rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₂ j₁]
-    change (A * Matrix.single i₂ j₁ (c * star c)) i₁ j₁ =
-      Matrix.vecMulVec (fun p : Fin D × Fin D => c * A p.1 p.2) (Matrix.omegaVec D)
-        (i₁, i₂) (j₁, j₁)
-    rw [Matrix.mul_single_apply_same (i := i₂) (j := j₁) (a := i₁) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply]
-    ring
-  · rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₂ j₂]
-    change (A * Matrix.single i₂ j₂ (c * star c)) i₁ j₁ =
-      Matrix.vecMulVec (fun p : Fin D × Fin D => c * A p.1 p.2) (Matrix.omegaVec D)
-        (i₁, i₂) (j₁, j₂)
-    rw [Matrix.mul_single_apply_of_ne (i := i₂) (j := j₂) (a := i₁) (b := j₁)
-      (hbj := h) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply, h]
+  rw [choiMatrix_apply_single, LinearMap.mulLeft_apply]
+  simp [Matrix.mul_apply, Matrix.single_apply, ite_and, Matrix.vecMulVec_apply,
+    Matrix.omegaVec_apply, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_right_comm, eq_comm]
 
 theorem choiMatrix_mulRight
     (A : Matrix (Fin D) (Fin D) ℂ) :
@@ -126,25 +112,10 @@ theorem choiMatrix_mulRight
       Matrix.vecMulVec
         (Matrix.omegaVec D)
         (fun p : Fin D × Fin D => ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * A p.2 p.1) := by
-  let c : ℂ := (1 : ℂ) / ((D : ℝ).sqrt : ℂ)
-  have hc : star c = c := by simp [c]
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  by_cases h : i₁ = i₂
-  · subst i₂
-    rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₁ j₂]
-    change (Matrix.single i₁ j₂ (c * star c) * A) i₁ j₁ =
-      Matrix.vecMulVec (Matrix.omegaVec D)
-        (fun p : Fin D × Fin D => c * A p.2 p.1) (i₁, i₁) (j₁, j₂)
-    rw [Matrix.single_mul_apply_same (i := i₁) (j := j₂) (b := j₁) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply]
-    ring
-  · rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single (d := D) i₂ j₂]
-    change (Matrix.single i₂ j₂ (c * star c) * A) i₁ j₁ =
-      Matrix.vecMulVec (Matrix.omegaVec D)
-        (fun p : Fin D × Fin D => c * A p.2 p.1) (i₁, i₂) (j₁, j₂)
-    rw [Matrix.single_mul_apply_of_ne (i := i₂) (j := j₂) (a := i₁) (b := j₁)
-      (h := h) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply, h]
+  rw [choiMatrix_apply_single, LinearMap.mulRight_apply]
+  simp [Matrix.mul_apply, Matrix.single_apply, ite_and, Matrix.vecMulVec_apply,
+    Matrix.omegaVec_apply, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_assoc, eq_comm]
 
 /-! ### Choi matrix of Kraus maps -/
 
@@ -187,30 +158,12 @@ normalized flip operator:
 \[
   (\theta \otimes \mathrm{id})(|\Omega\rangle\langle\Omega|) = D^{-1}F.
 \] -/
-theorem choiMatrix_transposeLinearMapComplex_eq_swap (hD : 0 < D) :
+theorem choiMatrix_transposeLinearMapComplex_eq_swap :
     choiMatrix (Matrix.transposeLinearMapComplex (Fin D)) =
       (1 / (D : ℂ)) • Matrix.swapMatrix D := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single]
-  let c : ℂ := (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-      star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)))
-  have hc : c = 1 / (D : ℂ) := MaximallyEntangled.omegaCoeff_eq_inv hD
-  change (Matrix.transposeLinearMapComplex (Fin D) (Matrix.single i₂ j₂ c)) i₁ j₁ =
-    ((1 / (D : ℂ)) • Matrix.swapMatrix D) (i₁, i₂) (j₁, j₂)
-  rw [hc]
-  change Matrix.single i₂ j₂ (1 / (D : ℂ)) j₁ i₁ =
-    ((1 / (D : ℂ)) • Matrix.swapMatrix D) (i₁, i₂) (j₁, j₂)
-  by_cases h : i₁ = j₂ ∧ i₂ = j₁
-  · rcases h with ⟨h₁, h₂⟩
-    subst h₁
-    subst h₂
-    simp [Matrix.swapMatrix_apply]
-  · have hsingle : Matrix.single i₂ j₂ (1 / (D : ℂ)) j₁ i₁ = 0 := by
-      rw [Matrix.single_apply, ite_eq_right]
-      intro hcond
-      exact h ⟨hcond.2.symm, hcond.1⟩
-    rw [hsingle]
-    simp [Matrix.swapMatrix_apply, h]
+  rw [choiMatrix_apply_single]
+  simp [Matrix.transposeLinearMapComplex, Matrix.single_apply, and_comm, eq_comm]
 
 private theorem scaled_swap_submatrix_finTwo {D : ℕ} (hD : 2 ≤ D) :
     (((1 / (D : ℂ)) • Matrix.swapMatrix D).submatrix
@@ -236,15 +189,13 @@ vector \(|01\rangle-|10\rangle\). -/
 theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
     ¬ IsCPMap (Matrix.transposeLinearMapComplex (Fin D)) := by
   intro hcp
-  have hDpos : 0 < D := lt_of_lt_of_le (by norm_num) hD
-  let : NeZero D := ⟨Nat.ne_of_gt hDpos⟩
   have hpsd : (choiMatrix (Matrix.transposeLinearMapComplex (Fin D))).PosSemidef :=
     (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef
       (Matrix.transposeLinearMapComplex (Fin D))).mp hcp
   have hpsd₂ : (((1 / (D : ℂ)) • Matrix.swapMatrix 2)).PosSemidef := by
     have hsub := hpsd.submatrix
       (fun p : Fin 2 × Fin 2 => (Fin.castLE hD p.1, Fin.castLE hD p.2))
-    rw [choiMatrix_transposeLinearMapComplex_eq_swap hDpos,
+    rw [choiMatrix_transposeLinearMapComplex_eq_swap,
       scaled_swap_submatrix_finTwo hD] at hsub
     exact hsub
   have hnonneg := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hpsd₂).2
@@ -254,7 +205,7 @@ theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
         (((1 / (D : ℂ)) • Matrix.swapMatrix 2).mulVec Matrix.finTwoAntisymmVec) := by
     rw [scaled_swap_negative, RCLike.nonneg_iff]
     norm_num
-    have hDreal : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr hDpos
+    have hDreal : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr (by omega)
     positivity
   exact hneg hnonneg
 

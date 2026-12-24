@@ -5,14 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.Finset.Pairwise
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Max
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Floor.Defs
 
 /-!
 # Ordered finite-union entropy algebra
@@ -185,22 +188,6 @@ theorem two_family_le_half_sum_defect (H : Finset V → ℝ) (B D : Finset V)
   have hx := sum_defect H B X s
   have hy := sum_defect H B Y t
   linarith only [hx, hy, hX, hY]
-
-/-- The two-family cancellation bound with arbitrary real pointwise errors.
-No sign condition on either error function is needed. This is the algebraic
-error-substitution step in OpenAI's area-law Lemma 11.1. -/
-theorem two_family_le_half_sum (H : Finset V → ℝ) (B D : Finset V)
-    (X : ι → Finset V) (s : Finset ι) (Y : κ → Finset V) (t : Finset κ)
-    (hX : H (B ∪ s.biUnion X) ≤ H D + ∑ j ∈ t, H (Y j))
-    (hY : H (B ∪ t.biUnion Y) ≤ H D + ∑ i ∈ s, H (X i))
-    (ε : ι → ℝ) (δ : κ → ℝ)
-    (hε : ∀ i ∈ s, defect H B X s i ≤ ε i)
-    (hδ : ∀ j ∈ t, defect H B Y t j ≤ δ j) :
-    H B ≤ H D + (1 / 2) * ((∑ i ∈ s, ε i) + ∑ j ∈ t, δ j) := by
-  have h := two_family_le_half_sum_defect H B D X s Y t hX hY
-  have hx := Finset.sum_le_sum hε
-  have hy := Finset.sum_le_sum hδ
-  linarith only [h, hx, hy]
 
 end Ordered
 

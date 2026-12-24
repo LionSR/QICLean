@@ -13,7 +13,9 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.Algebra.Module.Equiv.Basic
-public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.FinSum
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Reindexing complex matrix star algebras
@@ -231,7 +233,7 @@ variable {R : Type*} [Semiring R] {a b c D : ℕ}
 /-- Zero padding preserves a rectangular matrix product when the intermediate
 dimension is at most the padding dimension. The outer dimensions need not
 be bounded. Source: the minimal representation step in Section 5 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem zeroPad_mul (X : Matrix (Fin a) (Fin b) R)
     (Y : Matrix (Fin b) (Fin c) R) (hb : b ≤ D) :
     zeroPad D (X * Y) = zeroPad D X * zeroPad D Y := by
@@ -250,7 +252,7 @@ theorem zeroPad_mul (X : Matrix (Fin a) (Fin b) R)
 
 /-- Applying a zero-padded rectangular matrix to a zero-padded vector gives
 the zero padding of their product. Source: the minimal representation step
-in Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+in Section 5 of TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem zeroPad_mulVec (X : Matrix (Fin a) (Fin b) R) (v : Fin b → R) (hb : b ≤ D) :
     zeroPad D X *ᵥ (fun j : Fin D ↦ if h : j.val < b then v ⟨j.val, h⟩ else 0) =
       fun i : Fin D ↦ if h : i.val < a then (X *ᵥ v) ⟨i.val, h⟩ else 0 := by

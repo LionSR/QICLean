@@ -5,12 +5,12 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-public import QICLean.Analysis.Order.DensityMatrix
 public import QICLean.Analysis.Norm.SchattenNorm
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Aesop.Main
 
 /-!
 # Trace norm as the trace of the absolute value
@@ -80,13 +80,6 @@ theorem adjoint_toEuclideanLin_comp_self (A : Matrix m n ℂ) :
     LinearMap.adjoint (toEuclideanLin A) ∘ₗ toEuclideanLin A = toEuclideanLin (Aᴴ * A) := by
   classical
   rw [toLpLin_mul_same, toEuclideanLin_conjTranspose_eq_adjoint]
-
-omit [Fintype m] in
-/-- The continuous-functional-calculus square root of a positive-semidefinite
-matrix agrees with the Hermitian functional calculus applied to `Real.sqrt`. -/
-theorem PosSemidef.sqrt_eq_cfc_real_sqrt {H : Matrix n n ℂ} (hH : H.PosSemidef) :
-    CFC.sqrt H = hH.isHermitian.cfc Real.sqrt := by
-  rw [CFC.sqrt_eq_real_sqrt H hH.nonneg, cfcₙ_eq_cfc, hH.isHermitian.cfc_eq]
 
 omit [Fintype m] in
 /-- The absolute value $\lvert A\rvert = \sqrt{A^\dagger A}$ expressed through
@@ -164,31 +157,6 @@ theorem abs_unitary_mul {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
   have hsq : CFC.abs A * CFC.abs A = star (U * A) * (U * A) := by
     rw [CFC.abs_mul_abs, star_mul, mul_assoc, ← mul_assoc (star U), hUU, one_mul]
   exact CFC.sqrt_unique hsq (CFC.abs_nonneg A)
-
-omit [Fintype m] in
-/-- Right multiplication by a unitary conjugates the absolute value:
-$\lvert AV\rvert = V^\dagger\lvert A\rvert V$. -/
-theorem abs_mul_unitary {V : Matrix n n ℂ} (hV : V ∈ unitaryGroup n ℂ)
-    (A : Matrix n n ℂ) :
-    CFC.abs (A * V) = Vᴴ * CFC.abs A * V := by
-  rw [← star_eq_conjTranspose]
-  have hVV : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have hb : (0 : Matrix n n ℂ) ≤ star V * CFC.abs A * V := by
-    have := (abs_posSemidef A).conjTranspose_mul_mul_same V
-    rw [star_eq_conjTranspose]
-    exact this.nonneg
-  have hsq : (star V * CFC.abs A * V) * (star V * CFC.abs A * V) = star (A * V) * (A * V) := by
-    calc (star V * CFC.abs A * V) * (star V * CFC.abs A * V)
-        = star V * CFC.abs A * (V * star V) * CFC.abs A * V := by
-          simp only [mul_assoc]
-      _ = star V * (CFC.abs A * CFC.abs A) * V := by
-          rw [hVV]
-          simp only [mul_one, mul_assoc]
-      _ = star V * (star A * A) * V := by rw [CFC.abs_mul_abs]
-      _ = star (A * V) * (A * V) := by
-          rw [star_mul]
-          simp only [mul_assoc]
-  exact CFC.sqrt_unique hsq hb
 
 /-- The trace norm is invariant under left multiplication by a unitary.
 

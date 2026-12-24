@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Nonnegative functions of polynomial growth

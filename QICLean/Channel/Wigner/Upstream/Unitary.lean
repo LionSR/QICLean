@@ -5,10 +5,10 @@ Authors: Zayn Blore
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Matrix unitary group action on projective Euclidean space

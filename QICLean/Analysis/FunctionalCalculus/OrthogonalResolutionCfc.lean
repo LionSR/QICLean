@@ -6,11 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Functional calculus on an orthogonal resolution
@@ -138,10 +137,6 @@ theorem l2_opNorm_hom_le (hH : ∀ i, (P i).IsHermitian) {c : ι → ℂ} {M : �
 
 /-- The weight `⟨z, P_i z⟩ = ‖P_i z‖²` of a vector on the `i`-th projection. -/
 noncomputable def weight (z : n → ℂ) (i : ι) : ℝ := RCLike.re (star z ⬝ᵥ (P i *ᵥ z))
-
-omit hP [Fintype ι] [DecidableEq ι] [DecidableEq n] in
-theorem weight_eq (z : n → ℂ) (i : ι) :
-    weight (P := P) z i = RCLike.re (star z ⬝ᵥ (P i *ᵥ z)) := rfl
 
 /-- `∑_i ‖c_i‖² ⟨z, P_i z⟩` is the squared norm `⟨A z, A z⟩` of `A = ∑_i c_i P_i`. -/
 theorem re_star_dotProduct_hom_mulVec_self (hH : ∀ i, (P i).IsHermitian) (c : ι → ℂ)

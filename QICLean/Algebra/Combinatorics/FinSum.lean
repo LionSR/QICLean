@@ -5,18 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Order.Fin.Tuple
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Logic.Equiv.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Matrix.Basic
 
 /-!
 # Finite initial-segment sums
@@ -62,14 +64,6 @@ theorem sum_mul_mul_eq_mul_sum_mul {ι R : Type*} [Fintype ι] [NonUnitalSemirin
     (∑ i, a * f i * g i) = a * ∑ i, f i * g i := by
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => mul_assoc a (f i) (g i)
-
-/-- Reindex a sum over a finite dependent pair by `finSigmaFinEquiv`. -/
-theorem sum_finSigmaFinEquiv {g : ℕ} {mult : Fin g → ℕ} {β : Type*}
-    [AddCommMonoid β] (f : ((j : Fin g) × Fin (mult j)) → β) :
-    ∑ q : Fin (∑ j, mult j), f (finSigmaFinEquiv.symm q) =
-      ∑ j, ∑ q, f ⟨j, q⟩ := by
-  rw [Equiv.sum_comp finSigmaFinEquiv.symm f, ← Finset.univ_sigma_univ,
-    Finset.sum_sigma]
 
 /-- A sum over dependent finite coordinates can be rewritten over coordinatewise
 larger finite types by extending the summand by zero outside the original box. -/

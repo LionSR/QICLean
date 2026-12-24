@@ -5,9 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.Vec
 public import Mathlib.Analysis.Normed.Operator.Banach
@@ -16,7 +13,11 @@ public import Mathlib.Analysis.Normed.Ring.Units
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.GCongr
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # The Frobenius matrix space as a Hilbert space
@@ -167,6 +168,13 @@ theorem frobeniusEquivEuclidean_single
   apply PiLp.ext
   rintro ⟨j, i⟩
   simp [frobeniusEquivEuclidean_apply, EuclideanSpace.single]
+
+/-- On a complex Euclidean space the real inner product is the real part of the complex one.
+Mathlib's `real_inner_eq_re_inner` is stated for the real structure obtained by restricting
+scalars, not for the product structure that `EuclideanSpace ℂ ι` carries over `ℝ`. -/
+theorem _root_.EuclideanSpace.real_inner_eq_re_inner {ι : Type*} [Fintype ι]
+    (x y : EuclideanSpace ℂ ι) : inner ℝ x y = (inner ℂ x y).re := by
+  simp [PiLp.inner_apply, RCLike.inner_apply, Complex.inner]
 
 /-- Under vectorization, the Euclidean inner product is the
 Hilbert--Schmidt trace pairing. -/

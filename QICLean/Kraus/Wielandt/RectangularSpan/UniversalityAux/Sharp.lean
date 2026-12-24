@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixMulRange
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+public import QICLean.Spectral.Jordan.FittingDecomposition
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Rectangular span universality auxiliary lemmas: sharp nilpotent-index route

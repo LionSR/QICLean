@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.SchurWeyl.Labels
+import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
 
 /-!
 # The labels occurring in `(ℂ^q)^{⊗k}`

@@ -7,8 +7,14 @@ module
 
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Determinant.PositiveExtremality
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-public import QICLean.Channel.Wigner.RankPreservation
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Channel.Wigner.RankPreservation
+import QICLean.Channel.Determinant.Composition
+import QICLean.Channel.Determinant.HilbertSchmidt
+import QICLean.Channel.Determinant.UnitaryCharacterization
+import QICLean.Channel.Wigner.RankPreserver
+import QICLean.Spectral.Jordan.JordanBasis
 
 /-!
 # Determinant saturation and positive invertible maps
@@ -104,16 +110,6 @@ namespace ChannelDeterminant
 
 namespace Internal
 
-private theorem pow_posSemidef_of_isPositiveMap
-    {T : MatrixEnd d} (hPos : IsPositiveMap T)
-    {X : MatrixAlg d} (hX : X.PosSemidef) (m : ℕ) :
-    ((T ^ m) X).PosSemidef := by
-  induction m with
-  | zero => simpa using hX
-  | succ m ih =>
-      rw [pow_succ', Module.End.mul_eq_comp, LinearMap.comp_apply]
-      exact hPos _ ih
-
 /-- The recurrent-power/positive-inverse step in Wolf Theorem 6.1(2).
 
 For a positive trace-preserving `T` with determinant of modulus one, every
@@ -150,7 +146,7 @@ theorem mapsPSDConeOnto_of_channelDet_norm_eq_one [NeZero d]
       have hni : 0 < n i := lt_of_lt_of_le hn0 (hnmono.monotone (Nat.zero_le i))
       obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hni.ne'
       rw [hk, pow_succ, mul_apply_eq_comp, hTX]
-      exact pow_posSemidef_of_isPositiveMap hPos hA k)
+      exact hPos.pow k _ hA)
 
 private theorem conjTranspose_mul_self_eq_one_of_tracePreserving_conj
     {T : MatrixEnd d} (hTP : IsTracePreservingMap T) {Y : MatrixAlg d}

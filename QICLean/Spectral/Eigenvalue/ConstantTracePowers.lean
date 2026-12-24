@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Trace
-public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 
 /-!
 # Matrices whose positive trace powers are constant

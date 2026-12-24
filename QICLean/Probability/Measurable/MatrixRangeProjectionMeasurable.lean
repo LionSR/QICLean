@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
-public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 
 /-!
 # Borel orthogonal projections onto arbitrary matrix ranges

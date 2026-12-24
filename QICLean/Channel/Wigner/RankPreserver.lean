@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import QICLean.Channel.TransferMatrix.Basic
-public import QICLean.Channel.Wigner.Rigidity
-public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Channel.Basic
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Channel.Wigner.Rigidity
 
 /-!
 # Positive Hermitian-rank preservers
@@ -28,8 +29,6 @@ undone with the corrected factor `Y = (T 1)^{1/2} U`.
 
 ## Main declarations
 
-* `Matrix.isUnit_iff_rank_eq_card`: a square complex matrix is invertible
-  exactly when it has full rank.
 * `Matrix.mem_spectrum_iff_rank_sub_smul_one_lt_card`: membership in the
   matrix spectrum is equivalent to a rank drop of the scalar shift.
 * `IsPositiveMap.preserves_hermitian_spectrum_of_unital_of_preserves_hermitian_rank`:
@@ -52,23 +51,6 @@ namespace Matrix
 
 variable {d : ℕ}
 
-/-- A square complex matrix is invertible exactly when it has full rank.
-
-This is the finite-dimensional linear-algebra bridge used in Wolf's rank-drop
-description of the spectrum in the proof of Proposition 3.6. -/
-theorem isUnit_iff_rank_eq_card (A : Matrix (Fin d) (Fin d) ℂ) :
-    IsUnit A ↔ A.rank = d := by
-  constructor
-  · intro hA
-    simpa only [Fintype.card_fin] using Matrix.rank_of_isUnit A hA
-  · intro hA
-    apply Matrix.mulVec_surjective_iff_isUnit.mp
-    change Function.Surjective A.mulVecLin
-    rw [← LinearMap.range_eq_top]
-    apply Submodule.eq_top_of_finrank_eq
-    rw [Matrix.finrank_range_mulVecLin, Module.finrank_fin_fun]
-    exact hA
-
 /-- A scalar belongs to the spectrum of a square complex matrix exactly when
 subtracting that scalar from the matrix lowers its rank.
 
@@ -81,7 +63,7 @@ theorem mem_spectrum_iff_rank_sub_smul_one_lt_card
   rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
   rw [show z • (1 : Matrix (Fin d) (Fin d) ℂ) - A =
       -(A - z • (1 : Matrix (Fin d) (Fin d) ℂ)) by abel,
-    IsUnit.neg_iff, Matrix.isUnit_iff_rank_eq_card]
+    IsUnit.neg_iff, Matrix.isUnit_iff_rank_eq_card, Fintype.card_fin]
   have hle := Matrix.rank_le_width
     (A - z • (1 : Matrix (Fin d) (Fin d) ℂ))
   omega
@@ -158,7 +140,7 @@ theorem IsPositiveMap.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian
   have hArank : A.rank = d := by
     rw [hA, hRank 1 Matrix.isHermitian_one]
     simp only [Matrix.rank_one, Fintype.card_fin]
-  have hAunit : IsUnit A := (Matrix.isUnit_iff_rank_eq_card A).2 hArank
+  have hAunit : IsUnit A := (Matrix.isUnit_iff_rank_eq_card A).2 (by rwa [Fintype.card_fin])
   have hApd : A.PosDef := hApsd.posDef_iff_isUnit.2 hAunit
   set S : Matrix (Fin d) (Fin d) ℂ := CFC.sqrt A with hS
   set R : Matrix (Fin d) (Fin d) ℂ := S⁻¹ with hR

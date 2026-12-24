@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Order.IntermediateValue
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Numerical range of a complex matrix
@@ -309,10 +309,8 @@ theorem numericalRange_eq_density_image (A : Matrix (Fin d) (Fin d) ℂ) :
   ext z
   constructor
   · rintro ⟨u, hu, rfl⟩
-    refine ⟨pureStateProj u, ⟨Matrix.posSemidef_vecMulVec_self_star u, ?_⟩,
+    exact ⟨pureStateProj u, pureStateProj_mem_densityMatrices hu,
       trace_mul_pureStateProj_eq_vectorExpectation A u⟩
-    rw [trace_pureStateProj, dotProduct_comm]
-    exact hu
   · rintro ⟨B, hB, rfl⟩
     exact trace_mul_mem_numericalRange A hB
 

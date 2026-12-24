@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.LorentzNormalForm.LorentzFrame
+public import QICLean.Algebra.Matrix.MinkowskiConeExclusion
+public import QICLean.Channel.LorentzNormalForm.SpinorAction
+import QICLean.Channel.LorentzNormalForm.LorentzFrame
 
 /-!
 # Lorentz singular value decomposition of qubit Pauli transfer matrices

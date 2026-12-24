@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Metric.BallNet
-public import QICLean.Analysis.TensorProduct.Weights
-public import QICLean.Probability.Gaussian.RatioTail
 public import QICLean.Probability.Haar.Projection
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Analysis.Metric.BallNet
+import QICLean.Analysis.TensorProduct.Weights
+import QICLean.Probability.Gaussian.RatioTail
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Random sampling of a viable subspace

@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import QICLean.ManyBody.Sites.Cut
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Entropy.Surprisal.FilterMoment
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Entropy.Filter.Maximizer
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # The first norm comparison for nested products of filters
@@ -26,8 +32,8 @@ and the excitation energy of the optimal prefix.
 * `Entropy.pow_mul_chainOptimum_le`: the telescoped comparison.
 * `Entropy.sq_norm_inner_ge_of_gap`, `Entropy.norm_inner_ge_of_gap`: the overlap from the gap
   and the energy, squared and unsquared.
-* `Entropy.sqrt_mul_chainOptimum_succ_le`, `Entropy.pow_sqrt_mul_chainOptimum_le`: the
-  comparison under a global gap.
+* `Entropy.sqrt_mul_chainOptimum_succ_le_quadratic`,
+  `Entropy.pow_sqrt_mul_chainOptimum_le_quadratic`: the comparison under a global gap.
 * `Entropy.sqrt_mul_chainOptimum_succ_le_logarithmic`,
   `Entropy.pow_sqrt_mul_chainOptimum_le_logarithmic`: the corresponding logarithmic
   energy comparisons, without an additional upper-weight assumption.
@@ -263,9 +269,9 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
     (hΔ : 0 < Δ)
     (hgap : (H - (E₀ : ℂ) • 1 -
       (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    (henergy : ∀ K : (i : Fin (k + 1)) →
+    (henergy : ∀ (_ : ∀ v, Fin (n v)) (K : (i : Fin (k + 1)) →
         Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-            (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
+            (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ),
       (∀ j : Fin (k + 1), IsFeasibleFilter (f j) (a j) (K j)) →
       (∀ K' : (i : Fin (k + 1)) →
           Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
@@ -282,9 +288,8 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
     √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤
       x * chainOptimum D f a k Ω := by
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 := by
-    exact fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
+  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
       ⟨fun v ↦ σ₀ v⟩
   obtain ⟨K, hK, hKeq, hmax⟩ := exists_eq_chainOptimum (k := k + 1) D f a (fun j ↦ (hf j).le)
@@ -295,7 +300,7 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
   have hφ : ‖(((‖ψ‖⁻¹ : ℝ)) : ℂ) • ψ‖ = 1 := by
     rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hψ)]
-  have hen := henergy K hK hmax
+  have hen := henergy σ₀ K hK hmax
   have hov2 := sq_norm_inner_ge_of_gap hΔ hgap hφ hen
   have hov : √(1 - E / Δ) ≤ ‖⟪Ω, (((‖ψ‖⁻¹ : ℝ)) : ℂ) • ψ⟫_ℂ‖ := by
     calc √(1 - E / Δ) ≤ √(‖⟪Ω, (((‖ψ‖⁻¹ : ℝ)) : ℂ) • ψ⟫_ℂ‖ ^ 2) := Real.sqrt_le_sqrt hov2
@@ -313,9 +318,13 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
         gcongr
         exact hx _ (hK (Fin.last k))
 
-/-- If the quadratic energy budget with coefficient `κ ≥ 1` is at most `E`, the optimal
-prefix norms satisfy `√(1 - E/Δ) N_{k+1} ≤ x N_k`. The energy estimate is applied to the
-same maximizing family that defines `N_{k+1}`.
+/-- **One step of the first norm comparison under a gap.** Let `D_0 ⊆ D_1 ⊆ ⋯` be nested
+regions with floors `f_j > 0`, `card · f_j < 1` and weights `0 < a_j ≤ 1/2`. Let `Ω` be a unit
+vector with `H Ω = E₀ Ω` and `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)`, `Δ > 0`, where `H = ∑_i h_i` with
+`h_i` Hermitian, supported on `S_i`, `‖h_i‖ ≤ c₀`, and every `S_i` split by at most one of the
+regions. If, for some `κ ≥ 1`, the energy budget
+`∑_{j ≤ k} κ a_j² ∑_{i crossing D_j} d_i² c₀` is at most `E`, and every feasible filter `L` on
+`D_k` has `‖L Ω‖ ≤ x`, then `√(1 - E/Δ) N_{k+1} ≤ x N_k`. The manuscript has `κ = 4`.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–475; TNLean
 one-dimensional note, `part1_arealaw.tex`, `eq:energy`, lines 517–522. -/
 theorem sqrt_mul_chainOptimum_succ_le_quadratic (D : ℕ → Finset V) (hD : ∀ i j, i ≤ j → D i ⊆ D j)
@@ -339,74 +348,19 @@ theorem sqrt_mul_chainOptimum_succ_le_quadratic (D : ℕ → Finset V) (hD : ∀
     √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤ x * chainOptimum D f a k Ω := by
   refine sqrt_mul_chainOptimum_succ_le_of_max_energy D f a hf (fun j ↦ (ha j).le)
     hcard hΩ hΔ hgap ?_ hx
-  intro K hK hmax
+  intro σ₀ K hK hmax
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 :=
-    fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
   have hsingle' : ∀ i, ∀ j ∈ splitIndices (S i) D (k + 1),
       ∀ j' ∈ splitIndices (S i) D (k + 1), j = j' :=
     fun i j hj j' hj' ↦
       Fin.ext (hsingle i j j' (mem_splitIndices.mp hj) (mem_splitIndices.mp hj'))
-  have hen := re_inner_sub_le_of_max_sharp D (fun i j hij ↦ hD i j hij)
+  have hen := re_inner_sub_le_of_max D (fun i j hij ↦ hD i j hij)
     (fun j ↦ f j) (fun j ↦ a j) (fun j ↦ hf j) (fun j ↦ ha j)
     (fun j ↦ by linarith [ha2 j]) (fun j ↦ hcard j) K hK hΩ0 σ₀ hmax
-    h S hsupp hherm hnorm hsingle' heig
-  have hn : ∀ v, 1 ≤ n v := fun v ↦ Nat.one_le_iff_ne_zero.mpr fun h0 ↦ by
-    have hv := σ₀ v
-    rw [h0] at hv
-    exact hv.elim0
-  suffices hbound :
-      (∑ j : Fin (k + 1), a j ^ 2 *
-        ∑ i ∈ ManyBody.crossingTerms S (D j),
-          Fintype.card (ManyBody.InnerConfig n (D j) (S i)) ^ 2 * c₀) ≤
-      ∑ j : Fin (k + 1), κ * a j ^ 2 *
-        ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀ by
-    have hen' := hen.trans hbound
-    rw [Fin.sum_univ_eq_sum_range (fun j ↦ κ * a j ^ 2 *
-      ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀)] at hen'
-    exact hen'.trans hE
-  simp only [Finset.mul_sum]
-  refine Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun i _ ↦ ?_
-  have hc₀ : 0 ≤ c₀ := (norm_nonneg (h i)).trans (hnorm i)
-  have hdim : (Fintype.card (ManyBody.InnerConfig n (D j) (S i)) : ℝ) ^ 2 ≤
-      supportDim n (S i) ^ 2 := by
-    exact_mod_cast Nat.pow_le_pow_left (ManyBody.card_innerConfig_le (fun v _ ↦ hn v)) 2
-  calc
-    a j ^ 2 * (Fintype.card (ManyBody.InnerConfig n (D j) (S i)) ^ 2 * c₀)
-      ≤ a j ^ 2 * (supportDim n (S i) ^ 2 * c₀) := by gcongr
-    _ ≤ κ * a j ^ 2 * (supportDim n (S i) ^ 2 * c₀) := by
-      simpa only [one_mul, mul_assoc] using mul_le_mul_of_nonneg_right hκ
-        (mul_nonneg (sq_nonneg (a j)) (mul_nonneg (sq_nonneg (supportDim n (S i) : ℝ)) hc₀))
-
-/-- **One step of the first norm comparison under a gap.** Let `D_0 ⊆ D_1 ⊆ ⋯` be nested
-regions with floors `f_j > 0`, `card · f_j < 1` and weights `0 < a_j ≤ 1/2`. Let `Ω` be a unit
-vector with `H Ω = E₀ Ω` and `H - E₀ ≥ Δ (1 - |Ω⟩⟨Ω|)`, `Δ > 0`, where `H = ∑_i h_i` with
-`h_i` Hermitian, supported on `S_i`, `‖h_i‖ ≤ c₀`, and every `S_i` split by at most one of the
-regions. If the energy budget `∑_{j ≤ k} 4 a_j² ∑_{i crossing D_j} d_i² c₀` is at most `E`,
-and every feasible filter `L` on `D_k` has `‖L Ω‖ ≤ x`, then
-`√(1 - E/Δ) N_{k+1} ≤ x N_k`.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–475. -/
-theorem sqrt_mul_chainOptimum_succ_le (D : ℕ → Finset V) (hD : ∀ i j, i ≤ j → D i ⊆ D j)
-    (f a : ℕ → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2)
-    (hcard : ∀ j, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} (hΩ : ‖Ω‖ = 1)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ D j) ∧ ∃ v ∈ S i, v ∉ D j) →
-      ((∃ v ∈ S i, v ∈ D j') ∧ ∃ v ∈ S i, v ∉ D j') → j = j')
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    {E : ℝ} (hE : ∑ j ∈ Finset.range (k + 1),
-      4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀ ≤ E)
-    {x : ℝ}
-    (hx : ∀ L, IsFeasibleFilter (f k) (a k) L → ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ≤ x) :
-    √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤ x * chainOptimum D f a k Ω := by
-  exact sqrt_mul_chainOptimum_succ_le_quadratic (κ := 4) D hD f a hf ha ha2 hcard hΩ h S hsupp
-    hherm hnorm hsingle hΔ heig hgap (by norm_num) hE hx
+    h S hsupp hherm hnorm hsingle' hκ heig
+  rw [Fin.sum_univ_eq_sum_range (fun j ↦ κ * a j ^ 2 *
+    ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀)] at hen
+  exact hen.trans hE
 
 /-- The logarithmic successor norm comparison, from the energy of the actual maximizing
 prefix. Area-law manuscript, `02-initial.tex`, lines 443–475; TNLean one-dimensional
@@ -435,11 +389,8 @@ theorem sqrt_mul_chainOptimum_succ_le_logarithmic (D : ℕ → Finset V)
     √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤ x * chainOptimum D f a k Ω := by
   refine sqrt_mul_chainOptimum_succ_le_of_max_energy D f a hf (fun j ↦ (ha j).le)
     hcard hΩ hΔ hgap ?_ hx
-  intro K hK hmax
+  intro σ₀ K hK hmax
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 := by
-    exact fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
   have hsingle' : ∀ i, ∀ j ∈ splitIndices (S i) D (k + 1), ∀ j' ∈ splitIndices (S i) D (k + 1),
       j = j' := fun i j hj j' hj' ↦
     Fin.ext (hsingle i j j' (mem_splitIndices.mp hj) (mem_splitIndices.mp hj'))
@@ -452,8 +403,10 @@ theorem sqrt_mul_chainOptimum_succ_le_logarithmic (D : ℕ → Finset V)
         (Real.exp 1 * supportDim n (S i)) ^ 2 * c₀)] at hen
   exact hen.trans hE
 
-/-- A common quadratic energy budget with coefficient `κ ≥ 1` bounds every prefix.
-Iterating the successor comparison gives `√(1 - E/Δ)^m N_m ≤ ∏_{j<m} x_j`.
+/-- **The first norm comparison.** Under the hypotheses of
+`sqrt_mul_chainOptimum_succ_le_quadratic`, with the energy budget of all `m` regions at most
+`E` and bounds `‖L Ω‖ ≤ x_k` for feasible filters on `D_k`, the optimum over all `m` filters
+satisfies `√(1 - E/Δ)^m N_m ≤ ∏_{k<m} x_k`.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–495; TNLean
 one-dimensional note, `part1_arealaw.tex`, `eq:energy`, lines 517–522. -/
 theorem pow_sqrt_mul_chainOptimum_le_quadratic (D : ℕ → Finset V) (hD : ∀ i j, i ≤ j → D i ⊆ D j)
@@ -489,33 +442,6 @@ theorem pow_sqrt_mul_chainOptimum_le_quadratic (D : ℕ → Finset V) (hD : ∀ 
       ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hk)
         fun j _ _ ↦ hterm j).trans hE) (hx k hk)
   simpa [chainOptimum_zero, hΩ] using h
-
-/-- **The first norm comparison.** Under the hypotheses of `sqrt_mul_chainOptimum_succ_le`,
-with the energy budget of all `m` regions at most `E` and bounds `‖L Ω‖ ≤ x_k` for feasible
-filters on `D_k`, the optimum over all `m` filters satisfies
-`√(1 - E/Δ)^m N_m ≤ ∏_{k<m} x_k`.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 443–495. -/
-theorem pow_sqrt_mul_chainOptimum_le (D : ℕ → Finset V) (hD : ∀ i j, i ≤ j → D i ⊆ D j)
-    (f a : ℕ → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha2 : ∀ j, a j ≤ 1 / 2)
-    (hcard : ∀ j, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} (hΩ : ‖Ω‖ = 1)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ D j) ∧ ∃ v ∈ S i, v ∉ D j) →
-      ((∃ v ∈ S i, v ∈ D j') ∧ ∃ v ∈ S i, v ∉ D j') → j = j')
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ) (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
-    (hgap : ((∑ i, h i) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    {m : ℕ} {E : ℝ} (hE : ∑ j ∈ Finset.range m,
-      4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀ ≤ E)
-    {x : ℕ → ℝ} (hx0 : ∀ k, 0 ≤ x k)
-    (hx : ∀ k < m, ∀ L, IsFeasibleFilter (f k) (a k) L →
-      ‖toEuclideanLin (ManyBody.place (D k) L) Ω‖ ≤ x k) :
-    √(1 - E / Δ) ^ m * chainOptimum D f a m Ω ≤ ∏ k ∈ Finset.range m, x k := by
-  exact pow_sqrt_mul_chainOptimum_le_quadratic (κ := 4) D hD f a hf ha ha2 hcard hΩ h S hsupp
-    hherm hnorm hsingle hΔ heig hgap (by norm_num) hE hx0 hx
 
 /-- Iterate the logarithmic successor comparison with one energy budget for all prefixes.
 Area-law manuscript, `02-initial.tex`, lines 443–495; TNLean one-dimensional note,

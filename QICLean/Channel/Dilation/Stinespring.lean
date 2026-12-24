@@ -7,13 +7,14 @@ module
 
 public import QICLean.Channel.Basic
 public import QICLean.Channel.KrausMap.KrausFamily
-public import QICLean.Channel.KrausMap.KrausRepresentation
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Channel.KrausMap.KrausFamilyEncoding
 public import QICLean.Channel.KrausMap.KrausFamilyProd
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Stinespring representation theorem (Wolf Section 2.1, Theorem 2.2)

@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.FinCases
 public import QICLean.Algebra.Cohomology.LSymbol
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
+public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Scalar three-cocycles for Z₂

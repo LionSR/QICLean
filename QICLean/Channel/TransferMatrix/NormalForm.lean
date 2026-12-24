@@ -41,8 +41,6 @@ values need corresponding refinements.
 * `Matrix.svd_of_posSemidef` — SVD existence for positive-semidefinite
   matrices.
 * `Matrix.svd_of_isUnit` — SVD existence for invertible complex matrices.
-* `transferMatrix_svd_of_isUnit` — SVD existence specialised to invertible
-  transfer matrices of linear channel super-operators.
 
 -/
 
@@ -193,29 +191,3 @@ theorem svd_of_isUnit {M : Matrix n n ℂ} (hM : IsUnit M) :
 end SVD
 
 end Matrix
-
-/-! ### Transfer-matrix specialisation -/
-
-section TransferMatrixSVD
-
-variable {D : ℕ}
-
-/-- **SVD representation of a transfer matrix.**
-Every invertible transfer matrix admits a singular value decomposition
-`T̂ = U * diagonal σ * Vᴴ` with `U, V` unitary and `σ` strictly positive.
-
-This is a direct specialisation of `Matrix.svd_of_isUnit` to the
-`(Fin D × Fin D)` index type used by `transferMatrix`. -/
-theorem transferMatrix_svd_of_isUnit
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsUnit (transferMatrix T)) :
-    ∃ (U V : Matrix.unitaryGroup (Fin D × Fin D) ℂ)
-      (σ : (Fin D × Fin D) → ℝ),
-      (∀ i, 0 < σ i) ∧
-      transferMatrix T =
-        (U : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) *
-          Matrix.diagonal (fun i => (σ i : ℂ)) *
-          (V : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)ᴴ :=
-  Matrix.svd_of_isUnit (n := Fin D × Fin D) hT
-
-end TransferMatrixSVD

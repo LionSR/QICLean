@@ -11,6 +11,7 @@ public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Sites.Placement.Basic
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # The parent terms of a Gibbs state of a non-commuting Hamiltonian

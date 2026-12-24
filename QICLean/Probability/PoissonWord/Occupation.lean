@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.PoissonWord.Insertion
 public import QICLean.Probability.PoissonWord.Partition
+import QICLean.Probability.PoissonWord.Insertion
 
 /-!
 # Occupation of retained prefixes at marked letters

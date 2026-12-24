@@ -8,6 +8,10 @@ module
 public import QICLean.Circuit.Geometry.Basic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Data.Fintype.Basic
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The ring with physical ports

@@ -45,40 +45,23 @@ the ambient fixed-point space a zero-block representation.
 
 \begin{proof}
     \leanok
-    \uses{thm:stationarySupport_restriction,
-        thm:fixedPointsStarSubalgebra,
+    \uses{thm:cornerFixedPointsStarSubalgebra,
         thm:starSubalgebra_unitary_block_diagonal_iff}
     Choose a support isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
-    $VV^\dagger=Q$, and compress $T$ to
-    $T'(X)=V^\dagger T(VXV^\dagger)V$ on $\MN{r}$. By
-    Theorem~\ref{thm:stationarySupport_restriction},
-    $VT'(X)V^\dagger=T(VXV^\dagger)$, so $T'$ is positive and trace
-    preserving, and $\sigma=V^\dagger\rho V$ is a positive definite fixed
-    point of $T'$. Its trace adjoint $E(A)=V^\dagger T^*(VAV^\dagger)V$ is
-    therefore positive and unital. With $B=VAV^\dagger$, the Schwarz
-    inequality for $T^*$ and $VV^\dagger\preceq\Id$ give
+    $VV^\dagger=Q$. The map $X\mapsto VXV^\dagger$ is an isomorphism of
+    $*$-algebras from $\MN{r}$ onto the corner $Q\MN{D}Q$, so by
+    Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}
     \begin{align}
-        E(A^\dagger A)-E(A^\dagger)E(A)
-         & \succeq V^\dagger\bigl(T^*(B^\dagger B)
-        -T^*(B^\dagger)T^*(B)\bigr)V\succeq0.
+        \mathcal A
+         & =\{X\in\MN{r}\mid QT^*(VXV^\dagger)Q=VXV^\dagger\}
         \notag
     \end{align}
-    Hence $\Fix(E)$ is a
-    unital $*$-subalgebra by Theorem~\ref{thm:fixedPointsStarSubalgebra},
-    and Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
+    is a unital $*$-subalgebra of $\MN{r}$.
+    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
     unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
-    $\sum_kd_km_k=r$.
-
-    Under the compression isomorphism $X\mapsto VXV^\dagger$ onto the corner
-    $Q\MN{D}Q$, the corner-restricted fixed-point condition corresponds to
-    the compressed equation:
-    \begin{align}
-        QT^*\!(VXV^\dagger)Q=VXV^\dagger
-         & \quad\Longleftrightarrow\quad E(X)=X.
-        \notag
-    \end{align}
-    With $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and
-    $WW^\dagger=Q$, this equivalence gives
+    $\sum_kd_km_k=r$ such that $X\in\mathcal A$ exactly when
+    $U^\dagger XU=\bigoplus_k\Id_{m_k}\otimes B_k$ for some $B_k$. With
+    $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and $WW^\dagger=Q$, this is
     (\ref{eq:spectral_ds_corner_element}) and
     (\ref{eq:spectral_ds_corner_blocks}). Finally, $r\leq D$ because the
     isometry $V$ embeds $\C^r$ into $\C^D$.
@@ -107,7 +90,7 @@ that Loewner domination transfers the support.
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
     \label{lem:stationaryProj_absorb_of_le}
-    \lean{Kraus.stationaryProj_absorb_of_le_smul}
+    \lean{Matrix.PosSemidef.supportProj_absorb_of_le_smul}
     \leanok
     \uses{def:support_proj}
     Let $\rho,P\succeq0$ and $c\in\C$ with $P\preceq c\rho$, and let $Q$
@@ -117,24 +100,10 @@ that Loewner domination transfers the support.
 \begin{proof}
     \leanok
     \uses{def:support_proj}
-    The support projection absorbs $\rho$, so $(\Id-Q)\rho=0$ and
-    \begin{align}
-        0
-         & \preceq(\Id-Q)P(\Id-Q)
-        \preceq(\Id-Q)(c\rho)(\Id-Q)
-        =0,
-        \notag
-    \end{align}
-    because conjugation by $\Id-Q$ preserves the Loewner order. Hence
-    \begin{align}
-        ((\Id-Q)\sqrt{P})
-        ((\Id-Q)\sqrt{P})^\dagger
-         & =(\Id-Q)P(\Id-Q)=0,
-        \notag
-    \end{align}
-    so $(\Id-Q)\sqrt{P}=0$ and
-    $(\Id-Q)P=((\Id-Q)\sqrt{P})\sqrt{P}=0$. Thus $QP=P$; taking conjugate
-    transposes gives $PQ=P$ since $P$ and $Q$ are Hermitian.
+    If $\rho v=0$, then
+    $0\leq v^\dagger Pv\leq c\,v^\dagger\rho v=0$, so $Pv=0$ because
+    $P\succeq0$. The range of $\Id-Q$ is the kernel of $\rho$; hence
+    $P(\Id-Q)=0$, that is $PQ=P$, and the conjugate transpose is $QP=P$.
 \end{proof}
 
 \begin{theorem}[A fixed point of maximal support from bounded orbits]%
@@ -224,30 +193,21 @@ that Loewner domination transfers the support.
 \begin{proof}
     \leanok
     \uses{lem:stationaryProj_absorb_of_le}
-    First suppose $A\succeq0$ and $QAQ=A$. On the support of $\rho$, the
-    matrix $\rho$ is positive definite, so $Q\preceq c\rho$ for some
-    positive scalar $c$. Moreover, $A\preceq\tr(A)Q$, because this follows
-    by compressing $\tr(A)\Id-A\succeq0$ with $Q$. Positivity and
+    First suppose $A\succeq0$ and $QAQ=A$. With $\rho^+$ the inverse of
+    $\rho$ on its support, compression of $\rho^+\preceq\tr(\rho^+)\Id$ by
+    $\sqrt{\rho}$ gives $Q\preceq\tr(\rho^+)\rho$, while compression of
+    $A\preceq\tr(A)\Id$ by $Q$ gives $A\preceq\tr(A)Q$. Positivity and
     $T(\rho)=\rho$ therefore give
     \begin{align}
         0
-         & \preceq T(A)\preceq c\tr(A)\rho.
+         & \preceq T(A)\preceq \tr(A)\tr(\rho^+)\rho.
         \notag
     \end{align}
     Scalar domination transfers the support, hence $QT(A)Q=T(A)$.
 
-    Write $H_1=X+X^*$ and $H_2=\mathrm{i}(X-X^*)$, so that both matrices
-    are Hermitian and $X=\tfrac12H_1-\tfrac{\mathrm{i}}2H_2$. Setting
-    $A_j^\pm=QH_j^\pm Q$ gives positive matrices with
-    $QA_j^\pm Q=A_j^\pm$ and
-    \begin{align}
-        X
-         & =\tfrac12(A_1^+-A_1^-)
-        -\tfrac{\mathrm{i}}2(A_2^+-A_2^-).
-        \notag
-    \end{align}
-    Applying the positive-input conclusion to these four matrices and using
-    linearity of $T$ gives (\ref{eq:spectral_ds_support_invariance}).
+    The two linear maps $B\mapsto QT(QBQ)Q$ and $B\mapsto T(QBQ)$ thus agree
+    on the positive semidefinite matrices, which span $\MN{D}$, so they are
+    equal. For $QXQ=X$ this is (\ref{eq:spectral_ds_support_invariance}).
 \end{proof}
 
 \begin{theorem}[Stationary subspaces]%

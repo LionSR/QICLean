@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.Analysis.Normed.Group.Quotient
 public import Mathlib.LinearAlgebra.Complex.Module
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.RCLike.Lemmas
+public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # Bases from commutators
@@ -139,17 +140,9 @@ product space is `n²`. Thus at most `n²` original compressions suffice in the 
 Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708. -/
 theorem finrank_selfAdjoint_continuousLinearMap :
     Module.finrank ℝ (selfAdjoint (E →L[ℂ] E)) = (Module.finrank ℂ E) ^ 2 := by
-  have h := (imaginaryPart (A := E →L[ℂ] E)).finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr imaginaryPart_surjective, finrank_top,
-    ker_imaginaryPart] at h
-  have hd : Module.finrank ℝ (E →L[ℂ] E) = 2 * (Module.finrank ℂ E) ^ 2 := by
-    rw [finrank_real_of_complex,
-      ← (LinearMap.toContinuousLinearMap : (E →ₗ[ℂ] E) ≃ₗ[ℂ] (E →L[ℂ] E)).finrank_eq,
-      Module.finrank_linearMap]
-    ring
-  change Module.finrank ℝ (selfAdjoint (E →L[ℂ] E)) +
-    Module.finrank ℝ (selfAdjoint (E →L[ℂ] E)) = _ at h
-  omega
+  rw [_root_.finrank_selfAdjoint,
+    ← (LinearMap.toContinuousLinearMap : (E →ₗ[ℂ] E) ≃ₗ[ℂ] (E →L[ℂ] E)).finrank_eq,
+    Module.finrank_linearMap, sq]
 
 /-- The commutator map of a selected finite family, restricted to a real subspace of
 endomorphisms. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1683–1708. -/

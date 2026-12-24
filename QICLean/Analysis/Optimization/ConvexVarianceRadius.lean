@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Optimization.ProbabilitySimplex
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.InnerProductSpace.Defs
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Maximal variance and the minimum enclosing radius

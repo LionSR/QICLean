@@ -7,8 +7,11 @@ module
 
 public import QICLean.Probability.PoissonWord.Partition
 public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
-public import QICLean.ManyBody.PoissonWord.SpatialGrowth
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.PoissonWord.SpatialGrowth
 
 /-!
 # Retained physical channels in a full Poisson word

@@ -7,10 +7,9 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 public import QICLean.Channel.Basic
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Choi-type positive maps
@@ -152,7 +151,7 @@ theorem choiTypeMap_vecMulVec
   · simp [Matrix.sum_apply, vecMulVec_apply, h, smul_eq_mul]
 
 /-- The real diagonal weight appearing in the rank-one Choi-type image. -/
-noncomputable def choiTypeRankOneWeight (d n : ℕ) [NeZero d] (v : ZMod d → ℂ)
+noncomputable def choiTypeRankOneWeight (d n : ℕ) (v : ZMod d → ℂ)
     (i : ZMod d) : ℝ :=
   ((d : ℝ) - (n : ℝ)) * ‖v i‖ ^ 2 +
     ∑ k : Fin n, ‖v (i - ((k.val + 1 : ℕ) : ZMod d))‖ ^ 2

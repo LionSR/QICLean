@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingProbability
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
 
 /-!
 # Dimensions and terminal improvement for the same native parent

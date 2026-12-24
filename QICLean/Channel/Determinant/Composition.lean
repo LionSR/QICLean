@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Determinant.Bound
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Determinant.Basic
+import QICLean.Channel.Determinant.Bound
 
 /-!
 # Determinant under composition

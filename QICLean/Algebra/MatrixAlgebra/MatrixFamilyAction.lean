@@ -5,17 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Algebra.Module.Submodule.RestrictScalars
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-public import Mathlib.RingTheory.Finiteness.Basic
-public import Mathlib.RingTheory.SimpleModule.Basic
-public import Mathlib.RingTheory.SimpleRing.Matrix
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
+import Mathlib.RingTheory.SimpleRing.Matrix
 
 /-!
 # Actions of finite matrix families

@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.TrimmingEnergy
+public import QICLean.Channel.Schmidt.Trimming
+import QICLean.Channel.Schmidt.TrimmingEnergy
 
 /-!
 # A trimmed low-energy witness on a subspace of the left factor

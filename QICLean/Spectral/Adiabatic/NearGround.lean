@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Adiabatic.GapBound
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-!
 # Adiabatic evolution with an approximate Hamiltonian

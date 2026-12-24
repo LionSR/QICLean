@@ -7,10 +7,13 @@ module
 
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Fintype.Sigma
-public import QICLean.Algebra.Combinatorics.GateIncidence
-public import QICLean.Analysis.Exponential.ExpConjugation
-public import QICLean.Spectral.Eigenvalue.VariationalBound
 public import QICLean.ManyBody.Dynamics.Interaction
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Exponential.MatrixCommutator
+import QICLean.Algebra.Combinatorics.GateIncidence
+import QICLean.Analysis.Exponential.ExpConjugation
+import QICLean.Spectral.Eigenvalue.VariationalBound
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Imaginary-time conjugation for interactions of bounded support and degree

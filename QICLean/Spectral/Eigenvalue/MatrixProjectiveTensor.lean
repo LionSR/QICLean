@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # Tensor products of matrix order scales
@@ -29,7 +33,7 @@ noncomputable section
 namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-variable [Nonempty m] [Nonempty n]
+variable [Nonempty m]
 
 omit [DecidableEq m] [Nonempty m] in
 private theorem eq_zero_of_posDef_mulVec_eq_zero {A : Matrix m m ℂ} (ha : A.PosDef)
@@ -98,7 +102,8 @@ private theorem re_quadratic_smul (A : Matrix m m ℂ) (r : ℝ) (x : m → ℂ)
 
 /-- Least upper order scales multiply on Kronecker products with positive
 definite references and nonzero positive semidefinite numerators. -/
-theorem PosSemidef.isLeast_upperScale_kronecker {A C : Matrix m m ℂ} {B D : Matrix n n ℂ}
+theorem PosSemidef.isLeast_upperScale_kronecker [Nonempty n]
+    {A C : Matrix m m ℂ} {B D : Matrix n n ℂ}
     (hA : A.PosSemidef) (hA₀ : A ≠ 0) (hB : B.PosSemidef) (hB₀ : B ≠ 0)
     (hC : C.PosDef) (hD : D.PosDef) :
     IsLeast {r : ℝ | 0 ≤ r ∧ A ⊗ₖ B ≤ r • (C ⊗ₖ D)}
@@ -140,7 +145,7 @@ theorem PosSemidef.isLeast_upperScale_kronecker {A C : Matrix m m ℂ} {B D : Ma
 
 /-- The support-normalized norm at a product reference is the product of the
 two individual support-normalized norms. -/
-theorem PosSemidef.norm_supportInvSqrt_kronecker {A C : Matrix m m ℂ}
+theorem PosSemidef.norm_supportInvSqrt_kronecker [Nonempty n] {A C : Matrix m m ℂ}
     {B D : Matrix n n ℂ} (hA : A.PosSemidef) (hA₀ : A ≠ 0) (hB : B.PosSemidef)
     (hB₀ : B ≠ 0) (hC : C.PosDef) (hD : D.PosDef) :
     let K := (hC.kronecker hD).posSemidef.supportInvSqrt
@@ -186,7 +191,7 @@ namespace SemidefiniteProgram.HermitianMatrix
 
 variable {m n o : Type*} [Fintype m] [Fintype n] [Fintype o]
 variable [DecidableEq m] [DecidableEq n] [DecidableEq o]
-variable [Nonempty m] [Nonempty n]
+variable [Nonempty m]
 
 local notation "dist[" t "; " A ", " B "; " hA ", " hB "]" =>
   ProperCone.projectiveEDist (psdCone t) (ofMatrix t A hA) (ofMatrix t B hB)
@@ -210,7 +215,7 @@ private theorem projectiveEDist_posDef_formula {A B : Matrix m m ℂ}
 omit [DecidableEq m] [DecidableEq n] [DecidableEq o] in
 /-- Hilbert distances add on Kronecker products of positive definite pairs,
 also when the product coordinates are enumerated by a different index type. -/
-theorem projectiveEDist_reindex_kronecker_of_posDef
+theorem projectiveEDist_reindex_kronecker_of_posDef [Nonempty n]
     (e : m × n ≃ o) {A C : Matrix m m ℂ} {B D : Matrix n n ℂ}
     (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef) (hD : D.PosDef) :
     dist[o; reindex e e (A ⊗ₖ B), reindex e e (C ⊗ₖ D);

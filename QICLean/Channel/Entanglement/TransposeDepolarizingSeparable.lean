@@ -8,6 +8,7 @@ module
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Positive.TransposeDepolarizingReference
 public import Mathlib.Logic.Equiv.Fin.Rotate
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Finite separability certificate for the symmetric Werner–Holevo channel
@@ -238,7 +239,7 @@ theorem isSeparable_one_add_swapMatrix :
       hphase.smul (c := (Fintype.card Phase : ℝ)⁻¹) (by positivity) : IsSeparable _).add hc
 
 /-- The normalized Choi state of the symmetric Werner–Holevo channel is separable. -/
-theorem isSeparable_choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
+theorem isSeparable_choiMatrix_symmetricTransposeDepolarizing :
     IsSeparable (ChoiRectangular.choiMatrix (symmetricTransposeDepolarizing d)) := by
   rw [choiMatrix_symmetricTransposeDepolarizing]
   simpa only [Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_natCast] using

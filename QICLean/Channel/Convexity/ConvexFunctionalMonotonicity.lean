@@ -7,7 +7,11 @@ module
 
 public import Mathlib.Analysis.Convex.Jensen
 public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-public import QICLean.Channel.Dilation.EnvironmentDilation
+public import QICLean.Channel.Basic
+import QICLean.Channel.Dilation.EnvironmentDilation
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Convex functionals under quantum channels

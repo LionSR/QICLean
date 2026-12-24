@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 public import QICLean.Representation.Permutation.IsotypicDimension
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # The commutant of a permutation representation and the multiplicity count
@@ -57,10 +57,6 @@ def commutant : Submodule ℂ (Matrix X X ℂ) where
   add_mem' hM hN g := (hM g).add_right (hN g)
   zero_mem' _ := Commute.zero_right _
   smul_mem' c _ hM g := (hM g).smul_right c
-
-omit [Fintype G] in
-theorem mem_commutant {M : Matrix X X ℂ} : M ∈ commutant φ ↔ ∀ g, Commute (permOp φ g) M :=
-  Iff.rfl
 
 theorem matrixUnitOp_mul_matrixUnitOp_of_ne {l l' : IrrepLabel G} (h : l ≠ l')
     (i j : Fin l.dim) (i' j' : Fin l'.dim) :

@@ -9,7 +9,7 @@ public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Tactic.Linarith
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
+import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 
 /-!
 # Dyadic counts for rectangle shells

@@ -5,13 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.FramePerturbation
 public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import Mathlib.Analysis.CStarAlgebra.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
-public import QICLean.Algebra.Combinatorics.FinsetEnumeration
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import QICLean.Algebra.Combinatorics.FinsetEnumeration
 
 /-!
 # Extending rectangular maps to common private sectors

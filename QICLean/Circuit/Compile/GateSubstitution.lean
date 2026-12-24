@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Core.LocalGate
 public import QICLean.Circuit.Model.Unitary
 
 /-!

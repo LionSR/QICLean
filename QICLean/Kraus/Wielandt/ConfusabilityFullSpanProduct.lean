@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
-public import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 
 /-!
 # Full-span bilinear matrix-product ceiling and off-diagonal compression at \(D = 6\)
@@ -29,9 +37,7 @@ preservation):
    \(\dim_{\mathbb{C}} K_B \le 3\), and \(\dim_{\mathbb{C}} W \le 11\) whenever
    \(\dim_{\mathbb{C}} K_P = 3\) and \(\dim_{\mathbb{C}}(Q W Q) \ge 5\).
 
-**Scope restriction (general dimension \(D \ge 6\)):** supplies the full-span bilinear product
-engine used to collapse \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \ge 12\) at
-\(D = 6, \operatorname{krausRank}(K^{[n]}) \ge 12\); see
+The use of these results for zero-error capacities is described in
 `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## References
@@ -51,15 +57,6 @@ namespace Kraus
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) ℂ
 local notation "Mat6" => Matrix (Fin 6) (Fin 6) ℂ
 local notation "Mat63" => Matrix (Fin 6) (Fin 3) ℂ
-
-/-! ### Auxiliary injectivity and vector-action lemmas -/
-
-private lemma inj_of_rank_eq_three_fsp {A : Mat63} (hA : A.rank = 3) :
-    Function.Injective A.mulVecLin := by
-  rw [← LinearMap.ker_eq_bot]; refine Submodule.finrank_eq_zero.mp ?_
-  have hrn := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-  rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
-  omega
 
 /-! ### Full-span \((6, 3)\) bilinear matrix-product lower bounds -/
 
@@ -82,14 +79,8 @@ private lemma contradiction_of_rank_two_chain {A B C : Mat63} {M₀ M₁ : Mat3}
       rw [mulVec_neg, mulVec_mulVec, hXY, neg_mulVec]
     have hXM : (X * M₀).rank = 2 := by
       rw [← Matrix.finrank_range_mulVecLin (X * M₀), Matrix.mulVecLin_mul, LinearMap.range_comp]
-      have hinjX := inj_of_rank_eq_three_fsp hX3
-      have : Module.finrank ℂ ((LinearMap.range M₀.mulVecLin).map X.mulVecLin) =
-          Module.finrank ℂ (LinearMap.range M₀.mulVecLin) := by
-        rw [show (LinearMap.range M₀.mulVecLin).map X.mulVecLin =
-              LinearMap.range (X.mulVecLin.domRestrict (LinearMap.range M₀.mulVecLin)) by
-                ext y; simp,
-            LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hinjX h)]
-      rwa [this, Matrix.finrank_range_mulVecLin]
+      have hinjX := mulVecLin_injective_of_rank_eq hX3
+      rwa [finrank_map_of_inj _ hinjX, Matrix.finrank_range_mulVecLin]
     simpa only [Matrix.finrank_range_mulVecLin, hXM] using Submodule.finrank_mono hle
   have hinf12 := hmul_inf A B hA3 hAB
   have hinf23 := hmul_inf B C hB3 hBC
@@ -155,7 +146,7 @@ theorem five_le_finrank_mul_rankTwo_pair_of_fullSpan_six_three
     have hmul_zero : ∀ (A : Mat63) (M : Mat3), A ∈ Ksub → M ≠ 0 → A * M = 0 → A = 0 :=
       fun A M hA hMne hAM ↦ by
         by_contra hAne; obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hMne
-        exact hv (inj_of_rank_eq_three_fsp (hKrank A hA hAne) (by
+        exact hv (mulVecLin_injective_of_rank_eq (hKrank A hA hAne) (by
           rw [LinearMap.map_zero, mulVecLin_apply, mulVec_mulVec, hAM, zero_mulVec]))
     have hπ₁_inj : Function.Injective π₁ :=
       (injective_iff_map_eq_zero _).mpr fun ⟨⟨A, B⟩, hAB⟩ hA0 ↦ by
@@ -357,7 +348,7 @@ private lemma ten_le_finrank_product_of_four_dimensional_evaluation_span
   let H₄ := Submodule.span ℂ {w : Fin 6 → ℂ | ∃ A ∈ Ksub, ∃ v ∈ F₀, w = A *ᵥ v}
   have hKinj : ∀ A ∈ Ksub, A ≠ 0 → ∀ v : Fin 3 → ℂ, A *ᵥ v = 0 → v = 0 :=
     fun A hA hAne v hv ↦
-      inj_of_rank_eq_three_fsp (hKrank A hA hAne) (by rw [LinearMap.map_zero]; exact hv)
+      mulVecLin_injective_of_rank_eq (hKrank A hA hAne) (by rw [LinearMap.map_zero]; exact hv)
   let π := H₄.mkQ
   have hQdim : Module.finrank ℂ ((Fin 6 → ℂ) ⧸ H₄) = 2 := by
     have h := Submodule.finrank_quotient_add_finrank H₄
@@ -479,9 +470,8 @@ private lemma ten_le_finrank_product_of_four_dimensional_evaluation_span
     rw [← hF₀2, ← Matrix.finrank_range_mulVecLin N₁]
     exact Submodule.finrank_mono (by rintro _ ⟨v, rfl⟩; exact hU'₀_F₀ N₁ hN₁U v)
   have hkerN₁_ne : LinearMap.ker N₁.mulVecLin ≠ ⊥ := fun h0 ↦ by
-    have hrn := LinearMap.finrank_range_add_finrank_ker N₁.mulVecLin
-    rw [h0, finrank_bot, add_zero, Module.finrank_pi, Fintype.card_fin] at hrn
-    rw [Matrix.finrank_range_mulVecLin] at hrn
+    have hrn := Matrix.rank_add_finrank_ker N₁
+    rw [h0, finrank_bot, add_zero] at hrn
     omega
   obtain ⟨x₀, hx₀ker, hx₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hkerN₁_ne
   have hexN₀ : ∃ N₀ ∈ U'₀, N₀ *ᵥ x₀ ≠ 0 := by
@@ -548,7 +538,7 @@ theorem ten_le_finrank_bilinear_matrix_span_of_fullSpan_six_three
     10 ≤ Module.finrank ℂ (Submodule.span ℂ {X : Mat63 | ∃ A ∈ Ksub, ∃ M ∈ U', X = A * M}) := by
   set P := Submodule.span ℂ {X : Mat63 | ∃ A ∈ Ksub, ∃ M ∈ U', X = A * M}
   have hKinj : ∀ A ∈ Ksub, A ≠ 0 → ∀ v : Fin 3 → ℂ, A *ᵥ v = 0 → v = 0 := fun A hA hAne v hv ↦
-    inj_of_rank_eq_three_fsp (hKrank A hA hAne) (by rw [LinearMap.map_zero]; exact hv)
+    mulVecLin_injective_of_rank_eq (hKrank A hA hAne) (by rw [LinearMap.map_zero]; exact hv)
   by_cases hK4 : 4 ≤ Module.finrank ℂ Ksub
   · obtain ⟨M₀, hM₀U, hM₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
       (show U' ≠ ⊥ from fun h0 ↦ by rw [h0, finrank_bot] at hU4; omega)
@@ -641,13 +631,11 @@ theorem ten_le_finrank_bilinear_matrix_span_of_fullSpan_six_three
         rintro _ ⟨⟨M, hM⟩, hMy0, rfl⟩ hMne
         dsimp only [Submodule.coe_subtype] at hMne ⊢
         have hgt1 := hUno1 M hM hMne
-        have hrn := LinearMap.finrank_range_add_finrank_ker M.mulVecLin
-        rw [Module.finrank_pi, Fintype.card_fin] at hrn
+        have hrn := Matrix.rank_add_finrank_ker M
         have hker_pos : 1 ≤ Module.finrank ℂ (LinearMap.ker M.mulVecLin) := by
           have : LinearMap.ker M.mulVecLin ≠ ⊥ := fun h0 ↦
             hy₀ ((Submodule.mem_bot ℂ).mp (h0 ▸ hMy0))
           by_contra hlt; exact this (Submodule.finrank_eq_zero.mp (by omega))
-        rw [Matrix.finrank_range_mulVecLin] at hrn
         omega
       have hP₁_ge5 := five_le_finrank_mul_rankTwo_pair_of_fullSpan_six_three hKeq3 hKrank hKfull
         hL₁2 hL₁_rank
@@ -683,7 +671,7 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
       (((Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)).map
         (rectTwoSidedMul (1 - P) (1 - P)))) :
     let W := (Matrix.traceBilinForm (Fin 6)).orthogonal (confusabilitySpan K)
-    let W₀ := (LinearMap.ker ((rectTwoSidedMul (1 - P) (1 - P)).domRestrict W)).map W.subtype
+    let W₀ := W ⊓ LinearMap.ker (rectTwoSidedMul (1 - P) (1 - P))
     let U' := W₀.map (LinearMap.mulLeft ℂ (1 - P))
     Module.finrank ℂ (W.map (rectTwoSidedMul (1 - P) (1 - P))) = 5 ∧
       Module.finrank ℂ U' ≤ 3 ∧
@@ -692,11 +680,7 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
   intro W W₀ U'
   set Q : Mat6 := 1 - P
   have hQidem : Q * Q = Q := by simp [Q, Matrix.mul_sub, Matrix.sub_mul, hPidem]
-  have hP3 : P.rank = 3 := by
-    have hrn := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
-    rw [Module.finrank_pi, Fintype.card_fin, Matrix.finrank_range_mulVecLin] at hrn
-    rw [← Matrix.finrank_range_mulVecLin P, hPrange]
-    omega
+  have hP3 : P.rank = 3 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
   have hQ3 : Q.rank = 3 := by rw [rank_one_sub_idem hPidem, hP3]
   set KP : Submodule ℂ Mat6 := wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P)
   have hKP3' : Module.finrank ℂ KP = 3 := hKP3
@@ -734,14 +718,10 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
     let rVP : Mat6 →ₗ[ℂ] Mat63 :=
       { toFun := fun X ↦ X * VP, map_add' := fun _ _ ↦ Matrix.add_mul _ _ _,
         map_smul' := fun _ _ ↦ Matrix.smul_mul _ _ _ }
-    have hrVQ_inj : Function.Injective (rVQ.domRestrict KP) :=
-      (injective_iff_map_eq_zero _).mpr fun ⟨A, hA⟩ h0 ↦ Subtype.ext <|
-        eq_zero_of_mul_basisColMatrix_eq_zero
-          (by simp [Q, Matrix.mul_sub, show A * P = 0 from hA.2]) bQ h0
     set Krect : Submodule ℂ Mat63 := KP.map rVQ
     have hKrect_dim : 3 ≤ Module.finrank ℂ Krect := by
-      rw [show Krect = LinearMap.range (rVQ.domRestrict KP) by ext M; simp [Krect],
-        LinearMap.finrank_range_of_inj hrVQ_inj]; omega
+      rw [finrank_map_of_forall_eq_zero rVQ KP fun A hA h0 ↦ eq_zero_of_mul_basisColMatrix_eq_zero
+        (by simp [Q, Matrix.mul_sub, show A * P = 0 from hA.2]) bQ h0]; omega
     have hKrect_rank : ∀ M ∈ Krect, M ≠ 0 → M.rank = 3 := by
       rintro _ ⟨A, hA, rfl⟩ hne
       have hAne : A ≠ 0 := fun h0 ↦ hne (by simp [rVQ, h0])
@@ -811,11 +791,7 @@ theorem finrank_offDiag_le_three_of_eq_six_of_five_le_projCompress {ι : Type*} 
         have hcomp : (VQ * ΦU M).mulVecLin = VQ.mulVecLin.comp (ΦU M).mulVecLin := by ext v; simp
         have h1 : (VQ * ΦU M).rank = (ΦU M).rank := by
           rw [← Matrix.finrank_range_mulVecLin (VQ * ΦU M), hcomp, LinearMap.range_comp,
-            show (LinearMap.range (ΦU M).mulVecLin).map VQ.mulVecLin =
-              LinearMap.range (VQ.mulVecLin.domRestrict (LinearMap.range (ΦU M).mulVecLin)) by
-                ext y; simp,
-            LinearMap.finrank_range_of_inj fun _ _ h ↦ Subtype.ext (hVQ_inj h),
-            Matrix.finrank_range_mulVecLin]
+            finrank_map_of_inj _ hVQ_inj, Matrix.finrank_range_mulVecLin]
         rw [← h1, hVQ_ΦU M, ← Matrix.finrank_range_mulVecLin (M.val * VP),
           ← Matrix.finrank_range_mulVecLin M.val, hran_eq]
       omega

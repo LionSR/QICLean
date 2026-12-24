@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Compile.Dilation
 public import QICLean.Circuit.Compile.PermGate
 public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Core.Seq
 
 /-!
 # Arithmetic bounds and reversible permutation circuits on the physical-port ring

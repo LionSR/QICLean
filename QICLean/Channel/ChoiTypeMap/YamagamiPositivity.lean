@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Convexity.ConvexHullCompact
-public import QICLean.Analysis.CyclicInequality.SingularBoundary
-public import QICLean.Analysis.CyclicInequality.ForwardMatrix
 public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-public import QICLean.Channel.ChoiTypeMap.Positivity
 public import Mathlib.Topology.Sequences
+public import QICLean.Channel.ChoiTypeMap.Basic
+import QICLean.Analysis.CyclicInequality.SingularBoundary
+import QICLean.Analysis.CyclicInequality.ForwardMatrix
+import QICLean.Channel.ChoiTypeMap.Positivity
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 
 /-!
 # Yamagami's cyclic inequality at the cardinal parameter
@@ -36,7 +37,7 @@ open Filter Finset Nowosad
 namespace Yamagami
 
 private theorem forwardDenominator_comp_add
-    (N m : ℕ) [NeZero N] (s : ℝ) (x : ZMod N → ℝ) (a i : ZMod N) :
+    (N m : ℕ) (s : ℝ) (x : ZMod N → ℝ) (a i : ZMod N) :
     forwardDenominator N m s (fun j ↦ x (j + a)) i =
       forwardDenominator N m s x (i + a) := by
   unfold forwardDenominator
@@ -65,7 +66,7 @@ private theorem tendsto_functional_of_denominators_ne
     tendsto_summand_of_denominator_ne m s x a hx i (hden i)
 
 private theorem forwardDenominator_pos_of_positive
-    (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
+    (N m : ℕ) (hmN : m < N) (x : ZMod N → ℝ)
     (hx : ∀ i, 0 < x i) (i : ZMod N) :
     0 < forwardDenominator N m (N : ℝ) x i := by
   have hcoeff : 0 < (N : ℝ) - (m : ℝ) := by
@@ -311,13 +312,44 @@ private theorem functional_card_le_one_of_positive
     (mem_positiveInvertibles.mp hbPositive) hbScalar] at hbValue
   exact lt_irrefl 1 hbValue
 
-/-- Yamagami's cyclic reciprocal inequality at the cardinal parameter.  In
-the corrected middle range, every nonnegative cyclic vector satisfies
-`f_{N,m,N}(x) ≤ 1`, with Lean's totalized value for singular summands. -/
+/-- At the stride-one endpoint `m = N - 1` with `s = N`, every forward
+denominator is the total mass `∑ j, x j`. -/
+private theorem forwardDenominator_card_pred (n : ℕ) (x : ZMod (n + 1) → ℝ)
+    (i : ZMod (n + 1)) :
+    forwardDenominator (n + 1) n ((n + 1 : ℕ) : ℝ) x i = ∑ j, x j := by
+  have hsum : ∑ j, x j =
+      ∑ k : Fin (n + 1), x (i + ((k.val : ℕ) : ZMod (n + 1))) := by
+    rw [← Equiv.sum_comp (Equiv.addLeft i) x]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    exact congrArg (fun j ↦ x (i + j)) (ZMod.natCast_zmod_val (n := n + 1) k).symm
+  rw [hsum, Fin.sum_univ_succ, forwardDenominator]
+  push_cast
+  simp
+
+/-- The endpoint `m = N - 1` of Yamagami's cardinal inequality: there
+`f_{N,N-1,N}(x) = (∑ x_i) / (∑ x_j)`, which is `1` unless `x = 0`.  No
+nonnegativity is needed. -/
+private theorem functional_card_pred_le_one (n : ℕ) (x : ZMod (n + 1) → ℝ) :
+    functional (n + 1) n ((n + 1 : ℕ) : ℝ) x ≤ 1 := by
+  simp only [functional, forwardDenominator_card_pred, ← Finset.sum_div]
+  exact div_self_le_one _
+
+/-- Yamagami's cyclic reciprocal inequality at the cardinal parameter
+(Yamagami 1993, stride `l = 1`, `s = n`, `1 ≤ m ≤ n - 1`): every nonnegative
+cyclic vector satisfies `f_{N,m,N}(x) ≤ 1`, with Lean's totalized value for
+singular summands.  The middle range `m ≤ N - 2` is the variational argument;
+the endpoint `m = N - 1`, where Lemma 6's open-disc condition fails, holds
+because every denominator is the total mass.  See
+`docs/paper-gaps/yamagami93_lemma6_endpoint.tex`. -/
 theorem functional_card_le_one
-    (N m : ℕ) [NeZero N] (hN : 3 ≤ N) (hm₁ : 1 ≤ m)
-    (hm₂ : m ≤ N - 2) (x : ZMod N → ℝ) (hx : ∀ i, 0 ≤ x i) :
+    (N m : ℕ) [NeZero N] (hm₁ : 1 ≤ m)
+    (hm₂ : m ≤ N - 1) (x : ZMod N → ℝ) (hx : ∀ i, 0 ≤ x i) :
     functional N m (N : ℝ) x ≤ 1 := by
+  rcases (show m = N - 1 ∨ m ≤ N - 2 by omega) with hm | hm₂
+  · obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
+    obtain rfl : m = n := by omega
+    exact functional_card_pred_le_one m x
+  have hN : 3 ≤ N := by omega
   suffices hAll :
       ∀ d : ℕ, (hd : 3 ≤ d) →
         let _ : NeZero d := ⟨by omega⟩
@@ -358,23 +390,23 @@ end Yamagami
 
 namespace Matrix
 
-variable {d n : ℕ} [NeZero d]
+variable {d n : ℕ}
 
 /-- In the middle of Wolf's range, the reciprocal sum of the Choi rank-one
 weights is at most one.  Negating the cyclic index converts Yamagami's forward
 window into the backward window in `choiTypeRankOneWeight`. -/
-theorem choiTypeRankOneWeight_reciprocal_sum_middle
+theorem choiTypeRankOneWeight_reciprocal_sum_middle [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 2 ≤ n) (hn₂ : n ≤ d - 3) (v : ZMod d → ℂ) :
     ∑ i, ‖v i‖ ^ 2 / choiTypeRankOneWeight d n v i ≤ 1 := by
   let x : ZMod d → ℝ := fun i ↦ ‖v i‖ ^ 2
-  have hbound := Yamagami.functional_card_le_one d n hd (by omega) (by omega)
+  have hbound := Yamagami.functional_card_le_one d n (by omega) (by omega)
     (fun i ↦ x (-i)) fun i ↦ sq_nonneg _
   rw [Yamagami.functional_comp_neg d n (d : ℝ) x] at hbound
   simpa only [x, choiTypeRankOneWeight] using hbound
 
 /-- Rank-one positivity for the Choi-type map in the middle range
 `2 ≤ n ≤ d - 3`. -/
-theorem choiTypeMap_vecMulVec_posSemidef_middle
+theorem choiTypeMap_vecMulVec_posSemidef_middle [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 2 ≤ n) (hn₂ : n ≤ d - 3) (v : ZMod d → ℂ) :
     (choiTypeMap d n (vecMulVec v (star v))).PosSemidef := by
   refine choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one n v (by omega) ?_
@@ -383,7 +415,7 @@ theorem choiTypeMap_vecMulVec_posSemidef_middle
 /-- Positivity of the Choi-type map throughout Wolf's range
 `1 ≤ n ≤ d - 2`.  The two endpoints use their direct proofs; the remaining
 case is Yamagami's cyclic inequality followed by the rank-one criterion. -/
-theorem choiTypeMap_isPositiveMap
+theorem choiTypeMap_isPositiveMap [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 1 ≤ n) (hn₂ : n ≤ d - 2) :
     IsPositiveMap (choiTypeMap d n) := by
   by_cases hnBottom : n = 1

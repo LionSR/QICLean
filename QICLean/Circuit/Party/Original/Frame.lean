@@ -7,7 +7,9 @@ module
 
 public import QICLean.Circuit.Party.Syntax.OriginalCircuit
 public import QICLean.Circuit.Party.Syntax.Frame
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Original circuits beside spectator factors

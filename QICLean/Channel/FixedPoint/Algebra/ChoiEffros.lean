@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 
 /-!
 # Choi--Effros identities from fixed-point multiplicativity

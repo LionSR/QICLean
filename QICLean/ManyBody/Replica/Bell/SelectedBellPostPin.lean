@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
-public import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
-public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
+import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
+import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
+import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The exact pin identity for the literal selected Bell postvector
@@ -572,48 +576,11 @@ theorem eventually_suppliedReplicaPrevector_sharp_upper
   refine ⟨C, hC, hlim, hu.mono ?_⟩
   intro k hk n Z hZ hZZ G ι instF instD U Y hXU hXY hUY hnest hmom T s hs
     v W Q F ext A M Nsq S
-  let e : TensorPower.Config k ι₀ ≃
-      TensorPower.Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card)) :=
-    Equiv.piCongrRight fun _ : Fin k ↦ Equiv.piCongrRight fun o ↦
-      match o with
-      | none => Equiv.refl (Fin E.card)
-      | some none => (Finset.equivFin E).symm
-      | some (some v) => Equiv.refl (β v)
-  let ZE := Z.submatrix e.symm (id : Fin n → Fin n)
-  have hZE : ZEᴴ * ZE = 1 := by
-    simpa only [ZE, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
-      Matrix.submatrix_id_id] using hZ
-  have hSymm :
-      symProj (copyPerm ((o : Option (Option V)) →
-        addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k) =
-      (symProj (copyPerm ((o : Option (Option V)) → ι₀ o) k)).submatrix e.symm e.symm := by
-    simpa only [Matrix.reindex_apply] using
-      (symProj_of_intertwine e
-        (φ := copyPerm ((o : Option (Option V)) → ι₀ o) k)
-        (ψ := copyPerm ((o : Option (Option V)) →
-          addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k)
-        (fun σ x ↦ funext fun j ↦ rfl))
-  have hZEZ : ZE * ZEᴴ = symProj (copyPerm ((o : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k) := by
-    simpa only [ZE, Matrix.conjTranspose_submatrix, Equiv.coe_refl] using
-      ((Matrix.submatrix_mul_equiv Z Zᴴ e.symm (Equiv.refl (Fin n)) e.symm).trans
-        (congrArg (fun P : Matrix (TensorPower.Config k ι₀) (TensorPower.Config k ι₀) ℂ ↦
-          P.submatrix e.symm e.symm) hZZ)).trans hSymm.symm
-  have hp :
-      toEuclideanLin Zᴴ (WithLp.toLp 2
-        (replicaPrevector Ω E.card k (ell k) ∘
-          globalReplicaCopiesEquiv β (Fin E.card) (Fin E.card) k)) =
-      toEuclideanLin ZEᴴ (WithLp.toLp 2
-        (schmidtBellSitePrevector β X E k ΩX (ell k) ∘
-          schmidtBellWitnessEquiv β X E k)) := by
-    simpa only [ZE, e, ΩX, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
-      WithLp.ofLp_toLp] using!
-      congrArg (WithLp.toLp 2)
-        (schmidtBellSitePrevector_compressed_enumerate_C β Ω X E k n Z (ell k))
+  obtain ⟨ZE, hZE, hZEZ, hM, hp⟩ :=
+    exists_symmetric_isometry_enumerate_C β Ω X E k n Z hZ hZZ (ell k) (a / 2) G U Y T
   have hNsq := congrArg₂
     (fun (P : Matrix (Fin n) (Fin n) ℂ) (u : EuclideanSpace ℂ (Fin n)) ↦
-      ‖toEuclideanLin (P ^ (-s)) u‖ ^ 2)
-    (replicaMetric_compressed_bandProduct_enumerate_C β X E k n Z (a / 2) G U Y T).2 hp
+      ‖toEuclideanLin (P ^ (-s)) u‖ ^ 2) hM hp
   exact Eq.mp (congrArg (fun r : ℝ ↦ 0 < r ∧ -Real.log r / (k : ℝ) ≤
     2 * Real.log (E.card : ℝ) - Real.log z +
       2 * s * a * (∑ g, ∑ j, T.weight j *

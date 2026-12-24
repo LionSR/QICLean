@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import QICLean.Algebra.Cohomology.LSymbol
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import QICLean.Algebra.Cohomology.LSymbol
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Time reversal and real scalar three-cocycles

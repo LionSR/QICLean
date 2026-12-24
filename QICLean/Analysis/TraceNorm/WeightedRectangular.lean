@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Dimension-independent rectangular probability weights
@@ -232,36 +234,6 @@ theorem traceNorm_halfWeighted_le
     hcs.trans (by simpa using mul_le_mul_of_nonneg_left hweight hnonneg)
   exact (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
     (by rwa [Real.sq_sqrt hnonneg])
-
-/-- Hilbert--Schmidt norm form of the dimension-independent contraction
-estimate. Theorem 5.2, `eq:compression-dimension-free`. -/
-theorem sqrt_frobeniusNormSq_quarterWeighted_le_one
-    (p : m → ℝ) (q : n → ℝ) (O : Matrix m n ℂ)
-    (hp : ∀ i, 0 ≤ p i) (hq : ∀ j, 0 ≤ q j)
-    (hpsum : ∑ i, p i = 1) (hqsum : ∑ j, q j = 1) (hO : ‖O‖ ≤ 1) :
-    Real.sqrt (frobeniusNormSq (quarterWeighted p q O)) ≤ 1 := by
-  simpa using Real.sqrt_le_sqrt
-    (frobeniusNormSq_quarterWeighted_le_one p q O hp hq hpsum hqsum hO)
-
-/-- Ordinary full transpose swaps the two quarter weights. It does not
-conjugate scalar coefficients. Theorem 5.2, the transpose step after
-`eq:compression-quarter-powers`. -/
-theorem quarterWeighted_transpose (p : m → ℝ) (q : n → ℝ) (W : Matrix m n ℂ) :
-    quarterWeighted q p Wᵀ = (quarterWeighted p q W)ᵀ := by
-  ext i j
-  simp only [quarterWeighted_apply, transpose_apply]
-  ring
-
-/-- The Hilbert--Schmidt square is invariant under ordinary full rectangular
-transpose. Theorem 5.2, the transpose step after
-`eq:compression-quarter-powers`. -/
-theorem frobeniusNormSq_quarterWeighted_transpose
-    (p : m → ℝ) (q : n → ℝ) (W : Matrix m n ℂ) :
-    frobeniusNormSq (quarterWeighted q p Wᵀ) =
-      frobeniusNormSq (quarterWeighted p q W) := by
-  rw [quarterWeighted_transpose]
-  unfold frobeniusNormSq
-  rw [frobenius_norm_transpose]
 
 /-- The spectral quarter power of a positive-semidefinite matrix, with zero
 eigenvalues permitted, is the diagonal probability quarter power in its

@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
-public import QICLean.Representation.Character.SemiRegular
-public import QICLean.Representation.Character.TensorProduct
-public import QICLean.Representation.Character.Twirl
+public import QICLean.Representation.Character.Delta
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.Twirl
 
 /-!
 # Semi-regularity and faithful group-algebra actions
@@ -232,14 +232,15 @@ variable {G V W : Type*} [Group G] [Finite G]
 
 variable [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
 
-variable [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W] [Nontrivial W]
+variable [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
 
 /-- Tensoring a semi-regular representation with any nonzero finite-dimensional
 representation preserves semi-regularity. Unlike the invariant-vector argument, the
 second factor need not contain the trivial representation. Source: algebraic extension
 of the tensor-product step in SCP10, Lemma 5.2, lines 1334–1336, using the trace-dual
 identity of Lemma 4.6, lines 1015–1029. -/
-theorem IsSemiRegular.tprod_of_nontrivial {ρ : Representation ℂ G V} (hρ : ρ.IsSemiRegular)
+theorem IsSemiRegular.tprod_of_nontrivial [Nontrivial W]
+    {ρ : Representation ℂ G V} (hρ : ρ.IsSemiRegular)
     (σ : Representation ℂ G W) : (ρ.tprod σ).IsSemiRegular := by
   let _ := Fintype.ofFinite G
   classical
@@ -268,7 +269,7 @@ theorem IsSemiRegular.tprod_of_nontrivial {ρ : Representation ℂ G V} (hρ : �
 
 /-- A nonzero tensor factor may also be placed on the left. Source: the same
 algebraic extension of the tensor-product step in SCP10, Lemma 5.2, lines 1334–1336. -/
-theorem IsSemiRegular.tprod_left_of_nontrivial {ρ : Representation ℂ G V}
+theorem IsSemiRegular.tprod_left_of_nontrivial [Nontrivial W] {ρ : Representation ℂ G V}
     (hρ : ρ.IsSemiRegular) (σ : Representation ℂ G W) :
     (σ.tprod ρ).IsSemiRegular :=
   (hρ.tprod_of_nontrivial σ).of_equiv (TensorProduct.comm ρ σ)

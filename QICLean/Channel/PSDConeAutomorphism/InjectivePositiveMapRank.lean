@@ -5,15 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Support.PSDConeFace
-public import QICLean.Channel.Schwarz.Closure
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import QICLean.Channel.KrausMap.KrausRank
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
 public import QICLean.Channel.Semigroup.Basic
 public import QICLean.Channel.Semigroup.CPClosure
 public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+import QICLean.Analysis.Support.PSDConeFace
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Rank under injective positive maps and projected channel semigroups

@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Exponential.MatrixCommutator
-public import QICLean.Analysis.Exponential.MatrixFilter
-public import QICLean.Analysis.Exponential.UnitaryEvolution
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import QICLean.Analysis.Exponential.ExponentialSeries
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # Gaussian filtering between two Hermitian matrices
@@ -448,25 +450,6 @@ private theorem matrixCoefficientCLM_commutator {H : Matrix n n ℂ} (hH : H.IsH
     mulVec_smul, dotProduct_smul, dotProduct_mulVec, hstar, smul_dotProduct, smul_eq_mul]
   simp only [smul_eq_mul, sub_mul]
 
-private theorem apply_exp_of_comp_eq_mul {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] [CompleteSpace E] (T : E →L[ℂ] E) (L : E →L[ℂ] ℂ) (c : ℂ)
-    (hL : ∀ x, L (T x) = c * L x) (x : E) :
-    L (NormedSpace.exp T x) = Complex.exp c * L x := by
-  have hpow : ∀ k : ℕ, L ((T ^ k) x) = c ^ k * L x := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      simp only [pow_succ', mul_apply_eq_comp, hL, ih, mul_assoc]
-  let eval : (E →L[ℂ] E) →L[ℂ] ℂ := L.comp (ContinuousLinearMap.apply ℂ E x)
-  have hexp := eval.hasSum (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) T)
-  have hscalar := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) c).mul_right (L x)
-  have hleft : HasSum (fun k : ℕ ↦ (k.factorial : ℂ)⁻¹ * c ^ k * L x)
-      (L (NormedSpace.exp T x)) := by
-    simpa only [eval, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply,
-      _root_.smul_apply, map_smul, hpow, smul_eq_mul, mul_assoc] using hexp
-  exact hleft.unique (by simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul] using hscalar)
-
 private theorem matrixCoefficientCLM_exp_commutator (h : ℝ≥0) {H : Matrix n n ℂ}
     (hH : H.IsHermitian) {v w : n → ℂ} {E E' : ℝ}
     (hv : H *ᵥ v = (E : ℂ) • v) (hw : H *ᵥ w = (E' : ℂ) • w)
@@ -475,8 +458,7 @@ private theorem matrixCoefficientCLM_exp_commutator (h : ℝ≥0) {H : Matrix n 
         (NormedSpace.exp ((-(h : ℂ) / 2) • commutatorCLM H ^ 2) W) =
       Complex.exp (-(h : ℂ) * ((E - E' : ℝ) : ℂ) ^ 2 / 2) *
         matrixCoefficientCLM v w W := by
-  apply apply_exp_of_comp_eq_mul
-  intro V
+  refine ContinuousLinearMap.apply_exp_of_forall_apply_eq_smul _ _ (fun V ↦ ?_) W
   rw [_root_.smul_apply, map_smul, pow_two, mul_apply_eq_comp,
     matrixCoefficientCLM_commutator hH hv hw, matrixCoefficientCLM_commutator hH hv hw]
   simp only [smul_eq_mul, Complex.ofReal_sub]

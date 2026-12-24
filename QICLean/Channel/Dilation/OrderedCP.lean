@@ -8,11 +8,12 @@ module
 public import QICLean.Channel.Basic
 public import QICLean.Channel.KrausMap.KrausRank
 public import QICLean.Channel.Dilation.Stinespring
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Ordered completely positive maps (Wolf Section 2.1, Theorem 2.3)

@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Core.Parallel
-public import QICLean.Circuit.Core.LightCone
 public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.Algebra.Combinatorics.OverlapGraph
+public import QICLean.Circuit.Core.Channel
+import QICLean.Circuit.Core.LightCone
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Circuit.Core.Seq
 
 /-!
 # Product-formula circuits

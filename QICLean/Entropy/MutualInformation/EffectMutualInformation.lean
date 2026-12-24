@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Relative.EffectRelativeEntropy
-public import QICLean.Entropy.MutualInformation.ProductMarginals
 public import QICLean.Analysis.Isometry.CompressedPartialSwap
-public import QICLean.Channel.Schmidt.ProductOverlapPurity
+import QICLean.Entropy.MutualInformation.ProductMarginals
+import QICLean.Channel.Schmidt.ProductOverlapPurity
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 
 /-!
 # Mutual information bounded below by one effect operator

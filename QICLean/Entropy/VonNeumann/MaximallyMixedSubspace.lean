@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Maximally mixed state on a subspace

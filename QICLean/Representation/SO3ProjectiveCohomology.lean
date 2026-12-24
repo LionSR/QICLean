@@ -8,16 +8,24 @@ module
 public import QICLean.Algebra.SpinCover.Basic
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-public import QICLean.Analysis.Cohomology.CircleCohomology
-public import QICLean.Probability.Haar.UnitaryHaar
-public import QICLean.Representation.ZMod2Representation
-public import Mathlib.Geometry.Manifold.Instances.Sphere
-public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Topology.Covering.Quotient
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Linter.HaveILetI
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Representation.ZMod2Representation
+public import Mathlib.Algebra.Order.Star.Real
+import QICLean.Probability.Haar.UnitaryHaar
+import Mathlib.Geometry.Manifold.Instances.Sphere
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Topology.Algebra.Star.Unitary
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Covering spaces and continuous projective representations of `SO(3)`

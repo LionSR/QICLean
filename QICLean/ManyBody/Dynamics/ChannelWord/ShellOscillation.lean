@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 public import QICLean.ManyBody.Sites.SiteOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 
 /-!
 # Actual channel shells controlled by physical site oscillations
@@ -34,6 +34,7 @@ namespace ManyBody
 variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
+omit [NeZero q] in
 /-- A channel localized away from a physical site cannot increase its
 oscillation, even for an operator acting on a spectator. Source: area law,
 `09-amplification.tex`, lines 124–127. -/
@@ -53,6 +54,7 @@ theorem siteOscillation_localRootChannel_le_of_notMem (K : Finset ι)
   exact (norm_localRootChannel_le K hk₀ hk₁ _).trans
     (norm_commutator_le_siteOscillation y B hU hunitary)
 
+omit [NeZero q] in
 private theorem norm_shell_le_sum_oscillation
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
@@ -78,6 +80,7 @@ private theorem norm_shell_le_sum_oscillation
   rw [← heq]
   exact (hbound (B - E)).trans (mul_le_mul_of_nonneg_left havg hη)
 
+omit [NeZero q] in
 /-- The zeroth localized root-channel shell is bounded by twice the sum of
 the physical oscillations in its region, uniformly in the finite spectator.
 Source: area law, `09-amplification.tex`, lines 101–121. -/
@@ -90,6 +93,7 @@ theorem norm_localRootChannelShell_zero_le_sum_siteOscillation
   norm_shell_le_sum_oscillation regions hregions hk₀ hk₁ 0 (by norm_num)
     (norm_localRootChannelShell_zero_le regions hk₀ hk₁) B
 
+omit [NeZero q] in
 /-- A successor shell is controlled by the two actual conditional-expectation
 errors and the sum of physical oscillations in the larger region. Source:
 area law, `09-amplification.tex`, `eq:amplification-shell-oscillation`.

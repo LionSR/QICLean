@@ -5,9 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Matrix.MinkowskiConeExclusion
 public import QICLean.Channel.LorentzNormalForm.SpinorCover
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Lorentz frames and future-cone positivity for qubit Pauli transfer matrices

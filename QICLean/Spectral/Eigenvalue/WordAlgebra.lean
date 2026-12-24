@@ -8,21 +8,20 @@ module
 public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Algebra.MonoidAlgebra.Basic
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
 public import Mathlib.RingTheory.Noetherian.Basic
 public import Mathlib.RingTheory.SimpleModule.Basic
-public import Mathlib.RingTheory.SimpleModule.Rank
 public import QICLean.Algebra.Module.Subquotient
-public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
+import Mathlib.RingTheory.SimpleModule.Rank
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 
 /-!
 # The word algebra of an alphabet

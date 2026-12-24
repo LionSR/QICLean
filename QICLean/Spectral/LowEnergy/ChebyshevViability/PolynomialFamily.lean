@@ -5,17 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.ChebyshevSpectralProjector
-public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Eval.Degree
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
-public import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Analysis.TensorProduct.OperatorPower
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 
 /-!
 # Chebyshev improvement of viable subspaces from a common polynomial family

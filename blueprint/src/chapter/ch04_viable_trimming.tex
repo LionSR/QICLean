@@ -30,6 +30,7 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
     \lean{Matrix.mul_spectralProjectionGE_leftMarginal_of_leftApply_eq,
         Entropy.trimProj_props, Entropy.trimProj_mul_trimProj_of_le,
         Entropy.trimDiff, Entropy.trimDiff_eq,
+        Entropy.sum_norm_leftApply_trimDiff_sq,
         Entropy.sum_norm_leftApply_trimDiff_sq_le}
     \leanok
     \uses{def:viable_trimming}
@@ -52,10 +53,12 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
 \begin{theorem}[Trimming]
     \label{thm:viable_trimming}
     \lean{Matrix.inner_leftApply_left, Matrix.inner_rightApply_left,
+        Matrix.norm_leftApply_sq_add_norm_leftApply_one_sub_sq,
         Matrix.norm_rightApply_sq_le, Entropy.eq_rightApply_stackVector,
         Entropy.sum_norm_inner_sq_eq, Entropy.norm_inner_leftApply_trimDiff_le,
         Entropy.leftApply_trimProj_mem_prodExt,
         Entropy.isCloseTo_prodExt_trimSubspace,
+        Entropy.isCloseTo_prodExt_trimSubspace_printed,
         Entropy.schmidtRank_cutVector_trimmed_le}
     \leanok
     \uses{thm:viable_trimming_nested, thm:schmidt_threshold_discarded,
@@ -64,12 +67,13 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
     $T$ have Schmidt rank at most $b$ across each of the cuts
     $D_0,\dots,D_{m-1}$, and let $\xi>0$. Then
     $\operatorname{Trim}_\xi(S)\otimes\mathbb C^\beta$ is
-    $(\delta+2\xi\sqrt{mb})$-close to $T$, and each $Q_mu_i$ has Schmidt rank
-    at most $s\xi^{-2}$ across each cut. This is
-    Lemma~lem:trimming of~\cite[lines 660--697]{Arad2016RigorousRG}, with the
-    bound on $\delta'$ that its argument gives; the printed
-    $\delta+\sqrt{\ell bs}\,\xi$ does not follow from that
-    argument~\cite{gap:alvv16_trimming_constant}.
+    $(\delta+\xi\sqrt{mb})$-close to $T$, and each $Q_mu_i$ has Schmidt rank
+    at most $s\xi^{-2}$ across each cut. In particular, for the $m=\ell-1$ cuts
+    of a chain of $\ell$ factors, it is
+    $(\delta+\sqrt{\ell bs}\,\xi)$-close to $T$, which is
+    Lemma~lem:trimming of~\cite[lines 660--697]{Arad2016RigorousRG}. Its
+    printed proof leaves out the last step
+    below~\cite{gap:alvv16_trimming_constant}.
 \end{theorem}
 
 \begin{proof}
@@ -80,10 +84,25 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
     $W=(I\otimes C^\dagger)w_j$, where $w_j$ is the piece of $t$ removed at the
     cut and $C=(c_i(b))$. The vector $W$ has Schmidt rank at most $b$ and norm
     at most $\|w\|\,\|w_j\|$, so the pairing is at most
-    $\xi\sqrt b\,\|w\|\,\|w_j\|$. Summing over the cuts with
-    $\sum_j\|w_j\|\le\sqrt m\,\|t\|$ gives
-    $\|P\,t\|\ge\|w\|-\xi\sqrt{mb}\,\|t\|$ for the projection $P$ onto the
-    trimmed extension, and squaring gives the bound. For the ranks, $Q_m$ lies
+    $\xi\sqrt b\,\|w\|\,\|w_j\|$. Write $Q=Q_m\otimes I$, $q=\|(1-Q)t\|$ and
+    $\varepsilon=\xi\sqrt{mb}$. Since $\sum_j\|w_j\|^2=q^2$, the removed part
+    $(1-Q)w$ pairs with $t$ to at most $\varepsilon\|w\|q$.
+
+    The overlap can therefore drop by the full $\varepsilon\|w\|$ only if $q$ is
+    close to $\|t\|$, and then little of $t$ is left for $Qw$ to pair with. To
+    weigh the two, let $P$ be the projection onto the trimmed extension, which
+    contains $Qw$, and let $\mu=\min(\|Qt\|,\|Pt\|)$, so that $Qw$ pairs with $t$
+    to at most $\|Qw\|\mu$. Because
+    $\|w\|^2=\operatorname{Re}\langle Qw,t\rangle
+    +\operatorname{Re}\langle(1-Q)w,t\rangle$, there are $0\le\sigma\le\varepsilon$ and
+    $c=\sqrt{1-\sigma^2}$ with $\|w\|\le c\mu+\sigma q$. By Cauchy--Schwarz
+    \[
+        \|w\|^2-\mu^2\le\sigma\bigl(2c\mu q+\sigma(q^2-\mu^2)\bigr)
+        \le\sigma(\mu^2+q^2)\le\varepsilon\|t\|^2 ,
+    \]
+    and $\|w\|^2\ge(1-\delta)\|t\|^2$ gives the bound. The bound with
+    $\sqrt{\ell bs}$ is weaker for $s\ge1$, and for $s=0$ closeness of the zero
+    space to $T$ is not affected by trimming. For the ranks, $Q_m$ lies
     below $P^{k+1}\otimes I$, whose rank is at most $\|\psi\|^2\xi^{-2}=s\xi^{-2}$.
 \end{proof}
 
@@ -105,8 +124,8 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
           +(1+\theta^{-1})\varepsilon+2\xi\sqrt{mb}\bigr)
           +(1+\theta^{-1})\varepsilon.
     \]
-    The corrected trimming constant is retained as in
-    \cite{gap:alvv16_trimming_constant}.
+    The trimming term $2\xi\sqrt{mb}$ is twice the one of
+    Theorem~\ref{thm:viable_trimming}, which leaves room in the applications.
 \end{lemma}
 \begin{proof}\leanok
     Weighted robustness first transfers viability from $T$ to $R$.

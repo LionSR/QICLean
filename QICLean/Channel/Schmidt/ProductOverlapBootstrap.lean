@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.ProductOverlapReplacement
 public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import Mathlib.Algebra.BigOperators.Fin
-public import QICLean.Spectral.Filter.DensityPowerIteration
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.ProductOverlapReplacement
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Spectral.Filter.DensityPowerIteration
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Product overlap from an invariant unit vector
@@ -55,19 +55,6 @@ private theorem euclidean_inner_eq_raw
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   exact dotProduct_comm _ _
 
-/-- A nonzero vector is a positive real multiple of an actual unit vector. -/
-private theorem exists_unit_rescaling
-    {ι : Type*} [Fintype ι] (x : EuclideanSpace ℂ ι) (hx : x ≠ 0) :
-    ∃ y : EuclideanSpace ℂ ι, ‖y‖ = 1 ∧ x = (‖x‖ : ℂ) • y := by
-  have hn : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  let y : EuclideanSpace ℂ ι := ((‖x‖ : ℂ)⁻¹) • x
-  refine ⟨y, ?_, ?_⟩
-  · simp only [y, norm_smul, norm_inv, Complex.norm_real,
-      Real.norm_eq_abs, abs_of_pos hn]
-    exact inv_mul_cancel₀ hn.ne'
-  · dsimp only [y]
-    rw [smul_smul, mul_inv_cancel₀ (by exact_mod_cast hn.ne'), one_smul]
-
 /-- Rank at most one gives actual product factors, including the zero vector. -/
 private theorem exists_product_of_schmidtRank_le_one
     {m n : Type*} [Finite n] (φ : m × n → ℂ)
@@ -91,87 +78,17 @@ theorem schmidtRank_smul_eq_of_ne_zero
     (mem_nonZeroDivisors_of_ne_zero hc)
 
 open Classical in
-/-- Padded descending eigenvalues are all bounded by the first one. -/
-private theorem kyFanNorm_le_mul_one
-    {m : Type*} [Fintype m] (ρ : Matrix m m ℂ) (hρ : ρ.PosSemidef) (k : ℕ) :
-    hρ.isHermitian.kyFanNorm k ≤ (k : ℝ) * hρ.isHermitian.kyFanNorm 1 := by
-  have htop : hρ.isHermitian.kyFanNorm 1 = hρ.isHermitian.descEigenvalue 0 := by
-    simp only [IsHermitian.kyFanNorm, Finset.sum_range_one]
-  have hentry (i : ℕ) :
-      hρ.isHermitian.descEigenvalue i ≤ hρ.isHermitian.descEigenvalue 0 := by
-    by_cases hi : i < Fintype.card m
-    · have h0 : 0 < Fintype.card m := Nat.zero_lt_of_lt hi
-      rw [IsHermitian.descEigenvalue, IsHermitian.descEigenvalue,
-        dite_eq_left hi, dite_eq_left h0]
-      exact hρ.isHermitian.eigenvalues₀_antitone (by simp)
-    · rw [IsHermitian.descEigenvalue, dite_eq_right hi]
-      exact hρ.descEigenvalue_nonneg 0
-  rw [htop, IsHermitian.kyFanNorm]
-  calc
-    (∑ i ∈ Finset.range k, hρ.isHermitian.descEigenvalue i) ≤
-        ∑ _i ∈ Finset.range k, hρ.isHermitian.descEigenvalue 0 :=
-      Finset.sum_le_sum fun i _ ↦ hentry i
-    _ = (k : ℝ) * hρ.isHermitian.descEigenvalue 0 := by
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-
-open Classical in
-/-- Both the strict-index and full-index maximum principles are used. -/
-private theorem unit_overlap_le_rank_mul_top
-    {m n : Type*} [Fintype m] [Fintype n]
-    (Γ χ : EuclideanSpace ℂ (m × n)) (hΓ : ‖Γ‖ = 1) (hχ : ‖χ‖ = 1)
-    {D : ℕ} (hD : 1 ≤ D) (hrank : schmidtRank (WithLp.ofLp χ) ≤ D) :
-    ‖⟪Γ, χ⟫_ℂ‖ ^ 2 ≤ (D : ℝ) *
-      (posSemidef_self_mul_conjTranspose
-        (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1 := by
-  let C := schmidtCoeffMatrix (WithLp.ofLp Γ)
-  have hρ := posSemidef_self_mul_conjTranspose C
-  have hΓraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΓ
-  have hχraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hχ
-  rw [euclidean_inner_eq_raw]
-  by_cases hsmall : D < Fintype.card m
-  · have hb := (maximalSchmidtOverlap_eq_kyFanNorm
-      (WithLp.ofLp Γ) hΓraw hD hsmall).2
-      ⟨WithLp.ofLp χ, hχraw, hrank, rfl⟩
-    exact hb.trans (kyFanNorm_le_mul_one (C * Cᴴ) hρ D)
-  · have hcard : Fintype.card m ≤ D := Nat.le_of_not_gt hsmall
-    have hb := (maximalSchmidtOverlap_eq_kyFanNorm_top (WithLp.ofLp Γ) hΓraw).2
-      ⟨WithLp.ofLp χ, hχraw, schmidtRank_le_left (WithLp.ofLp χ), rfl⟩
-    refine hb.trans ((kyFanNorm_le_mul_one (C * Cᴴ) hρ (Fintype.card m)).trans ?_)
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hρ.kyFanNorm_nonneg 1)
-
-open Classical in
-/-- The rank-overlap estimate is homogeneous and includes a zero output. -/
+/-- The squared overlap with a vector of Schmidt rank at most `D` is at most `D` times the
+largest eigenvalue of the marginal, times the squared norm of that vector. -/
 private theorem overlap_le_rank_mul_top
     {m n : Type*} [Fintype m] [Fintype n]
-    (Γ χ : EuclideanSpace ℂ (m × n)) (hΓ : ‖Γ‖ = 1)
-    {D : ℕ} (hD : 1 ≤ D) (hrank : schmidtRank (WithLp.ofLp χ) ≤ D) :
+    (Γ χ : EuclideanSpace ℂ (m × n))
+    {D : ℕ} (hrank : schmidtRank (WithLp.ofLp χ) ≤ D) :
     ‖⟪Γ, χ⟫_ℂ‖ ^ 2 ≤ (D : ℝ) *
       (posSemidef_self_mul_conjTranspose
-        (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1 * ‖χ‖ ^ 2 := by
-  by_cases hχ : χ = 0
-  · simp only [hχ, inner_zero_right, norm_zero, zero_pow (by norm_num : 2 ≠ 0),
-      mul_zero, le_refl]
-  · obtain ⟨y, hy, hscale⟩ := exists_unit_rescaling χ hχ
-    have hn : 0 < ‖χ‖ := norm_pos_iff.mpr hχ
-    have heq : schmidtRank (WithLp.ofLp χ) = schmidtRank (WithLp.ofLp y) := by
-      rw [hscale, WithLp.ofLp_smul]
-      exact schmidtRank_smul_eq_of_ne_zero (‖χ‖ : ℂ)
-        (by exact_mod_cast hn.ne') (WithLp.ofLp y)
-    have hyrank : schmidtRank (WithLp.ofLp y) ≤ D := heq ▸ hrank
-    have hb := unit_overlap_le_rank_mul_top Γ y hΓ hy hD hyrank
-    calc
-      ‖⟪Γ, χ⟫_ℂ‖ ^ 2 = ‖(‖χ‖ : ℂ) * ⟪Γ, y⟫_ℂ‖ ^ 2 := by
-        conv_lhs => rw [hscale, inner_smul_right]
-      _ = ‖χ‖ ^ 2 * ‖⟪Γ, y⟫_ℂ‖ ^ 2 := by
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hn, mul_pow]
-      _ ≤ ‖χ‖ ^ 2 * ((D : ℝ) *
-          (posSemidef_self_mul_conjTranspose
-            (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1) :=
-        mul_le_mul_of_nonneg_left hb (sq_nonneg _)
-      _ = (D : ℝ) *
-          (posSemidef_self_mul_conjTranspose
-            (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1 * ‖χ‖ ^ 2 := by
-        ring
+        (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1 * ‖χ‖ ^ 2 :=
+  (normSq_inner_le_kyFanNorm_mul Γ χ hrank).trans (mul_le_mul_of_nonneg_right
+    ((posSemidef_self_mul_conjTranspose _).kyFanNorm_le_mul_one D) (sq_nonneg _))
 
 open Classical in
 /-- An actual normalized rank-one maximizer exists, even in left dimension one. -/
@@ -184,13 +101,6 @@ private theorem exists_unit_rank_one_top
         (posSemidef_self_mul_conjTranspose
           (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm 1 ∧
       0 < ‖⟪Γ, φ⟫_ℂ‖ ^ 2 := by
-  have hΓne : Γ ≠ 0 := by
-    apply norm_ne_zero_iff.mp
-    rw [hΓ]
-    exact one_ne_zero
-  have hrawne : WithLp.ofLp Γ ≠ 0 := fun hz ↦ hΓne ((WithLp.ofLp_eq_zero (p := 2)).mp hz)
-  obtain ⟨p, _⟩ := Function.ne_iff.mp hrawne
-  have hcard : 0 < Fintype.card m := Fintype.card_pos_iff.mpr ⟨p.1⟩
   let C := schmidtCoeffMatrix (WithLp.ofLp Γ)
   have hρ := posSemidef_self_mul_conjTranspose C
   have hΓraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΓ
@@ -198,17 +108,9 @@ private theorem exists_unit_rank_one_top
     rw [trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul]
     rw [hΓraw, Complex.one_re]
   have hpos : 0 < hρ.isHermitian.kyFanNorm 1 :=
-    hρ.zero_lt_kyFanNorm_one hcard (by rw [htrace]; norm_num)
-  have hgreat : IsGreatest
-      {r : ℝ | ∃ ψ : m × n → ℂ, star ψ ⬝ᵥ ψ = 1 ∧
-        HasSchmidtRankLE 1 ψ ∧ ‖star (WithLp.ofLp Γ) ⬝ᵥ ψ‖ ^ 2 = r}
-      (hρ.isHermitian.kyFanNorm 1) := by
-    by_cases hdim : 1 < Fintype.card m
-    · exact maximalSchmidtOverlap_eq_kyFanNorm (WithLp.ofLp Γ) hΓraw le_rfl hdim
-    · have heq : Fintype.card m = 1 := by omega
-      simpa only [heq] using maximalSchmidtOverlap_eq_kyFanNorm_top
-        (WithLp.ofLp Γ) hΓraw
-  obtain ⟨ψ, hψ, hrank, heq⟩ := hgreat.1
+    hρ.zero_lt_kyFanNorm_of_one_le le_rfl (by rw [htrace]; norm_num)
+  obtain ⟨ψ, hψ, hrank, heq⟩ :=
+    (maximalSchmidtOverlap_eq_kyFanNorm (WithLp.ofLp Γ) hΓraw le_rfl).1
   refine ⟨WithLp.toLp 2 ψ, EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ, hrank, ?_, ?_⟩
   · simpa only [euclidean_inner_eq_raw, WithLp.ofLp_toLp] using heq
   · simpa only [euclidean_inner_eq_raw, WithLp.ofLp_toLp, heq] using hpos
@@ -324,7 +226,7 @@ private theorem exists_unit_rank_one_overlap_bootstrap
         schmidtRank_mulVec_le K (WithLp.ofLp φ)
       _ ≤ D * 1 := Nat.mul_le_mul hrank hφrank
       _ = D := Nat.mul_one D
-  have hoverlap := overlap_le_rank_mul_top Γ (Matrix.toEuclideanLin K φ) hΓ hD houtput
+  have hoverlap := overlap_le_rank_mul_top Γ (Matrix.toEuclideanLin K φ) houtput
   rw [← hφtop, hpreserve] at hoverlap
   change x ≤ (D : ℝ) * x * ‖Matrix.toEuclideanLin K φ‖ ^ 2 at hoverlap
   have hbound : x ≤ (D : ℝ) * x * (x + δ * (1 - x)) :=

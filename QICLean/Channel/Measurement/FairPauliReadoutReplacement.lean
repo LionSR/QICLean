@@ -6,13 +6,18 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import QICLean.Channel.POVM.TraceMemory
-public import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+import QICLean.Channel.POVM.TraceMemory
+import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Replacement error for the randomly chosen Pauli X or Z measurement
@@ -290,9 +295,7 @@ private theorem signedPauli_transpose (i : Fin 4) : (signedPauli i)ᵀ = signedP
 
 private theorem bell_slice (a b : Fin 2) :
     bipartiteSlice (omegaProj 2) a b = single a b (2⁻¹ : ℂ) := by
-  rw [MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (by norm_num)]
-  norm_num
+  simp [bipartiteSlice_omegaProj, smul_single]
 
 private abbrev Joint := Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ
 

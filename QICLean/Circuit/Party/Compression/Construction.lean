@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Distributed constructions

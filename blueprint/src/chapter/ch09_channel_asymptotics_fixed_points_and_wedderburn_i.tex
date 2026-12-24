@@ -387,17 +387,24 @@ sector is positive definite.
 
 \begin{proof}
     \leanok
-    \uses{thm:stationarySupport_compression,
-        thm:fixedPointsStarSubalgebra}
-    The set in (\ref{eq:spectral_corner_fixed_set}) is the fixed-point set
-    of the compressed map $\widetilde{T}^*$ on the support sector.
-    The stationary-support compression is positive and trace preserving,
-    its adjoint remains Schwarz, and the compression of $\rho$ is positive
-    definite. Theorem~\ref{thm:fixedPointsStarSubalgebra} therefore makes
-    $\Fix(\widetilde{T}^*)$ a $*$-algebra. Compression by the support
-    isometry identifies products and adjoints in that algebra with products
-    and adjoints in $Q\MN{D}Q$, and the trace-adjoint compression identity
-    identifies its fixed equation with $QT^*(Y)Q=Y$.
+    Let $E(Y)=QT^*(Y)Q$. It is linear and commutes with the adjoint, and
+    $\tr(\rho E(B))=\tr(T(\rho)B)=\tr(\rho B)$ because $Q\rho=\rho=\rho Q$.
+    If $B\succeq0$ and $\tr(\rho B)=0$, then $\rho B=0$ and hence $QB=0$.
+    For $B=T^*(\Id-Q)$ this gives $QT^*(\Id-Q)=0$, so
+    $E(Q)=QT^*(\Id)Q=Q$ is the unit.
+
+    Let $E(Y)=Y$. The Schwarz inequality for $T^*$ and $Q\preceq\Id$ give
+    \begin{align}
+        E(Y^\dagger Y)-Y^\dagger Y
+         & =Q\bigl(T^*(Y^\dagger Y)-T^*(Y)^\dagger T^*(Y)\bigr)Q
+        +QT^*(Y)^\dagger(\Id-Q)T^*(Y)Q\succeq0.
+        \notag
+    \end{align}
+    The trace of this matrix against $\rho$ is zero, so $Q$ annihilates it;
+    since it lies in the corner, it vanishes. Thus
+    $E(Y^\dagger Y)=Y^\dagger Y$ for every fixed $Y$. Applying this to
+    $Y_1^\dagger$, $Y_2$, $Y_1^\dagger+Y_2$, and
+    $Y_1^\dagger+\mathrm{i}Y_2$ gives $E(Y_1Y_2)=Y_1Y_2$ by polarization.
 \end{proof}
 
 \section{Wedderburn decomposition of the fixed-point algebra}

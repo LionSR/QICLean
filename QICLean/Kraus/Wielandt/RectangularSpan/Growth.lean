@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixMulRange
-public import QICLean.Spectral.Jordan.FittingRange
 public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+public import QICLean.Spectral.Jordan.FittingDecomposition
+import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Spectral.Jordan.FittingRange
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 
 /-!
 # Rectangular span growth and stabilization

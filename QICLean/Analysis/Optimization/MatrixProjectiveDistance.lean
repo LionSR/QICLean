@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
-public import QICLean.Analysis.Real.BirkhoffSegmentScales
-public import QICLean.Analysis.Support.ProjectiveUpperScale
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffSegmentScales
+import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # The matrix formula for Hilbert's projective distance

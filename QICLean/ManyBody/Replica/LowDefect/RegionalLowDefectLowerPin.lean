@@ -9,15 +9,15 @@ public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
 public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetric
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-public import QICLean.Analysis.Order.InverseCompressionLowerPin
-public import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
-public import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
-public import QICLean.ManyBody.Replica.Configuration.GoodPhysicalExponential
-public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Representation.Replica.LowDefectProjection
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
-public import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
+import QICLean.Analysis.Order.InverseCompressionLowerPin
+import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
+import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
+import QICLean.ManyBody.Replica.Configuration.GoodPhysicalExponential
+import QICLean.Analysis.Real.ExcitationSubsetCounts
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
 
 /-!
 # Uniform regional lower bounds in one symmetric coordinate space
@@ -594,14 +594,14 @@ private theorem regional_lower_pin_pullback
   simpa only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul] using
     (Matrix.le_iff.mp hpull).conjTranspose_mul_mul_same Z
 
-variable [∀ v, Nonempty (β v)] [Nonempty C] [Nonempty R]
+variable [∀ v, Nonempty (β v)]
 
 /-- One rough polynomial constant works for all regional cuts, with the
 same global low-defect projection and any fixed symmetric coordinates.
 Only the original unit vector and original auxiliary-label bound enter;
 no marginal moment assumption is imposed. Source: `07-comparators.tex`,
 `comparator:lower-pin`, lines 585--615. -/
-theorem exists_globalReplicaLowDefectProjection_rough_lower_pin
+theorem exists_globalReplicaLowDefectProjection_rough_lower_pin [Nonempty R] [Nonempty C]
     {t : ℝ} (ht : 0 < t) (htsmall : 4 * t ≤ 1) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ (k : ℕ) (Ω : ((v : V) → β v) → ℂ),
       ‖WithLp.toLp 2 Ω‖ = 1 →
@@ -660,7 +660,7 @@ theorem exists_globalReplicaLowDefectProjection_rough_lower_pin
 hypotheses concern the three reductions of the original vector, while the
 same global projection and the same symmetric coordinates are used for
 every cut. Source: `07-comparators.tex`, `comparator:lower-pin`, lines 585--615. -/
-theorem exists_globalReplicaLowDefectProjection_sharp_lower_pin
+theorem exists_globalReplicaLowDefectProjection_sharp_lower_pin [Nonempty R] [Nonempty C]
     {t : ℝ} (ht : 0 < t) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ (k : ℕ) (Ω : ((v : V) → β v) → ℂ),
       ‖WithLp.toLp 2 Ω‖ = 1 →
@@ -752,7 +752,6 @@ theorem exists_globalReplicaLowDefectProjection_sharp_lower_pin
   simpa only [hg, b₀, f, Λ, D, ψ, ι,
     (show Real.log (Fintype.card (ι (Q, Y) 3)) +
       Real.log (Fintype.card (ι (Q, Y) 4)) = d from rfl)] using! h
-
 
 end Matrix
 

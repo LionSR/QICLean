@@ -7,9 +7,11 @@ module
 
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
-public import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+public import QICLean.Analysis.TraceNorm.SourceContraction
+public import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
+import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
 
 /-!
 # Corrected source terms as source contractions

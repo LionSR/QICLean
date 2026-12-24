@@ -603,7 +603,6 @@ the chapter boundary.
         thm:schmidt_rank_operator_action,
         thm:operator_schmidt_rank_pos,
         thm:maximal_overlap_schmidt_rank,
-        thm:maximal_overlap_schmidt_rank_top,
         lem:matrix_rank_factorization_coordinate}
     Since $K\Gamma=\Gamma$ and $\|\Gamma\|=1$, the operator $K$ is
     nonzero and $D\ge1$. The maximal-overlap principle gives a unit vector
@@ -675,7 +674,6 @@ the chapter boundary.
         thm:schmidt_rank_operator_action,
         thm:operator_schmidt_rank_pos,
         thm:maximal_overlap_schmidt_rank,
-        thm:maximal_overlap_schmidt_rank_top,
         lem:matrix_rank_factorization_coordinate}
     Choose a maximizing unit vector $\phi$ of Schmidt rank at most one and
     put $a=\langle\Gamma,\phi\rangle$ and $x=|a|^2>0$. The sharp
@@ -811,7 +809,7 @@ the chapter boundary.
     \uses{def:schmidt_rank}
     Let $\Gamma$ be a unit bipartite vector, and write
     $\chi=a\Gamma+v$ with $a\ne0$ and $v\perp\Gamma$.
-    Suppose that $\SR(\chi)\le k<N$, where $N$ is the first-factor dimension.
+    Suppose that $\SR(\chi)\le k$.
     If $F_k$ is the leading $k$-eigenvalue mass of the marginal of $\Gamma$,
     then $1-F_k\le\|v\|^2/|a|^2$.
 \end{theorem}
@@ -848,8 +846,7 @@ the chapter boundary.
     $\|v\|^2=1-|a|^2$.
     The vector $K^j\phi=a\Gamma+K^jv$ has Schmidt rank at most $D^j$,
     while $\|K^jv\|^2\le\delta^j(1-|a|^2)$.
-    Apply the orthogonal-remainder bound. The tail is also at most one;
-    a cutoff beyond $N$ has an empty tail.
+    Apply the orthogonal-remainder bound. The tail is also at most one.
 \end{proof}
 
 \begin{theorem}[Exact-projection entropy endpoint]

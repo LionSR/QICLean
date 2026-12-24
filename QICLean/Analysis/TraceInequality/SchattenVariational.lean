@@ -6,10 +6,15 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 public import Mathlib.Analysis.MeanInequalities
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import Aesop.Main
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Variational characterizations of Schatten norms

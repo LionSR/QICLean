@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.BlockDiagonal
-public import QICLean.Algebra.StarSubalgebra.SimpleModule
 public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.StarSubalgebra.BlockDiagonal
+import QICLean.Algebra.StarSubalgebra.SimpleModule
 
 /-!
 # The full block form of a star-subalgebra of complex matrices
@@ -35,6 +37,7 @@ all such operators, hence lies in $S$.
 * `StarSubalgebra.mem_of_forall_comm` -- membership through the double commutant: a matrix
   whose operator commutes with every endomorphism commuting with the subalgebra is a member
   of the subalgebra.
+* `StarSubalgebra.mem_of_forall_commute` -- the same in terms of commuting matrices.
 * `StarSubalgebra.exists_complementary_action_orthonormalBasis` -- one adapted orthonormal
   basis simultaneously puts a star-subalgebra on the irreducible tensor factors and its
   commutant on the complementary multiplicity factors.
@@ -96,6 +99,23 @@ theorem mem_of_forall_comm {T : Matrix n n ℂ}
       S.euclideanSpace_smul_def, f] using hi
   have hTr : T = (r : Matrix n n ℂ) := Matrix.toEuclideanLin.injective heq
   exact hTr ▸ r.property
+
+/-- **Membership through the double commutant, matrix form.** A matrix commuting with every
+matrix that commutes with a star-subalgebra $S$ of complex matrices is a member of $S$. -/
+theorem mem_of_forall_commute {T : Matrix n n ℂ}
+    (hT : ∀ Z : Matrix n n ℂ, (∀ A ∈ S, Commute A Z) → Commute T Z) : T ∈ S := by
+  have hmul : ∀ A B : Matrix n n ℂ, Matrix.toEuclideanLin (A * B) =
+      (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := fun A B ↦
+    Matrix.toLpLin_mul_same 2 A B
+  refine S.mem_of_forall_comm fun g hg x ↦ ?_
+  set Z := Matrix.toEuclideanLin.symm g
+  have hZ : Matrix.toEuclideanLin Z = g := LinearEquiv.apply_symm_apply _ _
+  have hcomm : ∀ A ∈ S, Commute A Z := fun A hA ↦ Matrix.toEuclideanLin.injective <| by
+    rw [hmul, hmul, hZ]
+    exact LinearMap.ext fun y ↦ (hg A hA y).symm
+  have h := congrArg Matrix.toEuclideanLin (hT Z hcomm).eq
+  rw [hmul, hmul, hZ] at h
+  exact (LinearMap.congr_fun h x).symm
 
 section RowTransport
 

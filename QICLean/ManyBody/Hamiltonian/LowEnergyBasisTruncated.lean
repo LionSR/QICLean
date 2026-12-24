@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 
 /-!
 # A ground-space basis for the truncated terms

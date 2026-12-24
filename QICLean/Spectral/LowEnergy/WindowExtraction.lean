@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Extraction of a low-energy window from a close candidate space

@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
 public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Circuit.Model.LOCC
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Operational entanglement distillation rates and uniform Bell-overlap obstruction
@@ -346,6 +348,27 @@ theorem tendsto_minDistillationError_of_achievable {P : BipartiteProtocolClass}
   filter_upwards [hP] with n hPn
   exact minDistillationError_le_of_mem P ρ hPn
 
+/-- **Achievability from an error bound.** A rate `r` is achievable under `P` as soon as, for all
+large `n`, some protocol in `P` turns `n` copies into `⌊r * n⌋₊` Bell pairs with trace-norm error
+at most `ε n`, where `ε n` tends to `0`. The number of pairs is passed as an equation, so that it
+may be written in any form. -/
+theorem isAchievableDistillationRate_of_tendsto
+    {P : BipartiteProtocolClass} {ρ : Matrix (A × B) (A × B) ℂ} {r : ℝ≥0} {ε : ℕ → ℝ}
+    (hε : Tendsto ε atTop (𝓝 0))
+    (h : ∀ᶠ n : ℕ in atTop, ∀ k, k = Nat.floor ((r : ℝ) * n) →
+      ∃ Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B) (Fin k → Fin 2) (Fin k → Fin 2),
+        P Φ ∧ Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k) ≤ ε n) :
+    IsAchievableDistillationRate P ρ r := by
+  classical
+  let good : ∀ n : ℕ, BipartiteSuperoperator (Fin n → A) (Fin n → B)
+      (Fin (Nat.floor ((r : ℝ) * n)) → Fin 2) (Fin (Nat.floor ((r : ℝ) * n)) → Fin 2) → Prop :=
+    fun n Φ ↦ P Φ ∧ Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget _) ≤ ε n
+  have hgood : ∀ᶠ n in atTop, good n (Classical.epsilon (good n)) :=
+    h.mono fun n hn ↦ Classical.epsilon_spec (hn _ rfl)
+  exact ⟨fun n ↦ Classical.epsilon (good n), hgood.mono fun _ hn ↦ hn.1,
+    squeeze_zero' (Eventually.of_forall fun _ ↦ Matrix.traceNorm_nonneg _)
+      (hgood.mono fun _ hn ↦ hn.2) hε⟩
+
 /-- Converse to `tendsto_minDistillationError_of_achievable`: if the `ℝ≥0∞` minimal
 finite-blocklength error at target size `⌊r * n⌋₊` tends to `0`, then rate `r` is
 operationally achievable by an explicit sequence of protocols eventually in `P`.
@@ -357,80 +380,21 @@ theorem isAchievableDistillationRate_of_tendsto_minDistillationError
     (h : Tendsto (fun n : ℕ ↦ minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)))
       atTop (𝓝 0)) :
     IsAchievableDistillationRate P ρ r := by
-  classical
-  have hex : ∀ (n : ℕ), minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) < ⊤ →
-      ∃ Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B)
-          (Fin (Nat.floor ((r : ℝ) * n)) → Fin 2) (Fin (Nat.floor ((r : ℝ) * n)) → Fin 2),
-        P Φ ∧
-        ENNReal.ofReal
-          (Matrix.traceNorm
-            (Φ (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n)))) <
-          minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) +
-            ENNReal.ofReal (((n : ℝ) + 1)⁻¹) := by
-    intro n hlt
-    have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (((n : ℝ) + 1)⁻¹) :=
-      ENNReal.ofReal_pos.mpr (by positivity)
-    have hlt' : minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) <
-        minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) +
-          ENNReal.ofReal (((n : ℝ) + 1)⁻¹) :=
-      ENNReal.lt_add_right hlt.ne hpos.ne'
-    rw [minDistillationError, sInf_lt_iff] at hlt'
-    rcases hlt' with ⟨_, ⟨Φ, hPΦ, rfl⟩, hΦlt⟩
-    exact ⟨Φ, hPΦ, hΦlt⟩
-  let Λ : ∀ n : ℕ, BipartiteSuperoperator (Fin n → A) (Fin n → B)
-      (Fin (Nat.floor ((r : ℝ) * n)) → Fin 2) (Fin (Nat.floor ((r : ℝ) * n)) → Fin 2) :=
-    fun n ↦
-      if hlt : minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) < ⊤ then
-        (hex n hlt).choose
-      else
-        0
-  have hfin : ∀ᶠ n : ℕ in atTop,
-      minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) < ⊤ :=
-    h.eventually (Iio_mem_nhds ENNReal.zero_lt_top)
-  refine ⟨Λ, ?_, ?_⟩
-  · filter_upwards [hfin] with n hlt
-    simp only [Λ, dite_eq_left hlt]
-    exact (hex n hlt).choose_spec.1
-  · rw [Metric.tendsto_atTop]
-    intro ε hε
-    have hhalf : 0 < ε / 2 := half_pos hε
-    have hsmall : ∀ᶠ n : ℕ in atTop,
-        minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) < ENNReal.ofReal (ε / 2) :=
-      h.eventually (Iio_mem_nhds (ENNReal.ofReal_pos.mpr hhalf))
-    have hinv : ∀ᶠ n : ℕ in atTop, ((n : ℝ) + 1)⁻¹ < ε / 2 := by
-      rw [eventually_atTop]
-      refine ⟨Nat.ceil ((ε / 2)⁻¹), fun n hn ↦ ?_⟩
-      have hceil : (ε / 2)⁻¹ ≤ (n : ℝ) :=
-        (Nat.le_ceil _).trans (by exact_mod_cast hn)
-      have hlt_inv : (ε / 2)⁻¹ < (n : ℝ) + 1 := by linarith
-      have hpos_n : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-      exact (inv_lt_comm₀ hpos_n hhalf).mpr hlt_inv
-    obtain ⟨N, hN⟩ := eventually_atTop.mp (hsmall.and hinv)
-    refine ⟨N, fun n hn ↦ ?_⟩
-    obtain ⟨hmin_lt, hinv_lt⟩ := hN n hn
-    have hlt : minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) < ⊤ :=
-      hmin_lt.trans ENNReal.ofReal_lt_top
-    have hchoose : ENNReal.ofReal
-        (Matrix.traceNorm
-          (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n)))) <
-        ENNReal.ofReal ε := by
-      simp only [Λ, dite_eq_left hlt]
-      calc ENNReal.ofReal
-            (Matrix.traceNorm
-              ((hex n hlt).choose (bipartiteCopies n ρ) -
-                bellPairTarget (Nat.floor ((r : ℝ) * n))))
-          < minDistillationError P ρ n (Nat.floor ((r : ℝ) * n)) +
-              ENNReal.ofReal (((n : ℝ) + 1)⁻¹) := (hex n hlt).choose_spec.2
-        _ ≤ ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) :=
-            add_le_add hmin_lt.le (ENNReal.ofReal_le_ofReal hinv_lt.le)
-        _ = ENNReal.ofReal ε := by
-            rw [← ENNReal.ofReal_add hhalf.le hhalf.le, add_halves]
-    have hlt_real :
-        Matrix.traceNorm
-          (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < ε :=
-      (ENNReal.ofReal_lt_ofReal_iff hε).mp hchoose
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg (Matrix.traceNorm_nonneg _)]
-    exact hlt_real
+  have hinv : Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1)⁻¹) atTop (𝓝 0) := by
+    simpa [one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+  have hε := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h).add hinv
+  rw [ENNReal.toReal_zero, add_zero] at hε
+  refine isAchievableDistillationRate_of_tendsto hε ?_
+  filter_upwards [h.eventually (Iio_mem_nhds ENNReal.zero_lt_top)] with n hn
+  rintro _ rfl
+  have hpos : (0 : ℝ) < ((n : ℝ) + 1)⁻¹ := by positivity
+  have hlt := ENNReal.lt_add_right hn.ne (ENNReal.ofReal_pos.mpr hpos).ne'
+  rw [minDistillationError, sInf_lt_iff] at hlt
+  obtain ⟨_, ⟨Φ, hΦ, rfl⟩, hlt⟩ := hlt
+  refine ⟨Φ, hΦ, (ENNReal.ofReal_le_ofReal_iff (add_nonneg ENNReal.toReal_nonneg hpos.le)).mp ?_⟩
+  change _ ≤ ENNReal.ofReal ((minDistillationError P ρ n _).toReal + _)
+  rw [ENNReal.ofReal_add ENNReal.toReal_nonneg hpos.le]
+  exact hlt.le.trans_eq (congrArg (· + _) (ENNReal.ofReal_toReal hn.ne).symm)
 
 /-- Equivalence between explicit-sequence operational rate achievability and convergence of
 the `ℝ≥0∞` finite-blocklength minimal distillation error to `0`. -/
@@ -513,6 +477,24 @@ theorem one_sub_le_traceNorm_sub_bellPairTarget_of_uniformBellOverlapCap
     exact traceNorm_keepFirstBellPair_sub_omegaProj_le hk (S.map (bipartiteCopies n ρ))
   linarith
 
+/-- **A positive rate yields a Bell pair.** If a rate `r > 0` is achievable for `ρ` under `P`, then
+some protocol in `P` turns finitely many copies of `ρ` into at least one Bell pair with
+trace-norm error below any given `ε > 0`. -/
+theorem IsAchievableDistillationRate.exists_traceNorm_lt
+    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {P : BipartiteProtocolClass} {ρ : Matrix (A × B) (A × B) ℂ} {r : ℝ≥0}
+    (h : IsAchievableDistillationRate P ρ r) (hr : 0 < r) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (n k : ℕ) (_ : 0 < n) (_ : 1 ≤ k)
+      (Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B) (Fin k → Fin 2) (Fin k → Fin 2)),
+      P Φ ∧ Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k) < ε := by
+  obtain ⟨Λ, hP, herr⟩ := h
+  have hk : ∀ᶠ n : ℕ in atTop, 1 ≤ Nat.floor ((r : ℝ) * n) :=
+    (tendsto_nat_floor_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop
+      (NNReal.coe_pos.mpr hr))).eventually_ge_atTop 1
+  obtain ⟨n, hPn, hlt, hkn, hn⟩ :=
+    (hP.and ((herr.eventually (gt_mem_nhds hε)).and (hk.and (eventually_gt_atTop 0)))).exists
+  exact ⟨n, _, hn, hkn, Λ n, hPn, hlt⟩
+
 /-- Under a uniform Bell-overlap cap `c < 1`, no strictly positive distillation rate is
 achievable for any trace-preserving protocol class contained in product-Kraus separable
 operations. -/
@@ -525,38 +507,11 @@ theorem not_isAchievableDistillationRate_of_uniformBellOverlapCap
     {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c)
     {r : ℝ≥0} (hr : 0 < r) :
     ¬ IsAchievableDistillationRate P ρ r := by
-  rintro ⟨Λ, hP_ev, herr⟩
-  have hpos_gap : 0 < 1 - c := sub_pos.mpr hc
-  have hsmall : ∀ᶠ n : ℕ in atTop,
-      Matrix.traceNorm
-        (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < 1 - c :=
-    herr.eventually (gt_mem_nhds hpos_gap)
-  have hr_pos : (0 : ℝ) < (r : ℝ) := NNReal.coe_pos.mpr hr
-  have hfloor_ge : ∀ᶠ n : ℕ in atTop, 1 ≤ Nat.floor ((r : ℝ) * n) := by
-    rw [eventually_atTop]
-    refine ⟨Nat.ceil ((r : ℝ)⁻¹) + 1, fun n hn ↦ ?_⟩
-    apply Nat.le_floor
-    have hn1 : (r : ℝ)⁻¹ ≤ (n : ℝ) := by
-      have hceil : (r : ℝ)⁻¹ ≤ (Nat.ceil ((r : ℝ)⁻¹) : ℝ) := Nat.le_ceil _
-      have hle : (Nat.ceil ((r : ℝ)⁻¹) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (Nat.le_of_succ_le hn)
-      exact hceil.trans hle
-    have hmul : (r : ℝ) * (r : ℝ)⁻¹ ≤ (r : ℝ) * (n : ℝ) :=
-      mul_le_mul_of_nonneg_left hn1 hr_pos.le
-    rw [mul_inv_cancel₀ hr_pos.ne'] at hmul
-    simpa using hmul
-  have hpos_n : ∀ᶠ n : ℕ in atTop, 0 < n := by
-    rw [eventually_atTop]
-    exact ⟨1, fun n hn ↦ hn⟩
-  obtain ⟨n, hPn, hε, hk, hn⟩ :=
-    (hP_ev.and (hsmall.and (hfloor_ge.and hpos_n))).exists
-  obtain ⟨S, hSmap⟩ := hP_sep hPn
-  have hStr : (S.map (bipartiteCopies n ρ)).trace = 1 := by
-    rw [hSmap, hP_tp hPn, trace_bipartiteCopies_eq_one n hρ_tr]
-  have hlower :=
-    one_sub_le_traceNorm_sub_bellPairTarget_of_uniformBellOverlapCap
-      hcap hn hk S hStr
-  rw [hSmap] at hlower
-  linarith
+  intro h
+  obtain ⟨n, k, hn, hk, Φ, hP, hlt⟩ := h.exists_traceNorm_lt hr (sub_pos.mpr hc)
+  obtain ⟨S, rfl⟩ := hP_sep hP
+  exact absurd hlt (not_lt.mpr (one_sub_le_traceNorm_sub_bellPairTarget_of_uniformBellOverlapCap
+    hcap hn hk S (by rw [hP_tp hP, trace_bipartiteCopies_eq_one n hρ_tr])))
 
 /-- **Uniform Bell-overlap-cap zero-distillation theorem.**
 If a unit-trace bipartite state `ρ` satisfies `HasUniformBellOverlapCap ρ c` for some
@@ -573,47 +528,6 @@ theorem distillableEntanglement_eq_zero_of_uniformBellOverlapCap
   distillableEntanglement_eq_zero_iff.mpr fun _ hr ↦
     not_isAchievableDistillationRate_of_uniformBellOverlapCap hP_tp hP_sep hρ_tr hc hcap hr
 
-/-- Convenience corollary for any protocol class contained in `IsSeparableTPChannel`. -/
-theorem distillableEntanglement_eq_zero_of_classLe_isSeparableTPChannel
-    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    {P : BipartiteProtocolClass}
-    (hP : ClassLe P IsSeparableTPChannel)
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1)
-    {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
-    distillableEntanglement P ρ = 0 :=
-  distillableEntanglement_eq_zero_of_uniformBellOverlapCap
-    (isTracePreservingClass_isSeparableTPChannel.of_classLe hP)
-    (isContainedInSeparable_isSeparableTPChannel.of_classLe hP)
-    hρ_tr hc hcap
-
-/-- Specialization of the uniform Bell-overlap-cap criterion to finite-round bipartite LOCC. -/
-theorem distillableEntanglement_isBipartiteFiniteRoundLOCC_eq_zero_of_uniformBellOverlapCap
-    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρ_tr : ρ.trace = 1)
-    {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
-    distillableEntanglement IsBipartiteFiniteRoundLOCC ρ = 0 :=
-  distillableEntanglement_eq_zero_of_classLe_isSeparableTPChannel
-    classLe_isBipartiteFiniteRoundLOCC_isSeparableTPChannel hρ_tr hc hcap
-
-/-- Continuity of the linear map of any `SeparableOperation` on finite-dimensional matrices. -/
-private theorem continuous_separableOperation_map {A B Aout Bout : Type}
-    [Fintype A] [Fintype B]
-    (S : SeparableOperation A B Aout Bout) :
-    Continuous (S.map : Matrix (A × B) (A × B) ℂ → Matrix (Aout × Bout) (Aout × Bout) ℂ) := by
-  refine continuous_matrix fun p q ↦ ?_
-  have hentry : ∀ X : Matrix (A × B) (A × B) ℂ,
-      S.map X p q = ∑ i : S.Index, ∑ r : A × B, ∑ s : A × B,
-        (S.left i ⊗ₖ S.right i) p r * X r s * (S.left i ⊗ₖ S.right i)ᴴ s q := by
-    intro X
-    simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-  simp_rw [hentry]
-  refine continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun r _ ↦ ?_
-  refine continuous_finsetSum _ fun s _ ↦ ?_
-  have hentry_cont : Continuous (fun X : Matrix (A × B) (A × B) ℂ ↦ X r s) :=
-    continuous_apply_apply r s
-  exact (continuous_const.mul hentry_cont).mul continuous_const
-
 /-- **Single-shot finite-blocklength obstruction for `IsSeparableTPChannelClosure` (`cl(SEP)`).**
 If `ρ` has trace `1` and satisfies `HasUniformBellOverlapCap ρ c`, then every channel
 `Φ ∈ IsSeparableTPChannelClosure` (in particular every `Φ ∈ IsBipartiteLOCCClosure`) mapping
@@ -627,37 +541,14 @@ theorem one_sub_le_traceNorm_sub_bellPairTarget_of_closure
     {Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B) (Fin k → Fin 2) (Fin k → Fin 2)}
     (hΦ : IsSeparableTPChannelClosure Φ) :
     1 - c ≤ Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k) := by
-  obtain ⟨Ψ, hΨsep, htend⟩ := hΦ
-  let D := keepFirstBellPair hk
-  have htendD : Tendsto (fun m ↦ Matrix.maxEntangledOverlap 2 (D.map (Ψ m (bipartiteCopies n ρ))))
-      atTop (𝓝 (Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies n ρ))))) :=
-    ((Matrix.continuous_maxEntangledOverlap 2).comp
-      (continuous_separableOperation_map D)).tendsto _ |>.comp (htend (bipartiteCopies n ρ))
-  have hle_m : ∀ m, Matrix.maxEntangledOverlap 2 (D.map (Ψ m (bipartiteCopies n ρ))) ≤ c := by
-    intro m
-    obtain ⟨S, hSTP, hSmap⟩ := hΨsep m
-    let T := D.comp S
-    have hTmap : T.map (bipartiteCopies n ρ) = D.map (Ψ m (bipartiteCopies n ρ)) := by
-      rw [← hSmap]
-      exact SeparableOperation.map_comp D S (bipartiteCopies n ρ)
-    have hStr : (S.map (bipartiteCopies n ρ)).trace = 1 := by
-      rw [SeparableOperation.map, KrausFamily.trace_map (K := S.toKrausFamily) hSTP,
-        trace_bipartiteCopies_eq_one n hρ_tr]
-    have hTtr : (T.map (bipartiteCopies n ρ)).trace = 1 := by
-      rw [SeparableOperation.map_comp, SeparableOperation.map,
-        KrausFamily.trace_map (K := D.toKrausFamily) (isTP_keepFirstBellPair hk), hStr]
-    have h := hcap n hn T
-    rw [hTtr, Complex.one_re, mul_one, hTmap] at h
-    exact h
-  have hov_le : Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies n ρ))) ≤ c :=
-    le_of_tendsto htendD (Eventually.of_forall hle_m)
-  have hov_ge : 1 - Matrix.traceNorm (D.map (Φ (bipartiteCopies n ρ)) -
-      Matrix.omegaProj 2) ≤
-      Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies n ρ))) :=
-    Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide) _
-  have hcontract :=
-    traceNorm_keepFirstBellPair_sub_omegaProj_le hk (Φ (bipartiteCopies n ρ))
-  linarith
+  obtain ⟨Ψ, hΨ, htend⟩ := hΦ
+  refine ge_of_tendsto (((Matrix.continuous_traceNorm.tendsto _).comp
+    ((htend (bipartiteCopies n ρ)).sub_const _))) (Eventually.of_forall fun m ↦ ?_)
+  obtain ⟨S, hS, hSmap⟩ := hΨ m
+  rw [Function.comp_apply, ← hSmap]
+  exact one_sub_le_traceNorm_sub_bellPairTarget_of_uniformBellOverlapCap hcap hn hk S (by
+    rw [SeparableOperation.map, KrausFamily.trace_map (K := S.toKrausFamily) hS,
+      trace_bipartiteCopies_eq_one n hρ_tr])
 
 /-- **Zero distillable entanglement for `cl(SEP)` and `cl(LOCC)` under a uniform Bell-overlap cap.**
 If `ρ` has trace `1` and satisfies `HasUniformBellOverlapCap ρ c` with `c < 1`, then
@@ -672,30 +563,10 @@ theorem distillableEntanglement_closure_eq_zero_of_uniformBellOverlapCap
     {c : ℝ} (hc : c < 1) (hcap : HasUniformBellOverlapCap ρ c) :
     distillableEntanglement P ρ = 0 := by
   rw [distillableEntanglement_eq_zero_iff]
-  rintro r hr ⟨Λ, hP_ev, herr⟩
-  have hpos_gap : 0 < 1 - c := sub_pos.mpr hc
-  have hsmall : ∀ᶠ n : ℕ in atTop,
-      Matrix.traceNorm
-        (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < 1 - c :=
-    herr.eventually (gt_mem_nhds hpos_gap)
-  have hr_pos : (0 : ℝ) < (r : ℝ) := NNReal.coe_pos.mpr hr
-  have hfloor_ge : ∀ᶠ n : ℕ in atTop, 1 ≤ Nat.floor ((r : ℝ) * n) := by
-    rw [eventually_atTop]
-    refine ⟨Nat.ceil ((r : ℝ)⁻¹) + 1, fun n hn ↦ ?_⟩
-    apply Nat.le_floor
-    have hn1 : (r : ℝ)⁻¹ ≤ (n : ℝ) :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (Nat.le_of_succ_le hn))
-    have hmul : (r : ℝ) * (r : ℝ)⁻¹ ≤ (r : ℝ) * (n : ℝ) :=
-      mul_le_mul_of_nonneg_left hn1 hr_pos.le
-    rw [mul_inv_cancel₀ hr_pos.ne'] at hmul
-    simpa using hmul
-  have hpos_n : ∀ᶠ n : ℕ in atTop, 0 < n := by
-    rw [eventually_atTop]
-    exact ⟨1, fun n hn ↦ hn⟩
-  obtain ⟨n, hPn, hε, hk, hn⟩ := (hP_ev.and (hsmall.and (hfloor_ge.and hpos_n))).exists
-  have hlower :=
-    one_sub_le_traceNorm_sub_bellPairTarget_of_closure hρ_tr hcap hn hk (hP hPn)
-  linarith
+  intro r hr h
+  obtain ⟨n, k, hn, hk, Φ, hΦ, hlt⟩ := h.exists_traceNorm_lt hr (sub_pos.mpr hc)
+  exact absurd hlt (not_lt.mpr
+    (one_sub_le_traceNorm_sub_bellPairTarget_of_closure hρ_tr hcap hn hk (hP hΦ)))
 
 /-- Specialization of the uniform Bell-overlap-cap criterion to `IsBipartiteLOCCClosure`
 (`cl(LOCC)`, covering infinite-round LOCC). -/
@@ -759,143 +630,41 @@ theorem distillableEntanglement_kronecker_eq_zero
   exact distillableEntanglement_eq_zero_of_uniformBellOverlapCap
     hP_tp hP_sep htr (by norm_num) (hasUniformBellOverlapCap_kronecker_half hA hB)
 
-/-- Equivalence identifying `Fin k → Fin 2` with `PUnit` when `k = 0`. -/
-private def finZeroArrowEquivPUnit {k : ℕ} (hk : k = 0) : (Fin k → Fin 2) ≃ PUnit where
-  toFun _ := PUnit.unit
-  invFun _ i := Fin.elim0 (hk ▸ i)
-  left_inv _ := funext fun i ↦ Fin.elim0 (hk ▸ i)
-  right_inv _ := rfl
-
 /-- Rate `0` is achievable under `IsSeparableTPChannel` for any unit-trace bipartite matrix. -/
 theorem isAchievableDistillationRate_zero_isSeparableTPChannel
     {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.trace = 1) :
     IsAchievableDistillationRate IsSeparableTPChannel ρ 0 := by
-  let e : ∀ n : ℕ, (Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2) ≃ PUnit :=
-    fun n ↦ finZeroArrowEquivPUnit (by simp)
-  let KA : ∀ n : ℕ, KrausFamily (Fin n → A) (Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2) :=
-    fun n ↦ (KrausFamily.discard (Fin n → A)).reindex (Equiv.refl _) (e n)
-  let KB : ∀ n : ℕ, KrausFamily (Fin n → B) (Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2) :=
-    fun n ↦ (KrausFamily.discard (Fin n → B)).reindex (Equiv.refl _) (e n)
-  let S : ∀ n : ℕ, SeparableOperation (Fin n → A) (Fin n → B)
-      (Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2)
-      (Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2) := fun n ↦
-    { Index := (KA n).Index × (KB n).Index
-      left := fun p ↦ (KA n).op p.1
-      right := fun p ↦ (KB n).op p.2 }
-  have hSTP : ∀ n : ℕ, (S n).IsTP := fun n ↦
-    ((KrausFamily.isTP_discard (Fin n → A)).reindex _ _).prod
-      ((KrausFamily.isTP_discard (Fin n → B)).reindex _ _)
-  refine ⟨fun n ↦ (S n).map, Eventually.of_forall fun n ↦ ⟨S n, hSTP n, rfl⟩, ?_⟩
-  have hzero : ∀ n : ℕ,
-      Matrix.traceNorm
-        ((S n).map (bipartiteCopies n ρ) -
-          bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n))) = 0 := by
-    intro n
-    let u0 : Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2 := (e n).symm PUnit.unit
-    have hsub : ∀ x : Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2, x = u0 := fun x ↦ by
-      apply (e n).injective
-      exact Subsingleton.elim _ _
-    have hEq : (S n).map (bipartiteCopies n ρ) =
-        bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) := by
-      have htr1 : ((S n).map (bipartiteCopies n ρ)).trace = 1 := by
-        rw [SeparableOperation.map,
-          KrausFamily.trace_map (K := (S n).toKrausFamily) (hSTP n),
-          trace_bipartiteCopies_eq_one n hρ]
-      have htr2 : (bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n))).trace = 1 :=
-        trace_bellPairTarget _
-      have huniv :
-          (Finset.univ : Finset ((Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2) ×
-            (Fin (Nat.floor (((0 : ℝ≥0) : ℝ) * n)) → Fin 2))) = {(u0, u0)} := by
-        ext ⟨x, y⟩
-        rw [hsub x, hsub y]
-        exact ⟨fun _ ↦ Finset.mem_singleton_self _, fun _ ↦ Finset.mem_univ _⟩
-      ext ⟨x, y⟩ ⟨x', y'⟩
-      rw [hsub x, hsub y, hsub x', hsub y']
-      have h1 : ((S n).map (bipartiteCopies n ρ)) (u0, u0) (u0, u0) =
-          ((S n).map (bipartiteCopies n ρ)).trace := by
-        change _ = ∑ i ∈ Finset.univ, ((S n).map (bipartiteCopies n ρ)) i i
-        rw [huniv, Finset.sum_singleton]
-      have h2 : (bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n))) (u0, u0) (u0, u0) =
-          (bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n))).trace := by
-        change _ = ∑ i ∈ Finset.univ, (bellPairTarget (Nat.floor (((0 : ℝ≥0) : ℝ) * n))) i i
-        rw [huniv, Finset.sum_singleton]
-      rw [h1, h2, htr1, htr2]
-    rw [hEq, sub_self, Matrix.traceNorm_zero]
-  simp_rw [hzero]
-  exact tendsto_const_nhds
+  refine isAchievableDistillationRate_of_tendsto tendsto_const_nhds
+    (Eventually.of_forall fun n k hk ↦ ?_)
+  obtain rfl : k = 0 := by simpa using hk
+  let e : (Fin 0 → Fin 2) ≃ PUnit := Equiv.ofUnique _ _
+  let KA := (KrausFamily.discard (Fin n → A)).reindex (Equiv.refl _) e
+  let KB := (KrausFamily.discard (Fin n → B)).reindex (Equiv.refl _) e
+  let S : SeparableOperation (Fin n → A) (Fin n → B) (Fin 0 → Fin 2) (Fin 0 → Fin 2) :=
+    ⟨KA.Index × KB.Index, fun p ↦ KA.op p.1, fun p ↦ KB.op p.2⟩
+  have hS : S.IsTP := ((KrausFamily.isTP_discard (Fin n → A)).reindex _ _).prod
+    ((KrausFamily.isTP_discard (Fin n → B)).reindex _ _)
+  have htr : (S.map (bipartiteCopies n ρ)).trace = (bellPairTarget 0).trace := by
+    rw [SeparableOperation.map, KrausFamily.trace_map (K := S.toKrausFamily) hS,
+      trace_bipartiteCopies_eq_one n hρ, trace_bellPairTarget]
+  suffices h : S.map (bipartiteCopies n ρ) = bellPairTarget 0 from
+    ⟨S.map, ⟨S, hS, rfl⟩, by simp [h]⟩
+  refine Matrix.ext fun x y ↦ ?_
+  rw [Matrix.trace, Matrix.trace, Fintype.sum_subsingleton _ x, Fintype.sum_subsingleton _ x] at htr
+  rwa [Subsingleton.elim y x]
 
 /-- Rate `1` is achievable for the two-qubit Bell state `Matrix.omegaProj 2` under
 `IsSeparableTPChannel`. -/
 theorem isAchievableDistillationRate_one_omegaProj_two :
     IsAchievableDistillationRate IsSeparableTPChannel (Matrix.omegaProj 2) 1 := by
-  let e : ∀ n : ℕ, (Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) → Fin 2) ≃ (Fin n → Fin 2) :=
-    fun n ↦ Equiv.arrowCongr (finCongr (by simp)) (Equiv.refl (Fin 2))
-  let U : ∀ n : ℕ, Matrix (Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) → Fin 2) (Fin n → Fin 2) ℂ :=
-    fun n ↦ (1 : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ).submatrix (e n) id
-  have hU_isom : ∀ n : ℕ, (U n)ᴴ * U n = 1 := fun n ↦ by
-    change ((1 : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ).submatrix (e n) (Equiv.refl _))ᴴ *
-      (1 : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ).submatrix (e n) (Equiv.refl _) = 1
-    rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.conjTranspose_one,
-      Matrix.mul_one, Matrix.submatrix_one_equiv]
-  let S : ∀ n : ℕ, SeparableOperation (Fin n → Fin 2) (Fin n → Fin 2)
-      (Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) → Fin 2)
-      (Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) → Fin 2) := fun n ↦
-    SeparableOperation.single (U n) (U n)
-  have hSTP : ∀ n : ℕ, (S n).IsTP := fun n ↦ by
-    rw [SeparableOperation.IsTP, KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
-    change (∑ _ : Unit, (U n ⊗ₖ U n)ᴴ * (U n ⊗ₖ U n)) = 1
-    rw [Fintype.sum_unique, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-      hU_isom n, Matrix.one_kronecker_one]
-  refine ⟨fun n ↦ (S n).map, Eventually.of_forall fun n ↦ ⟨S n, hSTP n, rfl⟩, ?_⟩
-  have hzero : ∀ n : ℕ,
-      Matrix.traceNorm
-        ((S n).map (bipartiteCopies n (Matrix.omegaProj 2)) -
-          bellPairTarget (Nat.floor (((1 : ℝ≥0) : ℝ) * n))) = 0 := by
-    intro n
-    have hEq : (S n).map (bipartiteCopies n (Matrix.omegaProj 2)) =
-        bellPairTarget (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) := by
-      rw [SeparableOperation.map_single]
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩
-      have hL : ∀ p : (Fin n → Fin 2) × (Fin n → Fin 2),
-          (U n ⊗ₖ U n) (xA, xB) p = if p = (e n xA, e n xB) then 1 else 0 := by
-        rintro ⟨pA, pB⟩
-        simp only [U, Matrix.kroneckerMap_apply, Matrix.submatrix_apply, id_eq,
-          Matrix.one_apply, Prod.mk.injEq]
-        split_ifs <;> simp_all
-      have hR : ∀ q : (Fin n → Fin 2) × (Fin n → Fin 2),
-          (U n ⊗ₖ U n)ᴴ q (yA, yB) = if q = (e n yA, e n yB) then 1 else 0 := by
-        rintro ⟨qA, qB⟩
-        simp only [U, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-          Matrix.submatrix_apply, id_eq, Matrix.one_apply, Prod.mk.injEq]
-        split_ifs <;> simp_all
-      have hmul : ((U n ⊗ₖ U n) * bipartiteCopies n (Matrix.omegaProj 2) * (U n ⊗ₖ U n)ᴴ)
-          (xA, xB) (yA, yB) =
-          bipartiteCopies n (Matrix.omegaProj 2) (e n xA, e n xB) (e n yA, e n yB) := by
-        simp only [Matrix.mul_apply]
-        trans (∑ q : (Fin n → Fin 2) × (Fin n → Fin 2),
-            (∑ p : (Fin n → Fin 2) × (Fin n → Fin 2),
-              (if p = (e n xA, e n xB) then (1 : ℂ) else 0) *
-                bipartiteCopies n (Matrix.omegaProj 2) p q) *
-              (if q = (e n yA, e n yB) then (1 : ℂ) else 0))
-        · refine Finset.sum_congr rfl fun q _ ↦ ?_
-          rw [hR q]
-          congr 1
-          refine Finset.sum_congr rfl fun p _ ↦ ?_
-          rw [hL p]
-        · simp
-      rw [hmul, bellPairTarget, bipartiteCopies_apply, bipartiteCopies_apply]
-      let f : Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) ≃ Fin n := finCongr (by simp)
-      have heval : ∀ (g : Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n)) → Fin 2)
-          (i : Fin (Nat.floor (((1 : ℝ≥0) : ℝ) * n))), e n g (f i) = g i := by
-        intro g i
-        change g (f.symm (f i)) = g i
-        rw [Equiv.symm_apply_apply]
-      exact (Fintype.prod_equiv f _ _ fun i ↦ by
-        rw [heval xA i, heval xB i, heval yA i, heval yB i]).symm
-    rw [hEq, sub_self, Matrix.traceNorm_zero]
-  simp_rw [hzero]
-  exact tendsto_const_nhds
+  refine isAchievableDistillationRate_of_tendsto tendsto_const_nhds
+    (Eventually.of_forall fun n k hk ↦ ?_)
+  obtain rfl : k = n := by simpa using hk
+  refine ⟨(SeparableOperation.id _ _).map, ⟨_, ?_, rfl⟩, by simp [bellPairTarget]⟩
+  rw [SeparableOperation.IsTP, KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
+  change ∑ _ : Unit, (1 ⊗ₖ 1)ᴴ * (1 ⊗ₖ 1) = 1
+  simp
 
 /-- The two-qubit Bell state `Matrix.omegaProj 2` has distillable entanglement at least `1`
 under `IsSeparableTPChannel`. -/

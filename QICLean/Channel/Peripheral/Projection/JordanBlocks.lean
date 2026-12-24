@@ -5,13 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 public import Mathlib.Analysis.Normed.Group.Basic
@@ -19,6 +14,13 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.MeanErgodic
+public import QICLean.Channel.Basic
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Trivial Jordan blocks for peripheral eigenvalues — Wolf Proposition 6.2
@@ -307,7 +309,7 @@ If $(T-\lambda)^2 X = 0$ with $|\lambda| = 1$, then $(T-\lambda)X = 0$.
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 private theorem no_rank_two_genEigenvector_of_hasBoundedOrbits
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hbounded : T.HasBoundedOrbits)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (X : Matrix (Fin D) (Fin D) ℂ)
     (hN2 : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ 2) X = 0) :
@@ -385,7 +387,7 @@ If $(T-\lambda)^2 X = 0$ with $|\lambda| = 1$, then $(T-\lambda)X = 0$.
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 theorem no_rank_two_genEigenvector_of_tracePreserving
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (X : Matrix (Fin D) (Fin D) ℂ)
     (hN2 : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ 2) X = 0) :
@@ -401,7 +403,7 @@ If $(T-\lambda)^2 X = 0$ with $|\lambda| = 1$, then $(T-\lambda)X = 0$.
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 theorem no_rank_two_genEigenvector_of_unital
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hPos : IsPositiveMap T) (hT1 : T 1 = 1)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (X : Matrix (Fin D) (Fin D) ℂ)
     (hN2 : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ 2) X = 0) :
@@ -420,7 +422,7 @@ In other words, peripheral eigenvalues have trivial Jordan blocks
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 private theorem peripheral_Jordan_trivial_of_hasBoundedOrbits
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hbounded : T.HasBoundedOrbits)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hNk : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ k) X = 0) :
@@ -487,7 +489,7 @@ In other words, peripheral eigenvalues have trivial Jordan blocks
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 theorem peripheral_Jordan_trivial_of_tracePreserving
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hNk : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ k) X = 0) :
@@ -506,7 +508,7 @@ In other words, peripheral eigenvalues have trivial Jordan blocks
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 theorem peripheral_Jordan_trivial_of_unital
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hPos : IsPositiveMap T) (hT1 : T 1 = 1)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hNk : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ k) X = 0) :
@@ -525,7 +527,7 @@ open scoped Matrix
 /-- Wolf Proposition 6.2 identifies geometric and algebraic multiplicity at one
 for a positive unital map. -/
 theorem simple_fixedEigenvalue_of_unital_positive
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hPos : IsPositiveMap T) (hOne : T 1 = 1)
     (hDim : Module.finrank ℂ (Module.End.eigenspace T 1) = 1) :

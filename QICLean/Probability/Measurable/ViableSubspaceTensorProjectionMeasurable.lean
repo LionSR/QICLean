@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import QICLean.Analysis.Subspace.ViableSubspaceMeasurable
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import QICLean.Analysis.Subspace.ViableSubspaceMeasurable
 
 /-!
 # True viability events in tensor projection coordinates

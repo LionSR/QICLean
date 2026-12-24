@@ -5,16 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unitary
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-public import Mathlib.LinearAlgebra.Lagrange
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.Topology.GDelta.MetrizableSpace
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unitary
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.RCLike.Sqrt
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Congruence factorizations of symmetric and skew-symmetric unitary matrices
@@ -35,40 +36,37 @@ at commit `49b78ed821` (Apache-2.0).
 
 @[expose] public section
 
-open scoped Polynomial
-
 noncomputable section
 
 namespace Matrix
 
-variable {R n : Type*} [CommSemiring R] [Fintype n] [DecidableEq n]
+section FunctionalCalculus
 
-/-- Transpose commutes with evaluating a polynomial at a square matrix over a commutative
-semiring. -/
-theorem transpose_aeval (p : R[X]) (A : Matrix n n R) :
-    ((Polynomial.aeval A) p).transpose = (Polynomial.aeval A.transpose) p := by
-  simp only [Polynomial.aeval_def, Polynomial.eval₂_eq_sum_range, Matrix.transpose_sum,
-    Matrix.transpose_mul, Matrix.transpose_pow]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [show ((algebraMap R (Matrix n n R)) (p.coeff i)).transpose =
-      (algebraMap R (Matrix n n R)) (p.coeff i) by
-    ext j k
-    simp only [Matrix.transpose_apply, Matrix.algebraMap_matrix_apply]
-    by_cases h : j = k
-    · subst k
-      rfl
-    · have hk : k ≠ j := Ne.symm h
-      simp [h, hk]]
-  exact (Algebra.commutes (p.coeff i) (A.transpose ^ i)).symm
+open scoped Matrix.Norms.L2Operator
 
-variable {n : ℕ}
+variable {m : Type*} [Fintype m] [DecidableEq m]
+
+/-- The continuous functional calculus of a normal matrix commutes with transposition: on the
+finite spectrum the function agrees with a polynomial. -/
+theorem transpose_cfc (f : ℂ → ℂ) (x : Matrix m m ℂ) [hx : IsStarNormal x] :
+    (cfc f x)ᵀ = cfc f xᵀ := by
+  have hxt : IsStarNormal xᵀ := ⟨by
+    simp only [commute_iff_eq, star_eq_conjTranspose,
+      conjTranspose_transpose_eq_transpose_conjTranspose, ← transpose_mul]
+    exact congrArg transpose hx.star_comm_self.eq.symm⟩
+  let q : Polynomial ℂ := Lagrange.interpolate (finite_spectrum x).toFinset id f
+  have hq : Set.EqOn f (fun z ↦ q.eval z) (spectrum ℂ x) := fun z hz ↦
+    (Lagrange.eval_interpolate_at_node f (Set.injOn_id _)
+      ((finite_spectrum x).mem_toFinset.2 hz)).symm
+  rw [cfc_congr hq, cfc_congr (a := xᵀ) (hq.mono (spectrum_transpose x).subset),
+    cfc_polynomial q x, cfc_polynomial q xᵀ]
+  simp only [Polynomial.aeval_eq_sum_range, transpose_sum, transpose_smul, transpose_pow]
 
 /-- A complex symmetric unitary matrix has a symmetric unitary square root.
 
 This is the symmetric branch of CPSV17, Lemma `lemma:conjclass-normalform-continuous`
 (arXiv:1703.09188, lines 1054--1064). -/
-theorem exists_symmetric_unitary_squareRoot
+theorem exists_symmetric_unitary_squareRoot {n : ℕ}
     (x : Matrix (Fin n) (Fin n) ℂ)
     (hx : x ∈ Matrix.unitaryGroup (Fin n) ℂ)
     (hsym : x.transpose = x) :
@@ -76,79 +74,20 @@ theorem exists_symmetric_unitary_squareRoot
       S.transpose = S ∧
       S ∈ Matrix.unitaryGroup (Fin n) ℂ ∧
       x = S.transpose * S := by
-  let _ : PartialOrder ℂ := CStarAlgebra.spectralOrder ℂ
-  let _ : StarOrderedRing ℂ := CStarAlgebra.spectralOrderedRing ℂ
-  let e := CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := ℂ)
-  let a := e x
-  have ha_unitary : a ∈ unitary (CStarMatrix (Fin n) (Fin n) ℂ) := by
-    change star a * a = 1 ∧ a * star a = 1
-    constructor
-    · change star (e x) * e x = 1
-      rw [← StarHomClass.map_star e, ← map_mul e, ← map_one e]
-      exact congrArg e (Matrix.mem_unitaryGroup_iff'.mp hx)
-    · change e x * star (e x) = 1
-      rw [← StarHomClass.map_star e, ← map_mul e, ← map_one e]
-      exact congrArg e (Matrix.mem_unitaryGroup_iff.mp hx)
-  have ha_normal : IsStarNormal a := isStarNormal_of_mem_unitary ha_unitary
-  have hspec : (spectrum ℂ a).Finite := Matrix.finite_spectrum a
-  have hsqrt_cont : ContinuousOn Complex.sqrt (spectrum ℂ a) := hspec.continuousOn _
-  have hsqrt_sq (z : ℂ) : Complex.sqrt z * Complex.sqrt z = z := by
-    change (z ^ (2 : ℂ)⁻¹) * (z ^ (2 : ℂ)⁻¹) = z
-    simpa [pow_two] using Complex.cpow_nat_inv_pow z (n := 2) (by norm_num)
-  have hroot_sq :
-      cfc (p := IsStarNormal) Complex.sqrt a * cfc (p := IsStarNormal) Complex.sqrt a = a := by
-    rw [← cfc_mul (p := IsStarNormal) Complex.sqrt Complex.sqrt a hsqrt_cont hsqrt_cont]
-    rw [cfc_congr (p := IsStarNormal) (g := fun z ↦ z) (fun z _ ↦ hsqrt_sq z),
-      cfc_id' ℂ a ha_normal]
-  have hroot_unitary :
-      cfc (p := IsStarNormal) Complex.sqrt a ∈ unitary (CStarMatrix (Fin n) (Fin n) ℂ) := by
-    rw [cfc_unitary_iff (p := IsStarNormal) Complex.sqrt a ha_normal hsqrt_cont]
-    intro z hz
-    have hz_unitary : z ∈ unitary ℂ := spectrum_subset_unitary_of_mem_unitary ha_unitary hz
-    have hz_norm_sq : ‖z‖ * ‖z‖ = 1 := by
-      have h := congrArg norm (Unitary.mem_iff_star_mul_self.mp hz_unitary)
-      simpa [norm_mul] using h
-    have hz_norm : ‖z‖ = 1 := by nlinarith only [hz_norm_sq, norm_nonneg z]
-    have hsqrt_norm_sq : ‖Complex.sqrt z‖ * ‖Complex.sqrt z‖ = 1 := by
-      have h := congrArg norm (hsqrt_sq z)
-      simpa [norm_mul, hz_norm] using h
-    have hsqrt_norm : ‖Complex.sqrt z‖ = 1 := by
-      nlinarith only [hsqrt_norm_sq, norm_nonneg (Complex.sqrt z)]
-    rw [RCLike.star_def, ← Complex.normSq_eq_conj_mul_self,
-      Complex.normSq_eq_norm_sq, hsqrt_norm]
-    norm_num
-  let q : ℂ[X] := (Lagrange.interpolate hspec.toFinset id) Complex.sqrt
-  have hq_eval : Set.EqOn Complex.sqrt (fun z ↦ Polynomial.eval z q) (spectrum ℂ a) := by
-    intro z hz
-    symm
-    exact Lagrange.eval_interpolate_at_node Complex.sqrt (Set.injOn_id _)
-      (hspec.mem_toFinset.mpr hz)
-  have hroot_poly :
-      cfc (p := IsStarNormal) Complex.sqrt a = (Polynomial.aeval a) q := by
-    rw [cfc_congr (p := IsStarNormal) hq_eval, cfc_polynomial q a ha_normal]
-  let S : Matrix (Fin n) (Fin n) ℂ := (Polynomial.aeval x) q
-  have hmapS : e S = cfc (p := IsStarNormal) Complex.sqrt a := by
-    rw [hroot_poly]
-    change e ((Polynomial.aeval x) q) = (Polynomial.aeval (e x)) q
-    simp only [Polynomial.aeval_def]
-    change e.toRingHom (Polynomial.eval₂ (algebraMap ℂ (Matrix (Fin n) (Fin n) ℂ)) x q) = _
-    rw [Polynomial.hom_eval₂]
-    congr 1
-  have hS_sq : S * S = x := by
-    apply e.injective
-    change e (S * S) = e x
-    rw [map_mul e, hmapS]
-    simpa [a] using hroot_sq
-  have hS_unitary : S ∈ Matrix.unitaryGroup (Fin n) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff']
-    apply e.injective
-    change e (star S * S) = e 1
-    rw [map_mul e, StarHomClass.map_star e, map_one e, hmapS]
-    exact hroot_unitary.1
-  have hS_symm : S.transpose = S := by
-    change ((Polynomial.aeval x) q).transpose = (Polynomial.aeval x) q
-    rw [transpose_aeval, hsym]
-  exact ⟨S, hS_symm, hS_unitary, by simpa [hS_symm] using hS_sq.symm⟩
+  have hnormal : IsStarNormal x := isStarNormal_of_mem_unitary hx
+  have hcont (f : ℂ → ℂ) : ContinuousOn f (spectrum ℂ x) := (finite_spectrum x).continuousOn f
+  have hsq (z : ℂ) : Complex.sqrt z * Complex.sqrt z = z := by
+    rw [← pow_two]
+    exact Complex.cpow_nat_inv_pow z two_ne_zero
+  have hS : (cfc Complex.sqrt x)ᵀ = cfc Complex.sqrt x := by rw [transpose_cfc, hsym]
+  refine ⟨cfc Complex.sqrt x, hS, (cfc_unitary_iff _ x hnormal (hcont _)).2 fun z hz ↦ ?_, ?_⟩
+  · have h : ‖Complex.sqrt z‖ ^ 2 = 1 := by
+      rw [← norm_pow, pow_two, hsq, spectrum.norm_eq_one_of_unitary hx hz]
+    rw [RCLike.star_def, RCLike.conj_mul, ← RCLike.ofReal_pow, h, RCLike.ofReal_one]
+  · rw [hS, ← cfc_mul _ _ x (hcont _) (hcont _)]
+    simp only [hsq, cfc_id' ℂ x]
+
+end FunctionalCalculus
 
 end Matrix
 
@@ -164,12 +103,8 @@ theorem weighted_sum_mul_weighted_sum
     (hQmul : ∀ a b, Q a * Q b = if a = b then Q a else 0)
     (u v : ι → ℂ) :
     (∑ a, u a • Q a) * (∑ a, v a • Q a) = ∑ a, (u a * v a) • Q a := by
-  simp only [Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  simp only [hQmul, smul_ite, smul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-    ↓reduceIte]
-  apply Finset.sum_congr rfl
-  intro a ha
-  rw [mul_comm]
+  simp only [Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hQmul,
+    smul_ite, smul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, mul_comm]
 
 variable [DecidableEq m]
 
@@ -183,19 +118,11 @@ theorem weighted_sum_mem_unitaryGroup
     (u : ι → ℂ)
     (hu : ∀ a, ‖u a‖ = 1) :
     (∑ a, u a • Q a) ∈ Matrix.unitaryGroup m ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff']
-  change (∑ a, u a • Q a)ᴴ * (∑ a, u a • Q a) = 1
-  rw [Matrix.conjTranspose_sum]
-  simp_rw [Matrix.conjTranspose_smul, hQstar]
+  rw [mem_unitaryGroup_iff', star_eq_conjTranspose, conjTranspose_sum, ← hQsum]
+  simp_rw [conjTranspose_smul, hQstar]
   rw [weighted_sum_mul_weighted_sum Q hQmul]
-  convert hQsum using 1
-  apply Finset.sum_congr rfl
-  intro a ha
-  have hua : star (u a) * u a = 1 := by
-    change (starRingEnd ℂ) (u a) * u a = 1
-    rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hu]
-    norm_num
-  rw [hua, one_smul]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [Complex.star_def, Complex.conj_mul', hu, Complex.ofReal_one, one_pow, one_smul]
 
 /-- If `H` is a Hermitian involution of trace zero, then `i • H` has determinant one.
 
@@ -240,33 +167,14 @@ private theorem skew_congruence_phase (r : ℝ) :
           (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
             Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
       Complex.exp (-(r : ℂ) * Complex.I) := by
-  have hquarter :
-      Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) = -Complex.I := by
-    rw [← Complex.exp_add]
-    convert (Complex.exp_neg ((Real.pi : ℂ) / 2 * Complex.I)).trans
-      (congrArg Inv.inv Complex.exp_pi_div_two_mul_I) using 1 <;> ring_nf
-    simp
-  have hhalf :
-      Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-          Complex.exp (-((r : ℂ) / 2) * Complex.I) =
-        Complex.exp (-(r : ℂ) * Complex.I) := by
-    rw [← Complex.exp_add]
-    congr 1
-    ring
-  rw [show Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-        (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
-      (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-        Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I)) *
-      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-        Complex.exp (-((r : ℂ) / 2) * Complex.I)) * Complex.I by ring]
-  rw [hquarter, hhalf]
-  calc
-    (-Complex.I * Complex.exp (-(r : ℂ) * Complex.I)) * Complex.I =
-        -(Complex.I * Complex.I) * Complex.exp (-(r : ℂ) * Complex.I) := by ring
-    _ = Complex.exp (-(r : ℂ) * Complex.I) := by rw [Complex.I_mul_I]; ring
+  suffices h : ∀ c, Complex.exp ((Real.pi : ℂ) / 2 * Complex.I) = c →
+      Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) * (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
+        (c * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
+          Complex.exp (-((r : ℂ) / 2) * Complex.I)))) = Complex.exp (-(r : ℂ) * Complex.I) from
+    h _ Complex.exp_pi_div_two_mul_I
+  rintro _ rfl
+  simp only [← Complex.exp_add]
+  ring_nf
 
 /-- The same phase identity with `-i` in place of `i`. -/
 private theorem skew_congruence_phase_neg (r : ℝ) :
@@ -275,14 +183,8 @@ private theorem skew_congruence_phase_neg (r : ℝ) :
           (-Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
             Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
       -Complex.exp (-(r : ℂ) * Complex.I) := by
-  rw [show Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-        (-Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          Complex.exp (-((r : ℂ) / 2) * Complex.I)))) =
-    -(Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-      (Complex.exp (-((r : ℂ) / 2) * Complex.I) *
-        (Complex.I * (Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) *
-          Complex.exp (-((r : ℂ) / 2) * Complex.I))))) by ring, skew_congruence_phase]
+  rw [← skew_congruence_phase]
+  ring
 
 /-- Assemble the skew-symmetric branch of the unitary congruence normal form from the paired
 spectral projectors in CPSV17, Lemma `lemma:conjclass-normalform-continuous`
@@ -324,125 +226,54 @@ theorem exists_skew_unitary_congruence_of_paired_projectors
   let l : Sum κ κ → ℂ := Sum.elim (fun _ ↦ Complex.I) (fun _ ↦ -Complex.I)
   let S : Matrix m m ℂ := ∑ a, s a • Q a
   let Λ : Matrix m m ℂ := ∑ a, l a • Q a
-  have hPmap (k : κ) : (P k).map (starRingEnd ℂ) = (P k).transpose := by
-    calc
-      (P k).map (starRingEnd ℂ) = (P k)ᴴ.transpose :=
-        (Matrix.conjTranspose_transpose (P k)).symm
-      _ = (P k).transpose := congrArg Matrix.transpose (hPstar k)
   have hQstar : ∀ a, (Q a)ᴴ = Q a := by
-    intro a
-    cases a with
-    | inl k => exact hPstar k
-    | inr k =>
-        ext i j
-        have h := congrArg (fun M : Matrix m m ℂ ↦ M j i) (hPstar k)
-        simpa [Q, Matrix.conjTranspose_apply, Matrix.transpose_apply] using h
+    rintro (k | k)
+    · exact hPstar k
+    · exact (conjTranspose_transpose_eq_transpose_conjTranspose _).trans
+        (congrArg transpose (hPstar k))
   have hs_formula :
       S = Complex.exp (-((Real.pi : ℂ) / 4) * Complex.I) •
           ∑ k, Complex.exp (-((E k : ℂ) / 2) * Complex.I) •
             (P k + (P k).transpose) := by
-    dsimp only [S]
-    rw [Fintype.sum_sum_type]
-    simp only [s, Q, Sum.elim_inl, Sum.elim_inr, id_eq]
-    rw [Finset.smul_sum]
-    simp_rw [smul_add, smul_smul]
-    rw [Finset.sum_add_distrib]
+    simp only [S, Fintype.sum_sum_type, s, Q, Sum.elim_inl, Sum.elim_inr, id_eq, Finset.smul_sum,
+      smul_add, smul_smul, Finset.sum_add_distrib]
   have hl_formula : Λ = Complex.I • ∑ k, (P k - (P k).transpose) := by
-    dsimp only [Λ]
-    rw [Fintype.sum_sum_type]
-    simp only [l, Q, Sum.elim_inl, Sum.elim_inr]
-    rw [Finset.smul_sum]
-    simp_rw [smul_sub]
-    rw [Finset.sum_sub_distrib]
-    simp only [neg_smul]
-    rw [sub_eq_add_neg]
-    congr 1
-    exact Finset.sum_neg_distrib (fun x : κ ↦ Complex.I • (P x).transpose)
+    simp only [Λ, Fintype.sum_sum_type, l, Q, Sum.elim_inl, Sum.elim_inr, Finset.smul_sum, smul_sub,
+      Finset.sum_sub_distrib, neg_smul, Finset.sum_neg_distrib, ← sub_eq_add_neg]
   have hS_transpose : S.transpose = S := by
     rw [hs_formula]
-    simp only [Matrix.transpose_smul, Matrix.transpose_sum, Matrix.transpose_add,
-      Matrix.transpose_transpose]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [add_comm]
+    simp only [transpose_smul, transpose_sum, transpose_add, transpose_transpose, add_comm]
   have hs_norm (a : Sum κ κ) : ‖s a‖ = 1 := by
     simp only [s, norm_mul]
     rw [Complex.norm_exp, Complex.norm_exp]
     simp
-  have hS_unitary : S ∈ Matrix.unitaryGroup m ℂ := by
-    exact weighted_sum_mem_unitaryGroup Q hQstar hPmul hPsum s hs_norm
-  have hPtransposeMap (k : κ) : (P k).transpose.map (starRingEnd ℂ) = P k := by
-    rw [Matrix.transpose_map, hPmap, Matrix.transpose_transpose]
-  have hmap_sub (k : κ) :
-      (P k - (P k).transpose).map (starRingEnd ℂ) = (P k).transpose - P k := by
-    rw [Matrix.map_sub (starRingEnd ℂ) (starRingEnd ℂ).map_sub, hPmap, hPtransposeMap]
-  have hmap_sum_finset (t : Finset κ) :
-      (∑ k ∈ t, (P k - (P k).transpose)).map (starRingEnd ℂ) =
-        ∑ k ∈ t, (P k - (P k).transpose).map (starRingEnd ℂ) := by
-    induction t using Finset.induction_on with
-    | empty => simp
-    | @insert a t ha ih =>
-        rw [Finset.sum_insert ha, Finset.sum_insert ha,
-          Matrix.map_add (starRingEnd ℂ) (starRingEnd ℂ).map_add, ih]
-  have hmap_sum :
-      (∑ k, (P k - (P k).transpose)).map (starRingEnd ℂ) =
-        ∑ k, (P k - (P k).transpose).map (starRingEnd ℂ) := by
-    simpa using hmap_sum_finset Finset.univ
-  have hsum_map :
-      (∑ k, (P k - (P k).transpose)).map (starRingEnd ℂ) =
-        -(∑ k, (P k - (P k).transpose)) := by
-    rw [hmap_sum]
-    simp_rw [hmap_sub]
-    rw [← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro k hk
-    module
-  have hΛ_real : Λ.map (starRingEnd ℂ) = Λ := by
-    rw [hl_formula, Matrix.map_smul' (starRingEnd ℂ) Complex.I _
-      (starRingEnd ℂ).map_mul, hsum_map, Complex.conj_I]
-    module
+  have hS_unitary : S ∈ Matrix.unitaryGroup m ℂ :=
+    weighted_sum_mem_unitaryGroup Q hQstar hPmul hPsum s hs_norm
   have hΛ_transpose : Λ.transpose = -Λ := by
-    rw [hl_formula]
-    simp only [Matrix.transpose_smul, Matrix.transpose_sum, Matrix.transpose_sub,
-      Matrix.transpose_transpose]
-    have hneg : (∑ k, ((P k).transpose - P k)) =
-        -(∑ k, (P k - (P k).transpose)) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro k hk
-      module
-    rw [hneg]
-    module
-  have hl_norm (a : Sum κ κ) : ‖l a‖ = 1 := by
+    simp only [hl_formula, transpose_smul, transpose_sum, transpose_sub, transpose_transpose,
+      ← smul_neg, ← Finset.sum_neg_distrib, neg_sub]
+  have hΛ_star : Λᴴ = -Λ := by
+    simp only [Λ, conjTranspose_sum, conjTranspose_smul, hQstar, ← Finset.sum_neg_distrib,
+      ← neg_smul]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
     cases a <;> simp [l]
-  have hΛ_unitary : Λ ∈ Matrix.unitaryGroup m ℂ := by
-    exact weighted_sum_mem_unitaryGroup Q hQstar hPmul hPsum l hl_norm
+  have hΛ_real : Λ.map (starRingEnd ℂ) = Λ := by
+    change Λ.map star = Λ
+    rw [← conjTranspose_transpose, hΛ_star, transpose_neg, hΛ_transpose, neg_neg]
+  have hΛ_unitary : Λ ∈ Matrix.unitaryGroup m ℂ :=
+    weighted_sum_mem_unitaryGroup Q hQstar hPmul hPsum l fun a ↦ by cases a <;> simp [l]
   have hΛ_det : Λ.det = 1 := by
+    have hH : Λ = Complex.I • (-Complex.I • Λ) := by simp [smul_smul]
     have hΛΛ : Λ * Λ = -1 := by
-      dsimp only [Λ]
-      rw [weighted_sum_mul_weighted_sum Q hPmul, ← neg_one_smul ℂ (1 : Matrix m m ℂ),
-        ← hPsum, Finset.smul_sum]
-      apply Finset.sum_congr rfl
-      intro a ha
-      cases a <;> simp [l, Q]
-    let H : Matrix m m ℂ := ∑ k, (P k - (P k).transpose)
-    have hH : H.IsHermitian := by
-      change (∑ k, (P k - (P k).transpose))ᴴ = _
-      rw [Matrix.conjTranspose_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [Matrix.conjTranspose_sub, hPstar]
-      exact congrArg (P k - ·) (hQstar (Sum.inr k))
-    have hHH : H * H = 1 := by
-      have h := hΛΛ
-      rw [hl_formula, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Complex.I_mul_I,
-        neg_one_smul, neg_inj] at h
-      exact h
-    have htr : H.trace = 0 := by
-      simp [H, Matrix.trace_sum, Matrix.trace_sub, Matrix.trace_transpose]
-    rw [hl_formula]
-    exact hH.det_I_smul_eq_one hHH htr
+      rw [← mem_unitaryGroup_iff'.1 hΛ_unitary, star_eq_conjTranspose, hΛ_star, Matrix.neg_mul,
+        neg_neg]
+    have htr : Λ.trace = 0 := self_eq_neg.1 (by rw [← trace_neg, ← hΛ_transpose, trace_transpose])
+    rw [hH]
+    refine IsHermitian.det_I_smul_eq_one ?_ ?_ (by rw [trace_smul, htr, smul_zero])
+    · rw [IsHermitian, conjTranspose_smul, hΛ_star]
+      simp
+    · rw [smul_mul_smul_comm, hΛΛ]
+      simp
   have hfactor :
       (∑ k, Complex.exp (-(E k : ℂ) * Complex.I) • (P k - (P k).transpose)) =
         S.transpose * Λ * S := by
@@ -536,29 +367,15 @@ theorem neg_mem_spectrum_of_transpose_eq_neg {x : Matrix m m ℂ} (hskew : xᵀ 
 /-- For a normal matrix with `xᵀ = -x`, transposition sends the spectral projector at `μ` to
 the spectral projector at `-μ`.
 
-The projector is a polynomial `q(x)` interpolating the indicator of `μ` on the finite
-spectrum, so its transpose is `q(xᵀ) = q(-x)`, which interpolates the indicator of `-μ`. This is
-the pairing `P_E ↔ P_Eᵀ` in the skew branch of CPSV17, Lemma
+The transpose is the functional calculus of the indicator of `μ` at `xᵀ = -x`, which is the
+indicator of `-μ` at `x`. This is the pairing `P_E ↔ P_Eᵀ` in the skew branch of CPSV17, Lemma
 `lemma:conjclass-normalform-continuous` (arXiv:1703.09188, lines 1066--1070). -/
 lemma transpose_spectralProjector_of_transpose_eq_neg (x : Matrix m m ℂ) [IsStarNormal x]
     (hskew : xᵀ = -x) (μ : ℂ) :
     (spectralProjector x μ)ᵀ = spectralProjector x (-μ) := by
-  have hspec := Matrix.finite_spectrum x
-  let f : ℂ → ℂ := fun z ↦ if z = μ then 1 else 0
-  let q : ℂ[X] := Lagrange.interpolate hspec.toFinset id f
-  have hq : spectralProjector x μ = Polynomial.aeval x q := by
-    rw [← cfc_polynomial q x]
-    refine cfc_congr fun z hz ↦ ?_
-    exact (Lagrange.eval_interpolate_at_node f (Set.injOn_id _)
-      (hspec.mem_toFinset.mpr hz)).symm
-  rw [hq, transpose_aeval, hskew, ← cfc_polynomial q (-x),
-    ← cfc_comp_neg (fun z ↦ q.eval z) x q.continuous.continuousOn]
-  refine cfc_congr fun z hz ↦ ?_
-  have h := Lagrange.eval_interpolate_at_node f (Set.injOn_id _)
-    (hspec.mem_toFinset.mpr (neg_mem_spectrum_of_transpose_eq_neg hskew hz))
-  simp only [id] at h
-  rw [h]
-  simp only [f, neg_eq_iff_eq_neg]
+  rw [spectralProjector, transpose_cfc, hskew,
+    ← cfc_comp_neg _ x (((finite_spectrum x).image _).continuousOn _)]
+  simp only [spectralProjector, neg_eq_iff_eq_neg]
 
 end Matrix
 
@@ -571,26 +388,8 @@ theorem Complex.arg_nonpos_iff_not_arg_neg_nonpos {z : ℂ} (hz : z ≠ 0) :
   have key (w : ℂ) : Complex.arg w ≤ 0 ↔ w.im < 0 ∨ (0 ≤ w.re ∧ w.im = 0) := by
     rw [le_iff_lt_or_eq, Complex.arg_neg_iff, Complex.arg_eq_zero_iff]
   rw [key, key, Complex.neg_re, Complex.neg_im]
-  have hz' : z.re ≠ 0 ∨ z.im ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hz (Complex.ext h.1 h.2)
-  rcases lt_trichotomy z.im 0 with h | h | h
-  · constructor
-    · rintro - (h' | h') <;> [linarith; linarith [h'.2]]
-    · intro; exact Or.inl h
-  · rcases hz' with hre | hre
-    · rcases lt_or_gt_of_ne hre with hre | hre
-      · constructor
-        · rintro (h' | h') <;> [linarith; linarith [h'.1]]
-        · intro h'; exact absurd (Or.inr ⟨by linarith, by linarith⟩) h'
-      · constructor
-        · rintro - (h' | h') <;> [linarith; linarith [h'.1]]
-        · intro; exact Or.inr ⟨hre.le, h⟩
-    · exact absurd h hre
-  · constructor
-    · rintro (h' | h') <;> [linarith; linarith [h'.2]]
-    · intro h'; exact absurd (Or.inl (by linarith)) h'
+  have hz' : ¬ (z.re = 0 ∧ z.im = 0) := fun h ↦ hz (Complex.ext h.1 h.2)
+  grind
 
 namespace Matrix
 

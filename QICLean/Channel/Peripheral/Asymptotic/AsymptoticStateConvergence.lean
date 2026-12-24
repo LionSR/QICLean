@@ -6,11 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
 public import QICLean.Channel.Positive.TraceNormContractionCoefficient
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-public import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Trace-norm convergence towards asymptotic states
@@ -49,19 +51,9 @@ lemma frobenius_norm_pureStateProj_sub_eq_sqrt_two
   let Q := pureStateProj φ
   have hPH : P.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian
   have hQH : Q.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
-  have hPP : P * P = P := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
-      vecMulVec ψ (fun p => star (ψ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hψ, one_smul]
-  have hQQ : Q * Q = Q := by
-    change vecMulVec φ (fun p => star (φ p)) * vecMulVec φ (fun p => star (φ p)) =
-      vecMulVec φ (fun p => star (φ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hφ, one_smul]
-  have hPQ : P * Q = 0 := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec φ (fun p => star (φ p)) = 0
-    rw [Matrix.vecMulVec_mul_vecMulVec, horth, zero_smul]
-    ext
-    simp [Matrix.vecMulVec_apply]
+  have hPP : P * P = P := hψ.pureStateProj_mul_self
+  have hQQ : Q * Q = Q := hφ.pureStateProj_mul_self
+  have hPQ : P * Q = 0 := horth.pureStateProj_mul
   have hQP : Q * P = 0 := by
     have hs := congrArg star hPQ
     simpa [star_mul, Matrix.star_eq_conjTranspose, hPH.eq, hQH.eq] using hs
@@ -70,14 +62,8 @@ lemma frobenius_norm_pureStateProj_sub_eq_sqrt_two
     rw [(hPH.sub hQH).eq]
     simp only [sub_mul, mul_sub, hPP, hQQ, hPQ, hQP, sub_zero, zero_sub,
       sub_neg_eq_add]
-    have hPtr : P.trace = 1 := by
-      change (pureStateProj ψ).trace = 1
-      rw [trace_pureStateProj, dotProduct_comm]
-      exact hψ
-    have hQtr : Q.trace = 1 := by
-      change (pureStateProj φ).trace = 1
-      rw [trace_pureStateProj, dotProduct_comm]
-      exact hφ
+    have hPtr : P.trace = 1 := (pureStateProj_mem_densityMatrices hψ).2
+    have hQtr : Q.trace = 1 := (pureStateProj_mem_densityMatrices hφ).2
     rw [trace_add, hPtr, hQtr]
     norm_num
   change ‖P - Q‖ = Real.sqrt 2

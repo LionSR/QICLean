@@ -6,10 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Norm.BipartiteDecomposition
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Sites.Support
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # One-sided and product decompositions of supported operators across a cut
@@ -155,11 +154,6 @@ theorem eq_glueConfig_iff (x : (v : {v // v ∈ B}) → Fin (n v)) (a : ManyBody
   · rintro ⟨rfl, rfl⟩
     funext v
     by_cases h : v.val ∈ D <;> simp [ManyBody.glueConfig, ManyBody.innerPart, ManyBody.outerPart, h]
-
-omit [Fintype V] in
-@[simp] theorem innerPart_glueConfig (a : ManyBody.InnerConfig n B D)
-    (q : ManyBody.OuterConfig n B D) : ManyBody.innerPart (ManyBody.glueConfig a q) = a :=
-  (((ManyBody.eq_glueConfig_iff _ a q).mp rfl).1).symm
 
 omit [Fintype V] in
 @[simp] theorem outerPart_glueConfig (a : ManyBody.InnerConfig n B D)

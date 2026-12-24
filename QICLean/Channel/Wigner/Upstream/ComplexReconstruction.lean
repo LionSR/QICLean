@@ -5,7 +5,8 @@ Authors: Zayn Blore
 -/
 module
 
-public import QICLean.Channel.Wigner.Upstream.CocycleConsistency
+public import QICLean.Channel.Wigner.Upstream.PhaseNormalization
+import QICLean.Channel.Wigner.Upstream.CocycleConsistency
 
 /-!
 # Projective Wigner rigidity: complex probes and reconstruction

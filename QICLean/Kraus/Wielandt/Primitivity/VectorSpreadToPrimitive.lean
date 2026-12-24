@@ -5,24 +5,31 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Irreducible.Ergodicity
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.Semigroup.CPClosure
 public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Basic.Complex.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.MetricSpace.ProperSpace
 public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Transfer
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Vector spreading, primitivity, and eventually full word span for Kraus dynamics
@@ -293,14 +300,14 @@ We show that the trace-pairing form, when evaluated at the fixed-point projectio
 
 /-- The bilinear form from the trace-pairing identity, evaluated at a linear map `F`.
 This extracts the complex number `∑_{i,k} (B† · F(e_{ik}) · B)_{ik}`. -/
-private noncomputable def tracePairBilin [NeZero D]
+private noncomputable def tracePairBilin
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (B : Matrix (Fin D) (Fin D) ℂ) : ℂ :=
   ∑ i : Fin D, ∑ k : Fin D,
     (Bᴴ * F (Matrix.single i k 1) * B) i k
 
 /-- Linearity of `tracePairBilin` in the operator argument: `Q_{F+G}(B) = Q_F(B) + Q_G(B)`. -/
-private theorem tracePairBilin_add [NeZero D]
+private theorem tracePairBilin_add
     (F G : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (B : Matrix (Fin D) (Fin D) ℂ) :
     tracePairBilin (F + G) B = tracePairBilin F B + tracePairBilin G B := by
@@ -309,7 +316,7 @@ private theorem tracePairBilin_add [NeZero D]
 
 /-- The bilinear form evaluated at the fixed-point projection `P_ρ(X) = (tr X / tr ρ) • ρ`
 equals `tr(B† ρ B) / tr(ρ)`. -/
-private theorem tracePairBilin_fixedPointProj [NeZero D]
+private theorem tracePairBilin_fixedPointProj
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ ≠ 0)
     (B : Matrix (Fin D) (Fin D) ℂ) :
     tracePairBilin (fixedPointProj (D := D) ρ htr) B =
@@ -368,7 +375,7 @@ private theorem wordSpan_eq_top_of_tracePairBilin_re_pos
   linarith [hident, hdef]
 
 /-- Entry bound for the `l∞`-operator norm: `‖M i j‖ ≤ ‖M‖`. -/
-private theorem linftyOp_norm_entry_le [NeZero D]
+private theorem linftyOp_norm_entry_le
     (M : Matrix (Fin D) (Fin D) ℂ) (i j : Fin D) :
     ‖M i j‖ ≤ ‖M‖ := by
   have h : ‖M i j‖₊ ≤ ‖M‖₊ := by
@@ -383,7 +390,7 @@ private theorem linftyOp_norm_entry_le [NeZero D]
   exact_mod_cast h
 
 /-- The `l∞`-operator norm of a standard basis matrix is `≤ 1`. -/
-private theorem linftyOp_norm_single_le [NeZero D]
+private theorem linftyOp_norm_single_le
     (i k : Fin D) :
     ‖Matrix.single i k (1 : ℂ)‖ ≤ 1 := by
   rw [Matrix.linfty_opNorm_def]
@@ -406,7 +413,7 @@ private theorem linftyOp_norm_single_le [NeZero D]
 
 /-- Operator-norm bound on the trace-pairing bilinear form:
 `‖Q_F(B)‖ ≤ D² · ‖Bᴴ‖ · ‖Φ(F)‖ · ‖B‖`. -/
-private theorem norm_tracePairBilin_le [NeZero D]
+private theorem norm_tracePairBilin_le
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (B : Matrix (Fin D) (Fin D) ℂ) :
     ‖tracePairBilin F B‖ ≤
@@ -458,7 +465,7 @@ private theorem norm_tracePairBilin_le [NeZero D]
 
 /-- Quadratic homogeneity of the trace form:
 `tr((c • B)† ρ (c • B)) = |c|² · tr(B† ρ B)`. -/
-private theorem trace_conjTranspose_smul_mul [NeZero D]
+private theorem trace_conjTranspose_smul_mul
     (ρ : Matrix (Fin D) (Fin D) ℂ)
     (c : ℂ) (B : Matrix (Fin D) (Fin D) ℂ) :
     Matrix.trace ((c • B)ᴴ * ρ * (c • B)) =
@@ -541,7 +548,7 @@ end UniformPositivity
 section FinalConstruction
 
 /-- The `l∞`-operator norm of `Bᴴ` is at most `D · ‖B‖`. -/
-private theorem norm_conjTranspose_le_card_mul [NeZero D]
+private theorem norm_conjTranspose_le_card_mul
     (B : Matrix (Fin D) (Fin D) ℂ) :
     ‖Bᴴ‖ ≤ ↑(Fintype.card (Fin D)) * ‖B‖ := by
   have h : ‖Bᴴ‖₊ ≤ Fintype.card (Fin D) • ‖B‖₊ := by
@@ -558,7 +565,7 @@ private theorem norm_conjTranspose_le_card_mul [NeZero D]
   exact h2
 
 /-- Combined error bound: `‖Q_F(B)‖ ≤ D³ · ‖Φ(F)‖ · ‖B‖²`. -/
-private theorem norm_tracePairBilin_le_sq [NeZero D]
+private theorem norm_tracePairBilin_le_sq
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (B : Matrix (Fin D) (Fin D) ℂ) :
     ‖tracePairBilin F B‖ ≤

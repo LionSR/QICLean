@@ -13,10 +13,11 @@ public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Algebra.Word.CoreWordCoefficients
 public import Mathlib.Algebra.Polynomial.Eval.Coeff
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import QICLean.Algebra.Word.TwoMarkerMiddleWords
+import QICLean.Algebra.Word.CoreWordCoefficients
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Algebraic bounds for operator Schmidt rank
@@ -550,37 +551,6 @@ private theorem rank_twoMarkerCoefficient_reindex_left
   rw [ht, hD, hV]
   exact rank_twoMarkerCoefficient_left_boundary A B₀ B₁ (U.reindex e e) hU hi
 
-/-- Reversing the two tensor factors preserves operator Schmidt rank. The
-proof exchanges factors in an actual minimal product decomposition. -/
-private theorem rank_flip_le
-    {l n : Type*} [Fintype l] [Fintype n]
-    (W : Matrix (l × n) (l × n) ℂ) :
-    operatorSchmidtRank
-        (W.reindex (Equiv.prodComm l n) (Equiv.prodComm l n)) ≤
-      operatorSchmidtRank W := by
-  classical
-  obtain ⟨A, B, hW⟩ := hasOperatorSchmidtDecomposition_operatorSchmidtRank W
-  apply operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-  refine ⟨B, A, ?_⟩
-  ext ⟨x, y⟩ ⟨x', y'⟩
-  simp [hW, Matrix.reindex_apply, Matrix.sum_apply, mul_comm]
-
-private theorem rank_flip_eq
-    {l n : Type*} [Fintype l] [Fintype n]
-    (W : Matrix (l × n) (l × n) ℂ) :
-    operatorSchmidtRank
-        (W.reindex (Equiv.prodComm l n) (Equiv.prodComm l n)) =
-      operatorSchmidtRank W := by
-  apply Nat.le_antisymm (rank_flip_le W)
-  have h := rank_flip_le
-    (W.reindex (Equiv.prodComm l n) (Equiv.prodComm l n))
-  have hinv :
-      (W.reindex (Equiv.prodComm l n) (Equiv.prodComm l n)).reindex
-        (Equiv.prodComm n l) (Equiv.prodComm n l) = W := by
-    ext ⟨x, y⟩ ⟨x', y'⟩
-    rfl
-  simpa only [hinv] using h
-
 open Classical in
 /-- Adding an identity spectator to the right does not increase the left
 boundary rank. No spectator dimension is cancelled. -/
@@ -717,7 +687,7 @@ theorem operatorSchmidtRank_middle_coeff_coeff_pow_le
     rw [hs, hDR, hUR]
   have hR : operatorSchmidtRank K ≤
       (k + j + 1).choose (2 * j + 1) * rV ^ j := by
-    rw [← rank_flip_eq K]
+    rw [← operatorSchmidtRank_reindex_prodComm K]
     change operatorSchmidtRank (K.reindex b b) ≤ _
     rw [hKR]
     exact rank_twoMarkerCoefficient_left_boundary AR BR U (V'.reindex b b)

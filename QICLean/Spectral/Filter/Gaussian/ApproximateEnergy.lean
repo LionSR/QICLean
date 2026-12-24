@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Gaussian filtering with an approximate ground energy

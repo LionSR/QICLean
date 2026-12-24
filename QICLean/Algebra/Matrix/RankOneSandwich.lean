@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Algebra.Star.Pi
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Star.Pi
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rank-one matrix sandwiches
@@ -147,7 +147,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- A normalized row functional followed by a reset to a basis vector is a
 partial isometry.
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem vecMulVec_single_mul_conjTranspose_mul (z : n) (w : n → ℂ)
     (hw : star w ⬝ᵥ w = 1) :
     vecMulVec (Pi.single z 1) w * (vecMulVec (Pi.single z 1) w)ᴴ *

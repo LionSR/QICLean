@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 public import QICLean.ManyBody.Subspace.Trimming
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
-public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Interleaved operator-family application and collective trimming
@@ -35,8 +36,8 @@ target `Ttilde`; (4) exit tolerance \(1 / 400\) so that transfer to `Graw` via L
 yields \(3 / 200 = 0.015\); (5) the corrected complex sphere-net exponent \(2 \dim \tilde T\)
 in random sampling (`docs/paper-gaps/alvv16_random_sampling_net_count.tex`); and
 (6) integer rounded round counts \(k = \lceil \log_B s \rceil\) or
-\(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming constant
-\(2 \xi \sqrt{m b}\) from `docs/paper-gaps/alvv16_trimming_constant.tex` is also retained.
+\(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming term
+is \(2 \xi \sqrt{m b}\).
 
 ## Main definitions
 

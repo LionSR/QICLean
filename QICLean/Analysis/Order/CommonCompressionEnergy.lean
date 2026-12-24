@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Energy estimates on a common low-energy compression

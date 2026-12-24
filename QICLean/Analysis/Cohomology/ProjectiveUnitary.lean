@@ -15,8 +15,8 @@ public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Cohomology.CircleCohomology
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 
 /-!
 # Direct sums with a common projective factor system
@@ -190,13 +190,13 @@ open scoped Matrix Matrix.Norms.L2Operator ScalarCohomology
 
 namespace ProjectiveRepresentation
 
-variable {G : Type} [Group G] {D : ℕ} [NeZero D]
+variable {G : Type} [Group G] {D : ℕ}
 
 variable {ω : ScalarCocycle G}
 
 /-- The factor of a unitary projective representation has unit modulus.
 Source: arXiv:1010.3732, Section II.F.2, lines 886--921. -/
-theorem norm_factor_eq_one_of_unitary
+theorem norm_factor_eq_one_of_unitary [NeZero D]
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
     (g h : G) : ‖(ω (g, h) : ℂ)‖ = 1 := by
@@ -208,7 +208,7 @@ theorem norm_factor_eq_one_of_unitary
 /-- The circle-phase inclusion preserves the actual factor system of a
 unitary projective representation.
 Source: arXiv:1010.3732, Section II.F.2, lines 886--921. -/
-theorem circlePhaseInclusion_eq_of_unitary
+theorem circlePhaseInclusion_eq_of_unitary [NeZero D]
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ) :
     ω.circlePhaseInclusion = ω := by
@@ -366,7 +366,7 @@ invariant single-bond subspace retains its factor system and unitarity.
 The isometric inclusion is supplied here, not derived from a physical
 path. Source: arXiv:1010.3732, Appendix C, lines 2712–2717. -/
 theorem ProjectiveRepresentation.exists_unitary_compression
-    {G : Type} [Group G] {D r : ℕ} [NeZero r] {ω : ScalarCocycle G}
+    {G : Type} [Group G] {D r : ℕ} {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (J : Matrix (Fin D) (Fin r) ℂ) (hJ : J.IsIsometry)
     (hUnitary : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
@@ -404,7 +404,7 @@ section ContinuousInvariantCompression
 preserves the factor system exactly. Source context: arXiv:1010.3732,
 Appendix C, lines 2653–2717. -/
 theorem ProjectiveRepresentation.exists_local_continuous_unitary_compression
-    {T : Type*} {G : Type} [TopologicalSpace T] [Group G] {D r : ℕ} [NeZero r]
+    {T : Type*} {G : Type} [TopologicalSpace T] [Group G] {D r : ℕ}
     (ω : T → ScalarCocycle G) (ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t))
     (hρ : ∀ g, Continuous fun t => ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ))
     (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)

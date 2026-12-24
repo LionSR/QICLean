@@ -6,11 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Channel.Schwarz.Basic
-public import Mathlib.Analysis.Normed.Operator.CompleteCodomain
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.KrausMap
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Radius.PowerDecay
+import Mathlib.Analysis.Normed.Operator.CompleteCodomain
 
 /-!
 # Primitive fixed points of finite Kraus families
@@ -63,7 +63,7 @@ of the rank-one fixed-point projection has spectral radius strictly smaller than
 The field names, order, and displayed normalization equality are part of this structure's
 public interface. In particular, the normalization is displayed as
 $\sum_i K_i^\dagger K_i = I$ rather than through an equivalent predicate. -/
-structure HasComplementaryFixedPointGap {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+structure HasComplementaryFixedPointGap {ι : Type*} [Fintype ι] {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) : Prop where
   /-- Trace-preserving Kraus normalization: $\sum_i K_i^\dagger K_i = I$. -/
@@ -86,11 +86,11 @@ structure HasComplementaryFixedPointGap {ι : Type*} [Fintype ι] {D : ℕ} [NeZ
 
 /-- A finite Kraus family has a primitive fixed point if some matrix witnesses a
 complementary fixed-point gap. -/
-def HasPrimitiveFixedPoint {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+def HasPrimitiveFixedPoint {ι : Type*} [Fintype ι] {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) : Prop :=
   ∃ ρ, HasComplementaryFixedPointGap K ρ
 
-variable {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+variable {ι : Type*} [Fintype ι] {D : ℕ}
 variable {K : ι → Matrix (Fin D) (Fin D) ℂ}
 variable {ρ : Matrix (Fin D) (Fin D) ℂ}
 
@@ -189,7 +189,7 @@ then every one-modulus eigenvalue of $E_K$ is equal to one.
   peripheral-spectrum primitivity of `Kraus.mapLM K`.
 -/
 
-variable {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+variable {ι : Type*} [Fintype ι] {D : ℕ}
 variable {K : ι → Matrix (Fin D) (Fin D) ℂ}
 variable {ρ : Matrix (Fin D) (Fin D) ℂ}
 

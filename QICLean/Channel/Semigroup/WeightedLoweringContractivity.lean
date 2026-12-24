@@ -5,18 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Module.Submodule.Ker
+public import Mathlib.LinearAlgebra.Span.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.LinearAlgebra.Pi
 
 /-!
 # Algebraic obstruction for weighted lowering operators
 
-This file formalizes the new finite-dimensional algebraic step in the solution of
-`Notes/OpenProblemsQC/problems/q1_weighted_lowering_arbitrary_drive.tex`.  It does **not**
-formalize relaxed-control compactness, trace-norm differentiation, or the full analytic
-Hamiltonian-independent contractivity statement.
+This file proves the finite-dimensional algebraic step in the contractivity of a weighted lowering
+operator under an arbitrary Hamiltonian drive.  It does **not** formalize relaxed-control
+compactness, trace-norm differentiation, or the full analytic Hamiltonian-independent
+contractivity statement.
 
 The abstract part proves that a nilpotent endomorphism whose kernel is one-dimensional forces
 all nonzero invariant subspaces to contain the same kernel line.  Consequently, it admits no
@@ -219,13 +223,6 @@ theorem not_disjoint_invariant {n : ℕ} (w : Fin n → ℂ) (hw : ∀ i : Fin n
   not_disjoint_invariant_of_pow_eq_zero_of_ker_eq_span (operator w) (ground n)
     (ground_ne_zero n) hW₁ hW₂ hW₁0 hW₂0 (operator_pow_dimension_eq_zero w)
     (ker_operator w hw)
-
-/-- Two subspaces of the coordinate space are orthogonal for the standard Hermitian inner
-product when every vector in the first is orthogonal to every vector in the second.  This
-coordinate definition avoids imposing an unrelated norm topology on the algebraic function
-space used above. -/
-def AreOrthogonal {n : ℕ} (W₁ W₂ : Submodule ℂ (Fin (n + 1) → ℂ)) : Prop :=
-  ∀ x ∈ W₁, ∀ y ∈ W₂, ∑ i, star (x i) * y i = 0
 
 end WeightedLowering
 

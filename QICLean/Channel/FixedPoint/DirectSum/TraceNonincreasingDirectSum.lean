@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Trace-nonincreasing maps on finite sums of matrix algebras
@@ -355,49 +358,12 @@ theorem isTracePreservingBetweenDirectSums_of_posSemidef
   classical
   let τin : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
   let τout : (∀ l, Matrix (m l) (m l) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
-  have hHermitian (H : ∀ k, Matrix (n k) (n k) ℂ)
-      (hH : ∀ k, (H k).IsHermitian) : τout (T H) = τin H := by
-    let P : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦ (H k)⁺
-    let N : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦ (H k)⁻
-    have hP : ∀ k, (P k).PosSemidef := fun k ↦
-      nonneg_iff_posSemidef.mp (CFC.posPart_nonneg (H k))
-    have hN : ∀ k, (N k).PosSemidef := fun k ↦
-      nonneg_iff_posSemidef.mp (CFC.negPart_nonneg (H k))
-    have hdecomp : P - N = H := by
-      funext k
-      exact CFC.posPart_sub_negPart (H k) (isSelfAdjoint_iff.mpr (hH k))
-    have hPtrace : τout (T P) = τin P := hT P hP
-    have hNtrace : τout (T N) = τin N := hT N hN
-    calc
-      τout (T H) = τout (T (P - N)) := by rw [hdecomp]
-      _ = τout (T P) - τout (T N) := by rw [map_sub, map_sub]
-      _ = τin P - τin N := by rw [hPtrace, hNtrace]
-      _ = τin (P - N) := by rw [map_sub]
-      _ = τin H := by rw [hdecomp]
-  intro X
-  let H₁ : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦ X k + (X k)ᴴ
-  let H₂ : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦
-    Complex.I • (X k - (X k)ᴴ)
-  have hH₁ : ∀ k, (H₁ k).IsHermitian := by
-    intro k
-    ext i j
-    simp [H₁, add_comm]
-  have hH₂ : ∀ k, (H₂ k).IsHermitian := by
-    intro k
-    ext i j
-    simp [H₂, sub_eq_add_neg, add_comm]
-  have hdecomp : X = (2 : ℂ)⁻¹ • (H₁ - Complex.I • H₂) := by
-    funext k i j
-    simp only [H₁, H₂, Pi.smul_apply, Pi.sub_apply, Matrix.add_apply,
-      Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-    ring_nf
-    rw [Complex.I_sq]
-    ring
-  have hH₁trace := hHermitian H₁ hH₁
-  have hH₂trace := hHermitian H₂ hH₂
-  change τout (T X) = τin X
-  rw [hdecomp]
-  simp only [map_smul, map_sub, hH₁trace, hH₂trace]
+  have h : τout ∘ₗ T = τin := LinearMap.pi_ext' fun k =>
+    Matrix.linearMap_ext_of_posSemidef fun A hA => hT (Pi.single k A) fun l => by
+      rcases eq_or_ne l k with rfl | hl
+      · simpa using hA
+      · simpa [Pi.single_eq_of_ne hl] using PosSemidef.zero
+  exact LinearMap.congr_fun h
 
 omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
 /-- If two positive trace-nonincreasing maps have a trace-preserving square

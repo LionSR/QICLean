@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.MixedStrategyMinimax
 public import QICLean.Channel.POVM.TraceMemory
+import QICLean.Analysis.Optimization.MixedStrategyMinimax
+import QICLean.Channel.Positive.MeasurePrepareBinary
 
 /-!
 # Dual certificates for the ordinary POVM trace radius

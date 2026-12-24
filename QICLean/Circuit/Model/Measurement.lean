@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Center
 public import QICLean.Circuit.Model.Protocol
 public import QICLean.Circuit.Model.Unitary
-public import QICLean.Circuit.Model.UnitaryPlacement
+import Mathlib.LinearAlgebra.Center
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Measurement circuits
@@ -502,11 +502,6 @@ theorem UnitaryCircuit.rounds_toCircuit {X : S → Type} [∀ s, Fintype (X s)]
   obtain ⟨L, hL, rfl⟩ := List.mem_map.mp hn
   have := (Layer.nonempty_unique_index_of_forall_isUnitary (c.isUnitary L hL)).some
   exact L.branching_eq_zero
-
-namespace Circuit
-
-
-end Circuit
 
 /-! ### Deterministic conversions -/
 

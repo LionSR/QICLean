@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Entanglement.TwoQubitDistillability
-public import QICLean.Circuit.Model.BipartiteCircuit
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.QubitRecurrence
+public import QICLean.Circuit.Model.Distillation
+import QICLean.Channel.Entanglement.TwoQubitDistillability
+import QICLean.Circuit.Model.BipartiteCircuit
 
 /-!
 # Constructive finite-round bipartite LOCC recurrence purification
@@ -308,21 +310,7 @@ private theorem succMap_iterBinary_succ
         ((iterBinary step n).succMap (bipartiteCopies (2 ^ n) ρ))) := by
   dsimp only [iterBinary]
   rw [succMap_comp, succMap_reindex]
-  have hsub :
-      (bipartiteCopies (2 ^ (n + 1)) ρ).submatrix
-        (Equiv.prodCongr ((castCopiesEquiv (pow_succ' 2 n) A).trans
-            (flattenCopiesEquiv 2 (2 ^ n) A)).symm
-          ((castCopiesEquiv (pow_succ' 2 n) B).trans
-            (flattenCopiesEquiv 2 (2 ^ n) B)).symm)
-        (Equiv.prodCongr ((castCopiesEquiv (pow_succ' 2 n) A).trans
-            (flattenCopiesEquiv 2 (2 ^ n) A)).symm
-          ((castCopiesEquiv (pow_succ' 2 n) B).trans
-            (flattenCopiesEquiv 2 (2 ^ n) B)).symm) =
-      bipartiteCopies 2 (bipartiteCopies (2 ^ n) ρ) := by
-    rw [bipartiteCopies_cast_eq_submatrix (pow_succ' 2 n) ρ, bipartiteCopies_mul_eq_submatrix]
-    ext ⟨xA, xB⟩ ⟨yA, yB⟩
-    simp
-  rw [hsub, succMap_tensorTwo]
+  rw [bipartiteCopies_submatrix_cast_flatten_symm, succMap_tensorTwo]
   rfl
 
 end PostselectedCircuit
@@ -830,19 +818,8 @@ theorem exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable
         (castCopiesEquiv (one_mul N) A) (castCopiesEquiv (one_mul N) B)
         (Equiv.funUnique (Fin 1) (Fin 2)).symm (Equiv.funUnique (Fin 1) (Fin 2)).symm, ?_⟩
       rw [PostselectedCircuit.succMap_reindex]
-      have hsub : (bipartiteCopies (2 ^ 0 * N) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm) = bipartiteCopies N ρ := by
-        change (bipartiteCopies (1 * N) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm) = bipartiteCopies N ρ
-        rw [bipartiteCopies_cast_eq_submatrix (one_mul N) ρ]
-        ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp
-      rw [hsub]
+      rw [show (bipartiteCopies (2 ^ 0 * N) ρ).submatrix _ _ = bipartiteCopies N ρ from
+        bipartiteCopies_submatrix_cast_symm (one_mul N) ρ]
       ext ⟨xA, xB⟩ ⟨yA, yB⟩
       simp [bipartiteCopies_apply]
     | succ k ih =>
@@ -858,13 +835,8 @@ theorem exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable
         (flattenCopiesEquiv 2 (2 ^ k) (Fin 2)).symm.trans (castCopiesEquiv (pow_succ' 2 k) _).symm
       refine ⟨Qk.tensorTwo.reindex splitInA splitInB mergeOutA mergeOutB, ?_⟩
       rw [PostselectedCircuit.succMap_reindex]
-      have hsub : (bipartiteCopies (2 ^ (k + 1) * N) ρ).submatrix
-          (Equiv.prodCongr splitInA.symm splitInB.symm)
-          (Equiv.prodCongr splitInA.symm splitInB.symm) =
-          bipartiteCopies 2 (bipartiteCopies (2 ^ k * N) ρ) := by
-        rw [bipartiteCopies_cast_eq_submatrix hmul ρ, bipartiteCopies_mul_eq_submatrix]
-        ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp [splitInA, splitInB]
-      rw [hsub, PostselectedCircuit.succMap_tensorTwo, hQk]
+      rw [bipartiteCopies_submatrix_cast_flatten_symm hmul ρ, PostselectedCircuit.succMap_tensorTwo,
+        hQk]
       rw [bipartiteCopies_cast_eq_submatrix (pow_succ' 2 k) (P0.succMap (bipartiteCopies N ρ)),
         bipartiteCopies_mul_eq_submatrix]
       ext ⟨xA, xB⟩ ⟨yA, yB⟩

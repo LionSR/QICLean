@@ -6,16 +6,17 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Probability.Measure.FiniteProductSectionProbability
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
-public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
 public import QICLean.ManyBody.Subspace.Trimming
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
-public import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
+import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
+import QICLean.Probability.Measure.FiniteProductSectionProbability
+import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
+import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
 
 /-!
 # Joint original-target probability for stopped half-dimensional resampling
@@ -53,10 +54,8 @@ This is an auxiliary for ALVV, arXiv:1602.08828v2, the resampling description
 at lines 749–755, the bootstrap at lines 1065–1074, and the reference
 argument at lines 1801–1813.
 
-**Local fix (sampling and trimming constants):** The probability and trim
-errors retain the corrected constants documented in
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex` and
-`docs/paper-gaps/alvv16_trimming_constant.tex`.
+**Local fix (sampling constants):** The probability retains the corrected
+constants documented in `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 **Scope restriction (one fixed-input sampling step):** one
 half-dimensional sample is drawn from a fixed input space and the success
 event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
@@ -78,8 +77,6 @@ The same sampled space, operator image and trimming projections are retained.
 This supports ALVV, arXiv:1602.08828v2, the resampling description at
 lines 749–755, the bootstrap at lines 1065–1074, and the reference argument
 at lines 1801–1813.
-**Local fix (trimming constant):** The estimate retains the corrected
-increment recorded in `docs/paper-gaps/alvv16_trimming_constant.tex`.
 **Scope restriction (one fixed-input sampling step):** one
 half-dimensional sample is drawn from a fixed input space and the success
 event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
@@ -209,26 +206,6 @@ end ViableHalfSamplingTrimming
 
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace
-
-namespace Submodule
-
-private theorem randomSubspace_map_linearIsometryEquiv
-    {M M' : Type*} [NormedAddCommGroup M] [InnerProductSpace ℂ M]
-    [FiniteDimensional ℂ M] [NormedAddCommGroup M'] [InnerProductSpace ℂ M']
-    [FiniteDimensional ℂ M'] {W : Submodule ℂ M} {ι : Type*}
-    [Fintype ι] [DecidableEq ι]
-    (b : OrthonormalBasis ι ℂ W) (I : M ≃ₗᵢ[ℂ] M')
-    (A : Finset ι) (U : Matrix.unitaryGroup ι ℂ) :
-    randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
-      (randomSubspace b A U).map I.toLinearMap := by
-  have hEmbedding :
-      (basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap =
-        I.toLinearMap.comp (basisEmbedding b).toLinearMap := by
-    ext x
-    rfl
-  simp only [randomSubspace, hEmbedding, Submodule.map_comp]
-
-end Submodule
 
 namespace Entropy
 

@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Projection.OverlapMatrix
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Sums of block ground-space projectors

@@ -7,6 +7,9 @@ module
 
 public import QICLean.Channel.Convexity.OperatorMonotoneJensen
 public import QICLean.Circuit.Gate.ExactSubspaceAmplification
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Unitary dilation of a word of contractions with one register

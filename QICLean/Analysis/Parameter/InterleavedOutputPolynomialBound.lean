@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
 public import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
-public import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
-public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
+import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import QICLean.Analysis.Parameter.ReferencePolynomialBound
+import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # A complete polynomial bond with a length-dependent filter count
@@ -164,9 +168,9 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
   let Z := ((L : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta)
   have hA : 0 < A := hgamma.trans_le hgammaA
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
   have hr1 : (1 : ℝ) ≤ (r : ℝ) + 1 := by linarith only [hrR]
-  have heta1 : 1 ≤ 1 + 1 / eta := by linarith [one_div_pos.mpr heta]
+  have heta1 : 1 ≤ 1 + 1 / eta := by linarith only [one_div_pos.mpr heta]
   have hLR : 1 ≤ ((L : ℝ) + 1) * ((r : ℝ) + 1) :=
     one_le_mul_of_one_le_of_one_le hL1 hr1
   have hZ : 1 ≤ Z := one_le_mul_of_one_le_of_one_le hLR heta1
@@ -221,7 +225,7 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
   have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
   have hb0 : 1 ≤ b0 := by
     dsimp only [b0]
-    linarith [log_nonneg hgInv, log_nonneg (show 1 ≤ 32 * Kcost by linarith only [hKcost])]
+    linarith only [log_nonneg hgInv, log_nonneg (show 1 ≤ 32 * Kcost by linarith only [hKcost])]
   have ha0 : 0 ≤ a0 := by dsimp only [a0]; positivity
   have ha1 : 0 ≤ a1 := by dsimp only [a1]; positivity
   have hX : 1 ≤ (Z ^ Q) ^ 5 := one_le_pow₀ hZQ
@@ -275,82 +279,5 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
       interleaved_output_cost_identity Ccommon CN CM Z Pcommon PN PM
     _ ≤ Cpoly * Z ^ ((Pcommon + PN) * 2 + (1 + PM * 2)) :=
       mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one) (by positivity)
-
-/-- Fixed physical and logarithmic-count parameters control the complete
-actual common-radius refinement bond by one uniform polynomial. The count
-and sample may vary with length, subject to their honest logarithmic bounds.
-Supporting ALVV, arXiv:1602.08828v2, lines 1797–1817. This numerical theorem
-does not construct the physical output or assert a running time. -/
-theorem exists_interleaved_output_polynomial_bound_with_degree
-    (gamma g u Ktree Kref KD : ℝ)
-    (hgamma : 0 < gamma) (hg : 0 < g) (hg1 : g ≤ 1) (hu : 0 ≤ u)
-    (hKtree : 0 ≤ Ktree) (hKref : 0 ≤ Kref) (hKD : 0 ≤ KD) :
-    ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ,
-      k = interleavedOutputPolynomialDegree g u (max Ktree Kref) KD ∧
-      ∀ (L r D s : ℕ) (A eta : ℝ),
-      1 ≤ r → 1 ≤ D → 1 ≤ s → gamma ≤ A → A ≤ (L : ℝ) + 1 → 0 < eta →
-      let w := 1 + log (r : ℝ) + 2 * log ((L : ℝ) + 1)
-      log (D : ℝ) ≤ KD * w →
-      (s : ℝ) ≤ 4097 * (r : ℝ) * (log (D : ℝ) + w) →
-      let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
-      let tau := a ^ 2 / 1048576
-      let c := gamma / A
-      let rho := eta * gamma / (2 * A + eta * gamma)
-      let epsilon := c ^ 2 * rho / 32768
-      let btree := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / tau)
-      let bref := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / epsilon)
-      ∀ Btree B : ℕ, 1 ≤ Btree → 1 ≤ B →
-        log (Btree : ℝ) ≤ Ktree *
-          (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * btree ^ (3 / 4 : ℝ) * u) *
-          (1 + log btree) →
-        log (B : ℝ) ≤ Kref *
-          (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) *
-          (1 + log bref) →
-      let common := max (r ^ 2 * Btree * Nat.ceil (1 / a)) (r ^ 2 * B)
-      let N := Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rho))
-      let count := D ^ 6 * s ^ 3
-      ((1000000 * (common * N) ^ 2 * (L + 1) * count ^ 2 : ℕ) : ℝ) ≤
-        C * (((L : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta)) ^ k := by
-  obtain ⟨C, hC, _hlogC, k, hk, hbound⟩ :=
-    exists_interleaved_output_polynomial_bound_with_constants
-      gamma g u Ktree Kref KD hgamma hg hg1 hu hKtree hKref hKD
-  exact ⟨C, hC, k, hk, hbound⟩
-
-/-- Fixed physical and logarithmic-count parameters control the complete
-actual common-radius refinement bond by one uniform polynomial. The count
-and sample may vary with length, subject to their honest logarithmic bounds.
-Supporting ALVV, arXiv:1602.08828v2, lines 1797–1817. This numerical theorem
-does not construct the physical output or assert a running time. -/
-theorem exists_interleaved_output_polynomial_bound
-    (gamma g u Ktree Kref KD : ℝ)
-    (hgamma : 0 < gamma) (hg : 0 < g) (hg1 : g ≤ 1) (hu : 0 ≤ u)
-    (hKtree : 0 ≤ Ktree) (hKref : 0 ≤ Kref) (hKD : 0 ≤ KD) :
-    ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ (L r D s : ℕ) (A eta : ℝ),
-      1 ≤ r → 1 ≤ D → 1 ≤ s → gamma ≤ A → A ≤ (L : ℝ) + 1 → 0 < eta →
-      let w := 1 + log (r : ℝ) + 2 * log ((L : ℝ) + 1)
-      log (D : ℝ) ≤ KD * w →
-      (s : ℝ) ≤ 4097 * (r : ℝ) * (log (D : ℝ) + w) →
-      let a := 3 / (32 * (D : ℝ) ^ 12 * (s : ℝ) ^ 5)
-      let tau := a ^ 2 / 1048576
-      let c := gamma / A
-      let rho := eta * gamma / (2 * A + eta * gamma)
-      let epsilon := c ^ 2 * rho / 32768
-      let btree := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / tau)
-      let bref := 16 + log (1 / g) + log (32 * (r : ℝ) * ((L : ℝ) + 1) / epsilon)
-      ∀ Btree B : ℕ, 1 ≤ Btree → 1 ≤ B →
-        log (Btree : ℝ) ≤ Ktree *
-          (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * btree ^ (3 / 4 : ℝ) * u) *
-          (1 + log btree) →
-        log (B : ℝ) ≤ Kref *
-          (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * bref ^ (3 / 4 : ℝ) * u) *
-          (1 + log bref) →
-      let common := max (r ^ 2 * Btree * Nat.ceil (1 / a)) (r ^ 2 * B)
-      let N := Nat.ceil (100 * (D : ℝ) ^ 12 / (c * rho))
-      let count := D ^ 6 * s ^ 3
-      ((1000000 * (common * N) ^ 2 * (L + 1) * count ^ 2 : ℕ) : ℝ) ≤
-        C * (((L : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta)) ^ k := by
-  obtain ⟨C, hC, k, _hk, hbound⟩ := exists_interleaved_output_polynomial_bound_with_degree
-    gamma g u Ktree Kref KD hgamma hg hg1 hu hKtree hKref hKD
-  exact ⟨C, hC, k, hbound⟩
 
 end Real

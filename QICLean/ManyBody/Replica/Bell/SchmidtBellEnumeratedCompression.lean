@@ -8,8 +8,8 @@ module
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
 public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
 public import QICLean.ManyBody.Replica.Metric.Metric
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
 public import QICLean.Analysis.OperatorMean.FiniteTree
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Enumeration in fixed compressed coordinates
@@ -149,5 +149,93 @@ theorem schmidtBellSitePrevector_compressed_enumerate_C
   have hv : vE ∘ e = vF := schmidtBellSitePrevector_enumerate_C β Ω X E k ell
   simpa only [ZE, Matrix.conjTranspose_submatrix, Equiv.symm_symm, Function.comp_id, hv] using
     (Matrix.submatrix_mulVec_equiv ZFᴴ vE (id : Fin n → Fin n) e.symm).symm
+
+open Classical in
+/-- Enumerating the selected C register carries a symmetric isometry `ZF` on the enumerated register
+to a symmetric isometry `ZE` on the selected register with the same compressed prevector and the
+same compressed ordered product of mean trees.
+
+Source: area-law manuscript, `07-comparators.tex`, lines 80--110, 240--254 and 283--308, revision
+`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
+theorem exists_symmetric_isometry_enumerate_C
+    {V : Type} [Fintype V] [DecidableEq V] {S : Type*}
+    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
+    (Ω : EuclideanSpace ℂ ((v : V) → β v))
+    (X : Finset V) (E : Finset (RegionConfig β X)) (k n : ℕ)
+    (ZF : Matrix
+      (TensorPower.Config k (addedSiteSpace (addedSiteSpace β (Fin E.card)) (Fin E.card)))
+      (Fin n) ℂ)
+    (hZ : ZFᴴ * ZF = 1)
+    (hZZ : ZF * ZFᴴ = symProj (copyPerm ((o : Option (Option V)) →
+      addedSiteSpace (addedSiteSpace β (Fin E.card)) (Fin E.card) o) k))
+    (ell : IrrepLabel (Equiv.Perm (Fin k)))
+    (t : ℝ) (K : ℕ) (U Y : S → Fin K → Finset V) (T : Matrix.MeanTree S) :
+    let ιE := addedSiteSpace (addedSiteSpace β E) (Fin E.card)
+    let ιF := addedSiteSpace (addedSiteSpace β (Fin E.card)) (Fin E.card)
+    let WE := replicaMetric ιE t k
+    let WF := replicaMetric ιF t k
+    let Q := fun j g ↦ insert (some none)
+      ((X ∪ U j g).image fun v ↦ some (some v))
+    let F := fun j g ↦ insert none
+      (((X ∪ (U j g ∪ Y j g))ᶜ).image fun v ↦ some (some v))
+    let extRegion := fun B : Finset V ↦ (B \ X).image fun v ↦ some (some v)
+    let AE := fun j g ↦
+      ((WE (Q j g))⁻¹ * (WE (F j g))⁻¹ * WE (extRegion (Y j g))) ^ 2
+    let AF := fun j g ↦
+      ((WF (Q j g))⁻¹ * (WF (F j g))⁻¹ * WF (extRegion (Y j g))) ^ 2
+    let vF : EuclideanSpace ℂ (TensorPower.Config k ιF) := WithLp.toLp 2
+      (replicaPrevector Ω E.card k ell ∘ globalReplicaCopiesEquiv β (Fin E.card) (Fin E.card) k)
+    let vE : EuclideanSpace ℂ (TensorPower.Config k ιE) := WithLp.toLp 2
+      (schmidtBellSitePrevector β X E k
+        (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (cutEquiv β X) Ω) ell ∘
+          schmidtBellWitnessEquiv β X E k)
+    ∃ ZE : Matrix (TensorPower.Config k ιE) (Fin n) ℂ,
+      ZEᴴ * ZE = 1 ∧
+      ZE * ZEᴴ = symProj (copyPerm ((o : Option (Option V)) → ιE o) k) ∧
+      (List.ofFn fun g ↦ T.eval (fun j ↦ ZFᴴ * AF j g * ZF)).prod =
+        (List.ofFn fun g ↦ T.eval (fun j ↦ ZEᴴ * AE j g * ZE)).prod ∧
+      toEuclideanLin ZFᴴ vF = toEuclideanLin ZEᴴ vE := by
+  intro ιE ιF WE WF Q F extRegion AE AF vF vE
+  let e : TensorPower.Config k ιF ≃
+      TensorPower.Config k (ιE) :=
+    Equiv.piCongrRight fun _ : Fin k ↦ Equiv.piCongrRight fun o ↦
+      match o with
+      | none => Equiv.refl (Fin E.card)
+      | some none => (Finset.equivFin E).symm
+      | some (some v) => Equiv.refl (β v)
+  let ZE := ZF.submatrix e.symm (id : Fin n → Fin n)
+  have hZE : ZEᴴ * ZE = 1 := by
+    simpa only [ZE, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
+      Matrix.submatrix_id_id] using hZ
+  have hSymm :
+      symProj (copyPerm ((o : Option (Option V)) →
+        ιE o) k) =
+      (symProj (copyPerm ((o : Option (Option V)) → ιF o) k)).submatrix e.symm e.symm := by
+    simpa only [Matrix.reindex_apply] using
+      (symProj_of_intertwine e
+        (φ := copyPerm ((o : Option (Option V)) → ιF o) k)
+        (ψ := copyPerm ((o : Option (Option V)) →
+          ιE o) k)
+        (fun σ x ↦ funext fun j ↦ rfl))
+  have hZEZ : ZE * ZEᴴ = symProj (copyPerm ((o : Option (Option V)) →
+      ιE o) k) := by
+    simpa only [ZE, Matrix.conjTranspose_submatrix, Equiv.coe_refl] using
+      ((Matrix.submatrix_mul_equiv ZF ZFᴴ e.symm (Equiv.refl (Fin n)) e.symm).trans
+        (congrArg (fun P : Matrix (TensorPower.Config k ιF) (TensorPower.Config k ιF) ℂ ↦
+          P.submatrix e.symm e.symm) hZZ)).trans hSymm.symm
+  have hp :
+      toEuclideanLin ZFᴴ (WithLp.toLp 2
+        (replicaPrevector Ω E.card k ell ∘
+          globalReplicaCopiesEquiv β (Fin E.card) (Fin E.card) k)) =
+      toEuclideanLin ZEᴴ (WithLp.toLp 2
+        (schmidtBellSitePrevector β X E k
+          (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (cutEquiv β X) Ω) ell ∘
+          schmidtBellWitnessEquiv β X E k)) := by
+    simpa only [ZE, e, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
+      WithLp.ofLp_toLp] using!
+      congrArg (WithLp.toLp 2)
+        (schmidtBellSitePrevector_compressed_enumerate_C β Ω X E k n ZF ell)
+  refine ⟨ZE, hZE, hZEZ, ?_⟩
+  exact ⟨(replicaMetric_compressed_bandProduct_enumerate_C β X E k n ZF t K U Y T).2, hp⟩
 
 end ManyBody
