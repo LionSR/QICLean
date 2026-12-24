@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Analysis.Support.PSDConeFace
-public import QICLean.Analysis.TraceNorm.JordanSupport
-public import QICLean.Channel.Wigner.RankPreserver
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Algebra.Hermitian.CornerCompression
+import QICLean.Analysis.Support.PSDConeFace
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Channel.Wigner.RankPreserver
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import Aesop.Main
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Rank preservation from surjectivity on the positive-semidefinite cone

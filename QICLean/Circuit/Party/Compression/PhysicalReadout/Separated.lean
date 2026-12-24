@@ -7,7 +7,8 @@ module
 
 public import QICLean.Circuit.Party.Compression.PhysicalReadout.Components
 public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
-public import QICLean.Channel.PartialTrace.Blocks
+import QICLean.Channel.PartialTrace.Blocks
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # The separated two-word form of a corrected source term

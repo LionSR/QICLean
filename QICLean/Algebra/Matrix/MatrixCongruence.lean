@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Invertible congruences of complex matrix spaces

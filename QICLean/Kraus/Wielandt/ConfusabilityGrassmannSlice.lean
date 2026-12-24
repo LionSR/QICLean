@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotBound
 
 /-!
 # Grassmann-adjoint slice ceilings, \(D \le 9\) codimension-10 closure, and two-shot bounds

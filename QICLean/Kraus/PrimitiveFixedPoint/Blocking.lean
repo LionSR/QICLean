@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.BlockingTransfer
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-public import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive fixed points under blocking and relabelling

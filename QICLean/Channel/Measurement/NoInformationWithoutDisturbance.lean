@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.POVM.Basic
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Matrix.PosDef
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Choi.Jamiolkowski
 
 /-!
 # No information without disturbance

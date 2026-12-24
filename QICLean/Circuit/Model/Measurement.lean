@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Center
 public import QICLean.Circuit.Model.Protocol
 public import QICLean.Circuit.Model.Unitary
-public import QICLean.Circuit.Model.UnitaryPlacement
+import Mathlib.LinearAlgebra.Center
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Measurement circuits

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 public import QICLean.Representation.Permutation.IsotypicDimension
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # The commutant of a permutation representation and the multiplicity count

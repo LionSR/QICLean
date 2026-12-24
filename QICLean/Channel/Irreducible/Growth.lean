@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Irreducible.Growth.Exponential
-public import QICLean.Channel.Schwarz.Basic
 public import Mathlib.Tactic.TFAE
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.Growth.Preservation
 
 /-!
 # Growth conditions for irreducible positive maps (Wolf Theorem 6.2, items 2–4)

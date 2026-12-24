@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.SearchCompleteness
+public import QICLean.Channel.BoundarySDP.ApproximateCertificates
+public import QICLean.Channel.BoundarySDP.SearchCost
+import QICLean.Channel.BoundarySDP.SearchCompleteness
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Canonical rational search with explicit error and cost

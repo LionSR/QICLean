@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Relative.MarginalPhaseSupport
-public import QICLean.Entropy.Conditional.MarginalPhaseComparison
+public import QICLean.Analysis.FunctionalCalculus.CfcComplex
+public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Relative.MarginalPhaseSupport
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
 # Faithful approximation of a state on three systems

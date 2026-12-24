@@ -7,6 +7,11 @@ module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.ManyBody.Sites.OrderedNorm
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Locality constants, ordered-norm supremum, and factorization bound

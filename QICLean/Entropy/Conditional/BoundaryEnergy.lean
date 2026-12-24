@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.Purification
+public import QICLean.Entropy.Conditional.FilterSlack
+import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.Conditional.ModularDistance
 
 /-!
 # Boundary estimates of the movement interpolation

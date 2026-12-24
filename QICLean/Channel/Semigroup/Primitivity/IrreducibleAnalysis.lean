@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Semigroup.Primitivity.Helpers
-public import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
-public import QICLean.Channel.Irreducible.Ergodicity
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 public import QICLean.Channel.Semigroup.Primitivity.Basic
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.Semigroup.Primitivity.Helpers
+import QICLean.Channel.Semigroup.Primitivity.SpectralMapping
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Semigroup.Kernel
 
 /-!
 # Irreducibility and primitivity of quantum dynamical semigroups

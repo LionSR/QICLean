@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.NumberTheory.Zsqrtd.ToReal
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Entrywise images of matrices over a ring embedded in the complex numbers
@@ -122,7 +124,7 @@ end Matrix
 
 section
 
-open scoped Matrix Kronecker
+open scoped Matrix
 
 /-- Two is not the square of an integer. -/
 theorem two_ne_int_mul_self (n : ℤ) : (2 : ℤ) ≠ n * n := by

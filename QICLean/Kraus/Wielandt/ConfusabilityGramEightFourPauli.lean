@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThree
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThree
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourMatching
+import QICLean.Kraus.Wielandt.ConfusabilityGramScalarRigidity
 
 /-!
 # Pauli-tensor Gram inclusion and Hermitian \(\mathfrak{su}(2)\) obstruction at \((8, 4)\)

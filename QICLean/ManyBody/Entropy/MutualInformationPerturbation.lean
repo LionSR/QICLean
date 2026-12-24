@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.Entropy.Conditional.ControlledContinuity
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Entropy.Conditional.ControlledContinuity
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Mutual information near a state without correlations

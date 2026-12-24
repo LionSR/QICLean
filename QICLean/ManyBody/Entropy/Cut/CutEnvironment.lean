@@ -5,10 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.Channel.Schmidt.Trimming
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Cut coordinates with an environment factor

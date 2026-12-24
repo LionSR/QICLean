@@ -8,6 +8,7 @@ module
 public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Circuit.Model.LOCC
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Operational entanglement distillation rates and uniform Bell-overlap obstruction

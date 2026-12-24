@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Semigroup.Primitivity.MainTheorem
 public import QICLean.Channel.Semigroup.RelaxationConditions
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Semigroup.Kernel
+import QICLean.Channel.Semigroup.Primitivity.MainTheorem
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
 
 /-!
 # Wolf Corollary 7.2 — Necessary conditions for relaxation

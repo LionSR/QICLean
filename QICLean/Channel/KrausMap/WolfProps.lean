@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Channel.KrausMap.KrausFreedom
 public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.KrausMap.KrausFreedom
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Wolf Chapter 2 representation corollaries (Propositions 2.2–2.4)

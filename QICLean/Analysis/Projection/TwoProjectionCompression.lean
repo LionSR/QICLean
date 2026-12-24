@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
 # Norm compression for two orthogonal projections

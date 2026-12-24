@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Rank-avoiding matrix subspace bounds and two-shot zero-error vanishing

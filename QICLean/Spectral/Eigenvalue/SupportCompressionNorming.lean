@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.FieldSimp
-public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Compressing an eigenvalue condition to the support of a density matrix

@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.TreeDerivative
-public import QICLean.Channel.OperatorMean.BlockDiagonal
-public import QICLean.Analysis.Calculus.SinhRatioShift
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Analysis.Calculus.SinhRatioDensity
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Interpolated mean trees and their transport states

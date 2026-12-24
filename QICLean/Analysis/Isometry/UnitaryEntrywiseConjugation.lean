@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Scalar relations from entrywise conjugates of unitary matrices

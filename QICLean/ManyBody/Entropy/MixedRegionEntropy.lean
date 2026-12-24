@@ -7,13 +7,13 @@ module
 
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Analysis.TraceNorm.TraceDistance
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.VonNeumann.Bipartite
-public import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
-public import QICLean.Entropy.StrongSubadditivity.Basic
 public import QICLean.ManyBody.Sites.RegionMatrix
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Entropy.VonNeumann.Bipartite
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+import QICLean.Entropy.StrongSubadditivity.Basic
 
 /-!
 # Mixed-state regional entropy, mutual information, and viable spectral tails

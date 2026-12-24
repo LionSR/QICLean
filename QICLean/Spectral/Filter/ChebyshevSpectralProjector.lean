@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ChebyshevFilter
 public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import QICLean.Analysis.Real.ChebyshevFilter
 
 /-!
 # The Chebyshev filter as a spectral projector

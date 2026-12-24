@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Circuit.Compile.PortDepthLowerBound
 public import QICLean.Circuit.Model.QCcc
+import QICLean.Analysis.Real.LogPowerAbsorption
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Multi-block `QCcc` entanglement-capacity depth lower bounds and asymptotic separation

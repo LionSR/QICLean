@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Topology.Order.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Range projectors through a supported Gram inverse

@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
 
 /-!
 # Eigenvalue bilinear product bound and complete \(D = 6, r \ge 14\) zero-error closure

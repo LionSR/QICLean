@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.Jamiolkowski
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Channel.Choi.Jamiolkowski
 
 /-!
 # Wolf Example 5.3: a Schwarz map which is not completely positive

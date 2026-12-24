@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadratic
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadratic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Hermitian normal form for the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch at \((8, 4)\)

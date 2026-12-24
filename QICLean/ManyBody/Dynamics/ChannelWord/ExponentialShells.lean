@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.ChannelWord.LocalOscillation
-public import Mathlib.Analysis.MeanInequalitiesPow
-public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Stretched-exponential bounds for actual local-channel shells

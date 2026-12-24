@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.ReferencePolynomialBound
-public import QICLean.Analysis.Parameter.ViableRefinementParameters
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Parameter.ReferencePolynomialBound
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # A polynomial bound for the complete scalar refinement cost

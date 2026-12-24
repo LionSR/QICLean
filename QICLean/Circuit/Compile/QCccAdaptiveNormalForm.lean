@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Uniform-rank normal form for fixed-order bounded sequential classical control

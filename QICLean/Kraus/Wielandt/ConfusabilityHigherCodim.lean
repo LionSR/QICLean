@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
-public import QICLean.Kraus.Wielandt.ConfusabilityLowDim
-public import QICLean.Spectral.LowEnergy.Basis.Construction
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Kraus.Wielandt.ConfusabilityLowDim
+import QICLean.Spectral.LowEnergy.Basis.Construction
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Higher-codimension confusability obstructions and two-shot vanishing

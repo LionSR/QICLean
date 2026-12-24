@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Positivity-improving flag-product bounds, universal flag obstructions, and \(D = 6\) ceilings

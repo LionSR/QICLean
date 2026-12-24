@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
-public import QICLean.Kraus.Wielandt.ConfusabilityHigherRankBounds
 public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
 
 /-!
 # Asymmetric two-sided slice bounds, rank-one reduction, and \(D \le 9\) all-shot closures

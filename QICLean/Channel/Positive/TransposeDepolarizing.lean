@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.FrameOperator
-public import QICLean.Channel.KrausMap.ChoiResidual
 public import QICLean.Channel.Positive.StateMinorization
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # State-level and completely positive minorization differ

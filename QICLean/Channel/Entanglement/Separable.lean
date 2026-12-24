@@ -6,9 +6,9 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Algebra.Kronecker.PartialTranspose
-public import QICLean.Channel.Positive.ReductionCriterion
-public import QICLean.Channel.Positive.Examples
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Positive.NPositivityChainStrict
+import QICLean.Channel.Positive.ReductionCriterion
 
 /-!
 # Bipartite separable states and the PPT criterion (forward direction)

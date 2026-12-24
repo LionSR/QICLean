@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSetup
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSetup
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Complete elementary closure of the non-degenerate \(4\text{B-}0\text{a}\) biquadratic branch

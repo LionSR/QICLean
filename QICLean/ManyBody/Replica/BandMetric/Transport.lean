@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.BandMetric.SplitSkewBound
-public import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
-public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-public import QICLean.Analysis.Real.LogPowerAbsorption
+public import QICLean.ManyBody.Replica.RelativePin
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+import QICLean.Analysis.Real.LogPowerAbsorption
+import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
 
 /-!
 # Entropy and energy transport

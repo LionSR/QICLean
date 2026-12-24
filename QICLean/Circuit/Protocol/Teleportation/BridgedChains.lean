@@ -7,7 +7,11 @@ module
 
 public import QICLean.Circuit.Geometry.RingArcScheduling
 public import QICLean.Circuit.Geometry.Subsets
-public import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Protocol.Teleportation.Round
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 
 /-!
 # Bridged skip-data teleportation chains on the ancilla-interleaved ring

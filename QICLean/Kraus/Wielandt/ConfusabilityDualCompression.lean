@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
-public import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # Dual compression filtration, complete \(D = 6\) rank-\(\le 2\) closure, and TP gauge equivalence

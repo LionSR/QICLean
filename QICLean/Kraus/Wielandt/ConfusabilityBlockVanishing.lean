@@ -6,6 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Block-diagonal and reducible confusability-span vanishing without trace preservation

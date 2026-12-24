@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.ManyBody.Sites.PlacedConfiguration
 public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.ManyBody.Sites.PlacedConfiguration
 
 /-!
 # Operators acting by maps of configurations

@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import QICLean.Channel.ChoiTypeMap.Basic
 public import QICLean.Channel.Entanglement.SchmidtNumber
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Ha's two-simple root-average witness

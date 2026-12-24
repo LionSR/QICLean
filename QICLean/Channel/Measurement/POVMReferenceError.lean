@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.BlockDiagonal
 public import QICLean.Channel.Measurement.InformationallyCompleteEffects
 public import QICLean.Channel.POVM.ProjectiveDiameter
-public import QICLean.Channel.Positive.MeasurePrepareBinary
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.TraceNorm.BlockDiagonal
+import QICLean.Channel.Positive.MeasurePrepareBinary
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Finite-reference error for signed measurement readouts

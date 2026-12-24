@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.Normed.Group.Continuity
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.Mul
@@ -15,7 +14,12 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.Metrizable.Uniformity
-public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MatrixTracePairing
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Matrix operator-space infrastructure

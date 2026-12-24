@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -15,6 +14,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import QICLean.Analysis.Calculus.Kernel
+import Mathlib.Algebra.Order.Star.Real
+import Aesop.Main
 
 /-!
 # The Gaussian–Cauchy transform and the negative-frequency cutoff

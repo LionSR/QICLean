@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 
 /-!
 # Kraus-span rank-nullity bound on confusability spans and zero-error vanishing

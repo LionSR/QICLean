@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Permutation representations of a finite group on matrices

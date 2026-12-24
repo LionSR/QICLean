@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Partition.ReplicaWeight
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import QICLean.Analysis.Real.GammaRatio
 
 /-!
 # Asymptotics of the marked replica ratio

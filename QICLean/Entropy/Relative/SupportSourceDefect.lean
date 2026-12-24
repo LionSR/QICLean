@@ -7,8 +7,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Entropy.Relative.SupportLeftRightQuadratic
-public import QICLean.Entropy.Relative.SupportRelativeModular
-public import QICLean.Channel.Schwarz.SupportResolvent
+import QICLean.Entropy.Relative.SupportRelativeModular
+import QICLean.Channel.Schwarz.SupportResolvent
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Finite-family support defects

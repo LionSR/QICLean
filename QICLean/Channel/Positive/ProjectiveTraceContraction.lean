@@ -5,21 +5,25 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Algebra.Hermitian.FrameOperator
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-public import QICLean.Analysis.Optimization.HermitianCongruence
-public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
-public import QICLean.Analysis.Real.BirkhoffAdjointDiameter
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
-public import QICLean.Analysis.Real.ProjectiveConeTransport
-public import QICLean.Analysis.Support.ProjectionOrder
-public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Channel.Schwarz.TwoPositive
-public import QICLean.Channel.TraceNormContractivity
-public import QICLean.Channel.TraceNormEigenvalueBound
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Analysis.Optimization.HermitianCongruence
+import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffAdjointDiameter
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.ProjectiveConeTransport
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Channel.TraceNormEigenvalueBound
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace-norm contraction from projective diameter

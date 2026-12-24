@@ -7,9 +7,8 @@ module
 
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
-public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
+import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
 
 /-!
 # Density-block form for fixed points on finite sums of matrix algebras

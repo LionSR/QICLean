@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Basic
-public import QICLean.Channel.Choi.Jamiolkowski
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Examples of positive maps

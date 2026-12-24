@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.List.Sort
-public import Mathlib.Order.Fin.Basic
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Data.Finset.Image
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Order.SuccPred.Nat
 
 /-!
 # Circular-arc layer scheduling on the ring

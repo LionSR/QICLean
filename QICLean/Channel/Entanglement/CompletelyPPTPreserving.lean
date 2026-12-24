@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Channel.Entanglement.Separable
+public import QICLean.Channel.Entanglement.SeparableOperation
+import QICLean.Channel.Entanglement.SeparableOperationPreservation
 
 /-!
 # Separable operations and completely PPT-preserving maps via bipartite Choi states (CDKL 2001)

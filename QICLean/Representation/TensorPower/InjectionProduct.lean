@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Data.Fin.Tuple.Embedding
-public import Mathlib.Data.Fintype.CardEmbedding
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 public import QICLean.Representation.TensorPower.InjectionAverage
+import Mathlib.Data.Fintype.CardEmbedding
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Products of injection averages

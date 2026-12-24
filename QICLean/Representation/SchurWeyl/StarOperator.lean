@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.SchurWeyl.Casimir
+import QICLean.Representation.SchurWeyl.HookDimension
 
 /-!
 # The star operator on a removable-row branch

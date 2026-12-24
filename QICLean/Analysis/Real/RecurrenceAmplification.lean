@@ -5,14 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Algebra.Order.Ring.Archimedean
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Real.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Archimedean.Defs
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Algebra.Order.Ring.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic.Positivity
 
 /-!
 # Finite amplification of the two-qubit recurrence map

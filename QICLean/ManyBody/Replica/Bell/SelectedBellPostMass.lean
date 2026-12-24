@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
-public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 
 /-!
 # The literal auxiliary-sector mass after selected Bell insertion

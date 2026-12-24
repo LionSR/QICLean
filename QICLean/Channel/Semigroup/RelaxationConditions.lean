@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.KossakowskiRank
-public import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+import QICLean.Channel.Irreducible.Basic
+import QICLean.Channel.Semigroup.ReducibleQDS.GeneratorCompression
 
 /-!
 # Wolf Corollary 7.2 — Sufficient conditions for non-reducibility

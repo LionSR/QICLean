@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Scalar-shift derivatives of positive matrix powers

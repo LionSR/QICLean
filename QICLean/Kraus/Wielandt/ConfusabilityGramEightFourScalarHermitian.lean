@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarPauli
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarPauli
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
 
 /-!
 # Hermitian middle-block reduction in the scalar \((8, 4)\) branch

@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Matrix kernel rigidity

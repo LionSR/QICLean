@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Support
-public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # The exact light cone of a sweep on a perturbed ground vector

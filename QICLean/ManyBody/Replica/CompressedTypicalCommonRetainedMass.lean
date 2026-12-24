@@ -7,13 +7,13 @@ module
 
 public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
 public import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
-public import QICLean.Analysis.Real.InformationResetScalar
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.List.OfFn
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-public import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
-public import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
-public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
+import QICLean.Analysis.Real.InformationResetScalar
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
 
 /-!
 # Common regional cutoffs for the actual compressed selected state

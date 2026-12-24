@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.PortAdaptive
-public import QICLean.Circuit.Compile.QCccPort
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Fixed-order bounded adaptive protocols and converse `QCcc` embedding

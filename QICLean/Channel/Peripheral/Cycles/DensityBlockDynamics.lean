@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
 public import QICLean.Channel.Peripheral.Cycles.DensityBlockCoordinates
-public import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Channel.Peripheral.Asymptotic.RecurrentInverse
+import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # Dynamics in Wolf's density-block coordinates

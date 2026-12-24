@@ -8,8 +8,10 @@ module
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
-public import QICLean.ManyBody.Sites.Product.ProductVector
 public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Sites.Product.ProductVector
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Bell-pair counterexample to arbitrary-subset bootstrapping on a chain

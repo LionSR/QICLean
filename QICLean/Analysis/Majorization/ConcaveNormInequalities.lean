@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.HermitianPartSum
-public import QICLean.Analysis.Majorization.DensityMatrixMajorization
-public import QICLean.Analysis.Majorization.LidskiiInequalities
-public import QICLean.Analysis.Majorization.PiecewiseLinearBounds
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Analysis.Majorization.KyFanDominance
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Analysis.Majorization.DensityMatrixMajorization
+import QICLean.Analysis.Majorization.LidskiiInequalities
+import QICLean.Analysis.Majorization.PiecewiseLinearBounds
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
 
 /-!
 # Bourin--Uchiyama and Kosem inequalities for unitarily invariant norms

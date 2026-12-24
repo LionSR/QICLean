@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 
 /-!
 # Rank-four-avoiding multi-shot and two-shot zero-error vanishing

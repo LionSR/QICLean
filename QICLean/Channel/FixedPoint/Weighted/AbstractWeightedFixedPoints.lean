@@ -6,9 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.FixedPoint.Weighted.AbstractCornerFixedPoints
-public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+import Aesop.Main
+import QICLean.Analysis.Support.Compression
 
 /-!
 # Weighted fixed points of positive maps

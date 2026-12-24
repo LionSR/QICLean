@@ -5,16 +5,23 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorMean.EnergyBlock
 public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
-public import QICLean.ManyBody.Replica.BandMetric.States
-public import QICLean.ManyBody.Replica.BandMetric.EntropyGain
-public import QICLean.Representation.Coherent.SphereMeasure
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import QICLean.Analysis.Isometry.IsometricCompression
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Channel.OperatorMean.FilteringIntertwine
+import QICLean.Channel.OperatorMean.EnergyBlock
+import QICLean.ManyBody.Replica.BandMetric.States
+import QICLean.ManyBody.Replica.BandMetric.EntropyGain
+import QICLean.Representation.Coherent.SphereMeasure
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Analysis.Isometry.IsometricCompression
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.ManyBody.Replica.SiteOp
+import QICLean.Representation.Coherent.CoherentLog
+import QICLean.Representation.TensorPower.MergeMoment
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The energy estimate of the transport proposition

@@ -7,7 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Syntax.PartyCircuit
 public import QICLean.Circuit.Core.Map
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Relabelling the bases and the gates of a party circuit

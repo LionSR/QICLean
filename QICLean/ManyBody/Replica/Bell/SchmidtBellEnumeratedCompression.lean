@@ -8,8 +8,8 @@ module
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
 public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
 public import QICLean.ManyBody.Replica.Metric.Metric
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
 public import QICLean.Analysis.OperatorMean.FiniteTree
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Enumeration in fixed compressed coordinates

@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Subspace.ViableSubspaceTensor
-public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Topology.Algebra.Star
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
 # Images of finite tensor families

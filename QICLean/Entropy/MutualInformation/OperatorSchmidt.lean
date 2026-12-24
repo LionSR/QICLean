@@ -5,15 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.MutualInformation.ProductMarginals
-public import QICLean.Analysis.Isometry.IsometricCompression
 public import QICLean.Entropy.Renyi.SandwichedRenyiTwo
-public import QICLean.Analysis.Support.Compression
-public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Schwarz.WhitenedChoi
+public import QICLean.Algebra.OperatorSchmidt.Basic
+import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
+import QICLean.Entropy.MutualInformation.ProductMarginals
+import QICLean.Analysis.Isometry.IsometricCompression
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Channel.Schwarz.WhitenedChoi
+import Aesop.Main
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.Support.MarginalSupport
 
 /-!
 # Mutual information and operator-Schmidt rank

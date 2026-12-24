@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The lower endpoint in Nachtergaele's Theorem 2.1(i)

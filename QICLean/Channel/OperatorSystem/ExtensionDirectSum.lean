@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorSystem.Extension
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Channel.OperatorSystem.Basic
+import QICLean.Channel.OperatorSystem.Extension
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Extending completely positive maps from operator systems in a direct sum of matrix algebras

@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.ChannelWord.GroundVectors
 public import QICLean.ManyBody.PoissonWord.SpatialOmission
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Dynamics.ChannelWord.GroundVectors
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # Omitting distant events on finite lattice domains

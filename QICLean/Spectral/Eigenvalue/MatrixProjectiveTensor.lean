@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # Tensor products of matrix order scales

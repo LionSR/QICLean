@@ -5,18 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import QICLean.Algebra.Matrix.MatrixKernelRigidity
-public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.MixedMap.Gap
 public import QICLean.Kraus.MixedMap.GaugeRigidity
-
 public import Mathlib.Data.Matrix.Block
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import QICLean.Algebra.Matrix.MatrixKernelRigidity
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Gauge construction for transfer-operator gap rigidity

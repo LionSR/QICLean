@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityTypeIIPencilCoords
-public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Type II pencil slice obstruction in \(M_{3 \times 6}(\mathbb{C})\)

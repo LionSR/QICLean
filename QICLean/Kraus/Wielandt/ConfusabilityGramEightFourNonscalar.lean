@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalar
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalar
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThree
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarPauli
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Unconditional non-scalar decoupled-reflection and scalar-pencil closures at \((8, 4)\)

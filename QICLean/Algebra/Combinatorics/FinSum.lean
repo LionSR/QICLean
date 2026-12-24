@@ -5,18 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Order.Fin.Tuple
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Logic.Equiv.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Matrix.Basic
 
 /-!
 # Finite initial-segment sums

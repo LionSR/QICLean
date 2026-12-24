@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schwarz.TwoVariableUnconditional
-public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.Schwarz.Douglas
+public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.Schwarz.TwoVariableUnconditional
+import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 
 /-!
 # Equality in the two-variable operator Schwarz inequality

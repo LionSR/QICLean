@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-public import QICLean.Kraus.Blocking
-public import QICLean.Algebra.Matrix.MatrixMulRange
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+import QICLean.Kraus.Wielandt.RectangularSpan.Growth
+import QICLean.Kraus.Blocking
+import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Spectral.Jordan.FittingRange
 
 /-!
 # Rank-one and eigenvector lemmas for rectangular spans

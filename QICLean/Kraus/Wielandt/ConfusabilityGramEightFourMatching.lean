@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Quotient common eigenvectors and matching-graph rigidity in \(M_4(\mathbb{C})\)

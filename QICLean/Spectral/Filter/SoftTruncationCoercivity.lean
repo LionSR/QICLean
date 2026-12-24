@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 
 /-!
 # Centered soft truncation and high-energy projections

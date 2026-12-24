@@ -6,11 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
 public import QICLean.Channel.Positive.TraceNormContractionCoefficient
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-public import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Trace-norm convergence towards asymptotic states

@@ -6,7 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Metric.Metric
-public import QICLean.Representation.Replica.ReplicaRatio
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Representation.SchurWeyl.StarOperator
+import QICLean.Representation.Replica.ReplicaRatio
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Representation.SchurWeyl.BranchProbability
 
 /-!
 # The marked ratio of the replica metrics

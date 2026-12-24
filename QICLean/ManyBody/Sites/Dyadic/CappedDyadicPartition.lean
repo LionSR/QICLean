@@ -10,6 +10,8 @@ public import Mathlib.Data.Nat.Find
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.Field.GeomSum
+import Aesop.Frontend.Tactic
+import Aesop.Main
 
 /-!
 # Capped maximal-contained dyadic partitions

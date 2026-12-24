@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Real.ComplexSqrt
 public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Tactic.Module
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Unitary factors of a Kronecker product

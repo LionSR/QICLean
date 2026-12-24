@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.ChoiTypeMap.HaNegativePairing
-public import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
-public import QICLean.Channel.Positive.PositiveSkolemNoether
+import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
+import QICLean.Channel.Positive.PositiveSkolemNoether
 
 /-!
 # Indecomposability of Choi-type positive maps

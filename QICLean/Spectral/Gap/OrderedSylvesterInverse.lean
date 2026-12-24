@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.SeparatedQuadraticForms
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Gap.SeparatedQuadraticForms
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # Sharp Sylvester inverse for ordered quadratic forms

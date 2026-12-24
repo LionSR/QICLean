@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.RowBounds
+public import QICLean.ManyBody.Sites.Template.Rows
+import QICLean.ManyBody.Sites.Template.RowBounds
 
 /-!
 # Ambient dilation layers of templates

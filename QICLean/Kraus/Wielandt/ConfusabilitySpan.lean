@@ -7,8 +7,11 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Kraus.BlockingTransfer
 public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+public import QICLean.Kraus.Blocking
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Confusability span and regularized zero-error capacity vanishing

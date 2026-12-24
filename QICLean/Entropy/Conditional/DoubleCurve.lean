@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.BoundaryEnergy
-public import QICLean.Analysis.Complex.StripQuadratic
+public import QICLean.Entropy.Conditional.FilterSlack
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Entropy.Conditional.BoundaryEnergy
+import QICLean.Analysis.Complex.StripQuadratic
 
 /-!
 # The movement interpolation curve

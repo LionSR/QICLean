@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.GraphPropagation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Sites.Twirl
-public import Mathlib.Algebra.Order.Field.GeomSum
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Sites.Twirl
+import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!
 # Localization of the dynamics onto graph neighborhoods

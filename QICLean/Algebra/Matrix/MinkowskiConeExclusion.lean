@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence
+public import QICLean.Algebra.Matrix.MinkowskiForm
+import QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence
 
 /-!
 # Cone-positivity exclusion for four-dimensional Minkowski Gram matrices

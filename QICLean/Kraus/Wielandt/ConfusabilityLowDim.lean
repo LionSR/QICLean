@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Algebra.Matrix.TraceFormDuality
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Rank-one spectral obstruction and low-dimensional zero-error dichotomy

@@ -5,8 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
-public import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
+public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
 
 /-!
 # Elementary \((8, 4)\) Gram-span reduction, orthogonal pairs, and \(M_4(\mathbb{C})\) rigidity

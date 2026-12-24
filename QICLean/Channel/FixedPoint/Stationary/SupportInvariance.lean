@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support invariance for Kraus maps

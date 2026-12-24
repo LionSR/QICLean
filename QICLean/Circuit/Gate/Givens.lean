@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Gate.TwoLevel
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Decomposition of a unitary into two-level rotations and phases

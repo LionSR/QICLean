@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Algebra.Matrix.RankOneFactorization
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.RankOneFactorization
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Realignment of a bipartite matrix

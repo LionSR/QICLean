@@ -8,9 +8,11 @@ module
 public import QICLean.Representation.Permutation.PermutationRepresentation
 public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
 public import QICLean.Representation.Permutation.LabelProjectors
-public import QICLean.Representation.SchurWeyl.HighLabelWindow
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-public import QICLean.ManyBody.Replica.CompressedTypicalCommonRetainedMass
+public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
+public import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
+import QICLean.Representation.SchurWeyl.HighLabelWindow
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.ManyBody.Replica.CompressedTypicalCommonRetainedMass
 
 /-!
 # The same auxiliary-label mass in actual compressed-site coordinates

@@ -8,6 +8,11 @@ module
 public import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
 public import QICLean.Analysis.Norm.VectorPreparation
 public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import Aesop
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Pair effects and the replaced monomial

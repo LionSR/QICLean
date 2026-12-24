@@ -5,14 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Schwarz.SchwarzNormal
-public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.SchwarzNormal
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Schwarz inequalities for subnormal and commuting dominant operators

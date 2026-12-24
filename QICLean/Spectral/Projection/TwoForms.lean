@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import QICLean.Analysis.Support.InverseSandwich
-public import QICLean.Analysis.Support.ProjectionOrder
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Spectral projection splitting of two positive-semidefinite forms

@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.LindbladForm.Basic
-public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.KrausMap.KrausUnitaryFreedom
+import QICLean.Channel.Choi.Jamiolkowski
 
 /-!
 # Freedom between traceless generator representations

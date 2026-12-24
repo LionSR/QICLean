@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Trace of the continuous functional calculus on a Hermitian matrix

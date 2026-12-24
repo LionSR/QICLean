@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Hermitian functionals and rank-one nilpotent maps

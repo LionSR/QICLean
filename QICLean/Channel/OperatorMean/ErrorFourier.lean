@@ -6,8 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.OperatorMean.Defs
-public import QICLean.Channel.Schwarz.TwoVariable
-public import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoVariable
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import QICLean.Analysis.Calculus.SinhRatioShift
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Channel.OperatorMean.BlockDiagonal
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Fourier form of the transported square

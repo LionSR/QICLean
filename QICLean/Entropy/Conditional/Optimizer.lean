@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.FilterEntropy
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.MeanInequalities
+public import QICLean.Entropy.Conditional.Collision
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.Conditional.FilterEntropy
+import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import QICLean.Analysis.TraceInequality.EntropyHolder
 
 /-!
 # The Hölder optimizer

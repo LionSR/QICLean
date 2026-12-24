@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Channel.TraceNormContractivity
-public import QICLean.Channel.TraceNormEigenvalueBound
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Channel.TraceNormEigenvalueBound
 
 /-!
 # Channel spectrum versus Jamiołkowski spectrum

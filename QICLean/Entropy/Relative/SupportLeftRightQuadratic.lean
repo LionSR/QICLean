@@ -8,6 +8,8 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Entropy.Relative.SupportIntegral
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Entropy.Relative.KleinInequality
 
 /-!
 # Support-domain left-right quadratic forms

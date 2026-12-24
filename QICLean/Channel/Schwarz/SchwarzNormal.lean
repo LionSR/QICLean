@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schwarz.Basic
-public import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
 
 /-!
 # Schwarz inequality for normal operators

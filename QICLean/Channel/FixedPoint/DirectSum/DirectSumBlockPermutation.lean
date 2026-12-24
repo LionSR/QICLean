@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumInverseKraus
-
-public import Mathlib.RingTheory.SimpleRing.Matrix
+import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 
 /-!
 # Simple summands of inverse completely positive maps

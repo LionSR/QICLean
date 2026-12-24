@@ -5,15 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Radius.PowerDecay
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Irreducible.Ergodicity
-public import QICLean.Channel.Determinant.Bound
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Channel-level formulations for peripheral spectrum and primitivity

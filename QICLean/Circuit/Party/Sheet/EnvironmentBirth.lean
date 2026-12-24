@@ -7,6 +7,9 @@ module
 
 public import QICLean.Circuit.Party.Sheet.Environment
 public import QICLean.Circuit.Party.Sheet.BirthDeath
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A birth with a prescribed environment

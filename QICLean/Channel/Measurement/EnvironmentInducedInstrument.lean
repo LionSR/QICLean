@@ -6,10 +6,10 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Channel.KrausMap.KrausRectangular
 public import QICLean.Channel.Dilation.OpenSystemRectangular
 public import QICLean.Channel.POVM.Basic
-public import QICLean.Channel.POVM.QuantumSteering
+public import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Channel.POVM.QuantumSteering
 
 /-!
 # Environment-induced instruments

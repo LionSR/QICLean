@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Generator-Level Compression Preservation (Wolf Proposition 7.6, (3) ↔ (4))

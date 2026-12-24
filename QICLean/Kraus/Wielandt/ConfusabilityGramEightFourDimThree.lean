@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourMatching
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourMatching
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # \((8, 4)\) Gram-span \(\dim T \le 3\) closure and non-scalar decoupled-reflection obstruction

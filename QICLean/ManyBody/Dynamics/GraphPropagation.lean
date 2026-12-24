@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
-public import QICLean.Analysis.Calculus.Volterra
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+import QICLean.Analysis.Calculus.Volterra
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Lieb–Robinson propagation in graph distance
@@ -227,8 +229,7 @@ private theorem heisenbergCommutatorNorm_le_of_disjoint_of_nonneg
   let f (r : ℝ) (Z : ι) : ℝ := heisenbergCommutatorNorm Φ.hamiltonian B Z.val r
   let coeff (Z : ι) (j : κ) : ℝ := if Disjoint Z.val (T j) then 0 else 2 * ‖Φ.term j‖
   let b (Z : ι) : ℝ := f 0 Z
-  have hf : Continuous f :=
-    continuous_pi fun Z => continuous_heisenbergCommutatorNorm _ B _
+  have hf : Continuous f := continuous_pi fun Z => continuous_heisenbergCommutatorNorm _ B _
   have hCoeff : ∀ Z j, 0 ≤ coeff Z j := fun Z j => by
     dsimp only [coeff]; split_ifs
     · exact le_rfl
@@ -351,8 +352,7 @@ private theorem heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg
     if Disjoint (T k) (T j) then 0 else 2 * ‖Φ.term j‖
   let c : ℝ := 2 * ‖B‖ * Real.exp (μ * R)
   let v : ℝ := 2 * vR * b₀ * Real.exp (2 * μ * R)
-  have hf : Continuous f :=
-    continuous_pi fun k => continuous_heisenbergCommutatorNorm _ B _
+  have hf : Continuous f := continuous_pi fun k => continuous_heisenbergCommutatorNorm _ B _
   have hCoeff : ∀ k j, 0 ≤ coeff k j := fun k j => by
     dsimp only [coeff]; split_ifs
     · exact le_rfl

@@ -5,13 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.Lattice.Plane
-public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Analysis.Support.ProjectionOrder
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Frustration-free interactions

@@ -7,7 +7,7 @@ module
 
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # The cluster expansion of an interaction: supports and commutation

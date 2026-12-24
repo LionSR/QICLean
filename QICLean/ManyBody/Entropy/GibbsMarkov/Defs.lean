@@ -11,12 +11,12 @@ public import QICLean.ManyBody.Sites.Lattice.IntegerBox
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.VonNeumann.EntropySubadditivity
-public import QICLean.Entropy.Relative.LiebTraceExponential
-public import QICLean.Entropy.StrongSubadditivity.Basic
-public import QICLean.Analysis.TraceInequality.TraceMulBound
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.Relative.LiebTraceExponential
+import QICLean.Entropy.StrongSubadditivity.Basic
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Gibbs states, free energy, and Markov entropy decomposition

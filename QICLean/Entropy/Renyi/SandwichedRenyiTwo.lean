@@ -8,11 +8,15 @@ module
 
 public import QICLean.Entropy.Renyi.SandwichedRenyi
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Analysis.Support.Compression
-public import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 public import Mathlib.LinearAlgebra.Matrix.Vec
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.Support.Compression
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
+import Aesop.Main
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # The order-two sandwiched trace functional

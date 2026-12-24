@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.JungRadius
-public import QICLean.Channel.POVM.TraceMemory
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+import QICLean.Analysis.Optimization.JungRadius
+import QICLean.Channel.POVM.TraceMemory
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Density replacement centers for finite measurement readout

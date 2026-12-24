@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Channel.LorentzNormalForm.SpinorAction
+import QICLean.Analysis.Real.EulerAngles
 
 /-!
 # The spinor epimorphism `SL(2,ℂ) → SO⁺(1,3)`

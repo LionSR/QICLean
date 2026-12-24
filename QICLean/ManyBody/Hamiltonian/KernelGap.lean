@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.Spectral.Perturbation.KernelGapPerturbation
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Analysis.Support.InverseSandwich
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Analysis.Topology.MatrixRankClosed
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Perturbation.KernelGapPerturbation
+import QICLean.Spectral.Gap.PositiveComparisonGap
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # The gap above the kernel

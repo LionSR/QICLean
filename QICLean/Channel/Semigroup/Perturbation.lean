@@ -6,18 +6,16 @@ Authors: TNLean contributors
 module
 
 
-public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Topology.Algebra.Order.Floor
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Semigroup.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Topology.Algebra.Order.Floor
+import Aesop.Main
+import Mathlib.Analysis.ODE.Gronwall
 
 /-!
 # Perturbation theory for dynamical semigroups — Wolf Section 7.1

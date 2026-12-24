@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.FreeModule.PID
-public import QICLean.Representation.Character.SemiRegular
-public import QICLean.Representation.Character.TensorProduct
-public import QICLean.Representation.Character.Twirl
+public import QICLean.Representation.Character.Delta
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.Twirl
 
 /-!
 # Semi-regularity and faithful group-algebra actions

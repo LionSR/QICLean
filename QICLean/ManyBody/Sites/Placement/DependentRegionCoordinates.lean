@@ -5,11 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.ManyBody.Sites.Placement.RegionPlacement
 public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.ManyBody.Sites.Cut
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.Placement.Basic
 

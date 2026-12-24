@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Symmetric
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Group.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Expectations in two overlapping unit vectors

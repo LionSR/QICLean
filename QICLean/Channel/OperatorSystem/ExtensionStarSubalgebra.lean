@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.OperatorSystem.ExtensionDirectSum
-public import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
+import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Extending completely positive maps into matrix star subalgebras

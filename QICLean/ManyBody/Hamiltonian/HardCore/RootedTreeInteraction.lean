@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
 
 /-!
 # The local terms of the Hastings tree Hamiltonian

@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
 public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.Finset.BooleanAlgebra
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Configurations of a system of sites

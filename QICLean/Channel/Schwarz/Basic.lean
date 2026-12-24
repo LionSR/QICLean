@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.KrausMap.KrausAction
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # CP Schwarz / Multiplicative-domain formalization for Kraus maps

@@ -5,7 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenRightKernel
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
+import QICLean.Kraus.Wielandt.ConfusabilitySixDimThirteenRightKernel
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
+import QICLean.Kraus.Wielandt.ConfusabilityLeftKernelRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencil
 
 /-!
 # \(D = 6, r = 12\) exact \(S_0\)-block lock and dual left-kernel symmetry

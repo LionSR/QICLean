@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
-public import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
 public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Algebra.Group.Conj
+public import Mathlib.SetTheory.Cardinal.Finite
+public import QICLean.Init.EmptyIndex
+import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Counting partitions

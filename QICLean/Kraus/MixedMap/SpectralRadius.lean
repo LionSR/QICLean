@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 public import QICLean.Kraus.MixedMap.Basic
-
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Spectral radius of mixed finite-family maps

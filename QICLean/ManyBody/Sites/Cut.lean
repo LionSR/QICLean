@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Basic
 public import QICLean.Entropy.Surprisal.GapSurprisal
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Supports crossing a cut

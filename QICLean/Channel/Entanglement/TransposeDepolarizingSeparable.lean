@@ -8,6 +8,7 @@ module
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Positive.TransposeDepolarizingReference
 public import Mathlib.Logic.Equiv.Fin.Rotate
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Finite separability certificate for the symmetric Werner–Holevo channel

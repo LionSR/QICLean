@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausLeftKernel
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausLeftKernel
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityElevenKrausRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
 
 /-!
 # Unconditional \(D = 6, r = 11, \dim W = 14\) \(S_0\)-block filtration and rank-\(3\) lock

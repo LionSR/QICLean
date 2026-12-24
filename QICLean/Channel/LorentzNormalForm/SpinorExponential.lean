@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.LorentzNormalForm.SpinorCover
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Exponential formulas for the Lorentz spinor cover

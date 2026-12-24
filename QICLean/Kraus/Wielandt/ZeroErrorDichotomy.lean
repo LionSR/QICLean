@@ -6,11 +6,18 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # The zero-error dichotomy for channels with a full-rank fixed point

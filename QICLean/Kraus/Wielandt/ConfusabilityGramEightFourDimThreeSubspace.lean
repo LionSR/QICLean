@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThreeWeighted
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThreeWeighted
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThreeScalar
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Strengthened \((8, 4)\) Gram-span lower bound for \(\dim_{\mathbb{C}} K \ge 3\)

@@ -5,11 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.PlacedConfiguration
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import Mathlib.Analysis.CStarAlgebra.Projection
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import Mathlib.Analysis.CStarAlgebra.Projection
 
 /-!
 # Hard-core qubit lowering and particle number

@@ -9,6 +9,8 @@ public import QICLean.Circuit.Party.Compression.SourceSampling.Law
 public import QICLean.Circuit.Party.Compression.SourceSampling.SchmidtCoordinates
 public import QICLean.Analysis.Real.SampleCount
 public import Mathlib.MeasureTheory.Integral.Average
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Probability.Concentration.WeightedSourceError
 
 /-!
 # Integrable errors of the sampled sources and the choice of one sample

@@ -6,14 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.Basic
-public import QICLean.Channel.Semigroup.Kernel
-public import QICLean.Channel.Irreducible.Basic
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Real.Pi.Irrational
+public import Mathlib.NumberTheory.Real.Irrational
+public import QICLean.Channel.Basic
+import Mathlib.Analysis.Real.Pi.Irrational
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Irreducibility implies primitivity for quantum dynamical semigroups — Proposition 7.5

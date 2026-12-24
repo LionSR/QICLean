@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Party.Syntax.AddPair
 public import QICLean.Circuit.Party.Syntax.PartyCircuit
 public import QICLean.Circuit.Core.GateSum
+public import QICLean.Analysis.Norm.VectorPreparation
 
 /-!
 # Pair sources and pair effects

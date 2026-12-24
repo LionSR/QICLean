@@ -7,8 +7,10 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.SupDistance
 public import Mathlib.Combinatorics.SimpleGraph.Density
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.GraphBoundary
+import QICLean.ManyBody.Sites.Lattice.SupportCounting
 
 /-!
 # Integer rectangles and nested contours around a cut

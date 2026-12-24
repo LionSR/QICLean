@@ -7,8 +7,10 @@ module
 
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Channel.Positive.TraceMemoryCoefficient
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Channel.TraceNormContractivity
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.TraceNormContractivity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # State-level Markov–Dobrushin minorization

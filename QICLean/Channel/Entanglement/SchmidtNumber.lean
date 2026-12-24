@@ -6,9 +6,11 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Channel.Positive.NPositivityChainStrict
-public import QICLean.Channel.Positive.ReductionCriterion
 public import QICLean.Channel.Entanglement.Separable
 public import QICLean.Channel.Schwarz.ChoiCompression
+import QICLean.Channel.Positive.ReductionCriterion
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # The Schmidt number and the full reduction criterion

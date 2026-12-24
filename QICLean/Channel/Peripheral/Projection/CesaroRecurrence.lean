@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
-public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
 public import QICLean.Channel.Peripheral.Projection.SpectralProjection
@@ -14,6 +12,9 @@ public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import QICLean.Analysis.Real.Dirichlet
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # The recurrent subsequence and Cesàro spectral identities — Wolf Proposition 6.3

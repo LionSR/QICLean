@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.StarSubalgebra.BlockForm
 public import QICLean.Algebra.Kronecker.TensorMap
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # Commuting overlapping operators

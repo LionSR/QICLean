@@ -7,11 +7,15 @@ module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-public import QICLean.Entropy.Surprisal.MarginalTails
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.SupportedDecomposition
-public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Spectral.LowEnergy.Coordinates
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Upper bounds for the gap of an open chain

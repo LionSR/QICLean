@@ -6,11 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.Positive.ProjectiveTraceContraction
 public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Qubit amplitude damping

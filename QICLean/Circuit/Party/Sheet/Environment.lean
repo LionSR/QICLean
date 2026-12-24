@@ -7,6 +7,8 @@ module
 
 public import QICLean.Circuit.Party.Sheet.Placement
 public import Mathlib.Logic.Equiv.Set
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Bases of a sheet with a prescribed environment

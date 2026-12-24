@@ -13,10 +13,11 @@ public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Algebra.Word.CoreWordCoefficients
 public import Mathlib.Algebra.Polynomial.Eval.Coeff
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import QICLean.Algebra.Word.TwoMarkerMiddleWords
+import QICLean.Algebra.Word.CoreWordCoefficients
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Algebraic bounds for operator Schmidt rank

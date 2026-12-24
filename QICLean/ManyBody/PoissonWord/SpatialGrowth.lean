@@ -6,11 +6,18 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
-public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Probability.PoissonWord.WeightedGrowth
 public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
 public import QICLean.ManyBody.Sites.GraphBall
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Probability.PoissonWord.PoissonWordMarked
+public import QICLean.Spectral.Filter.FilterLocality
+import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
+import QICLean.Probability.PoissonWord.WeightedGrowth
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 
 /-!
 # Actual channel-family weighted rows on a finite lattice domain

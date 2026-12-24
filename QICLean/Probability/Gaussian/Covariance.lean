@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Probability.Gaussian.Basic
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Centered circular complex Gaussian covariance

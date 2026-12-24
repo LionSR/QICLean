@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Data.Fintype.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.Finset.Disjoint
 
 /-!
 # Dyadic blocks of a finite set

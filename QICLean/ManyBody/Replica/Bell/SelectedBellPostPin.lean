@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
 public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
-public import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
-public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
+import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
+import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
+import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The exact pin identity for the literal selected Bell postvector

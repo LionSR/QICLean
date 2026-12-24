@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Cycles.DensityBlockFacePermutation
 public import QICLean.Channel.Peripheral.Cycles.MatchedBlockEndomorphism
 public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Channel.Peripheral.Asymptotic.PositiveInverse
+public import QICLean.Channel.Peripheral.Cycles.DensityBlockDynamics
+import QICLean.Channel.Peripheral.Cycles.DensityBlockFacePermutation
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Channel.Peripheral.Asymptotic.PositiveInverse
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Schwarz inequalities on Wolf's matched density blocks

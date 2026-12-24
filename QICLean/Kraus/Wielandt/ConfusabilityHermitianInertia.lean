@@ -5,7 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Kraus.Wielandt.ConfusabilityExactStructure
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Positive.NPositivityChainStrict
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+import QICLean.Kraus.Wielandt.ConfusabilityGrassmannSlice
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilitySharpBounds
 
 /-!
 # General-\(D\) Hermitian inertia \(\ge (2, 2)\) and rank-\(4\) \((2, 2)\) witness at \(D = 6\)

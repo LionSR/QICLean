@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Coherent.CoherentLog
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import QICLean.Representation.Coherent.Measure
+public import Mathlib.MeasureTheory.Function.L1Space.HasFiniteIntegral
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Coherent.CoherentLog
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Representation.Coherent.InjectionPoly
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Coherent measures on the unit sphere

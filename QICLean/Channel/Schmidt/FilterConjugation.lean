@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.SchmidtTilt
-public import QICLean.Analysis.Real.LogClipping
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+import QICLean.Channel.Schmidt.SchmidtTilt
+import QICLean.Analysis.Real.LogClipping
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Complex.StripQuadratic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Conjugation by a clipped filter in Schmidt coordinates

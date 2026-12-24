@@ -17,6 +17,8 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.Tactic.Abel
 public import QICLean.ManyBody.Sites.Lattice.RingBlocks
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The graph of a metric interaction range

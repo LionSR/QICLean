@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import QICLean.Kraus.Wielandt.ConfusabilitySpan
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Hermitian quartic singularity and quadratic eigenvector extraction

@@ -5,16 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 public import QICLean.ManyBody.Sites.Lattice.Line
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Regional entropies on the chain

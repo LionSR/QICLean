@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Algebra.PartialTrace
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Marginal support lemma for tripartite density matrices

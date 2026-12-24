@@ -5,15 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Module
-public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 
 /-!
 # Cyclic sums over `ZMod`

@@ -6,12 +6,13 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Embedding a space while replacing its occupied frame

@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.Topology.Algebra.Module.Spaces.CompactConvergenceCLM
 public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
-public import QICLean.Channel.Basic
 public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Analysis.Order.DensityMatrix
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.Algebra.Module.Spaces.CompactConvergenceCLM
 
 /-!
 # Kernel / fixed-point connections for semigroup generators

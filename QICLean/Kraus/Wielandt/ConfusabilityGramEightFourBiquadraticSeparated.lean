@@ -5,7 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticDiag
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticDiag
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticCycle
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Floor.Defs
 
 /-!
 # Separated Case B1 and complete \(C_4\) closure for the \((8, 4)\) biquadratic branch

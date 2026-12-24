@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Scalar \(3\)-dimensional Gram-span rigidity in \(M_3(\mathbb{C})\)

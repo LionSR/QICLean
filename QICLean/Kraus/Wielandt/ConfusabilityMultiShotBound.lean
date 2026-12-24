@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.RankOneFactorization
-public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityLowDim
 
 /-!
 # Multi-shot zero-error capacity vanishing from rectangular determinantal compression

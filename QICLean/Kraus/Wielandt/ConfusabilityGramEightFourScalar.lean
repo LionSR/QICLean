@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarGraph
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarGraph
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarHermitian
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalarPauli
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 
 /-!
 # Complete elementary closure of the scalar \((8, 4)\) Gram-span branch

@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
 public import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
-public import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
-public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
+import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import QICLean.Analysis.Parameter.ReferencePolynomialBound
+import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # A complete polynomial bond with a length-dependent filter count

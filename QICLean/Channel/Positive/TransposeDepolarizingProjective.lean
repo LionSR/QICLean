@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
-public import QICLean.Channel.Positive.DepolarizingProjective
 public import QICLean.Channel.Positive.ProjectiveTraceContraction
 public import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Projective diameters of the transpose-depolarizing endpoints

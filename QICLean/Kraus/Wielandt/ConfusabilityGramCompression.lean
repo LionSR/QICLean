@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Positive.NPositivityChainStrict
-public import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
-public import QICLean.Kraus.Wielandt.ConfusabilityGramScalarRigidity
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import QICLean.Kraus.Wielandt.ConfusabilityGramScalarRigidity
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityGramDiagonalRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Gram-span rigidity at \((6, 3)\), sharp \(D = 6\) compression ceiling, and full-span lemma

@@ -5,14 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.Tactic.NoncommRing
 public import Mathlib.Tactic.Abel
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Weighted projections and their range restrictions

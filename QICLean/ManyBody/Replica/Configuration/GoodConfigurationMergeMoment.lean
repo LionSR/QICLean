@@ -5,15 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeTransport
 public import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
 public import QICLean.Representation.TensorPower.PairMergeDeficit
-public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 public import QICLean.Representation.TensorPower.PairMergeMoment
-public import QICLean.Representation.Permutation.MergeExponential
 public import QICLean.ManyBody.Replica.Configuration.JointDensity
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Representation.Replica.PermutationCovariance
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeTransport
+import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.Representation.Permutation.MergeExponential
+import QICLean.Representation.Replica.PermutationCovariance
+import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Spectral.Filter.Gaussian.Reindex
 
 /-!
 # Merge moments in the actual five-factor good density

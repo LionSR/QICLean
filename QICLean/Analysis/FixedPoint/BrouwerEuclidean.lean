@@ -5,16 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-public import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.LinearAlgebra.Matrix.Polynomial
-public import Mathlib.MeasureTheory.Function.Jacobian
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Bounded uniformly continuous maps of a Euclidean space have fixed points

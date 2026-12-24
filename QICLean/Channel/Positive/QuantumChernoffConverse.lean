@@ -8,6 +8,8 @@ module
 public import Mathlib.Topology.Instances.EReal.Lemmas
 public import QICLean.Channel.Positive.ClassicalChernoffConverse
 public import QICLean.Channel.Positive.QuantumChernoff
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Quantum Chernoff converse and asymptotic rate equality

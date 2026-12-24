@@ -5,14 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Caratheodory
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Basic.Complex.BigOperators
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Convex.Caratheodory
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Sparse positive couplings and prescribed Kraus marginals

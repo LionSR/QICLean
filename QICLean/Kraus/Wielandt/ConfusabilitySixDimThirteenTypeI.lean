@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityTypeIPencilCoords
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
 
 /-!
 # Pure \(M_{3 \times 6}(\mathbb{C})\) Type I pencil obstructions for \(9\)-dimensional spaces

@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Subregion
-public import QICLean.Analysis.Isometry.FramePerturbation
 public import Mathlib.Algebra.Star.StarProjection
+public import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Regional operators placed in the global configuration space

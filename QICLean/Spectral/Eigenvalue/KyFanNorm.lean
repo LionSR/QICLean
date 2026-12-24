@@ -6,8 +6,11 @@ Authors: Sirui Lu
 module
 
 public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.Matrix.PosDef
-public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Sum of the largest eigenvalues of a Hermitian matrix (Ky Fan's principle)

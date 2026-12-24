@@ -9,7 +9,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Data.Fin.Basic
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Closed spectral subspaces in isometric coordinates

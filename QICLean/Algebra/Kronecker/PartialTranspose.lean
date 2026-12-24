@@ -8,7 +8,6 @@ module
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Bipartite partial transpose and the PPT property

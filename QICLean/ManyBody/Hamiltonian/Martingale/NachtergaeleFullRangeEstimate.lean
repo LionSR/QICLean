@@ -6,10 +6,14 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import QICLean.ManyBody.Hamiltonian.Martingale.MovingWindowCount
-public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
 public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import QICLean.ManyBody.Hamiltonian.Martingale.MovingWindowCount
+import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Nachtergaele's C1--C3 energy estimate

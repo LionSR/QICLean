@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.AddedSiteSpace
+public import QICLean.Representation.Permutation.LabelProjectors
 
 /-!
 # Inserting a tensor power at an additional site

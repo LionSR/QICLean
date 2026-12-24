@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.LSymbol
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Restricted scalar gauges

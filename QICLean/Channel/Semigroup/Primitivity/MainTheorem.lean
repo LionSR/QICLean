@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Semigroup.Primitivity.IrreducibleAnalysis
 public import QICLean.Channel.Semigroup.Primitivity.Basic
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Semigroup.Kernel
+import QICLean.Channel.Semigroup.Primitivity.IrreducibleAnalysis
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 
 /-!
 # Primitivity of a quantum dynamical semigroup

@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Error and normalization of the distributed protocol

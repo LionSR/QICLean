@@ -6,8 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
-public import QICLean.Channel.POVM.TraceMemory
-public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Channel.Positive.MeasurePrepareBinary
+import QICLean.Channel.POVM.TraceMemory
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Optimal replacement for three-outcome measurement readout

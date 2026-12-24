@@ -10,6 +10,8 @@ public import QICLean.Channel.FixedPoint.Algebra.Algebra
 public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Conditional expectations onto fixed-point algebras

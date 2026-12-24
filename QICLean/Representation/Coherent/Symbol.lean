@@ -7,7 +7,9 @@ module
 
 public import QICLean.Representation.Coherent.InjectionPoly
 public import Mathlib.Algebra.FreeAlgebra
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # Coherent symbols of operator sequences on the symmetric subspace

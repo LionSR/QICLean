@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceInequality.EntropyHolder
-public import QICLean.Analysis.Real.LogMoments
+public import QICLean.Analysis.FunctionalCalculus.NormalizedRows
+import QICLean.Analysis.Real.LogMoments
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Conditional collision bounds

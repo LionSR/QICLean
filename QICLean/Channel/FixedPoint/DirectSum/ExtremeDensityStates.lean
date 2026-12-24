@@ -7,10 +7,13 @@ module
 
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Analysis.Convex.Extreme
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import QICLean.Analysis.TraceInequality.TracePurity
-public import QICLean.Channel.Positive.TraceNormContractionCoefficient
-public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+public import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.Positive.TraceNormContractionCoefficient
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Convex-extreme density states in matrix algebras and finite direct sums

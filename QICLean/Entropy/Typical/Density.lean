@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Typical.Spectrum
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Density matrices restricted to selected spectral indices

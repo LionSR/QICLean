@@ -5,15 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Channel.POVM.Basic
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
 public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Quantum steering via instruments (Wolf Chapter 1, Proposition 1.3)

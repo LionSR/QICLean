@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 public import Mathlib.Analysis.Normed.Group.Continuity
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.Analysis.LocallyConvex.SeparatingDual
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Power decay below spectral radius one

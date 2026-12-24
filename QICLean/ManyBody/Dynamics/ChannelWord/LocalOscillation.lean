@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+public import QICLean.ManyBody.Sites.SiteOscillation
+import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 
 /-!
 # Finite local-channel oscillation increments

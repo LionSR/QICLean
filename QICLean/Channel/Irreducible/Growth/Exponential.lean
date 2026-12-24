@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.Irreducible.Growth.KernelDescent
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Irreducible.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.Growth.Preservation
 
 /-!
 # Exponential condition for irreducible positive maps

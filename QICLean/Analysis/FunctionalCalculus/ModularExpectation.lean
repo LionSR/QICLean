@@ -8,10 +8,12 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Analysis.Complex.StripQuadratic
-public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Complex.StripQuadratic
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Modular conjugation of a bipartite observable in Schmidt coordinates

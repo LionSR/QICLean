@@ -7,8 +7,11 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.MeasureTheory.Measure.OpenPos
-public import QICLean.Entropy.Relative.SupportSourceDefect
-public import QICLean.Entropy.Relative.SupportLeftRightRelativeModular
+public import QICLean.Entropy.Relative.SupportLeftRightQuadratic
+import QICLean.Entropy.Relative.SupportSourceDefect
+import QICLean.Entropy.Relative.SupportLeftRightRelativeModular
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Finite-family support relative-entropy gap

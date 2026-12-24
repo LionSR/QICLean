@@ -7,7 +7,7 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Hermitian lifts of rectangular intertwiners

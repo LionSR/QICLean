@@ -7,7 +7,8 @@ module
 
 public import QICLean.ManyBody.Replica.AddedSite.TensorInsertion
 public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
-public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.Config
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Physical Bell coordinates and the actual insertion

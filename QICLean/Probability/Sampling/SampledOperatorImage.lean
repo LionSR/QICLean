@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
-public import QICLean.Analysis.TensorProduct.OperatorPower
-public import QICLean.Analysis.Parameter.ViableNodeParameters
+import QICLean.Analysis.Parameter.ViableNodeParameters
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Actual images of sampled spaces under operator words

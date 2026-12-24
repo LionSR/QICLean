@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-public import QICLean.Spectral.LowEnergy.DominantEigenvector
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
 public import QICLean.Channel.Gluing.BoundaryGluing
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Spectral.LowEnergy.DominantEigenvector
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 
 /-!
 # Bounds for every dominant eigenvector of a glued state

@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
-public import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Normal-form reduction and degree-1 elimination for the 4B-0a branch at \((8, 4)\)

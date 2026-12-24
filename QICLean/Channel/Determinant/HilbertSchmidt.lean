@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Determinant.Bound
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.InnerProductSpace.Positive
-public import Mathlib.Analysis.InnerProductSpace.Trace
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Determinant.Basic
+import QICLean.Channel.Determinant.Bound
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Channel.Schwarz.Basic
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Hilbert--Schmidt auxiliary lemmas for determinant saturation

@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThreeScalar
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDimThreeScalar
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Weighted-master closure for the non-scalar \(\dim K = 3, \dim T \le 3\) branch at \((8, 4)\)

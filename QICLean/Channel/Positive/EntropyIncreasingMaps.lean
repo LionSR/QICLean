@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Convex.Jensen
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Analysis.Majorization.DensityMatrixMajorization
 public import QICLean.Channel.Basic
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy increasing positive maps and doubly stochastic majorization

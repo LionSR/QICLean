@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
+public import QICLean.ManyBody.Sites.GraphBoundary
+public import QICLean.ManyBody.Sites.Lattice.Plane
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Closed-square samples and their crossing edges

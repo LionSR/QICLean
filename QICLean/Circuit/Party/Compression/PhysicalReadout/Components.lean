@@ -7,7 +7,10 @@ module
 
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Analysis.Norm.VectorPreparation
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Physical components of the outputs of words

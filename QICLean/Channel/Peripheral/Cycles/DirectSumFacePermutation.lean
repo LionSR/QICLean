@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
-public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
-public import QICLean.Channel.Wigner.ProjectivePureState
-public import Mathlib.Analysis.Normed.Module.Connected
-public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+import QICLean.Channel.Wigner.ProjectivePureState
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Permutation of pure-state faces in finite matrix direct sums

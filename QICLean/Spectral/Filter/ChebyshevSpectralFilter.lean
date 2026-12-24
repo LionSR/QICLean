@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ChebyshevFilter
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import QICLean.Analysis.TraceNorm.JordanSupport
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Analysis.Real.ChebyshevFilter
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # Hermitian Chebyshev filters and isolated-energy projections

@@ -5,10 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import QICLean.Channel.KrausMap.KrausGauge
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Semigroup.Primitivity.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Semigroup.Basic
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.KrausMap.KrausGauge
+import QICLean.Channel.KrausMap.KrausMap
+import Mathlib.Analysis.Calculus.Deriv.Linear
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Irreducible.Similarity
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Auxiliary lemmas for primitivity of quantum dynamical semigroups

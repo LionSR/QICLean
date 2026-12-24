@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import QICLean.Analysis.FunctionalCalculus.NormalizedRows
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Spectral Hölder bounds

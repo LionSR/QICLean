@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Matrix.PosDef
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.Analysis.Matrix.Spectrum
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Hermitian matrix extremal eigenvalues

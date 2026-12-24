@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Physical excitation counts on finitely many replicas

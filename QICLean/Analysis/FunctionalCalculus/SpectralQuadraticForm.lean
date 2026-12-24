@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.Convex.Jensen
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Spectral formulas for vector quadratic forms

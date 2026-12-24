@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Phase-minimized distance between vectors

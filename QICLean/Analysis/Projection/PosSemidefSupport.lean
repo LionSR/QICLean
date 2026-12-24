@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support projections of finite Hermitian matrices

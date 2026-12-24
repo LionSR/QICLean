@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Gluing.BoundaryGluing
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Analysis.Norm.MatrixL2Contraction
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Compressed boundary marginal map and program perturbation

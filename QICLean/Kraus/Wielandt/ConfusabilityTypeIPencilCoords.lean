@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilitySpan
 
 /-!
 # Adapted Type I coordinates and \(3 \times 6\) block stacking at \(D = 6\)

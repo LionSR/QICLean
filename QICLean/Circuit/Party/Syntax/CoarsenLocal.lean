@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Syntax.Restrict
 public import QICLean.Circuit.Party.Syntax.OnCell
+public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Party operations of coarsened, framed and restricted circuits

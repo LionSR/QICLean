@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.Ring.Basic
-public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Basic
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Exact power preservation and corner perturbations

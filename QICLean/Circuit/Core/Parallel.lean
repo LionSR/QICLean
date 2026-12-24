@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Core.Seq
 public import QICLean.ManyBody.Sites.Product.ProductFamily
-public import QICLean.ManyBody.Sites.RegionUnion
+public import QICLean.Circuit.Core.Cost
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Layers of gates on several cells

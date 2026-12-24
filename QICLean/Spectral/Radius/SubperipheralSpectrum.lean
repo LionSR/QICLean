@@ -5,10 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Complex.Norm
-public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.Order.ConditionallyCompleteLattice.Finset
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.RingTheory.SimpleModule.Basic
 
 /-!
 # Wolf's subperipheral spectral modulus and maximal Jordan dimension

@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Logic.Equiv.Fintype
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Counting interaction supports and their weights

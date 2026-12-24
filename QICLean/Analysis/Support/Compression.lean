@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Aesop.Main
 
 /-!
 # Faithful compression of a PSD matrix onto its support

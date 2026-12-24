@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
-public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Kraus maps between finite sums of matrix algebras

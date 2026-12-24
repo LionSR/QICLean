@@ -5,7 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Analysis.Order.WeylMonotonicity
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
 # Unitary comparison for monotone scalar functions

@@ -7,8 +7,8 @@ module
 
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
 public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Analysis.Optimization.TraceEffectTesting
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.Optimization.TraceEffectTesting
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Spectral tails and trace-norm approximation

@@ -6,6 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Approximate semidefinite certificates and fixed-data perturbations

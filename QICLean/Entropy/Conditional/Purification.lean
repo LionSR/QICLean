@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Conditional.FilterSlack
-public import QICLean.Analysis.Parameter.MoveBounds
+import QICLean.Analysis.Parameter.MoveBounds
+import QICLean.Entropy.Conditional.FilterEntropy
+import QICLean.Entropy.Conditional.ModularDistance
 
 /-!
 # Purifications and the one-filter bound

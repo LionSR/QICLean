@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.LowEnergy.HierarchicalProjection
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # All levels of Hastings' hierarchical projection and the energy of its final state

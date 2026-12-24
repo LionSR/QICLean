@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.Analysis.Normed.Group.Quotient
 public import Mathlib.LinearAlgebra.Complex.Module
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -13,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.RCLike.Lemmas
 public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # Bases from commutators

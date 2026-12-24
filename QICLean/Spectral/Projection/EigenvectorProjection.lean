@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Rank-one eigenvector projections

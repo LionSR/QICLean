@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import Mathlib.Analysis.Convex.StdSimplex
+import Mathlib.Topology.Algebra.Module.Basic
 
 /-!
 # The probability simplex in real coordinates

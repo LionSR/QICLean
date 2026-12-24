@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Majorization.LidskiiInequalities
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Analysis.Majorization.KyFanDominance
+public import QICLean.Analysis.TraceInequality.SchattenVariational
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Russo--Dye theorem, Schatten norm comparisons, moment inequalities, and Ky Fan variation

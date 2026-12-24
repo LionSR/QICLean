@@ -6,13 +6,18 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import QICLean.Channel.POVM.TraceMemory
-public import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+import QICLean.Channel.POVM.TraceMemory
+import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Replacement error for the randomly chosen Pauli X or Z measurement

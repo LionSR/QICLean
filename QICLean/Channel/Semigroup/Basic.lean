@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Channel.Basic
-public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Tactic.Module
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
 # Quantum Dynamical Semigroups — Definitions and Proposition 7.1

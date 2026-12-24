@@ -5,12 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.HermitianMatrixCone
-public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.KrausMap.KrausRank
-public import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Topology.Order.Compact
+import QICLean.Analysis.Optimization.HermitianMatrixCone
+import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
 
 /-!
 # Rank reduction at the boundary of a positive matrix pencil

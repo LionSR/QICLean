@@ -5,9 +5,12 @@ Authors: Sirui Lu, QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Channel.Basic
 public import QICLean.Spectral.Radius.SubperipheralSpectrum
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Complex spectral bounds from traceless Hermitian contraction

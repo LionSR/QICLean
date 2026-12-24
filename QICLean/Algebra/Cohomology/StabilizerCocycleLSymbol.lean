@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
-public import QICLean.Algebra.Cohomology.LSymbol
 public import QICLean.Algebra.Cohomology.StabilizerTransition
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Permutation two-cochains induced from stabilizer cocycles

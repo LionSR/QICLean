@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.KrausMap.KrausRank
 public import QICLean.Channel.LorentzNormalForm.SpinorAction
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Canonical qubit-channel representatives

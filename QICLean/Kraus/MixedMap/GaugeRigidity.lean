@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausGauge
-public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Kraus.MixedMap.Basic
-
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Data.Matrix.Block
+public import Mathlib.Analysis.Complex.Norm
+import QICLean.Channel.KrausMap.KrausGauge
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Gauge rigidity for finite matrix families

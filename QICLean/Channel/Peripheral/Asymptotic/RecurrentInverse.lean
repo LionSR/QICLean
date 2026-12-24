@@ -11,6 +11,7 @@ public import QICLean.Channel.Schwarz.Closure
 public import QICLean.Channel.Schwarz.TwoPositive
 public import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 public import Mathlib.Topology.MetricSpace.Sequences
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The recurrent inverse on Wolf's asymptotic image

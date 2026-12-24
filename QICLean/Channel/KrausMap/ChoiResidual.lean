@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Choi.RectangularChoi
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-public import QICLean.Channel.Choi.JamiolkowskiSpectrum
-public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Rectangular Choi residual estimates

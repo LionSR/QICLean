@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.CornerCompression
-public import QICLean.Channel.Basic
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -15,6 +13,8 @@ public import Mathlib.LinearAlgebra.Matrix.StdBasis
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Determinant interface and unitary channels

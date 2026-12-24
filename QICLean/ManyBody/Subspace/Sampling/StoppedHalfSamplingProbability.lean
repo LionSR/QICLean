@@ -6,16 +6,17 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Probability.Measure.FiniteProductSectionProbability
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
-public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
 public import QICLean.ManyBody.Subspace.Trimming
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
-public import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
+import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
+import QICLean.Probability.Measure.FiniteProductSectionProbability
+import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
+import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
 
 /-!
 # Joint original-target probability for stopped half-dimensional resampling

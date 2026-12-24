@@ -15,8 +15,8 @@ public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Cohomology.CircleCohomology
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 
 /-!
 # Direct sums with a common projective factor system

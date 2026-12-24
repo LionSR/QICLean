@@ -6,11 +6,16 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Data.Nat.Log
-public import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
-public import QICLean.ManyBody.Sites.Template.CoreCounts
-public import QICLean.ManyBody.Sites.Template.ShellCover
-public import QICLean.ManyBody.Sites.Template.SafeRectangles
-public import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
+import QICLean.ManyBody.Sites.Template.CoreCounts
+import QICLean.ManyBody.Sites.Template.ShellCover
+import QICLean.ManyBody.Sites.Template.SafeRectangles
+import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+import QICLean.ManyBody.Sites.Template.Clearance
 
 /-!
 # Template entropy from a safe-box estimate

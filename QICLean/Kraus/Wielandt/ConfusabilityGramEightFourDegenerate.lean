@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerateNormalForm
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourHermitianPoly
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerateNormalForm
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourHermitianPoly
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadratic
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Complete elementary closure of the degenerate \(4\mathrm{B}\)-\(0\mathrm{a}\) branch at \((8, 4)\)

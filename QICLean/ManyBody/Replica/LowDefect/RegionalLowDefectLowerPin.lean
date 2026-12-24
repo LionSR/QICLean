@@ -9,15 +9,15 @@ public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
 public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetric
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-public import QICLean.Analysis.Order.InverseCompressionLowerPin
-public import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
-public import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
-public import QICLean.ManyBody.Replica.Configuration.GoodPhysicalExponential
-public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Representation.Replica.LowDefectProjection
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
-public import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
+import QICLean.Analysis.Order.InverseCompressionLowerPin
+import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
+import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationExpectation
+import QICLean.ManyBody.Replica.Configuration.GoodPhysicalExponential
+import QICLean.Analysis.Real.ExcitationSubsetCounts
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
 
 /-!
 # Uniform regional lower bounds in one symmetric coordinate space

@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
-public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Order.Interval.Finset.Fin
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Order.LowEnergyPerturbation
 
 /-!
 # Small positive eigenvalues from a Rayleigh bound

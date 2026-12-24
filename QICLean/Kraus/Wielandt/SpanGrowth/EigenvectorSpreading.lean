@@ -12,6 +12,8 @@ public import Mathlib.LinearAlgebra.Matrix.StdBasis
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.StdBasis
 public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Vector spreading for a finite Kraus family

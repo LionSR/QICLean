@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.Jamiolkowski
-public import QICLean.Channel.Schwarz.ChoiCompression
-public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
-public import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Channel.Choi.Rectangular
 
 /-!
 # Complete positivity from positivity, commutative side (Wolf Proposition 1.6)

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Character.Branching
-public import QICLean.Representation.SchurWeyl.Lift
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.Representation.SchurWeyl.Labels
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # Highest-weight vectors across the last copy

@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.Bound
 
 /-!
 # Nonzero Trace Product at Bounded Word Length (Lemma 1)

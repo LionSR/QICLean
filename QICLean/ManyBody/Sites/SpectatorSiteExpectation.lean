@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.SiteOscillation
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Norm.L2OpNormReindex
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Site expectations with an untouched spectator

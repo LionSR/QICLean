@@ -6,8 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
-public import QICLean.Channel.Positive.DepolarizingProjective
 public import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.Jamiolkowski
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # The transpose-depolarizing line

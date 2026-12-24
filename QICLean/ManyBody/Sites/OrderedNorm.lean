@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import QICLean.Analysis.Norm.ContractionChain
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.Placement.Basic
+import Mathlib.Analysis.Convex.Integral
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Ordered product norms and on-site unitary expansions

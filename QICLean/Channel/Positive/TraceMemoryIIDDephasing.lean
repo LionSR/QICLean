@@ -9,6 +9,8 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 public import Mathlib.Probability.Independence.Basic
 public import QICLean.Channel.Positive.TraceMemoryDephasing
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Exact memory-loss law for independently sampled qubit dephasing

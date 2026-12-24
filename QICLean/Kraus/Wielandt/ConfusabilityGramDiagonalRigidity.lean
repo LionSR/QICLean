@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import QICLean.Kraus.Wielandt.ConfusabilityGramReflection
 
 /-!
 # Non-scalar \(3\)-dimensional Gram-span rigidity in \(M_3(\mathbb{C})\)

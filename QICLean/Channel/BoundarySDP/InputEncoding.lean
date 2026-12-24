@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational input representations and coordinate counts

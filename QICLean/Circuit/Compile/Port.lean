@@ -6,11 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.Dilation
-public import QICLean.Circuit.Compile.PermGate
-public import QICLean.Circuit.Compile.UnblockPortRouting
 public import QICLean.Circuit.Geometry.Port
 public import QICLean.Circuit.Geometry.Ring
-public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.Circuit.Compile.UnblockPortRouting
+import QICLean.Circuit.Core.Coarsen
 
 /-!
 # Compiling ring protocols to physical ports

@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Channel.Basic
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Rectangular Choi–Jamiolkowski representation of maps

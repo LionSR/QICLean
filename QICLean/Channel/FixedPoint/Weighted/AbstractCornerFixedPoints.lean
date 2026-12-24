@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 public import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
-public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
-public import QICLean.Algebra.StarSubalgebra.BlockForm
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+import QICLean.Algebra.StarSubalgebra.BlockForm
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Support-corner fixed points for positive maps

@@ -6,8 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
-public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Entanglement.BipartiteCopies
+import QICLean.Channel.Entanglement.RankOneCoherence
+import QICLean.Analysis.Order.PowerAmplification
+import QICLean.Channel.Entanglement.LocalTensorCopies
 
 /-!
 # Dimension-independent all-copy Bell-overlap bound for locally factorized maps

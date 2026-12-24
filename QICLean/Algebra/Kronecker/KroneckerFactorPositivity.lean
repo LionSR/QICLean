@@ -7,12 +7,12 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import QICLean.Algebra.Kronecker.PiKronecker
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Positive rescaling of the factors of a positive Kronecker product

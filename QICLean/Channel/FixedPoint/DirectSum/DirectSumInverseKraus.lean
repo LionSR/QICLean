@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Inverse completely positive maps between matrix direct sums

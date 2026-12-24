@@ -6,12 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Channel.Semigroup.LindbladForm.Basic
 public import QICLean.Channel.Semigroup.CPClosure
-public import QICLean.Analysis.Exponential.ProductFormula
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Channel.Choi.Jamiolkowski
+import QICLean.Analysis.Exponential.ProductFormula
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Lindblad Form — Euler Step Approximation (Wolf Proposition 7.3)

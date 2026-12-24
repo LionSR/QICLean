@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.TensorPower.PairMergeMoment
-public import QICLean.Representation.Permutation.MergeExponential
-public import QICLean.Analysis.Exponential.KroneckerExponential
-public import QICLean.Analysis.TraceNorm.TraceDistance
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Algebra.PartialTrace
+import QICLean.Representation.Permutation.MergeExponential
+import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # The two merge deficits on a common copy space

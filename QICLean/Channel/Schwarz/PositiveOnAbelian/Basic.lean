@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
 public import QICLean.Channel.Basic
-public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # Foundational positive-on-abelian matrix lemmas

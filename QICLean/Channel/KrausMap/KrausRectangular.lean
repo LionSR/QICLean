@@ -7,8 +7,9 @@ module
 
 public import QICLean.Channel.Choi.Rectangular
 public import QICLean.Channel.KrausMap.KrausRank
-public import QICLean.Channel.KrausMap.KrausRepresentation
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Rectangular Kraus representation theorem

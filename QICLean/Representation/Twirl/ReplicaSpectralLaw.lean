@@ -6,9 +6,15 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.SchurWeyl.WeylCharacter
-public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 public import QICLean.Representation.Partition.ReplicaGammaIntegral
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Probability.Haar.UnitaryHaar
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Representation.SchurWeyl.SchurLabelEstimates
+import QICLean.Representation.SchurWeyl.WeylDimension
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # The spectral law of the replica metrics

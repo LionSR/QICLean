@@ -6,11 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
 public import QICLean.Channel.Schwarz.TwoPositive
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Choi compression for the rank-one test

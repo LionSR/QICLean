@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Diagonal weighted Gram reflection rigidity in \(M_3(\mathbb{C})\)

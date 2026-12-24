@@ -7,6 +7,8 @@ module
 
 public import QICLean.Analysis.OperatorMean.FiniteTree
 public import QICLean.Channel.OperatorMean.MeanDerivative
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.Positive.NPositiveIntegral
 
 /-!
 # Normalized derivative maps of a finite mean tree

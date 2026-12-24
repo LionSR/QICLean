@@ -6,7 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Peripheral.Asymptotic.AsymptoticStateConvergence
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The converse comparison for convergence towards asymptotic states

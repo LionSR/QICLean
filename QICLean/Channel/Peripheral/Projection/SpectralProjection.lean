@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Projection.JordanBlocks
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import QICLean.Spectral.Jordan.JordanBasis
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.Spectral.Jordan.JordanBasis
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Peripheral spectral projections — Wolf Equations (6.11)–(6.13)

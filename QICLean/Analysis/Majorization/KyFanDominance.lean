@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Majorization.VectorSubmajorization
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
 public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Matrix.Spectrum
+import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Unitarily invariant norms and Ky Fan dominance

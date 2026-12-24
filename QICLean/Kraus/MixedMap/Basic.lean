@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Kraus.Word
-
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Channel.KrausMap.KrausAction
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Mixed maps of finite matrix families

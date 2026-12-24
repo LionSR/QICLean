@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.Edge
 public import Mathlib.Order.Prod.Lex.Basic
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The rectangular square lattice

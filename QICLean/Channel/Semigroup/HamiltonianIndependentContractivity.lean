@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Semigroup.RelaxationConditions
 public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
-public import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+import QICLean.Channel.Semigroup.RelaxationConditions
+import QICLean.Channel.Irreducible.Basic
 
 /-!
 # Algebraic companion to the Hamiltonian-independent contractivity conjecture

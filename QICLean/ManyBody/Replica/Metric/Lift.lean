@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.Integral
 public import QICLean.Representation.Coherent.Resolution
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.ManyBody.Replica.Metric.Integral
+import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 
 /-!
 # The integral representation in lifted form
@@ -32,7 +33,7 @@ The proofs are written from the paper; no Lean source was adapted.
 
 @[expose] public section
 
-open MeasureTheory Matrix Finset PermutationRepresentation Entropy
+open MeasureTheory Matrix Finset PermutationRepresentation
 open scoped MatrixOrder ComplexOrder Kronecker
 
 namespace TensorPower

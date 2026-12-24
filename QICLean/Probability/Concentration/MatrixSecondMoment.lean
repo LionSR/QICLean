@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Probability.Moments.Variance
 
 /-!
 # Matrix second moments from diagonal coefficient covariance

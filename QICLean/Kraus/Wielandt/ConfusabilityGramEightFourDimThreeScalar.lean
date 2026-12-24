@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Commutator trace identity, two-block resultant, and scalar \(\dim K = 3\) closure at \((8, 4)\)

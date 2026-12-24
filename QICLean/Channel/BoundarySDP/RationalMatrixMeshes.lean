@@ -6,6 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.BoundarySDP.Basic
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational matrix meshes and isometry approximation

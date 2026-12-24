@@ -5,10 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
-public import QICLean.Analysis.Real.StretchedExponentialSummability
-public import QICLean.Spectral.Perturbation.GapPerturbation
 public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.RegionExpectation
 
 /-!
 # Truncation of the positive constraints near a finite set

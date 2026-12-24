@@ -7,6 +7,8 @@ module
 
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Domain-wall invariants of the cyclic three-cocycles

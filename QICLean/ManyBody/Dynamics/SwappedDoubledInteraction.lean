@@ -10,6 +10,7 @@ public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Sites.Product.ProductForm
+public import QICLean.ManyBody.Sites.PairSwap
 
 /-!
 # The doubled interaction conjugated by the exchange of two copies

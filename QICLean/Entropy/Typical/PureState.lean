@@ -6,10 +6,15 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Typical.Density
-public import QICLean.Entropy.Conditional.ConditionalEntropy
-public import QICLean.Entropy.MutualInformation.ProductMarginals
-public import QICLean.Entropy.VonNeumann.Bipartite
 public import QICLean.Entropy.Typical.TypicalSet
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.MutualInformation.ProductMarginals
+import QICLean.Entropy.VonNeumann.Bipartite
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
 
 /-!
 # Typical spectral restrictions of bipartite pure states

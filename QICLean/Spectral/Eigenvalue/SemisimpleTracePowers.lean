@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.LinearAlgebra.Trace
-public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Semisimple
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Semisimple Endomorphisms with Rank-One Trace Powers

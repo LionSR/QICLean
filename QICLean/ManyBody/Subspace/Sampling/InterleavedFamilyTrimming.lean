@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 public import QICLean.ManyBody.Subspace.Trimming
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
-public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Interleaved operator-family application and collective trimming

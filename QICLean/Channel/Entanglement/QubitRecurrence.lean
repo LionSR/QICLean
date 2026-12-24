@@ -8,7 +8,8 @@ module
 public import QICLean.Analysis.Real.RecurrenceAmplification
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Channel.Entanglement.SeparableOperationTensor
-public import QICLean.Channel.Entanglement.LocalTensorCopies
+import QICLean.Channel.Entanglement.LocalTensorCopies
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Explicit finite twirl and two-qubit recurrence amplification

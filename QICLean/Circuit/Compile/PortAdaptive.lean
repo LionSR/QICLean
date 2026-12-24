@@ -8,6 +8,10 @@ module
 public import Mathlib.Data.Nat.Log
 public import QICLean.Circuit.Compile.PortCode
 public import QICLean.Circuit.Model.Measurement
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Bounded adaptive QCcc protocols compiled to physical ports

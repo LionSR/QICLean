@@ -5,14 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
+import Mathlib.RingTheory.Flat.Basic
+import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Matrix rank under scalar extension

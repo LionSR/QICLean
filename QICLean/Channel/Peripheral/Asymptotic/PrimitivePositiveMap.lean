@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-public import QICLean.Channel.Irreducible.Ergodicity
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-public import QICLean.Channel.Schwarz.Closure
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Channel.Schwarz.Closure
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Channel.Irreducible.CollatzWielandt
 
 /-!
 # Primitive positive maps: Wolf Theorem 6.7

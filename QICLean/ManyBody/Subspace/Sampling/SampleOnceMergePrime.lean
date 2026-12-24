@@ -9,8 +9,10 @@ public import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
 public import QICLean.ManyBody.Subspace.RegionalTensorMerge
 public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
-public import QICLean.Probability.Measure.AdaptiveSamplingProbability
-public import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Probability.Measure.AdaptiveSamplingProbability
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Sample-once interleaved merge procedure (Figure fig:merge-prime)

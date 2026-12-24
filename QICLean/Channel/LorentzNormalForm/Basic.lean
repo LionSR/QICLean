@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Basic
-public import QICLean.Channel.TransferMatrix.Basic
-public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.Choi.Rectangular
-public import QICLean.Analysis.Support.MarginalSupport
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Lorentz normal form: filtering operations and doubly-stochastic maps

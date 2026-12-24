@@ -6,10 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.BandMetric.IntegratedEntropy
-public import QICLean.ManyBody.Replica.BandMetric.Energy
-public import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-public import QICLean.Representation.Coherent.SphereMeasure
-public import QICLean.Channel.OperatorMean.ErrorFourier
+public import QICLean.Representation.Coherent.CoherentLog
+import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
+import QICLean.Representation.Coherent.SphereMeasure
+import QICLean.Channel.OperatorMean.ErrorFourier
+import Aesop.Main
+import QICLean.ManyBody.Replica.BandMetric.EntropyGain
+import QICLean.ManyBody.Replica.BandMetric.States
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The Fourier–coherent integral at the old leaf of a history

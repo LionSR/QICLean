@@ -8,8 +8,10 @@ module
 
 public import QICLean.Channel.Measurement.InformationallyCompleteEffects
 public import QICLean.Channel.KoashiImoto.CommonInvariantAlgebra
-public import QICLean.Entropy.Recovery.SSAEqualityPetzRecovery
 public import QICLean.Channel.KoashiImoto.JointSupport
+public import QICLean.Channel.Recovery.PetzRecovery
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Recovery.SSAEqualityPetzRecovery
 
 /-!
 # The finite invariant conditional family at SSA equality

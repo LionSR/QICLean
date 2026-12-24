@@ -7,7 +7,9 @@ module
 
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.Channel.FixedPoint.DirectSum.ExtremeDensityStates
-public import QICLean.Channel.FixedPoint.DensityBlock.SupportCompressedDensityBlocks
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Density-block coordinates on the peripheral image

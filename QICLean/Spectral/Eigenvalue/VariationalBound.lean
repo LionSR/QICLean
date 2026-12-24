@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Analysis.Exponential.MatrixCommutator
+import Mathlib.Analysis.Matrix.Order
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # A variational lower bound on the ground energy

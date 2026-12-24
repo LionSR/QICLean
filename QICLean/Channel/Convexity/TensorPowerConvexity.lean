@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Convexity.LiebConvexity
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import QICLean.Init.EmptyIndex
+import QICLean.Channel.Convexity.LiebConvexity
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Joint operator convexity and concavity of tensor powers

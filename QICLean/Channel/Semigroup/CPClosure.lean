@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import QICLean.Channel.Semigroup.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Basic
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Complete positivity of exponential semigroups

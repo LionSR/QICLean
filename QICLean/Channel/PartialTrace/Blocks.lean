@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Algebra.PartialTrace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Reconstructing the physical operator from its affected blocks

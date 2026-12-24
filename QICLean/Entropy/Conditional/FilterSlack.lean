@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.ConditionalPhase
-public import QICLean.Entropy.Conditional.ControlledContinuity
-public import QICLean.Entropy.Conditional.ModularDistance
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Entropy.Conditional.Optimizer
+public import QICLean.Entropy.Conditional.PhaseTransfer
+import QICLean.Entropy.Conditional.ConditionalPhase
+import QICLean.Entropy.Conditional.ControlledContinuity
+import QICLean.Entropy.Conditional.ModularDistance
+import QICLean.Analysis.TraceInequality.EntropyHolder
+import QICLean.Entropy.Conditional.FilterEntropy
 
 /-!
 # Reshuffling and the optimizer deficit

@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.OperatorSystem.Basic
-public import QICLean.Channel.Choi.Rectangular
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Analysis.Convex.Cone.Extension
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Channel.Basic
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Convex.Cone.Extension
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Extending completely positive maps from operator systems

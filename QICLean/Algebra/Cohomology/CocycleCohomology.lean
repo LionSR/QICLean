@@ -8,6 +8,8 @@ module
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import Mathlib.Tactic.Continuity
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar 2-cocycles and Mathlib's `H²(G, ℂˣ)`

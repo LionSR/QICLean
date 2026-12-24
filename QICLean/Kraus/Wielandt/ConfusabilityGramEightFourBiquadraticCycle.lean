@@ -6,8 +6,18 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Defs
-public import Mathlib.Tactic.Linarith
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Field.IsField
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Floor.Defs
 
 /-!
 # Case B2 closure and Case B1 pinning / ordering exclusion on \(C_4\)

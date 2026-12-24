@@ -5,24 +5,31 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Irreducible.Ergodicity
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.Semigroup.CPClosure
 public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Basic.Complex.BigOperators
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.MetricSpace.ProperSpace
 public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Transfer
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Vector spreading, primitivity, and eventually full word span for Kraus dynamics

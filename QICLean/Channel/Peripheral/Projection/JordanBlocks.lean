@@ -5,13 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 public import Mathlib.Analysis.Normed.Group.Basic
@@ -19,6 +14,13 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.MeanErgodic
+public import QICLean.Channel.Basic
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Trivial Jordan blocks for peripheral eigenvalues — Wolf Proposition 6.2
