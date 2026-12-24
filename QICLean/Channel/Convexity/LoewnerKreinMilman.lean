@@ -37,8 +37,6 @@ Loewner's theorem (Wolf, *Quantum Channels & Operations*, Chapter 5):
 
 ## Main results
 
-* `Matrix.isOperatorMonotoneOn_neg_inv_add`: `x ↦ -(x + c)⁻¹` is operator monotone wherever
-  `0 < x + c`.
 * `Matrix.loewnerElem` and `Matrix.isOperatorMonotoneOn_loewnerElem`: elementary normalized
   operator-monotone kernels on `[0, ∞)`.
 * `Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice`: Krein--Milman representation on
@@ -60,101 +58,6 @@ namespace Matrix
 /-! ### Elementary operator-monotone kernels -/
 
 section ElementaryKernels
-
-private theorem posDef_add_const_smul_one {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M.IsHermitian) {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, 0 < x + c) :
-    (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)).PosDef := by
-  have hH : (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)).IsHermitian := by
-    rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, hM.eq]
-  rw [hH.posDef_iff_eigenvalues_pos]
-  intro i
-  have hmem : hH.eigenvalues i ∈ spectrum ℝ (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
-    hH.eigenvalues_mem_spectrum_real i
-  have hspec := spectrum_add_smul_one_subset (A := M) (I := spectrum ℝ M) Set.Subset.rfl
-    (J := {y : ℝ | 0 < y}) (fun x hx ↦ hpos x hx)
-  exact hspec hmem
-
-private theorem cfc_neg_inv_add_eq {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian)
-    {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, 0 < x + c) :
-    cfc (fun x : ℝ ↦ -(x + c)⁻¹) M = -(M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ))⁻¹ := by
-  have hinv : cfc (fun x : ℝ ↦ (x + c)⁻¹) M =
-      (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ))⁻¹ := by
-    symm
-    apply inv_eq_left_inv
-    have hM_eq : M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) =
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-          diagonal (fun i ↦ ((hM.eigenvalues i + c : ℝ) : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      have hU : (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-        Unitary.coe_mul_star_self hM.eigenvectorUnitary
-      have hdiag_c : diagonal (fun _ : Fin d ↦ (c : ℂ)) =
-          (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      have h1 : (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) =
-          (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun _ ↦ (c : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-        rw [hdiag_c, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hU]
-      conv_lhs => rw [hM.spectral_theorem, h1]
-      simp only [Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
-      rw [← Matrix.mul_add, ← Matrix.add_mul]
-      congr 2
-      ext i j
-      by_cases hij : i = j <;> simp [hij, Complex.ofReal_add]
-    rw [hM.cfc_eq, hM.cfc_form, hM_eq]
-    have hU' : star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_star_mul_self hM.eigenvectorUnitary
-    have hU : (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_mul_star_self hM.eigenvectorUnitary
-    calc ((hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun i ↦ (((hM.eigenvalues i + c)⁻¹ : ℝ) : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) *
-          ((hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun i ↦ ((hM.eigenvalues i + c : ℝ) : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ))
-        = (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            (diagonal (fun i ↦ (((hM.eigenvalues i + c)⁻¹ : ℝ) : ℂ)) *
-              (star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-                (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) *
-              diagonal (fun i ↦ ((hM.eigenvalues i + c : ℝ) : ℂ))) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-            simp only [Matrix.mul_assoc]
-      _ = (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun _ ↦ (1 : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-            rw [hU', Matrix.mul_one, diagonal_mul_diagonal]
-            congr 2; ext i j
-            by_cases hij : i = j
-            · subst hij
-              simp only [diagonal_apply_eq]
-              have hi : hM.eigenvalues i + c ≠ 0 :=
-                (hpos _ (hM.eigenvalues_mem_spectrum_real i)).ne'
-              exact_mod_cast inv_mul_cancel₀ hi
-            · simp [diagonal_apply_ne _ hij]
-      _ = 1 := by rw [diagonal_one, Matrix.mul_one, hU]
-  rw [← hinv, cfc_neg (fun x : ℝ ↦ (x + c)⁻¹) M]
-
-/-- The shifted negative reciprocal `x ↦ -(x + c)⁻¹` is operator monotone on any set `I ⊆ ℝ`
-where `x + c > 0`. -/
-theorem isOperatorMonotoneOn_neg_inv_add {I : Set ℝ} {c : ℝ}
-    (hc : ∀ x ∈ I, 0 < x + c) :
-    IsOperatorMonotoneOn I (fun x : ℝ ↦ -(x + c)⁻¹) := by
-  intro d A B hA hB hspA hspB hAB
-  have hApos : ∀ x ∈ spectrum ℝ A, 0 < x + c := fun x hx ↦ hc x (hspA hx)
-  have hBpos : ∀ x ∈ spectrum ℝ B, 0 < x + c := fun x hx ↦ hc x (hspB hx)
-  rw [cfc_neg_inv_add_eq hA hApos, cfc_neg_inv_add_eq hB hBpos]
-  have hle_shift : A + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) ≤
-      B + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-    rw [Matrix.le_iff] at hAB ⊢
-    simpa [add_sub_add_right_eq_sub] using hAB
-  have hinv := PosDef.inv_le_inv_of_le (posDef_add_const_smul_one hA hApos)
-    (posDef_add_const_smul_one hB hBpos) hle_shift
-  rw [Matrix.le_iff] at hinv ⊢
-  simpa [sub_neg_eq_add, add_comm, sub_eq_add_neg] using hinv
 
 /-- Elementary normalized operator-monotone kernel on `[0, ∞)` parameterized by `u ∈ [0, 1]`,
 extended by `0` on `(-∞, 0]`: `loewnerElem u t = t / ((1 - u) + u * t)` for `t > 0`. -/

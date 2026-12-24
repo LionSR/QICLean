@@ -240,32 +240,16 @@ of $A^s B^{1-s}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:op_lieb_concave}
-    For $s\in(0,1)$, the concavity of the fractional product of the commuting
-    left and right multiplication operators (Lemma~\ref{lem:op_lieb_concave})
-    gives a Loewner-order inequality between positive-semidefinite matrices on
-    the model space $\C^D\otimes\C^D$. Writing that product as
-    $A^s\otimes(B^\top)^{1-s}$ and pairing it with the vectorization of $K^\top$,
-    \begin{align}
-        \left\langle
-            \opvec K^\top,
-            (A^s\otimes(B^\top)^{1-s})\opvec K^\top
-        \right\rangle
-        &= \Re\tr(K^\dagger A^s K B^{1-s}),
-        \notag
-    \end{align}
-    expresses the trace functional as the quadratic form of the Kronecker
-    product at that vector. Applying this positive quadratic form to the
-    Loewner inequality transfers the concavity to the real part of the trace.
-    The endpoints $s=0$ and $s=1$ reduce the varying side to a linear function
-    of the convex-combination argument, hence hold with equality.
+    \uses{thm:lieb_concavity_psd}
+    Positive-definite matrices are positive semidefinite, so this is a case of
+    Theorem~\ref{thm:lieb_concavity_psd}.
 \end{proof}
 
 \begin{theorem}[Lieb concavity, positive-semidefinite inputs]
     \label{thm:lieb_concavity_psd}
     \lean{lieb_concavity_psd}
     \leanok
-    \uses{thm:lieb_concavity_axiom}
+    \uses{thm:lieb_concavity_subboundary}
     For $s\in[0,1]$, any matrix~$K$, and positive-\emph{semidefinite} matrices
     $A_1,A_2,B_1,B_2$, the map
     $(A,B)\mapsto\Re\tr(K^\dagger A^s K B^{1-s})$
@@ -274,31 +258,19 @@ of $A^s B^{1-s}$.
     Theorem~\ref{thm:lieb_concavity_axiom}.
     This is the full Ando--Lieb theorem
     \cite[Theorem~5.15]{Wolf2012Quantum} on the boundary line $x+y=1$
-    (with $x=s$, $y=1-s$): the positive-definiteness restriction of
-    Theorem~\ref{thm:lieb_concavity_axiom} is lifted. The general
-    two-exponent region is obtained in
-    Theorem~\ref{thm:lieb_concavity_subboundary}.
+    (with $x=s$, $y=1-s$).
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:lieb_concavity_axiom}
-    For the interior exponents $s\in(0,1)$, replace each input $A_i$ by the
-    positive-definite matrix $A_i+\varepsilon\Id$, and likewise for the $B_i$.
-    Theorem~\ref{thm:lieb_concavity_axiom} applies to these positive-definite
-    matrices for every $\varepsilon>0$, and the average of the regularized
-    inputs is the regularization of the average. Letting $\varepsilon\to0^+$,
-    each regularized power $(A_i+\varepsilon\Id)^s$ converges to $A_i^s$, since
-    $x\mapsto x^s$ is continuous on the non-negative reals for $0<s<1$, including
-    at the origin; the trace functional is continuous, so the regularized
-    inequality passes to the limit. The endpoints $s=0$ and $s=1$ are linear in
-    the convex-combination argument and hold with equality.
+    \uses{thm:lieb_concavity_subboundary}
+    Take $x=s$ and $y=1-s$ in Theorem~\ref{thm:lieb_concavity_subboundary}.
 \end{proof}
 
 \begin{theorem}[Lieb concavity, sub-boundary exponents]
     \label{thm:lieb_concavity_subboundary}
     \lean{lieb_concavity_subboundary}
     \leanok
-    \uses{thm:lieb_concavity_psd}
+    \uses{cor:wolf_cor_5_5_multi_factor}
     Let $x,y\ge0$ with $x+y\le1$. For any matrix~$K$ and
     positive-semidefinite matrices $A_1,A_2,B_1,B_2$, write
     $F_{x,y}(A,B):=\Re\tr(K^\dagger A^x K B^y)$. This map is jointly concave.
@@ -314,24 +286,21 @@ of $A^s B^{1-s}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:lieb_concavity_psd}
-    Put $r=x+y$. If $r=0$, both exponents vanish and the functional is constant.
-    If $0<r\le1$, set $s=x/r$. Then $x=rs$ and $y=r(1-s)$, with
-    $s\in[0,1]$. The functional becomes the boundary Lieb functional applied to
-    the powered inputs $A^r$ and $B^r$. Operator concavity of
-    $C\mapsto C^r$ gives
+    \uses{cor:wolf_cor_5_5_multi_factor}
+    By Corollary~\ref{cor:wolf_cor_5_5_multi_factor}(1), applied to $A$ and
+    $B^\top$, the map $(A,B)\mapsto A^x\otimes(B^\top)^y$ is jointly operator
+    concave. Pairing with the vectorization of $K^\top$,
     \begin{align}
-        tA_1^r+(1-t)A_2^r
-        &\le (tA_1+(1-t)A_2)^r,
-        \notag\\
-        tB_1^r+(1-t)B_2^r
-        &\le (tB_1+(1-t)B_2)^r.
+        \left\langle
+            \opvec K^\top,
+            (A^x\otimes(B^\top)^y)\opvec K^\top
+        \right\rangle
+        &= \tr(K^\dagger A^x K B^y),
         \notag
     \end{align}
-    The boundary positive-semidefinite theorem gives concavity at the left-hand
-    powered inputs, and monotonicity of
-    $(P,Q)\mapsto\Re\tr(K^\dagger P^s K Q^{1-s})$ on positive-semidefinite
-    arguments transports the result to the powered convex combinations.
+    expresses the trace functional as the quadratic form of the Kronecker
+    product at that vector. Applying this positive quadratic form to the
+    Loewner inequality gives the concavity of the real part of the trace.
 \end{proof}
 
 \begin{theorem}[Variational bound for the Ando--Lieb functional]
