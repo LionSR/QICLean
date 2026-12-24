@@ -103,6 +103,7 @@ namespace Interaction
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → Finset V}
 
+omit [DecidableEq κ] in
 /-- **Truncation formula** (arXiv:1309.0816, Corollary `truncation_formula`). Let `H_B` be the sum
 of the terms supported in the region `B`, let `H_∂B` be the sum of the terms crossing the boundary
 of `B`, and let `ρ_s` be the Gibbs state of `H - (1 - s) H_∂B`. For every observable `A` on `B`,
@@ -148,6 +149,7 @@ theorem trace_truncated_sub_eq_integral (Φ : Interaction X T) (hΦ : ∀ k, (Φ
   rw [← h, hsplit, trace_gibbsState_add_mul disjoint_compl_right (hherm _) (hherm _)
     (Φ.partialHamiltonian_mem_supportedOperators fun k hk ↦ (mem_filter.1 hk).2) hK' hA]
 
+omit [DecidableEq κ] in
 /-- **The error of truncating the Hamiltonian at high temperature**: the bound of
 `Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le` for one observable. -/
 theorem norm_trace_gibbsState_sub_truncated_le (Φ : Interaction X T)
@@ -236,6 +238,7 @@ theorem norm_trace_gibbsState_sub_truncated_le (Φ : Interaction X T)
   rw [hC]
   field_simp
 
+omit [DecidableEq κ] in
 /-- **Universal locality at high temperature** (arXiv:1309.0816, Corollary `intensivity`). Under the
 hypotheses of `Interaction.norm_generalizedCovariance_le`, let `S ⊆ B` be regions, let `L ≥ 1` be at
 most the distance of `S` and the set `∂B` of terms crossing the boundary of `B`, and let

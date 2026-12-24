@@ -219,6 +219,7 @@ theorem exp_neg_div_thermalCorrelationLength {α β J : ℝ} (h0 : 0 < clusterin
 
 variable [∀ v, Nonempty (X v)]
 
+omit [DecidableEq κ] in
 /-- **Decay of the generalized covariance, before the exponential is expanded.** Let the terms of a
 Hermitian interaction have norm at most `J`, let its supports have growth constant at most `α`, and
 let `r = α (e^{4|β|J} - 1) < 1`. For `A` and `B` on disjoint regions of distance at least `L` and
@@ -296,6 +297,7 @@ private theorem exp_sub_one_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ Real.log 3) 
   calc _ ≤ (1 - x / Real.log 3 + x / Real.log 3 * 3) - 1 := by linarith
     _ = _ := by ring
 
+omit [DecidableEq κ] in
 /-- **Clustering of correlations at high temperature** (arXiv:1309.0816, Theorem `clustering`).
 Let the terms of a Hermitian interaction have norm at most `J > 0`, and let its supports have growth
 constant at most `α > 0`. Let `0 < |β| < β* = ln(1 + 1/α) / (4J)`, and let
@@ -323,6 +325,7 @@ theorem Interaction.norm_generalizedCovariance_le (Φ : Interaction X T)
       4 * (min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) * ‖A‖ * ‖B‖ /
           (Real.log 3 * (1 - Real.exp (-(1 / thermalCorrelationLength α β J)))) *
         Real.exp (-(L / thermalCorrelationLength α β J)) := by
+  classical
   have hr1 : clusteringRatio α β J < 1 := (clusteringRatio_lt_one_iff hα0 hJ0).2 hβ
   have hr0 : 0 < clusteringRatio α β J :=
     mul_pos hα0 (sub_pos.2 (Real.one_lt_exp_iff.2 (by positivity)))

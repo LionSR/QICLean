@@ -35,11 +35,13 @@ namespace ClusterExpansion
 
 variable {κ M : Type*} [DecidableEq κ]
 
+omit [DecidableEq κ] in
 /-- Every function `g` of a finite set is a sum `g S = ∑_{E ⊆ S} f E` over the subsets, and `f E`
 vanishes when `g` vanishes on every subset of `E`. -/
 theorem exists_sum_powerset_eq [AddCommGroup M] (g : Finset κ → M) :
     ∃ f : Finset κ → M, (∀ S, g S = ∑ E ∈ S.powerset, f E) ∧
       ∀ E, (∀ D ⊆ E, g D = 0) → f E = 0 := by
+  classical
   let f : Finset κ → M := fun S ↦ Finset.strongInductionOn S
     fun S ih ↦ g S - ∑ E ∈ S.ssubsets.attach, ih E.val (mem_ssubsets.mp E.property)
   have hf : ∀ S, f S = g S - ∑ E ∈ S.ssubsets, f E := fun S ↦ by

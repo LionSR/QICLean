@@ -43,7 +43,7 @@ universe u
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type u} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] [DecidableEq κ] {T : κ → Finset V}
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq κ] in
 /-- **The sum over the connected sets of at least `L` terms.** For supports of growth constant at
 most `α` and `0 ≤ w` with `α w < 1`, the sum of `w^{|C|}` over connected sets `C` of at least
 `L ≥ 1` terms is at most `N (α w)^L / (1 - α w)`, where `N` is the number of terms. -/
@@ -51,6 +51,7 @@ theorem sum_connected_pow_le {α w : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthCons
     (hαw : α * w < 1) {L : ℕ} (hL : 0 < L) {F : Finset (Finset κ)}
     (hF : ∀ C ∈ F, ((overlapGraph T).induce (C : Set κ)).Connected ∧ L ≤ #C) :
     ∑ C ∈ F, w ^ #C ≤ Fintype.card κ * ((α * w) ^ L / (1 - α * w)) := by
+  classical
   have hcount : ∀ m, (#{C ∈ F | #C = m} : ℝ) ≤ Fintype.card κ * α ^ m := by
     intro m
     have hsub : {C ∈ F | #C = m} ⊆ univ.biUnion fun k ↦ {C ∈ F | #C = m ∧ k ∈ C} := fun C hC ↦ by
@@ -82,6 +83,7 @@ private theorem le_card_of_isLargeSupport {L : ℕ} {C : Finset κ}
 
 variable [∀ v, Nonempty (X v)]
 
+omit [DecidableEq κ] in
 /-- **Approximation of thermal states by operators in product form** (arXiv:1309.0816,
 Theorem `MPO_approx`, after Hastings). Let the terms of a Hermitian interaction have norm at most
 `J`, let its supports have growth constant at most `α`, and let `r = α (e^{2|β|J} - 1) < 1`. For
