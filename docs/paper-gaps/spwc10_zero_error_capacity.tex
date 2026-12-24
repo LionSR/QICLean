@@ -163,6 +163,30 @@ families of Weyl operators $\{W_g : g \in T\}$ on $\C^p$ for primes $p \le 13$
 (where positivity improvement forces $T$ to meet every line of the affine
 plane, and then $T - T$ was the whole plane in every search), found none.
 
+\paragraph{Routes tried without success.}
+\begin{itemize}
+  \item \emph{Stabilizer witnesses for Weyl families.} For
+  $S_1(K) = \operatorname{span}\{W_g : g \in T\}$ on $\C^p$, $p$ prime, a
+  stabilizer witness for two uses needs a point outside
+  $\Delta + A\Delta$ with $\Delta = T - T$ and $A$ antisymplectic; the
+  searches above never gave $\Delta \neq \mathbb{Z}_p^2$.
+  \item \emph{Real channels and the maximally entangled input.} For real
+  $K$, a bit in two uses with input $\sum_a e_a \otimes e_a$ exists if and only
+  if $\operatorname{span}\{AB : A, B \in S(K)\} \neq \MD$; the parameter count
+  above is against this too.
+  \item \emph{Two-dimensional outputs.} For positivity-improving $E_1, E_2$
+  with two-dimensional outputs, every output of $E_1 \otimes E_2$ has rank at
+  least $3$, so no two outputs are orthogonal; this rules out the smallest
+  case of the product reformulation.
+  \item \emph{The subspaces $L$ at $D = 8$.} Minimizing numerically the fifth
+  singular value of the Gram vectors $(A_i^\dagger A_j)_{i,j}$ of four
+  matrices in $M_{8 \times 4}(\C)$ drives the minimal fourth singular value on
+  $L$ to zero at the same rate (both about $10^{-6}$), so a Gram span of
+  dimension $4$ appears to force a matrix of rank at most $3$ in $L$. If this
+  is a theorem, the case $D = 8$, $r = 16$ of two uses is closed; it is a
+  finite question about four $8 \times 4$ matrices.
+\end{itemize}
+
 \section{Elimination}
 It remains either to prove that a positivity-improving Kraus map has
 $C_0 = 0$ for every $D \ge 6$, that is, that
