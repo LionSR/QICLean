@@ -6,12 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 public import QICLean.Entropy.Surprisal.MarginalTails
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.SupportedDecomposition
 public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Spectral.LowEnergy.HierarchicalProjection
 
 /-!
 # Upper bounds for the gap of an open chain
@@ -126,17 +126,6 @@ theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X
   rw [← hE, Finset.sum_filter]
   simpa only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum,
     Complex.re_sum, Finset.sum_sub_distrib] using hsum
-
-/-- The energy of a unit vector for a matrix is at most the operator norm in absolute value. -/
-private theorem abs_re_inner_toEuclideanLin_le {n : Type*} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℂ) {v : EuclideanSpace ℂ n} (hv : ‖v‖ = 1) :
-    |(⟪v, toEuclideanLin A v⟫_ℂ).re| ≤ ‖A‖ :=
-  calc
-    _ ≤ ‖⟪v, toEuclideanLin A v⟫_ℂ‖ := Complex.abs_re_le_norm _
-    _ ≤ ‖v‖ * ‖toEuclideanLin A v‖ := norm_inner_le_norm _ _
-    _ ≤ ‖v‖ * (‖A‖ * ‖v‖) :=
-      mul_le_mul_of_nonneg_left (Entropy.norm_toEuclideanLin_le _ _) (norm_nonneg _)
-    _ = ‖A‖ := by rw [hv, mul_one, one_mul]
 
 section TrialVector
 

@@ -469,6 +469,18 @@ that is kept gained a hypothesis; three were stated for any row index type of th
   two; the trace of a Kronecker power from `Matrix.trace_piKronecker`; the adjoint of a unitary
   layer, `QuantumCircuit.Layer.forall_isUnitary_adjoint`, now beside the adjoint, in place of a
   public statement and a private copy in modules that did not import each other.
+- **Private copies of public lemmas.** Ten private lemmas restated a public one, under another
+  name or as a verbatim copy: the operator-Schmidt rank under the swap of factors
+  (`operatorSchmidtRank_reindex_prodComm`), composition and sums of positive maps
+  (`IsPositiveMap.comp`, `IsPositiveMap.add`), positive multiples of a positive map
+  (`IsPositiveMap.nonneg_smul`), the real part of a quadratic form
+  (`Matrix.abs_re_inner_toEuclideanLin_le`), the vanishing of the lower corner of an invariant
+  projection (`invariance_implies_lowerZero`), diagonal density matrices
+  (`Matrix.diagonal_ofReal_mem_densityMatrices`, moved down to the trace-memory module so that
+  both POVM modules see it), the corner of an isometric compression
+  (`conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry`), and the norm of a unitary as an
+  operator on Euclidean space (`Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self`). The
+  callers now use the public lemma.
 
 ## Kept although unused
 

@@ -77,15 +77,6 @@ section RussoDye
 
 open scoped MatrixOrder Matrix.Norms.L2Operator
 
-/-- A nonnegative real multiple of a positive matrix map is positive. -/
-private theorem smul_nonneg
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsPositiveMap T) {c : ℝ} (hc : 0 ≤ c) :
-    IsPositiveMap ((c : ℂ) • T) := by
-  intro X hX
-  have hcC : 0 ≤ (c : ℂ) := by exact_mod_cast hc
-  simpa only [LinearMap.smul_apply, Complex.coe_smul] using (hT X hX).smul hcC
-
 /-- The sharp matrix Russo--Dye estimate for a contraction: if `T` is positive and
 `‖A‖∞ ≤ 1`, then `‖T A‖∞ ≤ ‖T 1‖∞`.
 
@@ -126,7 +117,7 @@ theorem norm_apply_le_norm_map_one_of_norm_le_one
     let S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
       ((c⁻¹ : ℝ) : ℂ) • T
     have hSPos : IsPositiveMap S := by
-      exact smul_nonneg hT (inv_nonneg.mpr hc)
+      exact hT.nonneg_smul (inv_nonneg.mpr hc)
     have hS1nonneg : 0 ≤ S 1 := by
       exact (hSPos 1 Matrix.PosSemidef.one).nonneg
     have hS1norm : ‖S 1‖ ≤ 1 := by
