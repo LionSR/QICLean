@@ -575,47 +575,19 @@ private theorem posDef_inv_eq_rpow_neg_one {n : Type*} [Fintype n] [DecidableEq 
 private theorem posDef_rpow_half_mul_cfc_inv_mul {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) (h : ℝ → ℝ) :
     A ^ (1 / 2 : ℝ) * cfc h A⁻¹ * A ^ (1 / 2 : ℝ) = cfc (fun t ↦ t * h t⁻¹) A := by
-  let U : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
-  let ev : n → ℝ := hA.isHermitian.eigenvalues
-  have hev_pos : ∀ i, 0 < ev i := hA.eigenvalues_pos
-  have hU'_mul : star U * U = 1 :=
-    Unitary.star_mul_self_of_mem hA.isHermitian.eigenvectorUnitary.property
-  have hAhalf : A ^ (1 / 2 : ℝ) =
-      U * diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ)) * star U := by
-    rw [CFC.rpow_eq_cfc_real hA.posSemidef.nonneg, hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]
-  have hAinv_eq : A⁻¹ = U * diagonal (fun i ↦ (((ev i)⁻¹ : ℝ) : ℂ)) * star U := by
-    rw [posDef_inv_eq_rpow_neg_one hA, CFC.rpow_eq_cfc_real hA.posSemidef.nonneg,
-      hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]
-    congr 2; ext i j
-    by_cases hij : i = j
-    · subst hij; simp [ev, Real.rpow_neg_one]
-    · simp [hij]
-  have hD_herm : (diagonal (fun i ↦ (((ev i)⁻¹ : ℝ) : ℂ))).IsHermitian :=
-    isHermitian_diagonal_ofReal (fun i ↦ (ev i)⁻¹)
-  have hcfc_inv : cfc h A⁻¹ = U * diagonal (fun i ↦ (h (ev i)⁻¹ : ℂ)) * star U := by
-    rw [hAinv_eq, cfc_conj_unitary hD_herm h hA.isHermitian.eigenvectorUnitary, cfc_diagonal_real]
-  rw [hAhalf, hcfc_inv, hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form]
-  calc (U * diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ)) * star U) *
-          (U * diagonal (fun i ↦ (h (ev i)⁻¹ : ℂ)) * star U) *
-          (U * diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ)) * star U)
-      = U * (diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ)) * (star U * U) *
-          diagonal (fun i ↦ (h (ev i)⁻¹ : ℂ)) * (star U * U) *
-          diagonal (fun i ↦ ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ))) * star U := by
-          simp only [Matrix.mul_assoc]
-    _ = U * diagonal (fun i ↦ ((ev i * h (ev i)⁻¹ : ℝ) : ℂ)) * star U := by
-          rw [hU'_mul, Matrix.mul_one, Matrix.mul_one, diagonal_mul_diagonal, diagonal_mul_diagonal]
-          congr 2; ext i j
-          by_cases hij : i = j
-          · subst hij
-            simp only [diagonal_apply_eq]
-            have hsq : ev i ^ (1 / 2 : ℝ) * ev i ^ (1 / 2 : ℝ) = ev i := by
-              rw [← Real.rpow_add (hev_pos i)]; norm_num
-            have : ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ) * (h (ev i)⁻¹ : ℂ) *
-                ((ev i ^ (1 / 2 : ℝ) : ℝ) : ℂ) =
-                (((ev i ^ (1 / 2 : ℝ) * ev i ^ (1 / 2 : ℝ)) * h (ev i)⁻¹ : ℝ) : ℂ) := by
-              push_cast; ring
-            rw [this, hsq]
-          · simp [hij]
+  have hc : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ A) :=
+    fun f ↦ A.finite_real_spectrum.continuousOn f
+  rw [posDef_inv_eq_rpow_neg_one hA, CFC.rpow_eq_cfc_real hA.posSemidef.nonneg,
+    CFC.rpow_eq_cfc_real hA.posSemidef.nonneg,
+    ← cfc_comp' h (fun x : ℝ ↦ x ^ (-1 : ℝ)) A
+      ((A.finite_real_spectrum.image _).continuousOn h) (hc _) hA.isHermitian.isSelfAdjoint,
+    ← cfc_mul _ _ A (hc _) (hc _), ← cfc_mul _ _ A (hc _) (hc _)]
+  refine cfc_congr fun x hx ↦ ?_
+  rw [hA.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
+  obtain ⟨i, rfl⟩ := hx
+  have hx0 := hA.eigenvalues_pos i
+  rw [Real.rpow_neg_one, mul_right_comm, ← Real.rpow_add hx0]
+  norm_num
 
 /-- **Duality of operator-monotone functions:** If `h` is operator monotone on `[0, ∞)` with
 `h 0 = 0`, then `dualOpMon h` (`t ↦ t * h(t⁻¹)` for `t > 0`, extended continuously at `0`) is

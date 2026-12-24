@@ -158,34 +158,16 @@ private theorem isOperatorConvexOn_opConvexKernel {s : ℝ} (hs : 0 ≤ s) :
 private theorem posDef_rpow_neg_half_conj_cfc {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
     (hM : M.PosDef) (g : ℝ → ℝ) :
     M ^ (-(1 / 2 : ℝ)) * cfc g M * M ^ (-(1 / 2 : ℝ)) = cfc (fun x ↦ g x / x) M := by
-  rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form,
-    hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form, hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form]
-  have hU' : star (hM.isHermitian.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-      (hM.isHermitian.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-    Unitary.coe_star_mul_self hM.isHermitian.eigenvectorUnitary
-  simp only [Matrix.mul_assoc]
-  congr 1
-  rw [← Matrix.mul_assoc (star _), hU', Matrix.one_mul, ← Matrix.mul_assoc,
-    diagonal_mul_diagonal, ← Matrix.mul_assoc (star _), hU', Matrix.one_mul,
-    ← Matrix.mul_assoc, diagonal_mul_diagonal]
-  congr 1
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp only [diagonal_apply_eq]
-    have hpos : 0 < hM.isHermitian.eigenvalues i := hM.eigenvalues_pos i
-    have hrpow : hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) *
-        hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) = (hM.isHermitian.eigenvalues i)⁻¹ := by
-      rw [← Real.rpow_add hpos]
-      norm_num
-      exact Real.rpow_neg_one _
-    have hreal : hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) *
-        g (hM.isHermitian.eigenvalues i) * hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) =
-        g (hM.isHermitian.eigenvalues i) / hM.isHermitian.eigenvalues i := by
-      rw [mul_comm (hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ))) (g _), mul_assoc, hrpow,
-        div_eq_mul_inv]
-    exact_mod_cast hreal
-  · simp [diagonal_apply_ne _ hij]
+  have hc : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ M) :=
+    fun f ↦ M.finite_real_spectrum.continuousOn f
+  rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, ← cfc_mul _ _ M (hc _) (hc _),
+    ← cfc_mul _ _ M (hc _) (hc _)]
+  refine cfc_congr fun x hx ↦ ?_
+  rw [hM.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
+  obtain ⟨i, rfl⟩ := hx
+  have hx0 := hM.eigenvalues_pos i
+  rw [mul_right_comm, ← Real.rpow_add hx0]
+  norm_num [Real.rpow_neg_one, div_eq_inv_mul]
 
 /-- **Hansen--Pedersen division lemma:** If `f` is operator convex on `[0, ∞)` (without any
 smoothness or continuity assumption), then `x ↦ (f x - f 0) / x` is operator monotone on
