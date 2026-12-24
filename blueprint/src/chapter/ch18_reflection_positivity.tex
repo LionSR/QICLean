@@ -1,0 +1,651 @@
+\chapter{Reflection positivity and long-range order of quantum spin systems}
+\label{chap:reflection_positivity}
+
+This chapter proves that quantum spin systems with a continuous symmetry have
+long-range order at low temperature in dimension $d\ge3$. The method is that of
+Dyson, Lieb and Simon~\cite{DysonLiebSimon1978}; the presentation follows
+Bj\"ornberg and Ueltschi~\cite{BjornbergUeltschi2022}. Reflection positivity
+gives Gaussian domination of the partition function in a magnetic field, whose
+second order is an infrared bound for the Duhamel two-point function; the
+Falk--Bruch inequality turns it into a bound for the usual two-point function,
+and a sum rule gives long-range order. The main results are
+Theorem~\ref{thm:rp_lro_low_temperature}, for all spins and with constants
+independent of the volume, N\'eel order of the Heisenberg antiferromagnet,
+Theorem~\ref{thm:rp_neel_order}, and long-range order of the ground states in
+dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
+
+\section{Quantum spin systems}
+\label{sec:rp_spin_systems}
+
+\begin{definition}[Spin matrices]
+    \label{def:rp_spin_matrices}
+    \lean{Matrix.spinMatrix, Matrix.isHermitian_spinMatrix,
+        Matrix.spinMatrix_comm_zero_one, Matrix.spinMatrix_comm_one_two,
+        Matrix.spinMatrix_comm_two_zero, Matrix.spinMatrix_casimir}
+    \leanok
+    Let $S=n/2$ with $n\in\N$. The spin matrices $S^{(1)},S^{(2)},S^{(3)}$ on
+    $\C^{n+1}$ are the Hermitian matrices of the irreducible representation of
+    spin $S$ in the basis in which $S^{(3)}$ is diagonal. They satisfy
+    $[S^{(1)},S^{(2)}]=\mathrm iS^{(3)}$ and its cyclic permutations, and
+    $\sum_i(S^{(i)})^2=S(S+1)$.
+\end{definition}
+
+\begin{definition}[The spin Hamiltonian]
+    \label{def:rp_spin_hamiltonian}
+    \lean{ManyBody.spinInteraction, ManyBody.spinHamiltonian,
+        ManyBody.spinHamiltonian_eq, ManyBody.isHermitian_spinHamiltonian,
+        ManyBody.partitionFunction, ManyBody.spinCorrelation,
+        ManyBody.duhamelCorrelation}
+    \leanok
+    \uses{def:rp_spin_matrices}
+    Let $\Lambda$ be a finite set, let $J^{(i)}_{x,y}$ be symmetric real couplings and
+    $h_x$ a real magnetic field. Put
+    \begin{align}
+        H=-\sum_{i=1}^3\sum_{x,y\in\Lambda}J^{(i)}_{x,y}S^{(i)}_xS^{(i)}_y
+        -\sum_{x\in\Lambda}h_xS^{(3)}_x,\qquad Z=\operatorname{tr}e^{-\beta H}.
+        \label{eq:rp_spin_hamiltonian}
+    \end{align}
+    The two-point function $\langle S^{(i)}_xS^{(i)}_y\rangle$ is the
+    expectation in the Gibbs state $e^{-\beta H}/Z$, and the Duhamel two-point
+    function is
+    $\eta(x,y)=Z^{-1}\int_0^1\operatorname{tr}\bigl(e^{-(1-s)\beta H}
+    S^{(3)}_xe^{-s\beta H}S^{(3)}_y\bigr)ds$.
+\end{definition}
+
+\begin{lemma}[Rotations of the spins]
+    \label{lem:rp_rotations}
+    \lean{Matrix.exp_conj_eq_cos_add_sin, ManyBody.spinCorrelation_swap,
+        ManyBody.spinCorrelation_sublattice}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Without magnetic field, exchanging two of the three couplings exchanges the
+    two-point functions of the two directions. If the signs of the couplings of
+    two directions between a set $T$ of sites and its complement are reversed,
+    then the two-point functions of these directions between $T$ and its
+    complement change sign, and all others are unchanged.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    If $[A,B]=\mathrm iC$ and $[A,C]=-\mathrm iB$, then
+    $e^{-\mathrm i\theta A}Be^{\mathrm i\theta A}=\cos\theta\,B+\sin\theta\,C$,
+    since both sides solve the same differential equation. Conjugate the Gibbs
+    state with the rotation of all spins by the angle $\pi/2$, or of the spins
+    in $T$ by the angle $\pi$, about the third of the directions.
+\end{proof}
+
+\begin{lemma}[Correlation inequalities]
+    \label{lem:rp_correlation_inequality}
+    \lean{Matrix.exp_apply_nonneg, ManyBody.abs_spinCorrelation_one_le,
+        ManyBody.abs_spinCorrelation_zero_le_two,
+        ManyBody.sum_spinCorrelation_self, ManyBody.casimir_div_three_le}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Let $\beta\ge0$. If $|J^{(2)}_{x,y}|\le J^{(1)}_{x,y}$ for all $x,y$, then
+    $|\langle S^{(2)}_xS^{(2)}_y\rangle|\le\langle S^{(1)}_xS^{(1)}_y\rangle$.
+    Without magnetic field, if $|J^{(1)}_{x,y}|\le J^{(3)}_{x,y}$, then
+    $|\langle S^{(1)}_xS^{(1)}_y\rangle|\le\langle S^{(3)}_xS^{(3)}_y\rangle$.
+    If both conditions hold, then $\langle(S^{(3)}_x)^2\rangle\ge S(S+1)/3$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:rp_rotations}
+    In the basis in which the $S^{(3)}_x$ are diagonal, the entries of
+    $S^{(1)}_xS^{(1)}_y$ are nonnegative and bound those of
+    $S^{(2)}_xS^{(2)}_y$ in modulus. Hence the entries of $-\beta H$ off the
+    diagonal are nonnegative. After addition of a multiple of the identity all
+    entries are nonnegative, so all entries of $e^{-\beta H}$ are nonnegative,
+    and the first claim follows. The second one follows by rotations of the
+    spins, and the third one from $\sum_i(S^{(i)}_x)^2=S(S+1)$.
+\end{proof}
+
+\section{Reflection positivity and Gaussian domination}
+\label{sec:rp_gaussian_domination}
+
+\begin{lemma}[The trace inequality]
+    \label{lem:rp_trace_inequality}
+    \lean{Matrix.norm_trace_exp_kronecker_sq_le}
+    \leanok
+    Let $a,c_i$ be finitely many complex square matrices of one size and $b,d_i$
+    finitely many of another. Then
+    \begin{align}
+        \Bigl|\operatorname{tr}e^{a\otimes1+1\otimes b+\sum_ic_i\otimes d_i}\Bigr|^2
+        \le\operatorname{tr}e^{a\otimes1+1\otimes\bar a+\sum_ic_i\otimes\bar c_i}\,
+        \operatorname{tr}e^{\bar b\otimes1+1\otimes b+\sum_i\bar d_i\otimes d_i}.
+        \label{eq:rp_trace_inequality}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The exponential is the limit of the powers
+    $\bigl((1+\tfrac aN)\otimes(1+\tfrac bN)+\tfrac1N\sum_ic_i\otimes d_i\bigr)^N$.
+    The trace of such a power is a finite sum
+    $\sum_j\operatorname{tr}P_j\operatorname{tr}Q_j$ with $P_j$ a product of the
+    matrices of the first system and $Q_j$ one of the second. Apply the
+    Cauchy--Schwarz inequality to this sum.
+\end{proof}
+
+\begin{definition}[Reflection positive couplings]
+    \label{def:rp_coupling}
+    \lean{ManyBody.IsReflectionPositive, ManyBody.IsReflectionPositiveCoupling,
+        ManyBody.isReflectionPositiveCoupling_nearestNeighbour}
+    \leanok
+    Let $\Lambda=(\Z/\ell)^d$ with $\ell$ even. A real function $J$ on $\Lambda$
+    is a reflection positive coupling if, for every reflection $\mathcal R$ in a
+    plane that cuts through edges, $J_{x-y}$ is symmetric and invariant under
+    $\mathcal R$ and the matrix $J_{x-\mathcal Ry}$, with $x,y$ on one side of
+    the plane, is positive semidefinite. For a nonnegative multiple of the
+    nearest-neighbour coupling this matrix is diagonal with nonnegative
+    entries, so such a coupling is reflection positive. A coupling with a
+    positive Fourier transform need not
+    be~\cite{gap:bu22_long_range_couplings}.
+\end{definition}
+
+\begin{theorem}[Reflection of the field]
+    \label{thm:rp_field_reflection}
+    \lean{ManyBody.dominatedPartition, ManyBody.dominatedPartition_sq_le}
+    \leanok
+    \uses{def:rp_coupling, def:rp_spin_hamiltonian}
+    Let $J^{(1)},-J^{(2)},J^{(3)}$ be reflection positive for $\mathcal R$, and
+    let $\sum_yJ^{(3)}_{x,y}$ not depend on $x$. For a real field $v$ let
+    $(\Delta v)_x=\sum_yJ^{(3)}_{x,y}(v_y-v_x)$ and
+    $\tilde Z(v)=e^{\frac14\beta(v,\Delta v)}Z(v)$, where $Z(v)$ is the
+    partition function with the magnetic field $h=\Delta v$. For $\beta\ge0$ and
+    fields $v_1$, $v_2$ on the two sides of the plane,
+    \begin{align}
+        \tilde Z(v_1,v_2)^2\le\tilde Z(v_1,\mathcal Rv_1)\,\tilde Z(\mathcal Rv_2,v_2).
+        \label{eq:rp_field_reflection}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:rp_trace_inequality}
+    Completing the square writes $\tilde Z(v)$ as the trace of the exponential
+    of $\beta\sum_{x,y}J^{(3)}_{x,y}(S^{(3)}_x+\tfrac{v_x}2)(S^{(3)}_y+\tfrac{v_y}2)$, the
+    terms of the other directions, and terms on single sites. The matrices
+    $S^{(1)}$, $\mathrm iS^{(2)}$ and $S^{(3)}$ are real. A factorization of the
+    positive semidefinite matrices of the couplings across the plane gives the
+    form of Lemma~\ref{lem:rp_trace_inequality}.
+\end{proof}
+
+\begin{theorem}[Gaussian domination]
+    \label{thm:rp_gaussian_domination}
+    \lean{ManyBody.dominatedPartition_le}
+    \leanok
+    \uses{def:rp_coupling, thm:rp_field_reflection}
+    Let $J^{(1)},-J^{(2)},J^{(3)}$ be even reflection positive couplings on the
+    torus of even side length and let $\beta\ge0$. Then $\tilde Z(v)\le Z(0)$ for
+    every real field $v$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_field_reflection}
+    Fix $v$. The finitely many fields with values in $\{v_x\}$ contain a
+    maximizer of $\tilde Z$; choose one with the least number of pairs of
+    neighbours with different values. By~\eqref{eq:rp_field_reflection} both
+    reflected fields are maximizers. Together they have fewer such pairs than
+    twice the original field, unless the field is constant across the plane.
+    Since this holds for every plane, the maximizer is constant, and
+    $\tilde Z$ equals $Z(0)$ on constant fields.
+\end{proof}
+
+\section{Infrared bounds}
+\label{sec:rp_infrared_bounds}
+
+For $k$ in the dual torus put
+\begin{align}
+    \varepsilon(k)=\sum_xJ^{(3)}_x(1-\cos kx),\qquad
+    \hat f(k)=\sum_x\cos(kx)f(x).
+    \label{eq:rp_dispersion}
+\end{align}
+
+\begin{theorem}[Infrared bound for the Duhamel function]
+    \label{thm:rp_duhamel_infrared}
+    \lean{ManyBody.dispersion, ManyBody.cosTransform,
+        ManyBody.cosTransform_duhamelCorrelation_le}
+    \leanok
+    \uses{def:rp_coupling, def:rp_spin_hamiltonian}
+    Under the hypotheses of Theorem~\ref{thm:rp_gaussian_domination}, for
+    $\beta>0$ and every $k$ with $\varepsilon(k)>0$,
+    $\hat\eta(k)\le\dfrac1{2\beta\varepsilon(k)}$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_gaussian_domination}
+    The fields $\cos(kx)$ and $\sin(kx)$ are eigenvectors of $\Delta$ with
+    eigenvalue $-\varepsilon(k)$. Compare the second order in $s$ of both sides
+    of $\tilde Z(sv)\le Z(0)$ for each of them and add the two inequalities.
+\end{proof}
+
+\begin{theorem}[Falk--Bruch inequality]
+    \label{thm:rp_falk_bruch}
+    \lean{Matrix.duhamelForm, Matrix.doubleCommutator,
+        Matrix.IsHermitian.falk_bruch, Matrix.IsHermitian.falk_bruch_sqrt,
+        Real.concaveOn_falkBruchFun, Real.falkBruchFun_le}
+    \leanok
+    Let $H$ be a Hermitian matrix, let
+    $\langle X\rangle=\operatorname{tr}(Xe^{-H})/\operatorname{tr}e^{-H}$, let
+    $(A,A)$ be the Duhamel inner product, and let
+    $c=\langle[A^*,[H,A]]\rangle$. Then
+    \begin{align}
+        \tfrac12\langle A^*A+AA^*\rangle\le\tfrac12\sqrt{(A,A)\,c}+(A,A),
+        \label{eq:rp_falk_bruch_sqrt}
+    \end{align}
+    and, if $c\ne0$, then
+    $2\langle A^*A+AA^*\rangle/c\le\Phi(4(A,A)/c)$ with
+    $\Phi(s)=\sqrt s\coth(1/\sqrt s)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    In an eigenbasis of $H$ the three quantities are sums over pairs of
+    eigenvalues with common nonnegative weights. The function $\Phi$ is
+    concave, so Jensen's inequality applies to the pairs of different
+    eigenvalues. The pairs of equal eigenvalues are added with
+    $\Phi(s)+t\le\Phi(s+t)$~\cite{gap:bu22_long_range_couplings}. The bound
+    $\Phi(s)\le\sqrt s+s$ gives~\eqref{eq:rp_falk_bruch_sqrt}.
+\end{proof}
+
+\begin{theorem}[Infrared bound for the two-point function]
+    \label{thm:rp_infrared}
+    \lean{ManyBody.commutatorSymbol, ManyBody.commutatorSymbol_nonneg,
+        ManyBody.cosTransform_spinCorrelation_nonneg,
+        ManyBody.cosTransform_spinCorrelation_le}
+    \leanok
+    \uses{def:rp_coupling, def:rp_spin_hamiltonian}
+    Let
+    \begin{align}
+        e(k)=\tfrac12\sum_x\Bigl(
+        &(J^{(1)}_x-J^{(2)}_x\cos kx)\langle S^{(1)}_0S^{(1)}_x\rangle\nonumber\\
+        &+(J^{(2)}_x-J^{(1)}_x\cos kx)\langle S^{(2)}_0S^{(2)}_x\rangle\Bigr).
+        \label{eq:rp_commutator_symbol}
+    \end{align}
+    Under the hypotheses of Theorem~\ref{thm:rp_duhamel_infrared}, the Fourier
+    transform $\hat G$ of $G(x)=\langle S^{(3)}_0S^{(3)}_x\rangle$ satisfies
+    \begin{align}
+        0\le\hat G(k)\le\sqrt{\frac{e(k)}{2\varepsilon(k)}}
+        +\frac1{2\beta\varepsilon(k)}.
+        \label{eq:rp_infrared}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_duhamel_infrared, thm:rp_falk_bruch}
+    Apply~\eqref{eq:rp_falk_bruch_sqrt} to $\beta H$ and the two operators
+    $\sum_x\cos(kx)S^{(3)}_x$ and $\sum_x\sin(kx)S^{(3)}_x$, whose double
+    commutators have expectations with sum $4\beta\ell^de(k)$, and use
+    Theorem~\ref{thm:rp_duhamel_infrared}.
+\end{proof}
+
+\section{Lower bounds for the order parameter}
+\label{sec:rp_order_parameter}
+
+\begin{theorem}[Lower bound for reflection positive couplings]
+    \label{thm:rp_lro_general}
+    \lean{ManyBody.orderParameter, ManyBody.orderParameter_ge}
+    \leanok
+    \uses{def:rp_coupling, thm:rp_infrared}
+    Under the hypotheses of Theorem~\ref{thm:rp_infrared}, let moreover
+    $J^{(3)}\ge J^{(1)}\ge-J^{(2)}\ge0$ and $\varepsilon(k)>0$ for $k\ne0$. Then
+    \begin{align}
+        \frac1{\ell^d}\sum_x\langle S^{(3)}_0S^{(3)}_x\rangle
+        \ge\frac{S(S+1)}3
+        -\frac1{\ell^d}\sum_{k\ne0}\sqrt{\frac{e(k)}{2\varepsilon(k)}}
+        -\frac1{2\beta\ell^d}\sum_{k\ne0}\frac1{\varepsilon(k)}.
+        \label{eq:rp_lro_general}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_infrared, lem:rp_correlation_inequality}
+    The inversion formula at $x=0$ gives
+    $\ell^{-d}\hat G(0)=\langle(S^{(3)}_0)^2\rangle-\ell^{-d}\sum_{k\ne0}\hat G(k)$.
+    Use $\langle(S^{(3)}_0)^2\rangle\ge S(S+1)/3$ from
+    Lemma~\ref{lem:rp_correlation_inequality} and~\eqref{eq:rp_infrared}.
+\end{proof}
+
+For nearest-neighbour couplings with $J^{(3)}=1$ let
+$u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
+\begin{align}
+    I_\ell&=\frac1{\ell^d}\sum_{k\ne0}
+        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}},
+    \label{eq:rp_lattice_sum}\\
+    \tilde I_\ell&=\frac1{\ell^d}\sum_{k\ne0}
+        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}}\,u(k)_+,
+    \label{eq:rp_lattice_sum_pos}\\
+    \alpha&=J^{(1)}\langle S^{(1)}_0S^{(1)}_{e_1}\rangle
+        +J^{(2)}\langle S^{(2)}_0S^{(2)}_{e_1}\rangle.
+    \label{eq:rp_neighbour_energy}
+\end{align}
+
+\begin{theorem}[Lower bounds for nearest-neighbour couplings]
+    \label{thm:rp_lro_neighbour}
+    \lean{ManyBody.latticeSum, ManyBody.latticeSumPos, ManyBody.neighbourEnergy,
+        ManyBody.orderParameter_neighbour_ge,
+        ManyBody.orderParameter_neighbour_ge'}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Let $\ell$ be even, $\beta>0$, and let the nearest-neighbour couplings satisfy
+    $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$. Then
+    $\ell^{-d}\sum_x\langle S^{(3)}_0S^{(3)}_x\rangle$ is at least each of
+    \begin{align}
+        &\frac{S(S+1)}3-\frac12\Bigl(I_\ell+\frac{\sqrt2}{\ell^d}\Bigr)\sqrt\alpha
+        -\frac1{2\beta\ell^d}\sum_{k\ne0}\frac1{\varepsilon(k)},
+        \label{eq:rp_lro_first}\\
+        &\sqrt\alpha\,\Bigl(\frac{\sqrt\alpha}{1-J^{(2)}/J^{(1)}}
+        -\frac12\tilde I_\ell\Bigr)
+        -\frac1{2\beta\ell^d}\sum_{k\ne0}\frac{u(k)_+}{\varepsilon(k)},
+        \label{eq:rp_lro_second}
+    \end{align}
+    where $J^{(2)}/J^{(1)}$ is read as $0$ if $J^{(1)}=0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_lro_general, lem:rp_correlation_inequality, thm:rp_infrared}
+    Here $e(k)=d(\alpha-\gamma u(k))$ with $|\gamma|\le\alpha$. For the first
+    bound, add the terms of $k$ and $k+\pi$ in~\eqref{eq:rp_lro_general}; by the
+    Cauchy--Schwarz inequality the sum is largest for $\gamma=-\alpha$. For the
+    second bound, use the inversion formula at the neighbours of the origin,
+    averaged over the directions, and
+    $\langle S^{(3)}_0S^{(3)}_{e_1}\rangle\ge\alpha/(1-J^{(2)}/J^{(1)})$, which
+    follows from Lemma~\ref{lem:rp_correlation_inequality}.
+\end{proof}
+
+\section{Long-range order at low temperature}
+\label{sec:rp_long_range_order}
+
+\begin{lemma}[Binomial and trinomial probabilities]
+    \label{lem:rp_binomial_bounds}
+    \lean{Real.centralProb, Real.trinomialProb, Real.one_div_sqrt_one_sub_le,
+        Real.centralProb_sq_le, Real.trinomialProb_le,
+        Real.sum_centralProb_sq_mul_le, Real.sum_centralProb_mul_succ_le,
+        Real.one_div_sqrt_one_sub_le', Real.tendsto_centralProb,
+        Real.sum_centralProb_cube_le, Real.sum_centralProb_mul_succ_sq_le,
+        Real.oddMomentBound, Real.sum_centralProb_mul_oddMomentBound_le}
+    \leanok
+    Let $q_i=4^{-i}\binom{2i}i$ and
+    $r_i=9^{-i}\sum_b\binom ib^2\binom{2b}b$. For $0\le t<1$ and $M\ge0$,
+    \begin{align}
+        \frac1{\sqrt{1-t}}\le\sum_{i<M}q_it^i+\frac{q_Mt^M}{1-t},\qquad
+        \frac1{\sqrt{1-t}}\le\sum_{i<M}q_it^i+\frac{\sqrt{q_M}}{(1-t)^{3/4}}.
+        \label{eq:rp_taylor_remainder}
+    \end{align}
+    Moreover $q_i^2\le1/(3i+1)$ and $r_i\le6/(7i+6)$, and for every $M$
+    \begin{align}
+        \sum_{i<M}q_i^2r_i\le1.1694,\qquad
+        \sum_{i<M}q_iq_{i+1}r_{i+1}\le0.2672,
+        \label{eq:rp_explicit_sums}\\
+        \sum_{i<M}q_i^3\le1.3933,\qquad
+        \sum_{i<M}q_iq_{i+1}^2\le0.55126,\qquad
+        \sum_{i<M}q_is_i\le0.7428,
+        \label{eq:rp_explicit_sums_planar}
+    \end{align}
+    where $s_i=\bigl(\frac2{\pi(2i+1)q_i}\bigr)^2$ for $i<4$ and $s_i=q_iq_{i+1}$
+    for $i\ge4$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The product of $\sqrt{1-t}$ and the right side of the first inequality
+    in~\eqref{eq:rp_taylor_remainder} is increasing and equals $1$ at $t=0$. So
+    the difference of $(1-t)^{-1/2}$ and the sum is at most $q_M(1-t)^{-1}$; it is
+    also at most $(1-t)^{-1/2}$, and the second inequality follows from the
+    product of the two bounds. The
+    number $r_i$ is the sum of the squares of the probabilities
+    $i!/(a!\,b!\,c!\,3^i)$, hence at most the largest of them, which is bounded
+    by induction on $i$ by removing an element from the largest part. In
+    \eqref{eq:rp_explicit_sums} the first twelve terms are evaluated in rational
+    arithmetic, and the others are at most $\frac27\frac1{i(i+1)}$. For
+    \eqref{eq:rp_explicit_sums_planar} the first two hundred terms are evaluated, with
+    $\pi>3.141592$. The others are at most $q_i^3$, and since $(i+\frac12)q_i^2$ decreases and
+    $q_i-q_{i+1}=q_i/(2i+2)$, the sum of $q_i^3$ over $i\ge m$ is at most
+    $2(m+1)q_m^3$.
+\end{proof}
+
+\begin{lemma}[Even moments]
+    \label{lem:rp_even_moments}
+    \lean{ManyBody.meanCos, ManyBody.sum_meanCos_pow_le,
+        ManyBody.sum_meanCos_pow_two}
+    \leanok
+    \uses{lem:rp_binomial_bounds}
+    If $d\ge3$ and $2i<\ell$, then
+    $\ell^{-d}\sum_ku(k)^{2i}\le q_ir_i$. If $d=2$ and $2i<\ell$, then
+    $\ell^{-2}\sum_ku(k)^{2i}=q_i^2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For $d=2$ and $d=3$ equality holds: the odd moments of $\cos k_1$ of order less than
+    $\ell$ vanish, the even ones are the $q_a$, and the multinomial sum is
+    evaluated with Vandermonde's identity. For $d>3$, $u$ is an average of means
+    of three cosines, and Jensen's inequality applies.
+\end{proof}
+
+\begin{lemma}[Odd moments in dimension two]
+    \label{lem:rp_odd_moments}
+    \lean{Real.sinePowerMean, Real.sinePowerMean_odd, Real.sum_abs_sin_pow_le,
+        ManyBody.sum_abs_meanCos_pow_two_le}
+    \leanok
+    \uses{lem:rp_binomial_bounds, lem:rp_even_moments}
+    Let $w_n=\int_0^1|\sin\pi x|^n\,dx$. Then $w_{2i+1}=\frac2{\pi(2i+1)q_i}$. For
+    $d=2$, even $\ell$ and $n\ge0$,
+    \begin{align}
+        \frac1{\ell^2}\sum_k|u(k)|^n
+        \le\Bigl(w_n+\frac{2\pi n}\ell\Bigr)^2.
+        \label{eq:rp_odd_moments}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The formula for $w_{2i+1}$ is the recursion of the integrals of the powers of
+    the sine. The function $|\sin\pi x|^n$ has the Lipschitz constant $\pi n$ and
+    period $1$, so its sum over $N$ equidistant points of a period is at most
+    $Nw_n+\pi n$. Now $u=\cos a\cos b$ with $a=\frac12(k_1+k_2)$ and
+    $b=\frac12(k_1-k_2)$. For fixed $k_1+k_2$ the angles $b$ run twice through
+    $\ell/2$ equidistant points of a period of $|\cos b|$, so the sum of
+    $|\cos b|^n$ is at most $\ell w_n+2\pi n$. The sum of $|\cos a|^n$ over
+    $k_1+k_2$ is at most $\ell w_n+\pi n$.
+\end{proof}
+
+\begin{lemma}[Uniform bound for the lattice Green function]
+    \label{lem:rp_green_bound}
+    \lean{ManyBody.exists_sum_one_sub_meanCos_rpow_le,
+        ManyBody.exists_sum_one_div_one_sub_meanCos_le}
+    \leanok
+    For $0\le2p<d$ there is a constant $C_{d,p}$ with
+    $\ell^{-d}\sum_{k\ne0}(1-u(k))^{-p}\le C_{d,p}$ for all $\ell$. In
+    particular this holds for $d\ge3$ and $p=1$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Write $k_j=2\pi n_j/\ell$ with $|n_j|\le\ell/2$ and $a_j=\max(1,|n_j|)$. For
+    $k\ne0$ the inequalities $1-\cos\theta\ge2\theta^2/\pi^2$ and
+    $\sum_ja_j^2\le(d+1)\sum_jn_j^2$ and the inequality of the arithmetic and
+    geometric means give
+    $1-u(k)\ge\frac8{(d+1)\ell^2}\prod_ja_j^{2/d}$. The sum over $k$ of the power
+    $-p$ of the right side factorizes, and
+    $\sum_{n\le\ell}n^{-s}\le\ell^{1-s}/(1-s)$ for $s=2p/d<1$.
+\end{proof}
+
+\begin{theorem}[Numerical bounds for the lattice sums]
+    \label{thm:rp_lattice_sums}
+    \lean{ManyBody.exists_latticeSum_le, ManyBody.exists_latticeSum_two_le}
+    \leanok
+    \uses{thm:rp_lro_neighbour}
+    Let $d\ge3$. For all sufficiently large even $\ell$, $I_\ell\le1.17$ and
+    $\tilde I_\ell\le0.414$. For $d=2$ and all sufficiently large even $\ell$,
+    $I_\ell\le1.3934$ and $\tilde I_\ell\le0.6471$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:rp_binomial_bounds, lem:rp_even_moments, lem:rp_odd_moments,
+        lem:rp_green_bound}
+    Adding the terms of $k$ and $k+\pi$ gives
+    $I_\ell=\ell^{-d}\sum_{k\ne0,\pi}(1-u^2)^{-1/2}$ and
+    $\tilde I_\ell=\frac12\ell^{-d}\sum_{k\ne0,\pi}(|u|+u^2)(1-u^2)^{-1/2}$. Expand
+    $(1-u^2)^{-1/2}$ by the second inequality in~\eqref{eq:rp_taylor_remainder}.
+    For $d\ge3$ the terms with $1$ and $u^2$ are bounded by
+    Lemma~\ref{lem:rp_even_moments} and~\eqref{eq:rp_explicit_sums}, and the term
+    with $|u|$ by the Cauchy--Schwarz inequality. For $d=2$ the terms with $1$ and
+    $u^2$ are bounded in the same way with~\eqref{eq:rp_explicit_sums_planar}. The
+    average of $|u|^{2i+1}$ is bounded by~\eqref{eq:rp_odd_moments} for $i<4$, and
+    by $q_iq_{i+1}$ for $i\ge4$ by the Cauchy--Schwarz inequality, so the term with
+    $|u|$ is at most $0.7429$ for large $\ell$. The remainder is at most $2\sqrt{q_M}\,C_{d,3/4}$ by
+    Lemma~\ref{lem:rp_green_bound}, and it tends to $0$ as $M\to\infty$.
+\end{proof}
+
+\begin{theorem}[Long-range order]
+    \label{thm:rp_lro_low_temperature}
+    \lean{ManyBody.exists_orderParameter_ge, ManyBody.exists_orderParameter_xy_ge}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Let $d\ge3$. There are $\beta_0<\infty$ and $c>0$ such that, for every spin
+    $S\ge\frac12$, all nearest-neighbour couplings
+    $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$, every $\beta\ge\beta_0$ and every even
+    $\ell\ge2$,
+    \begin{align}
+        \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}\langle S^{(3)}_0S^{(3)}_x\rangle\ge c.
+        \label{eq:rp_lro_low_temperature}
+    \end{align}
+    In particular this holds for the XY model $(J^{(1)},J^{(2)},J^{(3)})=(1,0,1)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_lro_neighbour, thm:rp_lattice_sums, lem:rp_green_bound,
+        lem:rp_correlation_inequality}
+    We have $S(S+1)/3\ge\frac14$ and $1-J^{(2)}/J^{(1)}\le2$. For large $\ell$ and
+    by Theorem~\ref{thm:rp_lattice_sums}, the bound~\eqref{eq:rp_lro_first}
+    without its last term is at least $10^{-3}$ if $\sqrt\alpha\le0.42$,
+    and~\eqref{eq:rp_lro_second} without its last term is at least $10^{-3}$ if
+    $\sqrt\alpha\ge0.42$. The last terms are at most $C_{d,1}/(4d\beta)$ by
+    Lemma~\ref{lem:rp_green_bound}. For the finitely many remaining $\ell$, all
+    correlations $\langle S^{(3)}_0S^{(3)}_x\rangle$ are nonnegative, and the
+    term $x=0$ alone gives $S(S+1)/(3\ell^d)$.
+\end{proof}
+
+\begin{theorem}[N\'eel order of the Heisenberg antiferromagnet]
+    \label{thm:rp_neel_order}
+    \lean{ManyBody.staggeredOrderParameter, ManyBody.staggeredOrderParameter_eq,
+        ManyBody.exists_staggeredOrderParameter_heisenberg_ge}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Let $d\ge3$. There are $\beta_0<\infty$ and $c>0$ such that, for every spin
+    $S\ge\frac12$, every $\beta\ge\beta_0$ and every even $\ell\ge2$, the model
+    with $J^{(1)}=J^{(2)}=J^{(3)}=-1$ between nearest neighbours satisfies
+    \begin{align}
+        \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}(-1)^{|x|}
+        \langle S^{(3)}_0S^{(3)}_x\rangle\ge c,
+        \label{eq:rp_neel_order}
+    \end{align}
+    where $|x|$ is the sum of the coordinates of $x$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_lro_low_temperature, lem:rp_rotations}
+    Rotate the spins of the odd sublattice by the angle $\pi$ about the second
+    axis. By Lemma~\ref{lem:rp_rotations} the couplings become $(1,-1,1)$, and
+    the sum in~\eqref{eq:rp_neel_order} becomes the one
+    in~\eqref{eq:rp_lro_low_temperature}.
+\end{proof}
+
+\section{Ground states}
+\label{sec:rp_ground_states}
+
+\begin{definition}[Ground-state correlations]
+    \label{def:rp_ground_correlation}
+    \lean{Matrix.groundProjection, ManyBody.groundCorrelation,
+        ManyBody.groundOrderParameter, ManyBody.groundStaggeredOrderParameter}
+    \leanok
+    \uses{def:rp_spin_hamiltonian}
+    Let $P$ be the projection onto the eigenspace of the least eigenvalue of the
+    Hamiltonian without magnetic field. The ground-state average of an operator
+    $A$ is $\langle A\rangle_\infty=\operatorname{tr}(PA)/\operatorname{tr}P$.
+\end{definition}
+
+\begin{lemma}[Limit of zero temperature]
+    \label{lem:rp_zero_temperature}
+    \lean{Matrix.IsHermitian.tendsto_exp_neg_smul,
+        Matrix.IsHermitian.tendsto_trace_exp_mul_div,
+        ManyBody.tendsto_spinCorrelation}
+    \leanok
+    \uses{def:rp_ground_correlation}
+    On a fixed torus, the two-point functions at inverse temperature $\beta$ tend
+    to $\langle S^{(i)}_xS^{(i)}_y\rangle_\infty$ as $\beta\to\infty$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    If $E_0$ is the least eigenvalue of $H$, then $e^{-\beta(H-E_0)}\to P$ by the
+    functional calculus, since the spectrum is finite. The factor $e^{-\beta E_0}$
+    cancels in the quotient of the traces, and $\operatorname{tr}P>0$.
+\end{proof}
+
+\begin{theorem}[Long-range order in the ground state]
+    \label{thm:rp_ground_order}
+    \lean{ManyBody.exists_groundOrderParameter_ge,
+        ManyBody.exists_groundOrderParameter_xy_ge}
+    \leanok
+    \uses{def:rp_ground_correlation}
+    Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge\frac12$, all
+    nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$, with
+    $-J^{(2)}\le0.109\,J^{(1)}$ if $d=2$ and $S=\frac12$, and every even
+    $\ell\ge2$,
+    \begin{align}
+        \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}
+        \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
+        \label{eq:rp_ground_order}
+    \end{align}
+    In particular this holds for the XY model and every spin.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:rp_zero_temperature, thm:rp_lro_neighbour, thm:rp_lattice_sums,
+        thm:rp_lro_low_temperature, lem:rp_correlation_inequality}
+    For $d\ge3$ let $\beta\to\infty$ in Theorem~\ref{thm:rp_lro_low_temperature}.
+    Let $d=2$. On a fixed torus the last terms of the
+    bounds~\eqref{eq:rp_lro_first} and~\eqref{eq:rp_lro_second} vanish as
+    $\beta\to\infty$. For large $\ell$ and by Theorem~\ref{thm:rp_lattice_sums},
+    one of the bounds is positive uniformly in $\ell$: for $S\ge1$ distinguish
+    $\sqrt\alpha\le0.8$ and $\sqrt\alpha\ge0.8$, using $S(S+1)/3\ge\frac23$ and
+    $1-J^{(2)}/J^{(1)}\le2$; for $S=\frac12$ distinguish $\sqrt\alpha\le0.358825$ and
+    $\sqrt\alpha\ge0.358825$, using $1-J^{(2)}/J^{(1)}\le1.109$. For the finitely many
+    remaining $\ell$ the term $x=0$ gives a positive lower bound, as in the proof
+    of Theorem~\ref{thm:rp_lro_low_temperature}.
+\end{proof}
+
+\begin{theorem}[N\'eel order in the ground state]
+    \label{thm:rp_ground_neel_order}
+    \lean{ManyBody.exists_groundStaggeredOrderParameter_heisenberg_ge}
+    \leanok
+    \uses{def:rp_ground_correlation}
+    Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge1$, and for
+    $S=\frac12$ if $d\ge3$, and for every even $\ell\ge2$, the ground states of the
+    model with $J^{(1)}=J^{(2)}=J^{(3)}=-1$ between nearest neighbours satisfy
+    \begin{align}
+        \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}(-1)^{|x|}
+        \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
+        \label{eq:rp_ground_neel_order}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:rp_ground_order, lem:rp_rotations, lem:rp_zero_temperature}
+    Rotate the spins of the odd sublattice by the angle $\pi$ about the second
+    axis, as in Theorem~\ref{thm:rp_neel_order}, and apply
+    Theorem~\ref{thm:rp_ground_order} to the couplings $(1,-1,1)$.
+\end{proof}
