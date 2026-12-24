@@ -52,6 +52,12 @@ theorem mem_unitaryGroup (h : IsUnitaryCircuitWithin Γ R T K U) :
   obtain ⟨c, -, -, -, rfl⟩ := h
   exact c.op_mem_unitaryGroup
 
+/-- The operator of a circuit inside `R` is supported on `R`. -/
+theorem mem_supportedOperators (h : IsUnitaryCircuitWithin Γ R T K U) :
+    U ∈ supportedOperators X R := by
+  obtain ⟨c, hc, -, -, rfl⟩ := h
+  exact c.op_mem_supportedOperators hc
+
 theorem mono (h : IsUnitaryCircuitWithin Γ R T K U) (hR : R ⊆ R') (hT : T ≤ T') (hK : K ≤ K') :
     IsUnitaryCircuitWithin Γ R' T' K' U :=
   let ⟨c, h1, h2, h3, h4⟩ := h

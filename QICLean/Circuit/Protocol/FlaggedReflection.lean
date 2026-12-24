@@ -23,7 +23,8 @@ number of layers of `W` plus `log m`.
 
 * `QuantumCircuit.exists_flagGate` — the coherent measurement of a projection.
 * `QuantumCircuit.exists_zeroTest_circuit` — the binary tree.
-* `QuantumCircuit.exists_phaseReflection_circuit` — the phase reflection.
+* `QuantumCircuit.exists_flaggedWord_circuit` — the word as a circuit with flags.
+* `QuantumCircuit.exists_phaseReflection_of_flags` — a phase on the part with zero flags.
 -/
 
 @[expose] public section
@@ -51,6 +52,23 @@ theorem ctrlProj_union (R R' : Finset S) (c : Config X) :
   · rw [ite_eq_right h1, zero_mul, ite_eq_right]
     exact fun h ↦ h1 fun i hi ↦ h i (Finset.mem_union_left _ hi)
 
+/-- On a site with two basis vectors there is a Hermitian unitary without diagonal matrix element
+at the basis vector `z c`. -/
+theorem exists_flipGate (z : Config X) {c : S} (ho : Fintype.card (X c) = 2) :
+    ∃ F : Matrix (Config X) (Config X) ℂ, F ∈ supportedOperators X {c} ∧ F * F = 1 ∧ Fᴴ = F ∧
+      ctrlProj {c} z * F * ctrlProj {c} z = 0 := by
+  have hN : Nontrivial (X c) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  obtain ⟨o, ho⟩ := exists_ne (z c)
+  refine ⟨placeAt (X := X) c (Equiv.Perm.permMatrix ℂ (Equiv.swap (z c) o)),
+    placeAt_mem_supportedOperators _ _, ?_, ?_, ?_⟩
+  · rw [← placeAt_mul, ← Matrix.permMatrix_mul]
+    simp
+  · rw [← placeAt_conjTranspose, conjTranspose_permMatrix, Equiv.swap_inv]
+  · ext x y
+    rw [ctrlProj, mul_diagonal, diagonal_mul, placeAt_apply]
+    by_cases hx : x c = z c <;> by_cases hy : y c = z c <;>
+      simp [hx, hy, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, ho]
+
 /-- **The coherent measurement of a projection.** For a projection `p` on the sites of `D` and a
 site `c ∉ D` with a second basis vector there is a unitary `G` on `D ∪ {c}` which fixes the range
 of `p` and whose part from and to the basis vector `z c` of the site `c` is `p`. -/
@@ -59,26 +77,13 @@ theorem exists_flagGate {D : Finset S} {p : Matrix (Config X) (Config X) ℂ}
     (z : Config X) {c : S} (hc : c ∉ D) (ho : Fintype.card (X c) = 2) :
     ∃ G ∈ unitaryGroup (Config X) ℂ, G ∈ supportedOperators X (insert c D) ∧ G * p = p ∧
       ctrlProj {c} z * G * ctrlProj {c} z = p * ctrlProj {c} z := by
-  have hN : Nontrivial (X c) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨o, ho⟩ := exists_ne (z c)
-  set F := placeAt (X := X) c (Equiv.Perm.permMatrix ℂ (Equiv.swap (z c) o)) with hF
-  set P := ctrlProj (X := X) {c} z with hP
-  have hFs : F ∈ supportedOperators X {c} := placeAt_mem_supportedOperators _ _
+  obtain ⟨F, hFs, hFF, hFh, hPFP⟩ := exists_flipGate z ho
+  set P := ctrlProj (X := X) {c} z
   have hPs : P ∈ supportedOperators X {c} := ctrlProj_mem_supportedOperators _ _
   have hd : Disjoint D {c} := Finset.disjoint_singleton_right.mpr hc
   have hpF : Commute p F := commute_of_mem_supportedOperators_of_disjoint hD hFs hd
   have hpP : Commute p P := commute_of_mem_supportedOperators_of_disjoint hD hPs hd
-  have hFF : F * F = 1 := by
-    rw [hF, ← placeAt_mul, ← Matrix.permMatrix_mul]
-    simp
-  have hFh : Fᴴ = F := by
-    rw [hF, ← placeAt_conjTranspose, conjTranspose_permMatrix, Equiv.swap_inv]
   have hPP : P * P = P := isIdempotentElem_ctrlProj _ _
-  have hPFP : P * F * P = 0 := by
-    ext x y
-    rw [hP, ctrlProj, mul_diagonal, diagonal_mul, hF, placeAt_apply]
-    by_cases hx : x c = z c <;> by_cases hy : y c = z c <;>
-      simp [hx, hy, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, ho]
   have hq : (1 - p) * (1 - p) = 1 - p := hp.one_sub.eq
   have hqF : Commute (1 - p) F := (Commute.one_left F).sub_left hpF
   have hG : p + (1 - p) * F = p + F * (1 - p) := by rw [hqF.eq]
@@ -102,7 +107,7 @@ theorem exists_flagGate {D : Finset S} {p : Matrix (Config X) (Config X) ℂ}
       mul_assoc (1 - p), hPFP, mul_zero, add_zero]
 
 /-- A unitary on at most three qubits has at most this number of two-qubit gates. -/
-private theorem circuit_of_qubits {R T : Finset S} (hT : T.Nonempty) (hTR : T ⊆ R)
+theorem isUnitaryCircuitWithin_of_qubits {R T : Finset S} (hT : T.Nonempty) (hTR : T ⊆ R)
     (h2 : ∀ s ∈ T, Fintype.card (X s) = 2) (h3 : T.card ≤ 3)
     {Z : Matrix (Config X) (Config X) ℂ} (hZ : Z ∈ unitaryGroup (Config X) ℂ)
     (hZ' : Z ∈ supportedOperators X T) :
@@ -114,16 +119,10 @@ private theorem circuit_of_qubits {R T : Finset S} (hT : T.Nonempty) (hTR : T �
     (K := 24576) (h.trans (by norm_num))).mono subset_rfl (by simp) (by simp)
 
 omit [Fintype S] in
-private theorem cell_nonempty (b : (Geometry.sitesAndPairs S 1 1).Cell) :
+theorem sitesAndPairs_cell_nonempty (b : (Geometry.sitesAndPairs S 1 1).Cell) :
     ((Geometry.sitesAndPairs S 1 1).cell b).Nonempty := by
   rcases b with a | a
   exacts [Finset.singleton_nonempty _, ⟨a.val.1, by simp⟩]
-
-private theorem mem_supportedOperators_of_circuit {Γ : Geometry S} {R : Finset S} {T K : ℕ}
-    {U : Matrix (Config X) (Config X) ℂ} (h : IsUnitaryCircuitWithin Γ R T K U) :
-    U ∈ supportedOperators X R := by
-  obtain ⟨c, hc, -, -, rfl⟩ := h
-  exact c.op_mem_supportedOperators hc
 
 /-- **The test for zero flags.** Let `F` be a nonempty set of at most `2^k` qubits and `W` a
 disjoint set of `|F| - 1` qubits. There is a circuit `O` on `F ∪ W` of depth `O(k)` with `O(|F|)`
@@ -132,7 +131,8 @@ with `c` in the state `z` is the part of the initial state with `F` in the state
 theorem exists_zeroTest_circuit (z : Config X) : ∀ (k : ℕ) {F W : Finset S}, Disjoint F W →
     F.Nonempty → F.card ≤ 2 ^ k → W.card + 1 = F.card →
     (∀ s ∈ F ∪ W, Fintype.card (X s) = 2) → ∃ c ∈ F ∪ W, ∃ O,
-      IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) (F ∪ W) (k * 24576) (W.card * 24576) O ∧
+      IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) (F ∪ W) (k * 24576)
+        (W.card * 24576) O ∧
       ctrlProj {c} z * O * ctrlProj W z = ctrlProj F z * ctrlProj W z ∧
       O * (ctrlProj F z * ctrlProj W z) = ctrlProj F z * ctrlProj W z := by
   have base : ∀ (k : ℕ) {F W : Finset S}, F.card = 1 → W.card + 1 = F.card → ∃ c ∈ F ∪ W, ∃ O,
@@ -198,9 +198,10 @@ theorem exists_zeroTest_circuit (z : Config X) : ∀ (k : ℕ) {F W : Finset S},
       simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_singleton] at hs
       rcases hs with rfl | rfl | rfl
       exacts [Finset.mem_union_right _ hc, hs₁ hc₁, hs₂ hc₂]
-    have hGc := circuit_of_qubits (Finset.insert_nonempty _ _) hT (fun s hs ↦ h2 s (hT hs))
+    have hGc := isUnitaryCircuitWithin_of_qubits (Finset.insert_nonempty _ _) hT
+      (fun s hs ↦ h2 s (hT hs))
       ((Finset.card_insert_le _ _).trans (Nat.succ_le_succ (Finset.card_union_le _ _))) hGu hGs
-    have hOO := ((hO₁.par cell_nonempty hd12 hO₂).mono (Finset.union_subset hs₁ hs₂)
+    have hOO := ((hO₁.par sitesAndPairs_cell_nonempty hd12 hO₂).mono (Finset.union_subset hs₁ hs₂)
       (max_self _).le le_rfl)
     refine ⟨c, Finset.mem_union_right _ hc, G * (O₁ * O₂), (hGc.mul hOO).mono subset_rfl
       (by rw [Nat.succ_mul]; omega) ?_, ?_, ?_⟩
@@ -209,8 +210,8 @@ theorem exists_zeroTest_circuit (z : Config X) : ∀ (k : ℕ) {F W : Finset S},
     all_goals
       rw [hFu, hWu, ctrlProj_union, ctrlProj_union, ctrlProj_union]
       rw [ctrlProj_union] at hGp hGP
-      have s₁ := mem_supportedOperators_of_circuit hO₁
-      have s₂ := mem_supportedOperators_of_circuit hO₂
+      have s₁ := hO₁.mem_supportedOperators
+      have s₂ := hO₂.mem_supportedOperators
       have cs : ∀ A : Finset S, ctrlProj (X := X) A z ∈ supportedOperators X A :=
         fun A ↦ ctrlProj_mem_supportedOperators A z
       have cc : ∀ {A B : Finset S} {M M' : Matrix (Config X) (Config X) ℂ},
@@ -284,12 +285,12 @@ theorem exists_zeroTest_circuit (z : Config X) : ∀ (k : ℕ) {F W : Finset S},
           noncomm_ring
         _ = _ := by rw [hGp, e4]
 
-private theorem ctrlProj_mul_of_subset {A B : Finset S} (h : A ⊆ B)
+theorem ctrlProj_mul_of_subset {A B : Finset S} (h : A ⊆ B)
     (z : Config X) : ctrlProj (X := X) A z * ctrlProj B z = ctrlProj B z := by
   rw [← ctrlProj_union, Finset.union_eq_right.mpr h]
 
 /-- The coherent measurements of the letters of a word, one after the other. -/
-private theorem flaggedWord {J : Type*} (z : Config X) {C : Finset S} {D : J → Finset S}
+theorem flaggedWord {J : Type*} (z : Config X) {C : Finset S} {D : J → Finset S}
     {p G : J → Matrix (Config X) (Config X) ℂ} {c : J → S}
     (hp : ∀ j, p j ∈ supportedOperators X (D j)) (hDC : ∀ j, Disjoint (D j) C)
     (hc : ∀ j, c j ∈ C) (hG : ∀ j, G j ∈ supportedOperators X (insert (c j) (D j)))
@@ -333,47 +334,38 @@ private theorem flaggedWord {J : Type*} (z : Config X) {C : Finset S} {D : J →
       _ = p j * (ctrlProj C z * V * ctrlProj C z) := by rw [hP'p.eq, hC]; noncomm_ring
       _ = _ := by rw [ih]; noncomm_ring
 
-/-- **The circuit for a phase reflection.** Let `p_j` be projections on at most `σ` sites of
-dimension at most `d`, and let the word `p_{j_1} ⋯ p_{j_m}` be ordered in `L` layers with disjoint
-supports. Let `C` and `W` be registers of `M ≤ 2^k` and `M - 1` qubits, with one qubit of `C` for
-each letter. For every phase `1 - b` there is one circuit of depth `O(L + k)` with `O(M)` gates such
-that, if `v` is fixed by all the projections and the word takes `x` to `γ v` up to an error `η`,
-then the circuit takes `x` to `x - b γ v` up to `|b| η`. The states have both registers in the state
-`z`. -/
-theorem exists_phaseReflection_circuit {J : Type*} (z : Config X) {R C W : Finset S}
-    {k M L σ d : ℕ}
-    (hd : 1 ≤ d) (hCR : C ⊆ R) (hWR : W ⊆ R) (hCW : Disjoint C W) (hM : 1 ≤ M) (hC : C.card = M)
-    (hW : W.card + 1 = M) (hk : M ≤ 2 ^ k) (h2 : ∀ s ∈ C ∪ W, Fintype.card (X s) = 2)
+/-- **A word of projections as a circuit with flags.** Let `p_j` be projections on at most
+`σ` sites of dimension at most `d`, and let the word `p_{j_1} ⋯ p_{j_m}` be ordered in `L` layers
+with disjoint supports. Let `C` be a register of `M` qubits, with one qubit for each letter. There
+is a circuit `V` of depth `O(L)` with `O(M)` gates whose part with all flags of `C` in the state `z`
+before and after is the word. It is supported on the
+flags and the supports of the projections, and it fixes every vector fixed by the projections. -/
+theorem exists_flaggedWord_circuit {J : Type*} (z : Config X) {R C : Finset S}
+    {M L σ d : ℕ} (hd : 1 ≤ d) (hCR : C ⊆ R) (hC : C.card = M)
+    (h2 : ∀ s ∈ C, Fintype.card (X s) = 2)
     {D : J → Finset S} {p : J → Matrix (Config X) (Config X) ℂ} {c : J → S} (col : J → ℕ)
     (hp : ∀ j, IsIdempotentElem (p j)) (hp' : ∀ j, (p j).IsHermitian)
     (hpD : ∀ j, p j ∈ supportedOperators X (D j)) (hDσ : ∀ j, (D j).card ≤ σ)
     (hDd : ∀ j, ∀ s ∈ D j, Fintype.card (X s) ≤ d) (hDR : ∀ j, D j ⊆ R)
-    (hDC : ∀ j, Disjoint (D j) C) (hDW : ∀ j, Disjoint (D j) W) (hc : ∀ j, c j ∈ C)
+    (hDC : ∀ j, Disjoint (D j) C) (hc : ∀ j, c j ∈ C)
     (l : List J) (hl : (l.map c).Nodup) (hcol : l.Pairwise fun i j ↦ col j ≤ col i)
     (hcolL : ∀ j ∈ l, col j < L)
-    (hdisj : l.Pairwise fun i j ↦ col i = col j → Disjoint (D i) (D j))
-    {b : ℂ} (hb : ‖1 - b‖ = 1) :
-    ∃ U, IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) R
-        ((2 * L + 2 * k + 1) * (24576 * (2 * d) ^ (2 * σ)))
-        (5 * M * (24576 * (2 * d) ^ (2 * σ))) U ∧
-      ∀ (x v : EuclideanSpace ℂ (Config X)) (γ : ℂ) (η : ℝ),
-        toEuclideanCLM (𝕜 := ℂ) (ctrlProj (C ∪ W) z) x = x →
-        toEuclideanCLM (𝕜 := ℂ) (ctrlProj (C ∪ W) z) v = v →
-        (∀ j, toEuclideanCLM (𝕜 := ℂ) (p j) v = v) →
-        ‖toEuclideanCLM (𝕜 := ℂ) (l.map p).prod x - γ • v‖ ≤ η →
-        ‖toEuclideanCLM (𝕜 := ℂ) U x - (x - (b * γ) • v)‖ ≤ ‖b‖ * η := by
+    (hdisj : l.Pairwise fun i j ↦ col i = col j → Disjoint (D i) (D j)) :
+    ∃ V, IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) R
+        (L * (24576 * (2 * d) ^ (2 * σ))) (M * (24576 * (2 * d) ^ (2 * σ))) V ∧
+      ctrlProj C z * V * ctrlProj C z = (l.map p).prod * ctrlProj C z ∧
+      (∀ Y : Finset S, C ⊆ Y → (∀ j, D j ⊆ Y) → V ∈ supportedOperators X Y) ∧
+      ∀ v : EuclideanSpace ℂ (Config X), (∀ j, toEuclideanCLM (𝕜 := ℂ) (p j) v = v) →
+        toEuclideanCLM (𝕜 := ℂ) V v = v := by
   set K₀ := 24576 * (2 * d) ^ (2 * σ) with hK₀
-  have hpow : 1 ≤ (2 * d) ^ (2 * σ) := Nat.one_le_pow _ _ (by omega)
-  have hK : 24576 ≤ K₀ := by rw [hK₀]; exact Nat.le_mul_of_pos_right _ hpow
-  -- the coherent measurements
   have hcD : ∀ i j, c i ∉ D j := fun i j h ↦ Finset.disjoint_left.mp (hDC j) h (hc i)
   choose G hGu hGs hGp hGP using fun j ↦ exists_flagGate (hp j) (hp' j) (hpD j) z (hcD j j)
-    (h2 _ (Finset.mem_union_left _ (hc j)))
+    (h2 _ (hc j))
   have hGc : ∀ j, IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) (insert (c j) (D j))
       K₀ K₀ (G j) := fun j ↦ by
     have h := unitaryGateCount_union_le (X := X) (D := D j) (T := {c j}) (n := 1) hd (hDσ j)
       (by simp) (hDd j) fun s hs ↦ by
-        rw [Finset.mem_singleton.mp hs]; exact h2 _ (Finset.mem_union_left _ (hc j))
+        rw [Finset.mem_singleton.mp hs]; exact h2 _ (hc j)
     rw [Finset.union_comm, ← Finset.insert_eq] at h
     refine (IsUnitaryCircuitWithin.sitesAndPairs_of_mem_supportedOperators 1 1
       (Finset.insert_nonempty _ _) subset_rfl (hGu j) (hGs j) (K := K₀) (h.trans ?_)).mono
@@ -388,42 +380,71 @@ theorem exists_phaseReflection_circuit {J : Type*} (z : Config X) {R C W : Finse
       exact hc j
   have hinj : l.Pairwise fun i j ↦ c i ≠ c j := List.pairwise_map.mp hl
   have hV : IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) R (L * K₀) (M * K₀) V :=
-    (IsUnitaryCircuitWithin.list_prod_of_coloring cell_nonempty (fun j ↦ insert (c j) (D j)) G col
+    (IsUnitaryCircuitWithin.list_prod_of_coloring sitesAndPairs_cell_nonempty
+      (fun j ↦ insert (c j) (D j)) G col
       (fun j ↦ Finset.insert_subset (hCR (hc j)) (hDR j)) L l hcol hcolL
       (hdisj.imp₂ (fun i j h h' hij ↦ by
         rw [Finset.disjoint_insert_left, Finset.disjoint_insert_right, Finset.mem_insert, not_or]
         exact ⟨⟨h', hcD i j⟩, hcD j i, h hij⟩) hinj) fun j _ ↦ hGc j).mono subset_rfl le_rfl
         (Nat.mul_le_mul_right _ hlM)
-  have hVP := flaggedWord z hpD hDC hc hGs hGP l hl
-  have hVW : Commute V (ctrlProj W z) := by
-    refine Commute.list_prod_left _ _ fun M hM ↦ ?_
+  refine ⟨V, hV, flaggedWord z hpD hDC hc hGs hGP l hl, fun Y hCY hDY ↦ ?_, fun v hpv ↦ ?_⟩
+  · refine list_prod_mem fun M hM ↦ ?_
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hM
-    refine commute_of_mem_supportedOperators_of_disjoint (hGs j)
-      (ctrlProj_mem_supportedOperators _ z) ?_
-    rw [Finset.disjoint_insert_left]
-    exact ⟨Finset.disjoint_left.mp hCW (hc j), hDW j⟩
-  -- the test for zero flags
-  obtain ⟨a, ha, O, hO, hOP, hOQ⟩ := exists_zeroTest_circuit z k hCW
-    (Finset.card_pos.mp (by omega)) (by omega) (by omega) h2
-  have hO' := hO.mono (Finset.union_subset hCR hWR) (Nat.mul_le_mul_left k hK)
-    (Nat.mul_le_mul (show W.card ≤ M by omega) hK)
-  -- the phase
-  set P := ctrlProj (X := X) {a} z
-  have hPP : P * P = P := isIdempotentElem_ctrlProj _ _
-  have hPh : Pᴴ = P := ctrlProj_conjTranspose _ _
+    exact supportedOperators_mono (Finset.insert_subset (hCY (hc j)) (hDY j)) (hGs j)
+  · have h : ∀ l' : List J, toEuclideanCLM (𝕜 := ℂ) (l'.map G).prod v = v := fun l' ↦ by
+      induction l' with
+      | nil => simp
+      | cons j l' ih =>
+        rw [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp, ih]
+        conv_lhs => rw [← hpv j]
+        rw [← mul_apply_eq_comp, ← map_mul, hGp, hpv]
+    exact h l
+
+/-- The unitary `1 - b P` for a projection `P` and a phase `1 - b`. -/
+theorem one_sub_smul_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n] {P : Matrix n n ℂ}
+    (hPP : IsIdempotentElem P) (hPh : P.IsHermitian) {b : ℂ} (hb : ‖1 - b‖ = 1) :
+    1 - b • P ∈ unitaryGroup n ℂ := by
   have hbb : b + star b = b * star b := by
     have h1 : (1 - b) * star (1 - b) = 1 := by
       rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hb]; simp
     rw [star_sub, star_one] at h1
     linear_combination -h1
-  have hΦu : 1 - b • P ∈ unitaryGroup (Config X) ℂ := by
-    rw [mem_unitaryGroup_iff, star_eq_conjTranspose, conjTranspose_sub, conjTranspose_one,
-      conjTranspose_smul, hPh, sub_mul, one_mul, mul_sub, mul_one, smul_mul_smul_comm, hPP, ← hbb,
-      add_smul]
-    abel
-  have hΦ := circuit_of_qubits (X := X) (R := R) (T := {a}) (Finset.singleton_nonempty _)
-    (Finset.singleton_subset_iff.mpr ((Finset.union_subset hCR hWR) ha))
-    (fun s hs ↦ by rw [Finset.mem_singleton.mp hs]; exact h2 _ ha) (by simp) hΦu
+  rw [mem_unitaryGroup_iff, star_eq_conjTranspose, conjTranspose_sub, conjTranspose_one,
+    conjTranspose_smul, hPh.eq, sub_mul, one_mul, mul_sub, mul_one, smul_mul_smul_comm, hPP.eq,
+    ← hbb, add_smul]
+  abel
+
+/-- **A phase reflection from a circuit with flags.** Let `V` be a circuit, `F` a register of
+`M ≤ 2^k` flags and `W` a register of `M - 1` further qubits. For every phase `1 - b` there is a
+circuit, twice as deep as `V` up to `O(k)` layers, such that, if `V` fixes `v`, returns the
+register `W` to the state `z`, and the part of `V x` with zero flags is `γ v` up to an error `η`,
+then the circuit takes `x` to `x - b γ v` up to `|b| η`. -/
+theorem exists_phaseReflection_of_flags (z : Config X) {R F W : Finset S} {k M T₁ K₁ K₀ : ℕ}
+    (hFR : F ⊆ R) (hWR : W ⊆ R) (hFW : Disjoint F W) (hM : 1 ≤ M) (hF : F.card = M)
+    (hW : W.card + 1 = M) (hk : M ≤ 2 ^ k) (h2 : ∀ s ∈ F ∪ W, Fintype.card (X s) = 2)
+    (hK : 24576 ≤ K₀) {V : Matrix (Config X) (Config X) ℂ}
+    (hV : IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) R T₁ K₁ V)
+    {b : ℂ} (hb : ‖1 - b‖ = 1) :
+    ∃ U, IsUnitaryCircuitWithin (Geometry.sitesAndPairs S 1 1) R
+        (2 * T₁ + (2 * k + 1) * K₀) (2 * K₁ + 3 * M * K₀) U ∧
+      ∀ (x v : EuclideanSpace ℂ (Config X)) (γ : ℂ) (η : ℝ),
+        toEuclideanCLM (𝕜 := ℂ) (ctrlProj F z) v = v →
+        toEuclideanCLM (𝕜 := ℂ) (ctrlProj W z) v = v →
+        toEuclideanCLM (𝕜 := ℂ) V v = v →
+        toEuclideanCLM (𝕜 := ℂ) (ctrlProj W z * V) x = toEuclideanCLM (𝕜 := ℂ) V x →
+        ‖toEuclideanCLM (𝕜 := ℂ) (ctrlProj F z * V) x - γ • v‖ ≤ η →
+        ‖toEuclideanCLM (𝕜 := ℂ) U x - (x - (b * γ) • v)‖ ≤ ‖b‖ * η := by
+  obtain ⟨a, ha, O, hO, hOP, hOQ⟩ := exists_zeroTest_circuit z k hFW
+    (Finset.card_pos.mp (by omega)) (by omega) (by omega) h2
+  have hO' := hO.mono (Finset.union_subset hFR hWR) (Nat.mul_le_mul_left k hK)
+    (Nat.mul_le_mul (show W.card ≤ M by omega) hK)
+  set P := ctrlProj (X := X) {a} z
+  have hΦ := isUnitaryCircuitWithin_of_qubits (X := X) (R := R) (T := {a})
+    (Finset.singleton_nonempty _)
+    (Finset.singleton_subset_iff.mpr ((Finset.union_subset hFR hWR) ha))
+    (fun s hs ↦ by rw [Finset.mem_singleton.mp hs]; exact h2 _ ha) (by simp)
+    (one_sub_smul_mem_unitaryGroup (isIdempotentElem_ctrlProj {a} z)
+      (ctrlProj_conjTranspose {a} z) hb)
     (sub_mem (one_mem _) ((supportedOperators X {a}).toSubmodule.smul_mem b
       (ctrlProj_mem_supportedOperators _ z)))
   have hVu := mem_unitaryGroup_iff'.mp hV.mem_unitaryGroup
@@ -432,50 +453,24 @@ theorem exists_phaseReflection_circuit {J : Type*} (z : Config X) {R C W : Finse
   refine ⟨Vᴴ * (Oᴴ * ((1 - b • P) * (O * V))), ?_, ?_⟩
   · refine (hV.conjTranspose.mul (hO'.conjTranspose.mul (hΦ.mul (hO'.mul hV)))).mono subset_rfl
       ?_ ?_
-    · calc _ = 2 * L * K₀ + 2 * k * K₀ + 24576 := by ring
-        _ ≤ 2 * L * K₀ + 2 * k * K₀ + K₀ := by omega
-        _ = _ := by ring
-    · calc _ = 4 * M * K₀ + 24576 := by ring
-        _ ≤ 4 * M * K₀ + M * K₀ :=
-          Nat.add_le_add_left (hK.trans (Nat.le_mul_of_pos_left _ hM)) _
-        _ = _ := by ring
-  intro x v γ η hx hv hpv hη
+    · have e : 2 * T₁ + (2 * k + 1) * K₀ = 2 * T₁ + 2 * (k * K₀) + K₀ := by ring
+      omega
+    · have e : 2 * K₁ + 3 * M * K₀ = 2 * K₁ + 2 * (M * K₀) + M * K₀ := by ring
+      have h := hK.trans (Nat.le_mul_of_pos_left _ hM)
+      omega
+  intro x v γ η hvC hvW hVv hVW hη
   set T := toEuclideanCLM (𝕜 := ℂ) (n := Config X)
   have hT : ∀ (A B : Matrix (Config X) (Config X) ℂ) y, T (A * B) y = T A (T B y) := fun A B y ↦ by
     rw [map_mul, mul_apply_eq_comp]
-  have hsplit : ∀ y, T (ctrlProj (C ∪ W) z) y = y →
-      T (ctrlProj C z) y = y ∧ T (ctrlProj W z) y = y := fun y hy ↦ by
-    constructor
-    · conv_lhs => rw [← hy]
-      rw [← hT, ctrlProj_mul_of_subset Finset.subset_union_left, hy]
-    · conv_lhs => rw [← hy]
-      rw [← hT, ctrlProj_mul_of_subset Finset.subset_union_right, hy]
-  obtain ⟨hxC, hxW⟩ := hsplit x hx
-  obtain ⟨hvC, hvW⟩ := hsplit v hv
-  set w := T (l.map p).prod x with hw
+  set w := T (ctrlProj F z * V) x with hw
   -- the part of the state with zero flags
   have e1 : T (P * (O * V)) x = w := by
-    calc T (P * (O * V)) x = T (P * O * ctrlProj W z * V) x := by
-          conv_lhs => rw [← hxW]
-          rw [← hT]
-          congr 2
-          rw [mul_assoc (P * O), ← hVW.eq]; noncomm_ring
-      _ = T (ctrlProj C z * V * ctrlProj C z) x := by
-          rw [hOP, mul_assoc, ← hVW.eq, ← mul_assoc, hT, hxW]
-          conv_lhs => rw [← hxC]
-          rw [← hT]
-      _ = w := by rw [hVP, hT, hxC]
-  have hVv : T V v = v := by
-    have h : ∀ l' : List J, T (l'.map G).prod v = v := fun l' ↦ by
-      induction l' with
-      | nil => simp
-      | cons j l' ih =>
-        rw [List.map_cons, List.prod_cons, hT, ih]
-        conv_lhs => rw [← hpv j]
-        rw [← hT, hGp, hpv]
-    exact h l
+    calc T (P * (O * V)) x = T (P * O * ctrlProj W z) (T V x) := by
+          rw [hT _ (ctrlProj W z), ← hT (ctrlProj W z), hVW, ← hT, mul_assoc]
+      _ = T (ctrlProj F z) (T (ctrlProj W z * V) x) := by rw [hOP, hT, ← hT (ctrlProj W z)]
+      _ = w := by rw [hVW, ← hT]
   have hOv : T O v = v := by
-    have h : T (ctrlProj C z * ctrlProj W z) v = v := by rw [hT, hvW, hvC]
+    have h : T (ctrlProj F z * ctrlProj W z) v = v := by rw [hT, hvW, hvC]
     conv_lhs => rw [← h]
     rw [← hT, hOQ, h]
   have hback : T (Vᴴ * Oᴴ) v = v := by

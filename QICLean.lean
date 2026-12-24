@@ -468,6 +468,7 @@ public import QICLean.Analysis.Projection.TwoProjectionCompression
 public import QICLean.Analysis.Projection.TwoProjectionCompressionSpectrum
 public import QICLean.Analysis.Projection.TwoProjectionDefectBlockSum
 public import QICLean.Analysis.Projection.TwoProjectionReducedProjection
+public import QICLean.Analysis.Projection.WalkPolynomial
 public import QICLean.Analysis.Projection.WeightedProjection
 public import QICLean.Analysis.ProjectiveFixedRay
 public import QICLean.Analysis.Real.AntitoneDecay
@@ -1274,6 +1275,7 @@ public import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 public import QICLean.Circuit.Protocol.Teleportation.OverlappingLongRangeGates
 public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 public import QICLean.Circuit.Protocol.Teleportation.Round
+public import QICLean.Circuit.Protocol.WalkReflection
 public import QICLean.Circuit.Protocol.WeightedGHZ
 public import QICLean.Circuit.Protocol.ZeroRegister.Conjunction
 public import QICLean.Circuit.Protocol.ZeroRegister.GateCount

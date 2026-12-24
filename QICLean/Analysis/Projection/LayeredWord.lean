@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import QICLean.Analysis.Projection.SweepContraction
 
 /-!
@@ -114,6 +115,56 @@ theorem word_apply_eq {M : ℕ → Finset ι} (hM : Monotone M)
     rw [← mul_apply_eq_comp, h1.eq, mul_apply_eq_comp,
       layer_apply_eq_self fun e _ he ↦ hx e fun h ↦ (Finset.mem_sdiff.mp he).2
         (hM (Nat.zero_le _) h)]
+
+theorem word_append (K : Finset ι) (w w' : List (List ι)) :
+    word Q K (w ++ w') = word Q K w * word Q K w' := by simp [word]
+
+theorem word_pow (K : Finset ι) (w : List (List ι)) (n : ℕ) :
+    word Q K w ^ n = word Q K (List.replicate n w).flatten := by
+  induction n with
+  | zero => simp [word]
+  | succ n ih => rw [pow_succ', ih, List.replicate_succ, List.flatten_cons, word_append]
+
+/-- The adjoint of a word of self-adjoint operators is the reversed word. -/
+theorem adjoint_word [CompleteSpace E] (hQ : ∀ e, star (Q e) = Q e) (K : Finset ι)
+    (w : List (List ι)) : star (word Q K w) = word Q K (w.map List.reverse).reverse := by
+  have hl : ∀ l : List ι, star (layer Q K l) = layer Q K l.reverse := fun l ↦ by
+    induction l with
+    | nil => simp [layer]
+    | cons e l ih =>
+      have h1 : layer Q K (l.reverse ++ [e]) = layer Q K l.reverse * layer Q K [e] := by
+        simp [layer, List.filter_append]
+      rw [layer_cons, star_mul, ih, List.reverse_cons, h1, layer_cons]
+      split_ifs <;> simp [layer, hQ]
+  induction w with
+  | nil => simp [word]
+  | cons l w ih =>
+    rw [word_cons, star_mul, ih, hl, List.map_cons, List.reverse_cons, word_append]
+    simp [word]
+
+/-- **The light cone of a polynomial of a word.** -/
+theorem aeval_word_apply_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {Q : ι → E →L[ℂ] E} [Fintype ι] {M : ℕ → Finset ι} (hM : Monotone M)
+    (hc : ∀ j, ∀ e ∉ M (j + 1), ∀ f ∈ M j, Commute (Q e) (Q f)) {x : E}
+    (hx : ∀ e ∉ M 0, Q e x = x) {w : List (List ι)}
+    (hw : ∀ l ∈ w, ∀ e ∈ l, ∀ f ∈ l, Commute (Q e) (Q f)) (p : Polynomial ℝ) {K : Finset ι}
+    (hK : M (p.natDegree * w.length) ⊆ K) :
+    Polynomial.aeval (word Q K w) p x = Polynomial.aeval (word Q Finset.univ w) p x := by
+  rw [Polynomial.aeval_eq_sum_range, Polynomial.aeval_eq_sum_range, _root_.sum_apply,
+    _root_.sum_apply]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  have hn : n ≤ p.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
+  have hlen : (List.replicate n w).flatten.length = n * w.length := by
+    simp [List.length_flatten]
+  have hl : ∀ l ∈ (List.replicate n w).flatten, ∀ e ∈ l, ∀ f ∈ l, Commute (Q e) (Q f) :=
+    fun l hl ↦ by
+      obtain ⟨w', hw', h⟩ := List.mem_flatten.mp hl
+      rw [List.eq_of_mem_replicate hw'] at h
+      exact hw l h
+  have h1 := fun {K' : Finset ι} ↦ word_apply_eq hM hc hx _ hl (K := K')
+  rw [hlen] at h1
+  rw [_root_.smul_apply, _root_.smul_apply, word_pow, word_pow,
+    h1 ((hM (Nat.mul_le_mul_right _ hn)).trans hK), ← h1 (Finset.subset_univ _)]
 
 section Sweep
 

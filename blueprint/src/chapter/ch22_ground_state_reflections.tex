@@ -3,8 +3,9 @@
 
 This chapter constructs circuits for the operators $1-b|v\rangle\langle v|$,
 $|1-b|=1$, where $v$ is the unique ground vector of a frustration-free
-Hamiltonian with a gap. For a gap $\gamma$ and an error $\eta$ the depth is
-proportional to $\log(1/\eta)/\gamma$. On vectors that violate only the terms near
+Hamiltonian with a gap $\gamma$. For an error $\eta$ the number of sweeps through
+the local terms is proportional to $\log(1/\eta)/\sqrt\gamma$, with the square
+root of a quantum walk~\cite{Szegedy2004}. On vectors that violate only the terms near
 a given region the circuit may be restricted to a neighbourhood of this region
 without a further error. Two such operators carry a unit vector exactly to any
 other one with overlap at least $1/2$
@@ -113,55 +114,179 @@ adiabatic evolution between neighbouring ground states.
     its inputs are $|0\rangle$.
 \end{proof}
 
-\begin{theorem}[Circuit for a phase reflection]
-    \label{thm:reflections_phase_circuit}
-    \lean{QuantumCircuit.exists_phaseReflection_circuit}
+\begin{lemma}[Phase of the part with zero flags]
+    \label{lem:reflections_flagged_word}
+    \lean{QuantumCircuit.exists_flaggedWord_circuit,
+        QuantumCircuit.exists_phaseReflection_of_flags}
     \leanok
-    \uses{lem:reflections_flags}
-    Let $p_1,\dots,p_m$ be projections on at most $\sigma$ sites of dimension at most
-    $d$, ordered in $L$ layers with disjoint supports, and let $m\le M\le2^k$,
-    $M\ge1$. For $|1-b|=1$ there is a circuit $U$ on their supports and $2M-1$ qubits
-    with depth at most $(2L+2k+1)c$ and at most $5Mc$ two-site gates, where $c$
-    depends only on $\sigma$ and $d$, such that the following holds. If $p_jv=v$ for
-    all $j$ and $\|p_1\cdots p_mx-\gamma v\|\le\eta$, then
-    \begin{align}
-        \big\|U(x\otimes|0\cdots0\rangle)-(x-b\gamma v)\otimes|0\cdots0\rangle\big\|
-            \le|b|\eta.
-        \label{eq:reflections_phase_circuit}
-    \end{align}
-\end{theorem}
+    \begin{enumerate}
+        \item Let $p_1,\dots,p_m$ be projections on at most $\sigma$ sites of
+            dimension at most $d$, ordered in $L$ layers with disjoint supports.
+            There is a circuit $V$ on their supports and $m$ qubits, the flags, with
+            depth $O(L)$ and $O(m)$ two-site gates, such that
+            \begin{align}
+                \langle0\cdots0|V|0\cdots0\rangle=p_1\cdots p_m,
+                \label{eq:reflections_flagged_word}
+            \end{align}
+            and $V$ fixes $v\otimes|0\cdots0\rangle$ if $p_jv=v$ for all $j$.
+        \item Let $V$ be a circuit with a register of $m\le2^k$ flags, let $V$ fix
+            $v\otimes|0\cdots0\rangle$, and let $|1-b|=1$. There is a circuit $U$ with
+            twice the depth and size of $V$ up to $O(k)$ and $O(m)$, such that
+            \begin{align}
+                \big\|U(x\otimes|0\cdots0\rangle)
+                    -(x-b\gamma v)\otimes|0\cdots0\rangle\big\|\le|b|\eta
+                \label{eq:reflections_phase_circuit}
+            \end{align}
+            whenever the part of $V(x\otimes|0\cdots0\rangle)$ with zero flags differs
+            from $\gamma v$ by at most $\eta$ in norm.
+    \end{enumerate}
+    The constants depend only on $\sigma$ and $d$.
+\end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:reflections_flags}
-    Measure each letter coherently with its own qubit and test with the binary tree
-    whether all these qubits are $|0\rangle$. Multiply the part that passes the test
-    by $1-b$ and reverse the computation. If $V$ is the first half, the result is
-    $V^*(1-b\Pi)V=1-bV^*\Pi V$ with the projection $\Pi$ of the test. Now
-    $\Pi V(x\otimes|0\cdots0\rangle)=p_1\cdots p_mx\otimes|0\cdots0\rangle$ up to
-    the action of the tree, which fixes this vector, and $V$ fixes
-    $v\otimes|0\cdots0\rangle$. The letters of one layer are carried out in parallel.
+    Measure each letter coherently with its own qubit; letters of one layer are
+    carried out in parallel. For the second claim, test with the binary tree whether
+    all flags are $|0\rangle$, multiply the part that passes the test by $1-b$, and
+    reverse the computation. The result is $V^*(1-b\Pi)V=1-bV^*\Pi V$ with the
+    projection $\Pi$ of the test, and $V^*$ fixes $v\otimes|0\cdots0\rangle$.
+\end{proof}
+
+\begin{lemma}[Polynomials of a product of two reflections]
+    \label{lem:reflections_walk_polynomial}
+    \lean{walkPoly, natDegree_walkPoly_le, eval_walkPoly_cos, mul_aeval_mul_eq,
+        averagePoly, natDegree_averagePoly_le, aeval_averagePoly,
+        averagePoly_append, eval_one_walkPoly_averagePoly, eval_walkPoly_averagePoly_one}
+    \leanok
+    For a real polynomial $f=\sum_nc_nX^n$ put $\hat f=\sum_nc_nT_n(2X-1)$ with the
+    Chebyshev polynomials $T_n$.
+    \begin{enumerate}
+        \item $\deg\hat f\le\deg f$ and
+            $\hat f\big(\cos^2(\theta/2)\big)=\operatorname{Re}f(e^{i\theta})$.
+        \item If $a$ and $b$ are idempotents of a real algebra and $aba=ya$, then
+            \begin{align}
+                a\,f\big((1-2b)(1-2a)\big)\,a=\hat f(y)\,a.
+                \label{eq:reflections_walk_polynomial}
+            \end{align}
+        \item For $f=\prod_j(1+X^{n_j})/2$ one has $\deg f\le\sum_jn_j$ and
+            $\hat f(1)=1$. For $f=(1+X)/2$ one has $\hat f=X$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The first claim is $T_n(\cos\theta)=\cos n\theta$. For the second let
+    $q=(1-2b)(1-2a)$. The element $q+q^{-1}$ satisfies $a(q+q^{-1})=2(2y-1)a$, so that
+    $aq^na$ obeys the recursion of the Chebyshev polynomials of $2y-1$.
+\end{proof}
+
+\begin{lemma}[Averages over powers]
+    \label{lem:reflections_average}
+    \lean{averageExponents, length_averageExponents, sum_averageExponents_le,
+        one_le_of_mem_averageExponents, abs_eval_walkPoly_averagePoly_le}
+    \leanok
+    \uses{lem:reflections_walk_polynomial}
+    Let $0<g$, $\eta\ge0$, and $2^m\eta\sqrt g\ge1$. For
+    \begin{align}
+        f=\Big(\prod_{j<m}\frac{1+X^{2^j}}2\Big)^r
+        \label{eq:reflections_average}
+    \end{align}
+    one has $|\hat f|\le\eta^r$ on $[0,1-g]$. The sum of the $rm$ exponents is less
+    than or equal to $r2^m$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:reflections_walk_polynomial}
+    For $|z|=1$ the inner product times $2^m(1-z)$ is $1-z^{2^m}$, of absolute value
+    at most $2$. If $\cos^2(\theta/2)\le1-g$, then $|1-e^{i\theta}|\ge2\sqrt g$.
+\end{proof}
+
+\begin{lemma}[Polynomials of an operator with a gap]
+    \label{lem:reflections_polynomial_gap}
+    \lean{aeval_apply_of_apply_eq_smul, aeval_apply_of_intertwines,
+        norm_aeval_apply_sub_le, LayeredWord.word_append, LayeredWord.word_pow,
+        LayeredWord.adjoint_word, LayeredWord.aeval_word_apply_eq}
+    \leanok
+    \uses{def:reflections_word}
+    \begin{enumerate}
+        \item Let $Y$ be self-adjoint on a finite-dimensional space, $Yv=v$,
+            $\|v\|=1$, and $0\le\langle x,Yx\rangle\le(1-g)\|x\|^2$ for $x\perp v$, $g>0$.
+            If $p(1)=1$ and $|p|\le\eta$ on $[0,1-g]$, then
+            $\|p(Y)x-\langle v,x\rangle v\|\le\eta\|x\|$.
+        \item Under the hypotheses of Lemma~\ref{lem:reflections_light_cone}, with
+            $M_{n\deg p}\subseteq K$, one has $p(W_K)x=p(W)x$, where $W$ is the word with
+            all indices. The adjoint of a word of self-adjoint operators is the
+            reversed word.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:reflections_light_cone}
+    For the first claim expand $x$ in eigenvectors of $Y$. An eigenvector that is
+    not orthogonal to $v$ has the eigenvalue $1$ and is a multiple of $v$. For the
+    second, the powers of a word are words.
+\end{proof}
+
+\begin{theorem}[Phase reflection by a quantum walk]
+    \label{thm:reflections_phase_circuit}
+    \lean{QuantumCircuit.exists_walkReflection_circuit}
+    \leanok
+    \uses{lem:reflections_walk_polynomial}
+    Let $w=p_1\cdots p_m$ be a product of projections on at most $\sigma$ sites of
+    dimension at most $d$, ordered in $L$ layers with disjoint supports, and let
+    $m\le M$, $M\ge1$. Let $f=\prod_{j=1}^r(1+X^{n_j})/2$ with $n_j\ge1$ and
+    $\sum_jn_j\le s$, $s\ge1$, and let $M+r\le2^k$. For $|1-b|=1$ there is a circuit
+    $U$ on the supports of the projections and $2M+2r-1$ qubits with depth $O(s(L+k))$ and $O(sM)$ two-site gates, such that the
+    following holds. If $p_jv=v$ for all $j$ and $\|\hat f(w^*w)x-\gamma v\|\le\eta$,
+    then~(\ref{eq:reflections_phase_circuit}) holds. The constants depend only on
+    $\sigma$ and $d$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:reflections_flagged_word, lem:reflections_flags,
+        lem:reflections_walk_polynomial}
+    Let $V$ be the circuit of the word with flags, $\Pi$ the projection onto zero
+    flags, and $q=(1-2V^*\Pi V)(1-2\Pi)=V^*(1-2\Pi)V(1-2\Pi)$.
+    By~(\ref{eq:reflections_flagged_word}) and
+    Lemma~\ref{lem:reflections_walk_polynomial}, $\Pi f(q)\Pi=\hat f(w^*w)\Pi$. A
+    qubit prepared in the state $(|0\rangle+i|1\rangle)/\sqrt2$, which controls $q^n$ and is
+    then rotated back, gives $(1+q^n)/2$ on the part where it returns to $|0\rangle$.
+    One qubit for each $n_j$ therefore gives $f(q)$. To control $q$ it suffices to
+    control the phases $1-2\Pi$; each of them needs the binary tree, whose qubits
+    are returned to $|0\rangle$, and one gate. Apply the second claim of
+    Lemma~\ref{lem:reflections_flagged_word} with the flags and the control qubits.
 \end{proof}
 
 \begin{theorem}[Local circuit for the reflection about a ground state]
     \label{thm:reflections_ground_state}
     \lean{QuantumCircuit.exists_groundStateReflection_circuit}
     \leanok
-    \uses{def:reflections_word}
+    \uses{def:reflections_word, lem:reflections_walk_polynomial}
     Let $h_e$ be projections on regions $D_e$ of at most $\sigma$ sites of dimension
     at most $d$. Let them be coloured with $\chi$ colours such that regions of equal
     colour are disjoint, and let every $D_e$ meet at most $g$ of the regions. Let
     $h_ev=0$ for all $e$, $\|v\|=1$, and
     $\langle x,\sum_eh_ex\rangle\ge\gamma\|x\|^2$ for $x$ orthogonal to $v$,
-    $\gamma\ge0$. Let $K_0\subseteq K_1\subseteq\cdots$ be sets of indices such that
-    $D_e\cap D_f=\emptyset$ for $e\notin K_{j+1}$ and $f\in K_j$. For $t\ge0$ and
-    $\max(1,t|K_{t\chi}|)\le M\le2^k$ and $|1-b|=1$ there is a circuit $U$ on
-    $\bigcup_{e\in K_{t\chi}}D_e$ and $2M-1$ qubits with depth $O(t\chi+k)$ and $O(M)$
-    two-site gates, with constants that depend only on $\sigma$ and $d$, such that
+    $\gamma>0$. Let $K_0\subseteq K_1\subseteq\cdots$ be sets of indices such that
+    $D_e\cap D_f=\emptyset$ for $e\notin K_{j+1}$ and $f\in K_j$. Let $t\ge1$, let
+    $f=\prod_{j=1}^r(1+X^{n_j})/2$ with $n_j\ge1$ and $\sum_jn_j\le s$, $s\ge1$, and let
+    \begin{align}
+        |\hat f(u)|\le\eta\qquad\text{for }
+            0\le u\le\Big(1+\frac{\gamma}{(g+1)^2}\Big)^{-t}.
+        \label{eq:reflections_ground_state_polynomial}
+    \end{align}
+    For $\max(1,t|K_{2st\chi}|)\le M$, $M+r\le2^k$ and $|1-b|=1$ there is a circuit $U$ on
+    $\bigcup_{e\in K_{2st\chi}}D_e$ and $2M+2r-1$ qubits with depth $O(s(t\chi+k))$ and
+    $O(sM)$ two-site gates, with constants that depend only on $\sigma$ and $d$, such
+    that
     \begin{align}
         \big\|U(x\otimes|0\cdots0\rangle)
             -(x-b\langle v,x\rangle v)\otimes|0\cdots0\rangle\big\|
-            \le2\Big(1+\frac{\gamma}{(g+1)^2}\Big)^{-t/2}\|x\|
+            \le2\eta\|x\|
         \label{eq:reflections_ground_state}
     \end{align}
     for all $x$ with $h_ex=0$ for $e\notin K_0$.
@@ -169,15 +294,23 @@ adiabatic evolution between neighbouring ground states.
 
 \begin{proof}
     \leanok
-    \uses{lem:reflections_light_cone, thm:reflections_sweeps,
+    \uses{lem:reflections_polynomial_gap, thm:reflections_sweeps,
         thm:reflections_phase_circuit, lem:reflections_two_phases}
-    Take $t$ sweeps through the projections $1-h_e$, colour by colour. By
-    Theorem~\ref{thm:reflections_sweeps} the word is close to
-    $|v\rangle\langle v|$. By Lemma~\ref{lem:reflections_light_cone} it acts on $x$
-    in the same way as the word with only the indices in $K_{t\chi}$. Apply
-    Theorem~\ref{thm:reflections_phase_circuit} to the shorter word, and use
-    $|b|\le2$.
+    Let $w$ be the word of $t$ sweeps through the projections $1-h_e$, colour by
+    colour. By Theorem~\ref{thm:reflections_sweeps}, $w^*w$ is at most
+    $(1+\gamma/(g+1)^2)^{-t}$ on the complement of $v$.
+    By~(\ref{eq:reflections_ground_state_polynomial}) and
+    Lemma~\ref{lem:reflections_polynomial_gap}, $\hat f(w^*w)$ is close to
+    $|v\rangle\langle v|$, and it acts on $x$ in the same way as for the word with only
+    the indices in $K_{2st\chi}$. Apply Theorem~\ref{thm:reflections_phase_circuit} to
+    the shorter word, and use $|b|\le2$.
 \end{proof}
+
+Two choices of $f$ are used. For $f=(1+X)/2$ one has $\hat f=X$ and
+$\eta=(1+\gamma/(g+1)^2)^{-t}$, so $t=O(\log(1/\eta)/\gamma)$ sweeps suffice, and the
+test for zero flags is needed a bounded number of times. For $t=1$ and the averages
+of Lemma~\ref{lem:reflections_average}, $s=O(\log(1/\eta)/\sqrt\gamma)$ sweeps
+suffice for $\gamma\le1$.
 
 \begin{lemma}[Local expectation values with ancilla qubits]
     \label{lem:reflections_local_expectation}

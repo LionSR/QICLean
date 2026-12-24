@@ -107,15 +107,6 @@ theorem norm_conjTranspose_mul_mul_le {n : Type*} [Fintype n] [DecidableEq n] {U
 
 end Support
 
-/-- The operator of a circuit inside `R` is supported on `R`. -/
-theorem IsUnitaryCircuitWithin.mem_supportedOperators {V : Type} [Fintype V] [DecidableEq V]
-    {X : V → Type} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {Γ : Geometry V}
-    {R : Finset V} {T K : ℕ} {U : Matrix (Config X) (Config X) ℂ}
-    (h : IsUnitaryCircuitWithin Γ R T K U) :
-    U ∈ supportedOperators X R := by
-  obtain ⟨c, h1, -, -, rfl⟩ := h
-  exact UnitaryCircuit.op_mem_supportedOperators h1
-
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {A : Type*} [Fintype A] [DecidableEq A]
 
