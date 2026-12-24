@@ -13,8 +13,8 @@ public import QICLean.Analysis.Exponential.MatrixFilter
 # Localizing a local change of a frustration-free Hamiltonian
 
 Let `G̃(s) = ∑ᵢ gᵢ(s)`, `s ∈ [0, 1]`, be a path of Hamiltonians of local terms that changes only
-on a region `Y`, and let `φ₀` be annihilated by every term at `s = 0`. Replace `G̃` by the sum `G` of
-the terms in a set `M` containing all changing terms. If the omitted terms are at graph distance
+on a region `Y`, and let `φ₀` be annihilated by every term at `s = 0`. Replace `G̃` by the sum `G`
+of the terms in a set `M` containing all changing terms. If the omitted terms are at graph distance
 at least `n` from `Y`, then the solutions of `ψ' = -i τ G̃ ψ` and `ψ' = -i τ G ψ` starting at `φ₀`
 differ by at most a multiple of `τ² e^{vτ - μn}`.
 
@@ -192,7 +192,8 @@ theorem norm_localized_path_sub_le {κ : Type*} [Fintype κ] [DecidableEq κ] {T
     · have h1 := heisenbergEvolution_mulVec_eq_zero hΨ0 (hff k) t
       ext i
       exact congrFun h1 i
-    · rw [← map_sub, ← map_mul, ← map_mul, ← map_sub, l2_opNorm_toEuclideanCLM, hdiff s hs, norm_sub_rev]
+    · rw [← map_sub, ← map_mul, ← map_mul, ← map_sub, l2_opNorm_toEuclideanCLM, hdiff s hs,
+        norm_sub_rev]
       have h1 := norm_heisenberg_commutator_le_graphDistance_finsets_numeric G Ψ
         (fun j ↦ by
           simp only [Ψ]; split_ifs; exacts [hHerm 0 h01 j, isHermitian_zero])
