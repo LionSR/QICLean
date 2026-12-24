@@ -368,7 +368,8 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
         Real.centralProb_sq_le, Real.trinomialProb_le,
         Real.sum_centralProb_sq_mul_le, Real.sum_centralProb_mul_succ_le,
         Real.one_div_sqrt_one_sub_le', Real.tendsto_centralProb,
-        Real.sum_centralProb_cube_le, Real.sum_centralProb_mul_succ_sq_le}
+        Real.sum_centralProb_cube_le, Real.sum_centralProb_mul_succ_sq_le,
+        Real.oddMomentBound, Real.sum_centralProb_mul_oddMomentBound_le}
     \leanok
     Let $q_i=4^{-i}\binom{2i}i$ and
     $r_i=9^{-i}\sum_b\binom ib^2\binom{2b}b$. For $0\le t<1$ and $M\ge0$,
@@ -382,10 +383,13 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
         \sum_{i<M}q_i^2r_i\le1.1694,\qquad
         \sum_{i<M}q_iq_{i+1}r_{i+1}\le0.2672,
         \label{eq:rp_explicit_sums}\\
-        \sum_{i<M}q_i^3\le1.3936,\qquad
-        \sum_{i<M}q_iq_{i+1}^2\le0.5518.
+        \sum_{i<M}q_i^3\le1.3933,\qquad
+        \sum_{i<M}q_iq_{i+1}^2\le0.55126,\qquad
+        \sum_{i<M}q_is_i\le0.7428,
         \label{eq:rp_explicit_sums_planar}
     \end{align}
+    where $s_i=\bigl(\frac2{\pi(2i+1)q_i}\bigr)^2$ for $i<4$ and $s_i=q_iq_{i+1}$
+    for $i\ge4$.
 \end{lemma}
 
 \begin{proof}
@@ -400,8 +404,8 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     by induction on $i$ by removing an element from the largest part. In
     \eqref{eq:rp_explicit_sums} the first twelve terms are evaluated in rational
     arithmetic, and the others are at most $\frac27\frac1{i(i+1)}$. For
-    \eqref{eq:rp_explicit_sums_planar} the first sixty terms are evaluated. The
-    others are at most $q_i^3$, and since $(i+\frac12)q_i^2$ decreases and
+    \eqref{eq:rp_explicit_sums_planar} the first two hundred terms are evaluated, with
+    $\pi>3.141592$. The others are at most $q_i^3$, and since $(i+\frac12)q_i^2$ decreases and
     $q_i-q_{i+1}=q_i/(2i+2)$, the sum of $q_i^3$ over $i\ge m$ is at most
     $2(m+1)q_m^3$.
 \end{proof}
@@ -423,6 +427,33 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     $\ell$ vanish, the even ones are the $q_a$, and the multinomial sum is
     evaluated with Vandermonde's identity. For $d>3$, $u$ is an average of means
     of three cosines, and Jensen's inequality applies.
+\end{proof}
+
+\begin{lemma}[Odd moments in dimension two]
+    \label{lem:rp_odd_moments}
+    \lean{Real.sinePowerMean, Real.sinePowerMean_odd, Real.sum_abs_sin_pow_le,
+        ManyBody.sum_abs_meanCos_pow_two_le}
+    \leanok
+    \uses{lem:rp_binomial_bounds, lem:rp_even_moments}
+    Let $w_n=\int_0^1|\sin\pi x|^n\,dx$. Then $w_{2i+1}=\frac2{\pi(2i+1)q_i}$. For
+    $d=2$, even $\ell$ and $n\ge0$,
+    \begin{align}
+        \frac1{\ell^2}\sum_k|u(k)|^n
+        \le\Bigl(w_n+\frac{2\pi n}\ell\Bigr)^2.
+        \label{eq:rp_odd_moments}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The formula for $w_{2i+1}$ is the recursion of the integrals of the powers of
+    the sine. The function $|\sin\pi x|^n$ has the Lipschitz constant $\pi n$ and
+    period $1$, so its sum over $N$ equidistant points of a period is at most
+    $Nw_n+\pi n$. Now $u=\cos a\cos b$ with $a=\frac12(k_1+k_2)$ and
+    $b=\frac12(k_1-k_2)$. For fixed $k_1+k_2$ the angles $b$ run twice through
+    $\ell/2$ equidistant points of a period of $|\cos b|$, so the sum of
+    $|\cos b|^n$ is at most $\ell w_n+2\pi n$. The sum of $|\cos a|^n$ over
+    $k_1+k_2$ is at most $\ell w_n+\pi n$.
 \end{proof}
 
 \begin{lemma}[Uniform bound for the lattice Green function]
@@ -453,20 +484,24 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     \uses{thm:rp_lro_neighbour}
     Let $d\ge3$. For all sufficiently large even $\ell$, $I_\ell\le1.17$ and
     $\tilde I_\ell\le0.414$. For $d=2$ and all sufficiently large even $\ell$,
-    $I_\ell\le1.394$ and $\tilde I_\ell\le0.7147$.
+    $I_\ell\le1.3934$ and $\tilde I_\ell\le0.6471$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:rp_binomial_bounds, lem:rp_even_moments, lem:rp_green_bound}
+    \uses{lem:rp_binomial_bounds, lem:rp_even_moments, lem:rp_odd_moments,
+        lem:rp_green_bound}
     Adding the terms of $k$ and $k+\pi$ gives
     $I_\ell=\ell^{-d}\sum_{k\ne0,\pi}(1-u^2)^{-1/2}$ and
-    $\tilde I_\ell=\frac12\ell^{-d}\sum_{k\ne0,\pi}(|u|+u^2)(1-u^2)^{-1/2}$. The
-    term with $|u|$ is bounded by the Cauchy--Schwarz inequality. Expand
-    $(1-u^2)^{-1/2}$ by the second inequality in~\eqref{eq:rp_taylor_remainder}:
-    the moments are bounded by Lemma~\ref{lem:rp_even_moments}
-    and~\eqref{eq:rp_explicit_sums}, or~\eqref{eq:rp_explicit_sums_planar} if
-    $d=2$. The remainder is at most $2\sqrt{q_M}\,C_{d,3/4}$ by
+    $\tilde I_\ell=\frac12\ell^{-d}\sum_{k\ne0,\pi}(|u|+u^2)(1-u^2)^{-1/2}$. Expand
+    $(1-u^2)^{-1/2}$ by the second inequality in~\eqref{eq:rp_taylor_remainder}.
+    For $d\ge3$ the terms with $1$ and $u^2$ are bounded by
+    Lemma~\ref{lem:rp_even_moments} and~\eqref{eq:rp_explicit_sums}, and the term
+    with $|u|$ by the Cauchy--Schwarz inequality. For $d=2$ the terms with $1$ and
+    $u^2$ are bounded in the same way with~\eqref{eq:rp_explicit_sums_planar}. The
+    average of $|u|^{2i+1}$ is bounded by~\eqref{eq:rp_odd_moments} for $i<4$, and
+    by $q_iq_{i+1}$ for $i\ge4$ by the Cauchy--Schwarz inequality, so the term with
+    $|u|$ is at most $0.7429$ for large $\ell$. The remainder is at most $2\sqrt{q_M}\,C_{d,3/4}$ by
     Lemma~\ref{lem:rp_green_bound}, and it tends to $0$ as $M\to\infty$.
 \end{proof}
 
@@ -566,15 +601,14 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     \uses{def:rp_ground_correlation}
     Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge\frac12$, all
     nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$, with
-    $J^{(2)}=0$ if $d=2$ and $S=\frac12$, and every even $\ell\ge2$,
+    $-J^{(2)}\le0.109\,J^{(1)}$ if $d=2$ and $S=\frac12$, and every even
+    $\ell\ge2$,
     \begin{align}
         \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}
         \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
         \label{eq:rp_ground_order}
     \end{align}
-    In particular this holds for the XY model and every spin. The source allows
-    $-J^{(2)}/J^{(1)}\le0.109$ for $d=2$ and
-    $S=\frac12$~\cite{gap:bu22_planar_spin_half}.
+    In particular this holds for the XY model and every spin.
 \end{theorem}
 
 \begin{proof}
@@ -587,8 +621,8 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     $\beta\to\infty$. For large $\ell$ and by Theorem~\ref{thm:rp_lattice_sums},
     one of the bounds is positive uniformly in $\ell$: for $S\ge1$ distinguish
     $\sqrt\alpha\le0.8$ and $\sqrt\alpha\ge0.8$, using $S(S+1)/3\ge\frac23$ and
-    $1-J^{(2)}/J^{(1)}\le2$; for $S=\frac12$ and $J^{(2)}=0$ distinguish
-    $\sqrt\alpha\le0.358$ and $\sqrt\alpha\ge0.358$. For the finitely many
+    $1-J^{(2)}/J^{(1)}\le2$; for $S=\frac12$ distinguish $\sqrt\alpha\le0.358825$ and
+    $\sqrt\alpha\ge0.358825$, using $1-J^{(2)}/J^{(1)}\le1.109$. For the finitely many
     remaining $\ell$ the term $x=0$ gives a positive lower bound, as in the proof
     of Theorem~\ref{thm:rp_lro_low_temperature}.
 \end{proof}

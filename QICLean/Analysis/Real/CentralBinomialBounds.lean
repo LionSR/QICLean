@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Choose.Central
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -22,14 +23,16 @@ The numbers `qᵢ = C(2i, i)/4ⁱ` are the Taylor coefficients of `(1 - t)^{-1/2
 `i!/(a! b! c! 3ⁱ)`. We prove an upper bound of `(1 - t)^{-1/2}` by a Taylor polynomial and an
 explicit remainder, the bounds `qᵢ² ≤ 1/(3i+1)` and `rᵢ ≤ 6/(7i+6)`, and deduce rational upper
 bounds, uniform in `M`, for `∑_{i<M} qᵢ² rᵢ` and `∑_{i<M} qᵢ qᵢ₊₁ rᵢ₊₁`, and for the sums
-`∑_{i<M} qᵢ³` and `∑_{i<M} qᵢ qᵢ₊₁²` of dimension two.
+`∑_{i<M} qᵢ³`, `∑_{i<M} qᵢ qᵢ₊₁²` and `∑_{i<M} qᵢ sᵢ` of dimension two, where `sᵢ` bounds the
+moments of odd order.
 
 ## Main results
 
 * `Real.one_div_sqrt_one_sub_le`, `Real.one_div_sqrt_one_sub_le'`
 * `Real.centralProb_sq_le`, `Real.trinomialProb_le`
 * `Real.sum_centralProb_sq_mul_le`, `Real.sum_centralProb_mul_succ_le`
-* `Real.sum_centralProb_cube_le`, `Real.sum_centralProb_mul_succ_sq_le`
+* `Real.sum_centralProb_cube_le`, `Real.sum_centralProb_mul_succ_sq_le`,
+  `Real.sum_centralProb_mul_oddMomentBound_le`
 -/
 
 @[expose] public section
@@ -58,6 +61,9 @@ theorem centralProb_succ_le (i : ℕ) : centralProb (i + 1) ≤ centralProb i :=
   have hi : (0 : ℝ) < (i : ℝ) + 1 := by positivity
   refine le_of_mul_le_mul_left ?_ hi
   rw [h]; nlinarith
+
+theorem centralProb_le_one (i : ℕ) : centralProb i ≤ 1 :=
+  (antitone_nat_of_succ_le centralProb_succ_le i.zero_le).trans_eq centralProb_zero
 
 /-- `qᵢ² ≤ 1/(3i+1)`. -/
 theorem centralProb_sq_le (i : ℕ) : centralProb i ^ 2 ≤ 1 / (3 * i + 1) := by
@@ -462,32 +468,95 @@ private theorem sum_range_le_of_le_cube {f : ℕ → ℝ} (hf : ∀ i, 0 ≤ f i
     positivity
   linarith [key M]
 
-/-- `∑_{i<M} qᵢ³ ≤ 1.3936`, uniformly in `M`. -/
+/-- `∑_{i<M} qᵢ³ ≤ 1.3933`, uniformly in `M`. -/
 theorem sum_centralProb_cube_le (M : ℕ) :
-    ∑ i ∈ Finset.range M, centralProb i ^ 3 ≤ 13936 / 10000 := by
+    ∑ i ∈ Finset.range M, centralProb i ^ 3 ≤ 13933 / 10000 := by
   refine (sum_range_le_of_le_cube (fun i ↦ pow_nonneg (centralProb_pos i).le 3)
-    (fun i ↦ le_rfl) 60 M).trans ?_
-  have h : (∑ i ∈ Finset.range 60, ((i.centralBinom : ℚ) / 4 ^ i) ^ 3 : ℚ) +
-      2 * (60 + 1) * (((60 : ℕ).centralBinom : ℚ) / 4 ^ 60) ^ 3 ≤ 13936 / 10000 := by decide +kernel
+    (fun i ↦ le_rfl) 200 M).trans ?_
+  have h : (∑ i ∈ Finset.range 200, ((i.centralBinom : ℚ) / 4 ^ i) ^ 3 : ℚ) +
+      2 * (200 + 1) * (((200 : ℕ).centralBinom : ℚ) / 4 ^ 200) ^ 3 ≤ 13933 / 10000 := by
+    decide +kernel
   have h' := (Rat.cast_le (K := ℝ)).mpr h
   push_cast at h'
   exact h'
 
-/-- `∑_{i<M} qᵢ qᵢ₊₁² ≤ 0.5518`, uniformly in `M`. -/
+/-- `∑_{i<M} qᵢ qᵢ₊₁² ≤ 0.55126`, uniformly in `M`. -/
 theorem sum_centralProb_mul_succ_sq_le (M : ℕ) :
-    ∑ i ∈ Finset.range M, centralProb i * centralProb (i + 1) ^ 2 ≤ 5518 / 10000 := by
+    ∑ i ∈ Finset.range M, centralProb i * centralProb (i + 1) ^ 2 ≤ 55126 / 100000 := by
   refine (sum_range_le_of_le_cube
-    (fun i ↦ mul_nonneg (centralProb_pos i).le (sq_nonneg _)) (fun i ↦ ?_) 60 M).trans ?_
+    (fun i ↦ mul_nonneg (centralProb_pos i).le (sq_nonneg _)) (fun i ↦ ?_) 200 M).trans ?_
   · rw [show centralProb i ^ 3 = centralProb i * centralProb i ^ 2 by ring]
     have := centralProb_pos (i + 1)
     have := centralProb_pos i
     gcongr
     exact centralProb_succ_le i
-  have h : (∑ i ∈ Finset.range 60, ((i.centralBinom : ℚ) / 4 ^ i) *
+  have h : (∑ i ∈ Finset.range 200, ((i.centralBinom : ℚ) / 4 ^ i) *
       (((i + 1).centralBinom : ℚ) / 4 ^ (i + 1)) ^ 2 : ℚ) +
-      2 * (60 + 1) * (((60 : ℕ).centralBinom : ℚ) / 4 ^ 60) ^ 3 ≤ 5518 / 10000 := by decide +kernel
+      2 * (200 + 1) * (((200 : ℕ).centralBinom : ℚ) / 4 ^ 200) ^ 3 ≤ 55126 / 100000 := by
+    decide +kernel
   have h' := (Rat.cast_le (K := ℝ)).mpr h
   push_cast at h'
+  exact h'
+
+/-- Bounds for the averages of `|cos a cos b|^{2i+1}`: the exact value `(2/(π(2i+1)qᵢ))²` for
+`i < 4`, and `qᵢ qᵢ₊₁` for larger `i`. -/
+noncomputable def oddMomentBound (i : ℕ) : ℝ :=
+  if i < 4 then (2 / (π * ((2 * i + 1) * centralProb i))) ^ 2
+  else centralProb i * centralProb (i + 1)
+
+/-- `∑_{i<M} qᵢ sᵢ ≤ 0.7428` for the bounds `sᵢ` of the odd moments, uniformly in `M`. -/
+theorem sum_centralProb_mul_oddMomentBound_le (M : ℕ) :
+    ∑ i ∈ Finset.range M, centralProb i * oddMomentBound i ≤ 7428 / 10000 := by
+  have hnonneg : ∀ i, 0 ≤ centralProb i * oddMomentBound i := fun i ↦ by
+    have := centralProb_pos i
+    have := centralProb_pos (i + 1)
+    unfold oddMomentBound
+    split_ifs <;> positivity
+  have hπ : (4 / π ^ 2 : ℝ) ≤ 4 / (3141592 / 1000000) ^ 2 := by
+    have := pi_gt_d6
+    gcongr
+    linarith
+  let f : ℕ → ℝ := fun i ↦ centralProb i ^ 2 * centralProb (i + 1)
+  have hf : ∀ i, 0 ≤ f i := fun i ↦ by
+    have := centralProb_pos (i + 1); positivity
+  have htail := sum_range_le_of_le_cube hf (fun i ↦ by
+    have := centralProb_succ_le i
+    simp only [f]
+    rw [pow_succ (centralProb i) 2]
+    gcongr) 200 (4 + M)
+  rw [Finset.sum_range_add, show (200 : ℕ) = 4 + 196 by rfl, Finset.sum_range_add,
+    add_assoc, add_le_add_iff_left] at htail
+  have hsplit : ∑ i ∈ Finset.range M, centralProb i * oddMomentBound i ≤
+      ∑ i ∈ Finset.range 4, centralProb i * oddMomentBound i +
+        ∑ i ∈ Finset.range M, f (4 + i) := by
+    refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.le_add_left M 4))
+      fun i _ _ ↦ hnonneg i).trans (le_of_eq ?_)
+    rw [Finset.sum_range_add]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [oddMomentBound, ite_eq_right (by omega)]
+    ring
+  have hhead : ∑ i ∈ Finset.range 4, centralProb i * oddMomentBound i ≤
+      4 / (3141592 / 1000000) ^ 2 *
+        ∑ i ∈ Finset.range 4, 1 / ((2 * (i : ℝ) + 1) ^ 2 * centralProb i) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i hi ↦ ?_
+    have hq := centralProb_pos i
+    have := pi_pos
+    rw [oddMomentBound, ite_eq_left (Finset.mem_range.mp hi)]
+    calc _ = 4 / π ^ 2 * (1 / ((2 * (i : ℝ) + 1) ^ 2 * centralProb i)) := by field_simp; ring
+      _ ≤ _ := by gcongr
+  refine (hsplit.trans (add_le_add hhead htail)).trans ?_
+  have h : (4 / (3141592 / 1000000) ^ 2 * ∑ i ∈ Finset.range 4,
+      1 / ((2 * (i : ℚ) + 1) ^ 2 * ((i.centralBinom : ℚ) / 4 ^ i)) : ℚ) +
+      (∑ i ∈ Finset.range 196, ((4 + i).centralBinom / 4 ^ (4 + i) : ℚ) ^ 2 *
+        ((4 + i + 1).centralBinom / 4 ^ (4 + i + 1) : ℚ) +
+      2 * (((4 + 196 : ℕ) : ℚ) + 1) * ((4 + 196).centralBinom / 4 ^ (4 + 196) : ℚ) ^ 3) ≤
+        7428 / 10000 := by decide +kernel
+  have h' := (Rat.cast_le (K := ℝ)).mpr h
+  push_cast at h'
+  simp only [f, centralProb]
+  push_cast
   exact h'
 
 end Real
