@@ -383,8 +383,8 @@ theorem q3_exp_threshold_of_logarithmic_time
       rw [Real.exp_log hn, Real.exp_log hc]
     _ = Real.exp (Real.log n * (-2 * p)) / (2 * (n * Real.log 2)) := by ring
 
-/-- Conditional `n`-qubit Q3 estimate at the logarithmic time. The explicit inputs are entropy decay with the
-CMLSI lower-bound rate `γstar / 2`, the `n log 2` initial entropy bound, and
+/-- Conditional `n`-qubit Q3 estimate at the logarithmic time. The explicit inputs are entropy
+decay with the CMLSI lower-bound rate `γstar / 2`, the `n log 2` initial entropy bound, and
 quantum Pinsker. -/
 theorem q3_traceNorm_le_rpow_of_logarithmic_time
     (n : ℕ) (hn : 0 < n) (p γstar t : ℝ) (hγstar : 0 < γstar)
