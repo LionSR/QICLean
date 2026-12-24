@@ -17,16 +17,57 @@ or the local dimensions.
 \section{Interactions and the Heisenberg picture}
 \label{sec:dynamics_interaction}
 
+\begin{definition}[Interaction for a family of local operators]
+    \label{def:dynamics_local_interaction}
+    \lean{ManyBody.LocalInteraction, ManyBody.LocalInteraction.hamiltonian,
+        ManyBody.LocalInteraction.neg_term, ManyBody.LocalInteraction.hamiltonian_neg,
+        ManyBody.LocalInteraction.termCentralizer,
+        ManyBody.LocalInteraction.mem_termCentralizer_iff}
+    \leanok
+    Let $\mathcal A(D)\subseteq\mathcal A$ be the operators localized in the finite
+    region $D$, for a family of subsets of an algebra $\mathcal A$ indexed by the
+    finite regions. An interaction with supports $T=(T_i)_{i\in I}$ is a family
+    $\Phi=(h_i)_{i\in I}$ with $h_i\in\mathcal A(T_i)$. When $I$ is finite, its
+    Hamiltonian is $H_\Phi=\sum_{i\in I}h_i$. If every $\mathcal A(D)$ is closed
+    under negation, $-\Phi=(-h_i)_i$ is an interaction with the same supports, and
+    $H_{-\Phi}=-H_\Phi$. The centralizer of the terms is the subalgebra of the
+    $a\in\mathcal A$ with $ah_i=h_ia$ for every $i$.
+\end{definition}
+
+\begin{lemma}[Locality of an interaction on a net]
+    \label{lem:dynamics_local_interaction}
+    \lean{ManyBody.LocalInteraction.hamiltonian_mem,
+        ManyBody.LocalInteraction.commute_term_of_disjoint,
+        ManyBody.LocalInteraction.commute_hamiltonian,
+        ManyBody.LocalInteraction.commute_hamiltonian_of_mem_region}
+    \leanok
+    \uses{def:dynamics_local_interaction, def:sites_local_net}
+    An operator commuting with every term commutes with $H_\Phi$. Let $\mathcal A(\cdot)$
+    be a net of local algebras.
+    \begin{enumerate}
+        \item If $T_i\subseteq D$ for every $i$, then $H_\Phi\in\mathcal A(D)$.
+        \item If $a\in\mathcal A(D)$ and $D\cap T_i=\varnothing$, then $ah_i=h_ia$.
+        \item If $a\in\mathcal A(D)$ commutes with every $h_i$ for which
+            $D\cap T_i\neq\varnothing$, then $a$ commutes with $H_\Phi$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The first statement and the last item are sums of commutation relations of the
+    terms, and the terms with $T_i\cap D=\varnothing$ commute with $a$ because the
+    operators of disjoint regions commute. Item 1 holds since
+    $h_i\in\mathcal A(T_i)\subseteq\mathcal A(D)$.
+\end{proof}
+
 \begin{definition}[Interaction]
     \label{def:dynamics_interaction}
-    \lean{ManyBody.Interaction, ManyBody.Interaction.hamiltonian,
-        ManyBody.Interaction.neg_term, ManyBody.Interaction.hamiltonian_neg,
-        ManyBody.Interaction.isHermitian_hamiltonian}
+    \lean{ManyBody.Interaction, ManyBody.Interaction.isHermitian_hamiltonian}
     \leanok
-    \uses{thm:sites_supported_subalgebra}
+    \uses{thm:sites_supported_subalgebra, def:dynamics_local_interaction}
     Let $I$ be a set and let $T=(T_i)_{i\in I}$ be regions. An interaction with
     supports $T$ is a family $\Phi=(h_i)_{i\in I}$ of operators with
-    $h_i\in\mathcal A_{T_i}$. Several terms may share a support, and no term is
+    $h_i\in\mathcal A_{T_i}$, the case $\mathcal A(D)=\mathcal A_D$ of
+    Definition~\ref{def:dynamics_local_interaction}. Several terms may share a support, and no term is
     required to be Hermitian or bounded by a given constant. When $I$ is finite,
     the Hamiltonian of $\Phi$ is $H_\Phi=\sum_{i\in I}h_i$; it is Hermitian when
     every term is. The negated interaction $-\Phi=(-h_i)_i$ has the same

@@ -188,7 +188,7 @@ theorem hamiltonian_bellDimerInteraction (m : ℕ) :
     (bellDimerInteraction m).hamiltonian =
       ∑ j : Fin m, placeAlong (X := fun _ : Fin (2 * m) ↦ Fin 2)
         (chainWindow (k := 2) (2 * j.val) (by have := j.isLt; omega)) bellPairPenalty := by
-  rw [Interaction.hamiltonian, ← Finset.sum_filter_add_sum_filter_not Finset.univ
+  rw [LocalInteraction.hamiltonian, ← Finset.sum_filter_add_sum_filter_not Finset.univ
     (fun i : Fin (2 * m - 1) ↦ i.val % 2 = 0)]
   have hodd : (∑ i ∈ Finset.univ.filter (fun i : Fin (2 * m - 1) ↦ ¬i.val % 2 = 0),
       (bellDimerInteraction m).term i) = 0 := Finset.sum_eq_zero fun i hi ↦ by
