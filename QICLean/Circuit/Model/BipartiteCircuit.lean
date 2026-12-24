@@ -387,18 +387,28 @@ private theorem forall_isTP_mergeProdBasisCircuit (A B C D : Type)
   rcases s with ⟨b, hb⟩
   cases b <;> exact (KrausFamily.isUnitary_single (one_mem _)).isTP
 
+/-- The configurations of the bases `(A × C, B × D)` read as configurations of the products of the
+bases `(A, B)` and `(C, D)`. -/
+private def prodBasisEquiv (A B C D : Type) :
+    Config (bipartiteBasis (A × C) (B × D)) ≃
+      Config fun b ↦ bipartiteBasis A B b × bipartiteBasis C D b :=
+  (boolConfigEquiv (bipartiteBasis (A × C) (B × D))).trans
+    (boolConfigEquiv fun b ↦ bipartiteBasis A B b × bipartiteBasis C D b).symm
+
 private theorem kraus_splitProdBasisCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
     (p : (splitProdBasisCircuit A B C D).Index) :
     (splitProdBasisCircuit A B C D).kraus KrausGate.ev p =
-      Matrix.of fun y x ↦
-        if (y false : A × C) = (x false : A × C) ∧ (y true : B × D) = (x true : B × D) then 1
-        else 0 := by
+      (1 : Matrix _ _ ℂ).submatrix id (prodBasisEquiv A B C D) := by
   dsimp only [splitProdBasisCircuit] at p ⊢
   ext y x
-  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, Matrix.piKronecker_apply, Matrix.of_apply,
-    Fintype.prod_bool, mul_comm]
+  have h : y = prodBasisEquiv A B C D x ↔
+      (y false : A × C) = (x false : A × C) ∧ (y true : B × D) = (x true : B × D) := by
+    rw [funext_iff, Bool.forall_bool]
+    rfl
+  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, Matrix.piKronecker_apply, Fintype.prod_bool,
+    mul_comm, Matrix.submatrix_apply, Matrix.one_apply, id_eq, if_congr h rfl rfl]
   simp only [KrausFamily.single, Matrix.one_apply]
   split_ifs <;> simp_all
 
@@ -407,13 +417,15 @@ private theorem kraus_mergeProdBasisCircuit (A B C D : Type)
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
     (p : (mergeProdBasisCircuit A B C D).Index) :
     (mergeProdBasisCircuit A B C D).kraus KrausGate.ev p =
-      Matrix.of fun y x ↦
-        if (y false : A × C) = (x false : A × C) ∧ (y true : B × D) = (x true : B × D) then 1
-        else 0 := by
+      (1 : Matrix _ _ ℂ).submatrix (prodBasisEquiv A B C D) id := by
   dsimp only [mergeProdBasisCircuit] at p ⊢
   ext y x
-  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, Matrix.piKronecker_apply, Matrix.of_apply,
-    Fintype.prod_bool, mul_comm]
+  have h : prodBasisEquiv A B C D y = x ↔
+      (y false : A × C) = (x false : A × C) ∧ (y true : B × D) = (x true : B × D) := by
+    rw [funext_iff, Bool.forall_bool]
+    rfl
+  rw [Circuit.kraus_ofLayer, Layer.kraus_ofOnsite, Matrix.piKronecker_apply, Fintype.prod_bool,
+    mul_comm, Matrix.submatrix_apply, Matrix.one_apply, id_eq, if_congr h rfl rfl]
   simp only [KrausFamily.single, Matrix.one_apply]
   split_ifs <;> simp_all
 
@@ -478,6 +490,46 @@ theorem forall_isTP_bipartiteTensorRight {A B Aout Bout C D : Type}
     (Circuit.forall_isTP_tensorRight (bipartiteBasis C D) hTP)).comp _
     (forall_isTP_mergeProdBasisCircuit Aout Bout C D)
 
+/-- Along a branch, `bipartiteTensorRight c C D` acts by the local operators of `c` tensored with
+the identity on the spectators. -/
+private theorem partyKraus_bipartiteTensorRight {A B Aout Bout C D : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
+    [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    (c : Circuit (Geometry.sites Bool) KrausGate
+      (bipartiteBasis A B) (bipartiteBasis Aout Bout))
+    (r : (bipartiteTensorRight c C D).Index) :
+    ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).toKrausFamily.op r =
+      ((c.toSeparableOperation KrausGate.ev).toKrausFamily.op
+          (bipartiteTensorRightIndexEquiv c C D r) ⊗ₖ (1 : Matrix (C × D) (C × D) ℂ)).submatrix
+        (bipartiteTensorEquiv Aout Bout C D) (bipartiteTensorEquiv A B C D) := by
+  have hkraus : (bipartiteTensorRight c C D).kraus KrausGate.ev r =
+      (((c.kraus KrausGate.ev (bipartiteTensorRightIndexEquiv c C D r) ⊗ₖ
+          (1 : Matrix (Config (bipartiteBasis C D)) (Config (bipartiteBasis C D)) ℂ)).submatrix
+        (Equiv.arrowProdEquivProdArrow Bool (bipartiteBasis Aout Bout) (bipartiteBasis C D))
+        (Equiv.arrowProdEquivProdArrow Bool (bipartiteBasis A B) (bipartiteBasis C D))).submatrix
+        (prodBasisEquiv Aout Bout C D) (prodBasisEquiv A B C D)) := by
+    dsimp only [bipartiteTensorRight, bipartiteTensorRightIndexEquiv] at r ⊢
+    rw [Circuit.kraus_comp, Circuit.kraus_comp, kraus_mergeProdBasisCircuit,
+      kraus_splitProdBasisCircuit, Circuit.kraus_tensorRight]
+    ext y x
+    simp only [Matrix.mul_apply, Matrix.submatrix_apply, Matrix.one_apply, id_eq, ite_mul, mul_ite,
+      one_mul, mul_one, zero_mul, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true]
+    rfl
+  rw [Circuit.toSeparableOperation_op, Circuit.toSeparableOperation_op, hkraus]
+  ext ⟨⟨a', c'⟩, ⟨b', d'⟩⟩ ⟨⟨a, c₀⟩, ⟨b, d⟩⟩
+  have hfun {A B C D : Type} (a : A) (c : C) (b : B) (d : D) :
+      Equiv.arrowProdEquivProdArrow Bool (bipartiteBasis A B) (bipartiteBasis C D)
+          (prodBasisEquiv A B C D
+            ((boolConfigEquiv (bipartiteBasis (A × C) (B × D))).symm ((a, c), (b, d)))) =
+        ((boolConfigEquiv (bipartiteBasis A B)).symm (a, b),
+          (boolConfigEquiv (bipartiteBasis C D)).symm (c, d)) := by
+    refine Prod.ext (funext fun s ↦ ?_) (funext fun s ↦ ?_) <;> cases s <;> rfl
+  simp only [Matrix.submatrix_apply, hfun, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    EmbeddingLike.apply_eq_iff_eq]
+  rfl
+
 /-- Branchwise action of `bipartiteTensorRight c C D` on a party-grouped tensor product
 `bipartiteTensor ρ σ`. -/
 theorem branchMap_bipartiteTensorRight {A B Aout Bout C D : Type}
@@ -507,133 +559,15 @@ theorem branchMap_bipartiteTensorRight {A B Aout Bout C D : Type}
             (c.partyKraus KrausGate.ev (bipartiteTensorRightIndexEquiv c C D r) true :
               Matrix Bout B ℂ))ᴴ)
         σ := by
-  set q := bipartiteTensorRightIndexEquiv c C D r
-  set opR : Matrix ((Aout × C) × (Bout × D)) ((A × C) × (B × D)) ℂ :=
-    ((bipartiteTensorRight c C D).partyKraus KrausGate.ev r false :
-        Matrix (Aout × C) (A × C) ℂ) ⊗ₖ
-      ((bipartiteTensorRight c C D).partyKraus KrausGate.ev r true :
-        Matrix (Bout × D) (B × D) ℂ)
-  set opQ : Matrix (Aout × Bout) (A × B) ℂ :=
-    (c.partyKraus KrausGate.ev q false : Matrix Aout A ℂ) ⊗ₖ
-      (c.partyKraus KrausGate.ev q true : Matrix Bout B ℂ)
-  have hOp : ∀ (a' : Aout) (c' : C) (b' : Bout) (d' : D) (a : A) (c0 : C) (b : B) (d : D),
-      opR ((a', c'), (b', d')) ((a, c0), (b, d)) =
-        opQ (a', b') (a, b) * (if c' = c0 ∧ d' = d then 1 else 0) := by
-    intro a' c' b' d' a c0 b d
-    have h1 := (bipartiteTensorRight c C D).toSeparableOperation_op KrausGate.ev r
-    have h2 := c.toSeparableOperation_op KrausGate.ev q
-    change ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).toKrausFamily.op r
-      ((a', c'), (b', d')) ((a, c0), (b, d)) = _
-    rw [h1, Matrix.submatrix_apply]
-    have hkraus : (bipartiteTensorRight c C D).kraus KrausGate.ev r =
-        (Matrix.of fun y x ↦
-          if (y false : Aout × C) = (x false : Aout × C) ∧
-              (y true : Bout × D) = (x true : Bout × D) then (1 : ℂ) else 0) *
-          (((c.kraus KrausGate.ev q ⊗ₖ (1 : Matrix (Config (bipartiteBasis C D))
-                (Config (bipartiteBasis C D)) ℂ)).submatrix
-              (Equiv.arrowProdEquivProdArrow Bool (bipartiteBasis Aout Bout) (bipartiteBasis C D))
-              (Equiv.arrowProdEquivProdArrow Bool (bipartiteBasis A B) (bipartiteBasis C D))) *
-            (Matrix.of fun y x ↦
-              if (y false : A × C) = (x false : A × C) ∧
-                  (y true : B × D) = (x true : B × D) then (1 : ℂ) else 0)) := by
-      dsimp only [bipartiteTensorRight, q, bipartiteTensorRightIndexEquiv] at r ⊢
-      rw [Circuit.kraus_comp, Circuit.kraus_comp, kraus_mergeProdBasisCircuit,
-        kraus_splitProdBasisCircuit, Circuit.kraus_tensorRight]
-      rfl
-    rw [hkraus]
-    let y0 : Config (fun s ↦ bipartiteBasis Aout Bout s × bipartiteBasis C D s) :=
-      fun s ↦ match s with | false => (a', c') | true => (b', d')
-    let x0 : Config (fun s ↦ bipartiteBasis A B s × bipartiteBasis C D s) :=
-      fun s ↦ match s with | false => (a, c0) | true => (b, d)
-    simp only [Matrix.mul_apply, Matrix.of_apply]
-    rw [Finset.sum_eq_single y0]
-    · rw [Finset.sum_eq_single x0]
-      · simp only [y0, x0, boolConfigEquiv, Equiv.coe_fn_symm_mk, ↓reduceIte, and_self, one_mul,
-          mul_one, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-          Equiv.arrowProdEquivProdArrow_apply, Matrix.one_apply]
-        have hy1 : (fun s ↦ (y0 s).1) =
-            (boolConfigEquiv (bipartiteBasis Aout Bout)).symm (a', b') := by
-          funext s; cases s <;> rfl
-        have hx1 : (fun s ↦ (x0 s).1) =
-            (boolConfigEquiv (bipartiteBasis A B)).symm (a, b) := by
-          funext s; cases s <;> rfl
-        have hPentry : c.kraus KrausGate.ev q (fun s ↦ (y0 s).1) (fun s ↦ (x0 s).1) =
-            opQ (a', b') (a, b) := by
-          rw [hy1, hx1]
-          have h := congrFun (congrFun h2 (a', b')) (a, b)
-          simpa [opQ, Circuit.toSeparableOperation] using h.symm
-        have hCeq : ((fun s : Bool ↦ (y0 s).2) = (fun s : Bool ↦ (x0 s).2)) ↔
-            (c' = c0 ∧ d' = d) := by
-          constructor
-          · intro h; exact ⟨congrFun h false, congrFun h true⟩
-          · rintro ⟨rfl, rfl⟩; funext s; cases s <;> rfl
-        rw [hPentry]
-        congr 1
-        exact if_congr hCeq rfl rfl
-      · intro x _ hx
-        have hne : ¬((x false : A × C) =
-            ((boolConfigEquiv (bipartiteBasis (A × C) (B × D))).symm
-              ((a, c0), (b, d)) false : A × C) ∧
-            (x true : B × D) =
-            ((boolConfigEquiv (bipartiteBasis (A × C) (B × D))).symm
-              ((a, c0), (b, d)) true : B × D)) := by
-          rintro ⟨hf, ht⟩
-          apply hx
-          funext s; cases s
-          · exact hf
-          · exact ht
-        simp [hne]
-      · simp
-    · intro y _ hy
-      have hne : ¬(((boolConfigEquiv (bipartiteBasis (Aout × C) (Bout × D))).symm
-          ((a', c'), (b', d')) false : Aout × C) = (y false : Aout × C) ∧
-          ((boolConfigEquiv (bipartiteBasis (Aout × C) (Bout × D))).symm
-          ((a', c'), (b', d')) true : Bout × D) = (y true : Bout × D)) := by
-        rintro ⟨hf, ht⟩
-        apply hy
-        funext s; cases s
-        · exact hf.symm
-        · exact ht.symm
-      simp [hne]
-    · simp
-  ext ⟨⟨a', c'⟩, ⟨b', d'⟩⟩ ⟨⟨a'', c''⟩, ⟨b'', d''⟩⟩
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, bipartiteTensor_apply,
-    Fintype.sum_prod_type]
-  have hrow : ∀ (xA : A) (xC : C) (xB : B) (xD : D),
-      (∑ pA : A, ∑ pC : C, ∑ pB : B, ∑ pD : D,
-        opR ((a', c'), (b', d')) ((pA, pC), (pB, pD)) *
-          (ρ (pA, pB) (xA, xB) * σ (pC, pD) (xC, xD))) =
-      (∑ pA : A, ∑ pB : B, opQ (a', b') (pA, pB) * ρ (pA, pB) (xA, xB)) *
-        σ (c', d') (xC, xD) := by
-    intro xA xC xB xD
-    simp_rw [hOp]
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun pA _ ↦ ?_
-    rw [Finset.sum_eq_single c']
-    · rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun pB _ ↦ ?_
-      rw [Finset.sum_eq_single d']
-      · simp; ring
-      · intro pD _ hpD; simp [Ne.symm hpD]
-      · simp
-    · intro pC _ hpC
-      refine Finset.sum_eq_zero fun pB _ ↦ Finset.sum_eq_zero fun pD _ ↦ ?_
-      simp [Ne.symm hpC]
-    · simp
-  simp_rw [hrow, hOp]
-  rw [Finset.sum_mul]
-  refine Finset.sum_congr rfl fun xA _ ↦ ?_
-  rw [Finset.sum_eq_single c'']
-  · rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun xB _ ↦ ?_
-    rw [Finset.sum_eq_single d'']
-    · simp; ring
-    · intro xD _ hxD; simp [Ne.symm hxD]
-    · simp
-  · intro xC _ hxC
-    refine Finset.sum_eq_zero fun xB _ ↦ Finset.sum_eq_zero fun xD _ ↦ ?_
-    simp [Ne.symm hxC]
-  · simp
+  change ((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).toKrausFamily.op r *
+      bipartiteTensor ρ σ *
+        (((bipartiteTensorRight c C D).toSeparableOperation KrausGate.ev).toKrausFamily.op r)ᴴ = _
+  rw [partyKraus_bipartiteTensorRight, bipartiteTensor_eq_submatrix_kronecker,
+    bipartiteTensor_eq_submatrix_kronecker, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, Matrix.conjTranspose_kronecker,
+    ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.conjTranspose_one,
+    Matrix.one_mul, Matrix.mul_one]
+  rfl
 
 /-- Channel action of `bipartiteTensorRight c C D` on a party-grouped tensor product. -/
 theorem toSeparableOperation_map_bipartiteTensorRight {A B Aout Bout C D : Type}
