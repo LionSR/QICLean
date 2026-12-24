@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Convexity.OperatorConvexJensen
+import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import QICLean.Channel.Convexity.IntegralJensen
 import QICLean.Channel.Convexity.OperatorMonotoneDual
@@ -191,88 +192,20 @@ private theorem exists_smooth_approx_opMon {h : ℝ → ℝ}
     rw [hM_eq, hA.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _),
       hB.cfc_integral_of_eigenvalues K (fun i ↦ hK_int _)]
     have hInt : ∀ M : Matrix (Fin m) (Fin m) ℂ, M.IsHermitian →
-        Integrable (fun y ↦ cfc (K y) M) volume := by
-      intro M hM'
-      have hcont : Continuous (fun y ↦ cfc (K y) M) := by
-        simp_rw [hM'.cfc_eq, hM'.cfc_form]
-        refine (continuous_const.mul ?_).mul continuous_const
-        refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
-        by_cases hij : i = j
-        · subst hij
-          simp only [diagonal_apply_eq]
-          exact Complex.continuous_ofReal.comp
-            ((χ k).continuous_normed.mul (hhExt_cont.comp (by fun_prop)))
-        · simp only [diagonal_apply_ne _ hij]; exact continuous_const
-      refine hcont.integrable_of_hasCompactSupport ?_
-      refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℝ) (ε k)) ?_
-      intro y hy
-      by_contra hnot
-      rw [Metric.mem_closedBall, Real.dist_eq, sub_zero, not_le] at hnot
-      have hρ0 : ρ k y = 0 := by
-        simp only [ρ, ContDiffBump.normed_def,
-          (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hnot.le), zero_div]
-      have hK0 : K y = fun _ ↦ 0 := funext fun x ↦ by simp [K, hρ0]
-      exact hy (by dsimp only; rw [hK0, cfc_const (0 : ℝ) M]; simp)
+        Integrable (fun y ↦ cfc (K y) M) volume :=
+      fun M hM' ↦ hM'.integrable_cfc_of_eigenvalues K fun _ ↦ hK_int _
     exact Matrix.integral_le_map_integral LinearMap.id (hInt B hB) (hInt A hA)
       (Filter.Eventually.of_forall hK_le)
   have hM_lim : ∀ x ≥ 0, Tendsto (fun k ↦ hM k x) atTop (𝓝 (h x)) := by
     intro x hx
-    rw [Metric.tendsto_atTop]
-    intro η hη
-    obtain ⟨δ, hδ, hclose⟩ := Metric.continuousAt_iff.mp (hhExt_cont.continuousAt (x := x))
-      (η / 2) (half_pos hη)
-    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hε_lim) (δ / 4) (by positivity)
-    refine ⟨N, fun k hk ↦ ?_⟩
-    have hεk : ε k < δ / 4 := by
-      have := hN k hk
-      rwa [Real.dist_eq, sub_zero, abs_of_pos (hε_pos k)] at this
-    have hint1 : ∫ y, ρ k y ∂volume = 1 := (χ k).integral_normed
-    have hint_diff : hM k x - h x = ∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume := by
-      have h1 : Integrable (fun y ↦ ρ k y * hExt (x - y + 2 * ε k)) volume :=
-        ((χ k).continuous_normed.mul
-          (hhExt_cont.comp (by fun_prop))).integrable_of_hasCompactSupport
-          (χ k).hasCompactSupport_normed.mul_right
-      have h2 : Integrable (fun y ↦ ρ k y * h x) volume :=
-        ((χ k).integrable_normed).mul_const (h x)
-      have hsub : ∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume =
-          (∫ y, ρ k y * hExt (x - y + 2 * ε k) ∂volume) - (∫ y, ρ k y * h x ∂volume) := by
-        simp_rw [mul_sub]
-        exact integral_sub h1 h2
-      rw [hsub, integral_mul_const, hint1, one_mul]
-      rfl
-    rw [Real.dist_eq, hint_diff]
-    have hbd : ∀ y : ℝ, ‖ρ k y * (hExt (x - y + 2 * ε k) - h x)‖ ≤ ρ k y * (η / 2) := by
-      intro y
-      by_cases hy : ε k ≤ |y|
-      · have hρ0 : ρ k y = 0 := by
-          simp only [ρ, ContDiffBump.normed_def,
-            (χ k).zero_of_le_dist (by simpa [Real.dist_eq, χ] using hy), zero_div]
-        simp [hρ0]
-      · have hylt : |y| < ε k := not_le.mp hy
-        have hdist : dist (x - y + 2 * ε k) x < δ := by
-          rw [Real.dist_eq]
-          have : x - y + 2 * ε k - x = 2 * ε k - y := by ring
-          rw [this]
-          calc |2 * ε k - y| ≤ |2 * ε k| + |y| := abs_sub _ _
-            _ = 2 * ε k + |y| := by rw [abs_of_pos (by linarith [hε_pos k])]
-            _ < 3 * ε k := by linarith
-            _ < δ := by linarith
-        have hlt := hclose hdist
-        simp only [hExt, max_eq_right hx] at hlt
-        rw [norm_mul, Real.norm_of_nonneg ((χ k).nonneg_normed y), Real.norm_eq_abs]
-        exact mul_le_mul_of_nonneg_left (le_of_lt (by simpa [Real.dist_eq, hExt] using hlt))
-          ((χ k).nonneg_normed y)
-    have hle : |∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume| ≤
-        ∫ y, ρ k y * (η / 2) ∂volume := by
-      calc |∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume|
-          = ‖∫ y, ρ k y * (hExt (x - y + 2 * ε k) - h x) ∂volume‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ∫ y, ‖ρ k y * (hExt (x - y + 2 * ε k) - h x)‖ ∂volume :=
-            norm_integral_le_integral_norm _
-        _ ≤ ∫ y, ρ k y * (η / 2) ∂volume :=
-            integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-              (((χ k).integrable_normed).mul_const (η / 2)) (Filter.Eventually.of_forall hbd)
-    rw [integral_mul_const, hint1, one_mul] at hle
-    linarith
+    have hval : hExt x = h x := by simp only [hExt, max_eq_right hx]
+    rw [← hval]
+    have hshift : Tendsto (fun p : ℕ × ℝ ↦ p.2 + 2 * ε p.1) (atTop ×ˢ 𝓝 x) (𝓝 x) := by
+      simpa using tendsto_snd.add ((hε_lim.comp tendsto_fst).const_mul 2)
+    exact ContDiffBump.convolution_tendsto_right (φ := χ) (g := fun k s ↦ hExt (s + 2 * ε k))
+      hε_lim (Eventually.of_forall fun k ↦
+        (hhExt_cont.comp (continuous_id.add continuous_const)).aestronglyMeasurable)
+      ((hhExt_cont.tendsto x).comp hshift) tendsto_const_nhds
   have hden_lim : Tendsto (fun k ↦ hM k 1 - hM k 0) atTop (𝓝 1) := by
     simpa [hh1, hh0] using (hM_lim 1 zero_le_one).sub (hM_lim 0 le_rfl)
   obtain ⟨N₀, hN₀⟩ := (Metric.tendsto_atTop.mp hden_lim) (1 / 2) (by norm_num)
