@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.NormComparison.Data
+public import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
 public import QICLean.Representation.Bell.LabelDimensionRemainder
 public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import QICLean.Representation.Bell.ReplicaPrevector
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
 public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 

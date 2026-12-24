@@ -1712,6 +1712,7 @@ public import QICLean.ManyBody.Replica.LowDefect.ComponentInverseSharp
 public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
 public import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
 public import QICLean.ManyBody.Replica.LowDefect.LowDefectSymmetricCoordinates
+public import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectLowerPin
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProductMass

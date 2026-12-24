@@ -80,23 +80,19 @@ lines 23, 103–110, 513–517 and 520–549.
 Labels: comparator:merge-decomposition, comparator:merge-moments.
 -/
 
-/-- The actual density on the good physical copies and the whole auxiliary
-register is supported on the symmetric physical-copy subspace. Only the
-one-copy ground vector is unit. *A two-dimensional area law from a global
-spectral gap*, `07-comparators.tex`, lines 513–517 and 520–549. Taking
-`A = Q × (Y × V)`, as in lines 23 and 103–110, retains every middle physical
-coordinate until this projection. The original vector is arbitrary; zero
-components, zero copies and empty good sets are included. -/
-theorem symProj_mul_replicaExcitationComponent_goodAuxiliary_density
+/-- The good physical copies, enumerated by the chosen finite-set equivalence,
+have the original pure tensor-power density, independently of the literal
+whole auxiliary marginal. Source: `07-comparators.tex`, lines 520–549. -/
+theorem partialTraceRight_replicaExcitationComponent_goodFin_density
     (Ω : A → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1) {k : ℕ} (B : Finset (Fin k))
     (u : (Fin k → A) × C → ℂ) :
     let w := (replicaExcitationProjection Ω k B ⊗ₖ (1 : Matrix C C ℂ)) *ᵥ u
-    let f := fun x : ((Fin (Bᶜ.card) → A) × C) × (↥B → A) =>
+    let f := fun x : ((Fin Bᶜ.card → A) × C) × (↥B → A) =>
       w ((ManyBody.cutEquiv (fun _ : Fin k => A) B).symm
         (x.2, fun i => x.1.1 ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))), x.1.2)
-    (symProj (copyPerm A Bᶜ.card) ⊗ₖ (1 : Matrix C C ℂ)) *
-      partialTraceRight (vecMulVec f (star f)) =
-        partialTraceRight (vecMulVec f (star f)) := by
+    partialTraceRight (vecMulVec f (star f)) =
+      piKronecker (fun _ : Fin Bᶜ.card => vecMulVec Ω (star Ω)) ⊗ₖ
+        partialTraceLeft (vecMulVec w (star w)) := by
   classical
   intro w f
   let e : ({i // i ∉ B} → A) ≃ (Fin Bᶜ.card → A) :=
@@ -120,16 +116,47 @@ theorem symProj_mul_replicaExcitationComponent_goodAuxiliary_density
         ∏ i : {i // i ∉ B}, Ω (g ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))))
       (star (fun g : Fin Bᶜ.card → A =>
         ∏ i : {i // i ∉ B}, Ω (g ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))))) ⊗ₖ
-      partialTraceLeft (vecMulVec w (star w)) at hd
+        partialTraceLeft (vecMulVec w (star w)) at hd
   simp_rw [hprod] at hd
-  rw [hd, ← mul_kronecker_mul, one_mul, mul_vecMulVec]
-  suffices hs : symProj (copyPerm A Bᶜ.card) *ᵥ (fun g => ∏ i, Ω (g i)) =
-      (fun g => ∏ i, Ω (g i)) by rw [hs]
-  apply symProj_mulVec_of_mem
-  intro σ
-  rw [permOp_mulVec]
-  ext g
-  exact Equiv.prod_comp σ (fun i => Ω (g i))
+  rw [hd]
+  congr 1
+  ext x y
+  simp only [vecMulVec_apply, Pi.star_apply, piKronecker_apply, star_prod,
+    Finset.prod_mul_distrib]
+
+/-- The actual density on the good physical copies and the whole auxiliary
+register is supported on the symmetric physical-copy subspace. Only the
+one-copy ground vector is unit. *A two-dimensional area law from a global
+spectral gap*, `07-comparators.tex`, lines 513–517 and 520–549. Taking
+`A = Q × (Y × V)`, as in lines 23 and 103–110, retains every middle physical
+coordinate until this projection. The original vector is arbitrary; zero
+components, zero copies and empty good sets are included. -/
+theorem symProj_mul_replicaExcitationComponent_goodAuxiliary_density
+    (Ω : A → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1) {k : ℕ} (B : Finset (Fin k))
+    (u : (Fin k → A) × C → ℂ) :
+    let w := (replicaExcitationProjection Ω k B ⊗ₖ (1 : Matrix C C ℂ)) *ᵥ u
+    let f := fun x : ((Fin (Bᶜ.card) → A) × C) × (↥B → A) =>
+      w ((ManyBody.cutEquiv (fun _ : Fin k => A) B).symm
+        (x.2, fun i => x.1.1 ((Finset.equivFin Bᶜ) (Finset.complSubtypeEquiv B i))), x.1.2)
+    (symProj (copyPerm A Bᶜ.card) ⊗ₖ (1 : Matrix C C ℂ)) *
+      partialTraceRight (vecMulVec f (star f)) =
+        partialTraceRight (vecMulVec f (star f)) := by
+  intro w f
+  rw [partialTraceRight_replicaExcitationComponent_goodFin_density Ω hΩ B u,
+    ← mul_kronecker_mul, one_mul]
+  congr 1
+  have h : piKronecker (fun _ : Fin Bᶜ.card => vecMulVec Ω (star Ω)) =
+      vecMulVec (fun g => ∏ i, Ω (g i)) (star fun g => ∏ i, Ω (g i)) := by
+    ext x y
+    simp only [vecMulVec_apply, Pi.star_apply, piKronecker_apply, star_prod,
+      Finset.prod_mul_distrib]
+  have hs : symProj (copyPerm A Bᶜ.card) *ᵥ (fun g => ∏ i, Ω (g i)) =
+      fun g => ∏ i, Ω (g i) :=
+    symProj_mulVec_of_mem _ fun σ => by
+      rw [permOp_mulVec]
+      ext g
+      exact Equiv.prod_comp σ (fun i => Ω (g i))
+  rw [h, mul_vecMulVec, hs]
 
 end Matrix
 
