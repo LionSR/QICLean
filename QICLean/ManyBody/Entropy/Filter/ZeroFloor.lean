@@ -121,9 +121,8 @@ private theorem mul_norm_le_of_zero_floor (D : ℕ → Finset V) {a : ℕ → �
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ}
     (hK : ∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) :
     c * ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖ ≤ B := by
-  have hcoord : WithLp.ofLp Ω ≠ 0 := fun h0 ↦ by
-    simp [(WithLp.ofLp_eq_zero 2).mp h0] at hΩ
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
+  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
       ⟨fun v ↦ σ₀ v⟩
   have hcardpos : ∀ j, (0 : ℝ) < Fintype.card

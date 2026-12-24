@@ -76,22 +76,11 @@ theorem regionalOriginalRegion_metric_partition (Q Y : Finset V) :
   have hmem (v : Option (Option V)) (S : Finset (Fin 5)) :
       v ∈ regionalOriginalRegion Q Y S ↔ regionalFactorIndex Q Y v ∈ S := by
     simp [regionalOriginalRegion]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · apply Finset.disjoint_left.mpr
-    intro v hv hw
-    rw [hmem] at hv hw
-    generalize hi : regionalFactorIndex Q Y v = i at hv hw
-    fin_cases i <;> simp_all
-  · apply Finset.disjoint_left.mpr
-    intro v hv hw
-    rw [hmem] at hv hw
-    generalize hi : regionalFactorIndex Q Y v = i at hv hw
-    fin_cases i <;> simp_all
-  · apply Finset.disjoint_left.mpr
-    intro v hv hw
-    rw [hmem] at hv hw
-    generalize hi : regionalFactorIndex Q Y v = i at hv hw
-    fin_cases i <;> simp_all
+  have hdisj {S S' : Finset (Fin 5)} (h : Disjoint S S') :
+      Disjoint (regionalOriginalRegion Q Y S) (regionalOriginalRegion Q Y S') :=
+    Finset.disjoint_left.mpr fun v hv hw ↦
+      Finset.disjoint_left.mp h ((hmem v S).mp hv) ((hmem v S').mp hw)
+  refine ⟨hdisj (by decide), hdisj (by decide), hdisj (by decide), ?_⟩
   · ext v
     simp only [Finset.mem_union, hmem, Finset.mem_univ, iff_true]
     generalize hi : regionalFactorIndex Q Y v = i

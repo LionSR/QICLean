@@ -288,9 +288,8 @@ private theorem sqrt_mul_chainOptimum_succ_le_of_max_energy
     √(1 - E / Δ) * chainOptimum D f a (k + 1) Ω ≤
       x * chainOptimum D f a k Ω := by
   have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 := by
-    exact fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
+  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
       ⟨fun v ↦ σ₀ v⟩
   obtain ⟨K, hK, hKeq, hmax⟩ := exists_eq_chainOptimum (k := k + 1) D f a (fun j ↦ (hf j).le)

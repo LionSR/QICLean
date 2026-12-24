@@ -380,10 +380,8 @@ private theorem sum_mul_condEntropy_le_of_norm_comparison (X : Finset V) (T : �
       ManyBody.regionEntropy Ω X + ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (c₀ / Δ) *
         ManyBody.cutLogBudget S n (X ∪ T j) * a j ^ 2 -
         m * Real.log (1 - E / Δ) := by
-  have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hcoord : WithLp.ofLp Ω ≠ 0 :=
-    fun h0 ↦ hΩ0 ((WithLp.ofLp_eq_zero 2).mp h0)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp hcoord
+  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
+    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
   set D : ℕ → Finset V := fun j ↦ X ∪ T j
   set c : ℕ → ℝ := fun k ↦ -a k * ManyBody.regionEntropy Ω (D k) + 1024 * Real.exp 1 * (c₀ / Δ) *
     ManyBody.cutLogBudget S n (D k) * a k ^ 2
