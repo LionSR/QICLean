@@ -1518,6 +1518,7 @@ public import QICLean.ManyBody.Dynamics.GraphPropagation
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.MetricGraph
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
@@ -1844,6 +1845,7 @@ public import QICLean.ManyBody.Sites.Lattice.SupDistance
 public import QICLean.ManyBody.Sites.Lattice.SupportChainSeries
 public import QICLean.ManyBody.Sites.Lattice.SupportColouring
 public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.ManyBody.Sites.OperatorSchmidtRank
 public import QICLean.ManyBody.Sites.OrderedNorm
@@ -1895,6 +1897,7 @@ public import QICLean.ManyBody.Sites.Template.RowBounds
 public import QICLean.ManyBody.Sites.Template.Rows
 public import QICLean.ManyBody.Sites.Template.SafeRectangles
 public import QICLean.ManyBody.Sites.Template.ShellCover
+public import QICLean.ManyBody.Sites.TensorSites
 public import QICLean.ManyBody.Sites.ThreeRegion.Birth
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
 public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
@@ -1996,6 +1999,9 @@ public import QICLean.Representation.Coherent.SphereMeasure
 public import QICLean.Representation.Coherent.Symbol
 public import QICLean.Representation.Coherent.UniformHusimi
 public import QICLean.Representation.GaussOperator
+public import QICLean.Representation.Matrix.Intertwining
+public import QICLean.Representation.Matrix.MulVec
+public import QICLean.Representation.Matrix.PiKronecker
 public import QICLean.Representation.Partition.Alternant
 public import QICLean.Representation.Partition.HookFormula
 public import QICLean.Representation.Partition.HookRecursion
@@ -2004,6 +2010,7 @@ public import QICLean.Representation.Partition.ReplicaGammaIntegral
 public import QICLean.Representation.Partition.ReplicaWeight
 public import QICLean.Representation.Partition.WeylRecursion
 public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.Permutation.DoubleCommutant
 public import QICLean.Representation.Permutation.FiniteGroupCommutant
 public import QICLean.Representation.Permutation.IrrepLabels
 public import QICLean.Representation.Permutation.IsotypicDimension
@@ -2043,6 +2050,8 @@ public import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 public import QICLean.Representation.SchurWeyl.StarOperator
 public import QICLean.Representation.SchurWeyl.WeylCharacter
 public import QICLean.Representation.SchurWeyl.WeylDimension
+public import QICLean.Representation.SpecialUnitary.Junction
+public import QICLean.Representation.SpecialUnitary.Matching
 public import QICLean.Representation.TensorPower.Action
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
 public import QICLean.Representation.TensorPower.InjectionAverage

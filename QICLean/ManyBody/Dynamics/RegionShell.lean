@@ -210,7 +210,7 @@ theorem hamiltonian_shellInteraction [Fintype ι] {K : ι → ℝ} {c α : ℝ} 
     (h : ∀ i, ∀ l : ℕ, ‖A i - regionExpectation (graphNeighborhood G (T i) l) (A i)‖ ≤
       K i * Real.exp (-(c * (l : ℝ) ^ α))) :
     (shellInteraction G T A).hamiltonian = ∑ i, A i := by
-  rw [Interaction.hamiltonian, Fintype.sum_prod_type]
+  rw [LocalInteraction.hamiltonian, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [shellInteraction_term]
   rw [Fin.sum_univ_eq_sum_range (fun r ↦ regionShell G (T i) (A i) r), sum_regionShell]

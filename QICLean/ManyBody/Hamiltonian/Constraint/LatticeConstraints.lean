@@ -129,7 +129,7 @@ theorem latticePositiveConstraints_of_locality {p : ℕ} (hp : 1 ≤ p) (R : ℕ
     (h.sum_norm_term_containing_le hhJ hJ) (card_planeDomainGraph_sphere_le Λ) hhJ E₀ Ω hΩ hHΩ hgap
   refine ⟨positiveNormalization_pos p _ J, hk, hsum, hgapk, hgapk.trans hsum, htail, ?_⟩
   intro i
-  unfold ManyBody.Interaction.hamiltonian
+  unfold ManyBody.LocalInteraction.hamiltonian
   have hi := hcomp i
   change ManyBody.IsSupportedOn _ _ at hi ⊢
   convert hi using 1

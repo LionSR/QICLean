@@ -104,7 +104,7 @@ theorem Interaction.partialHamiltonian_inside_add_outside_add_crossing (Ψ : Int
       rw [Finset.mem_union, mem_insideTerms, mem_outsideTerms] at h
       rw [mem_crossingTerms_iff_not] at h'
       tauto
-  unfold partialHamiltonian hamiltonian
+  unfold partialHamiltonian LocalInteraction.hamiltonian
   rw [← Finset.sum_union h1, ← Finset.sum_union h2]
   refine Finset.sum_congr (Finset.eq_univ_of_forall fun k ↦ ?_) fun _ _ ↦ rfl
   rw [Finset.mem_union, Finset.mem_union, mem_insideTerms, mem_outsideTerms,

@@ -490,9 +490,9 @@ theorem heisenbergCommutatorNorm_le_graphDistance
       vR hCard b₀ hBudget B y hB μ hμ n i hn t ht
   · have hBound := heisenbergCommutatorNorm_le_graph_of_nonneg G (-Φ) a ha
       (fun k => (hHerm k).neg) R hDiam vR hCard b₀
-      (by simpa only [Interaction.neg_term, norm_neg] using hBudget) B y hB μ hμ n i hn (-t)
+      (by simpa only [LocalInteraction.neg_term, norm_neg] using hBudget) B y hB μ hμ n i hn (-t)
       (by linarith)
-    rw [Interaction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg] at hBound
+    rw [LocalInteraction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg] at hBound
     rwa [abs_of_neg ht]
 
 /-- The Hastings–Koma estimate for nonnegative time. Source: Hastings–Koma,
@@ -553,9 +553,9 @@ theorem heisenbergCommutatorNorm_le_graphDistance_of_disjoint
         B Y hB S hSY n hn t ht
   · have hBound := heisenbergCommutatorNorm_le_of_disjoint_of_time_nonneg G (-Φ)
       (fun k => (hHerm k).neg) diam hDiam μ hμ s
-      (by simpa only [Interaction.neg_term, norm_neg] using hs) B Y hB S hSY n hn (-t)
+      (by simpa only [LocalInteraction.neg_term, norm_neg] using hs) B Y hB S hSY n hn (-t)
       (le_of_lt (neg_pos.mpr ht))
-    simpa only [Interaction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg,
+    simpa only [LocalInteraction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg,
       abs_of_neg ht] using hBound
 
 /-- **The Lieb–Robinson bound in Hastings–Koma form**, for observables: with the hypotheses
