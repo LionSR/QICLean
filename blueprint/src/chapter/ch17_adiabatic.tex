@@ -12,7 +12,8 @@ evolutions add up. The source is the Supplemental Material of
 \cite{Ge2016Rapid}; the argument there follows Nenciu and Hagedorn--Joye. For a
 path with two derivatives only, the chapter proves the bound of Jansen, Ruskai
 and Seiler~\cite{Jansen2007Bounds}, whose error is of order $1/\tau$ with explicit
-powers of the gap.
+powers of the gap, and extends it to paths that are only close to a gapped path
+with a one-dimensional kernel.
 
 \section{Paths of Gevrey class}
 \label{sec:adiabatic_gevrey}
@@ -352,6 +353,41 @@ with $\tau>0$, and $P_\tau(s)=U(s)P(0)U(s)^*$.
     \uses{thm:adiabatic_gap_bound}
     The functions $\|Z\|$, $\|QZ'P\|$ and $\|P'\|$ are continuous on $[0,1]$, hence
     bounded. The second claim is~(\ref{eq:adiabatic_gap_bound_value}).
+\end{proof}
+
+\begin{theorem}[Evolution near a gapped path]
+    \label{thm:adiabatic_near_ground}
+    \lean{Adiabatic.IsGroundVector,
+        Adiabatic.IsGroundVector.residual,
+        Adiabatic.IsGroundVector.exists_phase,
+        Adiabatic.eigenvalue_near,
+        Adiabatic.exists_isBand_of_near,
+        Adiabatic.exists_phase_norm_sub_le_of_near}
+    \leanok
+    Let $v(s)$, $0\le s\le1$, be unit vectors on a finite-dimensional space with
+    $K(s)v(s)=0$ and $\|K(s)y\|\ge\delta\|y\|$ for $y\perp v(s)$, where $\delta>0$.
+    Let $G$ be a $C^2$ path of Hermitian operators with
+    $\|G(s)-K(s)\|\le\eta\le\delta/16$, $\|G'\|\le B_1$ and $\|G''\|\le B_2$, and let
+    $\phi_0$ be a unit vector with $G(0)\phi_0=0$. Let $\psi$ solve
+    $\psi'=-i\tau G\psi$, $\psi(0)=\phi_0$, with $\tau>0$, and suppose that
+    \begin{align}
+        q=\frac1\tau\Big(\frac{8B_1+4B_2}{\delta^2}+\frac{56B_1^2}{\delta^3}\Big)
+            +\frac{3\eta}{\delta}
+        \label{eq:adiabatic_near_ground}
+    \end{align}
+    is at most $1$. Then $\|\psi(1)-e^{i\theta}v(1)\|\le2q$ for some real $\theta$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{cor:adiabatic_gap_bound_constant}
+    Every eigenvalue of $G(s)$ is within $\delta/8$ of $0$ or at least
+    $3\delta/4$ in absolute value, and the eigenspace for the former is
+    one-dimensional and close to $v(s)$. Apply
+    Corollary~\ref{cor:adiabatic_gap_bound_constant} to this spectral band with the
+    gap $\delta/2$, and compare its projection at $s=1$ with the projection on
+    $v(1)$. A unit vector within $q\le1$ of the line of $v(1)$ is within $2q$ of
+    $e^{i\theta}v(1)$ for some $\theta$.
 \end{proof}
 
 \section{Local changes and sequences of evolutions}

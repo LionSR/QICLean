@@ -6,7 +6,9 @@ $x'=-i\tau H(s)x$, $0\le s\le1$, when $H(s)$ is a sum of constant terms on small
 regions and one smooth term on a small region. The method is that of Berry,
 Childs, Cleve, Kothari and Somma \cite{Berry2014Simulating}, which
 \cite{Ge2016Rapid} cites for its gate counts; no oracle is assumed, and the count
-includes the gates for every operation on the registers.
+includes the gates for every operation on the registers. When all terms depend
+on $s$, the first-order product formula gives a simpler circuit without ancillas,
+whose size is polynomial in the inverse error.
 
 \begin{lemma}[Dilation of a word of contractions]
     \label{lem:evolution_word_dilation}
@@ -125,4 +127,35 @@ includes the gates for every operation on the registers.
     makes the error at most $e^{-\ell}$. The registers then have dimension
     polynomial in $\ell$, and the synthesis bound for a unitary on boundedly many
     sites and logarithmically many qubits is polynomial in $\ell$.
+\end{proof}
+
+\begin{theorem}[Product formula]
+    \label{thm:evolution_product_formula}
+    \lean{QuantumCircuit.exists_product_formula_circuit,
+        QuantumCircuit.exists_product_formula_circuit_addZeros,
+        norm_list_prod_exp_sub_le,
+        norm_sub_sub_smul_le}
+    \leanok
+    Let $H(s)=\sum_{\ell\in L}g_\ell(s)$, $0\le s\le1$, with Hermitian terms
+    $g_\ell(s)$ on nonempty regions $D_\ell$, $\sum_\ell\|g_\ell(s)\|\le b$ and
+    $\|H(s)-H(s')\|\le B|s-s'|$. Let $K$ bound the number of two-site gates of a
+    unitary on one region $D_\ell$, and let the integer $M\ge1$ satisfy
+    $M\ge\tau b$, $\tau\ge0$. There is a circuit with at most $M|L|K$ two-site
+    gates and no ancillas which maps $x(0)$ to $x(1)$ up to
+    \begin{align}
+        \frac{\tau B+2(\tau b)^2}M\|x(0)\|
+        \label{eq:evolution_product_formula}
+    \end{align}
+    for every solution of $x'=-i\tau Hx$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Divide $[0,1]$ into $M$ steps of length $1/M$ and replace the propagator of a
+    step that begins at $s$ by $\prod_\ell e^{-i\tau g_\ell(s)/M}$. For
+    $\sigma=\tau b/M\le1$ this product is within $\sigma^2$ of
+    $1-i\tau H(s)/M$, and Taylor's formula bounds the distance of the latter
+    from the propagator by $\tau B/M^2+\sigma^2$ on the solution. All factors are
+    unitary, so the errors of the $M$ steps add up
+    to~(\ref{eq:evolution_product_formula}).
 \end{proof}

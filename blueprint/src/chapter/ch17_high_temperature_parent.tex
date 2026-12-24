@@ -11,7 +11,8 @@ state of $H$ is annihilated by the operators
 where $1-P_\mu$ are projections onto maximally entangled pairs. This chapter
 proves that at high temperature $\sum_\mu G_\mu$ is close to a sum of
 polynomially many terms on clusters of logarithmic size, and that it has the gap
-$1/2$. The source is the last section of the Supplemental Material
+$1/2$. An adiabatic evolution with the truncated sums therefore prepares the
+purified Gibbs state in polynomial time. The source is the last section of the Supplemental Material
 of~\cite{Ge2016Rapid}. Throughout, $\|h_\lambda\|\le1$, $t\ge0$, and $\Delta$
 bounds the degrees of the overlap graph of the supports of all $h_\lambda$ and
 $P_\mu$.
@@ -64,6 +65,9 @@ $P_\mu$.
 \begin{theorem}[Local approximation]
     \label{thm:high_temperature_local}
     \lean{ManyBody.HighTemperature.card_connected_cluster_le,
+        ManyBody.HighTemperature.clusters,
+        ManyBody.HighTemperature.card_clusters_le,
+        ManyBody.HighTemperature.sum_clusters,
         ManyBody.HighTemperature.norm_parentTerm_sub_truncatedTerm_le,
         ManyBody.HighTemperature.norm_parentHamiltonian_le,
         ManyBody.HighTemperature.exists_log_local_approximation}
@@ -117,4 +121,68 @@ $P_\mu$.
     For small $y$ the sum of the right sides over all pairs is at least
     $-\frac14\sum_\mu G_\mu$, since the number of $\nu$ at a given distance from
     $\mu$ grows at most exponentially.
+\end{proof}
+
+\begin{lemma}[Derivatives of the truncated parent Hamiltonian]
+    \label{lem:high_temperature_jets}
+    \lean{ManyBody.HighTemperature.IsJet,
+        ManyBody.HighTemperature.termBound,
+        ManyBody.HighTemperature.exists_isJet_partialTerm,
+        ManyBody.HighTemperature.exists_isJet_truncatedHamiltonian,
+        ManyBody.HighTemperature.isHermitian_mobius_partialTerm,
+        ManyBody.HighTemperature.mobius_partialTerm_zero_mulVec}
+    \leanok
+    \uses{lem:high_temperature_clusters}
+    Let $\|h_\lambda\|\le1$, $\|P_\mu\|\le1$ and $0\le t\le1$, and let $G^r(u)$ be
+    the sum of the terms $\check f_\mu(\Omega)$ with $|\Omega|<r$ for the parameter
+    $u$. If $b$ is at least $2^re^{4r}$ times the number of pairs
+    $(\mu,\Omega)$ with $|\Omega|<r$ and $\Omega\cup\{\mu\}$ connected, then
+    $s\mapsto G^r(st)$ is of class $C^2$ on $[0,1]$, and its value and its first
+    two derivatives have norm at most $b$, $4rb$ and $(4r)^2b$. The terms are
+    Hermitian, and those of $G^r(0)$ annihilate every common zero vector of the
+    $P_\mu$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A path $F$ with $\|F^{(k)}\|\le ac^k$ for $k\le2$ is called a path with the
+    bounds $(a,c)$. Products of paths with the bounds $(a,c)$ and $(a',c')$ have
+    the bounds $(aa',c+c')$. The exponentials
+    in~(\ref{eq:high_temperature_parent_term}) with at most $r$ terms have the
+    bounds $(e^r,r)$ and $(e^{2r},2r)$, so $f_\mu(\Omega)$ has the bounds
+    $(e^{4r},4r)$. The Möbius transform has at most $2^r$ summands.
+\end{proof}
+
+\begin{theorem}[Adiabatic preparation at high temperature]
+    \label{thm:high_temperature_adiabatic}
+    \lean{ManyBody.HighTemperature.filteredVector,
+        ManyBody.HighTemperature.exists_phase_norm_sub_le}
+    \leanok
+    \uses{lem:high_temperature_jets}
+    For every $\Delta$ there is $t_0\in(0,1]$ with the following property. Let
+    $H=\sum_\lambda h_\lambda$ with Hermitian terms of norm at most $1$, which need
+    not commute, and let $P_\mu$ be $N$ projections on disjoint regions with the
+    unit vector $v_0$ as their only common zero vector up to scalars. Let
+    $0\le t\le t_0$, $2N2^{-r}\le\eta\le1/32$, let $b$ be as in
+    Lemma~\ref{lem:high_temperature_jets}, and let $\psi$ solve
+    $\psi'=-i\tau G^r(st)\psi$ with $\psi(0)=v_0$. If
+    \begin{align}
+        q=\frac1\tau\big(4(8\cdot4rb+4(4r)^2b)+448(4rb)^2\big)+6\eta
+        \label{eq:high_temperature_adiabatic}
+    \end{align}
+    is at most $1$, then $\psi(1)$ is within $2q$ of the normalized vector
+    $e^{-tH}v_0$, up to a phase. This is the adiabatic step of the algorithm for
+    non-commuting Hamiltonians in the Supplemental Material
+    of~\cite{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:high_temperature_gap, thm:high_temperature_local,
+        thm:adiabatic_near_ground}
+    By Theorem~\ref{thm:high_temperature_gap} the operator $\sum_\mu G_\mu$ for the
+    parameter $st$ has the gap $1/2$, and its kernel is spanned by $e^{-stH}v_0$.
+    By Theorem~\ref{thm:high_temperature_local} it is within $2N2^{-r}$ of
+    $G^r(st)$. Apply Theorem~\ref{thm:adiabatic_near_ground} with $\delta=1/2$ and
+    the derivative bounds of Lemma~\ref{lem:high_temperature_jets}.
 \end{proof}
