@@ -23,6 +23,10 @@ the rest of the spectrum. The threshold and the width do not depend on the syste
 The proof combines the quasi-local transformation of the spectral flow with the relative bound of
 the transformed perturbation.
 
+**Scope restriction (decay of the perturbation):** Michalakis and Zwolak ask only that `f` decay
+rapidly, and mention power laws; the theorem here assumes `f r ≤ C e^{-c r^α}` with `0 < α ≤ 1`. See
+`docs/paper-gaps/mz11_perturbation_decay_rate.tex`.
+
 ## Main results
 
 * `ManyBody.exists_gap_stability` — stability of the gap.
