@@ -51,8 +51,6 @@ an element of the relative commutant, and the inclusion at lines 1306--1314 (equ
 
 * `Matrix.isSimpleModule_pi` -- the defining module of a full matrix algebra over a field is
   simple.
-* `IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule` -- any two simple modules over a
-  simple Artinian ring are isomorphic.
 * `Matrix.AlgHom.size_eq_of_centralizer_range_eq_bot` -- a unital homomorphism of full complex
   matrix algebras with scalar relative commutant has equal source and target sizes.
 * `Matrix.AlgHom.surjective_of_centralizer_range_eq_bot` -- such a homomorphism is onto.
