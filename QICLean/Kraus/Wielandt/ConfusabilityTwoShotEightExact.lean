@@ -6,16 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightUniversalLock
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerate
 
 /-!
-# Exact \(D = 8, r = 15, \dim W = 33\) two-shot lock and frontier reduction
+# Exact \(D = 8, r = 15, \dim W = 33\) two-shot lock
 
 Freezes every filtration, projection-kernel, and block invariant of the remaining
 \(D = 8, \dim_{\mathbb{C}} W \ge 33\) two-shot zero-error regime (without trace preservation),
-closes the remaining boundary regimes \(\dim_{\mathbb{C}} K_P^{\mathrm{right}} \le 3\) and
-\(\dim_{\mathbb{C}} W_P \le 3\), and reduces every surviving configuration directly to the
-\((8, 4), \dim_{\mathbb{C}} T = 4\) non-scalar two-dimensional-quotient Gram-span frontier:
+and closes the remaining boundary regimes \(\dim_{\mathbb{C}} K_P^{\mathrm{right}} \le 3\) and
+\(\dim_{\mathbb{C}} W_P \le 3\):
 
 1. **Exact \(D = 8, r = 15, \dim W = 33\) two-shot lock
    (`Kraus.exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim`):** for every rank-\(4\)
@@ -29,11 +27,6 @@ closes the remaining boundary regimes \(\dim_{\mathbb{C}} K_P^{\mathrm{right}} \
    \(\dim_{\mathbb{C}} W_P = 4\), and \(\dim_{\mathbb{C}} \mathcal{B} = 8\).
 2. **Boundary two-shot closures at \(D = 8, \dim W \ge 33\):** closes \(\dim_{\mathbb{C}}
    K_P^{\mathrm{right}} \le 3\) and \(\dim_{\mathbb{C}} W_P \le 3\) without trace preservation.
-3. **Reduction to the \((8, 4)\) two-dimensional-quotient frontier
-   (`Kraus.exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyThree_le_codim`):**
-   compresses \(K_P^{\mathrm{right}}\) to a \(4\)-dimensional constant-rank-\(4\) subspace in
-   \(M_{8 \times 4}(\mathbb{C})\) with \(4\)-dimensional rank-\(\ge 3\) Gram span and applies
-   `exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four`.
 
 **Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
 regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
@@ -45,7 +38,6 @@ only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_erro
 * `Kraus.exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim`
 * `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_rightKernel_le_three`
 * `Kraus.not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_projSupported_le_three`
-* `Kraus.exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyThree_le_codim`
 
 ## References
 
@@ -62,9 +54,7 @@ open Matrix
 
 namespace Kraus
 
-local notation "Mat4" => Matrix (Fin 4) (Fin 4) ℂ
 local notation "Mat8" => Matrix (Fin 8) (Fin 8) ℂ
-local notation "Mat84" => Matrix (Fin 4 ⊕ Fin 4) (Fin 4) ℂ
 
 /-! ### Exact \(D = 8, r = 15, \dim W = 33\) two-shot integer lock -/
 
@@ -311,69 +301,6 @@ theorem not_hasKShotZeroErrorBit_two_of_eq_eight_of_thirtyThree_le_codim_of_proj
   have hWP4 := (exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim K hPI hbit (by omega)
     hB hB4 hPh hPidem hPrange hP'h hP'idem hP'range).2.2.2.2.2.2.2.2.2.2.2.2.1
   omega
-
-/-! ### Reduction of \(D = 8, \dim W \ge 33\) to the \((8, 4)\) two-dimensional-quotient frontier -/
-
-/-- **Reduction of \(D = 8, \dim W \ge 33\) two-shot to the \((8, 4)\) two-dimensional-quotient
-Gram-span frontier (without trace preservation).** Under `HasKShotZeroErrorBit 2 (mapLM K)` at
-\(D = 8\) with \(\dim_{\mathbb{C}} W \ge 33\), any rank-\(4\) operator \(B \in S_1(K)\) with
-orthogonal projection \(P\) onto \(\ker B\) produces a normalized \(4\)-dimensional
-constant-rank-\(4\) subspace \(K' \subseteq M_{8 \times 4}(\mathbb{C})\) in the surviving
-\((8, 4), \dim_{\mathbb{C}} T' = 4\) non-scalar, distinct-eigenvalue, non-scalar-pencil,
-two-dimensional-quotient frontier. -/
-theorem exists_nonscalar_distinct_twoDimQuotient_of_twoShot_eq_eight_of_thirtyThree_le_codim
-    {ι : Type*} [Fintype ι] (K : ι → Mat8) (hPI : IsPositivityImproving (mapLM K))
-    (hbit : HasKShotZeroErrorBit 2 (mapLM K))
-    (hW33 : 33 ≤ Module.finrank ℂ
-      ((Matrix.traceBilinForm (Fin 8)).orthogonal (confusabilitySpan K)))
-    {B P : Mat8} (hB : B ∈ wordSpan K 1) (hB4 : B.rank = 4)
-    (hPh : Pᴴ = P) (hPidem : P * P = P)
-    (hPrange : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) :
-    ∃ K' : Submodule ℂ Mat84, ∃ p : Fin 4 → ℝ, ∃ U₂ V₂ U₃ V₃ : Mat4,
-      Module.finrank ℂ K' = 4 ∧
-      (∀ A ∈ K', A ≠ 0 → A.rank = 4) ∧
-      Module.finrank ℂ (gramSpan K') = 4 ∧
-      (∀ X ∈ gramSpan K',
-        X ≠ 0 → 3 ≤ X.rank) ∧
-      (∀ j, 0 < p j) ∧ Function.Injective p ∧
-      fromRows 1 0 ∈ K' ∧ fromRows 0 (diagonal fun j ↦ (p j : ℂ)) ∈ K' ∧
-      fromRows U₂ V₂ ∈ K' ∧ fromRows U₃ V₃ ∈ K' ∧
-      LinearIndependent ℂ
-        ![fromRows 1 0, fromRows 0 (diagonal fun j ↦ (p j : ℂ)),
-          fromRows U₂ V₂, fromRows U₃ V₃] ∧
-      (∀ lam : ℂ,
-        ¬ (diagonal (fun j ↦ (p j : ℂ)) * V₂ - lam • U₂ ∈
-            Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4) ∧
-           diagonal (fun j ↦ (p j : ℂ)) * V₃ - lam • U₃ ∈
-            Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4))) ∧
-      ¬ ((∃ a₂ a₃ : ℂ, (a₂ ≠ 0 ∨ a₃ ≠ 0) ∧ a₂ • U₂ + a₃ • U₃ ∈
-            Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4)) ∧
-         (∃ b₂ b₃ : ℂ, (b₂ ≠ 0 ∨ b₃ ≠ 0) ∧
-            b₂ • (diagonal (fun j ↦ (p j : ℂ)) * V₂) +
-              b₃ • (diagonal (fun j ↦ (p j : ℂ)) * V₃) ∈
-            Submodule.span ℂ ({(1 : Mat4), diagonal fun j ↦ ((p j ^ 2 : ℝ) : ℂ)} : Set Mat4))) := by
-  obtain ⟨P', hP'h, hP'idem, _, hP'range⟩ :=
-    exists_orthProj_onto_submodule (LinearMap.range B.mulVecLin)
-  have hlock := exactLock_of_twoShot_eq_eight_of_thirtyThree_le_codim K hPI hbit hW33
-    hB hB4 hPh hPidem hPrange hP'h hP'idem hP'range
-  have hSQ4 : Module.finrank ℂ
-      (confusabilitySpan K ⊓ LinearMap.range (rectTwoSidedMul (1 - P) (1 - P)) :
-        Submodule ℂ Mat8) = 4 := hlock.2.2.2.2.1
-  have hKP4 : Module.finrank ℂ
-      (wordSpan K 1 ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat8) = 4 :=
-    hlock.2.2.2.2.2.2.1
-  have hP4 : P.rank = 4 := by have := rank_add_rank_of_range_eq_ker hPrange; omega
-  set Q : Mat8 := 1 - P
-  have hQh : Qᴴ = Q := by simp [Q, hPh]
-  have hQidem : Q * Q = Q := by simp [Q, mul_sub, sub_mul, hPidem]
-  have hQ4 : Q.rank = 4 := by rw [rank_one_sub_idem hPidem, hP4]
-  obtain ⟨VQ, -, hdim, hrank, hT_le, hTno2⟩ := exists_basisColMatrix_rightKernel K hPh hPidem hQ4
-    (fun A hA _ hAne ↦
-      four_le_rank_of_mem_wordSpan_one_of_twoShot (le_refl 8) K hPI hbit A hA hAne)
-    (two_lt_rank_of_mem_confusabilitySpan_of_twoShot_eq_eight K hPI hbit)
-  exact (exists_nonscalar_distinct_twoDimQuotient_of_gramSpan_le_four_of_eq_eight_four
-    (by simp) (hdim.trans hKP4) hrank (((Submodule.finrank_mono hT_le).trans
-      (Submodule.finrank_map_le _ _)).trans_eq hSQ4) hTno2).2
 
 end Kraus
 

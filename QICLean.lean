@@ -1398,15 +1398,6 @@ public import QICLean.Kraus.Wielandt.ConfusabilityFullRankForcing
 public import QICLean.Kraus.Wielandt.ConfusabilityFullSpanProduct
 public import QICLean.Kraus.Wielandt.ConfusabilityGramBlocks
 public import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadratic
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticCycle
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticDiag
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticGraph
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSeparated
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourBiquadraticSetup
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerate
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourDegenerateNormalForm
-public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourHermitianPoly
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourNonscalar
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
 public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourScalar

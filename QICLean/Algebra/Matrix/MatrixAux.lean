@@ -97,21 +97,6 @@ theorem star_dotProduct_mulVec {m n : Type*} [Fintype m] [Fintype n]
     star x ⬝ᵥ (A *ᵥ y) = star (Aᴴ *ᵥ x) ⬝ᵥ y := by
   rw [star_mulVec, conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
 
-/-- A Hermitian matrix in the complex span of linearly independent Hermitian matrices is a real
-linear combination of them. -/
-theorem exists_real_coeff_of_conjTranspose_eq {ι n : Type*} [Fintype ι]
-    {B : ι → Matrix n n ℂ} (hB : ∀ k, (B k)ᴴ = B k) (hli : LinearIndependent ℂ B)
-    {X : Matrix n n ℂ} (hX : X ∈ Submodule.span ℂ (Set.range B)) (hXh : Xᴴ = X) :
-    ∃ r : ι → ℝ, X = ∑ k, (r k : ℂ) • B k := by
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hX
-  have hc_adj : ∑ k, star (c k) • B k = X := by
-    rw [← hXh, ← hc, conjTranspose_sum]
-    exact Finset.sum_congr rfl fun k _ ↦ by rw [conjTranspose_smul, hB]
-  have hzero := Fintype.linearIndependent_iff.mp hli (fun k ↦ star (c k) - c k) (by
-    simp only [sub_smul, Finset.sum_sub_distrib, hc_adj, hc, sub_self])
-  refine ⟨fun k ↦ (c k).re, hc.symm.trans (Finset.sum_congr rfl fun k _ ↦ ?_)⟩
-  rw [Complex.conj_eq_iff_re.mp (sub_eq_zero.mp (hzero k))]
-
 /-! ## Euclidean norms and the L² operator norm -/
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace
